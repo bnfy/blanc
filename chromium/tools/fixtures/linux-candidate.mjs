@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {builtPackageName} from '../../linux/candidate.mjs';
 
 export const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 export const fingerprint = 'AB'.repeat(20);
@@ -49,12 +50,13 @@ Path(args['--stripped-binary-output']).write_bytes(b'stripped ' + Path(args['--b
 `);
   const member = './opt/bnfy/' + pkg + '/chrome';
   fs.mkdirSync(path.dirname(path.join(dir, member)), {recursive: true});
+  const outPath = file => path.join(out, builtPackageName(file, betaBuild ? 'beta' : 'preview'));
   function writePackage(file, browser) {
     fs.writeFileSync(path.join(dir, member), browser);
     const bytes = file === rpm
       ? execFileSync('cpio', ['-o', '-H', 'newc'], {cwd: dir, input: member + '\n', stdio: ['pipe', 'pipe', 'pipe']})
       : execFileSync('tar', ['-cf', '-', member], {cwd: dir});
-    fs.writeFileSync(path.join(out, file), bytes);
+    fs.writeFileSync(outPath(file), bytes);
   }
   for (const file of [deb, rpm]) writePackage(file, 'stripped chrome');
   fs.writeFileSync(engine, 'engine');
@@ -66,6 +68,6 @@ Path(args['--stripped-binary-output']).write_bytes(b'stripped ' + Path(args['--b
     const {archiveCandidate} = await import('../../linux/package-candidate.mjs');
     return archiveCandidate(out, folder, build, inputs, scan);
   };
-  return {dir, out, folder, deb, rpm, archive, inputs, command, writePackage};
+  return {dir, out, folder, deb, rpm, archive, inputs, command, writePackage, outPath};
 }
 export const clean = () => ({ok: true, findings: []});

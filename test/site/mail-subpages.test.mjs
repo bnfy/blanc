@@ -1,6 +1,6 @@
 // BLANC_SITE_URL=http://127.0.0.1:4322 node --test test/site/mail-subpages.test.mjs
 //
-// The two Blanc Mail subpages, Privacy and Terms
+// The two Blancmail subpages, Privacy and Terms
 // (docs/superpowers/specs/2026-10-12-mail-pages-redesign-design.md §5):
 // documents with an "On this page" list. Pricing, Download and Support became
 // sections of /mail on October 22, 2026 (test/site/mail-overview.test.mjs).

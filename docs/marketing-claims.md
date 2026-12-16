@@ -60,8 +60,9 @@ Prefer “Choose what your Start Page shows” to “Start with a view that suit
 “View two tabs with Glance” to “Keep a reference beside your page,” and
 “Navigate with mouse gestures” to “Let a small movement take you somewhere.”
 Warmth and personality are welcome when the meaning remains clear. Do not
-replace a feature explanation with an evocative slogan. The approved brand
-tagline remains “A little less browser.”
+replace a feature explanation with an evocative slogan. Blanc has no brand
+tagline: “A little less browser.” was retired on December 12, 2026 (owner).
+Don't use it in new copy; posts already published and dated records keep it.
 
 Do not open with a feature inventory and leave the reader to infer the value.
 Do not make internal state vocabulary carry the message: words such as
@@ -540,7 +541,10 @@ original reports:
   TestFlight. That build is iPhone only and needs iOS 18.4 or later. It
   doesn't offer to be the default browser, use website passkeys or run on
   iPad: those are in later builds and are claimed only once an App Store
-  update ships them. There is no Android app. Evidence:
+  update ships them. Blanc for Android 1.0.0 is on Google Play (production
+  since December 10, 2026, after an open beta from December 9;
+  `docs/website-android-1.0-2026-12-10-claims.json`); claim nothing about what
+  it does unless a release backs it. Evidence:
   `docs/ios/app-store-connect.md` item 21 and
   `docs/website-iphone-1.0-claims.json`.
 - **Blanc for iPad (held for App Review):** App Store version 1.0.3 (build
@@ -616,8 +620,8 @@ original reports:
   fixes live connections (WebSockets) after **Continue** on a certificate
   warning for a local or private-network address, for that same address and
   certificate only. Neither was hand-checked against a packaged build before
-  release; don't claim a specific console such as Proxmox works until someone
-  has tried it.
+  release. Proxmox's consoles are confirmed only on Linux, by #1477's
+  reporter (see 1.49.0); don't claim them on macOS or Windows.
 - **1.49.0:** The refreshed Mahjong (see Mahjong) is its main change. The
   closed Island no longer shows the current Space's mark; Spaces open from the
   ⌘L panel's footer button, which shows the Space's symbol on its color, and
@@ -626,7 +630,11 @@ original reports:
   after **Continue** on a certificate warning for a local or private-network
   address. Neither Mahjong nor the pop-out fix was hand-checked in a packaged
   build before release; the What's New captures came from a development build.
-  Don't claim a specific console works until someone has tried it.
+  Proxmox's separate noVNC and xterm.js console windows are the one console
+  someone has tried: #1477's reporter used them on Linux (Bazzite 45, KDE
+  Plasma) after **Continue**, and on November 22, 2026 confirmed that 1.52.0
+  closes them (see 1.52.0). That is a user's report on Linux, not a check of
+  ours. Don't claim Proxmox on macOS or Windows, or any other console.
 - **1.49.1:** New Tab reuse is its main change: when the window already has
   a new tab that hasn't been used, New Tab (⌘T, Ctrl+T on Windows and Linux)
   switches to it instead of opening another, and ⌘⇧N does the same for
@@ -681,6 +689,33 @@ original reports:
   the real folder dialog were checked by hand in a packaged build, and the
   decoding switch was checked only in a Windows VM, so don't claim more than
   the notes say. Describe all of it as since v1.54.0.
+- **1.56.0:** A two-finger swipe left or right on a trackpad goes back or
+  forward; a swipe that starts where the page can still scroll sideways
+  scrolls the page, and on a Mac it follows System Settings → Trackpad →
+  Swipe between pages. Nobody has tried it with a real trackpad, so don't
+  describe how it feels. When the optional uBlock Origin blocker stops
+  responding, Blanc restarts it, tries again a minute later, and reloads the
+  tabs it blocked; Site protection and the blocked page offer Restart uBlock
+  Origin. That recovery hasn't been seen after a real outage in a signed
+  build. The Blancmail card and its capsule show beside the What's new pill.
+  Describe all of it as since v1.56.0.
+- **1.55.1:** The Blancmail card opens on a crowded Start Page, and when
+  minimized it becomes a capsule on the left of the Start Page's footer that
+  opens it again. Wide-window widget columns scroll with the page, and
+  Customize shows the whole outline of a turned-on widget. While the footer's
+  What's new pill shows after an update, the card and capsule stay hidden
+  until it is closed. The capsule and the crowded page weren't checked by hand
+  in a packaged build, and the scrolling columns weren't checked on Windows or
+  Linux. Describe all of it as since v1.55.1.
+- **1.55.0:** The Start Page shows a Blancmail invitation in its lower-left
+  corner (never in private tabs) that can be minimized to a pill and opened
+  again but not closed for good; Reserve opens blanc.day/mail/reserve. Use the
+  approved wording only: reserving is free, and say nothing more about
+  Blancmail itself (see `docs/start-page-blancmail-promo-claims.json`). The
+  Island has continuous corners, the open Island drops its bright top line in
+  dark mode, and Blanc runs on castLabs ECS 45.5.0 with Chromium
+  156.0.8078.109. The card and corners weren't checked by hand on Windows or
+  Linux. Describe all of it as since v1.55.0.
 - **1.53.0:** The Spaces button in a mini window and **File → Move to Space**
   move its tabs, groups and splits to an existing or new Space in the current
   profile. Blanc brings the destination forward. A tab that cannot move,
@@ -705,7 +740,9 @@ original reports:
   build, opened an HTML file from Explorer in an installed build, tried the
   passkey fix with Windows Hello or on real sites, or closed a real Proxmox
   console window, so don't claim any of these beyond what the notes say.
-  Describe all of it as since v1.52.0.
+  After release, #1477's reporter confirmed on November 22, 2026 that 1.52.0
+  closes Proxmox's console window on Linux; that is the only platform it's
+  confirmed on. Describe all of it as since v1.52.0.
 - **Menu shortcuts since 1.53.0:** On the Mac, ⌥⌘B opens Favorites, ⇧⌘B
   toggles Auto-hide the Island, ⇧⌘W closes the window, and ⌘W closes the
   current tab. On Windows and Linux, Ctrl+Shift+O opens Favorites, Ctrl+Y

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-index 1eae8f5..19a9588 100644
+index 66dab7f..b8b3d66 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 @@ -176,6 +176,7 @@
@@ -11,7 +11,7 @@ index 1eae8f5..19a9588 100644
        <p id="syncLastError" role="status" ?hidden="${!this.state_?.status?.lastError}">
          $i18n{blancSyncLastError}: ${this.state_?.status?.lastError ? this.errorText_(this.state_.status.lastError) : ''}
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-index 45c0199..d0bc03b 100644
+index fac2095..74c0a61 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 @@ -50,6 +50,7 @@ export class BlancSyncPageElement extends CrLitElement implements
@@ -69,10 +69,10 @@ index 45c0199..d0bc03b 100644
        const credentials = {
          handle: this.$.syncHandle.value.trim(),
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 3b07684..784f306 100644
+index a0f3aef..332cf90 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -337,6 +337,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -330,6 +330,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    html_source->AddString("blancSyncLocalKeyUnlock", u"Could not unlock the local sync key");
    html_source->AddString("blancSyncServer", u"Sync sent an unexpected response — try again later.");
    html_source->AddString("blancSyncTryAgain", u"Try again");

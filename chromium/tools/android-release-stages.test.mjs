@@ -14,12 +14,12 @@ function fixture(t) {
   const base = path.join(root, '.a7-tmp'); fs.mkdirSync(base, {recursive: true});
   const dir = fs.mkdtempSync(path.join(base, 'stages-')); t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
   const source = path.join(dir, 'handoff'), work = path.join(dir, 'work'), ledger = path.join(dir, 'ledger.json');
-  const record = {schema: 1, tag: 'android-v1.0.0-beta.1-1', versionName: '1.0.0-beta.1', versionCode: 1, commit: 'a'.repeat(40), appliedOver: 'b'.repeat(40), upstream: 'c'.repeat(40), argsSha256: 'd'.repeat(64), builtAt: '2026-11-15T00:00:00.000Z', aab: {file: 'ChromePublic.aab', bytes: 14, sha256: sha('fixture bundle')}, gatesApk: {sha256: 'e'.repeat(64)}};
+  const record = {schema: 1, tag: 'android-v1.0.0-beta.1-1', versionName: '1.0.0-beta.1', versionCode: 1, commit: 'a'.repeat(40), appliedOver: 'b'.repeat(40), upstream: 'c'.repeat(40), argsSha256: 'd'.repeat(64), builtAt: '2026-11-15T00:00:00.000Z', aab: {file: 'ChromePublic.aab', bytes: 14, sha256: sha('fixture bundle')}, gatesApk: {sha256: 'e'.repeat(64)}, gatesBundle: {sha256: '9'.repeat(64)}};
   const refs = {keystoreRef: 'op://Dev/Blanc Android upload key/blanc-upload.p12', aliasRef: 'op://Dev/Blanc Android upload key/alias', passwordRef: 'op://Dev/Blanc Android upload key/password', credentialRef: 'op://Dev/Blanc Play API/credential'};
   write(path.join(work, 'config.json'), {schema: 1, source, ledger, secrets: refs}); write(ledger, {schema: 1, builds: []});
   write(path.join(source, 'build.json'), record); write(path.join(source, 'ChromePublic.aab'), 'fixture bundle');
   write(path.join(source, 'scan.json'), {fixture: true}); write(path.join(source, 'sbom-inputs.json'), {fixture: true}); write(path.join(source, 'license-inputs/LICENSE'), 'fixture licence');
-  write(path.join(source, 'release-gate.json'), {schema: 1, package: 'me.bnfy.blanc', verdict: 'pass', sourceCommit: record.commit, apkSHA256: record.gatesApk.sha256, exclusions: [], exclusionDiscovery: 'pending', results: ['outbound', 'acceptance'].map(name => ({name, verdict: 'pass'}))});
+  write(path.join(source, 'release-gate.json'), {schema: 1, package: 'me.bnfy.blanc', verdict: 'pass', sourceCommit: record.commit, apkSHA256: record.gatesApk.sha256, bundleSHA256: record.gatesBundle.sha256, exclusions: [], exclusionDiscovery: 'pending', results: ['outbound', 'acceptance', 'split-install'].map(name => ({name, verdict: 'pass'}))});
   write(path.join(source, 'privacy-capture.json'), {schema: 1, verdict: 'pass', sourceCommit: record.commit, apkSHA256: record.gatesApk.sha256, captureSHA256: 'f'.repeat(64), reason: 'Fixture OS and Play-services packet review'});
   const calls = [], prompts = [];
   const run = (command, args, options = {}) => {
@@ -107,10 +107,10 @@ test('a leftover public upload receipt blocks a second API request pending recon
   const f = fixture(t), {runStage} = await api(); await through(f, 'attest'); write(path.join(f.work, 'upload-receipt.json'), {editId: 'committed', versionCode: 1, aabSha256: sha('fixture signed bundle')});
   f.io.worker = () => { throw new Error('must not reupload'); }; await assert.rejects(runStage('upload', f.work, f.io), /receipt.*reconcil/i);
 });
-for (const change of ['gate-missing', 'gate-commit', 'gate-apk', 'gate-package', 'gate-result', 'gate-exclusions', 'privacy-missing', 'privacy-commit', 'privacy-apk', 'privacy-capture', 'privacy-reason']) test(`upload binds privacy evidence: ${change}`, async t => {
+for (const change of ['gate-missing', 'gate-commit', 'gate-apk', 'gate-package', 'gate-result', 'gate-split', 'gate-bundle', 'gate-exclusions', 'privacy-missing', 'privacy-commit', 'privacy-apk', 'privacy-capture', 'privacy-reason']) test(`upload binds privacy evidence: ${change}`, async t => {
   const f = fixture(t), {runStage} = await api(); const gate = path.join(f.source, 'release-gate.json'), privacy = path.join(f.source, 'privacy-capture.json');
   if (change.endsWith('missing')) fs.unlinkSync(change.startsWith('gate') ? gate : privacy);
-  else { const file = change.startsWith('gate') ? gate : privacy, value = read(file); if (change.endsWith('commit')) value.sourceCommit = 'b'.repeat(40); if (change.endsWith('apk')) value.apkSHA256 = 'b'.repeat(64); if (change.endsWith('package')) value.package = 'me.bnfy.blanc.dev'; if (change.endsWith('result')) value.results[0].verdict = 'fail'; if (change.endsWith('exclusions')) value.exclusions = [{scenario: '@bogus'}]; if (change.endsWith('capture')) value.captureSHA256 = ''; if (change.endsWith('reason')) value.reason = ''; write(file, value); }
+  else { const file = change.startsWith('gate') ? gate : privacy, value = read(file); if (change.endsWith('commit')) value.sourceCommit = 'b'.repeat(40); if (change.endsWith('apk')) value.apkSHA256 = 'b'.repeat(64); if (change.endsWith('package')) value.package = 'me.bnfy.blanc.dev'; if (change.endsWith('result')) value.results[0].verdict = 'fail'; if (change.endsWith('split')) value.results = value.results.filter(r => r.name !== 'split-install'); if (change.endsWith('bundle')) value.bundleSHA256 = 'b'.repeat(64); if (change.endsWith('exclusions')) value.exclusions = [{scenario: '@bogus'}]; if (change.endsWith('capture')) value.captureSHA256 = ''; if (change.endsWith('reason')) value.reason = ''; write(file, value); }
   // Missing evidence may fail at import; no path is allowed through to Play.
   await assert.rejects(async () => { await through(f, 'attest'); await runStage('upload', f.work, f.io); }); assert.equal(f.prompts.length, 0);
 });

@@ -36,7 +36,7 @@ start)
   echo $! > "$STATE/tcpdump.pid"
   sleep 1
   echo "Loaded for uid $TEST_UID:"; pfctl -a "$ANCHOR" -s rules
-  echo "Now switch to the blanc-test session and run $DIR/repo/chromium/tests/outbound/user.sh"
+  echo "For the prototype check, now run $DIR/repo/chromium/tests/outbound/user.sh as blanc-test (beta-root-remote.sh starts the beta check itself)."
   ;;
 stop)
   [ -f "$STATE/tcpdump.pid" ] && kill "$(cat "$STATE/tcpdump.pid")" 2>/dev/null || true

@@ -49,8 +49,8 @@ test('the homepage’s scroll-driven motion runs in the built site', async () =>
         .filter(a => a.timeline && !(a.timeline instanceof DocumentTimeline))
         .map(a => a.animationName);
       return {
-        // Switching steps for other browsers wait in hidden panels, unrendered.
-        rise: [...document.querySelectorAll('.home-cinema .rise')].filter(el => !el.closest('[hidden]')).map(el => scrollDriven(el)),
+        // Closed guides and hidden switcher panels have no rendered animations.
+        rise: [...document.querySelectorAll('.home-cinema .rise')].filter(el => el.getClientRects().length).map(el => scrollDriven(el)),
       };
     });
     assert.ok(motion.rise.length > 0, 'the homepage has rising sections');

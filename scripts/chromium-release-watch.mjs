@@ -34,7 +34,7 @@ export const LANES = {
   android: {
     platforms: ['Android'],
     postTitle: /^Chrome for Android Update$/,
-    public: false,
+    public: true,
     name: 'Blanc for Android',
   },
 };

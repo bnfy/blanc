@@ -35,6 +35,16 @@ at `0x87c7d50` in `utility_sandbox_delegate.cc`, and its line table gives the
 `scripts/ecs-linux-cdm-zygote-trial.cjs` now targets this binary; the CDM
 sandbox still has to be requalified on Linux.
 
+**ECS 45.5.0+wvcus (December 4, 2026).** The same instruction appears once, at
+ELF file offset `0x87e8902` (virtual address `0x87e9902`) in the executable with
+SHA-256 `88f382bc696b58bf2508ac417501e600dc3b4c4c9f3ca81a05babcca6f9f6d27`
+(archive `e935b347…`, matching GitHub's published digest). Vendor Breakpad
+symbols (`9CBB717FB8A4EA1434AC00BD89B4559E0`) place `GetZygote` at
+`0x87e98f0` in `utility_sandbox_delegate.cc`, and its line table gives the
+14-byte instruction at `0x87e9902`, so the mask keeps its `+0x12` position.
+`scripts/ecs-linux-cdm-zygote-trial.cjs` now targets this binary; the CDM
+sandbox still has to be requalified on Linux.
+
 Primary-source comparison:
 
 - [Chromium 152 utility sandbox selection](https://chromium.googlesource.com/chromium/src/+/152.0.7977.167/content/browser/service_host/utility_sandbox_delegate.cc)

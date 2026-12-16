@@ -158,6 +158,13 @@ public enum BlancTokens {
         case .privateBrowsing: return "#0a0a0a"
         }
     }
+    public static func shadowPopover(_ theme: BlancTheme) -> String {
+        switch theme {
+        case .light: return "inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12)"
+        case .dark: return "inset 0 1px 0 rgba(255,255,255,.10), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12)"
+        case .privateBrowsing: return "inset 0 1px 0 rgba(255,255,255,.07), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12)"
+        }
+    }
     public static func shadowIslandResting(_ theme: BlancTheme) -> String {
         switch theme {
         case .light: return "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)"
@@ -210,7 +217,6 @@ public enum BlancTokens {
     public static let typeCardTitleWeight = "600"
     public static let typeSheetTitleSize = "30px"
     public static let typeSheetSectionSize = "21px"
-    public static let shadowPopover = "inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12)"
     public static let shadowPill = "inset 0 1px 0 rgba(255,255,255,0.65), inset 1px 0 0.5px -0.5px rgba(255,255,255,0.28), inset -1px 0 0.5px -0.5px rgba(255,255,255,0.28), inset 0 -5px 7px -6px rgba(14,14,14,0.16), inset 0 -1px 0 rgba(14,14,14,0.045), 0 2px 16px -3px rgba(14,14,14,0.10)"
     public static let stripH = "68px"
     public static let pillZoom = "1.15"
@@ -221,6 +227,1005 @@ public enum BlancTokens {
     public static let radiusXl = "20px"
     public static let radiusFull = "999px"
     public static let islandRestingHeight = "44px"
-    public static let islandRestingRadius = "14px"
-    public static let islandPanelRadius = "18px"
+    public static let islandRestingRadius = "20px"
+    public static let islandPanelRadius = "26px"
+    public static let defaultVisualTheme = "champagne"
+    public static let visualThemeAliases = [
+        "neutral": "monochrome",
+        "sunrise": "champagne"
+    ]
+    public static let visualThemes: [String: [BlancTheme: [String: String]]] = [
+        "champagne": [
+            .light: [
+                "canvas": "#F5EFE1",
+                "paper": "#FDFCF9",
+                "surface": "#FFFFFF",
+                "mutedSurface": "#F8F4E9",
+                "selected": "#F6EFE0",
+                "rowHover": "#FAF6EC",
+                "ink": "#231C11",
+                "secondary": "#645740",
+                "glyph": "#463C2A",
+                "accent": "#825E16",
+                "onAccent": "#FFFFFF",
+                "toggleOn": "#825E16",
+                "separator": "#EAE3D3",
+                "washBase": "#645740",
+                "subtleFill": "rgb(100 87 64 / 0.055)",
+                "hairline": "rgb(100 87 64 / 0.14)",
+                "cardBorder": "rgb(100 87 64 / 0.09)",
+                "raisedEdge": "rgb(100 87 64 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.06)"
+            ],
+            .dark: [
+                "canvas": "#120E08",
+                "paper": "#15110A",
+                "surface": "#221C11",
+                "mutedSurface": "#2C2416",
+                "selected": "#2A2215",
+                "rowHover": "#1C170E",
+                "ink": "#F8F3E8",
+                "secondary": "#C1B49C",
+                "glyph": "#D7CDB9",
+                "accent": "#E5C57B",
+                "onAccent": "#181208",
+                "toggleOn": "#B69140",
+                "separator": "#3A2F1C",
+                "washBase": "#C1B49C",
+                "subtleFill": "rgb(193 180 156 / 0.07)",
+                "hairline": "rgb(193 180 156 / 0.14)",
+                "cardBorder": "rgb(193 180 156 / 0.14)",
+                "raisedEdge": "rgb(193 180 156 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)"
+            ],
+            .privateBrowsing: [
+                "canvas": "#0B0804",
+                "paper": "#0D0A06",
+                "surface": "#18130B",
+                "mutedSurface": "#211A0F",
+                "selected": "#2A2215",
+                "rowHover": "#1C170E",
+                "ink": "#F8F3E8",
+                "secondary": "#C1B49C",
+                "glyph": "#D7CDB9",
+                "accent": "#E5C57B",
+                "onAccent": "#181208",
+                "toggleOn": "#B69140",
+                "separator": "#3A2F1C",
+                "washBase": "#C1B49C",
+                "subtleFill": "rgb(193 180 156 / 0.07)",
+                "hairline": "rgb(193 180 156 / 0.14)",
+                "cardBorder": "rgb(193 180 156 / 0.14)",
+                "raisedEdge": "rgb(193 180 156 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)",
+                "privateEdge": "1px dashed rgb(193 180 156 / 0.18)"
+            ]
+        ],
+        "golden": [
+            .light: [
+                "canvas": "#F2ECE5",
+                "paper": "#FCFCFC",
+                "surface": "#FFFFFF",
+                "mutedSurface": "#F7F3EE",
+                "selected": "#F4EEE4",
+                "rowHover": "#F8F5F0",
+                "ink": "#211B14",
+                "secondary": "#665A4C",
+                "glyph": "#463D33",
+                "accent": "#805415",
+                "onAccent": "#FFFFFF",
+                "toggleOn": "#805415",
+                "separator": "#E4E4E4",
+                "washBase": "#665A4C",
+                "subtleFill": "rgb(102 90 76 / 0.055)",
+                "hairline": "rgb(102 90 76 / 0.14)",
+                "cardBorder": "rgb(102 90 76 / 0.09)",
+                "raisedEdge": "rgb(102 90 76 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.06)"
+            ],
+            .dark: [
+                "canvas": "#141210",
+                "paper": "#121212",
+                "surface": "#1E1E1E",
+                "mutedSurface": "#262626",
+                "selected": "#272522",
+                "rowHover": "#1C1B19",
+                "ink": "#F5F5F5",
+                "secondary": "#B5B5B5",
+                "glyph": "#CACACA",
+                "accent": "#E8B45A",
+                "onAccent": "#141210",
+                "toggleOn": "#B8862E",
+                "separator": "#343434",
+                "washBase": "#B5B5B5",
+                "subtleFill": "rgb(181 181 181 / 0.07)",
+                "hairline": "rgb(181 181 181 / 0.14)",
+                "cardBorder": "rgb(181 181 181 / 0.14)",
+                "raisedEdge": "rgb(181 181 181 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)"
+            ],
+            .privateBrowsing: [
+                "canvas": "#0B0A08",
+                "paper": "#0A0A0A",
+                "surface": "#151412",
+                "mutedSurface": "#1E1C19",
+                "selected": "#272522",
+                "rowHover": "#1C1B19",
+                "ink": "#F5F5F5",
+                "secondary": "#B5B5B5",
+                "glyph": "#CACACA",
+                "accent": "#E8B45A",
+                "onAccent": "#141210",
+                "toggleOn": "#B8862E",
+                "separator": "#343434",
+                "washBase": "#B5B5B5",
+                "subtleFill": "rgb(181 181 181 / 0.07)",
+                "hairline": "rgb(181 181 181 / 0.14)",
+                "cardBorder": "rgb(181 181 181 / 0.14)",
+                "raisedEdge": "rgb(181 181 181 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)",
+                "privateEdge": "1px dashed rgb(181 181 181 / 0.18)"
+            ]
+        ],
+        "monochrome": [
+            .light: [
+                "canvas": "#F1F1F2",
+                "paper": "#FCFCFC",
+                "surface": "#FFFFFF",
+                "mutedSurface": "#F5F5F5",
+                "selected": "#EFEFEF",
+                "rowHover": "#F6F6F6",
+                "ink": "#1B1B1B",
+                "secondary": "#5D5D5D",
+                "glyph": "#3F3F3F",
+                "accent": "#252525",
+                "onAccent": "#FFFFFF",
+                "toggleOn": "#545454",
+                "separator": "#E4E4E4",
+                "washBase": "#5D5D5D",
+                "subtleFill": "rgb(93 93 93 / 0.055)",
+                "hairline": "rgb(93 93 93 / 0.14)",
+                "cardBorder": "rgb(93 93 93 / 0.09)",
+                "raisedEdge": "#E4E4E4",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.06)"
+            ],
+            .dark: [
+                "canvas": "#121212",
+                "paper": "#121212",
+                "surface": "#1E1E1E",
+                "mutedSurface": "#262626",
+                "selected": "#272727",
+                "rowHover": "#1C1C1C",
+                "ink": "#F5F5F5",
+                "secondary": "#B5B5B5",
+                "glyph": "#CACACA",
+                "accent": "#EFEFEF",
+                "onAccent": "#121212",
+                "toggleOn": "#696969",
+                "separator": "#343434",
+                "washBase": "#B5B5B5",
+                "subtleFill": "rgb(181 181 181 / 0.07)",
+                "hairline": "rgb(181 181 181 / 0.14)",
+                "cardBorder": "rgb(181 181 181 / 0.14)",
+                "raisedEdge": "#343434",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)"
+            ],
+            .privateBrowsing: [
+                "canvas": "#0A0A0A",
+                "paper": "#0A0A0A",
+                "surface": "#141414",
+                "mutedSurface": "#1D1D1D",
+                "selected": "#272727",
+                "rowHover": "#1C1C1C",
+                "ink": "#F5F5F5",
+                "secondary": "#B5B5B5",
+                "glyph": "#CACACA",
+                "accent": "#EFEFEF",
+                "onAccent": "#121212",
+                "toggleOn": "#696969",
+                "separator": "#343434",
+                "washBase": "#B5B5B5",
+                "subtleFill": "rgb(181 181 181 / 0.07)",
+                "hairline": "rgb(181 181 181 / 0.14)",
+                "cardBorder": "rgb(181 181 181 / 0.14)",
+                "raisedEdge": "#343434",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)",
+                "privateEdge": "1px dashed #343434"
+            ]
+        ],
+        "midnight": [
+            .light: [
+                "canvas": "#EAEFF6",
+                "paper": "#FAFCFE",
+                "surface": "#FFFFFF",
+                "mutedSurface": "#F3F6FA",
+                "selected": "#EBF0F7",
+                "rowHover": "#F3F6FB",
+                "ink": "#141E2E",
+                "secondary": "#4B586B",
+                "glyph": "#2E3C52",
+                "accent": "#1F3A60",
+                "onAccent": "#FFFFFF",
+                "toggleOn": "#1F3A60",
+                "separator": "#DCE3EE",
+                "washBase": "#4B586B",
+                "subtleFill": "rgb(75 88 107 / 0.055)",
+                "hairline": "rgb(75 88 107 / 0.14)",
+                "cardBorder": "rgb(75 88 107 / 0.09)",
+                "raisedEdge": "rgb(75 88 107 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.06)"
+            ],
+            .dark: [
+                "canvas": "#0B111B",
+                "paper": "#0D131E",
+                "surface": "#141D2C",
+                "mutedSurface": "#1B2639",
+                "selected": "#1B2639",
+                "rowHover": "#121A28",
+                "ink": "#EFF3FA",
+                "secondary": "#9BAAC0",
+                "glyph": "#BFCBE0",
+                "accent": "#9BB8E8",
+                "onAccent": "#0B121E",
+                "toggleOn": "#5980BC",
+                "separator": "#26354B",
+                "washBase": "#9BAAC0",
+                "subtleFill": "rgb(155 170 192 / 0.07)",
+                "hairline": "rgb(155 170 192 / 0.14)",
+                "cardBorder": "rgb(155 170 192 / 0.14)",
+                "raisedEdge": "rgb(155 170 192 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)"
+            ],
+            .privateBrowsing: [
+                "canvas": "#060A11",
+                "paper": "#080D16",
+                "surface": "#0E1522",
+                "mutedSurface": "#151E2F",
+                "selected": "#1B2639",
+                "rowHover": "#121A28",
+                "ink": "#EFF3FA",
+                "secondary": "#9BAAC0",
+                "glyph": "#BFCBE0",
+                "accent": "#9BB8E8",
+                "onAccent": "#0B121E",
+                "toggleOn": "#5980BC",
+                "separator": "#26354B",
+                "washBase": "#9BAAC0",
+                "subtleFill": "rgb(155 170 192 / 0.07)",
+                "hairline": "rgb(155 170 192 / 0.14)",
+                "cardBorder": "rgb(155 170 192 / 0.14)",
+                "raisedEdge": "rgb(155 170 192 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)",
+                "privateEdge": "1px dashed rgb(155 170 192 / 0.18)"
+            ]
+        ],
+        "sage": [
+            .light: [
+                "canvas": "#ECEFE9",
+                "paper": "#FBFCFA",
+                "surface": "#FFFFFF",
+                "mutedSurface": "#F4F6F2",
+                "selected": "#EEF2EC",
+                "rowHover": "#F5F8F4",
+                "ink": "#1B241B",
+                "secondary": "#505D4F",
+                "glyph": "#354234",
+                "accent": "#3C5B40",
+                "onAccent": "#FFFFFF",
+                "toggleOn": "#3C5B40",
+                "separator": "#DFE5DC",
+                "washBase": "#505D4F",
+                "subtleFill": "rgb(80 93 79 / 0.055)",
+                "hairline": "rgb(80 93 79 / 0.14)",
+                "cardBorder": "rgb(80 93 79 / 0.09)",
+                "raisedEdge": "rgb(80 93 79 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.06)"
+            ],
+            .dark: [
+                "canvas": "#0E140E",
+                "paper": "#101610",
+                "surface": "#171F17",
+                "mutedSurface": "#1F291F",
+                "selected": "#1E281E",
+                "rowHover": "#151D15",
+                "ink": "#F1F5F0",
+                "secondary": "#A2B3A0",
+                "glyph": "#C1D0BF",
+                "accent": "#9EC29B",
+                "onAccent": "#0E160E",
+                "toggleOn": "#588759",
+                "separator": "#2C382B",
+                "washBase": "#A2B3A0",
+                "subtleFill": "rgb(162 179 160 / 0.07)",
+                "hairline": "rgb(162 179 160 / 0.14)",
+                "cardBorder": "rgb(162 179 160 / 0.14)",
+                "raisedEdge": "rgb(162 179 160 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)"
+            ],
+            .privateBrowsing: [
+                "canvas": "#080C08",
+                "paper": "#0A0E0A",
+                "surface": "#111811",
+                "mutedSurface": "#182118",
+                "selected": "#1E281E",
+                "rowHover": "#151D15",
+                "ink": "#F1F5F0",
+                "secondary": "#A2B3A0",
+                "glyph": "#C1D0BF",
+                "accent": "#9EC29B",
+                "onAccent": "#0E160E",
+                "toggleOn": "#588759",
+                "separator": "#2C382B",
+                "washBase": "#A2B3A0",
+                "subtleFill": "rgb(162 179 160 / 0.07)",
+                "hairline": "rgb(162 179 160 / 0.14)",
+                "cardBorder": "rgb(162 179 160 / 0.14)",
+                "raisedEdge": "rgb(162 179 160 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)",
+                "privateEdge": "1px dashed rgb(162 179 160 / 0.18)"
+            ]
+        ],
+        "terracotta": [
+            .light: [
+                "canvas": "#F4ECE6",
+                "paper": "#FDFBFA",
+                "surface": "#FFFFFF",
+                "mutedSurface": "#F8F2EE",
+                "selected": "#F5EDE7",
+                "rowHover": "#FAF5F1",
+                "ink": "#261813",
+                "secondary": "#665048",
+                "glyph": "#47352F",
+                "accent": "#9A4930",
+                "onAccent": "#FFFFFF",
+                "toggleOn": "#9A4930",
+                "separator": "#EAE0D9",
+                "washBase": "#665048",
+                "subtleFill": "rgb(102 80 72 / 0.055)",
+                "hairline": "rgb(102 80 72 / 0.14)",
+                "cardBorder": "rgb(102 80 72 / 0.09)",
+                "raisedEdge": "rgb(102 80 72 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.06)"
+            ],
+            .dark: [
+                "canvas": "#140E0B",
+                "paper": "#17100D",
+                "surface": "#241915",
+                "mutedSurface": "#2E211C",
+                "selected": "#2C1F1A",
+                "rowHover": "#1F1612",
+                "ink": "#F7F1EE",
+                "secondary": "#BEACA4",
+                "glyph": "#D5C6BF",
+                "accent": "#E6A388",
+                "onAccent": "#1B0F0B",
+                "toggleOn": "#C46C4F",
+                "separator": "#3B2922",
+                "washBase": "#BEACA4",
+                "subtleFill": "rgb(190 172 164 / 0.07)",
+                "hairline": "rgb(190 172 164 / 0.14)",
+                "cardBorder": "rgb(190 172 164 / 0.14)",
+                "raisedEdge": "rgb(190 172 164 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)"
+            ],
+            .privateBrowsing: [
+                "canvas": "#0C0806",
+                "paper": "#0F0A08",
+                "surface": "#1A120E",
+                "mutedSurface": "#241914",
+                "selected": "#2C1F1A",
+                "rowHover": "#1F1612",
+                "ink": "#F7F1EE",
+                "secondary": "#BEACA4",
+                "glyph": "#D5C6BF",
+                "accent": "#E6A388",
+                "onAccent": "#1B0F0B",
+                "toggleOn": "#C46C4F",
+                "separator": "#3B2922",
+                "washBase": "#BEACA4",
+                "subtleFill": "rgb(190 172 164 / 0.07)",
+                "hairline": "rgb(190 172 164 / 0.14)",
+                "cardBorder": "rgb(190 172 164 / 0.14)",
+                "raisedEdge": "rgb(190 172 164 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)",
+                "privateEdge": "1px dashed rgb(190 172 164 / 0.18)"
+            ]
+        ],
+        "obsidian": [
+            .light: [
+                "canvas": "#EEEDEB",
+                "paper": "#FCFCFB",
+                "surface": "#FFFFFF",
+                "mutedSurface": "#F5F4F2",
+                "selected": "#F0EFED",
+                "rowHover": "#F6F5F3",
+                "ink": "#151412",
+                "secondary": "#595651",
+                "glyph": "#3A3834",
+                "accent": "#1E1C19",
+                "onAccent": "#FFFFFF",
+                "toggleOn": "#8A6722",
+                "separator": "#E4E2DE",
+                "washBase": "#595651",
+                "subtleFill": "rgb(89 86 81 / 0.055)",
+                "hairline": "rgb(89 86 81 / 0.14)",
+                "cardBorder": "rgb(89 86 81 / 0.09)",
+                "raisedEdge": "rgb(89 86 81 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.06)"
+            ],
+            .dark: [
+                "canvas": "#080807",
+                "paper": "#0A0A09",
+                "surface": "#161514",
+                "mutedSurface": "#201F1D",
+                "selected": "#21201E",
+                "rowHover": "#121210",
+                "ink": "#F6F4F0",
+                "secondary": "#B2AEA7",
+                "glyph": "#CDCAC3",
+                "accent": "#E0BD74",
+                "onAccent": "#110F0B",
+                "toggleOn": "#B99446",
+                "separator": "#2B2926",
+                "washBase": "#B2AEA7",
+                "subtleFill": "rgb(178 174 167 / 0.07)",
+                "hairline": "rgb(178 174 167 / 0.14)",
+                "cardBorder": "rgb(178 174 167 / 0.14)",
+                "raisedEdge": "rgb(178 174 167 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)"
+            ],
+            .privateBrowsing: [
+                "canvas": "#050504",
+                "paper": "#060605",
+                "surface": "#100F0E",
+                "mutedSurface": "#181715",
+                "selected": "#21201E",
+                "rowHover": "#121210",
+                "ink": "#F6F4F0",
+                "secondary": "#B2AEA7",
+                "glyph": "#CDCAC3",
+                "accent": "#E0BD74",
+                "onAccent": "#110F0B",
+                "toggleOn": "#B99446",
+                "separator": "#2B2926",
+                "washBase": "#B2AEA7",
+                "subtleFill": "rgb(178 174 167 / 0.07)",
+                "hairline": "rgb(178 174 167 / 0.14)",
+                "cardBorder": "rgb(178 174 167 / 0.14)",
+                "raisedEdge": "rgb(178 174 167 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)",
+                "privateEdge": "1px dashed rgb(178 174 167 / 0.18)"
+            ]
+        ],
+        "muted-blues": [
+            .light: [
+                "canvas": "#E8EDF4",
+                "paper": "#F9FBFE",
+                "surface": "#FFFFFF",
+                "mutedSurface": "#F3F6FA",
+                "selected": "#EEF0F3",
+                "rowHover": "transparent",
+                "ink": "#1E252E",
+                "secondary": "#676C71",
+                "glyph": "#3E4349",
+                "accent": "#2B55EC",
+                "onAccent": "#F9FBFE",
+                "toggleOn": "#2B55EC",
+                "separator": "#DDE3EC",
+                "washBase": "#495B72",
+                "subtleFill": "rgb(73 91 114 / 0.055)",
+                "hairline": "rgb(73 91 114 / 0.14)",
+                "cardBorder": "rgb(73 91 114 / 0.09)",
+                "raisedEdge": "rgb(73 91 114 / 0.09)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.06)"
+            ],
+            .dark: [
+                "canvas": "#0B1117",
+                "paper": "#11181E",
+                "surface": "#1B242B",
+                "mutedSurface": "#141C23",
+                "selected": "#252741",
+                "rowHover": "transparent",
+                "ink": "#EEF2F7",
+                "secondary": "#A3ADB6",
+                "glyph": "#C2CCD4",
+                "accent": "#8BA4FF",
+                "onAccent": "#08101B",
+                "toggleOn": "#4A6BE0",
+                "separator": "#2A3644",
+                "washBase": "#B9C7D9",
+                "subtleFill": "rgb(185 199 217 / 0.07)",
+                "hairline": "rgb(185 199 217 / 0.14)",
+                "cardBorder": "rgb(185 199 217 / 0.14)",
+                "raisedEdge": "rgb(185 199 217 / 0.14)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)"
+            ],
+            .privateBrowsing: [
+                "canvas": "#060B0F",
+                "paper": "#091016",
+                "surface": "#121A21",
+                "mutedSurface": "#0E1419",
+                "selected": "#252741",
+                "rowHover": "transparent",
+                "ink": "#EEF2F7",
+                "secondary": "#A3ADB6",
+                "glyph": "#C2CCD4",
+                "accent": "#8BA4FF",
+                "onAccent": "#08101B",
+                "toggleOn": "#4A6BE0",
+                "separator": "#2A3644",
+                "washBase": "#B9C7D9",
+                "subtleFill": "rgb(185 199 217 / 0.07)",
+                "hairline": "rgb(185 199 217 / 0.14)",
+                "cardBorder": "rgb(185 199 217 / 0.14)",
+                "raisedEdge": "rgb(185 199 217 / 0.14)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)",
+                "privateEdge": "1px dashed rgb(185 199 217 / 0.14)"
+            ]
+        ]
+    ]
+}
+
+public enum BlancVisualTheme: String, CaseIterable {
+    case champagne
+    case golden
+    case monochrome
+    case midnight
+    case sage
+    case terracotta
+    case obsidian
+    case mutedBlues = "muted-blues"
+
+    public static let defaultTheme: BlancVisualTheme = .champagne
+
+    /// Canonical id or legacy alias, as stored in synced settings.
+    public init?(syncValue: String) {
+        let canonical = BlancTokens.visualThemeAliases[syncValue] ?? syncValue
+        self.init(rawValue: canonical)
+    }
+
+    /// Untranslated theme name.
+    public var name: String {
+        switch self {
+        case .champagne: return "Champagne"
+        case .golden: return "Golden"
+        case .monochrome: return "Monochrome"
+        case .midnight: return "Midnight"
+        case .sage: return "Sage"
+        case .terracotta: return "Terracotta"
+        case .obsidian: return "Obsidian"
+        case .mutedBlues: return "Muted Blues"
+        }
+    }
+}
+
+public struct BlancPalette {
+    public let accent: String
+    public let canvas: String
+    public let glyph: String
+    public let ink: String
+    public let mutedSurface: String
+    public let onAccent: String
+    public let paper: String
+    public let rowHover: String
+    public let secondary: String
+    public let selected: String
+    public let separator: String
+    public let surface: String
+    public let toggleOn: String
+}
+
+extension BlancTokens {
+    public static func palette(_ theme: BlancVisualTheme, _ plane: BlancTheme) -> BlancPalette {
+        switch theme {
+        case .champagne:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#825E16",
+                    canvas: "#F5EFE1",
+                    glyph: "#463C2A",
+                    ink: "#231C11",
+                    mutedSurface: "#F8F4E9",
+                    onAccent: "#FFFFFF",
+                    paper: "#FDFCF9",
+                    rowHover: "#FAF6EC",
+                    secondary: "#645740",
+                    selected: "#F6EFE0",
+                    separator: "#EAE3D3",
+                    surface: "#FFFFFF",
+                    toggleOn: "#825E16"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#E5C57B",
+                    canvas: "#120E08",
+                    glyph: "#D7CDB9",
+                    ink: "#F8F3E8",
+                    mutedSurface: "#2C2416",
+                    onAccent: "#181208",
+                    paper: "#15110A",
+                    rowHover: "#1C170E",
+                    secondary: "#C1B49C",
+                    selected: "#2A2215",
+                    separator: "#3A2F1C",
+                    surface: "#221C11",
+                    toggleOn: "#B69140"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#E5C57B",
+                    canvas: "#0B0804",
+                    glyph: "#D7CDB9",
+                    ink: "#F8F3E8",
+                    mutedSurface: "#211A0F",
+                    onAccent: "#181208",
+                    paper: "#0D0A06",
+                    rowHover: "#1C170E",
+                    secondary: "#C1B49C",
+                    selected: "#2A2215",
+                    separator: "#3A2F1C",
+                    surface: "#18130B",
+                    toggleOn: "#B69140"
+                )
+            }
+        case .golden:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#805415",
+                    canvas: "#F2ECE5",
+                    glyph: "#463D33",
+                    ink: "#211B14",
+                    mutedSurface: "#F7F3EE",
+                    onAccent: "#FFFFFF",
+                    paper: "#FCFCFC",
+                    rowHover: "#F8F5F0",
+                    secondary: "#665A4C",
+                    selected: "#F4EEE4",
+                    separator: "#E4E4E4",
+                    surface: "#FFFFFF",
+                    toggleOn: "#805415"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#E8B45A",
+                    canvas: "#141210",
+                    glyph: "#CACACA",
+                    ink: "#F5F5F5",
+                    mutedSurface: "#262626",
+                    onAccent: "#141210",
+                    paper: "#121212",
+                    rowHover: "#1C1B19",
+                    secondary: "#B5B5B5",
+                    selected: "#272522",
+                    separator: "#343434",
+                    surface: "#1E1E1E",
+                    toggleOn: "#B8862E"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#E8B45A",
+                    canvas: "#0B0A08",
+                    glyph: "#CACACA",
+                    ink: "#F5F5F5",
+                    mutedSurface: "#1E1C19",
+                    onAccent: "#141210",
+                    paper: "#0A0A0A",
+                    rowHover: "#1C1B19",
+                    secondary: "#B5B5B5",
+                    selected: "#272522",
+                    separator: "#343434",
+                    surface: "#151412",
+                    toggleOn: "#B8862E"
+                )
+            }
+        case .monochrome:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#252525",
+                    canvas: "#F1F1F2",
+                    glyph: "#3F3F3F",
+                    ink: "#1B1B1B",
+                    mutedSurface: "#F5F5F5",
+                    onAccent: "#FFFFFF",
+                    paper: "#FCFCFC",
+                    rowHover: "#F6F6F6",
+                    secondary: "#5D5D5D",
+                    selected: "#EFEFEF",
+                    separator: "#E4E4E4",
+                    surface: "#FFFFFF",
+                    toggleOn: "#545454"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#EFEFEF",
+                    canvas: "#121212",
+                    glyph: "#CACACA",
+                    ink: "#F5F5F5",
+                    mutedSurface: "#262626",
+                    onAccent: "#121212",
+                    paper: "#121212",
+                    rowHover: "#1C1C1C",
+                    secondary: "#B5B5B5",
+                    selected: "#272727",
+                    separator: "#343434",
+                    surface: "#1E1E1E",
+                    toggleOn: "#696969"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#EFEFEF",
+                    canvas: "#0A0A0A",
+                    glyph: "#CACACA",
+                    ink: "#F5F5F5",
+                    mutedSurface: "#1D1D1D",
+                    onAccent: "#121212",
+                    paper: "#0A0A0A",
+                    rowHover: "#1C1C1C",
+                    secondary: "#B5B5B5",
+                    selected: "#272727",
+                    separator: "#343434",
+                    surface: "#141414",
+                    toggleOn: "#696969"
+                )
+            }
+        case .midnight:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#1F3A60",
+                    canvas: "#EAEFF6",
+                    glyph: "#2E3C52",
+                    ink: "#141E2E",
+                    mutedSurface: "#F3F6FA",
+                    onAccent: "#FFFFFF",
+                    paper: "#FAFCFE",
+                    rowHover: "#F3F6FB",
+                    secondary: "#4B586B",
+                    selected: "#EBF0F7",
+                    separator: "#DCE3EE",
+                    surface: "#FFFFFF",
+                    toggleOn: "#1F3A60"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#9BB8E8",
+                    canvas: "#0B111B",
+                    glyph: "#BFCBE0",
+                    ink: "#EFF3FA",
+                    mutedSurface: "#1B2639",
+                    onAccent: "#0B121E",
+                    paper: "#0D131E",
+                    rowHover: "#121A28",
+                    secondary: "#9BAAC0",
+                    selected: "#1B2639",
+                    separator: "#26354B",
+                    surface: "#141D2C",
+                    toggleOn: "#5980BC"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#9BB8E8",
+                    canvas: "#060A11",
+                    glyph: "#BFCBE0",
+                    ink: "#EFF3FA",
+                    mutedSurface: "#151E2F",
+                    onAccent: "#0B121E",
+                    paper: "#080D16",
+                    rowHover: "#121A28",
+                    secondary: "#9BAAC0",
+                    selected: "#1B2639",
+                    separator: "#26354B",
+                    surface: "#0E1522",
+                    toggleOn: "#5980BC"
+                )
+            }
+        case .sage:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#3C5B40",
+                    canvas: "#ECEFE9",
+                    glyph: "#354234",
+                    ink: "#1B241B",
+                    mutedSurface: "#F4F6F2",
+                    onAccent: "#FFFFFF",
+                    paper: "#FBFCFA",
+                    rowHover: "#F5F8F4",
+                    secondary: "#505D4F",
+                    selected: "#EEF2EC",
+                    separator: "#DFE5DC",
+                    surface: "#FFFFFF",
+                    toggleOn: "#3C5B40"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#9EC29B",
+                    canvas: "#0E140E",
+                    glyph: "#C1D0BF",
+                    ink: "#F1F5F0",
+                    mutedSurface: "#1F291F",
+                    onAccent: "#0E160E",
+                    paper: "#101610",
+                    rowHover: "#151D15",
+                    secondary: "#A2B3A0",
+                    selected: "#1E281E",
+                    separator: "#2C382B",
+                    surface: "#171F17",
+                    toggleOn: "#588759"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#9EC29B",
+                    canvas: "#080C08",
+                    glyph: "#C1D0BF",
+                    ink: "#F1F5F0",
+                    mutedSurface: "#182118",
+                    onAccent: "#0E160E",
+                    paper: "#0A0E0A",
+                    rowHover: "#151D15",
+                    secondary: "#A2B3A0",
+                    selected: "#1E281E",
+                    separator: "#2C382B",
+                    surface: "#111811",
+                    toggleOn: "#588759"
+                )
+            }
+        case .terracotta:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#9A4930",
+                    canvas: "#F4ECE6",
+                    glyph: "#47352F",
+                    ink: "#261813",
+                    mutedSurface: "#F8F2EE",
+                    onAccent: "#FFFFFF",
+                    paper: "#FDFBFA",
+                    rowHover: "#FAF5F1",
+                    secondary: "#665048",
+                    selected: "#F5EDE7",
+                    separator: "#EAE0D9",
+                    surface: "#FFFFFF",
+                    toggleOn: "#9A4930"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#E6A388",
+                    canvas: "#140E0B",
+                    glyph: "#D5C6BF",
+                    ink: "#F7F1EE",
+                    mutedSurface: "#2E211C",
+                    onAccent: "#1B0F0B",
+                    paper: "#17100D",
+                    rowHover: "#1F1612",
+                    secondary: "#BEACA4",
+                    selected: "#2C1F1A",
+                    separator: "#3B2922",
+                    surface: "#241915",
+                    toggleOn: "#C46C4F"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#E6A388",
+                    canvas: "#0C0806",
+                    glyph: "#D5C6BF",
+                    ink: "#F7F1EE",
+                    mutedSurface: "#241914",
+                    onAccent: "#1B0F0B",
+                    paper: "#0F0A08",
+                    rowHover: "#1F1612",
+                    secondary: "#BEACA4",
+                    selected: "#2C1F1A",
+                    separator: "#3B2922",
+                    surface: "#1A120E",
+                    toggleOn: "#C46C4F"
+                )
+            }
+        case .obsidian:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#1E1C19",
+                    canvas: "#EEEDEB",
+                    glyph: "#3A3834",
+                    ink: "#151412",
+                    mutedSurface: "#F5F4F2",
+                    onAccent: "#FFFFFF",
+                    paper: "#FCFCFB",
+                    rowHover: "#F6F5F3",
+                    secondary: "#595651",
+                    selected: "#F0EFED",
+                    separator: "#E4E2DE",
+                    surface: "#FFFFFF",
+                    toggleOn: "#8A6722"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#E0BD74",
+                    canvas: "#080807",
+                    glyph: "#CDCAC3",
+                    ink: "#F6F4F0",
+                    mutedSurface: "#201F1D",
+                    onAccent: "#110F0B",
+                    paper: "#0A0A09",
+                    rowHover: "#121210",
+                    secondary: "#B2AEA7",
+                    selected: "#21201E",
+                    separator: "#2B2926",
+                    surface: "#161514",
+                    toggleOn: "#B99446"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#E0BD74",
+                    canvas: "#050504",
+                    glyph: "#CDCAC3",
+                    ink: "#F6F4F0",
+                    mutedSurface: "#181715",
+                    onAccent: "#110F0B",
+                    paper: "#060605",
+                    rowHover: "#121210",
+                    secondary: "#B2AEA7",
+                    selected: "#21201E",
+                    separator: "#2B2926",
+                    surface: "#100F0E",
+                    toggleOn: "#B99446"
+                )
+            }
+        case .mutedBlues:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#2B55EC",
+                    canvas: "#E8EDF4",
+                    glyph: "#3E4349",
+                    ink: "#1E252E",
+                    mutedSurface: "#F3F6FA",
+                    onAccent: "#F9FBFE",
+                    paper: "#F9FBFE",
+                    rowHover: "#FFFFFF",
+                    secondary: "#676C71",
+                    selected: "#EEF0F3",
+                    separator: "#DDE3EC",
+                    surface: "#FFFFFF",
+                    toggleOn: "#2B55EC"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#8BA4FF",
+                    canvas: "#0B1117",
+                    glyph: "#C2CCD4",
+                    ink: "#EEF2F7",
+                    mutedSurface: "#141C23",
+                    onAccent: "#08101B",
+                    paper: "#11181E",
+                    rowHover: "#1B242B",
+                    secondary: "#A3ADB6",
+                    selected: "#252741",
+                    separator: "#2A3644",
+                    surface: "#1B242B",
+                    toggleOn: "#4A6BE0"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#8BA4FF",
+                    canvas: "#060B0F",
+                    glyph: "#C2CCD4",
+                    ink: "#EEF2F7",
+                    mutedSurface: "#0E1419",
+                    onAccent: "#08101B",
+                    paper: "#091016",
+                    rowHover: "#121A21",
+                    secondary: "#A3ADB6",
+                    selected: "#252741",
+                    separator: "#2A3644",
+                    surface: "#121A21",
+                    toggleOn: "#4A6BE0"
+                )
+            }
+        }
+    }
 }

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 5a7a424..78924ba 100644
+index 1de5513..11a705d 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
 @@ -7,6 +7,7 @@
@@ -10,7 +10,7 @@ index 5a7a424..78924ba 100644
  #include "blanc/browser/ui/browser_api/page_handoff.h"
  #include "blanc/common/island_mode.h"
  
-@@ -7501,6 +7502,10 @@ ChromeContentBrowserClient::CreateLoginDelegate(
+@@ -7621,6 +7622,10 @@ ChromeContentBrowserClient::CreateLoginDelegate(
      bool do_not_prompt_for_login,
      content::GuestPageHolder* guest,
      content::LoginDelegate::LoginAuthRequiredCallback auth_required_callback) {

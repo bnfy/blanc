@@ -28,6 +28,12 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(app.reveal(element), id)
         element.tap()
     }
+    /// Light, System or Dark, from the segmented Appearance control.
+    private func chooseAppearance(_ name: String) {
+        let control = app.segmentedControls["settings.appearanceMode"]
+        XCTAssertTrue(app.reveal(control), "settings.appearanceMode")
+        control.buttons[name].tap()
+    }
     private func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
@@ -58,13 +64,15 @@ final class SettingsUITests: XCTestCase {
     func testSearchAndThemePersist() {
         open()
         tap("settings.searchEngine"); app.buttons["Kagi"].tap()
-        tap("settings.theme"); app.buttons["Dark"].tap()
+        chooseAppearance("Dark")
         capture("Native Settings — dark")
         tap("settings.done")
         app.terminate(); launch(reset: false)
         open()
         XCTAssertTrue(app.staticTexts["Kagi"].exists)
-        XCTAssertTrue(app.staticTexts["Dark"].exists)
+        let control = app.segmentedControls["settings.appearanceMode"]
+        XCTAssertTrue(app.reveal(control))
+        XCTAssertTrue(control.buttons["Dark"].isSelected)
     }
     /// The Start Page's choices live in its Customize, as on Android: the
     /// Settings row closes Settings and opens Customize on a Start Page.
@@ -222,34 +230,34 @@ final class SettingsUITests: XCTestCase {
     func testControlsStayReadableAfterAThemeChange() {
         open()
         for theme in ["Dark", "Light"] {
-            tap("settings.theme"); app.buttons[theme].tap()
+            chooseAppearance(theme)
             sleep(2)
             let value = app.descendants(matching: .any)["settings.searchEngine"].screenshot().image
             XCTAssertGreaterThan(value.contrast(inRightFraction: 0.45), 0.35, "\(theme): the search engine's value")
         }
-        tap("settings.theme"); app.buttons["Dark"].tap()
+        chooseAppearance("Dark")
         sleep(2)
         let toggle = app.descendants(matching: .any)["settings.islandTuck"].screenshot().image
         XCTAssertGreaterThan(toggle.saturation(inRightFraction: 0.2), 0.12, "a switch that's on isn't white on white")
     }
     func testAppIconPicker() {
-        let ids = ["sunrise-amber-glass", "sunrise", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark", "sunrise-spectrum",
+        let ids = ["sunrise", "sunrise-amber-glass", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark", "sunrise-spectrum",
                    "sunrise-amber"]
         open()
         tap("settings.appIcon")
         for id in ids { XCTAssertTrue(appIcon(id).waitForExistence(timeout: 5), id) }
-        XCTAssertEqual(ids.filter { appIcon($0).isSelected }, ["sunrise-amber-glass"])
+        XCTAssertEqual(ids.filter { appIcon($0).isSelected }, ["sunrise"])
         capture("Native Settings — App icon")
-        appIcon("sunrise").tap()
-        dismissIconChangedNotice("sunrise")
-        XCTAssertTrue(appIcon("sunrise").waitForSelection(timeout: 15))
-        app.terminate(); launch(reset: false)
-        open(); tap("settings.appIcon")
-        XCTAssertTrue(appIcon("sunrise").waitForSelection(), "the choice survives a relaunch")
         appIcon("sunrise-amber-glass").tap()
         dismissIconChangedNotice("sunrise-amber-glass")
         XCTAssertTrue(appIcon("sunrise-amber-glass").waitForSelection(timeout: 15))
-        XCTAssertFalse(appIcon("sunrise").isSelected)
+        app.terminate(); launch(reset: false)
+        open(); tap("settings.appIcon")
+        XCTAssertTrue(appIcon("sunrise-amber-glass").waitForSelection(), "the choice survives a relaunch")
+        appIcon("sunrise").tap()
+        dismissIconChangedNotice("sunrise")
+        XCTAssertTrue(appIcon("sunrise").waitForSelection(timeout: 15))
+        XCTAssertFalse(appIcon("sunrise-amber-glass").isSelected)
     }
 }
 

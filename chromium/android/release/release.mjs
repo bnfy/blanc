@@ -118,7 +118,8 @@ function privacy(work, record, run) {
   const gate = load(path.join(work, 'release-gate.json'));
   check(gate.schema === 1 && gate.verdict === 'pass' && gate.package === 'me.bnfy.blanc', 'release gate must pass for me.bnfy.blanc');
   check(SHA.test(record.gatesApk?.sha256 ?? '') && gate.apkSHA256 === record.gatesApk.sha256 && gate.sourceCommit === record.commit, 'release gate APK/source binding differs');
-  for (const name of ['outbound', 'acceptance']) check(gate.results?.filter(r => r.name === name).length === 1 && gate.results.find(r => r.name === name).verdict === 'pass', `${name} release gate result must pass`);
+  check(SHA.test(record.gatesBundle?.sha256 ?? '') && gate.bundleSHA256 === record.gatesBundle.sha256, 'release gate bundle binding differs');
+  for (const name of ['outbound', 'acceptance', 'split-install']) check(gate.results?.filter(r => r.name === name).length === 1 && gate.results.find(r => r.name === name).verdict === 'pass', `${name} release gate result must pass`);
   const approved = JSON.parse(execute(run, 'git', ['-C', ROOT, 'show', `${record.commit}:chromium/tests/android/release-gate-exclusions.json`]));
   check(Array.isArray(approved) && JSON.stringify(gate.exclusions) === JSON.stringify(approved), 'release gate exclusions differ from approved source');
   const capture = load(path.join(work, 'privacy-capture.json'));

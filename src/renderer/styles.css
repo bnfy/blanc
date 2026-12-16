@@ -84,8 +84,8 @@
      fits the card's 12/20/28 px ring (glance-card.js CARD_RING). */
   --shadow-glance-card: 0 1px 3px rgba(14,14,14,.12), 0 8px 18px -6px rgba(14,14,14,.32);
   --island-resting-height: 44px;
-  --island-resting-radius: 14px;
-  --island-panel-radius: 18px;
+  --island-resting-radius: 20px;
+  --island-panel-radius: 26px;
   --strip-h: 68px;
   --radius: 6px;
   --radius-sm: 8px;
@@ -119,6 +119,8 @@
        deeper ink so it still shows on a near-black page. */
     --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5);
     --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 6px 20px -6px rgba(0,0,0,.5);
+    /* The open Island and every popover take the same faint line. */
+    --shadow-popover: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);
     --shadow-glance-card: 0 1px 3px rgba(0,0,0,.3), 0 8px 18px -6px rgba(0,0,0,.42);
     --sunrise-bg: #17130f;
     --sunrise-surface: #2d251d;
@@ -152,6 +154,7 @@
      private ink, as in dark mode. */
   --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24);
   --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28);
+  --shadow-popover: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);
   --shadow-glance-card: 0 1px 3px rgba(0,0,0,.3), 0 8px 18px -6px rgba(0,0,0,.42);
   --sunrise-bg: #100d0b;
   --sunrise-surface: #251d17;
@@ -1274,7 +1277,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   /* The address grows with the Island: 1.3 / 1.15 (14.1px). */
   --island-text-scale: 1.1304;
   --island-resting-height: 50px;
-  --island-resting-radius: 16px;
+  --island-resting-radius: 23px;
   --strip-h: 76px;
 }
 :root[data-island-size="extra-large"] {
@@ -1282,7 +1285,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   /* 1.45 / 1.15 (15.8px). */
   --island-text-scale: 1.2609;
   --island-resting-height: 56px;
-  --island-resting-radius: 18px;
+  --island-resting-radius: 26px;
   --strip-h: 84px;
 }
 
@@ -1315,7 +1318,12 @@ body > .tab-drag-ghost[aria-hidden="true"] {
      ::after. The resting pill has no transform, which keeps the URL and
      glyphs as crisp as the website until the unified proximity response. */
   border: 1px solid transparent;
+  /* Continuous (squircle) corners, like the system's own surfaces. A squircle
+     reads tighter than a round corner of the same radius, which is why the
+     Island's radii (20px closed, 26px open) are larger than the 14px and 18px
+     round corners they replaced: the corners keep about the same size. */
   border-radius: calc(var(--island-resting-radius) / var(--pill-zoom));
+  corner-shape: squircle;
   white-space: nowrap;
   cursor: pointer;
 
@@ -1353,6 +1361,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   background: var(--island-resting-surface);
   border: 1px solid var(--island-resting-edge);
   border-radius: inherit;
+  corner-shape: inherit;
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow: var(--shadow-island-resting);
@@ -1446,10 +1455,13 @@ body > .tab-drag-ghost[aria-hidden="true"] {
 /* Download-complete sequence (design handoff PORT-CHECKLIST, added 2026-08-09):
    the waves still over ~400ms at a full vessel, a check pops out of a solid
    accent disc for ~3s, and the vessel then stays held full until the downloads
-   page is opened. .dl-done repeats .active's colour and glyph size because the
+   page is opened or, a few seconds on, it fades out by itself. .dl-done repeats .active's colour and glyph size because the
    download is no longer active by then — without it the glyph snaps back to
    full size against a still-full vessel. */
 .pill-download.dl-done { color: var(--accent); }
+/* The held vessel fades out by itself before the button hides (renderer.js,
+   DL_HOLD_MS and DL_FADE_MS). */
+.pill-download.dl-leaving { opacity: 0; transition: opacity 240ms ease; }
 .pill-download.dl-done .dl-wave,
 .pill-download.dl-done .dl-wave.w2 {
   animation-play-state: paused;
@@ -2235,6 +2247,7 @@ body.overlay-body { background: transparent; }
   padding: 24px;
   border: 1px solid var(--border);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   background: var(--surface-raised);
   box-shadow: var(--shadow-popover);
   -webkit-app-region: no-drag;
@@ -2329,6 +2342,7 @@ body[data-mode="palette"] #backdrop {
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-popover);
   padding: 10px 12px 8px;
 }
@@ -2340,8 +2354,8 @@ body[data-mode="palette"] #backdrop {
    SIZE, not transform scale. Scaling warps the corners — a round corner under
    a non-uniform scale renders as an ellipse, and pre-compensating the radius
    can only ever approximate it, because the radius interpolates linearly and
-   the scale doesn't. The panel's corner (18px) and the pill's (~19px) are
-   nearly the same, so the corner should barely move; with real width and
+   the scale doesn't. The panel's corner (26px) and the pill's (20px) are
+   close, so the corner should barely move; with real width and
    height it doesn't. It also means the contents are revealed as the box grows
    rather than squashed and rubbering back out. */
 #islandPanel.morph-start,
@@ -2393,6 +2407,7 @@ body[data-mode=""] #backdrop, #backdrop[hidden] { animation: none; }
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-popover);
   /* The Spaces menu's enter and exit, growing out of the top centre; the
      Change picker grows out of the Change caret instead (below). While
@@ -3620,6 +3635,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   /* Keep the shadow inside this native view's 10px top / 12px side
      gutters. The shared 44px popover blur clips to a visible rectangle. */
   box-shadow: 0 4px 12px -6px rgba(14,14,14,0.12);
@@ -3645,7 +3661,8 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 .shield-pop-nav:hover { background: var(--accent-dim); color: var(--text); }
 .shield-pop-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .shield-pop-provider-summary { margin-top: 14px; }
-.shield-pop-provider-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* A grid, so the status line wraps in the name's column and never runs under Change. */
+.shield-pop-provider-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
 .shield-pop-provider-row > div { min-width: 0; }
 .shield-pop-eyebrow { margin: 0 0 4px; color: var(--text-dim); }
 #shieldPopCurrentProvider { display: block; font-weight: 600; overflow-wrap: anywhere; }
@@ -3717,7 +3734,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 }
 .shield-pop-change:hover:enabled { color: var(--accent); }
 .shield-pop-change:disabled { cursor: default; opacity: 0.45; }
-#shieldPopProviderStatus { margin: 3px 0 0; font-size: 13px; color: var(--text-dim); }
+#shieldPopProviderStatus { grid-column: 1; margin: 3px 0 0; font-size: 13px; color: var(--text-dim); }
 #shieldPop[data-restart-pending="true"] #shieldPopProviderStatus { border-left: 2px solid var(--accent); padding-left: 9px; color: var(--text); }
 .shield-pop-ubo {
   display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;
@@ -4068,6 +4085,7 @@ body.fill-status-surface { background: transparent; }
   .island-row.tab-row .row-tag,
   .island-row.tab-row .row-remote-pin { transition: none; }
   .pill-download .dl-wave { animation: none; }
+  .pill-download.dl-leaving { transition: none; }
   /* The completion state still reads without its pulse: the vessel is full and
      the glyph inverted for the same beat, so the information survives while the
      decoration goes. */
@@ -4104,6 +4122,7 @@ body.fill-status-surface { background: transparent; }
   background: var(--surface-raised);
   border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-popover);
   pointer-events: auto;
   transform-origin: var(--ws-origin, 85% 100%);
@@ -4435,6 +4454,7 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
   background: var(--surface-raised);
   border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-popover);
   pointer-events: auto;
 }

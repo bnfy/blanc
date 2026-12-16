@@ -5,8 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import {fileURLToPath} from 'node:url';
-import {runNightBuild} from '../windows/server/nightly-build.mjs';
+import {runNightBuild, reportNightBuild} from '../windows/server/nightly-build.mjs';
 
 const file = rel => fileURLToPath(new URL(`../${rel}`, import.meta.url));
 const sha = text => crypto.createHash('sha256').update(text).digest('hex');
@@ -171,7 +172,8 @@ test('the bootstrap takes the lock before checkout, keeps its token, and runs th
   assert.match(boot, /trap release EXIT/);
   assert.match(boot, /release\(\) \{[^}]*"\$\(cat "\$\{LOCK\}\/owner" 2>\/dev\/null\)" = "\$\{token\}"/);
   assert.match(boot, /test -z "\$\{status_out\}"/);
-  assert.match(boot, /BLANC_CHECKOUT_LOCK_OWNER="\$\{token\}" PYTHONDONTWRITEBYTECODE=1 setsid node "\$\{TREE\}\/chromium\/windows\/server\/nightly-build\.mjs"/);
+  assert.match(boot, /SERVER_PHASE="\$\{TREE\}\/chromium\/windows\/server\/nightly-build\.mjs"/);
+  assert.match(boot, /BLANC_CHECKOUT_LOCK_OWNER="\$\{token\}" PYTHONDONTWRITEBYTECODE=1 setsid node "\$\{SERVER_PHASE\}"/);
   assert.match(boot, /export PATH="\$\{HOME\}\/chromium-desktop\/src\/third_party\/node\/linux\/node-linux-x64\/bin:\$\{HOME\}\/depot_tools-desktop:/);
 });
 
@@ -252,7 +254,7 @@ test('the bootstrap forwards signals, checks its own commands, and stops when it
 // Codex final review (2026-11-21): the lock outlives every process of the night.
 test('the server phase runs in its own process group, and the lock goes only when the whole group has ended', () => {
   const boot = fs.readFileSync(file('windows/server/nightly-bootstrap.sh'), 'utf8');
-  assert.match(boot, /setsid node "\$\{TREE\}\/chromium\/windows\/server\/nightly-build\.mjs"/);
+  assert.match(boot, /setsid node "\$\{SERVER_PHASE\}"/);
   assert.match(boot, /kill -"\$1" -- -"\$\{child\}"/, 'a signal reaches the whole group');
   const forward = boot.slice(boot.indexOf('forward()'), boot.indexOf('\n', boot.indexOf('forward()')));
   assert.ok(forward.indexOf('drain') >= 0 && forward.indexOf('drain') < forward.indexOf('release'), 'forward drains the group before releasing');
@@ -295,4 +297,13 @@ test('an edit inside a dependency, a submodule off its gitlink, or an undeclared
   assert.equal(stray('third_party/gperf', {...gperf, inner: '?? cipd/\n?? extra.txt\n'}), 'stopped');
   assert.equal(stray('third_party/webpagereplay', {...replay, deps: replay.deps.replace('use_relative_paths = True', '')}), 'stopped');
   assert.equal(stray('third_party/gperf', {...gperf, inner: ''}), 'stopped', 'a submodule shown changed with nothing inside is not explained');
+});
+
+test('the Windows server phase leaves its result beside its evidence, so a night that lost the connection can read it', () => {
+  const root = fs.mkdtempSync(`${fs.realpathSync(os.tmpdir())}/blanc-night-`), evidence = `${root}/nightly-20261208-0400`;
+  const result = {status: 'built', phase: 'build', beta: {}, prototype: {}};
+  assert.deepEqual(JSON.parse(reportNightBuild(result, evidence)), result);
+  assert.deepEqual(JSON.parse(fs.readFileSync(`${evidence}/server-result.json`, 'utf8')), result);
+  assert.ok(!fs.existsSync(`${evidence}/server-result.json.tmp`));
+  fs.rmSync(root, {recursive: true});
 });

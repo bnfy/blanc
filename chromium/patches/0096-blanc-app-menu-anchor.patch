@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/toolbar/app_menu.cc b/chrome/browser/ui/views/toolbar/app_menu.cc
-index 335290d..14dcf02 100644
+index e75c7b9..df4411b 100644
 --- a/chrome/browser/ui/views/toolbar/app_menu.cc
 +++ b/chrome/browser/ui/views/toolbar/app_menu.cc
-@@ -1120,13 +1120,14 @@ void AppMenu::RunMenu(views::MenuButtonController* host,
+@@ -1146,13 +1146,14 @@ void AppMenu::RunMenu(views::MenuButtonController* host,
  
  void AppMenu::RunMenu(views::Widget* parent,
                        const gfx::Rect& anchor_screen_bounds,
@@ -20,7 +20,7 @@ index 335290d..14dcf02 100644
                            /*corners=*/std::nullopt,
                            "Chrome.AppMenu.MenuHostInitToNextFramePresented");
 diff --git a/chrome/browser/ui/views/toolbar/app_menu.h b/chrome/browser/ui/views/toolbar/app_menu.h
-index 95858d0..4dbd7f5 100644
+index 4bb5fde..be0c3f8 100644
 --- a/chrome/browser/ui/views/toolbar/app_menu.h
 +++ b/chrome/browser/ui/views/toolbar/app_menu.h
 @@ -22,6 +22,7 @@

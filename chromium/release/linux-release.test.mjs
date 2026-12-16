@@ -28,7 +28,7 @@ const ubuntuEvidence = {
   restrictUnprivilegedUserns: '1',
   apparmor: {label: 'blanc-beta (unconfined)', mode: 'unconfined', attachment: '/opt/bnfy/blanc-beta/chrome'}
 };
-const extras = ['blanc-repository.asc', 'linux-release.json', 'NOTICES.txt', 'RELEASE-MANIFEST.json', 'SHA256SUMS'];
+const extras = [`blanc-beta-${PIN}.906-linux-x64.tar.gz`, `blanc-beta-${PIN}.906-linux-arm64.tar.gz`, 'blanc-repository.asc', 'linux-release.json', 'NOTICES.txt', 'RELEASE-MANIFEST.json', 'SHA256SUMS'];
 const signature = 'SHA256SUMS.sigstore.json';
 test('Linux record pins the version, source, proof and both architectures', () => {
   validateLinuxRelease(r, ledger);
@@ -69,11 +69,11 @@ function world(t) {
     async updateProof() { return { digest, run: 11, from: r.proofBuild, to: r.build, legs: legs() }; },
     async repoLifecycle() { return { digest, run: 13, from: r.proofBuild, to: r.build, legs: legs() }; },
     sourceFile: (commit, file) => file.endsWith('.asc') ? 'key' : 'notices',
+    tarball: ({deb, out, folder}) => fs.writeFileSync(out, folder + ':' + fs.readFileSync(deb)),
     signChecksums: dir => fs.writeFileSync(path.join(dir, signature), 'signed'), verifyChecksums: () => { },
     readDraft: () => { }, readProduction: () => { }, finishProduction: () => { }, async verifyPublic() { return { run: 12, version: r.version, legs: legs() }; },
     async write(op, value) {
-      assert.ok(fs.existsSync(path.join(work, 'journal.json')), 'intent on disk before ' + op);
-      assert.ok(JSON.stringify(json(path.join(work, 'journal.json'))).includes(op));
+      assert.ok(JSON.stringify(json(path.join(work, 'journal.json'))).includes(op), 'intent on disk before ' + op);
       writes.push(op);
       if (op === 'tag') remote.tag = value;
       else if (op === 'draft') remote.release = { draft: true, prerelease: true, body: 'Linux beta.', assets: {} };
@@ -530,6 +530,12 @@ test('a remote edit to approved notes stops both interrupted draft adoption and 
   }
 });
 
+test('a release record cannot supply a different GitHub request path', async () => {
+  const {realIO} = await import('./linux-release.mjs');
+  const adapter = realIO({exec() { assert.fail('unexpected network command'); }});
+  await assert.rejects(adapter.snapshot({r: {...r, tag: r.tag + '/other'}}), /invalid Linux beta tag/);
+});
+
 test('both GitHub snapshot paths preserve the exact draft body', async () => {
   const {realIO} = await import('./linux-release.mjs');
   const body = '## Linux beta\n\nRelease notes.\n';
@@ -663,4 +669,58 @@ test('a watch stopped by a GitHub API error follows the run to its real result (
     assert.equal(watches, 2);
     assert.equal(calls.some(c => c.includes('run download')), conclusion === 'success');
   }
+});
+
+for (const withPlayer of [true, false]) {
+  test(withPlayer ? 'a Beta approval carries the published Player rows' : 'a Beta approval with no published Player stays schema 1', async t => {
+    const {realIO} = await import('./linux-release.mjs');
+    const {execFileSync} = await import('node:child_process');
+    const {work} = world(t);
+    const verified = path.join(work, 'verified-packages');
+    fs.mkdirSync(verified);
+    const packages = [...names, ...names.map(n => n.replace('.906', '.905'))].map(name => {
+      fs.writeFileSync(path.join(verified, name), name);
+      return {name, sha256: sha(name)};
+    });
+    const player = withPlayer ? ['blanc-player-1.56.0.x86_64.rpm', 'blanc-player_1.56.0_amd64.deb'] : [];
+    const pointer = {generation: 902, digest, previous: []};
+    let record;
+    const adapter = realIO({
+      async carry({pointer: before, dest, packageName}) {
+        assert.deepEqual(before, pointer);
+        assert.equal(packageName, 'blanc-player');
+        return player.map(file => {
+          fs.writeFileSync(path.join(dest, file), file);
+          return {file, sha256: sha(file), size: file.length, path: file.endsWith('.rpm') ?
+            'rpm/stable/x86_64/' + file : 'deb/pool/main/b/blanc-player/' + file};
+        });
+      },
+      exec(cmd, args) {
+        if (cmd === 'gh') throw Error('reached draft');
+        assert.equal(cmd, 'bash');
+        const [, input, approved, sums, carried] = args;
+        assert.equal(Boolean(carried), withPlayer);
+        const metadata = path.resolve(import.meta.dirname, '../linux/repository/metadata.py');
+        execFileSync('python3', [metadata, 'copy-packages', input, approved, sums]);
+        execFileSync('python3', [metadata, 'approve', approved]);
+        record = json(path.join(approved, 'approved-packages.json'));
+        return {status: 0};
+      }
+    });
+    await assert.rejects(adapter.sign({work, r, state: {release: 'record', done: {
+      preflight: {pointer}, 'build-check': {checks: [{packages}]}
+    }}}), /reached draft/);
+    assert.equal(record.schema, withPlayer ? 2 : 1);
+    assert.equal(record.packages.length, 8);
+    assert.deepEqual(record.player, withPlayer ? {version: '1.56.0',
+      packages: player.map(file => ({file, sha256: sha(file), size: file.length}))} : undefined);
+  });
+}
+
+test('a Beta draft refuses a production change after selecting carried packages', async t => {
+  const w = world(t);
+  await until(w, 'draft');
+  w.remote.pointer = {generation: 903, digest, previous: []};
+  await assert.rejects(runStage('draft', w.work, w.io), /production.*changed/);
+  assert.deepEqual(w.writes, []);
 });

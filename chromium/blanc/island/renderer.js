@@ -1,5 +1,5 @@
 {
-const __blancAllowed = new Set(["<svg viewBox=\"0 0 16 16\"><path d=\"M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M3.5 8h9\"/></svg>","<svg viewBox=\"0 0 16 16\"><rect x=\"3.5\" y=\"3.5\" width=\"9\" height=\"9\" rx=\"1\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M9.75 3.5 5.25 8l4.5 4.5\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M6.25 3.5 10.75 8l-4.5 4.5\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M12.42 10.35a5 5 0 1 1-4.42-7.35c1.4 0 2.74.56 3.74 1.53L13 5.78\"/><path d=\"M13 3v2.78h-2.78\"/></svg>","<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"5\"/><rect class=\"stop-mark\" x=\"6.05\" y=\"6.05\" width=\"3.9\" height=\"3.9\" rx=\"0.8\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M8 13.25C4.6 11 2.75 8.9 2.75 6.6a2.85 2.85 0 0 1 5.25-1.54A2.85 2.85 0 0 1 13.25 6.6c0 2.3-1.85 4.4-5.25 6.65z\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M8 2.5v6.5M5.3 6.3 8 9l2.7-2.7M3.5 12.5h9\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>"]);
+const __blancAllowed = new Set(["<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3.00 8.25 L12.99 8.25\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M6.59 1.75 L9.40 1.75 C13.56 1.75 14.25 2.43 14.25 6.59 L14.25 9.40 C14.25 13.56 13.56 14.25 9.40 14.25 L6.59 14.25 C2.43 14.25 1.75 13.56 1.75 9.40 L1.75 6.59 C1.75 2.43 2.43 1.75 6.59 1.75 Z\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M9.87 4.25 L7.30 6.82 C6.65 7.47 6.65 8.52 7.30 9.17 L9.87 11.74\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M8.25 3.25 L8.25 13.24 M3.25 8.25 L13.24 8.25\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M14.25 7.98 A6.38 6.38 0 1 1 7.86 1.60 A6.93 6.93 0 0 1 12.65 3.65 L13.76 4.76 M14.25 1.60 L14.25 3.60 C14.25 4.51 13.51 5.25 12.60 5.25 L10.60 5.25\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M1.75 8 A6.25 6.25 0 1 0 14.25 8 A6.25 6.25 0 1 0 1.75 8 Z\"/><path d=\"M6.78 5.75 L9.21 5.75 A1.10 1.10 0 0 1 10.25 6.78 L10.25 9.21 A1.10 1.10 0 0 1 9.21 10.25 L6.78 10.25 A1.10 1.10 0 0 1 5.75 9.21 L5.75 6.78 A1.10 1.10 0 0 1 6.78 5.75 Z\" fill=\"currentColor\" stroke=\"none\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M8 14.17 C7.73 14.17 7.47 14.09 7.25 13.91 C4.11 11.48 1.6 9.28 1.6 6.23 C1.6 4.16 3.18 2.48 5.26 2.48 C6.41 2.48 7.42 3.05 8 3.93 C8.57 3.05 9.58 2.48 10.73 2.48 C12.81 2.48 14.4 4.16 14.4 6.23 C14.4 9.28 11.88 11.48 8.75 13.91 C8.53 14.09 8.26 14.17 8 14.17 Z\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M8.25 1.48 L8.25 8.93 M4.53 6.04 L6.93 8.4 C7.66 9.11 8.79 9.11 9.46 8.4 L11.67 6.04 M1.75 9.69 L1.75 11.97 A2.28 2.28 0 0 0 4.07 14.25 L12.10 14.25 A2.28 2.28 0 0 0 14.25 11.97 L14.25 9.69\"/></svg>"]);
 const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {createHTML(value) { if (!__blancAllowed.has(value)) throw new TypeError('Unapproved static markup'); return value; }});
 // Renderer for the chrome strip — the slim band the resting island pill
 // floats in, plus window controls. The island's
@@ -215,20 +215,20 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   const darkSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   const ICONS = {
-    close: '<svg viewBox="0 0 16 16"><path d="M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5"/></svg>',
-    minimize: '<svg viewBox="0 0 16 16"><path d="M3.5 8h9"/></svg>',
-    maximize: '<svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1"/></svg>',
+    close: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg>',
+    minimize: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M3.00 8.25 L12.99 8.25"/></svg>',
+    maximize: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M6.59 1.75 L9.40 1.75 C13.56 1.75 14.25 2.43 14.25 6.59 L14.25 9.40 C14.25 13.56 13.56 14.25 9.40 14.25 L6.59 14.25 C2.43 14.25 1.75 13.56 1.75 9.40 L1.75 6.59 C1.75 2.43 2.43 1.75 6.59 1.75 Z"/></svg>',
   };
 
   // Shared by the downloads button's own glyph and its submerged copy in the
   // cistern, which must be the same drawing at a different size.
-  const DOWNLOAD_D = 'M8 2.5v6.5M5.3 6.3 8 9l2.7-2.7M3.5 12.5h9';
+  const DOWNLOAD_D = 'M8.25 1.48 L8.25 8.93 M4.53 6.04 L6.93 8.4 C7.66 9.11 8.79 9.11 9.46 8.4 L11.67 6.04 M1.75 9.69 L1.75 11.97 A2.28 2.28 0 0 0 4.07 14.25 L12.10 14.25 A2.28 2.28 0 0 0 14.25 11.97 L14.25 9.69';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const PILL_ICONS = {
-    back: '<svg viewBox="0 0 16 16"><path d="M9.75 3.5 5.25 8l4.5 4.5"/></svg>',
-    forward: '<svg viewBox="0 0 16 16"><path d="M6.25 3.5 10.75 8l-4.5 4.5"/></svg>',
-    plus: '<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>',
-    reload: '<svg viewBox="0 0 16 16"><path d="M12.42 10.35a5 5 0 1 1-4.42-7.35c1.4 0 2.74.56 3.74 1.53L13 5.78"/><path d="M13 3v2.78h-2.78"/></svg>',
+    back: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M9.87 4.25 L7.30 6.82 C6.65 7.47 6.65 8.52 7.30 9.17 L9.87 11.74"/></svg>',
+    forward: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74"/></svg>',
+    plus: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M8.25 3.25 L8.25 13.24 M3.25 8.25 L13.24 8.25"/></svg>',
+    reload: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M14.25 7.98 A6.38 6.38 0 1 1 7.86 1.60 A6.93 6.93 0 0 1 12.65 3.65 L13.76 4.76 M14.25 1.60 L14.25 3.60 C14.25 4.51 13.51 5.25 12.60 5.25 L10.60 5.25"/></svg>',
     // Deliberately NOT an ✕ (which is what most browsers use for stop): the
     // pill's trailing cluster already ends in the close-tab ✕, so a loading
     // tab drew a second, near-identical ✕ two buttons away from it. The ring
@@ -236,14 +236,14 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     // two swap; the filled square inside reads as an action rather than
     // progress, which the favicon slot's spinner (.favicon.loading) already
     // carries a centimetre to the left.
-    stop: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><rect class="stop-mark" x="6.05" y="6.05" width="3.9" height="3.9" rx="0.8"/></svg>',
-    heart: '<svg viewBox="0 0 16 16"><path d="M8 13.25C4.6 11 2.75 8.9 2.75 6.6a2.85 2.85 0 0 1 5.25-1.54A2.85 2.85 0 0 1 13.25 6.6c0 2.3-1.85 4.4-5.25 6.65z"/></svg>',
-    download: "<svg viewBox=\"0 0 16 16\"><path d=\"M8 2.5v6.5M5.3 6.3 8 9l2.7-2.7M3.5 12.5h9\"/></svg>",
+    stop: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M1.75 8 A6.25 6.25 0 1 0 14.25 8 A6.25 6.25 0 1 0 1.75 8 Z"/><path d="M6.78 5.75 L9.21 5.75 A1.10 1.10 0 0 1 10.25 6.78 L10.25 9.21 A1.10 1.10 0 0 1 9.21 10.25 L6.78 10.25 A1.10 1.10 0 0 1 5.75 9.21 L5.75 6.78 A1.10 1.10 0 0 1 6.78 5.75 Z" fill="currentColor" stroke="none"/></svg>',
+    heart: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M8 14.17 C7.73 14.17 7.47 14.09 7.25 13.91 C4.11 11.48 1.6 9.28 1.6 6.23 C1.6 4.16 3.18 2.48 5.26 2.48 C6.41 2.48 7.42 3.05 8 3.93 C8.57 3.05 9.58 2.48 10.73 2.48 C12.81 2.48 14.4 4.16 14.4 6.23 C14.4 9.28 11.88 11.48 8.75 13.91 C8.53 14.09 8.26 14.17 8 14.17 Z"/></svg>',
+    download: "<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M8.25 1.48 L8.25 8.93 M4.53 6.04 L6.93 8.4 C7.66 9.11 8.79 9.11 9.46 8.4 L11.67 6.04 M1.75 9.69 L1.75 11.97 A2.28 2.28 0 0 0 4.07 14.25 L12.10 14.25 A2.28 2.28 0 0 0 14.25 11.97 L14.25 9.69\"/></svg>",
     // The only ✕ in the pill; see `stop` above. Drawn 8 units across — larger
     // than the panel row's close (overlay.js ICONS.close) — so it carries the
     // same optical weight as its neighbours, reload's r=5 ring and the heart,
     // instead of reading a size smaller beside them.
-    close: '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+    close: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg>',
   };
 
   // ---- Split View (F53, spec D9): pane cards and dividers --------------
@@ -424,6 +424,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     if (state.activeTabId) window.browserAPI.closeTab(state.activeTabId);
   });
   closeBtn.classList.add('pill-close');
+  reloadBtn.classList.add('pill-reload');
   pillActions.append(reloadBtn, favoriteBtn, closeBtn);
 
   let downloadState = { active: 0, hasRecent: false, receivedBytes: 0, totalBytes: 0 };
@@ -469,26 +470,31 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   const vessel = span('dl-vessel');
   vessel.append(fluid);
   const under = span('dl-under');
-  const underGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+  const underGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'data-hl': '16', 'aria-hidden': 'true' });
   underGlyph.append(svgEl('path', { d: DOWNLOAD_D }));
   under.append(underGlyph);
   downloadsBtn.append(span('dl-glass'), vessel, under);
 
   // The download-complete sequence, per the design handoff's PORT-CHECKLIST:
   // the waves still at a full vessel, a check pops out of a solid accent disc
-  // for ~3s, and then the vessel stays *held full* until the downloads page is
-  // opened — it does not fall back to the idle glyph. Without this the level,
-  // being derived from in-flight bytes, dropped to zero the instant `active`
-  // emptied, so finishing a download drained the vessel.
+  // for ~3s, and then the vessel stays *held full* — it does not fall back to
+  // the idle glyph. Without this the level, being derived from in-flight
+  // bytes, dropped to zero the instant `active` emptied, so finishing a
+  // download drained the vessel. The held vessel then fades out by itself
+  // (owner, 2026-12-14: it shouldn't need a click to clear), DL_HOLD_MS after
+  // it first held, by acknowledging the downloads as opening them would.
   const DL_CHECK_MS = 3000;
+  const DL_HOLD_MS = 8000;
+  const DL_FADE_MS = 240;
   let lastCompletionSeen = null;
   let checkTimer = null;
+  let holdTimer = null;
 
   // A check knocked out of the disc: the disc paints --accent and sets its own
   // color to --surface-raised, so the stroke reads as a hole in it.
   const doneDisc = span('dl-done-disc');
-  const checkGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
-  checkGlyph.append(svgEl('path', { d: 'M3.5 8.5l3 3 6-6.5' }));
+  const checkGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'data-hl': '16', 'aria-hidden': 'true' });
+  checkGlyph.append(svgEl('path', { d: 'M2.8 8.41 L4.95 10.56 C5.60 11.21 6.65 11.21 7.30 10.56 L13.2 4.67' }));
   doneDisc.append(checkGlyph);
   downloadsBtn.append(doneDisc);
 
@@ -525,6 +531,16 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     // downloads page opens, which is exactly step 4 of the sequence.
     const heldFull = hasRecent && active === 0;
     downloadsBtn.classList.toggle('dl-done', heldFull);
+    if (heldFull && !holdTimer) {
+      holdTimer = setTimeout(() => {
+        downloadsBtn.classList.add('dl-leaving');
+        holdTimer = setTimeout(() => window.browserAPI.acknowledgeDownloads(), DL_FADE_MS);
+      }, DL_HOLD_MS);
+    } else if (!heldFull) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+      downloadsBtn.classList.remove('dl-leaving');
+    }
     if (!heldFull && checkTimer) {
       clearTimeout(checkTimer);
       checkTimer = null;
@@ -742,20 +758,27 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
    * starts again from the full Island, so it grows back when room returns;
    * when nothing changed, the last fit stands and nothing is measured. */
   function fitIslandDots() {
-    const key = islandFitKey();
-    const refit = key !== dotFitKey;
-    if (refit) {
+    const cap = dotCap();
+    const full = islandTabPresentation(cap);
+    const key = islandFitKey(full, cap);
+    let needsMeasure = key !== dotFitKey;
+    if (needsMeasure) {
       dotFitKey = key;
-      dotBudget = DOT_CAP;
+      dotBudget = cap;
       islandPill.classList.remove('slim');
-    } else if (dotsSignature() === lastDotsSig) {
-      return;
     }
-    // With vertical tabs or a split the dot row is not drawn, so fewer dots
-    // free nothing.
+    // With the rail or a split the row is hidden, so skip straight to slim.
     const dotsShown = state.tabLayout !== 'vertical' && !stripEl.classList.contains('split-open');
     for (;;) {
-      renderDotRow();
+      const row = dotBudget === cap ? full : islandTabPresentation(dotBudget);
+      const signature = dotsSignature(row);
+      if (signature !== lastDotsSig) {
+        lastDotsSig = signature;
+        pillDots.replaceChildren(...islandDots(row));
+      } else if (!needsMeasure) {
+        return; // Same layout and icons. Keep focus and hover through count updates.
+      }
+      needsMeasure = true;
       if (!pillOverflows() && !addressTruncated()) break;
       if (dotsShown && dotBudget > 1) dotBudget -= 1;
       else if (!islandPill.classList.contains('slim')) islandPill.classList.add('slim');
@@ -763,13 +786,13 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     }
   }
 
-  /** Everything the fit depends on except the dots themselves: the room the
+  /** The fit depends on the pin well and open icon counts, the room the
    * stylesheet gives the pill (styles.css #islandPill max-width rules follow
    * the window, the platform, the rail and Glance — read from those inputs,
    * not the computed max-width, which the fit's own .uncentred changes),
    * which chips are showing, and the address. Not the blocked count: it is a
    * badge over the shield and takes no width. No layout. */
-  function islandFitKey() {
+  function islandFitKey(full, cap) {
     const root = document.documentElement;
     const shown = [...islandPill.children, ...pillShortcuts.children, ...pillActions.children]
       .map((element) => (element.hidden ? 0 : 1)).join('');
@@ -778,14 +801,14 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
       floatSurface ? root.style.getPropertyValue('--float-stage-width') : window.innerWidth,
       root.dataset.platform, state.tabLayout, root.style.getPropertyValue('--vertical-tabs-w'),
       shown, state.tabs.length, state.activeTabId, pillDomain.textContent,
-      // Site icons are wider than dots, so switching starts a fresh fit.
-      state.islandTabIcons === true,
+      // In a narrow pill a pin can move into or out of +N without changing
+      // the visible ids. Refit from the full row if its geometry changed.
+      state.islandSize, stripEl.classList.contains('split-open'), full.pinned.length, full.section.length,
+      cap,
     ].join('|');
   }
 
-  // The interface fonts load with font-display: swap, so a fit made before
-  // they arrive was measured in the fallback. Every label changes width when
-  // they swap in, with nothing in the fit key changing: fit again from scratch.
+  // Loading the interface fonts changes label widths without changing the fit key.
   document.fonts.addEventListener('loadingdone', () => {
     dotFitKey = '';
     fitIslandDots();
@@ -793,18 +816,6 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     fitGlanceHeader();
     requestAnimationFrame(() => reportIslandRect());
   });
-
-  /** Only rebuild the dot row when the dots themselves change — not on every
-   * blocked-count broadcast. Rebuilding tears down each dot's peek span and
-   * any keyboard focus on it. */
-  function renderDotRow() {
-    const dotsSig = dotsSignature();
-    if (dotsSig !== lastDotsSig) {
-      lastDotsSig = dotsSig;
-      pillDots.classList.toggle('icons', state.islandTabIcons === true);
-      pillDots.replaceChildren(...islandDots());
-    }
-  }
 
   /** The pill's on-screen width without the proximity swell (reportIslandRect
    * applies the same correction). */
@@ -907,18 +918,19 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     // A theme handoff invalidates the previous website sample. Ignore any
     // stale tabs:updated payload still in flight until main clears/resamples it.
     const tint = (!themeHandoffPending && (tab?.private ? tab.pageBg : (tab?.pageBg || tab?.themeColor))) || null;
+    // Preview the requested mode in the active palette until the media
+    // query catches up. A Private tab always keeps its own planes.
+    const root = document.documentElement;
+    if (!tab?.private) {
+      if (pendingThemeAppearance) root.dataset.theme = pendingThemeAppearance;
+      else if (root.dataset.theme !== 'private') delete root.dataset.theme;
+    }
     if (!tint) {
-      // Private keeps its dedicated token scope. For ordinary tabs, paint the
-      // newly selected theme immediately instead of waiting for Electron to
-      // propagate prefers-color-scheme into this renderer.
-      const optimisticBg = tab?.private
-        ? 'var(--bg)'
-        : ({ light: '#ffffff', dark: '#0e0e0e' }[pendingThemeAppearance] ?? 'var(--bg)');
       // The normal strip transition is for site-to-site faux-header changes.
       // A theme preview should land in this interaction frame, not animate
       // for another transition after the command has already completed.
       stripEl.classList.toggle('theme-optimistic', !tab?.private && themeHandoffPending);
-      stripEl.style.setProperty('--page-bg', optimisticBg);
+      stripEl.style.setProperty('--page-bg', 'var(--bg)');
       // On Windows/Linux the window controls use the current theme tokens.
       // Keep their dark-background treatment in step with the early strip
       // paint while those tokens are still catching up.
@@ -961,7 +973,14 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   darkSchemeQuery.addEventListener('change', releaseOptimisticThemeAppearance);
 
   const DOT_CAP = 8;
-  /** How many dots fit right now: DOT_CAP, or fewer when the pill is too
+  /** The most dots the person wants (Settings → Appearance → Tab icons on
+   * the Island, blanc.island.tab_indicators, patch 0144): 0 shows none, and
+   * no +N either; 1–8 cap the row. Anything else is the full cap. */
+  function dotCap() {
+    const count = state.islandTabIndicators;
+    return Number.isInteger(count) && count >= 0 && count <= DOT_CAP ? count : DOT_CAP;
+  }
+  /** How many dots fit right now: dotCap(), or fewer when the pill is too
    * narrow for its controls (fitIslandDots). */
   let dotBudget = DOT_CAP;
   let dotFitKey = '';
@@ -977,14 +996,16 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
    * Every node remains one real tab. A window-wide +N accounts for
    * everything not directly shown.
    *
-   * Eight is a hard total budget. When pins + the active section exceed it,
-   * retain the active tab, then as many pins as fit, then use the remaining
-   * slots for an active-containing window of the current section. Quiet
+   * The budget (eight unless the person chose fewer) is a hard total, and
+   * a budget of 0 shows nothing, not even +N. When pins + the active
+   * section exceed it, retain the active tab, then as many pins as fit,
+   * then use the remaining slots for an active-containing window of the
+   * current section. Quiet
    * state is deliberately irrelevant: discarding a renderer must not make
    * its tab disappear, move, or churn the dot DOM. */
-  function islandTabPresentation() {
+  function islandTabPresentation(budget) {
     const tab = activeTab();
-    if (!tab) return { pinned: [], section: [], shown: [], hidden: 0 };
+    if (!tab || budget < 1) return { pinned: [], section: [], shown: [], hidden: 0 };
 
     // Every pin, grouped or not, leads the Island; a pin keeps its group's
     // tint, so its group stays recognizable there.
@@ -1012,10 +1033,10 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     if (tab.pinned) {
       const entry = (tab.groupId && sections.find((e) => e.groupId === tab.groupId))
         ?? sections.find((e) => e.tabIds.includes(lastSectionTabId)) ?? sections[0];
-      const pinned = activeWindow(pins, entry ? Math.max(1, dotBudget - 1) : dotBudget);
+      const pinned = activeWindow(pins, entry ? Math.max(1, budget - 1) : budget);
       const members = entry ? membersOf(entry) : [];
       const anchor = members.find((t) => t.id === lastSectionTabId) ?? members[0];
-      const section = entry ? activeWindow(members, dotBudget - pinned.length, anchor) : [];
+      const section = entry ? activeWindow(members, budget - pinned.length, anchor) : [];
       const shown = [...pinned, ...section];
       return {
         pinned,
@@ -1028,11 +1049,11 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
 
     // Reserve one slot for the active tab before applying pinned-first
     // priority. Any additional pins remain included in +N.
-    const pinned = pins.slice(0, Math.max(0, dotBudget - 1));
+    const pinned = pins.slice(0, Math.max(0, budget - 1));
     // The active tab's group, or its run of ungrouped tabs (tab-sections.js:
     // ungrouped tabs between groups form separate runs, spec 2026-10-17).
     const sectionMembers = membersOf(sections.find((entry) => entry.tabIds.includes(tab.id)) ?? { tabIds: [tab.id] });
-    const section = activeWindow(sectionMembers, dotBudget - pinned.length);
+    const section = activeWindow(sectionMembers, budget - pinned.length);
     const shown = [...pinned, ...section];
     return {
       pinned,
@@ -1042,12 +1063,15 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     };
   }
 
-  function islandDots() {
-    const { pinned, section, hidden } = islandTabPresentation();
-    const pinnedNodes = pinned.map(tabDot);
-    const sectionNodes = section.map(tabDot);
-    if (pinnedNodes.length && sectionNodes.length) sectionNodes[0].classList.add('dot-section-start');
-    const nodes = [...pinnedNodes, ...sectionNodes];
+  function islandDots({ pinned, section, hidden }) {
+    const nodes = [];
+    for (const [tabs, className] of [[pinned, 'pin-dock-well'], [section, 'loose-tabs']]) {
+      if (!tabs.length) continue;
+      const cluster = document.createElement('span');
+      cluster.className = className;
+      cluster.append(...tabs.map(tabDot));
+      nodes.push(cluster);
+    }
     if (hidden > 0) {
       const more = document.createElement('button');
       more.className = 'pill-overflow';
@@ -1064,12 +1088,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
    * blockedCount (the shield owns it): tab loads emit ~10 tabs:updated/s that
    * only bump blocked counts, and rebuilding the row on each would restart a
    * hovered peek's reveal and drop keyboard focus off a focused dot. */
-  function dotsSignature() {
-    const { pinned, shown, hidden } = islandTabPresentation();
+  function dotsSignature({ pinned, shown, hidden }) {
     return JSON.stringify({
-      icons: state.islandTabIcons === true,
-      // The first active-section dot gains spacing after the pinned set, so a
-      // pin/group move can change the DOM even if the visible ids do not.
+      // A pin can change clusters without changing the visible ids.
       pinnedCount: pinned.length,
       shown: shown.map((t) => ({
         id: t.id,
@@ -1086,7 +1107,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
           ? 'loading'
           : t.url?.startsWith('blanc://')
             ? 'internal'
-            : t.favicon || 'fallback',
+            : t.favicon || faviconFallbackLabel(t),
       })),
       hidden,
     });
@@ -1101,12 +1122,10 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     // A colored group's dots take its color (tab group colors spec §5).
     const dotGroup = t.groupId ? (state.groups || []).find((g) => g.id === t.groupId) : null;
     dot.className =
-      'island-dot' +
+      'island-dot ' + (t.pinned ? 'mini-pin-tile pinned' : 'loose-fav-btn') +
       (t.id === state.activeTabId ? ' active' : '') +
       (t.isLoading ? ' loading' : '') +
-      (t.private ? ' private' : '') +
-      // A pinned tab's dot is a rounded square (#1176), wherever it sits.
-      (t.pinned ? ' pinned' : '');
+      (t.private ? ' private' : '');
     TabSections.paintGroup(dot, dotGroup, 'dot-group-colored');
     const dotTitle = t.title || blancI18n.t('tab.untitled');
     dot.dataset.tooltip = dotTitle;
@@ -1115,13 +1134,11 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     // A dot is a switch target, not a status field: quiet is carried by the
     // row-level dim on the panel row and rail, never on the dot.
     dot.setAttribute('aria-label', blancI18n.t('dot.switchTo', { title: dotTitle }));
-    // Hover/focus peek: the dot blooms into its tab's favicon so you can tell
-    // which site it holds before switching. Reuses the pill favicon rendering
-    // (has-icon / internal / loading / fallback); the native title tooltip
-    // still carries the exact page title a beat later. With site icons on
-    // (#1175) the icon is drawn at rest instead, so there is nothing to peek.
+    // One favicon at rest and on hover/focus. The title stays in the
+    // strip's tooltip, and the button supplies the accessible name.
     const icon = document.createElement('span');
-    setFavicon(icon, t, state.islandTabIcons === true ? 'dot-icon favicon' : 'dot-peek favicon');
+    icon.setAttribute('aria-hidden', 'true');
+    setFavicon(icon, t, 'dot-icon dot-peek favicon');
     dot.appendChild(icon);
     dot.addEventListener('click', (e) => {
       e.stopPropagation(); // switch without expanding
@@ -1142,7 +1159,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   let spaceMarkPainted = false;
   function symbolSvg(elements) {
     const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('data-hl', '16');
     for (const [tag, attrs] of elements) {
       const node = document.createElementNS(SVG_NS, tag);
       for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));

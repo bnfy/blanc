@@ -30,7 +30,7 @@ final class TabUIDelegate: NSObject, WKUIDelegate {
         completionHandler(UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] suggested in
             guard let url else { return UIMenu(children: suggested) }
             let glance = UIAction(title: SyncCopy.text("contextMenu.openLinkInGlance"),
-                                  image: UIImage(systemName: "rectangle.on.rectangle")) { _ in self?.onGlance?(url) }
+                                  image: UIImage.icon("rectangle.on.rectangle")) { _ in self?.onGlance?(url) }
             var children = suggested
             children.insert(glance, at: min(1, children.count))
             return UIMenu(children: children)
@@ -59,18 +59,18 @@ final class TabUIDelegate: NSObject, WKUIDelegate {
                 if state["canPin"] as? Bool == true {
                     let pinned = state["pinned"] as? Bool == true
                     actions.append(UIAction(title: SyncCopy.text(pinned ? "tabMenu.unpinStartPage" : "tabMenu.pinStartPage"),
-                                            image: UIImage(systemName: pinned ? "pin.slash" : "pin")) { _ in run("pin") })
+                                            image: UIImage.icon(pinned ? "pin.slash" : "pin")) { _ in run("pin") })
                 }
                 actions.append(UIAction(title: SyncCopy.text("contextMenu.openLinkInNewTab"),
-                                        image: UIImage(systemName: "plus.square.on.square")) { _ in self.onOpenInNewTab?(link) })
+                                        image: UIImage.icon("plus.square.on.square")) { _ in self.onOpenInNewTab?(link) })
                 if self.canGlance?() == true {
                     actions.append(UIAction(title: SyncCopy.text("contextMenu.openLinkInGlance"),
-                                            image: UIImage(systemName: "rectangle.on.rectangle")) { _ in self.onGlance?(link) })
+                                            image: UIImage.icon("rectangle.on.rectangle")) { _ in self.onGlance?(link) })
                 }
                 if state["canHide"] as? Bool == true {
                     let title = state["title"] as? String ?? ""
                     actions.append(UIAction(title: SyncCopy.text("newtab.billboard.hideTitle", ["title": title]),
-                                            image: UIImage(systemName: "eye.slash"), attributes: .destructive) { _ in run("hide") })
+                                            image: UIImage.icon("eye.slash"), attributes: .destructive) { _ in run("hide") })
                 }
                 return UIMenu(children: [UIMenu(options: .displayInline, children: actions),
                                          UIMenu(options: .displayInline, children: suggested)])

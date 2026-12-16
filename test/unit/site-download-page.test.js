@@ -12,21 +12,23 @@ const root = path.join(__dirname, '..', '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const page = read('site/src/pages/download.astro');
 const record = JSON.parse(read('docs/website-download-redesign-2026-11-14-claims.json'));
+// Since the Android open beta (December 9, 2026) the Android tab and row are
+// recorded in their own ledger; its Download page claims join the record.
+const androidRecord = JSON.parse(read('docs/website-android-1.0-2026-12-10-claims.json'));
+record.claims = [...record.claims, ...androidRecord.claims.filter((claim) => claim.source === 'site/src/pages/download.astro')];
+record.labels = [...record.labels, ...androidRecord.labels];
 const entities = { rsquo: '’', lsquo: '‘', amp: '&', ldquo: '“', rdquo: '”' };
 const normalize = (text) => text.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]*>/g, ' ')
   .replace(/&(rsquo|lsquo|amp|ldquo|rdquo);/g, (_, name) => entities[name]).replace(/↗/g, ' ')
   .replace(/\s+/g, ' ').replace(/\s+([.,?])/g, '$1').trim();
-const testflight = JSON.parse(read('site/src/data/ios-testflight.json'));
-// The iPhone and iPad row names the TestFlight build from ios-testflight.json
-// (scripts/ios-testflight-site.mjs); its brief's spans are separate pieces.
+// The Betas panel's briefs are separate pieces.
 const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'))
-  .replace(/\{testflight\.(version|build)\}/g, (_, key) => testflight[key])
   .replace(/<p class="dl-beta-brief">([\s\S]*?)<\/p>/g, (_, inner) => inner.replace(/<span>/g, '<p>').replace(/<\/span>/g, '</p>'));
 // The Betas panel's heading and sentence and its Mac, Windows and Linux rows are
-// recorded in the beta ledgers; its iPhone and Android rows are checked here.
+// recorded in the beta ledgers.
 const withoutBeta = main
   .replace(/<div class="dl-betas-head">[\s\S]*?<\/div>/, '')
-  .replace(/<article class="dl-beta-row(?! dl-beta-row--mobile)[^"]*"[\s\S]*?<\/article>/g, '');
+  .replace(/<article class="dl-beta-row[^"]*"[\s\S]*?<\/article>/g, '');
 
 test('every piece of text on the page is recorded or a label (the beta tiles have their own ledgers)', () => {
   const recorded = new Set([...record.claims.map((claim) => claim.exactWording), ...record.labels]);
@@ -65,10 +67,13 @@ test('the system switch works without scripting and every download is a counted 
   for (const os of ['mac', 'win', 'linux', 'iphone', 'android']) assert.ok(css.includes(`#dl-os-${os}:checked ~ .dl-panels .dl-panel[data-os="${os}"]`), `${os} panel switches in CSS`);
   for (const target of ['mac-arm64', 'mac-x64', 'win', 'linux', 'beta', 'beta-win']) assert.match(page, new RegExp(`href="/dl/${target}"`));
   const mobile = [...main.matchAll(/<article class="dl-beta-row dl-beta-row--mobile" id="(beta-\w+)"[\s\S]*?<\/article>/g)];
-  assert.deepEqual(mobile.map((m) => m[1]), ['beta-iphone', 'beta-android'], 'the Betas panel ends with the iPhone and Android betas');
-  assert.match(mobile[0][0], /href=\{ios\.joinUrl\}/);
-  assert.deepEqual([...mobile[1][0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/android-beta'], 'the Android row leads only to the beta signup');
+  // No Android betas are planned once 1.0.0 is on Google Play (owner, December 9, 2026), and the
+  // iPhone and iPad TestFlight row left when the owner turned its public link off (December 11, 2026).
+  assert.deepEqual(mobile.map((m) => m[1]), [], 'the Betas panel has no phone rows');
+  assert.match(page, /const androidStoreUrl = 'https:\/\/play\.google\.com\/store\/apps\/details\?id=me\.bnfy\.blanc';/);
   assert.match(page, /<h1 id="download-title">Download Blanc<\/h1>/);
+  // The desktop version line doesn't apply to the iPhone and Android tabs (owner, December 10, 2026).
+  assert.ok(css.includes('.dl-chooser:has(#dl-os-iphone:checked, #dl-os-android:checked) ~ .dl-version { display: none; }'), 'the version line hides on the phone tabs');
   assert.doesNotMatch(main, /<h[12][^>]*>[^<]*\.<\/h[12]>/, 'no full stops after large headings');
 });
 
@@ -118,12 +123,14 @@ test('the switcher preselects the visitor’s system and nothing else', async ()
   assert.equal(initDownloadSwitcher({ ...viaHash, location: { hash: '#"]x' } }), 'linux', 'an odd address falls back to the system');
 });
 
-test('the iPhone and iPad beta row names the TestFlight build its ledger records', () => {
-  assert.match(testflight.version, /^\d+(\.\d+)+$/);
-  assert.match(testflight.build, /^\d{12}$/);
-  assert.match(testflight.uploaded, /^\d{4}-\d{2}-\d{2}$/);
-  const claim = record.claims.find((c) => c.field === 'testflight-build');
-  assert.equal(claim.exactWording, `${testflight.version} (${testflight.build})`);
-  assert.ok(claim.evidence.includes(testflight.uploaded), 'the evidence names the upload day');
-  assert.match(page, /<time datetime=\{testflight\.uploaded\} data-beta-updated><\/time>/);
+test('nothing on the page sends visitors to TestFlight while the iPhone and iPad beta is retired', () => {
+  // The owner turned the public TestFlight link off on December 11, 2026; the
+  // iPhone tab's App Store button is how to get Blanc for iPhone and iPad.
+  assert.doesNotMatch(normalize(main), /testflight/i, 'no TestFlight in the page text');
+  assert.doesNotMatch(page, /testflight\.apple\.com|joinUrl/, 'no TestFlight link');
+  assert.match(page, /<a class="dl-button" href=\{ios\.storeUrl\}[^>]*>Get it on the App Store<\/a>/);
+  const ios = JSON.parse(read('site/src/data/ios-availability.json'));
+  assert.equal(ios.joinUrl, undefined, 'no TestFlight link left in the iOS data');
+  const retired = record.retiredClaims.map((claim) => claim.id);
+  for (const id of ['dl-2026-12-09-01', 'dl-2026-11-23-03']) assert.ok(retired.includes(id), `${id} is retired`);
 });

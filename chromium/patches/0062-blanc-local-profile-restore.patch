@@ -1,4 +1,5 @@
 diff --git a/chrome/browser/profiles/profile_manager.cc b/chrome/browser/profiles/profile_manager.cc
+index 359a6ff..146a511 100644
 --- a/chrome/browser/profiles/profile_manager.cc
 +++ b/chrome/browser/profiles/profile_manager.cc
 @@ -3,6 +3,7 @@
@@ -9,7 +10,7 @@ diff --git a/chrome/browser/profiles/profile_manager.cc b/chrome/browser/profile
  
  #include <stdint.h>
  
-@@ -2273,9 +2274,13 @@
+@@ -2256,9 +2257,13 @@ void ProfileManager::OnBrowserOpened(BrowserWindowInterface* browser) {
    Profile* profile = browser->GetProfile();
    CHECK(profile, base::NotFatalUntil::M162);
  

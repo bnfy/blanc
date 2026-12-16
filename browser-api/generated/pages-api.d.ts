@@ -89,6 +89,8 @@ export interface NewtabPagesAPI {
     dismissMigrationChecklist: () => Promise<unknown>;
     /** Hide the start page's Patron upgrade pill for 90 days. IPC: invoke `pages:start:patron-callout-dismiss`. */
     dismissPatronCallout: () => Promise<unknown>;
+    /** Fold the start page's Blancmail card down to its pill, or open it again. It can't be closed. IPC: invoke `pages:start:blancmail-promo-minimize`. */
+    setBlancmailPromoMinimized: (minimized: unknown) => Promise<unknown>;
     /** Hide the start page's What's new pill for the current update. IPC: invoke `pages:start:whats-new-dismiss`. */
     dismissWhatsNew: () => Promise<unknown>;
     /** Default-browser status, for onboarding. IPC: invoke `pages:default-browser:get`. */
@@ -131,6 +133,10 @@ export interface ErrorPagesAPI {
   errorPage: {
     /** Continue past this tab's certificate warning for the session. Takes no arguments: main reads the tab's own recorded failure and re-checks eligibility. IPC: invoke `pages:error:continue-unsafe`. */
     continueUnsafe: () => Promise<unknown>;
+    /** Whether uBlock Origin has failed in this tab's profile and can be restarted from the page. Takes no arguments: main reads the tab's own profile. IPC: invoke `pages:error:blocking-restartable`. */
+    blockingRestartable: () => Promise<boolean>;
+    /** Restart uBlock Origin for this tab's profile after it failed, then retry the address this error page shows. Resolves to whether uBlock Origin is filtering again. Takes no arguments. IPC: invoke `pages:error:blocking-restart`. */
+    restartBlocking: () => Promise<boolean>;
   };
 }
 

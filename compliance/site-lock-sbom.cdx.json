@@ -3297,51 +3297,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40fontsource-variable/newsreader@5.3.0",
-      "name": "@fontsource-variable/newsreader",
-      "version": "5.3.0",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "aebcd88b8dea3296f3c2e16d7fd3a4587f2cc403d53dc410404c17a4fb7068a61e27cc9583968bb3991ac26a357f6435b75337f132e610a0a41950ec63081d17"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "OFL-1.1"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40fontsource-variable/newsreader@5.3.0",
-      "properties": [
-        {
-          "name": "blanc:development",
-          "value": "false"
-        },
-        {
-          "name": "blanc:lockPath",
-          "value": "node_modules/@fontsource-variable/newsreader"
-        },
-        {
-          "name": "blanc:optional",
-          "value": "false"
-        },
-        {
-          "name": "blanc:workspace",
-          "value": "site"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/@fontsource-variable/newsreader/-/newsreader-5.3.0.tgz"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/%40img/colour@1.1.0",
       "name": "@img/colour",
       "version": "1.1.0",
@@ -4876,14 +4831,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40oxc-project/types@0.152.0",
+      "bom-ref": "pkg:npm/%40oxc-project/types@0.163.0",
       "name": "@oxc-project/types",
-      "version": "0.152.0",
+      "version": "0.163.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a0cff9acb066dad3e48348818241ff14e791dcf083a58d7d19380066330533c87d588f555bb70b833a7a9f0b5aad82a6a2f6af21067e15efd1297ffc0bc3bf47"
+          "content": "aa1ae75ff09a01ee619837f345e5a96627c9ee127b85f4780a1b03177e791a3ca8400263076c17cb9685bc9aa9342bb5b047af50ee3944497b260b45d57fb2f3"
         }
       ],
       "licenses": [
@@ -4893,7 +4848,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40oxc-project/types@0.152.0",
+      "purl": "pkg:npm/%40oxc-project/types@0.163.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -4915,20 +4870,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@oxc-project/types/-/types-0.152.0.tgz"
+          "url": "https://registry.npmjs.org/@oxc-project/types/-/types-0.163.0.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-android-arm-eabi@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-android-arm-eabi@1.5.1",
       "name": "@rolldown/binding-android-arm-eabi",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "741fdad76d78a8a7c73170a982a4783994fe8d2e244f21176d01893eace86ede44c07e6b5f4f34a71137eda96ddd1cef4756dfd58cffc86a917eb600c6e3f0d0"
+          "content": "64627518931e56114788d6e71db72ded8cda9c6da50577cfd6188a55c936efc40e7b68d084fb6d5d0f9eb80d546f0ad1f5080bd39edb3332595480a91676d701"
         }
       ],
       "licenses": [
@@ -4938,7 +4893,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-android-arm-eabi@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-android-arm-eabi@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -4968,20 +4923,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-android-arm64@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-android-arm64@1.5.1",
       "name": "@rolldown/binding-android-arm64",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "eca1c5810e5527120770b96bc2b7375db76cee84cd413ecf822f6040224aaddd9519a6ff524b08398a7a543f0ccc2b2d1b138a32035a98fc1409fc4f74fd4e1e"
+          "content": "6460de396e554c98ea34605c71a44b436c4253c166799ffbb8a2c6b7cb9dd82ae10ad39fefb7a366f56a89f64f7ca0ed55ddc32c2fb3458b918f7543a457066f"
         }
       ],
       "licenses": [
@@ -4991,7 +4946,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-android-arm64@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-android-arm64@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5021,20 +4976,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-darwin-arm64@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-darwin-arm64@1.5.1",
       "name": "@rolldown/binding-darwin-arm64",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "dd8221a870fdea703949a60d441475e879c6bf8a1abd9bd77c3fdac8733ea18674583ffc94102d7facd0b9ae2413202fa6aae5b8a5e5d259ce06888d6f2ef1f7"
+          "content": "acb5cc48b0ff622429fabbe307c95065720b08bbedd5f5d35241c5ef6b640a8d1868a038cc70ff2f72a5b43216c9b8a21428b195f15e671702ff03674cd473b8"
         }
       ],
       "licenses": [
@@ -5044,7 +4999,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-darwin-arm64@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-darwin-arm64@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5074,20 +5029,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-darwin-x64@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-darwin-x64@1.5.1",
       "name": "@rolldown/binding-darwin-x64",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "52eb89df9305c3882614eac4f6912a215f8adecc882af7a987e41cd7f9631d955da035b8a73fc91d1fde315a26f9364697fe4e3af18939668e095b7765faa1c4"
+          "content": "d238f51d50b433ea1f97febf5119bf2ed0f762f3a1c94b158c1b55bc9c9a344e0e018f312d3cfb334fb6e58c474cf57faf2880c84bc6392bf51d39d435dd835d"
         }
       ],
       "licenses": [
@@ -5097,7 +5052,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-darwin-x64@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-darwin-x64@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5127,20 +5082,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-freebsd-x64@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-freebsd-x64@1.5.1",
       "name": "@rolldown/binding-freebsd-x64",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "b8cbecb22b746b85beffb0fc09b1d4bc6ef5f661f74768f05c0961fd770fbee1d313483ef8bca617cf03086357d07336ac13a7d31af381792d201e9f2d22414d"
+          "content": "a64ca06bc11541eea0e8994f9bc42cc7551048f28a579e9bdc5b198bb1b09baa23ad9620b2ec62a8bb059459934f7cb2dc8a8824a806f8d1df530a1c0ad383c6"
         }
       ],
       "licenses": [
@@ -5150,7 +5105,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-freebsd-x64@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-freebsd-x64@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5180,20 +5135,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.5.1",
       "name": "@rolldown/binding-linux-arm-gnueabihf",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "5dc16ed11d315a7c3349fe08420147d6b2487243cdd692f2d91fb8afd20307b61fbbfcacf5c56a7dae2906b3078fb6b7825f26211e2744d3e0d1ee48bc456cea"
+          "content": "ad9992e747a4c970510488950885753c94ff2419da38dff9c131c9a6b833d6f5c6a3c73e32c16f89a474055f68bde7a513eb9cd69837716fe73c1ad3024ee581"
         }
       ],
       "licenses": [
@@ -5203,7 +5158,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5233,20 +5188,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.5.1",
       "name": "@rolldown/binding-linux-arm64-gnu",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "dbad14aca827f2dcf7f5a93e48c0ce8ab2b3afb574e0cf5d58fc399655b4d12c018af099a1671104a57577c7179d1914992640dc17625260475a4efbdf8525a7"
+          "content": "bef9beb157d876796f392e1d9f041c6dbd3bdd4a1f2974ffcca91ec577cea68d49bd87cb8d0672a5f42828d2c29ae7edd7e4f8baf70dbe624a5403e8c768176d"
         }
       ],
       "licenses": [
@@ -5256,7 +5211,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5286,20 +5241,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.5.1",
       "name": "@rolldown/binding-linux-arm64-musl",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "e582b523d4aa0e46cf81cd4803c0600e5df8b2ea944b6ab42969c1ae2ae6d04e756233ace9ea3a755ea36d07cd13f6ab807452bddd1050682da48a18c7e596a7"
+          "content": "25281bf23e10816ae0cbb8c06a1c978bdaf30ceecd05655c52cb905e6f83ec40cc8a2dba9a65333e01dd107907b928a844f32bdbde33630ea513b6e204cef4c1"
         }
       ],
       "licenses": [
@@ -5309,7 +5264,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5339,20 +5294,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.5.1",
       "name": "@rolldown/binding-linux-ppc64-gnu",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "46472b9a9ede15183be322f97d7114f7524459b7443cb7af5b01ad5e99a16e3943d52b5271b59398ef78061972f8ca3e91eb4a624766335bcd50a7964a5c7c71"
+          "content": "733608a0e9b5f5bbd6936e6ced200d3b20bba9542c397639de307da92d93efc711d3526db8ae0bd1721349ab6873eff7e479e282b285200fda221ce19bf4ef4c"
         }
       ],
       "licenses": [
@@ -5362,7 +5317,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5392,20 +5347,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.5.1",
       "name": "@rolldown/binding-linux-s390x-gnu",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "aaf2b80ee02c41cd814a3971f97afe233388befc5b199ab11707567c6e85e75f04ae3d061884b241b27aa486a9a673b194d3f3347be8fcbd01c01df4199fb357"
+          "content": "44895cbe0218e386189be0697e732303cabdf7ee665c1f990a60f9d61420bdae07be5cb5b06c6c304bdf61d5be75597196fc36c645bbbb62ebc522b530ffe87c"
         }
       ],
       "licenses": [
@@ -5415,7 +5370,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5445,20 +5400,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.5.1",
       "name": "@rolldown/binding-linux-x64-gnu",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "43db8b04ee775dde1022ad563b27154323cfd4ee0786b684576aaa6f7b93ae7570e9066287d76e638bcd5ce8af2f5c68512d7fcfe5bc785e0d31f9766bc49d8f"
+          "content": "cb3052df37b35b624dcf6afbc9a30d69f7b903a6c9f939e8fd968a3ec34317a2a8728afb2a6f87a26f8e04ec34d05c2dc1f153eddd2e2254feed2f324fe0f8e5"
         }
       ],
       "licenses": [
@@ -5468,7 +5423,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5498,20 +5453,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.5.1",
       "name": "@rolldown/binding-linux-x64-musl",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "dc80715853236ce66c9033cabfc2dff410a76a194ab87b615a4627c88c4e1ff41c26b15c4b812671e9ed840a64c2bff9fa712a6652f37986f178c697ec0e6ee2"
+          "content": "91d8d542331c6b5ed84083410017e003c5538c3f93f7d0c4b48aaf45f6fb4523aeccdbb52f45fb4aa3c9d39b80564317f54dd375d7d607874688184dc19a358e"
         }
       ],
       "licenses": [
@@ -5521,7 +5476,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5551,20 +5506,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-openharmony-arm64@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-openharmony-arm64@1.5.1",
       "name": "@rolldown/binding-openharmony-arm64",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c6d5fad718382ca3e43d68a5654d729ca0a5cf91a3e1b7fbe0b30be2bdde54b5ae98a9c68e812bd4e48742131d6c10e86138beca3aee8efa597b6a549ea0abac"
+          "content": "32e45eeb93a26c6a96d526972886479e756a31895b5de4966721ece5e2a308356d63f89018db0af13bb3d83a6171923d5d704a71ca443d05f0dad170a0f9a01d"
         }
       ],
       "licenses": [
@@ -5574,7 +5529,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-openharmony-arm64@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-openharmony-arm64@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5604,20 +5559,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.12",
-      "name": "@rolldown/binding-win32-arm64-msvc",
-      "version": "1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-wasm32-wasi@1.5.1",
+      "name": "@rolldown/binding-wasm32-wasi",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "02dedf3c1e8f09a223ce0221119171b93f81045aa24226c90d3e1ddcf8624777f813b6db31917868a6e56c57c4337b044d10ddd58890c7ff94fe0fc1fe8bb913"
+          "content": "528f41b4c255552b47acc4a4be8d90dafccfb7995fa54c907b54183fda8142124fdae62624dac263eb998e873bf6a4894b76fbcc364a8170168d2d276eaad0aa"
         }
       ],
       "licenses": [
@@ -5627,7 +5582,56 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-wasm32-wasi@1.5.1",
+      "properties": [
+        {
+          "name": "blanc:cpu",
+          "value": "wasm32"
+        },
+        {
+          "name": "blanc:development",
+          "value": "false"
+        },
+        {
+          "name": "blanc:lockPath",
+          "value": "node_modules/@rolldown/binding-wasm32-wasi"
+        },
+        {
+          "name": "blanc:optional",
+          "value": "true"
+        },
+        {
+          "name": "blanc:workspace",
+          "value": "site"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@rolldown/binding-wasm32-wasi/-/binding-wasm32-wasi-1.5.1.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.5.1",
+      "name": "@rolldown/binding-win32-arm64-msvc",
+      "version": "1.5.1",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ebd145d853aa410447fc73b2a819a162b8dcf5b9b89c90bbf314f875df8206dba5251ed2af3a35c03033a277d1dda3d1f45d413083503c8e24b4067d81e9eeec"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5657,20 +5661,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.12",
+      "bom-ref": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.5.1",
       "name": "@rolldown/binding-win32-x64-msvc",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "588c3685a54ac23b987579076a80b4985f0b7bbd53b820718eb74aa8b6c919cb5b040063f8295f98dbed6ce9f3a6add1a24368e7e575aa1b52cc9c97a2bb2495"
+          "content": "236c571522102fbb56c877d24a50efccf1ffc22f5d178bd436d3232b040743109e9c371129e3a33cdaaeba7a8f93a85b1c3324329e67b33de5690e965d4d0a8a"
         }
       ],
       "licenses": [
@@ -5680,7 +5684,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.12",
+      "purl": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.5.1",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -5710,20 +5714,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.5.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40rolldown/pluginutils@1.0.1",
+      "bom-ref": "pkg:npm/%40rolldown/pluginutils@1.1.2",
       "name": "@rolldown/pluginutils",
-      "version": "1.0.1",
+      "version": "1.1.2",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "da3f5b1ade4987c863faf3ed8333ed97bda3d324711c0cae9a8a3a4cd7c08ec2c1d3852da52bcf6cf703701331cfb9fef42601d1cd46c501716118368e29aa1b"
+          "content": "f6bd5c0ed0f44f134117d955a16dd78f6f71cbe2beeb9f35c3848dfbec29a820e9f8f1bb8ba84bd6253a1f7a71cb450b900a402da867e2cf2ebcdfc0b0a00858"
         }
       ],
       "licenses": [
@@ -5733,7 +5737,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rolldown/pluginutils@1.0.1",
+      "purl": "pkg:npm/%40rolldown/pluginutils@1.1.2",
       "properties": [
         {
           "name": "blanc:development",
@@ -5755,7 +5759,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.0.1.tgz"
+          "url": "https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.2.tgz"
         }
       ]
     },
@@ -10578,6 +10582,59 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/napi-windows-process-start-time@0.1.0",
+      "name": "napi-windows-process-start-time",
+      "version": "0.1.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cc7c61ccab0816edde95c877785c3af5611419cefd0c585b7379c3fd610ecd62ffa4514b6515b5dc41e7b8ed1cfb46239dc139b82692f48087c4e05791beaf3f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/napi-windows-process-start-time@0.1.0",
+      "properties": [
+        {
+          "name": "blanc:cpu",
+          "value": "x64,arm64"
+        },
+        {
+          "name": "blanc:development",
+          "value": "false"
+        },
+        {
+          "name": "blanc:lockPath",
+          "value": "node_modules/napi-windows-process-start-time"
+        },
+        {
+          "name": "blanc:optional",
+          "value": "true"
+        },
+        {
+          "name": "blanc:os",
+          "value": "win32"
+        },
+        {
+          "name": "blanc:workspace",
+          "value": "site"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/napi-windows-process-start-time/-/napi-windows-process-start-time-0.1.0.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/neotraverse@1.0.1",
       "name": "neotraverse",
       "version": "1.0.1",
@@ -11433,14 +11490,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/postcss@8.5.31",
+      "bom-ref": "pkg:npm/postcss@8.5.35",
       "name": "postcss",
-      "version": "8.5.31",
+      "version": "8.5.35",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "6146d6602804af09cc01592352761af8a94c0731a91f0888b7f0c4edfd06df702e5f62c7f5471393a2a05b1777cd153ea4ddeefc2f9797712730b3381de6bb4a"
+          "content": "05c3b60084eb99c2cc4fd13a78f31e3c5d9bf3320eddb0d0af07288e7099167709d15e5c7484d2d3d4ce493ee68f5c26fe508230f9b0918517de4639cdd2e27c"
         }
       ],
       "licenses": [
@@ -11450,7 +11507,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/postcss@8.5.31",
+      "purl": "pkg:npm/postcss@8.5.35",
       "properties": [
         {
           "name": "blanc:development",
@@ -11472,7 +11529,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.31.tgz"
+          "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.35.tgz"
         }
       ]
     },
@@ -11928,14 +11985,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/rolldown@1.2.12",
+      "bom-ref": "pkg:npm/rolldown@1.5.1",
       "name": "rolldown",
-      "version": "1.2.12",
+      "version": "1.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f3069fb1e89a1bcd3199749faa275436a65cca54e58663d966dfb36b69be8ecdac159f1d4cd96120e57659c6c83f1da18303c126911418500c67d6e00412d349"
+          "content": "296cadd137d82a685d9c6424d7e7d74f6296ac7e9bc1d04bde16d4938a2bda103934ede955a292638f74e42c339ed662d695c8a7db5c28d6b3be2aa59b4240c1"
         }
       ],
       "licenses": [
@@ -11945,7 +12002,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/rolldown@1.2.12",
+      "purl": "pkg:npm/rolldown@1.5.1",
       "properties": [
         {
           "name": "blanc:development",
@@ -11967,7 +12024,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/rolldown/-/rolldown-1.2.12.tgz"
+          "url": "https://registry.npmjs.org/rolldown/-/rolldown-1.5.1.tgz"
         }
       ]
     },
@@ -12288,14 +12345,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/source-map-js@1.2.2",
+      "bom-ref": "pkg:npm/source-map-js@1.3.0",
       "name": "source-map-js",
-      "version": "1.2.2",
+      "version": "1.3.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2868fff18e37c77e5a6550edb7e27898ad61a0b18750b3187d290e0c93508cd0c2de85b53ea3e8c4cc28d292d4b1633f5041b338dfcdc5e1f2c047cd5cd3f757"
+          "content": "a5d5157c859c2b490280af37d626ea9190dc2fb23dce58e33aed134059c0f9f890eb2d4262a601ed19133871cee39146320e4ffccbe4ffee13a10ee001800be5"
         }
       ],
       "licenses": [
@@ -12305,7 +12362,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/source-map-js@1.2.2",
+      "purl": "pkg:npm/source-map-js@1.3.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -12327,7 +12384,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz"
+          "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz"
         }
       ]
     },
@@ -13503,14 +13560,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/vite@8.3.4",
+      "bom-ref": "pkg:npm/vite@8.4.4",
       "name": "vite",
-      "version": "8.3.4",
+      "version": "8.4.4",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "21fb4b13ca6126174d44818d115e09082bdf35272865055f71768df1342ba2958626d38772efa2001f691dcb86be611bfe475dc342c17bf8d2f33b5d0bac5d89"
+          "content": "5135c0caa10145cc09368e7adab7c58ab6f10431d1260ed16d81817520ec069f94c9942a73768e5f7f4c8b481ae203d3f13d3ff70f253136830bf4536893be45"
         }
       ],
       "licenses": [
@@ -13520,7 +13577,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/vite@8.3.4",
+      "purl": "pkg:npm/vite@8.4.4",
       "properties": [
         {
           "name": "blanc:development",
@@ -13542,7 +13599,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/vite/-/vite-8.3.4.tgz"
+          "url": "https://registry.npmjs.org/vite/-/vite-8.4.4.tgz"
         }
       ]
     },
@@ -13822,7 +13879,6 @@
       "ref": "application:site:blanc-site@0",
       "dependsOn": [
         "pkg:npm/%40fontsource-variable/inter@5.3.0",
-        "pkg:npm/%40fontsource-variable/newsreader@5.3.0",
         "pkg:npm/astro@7.3.5",
         "pkg:npm/sharp@0.35.5",
         "pkg:npm/three@0.186.1"
@@ -14160,10 +14216,6 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40fontsource-variable/newsreader@5.3.0",
-      "dependsOn": []
-    },
-    {
       "ref": "pkg:npm/%40img/colour@1.1.0",
       "dependsOn": []
     },
@@ -14312,71 +14364,77 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40oxc-project/types@0.152.0",
+      "ref": "pkg:npm/%40oxc-project/types@0.163.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-android-arm-eabi@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-android-arm-eabi@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-android-arm64@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-android-arm64@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-darwin-arm64@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-darwin-arm64@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-darwin-x64@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-darwin-x64@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-freebsd-x64@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-freebsd-x64@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-linux-x64-musl@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-openharmony-arm64@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-openharmony-arm64@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-wasm32-wasi@1.5.1",
+      "dependsOn": [
+        "pkg:npm/%40oxc-project/types@0.163.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.12",
+      "ref": "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.5.1",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40rolldown/pluginutils@1.0.1",
+      "ref": "pkg:npm/%40rolldown/pluginutils@1.1.2",
       "dependsOn": []
     },
     {
@@ -14550,7 +14608,7 @@
         "pkg:npm/unifont@0.7.5",
         "pkg:npm/unstorage@1.17.5",
         "pkg:npm/verkit@0.4.1",
-        "pkg:npm/vite@8.3.4",
+        "pkg:npm/vite@8.4.4",
         "pkg:npm/vitefu@1.1.3",
         "pkg:npm/xxhash-wasm@1.1.0",
         "pkg:npm/yargs-parser@22.0.0",
@@ -14635,14 +14693,14 @@
       "ref": "pkg:npm/css-tree@2.2.1",
       "dependsOn": [
         "pkg:npm/mdn-data@2.0.28",
-        "pkg:npm/source-map-js@1.2.2"
+        "pkg:npm/source-map-js@1.3.0"
       ]
     },
     {
       "ref": "pkg:npm/css-tree@3.2.1",
       "dependsOn": [
         "pkg:npm/mdn-data@2.27.1",
-        "pkg:npm/source-map-js@1.2.2"
+        "pkg:npm/source-map-js@1.3.0"
       ]
     },
     {
@@ -14962,7 +15020,7 @@
       "dependsOn": [
         "pkg:npm/%40babel/parser@7.29.7",
         "pkg:npm/%40babel/types@7.29.7",
-        "pkg:npm/source-map-js@1.2.2"
+        "pkg:npm/source-map-js@1.3.0"
       ]
     },
     {
@@ -15020,6 +15078,10 @@
     },
     {
       "ref": "pkg:npm/nanoid@3.3.20",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/napi-windows-process-start-time@0.1.0",
       "dependsOn": []
     },
     {
@@ -15116,11 +15178,11 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/postcss@8.5.31",
+      "ref": "pkg:npm/postcss@8.5.35",
       "dependsOn": [
         "pkg:npm/nanoid@3.3.20",
         "pkg:npm/picocolors@1.1.1",
-        "pkg:npm/source-map-js@1.2.2"
+        "pkg:npm/source-map-js@1.3.0"
       ]
     },
     {
@@ -15172,25 +15234,26 @@
       ]
     },
     {
-      "ref": "pkg:npm/rolldown@1.2.12",
+      "ref": "pkg:npm/rolldown@1.5.1",
       "dependsOn": [
-        "pkg:npm/%40oxc-project/types@0.152.0",
-        "pkg:npm/%40rolldown/binding-android-arm-eabi@1.2.12",
-        "pkg:npm/%40rolldown/binding-android-arm64@1.2.12",
-        "pkg:npm/%40rolldown/binding-darwin-arm64@1.2.12",
-        "pkg:npm/%40rolldown/binding-darwin-x64@1.2.12",
-        "pkg:npm/%40rolldown/binding-freebsd-x64@1.2.12",
-        "pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.2.12",
-        "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.12",
-        "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.12",
-        "pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.2.12",
-        "pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.2.12",
-        "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.12",
-        "pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.12",
-        "pkg:npm/%40rolldown/binding-openharmony-arm64@1.2.12",
-        "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.12",
-        "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.12",
-        "pkg:npm/%40rolldown/pluginutils@1.0.1"
+        "pkg:npm/%40oxc-project/types@0.163.0",
+        "pkg:npm/%40rolldown/binding-android-arm-eabi@1.5.1",
+        "pkg:npm/%40rolldown/binding-android-arm64@1.5.1",
+        "pkg:npm/%40rolldown/binding-darwin-arm64@1.5.1",
+        "pkg:npm/%40rolldown/binding-darwin-x64@1.5.1",
+        "pkg:npm/%40rolldown/binding-freebsd-x64@1.5.1",
+        "pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.5.1",
+        "pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.5.1",
+        "pkg:npm/%40rolldown/binding-linux-arm64-musl@1.5.1",
+        "pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.5.1",
+        "pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.5.1",
+        "pkg:npm/%40rolldown/binding-linux-x64-gnu@1.5.1",
+        "pkg:npm/%40rolldown/binding-linux-x64-musl@1.5.1",
+        "pkg:npm/%40rolldown/binding-openharmony-arm64@1.5.1",
+        "pkg:npm/%40rolldown/binding-wasm32-wasi@1.5.1",
+        "pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.5.1",
+        "pkg:npm/%40rolldown/binding-win32-x64-msvc@1.5.1",
+        "pkg:npm/%40rolldown/pluginutils@1.1.2"
       ]
     },
     {
@@ -15274,7 +15337,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/source-map-js@1.2.2",
+      "ref": "pkg:npm/source-map-js@1.3.0",
       "dependsOn": []
     },
     {
@@ -15436,13 +15499,14 @@
       ]
     },
     {
-      "ref": "pkg:npm/vite@8.3.4",
+      "ref": "pkg:npm/vite@8.4.4",
       "dependsOn": [
         "pkg:npm/fsevents@2.3.3",
         "pkg:npm/lightningcss@1.33.0",
+        "pkg:npm/napi-windows-process-start-time@0.1.0",
         "pkg:npm/picomatch@4.0.7",
-        "pkg:npm/postcss@8.5.31",
-        "pkg:npm/rolldown@1.2.12",
+        "pkg:npm/postcss@8.5.35",
+        "pkg:npm/rolldown@1.5.1",
         "pkg:npm/tinyglobby@0.2.17"
       ]
     },

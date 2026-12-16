@@ -294,6 +294,18 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
     }
     meta.Set("order", std::move(retained_order));
     const int revision = value.FindInt("revision").value_or(revision_);
+    // A pass that changes nothing (each Refresh, about once a second, when
+    // Sync has nothing new) writes nothing and announces nothing: every
+    // announcement rebuilt the open ⌘L panel's rows, and the row under the
+    // pointer flickered.
+    const auto* restored_ids = value.FindList("restored");
+    bool changed = (restored_ids && !restored_ids->empty()) ||
+        meta != profile_->GetPrefs()->GetDict(kSpacesMetaPref);
+    for (auto [id, replacement] : replacements) {
+      const auto* before = replacement.GetDict().Find("before");
+      if (!before || *before != *replacement.GetDict().Find("after")) changed = true;
+    }
+    if (!changed) { revision_ = revision; return; }
     SpaceRunner()->PostTaskAndReplyWithResult(FROM_HERE,
         base::BindOnce(&SpaceDisk, Path(), "sharedSave", "", std::move(replacements)),
         base::BindOnce([](base::WeakPtr<DesktopSpaces> self, base::DictValue expected_meta, base::DictValue meta, int revision, base::ListValue restored, base::DictValue result) {

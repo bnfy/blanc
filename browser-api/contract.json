@@ -462,6 +462,9 @@
         "canOpenUblock": {
           "type": "boolean"
         },
+        "canRestartUblock": {
+          "type": "boolean"
+        },
         "detail": {
           "type": "string"
         },
@@ -3172,6 +3175,15 @@
       "params": [],
       "returns": "boolean",
       "doc": "Open the active blocking provider's popup."
+    },
+    {
+      "name": "retryBlocking",
+      "group": "blocking",
+      "kind": "invoke",
+      "channel": "chrome:blocking-retry",
+      "params": [],
+      "returns": "boolean",
+      "doc": "Restart uBlock Origin for the active tab's profile after it failed, from the shield popover. Resolves to whether it is filtering again."
     },
     {
       "name": "openCapturePopover",

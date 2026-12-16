@@ -78,7 +78,7 @@ std::string ReadBundle() {
   std::string script;
 #if BUILDFLAG(IS_ANDROID)
   base::MemoryMappedFile::Region region;
-  const int fd = base::android::OpenApkAsset("assets/blanc_sync/sync-bundle.js", &region);
+  const int fd = base::android::OpenApkAsset("assets/blanc_sync/sync-bundle.js", "chrome", &region);
   if (fd < 0 || region.size > 16 * 1024 * 1024) return std::string();
   base::File file(fd);
   script.resize(region.size);

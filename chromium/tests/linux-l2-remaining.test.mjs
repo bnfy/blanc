@@ -21,7 +21,7 @@ test('the Linux leave step measures the settled card and sends a point outside i
 });
 
 test('the Personal picker may destroy its CDP target only after selection takes effect', async () => {
-  const {selectLinuxPersonalProfile} = await import('./fork-steps/profiles.mjs');
+  const {selectPersonalProfile} = await import('./fork-steps/profiles.mjs');
   let clicks = 0;
   const pick = {eval:async () => {clicks++; throw Error('CDP connection closed: Target page, context or browser has been closed');}};
   const remaining = [{id:'picker',url:'chrome://profile-picker/'}];
@@ -34,9 +34,9 @@ test('the Personal picker may destroy its CDP target only after selection takes 
       assert.equal(accepts(await read()),true);
     },
   };
-  await selectLinuxPersonalProfile(world,pick,'picker');
+  await selectPersonalProfile(world,pick,'picker');
   assert.equal(clicks,1);
-  await assert.rejects(selectLinuxPersonalProfile(world,{eval:async()=>{throw Error('Personal card missing');}},'picker'), /Personal card missing/);
+  await assert.rejects(selectPersonalProfile(world,{eval:async()=>{throw Error('Personal card missing');}},'picker'), /Personal card missing/);
 });
 
 test('a large Linux import submits once, even while its native reply is pending', async () => {
@@ -62,6 +62,23 @@ test('a large Linux import submits once, even while its native reply is pending'
   };
   assert.deepEqual(await applyLinuxImportBatch(w,'session',{generation:1}),result);
   assert.equal(calls,1);
+});
+
+test('a large Linux import waits long enough for a slow arm64 runner', async () => {
+  // The same arm64 prototype took 34 s on one hosted runner and over 120 s on
+  // another (December 2026 nights, and the 942 vs 939 comparison).
+  const {applyLinuxImportBatch} = await import('./fork-steps/import.mjs');
+  let waited;
+  const host = {document:{getElementById:()=>({contentWindow:{
+    document:{location:{pathname:'/pages/tab-import.html'}},
+    bowserPages:{tabImport:{apply:()=>Promise.resolve({ok:true,tabIds:[]})}},
+  }})}};
+  const w = {
+    hostEval:source=>Function('globalThis','window','return ('+source+');')(host,host),
+    waitFor:async (read,accepts,label,timeout)=>{ waited=timeout; await Promise.resolve(); return read(); },
+  };
+  await applyLinuxImportBatch(w,'session',{generation:1});
+  assert.ok(waited >= 300000, `waited ${waited} ms`);
 });
 
 test('the Glance observer samples the slide while pointer delivery is still outstanding', async () => {

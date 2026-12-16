@@ -39,6 +39,9 @@ struct GlanceCard: View {
             .overlay(RoundedRectangle(cornerRadius: GlanceGeometry.radius).strokeBorder(style.border, lineWidth: 0.5))
             .overlay(alignment: .bottomTrailing) { grip(base: base, area: area) }
             .accessibilityElement(children: .contain)
+            // VoiceOver can't drag the grip: the card grows and shrinks by a step instead.
+            .accessibilityAction(named: SyncCopy.text("glance.larger")) { resize(by: 120, base: base, in: area) }
+            .accessibilityAction(named: SyncCopy.text("glance.smaller")) { resize(by: -120, base: base, in: area) }
             .accessibilityIdentifier("glance.card")
             .position(x: frame.midX, y: frame.midY)
         }
@@ -52,6 +55,12 @@ struct GlanceCard: View {
                                     width: base.width + grow.width, height: base.height + grow.height), in: area)
     }
 
+    /// Grows (or shrinks) the card about its center, kept inside the page area.
+    private func resize(by step: CGFloat, base: CGRect, in area: CGSize) {
+        let grown = base.insetBy(dx: -step / 2, dy: -step / 2)
+        manager.glanceFrame = GlanceGeometry.fraction(GlanceGeometry.clamp(grown, in: area), of: area)
+    }
+
     private func commit(_ base: CGRect, in area: CGSize) {
         manager.glanceFrame = GlanceGeometry.fraction(live(base, in: area), of: area)
         move = .zero
@@ -62,10 +71,10 @@ struct GlanceCard: View {
         let title = TabTitle.display(tab)
         return HStack(spacing: 4) {
             Text(SyncCopy.text("glance.eyebrow"))
-                .font(BrowserStyle.font(11, semibold: true))
+                .blancFont(11, semibold: true)
                 .tracking(0.6)
                 .foregroundStyle(style.secondary)
-            Text(title).font(BrowserStyle.font(14)).lineLimit(1).truncationMode(.middle)
+            Text(title).blancFont(14).lineLimit(1).truncationMode(.middle)
                 .padding(.leading, 6)
             Spacer(minLength: 8)
             headerButton("glance.openAsTab", symbol: "arrow.up.left.and.arrow.down.right",
@@ -77,8 +86,8 @@ struct GlanceCard: View {
                 withAnimation(.snappy) { manager.keepGlanceAsSplit() }
             }
             Button { manager.closeGlance() } label: {
-                Image(systemName: "xmark").font(.system(size: 13, weight: .semibold))
-                    .frame(width: 36, height: GlanceGeometry.headerHeight).contentShape(Rectangle())
+                Image(icon: "xmark").font(.system(size: 13, weight: .semibold))
+                    .frame(width: 44, height: GlanceGeometry.headerHeight).contentShape(Rectangle())
                     .pointerHighlight()
             }
             .accessibilityLabel(SyncCopy.text("glance.close"))
@@ -107,12 +116,12 @@ struct GlanceCard: View {
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             ViewThatFits(in: .horizontal) {
-                Label(SyncCopy.text(key), systemImage: symbol).labelStyle(.titleAndIcon)
-                Image(systemName: symbol)
+                Label(SyncCopy.text(key), icon: symbol).labelStyle(.titleAndIcon)
+                Image(icon: symbol)
             }
-            .font(BrowserStyle.font(13))
+            .blancFont(13)
             .padding(.horizontal, 8)
-            .frame(minWidth: 36, minHeight: GlanceGeometry.headerHeight)
+            .frame(minWidth: 44, minHeight: GlanceGeometry.headerHeight)
             .contentShape(Rectangle())
             .pointerHighlight()
         }
@@ -122,12 +131,13 @@ struct GlanceCard: View {
 
     /// The corner grip that resizes the card.
     private func grip(base: CGRect, area: CGSize) -> some View {
-        Image(systemName: "arrow.down.right")
+        Image(icon: "arrow.down.right")
             .font(.system(size: 10, weight: .bold))
             .foregroundStyle(style.secondary)
             .frame(width: 32, height: 32)
             .background(style.raised.opacity(0.9), in: Circle())
-            .contentShape(Rectangle())
+            // Drawn at 32, taken at 44, as Apple's smallest target.
+            .contentShape(Rectangle().inset(by: -6))
             .pointerHighlight(cornerRadius: 16)
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { grow = $0.translation }

@@ -320,7 +320,7 @@ try{
  });
  await check('theme and blocking switch sync from peer to Mac',async()=>{
   device.module('settings').setSettings({theme:'light',adblockEnabled:true});await peerPass();
-  await until(async()=>{await pump();return {blocking:(await w.snapshot()).adblockEnabled,theme:await inSettings(w,'appearance',(_a,d)=>({value:d.find('#colorSchemeModeSelect').value}))};},v=>v.blocking===true&&v.theme==='1','peer settings on Mac');
+  await until(async()=>{await pump();return {blocking:(await w.snapshot()).adblockEnabled,theme:await inSettings(w,'appearance',(_a,d)=>({value:d.find('#colorSchemeModeSelect')?.querySelector('input:checked')?.value}))};},v=>v.blocking===true&&v.theme==='1','peer settings on Mac');
  });
  const macSettings={theme:'dark',adblockEnabled:false,adblockExceptions:['mac-setting.example'],searchEngine:'custom',searchEngineTemplate:'https://mac-search.example/?q=%s',bangsEnabled:false,customBangs:[{code:'macbang',name:'Mac bang',template:'https://mac-bang.example/?q=%s'}]};
  const remoteSettings={theme:'light',adblockEnabled:true,adblockExceptions:['peer-setting.example'],searchEngine:'custom',searchEngineTemplate:'https://peer-search.example/?q=%s',bangsEnabled:true,customBangs:[{code:'peerbang',name:'Peer bang',template:'https://peer-bang.example/?q=%s'}]};

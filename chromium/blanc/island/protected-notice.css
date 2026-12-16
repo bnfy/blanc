@@ -21,12 +21,21 @@ body.protected-notice-surface { background: transparent; }
   padding: 12px 12px 10px 14px;
   color: var(--text);
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   border-radius: 12px;
   box-shadow: var(--shadow-popover);
 }
 #protectedTitle { font-size: 13px; font-weight: 600; }
 #protectedBody { font-size: 12px; color: var(--text-dim); }
+.protected-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.protected-progress progress { flex: 1; min-width: 0; height: 8px; accent-color: var(--accent); }
+.protected-progress span { min-width: 4ch; text-align: right; }
 /* Buttons wrap to another row before any label is cut. */
 .protected-notice-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 6px; }
 .protected-notice-actions button {
@@ -42,10 +51,10 @@ body.protected-notice-surface { background: transparent; }
   max-width: 100%;
   white-space: nowrap;
 }
-.protected-notice-actions button:hover { background: var(--surface); }
+.protected-notice-actions button:hover { background: var(--row-hover); }
 .protected-notice-actions button:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 0; }
 .protected-notice-actions .protected-notice-primary {
-  color: var(--bg);
+  color: var(--on-accent);
   background: var(--accent);
   border-color: transparent;
 }

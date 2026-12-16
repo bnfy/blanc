@@ -13,6 +13,7 @@
 #include "base/strings/string_util.h"
 #include "base/supports_user_data.h"
 #include "base/time/time.h"
+#include "build/build_config.h"
 #include "content/public/browser/web_contents.h"
 #include "net/base/filename_util.h"
 #include "url/gurl.h"
@@ -50,12 +51,26 @@ inline GURL LocalFileWithoutRef(const GURL& url) {
   return url.ReplaceComponents(no_ref);
 }
 
+// Blocking. The file a path names, with every symlink resolved. On macOS and
+// Linux that is realpath (MakeAbsoluteFilePath). On Windows MakeAbsoluteFilePath
+// only makes the path absolute, so a symlink kept its own name and a short
+// name (RUNNER~1) its spelling; NormalizeFilePath opens the file and reads its
+// final path (GetFinalPathNameByHandle), as realpath does elsewhere.
+inline base::FilePath ResolvedLocalFilePath(const base::FilePath& path) {
+#if BUILDFLAG(IS_WIN)
+  base::FilePath real;
+  return base::NormalizeFilePath(path, &real) ? real : base::FilePath();
+#else
+  return base::MakeAbsoluteFilePath(path);
+#endif
+}
+
 // Blocking. The canonical address of an existing regular local HTML file, or
 // an empty GURL: a symlink resolves to the one stable address its tab keeps.
 inline GURL CanonicalLocalHtmlUrl(const GURL& url) {
   base::FilePath path;
   if (!SupportedLocalHtmlUrl(url) || !net::FileURLToFilePath(url, &path)) return GURL();
-  const base::FilePath real = base::MakeAbsoluteFilePath(path);
+  const base::FilePath real = ResolvedLocalFilePath(path);
   if (real.empty() || base::DirectoryExists(real) || !base::PathExists(real)) return GURL();
   const GURL canonical = net::FilePathToFileURL(real);
   return SupportedLocalHtmlUrl(canonical) ? canonical : GURL();
@@ -66,7 +81,7 @@ inline GURL CanonicalLocalHtmlUrl(const GURL& url) {
 inline bool LocalHtmlFileStillValid(const GURL& url) {
   base::FilePath path;
   if (!SupportedLocalHtmlUrl(url) || !net::FileURLToFilePath(url, &path)) return false;
-  const base::FilePath real = base::MakeAbsoluteFilePath(path);
+  const base::FilePath real = ResolvedLocalFilePath(path);
   return !real.empty() && real == path && !base::DirectoryExists(real) && base::PathExists(real);
 }
 

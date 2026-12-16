@@ -1,23 +1,8 @@
-diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
-index 669957b..133fbd9 100644
---- a/chrome/browser/resources/settings/about_page/about_page.html.ts
-+++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
-@@ -94,6 +94,10 @@ export function getHtml(this: SettingsAboutPageElement) {
-   <cr-link-row class="hr" id="blancWelcomeTour" @click="${this.onBlancWelcomeTourClick_}"
-       label="$i18n{blancWelcomeTour}" sub-label="$i18n{blancWelcomeTourHint}">
-   </cr-link-row>
-+  <!-- Blanc: the preview's build details, status and support. -->
-+  <cr-link-row class="hr" id="blancPreviewNotice" @click="${this.onBlancPreviewNoticeClick_}"
-+      label="Version &amp; security" sub-label="Preview build details, status and how to report a problem">
-+  </cr-link-row>
-   <cr-link-row class="hr" id="help" @click="${this.onHelpClick_}"
-       label="$i18n{aboutGetHelpUsingChrome}" external>
-   </cr-link-row>
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
-index 10c5d67..61a75bd 100644
+index 077529f..9d2dd12 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
-@@ -241,6 +241,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -250,6 +250,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      blancSettings.openWelcomeTour();
    }
  
@@ -28,6 +13,21 @@ index 10c5d67..61a75bd 100644
    protected onHelpClick_() {
      this.aboutBrowserProxy_.openHelpPage();
    }
+diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+index 293611e..8e63185 100644
+--- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+@@ -40,6 +40,10 @@ ${!this.promoteUpdaterStatus_.hidden ? html`
+ <cr-link-row class="hr" id="blancWelcomeTour" @click="${this.onBlancWelcomeTourClick_}"
+     label="$i18n{blancWelcomeTour}" sub-label="$i18n{blancWelcomeTourHint}">
+ </cr-link-row>
++<!-- Blanc: the preview's build details, status and support. -->
++<cr-link-row class="hr" id="blancPreviewNotice" @click="${this.onBlancPreviewNoticeClick_}"
++    label="Version &amp; security" sub-label="Preview build details, status and how to report a problem">
++</cr-link-row>
+ <cr-link-row class="hr" id="help" @click="${this.onHelpClick_}"
+     label="$i18n{aboutGetHelpUsingChrome}" external>
+ </cr-link-row>
 diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
 index 2d5e010..1b765f8 100644
 --- a/chrome/browser/resources/settings/blanc_settings_proxy.ts

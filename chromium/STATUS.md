@@ -20,6 +20,636 @@ and its incremental rebuilds, and one GN regeneration on the Mac Studio
 hardware stays pending.
 
 ## Current work
+
+- **2026-12-16 — Liquid Glass off by default again (owner decision).**
+  The owner turned the Island's native glass back off for beta.23: "it's not
+  ready yet". `kBlancMacLiquidGlass` is `FEATURE_DISABLED_BY_DEFAULT` again
+  (`blanc_prototype_ui.cc`, guarded by `island-glass-mac.test.mjs`);
+  `--enable-features=BlancMacLiquidGlass` turns it on. It was on in beta.21
+  and beta.22, where the open Island's top edge looked cool gray (cause not
+  found) and Settings opened as an empty card (fixed in `7940b9d80`, which
+  stays in: Settings now joins whatever holds the Island). Glass controls for
+  the Settings sheet (the owner's pick, option 1) are set aside with it.
+
+- **2026-12-15 — The Island's puzzle button shows when an extension needs attention.**
+  The button and dialog share the same visibility and reason checks on the
+  original profile. An amber Views dot and a localized notice in the accessible
+  description and tooltip follow registry and preference changes. The Island keeps its
+  slot when the last action stops. Patch 0124 now touches 3 paths in 17
+  hunks. The 136 incremental desktop patches cover 434 text paths in 1131
+  hunks (467 paths in 1320 hunks with the foundation baseline).
+
+- **2026-12-15 — `focusWindow` brings the browser window itself forward under glass.**
+  After `fd7ccecd4` the snapshot's `windowActive` counts the Island's own
+  window, so the adapter's `focusWindow` stopped falling back to the page
+  when only the Island's window was key, and `native-extension-open-popup.mjs`
+  failed (`chrome.action.openPopup` needs the browser window,
+  kOpenPopupInactiveWindow). The snapshot also reports `browserWindowActive`
+  and `islandWindow`, and `focusWindow` uses the first and no longer brings
+  the Island's host over a browser window already in front, which took the
+  key from a focused Glance page. On the Mac Studio Prototype (glass on) the
+  check passes in all four modes, and last night's 11 cases pass 11 of 11.
+- **2026-12-15 — The first Mac night with Liquid Glass on: its failures fixed (V37).**
+  Night `20261215-0700`, the first with glass on by default, failed 10
+  scenarios that pass with `--disable-features=BlancMacLiquidGlass`. The
+  Island lives in its own window under glass, and these paths still looked
+  for it in the browser window: the permission prompt found the Island by
+  view id, so Chromium's own bubble showed instead (it uses `IslandViewIn`
+  now); Glance's focus listener watched the Island window's focus manager,
+  not the pages' (`PagesFocusManager`); the stacking and click test hooks
+  (`islandAbovePages`, `hitTarget`, `raiseTabView`, the Glance stack) read
+  the Island's place among the browser view's children, and `raiseTabView`
+  crashed the browser on it (`IslandStackIndex`, `IslandTakesClick`); the
+  snapshot's `windowActive` and auto-hide's reveal took the Island window
+  being key for the window going inactive, which stopped hover-open and the
+  floating pill (`WindowActive` counts both windows); and pinning a split
+  runs Chromium's tab context-menu command, which activates the browser
+  window first (`MaybeActivateBrowserWindow`), so the open ⌘L panel lost
+  focus and closed (`IslandTabCommand` hands the key back, and the host
+  waits out the bounce for `togglePinned` and `batchTabsAction`).
+  `tools/island-window-glass.test.mjs` guards each. **V37:** shipping's "a
+  pane's view is raised above everything" expects the pane above the
+  Island, but under glass the Island's window is above every view in the
+  browser window, so the step checks the Island above the raised pane when
+  `raiseTabView` reports `islandWindow` (`fork-steps/divergences.mjs`). On a
+  Mac Studio Prototype with glass on, 10 of the night's 11 failing cases
+  pass; island-and-commands:49 fails the same way with glass off, with the
+  Studio's real pointer resting inside the test window. Not built for
+  Windows or Linux; the shared changes do nothing different there.
+- **2026-12-15 — Closing a window crashed Windows and Linux at quit (`1ccc3fb8b`).**
+  The Windows and Linux nights of December 15 (builds 955 and 957) failed
+  their launch checks and suites on a dangling pointer when the last window
+  closed: `IslandToolbarProvider` kept the downloads wrapper from
+  `c8217779e` until the toolbar said it was going, but the toolbar frees its
+  pinned-actions container first. The provider now also watches that
+  container and drops the wrapper with it
+  (`tools/download-popup-anchor.test.mjs`). On the Mac Studio,
+  `native-download-popup.mjs` and `native-download-clears.mjs` still pass.
+- **2026-12-14 — The finished-download button clears by itself.**
+  The owner didn't want to have to click the Island's finished-download
+  button to clear it. After the 3-second check the held vessel now stays
+  8 seconds from when it first held, fades over 240 ms and acknowledges the
+  downloads as opening them would (`island/renderer.js`, `DL_HOLD_MS`); a new
+  download or a click first cancels it, and reduced motion drops only the
+  fade. `tests/native-download-clears.mjs` on a Mac Studio Prototype
+  (candidate macos-ba422e346f025ae2): a real download held the button full,
+  it was still there 5 s on, and it cleared by itself 8.2 s after holding;
+  `native-download-popup.mjs` and `native-downloads-extensions.mjs` still
+  pass. Not run on Windows or Linux.
+- **2026-12-14 — The Island's Extensions button takes the theme's colors, and dims on glass.**
+  The owner saw the Extensions button gray beside the Island's theme-inked
+  buttons (#6B6B6B against Midnight's #2E3C52). Chromium draws it natively,
+  and patch 0124 still overrode the baseline's fixed neutral grays from
+  before the 2.0 themes. It now reads the palette the fork gives Chromium's
+  views (`blanc_color_mixer.cc`): the glyph ink at rest, the accent on
+  hover and the secondary ink at 45% when dimmed, as `.pill-btn` draws
+  them, with glass's deeper accent (light only) and dim ink inside the
+  Island's own window. The new check also found the dimmed state never
+  showed on macOS glass: `ToolbarButton::SetVectorIcon` redraws only under
+  a theme provider, which the Island's top-level glass window lacks, so the
+  Island's branch of `UpdateState` now redraws the button itself.
+  `tests/native-extensions-button-ink.mjs` reads the colors the button drew
+  (test hook `extensionsButtonInk`) and compares them with what the
+  Island's CSS resolves to: 16 of 16 with glass and 16 of 16 with
+  `GLASS=off` (Champagne, Midnight, Monochrome and Muted Blues, light and
+  dark, an ordinary site and `chrome://version` with a test extension), on
+  a Mac Studio Prototype (candidate macos-74095aaa24a4e58d). Windows and
+  Linux draw the glass-off path; not run on those systems.
+- **2026-12-14 — Reading Mode's menu items and a Web Store install checked; a crash on closing a window after Reading Mode fixed.**
+  Two items the 2.0 release-notes draft marked to verify, on a Mac Studio
+  Prototype built from this commit (macOS 26 or later, glass on; candidate
+  macos-ef1a9babc05abe75). `tests/native-reading-mode-entries.mjs`: the
+  page's right-click menu offers "Open in Reading Mode" and it opens Reading
+  Mode with the article and its seven controls (play/pause, previous and
+  next sentence, voice speed, font size, Settings, Close), /reader closes
+  it, and a page with no article opens Reading Mode with what text the page
+  has (title and links) and closes again. Chromium's app menu has "Reading
+  mode" (under More tools), which Windows and Linux open from the Island's
+  menu button; the Mac menu bar has no item. `tests/native-webstore-install.mjs`
+  (needs the internet; a throwaway profile): 1Password's real Store listing
+  shows "Add to Blanc", one trusted click opens Chromium's install dialog
+  (448 by 336) inside the browser window, Add becomes enabled after
+  Chromium's short delay, and pressing it installs and enables 1Password.
+  The Store draws its button disabled, enables it once it knows the
+  extension's status and can push it down as the page fills in, and a fresh
+  profile can get a Google account callout over it; the check waits for an
+  enabled, still button and sets the callout aside. Test-only hooks:
+  `readingModeEntries`, `extensionInstallDialog`, `extensionInstalled`.
+  Fixed on the way: since Liquid Glass gave the Island its own window, that
+  window closed (and freed Chromium's Extensions container, which the Island
+  holds) before BrowserView's cleanup put the container back in the
+  toolbar, and that cleanup only looked in the browser view. After Reading
+  Mode, closing the window then stopped on a dangling-pointer report
+  (SIGTRAP; F58's own check failed the same way). `IslandWindow::OnWidgetDestroying`
+  now calls `RestoreExtensions` first, which takes the container back from
+  wherever it is (`tools/island-glass-mac.test.mjs`); F58 and both new
+  checks close cleanly. Release builds don't stop on dangling pointers, so
+  published betas weren't seen to crash, and no beta has shipped glass on.
+  Built incrementally (6 steps).
+- **2026-12-14 — Chromium's download popup opens under the Island (owner decision, patch 0145).**
+  Chromium's partial download view still opened after every finished
+  download, at the page's top right (upstream's place for a window without a
+  toolbar), and its start animation flashed a 64 px arrow by the window's
+  corner, aimed at the hidden toolbar button. The owner chose to keep the
+  popup and attach it to the Island. The host reports the strip's downloads
+  button (`downloadsButtonBounds`), native code keeps an anchor view over it
+  that draws nothing, takes no input and is left out of the accessibility
+  tree, and `IslandPinnedActions` answers Chromium's anchor request for
+  `kActionShowDownloads` with it, waiting up to a second for a download that
+  finishes before the Island has shown the button; every other action, and
+  the hidden button itself (its icon state and screen-reader alerts), stays
+  Chromium's. Patch 0145 skips the start animation while the toolbar isn't
+  showing. Checked on the Mac Studio's Prototype by real link clicks on this
+  MacBook Pro: from two fresh profiles a 3 MB file that finished at once,
+  and a second download with the button already showing, each opened the
+  popup with its right edge on the button's and its top on the button's
+  bottom, and no other window appeared. Not checked: Windows and Linux
+  (the same code; the anchor's pass-through of clicks matters there),
+  vertical tabs and auto-hide, which fall back to Chromium's place.
+  Patch 0145 touches 1 path in 1 hunk. The desktop lane has 136 incremental
+  patches covering 434 paths and 1117 hunks (467 paths and 1306 hunks with
+  the foundation baseline).
+
+- **2026-12-14 — Liquid Glass on by default (owner decision).**
+  After the go/no-go checks, the owner chose to ship the Island's native
+  Liquid Glass on in 2.0: `kBlancMacLiquidGlass` is now
+  `FEATURE_ENABLED_BY_DEFAULT` (`blanc_prototype_ui.cc`, guarded by
+  `island-glass-mac.test.mjs`). It still applies only on macOS 26 or later
+  and with Reduce transparency off, and `--disable-features=BlancMacLiquidGlass`
+  turns it off. The next Mac night is the first to run the whole suite with
+  it on. Both issues open with it were fixed the same day: over a dark band
+  a light Island's glass and ink turn dark (`data-glass-dark`, the glass
+  views take the Dark Aqua appearance; checked through DevTools on the
+  Studio over dark, white and mid-gray pages, not yet seen in pixels), and
+  the 2.8:1 accents were the raw light accents, while light glass draws
+  them half ink, 4.76:1 or more in every theme (`island-glass-mac.test.mjs`
+  now measures that, with no exceptions).
+
+- **2026-12-14 — Liquid Glass checks on the Mac Studio (macOS 27.3, not 26).**
+  The Studio runs macOS 27.3, the MacBook Pro's version, so neither Mac
+  covers macOS 26 itself, the oldest version the glass supports; the gate's
+  "macOS 26 Mac Studio" predates the update. On the Studio's night Prototype
+  (`20261214-1307`, `b7b957b09`, with the close fix), M5 Max, a 4K display at
+  2x and 60 Hz, run over SSH through DevTools with
+  `--enable-features=BlancMacLiquidGlass` and a glass-off control: with glass
+  on the host reports native glass and the Island's glass window sits exactly
+  on the browser window; the page scrolled at 60 fps with the panel closed and
+  open (240 frames each, none over 17.5 ms), the same as glass off; four open
+  and close rounds kept both windows in place, and at 900 × 700, 1500 × 900,
+  700 × 600 and 1280 × 800 the glass window followed the browser exactly.
+  With glass off there is one window. Not checked there: anything needing
+  pixels or a real pointer (the colors under the panel, the close fade, real
+  clicks, Reduce transparency), because macOS refuses screen captures and
+  synthetic input over SSH on the Studio. The owner chose the same day to
+  skip a separate macOS 26 check, in a VM or otherwise.
+
+- **2026-12-13 — Liquid Glass go/no-go checks on macOS 27.3 (MacBook Pro); closing ⌘L fixed (8cf1f751b).**
+  Ran the four Phase 4 checks with `--enable-features=BlancMacLiquidGlass`
+  on Prototype builds from the Mac Studio, by window captures and the
+  owner's real mouse. (1) Passes: the open panel takes the color of the
+  page beneath (red, blue, green, near-black samples), and the page scrolling
+  under it held 120 fps for 4 s (480 frames, none over 17 ms; glass off
+  wasn't measured). (2) Passes: Button A under the Island, the address
+  (opens ⌘L), the shield popover and minimize then the Dock all worked by
+  real clicks, and the glass window came back aligned. A click that closes
+  the panel or popover also reaches the page under it, with glass off too,
+  so that isn't the glass. (3) Failed, then fixed: closing ⌘L showed an empty
+  capsule of full-strength glass for about 60 ms, because the glass stayed
+  opaque until the panel's opacity reached 0. The host now sends a surface's
+  opacity while it's below 1 and the glass view takes it as its alpha;
+  captures at 30, 60 and 100 ms show it fading. Opening and four window
+  sizes kept the glass window aligned. (4) Passes: turning Reduce
+  transparency on gave the solid Island with its outline and off brought the
+  glass back, each within a quarter second. Not checked: the Mac Studio
+  (macOS 26) itself, full screen and Spaces. Still open from the spike: on a
+  dark page the glass reads as a light gray capsule, and the Champagne and
+  Muted Blues accents fall to 2.8:1 on a mid-gray sample.
+
+- **2026-12-13 — A setting for the closed Island's tab icons (new patch 0144).**
+  Settings › Appearance › Tab icons on the Island, right under Island size,
+  chooses Off or 1–8 (`blanc.island.tab_indicators`, an integer profile pref,
+  default 8, so nothing changes for anyone who leaves it). The count is the
+  Island's total budget: pins in the recessed well, then the active section's
+  open icons, the rest in `+N`, with the active tab always keeping its slot.
+  Off shows no well, icons or `+N`, and the site's favicon returns beside the
+  address. Narrow pills still give way below the chosen count. Vertical Tabs
+  and splits still hide the row. `blanc_prototype_ui.cc` sends the clamped
+  value as `islandTabIndicators` and re-sends it when the pref changes, so
+  open Islands follow at once; `renderer.js`'s `dotCap()` reads it. Strings
+  in all six languages are fork strings (`settings.islandTabIndicators.*`).
+  The pref is device-local and not carried by profile import or Sync,
+  since shipping has no such setting. Patch 0144 adds 4 paths and 5 hunks,
+  none new to the lane. The 135 incremental desktop patches cover 433
+  distinct paths and 1116 hunks (466 paths and 1305 hunks with the
+  foundation baseline).
+
+- **2026-12-12 — Blanc 2.0 Phase 4 spike, native Island glass on macOS (off by default).**
+  Regenerate GN for `blanc/ui.gni`. No upstream patch or served path changed.
+  On macOS 26+ use `--enable-features=BlancMacLiquidGlass`. One AppKit
+  container follows the transparent Island above the page, with Regular
+  effects for the pill, floating pill, open panel, Site Protection, Extensions,
+  Spaces and Quick Switcher. Browser fullscreen keeps the visible Island.
+  Page fullscreen hides both. Reduce Transparency restores opaque theme
+  surfaces. The rail, Start Page, Settings and sheets keep their own paint.
+
+  Patch reconstruction and Node checks only. Keep the switch off pending a
+  guarded Mac build and all four Mac Studio checks. Look for live refraction
+  and edge highlights at 60 fps or better over scrolling images and video,
+  unchanged input through and around the Island, a single steady edge through
+  ⌘L, Auto-hide, resizing and view reordering, and immediate solid and glass
+  transitions on toggling Reduce Transparency. Verify contrast over the
+  actual material in light, dark and private across all eight themes.
+  The resting band normally reserves space above the page. Check refraction
+  over the page with Float and the expanded panel.
+
+- **2026-12-11 — Desktop native Views colors (Blanc 2.0 Phase 3, patch 0135).**
+  ThemeService observes the profile Theme choice. Eight permanent suppliers
+  separate cached providers by theme. The system mixer sets the palette and
+  the supplier finishes Views colors after Chrome's platform mixers. Run
+  `node chromium/tools/theme-colors.mjs --check` for all 24 token palettes.
+  Private uses the four deeper planes on off-the-record keys. A private tab
+  in an ordinary window can still share that window's Views colors.
+  Custom and managed themes, high contrast and forced colors keep Chromium's
+  handling. Patch 0085 keeps the Island band, contrast adjustment and Sunrise
+  mark, using provider colors. The Restore button now uses the common
+  prominent style. On a checkout carrying retired patch 0110, check
+  `chrome/browser/ui/views/session_crashed_bubble_view.cc` against the pin
+  and reverse just 0110 before building. `apply.py` leaves dropped upstream
+  paths alone.
+
+  Patch 0135 adds 4 paths and 8 hunks. Patch 0085 loses one hunk and retiring
+  0110 removes one path and two hunks. The 130 incremental desktop patches
+  cover 414 distinct paths and 1069 hunks (447 paths and 1258 hunks with the
+  foundation baseline). Regenerate GN for the desktop build. Patch and Node
+  checks only. The guarded build, live theme changes and native surface checks
+  in light, dark and private are pending.
+
+- **2026-12-12 — Error pages, warnings, PDFs and Print Preview follow the theme (Blanc 2.0 Phase 3, patches 0109, 0136, 0137, 0141 and new 0143).**
+  Captures in all eight themes showed the network error page, the security
+  warnings and the PDF viewer staying Champagne, and Print Preview's PDF
+  canvas and the default-browser dialog's header art did too: these pages
+  are drawn outside WebUI and couldn't read the color mixer. Patch 0143 names
+  the profile's theme for them. `DynamicParams` (chrome/common's
+  renderer_configuration.mojom) carries `blanc_visual_theme` to each
+  profile's renderers, sent again when the preference changes, for
+  `NetErrorHelper`; `SecurityInterstitialPage::GetHTMLContents()` reads the
+  profile; the PDF viewer gets it with `GetAdditionalData()` and Print
+  Preview with its data source. `blanc::PageVisualThemeId()` returns
+  Champagne when a profile has no theme preference. Every builder of the
+  three templates sets both new keys (`blancVisualTheme`, `blancPrivate`),
+  since a missing key CHECKs. `blanc/error_pages/visual-themes.css`,
+  generated by `tokens/build.mjs` (its `--check` covers it), gives each
+  theme's light, dark, always-dark (the PDF viewer) and Private colors as
+  `--blanc-*`; 0136, 0137 and 0141 use those instead of fixed hex, and the
+  error pages drop their fixed `theme-color`, since the Island samples the
+  page. The PDF viewer keeps its Obsidian toolbar. 0109's header rings and
+  glow are CSS gradients in the color mixer's colors, and the two header
+  images are no longer patched. Text, glyphs and buttons on these pages meet
+  4.5:1 (glyphs 3:1) in every theme, light, dark and Private
+  (`page-visual-theme.test.mjs` and the updated page tests). The renderer
+  keeps the theme beside its private-window flag in `process_state`, set
+  when the settings arrive. Print Preview's destination and two-sided
+  fields showed their Hairline icon black, also on the dark sidebar: it
+  serializes the icon into an image and colors only its fill, and Hairline
+  draws with currentColor. Patch 0133 (generated by `hairline.mjs --webui`)
+  now sets the icon's color too. The 134
+  incremental desktop patches cover 433 distinct paths and 1111 hunks (466
+  paths and 1300 hunks with the foundation baseline); 12 upstream files are
+  newly pinned (475).
+
+- **2026-12-12 — About's wordmark, the stable Mac icon catalog and slash hints in other languages (Blanc 2.0 Phases 1–3, patches 0082 and 0142).**
+  Settings › About opens with the horizontal Blanc wordmark (H3), light or
+  dark with the appearance, then the channel's name after it (Beta).
+  `blancSettingsWordmark` hands the page both SVGs from the Island's pages
+  (now serving `pages/blanc-wordmark-horizontal-{light,dark}.svg`, so
+  regenerate GN for both desktop outputs); until it answers, the Sunrise and
+  product name stay. Patch 0142 adds 4 paths and 5 hunks, 1 path new to the
+  lane. `branding/beta/build-catalog.mjs release` compiles
+  `branding/release/Assets.car` and `app.icns`, plain Sunrise under the
+  bundle's BlancDK name (patch 0005) and Sunrise Gold as SunriseGold; patch
+  0082 uses them when `blanc_channel` is `release`, with no new hunk. Release
+  has no Dock images yet: the app falls back to the Island's Sunrise PNGs
+  until G4's release bundle adds them. actool's catalog and one Dock render
+  don't reproduce byte for byte, so the beta's committed files stay as they
+  are. Slash command hints take a second line instead of an ellipsis: with
+  the panel open in English, German, Spanish, French, Italian and Brazilian
+  Portuguese, only German /space and Spanish /copy were cut, and none is now
+  (the fork has no long test language). The rail, sheets and Settings were
+  not measured. The 133 incremental desktop patches cover 423 distinct paths
+  and 1089 hunks (456 paths and 1278 hunks with the foundation baseline).
+  Guarded Prototype build on the Mac Studio; About checked by DevTools capture
+  in light and dark. The release catalog is unbuilt in a release app.
+
+- **2026-12-12 — Extensions, default-browser dialog and Print Preview follow the theme (Blanc 2.0 Phase 3, patches 0109 and 0141).**
+  chrome://extensions takes the profile's theme from Chromium's own color
+  variables (patch 0135's mixer) instead of a fixed Sunrise palette, and Allo
+  from the Island's pages, filled in by `ExtensionsBrandingScript()` in
+  `blanc_prototype_ui.cc`, so its header embeds no font: the SBOM and the
+  beta notice no longer list Inter or Instrument Sans, and `sbom.mjs` loses
+  its embedded-font path. The search field's focus ring is a 1px line. Patch
+  0109 gives the default-browser dialog the theme's colors and the error
+  pages' Allo subset, and draws its header art in Champagne. New patch 0141
+  does the same for Print Preview, and its PDF viewer's background takes
+  Champagne's canvas (#F5EFE1, dark #120E08), because that viewer can't read
+  the profile's theme. 0109 grows by 1 path and 1 hunk, and 0141 adds 6 paths
+  and 10 hunks. The 132 incremental desktop patches cover 422 distinct paths
+  and 1084 hunks (455 paths and 1273 hunks with the foundation baseline).
+  Guarded Prototype build on the Mac Studio. Checked by DevTools captures in
+  Champagne light and dark: the Extensions page, the dialog and Print Preview
+  use the theme and Allo, and a page's alert is a Champagne dark Views
+  dialog. Private windows, the other seven themes and Windows and Linux are
+  unchecked. Chromium's 2px Views focus ring (the alert's OK button) is
+  unchanged.
+
+- **2026-12-12 — macOS Island in its own window for Liquid Glass (Phase 4 spike, patch 0140; pushed 74e0ba895).**
+  Behind `kBlancMacLiquidGlass` on macOS 26, the Island moves into a
+  see-through child window above the browser window, so native glass can
+  sit under it (inside the browser window Chromium draws the page and the
+  Island in one layer, and any glass view covers the Island). The child
+  window takes the mouse only over what the Island draws. The band's empty
+  stretches (`IsCaption`) and the window buttons pass through to the browser
+  window, so it drags itself and its buttons work. Keyboard focus in the
+  Island makes the child window key, the page takes it back, and the browser
+  window keeps looking active. Nothing closes the child window. The band has a
+  circle cut under each window button, and the browser window paints the
+  band's color beneath. Patch 0140 lets the Island page take the mouse
+  while its window isn't key, as Top Chrome WebUI does: 1 path in 4 hunks.
+  The desktop lane has 131 incremental patches covering 415 distinct paths
+  and 1073 hunks (448 paths and 1262 hunks with the foundation baseline).
+  Guarded Prototype builds on the Mac Studio. Checked by capture and DevTools:
+  glass refracts the page under the ⌘L panel, ⌘L moves the keyboard into
+  the Island and Escape gives it back to the page, and the corner behind the
+  window buttons matches the band. The owner dragged the window by the band
+  with a real mouse and it moved. Clicks and hover by real input, full
+  screen and Spaces are unchecked. The glass is now bare: no tint, and no
+  fill, border or shadow from the Island over it. On a mid-gray light sample
+  the Champagne and Muted Blues accents fall to 2.8:1 (open). Floating the
+  Island over the page so the glass bends it was tried and dropped: it
+  covered the top of every site.
+
+- **2026-12-11 — Desktop Theme choice and Settings › Appearance (Blanc 2.0, patch 0139).**
+  The eight profile themes default to Champagne. Neutral migrates to
+  Monochrome, including on first import. Settings and desktop Sync keep the
+  legacy Surface style pref in step. The Island, sheets, Start Page and
+  Settings follow the choice live. The miniature grid uses the existing
+  Chromium color scheme and shows both halves in System. Patch 0139 touches
+  5 paths in 24 hunks. The desktop lane has 130 incremental patches covering
+  411 distinct paths and 1064 hunks (444 paths and 1253 hunks with the
+  foundation baseline). No GN changes. Patch reconstruction and Node checks
+  only. The guarded Mac build, live Sync, keyboard and full-width and narrow
+  light, dark and System checks are pending.
+
+- **2026-12-11 — Desktop PDF viewer (Blanc 2.0, patch 0137).**
+  The regular viewer keeps dark chrome in both system appearances. The toolbar
+  uses Obsidian, with Champagne panels, page gutters, gold accents and 1px
+  focus rings. The extension packages the existing Allo subset from patch 0136
+  through a PDF grit resource list (`input_files_base_dir` is relative to the
+  source root, `rebase_path(..., "//")`; relative to the build folder grit
+  couldn't find it). Hairline icons and print preview are unchanged.
+  Patch 0137 touches 22 paths in 41 hunks. A guarded Prototype build on the Mac
+  Studio (13 steps) opened a 194-page PDF in light and dark: Allo loaded in the
+  viewer, the toolbar drew `#161514`, the thumbnails panel and focus showed in
+  gold, and the console had no errors.
+- **2026-12-11 — Desktop warning and error page wording (Blanc 2.0, patch 0138).**
+  Desktop warnings and connection help name Blanc in 20 English messages,
+  including two Windows-only messages. Across 81 locales, 1,569 translations
+  carry over and 51 use the English fallback. Google Safe Browsing keeps its
+  name. Grit generated identical `components_strings.h` files before and after
+  on each desktop target. Patch 0138 touches 4 paths in 15 hunks. With 0137 and
+  0138 the desktop lane has 129 incremental patches covering 411 paths and 1040
+  hunks (444 paths and 1229 hunks with the foundation baseline). See the
+  [wording and build inputs](reports/0138-interstitial-wording.md).
+- **2026-12-11 — Desktop error pages and security warnings (Blanc 2.0, patch 0136).**
+  Network errors and both large warning templates use Champagne in light and dark.
+  Grit inlines a 48,880-byte Allo subset (`tools/error-page-font.mjs`, ROND 50,
+  opsz 14, weight 400–700) and Hairline masks (`tools/hairline.mjs --error-pages`).
+  SSL and Safe Browsing keep red warning icons and Chromium's choices. Offline
+  shows Wi-Fi off. The page no longer imports the game or replaces its heading
+  with play instructions. Patch 0136 touches 8 paths in 39 hunks. The desktop
+  lane has 127 incremental patches covering 385 paths and 984 hunks (418 paths
+  and 1173 hunks with the foundation baseline). Reconstruction and Node checks
+  only. The guarded Phase 3 build and light and dark captures are pending.
+- **Island renderer pin retired (December 11, 2026, rebrand Decision #7).**
+  Edit the renderer directly in `blanc/island/`, including the Spaces scripts.
+  The old generated headers are historical. Port Electron Island fixes by hand.
+  Menu and interface catalogs keep their own v1.49.1 pin in
+  `blanc/interface-strings.json`. The Spaces messages, Favorites page and
+  Settings strings keep their separate pins.
+- **December 11, 2026** — The fork now owns the 116 Island files copied from Electron v1.49.1 and the 12 redrawn with Hairline. Their SHA-256 checks and the shared artwork checks remain in place.
+
+- **V35 — pinned tiles show no title, so F28-18 measures a row's (2026-12-10, owner, #1915 direction A; fork only):**
+  the rail's standalone Pinned section is a grid of site tiles (`a1bf67f85`),
+  and a tile hides its title, naming its tab in a tooltip and to screen
+  readers. Shipping's F28-18 step (vertical-tabs.feature:217) measures the
+  rail's first title, which is now a tile's hidden one (height 0), so the case
+  failed on the Mac Studio from `a1bf67f85` on and passed on `a1bf67f85~1`.
+  That step now runs as a V35 replacement: every title takes the chosen size,
+  the first title drawn in a row (outside the tiles) isn't clipped, and group
+  headers are 2px smaller, as shipping checks.
+- **2026-12-11 — Three more app-menu icons draw Hairline (owner, December 11, 2026; patch 0134).**
+  The first nights with the swap (Mac `20261211-0700`, Windows 942, Linux 944, all from
+  `dbe3e8b97`) passed, and Windows' `frame/menu.png` showed the app menu in Hairline but for
+  New tab, More tools and Translate, whose files the map didn't list: `chrome/app/vector_icons/
+  tab.icon` (kTabIcon, the rounded New tab icon) is now `panel-top`, not the `square-plus` first
+  proposed, because recent tabs and Task Manager draw it for a tab; `home_repair_service.icon`
+  (More tools) is `wrench`; `components/vector_icons/g_translate.icon` (Translate, also the page
+  context menu, live captions and the translate toast) is `languages`, as Settings has it.
+  Incognito stays Chromium's (no Hairline equivalent). The three upstream copies come from
+  gitiles at the pin and match the Mac Studio's tree byte for byte. 0134 now replaces 140
+  icons; the desktop lane has 126 incremental patches covering 377 paths and 945 hunks (410
+  paths and 1134 hunks with the foundation baseline).
+- **2026-12-10 — Hairline icons in the fork (owner, December 10, 2026; patches 0133 and 0134).**
+  The owner asked for the forks to draw Blancmail's Hairline Icons (hairlineui.com, MIT) wherever
+  a suitable icon exists, at first at Blancmail's Mac weight (1.0 on the 16 grid, 1.25 on the 20 grid),
+  then (owner, same day: too thin) at the Blanc Blocker shield's weight, 1.4 on the 16 grid and 1.75 on the 20.
+  `tools/hairline.mjs` vendors the icons the map uses into `blanc/hairline/` and swaps them from
+  `blanc/hairline-map.json`: the Island (generated by `island-renderer.mjs`, the Settings button
+  now a gear), Space symbols and the Spaces menu, Mahjong's dock, the Extensions view, the Start
+  Page, Favorites, the Settings sheet's close and Split View's corner, and Android's Start Page
+  copy. New patch 0133 gives Chromium's WebUI iconsets (`cr`, `cr20`, `settings`, `settings20`,
+  `privacy`, `privacy20`, `all-sites`, `extensions-icons`, `print-preview`, `pdf`) a table of
+  Hairline drawings in `cr_iconset.ts`, generated from the map and the pinned upstream copy
+  (`--check` fails on a stale patch). Kept: Google and Gemini marks, the Web Store and Drive
+  marks, the PDF viewer's page-fit, pen-size and AI icons. A guarded Prototype build on the Mac
+  Studio draws Hairline in every Settings section the sheet opens (top, people, privacy,
+  content, appearance, search, downloads, languages, help, security, clear browsing data) and
+  on chrome://extensions. Patch 0134 (`--native`) replaces 137 of Chromium's vector icons on
+  the surfaces the beta shows (the app menu, the Extensions menu and button, Site Info,
+  permission prompts, info bars, bubble and dialog close buttons, context menus) with Hairline
+  at a 20 canvas and a 16 canvas at the map's weight, keeping FLIPS_IN_RTL; a Hairline mask
+  becomes PATH_MODE_CLEAR paths, and `ui/gfx/paint_vector_icon.cc` gives stroked vector icons
+  round joins. Kept: Google, Gemini and Chrome marks, incognito, DevTools docking, split-scene,
+  QR, cardboard and VR, and the old icons `kRoundedIcons` (on by default in 160) leaves unused.
+  A guarded Prototype build compiles it (607 steps); the icons were checked as drawn from the
+  generated files, not yet in a native window (the Studio refuses captures over SSH). Blanc
+  Beta's notice and SBOM credit Hairline Icons in place of Lucide, which the desktop fork no
+  longer ships. The owner disliked two icons in the dev build (December 10, 2026): Stop
+  Loading drew Hairline's 16-grid `circle-stop`, whose circle is two radius-6.4 arcs across a
+  12.49 chord (a tall lumpy oval cut off at the edges), so `hairline-map.json` `fixes` corrects
+  it to 6.25 as `--vendor` copies it; and every extensions icon (the Island's button, Settings'
+  menu item, the Extensions page) is Hairline's `blocks`, three squares and a fourth set apart
+  (owner, December 11, 2026; it replaced `blanc-puzzle`, a puzzle piece drawn for Blanc, after
+  the owner had turned down Hairline's cloud-like `puzzle` and its `plug`), and the Blanc Blocker shield takes the pill buttons' gray instead of full
+  ink. The closed Island is balanced optically (owner, same day): every glyph keeps one
+  on-screen line weight whatever its box (non-scaling strokes), the chevrons, the close x and
+  the New Tab plus grow, the shield and Reload shrink to the heart's size, and the four trailing
+  buttons sit 5px apart instead of 1px; the ⌘L panel footer's tools get the same treatment
+  (1.4 line, 12.5 to 13.5 of ink each, 8px apart instead of 4). The panel's opening and
+  closing were smoothed the same day (owner: "a little janky"): it grows on a decelerating
+  curve from its first frame (cubic-bezier(0.2, 0.8, 0.2, 1), 300 ms, where the old curve
+  had moved 15% after 67 ms and left an empty bar over the pill); the height leads and the
+  width holds at the pill's until the panel is 30% open, then follows with the address row
+  fading in, so the row and the island widen together; and closing retracts it into the
+  pill over 200 ms as shipping does, where the fork's host had hidden it in one frame. Only
+  the pixels wait: close() returns at once, so a tab chosen from the panel switches and the
+  page takes focus without the retract holding them back, and settleClose hides the overlay
+  afterwards (a hover-opened panel the pointer leaves still closes at once;
+  tests/island-close-retract.test.mjs). Android's 41 icon drawables (the Island, palette, find bar, tab grid, Spaces
+  card, Sync screen and the 16 Space symbols) are Hairline too, from the map's `android` section
+  through `tools/android-space-icons.mjs`, which no longer reads the Electron app's
+  `space-identity.js`: 16dp or less on the 16 grid, larger on the 20 grid, at the map's weights, dots
+  filled, masks refused, and a path over 800 characters (the gear) drawn in pieces so release
+  lint's VectorPath passes. Android's release attestation records Hairline and refuses an artifact
+  that still names Lucide; the fork notices Android shows carry Hairline's MIT text. The same
+  change reached `main` for the Android lane in its own PR; Robolectric passed 948 of 948 on the
+  build server (`out/AndroidDebugX64`). Chromium 160's
+  `kSettingsRefresh2026` row icons stay off (disabled by default upstream). The Settings menu
+  shows its icons at full width again (owner, 2026-12-10), styled like Blancmail's Settings
+  sidebar (`SettingsSidebarRow`): 18px Hairline icons 10px from 13px labels in full ink,
+  semibold when selected, muted icons but the selected one, 31px rows, a 9px rounded selection
+  (patch 0119's CSS); About's icon is info instead of Chromium's logo.
+  With 0134 the desktop lane has 126 incremental patches covering 374 paths and 942 hunks
+  (407 paths and 1131 hunks with the foundation baseline). Checked: the fork unit suite
+  (1842 pass, 0 fail, 16 skipped) and patch reconstruction.
+- **2026-12-10 — Shipping's keyboard shortcuts in the fork (plan `docs/superpowers/plans/2026-12-10-fork-keyboard-shortcuts.md`; replacement spec §5.3).**
+  An audit found the fork answered most of shipping's keys through Chromium's own commands, but
+  not these: Copy Link (⇧⌘C / Ctrl+Shift+C opened the DevTools picker), Copy Clean Link (⌥⇧⌘C),
+  Auto-hide the Island (⇧⌘B / Ctrl+Alt+B), vertical tabs on Windows and Linux (Ctrl+Alt+V),
+  Switch to Last Tab (⌥⌘Z), the four group keys (⌥⌘ or Ctrl+Alt with the arrows), Show All
+  Shortcuts (⌘/ / Ctrl+/, with no shortcuts page at all), Settings on Windows and Linux (Ctrl+,)
+  and Downloads there (Ctrl+Shift+J opened the DevTools console). `chromium/tools/shortcuts.mjs`
+  now reads shipping's `browser-shortcuts.js` and `menu-accelerators.js` at the pin, records a
+  decision for every shortcut (Chromium answers it, Blanc answers it, or excluded: only 1Password
+  fill, left to its extension) and generates `blanc/shortcuts.json`, the native key table and the
+  shortcuts sheet's rows. A key layer (`blanc_shortcuts_mac.mm`, an AppKit local monitor;
+  `blanc_shortcuts_aura.cc`, aura's system pre-target handler) takes Blanc's keys before
+  Chromium's accelerators, the menu and the page; ⌘/ opens shipping's Keyboard Shortcuts page as
+  an Island sheet. Patch 0045's Mac ⌥⌘V stays as a fallback. Checks: `shortcuts.test.mjs`
+  (freshness, every id decided, the matcher compiled with the system compiler) and
+  `native-shortcuts.mjs` (each key posted through the real dispatch path, `postShortcutKey`);
+  on the Mac Studio, Prototype `macos-78b10163838033be` passes `native-shortcuts.mjs` (all eight
+  checks, `evidence/foundation/shortcuts-20261210/`, with a capture of the sheet) and the
+  vertical-tabs feature (20 pass, 1 excluded); BlancWinPrototype and BlancLinuxPrototype built on
+  the build server by the night's steps. Windows and Linux run the keys in the next nights' suites
+  (the vertical-tabs adapter now presses the platform's key, `postShortcutKey`).
+
+- **2026-12-09 — Desktop lane to Chromium 160.0.8195.19 (branch `chromium/rebase-160-19`).**
+  Google's newest 160 Beta (released 2026-12-09, commit `5a8465c2f0d8`, the same on Mac, Windows
+  and Linux) carries the 160 branch's fixes since .7. Every desktop patch applies unchanged; only
+  the pinned copies, the source map, `policy.mjs` and the release fixtures moved. No toolchain
+  change (clang, Rust, Siso, GN, the macOS SDK, the Windows toolchain and the Linux sysroots are
+  the same as .7's). `check-patches.py` passes for both lanes and the fork unit suite passes
+  (1809/0/16). Stage 2 (2026-12-09 to 12-10): merged into `chromium/next` (`ba15dca39`); the
+  Mac Studio's two outputs and the build server's six were rebuilt on .19 (44–70 minutes each,
+  no toolchain change). The 2026-12-10 nights: Windows 160.0.8195.941 passed; Linux 942/943
+  passed both suites but failed the Fedora x64 install check (cpio EPIPE, addressed by
+  `89d16c59a`); the Mac night runs on `89d16c59a`. The ledger row stays open until a .19 beta
+  is public on all three platforms.
+- **2026-12-05 — Desktop lane on Chromium 160.0.8195.7 (plan `docs/superpowers/plans/2026-12-05-desktop-fork-chromium-160.md`, branch `chromium/rebase-160`; merged into `chromium/next` 2026-12-06 in `3da4fce3a` and `fa8d751bc`, nightlies loaded again).**
+  Stage 3 (2026-12-06): the Mac suite passes 638 of 667 with 29 excluded, the Windows and Linux
+  suites' few failures were harness timing, fixed and rerun clean, and the four Review Focus checks pass (command overrides on all
+  three platforms, About in both `settingsRefresh2026` modes, the Fedora RPM timer, the DEP-11
+  metainfo path); details in `reports/rebase-160-preflight.md`. Beta.16's outbound gate is the
+  in-session check (owner waiver ending at beta.17), because 160 stalls at launch in the
+  `blanc-test` background session.
+  Stage 1:
+  Every desktop patch applies to the newest 160 Beta (`1247e6224261`, released 2026-12-02, the same
+  on Mac, Windows and Linux); no build tree was touched. 19 patches conflicted;
+  `reports/rebase-160-preflight.md` has what each needed, the toolchain changes (clang, Rust, Siso,
+  GN, the macOS SDK to 27.2; no Windows toolchain change) and the approvals Stage 2 needs. 160 moved
+  browser commands to Actions, so Blanc's overrides (Cmd+Shift+N's private tab; Favorites, History,
+  Downloads, Settings and About in the sheet) moved into `InterceptBrowserActions` in
+  `blanc_prototype_ui.cc`: 0019 is deleted, 0012 is one getter in `ui/actions/actions.h`, and 0011,
+  0076 and 0086 lost their command-controller hunks; it compiled unchanged in Stage 2, whose
+  seven API fixes are in `reports/rebase-160-preflight.md`. The desktop lane has 124
+  incremental patches across 235 paths and 800 hunks (268 paths and 989 hunks including the
+  foundation baseline; 798 and 987 before Stage 2's Settings lint fixes). `check-patches.py` passes for both lanes and the fork unit suite is
+  1763/0/16.
+- **2026-12-04 — The Blancmail card on the Start Page (shipping #1870, F35-20/21).**
+  The fork's Start Page carries shipping's card and its pill: the same
+  markup, logic, CSS and motion in `island/pages/newtab.{html,js}` and
+  `pages.css` (the left column's limit is in `newtab-prototype.css`), with
+  Allo 1.2.3 (OFL-1.1, credited in the beta's notice through
+  `release/sbom-extra.json`) and the two wordmarks copied byte for byte and
+  served. Native answers `blancmailPromo` with `{minimized}` and writes
+  `blancmailPromoMinimize` (a boolean) to the Local State pref
+  `blanc.start.blancmail_promo_minimized`, registered in patch 0078 beside the
+  other Start Page prefs, and every open Start Page follows a change; private
+  pages ask nothing. The adapter keeps the status key out until native
+  answers, so the iPhone's null keeps it off its Start Page, and after first
+  run completes it reports privacy settled so the card can come in. The six
+  strings are shipping's in every language, in the pages catalog's fork
+  messages. The suite's reset turns the card off (quiet method
+  `blancmailPromoState`, test hooks only), as shipping's does. Static checks:
+  `tools/blancmail-promo.test.mjs`. Unverified until a guarded build: the C++
+  and the card on screen. Patch 0078 gains three lines in its existing hunk,
+  so the desktop lane still has 125 incremental patches across 233 paths and
+  803 hunks (266 paths and 992 hunks including the foundation baseline).
+- **2026-12-02 — Automatic Electron import on the replacement’s first launch
+  (P1, G5, patch 0127).** On the release channel the first regular Island
+  checks for the released app's data and opens Settings → About, which runs
+  the existing importer with its progress line, or asks the person to quit the
+  released app, with **Try again** and **Skip automatic import**. Local State
+  (`firstLaunch` in the import marker) remembers completion, a decline and
+  the absence of a source; a blocked, failed or interrupted import stays
+  pending and runs again on the next launch, filling in only the profiles not
+  yet imported. A folder without the released app's `settings.json` counts as
+  no source, so it is recorded once and never shown. Beta and preview builds
+  keep the Settings command only, and on Windows and Linux the betas still
+  don't show it (`blancProfileImportAvailable`), because the import hasn't
+  run on a real install there. Discovery: the Mac's
+  `~/Library/Application Support/Blanc`, `%APPDATA%\Blanc` and `Blanc.exe` on
+  Windows, and `$XDG_CONFIG_HOME/Blanc` (default `~/.config/Blanc`) and the
+  AppImage's `blanc` on Linux. The running check never counts this process,
+  because the replacement takes over Electron Blanc's bundle ID (G4). The
+  launch decision is `browser_api/first_launch_import.{h,cc}`, checked case by
+  case by `tools/first-launch-import.test.mjs`; a preview test launch stands in
+  for the release channel (`--blanc-test-replacement-import`) in the new
+  `native-profile-import-first-launch.mjs`. The desktop lane now has 125
+  incremental patches across 233 paths and 803 hunks (266 paths and 992 hunks
+  including the foundation baseline). Evidence on the Mac Studio (candidate
+  macos-70855bf6d1f98f56): `native-profile-import-first-launch.mjs` 9 of 9,
+  and `native-profile-import-settings.mjs`, `native-profile-import.mjs`,
+  `native-profile-import-sync.mjs`, `native-profile-import-start.mjs` and
+  `native-about.mjs` still pass. The test launch's running state comes from
+  its hook, so the check that leaves out this process isn't exercised there.
+  Not yet checked: a real install's
+  folders and process detection on Windows and Linux, the January G5 fixture
+  matrix, and the owner's real profile with the Keychain prompt.
+- **2026-12-02 — The ⌘L panel holds still under a resting pointer.** The
+  owner saw a tab row's highlight flicker over and over in Blanc Beta
+  2.0.0-beta.14 on the Mac. Cause: the panel rebuilt every row about once a
+  second, replacing the row under the pointer. The host polls `Snapshot()`
+  every 300 ms, which runs `DesktopSpaces::Refresh()` (at most once a
+  second); each pass's `Library()` saved the Spaces file and called
+  `spacesChanged()` in every window of the profile whether or not anything
+  had changed, and each announcement made `overlay.js` rebuild its list. A
+  second, slower source: `refreshSyncSurfaces` emits other devices' tabs and
+  pages sent here every 5 seconds, changed or not. Fix: `Library()` returns
+  before saving or announcing when no record, no metadata and no restore
+  changed (`desktop_shared_spaces.inc`), and three `EDITS['overlay.js']`
+  anchors in `tools/island-renderer.mjs` make the panel ignore a Spaces list,
+  remote-tab list or sent list identical to what it holds. All three desktop
+  platforms run this code; the flicker was reported only on the Mac.
+  `tests/native-panel-rest.mjs` rests a CDP pointer on a grouped row for 4 s:
+  on the night `20261201-0700` Prototype (`macos-ab3ecb11680e7e34`) it fails
+  (5 rebuilds, the row replaced 4 times, 3 announcements of an unchanged
+  list); with the new `overlay.js` served from disk the row stays put
+  (0 rebuilds) and only the native check fails, as it must until a build
+  carries `Library()`'s change (syntax-checked against the Prototype's flags).
+  Real pointer input couldn't be used: the Studio refuses posted mouse events
+  from SSH (no Accessibility for sshd or Terminal). `tools/panel-rest.test.mjs`
+  pins both guards.
 - **2026-11-30 — The protected-video notice hands off to Blanc Player
   (X2 for Blanc 2.0; patches 0125–0126; candidate macos-b0e1408685e10b79).**
   Design `docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md`
@@ -4154,6 +4784,194 @@ disabled by default in Blanc builds. Seen in the owner's VM with a fresh profile
 whose Local State says .903: the signed .904 showed the toast; with `chrome.dll`
 `213bab3c…` placed over it, no toast in two captures 4 s apart.
 
+**Windows takes the Island's tint from the page's styles (2026-12-09, #1842;
+ships with the next Windows beta):** the reporter confirmed that turning off
+Match site colors stops the flicker on Intel graphics, and they saw it while
+scrolling, when the sampler still copied the page every 80 ms. On Windows
+(`kBlancIslandTintFromStyles`, on by default only there) the sampler never
+copies the page: it runs `kIslandTintProbe` in Chrome's internal isolated world,
+which reads the computed backgrounds at nine points along the page's first row
+(`elementsFromPoint`, positioned `::before`/`::after`, open shadow roots,
+translucent layers blended at their own and their ancestors' opacity, the
+root's background as the canvas) and takes the color at least three points agree
+on. A point over an image, video, frame, SVG, background image or transformed
+pseudo-element is unknown: a color read earlier on the page stays, and until
+one is read the Island follows the page's theme-color, set late or not. The
+same events start the same reads; a read unanswered for two seconds is given up
+and only a page event reads again. Known limit: hit testing skips layers with
+`pointer-events: none`, so a decorative overlay over the top edge goes unseen. `tests/native-tint-styles.mjs` turns the
+feature on: a header's color, a translucent header blended, a recolored header,
+an image header keeping the tint, a `pushState`, a scroll showing the page
+behind, and a gradient page taking a late theme-color, with no page copy in its
+trace; N13 and `native-island-backdrop.mjs` pass with it on and off, and
+`native-tint-idle.mjs` (which now turns it off) passes (Prototype framework
+`b0b90524…`). On eleven live sites in Chromium the styles read gave the pixel
+color on nine (GitHub, YouTube, Wikipedia, Stripe, Apple, Reddit, BBC, MDN, The
+Verge) and nothing on two (NYT's ad frame, blanc.day's gradient banner), never a
+different color. Unproven on the reporters' machines until
+the next Windows beta.
+
+**No idle page reads for the Island's tint (2026-12-09, #1842; ships with the
+next betas, every platform):** two Windows 11 users with Intel graphics (UHD
+on 159.0.8154.919 and 160.0.8195.934, Arc A770 on .934) see the page flicker;
+`--disable-direct-composition` stops it, and Chrome and Edge on the same PC
+don't flicker. With Match site colors on (the default), `Owner::Sample` copied
+the top 2 px of the active page every 250 ms for as long as it was visible, and
+every 80 ms for 2.4 s after input, loads and color changes. A copy makes Viz
+draw that page as its own pass with full damage and skip DirectComposition
+overlays for it (`dc_layer_overlay.cc` `ShouldSkipOverlay`,
+`overlay_processor_win.cc`), and the Arc user's one-frame white flashes came
+0.26–0.27 s apart. The bursts stay; the idle read is gone: after a burst
+nothing is copied until the next event (input, load, first paint, background or
+theme color, a same-document navigation, visibility, or the pointer coming to
+rest within 200 px of the page's top, where a hover style can recolor the strip
+the tint reads; resting lower down reads nothing). A read the surface refuses is
+retried at most five times a second apart, and `SyncActive` (every tab-list
+refresh) only starts a read for a page neither read yet nor out of retries.
+Diverges from shipping, whose `page-tint-controller.js` still reads once a
+second when idle: a page that changes its top colors by itself, with no input
+or event, keeps its old tint until the next one. `tests/native-tint-idle.mjs` counts the copies in a
+`viz` trace (`FrameSinkManagerImpl::RequestCopyOfOutput`): on the Mac Studio's
+Prototype the old sampler made 20 in 5 s of idle and the fixed one (framework
+`f6624f9e…`) none, 18 while scrolling, none once the burst ended, 18 after a
+`pushState`, none after the pointer rested low on the page and one after it
+rested near the top; N13 and `native-island-backdrop.mjs` pass on the same
+build.
+Confirmed as the cause: turning Match site colors off stopped the flicker for
+the #1842 reporter (UHD), and on 160.0.8195.940 with it back on both reporters
+(UHD on #1842, December 10, 2026; Arc A770 by email, December 9) see no flicker.
+
+**Eleventh Windows beta public (2026-12-09):** Blanc Beta 160.0.8195.940, GitHub
+pre-release `chromium-beta-windows-160.0.8195.940` at `24fe6658e` (never latest;
+v1.56.0 stayed latest), published 21:39 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261209-1225` passed 636 suite cases
+with none rerun, the #1842 checks `native-tint-styles.mjs` and `native-tint-idle.mjs`
+passed on that night's prototype (run 48396047401; no page copies from styles, none
+while idle), signing run 48397953448 (owner-approved), owner-signed package
+`4d4770fd…`, staging gate 48407208995, whose update proof updated the public 934 to
+940, Sigstore-signed `SHA256SUMS`, verify-public 48411773198. Candidate
+`windows-x64-12c1c632fe0191ed`. Its change: with Match site colors on, the Island
+takes its color from the page's styles instead of capturing the page, and reads
+nothing while the page sits idle (#1842; `c761fbb74`, `24fe6658e`). blanc.day offers
+160.0.8195.940.
+
+**The styles read covers more page tops (2026-12-09, #1842; ships with the next
+Windows beta):** a reporter on 940 found the Island's color matched sites less
+often than the pixel read did. Compared with the pixel read in Chromium on 55
+sites (blocker on), the styles read gave the same color on 38 and nothing on 10.
+Three gaps are now read: a top border across at least half the page where the row
+is read (Stack Overflow's orange stripe; narrower ones, such as USA Today's link
+accents, are skipped), a gradient over an opaque background color (that color:
+Best Buy, blanc.day) or a single top-to-bottom linear gradient whose top edge is
+the row read (its first color: NBC News), and a pseudo-element that draws nothing
+or is scaled to nothing (a hover underline), which no longer makes the point
+unknown wherever it is moved. A moved pseudo-element that draws a color, a
+picture background and a gradient with nothing under it stay unknown. In the same
+comparison the styles read now gives the pixel color on 50 sites in light, 49 in
+dark and 48 after scrolling, without one new wrong color; it still differs on
+The Washington Post (a 1 px border above the row read) and Instagram in dark.
+`native-tint-styles.mjs` adds the border, the gradient over a color and the
+top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
+prototype (run 48549913021; no page copies from styles, none while idle).
+
+**Fifteenth Windows beta public (2026-12-14):** Blanc Beta 160.0.8195.952, GitHub
+pre-release `chromium-beta-windows-160.0.8195.952` at `211075ef7` (never latest;
+v1.56.0 stayed latest), published 14:28 UTC (9:28 a.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261214-0400` passed 636 suite cases with none rerun, signing run 49296615843
+(owner-approved), owner-signed package `77ddd739…`, staging gate 49300790476, whose
+update proof updated the public 948 to 952, Sigstore-signed `SHA256SUMS`,
+verify-public 49309507466. Candidate `windows-x64-0d84e37d476e250b`. Its changes:
+Settings → Appearance → Tab icons on the Island (1 to 8, or Off, the rest counted in
++N), the closed Island's corners matching Blanc for iPhone's Island, ad and tracker
+lists updated December 12, 2026, and a steady Spaces menu (no scrollbar shifting its
+Edit buttons). Before the draft, the new Settings row (default 8) and the closed
+Island were seen on the night's beta in the owner's Windows 11 VM. blanc.day offers
+160.0.8195.952 (#1985; blanc-ping `c96eba15`, Production `28c7101f`).
+
+**Fourteenth Windows beta public (2026-12-14):** Blanc Beta 160.0.8195.948, GitHub
+pre-release `chromium-beta-windows-160.0.8195.948` at `808ff1993` (never latest;
+v1.56.0 stayed latest), published 03:08 UTC (10:08 p.m. EST, December 13) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261213-1446` passed 636 suite cases with none rerun, signing run 49194544071
+(owner-approved), owner-signed package `ac7dbe82…`, staging gate 49199218496, whose
+update proof updated the public 942 to 948, Sigstore-signed `SHA256SUMS` (Safari's
+callback timed out; the owner entered the code), verify-public 49203247854.
+Candidate `windows-x64-f52e2cd0e242585f`. Its changes: the Blanc 2.0 look (Allo, the
+new wordmark, eight themes with Champagne the default, the closed Island as a pill of
+site icons, the open-sea Start Page wallpaper), Blanc Canvas, and the blocker's status
+in the interface language. blanc.day offers 160.0.8195.948 (#1979; blanc-ping
+`7cda6b87`, Production `f6da20f0`). The same night's Linux half failed on
+`F41-named-workspaces.feature:16` on arm64 twice; the cause and fix are `7d0ade4f5`.
+
+**Thirteenth Windows beta public (2026-12-11):** Blanc Beta 160.0.8195.942, GitHub
+pre-release `chromium-beta-windows-160.0.8195.942` at `dbe3e8b97` (never latest;
+v1.56.0 stayed latest), published 18:32 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261211-0400` passed 636 suite cases,
+one (`quiet-tabs.feature:70`) on the rerun, signing run 48843580239 (owner-approved),
+owner-signed package `4df6f975…`, staging gate 48846779565, whose update proof updated
+the public 941 to 942, Sigstore-signed `SHA256SUMS`, verify-public 48848462785.
+Candidate `windows-x64-0427b60a9a91f4aa`. Its changes: pinned tabs as site tiles,
+Hairline icons (patches 0133 and 0134), the smoother Island panel, more keyboard
+shortcuts, and no false "Could not check sync" (`008205b6f`). blanc.day offers
+160.0.8195.942 (#1930).
+
+**Twelfth Windows beta public (2026-12-10):** Blanc Beta 160.0.8195.941, GitHub
+pre-release `chromium-beta-windows-160.0.8195.941` at `97c82393b` (never latest;
+v1.56.0 stayed latest), the first Windows beta on Chromium 160.0.8195.19, published
+16:03 UTC through `windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages:
+night `20261210-0400` passed 636 suite cases with none rerun, `native-media-formats.mjs`
+passed on that night's prototype (run 48572678072; H.264 and AAC through MediaSource
+and `<video>`, VP9 and Opus still), signing run 48575306879 (owner-approved),
+owner-signed package `b74f087d…`, staging gate 48579249392, whose update proof updated
+the public 940 to 941, Sigstore-signed `SHA256SUMS`, verify-public 48589317030.
+Candidate `windows-x64-1101fb1174a80806`. Its changes: H.264 and AAC play
+(`197c54fd5`), and with Match site colors on the Island reads top borders and simple
+gradients too (`898ebdd82`). blanc.day offers 160.0.8195.941. Its Download page move
+rides #1920, because the tile's Chromium version must equal the lane's.
+
+**Tenth Windows beta public, the first on Chromium 160 (2026-12-07):** Blanc Beta
+160.0.8195.934, GitHub pre-release `chromium-beta-windows-160.0.8195.934` at
+`fdd8b1225` (never latest; v1.55.1 stayed latest), published 14:52 UTC through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261207-0400` passed 636 suite cases with none rerun, signing run 47841143010
+(owner-approved), owner-signed package `abd18ba9…`, staging gate 47844969844, whose
+update proof updated the public 159.0.8154.922 to 934 (the 159 to 160 update),
+Sigstore-signed `SHA256SUMS`, verify-public 47848652763. Candidate
+`windows-x64-3713cc3ff29a2c0b`. Its changes: Chromium 160.0.8195.7, the Start Page's
+Blancmail card, continuous Island corners, no bright line along the open panel's
+top in dark mode and private tabs, and Start Page widget columns that scroll with
+the page. blanc.day offers 160.0.8195.934.
+
+**Ninth Windows beta public (2026-12-02):** Blanc Beta 159.0.8154.922, GitHub
+pre-release `chromium-beta-windows-159.0.8154.922` at `8e287a0ad` (never latest;
+v1.54.0 stayed latest), published 16:58 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261202-0400` passed 636 suite cases
+(`permissions-and-auth.feature:13` only on its rerun), signing run 46919846487
+(owner-approved), owner-signed package `7716ccf9…`, staging gate 46922314458,
+Sigstore-signed `SHA256SUMS`, verify-public 46930346656. Candidate
+`windows-x64-7c2412b60827d01e`. Its change: the open panel holds still under a
+resting pointer (8e287a0ad), checked on the night's prototype with
+`native-panel-rest.mjs` (run 46919691943, no row replaced or rebuilt in 4 s). Its
+Sigstore stage first stopped because the Mac beta.15 release's SSH connection held
+the callback port 127.0.0.1:49197; it ran again once that release finished.
+blanc.day offers 159.0.8154.922.
+
+**Eighth Windows beta public (2026-12-01):** Blanc Beta 159.0.8154.919, GitHub
+pre-release `chromium-beta-windows-159.0.8154.919` at `624dee881` (never latest;
+v1.54.0 stayed latest), published 14:01 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261201-0400` passed 636 suite cases
+(none rerun), signing run 46656355102 (owner-approved), owner-signed package
+`dc4988c9…`, staging gate 46659803799, Sigstore-signed `SHA256SUMS`,
+verify-public 46662721430. Candidate `windows-x64-b81e3f12efb7226c`. Its changes:
+the closed Island's 14px corners and quieter edge (#1822), the Extensions button
+as the plain puzzle piece, dimmed where no extension may run (0124), and search
+engines must send searches encrypted (0123). Blanc Player's handoff is in the
+source but off in the beta. Before the draft, the signed installer was checked in
+the Windows 11 VM against the installed 916: the new Island, and with a test
+extension loaded the Extensions button at full ink on example.com and dimmed on
+`chrome://settings`. blanc.day offers 159.0.8154.919.
+
 **Seventh Windows beta public (2026-11-29):** Blanc Beta 159.0.8154.916, GitHub
 pre-release `chromium-beta-windows-159.0.8154.916` at `18a444031` (never latest;
 v1.53.0 stayed latest), published 22:33 UTC through `windows-beta-prep.mjs` and
@@ -4444,6 +5262,65 @@ verify-public 46323285969 passed on all six legs. Update-proof and verify-public
 a GitHub API error reading a run's jobs while the run passed; `c4d1ff608` (`follow-run.mjs`) makes
 both release scripts follow a run's own result instead. Production pkg.blanc.day is on generation
 918; latest stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 160.0.8195.951 is public (December 14, 2026)**, published at 14:08 UTC from
+`7d0ade4f5` with 950 as its proof-only N-1, from night `20261213-2221` (637 suite cases on x64 and on
+arm64, none rerun). It is the first Linux beta with the Blanc 2.0 look (Allo, the new wordmark, eight
+themes with Champagne the default, site icons in the closed Island, the open-sea Start Page wallpaper)
+and Blanc Canvas; Site protection now names the blocker's status in the chosen language, and the
+Spaces menu no longer shows a scrollbar that shifted its Edit buttons. The first sign attempt stopped
+when its second Touch ID prompt (repository signing) timed out; the rerun passed. The first update
+proof (49297390063) passed five legs and timed out on Fedora arm64 waiting for the relaunched Island;
+the rerun 49298233527 passed on all six, with repository lifecycle 49298864820. The VM hand check
+moved the public 944 to 951 through Restart to update, with apt and PackageKit offering it, and saw
+the new look, the eight themes, Blanc Canvas and the closed Island's site icons on 951
+(`chromium/linux/hand-checks-l3.md`); verify-public 49305277369 passed on all six legs. Production
+pkg.blanc.day is on generation 951; latest stayed v1.56.0. Website #1985. Ledger:
+`chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 160.0.8195.944 is public (December 11, 2026)**, published at 20:28 UTC from
+`dbe3e8b97` with 943 as its proof-only N-1, the first Linux beta on Chromium 160.0.8195.19. It carries
+pinned tabs as site tiles, the Hairline icons, the smoother Island panel, more keyboard shortcuts and
+the Sync check fixes. The first update proof (48854659912) updated 943 to 944 on all six legs, but
+its Fedora x64 container never exited after its last check, so it was cancelled after 34 idle minutes;
+the rerun 48861940531 passed on all six. Repository lifecycle 48862641968 passed; the VM hand check
+moved the public 936 to 944 through Restart to update, with apt and PackageKit offering it
+(`chromium/linux/hand-checks-l3.md`); verify-public 48869197800 passed on all six legs. Production
+pkg.blanc.day is on generation 944; latest stayed v1.56.0. Website #1932. Ledger:
+`chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 160.0.8195.936 is public (December 7, 2026)**, published at 16:16 UTC from
+`fdd8b1225` with 935 as its proof-only N-1, the first Linux beta on Chromium 160 (160.0.8195.7). It
+also carries the Blancmail card on the Start Page, the smoother Island corners and, for people who
+package Blanc themselves (#1422), a plain tarball per architecture beside the packages. Update proof
+47856895411 and repository lifecycle 47857639413 passed; the VM hand check moved the public 924 on
+Chromium 159 to 936 through Restart to update, with apt, PackageKit and the DEP-11 catalog all
+offering it (`chromium/linux/hand-checks-l3.md`); verify-public 47864546401 passed on all six legs.
+The draft stage stopped once reading back a draft GitHub hadn't listed yet, and running it again
+finished from its journal. Production pkg.blanc.day is on generation 936; latest stayed v1.55.1.
+Ledger: `chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 159.0.8154.924 is public (December 2, 2026)**, published at 23:23 UTC from
+`8e287a0ad` with 923 as its proof-only N-1, the first Linux beta released from a desktop night
+(`20261202-0400`) through `linux-beta-prep.mjs`. It carries the open panel that holds still under a
+resting pointer (checked on the night's x64 prototype, `native-panel-rest.mjs` run 46919699204).
+Update proof 46926022805 and repository lifecycle 46926543186 passed, the VM hand check moved 923 to
+924 through Restart to update (`chromium/linux/hand-checks-l3.md`), and verify-public 46994131528
+passed on all six legs. The first sign run's repo-metadata job lost its package download to a
+connection reset; the rerun passed. During GitHub's Actions outage the draft stage twice stopped
+reading back a draft GitHub hadn't listed, and the second run created a duplicate empty draft,
+deleted with the owner's approval; the stage finished once GitHub listed the first. Production
+pkg.blanc.day is on generation 924; latest stayed v1.54.0. Ledger: `chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 159.0.8154.921 is public (December 1, 2026)**, published at 20:27 UTC from
+`624dee881` with 920 as its proof-only N-1. It carries the calmer closed Island (14px corners and a
+quieter edge), the plainer Extensions button (always the plain puzzle piece, dimmed where no
+extension can run) and HTTPS-only search engines in Settings. Update proof 46727521215 and
+repository lifecycle 46728448407 passed, the VM hand check moved 920 to 921 through Restart to
+update and checked the Extensions button with a test extension (`chromium/linux/hand-checks-l3.md`),
+and verify-public 46743392032 passed on all six legs. The first draft run stopped reading back a
+draft GitHub hadn't listed yet; the resumed stage finished it. Production pkg.blanc.day is on
+generation 921; latest stayed v1.54.0. Ledger: `chromium/release/linux-ledger.json`.
 
 ## Android
 Betas and stable on Play, once production exists: `docs/android/channels.md` (nightly, weekly beta, four-weekly stable, security releases).
@@ -5133,9 +6010,9 @@ on that site, and a wrong search address still fails it.
 | Platform | Current-candidate baseline |
 | --- | --- |
 | macOS | 635/667 executable cases pass; 1 failed; 3 undefined/not run; 28 excluded — [baseline](scenarios/baseline-macos-1400e3914b1a7bdf.json)<br>S1 rows: 260/263 pass; 0 failed; 1 undefined; 2 excluded |
-| Windows | Not run for current candidate (previous baseline is stale) |
-| Linux x64 | Not run for current candidate (previous baseline is stale) |
-| Linux arm64 | Not run (667 cases) |
+| Windows | 636/667 executable cases pass; 0 failed; 0 undefined/not run; 31 excluded — [baseline](scenarios/baseline-windows-x64-60d7b7d607614d33.json)<br>S1 rows: 260/263 pass; 0 failed; 0 undefined; 3 excluded |
+| Linux x64 | 637/667 executable cases pass; 0 failed; 0 undefined/not run; 30 excluded — [baseline](scenarios/baseline-linux-x64-7f354fa1a89eb9d1.json)<br>S1 rows: 260/263 pass; 0 failed; 0 undefined; 3 excluded |
+| Linux arm64 | 636/667 executable cases pass; 1 failed; 0 undefined/not run; 30 excluded — [baseline](scenarios/baseline-linux-arm64-9025050080019ee0.json)<br>S1 rows: 259/263 pass; 1 failed; 0 undefined; 3 excluded |
 
 667 executable cases from 618 declarations. Exclusions stay visible in the fixed total; inventory is not a fork run.
 
@@ -5145,13 +6022,13 @@ Android's Bar A counts the shared scenarios bound in `chromium/tests/android/acc
 
 | State | macOS | Windows | Linux | Android |
 | --- | ---: | ---: | ---: | ---: |
-| Not started / unassessed | 2 | 81 | 81 | 69 |
-| Research only | 1 | 0 | 0 | 0 |
+| Not started / unassessed | 2 | 2 | 2 | 69 |
+| Research only | 1 | 1 | 1 | 0 |
 | Drafted | 0 | 0 | 0 | 0 |
-| Implemented | 8 | 0 | 0 | 12 |
+| Implemented | 8 | 11 | 13 | 12 |
 | Built, isolated (legacy) | 0 | 0 | 0 | 0 |
 | Integrated, partial (legacy) | 0 | 0 | 0 | 0 |
-| Integrated | 70 | 0 | 0 | 0 |
+| Integrated | 70 | 67 | 65 | 0 |
 | Verification needs recheck | 0 | 0 | 0 | 0 |
 | Verified | 0 | 0 | 0 | 0 |
 | Release-ready | 0 | 0 | 0 | 0 |
@@ -5159,5 +6036,5 @@ Android's Bar A counts the shared scenarios bound in `chromium/tests/android/acc
 
 Legacy macOS stages come from the approved spec; they await verification on the canonical candidate. No legacy stage counts as Verified.
 
-Candidate identities: macOS: macos-1400e3914b1a7bdf; Windows: windows-x64-dd191713b8f2ad9b; Linux: linux-x64-435fe7054393ac0a, linux-arm64-00d2e79e6743b649; Android: android-arm64-7bd35e94ef746069.
+Candidate identities: macOS: macos-1400e3914b1a7bdf; Windows: windows-x64-60d7b7d607614d33; Linux: linux-x64-7f354fa1a89eb9d1, linux-arm64-9025050080019ee0; Android: android-arm64-7bd35e94ef746069.
 <!-- END GENERATED PROGRESS -->

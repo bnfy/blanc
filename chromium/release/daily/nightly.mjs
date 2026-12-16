@@ -22,7 +22,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { check, reason, sha256, validateGN } from '../policy.mjs';
 import { inputInventory, ROOT } from '../preflight.mjs';
 import { loadStanding, changedFiles } from '../standing.mjs';
@@ -39,6 +39,16 @@ const BETA_APP = path.join(BETA_OUT, 'Blanc Beta.app');
 // The beta build may plan a little more than an ordinary incremental one (the
 // version is a generated build flag); never a cold build.
 export const BETA_MAX_ACTIONS = 3000;
+
+// A full night moves the checkout to chromium/next's tip, but this process has
+// already loaded the release policy (the Chromium version and upstream revision
+// among it) from the commit it started on. When that commit isn't the tip, the night
+// starts again once, on the moved checkout, so everything it writes comes from the
+// source it builds (night 20261206-1958 wrote 159's values for a 160 build).
+export function mustReload({ mode, loaded, tip, reloaded }) {
+  return mode === 'full' && !reloaded && loaded !== tip;
+}
+const RELOADED = 'BLANC_NIGHTLY_RELOADED';
 
 export function shouldSkip({ marker, building, dirty, unpushed, lockHeld, screenLocked }) {
   if (lockHeld) return 'another night is running';
@@ -133,7 +143,10 @@ function night(mode) {
   };
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
 
-  if (mode === 'full') {
+  if (mode === 'full' && process.env[RELOADED]) {
+    // The first process already moved the checkout and started this one on it.
+    check(git('rev-parse', 'HEAD').stdout.trim() === process.env[RELOADED], 'the checkout moved after the night reloaded');
+  } else if (mode === 'full') {
     check(git('fetch', '-q', 'origin', 'chromium/next').status === 0, 'could not fetch chromium/next');
     const tip = git('rev-parse', 'origin/chromium/next').stdout.trim();
     check(git('checkout', '-q', '--detach', tip).status === 0, 'could not move the checkout to chromium/next');
@@ -260,6 +273,13 @@ function main(argv) {
   if (why) {
     fs.appendFileSync(path.join(NIGHTLY, 'skipped.log'), `${new Date().toISOString()} ${mode}: ${why}\n`);
     return { status: 'skipped', why };
+  }
+  const rev = ref => spawnSync('git', ['-C', ROOT, 'rev-parse', ref], { encoding: 'utf8' }).stdout.trim();
+  const tip = rev('origin/chromium/next');
+  if (mustReload({ mode, loaded: rev('HEAD'), tip, reloaded: Boolean(process.env[RELOADED]) })) {
+    check(spawnSync('git', ['-C', ROOT, 'checkout', '-q', '--detach', tip]).status === 0, 'could not move the checkout to chromium/next');
+    const child = spawnSync(NODE, [fileURLToPath(import.meta.url), ...argv], { stdio: 'inherit', env: { ...process.env, [RELOADED]: tip } });
+    return child.status === 0 ? { status: 'reloaded' } : { status: 'fail', why: 'the night, started again on chromium/next, failed' };
   }
   fs.mkdirSync(lock);
   try { return night(mode); } finally { spawnSync('git', ['-C', ROOT, 'checkout', '-q', '--', ...BUILD_WRITTEN]); fs.rmdirSync(lock); }

@@ -17,6 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SPEC = path.join(ROOT, 'settings-schema', 'schema.json');
 const OUT = path.join(ROOT, 'settings-schema', 'generated');
 const spec = JSON.parse(fs.readFileSync(SPEC, 'utf8'));
+const TOKENS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens', 'tokens.json'), 'utf8'));
 
 const SWIFT_RESERVED = new Set(['default', 'class', 'enum', 'case', 'func', 'import', 'public', 'private', 'static', 'protocol', 'in', 'is', 'let', 'var']);
 const swiftCase = (id) => (SWIFT_RESERVED.has(id) ? `\`${id}\`` : id);
@@ -75,6 +76,7 @@ function genSwift() {
   out += `    public static let bangsEnabled: Bool = ${spec.defaults.bangsEnabled}\n`;
   out += `    public static let homePage: String = ${JSON.stringify(spec.defaults.homePage)}\n`;
   out += `    public static let theme: BlancThemePreference = .${swiftCase(spec.defaults.theme)}\n`;
+  out += `    public static let visualTheme: BlancVisualTheme = .${iconSwiftCase(spec.defaults.visualTheme)}\n`;
   out += `    public static let newtabDynamicWallpaper: Bool = ${spec.defaults.newtabDynamicWallpaper}\n`;
   out += `    public static let newtabLayout: BlancNewtabLayout = .${swiftCase(spec.defaults.newtabLayout)}\n`;
   out += `    public static let webrtcPolicy: BlancWebrtcPolicy = .${swiftCase(spec.defaults.webrtcPolicy)}\n`;
@@ -115,6 +117,7 @@ function genKotlin() {
   out += `    const val bangsEnabled = ${spec.defaults.bangsEnabled}\n`;
   out += `    const val homePage = ${JSON.stringify(spec.defaults.homePage)}\n`;
   out += `    val theme = BlancThemePreference.${upper(spec.defaults.theme)}\n`;
+  out += `    const val visualTheme = ${JSON.stringify(spec.defaults.visualTheme)}\n`;
   out += `    const val newtabDynamicWallpaper = ${spec.defaults.newtabDynamicWallpaper}\n`;
   out += `    val newtabLayout = BlancNewtabLayout.${upper(spec.defaults.newtabLayout)}\n`;
   out += `    val webrtcPolicy = BlancWebrtcPolicy.${upper(spec.defaults.webrtcPolicy)}\n`;
@@ -213,6 +216,12 @@ function check() {
     if (!known.has(k) && !internal.has(k)) {
       problems.push(`defaults.${k}: in settings.js but not schema.json — add it as a setting, or list it in schema.json "internalDefaults" if it is desktop-only`);
     }
+  }
+
+  // The visual theme's default is shared with tokens.json, which owns the
+  // theme ids; the Electron app has no such setting, so settings.js isn't read.
+  if (spec.defaults.visualTheme !== TOKENS.defaultVisualTheme) {
+    problems.push(`defaults.visualTheme: schema.json=${JSON.stringify(spec.defaults.visualTheme)} tokens.json defaultVisualTheme=${JSON.stringify(TOKENS.defaultVisualTheme)}`);
   }
 
   const d = spec.defaults, jd = js.defaults;

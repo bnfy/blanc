@@ -817,7 +817,12 @@
     // from the old view's to the new one's while the contents cross-fade.
     function morph(before) {
       const reduced = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const after = popup.scrollHeight;
+      // The whole box, border included, as `before` is: a pinned height even
+      // 2px short makes the list overflow, which on Windows shows a scrollbar
+      // until the morph ends and moves every row's Edit button when it goes.
+      // A morph still running holds the old height, so measure without it.
+      popup.classList.remove('morphing');
+      const after = popup.offsetHeight;
       if (reduced || !before || !Number.isFinite(after) || before === after) return;
       popup.style.setProperty('--ws-height', `${before}px`);
       popup.classList.add('morphing');

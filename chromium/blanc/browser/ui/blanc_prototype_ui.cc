@@ -15,6 +15,8 @@
 #include "content/public/browser/service_process_host.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "build/build_config.h"
+#include "build/buildflag.h"
+#include "base/feature_list.h"
 #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
 #if BUILDFLAG(IS_WIN)
 #include "chrome/browser/about_flags.h"
@@ -43,6 +45,9 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
 #include "components/renderer_context_menu/context_menu_delegate.h"
 #include "components/renderer_context_menu/render_view_context_menu_base.h"
+#include "ui/compositor/canvas_painter.h"
+#include "ui/compositor/transform_recorder.h"
+#include "ui/views/paint_info.h"
 #endif
 #if BUILDFLAG(IS_MAC)
 #if BUILDFLAG(BLANC_BETA_CHANNEL)
@@ -71,12 +76,17 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "services/network/public/mojom/web_sandbox_flags.mojom.h"
 #include "blanc/browser/ui/blanc_tab_name_rules.h"
 #include "blanc/browser/ui/player_handoff.h"
+#include "blanc/browser/ui/player_install.h"
+#include "blanc/browser/ui/player_install_platform.h"
 #include "blanc/browser/ui/player_handoff_rules.h"
 #include "blanc/browser/ui/spaces_across_profiles.h"
 #include "blanc/browser/ui/blanc_quiet_probe.h"
 #include "blanc/browser/ui/blanc_quiet_strings.h"
 #include "blanc/browser/ui/blanc_quiet_media.h"
 #include "blanc/browser/ui/blanc_quiet_schedule.h"
+#include "chrome/browser/ui/actions/chrome_action_id.h"
+#include "chrome/browser/ui/browser_actions.h"
+#include "ui/actions/actions.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/net/secure_dns_config.h"
 #include "chrome/browser/net/stub_resolver_config_reader.h"
@@ -86,6 +96,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/power_monitor/power_observer.h"
 #include "ui/base/models/simple_combobox_model.h"
 #include "ui/views/controls/combobox/combobox.h"
+#include "ui/views/layout/animating_layout_manager.h"
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "net/base/network_change_notifier.h"
@@ -105,7 +116,29 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "chrome/browser/ui/profiles/profile_picker.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/border.h"
+#include "base/barrier_callback.h"
 #include "chrome/browser/extensions/extension_uninstall_dialog.h"
+#include "chrome/browser/extensions/extension_util.h"
+#include "chrome/browser/ui/extensions/extension_enable_flow.h"
+#include "chrome/browser/ui/extensions/extension_enable_flow_delegate.h"
+#include "chrome/browser/ui/extensions/reload_page_dialog_controller.h"
+#include "ui/base/interaction/element_tracker.h"
+#include "ui/views/interaction/element_tracker_views.h"
+#include "blanc/browser/ui/island_extension_attention.h"
+#include "extensions/browser/disable_reason.h"
+#include "extensions/browser/extension_registrar.h"
+#include "extensions/browser/extension_system.h"
+#include "extensions/browser/extension_util.h"
+#include "extensions/browser/icon_util.h"
+#include "extensions/browser/image_loader.h"
+#include "extensions/browser/management_policy.h"
+#include "extensions/browser/permissions/site_permissions_helper.h"
+#include "extensions/browser/permissions_manager.h"
+#include "extensions/common/api/extension_action/action_info.h"
+#include "extensions/common/manifest_handlers/description_info.h"
+#include "extensions/common/manifest_handlers/icons_handler.h"
+#include "extensions/common/permissions/permission_message.h"
+#include "extensions/common/permissions/permissions_data.h"
 // Copyright 2026 Bananify Creative. MIT; see the Blanc repository LICENSE.
 #include "chrome/browser/themes/theme_service.h"
 #include "chrome/browser/themes/theme_service_factory.h"
@@ -140,14 +173,19 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include <vector>
 #include <cmath>
 #include <algorithm>
+#include <numeric>
 #include <atomic>
+#include <cstddef>
+#include <iterator>
 #include <memory>
 #include <limits>
 #include <cstdint>
 #include <map>
+#include <functional>
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include "base/base64.h"
 #include "ui/shell_dialogs/select_file_dialog.h"
@@ -155,6 +193,22 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "ui/shell_dialogs/selected_file_info.h"
 #include "base/base64url.h"
 #include "base/base_paths.h"
+#include "base/containers/span.h"
+#include "base/files/file_path.h"
+#include "blanc/browser/ui/browser_api/first_launch_import.h"
+#if BUILDFLAG(IS_LINUX)
+#include "base/environment.h"
+#endif
+#if BUILDFLAG(IS_WIN)
+#include "base/base_paths_win.h"
+#endif
+#if BUILDFLAG(IS_MAC)
+#include "base/base_paths_mac.h"
+#endif
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+#include "base/process/process_handle.h"
+#include "base/process/process_iterator.h"
+#endif
 #include "base/files/file.h"
 #include "base/files/file_enumerator.h"
 #include "base/path_service.h"
@@ -173,10 +227,13 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/json/json_writer.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/callback_list.h"
 #include "base/functional/callback_helpers.h"
 #include "base/i18n/case_conversion.h"
+#include "base/location.h"
 #include "base/memory/raw_ptr.h"
+#include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
 #include "base/rand_util.h"
@@ -195,12 +252,14 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/barrier_callback.h"
 #include "chrome/browser/favicon/favicon_service_factory.h"
 #include "components/favicon/core/favicon_service.h"
+#include "base/task/task_traits.h"
 #include "base/task/thread_pool.h"
 #include "base/task/bind_post_task.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "base/power_monitor/power_monitor.h"
 #include "base/power_monitor/power_observer.h"
+#include "base/scoped_multi_source_observation.h"
 #include "base/scoped_observation.h"
 #include "ui/views/view_observer.h"
 #include "base/strings/stringprintf.h"
@@ -305,6 +364,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "net/base/load_flags.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
 #include "chrome/browser/ui/chrome_pages.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/read_anything/read_anything_entry_point_controller.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
@@ -332,6 +392,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "chrome/browser/ui/views/toolbar/app_menu.h"
 #include "chrome/browser/ui/views/toolbar/app_menu_control.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
+#include "chrome/browser/ui/views/extensions/extensions_toolbar_button.h"
 #include "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/views/view_targeter.h"
@@ -340,6 +401,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "components/sessions/content/session_tab_helper.h"
 #include "components/sessions/content/content_live_tab.h"
 #include "components/viz/common/frame_sinks/copy_output_result.h"
+#include "content/public/browser/browser_context.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle.h"
@@ -347,6 +409,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_process_host.h"
 #include "content/public/browser/child_process_security_policy.h"
+#include "content/public/browser/restore_type.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/render_widget_host_view.h"
@@ -354,6 +417,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "content/public/browser/render_widget_host_observer.h"
 #include "third_party/blink/public/common/input/web_input_event.h"
 #include "ui/views/widget/widget.h"
+#include "ui/views/widget/widget_observer.h"
 #if defined(USE_AURA)
 #include "ui/aura/window.h"
 #endif
@@ -364,6 +428,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "services/network/public/mojom/content_security_policy.mojom.h"
 #include "ui/base/page_transition_types.h"
 #include "ui/base/webui/web_ui_util.h"
+#include "ui/color/color_id.h"
+#include "ui/color/color_provider.h"
 #include "ui/gfx/image/image.h"
 #include "ui/gfx/image/image_skia_operations.h"
 #include "ui/gfx/color_utils.h"
@@ -378,12 +444,14 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "ui/views/controls/menu/menu_model_adapter.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/view_tracker.h"
+#include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions.h"
 #include "ui/gfx/geometry/rounded_corners_f.h"
 #include "chrome/browser/password_manager/chrome_password_manager_client.h"
 #include "chrome/browser/ui/autofill/chrome_autofill_client.h"
 #include "content/public/common/url_constants.h"
 #include "blanc/common/menu_strings.h"
 #include "blanc/common/settings_strings.h"
+#include "blanc/common/visual_theme.h"
 #include "blanc/browser/sync/desktop_sync_service.h"
 #include "blanc/browser/sync/desktop_sync_settings.h"
 #include "content/public/browser/context_menu_params.h"
@@ -408,9 +476,15 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "third_party/blink/public/mojom/use_counter/metrics/web_feature.mojom.h"
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 #include "blanc/browser/ui/tab_switch_keys.h"
+#include "blanc/browser/ui/blanc_shortcuts.h"
 #endif
 #if BUILDFLAG(IS_MAC)
+#include "base/mac/mac_util.h"
+#include "ui/gfx/geometry/rect_conversions.h"
+#include "ui/views/background.h"
+#include "ui/views/widget/widget_delegate.h"
 #include "blanc/browser/ui/app_menus_mac.h"
+#include "blanc/browser/ui/island_glass_mac.h"
 #include "blanc/browser/ui/window_buttons_mac.h"
 #endif
 #if BUILDFLAG(IS_LINUX)
@@ -446,12 +520,28 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 namespace blanc_prototype {
 // The Island's own header height, before auto-hide moves the page over it.
 int BaseHeaderHeight(views::View* parent);
+// The window's Island view: in the browser view, or (native Liquid Glass on
+// macOS) in its own see-through window over it. Never search for it by id.
+views::View* IslandViewIn(const views::View* parent);
+// The Island's place among `parent`'s children for stacking: its index
+// there, or above them all from its own window over the browser window.
+int IslandStackIndex(const views::View* parent, const views::View* island);
+// Whether a click at `screen` reaches the Island, as the window holding it
+// decides (views' targeting in the browser window, or the glass window's).
+bool IslandTakesClick(views::View* parent, views::View* island, const gfx::Point& screen);
 // The Island band continues a Start Page's wallpaper (owner, 2026-11-13):
 // the band's height and the vertical-tab rail's width the page lays its
 // wallpaper out under (both 0 when the band does not continue it), and the
 // window's Island host paints the band from `spec` (cleared when null).
 void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int* band, int* rail);
 namespace {
+
+// Chromium 160 names why a session file is rewritten, only for a histogram
+// Blanc never uploads. Blanc rewrites it after moving windows and tabs
+// outside Chromium's tracking, the nearest of which is a web app reparent.
+constexpr auto kBlancSessionReset =
+    SessionServiceBase::ResetReason::kWebAppReparenting;
+
 base::Value SiteLinkRoute(BrowserWindowInterface* browser, content::WebContents* page);
 void ObserveLinkRouteProfiles();
 // Spaces across profiles: the Local State mirror (spaces_across_profiles.inc).
@@ -481,12 +571,189 @@ uint32_t ActiveSandboxFlags(content::RenderFrameHost* frame) {
 
 // Shipping's islandHoverOpen (F1): off by default.
 constexpr char kIslandHoverOpenPref[] = "blanc.island.hover_open";
-// Shipping's islandSiteColors, islandTabIcons and searchPriorityResults, and
-// its surfaceStyle for Blanc's own pages (S1.7; registered by patch 0023).
+// Shipping's islandSiteColors and searchPriorityResults (patch 0023).
 constexpr char kIslandSiteColorsPref[] = "blanc.island.site_colors";
-constexpr char kIslandTabIconsPref[] = "blanc.island.tab_icons";
+#if BUILDFLAG(IS_MAC)
+// Off by default again from beta.23 (owner, December 16, 2026: "it's not
+// ready yet"); it was on in beta.21 and beta.22. It applies only on macOS 26
+// or later, and --enable-features=BlancMacLiquidGlass turns it on.
+BASE_FEATURE(kBlancMacLiquidGlass, base::FEATURE_DISABLED_BY_DEFAULT);
+#endif
+// Match site colors from the page's styles rather than its pixels. Copying
+// the page's surface makes Viz on Windows draw that frame without
+// DirectComposition overlays, and Intel graphics flash white on it (#1842;
+// turning Match site colors off stopped it), so Windows never copies the page.
+BASE_FEATURE(kBlancIslandTintFromStyles,
+#if BUILDFLAG(IS_WIN)
+             base::FEATURE_ENABLED_BY_DEFAULT
+#else
+             base::FEATURE_DISABLED_BY_DEFAULT
+#endif
+);
+// Run in an isolated world: the color drawn at the top of the page, from the
+// elements at nine points along its first row (paint order, translucent
+// backgrounds blended, the root's background as the canvas). A point over an
+// image, video, frame, SVG or background image is unknown; '' when fewer
+// than three points agree, which keeps the tint the Island already shows.
+constexpr char16_t kIslandTintProbe[] = uR"BLANC((() => {
+  const ctx = globalThis.__blancTintCtx ||= new OffscreenCanvas(1, 1).getContext('2d', {willReadFrequently: true});
+  const rgba = (c) => {
+    if (!c || c === 'transparent' || c === 'rgba(0, 0, 0, 0)') return [0, 0, 0, 0];
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = '#000';
+    ctx.fillStyle = c;
+    ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data;
+    return [d[0], d[1], d[2], d[3] / 255];
+  };
+  const over = (top, base) => {
+    const a = top[3];
+    return [0, 1, 2].map((i) => top[i] * a + base[i] * (1 - a)).concat(1);
+  };
+  const hex = (c) => '#' + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const root = document.documentElement, body = document.body;
+  if (!root) return '';
+  const rootStyle = getComputedStyle(root);
+  const scheme = rootStyle.colorScheme && rootStyle.colorScheme !== 'normal' ? rootStyle.colorScheme :
+      (document.querySelector('meta[name="color-scheme"]')?.content || '');
+  const dark = /\bdark\b/.test(scheme) &&
+      (!/\blight\b/.test(scheme) || matchMedia('(prefers-color-scheme: dark)').matches);
+  // A background's color at the row read, or null when that can't be told
+  // (a picture, or a gradient whose color there isn't known). Gradients over
+  // an opaque color read as that color: headers and banners put soft gradients
+  // over their own color (Best Buy, blanc.day). A single top-to-bottom linear
+  // gradient whose top edge is the row read shows its first color there
+  // (NBC News); `top` is that edge's position, when the caller knows it.
+  const background = (s, top) => {
+    const c = rgba(s.backgroundColor), image = s.backgroundImage;
+    if (image === 'none') return c;
+    const gradients = /gradient\(/.test(image) &&
+        !/url\(|image-set\(|image\(|element\(|paint\(|cross-fade\(/.test(image);
+    if (!gradients) return null;
+    if (c[3] >= 0.999) return c;
+    const first = /^linear-gradient\((?:(?:to bottom|180deg),\s*)?(rgba?\([^)]*\))/.exec(image);
+    if (c[3] === 0 && first && image.split('gradient(').length === 2 &&
+        top <= 1 && top > -1) return rgba(first[1]);
+    return null;
+  };
+  // The root's background (or the body's, when the root has none) paints the
+  // whole canvas; translucent, it blends over the browser's own background.
+  let canvas = dark ? [18, 18, 18, 1] : [255, 255, 255, 1];
+  let canvasImage = false;
+  let propagated = null;
+  for (const el of [root, body]) {
+    if (!el) continue;
+    const s = getComputedStyle(el), c = rgba(s.backgroundColor);
+    if (c[3] > 0 || s.backgroundImage !== 'none') {
+      const drawn = background(s, el.getBoundingClientRect().top);
+      canvas = drawn ? over(drawn, canvas) : c[3] > 0 ? over(c, canvas) : canvas;
+      canvasImage = !drawn;
+      propagated = el;
+      break;
+    }
+  }
+  const unknown = new Set(['IMG', 'VIDEO', 'CANVAS', 'IFRAME', 'EMBED', 'OBJECT', 'PICTURE']);
+  // An element is drawn at its own opacity times every ancestor's.
+  const opacities = new Map();
+  const opacity = (el) => {
+    if (!el) return 1;
+    if (opacities.has(el)) return opacities.get(el);
+    const parent = el.parentElement || el.getRootNode().host || null;
+    const value = (parseFloat(getComputedStyle(el).opacity) || 0) * opacity(parent);
+    opacities.set(el, value);
+    return value;
+  };
+  // A positioned ::before or ::after over the point (often a page's header
+  // bar) paints above its element's own background; hit testing never
+  // returns it. Top first; 'unknown' when one is drawn with an image.
+  const pseudos = (el, x) => {
+    const found = [];
+    for (const which of ['::after', '::before']) {
+      const p = getComputedStyle(el, which);
+      if (p.content === 'none' || p.display === 'none' || p.visibility === 'hidden') continue;
+      if (p.position !== 'fixed' && p.position !== 'absolute') continue;
+      if (parseFloat(p.zIndex) < 0) continue;
+      // One that draws nothing, or is scaled to nothing (a hover underline
+      // waiting to grow, NBC News), can't color the point wherever it is moved.
+      const drawn = background(p);
+      if (drawn && drawn[3] === 0) continue;
+      if (p.transform !== 'none' || p.translate !== 'none') {
+        const m = /^matrix\(([^)]+)\)$/.exec(p.transform);
+        const [a, b, c, d] = m ? m[1].split(',').map(Number) : [1, 0, 0, 1];
+        if ((a === 0 && b === 0) || (c === 0 && d === 0)) continue;
+        return 'unknown';
+      }
+      let left = parseFloat(p.left), top = parseFloat(p.top);
+      const width = parseFloat(p.width), height = parseFloat(p.height);
+      if (![left, top, width, height].every(Number.isFinite)) continue;
+      if (p.position === 'absolute') {
+        if (getComputedStyle(el).position === 'static') continue;
+        const r = el.getBoundingClientRect();
+        left += r.left + el.clientLeft;
+        top += r.top + el.clientTop;
+      }
+      if (x < left || x >= left + width || top > 1 || top + height <= 1) continue;
+      if (!drawn) return 'unknown';
+      drawn[3] *= (parseFloat(p.opacity) || 0) * opacity(el);
+      found.push(drawn);
+    }
+    return found;
+  };
+  const at = (x) => {
+    const layers = [];
+    const visit = (scope, depth) => {
+      for (const el of scope.elementsFromPoint(x, 1)) {
+        if (scope !== document && el.getRootNode() !== scope) continue;
+        if (el.shadowRoot && depth < 4) {
+          const inner = visit(el.shadowRoot, depth + 1);
+          if (inner !== 'more') return inner;
+        }
+        const over = pseudos(el, x);
+        if (over === 'unknown') return 'unknown';
+        for (const c of over) {
+          if (c[3] > 0) layers.push(c);
+          if (c[3] >= 0.999) return 'opaque';
+        }
+        const s = getComputedStyle(el);
+        // A top border deeper than the row read, across at least half the
+        // page, paints over the element's own background there (Stack
+        // Overflow's orange stripe); narrow ones are links' accents (USA Today).
+        const r = el.getBoundingClientRect();
+        const border = parseFloat(s.borderTopWidth) || 0;
+        if (s.borderTopStyle !== 'none' && s.borderTopStyle !== 'hidden' &&
+            r.width >= innerWidth / 2 && r.top <= 1 && 1 < r.top + border) {
+          if (s.borderImageSource !== 'none') return 'unknown';
+          const b = rgba(s.borderTopColor);
+          b[3] *= opacity(el);
+          if (b[3] > 0) layers.push(b);
+          if (b[3] >= 0.999) return 'opaque';
+        }
+        if (el === root || el === propagated) return 'canvas';
+        if (unknown.has(el.tagName) || el instanceof SVGElement) return 'unknown';
+        const c = background(s, r.top);
+        if (!c) return 'unknown';
+        c[3] *= opacity(el);
+        if (c[3] > 0) layers.push(c);
+        if (c[3] >= 0.999) return 'opaque';
+      }
+      return scope === document ? 'canvas' : 'more';
+    };
+    const end = visit(document, 0);
+    if (end === 'unknown' || (end === 'canvas' && canvasImage)) return null;
+    let color = end === 'opaque' ? layers.pop() : canvas;
+    for (let i = layers.length - 1; i >= 0; i--) color = over(layers[i], color);
+    return hex(color);
+  };
+  const votes = new Map();
+  for (let i = 0; i < 9; i++) {
+    const color = at(Math.round((i + 0.5) * innerWidth / 9));
+    if (color) votes.set(color, (votes.get(color) || 0) + 1);
+  }
+  let best = '', count = 0;
+  for (const [color, n] of votes) if (n > count) { best = color; count = n; }
+  return count >= 3 ? best : '';
+})())BLANC";
 constexpr char kSearchPriorityResultsPref[] = "blanc.island.search_priority_results";
-constexpr char kSurfaceStylePref[] = "blanc.appearance.surface_style";
 constexpr char kDefaultFontSizePref[] = "webkit.webprefs.default_font_size";
 // Appearance > Font size also scales Blanc's own pages (owner, 2026-11-09), so
 // the change shows at once. Medium (16) is 100%; the ends are eased and held
@@ -566,6 +833,13 @@ constexpr char kIslandSizePref[] = "blanc.island.size";
 int IslandStripHeight(Profile* profile) {
   const std::string& size = profile->GetOriginalProfile()->GetPrefs()->GetString(kIslandSizePref);
   return size == "large" ? 76 : size == "extra-large" ? 84 : 68;
+}
+// How many tab icons the closed Island shows (registered by patch 0144):
+// 0 hides them, 1-8 caps them; renderer.js's DOT_CAP is the most it draws.
+constexpr char kIslandTabIndicatorsPref[] = "blanc.island.tab_indicators";
+int IslandTabIndicators(Profile* profile) {
+  const int count = profile->GetOriginalProfile()->GetPrefs()->GetInteger(kIslandTabIndicatorsPref);
+  return count >= 0 && count <= 8 ? count : 8;
 }
 
 constexpr char kOwnerKey[] = "blanc-prototype-owner";
@@ -840,7 +1114,8 @@ bool ValidPinnedHome(const GURL& url) {
   if (url.SchemeIsHTTPOrHTTPS()) return true;
   if (url == GURL("chrome://newtab/") ||
       url == GURL("chrome://blanc-prototype/pages/newtab.html") ||
-      url == GURL("chrome://blanc-prototype/pages/mahjong.html")) return true;
+      url == GURL("chrome://blanc-prototype/pages/mahjong.html") ||
+      url == GURL("chrome://blanc-prototype/pages/paint.html")) return true;
   // A local HTML document a tab was granted (N15); never a return target.
   return blanc::SupportedLocalHtmlUrl(url);
 }
@@ -893,6 +1168,33 @@ const tab_groups::TabGroupVisualData* GroupVisuals(TabStripModel* model,
   auto* record = model->group_model()->GetTabGroup(group);
   return record ? record->visual_data() : nullptr;
 }
+
+// Blanc folds a group by the model's collapsed flag alone (panel state, as in
+// Electron), so the active tab may sit in a folded group. Since Chromium 160
+// a move that reaches the hidden tab strip's selection unfolds such a group
+// (TabStrip::SetSelection), so a move puts back every fold it found.
+class KeepGroupFolds {
+ public:
+  explicit KeepGroupFolds(TabStripModel* model) : model_(model) {
+    for (const auto& group : GroupsInOrder(model))
+      if (model->IsGroupCollapsed(group)) folded_.push_back(group);
+  }
+  KeepGroupFolds(const KeepGroupFolds&) = delete;
+  KeepGroupFolds& operator=(const KeepGroupFolds&) = delete;
+  ~KeepGroupFolds() {
+    for (const auto& group : folded_) {
+      if (!model_->group_model()->ContainsTabGroup(group) ||
+          model_->IsGroupCollapsed(group)) continue;
+      const auto* visuals = GroupVisuals(model_, group);
+      model_->ChangeTabGroupVisuals(group, tab_groups::TabGroupVisualData(
+          visuals->title(), visuals->color(), /*is_collapsed=*/true));
+    }
+  }
+
+ private:
+  raw_ptr<TabStripModel> model_;
+  std::vector<tab_groups::TabGroupId> folded_;
+};
 
 // Session-only, exact-host policy owned by each regular or private profile.
 // Mute Site is Chromium's own sound setting for the site (divergence V21,
@@ -1072,6 +1374,109 @@ base::Value ArchiveNotice(Profile* profile) {
       ? base::Value(base::DictValue().Set("count", *notice.FindInt("count"))) : base::Value();
 }
 
+// Chromium's download popup hangs from the Island's downloads button. The
+// toolbar it would hang from is hidden, so upstream would use its fallback
+// for a window without one, the page's top right. Everything else, the
+// hidden toolbar's own download button included (its icon state and screen
+// reader alerts), stays Chromium's.
+class IslandPinnedActions final : public PinnedToolbarActions {
+ public:
+  IslandPinnedActions(PinnedToolbarActions* inner,
+                      base::RepeatingCallback<views::View*()> downloads_anchor)
+      : inner_(inner), downloads_anchor_(std::move(downloads_anchor)) {}
+  PinnedToolbarActions* inner() const { return inner_; }
+
+  views::BubbleAnchor GetBubbleAnchor(actions::ActionId id) override {
+    if (auto* anchor = DownloadsAnchor(id)) return views::BubbleAnchor(anchor);
+    return inner_->GetBubbleAnchor(id);
+  }
+  void GetBubbleAnchorAsync(
+      actions::ActionId id,
+      base::OnceCallback<void(BubbleAnchorResult)> callback) override {
+    if (id != kActionShowDownloads) {
+      inner_->GetBubbleAnchorAsync(id, std::move(callback));
+      return;
+    }
+    WaitForDownloadsAnchor(std::move(callback), kDownloadsAnchorTries);
+  }
+  DownloadButton* GetDownloadButton() override { return inner_->GetDownloadButton(); }
+  void UpdateActionState(actions::ActionId id, bool is_active) override {
+    inner_->UpdateActionState(id, is_active);
+  }
+  void ShowActionEphemerallyInToolbar(actions::ActionId id, bool show) override {
+    inner_->ShowActionEphemerallyInToolbar(id, show);
+  }
+  bool IsActionPinned(actions::ActionId id) override { return inner_->IsActionPinned(id); }
+  bool IsActionPoppedOut(actions::ActionId id) override { return inner_->IsActionPoppedOut(id); }
+  bool IsActionPinnedOrPoppedOut(actions::ActionId id) override {
+    return inner_->IsActionPinnedOrPoppedOut(id);
+  }
+  bool IsActionHighlighted(actions::ActionId id) override { return inner_->IsActionHighlighted(id); }
+  void PostOrQueueActionAfterAnimation(base::OnceClosure action) override {
+    inner_->PostOrQueueActionAfterAnimation(std::move(action));
+  }
+  PinnedActionToolbarButton* GetChromeLabsButton() override { return inner_->GetChromeLabsButton(); }
+  void UpdatePinnedStateAndAnnounce(actions::ActionId id, bool pin) override {
+    inner_->UpdatePinnedStateAndAnnounce(id, pin);
+  }
+  void MovePinnedAction(actions::ActionId id, int target_index) override {
+    inner_->MovePinnedAction(id, target_index);
+  }
+  void MovePinnedActionBy(actions::ActionId id, int delta) override {
+    inner_->MovePinnedActionBy(id, delta);
+  }
+  bool IsOverflowed(actions::ActionId id) override { return inner_->IsOverflowed(id); }
+  views::View* GetContainerView() override { return inner_->GetContainerView(); }
+  bool ShouldAnyButtonsOverflow(gfx::Size available_size) const override {
+    return inner_->ShouldAnyButtonsOverflow(available_size);
+  }
+  actions::ActionItem* GetActionItemFor(actions::ActionId id) override {
+    return inner_->GetActionItemFor(id);
+  }
+  const std::vector<actions::ActionId>& PinnedActionIds() const override {
+    return inner_->PinnedActionIds();
+  }
+
+ private:
+  views::View* DownloadsAnchor(actions::ActionId id) const {
+    if (id != kActionShowDownloads) return nullptr;
+    views::View* anchor = downloads_anchor_.Run();
+    return anchor && anchor->IsDrawn() ? anchor : nullptr;
+  }
+  // A download that finishes at once asks before the Island has shown its
+  // downloads button and reported where it is: wait up to a second (20 x 50
+  // ms), then Chromium places the popup as it would without a toolbar.
+  static constexpr int kDownloadsAnchorTries = 20;
+  void WaitForDownloadsAnchor(
+      base::OnceCallback<void(BubbleAnchorResult)> callback, int tries_left) {
+    if (auto* anchor = DownloadsAnchor(kActionShowDownloads)) {
+      std::move(callback).Run(views::BubbleAnchor(anchor));
+      return;
+    }
+    if (tries_left == 0) {
+      inner_->GetBubbleAnchorAsync(kActionShowDownloads, std::move(callback));
+      return;
+    }
+    base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+        FROM_HERE,
+        base::BindOnce(
+            [](base::WeakPtr<IslandPinnedActions> self,
+               base::OnceCallback<void(BubbleAnchorResult)> callback,
+               int tries_left) {
+              if (!self) {
+                std::move(callback).Run(base::unexpected(GetAnchorFailureReason::kAnchorNotFound));
+                return;
+              }
+              self->WaitForDownloadsAnchor(std::move(callback), tries_left);
+            },
+            weak_factory_.GetWeakPtr(), std::move(callback), tries_left - 1),
+        base::Milliseconds(50));
+  }
+  raw_ptr<PinnedToolbarActions> inner_;
+  base::RepeatingCallback<views::View*()> downloads_anchor_;
+  base::WeakPtrFactory<IslandPinnedActions> weak_factory_{this};
+};
+
 // Like Electron's faux header, use the mode of the rendered top two rows.
 // Only the active, visible page is sampled. Pixels never leave this process.
 // Preserve native controls while giving hidden-menu bubbles a real Island view
@@ -1081,123 +1486,183 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
                                     public views::ViewObserver {
  public:
   IslandToolbarProvider(ToolbarButtonProvider* delegate, views::View* anchor,
-                        views::View* toolbar)
-      : delegate_(delegate), anchor_(anchor) {
+                        views::View* toolbar,
+                        base::RepeatingCallback<views::View*()> downloads_anchor)
+      : delegate_(delegate), anchor_(anchor),
+        downloads_anchor_(std::move(downloads_anchor)) {
     toolbar_observation_.Observe(toolbar);
   }
+  // Child destructors can query the provider, and the toolbar frees its
+  // pinned-actions container before it tells its own observers it is going.
+  // Drop the wrapper as either starts to go, and stop forwarding once the
+  // toolbar does. Destroying the wrapper also invalidates delayed download work.
+  void OnViewHierarchyWillBeDeleted(views::View* view) override {
+    const bool container = view == pinned_container_;
+    ReleasePinned();
+    if (!container) deleting_ = true;
+  }
   void OnViewIsDeleting(views::View* view) override {
+    const bool container = view == pinned_container_;
+    ReleasePinned();
+    if (container) return;
     delegate_ = nullptr;
     toolbar_observation_.Reset();
   }
   ~IslandToolbarProvider() override = default;
   AppMenuControl* GetAppMenuControl() override {
-    return delegate_ && delegate_->GetAppMenuControl() ? this : nullptr;
+    return AppMenu() ? this : nullptr;
   }
   views::BubbleAnchor GetAnchor() override { return views::BubbleAnchor(anchor_); }
   ExtensionsContainerViews* GetExtensionsContainerViews() override {
-    return delegate_->GetExtensionsContainerViews();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetExtensionsContainerViews() : nullptr;
   }
   PinnedToolbarActions* GetPinnedToolbarActions() override {
-    return delegate_->GetPinnedToolbarActions();
+    auto* toolbar = LiveToolbar();
+    auto* inner = toolbar ? toolbar->GetPinnedToolbarActions() : nullptr;
+    if (!inner) return nullptr;
+    auto* container = inner->GetContainerView();
+    if (!container) return inner;
+    if (!pinned_ || pinned_->inner() != inner) {
+      pinned_observation_.Reset();
+      pinned_ = std::make_unique<IslandPinnedActions>(inner, downloads_anchor_);
+      pinned_container_ = container;
+      pinned_observation_.Observe(container);
+    }
+    return pinned_.get();
   }
   gfx::Size GetToolbarButtonSize() const override {
-    return delegate_->GetToolbarButtonSize();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetToolbarButtonSize() : gfx::Size();
   }
   views::BubbleAnchor GetDefaultExtensionDialogAnchor() override {
-    return delegate_->GetDefaultExtensionDialogAnchor();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetDefaultExtensionDialogAnchor() : GetAnchor();
   }
   page_actions::PageActionViewInterface* GetPageActionViewInterface(actions::ActionId id) override {
-    return delegate_->GetPageActionViewInterface(id);
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetPageActionViewInterface(id) : nullptr;
   }
   gfx::Rect GetFindBarBoundingBox(int bottom) override {
-    return delegate_->GetFindBarBoundingBox(bottom);
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetFindBarBoundingBox(bottom) : gfx::Rect();
   }
   void FocusToolbar() override {
-    return delegate_->FocusToolbar();
+    if (auto* toolbar = LiveToolbar()) toolbar->FocusToolbar();
   }
   views::AccessiblePaneView* GetAsAccessiblePaneView() override {
-    return delegate_->GetAsAccessiblePaneView();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetAsAccessiblePaneView() : nullptr;
   }
   views::BubbleAnchor GetBubbleAnchor(std::optional<actions::ActionId> id) override {
-    return delegate_->GetBubbleAnchor(id);
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetBubbleAnchor(id) : GetAnchor();
   }
   views::BubbleAnchor GetPageActionBubbleAnchor(actions::ActionId id) override {
-    return delegate_->GetPageActionBubbleAnchor(id);
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetPageActionBubbleAnchor(id) : GetAnchor();
   }
   void ZoomChangedForActiveTab(bool show) override {
-    return delegate_->ZoomChangedForActiveTab(show);
+    if (auto* toolbar = LiveToolbar()) toolbar->ZoomChangedForActiveTab(show);
   }
   AvatarToolbarButtonInterface* GetAvatarToolbarButtonInterface() override {
-    return delegate_->GetAvatarToolbarButtonInterface();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetAvatarToolbarButtonInterface() : nullptr;
   }
   ToolbarButton* GetBackButton() override {
-    return delegate_->GetBackButton();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetBackButton() : nullptr;
   }
   ReloadControl* GetReloadButton() override {
-    return delegate_->GetReloadButton();
-  }
-  ToolbarButton* GetDownloadButton() override {
-    return delegate_->GetDownloadButton();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetReloadButton() : nullptr;
   }
   WebUIToolbarWebView* GetWebUIToolbarViewForTesting() override {
-    return delegate_->GetWebUIToolbarViewForTesting();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetWebUIToolbarViewForTesting() : nullptr;
   }
   bool IsDrawn() const override {
-    return delegate_->GetAppMenuControl()->IsDrawn();
+    auto* menu = AppMenu();
+    return menu ? menu->IsDrawn() : false;
   }
   bool IsMenuShowing() const override {
-    return delegate_->GetAppMenuControl()->IsMenuShowing();
+    auto* menu = AppMenu();
+    return menu ? menu->IsMenuShowing() : false;
   }
   views::DialogDelegate* GetDialogDelegate() override {
-    return delegate_->GetAppMenuControl()->GetDialogDelegate();
+    auto* menu = AppMenu();
+    return menu ? menu->GetDialogDelegate() : nullptr;
   }
   void CloseMenu() override {
-    return delegate_->GetAppMenuControl()->CloseMenu();
+    if (auto* menu = AppMenu()) menu->CloseMenu();
   }
   void ShowMenu() override {
-    return delegate_->GetAppMenuControl()->ShowMenu();
+    if (auto* menu = AppMenu()) menu->ShowMenu();
   }
   void ShowMenuWithFlags(int flags) override {
-    return delegate_->GetAppMenuControl()->ShowMenuWithFlags(flags);
+    if (auto* menu = AppMenu()) menu->ShowMenuWithFlags(flags);
   }
   views::MenuItemView* GetRootMenuItemViewForTesting() override {
-    return delegate_->GetAppMenuControl()->GetRootMenuItemViewForTesting();
+    auto* menu = AppMenu();
+    return menu ? menu->GetRootMenuItemViewForTesting() : nullptr;
   }
   ActionAppMenu* GetActionAppMenuForTesting() override {
-    return delegate_->GetAppMenuControl()->GetActionAppMenuForTesting();
+    auto* menu = AppMenu();
+    return menu ? menu->GetActionAppMenuForTesting() : nullptr;
   }
   void ExecuteCommandForTesting(int id, int flags) override {
-    return delegate_->GetAppMenuControl()->ExecuteCommandForTesting(id, flags);
+    if (auto* menu = AppMenu()) menu->ExecuteCommandForTesting(id, flags);
   }
   void SetMenuTimerForTesting(base::ElapsedTimer timer) override {
-    return delegate_->GetAppMenuControl()->SetMenuTimerForTesting(std::move(timer));
+    if (auto* menu = AppMenu()) menu->SetMenuTimerForTesting(std::move(timer));
   }
   void AddObserver(AppMenuButtonObserver* observer) override {
-    return delegate_->GetAppMenuControl()->AddObserver(observer);
+    if (auto* menu = AppMenu()) menu->AddObserver(observer);
   }
   void RemoveObserver(AppMenuButtonObserver* observer) override {
-    return delegate_->GetAppMenuControl()->RemoveObserver(observer);
+    if (auto* menu = AppMenu()) menu->RemoveObserver(observer);
   }
   bool HasFocus() const override {
-    return delegate_->GetAppMenuControl()->HasFocus();
+    auto* menu = AppMenu();
+    return menu ? menu->HasFocus() : false;
   }
   void Focus(views::AccessiblePaneView* pane) override {
-    return delegate_->GetAppMenuControl()->Focus(pane);
+    if (auto* menu = AppMenu()) menu->Focus(pane);
   }
   void SetTypeAndSeverity(AppMenuIconController::TypeAndSeverity value) override {
-    return delegate_->GetAppMenuControl()->SetTypeAndSeverity(value);
+    if (auto* menu = AppMenu()) menu->SetTypeAndSeverity(value);
   }
   void SetIsMaximizedOrFullscreen(bool value) override {
-    return delegate_->GetAppMenuControl()->SetIsMaximizedOrFullscreen(value);
+    if (auto* menu = AppMenu()) menu->SetIsMaximizedOrFullscreen(value);
   }
   views::View* GetFocusablePaneView() override {
-    return delegate_->GetAppMenuControl()->GetFocusablePaneView();
+    auto* menu = AppMenu();
+    return menu ? menu->GetFocusablePaneView() : nullptr;
   }
  private:
+  void ReleasePinned() {
+    pinned_.reset();
+    pinned_observation_.Reset();
+    pinned_container_ = nullptr;
+  }
+  ToolbarButtonProvider* LiveToolbar() const {
+    return deleting_ ? nullptr : delegate_.get();
+  }
+  AppMenuControl* AppMenu() const {
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetAppMenuControl() : nullptr;
+  }
+
+  bool deleting_ = false;
   base::ScopedObservation<views::View, views::ViewObserver>
       toolbar_observation_{this};
+  raw_ptr<views::View> pinned_container_ = nullptr;
+  base::ScopedObservation<views::View, views::ViewObserver>
+      pinned_observation_{this};
   raw_ptr<ToolbarButtonProvider> delegate_;
   raw_ptr<views::View> anchor_;
+  base::RepeatingCallback<views::View*()> downloads_anchor_;
+  std::unique_ptr<IslandPinnedActions> pinned_;
 };
 
 scoped_refptr<base::SequencedTaskRunner> SpaceRunner();
@@ -1403,6 +1868,9 @@ views::WebView* OverlayGlanceView(Owner* owner);
 // Clicking or tabbing into the Glance page over a split makes it the page
 // commands act on; into a split pane, that pane. The Island taking focus
 // changes nothing.
+// The pages' focus manager: the browser window's, which is not the Island's
+// own window under native glass on macOS.
+views::FocusManager* PagesFocusManager(Owner* owner);
 class OverlayFocusListener final : public views::FocusChangeListener {
  public:
   explicit OverlayFocusListener(Owner* owner) : owner_(owner) {}
@@ -1412,6 +1880,20 @@ class OverlayFocusListener final : public views::FocusChangeListener {
  private:
   raw_ptr<Owner> owner_;
 };
+
+
+// The Extensions page's branding with Allo filled in from Blanc's bundled
+// pages, as Settings loads it (no network request, no CSP change).
+const std::u16string& ExtensionsBrandingScript() {
+  static const base::NoDestructor<std::u16string> script([] {
+    std::u16string text(kBlancExtensionsBranding);
+    const auto bytes = blanc::island_resources::Find("pages/allo-variable-latin.woff2");
+    base::ReplaceFirstSubstringAfterOffset(&text, 0, u"__BLANC_ALLO__",
+                                           bytes ? base::ASCIIToUTF16(base::Base64Encode(*bytes)) : std::u16string());
+    return text;
+  }());
+  return *script;
+}
 
 class Owner : public base::SupportsUserData::Data,
               public content::WebContentsObserver,
@@ -1423,10 +1905,27 @@ class Owner : public base::SupportsUserData::Data,
     static base::NoDestructor<std::set<Owner*>> owners;
     return *owners;
   }
+  // The Mac can hide the last window for the Dock without destroying its
+  // owner. Hidden windows that hold Space tabs never keep an install alive.
+  static void CancelInstallIfLastWindow(BrowserWindowInterface* closing) {
+    if (blanc::player::PlayerInstallStatus().stage != blanc::player::InstallStage::kWorking) return;
+    for (auto* other : Live()) {
+      auto* window = other->browser.get();
+      if (!window || window == closing || window->IsDeleteScheduled() || !IsIslandWindow(window)) continue;
+#if BUILDFLAG(IS_MAC)
+      auto* view = BrowserView::GetBrowserViewForBrowser(window);
+      auto* widget = view ? view->GetWidget() : nullptr;
+      if (!widget || (!widget->IsVisible() && !widget->IsMinimized())) continue;
+#endif
+      return;
+    }
+    blanc::player::CancelPlayerInstall();
+  }
   ~Owner() override {
     ForgetMiniWindow(browser);
     AbandonPendingSpaceOpen(session_id);
     Live().erase(this);
+    CancelInstallIfLastWindow(nullptr);
 #if !BUILDFLAG(IS_MAC)
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(&CloseHoldsIfNoOrdinaryWindow));
@@ -1437,6 +1936,13 @@ class Owner : public base::SupportsUserData::Data,
   // points into its model, so the model is declared first and outlives it.
 #if BUILDFLAG(IS_LINUX)
   base::RepeatingClosure window_buttons_changed;
+#endif
+#if BUILDFLAG(IS_MAC)
+  std::unique_ptr<blanc::IslandGlassMac> glass;
+  base::RepeatingCallback<void(bool)> glass_changed;
+  std::vector<gfx::RectF> glass_buttons;
+  views::ViewTracker band_under;
+  std::optional<SkColor> band_under_color;
 #endif
   std::unique_ptr<AppMenuModel> main_menu_model;
   std::unique_ptr<AppMenu> main_menu;
@@ -1509,6 +2015,10 @@ class Owner : public base::SupportsUserData::Data,
   // An extension's action popup is open, anchored on the Island's
   // Extensions button (ExtensionPopupChanged): it holds the Island up.
   bool extension_popup = false;
+#if BUILDFLAG(IS_MAC)
+  // Only a popup launched from the Extensions dialog owes focus to a tab.
+  base::WeakPtr<content::WebContents> extension_popup_return_tab;
+#endif
   // Shipping's primary runtime (macOS): the first ordinary window of a
   // launch, whose red button keeps its tabs for the Dock (HoldWindowOnClose).
   bool primary = false;
@@ -1590,6 +2100,11 @@ class Owner : public base::SupportsUserData::Data,
   // The strip's own menu button, where it draws one (Windows and Linux), in
   // the Island view's coordinates: never part of the window's drag handle.
   gfx::Rect menu_button_bounds;
+  // The strip's downloads button, in the Island view's coordinates, empty
+  // while it isn't showing; downloads_anchor sits over it for Chromium's
+  // download popup (IslandPinnedActions).
+  gfx::Rect downloads_button_bounds;
+  views::ViewTracker downloads_anchor;
   // The resting Island in the strip, in the Island view's coordinates: never
   // part of the window's drag handle, even while interactive_bounds names
   // something else (a site's permission prompt, a sheet). Without it a
@@ -1710,7 +2225,13 @@ class Owner : public base::SupportsUserData::Data,
       SuppressStorePromotion();
     }
     ObserveInput();
-    if (!timer_.IsRunning() && !in_flight_ && CanSample()) RequestSample();
+    // A page that became readable without an event of its own (the Island
+    // shown again, a window restored) is read once. Never a fresh burst for
+    // a page already read, or one whose reads ran out of retries: this runs
+    // on every tab-list refresh (#1842). Only a page event tries that again.
+    if (!timer_.IsRunning() && !Busy() && sampled_generation_ != generation_ &&
+        exhausted_generation_ != generation_ && CanSample())
+      RequestSample();
   }
   // Match site colors changed: clear or resample the tint.
   void SiteColorsChanged() {
@@ -1799,23 +2320,58 @@ class Owner : public base::SupportsUserData::Data,
     return base::StringPrintf("#%02x%02x%02x", SkColorGetR(color),
                               SkColorGetG(color), SkColorGetB(color));
   }
+  // Reading the page is a copy of its surface, which on Windows makes Viz
+  // draw that frame another way (no DirectComposition overlays for the pass,
+  // full damage). White flashes reported on Intel graphics came at the old
+  // 250ms idle read's rhythm (#1842), so the page is read only after something
+  // that can change it: input, loads, paints, its background or theme color,
+  // navigations, visibility. Between those, nothing is copied.
   void RequestSample() {
     burst_until_ = base::TimeTicks::Now() + base::Milliseconds(2400);
+    retries_ = 0;
     Arm(base::Milliseconds(80));
   }
+  // The surface can't be read yet: try again a few times, then wait for the
+  // next event instead of polling.
+  void Retry() {
+    if (++retries_ <= kMaxSampleRetries) Arm(base::Seconds(1));
+    else exhausted_generation_ = generation_;
+  }
+  // The pointer came to rest near the top of the page, where a hover style
+  // can recolor the strip the tint reads; read it once. Lower down a hover
+  // can't reach that strip, so moving over links there reads nothing.
+  void PointerSettled() {
+    retries_ = 0;
+    Arm(base::Milliseconds(80));
+  }
+  static constexpr float kHoverReadBand = 200;
+  static constexpr int kMaxSampleRetries = 5;
   void Arm(base::TimeDelta interval) {
-    if (in_flight_ || !CanSample()) return;
+    if (Busy() || !CanSample()) return;
     const auto delay = std::max(base::TimeDelta(),
         last_sample_ + interval - base::TimeTicks::Now());
     timer_.Start(FROM_HERE, delay, this, &Owner::Sample);
   }
   void Sample() {
-    if (in_flight_ || !CanSample()) return;
+    if (Busy() || !CanSample()) return;
     last_sample_ = base::TimeTicks::Now();
+    if (base::FeatureList::IsEnabled(kBlancIslandTintFromStyles)) {
+      auto* frame = web_contents()->GetPrimaryMainFrame();
+      if (!frame->IsRenderFrameLive()) {
+        Retry();
+        return;
+      }
+      in_flight_ = true;
+      frame->ExecuteJavaScriptInIsolatedWorld(kIslandTintProbe,
+          base::BindOnce(&Owner::StylesReady, weak_factory_.GetWeakPtr(), generation_,
+                         ++read_id_),
+          ISOLATED_WORLD_ID_CHROME_INTERNAL);
+      return;
+    }
     auto* surface = web_contents()->GetRenderWidgetHostView();
     if (!surface || !surface->IsSurfaceAvailableForCopy() ||
         surface->GetViewBounds().IsEmpty()) {
-      Arm(base::Seconds(1));
+      Retry();
       return;
     }
     in_flight_ = true;
@@ -1824,9 +2380,48 @@ class Owner : public base::SupportsUserData::Data,
         base::Seconds(1), base::BindPostTaskToCurrentDefault(base::BindOnce(
             &Owner::SampleReady, weak_factory_.GetWeakPtr(), generation_)));
   }
+  void StylesReady(int generation, int read, base::Value value) {
+    // An answer to a read given up on (see Busy) is stale.
+    if (read != read_id_) return;
+    in_flight_ = false;
+    if (generation == generation_ && CanSample()) {
+      sampled_generation_ = generation;
+      const std::string* color = value.GetIfString();
+      if (color && color->size() == 7 && (*color)[0] == '#' &&
+          std::ranges::all_of(color->substr(1), [](char c) { return base::IsHexDigit(c); })) {
+        styled_generation_ = generation;
+        if (*color != page_tint) {
+          Publish(*color);
+          burst_until_ = std::max(burst_until_,
+              base::TimeTicks::Now() + base::Milliseconds(1200));
+        }
+      } else if (styled_generation_ != generation) {
+        // Nothing read on this page yet: follow its theme-color, which it may
+        // have set or changed since it was shown. A color read earlier stays.
+        const auto theme = web_contents()->GetThemeColor();
+        Publish(theme ? Hex(*theme) : "");
+      }
+    }
+    if (base::TimeTicks::Now() < burst_until_) Arm(base::Milliseconds(80));
+  }
+  // A read whose answer hasn't come in two seconds (a hung or departed
+  // renderer) is given up: its answer is ignored, and only a page event tries
+  // this page again, never the tab-list refresh.
+  bool Busy() {
+    if (!in_flight_) return false;
+    if (base::TimeTicks::Now() - last_sample_ < base::Seconds(2)) return true;
+    in_flight_ = false;
+    ++read_id_;
+    exhausted_generation_ = generation_;
+    return false;
+  }
   void SampleReady(int generation, const content::CopyFromSurfaceResult& result) {
     in_flight_ = false;
     // A navigation, hidden/closed tab or tab switch invalidates pending pixels.
+    if (generation == generation_ && CanSample() && !result.has_value()) {
+      Retry();
+      return;
+    }
     if (generation == generation_ && CanSample() && result.has_value()) {
       // Capture pixels carry the display color space. CSS hex is sRGB;
       // reading raw components would tint the header differently on P3 Macs.
@@ -1836,9 +2431,10 @@ class Owner : public base::SupportsUserData::Data,
               result->bitmap.width(), result->bitmap.height(),
               SkColorSpace::MakeSRGB())) ||
           !result->bitmap.readPixels(bitmap.pixmap())) {
-        Arm(base::Seconds(1));
+        Retry();
         return;
       }
+      sampled_generation_ = generation;
       std::map<SkColor, int> counts;
       for (int y = 0; y < bitmap.height(); ++y)
         for (int x = 0; x < bitmap.width(); x += 4)
@@ -1861,8 +2457,9 @@ class Owner : public base::SupportsUserData::Data,
             base::TimeTicks::Now() + base::Milliseconds(1200));
       }
     }
-    Arm(base::TimeTicks::Now() < burst_until_ ? base::Milliseconds(80)
-                                           : base::Milliseconds(250));
+    // Keep following the page through a burst (a scroll, a fade); once it
+    // ends, stop until the next event (#1842).
+    if (base::TimeTicks::Now() < burst_until_) Arm(base::Milliseconds(80));
   }
   void OnTabStripModelChanged(TabStripModel*, const TabStripModelChange& change,
                               const TabStripSelectionChange& selection) override {
@@ -2037,6 +2634,8 @@ class Owner : public base::SupportsUserData::Data,
     } else {
       AutoHidePageMove(this, event);
       IslandProximityPageMove(this, event);
+      if (static_cast<const blink::WebMouseEvent&>(event).PositionInWidget().y() < kHoverReadBand)
+        pointer_settle_.Start(FROM_HERE, base::Milliseconds(300), this, &Owner::PointerSettled);
     }
   }
   void RenderWidgetHostDidUpdateVisualProperties(content::RenderWidgetHost*) override {
@@ -2076,7 +2675,7 @@ class Owner : public base::SupportsUserData::Data,
     auto* frame = web_contents()->GetPrimaryMainFrame();
     const GURL& url = frame->GetLastCommittedURL();
     if (frame->IsRenderFrameLive() && url.scheme() == "chrome" && url.host() == "extensions") {
-      frame->ExecuteJavaScript(kBlancExtensionsBranding, base::NullCallback());
+      frame->ExecuteJavaScript(ExtensionsBrandingScript(), base::NullCallback());
       return;
     }
     if (!frame->IsRenderFrameLive() || url.scheme() != "https" ||
@@ -2089,6 +2688,12 @@ class Owner : public base::SupportsUserData::Data,
   void DidGetUserInteraction(const blink::WebInputEvent&) override { RequestSample(); }
   void OnBackgroundColorChanged() override { RequestSample(); }
   void DidChangeThemeColor() override { RequestSample(); }
+  // A single-page app's route changes the page with no load; the idle read
+  // used to catch it (#1842).
+  void DidFinishNavigation(content::NavigationHandle* handle) override {
+    if (handle->IsInPrimaryMainFrame() && handle->IsSameDocument() && handle->HasCommitted())
+      RequestSample();
+  }
   void OnVisibilityChanged(content::Visibility visibility) override {
     ++generation_;
     timer_.Stop();
@@ -2110,8 +2715,18 @@ class Owner : public base::SupportsUserData::Data,
   std::map<int, std::pair<std::string, std::string>> favicon_cache_;
   base::TimeTicks last_sample_;
   base::TimeTicks burst_until_;
-  // A small idle check catches CSS/DOM animation starts without injecting
-  // scripts into pages; changes and input promote sampling to 80ms bursts.
+  // The generation last read successfully, the one whose reads ran out of
+  // retries, how many unreadable tries the current request has spent, and the
+  // wait for the pointer to rest near the top of the page.
+  int sampled_generation_ = -1;
+  int exhausted_generation_ = -1;
+  // The page generation a style read last found a color for, and the id of
+  // the style read in flight.
+  int styled_generation_ = -1;
+  int read_id_ = 0;
+  int retries_ = 0;
+  base::OneShotTimer pointer_settle_;
+  // Events start 80ms bursts; there is no idle read between them (#1842).
   base::OneShotTimer timer_;
   base::ScopedObservation<content::RenderWidgetHost,
       content::RenderWidgetHost::InputEventObserver> input_observation_{this};
@@ -2163,14 +2778,53 @@ void DispatchMouseGesture(base::WeakPtr<content::WebContents> page,
   }
 }
 
+// The page and the Island, which (native glass on macOS) can be in different
+// windows: views converts within one widget only.
+void ConvertPointToIsland(const views::View* source, const views::View* island, gfx::Point* point) {
+  if (source->GetWidget() == island->GetWidget()) {
+    views::View::ConvertPointToTarget(source, island, point);
+    return;
+  }
+  views::View::ConvertPointToScreen(source, point);
+  views::View::ConvertPointFromScreen(island, point);
+}
 #include "blanc/browser/ui/island_autohide_controller.inc"
 #include "blanc/browser/ui/island_proximity_controller.inc"
 
+#if BUILDFLAG(IS_MAC)
+// Phase 4 spike: native Liquid Glass for the Island's own window (below).
+void CreateIslandGlass(Owner* owner);
+void SendGlassButtons(Owner* owner);
+// The key window follows focus between the Island's window and the browser's.
+void ActivateIslandWindow(Owner* owner);
+void ActivateBrowserWindow(Owner* owner);
+bool IslandWindowActive(Owner* owner);
+#else
+void ActivateIslandWindow(Owner*) {}
+void ActivateBrowserWindow(Owner*) {}
+bool IslandWindowActive(Owner*) { return false; }
+#endif
+// Chromium activates the browser window before most tab context-menu
+// commands (MaybeActivateBrowserWindow in tab_strip_model.cc). Asked for from
+// the Island's own window, the key goes back to it, so an open panel stays.
+void IslandTabCommand(Owner* owner, TabStripModel* model, int index,
+                      TabStripModel::ContextMenuCommand command) {
+  const bool island_key = IslandWindowActive(owner);
+  model->ExecuteContextMenuCommand(index, command);
+  if (island_key) ActivateIslandWindow(owner);
+}
 // The transparent area beside the rail must remain owned by the web page.
 class IslandView : public views::WebView, public views::ViewTargeterDelegate {
  public:
   explicit IslandView(Profile* profile) : views::WebView(profile) {
     SetEventTargeter(std::make_unique<views::ViewTargeter>(this));
+  }
+  // The browser view the Island lays out against. With native glass the
+  // Island's own window is its parent, so never assume parent() is it.
+  views::View* Host() const {
+    auto* owner = GetOwner(const_cast<IslandView*>(this)->GetWebContents());
+    auto* browser_view = owner ? BrowserView::GetBrowserViewForBrowser(owner->browser.get()) : nullptr;
+    return browser_view ? static_cast<views::View*>(browser_view) : const_cast<views::View*>(parent());
   }
 #if BUILDFLAG(IS_LINUX)
   // The page can be fullscreen with the Island hidden. These two shortcuts
@@ -2190,11 +2844,11 @@ class IslandView : public views::WebView, public views::ViewTargeterDelegate {
     if (owner->vertical && owner->hover_card_bounds.Intersects(rect)) return true;
     if (!owner->split_geometry.empty()) {
       const int band = owner->glance_main >= 0
-          ? HeaderHeight(const_cast<views::View*>(parent())) : owner->strip_height;
+          ? HeaderHeight(Host()) : owner->strip_height;
       if (gfx::Rect(0, 0, width(), band).Intersects(rect)) return true;
       for (const auto& region : owner->split_hit_regions)
         if (region.Intersects(rect)) return true;
-      return (owner->vertical && gfx::Rect(0, owner->strip_height, RailWidth(const_cast<views::View*>(parent())), height()).Intersects(rect)) ||
+      return (owner->vertical && gfx::Rect(0, owner->strip_height, RailWidth(Host()), height()).Intersects(rect)) ||
           (owner->height > owner->strip_height && owner->interactive_bounds.Intersects(rect));
     }
     // Below the strip the Island owns only what it draws there (the rail and
@@ -2203,8 +2857,8 @@ class IslandView : public views::WebView, public views::ViewTargeterDelegate {
     // popover stays clickable, as with shipping's separate overlay view. A
     // hidden or floating strip claims no band (HeaderHeight is 0); the rail
     // keeps its whole column.
-    return gfx::Rect(0, 0, width(), HeaderHeight(const_cast<views::View*>(parent()))).Intersects(rect) ||
-        (owner->vertical && gfx::Rect(0, 0, RailWidth(const_cast<views::View*>(parent())), height()).Intersects(rect)) ||
+    return gfx::Rect(0, 0, width(), HeaderHeight(Host())).Intersects(rect) ||
+        (owner->vertical && gfx::Rect(0, 0, RailWidth(Host()), height()).Intersects(rect)) ||
         (owner->height > owner->strip_height && owner->interactive_bounds.Intersects(rect));
   }
   // Chromium anchors several bubbles (the crash-restore prompt among them) to
@@ -2243,7 +2897,7 @@ std::u16string& TestClipboard() {
   return *text;
 }
 bool UsesTestClipboard() {
-  return base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test");
+  return blanc::BlancTestLaunch();
 }
 // /invite under --blanc-test: no mail app is ever opened. A stand-in says
 // whether one would answer, and the emails it would have opened are kept.
@@ -2439,7 +3093,10 @@ class IslandDelegate : public content::WebContentsDelegate {
                            const input::NativeWebKeyboardEvent& event) override {
     auto* owner = GetOwner(source);
     if (!owner || !owner->view) return false;
-    return handler_.HandleKeyboardEvent(event, owner->view->GetFocusManager());
+    // The browser window's shortcuts, also when the Island has its own window.
+    auto* browser_view = BrowserViewFor(owner);
+    return handler_.HandleKeyboardEvent(
+        event, browser_view ? browser_view->GetFocusManager() : owner->view->GetFocusManager());
   }
 
  private:
@@ -2522,12 +3179,12 @@ base::Value OverlayGlanceArea(Owner* owner) {
   if (!owner || owner->overlay_glance < 0) return base::Value();
   auto* browser_view = BrowserViewFor(owner);
   auto* view = browser_view ? browser_view->multi_contents_view() : nullptr;
-  auto* island = browser_view ? browser_view->GetViewByID(kIslandViewId) : nullptr;
+  auto* island = browser_view ? IslandViewIn(browser_view) : nullptr;
   if (!view || !island) return base::Value();
   gfx::Point origin;
   views::View::ConvertPointToTarget(view, browser_view, &origin);
   const int island_relative_origin_y = origin.y() - island->y();
-  const int band = BaseHeaderHeight(island->parent()) - island->y();
+  const int band = BaseHeaderHeight(browser_view) - island->y();
   return base::Value(base::DictValue().Set("x", origin.x()).Set("y", band).Set("width", view->width())
       .Set("height", island_relative_origin_y + view->height() - band).Set("islandY", island->y()));
 }
@@ -2538,13 +3195,13 @@ base::Value OverlayGlanceStack(Owner* owner) {
   auto* overlay = OverlayGlanceView(owner);
   auto* browser_view = BrowserViewFor(owner);
   if (!overlay || !owner->view || !browser_view) return base::Value();
-  auto* parent = owner->view->parent();
+  auto* parent = BrowserViewFor(owner);
   auto index_in_parent = [&](views::View* view) {
     while (view && view->parent() != parent) view = view->parent();
     return view ? static_cast<int>(parent->GetIndexOf(view).value_or(-1)) : -1;
   };
   return base::Value(base::DictValue().Set("panes", index_in_parent(browser_view->multi_contents_view()))
-      .Set("glance", index_in_parent(overlay)).Set("island", index_in_parent(owner->view)));
+      .Set("glance", index_in_parent(overlay)).Set("island", IslandStackIndex(parent, owner->view)));
 }
 void RefreshHostSoon(Owner* owner) {
   if (!owner || !owner->view) return;
@@ -2559,7 +3216,7 @@ void EndOverlayGlance(Owner* owner, bool focus_active) {
   owner->overlay_panes.clear();
   owner->overlay_focused = false;
   if (owner->overlay_focus_listener) {
-    if (auto* manager = owner->view ? owner->view->GetFocusManager() : nullptr)
+    if (auto* manager = PagesFocusManager(owner))
       manager->RemoveFocusChangeListener(owner->overlay_focus_listener.get());
     owner->overlay_focus_listener.reset();
   }
@@ -2571,7 +3228,10 @@ void EndOverlayGlance(Owner* owner, bool focus_active) {
     view->parent()->RemoveChildViewT(view);
   }
   auto* active = owner->browser->GetTabStripModel()->GetActiveWebContents();
-  if (focus_active && active) active->Focus();
+  if (focus_active && active) {
+    ActivateBrowserWindow(owner);
+    active->Focus();
+  }
   if (auto* browser_view = BrowserViewFor(owner)) browser_view->multi_contents_view()->InvalidateLayout();
   RefreshHostSoon(owner);
 }
@@ -2585,10 +3245,11 @@ bool OpenOverlayGlance(Owner* owner, content::WebContents* tab) {
       !model->GetSplitForTab(active) || tab->IsCrashed() || !owner->view) return false;
   auto* view = OverlayGlanceView(owner);
   if (!view) {
-    auto* parent = owner->view->parent();
+    auto* parent = BrowserViewFor(owner);
     auto created = std::make_unique<views::WebView>(owner->browser->GetProfile());
     // Under the Island, which draws the card's frame around the page.
-    view = parent->AddChildViewAt(std::move(created), parent->GetIndexOf(owner->view).value_or(0));
+    view = parent->AddChildViewAt(std::move(created),
+        parent->GetIndexOf(owner->view).value_or(parent->children().size()));
     owner->overlay_view.SetView(view);
   }
   if (owner->overlay_glance < 0) {
@@ -2600,13 +3261,17 @@ bool OpenOverlayGlance(Owner* owner, content::WebContents* tab) {
   }
   view->SetWebContents(tab);
   owner->overlay_glance = sessions::SessionTabHelper::IdForTab(tab).id();
-  if (!owner->overlay_focus_listener && owner->view->GetFocusManager()) {
+  if (!owner->overlay_focus_listener && PagesFocusManager(owner)) {
     owner->overlay_focus_listener = std::make_unique<OverlayFocusListener>(owner);
-    owner->view->GetFocusManager()->AddFocusChangeListener(owner->overlay_focus_listener.get());
+    PagesFocusManager(owner)->AddFocusChangeListener(owner->overlay_focus_listener.get());
   }
   PlaceOverlayGlance(owner);
   RefreshHostSoon(owner);
   return true;
+}
+views::FocusManager* PagesFocusManager(Owner* owner) {
+  auto* browser_view = owner ? BrowserViewFor(owner) : nullptr;
+  return browser_view ? browser_view->GetFocusManager() : nullptr;
 }
 void OverlayFocusListener::OnDidChangeFocus(views::View*, views::View* now) {
   auto* overlay = OverlayGlanceView(owner_);
@@ -3302,7 +3967,8 @@ class SettingsSheetDelegate : public content::WebContentsDelegate {
       CloseSettingsSheet(owner);
       return true;
     }
-    return owner->view && handler_.HandleKeyboardEvent(event, owner->view->GetFocusManager());
+    auto* browser_view = owner->view ? BrowserViewFor(owner) : nullptr;
+    return browser_view && handler_.HandleKeyboardEvent(event, browser_view->GetFocusManager());
   }
   content::WebContents* OpenURLFromTab(
       content::WebContents* source, const content::OpenURLParams& params,
@@ -3345,10 +4011,20 @@ void NotifyStartSheet(Owner* owner, bool visible) {
   tab->GetPrimaryMainFrame()->ExecuteJavaScript(
       visible ? u"window.blancUtilitySheetVisibility?.(true)" : u"window.blancUtilitySheetVisibility?.(false)", base::NullCallback());
 }
+// Whatever holds the Island: the browser view, or with Liquid Glass the
+// Island's own window, which sits above the browser window. A page drawn on
+// one of the Island's surfaces joins it, or the surface covers the page.
+views::View* IslandHolder(Owner* owner) {
+  return owner && owner->view ? owner->view->parent() : nullptr;
+}
 void ShowSettingsSheet(Owner* owner, const GURL& url, const gfx::Rect& in_island) {
-  auto* parent = owner && owner->view ? owner->view->parent() : nullptr;
+  // The Island draws the card; its window takes the card's clicks and keys.
+  auto* parent = IslandHolder(owner);
   if (!parent) return;
   auto* view = SettingsSheetView(owner);
+  // A sheet opened before the Island moved windows follows it.
+  if (view && view->parent() != parent)
+    parent->AddChildView(view->parent()->RemoveChildViewT(view));
   if (!view) {
     auto created = std::make_unique<views::WebView>(owner->browser->GetProfile()->GetOriginalProfile());
     created->SetID(kSettingsSheetViewId);
@@ -3369,6 +4045,7 @@ void ShowSettingsSheet(Owner* owner, const GURL& url, const gfx::Rect& in_island
   }
   view->SetVisible(true);
   PlaceSettingsSheet(owner, in_island);
+  ActivateIslandWindow(owner);
   view->RequestFocus();
   view->GetWebContents()->Focus();
   NotifyStartSheet(owner, true);
@@ -3388,9 +4065,6 @@ bool IsAsset(const std::string& path) {
   return blanc::island_resources::IsServed(path);
 }
 
-// pages.css under the chosen Surface style: Neutral appends
-// pages-neutral.css, and a marker tells the Start Page which palette its
-// wallpaper paint uses.
 // CSS zoom enlarges viewport units too, so a page's 100vh would overflow the
 // window. Each positive vh, dvh or vw divides back out the page's zoom.
 std::string UnzoomViewportUnits(const std::string& css) {
@@ -3424,24 +4098,28 @@ std::string UnzoomViewportUnits(const std::string& css) {
   return out;
 }
 
+// The Start Page markup and pages.css are shared byte for byte with Android.
+// Keep desktop onboarding and its artwork in the desktop bundle only.
 scoped_refptr<base::RefCountedMemory> SurfaceStylesheet(
     scoped_refptr<base::RefCountedMemory> css,
-    scoped_refptr<base::RefCountedMemory> neutral,
+    scoped_refptr<base::RefCountedMemory> onboarding,
+    bool neutral,
     double zoom) {
   if (!css) return nullptr;
   std::string text(reinterpret_cast<const char*>(css->front()), css->size());
+  if (onboarding) {
+    text += "\n";
+    text.append(reinterpret_cast<const char*>(onboarding->front()), onboarding->size());
+  }
   if (zoom != 1.0) {
     text = UnzoomViewportUnits(text);
-    // Mahjong's board is sized to the window and keeps its own scale.
+    // Mahjong and Blanc Canvas manage their own stage/canvas scaling.
     text += base::StringPrintf(
         "\n:root{zoom:%.3f;--blanc-page-zoom:%.3f}\n"
-        ":root:has(body.mahjong-body){zoom:1;--blanc-page-zoom:1}\n", zoom, zoom);
+        ":root:has(body.mahjong-body),:root:has(body.paint-body){zoom:1;--blanc-page-zoom:1}\n", zoom, zoom);
   }
-  if (neutral) {
-    text += "\n";
-    text.append(reinterpret_cast<const char*>(neutral->front()), neutral->size());
-    text += "\n:root{--blanc-surface-style:neutral}\n";
-  }
+  // Only the wallpaper paint still reads the old Surface style.
+  if (neutral) text += "\n:root{--blanc-surface-style:neutral}\n";
   return base::MakeRefCounted<base::RefCountedString>(std::move(text));
 }
 
@@ -4491,7 +5169,7 @@ base::Value CertificateState(content::WebContents* contents) {
 // reports its cards; none for a tab the window isn't showing.
 base::Value IslandRelativeBounds(BrowserWindowInterface* browser, content::WebContents* contents) {
   auto* view = BrowserView::GetBrowserViewForBrowser(browser);
-  auto* island = view ? view->GetViewByID(kIslandViewId) : nullptr;
+  auto* island = view ? IslandViewIn(view) : nullptr;
   if (!island || contents->GetVisibility() != content::Visibility::VISIBLE) return base::Value();
   gfx::Rect bounds = contents->GetContainerBounds();
   bounds.Offset(-island->GetBoundsInScreen().OffsetFromOrigin());
@@ -4699,6 +5377,7 @@ base::DictValue Snapshot(BrowserWindowInterface* browser, Owner* owner) {
   auto* extensions = browser_view && browser_view->toolbar()
       ? browser_view->toolbar()->extensions_container_for_testing() : nullptr;
   const int extension_width = extensions ? 26 : 0;
+  const auto visual_theme = blanc::GetVisualTheme(browser->GetProfile()->GetOriginalProfile()->GetPrefs());
   return base::DictValue()
       .Set("blockerHealth", blanc::BlockerHealth())
       .Set("installedTheme", InstalledTheme(browser->GetProfile()))
@@ -4729,16 +5408,24 @@ base::DictValue Snapshot(BrowserWindowInterface* browser, Owner* owner) {
       // Hover-open (F1) asks for both: the setting, and whether this window
       // is the one in front, as shipping's islandHoverEligible does.
       .Set("islandHoverOpen", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(kIslandHoverOpenPref))
-      // Site icons instead of dots, and search priority results (S1.7).
       .Set("appIcon", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetString(kAppIconPref))
       .Set("islandSize", owner->strip_height == 84 ? "extra-large" : owner->strip_height == 76 ? "large" : "default")
-      .Set("islandTabIcons", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(kIslandTabIconsPref))
+      // The shared TabsSnapshot contract still requires this field. Both
+      // values of the retired profile preference now use site icons.
+      .Set("islandTabIcons", true)
+      .Set("islandTabIndicators", IslandTabIndicators(browser->GetProfile()))
       .Set("searchPriorityResults", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(kSearchPriorityResultsPref))
-      .Set("surfaceStyle", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetString(kSurfaceStylePref) == "neutral" ? "neutral" : "sunrise")
+      .Set("visualTheme", std::string(blanc::VisualThemeId(visual_theme)))
+      .Set("surfaceStyle", blanc::LegacySurfaceStyle(visual_theme))
       .Set("miniWindow", IsMiniWindow(browser))
       .Set("nativeWindowId", browser->GetSessionID().id())
       .Set("windowBounds", [&] {const auto b=browser->GetWindow()->GetBounds();return base::DictValue().Set("x",b.x()).Set("y",b.y()).Set("width",b.width()).Set("height",b.height());}())
-      .Set("windowActive", browser->GetWindow() && browser->GetWindow()->IsActive())
+      .Set("windowActive", WindowActive(owner))
+      // The browser window itself, which page focus and extension popups need.
+      .Set("browserWindowActive", browser->GetWindow() && browser->GetWindow()->IsActive())
+      // The Island in its own window (native glass on macOS).
+      .Set("islandWindow", owner && owner->view && owner->view->GetWidget() && BrowserViewFor(owner) &&
+                               owner->view->GetWidget() != BrowserViewFor(owner)->GetWidget())
       // Auto-hide (F1): the strip draws its covered state and the how-to tip.
       .Set("islandAutoHide", base::DictValue()
           .Set("enabled", AutoHideOn(owner))
@@ -4749,7 +5436,7 @@ base::DictValue Snapshot(BrowserWindowInterface* browser, Owner* owner) {
           .Set("windowHeight", BrowserViewFor(owner) ? BrowserViewFor(owner)->height() : 0)
           .Set("stripHidden", StripHiddenFor(owner))
           .Set("introducing", owner->autohide_intro.IsRunning()))
-      .Set("verticalTabsWidth", owner->vertical && owner->view->parent() ? RailWidth(owner->view->parent()) : owner->rail_width)
+      .Set("verticalTabsWidth", owner->vertical && BrowserViewFor(owner) ? RailWidth(BrowserViewFor(owner)) : owner->rail_width)
       .Set("verticalTabsPreferredWidth", owner->rail_width)
       .Set("verticalTabsMinWidth", 200).Set("verticalTabsMaxWidth", 360)
       .Set("verticalTabsDefaultWidth", 248)
@@ -4788,6 +5475,17 @@ LaunchSunriseState& LaunchSunrise() {
 }
 constexpr char kPatronCalloutDismissedAtPref[] = "blanc.start.patron_callout_dismissed_at";
 constexpr char kLaunchSunrisePref[] = "blanc.start.launch_sunrise";
+// The Start Page's Blancmail card (F35-20/21): open, or minimized to its pill,
+// device-local as shipping's blancmailPromoMinimized. It can't be closed.
+constexpr char kBlancmailPromoMinimizedPref[] = "blanc.start.blancmail_promo_minimized";
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+// The suite's reset turns the card off, as shipping's test hook does, so other
+// Start Page scenarios keep their lower-left corner; F35-20/21 bring it back.
+bool& BlancmailPromoTestOff() {
+  static bool off = false;
+  return off;
+}
+#endif
 
 class NewTabHandler : public content::WebUIMessageHandler,
                       public bookmarks::BaseBookmarkModelObserver,
@@ -5377,6 +6075,26 @@ class NewTabHandler : public content::WebUIMessageHandler,
         Reply(id, true, base::Value(base::DictValue().Set("active", false).Set("snoozedUntil", until)));
         return;
       }
+      if (method == "blancmailPromo" && args.empty()) {
+        // Every open Start Page follows the card being minimized or opened in
+        // another one, as shipping's status push does.
+        if (!blancmail_promo_observing_) {
+          blancmail_promo_observer_.Init(g_browser_process->local_state());
+          blancmail_promo_observer_.Add(kBlancmailPromoMinimizedPref,
+              base::BindRepeating(&NewTabHandler::Notify, base::Unretained(this), "blancmailPromo"));
+          blancmail_promo_observing_ = true;
+        }
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+        if (BlancmailPromoTestOff()) { Reply(id, true, base::Value()); return; }
+#endif
+        Reply(id, true, base::Value(base::DictValue().Set("minimized",
+            g_browser_process->local_state()->GetBoolean(kBlancmailPromoMinimizedPref))));
+        return;
+      }
+      if (method == "blancmailPromoMinimize" && args.size() == 1 && args[0].is_bool()) {
+        g_browser_process->local_state()->SetBoolean(kBlancmailPromoMinimizedPref, args[0].GetBool());
+        Reply(id, true, base::Value(true)); return;
+      }
       if (method == "patronCalloutDismiss" && args.empty()) {
         g_browser_process->local_state()->SetInt64(kPatronCalloutDismissedAtPref,
             base::Time::Now().InMillisecondsSinceUnixEpoch());
@@ -5457,7 +6175,7 @@ class NewTabHandler : public content::WebUIMessageHandler,
       }
       // Shipping shares only the explicit clock appearance setting; no
       // private visit or wallpaper data is written to the regular profile.
-      if (method != "openIsland" && method != "openMahjong" && method != "clockRead" && method != "clockWrite") {
+      if (method != "openIsland" && method != "openMahjong" && method != "openPaint" && method != "clockRead" && method != "clockWrite") {
         Reply(id, false, base::Value("Unavailable in private browsing")); return;
       }
     }
@@ -5580,6 +6298,25 @@ class NewTabHandler : public content::WebUIMessageHandler,
       Reply(id, opened, base::Value(opened));
       return;
     }
+    if (method == "openPaint" && args.size() == 1 && args[0].is_bool()) {
+      auto* browser = GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(contents);
+      if (!browser || browser->GetTabStripModel()->GetActiveWebContents() != contents) {
+        Reply(id, false, base::Value("Start page is not active"));
+        return;
+      }
+      auto* source_profile = Profile::FromWebUI(web_ui());
+      const GURL url(source_profile->IsOffTheRecord()
+          ? "chrome://blanc-prototype/pages/paint.html?private=1"
+          : "chrome://blanc-prototype/pages/paint.html");
+      NavigateParams params(source_profile, url, ui::PAGE_TRANSITION_LINK);
+      params.browser = browser;
+      params.disposition = args[0].GetBool() ? WindowOpenDisposition::kNewBackgroundTab
+                                            : WindowOpenDisposition::kNewForegroundTab;
+      Navigate(&params);
+      const bool opened = params.navigated_or_inserted_contents != nullptr;
+      Reply(id, opened, base::Value(opened));
+      return;
+    }
     Reply(id, false, base::Value("Unsupported start-page request"));
   }
   using PinIcon = std::pair<std::string, std::string>;
@@ -5619,6 +6356,8 @@ class NewTabHandler : public content::WebUIMessageHandler,
   bool widgets_observing_ = false;
   PrefChangeRegistrar patron_observer_;
   bool patron_observing_ = false;
+  PrefChangeRegistrar blancmail_promo_observer_;
+  bool blancmail_promo_observing_ = false;
   void ClockChanged() { Notify("clock"); }
   PrefChangeRegistrar clock_pref_observer_;
   bool clock_observing_ = false;
@@ -5996,6 +6735,189 @@ base::ListValue ParseStoreResults(const std::string& html) {
 
 // Keep the native extension commands and policy checks, but report the menu outcome
 // separately from focus changes so the Island can stay visible behind the menu.
+bool ValidIslandExtensionId(std::string_view id) {
+  return id.size() == 32 && std::ranges::all_of(id, [](char c) {
+    return c >= 'a' && c <= 'p';
+  });
+}
+
+bool IsExtensionSettingsRoute(std::string_view url) {
+  constexpr std::string_view prefix = "chrome://extensions/?id=";
+  return url.starts_with(prefix) && ValidIslandExtensionId(url.substr(prefix.size()));
+}
+
+using IslandAccess = extensions::PermissionsManager::UserSiteAccess;
+constexpr std::pair<const char*, IslandAccess> kIslandAccessChoices[] = {
+    {"click", IslandAccess::kOnClick}, {"site", IslandAccess::kOnSite},
+    {"all", IslandAccess::kOnAllSites}};
+
+// extensions/browser/permissions_manager.h. Build the choices again at commit
+// time. UpdateSiteAccess CHECKs that the choice is still available.
+base::Value IslandSiteAccess(Profile* profile, const extensions::Extension& extension,
+                             content::WebContents* tab, const char*& refusal) {
+  using Manager = extensions::PermissionsManager;
+  auto* manager = Manager::Get(profile);
+  if (extension.is_theme() || !manager->HasRequestedHostPermissions(extension)) {
+    refusal = "This extension doesn’t ask for site access.";
+    return base::Value();
+  }
+  if (!manager->CanAffectExtension(extension)) {
+    refusal = "Chromium doesn’t allow site access changes for this extension.";
+    return base::Value();
+  }
+  refusal = "This extension is unavailable on the current page.";
+  if (!tab) return base::Value();
+  const auto& url = tab->GetLastCommittedURL();
+  const auto& origin = tab->GetPrimaryMainFrame()->GetLastCommittedOrigin();
+  if (origin.opaque() || !origin.IsSameOriginWith(url::Origin::Create(url)) ||
+      extension.permissions_data()->IsRestrictedUrl(url, nullptr))
+    return base::Value();
+  if (manager->GetUserSiteSetting(origin) != Manager::UserSiteSetting::kCustomizeByExtension) {
+    refusal = "The site setting applies to all extensions.";
+    return base::Value();
+  }
+  const auto current = manager->GetUserSiteAccess(extension, url);
+  base::ListValue options;
+  std::string value;
+  for (const auto& [name, access] : kIslandAccessChoices) {
+    if (current == access) value = name;
+    if (manager->CanUserSelectSiteAccess(extension, url, access)) options.Append(name);
+  }
+  if (options.empty()) return base::Value();
+  refusal = nullptr;
+  return base::Value(base::DictValue().Set("current", value).Set("options", std::move(options))
+      .Set("site", origin.GetURL().GetHost()).Set("origin", origin.Serialize()));
+}
+
+bool ChangeIslandSiteAccess(Profile* profile, const extensions::Extension& extension,
+                            content::WebContents* tab, const base::Value& site,
+                            const std::string& choice, const std::string& expected) {
+  if (!site.is_dict() || expected != *site.GetDict().FindString("origin") ||
+      !site.GetDict().FindList("options")->contains(choice)) return false;
+  for (const auto& [name, access] : kIslandAccessChoices) {
+    if (choice != name) continue;
+    // extensions/browser/permissions/site_permissions_helper.h
+    extensions::SitePermissionsHelper(profile).UpdateSiteAccess(
+        extension, tab, access, tab->GetPrimaryMainFrame()->GetLastCommittedOrigin());
+    return true;
+  }
+  return false;
+}
+
+struct IslandExtensionState {
+  bool on;
+  bool private_allowed;
+  std::string reason;
+  base::Value site;
+  base::DictValue capabilities;
+
+  // extensions/browser/management_policy.h. A force install, a disabled
+  // extension and a restricted page need not forbid the same operations.
+  IslandExtensionState(Profile* profile, const extensions::Extension& extension,
+                       content::WebContents* tab)
+      : on(extensions::ExtensionRegistry::Get(profile)->enabled_extensions().Contains(extension.id())),
+        private_allowed(extensions::util::IsIncognitoEnabled(extension.id(), profile)),
+        reason(IslandExtensionReason(profile, extension)) {
+    const char* site_refusal = nullptr;
+    site = IslandSiteAccess(profile, extension, tab, site_refusal);
+    auto* policy = extensions::ExtensionSystem::Get(profile)->management_policy();
+    const bool editable = policy->UserMayModifySettings(&extension, nullptr);
+    const bool forced_off = policy->MustRemainDisabled(&extension, nullptr);
+    const bool locked_theme = extension.is_theme() &&
+        ThemeServiceFactory::GetForProfile(profile)->UsingPolicyTheme();
+    const bool toggle = editable && !locked_theme &&
+        (on ? !policy->MustRemainEnabled(&extension, nullptr) : !forced_off);
+    const bool private_editable = editable && !policy->MustRemainIsolatedModeEnabled(&extension);
+    auto capability = [this](const std::string& key, const char* refusal) {
+      capabilities.Set(key, !refusal);
+      if (refusal) capabilities.Set(key + "Reason", refusal);
+    };
+    constexpr const char* managed = "Your organization manages this setting.";
+    const char* toggle_refusal = nullptr;
+    if (reason == "developer") toggle_refusal = "Developer mode is off.";
+    else if (reason == "corrupted") toggle_refusal = "Repair this extension in Chrome first.";
+    else if (reason == "unsupported") toggle_refusal = "This extension is incompatible with Chromium.";
+    else if (reason == "blocklisted") toggle_refusal = "Chromium blocked this extension.";
+    else if (!toggle || reason == "policy" ||
+             (reason == "crashed" && !policy->UserMayLoad(&extension)))
+      toggle_refusal = managed;
+    else if (!reason.empty() && reason != "permissions" && reason != "crashed")
+      toggle_refusal = "This setting is unavailable.";
+    capability("canToggle", toggle_refusal);
+    capability("canRemove", editable && !policy->MustRemainInstalled(&extension, nullptr)
+        ? nullptr : managed);
+    capability("canAllowPrivate", !private_editable ? managed :
+        extension.is_theme() || !extensions::util::CanBeIncognitoEnabled(&extension)
+            ? "This extension can’t run in private windows." : nullptr);
+    capability("canChangeSiteAccess", !editable ? managed :
+        !on ? "Turn the extension on first." : site_refusal);
+  }
+};
+
+base::ListValue IslandPermissionWarnings(const extensions::Extension& extension) {
+  // extensions/common/permissions/permissions_data.h
+  base::ListValue warnings;
+  for (const auto& warning : extension.permissions_data()->GetPermissionMessages()) {
+    warnings.Append(base::UTF16ToUTF8(warning.message()));
+    for (const auto& detail : warning.submessages())
+      warnings.Append(base::UTF16ToUTF8(detail));
+  }
+  return warnings;
+}
+
+using IslandIconReply = base::OnceCallback<void(base::DictValue)>;
+
+// extensions/common/api/extension_action/action_info.h. Disabled extensions
+// have no live toolbar action, but can still declare just action.default_icon.
+extensions::ExtensionResource IslandExtensionIconResource(
+    const extensions::Extension& extension, int size) {
+  auto resource = extensions::IconsInfo::GetIconResource(
+      &extension, size, ExtensionIconSet::Match::kBigger);
+  if (resource.empty()) resource = extensions::IconsInfo::GetIconResource(
+      &extension, size, ExtensionIconSet::Match::kSmaller);
+  if (!resource.empty()) return resource;
+  const auto* action = extensions::ActionInfo::GetExtensionActionInfo(&extension);
+  if (action) {
+    for (auto match : {ExtensionIconSet::Match::kBigger, ExtensionIconSet::Match::kSmaller}) {
+      const auto& path = action->default_icon.Get(size, match);
+      if (!path.empty()) return extension.GetResource(path);
+    }
+  }
+  return resource;
+}
+
+// extensions/browser/image_loader.h and extensions/common/manifest_handlers/icons_handler.h.
+// Load manifest resources through Chromium, never through a renderer URL.
+void LoadIslandExtensionIcon(Profile* profile, const extensions::Extension& extension,
+                             int size, base::DictValue item, IslandIconReply reply) {
+  auto resource = IslandExtensionIconResource(extension, size);
+  if (resource.empty()) {
+    // extensions/browser/icon_util.h supplies Chromium's icon for manifests
+    // with no artwork, including after the toolbar action has gone away.
+    item.Set(size == 32 ? "icon" : "icon128",
+             extensions::GetPlaceholderIconUrl(size, extension.name()).spec());
+    std::move(reply).Run(std::move(item));
+    return;
+  }
+  auto* loader = extensions::ImageLoader::Get(profile);
+  auto loaded = base::BindOnce([](int side, base::DictValue row, IslandIconReply done,
+                                  const gfx::Image& image) {
+    std::string data;
+    if (!image.IsEmpty()) {
+      const auto bitmap = image.AsImageSkia().GetRepresentation(1.0f).GetBitmap();
+      if (!bitmap.drawsNothing()) data = webui::GetBitmapDataUrl(
+          skia::ImageOperations::Resize(bitmap, skia::ImageOperations::RESIZE_BEST, side, side));
+    }
+    row.Set(side == 32 ? "icon" : "icon128", std::move(data));
+    std::move(done).Run(std::move(row));
+  }, size, std::move(item), std::move(reply));
+  if (!loader) {
+    std::move(loaded).Run(gfx::Image());
+    return;
+  }
+  loader->LoadImageAsync(&extension, resource, gfx::Size(size, size), std::move(loaded));
+}
+
 class IslandExtensionMenu : public extensions::ExtensionContextMenuModel {
  public:
   IslandExtensionMenu(const extensions::Extension* extension,
@@ -6459,12 +7381,13 @@ class CreatedSearchTabCapture : public TabStripModelObserver {
 };
 
 class Handler : public content::WebUIMessageHandler, public extensions::ExtensionUninstallDialog::Delegate,
+                public ExtensionEnableFlowDelegate, public views::WidgetObserver,
 #if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
                 public UpgradeObserver, public BuildStateObserver,
 #endif
                 public base::PowerSuspendObserver, public history::HistoryServiceObserver {
  public:
-  ~Handler() override { if (archive_power_observing_) base::PowerMonitor::GetInstance()->RemovePowerSuspendObserver(this); }
+  ~Handler() override { CancelExtensionDialog(); if (archive_power_observing_) base::PowerMonitor::GetInstance()->RemovePowerSuspendObserver(this); }
   void OnResume() override { ResetArchiveGrace(); auto_grace_ = base::TimeTicks::Now(); }
   void OnHistoryDeletions(history::HistoryService*, const history::DeletionInfo& info) override {
     if (!info.IsAllHistory()) return;
@@ -6502,13 +7425,14 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
                       base::BindRepeating(&Handler::OnIslandAutoHideChanged, base::Unretained(this)));
     island_prefs_.Add(std::string(blanc::island_autohide::kStylePref),
                       base::BindRepeating(&Handler::OnIslandAutoHideStyleChanged, base::Unretained(this)));
-    for (const char* pref : {kVerticalTabsTextSizePref, kIslandTabIconsPref, kSearchPriorityResultsPref, kAppIconPref})
+    for (const char* pref : {kVerticalTabsTextSizePref, kSearchPriorityResultsPref, kAppIconPref,
+                             kIslandTabIndicatorsPref})
       island_prefs_.Add(pref, base::BindRepeating(&Handler::OnIslandSettingChanged, base::Unretained(this)));
     island_prefs_.Add(kIslandSiteColorsPref,
                       base::BindRepeating(&Handler::OnSiteColorsChanged, base::Unretained(this)));
     island_prefs_.Add(kIslandSizePref,
                       base::BindRepeating(&Handler::OnIslandSizeChanged, base::Unretained(this)));
-    island_prefs_.Add(kSurfaceStylePref,
+    island_prefs_.Add(blanc::kVisualThemePref,
                       base::BindRepeating(&Handler::OnSurfaceStyleChanged, base::Unretained(this)));
     // Font size restyles open Blanc pages the same way.
     island_prefs_.Add(kDefaultFontSizePref,
@@ -6520,7 +7444,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const bool resting = owner->height <= owner->strip_height;
       owner->strip_height = IslandStripHeight(Profile::FromWebUI(web_ui()));
       if (resting || owner->height < owner->strip_height) owner->height = owner->strip_height;
-      if (owner->view && owner->view->parent()) owner->view->parent()->InvalidateLayout();
+      if (owner->view && BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
     }
     OnIslandSettingChanged();
   }
@@ -6528,24 +7452,27 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (auto* owner = GetOwner(web_ui()->GetWebContents())) owner->SiteColorsChanged();
     OnIslandSettingChanged();
   }
-  // Shipping restyles every open Blanc page in place when Surface style
-  // changes (pages.js RESTYLE_SCRIPT), so a game or a search survives; the
-  // Start Page then repaints its wallpaper for the new palette.
+  // Restyle in place so a game or a search survives. The Start Page also
+  // repaints its wallpaper when the replacement stylesheet loads.
   void OnSurfaceStyleChanged() {
     // Each window's Island handler restyles its host and its tabs once;
     // every other Blanc page's handler leaves it to them.
     auto* owner = GetOwner(web_ui()->GetWebContents());
     if (!owner) return;
-    auto restyle = [](content::WebContents* contents) {
+    auto* prefs = Profile::FromWebUI(web_ui())->GetOriginalProfile()->GetPrefs();
+    const auto visual = base::UTF8ToUTF16(blanc::VisualThemeId(blanc::GetVisualTheme(prefs)));
+    auto restyle = [&visual](content::WebContents* contents) {
       if (!contents) return;
-      contents->GetPrimaryMainFrame()->ForEachRenderFrameHost([](content::RenderFrameHost* frame) {
+      contents->GetPrimaryMainFrame()->ForEachRenderFrameHost([&visual](content::RenderFrameHost* frame) {
         const GURL& url = frame->GetLastCommittedURL();
         if (!frame->IsRenderFrameLive() || !url.SchemeIs(content::kChromeUIScheme) ||
             url.host() != "blanc-prototype" ||
             !content::ChildProcessSecurityPolicy::GetInstance()->HasWebUIBindings(
                 frame->GetProcess()->GetID())) return;
         frame->ExecuteJavaScript(
-            u"(()=>{const links=[...document.querySelectorAll('link[rel=\"stylesheet\"][href^=\"pages.css\"]')];"
+            u"(()=>{const root=document.documentElement;if(!root)return;"
+            u"if(root.dataset.visualTheme!=='" + visual + u"')root.dataset.visualTheme='" + visual + u"';"
+            u"const links=[...document.querySelectorAll('link[rel=\"stylesheet\"][href^=\"pages.css\"]')];"
             u"if(!links.length)return;const next=links[0].cloneNode();next.href='pages.css?restyle='+Date.now();"
             u"next.addEventListener('load',()=>{for(const link of links)link.remove();window.dispatchEvent(new Event('blanc-surface-changed'));},{once:true});"
             u"links[links.length-1].after(next);})()",
@@ -6566,6 +7493,23 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (auto* owner = GetOwner(web_ui()->GetWebContents())) ApplyAutoHide(owner);
     OnIslandSettingChanged();
   }
+#if BUILDFLAG(IS_MAC)
+  void OnJavascriptAllowed() override {
+    auto* contents = web_ui()->GetWebContents();
+    if (!base::FeatureList::IsEnabled(kBlancMacLiquidGlass) || !IsIslandHost() ||
+        web_ui()->GetRenderFrameHost() != contents->GetPrimaryMainFrame())
+      return;
+    auto* owner = GetOwner(contents);
+    owner->glass_changed =
+        base::BindRepeating(&Handler::SendGlassState, weak_factory_.GetWeakPtr());
+    CreateIslandGlass(owner);
+  }
+  void SendGlassState(bool enabled) {
+    if (!IsJavascriptAllowed() || !IsIslandHost()) return;
+    web_ui()->CallJavascriptFunctionUnsafe("blancPrototypeEvent",
+        base::Value("nativeGlass"), base::Value(enabled));
+  }
+#endif
 #if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
   // Only the main Island document publishes the recommendation to its pills.
   bool IsUpdateHost() {
@@ -6641,6 +7585,12 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     thumbnail_requests_.clear();
     thumbnail_warms_.clear();
     if (auto* owner = GetOwner(web_ui()->GetWebContents())) {
+#if BUILDFLAG(IS_MAC)
+      if (owner->glass && web_ui()->GetRenderFrameHost() ==
+                              web_ui()->GetWebContents()->GetPrimaryMainFrame()) {
+        owner->glass.reset();
+      }
+#endif
       owner->hover_card_bounds = gfx::Rect();
       owner->thumbnail_watch.reset();
       owner->thumbnail_watch_tab = -1;
@@ -6656,7 +7606,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     test_calls_.clear();
     largest_test_call_ = 0;
 #endif
-    theme_uninstall_.reset();
+    StopWatchingExtensionReloadPrompt();
+    reload_prompt_.Reset();
+    CancelExtensionDialog();
     extension_menu_runner_.reset();
     extension_menu_adapter_.reset();
     extension_menu_.reset();
@@ -6769,7 +7721,173 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       it->second.watch->Unknown();
   }
 
-  std::unique_ptr<extensions::ExtensionUninstallDialog> theme_uninstall_;
+  // SitePermissionsHelper can show Chromium's reload prompt after loading
+  // icons. The permission change has already completed by then. Track the
+  // actual prompt separately from the bridge reply, including its Mac sheet.
+  base::CallbackListSubscription reload_prompt_shown_;
+  base::OneShotTimer reload_prompt_timeout_;
+  base::ScopedObservation<views::Widget, views::WidgetObserver> reload_prompt_{this};
+  void StopWatchingExtensionReloadPrompt() {
+    reload_prompt_timeout_.Stop();
+    reload_prompt_shown_ = {};
+  }
+  void WatchExtensionReloadPrompt() {
+    StopWatchingExtensionReloadPrompt();
+    // chrome/browser/ui/extensions/reload_page_dialog_controller.h supplies
+    // the Reload button ID regardless of locale or how the dialog is hosted.
+    reload_prompt_shown_ =
+        ui::ElementTracker::GetElementTracker()->AddElementShownInAnyContextCallback(
+            extensions::kReloadPageDialogOkButtonElementId,
+            base::BindRepeating(&Handler::ExtensionReloadPromptShown, weak_factory_.GetWeakPtr()));
+  }
+  void ExtensionReloadPromptShown(ui::TrackedElement* element) {
+    if (!element || !IsJavascriptAllowed() || reload_prompt_.IsObserving()) return;
+    auto* owner = GetOwner(web_ui()->GetWebContents());
+    auto* view = owner && owner->view ? BrowserViewFor(owner) : nullptr;
+    auto* button = element->AsA<views::TrackedElementViews>();
+    auto* widget = button ? button->view()->GetWidget() : nullptr;
+    if (!widget || !view) return;
+    // ui/views/widget/widget.h. A permission change can also prompt other
+    // windows on this origin. Only guard the Island that owns this widget.
+    for (auto* parent = widget->parent(); parent; parent = parent->parent()) {
+      if (parent != view->GetWidget() && parent != owner->view->GetWidget()) continue;
+      StopWatchingExtensionReloadPrompt();
+      reload_prompt_.Observe(widget);
+      web_ui()->CallJavascriptFunctionUnsafe("blancPrototypeEvent",
+          base::Value("extensionReloadPrompt"), base::Value(true));
+      break;
+    }
+  }
+  void OnWidgetDestroying(views::Widget* widget) override {
+    reload_prompt_.Reset();
+    if (IsJavascriptAllowed())
+      web_ui()->CallJavascriptFunctionUnsafe("blancPrototypeEvent",
+          base::Value("extensionReloadPrompt"), base::Value(false));
+  }
+
+  // Both delegates may answer inline. Take the callback exactly once and
+  // unwind the delegate's stack before releasing the dialog or flow.
+  base::OnceCallback<void(bool)> extension_result_;
+  std::unique_ptr<extensions::ExtensionUninstallDialog> extension_uninstall_;
+  std::unique_ptr<ExtensionEnableFlow> extension_enable_;
+
+  void CancelExtensionDialog() {
+    extension_result_.Reset();
+    extension_enable_.reset();
+    extension_uninstall_.reset();
+  }
+  bool ExtensionDialogPending() const {
+    return extension_enable_ || extension_uninstall_ || reload_prompt_.IsObserving() ||
+        (extension_menu_runner_ && extension_menu_runner_->IsRunning());
+  }
+  void ExtensionDialogFinished(bool done) {
+    if (extension_result_)
+      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+          FROM_HERE, base::BindOnce(std::move(extension_result_), done));
+  }
+  void OnExtensionUninstallDialogClosed(bool started, const std::u16string&) override {
+    ExtensionDialogFinished(started);
+  }
+  void ExtensionEnableFlowFinished() override { ExtensionDialogFinished(true); }
+  void ExtensionEnableFlowAborted(bool) override { ExtensionDialogFinished(false); }
+  void ReplyExtensionDialog(std::string request_id, bool done) {
+    CancelExtensionDialog();
+    Reply(request_id, true, base::Value(base::DictValue().Set("done", done)));
+  }
+  void StartExtensionDialog(const std::string& request_id, Profile* profile,
+                            gfx::NativeWindow parent, const extensions::Extension& extension,
+                            bool remove) {
+    extension_result_ = base::BindOnce(&Handler::ReplyExtensionDialog,
+        weak_factory_.GetWeakPtr(), request_id);
+    if (remove) {
+      extension_uninstall_ = extensions::ExtensionUninstallDialog::Create(profile, parent, this);
+      extension_uninstall_->ConfirmUninstall(&extension, extensions::UNINSTALL_REASON_USER_INITIATED,
+          extensions::UNINSTALL_SOURCE_TOOLBAR_CONTEXT_MENU);
+    } else {
+      // chrome/browser/ui/extensions/extension_enable_flow.h
+      extension_enable_ = std::make_unique<ExtensionEnableFlow>(profile, extension.id(), this);
+      extension_enable_->StartForNativeWindow(parent);
+    }
+  }
+
+  void ExtensionListReady(std::string id, int tab_id, std::string navigation,
+                          std::vector<base::DictValue> rows) {
+    base::ListValue items;
+    for (auto& row : rows) items.Append(std::move(row));
+    Reply(id, true, base::Value(base::DictValue().Set("items", std::move(items))
+        .Set("tabId", tab_id).Set("navigation", navigation)));
+  }
+
+  void ListIslandExtensions(const std::string& id, BrowserWindowInterface* browser,
+                             Profile* profile, content::WebContents* tab) {
+    auto* container = BrowserView::GetBrowserViewForBrowser(browser)
+                          ->toolbar()->extensions_container_for_testing();
+    auto* actions = container ? container->GetToolbarViewModel() : nullptr;
+    const auto installed = extensions::ExtensionRegistry::Get(profile)->GenerateInstalledExtensionsSet();
+    const auto active_theme = ThemeServiceFactory::GetForProfile(profile)->GetThemeID();
+    const auto count = std::ranges::count_if(installed, [](const auto& extension) {
+      return IslandExtensionVisible(*extension);
+    });
+    // The navigation entry timestamp changes even for a reload of the same URL.
+    auto* entry = tab ? tab->GetController().GetLastCommittedEntry() : nullptr;
+    const std::string navigation = entry ? base::NumberToString(entry->GetUniqueID()) + "/" +
+        base::NumberToString(entry->GetTimestamp().ToDeltaSinceWindowsEpoch().InMicroseconds()) : "";
+    auto ready = base::BarrierCallback<base::DictValue>(count,
+        base::BindOnce(&Handler::ExtensionListReady, weak_factory_.GetWeakPtr(), id,
+            tab ? sessions::SessionTabHelper::IdForTab(tab).id() : -1, navigation));
+    for (const auto& extension : installed) {
+      if (!IslandExtensionVisible(*extension)) continue;
+      const auto& key = extension->id();
+      const auto location = extension->location();
+      IslandExtensionState state(profile, *extension, tab);
+      // These settings can change in another window without changing any
+      // visible row text. Reuse the access decision already made for this tab.
+      std::string fingerprint = state.private_allowed ? "1" : "0";
+      if (state.site.is_dict()) fingerprint += *state.site.GetDict().FindString("current");
+      auto* action = actions && tab && state.on && !extension->is_theme() &&
+          std::ranges::contains(actions->GetAllActionIds(), key)
+          ? actions->GetActionModelForId(key) : nullptr;
+      auto row = base::DictValue()
+          .Set("id", key).Set("name", extension->name()).Set("on", state.on)
+          .Set("detailFingerprint", std::move(fingerprint))
+          .Set("status", !state.reason.empty() ? "attention" : state.on ? "on" : "off")
+          .Set("reason", NullableString(state.reason)).Set("theme", extension->is_theme())
+          .Set("active", extension->is_theme() && key == active_theme)
+          .Set("runnable", action && action->IsEnabled(tab))
+          .Set("warnPrivateReload", state.on && extensions::Manifest::IsUnpackedLocation(location) &&
+              !profile->GetPrefs()->GetBoolean(prefs::kExtensionsUIDeveloperMode))
+          .Set("source", extensions::Manifest::IsPolicyLocation(location) ? "policy" :
+              extensions::Manifest::IsUnpackedLocation(location) ? "unpacked" :
+              extension->from_webstore() ? "store" : "other")
+          .Set("capabilities", std::move(state.capabilities));
+      if (action) {
+        const auto icon = action->GetIcon(tab, gfx::Size(32, 32));
+        if (icon.IsImage() && !icon.GetImage().IsEmpty()) {
+          row.Set("icon", FaviconDataUrl(icon.GetImage()));
+          ready.Run(std::move(row));
+          continue;
+        }
+      }
+      LoadIslandExtensionIcon(profile, *extension, 32, std::move(row), ready);
+    }
+  }
+
+  void IslandExtensionDetail(const std::string& id, Profile* profile,
+                             const extensions::Extension& extension, IslandExtensionState state) {
+    auto detail = base::DictValue()
+        .Set("version", extension.GetVersionForDisplay())
+        .Set("description", extensions::DescriptionInfo::GetDescription(extension))
+        .Set("warnings", IslandPermissionWarnings(extension)).Set("siteAccess", std::move(state.site))
+        .Set("privateAllowed", state.private_allowed)
+        .Set("capabilities", std::move(state.capabilities));
+    if (extension.from_webstore())
+      detail.Set("storeUrl", "https://chromewebstore.google.com/detail/" + extension.id());
+    LoadIslandExtensionIcon(profile, extension, 128, std::move(detail),
+        base::BindOnce([](base::WeakPtr<Handler> self, std::string request_id, base::DictValue result) {
+          if (self) self->Reply(request_id, true, base::Value(std::move(result)));
+        }, weak_factory_.GetWeakPtr(), id));
+  }
+
   void ExtensionMenuClosed(std::string id) {
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(&Handler::ExtensionMenuResult,
@@ -6784,6 +7902,48 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         GURL("chrome://blanc-prototype/host.html");
   }
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+  // View::Paint includes unlayered children. The compositor normally adds
+  // the other layers (including DotIndicator and sometimes the icon).
+  // Replay those at their button-relative origins without reading the screen.
+  static void PaintButtonLayers(views::View* view, const ui::PaintContext& context,
+                                gfx::Vector2d origin, bool root) {
+    if (!view->GetVisible() || view->size().IsEmpty()) return;
+    if (root || view->layer()) {
+      ui::TransformRecorder recorder(context);
+      gfx::Transform transform;
+      // An unlayered button translates itself relative to its parent.
+      transform.Translate(view->layer() ? origin : -view->GetMirroredPosition().OffsetFromOrigin());
+      recorder.Transform(transform);
+      view->Paint(views::PaintInfo::CreateRootPaintInfo(context, view->size()));
+    }
+    for (views::View* child : view->GetChildrenInZOrder()) {
+      PaintButtonLayers(child, context, origin + child->GetMirroredPosition().OffsetFromOrigin(),
+                        /*root=*/false);
+    }
+  }
+
+  static base::Value ExtensionsButtonState(ExtensionsToolbarButton* button) {
+    if (!button->IsDrawn() || button->size().IsEmpty() || !button->GetColorProvider())
+      return base::Value();
+    SkBitmap bitmap;
+    {
+      const SkColor surface = button->GetColorProvider()->GetColor(ui::kColorSysSurface);
+      ui::CanvasPainter painter(&bitmap, button->size(), 1.0f, surface,
+                                /*is_pixel_canvas=*/false);
+      // This paint starts at the button, outside the widget's damage pass.
+      ui::PaintContext context(painter.context(), ui::PaintContext::CLONE_WITHOUT_INVALIDATION);
+      PaintButtonLayers(button, context, gfx::Vector2d(), /*root=*/true);
+    }  // CanvasPainter rasterizes on destruction.
+    if (bitmap.drawsNothing()) return base::Value();
+    return base::Value(base::DictValue()
+        .Set("attention", button->HasBlancAttention())
+        .Set("accessibleName", base::UTF16ToUTF8(button->GetViewAccessibility().GetCachedName()))
+        .Set("accessibleDescription",
+             base::UTF16ToUTF8(button->GetViewAccessibility().GetCachedDescription()))
+        .Set("tooltip", base::UTF16ToUTF8(button->GetTooltipText()))
+        .Set("image", webui::GetBitmapDataUrl(bitmap)));
+  }
+
   class FocusObservation final : public content::WebContentsObserver {
    public:
     explicit FocusObservation(content::WebContents* contents)
@@ -6815,7 +7975,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       web_ui()->CallJavascriptFunctionUnsafe("blancTestReply", base::Value(external_id),
           base::Value(false), base::Value(error));
     };
-    if (!base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test")) {
+    if (!blanc::BlancTestLaunch()) {
       reject("Preview test hooks require --blanc-test."); return;
     }
     std::string request;
@@ -6991,7 +8151,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const GURL url = tab ? tab->GetLastCommittedURL() : GURL();
       const bool allowed = url.SchemeIs("chrome") &&
           ((url.host() == "blanc-prototype" &&
-            (url.path() == "/pages/newtab.html" || url.path() == "/pages/mahjong.html")) ||
+            (url.path() == "/pages/newtab.html" || url.path() == "/pages/mahjong.html" ||
+             url.path() == "/pages/paint.html")) ||
            url.host() == "newtab" || url.host() == "new-tab-page");
       if (!allowed) { Reply(id, true, base::Value()); return; }
       if (set) {
@@ -7128,6 +8289,21 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         reject("Expected one integer timestamp or no arguments."); return;
       }
       Reply(id, true, base::Value(static_cast<double>(prefs->GetInt64(kPatronCalloutDismissedAtPref))));
+      return;
+    }
+    // Shipping's setBlancmailPromoState and blancmailPromoState hooks
+    // (F35-20/21): [minimized, enabled] sets them, no arguments reads them.
+    if (quiet_method == "blancmailPromoState") {
+      auto* prefs = g_browser_process->local_state();
+      if (quiet_args.size() == 2 && quiet_args[0].is_bool() && quiet_args[1].is_bool()) {
+        BlancmailPromoTestOff() = !quiet_args[1].GetBool();
+        prefs->SetBoolean(kBlancmailPromoMinimizedPref, quiet_args[0].GetBool());
+      } else if (!quiet_args.empty()) {
+        reject("Expected minimized and enabled booleans, or no arguments."); return;
+      }
+      Reply(id, true, base::Value(base::DictValue()
+          .Set("minimized", prefs->GetBoolean(kBlancmailPromoMinimizedPref))
+          .Set("enabled", !BlancmailPromoTestOff())));
       return;
     }
     if (quiet_method == "setLaunchSunrise" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
@@ -7482,6 +8658,240 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (quiet_method == "externalLink" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
       Reply(id, true, base::Value(OpenExternalLink(GURL(quiet_args[0].GetString())))); return;
     }
+    // Where Chromium's download popup and the Island's anchor for it are, in
+    // screen DIPs (patch 0145, IslandPinnedActions): for the Windows and
+    // Linux check, which can't list another process's popups itself.
+    if (quiet_method == "downloadPopupBounds" && quiet_args.empty()) {
+      auto* owner = GetOwner(web_ui()->GetWebContents());
+      auto* browser_view = owner ? BrowserViewFor(owner) : nullptr;
+      const auto rect = [](const gfx::Rect& r) {
+        return base::DictValue().Set("x", r.x()).Set("y", r.y())
+            .Set("width", r.width()).Set("height", r.height());
+      };
+      base::DictValue result;
+      base::ListValue popups;
+      if (browser_view && browser_view->GetWidget()) {
+        result.Set("window", rect(browser_view->GetWidget()->GetWindowBoundsInScreen()));
+        auto* anchor = owner->downloads_anchor.view();
+        if (anchor && anchor->IsDrawn()) result.Set("anchor", rect(anchor->GetBoundsInScreen()));
+        // The popup's parent is the anchor's widget: the browser window, or
+        // the Island's own window on macOS.
+        std::set<views::Widget*> seen;
+        for (views::Widget* root : {browser_view->GetWidget(),
+                                    anchor ? anchor->GetWidget() : nullptr}) {
+          if (!root) continue;
+          for (views::Widget* widget : views::Widget::GetAllOwnedWidgets(root->GetNativeView())) {
+            if (!seen.insert(widget).second || !widget->IsVisible() || !widget->widget_delegate() ||
+                widget->widget_delegate()->internal_name() != "DownloadBubbleDialog")
+              continue;
+            popups.Append(rect(widget->GetWindowBoundsInScreen()));
+          }
+        }
+      }
+      result.Set("popups", std::move(popups));
+      Reply(id, true, base::Value(std::move(result)));
+      return;
+    }
+    // Reading Mode's menu entries for the active tab: the page's right-click
+    // item and the app menu's (Windows and Linux open that menu from the
+    // Island's menu button), and with true, opening it from the right-click
+    // item as a click would.
+    if (quiet_method == "readingModeEntries" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
+      auto* owner = GetOwner(web_ui()->GetWebContents());
+      auto* browser = owner ? owner->browser.get() : nullptr;
+      auto* tab = browser ? browser->GetTabStripModel()->GetActiveWebContents() : nullptr;
+      auto* browser_view = browser ? BrowserView::GetBrowserViewForBrowser(browser) : nullptr;
+      auto* delegate = tab ? ContextMenuDelegate::FromWebContents(tab) : nullptr;
+      if (!delegate || !browser_view || !browser_view->toolbar()) { reject("No active tab."); return; }
+      const auto entry = [](ui::MenuModel* model, int command) {
+        const std::function<std::optional<base::DictValue>(ui::MenuModel*)> find =
+            [&](ui::MenuModel* m) -> std::optional<base::DictValue> {
+          for (size_t i = 0; m && i < m->GetItemCount(); ++i) {
+            if (m->GetCommandIdAt(i) == command)
+              return base::DictValue().Set("label", base::UTF16ToUTF8(m->GetLabelAt(i)))
+                  .Set("enabled", m->IsEnabledAt(i)).Set("visible", m->IsVisibleAt(i));
+            if (auto found = find(m->GetSubmenuModelAt(i))) return found;
+          }
+          return std::nullopt;
+        };
+        auto found = find(model);
+        return found ? base::Value(std::move(*found)) : base::Value();
+      };
+      content::ContextMenuParams params;
+      params.page_url = tab->GetLastCommittedURL();
+      auto menu = delegate->BuildMenu(*tab->GetPrimaryMainFrame(), params);
+      auto* toolbar = browser_view->toolbar();
+      AppMenuModel app_menu(toolbar, browser, toolbar->app_menu_icon_controller(),
+                            AppMenuModel::GetAlertItemForRunningTutorial(browser));
+      app_menu.Init();
+      base::DictValue result;
+      const auto& context = menu->menu_model();
+      const auto context_index = context.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_OPEN_IN_READING_MODE);
+      result.Set("context", context_index
+          ? base::Value(base::DictValue().Set("label", base::UTF16ToUTF8(context.GetLabelAt(*context_index)))
+                .Set("enabled", context.IsEnabledAt(*context_index)).Set("visible", context.IsVisibleAt(*context_index)))
+          : base::Value());
+      result.Set("appMenu", entry(&app_menu, IDC_SHOW_READING_MODE));
+      if (quiet_args[0].GetBool()) {
+        if (!context_index || !context.IsEnabledAt(*context_index)) { reject("No Reading Mode item."); return; }
+        menu->ExecuteCommand(IDC_CONTENT_CONTEXT_OPEN_IN_READING_MODE, 0);
+      }
+      Reply(id, true, base::Value(std::move(result)));
+      return;
+    }
+    // Chromium's extension install dialog in this window: its title, and with
+    // true, Add as a click would. Nothing when no dialog is showing.
+    if (quiet_method == "extensionInstallDialog" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
+      auto* owner = GetOwner(web_ui()->GetWebContents());
+      auto* browser_view = owner ? BrowserViewFor(owner) : nullptr;
+      views::DialogDelegate* dialog = nullptr;
+      views::Widget* dialog_widget = nullptr;
+      bool in_island = false;
+      base::ListValue others;
+      // The browser window's own windows, and on macOS the Island's window's.
+      std::set<views::Widget*> seen;
+      auto* island = owner && owner->view ? owner->view->GetWidget() : nullptr;
+      for (views::Widget* root : {browser_view ? browser_view->GetWidget() : nullptr, island}) {
+        if (!root) continue;
+        for (views::Widget* widget : views::Widget::GetAllOwnedWidgets(root->GetNativeView())) {
+          if (!seen.insert(widget).second || widget == root) continue;
+          auto* delegate = widget->widget_delegate() ? widget->widget_delegate()->AsDialogDelegate() : nullptr;
+          auto* contents = delegate ? delegate->GetContentsView() : nullptr;
+          const std::string name = contents ? std::string(contents->GetClassName()) : widget->GetName();
+          if (widget->IsVisible() && name == "ExtensionInstallDialogView") {
+            dialog = delegate; dialog_widget = widget;
+            in_island = root == island && island != browser_view->GetWidget();
+          }
+          else others.Append(name + (widget->IsVisible() ? "" : " (hidden)") +
+                             (root == island && island != browser_view->GetWidget() ? " in the Island's window" : ""));
+        }
+      }
+      // Nothing when no dialog shows; the window's other visible windows, by
+      // name, so a check can say what showed instead.
+      if (!dialog) {
+        Reply(id, true, others.empty() ? base::Value() : base::Value(base::DictValue().Set("others", std::move(others))));
+        return;
+      }
+      const auto title = base::UTF16ToUTF8(dialog->GetWindowTitle());
+      // Chromium enables Add only after a short delay, so a stray click can't
+      // install anything; Add is pressed only once a person could press it.
+      const bool add_enabled = dialog->IsDialogButtonEnabled(ui::mojom::DialogButton::kOk);
+      if (quiet_args[0].GetBool()) {
+        if (!add_enabled) { reject("Add is not enabled yet."); return; }
+        dialog->AcceptDialog();
+      }
+      const auto box = dialog_widget->GetWindowBoundsInScreen();
+      const auto window = browser_view->GetWidget()->GetWindowBoundsInScreen();
+      Reply(id, true, base::Value(base::DictValue().Set("title", title).Set("inIslandWindow", in_island).Set("addEnabled", add_enabled)
+          .Set("bounds", base::DictValue().Set("x", box.x()).Set("y", box.y()).Set("width", box.width()).Set("height", box.height()))
+          .Set("window", base::DictValue().Set("x", window.x()).Set("y", window.y()).Set("width", window.width()).Set("height", window.height()))));
+      return;
+    }
+    // Only the reload prompt identified by its own Views button, never an
+    // unrelated dialog that happens to have taken focus in this browser.
+    if (quiet_method == "extensionReloadPrompt") {
+      if (quiet_args.size() == 1 && quiet_args[0].is_string() &&
+          quiet_args[0].GetString() == "watching") {
+        Reply(id, true, base::Value(static_cast<bool>(reload_prompt_shown_)));
+        return;
+      }
+      auto* widget = reload_prompt_.GetSource();
+      if (!quiet_args.empty()) {
+        if (quiet_args.size() != 1 || !quiet_args[0].is_string() ||
+            quiet_args[0].GetString() != "cancel") {
+          Reply(id, false, base::Value("Expected cancel."));
+          return;
+        }
+        // ui/views/window/dialog_delegate.h. Use the prompt's own Cancel
+        // action. Closing it can synchronously destroy the observed widget.
+        auto* delegate = widget && widget->IsVisible() && widget->IsActive()
+            ? widget->widget_delegate() : nullptr;
+        auto* dialog = delegate ? delegate->AsDialogDelegate() : nullptr;
+        if (!dialog || !dialog->IsDialogButtonEnabled(ui::mojom::DialogButton::kCancel)) {
+          Reply(id, false, base::Value("No active reload prompt with Cancel enabled."));
+          return;
+        }
+        dialog->CancelDialog();
+        Reply(id, true, base::Value(true));
+        return;
+      }
+      Reply(id, true, widget ? base::Value(base::DictValue()
+          .Set("active", widget->IsActive()).Set("visible", widget->IsVisible()))
+          : base::Value());
+      return;
+    }
+    // Exercise the real terminated registry state without killing a renderer.
+    if (quiet_method == "terminateTestExtension" && quiet_args.size() == 1 &&
+        quiet_args[0].is_string()) {
+      auto* original = Profile::FromWebUI(web_ui())->GetOriginalProfile();
+      const auto& key = quiet_args[0].GetString();
+      auto* registry = extensions::ExtensionRegistry::Get(original);
+      const auto* fixture = registry->enabled_extensions().GetByID(key);
+      if (!fixture || !extensions::Manifest::IsUnpackedLocation(fixture->location()) ||
+          fixture->name() != "Blanc dialog fixture") {
+        Reply(id, false, base::Value("Expected the unpacked dialog fixture."));
+        return;
+      }
+      // extensions/browser/extension_registrar.h
+      extensions::ExtensionRegistrar::Get(original)->TerminateExtension(key);
+      Reply(id, true, base::Value(registry->terminated_extensions().Contains(key)));
+      return;
+    }
+    // An installed extension in this window's profile: its name and whether
+    // it is enabled. Nothing when it isn't installed.
+    if (quiet_method == "extensionInstalled" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      auto* registry = extensions::ExtensionRegistry::Get(Profile::FromWebUI(web_ui())->GetOriginalProfile());
+      const auto* extension = registry->GetInstalledExtension(quiet_args[0].GetString());
+      Reply(id, true, extension ? base::Value(base::DictValue().Set("name", extension->name())
+          .Set("enabled", registry->enabled_extensions().Contains(extension->id()))) : base::Value());
+      return;
+    }
+    // The Island's Extensions button: the color each state's icon is drawn
+    // in, read from the drawn icon itself, so a check can compare it with the
+    // Island's own buttons. That is the commonest color among the stroke's
+    // solid pixels (at least half the most opaque one's alpha): where strokes
+    // cross, a translucent ink adds up, so the most opaque pixel isn't it.
+    // Nothing without a button.
+    if ((quiet_method == "extensionsButtonInk" || quiet_method == "extensionsButtonState") &&
+        quiet_args.empty()) {
+      auto* owner = GetOwner(web_ui()->GetWebContents());
+      auto* browser_view = owner ? BrowserViewFor(owner) : nullptr;
+      auto* container = browser_view && browser_view->toolbar()
+          ? browser_view->toolbar()->extensions_container_for_testing() : nullptr;
+      auto* button = container ? container->GetExtensionsButton() : nullptr;
+      if (!button || !button->GetWidget()) { Reply(id, true, base::Value()); return; }
+      if (quiet_method == "extensionsButtonState") {
+        Reply(id, true, ExtensionsButtonState(button));
+        return;
+      }
+      auto ink = [button](views::Button::ButtonState state) {
+        const SkBitmap bitmap = button->GetImage(state).GetRepresentation(1.0f).GetBitmap();
+        unsigned top = 0;
+        for (int y = 0; y < bitmap.height(); ++y) {
+          for (int x = 0; x < bitmap.width(); ++x)
+            top = std::max(top, SkColorGetA(bitmap.getColor(x, y)));
+        }
+        std::map<SkColor, int> counts;
+        for (int y = 0; y < bitmap.height(); ++y) {
+          for (int x = 0; x < bitmap.width(); ++x) {
+            const SkColor c = bitmap.getColor(x, y);
+            if (top && SkColorGetA(c) * 2 >= top) ++counts[c];
+          }
+        }
+        SkColor best = SK_ColorTRANSPARENT;
+        int most = 0;
+        for (const auto& [color, count] : counts) {
+          if (count > most) { most = count; best = color; }
+        }
+        return base::StringPrintf("#%02X%02X%02X%02X", SkColorGetR(best), SkColorGetG(best),
+                                  SkColorGetB(best), SkColorGetA(best));
+      };
+      Reply(id, true, base::Value(base::DictValue()
+          .Set("normal", ink(views::Button::STATE_NORMAL))
+          .Set("hovered", ink(views::Button::STATE_HOVERED))
+          .Set("inIslandWindow", button->GetWidget() != browser_view->GetWidget())));
+      return;
+    }
     if (quiet_method == "focusedWindowTitle" && quiet_args.empty()) {
       auto* browser = GlobalBrowserCollection::GetInstance()->GetActiveBrowser();
       auto* page = browser ? browser->GetTabStripModel()->GetActiveWebContents() : nullptr;
@@ -7491,6 +8901,32 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // Blanc would have handed off, and a clean slate between checks.
     if (quiet_method == "setProtectedMediaBlancInstalled" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
       TestElectronBlancInstalled() = quiet_args[0].GetBool(); Reply(id, true, base::Value(true)); return;
+    }
+    if (quiet_method == "setPlayerInstallTest" && quiet_args.size() == 1 && quiet_args[0].is_dict()) {
+      const bool set = blanc::player::SetPlayerInstallTest(quiet_args[0].GetDict(), base::BindRepeating([] {
+        TestBlancPlayerInstalled() = true;
+      }));
+      RefreshAllOwners();
+      Reply(id, true, base::Value(set));
+      return;
+    }
+    if (quiet_method == "playerInstallStatus" && quiet_args.empty()) {
+      auto status = blanc::player::PlayerInstallStatusForTest();
+      status.Set("installed", BlancPlayerAvailable());
+      status.Set("supported", blanc::player::PlayerInstallSupported());
+      Reply(id, true, base::Value(std::move(status)));
+      return;
+    }
+    if (quiet_method == "startPlayerInstall" && quiet_args.empty()) {
+      const bool supported = blanc::player::PlayerInstallSupported();
+      if (supported) blanc::player::StartPlayerInstall(base::BindOnce([](bool) { RefreshAllOwners(); }));
+      Reply(id, true, base::Value(supported));
+      return;
+    }
+    if (quiet_method == "cancelPlayerInstall" && quiet_args.empty()) {
+      blanc::player::CancelPlayerInstall();
+      Reply(id, true, base::Value(true));
+      return;
     }
     if (quiet_method == "setProtectedMediaPlayerInstalled" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
       TestBlancPlayerInstalled() = quiet_args[0].GetBool(); RefreshAllOwners(); Reply(id, true, base::Value(true)); return;
@@ -7539,6 +8975,23 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       if (command) for (const auto& arg : *command) list.Append(arg);
       Reply(id, true, command ? base::Value(std::move(list)) : base::Value()); return;
     }
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_MAC)
+    if (quiet_method == "checkPlayerAppSignature" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      auto* check = &blanc::player::CheckPlayerAppSignature;
+#else
+    if (quiet_method == "checkPlayerInstallerSignature" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      auto* check = &blanc::player::CheckPlayerInstallerSignature;
+#endif
+      base::ThreadPool::PostTaskAndReplyWithResult(
+          FROM_HERE, {base::MayBlock()},
+          base::BindOnce(check, base::FilePath::FromUTF8Unsafe(quiet_args[0].GetString())),
+          base::BindOnce([](base::WeakPtr<Handler> self, std::string id, bool valid) {
+            if (self) self->Reply(id, true, base::Value(valid));
+          }, weak_factory_.GetWeakPtr(), id));
+      return;
+    }
+#endif
     if (quiet_method == "blancPlayerLocation" && quiet_args.empty()) {
       auto location = blanc::player::BlancPlayerLocationForTest();
       Reply(id, true, location ? base::Value(*location) : base::Value()); return;
@@ -7741,14 +9194,14 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // independently confirm where the menu actually opened.
     if (quiet_method == "linuxFrameGeometry" && quiet_args.empty()) {
       auto* owner = GetOwner(web_ui()->GetWebContents());
-      if (!owner->view || !owner->view->parent()) { reject("Island unavailable"); return; }
+      if (!owner->view || !BrowserViewFor(owner)) { reject("Island unavailable"); return; }
       const auto rect = [](const views::View* view) {
         const auto b = view->GetBoundsInScreen();
         return base::DictValue().Set("x", b.x()).Set("y", b.y())
             .Set("width", b.width()).Set("height", b.height());
       };
       auto geometry = base::DictValue().Set("strip", rect(owner->view))
-          .Set("client", rect(owner->view->parent()));
+          .Set("client", rect(BrowserViewFor(owner)));
       if (owner->main_menu && owner->main_menu->IsShowing()) {
         auto* submenu = owner->main_menu->root_menu_item()->GetSubmenu();
         if (submenu && submenu->IsDrawn()) geometry.Set("menu", rect(submenu));
@@ -8179,7 +9632,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         state.Set("visible", view->GetVisible());
         state.Set("url", view->GetWebContents()->GetVisibleURL().spec());
         state.Set("focused", view->HasFocus());
-        state.Set("above", view->parent()->GetIndexOf(view) > view->parent()->GetIndexOf(owner->view.get()));
+        state.Set("above", view->parent() == IslandHolder(owner) &&
+            view->parent()->GetIndexOf(view) > view->parent()->GetIndexOf(owner->view.get()));
         state.Set("bounds", base::DictValue().Set("x", b.x()).Set("y", b.y()).Set("width", b.width()).Set("height", b.height()));
       }
       Reply(id, true, base::Value(std::move(state)));
@@ -8267,6 +9721,15 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // F59: one key of a Ctrl+Tab gesture, posted to this app's own event
     // queue for this window, so the real key path runs (the Select Next Tab
     // command and the Control-release watcher). Nothing leaves the process.
+    // Blanc's key layer (blanc_shortcuts.h): the running platform's key for
+    // a shortcut id, posted to this window as the OS would deliver it.
+    if (message[1].GetString() == "postShortcutKey" && message[2].GetList().size() == 1 &&
+        message[2].GetList()[0].is_string()) {
+      auto* window = GetOwner(web_ui()->GetWebContents())->browser->GetWindow();
+      Reply(id, true, base::Value(blanc::PostShortcutKeyForTesting(
+          window->GetNativeWindow(), message[2].GetList()[0].GetString())));
+      return;
+    }
     if (message[1].GetString() == "postTabSwitchKey" && message[2].GetList().size() == 1 &&
         message[2].GetList()[0].is_string()) {
       auto* window = GetOwner(web_ui()->GetWebContents())->browser->GetWindow();
@@ -8344,6 +9807,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         return;
       }
       auto state = AutoHideState(owner);
+#if BUILDFLAG(IS_MAC)
+      state.Set("extensionPopupHasReturnTab", !!owner->extension_popup_return_tab);
+#endif
       auto* browser_view = BrowserViewFor(owner);
       if (auto* extensions = browser_view && browser_view->toolbar()
               ? browser_view->toolbar()->extensions_container_for_testing() : nullptr) {
@@ -8514,7 +9980,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         message[2].GetList()[0].is_int()) {
       auto* owner = GetOwner(web_ui()->GetWebContents());
       auto* bv = owner ? BrowserViewFor(owner) : nullptr;
-      views::View* parent = owner && owner->view ? owner->view->parent() : nullptr;
+      views::View* parent = owner && owner->view ? BrowserViewFor(owner) : nullptr;
       views::View* page = bv ? bv->multi_contents_view() : nullptr;
       if (!parent || !page) { reject("Window view tree unavailable."); return; }
       auto* model = owner->browser->GetTabStripModel();
@@ -8526,7 +9992,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       parent->ReorderChildView(page, parent->children().size());
       Reply(id, true, base::Value(base::DictValue()
           .Set("paneIndex", static_cast<int>(parent->GetIndexOf(page).value()))
-          .Set("pillIndex", static_cast<int>(parent->GetIndexOf(owner->view).value()))));
+          .Set("pillIndex", IslandStackIndex(parent, owner->view))
+          .Set("islandWindow", owner->view->GetWidget() != parent->GetWidget())));
       return;
     }
     // Stacking is independent of visibility: a hidden floating pill stays
@@ -8534,13 +10001,12 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (message[1].GetString() == "islandAbovePages" && message[2].GetList().empty()) {
       auto* owner = GetOwner(web_ui()->GetWebContents());
       auto* browser_view = owner ? BrowserViewFor(owner) : nullptr;
-      views::View* parent = owner && owner->view ? owner->view->parent() : nullptr;
+      views::View* parent = owner && owner->view ? BrowserViewFor(owner) : nullptr;
       views::View* page = browser_view ? browser_view->multi_contents_view() : nullptr;
       if (!parent || !page) { reject("Window view tree unavailable."); return; }
       while (page->parent() && page->parent() != parent) page = page->parent();
       const auto page_index = parent->GetIndexOf(page);
-      const auto island_index = parent->GetIndexOf(owner->view);
-      Reply(id, true, base::Value(page_index && island_index && *page_index < *island_index));
+      Reply(id, true, base::Value(page_index && static_cast<int>(*page_index) < IslandStackIndex(parent, owner->view)));
       return;
     }
     // Read-only: whether a click at (x, y) in the Island document would reach
@@ -8548,14 +10014,11 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (message[1].GetString() == "hitTarget" && message[2].GetList().size() == 2 &&
         message[2].GetList()[0].is_int() && message[2].GetList()[1].is_int()) {
       auto* owner = GetOwner(web_ui()->GetWebContents());
-      views::View* parent = owner && owner->view ? owner->view->parent() : nullptr;
+      views::View* parent = owner && owner->view ? BrowserViewFor(owner) : nullptr;
       if (!parent) { reject("The Island view has no parent."); return; }
-      const gfx::Point point(owner->view->x() + message[2].GetList()[0].GetInt(),
-                             owner->view->y() + message[2].GetList()[1].GetInt());
-      bool island = false;
-      for (views::View* hit = parent->GetEventHandlerForPoint(point); hit; hit = hit->parent())
-        island = island || hit == owner->view;
-      Reply(id, true, base::Value(island ? "island" : "other"));
+      gfx::Point point(message[2].GetList()[0].GetInt(), message[2].GetList()[1].GetInt());
+      views::View::ConvertPointToScreen(owner->view, &point);
+      Reply(id, true, base::Value(IslandTakesClick(parent, owner->view, point) ? "island" : "other"));
       return;
     }
     // Read-only: each tab's DevTools target id, so the harness can tell
@@ -8639,6 +10102,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // unsupported shipping hooks must be implemented explicitly, never faked.
     static constexpr std::string_view methods[] = {
         "snapshot", "createTab", "closeTab", "switchTab", "navigate",
+        "extensionContextMenu", "setExtensionSiteAccess", "setExtensionPrivate",
         "togglePinned", "reopenClosedTab", "previewPageCommand", "duplicateTab",
         "quietDelay", "quietState", "sessionWindows", "importDebug", "importSources", "importOpenSource", "importProject", "importSelection", "importSuggest", "importApply", "importCancel", "importDiscard", "importArcRead", "importArcApply", "importArcCancel"};
     if (!std::ranges::contains(methods, method)) {
@@ -9360,7 +10824,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     auto* service = SessionServiceFactory::GetForProfile(browser->GetProfile());
     if (!service) { SplitCloseSaved(id, cancelled, false); return; }
     // Run after unload callbacks unwind, capturing only actual surviving tabs.
-    service->ResetFromCurrentBrowsers();
+    service->ResetFromCurrentBrowsers(kBlancSessionReset);
     service->SaveAndFlushSession(base::BindOnce(&Handler::SplitSessionSaved,
         weak_factory_.GetWeakPtr(), id, cancelled));
   }
@@ -9406,7 +10870,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (!session) { ClosedHistorySaved(id, false); return; }
     history_saves_[id] = SessionRepair(profile.get())->generation;
     auto state = ClosedSessionState(profile.get());
-    session->ResetFromCurrentBrowsers();
+    session->ResetFromCurrentBrowsers(kBlancSessionReset);
     session->SaveAndFlushSession(base::BindOnce(&Handler::ClosedSessionRetried,
         weak_factory_.GetWeakPtr(), id, profile, std::move(state)));
   }
@@ -9674,7 +11138,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // A successful flush of an existing stream does not establish that a new
     // window is tracked. Rebuild from the current native browser collection so
     // acknowledgement covers its window, tabs, groups and split metadata too.
-    service->ResetFromCurrentBrowsers();
+    service->ResetFromCurrentBrowsers(kBlancSessionReset);
     owner->initial_window_save_started = true;
     service->SaveAndFlushSession(base::BindOnce(&Handler::InitialWindowSessionSaved,
         weak_factory_.GetWeakPtr(), browser->GetWeakPtr(), std::move(*capture)));
@@ -10577,6 +12041,31 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       return;
     }
 #endif
+    if (method == "firstLaunchImport" && args.empty()) {
+      // Every regular window gets an Island. Only one probes the source.
+      static bool checked = false;
+      // Skip even the filesystem/process probe on an ineligible launch.
+      if (checked || !profile->IsRegularProfile() ||
+          !blanc::browser_api::ShouldProbeImportSource(ReplacementImportEnabled(), ReadImportLaunchState())) {
+        reply(true, base::Value(false));
+        return;
+      }
+      checked = true;
+      ProbeImportSource(base::BindOnce([](base::WeakPtr<Handler> self, std::string id,
+                                          ImportSourceState source) {
+        using Action = blanc::browser_api::ImportLaunchAction;
+        auto action = blanc::browser_api::DecideFirstLaunchImport(
+            ReplacementImportEnabled(), ReadImportLaunchState(), !source.path.empty(), source.running);
+        if (action == Action::kRecordNoSource) SetImportLaunchState("no-source");
+        const bool show = action == Action::kStart || action == Action::kAskToQuit;
+        if (show) {
+          SetImportLaunchState("pending");
+          PendingImportAction() = action;
+        }
+        if (self) self->Reply(id, true, base::Value(show));
+      }, weak_factory_.GetWeakPtr(), id));
+      return;
+    }
     if (base::StartsWith(method, "import")) {
       if (!tab_importer_) tab_importer_ = std::make_unique<TabImporter>(browser);
       tab_importer_->Handle(method, args, base::BindOnce([](base::WeakPtr<Handler> self, std::string id, base::Value result) {
@@ -10675,7 +12164,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // so the button stays marked open meanwhile.
     if (method == "openMainMenu" && args.size() == 2 && args[0].is_int() && args[1].is_int()) {
       auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
-      auto* island = browser_view ? browser_view->GetViewByID(kIslandViewId) : nullptr;
+      auto* island = browser_view ? IslandViewIn(browser_view) : nullptr;
       auto* toolbar = browser_view ? browser_view->toolbar() : nullptr;
       if (!island || !toolbar) { reply(true, base::Value(false)); return; }
       if (owner->main_menu && owner->main_menu->IsShowing()) {
@@ -10848,6 +12337,12 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     }
     if (method == "protectedMediaDismiss" && args.empty()) {
       DismissProtectedMedia(browser); reply(true, base::Value(true)); return;
+    }
+    if (method == "protectedMediaInstall" && args.empty()) {
+      reply(true, base::Value(InstallProtectedMedia(browser))); return;
+    }
+    if (method == "protectedMediaCancelInstall" && args.empty()) {
+      reply(true, base::Value(CancelProtectedMediaInstall(browser))); return;
     }
     if (method == "protectedMediaOpen" && args.empty()) {
       reply(true, base::Value(OpenProtectedMedia(browser, /*always=*/false))); return;
@@ -11582,6 +13077,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     }
     // Keyboard focus moves between the two pages without ending the Glance.
     if (method == "focusGlancePane" && args.size() == 1 && args[0].is_int()) {
+      ActivateBrowserWindow(owner);
       if (owner->overlay_glance >= 0) {
         auto* target = TabById(model, args[0].GetInt());
         if (target && args[0].GetInt() == owner->overlay_glance) { target->Focus(); reply(true, base::Value(true)); return; }
@@ -11913,31 +13409,115 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           &tracker_);
       return;
     }
-    if ((method == "applyTheme" || method == "removeTheme") && args.size() == 1 && args[0].is_string()) {
-      const auto installed = extensions::ExtensionRegistry::Get(profile)->GenerateInstalledExtensionsSet();
-      const auto* theme = installed.GetByID(args[0].GetString());
-      if (profile->IsOffTheRecord() || !theme || !theme->is_theme() ||
-          !contents->GetPrimaryMainFrame()->ConsumeTransientUserActivation()) {
-        reply(false, base::Value("Select an installed theme in a regular window."));
+    if (method == "extensionsList" || method == "extensionDetail" ||
+        method == "setExtensionEnabled" || method == "fixExtension" ||
+        method == "setExtensionPrivate" || method == "setExtensionSiteAccess" ||
+        method == "removeExtension" || method == "applyTheme" || method == "removeTheme") {
+      auto* original = profile->GetOriginalProfile();
+      auto* tab = model->GetActiveWebContents();
+      auto* frame = contents->GetPrimaryMainFrame();
+      if (web_ui()->GetRenderFrameHost() != frame) {
+        reply(false, base::Value("Open Extensions from the Island."));
+        return;
+      }
+      if (method == "extensionsList" && args.empty()) {
+        ListIslandExtensions(id, browser, original, tab);
+        return;
+      }
+      const bool detail = method == "extensionDetail";
+      const bool access = method == "setExtensionSiteAccess";
+      const bool toggle = method == "setExtensionEnabled" || method == "setExtensionPrivate";
+      const bool theme = method == "removeTheme" || method == "applyTheme";
+      const bool remove = method == "removeExtension" || method == "removeTheme";
+      if (method == "extensionsList" || args.size() != (access ? 4u : detail || toggle ? 2u : 1u) ||
+          !args[0].is_string() || !ValidIslandExtensionId(args[0].GetString()) ||
+          (toggle && !args[1].is_bool()) || (detail && !args[1].is_int()) ||
+          (access && (!args[1].is_string() || !args[2].is_int() || !args[3].is_string()))) {
+        reply(false, base::Value("Select an installed extension."));
+        return;
+      }
+      if ((detail || access) && (!tab || sessions::SessionTabHelper::IdForTab(tab).id() !=
+          args[access ? 2 : 1].GetInt())) {
+        reply(false, base::Value("Select the extension again on the active tab."));
+        return;
+      }
+      if (!detail && (ExtensionDialogPending() || !frame->ConsumeTransientUserActivation())) {
+        reply(false, base::Value("Select the extension again."));
+        return;
+      }
+      const std::string key = args[0].GetString();
+      auto* registry = extensions::ExtensionRegistry::Get(original);
+      scoped_refptr<const extensions::Extension> extension = registry->GetInstalledExtension(key);
+      if (!extension || !IslandExtensionVisible(*extension) || (!detail && theme != extension->is_theme())) {
+        reply(false, base::Value("This extension is no longer installed."));
+        return;
+      }
+      IslandExtensionState state(original, *extension, tab);
+      if (detail) {
+        IslandExtensionDetail(id, original, *extension, std::move(state));
+        return;
+      }
+      const std::string capability = remove ? "canRemove" : access ? "canChangeSiteAccess" :
+          method == "setExtensionPrivate" ? "canAllowPrivate" : "canToggle";
+      if (!state.capabilities.FindBool(capability).value_or(false)) {
+        reply(false, base::Value(*state.capabilities.FindString(capability + "Reason")));
+        return;
+      }
+      if (remove) {
+        StartExtensionDialog(id, original, browser->GetWindow()->GetNativeWindow(), *extension, true);
         return;
       }
       if (method == "applyTheme") {
-        auto* service = ThemeServiceFactory::GetForProfile(profile);
-        if (service->UsingPolicyTheme()) {
-          reply(false, base::Value("Your organization manages this theme."));
+        auto* service = ThemeServiceFactory::GetForProfile(original);
+        if (registry->disabled_extensions().Contains(key)) service->RevertToExtensionTheme(key);
+        else service->SetTheme(extension.get());
+      } else if (access) {
+        const auto weak_self = weak_factory_.GetWeakPtr();
+        WatchExtensionReloadPrompt();
+        const bool changed = ChangeIslandSiteAccess(original, *extension, tab, state.site,
+                                                    args[1].GetString(), args[3].GetString());
+        if (!weak_self) return;
+        if (!changed) {
+          StopWatchingExtensionReloadPrompt();
+          reply(false, base::Value("Choose site access again on the active page."));
           return;
         }
-        if (extensions::ExtensionRegistry::Get(profile)->disabled_extensions().Contains(theme->id()))
-          service->RevertToExtensionTheme(theme->id());
-        else service->SetTheme(theme);
+        // Allow time for icon loading. A prompt already shown has its own
+        // widget observation and stays guarded until the user dismisses it.
+        if (reload_prompt_shown_) {
+          reload_prompt_timeout_.Start(FROM_HERE, base::Seconds(2),
+              base::BindOnce(&Handler::StopWatchingExtensionReloadPrompt, weak_self));
+        }
+      } else if (method == "setExtensionPrivate") {
+        // chrome/browser/extensions/extension_util.h
+        extensions::util::SetIsIncognitoEnabled(key, original, args[1].GetBool());
+      } else {
+        const bool crashed = state.reason == "crashed";
+        if (method == "fixExtension" && (state.on || (!crashed && state.reason != "permissions"))) {
+          reply(false, base::Value("See this extension in Chrome."));
+          return;
+        }
+        const bool enable = method == "fixExtension" || args[1].GetBool();
+        if (enable && crashed) {
+          // Terminated extensions are already enabled in prefs. The canToggle
+          // check above includes UserMayLoad for this reload.
+          // extensions/browser/extension_registrar.h
+          extensions::ExtensionRegistrar::Get(original)->ReloadExtension(key);
+        } else if (enable && !state.on) {
+          StartExtensionDialog(id, original, browser->GetWindow()->GetNativeWindow(), *extension, false);
+          return;
+        } else if (!enable && (state.on || crashed)) {
+          if (crashed && extensions::ExtensionSystem::Get(original)->management_policy()
+                             ->MustRemainEnabled(extension.get(), nullptr)) {
+            reply(false, base::Value("Your organization manages this setting."));
+            return;
+          }
+          // extensions/browser/extension_registrar.h
+          extensions::ExtensionRegistrar::Get(original)->DisableExtension(
+              key, {extensions::disable_reason::DISABLE_USER_ACTION});
+        }
       }
-      else {
-        theme_uninstall_ = extensions::ExtensionUninstallDialog::Create(profile,
-            browser->GetWindow()->GetNativeWindow(), this);
-        theme_uninstall_->ConfirmUninstall(theme, extensions::UNINSTALL_REASON_USER_INITIATED,
-            extensions::UNINSTALL_SOURCE_TOOLBAR_CONTEXT_MENU);
-      }
-      reply(true, base::Value());
+      reply(true, base::Value(base::DictValue().Set("done", true)));
       return;
     }
     if (method == "extensions" && args.empty()) {
@@ -11976,11 +13556,44 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if ((method == "extensionAction" || method == "extensionContextMenu") && args.size() == 2 &&
         args[0].is_string() && args[1].is_int()) {
       auto* active = model->GetActiveWebContents();
-      if (!active || sessions::SessionTabHelper::IdForTab(active).id() != args[1].GetInt() ||
+      auto* original = profile->GetOriginalProfile();
+      auto* registry = extensions::ExtensionRegistry::Get(original);
+      const auto* installed = registry->GetInstalledExtension(args[0].GetString());
+      if (web_ui()->GetRenderFrameHost() != contents->GetPrimaryMainFrame() ||
+          !ValidIslandExtensionId(args[0].GetString()) || !installed || installed->is_theme() ||
+          !IslandExtensionVisible(*installed) || ExtensionDialogPending() ||
+          !active || sessions::SessionTabHelper::IdForTab(active).id() != args[1].GetInt() ||
           !contents->GetPrimaryMainFrame()->ConsumeTransientUserActivation()) {
         reply(false, base::Value("Select the extension again on the active tab."));
         return;
       }
+      if (!registry->enabled_extensions().Contains(installed->id())) {
+        reply(false, base::Value("Turn the extension on first."));
+        return;
+      }
+      if (!extensions::ExtensionSystem::Get(original)->management_policy()->UserMayLoad(installed)) {
+        reply(false, base::Value("Your organization manages this setting."));
+        return;
+      }
+#if BUILDFLAG(IS_MAC)
+      const auto weak_owner = owner->GetWeakPtr();
+      const auto weak_tab = active->GetWeakPtr();
+      if (method == "extensionAction") {
+        // close(false) and the two frames in extensions.js expose the anchor
+        // but leave the Island WebView focused. Give Views the page to restore
+        // before the popup takes the keyboard, including with a glass window.
+        ActivateBrowserWindow(owner);
+        if (weak_owner && weak_tab && WindowActive(owner) &&
+            model->GetActiveWebContents() == active)
+          active->Focus();
+        // Focus can run observers. Resolve the action only after the handoff.
+        if (!weak_owner) return;
+        if (!weak_tab || model->GetActiveWebContents() != active) {
+          reply(false, base::Value("Select the extension again on the active tab."));
+          return;
+        }
+      }
+#endif
       auto* container = BrowserView::GetBrowserViewForBrowser(browser)
                             ->toolbar()->extensions_container_for_testing();
       auto* action = container ? container->GetToolbarViewModel()
@@ -11998,10 +13611,11 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           reply(false, base::Value("An extension menu is already open."));
           return;
         }
-        const auto* extension = extensions::ExtensionRegistry::Get(profile)
-            ->enabled_extensions().GetByID(args[0].GetString());
+        auto* menu_registry = extensions::ExtensionRegistry::Get(profile);
+        const auto* extension = menu_registry->enabled_extensions().GetByID(args[0].GetString());
         if (!extension) {
-          reply(false, base::Value("This extension is no longer installed."));
+          reply(false, base::Value(menu_registry->GetInstalledExtension(args[0].GetString())
+              ? "Turn the extension on first." : "This extension is no longer installed."));
           return;
         }
         extension_menu_runner_.reset();
@@ -12023,7 +13637,17 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       reply(true, base::Value());
       // Use Chromium's user-action path: activeTab grants, onClicked, popup,
       // side-panel behavior and permissions remain owned by Chromium.
+#if BUILDFLAG(IS_MAC)
+      const bool popup_was_open = weak_owner && weak_owner->extension_popup;
+#endif
       action->ExecuteUserAction(ToolbarActionViewModel::InvocationSource::kMenuEntry);
+#if BUILDFLAG(IS_MAC)
+      // ExtensionActionDelegateDesktop sets the popup owner synchronously,
+      // even when the bubble waits for layout. Leave an existing popup's
+      // focus destination alone.
+      if (!popup_was_open && weak_owner && weak_owner->extension_popup)
+        weak_owner->extension_popup_return_tab = weak_tab;
+#endif
       return;
     }
     // Rail hover previews (fork): a tab's picture for the card, the one tab
@@ -12140,6 +13764,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const SkColor color = SkColorSetA(rgb, SK_AlphaOPAQUE);
       const bool changed = owner->band_color != color;
       owner->band_color = color;
+#if BUILDFLAG(IS_MAC)
+      if (changed && owner->band_under.view() && BrowserViewFor(owner))
+        BrowserViewFor(owner)->InvalidateLayout();
+#endif
       // Restyle the infobars showing now; new ones read the color as they theme.
       // Each bar directly: on Windows the color arrives after the bars theme,
       // and Widget::ThemeChanged() didn't reach them again (2026-11-21).
@@ -12153,10 +13781,33 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       reply(true, base::Value(true));
       return;
     }
+#if BUILDFLAG(IS_MAC)
+    if (method == "glassSurfaces" && owner->glass && args.size() == 3 &&
+        args[0].is_list() && args[1].is_int() && args[2].is_bool() &&
+        web_ui()->GetRenderFrameHost() == contents->GetPrimaryMainFrame()) {
+      const double zoom = blink::ZoomLevelToZoomFactor(
+          content::HostZoomMap::GetZoomLevel(contents));
+      gfx::Point origin;
+      views::View::ConvertPointToWidget(owner->view, &origin);
+      owner->glass->SetSurfaces(args[0].GetList(), args[1].GetInt(),
+                                args[2].GetBool(), zoom,
+                                origin.OffsetFromOrigin());
+      reply(true, base::Value());
+      return;
+    }
+#endif
     if (method == "pillBounds" && args.size() == 4 &&
         std::ranges::all_of(args, [](const auto& v) { return v.is_int(); })) {
       owner->pill_bounds = gfx::Rect(args[0].GetInt(), args[1].GetInt(),
           std::max(0, args[2].GetInt()), std::max(0, args[3].GetInt()));
+      reply(true, base::Value());
+      return;
+    }
+    if (method == "downloadsButtonBounds" && args.size() == 4 &&
+        std::ranges::all_of(args, [](const auto& v) { return v.is_int(); })) {
+      owner->downloads_button_bounds = gfx::Rect(args[0].GetInt(), args[1].GetInt(),
+          std::max(0, args[2].GetInt()), std::max(0, args[3].GetInt()));
+      if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
       reply(true, base::Value());
       return;
     }
@@ -12177,7 +13828,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           std::max(0, args[2].GetInt()), std::max(0, args[3].GetInt()));
       owner->interactive_bounds = gfx::Rect(args[4].GetInt(), args[5].GetInt(),
           std::max(0, args[6].GetInt()), std::max(0, args[7].GetInt()));
-      if (owner->view->parent()) owner->view->parent()->InvalidateLayout();
+      if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
       reply(true, base::Value());
       return;
     }
@@ -12219,7 +13870,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         return;
       }
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
-      if (base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test")) {
+      if (blanc::BlancTestLaunch()) {
         if (InviteMailAppForTest()) {
           InviteHandoffsForTest().Append(args[0].GetString());
           reply(true, base::Value("mail"));
@@ -12246,7 +13897,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           ? gfx::Rect(args[1].GetInt(), args[2].GetInt(), std::max(0, args[3].GetInt()), std::max(0, args[4].GetInt()))
           : gfx::Rect();
       owner->float_bounds = args[0].GetBool() ? owner->float_frame : gfx::Rect();
-      if (owner->view->parent()) owner->view->parent()->InvalidateLayout();
+      if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
       reply(true, base::Value());
       return;
     }
@@ -12283,6 +13934,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       return;
     }
     if (method == "focusIsland" && args.empty()) {
+      ActivateIslandWindow(owner);
       owner->view->GetWebContents()->Focus();
       reply(true, base::Value()); return;
     }
@@ -12301,6 +13953,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (method == "focusPage" && args.empty()) {
       // Escape and outside clicks hand focus back to the page, as Electron's
       // hideOverlay does, instead of parking it in the hidden overlay.
+      ActivateBrowserWindow(owner);
       if (auto* active = model->GetActiveWebContents()) active->Focus();
       reply(true, base::Value());
       return;
@@ -12308,7 +13961,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (method == "rail" && args.size() == 2 && args[0].is_bool() && args[1].is_int()) {
       owner->vertical = args[0].GetBool();
       owner->rail_width = std::clamp(args[1].GetInt(), 200, 360);
-      if (owner->view->parent()) owner->view->parent()->InvalidateLayout();
+      if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
       reply(true, base::Value(owner->rail_width)); return;
     }
     // The permission prompt frame's Allow or Block (host.js, F13).
@@ -12323,9 +13976,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       // A surface takes focus; room for a tip under the strip (false) does not.
       const bool surface = args.size() == 1 || args[1].GetBool();
       owner->height = std::clamp(args[0].GetInt(), owner->strip_height, 10000);
-      if (owner->view->parent()) owner->view->parent()->InvalidateLayout();
+      if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
       if (owner->height > owner->strip_height && surface) AutoHideSurfaceOpened(owner);
       if (owner->height > owner->strip_height && surface) {
+        ActivateIslandWindow(owner);
         owner->view->RequestFocus();
         contents->Focus();
       }
@@ -12342,13 +13996,14 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       // createTab(null) does; other callers always get a new tab.
       const bool reuse = args.size() == 3 && args[2].GetBool();
       if (!url.SchemeIsHTTPOrHTTPS() && !url.IsAboutBlank() && url != GURL("chrome://newtab/") &&
-          url != GURL("chrome://extensions/") &&
+          url != GURL("chrome://extensions/") && !IsExtensionSettingsRoute(args[0].GetString()) &&
           url != GURL("chrome://settings/") &&
           url != GURL("chrome://downloads/") &&
           url != GURL("chrome://bookmarks/") &&
           url != GURL("chrome://history/") &&
-          // Mahjong is an ordinary tab, with or without a deal in its query.
-          !(url.SchemeIs("chrome") && url.host() == "blanc-prototype" && url.path() == "/pages/mahjong.html")) {
+          // Mahjong and Blanc Canvas are ordinary tabs, with or without query params.
+          !(url.SchemeIs("chrome") && url.host() == "blanc-prototype" &&
+            (url.path() == "/pages/mahjong.html" || url.path() == "/pages/paint.html"))) {
         reply(false, base::Value("Unsupported prototype destination."));
         return;
       }
@@ -12658,7 +14313,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
                 for (int i = range.start(); i < static_cast<int>(range.end()); ++i)
                   SetGroupPinned(model->GetWebContentsAt(i), false);
                 if (model->IsTabPinned(at) != enable)
-                  model->ExecuteContextMenuCommand(at, TabStripModel::CommandTogglePinned);
+                  IslandTabCommand(owner, model, at, TabStripModel::CommandTogglePinned);
               }
             } else SetPinnedTab(model, at, enable);
           } else if (page->IsAudioMuted() != enable) SiteMuteTab::Get(page)->ToggleTab();
@@ -12691,6 +14346,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           target = FindGroup(model, args[2].GetString());
           if (!target) { reply(true, base::Value(false)); return; }
         }
+        KeepGroupFolds folds(model);
         std::vector<int> indices;
         for (auto* page : pages) indices.push_back(model->GetIndexOfWebContents(page));
         if (action == "group-none") RemovePinnedGroup(model, indices);
@@ -13014,7 +14670,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           const bool logical_pin = GroupPinned(tab);
           for (int i = range.start(); i < static_cast<int>(range.end()); ++i)
             SetGroupPinned(model->GetWebContentsAt(i), false);
-          if (!logical_pin) model->ExecuteContextMenuCommand(index, TabStripModel::CommandTogglePinned);
+          if (!logical_pin) IslandTabCommand(owner, model, index, TabStripModel::CommandTogglePinned);
         }
       } else {
         SetPinnedTab(model, index, !TabPinned(model, index));
@@ -13242,6 +14898,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const auto group_of = [&](int i) {
         return model->SupportsTabGroups() ? model->GetTabGroupForTab(i) : std::nullopt;
       };
+      KeepGroupFolds folds(model);
       // Membership first (Chromium keeps groups contiguous and moves the tab
       // to the group's edge), then the position within the bucket.
       if (!pinned && group_of(index) != target) {
@@ -13421,11 +15078,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       return;
     } else if (method == "navigate" && args.size() == 2 && args[1].is_string()) {
       const GURL url(args[1].GetString());
-      // A shared Mahjong deal is typed as blanc://mahjong/?deal=...; the host
-      // sends this page's address for it.
-      const bool mahjong = url.SchemeIs("chrome") && url.host() == "blanc-prototype" &&
-          url.path() == "/pages/mahjong.html";
-      if (!url.SchemeIsHTTPOrHTTPS() && !mahjong) {
+      // Mahjong deals and Blanc Canvas open their bundled fork pages directly.
+      const bool internal_studio = url.SchemeIs("chrome") && url.host() == "blanc-prototype" &&
+          (url.path() == "/pages/mahjong.html" || url.path() == "/pages/paint.html");
+      if (!url.SchemeIsHTTPOrHTTPS() && !internal_studio) {
         reply(false, base::Value("Navigation requires an HTTP or HTTPS URL."));
         return;
       }
@@ -14054,6 +15710,123 @@ bool SelectIslandSlot(BrowserWindowInterface* browser, int slot) {
   model->ActivateTabAt(index);
   return true;
 }
+namespace {
+// Shipping's clusterSlots: ungrouped pinned tabs first, then each group and
+// each run of loose tabs in tab order, the order ⌘1–9 uses with groups.
+std::vector<std::vector<int>> IslandClusters(TabStripModel* model) {
+  std::vector<int> pins;
+  std::vector<std::vector<int>> clusters;
+  std::optional<tab_groups::TabGroupId> previous_group;
+  bool loose = false;
+  for (int i = 0; i < model->count(); ++i) {
+    const auto group = model->GetTabGroupForTab(i);
+    if (group) {
+      if (group != previous_group) clusters.emplace_back();
+      clusters.back().push_back(i);
+      loose = false;
+    } else if (TabPinned(model, i)) {
+      pins.push_back(i);
+      loose = false;
+    } else {
+      if (!loose) clusters.emplace_back();
+      clusters.back().push_back(i);
+      loose = true;
+    }
+    previous_group = group;
+  }
+  if (!pins.empty()) clusters.insert(clusters.begin(), std::move(pins));
+  return clusters;
+}
+// The most recently active tab of |indices| other than |except| that was
+// ever active, or -1.
+int MostRecentlyActive(TabStripModel* model, const std::vector<int>& indices, int except) {
+  int best = -1;
+  base::TimeTicks best_at;
+  for (int i : indices) {
+    const auto at = model->GetWebContentsAt(i)->GetLastActiveTimeTicks();
+    if (i == except || at.is_null()) continue;
+    if (best < 0 || at > best_at) { best = i; best_at = at; }
+  }
+  return best;
+}
+// ⌥⌘Z: the tab used before this one (shipping's switchToLastActiveTab).
+void SwitchToLastActiveTab(TabStripModel* model) {
+  std::vector<int> all(model->count());
+  std::iota(all.begin(), all.end(), 0);
+  const int target = MostRecentlyActive(model, all, model->active_index());
+  if (target >= 0) model->ActivateTabAt(target);
+}
+// ⌥⌘→/←: the next or previous tab in the active tab's cluster, wrapping
+// (shipping's cycleTabInCluster).
+void CycleTabInCluster(TabStripModel* model, int direction) {
+  const int active = model->active_index();
+  for (const auto& cluster : IslandClusters(model)) {
+    const auto at = std::ranges::find(cluster, active);
+    if (at == cluster.end()) continue;
+    const int n = static_cast<int>(cluster.size());
+    if (n > 1) model->ActivateTabAt(cluster[(static_cast<int>(at - cluster.begin()) + direction + n) % n]);
+    return;
+  }
+}
+// ⌥⌘↓/↑: the next or previous cluster, wrapping, landing on its most recently
+// used tab and unfolding a collapsed group (shipping's cycleCluster).
+void CycleCluster(TabStripModel* model, int direction) {
+  const auto clusters = IslandClusters(model);
+  const int count = static_cast<int>(clusters.size());
+  if (count < 2) return;
+  const auto from = std::ranges::find_if(clusters, [&](const auto& cluster) {
+    return std::ranges::find(cluster, model->active_index()) != cluster.end();
+  });
+  if (from == clusters.end()) return;
+  const auto& target = clusters[(static_cast<int>(from - clusters.begin()) + direction + count) % count];
+  int index = MostRecentlyActive(model, target, -1);
+  if (index < 0) index = target.front();
+  if (auto group = model->GetTabGroupForTab(index)) {
+    const auto* visual = model->group_model()->GetTabGroup(*group)->visual_data();
+    if (visual->is_collapsed())
+      model->ChangeTabGroupVisuals(*group, tab_groups::TabGroupVisualData(visual->title(), visual->color(), false));
+  }
+  model->ActivateTabAt(index);
+}
+}  // namespace
+// Shipping's shortcuts that Chromium has no key for (blanc_shortcuts.h).
+bool RunBlancShortcut(gfx::NativeWindow window, std::string_view id, bool repeat) {
+  auto* view = BrowserView::GetBrowserViewForNativeWindow(window);
+  BrowserWindowInterface* browser = view ? view->browser() : nullptr;
+  if (!browser || !IsIslandWindow(browser)) return false;
+  // Held keys are consumed without repeating, as shipping's.
+  if (repeat) return true;
+  auto* model = browser->GetTabStripModel();
+  if (id == "toggle-vertical-tabs") {
+    ToggleTabLayout(browser);
+  } else if (id == "settings" || id == "downloads") {
+    OpenUtilitySheet(browser, id);
+  } else if (id == "toggle-island-autohide") {
+    auto* prefs = browser->GetProfile()->GetOriginalProfile()->GetPrefs();
+    const std::string pref(blanc::island_autohide::kPref);
+    prefs->SetBoolean(pref, !prefs->GetBoolean(pref));
+  } else if (model->empty()) {
+    return true;
+  } else if (id == "switch-last-active-tab") {
+    SwitchToLastActiveTab(model);
+  } else if (id == "next-tab-in-group" || id == "previous-tab-in-group") {
+    CycleTabInCluster(model, id.front() == 'n' ? 1 : -1);
+  } else if (id == "next-group" || id == "previous-group") {
+    CycleCluster(model, id.front() == 'n' ? 1 : -1);
+  } else if (id == "copy-link" || id == "copy-clean-link" || id == "show-shortcuts") {
+    // The Island's own copy (with its "Link copied" notice) and shortcuts sheet.
+    auto* island = static_cast<views::WebView*>(IslandViewIn(view));
+    auto* host = island ? island->GetWebContents() : nullptr;
+    if (!host || host->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
+        !host->GetPrimaryMainFrame()->IsRenderFrameLive()) return true;
+    host->GetPrimaryMainFrame()->ExecuteJavaScript(
+        id == "show-shortcuts" ? u"window.BlancPrototypeHost?.openSheet('shortcuts')"
+        : id == "copy-link"    ? u"window.BlancPrototypeHost?.api.copyActiveLink(false)"
+                               : u"window.BlancPrototypeHost?.api.copyActiveLink(true)",
+        base::NullCallback());
+  }
+  return true;
+}
 bool IsPersistentSplitTab(content::WebContents* tab) {
   return IsEnabled() && !tab->GetBrowserContext()->IsOffTheRecord() && tab->GetUserData(kPersistentSplitKey);
 }
@@ -14482,21 +16255,23 @@ UI::UI(content::WebUI* web_ui) : ui::MojoWebUIController(web_ui, /*enable_chrome
               std::move(callback).Run(bytes);
               return;
             }
-            // Blanc's documents load this before strings.js: the launch's
-            // pinned language, or null to follow the browser's languages.
+            // Synchronous bootstrap before the first paint, including pages
+            // opened as tabs. Only canonical IDs can enter the script.
             if (path == "ui-language.js") {
               const auto& pin = LaunchUiLanguage();
+              const auto theme = blanc::GetVisualTheme(
+                  profile ? profile->GetOriginalProfile()->GetPrefs() : nullptr);
               const std::string script = "window.__blancUiLanguage=" +
-                  (pin ? "\"" + *pin + "\"" : std::string("null")) + ";\n";
+                  (pin ? "\"" + *pin + "\"" : std::string("null")) + ";\n" +
+                  "document.documentElement.dataset.visualTheme='" +
+                  std::string(blanc::VisualThemeId(theme)) + "';\n";
               std::move(callback).Run(base::MakeRefCounted<base::RefCountedString>(script));
               return;
             }
-            // Shipping's Surface style (S1.7): Neutral appends its overrides
-            // to the same pages.css, so no Sunrise palette shows first; a
-            // restyle asks again with a fresh query.
+            // A change to theme or zoom requests a fresh stylesheet.
             if (path == "pages/pages.css" || path.starts_with("pages/pages.css?restyle=")) {
               const bool neutral = profile &&
-                  profile->GetOriginalProfile()->GetPrefs()->GetString(kSurfaceStylePref) == "neutral";
+                  blanc::GetVisualTheme(profile->GetOriginalProfile()->GetPrefs()) == blanc::VisualTheme::kMonochrome;
               const double zoom = profile ? BlancPagesZoom(*profile->GetOriginalProfile()->GetPrefs()) : 1.0;
 #if BUILDFLAG(ENABLE_BLANC_DISK_ASSETS)
               if (!root.empty()) {
@@ -14504,13 +16279,13 @@ UI::UI(content::WebUI* web_ui) : ui::MojoWebUIController(web_ui, /*enable_chrome
                     FROM_HERE, {base::MayBlock()},
                     base::BindOnce([](base::FilePath root, bool neutral, double zoom) {
                       return SurfaceStylesheet(ReadAsset(root, "pages/pages.css"),
-                          neutral ? ReadAsset(root, "pages/pages-neutral.css") : nullptr, zoom);
+                          ReadAsset(root, "pages/onboarding.css"), neutral, zoom);
                     }, root, neutral, zoom), std::move(callback));
                 return;
               }
 #endif
               std::move(callback).Run(SurfaceStylesheet(blanc::island_resources::Find("pages/pages.css"),
-                  neutral ? blanc::island_resources::Find("pages/pages-neutral.css") : nullptr, zoom));
+                  blanc::island_resources::Find("pages/onboarding.css"), neutral, zoom));
               return;
             }
             if (path == "pages/mahjong-state.js") {
@@ -14551,6 +16326,7 @@ UI::UI(content::WebUI* web_ui) : ui::MojoWebUIController(web_ui, /*enable_chrome
                 path == "pages/newtab.html?preview=1" ? "pages/newtab.html"
                 : path == "pages/history.html?view=archived" ? "pages/history.html"
                 : path.starts_with("pages/mahjong.html?") ? "pages/mahjong.html"
+                : path.starts_with("pages/paint.html?") ? "pages/paint.html"
                 : path == "index.html?surface=float" || path == "index.html?surface=glance" ? "index.html" : path;
 #if BUILDFLAG(ENABLE_BLANC_DISK_ASSETS)
             // Build outputs such as the compiled bindings exist only embedded.
@@ -14575,25 +16351,98 @@ ToolbarButtonProvider* ToolbarProvider(BrowserWindowInterface* browser,
   if (!delegate || !IsIslandWindow(browser)) return delegate;
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
   auto* view = parent ? static_cast<views::WebView*>(
-      parent->GetViewByID(kIslandViewId)) : nullptr;
+      IslandViewIn(parent)) : nullptr;
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   if (!owner) return delegate;
   if (!owner->toolbar_provider)
-    owner->toolbar_provider = std::make_unique<IslandToolbarProvider>(delegate, view, parent->toolbar());
+    owner->toolbar_provider = std::make_unique<IslandToolbarProvider>(
+        delegate, view, parent->toolbar(),
+        base::BindRepeating([](Owner* owner) { return owner->downloads_anchor.view(); },
+                            base::Unretained(owner)));
   return owner->toolbar_provider.get();
 }
+
+namespace {
+
+// Chromium 160 runs every browser command through the window's ActionItem,
+// so Blanc puts its handler in front of the action's own callback. A handler
+// that returns false leaves the command to Chromium.
+using BlancActionHandler = bool (*)(BrowserWindowInterface*);
+
+void InterceptAction(BrowserWindowInterface* browser, actions::ActionId id,
+                     BlancActionHandler handler) {
+  auto* browser_actions = BrowserActions::From(browser);
+  if (!browser_actions || !browser_actions->root_action_item()) return;
+  actions::ActionItem* item = actions::ActionManager::Get().FindAction(
+      id, browser_actions->root_action_item());
+  if (!item) return;
+  item->SetInvokeActionCallback(base::BindRepeating(
+      [](BrowserWindowInterface* browser, BlancActionHandler handler,
+         const actions::ActionItem::InvokeActionCallback& chromium,
+         actions::ActionItem* item, actions::ActionInvocationContext context) {
+        if (handler(browser)) return;
+        if (chromium) chromium.Run(item, std::move(context));
+      },
+      browser, handler, item->GetInvokeActionCallback()));
+}
+
+void InterceptBrowserActions(BrowserWindowInterface* browser) {
+  // Blanc (owner, 2026-11-02): Cmd+Shift+N opens a private tab in this
+  // window, as shipping's does, instead of an incognito window; an unused
+  // private Start Page in the window is used first (#1505).
+  InterceptAction(browser, kActionNewIncognitoWindow,
+                  [](BrowserWindowInterface* browser) {
+                    if (!IsIslandWindow(browser) ||
+                        browser->GetProfile()->IsOffTheRecord()) {
+                      return false;
+                    }
+                    if (!ReuseNewTab(browser, /*is_private=*/true)) {
+                      NewPrivateTab(browser, GURL());
+                    }
+                    return true;
+                  });
+  // S1.5, S1.7: these open the Island's utility sheet, never a tab; About
+  // opens in the Settings sheet, as Settings does.
+  InterceptAction(browser, kActionShowBookmarkManager,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "bookmarks");
+                  });
+  InterceptAction(browser, kActionShowHistory,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "history");
+                  });
+  InterceptAction(browser, kActionShowDownloadsPage,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "downloads");
+                  });
+  InterceptAction(browser, kActionOptions,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "settings");
+                  });
+  InterceptAction(browser, kActionAbout,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "about");
+                  });
+}
+
+}  // namespace
 
 std::unique_ptr<views::WebView> CreateIsland(
     BrowserWindowInterface* browser) {
 #if BUILDFLAG(IS_LINUX)
   blanc::InstallTabSwitchWatcher();
 #endif
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+  blanc::WatchShortcutKeys(base::BindRepeating(&RunBlancShortcut));
+#endif
   blanc::browser_api::EnsureBlancDefaultSearch(browser->GetProfile()->GetOriginalProfile());
+  blanc::MigrateVisualTheme(browser->GetProfile()->GetOriginalProfile()->GetPrefs());
   // Start persisted desktop Sync with the first eligible window, even if
   // Settings is never opened. ForProfile is idempotent and rejects OTR,
   // guest and secondary profiles; never substitute GetOriginalProfile().
   blanc::DesktopSyncService::ForProfile(browser->GetProfile());
   LaunchUiLanguage();  // Frozen with the first window.
+  InterceptBrowserActions(browser);
   auto view = std::make_unique<IslandView>(browser->GetProfile());
   view->SetID(kIslandViewId);
   auto owner = std::make_unique<Owner>(browser);
@@ -14609,11 +16458,12 @@ std::unique_ptr<views::WebView> CreateIsland(
 bool OpenExtensions(BrowserWindowInterface* browser) {
   if (!IsIslandWindow(browser)) return false;
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
-  auto* view = parent ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  auto* view = parent ? static_cast<views::WebView*>(IslandViewIn(parent)) : nullptr;
   if (!view) return false;
   auto* contents = view->GetWebContents();
   if (contents->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
       !contents->GetPrimaryMainFrame()->IsRenderFrameLive()) return false;
+  ActivateIslandWindow(GetOwner(contents));
   view->RequestFocus();
   contents->Focus();
   contents->GetPrimaryMainFrame()->ExecuteJavaScript(
@@ -14643,6 +16493,7 @@ bool HoldWindowOnClose(BrowserWindowInterface* browser) {
     auto* view = BrowserView::GetBrowserViewForBrowser(browser);
     if (!view || !view->GetWidget()) return false;
     view->GetWidget()->Hide();
+    Owner::CancelInstallIfLastWindow(browser);
     return true;
   }
 #endif
@@ -14730,6 +16581,20 @@ void CheckForUpdatesFromMenu() {
 #endif
 }
 
+#if BUILDFLAG(IS_MAC)
+void RestoreExtensionPopupFocus(base::WeakPtr<Owner> owner,
+                                base::WeakPtr<content::WebContents> tab) {
+  if (!owner || !tab || owner->extension_popup || owner->height > owner->strip_height ||
+      !owner->view || !owner->view->GetWidget() || owner->browser->IsDeleteScheduled() ||
+      owner->browser->GetTabStripModel()->GetActiveWebContents() != tab.get())
+    return;
+  auto* browser = owner->browser->GetWindow();
+  if (browser && !browser->IsActive())
+    blanc::RestoreKeyAfterExtensionPopup(browser->GetNativeWindow(),
+                                         owner->view->GetWidget()->GetNativeWindow());
+}
+#endif
+
 // The popup anchors on the Island's Extensions button, which Auto-hide
 // takes away with the strip: hold the Island down while a popup is open,
 // as HoldIslandForTest does, then let the usual check hide it.
@@ -14738,6 +16603,15 @@ void ExtensionPopupChanged(BrowserWindowInterface* browser, bool open) {
   for (auto* owner : Owner::Live()) {
     if (owner->browser.get() != browser || owner->extension_popup == open) continue;
     owner->extension_popup = open;
+#if BUILDFLAG(IS_MAC)
+    // Let the popup finish tearing down before checking where AppKit put
+    // the key window. This also applies when Auto-hide is off.
+    if (!open && owner->extension_popup_return_tab) {
+      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+          FROM_HERE, base::BindOnce(&RestoreExtensionPopupFocus, owner->GetWeakPtr(),
+                                    std::move(owner->extension_popup_return_tab)));
+    }
+#endif
     if (!AutoHideApplies(owner)) continue;
     if (open) RevealIsland(owner);
     else if (owner->autohide_revealed) ScheduleAutoHideCheck(owner);
@@ -14759,7 +16633,7 @@ bool OpenUtilitySheet(BrowserWindowInterface* browser, std::string_view page, st
   // Settings, like Chromium's, is the regular profile's in either window.
   if (!IsIslandWindow(browser) || (page != "settings" && browser->GetProfile()->IsOffTheRecord())) return false;
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
-  auto* view = parent ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  auto* view = parent ? static_cast<views::WebView*>(IslandViewIn(parent)) : nullptr;
   if (!view) return false;
   auto* contents = view->GetWebContents();
   if (contents->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
@@ -14799,7 +16673,7 @@ bool ToggleFavoriteFromIsland(BrowserWindowInterface* browser) {
   const auto result = ToggleFavorite(model, url, active->GetTitle());
   // Repaint the heart now instead of on the next 300ms snapshot poll.
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
-  auto* view = parent ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  auto* view = parent ? static_cast<views::WebView*>(IslandViewIn(parent)) : nullptr;
   auto* contents = view ? view->GetWebContents() : nullptr;
   if (contents && contents->GetLastCommittedURL() == GURL("chrome://blanc-prototype/host.html") &&
       contents->GetPrimaryMainFrame()->IsRenderFrameLive()) {
@@ -14813,7 +16687,7 @@ bool ToggleFavoriteFromIsland(BrowserWindowInterface* browser) {
 
 bool OpenFindIsland(BrowserWindowInterface* browser, int direction) {
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
-  auto* view = parent ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  auto* view = parent ? static_cast<views::WebView*>(IslandViewIn(parent)) : nullptr;
   if (!view) return false;
   auto* host = view->GetWebContents();
   if (host->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
@@ -14828,7 +16702,7 @@ bool OpenFindIsland(BrowserWindowInterface* browser, int direction) {
 bool ToggleTabLayout(BrowserWindowInterface* browser) {
   if (!IsIslandWindow(browser)) return false;
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
-  auto* view = parent ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  auto* view = parent ? static_cast<views::WebView*>(IslandViewIn(parent)) : nullptr;
   if (!view) return false;
   auto* contents = view->GetWebContents();
   if (contents->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
@@ -14842,7 +16716,7 @@ bool OpenIsland(BrowserWindowInterface* browser, bool new_tab,
                 const std::string& initial_text) {
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
   if (!parent) return false;
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   if (!view) return false;
   auto* contents = view->GetWebContents();
   if (contents->GetLastCommittedURL() !=
@@ -14855,6 +16729,7 @@ bool OpenIsland(BrowserWindowInterface* browser, bool new_tab,
       active->ExitFullscreen(true);
     view->SetVisible(true);
   }
+  ActivateIslandWindow(GetOwner(contents));
   view->RequestFocus();
   contents->Focus();
   contents->GetPrimaryMainFrame()->ExecuteJavaScript(
@@ -15024,13 +16899,13 @@ bool MakePrivateWindow(BrowserWindowInterface* browser) {
 }
 
 bool HasIsland(views::View* parent) {
-  if (!parent || !parent->GetViewByID(kIslandViewId)) return false;
+  if (!parent || !IslandViewIn(parent)) return false;
   return !IsPageFullscreen(static_cast<BrowserView*>(parent)->browser());
 }
 
 int BaseHeaderHeight(views::View* parent) {
   if (!HasIsland(parent)) return 68;
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   auto* owner = GetOwner(view->GetWebContents());
   const int strip = owner ? owner->strip_height : 68;
   auto* model = static_cast<BrowserView*>(parent)->browser()->GetTabStripModel();
@@ -15041,14 +16916,14 @@ int BaseHeaderHeight(views::View* parent) {
 // Where the page starts: below the Island, or (auto-hide) under it.
 int HeaderHeight(views::View* parent) {
   const int base = BaseHeaderHeight(parent);
-  auto* view = HasIsland(parent) ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  auto* view = HasIsland(parent) ? static_cast<views::WebView*>(IslandViewIn(parent)) : nullptr;
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   return owner ? AutoHidePageTop(owner, base) : base;
 }
 
 int RailWidth(views::View* parent) {
   if (!HasIsland(parent)) return 0;
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   auto* owner = GetOwner(view->GetWebContents());
   return owner && owner->vertical ? std::min(owner->rail_width, std::max(0, parent->width() - 392)) : 0;
 }
@@ -15059,7 +16934,7 @@ void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int*
   auto* browser = GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(tab);
   auto* parent = browser ? BrowserView::GetBrowserViewForBrowser(browser) : nullptr;
   if (!parent || !HasIsland(parent)) return;
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   auto* owner = GetOwner(view->GetWebContents());
   if (!owner) return;
   auto* model = browser->GetTabStripModel();
@@ -15097,7 +16972,7 @@ void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int*
 
 #if BUILDFLAG(IS_LINUX)
 void LinuxWindowButtonsChanged(views::View* parent) {
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   if (owner && owner->window_buttons_changed) owner->window_buttons_changed.Run();
 }
@@ -15108,7 +16983,7 @@ int LinuxWindowButtonAt(views::View* parent, int x, int y) {
 #endif
 
 bool IsCaption(views::View* parent, int x, int y) {
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   if (!view || !view->GetVisible()) return false;
   auto* owner = GetOwner(view->GetWebContents());
 #if BUILDFLAG(IS_LINUX)
@@ -15147,7 +17022,7 @@ bool IsCaption(views::View* parent, int x, int y) {
 // event. Without this a hidden Island swallowed every click and hover along
 // the top of the page.
 bool IslandPassesThrough(views::View* parent, aura::Window* child, const gfx::Point& location) {
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   auto* contents = view && view->GetVisible() ? view->GetWebContents() : nullptr;
   aura::Window* native = contents ? contents->GetNativeView() : nullptr;
   if (!native || !child || !(child == native || child->Contains(native) || native->Contains(child)))
@@ -15166,17 +17041,17 @@ std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar) {
   const auto* widget = infobar ? infobar->GetWidget() : nullptr;
   auto* browser_view = widget ? BrowserView::GetBrowserViewForNativeWindow(widget->GetNativeWindow()) : nullptr;
   if (!browser_view || !HasIsland(browser_view)) return std::nullopt;
-  auto* view = static_cast<views::WebView*>(browser_view->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(browser_view));
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   if (!owner || !owner->band_color) return std::nullopt;
   const SkColor background = *owner->band_color;
-  const bool dark = color_utils::IsDark(background);
-  // Sunrise's ink and accent (styles.css --sunrise-text, --sunrise-accent),
-  // the accent nudged where a site's color would swallow it.
-  const SkColor foreground = dark ? SkColorSetRGB(0xf7, 0xf0, 0xe5) : SkColorSetRGB(0x12, 0x10, 0x0b);
-  const SkColor accent = dark ? SkColorSetRGB(0xd4, 0xad, 0x66) : SkColorSetRGB(0x80, 0x5d, 0x28);
-  return InfoBarStyle{background, foreground,
-      color_utils::BlendForMinContrast(accent, background).color};
+  const auto* colors = infobar->GetColorProvider();
+  // The Island band may be site-tinted, unlike a standard info bar.
+  const auto readable = [colors, background](ui::ColorId id) {
+    return color_utils::BlendForMinContrast(colors->GetColor(id), background).color;
+  };
+  return InfoBarStyle{background, readable(kColorInfoBarForeground),
+                      readable(ui::kColorLinkForeground)};
 }
 
 ui::ImageModel InfoBarMark() {
@@ -15191,7 +17066,7 @@ ui::ImageModel InfoBarMark() {
 }
 
 void RestoreExtensions(views::View* parent) {
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   if (!view) return;
   // The window is going away: nothing of the Island's may still point at it.
   if (auto* owner = GetOwner(view->GetWebContents())) owner->DropMainMenu();
@@ -15199,9 +17074,10 @@ void RestoreExtensions(views::View* parent) {
   if (!browser_view->toolbar()) return;
   auto* toolbar = browser_view->toolbar();
   auto* extensions = toolbar->extensions_container_for_testing();
-  // Restore original ownership before BrowserView tears down its children.
-  if (extensions && extensions->parent() == parent)
-    toolbar->AddChildView(parent->RemoveChildViewT(extensions));
+  // Restore original ownership before BrowserView tears down its children,
+  // from the browser view or the Island's own window (macOS glass).
+  if (extensions && extensions->parent() && extensions->parent() != toolbar)
+    toolbar->AddChildView(extensions->parent()->RemoveChildViewT(extensions));
 }
 
 // Transient presentation only: native split membership and saved column ratio
@@ -15244,9 +17120,9 @@ void AdjustSplitLayout(const MultiContentsView* view, views::ProposedLayout* lay
     // splitGeometry.islandY is, so the test harness's window-space
     // conversion (adding islandY back) lands on the same fixed area on
     // every sample regardless of where Auto-hide currently has the Island.
-    auto* island = browser_view->GetViewByID(kIslandViewId);
+    auto* island = IslandViewIn(browser_view);
     const int island_relative_origin_y = island ? origin.y() - island->y() : origin.y();
-    const int band = island ? BaseHeaderHeight(island->parent()) - island->y() : island_relative_origin_y;
+    const int band = island ? BaseHeaderHeight(browser_view) - island->y() : island_relative_origin_y;
     owner->split_geometry = base::DictValue().Set("mode", "glance").Set("islandY", island ? island->y() : 0).Set("pageArea", base::DictValue()
         .Set("x", origin.x()).Set("y", band).Set("width", width).Set("height", island_relative_origin_y + height - band));
     return;
@@ -15283,7 +17159,7 @@ void AdjustSplitLayout(const MultiContentsView* view, views::ProposedLayout* lay
   }
   gfx::Point origin;
   views::View::ConvertPointToTarget(view, browser_view, &origin);
-  if (auto* island = browser_view->GetViewByID(kIslandViewId)) origin.Offset(-island->x(), -island->y());
+  if (auto* island = IslandViewIn(browser_view)) origin.Offset(-island->x(), -island->y());
   auto encode = [](const gfx::Rect& r) { return base::DictValue().Set("x", r.x()).Set("y", r.y()).Set("width", r.width()).Set("height", r.height()); };
   base::ListValue headers, frames;
   std::vector<gfx::Rect> hit_regions;
@@ -15373,10 +17249,233 @@ void SlideExtensionsWithPill(Owner* owner, views::View* extensions) {
       base::BindRepeating(&StepExtensionsPillSlide, base::Unretained(owner)));
 }
 
+#if BUILDFLAG(IS_MAC)
+namespace {
+
+// Phase 4 (kBlancMacLiquidGlass, off by default). Chromium draws a
+// window's pages and Views in one layer beneath every native view, so glass
+// anywhere in the browser window covers the Island (found 2026-12-12). With
+// the switch on, the Island moves into its own see-through child window laid
+// exactly over the browser view, in the same coordinates, and the glass sits
+// beneath that window's drawing. The window lets the mouse through to the
+// browser window except over what the Island draws (IslandGlassMac).
+// ⌘W and the like close tabs, never the Island's window.
+class IslandWindowDelegate : public views::WidgetDelegate {
+ public:
+  bool OnCloseRequested(views::Widget::ClosedReason) override { return false; }
+};
+
+class IslandWindow : public views::WidgetObserver {
+ public:
+  IslandWindow(views::Widget* browser, views::View* browser_view)
+      : browser_(browser), browser_view_(browser_view) {
+    views::Widget::InitParams params(views::Widget::InitParams::CLIENT_OWNS_WIDGET,
+                                     views::Widget::InitParams::TYPE_POPUP);
+    params.parent = browser->GetNativeView();
+    params.delegate = &delegate_;
+    params.opacity = views::Widget::InitParams::WindowOpacity::kTranslucent;
+    params.activatable = views::Widget::InitParams::Activatable::kYes;
+    params.shadow_type = views::Widget::InitParams::ShadowType::kNone;
+    // Until the glass's pointer watch runs, the page keeps every click.
+    params.accept_events = false;
+    params.name = "BlancIslandWindow";
+    widget_ = std::make_unique<views::Widget>();
+    widget_->Init(std::move(params));
+    widget_->SetContentsView(std::make_unique<views::View>());
+    observations_.AddObservation(browser);
+    observations_.AddObservation(widget_.get());
+  }
+  views::Widget* widget() { return widget_.get(); }
+  views::Widget* browser() { return browser_; }
+
+  void OnWidgetDestroying(views::Widget* widget) override;
+  // The Island moves only once its window is on screen (LayoutIsland): during
+  // the first layouts the browser isn't fully built for its hit tests.
+  void OnWidgetVisibilityChanged(views::Widget* widget, bool visible) override {
+    if (widget == browser_ && visible) browser_view_->InvalidateLayout();
+  }
+  // While the Island has the keyboard the browser window still looks active,
+  // as it does under Chromium's own bubbles.
+  void OnWidgetActivationChanged(views::Widget* widget, bool active) override {
+    if (widget == widget_.get()) paint_as_active_ = active ? browser_->LockPaintAsActive() : nullptr;
+  }
+
+ private:
+  raw_ptr<views::Widget> browser_;
+  raw_ptr<views::View> browser_view_;
+  IslandWindowDelegate delegate_;
+  std::unique_ptr<views::Widget> widget_;
+  std::unique_ptr<views::Widget::PaintAsActiveLock> paint_as_active_;
+  base::ScopedMultiSourceObservation<views::Widget, views::WidgetObserver> observations_{this};
+};
+
+std::map<views::Widget*, std::unique_ptr<IslandWindow>>& IslandWindows() {
+  static base::NoDestructor<std::map<views::Widget*, std::unique_ptr<IslandWindow>>> windows;
+  return *windows;
+}
+
+// The Island (and its page) closes with its browser window, as it did as a
+// child of the browser view. Deletes `this`.
+void IslandWindow::OnWidgetDestroying(views::Widget* widget) {
+  if (widget != browser_) return;
+  // Chromium's Extensions container lives in this window; the toolbar still
+  // points at it, so it goes back before this window takes it down.
+  RestoreExtensions(browser_view_.get());
+  observations_.RemoveAllObservations();
+  paint_as_active_.reset();
+  auto node = IslandWindows().extract(widget);
+}
+
+bool UsesIslandWindow() {
+  return base::FeatureList::IsEnabled(kBlancMacLiquidGlass) &&
+         base::mac::MacOSMajorVersion() >= 26;
+}
+
+bool IslandOwnsScreenPoint(views::View* view, const gfx::Point& screen) {
+  if (!view->IsDrawn()) return false;
+  gfx::Point point = screen;
+  views::View::ConvertPointFromScreen(view, &point);
+  if (!view->HitTestPoint(point)) return false;
+  // The band's empty stretches drag the window: the browser window takes
+  // those presses and drags itself, as when the Island lived in it.
+  views::View* host = static_cast<IslandView*>(view)->Host();
+  gfx::Point in_host = screen;
+  views::View::ConvertPointFromScreen(host, &in_host);
+  return !IsCaption(host, in_host.x(), in_host.y());
+}
+
+IslandWindow* IslandWindowFor(Owner* owner) {
+  auto* widget = owner && owner->view ? owner->view->GetWidget() : nullptr;
+  for (auto& [browser, window] : IslandWindows())
+    if (window->widget() == widget) return window.get();
+  return nullptr;
+}
+
+void ActivateIslandWindow(Owner* owner) {
+  auto* window = IslandWindowFor(owner);
+  // Only from the active browser window: never bring Blanc forward.
+  if (window && !window->widget()->IsActive() && window->browser()->IsActive())
+    window->widget()->Activate();
+}
+
+void ActivateBrowserWindow(Owner* owner) {
+  auto* window = IslandWindowFor(owner);
+  if (window && window->widget()->IsActive()) window->browser()->Activate();
+}
+
+bool IslandWindowActive(Owner* owner) {
+  auto* window = IslandWindowFor(owner);
+  return window && window->widget()->IsActive();
+}
+
+void SendGlassButtons(Owner* owner) {
+  if (!owner->glass || !owner->view) return;
+  auto* contents = owner->view->GetWebContents();
+  if (!contents->GetPrimaryMainFrame()->IsRenderFrameLive()) return;
+  gfx::Point origin;
+  views::View::ConvertPointToWidget(owner->view, &origin);
+  // Island CSS px, for the band's cutouts (host.js glassBandClip).
+  const double zoom = blink::ZoomLevelToZoomFactor(content::HostZoomMap::GetZoomLevel(contents));
+  std::vector<gfx::RectF> buttons = owner->glass->WindowButtons();
+  for (gfx::RectF& button : buttons) {
+    button.Offset(-origin.x(), -origin.y());
+    button.Scale(1 / zoom);
+  }
+  if (buttons == owner->glass_buttons) return;
+  owner->glass_buttons = buttons;
+  std::string payload = "[";
+  for (const gfx::RectF& b : buttons)
+    payload += base::StringPrintf("%s{x:%.2f,y:%.2f,width:%.2f,height:%.2f}", payload.size() > 1 ? "," : "",
+                                  b.x(), b.y(), b.width(), b.height());
+  payload += "]";
+  contents->GetPrimaryMainFrame()->ExecuteJavaScript(
+      base::UTF8ToUTF16("window.blancPrototypeEvent?.('glassWindowButtons'," + payload + ")"),
+      base::NullCallback());
+}
+
+// Glass needs both the page's handler (glass_changed) and the Island's own
+// window; whichever arrives second creates it.
+void CreateIslandGlass(Owner* owner) {
+  views::View* view = owner->view;
+  auto* widget = view ? view->GetWidget() : nullptr;
+  if (owner->glass || !owner->glass_changed || !widget) return;
+  if (!std::ranges::any_of(IslandWindows(), [widget](const auto& entry) {
+        return entry.second->widget() == widget;
+      }))
+    return;
+  owner->glass = blanc::IslandGlassMac::Create(
+      widget->GetNativeWindow(), owner->glass_changed,
+      base::BindRepeating(&IslandOwnsScreenPoint, base::Unretained(view)));
+  if (!owner->glass) return;
+  owner->glass->Layout(IsPageFullscreen(owner->browser.get()));
+  owner->glass_buttons.clear();
+  SendGlassButtons(owner);
+}
+
+}  // namespace
+#endif
+
+views::View* IslandViewIn(const views::View* parent) {
+  if (!parent) return nullptr;
+  if (auto* view = parent->GetViewByID(kIslandViewId)) return const_cast<views::View*>(view);
+#if BUILDFLAG(IS_MAC)
+  auto& windows = IslandWindows();
+  auto it = windows.find(const_cast<views::Widget*>(parent->GetWidget()));
+  if (it != windows.end()) return it->second->widget()->GetContentsView()->GetViewByID(kIslandViewId);
+#endif
+  return nullptr;
+}
+
+int IslandStackIndex(const views::View* parent, const views::View* island) {
+  if (!parent || !island) return -1;
+  if (auto index = parent->GetIndexOf(island)) return static_cast<int>(*index);
+  // A child window draws above its parent window and everything in it.
+  auto* widget = island->GetWidget();
+  return widget && widget != parent->GetWidget() && widget->parent() == parent->GetWidget()
+             ? static_cast<int>(parent->children().size()) : -1;
+}
+
+bool IslandTakesClick(views::View* parent, views::View* island, const gfx::Point& screen) {
+  if (!parent || !island) return false;
+#if BUILDFLAG(IS_MAC)
+  if (island->GetWidget() != parent->GetWidget()) {
+    if (IslandOwnsScreenPoint(island, screen)) return true;
+    // The band's empty stretches pass the press to the browser window, which
+    // drags itself, as the band does in the browser window: still the band's.
+    gfx::Point point = screen;
+    views::View::ConvertPointFromScreen(island, &point);
+    gfx::Point in_host = screen;
+    views::View* host = static_cast<IslandView*>(island)->Host();
+    views::View::ConvertPointFromScreen(host, &in_host);
+    return island->IsDrawn() && island->HitTestPoint(point) && IsCaption(host, in_host.x(), in_host.y());
+  }
+#endif
+  gfx::Point point = screen;
+  views::View::ConvertPointFromScreen(parent, &point);
+  for (views::View* hit = parent->GetEventHandlerForPoint(point); hit; hit = hit->parent())
+    if (hit == island) return true;
+  return false;
+}
+
 void LayoutIsland(views::View* parent, int top) {
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   if (!view) return;
   auto* owner = GetOwner(view->GetWebContents());
+#if BUILDFLAG(IS_MAC)
+  if (owner && UsesIslandWindow() && parent->GetWidget()) {
+    auto& entry = IslandWindows()[parent->GetWidget()];
+    if (!entry) entry = std::make_unique<IslandWindow>(parent->GetWidget(), parent);
+    auto* root = entry->widget()->GetContentsView();
+    if (view->parent() != root && parent->GetWidget()->IsVisible()) {
+      root->AddChildView(view->parent()->RemoveChildViewT(view));
+      CreateIslandGlass(owner);
+    }
+    if (view->parent() == root) {
+      entry->widget()->SetBounds(parent->GetBoundsInScreen());
+      if (!entry->widget()->IsVisible()) entry->widget()->ShowInactive();
+    }
+  }
+#endif
   // An attach/reorder can raise the native page ancestor above the Island.
   // Repair only that relationship, preserving settings and extension layers.
   auto* bv = static_cast<BrowserView*>(parent);
@@ -15407,21 +17506,74 @@ void LayoutIsland(views::View* parent, int top) {
   blanc::RegisterTabSwitchAccelerators(*view);
   LinuxWindowButtonsChanged(parent);
 #endif
+#if BUILDFLAG(IS_MAC)
+  // The Island in its own window leaves the window buttons' corner of the
+  // band open (they belong to the browser window). The browser window paints
+  // the band's color under the band, so that corner matches the band.
+  if (owner && view->parent() != parent) {
+    auto* band = owner->band_under.view();
+    if (!band) {
+      band = parent->AddChildView(std::make_unique<views::View>());
+      owner->band_under.SetView(band);
+    }
+    band->SetBounds(0, view->y(), parent->width(), owner->strip_height);
+    band->SetVisible(owner->band_color.has_value() && !StripHiddenFor(owner) && !IslandFloating(owner));
+    if (owner->band_color && owner->band_under_color != owner->band_color) {
+      owner->band_under_color = owner->band_color;
+      band->SetBackground(views::CreateSolidBackground(*owner->band_color));
+    }
+  }
+#endif
   if (!owner) return;
   auto* browser_view = static_cast<BrowserView*>(parent);
   if (!browser_view->toolbar()) return;
   auto* extensions = browser_view->toolbar()->extensions_container_for_testing();
   const bool page_fullscreen = IsPageFullscreen(browser_view->browser());
   view->SetVisible(!page_fullscreen);
+  // Over the Island's downloads button, for Chromium's download popup. It
+  // draws nothing, takes no input and isn't in the accessibility tree.
+  {
+    auto* anchor = owner->downloads_anchor.view();
+    if (anchor && anchor->parent() != view->parent()) {
+      anchor->parent()->RemoveChildViewT(anchor);
+      anchor = nullptr;
+    }
+    if (!anchor) {
+      auto created = std::make_unique<views::View>();
+      created->SetCanProcessEventsWithinSubtree(false);
+      created->GetViewAccessibility().SetIsIgnored(true);
+      anchor = view->parent()->AddChildView(std::move(created));
+      owner->downloads_anchor.SetView(anchor);
+    }
+    auto bounds = owner->downloads_button_bounds;
+    bounds.Offset(view->x(), view->y());
+    anchor->SetBoundsRect(bounds);
+    anchor->SetVisible(!page_fullscreen && !bounds.IsEmpty());
+  }
+#if BUILDFLAG(IS_MAC)
+  if (owner->glass) {
+    owner->glass->Layout(page_fullscreen);
+    SendGlassButtons(owner);
+  }
+#endif
   if (!extensions) return;
+  // LayoutIsland owns this slot. As in ExtensionsToolbarDesktop, the
+  // animating layout needs a reset when its host changes visibility.
+  const auto set_extensions_visible = [extensions](bool visible) {
+    const bool was_visible = extensions->GetVisible();
+    extensions->SetVisible(visible);
+    if (was_visible != extensions->GetVisible())
+      extensions->GetAnimatingLayoutManager()->ResetLayout();
+  };
   if (page_fullscreen) {
-    extensions->SetVisible(false);
+    set_extensions_visible(false);
     return;
   }
   // Keep Chromium's real action views, menu, active-tab grants and popup
   // anchors. Only their parent and geometry change; no extension state changes.
-  if (extensions->parent() != parent) {
-    parent->AddChildView(extensions->parent()->RemoveChildViewT(extensions));
+  // Over the Island, in its window (native glass on macOS) or the browser view.
+  if (extensions->parent() != view->parent()) {
+    view->parent()->AddChildView(extensions->parent()->RemoveChildViewT(extensions));
   }
   auto bounds = owner->extension_bounds;
   bounds.Offset(0, top);
@@ -15436,7 +17588,7 @@ void LayoutIsland(views::View* parent, int top) {
   // A hidden strip has none showing, once its slide has carried them off; a
   // floating Island shows them only while its pill does, where the pill copies
   // the strip's place for them.
-  extensions->SetVisible(owner->height == owner->strip_height && !bounds.IsEmpty() &&
+  set_extensions_visible(owner->height == owner->strip_height && !bounds.IsEmpty() &&
                          (IslandFloating(owner)
                               ? !owner->float_bounds.IsEmpty() || owner->extensions_pill_slide.has_value()
                               : !StripHiddenFor(owner) || owner->autohide_slide.has_value()));

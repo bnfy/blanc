@@ -1,11 +1,11 @@
 {
   "lane": "desktop",
   "channel": "preview",
-  "version": "159.0.8154.33",
-  "upstream": "ab2e5d8ad16ca47ad4361c9517225f1ac884d255",
+  "version": "160.0.8195.19",
+  "upstream": "5a8465c2f0d8a642643ed08b19b7070c354b5cad",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 266,
+  "fileCount": 469,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -25,7 +25,6 @@
     "patches/0016-private-certificate-decisions.patch",
     "patches/0017-inherited-sandbox.patch",
     "patches/0018-webrtc-ip-policy.patch",
-    "patches/0019-settings-sheet-command.patch",
     "patches/0020-settings-sections.patch",
     "patches/0021-blanc-settings-controls.patch",
     "patches/0022-blanc-settings-lists.patch",
@@ -115,7 +114,6 @@
     "patches/0107-blanc-no-api-keys-infobar.patch",
     "patches/0108-blanc-no-environment-api-keys.patch",
     "patches/0109-blanc-default-browser-dialog.patch",
-    "patches/0110-blanc-restore-pages-button.patch",
     "patches/0111-blanc-windows-about-updates.patch",
     "patches/0112-blanc-no-update-toast.patch",
     "patches/0113-blanc-linux-identity.patch",
@@ -131,6 +129,20 @@
     "patches/0123-blanc-search-engines-https.patch",
     "patches/0124-blanc-extensions-icon-dim.patch",
     "patches/0125-blanc-player-sites-pref.patch",
-    "patches/0126-blanc-player-sites-settings.patch"
+    "patches/0126-blanc-player-sites-settings.patch",
+    "patches/0127-blanc-first-launch-import.patch",
+    "patches/0133-blanc-hairline-webui-icons.patch",
+    "patches/0134-blanc-hairline-native-icons.patch",
+    "patches/0135-blanc-color-mixer.patch",
+    "patches/0136-blanc-error-and-interstitial-style.patch",
+    "patches/0137-blanc-pdf-viewer-theme.patch",
+    "patches/0138-blanc-interstitial-wording.patch",
+    "patches/0139-blanc-visual-theme.patch",
+    "patches/0140-blanc-island-window-mouse.patch",
+    "patches/0141-blanc-print-preview-theme.patch",
+    "patches/0142-blanc-about-wordmark.patch",
+    "patches/0143-blanc-page-visual-theme.patch",
+    "patches/0144-blanc-island-tab-indicators.patch",
+    "patches/0145-blanc-download-started-animation.patch"
   ]
 }

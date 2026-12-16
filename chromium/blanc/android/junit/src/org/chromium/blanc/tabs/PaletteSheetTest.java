@@ -427,6 +427,9 @@ public class PaletteSheetTest {
         assertEquals("https://example.com/", pill.getText().toString());
         assertNull("a long address fades, not an ellipsis", pill.getEllipsize());
         assertTrue(pill.isHorizontalFadingEdgeEnabled());
+        int inset = Math.round(10 * pill.getResources().getDisplayMetrics().density);
+        assertEquals("the address keeps its capsule's start padding", inset, pill.getPaddingStart());
+        assertEquals("and its end padding", inset, pill.getPaddingEnd());
         assertNull("the placeholder steps aside for the address", sheet.field().getHint());
         type(sheet, "b");
         assertEquals("typing sets the address aside", View.GONE, pill.getVisibility());

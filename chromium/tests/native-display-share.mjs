@@ -57,10 +57,14 @@ try{
  assert.equal(await pop.evaluate(()=>document.querySelectorAll('.display-share-row').length),1,'expected one share row in the popover');
  await pop.locator('.display-share-go').click();
  await w.waitFor(async()=>String((await w.snapshot()).activeTabId),a=>a===String(id),'the row goes to the sharing tab',8000);
- result.checks.push('the chip is window-wide, and its popover row brings the sharing tab forward');
+ // The switch closes the popover, as shipping's setActiveTab does, whether
+ // or not the page has taken focus yet.
+ const popOpen=()=>f.host.eval(`(()=>{const o=document.getElementById('overlay');return Boolean(o&&!o.hidden&&o.dataset.mode==='capture')})()`);
+ await w.waitFor(popOpen,v=>v===false,'the popover closes with the tab switch',8000);
+ result.checks.push('the chip is window-wide, and its popover row brings the sharing tab forward and closes the popover');
 
- // The row only switches tabs, as shipping's: the popover stays open.
- assert.equal(await pop.evaluate(()=>!document.getElementById('capturePop').hidden),true,'expected the popover still open after going to the tab');
+ await w.frame('strip').locator('#pillDisplayShare').click();
+ await pop.locator('#capturePop').waitFor({state:'visible'});
  await pop.locator('.display-share-stop').click();
  await w.waitFor(live,s=>s.live===false,'Stop ends the real share',8000);
  await w.waitFor(shares,r=>r.length===0,'the Island reports no share after Stop',8000);

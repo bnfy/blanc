@@ -12,3 +12,8 @@ symbol_level = 0
 # installer name Bananify Creative and Blanc Prototype, not Chromium. A
 # Windows-only file: the Mac preview keeps Chromium's BRANDING.
 branding_file_path = "//blanc/branding/win/BRANDING"
+# H.264 video and AAC audio (MP4), as Chrome, Edge and Brave ship and the
+# Android lane turned on (docs/android/a6-platform-spike.md section 7). Without them
+# YouTube live streams and MP4-only sites fail (owner, December 9, 2026).
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"

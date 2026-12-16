@@ -14,6 +14,7 @@
 		502D58442FFED0A000B5B1DE /* bridges.json in Resources */ = {isa = PBXBuildFile; fileRef = 502D58452FFED0A000B5B1DE /* bridges.json */; };
 		7B1A00012FFF100000B5B1DE /* start in Resources */ = {isa = PBXBuildFile; fileRef = 7B1A00022FFF100000B5B1DE /* start */; };
 		7B1A00032FFF100000B5B1DE /* whats-new.js in Resources */ = {isa = PBXBuildFile; fileRef = 7B1A00042FFF100000B5B1DE /* whats-new.js */; };
+		7B1A00052FFF100000B5B1DE /* visual-themes.css in Resources */ = {isa = PBXBuildFile; fileRef = 7B1A00062FFF100000B5B1DE /* visual-themes.css */; };
 		5A5E00012FFF000000B5B1DE /* BlancShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A5E00022FFF000000B5B1DE /* BlancShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5A5E00102FFF000000B5B1DE /* SharedLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5E00112FFF000000B5B1DE /* SharedLink.swift */; };
 /* End PBXBuildFile section */
@@ -65,6 +66,7 @@
 		502D58432FFED0A000B5B1DE /* generated */ = {isa = PBXFileReference; lastKnownFileType = folder; name = generated; path = ../../adblock/generated; sourceTree = "<group>"; };
 		7B1A00022FFF100000B5B1DE /* start */ = {isa = PBXFileReference; lastKnownFileType = folder; name = start; path = ../../chromium/blanc/android/pages/start; sourceTree = "<group>"; };
 		7B1A00042FFF100000B5B1DE /* whats-new.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "whats-new.js"; path = "../../chromium/blanc/android/pages/whats-new.js"; sourceTree = "<group>"; };
+		7B1A00062FFF100000B5B1DE /* visual-themes.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; name = "visual-themes.css"; path = "../../tokens/generated/visual-themes.css"; sourceTree = "<group>"; };
 		502D58452FFED0A000B5B1DE /* bridges.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = bridges.json; path = ../../browser-api/bridges.json; sourceTree = "<group>"; };
 		502D59012FFEBF0D00B5B1DE /* BlancUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BlancUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A5E00022FFF000000B5B1DE /* BlancShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BlancShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -127,6 +129,7 @@
 				502D58452FFED0A000B5B1DE /* bridges.json */,
 				7B1A00022FFF100000B5B1DE /* start */,
 				7B1A00042FFF100000B5B1DE /* whats-new.js */,
+				7B1A00062FFF100000B5B1DE /* visual-themes.css */,
 				502D58312FFEC0EE00B5B1DE /* BlancSettings.swift */,
 				502D582F2FFEC0C300B5B1DE /* Tokens.swift */,
 				502D57F92FFEBF0C00B5B1DE /* Blanc */,
@@ -299,6 +302,7 @@
 				502D58442FFED0A000B5B1DE /* bridges.json in Resources */,
 				7B1A00012FFF100000B5B1DE /* start in Resources */,
 				7B1A00032FFF100000B5B1DE /* whats-new.js in Resources */,
+				7B1A00052FFF100000B5B1DE /* visual-themes.css in Resources */,
 			);
 		};
 		502D58022FFEBF0D00B5B1DE /* Resources */ = {
@@ -487,7 +491,7 @@
 		502D58172FFEBF0D00B5B1DE /* Debug configuration for PBXNativeTarget "Blanc" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "Sunrise SunriseBronze SunriseGold SunriseDawn SunriseDark SunriseSpectrum SunriseAmber";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "SunriseAmberGlass SunriseBronze SunriseGold SunriseDawn SunriseDark SunriseSpectrum SunriseAmber";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Blanc.entitlements;
@@ -508,7 +512,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = me.bnfy.blanc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -528,7 +532,7 @@
 		502D58182FFEBF0D00B5B1DE /* Release configuration for PBXNativeTarget "Blanc" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "Sunrise SunriseBronze SunriseGold SunriseDawn SunriseDark SunriseSpectrum SunriseAmber";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "SunriseAmberGlass SunriseBronze SunriseGold SunriseDawn SunriseDark SunriseSpectrum SunriseAmber";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Blanc.entitlements;
@@ -549,7 +553,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = me.bnfy.blanc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -575,7 +579,7 @@
 				DEVELOPMENT_TEAM = XYGUCY4498;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = me.bnfy.BlancTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -597,7 +601,7 @@
 				DEVELOPMENT_TEAM = XYGUCY4498;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = me.bnfy.BlancTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -618,7 +622,7 @@
 				DEVELOPMENT_TEAM = XYGUCY4498;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = me.bnfy.BlancUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -639,7 +643,7 @@
 				DEVELOPMENT_TEAM = XYGUCY4498;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = me.bnfy.BlancUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -668,7 +672,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = me.bnfy.blanc.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -697,7 +701,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = me.bnfy.blanc.share;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

@@ -14,31 +14,32 @@
     {
       "id": "home-mail-reserve-001",
       "source": "site/src/pages/index.astro",
-      "exactWording": "Reserve your Blanc Mail address.",
+      "exactWording": "Reserve your Blancmail address.",
       "subject": "Blanc Mail address reservations",
       "verdict": "verified"
     },
     {
       "id": "home-mail-reserve-002",
       "source": "site/src/pages/index.astro",
-      "exactWording": "Free to reserve. We’ll hold your name on every ending until Blanc Mail addresses open.",
+      "exactWording": "Free to reserve. We’ll hold your name on every ending until Blancmail addresses open.",
       "subject": "Blanc Mail address reservations",
       "verdict": "verified"
     },
     {
       "id": "home-mail-reserve-003",
       "source": "site/src/components/MailReserveBanner.astro",
-      "exactWording": "Private email from Blanc is coming.",
-      "subject": "Blanc Mail address reservations (the banner above the site header)",
-      "verdict": "qualified",
-      "qualification": "Owner wording, November 23, 2026, chosen over \"encrypted email\", which would read as end-to-end encryption (not built; a later step in the hosted mailboxes spec §12). \"Private\" rests on docs/website-mail-claims-2026-11-17.md (Encrypted where it’s stored, Qualified): stored messages and attachments are encrypted with a key made on the Mac. Senders, recipients, subjects and dates aren’t encrypted, and the server can read mail as it arrives and as it’s sent; the Mail page states those limits."
+      "exactWording": "Blancmail is in beta on iPhone.",
+      "subject": "Blancmail iPhone beta (the banner above the site header, owner, December 7, 2026)",
+      "verdict": "verified",
+      "evidence": "The public TestFlight group \"Public beta\" of Blancmail: Private Email (App Store Connect app 6843119623) with its public link, site/src/data/mail-iphone-beta.json. Replaces \"Private email from Blanc is coming.\" (November 23, 2026)."
     },
     {
       "id": "home-mail-reserve-004",
       "source": "site/src/components/MailReserveBanner.astro",
-      "exactWording": "Reserve yours for free @inbox.day.",
-      "subject": "Blanc Mail address reservations (the banner above the site header)",
-      "verdict": "verified"
+      "exactWording": "Get yours for free @inbox.day.",
+      "subject": "Blancmail iPhone beta (the banner above the site header, owner, December 7, 2026)",
+      "verdict": "verified",
+      "evidence": "The iPhone beta is free (/mail pricing) and its Create an Address step offers the inbox.day ending first (bnfy/blanc-mail MAILBOX_DOMAINS). Replaces \"Reserve yours for free @inbox.day.\""
     },
     {
       "id": "home-mail-reserve-005",

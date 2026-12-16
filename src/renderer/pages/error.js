@@ -12,6 +12,27 @@
   // (src/main/inert-local-file.js): explain, and offer no retry.
   const localFileRecord = !certificateFailure && !inert && code === 'local-file';
   if (code === '-20') document.getElementById('blockingSettingsLink').hidden = false;
+  // When uBlock Origin itself has stopped, restart it from here; main then
+  // loads the page again. Offered only while it has failed in this profile.
+  if (code === '-20' && !inert) {
+    window.bowserPages?.errorPage?.blockingRestartable?.().then((restartable) => {
+      if (!restartable) return;
+      const restart = document.createElement('button');
+      restart.type = 'button';
+      restart.id = 'restartBlocker';
+      restart.className = 'page-action';
+      restart.textContent = t('error.blockingRestart');
+      restart.addEventListener('click', async () => {
+        restart.disabled = true;
+        restart.textContent = t('error.blockingRestarting');
+        const ok = await window.bowserPages.errorPage.restartBlocking().catch(() => false);
+        if (ok) return; // main is loading the page
+        restart.disabled = false;
+        restart.textContent = t('error.blockingRestart');
+      });
+      document.getElementById('blockingSettingsLink').before(restart);
+    }).catch(() => {});
+  }
 
   document.getElementById('errorUrl').textContent = url;
   // The title and the safe way out depend on the failure, so this script is

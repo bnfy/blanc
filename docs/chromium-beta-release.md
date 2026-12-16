@@ -6,7 +6,7 @@ This beta is a separate application alongside shipping Electron Blanc, updates w
 
 ## 1. Inputs and immutable version ledger
 
-Start from `chromium/lanes/desktop.json`, `chromium/upstream/manifest.json` and `chromium/source-map.json`. On `chromium/migration` at `6875f564` (this tooling was first written against `ed162e36` on the S3 branch and rebased), the desktop lane has 38 ordered patches and 142 pristine upstream files. Recount before relying on these figures. The pinned upstream was then **681cd621e82e606d7536eae8ea2576afb3c7d65c**, version **158.0.8127.2**; the current pin is the lane file's (159.0.8154.33 at `ab2e5d8ad16c` since 2026-11-25). Preserve the order, the reconstructed hashes, canonical `chromium/blanc/` source and asset manifest. `python3 chromium/tools/check-patches.py --lane desktop` reconstructs those inputs without a Chromium checkout.
+Start from `chromium/lanes/desktop.json`, `chromium/upstream/manifest.json` and `chromium/source-map.json`. On `chromium/migration` at `6875f564` (this tooling was first written against `ed162e36` on the S3 branch and rebased), the desktop lane has 38 ordered patches and 142 pristine upstream files. Recount before relying on these figures. The pinned upstream was then **681cd621e82e606d7536eae8ea2576afb3c7d65c**, version **158.0.8127.2**; the current pin is the lane file's (160.0.8195.7 at `1247e6224261` since 2026-12-06). Preserve the order, the reconstructed hashes, canonical `chromium/blanc/` source and asset manifest. `python3 chromium/tools/check-patches.py --lane desktop` reconstructs those inputs without a Chromium checkout.
 
 Create a real `release.json` outside the repository from the *schema* in `chromium/release/fixtures/release.json`; its zero digests, keys and candidate IDs are test data, never release inputs. It must include:
 
@@ -23,8 +23,8 @@ Approved beta version mapping (owner decision, 2026-11-10):
 | Git tag | `chromium-beta-2.0.0-beta.1` | `chromium-beta-2.0.0-beta.2` |
 | Outer `CFBundleShortVersionString` and Sparkle `sparkle:shortVersionString` | `2.0.0-beta.1` | `2.0.0-beta.2` |
 | Outer `CFBundleVersion` / Sparkle `sparkle:version` | `1` | `2` |
-| Chromium `chrome/VERSION` | `159.0.8154.33` (the lane pin) | unchanged until a reviewed upstream update |
-| Chromium framework directory/version | `159.0.8154.33` (the lane pin) | follows Chromium, not Sparkle |
+| Chromium `chrome/VERSION` | `160.0.8195.7` (the lane pin) | unchanged until a reviewed upstream update |
+| Chromium framework directory/version | `160.0.8195.7` (the lane pin) | follows Chromium, not Sparkle |
 
 The policy accepts integer builds 1–9999 and fails at exhaustion; review an extension before then. Beta sequence and build are distinct: private qualification attempts also consume build numbers. Never reset the build at a Chromium milestone change. Chromium's [mac plist generator](https://chromium.googlesource.com/chromium/src/+/681cd621e82e606d7536eae8ea2576afb3c7d65c/build/apple/tweak_info_plist.py) normally makes the outer short version `158.0.8127.2` and bundle version `8127.2`. A beta-only packaging action must override **only the outer app's two keys before signing**, set the short version to the full beta version (`2.0.0-beta.N`, the owner's choice on November 10, 2026, so About and the update prompt name the same version the feed does), and preserve framework/dylib/helper versions. Apple documents `CFBundleShortVersionString` as three period-separated integers; a suffixed string is common outside the App Store, but confirm on the first real build that notarization, Gatekeeper and Sparkle accept it. Do not rewrite `chrome/VERSION` to a three-part Blanc semver: Chromium depends on its four integers. The signing sanity check in `signing/parts.py::_sanity_check_version_keys` skips the Keystone comparison when `KSVersion` is absent; do not introduce Keystone keys to solve this.
 
@@ -108,6 +108,11 @@ These identity decisions are approved by the owner (2026-11-10) and enforced by 
 | WebAuthn keychain group | `XYGUCY4498.me.bnfy.blanc.beta.webauthn` |
 | External direct-launch URL scheme | `blanc-beta` |
 | Web/file scheme handlers | `http`, `https`, `file`, registered to this app only |
+
+Chromium 160 stopped building the four Aperitif helpers, so the signing plan
+(`parts()` in `chromium/release/verify.mjs`) lists them only for Chromium 159
+and earlier; beta.16's first sign stage stopped on the missing helper
+(December 7, 2026).
 
 Use the Sunrise mark and visibly label the app Beta. Never select `chromium/blanc/branding/release/BRANDING` unchanged: it explicitly sets `MAC_BUNDLE_ID=me.bnfy.bowser`. Add beta branding, don't change the preserved Electron identity. Chromium's [chrome_paths_mac.mm](https://chromium.googlesource.com/chromium/src/+/681cd621e82e606d7536eae8ea2576afb3c7d65c/chrome/common/chrome_paths_mac.mm) reads `CrProductDirName` and derives a separate cache path. This verifies a default-path mechanism, not runtime isolation. Add a beta startup guard that rejects any resolved/symlinked `--user-data-dir` or migration/import source inside shipping Blanc's profile. Do not import, migrate, open or write shipping data during beta startup. Private tabs must stay out of disk/session/Sync evidence.
 
@@ -740,7 +745,8 @@ can't show what a beta contacts on its own. The beta variant runs the app as
 a person does: `setup.sh --refresh --beta APP CONFIG` copies the beta to
 `/Users/Shared/blanc-outbound/beta`; `sudo root.sh start` loads the owner-
 approved pf anchor (2026-10-31: every packet the `blanc-test` user sends off
-the Mac is dropped and logged); in the `blanc-test` session,
+the Mac is dropped and logged); as `blanc-test` (since 2026-12-14 in the
+owner's window-server session, see below),
 `Run beta outbound check.command` (`beta-user.sh`) runs the negative controls,
 then `beta-scenarios.mjs` (startup and three minutes idle on a loopback page,
 a relaunch, a private window, about six minutes, each with Chromium's
@@ -943,6 +949,75 @@ went to the Blanc Beta already running (the relaunch doesn't keep
 `--user-data-dir`, so Chromium hands it to the default profile's process);
 started again by hand, the copy opened as beta.4.
 
+**A stale `blanc-test` session voids the run (2026-12-06).** During the
+Chromium 160 move the browser controls failed in four runs and the beta's
+scenarios finished in one, which first looked like a 160 regression. It
+wasn't: `blanc-test` had stayed logged in since the Mac Studio's restart five
+days earlier, and in that session every app, Blanc Beta 159 included, waited
+about 30 s for its first window-server connection (`NSApplication` init, in
+SkyLight's session-port lookup), past the controls' 20 s launch limit. After
+the owner logged `blanc-test` out and back in, the same builds started in 0.2
+to 2 s and the full run on the 160 candidate passed
+(`results/beta-20261206T194300Z`: all 20 controls blocked, only localhost and
+the probe in the network logs, no blocked attempt to the update feed). Pages
+in that background session still report `hidden` and draw no frames unless
+started with Chromium's anti-occlusion flags, the same on 159, which is why
+`controls.mjs` passes them. `beta-root-remote.sh` now runs
+`session-check.mjs` in the `blanc-test` session before the pf rule goes on
+and stops, with the rule off, when a browser takes 10 s or more to start.
+Since 2026-12-14 the run no longer uses a `blanc-test` login session at all
+(next section), so this remedy is gone.
+
+**`blanc-test` needs no login of its own (2026-12-14).** Every Mac Studio
+restart ended the `blanc-test` login session, and the release then stopped
+at "blanc-test isn't logged in on this Mac" until the owner logged it in at
+the Studio's screen (fast user switching) and switched back to their own
+account. The owner asked for a way without that. `beta-root-remote.sh` now
+starts the test user's half with `launchctl asuser <the sudo caller's uid>
+sudo -u blanc-test`: its processes are still uid `blanc-test`, so the
+owner-approved pf anchor (`user = blanc-test`) blocks and logs every packet
+they send, but they draw in the owner's window-server session, which the
+nightlies already need. What changed with it:
+
+- The run gets a keychain of its own (`beta-user.sh`): `blanc-test`'s login
+  keychain is locked without a login, and the beta would ask to unlock it on
+  the owner's screen. A new, empty, unlocked keychain with a random password
+  that lives only in the script's shell becomes `blanc-test`'s default for
+  the run and is deleted afterwards, which also makes every run start like a
+  new install.
+- A process watch (`process-uids.txt` beside `pflog.txt`, every second): the
+  pf rule covers `blanc-test`'s sockets only, and in the owner's session the
+  owner's launchd would start an XPC service of the app (Sparkle ships
+  `Downloader.xpc` and `Installer.xpc`, unused while the Info.plist doesn't
+  enable them) as the owner. `analyze-beta.mjs` fails the run if any process
+  of the tested apps ran as another user, or if the watch didn't run.
+- The browser controls run on the beta itself over plain DevTools
+  (`controls.mjs --browser`, `release-browser.mjs`). The owner's font service
+  lists the owner's own fonts (Segoe UI among them, in a folder `blanc-test`
+  can't read), and the Prototype, a build with DCHECKs on, stopped every
+  renderer on `CanLoadInProcess(ct_font)`. The beta's pages then draw those
+  families with a fallback, which changes nothing on the network.
+- `blanc-test`'s own background services no longer run during the check
+  when it is logged out (the release run of beta.20 recorded Apple's
+  `cloudd` and others as background), though some of its agents outlive a
+  logout (OneDrive Sync was still blocked and recorded as background).
+
+The trial on beta.20's candidate (2026-12-14, `blanc-test` logged out,
+started by the owner with `sudo` over SSH) passed: a browser started in
+307 ms as `blanc-test` in the owner's session, all 20 controls (the node ones
+and the beta's direct HTTPS, QUIC and STUN) were in the pf log (the IPv6 one
+has no route), the process watch ran and saw no process of the tested apps
+outside `blanc-test`, the three network logs named only localhost and the
+probe (the same counts as beta.20's release run that morning), nothing
+blocked during the run but multicast, no blocked attempt to the update feed,
+and no keychain or other prompt appeared (`results/beta-20261214T150801Z`).
+The first trial that day (`beta-20261214T145248Z`) found the Prototype's
+font DCHECK; apart from its browser controls it passed the same way. No pf,
+sudoers or LaunchDaemon change was needed: the release still asks for the
+Mac Studio password once for `sudo`, and the owner's own login on the Studio
+(needed for the nightlies anyway) is the only session it needs. A restart
+therefore needs only the owner's own login, as before.
+
 ### Runbook for the next beta: lessons from beta.2 (2026-11-14)
 
 Beta.2 shipped, but cost hours on things that are now known. Do the next beta
@@ -1102,10 +1177,12 @@ the MacBook Pro that connects over SSH. Each item says what went wrong first.
    Safe Browsing off by default. Adobe Creative Cloud in the `blanc-test`
    session is built on Chromium too: it resolves names itself and updates from
    Google, so its blocked packets can't be told from the beta's.
-   `tests/outbound/beta-root-remote.sh` quits it for the run, and starts the
-   test user's half through `launchctl asuser` in its existing login session,
-   so both users must stay logged in. A run takes about 8 minutes and is done
-   only when its window says Done.
+   `tests/outbound/beta-root-remote.sh` quits it for the run. It started the
+   test user's half through `launchctl asuser` in that user's existing login
+   session, so both users had to stay logged in; since 2026-12-14 it starts it
+   as `blanc-test` in the owner's session instead, and `blanc-test` needs no
+   login. A run takes about 10 minutes and is done only when its window says
+   Done.
 6. **Evidence tools never overwrite** (`wx`). After a rebuild, move the old
    candidate's evidence aside first, or the run stops with "unexpected error".
 7. **Rebuilding mid-release.** `apply.py` may meet a tree whose files come from
@@ -1375,73 +1452,205 @@ it in the commit. Retire a waiver with `until` (the first beta it no longer
 covers); never delete it, so earlier releases still verify. A changed waiver
 needs a new night, because the evidence binds the descriptor.
 
-### Windows nightly (2026-11-21)
+### Desktop nightly (Windows 2026-11-21, Linux 2026-12-01)
 
-Design `docs/superpowers/specs/2026-11-21-windows-nightly-design.md`, plan
-`docs/superpowers/plans/2026-11-21-windows-nightly.md`. Every day at 04:00 the
+Designs `docs/superpowers/specs/2026-11-21-windows-nightly-design.md` and
+`docs/superpowers/specs/2026-12-01-linux-nightly-design.md`, plans
+`docs/superpowers/plans/2026-11-21-windows-nightly.md` and
+`docs/superpowers/plans/2026-12-01-linux-nightly.md`. Every day at 04:00 the
 Mac Studio's LaunchAgent `me.bnfy.blanc.desktop-nightly` runs
 `~/Projects/Blanc/scripts/desktop-nightly.sh` (written by
 `chromium/release/daily/install-desktop-nightly.sh`; `--remove` uninstalls).
-The script takes the night lock (`records/nightly/windows/RUNNING/`), moves its
-own worktree `~/Projects/Blanc/desktop-nightly` to chromium/next's tip and runs
-`chromium/release/daily/desktop-nightly.mjs`. One night takes the candidate
-draft's hold, has the build server build `BlancWinPrototype` and `BlancWinBeta`
-(the next free build number) under the checkout lock, uploads both zips, runs
-the beta's install and installer-capture checks and the prototype's full suite
-on GitHub's Windows runners, reruns once what failed, judges, records, and
-lets go of the hold. It never signs, pushes or publishes. The Mac Studio needs
-the build server's key (`~/.ssh/id_ed25519_blanc_android`) and a
-`blanc-android-build` alias in `~/.ssh/config`; the address stays out of this
-repository.
+The script takes the night lock (`records/nightly/windows/RUNNING/`, which
+guards the whole night), moves its own worktree `~/Projects/Blanc/desktop-nightly`
+to chromium/next's tip and runs `chromium/release/daily/desktop-nightly.mjs`.
+It never signs, pushes or publishes. The Mac Studio needs the build server's
+key (`~/.ssh/id_ed25519_blanc_android`) and a `blanc-android-build` alias in
+`~/.ssh/config`; the address stays out of this repository.
 
-**Reading a night.** `records/nightly/windows/<stamp>/result.json` holds the
-status (`pass`, `fail`, `skipped`), the reason, the build, the run ids and the
-judged suite; `LAST-PASS` names the newest passing night, whose `beta.zip` and
-`prototype.zip` are kept (older passes' zips are removed, and a failed night
-keeps none). `launcher.log` says when each night started and ended. A skip
-gives one of these reasons: the candidate draft is held; a Mac release is
-prepared on the Mac Studio; the desktop checkout is locked on the build server;
-a build is running on the server; nothing new since the last passing night. A
-draft that can't be read, a server that can't be reached or a hold that can't
-be taken fails the night instead. A lock left by a process that ended stops
-every later night until a person clears it (`draft-hold.mjs break`).
+**One night, both platforms, interleaved.** Each platform's night starts,
+then each finishes: Windows takes the Windows draft's hold, has the build
+server build `BlancWinPrototype` and `BlancWinBeta` under the checkout lock,
+uploads both zips and starts its three hosted runs; while those run, Linux has
+the server build `BlancLinuxPrototype`, `BlancLinuxArm64Prototype` and both
+betas at B-1 and B (`chromium/windows/server/nightly-bootstrap.sh … linux` runs
+`chromium/linux/server/nightly-build.mjs` in `~/blanc-desktop`, never
+`~/blanc-linux`), uploads the six tarballs and starts six hosted runs (the full
+suite on each prototype, with its X11 and Wayland launch checks, and
+`beta-install` on Ubuntu, Debian and Fedora for each beta). Then Windows
+finishes (wait, rerun, judge, record, hold release) and Linux finishes (wait,
+one rerun per architecture, judge, record, cleanup). A failure on one platform
+is recorded by that platform and never changes the other's result. Both nights
+pass the guard `--max-actions=3000`, so after a Chromium pin move rebuild all
+six outputs by hand before 04:00.
 
-**Releasing from a night.** On the MacBook Pro:
+**Build numbers.** Windows takes N, Linux N+1 (proof) and N+2 (public): each
+night numbers above every ledger build and every claim in
+`build-reservations.json`, above what Windows took that night, and above the
+builds an unreleased passing night of either platform holds (owner decision,
+2026-12-01: numbers are skipped rather than reused, so the Linux draft can be
+the only copy of a passing night's tarballs). Failed nights' numbers are reused.
+A claim at a higher number blocks a lower one claimed later, so release
+Windows from a night before Linux from the same or an earlier night;
+`linux-beta-prep.mjs` warns when it would leave a lower, unclaimed Windows
+night unreleasable.
+
+**Reading a night.** `records/nightly/windows/<stamp>/result.json` and
+`records/nightly/linux/<stamp>/result.json` hold the status (`pass`, `fail`,
+`skipped`), the reason, the build numbers, the run ids and the judged suites
+(Linux per architecture); each folder's `LAST-PASS` names its newest passing
+night. Windows keeps the passing night's `beta.zip` and `prototype.zip`; Linux
+keeps nothing on the Mac Studio, since its tarballs stay on
+`fork-linux-candidate` under one name per build
+(`blanc-linux-beta-<arch>-<build>-candidate.tar.gz`; the night's prototypes are
+`blanc-linux-<arch>-nightly-prototype.tar.gz`, never the hand-shipped
+`blanc-linux-<arch>-candidate.tar.gz`). `launcher.log` says when each night
+started and ended. A skip gives one of these reasons: the candidate draft is
+held (for Linux, a lock asset is present, including a person's
+`ship-candidate.sh` or signing command); a Mac release is prepared on the Mac
+Studio; the desktop checkout is locked on the build server; a build is running
+on the server; nothing new since the last passing night. A draft that can't be
+read, a server that can't be reached or a hold that can't be taken fails the
+night instead. A lock left by a process that ended stops every later night
+until a person clears it (`draft-hold.mjs break`). Linux known failures are in
+`chromium/release/daily/linux-known-failures.json` (a case may name the
+architectures it fails on).
+
+**Linux draft cleanup.** The Linux night holds `fork-linux-candidate` only
+while it writes: its hold is both `blanc-linux-<arch>-candidate.lock` assets,
+each naming the night, so `ship-candidate.sh` and the signing command wait for
+it. After a failed night it removes the beta tarballs it uploaded; after a pass
+it removes the previous passing night's. It never removes a build the Linux
+ledger or a claim on chromium/next names, so a release prepared from an older
+night keeps its files. Rerun lists (`nightly-rerun-<arch>.json`) go after each
+night.
+
+**Releasing Windows from a night.** On the MacBook Pro:
 `node chromium/release/daily/windows-beta-prep.mjs` takes the draft's hold for
-the release, reads the Mac Studio's `LAST-PASS` night, claims the night's
-build number for Windows and its exact source on `chromium/next`
-(`chromium/release/build-claims.mjs` `claimExact`, shared with Linux; an
-identical claim is a no-op, and a number already held for other source or
-below a later claim stops prep before it touches the draft), puts that night's
-beta back on the draft if a later night replaced it, writes the schema-2 work
-folder under `~/Projects/Blanc/records/windows-release/<version>` and points
-`CURRENT` at it. Preflight checks the claim again at `chromium/next`'s tip.
-A night whose number is taken can't be released; the next night numbers
-itself above every claim. Rewrite `release-notes.md`, then run the ten
-`windows-release.mjs` stages as before. The release holds the draft until
-`verify-public` is saved, so no night runs meanwhile; `status WORK` reports a
-finished release that still holds it, with the command that frees it.
+the release, reads the Mac Studio's Windows `LAST-PASS` night, claims the
+night's build number for Windows and its exact source on `chromium/next`
+(`chromium/release/build-claims.mjs` `claimExact`; an identical claim is a
+no-op, and a number already held for other source or below a later claim stops
+prep before it touches the draft), puts that night's beta back on the draft if
+a later night replaced it, writes the schema-2 work folder under
+`~/Projects/Blanc/records/windows-release/<version>` and points `CURRENT` at
+it. Preflight checks the claim again at `chromium/next`'s tip. A night whose
+number is taken can't be released; the next night numbers itself above every
+claim. Rewrite `release-notes.md`, then run the ten `windows-release.mjs`
+stages as before. The release holds the draft until `verify-public` is saved,
+so no Windows night runs meanwhile; `status WORK` reports a finished release
+that still holds it, with the command that frees it.
 
-**Hold commands** (`chromium/windows/draft-hold.mjs`, from the MacBook Pro;
-each takes `--draft fork-windows-candidate-rehearsal` for a rehearsal):
-`status` shows who holds the draft and since when; `acquire-manual NOTE` takes
-it for hand work, and every signing run needs a hold (the signing job refuses
-without `hold_owner_sha256`); `release OWNER` lets go of a hold you own (a prep
-that could not release its own leaves the owner in
-`records/windows-release/PREP-HOLD`, which stops the next prep until it is
-released and removed); `break --confirm [--records ~/DIR]` removes a dead
-night's hold and clears its lock (or the lock alone, when a launcher died
-before taking the hold), and refuses while that night still runs.
+**Releasing Linux from a night.** On the MacBook Pro:
+`node chromium/release/daily/linux-beta-prep.mjs` reads the Mac Studio's Linux
+`LAST-PASS` night, checks that it passed and that its four beta tarballs are
+B-1 and B of one commit, checks `fork-linux-candidate` still holds exactly
+those bytes, validates the release record, claims B-1 (`proof`) then B
+(`release`) for Linux on `chromium/next`, writes
+`~/Projects/Blanc/records/linux-release/<version>/linux-release.json` (with
+both pairs of candidates pinned) and a draft `release-notes.md`, and points
+`CURRENT` at it. It takes no hold: the release reads only its own
+build-numbered tarballs. Rewrite `release-notes.md`, then run the eleven
+`linux-release.mjs` stages from `chromium/linux/owner/linux-release.command`
+as before (build-check, sign, staging, update-proof, hand-check, …). The night
+already ran `beta-install` on all four tarballs, so build-check should pass;
+it runs its own anyway.
 
-**Abandoning a release.** `draft-hold.mjs break --confirm --work WORK` marks
-that release abandoned and removes its hold, only when WORK's state names the
-live hold and no stage of it is running. An abandoned release runs no more
-stages; the next prep of the same version moves its folder aside
+After Player ships, Beta's sign stage copies Player's two packages from the
+production release folder on the Mac. It checks each copy against the signed
+production inventory and includes both in the approval. Keep the signed tree
+and the approval directory named in Beta's `signing-receipt.json` or Player's
+`approved/` folder. The staging proofs include both packages in the tree
+digest.
+
+**Hold commands.** Windows (`chromium/windows/draft-hold.mjs`, from the
+MacBook Pro; each takes `--draft fork-windows-candidate-rehearsal` for a
+rehearsal): `status` shows who holds the draft and since when;
+`acquire-manual NOTE` takes it for hand work, and every signing run needs a
+hold (the signing job refuses without `hold_owner_sha256`); `release OWNER`
+lets go of a hold you own (a prep that could not release its own leaves the
+owner in `records/windows-release/PREP-HOLD`, which stops the next prep until
+it is released and removed); `break --confirm [--records ~/DIR]` removes a
+dead night's hold and clears its lock (or the lock alone, when a launcher died
+before taking the hold), and refuses while that night still runs. Linux
+(`chromium/linux/draft-hold.mjs`, `--draft fork-linux-candidate-rehearsal` for
+a rehearsal): `status`, `release OWNER` and `break --confirm [--records ~/DIR]`
+the same way; `break` refuses a lock a person's command holds.
+
+**Abandoning a Windows release.** `draft-hold.mjs break --confirm --work WORK`
+marks that release abandoned and removes its hold, only when WORK's state
+names the live hold and no stage of it is running. An abandoned release runs
+no more stages; the next prep of the same version moves its folder aside
 (`<version>.abandoned-<time>`) and starts fresh.
 
 **Rehearsing.** Every path comes from arguments, never the environment:
-`desktop-nightly.sh --records DIR --draft fork-windows-candidate-rehearsal
---reservations-ref REF`, then `windows-beta-prep.mjs --records DIR --nights
-~/DIR --draft fork-windows-candidate-rehearsal`. Nothing touches the real
-draft, `LAST-PASS`, `CURRENT` or the reservations. A rehearsal's work folder
-answers `status` only: its stages would sign, tag and offer for real.
+`desktop-nightly.sh --records DIR --linux-records DIR2 --draft
+fork-windows-candidate-rehearsal --linux-draft fork-linux-candidate-rehearsal
+--reservations-ref REF`; a rehearsal that names other records or another
+Windows draft without both Linux arguments refuses before anything runs. Then
+`windows-beta-prep.mjs --records DIR --nights ~/DIR --draft
+fork-windows-candidate-rehearsal` and `linux-beta-prep.mjs --records DIR
+--nights ~/DIR2 --draft fork-linux-candidate-rehearsal`. Nothing touches the
+real drafts, either `LAST-PASS`, `CURRENT` or the reservations. A rehearsal's
+work folder answers `status` only: its stages would sign, tag and offer for
+real. A rehearsal builds on the shared server like any build: run it outside
+03:30–08:30 local time and only while the checkout lock is free.
+
+The first rehearsal, night `20261201-1335` from `049c8d494` (records
+`~/Projects/Blanc/records/rehearsal-1201`, drafts `fork-windows-candidate-rehearsal`
+and `fork-linux-candidate-rehearsal`), passed on December 1, 2026. Windows built
+922; its beta checks (46720214942, 46720220949) and the full suite (46720227355,
+636 cases) passed on the first try. Linux built 923 (proof) and 924; all four
+beta installs (46733326455, 46733331098, 46733337195, 46733344693) and both
+suites passed (x64 46733315920, arm64 46733321017, 637 cases each), x64 with
+`glance.feature:234` passing only on its rerun (46755980339). Afterwards the real
+drafts, the Windows `LAST-PASS` and `build-reservations.json` matched their
+snapshots from before it (the Linux draft's only changes were the 921 release's
+own), and `linux-beta-prep.mjs` in rehearsal mode on the MacBook Pro wrote a
+valid 924 work folder (previous build 921) and claimed nothing.
+
+### Publishing Blanc Player for Linux
+
+Use the registered owner's Mac with a clean checkout of `chromium/next`.
+Read the [repository setup and record requirements](../chromium/linux/repository.md#blanc-player).
+Keep Beta and Player publications separate while they use the same private
+draft. The Player release process calls the following before making its checksums.
+The output must be a new path.
+
+```sh
+chromium/linux/owner/player-sign-rpm.command "$UNSIGNED_RPM" "$SIGNED_RPM"
+```
+
+Wait for the public Player release on `bnfy/blanc-player`. Run the following
+once per stage, replacing the example version with the released version.
+The first command advances one stage. The second prints the next stage.
+
+```sh
+version=1.56.0
+chromium/linux/owner/player-repository.command "$version"
+node chromium/release/player-linux-release.mjs status "$HOME/Projects/Blanc/records/player-linux-release/$version"
+```
+
+1. `preflight` downloads both public packages and the checksum files without
+   credentials. It checks the pinned Sigstore identity, checksums and RPM
+   signature, records the production pointer and verifies the signed inventory.
+2. `claim` reserves the next desktop number for Linux with purpose `repository`.
+   This writes a reservation to `chromium/next`. Keep that number for retries.
+3. `approve` copies both Beta builds from the production release's local
+   approval folder and combines them with the verified Player files.
+   The owner signs a new approval. No package is signed again.
+4. `metadata` transfers the files to the private candidate draft, runs
+   `repo-metadata` and downloads the indexes. `sign` checks and signs the tree.
+5. `staging` publishes the signed tree to `pkg-staging.blanc.day`. `proof`
+   runs `player-proof` on Ubuntu 24.04, Debian 12 and Fedora 45. Each system
+   installs Player with PackageKit alongside Beta and separately with apt or
+   dnf using the manual source. Both paths check one source and the launcher.
+6. Review all six reports before confirming `publish`. The uploader checks
+   the saved production pointer under its lock. `verify-public` repeats the
+   installs against `pkg.blanc.day`.
+
+If a stage stops, inspect `journal.json` and rerun the same command. An
+interrupted production write may resume only at the original predecessor
+or the exact new pointer including its history. If a different publication
+won the race, preserve the work folder under a different name and start
+again from preflight. Never edit the journal to skip a failed check.

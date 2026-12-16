@@ -77,6 +77,10 @@ export function createWorld(fixture){
    // suite runs (shipping-core.cjs's reference) predate it and expect /new and
    // the rail's New Tab to open a tab. native-new-tab-reuse.mjs turns it on.
    await this.native('setReuseNewTab',[false]);
+   // The Blancmail card would take the Start Page's lower-left corner in
+   // every scenario; shipping's reset turns it off too, and F35-20/21 bring
+   // it back (adapters/pages.mjs setBlancmailPromoState).
+   await this.native('blancmailPromoState',[false,false]);
    const keep=String((await this.native('createTab',['chrome://newtab/'])).tabId);
    for(const t of (await this.snapshot()).tabs)if(String(t.id)!==keep)await this.native('closeTab',[t.id]);
    await this.api('clearClosedEntries');

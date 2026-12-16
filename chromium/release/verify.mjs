@@ -17,10 +17,14 @@ export function parts(r) {
   const framework = `Contents/Frameworks/${PRODUCT} Framework.framework`;
   const helpers = `${framework}/Versions/${r.chromiumVersion}/Helpers`;
   const sparkle = 'Contents/Frameworks/Sparkle.framework';
+  // Chromium 160 stopped building the Aperitif helpers; 159 and earlier ship four.
+  const aperitif = Number(String(r.chromiumVersion).split('.')[0]) < 160;
+  const suffixes = ['', ' (Renderer)', ' (GPU)', ' (Alerts)',
+    ...(aperitif ? [' (Aperitif)', ' (Aperitif Renderer)', ' (Aperitif GPU)', ' (Aperitif Alerts)'] : [])];
   return [
     {path: '.', id: ROOT_ID, role: 'app', runtime: true},
     {path: framework, id: `${ROOT_ID}.framework`, role: 'none', runtime: false},
-    ...['', ' (Renderer)', ' (GPU)', ' (Aperitif)', ' (Aperitif Renderer)', ' (Aperitif GPU)', ' (Alerts)', ' (Aperitif Alerts)'].map(suffix => ({
+    ...suffixes.map(suffix => ({
       path: `${helpers}/${PRODUCT} Helper${suffix}.app`,
       id: /Alerts/.test(suffix) ? `${ROOT_ID}.framework.AlertNotificationService` : `${ROOT_ID}.helper${/Renderer/.test(suffix) ? '.renderer' : ''}`,
       role: /Renderer|GPU/.test(suffix) ? 'jit' : 'none', runtime: true,

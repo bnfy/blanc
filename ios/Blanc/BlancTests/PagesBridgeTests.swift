@@ -288,4 +288,41 @@ final class PagesBridgeTests: XCTestCase {
         XCTAssertNotNil(PagesBridge.favoritesRefreshScript(previous: after, current: before, host: "bookmarks"), "Disabling or switching away must clear rendered Favorites")
     }
 
+
+    /// Every `blanc:` page carries the chosen theme on its root element
+    /// (`data-visual-theme`), which `visual-themes.css` draws; nothing else is touched.
+    func testThemeAttributeScript() throws {
+        let script = PagesBridge.visualThemeScript(.mutedBlues)
+        for (scheme, host, expected) in [("blanc:", "history", "muted-blues"), ("blanc:", "newtab", "muted-blues"),
+                                         ("https:", "example.com", "undefined")] {
+            let context = try XCTUnwrap(JSContext())
+            context.evaluateScript("var root = { dataset: {} }; var document = { documentElement: root }; var window = { location: { protocol: '\(scheme)', host: '\(host)' } }; var location = window.location;")
+            context.evaluateScript(script)
+            XCTAssertNil(context.exception, host)
+            XCTAssertEqual(context.evaluateScript("String(root.dataset.visualTheme)")?.toString(), expected, host)
+        }
+        // Delivered to an open page, it reaches only the page it was meant for.
+        let context = try XCTUnwrap(JSContext())
+        context.evaluateScript("var root = { dataset: {} }; var document = { documentElement: root }; var window = { location: { protocol: 'blanc:', host: 'bookmarks' } }; var location = window.location;")
+        context.evaluateScript(PagesBridge.guardedScript(PagesBridge.visualThemeScript(.golden), host: "history"))
+        XCTAssertEqual(context.evaluateScript("String(root.dataset.visualTheme)")?.toString(), "undefined")
+    }
+
+    /// New pages get the theme before their own scripts run: a document-start
+    /// script on every tab's configuration, replaced (never added twice) when
+    /// the theme changes, leaving the tab's other scripts in place.
+    @MainActor func testThemeScriptRunsAtDocumentStartAndIsReplaced() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let manager = TabsManager(settingsDirectory: directory, sessionDirectory: directory)
+        let config = WebViewConfiguration.make(schemeHandler: BlancSchemeHandler(), bridge: PagesBridge(manager: manager),
+                                               dataStore: .nonPersistent(), visualTheme: .sage)
+        let controller = config.userContentController
+        let others = controller.userScripts.filter { $0.source != PagesBridge.visualThemeScript(.sage) }.map(\.source)
+        XCTAssertEqual(controller.userScripts.filter { $0.source == PagesBridge.visualThemeScript(.sage) }.count, 1)
+        XCTAssertEqual(controller.userScripts.first?.source, PagesBridge.visualThemeScript(.sage))
+        XCTAssertEqual(controller.userScripts.first?.injectionTime, .atDocumentStart)
+        WebViewConfiguration.setVisualTheme(.terracotta, on: controller)
+        XCTAssertEqual(controller.userScripts.map(\.source), [PagesBridge.visualThemeScript(.terracotta)] + others)
+    }
 }

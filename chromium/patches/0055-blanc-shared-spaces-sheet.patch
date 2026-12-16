@@ -1,7 +1,50 @@
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+index fb31e96..45f12eb 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+@@ -77,7 +77,7 @@
+         <label id="syncTabsShareSetting"><input id="syncTabsShare" type="checkbox"
+             .checked="${!!this.state_?.status?.syncTabs}" ?disabled="${this.busy_}"
+             @change="${this.onTabsShareChange_}"> Open tabs — From this device</label>
+-        <p>Keep Spaces and groups in sync on this device</p>
++        <label><input id="syncSpacesToggle" type="checkbox" .checked="${!!this.spaces_.enabled || this.spacesOpen_ || this.spacesSaving_}" ?disabled="${this.spacesSaving_}" @change="${this.onSpacesToggleChange_}"> Keep Spaces and groups in sync on this device</label>
+         <p class="secondary">Tabs in your shared Spaces sync from this device. Turning this off keeps a local copy; your other devices keep syncing.</p>
+         <cr-button id="syncSpacesChoose" @click="${this.onSpacesChooseClick_}" ?disabled="${this.busy_}">Choose Spaces</cr-button>
+         <cr-button id="syncSpacesOff" ?hidden="${!this.spaces_.enabled}" @click="${this.onSpacesOffClick_}">Turn off Spaces sync</cr-button>
+@@ -86,6 +86,8 @@
+             @click="${this.onSyncNowClick_}">$i18n{blancSyncNow}</cr-button>
+         <cr-button id="syncAddDevice" ?disabled="${this.busy_}" @click="${this.onAddDeviceClick_}">Add device</cr-button>
+         <p class="secondary">$i18n{blancSyncTurnOffHint}</p>
++        <label><input id="syncWipe" type="checkbox" .checked="${this.wipeRemote_}" ?disabled="${this.busy_}" @change="${this.onWipeChange_}"> Also delete synced data</label>
++        <cr-button id="syncEraseRetry" ?hidden="${!this.eraseFailed_ && this.state_?.status?.lastError !== 'erasure-pending'}" ?disabled="${this.busy_}" @click="${this.onEraseRetryClick_}">Try erasing again</cr-button>
+         <cr-button id="syncDisable" ?disabled="${this.busy_ || this.confirming_}"
+             @click="${this.onTurnOffClick_}">$i18n{blancSyncDisable}</cr-button>
+       </div>
+@@ -119,13 +121,15 @@
+         <cr-button id="syncPairingCancel" @click="${this.onPairCancelClick_}">${this.pairView_().joined ? 'Done' : 'Cancel'}</cr-button>
+         <p role="status">${this.pairView_().noticeText}</p>
+       </dialog>
+-      <dialog id="syncSpacesDialog" aria-label="Choose Spaces">
+-        <h2>Choose Spaces</h2>
++      <dialog id="syncSpacesDialog" aria-label="Choose Spaces to sync" @cancel="${this.onSpacesDialogCancel_}">
++        <h2>Choose Spaces to sync</h2>
++        <p id="syncSpacesChecking" role="status" ?hidden="${!this.spacesChecking_}">Checking your other devices…</p>
++        <p role="alert">${this.spacesError_}</p>
+         <p>Every device that turns this on can change these Spaces.</p>
+         ${this.choices_.map(item => html`<label><input type="checkbox" .value="${item.id}"
+           .checked="${item.checked}" ?disabled="${!!item.reason || item.shared}"
+-          @change="${this.onSpaceChoiceChange_}">${choice.name} (${choice.tabCount} tabs)</label>`)}
+-        <cr-button id="syncSpacesShare" ?disabled="${this.busy_}" @click="${this.onSpacesShareClick_}">Share</cr-button>
++          @change="${this.onSpaceChoiceChange_}">${item.name} (${item.tabCount} tabs) ${item.shared ? 'Shared' : ''}</label>`)}
++        <cr-button id="syncSpacesShare" ?disabled="${this.spacesSaving_}" @click="${this.onSpacesShareClick_}">${this.spacesSaving_ ? 'Checking…' : this.spaces_.enabled ? 'Share' : 'Turn on'}</cr-button>
+         <cr-button @click="${this.onSpacesCancelClick_}">Cancel</cr-button>
+       </dialog>
+       <p id="syncPairingNotice" role="status" ?hidden="${!!this.pairView_().sheetOpen}">${this.pairView_().expired ? 'That code expired. Make a new one when you’re ready.' : this.pairView_().noticeText}</p>
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+index 73facad..7a8a39b 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-@@ -57,6 +57,12 @@
+@@ -57,6 +57,12 @@ export class BlancSyncPageElement extends CrLitElement implements
        pairNow_: {type: Number},
        spaces_: {type: Object},
        choices_: {type: Array},
@@ -14,8 +57,8 @@ diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.t
      };
    }
  
-@@ -71,6 +77,14 @@
-   protected accessor pairNow_: number = Date.now();
+@@ -71,6 +77,14 @@ export class BlancSyncPageElement extends CrLitElement implements
+   private accessor pairNow_: number = Date.now();
    protected accessor spaces_: SpacesStatus = {};
    protected accessor choices_: SpaceChoice[] = [];
 +  protected accessor spacesChecking_: boolean = false;
@@ -29,7 +72,7 @@ diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.t
    private pairTimer_: number|null = null;
    private pairReading_ = false;
    private pairRevision_ = 0;
-@@ -203,32 +217,94 @@
+@@ -203,32 +217,94 @@ export class BlancSyncPageElement extends CrLitElement implements
      if (id) await blancSync.call('desktop.spaces.acknowledge', [id]);
      this.spaces_ = await blancSync.call<SpacesStatus>('desktop.spaces.status');
    }
@@ -136,7 +179,7 @@ diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.t
    }
    protected async onSpacesOffClick_() {
      await blancSync.call('desktop.spaces.apply', [{enabled: false, selections: []}]);
-@@ -327,6 +403,8 @@
+@@ -337,6 +413,8 @@ export class BlancSyncPageElement extends CrLitElement implements
    }
  
    protected errorText_(error: string): string {
@@ -145,7 +188,7 @@ diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.t
      const names: Record<string, string> = {
        'not-ready': 'NotReady',
        'pair-invalid': 'PairInvalid',
-@@ -482,8 +560,15 @@
+@@ -492,8 +570,15 @@ export class BlancSyncPageElement extends CrLitElement implements
      this.run_('sync.syncNow');
    }
  
@@ -162,44 +205,3 @@ diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.t
    }
  
    private run_(method: BlancSyncMethod) {
-diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
---- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-+++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-@@ -77,7 +77,7 @@
-         <label id="syncTabsShareSetting"><input id="syncTabsShare" type="checkbox"
-             .checked="${!!this.state_?.status?.syncTabs}" ?disabled="${this.busy_}"
-             @change="${this.onTabsShareChange_}"> Open tabs — From this device</label>
--        <p>Keep Spaces and groups in sync on this device</p>
-+        <label><input id="syncSpacesToggle" type="checkbox" .checked="${!!this.spaces_.enabled || this.spacesOpen_ || this.spacesSaving_}" ?disabled="${this.spacesSaving_}" @change="${this.onSpacesToggleChange_}"> Keep Spaces and groups in sync on this device</label>
-         <p class="secondary">Tabs in your shared Spaces sync from this device. Turning this off keeps a local copy; your other devices keep syncing.</p>
-         <cr-button id="syncSpacesChoose" @click="${this.onSpacesChooseClick_}" ?disabled="${this.busy_}">Choose Spaces</cr-button>
-         <cr-button id="syncSpacesOff" ?hidden="${!this.spaces_.enabled}" @click="${this.onSpacesOffClick_}">Turn off Spaces sync</cr-button>
-@@ -86,6 +86,8 @@
-             @click="${this.onSyncNowClick_}">$i18n{blancSyncNow}</cr-button>
-         <cr-button id="syncAddDevice" ?disabled="${this.busy_}" @click="${this.onAddDeviceClick_}">Add device</cr-button>
-         <p class="secondary">$i18n{blancSyncTurnOffHint}</p>
-+        <label><input id="syncWipe" type="checkbox" .checked="${this.wipeRemote_}" ?disabled="${this.busy_}" @change="${this.onWipeChange_}"> Also delete synced data</label>
-+        <cr-button id="syncEraseRetry" ?hidden="${!this.eraseFailed_ && this.state_?.status?.lastError !== 'erasure-pending'}" ?disabled="${this.busy_}" @click="${this.onEraseRetryClick_}">Try erasing again</cr-button>
-         <cr-button id="syncDisable" ?disabled="${this.busy_ || this.confirming_}"
-             @click="${this.onTurnOffClick_}">$i18n{blancSyncDisable}</cr-button>
-       </div>
-@@ -119,13 +121,15 @@
-         <cr-button id="syncPairingCancel" @click="${this.onPairCancelClick_}">${this.pairView_().joined ? 'Done' : 'Cancel'}</cr-button>
-         <p role="status">${this.pairView_().noticeText}</p>
-       </dialog>
--      <dialog id="syncSpacesDialog" aria-label="Choose Spaces">
--        <h2>Choose Spaces</h2>
-+      <dialog id="syncSpacesDialog" aria-label="Choose Spaces to sync" @cancel="${this.onSpacesDialogCancel_}">
-+        <h2>Choose Spaces to sync</h2>
-+        <p id="syncSpacesChecking" role="status" ?hidden="${!this.spacesChecking_}">Checking your other devices…</p>
-+        <p role="alert">${this.spacesError_}</p>
-         <p>Every device that turns this on can change these Spaces.</p>
-         ${this.choices_.map(choice => html`<label><input type="checkbox" .value="${choice.id}"
-           .checked="${choice.checked}" ?disabled="${!!choice.reason || choice.shared}"
--          @change="${this.onSpaceChoiceChange_}">${choice.name} (${choice.tabCount} tabs)</label>`)}
--        <cr-button id="syncSpacesShare" ?disabled="${this.busy_}" @click="${this.onSpacesShareClick_}">Share</cr-button>
-+          @change="${this.onSpaceChoiceChange_}">${choice.name} (${choice.tabCount} tabs) ${choice.shared ? 'Shared' : ''}</label>`)}
-+        <cr-button id="syncSpacesShare" ?disabled="${this.spacesSaving_}" @click="${this.onSpacesShareClick_}">${this.spacesSaving_ ? 'Checking…' : this.spaces_.enabled ? 'Share' : 'Turn on'}</cr-button>
-         <cr-button @click="${this.onSpacesCancelClick_}">Cancel</cr-button>
-       </dialog>
-       <p id="syncPairingNotice" role="status" ?hidden="${!!this.pairView_().sheetOpen}">${this.pairView_().expired ? 'That code expired. Make a new one when you’re ready.' : this.pairView_().noticeText}</p>

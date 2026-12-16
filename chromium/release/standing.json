@@ -26,6 +26,7 @@
       "reason": "Owner standing waiver 2026-11-14: daily betas ship without the real-iPhone Sync pass on each notarized build; desktop Sync is checked on the prototype, and the release notes keep the caution that Sync is not checked end to end."
     }
   },
+  "partWaivers": {},
   "carried": {
     "webauthn": {
       "who": "owner",
@@ -59,10 +60,10 @@
         "chromium/release/stage-sparkle.py"
       ],
       "lastPass": {
-        "version": "2.0.0-beta.11",
-        "sourceCommit": "afd08df8d8cc4566ba384a1b3399154571f6839a",
-        "evidence": "evidence/foundation/beta11/sparkle-N-to-N+1.json",
-        "sha256": "bb1bb98fd2018d525f4d0aa6e404fb4548c627973ddad234bdcf605d20e55e7a"
+        "version": "2.0.0-beta.19",
+        "sourceCommit": "1d2bd92cd9d023ba022ef44280ddb622ce648899",
+        "evidence": "evidence/foundation/beta19/sparkle-N-to-N+1.json",
+        "sha256": "1394bfb2eb123858c1d8ed7d6c501cfb0463d1c7499e9a90c0f93ff15d6c1975"
       }
     },
     "desktop-sync": {
@@ -74,10 +75,10 @@
         "chromium/patches/*sync*"
       ],
       "lastPass": {
-        "version": "2.0.0-beta.11",
-        "sourceCommit": "afd08df8d8cc4566ba384a1b3399154571f6839a",
-        "evidence": "evidence/foundation/beta11/desktop-sync.json",
-        "sha256": "18fd5303e54f6a9a329f9a9903fd4af476039c1e36ae154f8ecc7f715774a927"
+        "version": "2.0.0-beta.19",
+        "sourceCommit": "1d2bd92cd9d023ba022ef44280ddb622ce648899",
+        "evidence": "evidence/foundation/beta19/desktop-sync.json",
+        "sha256": "8d5aef70b4e4cfc10091b66485209637b1dd1d3048a35d25aecf7589b762131d"
       }
     },
     "no-drm-handoff": {
@@ -90,10 +91,10 @@
         "chromium/patches/*protected-media*"
       ],
       "lastPass": {
-        "version": "2.0.0-beta.13",
-        "sourceCommit": "9a80a47b97891f44cf285ff4aa0d9cdbc8c7d29a",
-        "evidence": "evidence/foundation/beta13/no-drm-handoff.json",
-        "sha256": "1db3636024c22d01acb0d765e7c4344a32e7c9102ddaa018ec22b4f2e70fc21a"
+        "version": "2.0.0-beta.20",
+        "sourceCommit": "b7b957b09ec3894283e29e9ef76fbe0ac18de759",
+        "evidence": "evidence/foundation/beta20/no-drm-handoff.json",
+        "sha256": "f4d24c74d81c6c1620eeb0e185001dc71856c0df39bc8fbff8423b66cfb43379"
       }
     }
   },

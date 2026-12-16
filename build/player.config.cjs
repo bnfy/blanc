@@ -6,7 +6,7 @@
 // from package.json's `build`, so Player keeps Blanc's runtime, fuses, files
 // and hooks, and overrides only what makes it a different app. The hooks tell
 // the two apart by appId (me.bnfy.blanc.player).
-//   npm run dist:player       signed dmg/zip (Mac), installer (Windows), AppImage (Linux)
+//   npm run dist:player       signed dmg/zip (Mac), installer (Windows), deb/rpm (Linux)
 //   npm run dist:player:dir   unpacked, for checks
 const base = require('../package.json').build;
 
@@ -50,9 +50,53 @@ build.nsis = { ...build.nsis, artifactName: 'Blanc-Player-Setup-${version}.${ext
 
 build.linux.icon = 'build/player-icons/icon.png';
 build.linux.executableName = 'blanc-player';
-build.linux.artifactName = 'Blanc-Player-${version}.${ext}';
+build.linux.target = [{ target: 'deb', arch: ['x64'] }, { target: 'rpm', arch: ['x64'] }];
+build.linux.extraFiles = [{ from: 'build/player-linux/blanc-repository.asc', to: 'blanc-repository.asc' }];
+build.linux.maintainer = 'Bananify Creative <support@blanc.day>';
+build.linux.description = 'Play protected video with Blanc Player';
 // electron-builder writes Categories from linux.category, over the entry's own.
 build.linux.category = 'AudioVideo;Network';
-build.linux.desktop = { entry: { Name: NAME, StartupWMClass: 'blanc-player' } };
+build.linux.desktop = { entry: {
+  Name: NAME, StartupWMClass: 'blanc-player', Exec: '"/opt/Blanc Player/blanc-ecs-launcher" %U',
+} };
+
+const linuxPackage = {
+  packageName: 'blanc-player',
+  afterInstall: 'build/player-linux/after-install.tpl',
+  afterRemove: 'build/player-linux/after-remove.tpl',
+  fpm: [
+    'build/player-linux/blanc-player-repository=/etc/cron.daily/blanc-player',
+    'build/player-linux/blanc-player.metainfo.xml=/usr/share/metainfo/blanc-player.metainfo.xml',
+  ],
+};
+build.deb = {
+  ...linuxPackage, artifactName: 'blanc-player_${version}_amd64.${ext}',
+  fpm: ['--depends', 'gpg', '--depends', 'ca-certificates', '--depends', 'cron', ...linuxPackage.fpm],
+};
+build.rpm = {
+  ...linuxPackage, artifactName: 'blanc-player-${version}.x86_64.${ext}',
+  fpm: ['--depends', 'cronie', '--depends', 'cronie-anacron', ...linuxPackage.fpm],
+};
+
+// FpmTarget shares a desktop writer between packages. It rejects Exec in
+// entry but accepts the command as its second argument. Keep the executable
+// name unchanged for the core, icon, desktop ID and AppArmor profile.
+build.afterExtract = async ({ electronPlatformName, targets, appOutDir }) => {
+  if (electronPlatformName !== 'linux') return;
+  const helpers = new Set();
+  for (const target of targets) {
+    if (!['deb', 'rpm'].includes(target.name)) continue;
+    helpers.add(target.helper);
+    // The loader splits LD_PRELOAD on spaces, including the one in Blanc Player.
+    target.options.fpm.push(`${appOutDir}/blanc-cdm-preload.so=/usr/lib/blanc-player/blanc-cdm-preload.so`);
+  }
+  for (const helper of helpers) {
+    const write = helper.writeDesktopEntry.bind(helper);
+    helper.writeDesktopEntry = ({ desktop, ...options }) => {
+      const { Exec, ...entry } = desktop.entry;
+      return write({ ...options, desktop: { ...desktop, entry } }, Exec);
+    };
+  }
+};
 
 module.exports = build;

@@ -82,7 +82,7 @@ handoff's validated `build.json`, not editable command-line version options.
 The handoff contains exactly these imported inputs:
 
 - `ChromePublic.aab`: unsigned upload bundle, matching `build.json` hash/size.
-- `build.json`: the full server build record, including the gates APK digest.
+- `build.json`: the full server build record, including the gates APK and bundle digests.
 - `scan.json`, `sbom-inputs.json`, `license-inputs/`: the complete prepared
   offline licence handoff in [a7-attestation.md](a7-attestation.md).
 - `release-gate.json`: the release-package emulator gate report.
@@ -216,9 +216,13 @@ node chromium/android/release/release.mjs rollout "$WORK" PERCENT|complete|halt 
 ## Privacy evidence binding
 
 Upload requires `release-gate.json` schema 1, `verdict: "pass"`, package
-`me.bnfy.blanc`, `sourceCommit` equal to `build.json.commit`, and `apkSHA256`
-equal to `build.json.gatesApk.sha256`. Exactly one result each for `outbound`
-and `acceptance` must pass. Its `exclusions` must equal the approved exclusions
+`me.bnfy.blanc`, `sourceCommit` equal to `build.json.commit`, `apkSHA256`
+equal to `build.json.gatesApk.sha256`, and `bundleSHA256` equal to
+`build.json.gatesBundle.sha256`. Exactly one result each for `outbound`,
+`acceptance` and `split-install` must pass: `split-install` installs the gates
+bundle as the split APKs Google Play would give the emulator and checks that
+blocking still works there. A build recorded before December 5, 2026 has no
+`gatesBundle`, so this tooling can't upload it. Its `exclusions` must equal the approved exclusions
 file read from that immutable source commit. `exclusionDiscovery: "pending"`
 is informational; it neither creates approved exclusions nor waives evidence.
 

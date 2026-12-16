@@ -77,7 +77,7 @@ index ccc4d7d..0298fbf 100644
  
      public void launchActivity() {
 diff --git a/chrome/browser/autofill/android/java/src/org/chromium/chrome/browser/autofill/AutofillClientProviderUtils.java b/chrome/browser/autofill/android/java/src/org/chromium/chrome/browser/autofill/AutofillClientProviderUtils.java
-index ffa64d8..0005153 100644
+index ffa64d8..1f9fc9f 100644
 --- a/chrome/browser/autofill/android/java/src/org/chromium/chrome/browser/autofill/AutofillClientProviderUtils.java
 +++ b/chrome/browser/autofill/android/java/src/org/chromium/chrome/browser/autofill/AutofillClientProviderUtils.java
 @@ -13,6 +13,7 @@
@@ -96,7 +96,15 @@ index ffa64d8..0005153 100644
  
  /** Helper functions for using Android Autofill in Chrome. */
  @NullMarked
-@@ -60,16 +60,13 @@
+@@ -32,7 +32,6 @@
+ public class AutofillClientProviderUtils {
+     private static final String TAG = "AutofillClientProviderUtils";
+ 
+-    private static final String AWG_PACKAGE_NAME = "com.google.android.gms";
+     private static @Nullable Integer sAndroidAutofillFrameworkAvailabilityForTesting;
+     private static @Nullable String sAndroidAutofillServicePackageNameForTesting;
+ 
+@@ -60,16 +59,13 @@
          ResettersForTesting.register(() -> sAndroidAutofillServicePackageNameForTesting = null);
      }
  
@@ -119,7 +127,7 @@ index ffa64d8..0005153 100644
      }
  
      /**
-@@ -84,6 +81,17 @@
+@@ -84,6 +80,17 @@
      @CalledByNative
      public static int getAndroidAutofillFrameworkAvailability(
              @JniType("PrefService*") PrefService prefs) {
@@ -137,19 +145,32 @@ index ffa64d8..0005153 100644
          if (sAndroidAutofillFrameworkAvailabilityForTesting != null) {
              return sAndroidAutofillFrameworkAvailabilityForTesting;
          }
-@@ -105,6 +113,11 @@
-         if (AWG_PACKAGE_NAME.equals(autofillServicePackage)) {
-             return AndroidAutofillAvailabilityStatus.ANDROID_AUTOFILL_SERVICE_IS_GOOGLE;
+@@ -102,8 +109,12 @@
+         if (autofillServicePackage == null) {
+             return AndroidAutofillAvailabilityStatus.UNKNOWN_ANDROID_AUTOFILL_SERVICE;
          }
+-        if (AWG_PACKAGE_NAME.equals(autofillServicePackage)) {
+-            return AndroidAutofillAvailabilityStatus.ANDROID_AUTOFILL_SERVICE_IS_GOOGLE;
++        // Blanc has no Google Password Manager of its own, so Google's autofill service is
++        // offered forms like any other service instead of being excluded as in Chrome.
 +        if (requested != null) {
 +            return requested
 +                    ? AndroidAutofillAvailabilityStatus.AVAILABLE
 +                    : AndroidAutofillAvailabilityStatus.SETTING_TURNED_OFF;
-+        }
+         }
          // If the user explicitly chose the current Autofill Service before, use it again. The
          // browser may default to built-in Autofill while the preferred provider is unavailable.
-         String storedPackage =
-@@ -181,4 +194,9 @@
+@@ -157,9 +168,6 @@
+         if (autofillServicePackage == null) {
+             return; // No update possible.
+         }
+-        if (AWG_PACKAGE_NAME.equals(autofillServicePackage)) {
+-            return; // AWG can never be the preferred Autofill service.
+-        }
+         prefs.setString(
+                 Pref.AUTOFILL_THIRD_PARTY_PACKAGE_USED_FOR_PLATFORM_AUTOFILL,
+                 autofillServicePackage);
+@@ -181,4 +189,9 @@
      }
  
      private AutofillClientProviderUtils() {}

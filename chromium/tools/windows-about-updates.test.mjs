@@ -22,9 +22,9 @@ function added(name) {
     .filter(l => l.startsWith('+') && !l.startsWith('+++')).map(l => l.slice(1)).join('\n');
 }
 
-test('patch 0111 follows 0110 in the desktop lane', () => {
+test('patch 0111 follows 0109 in the desktop lane', () => {
   const lane = JSON.parse(fs.readFileSync(file('lanes/desktop.json'), 'utf8')).patches.map(p => p.split('/').pop());
-  assert.equal(lane.indexOf(NAME), lane.indexOf('0110-blanc-restore-pages-button.patch') + 1);
+  assert.equal(lane.indexOf(NAME), lane.indexOf('0109-blanc-default-browser-dialog.patch') + 1);
 });
 
 test('the page learns which platform has which update path and import', () => {
@@ -48,7 +48,8 @@ test('on the Windows beta, Chromium\'s update status shows and a button checks a
 });
 
 test('the Electron import row shows only where the importer can read that app', () => {
-  const html = added('chrome/browser/resources/settings/about_page/about_page.html.ts');
+  // Chromium 160 moved the About page's action rows into their own template.
+  const html = added('chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts');
   assert.match(html, /\$\{this\.profileImportAvailable_ \? html`/);
   const ts = added('chrome/browser/resources/settings/about_page/about_page.ts');
   assert.match(ts, /profileImportAvailable_ = loadTimeData\.getBoolean\('blancProfileImportAvailable'\)/);

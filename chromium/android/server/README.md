@@ -32,7 +32,7 @@ from the tree's.
 
 ZXing core 3.5.3 (`blanc/android/zxing/core-3.5.3.jar`, sha256 in `blanc/android/BUILD.gn`) isn't in git either: keep it in `~/blanc-assets/zxing/` and copy it into the checkout after `apply.py`.
 
-`blanc/android/blocker_assets/engine.js` isn't in git. Keep the bundle in `~/blanc-assets/blocker/`
+`blanc/android/blocker_assets/engine.js` isn't in git. Keep the bundle in `~/blanc-assets/blocker-20261212/` (the December 12, 2026 lists; the July bundle stays in `~/blanc-assets/blocker/` for trees older than that)
 and copy it into the checkout after `apply.py` (`mkdir -p blanc/android/blocker_assets`); a missing
 file fails the build. It comes from
 `experiments/chromium-extension-spike/native/blocker/bundle.mjs`, and Blanc refuses any bytes but
@@ -77,6 +77,43 @@ lower gates always run so the choice reaches the whole chain. Each lane keeps it
 The A5c gate split this way on November 14, 2026 took 102 minutes, against about 3 hours run in
 order: lane 1 finished in 96 and lane 2 (sync, Spaces, Shared Spaces, blocking) in 102. Rebalance
 `LANE2` from each lane's step logs if one lane starts finishing well after the other.
+
+## A second source tree
+
+Feature work builds in `~/chromium-android-dev/src`, a copy of the shared checkout made on
+December 10, 2026, so a release or the nightly holding `~/chromium-android` doesn't block it. Its
+Blanc source comes from the clone `~/blanc-dev`; its outputs are its own (`out/AndroidDebugX64`
+first), built through the same guard with `--local-jobs=8` at `nice 19` while another build runs, so
+the release on the shared tree keeps most of the 20 cores. For the Android lane the guard (and `release-build.sh`)
+refuse only a competing build in the same tree, and so does the nightly, which changes only the
+shared tree. `dev-tree.sh` refuses to apply or regenerate while a build runs in the second tree. The
+nightly's release gate uses `emulator-5554`, so feature checks run on `emulator-5556`.
+`dev-tree.sh apply COMMIT` applies a commit over the tree's own `.blanc-applied-commit` and
+`dev-tree.sh gen OUTPUT` writes that commit's arguments and runs `gn gen`; build with the applied
+commit's own `build.mjs` and the tree's own Node (`third_party/node/linux/node-linux-x64/bin/node`). Nothing release-bound builds there: release
+builds, the nightly and `.blanc-applied-commit` stay on `~/chromium-android`. The two trees share
+the emulators, so a check names its emulator with `ANDROID_SERIAL` and installs the APK from the tree
+it built. A Chromium pin move has to reach both trees (copy the shared tree again after its sync
+rather than running `gclient sync` twice).
+
+## A second server (fallback)
+
+If both trees still queue, a second rented server removes the wait. It was priced on December 10,
+2026 at €149 a month plus €74 setup (Hetzner EX63, before VAT; the owner orders it). Then:
+
+1. In Robot, order the EX63 with Ubuntu 24.04 and the Mac's `~/.ssh/id_ed25519_blanc_android.pub`
+   as the root key.
+2. As root, once: `bash harden.sh "$(cat ~/.ssh/id_ed25519_blanc_android.pub)"` (copy the script over
+   with `scp`). It makes the `blanc` user, turns off root and password logins and enables the
+   firewall. Check a key login as `blanc` before closing the root session.
+3. As `blanc`: clone the repository to `~/blanc`, copy `~/blanc-assets/{zxing,blocker}` from the
+   first server, then `bash chromium/android/server/bootstrap.sh --dry-run` and, after reviewing it,
+   without `--dry-run`. The first sync downloads about 70 GB.
+4. Prepare each output by hand as under "Release builds" (args, `gn gen`, the guard's
+   `--record-environment`, one `--allow-large-build`), then `bash emulators.sh`.
+
+Its address stays out of this repository, like the first server's. Release builds stay on the first
+server unless the owner moves them.
 
 ## Release builds
 
@@ -148,11 +185,13 @@ tip and runs that commit's `chromium/android/release/nightly.mjs`, which:
 - holds `~/chromium-android/.blanc-android.lock` (a release build holds it too) while it applies the
   commit to `~/chromium-android/src`, writes the night's arguments (the tagged
   `release-x64.gn` with the version `0.0.0-nightly`, which no release can use) and regenerates GN,
-  then builds `out/AndroidNightlyX64` through `build.mjs` at `nice 10`, without
+  then builds `out/AndroidNightlyX64` (the APK and its bundle) through `build.mjs` at `nice 10`, without
   `--allow-large-build`;
-- runs `chromium/tests/android/release-gate.sh` on the APK on emulator-5556;
+- removes Blanc from emulator-5554 (a night's version code, 1, is below every released beta) and
+  runs `chromium/tests/android/release-gate.sh` on the APK and the bundle there, the emulator release
+  gates use (the bundle is installed as Google Play's split APKs and must still block);
 - writes `~/blanc-evidence/android/nightly/<YYYYMMDD-HHMM>/result.json`
-  (`verdict` pass, fail or skip, `sourceCommit`, `apkSHA256`, the gate's results) and, on a pass,
+  (`verdict` pass, fail or skip, `sourceCommit`, `apkSHA256`, `bundleSHA256`, the gate's results) and, on a pass,
   `LAST-PASS`.
 
 After a night, the shared checkout holds that night's commit: `.blanc-applied-commit` names it,

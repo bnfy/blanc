@@ -1,6 +1,8 @@
+diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+index 70cabb2..06027b3 100644
 --- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
 +++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
-@@ -286,6 +286,7 @@
+@@ -286,6 +286,7 @@ loadBlancFont().catch(() => {});
  // once, never retained in a shared proxy or returned in status/listener data.
  export interface BlancSyncStatus {
    enabled: boolean;
@@ -8,7 +10,7 @@
    handle: string;
    lastSyncedAt: number;
    lastError: string|null;
-@@ -315,7 +316,7 @@
+@@ -315,7 +316,7 @@ export interface BlancSyncEvent {
  
  export type BlancSyncMethod = 'sync.startNew'|'sync.joinWithCode'|
      'sync.preflight'|'sync.enable'|'sync.syncNow'|'sync.disable'|'sync.status'|'sync.beginPairing'|'sync.cancelPairing'|'sync.pairingState'|
@@ -17,20 +19,8 @@
  
  interface BlancSyncReply<T> {
    ok: boolean;
---- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-+++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-@@ -425,6 +425,11 @@
-     }
-   }
- 
-+  protected onTabsShareChange_(event: Event) {
-+    const on = (event.target as HTMLInputElement).checked;
-+    void this.act_(() => blancSync.call('sync.setSyncTabs', [on]));
-+  }
-+
-   protected onSyncNowClick_() {
-     this.run_('sync.syncNow');
-   }
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+index f260bcc..57a4bc2 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 @@ -74,6 +74,9 @@
@@ -43,9 +33,27 @@
          <p id="syncAccount">${this.state_?.status?.handle ?? ''}</p>
          <cr-button id="syncNow" ?disabled="${this.busy_}"
              @click="${this.onSyncNowClick_}">$i18n{blancSyncNow}</cr-button>
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+index c1d0cc9..52aa92f 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+@@ -435,6 +435,11 @@ export class BlancSyncPageElement extends CrLitElement implements
+     }
+   }
+ 
++  protected onTabsShareChange_(event: Event) {
++    const on = (event.target as HTMLInputElement).checked;
++    void this.act_(() => blancSync.call('sync.setSyncTabs', [on]));
++  }
++
+   protected onSyncNowClick_() {
+     this.run_('sync.syncNow');
+   }
+diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
+index c23f8b9..bd85656 100644
 --- a/chrome/browser/sessions/session_service_base.cc
 +++ b/chrome/browser/sessions/session_service_base.cc
-@@ -635,6 +635,9 @@
+@@ -694,6 +694,9 @@ void SessionServiceBase::BuildCommandsForTab(
    if (!tab_identity.empty()) command_storage_manager()->AppendRebuildCommand(
        sessions::CreateAddTabExtraDataCommand(session_id,
            blanc_prototype::kTabIdentityKey, tab_identity));
@@ -55,9 +63,24 @@
    const auto inherited_sandbox = blanc_prototype::InheritedSandboxState(tab);
    if (!inherited_sandbox.empty()) command_storage_manager()->AppendRebuildCommand(
        sessions::CreateAddTabExtraDataCommand(session_id,
+diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
+index 233a5c4..ca22c26 100644
+--- a/chrome/browser/ui/browser_commands.cc
++++ b/chrome/browser/ui/browser_commands.cc
+@@ -1838,7 +1838,7 @@ bool CanDuplicateTabAt(const BrowserWindowInterface* browser, int index) {
+   }
+   WebContents* contents = browser->GetTabStripModel()->GetWebContentsAt(index);
+   // Blanc (N4): a copy could not keep the sandbox the tab inherited.
+-  return contents && !blanc_prototype::HasInheritedSandbox(contents);
++  return contents && !blanc_prototype::HasInheritedDocumentPolicy(contents);
+ }
+ 
+ void MoveTabsToExistingWindow(
+diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
+index 02b542d..72fe242 100644
 --- a/chrome/browser/ui/browser_live_tab_context.cc
 +++ b/chrome/browser/ui/browser_live_tab_context.cc
-@@ -208,6 +208,8 @@
+@@ -209,6 +209,8 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
  
    const auto name = blanc_prototype::PersistentTabName(tab_strip_model_->GetWebContentsAt(index));
    if (!name.empty()) extra_data[blanc_prototype::kTabNameKey] = name;
@@ -66,14 +89,3 @@
    const auto sandbox = blanc_prototype::InheritedSandboxState(tab_strip_model_->GetWebContentsAt(index));
    if (!sandbox.empty()) extra_data[blanc_prototype::kInheritedSandboxKey] = sandbox;
  
---- a/chrome/browser/ui/browser_commands.cc
-+++ b/chrome/browser/ui/browser_commands.cc
-@@ -1777,7 +1777,7 @@
-   }
-   WebContents* contents = browser->GetTabStripModel()->GetWebContentsAt(index);
-   // Blanc (N4): a copy could not keep the sandbox the tab inherited.
--  return contents && !blanc_prototype::HasInheritedSandbox(contents);
-+  return contents && !blanc_prototype::HasInheritedDocumentPolicy(contents);
- }
- 
- void MoveTabsToExistingWindow(BrowserWindowInterface* source,

@@ -1,6 +1,8 @@
+diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+index e5fdce1..4c337e2 100644
 --- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
 +++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
-@@ -30,6 +30,7 @@
+@@ -30,6 +30,7 @@ export interface BlancSettingsState {
    uiLanguages: BlancLanguage[];
    launchUiLanguage: string|null;
    surfaceStyle: string;
@@ -8,7 +10,7 @@
    pageZoom: number;
    usagePing: boolean;
  }
-@@ -229,12 +230,16 @@
+@@ -229,12 +230,16 @@ function blancTokens(p: BlancPalette): Record<string, string> {
  }
  
  let blancSurface = 'sunrise';
@@ -26,7 +28,7 @@
    for (const [name, value] of Object.entries(blancTokens(palette))) {
      root.style.setProperty(name, value);
    }
-@@ -270,13 +275,15 @@
+@@ -270,13 +275,15 @@ function applyBlancZoom(zoom: number) {
  
  blancSettings.get().then(state => {
    blancSurface = state.surfaceStyle;
@@ -43,7 +45,7 @@
      applyBlancTheme();
    }
  });
-@@ -292,6 +299,8 @@
+@@ -292,6 +299,8 @@ export interface BlancSyncStatus {
    lastError: string|null;
    origin: string;
    recoveryPromptDismissed: boolean;
@@ -52,7 +54,7 @@
  }
  
  export interface BlancSyncState {
-@@ -316,7 +325,7 @@
+@@ -316,7 +325,7 @@ export interface BlancSyncEvent {
  
  export type BlancSyncMethod = 'desktop.spaces.status'|'desktop.spaces.armPairing'|'desktop.spaces.acknowledge'|'desktop.spaces.preview'|'desktop.spaces.apply'| 'sync.startNew'|'sync.joinWithCode'|
      'sync.preflight'|'sync.enable'|'sync.syncNow'|'sync.disable'|'sync.status'|'sync.beginPairing'|'sync.cancelPairing'|'sync.pairingState'|
@@ -61,9 +63,11 @@
  
  interface BlancSyncReply<T> {
    ok: boolean;
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css
+index 75fdfec..4c34598 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css
-@@ -43,7 +43,7 @@
+@@ -43,7 +43,7 @@ label {
    margin-bottom: 8px;
  }
  
@@ -72,7 +76,7 @@
    background: var(--color-textfield-filled-background);
    border: var(--cr-separator-line);
    border-radius: 8px;
-@@ -114,3 +114,48 @@
+@@ -114,3 +114,48 @@ dialog::backdrop {
    font-size: 24px;
    letter-spacing: .15em;
  }
@@ -121,6 +125,8 @@
 +  .sync-turn-off { align-items: flex-start;
 + flex-direction: column; }
 +}
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+index 45f12eb..66dab7f 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 @@ -74,22 +74,47 @@
@@ -201,9 +207,11 @@
        <p id="syncBusy" role="status" ?hidden="${!this.busy_}">
          ${this.state_?.status?.enabled ? '$i18n{blancSyncSyncing}' : '$i18n{blancSyncChecking}'}
        </p>
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+index 7a8a39b..fac2095 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-@@ -551,6 +551,16 @@
+@@ -561,6 +561,16 @@ export class BlancSyncPageElement extends CrLitElement implements
      }
    }
  

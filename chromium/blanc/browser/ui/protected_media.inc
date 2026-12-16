@@ -3,7 +3,7 @@
 // The protected-video notice (replacement spec D3/X2; design by the owner,
 // 2026-11-16, and for Blanc 2.0 on 2026-11-30). The fork has no Widevine, so a
 // page that asks for protected playback gets a notice under the Island. Blanc
-// 2.0 offers Blanc Player (Open, Always for the site, or Get Blanc Player); a
+// 2.0 offers Blanc Player (Open, Always for the site, Install, or Get Blanc Player); a
 // beta without Player offers the released (Electron) Blanc app.
 //
 // The signal is Blink's own use counter for requestMediaKeySystemAccess
@@ -16,6 +16,7 @@
 constexpr char kProtectedMediaKey = 0;
 struct ProtectedMediaData : public base::SupportsUserData::Data {
   std::string host;
+  bool install_pending = false;
 };
 
 // Sites the person said Not now to, or handed off, until Blanc quits.
@@ -30,6 +31,7 @@ std::set<std::string>& ProtectedMediaDismissed() {
 constexpr bool kBlancPlayerPublic = false;
 constexpr char kBlancPlayerPage[] = "https://blanc.day/player";
 
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
 // Test launches never start another app: what would have been handed off is
 // recorded, and the apps' presence, the channel and a failed launch can be set.
 std::optional<bool>& TestElectronBlancInstalled() {
@@ -53,8 +55,12 @@ base::ListValue& TestProtectedHandoffs() {
   return *handoffs;
 }
 
+#endif
+
 bool ElectronBlancAvailable() {
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
   if (blanc::BlancTestLaunch()) return TestElectronBlancInstalled().value_or(false);
+#endif
 #if BUILDFLAG(IS_MAC)
   return blanc::ElectronBlancInstalled();
 #else
@@ -67,8 +73,17 @@ void RefreshAllOwners() {
   for (auto* owner : Owner::Live()) RefreshHostSoon(owner);
 }
 
+bool PlayerInstallEnabled() {
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+  if (blanc::BlancTestLaunch()) return true;
+#endif
+  return kBlancPlayerPublic;
+}
+
 bool BlancPlayerAvailable() {
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
   if (blanc::BlancTestLaunch()) return TestBlancPlayerInstalled().value_or(false);
+#endif
   static bool watching = false;
   if (!watching) {
     watching = true;
@@ -79,7 +94,9 @@ bool BlancPlayerAvailable() {
 }
 
 bool BetaNoticeChannel() {
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
   if (blanc::BlancTestLaunch() && TestProtectedChannel()) return *TestProtectedChannel() == "beta";
+#endif
   return BUILDFLAG(BLANC_BETA_CHANNEL);
 }
 
@@ -120,20 +137,33 @@ base::Value ProtectedMediaFor(BrowserWindowInterface* browser) {
     return base::Value();
   }
   const bool player = PlayerNotice();
-  const bool player_installed = player && BlancPlayerAvailable();
-  const std::optional<std::string> site = blanc::player::AlwaysSiteFor(url);
   const bool private_tab = active->GetBrowserContext()->IsOffTheRecord();
-  const bool always = player && player_installed && site && !private_tab;
-  return base::Value(base::DictValue()
-                         .Set("host", data->host)
-                         .Set("mode", player ? "player" : "beta")
-                         .Set("blancInstalled", ElectronBlancAvailable())
-                         .Set("playerInstalled", player_installed)
-                         .Set("site", site ? base::Value(*site) : base::Value())
-                         .Set("alwaysOffered", always)
-                         // Blanc 2.0 hands nothing from a private tab to Player
-                         // (Player reduced-role spec decision 8, 2026-11-30).
-                         .Set("privateTab", private_tab));
+  const bool can_install = player && !private_tab && PlayerInstallEnabled();
+  static bool watching = false;
+  if (can_install && !watching) {
+    watching = true;
+    blanc::player::SetPlayerInstallChangedCallback(base::BindRepeating(&RefreshAllOwners));
+  }
+  const auto status = blanc::player::PlayerInstallStatus();
+  const bool working = can_install && status.stage == blanc::player::InstallStage::kWorking;
+  // A new desktop entry can become visible before the installer has exited.
+  const bool installed = player && !working && BlancPlayerAvailable();
+  const bool offered = can_install && !installed && (working || blanc::player::PlayerInstallSupported());
+  const auto site = blanc::player::AlwaysSiteFor(url);
+  base::DictValue notice;
+  notice.Set("host", data->host);
+  notice.Set("mode", player ? "player" : "beta");
+  notice.Set("blancInstalled", ElectronBlancAvailable());
+  notice.Set("playerInstalled", installed);
+  notice.Set("site", site ? base::Value(*site) : base::Value());
+  notice.Set("alwaysOffered", installed && site && !private_tab);
+  notice.Set("privateTab", private_tab);
+  notice.Set("installOffered", offered);
+  if (offered && status.stage != blanc::player::InstallStage::kIdle) {
+    notice.Set("install", base::DictValue().Set("stage", working ? "working" : "failed")
+                                         .Set("percent", status.percent));
+  }
+  return base::Value(std::move(notice));
 }
 
 void DismissProtectedMedia(BrowserWindowInterface* browser) {
@@ -190,10 +220,13 @@ void ProtectedHandoffFailed(base::WeakPtr<content::WebContents> page, std::strin
 void HandOffToPlayer(content::WebContents* contents, const GURL& url) {
   base::WeakPtr<content::WebContents> page = contents ? contents->GetWeakPtr() : nullptr;
   std::string host(url.host());
+
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
   if (blanc::BlancTestLaunch()) {
     if (TestProtectedHandoffFails()) ProtectedHandoffFailed(page, host);
     return;
   }
+#endif
   blanc::player::OpenInBlancPlayer(url, base::BindOnce(
       [](base::WeakPtr<content::WebContents> page, std::string host, bool opened) {
         if (!opened) ProtectedHandoffFailed(page, std::move(host));
@@ -218,18 +251,28 @@ bool OpenProtectedMedia(BrowserWindowInterface* browser, bool always) {
   const bool player = *notice.FindString("mode") == "player";
   if (player && notice.FindBool("privateTab").value_or(false)) return false;
   const bool installed = player ? notice.FindBool("playerInstalled").value_or(false) : ElectronBlancAvailable();
+  // The website is a fallback only. An in-flight notice only has Cancel.
+  if (notice.FindBool("installOffered").value_or(false)) {
+    const auto* install = notice.FindDict("install");
+    if (!install || *install->FindString("stage") != "failed") return false;
+  }
   DismissProtectedMedia(browser);
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
   if (blanc::BlancTestLaunch()) {
     TestProtectedHandoffs().Append(
         base::DictValue().Set("url", url.spec()).Set("handedOff", installed).Set("target", player ? "player" : "blanc"));
   }
+#endif
   if (!installed) {
     chrome::AddAndReturnTabAt(browser, GURL(player ? kBlancPlayerPage : "https://blanc.day/download"), -1, true);
     return false;
   }
   if (!player) {
 #if BUILDFLAG(IS_MAC)
-    if (!blanc::BlancTestLaunch()) blanc::OpenInElectronBlanc(url);
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+    if (blanc::BlancTestLaunch()) return true;
+#endif
+    blanc::OpenInElectronBlanc(url);
 #endif
     return true;
   }
@@ -239,6 +282,52 @@ bool OpenProtectedMedia(BrowserWindowInterface* browser, bool always) {
     }
   }
   HandOffToPlayer(active, url);
+  return true;
+}
+
+// The click belongs to this tab, even if the person switches tabs or moves
+// the tab to another window. Never add an Always rule or dismiss the site.
+void PlayerInstalledForTab(base::WeakPtr<content::WebContents> page, std::string site, bool installed) {
+  if (!page) return;
+  auto* data = static_cast<ProtectedMediaData*>(page->GetUserData(&kProtectedMediaKey));
+  if (data) data->install_pending = false;
+  if (!installed || page->GetBrowserContext()->IsOffTheRecord() ||
+      !GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(page.get())) return;
+  const GURL url = page->GetLastCommittedURL();
+  if (site.empty() || blanc::player::SiteKeyFor(url) != site) return;
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+  if (blanc::BlancTestLaunch()) {
+    TestProtectedHandoffs().Append(
+        base::DictValue().Set("url", url.spec()).Set("handedOff", true).Set("target", "player"));
+    if (!TestProtectedHandoffFails()) page->RemoveUserData(&kProtectedMediaKey);
+    return;
+  }
+#endif
+  blanc::player::OpenInBlancPlayer(url, base::BindOnce(
+      [](base::WeakPtr<content::WebContents> tab, GURL handed, bool opened) {
+        if (!tab || !opened || tab->GetLastCommittedURL() != handed) return;
+        tab->RemoveUserData(&kProtectedMediaKey);
+        RefreshOwnersOf(tab.get());
+      }, page, url));
+}
+
+bool InstallProtectedMedia(BrowserWindowInterface* browser) {
+  const auto state = ProtectedMediaFor(browser);
+  if (!state.is_dict() || !state.GetDict().FindBool("installOffered").value_or(false)) return false;
+  auto* tab = browser->GetTabStripModel()->GetActiveWebContents();
+  auto* data = static_cast<ProtectedMediaData*>(tab->GetUserData(&kProtectedMediaKey));
+  if (data->install_pending) return true;
+  data->install_pending = true;
+  blanc::player::StartPlayerInstall(base::BindOnce(&PlayerInstalledForTab, tab->GetWeakPtr(),
+                                                   blanc::player::SiteKeyFor(tab->GetLastCommittedURL())));
+  return true;
+}
+
+bool CancelProtectedMediaInstall(BrowserWindowInterface* browser) {
+  const auto state = ProtectedMediaFor(browser);
+  if (!state.is_dict() || !state.GetDict().FindBool("installOffered").value_or(false) ||
+      blanc::player::PlayerInstallStatus().stage != blanc::player::InstallStage::kWorking) return false;
+  blanc::player::CancelPlayerInstall();
   return true;
 }
 
@@ -324,12 +413,15 @@ content::NavigationThrottle::ThrottleCheckResult PlayerSiteThrottle::Check() {
   const bool close_if_opened = contents->GetController().IsInitialNavigation();
   auto done = base::BindOnce(&PlayerSiteThrottle::HandoffDone, weak_factory_.GetWeakPtr(),
                              contents->GetWeakPtr(), close_if_opened);
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
   if (blanc::BlancTestLaunch()) {
     TestProtectedHandoffs().Append(
         base::DictValue().Set("url", url.spec()).Set("handedOff", true).Set("target", "player"));
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(std::move(done), !TestProtectedHandoffFails()));
-  } else {
+  } else
+#endif
+  {
     blanc::player::OpenInBlancPlayer(url, std::move(done));
   }
   return DEFER;

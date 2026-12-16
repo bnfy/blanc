@@ -14,6 +14,7 @@ import androidx.preference.SwitchPreferenceCompat;
 import org.chromium.blanc.island.R;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
+import org.chromium.components.browser_ui.settings.TextMessagePreference;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -102,6 +103,8 @@ public final class BlancSettingsScreen {
     private static final int FIRST_ORDER = 1000;
     private static final String HEADER_SECTION = "blanc_header_section";
     private static final String BLANC_PREFIX = "blanc_";
+    /** Rows that leave Blanc for a browser tab or Mail, marked so with a trailing icon. */
+    static final Set<String> OPENS_ELSEWHERE = Set.of("blanc_website", "blanc_privacy_policy", "blanc_support");
 
     private BlancSettingsScreen() {}
 
@@ -183,6 +186,13 @@ public final class BlancSettingsScreen {
             case "blanc_measure_usage":
                 row = new SwitchPreferenceCompat(context);
                 break;
+            case "blanc_autofill_footer":
+            case "blanc_blocker_footer":
+            case "blanc_measure_usage_footer":
+                // Chromium's explanatory text: no card, and it ends the card above it.
+                row = new TextMessagePreference(context, null);
+                row.setLayoutResource(R.layout.blanc_settings_footer);
+                break;
             default:
                 row = new Preference(context);
                 break;
@@ -191,6 +201,7 @@ public final class BlancSettingsScreen {
         row.setPersistent(false);
         row.setIconSpaceReserved(false);
         if (key.equals("blanc_header")) row.setLayoutResource(R.layout.blanc_settings_header);
+        if (OPENS_ELSEWHERE.contains(key)) row.setWidgetLayoutResource(R.layout.blanc_settings_open_elsewhere);
         return row;
     }
 
@@ -230,12 +241,20 @@ public final class BlancSettingsScreen {
             case "blanc_blocker":
                 SwitchPreferenceCompat blocker = (SwitchPreferenceCompat) row;
                 blocker.setTitle(R.string.blanc_ios_settings_blocker);
-                blocker.setSummary(R.string.blanc_ios_settings_blocker_help);
                 blocker.setChecked(host.blockerEnabled());
                 blocker.setOnPreferenceChangeListener((p, value) -> {
                     host.setBlockerEnabled((Boolean) value);
                     return true;
                 });
+                break;
+            case "blanc_blocker_footer":
+                row.setSummary(R.string.blanc_ios_settings_blocker_help);
+                break;
+            case "blanc_autofill_footer":
+                row.setSummary(R.string.blanc_android_settings_autofill_summary);
+                break;
+            case "blanc_measure_usage_footer":
+                row.setSummary(R.string.blanc_android_welcome_measure_usage_help);
                 break;
             case "blanc_default_browser":
                 action(row, R.string.blanc_ios_default_browser_row, 0, host::openDefaultBrowser);
@@ -248,8 +267,9 @@ public final class BlancSettingsScreen {
                 SwitchPreferenceCompat autofill = (SwitchPreferenceCompat) row;
                 boolean allowed = host.platformAutofillAllowed();
                 autofill.setTitle(R.string.blanc_android_settings_autofill_title);
-                autofill.setSummary(allowed ? R.string.blanc_android_settings_autofill_summary
-                                           : R.string.blanc_android_settings_autofill_managed);
+                // What it does is the group's explanation (blanc_autofill_footer); the row says only
+                // when policy holds it.
+                autofill.setSummary(allowed ? null : context.getString(R.string.blanc_android_settings_autofill_managed));
                 autofill.setEnabled(allowed);
                 autofill.setChecked(allowed && host.platformAutofillRequested());
                 autofill.setOnPreferenceChangeListener((p, value) -> {
@@ -273,7 +293,6 @@ public final class BlancSettingsScreen {
             case "blanc_measure_usage":
                 SwitchPreferenceCompat usage = (SwitchPreferenceCompat) row;
                 usage.setTitle(R.string.blanc_ios_welcome_measure_usage);
-                usage.setSummary(R.string.blanc_android_welcome_measure_usage_help);
                 usage.setChecked(host.usagePing());
                 usage.setOnPreferenceChangeListener((p, value) -> {
                     host.setUsagePing((Boolean) value);

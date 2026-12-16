@@ -269,8 +269,9 @@ DesktopSyncService::DesktopSyncService(Profile* profile)
     bookmark_observation_.Observe(bookmarks_);
     if (bookmarks_->loaded()) { std::set<std::string> blocked; last_local_ = LocalFavorites(&blocked); }
   }
+  MigrateVisualTheme(profile->GetPrefs());
   pref_changes_.Init(profile->GetPrefs());
-  for (const auto& mapping : sync_merge::kSettings) {
+  for (const auto& mapping : kDesktopSettings) {
     if (!mapping.pref.empty() && profile->GetPrefs()->FindPreference(mapping.pref))
       pref_changes_.Add(mapping.pref, base::BindRepeating(&DesktopSyncService::Reconcile, weak_factory_.GetWeakPtr()));
   }
@@ -816,10 +817,17 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
   base::DictValue apply, publish, disk;
   auto* seen = next.FindDict("settingsSeen");
   auto* incoming = next.FindDict("settingsIncoming");
-  for (const auto& mapping : sync_merge::kSettings) {
+  for (const auto& mapping : kDesktopSettings) {
     const std::string key(mapping.key);
     const auto* mine = local.Find(key);
     const auto* theirs = remote->Find(key);
+    // The shipping runner has no visualTheme default. An absent key must
+    // never overwrite a migrated Neutral profile or stamp a fresh default.
+    if (key == "visualTheme" && mine && !theirs &&
+        mine->GetString() != VisualThemeId(VisualTheme::kChampagne)) {
+      publish.Set(key, mine->Clone());
+      continue;
+    }
     if (!mine || !theirs || !SupportedDesktopSyncSetting(key, *theirs)) continue;
     auto direction = sync_merge::SettingDirection(Json(*mine), Json(*theirs),
         seen->Find(key) ? std::optional<std::string>(Json(*seen->Find(key))) : std::nullopt, true);
@@ -939,11 +947,15 @@ void DesktopSyncService::VerifyRunnerFile(std::string name, base::DictValue expe
         if (!self) return;
         if (epoch != self->account_epoch_) { self->Finish(true); return; }
         if (!ok) {
-          self->Notify("desktop-error", "\"runner-store-not-durable\"");
-          // May simply be the host writer lagging. Keep every journal and retry;
+          // Usually the host writer lagging: keep every journal and retry;
           // no missing file or refused write can install a deletion baseline.
+          // Settings shows any error code as "Could not check sync", so a
+          // lag the retry clears stays quiet.
+          if (sync_merge::ShowRunnerStoreLag(++self->store_lag_checks_))
+            self->Notify("desktop-error", "\"runner-store-not-durable\"");
           self->again_ = false; self->Finish(); return;
         }
+        self->store_lag_checks_ = 0;
         std::move(done).Run();
       }, weak_factory_.GetWeakPtr(), epoch, std::move(done)));
 }

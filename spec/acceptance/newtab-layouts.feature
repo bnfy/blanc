@@ -262,3 +262,58 @@ Feature: The Start Page and its widgets
     And the Sunrise removes itself when it ends
     When I open a new tab
     Then the start page does not play the Sunrise
+
+  @F35-20 @desktop
+  Scenario: The Blancmail card invites people to reserve an address and minimizes but never closes
+    Given a profile that completed first run
+    And the Patron upgrade has never been closed
+    And the Blancmail card is open
+    When I open a new tab
+    Then the Blancmail card rises above the footer's left with a link to reserve an address
+    And the Blancmail card offers no way to close it
+    And the Patron upgrade waits while the Blancmail card shows
+    When I minimize the Blancmail card
+    Then the Blancmail card is a pill in the footer's left group
+    And the Patron upgrade waits while the Blancmail card shows
+    When I open a new tab
+    Then the Blancmail card is a pill in the footer's left group
+    When I open the Blancmail pill
+    Then the Blancmail card rises above the footer's left with a link to reserve an address
+
+  @F35-21 @desktop
+  Scenario: Following the Blancmail card minimizes it, and private start pages never show it
+    Given a profile that completed first run
+    And the Blancmail card is open
+    When I open a new tab
+    Then the Blancmail card rises above the footer's left with a link to reserve an address
+    When I follow the Blancmail card's reserve link
+    And I open a new tab
+    Then the Blancmail card is a pill in the footer's left group
+    Given the Blancmail card is open
+    And a private start page is open
+    Then the private start page shows no Blancmail card
+
+  @F35-22 @desktop
+  Scenario: The Blancmail card opens over a crowded Start Page, and its pill opens it again
+    Given a profile that completed first run
+    And the Blancmail card is open
+    And the Start Page is crowded with twelve shortcuts, the tallest clock and a narrower window
+    When I open a new tab
+    Then the Blancmail card rises above the footer's left with a link to reserve an address
+    And the Blancmail card sits over the page's shortcuts
+    When I minimize the Blancmail card
+    Then the Blancmail card is a pill in the footer's left group
+    When I open the Blancmail pill
+    Then the Blancmail card rises above the footer's left with a link to reserve an address
+
+  @F35-23 @desktop
+  Scenario: The Blancmail card shows beside the What's new pill after an update
+    Given a profile that completed first run
+    And the Blancmail card is open
+    And the What's new pill shows for this version
+    When I open a new tab
+    Then the Blancmail card rises above the footer's left with a link to reserve an address
+    And the What's new pill shows beside the Blancmail card
+    When I minimize the Blancmail card
+    Then the Blancmail card is a pill in the footer's left group
+    And the What's new pill shows beside the Blancmail card

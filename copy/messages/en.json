@@ -465,6 +465,14 @@
     "message": "Close Glance",
     "note": "Tooltip and accessible name of the Glance close button."
   },
+  "glance.larger": {
+    "message": "Make Glance larger",
+    "note": "iPhone and iPad: VoiceOver action on the Glance card that makes it bigger (the grip that resizes it can't be dragged with VoiceOver)."
+  },
+  "glance.smaller": {
+    "message": "Make Glance smaller",
+    "note": "iPhone and iPad: VoiceOver action on the Glance card that makes it smaller."
+  },
   "resize.hint": {
     "message": "Drag to resize; double-click to reset",
     "note": "Tooltip of resize handles (Glance divider, vertical tabs edge)."
@@ -1405,6 +1413,11 @@
     "message": "Open controls",
     "note": "Visible label of that button.",
     "maxLength": 18
+  },
+  "shield.uboRestart": {
+    "message": "Restart uBlock Origin",
+    "note": "Site protection popover: button that restarts uBlock Origin after it stopped; shown only while it has failed.",
+    "maxLength": 28
   },
   "shield.dark": {
     "message": "Dark website",
@@ -5988,6 +6001,33 @@
     "message": "Hide the Blanc Patron invitation for 90 days",
     "note": "Start page footer: accessible name of the × on the Patron pill."
   },
+  "newtab.blancmail.name": {
+    "message": "Blancmail",
+    "note": "Start page Blancmail card: alternative text of the Blancmail wordmark. Blancmail is Blanc's coming email service; one word, never translated."
+  },
+  "newtab.blancmail.title": {
+    "message": "Private email from Blanc is coming.",
+    "note": "Start page Blancmail card: headline, the website banner's wording. Don't call the email end-to-end encrypted.",
+    "maxLength": 48
+  },
+  "newtab.blancmail.body": {
+    "message": "Reserve yours for free {ending}.",
+    "note": "Start page Blancmail card: under the headline; 'yours' is your email address. {ending} is the address ending, such as @inbox.day, shown in bold. 'Free' describes reserving an address only, not the address itself.",
+    "maxLength": 60
+  },
+  "newtab.blancmail.reserve": {
+    "message": "Reserve your address",
+    "note": "Start page Blancmail card: button opening the website page where you reserve a Blancmail address.",
+    "maxLength": 28
+  },
+  "newtab.blancmail.minimize": {
+    "message": "Minimize the Blancmail invitation",
+    "note": "Start page Blancmail card: accessible name of the button that folds the card down to a small pill in the corner. The card can't be closed."
+  },
+  "newtab.blancmail.expand": {
+    "message": "Show the Blancmail invitation",
+    "note": "Start page Blancmail card: accessible name of the small pill the minimized card becomes; it opens the card again."
+  },
   "newtab.whatsNew.label": {
     "message": "What’s new in {version}",
     "note": "Start page footer: pill shown for a week after Blanc updates, linking to that release on the website changelog; {version} is the new version number, such as 1.36.0.",
@@ -6533,6 +6573,16 @@
     "message": "Blocking settings",
     "note": "Error page: link to Settings when the blocker stopped the page.",
     "maxLength": 24
+  },
+  "error.blockingRestart": {
+    "message": "Restart uBlock Origin",
+    "note": "Error page: button that restarts uBlock Origin when it stopped the page; the page loads again once it is back. Shown only while uBlock Origin has failed.",
+    "maxLength": 28
+  },
+  "error.blockingRestarting": {
+    "message": "Restarting uBlock Origin…",
+    "note": "Error page: the same button while uBlock Origin restarts.",
+    "maxLength": 36
   },
   "error.code": {
     "message": "Error {code}",
@@ -9829,6 +9879,18 @@
     "message": "Deleted everywhere. Undo keeps a copy on this iPad.",
     "note": "iPad: sharedSpaces.deletedEverywhere's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
   },
+  "sharedSpaces.deleteEverywhere.title": {
+    "message": "Delete “{name}” on every device?",
+    "note": "iPhone and iPad: title of the confirmation before deleting a shared Space, which removes it from every device; {name} is the Space's name."
+  },
+  "sharedSpaces.deleteEverywhere.message": {
+    "message": "This Space is shared, so deleting it removes it from your other devices too.",
+    "note": "iPhone and iPad: the confirmation's explanation (sharedSpaces.deleteEverywhere.title)."
+  },
+  "sharedSpaces.deleteEverywhere.confirm": {
+    "message": "Delete Everywhere",
+    "note": "iPhone and iPad: the confirmation's destructive button (sharedSpaces.deleteEverywhere.title)."
+  },
   "spaces.onDevice": {
     "message": "On {device}",
     "note": "iPhone Spaces menu: heading above another device's Spaces (M17)."
@@ -9852,6 +9914,22 @@
   "ios.island.showAllTabs": {
     "message": "Show all tabs",
     "note": "iOS Island: accessible name of the tab-count button and the swipe-up action that open the tab grid."
+  },
+  "ios.island.allTabs": {
+    "message": "All Tabs",
+    "note": "iPhone and iPad: the Sunrise menu's entry that opens the tab grid (the same grid a swipe up on the Island opens)."
+  },
+  "ios.island.swipeTip": {
+    "message": "Swipe up on the Island to see all your tabs.",
+    "note": "iPhone and iPad: a one-time notice that teaches the swipe up on the Island, shown once after a few launches."
+  },
+  "ios.favorites.saved": {
+    "message": "Saved to Favorites",
+    "note": "iPhone and iPad: notice after Save to Favorites from the Sunrise menu."
+  },
+  "ios.favorites.removed": {
+    "message": "Removed from Favorites",
+    "note": "iPhone and iPad: notice after Remove from Favorites in the Sunrise menu."
   },
   "ios.island.reload": {
     "message": "Reload page",
@@ -9937,6 +10015,14 @@
     "message": "Request Mobile Website",
     "note": "iOS Sunrise menu: shown in place of Request Desktop Website once the desktop version was asked for; reloads the page as a phone again."
   },
+  "ios.island.allowAds": {
+    "message": "Allow Ads on {site}",
+    "note": "iOS Sunrise menu: shown while Blanc Blocker blocks on the page's site; stops blocking there. {site} is a host without www., such as metmuseum.org. Worded by state instead of a checkmark (owner, 2026-12-13)."
+  },
+  "ios.island.blockAds": {
+    "message": "Block Ads on {site}",
+    "note": "iOS Sunrise menu: shown while ads are allowed on the page's site; blocks them there again. {site} is a host without www., such as metmuseum.org."
+  },
   "ios.appLink.message": {
     "message": "This page wants to open another app.",
     "note": "iOS: message of the alert shown when a tapped link belongs to another app (an App Store or maps link). The alert's title is the site; its buttons are Cancel and Open."
@@ -9957,6 +10043,10 @@
     "message": "Close {title}",
     "note": "iOS palette and tab grid: accessible name of a tab's close button; {title} is the tab's title."
   },
+  "ios.tabs.closedUndo": {
+    "message": "Tab closed. Undo is available.",
+    "note": "iPhone and iPad: spoken to VoiceOver when a tab closes and Undo can bring it back (the banner shows tabs.closedToast and Undo)."
+  },
   "ios.tabs.startPage": {
     "message": "Start Page",
     "note": "iOS: the title of a tab showing the start page, on the Island and in the tab list."
@@ -9974,12 +10064,8 @@
     "note": "Native iOS Settings → Sync: shown while iOS has Background App Refresh off for Blanc (M18 §6)."
   },
   "ios.welcome.title": {
-    "message": "Your Blanc, in your pocket.",
-    "note": "iOS first-minute walkthrough (M18 §3): the Welcome card's heading."
-  },
-  "ios.welcome.title.ipad": {
-    "message": "Your Blanc, on your iPad.",
-    "note": "iOS first-minute walkthrough on an iPad: the Welcome card's heading. ios.welcome.title's counterpart; the phone's says “in your pocket.”"
+    "message": "Sync your devices",
+    "note": "iOS first-minute walkthrough (M18 §3): the Welcome card's heading, under the stacked wordmark and above the line about bringing tabs, Spaces and Favorites from Blanc on a computer. Replaced “Your Blanc, in your pocket.” (owner, December 13, 2026); it names no device, so it has no iPad wording."
   },
   "ios.welcome.body": {
     "message": "Bring the tabs, Spaces and Favorites from Blanc on your computer.",
@@ -10594,5 +10680,90 @@
   "player.menu.openLinkInBlanc": {
     "message": "Open Link in Blanc",
     "note": "Blanc Player: page context menu item on a link; opens it in Blanc."
+  },
+  "android.favorites.sort": {
+    "message": "Sort",
+    "note": "Android Favorites page: the title bar button that opens the sort menu.",
+    "androidOnly": true
+  },
+  "android.favorites.sort.newest": {
+    "message": "Newest",
+    "note": "Android Favorites page → sort menu: newest saved first.",
+    "androidOnly": true
+  },
+  "android.favorites.sort.oldest": {
+    "message": "Oldest",
+    "note": "Android Favorites page → sort menu: oldest saved first.",
+    "androidOnly": true
+  },
+  "android.favorites.sort.az": {
+    "message": "A to Z",
+    "note": "Android Favorites page → sort menu: by name, A to Z.",
+    "androidOnly": true
+  },
+  "android.favorites.sort.za": {
+    "message": "Z to A",
+    "note": "Android Favorites page → sort menu: by name, Z to A.",
+    "androidOnly": true
+  },
+  "android.favorites.searchClose": {
+    "message": "Close search",
+    "note": "Android Favorites page: button that closes the search field.",
+    "androidOnly": true
+  },
+  "android.favorites.select": {
+    "message": "Select",
+    "note": "Android Favorites page → the ⋮ menu: start choosing several favorites to move or remove.",
+    "androidOnly": true
+  },
+  "android.favorites.empty": {
+    "message": "No favorites yet. Pages you save to Favorites appear here.",
+    "note": "Android Favorites page: shown when there are no favorites at all.",
+    "androidOnly": true
+  },
+  "android.favorites.create": {
+    "message": "Create",
+    "note": "Android Favorites page → New folder dialog: the button that makes the folder.",
+    "androidOnly": true
+  },
+  "android.favorites.moveHere": {
+    "message": "Move to {folder}",
+    "note": "Android Favorites page → Move to…: the button that moves the chosen items into {folder}, the folder open in the picker.",
+    "androidOnly": true
+  },
+  "android.favorites.newFolderHere": {
+    "message": "New folder here",
+    "note": "Android Favorites page → Move to…: makes a folder inside the folder open in the picker.",
+    "androidOnly": true
+  },
+  "android.favorites.removed": {
+    "message": "{count, plural, one {Removed # favorite} other {Removed # favorites}}",
+    "note": "Android Favorites page: the bar shown after removing favorites, beside Undo.",
+    "androidOnly": true
+  },
+  "android.favorites.folderDeleted": {
+    "message": "Deleted {folder}. What was inside moved up a level.",
+    "note": "Android Favorites page: the bar shown after deleting a folder, beside Undo. Deleting a folder keeps its favorites and folders, one level up.",
+    "androidOnly": true
+  },
+  "android.favorites.undoFailed": {
+    "message": "Couldn’t undo. Favorites changed since.",
+    "note": "Android Favorites page: shown when Undo can’t run because something changed after the action.",
+    "androidOnly": true
+  },
+  "android.favorites.error.fixed": {
+    "message": "Favorites can’t be added to this folder.",
+    "note": "Android Favorites page: refusal for a folder from another browser (Bookmarks bar, Other bookmarks), which can be emptied but not added to.",
+    "androidOnly": true
+  },
+  "android.favorites.error.failed": {
+    "message": "That didn’t work. Try again.",
+    "note": "Android Favorites page: a change failed for a reason with no message of its own.",
+    "androidOnly": true
+  },
+  "android.favorites.folderRow": {
+    "message": "{name}, folder",
+    "note": "Android Favorites page: what a screen reader says for a folder row; {name} is the folder’s name.",
+    "androidOnly": true
   }
 }

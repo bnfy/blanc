@@ -43,8 +43,12 @@ BrowserView* BrowserViewFor(Owner* owner) {
   return BrowserView::GetBrowserViewForBrowser(owner->browser);
 }
 
+// The Island's own window (native glass on macOS) being key leaves the
+// browser window painted active, so it counts as the window's.
 bool WindowActive(Owner* owner) {
-  return owner->browser->GetWindow() && owner->browser->GetWindow()->IsActive();
+  if (owner->browser->GetWindow() && owner->browser->GetWindow()->IsActive()) return true;
+  auto* island = owner->view ? owner->view->GetWidget() : nullptr;
+  return island && island->IsActive();
 }
 
 bool AutoHidePinned(Owner* owner) {
@@ -252,7 +256,7 @@ void AutoHidePageMove(Owner* owner, const blink::WebInputEvent& event) {
   if (!contents) return;
   const auto& mouse = static_cast<const blink::WebMouseEvent&>(event);
   gfx::Point origin;
-  views::View::ConvertPointToTarget(contents, view, &origin);
+  ConvertPointToIsland(contents, view, &origin);
   const gfx::PointF point(origin.x() + mouse.PositionInWidget().x(), origin.y() + mouse.PositionInWidget().y());
   owner->last_pointer = point;
   if (owner->autohide_revealed || point.y() > autohide::kRevealEdgePx || !WindowActive(owner)) return;
@@ -346,7 +350,7 @@ base::DictValue AutoHideState(Owner* owner) {
   if (auto* contents = view ? view->GetActiveContentsWebView() : nullptr) {
     gfx::Rect rect = contents->ConvertRectToWidget(contents->GetLocalBounds());
     gfx::Point origin;
-    views::View::ConvertPointToTarget(contents, view, &origin);
+    ConvertPointToIsland(contents, view, &origin);
     bounds = base::Value(base::DictValue().Set("x", origin.x()).Set("y", origin.y())
         .Set("width", rect.width()).Set("height", rect.height()));
   }

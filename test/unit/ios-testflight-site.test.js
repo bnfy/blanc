@@ -29,7 +29,10 @@ test('only the TestFlight claim line changes, and the ledger stays valid JSON', 
   const after = applyToLedger(before, data);
   const changed = before.split('\n').filter((line, i) => line !== after.split('\n')[i]);
   assert.equal(changed.length, 1);
-  const claim = JSON.parse(after).claims.find((c) => c.field === 'testflight-build');
+  // The row left the Download page on 2026-12-11 (public link off for now); its claim waits under
+  // retiredClaims, on one line, for the beta's return.
+  const ledger = JSON.parse(after);
+  const claim = [...ledger.claims, ...(ledger.retiredClaims ?? [])].find((c) => c.field === 'testflight-build');
   assert.equal(claim.exactWording, claimText(data));
   assert.equal(claim.exactWording, '9.9 (209912312359)');
   assert.ok(claim.evidence.includes('2099-12-31'));

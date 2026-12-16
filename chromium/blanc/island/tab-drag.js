@@ -128,8 +128,35 @@
     return { y: section.bottom, groupId: null, pinned: false, unpinned: true, pinnedBefore: null, unpinnedBefore: null };
   }
 
-  function resolveTabDrop(model, source, y) {
+  /** A pin dropped among the pinned tiles: before the tile whose left half
+   * is under the pointer, in the row nearest the pointer, or after that
+   * row's last tile. Null outside the tiles, for other tabs, or with no x. */
+  function resolveTileDrop(model, source, y, x) {
+    if (!source.pinned || !Number.isFinite(x)) return null;
+    const section = model.sections.find((s) => s.kind === 'pinned' && s.tiles);
+    const tiles = (section?.rows || []).filter((r) => Number.isFinite(r.left) && Number.isFinite(r.right));
+    if (!tiles.length) return null;
+    if (y < Math.min(...tiles.map((t) => t.top)) || y > Math.max(...tiles.map((t) => t.bottom))) return null;
+    const middle = (t) => (t.top + t.bottom) / 2;
+    const nearest = tiles.reduce((a, t) => (Math.abs(middle(t) - y) < Math.abs(middle(a) - y) ? t : a));
+    const row = tiles.filter((t) => t.top === nearest.top);
+    const target = row.find((t) => x < (t.left + t.right) / 2) || null;
+    const from = target ? tiles.indexOf(target) : tiles.indexOf(row[row.length - 1]) + 1;
+    const beforeId = tiles.slice(from).find((t) => t.id !== source.id)?.id ?? null;
+    const last = row[row.length - 1];
+    return {
+      intent: { kind: 'tab', id: source.id, groupId: section.groupId, beforeId },
+      // Clamped to the list, so a row scrolled partly out of view draws its line
+      // only over the part that shows.
+      indicator: { type: 'vline', x: target ? target.left - 3 : last.right + 2,
+        top: Math.max(nearest.top, model.top), bottom: Math.min(nearest.bottom, model.bottom) },
+    };
+  }
+
+  function resolveTabDrop(model, source, y, x) {
     if (!model || !source || !(y >= model.top && y <= model.bottom)) return null;
+    const tile = resolveTileDrop(model, source, y, x);
+    if (tile) return tile;
     for (const section of model.sections) {
       const h = section.kind === 'group' ? section.header : null;
       if (!h || !inside(y, h)) continue;
@@ -345,7 +372,7 @@
       if (besideList()) { hit = null; fx.setIndicator(null); return; }
       hit = source.kind === 'group'
         ? resolveGroupDrop(model, source.id, lastY)
-        : resolveTabDrop(model, source, lastY);
+        : resolveTabDrop(model, source, lastY, lastX);
       fx.setIndicator(hit ? hit.indicator : null);
     };
 
@@ -404,7 +431,7 @@
       fx.setDragging(true);
       model = fx.readModel();
       fx.setSourceDim(true);
-      fx.showGhost(source, lastY);
+      fx.showGhost(source, lastY, lastX);
       fx.suppressClick();
       fx.onActiveChange(true);
     }
@@ -467,7 +494,7 @@
           start();
         }
         if (phase !== 'dragging') return;
-        fx.moveGhost(lastY);
+        fx.moveGhost(lastY, lastX);
         resolve();
         scheduleScroll();
       },
@@ -509,6 +536,7 @@
     list.dataset.dragRoot = '';
     let ghost = null;
     let grabOffset = 0;
+    let grabOffsetX = null;
     let sourceEl = null;
     let headerTarget = null;
     let suppressClickArmed = false;
@@ -539,6 +567,7 @@
           groupId: el.dataset.groupId || null,
           firstTabId: el.dataset.firstTabId || null,
           collapsed: el.dataset.collapsed === 'true',
+          tiles: el.dataset.tiles !== undefined,
           top: r.top, bottom: r.bottom,
           header: hr && visible(hr) ? { top: hr.top, bottom: hr.bottom } : null,
           rows: [...el.querySelectorAll('[data-drag-tab]')]
@@ -546,6 +575,7 @@
             .filter(({ r: rr }) => visible(rr))
             .map(({ row, r: rr }) => ({
               id: row.dataset.tabId, pinned: row.dataset.pinned === 'true', top: rr.top, bottom: rr.bottom,
+              left: rr.left, right: rr.right,
             })),
         });
       }
@@ -575,12 +605,16 @@
       release: (id) => { try { if (list.hasPointerCapture(id)) list.releasePointerCapture(id); } catch {} },
       setDragging: (on) => { if (on) list.dataset.tabDragging = 'true'; else delete list.dataset.tabDragging; },
       setSourceDim: (on) => sourceEl?.classList.toggle('tab-drag-source', on),
-      showGhost: (_source, y) => {
+      showGhost: (_source, y, x) => {
         const grab = sourceEl.matches('[data-drag-section]') ? sourceEl.querySelector('[data-drag-header]') : sourceEl;
         const r = rectOf(grab);
         grabOffset = y - r.top;
+        // A tile's preview keeps the tile's look and follows the pointer sideways.
+        const tile = !!grab.closest('[data-tiles]') && grab.matches('[data-drag-tab]');
+        grabOffsetX = tile && Number.isFinite(x) ? x - r.left : null;
         ghost = grab.cloneNode(true);
         ghost.classList.add('tab-drag-ghost');
+        if (grabOffsetX !== null) ghost.classList.add('tab-drag-tile');
         ghost.removeAttribute('id');
         ghost.setAttribute('aria-hidden', 'true');
         // The preview lives under body, outside the rail that supplies this
@@ -592,17 +626,26 @@
         ghost.style.setProperty('--drag-y', `${y - grabOffset}px`);
         doc.body.appendChild(ghost);
       },
-      moveGhost: (y) => ghost?.style.setProperty('--drag-y', `${y - grabOffset}px`),
+      moveGhost: (y, x) => {
+        ghost?.style.setProperty('--drag-y', `${y - grabOffset}px`);
+        if (grabOffsetX !== null && Number.isFinite(x)) ghost?.style.setProperty('--drag-left', `${x - grabOffsetX}px`);
+      },
       removeGhost: () => { ghost?.remove(); ghost = null; },
       setIndicator: (indicator) => {
         headerTarget?.classList.remove('tab-drag-target');
         headerTarget = null;
-        line.hidden = !(indicator && indicator.type === 'line');
+        line.hidden = !(indicator && (indicator.type === 'line' || indicator.type === 'vline'));
+        line.classList.toggle('tab-drag-vline', indicator?.type === 'vline');
         if (indicator?.type === 'line') {
           const r = rectOf(list);
           line.style.setProperty('--drag-left', `${r.left + 7}px`);
           line.style.setProperty('--drag-width', `${Math.max(0, r.width - 14)}px`);
           line.style.setProperty('--drag-y', `${indicator.y - 1}px`);
+        } else if (indicator?.type === 'vline') {
+          line.style.setProperty('--drag-left', `${indicator.x - 1}px`);
+          line.style.setProperty('--drag-width', '2px');
+          line.style.setProperty('--drag-y', `${indicator.top}px`);
+          line.style.setProperty('--drag-height', `${indicator.bottom - indicator.top}px`);
         } else if (indicator?.type === 'header') {
           headerTarget = list.querySelector(`[data-drag-header][data-group-id="${CSS.escape(indicator.groupId)}"]`);
           headerTarget?.classList.add('tab-drag-target');

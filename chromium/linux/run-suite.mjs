@@ -5,12 +5,51 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { suiteArguments } from '../windows/run-suite.mjs';
-import { runtimeConfig } from './candidate.mjs';
+import { suiteArguments, nightlySuiteArguments, nightlyRun, stampNightly } from '../windows/run-suite.mjs';
+import { runtimeConfig, byArchitecture } from './candidate.mjs';
 import { sliceReport } from '../tests/slice-report.mjs';
 import { sessionEnvironment } from '../tests/lib/linux-seed.mjs';
 
 export { suiteArguments };
+
+// The runner's options for a full run, a development subset (--only) or a
+// night (--nightly=RUN_ID, optionally with --case-list=FILE for its rerun).
+export function nightlyOptions(options) {
+  const extra = nightlySuiteArguments(options);
+  const only = extra.find(option => option.startsWith('--only='))?.slice('--only='.length) ?? null;
+  return {runId: nightlyRun(options), extra, only};
+}
+
+// A night is never a tracker baseline: on this throwaway checkout the tracker
+// names its candidate, for its architecture only, for this run only.
+export function linuxNightlyTracker(tracker, config, arch, runId) {
+  const linux = {...byArchitecture(tracker.currentCandidates?.linux)};
+  linux[arch] = {id: config.candidate, arch, exeSha256: config.archiveExecutableSha256 ?? config.executableSha256,
+    qualification: `nightly run ${runId}; not a tracker baseline`};
+  return {...tracker, currentCandidates: {...tracker.currentCandidates, linux}};
+}
+
+// Runs |run| with the tracker naming the night's candidate, puts the tracker
+// back whatever happened, and stamps the night's baseline (in |results|) with
+// its run id so a judge can bind it to the dispatch.
+export function withNightlyTracker({trackerFile, config, arch, runId, results = null}, run) {
+  const original = fs.readFileSync(trackerFile);
+  try {
+    fs.writeFileSync(trackerFile, JSON.stringify(linuxNightlyTracker(JSON.parse(original), config, arch, runId), null, 2) + '\n');
+    console.log(`run-suite: nightly run ${runId}; tracker pointed at ${config.candidate} for this run only.`);
+    run();
+    // Read the baseline directly: checking for it first and reading it after
+    // would leave a window in which the file could change.
+    const baseline = results && path.join(results, 'baseline.json');
+    let text = null;
+    if (baseline) {
+      try { text = fs.readFileSync(baseline, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    }
+    if (text !== null) fs.writeFileSync(baseline, JSON.stringify(stampNightly(JSON.parse(text), runId), null, 2) + '\n');
+  } finally {
+    fs.writeFileSync(trackerFile, original);
+  }
+}
 
 export function writeSuiteReport(directory, baseline) {
   if (baseline.developmentSubset || baseline.incomplete) throw Error('A subset or incomplete run cannot produce an S1 report');
@@ -71,19 +110,20 @@ export function unlockSuiteKeyring(run = execFileSync) {
 }
 
 function main([candidateFolder, resultsFolder, ...options]) {
-  if (!candidateFolder || !resultsFolder) throw Error('Usage: run-suite.mjs CANDIDATE_DIR RESULTS_DIR --slice=f0 [--only=text] [--installed-sha256=SHA256] [--scale=2]');
+  if (!candidateFolder || !resultsFolder) throw Error('Usage: run-suite.mjs CANDIDATE_DIR RESULTS_DIR --slice=f0 [--only=text | --case-list=FILE] [--nightly=RUN_ID] [--installed-sha256=SHA256] [--scale=2]');
   const installed = options.find(arg => /^--installed-sha256=[a-f0-9]{64}$/.test(arg));
   if (installed) options.splice(options.indexOf(installed),1);
   const scaled = options.indexOf('--scale=2');
   if (scaled !== -1) options.splice(scaled,1);
-  const extra = suiteArguments(options);
-  if (extra.length) {
+  const {runId, extra, only} = nightlyOptions(options);
+  if (only !== null) {
     const inventory = JSON.parse(fs.readFileSync(new URL('../scenarios/inventory.json',import.meta.url)));
     const ids = inventory.scenarios.flatMap(s=>s.cases.map(c=>c.id));
-    const filters = extra[0].slice('--only='.length).split(',');
+    const filters = only.split(',');
     if (filters.some(filter=>!filter || !ids.some(id=>id.includes(filter)))) throw Error('No suite case matches one or more filters');
   }
-  if (scaled !== -1 && !extra.length) throw Error('The 2x layout rerun needs a case filter');
+  if (scaled !== -1 && only === null) throw Error('The 2x layout rerun needs a case filter');
+  if (scaled !== -1 && runId !== null) throw Error('A night does not run the 2x layout rerun');
   const directory = path.resolve(candidateFolder);
   const out = path.resolve(resultsFolder);
   if (fs.existsSync(out)) throw Error('Refusing to overwrite prior results');
@@ -102,11 +142,19 @@ function main([candidateFolder, resultsFolder, ...options]) {
       if (result.status !== 0) throw result.error ?? Error('Linux synthetic browser-home test failed');
     }
     const runner = fileURLToPath(new URL('../tests/runner.mjs', import.meta.url));
-    const run = spawnSync(process.execPath, [runner, configFile, out, ...extra], {stdio:'inherit'});
-    if (run.error) throw run.error;
-    // A completed inventory with failing or undefined cases remains L2 evidence.
     const baselineFile = path.join(out, 'baseline.json');
-    if (![0, 1].includes(run.status) || !fs.existsSync(baselineFile)) throw Error('The runner did not complete (exit ' + (run.status ?? run.signal) + ')');
+    const runRunner = () => {
+      const run = spawnSync(process.execPath, [runner, configFile, out, ...extra], {stdio:'inherit'});
+      if (run.error) throw run.error;
+      // A completed inventory with failing or undefined cases remains L2 evidence.
+      if (![0, 1].includes(run.status) || !fs.existsSync(baselineFile)) throw Error('The runner did not complete (exit ' + (run.status ?? run.signal) + ')');
+    };
+    if (runId !== null) {
+      const trackerFile = fileURLToPath(new URL('../tracker.json', import.meta.url));
+      withNightlyTracker({trackerFile, config, arch: candidate.arch ?? 'x64', runId, results: out}, runRunner);
+    } else {
+      runRunner();
+    }
     if (!extra.length) writeSuiteReport(out, JSON.parse(fs.readFileSync(baselineFile)));
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });

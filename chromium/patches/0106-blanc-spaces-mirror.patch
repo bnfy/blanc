@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index 4faec47..2b4c809 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1756,6 +1756,10 @@
+@@ -1869,6 +1869,10 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    // shortcuts are switched on here. Empty until first read, when the
    // profile's old layout choice decides them.
    registry->RegisterDictionaryPref("blanc.start.widgets");

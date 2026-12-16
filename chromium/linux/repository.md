@@ -1,7 +1,8 @@
 # Linux package repository
 
 Preview packages (`blanc-prototype`) use staging at `https://pkg-staging.blanc.day`.
-Only `blanc-beta` uses production at `https://pkg.blanc.day`. Both hosts serve
+Production at `https://pkg.blanc.day` serves `blanc-beta` and, from its first
+release, `blanc-player`. Both hosts serve
 signed trees since November 22–23, 2026: staging took generation 906 first, and
 production published the same tree (digest `32459e866305910dad7bac5881b458580e4841f8b8a4c247477c166de25fce93`)
 with the first public Blanc Beta for Linux, 158.0.8127.906.
@@ -17,7 +18,7 @@ packages in `pool/main/b/<package>/`. Each dnf directory under
 
 After approval, the owner signs on the owner's Mac only. For apt, the owner
 signs `Release` to produce `InRelease` and `Release.gpg`. For dnf, the owner
-signs each `.rpm` and produces `repodata/repomd.xml.asc` for the metadata.
+signs each new `.rpm` and produces `repodata/repomd.xml.asc` for the metadata.
 
 Fingerprint: 50D361974F477C8C87E117BD95AE97ABCACFEE6C
 
@@ -88,7 +89,7 @@ git config --global blanc.linuxRepositoryOwnerUUID \
 4. From `chromium/linux/repository/worker` run `npm ci` once and sign in with
    `npx wrangler login`. Back at the root, run
    `chromium/linux/owner/repository-upload.command staging SIGNED GENERATION`.
-   The generation must match the fourth version component of every signed package.
+   For a Beta publication, the generation must equal the Beta release build.
    The release tool records the
    staging update proof against the tree digest. The release tool runs
    `chromium/linux/owner/repository-upload.command production SIGNED GENERATION PROVEN_DIGEST PREDECESSOR_JSON`.
@@ -105,6 +106,55 @@ blanc.day zone): `blanc-linux-packages-staging` and `blanc-linux-packages`.
 `pkg-staging.blanc.day` and `pkg.blanc.day` as custom domains; until the first
 publication writes `current.json`, every path answers 404.
 
+## Blanc Player
+
+Player ships for x64 only. Its first production tree must wait for the public
+Player release. Deploy the updated Worker to staging and production before
+using either host for Player. Run each command from `chromium/linux/repository/worker`
+after reviewing the target account and bucket.
+
+```sh
+npx wrangler deploy --env staging
+npx wrangler deploy --env production
+```
+
+A schema 1 approval has the eight Beta rows described above. Schema 2 keeps
+those rows and adds `player.version` and `player.packages`. For example,
+Player 1.56.0 adds the following two public files.
+
+- `deb/pool/main/b/blanc-player/blanc-player_1.56.0_amd64.deb`
+- `rpm/stable/x86_64/blanc-player-1.56.0.x86_64.rpm`
+
+Only the newer Beta build goes into the pool. The x64 apt and RPM indexes
+list both packages. The amd64 DEP-11 catalog lists `blanc-beta.desktop` and
+then `blanc-player.desktop` under one header. The arm64 indexes stay Beta only.
+
+Keep the private release folders under `~/Projects/Blanc/records/linux-release/`
+and `~/Projects/Blanc/records/player-linux-release/`. Each publication looks up
+the production pointer's digest in `signed-tree/signed-tree.json` and verifies
+its detached signature with the committed key. It copies the packages from
+the matching local approval and checks each copy against the signed SHA-256
+and size when recorded. Keep the Beta `signing-receipt.json` and the folder
+it names, or the Player release's `approved/` folder, including all signatures
+and the four private B-1 packages. Restore missing records before continuing.
+
+For a Beta release, `linux-release.command` adds the published Player pair
+to the approval and transfers all ten files to the private draft. Only Beta
+assets go to Beta's GitHub release. For a Player release, the owner signs
+Player's RPM before the release checksums are made. The repository publication
+carries both Beta builds and uses the signed Player release files unchanged.
+When calling `repository-approve.command` directly, give it all inputs and
+checksums, plus a fourth argument naming a directory containing the subset
+already signed. It compares each copy and verifies every carried RPM.
+
+A Player publication claims a separate desktop number above both repository
+pointers, both desktop ledgers and all claims. A later Beta must use a newer
+number. Run the [Player publication stages](../../docs/chromium-beta-release.md#publishing-blanc-player-for-linux)
+on the registered Mac. If production changes before publication, stop and
+prepare again against the current signed inventory with a fresh claim.
+Never replace the saved predecessor or reuse a claimed generation.
+
+
 ## AppStream (DEP-11) metadata
 
 Ubuntu 26.04's App Center lists an apt update only when it can match the package to an
@@ -117,7 +167,8 @@ on November 22, 2026 to publish it before the 158.0.8127.37 update.
 Each tree from then on carries `deb/dists/stable/main/dep11/Components-{amd64,arm64}.yml.gz`,
 listed and hashed in the signed `Release`, with `by-hash` copies like the `Packages` indexes.
 `dep11()` in `metadata.py` writes it from the package's own
-`usr/share/appdata/blanc-beta.appdata.xml` (component `blanc-beta.desktop`, its name, summary,
+`usr/share/metainfo/blanc-beta.metainfo.xml` (`usr/share/appdata/blanc-beta.appdata.xml` before
+Chromium 160; component `blanc-beta.desktop`, its name, summary,
 description, developer, licence and https links, the installed `blanc-beta` icon and the desktop
 launchable). The runner builds it; the owner's index check rebuilds the same bytes from the
 approved `.deb` and refuses any difference, so the catalog says only what the signed package
@@ -129,6 +180,31 @@ it whenever the signed `Release` lists it. The repository Worker serves the new 
 the versions deployed on November 23, 2026 (staging `4fd3e641`, production `edbed54c`, from
 `chromium/next` 045092a18); both kept serving generation 906 unchanged, and apt in a clean
 Ubuntu 24.04 container still fetched production's signed index and offered 906.
+
+## Tarball for self-packagers
+
+From the first Linux beta after December 5, 2026, each GitHub release also
+carries `blanc-beta-<version>-linux-<arch>.tar.gz` for x64 and arm64, for
+people who package Blanc themselves (NixOS, Arch; bnfy/blanc#1422; owner
+decision December 5, 2026: Linux beta only, not the Electron app). The
+manifest stage makes it with `chromium/linux/tarball.mjs` from the signed
+`.deb`: the entries under `opt/bnfy/blanc-beta/` are copied straight out of
+the package's data archive with bsdtar's `@archive` (macOS `tar`), renamed
+under one top folder of the same name, so modes and owners stay the
+package's own (`chrome-sandbox` stays setuid root; unpacking and repacking as
+an ordinary user would drop that). The stage then compares the two verbose
+listings and the unpacked bytes and refuses any difference. The tarball is
+in `RELEASE-MANIFEST.json`, `SHA256SUMS` and its Sigstore bundle like every
+other asset, and verify-public's Ubuntu and Debian legs unpack it as an
+ordinary user and run its `chrome --version`.
+
+It never updates itself and adds no repository: the packager updates it.
+Unpacked by an ordinary user, `chrome-sandbox` loses its setuid bit, so the
+browser uses Chromium's user-namespace sandbox, which Ubuntu 24.04 and later
+allow only with an AppArmor profile (the tarball's `apparmor.d/blanc-beta` is
+the package's). Its `cron/blanc-beta` adds Blanc's apt or dnf source when
+run; a packager should leave it out. Make no claim about the tarball beyond
+these points.
 
 ## Publication and recovery
 

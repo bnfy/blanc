@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index 17655be..c056c2d 100644
+index 728f1ed..1eefbd2 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -223,6 +223,15 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -218,6 +218,15 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
    }
    s_allowlist = new PrefsUtil::TypedPrefMap();
  
@@ -54,10 +54,10 @@ index 8755288..666515f 100644
          ?hidden="${!this.showHr_(
              this.pageVisibility_.setTheme, this.pageVisibility_.homeButton)}">
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index 775ff04..f47f248 100644
+index 0b7edd5..e421230 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -147,6 +147,8 @@ export class SettingsAppearancePageElement extends
+@@ -152,6 +152,8 @@ export class SettingsAppearancePageElement extends
        pinSplitTabButtonPref_: {type: Object},
        showForwardButtonPref_: {type: Object},
        showHomeButtonPref_: {type: Object},
@@ -66,7 +66,7 @@ index 775ff04..f47f248 100644
        sidePanelAlignmentOverridesPref_: {type: Object},
        sidePanelIsRightAlignedPref_: {type: Object},
        themeIdPref_: {type: Object},
-@@ -211,6 +213,16 @@ export class SettingsAppearancePageElement extends
+@@ -205,6 +207,16 @@ export class SettingsAppearancePageElement extends
        undefined;
    protected accessor showHomeButtonPref_: PrefObject<boolean>|undefined =
        undefined;
@@ -83,7 +83,7 @@ index 775ff04..f47f248 100644
    private accessor sidePanelAlignmentOverridesPref_:
        PrefObject<Record<string, boolean>>|undefined = undefined;
    private accessor sidePanelIsRightAlignedPref_: PrefObject<boolean>|undefined =
-@@ -345,6 +357,7 @@ export class SettingsAppearancePageElement extends
+@@ -339,6 +351,7 @@ export class SettingsAppearancePageElement extends
        'browser.pin_split_tab_button': 'pinSplitTabButtonPref_',
        'browser.show_forward_button': 'showForwardButtonPref_',
        'browser.show_home_button': 'showHomeButtonPref_',
@@ -92,26 +92,26 @@ index 775ff04..f47f248 100644
        // <if expr="is_linux">
        'extensions.theme.system_theme': 'themeSystemThemePref_',
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-index 6ab1a26..1b9def7 100644
+index 87fca50..c137bad 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-@@ -19,7 +19,13 @@ export function getHtml(this: SettingsPrivacyPageElement) {
+@@ -21,7 +21,13 @@ export function getHtml(this: SettingsPrivacyPageElement) {
          @close="${this.onPrivacyGuideDialogClose_}">
      </settings-privacy-guide-dialog>
    ` : ''}
--  <cr-link-row id="clearBrowsingData" start-icon="cr:delete"
+-  <cr-link-row id="clearBrowsingData"
 +  <!-- Blanc's Blocking (S1.7). -->
 +  <settings-toggle-button id="blancBlocking" class="first"
 +      pref-key="blanc.blocking.enabled"
 +      label="$i18n{blancBlocking}"
 +      sub-label="$i18n{blancBlockingHint}">
 +  </settings-toggle-button>
-+  <cr-link-row id="clearBrowsingData" class="hr" start-icon="cr:delete"
++  <cr-link-row id="clearBrowsingData" class="hr"
+       start-icon="${routes.CLEAR_BROWSER_DATA.getIcon()}"
        label="$i18n{clearBrowsingData}"
        sub-label="$i18n{clearBrowsingDataDescription}"
-       @click="${this.onClearBrowsingDataClick_}">
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-index 3d6dba8..9eb201d 100644
+index 7d10a1e..31ad6b0 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 @@ -13,6 +13,7 @@ import 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
@@ -123,12 +123,12 @@ index 3d6dba8..9eb201d 100644
  
  import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
 diff --git a/chrome/browser/resources/settings/search_page/search_page.html.ts b/chrome/browser/resources/settings/search_page/search_page.html.ts
-index d7502ff..1f26073 100644
+index 87040c4..9e417de 100644
 --- a/chrome/browser/resources/settings/search_page/search_page.html.ts
 +++ b/chrome/browser/resources/settings/search_page/search_page.html.ts
-@@ -64,6 +64,18 @@ export function getHtml(this: SettingsSearchPageElement) {
-         <div>${this.confirmationToastLabel_}</div>
-       </cr-toast>
+@@ -56,6 +56,18 @@ ${this.settingsRefresh2026Enabled_ ? html`
+         </div>
+       </div>
      </div>
 +    <!-- Blanc (S1.7): suggestions, whose only switch was in the removed
 +         Sync section, and Bangs. -->
@@ -146,7 +146,7 @@ index d7502ff..1f26073 100644
        ${this.searchSettingsUpdateEnabled_ ? html`
          <div class="cr-row">
 diff --git a/chrome/browser/resources/settings/search_page/search_page.ts b/chrome/browser/resources/settings/search_page/search_page.ts
-index 128349b..47e2f47 100644
+index c9483e0..48c5d6a 100644
 --- a/chrome/browser/resources/settings/search_page/search_page.ts
 +++ b/chrome/browser/resources/settings/search_page/search_page.ts
 @@ -16,6 +16,7 @@ import './search_engine_icon.js';
@@ -158,7 +158,7 @@ index 128349b..47e2f47 100644
  import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
  import type {CrToastElement} from 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 8b71e2d..135be42 100644
+index 114ac1d..e641638 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
 @@ -4,6 +4,8 @@
@@ -170,7 +170,7 @@ index 8b71e2d..135be42 100644
  #include <stddef.h>
  
  #include <memory>
-@@ -265,6 +267,11 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -262,6 +264,11 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    html_source->OverrideContentSecurityPolicy(
        network::mojom::CSPDirectiveName::WorkerSrc,
        "worker-src blob: chrome://resources 'self';");

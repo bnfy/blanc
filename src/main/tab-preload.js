@@ -129,6 +129,7 @@ if (window.location.protocol === 'blanc:') {
         openSettings: (section) => invoke('pages:start:open-settings', section),
         dismissMigrationChecklist: () => invoke('pages:start:migration-checklist-dismiss'),
         dismissPatronCallout: () => invoke('pages:start:patron-callout-dismiss'),
+        setBlancmailPromoMinimized: (minimized) => invoke('pages:start:blancmail-promo-minimize', minimized),
         dismissWhatsNew: () => invoke('pages:start:whats-new-dismiss'),
         onUtilitySheetVisibility: (callback) => {
           ipcRenderer.on('pages:start:utility-sheet-visibility', (_event, visible) => callback(visible === true));
@@ -160,7 +161,11 @@ if (window.location.protocol === 'blanc:') {
     // Argument-free by design: main resolves this tab's own certificate
     // failure and re-checks eligibility (certificate spec §4.4).
     api = {
-      errorPage: { continueUnsafe: () => invoke('pages:error:continue-unsafe') },
+      errorPage: {
+        continueUnsafe: () => invoke('pages:error:continue-unsafe'),
+        blockingRestartable: () => invoke('pages:error:blocking-restartable'),
+        restartBlocking: () => invoke('pages:error:blocking-restart'),
+      },
     };
   } else if (host === 'player-settings') {
     // Blanc Player's own Settings: only what Player keeps.

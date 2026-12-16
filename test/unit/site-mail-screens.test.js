@@ -1,6 +1,6 @@
 'use strict';
 
-// The Blanc Mail pages show real screenshots only through MailShot.astro,
+// The Blancmail pages show real screenshots only through MailShot.astro,
 // which labels the images "Preview builds" per docs/marketing-claims.md.
 // Each smaller copy is a display image built from its
 // capture (site/scripts/build-display-images.mjs), so a recapture cannot
@@ -28,16 +28,31 @@ test('MailShot is the only way to show a Mail screenshot, and its caption is not
   }
 });
 
-test('only the Mail overview hero shows native app previews, for Mac and iPhone', () => {
+test('only /mail shows native app previews, every one a real capture or a labelled pending frame', () => {
   for (const file of mailPages) {
     const shots = read(file).match(/<MailShot\b[^>]*>/g) ?? [];
     if (file !== 'src/pages/mail.astro') {
       assert.equal(shots.length, 0, file);
       continue;
     }
-    assert.deepEqual(shots, ['<MailShot shots={[macShot, iphoneShot]} />']);
-    assert.match(read(file), /name: 'hero-dark'/);
-    assert.match(read(file), /name: 'iphone-inbox'/);
-    assert.doesNotMatch(read(file), /alt: 'PENDING'/);
+    // Day and night (owner, December 9, 2026: option C, replacing the
+    // December 4 iPhone-only hero): the Mac (light since that night) between two iPhones.
+    assert.deepEqual(shots, ['<MailShot variant="band" shots={heroShots} />']);
+    const source = read(file);
+    const hero = source.match(/const heroShots = \[([\s\S]*?)\n\];/)?.[1] ?? '';
+    const rows = hero.split('\n').filter(line => line.trim().startsWith('{'));
+    assert.deepEqual(rows.map(row => /device: 'mac'/.test(row) ? 'mac' : /\.\.\.IPHONE/.test(row) ? 'iphone' : '?'), ['mac', 'iphone', 'iphone']);
+    for (const body of rows) {
+      assert.ok(/pending: '[^']{8,}'/.test(body) || (/name: '[a-z-]+'/.test(body) && /alt: '[^']{20,}'/.test(body)), body);
+    }
+    assert.match(source, /const heroShots = \[\s*\{ device: 'mac',[^\n]*priority: true,/);
   }
+  const shot = read('src/components/MailShot.astro');
+  assert.match(shot, /aria-label=\{`Screenshot to come: \$\{pending\}`\}/);
+});
+
+test('a deploy refuses /mail while a capture is still pending', () => {
+  const scripts = JSON.parse(fs.readFileSync(path.join(SITE, '../package.json'), 'utf8')).scripts;
+  assert.match(scripts['site:deploy'], /npm run site:build && .*node site\/scripts\/check-mail-captures\.mjs && npx wrangler pages deploy/);
+  assert.match(read('scripts/check-mail-captures.mjs'), /aria-label="Screenshot to come: /);
 });

@@ -4993,6 +4993,90 @@
         }
       }
     },
+    "glance.larger": {
+      "comment": "iPhone and iPad: VoiceOver action on the Glance card that makes it bigger (the grip that resizes it can't be dragged with VoiceOver).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make Glance larger"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glance vergrößern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrandar Glance"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrandir Glance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingrandisci Glance"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aumentar o Glance"
+          }
+        }
+      }
+    },
+    "glance.smaller": {
+      "comment": "iPhone and iPad: VoiceOver action on the Glance card that makes it smaller.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make Glance smaller"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glance verkleinern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reducir Glance"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduire Glance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riduci Glance"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diminuir o Glance"
+          }
+        }
+      }
+    },
     "resize.hint": {
       "comment": "Tooltip of resize handles (Glance divider, vertical tabs edge).",
       "extractionState": "manual",
@@ -15537,6 +15621,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir controles"
+          }
+        }
+      }
+    },
+    "shield.uboRestart": {
+      "comment": "Site protection popover: button that restarts uBlock Origin after it stopped; shown only while it has failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart uBlock Origin"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uBlock Origin neu starten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar uBlock Origin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relancer uBlock Origin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riavvia uBlock Origin"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar o uBlock Origin"
           }
         }
       }
@@ -65017,6 +65143,258 @@
         }
       }
     },
+    "newtab.blancmail.name": {
+      "comment": "Start page Blancmail card: alternative text of the Blancmail wordmark. Blancmail is Blanc's coming email service; one word, never translated.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blancmail"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blancmail"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blancmail"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blancmail"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blancmail"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blancmail"
+          }
+        }
+      }
+    },
+    "newtab.blancmail.title": {
+      "comment": "Start page Blancmail card: headline, the website banner's wording. Don't call the email end-to-end encrypted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private email from Blanc is coming."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private E-Mail von Blanc kommt bald."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llega el correo privado de Blanc."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’e-mail privé de Blanc arrive bientôt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’email privata di Blanc sta arrivando."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O e-mail privado do Blanc está chegando."
+          }
+        }
+      }
+    },
+    "newtab.blancmail.body": {
+      "comment": "Start page Blancmail card: under the headline; 'yours' is your email address. {ending} is the address ending, such as @inbox.day, shown in bold. 'Free' describes reserving an address only, not the address itself.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserve yours for free %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserviere jetzt kostenlos deine %1$@-Adresse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserva gratis tu dirección %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réservez gratuitement votre adresse %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenota gratis il tuo indirizzo %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserve grátis seu endereço %1$@."
+          }
+        }
+      }
+    },
+    "newtab.blancmail.reserve": {
+      "comment": "Start page Blancmail card: button opening the website page where you reserve a Blancmail address.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserve your address"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse reservieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserva tu dirección"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réserver votre adresse"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenota il tuo indirizzo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserve seu endereço"
+          }
+        }
+      }
+    },
+    "newtab.blancmail.minimize": {
+      "comment": "Start page Blancmail card: accessible name of the button that folds the card down to a small pill in the corner. The card can't be closed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimize the Blancmail invitation"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blancmail-Einladung minimieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimizar la invitación a Blancmail"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduire l’invitation Blancmail"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riduci a icona l’invito a Blancmail"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimizar o convite do Blancmail"
+          }
+        }
+      }
+    },
+    "newtab.blancmail.expand": {
+      "comment": "Start page Blancmail card: accessible name of the small pill the minimized card becomes; it opens the card again.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the Blancmail invitation"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blancmail-Einladung anzeigen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar la invitación a Blancmail"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher l’invitation Blancmail"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra l’invito a Blancmail"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar o convite do Blancmail"
+          }
+        }
+      }
+    },
     "newtab.whatsNew.label": {
       "comment": "Start page footer: pill shown for a week after Blanc updates, linking to that release on the website changelog; {version} is the new version number, such as 1.36.0.",
       "extractionState": "manual",
@@ -70731,6 +71109,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajustes de bloqueio"
+          }
+        }
+      }
+    },
+    "error.blockingRestart": {
+      "comment": "Error page: button that restarts uBlock Origin when it stopped the page; the page loads again once it is back. Shown only while uBlock Origin has failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart uBlock Origin"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uBlock Origin neu starten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar uBlock Origin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relancer uBlock Origin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riavvia uBlock Origin"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar o uBlock Origin"
+          }
+        }
+      }
+    },
+    "error.blockingRestarting": {
+      "comment": "Error page: the same button while uBlock Origin restarts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restarting uBlock Origin…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uBlock Origin wird neu gestartet…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciando uBlock Origin…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redémarrage d’uBlock Origin…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riavvio di uBlock Origin…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciando o uBlock Origin…"
           }
         }
       }
@@ -107845,6 +108307,132 @@
         }
       }
     },
+    "sharedSpaces.deleteEverywhere.title": {
+      "comment": "iPhone and iPad: title of the confirmation before deleting a shared Space, which removes it from every device; {name} is the Space's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%1$@” on every device?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@“ auf allen Geräten löschen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar «%1$@» en todos los dispositivos?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer « %1$@ » sur tous les appareils ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare «%1$@» su tutti i dispositivi?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir “%1$@” em todos os dispositivos?"
+          }
+        }
+      }
+    },
+    "sharedSpaces.deleteEverywhere.message": {
+      "comment": "iPhone and iPad: the confirmation's explanation (sharedSpaces.deleteEverywhere.title).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Space is shared, so deleting it removes it from your other devices too."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Space wird geteilt. Wenn du ihn löschst, verschwindet er auch von deinen anderen Geräten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Space está compartido, así que al eliminarlo también desaparece de tus otros dispositivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Space est partagé : le supprimer le retire aussi de vos autres appareils."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo Space è condiviso: eliminarlo lo rimuove anche dagli altri tuoi dispositivi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Space é compartilhado, então excluí-lo também o remove dos seus outros dispositivos."
+          }
+        }
+      }
+    },
+    "sharedSpaces.deleteEverywhere.confirm": {
+      "comment": "iPhone and iPad: the confirmation's destructive button (sharedSpaces.deleteEverywhere.title).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Everywhere"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überall löschen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar en todas partes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer partout"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina ovunque"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir em todos os lugares"
+          }
+        }
+      }
+    },
     "spaces.onDevice": {
       "comment": "iPhone Spaces menu: heading above another device's Spaces (M17).",
       "extractionState": "manual",
@@ -108093,6 +108681,174 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar todas as abas"
+          }
+        }
+      }
+    },
+    "ios.island.allTabs": {
+      "comment": "iPhone and iPad: the Sunrise menu's entry that opens the tab grid (the same grid a swipe up on the Island opens).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Tabs"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Tabs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las pestañas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les onglets"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le schede"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as abas"
+          }
+        }
+      }
+    },
+    "ios.island.swipeTip": {
+      "comment": "iPhone and iPad: a one-time notice that teaches the swipe up on the Island, shown once after a few launches.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe up on the Island to see all your tabs."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wische auf der Island nach oben, um alle deine Tabs zu sehen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desliza hacia arriba en la Island para ver todas tus pestañas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balayez l’Island vers le haut pour voir tous vos onglets."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri verso l’alto sull’Island per vedere tutte le schede."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deslize para cima na Island para ver todas as suas abas."
+          }
+        }
+      }
+    },
+    "ios.favorites.saved": {
+      "comment": "iPhone and iPad: notice after Save to Favorites from the Sunrise menu.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved to Favorites"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu Favoriten hinzugefügt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado en favoritos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistré dans les favoris"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvato nei Preferiti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvo nos favoritos"
+          }
+        }
+      }
+    },
+    "ios.favorites.removed": {
+      "comment": "iPhone and iPad: notice after Remove from Favorites in the Sunrise menu.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed from Favorites"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Favoriten entfernt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitado de favoritos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retiré des favoris"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimosso dai Preferiti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removido dos favoritos"
           }
         }
       }
@@ -108979,6 +109735,90 @@
         }
       }
     },
+    "ios.island.allowAds": {
+      "comment": "iOS Sunrise menu: shown while Blanc Blocker blocks on the page's site; stops blocking there. {site} is a host without www., such as metmuseum.org. Worded by state instead of a checkmark (owner, 2026-12-13).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Ads on %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Werbung auf %1$@ erlauben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir anuncios en %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser les publicités sur %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti annunci su %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir anúncios em %1$@"
+          }
+        }
+      }
+    },
+    "ios.island.blockAds": {
+      "comment": "iOS Sunrise menu: shown while ads are allowed on the page's site; blocks them there again. {site} is a host without www., such as metmuseum.org.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block Ads on %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Werbung auf %1$@ blockieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear anuncios en %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquer les publicités sur %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocca annunci su %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear anúncios em %1$@"
+          }
+        }
+      }
+    },
     "ios.appLink.message": {
       "comment": "iOS: message of the alert shown when a tapped link belongs to another app (an App Store or maps link). The alert's title is the site; its buttons are Cancel and Open.",
       "extractionState": "manual",
@@ -109189,6 +110029,48 @@
         }
       }
     },
+    "ios.tabs.closedUndo": {
+      "comment": "iPhone and iPad: spoken to VoiceOver when a tab closes and Undo can bring it back (the banner shows tabs.closedToast and Undo).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab closed. Undo is available."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab geschlossen. Rückgängig ist möglich."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pestaña cerrada. Puedes deshacerlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onglet fermé. Vous pouvez l’annuler."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheda chiusa. Puoi annullare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aba fechada. Você pode desfazer."
+          }
+        }
+      }
+    },
     "ios.tabs.startPage": {
       "comment": "iOS: the title of a tab showing the start page, on the Island and in the tab list.",
       "extractionState": "manual",
@@ -109358,85 +110240,43 @@
       }
     },
     "ios.welcome.title": {
-      "comment": "iOS first-minute walkthrough (M18 §3): the Welcome card's heading.",
+      "comment": "iOS first-minute walkthrough (M18 §3): the Welcome card's heading, under the stacked wordmark and above the line about bringing tabs, Spaces and Favorites from Blanc on a computer. Replaced “Your Blanc, in your pocket.” (owner, December 13, 2026); it names no device, so it has no iPad wording.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your Blanc, in your pocket."
+            "value": "Sync your devices"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Blanc, in deiner Tasche."
+            "value": "Synchronisiere deine Geräte"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu Blanc, en tu bolsillo."
+            "value": "Sincroniza tus dispositivos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre Blanc, dans votre poche."
+            "value": "Synchronisez vos appareils"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il tuo Blanc, in tasca."
+            "value": "Sincronizza i tuoi dispositivi"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu Blanc, no seu bolso."
-          }
-        }
-      }
-    },
-    "ios.welcome.title.ipad": {
-      "comment": "iOS first-minute walkthrough on an iPad: the Welcome card's heading. ios.welcome.title's counterpart; the phone's says “in your pocket.”",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your Blanc, on your iPad."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Blanc, auf deinem iPad."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu Blanc, en tu iPad."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre Blanc, sur votre iPad."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il tuo Blanc, sul tuo iPad."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu Blanc, no seu iPad."
+            "value": "Sincronize seus dispositivos"
           }
         }
       }

@@ -9,7 +9,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
  import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
  import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
  import org.chromium.chrome.browser.profiles.Profile;
-@@ -223,12 +222,12 @@
+@@ -229,12 +228,12 @@
  
      /** Mapping from {@link Item} to the ID of the string that describes the action of the item. */
      private static final int[] STRING_IDS = {
@@ -24,7 +24,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
          R.string.contextmenu_open_in_incognito_window, // Item.OPEN_IN_INCOGNITO_WINDOW:
          R.string.contextmenu_open_in_other_window, // Item.OPEN_IN_OTHER_WINDOW:
          R.string.contextmenu_open_in_new_window, // Item.OPEN_IN_NEW_WINDOW:
-@@ -257,7 +256,7 @@
+@@ -263,7 +262,7 @@
          R.string.contextmenu_copy, // Item.COPY:
          R.string.contextmenu_save_video, // Item.SAVE_VIDEO:
          0, // Item.PICTURE_IN_PICTURE is not handled by this mapping.
@@ -33,7 +33,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
          R.string.contextmenu_share_highlight, // Item.SHARE_HIGHLIGHT
          R.string.contextmenu_remove_highlight, // Item.REMOVE_HIGHLIGHT
          R.string.contextmenu_learn_more, // Item.LEARN_MORE
-@@ -354,16 +353,6 @@
+@@ -362,16 +361,6 @@
                          item,
                          ChromePreferenceKeys.CONTEXT_MENU_SEARCH_TAB_WITH_GOOGLE_LENS_CLICKED,
                          showInProductHelp);
@@ -53,14 +53,15 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
 diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 --- a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-@@ -49,14 +49,12 @@
+@@ -49,7 +49,6 @@
  import org.chromium.build.annotations.Nullable;
  import org.chromium.chrome.R;
  import org.chromium.chrome.browser.KeyboardShortcuts;
 -import org.chromium.chrome.browser.bookmarks.BookmarkUtils;
  import org.chromium.chrome.browser.contextmenu.ChromeContextMenuItem.Item;
  import org.chromium.chrome.browser.contextmenu.ContextMenuCoordinator.ContextMenuItemType;
- import org.chromium.chrome.browser.devtools.DevToolsWindowAndroid;
+ import org.chromium.chrome.browser.contextual_tasks.ContextualTasksUtils;
+@@ -57,7 +56,6 @@
  import org.chromium.chrome.browser.download.DownloadUtils;
  import org.chromium.chrome.browser.enterprise.util.DataProtectionBridge;
  import org.chromium.chrome.browser.ephemeraltab.EphemeralTabCoordinator;
@@ -68,7 +69,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
  import org.chromium.chrome.browser.flags.ChromeFeatureList;
  import org.chromium.chrome.browser.glic.GlicContextMenuUtils;
  import org.chromium.chrome.browser.glic.GlicKeyedService.GlicInvocationSource;
-@@ -68,9 +66,6 @@
+@@ -69,9 +67,6 @@
  import org.chromium.chrome.browser.lens.LensIdentityUtils;
  import org.chromium.chrome.browser.lens.LensIntentParams;
  import org.chromium.chrome.browser.lens.LensMetrics;
@@ -78,7 +79,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
  import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
  import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
  import org.chromium.chrome.browser.profiles.Profile;
-@@ -138,8 +133,6 @@
+@@ -139,8 +134,6 @@
              1512; // Random id to avoid possible collisions.
      private static final int MAX_CUSTOM_MENU_ITEMS = 4;
      private static final String TAG = "CCMenuPopulator";
@@ -87,7 +88,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
      private static final String UMA_CONTEXTUAL_CUSTOM_ACTION_TYPE_DISPLAYED =
              "CustomTabs.ContextMenu.DisplayedContextualCustomActionType";
      private static final String UMA_CONTEXTUAL_CUSTOM_ACTION_TYPE_SELECTED =
-@@ -475,8 +468,8 @@
+@@ -480,8 +473,8 @@
      }
  
      private boolean areMandatoryFlowsCompleted(Profile profile) {
@@ -98,7 +99,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
      }
  
      @VisibleForTesting
-@@ -579,13 +572,6 @@
+@@ -584,13 +577,6 @@
              }
              groupedItems.add(pageNavigationGroup);
  
@@ -112,7 +113,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
              if (mMode != ContextMenuMode.THIN_WEB_VIEW) {
                  ModelList pageGroup = new ModelList();
                  pageGroup.add(
-@@ -603,16 +589,6 @@
+@@ -608,20 +594,6 @@
                  if (enableShareFromContextMenu()) {
                      pageGroup.add(createShareListItem(Item.SHARE_PAGE, Item.DIRECT_SHARE_LINK));
                  }
@@ -126,10 +127,14 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
 -                                    isEnabled));
 -                    maybeRecordUkmLensShown();
 -                }
+-                if (ContextualTasksUtils.shouldShowAskGoogleEntryPoint(
+-                        getTab(), ChromeFeatureList.sContextualTasksEntryPointsPageContextMenu)) {
+-                    pageGroup.add(createListItem(Item.ASK_GOOGLE_ABOUT_PAGE));
+-                }
                  boolean isChromeOrNativePage =
                          UrlUtilities.isChromeScheme(mParams.getPageUrl())
                                  || (getTab() != null && getTab().isNativePage());
-@@ -655,36 +631,32 @@
+@@ -664,36 +636,32 @@
              if (areMandatoryFlowsCompleted(getProfile())
                      && !isEmptyUrl(mParams.getUrl())
                      && UrlUtilities.isAcceptedScheme(mParams.getUrl())) {
@@ -178,7 +183,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
                          linkGroup.add(createListItem(Item.OPEN_IN_NEW_TAB_IN_GROUP));
                      }
                      if (!mItemDelegate.isIncognito()
-@@ -693,16 +665,6 @@
+@@ -702,16 +670,6 @@
                              && mItemDelegate.supportsOpenInNewIncognitoTab()) {
                          linkGroup.add(createListItem(Item.OPEN_IN_INCOGNITO_TAB));
                      }
@@ -195,7 +200,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
                  }
                  if (mParams.getOpenedFromInterestFor()) {
                      // This is a context menu for a link with `interestfor`. Add a context menu
-@@ -726,10 +688,6 @@
+@@ -735,10 +693,6 @@
                          linkGroup.add(createListItem(Item.OPEN_IN_EPHEMERAL_TAB));
                      }
                  }
@@ -206,7 +211,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
              }
              if (!MailTo.isMailTo(mParams.getLinkUrl().getSpec())
                      && !UrlUtilities.isTelScheme(mParams.getLinkUrl())) {
-@@ -767,12 +725,6 @@
+@@ -776,12 +730,6 @@
                                  ContextualCustomActionType.COUNT);
                      }
                  }
@@ -219,7 +224,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
                  if (enableShareFromContextMenu()) {
                      linkGroup.add(createShareListItem(Item.SHARE_LINK, Item.DIRECT_SHARE_LINK));
                  }
-@@ -851,47 +803,10 @@
+@@ -860,52 +808,10 @@
                  }
              }
  
@@ -259,6 +264,11 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
                  imageGroup.add(createShareListItem(Item.SHARE_IMAGE, Item.DIRECT_SHARE_IMAGE));
              }
  
+-            if (ContextualTasksUtils.shouldShowAskGoogleEntryPoint(
+-                    getTab(), ChromeFeatureList.sContextualTasksEntryPointsImageContextMenu)) {
+-                imageGroup.add(createListItem(Item.ASK_GOOGLE_ABOUT_IMAGE));
+-            }
+-
 -            if (shouldShowAskGeminiForImage()) {
 -                imageGroup.add(createListItem(Item.ASK_GEMINI_IMAGE));
 -                mShownGlicSources.add(GlicInvocationSource.SHARED_IMAGE);
@@ -267,7 +277,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
              groupedItems.add(imageGroup);
          }
  
-@@ -967,18 +882,15 @@
+@@ -981,18 +887,15 @@
                                              : groupedItems.size() - 1);
              if (UrlUtilities.isAcceptedScheme(mParams.getUrl())) {
                  if (mMode == ContextMenuMode.WEB_APP) {
@@ -295,7 +305,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
                      }
                  }
              }
-@@ -1012,6 +924,16 @@
+@@ -1026,6 +929,16 @@
          return groupedItems;
      }
  
@@ -312,7 +322,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
      @Override
      public boolean isIncognito() {
          return mItemDelegate.isIncognito();
-@@ -1860,11 +1782,6 @@
+@@ -1883,11 +1796,6 @@
          return title;
      }
  
@@ -324,10 +334,12 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
      /**
       * Record a boolean UKM if the lens feature is enabled.
       *
-@@ -1888,21 +1805,6 @@
+@@ -1909,21 +1817,6 @@
+             return mItemDelegate.supportsSaveImage();
+         }
          return true;
-     }
- 
+-    }
+-
 -    /**
 -     * Check if the search by image is supported.
 -     *
@@ -341,8 +353,6 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
 -                && templateUrlServiceInstance.isSearchByImageAvailable()
 -                && templateUrlServiceInstance.getDefaultSearchEngineTemplateUrl() != null
 -                && !LocaleManager.getInstance().needToCheckForSearchEnginePromo();
--    }
--
+     }
+ 
      /** Returns the profile of the current tab via the item delegate. */
-     private Profile getProfile() {
-         return Profile.fromWebContents(mItemDelegate.getWebContents());

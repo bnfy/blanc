@@ -19,7 +19,7 @@ const { callTestHook } = testHookCall;
 const includePending = process.argv.includes('--include-pending');
 const scope = JSON.parse(fs.readFileSync('copy/i18n-scope.json', 'utf8')).files;
 // Fixed terms, plus file format names, which are the same in every language.
-const allow = ['Blanc', 'Blanc Blocker', 'Blanc Patron', 'Patron', 'uBlock Origin', '1Password', 'JSON', 'Electron', 'Chromium'];
+const allow = ['Blanc', 'Blanc Blocker', 'Blanc Patron', 'Patron', 'Blancmail', 'uBlock Origin', '1Password', 'JSON', 'Electron', 'Chromium'];
 // Fixed terms by pattern: slash command names are never translated.
 const allowPatterns = [/^\/[a-z0-9][a-z0-9-]*$/];
 

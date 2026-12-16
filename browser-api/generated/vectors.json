@@ -3267,6 +3267,32 @@
         false
       ]
     },
+    "retryBlocking": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:blocking-retry",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:blocking-retry",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "replies": [
+        true,
+        false
+      ]
+    },
     "openCapturePopover": {
       "kind": "send",
       "platforms": [
@@ -7341,6 +7367,7 @@
                   "activeLabel": "Off",
                   "ublockAvailable": true,
                   "canOpenUblock": true,
+                  "canRestartUblock": true,
                   "detail": "shield-provider-controls-1",
                   "availability": "shield-provider-controls-1",
                   "scope": "shield-provider-controls-1"
@@ -7413,6 +7440,7 @@
                     "activeLabel": "Off",
                     "ublockAvailable": true,
                     "canOpenUblock": true,
+                    "canRestartUblock": true,
                     "detail": "shield-provider-controls-1",
                     "availability": "shield-provider-controls-1",
                     "scope": "shield-provider-controls-1"
@@ -7560,6 +7588,7 @@
                   "activeLabel": "Off",
                   "ublockAvailable": true,
                   "canOpenUblock": true,
+                  "canRestartUblock": true,
                   "detail": "shield-provider-controls-1",
                   "availability": "shield-provider-controls-1",
                   "scope": "shield-provider-controls-1"
@@ -7739,6 +7768,7 @@
                     "activeLabel": "Off",
                     "ublockAvailable": true,
                     "canOpenUblock": true,
+                    "canRestartUblock": true,
                     "detail": "shield-provider-controls-1",
                     "availability": "shield-provider-controls-1",
                     "scope": "shield-provider-controls-1"

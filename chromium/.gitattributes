@@ -1,2 +1,5 @@
 # Patch context contains required single-space lines; preserve exact patch bytes.
 patches/** -whitespace
+
+# Preserve spaces at the ends of lines in Chromium's translated help text.
+blanc/interstitial_strings/*.xtb text eol=lf whitespace=-blank-at-eol

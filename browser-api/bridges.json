@@ -901,6 +901,22 @@
         "doc": "Hide the start page's Patron upgrade pill for 90 days."
       },
       {
+        "name": "start.setBlancmailPromoMinimized",
+        "kind": "invoke",
+        "channel": "pages:start:blancmail-promo-minimize",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "minimized",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Fold the start page's Blancmail card down to its pill, or open it again. It can't be closed."
+      },
+      {
         "name": "start.dismissWhatsNew",
         "kind": "invoke",
         "channel": "pages:start:whats-new-dismiss",
@@ -1058,6 +1074,28 @@
         "params": [],
         "returns": "unknown",
         "doc": "Continue past this tab's certificate warning for the session. Takes no arguments: main reads the tab's own recorded failure and re-checks eligibility."
+      },
+      {
+        "name": "errorPage.blockingRestartable",
+        "kind": "invoke",
+        "channel": "pages:error:blocking-restartable",
+        "hosts": [
+          "error"
+        ],
+        "params": [],
+        "returns": "boolean",
+        "doc": "Whether uBlock Origin has failed in this tab's profile and can be restarted from the page. Takes no arguments: main reads the tab's own profile."
+      },
+      {
+        "name": "errorPage.restartBlocking",
+        "kind": "invoke",
+        "channel": "pages:error:blocking-restart",
+        "hosts": [
+          "error"
+        ],
+        "params": [],
+        "returns": "boolean",
+        "doc": "Restart uBlock Origin for this tab's profile after it failed, then retry the address this error page shows. Resolves to whether uBlock Origin is filtering again. Takes no arguments."
       },
       {
         "name": "playerSettings.sites",

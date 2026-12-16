@@ -23,6 +23,14 @@ test('the generator writes beta.4\'s site files from beta.3\'s, byte for byte', 
   assert.equal(out['site/public/updates/chromium-beta/arm64.xml'], read('after/arm64.xml'));
 });
 
+test('the beta data carries the exact publish time beside the day, for the Download page\'s Last updated line', () => {
+  const beta = JSON.parse(siteFiles({ ...input, publishedAt: '2026-11-14T07:16:41Z' })['site/src/data/blanc-beta.json']);
+  assert.equal(beta.published, '2026-11-14');
+  assert.equal(beta.publishedAt, '2026-11-14T07:16:41Z');
+  assert.deepEqual(Object.keys(beta).slice(3, 6), ['published', 'publishedAt', 'releaseUrl']);
+  assert.throws(() => siteFiles({ ...input, publishedAt: '2026-11-15T01:00:00Z' }), /publish time is not on the published day/);
+});
+
 test('the claims ledger names the release and keeps every page sentence', () => {
   const before = JSON.parse(files.prevLedger);
   const ledger = JSON.parse(siteFiles(input)['docs/website-blanc-beta-2.0.0-beta.4-claims.json']);

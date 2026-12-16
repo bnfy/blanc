@@ -78,10 +78,16 @@ enum BlancPageResolver {
     /// person chose before the fork's page, read once to carry it over.
     static let startGeneratedFiles: Set<String> = ["ui-language.js", "ios-start-state.js", "ios-wallpaper.jpg"]
 
+    /// The eight themes (`tokens/generated/visual-themes.css`), which the
+    /// iPhone's other pages import (`ios-pages.css`). It sits at the bundle's
+    /// root, not in `pages`: that folder is also the shipping Electron app's.
+    /// The Start Page has the fork's copy in `start/`.
+    static let pageRootFiles: Set<String> = ["visual-themes.css"]
+
     /// The bundle folder a resolved file comes from: `start` for the Start
     /// Page's own files, nil for the bundle's root, `pages` for every other page.
     static func subdirectory(host: String, filename: String) -> String? {
-        guard host == "newtab" else { return "pages" }
+        guard host == "newtab" else { return pageRootFiles.contains(filename) ? nil : "pages" }
         return startRootFiles.contains(filename) ? nil : "start"
     }
 

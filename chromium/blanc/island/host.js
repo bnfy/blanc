@@ -62,6 +62,7 @@
   // No menu button until the strip reports one (the Mac never does).
   let menuButtonGeometry = '[0,0,0,0]';
   let pillGeometry = '[0,0,0,0]';
+  let downloadsGeometry = '[0,0,0,0]';
   // Rail hover previews (set up with the rail hooks below; null until then).
   let railHover = null;
   let blockerRecoveryShown = false;
@@ -196,14 +197,31 @@
     return window.BlancBrowserApi.invoke(method, args);
   }
 
+  // Pinning a split runs Chromium's tab context-menu command, which activates
+  // the browser window first; native hands the key back to the Island's own
+  // window (native glass on macOS), so the panel's focus check waits for it.
+  const FOCUS_BOUNCE_METHODS = new Set(['togglePinned', 'batchTabsAction']);
+  let focusLossHolds = 0, focusLossPending = false;
   function request(method, args = []) {
+    const answer = sendRequest(method, args);
+    if (!FOCUS_BOUNCE_METHODS.has(method)) return answer;
+    focusLossHolds++;
+    const release = () => setTimeout(() => {
+      if (--focusLossHolds || !focusLossPending) return;
+      focusLossPending = false;
+      dismissOnFocusLoss();
+    }, 50);
+    answer.then(release, release);
+    return answer;
+  }
+  function sendRequest(method, args) {
     return new Promise((resolve, reject) => {
       const id = String(++nextId);
       // An import of the 500-tab maximum can outlast ten seconds on a slow PC;
       // the native side always replies when it ends.
       // Another profile's Space waits on that profile loading and its window
       // answering (inOtherProfile gives up after 30 seconds).
-      const timeout = ['extensionContextMenu', 'closeSplit', 'closeTab', 'spaceOpenNewWindow', 'spaceOpenInProfile', 'spaceCreateInProfile', 'importArcRead', 'importApply', 'openMainMenu'].includes(method) ? null : setTimeout(() => {
+      const timeout = ['extensionContextMenu', 'fixExtension', 'setExtensionEnabled', 'removeExtension', 'removeTheme', 'closeSplit', 'closeTab', 'spaceOpenNewWindow', 'spaceOpenInProfile', 'spaceCreateInProfile', 'importArcRead', 'importApply', 'openMainMenu'].includes(method) ? null : setTimeout(() => {
         pending.delete(id);
         const error = new Error(`Native bridge timed out: ${method}`);
         if (method === 'snapshot') error[snapshotTimeoutMarker] = true;
@@ -243,20 +261,42 @@
   }
   darkScheme.addEventListener('change', syncDockIcon);
   darkScheme.addEventListener('change', () => syncBandColor());
+  // CSS custom properties stop at the frame boundary. Include frames loaded
+  // after the first snapshot, without changing a tab's own Private state.
+  const hostRoot = document.documentElement;
+  function syncFramePalette(frame) {
+    const root = frame.contentDocument?.documentElement;
+    if (!root) return;
+    const visual = hostRoot.dataset.visualTheme;
+    if (visual) root.dataset.visualTheme = visual;
+    else delete root.dataset.visualTheme;
+    if (frame.id === 'sheet' || frame.id === 'permission' || frame.id === 'protectedNotice') {
+      if (hostRoot.dataset.theme === 'private') root.dataset.theme = 'private';
+      else delete root.dataset.theme;
+    }
+  }
+  document.addEventListener('load', event => {
+    if (event.target instanceof HTMLIFrameElement) syncFramePalette(event.target);
+  }, true);
+  new MutationObserver(() => {
+    document.querySelectorAll('iframe').forEach(syncFramePalette);
+    syncBandColor();
+  }).observe(hostRoot, {attributes: true, attributeFilter: ['data-visual-theme', 'data-theme']});
+
   function paintHeader() {
     syncDockIcon();
     const active = snapshot?.tabs.find(tab => tab.id === snapshot.activeTabId);
+    if (active?.private) {
+      if (hostRoot.dataset.theme !== 'private') hostRoot.dataset.theme = 'private';
+    } else if (hostRoot.dataset.theme === 'private') delete hostRoot.dataset.theme;
     const theme = active?.private ? null : snapshot?.installedTheme;
     for (const doc of [document, strip.contentDocument, floatPill.contentDocument, overlay.contentDocument])
       window.BlancInstalledTheme.apply(doc, theme);
-    const color = active?.private ? '#0a0a0a'
+    const color = active?.private ? ''
       : theme?.frame ? theme.frame
       : /^#[0-9a-f]{6}$/i.test(active?.pageBg) ? active.pageBg : '';
     document.documentElement.style.setProperty('--page-bg', color);
     document.documentElement.style.setProperty('--strip-h', `${stripH()}px`);
-    // The settings sheet's card follows Surface style (S1.7).
-    document.getElementById('settingsSheet')?.setAttribute('data-surface',
-      snapshot?.surfaceStyle === 'neutral' ? 'neutral' : 'sunrise');
     paintBackdrop();
   }
 
@@ -388,7 +428,12 @@
       ? bandLayers.find(element => !element.hidden && element.style.backgroundColor) : null;
     const rgb = layer?.style.backgroundColor.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
     const fromLayer = rgb ? '#' + rgb.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('') : '';
-    const next = fromLayer || hex(color) || (darkScheme.matches ? '#0e0e0e' : '#ffffff');
+    const next = fromLayer || hex(color) || hex(getComputedStyle(hostRoot).getPropertyValue('--canvas').trim())
+      || (darkScheme.matches ? '#0e0e0e' : '#ffffff');
+    // Native glass takes its tone from the band behind it (setNativeGlass).
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(next.slice(i, i + 2), 16));
+    const tone = 0.299 * r + 0.587 * g + 0.114 * b < 128 ? 'dark' : 'light';
+    if (hostRoot.dataset.bandTone !== tone) hostRoot.dataset.bandTone = tone;
     if (next === bandColorSent) return;
     bandColorSent = next;
     request('bandColor', [next]).catch(() => {});
@@ -1002,14 +1047,18 @@
     const revision = selectionRevision, anchor = tabSelection.selectionAnchorId;
     const groupId = overlayMode === 'spaces' ? overlayPurpose?.newSpaceGroupId : null;
     const result = await request('spaceMoveTabs', [ids.map(nativeId), id, true, ...(groupId ? [groupId] : [])]);
+    // Name the Space before the refresh that shows its tabs leaving, so no
+    // reader sees a held Space without its name.
+    if (result.saved) {
+      list.meta.items[id] = { name: checked.name, ...spaceIdentity(list, identity), tabCount: result.tabCount };
+      list.meta.order.push(id);
+      await writeSpaces(list);
+    }
     await refresh();
     if (selectionRevision === revision) {
       if (result.ok) clearSelection(); else retainSelection(ids, anchor);
     }
     if (!result.saved) return { ...result, error: ({ refused: 'busy', 'prepare-failed': 'activation-failed' }[result.error] ?? result.error), ...(await spacesPayload()) };
-    list.meta.items[id] = { name: checked.name, ...spaceIdentity(list, identity), tabCount: result.tabCount };
-    list.meta.order.push(id);
-    await writeSpaces(list);
     return result.ok ? spaceResult({ workspaceId: id })
       : { ...result, ok: false, error: 'saved-not-moved', workspaceId: id, ...(await spacesPayload()) };
   }
@@ -1266,21 +1315,20 @@
         icon = document.createElement('img'); icon.alt = ''; icon.src = tab.favicon;
       } else {
         icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        icon.setAttribute('viewBox', '0 0 16 16'); icon.setAttribute('aria-hidden', 'true');
-        const circle = document.createElementNS(icon.namespaceURI, 'circle');
-        for (const [k,v] of Object.entries({cx:8,cy:8,r:6})) circle.setAttribute(k,v);
-        const path = document.createElementNS(icon.namespaceURI, 'path');
-        path.setAttribute('d', 'M2 8h12M8 2c1.7 1.6 2.5 3.6 2.5 6S9.7 12.4 8 14C6.3 12.4 5.5 10.4 5.5 8S6.3 3.6 8 2z');
-        icon.append(circle,path);
+        icon.setAttribute('viewBox', '0 0 16 16'); icon.setAttribute('data-hl', '16'); icon.setAttribute('aria-hidden', 'true');
+        // Hairline Icons (MIT License, Copyright (c) 2026 Hairline UI): globe.
+        for (const d of ['M1.6 8.25 A6.4 6.4 0 1 0 14.4 8.25 A6.4 6.4 0 1 0 1.6 8.25 Z', 'M8 1.85 C5.26 4.36 5.26 12.13 8 14.65 C10.73 12.13 10.73 4.36 8 1.85', 'M1.6 8.25 L14.4 8.25']) {
+          const path = document.createElementNS(icon.namespaceURI, 'path'); path.setAttribute('d', d); icon.append(path);
+        }
       }
       const label = document.createElement('span'); label.textContent = site;
       focus.append(icon, label); focus.hidden = active;
       focus.addEventListener('click', () => request('switchTab', [nativeId(tab.id)]).then(refresh).catch(e => notice(e.message)));
       const closeButton = document.createElement('button'); closeButton.className = 'split-corner-close';
       const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      closeIcon.setAttribute('viewBox', '0 0 16 16'); closeIcon.setAttribute('aria-hidden', 'true');
+      closeIcon.setAttribute('viewBox', '0 0 16 16'); closeIcon.setAttribute('data-hl', '16'); closeIcon.setAttribute('aria-hidden', 'true');
       const cross = document.createElementNS(closeIcon.namespaceURI, 'path');
-      cross.setAttribute('d', 'M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5');
+      cross.setAttribute('d', 'M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16');
       closeIcon.append(cross); closeButton.append(closeIcon);
       closeButton.setAttribute('aria-label', `Remove ${tab.title || site} from Split View`);
       closeButton.title = 'Remove from Split View';
@@ -1353,7 +1401,10 @@
   async function refreshNow() {
     const attempt = ++snapshotRefreshAttempt;
     try {
+      const previousActiveTabId = snapshot?.activeTabId ?? null;
       snapshot = await request('snapshot');
+      if (snapshot.visualTheme && hostRoot.dataset.visualTheme !== snapshot.visualTheme)
+        hostRoot.dataset.visualTheme = snapshot.visualTheme;
       // Back in front after a Space came forward elsewhere: closing the
       // Island hands focus to this window's page again.
       if (lastWindowActive === false && snapshot.windowActive === true) focusLeftWindow = false;
@@ -1426,11 +1477,14 @@
       }
       const enabled = snapshot.adblockEnabled;
       const health = snapshot.blockerHealth;
-      const blockerStatus = !enabled ? 'Blanc Blocker is not enabled'
-        : health === 'ready' ? 'Blanc Blocker is active'
-        : health === 'unavailable' ? 'Blanc Blocker needs attention; requests remain blocked'
-        : 'Blanc Blocker is starting; requests are held';
-      const t = (key, values) => strip.contentWindow?.blancI18n?.t(key, values) ?? blockerStatus;
+      const t = (key, values) => strip.contentWindow?.blancI18n?.t(key, values) ?? key;
+      // Shipping's wording for each state (src/main/shield-model.js), so the
+      // status reads in the interface language.
+      const provider = 'Blanc Blocker';
+      const blockerStatus = !enabled ? t('shield.provider.off')
+        : health === 'ready' ? t('shield.provider.active')
+        : health === 'unavailable' ? t('shield.provider.unavailable', { provider })
+        : t('shield.provider.starting', { provider });
       for (const tab of snapshot.tabs) {
         tab.connection = BlancShieldModel.connectionFor({ url: tab.committedUrl, isLoading: tab.isLoading });
         // Shipping's projection: the committed page's security state, which
@@ -1470,8 +1524,8 @@
         countLine: enabled && health !== 'ready' ? blockerStatus : shippingShield.countLine,
         controls: { active: 'blanc', choice: 'blanc', disabled: true, hidden: true,
           restartPending: false, ublockAvailable: false, canOpenUblock: false,
-          activeLabel: 'Active', detail: blockerStatus, availability: '',
-          scope: shieldTab.private ? 'Private window' : '' },
+          activeLabel: t('shield.active'), availability: '', scope: '',
+          detail: shieldTab.private && enabled && health === 'ready' ? t('shield.provider.privateProtects') : blockerStatus },
       } : null;
       tabSelection = BlancTabSelection.pruneSelection(tabSelection, selectionTabs());
       snapshot.selectedTabIds = [...tabSelection.selectedTabIds];
@@ -1510,7 +1564,11 @@
         emit('onTabsUpdated', snapshot);
         emit('onSplitLayout', currentSplitLayout());
       }
-      if (opened && overlayMode === 'capture' && !snapshot.capturePopover?.rows.length && !snapshot.displayShares?.length)
+      // As shipping's: an emptied list closes the capture popover, and so does
+      // a tab switch (its setActiveTab), a share row's Go included, without
+      // waiting for the page to take focus.
+      if (opened && overlayMode === 'capture' && ((!snapshot.capturePopover?.rows.length && !snapshot.displayShares?.length) ||
+          (previousActiveTabId !== null && snapshot.activeTabId !== previousActiveTabId)))
         await close(false);
       // A newer fully processed snapshot can retire only its own older timeout.
       // Preserve any later unrelated notice and wait while any snapshot is pending.
@@ -1595,13 +1653,25 @@
 
   function positionOverlay() {
     positionShield();
+    if (extensionsOpened) {
+      const panel = extensionsPanel.panel;
+      // The entire strip (including a vertical rail) is hidden for this surface.
+      const clearance = Math.max(panelSideClearance(), hostPlatform === 'win32' ? 150 / islandZoom :
+          hostPlatform === 'darwin' ? 92 / islandZoom : (windowButtons?.leading || 0) / islandZoom + 12);
+      const below = (innerWidth - panel.offsetWidth) / 2 < clearance;
+      panel.classList.toggle('below-controls', below);
+      if (below && windowButtons) {
+        const bottom = Math.max(0, ...windowButtons.buttons.map(b => b.y + b.height));
+        panel.style.setProperty('--extension-top', Math.ceil(bottom / islandZoom + 8) + 'px');
+      }
+    }
     if (windowButtons && opened && (overlayMode === 'panel' || overlayMode === 'palette')) {
       const root = overlay.contentDocument?.documentElement;
       const clearance = panelSideClearance();
       root?.style.setProperty('--panel-side-clear', clearance + 'px');
-      // The footer's tools need 197px plus 26px of panel padding and borders.
+      // The footer's tools need 208px plus 26px of panel padding and borders.
       // If caption clearance leaves less, put the card below the buttons.
-      const below = overlay.clientWidth - 2 * clearance < 223;
+      const below = overlay.clientWidth - 2 * clearance < 234;
       root?.toggleAttribute('data-linux-panel-below-controls', below);
       if (below) {
         const bottom = Math.max(0, ...windowButtons.buttons.map(b => b.y + b.height));
@@ -1625,9 +1695,18 @@
     const a = pill ? restingRect(pill, slot) : slot.getBoundingClientRect();
     // The palette scrim, and the group menu's transparent layer (a click
     // beside the menu closes it), own outside clicks across the viewport.
-    const b = (opened && (overlayMode === 'palette' || overlayMode === 'group-menu')) || (sheet.page && !opened)
+    const surface = (opened && (overlayMode === 'palette' || overlayMode === 'group-menu')) || (sheet.page && !opened)
       ? { x: 0, y: 0, width: innerWidth, height: innerHeight }
       : panel.getBoundingClientRect();
+    // A row's or tile's menu (adapter.js) can hang past the panel's edge, and
+    // the part outside it must take clicks and hover too (#1915).
+    const tabMenu = opened ? overlay.contentDocument?.querySelector('body > .prototype-tab-menu') : null;
+    const menuBox = tabMenu?.getBoundingClientRect();
+    const b = menuBox?.width ? (() => {
+      const x = Math.min(surface.x, menuBox.x), y = Math.min(surface.y, menuBox.y);
+      return { x, y, width: Math.max(surface.x + surface.width, menuBox.right) - x,
+        height: Math.max(surface.y + surface.height, menuBox.bottom) - y };
+    })() : surface;
     const overlayRect = opened ? overlay.getBoundingClientRect() : {x: 0, y: 0};
     const offsetY = opened && overlayMode !== 'palette' ? overlayRect.y : 0;
     const offsetX = opened && overlayMode !== 'palette' ? overlayRect.x : 0;
@@ -1652,6 +1731,18 @@
     if (menuNext !== menuButtonGeometry) {
       menuButtonGeometry = menuNext;
       request('menuButtonBounds', JSON.parse(menuNext)).catch(error => notice(error.message));
+    }
+    // Chromium's download popup opens under the downloads button
+    // (IslandPinnedActions); nothing while the button isn't showing, and
+    // Chromium places it as it would without a toolbar.
+    const downloadsButton = pillBox && pillBox.width > 0 ? strip.contentDocument.querySelector('.pill-download') : null;
+    const downloadsBox = downloadsButton?.getBoundingClientRect();
+    const downloadsNext = JSON.stringify(downloadsBox && !downloadsButton.hidden && downloadsBox.width > 0
+      ? [stripBox.x + downloadsBox.x, stripBox.y + downloadsBox.y, downloadsBox.width, downloadsBox.height].map(islandDip)
+      : [0, 0, 0, 0]);
+    if (downloadsNext !== downloadsGeometry) {
+      downloadsGeometry = downloadsNext;
+      request('downloadsButtonBounds', JSON.parse(downloadsNext)).catch(error => notice(error.message));
     }
     if (next !== geometry) {
       geometry = next;
@@ -1681,7 +1772,16 @@
     await refresh();
     if (epoch !== findShowEpoch) return;
     // The palette's scrim and the side list's group menu cover the window.
-    await request('height', [mode === 'palette' || mode === 'group-menu' ? 10000 : mode === 'shield' ? 648 : 640]);
+    const restingHeight = innerHeight;
+    const height = mode === 'palette' || mode === 'group-menu' ? 10000 : mode === 'shield' ? 648 : 640;
+    await request('height', [height]);
+    if (epoch !== findShowEpoch) return;
+    // The panel and palette measure the size they grow to as they open,
+    // against the overlay's viewport (max-height: 100vh - 24px), and the view
+    // grows a frame or more after the height request returns. Opened at once,
+    // the panel took the strip's 68px viewport for its target: only its width
+    // animated and its height jumped to full at the end (December 10, 2026).
+    if (mode === 'panel' || mode === 'palette') await viewGrown(height, restingHeight);
     if (epoch !== findShowEpoch) return;
     // Another surface replacing the side list's group menu closes it too.
     const replacedMenu = mode !== 'group-menu' ? groupMenuClosed() : null;
@@ -1715,6 +1815,16 @@
       overlay.contentWindow.focus();
       resolve();
     }));
+  }
+
+  /** Wait, a few frames at most, until the host view has grown from
+   * `before` toward `height`. A window shorter than `height` that is already
+   * at full height never grows, so the wait is capped. */
+  async function viewGrown(height, before, frames = 6) {
+    for (let i = 0; i < frames && innerHeight <= before && innerHeight < height; i++) {
+      // A backgrounded host can stop receiving frames; the timer keeps going.
+      await new Promise(resolve => { requestAnimationFrame(resolve); setTimeout(resolve, 32); });
+    }
   }
 
   // A backgrounded host can stop receiving animation frames. The timer also
@@ -1781,7 +1891,7 @@
     });
   }
 
-  async function close(focus = true, restoreTrigger = null) {
+  async function close(focus = true, restoreTrigger = null, retract = true) {
     // The window a Space came forward in keeps the focus (settleElsewhere).
     if (focusLeftWindow) focus = false;
     overlayDragging = false;
@@ -1790,12 +1900,16 @@
     await dismissPaneMenu();
     if (epoch !== findShowEpoch) return;
     const leaving = overlayMode;
-    overlayClosing = leaving === 'spaces' || leaving === 'glance' ? leaving : null;
+    // The panel and palette shrink back into the pill (overlay.js
+    // retractPanelIntoPill) while the overlay stays up for its 200 ms, as
+    // shipping's hideOverlay does; closing in one frame read as a cut.
+    const retracts = retract && (leaving === 'panel' || leaving === 'palette');
+    overlayClosing = leaving === 'spaces' || leaving === 'glance' || retracts ? leaving : null;
     tooltip.hidden = true;
     extensionsOpened = false;
     extensionsPanel.hide();
     strip.style.visibility = '';
-    emit('onOverlayHide', {});
+    emit('onOverlayHide', retracts ? { retract: true } : {});
     if (restoreTrigger) strip.contentWindow.focus();
     emit('onIslandState', { mode: null, trigger: groupMenuClosed(), restoreTrigger });
     opened = false;
@@ -1810,6 +1924,25 @@
     overlay.style.pointerEvents = 'none';
     if (!overlayClosing) overlay.hidden = true;
     if (focus && !restoreTrigger) await request('focusPage');
+    // A retracting panel or palette lingers only as pixels: the caller goes on
+    // at once (switching the tab it chose, focusing the page) and the overlay
+    // finishes hiding on its own, as shipping's hideOverlay does. Awaiting
+    // the retract here held every such action back by 200 ms.
+    if (retracts) {
+      // As shipping's hideOverlay does for a retract: the page takes clicks at
+      // once, and the pointer is sampled where it rests now, not after the
+      // panel has shrunk away.
+      reportGeometry();
+      await samplePointer(epoch);
+      settleClose(epoch, focus, restoreTrigger).catch(() => {});
+      return;
+    }
+    await settleClose(epoch, focus, restoreTrigger);
+  }
+
+  /** The rest of close(): after the exit's pixels are gone, hide the overlay,
+   * give the window back its resting height and sample the pointer. */
+  async function settleClose(epoch, focus, restoreTrigger) {
     if (overlayClosing) await new Promise(resolve => setTimeout(resolve, 200));
     if (epoch !== findShowEpoch) return;
     overlayClosing = null;
@@ -1824,9 +1957,13 @@
     else if (focus) await request('focusPage');
     if (epoch !== findShowEpoch) return;
     reportGeometry();
-    // The resting pointer is sampled where it is now, as shipping's
-    // hideOverlay does: still over the address it disarms hover-open instead
-    // of reopening, and anywhere off the Island (no point) it re-arms it.
+    await samplePointer(epoch);
+  }
+
+  /** The resting pointer is sampled where it is now, as shipping's
+   * hideOverlay does: still over the address it disarms hover-open instead
+   * of reopening, and anywhere off the Island (no point) it re-arms it. */
+  async function samplePointer(epoch) {
     const cursor = await request('sampleIslandCursor');
     if (epoch !== findShowEpoch) return;
     const stripBounds = strip.getBoundingClientRect();
@@ -1837,7 +1974,8 @@
   }
 
   const extensionsPanel = new window.BlancExtensions({
-    request, close, refreshGeometry: reportGeometry, back: () => show(),
+    request, close, refreshGeometry: reportGeometry, back: mode => show(undefined, mode),
+    i18n: () => strip.contentWindow.blancI18n,
   });
   async function showExtensions() {
     focusLeftWindow = false;
@@ -1846,6 +1984,7 @@
     invalidateFindShow();
     const epoch = findShowEpoch;
     if (extensionsOpened) return close();
+    const returnMode = opened && (overlayMode === 'panel' || overlayMode === 'palette') ? overlayMode : null;
     emit('onOverlayHide', {});
     emit('onIslandState', { mode: null, trigger: groupMenuClosed(), restoreTrigger: null });
     opened = false;
@@ -1857,18 +1996,25 @@
     overlay.hidden = true;
     extensionsOpened = true;
     strip.style.visibility = 'hidden';
-    await request('height', [640]);
+    const before = innerHeight;
+    await request('height', [680]);
     if (epoch !== findShowEpoch) return;
-    await extensionsPanel.show();
+    await viewGrown(680, before);
+    if (epoch !== findShowEpoch) return;
+    await extensionsPanel.show(returnMode);
     if (epoch !== findShowEpoch) return;
     reportGeometry();
   }
   document.addEventListener('pointerdown', event => {
-    if (extensionsOpened && !extensionsPanel.contextMenuOpen &&
+    if (extensionsOpened && !extensionsPanel.nativeDialogOpen &&
         !extensionsPanel.panel.contains(event.target)) close();
   });
   window.addEventListener('blur', () => {
-    setTimeout(() => { if (extensionsOpened && !extensionsPanel.contextMenuOpen && !document.hasFocus()) close(); }, 0);
+    if (!extensionsOpened || extensionsPanel.nativeDialogOpen) return;
+    const epoch = findShowEpoch;
+    setTimeout(() => {
+      if (epoch === findShowEpoch && extensionsOpened && !extensionsPanel.nativeDialogOpen && !document.hasFocus()) close();
+    }, 0);
   });
   setInterval(() => extensionsPanel.update(), 1000);
 
@@ -1880,6 +2026,7 @@
     setTimeout(() => {
       if (!opened || !overlayMode || overlayMode === 'find' || overlayMode === 'display-share' ||
           overlayDragging || overlayMenuOpen || document.hasFocus() || performance.now() - overlayShownAt < 400) return;
+      if (focusLossHolds) { focusLossPending = true; return; }
       close(false);
     }, 0);
   };
@@ -1903,6 +2050,15 @@
         overlayMenuOpen = false;
       }, true);
     }
+    // The tab menu opening, closing, moving or changing its list re-reports
+    // what the Island takes clicks on (reportGeometry adds the menu's area).
+    const menuChanges = new win.MutationObserver(() => reportGeometry());
+    new win.MutationObserver(() => {
+      menuChanges.disconnect();
+      const tabMenu = win.document.querySelector('body > .prototype-tab-menu');
+      if (tabMenu) menuChanges.observe(tabMenu, { attributes: true, attributeFilter: ['style'], childList: true });
+      reportGeometry();
+    }).observe(win.document.body, { childList: true });
   };
   overlay.addEventListener('load', watchOverlay);
   if (overlay.contentDocument?.readyState === 'complete') watchOverlay();
@@ -1944,7 +2100,7 @@
   // bottom; a pending prompt, an open panel or a sheet takes its place, and
   // it never takes focus.
   const protectedFrame = document.getElementById('protectedNotice');
-  let protectedKey = null;
+  let protectedKey = null, protectedPercent = null;
   function placeProtected() {
     const show = !!protectedKey && !prompts.size && !opened && !sheet.page && !extensionsOpened && !paneMenu &&
       innerHeight >= stripH() + 150;
@@ -1969,8 +2125,15 @@
   }
   function syncProtected() {
     const want = snapshot?.protectedMedia ?? null;
-    const key = want ? JSON.stringify(want) : null;
-    if (key === protectedKey) return;
+    // Keep the document and Cancel button in place as the byte count changes.
+    const key = want ? JSON.stringify({ ...want, install: want.install?.stage }) : null;
+    const percent = want?.install?.percent ?? null;
+    const progressChanged = protectedPercent !== percent;
+    protectedPercent = percent;
+    if (key === protectedKey) {
+      if (progressChanged) protectedFrame.contentWindow?.dispatchEvent(new Event('protected-progress'));
+      return;
+    }
     protectedKey = key;
     protectedHeight = 142;
     // Loaded afresh for each notice: the document asks protectedNoticeState
@@ -1979,7 +2142,8 @@
     syncPermission().catch(error => notice(error.message));
   }
   async function protectedNotice(action) {
-    const methods = { later: 'protectedMediaDismiss', open: 'protectedMediaOpen', always: 'protectedMediaAlways' };
+    const methods = { later: 'protectedMediaDismiss', open: 'protectedMediaOpen', always: 'protectedMediaAlways',
+      install: 'protectedMediaInstall', cancel: 'protectedMediaCancelInstall' };
     if (!Object.hasOwn(methods, action)) return false;
     const result = await request(methods[action]);
     await refreshNow();
@@ -2017,7 +2181,7 @@
   // window.bowserPages (pages/sheet-adapter.js) from Chromium's models.
   // Favorites left the sheet for a page in a tab of its own (F63; owner,
   // November 18, 2026): every way to it below opens or switches to that tab.
-  const SHEET_PAGES = ['history', 'downloads', 'tab-import', 'tab-handoff'];
+  const SHEET_PAGES = ['history', 'downloads', 'tab-import', 'tab-handoff', 'shortcuts'];
   async function openFavorites() {
     if (sheet.page) await hideSheet(false);
     await request('openFavorites');
@@ -2221,6 +2385,23 @@
     else hideSheet();
   }
   // shipping's tab preload's API for one sheet page, answered by native ops.
+  function shortcutRows() {
+    const t = strip.contentWindow.blancI18n.t;
+    const platform = /Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux';
+    const MAC = { ctrl: '⌃', alt: '⌥', shift: '⇧', meta: '⌘' };
+    const OTHER = { ctrl: t('key.ctrl'), alt: t('key.alt'), shift: t('key.shift') };
+    const spell = ({ mods, key }) => platform === 'mac'
+      ? ['ctrl', 'alt', 'shift', 'meta'].filter(m => mods.includes(m)).map(m => MAC[m]).join('') + key
+      : [...mods.map(m => OTHER[m]), key].join('+');
+    const rows = window.BlancShortcuts[platform].map(row => ({ category: t(row.category), label: t(row.label),
+      keys: row.keys.map(spell).join(' / ') }));
+    const island = t('shortcuts.island');
+    rows.push({ category: island, label: t('shortcuts.dismiss'), keys: t('key.escape') },
+      { category: island, label: t('shortcuts.submit'), keys: t('key.return') },
+      { category: island, label: t('shortcuts.backgroundLink'),
+        keys: t('key.click', { modifier: platform === 'mac' ? '⌘' : `${t('key.ctrl')}+` }) });
+    return rows;
+  }
   function sheetBridge(win, page) {
     const call = (method, args = []) => sheetCurrent(win, page) ? request(method, args)
       : Promise.reject(new Error('This page is no longer shown.'));
@@ -2253,6 +2434,13 @@
         return result;
       },
       cancel: async () => { await hideSheet(); return { ok: true }; },
+    } };
+    // ⌘/ and Help's Show All Shortcuts…: shipping's Keyboard Shortcuts page,
+    // its rows from the fork's own table (shortcuts-table.js, generated from
+    // shipping's), keys spelled as shipping's formatAccelerator spells them.
+    // No 1Password row: the fork leaves 1Password to its extension.
+    if (page === 'shortcuts') return { surface, shortcuts: {
+      list: async () => ({ rows: shortcutRows(), onePasswordAvailable: false }),
     } };
     if (page === 'tab-import') return { surface, tabImport: {
       sources: () => call('importSources'),
@@ -2310,6 +2498,11 @@
     };
     return null;
   }
+
+  // Blanc Canvas's page; it reads ?private=1 to keep nothing on disk.
+  const PAINT_PAGE = 'chrome://blanc-prototype/pages/paint.html';
+  function paintPageUrl(isPrivate) { return isPrivate ? `${PAINT_PAGE}?private=1` : PAINT_PAGE; }
+  function tabById(id) { return snapshot?.tabs?.find(tab => String(tab.id) === String(id)) ?? null; }
 
   // Native handlers take the integer SessionID; anything else fails their
   // "real tab ID" check instead of matching by accident.
@@ -2461,6 +2654,14 @@
         await refresh();
         return result;
       }
+      // Blanc Canvas (blanc://canvas/) opens the bundled creative studio. The
+      // page keeps nothing on disk in a private tab, so the private flag
+      // follows the tab, never what was typed.
+      if (/^blanc:\/\/canvas\/?(\?[^#\s]*)?$/i.test(String(value).trim())) {
+        const result = await typed('navigate', [String(nativeId(id)), paintPageUrl(tabById(id)?.private === true)]);
+        await refresh();
+        return result;
+      }
       const meaning = window.BlancAddressInput.interpret(value);
       // A hand-off goes to the browser as typed; it classifies the text again
       // and opens the app itself (V9). Nothing loads in the tab.
@@ -2486,6 +2687,20 @@
       // Electron names Favorites `bookmarks` internally; it opens in its
       // own tab. Utility pages open in the sheet; Extensions is Chromium's.
       if (name === 'bookmarks') return openFavorites();
+      if (name === 'paint') {
+        const wantPrivate = tabById(snapshot?.activeTabId)?.private === true;
+        const existing = snapshot?.tabs?.find(tab =>
+          tab.private === wantPrivate &&
+          typeof tab.url === 'string' &&
+          tab.url.startsWith(PAINT_PAGE));
+        if (existing) {
+          await request('switchTab', [nativeId(existing.id)]);
+        } else {
+          await request('createTab', [paintPageUrl(wantPrivate), wantPrivate]);
+        }
+        await refresh();
+        return;
+      }
       if (SHEET_PAGES.includes(name)) return showSheet(name, section);
       if (name !== 'extensions') throw new Error('Use Chromium’s native controls for this page in the prototype.');
       await request('createTab', ['chrome://extensions/']);
@@ -2712,6 +2927,9 @@
     removeFromSplit: async id => { await request('removeFromSplit', [nativeId(id)]); await refresh(); },
     previewSplitPair: (main, reference) => request('previewSplitPair', [nativeId(main), nativeId(reference)]),
     selectedTabsMenuState: ids => request('batchTabsMenuState', [ids.map(nativeId)]),
+    // The menu closed: a tab marked only as its target (prepareTabMenu) is
+    // unmarked, as shipping's native menu leaves no selection behind.
+    endTabMenu: () => { if (tabSelection.contextMenu) clearSelection(); },
     prepareTabMenu: async id => {
       await refresh();
       if (!snapshot?.tabs.some(tab => tab.id === id)) return false;
@@ -2962,6 +3180,10 @@
           return;
         }
       }
+      // The pointer leaving a hover-opened panel closes it at once: a retract
+      // would keep the overlay over the strip and swallow the press it was
+      // heading for (shipping's hideOverlay does the same).
+      if (reason === 'hover-leave') return close(true, null, false);
       return close(reason);
     },
     reportIslandRect: (rect) => { pillRect = rect; reportGeometry(); syncFloat(); },
@@ -3522,7 +3744,168 @@
       watchIslandZoom();
     }, { once: true });
   }
+  // Only the native Island can opt in. The strip also contains the docked
+  // rail, so opt its pill in individually. Never fan this out with the palette.
+  let stopGlass;
+  // In the Island's own window (macOS native glass) the band would cover the
+  // browser window's close, minimize and zoom buttons beneath it: native
+  // sends their rectangle in Island pixels, and the band leaves it open.
+  let glassButtons = [];
+  let refreshGlass = null;
+  function setNativeGlass(enabled) {
+    stopGlass?.();
+    const frames = [strip, floatPill, overlay];
+    const header = document.getElementById('headerBackdrop');
+    const extensions = document.getElementById('extensionsPanel');
+    const mark = node => {
+      if (!node) return;
+      if (enabled) node.dataset.nativeGlass = 'on';
+      else delete node.dataset.nativeGlass;
+      node.toggleAttribute('data-glass-solid', !enabled);
+      node.removeAttribute('data-glass-covered');
+    };
+    mark(hostRoot);
+
+    let stopWatching;
+    function bindFrames() {
+      stopWatching?.();
+      const pills = [strip, floatPill].map(frame => frame.contentDocument?.getElementById('islandPill'));
+      const { panel, popovers = [] } = overlay.contentWindow?.blancGlassSurfaces ?? {};
+      const cards = panel ? [panel, ...popovers] : [];
+      pills.forEach(mark);
+      if (cards.length) mark(overlay.contentDocument.documentElement);
+      const toned = [...pills, ...cards, extensions].filter(Boolean);
+      toned.forEach(node => node.removeAttribute('data-glass-dark'));
+      if (!enabled) return;
+
+      let raf = 0;
+      let last = '';
+      const moving = [strip, floatPill.contentDocument?.getElementById('chrome'), ...cards].filter(Boolean);
+      // A parent rAF can run BEFORE the overlay's morph step. Read once at
+      // layout, after all frames' rAF writes but before paint. Re-observing
+      // the root requests that read even for transform-only changes.
+      const sizes = new ResizeObserver(report);
+      const invalidate = () => sizes.observe(hostRoot);
+      const changes = new MutationObserver(records => {
+        // Covering the other copy of the pill, or toning it, is paint only.
+        // Observing our own write would request another resize pass.
+        if (records.some(record => !['data-glass-covered', 'data-glass-dark'].includes(record.attributeName))) invalidate();
+      });
+      function schedule() {
+        if (raf) return;
+        raf = requestAnimationFrame(() => { raf = 0; invalidate(); });
+      }
+      for (const node of [...frames, extensions, ...pills, ...cards].filter(Boolean)) {
+        sizes.observe(node, { box: 'border-box' });
+      }
+      for (const node of [hostRoot, ...frames, extensions, ...pills, ...cards,
+          overlay.contentDocument?.getElementById('panelAnchor'), overlay.contentDocument?.body,
+          ...frames.map(frame => frame.contentDocument?.documentElement),
+          strip.contentDocument?.getElementById('strip')].filter(Boolean)) {
+        changes.observe(node, { attributes: true });
+      }
+      darkScheme.addEventListener('change', schedule);
+      schedule();
+      refreshGlass = () => { last = ''; schedule(); };
+      stopWatching = () => {
+        refreshGlass = null;
+        cancelAnimationFrame(raf);
+        sizes.disconnect();
+        changes.disconnect();
+        darkScheme.removeEventListener('change', schedule);
+      };
+
+      function report() {
+        sizes.unobserve(hostRoot);
+        if (hostRoot.dataset.nativeGlass !== 'on') return;
+        const surfaces = [];
+        function add(node, frame) {
+          if (!node || (frame && !frame.checkVisibility({ visibilityProperty: true }))) return;
+          if (!node.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return;
+          const box = node.getBoundingClientRect();
+          const offset = frame?.getBoundingClientRect();
+          if (!box.width || !box.height || (offset &&
+              (box.bottom <= 0 || box.top >= offset.height || box.right <= 0 || box.left >= offset.width))) return;
+          const style = node.ownerDocument.defaultView.getComputedStyle(node);
+          // Computed lengths are unzoomed, so the zoomed pill's radius is
+          // multiplied back up, then by any swell. Spaces scales from .92,
+          // the panel interpolates its radius.
+          const scale = style.transform === 'none' ? 1 : new DOMMatrixReadOnly(style.transform).a;
+          const radius = Math.min(parseFloat(style.borderTopLeftRadius) * (node.currentCSSZoom || 1) * scale,
+            box.width / 2, box.height / 2);
+          // A closing panel fades as it shrinks; its glass must fade with
+          // it, or it lingers as an empty capsule. Whole surfaces send none.
+          const opacity = Math.round(parseFloat(style.opacity) * 100) / 100;
+          surfaces.push({ x: box.x + (offset?.x ?? 0), y: box.y + (offset?.y ?? 0),
+            width: box.width, height: box.height, radius, ...(opacity < 1 && { opacity }) });
+        }
+
+        // During both halves of the morph the panel replaces the pill. A
+        // transparent palette would otherwise reveal a second set of controls.
+        add(extensions);
+        add(panel, overlay);
+        const covered = surfaces.length > 0;
+        for (const [i, pill] of pills.entries()) {
+          pill?.toggleAttribute('data-glass-covered', covered);
+          if (!covered && (i || !hostRoot.hasAttribute('data-strip-covered'))) add(pill, frames[i]);
+        }
+        for (const card of popovers) add(card, overlay);
+        if (moving.some(node => node.getAnimations().some(a => a.playState === 'running'))) schedule();
+
+        const surface = getComputedStyle(hostRoot).getPropertyValue('--surface').trim();
+        const tint = /^#[0-9a-f]{6}$/i.test(surface) ? parseInt(surface.slice(1), 16) : -1;
+        // Glass follows the Mac's appearance; over a dark band in a light
+        // Island it would be a light gray capsule. Make the glass and the
+        // ink over it dark there (visual-themes.css [data-glass-dark]).
+        const islandDark = hostRoot.dataset.theme ? hostRoot.dataset.theme !== 'light' : !!darkScheme.matches;
+        const dark = !islandDark && hostRoot.dataset.bandTone === 'dark';
+        toned.forEach(node => node.toggleAttribute('data-glass-dark', dark));
+        const next = JSON.stringify([surfaces, tint, dark, innerWidth, stripH(), devicePixelRatio, glassButtons]);
+        if (last === next) return;
+        last = next;
+        header.style.setProperty('--glass-band', glassBandClip(surfaces));
+        request('glassSurfaces', [surfaces, tint, dark]).catch(error => notice(error.message));
+      }
+    }
+    frames.forEach(frame => frame.addEventListener('load', bindFrames));
+    bindFrames();
+    stopGlass = () => {
+      frames.forEach(frame => frame.removeEventListener('load', bindFrames));
+      stopWatching?.();
+      header.style.removeProperty('--glass-band');
+    };
+  }
+
+  // The window's opaque band (including its wallpaper copy) is between the
+  // glass and the controls. Cut through just the parts covered by glass.
+  function glassBandClip(surfaces) {
+    const h = stripH();
+    let path = `M0 0H${innerWidth}V${h}H0Z`;
+    // One circle under each window button, the size of its light, so the
+    // band (a page color or the Start Page's wallpaper) runs right up to it.
+    for (const { x, y, width, height } of glassButtons) {
+      const r = Math.min(width, height) / 2, cx = x + width / 2, cy = y + height / 2;
+      path += `M${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}Z`;
+    }
+    for (const { x, y, width, height, radius: r } of surfaces) {
+      if (y >= h || y + height <= 0) continue;
+      const right = x + width, bottom = y + height;
+      const arc = `A${r} ${r} 0 0 1 `;
+      path += `M${x + r} ${y}H${right - r}${arc}${right} ${y + r}V${bottom - r}${arc}${right - r} ${bottom}`;
+      path += `H${x + r}${arc}${x} ${bottom - r}V${y + r}${arc}${x + r} ${y}Z`;
+    }
+    return `path(evenodd, '${path}')`;
+  }
+
   window.blancPrototypeEvent = (kind, payload) => {
+    if (kind === 'extensionReloadPrompt') extensionsPanel.reloadPromptOpen = payload === true;
+    if (kind === 'nativeGlass' && hostPlatform === 'darwin') setNativeGlass(payload === true);
+    if (kind === 'glassWindowButtons' && hostPlatform === 'darwin') {
+      glassButtons = Array.isArray(payload) ? payload.slice(0, 3)
+        .filter(b => b && ['x', 'y', 'width', 'height'].every(k => Number.isFinite(b[k])))
+        .map(({ x, y, width, height }) => ({ x, y, width, height })) : [];
+      refreshGlass?.();
+    }
     if (hostPlatform === 'linux' && (kind === 'update-ready' || kind === 'update-refused') &&
         typeof payload === 'string' &&
         payload !== updateVersion) {
@@ -3867,7 +4250,7 @@
       await close();
       return true;
     },
-    escape: () => !overlayDragging && (opened || extensionsOpened) ? close() : undefined,
+    escape: () => extensionsOpened ? extensionsPanel.escape() : !overlayDragging && opened ? close() : undefined,
     // The utility sheet: its pages' bridge and links (pages/sheet-adapter.js),
     // native commands (History, Downloads, Favorites) and its state.
     sheetBridge, sheetLink, sheetEscape,
@@ -3879,6 +4262,7 @@
       const want = snapshot?.protectedMedia ?? null;
       return { visible: !protectedFrame.hidden, host: want?.host ?? null, mode: want?.mode ?? null,
         blancInstalled: want?.blancInstalled === true, playerInstalled: want?.playerInstalled === true,
+        installOffered: want?.installOffered === true, install: want?.install ? { ...want.install } : null,
         site: want?.site ?? null, alwaysOffered: want?.alwaysOffered === true, privateTab: want?.privateTab === true };
     },
     openSheet: (name, section) => showSheet(name, section),
@@ -4004,6 +4388,9 @@
     await request('spacePendingDone', [!!result.ok, result.detail ?? result.error ?? '', extra]);
     if (!result.ok) await request('previewPageCommand', ['closeWindow']);
   }
+  request('firstLaunchImport').then(show => {
+    if (show) return showSheet('settings', 'help');
+  }).catch(error => notice(error.message));
   openPendingSpace().catch(error => notice(error.message));
   // A handoff link that arrived before this window's host was up (N20).
   request('tabHandoffGet').then(data => { if (data?.state && data.state !== 'empty') return handoffSheet('show'); })

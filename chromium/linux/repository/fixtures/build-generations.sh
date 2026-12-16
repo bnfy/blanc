@@ -11,7 +11,7 @@ for n in 1 2 3; do
   version="158.0.8127.$n"
   for arch in amd64 arm64; do
     deb="$work/deb-$arch"
-    mkdir -p "$deb/DEBIAN" "$deb/usr/share/blanc-fixture" "$deb/usr/share/appdata"
+    mkdir -p "$deb/DEBIAN" "$deb/usr/share/blanc-fixture" "$deb/usr/share/metainfo"
     chmod 0755 "$deb/DEBIAN"
     cat > "$deb/DEBIAN/control" <<CONTROL
 Package: blanc-beta
@@ -24,7 +24,7 @@ Provides: blanc-browser-fixture
 CONTROL
     echo "$version" > "$deb/usr/share/blanc-fixture/version"
     # The runner's DEP-11 catalog comes from the package's own AppStream file.
-    cat > "$deb/usr/share/appdata/blanc-beta.appdata.xml" <<'APPDATA'
+    cat > "$deb/usr/share/metainfo/blanc-beta.metainfo.xml" <<'APPDATA'
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop">
   <id>blanc-beta.desktop</id>
@@ -41,10 +41,21 @@ APPDATA
   build_fixture_rpms "$version"
 done
 
+player="$work/deb-player"
+cp -R "$work/deb-amd64" "$player"
+chmod 0755 "$player/DEBIAN"  # cp -R under umask 077 leaves it 0700, which dpkg-deb refuses
+sed -i 's/blanc-beta/blanc-player/g; s/^Version:.*/Version: 1.56.0/' "$player/DEBIAN/control"
+metainfo="$player/usr/share/metainfo"
+sed 's/blanc-beta/blanc-player/g; s/Blanc Beta/Blanc Player/g' "$metainfo/blanc-beta.metainfo.xml" > "$metainfo/blanc-player.metainfo.xml"
+rm "$metainfo/blanc-beta.metainfo.xml"
+dpkg-deb --root-owner-group --build "$player" "$work/originals/blanc-player_1.56.0_amd64.deb"
+build_fixture_rpms 1.56.0 blanc-player
+
 for n in 2 3; do
   input="$work/input$n"
   mkdir "$input"
   for v in "$((n-1))" "$n"; do cp "$work/originals/"*".8127.$v-1"* "$input/"; done
+  if [[ $n == 3 ]]; then cp "$work/originals/"blanc-player* "$input/"; fi
   sums=$(cd "$input" && sha256sum -- *.deb *.rpm)
   "$work/linux/owner/repository-approve.command" "$input" "$work/approved$n" "$sums"
   "$work/linux/repository/build-metadata.sh" "$work/approved$n" "$work/unsigned$n"

@@ -393,6 +393,7 @@ From the desktop `DEFAULTS`:
 | `onePasswordAccount` | `""` | desktop-only account name/id, trimmed and capped at 200 characters; device-local, never synced (F38/D26) |
 | `migrationChecklistDismissed` | `false` | desktop-only boolean set when the moving-in checklist is hidden; device-local, never synced |
 | `patronCalloutDismissedAt` | `0` | desktop-only time (ms) the start page's Patron pill was last closed; it stays hidden for 90 days; device-local, never synced |
+| `blancmailPromoMinimized` | `false` | desktop-only boolean: the start page's Blancmail card is folded down to its small pill (minimizing it or following its Reserve link); it can't be closed; device-local, never synced |
 | `lastRunVersion` | `''` | desktop-only: the app version that last launched on this device, used to notice an update; device-local, never synced |
 | `whatsNewVersion` | `''` | desktop-only: the update whose start-page What's new pill is showing (`''` for none); cleared when the pill is opened or closed; device-local, never synced |
 | `whatsNewSince` | `0` | desktop-only time (ms) that update first launched; the pill shows for 7 days from it; device-local, never synced |
@@ -460,7 +461,7 @@ From the desktop `DEFAULTS`:
   on a light tile (Arc's graded gray for Spectrum, cream for Amber) that darkens in Dark. Older ids, including the monogram `gold`, are
   retired; any stale or hand-set retired id falls back to `sunrise`.
 - iPhone Settings → Appearance → App icon offers those five plus
-  `sunrise-amber-glass` (Sunrise Amber Glass, the iOS default),
+  `sunrise-amber-glass` (Sunrise Amber Glass),
   `sunrise-bronze` (Sunrise Bronze) and `sunrise-dawn` (Sunrise Dawn). All eight are
   Icon Composer packages, and iOS itself remembers the choice (D33).
 - Patron is optional support and unlocks nothing: Blanc Spaces (F41) is free

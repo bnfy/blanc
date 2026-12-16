@@ -381,6 +381,10 @@ const DEFAULTS = {
   // epoch; 0 = never). It stays hidden for 90 days (patron-callout.js).
   // Device-local, never Profile Synced.
   patronCalloutDismissedAt: 0,
+  // The start page's Blancmail card is folded down to its small pill. It can
+  // be minimized but not closed (owner, 2026-12-04). Device-local, never
+  // Profile Synced.
+  blancmailPromoMinimized: false,
   // The start page's What's new pill after an update (whats-new.js): the
   // version that last launched on this device, the update whose pill is
   // showing ('' for none), and when that update first launched (ms since the
@@ -572,6 +576,7 @@ function getSettings() {
   if (!Number.isFinite(data.patronCalloutDismissedAt) || data.patronCalloutDismissedAt < 0) {
     data.patronCalloutDismissedAt = DEFAULTS.patronCalloutDismissedAt;
   }
+  if (typeof data.blancmailPromoMinimized !== 'boolean') data.blancmailPromoMinimized = DEFAULTS.blancmailPromoMinimized;
   for (const key of ['lastRunVersion', 'whatsNewVersion', 'whatsNewPageVersion']) {
     if (typeof data[key] !== 'string' || (data[key] && !APP_VERSION_RE.test(data[key]))) data[key] = DEFAULTS[key];
   }
@@ -692,6 +697,7 @@ function sanitize(partial) {
   if (Number.isFinite(partial.patronCalloutDismissedAt) && partial.patronCalloutDismissedAt >= 0) {
     clean.patronCalloutDismissedAt = partial.patronCalloutDismissedAt;
   }
+  if (typeof partial.blancmailPromoMinimized === 'boolean') clean.blancmailPromoMinimized = partial.blancmailPromoMinimized;
   for (const key of ['lastRunVersion', 'whatsNewVersion', 'whatsNewPageVersion']) {
     if (typeof partial[key] === 'string' && (partial[key] === '' || APP_VERSION_RE.test(partial[key]))) clean[key] = partial[key];
   }

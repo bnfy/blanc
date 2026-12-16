@@ -28,10 +28,8 @@ permissions:
 
 jobs:
   changes:
-    # Decides whether this change can affect the desktop app. Pull requests that
-    # touch only website and documentation paths, and pull-request pushes that
-    # change only the Chromium fork, skip the Electron jobs below;
-    # every other change, every push to main and any failure here runs them all.
+    # Skip Electron on website-only PRs and pushes to main. Documentation
+    # PRs and verified fork-only updates also skip the desktop jobs.
     # Gated jobs use `if:` (not workflow `paths`), so a required check that is
     # skipped still reports, as "skipped", and never leaves the PR blocked.
     # The unit suite, lint and drift guards in `substrate` always run: unit tests
@@ -45,49 +43,32 @@ jobs:
       app: ${{ steps.classify.outputs.app }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event_name == 'pull_request'
         with:
-          fetch-depth: 2 # The PR merge commit and its base parent.
+          fetch-depth: 2 # Merge commit and base, or the two newest push commits.
       - id: classify
         name: Classify changed paths
         env:
+          BEFORE: ${{ github.event.before }}
           EVENT_NAME: ${{ github.event_name }}
           EVENT_ACTION: ${{ github.event.action }}
           AFTER: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.head_ref }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          app=true
           if [ "$(sh scripts/ci-fork-only-push.sh)" = true ]; then
-            # Only the Chromium fork changed since a head of this PR that
-            # these jobs passed on (scripts/ci-fork-only-push.sh).
-            app=false
+            echo "app=false" >> "$GITHUB_OUTPUT"
             echo "Fork-only push." >> "$GITHUB_STEP_SUMMARY"
-          elif [ "$GITHUB_EVENT_NAME" = pull_request ] && git rev-parse --verify -q HEAD^2 >/dev/null; then
-            # Old and new paths of every rename count, compared with the base.
-            git diff --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
-            app=false
-            [ -s "$RUNNER_TEMP/changed.txt" ] || app=true
-            while IFS= read -r f; do
-              case "$f" in
-                site/*|test/site/*|docs/*) ;;
-                # The download-counting Worker behind the website's /dl routes and
-                # the audit inventory's hashes of it: not in the app, and checked
-                # by the unit suite and drift guards in `substrate`, which always run.
-                cloudflare/ping-worker/*|security/audit-surface-inventory.json) ;;
-                # Packaged into app.asar and checked by the compliance gates.
-                THIRD-PARTY-NOTICES.md|ASSET-LICENSE.md) app=true; echo "app: $f" ;;
-                */*) app=true; echo "app: $f" ;;
-                *.md) ;;
-                *) app=true; echo "app: $f" ;;
-              esac
-            done < "$RUNNER_TEMP/changed.txt"
-          fi
-          echo "app=$app" >> "$GITHUB_OUTPUT"
-          if [ "$app" = true ]; then
-            echo "Desktop app jobs run for this change." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "Website and documentation only: desktop app jobs are skipped on purpose." >> "$GITHUB_STEP_SUMMARY"
+            bash scripts/ci-website-paths.sh --event >> "$GITHUB_OUTPUT"
+          fi
+      - name: Report desktop coverage
+        env:
+          APP: ${{ steps.classify.outputs.app }}
+        run: |
+          if [ "$APP" = false ]; then
+            echo "No desktop changes detected. Electron jobs skipped." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Desktop app jobs run for this change." >> "$GITHUB_STEP_SUMMARY"
           fi
 
   substrate:
@@ -97,8 +78,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Website claim guards verify evidence against immutable public tags.
+          # Keep tags and ancestry for release checks. 1.5 MiB includes the
+          # historical Horizon shield used in tests, deferring larger old assets.
           fetch-depth: 0
+          filter: blob:limit=1536k
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
@@ -157,7 +140,6 @@ jobs:
 
   oauth-compatibility:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     # A deterministic, two-origin OAuth fixture exercises the real Electron
     # popup/tab policies, trusted user activation, opener callback, Chrome
@@ -192,7 +174,6 @@ jobs:
 
   modified-link-clicks:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     # Electron can defer WebContents creation for Ctrl/Cmd-click and middle-click.
     # Exercise the native input path on both platforms reported in #468.
@@ -236,10 +217,18 @@ jobs:
       - name: Downloads save without asking (Windows)
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: npm run test:save-downloads:desktop
+      # The Island's finished-download button clears by itself, no click.
+      - name: Finished download button clears (Linux)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          bash scripts/ci-enable-linux-sandbox.sh
+          xvfb-run -a npm run test:download-button-clears:desktop
+      - name: Finished download button clears (Windows)
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: npm run test:download-button-clears:desktop
 
   tab-handoff:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     # Separate from deployment/signing: use the real local Workers runtime,
     # synthetic tab metadata, and an isolated Electron profile. No credentials.
@@ -278,7 +267,6 @@ jobs:
 
   workspace-regressions:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     strategy:
       fail-fast: false
@@ -320,10 +308,10 @@ jobs:
 
   shared-spaces:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
-    # Two real clients and hard restarts, obeying the real 10-GET/60-second
-    # window: 16 minutes in one job, so its scenarios are split across three.
+    # The two-client scenario waits for scheduled sync across several real
+    # 10-GET/60-second windows. Run it alone while the other two jobs split
+    # the remaining scenarios, so adding tests never queues them behind it.
     strategy:
       fail-fast: false
       matrix:
@@ -338,20 +326,26 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Shared Spaces window and consent acceptance
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           bash scripts/ci-apt-mirror.sh
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gnome-keyring dbus-x11 libsecret-1-0
           bash scripts/ci-enable-linux-sandbox.sh
-          dbus-run-session -- bash -c '
+          dbus-run-session -- bash <<'BASH'
             set -euo pipefail
             printf "%s\n" "blanc-ci-fixture" | gnome-keyring-daemon --unlock --components=secrets
-            BLANC_TEST_SECURE_STORAGE=1 XDG_CURRENT_DESKTOP=GNOME xvfb-run -a npx cucumber-js -c test/desktop/cucumber.mjs -p runnable --tags @F57 --shard ${{ matrix.shard }}/3
-          '
+            if [[ "$SHARD" == 3 ]]; then
+              selection=(--tags "@F57 and @two-clients")
+            else
+              selection=(--tags "@F57 and not @two-clients" --shard "$SHARD/2")
+            fi
+            BLANC_TEST_SECURE_STORAGE=1 XDG_CURRENT_DESKTOP=GNOME xvfb-run -a npx cucumber-js -c test/desktop/cucumber.mjs -p runnable "${selection[@]}"
+          BASH
 
   favorites-import:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     # F30 Favorites import from other browsers' profiles (F30-1 to F30-5),
     # through the real Favorites sheet and first-run setup. Each platform
@@ -383,7 +377,6 @@ jobs:
 
   quiet-tabs:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     # Linux and Windows: the nightly job already covers macOS, and the Linux
     # renderer-discard path only differs there (see renderer-discard.js).
     # The tab-view drawing smoke runs without Playwright, whose focus emulation
@@ -437,7 +430,6 @@ jobs:
 
   browser-shortcuts:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     strategy:
       fail-fast: false
@@ -493,6 +485,13 @@ jobs:
       - name: PDFs render with each blocker (Windows/macOS)
         if: ${{ !cancelled() && runner.os != 'Linux' }}
         run: npm run test:pdf-viewer:desktop
+      # #1638: a two-finger swipe at a page's edge goes Back or Forward.
+      - name: Swipe between pages (Linux)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: xvfb-run -a npm run test:swipe-navigation:desktop
+      - name: Swipe between pages (Windows/macOS)
+        if: ${{ !cancelled() && runner.os != 'Linux' }}
+        run: npm run test:swipe-navigation:desktop
       - name: Reader Mode lifecycle and pane routing (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: xvfb-run -a npm run test:reader:desktop

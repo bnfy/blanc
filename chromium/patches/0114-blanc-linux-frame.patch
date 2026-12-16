@@ -1,57 +1,9 @@
-Blanc Linux Island frame. Trace at the desktop pin:
-
-At Chromium 158.0.8127.2 an Island is a normal browser window. X11 and
-Wayland both use CreateBrowserFrameViewLinux. With the system theme and a
-toolkit NavButtonProvider it constructs BrowserFrameViewLinuxNative and
-BrowserFrameViewLayoutLinuxNative. Otherwise it constructs BrowserFrameViewLinux
-and BrowserFrameViewLayoutLinux. Both use OpaqueBrowserFrameView's buttons.
-SettingsProviderGtk reads GtkSettings' gtk-decoration-layout on startup and
-on notify (including outside GNOME). GtkUi sets WindowButtonOrderProvider's
-leading/trailing vectors and notifies the LinuxUi observers. The frame's
-OnWindowButtonOrderingChange copies the order into the layout and relays out
-the root. OpaqueBrowserFrameViewLayout::LayoutWindowControls places the
-visible buttons, substituting Restore when maximized. The native variant
-uses toolkit button images, margins and spacing. CalculateClientAreaBounds
-uses NonClientTopHeight, which includes title/icon height when a title is
-shown and otherwise retains the frame's top border and extra top thickness.
-InitWindowCaptionButton gives each button its own transparent layer, and
-FrameView::GetChildrenInZOrder places the client behind the frame children.
-The Island supplies the hidden tab strip's preferred height for button sizing
-and keeps the resize inset above the client.
-
-BrowserNativeWidgetAuraLinux::UseCustomFrame forces client decorations when
-Ozone has no server decoration support. Otherwise it honors the normal
-window's custom-frame preference. WaylandToplevelWindow requests kClientSide
-for a custom frame and kServerSide for a native frame, and ShouldUseNativeFrame
-requires the xdg decoration manager. Wayland therefore permits the overlay.
-On X11 the upstream default depends on the window manager. The Island defaults
-to a custom frame. Selecting "Use system title bar and borders" on a supporting
-desktop places the system title bar above the strip, and GetShowWindowTitleBar
-suppresses Chromium's controls.
-
-diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.h b/chrome/browser/ui/views/frame/browser_frame_view_linux.h
---- a/chrome/browser/ui/views/frame/browser_frame_view_linux.h
-+++ b/chrome/browser/ui/views/frame/browser_frame_view_linux.h
-@@ -32,6 +32,14 @@
-   ~BrowserFrameViewLinux() override;
- 
-   BrowserFrameViewLayoutLinux* layout() { return layout_; }
-+
-+#if BUILDFLAG(IS_LINUX)
-+  void Layout(PassKey) override;
-+  void OnDeviceScaleFactorChanged(float old_scale, float new_scale) override;
-+  bool IsTabStripVisible() const override;
-+  bool ShouldShowWindowTitle() const override;
-+  bool ShouldShowWindowIcon() const override;
-+#endif
- 
-   // BrowserFrameView:
-   gfx::Insets RestoredMirroredFrameBorderInsets() const override;
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc b/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
+index 5c6d0b5..4b2dc94 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
-@@ -5,6 +5,9 @@
- #include "chrome/browser/ui/views/frame/browser_frame_view_linux.h"
+@@ -8,6 +8,9 @@
+ #include <vector>
  
  #include "base/notreached.h"
 +#if BUILDFLAG(IS_LINUX)
@@ -60,7 +12,7 @@ diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc b/chrome/
  #include "chrome/browser/ui/views/chrome_layout_provider.h"
  #include "chrome/browser/ui/views/frame/browser_native_widget_aura_linux.h"
  #include "chrome/browser/ui/views/frame/browser_view.h"
-@@ -26,6 +29,12 @@
+@@ -29,6 +32,12 @@ namespace {
  // bottom resize borders.
  constexpr int kResizeTopBorderThickness = 4;
  
@@ -73,11 +25,10 @@ diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc b/chrome/
  }  // namespace
  
  BrowserFrameViewLinux::BrowserFrameViewLinux(
-@@ -41,6 +50,38 @@
- }
+@@ -45,6 +54,38 @@ BrowserFrameViewLinux::BrowserFrameViewLinux(
  
  BrowserFrameViewLinux::~BrowserFrameViewLinux() = default;
-+
+ 
 +#if BUILDFLAG(IS_LINUX)
 +void BrowserFrameViewLinux::Layout(PassKey) {
 +  LayoutSuperclass<OpaqueBrowserFrameView>(this);
@@ -109,16 +60,37 @@ diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc b/chrome/
 +         OpaqueBrowserFrameView::ShouldShowWindowIcon();
 +}
 +#endif  // BUILDFLAG(IS_LINUX)
- 
++
  gfx::Insets BrowserFrameViewLinux::RestoredMirroredFrameBorderInsets() const {
    return layout_->RestoredMirroredFrameBorderInsets();
+ }
+diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.h b/chrome/browser/ui/views/frame/browser_frame_view_linux.h
+index 382436b..5c267d1 100644
+--- a/chrome/browser/ui/views/frame/browser_frame_view_linux.h
++++ b/chrome/browser/ui/views/frame/browser_frame_view_linux.h
+@@ -33,6 +33,14 @@ class BrowserFrameViewLinux : public OpaqueBrowserFrameView,
+ 
+   BrowserFrameViewLayoutLinux* layout() { return layout_; }
+ 
++#if BUILDFLAG(IS_LINUX)
++  void Layout(PassKey) override;
++  void OnDeviceScaleFactorChanged(float old_scale, float new_scale) override;
++  bool IsTabStripVisible() const override;
++  bool ShouldShowWindowTitle() const override;
++  bool ShouldShowWindowIcon() const override;
++#endif
++
+   // BrowserFrameView:
+   gfx::Insets RestoredMirroredFrameBorderInsets() const override;
+   gfx::Insets GetInputInsets() const override;
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index 78456a4..a9035d0 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -903,6 +903,14 @@
-       exclusive_access_context_(
-           std::make_unique<ExclusiveAccessContextImpl>(*this)),
-       browser_(browser) {
+@@ -673,6 +673,14 @@ class BrowserView::PipExclusionObserverImpl
+ 
+ BrowserView::BrowserView(BrowserWindowInterface* browser)
+     : views::ClientView(nullptr, nullptr), browser_(browser) {
 +#if BUILDFLAG(IS_LINUX)
 +  if (blanc_prototype::IsIslandWindow(browser_)) {
 +    // X11's default depends on the window manager. Keep an explicit system
@@ -130,7 +102,7 @@ diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/v
    if (auto* manager = InitialWebUIWindowMetricsManager::From(browser_.get())) {
      manager->OnBrowserWindowCreated();
    }
-@@ -1273,6 +1281,13 @@
+@@ -1045,6 +1053,13 @@ ClientFrameElementInfo BrowserView::GetFrameElementInfo() const {
                  ->GetPreferredSize()
                  .height()
            : 0;
@@ -144,7 +116,7 @@ diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/v
    if (toolbar_ && ShouldDrawVerticalTabStrip()) {
      info.toolbar_minimum_height = toolbar_->GetMinimumSize().height();
    } else if (web_app_frame_toolbar_ && ShouldDrawWebAppFrameToolbar()) {
-@@ -4560,7 +4575,7 @@
+@@ -4446,7 +4461,7 @@ void BrowserView::GetAccessiblePanes(std::vector<views::View*>* panes) {
  bool BrowserView::ShouldDescendIntoChildForEventHandling(
      gfx::NativeView child,
      const gfx::Point& location) {
@@ -153,7 +125,7 @@ diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/v
    // Blanc: the Island's strip is web content. Its drag areas belong to the
    // window, as a web app's draggable regions do, so a press there starts a
    // window move instead of going to the strip.
-@@ -4568,6 +4583,13 @@
+@@ -4454,6 +4469,13 @@ bool BrowserView::ShouldDescendIntoChildForEventHandling(
      gfx::Point island_point(location);
      views::View::ConvertPointToTarget(GetWidget()->GetRootView(), this,
                                        &island_point);
@@ -167,7 +139,7 @@ diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/v
      if (blanc_prototype::IsCaption(this, island_point.x(), island_point.y()) &&
          !WidgetOwnedByAnchorContainsPoint(island_point)) {
        return false;
-@@ -4688,6 +4710,12 @@
+@@ -4574,6 +4596,12 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
    if (blanc_prototype::IsIslandWindow(browser_)) {
      gfx::Point local(point);
      views::View::ConvertPointToTarget(parent(), this, &local);

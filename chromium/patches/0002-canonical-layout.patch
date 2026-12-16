@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index d7092a1..d38d2bb 100644
+index f09acef..1f6449b 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1089,7 +1089,7 @@ source_set("core") {
+@@ -1087,7 +1087,7 @@ source_set("core") {
      ":startup_data",
      ":unexpire_flags",
      ":universal_web_contents_observers",
@@ -12,7 +12,7 @@ index d7092a1..d38d2bb 100644
      "//build/config/linux/dbus:buildflags",
      "//chrome/browser/accessibility",
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 65bd0f3..23b06ea 100644
+index 4185810..a9c5cbe 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
 @@ -3,10 +3,10 @@
@@ -31,7 +31,7 @@ index 65bd0f3..23b06ea 100644
  #include <algorithm>
  #include <iterator>
 diff --git a/chrome/browser/chrome_content_browser_client_receiver_bindings.cc b/chrome/browser/chrome_content_browser_client_receiver_bindings.cc
-index 16d998b..05ff712 100644
+index b65b3d1..73d1fae 100644
 --- a/chrome/browser/chrome_content_browser_client_receiver_bindings.cc
 +++ b/chrome/browser/chrome_content_browser_client_receiver_bindings.cc
 @@ -5,7 +5,7 @@
@@ -66,7 +66,7 @@ index 1bbd59e..a483f85 100644
  #include <stddef.h>
  
 diff --git a/chrome/browser/extensions/component_loader.cc b/chrome/browser/extensions/component_loader.cc
-index edc8673..8291b9d 100644
+index 9df1072..9be6f7e 100644
 --- a/chrome/browser/extensions/component_loader.cc
 +++ b/chrome/browser/extensions/component_loader.cc
 @@ -3,7 +3,7 @@
@@ -79,10 +79,10 @@ index edc8673..8291b9d 100644
  #include <optional>
  #include <string>
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 2896076..2b06974 100644
+index e13f38d..795ca23 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1715,7 +1715,7 @@ std::string GetCountry() {
+@@ -1825,7 +1825,7 @@ std::string GetCountry() {
  }
  
  void RegisterLocalState(PrefRegistrySimple* registry) {
@@ -91,7 +91,7 @@ index 2896076..2b06974 100644
    registry->RegisterStringPref("blanc.prototype.quiet_delay", "1h");
  #endif
    // Call outs to individual subsystems that register Local State (browser-wide)
-@@ -2052,20 +2052,20 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -2154,20 +2154,20 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
  void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
                            const std::string& locale) {
    TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");
@@ -118,7 +118,7 @@ index 2896076..2b06974 100644
  #endif
    // User prefs. Please keep this list alphabetized.
 diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/sessions/session_restore.cc
-index 14398b1..bb19f4c 100644
+index 6e4a334..b81f93f 100644
 --- a/chrome/browser/sessions/session_restore.cc
 +++ b/chrome/browser/sessions/session_restore.cc
 @@ -2,7 +2,7 @@
@@ -130,7 +130,7 @@ index 14398b1..bb19f4c 100644
  #include "chrome/browser/sessions/session_restore.h"
  
  #include <stddef.h>
-@@ -918,6 +918,11 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
+@@ -926,6 +926,11 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
            ShouldRestoreToExistingBrowser()) {
          // The first set of tabs is added to the existing browser.
          browser = browser_;
@@ -143,7 +143,7 @@ index 14398b1..bb19f4c 100644
  #if BUILDFLAG(IS_CHROMEOS)
          ash::BootTimesRecorder::Get()->AddLoginTimeMarker(
 diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
-index a20252b..65764fd 100644
+index e655b2a..0554013 100644
 --- a/chrome/browser/sessions/session_service_base.cc
 +++ b/chrome/browser/sessions/session_service_base.cc
 @@ -2,7 +2,7 @@
@@ -156,7 +156,7 @@ index a20252b..65764fd 100644
  
  #include <stddef.h>
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index b834d54..8e35ab0 100644
+index 76e4fcf..41cf9a2 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
 @@ -3,7 +3,7 @@
@@ -166,10 +166,10 @@ index b834d54..8e35ab0 100644
 -#include "chrome/browser/ui/blanc_prototype_ui.h"
 +#include "blanc/browser/ui/blanc_prototype_ui.h"
  
- #include <stddef.h>
- 
+ #include <algorithm>
+ #include <string>
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index 90e1027..7f4a5fb 100644
+index 2c9dd45..3945ca6 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
 @@ -3,7 +3,7 @@
@@ -182,7 +182,7 @@ index 90e1027..7f4a5fb 100644
  #include <algorithm>
  #include <cmath>
 diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
-index fc4000e..81712ff 100644
+index 2ccbd1d..e1ad384 100644
 --- a/chrome/browser/ui/browser_live_tab_context.cc
 +++ b/chrome/browser/ui/browser_live_tab_context.cc
 @@ -2,7 +2,7 @@
@@ -195,7 +195,7 @@ index fc4000e..81712ff 100644
  
  #include <algorithm>
 diff --git a/chrome/browser/ui/browser_tab_restorer.cc b/chrome/browser/ui/browser_tab_restorer.cc
-index 36f3027..f4b8cb8 100644
+index 2c54b94..a395a6e 100644
 --- a/chrome/browser/ui/browser_tab_restorer.cc
 +++ b/chrome/browser/ui/browser_tab_restorer.cc
 @@ -2,7 +2,7 @@
@@ -208,7 +208,7 @@ index 36f3027..f4b8cb8 100644
  #include "base/memory/raw_ptr.h"
  #include "base/metrics/user_metrics.h"
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-index db35f12..36d9e6c 100644
+index 3a3a298..bf8bc46 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 @@ -3,7 +3,7 @@
@@ -221,7 +221,7 @@ index db35f12..36d9e6c 100644
  #include "base/feature_list.h"
  #include "base/metrics/user_metrics.h"
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
-index bb30916..620de69 100644
+index e5e0a25..792701b 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
 @@ -3,7 +3,7 @@
@@ -234,7 +234,7 @@ index bb30916..620de69 100644
  #include <algorithm>
  #include <memory>
 diff --git a/chrome/browser/ui/views/frame/BUILD.gn b/chrome/browser/ui/views/frame/BUILD.gn
-index 8a2378b..01f69e7 100644
+index b694d6b..948bf80 100644
 --- a/chrome/browser/ui/views/frame/BUILD.gn
 +++ b/chrome/browser/ui/views/frame/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -245,7 +245,7 @@ index 8a2378b..01f69e7 100644
  import("//build/config/features.gni")
  import("//build/config/ozone.gni")
  import("//build/config/ui.gni")
-@@ -707,7 +708,7 @@ source_set("windows_icon_painter") {
+@@ -713,7 +714,7 @@ source_set("windows_icon_painter") {
  # into the browser view can depend on it without depending on :ui, which would
  # be circular for the many targets that :ui itself depends on.
  source_set("browser_view_header") {
@@ -254,7 +254,7 @@ index 8a2378b..01f69e7 100644
    public_deps = [
      ":browser_view_layout_params",
      ":browser_widget",
-@@ -750,7 +751,7 @@ source_set("browser_view_header") {
+@@ -756,7 +757,7 @@ source_set("browser_view_header") {
  }
  
  source_set("browser_view") {
@@ -263,14 +263,14 @@ index 8a2378b..01f69e7 100644
    public_deps = [ ":browser_view_header" ]
    deps = [
      "//chrome/browser/bookmarks",
-@@ -3342,3 +3343,5 @@ source_set("browser_widget_impl") {
+@@ -3442,3 +3443,5 @@ source_set("browser_widget_impl") {
      deps += [ "//media" ]
    }
  }
 +
 +blanc_ui("blanc_ui") {}
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_mac.mm b/chrome/browser/ui/views/frame/browser_frame_view_mac.mm
-index 58e13a0..749cbad 100644
+index 1295218..c96ccd7 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_mac.mm
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_mac.mm
 @@ -8,7 +8,7 @@
@@ -283,7 +283,7 @@ index 58e13a0..749cbad 100644
  #include "base/functional/bind.h"
  #include "base/i18n/rtl.h"
 diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-index 51d4099..54217cf 100644
+index 554c29a..5003947 100644
 --- a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
 +++ b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
 @@ -3,7 +3,7 @@
@@ -296,10 +296,10 @@ index 51d4099..54217cf 100644
  #include <array>
  
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index 97e70ef..69e4482 100644
+index a4ce884..982d3e8 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -83,7 +83,7 @@
+@@ -81,7 +81,7 @@
  #include "chrome/browser/ui/browser_active_state_manager/browser_active_state_manager.h"
  #include "chrome/browser/ui/browser_command_controller.h"
  #include "chrome/browser/ui/browser_commands.h"
@@ -309,7 +309,7 @@ index 97e70ef..69e4482 100644
  #include "chrome/browser/ui/browser_init_state.h"
  #include "chrome/browser/ui/browser_tabstrip.h"
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index 42454a3..37e0299 100644
+index 2fd80d9..295b8a2 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 @@ -3,7 +3,7 @@
@@ -322,7 +322,7 @@ index 42454a3..37e0299 100644
  #include <algorithm>
  #include <memory>
 diff --git a/chrome/browser/ui/views/frame/multi_contents_view.cc b/chrome/browser/ui/views/frame/multi_contents_view.cc
-index 92bfaa3..5ed452a 100644
+index fe67c04..044fa98 100644
 --- a/chrome/browser/ui/views/frame/multi_contents_view.cc
 +++ b/chrome/browser/ui/views/frame/multi_contents_view.cc
 @@ -3,7 +3,7 @@
@@ -335,7 +335,7 @@ index 92bfaa3..5ed452a 100644
  #include <algorithm>
  #include <cstdlib>
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 0e9c05c..490c1d9 100644
+index aa27691..169557d 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 @@ -4,7 +4,7 @@
@@ -348,7 +348,7 @@ index 0e9c05c..490c1d9 100644
  #include "build/android_buildflags.h"
  #include "build/branding_buildflags.h"
 diff --git a/chrome/renderer/BUILD.gn b/chrome/renderer/BUILD.gn
-index e391a04..53a2283 100644
+index baee3d9..339583c 100644
 --- a/chrome/renderer/BUILD.gn
 +++ b/chrome/renderer/BUILD.gn
 @@ -128,7 +128,7 @@ static_library("renderer") {
@@ -361,7 +361,7 @@ index e391a04..53a2283 100644
      "//build:chromeos_buildflags",
      "//chrome:resources",
 diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/chrome_content_renderer_client.cc
-index 0d09ecb..48eb205 100644
+index 0b20306..cfd9080 100644
 --- a/chrome/renderer/chrome_content_renderer_client.cc
 +++ b/chrome/renderer/chrome_content_renderer_client.cc
 @@ -3,7 +3,7 @@
@@ -373,7 +373,7 @@ index 0d09ecb..48eb205 100644
  #include "content/public/renderer/render_frame_observer.h"
  #include "third_party/blink/public/platform/browser_interface_broker_proxy.h"
  #include "third_party/blink/public/web/web_script_source.h"
-@@ -1491,8 +1491,8 @@ ChromeContentRendererClient::CreateSpeechRecognitionClient(
+@@ -1545,8 +1545,8 @@ ChromeContentRendererClient::CreateSpeechRecognitionClient(
  }
  #endif  // BUILDFLAG(ENABLE_SPEECH_SERVICE)
  
@@ -385,7 +385,7 @@ index 0d09ecb..48eb205 100644
  void ChromeContentRendererClient::RunScriptsAtDocumentStart(
      content::RenderFrame* render_frame) {
 diff --git a/chrome/utility/BUILD.gn b/chrome/utility/BUILD.gn
-index 03c2cb3..3c9f8db 100644
+index 31c043f..4861790 100644
 --- a/chrome/utility/BUILD.gn
 +++ b/chrome/utility/BUILD.gn
 @@ -30,7 +30,7 @@ static_library("utility") {
@@ -398,7 +398,7 @@ index 03c2cb3..3c9f8db 100644
      "//build:chromeos_buildflags",
      "//chrome:resources",
 diff --git a/chrome/utility/services.cc b/chrome/utility/services.cc
-index a0d7159..75ff34a 100644
+index 511c980..7401fdb 100644
 --- a/chrome/utility/services.cc
 +++ b/chrome/utility/services.cc
 @@ -3,7 +3,7 @@
@@ -411,7 +411,7 @@ index a0d7159..75ff34a 100644
  #include <memory>
  #include <utility>
 diff --git a/content/browser/loader/url_loader_factory_utils.cc b/content/browser/loader/url_loader_factory_utils.cc
-index 29ec227..2bb0aaa 100644
+index 94e7bfa..d401bd0 100644
 --- a/content/browser/loader/url_loader_factory_utils.cc
 +++ b/content/browser/loader/url_loader_factory_utils.cc
 @@ -3,7 +3,7 @@
@@ -424,7 +424,7 @@ index 29ec227..2bb0aaa 100644
  
  #include <variant>
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
-index 0e6242a..e799680 100644
+index b9500bd..0a6663a 100644
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
 @@ -3,7 +3,7 @@
@@ -437,7 +437,7 @@ index 0e6242a..e799680 100644
  #include <algorithm>
  #include <cstdint>
 diff --git a/content/browser/service_worker/service_worker_update_checker.cc b/content/browser/service_worker/service_worker_update_checker.cc
-index 5b7a701..db36f31 100644
+index 21d8e5d..46f3f6f 100644
 --- a/content/browser/service_worker/service_worker_update_checker.cc
 +++ b/content/browser/service_worker/service_worker_update_checker.cc
 @@ -3,7 +3,7 @@
@@ -450,7 +450,7 @@ index 5b7a701..db36f31 100644
  #include <algorithm>
  #include <utility>
 diff --git a/content/browser/websockets/websocket_connector_impl.cc b/content/browser/websockets/websocket_connector_impl.cc
-index fb32c40..0ef1f46 100644
+index f1f9391..4ff89f7 100644
 --- a/content/browser/websockets/websocket_connector_impl.cc
 +++ b/content/browser/websockets/websocket_connector_impl.cc
 @@ -3,7 +3,7 @@
@@ -463,10 +463,10 @@ index fb32c40..0ef1f46 100644
  #include <algorithm>
  
 diff --git a/content/public/browser/BUILD.gn b/content/public/browser/BUILD.gn
-index 09f6dbf..e357b4f 100644
+index fd4ef77..1682be3 100644
 --- a/content/public/browser/BUILD.gn
 +++ b/content/public/browser/BUILD.gn
-@@ -493,7 +493,7 @@ source_set("browser_sources") {
+@@ -492,7 +492,7 @@ source_set("browser_sources") {
      "visibility.h",
      "weak_document_ptr.cc",
      "weak_document_ptr.h",
@@ -489,7 +489,7 @@ index 9eab693..83e0527 100644
  #include <algorithm>
  #include <optional>
 diff --git a/extensions/browser/script_executor.cc b/extensions/browser/script_executor.cc
-index 7ace6df..048122d 100644
+index 2dcb2d7..6d69b3f 100644
 --- a/extensions/browser/script_executor.cc
 +++ b/extensions/browser/script_executor.cc
 @@ -3,7 +3,7 @@

@@ -109,9 +109,9 @@ test('build refuses inputs nobody reviewed', () => {
   assert.throws(() => gather(release, w.scan, w.src, w.options), /changed since the scan: Lib 4/);
   w.done();
   const v = world();
-  const swapped = {...extra, blancAssets: [{asset: 'inter-font', files: ['pages/caveat-latin.woff2']}]};
-  assert.throws(() => gather(release, v.scan, v.src, {...v.options, extra: swapped}), /not the reviewed inter-font file/);
-  fs.appendFileSync(path.join(v.root, 'chromium/blanc/island/pages/inter-latin.woff2'), 'x');
+  const swapped = {...extra, blancAssets: [{asset: 'jetbrains-mono-font', files: ['pages/roboto-flex-clock.woff2']}]};
+  assert.throws(() => gather(release, v.scan, v.src, {...v.options, extra: swapped}), /not the reviewed jetbrains-mono-font file/);
+  fs.appendFileSync(path.join(v.root, 'chromium/blanc/island/pages/allo-variable-latin.woff2'), 'x');
   assert.throws(() => gather(release, v.scan, v.src, v.options), /differs from the pinned asset manifest/);
   assert.throws(() => gather(release, {...v.scan, target: '//chrome:other'}, v.src, v.options), /scan target/);
   assert.throws(() => gather(release, {...v.scan, components: v.scan.components.slice(1)}, v.src, v.options), /Chromium itself/);
@@ -186,9 +186,12 @@ test('the beta notice is generated, current, and names only what the beta ships'
   const {makeNotice: make, blockerBundle, NOTICE} = await import('./fork-notice.mjs');
   const notice = fs.readFileSync(path.join(ROOT, NOTICE), 'utf8');
   assert.equal(notice, make(), 'run node chromium/release/fork-notice.mjs');
-  for (const name of ['Electron', '@1password', 'uBlock Origin', 'Dark Reader', 'electron-updater']) assert.ok(!notice.includes(name), name);
-  for (const name of ['@ghostery/adblocker 2.18.2', 'EasyList', 'EasyPrivacy', 'Inter Latin webfont', 'Kagi bangs', 'Lucide', 'Mozilla Public License'])
+  for (const name of ['Electron', '@1password', 'uBlock Origin', 'Dark Reader', 'electron-updater', 'Lucide']) assert.ok(!notice.includes(name), name);
+  for (const name of ['@ghostery/adblocker 2.18.2', 'EasyList', 'EasyPrivacy', 'Allo Latin variable webfont', 'Kagi bangs', 'Hairline Icons', 'Mozilla Public License'])
     assert.ok(notice.includes(name), name);
+  // chrome://extensions loads Allo from the Island; it embeds no font of its own.
+  assert.doesNotMatch(notice, /Caveat|Inter Latin webfont|Instrument Sans/);
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'chromium/blanc/browser/ui/blanc_extensions_branding.h'), 'utf8'), /font\/woff2|d09GMg/);
   const w = world();
   blockerBundle(w.root);
   fs.appendFileSync(path.join(w.root, 'chromium/blanc/third_party/blocker/licenses/tldts-experimental-LICENSE'), 'x');

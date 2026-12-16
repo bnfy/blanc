@@ -10,6 +10,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
 import {ASSET_NAME, packageNames} from '../linux/candidate.mjs';
+import {fileInfo} from '../linux/repository/files.mjs';
 import {planUpload, sha256} from '../linux/repository/plan-upload.mjs';
 import {CHROME_VERSION} from '../release/policy.mjs';
 import {assertEnrolledKey, hashFile, launchAppImage, seedInstallHome, seedSnapshot, sessionEnvironment} from './lib/linux-seed.mjs';
@@ -109,6 +110,18 @@ export async function stageMetadata(spec, approval, dir, read = readStaging) {
       files.push({path: (kind === 'rpm' ? rpmBase : pool) + '/' + name, sha256: matches[0].sha256});
     }
   }
+  if (approval.schema === 2) {
+    const {version, packages} = approval.player;
+    assert.equal(packages.length, 2, 'Expected both Player packages');
+    for (const [base, file] of [
+      ['deb/pool/main/b/blanc-player', 'blanc-player_' + version + '_amd64.deb'],
+      ['rpm/stable/x86_64', 'blanc-player-' + version + '.x86_64.rpm'],
+    ]) {
+      const row = packages.find(p => p.file === file);
+      assert.ok(row, 'Missing approved Player package ' + file);
+      files.push({path: base + '/' + file, sha256: row.sha256});
+    }
+  }
   files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   planUpload({schema: 1, digest: pointer.digest, files}, {target: 'staging', generation: spec.to, previous: pointer.previous});
   return pointer;
@@ -167,9 +180,10 @@ export function download(spec, dest, extra = []) {
 
 export function verifyPackage(file, approval) {
   const row = approval.packages.find(p => p.file === path.basename(file));
-  assert.ok(row && fs.lstatSync(file).isFile(), 'Missing approved package ' + file);
-  assert.equal(fs.statSync(file).size, row.size, 'Approved package size differs');
-  assert.equal(hashFile(file), row.sha256, 'Approved package digest differs');
+  assert.ok(row, 'Missing approved package ' + file);
+  const {size, sha256} = fileInfo(file);
+  assert.equal(size, row.size, 'Approved package size differs');
+  assert.equal(sha256, row.sha256, 'Approved package digest differs');
 }
 
 export function verifyApproval(spec, input, scratch, publicKey = key) {
@@ -210,18 +224,37 @@ function changeOneByte(file) {
 
 // The package manager only sees this case's directory and a fresh URL. Record
 // successful GETs so a cached result or a failure fetching another file cannot pass.
-async function serveFixture(root, use) {
-  const requests = new Set();
-  const server = http.createServer((req, res) => {
-    const file = path.resolve(root, '.' + req.url);
-    if (!file.startsWith(root + '/') || !fs.statSync(file, {throwIfNoEntry: false})?.isFile()) {
+export function fixtureHandler(root, requests) {
+  const files = new Map();
+  for (const entry of fs.readdirSync(root, {recursive: true, withFileTypes: true})) {
+    if (!entry.isFile()) continue;
+    const file = path.resolve(entry.parentPath, entry.name);
+    files.set('/' + path.relative(root, file).split(path.sep).join('/'), file);
+  }
+  return (req, res) => {
+    const file = files.get(req.url);
+    if (file === undefined) return res.writeHead(404).end();
+    let fd;
+    try { fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK); }
+    catch (error) {
+      if (error.code === 'ENOENT' || error.code === 'ELOOP') return res.writeHead(404).end();
+      throw error;
+    }
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile()) {
+      fs.closeSync(fd);
       res.writeHead(404).end(); return;
     }
     if (req.method === 'GET') requests.add(req.url);
-    res.writeHead(200, {'Content-Length': fs.statSync(file).size, 'Cache-Control': 'no-store'});
-    if (req.method === 'HEAD') res.end();
-    else fs.createReadStream(file).on('error', e => res.destroy(e)).pipe(res);
-  });
+    res.writeHead(200, {'Content-Length': stat.size, 'Cache-Control': 'no-store'});
+    if (req.method === 'HEAD') { fs.closeSync(fd); res.end(); }
+    else fs.createReadStream(file, {fd}).on('error', e => res.destroy(e)).pipe(res);
+  };
+}
+
+async function serveFixture(root, use) {
+  const requests = new Set();
+  const server = http.createServer(fixtureHandler(root, requests));
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   try { return await use('http://127.0.0.1:' + server.address().port, requests); }
@@ -443,8 +476,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     assert.equal(field('VERSION_ID'), {ubuntu: '24.04', debian: '12', fedora: '45'}[system]);
     const output = path.join(results, spec.report);
     if (mode === 'run') {
-      // The session below writes the report with 'wx'; refuse early here too.
-      assert.ok(!fs.existsSync(output), 'Refusing to reuse a completed report');
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-update-proof-'));
       try {
         // Package managers drop privileges for downloads. Let their helpers
@@ -458,8 +489,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
         sudo('rm', '-rf', '--', dir);
       }
     } else if (mode === 'session') {
-      const report = await proveUpdate(spec, nativeLeg(spec, input, results, scratch));
-      fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n', {flag: 'wx'});
+      const fd = fs.openSync(output, 'wx');
+      try {
+        const report = await proveUpdate(spec, nativeLeg(spec, input, results, scratch));
+        fs.writeFileSync(fd, JSON.stringify(report, null, 2) + '\n');
+      } catch (error) {
+        fs.unlinkSync(output);
+        throw error;
+      } finally { fs.closeSync(fd); }
     } else throw Error('Expected download, run or session');
   }
 }

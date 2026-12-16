@@ -10,8 +10,8 @@ final class StartAppearanceTests: XCTestCase {
 
     func testClockReadsTheIPhonesFirstRunClock() {
         let clock = StartAppearanceStore(directory: directory()).clock
-        XCTAssertEqual(clock["newtabClockFont"] as? String, "flex")
-        XCTAssertEqual(clock["newtabClockHeight"] as? Int, 300)
+        XCTAssertEqual(clock["newtabClockFont"] as? String, "allo")
+        XCTAssertEqual(clock["newtabClockHeight"] as? Int, 100)
         XCTAssertEqual(clock["newtabClockWeight"] as? Int, 450)
         // The iPhone keeps Liquid Glass (owner, 2026-11-15); Android is solid only.
         XCTAssertEqual(clock["newtabClockStyle"] as? String, "glass")
@@ -20,13 +20,13 @@ final class StartAppearanceTests: XCTestCase {
     func testClockWritesTheForksFieldsAndPersists() throws {
         let dir = directory()
         let store = StartAppearanceStore(directory: dir)
-        try store.writeClock(["newtabClockFont": "inter", "newtabClockWeight": 800, "newtabClockHeight": 200,
+        try store.writeClock(["newtabClockFont": "flex", "newtabClockWeight": 800, "newtabClockHeight": 200,
                               "newtabClockTone": 30, "newtabClockColor": "iris", "newtabClockStyle": "solid"])
         // Out of range, unknown or wrongly typed values are dropped, as the fork's SanitizeClockUpdate drops them.
         try store.writeClock(["newtabClockFont": "unknown", "newtabClockWeight": 1001, "newtabClockHeight": 99,
                               "newtabClockTone": -1, "newtabClockStyle": "chrome", "newtabClockColor": true, "other": "x"])
         let clock = StartAppearanceStore(directory: dir).clock
-        XCTAssertEqual(clock["newtabClockFont"] as? String, "inter")
+        XCTAssertEqual(clock["newtabClockFont"] as? String, "flex")
         XCTAssertEqual(clock["newtabClockWeight"] as? Int, 800)
         XCTAssertEqual(clock["newtabClockHeight"] as? Int, 200)
         XCTAssertEqual(clock["newtabClockTone"] as? Int, 30)
@@ -76,7 +76,7 @@ final class StartAppearanceTests: XCTestCase {
         let dir = directory()
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let saved: [String: Any] = ["newtabCustomWallpaper": true, "imageVersion": "v-1", "newtabWallpaperWash": 60,
-                                    "newtabClockFont": "inter"]
+                                    "newtabClockFont": "flex"]
         try JSONSerialization.data(withJSONObject: saved).write(to: dir.appendingPathComponent("start-appearance.json"))
         try Data([0xFF, 0xD8, 0xFF]).write(to: dir.appendingPathComponent("start-wallpaper.jpg"))
         let store = StartAppearanceStore(directory: dir)
@@ -91,7 +91,7 @@ final class StartAppearanceTests: XCTestCase {
         XCTAssertFalse(reopened.hasLegacyPhoto)
         XCTAssertNil(reopened.legacyPhotoVersion)
         // The clock stays with the store; the wallpaper keys went to the page.
-        XCTAssertEqual(reopened.clock["newtabClockFont"] as? String, "inter")
+        XCTAssertEqual(reopened.clock["newtabClockFont"] as? String, "flex")
         XCTAssertNil(reopened.values["newtabWallpaperWash"])
     }
 

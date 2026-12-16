@@ -58,9 +58,18 @@ function recordRendererCrash(surface, details = {}) {
   });
 }
 
+// uBlock Origin outages, from blocking-providers.js: what happened, never where.
+function recordBlockerEvent(event = {}) {
+  if (!started || quitting) return false;
+  return ensureLedger().recordBlocker(event);
+}
+
 function status() {
+  // Settings and the trust receipt count crashes; uBO outage records are not crashes.
   const events = ensureLedger().snapshot();
-  return { count: events.length, lastEventAt: events.at(-1)?.at ?? null };
+  const crashes = events.filter((event) => event.kind !== 'blocker');
+  // `stored` counts every record, so Settings can clear outage-only ledgers.
+  return { count: crashes.length, stored: events.length, lastEventAt: crashes.at(-1)?.at ?? null };
 }
 
 function clear() {
@@ -107,6 +116,7 @@ async function exportReport(parent, t) {
 module.exports = {
   clear,
   exportReport,
+  recordBlockerEvent,
   recordRendererCrash,
   report,
   resolveSessionRecovery,

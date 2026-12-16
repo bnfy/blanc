@@ -52,7 +52,7 @@ function betaBuild(t, {comment = false} = {}) {
   write(path.join(src, 'build/linux/debian_bullseye_amd64-sysroot', '.' + 'a'.repeat(64)), '');
   write(path.join(src, 'third_party/siso/cipd/siso'), '#!/bin/sh\necho "Build Succeeded: 1 steps"\n', 0o755);
   write(path.join(src, 'buildtools/linux64/gn'), '#!/bin/sh\necho chrome\necho chrome_sandbox\n', 0o755);
-  write(path.join(f.dir, 'blanc-assets/blocker/engine.js'), 'engine');
+  write(path.join(f.dir, 'blanc-assets/blocker-20261212/engine.js'), 'engine');
   f.command('dpkg-deb', 'case "$1" in -R) tar -xf "$2" -C "$3" ;; --fsys-tarfile) cat "$2" ;; *) exit 1 ;; esac');
   f.command('rpm', '[[ $1 == -qp ]]');
   if (process.platform === 'darwin') {

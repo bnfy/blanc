@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { skipReason, nightVerdict, nightlyArgs, gateError, NIGHTLY_NAME, NIGHTLY_OUT } from '../android/release/nightly-rules.mjs';
+import { skipReason, nightVerdict, nightlyArgs, gateError, gateArgs, uninstallArgs, NIGHTLY_NAME, NIGHTLY_OUT, NIGHTLY_SERIAL } from '../android/release/nightly-rules.mjs';
 import { buildLane } from './build.mjs';
 import { NAME } from '../android/release/versions.mjs';
 
@@ -20,13 +20,16 @@ test('the nightly yields to the desktop lane, a release and the clock', () => {
   assert.equal(skipReason({ startedAt: night }), null);
 });
 
-test('a night passes only with a built APK and a passing gate for that APK', () => {
-  const gate = { schema: 1, verdict: 'pass', apkSHA256: 'a'.repeat(64) };
-  assert.equal(nightVerdict({ buildOk: true, apkSHA256: 'a'.repeat(64), gate }), 'pass');
-  assert.equal(nightVerdict({ buildOk: false, apkSHA256: 'a'.repeat(64), gate }), 'fail');
-  assert.equal(nightVerdict({ buildOk: true, apkSHA256: 'b'.repeat(64), gate }), 'fail');
-  assert.equal(nightVerdict({ buildOk: true, apkSHA256: 'a'.repeat(64), gate: { ...gate, verdict: 'fail' } }), 'fail');
-  assert.equal(nightVerdict({ buildOk: true, apkSHA256: 'a'.repeat(64), gate: null }), 'fail');
+test('a night passes only with a built APK and bundle and a passing gate for both', () => {
+  const night = { buildOk: true, apkSHA256: 'a'.repeat(64), bundleSHA256: 'c'.repeat(64) };
+  const gate = { schema: 1, verdict: 'pass', apkSHA256: 'a'.repeat(64), bundleSHA256: 'c'.repeat(64) };
+  assert.equal(nightVerdict({ ...night, gate }), 'pass');
+  assert.equal(nightVerdict({ ...night, buildOk: false, gate }), 'fail');
+  assert.equal(nightVerdict({ ...night, apkSHA256: 'b'.repeat(64), gate }), 'fail');
+  assert.equal(nightVerdict({ ...night, bundleSHA256: 'b'.repeat(64), gate }), 'fail');
+  assert.equal(nightVerdict({ ...night, gate: { ...gate, bundleSHA256: undefined } }), 'fail');
+  assert.equal(nightVerdict({ ...night, gate: { ...gate, verdict: 'fail' } }), 'fail');
+  assert.equal(nightVerdict({ ...night, gate: null }), 'fail');
 });
 
 test('a gate that leaves no report says why in the night\'s record', () => {
@@ -52,9 +55,13 @@ test('nightly builds carry a name no release can have', () => {
   assert.match(nightlyArgs('is_official_build = true\n'), /android_override_version_name = "0\.0\.0-nightly"\n/);
 });
 
-test("the build guard takes the nightly's output and builds the APK there", () => {
+test("the build guard takes the nightly's output and builds the APK and its bundle there", () => {
   assert.equal(NIGHTLY_OUT, 'AndroidNightlyX64');
-  assert.deepEqual(buildLane(['--lane=android', `--out=${NIGHTLY_OUT}`]), { lane: 'android', out: NIGHTLY_OUT, target: 'chrome_public_apk' });
+  assert.deepEqual(buildLane(['--lane=android', `--out=${NIGHTLY_OUT}`]), { lane: 'android', out: NIGHTLY_OUT, target: 'chrome_public_apk', extraTargets: ['chrome_public_bundle'] });
+});
+test('the night gates its bundle too, so a split install is checked every night', () => {
+  assert.deepEqual(gateArgs('/c/chromium/tests/android/release-gate.sh', '/n/ChromePublic.apk', '/n/ChromePublic.aab', '/n/gate'),
+    ['/c/chromium/tests/android/release-gate.sh', '/n/ChromePublic.apk', '/n/gate', '--bundle', '/n/ChromePublic.aab']);
 });
 
 test('the nightly fetches the last applied commit when it was never on main', async () => {
@@ -75,4 +82,18 @@ test('the nightly fetches the last applied commit when it was never on main', as
     assert.equal(git(clone, 'cat-file', '-t', side), 'commit');
     ensureCommit(clone, side); // already there: no fetch, no error
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+});
+
+// A night's APK carries version code 1, and Android refuses to install it over a released beta
+// (INSTALL_FAILED_VERSION_DOWNGRADE), which failed every night from Nov 29, 2026: the night
+// removes Blanc from the gate's emulator first.
+test('the night removes the installed Blanc from the gate\'s emulator before the gate', () => {
+  assert.deepEqual(uninstallArgs('emulator-5556'), ['-s', 'emulator-5556', 'uninstall', 'me.bnfy.blanc']);
+  assert.throws(() => uninstallArgs('emulator-5556; rm -rf ~'), /serial/);
+});
+
+// Every release gate ran on emulator-5554 and passed; on emulator-5556 the same night's APK fails
+// 16 of 32 acceptance scenarios (Dec 3, 2026), so the night gates where releases do.
+test('the night gates on the emulator releases use', () => {
+  assert.equal(NIGHTLY_SERIAL, 'emulator-5554');
 });

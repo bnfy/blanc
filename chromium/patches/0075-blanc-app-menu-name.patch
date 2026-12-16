@@ -1,4 +1,5 @@
 diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
+index 5e507eb..16fd3ea 100644
 --- a/chrome/browser/ui/cocoa/main_menu_builder.mm
 +++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
 @@ -9,6 +9,8 @@
@@ -10,7 +11,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
  #include "build/branding_buildflags.h"
  #include "chrome/app/chrome_command_ids.h"
  #include "chrome/browser/browser_features.h"
-@@ -618,6 +620,17 @@
+@@ -618,6 +620,17 @@ NSMenu* BuildMainMenu(NSApplication* nsapp,
                        bool is_rtl) {
    AcceleratorsCocoa::CreateForPWA(is_pwa);
  
@@ -28,7 +29,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
    NSMenu* main_menu = [[NSMenu alloc] initWithTitle:@""];
    for (auto* builder : {
             &BuildAppMenu,
-@@ -631,7 +644,7 @@
+@@ -631,7 +644,7 @@ NSMenu* BuildMainMenu(NSApplication* nsapp,
             &BuildWindowMenu,
             &BuildHelpMenu,
         }) {

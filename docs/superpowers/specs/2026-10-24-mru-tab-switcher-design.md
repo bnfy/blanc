@@ -111,7 +111,7 @@ Nothing new leaves main: the card's payload is the same `{id, title, favicon, pr
 - Unit: `tab-switcher.js` order and stepping (splits as one entry, dead ids skipped, unseen tabs appended, Shift direction, close-while-open), the setting's sanitising, the shortcut table (PageDown no longer an alias).
 - Desktop: a scenario in `test/desktop/browser-shortcuts-smoke.mjs` (it runs on Windows and under xvfb on Linux and already drives Ctrl+Tab): open three tabs, activate them 1→2→3, press Ctrl+Tab twice with Ctrl held (`sendInputEvent` keyDown Control, keyDown Tab ×2, keyUp Control), assert the landing is tab 1; a single tap lands on 2; Esc cancels; the card never appears for a tap (overlay mode stays null). macOS lands the same through the acceptance suite's Playwright keyboard (`keyboard.down('Control')`).
 - **Synthetic input can't prove the release.** The spike showed the release being dropped on the native input path; `sendInputEvent` skips that path, so a green smoke scenario says nothing about it. The Linux job should drive the same scenario with real X11 events (`xdotool` under xvfb, as the spike did; one `apt-get install xdotool`), so a regression fails CI.
-- Manual before merge, per platform: a real keyboard, with the focus in a page input, in the ⌘L panel, in Settings, in DevTools, and with a native dialog open (the no-release case of §3.4).
+- Manual before merge, per platform: a real keyboard, with the focus in a page input, in the ⌘L panel, in Settings, in DevTools, and with a native dialog open (the no-release case of §3.4). Windows: done 2026-12-05 (§10).
 
 ## 9. Deliberately excluded
 
@@ -139,6 +139,18 @@ Nothing new leaves main: the card's payload is the same `{id, title, favicon, pr
    The harness, the raw reports for rows 2–5 (row 1's was overwritten during the spike) and the throwaway patch are in [`assets/2026-10-24-mru-tab-switcher/`](assets/2026-10-24-mru-tab-switcher/README.md).
 
    **Windows, 2026-10-28: done.** `browser-shortcuts-smoke.mjs` drives the whole scenario on the GitHub-hosted `windows-latest` runner with real input through the OS input queue (`test/desktop/support/native-keys-win.ps1`, `keybd_event`/`mouse_event`): tap, second tap, held double step landing on release, Ctrl+W closing the pick, and a click on a tile. With the press not consumed and `registerAccelerator: false`, as on Linux, every release arrived. One difference: Windows reserves Ctrl+Esc for the Start menu, so Esc never reaches Blanc while Ctrl is held. The Start menu takes focus, and the window's `blur` cancels the switch, so the effect is still a cancel. The smoke skips that step on Windows (#1202).
+
+   **Windows focus cases, 2026-12-05: done.** The manual check above, run on the public Blanc 1.55.1 (unpacked from the signed installer, its own `--user-data-dir`) in a Windows 11 ARM64 VM, with real `keybd_event` input from inside the guest. Four test pages on a loopback server reported their own `visibilityState` and `hasFocus()`, which gave the active tab without test hooks. Before each run, Ctrl+3, Ctrl+4 and Ctrl+5 set the order of use to tabs 4, 3, 2; a tap should land on 3, and Ctrl held through two Tabs should land on 2 at release.
+
+   | Focus | Tap | Held, two Tabs |
+   | --- | --- | --- |
+   | Page input (`activeElement` the input) | 3 | 2, on release |
+   | Ctrl+L panel | 3 | 2, on release (no card while the panel shows, as designed) |
+   | Settings sheet | 3 | 2, on release |
+   | DevTools, docked (page `hasFocus()` false) | stays on 4 | stays on 4 |
+   | Native dialog (`alert()`, class `#32770`) | stays on 4 | stays on 4 |
+
+   In DevTools and the native dialog, Ctrl+Tab never reaches Blanc, so no switch starts and no card is left waiting for a release that won't come. That is the safe outcome; from those two surfaces Ctrl+Tab simply doesn't change tabs.
 
    **macOS, 2026-10-28: code ready, not proven.** Ctrl+Tab is a native menu key equivalent there and `registerAccelerator` is Windows/Linux only, so one press can reach Blanc twice: as a surface's `before-input-event` and as the accelerator's `click` (`triggeredByAccelerator`). Chromium offers a Control key equivalent to the page first, so `installMacTabSwitchKeys` steps from the surface without consuming the press and leaves one pending accelerator click, which is dropped when it follows (pending clicks expire after a second). An accelerator click with nothing pending came from a surface without these listeners (DevTools, a native dialog), where no release would arrive, so it is a whole tap, as is a mouse click on the menu item. `native-keys-mac.swift` posts `CGEvent`s, but the self-hosted Mac runner lacks Accessibility permission (`AXIsProcessTrusted()` false), so macOS stays out of `recentOrderAvailable()` until the runner is granted it and the smoke passes there.
 

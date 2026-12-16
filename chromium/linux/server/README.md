@@ -5,6 +5,16 @@ Run setup as `blanc` on `blanc-android-build`, from its own clone of the repo,
 Windows work's. The Linux preview shares the Windows desktop lane's pinned
 source, amd64 sysroot, depot_tools and applied source map.
 
+The desktop night (`chromium/release/daily/desktop-nightly.mjs`, from the Mac
+Studio at 04:00) builds Linux too, since December 1, 2026: its bootstrap
+(`chromium/windows/server/nightly-bootstrap.sh … linux`) checks the night's
+commit out in `~/blanc-desktop` (detached, as the Windows night does) and runs
+`chromium/linux/server/nightly-build.mjs` there under the checkout lock, so
+every package it makes names the night's commit. It never touches
+`~/blanc-linux`, which stays the clone for hand builds such as
+`~/linux-beta-build.sh`. Leave the night's evidence folders
+(`~/blanc-evidence/linux/nightly-<stamp>`) to the night, which removes them.
+
 Both platforms apply Blanc's source into the one checkout, and the last apply
 wins. So apply from a commit that contains everything the Windows side last
 applied (`chromium/next`, or a branch merged with it); otherwise the next

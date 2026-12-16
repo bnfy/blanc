@@ -110,10 +110,10 @@ index 85e93a6..550893e 100644
                aria-roledescription="$i18n{subpageArrowRoleDescription}">
            </cr-icon-button>
 diff --git a/chrome/browser/resources/settings/settings_shared_lit.css b/chrome/browser/resources/settings/settings_shared_lit.css
-index 36657aa..09f2781 100644
+index c17c8be..bd7265e 100644
 --- a/chrome/browser/resources/settings/settings_shared_lit.css
 +++ b/chrome/browser/resources/settings/settings_shared_lit.css
-@@ -526,3 +526,11 @@ cr-button:active {
+@@ -559,3 +559,11 @@ cr-button:active {
    min-height: 0;
    padding-block-end: 14px;
  }

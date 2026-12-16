@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chrome_main_delegate.cc b/chrome/app/chrome_main_delegate.cc
-index 33a3b38..386d4a0 100644
+index ca52815..76f7a79 100644
 --- a/chrome/app/chrome_main_delegate.cc
 +++ b/chrome/app/chrome_main_delegate.cc
-@@ -93,6 +93,8 @@
+@@ -92,6 +92,8 @@
  #include "ui/base/resource/scoped_startup_resource_bundle.h"
  #include "ui/base/ui_base_switches.h"
  #include "ui/webui/buildflags.h"
@@ -11,7 +11,7 @@ index 33a3b38..386d4a0 100644
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS) || \
      BUILDFLAG(IS_MAC)
-@@ -1228,6 +1230,15 @@ std::optional<int> ChromeMainDelegate::BasicStartupComplete() {
+@@ -1268,6 +1270,15 @@ std::optional<int> ChromeMainDelegate::BasicStartupComplete() {
    }
  #endif  // !defined(BUILDING_CHROME_RENDERER)
  

@@ -39,12 +39,12 @@ const studioRecords = records => {
 const STUDIO_SSH = ['-i', path.join(os.homedir(), '.ssh/id_ed25519_macmini'), '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes',
   '-o', 'ConnectTimeout=15', 'anthonyjloria@Mac-Studio.local'];
 
-function gh(io, args, message) {
+export function gh(io, args, message) {
   const result = io.exec('gh', args);
   if (result.status !== 0) throw new Error(message);
   return result.stdout;
 }
-function tempFile(name, contents) {
+export function tempFile(name, contents) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-draft-hold-'));
   const file = path.join(dir, name);
   if (contents !== undefined) fs.writeFileSync(file, contents, {mode: 0o600});

@@ -905,6 +905,9 @@ function setupPages(hooks = {}) {
   handle('pages:start:migration-checklist-dismiss', 'newtab', () => hooks.startPage?.dismissMigrationChecklist?.() === true);
   // Patron upgrade pill: closing it snoozes it for 90 days (main owns the clock).
   handle('pages:start:patron-callout-dismiss', 'newtab', () => hooks.startPage?.dismissPatronCallout?.() === true);
+  // Blancmail card: it folds down to its pill and opens again; it can't be closed.
+  handle('pages:start:blancmail-promo-minimize', 'newtab', (minimized) =>
+    hooks.startPage?.setBlancmailPromoMinimized?.(minimized === true) === true);
   handle('pages:start:whats-new-dismiss', 'newtab', () => hooks.startPage?.dismissWhatsNew?.() === true);
 
   // Standalone games invoke from their exact top-level document.
@@ -915,6 +918,11 @@ function setupPages(hooks = {}) {
   // its recorded certificate failure (certificate spec §4.4).
   handleEvent('pages:error:continue-unsafe', ['error'], (event) =>
     hooks.errorPage?.continueUnsafe?.(event.sender) ?? { ok: false, error: 'no-certificate-error' });
+  // Argument-free like the above: main resolves this tab and its profile.
+  handleEvent('pages:error:blocking-restartable', ['error'], (event) =>
+    hooks.errorPage?.blockingRestartable?.(event.sender) ?? false);
+  handleEvent('pages:error:blocking-restart', ['error'], (event) =>
+    hooks.errorPage?.restartBlocking?.(event.sender) ?? false);
 
   // Shared with the first-day default-browser signal (default-browser-status.js).
   const defaultBrowserStatus = createDefaultBrowserStatus({ app, platform: process.platform, execFileSync });

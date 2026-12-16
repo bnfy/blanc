@@ -8,9 +8,10 @@ struct ContentView: View {
     @Namespace private var islandSpace
     @State private var askingPair: PairLinkRequest?
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     private var isPrivate: Bool { manager.activeTab?.isPrivate ?? false }
     /// A private tab uses the private (dark) look whatever the appearance setting.
-    private var style: BrowserStyle { BrowserStyle(scheme: isPrivate ? .dark : colorScheme) }
+    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: isPrivate) }
     @State private var showTabGrid = false
     /// Which way the page is going; a finger's moves go straight to the stage.
     @State private var gridPage = TabGridMotion.Page.full
@@ -157,7 +158,7 @@ struct ContentView: View {
             // Glance (F34): a tab floating over the current page.
             ZStack {
                 if showsGlance, let glance = manager.glanceTab {
-                    GlanceCard(manager: manager, tab: glance, style: BrowserStyle(scheme: glance.isPrivate ? .dark : colorScheme))
+                    GlanceCard(manager: manager, tab: glance, style: BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: glance.isPrivate))
                         .id(glance.id)
                         // Clear of the floating Island, which stays put while it's open.
                         .padding(islandAtTop ? .top : .bottom, islandBand)
@@ -203,6 +204,15 @@ struct ContentView: View {
 
     var body: some View {
         browser
+        #if DEBUG
+        // UI tests read the chosen theme here; release builds carry no probe.
+        .overlay(alignment: .topLeading) {
+            Color.clear.frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityIdentifier("debug.visualTheme")
+                .accessibilityValue(manager.settingsStore.visualTheme.rawValue)
+        }
+        #endif
         .sheet(item: Binding(get: { manager.spaceEditor }, set: { manager.spaceEditor = $0 })) { target in
             SpaceEditor(manager: manager, target: target)
         }
@@ -309,7 +319,7 @@ struct ContentView: View {
             .environment(\.colorScheme, islandScheme)
             // Dark glass alone reads mid-gray over a light page; a private
             // tab's Island is plainly dark.
-            .environment(\.islandGlassTint, isPrivate ? BrowserStyle.privateGlassTint : nil)
+            .environment(\.islandGlassTint, isPrivate ? BrowserStyle.privateGlassTint(visualTheme) : nil)
             .animation(.easeInOut(duration: 0.25), value: islandScheme)
     }
 
@@ -328,11 +338,11 @@ struct ContentView: View {
         reduceMotion ? .easeOut(duration: 0.2) : Self.swipeSpring
     }
 
-    private var islandStyle: BrowserStyle { BrowserStyle(scheme: islandScheme) }
+    private var islandStyle: BrowserStyle { BrowserStyle(scheme: islandScheme, visualTheme: visualTheme, isPrivate: isPrivate) }
 
     @ViewBuilder private var islandNotices: some View {
         if let sendNotice = manager.sendNotice {
-            Text(sendNotice).font(BrowserStyle.font(13))
+            Text(sendNotice).blancFont(13)
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .islandSurface(islandStyle, in: Capsule(), shadow: false)
                 .accessibilityAddTraits(.updatesFrequently)
@@ -384,7 +394,7 @@ struct ContentView: View {
     /// visible and usable beside it.
     private var spacesMenu: some View {
         ZStack(alignment: islandAtTop ? .top : .bottom) {
-            Color.black.opacity(0.001)
+            Color.clear.contentShape(Rectangle())
                 .ignoresSafeArea()
                 .onTapGesture { withAnimation(.snappy) { manager.isSpacesMenuPresented = false } }
                 .accessibilityHidden(true)
@@ -398,7 +408,7 @@ struct ContentView: View {
                 .padding(.horizontal, 16)
                 .centeredOnScreen(safeArea)
                 .padding(islandAtTop ? .top : .bottom, islandHeight - 4)
-                .transition(.move(edge: islandAtTop ? .top : .bottom).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity : .move(edge: islandAtTop ? .top : .bottom).combined(with: .opacity))
             Button("") { withAnimation(.snappy) { manager.isSpacesMenuPresented = false } }
                 .keyboardShortcut(.cancelAction)
                 .opacity(0)
@@ -471,7 +481,7 @@ struct ContentView: View {
                     // say why no page came.
                     if let failure = tab.loadFailure {
                         LoadFailureView(tab: tab, failure: failure,
-                                        style: BrowserStyle(scheme: tab.isPrivate ? .dark : colorScheme))
+                                        style: BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: tab.isPrivate))
                     } else if !tab.hasCommitted {
                         style.background.allowsHitTesting(false)
                     }
@@ -504,11 +514,13 @@ struct ContentView: View {
         let site = TabTitle.display(tab)
         return HStack(spacing: 6) {
             if !focused {
-                Text(site).font(BrowserStyle.font(12)).lineLimit(1).frame(maxWidth: 160, alignment: .leading)
+                Text(site).blancFont(12).lineLimit(1).frame(maxWidth: 160, alignment: .leading)
             }
             Button { withAnimation(.snappy) { manager.closeTab(tab.id) } } label: {
-                Image(systemName: "xmark").font(.system(size: 11, weight: .semibold))
-                    .frame(width: 28, height: 28).contentShape(Rectangle())
+                Image(icon: "xmark").font(.system(size: 11, weight: .semibold))
+                    .frame(width: 28, height: 28)
+                    // Drawn at 28, taken at 44.
+                    .contentShape(Rectangle().inset(by: -8))
                     .pointerHighlight(cornerRadius: 14)
             }
             .accessibilityLabel(SyncCopy.text("ios.tabs.close", ["title": site]))
@@ -567,12 +579,12 @@ struct ContentView: View {
     /// or its site's name on a plain card when it has none yet.
     private func neighborPage(_ tab: TabModel) -> some View {
         ZStack(alignment: .top) {
-            BrowserStyle(scheme: tab.isPrivate ? .dark : colorScheme).background
+            BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: tab.isPrivate).background
             if let picture = tab.thumbnail {
                 Image(uiImage: picture).resizable().aspectRatio(contentMode: .fit)
             } else {
                 Text(tab.currentURL.host() ?? tab.pageTitle)
-                    .font(BrowserStyle.font(17))
+                    .blancFont(17)
                     .frame(maxHeight: .infinity)
             }
         }
@@ -701,7 +713,7 @@ struct ContentView: View {
     /// A tab's last picture on a plain page, for a tab that isn't on the stage.
     private func stagePicture(_ tab: TabModel, size: CGSize) -> UIView {
         let view = UIView(frame: CGRect(origin: .zero, size: size))
-        view.backgroundColor = UIColor(BrowserStyle(scheme: tab.isPrivate ? .dark : colorScheme).background)
+        view.backgroundColor = UIColor(BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: tab.isPrivate).background)
         if let image = tab.pagePicture ?? tab.thumbnail, image.size.width > 0 {
             let picture = UIImageView(image: image)
             let height = size.width * image.size.height / image.size.width
@@ -760,6 +772,7 @@ struct ContentView: View {
         }
         withAnimation(.easeOut(duration: 0.15)) { islandGoneForGrid = true }
         showTabGrid = true
+        manager.tabGridOpened()
         UIAccessibility.post(notification: .screenChanged, argument: nil)
     }
 
@@ -884,7 +897,7 @@ struct ContentView: View {
             // The site in SemiBold, as Safari draws its address, so it holds
             // up over busy pages; the placeholder stays regular.
             Text(onStartPage ? SyncCopy.text("pill.placeholder") : displayDomain)
-                .font(BrowserStyle.font(15, semibold: !onStartPage))
+                .blancFont(15, semibold: !onStartPage)
                 .tracking(0.15)
                 .lineLimit(1)
                 .truncationMode(onStartPage ? .tail : .middle)
@@ -906,15 +919,17 @@ struct ContentView: View {
             ZStack {
                 if buttons.trailing == .stop {
                     Button { tab?.stop() } label: {
-                        Image(systemName: "xmark").frame(width: 44, height: Self.islandHeight).pointerHighlight()
+                        Image(icon: "stop.circle").frame(width: 44, height: Self.islandHeight).pointerHighlight()
                     }
                     .accessibilityLabel(SyncCopy.text("ios.island.stop"))
+                    .islandLargeContent(SyncCopy.text("ios.island.stop"), icon: "stop.circle")
                     .transition(.opacity)
                 } else {
                     Button { manager.createTab() } label: {
-                        Image(systemName: "plus").frame(width: 44, height: Self.islandHeight).pointerHighlight()
+                        Image(icon: "plus").frame(width: 44, height: Self.islandHeight).pointerHighlight()
                     }
                     .accessibilityLabel(SyncCopy.text("tab.new"))
+                    .islandLargeContent(SyncCopy.text("tab.new"), icon: "plus")
                     .transition(.opacity)
                 }
             }
@@ -922,6 +937,9 @@ struct ContentView: View {
         }
         .padding(.horizontal, 4)
         .font(.system(size: 15, weight: .semibold))
+        // The Island keeps its height at the largest text sizes, where the site's
+        // name stretched it; its buttons show large on a press and hold instead.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         // Not .plain: over Liquid Glass on iOS 26, plain buttons took no taps
         // at all, while the site's tap still worked; borderless ones do, and
         // draw in the row's ink all the same (CI and an iOS 26.5 simulator,
@@ -944,32 +962,35 @@ struct ContentView: View {
 
     private var reloadButton: some View {
         Button { manager.activeTab?.reload() } label: {
-            Image(systemName: "arrow.clockwise")
+            Image(icon: "arrow.clockwise")
                 .frame(width: 44, height: Self.islandHeight)
                 .pointerHighlight()
         }
         .accessibilityLabel(SyncCopy.text("ios.island.reload"))
+        .islandLargeContent(SyncCopy.text("ios.island.reload"), icon: "arrow.clockwise")
     }
 
     private var backButton: some View {
         let tab = manager.activeTab
         return Button { tab?.goBack() } label: {
-            Image(systemName: "chevron.left").frame(width: 44, height: Self.islandHeight)
+            Image(icon: "chevron.left").frame(width: 44, height: Self.islandHeight)
                 .opacity(tab?.canGoBack == true ? 1 : 0.35)
                 .pointerHighlight()
         }
         .disabled(tab?.canGoBack != true)
         .accessibilityLabel(SyncCopy.text("pill.back"))
+        .islandLargeContent(SyncCopy.text("pill.back"), icon: "chevron.left")
         .accessibilityIdentifier("pill.back")
     }
 
     /// Shown only while there's somewhere to go (`IslandLayout.buttons`).
     private var forwardButton: some View {
         Button { manager.activeTab?.goForward() } label: {
-            Image(systemName: "chevron.right").frame(width: 44, height: Self.islandHeight)
+            Image(icon: "chevron.right").frame(width: 44, height: Self.islandHeight)
                 .pointerHighlight()
         }
         .accessibilityLabel(SyncCopy.text("pill.forward"))
+        .islandLargeContent(SyncCopy.text("pill.forward"), icon: "chevron.right")
         .accessibilityIdentifier("pill.forward")
     }
 
@@ -985,17 +1006,24 @@ struct ContentView: View {
         IslandMarkButton(glyph: menuGlyph, tint: islandStyle.text,
                          accessibilityValue: isPrivate ? SyncCopy.text("tab.privateLabel") : nil,
                          menu: islandMenuElements)
-            .frame(width: 36, height: Self.islandHeight)
+            .frame(width: 44, height: Self.islandHeight)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { sunriseFrame = $0 }
     }
 
     /// The Sunrise menu's entries for the current page (`IslandMenu`).
     private func islandMenuElements() -> [UIMenuElement] {
         let tab = manager.activeTab
-        func action(_ key: String, _ symbol: String, state: UIMenuElement.State = .off, _ run: @escaping () -> Void) -> UIAction {
-            UIAction(title: SyncCopy.text(key), image: UIImage(systemName: symbol), state: state) { _ in run() }
+        func action(_ key: String, _ symbol: String, _ run: @escaping () -> Void) -> UIAction {
+            UIAction(title: SyncCopy.text(key), image: UIImage.icon(symbol)) { _ in run() }
         }
-        return IslandMenu.items(for: tab, manager: manager).compactMap { item -> UIMenuElement? in
+        // Reload, Share and Copy Link; Find, Reader and Page Zoom; and All Tabs,
+        // New Private Tab and Settings each share a row, as Safari's menu does: one per
+        // line, with All Tabs and Reader added, the menu outgrew a small
+        // iPhone and its last rows scrolled out of reach.
+        let rows: [[IslandMenuItem]] = [[.reload, .share, .copyLink], [.find, .reader(on: false), .reader(on: true), .pageZoom],
+                                        [.allTabs, .newPrivateTab, .settings]]
+        let items = IslandMenu.items(for: tab, manager: manager)
+        func element(_ item: IslandMenuItem) -> UIMenuElement? {
             switch item {
             case .closePrivateTab:
                 guard let tab else { return nil }
@@ -1005,18 +1033,26 @@ struct ContentView: View {
             case .customizeStartPage:
                 return action("newtab.customize.button", "slider.horizontal.3") { manager.customizeStartPage() }
             case .blocking(let on):
-                guard let tab else { return nil }
-                return action("shield.adBlocking", "shield", state: on ? .on : .off) { manager.setSiteProtection(tab, on: !on) }
+                // Worded by its state, like Save to Favorites: a checkmark on one row makes UIKit indent
+                // every row of the menu for a checkmark column (owner, December 13, 2026).
+                guard let tab, let site = AdblockExceptions.host(for: tab.currentURL) else { return nil }
+                return UIAction(title: SyncCopy.text(on ? "ios.island.allowAds" : "ios.island.blockAds", ["site": site]),
+                                image: UIImage.icon(on ? "shield.slash" : "shield")) { _ in
+                    manager.setSiteProtection(tab, on: !on)
+                }
             case .blockingSettings:
                 return action("shield.settings", "shield.slash") { manager.showSettings(.privacy) }
             case .favorite(let saved):
                 guard let tab else { return nil }
                 return action(saved ? "tabMenu.removeFavorite" : "tabMenu.saveFavorite", saved ? "heart.fill" : "heart") {
                     manager.toggleFavorite(tab)
+                    // Said, as Copy Link is: the menu closes with nothing on the page changed.
+                    Feedback.tap()
+                    manager.showNotice(SyncCopy.text(saved ? "ios.favorites.removed" : "ios.favorites.saved"))
                 }
             case .send:
                 guard let tab else { return nil }
-                return UIMenu(title: SyncCopy.text("tabMenu.sendToDevice"), image: UIImage(systemName: "paperplane"),
+                return UIMenu(title: SyncCopy.text("tabMenu.sendToDevice"), image: UIImage.icon("paperplane"),
                               children: manager.syncEngine.sendTargets.map { target in
                                   UIAction(title: target.name) { _ in manager.send(tab, to: target) }
                               })
@@ -1030,10 +1066,14 @@ struct ContentView: View {
                 // Stop while the page loads, as the Island's own button does.
                 guard let tab else { return nil }
                 return tab.isLoading
-                    ? action("ios.island.stop", "xmark") { tab.stop() }
+                    ? action("ios.island.stop", "stop.circle") { tab.stop() }
                     : action("menu.reload", "arrow.clockwise") { tab.reload() }
             case .find:
                 return action("menu.findInPage", "magnifyingglass") { manager.presentFind() }
+            case .reader(let on):
+                return UIAction(title: ReaderCopy.text(on ? "reader.exit" : "reader.enter"), image: UIImage.icon("doc.text")) { _ in
+                    manager.toggleReaderMode()
+                }
             case .requestSite(let mobile):
                 guard let tab else { return nil }
                 return action(mobile ? "ios.menu.requestMobileSite" : "ios.menu.requestDesktopSite",
@@ -1041,10 +1081,10 @@ struct ContentView: View {
             case .pageZoom:
                 // The menu stays open, so a size can be stepped to.
                 func zoom(_ key: String, _ symbol: String, _ step: Int) -> UIAction {
-                    UIAction(title: SyncCopy.text(key), image: UIImage(systemName: symbol),
+                    UIAction(title: SyncCopy.text(key), image: UIImage.icon(symbol),
                              attributes: .keepsMenuPresented) { _ in manager.zoomActive(step: step) }
                 }
-                return UIMenu(title: SyncCopy.text("ios.island.pageZoom"), image: UIImage(systemName: "textformat.size"),
+                return UIMenu(title: SyncCopy.text("ios.island.pageZoom"), image: UIImage.icon("textformat.size"),
                               children: [zoom("menu.zoomIn", "plus.magnifyingglass", 1),
                                          zoom("menu.zoomOut", "minus.magnifyingglass", -1),
                                          zoom("menu.actualSize", "1.magnifyingglass", 0)])
@@ -1054,7 +1094,7 @@ struct ContentView: View {
                     tab.setDesktopSite(!on)
                 }
             case .glance:
-                return UIMenu(title: SyncCopy.text("tabMenu.glance"), image: UIImage(systemName: "rectangle.on.rectangle"),
+                return UIMenu(title: SyncCopy.text("tabMenu.glance"), image: UIImage.icon("rectangle.on.rectangle"),
                               children: manager.glanceCandidates.map { other in
                                   UIAction(title: TabTitle.display(other)) { _ in manager.showInGlance(other.id) }
                               })
@@ -1062,16 +1102,27 @@ struct ContentView: View {
                 return action("menu.closeGlance", "xmark.rectangle") { manager.closeGlance() }
             case .newTab:
                 return action("tab.new", "plus") { manager.createTab() }
+            case .allTabs:
+                return action("ios.island.allTabs", "doc.on.doc") { openTabGrid() }
             case .newPrivateTab:
-                return UIMenu(options: .displayInline, children: [
-                    action("menu.newPrivateTab", "eye.slash") { manager.createTab(isPrivate: true) },
-                ])
+                return action("menu.newPrivateTab", "eye.slash") { manager.createTab(isPrivate: true) }
             case .settings:
-                return UIMenu(options: .displayInline, children: [
-                    action("menu.settings", "gearshape") { manager.showSettings() },
-                ])
+                return action("menu.settings", "gearshape") { manager.showSettings() }
             }
         }
+        var elements: [UIMenuElement] = []
+        var placed: [[IslandMenuItem]] = []
+        for item in items {
+            guard let row = rows.first(where: { $0.contains(item) }) else {
+                if let one = element(item) { elements.append(one) }
+                continue
+            }
+            guard !placed.contains(row) else { continue }
+            placed.append(row)
+            elements.append(UIMenu(options: .displayInline, preferredElementSize: .medium,
+                                   children: items.filter { row.contains($0) }.compactMap(element)))
+        }
+        return elements
     }
 
     private func share(_ url: URL) {
@@ -1189,5 +1240,13 @@ private extension View {
     /// changes nothing.
     func centeredOnScreen(_ insets: EdgeInsets) -> some View {
         offset(x: (insets.trailing - insets.leading) / 2)
+    }
+}
+
+private extension View {
+    /// The Island's buttons in the Large Content Viewer: their label and glyph,
+    /// shown large on a press and hold at the accessibility text sizes.
+    func islandLargeContent(_ label: String, icon: String) -> some View {
+        accessibilityShowsLargeContentViewer { Label(label, icon: icon) }
     }
 }

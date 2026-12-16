@@ -42,7 +42,7 @@ test('the strip scales the pill and itself together, keeping the default untouch
   assert.match(css, /#pillDomain \{[^}]*font-size: calc\(12\.5px \* var\(--island-text-scale, 1\) \/ var\(--pill-zoom\)\);/);
   assert.doesNotMatch(css.match(/:root \{[\s\S]*?\n\}/)[0], /--island-text-scale/);
   const size = (name) => css.match(new RegExp(`:root\\[data-island-size="${name}"\\] \\{([^}]*)\\}`))[1];
-  for (const [name, zoom, height, radius, strip] of [['large', '1.3', 50, 16, 76], ['extra-large', '1.45', 56, 18, 84]]) {
+  for (const [name, zoom, height, radius, strip] of [['large', '1.3', 50, 23, 76], ['extra-large', '1.45', 56, 26, 84]]) {
     const block = size(name);
     // Main's copy (island-size.js) matches what the strip draws.
     assert.deepEqual(ISLAND_SIZE_GEOMETRY[name], { zoom: Number(zoom), stripHeight: strip });

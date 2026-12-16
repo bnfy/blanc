@@ -1,5 +1,5 @@
 diff --git a/chrome/updater/BUILD.gn b/chrome/updater/BUILD.gn
-index de0c068..3d7defe 100644
+index e269a19..5b78867 100644
 --- a/chrome/updater/BUILD.gn
 +++ b/chrome/updater/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index de0c068..3d7defe 100644
  import("//build/config/chrome_build.gni")
  import("//build/config/python.gni")
  import("//build/config/sanitizers/sanitizers.gni")
-@@ -264,6 +265,12 @@ if (is_win || is_mac || is_linux) {
+@@ -263,6 +264,12 @@ if (is_win || is_mac || is_linux) {
  
      defines = []
  
@@ -24,10 +24,10 @@ index de0c068..3d7defe 100644
        sources += [
          "activity_impl_util_mac.cc",
 diff --git a/chrome/updater/configurator.cc b/chrome/updater/configurator.cc
-index 6d968f6..3f4009a 100644
+index cf674f6..816160d 100644
 --- a/chrome/updater/configurator.cc
 +++ b/chrome/updater/configurator.cc
-@@ -56,6 +56,11 @@
+@@ -55,6 +55,11 @@
  #include "base/win/win_util.h"
  #endif
  
@@ -39,7 +39,7 @@ index 6d968f6..3f4009a 100644
  namespace updater {
  
  Configurator::Configurator(scoped_refptr<UpdaterPrefs> prefs,
-@@ -293,6 +298,17 @@ base::TimeDelta Configurator::MinimumEventLoggingCooldown() const {
+@@ -288,6 +293,17 @@ base::TimeDelta Configurator::MinimumEventLoggingCooldown() const {
    return external_constants_->MinimumEventLoggingCooldown();
  }
  
@@ -58,7 +58,7 @@ index 6d968f6..3f4009a 100644
      const {
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 diff --git a/chrome/updater/configurator.h b/chrome/updater/configurator.h
-index cb46197..6fb7558 100644
+index 4f50132..0c0d9a6 100644
 --- a/chrome/updater/configurator.h
 +++ b/chrome/updater/configurator.h
 @@ -84,6 +84,7 @@ class Configurator : public update_client::Configurator {
@@ -193,13 +193,13 @@ index a7e3f10..e5cbb54 100644
    RequestSender(const RequestSender&) = delete;
    RequestSender& operator=(const RequestSender&) = delete;
 diff --git a/components/update_client/update_checker.cc b/components/update_client/update_checker.cc
-index 83d5c22..3d41234 100644
+index 3951b28..ea63401 100644
 --- a/components/update_client/update_checker.cc
 +++ b/components/update_client/update_checker.cc
-@@ -262,7 +262,8 @@ void UpdateCheckerImpl::CheckForUpdatesHelper(
+@@ -264,7 +264,8 @@ void UpdateCheckerImpl::CheckForUpdatesHelper(
        additional_attributes, updater_state_attributes, std::move(apps));
  
-   cancellation_->OnCancel(
+   cancellation_->OnCancel(base::IgnoreArgs<CancelMode>(
 -      base::MakeRefCounted<RequestSender>(config_->GetNetworkFetcherFactory())
 +      base::MakeRefCounted<RequestSender>(config_->GetNetworkFetcherFactory(),
 +                                          config_->GetCupKey())
@@ -207,10 +207,10 @@ index 83d5c22..3d41234 100644
                   BuildUpdateCheckExtraRequestHeaders(
                       config_->GetProdId(), config_->GetBrowserVersion(),
 diff --git a/components/update_client/update_client.cc b/components/update_client/update_client.cc
-index c5818f6..052199f 100644
+index 5fd1935..ccf16f8 100644
 --- a/components/update_client/update_client.cc
 +++ b/components/update_client/update_client.cc
-@@ -373,4 +373,9 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
+@@ -349,4 +349,9 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
    RegisterPersistedDataPrefs(registry);
  }
  

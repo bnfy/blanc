@@ -1,4 +1,4 @@
-// Renderer bodies ported verbatim from src/main/test-hook.js. Keep their
+// Renderer bodies based on src/main/test-hook.js, with an Allo audit. Keep
 // fields, delays, mutations and cleanup aligned with the shipping hooks.
 import {tabPage} from './core.mjs';
 import {shippingPageUrl} from '../lib/page-shim.mjs';
@@ -73,15 +73,10 @@ const renderer={
               selector,
               family: getComputedStyle(document.querySelector(selector)).fontFamily,
             })),
-            instrument: [...document.querySelectorAll('body, body *')]
-              .filter((element) => getComputedStyle(element).fontFamily.includes('Instrument Sans'))
-              .slice(0, 20)
-              .map((element) => element.id || element.className || element.tagName),
-            // Text that still falls back to Inter anywhere in its font stack
-            // (the game's labels never do since #1489); tile art is excluded.
-            interText: [...document.querySelectorAll('body, body *')]
+            alloLoaded: [...document.fonts].some(face => face.family === 'Allo' && face.status === 'loaded'),
+            retiredText: [...document.querySelectorAll('body, body *')]
               .filter((element) => !element.closest('.mj-face')
-                && /(^|,)\\s*"?Inter"?\\s*(,|$)/.test(getComputedStyle(element).fontFamily))
+                && /(^|,)\\s*"?(?:Inter|Instrument Sans|Caveat)"?\\s*(,|$)/.test(getComputedStyle(element).fontFamily))
               .slice(0, 20)
               .map((element) => element.id || element.className || element.tagName),
             // Tile faces are the shipped art since #931: SVG images, no glyphs.

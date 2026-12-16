@@ -1,5 +1,10 @@
 # Blanc Mail pages without Proton Mail, November 24, 2026
 
+**Superseded on December 4, 2026:** the owner committed to launching with
+Gmail and Proton Mail, and the Mail pages name Proton Mail again as a Mac
+account through Proton Mail Bridge (`website-mail-redesign-2026-12-04.md`).
+This record stays as the history of the November wording.
+
 The Mail pages stop naming Proton Mail as a supported provider. In the Mail
 repository, Proton accounts exist only in owner-only Debug builds:
 `native/scripts/release.sh` and `acceptance.sh` build with `--proton=off` and must

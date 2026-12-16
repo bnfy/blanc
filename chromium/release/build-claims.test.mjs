@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {promisify} from 'node:util';
-import {claimExact, claimProblem, claimsAtTip, ClaimTaken, nextBuild} from './build-claims.mjs';
+import {claimExact, claimProblem, claimsAtTip, ClaimTaken, nextBuild, nextRepositoryBuild} from './build-claims.mjs';
 import {ReleaseCheckError} from './policy.mjs';
 
 const file = 'chromium/release/build-reservations.json';
@@ -218,4 +218,22 @@ test('an interrupted git fetch stops before any claim is pushed', t => {
   assert.throws(() => claimExact({build: 905, sourceCommit: f.source, platforms: ['linux'], purpose: 'release'}, {...f.options, git: wrapper}),
     err => err instanceof ReleaseCheckError && /interrupted/.test(err.message));
   assert.equal(f.tip(), before);
+});
+
+test('a repository claim is exclusive even for another release of the same source', t => {
+  const f = fixture(t);
+  assert.equal(nextRepositoryBuild(905, f.options), 906);
+  const repository = entry(906, f.source, ['linux'], 'repository');
+  assert.equal(claimExact(entry(905, f.source), f.options).created, true);
+  assert.throws(() => claimExact({...repository, build: 905}, f.options), ClaimTaken);
+  assert.equal(claimExact(repository, f.options).created, true);
+  assert.equal(claimExact(repository, f.options).created, false);
+  const claims = claimsAtTip(f.options);
+  assert.equal(nextBuild({claims, ledgers: []}), 907);
+  assert.equal(nextRepositoryBuild(905, f.options), 907);
+  assert.ok(claimProblem(claims, {build: 906, sourceCommit: f.source, platform: 'linux'}));
+  for (const platform of ['linux', 'windows']) {
+    assert.throws(() => claimExact(entry(906, f.source, [platform]), f.options), ClaimTaken);
+  }
+  assert.throws(() => claimExact({...repository, platforms: ['windows']}, f.options), /Linux/);
 });

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "scope": "Blanc for Android 1.0.0 on Google Play's production track, on the website: the Download page's opening line and Android tab, the homepage's platform line, comparison cell and Android store button, the comparison page's Phones and tablets line, and blanc.day/android-beta, a short noindex page linking the store listing. The Betas panel's Android row is gone.",
+  "approvedOn": "2026-12-10",
+  "ownerDecisions": [
+    "Release Blanc for Android 1.0.0 to production before beta.10's seven-day soak ended (owner, December 9, 2026: \"Can we just move 1.0.0 to production now?\", then \"Yes, build it now\"). Google Play refuses a staged rollout for the first release on a track, so the owner chose a full release (December 10, 2026).",
+    "No further Android betas are planned once 1.0.0 is on Google Play (owner, December 9, 2026: \"Once we're live in Google Play, I don't plan to update the Android beta frequently or at all going forward\"), so the Betas panel's Android row leaves the Download page.",
+    "Update the website once Google approves 1.0.0 (owner, December 10, 2026: \"Yes, once approved\"). Claim nothing about what Blanc for Android does on these surfaces."
+  ],
+  "publicBaseline": "Blanc for Android 1.0.0 (versionCode 11, tag android-v1.0.0-11, from d47f327d8; chromium/android/release/ledger.json) was uploaded to Google Play's production track as a full release on December 10, 2026 (edit 00862076806678562842). By 8:45 a.m. EST that day Play Console showed the production track Active with latest release 1.0.0 in 178 countries and regions, and the public listing https://play.google.com/store/apps/details?id=me.bnfy.blanc showed 1.0.0's release notes (“Welcome to Blanc for Android 1.0. …”).",
+  "claims": [
+    {
+      "id": "a10-01",
+      "source": "site/src/pages/download.astro",
+      "exactWording": "Android 10 or later",
+      "verdict": "verified",
+      "rests": [
+        "aob-01"
+      ],
+      "evidence": "The Android tab's panel, under its only link, the Google Play listing. Android 10 is the minimum of the pinned Chromium 159's Chrome-public target that Blanc for Android follows (docs/superpowers/specs/2026-11-03-android-port-design.md, Minimum Android version), as in aob-01; 1.0.0 is the same lane and pin."
+    },
+    {
+      "id": "a10-02",
+      "source": "site/src/pages/index.astro",
+      "exactWording": "iPhone, iPad and Android",
+      "verdict": "verified",
+      "rests": [
+        "ipad103-001"
+      ],
+      "replaces": "aob-03",
+      "evidence": "The homepage comparison's Phone and tablet apps cell, now Yes. iPhone and iPad as in ipad103-001 (App Store); Android is 1.0.0 on Google Play's production track (publicBaseline)."
+    },
+    {
+      "id": "a10-03",
+      "source": "site/src/pages/index.astro",
+      "exactWording": "For macOS, Windows, Linux, iPhone, iPad and Android",
+      "verdict": "verified",
+      "rests": [
+        "ipad103-001"
+      ],
+      "replaces": "ipad103-002",
+      "evidence": "The homepage hero's platform line. Desktop and iPhone and iPad as in ipad103-002; Android is 1.0.0 on Google Play (publicBaseline). On an Android phone the hero also shows a Get it on Google Play button linking only the listing."
+    },
+    {
+      "id": "a10-04",
+      "source": "site/src/pages/android-beta.astro",
+      "exactWording": "Blanc for Android is on Google Play.",
+      "verdict": "verified",
+      "rests": [
+        "a10-01"
+      ],
+      "replaces": "aob-04",
+      "evidence": "The /android-beta page's sentence; its only link is the store listing. The page's meta description adds “It runs on Android 10 or later, and you install it from its Google Play listing.”, resting on a10-01."
+    },
+    {
+      "id": "a10-05",
+      "source": "site/src/pages/download.astro",
+      "exactWording": "Free for Mac, Windows, Linux, iPhone, iPad and Android.",
+      "verdict": "verified",
+      "rests": [
+        "dl-2026-11-14-01",
+        "a10-01"
+      ],
+      "replaces": "dl-2026-11-14-01",
+      "evidence": "The Download page's opening line. Mac, Windows, Linux, iPhone and iPad as in dl-2026-11-14-01; Android is 1.0.0 on Google Play, free (publicBaseline). On the iPhone and Android tabs the desktop version line (Blanc 1.56.0 · What’s new) is hidden, since that release doesn't apply to them."
+    }
+  ],
+  "labels": [
+    "Get it on Google Play",
+    "Blanc for Android",
+    "Blanc for Android on Google Play"
+  ],
+  "relatedClaims": {
+    "compare-1451-015": "docs/website-compare-claims-v1.56.0.json: the comparison page's Phones and tablets line now ends “Blanc for Android is on Google Play.”, with the androidOpenBeta evidence group updated for 1.0.0.",
+    "ipad103-002": "docs/website-ipad-1.0.3-claims.json: superseded by a10-03."
+  }
+}

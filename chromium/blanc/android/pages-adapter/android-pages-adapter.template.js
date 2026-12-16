@@ -98,4 +98,14 @@
     root.dataset.platform = 'ios';
     root.append(viewport(), stylesheet('ios-pages.css'));
   }
+  // The keyboard resizes the window, and the Favorites page closes its folder
+  // picker on any resize. Opening the picker focuses its new-folder field, so
+  // the keyboard that raises closed it at once and Move did nothing. A resize
+  // while the picker holds the focus is the keyboard's; the page never sees it.
+  if (host === 'bookmarks') {
+    window.addEventListener('resize', function (event) {
+      const active = document.activeElement;
+      if (active && active.closest && active.closest('.folder-picker')) event.stopImmediatePropagation();
+    }, true);
+  }
 })();

@@ -1,0 +1,40 @@
+<?xml version="1.0" ?>
+<!DOCTYPE translationbundle>
+<translationbundle lang="zu">
+<translation id="8144044507408815364">Ukuze usungule ukuxhumeka okuvikelekile, iwashi lakho lidinga ukusethwa ngokulungile. Lokhu yingenxa yokuthi izitifiketi ezisetshenziswa ngamawebhusayithi ukuzikhomba zivumeleke ngezikhathi ezithile kuphela. Njengoba iwashi ledivayisi yakho lingalungile, i-Blanc ayikwazi ukuqinisekisa lezi zitifiketi.</translation>
+<translation id="7159535524348136013">&lt;h4&gt;Isinyathelo 1: Ngena ngemvume kuphothali&lt;/h4&gt;
+    &lt;p&gt;Amanethiwekhi e-Wi-Fi endaweni efana namakhefi noma izikhumulo zezindiza adinga ukuthi ungene ngemvume. Ukuze ubone ikhasi lokungena ngemvume, vakashela ikhasi elisebenzisa &lt;code&gt;http://&lt;/code&gt;.&lt;/p&gt;
+    &lt;ol&gt;
+    &lt;li&gt;Iya kunoma iyiphi iwebhusayithi eqala ngokuthi &lt;code&gt;http://&lt;/code&gt;, njenge &lt;a href="http://example.com" target="_blank"&gt;http://example.com&lt;/a&gt;.&lt;/li&gt;
+    &lt;li&gt;Ekhasini lokungena ngemvume elivulayo, ngena ngemvume ukuze usebenzise i-inthanethi.&lt;/li&gt;
+    &lt;/ol&gt;
+    &lt;h4&gt;Isinyathelo 2: Vula ikhasi kumodi ye-Incognito (ikhompyutha kuphela)&lt;/h4&gt;
+    &lt;p&gt;Vula ikhasi olivakashelayo kuwindi le-Incognito.&lt;/p&gt;
+    &lt;p&gt;Uma ikhasi livula, isandiso se-Blanc asisebenzi kahle. Ukuze ulungise iphutha, vala isandiso.&lt;/p&gt;
+    &lt;h4&gt;Isinyathelo 3: Buyekeza isistimu yakho yokusebebza&lt;/h4&gt;
+    &lt;p&gt;Qiniseka ukuthi idivayisi yakho isesikhathini samanje.&lt;/p&gt;
+    &lt;h4&gt;Isinyathelo 4: Vala okwesikhashana i-antivirus yakho&lt;/h4&gt;
+    &lt;p&gt;Uzobona leli phutha uma unesofthiwe ye-antivirus enikezela nge-"HTTPS protection" noma i-"HTTPS scanning." I-antivirus igwema i-Blanc ekunikezeleni ngokuphepha.&lt;/p&gt;
+    &lt;p&gt;Ukuze ulungise inkinga, vala isofthiwe yakho ye-antivirus. Uma ikhasi lisebenza ngemuva kokuvala isofthiwe, vala isofthiwe uma ubona amasayithi aphephile.&lt;/p&gt;
+    &lt;p&gt;Khumbula ukubuya uvule uhlelo lwakho lwe-antivirus uma usuqedile.&lt;/p&gt;
+    &lt;h4&gt;Isinyathelo 5: Thola usizo olungeziwe&lt;/h4&gt;
+    &lt;p&gt;Uma usabona leli phutha, xhumana nomnikazi wewebhusayithi.&lt;/p&gt;</translation>
+<translation id="6709140504347798527">&lt;p&gt;Uzobona leli phutha uma unesofthiwe le-Superfish elivuliwe kwikhompyutha yakho ye-Windows.&lt;/p&gt;
+    &lt;p&gt;Landela lezi zinyathelo ukuze ukhubaze okwesikhashana isofthiwe ukuze ungene kuwebhu. Uzodinga amalungelo omlawuli.&lt;/p&gt;
+    &lt;ol&gt;
+    &lt;li&gt;Chofoza &lt;strong&gt;Qala&lt;/strong&gt;, bese useshe futhi ukhethe okuthi &lt;strong&gt;"Buka amasevisi endawo"&lt;/strong&gt;
+    &lt;li&gt;Khetha &lt;strong&gt;VisualDiscovery&lt;/strong&gt;
+    &lt;li&gt;Ngaphansi &lt;strong&gt;Uhlobo lokuqalisa&lt;/strong&gt;, khetha okuthi &lt;strong&gt;Khubaza&lt;/strong&gt;
+    &lt;li&gt;Ngaphansi &lt;strong&gt;Isimo sesevisi&lt;/strong&gt;, chofoza &lt;strong&gt;Misa&lt;/strong&gt;
+    &lt;li&gt;Chofoza &lt;strong&gt;Faka&lt;/strong&gt;, bese uchofoze &lt;strong&gt;KULUNGILE&lt;/strong&gt;
+    &lt;li&gt;Vakashela &lt;a href="https://support.google.com/chrome/answer/6098869"&gt;Isikhungo sosizo se-Blanc&lt;/a&gt; ukuze ufunde ukuthi uyisusa kanjani isofthwe kusuka kukhompyutha yakho
+    &lt;/ol&gt;</translation>
+<translation id="3723878031728873525">"Isofthiwe kukhompuyutha yakho imisa i-Blanc kusukela ekuxhumekeni ngokuphepha kuwebhu" (Amakhompyutha e-Windows kuphela)</translation>
+<translation id="1595750899109895817">Ngokuvamile uxhuma kumasayithi ngokuphephile, kodwa i-Blanc ayikwazanga ukuvikela uxhumo kulokhu. Umhlaseli kungenzeka ukuthi uzama ukulalela noma ukuguqula uxhumo lwakho lwenethiwekhi. <ph name="BEGIN_LEARN_MORE_LINK" />Funda kabanzi mayelana nalesi sixwayiso<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2478887852680052282">Ngokuvamile uxhumeka kuleli sayithi ngokuphephile, kodwa i-Blanc ayikwazanga ukusebenzisa ukuxhumeka okuvikelekile ngalesi sikhathi. Umhlaseli kungenzeka ukuthi uzama ukulalela noma ukuguqula uxhumo lwakho lwenethiwekhi. <ph name="BEGIN_LEARN_MORE_LINK" />Funda kabanzi mayelana nalesi sixwayiso<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2566950978803784372">Le nkinga yenzeka ngenxa yesitifiketi noma othile ufake kudivayisi yakho. Isitifiketi saziwa ngokusetshenziswa ukwengamela amanethiwekhi e-intercept, futhi asithembekile ku-Blanc. Ngenkathi ezinye izimo zokufinyelela zokwengamela zikhona, njengasesikoleni noma inethiwekhi yenkampani, i-Blanc ifuna ukuqinisekisa ukuthi uyaqaphela ukuthi lokhu kuyenzeka, ngisho noma ungeke ukwazi ukukumisa. Ukwengamela kungenzeka kunoma isiphi isiphequluli noma uhlelo lokusebenza olufinyelela iwebhu.</translation>
+<translation id="4188578826354286045">Uhlelo lokusebenza lumisa i-Blanc ekuxhumeni ngokuphephile kuleli sayithi</translation>
+<translation id="1276041929512448348"><ph name="BEGIN_ENHANCED_PROTECTION_LINK" />Vula ukuvikela okuthuthukisiwe<ph name="END_ENHANCED_PROTECTION_LINK" /> ukuze uthole izinga eliphakeme lokuvikeleka kwe-Blanc</translation>
+<translation id="5020743091607744527">Awukwazi ukuvakashela i-<ph name="SITE" /> khona manje ngoba iwebhusayithi ithumele ukuqinisekiswa okugaqagaqa i-Blanc engakwazi ukubucubungula. Amaphutha wenethiwekhi nokuhlaselwa kuvamise ukuba ngokwesikhashana, ngakho-ke leli khasi lizosebenza ngemuva kwesikhathi.</translation>
+<translation id="1182193403952659309">I-<ph name="SITE" /> ngokuvamile isebenzisa ukubethela ukuvikela ulwazi lwakho. Uma i-Blanc izame ukuxhuma ku-<ph name="SITE" /> ngalesi sikhathi, iwebhusayithi ithumele emuva imininingwane engavamile nengalungile. Lokhu kungenzeka uma umhlaseli ezama ukuzenza i-<ph name="SITE" />, noma isikrini sokungena se-Wi-Fi siphazamise uxhumo. Ulwazi lwakho lusaphephile ngoba i-Blanc imise uxhumo ngaphambi kokuthi idatha ishintshwe.</translation>
+</translationbundle>

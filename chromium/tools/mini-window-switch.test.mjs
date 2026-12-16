@@ -1,8 +1,6 @@
 // Mini window: switch to tabs and Spaces (#1734 part 2, shipping bnfy/blanc#1791).
-// The fork's Spaces menu pin (870c400de) predates #1791, so its panel changes
-// arrive as MENU_EDITS on the pinned overlay.js and its three strings as fork
-// strings; both go when the pin moves past #1791 (the fork-strings check then
-// refuses the duplicates).
+// The panel lives in overlay.js. Its three extra messages live in fork-strings
+// until the base interface catalogs carry them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

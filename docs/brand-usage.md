@@ -10,7 +10,8 @@ Blanc. Name the feature, explain what it does and state the concrete benefit.
 Use this throughout the website and all other communications: social, email,
 release notes, support, demos and product copy. Avoid flowery or ambiguous
 headings that rely on screenshots, branded names or prior knowledge to make
-sense. Keep the approved tagline “A little less browser.” See the examples and
+sense. Blanc has no tagline: “A little less browser.” was retired on December
+12, 2026 (owner), so don't use it in new copy. See the examples and
 claim requirements in [Marketing claims](marketing-claims.md#explicit-feature-and-benefit-message-gate).
 
 **Homepage detail level, October 4 owner correction:** Lead with the product
@@ -28,6 +29,8 @@ The editable Mac original is in `build/app-icons/Icon.icon`. The 4096px transpar
 **Owner correction, September 12, 2026:** “We are only using Sunrise mark and theme now.” This applies to all new Blanc marketing, social creative, review previews, thumbnails and end cards. The old B letterform is retired; do not use `assets/blanc-mark.svg` or rebuild it into new creative. Its presence in the repository is not permission to use it.
 
 For full-color social artwork, use the original gold Sunrise asset at `site/public/sunrise-hero-mark.png`, preserving its geometry, transparency and gold detail. Use the Sunrise theme: Blanc White `#F8F2E8`, warm surfaces `#F2EADE`, near-black headings, muted brown-gray `#6B6257`, and restrained gold `#805D28`. The approved September 11 general Sunrise creative in `marketing/social/sunrise-milestone-2026-09-11/general-review-v2-1080x1350.png` is a visual reference for the treatment, not content to recycle.
+
+**Owner direction, December 11, 2026 (Blanc 2.0 rebrand; PR #1934):** For Blanc 2.0 (the Chromium fork and its Phase 5 `blanc.day`, share-card and email cutover, `docs/design-system/DESIGN-SYSTEM.md`), **Allo Variable 1.2.3** (SIL OFL 1.1) replaces Blubird, Instrument Sans, UI Inter, Caveat and unused Newsreader across the app, website and email (`ROND 50` UI / `ROND 10` display, `0` tracking, `clig 0, calt 0`, `tnum 1` counts/keys, `zero 1` codes; keeping Reader Mode fonts and 11 KB `roboto-flex-clock.woff2` for tall Billboard clock stretch). **Champagne** becomes the default across Blancmail's 8 themes, and the Blubird wordmark is replaced by custom sculpted `B-l-a-n-c` lettering paired with the unaltered gold Sunrise (*Blanc lockup* below). The October 15 / November 15 Blubird and Instrument Sans rules below still govern the currently deployed website and shipping Electron Blanc (`v1.56.0`) until Blanc 2.0 replaces them.
 
 **Owner direction, October 17, 2026:** Blanc no longer uses Newsreader or Inter in marketing; the Newsreader and Inter guidance below records earlier work and is superseded. Email uses Instrument Sans, the app's face (see *Email*). On the website, every page uses Blubird (see *Blanc lockup*; owner direction, October 15, 2026): Blubird Display for headings, set at 0 letter-spacing, and Blubird Text for copy. Product replicas on the site keep Inter, the app's face. Choose title alignment to suit the composition; not every social asset should use the same centered poster layout. Keep generous clear space around the Sunrise symbol. Do not redraw it, replace it with a letterform, tint the original artwork, add a badge or place a glow immediately behind it. A subtle gold horizon may appear away from the symbol. Existing monochrome Sunrise site variants remain valid for the specifically documented placements below.
 
@@ -273,6 +276,8 @@ colors. Gold marks state and navigation; primary buttons stay ink on ivory
 (ivory on ink in dark mode). Keyboard focus on `blanc://` pages is one 1px
 ring in `--text-dim`; Mahjong keeps its own.
 
+**Blanc 2.0 desktop surfaces and typography (owner decisions, December 11, 2026; PR #1934):** The System v3 and neutral-Island rules below continue to describe shipping Electron Blanc (`v1.56.0`). In **Blanc 2.0** (the Chromium fork, `docs/design-system/DESIGN-SYSTEM.md`), UI text moves to **Allo Variable 1.2.3** (`ROND 50` UI / `ROND 10` display, `clig 0, calt 0`, `tnum 1`, `zero 1`, retiring Instrument Sans, UI Inter and Caveat while keeping Reader Mode fonts and `roboto-flex-clock.woff2` for tall Billboard clock stretch); surfaces adopt Blancmail's **8 themes** (**Champagne** default) with subtle theme grounding on the Open Island, Vertical Tabs, popovers and Settings (Take A Warm Canvas); and the closed Island replaces `6px` dots with **Direction D** (recessed pinned-tab tile well + frameless open icons + `+N`, hidden when Vertical Tabs are on) and 100% Hairline icons.
+
 **System v3, October 15, 2026 (owner decision):** UI text on the internal
 pages and in the Island and overlay, including the Billboard clock and the
 Start Page and sheet headings, is Instrument Sans (SIL OFL 1.1, committed with
@@ -302,6 +307,15 @@ cards are rendered images and still use Blubird Text until they are
 regenerated.
 
 ### Blanc lockup
+
+**Blanc 2.0 wordmark (owner decisions, December 11, 2026; PR #1934):** Beginning with Blanc 2.0 (Phase 1 masters and Phase 5 `blanc.day`/press/email cutover), Blubird Construction C below is superseded by **custom sculpted `B-l-a-n-c` vector lettering** extracted verbatim from paths 0–4 of Blancmail's approved December 3 wordmark (NOT Allo) paired with the unaltered gold Sunrise (`assets/sunrise-mark.lock.json`, measured to visible gold bounds). Masters live in `docs/design-system/wordmark/` (`wordmark-allo-2026-12.html`), in warm ink `#24211F` on light grounds and Blanc White `#F8F2E8` on dark ones:
+
+- **S2 (stacked):** visible Sunrise `0.86×` cap height centered above `Blanc` with a `0.22×` cap gap (optical center `0.494`).
+- **H3 (horizontal):** visible Sunrise `1.08×` cap height beside `Blanc` with a `0.28×` cap gap, baseline-horizon aligned (reflection tips on baseline, horizon across the `a-n-c` midline).
+- **H4 (lettering-only):** `Blanc` lettering alone for compact product-bar placements.
+- **No tagline.** The `T2a` tagline (`— A LITTLE LESS BROWSER —`), approved on December 11, 2026, was retired with the line itself on December 12, 2026 (owner), before it shipped. Neither Blanc nor Blancmail carries a tagline: the wordmark stands alone.
+
+The website, its share cards, the media kit and Blanc's emails moved to these masters in Phase 5 (December 2026; `site/src/components/BlancLockup.astro`, `site/scripts/render-press-lockup.mjs`, `cloudflare/newsletter-worker/src/email.js`). Blancmail's emails (bnfy/blanc-mail) still show the earlier Blanc Mail lockup. The Blubird Construction C lockup below is the record of the earlier brand:
 
 The Blanc lockup is the Sunrise mark beside the word “Blanc” set in
 **Blubird** by Rajesh Rajput (owner choice, October 15, 2026: Regular Display,
@@ -338,11 +352,10 @@ website and other surfaces the owner approves.
 
 **Licence.** The owner holds Blubird's Regular Licence (web and print, for an
 individual). It forbids redistributing the font files, and this repository is
-public, so the `.woff2` files are never committed: they sit in the git-ignored
-`site/public/fonts/blubird/` on the deploying machine (`npm run site:fonts --
-/path/to/Blubird.zip`), and `npm run site:deploy` refuses to deploy without
-them. App, product or corporate use beyond that licence needs Rajesh Rajput's
-written permission first.
+public, so the `.woff2` files are never committed. Blanc no longer uses Blubird
+(December 2026): the website, the screenshot tools and `npm run site:deploy`
+need none of its files, and the `site:fonts` installer is gone. App, product or
+corporate use beyond that licence needs Rajesh Rajput's written permission first.
 
 ### Blanc Mail lockup
 
@@ -355,13 +368,29 @@ the icon is 1.15× the l height, centred on the B, with a 0.3× B-height gap.
 later (190 units in the Display cut, 240 in the Text cut). The word never
 appears without the icon, and it is never recoloured, re-spaced or stacked.
 
-- The website product bar alone uses the short form. `MailBar.astro` pairs
-  the gold app icon with “Mail” in white, using the original Text-cut
-  `mail-text.d` outline in `site/public/lockup/mail-word-small-white.svg`
-  (owner, November 24, 2026, replacing the SemiBold cut). It uses the
-  full Text lockup’s icon size and alignment, with a wider gap of 320 units
-  (about 8px at the bar's 19px) beside the icon. The link’s
-  accessible name is “Blanc Mail”.
+- **Superseded on the website, December 4, 2026:** `/mail` and its bar use the
+  **Blancmail wordmark** instead (approved in the Blanc Mail repository on
+  December 3, 2026: the custom Blancmail lettering under the gold Sunrise,
+  `docs/brand/wordmark/blancmail-wordmark-{light,dark}.svg` there). The web
+  copies in `site/public/mail/wordmark/` are built by
+  `site/scripts/build-mail-brand.py`, which keeps the lettering paths and
+  redraws only the embedded Sunrise at 192px. The website's Mail bar uses
+  `blancmail-lettering-light.svg`, the same lettering without the Sunrise
+  (owner, December 4, 2026); the whole wordmark leads only the `/mail` hero.
+  Their alt text is “Blancmail”,
+  as the SVG's own title, and prose says “Blancmail” too: the name is one
+  word everywhere (owner, December 4, 2026), never “Blanc Mail”. The page is set in
+  Allo, the Mail apps' typeface, on warm paper, with no gold envelope or dark
+  stage (*Mail page* in `site/CLAUDE.md`). Blubird is never used with Blanc
+  Mail (owner, December 4, 2026): every Mail page and the homepage's Mail band
+  set their headings in Allo. On December 11, 2026 the owner decided that
+  **Blancmail carries no tagline** alongside its wordmark (replacing “A better
+  place for your mail.” on brand lockups). The lockup below still serves the
+  media kit and Blanc Mail's emails until they move to the wordmark.
+- Until December 4, 2026 the website product bar used the short form:
+  `MailBar.astro` paired the gold app icon with “Mail” in white, the
+  Text-cut outline in `site/public/lockup/mail-word-small-white.svg`
+  (owner, November 24, 2026). That file stays for history.
 - The media kit offers it in ink and white, as SVG, a 3000px PNG and WebP
   previews (`site/public/press/blanc-mail-lockup-*`).
 - Its word outlines live in `assets/wordmark/blanc-mail-word-*`, which
@@ -374,17 +403,17 @@ appears without the icon, and it is never recoloured, re-spaced or stacked.
 
 **Owner direction, October 17, 2026:** every email Blanc sends is branded and
 carries the full lockup. `renderEmail()` in
-`cloudflare/newsletter-worker/src/email.js` is the one layout: the Display
-lockup (`site/public/press/blanc-lockup-ink-480.png`, drawn 160 × 46px and
-linked to blanc.day) on Blanc White `#F8F2E8`, one white card with a
-`#E1D7C9` border, ink `#111111` buttons with Blanc White labels, and a footer
-with the tagline “A little less browser.” in gold `#805D28` above muted
-`#6B6257` fine print. All text is Instrument Sans at the app's width 98 and
-+0.01em (headings at weight 500 and -0.01em), loaded from
-`site/public/fonts/instrument-sans/` on blanc.day, never from a font CDN,
-which would tell a third party whenever someone opens a Blanc email. Apple
-Mail, Outlook for Mac and Thunderbird show it; Gmail and Outlook for Windows
-ignore web fonts and fall back to the system sans. Many clients also drop
+`cloudflare/newsletter-worker/src/email.js` is the one layout, in the Blanc
+2.0 brand since December 2026: the horizontal (H3) lockup
+(`site/public/press/blanc-lockup-ink-480.png`, drawn 160 × 47px and linked to
+blanc.day) on Champagne `#F5EFE1`, one white card with a `#EAE3D3` border,
+ink `#231C11` buttons with Champagne labels, and muted `#645740` fine print
+below the card, with no tagline (retired December 12, 2026). The heading is
+Allo Display (Black) at 0 tracking and the text Allo Text, the website's own
+files, loaded from `site/public/fonts/allo/` on blanc.day, never from a font
+CDN, which would tell a third party whenever someone opens a Blanc email.
+Apple Mail, Outlook for Mac and Thunderbird show them; Gmail and Outlook for
+Windows ignore web fonts and fall back to the system sans. Many clients also drop
 SVG and WebP, so the layout is inline-styled tables and the lockup is a PNG.
 Blanc Mail's emails (sign-up and reset codes, password and backup-email
 notices, licence keys, mailbox deletion warnings), sent by
@@ -411,12 +440,12 @@ it follows the page's dark closing section (owner, the same day): warm ink
 near-white on hover, and gold-on-dark focus rings. Both looks come from the
 footer's `--footer-*` variables in `site/src/styles/revamp.css`; a page asks
 for the dark one with BaseLayout's `footer="dark"`. It opens with the Display
-lockup (155×40px, the ink word) as the home link, the tagline “A little less
-browser.” in Instrument Sans, and the newsletter field (a white field with a
+lockup (155×40px, the ink word) as the home link and the newsletter field
+(a white field with a
 `--site-border` outline and an ink Subscribe pill), then three link columns
 (Explore, Resources, Blanc) and a fine `--site-border` rule above the compact
 legal row and the social icons (Simple Icons glyphs, named for screen readers,
-each with a 36 × 44px target; owner, November 23, 2026). Headings and the tagline are ink; links rest in
+each with a 36 × 44px target; owner, November 23, 2026). Headings are ink; links rest in
 `--site-text-dim` and turn ink on hover; focus rings are gold on light
 (`--site-gold`). With a mouse or trackpad the column links sit closer together;
 touch screens keep the taller rows. A page may put numbered method notes above

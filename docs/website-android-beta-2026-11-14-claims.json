@@ -30,5 +30,6 @@
       "rests": [],
       "evidence": "Play Console closed tests invite testers by Google account email address (email lists or Google Groups); docs/android/play-console.md describes the closed test the beta doubles as."
     }
-  ]
+  ],
+  "retired": "2026-12-09: the signup form was removed when Blanc for Android opened as a beta on Google Play; /android-beta now links the store listing (docs/website-android-open-beta-2026-12-09-claims.json). These claims are kept because later ledgers rest on them."
 }

@@ -194,8 +194,16 @@ export const tabs={
  async closeTabInWindow(w,runtimeId,tabId){
   const r=await runtime(w,runtimeId);
   if(!(await snap(r)).tabs.some(t=>String(t.id)===String(tabId)))return false;
-  await nativeCall(r.cdp,'closeTab',[Number(tabId)]);
-  await waitFor(async()=>{const live=(await runtimes(w)).find(x=>x.id===r.id);return !live||!(await snap(live)).tabs.some(t=>String(t.id)===String(tabId));},Boolean,'tab or its window closed');
+  // Closing a window's last tab closes the window and the Island host page
+  // the call went through; since Chromium 160 that can happen before the
+  // page replies, so a closed connection here means the window went.
+  try{await nativeCall(r.cdp,'closeTab',[Number(tabId)]);}
+  catch(error){if(!error.message.startsWith('CDP connection closed:'))throw error;}
+  await waitFor(async()=>{
+   const live=(await runtimes(w)).find(x=>x.id===r.id);if(!live)return true;
+   try{return !(await snap(live)).tabs.some(t=>String(t.id)===String(tabId));}
+   catch(error){if(error.message.startsWith('CDP connection closed:'))return true;throw error;}
+  },Boolean,'tab or its window closed');
   return true;
  },
  async reopenClosedInWindow(w,runtimeId){
@@ -400,6 +408,11 @@ export const tabs={
  // timeout (link-routing.feature:37 failed that way once in 13 nights).
  async clickPillShield(w){
   const wasOpen=await overlayShown(w)&&await w.call('overlayRendererMode')==='shield';
+  // The strip paints from the host's snapshot poll. Aim only once it carries
+  // the state the last step reached: a just-loaded page's address can still
+  // widen the centered pill and move the shield (ad-blocking:77, Mac night
+  // 20261205-0416), and the press then lands on the pill and opens the panel.
+  await w.hostEval('window.BlancPrototypeHost.refresh().then(()=>new Promise(r=>setTimeout(r,50)))');
   await strip(w).locator('#pillShield').click();
   if(wasOpen)return;
   for(let i=0;i<30;i++){if(await overlayShown(w)&&await w.call('overlayRendererMode')==='shield')return;await new Promise(r=>setTimeout(r,100));}

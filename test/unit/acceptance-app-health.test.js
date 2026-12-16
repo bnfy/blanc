@@ -33,6 +33,7 @@ const fakeApp = ({ exitCode = null, mainOk = true, pages = [] } = {}) => ({
 test('transport errors are recognised and ordinary assertion failures are not', () => {
   for (const message of [
     'Target crashed',
+    'page.evaluate: Page crashed',
     'electronApplication.evaluate: Target page, context or browser has been closed',
     'Execution context was destroyed',
   ]) assert.equal(isTransportError(message), true, message);
@@ -65,6 +66,16 @@ test('one crashed page makes the app unhealthy and names the page', async () => 
   ] }));
   assert.equal(result.healthy, false);
   assert.match(result.reason, /ads\.example did not answer: page\.evaluate: Target crashed/);
+});
+
+test('a page whose crash event won the race is a crash too', async () => {
+  // Playwright rejects with "Page crashed" when the page's crash event comes
+  // before the session's error; that page is just as dead.
+  const result = await probeApp(fakeApp({ pages: [
+    { url: 'http://127.0.0.1:1/site/ads.example', ok: false, error: 'Page crashed' },
+  ] }));
+  assert.equal(result.healthy, false);
+  assert.match(result.reason, /ads\.example did not answer: page\.evaluate: Page crashed/);
 });
 
 test('a page in the middle of a navigation is not a crash', async () => {
@@ -102,6 +113,7 @@ test('only a late dead-target error thrown by Playwright itself is swallowed; ev
     stack: `Error: ${message}\n    at BlancWorld.<anonymous> (/x/test/desktop/steps/glance.steps.js:12:3)`,
   });
   assert.equal(routeUncaught(fromPlaywright('Target crashed'), { listeners: 1 }), 'suspect');
+  assert.equal(routeUncaught(fromPlaywright('Page crashed'), { listeners: 1 }), 'suspect');
   assert.equal(routeUncaught(fromPlaywright('Target page, context or browser has been closed'), { listeners: 0 }), 'suspect');
   // A navigation race is not a dead target, wherever it comes from.
   assert.equal(routeUncaught(fromPlaywright('Execution context was destroyed'), { listeners: 1 }), 'forward');
@@ -118,6 +130,8 @@ test('a missing app is unhealthy', async () => {
 test('a reset failure heals once, and only for a transport error', () => {
   const transport = new Error('electronApplication.evaluate: Target crashed');
   assert.equal(shouldHealAfterReset({ alreadyHealed: false, error: transport }), true);
+  // Playwright's other wording, when the page's crash event wins the race.
+  assert.equal(shouldHealAfterReset({ alreadyHealed: false, error: new Error('page.evaluate: Page crashed') }), true);
   assert.equal(shouldHealAfterReset({ alreadyHealed: true, error: transport }), false);
   assert.equal(shouldHealAfterReset({ alreadyHealed: false, error: new Error('reset: workspace not found') }), false);
   assert.equal(firstLine('Target crashed\n    at CRSession'), 'Target crashed');

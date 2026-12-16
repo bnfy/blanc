@@ -69,11 +69,18 @@ test('The native provider checks the saved request against service availability 
   assert.match(provider, /Java_AutofillClientProviderUtils_getAutofillAvailabilityForRequest\(\s*base::android::AttachCurrentThread\(\), &prefs,\s*prefs\.GetBoolean\(prefs::kAutofillPlatformRequested\)\)/);
   assert.match(utils, /getAutofillAvailabilityForRequest\([^{]+boolean requested\) \{\s*return getAutofillAvailability\(prefs, requested\);/);
   assert.match(utils, /getAndroidAutofillFrameworkAvailability\([^{]+\) \{\s*return getAutofillAvailability\(prefs, (?:\/\*[^*]*\*\/ )?null\);/);
-  const google = utils.indexOf('return AndroidAutofillAvailabilityStatus.ANDROID_AUTOFILL_SERVICE_IS_GOOGLE;');
+  const unknown = utils.indexOf('return AndroidAutofillAvailabilityStatus.UNKNOWN_ANDROID_AUTOFILL_SERVICE;');
   const request = utils.indexOf('if (requested != null)');
   const remembered = utils.indexOf('if (autofillServicePackage.equals(storedPackage))');
-  assert.ok(google >= 0 && google < request && request < remembered, 'an explicit wish is evaluated after service eligibility and before any remembered service');
+  assert.ok(unknown >= 0 && unknown < request && request < remembered, 'an explicit wish is evaluated after service eligibility and before any remembered service');
   assert.match(utils.slice(request, remembered), /return requested\s*\? AndroidAutofillAvailabilityStatus\.AVAILABLE\s*: AndroidAutofillAvailabilityStatus\.SETTING_TURNED_OFF;/);
+});
+
+test("Google's autofill service is offered forms like any other service", () => {
+  // Blanc has no Google Password Manager backend of its own, so excluding Google's Android
+  // autofill service (as Chrome does) left Google users with no password saving or filling.
+  assert.doesNotMatch(utils, /return AndroidAutofillAvailabilityStatus\.ANDROID_AUTOFILL_SERVICE_IS_GOOGLE;/);
+  assert.doesNotMatch(utils, /AWG_PACKAGE_NAME\.equals\(autofillServicePackage\)/);
 });
 
 test('The reset metric counts loss of a requested service and excludes an opt-out', () => {
@@ -108,12 +115,13 @@ test('The one-time autofill migration is gone', () => {
   }
 });
 
-test('Browsing lists the autofill switch and password manager picker after Default browser', () => {
+test('Browsing lists the autofill switch, the password manager picker and their explanation after Default browser', () => {
   const layout = readFileSync(new URL('../blanc/android/java/src/org/chromium/blanc/settings/SettingsLayout.java', import.meta.url), 'utf8');
   const rows = layout.match(/new Section\("blanc_browsing_section",\s*List\.of\(([^)]*)\)\)/)?.[1];
   assert.ok(rows, 'Browsing section is present');
   assert.deepEqual([...rows.matchAll(/"([^"]+)"/g)].map(match => match[1]), [
     'blanc_search_engine', 'blanc_default_browser', 'blanc_platform_autofill', 'blanc_choose_password_manager',
+    'blanc_autofill_footer',
   ]);
 });
 
@@ -133,7 +141,9 @@ test('Policy disables both autofill rows and shows the managed note on each', ()
   assert.match(screen, /autofill\.setEnabled\(allowed\);/);
   assert.match(screen, /autofill\.setChecked\(allowed && host\.platformAutofillRequested\(\)\);/);
   assert.match(screen, /if \(!host\.platformAutofillAllowed\(\)\) return false;\s*host\.setPlatformAutofillRequested\(/);
-  assert.match(screen, /autofill\.setSummary\(allowed \? R\.string\.blanc_android_settings_autofill_summary\s*: R\.string\.blanc_android_settings_autofill_managed\);/);
+  // What it does is the group's footer; the switch row says only that policy holds it.
+  assert.match(screen, /autofill\.setSummary\(allowed \? null : context\.getString\(R\.string\.blanc_android_settings_autofill_managed\)\);/);
+  assert.match(screen, /case "blanc_autofill_footer":\s*row\.setSummary\(R\.string\.blanc_android_settings_autofill_summary\);/);
   const picker = screen.match(/case "blanc_choose_password_manager":([\s\S]*?)break;/)[1];
   assert.match(picker, /boolean pickerAllowed = host\.platformAutofillAllowed\(\);/);
   assert.match(picker, /row\.setEnabled\(pickerAllowed\);/);

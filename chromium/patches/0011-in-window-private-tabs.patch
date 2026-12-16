@@ -1,5 +1,42 @@
+diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
+index 0554013..204ba46 100644
+--- a/chrome/browser/sessions/session_service_base.cc
++++ b/chrome/browser/sessions/session_service_base.cc
+@@ -3,6 +3,7 @@
+ // found in the LICENSE file.
+ 
+ #include "blanc/browser/ui/blanc_prototype_ui.h"
++#include "blanc/private/private_tabs.h"
+ #include "chrome/browser/sessions/session_service_base.h"
+ 
+ #include <stddef.h>
+@@ -312,6 +313,10 @@ void SessionServiceBase::SetTabIndexInWindow(SessionID window_id,
+ }
+ 
+ void SessionServiceBase::TabInserted(WebContents* contents) {
++  // Blanc (D1): a private tab in an ordinary window is never saved.
++  if (blanc::private_tabs::IsPrivateTab(contents)) {
++    return;
++  }
+   sessions::SessionTabHelper* session_tab_helper =
+       sessions::SessionTabHelper::FromWebContents(contents);
+   if (!ShouldTrackChangesToWindow(session_tab_helper->window_id())) {
+@@ -901,8 +906,11 @@ void SessionServiceBase::BuildCommandsForBrowser(
+     const std::optional<split_tabs::SplitTabId> split_id =
+         tab_strip->GetSplitForTab(index);
+ 
+-    BuildCommandsForTab(browser->GetSessionID(), tab, index, group_id, split_id,
+-                        tab_interface->IsPinned(), tab_to_available_range);
++    if (!blanc::private_tabs::IsPrivateTab(tab)) {
++      BuildCommandsForTab(browser->GetSessionID(), tab, index, group_id,
++                          split_id, tab_interface->IsPinned(),
++                          tab_to_available_range);
++    }
+ 
+     index++;
+   }
 diff --git a/chrome/browser/ui/navigator/browser_navigator.cc b/chrome/browser/ui/navigator/browser_navigator.cc
-index d5d5691..4cd80f1 100644
+index a0b70b9..63d2a20 100644
 --- a/chrome/browser/ui/navigator/browser_navigator.cc
 +++ b/chrome/browser/ui/navigator/browser_navigator.cc
 @@ -4,6 +4,8 @@
@@ -11,7 +48,7 @@ index d5d5691..4cd80f1 100644
  #include <algorithm>
  #include <memory>
  #include <optional>
-@@ -575,13 +577,16 @@ std::unique_ptr<content::WebContents> CreateTargetContents(
+@@ -588,13 +590,16 @@ std::unique_ptr<content::WebContents> CreateTargetContents(
    // subsequent navigation is cross-process (i.e. cross-SiteInstance), then it
    // will stay in the same BrowsingInstance (creating frame proxies as needed)
    // preserving the requested opener relationship along the way.
@@ -31,7 +68,7 @@ index d5d5691..4cd80f1 100644
    create_params.main_frame_name = params.frame_name;
    if (params.opener) {
      create_params.opener_id = params.opener->GetGlobalId();
-@@ -671,7 +676,17 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
+@@ -687,7 +692,17 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
    CHECK(params);
    BrowserWindowInterface* source_browser = params->browser;
    if (source_browser) {
@@ -50,7 +87,7 @@ index d5d5691..4cd80f1 100644
    }
    DCHECK(params->initiating_profile);
  
-@@ -939,7 +954,9 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
+@@ -1001,7 +1016,9 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
  
    // Navigate() must not return early after this point.
  
@@ -61,6 +98,30 @@ index d5d5691..4cd80f1 100644
      // A tab is being opened from a link from a different profile, we must reset
      // source information that may cause state to be shared.
      params->opener = nullptr;
+diff --git a/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc b/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc
+index d77a8e4..a6e2cdc 100644
+--- a/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc
++++ b/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/sync/tab_contents_synced_tab_delegate.h"
+ 
++#include "blanc/private/private_tabs.h"
++
+ #include "base/memory/ref_counted.h"
+ #include "chrome/browser/complex_tasks/task_tab_helper.h"
+ #include "chrome/browser/profiles/profile.h"
+@@ -130,6 +132,10 @@ TabContentsSyncedTabDelegate::GetBlockedNavigations() const {
+ 
+ bool TabContentsSyncedTabDelegate::ShouldSync(
+     sync_sessions::SyncSessionsClient* sessions_client) {
++  // Blanc (D1): a private tab is never synced, whatever window it is in.
++  if (blanc::private_tabs::IsPrivateTab(web_contents_)) {
++    return false;
++  }
+   if (sessions_client->GetSyncedWindowDelegatesGetter()->FindById(
+           GetWindowId()) == nullptr) {
+     return false;
 diff --git a/components/sessions/content/content_live_tab.cc b/components/sessions/content/content_live_tab.cc
 index 2d4396f..053402e 100644
 --- a/components/sessions/content/content_live_tab.cc
@@ -92,81 +153,3 @@ index 2d4396f..053402e 100644
    return navigation_controller().GetEntryCount();
  }
  
-diff --git a/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc b/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc
-index 6449bdd..a06103e 100644
---- a/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc
-+++ b/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc
-@@ -4,6 +4,8 @@
- 
- #include "chrome/browser/ui/sync/tab_contents_synced_tab_delegate.h"
- 
-+#include "blanc/private/private_tabs.h"
-+
- #include "base/memory/ref_counted.h"
- #include "chrome/browser/complex_tasks/task_tab_helper.h"
- #include "chrome/browser/profiles/profile.h"
-@@ -143,6 +145,10 @@ TabContentsSyncedTabDelegate::GetBlockedNavigations() const {
- 
- bool TabContentsSyncedTabDelegate::ShouldSync(
-     sync_sessions::SyncSessionsClient* sessions_client) {
-+  // Blanc (D1): a private tab is never synced, whatever window it is in.
-+  if (blanc::private_tabs::IsPrivateTab(web_contents_)) {
-+    return false;
-+  }
-   if (sessions_client->GetSyncedWindowDelegatesGetter()->FindById(
-           GetWindowId()) == nullptr) {
-     return false;
-diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index 8e35ab0..fdf3c98 100644
---- a/chrome/browser/ui/browser_command_controller.cc
-+++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -774,6 +774,12 @@ void BrowserCommandController::HandleCommandWithDisposition(
-       NewWindow(browser_);
-       break;
-     case IDC_NEW_INCOGNITO_WINDOW:
-+      // Blanc (owner, 2026-11-02): ⌘⇧N opens a private tab in this window,
-+      // as shipping's does, instead of an incognito window.
-+      if (blanc_prototype::IsIslandWindow(browser_) && !profile()->IsOffTheRecord()) {
-+        blanc_prototype::NewPrivateTab(browser_, GURL());
-+        break;
-+      }
-       NewIncognitoWindow(profile());
-       break;
-     case IDC_NEW_ISOLATED_WINDOW:
-diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
-index 65764fd..d6b53bf 100644
---- a/chrome/browser/sessions/session_service_base.cc
-+++ b/chrome/browser/sessions/session_service_base.cc
-@@ -3,6 +3,7 @@
- // found in the LICENSE file.
- 
- #include "blanc/browser/ui/blanc_prototype_ui.h"
-+#include "blanc/private/private_tabs.h"
- #include "chrome/browser/sessions/session_service_base.h"
- 
- #include <stddef.h>
-@@ -280,6 +281,10 @@ void SessionServiceBase::SetTabIndexInWindow(SessionID window_id,
- }
- 
- void SessionServiceBase::TabInserted(WebContents* contents) {
-+  // Blanc (D1): a private tab in an ordinary window is never saved.
-+  if (blanc::private_tabs::IsPrivateTab(contents)) {
-+    return;
-+  }
-   sessions::SessionTabHelper* session_tab_helper =
-       sessions::SessionTabHelper::FromWebContents(contents);
-   if (!ShouldTrackChangesToWindow(session_tab_helper->window_id())) {
-@@ -837,8 +842,11 @@ void SessionServiceBase::BuildCommandsForBrowser(
-     const std::optional<split_tabs::SplitTabId> split_id =
-         tab_strip->GetSplitForTab(index);
- 
--    BuildCommandsForTab(browser->GetSessionID(), tab, index, group_id, split_id,
--                        tab_interface->IsPinned(), tab_to_available_range);
-+    if (!blanc::private_tabs::IsPrivateTab(tab)) {
-+      BuildCommandsForTab(browser->GetSessionID(), tab, index, group_id,
-+                          split_id, tab_interface->IsPinned(),
-+                          tab_to_available_range);
-+    }
- 
-     index++;
-   }

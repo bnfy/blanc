@@ -113,6 +113,8 @@ class DesktopSyncService final : public ProfileObserver,
   base::TimeTicks timed_out_at_;
   uint64_t lane_probe_id_ = 0;
   int idle_probes_ = 0;
+  // Runner-store checks that failed in a row (runner_wait.h ShowRunnerStoreLag).
+  int store_lag_checks_ = 0;
   std::deque<Request> requests_;
   std::shared_ptr<SyncCallback> active_reply_;
   std::optional<bool> confirmation_;

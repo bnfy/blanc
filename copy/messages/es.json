@@ -454,6 +454,14 @@
     "message": "Cerrar Glance",
     "source": "sha256:7d9da4291b72a86359f91c029c4ef7759bfabfe06b20affe464c96edcf7c9490"
   },
+  "glance.larger": {
+    "message": "Agrandar Glance",
+    "source": "sha256:699804af31d4dc687e3392001ced3866ae7e6f71a098ed6b068cd4c1a022321c"
+  },
+  "glance.smaller": {
+    "message": "Reducir Glance",
+    "source": "sha256:b55d99a6e063d5699fbecd5694a0109ca28cc445f4cf204f9f8c38baa4483a54"
+  },
   "resize.hint": {
     "message": "Arrastra para cambiar el tamaño; doble clic para restablecerlo",
     "source": "sha256:0b3fd5d160f8174b723d0eae2d98104abf5fc42c4e1d9e4a9988de8d737689df"
@@ -1357,6 +1365,10 @@
   "shield.uboOpen": {
     "message": "Abrir controles",
     "source": "sha256:0f8cd447319d8d8dce256f48c766f81893c5e3b8fd71c7edbf6f658e215c6b9c"
+  },
+  "shield.uboRestart": {
+    "message": "Reiniciar uBlock Origin",
+    "source": "sha256:04b1a2c27f0805c5278ab90d96127669fb089f5856f4bb503881d35d2aac56af"
   },
   "shield.dark": {
     "message": "Sitio web oscuro",
@@ -5827,6 +5839,30 @@
     "message": "Ocultar la invitación a Blanc Patron durante 90 días",
     "source": "sha256:04a0a1e02ff9336de15171f566dca19334d81e04c7d45d681cd0f761354eadd4"
   },
+  "newtab.blancmail.name": {
+    "message": "Blancmail",
+    "source": "sha256:cd84cab22efae3da651434c3b98f6093e3fff406601c8d7ba352cc38b2e3a5d1"
+  },
+  "newtab.blancmail.title": {
+    "message": "Llega el correo privado de Blanc.",
+    "source": "sha256:7e982d154ac97dee4993ead251ab6808e1f4dd73538a24e180712ba9079485bd"
+  },
+  "newtab.blancmail.body": {
+    "message": "Reserva gratis tu dirección {ending}.",
+    "source": "sha256:b34b662d679a54f284aec03df24598f7f88ee6ae08f575f05134da4806582f8a"
+  },
+  "newtab.blancmail.reserve": {
+    "message": "Reserva tu dirección",
+    "source": "sha256:52a0afc9b6305a795922af8fadbb860bbadb46848e711f42ab81159456fc2ee0"
+  },
+  "newtab.blancmail.minimize": {
+    "message": "Minimizar la invitación a Blancmail",
+    "source": "sha256:6cf144524ce212222acc71127bedbc965161bf62c47b20fceb914df7ffae9e5a"
+  },
+  "newtab.blancmail.expand": {
+    "message": "Mostrar la invitación a Blancmail",
+    "source": "sha256:9f684e793d5069342d055b4e2f06e9a3f36bcd0881ee1724bfc64dd2ca24b893"
+  },
   "newtab.whatsNew.label": {
     "message": "Novedades de la {version}",
     "source": "sha256:8987c31b7707a91e32be215c9e185ab853e5b532c962547de0fa2b303c6389fc"
@@ -6334,6 +6370,14 @@
   "error.blockingSettings": {
     "message": "Ajustes de bloqueo",
     "source": "sha256:f80ea79615732b55da3de18b246d27a2597439a24e1e01d4497a8dfe5e14cc15"
+  },
+  "error.blockingRestart": {
+    "message": "Reiniciar uBlock Origin",
+    "source": "sha256:852c3860aedcd06abedc5ddf1456dab28e6faabf8d7c7d58f6a810c5aa0c78f0"
+  },
+  "error.blockingRestarting": {
+    "message": "Reiniciando uBlock Origin…",
+    "source": "sha256:afeb2ce092343f951e570b663f1afcdaea383115af893bf998dc4b8179eef116"
   },
   "error.code": {
     "message": "Error {code}",
@@ -9533,6 +9577,18 @@
     "message": "Eliminado en todas partes. Deshacer conserva una copia en este iPad.",
     "source": "sha256:6a614aff72b50de906d5d7823c762682f8480cd2cfff0ff7eef2b8713d45c9b6"
   },
+  "sharedSpaces.deleteEverywhere.title": {
+    "message": "¿Eliminar «{name}» en todos los dispositivos?",
+    "source": "sha256:013b28e3a7c4175edac9dfd18d8d0afe794292b41da8a3aa8f8b02a7e96cac02"
+  },
+  "sharedSpaces.deleteEverywhere.message": {
+    "message": "Este Space está compartido, así que al eliminarlo también desaparece de tus otros dispositivos.",
+    "source": "sha256:944fa729e380a13398aeed0daa2f07e88cd859b8c3e5366f01f089d764e9db13"
+  },
+  "sharedSpaces.deleteEverywhere.confirm": {
+    "message": "Eliminar en todas partes",
+    "source": "sha256:f790fb7c616b87631dc35d9148f805701e2d1a08aa09e9ded8d401699534db26"
+  },
   "spaces.onDevice": {
     "message": "En {device}",
     "source": "sha256:f96f089a83e4896dadf5b98e8940db57c21ba031def7a2c1f7c207babb2f1a04"
@@ -9556,6 +9612,22 @@
   "ios.island.showAllTabs": {
     "message": "Mostrar todas las pestañas",
     "source": "sha256:e2efa8d586ca74d46ebbc79c602d0acc0d90df79d36c13e5de34d4c55e450ba7"
+  },
+  "ios.island.allTabs": {
+    "message": "Todas las pestañas",
+    "source": "sha256:ccbfb47b5ef4efd0f9a6c1272e296f9b6d033adc4c0a84d92e725d4f9201fea1"
+  },
+  "ios.island.swipeTip": {
+    "message": "Desliza hacia arriba en la Island para ver todas tus pestañas.",
+    "source": "sha256:f65300d6ee61780c90367f0c349ebcbcba904874179a96d3358a49b83433d1d9"
+  },
+  "ios.favorites.saved": {
+    "message": "Guardado en favoritos",
+    "source": "sha256:ab13d76133a29031d1eb03801f64cd4880cb2eb2fbd8ac7bedb5fa747ac8295d"
+  },
+  "ios.favorites.removed": {
+    "message": "Quitado de favoritos",
+    "source": "sha256:ad3a7d2711b8d61677348ae12483cea2238dcb009a894abc479f6d714f78c7b4"
   },
   "ios.island.reload": {
     "message": "Recargar la página",
@@ -9641,6 +9713,14 @@
     "message": "Solicitar sitio web móvil",
     "source": "sha256:d85602f2c34cb0dc8c6fe1d7b89d47ae3d3b28ca4226a91a70c44d20b02a3b0c"
   },
+  "ios.island.allowAds": {
+    "message": "Permitir anuncios en {site}",
+    "source": "sha256:7e359a3352981bd464987242f7f2065a1fb23dce8da74597aabcbad3d7639f52"
+  },
+  "ios.island.blockAds": {
+    "message": "Bloquear anuncios en {site}",
+    "source": "sha256:53882ccea821497c6f51a62194886fdf9c7443fb7c8e634f70466ffa8ee2befa"
+  },
   "ios.appLink.message": {
     "message": "Esta página quiere abrir otra aplicación.",
     "source": "sha256:0ec329b3a709623bad526c6473165ac3c8e2cb0bd289e2140f75e975a26bacba"
@@ -9661,6 +9741,10 @@
     "message": "Cerrar {title}",
     "source": "sha256:04158d21da4cbc8e28ee2921408f8bb38ca24995cac5ef4dc9a2c164a2301a5f"
   },
+  "ios.tabs.closedUndo": {
+    "message": "Pestaña cerrada. Puedes deshacerlo.",
+    "source": "sha256:d64de987345934e0022bb5ed8669325a1bb8256ac49057f08d654f3d7db8f97d"
+  },
   "ios.tabs.startPage": {
     "message": "Página de inicio",
     "source": "sha256:4e8ae1c7ee2f2179b161c4e72ecd4359cadcb7773ec464d2b419ae8c54873b37"
@@ -9678,12 +9762,8 @@
     "source": "sha256:e841bda25782ede1ff5a1d1388cd791f8beabc9e2b266433bd9f7972f2f36b3c"
   },
   "ios.welcome.title": {
-    "message": "Tu Blanc, en tu bolsillo.",
-    "source": "sha256:9b3d61d7c90b5e7efb6caab1e5abe9561db5d8701d0cfc23ad3291cc847fb9d1"
-  },
-  "ios.welcome.title.ipad": {
-    "message": "Tu Blanc, en tu iPad.",
-    "source": "sha256:0a588438f990307df5acdd5232d9bc88f4745ecd8afef73071aa233ecccc2c08"
+    "message": "Sincroniza tus dispositivos",
+    "source": "sha256:309ee084e032765c14caf2bb8442880279f8ae265fb9ff2e042916f9b7032018"
   },
   "ios.welcome.body": {
     "message": "Trae las pestañas, los Spaces y los Favoritos de Blanc en tu ordenador.",
@@ -10298,5 +10378,73 @@
   "player.menu.openLinkInBlanc": {
     "message": "Abrir enlace en Blanc",
     "source": "sha256:f7b9c98b1fc851add1c871ffcdd75ce6d3d001de296968df3d714a08e6e7e97b"
+  },
+  "android.favorites.sort": {
+    "message": "Ordenar",
+    "source": "sha256:8c37df67e61cf68eb92b129e085d7aee152e8b8906f9b615a8cc5bc61f80228a"
+  },
+  "android.favorites.sort.newest": {
+    "message": "Más recientes",
+    "source": "sha256:5bf4274c55ec1f2f72976543bda6704061e55cc17814ec46c01dce091569ed99"
+  },
+  "android.favorites.sort.oldest": {
+    "message": "Más antiguos",
+    "source": "sha256:3ff4aa85e44d5faeccdd5d61c7a788a058e6691a1654631b205be13ca5782383"
+  },
+  "android.favorites.sort.az": {
+    "message": "De la A a la Z",
+    "source": "sha256:b8018b9755993c26f13cff7801d0db02cc3f78ae354a337540097ace6707bc3b"
+  },
+  "android.favorites.sort.za": {
+    "message": "De la Z a la A",
+    "source": "sha256:cc7099db81a0b1e39f229d8a7a4a8f48f3ac433b256c90119fe239d354432718"
+  },
+  "android.favorites.searchClose": {
+    "message": "Cerrar búsqueda",
+    "source": "sha256:1f91ca16912cd253dc4c39f7acf81b6185c3a68046a578956141863996723053"
+  },
+  "android.favorites.select": {
+    "message": "Seleccionar",
+    "source": "sha256:6f17f7bff77e5ae60f864f513c22f59c459e636adb6f20dae1c4fd2ee354806d"
+  },
+  "android.favorites.empty": {
+    "message": "Aún no hay favoritos. Las páginas que guardes en Favoritos aparecerán aquí.",
+    "source": "sha256:c6bbcd4a0bb36cf864fa68bc7dc7ddf4575545153b30026bd10b321939e382cc"
+  },
+  "android.favorites.create": {
+    "message": "Crear",
+    "source": "sha256:e5701871142f67aa2b3cc7a29883b2046f54ead7ddebea00b9c9d9d244547145"
+  },
+  "android.favorites.moveHere": {
+    "message": "Mover a {folder}",
+    "source": "sha256:9fd86a2a96cdcce0f34675afd6bbd1cbb016f7fa285f4bae615d8382b7992a7a"
+  },
+  "android.favorites.newFolderHere": {
+    "message": "Nueva carpeta aquí",
+    "source": "sha256:d1e8b9ba6a0a5cda635c197efea080b4fca19125bbac3d7989352dce504ef731"
+  },
+  "android.favorites.removed": {
+    "message": "{count, plural, one {Se quitó # favorito} many {Se quitaron # favoritos} other {Se quitaron # favoritos}}",
+    "source": "sha256:1bbaaa6802618479c189c8bc9a8bd5835f7ef0d538441db9b8921dc72eca7aa7"
+  },
+  "android.favorites.folderDeleted": {
+    "message": "Se eliminó la carpeta {folder}. Su contenido subió un nivel.",
+    "source": "sha256:92af57f498ff05b21e5ef4743f6c7a18890a64160501a70d8c8db78487a696e3"
+  },
+  "android.favorites.undoFailed": {
+    "message": "No se pudo deshacer. Los favoritos cambiaron mientras tanto.",
+    "source": "sha256:89979299871196c4935f7b8fb95d0b5de9a96f65bcffb69665d2466d1818673d"
+  },
+  "android.favorites.error.fixed": {
+    "message": "No se pueden añadir favoritos a esta carpeta.",
+    "source": "sha256:8370530a8daae3f1cd9e564f8255d376d9427d78e54ed692ea088bc365bc05b2"
+  },
+  "android.favorites.error.failed": {
+    "message": "No ha funcionado. Inténtalo de nuevo.",
+    "source": "sha256:efba1acade4fee2b58fcb870131588db076c115d249f8439cf08d8a30ae398c8"
+  },
+  "android.favorites.folderRow": {
+    "message": "{name}, carpeta",
+    "source": "sha256:0a913bc60e5beba6cd0e4d7471568770b54fe8fcd34c7d6f2b104f7dd8455faf"
   }
 }

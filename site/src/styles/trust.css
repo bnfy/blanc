@@ -117,7 +117,7 @@
 }
 .trust-page .trust-overview h2 {
   margin: 22px 0 10px;
-  font: 400 22px/1.2 var(--site-font-display);
+  font: 900 22px/1.2 var(--site-font-display);
   letter-spacing: 0;
 }
 .trust-page .trust-overview p {
@@ -309,7 +309,7 @@
    full explanation. */
 .trust-page .foundations > section > h2 {
   margin: 0 0 14px;
-  font: 400 clamp(30px, 3.4vw, 40px)/1.1 var(--site-font-display);
+  font: 900 clamp(30px, 3.4vw, 40px)/1.1 var(--site-font-display);
   letter-spacing: 0;
 }
 .trust-page .foundations > section > p {
@@ -376,7 +376,7 @@
 .trust-page .trust-evidence #security-audit-title {
   margin: 0 0 22px;
   color: var(--ink);
-  font: 400 clamp(30px, 3.4vw, 40px)/1.1 var(--site-font-display);
+  font: 900 clamp(30px, 3.4vw, 40px)/1.1 var(--site-font-display);
   letter-spacing: 0;
 }
 .trust-page .trust-evidence table {

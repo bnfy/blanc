@@ -17,6 +17,9 @@ bool WindowButtonsVisible(gfx::NativeWindow window);
 gfx::Point WindowButtonPosition(gfx::NativeWindow window);
 // Keeps a window out of the Window menu and the Dock's list.
 void KeepWindowOutOfMenus(gfx::NativeWindow window);
+// Return the keyboard to the browser only if the popup left it unclaimed
+// or handed it to the Island's own window.
+void RestoreKeyAfterExtensionPopup(gfx::NativeWindow browser, gfx::NativeWindow island);
 
 }  // namespace blanc
 

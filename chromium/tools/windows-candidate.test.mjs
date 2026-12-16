@@ -127,6 +127,13 @@ test('a native check is named by its file, inside chromium/tests', async () => {
   assert.equal(nativeCheckPath('/r', 'native-tab-switch.mjs'), path.join('/r', 'chromium', 'tests', 'native-tab-switch.mjs'));
   for (const bad of ['../x.mjs', 'runner.mjs', 'native-tab-switch.js', 'native-../a.mjs']) assert.throws(() => nativeCheckPath('/r', bad));
 });
+test('a smoke check runs the same way, writing its result file into the folder', async () => {
+  const { nativeCheckPath, checkOutput } = await import('../windows/run-native-check.mjs');
+  assert.equal(nativeCheckPath('/r', 'network-privacy-smoke.mjs'), path.join('/r', 'chromium', 'tests', 'network-privacy-smoke.mjs'));
+  assert.equal(checkOutput('network-privacy-smoke.mjs', '/out/n8'), path.join('/out/n8', 'result.json'));
+  assert.equal(checkOutput('native-tab-switch.mjs', '/out/tab'), '/out/tab');
+  for (const bad of ['../x-smoke.mjs', 'smoke.mjs', 'a-smoke.js', 'x/../y-smoke.mjs']) assert.throws(() => nativeCheckPath('/r', bad));
+});
 test('each Windows output is a channel with its own installed names (W3)', () => {
   assert.equal(channelOfOutput('BlancWinPrototype'), 'preview');
   assert.equal(channelOfOutput('BlancWinBeta'), 'beta');

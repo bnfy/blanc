@@ -79,6 +79,91 @@
           "editId": "09435764683150773716"
         }
       ]
+    },
+    {
+      "versionCode": 8,
+      "versionName": "1.0.0-beta.8",
+      "tag": "android-v1.0.0-beta.8-8",
+      "commit": "760a153862896210a79b1582e8c75a452e4541c2",
+      "state": "uploaded",
+      "date": "2026-12-03T19:21:54.971Z",
+      "note": "Verified local Android handoff; release/device evidence pending.",
+      "published": [
+        {
+          "track": "alpha",
+          "status": "completed",
+          "date": "2026-12-03T20:14:14.553Z",
+          "editId": "06754035646669284658"
+        }
+      ]
+    },
+    {
+      "versionCode": 9,
+      "versionName": "1.0.0-beta.9",
+      "tag": "android-v1.0.0-beta.9-9",
+      "commit": "cf3a4db8dda40f52e10247aadc6baf1f2278787b",
+      "state": "uploaded",
+      "date": "2026-12-03T23:30:08.560Z",
+      "note": "Verified local Android handoff; release/device evidence pending.",
+      "published": [
+        {
+          "track": "alpha",
+          "status": "completed",
+          "date": "2026-12-04T00:31:13.160Z",
+          "editId": "16240347352846402860"
+        }
+      ]
+    },
+    {
+      "versionCode": 10,
+      "versionName": "1.0.0-beta.10",
+      "tag": "android-v1.0.0-beta.10-10",
+      "commit": "c624c99fc778d9b04914c5286ef4586f51f34b5a",
+      "state": "uploaded",
+      "date": "2026-12-04T18:45:39.388Z",
+      "note": "Verified local Android handoff; release/device evidence pending.",
+      "published": [
+        {
+          "track": "alpha",
+          "status": "completed",
+          "date": "2026-12-04T19:41:58.908Z",
+          "editId": "16712800036281283646"
+        }
+      ]
+    },
+    {
+      "versionCode": 11,
+      "versionName": "1.0.0",
+      "tag": "android-v1.0.0-11",
+      "commit": "d47f327d8c4e705750d5fcabf06bbdfc8a87cad7",
+      "state": "uploaded",
+      "date": "2026-12-10T04:43:51.279Z",
+      "note": "Verified local Android handoff; release/device evidence pending.",
+      "published": [
+        {
+          "track": "production",
+          "status": "completed",
+          "date": "2026-12-10T12:50:16.477Z",
+          "editId": "00862076806678562842"
+        }
+      ]
+    },
+    {
+      "versionCode": 12,
+      "versionName": "1.0.1",
+      "tag": "android-v1.0.1-12",
+      "commit": "149b2291eff2b75bdd6799d5ef7e86048f0bb4d7",
+      "state": "uploaded",
+      "date": "2026-12-11T00:21:41.300Z",
+      "note": "Verified local Android handoff; release/device evidence pending.",
+      "published": [
+        {
+          "track": "production",
+          "status": "completed",
+          "date": "2026-12-11T04:11:45.117Z",
+          "editId": "16777272401051760282"
+        }
+      ]
     }
   ]
 }

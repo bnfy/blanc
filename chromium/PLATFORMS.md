@@ -5,6 +5,29 @@ The Mac is the reference; a line here is either a deliberate difference or a
 gap with the milestone that closes it. Windows design:
 `docs/superpowers/specs/2026-11-17-windows-fork-design.md`.
 
+## Installing Blanc Player from the protected-video notice
+
+This feature is awaiting release checks. `kBlancPlayerPublic` is false.
+Beta builds without Player keep the released-Blanc notice. A test launch
+can exercise the new notice with a local signed file and a stand-in installer.
+
+| Platform | What happens after the person clicks Install Blanc Player |
+| --- | --- |
+| Mac with Apple silicon | Blanc checks the signed file, download size and SHA-256, unpacks the zip, then checks the Player identifier, team, nested signatures and Gatekeeper verdict. It registers the app in `/Applications` or, if that folder is unwritable, `~/Applications`. |
+| Windows x64 | Blanc checks the signed file, download size and SHA-256, then verifies the Bananify Creative signature. It runs the per-user installer silently and waits up to five minutes for a successful exit and a detectable installation. |
+| Linux x64 | PackageKit refreshes package lists, resolves `blanc-player` and requests a trusted install from Blanc's repository. The system handles the password prompt. The repository origin list must be filled from hosted Ubuntu and Fedora runs before installation can proceed. |
+
+Mac and Windows need the public signing key pinned before downloads can
+start. Intel Macs, Windows on Arm, Linux arm64 and systems without PackageKit
+on Linux keep **Get Blanc Player** in the Player notice. Private tabs offer
+only **Not now** in that notice.
+
+Windows and tabs share one install. Cancel, quitting Blanc or closing the
+last window stops it. A failed install offers **Try again** and **Get it
+from blanc.day**. After success, Blanc hands off only the pages whose tabs
+requested installation and still show the same site. It leaves those tabs
+open. See `docs/superpowers/specs/2026-12-13-player-one-click-install-design.md`.
+
 ## Windows (x64, cross-compiled preview; W0 to W2, 2026-11-17 to 11-18)
 
 | Area | Windows today | Closes in |
@@ -28,6 +51,7 @@ gap with the milestone that closes it. Windows design:
 | Electron profile import | Runs with the Windows platform name; Windows key formats are not handled. Importing open tabs and Favorites from Chrome, Edge, Brave, Chromium and Vivaldi reads their Windows folders, and a running Chrome is recognized by its `lockfile` (W2 B3) | S2 on Windows (Electron profile) |
 | Protected video | No notice handoff to Electron Blanc | With the Mac's (D3) |
 | Platform name | `win32` to the Island, the sync runner, sync and telemetry (`blanc/common/host_platform.h`) | Done |
+| Match site colors | Read from the page's styles in an isolated world (`kBlancIslandTintFromStyles`, on by default only on Windows), never by copying the page: a copy makes Viz draw that frame without DirectComposition overlays, and Intel graphics flashed white on it (#1842). A top edge drawn by an image, video, frame, SVG or picture background (or a gradient it can't place) is unknown and keeps the page's theme color, where the Mac and Linux read its pixels | Deliberate |
 
 ## Linux
 
@@ -49,14 +73,24 @@ gap with the milestone that closes it. Windows design:
 | Arc import | The importer's file choice uses GTK's native chooser; the suite drives it on X11. | L2 |
 | Screen sharing | X11: Chromium's own picker shares a tab or the whole screen. Wayland: the picker's Window choice hands over to the desktop portal (GNOME's Share Screen); the Island shows its sharing chip and Stop ends the stream. Chromium's "is sharing" bar floats over the page's content near the top. [VM check](linux/hand-checks-l2.md) | L2 |
 | Beta packages | **Blanc Beta** (`blanc-beta`), public since 158.0.8127.906 (November 23, 2026): `.deb` and `.rpm` for x64 and arm64 under `/opt/bnfy/blanc-beta`, launcher `/usr/bin/blanc-beta`, data folder `~/.config/blanc-beta`, beside the preview and shipping Blanc. Installing adds `pkg.blanc.day` (production) with Blanc's key; the daily cron keeps that source and key in place. [L3 report](reports/l3-linux.json) | L3 |
-| Repository | Signed apt (`InRelease`, `Release.gpg`) and dnf (`repomd.xml.asc`, signed RPMs) metadata on Cloudflare R2, served by Workers at `pkg.blanc.day` and `pkg-staging.blanc.day`. The owner's Mac signs; a runner builds the metadata from the approved packages and never holds the key. Each release goes to staging first, is proven there, and the same tree is published. No DEP-11 (AppStream) metadata yet. [Package repository](linux/repository.md) | L3 |
-| Updates | apt and dnf offer each new beta with the system's other updates; unattended upgrades skip third-party repositories unless the person allows them. Chromium checks the installed version every 2 hours and the Island then shows **Restart to update**, which relaunches into the new version with tabs restored. Ubuntu 26.04 has no Software Updater, and its App Center lists the update only once the repository publishes DEP-11 metadata (planned before the .37 update). [VM check](linux/hand-checks-l3.md) | L3 |
+| Repository | Signed apt (`InRelease`, `Release.gpg`) and dnf (`repomd.xml.asc`, signed RPMs) metadata on Cloudflare R2, served by Workers at `pkg.blanc.day` and `pkg-staging.blanc.day`. The owner's Mac signs; a runner builds the metadata from the approved packages and never holds the key. Each release goes to staging first, is proven there, and the same tree is published. Since 909 it also publishes a DEP-11 (AppStream) catalog built from the package's own metainfo file. [Package repository](linux/repository.md) | L3 |
+| Updates | apt and dnf offer each new beta with the system's other updates; unattended upgrades skip third-party repositories unless the person allows them. Chromium checks the installed version every 2 hours and the Island then shows **Restart to update**, which relaunches into the new version with tabs restored. Ubuntu 26.04 has no Software Updater, and its App Center lists the update from the repository's DEP-11 catalog (seen in the 909 VM check). [VM check](linux/hand-checks-l3.md) | L3 |
 | Uninstall | `apt purge` or `dnf remove` removes the program, the repository source, its key and the cron job, and keeps `~/.config/blanc-beta`, as Chrome's packages do. Shipping Blanc's and other browsers' profiles and repositories are untouched (checked on all six legs). | L3 |
 | Spell check | Hunspell, as in Chromium; the dictionary for the interface language downloads from `redirector.gvt1.com/edgedl/chrome/dict/`, as shipping Electron Blanc does on Linux. On a Mac the system spell checker is used instead. | L3 |
 
+### Blanc's shortcuts
+
+Shipping's keys that Chromium has no command for go through Blanc's key layer
+(`blanc_shortcuts.h`): on the Mac an NSEvent local monitor, ahead of the main
+menu's key equivalents and the page; on Windows and Linux the same aura::Env
+system pre-target handler as Ctrl+Tab below. Windows and Linux skip AltGr
+(Ctrl+Alt is AltGr on many layouts, so the Mac's ⌥⌘Z and ⌥⇧⌘C have no key
+there, as in shipping); on the Mac a chord with ⌥ matches the physical key,
+because ⌥ changes the character. Key repeats are taken and do nothing.
+
 ### Ctrl+Tab
 
-At the 159.0.8154.33 pin (re-checked 2026-11-25; first written at 158.0.8127.2), X11Window::DispatchUiEvent forwards the translated
+At the 160.0.8195.7 pin (re-checked 2026-12-06; first written at 158.0.8127.2), X11Window::DispatchUiEvent forwards the translated
 key to the platform window delegate. WaylandEventSource::OnKeyboardKeyEvent
 decodes the compositor's key with the current XKB modifiers and dispatches to
 the keyboard-focused WaylandWindow. Both reach aura's WindowEventDispatcher.
@@ -73,7 +107,8 @@ press returns to the window's FocusManager after the renderer responds.
 The Island registers both accelerators at normal priority after BrowserView.
 It forwards the actual accelerator to BrowserView and identifies Ctrl+Tab for
 the duration of that command. With Chromium's `browser.ctrl_tab_mru` at its
-default false, the command calls SelectNextTab or SelectPreviousTab, where
+default false, the command (since 160 the kActionCycleToNextTab and
+kActionCycleToPrevTab actions) calls SelectNextTab or SelectPreviousTab, where
 patch 0088 calls Blanc. X11's
 KeyboardCodeFromXKeysym maps XK_ISO_Left_Tab to VKEY_TAB. On Wayland the
 XKB mapping yields DomKey::TAB and VKEY_TAB. In both cases EF_SHIFT_DOWN
@@ -88,9 +123,10 @@ VM on November 22, 2026.
 
 ### Caption buttons
 
-At Chromium 159.0.8154.33 (re-checked 2026-11-25; first written at 158.0.8127.2) an Island is a normal browser window. X11 and
+At Chromium 160.0.8195.7 (re-checked 2026-12-06; first written at 158.0.8127.2) an Island is a normal browser window. X11 and
 Wayland both use CreateBrowserFrameViewLinux. With the system theme and a
-toolkit NavButtonProvider it constructs BrowserFrameViewLinuxNative and
+toolkit NavButtonProvider, in a window that isn't private (since 160 private
+windows ignore the toolkit theme and get Chromium's own frame), it constructs BrowserFrameViewLinuxNative and
 BrowserFrameViewLayoutLinuxNative. Otherwise it constructs BrowserFrameViewLinux
 and BrowserFrameViewLayoutLinux. Both use OpaqueBrowserFrameView's buttons.
 SettingsProviderGtk reads GtkSettings' gtk-decoration-layout on startup and
@@ -98,7 +134,9 @@ on notify (including outside GNOME). GtkUi sets WindowButtonOrderProvider's
 leading/trailing vectors and notifies the LinuxUi observers. The frame's
 OnWindowButtonOrderingChange copies the order into the layout and relays out
 the root. OpaqueBrowserFrameViewLayout::LayoutWindowControls places the
-visible buttons, substituting Restore when maximized. The native variant
+visible buttons, substituting Restore when maximized. Since 160 a Material
+caption button (the non-native frame's) takes clicks only on its hover circle,
+and the frame around it drags the window. The native variant
 uses toolkit button images, margins and spacing. CalculateClientAreaBounds
 uses NonClientTopHeight, which includes title/icon height when a title is
 shown and otherwise retains the frame's top border and extra top thickness.
@@ -123,6 +161,12 @@ menu and Settings in the owner's Ubuntu VM on 2026-11-22. [VM check 11](linux/ha
 The later candidate `linux-x64-64f8e6871c8fb16f` passed all eight
 hosted checks under X11 (input) and all eight
 under Wayland (layout). [Window-button run 44950261755](https://github.com/bnfy/blanc/actions/runs/44950261755)
+On 160.0.8195.7 the prototypes `linux-x64-ca117f0ba8c9c0b7` and
+`linux-arm64-50f2aeb42494aee2` passed every case under both (runs
+[47686372957](https://github.com/bnfy/blanc/actions/runs/47686372957) and
+[47686375370](https://github.com/bnfy/blanc/actions/runs/47686375370)), once
+the window-size check launched without the resolver map, whose flag bar it had
+never allowed for (it failed the same way on 159, run 47684901753).
 
 ### Crash reporting
 
