@@ -33,8 +33,8 @@ test('runtime SBOM covers npm closure, Electron, fonts, and blocker provenance',
   assert.ok(refs.has('asset:roboto-flex-clock-font'));
   assert.ok(refs.has('asset:ublock-origin'));
   assert.ok(refs.has('pkg:npm/electron@45.5.0'));
-  assert.ok(refs.has('pkg:npm/%401password/sdk@0.5.0'));
-  assert.ok(refs.has('pkg:npm/%401password/sdk-core@0.5.0'));
+  assert.ok(refs.has('pkg:npm/%401password/sdk@0.6.0'));
+  assert.ok(refs.has('pkg:npm/%401password/sdk-core@0.6.0'));
   assert.ok(refs.has('asset:inter-font'));
   assert.ok(refs.has('asset:jetbrains-mono-font'));
   assert.ok(refs.has('asset:caveat-font'));
@@ -202,8 +202,8 @@ test('after-pack compliance payload contains SBOM, framework notices, and every 
   const licenses = fs.readdirSync(path.join(resources, 'ThirdPartyLicenses'));
   assert.equal(licenses.length, 47, '35 runtime npm records plus seven OFL fonts, uBlock GPL/LGPL, Lucide, Dark Reader and Kagi bangs');
   assert.equal(fs.readFileSync(path.join(resources, 'ThirdPartyLicenses/LGPL-3.0.txt'), 'utf8'), fs.readFileSync(path.join(ROOT, 'ublock/licenses/LGPL-3.0.txt'), 'utf8'));
-  assert.ok(licenses.includes('1password__sdk--0.5.0.txt'));
-  assert.ok(licenses.includes('1password__sdk-core--0.5.0.txt'));
+  assert.ok(licenses.includes('1password__sdk--0.6.0.txt'));
+  assert.ok(licenses.includes('1password__sdk-core--0.6.0.txt'));
   assert.ok(licenses.includes('lazy-val--1.0.5.txt'));
   assert.ok(licenses.includes('inter-OFL.txt'));
   assert.equal(fs.readFileSync(path.join(resources, 'ThirdPartyLicenses/LICENSE.txt'), 'utf8'), fs.readFileSync(path.join(ROOT, 'ublock/LICENSE.txt'), 'utf8'));

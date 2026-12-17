@@ -20,14 +20,14 @@
   "components": [
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%401password/sdk-core@0.5.0",
+      "bom-ref": "pkg:npm/%401password/sdk-core@0.6.0",
       "name": "@1password/sdk-core",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f60ecb58e29129d78f67ce5ebd5804f711289b70c083785123241d3b02cfbe92ff17b2a90d79941cc8bbdabb2a27129a0db580a579ab6230c4c4c48fa9483bc7"
+          "content": "d88fb488cf89def6d87853169c4aceea7348983b7995ffb8bf3a522339af60d6faccc816f8f70a528520ab2e5a0e433dd39687803284a740d61b7912067189ea"
         }
       ],
       "licenses": [
@@ -37,7 +37,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%401password/sdk-core@0.5.0",
+      "purl": "pkg:npm/%401password/sdk-core@0.6.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -59,20 +59,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@1password/sdk-core/-/sdk-core-0.5.0.tgz"
+          "url": "https://registry.npmjs.org/@1password/sdk-core/-/sdk-core-0.6.0.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%401password/sdk@0.5.0",
+      "bom-ref": "pkg:npm/%401password/sdk@0.6.0",
       "name": "@1password/sdk",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "93a928bf7a5c03b3d1836b5ebfd0a04df11fff7252c80a75d413d034212ca800f7d906ea334df63970b5adf8f20bc05ad2c7c7f8d1d86717227d4653a321b260"
+          "content": "0dea6457987fa96d16b59203acb26406f6c79eef85a30f34934029dce26297ef02ef6105ee746d1c399382ff3e1ed420a2151ff3593b0fa313c3b9b1f5b47ca8"
         }
       ],
       "licenses": [
@@ -82,7 +82,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%401password/sdk@0.5.0",
+      "purl": "pkg:npm/%401password/sdk@0.6.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -104,7 +104,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@1password/sdk/-/sdk-0.5.0.tgz"
+          "url": "https://registry.npmjs.org/@1password/sdk/-/sdk-0.6.0.tgz"
         }
       ]
     },
@@ -20893,7 +20893,7 @@
     {
       "ref": "application:root:blanc@1.56.0",
       "dependsOn": [
-        "pkg:npm/%401password/sdk@0.5.0",
+        "pkg:npm/%401password/sdk@0.6.0",
         "pkg:npm/%40cucumber/cucumber@13.3.0",
         "pkg:npm/%40electron/asar@4.3.4",
         "pkg:npm/%40eslint/js@10.0.1",
@@ -20912,13 +20912,13 @@
       ]
     },
     {
-      "ref": "pkg:npm/%401password/sdk-core@0.5.0",
+      "ref": "pkg:npm/%401password/sdk-core@0.6.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%401password/sdk@0.5.0",
+      "ref": "pkg:npm/%401password/sdk@0.6.0",
       "dependsOn": [
-        "pkg:npm/%401password/sdk-core@0.5.0"
+        "pkg:npm/%401password/sdk-core@0.6.0"
       ]
     },
     {
