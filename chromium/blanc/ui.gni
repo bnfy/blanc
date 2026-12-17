@@ -234,6 +234,7 @@ source_set(target_name) {
     "//chrome/browser/ui/views/web_apps/frame_toolbar:web_app_frame_toolbar_view",
     "//chrome/browser/ui/waap:manager",
     "//chrome/browser/ui/waap:window_metrics_manager",
+    "//chrome/browser/ui/waap:window_creation",
     "//chrome/browser/ui/web_applications",
     "//chrome/browser/ui/webui/top_chrome",
     "//chrome/browser/ui/window_feature_controller",

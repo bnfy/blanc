@@ -522,6 +522,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "modules/selected_shipping.cc"
 #include "modules/selected_shipping_browser.cc"
 #include "components/prefs/scoped_user_pref_update.h"
+#include "chrome/browser/ui/waap/window_creation.h"
 
 // Chromium 161 dropped the global WindowOpenDisposition alias.
 using WindowOpenDisposition = ui::mojom::WindowOpenDisposition;
@@ -544,6 +545,16 @@ bool IslandTakesClick(views::View* parent, views::View* island, const gfx::Point
 // window's Island host paints the band from `spec` (cleared when null).
 void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int* band, int* rail);
 namespace {
+
+// Chromium 161 CHECKs, when a normal window is shown, that its creation
+// source was recorded (InitialWebUIWindowMetricsManager). Every window Blanc
+// opens itself goes through here. The source only feeds a histogram Blanc
+// never uploads.
+BrowserWindowInterface* CreateBlancWindow(
+    BrowserWindowCreateParams params,
+    waap::NewWindowCreationSource source = waap::NewWindowCreationSource::kNewEmptyWindow) {
+  return waap::CreateBrowserWindowAndRecordCreationSource(std::move(params), source);
+}
 
 // Chromium 161's selection change carries tab states, not WebContents.
 content::WebContents* SelectionContents(const tabs::TabStripModelSelectionState& state) {
@@ -3448,7 +3459,7 @@ class SpaceHold : public base::SupportsUserData::Data, public TabStripModelObser
     params.omit_from_session_restore = true;
     params.should_trigger_session_restore = false;
     params.initial_bounds = bounds;
-    hold->window_ = CreateBrowserWindow(std::move(params));
+    hold->window_ = CreateBlancWindow(std::move(params));
 #if BUILDFLAG(IS_MAC)
     blanc::KeepWindowOutOfMenus(hold->window_->GetWindow()->GetNativeWindow());
 #endif
@@ -7192,7 +7203,7 @@ BrowserWindowInterface* EnsureRouteWindow() {
       GetBrowserWindowCreationStatusForProfile(*profile) != BrowserWindowInterface::CreationStatus::kOk) return nullptr;
   BrowserWindowCreateParams params(profile, true);
   params.should_trigger_session_restore = false;
-  return CreateBrowserWindow(std::move(params));
+  return CreateBlancWindow(std::move(params));
 }
 void OpenRoutedURL(BrowserWindowInterface* browser, const GURL& url, bool private_tab, bool background) {
   if (!browser || browser->IsDeleteScheduled()) return;
@@ -7216,7 +7227,7 @@ void FinishLinkRoute(const std::string& token, bool accepted) {
     auto* profile = target->GetProfile();
     if (GetBrowserWindowCreationStatusForProfile(*profile) == BrowserWindowInterface::CreationStatus::kOk) {
       BrowserWindowCreateParams params(profile, true); params.should_trigger_session_restore = false;
-      target = CreateBrowserWindow(std::move(params));
+      target = CreateBlancWindow(std::move(params), waap::NewWindowCreationSource::kNavigation);
     } else target = nullptr;
   } else if (!same_profile) target = nullptr;
   if (!target) {target = pending.source ? pending.source.get() : EnsureRouteWindow(); pending.private_tab = false;}
@@ -7262,7 +7273,7 @@ void LoadedRouteProfile(std::string token, Profile* profile) {
     if (GetBrowserWindowCreationStatusForProfile(*profile) != BrowserWindowInterface::CreationStatus::kOk) {FinishLinkRoute(token, false); return;}
     BrowserWindowCreateParams params(profile, true);
     params.should_trigger_session_restore = false;
-    browser = CreateBrowserWindow(std::move(params));
+    browser = CreateBlancWindow(std::move(params), waap::NewWindowCreationSource::kNavigation);
     if (!browser) {FinishLinkRoute(token, false); return;}
     chrome::AddTabAt(browser, GURL("chrome://newtab/"), -1, false);
     if (pending.background) browser->GetWindow()->ShowInactive(); else browser->GetWindow()->Show();
@@ -12771,7 +12782,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       // A page that crashed while held would show blank; it has nothing to keep.
       for (auto& page : pages) if (page && page->IsCrashed()) page.reset();
       if (std::ranges::any_of(pages, [](const auto& page) { return !!page; })) {
-        auto* created = CreateBrowserWindow(BrowserWindowCreateParams(profile, true));
+        auto* created = CreateBlancWindow(BrowserWindowCreateParams(profile, true), waap::NewWindowCreationSource::kMoveTabsToNewWindow);
         for (size_t i = 0; i < pages.size(); ++i) {
           if (!pages[i]) continue;
           ShowHeldPage(created, std::move(pages[i]),
@@ -14286,7 +14297,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           if (group) groups.emplace(*group, *GroupVisuals(model, *group));
         }
         // Allocate before detaching: an unavailable window changes nothing.
-        auto* created = CreateBrowserWindow(BrowserWindowCreateParams(profile, true));
+        auto* created = CreateBlancWindow(BrowserWindowCreateParams(profile, true), waap::NewWindowCreationSource::kMoveTabsToNewWindow);
         if (!created) { reply(true, base::Value(false)); return; }
         if (pages.size() == static_cast<size_t>(model->count()))
           chrome::AddTabAt(browser, GURL("chrome://newtab/"), -1, false);

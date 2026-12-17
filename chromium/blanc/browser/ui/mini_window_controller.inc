@@ -111,7 +111,7 @@ BrowserWindowInterface* CreateMiniWindow(const GURL& first = GURL("chrome://newt
   BrowserWindowCreateParams params(profile, true);
   params.omit_from_session_restore = true; params.should_trigger_session_restore = false;
   params.initial_bounds = MiniBounds(area, false);
-  auto* browser = CreateBrowserWindow(std::move(params));
+  auto* browser = CreateBlancWindow(std::move(params));
   if (!browser) return nullptr;
   auto state = std::make_unique<MiniWindowState>();state->browser = browser->GetWeakPtr();state->used = NextMiniUse();
   MiniWindows().emplace(browser, std::move(state));
