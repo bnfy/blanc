@@ -15,11 +15,13 @@
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <optional>
 
 #include "base/apple/bridging.h"
 #import "base/apple/foundation_util.h"
 #include "base/apple/scoped_cftyperef.h"
 #include "base/command_line.h"
+#include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/logging.h"
 #include "base/mac/mac_util.h"
@@ -728,17 +730,35 @@ void NativeWidgetNSWindowBridge::SetBounds(
       GetWindowSizeForClientSize(window_, clamped_content_size));
 
   NSScreen* previous_screen = [window_ screen];
+  const NSRect actual_ns_frame = gfx::ScreenRectToNSRect(actual_new_bounds);
 
-  [window_ setFrame:gfx::ScreenRectToNSRect(actual_new_bounds)
-            display:YES
-            animate:NO];
+  // `setFrame:display:animate:` can synchronously dispatch geometry callbacks
+  // that close or destroy `this`.
+  auto weak_ptr = factory_.GetWeakPtr();
+  [window_ setFrame:actual_ns_frame display:YES animate:NO];
+  if (!weak_ptr) {
+    return;
+  }
 
-  if (window_move_loop_) {
+  if (window_move_loop_ &&
+      base::FeatureList::IsEnabled(
+          remote_cocoa::features::
+              kSuppressAppKitFrameAdjustmentsDuringMoveLoop)) {
     // If the window bounds are updated programmatically during an active move
     // loop (e.g. by TabDragController when crossing display boundaries),
     // update the move loop baseline so subsequent mouse drag events calculate
     // deltas against the new frame rather than the stale initial frame.
-    window_move_loop_->SetBaseFrame([window_ frame], [NSEvent mouseLocation]);
+    // Preserve the requested unclamped origin (anchored at the top edge if
+    // AppKit changed the size) so a menu-bar clamp does not get baked into the
+    // drag offset (crbug.com/578189406).
+    NSRect base_frame = actual_ns_frame;
+    const NSSize applied_size = [window_ frame].size;
+    if (!NSEqualSizes(applied_size, actual_ns_frame.size)) {
+      base_frame = NSMakeRect(actual_ns_frame.origin.x,
+                              NSMaxY(actual_ns_frame) - applied_size.height,
+                              applied_size.width, applied_size.height);
+    }
+    window_move_loop_->SetBaseFrame(base_frame, [NSEvent mouseLocation]);
   }
 
   // If the window has focus but is not on the active space and the window was
@@ -1110,7 +1130,7 @@ void NativeWidgetNSWindowBridge::SetLocalEventMonitorEnabled(bool enabled) {
       }
 
       std::unique_ptr<ui::Event> ui_event =
-          ui::EventFromNative(base::apple::OwnedNSEvent(event));
+          ui::EventFromNative(ui::OwnedNSEvent(event));
       bool event_handled = false;
       if (ui_event && ui_event->type() != ui::EventType::kUnknown) {
         // Pass up whether or not the event is for this specific window. This
@@ -1517,7 +1537,11 @@ void NativeWidgetNSWindowBridge::OnWindowWillClose() {
 }
 
 void NativeWidgetNSWindowBridge::OnSizeChanged() {
+  auto weak_ptr = factory_.GetWeakPtr();
   UpdateWindowGeometry();
+  if (!weak_ptr) {
+    return;
+  }
   // The capture exclusion shape is expressed in window coordinates, so it has
   // to be re-applied to match the new window size.
   if (!ShouldAllowScreenshots()) {
@@ -1582,12 +1606,17 @@ void NativeWidgetNSWindowBridge::OnVisibilityChanged() {
 
 void NativeWidgetNSWindowBridge::OnSpaceActivationMayHaveChanged() {
   // Attach any children whose attachment was deferred by OrderChildren() while
-  // this window was not on the active space. A window returning to the active
-  // space is already visible and may not become the key window (e.g. the
-  // immersive fullscreen overlay window), so OnVisibilityChanged() and
-  // OnWindowKeyStatusChangedTo() will not be called to order its children.
+  // this window was not on the active space, and reanchor immersive overlays
+  // whose frame updates were skipped while off the active space. A window
+  // returning to the active space is already visible and may not become the key
+  // window (e.g. the immersive fullscreen overlay window), so
+  // OnVisibilityChanged() and OnWindowKeyStatusChangedTo() will not be called
+  // to order its children.
   if (window_.onActiveSpace) {
     OrderChildren();
+    if (immersive_mode_controller_) {
+      immersive_mode_controller_->Reanchor();
+    }
   }
   bool is_visible_on_screen = window_.onActiveSpace;
   if (base::FeatureList::IsEnabled(
@@ -2079,7 +2108,10 @@ void NativeWidgetNSWindowBridge::SetActivationIndependence(bool independence) {
 void NativeWidgetNSWindowBridge::SetAspectRatio(
     const gfx::SizeF& aspect_ratio,
     const gfx::Size& excluded_margin) {
-  DCHECK(!aspect_ratio.IsEmpty());
+  if (aspect_ratio.IsEmpty()) {
+    [window_delegate_ setAspectRatio:std::nullopt excludedMargin:gfx::Size()];
+    return;
+  }
   [window_delegate_ setAspectRatio:aspect_ratio.width() / aspect_ratio.height()
                     excludedMargin:excluded_margin];
 }
@@ -2243,7 +2275,23 @@ void NativeWidgetNSWindowBridge::OrderChildren() {
   if (!window.visible || !window.onActiveSpace) {
     return;
   }
+  // The calls below can re-enter (e.g. a visibility observer creating or
+  // closing a child widget, or closing this window), which can modify
+  // `child_windows_`, destroy children, or destroy `this`. Iterate over a
+  // snapshot of weak pointers, and re-validate everything on each iteration.
+  base::WeakPtr<NativeWidgetNSWindowBridge> weak_self = factory_.GetWeakPtr();
+  std::vector<base::WeakPtr<NativeWidgetNSWindowBridge>> weak_child_windows;
+  weak_child_windows.reserve(child_windows_.size());
   for (NativeWidgetNSWindowBridge* child : child_windows_) {
+    weak_child_windows.push_back(child->factory_.GetWeakPtr());
+  }
+  for (const auto& child : weak_child_windows) {
+    if (!weak_self) {
+      return;
+    }
+    if (!child || child->parent_ != this) {
+      continue;
+    }
     if (!child->wants_to_be_visible())
       continue;
     NSWindow* child_window = child->window_;
@@ -2339,7 +2387,11 @@ void NativeWidgetNSWindowBridge::UpdateWindowGeometry() {
   if (live_resize_.pending_window_frame.has_value()) {
     return;
   }
+  auto weak_ptr = factory_.GetWeakPtr();
   bool content_resized = SendWindowFrameChangeToHost();
+  if (!weak_ptr) {
+    return;
+  }
 
   CheckAndNotifyZoomedStateChanged();
   CheckAndNotifyAllWorkspacesStateChanged();

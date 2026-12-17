@@ -60,7 +60,6 @@
 #include "third_party/blink/public/web/web_node.h"
 #include "third_party/blink/public/web/web_plugin.h"
 #include "third_party/blink/public/web/web_popup_menu_info.h"
-#include "third_party/blink/public/web/web_record_replay_client.h"
 #include "third_party/blink/public/web/web_settings.h"
 #include "third_party/blink/public/web/web_view_client.h"
 #include "third_party/blink/public/web/web_window_features.h"
@@ -209,14 +208,12 @@ ChromeClientImpl::ChromeClientImpl(WebViewImpl* web_view)
   DCHECK(web_view_);
 }
 
-ChromeClientImpl::~ChromeClientImpl() {
-  DCHECK(file_chooser_queue_.empty());
-}
+ChromeClientImpl::~ChromeClientImpl() = default;
 
 void ChromeClientImpl::Trace(Visitor* visitor) const {
   visitor->Trace(popup_opening_observers_);
+  visitor->Trace(file_chooser_queue_);
   visitor->Trace(external_date_time_chooser_);
-  visitor->Trace(commit_observers_);
   ChromeClient::Trace(visitor);
 }
 
@@ -224,10 +221,18 @@ WebViewImpl* ChromeClientImpl::GetWebView() const {
   return web_view_;
 }
 
+bool ChromeClientImpl::DoesComposite() const {
+  return web_view_ && web_view_->does_composite();
+}
+
 void ChromeClientImpl::ChromeDestroyed() {
   // Clear |web_view_| since it is refcounted and this class is a GC'd object
   // and may outlive the WebViewImpl.
   web_view_ = nullptr;
+  for (auto& chooser : file_chooser_queue_) {
+    chooser->ChromeDestroyed();
+  }
+  file_chooser_queue_.clear();
 }
 
 void ChromeClientImpl::SetWindowRect(const gfx::Rect& requested_rect,
@@ -400,6 +405,13 @@ bool ChromeClientImpl::AcceptsLoadDrops() const {
 std::optional<bool> ChromeClientImpl::GetWebRTCPostQuantumKeyAgreement() const {
   CHECK(web_view_);
   return web_view_->GetRendererPreferences().webrtc_post_quantum_key_agreement;
+}
+
+std::optional<bool> ChromeClientImpl::GetWebRTCRtpHeaderEncryptionEnabled()
+    const {
+  CHECK(web_view_);
+  return web_view_->GetRendererPreferences()
+      .webrtc_rtp_header_encryption_enabled;
 }
 
 Page* ChromeClientImpl::CreateWindowDelegate(
@@ -858,9 +870,8 @@ ChromeClientImpl::GetExternalDateTimeChooserForTesting() {
   return external_date_time_chooser_.Get();
 }
 
-void ChromeClientImpl::OpenFileChooser(
-    LocalFrame* frame,
-    scoped_refptr<FileChooser> file_chooser) {
+void ChromeClientImpl::OpenFileChooser(LocalFrame* frame,
+                                       FileChooser* file_chooser) {
   NotifyPopupOpeningObservers();
 
   static const wtf_size_t kMaximumPendingFileChooseRequests = 4;
@@ -875,7 +886,7 @@ void ChromeClientImpl::OpenFileChooser(
     // a file picker, which will address this issue in a better way.
     return;
   }
-  file_chooser_queue_.push_back(file_chooser.get());
+  file_chooser_queue_.push_back(file_chooser);
   if (file_chooser_queue_.size() == 1) {
     // Actually show the browse dialog when this is the first request.
     if (file_chooser->OpenFileChooser(*this))
@@ -886,8 +897,8 @@ void ChromeClientImpl::OpenFileChooser(
 }
 
 void ChromeClientImpl::DidCompleteFileChooser(FileChooser& chooser) {
-  if (!file_chooser_queue_.empty() &&
-      file_chooser_queue_.front().get() != &chooser) {
+  if (file_chooser_queue_.empty() ||
+      file_chooser_queue_.front().Get() != &chooser) {
     // This function is called even if |chooser| wasn't stored in
     // file_chooser_queue_.
     return;
@@ -895,7 +906,7 @@ void ChromeClientImpl::DidCompleteFileChooser(FileChooser& chooser) {
   file_chooser_queue_.EraseAt(0);
   if (file_chooser_queue_.empty())
     return;
-  FileChooser* next_chooser = file_chooser_queue_.front().get();
+  FileChooser* next_chooser = file_chooser_queue_.front().Get();
   if (next_chooser->OpenFileChooser(*this))
     return;
   // Choosing failed, so try the next chooser.
@@ -1094,7 +1105,7 @@ bool ChromeClientImpl::ShouldOpenUIElementDuringPageDismissal(
   builder.Append(".");
 
   WebLocalFrameImpl::FromFrame(frame)->AddMessageToConsole(WebConsoleMessage(
-      mojom::ConsoleMessageLevel::kError, builder.ToString()));
+      mojom::ConsoleMessageLevel::kError, builder.ReleaseString()));
 
   return false;
 }
@@ -1160,22 +1171,6 @@ void ChromeClientImpl::BeginLifecycleUpdates(LocalFrame& main_frame) {
   DCHECK(main_frame.IsMainFrame());
   DCHECK(web_view_);
   web_view_->StopDeferringMainFrameUpdate();
-}
-
-void ChromeClientImpl::RegisterForCommitObservation(CommitObserver* observer) {
-  commit_observers_.insert(observer);
-}
-
-void ChromeClientImpl::UnregisterFromCommitObservation(
-    CommitObserver* observer) {
-  commit_observers_.erase(observer);
-}
-
-void ChromeClientImpl::WillSnapshotCommitState() {
-  // Make a copy since callbacks may modify the set as we're iterating it.
-  auto observers = commit_observers_;
-  for (auto& observer : observers)
-    observer->WillSnapshotCommitState();
 }
 
 std::unique_ptr<cc::ScopedPauseRendering> ChromeClientImpl::PauseRendering(
@@ -1317,13 +1312,9 @@ void ChromeClientImpl::ShowVirtualKeyboardOnElementFocus(LocalFrame& frame) {
 }
 
 void ChromeClientImpl::DidDispatchMouseDown(Node& mouse_down_node) {
-  LocalFrame* frame = mouse_down_node.GetDocument().GetFrame();
-  if (auto* fill_client = AutofillClientFromFrame(frame)) {
+  if (auto* fill_client =
+          AutofillClientFromFrame(mouse_down_node.GetDocument().GetFrame())) {
     fill_client->DidReceiveLeftMouseDownOrGestureTapInNode(
-        WebNode(&mouse_down_node));
-  }
-  if (auto* record_replay_client = RecordReplayClientFromFrame(frame)) {
-    record_replay_client->DidReceiveLeftMouseDownOrGestureTapInNode(
         WebNode(&mouse_down_node));
   }
 }
@@ -1394,13 +1385,9 @@ void ChromeClientImpl::DidUserChangeContentEditableContent(Element& element) {
 
 void ChromeClientImpl::DidEndEditingOnTextField(
     HTMLInputElement& input_element) {
-  LocalFrame* frame = input_element.GetDocument().GetFrame();
-  if (auto* fill_client = AutofillClientFromFrame(frame)) {
+  if (auto* fill_client =
+          AutofillClientFromFrame(input_element.GetDocument().GetFrame())) {
     fill_client->TextFieldDidEndEditing(WebInputElement(&input_element));
-  }
-  if (auto* record_replay_client = RecordReplayClientFromFrame(frame)) {
-    record_replay_client->TextFieldDidEndEditing(
-        WebInputElement(&input_element));
   }
 }
 
@@ -1421,13 +1408,9 @@ void ChromeClientImpl::TextFieldDataListChanged(HTMLInputElement& input) {
 
 void ChromeClientImpl::DidChangeSelectionInSelectControl(
     HTMLFormControlElement& element) {
-  LocalFrame* frame = element.GetDocument().GetFrame();
-  if (auto* fill_client = AutofillClientFromFrame(frame)) {
+  if (auto* fill_client =
+          AutofillClientFromFrame(element.GetDocument().GetFrame())) {
     fill_client->SelectControlSelectionChanged(WebFormControlElement(&element));
-  }
-  if (auto* record_replay_client = RecordReplayClientFromFrame(frame)) {
-    record_replay_client->SelectControlSelectionChanged(
-        WebFormControlElement(&element));
   }
 }
 
@@ -1516,16 +1499,6 @@ WebAutofillClient* ChromeClientImpl::AutofillClientFromFrame(
 
   return WebLocalFrameImpl::FromFrame(frame)->AutofillClient();
 }
-
-WebRecordReplayClient* ChromeClientImpl::RecordReplayClientFromFrame(
-    LocalFrame* frame) {
-  if (!frame) {
-    return nullptr;
-  }
-
-  return WebLocalFrameImpl::FromFrame(frame)->RecordReplayClient();
-}
-
 
 void ChromeClientImpl::DocumentDetached(Document& document) {
   for (auto& it : file_chooser_queue_) {

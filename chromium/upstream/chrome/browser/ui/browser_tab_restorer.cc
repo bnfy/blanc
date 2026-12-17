@@ -11,10 +11,13 @@
 #include "chrome/browser/sessions/tab_restore_service_factory.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_live_tab_context.h"
+#include "chrome/browser/ui/browser_tabrestore.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/pick_up_cuj_controller.h"
 #include "components/sessions/core/tab_restore_service.h"
 #include "components/sessions/core/tab_restore_service_observer.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 namespace chrome {
 namespace {
@@ -115,13 +118,20 @@ void RestoreTab(BrowserWindowInterface* browser) {
   }
 
   if (service->IsLoaded()) {
+    if (service->entries().empty()) {
+      return;
+    }
     sessions::LiveTabContext* const live_tab_context =
         BrowserLiveTabContext::From(browser);
     CHECK(live_tab_context);
     // This can destroy the browser if the last tabs there are in a group and
     // are moved to a different browser as part of the restore. Do not attempt
     // to access `browser` after this.
-    service->RestoreMostRecentEntry(live_tab_context);
+    NotifyRestoredPickUpRevisit(
+        PickUpCujController::EntryPoint::kReopenClosedTab,
+        service->RestoreEntryById(live_tab_context,
+                                  service->entries().front()->id,
+                                  ui::mojom::WindowOpenDisposition::kUnknown));
     return;
   }
 

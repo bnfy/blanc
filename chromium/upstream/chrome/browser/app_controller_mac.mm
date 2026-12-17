@@ -148,6 +148,7 @@
 #include "ui/color/color_provider.h"
 #include "ui/color/color_provider_manager.h"
 #include "ui/color/color_provider_source.h"
+#import "ui/events/cocoa/cocoa_event_utils.h"
 #include "ui/gfx/native_ui_types.h"
 #include "ui/menus/cocoa/menu_controller.h"
 #include "ui/native_theme/native_theme.h"
@@ -242,7 +243,9 @@ void LaunchBrowserStartup(Profile* profile) {
 
 // Creates an empty browser window with the given profile and returns a pointer
 // to the new |BrowserWindowInterface|.
-BrowserWindowInterface* CreateBrowser(Profile* profile) {
+BrowserWindowInterface* CreateBrowser(
+    Profile* profile,
+    base::TimeTicks trigger_time = base::TimeTicks()) {
   // Closes the first run if we open a new window.
   if (auto* fre_service =
           FirstRunServiceFactory::GetForBrowserContextIfExists(profile)) {
@@ -251,7 +254,8 @@ BrowserWindowInterface* CreateBrowser(Profile* profile) {
 
   {
     base::AutoReset<bool> auto_reset_in_run(&g_is_opening_new_window, true);
-    chrome::NewEmptyWindow(profile);
+    chrome::NewEmptyWindow(profile, /*should_trigger_session_restore=*/true,
+                           trigger_time);
   }
 
   BrowserWindowInterface* browser =
@@ -932,19 +936,35 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
 }
 
 - (void)tryToTerminateApplication {
+  // Consume `_isPoweringOff` up front so an aborted or redundant termination
+  // attempt never leaves it sticky for a later manual quit.
+  BOOL isPoweringOff = _isPoweringOff;
+  _isPoweringOff = NO;
+
   if ([self confirmQuitIfNeeded] == ConfirmQuitResultAborted) {
+    if (browser_shutdown::IsTryingToQuit()) {
+      // Preserve macOS power-off intent if OS shutdown interrupted an in-flight
+      // quit or restart.
+      if (isPoweringOff) {
+        browser_shutdown::SetIsOsShutdown(true);
+      }
+    } else {
+      // Clear any pending restart state if a relaunch was aborted at the
+      // confirm-quit panel, without disrupting an already-in-flight quit.
+      browser_shutdown::SetTryingToQuit(false);
+    }
     return;
   }
 
   // If termination is already underway (and this is a redundant attempt to
-  // quit) then there's nothing to be done.
+  // quit) then there's nothing to be done, except preserving OS power-off
+  // intent if macOS interrupted an in-flight quit or restart.
   if (browser_shutdown::IsTryingToQuit()) {
+    if (isPoweringOff) {
+      browser_shutdown::SetIsOsShutdown(true);
+    }
     return;
   }
-
-  // Reset this now that we've received the call to terminate.
-  BOOL isPoweringOff = _isPoweringOff;
-  _isPoweringOff = NO;
 
   // Stop the browser from re-opening when we close Chrome while
   // in the first run experience.
@@ -958,6 +978,8 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
   // Check for in-process downloads, and prompt the user if they really want
   // to quit (and thus cancel downloads).
   if (![self shouldQuitWithInProgressDownloads]) {
+    // Clear restart state if a relaunch was aborted at the downloads prompt.
+    browser_shutdown::SetTryingToQuit(false);
     return;
   }
 
@@ -965,6 +987,8 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
   // sessions.
   if (!isPoweringOff && _quitWithAppsController.get() &&
       !_quitWithAppsController->ShouldQuit()) {
+    // Clear restart state because Chrome is staying open for active apps.
+    browser_shutdown::SetTryingToQuit(false);
     chrome::OnClosingAllBrowsers(true);
     // This will close all browser sessions.
     chrome::CloseAllBrowsers();
@@ -978,6 +1002,11 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
     return;
   }
 
+  // Record OS power-off before closing browsers because macOS power-off exits
+  // through `CloseAllBrowsersAndQuit()` instead of `chrome::SessionEnding()`.
+  if (isPoweringOff) {
+    browser_shutdown::SetIsOsShutdown(true);
+  }
   // Initiate the shutdown.
   chrome::OnClosingAllBrowsers(true);
   chrome::CloseAllBrowsersAndQuit();
@@ -1485,8 +1514,10 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
       profiles, std::back_inserter(weakProfiles),
       [](Profile* profile) { return profile->GetWeakPtr(); });
 
-  // Pop the question, and return if the user chooses to quit.
-  if (![self userWillWaitForInProgressDownloads:totalBlockingDownloadCount]) {
+  // Don't cancel the quit if shutdown started while the prompt was open.
+  if (![self userWillWaitForInProgressDownloads:totalBlockingDownloadCount] ||
+      browser_shutdown::HasShutdownStarted() ||
+      g_browser_process->IsShuttingDown()) {
     return YES;
   }
 
@@ -1504,6 +1535,9 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
       browser = waap::CreateBrowserWindowAndRecordCreationSource(
           BrowserWindowCreateParams(profile.get(), /*user_gesture=*/true),
           waap::NewWindowCreationSource::kNewEmptyWindow);
+      if (!browser) {
+        continue;
+      }
       browser->GetWindow()->Show();
     }
 
@@ -1678,6 +1712,11 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
 }
 
 - (void)commandDispatch:(id)sender {
+  [self commandDispatch:sender
+              eventTime:ui::EventTimeFromNSEvent([NSApp currentEvent])];
+}
+
+- (void)commandDispatch:(id)sender eventTime:(base::TimeTicks)eventTime {
   // Drop commands received after shutdown was initiated.
   if (g_browser_process->IsShuttingDown() ||
       browser_shutdown::IsTryingToQuit()) {
@@ -1735,12 +1774,18 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
   // Asynchronously load profile first if needed.
   app_controller_mac::RunInLastProfileSafely(
       base::BindOnce(^(Profile* profile) {
-        [self executeCommand:sender withProfile:profile];
+        [self executeCommand:sender withProfile:profile eventTime:eventTime];
       }),
       app_controller_mac::kShowProfilePickerOnFailure);
 }
 
 - (void)executeCommand:(id)sender withProfile:(Profile*)profile {
+  [self executeCommand:sender withProfile:profile eventTime:base::TimeTicks()];
+}
+
+- (void)executeCommand:(id)sender
+           withProfile:(Profile*)profile
+             eventTime:(base::TimeTicks)eventTime {
   if (!profile) {
     // Couldn't load the Profile. RunInSafeProfileHelper will show the
     // ProfilePicker instead.
@@ -1759,7 +1804,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
       }
       [[fallthrough]];  // To create new window.
     case IDC_NEW_WINDOW:
-      CreateBrowser(profile->GetOriginalProfile());
+      CreateBrowser(profile->GetOriginalProfile(), eventTime);
       break;
     case IDC_FOCUS_LOCATION:
       chrome::ExecuteCommand(ActivateOrCreateBrowser(profile),
@@ -1771,7 +1816,8 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
       break;
     case IDC_NEW_INCOGNITO_WINDOW:
     case IDC_NEW_ISOLATED_WINDOW:
-      CreateBrowser(profile->GetPrimaryOTRProfile(/*create_if_needed=*/true));
+      CreateBrowser(profile->GetPrimaryOTRProfile(/*create_if_needed=*/true),
+                    eventTime);
       break;
     case IDC_RESTORE_TAB:
       app_controller_mac::TabRestorer::RestoreMostRecent(profile);
@@ -2145,9 +2191,11 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
 }
 
 // Explicitly bring to the foreground when creating new windows from the dock.
+// Dock clicks originate in the Dock process, so `[NSApp currentEvent]` is an
+// unrelated Chrome event and must not be used as the window trigger time.
 - (void)commandFromDock:(id)sender {
   [NSApp activateIgnoringOtherApps:YES];
-  [self commandDispatch:sender];
+  [self commandDispatch:sender eventTime:base::TimeTicks()];
 }
 
 - (NSMenu*)applicationDockMenu:(NSApplication*)sender {
@@ -2293,8 +2341,9 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
     bookmarkItem.hidden = NO;
     _bookmarkMenuBridge = nullptr;
   } else if (_bookmarkMenuBridge && !_isShuttingDown) {
-    CHECK_EQ(_bookmarkMenuBridge->GetProfile(),
-             _lastProfile->GetOriginalProfile(), base::NotFatalUntil::M163);
+    // TODO(crbug.com/593879097): CHECK-exclusion: Convert to a CHECK once we are confident it won't
+    // be triggered.
+    DCHECK_EQ(_bookmarkMenuBridge->GetProfile(), _lastProfile->GetOriginalProfile());
     // |_bookmarkMenuBridge| always points to the original profile. So, no need
     // to call OnProfileWillBeDestroyed() when the OTR profile is destroyed.
     if (!_lastProfile->IsOffTheRecord()) {
@@ -2685,6 +2734,9 @@ void OpenStartupTabsInBrowserWithProfile(const StartupTabs& tabs,
     browser = waap::CreateBrowserWindowAndRecordCreationSource(
         BrowserWindowCreateParams(profile, true),
         waap::NewWindowCreationSource::kLaunch);
+    if (!browser) {
+      return;
+    }
     browser->GetWindow()->Show();
   }
 
@@ -2697,8 +2749,11 @@ void OpenStartupTabsInBrowserWithProfile(const StartupTabs& tabs,
       first_run::IsChromeFirstRun() ? chrome::startup::IsFirstRun::kYes
                                     : chrome::startup::IsFirstRun::kNo;
   StartupBrowserCreatorImpl launch(base::FilePath(), dummy, first_run);
-  launch.OpenTabsInBrowser(browser, chrome::startup::IsProcessStartup::kNo,
-                           tabs, StartupBrowserCreatorImpl::TabOverWrite::kNo);
+  if (!launch.OpenTabsInBrowser(browser, chrome::startup::IsProcessStartup::kNo,
+                                tabs,
+                                StartupBrowserCreatorImpl::TabOverWrite::kNo)) {
+    return;
+  }
 
   // This NTP check should be replaced once https://crbug.com/41261582 is fixed.
   if (startupIndex != TabStripModel::kNoTab &&

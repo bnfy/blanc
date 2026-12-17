@@ -521,6 +521,11 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "modules/selected_custom.cc"
 #include "modules/selected_shipping.cc"
 #include "modules/selected_shipping_browser.cc"
+#include "components/prefs/scoped_user_pref_update.h"
+#include "chrome/browser/ui/waap/window_creation.h"
+
+// Chromium 161 dropped the global WindowOpenDisposition alias.
+using WindowOpenDisposition = ui::mojom::WindowOpenDisposition;
 
 namespace blanc_prototype {
 // The Island's own header height, before auto-hide moves the page over it.
@@ -540,6 +545,34 @@ bool IslandTakesClick(views::View* parent, views::View* island, const gfx::Point
 // window's Island host paints the band from `spec` (cleared when null).
 void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int* band, int* rail);
 namespace {
+
+// Chromium 161 CHECKs, when a normal window is shown, that its creation
+// source was recorded (InitialWebUIWindowMetricsManager). Every window Blanc
+// opens itself goes through here. The source only feeds a histogram Blanc
+// never uploads.
+BrowserWindowInterface* CreateBlancWindow(
+    BrowserWindowCreateParams params,
+    waap::NewWindowCreationSource source = waap::NewWindowCreationSource::kNewEmptyWindow) {
+  return waap::CreateBrowserWindowAndRecordCreationSource(std::move(params), source);
+}
+
+// Chromium 161's selection change carries tab states, not WebContents.
+content::WebContents* SelectionContents(const tabs::TabStripModelSelectionState& state) {
+  tabs::TabInterface* tab = state.active_tab();
+  return tab ? tab->GetContents() : nullptr;
+}
+
+// Chromium 161 returns a RestoreResult; the closed-tab code works with the
+// restored tabs, or nothing when the entry wasn't restored.
+std::optional<std::vector<sessions::LiveTab*>> RestoreEntry(
+    sessions::TabRestoreService* service, sessions::LiveTabContext* context, SessionID id,
+    WindowOpenDisposition disposition = WindowOpenDisposition::kNewForegroundTab) {
+  auto result = service->RestoreEntryById(context, id, disposition);
+  if (result.status != sessions::TabRestoreService::RestoreResult::Status::kRestored) return std::nullopt;
+  std::vector<sessions::LiveTab*> tabs;
+  for (const auto& tab : result.restored_tabs) tabs.push_back(tab.get());
+  return tabs;
+}
 
 // Chromium 160 names why a session file is rewritten, only for a histogram
 // Blanc never uploads. Blanc rewrites it after moving windows and tabs
@@ -1000,12 +1033,12 @@ base::DictValue FavoriteRecord(bookmarks::BookmarkModel* model,
 void CollectFavorites(bookmarks::BookmarkModel* model,
                       const bookmarks::BookmarkNode* node,
                       base::ListValue& items, bool include_favicons) {
-  for (const auto& child : node->children()) {
+  for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(node)) {
     if (items.size() >= kFavoritesLimit) return;
     if (child->is_folder()) {
-      CollectFavorites(model, child.get(), items, include_favicons);
+      CollectFavorites(model, child, items, include_favicons);
     } else if (child->is_url() && IsFavoritable(child->url())) {
-      items.Append(FavoriteRecord(model, child.get(), include_favicons));
+      items.Append(FavoriteRecord(model, child, include_favicons));
     }
   }
 }
@@ -1522,6 +1555,10 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
     auto* toolbar = LiveToolbar();
     return toolbar ? toolbar->GetExtensionsContainerViews() : nullptr;
   }
+  agents::AgentToolbarButtonsContainer* GetAgentToolbarButtonsContainer() override {
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetAgentToolbarButtonsContainer() : nullptr;
+  }
   PinnedToolbarActions* GetPinnedToolbarActions() override {
     auto* toolbar = LiveToolbar();
     auto* inner = toolbar ? toolbar->GetPinnedToolbarActions() : nullptr;
@@ -1800,7 +1837,7 @@ class RestartToUpdateGate : public content::NavigationThrottle {
             auto* requester = document.AsRenderFrameHostIfValid();
             if (requester && requester->HasTransientUserActivation() &&
                 advertised == CurrentRecommendedVersion()) {
-              chrome::AttemptRestart();
+              chrome::AttemptRestart(chrome::RestartReason::kMenuRelaunch);
             }
           }, frame->GetWeakDocumentPtr(), version));
     } else {
@@ -2481,7 +2518,7 @@ class Owner : public base::SupportsUserData::Data,
     // A tab that arrives without taking over was opened in the background.
     if (change.type() == TabStripModelChange::kInserted) {
       for (const auto& inserted : change.GetInsert()->contents)
-        if (inserted.contents != selection.new_contents)
+        if (inserted.contents != SelectionContents(selection.new_state))
           background_opened.insert(sessions::SessionTabHelper::IdForTab(inserted.contents).id());
     }
     // A Glance over a split stays while focus moves between the panes it
@@ -2492,19 +2529,19 @@ class Owner : public base::SupportsUserData::Data,
       if (change.type() == TabStripModelChange::kRemoved)
         for (const auto& removed : change.GetRemove()->contents)
           gone |= sessions::SessionTabHelper::IdForTab(removed.contents).id() == overlay_glance;
-      if (gone || (selection.active_tab_changed() && selection.new_contents &&
-          !overlay_panes.contains(sessions::SessionTabHelper::IdForTab(selection.new_contents).id())))
+      if (gone || (selection.active_tab_changed() && SelectionContents(selection.new_state) &&
+          !overlay_panes.contains(sessions::SessionTabHelper::IdForTab(SelectionContents(selection.new_state)).id())))
         EndOverlayGlance(this, false);
     }
     // A Glance belongs to the page it opened over: switching away ends it.
-    if (selection.active_tab_changed() && glance_main >= 0 && selection.new_contents) {
-      const int id = sessions::SessionTabHelper::IdForTab(selection.new_contents).id();
+    if (selection.active_tab_changed() && glance_main >= 0 && SelectionContents(selection.new_state)) {
+      const int id = sessions::SessionTabHelper::IdForTab(SelectionContents(selection.new_state)).id();
       if (id != glance_main && id != glance_reference) {
         // A link that opens a new tab from the Glance page lands in the Glance.
-        auto* entry = selection.new_contents->GetController().GetPendingEntry();
-        if (!entry) entry = selection.new_contents->GetController().GetLastCommittedEntry();
-        const bool from_glance = change.type() == TabStripModelChange::kInserted && selection.old_contents &&
-            sessions::SessionTabHelper::IdForTab(selection.old_contents).id() == glance_reference &&
+        auto* entry = SelectionContents(selection.new_state)->GetController().GetPendingEntry();
+        if (!entry) entry = SelectionContents(selection.new_state)->GetController().GetLastCommittedEntry();
+        const bool from_glance = change.type() == TabStripModelChange::kInserted && SelectionContents(selection.old_state) &&
+            sessions::SessionTabHelper::IdForTab(SelectionContents(selection.old_state)).id() == glance_reference &&
             entry && ui::PageTransitionCoreTypeIs(entry->GetTransitionType(), ui::PAGE_TRANSITION_LINK);
         EndGlanceSoon(this, from_glance ? id : -1);
       }
@@ -3422,7 +3459,7 @@ class SpaceHold : public base::SupportsUserData::Data, public TabStripModelObser
     params.omit_from_session_restore = true;
     params.should_trigger_session_restore = false;
     params.initial_bounds = bounds;
-    hold->window_ = CreateBrowserWindow(std::move(params));
+    hold->window_ = CreateBlancWindow(std::move(params));
 #if BUILDFLAG(IS_MAC)
     blanc::KeepWindowOutOfMenus(hold->window_->GetWindow()->GetNativeWindow());
 #endif
@@ -4490,8 +4527,8 @@ std::optional<bool> RestorePartialSplit(BrowserWindowInterface* browser,
   const auto survivor_history_id = saved.tabs[retained]->id;
   const auto missing_history_id = saved.tabs[missing]->id;
   const auto visual = saved.visual_data;
-  const auto restored = service->RestoreEntryById(BrowserLiveTabContext::From(browser),
-      missing_history_id, WindowOpenDisposition::kNewForegroundTab);
+  const auto restored = RestoreEntry(service, BrowserLiveTabContext::From(browser),
+      missing_history_id);
   if (!restored || restored->size() != 1 || !(*restored)[0]) return false;
   content::WebContents* recovered = nullptr;
   for (int i = 0; i < model->count(); ++i)
@@ -4553,7 +4590,7 @@ std::optional<bool> RestoreClosedBatch(BrowserWindowInterface* browser,
     const auto focus = ClosedSplitFocus(*entry);
     const auto collapsed = ClosedGroupCollapsed(*entry);
     const auto group = ClosedSavedGroup(*entry);
-    const auto restored = service->RestoreEntryById(context, id, WindowOpenDisposition::kNewForegroundTab);
+    const auto restored = RestoreEntry(service, context, id);
     if (!restored) {success = false; continue;}
     RestoreClosedSplitMetadata(browser, focus, *restored);
     RestoreClosedGroupCollapsed(browser, collapsed, group, *restored);
@@ -7166,7 +7203,7 @@ BrowserWindowInterface* EnsureRouteWindow() {
       GetBrowserWindowCreationStatusForProfile(*profile) != BrowserWindowInterface::CreationStatus::kOk) return nullptr;
   BrowserWindowCreateParams params(profile, true);
   params.should_trigger_session_restore = false;
-  return CreateBrowserWindow(std::move(params));
+  return CreateBlancWindow(std::move(params));
 }
 void OpenRoutedURL(BrowserWindowInterface* browser, const GURL& url, bool private_tab, bool background) {
   if (!browser || browser->IsDeleteScheduled()) return;
@@ -7190,7 +7227,7 @@ void FinishLinkRoute(const std::string& token, bool accepted) {
     auto* profile = target->GetProfile();
     if (GetBrowserWindowCreationStatusForProfile(*profile) == BrowserWindowInterface::CreationStatus::kOk) {
       BrowserWindowCreateParams params(profile, true); params.should_trigger_session_restore = false;
-      target = CreateBrowserWindow(std::move(params));
+      target = CreateBlancWindow(std::move(params), waap::NewWindowCreationSource::kNavigation);
     } else target = nullptr;
   } else if (!same_profile) target = nullptr;
   if (!target) {target = pending.source ? pending.source.get() : EnsureRouteWindow(); pending.private_tab = false;}
@@ -7236,7 +7273,7 @@ void LoadedRouteProfile(std::string token, Profile* profile) {
     if (GetBrowserWindowCreationStatusForProfile(*profile) != BrowserWindowInterface::CreationStatus::kOk) {FinishLinkRoute(token, false); return;}
     BrowserWindowCreateParams params(profile, true);
     params.should_trigger_session_restore = false;
-    browser = CreateBrowserWindow(std::move(params));
+    browser = CreateBlancWindow(std::move(params), waap::NewWindowCreationSource::kNavigation);
     if (!browser) {FinishLinkRoute(token, false); return;}
     chrome::AddTabAt(browser, GURL("chrome://newtab/"), -1, false);
     if (pending.background) browser->GetWindow()->ShowInactive(); else browser->GetWindow()->Show();
@@ -7362,9 +7399,9 @@ class CreatedSearchTabCapture : public TabStripModelObserver {
     if (change.type() == TabStripModelChange::kInserted) {
       const auto* insert = change.GetInsert();
       if (seen_ || insert->contents.size() != 1 || !original_ ||
-          selection.old_contents != original_.get()) { invalid_ = true; return; }
+          SelectionContents(selection.old_state) != original_.get()) { invalid_ = true; return; }
       auto* candidate = insert->contents[0].contents.get();
-      if (!candidate || selection.new_contents != candidate ||
+      if (!candidate || SelectionContents(selection.new_state) != candidate ||
           model_->GetIndexOfWebContents(candidate) == TabStripModel::kNoTab) {
         invalid_ = true; return;
       }
@@ -9081,9 +9118,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
               .Append(base::UTF16ToUTF8(node->GetTitle()))
               .Append(folder ? base::Value(base::UTF16ToUTF8(folder->GetTitle())) : base::Value()));
         };
-        for (const auto& child : root->children()) {
-          if (child->is_url()) { add(child.get(), nullptr); continue; }
-          for (const auto& inner : child->children()) if (inner->is_url()) add(inner.get(), child.get());
+        for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(root)) {
+          if (child->is_url()) { add(child, nullptr); continue; }
+          for (const bookmarks::BookmarkNode* inner : blanc::favorites::ChildNodes(child)) if (inner->is_url()) add(inner, child);
         }
         std::ranges::stable_sort(ordered, {}, [](const auto& row) { return row.first; });
         for (auto& row : ordered) rows.Append(std::move(row.second));
@@ -12745,7 +12782,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       // A page that crashed while held would show blank; it has nothing to keep.
       for (auto& page : pages) if (page && page->IsCrashed()) page.reset();
       if (std::ranges::any_of(pages, [](const auto& page) { return !!page; })) {
-        auto* created = CreateBrowserWindow(BrowserWindowCreateParams(profile, true));
+        auto* created = CreateBlancWindow(BrowserWindowCreateParams(profile, true), waap::NewWindowCreationSource::kMoveTabsToNewWindow);
         for (size_t i = 0; i < pages.size(); ++i) {
           if (!pages[i]) continue;
           ShowHeldPage(created, std::move(pages[i]),
@@ -13227,10 +13264,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
             : ClosedSplitFocus(*service->entries().front());
         // UNKNOWN disposition routes an old browser ID to another window
         // after restart. Blanc reopens a closed split into the current window.
-        const auto restored = split_focus
-            ? service->RestoreEntryById(context, service->entries().front()->id,
-                  WindowOpenDisposition::kNewForegroundTab).value_or(std::vector<sessions::LiveTab*>())
-            : service->RestoreMostRecentEntry(context);
+        const auto restored = service->entries().empty() ? std::vector<sessions::LiveTab*>()
+            : RestoreEntry(service, context, service->entries().front()->id,
+                  split_focus ? WindowOpenDisposition::kNewForegroundTab : WindowOpenDisposition::kUnknown)
+                  .value_or(std::vector<sessions::LiveTab*>());
         RestoreClosedSplitMetadata(browser, split_focus, restored);
         const bool group_restored = RestoreClosedGroupCollapsed(
             browser, collapsed, saved_group, restored);
@@ -13266,8 +13303,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           const auto collapsed = ClosedGroupCollapsed(*entry);
           const auto saved_group = ClosedSavedGroup(*entry);
           const auto split_focus = ClosedSplitFocus(*entry);
-          const auto restored = service->RestoreEntryById(context, id_to_restore,
-              WindowOpenDisposition::kNewForegroundTab);
+          const auto restored = RestoreEntry(service, context, id_to_restore);
           if (restored) {
             RestoreClosedSplitMetadata(browser, split_focus, *restored);
             RestoreClosedGroupCollapsed(browser, collapsed, saved_group, *restored);
@@ -14261,7 +14297,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           if (group) groups.emplace(*group, *GroupVisuals(model, *group));
         }
         // Allocate before detaching: an unavailable window changes nothing.
-        auto* created = CreateBrowserWindow(BrowserWindowCreateParams(profile, true));
+        auto* created = CreateBlancWindow(BrowserWindowCreateParams(profile, true), waap::NewWindowCreationSource::kMoveTabsToNewWindow);
         if (!created) { reply(true, base::Value(false)); return; }
         if (pages.size() == static_cast<size_t>(model->count()))
           chrome::AddTabAt(browser, GURL("chrome://newtab/"), -1, false);
@@ -15493,8 +15529,7 @@ bool RestoreClosedSplitFromCommand(BrowserWindowInterface* browser) {
   if (!focus) return false;
   auto* context = BrowserLiveTabContext::From(browser);
   if (!context) return false;
-  const auto restored = service->RestoreEntryById(context, service->entries().front()->id,
-      WindowOpenDisposition::kNewForegroundTab);
+  const auto restored = RestoreEntry(service, context, service->entries().front()->id);
   if (restored) RestoreClosedSplitMetadata(browser, focus, *restored);
   return true;
 }

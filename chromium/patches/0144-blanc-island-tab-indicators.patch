@@ -1,21 +1,20 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index 355d8ce..646fd53 100644
+index 7108748..ce557ac 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -222,6 +222,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
-   // Blanc's own controls (S1.7): the Island, Bangs and Blocking switches.
-   // Their readers normalize what they read, as for Blanc's own pages.
-   (*s_allowlist)["blanc.island.size"] = settings_api::PrefType::kString;
-+  (*s_allowlist)["blanc.island.tab_indicators"] =
-+      settings_api::PrefType::kNumber;
-   (*s_allowlist)["blanc.vertical_tabs.text_size"] = settings_api::PrefType::kString;
-   (*s_allowlist)["blanc.app_icon"] = settings_api::PrefType::kString;
-   (*s_allowlist)["blanc.island.hover_open"] = settings_api::PrefType::kBoolean;
+@@ -251,6 +251,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+       // Blanc's own controls (S1.7): the Island, Bangs and Blocking switches.
+       // Their readers normalize what they read, as for Blanc's own pages.
+       {"blanc.island.size", settings_api::PrefType::kString},
++      {"blanc.island.tab_indicators", settings_api::PrefType::kNumber},
+       {"blanc.vertical_tabs.text_size", settings_api::PrefType::kString},
+       {"blanc.app_icon", settings_api::PrefType::kString},
+       {"blanc.island.hover_open", settings_api::PrefType::kBoolean},
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 65a7d16..78158a6 100644
+index 48e3525..0cb1b16 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2229,6 +2229,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2322,6 +2322,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    // hover, auto-hide it, and how a hidden Island comes back.
    // Shipping's islandSize (#1292): default, large or extra-large.
    registry->RegisterStringPref("blanc.island.size", "default");
@@ -48,10 +47,10 @@ index 2173791..09c9567 100644
        <div class="flex cr-padded-text">
          <div>$i18n{blancMiniLabel}</div>
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index 9751365..22e612e 100644
+index 30216f7..7fd8961 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -373,6 +373,7 @@ export class SettingsAppearancePageElement extends
+@@ -358,6 +358,7 @@ export class SettingsAppearancePageElement extends
        blancIslandAutoHidePref_: {type: Object},
        blancIslandAutoHideStyleOptions_: {type: Array},
        blancIslandSizeOptions_: {type: Array},
@@ -59,7 +58,7 @@ index 9751365..22e612e 100644
        blancTabArchiveOptions_: {type: Array},
        blancTabSwitchOrderOptions_: {type: Array},
        blancGestures_: {type:Object},
-@@ -542,6 +543,13 @@ export class SettingsAppearancePageElement extends
+@@ -519,6 +520,13 @@ export class SettingsAppearancePageElement extends
      {value: 'extra-large',
       name: loadTimeData.getString('blancIslandSizeExtraLarge')},
    ];

@@ -30,10 +30,10 @@ index eecc140..1b4be22 100644
        appearance: {
          bookmarksBar: false,
 diff --git a/chrome/browser/resources/settings/people_page/people_page.html.ts b/chrome/browser/resources/settings/people_page/people_page.html.ts
-index 961e35d..015725a 100644
+index e7626ee..0b0d98a 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.html.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.html.ts
-@@ -83,17 +83,25 @@ export function getHtml(this: SettingsPeoplePageElement) {
+@@ -91,17 +91,25 @@ export function getHtml(this: SettingsPeoplePageElement) {
        </div>
      </cr-link-row>
  
@@ -62,18 +62,18 @@ index 961e35d..015725a 100644
  
  <if expr="not is_chromeos">
 diff --git a/chrome/browser/resources/settings/people_page/people_page.ts b/chrome/browser/resources/settings/people_page/people_page.ts
-index 687b568..a4ecea0 100644
+index 908595a..0ff2d9b 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.ts
-@@ -37,6 +37,7 @@ import {isChromeOS} from 'chrome://resources/js/platform.js';
+@@ -46,6 +46,7 @@ import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ // </if>
  import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
- import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  
 +import {blancSettings} from '../blanc_settings_proxy.js';
  import {loadTimeData} from '../i18n_setup.js';
  import {routes} from '../route.js';
- import type {Route} from '../router.js';
-@@ -336,6 +337,10 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+ // <if expr="not is_chromeos">
+@@ -344,6 +345,10 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
    }
  
    // <if expr="not is_chromeos">
@@ -84,7 +84,7 @@ index 687b568..a4ecea0 100644
    protected onImportDataClick_() {
      Router.getInstance().navigateTo(routes.IMPORT_DATA);
    }
-@@ -392,7 +397,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -400,7 +405,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
      return getImage(iconUrl);
    }
  
@@ -117,10 +117,10 @@ index 469c1bb..ac678cf 100644
  
  IdentityManagerFactory::IdentityManagerFactory()
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index a26e1e2..6f44825 100644
+index 6057437..da86292 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -500,6 +500,11 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -493,6 +493,11 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    // Blanc (S1.7, owner): no Live Translate, a Google service; set after
    // Chromium's own strings, which include it.
    html_source->AddBoolean("enableLiveTranslate", false);

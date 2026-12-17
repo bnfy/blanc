@@ -153,6 +153,11 @@ struct BLINK_COMMON_EXPORT
     return data.webrtc_post_quantum_key_agreement;
   }
 
+  static const std::optional<bool> webrtc_rtp_header_encryption_enabled(
+      const ::blink::RendererPreferences& data) {
+    return data.webrtc_rtp_header_encryption_enabled;
+  }
+
   static const uint16_t& webrtc_udp_min_port(
       const ::blink::RendererPreferences& data) {
     return data.webrtc_udp_min_port;
@@ -190,7 +195,7 @@ struct BLINK_COMMON_EXPORT
   }
 #endif
 
-#if BUILDFLAG(IS_OZONE)
+#if BUILDFLAG(IS_OZONE) && !BUILDFLAG(IS_CHROMEOS)
   static const bool& selection_clipboard_buffer_available(
       const ::blink::RendererPreferences& data) {
     return data.selection_clipboard_buffer_available;

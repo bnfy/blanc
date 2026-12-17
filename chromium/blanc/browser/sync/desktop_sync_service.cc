@@ -235,10 +235,10 @@ bool RunnerFileMatches(const base::FilePath& path, const base::DictValue& expect
 // Every web favorite under `parent`, its `folder` the whole path below Other
 // bookmarks (F63). One whose path can't be stored is listed and blocked.
 void Collect(const bookmarks::BookmarkNode* parent, base::DictValue& rows, std::set<std::string>* blocked) {
-  for (const auto& child : parent->children()) {
-    if (child->is_folder()) Collect(child.get(), rows, blocked);
+  for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(parent)) {
+    if (child->is_folder()) Collect(child, rows, blocked);
     else if (child->url().SchemeIsHTTPOrHTTPS()) {
-      const auto folder = favorites::FavoriteFolderPath(child.get());
+      const auto folder = favorites::FavoriteFolderPath(child);
       rows.Set(child->url().spec(), Record(base::UTF16ToUTF8(child->GetTitle()), folder.value_or("")));
       if (!folder) blocked->insert(child->url().spec());
     }

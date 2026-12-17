@@ -44,7 +44,7 @@ test('the C++ table, CSS and Settings have exactly the eight canonical theme IDs
   assert.match(browser('prefs/browser_prefs.cc'), /RegisterStringPref\("blanc.appearance.visual_theme", "champagne"\)/);
   assert.match(browser('prefs/browser_prefs.cc'), /RegisterStringPref\("blanc.appearance.surface_style", "sunrise"\)/);
   const prefs = browser('extensions/api/settings_private/prefs_util.cc');
-  assert.match(prefs, /\["blanc.appearance.visual_theme"\] =\s+settings_api::PrefType::kString/);
+  assert.match(prefs, /\{"blanc\.appearance\.visual_theme", settings_api::PrefType::kString\},/);
   assert.match(prefs, /blanc::SetVisualTheme\(pref_service, blanc::ParseVisualTheme\(string_value\)\)/);
 });
 

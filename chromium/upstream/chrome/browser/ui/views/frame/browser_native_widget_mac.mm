@@ -15,11 +15,11 @@
 #include "base/metrics/user_metrics_action.h"
 #include "base/notimplemented.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/time/time.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/app_controller_mac.h"
 #include "chrome/browser/apps/app_shim/app_shim_host_mac.h"
 #include "chrome/browser/apps/app_shim/app_shim_manager_mac.h"
-#include "chrome/browser/browsing_data/browsing_data_important_sites_util.h"
 #include "chrome/browser/global_keyboard_shortcuts_mac.h"
 #include "chrome/browser/media/router/media_router_feature.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
@@ -74,11 +74,11 @@
 #include "ui/base/mojom/window_show_state.mojom.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/compositor/compositor.h"
+#import "ui/events/cocoa/cocoa_event_utils.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/native_theme/native_theme.h"
 #import "ui/views/cocoa/native_widget_mac_ns_window_host.h"
 #include "ui/views/controls/menu/menu_controller.h"
-#include "ui/views/interaction/element_tracker_views.h"
 
 namespace {
 
@@ -123,6 +123,12 @@ double GetGlassFrameTintOpacity(bool is_dark_mode,
   }};
 
   double opacity = kDefaultOpacities[is_vertical_tabs][is_dark_mode];
+  if (@available(macOS 27, *)) {
+    // Temporarily compensate for macOS 27's slightly clearer default Liquid
+    // Glass until dynamic tint observation lands (https://crrev.com/c/8936625).
+    const double macos_27_opacity_increase = is_dark_mode ? 0.05 : 0.10;
+    opacity += macos_27_opacity_increase;
+  }
   if (are_multiple_profiles_open) {
     const double multiple_open_profiles_opacity_increase = 0.05;
     opacity += multiple_open_profiles_opacity_increase;
@@ -726,15 +732,27 @@ bool BrowserNativeWidgetMac::ExecuteCommand(
                           source);
       return true;
     }
-  } else if (command == IDC_CLEAR_BROWSING_DATA) {
-    views::ElementTrackerViews::GetInstance()->NotifyCustomEvent(
-        browsing_data_important_sites_util::
-            kOpenClearBrowsingDataDialogViaAcceleratorEventId,
-        browser_view_);
   }
 
-  chrome::ExecuteCommandWithDisposition(browser, command,
-                                        window_open_disposition);
+  base::TimeTicks event_time;
+  if (redispatched_event_time_.has_value()) {
+    event_time = *redispatched_event_time_;
+  } else if (!GetNSWindowHost()->application_host()) {
+    // Out-of-process PWA app shims skip `[NSApp currentEvent]` because their
+    // input originated in the shim process, not the browser process.
+    event_time = ui::EventTimeFromNSEvent([NSApp currentEvent]);
+  }
+
+  if (!event_time.is_null()) {
+    chrome::ExecuteCommandWithDispositionAndContext(
+        browser, command, window_open_disposition,
+        actions::ActionInvocationContext::Builder()
+            .SetProperty(chrome::kActionInvocationEventTimeKey, event_time)
+            .Build());
+  } else {
+    chrome::ExecuteCommandWithDisposition(browser, command,
+                                          window_open_disposition);
+  }
   return true;
 }
 
@@ -772,16 +790,16 @@ void BrowserNativeWidgetMac::PopulateCreateWindowParams(
   params->animation_enabled = true;
 }
 
-NativeWidgetMacNSWindow* BrowserNativeWidgetMac::CreateNSWindow(
+void BrowserNativeWidgetMac::CreateInProcessNSWindow(
     const remote_cocoa::mojom::CreateWindowParams* params) {
   CHECK(browser_view_);
-  NativeWidgetMacNSWindow* ns_window = NativeWidgetMac::CreateNSWindow(params);
+  NativeWidgetMac::CreateInProcessNSWindow(params);
+  NativeWidgetMacNSWindow* ns_window =
+      GetNSWindowHost()->GetInProcessNSWindow();
   touch_bar_delegate_ = [[BrowserWindowTouchBarViewsDelegate alloc]
       initWithBrowser:browser_view_->browser()
                window:ns_window];
   [ns_window setWindowTouchBarDelegate:touch_bar_delegate_];
-
-  return ns_window;
 }
 
 remote_cocoa::ApplicationHost*
@@ -881,8 +899,9 @@ void BrowserNativeWidgetMac::OnWindowDestroying(
   // Drop a pending end of the input-context deferral, so it does not run on a
   // closing window.
   input_context_weak_ptr_factory_.InvalidateWeakPtrs();
-  // Clear delegates set in CreateNSWindow() to prevent objects with a reference
-  // to |window| attempting to validate commands by looking for a Browser*.
+  // Clear delegates set in CreateInProcessNSWindow() to prevent objects with a
+  // reference to |window| attempting to validate commands by looking for a
+  // Browser*.
   NativeWidgetMacNSWindow* ns_window =
       base::apple::ObjCCastStrict<NativeWidgetMacNSWindow>(
           native_window.GetNativeNSWindow());
@@ -966,7 +985,19 @@ bool BrowserNativeWidgetMac::HandleKeyboardEvent(
 
   // Redispatch the event. If it's a keyEquivalent:, this gives
   // CommandDispatcher the opportunity to finish passing the event to consumers.
-  return GetNSWindowHost()->RedispatchKeyEvent(event.os_event.Get());
+  // Guard restoration with a WeakPtr because RedispatchKeyEvent() can
+  // synchronously close and destroy `this`.
+  const std::optional<base::TimeTicks> previous_event_time =
+      redispatched_event_time_;
+  redispatched_event_time_ = ui::EventTimeFromNSEvent(event.os_event.Get());
+  const base::WeakPtr<BrowserNativeWidgetMac> weak_this =
+      redispatch_weak_ptr_factory_.GetWeakPtr();
+  const bool handled =
+      GetNSWindowHost()->RedispatchKeyEvent(event.os_event.Get());
+  if (weak_this) {
+    redispatched_event_time_ = previous_event_time;
+  }
+  return handled;
 }
 
 bool BrowserNativeWidgetMac::ShouldRestorePreviousBrowserWidgetState() const {

@@ -8,12 +8,14 @@
 #include <cstdlib>
 
 #include "base/check_deref.h"
+#include "base/check_op.h"
 #include "base/notreached.h"
 #include "chrome/browser/actor/ui/actor_overlay_web_view.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_element_identifiers.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
+#include "chrome/browser/ui/fullscreen/browser_window_fullscreen_controller.h"
 #include "chrome/browser/ui/read_anything/read_anything_immersive_overlay_view.h"
 #include "chrome/browser/ui/sad_tab_helper.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -306,6 +308,7 @@ void MultiContentsView::CloseSplitView() {
   contents_container_views_[1]->contents_view()->SetWebContents(nullptr);
   contents_container_views_[1]->SetVisible(false);
   resize_area_->SetVisible(false);
+  initial_start_size_on_resize_ = std::nullopt;
   UpdateContentsBorderAndOverlay();
 
   SafeInvoke(GetActiveContentsView()->web_contents())
@@ -405,6 +408,11 @@ std::vector<views::View*> MultiContentsView::GetAccessiblePanes() {
 }
 
 void MultiContentsView::OnResize(int resize_amount, bool done_resizing) {
+  if (!IsInSplitView()) {
+    // Capture loss or delayed release events can arrive after closing a split.
+    initial_start_size_on_resize_ = std::nullopt;
+    return;
+  }
   if (!initial_start_size_on_resize_.has_value()) {
     initial_start_size_on_resize_ = std::make_optional(
         GetResizeAxisComponent(contents_container_views_[0]->size()));
@@ -412,6 +420,7 @@ void MultiContentsView::OnResize(int resize_amount, bool done_resizing) {
   double total_size =
       GetResizeAxisComponent(contents_container_views_[0]->size()) +
       GetResizeAxisComponent(contents_container_views_[1]->size());
+  CHECK_GT(total_size, 0);
   double new_start_size = initial_start_size_on_resize_.value() + resize_amount;
 
   // If new_start_size is within the snap point sizes, update to the snap
@@ -828,8 +837,11 @@ MultiContentsView::drop_target_controller() const {
 }
 
 bool MultiContentsView::IsDragAndDropEnabled() const {
-  // Split view drag and drop is only supported on normal browser types.
-  if (!browser_view_->GetIsNormalType() || !is_drag_drop_pref_enabled_) {
+  // Split view drag and drop is only supported on normal browser types and
+  // outside of locked fullscreen mode.
+  if (!browser_view_->GetIsNormalType() || !is_drag_drop_pref_enabled_ ||
+      BrowserWindowFullscreenController::IsLockedFullscreen(
+          browser_view_->browser())) {
     return false;
   }
 
@@ -852,7 +864,14 @@ void MultiContentsView::OnDragAndDropPrefStateChange() {
   is_drag_drop_pref_enabled_ =
       browser_view_->GetProfile()->GetPrefs()->GetBoolean(
           prefs::kSplitViewDragAndDropEnabled);
+  if (!IsDragAndDropEnabled()) {
+    ResetDropTarget();
+  }
   InvalidateLayout();
+}
+
+void MultiContentsView::ResetDropTarget() {
+  drop_target_controller_->ResetDropTarget();
 }
 
 void MultiContentsView::SetShouldShowTopSeparator(bool should_show) {

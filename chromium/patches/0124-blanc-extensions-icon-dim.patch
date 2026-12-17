@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-index bf8bc46..635bb93 100644
+index a87649b..f96a95e 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 @@ -5,6 +5,9 @@
@@ -130,9 +130,9 @@ index bf8bc46..635bb93 100644
  void ExtensionsToolbarButton::UpdateState(
      ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state) {
    // this check can probably be removed since UpdateState() is called from
-@@ -162,6 +241,23 @@ void ExtensionsToolbarButton::UpdateState(
-   CHECK(base::FeatureList::IsEnabled(
-       extensions_features::kExtensionsMenuAccessControl));
+@@ -167,6 +246,23 @@ void ExtensionsToolbarButton::UpdateState(
+   }
+   button_state_ = state;
  
 +  // Blanc: the Island draws the plain puzzle piece in every state, never
 +  // Chromium's checkmark or crossed-out variants, and dims it where no
@@ -154,7 +154,7 @@ index bf8bc46..635bb93 100644
    SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));
    UpdateCachedTooltipText(state);
    GetViewAccessibility().SetName(
-@@ -226,10 +322,31 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
+@@ -232,10 +328,31 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
  SkColor ExtensionsToolbarButton::GetForegroundColor(ButtonState state) const {
    if (!blanc_prototype::IsIslandWindow(browser_) || state == STATE_DISABLED)
      return ToolbarChipButton::GetForegroundColor(state);
@@ -190,7 +190,7 @@ index bf8bc46..635bb93 100644
  }
  
  int ExtensionsToolbarButton::GetIconSize() const {
-@@ -245,6 +362,28 @@ int ExtensionsToolbarButton::GetIconSize() const {
+@@ -251,6 +368,28 @@ int ExtensionsToolbarButton::GetIconSize() const {
  
  void ExtensionsToolbarButton::UpdateCachedTooltipText(
      ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state) {
@@ -220,7 +220,7 @@ index bf8bc46..635bb93 100644
        ExtensionsToolbarViewModel::GetToolbarButtonTooltipText(state));
  }
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
-index 1d87900..9ba53c7 100644
+index d045348..0aa37c5 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
 @@ -6,6 +6,8 @@
@@ -254,7 +254,7 @@ index 1d87900..9ba53c7 100644
  
    void UpdateState(
        ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state);
-@@ -49,6 +59,7 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
+@@ -54,6 +64,7 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
        const views::SizeBounds& available_size) const override;
    gfx::Size GetMinimumSize() const override;
    void OnBoundsChanged(const gfx::Rect& previous_bounds) override;
@@ -262,9 +262,9 @@ index 1d87900..9ba53c7 100644
  
    void UpdateCachedTooltipText(
        ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state);
-@@ -60,6 +71,20 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
-   int GetIconSize() const override;
-   SkColor GetForegroundColor(ButtonState state) const override;
+@@ -68,6 +79,20 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
+   ExtensionsToolbarViewModel::ExtensionsToolbarButtonState button_state_ =
+       ExtensionsToolbarViewModel::ExtensionsToolbarButtonState::kDefault;
  
 +  // Blanc: no extension may run on the current page, so the Island dims the
 +  // button (UpdateState).
@@ -283,7 +283,7 @@ index 1d87900..9ba53c7 100644
    // A lock to keep the button pressed when a popup is visible.
    std::unique_ptr<views::MenuButtonController::PressedLock> pressed_lock_;
  
-@@ -78,6 +103,8 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
+@@ -86,6 +111,8 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
    // Observation over the menu widget.
    base::ScopedObservation<views::Widget, views::WidgetObserver>
        extension_menu_observation_{this};
@@ -293,10 +293,10 @@ index 1d87900..9ba53c7 100644
  
  #endif  // CHROME_BROWSER_UI_VIEWS_EXTENSIONS_EXTENSIONS_TOOLBAR_BUTTON_H_
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
-index 275e4aa..98430e0 100644
+index 575dcf2..ed2a6c7 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
-@@ -1175,6 +1175,11 @@ void ExtensionsToolbarDesktop::SetExtensionIconVisibility(
+@@ -1238,6 +1238,11 @@ void ExtensionsToolbarDesktop::SetExtensionIconVisibility(
  }
  
  void ExtensionsToolbarDesktop::UpdateContainerVisibility() {

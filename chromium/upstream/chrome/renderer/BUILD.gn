@@ -60,9 +60,6 @@ static_library("process_state") {
 }
 
 static_library("renderer") {
-  _configs = configs
-  configs = []
-  configs = [ "//third_party/tflite:tflite_shim_config" ] + _configs
   sources = [
     "benchmarking_bindings.cc",
     "benchmarking_bindings.h",
@@ -181,7 +178,6 @@ static_library("renderer") {
     "//components/pdf/common:util",
     "//components/permissions:permissions_common",
     "//components/plugins/renderer",
-    "//components/record_replay/core/common",
     "//components/resources:components_resources",
     "//components/resources:components_scaled_resources",
     "//components/safe_browsing:buildflags",
@@ -246,8 +242,6 @@ static_library("renderer") {
   if (is_mac || is_win || is_linux || is_chromeos) {
     deps += [ "//components/webapps/isolated_web_apps:scheme" ]
   }
-
-  data_deps = [ "//tools/v8_context_snapshot" ]
 
   if (enable_bound_session_credentials) {
     sources += [
@@ -383,6 +377,8 @@ static_library("renderer") {
       "accessibility/read_anything/read_anything_screen2x_distiller.h",
       "accessibility/read_anything/read_anything_text_aligner.cc",
       "accessibility/read_anything/read_anything_text_aligner.h",
+      "accessibility/read_anything/read_anything_text_analyzer.cc",
+      "accessibility/read_anything/read_anything_text_analyzer.h",
       "media/chrome_speech_recognition_client.cc",
       "media/chrome_speech_recognition_client.h",
       "password_manager/remote_actor_credential_sharing_extension.cc",
@@ -394,7 +390,6 @@ static_library("renderer") {
       "//chrome/renderer/webui",
       "//chrome/renderer/webui_browser",
       "//components/password_manager/core/common/remote_actor",
-      "//components/record_replay/content/renderer",
       "//components/trusted_vault",
       "//services/screen_ai/buildflags",
       "//services/screen_ai/public/mojom",
@@ -402,9 +397,12 @@ static_library("renderer") {
       "//third_party/re2",
       "//third_party/tensorflow-text",
       "//third_party/tensorflow_models:tflite_custom_ops",
-      "//third_party/tflite",
+
+      # Keep //third_party/litert:* after //third_party/tensorflow-text so
+      # tensorflow-text/shims precedes litert:tflite_config's include_dirs.
+      "//third_party/litert:tflite",
+      "//third_party/litert:tflite_public_headers",
       "//third_party/tflite:buildflags",
-      "//third_party/tflite:tflite_public_headers",
       "//third_party/tflite_support",
       "//third_party/tflite_support:tflite_support_proto",
     ]
@@ -469,6 +467,7 @@ if (!is_android) {
       "chrome_render_frame_observer_browsertest.cc",
       "commerce/commerce_web_extractor_browsertest.cc",
       "indigo/indigo_agent_browsertest.cc",
+      "media/chrome_speech_recognition_client_browsertest.cc",
       "password_manager/remote_actor_credential_sharing_extension_browsertest.cc",
       "translate/translate_agent_browsertest.cc",
       "translate/translate_script_browsertest.cc",
@@ -496,14 +495,19 @@ if (!is_android) {
       "//components/translate/content/renderer",
       "//components/translate/core/common",
       "//components/variations",
+      "//content/public/renderer",
       "//content/test:test_support",
       "//gin",
+      "//media",
+      "//media/mojo/mojom",
+      "//mojo/public/cpp/bindings",
       "//services/strings",
       "//testing/gtest",
+      "//third_party/blink/public:blink",
 
-      # tflite_config provides third_party/tflite/src/ include path, needed
-      # because :renderer headers transitively include tflite internal headers.
-      "//third_party/tflite",
+      # tflite_config provides LiteRT TFLite include paths, needed because
+      # :renderer headers transitively include TFLite internal headers.
+      "//third_party/litert:tflite",
     ]
 
     if (safe_browsing_mode == 1) {
@@ -685,6 +689,7 @@ source_set("unit_tests") {
       "accessibility/read_anything/read_anything_app_model_unittest.cc",
       "accessibility/read_anything/read_anything_node_utils_unittest.cc",
       "accessibility/read_anything/read_anything_text_aligner_unittest.cc",
+      "accessibility/read_anything/read_anything_text_analyzer_unittest.cc",
       "media/webrtc_logging_agent_impl_unittest.cc",
       "searchbox/searchbox_unittest.cc",
     ]
@@ -696,10 +701,10 @@ source_set("unit_tests") {
       "//services/strings",
       "//third_party/fuzztest",
 
-      # tflite provides the third_party/tflite/src/ include path, needed because
+      # tflite_config provides LiteRT TFLite include paths, needed because
       # the read_anything / phrase_segmentation test headers transitively
-      # include tflite internal headers.
-      "//third_party/tflite",
+      # include TFLite internal headers.
+      "//third_party/litert:tflite",
     ]
   }
 

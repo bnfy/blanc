@@ -34,7 +34,6 @@ source_set("themes") {
     "//chrome/browser/search/background",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/color:color_headers",
-    "//chrome/browser/ui/webui/cr_components/theme_color_picker",
     "//chrome/common",
     "//components/infobars/content",
     "//components/keyed_service/content",
@@ -49,7 +48,6 @@ source_set("themes") {
     "//content/public/browser",
     "//third_party/abseil-cpp:absl",
     "//ui/color",
-    "//ui/color/dynamic_color",
     "//ui/gfx",
     "//ui/native_theme",
   ]
@@ -86,7 +84,11 @@ source_set("themes") {
       "theme_syncable_service.cc",
     ]
     public_deps += [ "//components/sync/model" ]
-    deps += [ "//components/crx_file" ]
+    deps += [
+      "//chrome/browser/ui/webui/cr_components/theme_color_picker",
+      "//components/crx_file",
+      "//ui/color/dynamic_color",
+    ]
   }
   if (is_win) {
     sources += [
@@ -187,6 +189,7 @@ source_set("unit_tests") {
     deps += [
       "//chrome/browser/android:window_color_provider_delegate",
       "//chrome/browser/profiles:profile",
+      "//chrome/browser/themes/android:unit_tests",
       "//components/profile_metrics",
       "//content/public/browser",
       "//ui/android",
@@ -216,6 +219,7 @@ source_set("unit_tests") {
       "//components/pref_registry",
       "//components/sync:test_support",
       "//components/sync_device_info:test_support",
+      "//components/themes",
       "//components/themes/cross_device",
       "//testing/gmock",
       "//ui/color:test_support",

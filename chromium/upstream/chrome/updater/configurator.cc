@@ -10,6 +10,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "base/check.h"
@@ -39,7 +40,6 @@
 #include "chrome/updater/prefs.h"
 #include "chrome/updater/updater_scope.h"
 #include "chrome/updater/usage_stats_permissions.h"
-#include "chrome/updater/util/util.h"
 #include "components/crash/core/common/crash_key.h"
 #include "components/crx_file/crx_verifier.h"
 #include "components/prefs/pref_service.h"
@@ -59,7 +59,8 @@ namespace updater {
 
 Configurator::Configurator(scoped_refptr<UpdaterPrefs> prefs,
                            scoped_refptr<ExternalConstants> external_constants,
-                           UpdaterScope scope)
+                           UpdaterScope scope,
+                           std::optional<base::FilePath> crx_cache_path)
     : prefs_(prefs),
       external_constants_(external_constants),
       persisted_data_(base::MakeRefCounted<PersistedData>(
@@ -71,7 +72,7 @@ Configurator::Configurator(scoped_refptr<UpdaterPrefs> prefs,
       unzip_factory_(base::MakeRefCounted<OutOfProcessUnzipperFactory>(scope)),
       patch_factory_(base::MakeRefCounted<OutOfProcessPatcherFactory>(scope)),
       crx_cache_(base::MakeRefCounted<update_client::CrxCache>(
-          GetCrxCacheDirectory(scope))),
+          std::move(crx_cache_path))),
       is_managed_device_([] {
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
         return base::IsManagedOrEnterpriseDevice();
@@ -202,8 +203,8 @@ scoped_refptr<update_client::CrxDownloaderFactory>
 Configurator::GetCrxDownloaderFactory() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (!crx_downloader_factory_) {
-    crx_downloader_factory_ =
-        updater::MakeCrxDownloaderFactory(GetNetworkFetcherFactory());
+    crx_downloader_factory_ = updater::MakeCrxDownloaderFactory(
+        GetNetworkFetcherFactory(), GetDownloadCacheRoot());
   }
   return crx_downloader_factory_;
 }
@@ -301,6 +302,11 @@ scoped_refptr<update_client::CrxCache> Configurator::GetCrxCache() const {
   return crx_cache_;
 }
 
+std::optional<base::FilePath> Configurator::GetDownloadCacheRoot() const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return std::nullopt;
+}
+
 #if BUILDFLAG(CHROME_FOR_TESTING)
 std::vector<std::string> Configurator::GetRequiredComponents() const {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
@@ -309,6 +315,11 @@ std::vector<std::string> Configurator::GetRequiredComponents() const {
 #endif
 
 bool Configurator::IsConnectionMetered() const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return false;
+}
+
+bool Configurator::IsVisiblePageLoading() const {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   return false;
 }

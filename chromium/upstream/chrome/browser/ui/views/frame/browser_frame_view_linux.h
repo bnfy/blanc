@@ -5,6 +5,8 @@
 #ifndef CHROME_BROWSER_UI_VIEWS_FRAME_BROWSER_FRAME_VIEW_LINUX_H_
 #define CHROME_BROWSER_UI_VIEWS_FRAME_BROWSER_FRAME_VIEW_LINUX_H_
 
+#include <vector>
+
 #include "base/memory/raw_ptr.h"
 #include "chrome/browser/ui/views/frame/browser_frame_view_layout_linux.h"
 #include "chrome/browser/ui/views/frame/opaque_browser_frame_view.h"
@@ -44,6 +46,13 @@ class BrowserFrameViewLinux : public OpaqueBrowserFrameView,
   BoundsAndMargins GetCaptionButtonBounds() const override;
   gfx::RoundedCornersF GetWindowRoundedCorners() const override;
 
+  // OpaqueBrowserFrameViewLayoutDelegate:
+  bool CanMaximize() const override;
+  bool CanMinimize() const override;
+
+  // views::FrameView:
+  void UpdateWindowRoundedCorners() override;
+
   // Gets the shadow metrics (radius, offset, and number of shadows).  This will
   // always return shadow values, even if shadows are not actually drawn.
   // `active` indicates if the shadow will be drawn on a focused browser window.
@@ -61,12 +70,15 @@ class BrowserFrameViewLinux : public OpaqueBrowserFrameView,
   // views::FrameView:
   int NonClientHitTest(const gfx::Point& point) override;
 
-  // Gets the radius of the top corners when the window is restored.  The
-  // returned value is in DIPs.  The result will be 0 if rounded corners are
-  // disabled (eg. if the compositor doesn't support translucency.)
-  virtual float GetRestoredCornerRadiusDip() const;
+  // Gets the corner radii when the window is restored. The returned values are
+  // in DIPs. The result will be empty if rounded corners are disabled (e.g. if
+  // the compositor doesn't support translucency).
+  virtual gfx::RoundedCornersF GetRestoredCornerRadiiDip() const;
 
  private:
+  bool HasVisibleCaptionButtons(
+      const std::vector<views::FrameButton>& buttons) const;
+
   const raw_ptr<BrowserFrameViewLayoutLinux> layout_;
 
   base::ScopedObservation<ui::LinuxUi, ui::WindowButtonOrderObserver>
