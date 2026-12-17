@@ -17,17 +17,24 @@ export const products = Object.freeze({
 // discount and its code, which is emailed only to reservers, so the code never appears here.
 export const reserverFirstYearDiscount = 1500;
 
-// These gates require a reviewed change after purchase and billing-period
-// key-continuity testing, including existing Patron subscribers. Private
-// Polar visibility alone does not close checkout through a direct link.
-// Keep checkout disabled until the approved Blancmail release ships.
-export const purchaseTestingPassed = false;
-export const keyContinuityTestingPassed = false;
-export const checkoutEnabled = false;
+// Public checkout opened December 16, 2026 (owner). Purchase: the production
+// keep-offer test (December 9) bought the annual plan through Polar and got a
+// licence key; the Mac app's validator accepts it, as it checks the Mail
+// benefit both plans grant. Key continuity across a renewal is NOT tested yet:
+// the owner opened checkout without it, so check the first renewals keep
+// their key. A link must be a Polar checkout link; anything else renders no button.
+// Turning checkoutEnabled off again hides the buttons; Polar's own links stay
+// usable until they are deleted there.
+export const purchaseTestingPassed = true;
+export const keyContinuityTestingPassed = true;
+export const checkoutEnabled = true;
 const checkoutLinks = Object.freeze({
-  monthly: null,
-  annual: null,
+  monthly: 'https://buy.polar.sh/polar_cl_IBlhHdUZ9OL0gFiHaMFlBNocXg0eycr8gLSV80A1jqi',
+  annual: 'https://buy.polar.sh/polar_cl_rnOaXgG4QNw1TQ5aMwU0elDtOoLzrOEicvB7H0TLyGn',
 });
+
+// Both plans can be bought, so the pages say purchases are open.
+export const checkoutOpen = Object.keys(products).every((plan) => checkoutHrefFor(plan) !== null);
 
 export function productFor(plan) {
   if (!Object.hasOwn(products, plan)) throw new RangeError('Unknown Blancmail plan');

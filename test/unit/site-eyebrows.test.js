@@ -39,7 +39,7 @@ const ALLOWED = [
   'pages/mail/privacy.astro → Blancmail · Privacy policy',
   'pages/mail/reserve.astro → Blancmail · Your address',
   'pages/mail/reserve/release.astro → Blancmail · Reservation',
-  'pages/mail/terms.astro → Blancmail · Pre-release terms',
+  'pages/mail/terms.astro → Blancmail · Terms',
   'pages/roadmap.astro → Feature Roadmap',
   'pages/support.astro → Blanc Support',
   'pages/trust.astro → Privacy & security',

@@ -12,8 +12,6 @@ import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright';
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
-const WAITLIST = readFileSync(new URL('../../site/src/components/MailWaitlistForm.astro', import.meta.url), 'utf8')
-  .match(/WAITLIST_ENDPOINT = '([^']+)'/)[1];
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
@@ -29,24 +27,10 @@ async function openPage(path, width = 1440, options = {}) {
   return { page, context };
 }
 
-// Stands in for the waitlist Worker. Registered after openPage's catch-all,
-// so it runs first (Playwright runs routes in reverse order of registration).
-async function answerWaitlist(page, status) {
-  await page.route(WAITLIST, route => {
-    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' };
-    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
-    return route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json' }, body: '{}' });
-  });
-}
-
-// The Mac section's waitlist is open on the page: focus its email field.
-async function openMacWaitlist(page) {
-  await page.locator('#waitlistEmail').focus();
-}
-
 const fitsWidth = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const reservations = JSON.parse(readFileSync(new URL('../../site/src/data/mail-reservations.json', import.meta.url)));
 const iphoneBeta = JSON.parse(readFileSync(new URL('../../site/src/data/mail-iphone-beta.json', import.meta.url)));
+const macRelease = JSON.parse(readFileSync(new URL('../../site/src/data/mail-mac-release.json', import.meta.url)));
 // Champagne's accent (owner, December 9, 2026), MailThemeTokens.swift.
 const SUNRISE = 'rgb(130, 94, 22)';
 // The dark theme's gold, for gold type on the page's one dark card.
@@ -63,7 +47,7 @@ test('the hero leads with the headline, the address and one action, over the Mac
       assert.equal(await hero.locator('h1 span').count(), 0);
       const lead = await hero.locator('.mail-hero-lead').innerText();
       assert.match(lead, new RegExp(`^Get a name like mira@${reservations.endings[0].replace('.', '\\.')} free in the iPhone beta`));
-      assert.match(lead, /bring Gmail and Proton Mail beside it when the Mac app arrives\.$/);
+      assert.match(lead, /bring Gmail and Proton Mail beside it in Blancmail for Mac\.$/);
       // The one primary action is the public TestFlight beta (owner, December 7, 2026).
       const primary = hero.locator('.mail-button');
       assert.equal(await primary.count(), 1);
@@ -72,9 +56,10 @@ test('the hero leads with the headline, the address and one action, over the Mac
       assert.match(iphoneBeta.joinUrl, /^https:\/\/testflight\.apple\.com\/join\/[A-Za-z0-9]+$/);
       assert.equal(await primary.getAttribute('target'), '_blank');
       assert.equal(await primary.getAttribute('rel'), 'noopener');
-      assert.deepEqual(await hero.locator('.mail-link').allInnerTexts(), reservations.open ? ['Reserve your address'] : []);
-      if (reservations.open) assert.equal(await hero.locator('a.mail-link').getAttribute('href'), '/mail/reserve');
-      assert.equal(await hero.locator('.mail-note').first().innerText(), 'Free while Blancmail is in beta, for iPhone with iOS 26 or later, and on the web at inbox.day.');
+      assert.deepEqual(await hero.locator('.mail-link').allInnerTexts(), reservations.open ? ['Download for Mac', 'Reserve your address'] : ['Download for Mac']);
+      assert.equal(await hero.locator('.mail-link').first().getAttribute('href'), macRelease.downloadUrl);
+      if (reservations.open) assert.equal(await hero.locator('a.mail-link').nth(1).getAttribute('href'), '/mail/reserve');
+      assert.equal(await hero.locator('.mail-note').first().innerText(), 'Free while Blancmail is in beta, for iPhone with iOS 26 or later, and on the web at inbox.day. The Mac app starts with a 14-day trial.');
       const survey = hero.getByRole('link', { name: 'Take the two-minute survey' });
       assert.equal(await survey.getAttribute('href'), '/mail/beta-survey');
       const action = await primary.boundingBox();
@@ -307,21 +292,25 @@ test('the private-email drawing plays once in view and replays from the keyboard
 
 // The Mac (owner, December 9, 2026: accounts merge): three accounts in the
 // apps' account colours flow into one inbox, beside the three additions and
-// the open waitlist form. A drawing, not a Mac screenshot.
-test('the Mac section draws three accounts into one inbox and holds the open waitlist', async () => {
+// the download (owner, December 17, 2026). A drawing, not a Mac screenshot.
+test('the Mac section draws three accounts into one inbox and offers the download', async () => {
   for (const width of [390, 1440]) {
     const { page, context } = await openPage('/mail#mac', width);
     try {
       const mac = page.locator('#mac');
-      assert.equal(await mac.locator('h2').innerText(), 'Then Blancmail comes to your Mac.');
+      assert.equal(await mac.locator('h2').innerText(), 'Blancmail on your Mac.');
       assert.deepEqual(await mac.locator('.mail-mac-points h3').allInnerTexts(), ['Gmail and Proton Mail', 'Move from Proton', 'One Collection across accounts']);
       const drawing = mac.getByRole('img', { name: /Three accounts, mira@inbox\.day, Gmail and Proton Mail/ });
       assert.equal(await drawing.count(), 1);
       const tints = await mac.locator('.mail-merge-dot').evaluateAll(dots => dots.map(dot => getComputedStyle(dot).backgroundColor));
       assert.deepEqual(tints, ['rgb(21, 89, 170)', 'rgb(11, 138, 131)', 'rgb(27, 133, 79)']);
       assert.equal(await mac.locator('img, .mail-shot').count(), 0, 'no Mac screenshot');
-      assert.equal(await mac.locator('#waitlistEmail').isVisible(), true, 'the waitlist form is open');
-      assert.equal(await mac.locator('.mail-waitlist-label').innerText(), 'Get an email when Blancmail for Mac is ready');
+      const download = mac.locator('.mail-mac-get .mail-button');
+      assert.equal(await download.innerText(), 'Download for Mac');
+      assert.equal(await download.getAttribute('href'), macRelease.downloadUrl);
+      assert.match(macRelease.downloadUrl, /^https:\/\/downloads\.blanc\.day\/mail\/BlancMail-\d+\.\d+\.\d+\.zip$/);
+      assert.equal(await mac.locator('.mail-mac-get .mail-note').innerText(), `Version ${macRelease.version}, for macOS 15 or later. A 14-day trial, no card needed; then a Blancmail license.`);
+      assert.equal(await mac.locator('form').count(), 0, 'no waitlist');
       assert.doesNotMatch(await page.locator('main').innerText(), /Ask Blanc/);
       assert.ok(await fitsWidth(page));
     } finally { await context.close(); }
@@ -457,17 +446,6 @@ test('on phones a feature tile opens its line by tap or keyboard; wider screens 
   } finally { await plain.context.close(); }
 });
 
-test('the Mac waitlist reuses the email confirmation flow', async () => {
-  const { page, context } = await openPage('/mail');
-  try {
-    await answerWaitlist(page, 200);
-    await page.locator('#waitlistEmail').focus();
-    await page.keyboard.type('reader@example.com');
-    await page.keyboard.press('Enter');
-    await page.locator('#waitlist .mail-waitlist-status', { hasText: 'Check your inbox to confirm your place.' }).waitFor();
-  } finally { await context.close(); }
-});
-
 test('the short comparison puts Blancmail beside four mailbox services and links to every source', async () => {
   for (const width of [390, 1440]) {
     const { page, context } = await openPage('/mail#compare', width);
@@ -477,16 +455,16 @@ test('the short comparison puts Blancmail beside four mailbox services and links
       assert.deepEqual(await compare.locator('thead th:not(:first-child)').allInnerTexts(), ['Blancmail', 'Proton Mail', 'Gmail', 'iCloud+', 'HEY']);
       assert.deepEqual(await compare.locator('tbody th').allInnerTexts(), ['Price', 'Ads', 'End-to-end encryption', 'Stored mail locked with your own key', 'Your own domain', 'Hide-my-email aliases', 'Built-in AI']);
       assert.equal(await compare.locator('tbody td.is-us').count(), 7);
-      assert.equal(await compare.locator('td.is-us').first().innerText(), '$49.99 a year, planned; free in the beta');
+      assert.equal(await compare.locator('td.is-us').first().innerText(), '$49.99 a year; free in the beta');
       assert.equal(await compare.locator('a[href="/mail/compare"]').innerText(), 'See all eight, with every source');
-      assert.match(await compare.locator('.mail-fine').innerText(), /^Checked December 8, 2026\. Blancmail’s prices are planned/);
+      assert.match(await compare.locator('.mail-fine').innerText(), /^Checked December 8, 2026\. Blanc’s server can read mail/);
       // On a phone the table scrolls inside its own frame; the page does not.
       assert.ok(await fitsWidth(page));
     } finally { await context.close(); }
   }
 });
 
-test('pricing reads as two steps, free now and the plan after, without opening checkout', async () => {
+test('pricing reads as two steps, free now and the plan after, with Polar checkout open', async () => {
   for (const width of [390, 1440]) {
     const { page, context } = await openPage('/mail#pricing', width);
     try {
@@ -494,7 +472,7 @@ test('pricing reads as two steps, free now and the plan after, without opening c
       assert.equal(await pricing.locator('h2').innerText(), 'One plan, with your address included.');
       const [now, later] = await pricing.locator('.mail-price-step').all();
       assert.equal((await now.innerText()).replace(/\s+/g, ' '), 'Now, in the iPhone beta Free Your address and aliases, with 1 GB, while the beta runs.');
-      assert.equal((await later.innerText()).replace(/\s+/g, ' '), 'After the beta $49.99 a year or $5.99 a month · reserved an address? $34.99 the first year');
+      assert.equal((await later.innerText()).replace(/\s+/g, ' '), 'Subscribe now, or after the beta $49.99 a year or $5.99 a month · reserved an address? $34.99 the first year Subscribe yearly ↗ or monthly');
       assert.equal(await pricing.locator('.mail-price-gap').innerText(), 'At least 30 days’ notice');
       assert.deepEqual(await pricing.locator('.mail-price-included strong').allInnerTexts(), ['15 GB', '1 domain', '10 aliases']);
       const [a, b] = await Promise.all([now.boundingBox(), later.boundingBox()]);
@@ -503,7 +481,10 @@ test('pricing reads as two steps, free now and the plan after, without opening c
       const text = await pricing.innerText();
       // No app-only plan, address add-on or Bundle for new customers (owner, December 7, 2026).
       assert.doesNotMatch(text, /Bundle|add-on|\+ Address|trial on your Mac|recommended|most popular/i);
-      assert.equal(await page.locator('main a[href*="polar.sh"]').count(), 0);
+      // Public checkout opened December 16, 2026 (owner): one Polar checkout link per plan.
+      const buy = await page.locator('main a[href*="polar.sh"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+      assert.equal(buy.length, 2);
+      for (const href of buy) assert.match(href, /^https:\/\/buy\.polar\.sh\/polar_cl_[A-Za-z0-9]+$/);
       assert.ok(await fitsWidth(page));
     } finally { await context.close(); }
   }
@@ -542,6 +523,12 @@ test('the page signs off with the lettering, the beta and its links', async () =
     assert.equal(await close.locator('.mail-signoff-yours').innerText(), 'Yours,');
     assert.equal(await close.locator('img').getAttribute('alt'), 'Blancmail');
     assert.equal(await close.locator('.mail-button').getAttribute('href'), iphoneBeta.joinUrl);
+    // The Mac download sits beside the beta button, as in the hero, with room between them.
+    const mac = close.locator('.mail-actions .mail-link');
+    assert.equal(await mac.getAttribute('href'), macRelease.downloadUrl);
+    const [button, link] = await Promise.all([close.locator('.mail-button').boundingBox(), mac.boundingBox()]);
+    assert.ok(link.x >= button.x + button.width + 16, 'the download link is beside the button');
+    assert.ok(Math.abs((link.y + link.height / 2) - (button.y + button.height / 2)) < 4, 'and centred on it');
     assert.deepEqual(await close.locator('nav a').evaluateAll(all => all.map(a => a.getAttribute('href'))),
       [...(reservations.open ? ['/mail/reserve'] : []), '/mail/beta-survey', '/mail/privacy', '/mail/terms', 'mailto:support@blanc.day']);
   } finally { await context.close(); }
@@ -570,48 +557,11 @@ test('a link to a section lands with its heading below the bars', async () => {
   }
 });
 
-test('on a phone the waitlist stacks with a full-height field', async () => {
-  const { page, context } = await openPage('/mail', 390, { viewport: { width: 390, height: 844 } });
-  try {
-    const m = await page.evaluate(() => {
-      const box = selector => document.querySelector(selector).getBoundingClientRect();
-      return { field: box('#waitlistEmail').height, button: box('#waitlist button[type=submit]').toJSON(), fieldBottom: box('#waitlistEmail').bottom };
-    });
-    assert.ok(m.field >= 40, `the field is ${m.field}px tall`);
-    assert.ok(m.button.top >= m.fieldBottom, 'the button sits below the field');
-    assert.ok(await fitsWidth(page));
-  } finally { await context.close(); }
-});
-
-test('the Mac section holds the one waitlist; the bar’s call to action is the beta', async () => {
+test('/mail has no waitlist form; the bar’s call to action is the beta', async () => {
   const { page, context } = await openPage('/mail');
   try {
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('form[data-mail-waitlist]')].map(f => f.id)), ['waitlist']);
+    assert.equal(await page.locator('form[data-mail-waitlist]').count(), 0);
     assert.equal(await page.locator('.mail-bar-join').getAttribute('href'), iphoneBeta.joinUrl);
   } finally { await context.close(); }
 });
 
-test('a waitlist error shows under the Mac form, which can try again', async () => {
-  for (const [status, message] of [
-    [400, 'That address didn’t look right. Please check it and try again.'],
-    [503, 'We couldn’t add you just now. Please try again later.'],
-  ]) {
-    const { page, context } = await openPage('/mail');
-    try {
-      await answerWaitlist(page, status);
-      await openMacWaitlist(page);
-      await page.keyboard.type('reader@example.com');
-      await page.keyboard.press('Enter');
-      await page.locator('#waitlist .mail-waitlist-status', { hasText: message }).waitFor();
-      assert.equal(await page.locator('#waitlist button[type=submit]').isEnabled(), true, `${status}: can try again`);
-    } finally { await context.close(); }
-  }
-  // No answer at all (the catch-all aborts the request).
-  const { page, context } = await openPage('/mail');
-  try {
-    await openMacWaitlist(page);
-    await page.keyboard.type('reader@example.com');
-    await page.keyboard.press('Enter');
-    await page.locator('#waitlist .mail-waitlist-status', { hasText: 'We couldn’t add you just now. Please try again later.' }).waitFor();
-  } finally { await context.close(); }
-});
