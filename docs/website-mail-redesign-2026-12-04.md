@@ -659,3 +659,10 @@ still to be sent.
 | “The Mac app starts with a 14-day trial.” | The hero note. |
 | “Cards marked Mac are in the Mac app and Plan come with the subscription; the rest are in the iPhone beta today.” | The Everything aside. |
 
+Two FAQ answers still promised the Mac app; they now describe it:
+
+| Sentence | Source |
+| --- | --- |
+| “In the Mac app, Move from Proton copies mail into your Blanc mailbox through Proton Mail Bridge on your Mac.” | The `mail-proton-switch` answer. |
+| “In the Mac app, you can connect a Gmail account, or a Proton Mail account through Proton Mail Bridge on a paid Proton plan (a preview), or keep using a Blanc address on its own.” | The `mail-new-address` answer. |
+
