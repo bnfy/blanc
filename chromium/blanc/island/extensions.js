@@ -454,7 +454,7 @@ window.BlancExtensions = class {
   settings(item, detail) {
     const card = this.node('div', 'extension-card');
     const caps = detail.capabilities;
-    const setting = (label, control, capability, warning = '') => {
+    const setting = (label, control, capability, warning = '', holder = control) => {
       const row = this.node('div', 'extension-setting');
       const text = this.node('div', '', label);
       control.setAttribute('aria-label', label);
@@ -466,7 +466,7 @@ window.BlancExtensions = class {
         control.setAttribute('aria-describedby', description.id);
         text.append(description);
       }
-      row.append(text, control);
+      row.append(text, holder);
       card.append(row);
     };
     const toggle = (method, checked) => {
@@ -493,7 +493,11 @@ window.BlancExtensions = class {
         select.value = site.current;
         this.mutate('setExtensionSiteAccess', [item.id, value, tabId, site.origin]);
       });
-      setting(this.t('access'), select, 'canChangeSiteAccess');
+      // The arrow is drawn by the holder, so it takes the theme's ink and the
+      // same inset as the text on the other side.
+      const holder = this.node('span', 'extension-access-holder');
+      holder.append(select);
+      setting(this.t('access'), select, 'canChangeSiteAccess', '', holder);
     }
     setting(this.t('private'), toggle('setExtensionPrivate', detail.privateAllowed), 'canAllowPrivate',
       item.warnPrivateReload ? this.t('privateReload') : '');
