@@ -31,6 +31,12 @@ hardware stays pending.
   the first 161 Beta before the checkouts move. On 2026-12-16 it moved to that Beta,
   **161.0.8219.4** (`3dacba29`, branch 8219): six patches conflicted, 0017 and 0137 were fixed
   for 161 renames, the same approved clang package, checks pass (unit suite 2149/0/16).
+  Stage 2 (2026-12-16 to 17): the Mac Studio and the build server moved and built all eight
+  desktop outputs through the guard, after six fixes building found (Settings indexes, V8
+  `Data()`, bookmark children, 161's interface changes, window creation sources the new
+  `InitialWebUIWindowMetricsManager` CHECK needs, and the Linux beta's restart reason; listed in
+  the preflight report). Mac suite on `fc45b02a9`: 577 passed and the 12 earlier failures passed
+  on rerun. Merged into `chromium/next` on 2026-12-17; hosted Windows and Linux suites, then nights.
 
 - **2026-12-16 — Settings rows no longer hover in the page color.**
   The owner saw a hovered row in a Settings card turn the page color, like a

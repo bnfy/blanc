@@ -180,3 +180,43 @@ and GN (`0bedf0d49f7c`) moved again, and `build/vs_toolchain.py` only learned to
 
 `check-patches.py` passes for both lanes (476 patched desktop files, 71 Android); the source map is
 current; the fork unit suite passes 2149, 0 failing, 16 skipped.
+
+## Stage 2: checkouts, builds and compile fixes (2026-12-16 to 2026-12-17)
+
+Under the owner's standing approval for scheduled moves, the Mac Studio's tree and the build
+server's desktop checkout moved to 161.0.8219.4 on 2026-12-16. Every output's recorded
+environment differed only in clang's package (-2 to -3, approved), and was re-recorded. The
+nightlies were unloaded for the move. Building found what patch reconstruction can't, in six
+commits on `chromium/rebase-161`:
+
+- **`5b686ac50`**: 161 builds Settings with `noUncheckedIndexedAccess`. 0090 (`about_page.ts`),
+  0139 (`blanc_settings_proxy.ts`) and 0066 (`people_page.ts`) check or assert their indexes.
+- **`6cb7acb0f`**: V8 16.1 deprecated `FunctionCallbackInfo::DataV2()` (an error under
+  `-Werror`); the sync runner calls `Data()` from V8 16.1 on, `DataV2()` before it.
+- **`95c36e1f1`**: `BookmarkNode::children()` is a view on 161. The desktop's Favorites code reads
+  children through `ChildNode()` and `ChildNodes()` in `favorite_helpers.h`. Android's
+  `favorites_ops.cc` and `sync_bridge.cc` need the same change when that lane passes 160.
+- **`6e1cc42bb`**: `blanc_prototype_ui.cc` and its includes follow 161's interface changes:
+  `WindowOpenDisposition` is `ui::mojom::`, a tab strip selection change carries
+  `TabStripModelSelectionState`, `TabRestoreService::RestoreEntryById` returns a `RestoreResult`
+  and `RestoreMostRecentEntry` returns nothing, the toolbar provider gains
+  `GetAgentToolbarButtonsContainer()`, `OnFencedFramesStart` is gone, `chrome::AttemptRestart`
+  takes a `RestartReason`, and `BookmarkModel::GetNodeById` replaced `GetBookmarkNodeByID`.
+  0011's navigator hunk uses the `ui::mojom::` name.
+- **`fc45b02a9`**: 161 records where every browser window came from and CHECKs it in
+  `InitialWebUIWindowMetricsManager::OnBrowserWindowShowRequested`. Seven Mac suite cases
+  crashed on windows the fork creates. The fork now creates them through
+  `waap::CreateBrowserWindowAndRecordCreationSource` (`CreateBlancWindow`), naming a source:
+  a new empty window by default, moved tabs for Spaces and tab handoff, session restore for
+  profile import, navigation for link routes.
+- **`9e653f38d`**: the Linux beta's Restart to update gate, compiled only in Linux beta builds,
+  passes `RestartReason::kMenuRelaunch`.
+
+Builds through the guard: the Mac Studio's BlancPrototype and BlancBeta (BlancBeta cold, 58
+minutes); the build server's six outputs, cold, then incrementally on `9e653f38d`
+(BlancLinuxArm64Beta cold in 1h38m), the checkout lock released at 09:24 UTC on 2026-12-17.
+The Mac suite on BlancPrototype `macos-ceea7274b00042a0` (`fc45b02a9`): 577 passed, and the 12
+cases that had failed (seven of them the crash above) all passed when run again. The fork unit
+suite passes on `9e653f38d` (2153 tests; six Linux harness tests timed out once while Spotlight
+indexed the MacBook Pro and passed alone). Hosted full suites on the Windows and Linux
+prototypes from `9e653f38d` are running; then the nights.
