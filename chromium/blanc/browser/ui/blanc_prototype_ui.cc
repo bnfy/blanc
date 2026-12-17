@@ -1837,7 +1837,7 @@ class RestartToUpdateGate : public content::NavigationThrottle {
             auto* requester = document.AsRenderFrameHostIfValid();
             if (requester && requester->HasTransientUserActivation() &&
                 advertised == CurrentRecommendedVersion()) {
-              chrome::AttemptRestart();
+              chrome::AttemptRestart(chrome::RestartReason::kMenuRelaunch);
             }
           }, frame->GetWeakDocumentPtr(), version));
     } else {
