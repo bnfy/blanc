@@ -30,8 +30,12 @@ hardware stays pending.
   catalogs, stay enabled and just dismiss the menu; Show All Shortcuts…
   shows Ctrl+/ and runs that key's handler in the window that opened the
   menu. Mac keeps the menu bar alone. `app-shortcuts-menu.test.mjs` checks
-  the rows, the platform branches and the path to the sheet. Builds and hand
-  checks on Windows and Linux are pending. No GN files changed.
+  the rows, the platform branches and the path to the sheet; the hook
+  `islandMenuShortcuts` lets `native-shortcuts.mjs` open it. The three changed
+  files compile for BlancWinPrototype and BlancLinuxPrototype on the build
+  server (a syntax-only compile against its 161 outputs, 2026-12-17); a full
+  build and `native-shortcuts.mjs` on hosted Windows and Linux follow with the
+  next night. No GN files changed.
   Patch 0146 (written against 161.0.8219.4) adds 1 new path in 3 hunks.
   The 137 incremental desktop patches cover 436 text paths in 1136 hunks
   (469 paths in 1325 hunks with the foundation baseline).
@@ -43,9 +47,13 @@ hardware stays pending.
   the sheet's Mac keys with the six shipping catalogs. Show All Shortcuts…
   brings the front Island window forward and uses the same handler as ⌘/.
   `mac-shortcuts-menu.test.mjs` checks the generated rows against Electron,
-  the menu tags and the path to the sheet. The Mac build and hand checks
-  are pending, including menu rebuilds, window focus and a single sheet
-  opening per keypress.
+  the menu tags and the path to the sheet. On the Mac Studio's 161
+  Prototype (candidate `macos-a3c767d6c1ace330`, 2026-12-17)
+  `native-shortcuts.mjs` passes with the new `helpMenuItems` and
+  `clickShowAllShortcuts` hooks: one Keyboard Shortcuts submenu above Blanc
+  Prototype Help, 19 enabled rows, Show All Shortcuts… with ⌘/ opening the
+  shortcuts sheet; `native-app-menu-about.mjs` and `native-dock-menu.mjs` pass
+  too. Not checked by hand: a real click in the menu bar.
 
 - **2026-12-15 — Desktop lane to Chromium 161 (plan `docs/superpowers/plans/2026-12-15-desktop-fork-chromium-161.md`, branch `chromium/rebase-161`).**
   Owner decisions of 2026-12-15: the three desktop betas move to 161 by 2026-12-23, their last
