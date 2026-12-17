@@ -221,7 +221,7 @@ function createCredentialFillController({
 
       let selectedIndex = 0;
       if (candidates.length > 1) {
-        // SDK 0.5.0 has no field-projection API. The isolated broker opens only
+        // The pinned SDK (0.6.0) has no field-projection API. The isolated broker opens only
         // this bounded set and projects each built-in username so repeated,
         // generic item titles remain distinguishable; passwords stay there.
         const rows = candidates.map((candidate) => ({
