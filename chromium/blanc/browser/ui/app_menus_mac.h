@@ -73,6 +73,12 @@ void OpenInElectronBlanc(const GURL& url);
 // app's name, patch 0075), and clicking its About item as a person would.
 std::vector<std::u16string> AppMenuItemTitles();
 bool ClickAppMenuAbout();
+// Test hooks: the Help menu top to bottom ("-" for a separator; Keyboard
+// Shortcuts' rows follow it indented, each with its key equivalent and
+// "(disabled)" if AppKit would dim it), and its Show All Shortcuts…
+// chosen as a click would.
+std::vector<std::u16string> HelpMenuItemTitles();
+bool ClickShowAllShortcuts();
 
 }  // namespace blanc
 

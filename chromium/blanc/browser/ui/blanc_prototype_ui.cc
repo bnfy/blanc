@@ -9762,6 +9762,53 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       Reply(id, true, base::Value(blanc::ClickAppMenuAbout()));
       return;
     }
+    // Help → Keyboard Shortcuts: the Help menu top to bottom (blanc::
+    // HelpMenuItemTitles), and its Show All Shortcuts… chosen as a click would.
+    if (message[1].GetString() == "helpMenuItems" && message[2].GetList().empty()) {
+      base::ListValue titles;
+      for (const auto& title : blanc::HelpMenuItemTitles()) titles.Append(base::UTF16ToUTF8(title));
+      Reply(id, true, base::Value(std::move(titles)));
+      return;
+    }
+    if (message[1].GetString() == "clickShowAllShortcuts" && message[2].GetList().empty()) {
+      Reply(id, true, base::Value(blanc::ClickShowAllShortcuts()));
+      return;
+    }
+#endif
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+    // The Island's app menu (patch 0146): its top-level labels, and its
+    // Keyboard Shortcuts submenu's rows with their keys; with true, Show All
+    // Shortcuts… chosen as a click would.
+    if (message[1].GetString() == "islandMenuShortcuts" && message[2].GetList().size() == 1 &&
+        message[2].GetList()[0].is_bool()) {
+      auto* owner = GetOwner(web_ui()->GetWebContents());
+      auto* browser = owner ? owner->browser.get() : nullptr;
+      auto* browser_view = browser ? BrowserView::GetBrowserViewForBrowser(browser) : nullptr;
+      if (!browser_view || !browser_view->toolbar()) { Reply(id, false, base::Value()); return; }
+      auto* toolbar = browser_view->toolbar();
+      AppMenuModel app_menu(toolbar, browser, toolbar->app_menu_icon_controller(),
+                            AppMenuModel::GetAlertItemForRunningTutorial(browser));
+      app_menu.Init();
+      base::ListValue top, rows;
+      for (size_t i = 0; i < app_menu.GetItemCount(); ++i)
+        top.Append(app_menu.GetTypeAt(i) == ui::MenuModel::TYPE_SEPARATOR ? "-" : base::UTF16ToUTF8(app_menu.GetLabelAt(i)));
+      const auto index = app_menu.GetIndexOfCommandId(kShortcutsMenuCommand);
+      ui::MenuModel* shortcuts = index ? app_menu.GetSubmenuModelAt(*index) : nullptr;
+      if (shortcuts) {
+        for (size_t i = 0; i < shortcuts->GetItemCount(); ++i) {
+          if (shortcuts->GetTypeAt(i) == ui::MenuModel::TYPE_SEPARATOR) { rows.Append("-"); continue; }
+          ui::Accelerator accelerator;
+          std::string row = base::UTF16ToUTF8(shortcuts->GetLabelAt(i));
+          if (shortcuts->GetAcceleratorAt(i, &accelerator))
+            row += " [" + base::UTF16ToUTF8(accelerator.GetShortcutText()) + "]";
+          if (!shortcuts->IsEnabledAt(i)) row += " (disabled)";
+          rows.Append(row);
+        }
+        if (message[2].GetList()[0].GetBool()) shortcuts->ActivatedAt(shortcuts->GetItemCount() - 1);
+      }
+      Reply(id, true, base::Value(base::DictValue().Set("top", std::move(top)).Set("shortcuts", std::move(rows))));
+      return;
+    }
 #endif
     if (message[1].GetString() == "setMouseGestures") {
       const auto& args = message[2].GetList();

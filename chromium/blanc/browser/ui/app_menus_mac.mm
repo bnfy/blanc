@@ -215,6 +215,34 @@ std::vector<std::u16string> AppMenuItemTitles() {
   return titles;
 }
 
+std::vector<std::u16string> HelpMenuItemTitles() {
+  std::vector<std::u16string> titles;
+  for (NSMenuItem* item in NSApp.helpMenu.itemArray) {
+    titles.push_back(item.separatorItem ? u"-" : base::SysNSStringToUTF16(item.title));
+    if (item.tag != 65043) continue;
+    for (NSMenuItem* row in item.submenu.itemArray) {
+      if (row.separatorItem) { titles.push_back(u"  -"); continue; }
+      NSMutableString* text = [NSMutableString stringWithFormat:@"  %@", row.title];
+      if (row.keyEquivalent.length) {
+        const NSEventModifierFlags flags = row.keyEquivalentModifierMask;
+        [text appendFormat:@" [%@%@%@%@%@]", (flags & NSEventModifierFlagControl) ? @"⌃" : @"",
+            (flags & NSEventModifierFlagOption) ? @"⌥" : @"", (flags & NSEventModifierFlagShift) ? @"⇧" : @"",
+            (flags & NSEventModifierFlagCommand) ? @"⌘" : @"", row.keyEquivalent];
+      }
+      if (!row.enabled) [text appendString:@" (disabled)"];
+      titles.push_back(base::SysNSStringToUTF16(text));
+    }
+  }
+  return titles;
+}
+
+bool ClickShowAllShortcuts() {
+  NSMenu* submenu = [NSApp.helpMenu itemWithTag:65043].submenu;
+  NSMenuItem* item = submenu.itemArray.lastObject;
+  if (!item.action || !item.target) return false;
+  return [NSApp sendAction:item.action to:item.target from:item];
+}
+
 bool ClickAppMenuAbout() {
   NSMenuItem* item = [[NSApp.mainMenu itemAtIndex:0].submenu itemWithTag:IDC_ABOUT];
   if (!item.action) return false;
