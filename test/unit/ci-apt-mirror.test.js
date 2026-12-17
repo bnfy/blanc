@@ -67,10 +67,11 @@ test('no workflow step installs apt packages before leaving the default mirror',
       if (apt < 0) continue;
       checked += 1;
       const script = step.indexOf('ci-apt-mirror.sh');
-      const inline = step.indexOf("printf '%s\\n' http://mirrors.edge.kernel.org/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt");
+      const inline = step.indexOf("printf 'http://mirrors.edge.kernel.org/ubuntu/\\tpriority:1\\nhttp://archive.ubuntu.com/ubuntu/\\tpriority:2\\n' | sudo tee /etc/apt/apt-mirrors.txt");
       const mirror = [script, inline].filter(index => index >= 0);
       assert.ok(mirror.length && Math.min(...mirror) < apt, `${name}: mirror switch must come first in:\n${step}`);
-      assert.doesNotMatch(step, /archive\.ubuntu\.com\/ubuntu\/ \|/, `${name}: kernel.org alone, no archive.ubuntu.com fallback`);
+      // An unranked fallback was tried first on every index (#1452): archive.ubuntu.com only ranked after kernel.org.
+      assert.doesNotMatch(step, /printf '%s\\n'[^\n]*archive\.ubuntu\.com/, `${name}: archive.ubuntu.com only as a ranked fallback`);
       if (inline >= 0) assert.match(step, /azure\.archive\.ubuntu\.com is still configured/, `${name}: inline switch must refuse a leftover Azure host`);
     }
   }
