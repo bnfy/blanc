@@ -10,9 +10,12 @@ if [[ ${GITHUB_ACTIONS:-} != true || ${RUNNER_OS:-} != Linux ]]; then
   exit 1
 fi
 if [ -f /etc/apt/apt-mirrors.txt ]; then
-  # kernel.org alone: apt tried a failing archive.ubuntu.com before it on
-  # every index, and the DNS timeouts used up browser-shortcuts' 10 minutes.
-  printf '%s\n' http://mirrors.edge.kernel.org/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+  # kernel.org ranked first: unranked, apt tried a failing archive.ubuntu.com
+  # before it on every index, and the DNS timeouts used up browser-shortcuts'
+  # 10 minutes. archive.ubuntu.com ranked second, used only for a file
+  # kernel.org can't serve: on December 17, 2026 kernel.org's index listed
+  # pango 1.57.0-1ubuntu0.1 but its pool returned 404, failing every browser install.
+  printf 'http://mirrors.edge.kernel.org/ubuntu/\tpriority:1\nhttp://archive.ubuntu.com/ubuntu/\tpriority:2\n' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
 fi
 for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
   if [ -f "$file" ]; then

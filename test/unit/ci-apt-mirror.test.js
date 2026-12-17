@@ -41,9 +41,11 @@ test('the mirror script leaves azure.archive.ubuntu.com and refuses to run off a
   const script = read('scripts', 'ci-apt-mirror.sh');
   assert.match(script, /^set -euo pipefail$/m);
   assert.match(script, /GITHUB_ACTIONS:-\} != true \|\| \$\{RUNNER_OS:-\} != Linux/);
-  // The whole line, so kernel.org is the only mirror: a fallback such as
-  // archive.ubuntu.com was tried first on every index and timed out.
-  assert.match(script, /^\s*printf '%s\\n' http:\/\/mirrors\.edge\.kernel\.org\/ubuntu\/ \| sudo tee \/etc\/apt\/apt-mirrors\.txt >\/dev\/null$/m);
+  // The whole line, so kernel.org is ranked first and archive.ubuntu.com is
+  // only a fallback: unranked, archive.ubuntu.com was tried first on every
+  // index and timed out. The fallback serves files kernel.org's pool lacks
+  // (pango's security update, December 17, 2026).
+  assert.match(script, /^\s*printf 'http:\/\/mirrors\.edge\.kernel\.org\/ubuntu\/\\tpriority:1\\nhttp:\/\/archive\.ubuntu\.com\/ubuntu\/\\tpriority:2\\n' \| sudo tee \/etc\/apt\/apt-mirrors\.txt >\/dev\/null$/m);
   assert.match(script, /azure\.archive\.ubuntu\.com is still configured/);
   assert.match(script, /Acquire::ForceIPv4 "true";/, 'runners have no IPv6 route to the mirror');
   assert.doesNotMatch(script, /apt-get/, 'the step itself runs apt, after the script');
