@@ -21,6 +21,26 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-17 — The Island's Extensions button keeps Blanc's theme under a
+  Linux GTK theme.** A new Linux profile starts on Appearance's "Theme: GTK",
+  and ThemeService then installs no Blanc palette (patch 0135 needs no theme
+  supplier), so the native Extensions button drew GNOME's ink (83,67,62 in
+  every Blanc theme) beside the Island's web buttons. Found in the 161 VM
+  check on Ubuntu 26.04 arm64. `IslandSystemThemeColors()` gives the button
+  and its attention dot Blanc's palette when a GTK or Qt theme displaced it,
+  in the cases patch 0135 would otherwise install it (not for policy, device,
+  accent or grayscale palettes, enterprise-isolated profiles, high contrast or
+  forced colors), with the system's light or dark mode and Blanc's
+  Light/System/Dark choice; off-the-record profiles get the private palette.
+  Linux only. `ui.gni` adds `//blanc:color_mixer_headers` and moves
+  `//ui/native_theme` from the Windows-only deps to the shared ones.
+  Checked on BlancLinuxArm64Prototype (candidate
+  `linux-arm64-8c3fe10f2497f24c`) in the Ubuntu VM by real input: under GTK
+  the button's ink equals Reload's in Champagne light (70,60,42), Sage light
+  (53,66,52) and Sage with GNOME dark (193,208,191), its dimmed ink in a
+  private tab is Sage's (112,126,111), and under Classic it is unchanged
+  (70,60,42). Patch 0124's paths and hunks are unchanged.
+
 - **2026-12-16 — Keyboard Shortcuts in the Island menu on Windows and Linux.**
   Windows and Linux have no menu bar, so patch 0146 puts shipping's Help →
   Keyboard Shortcuts submenu in the Island's app menu, directly above
