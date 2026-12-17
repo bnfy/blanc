@@ -638,3 +638,4 @@ the app.
 | Sentence | Source |
 | --- | --- |
 | “Polar, the merchant of record, handles payment, tax and invoices, and emails your license key. Reserved a name? Enter the code we emailed you at checkout.” | The pricing fine print once checkout is open; Polar is the merchant of record and emails the key. |
+| “$49.99 a year; free in the beta” | The short comparison's Blancmail price, no longer planned. |

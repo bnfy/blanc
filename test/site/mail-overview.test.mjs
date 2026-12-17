@@ -477,16 +477,16 @@ test('the short comparison puts Blancmail beside four mailbox services and links
       assert.deepEqual(await compare.locator('thead th:not(:first-child)').allInnerTexts(), ['Blancmail', 'Proton Mail', 'Gmail', 'iCloud+', 'HEY']);
       assert.deepEqual(await compare.locator('tbody th').allInnerTexts(), ['Price', 'Ads', 'End-to-end encryption', 'Stored mail locked with your own key', 'Your own domain', 'Hide-my-email aliases', 'Built-in AI']);
       assert.equal(await compare.locator('tbody td.is-us').count(), 7);
-      assert.equal(await compare.locator('td.is-us').first().innerText(), '$49.99 a year, planned; free in the beta');
+      assert.equal(await compare.locator('td.is-us').first().innerText(), '$49.99 a year; free in the beta');
       assert.equal(await compare.locator('a[href="/mail/compare"]').innerText(), 'See all eight, with every source');
-      assert.match(await compare.locator('.mail-fine').innerText(), /^Checked December 8, 2026\. Blancmail’s prices are planned/);
+      assert.match(await compare.locator('.mail-fine').innerText(), /^Checked December 8, 2026\. Blanc’s server can read mail/);
       // On a phone the table scrolls inside its own frame; the page does not.
       assert.ok(await fitsWidth(page));
     } finally { await context.close(); }
   }
 });
 
-test('pricing reads as two steps, free now and the plan after, without opening checkout', async () => {
+test('pricing reads as two steps, free now and the plan after, with Polar checkout open', async () => {
   for (const width of [390, 1440]) {
     const { page, context } = await openPage('/mail#pricing', width);
     try {
@@ -494,7 +494,7 @@ test('pricing reads as two steps, free now and the plan after, without opening c
       assert.equal(await pricing.locator('h2').innerText(), 'One plan, with your address included.');
       const [now, later] = await pricing.locator('.mail-price-step').all();
       assert.equal((await now.innerText()).replace(/\s+/g, ' '), 'Now, in the iPhone beta Free Your address and aliases, with 1 GB, while the beta runs.');
-      assert.equal((await later.innerText()).replace(/\s+/g, ' '), 'After the beta $49.99 a year or $5.99 a month · reserved an address? $34.99 the first year');
+      assert.equal((await later.innerText()).replace(/\s+/g, ' '), 'Subscribe now, or after the beta $49.99 a year or $5.99 a month · reserved an address? $34.99 the first year Subscribe yearly ↗ or monthly');
       assert.equal(await pricing.locator('.mail-price-gap').innerText(), 'At least 30 days’ notice');
       assert.deepEqual(await pricing.locator('.mail-price-included strong').allInnerTexts(), ['15 GB', '1 domain', '10 aliases']);
       const [a, b] = await Promise.all([now.boundingBox(), later.boundingBox()]);
@@ -503,7 +503,10 @@ test('pricing reads as two steps, free now and the plan after, without opening c
       const text = await pricing.innerText();
       // No app-only plan, address add-on or Bundle for new customers (owner, December 7, 2026).
       assert.doesNotMatch(text, /Bundle|add-on|\+ Address|trial on your Mac|recommended|most popular/i);
-      assert.equal(await page.locator('main a[href*="polar.sh"]').count(), 0);
+      // Public checkout opened December 16, 2026 (owner): one Polar checkout link per plan.
+      const buy = await page.locator('main a[href*="polar.sh"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+      assert.equal(buy.length, 2);
+      for (const href of buy) assert.match(href, /^https:\/\/buy\.polar\.sh\/polar_cl_[A-Za-z0-9]+$/);
       assert.ok(await fitsWidth(page));
     } finally { await context.close(); }
   }

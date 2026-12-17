@@ -529,7 +529,7 @@
 
 /* ---------- Pricing: now, then later ---------- */
 .mail-price-steps { display: grid; grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1fr); align-items: center; margin-top: 48px; }
-.mail-price-step { padding: 28px clamp(20px, 2.5vw, 28px); border: 1px solid var(--line-soft); border-radius: 20px; }
+.mail-price-step { align-self: stretch; padding: 28px clamp(20px, 2.5vw, 28px); border: 1px solid var(--line-soft); border-radius: 20px; }
 .mail-price-step--now { border-color: transparent; background: var(--mail-paper-2); }
 .mail-price-when { font-size: 0.875rem; font-weight: 700; }
 .mail-price-big {
