@@ -29,8 +29,8 @@ export const purchaseTestingPassed = true;
 export const keyContinuityTestingPassed = true;
 export const checkoutEnabled = true;
 const checkoutLinks = Object.freeze({
-  monthly: null,
-  annual: null,
+  monthly: 'https://buy.polar.sh/polar_cl_IBlhHdUZ9OL0gFiHaMFlBNocXg0eycr8gLSV80A1jqi',
+  annual: 'https://buy.polar.sh/polar_cl_rnOaXgG4QNw1TQ5aMwU0elDtOoLzrOEicvB7H0TLyGn',
 });
 
 // Both plans can be bought, so the pages say purchases are open.

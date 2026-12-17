@@ -626,3 +626,15 @@ Proton Mail say so.
 | --- | --- |
 | “Each in its own color, in one calm inbox. Proton Mail is a preview and connects through Proton Mail Bridge on a paid Proton plan.” | The Mac point, with the preview and Bridge's paid-plan requirement. |
 | “Each in its own color, beside your Blanc address in one inbox. Proton Mail is a preview, through Proton Mail Bridge.” | The Everything in Blancmail card, with the preview. |
+
+### Public checkout, December 16, 2026
+
+The owner opened subscriptions to everyone. The pricing section links the
+Polar checkout links for Blancmail — Annual and Blancmail — Monthly (discount
+codes allowed, so reservers can enter the code they were emailed). The Mac validator accepts
+any license key carrying the Blancmail benefit, so keys from these links unlock
+the app.
+
+| Sentence | Source |
+| --- | --- |
+| “Polar, the merchant of record, handles payment, tax and invoices, and emails your license key. Reserved a name? Enter the code we emailed you at checkout.” | The pricing fine print once checkout is open; Polar is the merchant of record and emails the key. |
