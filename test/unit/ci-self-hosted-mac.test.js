@@ -85,3 +85,31 @@ test('the parity macOS legs stay nightly even with the self-hosted Mac', () => {
     assert.ok(!line.includes('MAC_RUNNER_LABELS'), line.trim());
   }
 });
+
+test('the jobs that open Blanc windows share one GUI runner on the Mac Studio', () => {
+  // The Studio's runners share one login session, so two Electron test apps
+  // running at once take focus from each other, and Blanc rightly closes the
+  // uBO popup when its window loses focus (December 16, 2026). These jobs go to
+  // the runner labelled blanc-gui, one at a time; the variable unset, they
+  // fall back to the shared labels.
+  const GUI = 'fromJSON(vars.MAC_GUI_RUNNER_LABELS || vars.MAC_RUNNER_LABELS)';
+  const jobLine = (file, job) => {
+    const block = read(file).split(/\n  (?=[a-z-]+:\n)/).find((b) => b.startsWith(`${job}:`));
+    assert.ok(block, `${file} ${job}`);
+    return block.split('\n').find((line) => /^\s*runs-on:/.test(line));
+  };
+  for (const [file, job] of [['ublock-origin.yml', 'desktop'], ['parity-guards.yml', 'workspace-regressions'], ['parity-guards.yml', 'favorites-import']]) {
+    const line = jobLine(file, job);
+    assert.ok(line.includes(GUI), `${file} ${job}: ${line.trim()}`);
+    assert.ok(line.includes(FORK_GUARD), `${file} ${job} still refuses forks`);
+  }
+  // Jobs that open no Blanc window keep every runner.
+  assert.ok(!read('unit-tests.yml').includes('MAC_GUI_RUNNER_LABELS'));
+  assert.ok(!read('ios.yml').includes('MAC_GUI_RUNNER_LABELS'));
+  const studio = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts', 'ci-studio-runners.sh'), 'utf8');
+  const gui = JSON.parse(studio.match(/^GUI_LABELS_JSON='(.+)'$/m)[1]);
+  const shared = JSON.parse(studio.match(/^LABELS_JSON='(.+)'$/m)[1]);
+  assert.deepEqual(gui, shared.map((label) => (label === 'blanc-ci' ? 'blanc-gui' : label)));
+  assert.match(studio, /^GUI_LABEL=blanc-gui$/m);
+  assert.match(studio, /\[ "\$i" = 1 \] && labels="\$LABEL,\$GUI_LABEL"/);
+});

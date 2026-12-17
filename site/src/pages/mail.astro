@@ -9,14 +9,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MailBar from '../components/MailBar.astro';
 import MailShot from '../components/MailShot.astro';
-import MailWaitlistForm from '../components/MailWaitlistForm.astro';
 import MailSurveyInvite from '../components/MailSurveyInvite.astro';
 import survey from '../data/mail-survey.json';
 import reservations from '../data/mail-reservations.json';
 import iphoneBeta from '../data/mail-iphone-beta.json';
+import macRelease from '../data/mail-mac-release.json';
 import compareData from '../data/mail-compare.json';
 import { summaryColumns, summaryRows, notStatedShort } from '../data/mail-compare-summary.mjs';
-import { priceFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
+import { checkoutHrefFor, checkoutOpen, priceFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
 import { mailQuestions as questions } from '../data/mail-questions.mjs';
 import { hairline, HAIRLINE_VIEWBOX } from '../data/hairline-icons.mjs';
 import '../styles/mail.css';
@@ -69,7 +69,7 @@ const paths = [
 const addressKinds = [
   { kind: 'address', icon: 'mail', title: 'Your Blancmail address', text: 'Free in the iPhone beta, and in any browser at inbox.day.' },
   { kind: 'alias', icon: 'at-sign', title: 'Hide-my-email aliases', text: 'Up to 10, each on or off, so a store never learns your real address. Mail you send from an alias isn’t end-to-end encrypted.' },
-  { kind: 'domain', icon: 'link', title: 'Your own domain', tag: 'With the plan', text: 'Bring a custom domain with up to 10 addresses on it, when purchases open.' },
+  { kind: 'domain', icon: 'link', title: 'Your own domain', tag: 'With the plan', text: checkoutOpen ? 'Bring a custom domain with up to 10 addresses on it.' : 'Bring a custom domain with up to 10 addresses on it, when purchases open.' },
 ];
 const exampleAliases = [
   { local: 'maple.harbor.4821', on: true },
@@ -137,12 +137,13 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
       <div class="mail-hero-copy">
         <h1 id="mail-hero-title">Rise and shine. It’s inbox.day.</h1>
         <div class="mail-hero-side">
-          <p class="mail-hero-lead">Get a name like <strong><!--email_off-->{exampleAddress}<!--/email_off--></strong> free in the iPhone beta—and bring Gmail and Proton Mail beside it when the Mac app arrives.</p>
+          <p class="mail-hero-lead">Get a name like <strong><!--email_off-->{exampleAddress}<!--/email_off--></strong> free in the iPhone beta—and bring Gmail and Proton Mail beside it in Blancmail for Mac.</p>
           <div class="mail-actions">
             <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+            <a class="mail-link" href={macRelease.downloadUrl}>Download for Mac</a>
             {reservationsOpen && <a class="mail-link" href="/mail/reserve">Reserve your address</a>}
           </div>
-          <p class="mail-note">Free while Blancmail is in beta, for iPhone with {iphoneBeta.minimumOS} or later, and on the web at inbox.day.</p>
+          <p class="mail-note">Free while Blancmail is in beta, for iPhone with {iphoneBeta.minimumOS} or later, and on the web at inbox.day. The Mac app starts with a 14-day trial.</p>
           <p class="mail-note">Already in the beta? <a href="/mail/beta-survey">Take the two-minute survey</a>.</p>
           {survey.open && <p class="mail-note"><a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a></p>}
         </div>
@@ -493,8 +494,8 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
 
     <section id="mac" class="mail-section mail-mac" aria-labelledby="mac-title">
       <div class="mail-mac-head">
-        <h2 id="mac-title">Then Blancmail comes to your Mac.</h2>
-        <p class="mail-lead">When the Mac app arrives, for macOS 15 or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.</p>
+        <h2 id="mac-title">Blancmail on your Mac.</h2>
+        <p class="mail-lead">On {macRelease.minimumOS} or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.</p>
       </div>
       <figure class="mail-merge" role="img" aria-label="Three accounts, mira@inbox.day, Gmail and Proton Mail, each in its own color, flowing into one inbox">
         <ul class="mail-merge-accounts" aria-hidden="true">
@@ -516,14 +517,17 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
             </li>
           ))}
         </ul>
-        <MailWaitlistForm />
+        <div class="mail-mac-get">
+          <a class="mail-button" href={macRelease.downloadUrl}>Download for Mac</a>
+          <p class="mail-note">Version {macRelease.version}, for {macRelease.minimumOS} or later. A 14-day trial, no card needed; then a Blancmail license.</p>
+        </div>
       </div>
     </section>
 
     <section id="everything" class="mail-section" aria-labelledby="everything-title">
       <header class="mail-section-head">
         <h2 id="everything-title">Everything in Blancmail.</h2>
-        <p class="mail-aside">The whole app in one place. Cards marked Mac arrive with the Mac app and Plan with the paid plan; the rest are in the beta today.<span class="mail-features-hint" hidden> Tap one to read more.</span></p>
+        <p class="mail-aside">The whole app in one place. Cards marked Mac are in the Mac app and Plan come with the subscription; the rest are in the iPhone beta today.<span class="mail-features-hint" hidden> Tap one to read more.</span></p>
       </header>
       <ul class="mail-features" data-mail-features>
         {everything.map(({ icon, title, text, mac, plan }, index) => (
@@ -606,7 +610,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
         </table>
       </div>
       <div class="mail-compare-foot">
-        <p class="mail-fine">Checked {checkedOn}. Blancmail’s prices are planned and purchases aren’t open yet. Blanc’s server can read mail without end-to-end encryption when it receives or sends it.</p>
+        <p class="mail-fine">Checked {checkedOn}.{checkoutOpen ? '' : ' Blancmail’s prices are planned and purchases aren’t open yet.'} Blanc’s server can read mail without end-to-end encryption when it receives or sends it.</p>
         <a class="mail-link mail-link--strong" href="/mail/compare">See all eight, with every source</a>
       </div>
     </section>
@@ -621,9 +625,15 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
         </div>
         <p class="mail-price-gap"><span aria-hidden="true"></span>At least 30 days’ notice</p>
         <div class="mail-price-step">
-          <p class="mail-price-when">After the beta</p>
+          <p class="mail-price-when">{checkoutOpen ? 'Subscribe now, or after the beta' : 'After the beta'}</p>
           <p class="mail-price-big mail-num">{priceFor('annual')}<small> a year</small></p>
           <p class="mail-price-sub mail-num">or {priceFor('monthly')} a month · reserved an address? {reserverFirstYearPrice()} the first year</p>
+          {checkoutOpen && (
+            <p class="mail-price-buy">
+              <a class="mail-button" href={checkoutHrefFor('annual')}>Subscribe yearly <span aria-hidden="true">↗</span></a>
+              <a class="mail-link mail-link--strong" href={checkoutHrefFor('monthly')}>or monthly</a>
+            </p>
+          )}
         </div>
       </div>
       <ul class="mail-price-included" aria-label="Included in the plan">
@@ -631,7 +641,9 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
           <li><strong>{amount}</strong> <span>{detail}</span></li>
         ))}
       </ul>
-      <p class="mail-fine">Planned pricing; purchases aren’t open yet.</p>
+      {checkoutOpen
+        ? <p class="mail-fine">Polar, the merchant of record, handles payment, tax and invoices, and emails your license key. Reserved a name? Enter the code we emailed you at checkout.</p>
+        : <p class="mail-fine">Planned pricing; purchases aren’t open yet.</p>}
     </section>
 
     <section id="support" class="mail-faq" aria-labelledby="faq-title">
@@ -651,10 +663,13 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
       </div>
     </section>
 
-    <section id="download" class="mail-signoff" aria-label="Join the beta">
+    <section id="download" class="mail-signoff" aria-label="Get Blancmail">
       <p class="mail-signoff-yours">Yours,</p>
       <img class="mail-signoff-lettering" src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" loading="lazy" />
-      <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+      <div class="mail-actions">
+        <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+        <a class="mail-link" href={macRelease.downloadUrl}>Download for Mac</a>
+      </div>
       <nav class="mail-signoff-links" aria-label="More about Blancmail">
         {reservationsOpen && <a href="/mail/reserve">Reserve your address</a>}
         <a href="/mail/beta-survey">Beta survey</a>

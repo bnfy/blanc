@@ -14,6 +14,11 @@ REPO=bnfy/blanc
 CI_USER=blanc-ci
 LABEL=blanc-ci
 LABELS_JSON='["self-hosted","macOS","ARM64","blanc-ci"]'
+# blanc-studio-1 also takes the jobs that open Blanc windows, one at a time:
+# the runners share one login session, and two Electron apps at once take
+# focus from each other (docs/ci-self-hosted-macos-runner.md).
+GUI_LABEL=blanc-gui
+GUI_LABELS_JSON='["self-hosted","macOS","ARM64","blanc-gui"]'
 COUNT=${COUNT:-3}
 VERSION=2.339.0
 SHA256=663c02b9a236af59c56083952e19e0e8a92db6118f6dd6bb57f65bb40085d1a0
@@ -50,10 +55,12 @@ install() {
       sudo -u "$CI_USER" -H mkdir -p "$dir"
       sudo -u "$CI_USER" -H tar -xzf "$TARBALL" -C "$dir"
       local token
+      local labels=$LABEL
+      [ "$i" = 1 ] && labels="$LABEL,$GUI_LABEL"
       token=$(gh api -X POST "repos/$REPO/actions/runners/registration-token" --jq .token)
       sudo -u "$CI_USER" -H env RUNNER_TOKEN="$token" /bin/bash -c "cd '$dir' && ./config.sh \
         --unattended --replace --url 'https://github.com/$REPO' --token \"\$RUNNER_TOKEN\" \
-        --name '$name' --labels '$LABEL' --work _work"
+        --name '$name' --labels '$labels' --work _work"
     fi
     # A LaunchAgent in the account's GUI session: the AppKit tests and the
     # Simulator need one, as on GitHub's own macOS images.
@@ -96,6 +103,7 @@ PLIST
   echo
   echo "Switch the jobs over when the runners are online:"
   echo "  gh variable set MAC_RUNNER_LABELS -R $REPO --body '$LABELS_JSON'"
+  echo "  gh variable set MAC_GUI_RUNNER_LABELS -R $REPO --body '$GUI_LABELS_JSON'"
 }
 
 status() {

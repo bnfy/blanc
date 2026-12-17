@@ -439,9 +439,8 @@ test('the Mail waitlist form, CSP and privacy disclosure describe the Worker con
   assert.match(form, /separate from the Blanc newsletter/);
   assert.match(form, /delete it after the launch announcement/);
   assert.match(form, /href="\/privacy#mail-waitlist"/);
-  for (const page of ['src/pages/mail.astro']) {
-    assert.match(site(page), /<MailWaitlistForm/, page);
-  }
+  // The Mac app is out (owner, December 17, 2026): /mail offers the download, not the waitlist.
+  assert.doesNotMatch(site('src/pages/mail.astro'), /<MailWaitlistForm/);
   // Legal pages carry no social-sharing metadata, like /privacy and /terms.
   for (const page of ['src/pages/mail/privacy.astro', 'src/pages/mail/terms.astro']) {
     assert.match(site(page), /header="legal" analytics=\{false\} social="none"/, page);

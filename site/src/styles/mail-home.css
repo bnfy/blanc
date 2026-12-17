@@ -459,7 +459,8 @@
 .mail-mac-points { display: grid; gap: 18px; margin: 36px 0 0; padding: 0; list-style: none; }
 .mail-mac-points h3 { font-weight: 600; }
 .mail-mac-points p { margin-top: 4px; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.55; }
-.mail-mac-body .mail-waitlist { margin-top: 36px; }
+.mail-mac-get { margin-top: 36px; }
+.mail-mac-get .mail-note { margin-top: 14px; }
 .mail-merge {
   --join: 28px;
   grid-area: art;
@@ -529,7 +530,7 @@
 
 /* ---------- Pricing: now, then later ---------- */
 .mail-price-steps { display: grid; grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1fr); align-items: center; margin-top: 48px; }
-.mail-price-step { padding: 28px clamp(20px, 2.5vw, 28px); border: 1px solid var(--line-soft); border-radius: 20px; }
+.mail-price-step { align-self: stretch; padding: 28px clamp(20px, 2.5vw, 28px); border: 1px solid var(--line-soft); border-radius: 20px; }
 .mail-price-step--now { border-color: transparent; background: var(--mail-paper-2); }
 .mail-price-when { font-size: 0.875rem; font-weight: 700; }
 .mail-price-big {
@@ -543,6 +544,7 @@
 }
 .mail-price-big small { font-size: 1.25rem; font-weight: 700; letter-spacing: 0; }
 .mail-price-sub { margin-top: 14px; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.5; }
+.mail-price-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 22px; }
 .mail-price-gap { display: grid; justify-items: stretch; gap: 8px; color: var(--mail-ink-1); font-size: 0.8125rem; line-height: 1.35; text-align: center; }
 .mail-price-gap span { height: 1.5px; background: var(--mail-ink-0); }
 .mail-price-included {
@@ -609,7 +611,6 @@
 .mail-signoff { display: flex; flex-direction: column; align-items: flex-start; padding-block: 72px 64px; }
 .mail-signoff-yours { color: var(--mail-ink-1); font-size: 1.375rem; }
 .mail-signoff-lettering { display: block; width: auto; height: clamp(40px, 5vw, 60px); margin-top: 16px; }
-.mail-signoff .mail-button { margin-top: 36px; }
 .mail-signoff-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 44px; font-size: 0.875rem; }
 .mail-signoff-links a { color: var(--mail-ink-1); text-underline-offset: 3px; }
 
