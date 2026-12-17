@@ -5,11 +5,9 @@
  *
  *   node scripts/render-mail-og-card.mjs
  *
- * The card follows the /mail page (owner, December 4, 2026): warm paper, the
- * Blancmail wordmark, “Coming to iPhone first”, the tagline in Allo Black as
- * the page sets its headings, the address, and mira@inbox.day's sample Inbox
- * in an iPhone frame that runs off the bottom edge. Allo is the only face, as
- * on every Blancmail surface. Fonts and images are embedded, so no network.
+ * The card pairs the Blancmail wordmark and tagline with the current iPhone
+ * inbox on warm paper. Allo Black matches the headings on /mail.
+ * All fonts and images are embedded for offline rendering.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,8 +17,8 @@ import { SITE_ORIGIN } from '../src/lib/site-origin.mjs';
 
 const SITE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(SITE_ROOT, 'public', 'mail-og.png');
-const EYEBROW = 'Coming to iPhone first';
-const TAGLINE = 'A better place for your mail.';
+const EYEBROW = 'In beta on Mac and iPhone';
+const TAGLINE = 'Look forward to the mail.';
 const ADDRESS = `${new URL(SITE_ORIGIN).host}/mail`;
 
 const dataUrl = (file, type) => `data:${type};base64,${fs.readFileSync(path.join(SITE_ROOT, 'public', file)).toString('base64')}`;

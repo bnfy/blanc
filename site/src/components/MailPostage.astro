@@ -1,0 +1,119 @@
+---
+const stamps = ['swallow', 'lighthouse', 'poppy', 'pear'];
+---
+<div class="postage" aria-hidden="true">
+  <div class="paper"></div>
+  {stamps.map(name => (
+    <div class:list={['stamp', name]}>
+      <img class="print" alt="" width="800" height="1000"
+        src={`/mail/postage/${name}.webp`}
+        srcset={`/mail/postage/${name}-small.webp 380w, /mail/postage/${name}.webp ${['pear', 'poppy'].includes(name) ? 640 : 800}w`}
+        sizes="(max-width: 700px) 38vw, 32vw" />
+      {name === 'poppy' && <img class="postmark" alt="" width="800" height="400"
+        src="/mail/postage/postmark.webp"
+        srcset="/mail/postage/postmark-small.webp 380w, /mail/postage/postmark.webp 800w"
+        sizes="(max-width: 700px) 38vw, 28vw" />}
+    </div>
+  ))}
+</div>
+<style>
+  .postage {
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    container-type:size;
+    pointer-events:none;
+  }
+  /* Cut the edge out of the paper only. The prints can hang below it. */
+  .paper {
+    position:absolute;
+    inset:0;
+    filter:drop-shadow(0 3px 3px rgb(102 63 24 / .15));
+  }
+  .paper::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    --pitch:clamp(16px,1.9vw,34px);
+    --radius:calc(var(--pitch) * .32);
+    mask:radial-gradient(circle at 50% 100%,transparent calc(var(--radius) - .6px),#000 calc(var(--radius) + .6px))
+      center bottom / var(--pitch) 100% repeat-x;
+    background:#faecda url('/mail/postage/paper.webp') center / cover;
+  }
+  /* The printed ink moves with the poppy without casting its own shadow. */
+  .stamp {
+    position:absolute;
+    width:32%;
+    transform:translate(calc(var(--travel,0) * var(--drift)),calc(var(--travel,0) * var(--rise)))
+              rotate(calc(var(--angle) + var(--travel,0) * var(--turn)));
+  }
+  .print {
+    display:block;
+    width:100%;
+    height:auto;
+    filter:drop-shadow(0 .35vw .22vw rgb(117 63 14 / .32)) drop-shadow(0 1.2vw .65vw rgb(111 60 13 / .36));
+  }
+  .swallow {
+    top:9.7%;right:81.2%;transform-origin:top right;
+    --angle:-11.3deg;--drift:-68%;--rise:0%;--turn:-9deg;
+  }
+  .lighthouse {
+    top:9.4%;left:82.8%;width:31%;transform-origin:top left;
+    --angle:12deg;--drift:59%;--rise:-16%;--turn:9deg;
+  }
+  .poppy {
+    top:76%;right:86.7%;width:19.5%;transform-origin:top right;
+    --angle:-19deg;--drift:16%;--rise:-24%;--turn:15deg;
+  }
+  .postmark {
+    position:absolute;
+    width:128%;height:auto;max-width:none;
+    left:61%;top:28%;transform:rotate(10deg);opacity:.68;
+    mix-blend-mode:multiply;
+  }
+  .pear {
+    top:77.8%;left:78.7%;width:20.5%;transform-origin:top left;
+    --angle:-12deg;--drift:-27%;--rise:-22%;--turn:14deg;
+  }
+  @media(min-width:701px) and (max-width:850px){
+    .swallow{right:83%;top:12%;width:30%}
+    .lighthouse{left:84%;top:12%;width:30%}
+    /* Keep the cancellation and pear clear of the trial note as they move. */
+    .poppy{--drift:9%;--rise:-12%}
+    .pear{left:81%;--drift:-10%;--rise:-14%}
+  }
+  @media(max-width:700px){
+    .stamp{width:min(40vw,17cqh)}
+    .swallow{right:max(68%,calc(100% - 9.5rem));top:10%;--rise:-14%}
+    .lighthouse{left:max(70%,calc(100% - 9rem));top:11%}
+    .poppy{right:79%;top:89%;width:min(30vw,14cqh);--rise:-11%}
+    .pear{left:73%;top:89%;width:min(31vw,14.5cqh);--rise:-11%}
+    .print{filter:drop-shadow(0 2px 1px rgb(117 63 14 / .28)) drop-shadow(0 6px 4px rgb(111 60 13 / .24))}
+  }
+  @media(max-width:370px), (min-width:540px) and (max-width:700px){
+    .swallow,.lighthouse{width:14cqh}
+  }
+</style>
+<script>
+  const postage = document.querySelector<HTMLElement>('.postage')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let height = 1;
+  let frame = 0;
+  let last = -1;
+  function paint() {
+    frame = 0;
+    const travel = reduce.matches ? 0 : Math.min(1, Math.max(0, scrollY / height));
+    if (travel === last) return;
+    postage.style.setProperty('--travel', String(travel));
+    last = travel;
+  }
+  function requestPaint() {
+    if (!frame && !reduce.matches && !(last === 1 && scrollY >= height)) frame = requestAnimationFrame(paint);
+  }
+  new ResizeObserver(() => {
+    height = Math.max(1, postage.offsetHeight * .85);
+    requestPaint();
+  }).observe(postage);
+  reduce.addEventListener('change', paint);
+  addEventListener('scroll', requestPaint, { passive:true });
+</script>

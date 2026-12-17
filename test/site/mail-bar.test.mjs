@@ -1,14 +1,6 @@
 // BLANC_SITE_URL=http://127.0.0.1:4322 node --test test/site/mail-bar.test.mjs
-//
-// The Blancmail product bar on /mail and its Privacy and Terms
-// (docs/superpowers/specs/2026-10-12-mail-pages-redesign-design.md §3, §12):
-// the Blancmail wordmark (December 4, 2026), which leads back to /mail, three
-// links, Compare, Pricing and FAQ (owner, December 9, 2026: "simplify header
-// nav even more"; behind a ≡ menu at 600px and narrower), and "Join the beta"
-// on TestFlight (December 9, 2026). The footer leads back to Blanc Browser.
-// At 480px and narrower Join shortens on screen but keeps its name.
-// Since December 9, 2026 it is the Mail pages' one bar, white like the
-// approved mock-up, at the top with no site header above it.
+// The masthead shares the device-specific action with the hero.
+import macRelease from '../../site/src/data/mail-mac-release.json' with { type: 'json' };
 import iphoneBeta from '../../site/src/data/mail-iphone-beta.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
@@ -65,8 +57,8 @@ test('every Mail page names the product, leads back to /mail and links to its se
           popovers: [...document.querySelectorAll('.mail-bar [popover]')].map(pop => pop.id),
         };
       });
-      const sections = ['/mail/compare', '/mail#pricing', '/mail#support'];
-      assert.deepEqual(bar, { name: 'Blancmail', title: 'Blancmail', word: `/mail/wordmark/blancmail-lettering-light.svg?v=${WORD_VERSION}`, mark: [['mail-bar-mark', ''], ['mail-bar-wordmark', 'Blancmail']], href: '/mail', sections, labels: ['Compare', 'Pricing', 'FAQ'], menu: sections, popovers: ['mail-bar-menu'] }, path);
+      const sections = ['/mail#features', '/mail/compare', '/mail#pricing', '/mail#support'];
+      assert.deepEqual(bar, { name: 'Blancmail', title: 'Blancmail', word: `/mail/wordmark/blancmail-lettering-light.svg?v=${WORD_VERSION}`, mark: [['mail-bar-mark', ''], ['mail-bar-wordmark', 'Blancmail']], href: '/mail', sections, labels: ['Features', 'Compare', 'Pricing', 'FAQ'], menu: sections, popovers: ['mail-bar-menu'] }, path);
       if (path === '/mail/compare') {
         assert.equal(await page.locator('.mail-bar-links a[href="/mail/compare"]').getAttribute('aria-current'), 'page');
       }
@@ -74,7 +66,7 @@ test('every Mail page names the product, leads back to /mail and links to its se
   } finally { await context.close(); }
 });
 
-test('the bar is plain Champagne paper, with a hairline only once the page scrolls under it', async () => {
+test('the bar is ivory, with a hairline only once the page scrolls under it', async () => {
   for (const width of [1440, 390]) {
     const { page, context } = await openPage('/mail/privacy', width);
     try {
@@ -84,16 +76,17 @@ test('the bar is plain Champagne paper, with a hairline only once the page scrol
           bar: css('.mail-bar').backgroundColor,
           blur: css('.mail-bar').backdropFilter,
           edge: css('.mail-bar').boxShadow,
-          join: [css('.mail-bar-join').backgroundColor, css('.mail-bar-join').color],
+          join: css(innerWidth <= 700 ? '.mail-access--bar .mail-phone-link' : '.mail-access--bar .mail-mac-link').backgroundColor,
           links: document.querySelector('.mail-bar-links a') && [css('.mail-bar-links a').fontSize, css('.mail-bar-links a').color],
         };
       });
       const top = await look();
-      assert.equal(top.bar, 'rgb(253, 252, 249)', `${width}px: Champagne paper`);
+      assert.equal(top.bar, 'rgb(252, 245, 233)', `${width}px: ivory`);
       assert.equal(top.blur, 'none', `${width}px: no glass`);
       assert.match(top.edge, /^(?:rgba\(0, 0, 0, 0\)|transparent|none)/, `${width}px: no edge at the top`);
-      assert.deepEqual(top.join, ['rgb(35, 28, 17)', 'rgb(253, 252, 249)'], `${width}px: Join is ink`);
-      assert.deepEqual(top.links, ['15px', 'rgb(35, 28, 17)'], `${width}px: links are 15px ink`);
+      assert.deepEqual(top.join, 'rgb(35, 28, 17)', `${width}px: Join is ink`);
+      assert.ok(parseFloat(top.links[0]) >= 16);
+      assert.equal(top.links[1], 'rgb(35, 28, 17)');
       await page.evaluate(() => scrollTo(0, 600));
       await page.waitForFunction(() => document.querySelector('.mail-bar').hasAttribute('data-scrolled'));
       assert.match((await look()).edge, /rgb\(234, 227, 211\)/, `${width}px: a hairline once scrolled`);
@@ -134,7 +127,7 @@ test('at 320px the bar fits whichever font draws it', async () => {
           const end = inner.getBoundingClientRect().right - parseFloat(getComputedStyle(inner).paddingRight);
           return {
             overflow: document.documentElement.scrollWidth - innerWidth,
-            joinInside: document.querySelector('.mail-bar-join').getBoundingClientRect().right <= end + 0.5,
+            joinInside: document.querySelector('.mail-access--bar').getBoundingClientRect().right <= end + 0.5,
           };
         });
         const state = `${path} ${font ? 'in a wide stand-in font' : 'settled'}`;
@@ -145,9 +138,9 @@ test('at 320px the bar fits whichever font draws it', async () => {
   }
 });
 
-test('the three links stand in the bar down to 601px; at 600px and narrower they are behind ≡', async () => {
+test('the four links move to the menu at 900px', async () => {
   for (const font of [null, 'Verdana, "DejaVu Sans", sans-serif']) {
-    for (const width of [1440, 961, 601, 600, 390, 320]) {
+    for (const width of [1440, 961, 901, 900, 701, 600, 390, 320]) {
       const { page, context } = await openPage('/mail', width);
       try {
         if (font) await page.addStyleTag({ content: `.mail-bar { font-family: ${font} !important; }` });
@@ -158,17 +151,17 @@ test('the three links stand in the bar down to 601px; at 600px and narrower they
           return {
             inline: getComputedStyle(links).display !== 'none',
             menu: getComputedStyle(document.querySelector('.mail-bar-sections')).display !== 'none',
-            linksBeforeJoin: links.getBoundingClientRect().right <= document.querySelector('.mail-bar-join').getBoundingClientRect().left,
-            joinInside: document.querySelector('.mail-bar-join').getBoundingClientRect().right <= end + 0.5,
+            linksBeforeJoin: links.getBoundingClientRect().right <= document.querySelector('.mail-access--bar').getBoundingClientRect().left,
+            joinInside: document.querySelector('.mail-access--bar').getBoundingClientRect().right <= end + 0.5,
             height: document.querySelector('.mail-bar').offsetHeight,
           };
         });
         const state = `${width}px${font ? ' in a wide stand-in font' : ''}`;
-        assert.equal(bar.inline, width > 600, `${state}: links in the bar`);
-        assert.equal(bar.menu, width <= 600, `${state}: the ≡ menu`);
+        assert.equal(bar.inline, width > 900, `${state}: links in the bar`);
+        assert.equal(bar.menu, width <= 900, `${state}: the ≡ menu`);
         if (bar.inline) assert.ok(bar.linksBeforeJoin, `${state}: the links end before Join`);
         assert.ok(bar.joinInside, `${state}: Join stays inside the bar`);
-        assert.equal(bar.height, width <= 480 ? 60 : 76, `${state}: the bar keeps one row`);
+        assert.equal(bar.height, Math.round(Math.max(68, width * .0635)), `${state}: the bar keeps one row`);
       } finally { await context.close(); }
     }
   }
@@ -180,7 +173,7 @@ test('the ≡ menu lists the links, and choosing one closes it and lands the hea
     await page.locator('.mail-bar-sections').click();
     await waitOpen(page, 'mail-bar-menu');
     // Focus moves in the popover's toggle event, a task after it opens.
-    await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Compare');
+    await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Features');
     assert.equal(await page.locator('.mail-bar-sections').getAttribute('aria-label'), 'Sections');
     await page.locator('#mail-bar-menu a[href="/mail#pricing"]').click();
     await waitOpen(page, 'mail-bar-menu', false);
@@ -196,7 +189,7 @@ test('the link for the section in view is marked as the current location', async
   try {
     const current = () => page.evaluate(() => [...document.querySelectorAll('.mail-bar-links a[aria-current="location"]')].map(a => a.getAttribute('href')));
     assert.deepEqual(await current(), [], 'none at the top of the page');
-    for (const id of ['pricing', 'support']) {
+    for (const id of ['features', 'pricing', 'support']) {
       await page.evaluate(id => document.getElementById(id).scrollIntoView(), id);
       await page.waitForFunction(id => document.querySelector(`.mail-bar-links a[href="/mail#${id}"]`).getAttribute('aria-current') === 'location', id);
       assert.deepEqual(await current(), [`/mail#${id}`], id);
@@ -220,18 +213,18 @@ test('the bar is the one bar: no site header, and it stays at the top while the 
   } finally { await context.close(); }
 });
 
-test('Join the beta keeps its name and opens TestFlight in a new tab', async () => {
-  for (const width of [1440, 390, 320]) {
+test('the masthead has one visible action for the screen size', async () => {
+  for (const width of [1440, 701, 700, 390, 320]) {
     const { page, context } = await openPage('/mail', width);
     try {
-      const join = page.getByRole('navigation', { name: 'Blancmail', exact: true }).getByRole('link', { name: 'Join the beta', exact: true });
-      assert.equal(await join.count(), 1, `${width}px: Join keeps its full accessible name`);
-      assert.equal(await join.getAttribute('href'), iphoneBeta.joinUrl);
-      assert.equal(await join.getAttribute('target'), '_blank');
-      assert.equal(await join.getAttribute('rel'), 'noopener');
-      // At 480px and narrower "the beta" is clipped on screen, not removed.
-      const tail = await page.locator('.mail-bar-join-tail').evaluate(el => el.getBoundingClientRect().width);
-      assert.equal(tail <= 1, width <= 480, `${width}px: the label shortens only on phones`);
+      const action = page.locator('.mail-access--bar a:visible');
+      assert.equal(await action.count(), 1);
+      assert.match(await action.innerText(), width <= 700 ? /iPhone beta/ : /^Download Mac beta$/);
+      assert.equal(await action.getAttribute('href'), width <= 700 ? iphoneBeta.joinUrl : macRelease.downloadUrl);
+      if (width <= 700) {
+        assert.equal(await action.getAttribute('target'), '_blank');
+        assert.equal(await action.getAttribute('rel'), 'noopener');
+      }
     } finally { await context.close(); }
   }
 });
@@ -258,7 +251,7 @@ test('every Mail page ends on the Blancmail footer; the rest of the site keeps B
           home: footer.querySelector('.mail-footer-brand')?.getAttribute('href'),
           columns: [...footer.querySelectorAll('.website-footer-grid nav h2')].map(h => h.textContent.trim()),
           legal: [...footer.querySelectorAll('nav[aria-label="Legal"] a')].map(a => a.getAttribute('href')),
-          join: footer.querySelector('nav[aria-label="Explore Blancmail"] a')?.getAttribute('href'),
+          join: footer.querySelector('nav[aria-label="Explore Blancmail"] a[target="_blank"]')?.getAttribute('href'),
           newsletter: footer.querySelectorAll('form').length,
         };
       });
@@ -273,7 +266,7 @@ test('every Mail page ends on the Blancmail footer; the rest of the site keeps B
 });
 
 test('focusing a bar control from the keyboard leaves the page where it is', async () => {
-  for (const [width, control] of [[1440, '.mail-bar-join'], [1440, '.mail-bar-links a >> nth=0'], [390, '.mail-bar-join'], [390, '.mail-bar-sections']]) {
+  for (const [width, control] of [[1440, '.mail-access--bar a:visible'], [1440, '.mail-bar-links a >> nth=0'], [390, '.mail-access--bar a:visible'], [390, '.mail-bar-sections']]) {
     const { page, context } = await openPage('/mail/privacy', width, { reducedMotion: 'no-preference' });
     try {
       await scrollDown(page);
@@ -298,7 +291,7 @@ test('reduced transparency makes the bar solid',
         const bar = getComputedStyle(document.querySelector('.mail-bar'));
         return { background: bar.backgroundColor, blur: bar.backdropFilter };
       });
-      assert.equal(style.background, 'rgb(253, 252, 249)');
+      assert.equal(style.background, 'rgb(252, 245, 233)');
       assert.equal(style.blur, 'none');
     } finally { await context.close(); }
   });

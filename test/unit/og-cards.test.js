@@ -94,8 +94,8 @@ test('the card generators set their titles in Allo Display and their text in All
   const mail = fs.readFileSync(path.join(ROOT, 'site/scripts/render-mail-og-card.mjs'), 'utf8');
   assert.doesNotMatch(mail, /Blubird|blubird/, 'the Blancmail card uses no Blubird');
   assert.match(mail, /fonts\/allo\/allo-variable-latin\.woff2/, 'the Blancmail card embeds Allo');
-  assert.match(mail, /'Coming to iPhone first'/);
-  assert.match(mail, /'A better place for your mail\.'/);
+  assert.match(mail, /'In beta on Mac and iPhone'/);
+  assert.match(mail, /'Look forward to the mail\.'/);
   // The faces are the website's own committed files; nothing is installed.
   const fonts = fs.readFileSync(path.join(ROOT, 'site/scripts/allo-card-fonts.mjs'), 'utf8');
   assert.match(fonts, /public\/fonts\/allo/);

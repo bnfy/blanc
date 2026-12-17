@@ -114,14 +114,11 @@ test('the privacy page describes the survey contract', () => {
 // The launch copy names Gmail and Proton Mail, both on the Mac, with Proton
 // through Proton Mail Bridge (owner, December 4, 2026, reversing the
 // November 24 Gmail-only record: docs/website-mail-redesign-2026-12-04.md).
-// iPhone comes first with a Blanc address; Gmail and Proton Mail are named
-// only for the Mac app that follows (owner, December 4, 2026). The December 8
-// editorial redesign reworded these lines; the owner kept the new wording
-// (December 8, 2026) and the December 9 page's Mac section (December 9, 2026).
+// The tour identifies Mac-only providers and the TestFlight account separately.
 const PROVIDER_LINES = [
-  'free in the iPhone beta—and bring Gmail and Proton Mail beside it in Blancmail for Mac.',
-  'or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.',
-  'Preview what fits, then copy your messages, folders and labels from a paid Proton plan via Bridge—pausing anytime.',
+  'Connect Gmail or try the Proton Mail preview with Proton Mail Bridge on a paid Proton plan.',
+  'The iPhone beta uses your Blanc address.',
+  'Copy your messages, folders and labels from a paid Proton plan, and pause anytime.',
 ];
 const SURVEY_LINK = 'Help shape Blancmail: tell us what you’d want, anonymously.';
 const WAITLIST_INVITE = 'While you’re here, you can tell us what you’d want in Blancmail.';

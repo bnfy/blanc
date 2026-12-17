@@ -1,11 +1,5 @@
 ---
-// The Blancmail footer, on /mail and every page under it (owner, December 9,
-// 2026: the Browser's sitemap read oddly under the Mail pages). It keeps the
-// site footer's layout and white band, but leads with Blancmail: the
-// Sunrise and lettering, the beta, Compare, Pricing and help, then a small
-// "From Blanc" column, the way back to Blanc Browser now that the Mail bar
-// has no Blanc Browser menu. Its legal links are Blancmail's own Privacy
-// Policy and Terms. No newsletter form: that one is the Browser's.
+// Mail pages share this footer and link to their own terms and privacy policy.
 import iphoneBeta from '../data/mail-iphone-beta.json';
 import reservations from '../data/mail-reservations.json';
 import { social } from '../data/blanc-social.mjs';
@@ -30,20 +24,23 @@ const follow = social.filter(({ name }) => ['X', 'Instagram', 'Threads'].include
         <a class="mail-footer-brand" href="/mail"><img class="mail-footer-mark"
           src="/lockup/sunrise-mark-256.webp" width="256" height="256" alt="" /><img class="mail-footer-wordmark"
           src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" /></a>
-        <p>A better place for your mail.</p>
+        <p>Look forward to the mail.</p>
       </div>
       <nav aria-label="Explore Blancmail">
         <h2>Blancmail</h2>
-        <a href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta</a>
+        <a href="/mail#features">Features</a>
+        <a href={iphoneBeta.joinUrl} target="_blank" rel="noopener">iPhone beta</a>
         {reservations.open && <a href="/mail/reserve">Reserve your address</a>}
         <a href="/mail/compare">Compare</a>
         <a href="/mail#pricing">Pricing</a>
-        <a href="/mail#mac">Mac app</a>
+        <a href="/mail#mac">Mac beta</a>
       </nav>
       <nav aria-label="Blancmail help">
         <h2>Help</h2>
         <a href="/mail#support">FAQ</a>
-        <a href="/support">Support</a>
+        <a href="/support?product=mail">Support</a>
+        <a href="/mail/beta-survey">Beta survey</a>
+        <a href="https://inbox.day">Open webmail</a>
         <!--email_off--><a href="mailto:support@blanc.day">Contact</a><!--/email_off-->
       </nav>
       <nav aria-label="From Blanc">
