@@ -285,6 +285,7 @@ body:has(.mail-bar){background:var(--mail-ivory);color:var(--mail-ink)}
 .mail-access a{display:inline-flex;align-items:center;justify-content:center;gap:.36em;color:inherit;min-height:44px;white-space:nowrap;text-underline-offset:.15em;transition:transform .18s ease,background-color .18s,color .18s}
 .mail-access .platform-logo{width:1em;height:1.22em;fill:currentColor}
 .mail-access .mail-mac-link{padding:.8em 1.35em;border-radius:99rem;background:var(--mail-ink);color:var(--mail-paper);text-decoration:none}
+.mail-access .mail-phone-link{text-decoration:none}
 .mail-access small{flex-basis:100%;font-size:max(.875rem,.84em);font-weight:450}
 .mail-access--bar{justify-self:end;font-size:clamp(.93rem,1.28vw,1.5rem)}
 .mail-access--bar .mail-mac-link{padding:.8em 1.3em}
@@ -308,7 +309,7 @@ body:has(.mail-bar){background:var(--mail-ivory);color:var(--mail-ink)}
   .mail-access .mail-mac-link{background:none;color:inherit;padding:0;text-decoration:underline;order:1}
   .mail-access .mail-mac-link:hover{background:none;color:var(--mail-pine)}
   .mail-access .mail-mac-link svg,.mail-access--bar .mail-mac-link,.mail-desktop-note{display:none}
-  .mail-access .mail-phone-link{display:inline-flex;text-decoration:none;background:var(--mail-ink);color:var(--mail-paper);border-radius:99rem;padding:.9em 1.2em}
+  .mail-access .mail-phone-link{display:inline-flex;background:var(--mail-ink);color:var(--mail-paper);border-radius:99rem;padding:.9em 1.2em}
   .mail-access--bar .mail-phone-link{padding:.48em .92em;font-size:.875rem}
   .mail-access small{order:2}
   .mail-phone-note{display:inline}
