@@ -114,6 +114,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "blanc/services/blocker/blocker_available.h"
 #include "blanc/services/blocker/blocker_proxy.h"
 #include "chrome/browser/ui/profiles/profile_picker.h"
+#include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/border.h"
 #include "base/barrier_callback.h"
@@ -489,8 +491,6 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #if BUILDFLAG(IS_MAC)
 #include "base/mac/mac_util.h"
 #include "content/public/browser/page.h"
-#include "ui/base/metadata/metadata_header_macros.h"
-#include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/gfx/geometry/rect_conversions.h"
 #include "ui/views/background.h"
 #include "ui/views/widget/widget_delegate.h"
@@ -16247,6 +16247,34 @@ bool Config::IsWebUIEnabled(content::BrowserContext*) {
   return IsEnabled();
 }
 
+namespace {
+
+// The text of a recovery dialog, which opens with no parent window. On Linux
+// such a dialog has no bubble frame, so its maximum size comes from here: a
+// Label's is its unwrapped one-line size, and DialogClientView adds only the
+// button row. With a fixed width the text wraps, so the minimum came out
+// taller than the maximum, which xdg-shell forbids: GNOME's Mutter answered
+// "Invalid min/max size" and disconnected Blanc. No maximum (0 x 0) leaves
+// the window just its minimum. The dialog still can't be resized:
+// DialogDelegate::CanResize() stays false, so its frame offers no edges.
+class RecoveryDialogText final : public views::Label {
+  METADATA_HEADER(RecoveryDialogText, views::Label)
+
+ public:
+  explicit RecoveryDialogText(std::u16string_view text) : views::Label(text) {
+    SetMultiLine(true);
+    SetHorizontalAlignment(gfx::ALIGN_LEFT);
+    SetBorder(views::CreateEmptyBorder(gfx::Insets(24)));
+  }
+
+  gfx::Size GetMaximumSize() const override { return gfx::Size(); }
+};
+
+BEGIN_METADATA(RecoveryDialogText)
+END_METADATA
+
+}  // namespace
+
 base::OnceClosure ShowBlockerRecovery() {
   auto dialog = std::make_unique<views::DialogDelegate>();
   dialog->SetTitle(u"Blocking is unavailable");
@@ -16262,13 +16290,9 @@ base::OnceClosure ShowBlockerRecovery() {
     return false;
   }));
   dialog->set_fixed_width(440);
-  auto label = std::make_unique<views::Label>(
+  dialog->SetContentsView(std::make_unique<RecoveryDialogText>(
       u"Requests are blocked to protect your browsing. "
-      u"Quit and reopen Blanc to restore blocking.");
-  label->SetMultiLine(true);
-  label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
-  label->SetBorder(views::CreateEmptyBorder(gfx::Insets(24)));
-  dialog->SetContentsView(std::move(label));
+      u"Quit and reopen Blanc to restore blocking."));
   auto* widget = views::DialogDelegate::CreateDialogWidget(
       dialog.get(), gfx::NativeWindow(), gfx::NativeView());
   widget->Show();
@@ -16290,15 +16314,11 @@ base::OnceClosure ShowSessionRecovery() {
   dialog->SetShowCloseButton(false);
   dialog->set_esc_should_cancel_dialog_override(false);
   dialog->set_fixed_width(440);
-  auto label = std::make_unique<views::Label>(
+  dialog->SetContentsView(std::make_unique<RecoveryDialogText>(
       u"Blanc is waiting for access to your saved session.\n\n"
       u"If macOS asks for keychain access, allow it to continue. "
       u"Your saved tabs are kept untouched. They will reopen automatically "
-      u"when access is ready.");
-  label->SetMultiLine(true);
-  label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
-  label->SetBorder(views::CreateEmptyBorder(gfx::Insets(24)));
-  dialog->SetContentsView(std::move(label));
+      u"when access is ready."));
   auto* widget = views::DialogDelegate::CreateDialogWidget(
       dialog.get(), gfx::NativeWindow(), gfx::NativeView());
   widget->Show();
