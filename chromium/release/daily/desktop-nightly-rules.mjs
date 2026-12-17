@@ -8,8 +8,12 @@ import {windowsForkExclusions} from '../../tests/windows-fork-exclusions.mjs';
 const SEQUENCE = 'desktop-158';
 const VERSION_LINE = /^[ \t]*blanc_beta_version[ \t]*=/;
 const BUILD_LINE = /^[ \t]*blanc_beta_build[ \t]*=/;
+// prototypeRecoveryDialog: native-recovery-dialog.mjs on the prototype, in the
+// suite's run (the "Blocking is unavailable" dialog opens wide enough for its
+// text, can't shrink below it, and leaves the browser running).
 export const NIGHT_CHECKS = Object.freeze(['betaWorkflow', 'installPass', 'installed', 'installedLaunches', 'installedHashesMatch',
-  'betaIcon', 'prototypeLaunch', 'prototypeFrame']);
+  'betaIcon', 'prototypeLaunch', 'prototypeFrame', 'prototypeRecoveryDialog']);
+export const RECOVERY_DIALOG_CHECK = 'native-recovery-dialog.mjs';
 
 // Every build claimed in the shared desktop sequence (any platform).
 export function claimedBuilds(reservations) {
@@ -118,7 +122,7 @@ export function identityProblem(report, runId, expect, {platform = 'windows', ar
   return null;
 }
 
-// A night passes when all eight release-path checks passed and the prototype's
+// A night passes when all its release-path checks passed and the prototype's
 // full suite is this night's, complete, and passing (known failures, and cases
 // that passed their one rerun, allowed).
 export function judgeWindowsNight({checks, suite, rerun = null, known, inventory, expect}) {

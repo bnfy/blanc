@@ -1343,9 +1343,15 @@ Otherwise it moves `~/Projects/Blanc/repo` to `chromium/next`'s tip and:
 3. Runs the full suite, reruns anything that failed once, and judges it
    against `daily/known-failures.json`. Add a case there only with its reason;
    remove it once fixed.
-4. Runs the blocker, test-hooks, profile and notices checks (with the SBOM)
+4. Runs `native-recovery-dialog.mjs` on the prototype (December 17, 2026):
+   launched with an empty `--blanc-blocker-assets` folder, "Blocking is
+   unavailable" must open at least 440 px wide and the browser keep running.
+   The agent has neither Accessibility nor Screen Recording, so the check finds
+   the dialog as the process's one small window beside its browser window and
+   can't try to shrink it (`recovery-dialog/result.json`).
+5. Runs the blocker, test-hooks, profile and notices checks (with the SBOM)
    under the release descriptor the release will use.
-5. Writes `records/nightly/<stamp>/result.json`, and `latest-pass.json` when
+6. Writes `records/nightly/<stamp>/result.json`, and `latest-pass.json` when
    the night passed.
 
 `nightly.mjs --plan` says what it would do and changes nothing.
@@ -1471,7 +1477,11 @@ key (`~/.ssh/id_ed25519_blanc_android`) and a `blanc-android-build` alias in
 **One night, both platforms, interleaved.** Each platform's night starts,
 then each finishes: Windows takes the Windows draft's hold, has the build
 server build `BlancWinPrototype` and `BlancWinBeta` under the checkout lock,
-uploads both zips and starts its three hosted runs; while those run, Linux has
+uploads both zips and starts its three hosted runs (the prototype's suite run
+also runs `native-recovery-dialog.mjs`, which checks that "Blocking is
+unavailable" opens at least as wide as its text, can't shrink below the size
+it opened at and leaves the browser running; it is the release-path check
+`prototypeRecoveryDialog`); while those run, Linux has
 the server build `BlancLinuxPrototype`, `BlancLinuxArm64Prototype` and both
 betas at B-1 and B (`chromium/windows/server/nightly-bootstrap.sh … linux` runs
 `chromium/linux/server/nightly-build.mjs` in `~/blanc-desktop`, never
