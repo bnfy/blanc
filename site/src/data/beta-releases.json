@@ -1,5 +1,125 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.25",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.25",
+    "name": "Blanc Beta 2.0.0-beta.25",
+    "publishedAt": "2026-12-17T21:01:32.000Z",
+    "humanDate": "December 17, 2026",
+    "machineDate": "2026-12-17",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.25",
+    "anchor": "beta-mac-2-0-0-beta-25",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Liquid Glass is back."
+                  },
+                  {
+                    "type": "text",
+                    "value": " On macOS 26 and later, the Island is drawn in Apple's Liquid Glass again, in Light and Dark. It was off in beta.23 and beta.24 while we fixed it. With Reduce transparency on, it stays solid."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With Liquid Glass, the open Island's edges are clean, its top no longer shows a gray band, and its shadow runs evenly all the way around."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With Liquid Glass, the Extensions button and the address stay readable, including on pages with mid-tone colors."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With Liquid Glass, Settings keeps the same flat look it has without it."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "In the Extensions dialog, the Site access menu's arrow sits as far from the field's edge as its text does."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.24",
     "product": "beta",
     "platform": "mac",
