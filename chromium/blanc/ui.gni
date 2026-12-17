@@ -40,6 +40,8 @@ source_set(target_name) {
     "//blanc/browser/sync:favorite_helpers",
     "//blanc/browser/sync",
     "//blanc:buildflags",
+    "//blanc:color_mixer_headers",
+    "//ui/native_theme",
     "//blanc/common/browser_api",
     "//blanc/island_resources",
     "//chrome/browser/bookmarks",
@@ -387,7 +389,6 @@ source_set(target_name) {
       "//components/webui/flags",
       "//chrome/browser/taskbar",
       "//chrome/browser/win:jumplist",
-      "//ui/native_theme",
     ]
   }
 }

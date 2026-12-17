@@ -568,8 +568,8 @@
     "blanc/browser/ui/app_menus_mac.mm": "65e5da912a9ce00d9631a4f5c800fb2e31523a2b0579dabee858829fbe27d5f7",
     "blanc/browser/ui/billboard_clock_settings.inc": "466c3b0420553382893310464faa5728c81448815a00c61f69b3ff73e9b99bcf",
     "blanc/browser/ui/blanc_extensions_branding.h": "77a63df178a7ff61080fd50f12ee14aa838f486a19d13360b8a5cdd95a97585f",
-    "blanc/browser/ui/blanc_prototype_ui.cc": "24dc56accca4a468275ce8235de4a1ccfa8f9e1a9477c6e433760d26ebefe59c",
-    "blanc/browser/ui/blanc_prototype_ui.h": "77be8c3df5e50ddd3e4c7f1216e0b02fb2b3db38dbe9b3909a0fe138698f7273",
+    "blanc/browser/ui/blanc_prototype_ui.cc": "09aa3e8b674e413109b539e744257f703417df47b0d5f6b0e7af6cc586bd55c4",
+    "blanc/browser/ui/blanc_prototype_ui.h": "d60dfc4e8d21c3b5b69bbf7fe09a6809306d50247e83307abebf37c07eba6fcb",
     "blanc/browser/ui/blanc_quiet_media.h": "f7fadb778aef96b28c8fb80dda2104897789b510ad2a34abc5adf9cde8761c5f",
     "blanc/browser/ui/blanc_quiet_probe.h": "47467fe0a2004e804cda235613a0aea6b88d494b84b3608bf6af991a6aa07dfd",
     "blanc/browser/ui/blanc_quiet_schedule.h": "f5e3c6919a752eb63393cd7c1d4e54436746ce79179fb3d16fbd2df7c0c3fcc4",
@@ -1121,7 +1121,7 @@
     "blanc/third_party/sparkle/README.chromium": "2003e66319a8bad6aef7ad30665fdb380aaeceaf481464de186b3cc4a121800a",
     "blanc/third_party/sparkle/README.md": "417d8855bc37c6eeebedb80601968937f7fb44ba1e89200c28642654c166cd29",
     "blanc/third_party/sparkle/verify.py": "146fc2e1053deb0f3b1aad1d3719edc4d87d7b2fb6936fff717d5ea953a2312d",
-    "blanc/ui.gni": "1ed0e3cfc04b9ce727db51b8c73342015002f6bdbb87fd14f5999f238201d458"
+    "blanc/ui.gni": "9adf6da775e431508c9ffe9ff18ebe71a0c1ebc6eb4aac7a9a4888a011fa1156"
   },
   "targetOwnership": "//blanc:ui routes to browser-boundary template target, respecting existing upstream visibility",
   "upstreamFiles": {
@@ -1336,7 +1336,7 @@
     "chrome/browser/ui/ui_features.cc": "d7d4b134fc5a85656cd670a3918fef12b51bc075f70f0d3f8af074e024a6b874",
     "chrome/browser/ui/unload_controller.cc": "518acdc0c871f8770a64ec1017a562284e5a70244b3ebbbb93f91a577c2b5cc8",
     "chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc": "47c00843f607817dc262ee7254887101504cafeb825de151da7c7c41377f5f64",
-    "chrome/browser/ui/views/extensions/extensions_toolbar_button.cc": "25619f2c218ea81fc1b77ed393ed06b51b079c38d76a47fe8fa846b8c63eb723",
+    "chrome/browser/ui/views/extensions/extensions_toolbar_button.cc": "b32a1b4b47c246d4a401fb1326bdbeb7598ddd4a26300601f799e242ec764d3c",
     "chrome/browser/ui/views/extensions/extensions_toolbar_button.h": "a878e148a7c4878123f50fe622ae01f24759a01c4ac3c8637aa4a15fea97386a",
     "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc": "105b4fb43a42cde92d02eace6bde6f59bf08273915106356718d4e9bd15e9bee",
     "chrome/browser/ui/views/frame/BUILD.gn": "86676952dbd0d3f1f26a91c75d2faca4b641127f7fbbda78cec17f4d66740e8c",

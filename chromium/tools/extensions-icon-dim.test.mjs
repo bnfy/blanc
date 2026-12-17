@@ -142,6 +142,35 @@ test('the button takes the theme\'s colors, as the Island\'s own buttons do', ()
   assert.match(added, /const bool glass = GetWidget\(\) && GetWidget\(\)->parent\(\);/);
 });
 
+test('under a Linux GTK or Qt theme the button keeps Blanc\'s palette, as the Island does', () => {
+  // A new Linux profile starts on Appearance's "Theme: GTK". ThemeService
+  // then installs no Blanc palette (patch 0135 needs no theme supplier), so
+  // the native button drew GNOME's ink beside the Island's themed buttons
+  // (161 VM check, December 17, 2026).
+  const patch = read(PATCH).replace(/^\+/gm, '');
+  assert.match(patch, /BlancColors\(\) const \{[^]*?#endif\n[^]*?IslandSystemThemeColors\(\s+GetWidget\(\), browser_->GetProfile\(\)\)\)\s+return colors;\s+return GetColorProvider\(\);/);
+  const ui = read('blanc/browser/ui/blanc_prototype_ui.cc');
+  const fn = ui.slice(ui.indexOf('const ui::ColorProvider* IslandSystemThemeColors('), ui.indexOf('bool OpenExtensions('));
+  // Linux only, and only when a system theme displaced Blanc's palette.
+  assert.match(fn, /#if BUILDFLAG\(IS_LINUX\)[^]*#else\n {2}return nullptr;\n#endif/);
+  assert.match(fn, /!themes->UsingSystemTheme\(\) \|\|\s+!themes->IsSystemThemeDistinctFromDefaultTheme\(\)/);
+  assert.match(fn, /widget->GetNativeTheme\(\)->GetColorProviderKey\(nullptr\);/);
+  assert.match(fn, /themes->GetBrowserColorScheme\(\);\n {2}if \(scheme != ThemeService::BrowserColorScheme::kSystem\) \{/);
+  // Policy, device, accent and grayscale palettes and accessibility modes
+  // stay Chromium's, as they do without a system theme (patch 0135).
+  for (const call of ['UsingPolicyTheme()', 'UsingDeviceTheme()', '!themes->GetIsBaseline()', 'GetIsGrayscale()', 'IsEnterpriseIsolatedModeProfile()'])
+    assert.ok(fn.includes(call), call);
+  assert.match(fn, /key\.contrast_mode != ui::ColorProviderKey::ContrastMode::kNormal \|\|\s+key\.forced_colors != ui::ColorProviderKey::ForcedColors::kNone/);
+  assert.match(read('patches/0135-blanc-color-mixer.patch'),
+    /!UsingPolicyTheme\(\) && !GetThemeSupplier\(\) && GetIsBaseline\(\) &&\n\+\s+!GetIsGrayscale\(\) && !UsingDeviceTheme\(\)/);
+  // GTK's own mixers and theme supplier come off; Blanc's supplier goes on,
+  // with the private palette for an off-the-record profile.
+  assert.match(fn, /key\.system_theme = ui::SystemTheme::kDefault;\s+key\.custom_theme = nullptr;/);
+  assert.match(fn, /key\.app_controller =\s+blanc::GetColorSupplier\(blanc::GetVisualTheme\(original->GetPrefs\(\)\)\);/);
+  assert.match(fn, /if \(profile->IsOffTheRecord\(\)\) \{[^}]*ColorMode::kDark;[^}]*UserColorSource::kGrayscale;/);
+  assert.match(read('blanc/ui.gni'), /"\/\/blanc:color_mixer_headers",\n\s+"\/\/ui\/native_theme",/);
+});
+
 test('dimmed is the pill\'s disabled ink, the dim color at 45%', () => {
   const patch = read(PATCH);
   const added = (patch.match(/^\+(?!\+\+).*$/gm) || []).join('\n');

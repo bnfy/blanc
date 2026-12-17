@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-index a87649b..f96a95e 100644
+index a87649b..c69c3bc 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 @@ -5,6 +5,9 @@
@@ -74,7 +74,7 @@ index a87649b..f96a95e 100644
    gfx::Insets new_insets;
    if (icon_size < current_size.width()) {
      const int diff = current_size.width() - icon_size;
-@@ -154,6 +184,55 @@ void ExtensionsToolbarButton::OnBoundsChanged(
+@@ -154,6 +184,60 @@ void ExtensionsToolbarButton::OnBoundsChanged(
    SetLayoutInsets(new_insets);
  }
  
@@ -100,6 +100,11 @@ index a87649b..f96a95e 100644
 +      return colors;
 +  }
 +#endif
++  // A Linux system theme (GTK or Qt) replaces Blanc's palette for native
++  // views. The Island's own buttons keep Blanc's theme, so this one does too.
++  if (const auto* colors = blanc_prototype::IslandSystemThemeColors(
++          GetWidget(), browser_->GetProfile()))
++    return colors;
 +  return GetColorProvider();
 +}
 +
@@ -130,7 +135,7 @@ index a87649b..f96a95e 100644
  void ExtensionsToolbarButton::UpdateState(
      ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state) {
    // this check can probably be removed since UpdateState() is called from
-@@ -167,6 +246,23 @@ void ExtensionsToolbarButton::UpdateState(
+@@ -167,6 +251,23 @@ void ExtensionsToolbarButton::UpdateState(
    }
    button_state_ = state;
  
@@ -154,7 +159,7 @@ index a87649b..f96a95e 100644
    SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));
    UpdateCachedTooltipText(state);
    GetViewAccessibility().SetName(
-@@ -232,10 +328,31 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
+@@ -232,10 +333,31 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
  SkColor ExtensionsToolbarButton::GetForegroundColor(ButtonState state) const {
    if (!blanc_prototype::IsIslandWindow(browser_) || state == STATE_DISABLED)
      return ToolbarChipButton::GetForegroundColor(state);
@@ -190,7 +195,7 @@ index a87649b..f96a95e 100644
  }
  
  int ExtensionsToolbarButton::GetIconSize() const {
-@@ -251,6 +368,28 @@ int ExtensionsToolbarButton::GetIconSize() const {
+@@ -251,6 +373,28 @@ int ExtensionsToolbarButton::GetIconSize() const {
  
  void ExtensionsToolbarButton::UpdateCachedTooltipText(
      ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state) {

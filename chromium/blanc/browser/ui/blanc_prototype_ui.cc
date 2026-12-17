@@ -432,6 +432,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "ui/color/color_provider.h"
 #include "ui/color/color_provider_key.h"
 #include "ui/color/color_provider_manager.h"
+#include "ui/color/system_theme.h"
+#include "ui/native_theme/native_theme.h"
 #include "ui/gfx/image/image.h"
 #include "ui/gfx/image/image_skia_operations.h"
 #include "ui/gfx/color_utils.h"
@@ -454,6 +456,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "blanc/common/menu_strings.h"
 #include "blanc/common/settings_strings.h"
 #include "blanc/common/visual_theme.h"
+#include "blanc/browser/ui/color/blanc_color_mixer.h"
 #include "blanc/browser/sync/desktop_sync_service.h"
 #include "blanc/browser/sync/desktop_sync_settings.h"
 #include "content/public/browser/context_menu_params.h"
@@ -16597,6 +16600,53 @@ std::unique_ptr<views::WebView> CreateIsland(
   view->GetWebContents()->SetPageBaseBackgroundColor(SK_ColorTRANSPARENT);
   view->LoadInitialURL(GURL("chrome://blanc-prototype/host.html"));
   return view;
+}
+
+const ui::ColorProvider* IslandSystemThemeColors(const views::Widget* widget,
+                                                 Profile* profile) {
+#if BUILDFLAG(IS_LINUX)
+  if (!widget || !profile) return nullptr;
+  Profile* original = profile->GetOriginalProfile();
+  const ThemeService* themes = ThemeServiceFactory::GetForProfile(original);
+  // The same cases in which ThemeService installs Blanc's palette (patch
+  // 0135), except that a GTK or Qt system theme is in use.
+  if (!themes || !themes->UsingSystemTheme() ||
+      !themes->IsSystemThemeDistinctFromDefaultTheme() ||
+      themes->UsingPolicyTheme() || themes->UsingDeviceTheme() ||
+      !themes->GetIsBaseline() || themes->GetIsGrayscale() ||
+      profile->IsEnterpriseIsolatedModeProfile())
+    return nullptr;
+  // The system's light or dark mode and accessibility settings, then Blanc's
+  // Light or Dark choice, as ThemeService::GetColorProviderKey applies it.
+  ui::ColorProviderKey key =
+      widget->GetNativeTheme()->GetColorProviderKey(nullptr);
+  const ThemeService::BrowserColorScheme scheme =
+      themes->GetBrowserColorScheme();
+  if (scheme != ThemeService::BrowserColorScheme::kSystem) {
+    key.color_mode = scheme == ThemeService::BrowserColorScheme::kLight
+                         ? ui::ColorProviderKey::ColorMode::kLight
+                         : ui::ColorProviderKey::ColorMode::kDark;
+  }
+  if (key.contrast_mode != ui::ColorProviderKey::ContrastMode::kNormal ||
+      key.forced_colors != ui::ColorProviderKey::ForcedColors::kNone)
+    return nullptr;
+  key.system_theme = ui::SystemTheme::kDefault;
+  key.custom_theme = nullptr;
+  key.user_color = std::nullopt;
+  key.user_color_source = ui::ColorProviderKey::UserColorSource::kBaseline;
+  key.scheme_variant = std::nullopt;
+  key.app_controller =
+      blanc::GetColorSupplier(blanc::GetVisualTheme(original->GetPrefs()));
+  if (profile->IsOffTheRecord()) {
+    // As ThemeService::GetIncognitoOrIsolatedColorProviderKey does: Blanc's
+    // private palette follows the grayscale source.
+    key.color_mode = ui::ColorProviderKey::ColorMode::kDark;
+    key.user_color_source = ui::ColorProviderKey::UserColorSource::kGrayscale;
+  }
+  return ui::ColorProviderManager::Get().GetColorProviderFor(key);
+#else
+  return nullptr;
+#endif
 }
 
 bool OpenExtensions(BrowserWindowInterface* browser) {
