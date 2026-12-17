@@ -1475,9 +1475,16 @@ uploads both zips and starts its three hosted runs; while those run, Linux has
 the server build `BlancLinuxPrototype`, `BlancLinuxArm64Prototype` and both
 betas at B-1 and B (`chromium/windows/server/nightly-bootstrap.sh … linux` runs
 `chromium/linux/server/nightly-build.mjs` in `~/blanc-desktop`, never
-`~/blanc-linux`), uploads the six tarballs and starts six hosted runs (the full
-suite on each prototype, with its X11 and Wayland launch checks, and
-`beta-install` on Ubuntu, Debian and Fedora for each beta). Then Windows
+`~/blanc-linux`), uploads the six tarballs and starts eight hosted runs (the
+full suite on each prototype, with its X11 and Wayland launch checks;
+`native-recovery-dialog.mjs` on each prototype, which opens "Blocking is
+unavailable" under headless Mutter and fails if the dialog sends a maximum
+size below its minimum, Mutter reports a protocol error or Blanc exits, a
+fault the Weston launch check can't see (December 17, 2026, after GNOME
+disconnected Blanc over it; fixed in `9c7a3844e`); and `beta-install` on
+Ubuntu, Debian and Fedora for each beta). The recovery-dialog check is a
+release-path check like the installs: a failure fails the night and no suite
+case is rerun. Then Windows
 finishes (wait, rerun, judge, record, hold release) and Linux finishes (wait,
 one rerun per architecture, judge, record, cleanup). A failure on one platform
 is recorded by that platform and never changes the other's result. Both nights
