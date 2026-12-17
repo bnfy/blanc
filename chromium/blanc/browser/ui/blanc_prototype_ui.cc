@@ -459,6 +459,9 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "content/public/browser/context_menu_params.h"
 #include "third_party/blink/public/common/context_menu_data/edit_flags.h"
 #include "ui/base/accelerators/accelerator.h"
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+#include "ui/base/accelerators/menu_label_accelerator_util.h"
+#endif
 #include "ui/base/clipboard/clipboard.h"
 #include "ui/menus/simple_menu_model.h"
 #include "ui/views/controls/menu/menu_item_view.h"
@@ -15878,6 +15881,49 @@ bool RunBlancShortcut(gfx::NativeWindow window, std::string_view id, bool repeat
   }
   return true;
 }
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+namespace {
+// Keep these menu-only IDs out of Chromium's browser command dispatcher.
+// SimpleMenuModel's delegate enables rows by default. Selecting a reference
+// just closes the menu.
+class ShortcutsMenu final : public ui::SimpleMenuModel, public ui::SimpleMenuModel::Delegate {
+ public:
+  explicit ShortcutsMenu(BrowserWindowInterface* browser)
+      : SimpleMenuModel(this), browser_(browser->GetWeakPtr()) {
+    const auto& labels = blanc::menu::ForLocale(g_browser_process->GetApplicationLocale());
+    int command = kShowAll + 1;
+    // Preserve the literal ampersand in "Search & Commands" for Views and
+    // screen readers. The Island runs the app menu with HAS_MNEMONICS.
+    for (auto row : labels.aura_shortcut_rows)
+      AddItem(command++, ui::EscapeMenuLabelAmpersands(std::u16string(row)));
+    AddSeparator(ui::NORMAL_SEPARATOR);
+    AddItem(kShowAll, std::u16string(labels.show_all_shortcuts));
+  }
+
+  bool GetAcceleratorForCommandId(int command, ui::Accelerator* accelerator) const override {
+    return command == kShowAll && blanc::GetShortcutAccelerator("show-shortcuts", accelerator);
+  }
+
+  void ExecuteCommand(int command, int) override {
+    if (command != kShowAll || !browser_ || browser_->IsDeleteScheduled()) return;
+    auto* window = browser_->GetWindow();
+    if (!window) return;
+    if (auto* native = window->GetNativeWindow())
+      RunBlancShortcut(native, "show-shortcuts", /*repeat=*/false);
+  }
+
+ private:
+  static constexpr int kShowAll = kShortcutsMenuCommand + 1;
+  static_assert(kShowAll + blanc::menu::kLabels_en.aura_shortcut_rows.size() < IDC_FIRST_UNBOUNDED_MENU);
+  const base::WeakPtr<BrowserWindowInterface> browser_;
+};
+}  // namespace
+
+std::unique_ptr<ui::SimpleMenuModel> CreateShortcutsMenu(BrowserWindowInterface* browser) {
+  return std::make_unique<ShortcutsMenu>(browser);
+}
+#endif
+
 bool IsPersistentSplitTab(content::WebContents* tab) {
   return IsEnabled() && !tab->GetBrowserContext()->IsOffTheRecord() && tab->GetUserData(kPersistentSplitKey);
 }

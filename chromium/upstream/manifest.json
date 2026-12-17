@@ -202,6 +202,7 @@
     "chrome/browser/ui/startup/startup_browser_creator.cc": "70ce4ec3093451d74b2693d6e7e3179e4e62e1fec3377fa26e97f85d65510f8a",
     "chrome/browser/ui/startup/startup_browser_creator_impl.cc": "4d814f74a65a4c75d2b0fcff063a622f48d00efcc08982beb8f7798ce01ab23f",
     "chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc": "81440776510e9c470211e57edd67582a1f7b7c7642daa58a216e060ac85bfc8e",
+    "chrome/browser/ui/toolbar/app_menu_model.cc": "2fcdc2d473cde71794901401a2158302a68ee7fb13689f5bfc991089418782f7",
     "chrome/browser/ui/ui_features.cc": "e87f178d09138807c99104c3f2a058cade915814817c0b53824f52cd1f8f19a3",
     "chrome/browser/ui/unload_controller.cc": "4ebe37c37a1ab700c7426d106fb1a386109bbee7fe5787525b60a851aeba2407",
     "chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc": "d2651db9d4d0aff81fa440d501d4ab69d0da157db0c95e52f4cb5f11ac0614a7",

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The Mac menu bar, Dock and Island address menu labels, generated from
+// The Mac menu bar, Dock and Island menu labels, generated from
 // shipping's published catalogs for each selectable language. The Help
 // submenu's keys come from the same contract as the shortcuts sheet.
 //   node chromium/tools/menu-strings.mjs --write | --check
@@ -9,7 +9,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {macShortcutRows} from './shortcuts.mjs';
+import {isDeepStrictEqual} from 'node:util';
+import {macShortcutRows, shortcutMenuRows} from './shortcuts.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const header = path.join(root, 'blanc/common/menu_strings.h');
@@ -43,15 +44,24 @@ export function catalogs(labels = LABELS, at = ref) {
 
 export function generate() {
   const shortcuts = macShortcutRows();
-  const rows = catalogs([...LABELS, ...shortcuts.map(({label}) => [null, label])]);
+  // Share the reference text only while the two Aura platforms agree.
+  const aura = shortcutMenuRows('win');
+  if (!isDeepStrictEqual(aura, shortcutMenuRows('linux')))
+    throw Error('Windows and Linux now need separate Help menu rows');
+  const messages = [...new Set([...shortcuts.map(r => r.label),
+    ...aura.flatMap(({label, mods}) => [label, ...mods.map(m => 'key.' + m)])])];
+  const rows = catalogs([...LABELS, ...messages.map(key => [null, key])]);
   // The native puzzle button is specific to the fork. Keep its message in
   // the dialog catalog and use the same locale selection as the other labels.
   const attention = JSON.parse(fs.readFileSync(path.join(root, 'blanc/fork-strings.json'), 'utf8'))['extensions.buttonAttention'];
   const labels = rows.map(({code, values}) => {
     if (!attention[code]?.trim()) throw Error(`${code}: missing extensions.buttonAttention`);
     const fields = [...values.slice(0, LABELS.length), attention[code]];
-    const references = shortcuts.map(({keys}, i) => `${values[LABELS.length + i]} — ${keys}`);
-    return {code, fields, references};
+    const t = Object.fromEntries(messages.map((key, i) => [key, values[LABELS.length + i]]));
+    const references = shortcuts.map(({label, keys}) => `${t[label]} — ${keys}`);
+    const auraReferences = aura.map(({label, mods, key}) =>
+      `${t[label]} — ${[...mods.map(m => t['key.' + m]), key].join('+')}`);
+    return {code, fields, references, auraReferences};
   });
   const id = code => code.replace('-', '_');
   const literal = text => `u${JSON.stringify(text)}`;
@@ -71,10 +81,12 @@ namespace blanc::menu {
 struct Labels {
 ${LABELS.map(([field]) => `  std::u16string_view ${field};`).join('\n')}
   std::u16string_view extensions_attention;
+  std::array<std::u16string_view, ${aura.length}> aura_shortcut_rows;
   std::array<std::u16string_view, ${shortcuts.length}> shortcut_rows;
 };
-${labels.map(({code, fields, references}) => `inline constexpr Labels kLabels_${id(code)} = {
+${labels.map(({code, fields, references, auraReferences}) => `inline constexpr Labels kLabels_${id(code)} = {
     ${fields.map(literal).join(', ')},
+    {{${auraReferences.map(literal).join(',\n      ')}}},
     {{${references.map(literal).join(',\n      ')}}}};`).join('\n')}
 
 // Chromium's application locale chooses, as for the menus around these

@@ -6,7 +6,10 @@
 
 #include "base/functional/callback.h"
 #include "blanc/browser/ui/blanc_shortcuts_match.h"
+#include "build/build_config.h"
 #include "ui/gfx/native_ui_types.h"
+
+namespace ui { class Accelerator; }
 
 #ifdef __OBJC__
 @class NSMenuItem;
@@ -31,6 +34,11 @@ void WatchShortcutKeys(ShortcutRunner run);
 #ifdef __OBJC__
 // Give a menu item the Mac key layer's primary single-character shortcut.
 void SetShortcutKeyEquivalent(NSMenuItem* item, std::string_view id);
+#endif
+
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+// The key layer still handles the key. Views uses this for display only.
+bool GetShortcutAccelerator(std::string_view id, ui::Accelerator* accelerator);
 #endif
 
 // Posts the running platform's key for |id| to this app's own event queue,

@@ -11,7 +11,7 @@
 //   chromium/blanc/island/shortcuts-table.js — the Keyboard Shortcuts sheet's
 //     rows (shipping's listShortcuts walks its live menu; the fork's menu is
 //     Chromium's, so the rows follow shipping's menu order here).
-// menu-strings.mjs also reads macShortcutRows() for Help → Keyboard Shortcuts.
+// menu-strings.mjs also reads the primary keys for Help → Keyboard Shortcuts.
 // node chromium/tools/shortcuts.mjs [--check]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -183,22 +183,27 @@ function sheetRows(shortcuts, platform) {
 
 // Electron's COMMON_KEYSTROKES order, then the sheet's single tab range.
 // Help spells out "Find in Page" and shows only the primary accelerator.
-const MAC_HELP = [
+const HELP = [
   'new-window', 'new-tab', 'new-private-tab', 'close-tab', 'reopen-tab',
   'address', 'find', 'copy-link', 'copy-clean-link', 'fill-onepassword',
   'toggle-vertical-tabs', 'toggle-glance', 'switch-last-active-tab',
   'next-tab', 'previous-tab', 'next-tab-in-group', 'previous-tab-in-group',
   'next-group', 'previous-group', 'tab-1',
 ];
-export function macShortcutRows(shortcuts = build()) {
-  const rows = sheetRows(shortcuts.filter(s => s.kind === 'primary'), 'mac');
-  const glyphs = {ctrl: '⌃', alt: '⌥', shift: '⇧', meta: '⌘'};
-  return MAC_HELP.flatMap(id => {
+export function shortcutMenuRows(platform, shortcuts = build()) {
+  const rows = sheetRows(shortcuts.filter(s => s.kind === 'primary'), platform);
+  return HELP.flatMap(id => {
     const row = rows.find(r => r.id === id);
     if (!row) return [];
-    const {mods, key} = row.keys[0];
+    return [{label: id === 'find' ? 'menu.findInPage' : row.label, ...row.keys[0]}];
+  });
+}
+
+export function macShortcutRows(shortcuts = build()) {
+  const glyphs = {ctrl: '⌃', alt: '⌥', shift: '⇧', meta: '⌘'};
+  return shortcutMenuRows('mac', shortcuts).map(({label, mods, key}) => {
     const prefix = Object.keys(glyphs).filter(m => mods.includes(m)).map(m => glyphs[m]).join('');
-    return [{label: id === 'find' ? 'menu.findInPage' : row.label, keys: prefix + key}];
+    return {label, keys: prefix + key};
   });
 }
 

@@ -21,6 +21,21 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-16 — Keyboard Shortcuts in the Island menu on Windows and Linux.**
+  Windows and Linux have no menu bar, so patch 0146 puts shipping's Help →
+  Keyboard Shortcuts submenu in the Island's app menu, directly above
+  About, in Island windows only; nothing else in that menu moves (Chromium's
+  Help submenu, with its Google help-center link, stays off as before). Its
+  17 reference rows use the sheet's primary keys and the six shipping
+  catalogs, stay enabled and just dismiss the menu; Show All Shortcuts…
+  shows Ctrl+/ and runs that key's handler in the window that opened the
+  menu. Mac keeps the menu bar alone. `app-shortcuts-menu.test.mjs` checks
+  the rows, the platform branches and the path to the sheet. Builds and hand
+  checks on Windows and Linux are pending. No GN files changed.
+  Patch 0146 (written against 161.0.8219.4) adds 1 new path in 3 hunks.
+  The 137 incremental desktop patches cover 436 text paths in 1136 hunks
+  (469 paths in 1325 hunks with the foundation baseline).
+
 - **2026-12-16 — Help → Keyboard Shortcuts on the Mac.**
   The submenu above Chromium Help lists Electron's common shortcuts in order
   and ends the reference list with ⌘1–9. The fork answers 18 of the 19
@@ -29,8 +44,8 @@ hardware stays pending.
   brings the front Island window forward and uses the same handler as ⌘/.
   `mac-shortcuts-menu.test.mjs` checks the generated rows against Electron,
   the menu tags and the path to the sheet. The Mac build and hand checks
-  are pending the Chromium 161 move, including menu rebuilds, window focus
-  and a single sheet opening per keypress.
+  are pending, including menu rebuilds, window focus and a single sheet
+  opening per keypress.
 
 - **2026-12-15 — Desktop lane to Chromium 161 (plan `docs/superpowers/plans/2026-12-15-desktop-fork-chromium-161.md`, branch `chromium/rebase-161`).**
   Owner decisions of 2026-12-15: the three desktop betas move to 161 by 2026-12-23, their last
