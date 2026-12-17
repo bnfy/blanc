@@ -1,4 +1,4 @@
-// With Liquid Glass on (macOS 26; on by default in beta.21 and beta.22, off again from beta.23) the
+// With Liquid Glass on (macOS 26; on by default in beta.21 and beta.22, off in beta.23 and beta.24, on again after) the
 // Island lives in its own window over the browser window. The Mac night of
 // December 15, 2026 failed 10 cases where code still looked for it, or its
 // focus, in the browser window.

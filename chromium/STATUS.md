@@ -21,6 +21,17 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-17 — Liquid Glass on by default again (owner).** After beta.24
+  shipped with it off, the owner asked for it back: "this new mac build
+  doesn't have liquid glass turned back on". The fixes since beta.23 (glass
+  edges and the gray band, the Extensions icon and address contrast, the Start
+  Page band's shadow, flat Settings under glass, the Settings row hover) held
+  in the owner's MacBook Pro dev build on 2026-12-16. `kBlancMacLiquidGlass` is
+  `FEATURE_ENABLED_BY_DEFAULT` again (`blanc_prototype_ui.cc`, guarded by
+  `island-glass-mac.test.mjs`); it applies only on macOS 26 or later, and
+  `--disable-features=BlancMacLiquidGlass` turns it off. Not checked on the
+  MacBook Neo, where the smudged edges were seen.
+
 - **2026-12-17 — The Island's Extensions button keeps Blanc's theme under a
   Linux GTK theme.** A new Linux profile starts on Appearance's "Theme: GTK",
   and ThemeService then installs no Blanc palette (patch 0135 needs no theme
