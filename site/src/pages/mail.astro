@@ -16,7 +16,7 @@ import reservations from '../data/mail-reservations.json';
 import iphoneBeta from '../data/mail-iphone-beta.json';
 import compareData from '../data/mail-compare.json';
 import { summaryColumns, summaryRows, notStatedShort } from '../data/mail-compare-summary.mjs';
-import { priceFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
+import { checkoutHrefFor, checkoutOpen, priceFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
 import { mailQuestions as questions } from '../data/mail-questions.mjs';
 import { hairline, HAIRLINE_VIEWBOX } from '../data/hairline-icons.mjs';
 import '../styles/mail.css';
@@ -69,7 +69,7 @@ const paths = [
 const addressKinds = [
   { kind: 'address', icon: 'mail', title: 'Your Blancmail address', text: 'Free in the iPhone beta, and in any browser at inbox.day.' },
   { kind: 'alias', icon: 'at-sign', title: 'Hide-my-email aliases', text: 'Up to 10, each on or off, so a store never learns your real address. Mail you send from an alias isn’t end-to-end encrypted.' },
-  { kind: 'domain', icon: 'link', title: 'Your own domain', tag: 'With the plan', text: 'Bring a custom domain with up to 10 addresses on it, when purchases open.' },
+  { kind: 'domain', icon: 'link', title: 'Your own domain', tag: 'With the plan', text: checkoutOpen ? 'Bring a custom domain with up to 10 addresses on it.' : 'Bring a custom domain with up to 10 addresses on it, when purchases open.' },
 ];
 const exampleAliases = [
   { local: 'maple.harbor.4821', on: true },
@@ -606,7 +606,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
         </table>
       </div>
       <div class="mail-compare-foot">
-        <p class="mail-fine">Checked {checkedOn}. Blancmail’s prices are planned and purchases aren’t open yet. Blanc’s server can read mail without end-to-end encryption when it receives or sends it.</p>
+        <p class="mail-fine">Checked {checkedOn}.{checkoutOpen ? '' : ' Blancmail’s prices are planned and purchases aren’t open yet.'} Blanc’s server can read mail without end-to-end encryption when it receives or sends it.</p>
         <a class="mail-link mail-link--strong" href="/mail/compare">See all eight, with every source</a>
       </div>
     </section>
@@ -621,9 +621,15 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
         </div>
         <p class="mail-price-gap"><span aria-hidden="true"></span>At least 30 days’ notice</p>
         <div class="mail-price-step">
-          <p class="mail-price-when">After the beta</p>
+          <p class="mail-price-when">{checkoutOpen ? 'Subscribe now, or after the beta' : 'After the beta'}</p>
           <p class="mail-price-big mail-num">{priceFor('annual')}<small> a year</small></p>
           <p class="mail-price-sub mail-num">or {priceFor('monthly')} a month · reserved an address? {reserverFirstYearPrice()} the first year</p>
+          {checkoutOpen && (
+            <p class="mail-price-buy">
+              <a class="mail-button" href={checkoutHrefFor('annual')}>Subscribe yearly <span aria-hidden="true">↗</span></a>
+              <a class="mail-link mail-link--strong" href={checkoutHrefFor('monthly')}>or monthly</a>
+            </p>
+          )}
         </div>
       </div>
       <ul class="mail-price-included" aria-label="Included in the plan">
@@ -631,7 +637,9 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
           <li><strong>{amount}</strong> <span>{detail}</span></li>
         ))}
       </ul>
-      <p class="mail-fine">Planned pricing; purchases aren’t open yet.</p>
+      {checkoutOpen
+        ? <p class="mail-fine">Polar, the merchant of record, handles payment, tax and invoices, and emails your license key. Reserved a name? Enter the code we emailed you at checkout.</p>
+        : <p class="mail-fine">Planned pricing; purchases aren’t open yet.</p>}
     </section>
 
     <section id="support" class="mail-faq" aria-labelledby="faq-title">

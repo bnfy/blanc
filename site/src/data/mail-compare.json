@@ -400,7 +400,7 @@
       "label": "Custom domain",
       "cells": {
         "blancmail": {
-          "text": "1 custom domain with up to 10 addresses included in the planned subscription at launch.",
+          "text": "1 custom domain with up to 10 addresses included in the subscription.",
           "sources": []
         },
         "proton": {

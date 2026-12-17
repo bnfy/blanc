@@ -543,6 +543,7 @@
 }
 .mail-price-big small { font-size: 1.25rem; font-weight: 700; letter-spacing: 0; }
 .mail-price-sub { margin-top: 14px; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.5; }
+.mail-price-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 22px; }
 .mail-price-gap { display: grid; justify-items: stretch; gap: 8px; color: var(--mail-ink-1); font-size: 0.8125rem; line-height: 1.35; text-align: center; }
 .mail-price-gap span { height: 1.5px; background: var(--mail-ink-0); }
 .mail-price-included {
