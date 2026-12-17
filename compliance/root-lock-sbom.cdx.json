@@ -17660,100 +17660,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/semver@7.7.4",
-      "name": "semver",
-      "version": "7.7.4",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "bc5282d8812d427561a53efc875629f30cf0adff0233e33328c1c62597c1b738593727111675ec1e4e84e53c4892432c80d4bb99d5f700607bc7640cd9d8b894"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "purl": "pkg:npm/semver@7.7.4",
-      "properties": [
-        {
-          "name": "blanc:development",
-          "value": "true"
-        },
-        {
-          "name": "blanc:lockPaths",
-          "value": "node_modules/app-builder-lib/node_modules/semver,node_modules/electron-updater/node_modules/semver"
-        },
-        {
-          "name": "blanc:optional",
-          "value": "false"
-        },
-        {
-          "name": "blanc:workspace",
-          "value": "root"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/semver/-/semver-7.7.4.tgz"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/semver@7.8.5",
-      "name": "semver",
-      "version": "7.8.5",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "63bfca0ec6fc2e3a28669c1aa86cae94ee8342592c8029dc7211c693eb19218e1206f52870c044147e54af57c8e1d57e26f974c3a723bee71a222e34a6e462a0"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "purl": "pkg:npm/semver@7.8.5",
-      "properties": [
-        {
-          "name": "blanc:development",
-          "value": "false"
-        },
-        {
-          "name": "blanc:lockPath",
-          "value": "node_modules/semver"
-        },
-        {
-          "name": "blanc:optional",
-          "value": "false"
-        },
-        {
-          "name": "blanc:workspace",
-          "value": "root"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/semver@7.8.6",
       "name": "semver",
       "version": "7.8.6",
-      "scope": "optional",
+      "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -17771,11 +17681,11 @@
       "properties": [
         {
           "name": "blanc:development",
-          "value": "true"
+          "value": "false"
         },
         {
           "name": "blanc:lockPath",
-          "value": "node_modules/sharp/node_modules/semver"
+          "value": "node_modules/semver"
         },
         {
           "name": "blanc:optional",
@@ -18830,14 +18740,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tar@8.1.8",
+      "bom-ref": "pkg:npm/tar@8.1.9",
       "name": "tar",
-      "version": "8.1.8",
+      "version": "8.1.9",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "5571d278db73cedf3655323b59e18a702b47d4a89861870693a6a085f269565225ab1ccce9357da08edc80979d7b78043a450c0c75c1419f2f9efafbcedbd22f"
+          "content": "3e5cacb396e85584718f3e8c24a5ac12f5dd0ac207a8885e63f13f66a6cd21bb0f861d08048bdfba69d21f38de653ded355de4e7edfbf98479b06a058bd64806"
         }
       ],
       "licenses": [
@@ -18847,7 +18757,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/tar@8.1.8",
+      "purl": "pkg:npm/tar@8.1.9",
       "properties": [
         {
           "name": "blanc:development",
@@ -18869,7 +18779,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/tar/-/tar-8.1.8.tgz"
+          "url": "https://registry.npmjs.org/tar/-/tar-8.1.9.tgz"
         }
       ]
     },
@@ -19145,14 +19055,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tldts-core@7.4.10",
+      "bom-ref": "pkg:npm/tldts-core@7.6.9",
       "name": "tldts-core",
-      "version": "7.4.10",
+      "version": "7.6.9",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2a7423a79dd97a42a09bfaf797ebbc909186cd882b59d3fcf8caa5edae2f8a3876584d08ad95aca508ff4e94f10e1a3f6313be0273999c88d07020feaba889b3"
+          "content": "660fc4f846b881daff2324ca45bea86484797b90e6b47671c1a6194ddd6b78ed3317af138261416c19559a67b0ce64feaa9159f54f6328a47f78b95385c0618d"
         }
       ],
       "licenses": [
@@ -19162,7 +19072,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/tldts-core@7.4.10",
+      "purl": "pkg:npm/tldts-core@7.6.9",
       "properties": [
         {
           "name": "blanc:development",
@@ -19184,20 +19094,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.4.10.tgz"
+          "url": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.9.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tldts-experimental@7.4.10",
+      "bom-ref": "pkg:npm/tldts-experimental@7.6.9",
       "name": "tldts-experimental",
-      "version": "7.4.10",
+      "version": "7.6.9",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "97e154193ab0ddc60b9cceae2f8e4885d206d6e7bd37b66731ef59142d12dff44e4cbeb1909ad4150bec8dfa920fd633cb00ef8168fdb916535e26f7bf76e71f"
+          "content": "ed37c523db886952b663aa29f9f2cc355eb0d4380cc82c1e66428a9fd4142650c95ec80c251e408c3728079593f8cdf9576d6f849b2838ae34baa246ceadf539"
         }
       ],
       "licenses": [
@@ -19207,7 +19117,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/tldts-experimental@7.4.10",
+      "purl": "pkg:npm/tldts-experimental@7.6.9",
       "properties": [
         {
           "name": "blanc:development",
@@ -19229,7 +19139,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/tldts-experimental/-/tldts-experimental-7.4.10.tgz"
+          "url": "https://registry.npmjs.org/tldts-experimental/-/tldts-experimental-7.6.9.tgz"
         }
       ]
     },
@@ -20908,7 +20818,7 @@
         "pkg:npm/globals@17.15.0",
         "pkg:npm/playwright@1.66.0",
         "pkg:npm/sharp@0.35.6",
-        "pkg:npm/tldts-experimental@7.4.10"
+        "pkg:npm/tldts-experimental@7.6.9"
       ]
     },
     {
@@ -20991,7 +20901,7 @@
         "pkg:npm/lodash.mergewith@4.6.2",
         "pkg:npm/luxon@3.7.2",
         "pkg:npm/read-package-up@12.0.0",
-        "pkg:npm/semver@7.8.5",
+        "pkg:npm/semver@7.8.6",
         "pkg:npm/string-argv@0.3.2",
         "pkg:npm/supports-color@11.0.0",
         "pkg:npm/type-fest@5.8.0",
@@ -21111,7 +21021,7 @@
         "pkg:npm/env-paths@3.0.0",
         "pkg:npm/graceful-fs@4.2.11",
         "pkg:npm/progress@2.0.3",
-        "pkg:npm/semver@7.8.5",
+        "pkg:npm/semver@7.8.6",
         "pkg:npm/sumchecker@3.0.1",
         "pkg:npm/undici@7.30.1"
       ]
@@ -21236,7 +21146,7 @@
       "dependsOn": [
         "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.3",
         "pkg:npm/%40ghostery/adblocker@2.20.3",
-        "pkg:npm/tldts-experimental@7.4.10"
+        "pkg:npm/tldts-experimental@7.6.9"
       ]
     },
     {
@@ -21252,13 +21162,13 @@
         "pkg:npm/%40remusao/guess-url-type@2.1.0",
         "pkg:npm/%40remusao/small@2.1.0",
         "pkg:npm/%40remusao/smaz@2.2.0",
-        "pkg:npm/tldts-experimental@7.4.10"
+        "pkg:npm/tldts-experimental@7.6.9"
       ]
     },
     {
       "ref": "pkg:npm/%40ghostery/url-parser@1.3.1",
       "dependsOn": [
-        "pkg:npm/tldts-experimental@7.4.10"
+        "pkg:npm/tldts-experimental@7.6.9"
       ]
     },
     {
@@ -21689,8 +21599,8 @@
         "pkg:npm/plist@3.1.0",
         "pkg:npm/proper-lockfile@4.1.2",
         "pkg:npm/resedit@1.7.2",
-        "pkg:npm/semver@7.7.4",
-        "pkg:npm/tar@8.1.8",
+        "pkg:npm/semver@7.8.6",
+        "pkg:npm/tar@8.1.9",
         "pkg:npm/temp-file@3.4.0",
         "pkg:npm/tiny-async-pool@1.3.0",
         "pkg:npm/unzipper@0.12.5",
@@ -22085,7 +21995,7 @@
         "pkg:npm/lazy-val@1.0.5",
         "pkg:npm/lodash.escaperegexp@4.1.2",
         "pkg:npm/lodash.isequal@4.5.0",
-        "pkg:npm/semver@7.7.4",
+        "pkg:npm/semver@7.8.6",
         "pkg:npm/tiny-typed-emitter@2.1.0"
       ]
     },
@@ -22439,7 +22349,7 @@
         "pkg:npm/es6-error@4.1.1",
         "pkg:npm/matcher@3.0.0",
         "pkg:npm/roarr@2.15.4",
-        "pkg:npm/semver@7.8.5",
+        "pkg:npm/semver@7.8.6",
         "pkg:npm/serialize-error@7.0.1"
       ]
     },
@@ -22883,13 +22793,13 @@
     {
       "ref": "pkg:npm/node-abi@4.43.0",
       "dependsOn": [
-        "pkg:npm/semver@7.8.5"
+        "pkg:npm/semver@7.8.6"
       ]
     },
     {
       "ref": "pkg:npm/node-api-version@0.2.1",
       "dependsOn": [
-        "pkg:npm/semver@7.8.5"
+        "pkg:npm/semver@7.8.6"
       ]
     },
     {
@@ -22900,8 +22810,8 @@
         "pkg:npm/graceful-fs@4.2.11",
         "pkg:npm/nopt@9.0.0",
         "pkg:npm/proc-log@6.1.0",
-        "pkg:npm/semver@7.8.5",
-        "pkg:npm/tar@8.1.8",
+        "pkg:npm/semver@7.8.6",
+        "pkg:npm/tar@8.1.9",
         "pkg:npm/tinyglobby@0.2.17",
         "pkg:npm/undici@6.29.2",
         "pkg:npm/which@6.0.1"
@@ -22921,7 +22831,7 @@
       "ref": "pkg:npm/normalize-package-data@8.0.0",
       "dependsOn": [
         "pkg:npm/hosted-git-info@9.0.3",
-        "pkg:npm/semver@7.8.5",
+        "pkg:npm/semver@7.8.6",
         "pkg:npm/validate-npm-package-license@3.0.4"
       ]
     },
@@ -23238,14 +23148,6 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/semver@7.7.4",
-      "dependsOn": []
-    },
-    {
-      "ref": "pkg:npm/semver@7.8.5",
-      "dependsOn": []
-    },
-    {
       "ref": "pkg:npm/semver@7.8.6",
       "dependsOn": []
     },
@@ -23305,7 +23207,7 @@
     {
       "ref": "pkg:npm/simple-update-notifier@2.0.0",
       "dependsOn": [
-        "pkg:npm/semver@7.8.5"
+        "pkg:npm/semver@7.8.6"
       ]
     },
     {
@@ -23398,7 +23300,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/tar@8.1.8",
+      "ref": "pkg:npm/tar@8.1.9",
       "dependsOn": []
     },
     {
@@ -23437,13 +23339,13 @@
       ]
     },
     {
-      "ref": "pkg:npm/tldts-core@7.4.10",
+      "ref": "pkg:npm/tldts-core@7.6.9",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/tldts-experimental@7.4.10",
+      "ref": "pkg:npm/tldts-experimental@7.6.9",
       "dependsOn": [
-        "pkg:npm/tldts-core@7.4.10"
+        "pkg:npm/tldts-core@7.6.9"
       ]
     },
     {
