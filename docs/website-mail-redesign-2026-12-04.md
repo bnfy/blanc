@@ -639,3 +639,23 @@ the app.
 | --- | --- |
 | “Polar, the merchant of record, handles payment, tax and invoices, and emails your license key. Reserved a name? Enter the code we emailed you at checkout.” | The pricing fine print once checkout is open; Polar is the merchant of record and emails the key. |
 | “$49.99 a year; free in the beta” | The short comparison's Blancmail price, no longer planned. |
+
+### The Mac download, December 17, 2026
+
+The owner opened the Mac download to everyone. /mail links the notarized
+archive of the current release (`site/src/data/mail-mac-release.json`, the same
+file Sparkle's appcast serves) in the hero, the Mac section and the signoff.
+The Mac section's waitlist form gives way to the download. People already on
+the waitlist were promised an email when the Mac app is ready; that email is
+still to be sent.
+
+| Sentence | Source |
+| --- | --- |
+| “free in the iPhone beta—and bring Gmail and Proton Mail beside it in Blancmail for Mac.” | The hero lead, now that the Mac app is out. |
+| “Download for Mac” | The download link in the hero, the Mac section and the signoff. |
+| “Blancmail on your Mac.” | The Mac section heading, no longer a promise. |
+| “On macOS 15 or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.” | The Mac section lead; macOS 15 is the release's minimum system version. |
+| “Version 1.0.12, for macOS 15 or later. A 14-day trial, no card needed; then a Blancmail license.” | The note under the download; the trial is `MailLicense.trialDuration`. |
+| “The Mac app starts with a 14-day trial.” | The hero note. |
+| “Cards marked Mac are in the Mac app and Plan come with the subscription; the rest are in the iPhone beta today.” | The Everything aside. |
+

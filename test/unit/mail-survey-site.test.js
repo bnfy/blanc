@@ -119,8 +119,8 @@ test('the privacy page describes the survey contract', () => {
 // editorial redesign reworded these lines; the owner kept the new wording
 // (December 8, 2026) and the December 9 page's Mac section (December 9, 2026).
 const PROVIDER_LINES = [
-  'free in the iPhone beta—and bring Gmail and Proton Mail beside it when the Mac app arrives.',
-  'When the Mac app arrives, for macOS 15 or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.',
+  'free in the iPhone beta—and bring Gmail and Proton Mail beside it in Blancmail for Mac.',
+  'or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.',
   'Preview what fits, then copy your messages, folders and labels from a paid Proton plan via Bridge—pausing anytime.',
 ];
 const SURVEY_LINK = 'Help shape Blancmail: tell us what you’d want, anonymously.';

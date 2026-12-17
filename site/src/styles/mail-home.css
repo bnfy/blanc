@@ -459,7 +459,8 @@
 .mail-mac-points { display: grid; gap: 18px; margin: 36px 0 0; padding: 0; list-style: none; }
 .mail-mac-points h3 { font-weight: 600; }
 .mail-mac-points p { margin-top: 4px; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.55; }
-.mail-mac-body .mail-waitlist { margin-top: 36px; }
+.mail-mac-get { margin-top: 36px; }
+.mail-mac-get .mail-note { margin-top: 14px; }
 .mail-merge {
   --join: 28px;
   grid-area: art;
