@@ -96,3 +96,13 @@ test('the Mutter check reads the dialog\'s size limits from a Wayland trace', as
   assert.equal(toplevelSizes(trace([])).calls.length, 0);
   assert.equal(toplevelSizes('no dialog here'), null);
 });
+
+test('without window titles, the Mac check takes the one small window beside the browser window', async () => {
+  const {dialogByShape} = await import('../tests/native-recovery-dialog.mjs');
+  const browser = {name: null, layer: 0, size: [1200, 924]}, dialog = {name: null, layer: 0, size: [448, 188]};
+  // What the Mac Studio's agent saw for the Prototype before the fix (December 17, 2026).
+  assert.deepEqual(dialogByShape([dialog, browser]), [{size: [448, 188]}]);
+  assert.deepEqual(dialogByShape([browser]), []);
+  assert.deepEqual(dialogByShape([browser, {name: null, layer: 3, size: [448, 188]}]), [], 'a floating layer is not the dialog');
+  assert.deepEqual(dialogByShape([{...browser, name: 'Example Domain'}, dialog]), [], 'with titles, only the title counts');
+});
