@@ -76,3 +76,23 @@ test('every parentless dialog in the fork takes contents without a maximum', () 
   }
   assert.ok(found.length >= 2, `found the recovery dialogs (${found.length})`);
 });
+
+test('the Mutter check reads the dialog\'s size limits from a Wayland trace', async () => {
+  const {toplevelSizes, protocolErrors} = await import('../tests/native-recovery-dialog.mjs');
+  const trace = limits => [
+    '[1.0]  -> xdg_toplevel#51.set_title("example.com - Blanc")',
+    '[1.1]  -> xdg_toplevel#51.set_min_size(500, 80)',
+    '[1.2]  -> xdg_toplevel#51.set_max_size(0, 0)',
+    '[2.0]  -> xdg_toplevel#73.set_title("Blocking is unavailable")',
+    ...limits].join('\n');
+  // What the 160 and 161 Prototypes sent before the fix (VM trace, December 17, 2026).
+  const before = trace(['[2.1]  -> xdg_toplevel#73.set_min_size(440, 202)', '[2.2]  -> xdg_toplevel#73.set_max_size(671, 175)',
+    '[2.3] {Display Queue} wl_display#1.error(wl_surface#56, 4, "Invalid min/max size")']);
+  assert.deepEqual(toplevelSizes(before).invalid, ['max 671x175 < min 440x202']);
+  assert.equal(protocolErrors(before).length, 1);
+  const after = trace(['[2.1]  -> xdg_toplevel#73.set_min_size(440, 202)', '[2.2]  -> xdg_toplevel#73.set_max_size(0, 0)']);
+  assert.deepEqual(toplevelSizes(after), {toplevel: '73', calls: ['min 440x202', 'max 0x0'], invalid: []});
+  assert.deepEqual(protocolErrors(after), []);
+  assert.equal(toplevelSizes(trace([])).calls.length, 0);
+  assert.equal(toplevelSizes('no dialog here'), null);
+});
