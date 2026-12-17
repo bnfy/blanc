@@ -73,7 +73,8 @@ hardware stays pending.
   `clickShowAllShortcuts` hooks: one Keyboard Shortcuts submenu above Blanc
   Prototype Help, 19 enabled rows, Show All Shortcuts… with ⌘/ opening the
   shortcuts sheet; `native-app-menu-about.mjs` and `native-dock-menu.mjs` pass
-  too. Not checked by hand: a real click in the menu bar.
+  too. The owner checked it by hand in the MacBook Pro dev build on
+  2026-12-17: the menu works with real clicks in the menu bar.
 
 - **2026-12-15 — Desktop lane to Chromium 161 (plan `docs/superpowers/plans/2026-12-15-desktop-fork-chromium-161.md`, branch `chromium/rebase-161`).**
   Owner decisions of 2026-12-15: the three desktop betas move to 161 by 2026-12-23, their last
