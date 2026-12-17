@@ -523,6 +523,12 @@ test('the page signs off with the lettering, the beta and its links', async () =
     assert.equal(await close.locator('.mail-signoff-yours').innerText(), 'Yours,');
     assert.equal(await close.locator('img').getAttribute('alt'), 'Blancmail');
     assert.equal(await close.locator('.mail-button').getAttribute('href'), iphoneBeta.joinUrl);
+    // The Mac download sits beside the beta button, as in the hero, with room between them.
+    const mac = close.locator('.mail-actions .mail-link');
+    assert.equal(await mac.getAttribute('href'), macRelease.downloadUrl);
+    const [button, link] = await Promise.all([close.locator('.mail-button').boundingBox(), mac.boundingBox()]);
+    assert.ok(link.x >= button.x + button.width + 16, 'the download link is beside the button');
+    assert.ok(Math.abs((link.y + link.height / 2) - (button.y + button.height / 2)) < 4, 'and centred on it');
     assert.deepEqual(await close.locator('nav a').evaluateAll(all => all.map(a => a.getAttribute('href'))),
       [...(reservations.open ? ['/mail/reserve'] : []), '/mail/beta-survey', '/mail/privacy', '/mail/terms', 'mailto:support@blanc.day']);
   } finally { await context.close(); }

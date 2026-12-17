@@ -666,8 +666,10 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
     <section id="download" class="mail-signoff" aria-label="Get Blancmail">
       <p class="mail-signoff-yours">Yours,</p>
       <img class="mail-signoff-lettering" src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" loading="lazy" />
-      <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
-      <a class="mail-link mail-link--strong" href={macRelease.downloadUrl}>Download for Mac</a>
+      <div class="mail-actions">
+        <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+        <a class="mail-link" href={macRelease.downloadUrl}>Download for Mac</a>
+      </div>
       <nav class="mail-signoff-links" aria-label="More about Blancmail">
         {reservationsOpen && <a href="/mail/reserve">Reserve your address</a>}
         <a href="/mail/beta-survey">Beta survey</a>
