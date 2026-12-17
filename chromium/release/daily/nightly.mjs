@@ -120,6 +120,11 @@ export function onlyArgsChanged(guardOutput) {
 import { judgeSuite } from './judge.mjs';
 export { judgeSuite };
 
+// native-recovery-dialog.mjs's verdict: a result file that says passed.
+export function recoveryDialogPassed(file) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')).status === 'passed'; } catch { return false; }
+}
+
 const stampNow = (d = new Date()) => d.toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
 const readJSON = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
@@ -236,6 +241,12 @@ function night(mode) {
   fs.writeFileSync(log('suite-summary.json'), JSON.stringify(summary, null, 2) + '\n');
   result.suite = { summary: log('suite-summary.json'), pass: verdict.pass };
   if (verdict.status !== 'pass') return finish('fail', `cases failed: ${verdict.unknown.map(c => c.id.replace('spec/acceptance/', '')).join(', ')}`);
+
+  // The "Blocking is unavailable" dialog on the night's prototype: it opens,
+  // at least as wide as its text, and the browser keeps running.
+  result.recoveryDialog = log('recovery-dialog/result.json');
+  sh(NODE, [path.join(ROOT, 'chromium/tests/native-recovery-dialog.mjs'), config, log('recovery-dialog')], { out: 'recovery-dialog.log' });
+  if (!recoveryDialogPassed(result.recoveryDialog)) return finish('fail', 'the recovery-dialog check failed (see recovery-dialog/result.json)');
 
   // The beta's unattended checks, under the release descriptor.
   const tool = file => path.join(ROOT, 'chromium/release', file);

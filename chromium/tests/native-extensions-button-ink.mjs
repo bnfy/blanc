@@ -1,11 +1,11 @@
 // The Island's Extensions button (patch 0124) is drawn in the theme's colors,
 // as the Island's own buttons are: the glyph ink at rest, the accent on
-// hover, and the dim ink at 45% where no extension may run. Chromium draws
+// hover, and a dimmed glyph where no extension may run. Chromium draws
 // that button natively, so this reads the colors from its drawn icon
 // (extensionsButtonInk) and compares them with what the Island's CSS
 // resolves to, in several themes, light and dark. The test extension makes
 // chrome:// pages count as restricted, so the dimmed state shows there.
-//   [GLASS=off] node chromium/tests/native-extensions-button-ink.mjs CONFIG OUT
+//   [GLASS=on|off] node chromium/tests/native-extensions-button-ink.mjs CONFIG OUT
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -26,7 +26,9 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 // GLASS=off draws the Island in the browser window, as Windows, Linux and
 // Macs before macOS 26 do; the default leaves macOS glass as the build has it.
 const glassOff=process.env.GLASS==='off';
+const glassOn=process.env.GLASS==='on';
 f.extraArgs=[`--load-extension=${extension}`,`--disable-features=DisableLoadExtensionCommandLineSwitch${glassOff?',BlancMacLiquidGlass':''}`];
+if(glassOn)f.extraArgs.push('--enable-features=BlancMacLiquidGlass');
 const THEMES=['champagne','midnight','monochrome','muted-blues'];
 
 // '#RRGGBBAA' from the hook; 'rgb(r, g, b)', 'rgba(r, g, b, a)' or
@@ -51,8 +53,9 @@ const islandInk=()=>f.host.eval(`(()=>{const strip=document.getElementById('stri
  const pill=strip.getElementById('islandPill');if(!pill)return null;
  const probe=strip.createElement('span');pill.append(probe);
  const read=value=>{probe.style.color=value;return getComputedStyle(probe).color;};
- const ink={glyph:read('var(--glyph)'),accent:read('var(--accent)'),dim:read('color-mix(in srgb, var(--text-dim) 45%, transparent)'),
-  glass:pill.getAttribute('data-native-glass')==='on'};
+ const glass=pill.getAttribute('data-native-glass')==='on';
+ const ink={glass,glyph:read('var(--glyph)'),accent:read('var(--accent)'),
+  dim:read(glass?'color-mix(in srgb, var(--ink) 65%, transparent)':'color-mix(in srgb, var(--text-dim) 45%, transparent)')};
  probe.remove();return ink;})()`);
 const setTheme=theme=>inSettings(w,'appearance',async value=>{
  await new Promise((resolve,reject)=>chrome.settingsPrivate.setPref('blanc.appearance.visual_theme',value,'',ok=>ok?resolve():reject(Error('Preference rejected'))));
@@ -82,6 +85,7 @@ try{
       break;
      }catch(error){if(i===19)throw error;await pause(250);}
     }
+    if(glassOn)assert.ok(want.glass&&drawn.inIslandWindow,label+' uses native glass');
     if(glassOff)assert.equal(drawn.inIslandWindow,false,`${label}: the button stays in the browser window without glass`);
     result.cases.push({appearance,theme,page,drawn,island:want});
     console.log('ok',label,page==='site'?`${drawn.normal} ${drawn.hovered}`:drawn.normal,drawn.inIslandWindow?'(glass)':'(browser window)');

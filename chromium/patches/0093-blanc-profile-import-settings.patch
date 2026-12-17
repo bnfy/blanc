@@ -1,10 +1,10 @@
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
-index f1f23c6..658fe55 100644
+index db5dc11..daa62aa 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
-@@ -83,6 +83,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -93,6 +93,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   static override get properties() {
      return {
-       currentUpdateStatusEvent_: {type: Object},
        betaUpdateState_: {type: Object},
 +      blancImportStatus_: {type: String},
 +      blancImportBusy_: {type: Boolean},
@@ -13,7 +13,7 @@ index f1f23c6..658fe55 100644
        blancTrust_: {type: Array},
        blancTrustStatus_: {type: String},
        blancCrashDumps_: {type: Number},
-@@ -350,6 +354,70 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -361,6 +365,70 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      }
    }
  

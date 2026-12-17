@@ -61,6 +61,7 @@ struct BLINK_COMMON_EXPORT RendererPreferences {
       blink::mojom::WebRtcIpHandlingPolicy::kDefault;
   std::vector<WebRtcIpHandlingUrlEntry> webrtc_ip_handling_urls;
   std::optional<bool> webrtc_post_quantum_key_agreement;
+  std::optional<bool> webrtc_rtp_header_encryption_enabled;
   uint16_t webrtc_udp_min_port{0};
   uint16_t webrtc_udp_max_port{0};
   std::vector<std::string> webrtc_local_ips_allowed_urls;
@@ -82,7 +83,7 @@ struct BLINK_COMMON_EXPORT RendererPreferences {
   std::u16string message_font_family_name;
   int32_t message_font_height{0};
 #endif
-#if BUILDFLAG(IS_OZONE)
+#if BUILDFLAG(IS_OZONE) && !BUILDFLAG(IS_CHROMEOS)
   bool selection_clipboard_buffer_available{false};
 #endif
 #if BUILDFLAG(IS_LINUX)

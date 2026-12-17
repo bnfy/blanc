@@ -24,6 +24,7 @@
 #include "base/logging.h"
 #include "base/notreached.h"
 #include "base/process/launch.h"
+#include "base/sequence_checker.h"
 #include "base/strings/string_number_conversions_win.h"
 #include "base/strings/string_util.h"
 #include "base/strings/string_util_win.h"
@@ -40,6 +41,7 @@
 #include "chrome/updater/util/util.h"
 #include "chrome/updater/util/win_util.h"
 #include "chrome/updater/win/ui/l10n_util.h"
+#include "chrome/updater/win/ui/resources/resources.grh"
 #include "chrome/updater/win/ui/resources/updater_installer_strings.h"
 #include "chrome/updater/win/ui/ui_constants.h"
 #include "chrome/updater/win/ui/ui_ctls.h"
@@ -49,13 +51,6 @@
 namespace updater::ui {
 
 namespace {
-
-// Returns true if all apps are cancelled or if the range is empty.
-bool AreAllAppsCanceled(const std::vector<AppCompletionInfo>& apps_info) {
-  return std::ranges::all_of(apps_info, [](const AppCompletionInfo& app_info) {
-    return app_info.is_canceled;
-  });
-}
 
 // Subclass procedure used for `SS_BITMAP` statics (`IDC_APP_BITMAP` and
 // `IDC_ERROR_ILLUSTRATION`). Win32 does NOT send `WM_CTLCOLORSTATIC` for
@@ -760,15 +755,17 @@ void ProgressWnd::OnClickedButton(UINT notify_code, int id, HWND wnd_ctl) {
   CloseWindow();
 }
 
-void ProgressWnd::HandleCancelRequest() {
+void ProgressWnd::SetCanceling() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   SetControlText(IDC_INSTALLER_STATE_TEXT,
                  GetLocalizedString(IDS_CANCELING_BASE, lang()).c_str());
-
-  if (is_canceled_) {
-    return;
-  }
   is_canceled_ = true;
-  if (events_sink_) {
+}
+
+void ProgressWnd::HandleCancelRequest() {
+  const bool was_canceled = is_canceled_;
+  SetCanceling();
+  if (!was_canceled && events_sink_) {
     events_sink_->DoCancel();
   }
 }
@@ -944,7 +941,9 @@ void ProgressWnd::OnComplete(const ObserverCompletionInfo& observer_info) {
           observer_info.help_url.possibly_invalid_spec());
       break;
     case CompletionCodes::COMPLETION_CODE_ERROR:
-      if (AreAllAppsCanceled(observer_info.apps_info)) {
+      // Close without an error only if the user canceled the install in this
+      // window. If another client canceled it, show the error.
+      if (is_canceled_ && AreAllAppsCanceled(observer_info.apps_info)) {
         CloseWindow();
         return;
       }
@@ -1040,7 +1039,7 @@ void ProgressWnd::OnComplete(const ObserverCompletionInfo& observer_info) {
 HRESULT ProgressWnd::ChangeControlState() {
   for (const ControlState& ctl : ctls_) {
     const size_t i = std::to_underlying(cur_state_);
-    CHECK_LE(i, std::size(ctl.attr));
+    CHECK_LT(i, std::size(ctl.attr));
     SetControlAttributes(ctl.id, ctl.attr[i]);
   }
   return S_OK;

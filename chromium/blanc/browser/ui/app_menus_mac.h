@@ -27,8 +27,9 @@ void AddDockActiveTab(NSMenu* menu);
 #endif
 
 namespace blanc {
-// File → New Mini Window and, after About, Check for Updates… (tag 65042).
-void InstallMiniWindowMenu();
+// File → New Mini Window, Check for Updates… under About, and Help →
+// Keyboard Shortcuts. Safe to repeat for each window or a rebuilt menu bar.
+void InstallAppMenus();
 
 // The app's menus as the test hooks read them (patch 0013 titles the
 // private-browsing items): an item's title in a main-menu submenu or in the
@@ -72,6 +73,12 @@ void OpenInElectronBlanc(const GURL& url);
 // app's name, patch 0075), and clicking its About item as a person would.
 std::vector<std::u16string> AppMenuItemTitles();
 bool ClickAppMenuAbout();
+// Test hooks: the Help menu top to bottom ("-" for a separator; Keyboard
+// Shortcuts' rows follow it indented, each with its key equivalent and
+// "(disabled)" if AppKit would dim it), and its Show All Shortcuts…
+// chosen as a click would.
+std::vector<std::u16string> HelpMenuItemTitles();
+bool ClickShowAllShortcuts();
 
 }  // namespace blanc
 

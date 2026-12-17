@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
-index 0554013..204ba46 100644
+index 7718bb0..e1e6245 100644
 --- a/chrome/browser/sessions/session_service_base.cc
 +++ b/chrome/browser/sessions/session_service_base.cc
 @@ -3,6 +3,7 @@
@@ -21,7 +21,7 @@ index 0554013..204ba46 100644
    sessions::SessionTabHelper* session_tab_helper =
        sessions::SessionTabHelper::FromWebContents(contents);
    if (!ShouldTrackChangesToWindow(session_tab_helper->window_id())) {
-@@ -901,8 +906,11 @@ void SessionServiceBase::BuildCommandsForBrowser(
+@@ -907,8 +912,11 @@ void SessionServiceBase::BuildCommandsForBrowser(
      const std::optional<split_tabs::SplitTabId> split_id =
          tab_strip->GetSplitForTab(index);
  
@@ -36,7 +36,7 @@ index 0554013..204ba46 100644
      index++;
    }
 diff --git a/chrome/browser/ui/navigator/browser_navigator.cc b/chrome/browser/ui/navigator/browser_navigator.cc
-index a0b70b9..63d2a20 100644
+index e65197c..d1137b5 100644
 --- a/chrome/browser/ui/navigator/browser_navigator.cc
 +++ b/chrome/browser/ui/navigator/browser_navigator.cc
 @@ -4,6 +4,8 @@
@@ -48,7 +48,7 @@ index a0b70b9..63d2a20 100644
  #include <algorithm>
  #include <memory>
  #include <optional>
-@@ -588,13 +590,16 @@ std::unique_ptr<content::WebContents> CreateTargetContents(
+@@ -648,13 +650,16 @@ std::unique_ptr<content::WebContents> CreateTargetContents(
    // subsequent navigation is cross-process (i.e. cross-SiteInstance), then it
    // will stay in the same BrowsingInstance (creating frame proxies as needed)
    // preserving the requested opener relationship along the way.
@@ -68,7 +68,7 @@ index a0b70b9..63d2a20 100644
    create_params.main_frame_name = params.frame_name;
    if (params.opener) {
      create_params.opener_id = params.opener->GetGlobalId();
-@@ -687,7 +692,17 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
+@@ -747,7 +752,17 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
    CHECK(params);
    BrowserWindowInterface* source_browser = params->browser;
    if (source_browser) {
@@ -79,15 +79,15 @@ index a0b70b9..63d2a20 100644
 +    Profile* window_profile = source_browser->GetProfile();
 +    params->initiating_profile = blanc::private_tabs::NavigationProfile(
 +        window_profile, params->initiating_profile, GetSourceProfile(params),
-+        params->disposition == WindowOpenDisposition::kOffTheRecord);
-+    if (params->disposition == WindowOpenDisposition::kOffTheRecord &&
++        params->disposition == ui::mojom::WindowOpenDisposition::kOffTheRecord);
++    if (params->disposition == ui::mojom::WindowOpenDisposition::kOffTheRecord &&
 +        params->initiating_profile != window_profile) {
-+      params->disposition = WindowOpenDisposition::kNewForegroundTab;
++      params->disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
 +    }
    }
    DCHECK(params->initiating_profile);
  
-@@ -1001,7 +1016,9 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
+@@ -1071,7 +1086,9 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
  
    // Navigate() must not return early after this point.
  
@@ -99,7 +99,7 @@ index a0b70b9..63d2a20 100644
      // source information that may cause state to be shared.
      params->opener = nullptr;
 diff --git a/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc b/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc
-index d77a8e4..a6e2cdc 100644
+index 50b6790..c994cc7 100644
 --- a/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc
 +++ b/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc
 @@ -4,6 +4,8 @@

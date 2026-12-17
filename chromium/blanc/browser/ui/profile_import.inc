@@ -275,7 +275,7 @@ int OpenImportedWindow(Profile* profile, const base::DictValue& columns) {
   if (!window || GetBrowserWindowCreationStatusForProfile(*profile) != BrowserWindowInterface::CreationStatus::kOk) return 0;
   BrowserWindowCreateParams params(profile, true);
   params.should_trigger_session_restore = false;
-  BrowserWindowInterface* browser = CreateBrowserWindow(std::move(params));
+  BrowserWindowInterface* browser = CreateBlancWindow(std::move(params), waap::NewWindowCreationSource::kSessionRestore);
   auto* context = browser ? BrowserLiveTabContext::From(browser) : nullptr;
   if (!context) return 0;
   // Shown before its tabs are added: tabs restored into a window that is not

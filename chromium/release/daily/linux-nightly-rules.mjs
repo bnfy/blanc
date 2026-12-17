@@ -5,7 +5,11 @@ import {claimedBuilds, judgeSuiteEvidence} from './desktop-nightly-rules.mjs';
 import {linuxForkExclusions} from '../../tests/linux-fork-exclusions.mjs';
 
 export const ARCHES = Object.freeze(['x64', 'arm64']);
-export const LINUX_NIGHT_CHECKS = Object.freeze(['suiteX64', 'suiteArm64', 'install']);
+// recoveryDialog: native-recovery-dialog.mjs on each prototype under headless
+// Mutter, which disconnects a window whose maximum size is below its minimum
+// (the blocker-recovery dialog did, until 9c7a3844e).
+export const LINUX_NIGHT_CHECKS = Object.freeze(['suiteX64', 'suiteArm64', 'install', 'recoveryDialog']);
+export const RECOVERY_DIALOG_CHECK = 'native-recovery-dialog.mjs';
 const checkArch = arch => { if (!ARCHES.includes(arch)) throw new Error('The architecture is x64 or arm64.'); return arch; };
 
 // The night's own prototype tarball and rerun list on the Linux draft. They
@@ -31,7 +35,7 @@ export function knownFor(known, arch) {
 
 const fail = reason => ({status: 'fail', reason});
 
-// A Linux night passes when its three release-path checks passed and each
+// A Linux night passes when its release-path checks passed and each
 // architecture's prototype suite passes judgeSuiteEvidence. A failing
 // architecture's reason is prefixed with its name.
 export function judgeLinuxNight({checks, suites, reruns = {}, known, inventory, expect}) {

@@ -21,7 +21,7 @@
 class GURL;
 struct NavigateParams;
 namespace sessions { struct SessionWindow; }
-namespace ui { class ImageModel; }
+namespace ui { class ColorProvider; class ImageModel; class SimpleMenuModel; }
 namespace content { class WebContents; class RenderFrameHost; }
 namespace page_load_metrics { class PageLoadTracker; }
 namespace blanc::browser_api::mojom { class BrowserApiFactory; }
@@ -34,6 +34,7 @@ namespace views {
 class View;
 struct ProposedLayout;
 class WebView;
+class Widget;
 }
 namespace aura { class Window; }
 namespace gfx { class Point; }
@@ -226,6 +227,11 @@ std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar);
 // Blanc's Sunrise mark, for the infobars that show Chromium's logo.
 ui::ImageModel InfoBarMark();
 bool OpenExtensions(BrowserWindowInterface* browser);
+// Blanc's palette for a native view on the Island when a Linux system theme
+// (GTK or Qt) has replaced it in |widget|'s colors; null when Blanc's palette
+// is already in use or a policy, accessibility or custom theme applies.
+const ui::ColorProvider* IslandSystemThemeColors(const views::Widget* widget,
+                                                 Profile* profile);
 // Owned by the Island button. The callback receives a localized notice, or
 // an empty string when the last extension needing attention clears.
 class IslandExtensionAttentionWatch {
@@ -261,6 +267,14 @@ struct DockTab {
 DockTab DockActiveTab();
 // That row chosen: the window comes forward (the held one is shown again).
 void FocusDockActiveWindow();
+// Help → Keyboard Shortcuts → Show All Shortcuts… uses the front window's ⌘/.
+void ShowShortcutsFromMenu();
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+// The app menu uses one command map across all its submenus. Stay below
+// IDC_FIRST_UNBOUNDED_MENU, where Views routes IDs to bookmarks and tabs.
+inline constexpr int kShortcutsMenuCommand = 55000;
+std::unique_ptr<ui::SimpleMenuModel> CreateShortcutsMenu(BrowserWindowInterface* browser);
+#endif
 // The app menu's Check for Updates…: Blanc Beta's updater checks now; a build
 // with no updater opens About, where the version is.
 void CheckForUpdatesFromMenu();

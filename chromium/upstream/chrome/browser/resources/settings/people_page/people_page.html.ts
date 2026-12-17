@@ -3,7 +3,11 @@
 // found in the LICENSE file.
 
 import {html} from '//resources/lit/v3_0/lit.rollup.js';
+// clang-format off
+// <if expr="not is_chromeos">
 import {ChromeSigninAccessPoint} from '/shared/settings/people_page/sync_browser_proxy.js';
+// </if>
+// clang-format on
 
 import type {SettingsPeoplePageElement} from './people_page.js';
 
@@ -35,6 +39,10 @@ export function getHtml(this: SettingsPeoplePageElement) {
           <div class="flex cr-row-gap cr-padded-text text-elide">
             <span id="profile-name">${this.profileName_}</span>
           </div>
+          <!-- The subpage arrow and role description are intentionally kept
+               even when replaceManageProfileWithDialog opens a dialog, as
+               this page is being replaced by Settings Home
+               (kSettingsRefresh2026). -->
           <cr-icon-button class="subpage-arrow" aria-label="$i18n{editPerson}"
               aria-describedby="profile-name"
               aria-roledescription="$i18n{subpageArrowRoleDescription}">

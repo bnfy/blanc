@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/pdf/BUILD.gn b/chrome/browser/resources/pdf/BUILD.gn
-index 3ae461a..4a7a028 100644
+index c748ec5..62346e3 100644
 --- a/chrome/browser/resources/pdf/BUILD.gn
 +++ b/chrome/browser/resources/pdf/BUILD.gn
-@@ -232,8 +232,14 @@ build_webui("build") {
+@@ -233,8 +233,14 @@ build_webui("build") {
  
    # grd file generation parameters
    grd_prefix = "pdf"
@@ -19,7 +19,7 @@ index 3ae461a..4a7a028 100644
    grd_resource_path_prefix = "pdf"
  
    eslint_enable_web_component_missing_deps = true
-@@ -261,6 +267,19 @@ build_webui("build") {
+@@ -262,6 +268,19 @@ build_webui("build") {
  
  # Extra grdp build targets
  
@@ -725,7 +725,7 @@ index d3936e9..016ef46 100644
  
  <if expr="enable_pdf_ink2">
 diff --git a/chrome/browser/resources/pdf/pdf_viewer.ts b/chrome/browser/resources/pdf/pdf_viewer.ts
-index 8a34131..1641fee 100644
+index 8f73d7b..664c95b 100644
 --- a/chrome/browser/resources/pdf/pdf_viewer.ts
 +++ b/chrome/browser/resources/pdf/pdf_viewer.ts
 @@ -528,7 +528,14 @@ export class PdfViewerElement extends PdfViewerBaseElement {
@@ -744,7 +744,7 @@ index 8a34131..1641fee 100644
    }
  
    setPluginSrc(plugin: HTMLEmbedElement) {
-@@ -1073,6 +1080,16 @@ export class PdfViewerElement extends PdfViewerBaseElement {
+@@ -1071,6 +1078,16 @@ export class PdfViewerElement extends PdfViewerBaseElement {
    override handleStrings(strings: LoadTimeDataRaw) {
      super.handleStrings(strings);
  
@@ -755,7 +755,7 @@ index 8a34131..1641fee 100644
 +      root.dataset['visualTheme'] = loadTimeData.getString('blancVisualTheme');
 +      root.dataset['blancPrivate'] =
 +          String(loadTimeData.getBoolean('blancPrivate'));
-+      this.pluginController_.setBackgroundColor(this.getBackgroundColor());
++      this.pluginController.setBackgroundColor(this.getBackgroundColor());
 +    }
 +
      this.pdfGetSaveDataInBlocks_ =

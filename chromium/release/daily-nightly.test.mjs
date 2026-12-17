@@ -194,3 +194,19 @@ test('night() can call the judge: nightly.mjs imports it, not only re-exports it
   const source = fs.readFileSync(new URL('./daily/nightly.mjs', import.meta.url), 'utf8');
   assert.match(source, /^import \{[^}]*\bjudgeSuite\b[^}]*\} from '\.\/judge\.mjs';$/m);
 });
+
+test('the recovery-dialog check passes the night only with a result that says passed', async () => {
+  const { recoveryDialogPassed } = await import('./daily/nightly.mjs');
+  const os = await import('node:os'), path = await import('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'recovery-dialog-'));
+  const file = path.join(dir, 'result.json');
+  assert.equal(recoveryDialogPassed(file), false, 'no result');
+  fs.writeFileSync(file, '{');
+  assert.equal(recoveryDialogPassed(file), false, 'a broken result');
+  fs.writeFileSync(file, JSON.stringify({ status: 'failed' }));
+  assert.equal(recoveryDialogPassed(file), false);
+  fs.writeFileSync(file, JSON.stringify({ status: 'passed' }));
+  assert.equal(recoveryDialogPassed(file), true);
+  const source = fs.readFileSync(new URL('./daily/nightly.mjs', import.meta.url), 'utf8');
+  assert.match(source, /chromium\/tests\/native-recovery-dialog\.mjs'\), config, log\('recovery-dialog'\)/);
+});

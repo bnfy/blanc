@@ -36,7 +36,7 @@ index d015b94..4044620 100644
 -The Chromium team \- <http://www.chromium.org>
 +@@DEVELOPER_NAME and The Chromium Authors \- <@@PRODUCTURL>
 diff --git a/chrome/installer/linux/BUILD.gn b/chrome/installer/linux/BUILD.gn
-index 2af5f1e..b6deb94 100644
+index d7dd8ca..8d99b7c 100644
 --- a/chrome/installer/linux/BUILD.gn
 +++ b/chrome/installer/linux/BUILD.gn
 @@ -29,51 +29,42 @@ declare_args() {
@@ -106,7 +106,7 @@ index 2af5f1e..b6deb94 100644
                      "$root_out_dir/locales/en-US.pak",
                      "$root_out_dir/MEIPreload/manifest.json",
                      "$root_out_dir/MEIPreload/preloaded_data.pb",
-@@ -311,74 +304,23 @@ if (use_qt6) {
+@@ -311,67 +304,17 @@ if (use_qt6) {
  # This target builds all "normal" Linux installers.  You must set
  # is_component_build=false before building this target.
  group("linux") {
@@ -179,14 +179,15 @@ index 2af5f1e..b6deb94 100644
      "//chrome/app/resources/manpage.1.in",
      "common/apparmor.template",
      "common/apt.include",
-     "common/default-app-block.template",
+@@ -379,7 +322,6 @@ copy("common_packaging_files") {
      "common/default-app.template",
+     "common/defaults_list.include",
      "common/desktop.template",
 -    "common/key.include",
      "common/metainfo.xml.template",
      "common/postinst.include",
      "common/prerm.include",
-@@ -419,40 +361,13 @@ copy("deb_packaging_files") {
+@@ -420,40 +362,13 @@ copy("deb_packaging_files") {
  
  copy("theme_files") {
    visibility = [ ":*" ]
@@ -234,7 +235,7 @@ index 2af5f1e..b6deb94 100644
    }
    outputs = [ "$root_out_dir/installer/theme/{{source_file_part}}" ]
  }
-@@ -463,18 +378,6 @@ if (!is_chromeos) {
+@@ -464,18 +379,6 @@ if (!is_chromeos) {
      sources = [ "rpm/chrome.spec.template" ]
      outputs = [ "$root_out_dir/installer/rpm/{{source_file_part}}" ]
    }
@@ -253,7 +254,7 @@ index 2af5f1e..b6deb94 100644
  }
  
  process_version("save_build_info") {
-@@ -506,6 +409,12 @@ group("installer_deps") {
+@@ -507,6 +410,12 @@ group("installer_deps") {
      ":theme_files",
      "//chrome",
    ]
@@ -266,7 +267,7 @@ index 2af5f1e..b6deb94 100644
    public_deps += [
      "//chrome:packed_resources",
      "//chrome/browser/enterprise/connectors/device_trust/key_management/installer/management_service:chrome_management_service",
-@@ -546,9 +455,6 @@ group("installer_deps") {
+@@ -547,9 +456,6 @@ group("installer_deps") {
    }
    if (!is_chromeos) {
      public_deps += [ ":rpm_packaging_files" ]
@@ -276,7 +277,7 @@ index 2af5f1e..b6deb94 100644
    }
    if (is_chrome_branded) {
      public_deps += [
-@@ -582,6 +488,11 @@ group("installer_deps") {
+@@ -583,6 +489,11 @@ group("installer_deps") {
    }
  }
  
@@ -288,7 +289,7 @@ index 2af5f1e..b6deb94 100644
  # Creates .deb and .rpm (RPM for non-ChromeOS only) installer packages.
  # Non-official builds omit $chrome_version_full from the output filename so
  # incremental builds overwrite packages in place instead of leaking old
-@@ -591,13 +502,12 @@ group("installer_deps") {
+@@ -592,13 +503,12 @@ group("installer_deps") {
  #   Name of the channel.
  template("linux_package") {
    assert(defined(invoker.channel))
@@ -307,7 +308,7 @@ index 2af5f1e..b6deb94 100644
  
    deb_target_name = "${target_name}_deb"
  
-@@ -605,11 +515,11 @@ template("linux_package") {
+@@ -606,11 +516,11 @@ template("linux_package") {
      visibility = [ ":*" ]
      script = "debian/build.py"
  
@@ -322,7 +323,7 @@ index 2af5f1e..b6deb94 100644
      }
  
      args = [
-@@ -619,6 +529,8 @@ template("linux_package") {
+@@ -620,6 +530,8 @@ template("linux_package") {
        build_timestamp,
        "-c",
        invoker.channel,
@@ -331,7 +332,7 @@ index 2af5f1e..b6deb94 100644
        "-d",
        branding_path_component,
        "-o",
-@@ -647,11 +559,11 @@ template("linux_package") {
+@@ -648,11 +560,11 @@ template("linux_package") {
        visibility = [ ":*" ]
        script = "rpm/build.py"
  
@@ -346,7 +347,7 @@ index 2af5f1e..b6deb94 100644
        }
  
        args = [
-@@ -661,6 +573,8 @@ template("linux_package") {
+@@ -662,6 +574,8 @@ template("linux_package") {
          build_timestamp,
          "-c",
          invoker.channel,
@@ -355,7 +356,7 @@ index 2af5f1e..b6deb94 100644
          "-d",
          branding_path_component,
          "-o",
-@@ -677,160 +591,18 @@ template("linux_package") {
+@@ -678,160 +592,18 @@ template("linux_package") {
          ":merge_rpm_dependencies",
        ]
      }
@@ -951,18 +952,18 @@ index 8857eb4..1f6db4f 100644
    <url type="bugtracker">@@BUGTRACKERURL</url>
    <url type="help">@@HELPURL</url>
 diff --git a/chrome/installer/linux/common/postinst.include b/chrome/installer/linux/common/postinst.include
-index 86f924d..4b1aae3 100644
+index 763b014..4b1aae3 100644
 --- a/chrome/installer/linux/common/postinst.include
 +++ b/chrome/installer/linux/common/postinst.include
 @@ -13,66 +13,6 @@ done
  # Update cache of .desktop file MIME types. Non-fatal since it's just a cache.
  update-desktop-database > /dev/null 2>&1 || true
  
+-@@include@@defaults_list.include
+-
 -# Updates defaults.list file if present.
 -update_defaults_list() {
 -  # $1: name of the .desktop file
--
--  DEFAULTS_LIST="/usr/share/applications/defaults.list"
 -
 -  if [ ! -f "${DEFAULTS_LIST}" ]; then
 -    return
@@ -1021,6 +1022,28 @@ index 86f924d..4b1aae3 100644
  # This function performs the setup for the chrome management service process.
  # It creates a new chromemgmt group, creates the signing key file, and updates
  # permissions for both the signing key file and the binary.
+diff --git a/chrome/installer/linux/common/prerm.include b/chrome/installer/linux/common/prerm.include
+index 8a44e97..3ca7333 100644
+--- a/chrome/installer/linux/common/prerm.include
++++ b/chrome/installer/linux/common/prerm.include
+@@ -12,17 +12,6 @@ done
+ # Update cache of .desktop file MIME types. Non-fatal since it's just a cache.
+ update-desktop-database > /dev/null 2>&1 || true
+ 
+-@@include@@defaults_list.include
+-
+-# Remove the entries that update_defaults_list() in postinst.include added to
+-# defaults.list. Lines that only list this package are deleted; otherwise just
+-# this package is removed from the list. Non-fatal.
+-if [ -f "${DEFAULTS_LIST}" ]; then
+-  sed -i --follow-symlinks -e ':a' -e '/^[^=]*=@@PACKAGE\.desktop;\{0,1\}$/d' \
+-    -e 's/\([=;]\)@@PACKAGE\.desktop;/\1/' -e 'ta' \
+-    -e 's/;@@PACKAGE\.desktop$//' "${DEFAULTS_LIST}" || true
+-fi
+-
+ # Unload AppArmor profile
+ # "remove" is for Debian/Ubuntu, "0" is for RPM distributions.
+ if [ "$1" = "remove" ] || [ "$1" = "0" ]; then
 diff --git a/chrome/installer/linux/common/repo.cron b/chrome/installer/linux/common/repo.cron
 index 571fb83..dacfb00 100644
 --- a/chrome/installer/linux/common/repo.cron

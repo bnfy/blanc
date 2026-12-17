@@ -1,24 +1,24 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+index 780d32a..a828ea8 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -8,6 +8,7 @@
- 
+@@ -10,6 +10,7 @@
  #include "ash/constants/ash_pref_names.h"
  #include "ash/constants/ash_switches.h"
+ #include "base/no_destructor.h"
 +#include "blanc/common/visual_theme.h"
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
  #include "build/chromeos_buildflags.h"
-@@ -232,6 +233,8 @@
-   (*s_allowlist)["blanc.island.site_colors"] = settings_api::PrefType::kBoolean;
-   (*s_allowlist)["blanc.island.search_priority_results"] =
-       settings_api::PrefType::kBoolean;
-+  (*s_allowlist)["blanc.appearance.visual_theme"] =
-+      settings_api::PrefType::kString;
-   (*s_allowlist)["blanc.appearance.surface_style"] =
-       settings_api::PrefType::kString;
-   (*s_allowlist)["blanc.webrtc.audio_buffer"] = settings_api::PrefType::kString;
-@@ -1665,7 +1668,11 @@
+@@ -261,6 +262,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+       {"blanc.island.site_colors", settings_api::PrefType::kBoolean},
+       {"blanc.island.search_priority_results",
+        settings_api::PrefType::kBoolean},
++      {"blanc.appearance.visual_theme", settings_api::PrefType::kString},
+       {"blanc.appearance.surface_style", settings_api::PrefType::kString},
+       {"blanc.webrtc.audio_buffer", settings_api::PrefType::kString},
+ 
+@@ -1503,7 +1505,11 @@ settings_private::SetPrefResult PrefsUtil::SetPref(const std::string& pref_name,
          }
        }
  
@@ -32,9 +32,10 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
      }
      default:
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index 2ae23b3..ededbfa 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2252,7 +2252,8 @@
+@@ -2405,7 +2405,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    // results (S1.7), with shipping's defaults.
    registry->RegisterBooleanPref("blanc.island.site_colors", true);
    registry->RegisterBooleanPref("blanc.island.search_priority_results", false);
@@ -44,285 +45,8 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
    registry->RegisterStringPref("blanc.appearance.surface_style", "sunrise");
    // Shipping's appIcon (F17): the Dock icon, on macOS.
    registry->RegisterStringPref("blanc.app_icon", "sunrise");
-diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
---- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
-+++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
-@@ -29,7 +29,7 @@
-   uiLanguage: string;
-   uiLanguages: BlancLanguage[];
-   launchUiLanguage: string|null;
--  surfaceStyle: string;
-+  visualTheme: string;
-   theme: string;
-   pageZoom: number;
-   usagePing: boolean;
-@@ -136,71 +136,118 @@
-   return 'en';
- }
- 
--// Shipping's Settings sheet look (S1.7, owner): Sunrise, or Neutral when
--// Surface style says so, in light or dark, mapped onto Chromium's own color
--// and type tokens. Set on the document element, so every shadow tree
--// inherits them; Chromium's layout stays its own.
--interface BlancPalette {
--  bg: string;
--  surface: string;
--  raised: string;
--  border: string;
--  text: string;
--  dim: string;
--  accent: string;
--  accentDim: string;
--  onAccent: string;
--}
--const PALETTES: Record<string, {light: BlancPalette, dark: BlancPalette}> = {
--  sunrise: {
--    light: {
--      bg: '#f8f2e8',
--      surface: '#f2eade',
--      raised: '#ffffff',
--      border: '#e1d7c9',
--      text: '#12100b',
--      dim: '#6b6257',
--      accent: '#805d28',
--      accentDim: 'rgba(128, 93, 40, 0.16)',
--      onAccent: '#ffffff',
--    },
--    dark: {
--      bg: '#17130f',
--      surface: '#2d251d',
--      raised: '#221d17',
--      border: '#4a3e31',
--      text: '#f7f0e5',
--      dim: '#b8aa98',
--      accent: '#d4ad66',
--      accentDim: 'rgba(212, 173, 102, 0.2)',
--      onAccent: '#17130f',
--    },
--  },
--  neutral: {
--    light: {
--      bg: '#fbfaf6',
--      surface: '#f3f1eb',
--      raised: '#ffffff',
--      border: '#e5e2da',
--      text: '#14130f',
--      dim: '#6a665e',
--      accent: '#1f1e1b',
--      accentDim: 'rgba(20, 19, 15, 0.08)',
--      onAccent: '#ffffff',
--    },
--    dark: {
--      bg: '#1b1b1b',
--      surface: '#262625',
--      raised: '#202020',
--      border: '#3a3a38',
--      text: '#f3f1ec',
--      dim: '#a9a69e',
--      accent: '#f3f1ec',
--      accentDim: 'rgba(243, 241, 236, 0.14)',
--      onAccent: '#1b1b1b',
--    },
--  },
--};
-+// Shared by the Settings page and its live previews, in token order.
-+export const blancThemes = [
-+  {
-+    id: 'champagne', label: 'blancThemeChampagne',
-+    light: {
-+      tray: '#EAE2D0', bg: '#F5EFE1', raised: '#FFFFFF', surface: '#F8F4E9',
-+      text: '#231C11', dim: '#645740', border: '#EAE3D3',
-+      accent: '#825E16', onAccent: '#FFFFFF', accentDim: '#F6EFE0',
-+    },
-+    dark: {
-+      tray: '#322A1D', bg: '#120E08', raised: '#221C11', surface: '#2C2416',
-+      text: '#F8F3E8', dim: '#C1B49C', border: '#3A2F1C',
-+      accent: '#E5C57B', onAccent: '#181208', accentDim: '#2A2215',
-+    },
-+  },
-+  {
-+    id: 'golden', label: 'blancThemeGolden',
-+    light: {
-+      tray: '#E5DED5', bg: '#F2ECE5', raised: '#FFFFFF', surface: '#F7F3EE',
-+      text: '#211B14', dim: '#665A4C', border: '#E4E4E4',
-+      accent: '#805415', onAccent: '#FFFFFF', accentDim: '#F4EEE4',
-+    },
-+    dark: {
-+      tray: '#302D29', bg: '#141210', raised: '#1E1E1E', surface: '#262626',
-+      text: '#F5F5F5', dim: '#B5B5B5', border: '#343434',
-+      accent: '#E8B45A', onAccent: '#141210', accentDim: '#272522',
-+    },
-+  },
-+  {
-+    id: 'monochrome', label: 'blancThemeMonochrome',
-+    light: {
-+      tray: '#E3E3E5', bg: '#F1F1F2', raised: '#FFFFFF', surface: '#F5F5F5',
-+      text: '#1B1B1B', dim: '#5D5D5D', border: '#E4E4E4',
-+      accent: '#252525', onAccent: '#FFFFFF', accentDim: '#EFEFEF',
-+    },
-+    dark: {
-+      tray: '#2E2E2E', bg: '#121212', raised: '#1E1E1E', surface: '#262626',
-+      text: '#F5F5F5', dim: '#B5B5B5', border: '#343434',
-+      accent: '#EFEFEF', onAccent: '#121212', accentDim: '#272727',
-+    },
-+  },
-+  {
-+    id: 'midnight', label: 'blancThemeMidnight',
-+    light: {
-+      tray: '#DCE4F0', bg: '#EAEFF6', raised: '#FFFFFF', surface: '#F3F6FA',
-+      text: '#141E2E', dim: '#4B586B', border: '#DCE3EE',
-+      accent: '#1F3A60', onAccent: '#FFFFFF', accentDim: '#EBF0F7',
-+    },
-+    dark: {
-+      tray: '#233046', bg: '#0B111B', raised: '#141D2C', surface: '#1B2639',
-+      text: '#EFF3FA', dim: '#9BAAC0', border: '#26354B',
-+      accent: '#9BB8E8', onAccent: '#0B121E', accentDim: '#1B2639',
-+    },
-+  },
-+  {
-+    id: 'sage', label: 'blancThemeSage',
-+    light: {
-+      tray: '#DEE4DB', bg: '#ECEFE9', raised: '#FFFFFF', surface: '#F4F6F2',
-+      text: '#1B241B', dim: '#505D4F', border: '#DFE5DC',
-+      accent: '#3C5B40', onAccent: '#FFFFFF', accentDim: '#EEF2EC',
-+    },
-+    dark: {
-+      tray: '#263226', bg: '#0E140E', raised: '#171F17', surface: '#1F291F',
-+      text: '#F1F5F0', dim: '#A2B3A0', border: '#2C382B',
-+      accent: '#9EC29B', onAccent: '#0E160E', accentDim: '#1E281E',
-+    },
-+  },
-+  {
-+    id: 'terracotta', label: 'blancThemeTerracotta',
-+    light: {
-+      tray: '#E8DDD5', bg: '#F4ECE6', raised: '#FFFFFF', surface: '#F8F2EE',
-+      text: '#261813', dim: '#665048', border: '#EAE0D9',
-+      accent: '#9A4930', onAccent: '#FFFFFF', accentDim: '#F5EDE7',
-+    },
-+    dark: {
-+      tray: '#352620', bg: '#140E0B', raised: '#241915', surface: '#2E211C',
-+      text: '#F7F1EE', dim: '#BEACA4', border: '#3B2922',
-+      accent: '#E6A388', onAccent: '#1B0F0B', accentDim: '#2C1F1A',
-+    },
-+  },
-+  {
-+    id: 'obsidian', label: 'blancThemeObsidian',
-+    light: {
-+      tray: '#E2E0DC', bg: '#EEEDEB', raised: '#FFFFFF', surface: '#F5F4F2',
-+      text: '#151412', dim: '#595651', border: '#E4E2DE',
-+      accent: '#1E1C19', onAccent: '#FFFFFF', accentDim: '#F0EFED',
-+    },
-+    dark: {
-+      tray: '#262522', bg: '#080807', raised: '#161514', surface: '#201F1D',
-+      text: '#F6F4F0', dim: '#B2AEA7', border: '#2B2926',
-+      accent: '#E0BD74', onAccent: '#110F0B', accentDim: '#21201E',
-+    },
-+  },
-+  {
-+    id: 'muted-blues', label: 'blancThemeMutedBlues',
-+    light: {
-+      tray: '#DAE2EE', bg: '#E8EDF4', raised: '#FFFFFF', surface: '#F3F6FA',
-+      text: '#1E252E', dim: '#676C71', border: '#DDE3EC',
-+      accent: '#2B55EC', onAccent: '#F9FBFE', accentDim: '#EEF0F3',
-+    },
-+    dark: {
-+      tray: '#25313D', bg: '#0B1117', raised: '#1B242B', surface: '#141C23',
-+      text: '#EEF2F7', dim: '#A3ADB6', border: '#2A3644',
-+      accent: '#8BA4FF', onAccent: '#08101B', accentDim: '#252741',
-+    },
-+  },
-+];
-+type BlancPalette = typeof blancThemes[number]['light'];
-+
-+export function blancPalette(id: string|undefined) {
-+  return blancThemes.find(theme => theme.id === id) ?? blancThemes[0];
-+}
- 
- function blancTokens(p: BlancPalette): Record<string, string> {
-   return {
-@@ -229,9 +276,9 @@
-     '--color-sys-tonal-outline': p.border,
-     '--cr-separator-line': `1px solid ${p.border}`,
-     '--blanc-separator-color': p.border,
--    // Shipping's sheet cards: a hairline border, 14px corners, a faint lift.
-+    // A single hairline around each card.
-     '--cr-card-shadow': `0 0 0 1px ${p.border}, 0 1px 2px rgba(18, 16, 11, 0.04)`,
--    '--cr-card-border-radius': '14px',
-+    '--cr-card-border-radius': '15px',
-     // Dialogs are Blanc's cards too, not Chromium's cool gray in Dark.
-     '--cr-dialog-background-color': p.raised,
-     '--cr-dialog-border-radius': '14px',
-@@ -264,6 +311,7 @@
-     '--cr-centered-card-width-percentage': '1',
-     '--cr-centered-card-min-width': '0',
-     '--color-radio-button-foreground-checked': p.accent,
-+    '--blanc-canvas': p.bg,
-     '--blanc-raised': p.raised,
-     '--blanc-accent-ring': p.accentDim,
-     '--blanc-select-chevron':
-@@ -276,26 +324,26 @@
-   };
- }
- 
--let blancSurface = 'sunrise';
-+let visualTheme = 'champagne';
- let blancTheme = 'system';
- const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
- 
- function applyBlancTheme() {
--  const palettes = PALETTES[blancSurface] ?? PALETTES['sunrise'];
-+  const palettes = blancPalette(visualTheme);
-   const dark = blancTheme === 'dark' || (blancTheme === 'system' && darkQuery.matches);
-   const palette = dark ? palettes.dark : palettes.light;
-   const root = document.documentElement;
-+  root.dataset['visualTheme'] = palettes.id;
-   root.dataset['blancAppearance'] = dark ? 'dark' : 'light';
-   root.style.colorScheme = dark ? 'dark' : 'light';
-   for (const [name, value] of Object.entries(blancTokens(palette))) {
-     root.style.setProperty(name, value);
-   }
-   root.style.backgroundColor = palette.bg;
--  // Shipping's UI type: Instrument Sans at width 98, +0.01em.
--  root.style.fontFamily =
--      '"Instrument Sans", "Inter", -apple-system, system-ui, sans-serif';
--  root.style.setProperty('font-variation-settings', '"wdth" 98');
--  root.style.letterSpacing = '0.01em';
-+  root.style.fontFamily = '"Allo", -apple-system, "Segoe UI Variable", system-ui, sans-serif';
-+  root.style.fontVariationSettings = '"ROND" 50';
-+  root.style.fontFeatureSettings = '"clig" 0, "calt" 0, "tnum" 1, "zero" 1';
-+  root.style.letterSpacing = 'normal';
-   // Chromium sets its own system-ui stack on body, which every shadow tree
-   // inherits, so the face and the body size go there too.
-   document.body.style.fontFamily = root.style.fontFamily;
-@@ -309,7 +357,7 @@
-     return;
-   }
-   const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
--  const face = new FontFace('Instrument Sans', bytes.buffer, {weight: '400 700'});
-+  const face = new FontFace('Allo', bytes.buffer, {weight: '100 900'});
-   document.fonts.add(await face.load());
- }
- 
-@@ -321,15 +369,15 @@
- }
- 
- blancSettings.get().then(state => {
--  blancSurface = state.surfaceStyle;
-+  visualTheme = state.visualTheme;
-   blancTheme = state.theme;
-   applyBlancTheme();
-   applyBlancZoom(state.pageZoom);
- });
- blancSettings.listen(state => {
-   applyBlancZoom(state.pageZoom);
--  if (state.surfaceStyle !== blancSurface || state.theme !== blancTheme) {
--    blancSurface = state.surfaceStyle;
-+  if (state.visualTheme !== visualTheme || state.theme !== blancTheme) {
-+    visualTheme = state.visualTheme;
-     blancTheme = state.theme;
-     applyBlancTheme();
-   }
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+index f964c87..2173791 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -4,6 +4,7 @@
@@ -333,7 +57,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
  import {loadTimeData} from '../i18n_setup.js';
  import type {SettingsAppearancePageElement} from './appearance_page.js';
  
-@@ -11,6 +12,57 @@
+@@ -11,6 +12,57 @@ export function getHtml(this: SettingsAppearancePageElement) {
    return html`<!--_html_template_start_-->
  <settings-section page-title="$i18n{appearancePageTitle}">
    <div route-path="default">
@@ -391,7 +115,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
      <div class="settings-row first" id="themeRow"
          ?hidden="${!this.pageVisibility_.setTheme}">
        <cr-link-row id="openTheme" class="first"
-@@ -97,23 +149,6 @@
+@@ -97,23 +149,6 @@ export function getHtml(this: SettingsAppearancePageElement) {
          </cr-button>
        ` : ''}
      </div>
@@ -415,7 +139,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
      <div class="cr-row">
        <div class="flex cr-padded-text" aria-hidden="true">
          <div>$i18n{blancVerticalTabsTextSize}</div>
-@@ -209,18 +244,6 @@
+@@ -209,18 +244,6 @@ export function getHtml(this: SettingsAppearancePageElement) {
          </settings-dropdown-menu>
        </div>
      ` : ''}
@@ -435,9 +159,10 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
      <!-- Blanc's app icon (F17): shipping's macOS catalog. -->
      <div id="blancAppIconRow" class="cr-row">
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
+index 2cc6d55..30216f7 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -27,13 +27,13 @@
+@@ -27,13 +27,13 @@ import {assert, assertNotReached} from 'chrome://resources/js/assert.js';
  import {assertNotReachedCase} from 'chrome://resources/js/assert.js';
  // </if>
  // clang-format on
@@ -453,7 +178,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
  
  import {loadTimeData} from '../i18n_setup.js';
  import type {MetricsBrowserProxy} from '../metrics_browser_proxy.js';
-@@ -81,7 +81,6 @@
+@@ -81,7 +81,6 @@ type PrefObject<T> = chrome.settingsPrivate.PrefObject<T>;
  export interface SettingsAppearancePageElement {
    $: {
      colorSchemeModeRow: HTMLElement,
@@ -461,7 +186,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
      defaultFontSize: SettingsDropdownMenuElement,
      zoomLevel: HTMLSelectElement,
    };
-@@ -137,7 +136,221 @@
+@@ -126,7 +125,221 @@ export class SettingsAppearancePageElement extends
    }
  
    static override get styles() {
@@ -684,7 +409,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
    }
  
    override render() {
-@@ -175,7 +388,7 @@
+@@ -160,7 +373,7 @@ export class SettingsAppearancePageElement extends
        // <if expr="is_macosx">
        blancAppIconOptions_: {type: Array},
        // </if>
@@ -693,7 +418,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
        sidePanelAlignmentOverridesPref_: {type: Object},
        sidePanelIsRightAlignedPref_: {type: Object},
        themeIdPref_: {type: Object},
-@@ -339,10 +552,7 @@
+@@ -316,10 +529,7 @@ export class SettingsAppearancePageElement extends
      {value: 'sunrise-amber', name: 'Sunrise Amber'},
    ];
    // </if>
@@ -705,7 +430,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
    private accessor sidePanelAlignmentOverridesPref_:
        PrefObject<Record<string, boolean>>|undefined = undefined;
    private accessor sidePanelIsRightAlignedPref_: PrefObject<boolean>|undefined =
-@@ -365,22 +575,18 @@
+@@ -342,22 +552,18 @@ export class SettingsAppearancePageElement extends
  
    protected accessor colorSchemeModeOptions_:
        Array<{value: ColorSchemeMode, name: string}> = [
@@ -738,15 +463,15 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
  
    /**
     * List of options for the font size drop-down menu.
-@@ -482,6 +688,7 @@
-       'browser.pin_split_tab_button': 'pinSplitTabButtonPref_',
-       'browser.show_forward_button': 'showForwardButtonPref_',
+@@ -456,6 +662,7 @@ export class SettingsAppearancePageElement extends
+     this.mirrorPrefs({
+       'autogenerated.theme.policy.color': 'themePolicyColorPref_',
        'browser.show_home_button': 'showHomeButtonPref_',
 +      'blanc.appearance.visual_theme': 'blancVisualThemePref_',
        'blanc.island.auto_hide': 'blancIslandAutoHidePref_',
        'extensions.theme.id': 'themeIdPref_',
        // <if expr="is_linux">
-@@ -508,7 +715,7 @@
+@@ -491,7 +698,7 @@ export class SettingsAppearancePageElement extends
                this.selectedColorSchemeMode_ =
                    this.colorSchemeModeOptions_
                        .find(mode => colorSchemeMode === mode.value)
@@ -755,7 +480,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
              });
      this.colorSchemeModeBrowserProxy_.handler.initializeColorSchemeMode();
    }
-@@ -768,9 +975,27 @@
+@@ -738,9 +945,27 @@ export class SettingsAppearancePageElement extends
      return colorSchemeMode === this.selectedColorSchemeMode_;
    }
  
@@ -786,3 +511,282 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
    }
  
    protected onZoomLevelChange_() {
+diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+index 902a7f3..4e72532 100644
+--- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
++++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+@@ -29,7 +29,7 @@ export interface BlancSettingsState {
+   uiLanguage: string;
+   uiLanguages: BlancLanguage[];
+   launchUiLanguage: string|null;
+-  surfaceStyle: string;
++  visualTheme: string;
+   theme: string;
+   pageZoom: number;
+   usagePing: boolean;
+@@ -136,71 +136,118 @@ export function blancSystemLanguage(
+   return 'en';
+ }
+ 
+-// Shipping's Settings sheet look (S1.7, owner): Sunrise, or Neutral when
+-// Surface style says so, in light or dark, mapped onto Chromium's own color
+-// and type tokens. Set on the document element, so every shadow tree
+-// inherits them; Chromium's layout stays its own.
+-interface BlancPalette {
+-  bg: string;
+-  surface: string;
+-  raised: string;
+-  border: string;
+-  text: string;
+-  dim: string;
+-  accent: string;
+-  accentDim: string;
+-  onAccent: string;
+-}
+-const PALETTES: Record<string, {light: BlancPalette, dark: BlancPalette}> = {
+-  sunrise: {
++// Shared by the Settings page and its live previews, in token order.
++export const blancThemes = [
++  {
++    id: 'champagne', label: 'blancThemeChampagne',
+     light: {
+-      bg: '#f8f2e8',
+-      surface: '#f2eade',
+-      raised: '#ffffff',
+-      border: '#e1d7c9',
+-      text: '#12100b',
+-      dim: '#6b6257',
+-      accent: '#805d28',
+-      accentDim: 'rgba(128, 93, 40, 0.16)',
+-      onAccent: '#ffffff',
++      tray: '#EAE2D0', bg: '#F5EFE1', raised: '#FFFFFF', surface: '#F8F4E9',
++      text: '#231C11', dim: '#645740', border: '#EAE3D3',
++      accent: '#825E16', onAccent: '#FFFFFF', accentDim: '#F6EFE0',
+     },
+     dark: {
+-      bg: '#17130f',
+-      surface: '#2d251d',
+-      raised: '#221d17',
+-      border: '#4a3e31',
+-      text: '#f7f0e5',
+-      dim: '#b8aa98',
+-      accent: '#d4ad66',
+-      accentDim: 'rgba(212, 173, 102, 0.2)',
+-      onAccent: '#17130f',
++      tray: '#322A1D', bg: '#120E08', raised: '#221C11', surface: '#2C2416',
++      text: '#F8F3E8', dim: '#C1B49C', border: '#3A2F1C',
++      accent: '#E5C57B', onAccent: '#181208', accentDim: '#2A2215',
+     },
+   },
+-  neutral: {
++  {
++    id: 'golden', label: 'blancThemeGolden',
+     light: {
+-      bg: '#fbfaf6',
+-      surface: '#f3f1eb',
+-      raised: '#ffffff',
+-      border: '#e5e2da',
+-      text: '#14130f',
+-      dim: '#6a665e',
+-      accent: '#1f1e1b',
+-      accentDim: 'rgba(20, 19, 15, 0.08)',
+-      onAccent: '#ffffff',
++      tray: '#E5DED5', bg: '#F2ECE5', raised: '#FFFFFF', surface: '#F7F3EE',
++      text: '#211B14', dim: '#665A4C', border: '#E4E4E4',
++      accent: '#805415', onAccent: '#FFFFFF', accentDim: '#F4EEE4',
+     },
+     dark: {
+-      bg: '#1b1b1b',
+-      surface: '#262625',
+-      raised: '#202020',
+-      border: '#3a3a38',
+-      text: '#f3f1ec',
+-      dim: '#a9a69e',
+-      accent: '#f3f1ec',
+-      accentDim: 'rgba(243, 241, 236, 0.14)',
+-      onAccent: '#1b1b1b',
++      tray: '#302D29', bg: '#141210', raised: '#1E1E1E', surface: '#262626',
++      text: '#F5F5F5', dim: '#B5B5B5', border: '#343434',
++      accent: '#E8B45A', onAccent: '#141210', accentDim: '#272522',
+     },
+   },
+-};
++  {
++    id: 'monochrome', label: 'blancThemeMonochrome',
++    light: {
++      tray: '#E3E3E5', bg: '#F1F1F2', raised: '#FFFFFF', surface: '#F5F5F5',
++      text: '#1B1B1B', dim: '#5D5D5D', border: '#E4E4E4',
++      accent: '#252525', onAccent: '#FFFFFF', accentDim: '#EFEFEF',
++    },
++    dark: {
++      tray: '#2E2E2E', bg: '#121212', raised: '#1E1E1E', surface: '#262626',
++      text: '#F5F5F5', dim: '#B5B5B5', border: '#343434',
++      accent: '#EFEFEF', onAccent: '#121212', accentDim: '#272727',
++    },
++  },
++  {
++    id: 'midnight', label: 'blancThemeMidnight',
++    light: {
++      tray: '#DCE4F0', bg: '#EAEFF6', raised: '#FFFFFF', surface: '#F3F6FA',
++      text: '#141E2E', dim: '#4B586B', border: '#DCE3EE',
++      accent: '#1F3A60', onAccent: '#FFFFFF', accentDim: '#EBF0F7',
++    },
++    dark: {
++      tray: '#233046', bg: '#0B111B', raised: '#141D2C', surface: '#1B2639',
++      text: '#EFF3FA', dim: '#9BAAC0', border: '#26354B',
++      accent: '#9BB8E8', onAccent: '#0B121E', accentDim: '#1B2639',
++    },
++  },
++  {
++    id: 'sage', label: 'blancThemeSage',
++    light: {
++      tray: '#DEE4DB', bg: '#ECEFE9', raised: '#FFFFFF', surface: '#F4F6F2',
++      text: '#1B241B', dim: '#505D4F', border: '#DFE5DC',
++      accent: '#3C5B40', onAccent: '#FFFFFF', accentDim: '#EEF2EC',
++    },
++    dark: {
++      tray: '#263226', bg: '#0E140E', raised: '#171F17', surface: '#1F291F',
++      text: '#F1F5F0', dim: '#A2B3A0', border: '#2C382B',
++      accent: '#9EC29B', onAccent: '#0E160E', accentDim: '#1E281E',
++    },
++  },
++  {
++    id: 'terracotta', label: 'blancThemeTerracotta',
++    light: {
++      tray: '#E8DDD5', bg: '#F4ECE6', raised: '#FFFFFF', surface: '#F8F2EE',
++      text: '#261813', dim: '#665048', border: '#EAE0D9',
++      accent: '#9A4930', onAccent: '#FFFFFF', accentDim: '#F5EDE7',
++    },
++    dark: {
++      tray: '#352620', bg: '#140E0B', raised: '#241915', surface: '#2E211C',
++      text: '#F7F1EE', dim: '#BEACA4', border: '#3B2922',
++      accent: '#E6A388', onAccent: '#1B0F0B', accentDim: '#2C1F1A',
++    },
++  },
++  {
++    id: 'obsidian', label: 'blancThemeObsidian',
++    light: {
++      tray: '#E2E0DC', bg: '#EEEDEB', raised: '#FFFFFF', surface: '#F5F4F2',
++      text: '#151412', dim: '#595651', border: '#E4E2DE',
++      accent: '#1E1C19', onAccent: '#FFFFFF', accentDim: '#F0EFED',
++    },
++    dark: {
++      tray: '#262522', bg: '#080807', raised: '#161514', surface: '#201F1D',
++      text: '#F6F4F0', dim: '#B2AEA7', border: '#2B2926',
++      accent: '#E0BD74', onAccent: '#110F0B', accentDim: '#21201E',
++    },
++  },
++  {
++    id: 'muted-blues', label: 'blancThemeMutedBlues',
++    light: {
++      tray: '#DAE2EE', bg: '#E8EDF4', raised: '#FFFFFF', surface: '#F3F6FA',
++      text: '#1E252E', dim: '#676C71', border: '#DDE3EC',
++      accent: '#2B55EC', onAccent: '#F9FBFE', accentDim: '#EEF0F3',
++    },
++    dark: {
++      tray: '#25313D', bg: '#0B1117', raised: '#1B242B', surface: '#141C23',
++      text: '#EEF2F7', dim: '#A3ADB6', border: '#2A3644',
++      accent: '#8BA4FF', onAccent: '#08101B', accentDim: '#252741',
++    },
++  },
++];
++type BlancPalette = typeof blancThemes[number]['light'];
++
++export function blancPalette(id: string|undefined) {
++  return blancThemes.find(theme => theme.id === id) ?? blancThemes[0]!;
++}
+ 
+ function blancTokens(p: BlancPalette): Record<string, string> {
+   return {
+@@ -223,15 +270,18 @@ function blancTokens(p: BlancPalette): Record<string, string> {
+     '--color-toggle-button-thumb-on': p.onAccent,
+     '--color-sys-tonal-container': p.accentDim,
+     '--color-sys-on-tonal-container': p.text,
+-    '--cr-hover-background-color': p.accentDim,
++    // Halfway from the card to the page, as the Island's --row-hover is.
++    // accentDim is nearly the page color, so a hovered row in a card read
++    // as a hole in it.
++    '--cr-hover-background-color': `color-mix(in srgb, ${p.bg} 50%, ${p.raised})`,
+     '--color-sys-divider': p.border,
+     '--color-sys-neutral-outline': p.border,
+     '--color-sys-tonal-outline': p.border,
+     '--cr-separator-line': `1px solid ${p.border}`,
+     '--blanc-separator-color': p.border,
+-    // Shipping's sheet cards: a hairline border, 14px corners, a faint lift.
++    // A single hairline around each card.
+     '--cr-card-shadow': `0 0 0 1px ${p.border}, 0 1px 2px rgba(18, 16, 11, 0.04)`,
+-    '--cr-card-border-radius': '14px',
++    '--cr-card-border-radius': '15px',
+     // Dialogs are Blanc's cards too, not Chromium's cool gray in Dark.
+     '--cr-dialog-background-color': p.raised,
+     '--cr-dialog-border-radius': '14px',
+@@ -264,6 +314,7 @@ function blancTokens(p: BlancPalette): Record<string, string> {
+     '--cr-centered-card-width-percentage': '1',
+     '--cr-centered-card-min-width': '0',
+     '--color-radio-button-foreground-checked': p.accent,
++    '--blanc-canvas': p.bg,
+     '--blanc-raised': p.raised,
+     '--blanc-accent-ring': p.accentDim,
+     '--blanc-select-chevron':
+@@ -276,26 +327,26 @@ function blancTokens(p: BlancPalette): Record<string, string> {
+   };
+ }
+ 
+-let blancSurface = 'sunrise';
++let visualTheme = 'champagne';
+ let blancTheme = 'system';
+ const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+ 
+ function applyBlancTheme() {
+-  const palettes = PALETTES[blancSurface] ?? PALETTES['sunrise'];
++  const palettes = blancPalette(visualTheme);
+   const dark = blancTheme === 'dark' || (blancTheme === 'system' && darkQuery.matches);
+   const palette = dark ? palettes.dark : palettes.light;
+   const root = document.documentElement;
++  root.dataset['visualTheme'] = palettes.id;
+   root.dataset['blancAppearance'] = dark ? 'dark' : 'light';
+   root.style.colorScheme = dark ? 'dark' : 'light';
+   for (const [name, value] of Object.entries(blancTokens(palette))) {
+     root.style.setProperty(name, value);
+   }
+   root.style.backgroundColor = palette.bg;
+-  // Shipping's UI type: Instrument Sans at width 98, +0.01em.
+-  root.style.fontFamily =
+-      '"Instrument Sans", "Inter", -apple-system, system-ui, sans-serif';
+-  root.style.setProperty('font-variation-settings', '"wdth" 98');
+-  root.style.letterSpacing = '0.01em';
++  root.style.fontFamily = '"Allo", -apple-system, "Segoe UI Variable", system-ui, sans-serif';
++  root.style.fontVariationSettings = '"ROND" 50';
++  root.style.fontFeatureSettings = '"clig" 0, "calt" 0, "tnum" 1, "zero" 1';
++  root.style.letterSpacing = 'normal';
+   // Chromium sets its own system-ui stack on body, which every shadow tree
+   // inherits, so the face and the body size go there too.
+   document.body.style.fontFamily = root.style.fontFamily;
+@@ -309,7 +360,7 @@ async function loadBlancFont() {
+     return;
+   }
+   const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+-  const face = new FontFace('Instrument Sans', bytes.buffer, {weight: '400 700'});
++  const face = new FontFace('Allo', bytes.buffer, {weight: '100 900'});
+   document.fonts.add(await face.load());
+ }
+ 
+@@ -321,15 +372,15 @@ function applyBlancZoom(zoom: number) {
+ }
+ 
+ blancSettings.get().then(state => {
+-  blancSurface = state.surfaceStyle;
++  visualTheme = state.visualTheme;
+   blancTheme = state.theme;
+   applyBlancTheme();
+   applyBlancZoom(state.pageZoom);
+ });
+ blancSettings.listen(state => {
+   applyBlancZoom(state.pageZoom);
+-  if (state.surfaceStyle !== blancSurface || state.theme !== blancTheme) {
+-    blancSurface = state.surfaceStyle;
++  if (state.visualTheme !== visualTheme || state.theme !== blancTheme) {
++    visualTheme = state.visualTheme;
+     blancTheme = state.theme;
+     applyBlancTheme();
+   }

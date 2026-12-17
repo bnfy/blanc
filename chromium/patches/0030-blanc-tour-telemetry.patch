@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 7900992..7d1c4f8 100644
+index a3c8285..527d2db 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1837,6 +1837,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1929,6 +1929,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    // shipping's are. The preview channel never sends.
    registry->RegisterDoublePref("blanc.first_run.completed_at", 0);
    registry->RegisterBooleanPref("blanc.telemetry.usage_ping", true);
@@ -11,7 +11,7 @@ index 7900992..7d1c4f8 100644
    // The moving-in checklist (N11), device-wide as in shipping.
    registry->RegisterBooleanPref("blanc.checklist.dismissed", false);
    registry->RegisterBooleanPref("blanc.checklist.default_done", false);
-@@ -2196,6 +2198,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2289,6 +2291,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    registry->RegisterStringPref("blanc.island.size", "default");
    // Tab Archive's first-run offer (F52 spec D5); F52 itself is S3.
    registry->RegisterStringPref("blanc.tabs.archive", "off");
@@ -20,7 +20,7 @@ index 7900992..7d1c4f8 100644
    registry->RegisterDictionaryPref("blanc.blocking.week_stats");
    registry->RegisterBooleanPref("blanc.island.hover_open", false);
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
-index ac37168..077529f 100644
+index 661f0f6..39fe294 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
 @@ -27,6 +27,7 @@ import {assert, assertNotReachedCase} from 'chrome://resources/js/assert.js';
@@ -28,10 +28,10 @@ index ac37168..077529f 100644
  // </if>
  import {OpenWindowProxyImpl as BlancOpenWindow} from 'chrome://resources/js/open_window_proxy.js';
 +import {blancSettings} from '../blanc_settings_proxy.js';
+ // <if expr="not is_chromeos">
  import {sanitizeInnerHtml} from 'chrome://resources/js/parse_html_subset.js';
- import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
-@@ -245,6 +246,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -256,6 +257,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
          'https://buy.polar.sh/polar_cl_auwRq39Q2hIVLJwANEqFWgWuZ8DGjdJmEI4mE0JaNDf');
    }
  

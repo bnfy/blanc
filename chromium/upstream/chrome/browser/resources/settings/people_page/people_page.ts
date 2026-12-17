@@ -22,7 +22,12 @@ import '../settings_page/settings_section.js';
 
 import type {ProfileInfo} from '/shared/settings/people_page/profile_info_browser_proxy.js';
 import {ProfileInfoBrowserProxyImpl} from '/shared/settings/people_page/profile_info_browser_proxy.js';
-import type {StoredAccount, SyncBrowserProxy, SyncStatus} from '/shared/settings/people_page/sync_browser_proxy.js';
+// clang-format off
+// <if expr="not is_chromeos">
+import type {StoredAccount} from '/shared/settings/people_page/sync_browser_proxy.js';
+// </if>
+// clang-format on
+import type {SyncBrowserProxy, SyncStatus} from '/shared/settings/people_page/sync_browser_proxy.js';
 import {SignedInState, StatusAction, SyncBrowserProxyImpl} from '/shared/settings/people_page/sync_browser_proxy.js';
 // <if expr="is_chromeos">
 import {convertImageSequenceToPng} from 'chrome://resources/ash/common/cr_picture/png.js';
@@ -30,23 +35,28 @@ import {convertImageSequenceToPng} from 'chrome://resources/ash/common/cr_pictur
 import type {CrToastElement} from 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
 import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
 import {assert, assertNotReached} from 'chrome://resources/js/assert.js';
+// <if expr="not is_chromeos">
 import {focusWithoutInk} from 'chrome://resources/js/focus_without_ink.js';
+// </if>
 import {getImage} from 'chrome://resources/js/icon.js';
 import {OpenWindowProxyImpl} from 'chrome://resources/js/open_window_proxy.js';
 import {isChromeOS} from 'chrome://resources/js/platform.js';
-import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+// <if expr="not is_chromeos">
 import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+// </if>
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
 import {loadTimeData} from '../i18n_setup.js';
 import {routes} from '../route.js';
+// <if expr="not is_chromeos">
 import type {Route} from '../router.js';
+// </if>
 import {Router} from '../router.js';
 import {SettingsViewMixinLit} from '../settings_page/settings_view_mixin_lit.js';
 
 // <if expr="is_chromeos">
 import {AccountManagerBrowserProxyImpl} from './account_manager_browser_proxy.js';
 // </if>
-
 import {getCss} from './people_page.css.js';
 import {getHtml} from './people_page.html.js';
 
@@ -89,11 +99,6 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
        * The current sync status, supplied by SyncBrowserProxy.
        */
       syncStatus: {type: Object},
-
-      /**
-       * Authentication token provided by settings-lock-screen.
-       */
-      authToken_: {type: String},
 
       /**
        * The currently selected profile icon URL. May be a data URL.
@@ -144,7 +149,6 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
       loadTimeData.getBoolean('isDasherlessProfile');
   // </if>
   accessor syncStatus: SyncStatus|null = null;
-  private accessor authToken_: string = '';
   protected accessor profileIconUrl_: string = '';
   protected accessor isProfileActionable_: boolean =
       !isChromeOS || loadTimeData.getBoolean('isAccountManagerEnabled');
@@ -258,15 +262,16 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
     // The user might not have any GAIA accounts (e.g. guest mode or Active
     // Directory). In these cases the profile row is hidden, so there's nothing
     // to do.
-    if (accounts.length === 0) {
+    const account = accounts[0];
+    if (!account) {
       return;
     }
-    this.profileName_ = accounts[0].fullName;
-    this.profileIconUrl_ = accounts[0].pic;
+    this.profileName_ = account.fullName;
+    this.profileIconUrl_ = account.pic;
 
-    this.primaryAccountName_ = accounts[0].fullName;
-    this.primaryAccountEmail_ = accounts[0].email;
-    this.primaryAccountIconUrl_ = accounts[0].pic;
+    this.primaryAccountName_ = account.fullName;
+    this.primaryAccountEmail_ = account.email;
+    this.primaryAccountIconUrl_ = account.pic;
   }
   // </if>
 
@@ -278,6 +283,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
   }
 
   // <if expr="not is_chromeos">
+  // LINT.IfChange(ShouldShowGoogleAccount)
   private computeShouldShowGoogleAccount_(): boolean {
     if (!this.storedAccounts || !this.syncStatus) {
       return false;
@@ -292,6 +298,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
 
     return this.isSyncing_();
   }
+  // LINT.ThenChange(//chrome/browser/ui/webui/settings/search/people_section.cc:ShouldShowGoogleAccount)
   // </if>
 
   protected onProfileClick_() {
@@ -303,6 +310,10 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
     }
     // </if>
     // <if expr="not is_chromeos">
+    if (loadTimeData.getBoolean('replaceManageProfileWithDialog')) {
+      ProfileInfoBrowserProxyImpl.getInstance().openEditProfile();
+      return;
+    }
     Router.getInstance().navigateTo(routes.MANAGE_PROFILE);
     // </if>
   }
@@ -364,12 +375,13 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
     // The user might not have any GAIA accounts (e.g. signed out). In this case
     // the link row to the account settings page does not exist, so there's
     // nothing to do.
-    if (accounts.length === 0) {
+    const account = accounts[0];
+    if (!account) {
       return;
     }
-    this.primaryAccountName_ = accounts[0].fullName!;
-    this.primaryAccountEmail_ = accounts[0].email;
-    this.primaryAccountIconUrl_ = accounts[0].avatarImage!;
+    this.primaryAccountName_ = account.fullName!;
+    this.primaryAccountEmail_ = account.email;
+    this.primaryAccountIconUrl_ = account.avatarImage!;
   }
 
   /**

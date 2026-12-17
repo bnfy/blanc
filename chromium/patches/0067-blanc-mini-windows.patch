@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
-index e997b33..9fa3c3e 100644
+index a6a7c63..9fbaff8 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
-@@ -1623,6 +1623,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -1657,6 +1657,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
    BOOL enable = NO;
    // Whether the profile is loaded and opening a new browser window is allowed.
    BOOL canOpenNewBrowser = [self canOpenNewBrowser];
@@ -10,8 +10,8 @@ index e997b33..9fa3c3e 100644
    BOOL hasLoadedProfile = [self lastProfileIfLoaded] ? YES : NO;
    // Commands from dock are always handled by commandFromDock:, but commands
    // from the menu bar are only handled by commandDispatch: if there is no key
-@@ -2193,6 +2194,11 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
-   [self commandDispatch:sender];
+@@ -2241,6 +2242,11 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+   [self commandDispatch:sender eventTime:base::TimeTicks()];
  }
  
 +- (void)blancMiniWindow:(id)sender {
@@ -22,7 +22,7 @@ index e997b33..9fa3c3e 100644
  - (NSMenu*)applicationDockMenu:(NSApplication*)sender {
    NSMenu* dockMenu = [[NSMenu alloc] initWithTitle:@""];
  
-@@ -2213,6 +2219,14 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -2261,6 +2267,14 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
    item.enabled = [self validateUserInterfaceItem:item];
    [dockMenu addItem:item];
  
@@ -38,10 +38,10 @@ index e997b33..9fa3c3e 100644
  
    // Buttons below require the profile to be loaded. In particular, if the
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 3a3a9e7..d25ccb7 100644
+index b2e38b8..d57eaa1 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1835,6 +1835,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1987,6 +1987,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    registry->RegisterStringPref("blanc.ui_language", "system");
    registry->RegisterListPref("blanc.links.routes");
    registry->RegisterBooleanPref("blanc.links.in_app", false);
@@ -50,7 +50,7 @@ index 3a3a9e7..d25ccb7 100644
    // shipping's are. The preview channel never sends.
    registry->RegisterDoublePref("blanc.first_run.completed_at", 0);
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index e7eaff5..4d56f36 100644
+index 911feb2..2bb9580 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -102,6 +102,17 @@ export function getHtml(this: SettingsAppearancePageElement) {
@@ -72,7 +72,7 @@ index e7eaff5..4d56f36 100644
        <div class="flex cr-padded-text" aria-hidden="true">
          <div>$i18n{blancTabArchive}</div>
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index 35495a1..474c785 100644
+index 1f83f08..72037c1 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 @@ -30,6 +30,9 @@ import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
@@ -85,7 +85,7 @@ index 35495a1..474c785 100644
  import {loadTimeData} from '../i18n_setup.js';
  import type {MetricsBrowserProxy} from '../metrics_browser_proxy.js';
  import {MetricsBrowserProxyImpl} from '../metrics_browser_proxy.js';
-@@ -156,6 +159,8 @@ export class SettingsAppearancePageElement extends
+@@ -141,6 +144,8 @@ export class SettingsAppearancePageElement extends
        blancIslandAutoHideStyleOptions_: {type: Array},
        blancIslandSizeOptions_: {type: Array},
        blancTabArchiveOptions_: {type: Array},
@@ -94,7 +94,7 @@ index 35495a1..474c785 100644
        // <if expr="is_macosx">
        blancAppIconOptions_: {type: Array},
        // </if>
-@@ -223,6 +228,18 @@ export class SettingsAppearancePageElement extends
+@@ -200,6 +205,18 @@ export class SettingsAppearancePageElement extends
          {value: 'push',
           name: loadTimeData.getString('blancIslandAutoHideStylePush')},
        ];
@@ -113,7 +113,7 @@ index 35495a1..474c785 100644
    protected accessor blancTabArchiveOptions_: DropdownMenuOptionList = [
      {value: 'off', name: loadTimeData.getString('blancTabArchiveOff')},
      {value: '12h', name: loadTimeData.getString('blancTabArchive12h')},
-@@ -377,6 +394,7 @@ export class SettingsAppearancePageElement extends
+@@ -354,6 +371,7 @@ export class SettingsAppearancePageElement extends
  
    override connectedCallback() {
      super.connectedCallback();
@@ -156,10 +156,10 @@ index 874503a..493fc2d 100644
    // If true, a new window opening should be treated like the start of a session
    // (with potential session restore, startup URLs, etc.). Otherwise, don't
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index ad67b10..150b614 100644
+index 0af85d0..bd04014 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -3927,6 +3927,8 @@ std::string BrowserView::GetWindowName() const {
+@@ -4032,6 +4032,8 @@ std::string BrowserView::GetWindowName() const {
  }
  
  bool BrowserView::ShouldSaveWindowPlacement() const {

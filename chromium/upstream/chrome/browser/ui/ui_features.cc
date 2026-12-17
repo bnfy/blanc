@@ -115,17 +115,18 @@ BASE_FEATURE(kLinuxPerProfileAppId, base::FEATURE_DISABLED_BY_DEFAULT);
 #endif
 
 BASE_FEATURE(kTabStripDeclutter, base::FEATURE_ENABLED_BY_DEFAULT);
+BASE_FEATURE(kTabStripDeclutterFollowUp, base::FEATURE_ENABLED_BY_DEFAULT);
 BASE_FEATURE_PARAM(bool,
                    kTabStripDeclutterActiveTabCloseHideEnabled,
-                   &kTabStripDeclutter,
+                   &kTabStripDeclutterFollowUp,
                    true);
 BASE_FEATURE_PARAM(bool,
                    kTabStripDeclutterInactiveTabCloseHideEnabled,
-                   &kTabStripDeclutter,
+                   &kTabStripDeclutterFollowUp,
                    true);
 BASE_FEATURE_PARAM(int,
                    kTabStripDeclutterMaxTabWidthForCloseHide,
-                   &kTabStripDeclutter,
+                   &kTabStripDeclutterFollowUp,
                    100);
 BASE_FEATURE(kToolbarGlowUp, base::FEATURE_ENABLED_BY_DEFAULT);
 BASE_FEATURE_PARAM(bool,
@@ -149,13 +150,20 @@ BASE_FEATURE_PARAM(bool,
                    &kMenuSimplification,
                    false);
 BASE_FEATURE(kWebuiRefresh2026, base::FEATURE_ENABLED_BY_DEFAULT);
-BASE_FEATURE(kAppMenuGlowUp, base::FEATURE_DISABLED_BY_DEFAULT);
+BASE_FEATURE(kAppMenuGlowUp, base::FEATURE_ENABLED_BY_DEFAULT);
 // Enables the redesigned Settings 2026 refresh features and search UX.
 BASE_FEATURE(kSettingsRefresh2026, base::FEATURE_DISABLED_BY_DEFAULT);
 // Enables the new chrome://settings search: the native (C++) search backend
 // and the search WebUI that consumes it. Only takes effect when
 // kSettingsRefresh2026 is also enabled.
 BASE_FEATURE(kSettingsSearch2026, base::FEATURE_DISABLED_BY_DEFAULT);
+// Enables the standalone Toolbar subpage (chrome://settings/appearance/toolbar)
+// in Settings.
+BASE_FEATURE(kSettingsToolbarSubpage, base::FEATURE_DISABLED_BY_DEFAULT);
+// Groups configured (non-default) permissions above default permissions on the
+// Site Details settings page. See crbug.com/534671161.
+BASE_FEATURE(kSiteDetailsHighlightConfiguredPermissions,
+             base::FEATURE_DISABLED_BY_DEFAULT);
 // Enables search in the app Chrome menu. Only takes effect when
 // kAppMenuGlowUp is also enabled, since the search bar is part of the
 // action-based app menu.
@@ -186,6 +194,18 @@ BASE_FEATURE_PARAM(double,
 bool IsTabStripDeclutterEnabled() {
   return base::FeatureList::IsEnabled(kDesktopGlowUp) ||
          base::FeatureList::IsEnabled(kTabStripDeclutter);
+}
+
+bool IsTabStripDeclutterActiveTabCloseHideEnabled() {
+  return IsTabStripDeclutterEnabled() &&
+         base::FeatureList::IsEnabled(kTabStripDeclutterFollowUp) &&
+         kTabStripDeclutterActiveTabCloseHideEnabled.Get();
+}
+
+bool IsTabStripDeclutterInactiveTabCloseHideEnabled() {
+  return IsTabStripDeclutterEnabled() &&
+         base::FeatureList::IsEnabled(kTabStripDeclutterFollowUp) &&
+         kTabStripDeclutterInactiveTabCloseHideEnabled.Get();
 }
 
 bool IsToolbarGlowUpEnabled() {
@@ -330,43 +350,7 @@ BASE_FEATURE(kOmniboxPopupDesktopWidget, base::FEATURE_DISABLED_BY_DEFAULT);
 BASE_FEATURE(kWebuiBrowserVirtualFocusNavigation,
              base::FEATURE_DISABLED_BY_DEFAULT);
 
-BASE_FEATURE(kSplitViewTabDraggingUpdates, base::FEATURE_ENABLED_BY_DEFAULT);
-BASE_FEATURE_PARAM(base::TimeDelta,
-                   kShowDropTargetForTabDelay,
-                   &kSplitViewTabDraggingUpdates,
-                   "show_drop_target_for_tab_delay",
-                   base::Milliseconds(1000));
-
-BASE_FEATURE(kSplitViewDragAndDropVelocity, base::FEATURE_ENABLED_BY_DEFAULT);
-BASE_FEATURE_PARAM(base::TimeDelta,
-                   kSplitViewDragAndDropMinDelay,
-                   &kSplitViewDragAndDropVelocity,
-                   "min_delay",
-                   base::Milliseconds(1000));
-BASE_FEATURE_PARAM(base::TimeDelta,
-                   kSplitViewDragAndDropMaxDelay,
-                   &kSplitViewDragAndDropVelocity,
-                   "max_delay",
-                   base::Milliseconds(1000));
-BASE_FEATURE_PARAM(int,
-                   kSplitViewDragAndDropMinDistanceThreshold,
-                   &kSplitViewDragAndDropVelocity,
-                   "min_distance_threshold",
-                   20);
-BASE_FEATURE_PARAM(int,
-                   kSplitViewDragAndDropMaxDistanceThreshold,
-                   &kSplitViewDragAndDropVelocity,
-                   "max_distance_threshold",
-                   20);
-
 BASE_FEATURE(kTabCopyLinks, base::FEATURE_DISABLED_BY_DEFAULT);
-
-// Enables collapsing a tab group programmatically during a drag.
-BASE_FEATURE(kCollapseTabGroupDuringDrag, base::FEATURE_ENABLED_BY_DEFAULT);
-
-#if !BUILDFLAG(IS_ANDROID)
-BASE_FEATURE(kNewTabButtonContextMenu, base::FEATURE_ENABLED_BY_DEFAULT);
-#endif  // !BUILDFLAG(IS_ANDROID)
 
 // Enables preview images in tab-hover cards.
 // https://crbug.com/41439486
@@ -379,11 +363,6 @@ BASE_FEATURE(kTabHoverCardImages,
 );
 
 BASE_FEATURE(kTabModalUsesDesktopWidget, base::FEATURE_DISABLED_BY_DEFAULT);
-
-// Enables creating a web app window when tearing off a tab with a url
-// controlled by a web app.
-BASE_FEATURE(kTearOffWebAppTabOpensWebAppWindow,
-             base::FEATURE_DISABLED_BY_DEFAULT);
 
 #if !BUILDFLAG(IS_ANDROID)
 BASE_FEATURE(kThreeButtonPasswordSaveDialog, base::FEATURE_ENABLED_BY_DEFAULT);
@@ -409,10 +388,6 @@ BASE_FEATURE(kMigrateManagementPageToWebUIOnMobile,
              base::FEATURE_ENABLED_BY_DEFAULT);
 
 #if BUILDFLAG(IS_MAC)
-BASE_FEATURE(kViewsJSAppModalDialog, base::FEATURE_DISABLED_BY_DEFAULT);
-#endif
-
-#if BUILDFLAG(IS_MAC)
 BASE_FEATURE(kMacDeferInputContextUntilFirstPaint,
              base::FEATURE_DISABLED_BY_DEFAULT);
 #endif
@@ -420,16 +395,11 @@ BASE_FEATURE(kMacDeferInputContextUntilFirstPaint,
 BASE_FEATURE(kPageSpecificDataDialogRelatedInstalledAppsSection,
              base::FEATURE_ENABLED_BY_DEFAULT);
 
-BASE_FEATURE(kLensOverlayHomeworkPageActionFocusOptimization,
-             base::FEATURE_ENABLED_BY_DEFAULT);
-
 BASE_FEATURE(kPageActionAnchoredMessageEasyDismiss,
              base::FEATURE_DISABLED_BY_DEFAULT);
 
 BASE_FEATURE(kPageActionAnchoredMessageActiveTabOnly,
              base::FEATURE_DISABLED_BY_DEFAULT);
-
-BASE_FEATURE(kAiModePageActionOptimization, base::FEATURE_ENABLED_BY_DEFAULT);
 
 BASE_FEATURE(kPageActionsFocusChangeOptimizations,
              base::FEATURE_DISABLED_BY_DEFAULT);
@@ -443,8 +413,6 @@ BASE_FEATURE(kPageActionsElevatedToolbar, base::FEATURE_DISABLED_BY_DEFAULT);
 bool IsPageActionsElevatedToolbarEnabled() {
   return base::FeatureList::IsEnabled(kPageActionsElevatedToolbar);
 }
-
-BASE_FEATURE(kByDateHistoryInSidePanel, base::FEATURE_DISABLED_BY_DEFAULT);
 
 BASE_FEATURE(kTabsFromOtherDevicesSidePanel, base::FEATURE_DISABLED_BY_DEFAULT);
 
@@ -543,6 +511,11 @@ bool IsWebUIPerformanceInterventionButtonEnabled() {
 }
 
 bool IsWebUILocationBarEnabled() {
+  // TODO(crbug.com/593046030): Agent toolbar buttons do not support the WebUI
+  // location bar yet.
+  if (base::FeatureList::IsEnabled(features::kAgents)) {
+    return false;
+  }
   return base::FeatureList::IsEnabled(features::kInitialWebUI) &&
          (base::FeatureList::IsEnabled(features::kWebUIToolbar) ||
           base::FeatureList::IsEnabled(features::kWebUILocationBar));
@@ -566,7 +539,7 @@ bool IsWebUIToolbarEnabled() {
 bool IsWebUIToolbarFullyEnabled() {
   // The first block is an optimization, and is not needed for correctness.
   return (base::FeatureList::IsEnabled(features::kWebUIToolbar) &&
-          base::FeatureList::IsEnabled(features::kInitialWebUI)) ||
+          IsWebUILocationBarEnabled()) ||
          (IsWebUIReloadButtonEnabled() && IsWebUISplitTabsButtonEnabled() &&
           IsWebUIHomeButtonEnabled() && IsWebUILocationBarEnabled() &&
           IsWebUIBackForwardButtonEnabled() &&
@@ -647,13 +620,20 @@ BASE_FEATURE(kNonGroupFocus, base::FEATURE_DISABLED_BY_DEFAULT);
 
 BASE_FEATURE_PARAM(int, kNonGroupFocusIphMinTabs, &kNonGroupFocus, 3);
 
-BASE_FEATURE(kOmniboxResizingPrioritization, base::FEATURE_ENABLED_BY_DEFAULT);
+// When enabled, UnloadController dispatches ClosePage() unload events across
+// pending tabs in parallel rather than serially waiting on each IPC.
+// TODO(crbug.com/586491737): Remove the serial path once
+// kParallelUnloadDispatch launches.
+BASE_FEATURE(kParallelUnloadDispatch, base::FEATURE_DISABLED_BY_DEFAULT);
 
-BASE_FEATURE(kToolbarAppMenuLabelResizing, base::FEATURE_ENABLED_BY_DEFAULT);
-
-BASE_FEATURE(kToolbarProfileChipResizing, base::FEATURE_ENABLED_BY_DEFAULT);
-
-BASE_FEATURE(kToolbarGlicButtonResizing, base::FEATURE_ENABLED_BY_DEFAULT);
+// Maximum number of concurrent in-flight ClosePage() unload requests per
+// browser window when kParallelUnloadDispatch is enabled (so batched shutdown
+// across W windows allows up to W * cap in flight). At most one tab per
+// renderer process is in flight regardless of this cap. 0 means unlimited.
+BASE_FEATURE_PARAM(size_t,
+                   kParallelUnloadMaxInFlight,
+                   &kParallelUnloadDispatch,
+                   8);
 
 BASE_FEATURE(kOSCryptAsyncAvailabilityInfoBar,
 #if BUILDFLAG(IS_MAC)

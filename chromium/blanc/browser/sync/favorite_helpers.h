@@ -3,6 +3,7 @@
 #define BLANC_BROWSER_SYNC_FAVORITE_HELPERS_H_
 
 #include <cstddef>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -20,6 +21,21 @@
 #include "third_party/icu/source/common/unicode/ustring.h"
 
 namespace blanc::favorites {
+
+// A folder's children: Chromium 161 hands them out as `const BookmarkNode*`
+// (BookmarkNodeChildrenView), earlier versions (the Android lane's 159) as
+// `std::unique_ptr<BookmarkNode>`. These work with either.
+inline const bookmarks::BookmarkNode* ChildNode(const bookmarks::BookmarkNode* node) { return node; }
+inline const bookmarks::BookmarkNode* ChildNode(const std::unique_ptr<bookmarks::BookmarkNode>& node) {
+  return node.get();
+}
+// A copy of the list, so a loop over it survives moves in the model.
+inline std::vector<const bookmarks::BookmarkNode*> ChildNodes(const bookmarks::BookmarkNode* parent) {
+  std::vector<const bookmarks::BookmarkNode*> nodes;
+  nodes.reserve(parent->children().size());
+  for (size_t i = 0; i < parent->children().size(); ++i) nodes.push_back(ChildNode(parent->children()[i]));
+  return nodes;
+}
 inline constexpr size_t kFolderMaxLength = 100;
 inline bool IsJavaScriptTrimSpace(char16_t c) {
   return (c >= 0x0009 && c <= 0x000d) || c == 0x0020 || c == 0x00a0 ||
@@ -140,11 +156,11 @@ inline const bookmarks::BookmarkNode* FindChildFolder(bookmarks::BookmarkModel* 
   const auto cleaned = CleanSegment(name);
   const auto key = cleaned ? FavoriteFolderKey(*cleaned) : std::nullopt;
   if (!key) return nullptr;
-  for (const auto& child : parent->children()) {
-    if (!child->is_folder() || child.get() == except || model->client()->IsNodeManaged(child.get())) continue;
-    const auto segment = FolderSegment(child.get());
+  for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(parent)) {
+    if (!child->is_folder() || child == except || model->client()->IsNodeManaged(child)) continue;
+    const auto segment = FolderSegment(child);
     const auto child_key = segment ? FavoriteFolderKey(*segment) : std::nullopt;
-    if (child_key && *child_key == *key) return child.get();
+    if (child_key && *child_key == *key) return child;
   }
   return nullptr;
 }
@@ -229,7 +245,7 @@ inline void MergeFolderInto(bookmarks::BookmarkModel* model, const bookmarks::Bo
                             bookmarks::metrics::BookmarkEditSource source =
                                 bookmarks::metrics::BookmarkEditSource::kOther) {
   while (!from->children().empty())
-    model->Move(from->children().front().get(), into, into->children().size());
+    model->Move(blanc::favorites::ChildNode(from->children().front()), into, into->children().size());
   model->Remove(from, source, FROM_HERE);
 }
 
@@ -240,18 +256,18 @@ inline void MergeFolderInto(bookmarks::BookmarkModel* model, const bookmarks::Bo
 inline const bookmarks::BookmarkNode* FolderToNormalize(bookmarks::BookmarkModel* model,
                                                         const bookmarks::BookmarkNode* parent) {
   std::set<std::u16string> names;
-  for (const auto& child : parent->children()) {
-    if (!child->is_folder() || model->client()->IsNodeManaged(child.get())) continue;
+  for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(parent)) {
+    if (!child->is_folder() || model->client()->IsNodeManaged(child)) continue;
     if (child->GetTitle().find(u'\u203a') != std::u16string::npos) {
       const auto stored = StoredFolderPath(base::UTF16ToUTF8(child->GetTitle()));
       // A path too long to store stays as it is; Sync leaves its favorites.
-      if (stored && !stored->empty()) return child.get();
+      if (stored && !stored->empty()) return child;
     }
     // The later of two same-named folders moves into the first.
-    const auto segment = FolderSegment(child.get());
+    const auto segment = FolderSegment(child);
     const auto key = segment ? FavoriteFolderKey(*segment) : std::nullopt;
-    if (key && !names.insert(*key).second) return child.get();
-    if (const auto* inner = FolderToNormalize(model, child.get())) return inner;
+    if (key && !names.insert(*key).second) return child;
+    if (const auto* inner = FolderToNormalize(model, child)) return inner;
   }
   return nullptr;
 }
@@ -267,8 +283,8 @@ inline int NormalizeFavoriteFolders(bookmarks::BookmarkModel* model) {
   // guards against a model that changes underneath.
   for (int step = 0; step < 10000; ++step) {
     const bookmarks::BookmarkNode* folder = nullptr;
-    for (const auto& root : model->root_node()->children()) {
-      folder = FolderToNormalize(model, root.get());
+    for (const bookmarks::BookmarkNode* root : blanc::favorites::ChildNodes(model->root_node())) {
+      folder = FolderToNormalize(model, root);
       if (folder) break;
     }
     if (!folder) break;
@@ -305,8 +321,8 @@ inline std::vector<std::pair<const bookmarks::BookmarkNode*, std::u16string>> Fi
     bookmarks::BookmarkModel* model) {
   std::vector<std::pair<const bookmarks::BookmarkNode*, std::u16string>> roots;
   std::set<std::u16string> taken;
-  for (const auto& child : model->other_node()->children()) {
-    const auto segment = child->is_folder() ? FolderSegment(child.get()) : std::nullopt;
+  for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(model->other_node())) {
+    const auto segment = child->is_folder() ? FolderSegment(child) : std::nullopt;
     if (const auto key = segment ? FavoriteFolderKey(*segment) : std::nullopt) taken.insert(*key);
   }
   for (const bookmarks::BookmarkNode* node :

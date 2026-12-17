@@ -66,6 +66,7 @@
 #include "chrome/browser/signin/signin_util.h"
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/browser/ui/extensions/application_launch.h"
@@ -800,11 +801,16 @@ void StartupBrowserCreator::LaunchBrowser(
     const base::FilePath& cur_dir,
     chrome::startup::IsProcessStartup process_startup,
     chrome::startup::IsFirstRun is_first_run,
-    bool restore_tabbed_browser) {
+    bool restore_tabbed_browser,
+    base::TimeTicks trigger_time) {
   TRACE_EVENT0("ui", "StartupBrowserCreator::LaunchBrowser");
   SCOPED_UMA_HISTOGRAM_TIMER("Startup.StartupBrowserCreator.LaunchBrowser");
 
   CHECK(profile, base::NotFatalUntil::M162);
+  if (GetBrowserWindowCreationStatusForProfile(*profile) ==
+      BrowserWindowInterface::CreationStatus::kErrorShuttingDown) {
+    return;
+  }
 #if BUILDFLAG(IS_WIN)
   CHECK(!command_line.HasSwitch(credential_provider::kGcpwSigninSwitch),
         base::NotFatalUntil::M162);
@@ -843,7 +849,7 @@ void StartupBrowserCreator::LaunchBrowser(
                in_synchronous_profile_launch_
                    ? chrome::startup::IsProcessStartup::kYes
                    : chrome::startup::IsProcessStartup::kNo,
-               restore_tabbed_browser);
+               restore_tabbed_browser, trigger_time);
   }
   in_synchronous_profile_launch_ = false;
 #if BUILDFLAG(IS_LINUX)

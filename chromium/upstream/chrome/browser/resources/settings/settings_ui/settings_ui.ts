@@ -26,7 +26,7 @@ import type {CrLazyRenderLitElement} from 'chrome://resources/cr_elements/cr_laz
 import type {CrToolbarElement} from 'chrome://resources/cr_elements/cr_toolbar/cr_toolbar.js';
 import {FindShortcutMixinLit} from 'chrome://resources/cr_elements/find_shortcut_mixin_lit.js';
 import {assert} from 'chrome://resources/js/assert.js';
-import {listenOnce} from 'chrome://resources/js/util.js';
+import {hasKeyModifiers, listenOnce} from 'chrome://resources/js/util.js';
 import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
@@ -36,6 +36,7 @@ import {loadTimeData} from '../i18n_setup.js';
 import {routes} from '../route.js';
 import type {Route} from '../router.js';
 import {RouteObserverMixinLit, Router} from '../router.js';
+import type {SettingsSearchDropdownElement} from '../search/settings_search_dropdown.js';
 import {SearchMetricsRecorder} from '../search_metrics_recorder.js';
 import type {SearchFinishedDetail, SettingsMainElement} from '../settings_main/settings_main.js';
 import type {SettingsMenuElement} from '../settings_menu/settings_menu.js';
@@ -93,6 +94,9 @@ export class SettingsUiElement extends SettingsUiElementBase {
 
   private activeTimer_: ActiveTimer|null = null;
 
+  // Whether the current navigation comes from selecting a search result.
+  private navigatingToSearchResult_: boolean = false;
+
   private searchMetricsRecorder_: SearchMetricsRecorder =
       new SearchMetricsRecorder();
 
@@ -141,7 +145,8 @@ export class SettingsUiElement extends SettingsUiElementBase {
     this.searchMetricsRecorder_.stop();
   }
 
-  override firstUpdated() {
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties);
     // Lazy-create the drawer the first time it is opened or swiped into view.
     listenOnce(this.$.drawer, 'cr-drawer-opening', () => {
       this.$.drawerMenu.get();
@@ -196,6 +201,17 @@ export class SettingsUiElement extends SettingsUiElementBase {
     // TODO(b:578148222): Support the URL `search` param with the search
     // dropdown. Until then, skip the in-page search when it's enabled.
     if (this.isSettingsSearch2026Enabled_) {
+      // Keep the query after navigating to a search result, so that the user
+      // can refine it. Clear it on any other navigation, including
+      // Back/Forward, which leaves search. Check the field itself, since it
+      // may hold text that hasn't fired 'search-changed' yet. The search field
+      // has no bindable value, so clear it through its API.
+      const navigatingToSearchResult = this.navigatingToSearchResult_;
+      this.navigatingToSearchResult_ = false;
+      const searchField = this.$.toolbar.getSearchField();
+      if (!navigatingToSearchResult && searchField.getValue() !== '') {
+        searchField.setValue('');
+      }
       return;
     }
 
@@ -253,6 +269,55 @@ export class SettingsUiElement extends SettingsUiElementBase {
             new URLSearchParams('search=' + encodeURIComponent(query)) :
             undefined,
         /* removeSearch */ true);
+  }
+
+  private getSearchDropdown_(): SettingsSearchDropdownElement {
+    const dropdown = this.shadowRoot.querySelector('settings-search-dropdown');
+    assert(dropdown);
+    return dropdown;
+  }
+
+  /**
+   * Lets the arrow keys and Enter act on the search dropdown's results while
+   * focus stays in the search input. The input is in the toolbar, outside the
+   * dropdown, so the keys are forwarded from here, and the dropdown keeps
+   * owning the selection. <cr-toolbar> has no key event for its search input,
+   * so this listens on the toolbar and checks that the input has focus.
+   */
+  protected onToolbarKeydown_(e: KeyboardEvent) {
+    if (!this.isSettingsSearch2026Enabled_ || e.isComposing ||
+        hasKeyModifiers(e) ||
+        !this.$.toolbar.getSearchField().isSearchFocused()) {
+      return;
+    }
+
+    let handled = false;
+    switch (e.key) {
+      case 'ArrowDown':
+        handled = this.getSearchDropdown_().selectNext();
+        break;
+      case 'ArrowUp':
+        handled = this.getSearchDropdown_().selectPrevious();
+        break;
+      case 'Enter':
+        handled = this.getSearchDropdown_().navigateToSelected();
+        break;
+      default:
+        return;
+    }
+    if (handled) {
+      // Keep the key from also acting on the search input, e.g. moving the
+      // caret.
+      e.preventDefault();
+    }
+  }
+
+  /**
+   * Handles the 'search-result-selected' event fired from
+   * settings-search-dropdown right before it navigates to a result.
+   */
+  protected onSearchResultSelected_() {
+    this.navigatingToSearchResult_ = true;
   }
 
   /**

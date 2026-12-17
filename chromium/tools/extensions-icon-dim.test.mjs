@@ -142,6 +142,35 @@ test('the button takes the theme\'s colors, as the Island\'s own buttons do', ()
   assert.match(added, /const bool glass = GetWidget\(\) && GetWidget\(\)->parent\(\);/);
 });
 
+test('under a Linux GTK or Qt theme the button keeps Blanc\'s palette, as the Island does', () => {
+  // A new Linux profile starts on Appearance's "Theme: GTK". ThemeService
+  // then installs no Blanc palette (patch 0135 needs no theme supplier), so
+  // the native button drew GNOME's ink beside the Island's themed buttons
+  // (161 VM check, December 17, 2026).
+  const patch = read(PATCH).replace(/^\+/gm, '');
+  assert.match(patch, /BlancColors\(\) const \{[^]*?#endif\n[^]*?IslandSystemThemeColors\(\s+GetWidget\(\), browser_->GetProfile\(\)\)\)\s+return colors;\s+return GetColorProvider\(\);/);
+  const ui = read('blanc/browser/ui/blanc_prototype_ui.cc');
+  const fn = ui.slice(ui.indexOf('const ui::ColorProvider* IslandSystemThemeColors('), ui.indexOf('bool OpenExtensions('));
+  // Linux only, and only when a system theme displaced Blanc's palette.
+  assert.match(fn, /#if BUILDFLAG\(IS_LINUX\)[^]*#else\n {2}return nullptr;\n#endif/);
+  assert.match(fn, /!themes->UsingSystemTheme\(\) \|\|\s+!themes->IsSystemThemeDistinctFromDefaultTheme\(\)/);
+  assert.match(fn, /widget->GetNativeTheme\(\)->GetColorProviderKey\(nullptr\);/);
+  assert.match(fn, /themes->GetBrowserColorScheme\(\);\n {2}if \(scheme != ThemeService::BrowserColorScheme::kSystem\) \{/);
+  // Policy, device, accent and grayscale palettes and accessibility modes
+  // stay Chromium's, as they do without a system theme (patch 0135).
+  for (const call of ['UsingPolicyTheme()', 'UsingDeviceTheme()', '!themes->GetIsBaseline()', 'GetIsGrayscale()', 'IsEnterpriseIsolatedModeProfile()'])
+    assert.ok(fn.includes(call), call);
+  assert.match(fn, /key\.contrast_mode != ui::ColorProviderKey::ContrastMode::kNormal \|\|\s+key\.forced_colors != ui::ColorProviderKey::ForcedColors::kNone/);
+  assert.match(read('patches/0135-blanc-color-mixer.patch'),
+    /!UsingPolicyTheme\(\) && !GetThemeSupplier\(\) && GetIsBaseline\(\) &&\n\+\s+!GetIsGrayscale\(\) && !UsingDeviceTheme\(\)/);
+  // GTK's own mixers and theme supplier come off; Blanc's supplier goes on,
+  // with the private palette for an off-the-record profile.
+  assert.match(fn, /key\.system_theme = ui::SystemTheme::kDefault;\s+key\.custom_theme = nullptr;/);
+  assert.match(fn, /key\.app_controller =\s+blanc::GetColorSupplier\(blanc::GetVisualTheme\(original->GetPrefs\(\)\)\);/);
+  assert.match(fn, /if \(profile->IsOffTheRecord\(\)\) \{[^}]*ColorMode::kDark;[^}]*UserColorSource::kGrayscale;/);
+  assert.match(read('blanc/ui.gni'), /"\/\/blanc:color_mixer_headers",\n\s+"\/\/ui\/native_theme",/);
+});
+
 test('dimmed is the pill\'s disabled ink, the dim color at 45%', () => {
   const patch = read(PATCH);
   const added = (patch.match(/^\+(?!\+\+).*$/gm) || []).join('\n');
@@ -193,4 +222,32 @@ test('the desktop lane applies it after the baseline it builds on', () => {
   assert.ok(patches.includes(PATCH));
   assert.ok(patches.indexOf(PATCH) > patches.indexOf('patches/baseline/0001-foundation-baseline.patch'));
   assert.ok(patches.indexOf(PATCH) > patches.indexOf('patches/0081-blanc-extension-open-popup.patch'));
+});
+
+test('glass changes the Extensions palette without changing the host color scheme', () => {
+  const ui = read('blanc/browser/ui/blanc_prototype_ui.cc');
+  const handler = ui.slice(ui.indexOf('method == "glassSurfaces"'), ui.indexOf('method == "pillBounds"'));
+  assert.match(handler, /const bool dark = args\[2\]\.GetBool\(\);[\s\S]+SetIslandGlassTone\(owner, dark\);[\s\S]+SetSurfaces\([^;]+\bdark, zoom/);
+  const tone = ui.slice(ui.indexOf('void SetIslandGlassTone(Owner* owner, std::optional<bool> dark) {')).split('\n}')[0];
+  assert.match(tone, /GetExtensionsButton\(\)[\s\S]+button->SetBlancGlassTone\(dark\)/);
+  assert.match(ui, /void SendGlassState\(bool enabled\) \{[^}]*if \(!enabled\)[^}]*SetIslandGlassTone\([^;]+std::nullopt\);/);
+  assert.match(ui, /SetIslandGlassTone\(owner, std::nullopt\);\s+owner->glass\.reset\(\);/);
+  // A widget-wide override changes prefers-color-scheme, which makes the
+  // host retract the dark request and immediately ask for it again.
+  const widget = ui.slice(ui.indexOf('class IslandWidget :'), ui.indexOf('class IslandWindow :'));
+  assert.doesNotMatch(tone + widget, /SetColorModeOverride|GetColorProviderKeyForTesting/);
+  assert.match(widget, /auto key = GetColorProviderKey\(\);\s+key.color_mode = ui::ColorProviderKey::ColorMode::kDark;\s+return ui::ColorProviderManager::Get\(\).GetColorProviderFor\(key\);/);
+  const patch = read(PATCH).replace(/^\+/gm, '');
+  assert.match(patch, /SetBlancGlassTone\(std::optional<bool> dark\) \{[^}]*blanc_glass_dark_ == dark[^}]*blanc_glass_dark_ = dark;[^}]*UpdateIcon\(\);\s+UpdateBlancDotColor\(\);/);
+  assert.match(patch, /BlancColors\(\) const \{[^]*?blanc_glass_dark_[^]*?DarkIslandColors\(GetWidget\(\)\)[^]*?return GetColorProvider\(\);/);
+  assert.match(patch, /UpdateBlancDotColor\(\) \{[^}]*BlancColors\(\)[^}]*kColorSysSurface/);
+  assert.match(patch, /GetForegroundColor\(ButtonState state\) const [^]*?colors = BlancColors\(\);/);
+});
+
+test('the dimmed Extensions menu stays actionable on live glass in both modes', () => {
+  const patch = read(PATCH).replace(/^\+/gm, '');
+  const dim = patch.match(/if \(blanc_dimmed_ && blanc_glass_dark_\.has_value\(\)\)\s+return SkColorSetA\(ink, (\d+)\);/);
+  assert.ok(dim, 'live glass needs more contrast than disabled controls');
+  assert.equal(Number(dim[1]), Math.round(.65 * 255));
+  assert.match(patch, /if \(blanc_glass_dark_\.value_or\(false\)\)/);
 });

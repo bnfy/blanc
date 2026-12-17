@@ -45,6 +45,13 @@ unsigned ModifiersOf(NSEventModifierFlags flags) {
          ((flags & NSEventModifierFlagShift) ? s::kShift : 0);
 }
 
+NSEventModifierFlags ModifierFlags(unsigned modifiers) {
+  return ((modifiers & s::kMeta) ? NSEventModifierFlagCommand : 0) |
+         ((modifiers & s::kCtrl) ? NSEventModifierFlagControl : 0) |
+         ((modifiers & s::kAlt) ? NSEventModifierFlagOption : 0) |
+         ((modifiers & s::kShift) ? NSEventModifierFlagShift : 0);
+}
+
 // The key a press names. Arrows by their code; with ⌥ letters and digits by
 // their physical key, since ⌥ changes the character (⌥V is √), as shipping's
 // inputMatchesAccelerator; otherwise the character the layout types, without
@@ -79,6 +86,13 @@ void WatchShortcutKeys(ShortcutRunner run) {
   }];
 }
 
+void SetShortcutKeyEquivalent(NSMenuItem* item, std::string_view id) {
+  const auto* shortcut = s::Find(s::Platform::kMac, id);
+  if (!shortcut) return;
+  item.keyEquivalent = [NSString stringWithUTF8String:shortcut->key];
+  item.keyEquivalentModifierMask = ModifierFlags(shortcut->modifiers);
+}
+
 bool PostShortcutKeyForTesting(gfx::NativeWindow window, std::string_view id) {
   NSWindow* ns_window = window.GetNativeNSWindow();
   const auto* shortcut = s::Find(s::Platform::kMac, id);
@@ -87,10 +101,7 @@ bool PostShortcutKeyForTesting(gfx::NativeWindow window, std::string_view id) {
   for (const auto& key : kKeyCodes)
     if (std::string_view(key.name) == shortcut->key) code = key.code;
   if (code == 0xFFFF) return false;
-  NSEventModifierFlags flags = ((shortcut->modifiers & s::kMeta) ? NSEventModifierFlagCommand : 0) |
-                               ((shortcut->modifiers & s::kCtrl) ? NSEventModifierFlagControl : 0) |
-                               ((shortcut->modifiers & s::kAlt) ? NSEventModifierFlagOption : 0) |
-                               ((shortcut->modifiers & s::kShift) ? NSEventModifierFlagShift : 0);
+  NSEventModifierFlags flags = ModifierFlags(shortcut->modifiers);
   NSString* characters = @"";
   if (code >= 123 && code <= 126) {
     const unichar arrow = code == 123 ? NSLeftArrowFunctionKey : code == 124 ? NSRightArrowFunctionKey

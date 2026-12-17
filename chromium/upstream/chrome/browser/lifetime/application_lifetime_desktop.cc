@@ -25,6 +25,7 @@
 #include "chrome/browser/background/glic/glic_background_mode_manager.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/browser_process_platform_part.h"
+#include "chrome/browser/buildflags.h"
 #include "chrome/browser/download/download_core_service.h"
 #include "chrome/browser/global_features.h"
 #include "chrome/browser/lifetime/application_lifetime.h"
@@ -75,6 +76,10 @@
 #include "chrome/browser/shutdown_watchdog_mac.h"
 #endif  // BUILDFLAG(IS_MAC)
 
+#if BUILDFLAG(ENABLE_PROCESS_SINGLETON) && BUILDFLAG(IS_POSIX)
+#include "chrome/browser/chrome_process_singleton.h"  // nogncheck
+#endif  // BUILDFLAG(ENABLE_PROCESS_SINGLETON) && BUILDFLAG(IS_POSIX)
+
 #if BUILDFLAG(ENABLE_SESSION_SERVICE)
 #include "chrome/browser/sessions/session_data_service.h"
 #include "chrome/browser/sessions/session_data_service_factory.h"
@@ -87,6 +92,11 @@ namespace {
 base::RepeatingCallbackList<void(bool)>& GetClosingAllBrowsersCallbackList() {
   static base::NoDestructor<base::RepeatingCallbackList<void(bool)>>
       callback_list;
+  return *callback_list;
+}
+
+base::OnceCallbackList<void()>& GetSessionEndingCallbackList() {
+  static base::NoDestructor<base::OnceCallbackList<void()>> callback_list;
   return *callback_list;
 }
 
@@ -279,7 +289,8 @@ using IgnoreUnloadHandlers =
     base::StrongAlias<class IgnoreUnloadHandlersTag, bool>;
 
 void AttemptRestartInternal(IgnoreUnloadHandlers ignore_unload_handlers,
-                            RelaunchMode mode) {
+                            RelaunchMode mode,
+                            RestartReason reason) {
   // TODO(beng): Can this use ProfileManager::GetLoadedProfiles instead?
   // TODO(crbug.com/40180622): Unset SaveSessionState if the restart fails.
   ForEachCurrentBrowserWindowInterfaceOrderedByActivation(
@@ -299,10 +310,13 @@ void AttemptRestartInternal(IgnoreUnloadHandlers ignore_unload_handlers,
   SavePreRestartTabWindowCounts();
 #endif
 
+  browser_shutdown::SetPendingRestartReason(reason);
   PrefService* pref_service = g_browser_process->local_state();
   pref_service->SetBoolean(prefs::kWasRestarted, true);
   if (mode == RelaunchMode::kBackground) {
     pref_service->SetBoolean(prefs::kRestartInBackgroundOnShutdown, true);
+  } else {
+    pref_service->ClearPref(prefs::kRestartInBackgroundOnShutdown);
   }
   KeepAliveRegistry::GetInstance()->SetRestarting();
 
@@ -400,17 +414,19 @@ void CloseAllBrowsers() {
   browser_close_manager->StartClosingBrowsers();
 }
 
-void AttemptRestart() {
-  AttemptRestartInternal(IgnoreUnloadHandlers(false), RelaunchMode::kNormal);
+void AttemptRestart(RestartReason reason) {
+  AttemptRestartInternal(IgnoreUnloadHandlers(false), RelaunchMode::kNormal,
+                         reason);
 }
 
-void AttemptRestartWithMode(RelaunchMode mode) {
-  AttemptRestartInternal(IgnoreUnloadHandlers(false), mode);
+void AttemptRestartWithMode(RelaunchMode mode, RestartReason reason) {
+  AttemptRestartInternal(IgnoreUnloadHandlers(false), mode, reason);
 }
 
 #if !BUILDFLAG(IS_CHROMEOS)
-void RelaunchIgnoreUnloadHandlers() {
-  AttemptRestartInternal(IgnoreUnloadHandlers(true), RelaunchMode::kNormal);
+void RelaunchIgnoreUnloadHandlers(RestartReason reason) {
+  AttemptRestartInternal(IgnoreUnloadHandlers(true), RelaunchMode::kNormal,
+                         reason);
 }
 #endif  // !BUILDFLAG(IS_CHROMEOS)
 
@@ -429,6 +445,8 @@ void SaveWindowPlacement(BrowserWindowInterface* browser) {
   }
 }
 
+}  // namespace
+
 // Saves the placement of every browser window. Windows are saved from least to
 // most recently active, so that the most recently active window is the one
 // left in the per-profile placement pref used for new windows.
@@ -445,12 +463,6 @@ void SaveAllWindowPlacements() {
       SaveWindowPlacement(browser.get());
     }
   }
-}
-
-}  // namespace
-
-void SaveAllWindowPlacementsForTesting() {
-  SaveAllWindowPlacements();
 }
 
 void SessionEnding() {
@@ -506,6 +518,7 @@ void SessionEnding() {
 
   browser_shutdown::OnShutdownStarting(
       browser_shutdown::ShutdownType::kEndSession);
+  browser_shutdown::OnSessionEnding();
 
   // In a clean shutdown, browser_shutdown::OnShutdownStarting sets
   // g_shutdown_type, and browser_shutdown::ShutdownPreThreadsStop calls
@@ -522,6 +535,22 @@ void SessionEnding() {
   // Emit the shutdown metric for the end-session case. The process will exit
   // after this point.
   browser_shutdown::RecordShutdownMetrics();
+
+#if BUILDFLAG(ENABLE_PROCESS_SINGLETON) && BUILDFLAG(IS_POSIX)
+  // The normal shutdown path removes the SingletonLock, SingletonSocket and
+  // SingletonCookie links, but it doesn't run here. A stale lock is only
+  // detected as orphaned when the hostname is unchanged, so after a reboot
+  // with a new hostname the profile would appear to be in use by another
+  // computer.
+  if (ChromeProcessSingleton::IsSingletonInstance()) {
+    ChromeProcessSingleton::GetInstance()->Cleanup();
+  }
+#endif
+
+  // Run any final session-ending cleanup callbacks right before terminating
+  // the process, since `TerminateCurrentProcessImmediately()` skips C++
+  // destructors.
+  GetSessionEndingCallbackList().Notify();
 
 #if BUILDFLAG(IS_WIN)
   base::win::SetShouldCrashOnProcessDetach(false);
@@ -559,6 +588,15 @@ base::CallbackListSubscription AddClosingAllBrowsersCallback(
     base::RepeatingCallback<void(bool)> closing_all_browsers_callback) {
   return GetClosingAllBrowsersCallbackList().Add(
       std::move(closing_all_browsers_callback));
+}
+
+base::CallbackListSubscription AddSessionEndingCallback(
+    base::OnceClosure session_ending_callback) {
+  return GetSessionEndingCallbackList().Add(std::move(session_ending_callback));
+}
+
+void NotifySessionEndingCallbacksForTesting() {
+  GetSessionEndingCallbackList().Notify();
 }
 
 void MarkAsCleanShutdown() {

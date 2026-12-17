@@ -42,8 +42,8 @@ int main() { std::string v; std::wstring_convert<std::codecvt_utf8_utf16<char16_
 });
 
 test('the address menu has shipping\'s English labels', () => {
-  const APP = ['check_for_updates', 'private_tab', 'untitled_tab', 'loading_tab'];
-  const en = catalogs(LABELS.filter(([field]) => !field.startsWith('new_') && !APP.includes(field))).find(({code}) => code === 'en').values;
+  const fields = ['undo', 'redo', 'cut', 'copy', 'copy_clean_link', 'paste', 'paste_and_go', 'delete_text', 'select_all'];
+  const en = catalogs(fields.map(field => LABELS.find(([name]) => name === field))).find(({code}) => code === 'en').values;
   assert.deepEqual(en, ['Undo', 'Redo', 'Cut', 'Copy', 'Copy Clean Link', 'Paste', 'Paste and Go', 'Delete', 'Select All']);
 });
 

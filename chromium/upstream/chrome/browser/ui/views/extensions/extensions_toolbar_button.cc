@@ -131,6 +131,11 @@ void ExtensionsToolbarButton::UpdateState(
   CHECK(base::FeatureList::IsEnabled(
       extensions_features::kExtensionsMenuAccessControl));
 
+  if (button_state_ == state) {
+    return;
+  }
+  button_state_ = state;
+
   SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));
   UpdateCachedTooltipText(state);
   GetViewAccessibility().SetName(
@@ -185,6 +190,7 @@ void ExtensionsToolbarButton::ToggleExtensionsMenu() {
   }
   extensions_menu_widget_ = menu->GetWeakPtr();
   extension_menu_observation_.Observe(menu);
+  extensions_toolbar_->OnMenuOpened();
 }
 
 bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {

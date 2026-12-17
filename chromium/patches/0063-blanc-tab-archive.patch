@@ -1,21 +1,21 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index 00e0e21..c10206b 100644
+index be62b99..764e3e8 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -237,6 +237,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
-       settings_api::PrefType::kString;
-   (*s_allowlist)["blanc.webrtc.audio_buffer"] = settings_api::PrefType::kString;
+@@ -263,6 +263,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+       {"blanc.appearance.surface_style", settings_api::PrefType::kString},
+       {"blanc.webrtc.audio_buffer", settings_api::PrefType::kString},
  
-+  (*s_allowlist)["blanc.tabs.archive"] = settings_api::PrefType::kString;
++      {"blanc.tabs.archive", settings_api::PrefType::kString},
 +
-   // Miscellaneous
-   (*s_allowlist)[::embedder_support::kAlternateErrorPagesEnabled] =
-       settings_api::PrefType::kBoolean;
+       // Miscellaneous
+       {::embedder_support::kAlternateErrorPagesEnabled,
+        settings_api::PrefType::kBoolean},
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index d23fdd7..267d02f 100644
+index 4a0f4b3..01121c4 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2205,6 +2205,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2298,6 +2298,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    registry->RegisterStringPref("blanc.vertical_tabs.text_size", "default");
    // Tab Archive's first-run offer (F52 spec D5); F52 itself is S3.
    registry->RegisterStringPref("blanc.tabs.archive", "off");
@@ -25,7 +25,7 @@ index d23fdd7..267d02f 100644
    // The Start Page's weekly blocked counter (shipping's adblock-stats.json).
    registry->RegisterDictionaryPref("blanc.blocking.week_stats");
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index 7411146..e7eaff5 100644
+index b5186c1..911feb2 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -102,6 +102,16 @@ export function getHtml(this: SettingsAppearancePageElement) {
@@ -46,10 +46,10 @@ index 7411146..e7eaff5 100644
          pref-key="blanc.island.hover_open"
          label="$i18n{blancIslandHoverOpen}"
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index a314997..35495a1 100644
+index 1829818..1f83f08 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -155,6 +155,7 @@ export class SettingsAppearancePageElement extends
+@@ -140,6 +140,7 @@ export class SettingsAppearancePageElement extends
        blancIslandAutoHidePref_: {type: Object},
        blancIslandAutoHideStyleOptions_: {type: Array},
        blancIslandSizeOptions_: {type: Array},
@@ -57,7 +57,7 @@ index a314997..35495a1 100644
        // <if expr="is_macosx">
        blancAppIconOptions_: {type: Array},
        // </if>
-@@ -222,6 +223,13 @@ export class SettingsAppearancePageElement extends
+@@ -199,6 +200,13 @@ export class SettingsAppearancePageElement extends
          {value: 'push',
           name: loadTimeData.getString('blancIslandAutoHideStylePush')},
        ];

@@ -25,7 +25,7 @@
 #include "chrome/browser/safe_browsing/extension_telemetry/extension_web_request_reporter_impl.h"
 #include "chrome/browser/signin/google_accounts_private_api_host.h"
 #include "chrome/browser/supervised_user/supervised_user_navigation_observer.h"
-#include "chrome/browser/sync_tab_context/tab_context_decryption_token_tab_helper.h"
+#include "chrome/browser/sync_tab_context/tab_context_decryption_token_binder.h"
 #include "chrome/browser/trusted_vault/trusted_vault_encryption_keys_tab_helper.h"
 #include "chrome/common/buildflags.h"
 #include "chrome/common/chrome_features.h"
@@ -48,11 +48,12 @@
 #include "components/surface_embed/common/features.h"
 #include "components/sync/base/features.h"
 #include "content/public/browser/browser_child_process_host.h"
+#include "content/public/browser/browser_context.h"
 #include "content/public/browser/browser_task_traits.h"
 #include "content/public/browser/browser_thread.h"
 #include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_process_host.h"
-#include "content/public/browser/security_principal.h"
 #include "content/public/browser/service_worker_version_base_info.h"
 #include "content/public/common/buildflags.h"
 #include "extensions/buildflags/buildflags.h"
@@ -78,8 +79,8 @@
 
 #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 #include "chrome/browser/extensions/chrome_extensions_browser_interface_binders.h"
-#include "content/public/browser/site_instance.h"
 #include "extensions/browser/extension_registry.h"
+#include "extensions/browser/extension_util.h"
 #include "extensions/browser/extension_web_contents_observer.h"
 #include "extensions/browser/extensions_browser_client.h"
 #endif
@@ -109,10 +110,8 @@
 #include "chrome/browser/badging/badge_manager.h"
 #include "chrome/browser/indigo/onboarding/indigo_onboarding_dialog.h"
 #include "chrome/browser/password_manager/remote_actor/remote_actor_credential_sharing_impl.h"
-#include "chrome/browser/record_replay/chrome_record_replay_client.h"
 #include "chrome/browser/ui/webui_browser/webui_browser_ui.h"
 #include "chrome/common/indigo/indigo.mojom.h"
-#include "components/record_replay/core/common/record_replay.mojom.h"
 #endif
 
 #if BUILDFLAG(ENABLE_REQUEST_HEADER_INTEGRITY)
@@ -276,8 +275,15 @@ void ChromeContentBrowserClient::BindMediaServiceReceiver(
   }
 
   if (auto r = receiver.As<ukm::mojom::UkmRecorderFactory>()) {
-    metrics::UkmRecorderFactoryImpl::Create(ukm::UkmRecorder::Get(),
-                                            std::move(r));
+    // Do not bind `UkmRecorderFactory` for off-the-record frames.
+    // `MojoCdmHelper` eagerly binds a self-owned `UkmRecorderInterface` that
+    // outlives `RenderFrameHost`, so `~CdmAdapter()` can emit allowlisted
+    // `CDM_ID` UKM events after the last OTR window closes and `UkmService`
+    // re-enables recording.
+    if (!render_frame_host->GetBrowserContext()->IsOffTheRecord()) {
+      metrics::UkmRecorderFactoryImpl::Create(ukm::UkmRecorder::Get(),
+                                              std::move(r));
+    }
     return;
   }
 #endif  // BUILDFLAG(ENABLE_LIBRARY_CDMS)
@@ -304,19 +310,17 @@ void ChromeContentBrowserClient::RegisterBrowserInterfaceBindersForFrame(
   chrome::internal::PopulateChromeWebUIFrameBinders(map, render_frame_host);
 
 #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
-  if (!render_frame_host->GetSiteInstance()->GetSecurityPrincipal().SchemeIs(
-          extensions::kExtensionScheme)) {
+  const extensions::ExtensionId extension_id =
+      extensions::util::GetExtensionIdFromFrame(render_frame_host);
+  if (extension_id.empty()) {
     return;
   }
 
   content::BrowserContext* browser_context =
       render_frame_host->GetProcess()->GetBrowserContext();
-  auto* extension =
-      extensions::ExtensionRegistry::Get(browser_context)
-          ->enabled_extensions()
-          .GetByID(extensions::ExtensionId(render_frame_host->GetSiteInstance()
-                                               ->GetSecurityPrincipal()
-                                               .GetHost()));
+  auto* extension = extensions::ExtensionRegistry::Get(browser_context)
+                        ->enabled_extensions()
+                        .GetByID(extension_id);
   if (!extension)
     return;
   extensions::ExtensionsBrowserClient::Get()
@@ -443,11 +447,6 @@ void ChromeContentBrowserClient::
         &render_frame_host));
   }
 #endif
-#if !BUILDFLAG(IS_ANDROID)
-  associated_registry.AddInterface<record_replay::mojom::RecordReplayDriver>(
-      base::BindRepeating(&ChromeRecordReplayClient::BindRecordReplayDriver,
-                          &render_frame_host));
-#endif
   associated_registry.AddInterface<chrome::mojom::NetworkDiagnostics>(
       base::BindRepeating(
           [](content::RenderFrameHost* render_frame_host,
@@ -518,9 +517,8 @@ void ChromeContentBrowserClient::
         [](content::RenderFrameHost* render_frame_host,
            mojo::PendingAssociatedReceiver<
                chrome::mojom::TabContextDecryptionTokenExtension> receiver) {
-          TabContextDecryptionTokenTabHelper::
-              BindTabContextDecryptionTokenExtension(std::move(receiver),
-                                                     render_frame_host);
+          sync_tab_context::BindTabContextDecryptionTokenExtension(
+              std::move(receiver), render_frame_host);
         },
         &render_frame_host));
   }
@@ -707,8 +705,8 @@ void ChromeContentBrowserClient::BindHostReceiverForRenderer(
 #if BUILDFLAG(ENABLE_SPELLCHECK)
   if (auto host_receiver =
           receiver.As<spellcheck::mojom::SpellCheckInitializationHost>()) {
-    SpellCheckInitializationHostImpl::Create(
-        render_process_host->GetDeprecatedID(), std::move(host_receiver));
+    SpellCheckInitializationHostImpl::Create(render_process_host->GetID(),
+                                             std::move(host_receiver));
     return;
   }
 

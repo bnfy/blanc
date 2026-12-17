@@ -13,6 +13,14 @@
 #include "ui/gfx/geometry/vector2d.h"
 #include "ui/gfx/native_ui_types.h"
 
+namespace ui { class ColorProvider; }
+namespace views { class Widget; }
+
+namespace blanc_prototype {
+// The dark palette of the Island's child widget, or null outside that window.
+const ui::ColorProvider* DarkIslandColors(const views::Widget* widget);
+}
+
 namespace blanc {
 
 // Native Liquid Glass for the Island's own see-through child window. Chromium

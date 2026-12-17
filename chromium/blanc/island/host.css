@@ -33,7 +33,9 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
   transition: background-color 80ms linear;
   pointer-events: none;
 }
-/* The band's copy of the Start Page's wallpaper (host.js paintBackdrop):
+/* The Mac underlay already has the browser band's exact bounds. */
+.glass-band #headerBackdrop { height: 100%; background: transparent; }
+/* The band's copy of the Start Page's wallpaper (band-backdrop.js):
    laid out from the window's corner, clipped to the band. */
 #headerBackdrop { overflow: hidden; }
 #bandBackdrop { position: absolute; left: 0; top: 0; }
@@ -42,7 +44,7 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 @media (prefers-reduced-motion: reduce) { #bandBackdrop > div.fade { transition: none; } }
 /* The launch Sunrise's sky over the band, in step with the page's
    (newtab-prototype.css .launch-sunrise-sky and .launch-sunrise; the same
-   keyframes, so keep them equal). host.js sets the delay from when the page
+   keyframes, so keep them equal). The delay starts when the page
    began it. */
 #bandSunrise {
   position: absolute;
@@ -211,6 +213,10 @@ svg[data-hl] { stroke-linecap: round; stroke-linejoin: round; }
 /* End Hairline weight. */
 
 /* Only these parts of the host document sit in front of Island glass. */
+/* The browser paints the reserved band, wallpaper included, behind the
+   glass. Covering any of its shadow here leaves a seam at the page edge.
+   Keep the sliding strip while the browser hides its own band. */
+:root[data-native-glass="on"]:not([data-strip-hidden]) #headerBackdrop { display: none; }
 :root[data-native-glass="on"] #headerBackdrop { clip-path: var(--glass-band, none); }
 :root[data-native-glass="on"] {
   --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));

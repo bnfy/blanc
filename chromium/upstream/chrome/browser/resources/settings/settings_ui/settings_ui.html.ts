@@ -15,11 +15,13 @@ export function getHtml(this: SettingsUiElement) {
     ?spinner-active="${this.toolbarSpinnerActive_}"
     menu-label="$i18n{menuButtonLabel}"
     @search-changed="${this.onSearchChanged_}" role="banner"
-    ?narrow="${this.narrow_}" @narrow-changed="${this.onToolbarNarrowChanged_}"
-    narrow-threshold="980" ?show-menu="${this.getLeftMenuHidden_()}">
+    @keydown="${this.onToolbarKeydown_}" ?narrow="${this.narrow_}"
+    @narrow-changed="${this.onToolbarNarrowChanged_}" narrow-threshold="980"
+    ?show-menu="${this.getLeftMenuHidden_()}">
 </cr-toolbar>
 ${this.isSettingsSearch2026Enabled_ ? html`
-  <settings-search-dropdown .query="${this.lastSearchQuery_}">
+  <settings-search-dropdown .query="${this.lastSearchQuery_}"
+      @search-result-selected="${this.onSearchResultSelected_}">
   </settings-search-dropdown>
 ` : ''}
 <cr-drawer id="drawer" @close="${this.onMenuClose_}" heading="$i18n{settings}"

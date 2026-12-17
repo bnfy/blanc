@@ -1,11 +1,11 @@
 diff --git a/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc b/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc
-index 480fb76..f355a21 100644
+index 60a5618..55bb298 100644
 --- a/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc
 +++ b/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc
-@@ -273,7 +273,9 @@ void TabLifecycleUnitSource::TabLifecycleUnit::FinishDiscard(
-     LifecycleUnitDiscardReason discard_reason,
-     uint64_t tab_memory_footprint_estimate) {
-   content::WebContents* const old_contents = web_contents();
+@@ -300,7 +300,9 @@ bool TabLifecycleUnitSource::TabLifecycleUnit::FinishDiscard(
+     return false;
+   }
+ 
 -  content::WebContents::CreateParams create_params(tab_strip_model_->profile());
 +  // Blanc permits private contents in a regular window. The replacement and
 +  // copied session-storage namespaces must belong to the original context.
