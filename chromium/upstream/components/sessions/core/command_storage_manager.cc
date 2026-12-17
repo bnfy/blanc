@@ -146,6 +146,11 @@ void OnEncryptedBackendReadFinishedWithPreferEncrypted(
   }
 
   // Fallback to the cleartext backend.
+  // TODO(crbug.com/479420496): After launch, preserve partial commands and the
+  // read-error status from `result` when cleartext fallback has no usable data.
+  // The current behavior is acceptable for launch as this is a rare edge case.
+  // Note that `SessionRestoreWithIncompleteFileTest` will need to be updated
+  // when this behavior is changed.
   if (cleartext_result) {
     if (!IsCommandStorageReadError(cleartext_result->data.status)) {
       std::move(callback).Run(std::move(cleartext_result->data.commands),
@@ -211,7 +216,7 @@ CommandStorageManager::CommandStorageManager(
     // If we don't update encrypted files, then we need to delete the stale
     // directory on the background thread. We need to be sure encryption is
     // fully disabled as we need to know the entire folder is extranious.
-    backend_task_runner->PostNonNestableTask(
+    backend_task_runner_->PostNonNestableTask(
         FROM_HERE,
         base::BindOnce(
             [](const base::FilePath encrypted_session_directory) {

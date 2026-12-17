@@ -30,7 +30,7 @@ function fullReport({runId = '10', result = () => 'pass'} = {}) {
 }
 const applicable = fullReport().scenarios.flatMap(s => s.cases).filter(c => c.result !== 'excluded').map(c => c.id);
 const allTrue = {betaWorkflow: true, installPass: true, installed: true, installedLaunches: true, installedHashesMatch: true,
-  betaIcon: true, prototypeLaunch: true, prototypeFrame: true};
+  betaIcon: true, prototypeLaunch: true, prototypeFrame: true, prototypeRecoveryDialog: true};
 const known = {cases: []};
 const expect = {runIds: {suite: '10'}, prototypeId: PROTO, sourceCommit: SOURCE};
 
@@ -109,10 +109,12 @@ test('a rerun counts only when it is this night\'s and covers exactly the failed
 });
 
 // Codex review of Task 1 (2026-11-21).
-test('every one of the eight checks must be present and true', () => {
+test('every one of the nine checks must be present and true', () => {
   assert.equal(judgeWindowsNight({checks: {betaWorkflow: true}, suite: fullReport(), known, inventory, expect}).status, 'fail');
-  const {prototypeFrame, ...seven} = allTrue;
-  assert.equal(judgeWindowsNight({checks: seven, suite: fullReport(), known, inventory, expect}).status, 'fail');
+  for (const name of Object.keys(allTrue)) {
+    const {[name]: _, ...rest} = allTrue;
+    assert.equal(judgeWindowsNight({checks: rest, suite: fullReport(), known, inventory, expect}).status, 'fail', name);
+  }
 });
 test('a rerun must give results for exactly the requested cases, and both runs need recorded ids', () => {
   const [a, b] = applicable;
@@ -170,7 +172,7 @@ const NIGHT_COMMIT = 'a'.repeat(40);
 const BETA_ZIP = 'beta zip bytes', PROTO_ZIP = 'proto zip bytes';
 function world({hold = null, serverReply = null, betaTree = NIGHT_COMMIT, suiteResult = () => 'pass', rerunResult = () => 'pass',
                 lastPass = null, macMarker = false, runningToken = 'tok', throwAt = null, suiteConclusion = 'success', probe = {status: 0, stdout: 'free\n'},
-                holdReadFails = false, reservationsShow = null, failDispatch = 0, runStatus = () => 'completed', removeFails = () => false} = {}) {
+                holdReadFails = false, reservationsShow = null, failDispatch = 0, runStatus = () => 'completed', removeFails = () => false, recoveryDialog = 'passed'} = {}) {
   const files = new Map(), calls = [], uploads = [];
   const R = '/rec';
   files.set(`${R}/RUNNING/owner`, JSON.stringify({pid: 1, token: runningToken, stamp: '20261122-0400'}));
@@ -253,6 +255,7 @@ function world({hold = null, serverReply = null, betaTree = NIGHT_COMMIT, suiteR
         if (inputs.asset === 'blanc-windows-prototype.zip') {
           files.set(`${dir}/smoke/smoke.json`, JSON.stringify({pass: true}));
           files.set(`${dir}/frame/frame.json`, JSON.stringify({pass: true}));
+          if (inputs.native_checks && recoveryDialog) files.set(`${dir}/native/native-recovery-dialog/result.json`, JSON.stringify({status: recoveryDialog}));
           const subset = inputs.case_list_asset ? JSON.parse(uploadsBody.rerun) : null;
           files.set(`${dir}/f0/baseline.json`, JSON.stringify(report(id, subset ? rerunResult : suiteResult, subset)));
         } else if (inputs.update_expect) files.set(`${dir}/installer-capture/capture.json`, JSON.stringify({iconVerdict: {ok: true}}));
@@ -292,6 +295,21 @@ test('a passing night uploads both zips before dispatching, pins every dispatch,
   assert.equal(w.files.get('/rec/LAST-PASS').trim(), result.stamp);
   assert.ok(w.files.has(`/rec/${result.stamp}/beta.zip`) && w.files.has(`/rec/${result.stamp}/prototype.zip`));
   assert.equal(w.hold(), null, 'the night released its hold');
+  const suites = [...w.runs.values()].filter(i => i.asset === 'blanc-windows-prototype.zip');
+  assert.deepEqual(suites.map(i => i.native_checks), ['native-recovery-dialog.mjs']);
+  assert.equal(result.checks.prototypeRecoveryDialog, true);
+});
+// December 17, 2026: the blocker-recovery dialog had a maximum size below its
+// minimum; GNOME disconnected Blanc over it. Windows checks the same dialog.
+test('a recovery-dialog check that fails, or saves no result, fails the night', () => {
+  for (const recoveryDialog of ['failed', null]) {
+    const w = world({recoveryDialog});
+    const result = go(w);
+    assert.equal(result.status, 'fail');
+    assert.equal(result.reason, 'a release-path check did not pass');
+    assert.equal(result.checks.prototypeRecoveryDialog, false);
+    assert.ok(!w.files.has('/rec/LAST-PASS'));
+  }
 });
 test('a held draft skips the night without touching it', () => {
   const w = world({hold: {kind: 'release', owner: 'x'}});

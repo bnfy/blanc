@@ -21,6 +21,142 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-17 — The Island's Extensions button keeps Blanc's theme under a
+  Linux GTK theme.** A new Linux profile starts on Appearance's "Theme: GTK",
+  and ThemeService then installs no Blanc palette (patch 0135 needs no theme
+  supplier), so the native Extensions button drew GNOME's ink (83,67,62 in
+  every Blanc theme) beside the Island's web buttons. Found in the 161 VM
+  check on Ubuntu 26.04 arm64. `IslandSystemThemeColors()` gives the button
+  and its attention dot Blanc's palette when a GTK or Qt theme displaced it,
+  in the cases patch 0135 would otherwise install it (not for policy, device,
+  accent or grayscale palettes, enterprise-isolated profiles, high contrast or
+  forced colors), with the system's light or dark mode and Blanc's
+  Light/System/Dark choice; off-the-record profiles get the private palette.
+  Linux only. `ui.gni` adds `//blanc:color_mixer_headers` and moves
+  `//ui/native_theme` from the Windows-only deps to the shared ones.
+  Checked on BlancLinuxArm64Prototype (candidate
+  `linux-arm64-8c3fe10f2497f24c`) in the Ubuntu VM by real input: under GTK
+  the button's ink equals Reload's in Champagne light (70,60,42), Sage light
+  (53,66,52) and Sage with GNOME dark (193,208,191), its dimmed ink in a
+  private tab is Sage's (112,126,111), and under Classic it is unchanged
+  (70,60,42). Patch 0124's paths and hunks are unchanged.
+
+- **2026-12-16 — Keyboard Shortcuts in the Island menu on Windows and Linux.**
+  Windows and Linux have no menu bar, so patch 0146 puts shipping's Help →
+  Keyboard Shortcuts submenu in the Island's app menu, directly above
+  About, in Island windows only; nothing else in that menu moves (Chromium's
+  Help submenu, with its Google help-center link, stays off as before). Its
+  17 reference rows use the sheet's primary keys and the six shipping
+  catalogs, stay enabled and just dismiss the menu; Show All Shortcuts…
+  shows Ctrl+/ and runs that key's handler in the window that opened the
+  menu. Mac keeps the menu bar alone. `app-shortcuts-menu.test.mjs` checks
+  the rows, the platform branches and the path to the sheet; the hook
+  `islandMenuShortcuts` lets `native-shortcuts.mjs` open it. The three changed
+  files compile for BlancWinPrototype and BlancLinuxPrototype on the build
+  server (a syntax-only compile against its 161 outputs, 2026-12-17); a full
+  build and `native-shortcuts.mjs` on hosted Windows and Linux follow with the
+  next night. No GN files changed.
+  Patch 0146 (written against 161.0.8219.4) adds 1 new path in 3 hunks.
+  The 137 incremental desktop patches cover 436 text paths in 1136 hunks
+  (469 paths in 1325 hunks with the foundation baseline).
+
+- **2026-12-16 — Help → Keyboard Shortcuts on the Mac.**
+  The submenu above Chromium Help lists Electron's common shortcuts in order
+  and ends the reference list with ⌘1–9. The fork answers 18 of the 19
+  common keys on Mac, leaving out 1Password fill. `menu-strings.mjs` pairs
+  the sheet's Mac keys with the six shipping catalogs. Show All Shortcuts…
+  brings the front Island window forward and uses the same handler as ⌘/.
+  `mac-shortcuts-menu.test.mjs` checks the generated rows against Electron,
+  the menu tags and the path to the sheet. On the Mac Studio's 161
+  Prototype (candidate `macos-a3c767d6c1ace330`, 2026-12-17)
+  `native-shortcuts.mjs` passes with the new `helpMenuItems` and
+  `clickShowAllShortcuts` hooks: one Keyboard Shortcuts submenu above Blanc
+  Prototype Help, 19 enabled rows, Show All Shortcuts… with ⌘/ opening the
+  shortcuts sheet; `native-app-menu-about.mjs` and `native-dock-menu.mjs` pass
+  too. The owner checked it by hand in the MacBook Pro dev build on
+  2026-12-17: the menu works with real clicks in the menu bar.
+
+- **2026-12-15 — Desktop lane to Chromium 161 (plan `docs/superpowers/plans/2026-12-15-desktop-fork-chromium-161.md`, branch `chromium/rebase-161`).**
+  Owner decisions of 2026-12-15: the three desktop betas move to 161 by 2026-12-23, their last
+  milestone move. Stage 1 ran against the 161 branch head (161.0.8212.2, `d4c01893`), a day
+  before the first 161 Chrome Beta: 27 patches conflicted and every desktop patch now applies
+  (`check-patches.py` passes for both lanes; fork unit suite 2088/0/16). Toolchain: clang's
+  package (-2 to -3, same LLVM), Siso and GN; no Rust, macOS SDK, Windows toolchain or sysroot
+  change. Record: `chromium/reports/rebase-161-preflight.md`; ledger row open. The pin moves to
+  the first 161 Beta before the checkouts move. On 2026-12-16 it moved to that Beta,
+  **161.0.8219.4** (`3dacba29`, branch 8219): six patches conflicted, 0017 and 0137 were fixed
+  for 161 renames, the same approved clang package, checks pass (unit suite 2149/0/16).
+  Stage 2 (2026-12-16 to 17): the Mac Studio and the build server moved and built all eight
+  desktop outputs through the guard, after six fixes building found (Settings indexes, V8
+  `Data()`, bookmark children, 161's interface changes, window creation sources the new
+  `InitialWebUIWindowMetricsManager` CHECK needs, and the Linux beta's restart reason; listed in
+  the preflight report). Mac suite on `fc45b02a9`: 577 passed and the 12 earlier failures passed
+  on rerun. Merged into `chromium/next` on 2026-12-17; hosted Windows and Linux suites, then nights.
+
+- **2026-12-16 — Settings rows no longer hover in the page color.**
+  The owner saw a hovered row in a Settings card turn the page color, like a
+  hole in the card: patch 0139 mapped `--cr-hover-background-color` to the
+  palette's accentDim, which is nearly the page color in every theme
+  (Champagne light: `#F6EFE0` on a `#F5EFE1` page). It is now halfway from
+  the card to the page, as the Island's own `--row-hover` is (Champagne:
+  about `#FAF7F0` light, `#1A150C` dark). Chromium's actionable rows read
+  that one variable. 0139 keeps its paths and hunks. Checked by patch
+  reconstruction and `settings-hover.test.mjs`; not yet built, because the
+  Studio and the build server are moving to Chromium 161.
+
+- **2026-12-16 — Settings keeps its flat sheet under Mac glass (owner decision).**
+  After trying it on the MacBook Pro, the owner turned down Settings' tabs
+  and Close floating on glass above the card (`5c23dd174`, their option 1
+  earlier that day): "We should keep the same flat design we use when liquid
+  glass is off". That commit is reverted, so the sheet is the same with glass
+  on and off, and `island-glass-mac.test.mjs` fails if a glass-only rule
+  restyles it again.
+
+- **2026-12-16 — The open Island's shadow continues over the Start Page band (Mac glass).**
+  On the Start Page the host drew its copy of the wallpaper in front of the
+  native glass, cut only 1.5pt around it, so AppKit's shadow stopped at the
+  strip and the bare rim read as a harder border in dark mode (owner's
+  report from the MacBook Pro). The browser now paints that slice of the
+  wallpaper behind the glass, in one inert, reusable WebView per window
+  (`chrome://blanc-prototype/glass-band.html`), made only for a Start Page
+  with an image or the launch Sunrise while glass is on; plain colors use the
+  existing solid band (`fba307329`). On the Mac Studio (1x) the shadow's
+  alpha matched above and below the strip's edge at all 30 distances
+  checked, on plain, gradient and photo wallpapers. The owner confirmed on
+  the MacBook Pro (macOS 27.4, 2x) on December 16 that a dev build of
+  `51e9f697c` with glass on resolved the visual glass issues; the MacBook Neo,
+  where the smudged edges were seen, is still unchecked.
+
+- **2026-12-16 — Address contrast on Mac Liquid Glass.**
+  The Island uses relative luminance to choose the glass tone. It shades
+  bright dark glass inside the pill and open panel, keeping the surrounding
+  band and native rim clear. On the 1x Studio with light Champagne, the
+  address went from 3.29:1 to 7.76:1 on #808080 and from 3.69:1 to 7.44:1
+  on #6b7280. White, #111318 and #f5efe1 kept their capsule colors. The
+  New tab shortcut on glass also gets stronger ink. The shade estimates
+  AppKit's lift from flat pages. Liquid Glass remains off by default.
+
+- **2026-12-16 — The Extensions button follows the Island's glass tone.**
+  The button and attention dot use the child widget's theme with a dark
+  color mode on dark glass. The WebUI keeps its own appearance. On the Mac
+  Studio at 1x over #111318, the puzzle piece went from 1.18:1 to 8.12:1
+  at rest, with 7.68:1 on hover and 5.86:1 dimmed. Patch 0124 still has
+  3 paths and 17 hunks. Liquid Glass remains off by default.
+
+- **2026-12-16 — Liquid Glass fixes for the open Island and Settings (glass still off by default).**
+  The cool gray at the top of the open Island came from AppKit's Regular
+  glass sampling colors outside the browser window, even over the opaque
+  band; a solid band layer under that glass, faded out below the strip,
+  keeps them out (`459a3f9e7`, `d58a00c36`). The smudged side edges in the
+  top third came from the WebUI band covering the native glass rim; under
+  native glass the band is transparent and the glass clip leaves 1.5px for
+  the rim (`bcc979bce`). Settings' tabs and Close float on glass above the
+  card, the owner's option 1 (`5c23dd174`). Checked on the Mac Studio
+  (macOS 27.3, 1x) by pixels; not yet on the MacBook Neo (A18 Pro, 2x),
+  where the owner saw the edges. That run also found low contrast for the
+  Extensions icon on a dark capsule (1.18:1) and the address text on
+  mid-gray pages (3.29:1, 3.69:1).
+
 - **2026-12-16 — Liquid Glass off by default again (owner decision).**
   The owner turned the Island's native glass back off for beta.23: "it's not
   ready yet". `kBlancMacLiquidGlass` is `FEATURE_DISABLED_BY_DEFAULT` again

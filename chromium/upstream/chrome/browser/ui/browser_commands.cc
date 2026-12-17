@@ -107,8 +107,6 @@
 #include "chrome/browser/ui/qrcode_generator/qrcode_generator_bubble_controller.h"
 #include "chrome/browser/ui/scoped_tabbed_browser_displayer.h"
 #include "chrome/browser/ui/send_tab_to_self/send_tab_to_self_bubble.h"
-#include "chrome/browser/ui/sharing_hub/screenshot/screenshot_captured_bubble_controller.h"
-#include "chrome/browser/ui/sharing_hub/sharing_hub_bubble_controller.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_key.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
@@ -223,6 +221,7 @@
 #include "ui/base/models/list_selection_model.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
+#include "ui/base/scoped_time.h"
 #include "ui/events/keycodes/keyboard_codes.h"
 #include "ui/views/focus/focus_manager.h"
 #include "ui/views/views_features.h"
@@ -243,7 +242,6 @@
 
 #if BUILDFLAG(ENABLE_PDF)
 #include "chrome/browser/pdf/pdf_extension_util.h"
-#include "pdf/pdf_features.h"
 #endif
 
 #if BUILDFLAG(ENABLE_PRINTING)
@@ -585,7 +583,8 @@ BrowserWindowInterface* CreateNewBrowser(BrowserWindowInterface* browser,
                                          bool user_gesture) {
   return waap::CreateBrowserWindowAndRecordCreationSource(
       BrowserWindowCreateParams(browser->GetProfile(), user_gesture),
-      waap::NewWindowCreationSource::kMoveTabsToNewWindow);
+      waap::NewWindowCreationSource::kMoveTabsToNewWindow,
+      ui::ScopedTime::GetCurrent(ui::kInputEventTime));
 }
 
 tabs::TabInterface* GetMruTab(BrowserWindowInterface* browser) {
@@ -789,9 +788,11 @@ void ReloadInternal(BrowserWindowInterface* browser,
     // a defensive copy into a more stable form before we begin. We take
     // WebContents* so we can follow the tabs as they shift within the same
     // tabstrip (e.g. if `disposition` is NEW_BACKGROUND_TAB).
-    for (tabs::TabInterface* t :
+    for (tabs::TabHandle handle :
          tab_strip_model->selection_model().selected_tabs()) {
-      tabs_to_reload.push_back(t);
+      if (tabs::TabInterface* t = handle.Get()) {
+        tabs_to_reload.push_back(t);
+      }
     }
   } else {
     CHECK(active_tab);
@@ -1323,6 +1324,7 @@ base::WeakPtr<content::NavigationHandle> OpenCurrentURL(
   params.url_typed_with_http_scheme =
       location_bar->navigation_params().url_typed_with_http_scheme;
   params.extra_headers = location_bar->navigation_params().extra_headers;
+  params.remove_extra_headers_on_cross_origin_redirect = true;
   auto result = Navigate(&params);
 
 #if BUILDFLAG(ENABLE_EXTENSIONS)
@@ -1556,8 +1558,9 @@ void CloseTab(BrowserWindowInterface* browser) {
   const auto& selected_tabs =
       browser->GetTabStripModel()->selection_model().selected_tabs();
   bool all_selected_tabs_pinned = !selected_tabs.empty();
-  for (const tabs::TabInterface* tab : selected_tabs) {
-    if (!tab->IsPinned()) {
+  for (tabs::TabHandle handle : selected_tabs) {
+    const tabs::TabInterface* tab = handle.Get();
+    if (!tab || !tab->IsPinned()) {
       all_selected_tabs_pinned = false;
       break;
     }
@@ -2004,10 +2007,6 @@ bool GroupAllUngroupedTabs(BrowserWindowInterface* browser) {
 }
 
 void AddNewTabToRecentGroup(BrowserWindowInterface* browser) {
-  if (!base::FeatureList::IsEnabled(features::kNewTabButtonContextMenu)) {
-    return;
-  }
-
   TabStripModel* tab_strip_model = browser->GetTabStripModel();
 
   if (!tab_strip_model->SupportsTabGroups()) {
@@ -2168,8 +2167,7 @@ void BookmarkCurrentTabInFolder(BrowserWindowInterface* browser,
   if (!BookmarkCurrentTabHelper(browser, model, &url, &title)) {
     return;
   }
-  const bookmarks::BookmarkNode* parent =
-      bookmarks::GetBookmarkNodeByID(model, folder_id);
+  const bookmarks::BookmarkNode* parent = model->GetNodeById(folder_id);
   if (parent) {
     bool was_bookmarked_by_user = bookmarks::IsBookmarkedByUser(model, url);
     model->AddNewURL(parent, 0, title, url);
@@ -2447,23 +2445,6 @@ void GenerateQRCode(BrowserWindowInterface* browser) {
   controller->ShowBubble(entry->GetURL());
 }
 
-void SharingHub(BrowserWindowInterface* browser) {
-  WebContents* web_contents =
-      browser->GetTabStripModel()->GetActiveWebContents();
-  sharing_hub::SharingHubBubbleController* controller =
-      sharing_hub::SharingHubBubbleController::CreateOrGetFromWebContents(
-          web_contents);
-  controller->ShowBubble(share::ShareAttempt(web_contents));
-}
-
-void ScreenshotCapture(BrowserWindowInterface* browser) {
-  WebContents* web_contents =
-      browser->GetTabStripModel()->GetActiveWebContents();
-  sharing_hub::ScreenshotCapturedBubbleController* controller =
-      sharing_hub::ScreenshotCapturedBubbleController::Get(web_contents);
-  controller->Capture(browser);
-}
-
 void ShowTtcMenuItem(BrowserWindowInterface* browser) {
   if (ttc::EntrypointController* controller =
           ttc::EntrypointController::From(browser)) {
@@ -2480,8 +2461,7 @@ void SavePage(BrowserWindowInterface* browser) {
     base::RecordAction(UserMetricsAction("PDF.SavePage"));
 #if BUILDFLAG(ENABLE_PDF)
     // The PDF viewer may handle the event by itself.
-    if (chrome_pdf::features::IsOopifPdfEnabled() &&
-        pdf_extension_util::MaybeDispatchSaveEvent(
+    if (pdf_extension_util::MaybeDispatchSaveEvent(
             current_tab->GetPrimaryMainFrame())) {
       return;
     }
@@ -2713,9 +2693,19 @@ void CloseFind(BrowserWindowInterface* browser) {
       find_in_page::SelectionAction::kKeep, find_in_page::ResultAction::kKeep);
 }
 
+content::WebContents* GetZoomTargetWebContents(
+    BrowserWindowInterface* browser) {
+  if (SidePanelUI* const side_panel_ui = SidePanelUI::From(browser)) {
+    if (content::WebContents* const side_panel_contents =
+            side_panel_ui->GetFocusedZoomableContents()) {
+      return side_panel_contents;
+    }
+  }
+  return browser->GetTabStripModel()->GetActiveWebContents();
+}
+
 void Zoom(BrowserWindowInterface* browser, content::PageZoom zoom) {
-  zoom::PageZoom::Zoom(browser->GetTabStripModel()->GetActiveWebContents(),
-                       zoom);
+  zoom::PageZoom::Zoom(GetZoomTargetWebContents(browser), zoom);
 }
 
 namespace {
@@ -2918,7 +2908,7 @@ void MaybeUpdateChrome(BrowserWindowInterface* browser) {
                               /*auto_update_enabled=*/false);
   } else {
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
-    chrome::AttemptRelaunch();
+    chrome::AttemptRelaunch(chrome::RestartReason::kMenuRelaunch);
 #else
     base::RecordAction(UserMetricsAction("UpdateChrome"));
     BrowserWindow::FromBrowser(browser)->ShowUpdateChromeDialog();

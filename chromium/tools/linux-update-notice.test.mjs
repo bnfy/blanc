@@ -219,13 +219,13 @@ test('the native Linux beta receiver checks the calling pill, activation and liv
   const guarded = [...cc.matchAll(/^#if BUILDFLAG\(IS_LINUX\) && BUILDFLAG\(BLANC_BETA_CHANNEL\)\n([\s\S]*?)^#endif/gm)]
     .map(match => match[1]).join('\n');
   assert.ok(guarded.includes('OnUpgradeRecommended() override'));
-  assert.ok(guarded.includes('chrome::AttemptRestart()'));
-  assert.equal(cc.split('chrome::AttemptRestart()').length, 2);
+  assert.ok(guarded.includes('chrome::AttemptRestart(chrome::RestartReason::kMenuRelaunch)'));
+  assert.equal(cc.split('chrome::AttemptRestart(chrome::RestartReason::kMenuRelaunch)').length, 2);
   assert.match(guarded, /GetRenderFrameHost\(\)[\s\S]{0,100}GetPrimaryMainFrame\(\)/);
   assert.ok(guarded.includes('OnUpdate(const BuildState*'));
   assert.ok(guarded.includes('BuildState::UpdateType::kNormalUpdate'));
   assert.ok(guarded.includes('version_info::GetVersion()'));
-  const action = guarded.match(/class RestartToUpdateGate[^]*?chrome::AttemptRestart\(\);/)?.[0];
+  const action = guarded.match(/class RestartToUpdateGate[^]*?chrome::AttemptRestart\(chrome::RestartReason::kMenuRelaunch\);/)?.[0];
   assert.ok(action, 'the browser must authorize the frame that initiated the command');
   assert.ok(guarded.includes('base::Value("update-refused")'));
   for (const check of ['GetInitiatorFrameToken()', 'GetFrameToken()', 'GetFrameTreeNodeId()', 'HasUserGesture()',

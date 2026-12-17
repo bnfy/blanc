@@ -163,7 +163,7 @@ test('Settings, the pref and the Island share one tab icons setting', () => {
   const patch = read('patches/0144-blanc-island-tab-indicators.patch');
   const native = read('blanc/browser/ui/blanc_prototype_ui.cc');
   assert.match(patch, /RegisterIntegerPref\("blanc\.island\.tab_indicators", 8\)/);
-  assert.match(patch, /"blanc\.island\.tab_indicators"\] =\n\+\s+settings_api::PrefType::kNumber/);
+  assert.match(patch, /\+\s+\{"blanc\.island\.tab_indicators", settings_api::PrefType::kNumber\},/);
   assert.match(patch, /pref-key="blanc\.island\.tab_indicators"/);
   assert.match(patch, /\[1, 2, 3, 4, 5, 6, 7, 8\]/);
   assert.match(native, /\.Set\("islandTabIndicators", IslandTabIndicators\(browser->GetProfile\(\)\)\)/);

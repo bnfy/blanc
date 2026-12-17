@@ -96,13 +96,13 @@ index 116ed69..81442c6 100644
    display: inline-block;
  }
 diff --git a/chrome/browser/resources/settings/people_page/people_page.html.ts b/chrome/browser/resources/settings/people_page/people_page.html.ts
-index 85e93a6..550893e 100644
+index ac11f43..fd3f34b 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.html.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.html.ts
-@@ -35,7 +35,8 @@ export function getHtml(this: SettingsPeoplePageElement) {
-           <div class="flex cr-row-gap cr-padded-text text-elide">
-             <span id="profile-name">${this.profileName_}</span>
-           </div>
+@@ -43,7 +43,8 @@ export function getHtml(this: SettingsPeoplePageElement) {
+                even when replaceManageProfileWithDialog opens a dialog, as
+                this page is being replaced by Settings Home
+                (kSettingsRefresh2026). -->
 -          <cr-icon-button class="subpage-arrow" aria-label="$i18n{editPerson}"
 +          <cr-icon-button class="subpage-arrow" iron-icon="cr:chevron-right"
 +              aria-label="$i18n{editPerson}"
@@ -110,10 +110,10 @@ index 85e93a6..550893e 100644
                aria-roledescription="$i18n{subpageArrowRoleDescription}">
            </cr-icon-button>
 diff --git a/chrome/browser/resources/settings/settings_shared_lit.css b/chrome/browser/resources/settings/settings_shared_lit.css
-index c17c8be..bd7265e 100644
+index e3fa333..fded584 100644
 --- a/chrome/browser/resources/settings/settings_shared_lit.css
 +++ b/chrome/browser/resources/settings/settings_shared_lit.css
-@@ -559,3 +559,11 @@ cr-button:active {
+@@ -557,3 +557,11 @@ cr-button:active {
    min-height: 0;
    padding-block-end: 14px;
  }

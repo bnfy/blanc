@@ -93,7 +93,7 @@ test('the dark viewer palette is Obsidian and the profile\'s theme in both appea
   const handler = patched['pdf_viewer.ts'].match(/override handleStrings\(strings: LoadTimeDataRaw\) \{([\s\S]+?)\n  \}/)[1];
   assert.match(handler, /root\.dataset\['visualTheme'\] = loadTimeData\.getString\('blancVisualTheme'\);/);
   assert.match(handler, /root\.dataset\['blancPrivate'\] =\s*String\(loadTimeData\.getBoolean\('blancPrivate'\)\);/);
-  assert.match(handler, /this\.pluginController_\.setBackgroundColor\(this\.getBackgroundColor\(\)\);/);
+  assert.match(handler, /this\.pluginController\.setBackgroundColor\(this\.getBackgroundColor\(\)\);/);
   const browser = read('patches/0143-blanc-page-visual-theme.patch');
   assert.match(browser, /\+  dict\.Set\("blancVisualTheme", blanc::PageVisualThemeId\(profile->GetPrefs\(\)\)\);/);
   assert.match(browser, /\+  dict\.Set\("blancPrivate", context->IsOffTheRecord\(\)\);/);

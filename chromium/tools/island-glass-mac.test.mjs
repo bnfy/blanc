@@ -166,12 +166,12 @@ test('only floating faces lose fill and blur, with opaque surfaces for Reduce Tr
 
 // Run the actual host controller. A display turn runs parent rAF, then any
 // child script writes, then the single layout delivery for observed boxes.
-function harness() {
+function harness({startPage = false} = {}) {
   const callbacks = new Map(), messages = [];
   let id = 0, sizes, changes, color = '#221C11';
   const node = (x = 0, y = 0, width = 400, height = 44, radius = 999) => ({
     x, y, width, height, radius, dataset: {}, attributes: new Set(), events: new Map(), visible: true,
-    style: {setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; }},
+    style: {getPropertyValue(k) { return this[k] ?? ''; }, setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; }},
     addEventListener(k, v) { this.events.set(k, v); },
     removeEventListener(k) { this.events.delete(k); },
     toggleAttribute(k, v) { if (v) this.attributes.add(k); else this.attributes.delete(k); },
@@ -196,8 +196,10 @@ function harness() {
   for (const n of [panel, shield, spaces, switcher, extensionsPanel, floatPill]) n.visible = false;
   const excluded = {verticalTabsRail: node(), settingsSheet: node(), sheet: node(), newtab: node()};
   const context = {
-    hostRoot, strip, floatPill, overlay, darkScheme: node(), devicePixelRatio: 2, innerWidth: 1000,
-    document: {getElementById: key => ({headerBackdrop, extensionsPanel, ...excluded})[key]},
+    hostRoot, strip, floatPill, overlay, settingsSheet: excluded.settingsSheet, bandColorSent: '', bandShade: 0,
+    backdropColor: '', paintBackdrop() {},
+    darkScheme: node(), devicePixelRatio: 2, innerWidth: 1000,
+    document: {documentElement: hostRoot, getElementById: key => ({headerBackdrop, extensionsPanel, ...excluded})[key]},
     stripH: () => 68, getComputedStyle: () => ({getPropertyValue: () => color}),
     DOMMatrixReadOnly: class { constructor(scale) { this.a = +scale; } },
     requestAnimationFrame(fn) { callbacks.set(++id, fn); return id; },
@@ -214,10 +216,17 @@ function harness() {
       disconnect() { changes = null; }
     },
     async request(name, args) {
+      if (name === 'bandColor') return;
       assert.equal(name, 'glassSurfaces');
       messages.push(JSON.parse(JSON.stringify(args)));
     },
   };
+  if (startPage) {
+    context.snapshot = {activeTabId: '1', tabs: [{id: '1', url: 'blanc://newtab/'}]};
+    context.window = {BlancBandBackdrop: {paint(spec) { headerBackdrop.wallpaper = spec; }}};
+  }
+  const start = startPage ? '  const backdrops = new Map();' : '  function syncBandColor()';
+  vm.runInNewContext(host.slice(host.indexOf(start), host.indexOf('  let splitHeaderKey')), context);
   vm.runInNewContext(host.slice(host.indexOf('  let stopGlass;'), host.indexOf('  window.blancPrototypeEvent =')), context);
   function turn(write) {
     const jobs = [...callbacks.values()];
@@ -229,6 +238,7 @@ function harness() {
   const dirty = () => changes?.([{attributeName: 'style'}]);
   return {...context, panel, pill, shield, spaces, switcher, chrome, floating, extensionsPanel,
     headerBackdrop, excluded, callbacks, messages, turn, dirty, tint: v => { color = v; dirty(); },
+    band: value => { hostRoot.style.setProperty('--page-bg', value); context.syncBandColor(); dirty(); },
     last: () => messages.at(-1)[0]};
 }
 
@@ -241,7 +251,7 @@ test('off stays silent, late frames inherit the opt-in and a live disable cancel
   h.turn();
   assert.deepEqual(h.last(), [{x: 52.5, y: 13, width: 400, height: 44, radius: 22}]);
   assert.equal(h.messages[0][1], 0x221c11);
-  assert.match(h.headerBackdrop.style['--glass-band'], /M74.5 13H430.5A22 22/);
+  assert.match(h.headerBackdrop.style['--glass-band'], /M74.5 11.5H430.5A23.5 23.5/);
   for (const n of [h.hostRoot, h.overlay.contentDocument.documentElement, h.pill, h.floating])
     assert.equal(n.dataset.nativeGlass, 'on');
   for (const n of [h.strip.contentDocument.documentElement, ...Object.values(h.excluded)])
@@ -269,6 +279,120 @@ test('off stays silent, late frames inherit the opt-in and a live disable cancel
   h.turn();
   assert.equal(h.messages.length, 3);
   assert.ok(!h.pill.hasAttribute('data-glass-solid'));
+});
+
+test('the band clears the native rim on both sides of the open panel', () => {
+  // AppKit paints outside the box. At 1x the edge is in columns 329
+  // and 950, just outside [330, 950). A box-sized cut loses both.
+  const h = harness();
+  Object.assign(h.panel, {visible: true, x: 305, y: 3, width: 620, height: 139.625, radius: 26});
+  h.setNativeGlass(true);
+  h.turn();
+  assert.deepEqual(h.last(), [{x: 330, y: 12, width: 620, height: 139.625, radius: 26}]);
+  const clip = h.headerBackdrop.style['--glass-band'];
+  assert.match(clip, /M356 10\.5H924A27\.5 27\.5 0 0 1 951\.5 38/);
+  assert.match(clip, /V38A27\.5 27\.5 0 0 1 356 10\.5Z/);
+  assert.ok(clip.includes('328.5 125.625V38'));
+  // The sliding strip keeps its cutouts when the browser hides its band.
+  assert.match(hostCss, /:root\[data-native-glass="on"\] #headerBackdrop \{ clip-path: var\(--glass-band, none\);/);
+  assert.match(host, /toggleAttribute\('data-strip-hidden', state\?\.stripHidden === true\)/);
+});
+
+test('the Start Page paints its wallpaper behind both glass surfaces, without clipping the shadow', () => {
+  // An opening wide enough for the rim still cut the shadow at row 68.
+  // Widening it showed the solid base instead of the photo. No part of
+  // the reserved strip may paint in front of the native glass.
+  const h = harness({startPage: true});
+  const wallpaper = {layers: [{color: 'rgb(18, 14, 8)', image: 'url("chrome://blanc-prototype/pages/start-page-sunrise.jpg")'}]};
+  h.pageBackdrop(1, wallpaper);
+  assert.equal(h.headerBackdrop.wallpaper, wallpaper, 'solid mode');
+  h.setNativeGlass(true);
+  h.turn();
+  assert.ok(h.hostRoot.hasAttribute('data-band-backdrop'), 'the strip stays clear');
+  assert.equal(h.headerBackdrop.wallpaper, null, 'no copy over the closed pill');
+  assert.equal(h.last()[0].width, 400, 'closed pill');
+  Object.assign(h.panel, {visible: true, width: 620, height: 139.625, radius: 26});
+  h.dirty(); h.turn();
+  assert.equal(h.last()[0].width, 620, 'open panel');
+  assert.equal(h.last()[0].bandRGB, 0x120e08, 'keep the isolated material at the top');
+  const photo = {layers: [{color: 'rgb(18, 14, 8)'}, {image: 'url("blanc-wallpaper:photo")'}]};
+  h.pageBackdrop(1, photo);
+  assert.equal(h.headerBackdrop.wallpaper, null, 'no copy over the panel on a photo change');
+  h.hostRoot.toggleAttribute('data-strip-hidden', true);
+  h.paintBackdrop();
+  assert.equal(h.headerBackdrop.wallpaper, photo, 'the sliding strip still paints');
+  h.hostRoot.toggleAttribute('data-strip-hidden', false);
+  h.setNativeGlass(false);
+  assert.equal(h.headerBackdrop.wallpaper, photo, 'a live disable restores the current photo');
+  h.pageBackdrop(1, null);
+  assert.ok(!h.headerBackdrop.wallpaper && !h.hostRoot.hasAttribute('data-band-backdrop'));
+  const hidden = hostCss.match(/:root\[data-native-glass="on"\]:not\(\[data-strip-hidden\]\) #headerBackdrop\s*\{([^}]*)\}/);
+  assert.ok(hidden && /display: none/.test(hidden[1]), 'the whole wallpaper copy must leave the foreground');
+  // The browser underlay must never take clicks or keyboard focus.
+  const layout = ui.slice(ui.indexOf('void LayoutIsland(views::View* parent, int top) {'));
+  assert.match(layout, /band->AddChildView\(std::make_unique<GlassBandWallpaper>/);
+  assert.match(layout, /GetActiveWebContents\(\)[^]*?GetPrimaryPage\(\)\.GetUserData/);
+  const view = ui.match(/class GlassBandWallpaper[^]*?\n};/)?.[0] ?? '';
+  assert.match(view, /SetCanProcessEventsWithinSubtree\(false\)/);
+  assert.match(view, /FocusBehavior::NEVER/);
+  assert.match(view, /DocumentOnLoadCompletedInPrimaryMainFrame/);
+  for (const file of ['host.html', 'glass-band.html'])
+    assert.match(read('island/' + file), /<script src="band-backdrop\.js" defer><\/script>/);
+});
+
+test('a wallpaper behind the pill must not replace the base used for its ink contrast', () => {
+  const h = harness({startPage: true});
+  h.pageBackdrop(1, {layers: [{color: 'rgb(18, 14, 8)', image: 'url("chrome://blanc-prototype/pages/start-page-night.jpg")'}]});
+  h.setNativeGlass(true);
+  h.turn();
+  assert.equal(h.last()[0].bandRGB, 0x120e08);
+  assert.equal(h.last()[0].bandDepth, h.pill.height);
+  assert.equal(h.last()[0].bandPill, true);
+  h.panel.visible = true;
+  h.dirty(); h.turn();
+  assert.equal(h.last()[0].bandPill, undefined, 'restore the panel fade on reuse');
+  h.panel.visible = false;
+  h.pageBackdrop(1, null);
+  h.dirty(); h.turn();
+  assert.equal(h.last()[0].bandDepth, undefined, 'ordinary pages keep live pill glass');
+  assert.match(native, /_band\.layer\.mask = pill \? nil : _fade/);
+});
+
+test('on ordinary pages only the open panel over a reserved band isolates its top from outside the window', () => {
+  const h = harness();
+  h.setNativeGlass(true);
+  h.band('#f5efe1');
+  h.turn();
+  assert.equal(h.last()[0].bandDepth, undefined, 'closed pill');
+  Object.assign(h.panel, {visible: true, height: 139.625});
+  h.dirty(); h.turn();
+  assert.equal(h.last()[0].bandDepth, 68 - 12);
+  assert.equal(h.last()[0].bandRGB, 0xf5efe1);
+  h.band('#111318'); h.turn();
+  assert.equal(h.last()[0].bandRGB, 0x111318);
+  h.panel.height = 44;
+  h.dirty(); h.turn();
+  assert.equal(h.last()[0].bandDepth, 44, 'no taller than the morph');
+  for (const attr of ['data-strip-covered', 'data-strip-hidden']) {
+    h.hostRoot.toggleAttribute(attr, true);
+    h.dirty(); h.turn();
+    assert.equal(h.last()[0].bandDepth, undefined, attr);
+    h.hostRoot.toggleAttribute(attr, false);
+    h.dirty(); h.turn();
+  }
+  h.panel.visible = false;
+  h.shield.visible = true;
+  h.dirty(); h.turn();
+  assert.ok(h.last().every(box => !('bandRGB' in box)));
+  // Only the band is rendered locally. The primary effect must still
+  // sample the page, and a reused view must lose the band.
+  assert.match(native, /band\.layer\.shouldRasterize = YES/);
+  assert.match(native, /band\.layer\.rasterizationScale = self\.window\.backingScaleFactor/);
+  assert.doesNotMatch(native, /effect\.layer\.shouldRasterize|NSGlassEffectViewStyleClear/);
+  assert.match(native, /std::clamp\(number\("bandDepth"\), 0\.0, height\)/);
+  assert.match(native, /effect\.contentView = nil/);
+  // Never treat another content view as the band layer.
+  assert.match(native, /isKindOfClass:\[BlancIslandGlassBand class\]/);
 });
 
 test('open, retract, attached cards and float transformations use current-frame boxes', () => {
@@ -382,18 +506,22 @@ test('starting with Reduce Transparency needs no geometry, and motionless change
   assert.equal(h.callbacks.size, 0);
 });
 
+const rgb = hex => hex.replace(/^#/, '').match(/../g).map(channel => parseInt(channel, 16));
+const luminance = channels => channels.reduce((sum, v, i) => {
+  const s = v / 255;
+  return sum + [.2126, .7152, .0722][i] * (s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4);
+}, 0);
+
+const mix = (a, b, weight) => a.map((v, i) => weight * v + (1 - weight) * b[i]);
+function ratio(a, b) {
+  const l = luminance(a), r = luminance(b);
+  return (Math.max(l, r) + .05) / (Math.min(l, r) + .05);
+}
+
 test('theme ink meets contrast targets on representative light and dark material samples', () => {
   // Deliberately synthetic. AppKit determines the real backgrounds at runtime.
   const {visualThemes} = JSON.parse(read('../../tokens/tokens.json'));
-  const rgb = hex => hex.slice(1).match(/../g).map(v => parseInt(v, 16));
-  const mix = (a, b, weight) => a.map((v, i) => weight * v + (1 - weight) * b[i]);
-  const luminance = c => c.map(v => v / 255).reduce((sum, n, i) =>
-    sum + [.2126, .7152, .0722][i] * (n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4), 0);
-  function ratio(a, b) {
-    const l = luminance(a), r = luminance(b);
-    return (Math.max(l, r) + .05) / (Math.min(l, r) + .05);
-  }
-  // Apple's glass alone: no fill of the Island's own over it.
+  // No general wash of the theme color on the native material.
   for (const source of [css, hostCss]) {
     assert.ok(source.includes('--glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));'));
     assert.ok(!source.includes('var(--surface) 22%'));
@@ -452,4 +580,91 @@ test('the Settings sheet lives in the Island window, above the card', () => {
   assert.match(ui, /state\.Set\("above", view->parent\(\) == IslandHolder\(owner\) &&/);
   const pages = fs.readFileSync(new URL('../tests/adapters/pages.mjs', import.meta.url), 'utf8');
   assert.match(pages, /visible:native\.visible===true&&native\.above===true/);
+});
+
+test('the pill and panel shade bright dark glass, leaving the page and ordinary glass alone', () => {
+  const h = harness();
+  const shade = node => Number(node.style.getPropertyValue('--glass-shade') || 0);
+  h.setNativeGlass(true);
+  h.band('#111318'); h.turn();
+  assert.equal(shade(h.pill), 0);
+  assert.equal(h.messages.at(-1)[2], true);
+  h.band('#6b7280'); h.turn();
+  assert.ok(shade(h.pill) > 0, 'blue-gray needs darker material');
+  assert.equal(shade(h.panel), shade(h.pill));
+  h.panel.visible = true;
+  h.band('#808080'); h.turn();
+  assert.equal(h.last()[0].bandRGB, 0x808080, 'keep the original band behind the material');
+  assert.ok(shade(h.panel) > 0);
+  assert.equal(shade(h.shield), 0);
+  for (const color of ['#999999', '#b3b3b3', '#ffffff', '#f5efe1']) {
+    h.band(color); h.turn();
+    assert.equal(h.messages.at(-1)[2], false, color);
+    assert.equal(shade(h.panel), 0, color);
+  }
+  h.darkScheme.matches = true;
+  h.dirty(); h.turn();
+  assert.ok(shade(h.panel) > 0, 'a dark Island keeps light ink even over a light site');
+  h.setNativeGlass(false);
+  assert.equal(shade(h.pill), 0);
+  assert.equal(shade(h.panel), 0);
+  assert.match(css, /rgb\(0 0 0 \/ var\(--glass-shade, 0\)\)/);
+});
+
+test('primary and secondary text clear 4.5 on measured glass samples', () => {
+  // Untreated sRGB samples from paired window captures on the 1x Mac Studio.
+  // Model the WebUI composite only. AppKit still needs a real display check.
+  const samples = [
+    // page, closed glass, open glass, dark material
+    ['111318', '303239', '2d2f35', true], ['333333', '4f4f4f', '494949', true],
+    ['555555', '696969', '626262', true], ['6b7280', '767e8d', '6c7483', true],
+    ['808080', '868686', '7b7b7b', true], ['3a7bd5', '3e87ec', '387cda', true],
+    ['ff0000', 'ff0f0f', 'ff0d0d', true], ['999999', 'c3c3c3', 'cacaca', false],
+    ['b3b3b3', 'd2d2d2', 'd9d9d9', false], ['ffffff', 'fdfdfd', 'fefefe', false],
+    ['f5efe1', 'fbf4e4', 'fef7e7', false],
+  ];
+  const {visualThemes} = JSON.parse(read('../../tokens/tokens.json'));
+  const h = harness();
+  h.setNativeGlass(true);
+  for (const [page, closed, open, dark] of samples) {
+    h.band('#' + page); h.turn();
+    assert.equal(h.messages.at(-1)[2], dark, page);
+    for (const [node, material] of [[h.pill, closed], [h.panel, open]]) {
+      const shade = Number(node.style.getPropertyValue('--glass-shade') || 0);
+      const bg = rgb(material).map(v => Math.round(v * (1 - shade)));
+      for (const [name, palette] of Object.entries(visualThemes)) {
+        const {ink, secondary} = dark ? palette.dark : palette.light;
+        const label = name + ' over #' + page;
+        assert.ok(ratio(rgb(ink), bg) >= 4.5, label + ' primary');
+        assert.ok(ratio(mix(rgb(ink), rgb(secondary), .55), bg) >= 4.5, label + ' secondary');
+      }
+    }
+  }
+});
+
+test('the New tab shortcut on the glass panel clears 4.5 on the dark accent', () => {
+  const {visualThemes} = JSON.parse(read('../../tokens/tokens.json'));
+  const opacity = Number((css.match(/:root\[data-native-glass="on"\] \.footer-new:not\(\.devices\) \.footer-kbd\s*\{\s*opacity: ([.\d]+)/) ??
+    read('island/styles.css').match(/\.footer-kbd\s*\{[^}]*opacity: ([.\d]+)/))[1]);
+  for (const [name, {dark}] of Object.entries(visualThemes)) {
+    const bg = rgb(dark.accent);
+    const ink = mix(rgb(dark.onAccent), bg, opacity);
+    assert.ok(ratio(ink, bg) >= 4.5, name + ' New tab shortcut');
+  }
+});
+
+test('the shade follows the native circular radius even while the panel morphs', () => {
+  // The WebUI panel normally uses a squircle. Its corners extend outside
+  // the native glass curve, most visibly on gray pages.
+  const shade = css.match(/#islandPill\[data-native-glass="on"\]::after,\s*:root\[data-native-glass="on"\] #islandPanel \{([^}]*--glass-shade[^}]*)\}/);
+  assert.ok(shade);
+  assert.match(shade[1], /corner-shape: round !important;/);
+});
+
+test('Settings keeps its flat sheet under Mac glass, as with glass off (owner, Dec 16)', () => {
+  // The owner turned down tabs and Close floating on glass above the card:
+  // no glass-only rule may restyle the sheet, and none of it gets material.
+  const glassRules = hostCss.match(/:root\[data-native-glass="on"\][^{]*\{/g) ?? [];
+  assert.equal(glassRules.filter(rule => /settings-sheet|#settingsSheet/.test(rule)).length, 0);
+  assert.doesNotMatch(read('island/host.js'), /settingsControls|add\(control\)/);
 });

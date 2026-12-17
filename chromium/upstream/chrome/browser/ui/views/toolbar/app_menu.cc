@@ -35,7 +35,6 @@
 #include "chrome/browser/profiles/profile_attributes_storage.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/search/search.h"
-#include "chrome/browser/sharing_hub/sharing_hub_features.h"
 #include "chrome/browser/signin/identity_manager_factory.h"
 #include "chrome/browser/signin/signin_util.h"
 #include "chrome/browser/sync/sync_service_factory.h"
@@ -1321,10 +1320,6 @@ bool AppMenu::IsCommandEnabled(int command_id) const {
   }
 
   if (command_id == AppMenuModel::kExtensionsSubmenuPlaceholder) {
-    return true;
-  }
-
-  if (command_id == AppMenuModel::kSharingHubMenuPlaceholder) {
     return true;
   }
 

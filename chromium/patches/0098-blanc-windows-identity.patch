@@ -1,5 +1,5 @@
 diff --git a/chrome/app/chrome_dll.rc b/chrome/app/chrome_dll.rc
-index 02e08e0..448dbf1 100644
+index 0cb780b..d093574 100644
 --- a/chrome/app/chrome_dll.rc
 +++ b/chrome/app/chrome_dll.rc
 @@ -174,7 +174,8 @@ IDR_X005_BETA       ICON                        "theme\google_chrome\win\chrome_
@@ -11,7 +11,7 @@ index 02e08e0..448dbf1 100644
 +IDR_MAINFRAME       ICON                        "..\..\blanc\branding\win\blanc.ico"
  #endif
  
- // We include these resources because all ICON types need to be in the
+ #endif    // English (U.S.) resources
 diff --git a/chrome/app/chrome_exe.rc b/chrome/app/chrome_exe.rc
 index 40e0c27..1517cb1 100644
 --- a/chrome/app/chrome_exe.rc
@@ -27,7 +27,7 @@ index 40e0c27..1517cb1 100644
  
  // Start a naming scheme to keep icons in order. A leading X is used to keep
 diff --git a/chrome/browser/ui/startup/default_browser_prompt/pin_infobar/pin_infobar_controller.cc b/chrome/browser/ui/startup/default_browser_prompt/pin_infobar/pin_infobar_controller.cc
-index 42d736c..c3fcefd 100644
+index 7368dba..5d123db 100644
 --- a/chrome/browser/ui/startup/default_browser_prompt/pin_infobar/pin_infobar_controller.cc
 +++ b/chrome/browser/ui/startup/default_browser_prompt/pin_infobar/pin_infobar_controller.cc
 @@ -53,6 +53,14 @@

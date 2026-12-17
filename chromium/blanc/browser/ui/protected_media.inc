@@ -451,8 +451,6 @@ class ProtectedMediaObserver : public page_load_metrics::PageLoadMetricsObserver
  public:
   ProtectedMediaObserver() = default;
   ~ProtectedMediaObserver() override = default;
-  ObservePolicy OnFencedFramesStart(content::NavigationHandle* navigation_handle,
-                                    const GURL& currently_committed_url) override;
   ObservePolicy OnPrerenderStart(content::NavigationHandle* navigation_handle,
                                  const GURL& currently_committed_url) override;
   ObservePolicy OnCommit(content::NavigationHandle* navigation_handle) override;
@@ -470,11 +468,6 @@ page_load_metrics::PageLoadMetricsObserver::ObservePolicy ProtectedMediaObserver
     RefreshOwnersOf(contents);
   }
   return CONTINUE_OBSERVING;
-}
-
-page_load_metrics::PageLoadMetricsObserver::ObservePolicy ProtectedMediaObserver::OnFencedFramesStart(
-    content::NavigationHandle* navigation_handle, const GURL& currently_committed_url) {
-  return STOP_OBSERVING;
 }
 
 page_load_metrics::PageLoadMetricsObserver::ObservePolicy ProtectedMediaObserver::OnPrerenderStart(

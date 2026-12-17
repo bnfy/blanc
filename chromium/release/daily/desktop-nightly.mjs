@@ -17,7 +17,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {nextWindowsBuild, skipReason, judgeWindowsNight} from './desktop-nightly-rules.mjs';
+import {nextWindowsBuild, skipReason, judgeWindowsNight, RECOVERY_DIALOG_CHECK} from './desktop-nightly-rules.mjs';
 import {acquireHold, readHold, uploadUnderHold, deleteUnderHold, releaseHold, REPO} from '../../windows/draft-hold.mjs';
 import {CHROME_VERSION} from '../policy.mjs';
 import {linuxNight} from './linux-nightly.mjs';
@@ -150,7 +150,8 @@ export function* windowsNight({io, paths, token, night: shared = {}}) {
     const runs = {};
     runs.betaSmoke = dispatch({sha256: zips.beta.zipSha256, suite: 'smoke'});
     runs.betaCapture = dispatch({sha256: zips.beta.zipSha256, suite: 'smoke', update_expect: `capture:${version}`});
-    runs.suite = dispatch({sha256: zips.prototype.zipSha256, asset: 'blanc-windows-prototype.zip', suite: 'f0', nightly: 'true'});
+    runs.suite = dispatch({sha256: zips.prototype.zipSha256, asset: 'blanc-windows-prototype.zip', suite: 'f0', nightly: 'true',
+      native_checks: RECOVERY_DIALOG_CHECK});
     yield;
     const smoke = finish(runs.betaSmoke), capture = finish(runs.betaCapture), suiteRun = finish(runs.suite);
     const install = receipt(smoke.dir, 'install/install.json');
@@ -164,6 +165,8 @@ export function* windowsNight({io, paths, token, night: shared = {}}) {
       // The suite run's own conclusion too: green receipts from a failed run count for nothing.
       prototypeLaunch: suiteRun.conclusion === 'success' && receipt(suiteRun.dir, 'smoke/smoke.json')?.pass === true,
       prototypeFrame: suiteRun.conclusion === 'success' && receipt(suiteRun.dir, 'frame/frame.json')?.pass === true,
+      prototypeRecoveryDialog: suiteRun.conclusion === 'success'
+        && receipt(suiteRun.dir, `native/${path.basename(RECOVERY_DIALOG_CHECK, '.mjs')}/result.json`)?.status === 'passed',
     };
     const suite = receipt(suiteRun.dir, 'f0/baseline.json');
     const expect = {runIds: {suite: runs.suite}, prototypeId: zips.prototype.id, sourceCommit: commit};

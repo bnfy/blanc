@@ -999,6 +999,12 @@ Profile* ProfileManager::GetProfileByPath(const base::FilePath& path) const {
   return profile_info ? profile_info->GetCreatedProfile() : nullptr;
 }
 
+bool ProfileManager::HasProfileInstanceOrPendingDestruction(
+    const base::FilePath& path) const {
+  return GetProfileInfoByPath(path) != nullptr ||
+         profiles_pending_destruction_.contains(path);
+}
+
 // static
 Profile* ProfileManager::GetProfileFromProfileKey(ProfileKey* profile_key) {
   Profile* profile = g_browser_process->profile_manager()->GetProfileByPath(
@@ -1047,8 +1053,7 @@ void ProfileManager::CreateMultiProfileAsync(
   // generating next profile paths until one is unused.
   auto is_path_unavailable = [&](const base::FilePath& path) {
     return storage.GetProfileAttributesWithPath(path) != nullptr ||
-           profile_manager->GetProfileInfoByPath(path) != nullptr ||
-           profile_manager->profiles_pending_destruction_.contains(path) ||
+           profile_manager->HasProfileInstanceOrPendingDestruction(path) ||
            IsProfileDirectoryMarkedForDeletion(path);
   };
   do {
@@ -1162,6 +1167,11 @@ ProfileAttributesStorage& ProfileManager::GetProfileAttributesStorage() {
 
 ProfileShortcutManager* ProfileManager::profile_shortcut_manager() {
   return profile_shortcut_manager_.get();
+}
+
+void ProfileManager::SetProfileShortcutManagerForTesting(
+    std::unique_ptr<ProfileShortcutManager> manager) {
+  profile_shortcut_manager_ = std::move(manager);
 }
 
 void ProfileManager::AutoloadProfiles() {

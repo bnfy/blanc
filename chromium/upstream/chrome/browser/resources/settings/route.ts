@@ -200,7 +200,9 @@ function addSharedPeopleRoutes(r: Partial<SettingsRoutes>, parent: Route) {
   r.SIGN_OUT.isNavigableDialog = true;
   r.IMPORT_DATA = parent.createChild('/importData');
   r.IMPORT_DATA.isNavigableDialog = true;
-  r.MANAGE_PROFILE = parent.createChild('/manageProfile');
+  if (!loadTimeData.getBoolean('replaceManageProfileWithDialog')) {
+    r.MANAGE_PROFILE = parent.createChild('/manageProfile');
+  }
   // </if>
 
   r.SYNC = parent.createChild('/syncSetup');
@@ -302,9 +304,14 @@ function createRoutes(): SettingsRoutes {
     if (loadTimeData.getBoolean('showDictationControl')) {
       r.DICTATION = r.AI.createChild('/ai/dictation', 'privacy:mic');
     }
+    if (loadTimeData.getBoolean('showAgentsSettings')) {
+      // TODO(crbug.com/593046030): Use a dedicated Agents icon once finalized.
+      r.AI_AGENTS = r.AI.createChild('/ai/agents', 'settings20:button-magic');
+    }
     // <if expr="_google_chrome">
     if (loadTimeData.getBoolean('showOnDeviceAiAdvancedSettings')) {
-      r.ON_DEVICE_AI = r.AI.createChild('/ai/onDeviceAi');
+      r.ON_DEVICE_AI =
+          r.AI.createChild('/ai/onDeviceAi', 'settings20:screensaver-auto');
     }
     // </if>
   }
@@ -313,7 +320,9 @@ function createRoutes(): SettingsRoutes {
     r.APPEARANCE = r.BASIC.createSection(
         '/appearance', 'appearance',
         loadTimeData.getString('appearancePageTitle'), 'settings:palette');
-    r.FONTS = r.APPEARANCE.createChild('/fonts');
+    if (!isSettingsRefresh2026Enabled) {
+      r.FONTS = r.APPEARANCE.createChild('/fonts');
+    }
   }
 
   if (visibility.yourSavedInfo !== false) {
@@ -330,7 +339,7 @@ function createRoutes(): SettingsRoutes {
     r.TRAVEL = r.AUTOFILL.createChild('/travel', 'settings20:travel');
     if (loadTimeData.getBoolean('offersAndLoyaltyCardsSettingsEnabled')) {
       r.OFFERS_AND_LOYALTY_CARDS = r.AUTOFILL.createChild(
-          '/offersAndLoyaltyCards', 'settings20:loyalty-programs');
+          '/dealsAndRewards', 'settings20:loyalty-programs');
     }
     if (loadTimeData.getBoolean('shoppingIntegrationEnabled')) {
       r.SHOPPING =
@@ -396,6 +405,10 @@ function createRoutes(): SettingsRoutes {
     // <if expr="is_linux">
     r.CAPTIONS = r.ACCESSIBILITY.createChild('/captions');
     // </if>
+
+    if (isSettingsRefresh2026Enabled) {
+      r.FONTS = r.ACCESSIBILITY.createChild('font');
+    }
   }
 
   if (isSettingsRefresh2026Enabled && visibility.general !== false) {

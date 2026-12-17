@@ -18,6 +18,7 @@
 #include "third_party/boringssl/src/include/openssl/sha2.h"
 #include "tools/v8_context_snapshot/buildflags.h"
 #include "url/gurl.h"
+#include "v8/include/v8-version.h"
 
 namespace blanc {
 
@@ -219,9 +220,15 @@ void Emit(const Args& args) {
 }
 void CallDone(const Args& args) {
   auto* isolate = args.GetIsolate();
-  // DataV2() is in both lanes' V8 (158 and 159); 159 removed Data().
+  // V8 15.9 (Chromium 159, the Android lane) has only DataV2(); V8 16.1
+  // (Chromium 161) brought Data() back and deprecated DataV2().
+#if V8_MAJOR_VERSION > 16 || (V8_MAJOR_VERSION == 16 && V8_MINOR_VERSION >= 1)
+  const v8::Local<v8::Data> data = args.Data();
+#else
+  const v8::Local<v8::Data> data = args.DataV2();
+#endif
   const int id =
-      args.DataV2().As<v8::Value>()->Int32Value(isolate->GetCurrentContext()).FromMaybe(0);
+      data.As<v8::Value>()->Int32Value(isolate->GetCurrentContext()).FromMaybe(0);
   g_service->FinishCall(id, args[0]->BooleanValue(isolate), ToString(isolate, args[1]));
 }
 }  // namespace

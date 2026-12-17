@@ -1,11 +1,11 @@
 {
   "lane": "desktop",
   "channel": "preview",
-  "version": "160.0.8195.19",
-  "upstream": "5a8465c2f0d8a642643ed08b19b7070c354b5cad",
+  "version": "161.0.8219.4",
+  "upstream": "3dacba2955826493d51e29f0f3ef29a9812225af",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 469,
+  "fileCount": 470,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -143,6 +143,7 @@
     "patches/0142-blanc-about-wordmark.patch",
     "patches/0143-blanc-page-visual-theme.patch",
     "patches/0144-blanc-island-tab-indicators.patch",
-    "patches/0145-blanc-download-started-animation.patch"
+    "patches/0145-blanc-download-started-animation.patch",
+    "patches/0146-blanc-shortcuts-menu.patch"
   ]
 }

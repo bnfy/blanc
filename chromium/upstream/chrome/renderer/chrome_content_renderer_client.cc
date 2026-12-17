@@ -206,8 +206,6 @@
 #include "chrome/renderer/indigo/onboarding_agent.h"
 #include "chrome/renderer/password_manager/remote_actor_credential_sharing_extension.h"
 #include "chrome/renderer/webui/webui_bundled_code_cache_map.h"
-#include "components/record_replay/content/renderer/record_replay_agent.h"
-#include "components/record_replay/core/common/record_replay_features.h"
 #endif
 
 #if BUILDFLAG(ENABLE_SPEECH_SERVICE)
@@ -219,13 +217,17 @@
 #endif
 
 #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+#include "chrome/common/extensions/extension_constants.h"
+#include "chrome/common/extensions/glic_tab_picker_features.h"
 #include "chrome/common/scoped_chrome_extensions_client.h"
 #include "chrome/renderer/extensions/api/chrome_extensions_renderer_api_provider.h"
 #include "chrome/renderer/extensions/chrome_extensions_renderer_client.h"
 #include "extensions/common/constants.h"
 #include "extensions/common/context_data.h"
 #include "extensions/common/extension.h"
+#include "extensions/common/extension_features.h"
 #include "extensions/common/extension_urls.h"
+#include "extensions/common/manifest.h"
 #include "extensions/common/manifest_handlers/back_forward_cache_info.h"
 #include "extensions/common/manifest_handlers/csp_info.h"
 #include "extensions/common/manifest_handlers/web_accessible_resources_info.h"
@@ -505,8 +507,9 @@ void ChromeContentRendererClient::RenderThreadStarted() {
 #endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 
 #if BUILDFLAG(ENABLE_SPELLCHECK)
-  if (!spellcheck_)
+  if (!spellcheck_) {
     InitSpellCheck();
+  }
 #endif
 
   subresource_filter_ruleset_dealer_ =
@@ -733,8 +736,9 @@ void ChromeContentRendererClient::RenderFrameCreated(
 #endif
   GoogleAccountsPrivateApiExtension::Create(render_frame);
 
-  if (render_frame->IsMainFrame())
+  if (render_frame->IsMainFrame()) {
     new webapps::WebPageMetadataAgent(render_frame);
+  }
 
   const bool search_result_extractor_enabled =
       render_frame->IsMainFrame() &&
@@ -799,10 +803,6 @@ void ChromeContentRendererClient::RenderFrameCreated(
   }
 
 #if !BUILDFLAG(IS_ANDROID)
-  if (base::FeatureList::IsEnabled(
-          record_replay::features::kRecordReplayBase)) {
-    new record_replay::RecordReplayAgent(render_frame, associated_interfaces);
-  }
   indigo::IndigoAgent::MaybeCreate(render_frame, associated_interfaces);
   indigo::OnboardingAgent::MaybeCreate(render_frame, associated_interfaces);
 #endif
@@ -1350,9 +1350,18 @@ bool ChromeContentRendererClient::IsUnboundedElementAllowed(
     const blink::WebSecurityOrigin& origin) {
 #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
   if (!origin.IsNull() &&
-      origin.Protocol().Equals(extensions::kExtensionScheme) &&
-      origin.Host().Equals(extension_misc::kContextualTasksExtensionId)) {
-    return true;
+      origin.Protocol().Equals(extensions::kExtensionScheme)) {
+    if (origin.Host().Equals(extension_misc::kContextualTasksExtensionId)) {
+      return true;
+    }
+    if (origin.Host().Equals(extension_misc::kGlicExtensionId) &&
+        extensions::IsGlicTabPickerIframeModeEnabled()) {
+      const extensions::Extension* extension =
+          extensions::RendererExtensionRegistry::Get()->GetByID(
+              extension_misc::kGlicExtensionId);
+      return extension &&
+             extensions::Manifest::IsComponentLocation(extension->location());
+    }
   }
 #endif
   return false;
@@ -1393,8 +1402,9 @@ void ChromeContentRendererClient::WillSendRequest(
   extensions::ExtensionsRendererClient::Get()->WillSendRequest(
       frame, transition_type, upstream_url, target_url, site_for_cookies,
       initiator_origin, new_url);
-  if (!new_url->is_empty())
+  if (!new_url->is_empty()) {
     return;
+  }
 #endif
 
   if (!target_url.ProtocolIs(chrome::kChromeSearchScheme)) {
@@ -1581,6 +1591,13 @@ void ChromeContentRendererClient::
   blink::WebRuntimeFeatures::EnableWebShare(true);
 #endif
 
+#if BUILDFLAG(ENABLE_SPELLCHECK)
+  // These builds create a SpellCheckProvider for each frame in
+  // RenderFrameCreated(), so pages have a spell checker and
+  // document.spellCheckCustomDictionary can be exposed.
+  blink::WebRuntimeFeatures::EnableSpellCheckSupported(true);
+#endif
+
   if (base::FeatureList::IsEnabled(
           autofill::features::kAutofillPolicyControlledFeatureAutofill)) {
     blink::WebRuntimeFeatures::EnableAutofill(true);
@@ -1590,8 +1607,9 @@ void ChromeContentRendererClient::
     blink::WebRuntimeFeatures::EnableManualText(true);
   }
 
-  if (base::FeatureList::IsEnabled(subresource_filter::kAdTagging))
+  if (base::FeatureList::IsEnabled(subresource_filter::kAdTagging)) {
     blink::WebRuntimeFeatures::EnableAdTagging(true);
+  }
 
   auto state = base::FeatureList::GetStateIfOverridden(
       features::kIncomingCallNotifications);
@@ -1624,7 +1642,6 @@ void ChromeContentRendererClient::
     blink::WebRuntimeFeatures::EnableTranslationAPIForWorkers(true);
   }
 }
-
 
 void ChromeContentRendererClient::
     WillInitializeServiceWorkerContextOnWorkerThread() {
@@ -1711,8 +1728,9 @@ bool ChromeContentRendererClient::ShouldEnforceWebRTCRoutingPreferences() {
 }
 
 GURL ChromeContentRendererClient::OverrideFlashEmbedWithHTML(const GURL& url) {
-  if (!url.is_valid())
+  if (!url.is_valid()) {
     return GURL();
+  }
 
   return FlashEmbedRewrite::RewriteFlashEmbedURL(url);
 }
@@ -1791,8 +1809,9 @@ void ChromeContentRendererClient::AppendContentSecurityPolicy(
   // TODO(crbug.com/40792950): Lock down the CSP once style and script are no
   // longer injected inline by `pdf::PluginResponseWriter`. That class may be a
   // better place to define such CSP, or we may continue doing so here.
-  if (pdf::IsPdfRenderer())
+  if (pdf::IsPdfRenderer()) {
     return;
+  }
 #endif  // BUILDFLAG(ENABLE_PDF)
 
   DCHECK(csp);
@@ -1802,8 +1821,9 @@ void ChromeContentRendererClient::AppendContentSecurityPolicy(
   scoped_refptr<const extensions::Extension> extension =
       extensions::RendererExtensionRegistry::Get()
           ->GetRefCountedExtensionOrAppByURL(gurl);
-  if (!extension)
+  if (!extension) {
     return;
+  }
 
   // Append a minimum CSP to ensure the extension can't relax the default
   // applied CSP through means like Service Worker.

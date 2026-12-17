@@ -380,18 +380,18 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
       SessionServiceBase* service =
           SessionServiceFactory::GetForProfileForSessionRestore(profile_);
       CHECK(service);
-      service->GetLastSession(base::BindOnce(&SessionRestoreImpl::OnGotSession,
-                                             weak_factory_.GetWeakPtr(),
-                                             /* for_apps */ false));
+      service->GetLastSessionWithDetails(
+          base::BindOnce(&SessionRestoreImpl::OnGotSession,
+                         weak_factory_.GetWeakPtr(), /*for_apps=*/false));
     }
 
     if (restore_apps_) {
       SessionServiceBase* app_service =
           AppSessionServiceFactory::GetForProfileForSessionRestore(profile_);
       CHECK(app_service);
-      app_service->GetLastSession(base::BindOnce(
-          &SessionRestoreImpl::OnGotSession, weak_factory_.GetWeakPtr(),
-          /* for_apps */ true));
+      app_service->GetLastSessionWithDetails(
+          base::BindOnce(&SessionRestoreImpl::OnGotSession,
+                         weak_factory_.GetWeakPtr(), /*for_apps=*/true));
 
       // Ensure the registry is ready so that when we reopen apps they work
       // properly. If we don't wait, it's possible that apps are restored in
@@ -650,7 +650,8 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
       std::vector<std::unique_ptr<sessions::SessionWindow>> windows,
       SessionID active_window_id,
       sessions::CommandStorageReadStatus status,
-      sessions::SessionReplayResult replay_result) {
+      sessions::SessionReplayResult replay_result,
+      std::optional<sessions::SessionCommand::id_type> corrupted_command_id) {
 #if BUILDFLAG(IS_CHROMEOS)
     ash::BootTimesRecorder::Get()->AddLoginTimeMarker(
         "SessionRestore-GotSession", false);
@@ -659,7 +660,7 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
     // Record before `windows` is merged into `windows_`, so that the sample
     // describes this subsystem's restore alone.
     RecordSessionRestoreMetrics(for_apps, status, replay_result,
-                                !windows.empty());
+                                !windows.empty(), corrupted_command_id);
 
     // This function could be called twice from both SessionService and
     // AppSessionService. If one of them returns error, then |read_error_| is
@@ -1115,9 +1116,14 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
       bool is_selected_tab =
           (initial_tab_count == 0) && (i == selected_tab_index);
 
+      // Clamp future timestamps (e.g. from system clock adjustments) to `now`
+      // so restored tabs never receive a future `last_active_time` or
+      // `last_active_time_ticks` that breaks recency sorting or gets
+      // re-persisted to disk.
+      const base::Time last_active_time = std::min(tab.last_active_time, now);
       // Convert the last active time because WebContents needs a TimeTicks.
       const base::TimeTicks last_active_time_ticks =
-          now_ticks - (now - tab.last_active_time);
+          now_ticks - (now - last_active_time);
 
       // If the browser already has tabs, we want to restore the new ones after
       // the existing ones. E.g. this happens in Win8 Metro where we merge
@@ -1125,8 +1131,7 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
       int tab_index = i + initial_tab_count;
       RestoreTab(tab, browser, is_active_browser, restored_tabs, new_group_ids,
                  &tabs_by_split_id, tab_index, is_selected_tab,
-                 last_active_time_ticks, tab.last_active_time,
-                 did_show_browser);
+                 last_active_time_ticks, last_active_time, did_show_browser);
     }
 
     for (const auto& pair : tabs_by_split_id) {

@@ -69,7 +69,7 @@ test('a report for the other architecture, another run or another candidate fail
 });
 
 test('every release-path check must be present and true', () => {
-  assert.deepEqual([...LINUX_NIGHT_CHECKS], ['suiteX64', 'suiteArm64', 'install']);
+  assert.deepEqual([...LINUX_NIGHT_CHECKS], ['suiteX64', 'suiteArm64', 'install', 'recoveryDialog']);
   for (const name of LINUX_NIGHT_CHECKS)
     assert.equal(judgeLinuxNight({checks: {...allChecks, [name]: false}, suites: suites(), known, inventory, expect}).reason, 'a release-path check did not pass');
 });
@@ -133,7 +133,7 @@ const FPR = 'F'.repeat(40);
 const LOCKS = ['blanc-linux-x64-candidate.lock', 'blanc-linux-arm64-candidate.lock'];
 
 function linuxWorld({serverReply = null, lastPass = null, windowsLastPass = null, draftAssets = [], reservations = {schema: 1, sequences: {'desktop-158': [{build: 919, sourceCommit: NIGHT, platforms: ['windows'], purpose: 'release'}]}},
-                     suiteResult = () => 'pass', rerunResult = () => 'pass', installOk = true, uploadFails = () => null, probe = {status: 0, stdout: 'free\n'}, treeCommit = NIGHT} = {}) {
+                     suiteResult = () => 'pass', rerunResult = () => 'pass', installOk = true, recoveryDialog = () => 'passed', uploadFails = () => null, probe = {status: 0, stdout: 'free\n'}, treeCommit = NIGHT} = {}) {
   const files = new Map(), calls = [], runs = new Map(), draft = new Map();
   for (const [name, body] of draftAssets) draft.set(name, {name, body, apiUrl: `https://api/${name}`});
   files.set('/rec/RUNNING/owner', JSON.stringify({pid: 1, token: 'tok', stamp: '20261202-0400'}));
@@ -213,7 +213,10 @@ function linuxWorld({serverReply = null, lastPass = null, windowsLastPass = null
       }
       if (args[0] === 'run' && args[1] === 'download') {
         const id = Number(args[2]), inputs = runs.get(id), dir = args[args.indexOf('--dir') + 1];
-        if (inputs.check === 'candidate') {
+        if (inputs.check === 'candidate' && inputs.native_checks) {
+          const status = recoveryDialog(inputs.arch);
+          if (status) files.set(`${dir}/chromium-linux-candidate-${id}-1/native/native-recovery-dialog/result.json`, JSON.stringify({status}));
+        } else if (inputs.check === 'candidate') {
           const subset = inputs.case_list_asset ? rerunBody[inputs.case_list_asset] : null;
           files.set(`${dir}/chromium-linux-candidate-${id}-1/f0/baseline.json`, JSON.stringify(report(inputs.arch, id, subset ? rerunResult : suiteResult, subset)));
         } else files.set(`${dir}/chromium-linux-install-ubuntu-${inputs.arch}-${id}-1/linux-beta-smoke-deb.json`, '{}');
@@ -236,7 +239,7 @@ function drive(w, shared = {}) {
   return {result: step.value, started};
 }
 
-test('a passing Linux night uploads six tarballs, dispatches six runs pinned to its commit, and records the pass', () => {
+test('a passing Linux night uploads six tarballs, dispatches eight runs pinned to its commit, and records the pass', () => {
   const w = linuxWorld();
   const {result} = drive(w, {windowsBuild: 920});
   assert.equal(result.status, 'pass', result.reason);
@@ -245,10 +248,14 @@ test('a passing Linux night uploads six tarballs, dispatches six runs pinned to 
   const names = [...w.draft.keys()].sort();
   assert.deepEqual(names, ['blanc-linux-arm64-nightly-prototype.tar.gz', 'blanc-linux-beta-arm64-921-candidate.tar.gz', 'blanc-linux-beta-arm64-922-candidate.tar.gz',
     'blanc-linux-beta-x64-921-candidate.tar.gz', 'blanc-linux-beta-x64-922-candidate.tar.gz', 'blanc-linux-x64-nightly-prototype.tar.gz']);
-  assert.equal(w.runs.size, 6);
+  assert.equal(w.runs.size, 8);
   for (const inputs of w.runs.values()) { assert.equal(inputs.sourceCommit, NIGHT); assert.equal(inputs.draft_tag, 'fork-linux-candidate'); }
-  const suites = [...w.runs.values()].filter(i => i.check === 'candidate');
+  const suites = [...w.runs.values()].filter(i => i.check === 'candidate' && i.suite === 'f0');
   assert.deepEqual(suites.map(i => [i.arch, i.asset, i.nightly, i.suite]), [['x64', 'nightly-prototype', 'true', 'f0'], ['arm64', 'nightly-prototype', 'true', 'f0']]);
+  const dialogs = [...w.runs.values()].filter(i => i.native_checks);
+  assert.deepEqual(dialogs.map(i => [i.arch, i.check, i.asset, i.suite, i.native_checks, i.sha256]),
+    ['x64', 'arm64'].map(arch => [arch, 'candidate', 'nightly-prototype', 'none', 'native-recovery-dialog.mjs', result.prototypes[arch].tarSha256]));
+  assert.equal(result.checks.recoveryDialog, true);
   assert.deepEqual([...w.runs.values()].filter(i => i.check === 'beta-install').map(i => i.version).sort(),
     [`${PREFIX}.921`, `${PREFIX}.921`, `${PREFIX}.922`, `${PREFIX}.922`]);
   assert.equal(w.files.get('/lrec/LAST-PASS').trim(), '20261202-0400');
@@ -262,7 +269,7 @@ test('the night yields after its dispatches, before waiting on any run', () => {
   const night = linuxNight({io: w.io, paths: w.paths, token: 'tok', night: {}});
   const first = night.next();
   assert.equal(first.done, false);
-  assert.equal(w.runs.size, 6);
+  assert.equal(w.runs.size, 8);
   assert.ok(!w.calls.some(c => c[0] === 'gh' && c[1] === 'run'), 'no run is watched before the yield');
 });
 
@@ -432,7 +439,7 @@ test('the launcher\'s physical records path is the real night, and a flag withou
 // Fixes after the December 8, 2026 nights, which failed on passing errors: a
 // dropped SSH connection lost the server's result, and a failed results
 // download counted a passing suite as failed.
-const failingDownloads = (w, times, which = inputs => inputs.check === 'candidate' && inputs.arch === 'arm64') => {
+const failingDownloads = (w, times, which = inputs => inputs.check === 'candidate' && inputs.suite === 'f0' && inputs.arch === 'arm64') => {
   const exec = w.io.exec, tries = new Map();
   w.io.exec = (command, args, options) => {
     if (command === 'gh' && args[0] === 'run' && args[1] === 'download' && which(w.runs.get(Number(args[2])))) {
@@ -470,7 +477,7 @@ test('results that never download fail the night saying so', () => {
 // it had no results to download, and the night blamed the download.
 test('a check run that failed before saving results is named as the cause', () => {
   const w = linuxWorld();
-  const x64 = inputs => inputs.check === 'candidate' && inputs.arch === 'x64';
+  const x64 = inputs => inputs.check === 'candidate' && inputs.suite === 'f0' && inputs.arch === 'x64';
   failingDownloads(w, Infinity, x64);
   const exec = w.io.exec;
   w.io.exec = (command, args, options) => command === 'gh' && args[0] === 'run' && args[1] === 'view' && x64(w.runs.get(Number(args[2])))
@@ -547,3 +554,17 @@ test('a tarball that will not upload fails the night with fixed text, and keeps 
   assert.equal(JSON.parse(w.files.get('/lrec/20261202-0400/result.json')).detail, result.detail);
 });
 
+
+// December 17, 2026: the blocker-recovery dialog sent Mutter a maximum below
+// its minimum and GNOME disconnected Blanc; only Mutter shows it.
+test('a recovery-dialog check that fails, or saves no result, fails the night without a suite rerun', () => {
+  for (const recoveryDialog of [arch => arch === 'arm64' ? 'failed' : 'passed', arch => arch === 'x64' ? null : 'passed']) {
+    const w = linuxWorld({recoveryDialog, suiteResult: id => id === applicable[0] ? 'fail' : 'pass'});
+    const {result} = drive(w);
+    assert.equal(result.status, 'fail');
+    assert.equal(result.reason, 'a release-path check did not pass');
+    assert.equal(result.checks.recoveryDialog, false);
+    assert.ok(![...w.runs.values()].some(i => i.case_list_asset), 'no rerun');
+    assert.ok(!w.files.has('/lrec/LAST-PASS'));
+  }
+});

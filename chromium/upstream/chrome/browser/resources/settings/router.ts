@@ -3,10 +3,8 @@
 // found in the LICENSE file.
 
 import {assert, assertNotReached} from 'chrome://resources/js/assert.js';
-import {dedupingMixin as litDedupingMixin} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+import {dedupingMixin} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 import type {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
-import type {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
-import {dedupingMixin as polymerDedupingMixin} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
 
 import {loadTimeData} from './i18n_setup.js';
 
@@ -19,6 +17,7 @@ export interface SettingsRoutes {
   ADDRESSES: Route;
   ADVANCED: Route;
   AI: Route;
+  AI_AGENTS: Route;
   AI_MODE_SEARCH: Route;
   AI_SUGGESTIONS: Route;
   APPEARANCE: Route;
@@ -312,7 +311,9 @@ export class Router {
   }
 
   getRoute(routeName: string): Route {
-    return this.routeDictionary_()[routeName];
+    const route = this.routeDictionary_()[routeName];
+    assert(route);
+    return route;
   }
 
   getRoutes(): SettingsRoutes {
@@ -385,12 +386,9 @@ export class Router {
     // Allow trailing slash in paths.
     const canonicalPath = path.replace(CANONICAL_PATH_REGEX, '$1$2');
 
-    // TODO(tommycli): Use Object.values once Closure compilation supports it.
-    const matchingKey =
-        Object.keys(this.routes_)
-            .find((key) => this.routeDictionary_()[key].path === canonicalPath);
-
-    return matchingKey ? this.routeDictionary_()[matchingKey] : null;
+    return Object.values(this.routeDictionary_())
+               .find(route => route.path === canonicalPath) ||
+        null;
   }
 
   /**
@@ -410,6 +408,7 @@ export class Router {
     // We can't call |setCurrentRoute()| for the following, as it would also
     // update |oldRoute| and |currentRoute|, which should not happen when
     // only the URL parameters are updated.
+    this.wasLastRouteChangePopstate_ = false;
     this.currentQueryParameters_ = params;
     new Set(this.routeObservers_).forEach((observer) => {
       observer.currentRouteChanged(this.currentRoute, this.currentRoute);
@@ -523,37 +522,7 @@ export class Router {
 
 type Constructor<T> = new (...args: any[]) => T;
 
-export const RouteObserverMixin = polymerDedupingMixin(
-    <T extends Constructor<PolymerElement>>(superClass: T): T&
-    Constructor<RouteObserverMixinInterface> => {
-      class RouteObserverMixin extends superClass implements
-          RouteObserverMixinInterface {
-        override connectedCallback() {
-          super.connectedCallback();
-
-          assert(routerInstance);
-          routerInstance.addObserver(this);
-
-          // Emulating Polymer data bindings, the observer is called when the
-          // element starts observing the route.
-          this.currentRouteChanged(routerInstance.currentRoute, undefined);
-        }
-
-        override disconnectedCallback() {
-          super.disconnectedCallback();
-
-          assert(routerInstance);
-          routerInstance.removeObserver(this);
-        }
-
-        currentRouteChanged(_newRoute: Route, _oldRoute?: Route) {
-          assertNotReached();
-        }
-      }
-      return RouteObserverMixin;
-    });
-
-export const RouteObserverMixinLit = litDedupingMixin(
+export const RouteObserverMixinLit = dedupingMixin(
     <T extends Constructor<CrLitElement>>(superClass: T): T&
     Constructor<RouteObserverMixinInterface> => {
       class RouteObserverMixinLit extends superClass implements

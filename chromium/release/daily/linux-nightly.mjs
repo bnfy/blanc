@@ -1,13 +1,13 @@
 // The Linux night in the desktop nightly (docs/superpowers/plans/2026-12-01-linux-nightly.md,
 // Task 5; design docs/superpowers/specs/2026-12-01-linux-nightly-design.md).
 // A generator: it starts (skip checks, numbers, the server's build of both
-// prototypes and B-1 and B of both betas, the checks and uploads, six
-// dispatches), yields so runNights can finish Windows, then finishes (wait,
+// prototypes and B-1 and B of both betas, the checks and uploads, eight
+// dispatches: a suite, a recovery-dialog check and two installs per architecture), yields so runNights can finish Windows, then finishes (wait,
 // one rerun per architecture, judge, record, LAST-PASS, cleanup). It holds the
 // Linux draft only while it writes to it. It never pushes, signs or publishes.
 import path from 'node:path';
 import {skipReason} from './desktop-nightly-rules.mjs';
-import {ARCHES, nextLinuxBuilds, judgeLinuxNight, nightlyPrototypeAsset, rerunAsset} from './linux-nightly-rules.mjs';
+import {ARCHES, nextLinuxBuilds, judgeLinuxNight, nightlyPrototypeAsset, rerunAsset, RECOVERY_DIALOG_CHECK} from './linux-nightly-rules.mjs';
 import {acquireLinuxHold, readLinuxHold, releaseLinuxHold, uploadUnderLinuxHold, deleteUnderLinuxHold} from '../../linux/draft-hold.mjs';
 import {ASSET_NAME} from '../../linux/candidate.mjs';
 import {checkInstallEvidence} from '../linux-release.mjs';
@@ -179,6 +179,9 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
       const c = candidates[kind][arch];
       runs.install.push({kind, arch, id: dispatch({check: 'beta-install', arch, version: c.version, sha256: c.tarSha256})});
     }
+    runs.recoveryDialog = {};
+    for (const arch of ARCHES) runs.recoveryDialog[arch] = dispatch({check: 'candidate', arch, sha256: candidates.prototype[arch].tarSha256,
+      suite: 'none', asset: 'nightly-prototype', native_checks: RECOVERY_DIALOG_CHECK});
 
     yield;
 
@@ -209,6 +212,14 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
         if (run.conclusion !== 'success') throw new Error('failed');
         (paths.checkInstallEvidence ?? checkInstallEvidence)(run.files, {arch: install.arch, version: c.version, packages: c.packages, fingerprint});
       } catch { checks.install = false; }
+    }
+    checks.recoveryDialog = true;
+    for (const arch of ARCHES) {
+      const run = finish(runs.recoveryDialog[arch]);
+      const file = run.files.find(f => f.endsWith(path.join('native', path.basename(RECOVERY_DIALOG_CHECK, '.mjs'), 'result.json')));
+      let passed = false;
+      try { passed = run.conclusion === 'success' && !!file && readJSON(file).status === 'passed'; } catch { passed = false; }
+      if (!passed) checks.recoveryDialog = false;
     }
 
     const expect = {sourceCommit: commit, prototypeIds: {x64: candidates.prototype.x64.id, arm64: candidates.prototype.arm64.id},

@@ -328,7 +328,7 @@ void TabHandoff::Accept(BrowserWindowInterface* browser, bool new_window, base::
     if (GetBrowserWindowCreationStatusForProfile(*profile) != BrowserWindowInterface::CreationStatus::kOk) { failed(true); return; }
     BrowserWindowCreateParams params(profile, true);
     params.should_trigger_session_restore = false;
-    target = CreateBrowserWindow(std::move(params));
+    target = CreateBlancWindow(std::move(params), waap::NewWindowCreationSource::kMoveTabsToNewWindow);
     if (!target) { failed(true); return; }
     placeholder = target->GetTabStripModel()->GetActiveWebContents();
   }

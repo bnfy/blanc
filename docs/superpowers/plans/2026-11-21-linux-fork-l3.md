@@ -172,7 +172,7 @@ finding changed decision 4 with the owner's agreement.
 
 ### Task 1: The beta channel builds for Linux
 
-Patch 0116 touches 3 upstream files in 6 hunks. The desktop queue through 0116 touches 261 distinct upstream files in 919 hunks. (Measured on December 13, 2026 at the 160.0.8195.19 pin, after the Blanc 2.0 theme patches; at 160.0.8195.7 it was 263 files in 922 hunks, at 159.0.8154.33 it was 261 files in 925 hunks, at 158 924 hunks.)
+Patch 0116 touches 3 upstream files in 6 hunks. The desktop queue through 0116 touches 262 distinct upstream files in 921 hunks. (Measured on December 15, 2026 at the 161.0.8212.2 pin, unchanged at 161.0.8219.4 on December 16; at 160.0.8195.19 it was 261 files in 919 hunks, measured on December 13, 2026 after the Blanc 2.0 theme patches; at 160.0.8195.7 it was 263 files in 922 hunks, at 159.0.8154.33 it was 261 files in 925 hunks, at 158 924 hunks.)
 
 **Files:**
 - Modify: `chromium/blanc/config.gni` (allow `target_os == "linux"` with x64 or arm64 for the beta;

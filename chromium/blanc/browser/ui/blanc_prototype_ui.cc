@@ -114,6 +114,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "blanc/services/blocker/blocker_available.h"
 #include "blanc/services/blocker/blocker_proxy.h"
 #include "chrome/browser/ui/profiles/profile_picker.h"
+#include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/border.h"
 #include "base/barrier_callback.h"
@@ -430,6 +432,10 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "ui/base/webui/web_ui_util.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
+#include "ui/color/color_provider_key.h"
+#include "ui/color/color_provider_manager.h"
+#include "ui/color/system_theme.h"
+#include "ui/native_theme/native_theme.h"
 #include "ui/gfx/image/image.h"
 #include "ui/gfx/image/image_skia_operations.h"
 #include "ui/gfx/color_utils.h"
@@ -452,11 +458,15 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "blanc/common/menu_strings.h"
 #include "blanc/common/settings_strings.h"
 #include "blanc/common/visual_theme.h"
+#include "blanc/browser/ui/color/blanc_color_mixer.h"
 #include "blanc/browser/sync/desktop_sync_service.h"
 #include "blanc/browser/sync/desktop_sync_settings.h"
 #include "content/public/browser/context_menu_params.h"
 #include "third_party/blink/public/common/context_menu_data/edit_flags.h"
 #include "ui/base/accelerators/accelerator.h"
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+#include "ui/base/accelerators/menu_label_accelerator_util.h"
+#endif
 #include "ui/base/clipboard/clipboard.h"
 #include "ui/menus/simple_menu_model.h"
 #include "ui/views/controls/menu/menu_item_view.h"
@@ -480,6 +490,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #endif
 #if BUILDFLAG(IS_MAC)
 #include "base/mac/mac_util.h"
+#include "content/public/browser/page.h"
 #include "ui/gfx/geometry/rect_conversions.h"
 #include "ui/views/background.h"
 #include "ui/views/widget/widget_delegate.h"
@@ -516,6 +527,11 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "modules/selected_custom.cc"
 #include "modules/selected_shipping.cc"
 #include "modules/selected_shipping_browser.cc"
+#include "components/prefs/scoped_user_pref_update.h"
+#include "chrome/browser/ui/waap/window_creation.h"
+
+// Chromium 161 dropped the global WindowOpenDisposition alias.
+using WindowOpenDisposition = ui::mojom::WindowOpenDisposition;
 
 namespace blanc_prototype {
 // The Island's own header height, before auto-hide moves the page over it.
@@ -535,6 +551,34 @@ bool IslandTakesClick(views::View* parent, views::View* island, const gfx::Point
 // window's Island host paints the band from `spec` (cleared when null).
 void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int* band, int* rail);
 namespace {
+
+// Chromium 161 CHECKs, when a normal window is shown, that its creation
+// source was recorded (InitialWebUIWindowMetricsManager). Every window Blanc
+// opens itself goes through here. The source only feeds a histogram Blanc
+// never uploads.
+BrowserWindowInterface* CreateBlancWindow(
+    BrowserWindowCreateParams params,
+    waap::NewWindowCreationSource source = waap::NewWindowCreationSource::kNewEmptyWindow) {
+  return waap::CreateBrowserWindowAndRecordCreationSource(std::move(params), source);
+}
+
+// Chromium 161's selection change carries tab states, not WebContents.
+content::WebContents* SelectionContents(const tabs::TabStripModelSelectionState& state) {
+  tabs::TabInterface* tab = state.active_tab();
+  return tab ? tab->GetContents() : nullptr;
+}
+
+// Chromium 161 returns a RestoreResult; the closed-tab code works with the
+// restored tabs, or nothing when the entry wasn't restored.
+std::optional<std::vector<sessions::LiveTab*>> RestoreEntry(
+    sessions::TabRestoreService* service, sessions::LiveTabContext* context, SessionID id,
+    WindowOpenDisposition disposition = WindowOpenDisposition::kNewForegroundTab) {
+  auto result = service->RestoreEntryById(context, id, disposition);
+  if (result.status != sessions::TabRestoreService::RestoreResult::Status::kRestored) return std::nullopt;
+  std::vector<sessions::LiveTab*> tabs;
+  for (const auto& tab : result.restored_tabs) tabs.push_back(tab.get());
+  return tabs;
+}
 
 // Chromium 160 names why a session file is rewritten, only for a histogram
 // Blanc never uploads. Blanc rewrites it after moving windows and tabs
@@ -995,12 +1039,12 @@ base::DictValue FavoriteRecord(bookmarks::BookmarkModel* model,
 void CollectFavorites(bookmarks::BookmarkModel* model,
                       const bookmarks::BookmarkNode* node,
                       base::ListValue& items, bool include_favicons) {
-  for (const auto& child : node->children()) {
+  for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(node)) {
     if (items.size() >= kFavoritesLimit) return;
     if (child->is_folder()) {
-      CollectFavorites(model, child.get(), items, include_favicons);
+      CollectFavorites(model, child, items, include_favicons);
     } else if (child->is_url() && IsFavoritable(child->url())) {
-      items.Append(FavoriteRecord(model, child.get(), include_favicons));
+      items.Append(FavoriteRecord(model, child, include_favicons));
     }
   }
 }
@@ -1517,6 +1561,10 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
     auto* toolbar = LiveToolbar();
     return toolbar ? toolbar->GetExtensionsContainerViews() : nullptr;
   }
+  agents::AgentToolbarButtonsContainer* GetAgentToolbarButtonsContainer() override {
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetAgentToolbarButtonsContainer() : nullptr;
+  }
   PinnedToolbarActions* GetPinnedToolbarActions() override {
     auto* toolbar = LiveToolbar();
     auto* inner = toolbar ? toolbar->GetPinnedToolbarActions() : nullptr;
@@ -1795,7 +1843,7 @@ class RestartToUpdateGate : public content::NavigationThrottle {
             auto* requester = document.AsRenderFrameHostIfValid();
             if (requester && requester->HasTransientUserActivation() &&
                 advertised == CurrentRecommendedVersion()) {
-              chrome::AttemptRestart();
+              chrome::AttemptRestart(chrome::RestartReason::kMenuRelaunch);
             }
           }, frame->GetWeakDocumentPtr(), version));
     } else {
@@ -1941,6 +1989,8 @@ class Owner : public base::SupportsUserData::Data,
   std::unique_ptr<blanc::IslandGlassMac> glass;
   base::RepeatingCallback<void(bool)> glass_changed;
   std::vector<gfx::RectF> glass_buttons;
+  bool glass_enabled = false;
+  views::ViewTracker band_wallpaper;
   views::ViewTracker band_under;
   std::optional<SkColor> band_under_color;
 #endif
@@ -1982,7 +2032,7 @@ class Owner : public base::SupportsUserData::Data,
     StartSpacesMirror();
     InitializeMiniShortcut();
 #if BUILDFLAG(IS_MAC)
-    blanc::InstallMiniWindowMenu();
+    blanc::InstallAppMenus();
 #endif
     Live().insert(this);
 #if BUILDFLAG(IS_MAC)
@@ -2474,7 +2524,7 @@ class Owner : public base::SupportsUserData::Data,
     // A tab that arrives without taking over was opened in the background.
     if (change.type() == TabStripModelChange::kInserted) {
       for (const auto& inserted : change.GetInsert()->contents)
-        if (inserted.contents != selection.new_contents)
+        if (inserted.contents != SelectionContents(selection.new_state))
           background_opened.insert(sessions::SessionTabHelper::IdForTab(inserted.contents).id());
     }
     // A Glance over a split stays while focus moves between the panes it
@@ -2485,19 +2535,19 @@ class Owner : public base::SupportsUserData::Data,
       if (change.type() == TabStripModelChange::kRemoved)
         for (const auto& removed : change.GetRemove()->contents)
           gone |= sessions::SessionTabHelper::IdForTab(removed.contents).id() == overlay_glance;
-      if (gone || (selection.active_tab_changed() && selection.new_contents &&
-          !overlay_panes.contains(sessions::SessionTabHelper::IdForTab(selection.new_contents).id())))
+      if (gone || (selection.active_tab_changed() && SelectionContents(selection.new_state) &&
+          !overlay_panes.contains(sessions::SessionTabHelper::IdForTab(SelectionContents(selection.new_state)).id())))
         EndOverlayGlance(this, false);
     }
     // A Glance belongs to the page it opened over: switching away ends it.
-    if (selection.active_tab_changed() && glance_main >= 0 && selection.new_contents) {
-      const int id = sessions::SessionTabHelper::IdForTab(selection.new_contents).id();
+    if (selection.active_tab_changed() && glance_main >= 0 && SelectionContents(selection.new_state)) {
+      const int id = sessions::SessionTabHelper::IdForTab(SelectionContents(selection.new_state)).id();
       if (id != glance_main && id != glance_reference) {
         // A link that opens a new tab from the Glance page lands in the Glance.
-        auto* entry = selection.new_contents->GetController().GetPendingEntry();
-        if (!entry) entry = selection.new_contents->GetController().GetLastCommittedEntry();
-        const bool from_glance = change.type() == TabStripModelChange::kInserted && selection.old_contents &&
-            sessions::SessionTabHelper::IdForTab(selection.old_contents).id() == glance_reference &&
+        auto* entry = SelectionContents(selection.new_state)->GetController().GetPendingEntry();
+        if (!entry) entry = SelectionContents(selection.new_state)->GetController().GetLastCommittedEntry();
+        const bool from_glance = change.type() == TabStripModelChange::kInserted && SelectionContents(selection.old_state) &&
+            sessions::SessionTabHelper::IdForTab(SelectionContents(selection.old_state)).id() == glance_reference &&
             entry && ui::PageTransitionCoreTypeIs(entry->GetTransitionType(), ui::PAGE_TRANSITION_LINK);
         EndGlanceSoon(this, from_glance ? id : -1);
       }
@@ -2795,6 +2845,7 @@ void ConvertPointToIsland(const views::View* source, const views::View* island, 
 // Phase 4 spike: native Liquid Glass for the Island's own window (below).
 void CreateIslandGlass(Owner* owner);
 void SendGlassButtons(Owner* owner);
+void SetIslandGlassTone(Owner* owner, std::optional<bool> dark);
 // The key window follows focus between the Island's window and the browser's.
 void ActivateIslandWindow(Owner* owner);
 void ActivateBrowserWindow(Owner* owner);
@@ -3414,7 +3465,7 @@ class SpaceHold : public base::SupportsUserData::Data, public TabStripModelObser
     params.omit_from_session_restore = true;
     params.should_trigger_session_restore = false;
     params.initial_bounds = bounds;
-    hold->window_ = CreateBrowserWindow(std::move(params));
+    hold->window_ = CreateBlancWindow(std::move(params));
 #if BUILDFLAG(IS_MAC)
     blanc::KeepWindowOutOfMenus(hold->window_->GetWindow()->GetNativeWindow());
 #endif
@@ -4482,8 +4533,8 @@ std::optional<bool> RestorePartialSplit(BrowserWindowInterface* browser,
   const auto survivor_history_id = saved.tabs[retained]->id;
   const auto missing_history_id = saved.tabs[missing]->id;
   const auto visual = saved.visual_data;
-  const auto restored = service->RestoreEntryById(BrowserLiveTabContext::From(browser),
-      missing_history_id, WindowOpenDisposition::kNewForegroundTab);
+  const auto restored = RestoreEntry(service, BrowserLiveTabContext::From(browser),
+      missing_history_id);
   if (!restored || restored->size() != 1 || !(*restored)[0]) return false;
   content::WebContents* recovered = nullptr;
   for (int i = 0; i < model->count(); ++i)
@@ -4545,7 +4596,7 @@ std::optional<bool> RestoreClosedBatch(BrowserWindowInterface* browser,
     const auto focus = ClosedSplitFocus(*entry);
     const auto collapsed = ClosedGroupCollapsed(*entry);
     const auto group = ClosedSavedGroup(*entry);
-    const auto restored = service->RestoreEntryById(context, id, WindowOpenDisposition::kNewForegroundTab);
+    const auto restored = RestoreEntry(service, context, id);
     if (!restored) {success = false; continue;}
     RestoreClosedSplitMetadata(browser, focus, *restored);
     RestoreClosedGroupCollapsed(browser, collapsed, group, *restored);
@@ -7158,7 +7209,7 @@ BrowserWindowInterface* EnsureRouteWindow() {
       GetBrowserWindowCreationStatusForProfile(*profile) != BrowserWindowInterface::CreationStatus::kOk) return nullptr;
   BrowserWindowCreateParams params(profile, true);
   params.should_trigger_session_restore = false;
-  return CreateBrowserWindow(std::move(params));
+  return CreateBlancWindow(std::move(params));
 }
 void OpenRoutedURL(BrowserWindowInterface* browser, const GURL& url, bool private_tab, bool background) {
   if (!browser || browser->IsDeleteScheduled()) return;
@@ -7182,7 +7233,7 @@ void FinishLinkRoute(const std::string& token, bool accepted) {
     auto* profile = target->GetProfile();
     if (GetBrowserWindowCreationStatusForProfile(*profile) == BrowserWindowInterface::CreationStatus::kOk) {
       BrowserWindowCreateParams params(profile, true); params.should_trigger_session_restore = false;
-      target = CreateBrowserWindow(std::move(params));
+      target = CreateBlancWindow(std::move(params), waap::NewWindowCreationSource::kNavigation);
     } else target = nullptr;
   } else if (!same_profile) target = nullptr;
   if (!target) {target = pending.source ? pending.source.get() : EnsureRouteWindow(); pending.private_tab = false;}
@@ -7228,7 +7279,7 @@ void LoadedRouteProfile(std::string token, Profile* profile) {
     if (GetBrowserWindowCreationStatusForProfile(*profile) != BrowserWindowInterface::CreationStatus::kOk) {FinishLinkRoute(token, false); return;}
     BrowserWindowCreateParams params(profile, true);
     params.should_trigger_session_restore = false;
-    browser = CreateBrowserWindow(std::move(params));
+    browser = CreateBlancWindow(std::move(params), waap::NewWindowCreationSource::kNavigation);
     if (!browser) {FinishLinkRoute(token, false); return;}
     chrome::AddTabAt(browser, GURL("chrome://newtab/"), -1, false);
     if (pending.background) browser->GetWindow()->ShowInactive(); else browser->GetWindow()->Show();
@@ -7354,9 +7405,9 @@ class CreatedSearchTabCapture : public TabStripModelObserver {
     if (change.type() == TabStripModelChange::kInserted) {
       const auto* insert = change.GetInsert();
       if (seen_ || insert->contents.size() != 1 || !original_ ||
-          selection.old_contents != original_.get()) { invalid_ = true; return; }
+          SelectionContents(selection.old_state) != original_.get()) { invalid_ = true; return; }
       auto* candidate = insert->contents[0].contents.get();
-      if (!candidate || selection.new_contents != candidate ||
+      if (!candidate || SelectionContents(selection.new_state) != candidate ||
           model_->GetIndexOfWebContents(candidate) == TabStripModel::kNoTab) {
         invalid_ = true; return;
       }
@@ -7505,6 +7556,11 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     CreateIslandGlass(owner);
   }
   void SendGlassState(bool enabled) {
+    if (auto* owner = GetOwner(web_ui()->GetWebContents())) {
+      if (!enabled) SetIslandGlassTone(owner, std::nullopt);
+      owner->glass_enabled = enabled;
+      if (auto* browser = BrowserViewFor(owner)) browser->InvalidateLayout();
+    }
     if (!IsJavascriptAllowed() || !IsIslandHost()) return;
     web_ui()->CallJavascriptFunctionUnsafe("blancPrototypeEvent",
         base::Value("nativeGlass"), base::Value(enabled));
@@ -7588,6 +7644,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
 #if BUILDFLAG(IS_MAC)
       if (owner->glass && web_ui()->GetRenderFrameHost() ==
                               web_ui()->GetWebContents()->GetPrimaryMainFrame()) {
+        owner->glass_enabled = false;
+        SetIslandGlassTone(owner, std::nullopt);
         owner->glass.reset();
       }
 #endif
@@ -9066,9 +9124,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
               .Append(base::UTF16ToUTF8(node->GetTitle()))
               .Append(folder ? base::Value(base::UTF16ToUTF8(folder->GetTitle())) : base::Value()));
         };
-        for (const auto& child : root->children()) {
-          if (child->is_url()) { add(child.get(), nullptr); continue; }
-          for (const auto& inner : child->children()) if (inner->is_url()) add(inner.get(), child.get());
+        for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(root)) {
+          if (child->is_url()) { add(child, nullptr); continue; }
+          for (const bookmarks::BookmarkNode* inner : blanc::favorites::ChildNodes(child)) if (inner->is_url()) add(inner, child);
         }
         std::ranges::stable_sort(ordered, {}, [](const auto& row) { return row.first; });
         for (auto& row : ordered) rows.Append(std::move(row.second));
@@ -9705,6 +9763,53 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     }
     if (message[1].GetString() == "clickAppMenuAbout" && message[2].GetList().empty()) {
       Reply(id, true, base::Value(blanc::ClickAppMenuAbout()));
+      return;
+    }
+    // Help → Keyboard Shortcuts: the Help menu top to bottom (blanc::
+    // HelpMenuItemTitles), and its Show All Shortcuts… chosen as a click would.
+    if (message[1].GetString() == "helpMenuItems" && message[2].GetList().empty()) {
+      base::ListValue titles;
+      for (const auto& title : blanc::HelpMenuItemTitles()) titles.Append(base::UTF16ToUTF8(title));
+      Reply(id, true, base::Value(std::move(titles)));
+      return;
+    }
+    if (message[1].GetString() == "clickShowAllShortcuts" && message[2].GetList().empty()) {
+      Reply(id, true, base::Value(blanc::ClickShowAllShortcuts()));
+      return;
+    }
+#endif
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+    // The Island's app menu (patch 0146): its top-level labels, and its
+    // Keyboard Shortcuts submenu's rows with their keys; with true, Show All
+    // Shortcuts… chosen as a click would.
+    if (message[1].GetString() == "islandMenuShortcuts" && message[2].GetList().size() == 1 &&
+        message[2].GetList()[0].is_bool()) {
+      auto* owner = GetOwner(web_ui()->GetWebContents());
+      auto* browser = owner ? owner->browser.get() : nullptr;
+      auto* browser_view = browser ? BrowserView::GetBrowserViewForBrowser(browser) : nullptr;
+      if (!browser_view || !browser_view->toolbar()) { Reply(id, false, base::Value()); return; }
+      auto* toolbar = browser_view->toolbar();
+      AppMenuModel app_menu(toolbar, browser, toolbar->app_menu_icon_controller(),
+                            AppMenuModel::GetAlertItemForRunningTutorial(browser));
+      app_menu.Init();
+      base::ListValue top, rows;
+      for (size_t i = 0; i < app_menu.GetItemCount(); ++i)
+        top.Append(app_menu.GetTypeAt(i) == ui::MenuModel::TYPE_SEPARATOR ? "-" : base::UTF16ToUTF8(app_menu.GetLabelAt(i)));
+      const auto index = app_menu.GetIndexOfCommandId(kShortcutsMenuCommand);
+      ui::MenuModel* shortcuts = index ? app_menu.GetSubmenuModelAt(*index) : nullptr;
+      if (shortcuts) {
+        for (size_t i = 0; i < shortcuts->GetItemCount(); ++i) {
+          if (shortcuts->GetTypeAt(i) == ui::MenuModel::TYPE_SEPARATOR) { rows.Append("-"); continue; }
+          ui::Accelerator accelerator;
+          std::string row = base::UTF16ToUTF8(shortcuts->GetLabelAt(i));
+          if (shortcuts->GetAcceleratorAt(i, &accelerator))
+            row += " [" + base::UTF16ToUTF8(accelerator.GetShortcutText()) + "]";
+          if (!shortcuts->IsEnabledAt(i)) row += " (disabled)";
+          rows.Append(row);
+        }
+        if (message[2].GetList()[0].GetBool()) shortcuts->ActivatedAt(shortcuts->GetItemCount() - 1);
+      }
+      Reply(id, true, base::Value(base::DictValue().Set("top", std::move(top)).Set("shortcuts", std::move(rows))));
       return;
     }
 #endif
@@ -12730,7 +12835,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       // A page that crashed while held would show blank; it has nothing to keep.
       for (auto& page : pages) if (page && page->IsCrashed()) page.reset();
       if (std::ranges::any_of(pages, [](const auto& page) { return !!page; })) {
-        auto* created = CreateBrowserWindow(BrowserWindowCreateParams(profile, true));
+        auto* created = CreateBlancWindow(BrowserWindowCreateParams(profile, true), waap::NewWindowCreationSource::kMoveTabsToNewWindow);
         for (size_t i = 0; i < pages.size(); ++i) {
           if (!pages[i]) continue;
           ShowHeldPage(created, std::move(pages[i]),
@@ -13212,10 +13317,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
             : ClosedSplitFocus(*service->entries().front());
         // UNKNOWN disposition routes an old browser ID to another window
         // after restart. Blanc reopens a closed split into the current window.
-        const auto restored = split_focus
-            ? service->RestoreEntryById(context, service->entries().front()->id,
-                  WindowOpenDisposition::kNewForegroundTab).value_or(std::vector<sessions::LiveTab*>())
-            : service->RestoreMostRecentEntry(context);
+        const auto restored = service->entries().empty() ? std::vector<sessions::LiveTab*>()
+            : RestoreEntry(service, context, service->entries().front()->id,
+                  split_focus ? WindowOpenDisposition::kNewForegroundTab : WindowOpenDisposition::kUnknown)
+                  .value_or(std::vector<sessions::LiveTab*>());
         RestoreClosedSplitMetadata(browser, split_focus, restored);
         const bool group_restored = RestoreClosedGroupCollapsed(
             browser, collapsed, saved_group, restored);
@@ -13251,8 +13356,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           const auto collapsed = ClosedGroupCollapsed(*entry);
           const auto saved_group = ClosedSavedGroup(*entry);
           const auto split_focus = ClosedSplitFocus(*entry);
-          const auto restored = service->RestoreEntryById(context, id_to_restore,
-              WindowOpenDisposition::kNewForegroundTab);
+          const auto restored = RestoreEntry(service, context, id_to_restore);
           if (restored) {
             RestoreClosedSplitMetadata(browser, split_focus, *restored);
             RestoreClosedGroupCollapsed(browser, collapsed, saved_group, *restored);
@@ -13789,9 +13893,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           content::HostZoomMap::GetZoomLevel(contents));
       gfx::Point origin;
       views::View::ConvertPointToWidget(owner->view, &origin);
+      const bool dark = args[2].GetBool();
+      SetIslandGlassTone(owner, dark);
       owner->glass->SetSurfaces(args[0].GetList(), args[1].GetInt(),
-                                args[2].GetBool(), zoom,
-                                origin.OffsetFromOrigin());
+                                dark, zoom, origin.OffsetFromOrigin());
       reply(true, base::Value());
       return;
     }
@@ -14245,7 +14350,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           if (group) groups.emplace(*group, *GroupVisuals(model, *group));
         }
         // Allocate before detaching: an unavailable window changes nothing.
-        auto* created = CreateBrowserWindow(BrowserWindowCreateParams(profile, true));
+        auto* created = CreateBlancWindow(BrowserWindowCreateParams(profile, true), waap::NewWindowCreationSource::kMoveTabsToNewWindow);
         if (!created) { reply(true, base::Value(false)); return; }
         if (pages.size() == static_cast<size_t>(model->count()))
           chrome::AddTabAt(browser, GURL("chrome://newtab/"), -1, false);
@@ -15477,8 +15582,7 @@ bool RestoreClosedSplitFromCommand(BrowserWindowInterface* browser) {
   if (!focus) return false;
   auto* context = BrowserLiveTabContext::From(browser);
   if (!context) return false;
-  const auto restored = service->RestoreEntryById(context, service->entries().front()->id,
-      WindowOpenDisposition::kNewForegroundTab);
+  const auto restored = RestoreEntry(service, context, service->entries().front()->id);
   if (restored) RestoreClosedSplitMetadata(browser, focus, *restored);
   return true;
 }
@@ -15827,6 +15931,49 @@ bool RunBlancShortcut(gfx::NativeWindow window, std::string_view id, bool repeat
   }
   return true;
 }
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+namespace {
+// Keep these menu-only IDs out of Chromium's browser command dispatcher.
+// SimpleMenuModel's delegate enables rows by default. Selecting a reference
+// just closes the menu.
+class ShortcutsMenu final : public ui::SimpleMenuModel, public ui::SimpleMenuModel::Delegate {
+ public:
+  explicit ShortcutsMenu(BrowserWindowInterface* browser)
+      : SimpleMenuModel(this), browser_(browser->GetWeakPtr()) {
+    const auto& labels = blanc::menu::ForLocale(g_browser_process->GetApplicationLocale());
+    int command = kShowAll + 1;
+    // Preserve the literal ampersand in "Search & Commands" for Views and
+    // screen readers. The Island runs the app menu with HAS_MNEMONICS.
+    for (auto row : labels.aura_shortcut_rows)
+      AddItem(command++, ui::EscapeMenuLabelAmpersands(std::u16string(row)));
+    AddSeparator(ui::NORMAL_SEPARATOR);
+    AddItem(kShowAll, std::u16string(labels.show_all_shortcuts));
+  }
+
+  bool GetAcceleratorForCommandId(int command, ui::Accelerator* accelerator) const override {
+    return command == kShowAll && blanc::GetShortcutAccelerator("show-shortcuts", accelerator);
+  }
+
+  void ExecuteCommand(int command, int) override {
+    if (command != kShowAll || !browser_ || browser_->IsDeleteScheduled()) return;
+    auto* window = browser_->GetWindow();
+    if (!window) return;
+    if (auto* native = window->GetNativeWindow())
+      RunBlancShortcut(native, "show-shortcuts", /*repeat=*/false);
+  }
+
+ private:
+  static constexpr int kShowAll = kShortcutsMenuCommand + 1;
+  static_assert(kShowAll + blanc::menu::kLabels_en.aura_shortcut_rows.size() < IDC_FIRST_UNBOUNDED_MENU);
+  const base::WeakPtr<BrowserWindowInterface> browser_;
+};
+}  // namespace
+
+std::unique_ptr<ui::SimpleMenuModel> CreateShortcutsMenu(BrowserWindowInterface* browser) {
+  return std::make_unique<ShortcutsMenu>(browser);
+}
+#endif
+
 bool IsPersistentSplitTab(content::WebContents* tab) {
   return IsEnabled() && !tab->GetBrowserContext()->IsOffTheRecord() && tab->GetUserData(kPersistentSplitKey);
 }
@@ -16100,6 +16247,34 @@ bool Config::IsWebUIEnabled(content::BrowserContext*) {
   return IsEnabled();
 }
 
+namespace {
+
+// The text of a recovery dialog, which opens with no parent window. On Linux
+// such a dialog has no bubble frame, so its maximum size comes from here: a
+// Label's is its unwrapped one-line size, and DialogClientView adds only the
+// button row. With a fixed width the text wraps, so the minimum came out
+// taller than the maximum, which xdg-shell forbids: GNOME's Mutter answered
+// "Invalid min/max size" and disconnected Blanc. No maximum (0 x 0) leaves
+// the window just its minimum. The dialog still can't be resized:
+// DialogDelegate::CanResize() stays false, so its frame offers no edges.
+class RecoveryDialogText final : public views::Label {
+  METADATA_HEADER(RecoveryDialogText, views::Label)
+
+ public:
+  explicit RecoveryDialogText(std::u16string_view text) : views::Label(text) {
+    SetMultiLine(true);
+    SetHorizontalAlignment(gfx::ALIGN_LEFT);
+    SetBorder(views::CreateEmptyBorder(gfx::Insets(24)));
+  }
+
+  gfx::Size GetMaximumSize() const override { return gfx::Size(); }
+};
+
+BEGIN_METADATA(RecoveryDialogText)
+END_METADATA
+
+}  // namespace
+
 base::OnceClosure ShowBlockerRecovery() {
   auto dialog = std::make_unique<views::DialogDelegate>();
   dialog->SetTitle(u"Blocking is unavailable");
@@ -16115,13 +16290,9 @@ base::OnceClosure ShowBlockerRecovery() {
     return false;
   }));
   dialog->set_fixed_width(440);
-  auto label = std::make_unique<views::Label>(
+  dialog->SetContentsView(std::make_unique<RecoveryDialogText>(
       u"Requests are blocked to protect your browsing. "
-      u"Quit and reopen Blanc to restore blocking.");
-  label->SetMultiLine(true);
-  label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
-  label->SetBorder(views::CreateEmptyBorder(gfx::Insets(24)));
-  dialog->SetContentsView(std::move(label));
+      u"Quit and reopen Blanc to restore blocking."));
   auto* widget = views::DialogDelegate::CreateDialogWidget(
       dialog.get(), gfx::NativeWindow(), gfx::NativeView());
   widget->Show();
@@ -16143,15 +16314,11 @@ base::OnceClosure ShowSessionRecovery() {
   dialog->SetShowCloseButton(false);
   dialog->set_esc_should_cancel_dialog_override(false);
   dialog->set_fixed_width(440);
-  auto label = std::make_unique<views::Label>(
+  dialog->SetContentsView(std::make_unique<RecoveryDialogText>(
       u"Blanc is waiting for access to your saved session.\n\n"
       u"If macOS asks for keychain access, allow it to continue. "
       u"Your saved tabs are kept untouched. They will reopen automatically "
-      u"when access is ready.");
-  label->SetMultiLine(true);
-  label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
-  label->SetBorder(views::CreateEmptyBorder(gfx::Insets(24)));
-  dialog->SetContentsView(std::move(label));
+      u"when access is ready."));
   auto* widget = views::DialogDelegate::CreateDialogWidget(
       dialog.get(), gfx::NativeWindow(), gfx::NativeView());
   widget->Show();
@@ -16455,6 +16622,53 @@ std::unique_ptr<views::WebView> CreateIsland(
   return view;
 }
 
+const ui::ColorProvider* IslandSystemThemeColors(const views::Widget* widget,
+                                                 Profile* profile) {
+#if BUILDFLAG(IS_LINUX)
+  if (!widget || !profile) return nullptr;
+  Profile* original = profile->GetOriginalProfile();
+  const ThemeService* themes = ThemeServiceFactory::GetForProfile(original);
+  // The same cases in which ThemeService installs Blanc's palette (patch
+  // 0135), except that a GTK or Qt system theme is in use.
+  if (!themes || !themes->UsingSystemTheme() ||
+      !themes->IsSystemThemeDistinctFromDefaultTheme() ||
+      themes->UsingPolicyTheme() || themes->UsingDeviceTheme() ||
+      !themes->GetIsBaseline() || themes->GetIsGrayscale() ||
+      profile->IsEnterpriseIsolatedModeProfile())
+    return nullptr;
+  // The system's light or dark mode and accessibility settings, then Blanc's
+  // Light or Dark choice, as ThemeService::GetColorProviderKey applies it.
+  ui::ColorProviderKey key =
+      widget->GetNativeTheme()->GetColorProviderKey(nullptr);
+  const ThemeService::BrowserColorScheme scheme =
+      themes->GetBrowserColorScheme();
+  if (scheme != ThemeService::BrowserColorScheme::kSystem) {
+    key.color_mode = scheme == ThemeService::BrowserColorScheme::kLight
+                         ? ui::ColorProviderKey::ColorMode::kLight
+                         : ui::ColorProviderKey::ColorMode::kDark;
+  }
+  if (key.contrast_mode != ui::ColorProviderKey::ContrastMode::kNormal ||
+      key.forced_colors != ui::ColorProviderKey::ForcedColors::kNone)
+    return nullptr;
+  key.system_theme = ui::SystemTheme::kDefault;
+  key.custom_theme = nullptr;
+  key.user_color = std::nullopt;
+  key.user_color_source = ui::ColorProviderKey::UserColorSource::kBaseline;
+  key.scheme_variant = std::nullopt;
+  key.app_controller =
+      blanc::GetColorSupplier(blanc::GetVisualTheme(original->GetPrefs()));
+  if (profile->IsOffTheRecord()) {
+    // As ThemeService::GetIncognitoOrIsolatedColorProviderKey does: Blanc's
+    // private palette follows the grayscale source.
+    key.color_mode = ui::ColorProviderKey::ColorMode::kDark;
+    key.user_color_source = ui::ColorProviderKey::UserColorSource::kGrayscale;
+  }
+  return ui::ColorProviderManager::Get().GetColorProviderFor(key);
+#else
+  return nullptr;
+#endif
+}
+
 bool OpenExtensions(BrowserWindowInterface* browser) {
   if (!IsIslandWindow(browser)) return false;
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
@@ -16567,6 +16781,15 @@ void FocusDockActiveWindow() {
     return;
   }
   ReopenHeldWindow();
+#endif
+}
+
+void ShowShortcutsFromMenu() {
+#if BUILDFLAG(IS_MAC)
+  FocusDockActiveWindow();
+  if (auto* browser = DockFrontWindow()) {
+    RunBlancShortcut(browser->GetWindow()->GetNativeWindow(), "show-shortcuts", /*repeat=*/false);
+  }
 #endif
 }
 
@@ -16928,6 +17151,21 @@ int RailWidth(views::View* parent) {
   return owner && owner->vertical ? std::min(owner->rail_width, std::max(0, parent->width() - 392)) : 0;
 }
 
+#if BUILDFLAG(IS_MAC)
+namespace {
+bool UsesIslandWindow();
+
+// Retain the already validated Start Page layers with their document, so
+// switching tabs restores the right crop and navigating drops it. A plain
+// fill needs only the solid view that already backs the window buttons.
+constexpr char kGlassBandSpecKey[] = "blanc.glass.band";
+struct GlassBandSpec : base::SupportsUserData::Data {
+  explicit GlassBandSpec(const std::string& json) : json(json) {}
+  std::string json;
+};
+}  // namespace
+#endif
+
 void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int* band, int* rail) {
   *band = *rail = 0;
   if (!tab || tab->GetBrowserContext()->IsOffTheRecord()) return;
@@ -16965,6 +17203,21 @@ void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int*
     forwarded.Set("rail", *rail);
     json = base::WriteJson(forwarded).value_or("null");
   }
+#if BUILDFLAG(IS_MAC)
+  if (UsesIslandWindow()) {
+    auto& page = tab->GetPrimaryPage();
+    const auto* layers = spec ? spec->FindList("layers") : nullptr;
+    const bool has_image = layers && std::ranges::any_of(*layers, [](const base::Value& layer) {
+      const auto* image = layer.GetDict().FindString("image");
+      return image && *image != "none";
+    });
+    if (json != "null" && (has_image || spec->contains("sunriseAt")))
+      page.SetUserData(kGlassBandSpecKey, std::make_unique<GlassBandSpec>(json));
+    else
+      page.RemoveUserData(kGlassBandSpecKey);
+    if (tab == model->GetActiveWebContents()) parent->InvalidateLayout();
+  }
+#endif
   frame->ExecuteJavaScript(
       base::UTF8ToUTF16(base::StringPrintf("window.BlancPrototypeHost?.pageBackdrop(%d, %s)",
           sessions::SessionTabHelper::IdForTab(tab).id(), json.c_str())), base::NullCallback());
@@ -17265,6 +17518,17 @@ class IslandWindowDelegate : public views::WidgetDelegate {
   bool OnCloseRequested(views::Widget::ClosedReason) override { return false; }
 };
 
+// Keep the widget's inherited key intact. A widget-wide mode override also
+// changes prefers-color-scheme in the host that decides the glass tone.
+class IslandWidget : public views::Widget {
+ public:
+  const ui::ColorProvider* DarkColors() const {
+    auto key = GetColorProviderKey();
+    key.color_mode = ui::ColorProviderKey::ColorMode::kDark;
+    return ui::ColorProviderManager::Get().GetColorProviderFor(key);
+  }
+};
+
 class IslandWindow : public views::WidgetObserver {
  public:
   IslandWindow(views::Widget* browser, views::View* browser_view)
@@ -17279,13 +17543,13 @@ class IslandWindow : public views::WidgetObserver {
     // Until the glass's pointer watch runs, the page keeps every click.
     params.accept_events = false;
     params.name = "BlancIslandWindow";
-    widget_ = std::make_unique<views::Widget>();
+    widget_ = std::make_unique<IslandWidget>();
     widget_->Init(std::move(params));
     widget_->SetContentsView(std::make_unique<views::View>());
     observations_.AddObservation(browser);
     observations_.AddObservation(widget_.get());
   }
-  views::Widget* widget() { return widget_.get(); }
+  IslandWidget* widget() { return widget_.get(); }
   views::Widget* browser() { return browser_; }
 
   void OnWidgetDestroying(views::Widget* widget) override;
@@ -17304,7 +17568,7 @@ class IslandWindow : public views::WidgetObserver {
   raw_ptr<views::Widget> browser_;
   raw_ptr<views::View> browser_view_;
   IslandWindowDelegate delegate_;
-  std::unique_ptr<views::Widget> widget_;
+  std::unique_ptr<IslandWidget> widget_;
   std::unique_ptr<views::Widget::PaintAsActiveLock> paint_as_active_;
   base::ScopedMultiSourceObservation<views::Widget, views::WidgetObserver> observations_{this};
 };
@@ -17325,6 +17589,50 @@ void IslandWindow::OnWidgetDestroying(views::Widget* widget) {
   paint_as_active_.reset();
   auto node = IslandWindows().extract(widget);
 }
+
+// The Island window draws above AppKit's rim and drop shadow. Put the
+// wallpaper in the browser's band instead, below the entire glass view.
+// This small, inert WebUI uses the host's painter without loading the
+// Island or receiving its bridge. Reuse it across Start Pages in a window.
+class GlassBandWallpaper final : public views::WebView {
+  METADATA_HEADER(GlassBandWallpaper, views::WebView)
+
+ public:
+  explicit GlassBandWallpaper(Profile* profile) : views::WebView(profile) {
+    SetCanProcessEventsWithinSubtree(false);
+    GetViewAccessibility().SetIsIgnored(true);
+    const GURL url("chrome://blanc-prototype/glass-band.html");
+    GetWebContents(url)->SetPageBaseBackgroundColor(SK_ColorTRANSPARENT);
+    LoadInitialURL(url);
+  }
+
+  FocusBehavior GetFocusBehavior() const override { return FocusBehavior::NEVER; }
+
+  void SetBackdrop(const std::string& json) {
+    if (json_ == json) return;
+    json_ = json;
+    if (GetWebContents()->IsDocumentOnLoadCompletedInPrimaryMainFrame())
+      PaintBackdrop();
+  }
+
+ private:
+  void DocumentOnLoadCompletedInPrimaryMainFrame() override { PaintBackdrop(); }
+
+  void PaintBackdrop() {
+    auto* frame = GetWebContents()->GetPrimaryMainFrame();
+    if (json_.empty() || !frame || !frame->IsRenderFrameLive() || frame->IsErrorDocument() ||
+        frame->GetLastCommittedURL() != GURL("chrome://blanc-prototype/glass-band.html") ||
+        !content::ChildProcessSecurityPolicy::GetInstance()->HasWebUIBindings(
+            frame->GetProcess()->GetID())) return;
+    frame->ExecuteJavaScript(base::UTF8ToUTF16("window.BlancBandBackdrop.paint(" + json_ + ")"),
+                             base::NullCallback());
+  }
+
+  std::string json_;
+};
+
+BEGIN_METADATA(GlassBandWallpaper)
+END_METADATA
 
 bool UsesIslandWindow() {
   return base::FeatureList::IsEnabled(kBlancMacLiquidGlass) &&
@@ -17349,6 +17657,14 @@ IslandWindow* IslandWindowFor(Owner* owner) {
   for (auto& [browser, window] : IslandWindows())
     if (window->widget() == widget) return window.get();
   return nullptr;
+}
+
+void SetIslandGlassTone(Owner* owner, std::optional<bool> dark) {
+  auto* browser_view = owner && owner->view ? BrowserViewFor(owner) : nullptr;
+  auto* container = browser_view && browser_view->toolbar()
+      ? browser_view->toolbar()->extensions_container_for_testing() : nullptr;
+  if (auto* button = container ? container->GetExtensionsButton() : nullptr)
+    button->SetBlancGlassTone(dark);
 }
 
 void ActivateIslandWindow(Owner* owner) {
@@ -17413,6 +17729,14 @@ void CreateIslandGlass(Owner* owner) {
 }
 
 }  // namespace
+
+const ui::ColorProvider* DarkIslandColors(const views::Widget* widget) {
+  for (const auto& [browser, window] : IslandWindows()) {
+    if (window && window->widget() == widget)
+      return window->widget()->DarkColors();
+  }
+  return nullptr;
+}
 #endif
 
 views::View* IslandViewIn(const views::View* parent) {
@@ -17522,6 +17846,28 @@ void LayoutIsland(views::View* parent, int top) {
       owner->band_under_color = owner->band_color;
       band->SetBackground(views::CreateSolidBackground(*owner->band_color));
     }
+    // Only the active Start Page can continue into the reserved strip.
+    // An installed theme supplies its own frame, as in host.js paintBackdrop.
+    auto* active = owner->browser->GetTabStripModel()->GetActiveWebContents();
+    const GlassBandSpec* backdrop = nullptr;
+    if (owner->glass_enabled && band->GetVisible() && active &&
+        IsRegularStartPage(active->GetPrimaryMainFrame()->GetLastCommittedURL())) {
+      auto* theme = ThemeServiceFactory::GetForProfile(owner->browser->GetProfile());
+      if (!theme || !theme->UsingExtensionTheme())
+        backdrop = static_cast<const GlassBandSpec*>(
+            active->GetPrimaryPage().GetUserData(kGlassBandSpecKey));
+    }
+    auto* wallpaper = static_cast<GlassBandWallpaper*>(owner->band_wallpaper.view());
+    if (backdrop) {
+      if (!wallpaper) {
+        wallpaper = band->AddChildView(std::make_unique<GlassBandWallpaper>(
+            owner->browser->GetProfile()));
+        owner->band_wallpaper.SetView(wallpaper);
+      }
+      wallpaper->SetBoundsRect(band->GetLocalBounds());
+      wallpaper->SetBackdrop(backdrop->json);
+    }
+    if (wallpaper) wallpaper->SetVisible(backdrop != nullptr);
   }
 #endif
   if (!owner) return;

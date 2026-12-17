@@ -1,24 +1,23 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index 1eefbd2..158ea57 100644
+index a7468d4..d958f4c 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -226,6 +226,11 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
-       settings_api::PrefType::kString;
-   (*s_allowlist)["blanc.bangs.enabled"] = settings_api::PrefType::kBoolean;
-   (*s_allowlist)["blanc.blocking.enabled"] = settings_api::PrefType::kBoolean;
-+  (*s_allowlist)["blanc.island.site_colors"] = settings_api::PrefType::kBoolean;
-+  (*s_allowlist)["blanc.island.search_priority_results"] =
-+      settings_api::PrefType::kBoolean;
-+  (*s_allowlist)["blanc.appearance.surface_style"] =
-+      settings_api::PrefType::kString;
+@@ -254,6 +254,10 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+       {"blanc.island.auto_hide_style", settings_api::PrefType::kString},
+       {"blanc.bangs.enabled", settings_api::PrefType::kBoolean},
+       {"blanc.blocking.enabled", settings_api::PrefType::kBoolean},
++      {"blanc.island.site_colors", settings_api::PrefType::kBoolean},
++      {"blanc.island.search_priority_results",
++       settings_api::PrefType::kBoolean},
++      {"blanc.appearance.surface_style", settings_api::PrefType::kString},
  
-   // Miscellaneous
-   (*s_allowlist)[::embedder_support::kAlternateErrorPagesEnabled] =
+       // Miscellaneous
+       {::embedder_support::kAlternateErrorPagesEnabled,
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index d781348..1b80a9f 100644
+index 049dfa1..e851430 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2186,6 +2186,12 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2279,6 +2279,12 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    registry->RegisterBooleanPref("blanc.island.hover_open", false);
    registry->RegisterBooleanPref("blanc.island.auto_hide", false);
    registry->RegisterStringPref("blanc.island.auto_hide_style", "float");
@@ -67,10 +66,10 @@ index 666515f..a9613ab 100644
          ?hidden="${!this.showHr_(
              this.pageVisibility_.setTheme, this.pageVisibility_.homeButton)}">
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index e421230..cade79b 100644
+index ff76fd4..332903b 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -154,6 +154,7 @@ export class SettingsAppearancePageElement extends
+@@ -139,6 +139,7 @@ export class SettingsAppearancePageElement extends
        showHomeButtonPref_: {type: Object},
        blancIslandAutoHidePref_: {type: Object},
        blancIslandAutoHideStyleOptions_: {type: Array},
@@ -78,7 +77,7 @@ index e421230..cade79b 100644
        sidePanelAlignmentOverridesPref_: {type: Object},
        sidePanelIsRightAlignedPref_: {type: Object},
        themeIdPref_: {type: Object},
-@@ -217,6 +218,10 @@ export class SettingsAppearancePageElement extends
+@@ -194,6 +195,10 @@ export class SettingsAppearancePageElement extends
          {value: 'push',
           name: loadTimeData.getString('blancIslandAutoHideStylePush')},
        ];

@@ -1,4 +1,5 @@
-diff -ruN a/chrome/browser/renderer_host/chrome_render_widget_host_view_mac_delegate.mm b/chrome/browser/renderer_host/chrome_render_widget_host_view_mac_delegate.mm
+diff --git a/chrome/browser/renderer_host/chrome_render_widget_host_view_mac_delegate.mm b/chrome/browser/renderer_host/chrome_render_widget_host_view_mac_delegate.mm
+index 928a9be..d696fea 100644
 --- a/chrome/browser/renderer_host/chrome_render_widget_host_view_mac_delegate.mm
 +++ b/chrome/browser/renderer_host/chrome_render_widget_host_view_mac_delegate.mm
 @@ -35,6 +35,7 @@
@@ -9,48 +10,48 @@ diff -ruN a/chrome/browser/renderer_host/chrome_render_widget_host_view_mac_dele
  
  @interface ChromeRenderWidgetHostViewMacDelegate () <HistorySwiperDelegate>
  
-@@ -414,8 +415,13 @@
-   // For Top Chrome WebUIs, allows inactive windows to accept
-   // mouse events as long as the application is active. This
-   // mimics the behavior of views UI.
+@@ -411,8 +412,13 @@
+   // For browser UI WebContents (e.g. Top Chrome WebUIs, overlays, and bubbles)
+   // that opt in, allow inactive windows to accept mouse events as long as the
+   // application is active, mimicking native Views UI.
 +  // Blanc: the Island host is Top Chrome UI too. With native Liquid Glass on
 +  // macOS it has its own window beside the browser window's, never the key
 +  // window while the page has focus.
-   if (IsTopChromeWebUIURL(webContents->GetVisibleURL()) ||
--      IsTopChromeUntrustedWebUIURL(webContents->GetVisibleURL())) {
-+      IsTopChromeUntrustedWebUIURL(webContents->GetVisibleURL()) ||
+   if (ChromeRenderWidgetHostViewMacDelegateOptions::Get(webContents)
+-          .accept_mouse_events_in_inactive_window) {
++          .accept_mouse_events_in_inactive_window ||
 +      webContents->GetVisibleURL() ==
 +          GURL("chrome://blanc-prototype/host.html")) {
      return AcceptMouseEvents::kWhenInActiveApp;
    }
  
-@@ -444,8 +450,13 @@
+@@ -434,6 +440,14 @@
+ }
  
-   // For Top Chrome WebUIs, allows non-key windows to accept
-   // tooltip events.
+ - (AcceptTooltipEvents)acceptsTooltipEvents {
 +  // Blanc: the Island host is Top Chrome UI too. With native Liquid Glass on
 +  // macOS it has its own window beside the browser window's, never the key
 +  // window while the page has focus.
-   if (IsTopChromeWebUIURL(webContents->GetVisibleURL()) ||
--      IsTopChromeUntrustedWebUIURL(webContents->GetVisibleURL())) {
-+      IsTopChromeUntrustedWebUIURL(webContents->GetVisibleURL()) ||
-+      webContents->GetVisibleURL() ==
-+          GURL("chrome://blanc-prototype/host.html")) {
-     return AcceptTooltipEvents::kWhenInActiveApp;
-   }
++  if (content::WebContents* webContents = self.webContents;
++      webContents && webContents->GetVisibleURL() ==
++                         GURL("chrome://blanc-prototype/host.html")) {
++    return AcceptTooltipEvents::kWhenInActiveApp;
++  }
+   return ChromeRenderWidgetHostViewMacDelegateOptions::Get(self.webContents)
+                  .accept_tooltip_events_in_non_key_window
+              ? AcceptTooltipEvents::kWhenInActiveApp
+@@ -441,6 +455,14 @@
+ }
  
-@@ -459,8 +470,13 @@
-   }
- 
-   // For Top Chrome WebUIs, allow right click to make the view first responder.
+ - (BOOL)shouldBecomeFirstResponderOnRightClick {
 +  // Blanc: the Island host is Top Chrome UI too. With native Liquid Glass on
 +  // macOS it has its own window beside the browser window's, never the key
 +  // window while the page has focus.
-   if (IsTopChromeWebUIURL(webContents->GetVisibleURL()) ||
--      IsTopChromeUntrustedWebUIURL(webContents->GetVisibleURL())) {
-+      IsTopChromeUntrustedWebUIURL(webContents->GetVisibleURL()) ||
-+      webContents->GetVisibleURL() ==
-+          GURL("chrome://blanc-prototype/host.html")) {
-     return YES;
-   }
- 
++  if (content::WebContents* webContents = self.webContents;
++      webContents && webContents->GetVisibleURL() ==
++                         GURL("chrome://blanc-prototype/host.html")) {
++    return YES;
++  }
+   return ChromeRenderWidgetHostViewMacDelegateOptions::Get(self.webContents)
+                  .become_first_responder_on_right_click
+              ? YES

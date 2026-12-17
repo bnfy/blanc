@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "base/containers/flat_map.h"
+#include "base/files/file_path.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/sequence_checker.h"
 #include "base/time/time.h"
@@ -48,9 +49,14 @@ enum class UpdaterScope;
 
 class Configurator : public update_client::Configurator {
  public:
+  // `crx_cache_path` is the directory for the CRX cache, or `std::nullopt` to
+  // disable caching. Because `CrxCache` does not support concurrent instances
+  // on the same directory, only the active server holding `GlobalPrefs` should
+  // pass `GetCrxCacheDirectory(scope)`.
   Configurator(scoped_refptr<UpdaterPrefs> prefs,
                scoped_refptr<ExternalConstants> external_constants,
-               UpdaterScope scope);
+               UpdaterScope scope,
+               std::optional<base::FilePath> crx_cache_path = std::nullopt);
   Configurator(const Configurator&) = delete;
   Configurator& operator=(const Configurator&) = delete;
 
@@ -85,10 +91,12 @@ class Configurator : public update_client::Configurator {
   std::optional<bool> IsMachineExternallyManaged() const override;
   update_client::UpdaterStateProvider GetUpdaterStateProvider() const override;
   scoped_refptr<update_client::CrxCache> GetCrxCache() const override;
+  std::optional<base::FilePath> GetDownloadCacheRoot() const override;
 #if BUILDFLAG(CHROME_FOR_TESTING)
   std::vector<std::string> GetRequiredComponents() const override;
 #endif
   bool IsConnectionMetered() const override;
+  bool IsVisiblePageLoading() const override;
 
   scoped_refptr<PersistedData> GetUpdaterPersistedData() const;
   scoped_refptr<UpdaterEventLogger> GetEventLogger() const;

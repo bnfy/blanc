@@ -283,7 +283,7 @@ BrowserWindowInterface* NewSpaceWindow(Profile* profile, PendingSpaceOpen pendin
   BrowserWindowCreateParams params(profile, true);
   params.should_trigger_session_restore = false;
   if (bounds) params.initial_bounds = *bounds;
-  auto* created = CreateBrowserWindow(std::move(params));
+  auto* created = CreateBlancWindow(std::move(params));
   if (!created) return nullptr;
   chrome::AddAndReturnTabAt(created, GURL("chrome://newtab/"), -1, true);
   PendingSpaceOpens()[created->GetSessionID().id()] = std::move(pending);

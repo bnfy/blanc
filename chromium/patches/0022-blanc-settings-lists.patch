@@ -1,11 +1,11 @@
 diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
-index f5de261..d4f46ce 100644
+index 76fd25c..1ce6edf 100644
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -243,6 +243,7 @@ build_webui("build") {
+@@ -176,6 +176,7 @@ build_webui("build") {
+     "autofill_page/travel/travel_page.ts",
      "autofill_page/walletable_pass_detection_toggle.html.ts",
      "autofill_page/walletable_pass_detection_toggle.ts",
-     "base_mixin.ts",
 +    "blanc_settings_proxy.ts",
      "clear_browsing_data_dialog/clear_browsing_data_browser_proxy.ts",
      "clear_browsing_data_dialog/clear_browsing_data_dialog.html.ts",
@@ -134,10 +134,10 @@ index b174aa8..c9b42a8 100644
      <div class="cr-row continuation">
        <div id="languagesSectionHeader" class="flex">
 diff --git a/chrome/browser/resources/settings/languages_page/languages_page.ts b/chrome/browser/resources/settings/languages_page/languages_page.ts
-index d3563e8..5ded5c6 100644
+index fcfc0f2..066e35d 100644
 --- a/chrome/browser/resources/settings/languages_page/languages_page.ts
 +++ b/chrome/browser/resources/settings/languages_page/languages_page.ts
-@@ -29,6 +29,10 @@ import {focusWithoutInk} from 'chrome://resources/js/focus_without_ink.js';
+@@ -31,6 +31,10 @@ import {focusWithoutInk} from 'chrome://resources/js/focus_without_ink.js';
  import {isWindows} from 'chrome://resources/js/platform.js';
  import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  
@@ -148,7 +148,7 @@ index d3563e8..5ded5c6 100644
  import {loadTimeData} from '../i18n_setup.js';
  import {RelaunchMixinLit} from '../relaunch_mixin_lit.js';
  // <if expr="is_win">
-@@ -79,6 +83,7 @@ export class SettingsLanguagesPageElement extends
+@@ -81,6 +85,7 @@ export class SettingsLanguagesPageElement extends
  
    static override get properties() {
      return {
@@ -156,7 +156,7 @@ index d3563e8..5ded5c6 100644
        supportedLanguages_: {type: Array},
        enabledLanguages_: {type: Array},
        translateTarget_: {type: String},
-@@ -109,6 +114,14 @@ export class SettingsLanguagesPageElement extends
+@@ -111,6 +116,14 @@ export class SettingsLanguagesPageElement extends
    protected accessor prospectiveUILanguage_: string = '';
    // </if>
    protected accessor detailLanguage_: LanguageState|undefined = undefined;
@@ -171,7 +171,7 @@ index d3563e8..5ded5c6 100644
    protected accessor showAddLanguagesDialog_: boolean = false;
    protected accessor addLanguagesDialogLanguages_:
        chrome.languageSettingsPrivate.Language[] = [];
-@@ -137,10 +150,16 @@ export class SettingsLanguagesPageElement extends
+@@ -139,10 +152,16 @@ export class SettingsLanguagesPageElement extends
      if (this.languageHelper_.languages) {
        this.onLanguagesChanged_(this.languageHelper_.languages);
      }
@@ -187,8 +187,8 @@ index d3563e8..5ded5c6 100644
 +    }
  
      if (this.boundOnLanguagesChanged_) {
-       this.languageHelper_.removeEventListener(
-@@ -484,6 +503,49 @@ export class SettingsLanguagesPageElement extends
+       this.languageHelper_!.removeEventListener(
+@@ -488,6 +507,49 @@ export class SettingsLanguagesPageElement extends
            LanguageSettingsPageImpressionType.MAIN);
      }
    }
@@ -622,7 +622,7 @@ index 48c5d6a..97d427f 100644
  
  declare global {
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index e641638..f298385 100644
+index 7a6b462..eff9c12 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
 @@ -4,6 +4,7 @@
@@ -633,7 +633,7 @@ index e641638..f298385 100644
  #include "blanc/common/settings_strings.h"
  
  #include <stddef.h>
-@@ -271,6 +272,8 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -262,6 +263,8 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    }
  
    AddSettingsPageUIHandler(std::make_unique<AppearanceHandler>(web_ui));

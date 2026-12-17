@@ -86,6 +86,33 @@ try{
  check('the shortcuts key opens the Keyboard Shortcuts sheet, listing this platform\'s keys');
  const {data}=await f.host.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'shortcuts-sheet.png'),Buffer.from(data,'base64'));
  await w.hostEval('window.BlancPrototypeHost.closeSheet()');
+ await until(sheet,s=>!s?.visible,'the shortcuts sheet closes');
+
+ // The menus that list the keys: Help → Keyboard Shortcuts in the Mac menu
+ // bar, the Island's own menu on Windows and Linux (patch 0146). Reference
+ // rows stay enabled; the last row opens the same sheet as the key.
+ if(mac){
+  const help=await w.native('helpMenuItems');result.helpMenu=help;
+  assert.equal(help.filter(t=>t==='Keyboard Shortcuts').length,1,'one Keyboard Shortcuts submenu in Help: '+JSON.stringify(help));
+  const rows=help.slice(help.indexOf('Keyboard Shortcuts')+1).filter(t=>t.startsWith('  '));
+  assert.equal(rows.length,21,'19 reference rows, a separator and Show All: '+JSON.stringify(rows));
+  assert.ok(rows.includes('  Switch to Last Active Tab — ⌥⌘Z'),'the Mac-only ⌥⌘Z row');
+  assert.ok(!rows.some(r=>/\(disabled\)/.test(r)),'no row is dimmed');
+  assert.equal(rows.at(-1),'  Show All Shortcuts… [⌘/]');
+  assert.equal(await w.native('clickShowAllShortcuts'),true);
+ }else{
+  const menu=await w.native('islandMenuShortcuts',[false]);result.islandMenu=menu;
+  const at=menu.top.indexOf('Keyboard Shortcuts');
+  assert.ok(at>=0&&/^About/.test(menu.top[at+1]),'Keyboard Shortcuts directly above About: '+JSON.stringify(menu.top));
+  assert.equal(menu.shortcuts.length,19,'17 reference rows, a separator and Show All: '+JSON.stringify(menu.shortcuts));
+  assert.ok(!menu.shortcuts.some(r=>/\(disabled\)/.test(r)),'no row is disabled');
+  assert.match(menu.shortcuts.at(-1),/^Show All Shortcuts… \[Ctrl\+/);
+  await w.native('islandMenuShortcuts',[true]);
+ }
+ await until(sheet,s=>s?.visible&&s.url==='blanc://shortcuts/','Show All Shortcuts… opens the sheet');
+ await w.hostEval('window.BlancPrototypeHost.closeSheet()');
+ check(mac?'Help → Keyboard Shortcuts lists the keys and Show All Shortcuts… (⌘/) opens the sheet'
+  :'the Island menu\'s Keyboard Shortcuts sits above About, lists the keys and Show All Shortcuts… opens the sheet');
  if(!mac){
   await press('settings');await until(sheet,s=>s?.visible&&s.url==='blanc://settings/','the Settings sheet from Ctrl+,');
   await w.hostEval('window.BlancPrototypeHost.closeSheet()');

@@ -273,9 +273,8 @@ html, body { background: transparent; }
 }
 #islandPill[data-native-glass="on"][data-glass-covered] { opacity: 0; }
 
-/* Regular glass supplies the material, its edge and its shadow: nothing of
-   the Island's own fill, border or shadow sits on top. Strengthen secondary
-   ink over it, keeping the panel's animated radius. */
+/* Regular glass supplies the material, its edge and its shadow. Strengthen
+   secondary ink over it, keeping the panel's animated radius. */
 :root[data-native-glass="on"], :root:has(#islandPill[data-native-glass="on"]) {
   --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));
   --glass-accent: var(--accent);
@@ -305,6 +304,17 @@ html, body { background: transparent; }
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* Shade bright dark glass beneath the controls. AppKit draws a circular
+   arc at the reported radius. The ordinary squircle would shade pixels
+   outside that rim, including during the panel's inline shape animation. */
+#islandPill[data-native-glass="on"]::after,
+:root[data-native-glass="on"] #islandPanel {
+  corner-shape: round !important;
+  background-color: rgb(0 0 0 / var(--glass-shade, 0)) !important;
+}
+/* At 60% the shortcut fell to 4.03:1 on Champagne's dark-mode accent. */
+:root[data-native-glass="on"] .footer-new:not(.devices) .footer-kbd { opacity: 0.8; }
 
 /* Native opt-in with Reduce Transparency. The ordinary unflagged Island
    keeps its existing material, including on older Macs. */

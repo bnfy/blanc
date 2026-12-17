@@ -18,6 +18,7 @@
 #include "ui/aura/window.h"
 #include "ui/aura/window_tracker.h"
 #include "ui/aura/window_tree_host.h"
+#include "ui/base/accelerators/accelerator.h"
 #include "ui/events/event.h"
 #include "ui/events/event_handler.h"
 #include "ui/events/event_sink.h"
@@ -104,14 +105,21 @@ void WatchShortcutKeys(ShortcutRunner run) {
   Watcher::Get().Install(std::move(run));
 }
 
-bool PostShortcutKeyForTesting(gfx::NativeWindow window, std::string_view id) {
+bool GetShortcutAccelerator(std::string_view id, ui::Accelerator* accelerator) {
   const auto* shortcut = s::Find(kPlatform, id);
-  if (!window || !window->GetHost() || !shortcut) return false;
+  if (!shortcut) return false;
   const ui::KeyboardCode code = CodeOf(shortcut->key);
   if (code == ui::VKEY_UNKNOWN) return false;
   const int flags = ((shortcut->modifiers & s::kCtrl) ? ui::EF_CONTROL_DOWN : 0) |
                     ((shortcut->modifiers & s::kAlt) ? ui::EF_ALT_DOWN : 0) |
                     ((shortcut->modifiers & s::kShift) ? ui::EF_SHIFT_DOWN : 0);
+  *accelerator = ui::Accelerator(code, flags);
+  return true;
+}
+
+bool PostShortcutKeyForTesting(gfx::NativeWindow window, std::string_view id) {
+  ui::Accelerator accelerator;
+  if (!window || !window->GetHost() || !GetShortcutAccelerator(id, &accelerator)) return false;
   // Dispatched after this call returns, to the window's own host, so the real
   // key path (this handler, then accelerators and the page) runs.
   auto tracker = std::make_unique<aura::WindowTracker>();
@@ -125,7 +133,7 @@ bool PostShortcutKeyForTesting(gfx::NativeWindow window, std::string_view id) {
                        ui::KeyEvent event(ui::EventType::kKeyPressed, code, flags);
                        std::ignore = target->GetHost()->GetEventSink()->OnEventFromSource(&event);
                      },
-                     std::move(tracker), code, flags));
+                     std::move(tracker), accelerator.key_code(), accelerator.modifiers()));
   return true;
 }
 
