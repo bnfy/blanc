@@ -343,7 +343,7 @@ body:has(.mail-bar){background:var(--mail-ivory);color:var(--mail-ink)}
   .mail-doc .mail-page-head h1{max-width:83%}
   .mail-page .mail-contents-compact a{padding-block:.8rem}
 }
-.website-footer.mail-footer{background:var(--champagne-canvas);color:var(--mail-ink);font-family:var(--mail-font);border-top:1px solid var(--mail-line)}
+.website-footer.mail-footer{background:var(--champagne-canvas);color:var(--mail-ink);font-family:var(--mail-font)}
 .mail-footer .website-footer-grid :is(p,a,button,h2),.mail-footer .website-footer-bottom :is(p,a,button){color:var(--mail-text);font-family:inherit}
 .mail-footer .website-footer-grid nav h2{color:var(--mail-ink);font-size:1.0625rem;font-weight:700}
 .mail-footer .website-footer-grid a{font-size:1rem}
