@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright';
@@ -116,6 +117,27 @@ test('the paper ends in perforations and the lower pair clears the tour in both 
           };
         });
         assert.deepEqual(result,{perforated:true,overhang:[true,true]},width+'px '+reducedMotion);
+      }
+    } finally { await context.close(); }
+  }
+});
+
+test('each Mail screenshot URL changes with its image, including responsive sizes and the share card', async () => {
+  for (const path of ['/', '/mail']) {
+    const { page, context } = await openPage(path);
+    try {
+      const shots = page.locator('.mail-shot img');
+      assert.ok(await shots.count() > 0, path);
+      const urls = await shots.evaluateAll(images => images.flatMap(img => [
+        img.src,
+        ...img.srcset.split(',').filter(Boolean).map(candidate => candidate.trim().split(' ')[0]),
+      ]));
+      if (path === '/mail') urls.push(await page.locator('meta[property="og:image"]').getAttribute('content'));
+      for (const href of new Set(urls)) {
+        const url = new URL(href, baseURL);
+        const bytes = readFileSync(new URL('../../site/public' + url.pathname, import.meta.url));
+        const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+        assert.equal(url.searchParams.get('v'), version, href);
       }
     } finally { await context.close(); }
   }

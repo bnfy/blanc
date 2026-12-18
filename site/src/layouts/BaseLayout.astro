@@ -7,6 +7,7 @@ import Footer from '../components/Footer.astro';
 import MailFooter from '../components/MailFooter.astro';
 import Consent from '../components/Consent.astro';
 import NewsletterPrompt from '../components/NewsletterPrompt.astro';
+import { mailImage } from '../lib/mail-image.mjs';
 import { SITE_ORIGIN } from '../lib/site-origin.mjs';
 // Drawings of the app's own UI (the .demo-island replica) use its face, from
 // the app's own file; a page that draws none never downloads it.
@@ -26,7 +27,7 @@ const {
   robots = 'index,follow,max-image-preview:large',
   ogTitle = title,
   ogDescription = description,
-  ogImage = path?.startsWith('/mail') ? '/mail-og.png' : '/og-image.png',
+  ogImage = path?.startsWith('/mail') ? mailImage('mail-og.png') : '/og-image.png',
   ogImageAlt = path?.startsWith('/mail') ? 'Blancmail in beta on Mac and iPhone. The iPhone inbox appears beside the tagline “Look forward to the mail.”' : 'The Blanc wordmark above Blanc’s Start Page at dawn in a desktop window.',
 } = Astro.props;
 // The discreet newsletter invitation runs where measurement may run (never on
