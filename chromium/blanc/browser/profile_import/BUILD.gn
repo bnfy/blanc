@@ -39,9 +39,12 @@ source_set("sign_ins") {
     "//third_party/boringssl",
   ]
   if (is_linux) {
+    # The Secret Service provider's header includes D-Bus's.
     deps += [
+      "//components/dbus",
       "//components/os_crypt/async/browser:freedesktop_secret_key_provider",
       "//components/os_crypt/async/browser:posix_key_provider",
+      "//dbus",
     ]
   }
   if (is_win) {
