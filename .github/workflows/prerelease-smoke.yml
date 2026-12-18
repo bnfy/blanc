@@ -70,6 +70,7 @@ jobs:
             exit 1
           }
       - name: Install AppImage runtime
+        timeout-minutes: 20
         run: |
           # Same mirror switch as release-windows-linux.yml (#1449):
           # azure.archive.ubuntu.com, the hosted runners' default mirror,
@@ -91,8 +92,15 @@ jobs:
             echo "azure.archive.ubuntu.com is still configured" >&2
             exit 1
           fi
-          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
-          sudo apt-get update
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
+          # A stalled mirror hung apt-get update for six hours on December 17, 2026:
+          # give each try five minutes and try three times.
+          for attempt in 1 2 3; do
+            sudo timeout 300 apt-get update && break
+            if [ "$attempt" = 3 ]; then echo "apt-get update failed three times" >&2; exit 1; fi
+            echo "apt-get update failed or stalled (try $attempt); retrying" >&2
+            sleep 15
+          done
           sudo apt-get install --yes libfuse2 xvfb
       - name: Download published AppImage and manifest
         env:
