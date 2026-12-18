@@ -26,19 +26,22 @@ async function openPage(path, width = 1440, options = {}) {
   return { page, context };
 }
 
-test('/mail/compare renders warm paper, Allo typography, 3 choices, 12 rows and all first-party sources', async () => {
+test('/mail/compare renders warm paper, Allo typography, seven direct comparisons, 12 rows and all first-party sources', async () => {
   const { page, context } = await openPage('/mail/compare', 1440);
   try {
     assert.equal(await page.locator('h1').innerText(), 'How Blancmail compares.');
-    assert.equal(await page.locator('.mc-choice').count(), 3);
+    assert.equal(await page.locator('.mc-closing .mail-mac-link').innerText(), 'Download Mac beta');
+    assert.match(await page.locator('.mc-closing .mail-desktop-note').innerText(), /Mac beta/);
+    assert.match(await page.locator('.mc-table').innerText(), /Mac beta/);
+    assert.deepEqual(await page.locator('.mc-quick a').evaluateAll(links => links.map(a => a.search)), data.columns.slice(1).map(c => '?vs='+c.id));
     assert.equal(await page.locator('.mc-table thead th[data-col]').count(), 8);
     assert.equal(await page.locator('.mc-table tbody tr[data-row]').count(), 12);
     assert.equal(await page.locator('.mc-source-group a').count(), data.sources.length);
 
     const look = await page.evaluate(() => ({
       bg: getComputedStyle(document.querySelector('.mail-compare')).backgroundColor,
-      buttonBg: getComputedStyle(document.querySelector('.mc-hero .mc-button')).backgroundColor,
-      buttonColor: getComputedStyle(document.querySelector('.mc-hero .mc-button')).color,
+      buttonBg: getComputedStyle(document.querySelector('.mc-closing .mail-mac-link')).backgroundColor,
+      buttonColor: getComputedStyle(document.querySelector('.mc-closing .mail-mac-link')).color,
       h1Font: getComputedStyle(document.querySelector('h1')).fontFamily.split(',')[0],
       h1Weight: getComputedStyle(document.querySelector('h1')).fontWeight,
       overflow: document.documentElement.scrollWidth - innerWidth,
@@ -46,7 +49,7 @@ test('/mail/compare renders warm paper, Allo typography, 3 choices, 12 rows and 
     // Champagne's muted surface and ink (owner, December 9, 2026).
     assert.equal(look.bg, 'rgb(248, 244, 233)');
     assert.equal(look.buttonBg, 'rgb(35, 28, 17)');
-    assert.equal(look.buttonColor, 'rgb(248, 244, 233)');
+    assert.equal(look.buttonColor, 'rgb(253, 252, 249)');
     assert.equal(look.h1Font, 'Allo');
     assert.equal(look.h1Weight, '900');
     assert.ok(look.overflow <= 0, `desktop overflow ${look.overflow}`);

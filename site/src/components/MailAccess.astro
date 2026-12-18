@@ -1,0 +1,18 @@
+---
+import PlatformLogo from './PlatformLogo.astro';
+import macRelease from '../data/mail-mac-release.json';
+import iphoneBeta from '../data/mail-iphone-beta.json';
+const { compact = false } = Astro.props;
+---
+<div class:list={['mail-access', { 'mail-access--bar': compact }]}>
+  <a class="mail-mac-link" href={macRelease.downloadUrl}>
+    <PlatformLogo platform="apple" />Download Mac beta
+  </a>
+  <a class="mail-phone-link" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">
+    {compact ? 'iPhone beta' : 'Join the iPhone beta'} <span aria-hidden="true">↗</span>
+  </a>
+  {!compact && <small>
+    <span class="mail-desktop-note">Try the Mac beta free for 14 days. No credit card required.</span>
+    <span class="mail-phone-note">Free on TestFlight for {iphoneBeta.minimumOS} or later.</span>
+  </small>}
+</div>

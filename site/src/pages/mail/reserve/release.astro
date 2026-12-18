@@ -14,6 +14,7 @@ const apiBase = import.meta.env.PUBLIC_MAIL_API_BASE ?? '';
     <header class="mail-page-head">
       <p class="mail-eyebrow">Blancmail · Reservation</p><h1>Release your address.</h1>
     </header>
+    {import.meta.env.DEV && !apiBase && <p class="mail-preview-note">Local preview. No charges or account changes will be made.</p>}
     <form class="mail-release" data-mail-release data-api={apiBase}>
       <p data-state="ask">This gives your reserved name back, so anyone can take it. You can reserve another name afterwards.</p>
       <p data-state="missing" hidden>This link is incomplete. Open the release link from your reservation email again.</p>
@@ -35,6 +36,11 @@ const apiBase = import.meta.env.PUBLIC_MAIL_API_BASE ?? '';
       event.preventDefault();
       status.textContent = '';
       button.disabled = true;
+      if (import.meta.env.DEV && !form.dataset.api) {
+        if (token === 'preview') { show('done'); button.hidden = true; }
+        else status.textContent = 'This link doesn’t match a preview reservation.';
+        return;
+      }
       try {
         const res = await fetch(`${form.dataset.api}/mail/api/v1/reservations/release`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
         if (res.ok) { show('done'); button.hidden = true; return; }

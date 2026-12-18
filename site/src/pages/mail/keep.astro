@@ -16,6 +16,7 @@ const apiBase = import.meta.env.PUBLIC_MAIL_API_BASE ?? '';
     <header class="mail-page-head">
       <p class="mail-eyebrow">Blancmail · Beta</p><h1>Keep your address.</h1>
     </header>
+    {import.meta.env.DEV && !apiBase && <p class="mail-preview-note">Local preview. No charges or account changes will be made.</p>}
     <form class="mail-keep" data-mail-keep data-api={apiBase}>
       <p data-state="ask">Choose a plan. You won’t be charged until the beta ends, and we’ll give you at least 30 days’ notice of the date. Your mailbox goes up to 15 GB straight away.</p>
       <p data-state="missing" hidden>This link is incomplete. Open the link from your email again.</p>
@@ -80,7 +81,10 @@ const apiBase = import.meta.env.PUBLIC_MAIL_API_BASE ?? '';
       status.textContent = '';
       button.disabled = true;
       const plan = (new FormData(form).get('plan') as string) ?? 'annual';
-      await start(plan, false);
+      if (import.meta.env.DEV && !form.dataset.api) {
+        if (token === 'preview') location.href = '/mail/keep/done';
+        else status.textContent = MESSAGES.gone;
+      } else await start(plan, false);
       button.disabled = false;
     });
   });

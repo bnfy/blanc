@@ -1,5 +1,7 @@
 # AGENTS.md
 
+**Blancmail website (owner, December 17, 2026).** Use the selected postage design on /mail with the Sunrise and Blancmail lettering. Keep the four perforated stamps independent of the paper so they move with scroll. Respect Reduce Motion. Soften the transition into the tour and keep the artwork clear of its controls. Label both apps as betas. Use “Download Mac beta” as the button label without a separate badge. Lead with the Mac download on desktop and the iPhone beta on phones. Leave the closing envelope unaddressed, with the stamp and postmark intact.
+
 This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
 
 **"Update memory" means `CLAUDE.md` and this file.** When the owner says "update memory", review what has changed since these files last described the project and propose the edits in a PR, keeping `CLAUDE.md` and `AGENTS.md` in sync where they carry the same paragraph; do not route that request to an external memory store.

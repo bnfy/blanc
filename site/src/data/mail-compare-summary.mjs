@@ -11,7 +11,7 @@ export const summaryRows = [
     row: 'price',
     label: 'Price',
     cells: {
-      blancmail: '$49.99 a year; free in the beta',
+      blancmail: '$49.99 a year, 14-day Mac beta trial, free iPhone beta',
       proton: '$47.88 a year',
       gmail: 'Free; your own domain needs Workspace',
       apple: 'From $0.99 a month',

@@ -143,8 +143,8 @@ test('footer text meets AA contrast on its band, including the light homepage', 
       ['/', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
       ['/features/island', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
       ['/privacy', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
-      // The Mail pages' own footer carries the Blancmail lettering (December 9, 2026).
-      ['/mail', 'rgb(255, 255, 255)', '/mail/wordmark/blancmail-lettering-light.svg'],
+      // The Mail pages pair the Blancmail lettering with the Champagne canvas.
+      ['/mail', 'rgb(245, 239, 225)', '/mail/wordmark/blancmail-lettering-light.svg'],
     ]) {
       await page.goto(`${baseURL}${path}`);
       const result = await page.locator('#site-footer').evaluate(footer => {

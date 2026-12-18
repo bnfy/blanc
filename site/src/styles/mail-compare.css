@@ -54,120 +54,32 @@
   text-wrap: balance;
 }
 
-/* ---------- Buttons & Links ---------- */
-.mc-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem 1.5rem;
-  margin-top: 1.75rem;
-}
-.mail-compare .mc-button {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  min-height: 3rem;
-  padding: 0 1.5rem;
-  border-radius: 999px;
-  background: var(--mail-ink-0);
-  color: var(--mail-paper-0);
-  font-size: 1rem;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--champagne-ink) 16%, transparent), 0 8px 20px -12px color-mix(in srgb, var(--champagne-ink) 44%, transparent);
-  transition: background-color 160ms ease, transform 140ms var(--mail-spring), box-shadow 160ms ease;
-}
-.mail-compare .mc-button:active { transform: scale(.97); }
-@media (hover: hover) {
-  .mail-compare .mc-button:hover {
-    background: color-mix(in srgb, var(--champagne-ink) 85%, var(--champagne-message-list));
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px color-mix(in srgb, var(--champagne-ink) 14%, transparent), 0 12px 24px -12px color-mix(in srgb, var(--champagne-ink) 44%, transparent);
-  }
-}
-.mail-compare .mc-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 2.75rem;
-  color: var(--mail-ink-0);
-  font-size: 1rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.mail-compare .mc-link::after {
-  content: "›" / "";
-  color: var(--mail-gold-ink);
-  font-size: 1.15em;
-  transition: transform 200ms var(--mail-spring);
-}
-@media (hover: hover) {
-  .mail-compare .mc-link:hover { text-decoration: underline; }
-  .mail-compare .mc-link:hover::after { transform: translateX(3px); }
-}
-
-/* ---------- Hero ---------- */
 .mc-hero {
-  padding: clamp(2.75rem, 6vw, 5rem) 0 clamp(2.5rem, 5vw, 4rem);
-  text-align: center;
-  background:
-    radial-gradient(ellipse 60% 360px at 50% 0, var(--champagne-surface) 0%, transparent 100%),
-    var(--mail-paper-0);
+  padding:clamp(3rem,6vw,7rem) 0;
+  text-align:center;
+  position:relative;overflow:hidden;
+  background:var(--mail-ivory) url('/mail/postage/paper.webp') center/cover;
 }
-.mc-breadcrumb {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-  color: var(--mail-ink-2);
-  font-size: 0.875rem;
-  font-weight: 600;
+@media(min-width:1050px){
+  .mc-hero::before,.mc-hero::after{
+    content:"";position:absolute;width:min(19vw,21rem);aspect-ratio:4/5;top:18%;pointer-events:none;
+    background:url('/mail/postage/poppy.webp') center/contain no-repeat;
+    transform:rotate(-15deg);filter:drop-shadow(0 12px 8px #6e411e47);
+  }
+  .mc-hero::before{right:88%}
+  .mc-hero::after{left:88%;transform:rotate(13deg);background-image:url('/mail/postage/pear.webp')}
+  .mc-hero .mc-quick{max-width:min(67vw,62rem)}
 }
-.mc-breadcrumb a { text-decoration: none; }
-@media (hover: hover) { .mc-breadcrumb a:hover { color: var(--mail-ink-0); text-decoration: underline; } }
-
-/* ---------- Three open hairline choices (zero cards) ---------- */
-.mc-choices-band {
-  padding: 0 0 clamp(3rem, 6vw, 4.75rem);
-}
-.mc-choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.75rem, 4vw, 3.25rem);
-}
-.mc-choice {
-  padding-top: 1.375rem;
-  border-top: 1px solid var(--mail-rule);
-}
-.mc-glyph {
-  display: inline-flex;
-  margin-bottom: 0.75rem;
-  color: var(--mail-gold-ink);
-}
-.mc-glyph svg {
-  width: 1.25rem;
-  height: 1.25rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.mc-choice h2 {
-  font-size: 1.25rem;
-  line-height: 1.2;
-}
-.mc-choice p {
-  margin-top: 0.5rem;
-  color: var(--mail-ink-1);
-  font-size: 0.9375rem;
-  line-height: 1.58;
-  text-wrap: pretty;
-}
-
+.mc-hero h1{max-width:16ch;font-size:clamp(2.65rem,6.2vw,6.5rem);margin:0 auto;line-height:.98}
+.mc-quick{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;justify-content:center;max-width:62rem;margin:2rem auto 0;font-weight:600}
+.mc-quick a{display:inline-flex;align-items:center;min-height:44px}
+.mc-quick a:hover{color:var(--mail-gold)}
+.mc-chart-section{scroll-margin-top:var(--mail-bar-h)}
+.mc-chart-head h2{color:var(--mail-pine)}
+.mc-closing .mail-access{margin:1.75rem auto;justify-content:center}
+.mc-closing .mail-access .mail-mac-link{color:var(--mail-paper)}
+@media(max-width:700px){.mc-closing .mail-access .mail-mac-link{color:var(--mail-ink)}}
+.mc-legal{font-size:.95rem}
 /* ---------- Chart section (clean hairline control rail + flush table) ---------- */
 .mc-chart-section {
   padding: clamp(3rem, 6vw, 5rem) 0;
@@ -510,7 +422,7 @@
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 960px) {
-  .mc-choices { grid-template-columns: minmax(0, 1fr); }
+
   .mc-know { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {

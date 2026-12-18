@@ -12,6 +12,7 @@ import '../../../styles/mail.css';
     <header class="mail-page-head">
       <p class="mail-eyebrow">Blancmail · Beta</p><h1>You’re keeping your address.</h1>
     </header>
+    {import.meta.env.DEV && !import.meta.env.PUBLIC_MAIL_API_BASE && <p class="mail-preview-note">Local preview. No purchase was made or email sent.</p>}
     <div class="mail-keep">
       <p>We’ll email you to confirm in a few minutes. Nothing is charged until the beta ends.</p>
     </div>

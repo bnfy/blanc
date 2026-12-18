@@ -1,3 +1,27 @@
+# Blancmail postage design QA · December 17, 2026
+
+**Final result** — passed
+
+## Visual checks
+
+- Compared the selected postage layout against the rendered page at 1536 × 1024 CSS pixels after its images and fonts loaded. The final headline reads “Look forward to the mail.” and the primary desktop action reads “Download Mac beta”.
+- Checked the transition into the tour at a viewport of 951 × 900 CSS pixels, scrolled 58% of the hero height. The poppy and pear extend over the perforated edge.
+- Set `MAIL_QA_DIR` when running the Mail browser tests to capture the images referenced below. Set `BLANC_SITE_URL` to the local site. The optional `MAIL_LOCAL_PREVIEW=1` checks require the paired offline survey preview.
+
+## Findings and corrections
+
+1. Checked the four postage motifs, centered title, two actions and Sunrise masthead against the selected design.
+2. Moving crops of the paper left a visible background attached to each print. Each print and the cancellation now has its own transparent WebP. The paper stays in place as the four prints translate and turn. See `scroll-1440.png` and `scroll-390.png`. The newly completed areas of the engravings have small differences from the cropped source.
+3. The last word of the introduction wrapped to a third line at 1536 pixels. Widening the copy and adjusting its size restored the two-line break in `hero-1536.png`. Allo Black and the original Sunrise and lettering match the product. The ink and cream contrast, grain and soft brown shadows are visible at both widths.
+4. On narrow and intermediate screens the upper images nearly touched the title. Limiting them by the available height and checking the breakpoints cleared the text. See `hero-320.png`, `hero-390.png`, `hero-700.png` and `hero-768.png`. The action changes from the iPhone beta to the Mac download above 700 CSS pixels.
+5. The straight cut clipped the poppy and pear. A perforated paper mask, a light cast shadow and space above the next heading let both stamps hang over the edge. The first motion pass briefly brought the swallow into the poppy. Its exit now travels farther out to the left. See `edge-390.png`, `edge-951.png` and `edge-1440.png`. A browser assertion checks both prints cross the edge and clear the title with and without motion.
+
+## Interaction checks
+
+The Mail suite passed 35 checks in Chromium and 34 in WebKit. The browser-specific reduced transparency check uses Chromium’s emulation protocol and skips WebKit. The suite checks scroll reversal, reduced motion, the tour, image loading, disclosure controls, comparison filters, mobile navigation, legal links and the local form flows. No local console or page errors appeared in the final hero checks. Astro development mimics the consent endpoint’s strict default locally. The offline reservation, release, beta feedback and pricing flows sent no live email, survey or checkout requests. The production build retains the existing product links and Worker integrations.
+
+---
+
 # Mahjong Burst momentum and hint design QA — 2026-08-31
 
 **Final result:** passed

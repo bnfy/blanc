@@ -35,17 +35,13 @@ test('only /mail shows native app previews, every one a real capture or a labell
       assert.equal(shots.length, 0, file);
       continue;
     }
-    // Day and night (owner, December 9, 2026: option C, replacing the
-    // December 4 iPhone-only hero): the Mac (light since that night) between two iPhones.
-    assert.deepEqual(shots, ['<MailShot variant="band" shots={heroShots} />']);
-    const source = read(file);
-    const hero = source.match(/const heroShots = \[([\s\S]*?)\n\];/)?.[1] ?? '';
-    const rows = hero.split('\n').filter(line => line.trim().startsWith('{'));
-    assert.deepEqual(rows.map(row => /device: 'mac'/.test(row) ? 'mac' : /\.\.\.IPHONE/.test(row) ? 'iphone' : '?'), ['mac', 'iphone', 'iphone']);
+    // One capture in each tour chapter, in reading order.
+    assert.deepEqual(shots, ['<MailShot shots={[shot]} />']);
+    const rows = read(file).split('\n').filter(line => line.trim().startsWith('shot: {'));
+    assert.deepEqual(rows.map(row => /device: '(mac|iphone)'/.exec(row)?.[1]), ['mac', 'iphone', 'iphone']);
     for (const body of rows) {
       assert.ok(/pending: '[^']{8,}'/.test(body) || (/name: '[a-z-]+'/.test(body) && /alt: '[^']{20,}'/.test(body)), body);
     }
-    assert.match(source, /const heroShots = \[\s*\{ device: 'mac',[^\n]*priority: true,/);
   }
   const shot = read('src/components/MailShot.astro');
   assert.match(shot, /aria-label=\{`Screenshot to come: \$\{pending\}`\}/);
