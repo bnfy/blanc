@@ -94,33 +94,10 @@ body:has(.mail-hero) .mail-bar:not([data-scrolled]){
 .mail-compare-links{padding-top:1.85rem}
 .mail-pair{display:grid;grid-template-columns:42% 50%;gap:8%;padding-block:var(--section-space);align-items:start}
 .mail-pair>div:first-child p{max-width:36ch;margin-top:1.75rem}
-#pricing{background:var(--mail-pine);color:var(--mail-ivory)}
-#pricing h2{text-wrap:pretty}
-#pricing ul{padding:0;list-style:none}
-#pricing li{padding-block:.8rem;border-bottom:1px solid #f5efe147}
-#pricing li:first-child{padding-top:0}
-.mail-rates{display:flex;flex-wrap:wrap;gap:1.5rem clamp(1.2rem,3vw,4rem);margin:2rem 0}
-.mail-rates p{font-weight:800;font-size:clamp(1.8rem,3.15vw,3.7rem);line-height:1.05}
-.mail-rates small{font-weight:450;white-space:nowrap}
-.mail-rates a{display:inline-flex;align-items:center;justify-content:center;font-size:1rem;font-weight:650;padding:.8rem 1.3rem;border-radius:10rem;border:1px solid var(--mail-ivory);text-decoration:none;margin-top:1rem}
-.mail-rates a[data-plan="annual"],.mail-rates a:hover{background:var(--mail-ivory);color:var(--mail-pine)}
-.mail-rates a:focus-visible{outline-color:var(--mail-ivory)}
-.mail-plan .mail-fine{margin-top:.4rem}
 .mail-faq-list{border-bottom:1px solid var(--mail-line-strong)}
 .mail-faq-list p{padding-bottom:1.75rem;color:var(--mail-text);font-size:1rem;max-width:64ch}
-#download{background:var(--mail-ivory);display:grid;grid-template-columns:49% 51%;align-items:center}
-#download>img{width:100%;height:100%;object-fit:cover}
-#download>div{padding:4vw}
-#download h2{font-size:clamp(2rem,4vw,5rem)}
-#download h2 img{display:block;width:85%;height:auto;margin:.4rem 0 2.75rem}
-#download .mail-access{font-size:clamp(1rem,1.24vw,1.35rem);margin-bottom:1.25rem}
-#download .mail-fine{margin-top:.35rem}
-@media(min-width:901px) and (max-width:1000px){
-  #download .mail-access{column-gap:1rem}
-  #download .mail-mac-link{padding-inline:1.1em}
-}
 @media(max-width:800px){
-  .mail-chapter:not([hidden]),.mail-pair,#download{display:flex;flex-direction:column;gap:2rem;align-items:stretch}
+  .mail-chapter:not([hidden]),.mail-pair{display:flex;flex-direction:column;gap:2rem;align-items:stretch}
   .mail-tour header{margin-bottom:.5rem}
   .mail-tour nav{gap:.35rem 1.15rem;justify-content:start}
   .mail-tour header nav{display:none}
@@ -128,10 +105,6 @@ body:has(.mail-hero) .mail-bar:not([data-scrolled]){
   .mail-chapter+.mail-chapter{margin-top:2.25rem}
   .mail-tour-photo{min-height:auto;padding:1.6rem 1rem 1rem}
   .mail-tour-photo .mail-device-iphone{width:min(65%,15rem)}
-  #download{gap:0}
-  #download>div{padding:3rem 5.5%}
-  #download h2 img{max-width:24rem}
-  #download>img{height:auto}
 }
 @media(prefers-reduced-motion:no-preference){
   .mail-chapter:not([hidden]) .mail-shot{animation:letter-arrives .44s var(--mail-arrive)}
@@ -140,13 +113,6 @@ body:has(.mail-hero) .mail-bar:not([data-scrolled]){
 @media(max-width:700px){
   .mail-tour{padding-top:clamp(5rem,21vw,7rem)}
 }
-@media(max-width:440px){
-  .mail-rates{gap:1.25rem 1rem}
-  .mail-rates a{font-size:.92rem;padding:.7rem 1rem}
-}
 @media(prefers-reduced-transparency:reduce){
   body:has(.mail-hero) .mail-bar:not([data-scrolled]){background:var(--mail-ivory)}
 }
-
-.mail-plan [role=status] p:not(:target){display:none}
-.mail-plan [role=status] p:target{padding-block:.5rem;font-weight:600}

@@ -1,7 +1,18 @@
 # Unreleased notes
 
-v1.56.0 is the current public release ([notes](v1.56.0.md)). Changes merged
+v1.56.1 is the current public release ([notes](v1.56.1.md)). Changes merged
 since then are below as they're recorded.
+
+## Still open from 1.56.1
+
+- **The download button clearing by itself** (#1994) watched in a packaged
+  build on macOS. A desktop smoke checks it with a real download on the Mac
+  Studio and in CI on Linux and Windows.
+- **Fill Login from 1Password on SDK 0.6.0** (#2020) with a real account:
+  an exact-domain fill, the multiple-match picker, and the message when
+  1Password isn't running. On a signed 1.56.1 candidate, Settings Verify
+  connected to the owner's account; the fill steps need the test window in
+  front and weren't run. The owner chose to ship as is (December 18, 2026).
 
 ## Still open from 1.56
 

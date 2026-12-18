@@ -9,8 +9,9 @@ import iphoneBeta from '../data/mail-iphone-beta.json';
 import macRelease from '../data/mail-mac-release.json';
 import compareData from '../data/mail-compare.json';
 import MailPostage from '../components/MailPostage.astro';
+import MailSignoff from '../components/MailSignoff.astro';
 import MailAccess from '../components/MailAccess.astro';
-import { checkoutHrefFor, checkoutOpen, priceFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
+import MailPricing from '../components/MailPricing.astro';
 import { mailQuestions as questions } from '../data/mail-questions.mjs';
 import { hairline, HAIRLINE_VIEWBOX } from '../data/hairline-icons.mjs';
 import '../styles/mail.css';
@@ -22,7 +23,7 @@ const { open: reservationsOpen } = reservations;
 const chapters = [
   { id: 'mac', label: 'On your Mac', title: 'An inbox that fits your day.',
     text: 'Keep work in one Space and home in another. Switch between them, or bring your accounts together to file a flight and a hotel booking in the same Trip Collection.',
-    shot: { device: 'mac', width: 2200, height: 1271, sizes: '(max-width: 800px) 92vw, 57vw', name: 'mac-hero-light', alt: 'The Studio Space on Mac with inbox.day, Gmail and Proton Mail together beside a newsletter from The Public Domain Review.' } },
+    shot: { device: 'mac', width: 2200, height: 1271, sizes: '(max-width: 800px) 92vw, 57vw', name: 'mac-hero-light', alt: 'All Inboxes on Mac with the compact Mailboxes rail and a letter from Field Editions showing four Blancmail stamps.' } },
   { id: 'iphone', label: 'On your iPhone', title: 'Something worth opening.',
     text: 'Pick a cover above your inbox to read a newsletter as a Story. When you’re in a hurry, copy a sign-in code or open a PDF right from the message list.',
     shot: { device: 'iphone', width: 640, height: 1392, sizes: '246px', name: 'shelf', alt: 'The iPhone inbox with newsletter Stories, a sign-in code and a PDF for Saturday’s print proofs.' } },
@@ -115,40 +116,12 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
         <h3>How it compares</h3>
         <nav aria-label="Compare with Blancmail">
           {compareData.columns.slice(1,4).map(({id, name}) => <a href={`/mail/compare?vs=${id}#chart-title`}>{name}</a>)}
-          <a href="/mail/compare">See all eight</a>
+          <a href="/mail/compare?vs=all#full-comparison">See all eight</a>
         </nav>
       </section>
     </section>
 
-    <section id="pricing" aria-labelledby="plans-title">
-      <div class="mail-measure mail-pair">
-        <div>
-          <h2 id="plans-title">One plan.<br />Your address included.</h2>
-          <p>Try the Mac beta free for 14 days. No credit card required. The iPhone beta includes a free 1 GB mailbox. You’ll get at least 30 days’ notice before the iPhone beta ends.</p>
-        </div>
-        <div class="mail-plan">
-          <ul aria-label="Included in the plan">
-            <li><strong>15 GB</strong> of mail storage</li>
-            <li><strong>1 custom domain</strong> with up to 10 addresses</li>
-            <li><strong>10 aliases</strong> to keep your address private</li>
-          </ul>
-          <div class="mail-rates">
-            {(['annual','monthly'] as const).map((plan) => (
-              <div>
-                <p>{priceFor(plan)} <small>per {plan === 'annual' ? 'year' : 'month'}</small></p>
-                {checkoutOpen && <a href={import.meta.env.DEV ? '#preview-' + plan : checkoutHrefFor(plan)} data-plan={plan}>Subscribe {plan === 'annual' ? 'yearly' : 'monthly'}</a>}
-              </div>
-            ))}
-          </div>
-          {import.meta.env.DEV && checkoutOpen && <div role="status" class="mail-fine">
-            <p id="preview-annual">Annual plan selected. Checkout is disabled in this preview.</p>
-            <p id="preview-monthly">Monthly plan selected. Checkout is disabled in this preview.</p>
-          </div>}
-          <p class="mail-fine">Reserved a name? Your first year is {reserverFirstYearPrice()} with your emailed code.</p>
-          <p class="mail-fine">{checkoutOpen ? 'Polar handles payment, tax and invoices and emails your license key.' : 'Planned pricing. Purchases are closed.'}</p>
-        </div>
-      </div>
-    </section>
+    <MailPricing />
 
     <section class="mail-measure mail-pair" id="support" aria-labelledby="faq-title">
       <div><h2 id="faq-title">Questions,<br />answered.</h2><p><a href="/support?product=mail">Visit Support</a> or <!--email_off--><a href="mailto:support@blanc.day">email us</a><!--/email_off-->.</p></div>
@@ -157,16 +130,9 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
       </div>
     </section>
 
-    <section id="download" aria-labelledby="download-title">
-      <img src="/mail/postage/letter.webp?v=64f66b92" alt="" width="1448" height="1086" loading="lazy" />
-      <div>
-        <h2 id="download-title">Yours, <img src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" loading="lazy" /></h2>
-        <MailAccess />
-        <p class="mail-fine">For {macRelease.minimumOS} or later and iPhone with {iphoneBeta.minimumOS} or later.</p>
-        <p class="mail-fine">Already testing on iPhone? <a href="/mail/beta-survey">Share feedback</a>.</p>
-        {survey.open && <a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a>}
-      </div>
-    </section>
+    <MailSignoff>
+      {survey.open && <a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a>}
+    </MailSignoff>
   </main>
   {survey.open && <MailSurveyInvite />}
 </BaseLayout>

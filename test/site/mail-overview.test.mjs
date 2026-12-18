@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright';
@@ -121,6 +122,27 @@ test('the paper ends in perforations and the lower pair clears the tour in both 
   }
 });
 
+test('each Mail screenshot URL changes with its image, including responsive sizes and the share card', async () => {
+  for (const path of ['/', '/mail']) {
+    const { page, context } = await openPage(path);
+    try {
+      const shots = page.locator('.mail-shot img');
+      assert.ok(await shots.count() > 0, path);
+      const urls = await shots.evaluateAll(images => images.flatMap(img => [
+        img.src,
+        ...img.srcset.split(',').filter(Boolean).map(candidate => candidate.trim().split(' ')[0]),
+      ]));
+      if (path === '/mail') urls.push(await page.locator('meta[property="og:image"]').getAttribute('content'));
+      for (const href of new Set(urls)) {
+        const url = new URL(href, baseURL);
+        const bytes = readFileSync(new URL('../../site/public' + url.pathname, import.meta.url));
+        const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+        assert.equal(url.searchParams.get('v'), version, href);
+      }
+    } finally { await context.close(); }
+  }
+});
+
 test('the tour selects each real device capture and links to the gated reservation form', async () => {
   const {page,context} = await openPage('/mail#features');
   try {
@@ -155,6 +177,31 @@ test('the closing envelope loads beside the download links or above them on phon
       if (width <= 800) assert.ok(image.y + image.height <= copy.y + 1);
       else assert.ok(image.x + image.width <= copy.x + 1);
       if (qa) await page.locator('#download').screenshot({path:qa+'/closing-'+width+'.png'});
+    } finally { await context.close(); }
+  }
+});
+
+test('pricing stamps show both rates and link to the matching billing period without scripting', async () => {
+  const { checkoutHrefFor, priceFor, reserverFirstYearPrice } = await import('../../site/src/data/mail-commerce.mjs');
+  for (const width of [320, 390, 768, 901, 1440]) {
+    const {page, context} = await openPage('/mail#pricing', width, {javaScriptEnabled:false});
+    try {
+      const section = page.locator('#pricing');
+      assert.ok(await fitsWidth(page), width + 'px');
+      assert.ok((await section.innerText()).includes(reserverFirstYearPrice()));
+      assert.match(await section.locator('.savings').innerText(), /30%/);
+      const heights = [];
+      for (const [plan, period] of [['annual','year'], ['monthly','month']]) {
+        const link = section.locator('[data-plan="' + plan + '"]');
+        const price = section.locator('#rate-' + plan);
+        assert.equal((await price.innerText()).replace(/\s+/g, ' '), priceFor(plan) + ' per ' + period);
+        assert.equal(await link.getAttribute('href'), process.env.MAIL_LOCAL_PREVIEW ? '#preview-' + plan : checkoutHrefFor(plan));
+        assert.equal(await link.getAttribute('aria-describedby'), 'rate-' + plan);
+        assert.ok(await link.evaluate(el => el.offsetHeight >= 44));
+        heights.push([await price.evaluate(el => el.offsetHeight), await link.evaluate(el => el.offsetHeight)]);
+      }
+      assert.deepEqual(heights[0], heights[1], width + 'px');
+      if (qa) await section.screenshot({ path: qa + '/pricing-' + width + '.png' });
     } finally { await context.close(); }
   }
 });

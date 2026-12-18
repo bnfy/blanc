@@ -55,12 +55,12 @@ const jobs = [
   // capture-public-shots.sh (scene rule-editor, bnfy/blanc-mail#147): a 1100px
   // copy for MailShot's srcset; the 1400px capture stays as taken.
   { source: 'mail/screens/rule-editor.webp', output: 'mail/screens/rule-editor-1100.webp', width: 1100 },
-  // The earlier light Mac capture, the current dark Mac preview, and the iPhone
+  // The light and dark Mac demos with the compact rail, and the iPhone
   // Inbox and welcome screen that MailShot crossfades between.
   { source: 'mail/screens/hero-light.webp', output: 'mail/screens/hero-light-1100.webp', width: 1100 },
   { source: 'mail/screens/hero-dark.webp', output: 'mail/screens/hero-dark-1100.webp', width: 1100 },
-  // The /mail hero's light Mac (owner, December 9, 2026), from
-  // capture-public-shots.sh's website-hero-light scene.
+  // The /mail Mac tour with the full rail in view, from
+  // capture-public-shots.sh's website-inbox-light scene.
   { source: 'mail/screens/mac-hero-light.webp', output: 'mail/screens/mac-hero-light-1100.webp', width: 1100 },
   { source: 'mail/screens/iphone-inbox.webp', output: 'mail/screens/iphone-inbox-640.webp', width: 640 },
   { source: 'mail/screens/iphone-welcome.webp', output: 'mail/screens/iphone-welcome-640.webp', width: 640 },

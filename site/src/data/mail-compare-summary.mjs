@@ -1,4 +1,4 @@
-// The short comparison on /mail (owner, December 9, 2026: "a simplified
+// The short comparison (owner, December 9, 2026: "a simplified
 // competitor analysis chart"): Blancmail beside the four services that also
 // give you a mailbox, on seven rows. Each cell shortens the matching cell of
 // /mail/compare (mail-compare.json, `row`), which carries its first-party
@@ -12,25 +12,25 @@ export const summaryRows = [
     label: 'Price',
     cells: {
       blancmail: '$49.99 a year, 14-day Mac beta trial, free iPhone beta',
-      proton: '$47.88 a year',
-      gmail: 'Free; your own domain needs Workspace',
-      apple: 'From $0.99 a month',
-      hey: '$99 a year',
+      proton: 'Free or $47.88 a year for Mail Plus',
+      gmail: 'Free for personal use',
+      apple: 'Free, iCloud+ from $0.99 a month',
+      hey: 'From $99 a year',
     },
   },
   {
     row: 'ads-outgoing',
     label: 'Ads',
-    cells: { blancmail: 'None', proton: 'None', gmail: 'On free Gmail', apple: 'None stated', hey: 'None' },
+    cells: { blancmail: 'None', proton: 'None', gmail: 'On free Gmail', apple: null, hey: 'None' },
   },
   {
     row: 'encryption',
     label: 'End-to-end encryption',
     cells: {
-      blancmail: 'Between Blanc addresses, and to published keys',
+      blancmail: 'Between Blanc addresses and to verified keys',
       proton: 'Between Proton users',
-      gmail: 'Only on some Workspace plans',
-      apple: 'No',
+      gmail: 'Client-side encryption on select Workspace plans',
+      apple: 'Optional S/MIME in Apple Mail',
       hey: 'No',
     },
   },
@@ -38,11 +38,11 @@ export const summaryRows = [
     row: 'encryption',
     label: 'Stored mail locked with your own key',
     cells: {
-      blancmail: 'Yes, a key made on your iPhone',
+      blancmail: 'Yes, a key made on your device',
       proton: 'Yes, zero-access storage',
-      gmail: 'Only on some Workspace plans',
+      gmail: 'Client-side encryption on select Workspace plans',
       apple: 'No, Apple holds the keys',
-      hey: 'No, HEY holds the keys',
+      hey: 'HEY manages encryption',
     },
   },
   {
@@ -52,13 +52,13 @@ export const summaryRows = [
   },
   {
     row: 'aliases',
-    label: 'Hide-my-email aliases',
-    cells: { blancmail: '10 included', proton: '10 on Mail Plus', gmail: null, apple: 'Included', hey: null },
+    label: 'Aliases and masked addresses',
+    cells: { blancmail: '10 masked aliases', proton: '10 on Free and Mail Plus', gmail: 'Plus addressing', apple: 'Hide My Email with iCloud+', hey: 'Domain aliases only' },
   },
   {
     row: 'ai',
-    label: 'Built-in AI',
-    cells: { blancmail: 'None, by choice', proton: 'Scribe, optional', gmail: 'Gemini', apple: 'Apple Intelligence', hey: 'AI agents' },
+    label: 'AI features',
+    cells: { blancmail: 'None, by choice', proton: 'Writing assistant on select plans', gmail: 'Gemini', apple: 'Apple Intelligence', hey: 'Optional AI connections' },
   },
 ];
 

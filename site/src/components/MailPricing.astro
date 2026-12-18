@@ -1,0 +1,206 @@
+---
+import { checkoutHrefFor, checkoutOpen, priceFor, productFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
+import { hairline, HAIRLINE_VIEWBOX } from '../data/hairline-icons.mjs';
+
+const benefits = [
+  { icon: 'mail', title: '15 GB', text: 'of mail storage' },
+  { icon: 'at-sign', title: '10 aliases', text: 'to hide your address' },
+  { icon: 'link', title: '1 custom domain', text: 'for up to 10 addresses' },
+] as const;
+const rates = [
+  { plan: 'annual', label: 'Subscribe yearly', artwork: 'swallow' },
+  { plan: 'monthly', label: 'Subscribe monthly', artwork: 'lighthouse' },
+] as const;
+const twelveMonths = 12 * productFor('monthly').amount;
+const savings = Math.floor((twelveMonths - productFor('annual').amount) * 100 / twelveMonths);
+---
+<section id="pricing" aria-labelledby="plans-title">
+  <div class="mail-measure mail-plan">
+    <div class="plan-copy">
+      <h2 id="plans-title">One plan.<br />All of Blancmail.</h2>
+      <p>Your own email address on Mac, iPhone and the web.</p>
+      <ul aria-label="Included in the plan">
+        {benefits.map(({icon, title, text}) => (
+          <li>
+            <svg viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
+            <span><strong>{title}</strong> {text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="mail-rates" role="group" aria-label="Choose how often to pay">
+      {rates.map(({plan, label, artwork}) => (
+        <div class="rate">
+          <div class="rate-print">
+            <div class="rate-art">
+              <img alt="" src={`/mail/postage/${artwork}-small.webp`}
+                srcset={`/mail/postage/${artwork}-small.webp 380w, /mail/postage/${artwork}.webp 800w`}
+                sizes="(max-width: 900px) 48vw, (max-width: 1560px) 28vw, 410px"
+                width="380" height="475" loading="lazy" />
+            </div>
+            <p id={`rate-${plan}`}><strong>{priceFor(plan)}</strong> <span>per {productFor(plan).interval}</span></p>
+            {checkoutOpen && (
+              <a href={import.meta.env.DEV ? '#preview-' + plan : checkoutHrefFor(plan)} data-plan={plan} aria-describedby={`rate-${plan}`}>
+                {label} <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+          {plan === 'annual' && savings > 0 && (
+            <span class="savings">Save <b>{savings}%</b><span class="sr-only"> compared with 12 monthly payments</span></span>
+          )}
+        </div>
+      ))}
+    </div>
+
+    <div class="plan-notes mail-fine">
+      <div>
+        <p><strong>Try the Mac beta free for 14 days.</strong> No credit card required.</p>
+        <p>The free iPhone beta includes a 1 GB mailbox. We’ll give you at least 30 days’ notice before it ends.</p>
+      </div>
+      <div>
+        <p><strong>Reserved a name?</strong> Use your emailed code to pay {reserverFirstYearPrice()} for the first year.</p>
+        <p>{checkoutOpen ? 'Polar handles payment, taxes and invoices. Your license key arrives by email.' : 'Planned pricing. Purchases are closed.'}</p>
+      </div>
+    </div>
+    {import.meta.env.DEV && checkoutOpen && (
+      <div role="status" class="mail-fine">
+        <p id="preview-annual">Annual plan selected. Checkout is disabled in this preview.</p>
+        <p id="preview-monthly">Monthly plan selected. Checkout is disabled in this preview.</p>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  #pricing {
+    background:var(--mail-pine);
+    color:var(--mail-ivory);
+    position:relative;
+    isolation:isolate;
+  }
+  #pricing::before {
+    content:"";position:absolute;inset:0;z-index:-1;
+    background:url('/mail/postage/paper.webp') center / 64rem repeat;
+    opacity:.25;mix-blend-mode:overlay;
+  }
+  .mail-plan,.plan-notes {
+    display:grid;grid-template-columns:41% 53%;column-gap:6%;align-items:center;
+  }
+  .mail-plan { padding-block:clamp(4.5rem,6.8vw,7.5rem) clamp(2.8rem,4.1vw,5rem) }
+  #plans-title { font-size:clamp(2.6rem,4.24vw,4.2rem);line-height:1.06 }
+  .plan-copy p { font-size:clamp(1.15rem,1.63vw,1.65rem);line-height:1.4;margin-top:1.35rem;max-width:31ch;text-wrap:balance }
+  .plan-copy ul { list-style:none;padding:0;display:grid;gap:1rem;margin-top:clamp(2rem,3vw,3rem) }
+  .plan-copy li { display:flex;align-items:center;gap:.9rem;line-height:1.45 }
+  .plan-copy svg { flex:none;width:1.35em;height:1.35em;fill:var(--mail-band-gold) }
+  .mail-plan strong { font-weight:650 }
+  .mail-rates { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5.5%;container-type:inline-size }
+  .rate { position:relative;--tilt:-2.5deg;transform:rotate(var(--tilt)) }
+  .rate::before {
+    content:"";position:absolute;inset:2%;z-index:-2;
+    box-shadow:0 .35rem .5rem #07130d59,0 1.3rem 1.3rem #07130d52;
+  }
+  .rate:nth-child(2) { --tilt:2.5deg }
+  /* Perforate the paper itself so the illustration, price and action form one stamp. */
+  .rate-print::before {
+    content:"";position:absolute;inset:0;z-index:-1;
+    background:var(--mail-ivory) url('/mail/postage/paper.webp') center / cover;
+    --pitch:clamp(11px,2.95cqw,21px);
+    --hole:transparent calc(var(--pitch) * .29 - .6px),#000 calc(var(--pitch) * .29 + .3px);
+    mask:
+      radial-gradient(circle at 50% 0,var(--hole)) center top / var(--pitch) 100% repeat-x,
+      radial-gradient(circle at 50% 100%,var(--hole)) center bottom / var(--pitch) 100% repeat-x,
+      radial-gradient(circle at 0 50%,var(--hole)) left center / 100% var(--pitch) repeat-y,
+      radial-gradient(circle at 100% 50%,var(--hole)) right center / 100% var(--pitch) repeat-y;
+    mask-composite:intersect;
+  }
+  .rate-print {
+    padding:3cqw 3cqw 4cqw;box-sizing:border-box;height:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    color:var(--mail-ink);
+  }
+  .rate-art {
+    width:100%;aspect-ratio:1.22;position:relative;overflow:hidden;
+    border:1px solid #713c1e;outline:1px solid #713c1e;outline-offset:3px;box-sizing:border-box;
+  }
+  .rate-art img {
+    display:block;max-width:none;width:123%;height:auto;
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-41%);
+  }
+  .rate:nth-child(2) img { transform:translate(-50%,-45%) }
+  .rate-print p { display:flex;align-items:baseline;justify-content:center;gap:.35em;margin:3.6cqw 0 3cqw;line-height:1.15 }
+  .rate-print p strong {
+    font-size:8.4cqw;font-weight:900;font-variation-settings:'ROND' 10;
+    font-feature-settings:'ss01','ss05';letter-spacing:-.015em;
+  }
+  .rate-print p span { font-size:clamp(.86rem,2.6cqw,1.15rem);white-space:nowrap }
+  .rate-print a {
+    display:flex;align-items:center;justify-content:center;gap:.45em;width:96%;box-sizing:border-box;
+    padding:.8em .2em;min-height:44px;
+    border:1.5px solid var(--mail-ink);border-radius:10rem;background:var(--mail-ink);color:var(--mail-paper);
+    font-size:clamp(.93rem,2.7cqw,1.25rem);text-align:center;line-height:1.25;font-weight:650;text-decoration:none;
+  }
+  .rate-print a[data-plan=monthly] { color:var(--mail-ink);background:transparent }
+  /* The stamp is one link, including the illustration and the price. */
+  .rate-print a::after { content:"";position:absolute;inset:0 }
+  .rate-print a:focus-visible { outline:3px solid var(--mail-pine);outline-offset:3px }
+  .savings {
+    position:absolute;top:-5%;left:-6%;aspect-ratio:1;width:14cqw;border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:var(--mail-ink);background:#f8c153;transform:rotate(-10deg);
+    box-shadow:0 2px 4px #40250645;outline:1px solid #714b17;outline-offset:-.78cqw;
+    pointer-events:none;font-size:2.5cqw;line-height:1.1;font-weight:650;
+  }
+  .savings b { font-weight:850;font-size:1.54em }
+  .plan-notes {
+    grid-column:1/-1;align-items:start;margin-top:clamp(3rem,4.8vw,5.5rem);
+    border-top:1px solid #fcf5e944;padding-top:1.75rem;color:var(--champagne-separator);
+  }
+  .plan-notes strong { color:var(--mail-ivory) }
+  .plan-notes p+p { margin-top:.45rem }
+  .mail-plan [role=status] { grid-column:1/-1 }
+  .mail-plan [role=status] p:not(:target) { display:none }
+  .mail-plan [role=status] p:target { margin-top:1rem;font-weight:600 }
+  @media(hover:hover) {
+    .rate-print a:hover { background:var(--mail-pine);color:var(--mail-paper);border-color:var(--mail-pine) }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .rate { transition:transform .34s var(--mail-spring) }
+    .rate:has(a:is(:hover,:focus-visible)) { transform:translateY(-.45rem) }
+    @supports (animation-timeline:view()) {
+      .rate {
+        animation:stamp-settle linear both;
+        animation-timeline:view();
+        animation-range:entry 0% entry 65%;
+      }
+      @keyframes stamp-settle {
+        from { translate:0 1.5rem;rotate:var(--tilt) }
+        to { translate:0 0;rotate:0deg }
+      }
+    }
+  }
+  @media(max-width:900px) {
+    .mail-plan { grid-template-columns:1fr;width:min(88%,37rem);padding-block:3.6rem 2.75rem }
+    .plan-copy { display:contents }
+    #plans-title,.plan-copy p { text-align:center;justify-self:center }
+    #plans-title { font-size:clamp(2.1rem,10.7vw,3.8rem) }
+    .plan-copy p { font-size:clamp(1.05rem,4.3vw,1.35rem);max-width:28ch;margin-top:1rem }
+    .mail-rates { margin-block:3.4rem 2.7rem;grid-row:3 }
+    .plan-copy ul { margin:0;justify-self:center;font-size:clamp(.94rem,3.9vw,1.15rem);gap:.85rem }
+    .plan-copy li { gap:.7rem }
+    .plan-notes { grid-template-columns:1fr;gap:1.15rem;margin-top:2.1rem;padding-top:1.5rem }
+    .savings { width:16cqw;font-size:3cqw;top:-7% }
+  }
+  @container (max-width:32rem) {
+    .rate-print { padding:3.5cqw 3cqw 4.1cqw }
+    .rate-print p { flex-direction:column;align-items:center;gap:.18em }
+    .rate-print p strong { font-size:9.6cqw }
+    .rate-print p span { font-size:clamp(.81rem,3.55cqw,1rem) }
+    .rate-print a { width:100%;font-size:clamp(.75rem,3.85cqw,1rem) }
+    .rate-print a span { display:none }
+    .rate-art { aspect-ratio:1.08;outline-offset:2px }
+  }
+  @container (max-width:20rem) {
+    .rate-print a { padding-inline:0;letter-spacing:-.015em }
+  }
+</style>
