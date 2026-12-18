@@ -24,7 +24,8 @@
 #include "build/build_config.h"
 #include "components/os_crypt/async/browser/key_provider.h"
 #include "components/os_crypt/async/browser/os_crypt_async.h"
-#include "components/os_crypt/async/common/algorithm.mojom.h"
+// Through common's public dependencies; its own target is private.
+#include "components/os_crypt/async/common/algorithm.mojom.h"  // nogncheck
 #include "components/os_crypt/async/common/encryptor.h"
 #include "third_party/boringssl/src/include/openssl/evp.h"
 

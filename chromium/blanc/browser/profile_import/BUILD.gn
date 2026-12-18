@@ -14,10 +14,8 @@ source_set("site_data") {
     "site_data_rules.cc",
     "site_data_rules.h",
   ]
-  deps = [
-    "//base",
-    "//third_party/leveldatabase",
-  ]
+  public_deps = [ "//base" ]
+  deps = [ "//third_party/leveldatabase" ]
 }
 
 source_set("sign_ins") {
@@ -33,6 +31,7 @@ source_set("sign_ins") {
     "//net",
   ]
   deps = [
+    "//base:compiler_specific",
     "//components/os_crypt/async/browser",
     "//components/os_crypt/async/browser:key_provider_interface",
     "//crypto",

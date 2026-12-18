@@ -23,13 +23,17 @@ const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-profile-import-'));
 const visible=()=>assertRendering(e=>f.host.eval(e));
 const run=dir=>w.native('profileImportRun',[dir]);
 const AT=1794614400000;
+// Both apps drop an archived tab after 30 days, so the fixture's are made recent.
+const ARCHIVED=Date.now()-86400000;
+const archivedLately=dir=>{for(const folder of [dir,path.join(dir,'profiles',NAMED)]){const file=path.join(folder,'archive.json'),saved=JSON.parse(fs.readFileSync(file,'utf8'));
+ for(const entry of saved.entries)entry.archivedAt=ARCHIVED;fs.writeFileSync(file,JSON.stringify(saved));}};
 try{
  await f.launch(config,path.join(parent,'fixture'),{testHooks:true,diskAssets:false});await installDriver(f.host);await visible();await w.reset();
 
  // The test's own pages are already in history; imports are counted from here.
  const base=await w.native('profileImportHistoryCount');
  // 1. A damaged store: nothing of that profile is imported, and the store is named.
- const damaged=makeImportSource(parent,dir=>{fs.writeFileSync(path.join(dir,'workspaces.json'),'{"workspaces": [}');
+ const damaged=makeImportSource(parent,dir=>{archivedLately(dir);fs.writeFileSync(path.join(dir,'workspaces.json'),'{"workspaces": [}');
   const file=path.join(dir,'profiles',NAMED,'history.json'),history=JSON.parse(fs.readFileSync(file,'utf8'));delete history.siteIcons;fs.writeFileSync(file,JSON.stringify(history));});
  let r=await run(damaged.userData);
  assert.equal(r.ok,true);assert.deepEqual(r.errors,[{profile:'personal',store:'workspaces.json',reason:'invalid-json'}]);
@@ -51,7 +55,7 @@ try{
 
  const windowsBefore=(await w.native('profileImportWindows')).length;
  // 3. The fixture: the Personal profile comes across.
- const source=makeImportSource(parent,dir=>{const file=path.join(dir,'settings.json');
+ const source=makeImportSource(parent,dir=>{archivedLately(dir);const file=path.join(dir,'settings.json');
   fs.writeFileSync(file,JSON.stringify({...JSON.parse(fs.readFileSync(file,'utf8')),islandSize:'large',islandHoverOpen:true,tabSleep:'6h',pageZoom:125,
    surfaceStyle:'bogus',tabSwitchOrder:'list',bangsEnabled:false,adblockExceptions:['example.org']}));
   // Shapes found on real profiles: an empty Space, and (for the named profile) a history file without site icons.
@@ -83,7 +87,7 @@ try{
  // 5. Pins and the archive.
  assert.deepEqual(await w.native('profileImportPins'),[{url:'https://personal.example.com/pin',title:'Pinned fixture'}]);
  const archived=await w.api('archiveList');
- assert.deepEqual(archived.map(x=>[x.id,x.url,x.title,x.archivedAt,x.spaceName]),[[`arch-${AT}-1`,'https://personal.example.com/archived','Saved reading',AT,'Fixture space']]);
+ assert.deepEqual(archived.map(x=>[x.id,x.url,x.title,x.archivedAt,x.spaceName]),[[`arch-${AT}-1`,'https://personal.example.com/archived','Saved reading',ARCHIVED,'Fixture space']]);
  result.checks.push('the Start Page pin and the archived tab come across');
 
  // 6. The Space, by name, with its tab.
@@ -122,7 +126,7 @@ try{
  result.checks.push('site permissions keep their answers; an old broad allow is asked again; the downloads list comes across');
 
  // 8. The open session: Personal's saved window opens as a window of its own, quiet.
- assert.deepEqual(r.session,{windows:1,tabs:3});
+ assert.deepEqual(r.session,{windows:1,tabs:3,held:0});
  const windows=await w.waitFor(()=>w.native('profileImportWindows'),list=>list.length===windowsBefore+1&&list.some(x=>x.tabs.length===3),'the saved window to open',10000);
  await new Promise(r=>setTimeout(r,1500));
  assert.equal((await w.native('profileImportWindows')).length,windowsBefore+1,'expected one new window for Personal\'s saved window');

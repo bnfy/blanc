@@ -1480,7 +1480,9 @@ void ProfileImport::StorageReady(std::string key, std::string id, base::WeakPtr<
     staged_ = true;
     ImportWaitsForRestart() = true;
   }
-  if (storage.sign_ins.failed) unread_.insert(key);
+  // Without the right key none opens, and another try may have it. A damaged
+  // one among others never will.
+  if (storage.sign_ins.failed || (storage.sign_ins.unreadable > 0 && storage.sign_ins.cookies.empty())) unread_.insert(key);
   if (storage.sign_ins.failed || storage.sign_ins.unreadable > 0 ||
       storage.site_data == StageResult::kNoRoom || storage.site_data == StageResult::kFailed) {
     result_.Set("signInsFailed", true);

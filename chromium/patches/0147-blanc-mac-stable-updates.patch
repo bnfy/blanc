@@ -128,8 +128,8 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/c
 +        <div>Blanc ${this.betaUpdateState_?.version || ''}</div>
 +        <div class="secondary">$i18n{blancUpdatesHint}</div>
 +        <div id="blancUpdateStatus" role="status">
-+          ${this.betaUpdateState_?.withdrawn ? html`$i18n{blancUpdatesWithdrawn}` :
-+            this.betaUpdateState_?.inProgress ? html`$i18n{blancUpdatesChecking}` : ''}
++          ${this.betaUpdateState_?.withdrawn ? html`$i18n{blancUpdatesWithdrawn}` : ''}
++          ${this.betaUpdateState_?.inProgress && !this.betaUpdateState_.withdrawn ? html`$i18n{blancUpdatesChecking}` : ''}
 +        </div>
 +      </div>
 +      <cr-button id="blancUpdate" ?disabled="${!this.betaUpdateState_?.canCheck}"

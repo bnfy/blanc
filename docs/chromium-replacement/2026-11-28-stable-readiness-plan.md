@@ -366,7 +366,7 @@ keep Electron Blanc.
 | Step | Owner | Target |
 | --- | --- | --- |
 | The automatic import on the replacement's first launch | Claude | Dec 19 |
-| Everything in a 1.x profile moves by itself (owner, December 18). The owner chose to close every gap, website sign-ins and the downloads list included (December 18, reversing O3 and P2). **Written December 18, not built or run**: `2026-12-18-profile-move-gaps.md` | Claude | Jan 9 |
+| Everything in a 1.x profile moves by itself (owner, December 18). The owner chose to close every gap, website sign-ins and the downloads list included (December 18, reversing O3 and P2). **Passes 40 of 40 import checks in a Mac test build (December 18)**; Windows, Linux, a release build and real data are still to come: `2026-12-18-profile-move-gaps.md` | Claude | Jan 9 |
 | Passkeys made in 1.x on the Mac still work in 2.0, on an owner-signed release build | Owner, with Claude driving | Jan 9 |
 | Fixture profiles from v1.40 to the current release, imported on Mac, Windows and Linux | Claude | Jan 9 |
 | The owner's real profile on the replacement build, after a backup, with the real Keychain prompt and Sync | Owner | Jan 15 |

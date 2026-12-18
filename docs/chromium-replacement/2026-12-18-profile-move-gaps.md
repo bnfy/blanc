@@ -6,9 +6,12 @@ automatically move over", and then "Close all gaps". That reverses two decisions
 of November 16: website sign-ins (O3) and the downloads list (P2) move too. This
 is a requirement for 2.0 (readiness gate G5).
 
-**State: written, not proven.** The plan and its rules are tested, and the C++
-compiles against Chromium 161 with the Mac's flags. Nothing here has been linked
-into an app or run. "Moves" below means "is written to move".
+**State: works in a Mac test build, with invented data.** On December 18 the
+import checks passed, 40 of 40 in six files, on BlancPrototype
+`macos-89c31c838b2efe0f` (Chromium 161.0.8219.4, Mac Studio; results in
+`evidence/foundation/profile-import-all-20261218` there). The new code also
+compiles with the Windows and Linux flags (syntax only). It has not run on Windows
+or Linux, in a release build, or on a real person's data.
 
 ## Moves, for every profile
 
@@ -53,6 +56,12 @@ files, which Chromium can only take up before it opens a profile:
   couldn't be copied, and Try again brings only them. An import cut short there
   finishes at the next launch.
 
+Chromium 161 keeps a new profile's Local Storage in an SQLite file
+(`LocalStorage`), where 1.x has a LevelDB folder (`Local Storage`). In one of its
+modes the new file hides the old folder, so the import removes that file before
+the folder goes in. If a later Chromium reads only SQLite files, 1.x's data would
+go unseen; `native-profile-import-sign-ins.mjs` fails then.
+
 1.x's folder is only read, so going back to 1.x finds everything as it was.
 
 ## Passkeys saved in Blanc (Mac)
@@ -88,9 +97,10 @@ a new 1.x setting is caught when `main` is next merged here.
 
 ## Still to prove
 
-1. A build: the GN dependencies, and the Windows and Linux branches, have only
-   been read. Then the import checks, with the new
-   `chromium/tests/native-profile-import-sign-ins.mjs`.
+1. Windows and Linux builds, with the import checks run on them. The checks
+   don't cover downloads, zoom, link rules or gestures on screen, only their
+   counts and stored values. The test restarts the browser itself, so the automatic
+   restart on a first launch has not been seen either.
 2. A first launch on a release build, restart included, then the update to the
    next build.
 3. Real installs of 1.x on Windows and Linux; the import has never run on one.

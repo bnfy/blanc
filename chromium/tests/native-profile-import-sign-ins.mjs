@@ -34,7 +34,9 @@ const open=async(name,flags=[])=>{f=new NativeFixture();f.extraArgs=flags;const 
 const closed=async()=>{const current=f;f=null;const exit=await current.close();
  const log=path.join(current.directory,'browser.log');if(fs.existsSync(log))fs.copyFileSync(log,path.join(out,path.basename(current.directory)+'.log'));
  assert.equal(exit?.code,0,'expected the browser to close cleanly');};
-const page=async(w,url)=>f.connectTarget(await w.waitFor(async()=>(await f.targets()).find(t=>t.type==='page'&&t.url===url),Boolean,'the page '+url,20000));
+const page=async(w,url)=>{const cdp=await f.connectTarget(await w.waitFor(async()=>(await f.targets()).find(t=>t.type==='page'&&t.url===url),Boolean,'the page '+url,20000));
+ // A tab has its address before its page, and only the page has storage.
+ await w.waitFor(()=>cdp.eval(`location.href+document.readyState`).catch(()=>''),x=>x===url+'complete','the page loaded '+url,20000);return cdp;};
 // What the site finds of its own in a browser.
 const stored=cdp=>cdp.eval(`(async()=>{const db=await new Promise((ok,no)=>{const q=indexedDB.open('site',1);q.onupgradeneeded=()=>q.result.createObjectStore('notes');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});
  const note=await new Promise((ok,no)=>{const q=db.transaction('notes').objectStore('notes').get('one');q.onsuccess=()=>ok(q.result??null);q.onerror=()=>no(q.error);});db.close();
@@ -42,7 +44,10 @@ const stored=cdp=>cdp.eval(`(async()=>{const db=await new Promise((ok,no)=>{cons
 const profile=async(w,key)=>(await w.native('profileImportState')).profiles?.[key];
 try{
  // 1. The storage a site made in a 1.x profile, taken from a first run here.
- let w=await open('maker');
+ // Chromium's test configuration gives new profiles SQLite files; without it
+ // they get the LevelDB folders Electron 45 makes.
+ const older=['--disable-field-trial-config'];
+ let w=await open('maker',older);
  const made=await page(w,base+'/initial');
  await made.eval(`(async()=>{localStorage.setItem('theme','from-1x');const db=await new Promise((ok,no)=>{const q=indexedDB.open('site',1);q.onupgradeneeded=()=>q.result.createObjectStore('notes');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});
   await new Promise((ok,no)=>{const t=db.transaction('notes','readwrite');t.objectStore('notes').put('kept','one');t.oncomplete=ok;t.onerror=()=>no(t.error);});db.close();return true;})()`,undefined,15000);
@@ -50,22 +55,28 @@ try{
  const source=makeImportSource(parent,dir=>{
   const session=path.join(dir,'session.json');
   fs.writeFileSync(session,fs.readFileSync(session,'utf8').replaceAll('https://example.com/left',base+'/personal').replaceAll('https://named.example.com/page',base+'/named'));
+  assert.ok(fs.existsSync(path.join(storage,'Local Storage','leveldb','CURRENT')),'expected storage in 1.x\'s format');
   for(const [folder,value] of [[dir,'personal'],[path.join(dir,'Partitions','blanc-profile-'+NAMED),'named']]){
    for(const name of ['Local Storage','IndexedDB'])fs.cpSync(path.join(storage,name),path.join(folder,name),{recursive:true});
    writeElectronCookies(folder,[{host:'127.0.0.1',name:'session',value,port},{host:'.example.org',name:'other',value:'kept'}],password);
   }},'1.56.1');
  const before=digestTree(source.userData);
 
+ let r,windows;
  // 2. A first profile nobody has used: everything waits for one restart, then both profiles are signed in with their sites' data.
- w=await open('fresh');await w.native('setImportSafeStoragePassword',[password]);
- const windows=(await w.native('profileImportWindows')).length;
- let r=await w.native('profileImportRun',[source.userData]);
+ // In both formats a new profile may start with.
+ for(const [name,flags] of [['fresh',[]],['fresh-leveldb',older]]){
+ w=await open(name,flags);assert.equal(fs.existsSync(path.join(f.profile,'Default','LocalStorage')),!flags.length,'expected the format this mode starts with');
+ await w.native('setImportSafeStoragePassword',[password]);
+ windows=(await w.native('profileImportWindows')).length;
+ r=await w.native('profileImportRun',[source.userData]);
  assert.equal(r.ok,true,JSON.stringify(r).slice(0,400));assert.deepEqual(r.errors,[]);
  assert.deepEqual(r.siteData,{personal:'staged',[NAMED]:'staged'});assert.equal(r.restart,true);assert.ok(!r.signInsFailed);
  assert.deepEqual([r.profiles.personal.cookies,r.profiles[NAMED].cookies],[2,2]);
  assert.deepEqual([r.profiles.personal.downloads,r.profiles.personal.zoom],[1,1]);
  assert.equal((await w.native('profileImportWindows')).length,windows,'expected the saved windows to wait for the restart');
  assert.equal((await profile(w,'personal')).signIns,'done');
+ assert.ok((await w.native('profileImportState')).startPage,'expected the wallpaper to wait for the restart too, or it would be replaced');
  assert.equal(digestTree(source.userData),before,'expected the released app\'s folder unchanged');
  await w.relaunch();await f.host.send('Page.bringToFront').catch(()=>{});
  const personal=await page(w,base+'/personal'),named=await page(w,base+'/named');
@@ -75,8 +86,9 @@ try{
  assert.equal((await w.native('profileImportState')).resume,undefined,'expected the result taken once');
  assert.ok(!fs.readdirSync(f.profile).some(x=>/^BlancSiteDataImport|^BlancImportedWindows/.test(x)),'expected nothing left over');
  assert.ok(!fs.existsSync(path.join(f.profile,'Default','BlancSiteDataImport')));
- result.checks.push('after one restart both profiles open their saved pages signed in, with the sites\' Local Storage and IndexedDB');
+ result.checks.push('after one restart both profiles open their saved pages signed in, with the sites\' Local Storage and IndexedDB ('+name+')');
  await closed();
+ }
 
  // 3. The key refused: the rest comes across, the sign-ins are owed, and another try brings only them.
  w=await open('refused');

@@ -61,6 +61,18 @@ bool CopyFolder(const base::FilePath& from, const base::FilePath& to) {
 #endif
 }
 
+// A new profile keeps Local Storage in an SQLite file, and Chromium may prefer
+// it to the folder 1.x has (storage::GetSqliteRolloutStage). The file goes
+// before the folder comes.
+bool RemoveNewLocalStorage(const base::FilePath& profile) {
+  bool gone = true;
+  for (const char* name : {"LocalStorage-journal", "LocalStorage-wal",
+                           "LocalStorage-shm", "LocalStorage"}) {
+    gone = base::DeleteFile(profile.AppendASCII(name)) && gone;
+  }
+  return gone;
+}
+
 // Copies the rows of Blanc's own pages to their 2.0 address, beside the old
 // ones, which nothing reads again. Best effort: the sites' rows matter more.
 void MoveOwnPages(const base::FilePath& database) {
@@ -218,8 +230,13 @@ void AdoptSiteData(const base::FilePath& profile) {
     for (std::string_view name : kSiteFolders) {
       const base::FilePath from = staging.AppendASCII(name);
       const base::FilePath to = profile.AppendASCII(name);
-      if (base::DirectoryExists(from) &&
-          (!base::DeletePathRecursively(to) || !base::Move(from, to))) {
+      if (!base::DirectoryExists(from)) {
+        continue;
+      }
+      if (name == "Local Storage" && !RemoveNewLocalStorage(profile)) {
+        LOG(ERROR) << "The new profile's Local Storage was not cleared.";
+      }
+      if (!base::DeletePathRecursively(to) || !base::Move(from, to)) {
         LOG(ERROR) << "A site storage folder was not imported.";
       }
     }

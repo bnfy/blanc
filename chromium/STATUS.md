@@ -21,7 +21,7 @@ hardware stays pending.
 
 ## Current work
 
-- **2026-12-18 — Everything in a 1.x profile moves (G5), code only.** The owner
+- **2026-12-18 — Everything in a 1.x profile moves (G5), checked in a Mac test build.** The owner
   asked to close every gap, website sign-ins and the downloads list included,
   which reverses O3 and P2 of 2026-11-16. The importer now also carries
   cookies, sites' storage, downloads, Favorites order and empty folders,
@@ -32,10 +32,16 @@ hardware stays pending.
   sites' storage up over one automatic restart on the first launch. On the
   release channel Touch ID passkeys use 1.x's Keychain group.
   `tools/profile-import-gaps.test.mjs` fails when 1.x gains a store or setting
-  nobody decided about. Every new file compiles for syntax against the Mac's
-  161 outputs; **no app was built or run**, and the Windows and Linux branches
-  and the GN changes have only been read, so it gets no runtime credit. New
-  native check: `tests/native-profile-import-sign-ins.mjs`. What moves and what
+  nobody decided about. **Built and checked on the Mac
+  the same day:** BlancPrototype `macos-89c31c838b2efe0f` passes all six import
+  checks, 40 of 40 (sign-ins 4, import 11, Settings 7, Start Page 3, Sync 6,
+  first launch 9), with the new `tests/native-profile-import-sign-ins.mjs`. The
+  new files compile for syntax with the Windows and Linux flags on the build
+  server; neither platform was built or run. The build found three faults, all
+  fixed: Chromium 161 starts a profile with an SQLite `LocalStorage` file that
+  can hide 1.x's LevelDB folder, sign-ins refused by the keychain were marked
+  done and never tried again, and patch 0147's About page broke Chromium's
+  template lint. The full acceptance suite was not run on this build. What moves and what
   doesn't: `docs/chromium-replacement/2026-12-18-profile-move-gaps.md`.
   Patch 0148 (written against 161.0.8219.4) adds 3 new paths; GN files must be
   regenerated with unchanged arguments before the next build.
@@ -50,8 +56,8 @@ hardware stays pending.
   `branding/release/metadata.py`, `release/stable-channel.mjs`). Before this, a
   Mac release build would have blocked nothing: it waited for a blocker folder
   on the command line. Blanc Beta is unchanged. The updater was compiled against
-  the pinned Sparkle and given real feeds; **no app was built or run**, so it
-  gets no runtime credit. Design:
+  the pinned Sparkle and given real feeds; **no release app was built or run**, so it
+  gets no runtime credit (a test build with this code compiles and runs). Design:
   `docs/superpowers/specs/2026-12-18-mac-stable-update-channel-design.md`.
   Patch 0147 (written against 161.0.8219.4) adds no new path and 15 hunks in 6
   files.
