@@ -689,6 +689,14 @@ original reports:
   the real folder dialog were checked by hand in a packaged build, and the
   decoding switch was checked only in a Windows VM, so don't claim more than
   the notes say. Describe all of it as since v1.54.0.
+- **1.56.1:** When a download finishes, the Island's download button shows
+  its check, stays for a few seconds and then fades away by itself. It was
+  checked by a desktop smoke with a real download, not watched by hand in a
+  packaged build. Blanc Blocker's built-in EasyList and EasyPrivacy are the
+  December 12, 2026 versions. Fill Login from 1Password uses version 0.6.0 of
+  1Password's SDK; on the signed candidate only connecting to a real account
+  (Settings → Verify) was checked, so don't claim anything new about filling.
+  Describe all of it as since v1.56.1.
 - **1.56.0:** A two-finger swipe left or right on a trackpad goes back or
   forward; a swipe that starts where the page can still scroll sideways
   scrolls the page, and on a Mac it follows System Settings → Trackpad →
