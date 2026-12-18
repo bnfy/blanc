@@ -1,5 +1,67 @@
 [
   {
+    "tag": "v1.56.1",
+    "version": "1.56.1",
+    "name": "1.56.1",
+    "publishedAt": "2026-12-18T11:45:02.000Z",
+    "humanDate": "December 18, 2026",
+    "machineDate": "2026-12-18",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.56.1",
+    "anchor": "v1-56-1",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The download button clears by itself."
+                  },
+                  {
+                    "type": "text",
+                    "value": " When a download finishes, the Island's download button shows its check, stays full for a few seconds and then fades away on its own, giving the Island its room back. You no longer need to click it or open Downloads to clear it (#1994)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Updated blocking lists."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Blanc Blocker's built-in EasyList and EasyPrivacy lists are now the December 12, 2026 versions (#1940)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "1Password update."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Fill Login from 1Password now uses version 0.6.0 of 1Password's SDK (#2020)."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "v1.56.0",
     "version": "1.56.0",
     "name": "1.56.0",
