@@ -114,7 +114,20 @@
 #extensionsPanel [role="switch"][aria-checked="true"] { background: var(--accent); }
 #extensionsPanel [role="switch"][aria-checked="true"]::after { background: var(--on-accent); transform: translateX(14px); }
 #extensionsPanel [role="switch"]:focus-visible { outline-offset: 2px; }
-#extensionsPanel .extension-access { max-width: 58%; padding: 5px; text-overflow: ellipsis; }
+/* Site access: the native menu arrow sat against the field's right edge.
+   Draw Hairline's chevron-down with the same 10px inset as the text. */
+.extension-access-holder { position: relative; display: flex; min-width: 0; max-width: 58%; }
+#extensionsPanel .extension-access {
+  -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%;
+  padding: 5px 30px 5px 10px; text-overflow: ellipsis; cursor: pointer;
+}
+.extension-access-holder::after {
+  content: ""; position: absolute; top: 50%; right: 10px; width: 10px; height: 6px;
+  margin-top: -3px; pointer-events: none; background: var(--secondary);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.85 4.64 10.29 6.17' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.25 6.12 L6.82 8.69 C7.47 9.34 8.52 9.34 9.17 8.69 L11.74 6.12'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2.85 4.64 10.29 6.17' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.25 6.12 L6.82 8.69 C7.47 9.34 8.52 9.34 9.17 8.69 L11.74 6.12'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.extension-access-holder:has(:disabled)::after { opacity: .55; }
 .extension-card ul { margin: 6px 0 0; padding-inline-start: 18px; color: var(--secondary); }
 .extension-actions { justify-content: flex-end; }
 #extensionsPanel .extension-link { color: var(--accent); padding: 3px 4px; text-decoration: underline; text-underline-offset: 3px; }

@@ -204,13 +204,25 @@ test('capability refusals explain the affected control and preserve the checked 
       ['setExtensionSiteAccess', 'error.off']]) {
       const button = control(method);
       assert.equal(button.disabled, true);
-      const note = button.parent.querySelector('.extension-footnote');
+      const note = button.closest('.extension-setting').querySelector('.extension-footnote');
       assert.equal(note.id, button.getAttribute('aria-describedby'));
       assert.equal(note.textContent, messages['extensions.' + key][language]);
     }
     assert.equal(control('setExtensionPrivate').getAttribute('aria-checked'), 'true');
     assert.equal(control('remove').title, messages['extensions.error.managed'][language]);
   }
+});
+
+test('the Site access arrow is drawn in the theme ink with the text\'s inset', async () => {
+  const css = read('extensions.css');
+  const pad = css.match(/#extensionsPanel \.extension-access \{[^}]*appearance: none;[^}]*padding: 5px (\d+)px 5px (\d+)px/);
+  assert.ok(pad, 'the select draws no native arrow and pads both sides');
+  const arrow = css.match(/\.extension-access-holder::after \{[^}]*right: (\d+)px; width: (\d+)px;[^}]*background: var\(--secondary\)[^}]*mask:/);
+  assert.ok(arrow, 'the holder draws the chevron in the secondary ink');
+  assert.equal(Number(arrow[1]), Number(pad[2]), 'the arrow sits as far from the right edge as the text from the left');
+  assert.ok(Number(pad[1]) >= Number(arrow[1]) + Number(arrow[2]) + 6, 'text never runs under the arrow');
+  assert.match(css, /\.extension-access-holder:has\(:disabled\)::after \{ opacity: \.55; \}/);
+  assert.match(source, /holder\.append\(select\);\s+setting\(this\.t\('access'\), select, 'canChangeSiteAccess', '', holder\)/);
 });
 
 test('fallback letters and switch tracks and knobs use contrasting theme pairs', () => {
