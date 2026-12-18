@@ -1,5 +1,6 @@
 #include "blanc/services/blocker/blocker_proxy.h"
 #include "blanc/buildflags.h"
+#include "blanc/common/mac_packaged.h"
 #include "blanc/services/blocker/blocker_available.h"
 #include "blanc/services/blocker/shield_page_count.h"
 #include "blanc/content/public/common/blanc_research_build.h"

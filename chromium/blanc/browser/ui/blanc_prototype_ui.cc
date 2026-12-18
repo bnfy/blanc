@@ -61,6 +61,7 @@
 #include "chrome/browser/upgrade_detector/upgrade_observer.h"
 static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #endif
+#include "blanc/common/mac_packaged.h"
 #include "blanc/common/test_launch.h"
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
 #include "components/renderer_context_menu/context_menu_delegate.h"

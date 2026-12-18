@@ -79,16 +79,17 @@ diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
-@@ -4,7 +4,7 @@
+@@ -4,7 +4,8 @@
  
  #import "chrome/browser/app_controller_mac.h"
  #include "blanc/buildflags.h"
 -#if BUILDFLAG(BLANC_BETA_CHANNEL)
++#include "blanc/common/mac_packaged.h"
 +#if BUILDFLAG(BLANC_MAC_PACKAGED)
  #import "blanc/browser/mac/beta_updater.h"
  #endif
  
-@@ -780,7 +780,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -780,7 +781,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
    // `activationPolicy` for `NSRunningApplication.currentApplication` we can
    // recreate `_keepAlive` if and when the activation policy changes.
    std::unique_ptr<ScopedKeepAlive> _keepAlive;
@@ -97,7 +98,7 @@ diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controlle
    BlancBetaUpdater* __strong _blancBetaUpdater;
  #endif
  
-@@ -1093,7 +1093,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -1093,7 +1094,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
  // HandleAppExitingForPlatform(), not from within AppKit!) At this point,
  // termination will happen, so tear everything down.
  - (void)applicationWillTerminate:(NSNotification*)aNotification {
@@ -106,7 +107,7 @@ diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controlle
    [_blancBetaUpdater applicationWillTerminate];
  #endif
    // There better be no browser windows left at this point.
-@@ -1392,7 +1392,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -1392,7 +1393,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
    [self registerServicesMenuTypesTo:[notify object]];
  
    _startupComplete = YES;

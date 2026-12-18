@@ -10,7 +10,6 @@ buildflag_header("buildflags") {
     "ENABLE_BLANC_DISK_ASSETS=$blanc_disk_assets",
     "BLANC_RELEASE_CHANNEL=$blanc_release_channel",
     "BLANC_BETA_CHANNEL=$blanc_beta_channel",
-    "BLANC_MAC_PACKAGED=$blanc_mac_packaged",
     "BLANC_BETA_LOCAL_QUALIFICATION=$blanc_beta_local_qualification",
   ]
   if (is_linux) {

@@ -2,6 +2,7 @@
 #define BLANC_SERVICES_BLOCKER_BLOCKER_AVAILABLE_H_
 #include "base/command_line.h"
 #include "blanc/buildflags.h"
+#include "blanc/common/mac_packaged.h"
 #include "build/build_config.h"
 namespace blanc {
 // Linux packages, Android, Blanc Beta and Blanc for macOS ship the engine. Keep filtering
