@@ -1,0 +1,51 @@
+# Copyright 2026 Bananify Creative. MIT; see LICENSE.
+#
+# Reading what Chromium itself keeps in a Blanc 1.x (Electron) profile folder:
+# the key its secrets are sealed with, its cookies and its sites' storage. The
+# import itself is browser/ui/profile_import.inc.
+assert(!is_android)
+
+# Also used by //chrome/browser/profiles, which takes staged site storage up
+# just before a profile opens its own.
+source_set("site_data") {
+  sources = [
+    "site_data.cc",
+    "site_data.h",
+    "site_data_rules.cc",
+    "site_data_rules.h",
+  ]
+  deps = [
+    "//base",
+    "//third_party/leveldatabase",
+  ]
+}
+
+source_set("sign_ins") {
+  sources = [
+    "electron_cookies.cc",
+    "electron_cookies.h",
+    "electron_keys.cc",
+    "electron_keys.h",
+  ]
+  public_deps = [
+    "//base",
+    "//components/os_crypt/async/common",
+    "//net",
+  ]
+  deps = [
+    "//components/os_crypt/async/browser",
+    "//components/os_crypt/async/browser:key_provider_interface",
+    "//crypto",
+    "//sql",
+    "//third_party/boringssl",
+  ]
+  if (is_linux) {
+    deps += [
+      "//components/os_crypt/async/browser:freedesktop_secret_key_provider",
+      "//components/os_crypt/async/browser:posix_key_provider",
+    ]
+  }
+  if (is_win) {
+    libs = [ "crypt32.lib" ]
+  }
+}

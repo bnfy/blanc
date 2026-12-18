@@ -43,6 +43,17 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
       ResolveJavascriptCallback(args[0], base::Value(base::DictValue().Set("ok", false).Set("error", "failed")));
       return;
     }
+    // The import before the restart has something to say: that, not another.
+    if (auto summary = TakeImportSummary()) {
+      ResolveJavascriptCallback(args[0], base::Value(std::move(*summary)));
+      return;
+    }
+    // A restart that was put off: asked for again, and nothing read twice.
+    if (auto summary = WaitingImportSummary()) {
+      ResolveJavascriptCallback(args[0], base::Value(std::move(*summary)));
+      if (!blanc::BlancTestLaunch()) chrome::AttemptRestart(chrome::RestartReason::kConfigurationChanged);
+      return;
+    }
     ProbeImportSource(
         base::BindOnce([](base::WeakPtr<ChromiumSettingsHandler> self, base::WeakPtr<Profile> personal,
                           base::Value callback, ImportSourceState source) {
@@ -66,9 +77,13 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
                     ReadImportLaunchState() == ImportLaunchState::kPending) {
                   SetImportLaunchState("no-source");
                 }
+                const bool restart = summary.FindBool("restart").value_or(false);
                 if (self && self->IsJavascriptAllowed()) {
                   self->ResolveJavascriptCallback(callback, base::Value(std::move(summary)));
                 }
+                // Only a first profile nobody has used asks for this, so
+                // there is nothing open to lose. A test restarts by itself.
+                if (restart && !blanc::BlancTestLaunch()) chrome::AttemptRestart(chrome::RestartReason::kConfigurationChanged);
               }, self, std::move(callback)));
         }, weak_factory_.GetWeakPtr(), personal->GetWeakPtr(), args[0].Clone()));
   }

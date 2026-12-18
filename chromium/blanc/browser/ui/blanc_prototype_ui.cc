@@ -6,6 +6,26 @@
 #include "blanc/services/sync_runner/import_bundle_hash.h"
 #include "blanc/services/sync_runner/handoff_bundle_hash.h"
 #include "blanc/services/sync_runner/profile_import_bundle_hash.h"
+#include "blanc/browser/profile_import/electron_cookies.h"
+#include "blanc/browser/profile_import/electron_keys.h"
+#include "blanc/browser/profile_import/site_data.h"
+#include "base/i18n/string_compare.h"
+#include "content/public/browser/storage_partition_config.h"
+#include "mojo/public/cpp/bindings/callback_helpers.h"
+#include "net/base/registry_controlled_domains/registry_controlled_domain.h"
+#include "net/cookies/cookie_access_result.h"
+#include "net/cookies/cookie_options.h"
+#include "net/cookies/cookie_util.h"
+#include "net/dns/public/dns_over_https_config.h"
+#include "services/network/public/mojom/cookie_manager.mojom.h"
+#include "third_party/icu/source/i18n/unicode/coll.h"
+#if BUILDFLAG(IS_MAC)
+#include "chrome/browser/webauthn/webauthn_pref_names.h"
+#else
+#include "chrome/browser/spellchecker/spellcheck_custom_dictionary.h"
+#include "chrome/browser/spellchecker/spellcheck_factory.h"
+#include "chrome/browser/spellchecker/spellcheck_service.h"
+#endif
 #include "components/os_crypt/async/browser/os_crypt_async.h"
 #include "components/os_crypt/async/common/encryptor.h"
 #include "crypto/aes_cbc.h"
@@ -5526,6 +5546,23 @@ LaunchSunriseState& LaunchSunrise() {
   return *state;
 }
 constexpr char kPatronCalloutDismissedAtPref[] = "blanc.start.patron_callout_dismissed_at";
+// Blanc Patron. The record is kept so a Patron stays one (the licence itself
+// moved with them); 2.0 has no screen yet to enter or check a licence again.
+// The key is never logged, and no page is told it.
+constexpr char kPatronPref[] = "blanc.patron";
+bool PatronActive() {
+  auto* local = g_browser_process->local_state();
+  if (!local->FindPreference(kPatronPref)) return false;
+  const auto& record = local->GetDict(kPatronPref);
+  const auto* kind = record.FindString("kind");
+  if (!kind) return false;
+  if (*kind == "founding" || *kind == "lifetime") return true;
+  const auto* status = record.FindString("lastStatus");
+  const double checked = record.FindDouble("lastValidatedAt").value_or(0);
+  const double age = base::Time::Now().InMillisecondsFSinceUnixEpoch() - checked;
+  return *kind == "subscription" && status && *status == "granted" && checked > 0 &&
+         age <= record.FindDouble("graceMs").value_or(0);
+}
 constexpr char kLaunchSunrisePref[] = "blanc.start.launch_sunrise";
 // The Start Page's Blancmail card (F35-20/21): open, or minimized to its pill,
 // device-local as shipping's blancmailPromoMinimized. It can't be closed.
@@ -6124,7 +6161,7 @@ class NewTabHandler : public content::WebUIMessageHandler,
         constexpr double snooze = 90.0 * 24 * 60 * 60 * 1000;
         const double until = dismissed > 0 && dismissed - now <= snooze && now - dismissed < snooze
             ? dismissed + snooze : 0;
-        Reply(id, true, base::Value(base::DictValue().Set("active", false).Set("snoozedUntil", until)));
+        Reply(id, true, base::Value(base::DictValue().Set("active", PatronActive()).Set("snoozedUntil", until)));
         return;
       }
       if (method == "blancmailPromo" && args.empty()) {
@@ -12150,6 +12187,15 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (method == "firstLaunchImport" && args.empty()) {
       // Every regular window gets an Island. Only one probes the source.
       static bool checked = false;
+      // An import that restarted Blanc finishes here: its windows open, and
+      // Settings shows its result.
+      if (!checked && profile->IsRegularProfile() && HasImportSummary()) {
+        checked = true;
+        ResumeImportAfterRestart();
+        PendingImportAction() = blanc::browser_api::ImportLaunchAction::kStart;
+        reply(true, base::Value(true));
+        return;
+      }
       // Skip even the filesystem/process probe on an ineligible launch.
       if (checked || !profile->IsRegularProfile() ||
           !blanc::browser_api::ShouldProbeImportSource(ReplacementImportEnabled(), ReadImportLaunchState())) {

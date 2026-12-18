@@ -136,12 +136,12 @@
     "pt-BR": "Trazer seus dados do app Blanc lançado"
   },
   "settings.profileImport.hint": {
-    "en": "Copies favorites, history, Spaces, open tabs, settings and Sync from the released Blanc app on this computer. Its own data is left as it is.",
-    "de": "Kopiert Favoriten, Verlauf, Spaces, geöffnete Tabs, Einstellungen und Sync aus der veröffentlichten Blanc-App auf diesem Computer. Deren eigene Daten bleiben unverändert.",
-    "es": "Copia favoritos, historial, Spaces, pestañas abiertas, ajustes y Sync de la app Blanc publicada en este equipo. Sus propios datos no cambian.",
-    "fr": "Copie les favoris, l'historique, les Spaces, les onglets ouverts, les réglages et Sync depuis l'app Blanc publiée sur cet ordinateur. Ses propres données restent intactes.",
-    "it": "Copia preferiti, cronologia, Spaces, schede aperte, impostazioni e Sync dall'app Blanc pubblicata su questo computer. I suoi dati restano come sono.",
-    "pt-BR": "Copia favoritos, histórico, Spaces, abas abertas, ajustes e Sync do app Blanc lançado neste computador. Os dados dele ficam como estão."
+    "en": "Copies favorites, history, Spaces, open tabs, website sign-ins, settings and Sync from the released Blanc app on this computer. Its own data is left as it is.",
+    "de": "Kopiert Favoriten, Verlauf, Spaces, geöffnete Tabs, Website-Anmeldungen, Einstellungen und Sync aus der veröffentlichten Blanc-App auf diesem Computer. Deren eigene Daten bleiben unverändert.",
+    "es": "Copia favoritos, historial, Spaces, pestañas abiertas, inicios de sesión en sitios web, ajustes y Sync de la app Blanc publicada en este equipo. Sus propios datos no cambian.",
+    "fr": "Copie les favoris, l'historique, les Spaces, les onglets ouverts, les connexions aux sites web, les réglages et Sync depuis l'app Blanc publiée sur cet ordinateur. Ses propres données restent intactes.",
+    "it": "Copia preferiti, cronologia, Spaces, schede aperte, accessi ai siti web, impostazioni e Sync dall'app Blanc pubblicata su questo computer. I suoi dati restano come sono.",
+    "pt-BR": "Copia favoritos, histórico, Spaces, abas abertas, logins em sites, ajustes e Sync do app Blanc lançado neste computador. Os dados dele ficam como estão."
   },
   "settings.profileImport.start": {
     "en": "Import",
@@ -264,12 +264,36 @@
     "pt-BR": "Não foi possível ler, então nada deste perfil foi importado."
   },
   "settings.profileImport.leftBehind": {
-    "en": "Not imported: website sign-ins, the downloads list and a few settings. You'll need to sign in to websites again.",
-    "de": "Nicht importiert: Website-Anmeldungen, die Download-Liste und einige Einstellungen. Du musst dich bei Websites erneut anmelden.",
-    "es": "No se importaron: los inicios de sesión en sitios web, la lista de descargas y algunos ajustes. Tendrás que volver a iniciar sesión en los sitios web.",
-    "fr": "Non importés : les connexions aux sites web, la liste des téléchargements et quelques réglages. Vous devrez vous reconnecter aux sites web.",
-    "it": "Non importati: gli accessi ai siti web, l’elenco dei download e alcune impostazioni. Dovrai accedere di nuovo ai siti web.",
-    "pt-BR": "Não importados: logins em sites, a lista de downloads e algumas configurações. Você precisará entrar nos sites de novo."
+    "en": "Not imported: settings for features this version of Blanc doesn't have, such as dark websites and Fill Login from 1Password.",
+    "de": "Nicht importiert: Einstellungen für Funktionen, die diese Version von Blanc nicht hat, etwa dunkle Websites und das Ausfüllen von Anmeldedaten aus 1Password.",
+    "es": "No se importaron: los ajustes de funciones que esta versión de Blanc no tiene, como los sitios web oscuros y rellenar inicios de sesión desde 1Password.",
+    "fr": "Non importés : les réglages de fonctions absentes de cette version de Blanc, comme les sites web sombres et le remplissage des identifiants depuis 1Password.",
+    "it": "Non importate: le impostazioni delle funzioni che questa versione di Blanc non ha, come i siti web scuri e l’inserimento degli accessi da 1Password.",
+    "pt-BR": "Não importados: ajustes de recursos que esta versão do Blanc não tem, como sites escuros e o preenchimento de logins do 1Password."
+  },
+  "settings.profileImport.signInsFailed": {
+    "en": "Some website sign-ins and data couldn't be copied. You may need to sign in to those websites again.",
+    "de": "Einige Website-Anmeldungen und -Daten konnten nicht kopiert werden. Möglicherweise musst du dich bei diesen Websites erneut anmelden.",
+    "es": "No se pudieron copiar algunos inicios de sesión y datos de sitios web. Es posible que tengas que volver a iniciar sesión en ellos.",
+    "fr": "Certaines connexions et données de sites web n’ont pas pu être copiées. Vous devrez peut-être vous reconnecter à ces sites.",
+    "it": "Non è stato possibile copiare alcuni accessi e dati dei siti web. Potresti dover accedere di nuovo a quei siti.",
+    "pt-BR": "Não foi possível copiar alguns logins e dados de sites. Talvez você precise entrar nesses sites de novo."
+  },
+  "settings.profileImport.cookies": {
+    "en": "Cookies",
+    "de": "Cookies",
+    "es": "Cookies",
+    "fr": "Cookies",
+    "it": "Cookie",
+    "pt-BR": "Cookies"
+  },
+  "settings.profileImport.downloads": {
+    "en": "Downloads",
+    "de": "Downloads",
+    "es": "Descargas",
+    "fr": "Téléchargements",
+    "it": "Download",
+    "pt-BR": "Downloads"
   },
   "settings.profileImport.syncFailed": {
     "en": "Your data is here, but Sync couldn't be set up. Try again to set up Sync.",

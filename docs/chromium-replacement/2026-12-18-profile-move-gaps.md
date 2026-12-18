@@ -1,52 +1,98 @@
-# What moves from Blanc 1.x to Blanc 2.0, and what doesn't yet
+# What moves from Blanc 1.x to Blanc 2.0
 
 December 18, 2026. The owner: "When we move users from Blanc 1.0 on Electron to
 2.0 on Chromium we need to make sure all their content from their profiles
-automatically move over." This is a requirement for 2.0 (readiness gate G5).
+automatically move over", and then "Close all gaps". That reverses two decisions
+of November 16: website sign-ins (O3) and the downloads list (P2) move too. This
+is a requirement for 2.0 (readiness gate G5).
 
-Compared: the importer on `chromium/next` against everything Blanc 1.56.1
-stores. The importer was written against v1.49.1, and its fixtures stop there.
+**State: written, not proven.** The plan and its rules are tested, and the C++
+compiles against Chromium 161 with the Mac's flags. Nothing here has been linked
+into an app or run. "Moves" below means "is written to move".
 
-## Moves today
+## Moves, for every profile
 
-For every profile: Favorites, history with site icons, Start Page pins, archived
-tabs, Spaces, site permissions (camera, microphone, location, notifications),
-and open windows with their groups, pins and splits (up to 10 windows). For
-Personal: search engine, blocker and its exceptions, theme, bangs, the Start
-Page's layout, clock and wallpaper, 25 device settings, the install ID, and (on
-the Mac) Sync with its key.
+Favorites with their folders, order and empty folders; history with site icons;
+Start Page pins; archived tabs; Spaces; site permissions (camera, microphone,
+location, notifications); zoom set for a site; Reader's colors, typeface and
+size; the downloads list (the files stay where they are); open windows with
+their groups, pins and splits (up to 10); words added to the spelling dictionary
+(Windows and Linux; macOS keeps its own).
 
-## Doesn't move yet
+**Website sign-ins and sites' data:** cookies that outlive a restart, Local
+Storage, IndexedDB, service workers and their caches, and sites' private files.
+Mahjong's games and records, shortcuts hidden from the Start Page and the folders
+left open on the Favorites page move with them, to their 2.0 address.
 
-| What | Why | What it would take |
-| --- | --- | --- |
-| **Website sign-ins** (cookies, site storage) | Owner decision, November 16 | Reopens that decision. On the Mac the importer already opens the key that protects 1.x's cookies, so cookies look feasible there; site storage is a separate piece. Neither has been tried |
-| **Downloads list** | Owner decision, November 16 (the files stay) | Reopens that decision. Chromium has a download history to write to |
-| **Sync on Windows and Linux** | The key can be opened only on the Mac, so Sync arrives turned off | Open 1.x's key with each system's own protection |
-| **Passkeys saved in Blanc** (Mac) | Chromium keeps its own store (V19) | Needs a trial: both apps share a signing team, but 1.x's passkeys are in another keychain group and sealed with a secret in its own data. If they can't move, people must be told before they update |
-| **Favorites folder order and empty folders** | `favorites-layout.json` (1.50) isn't read | Read it and apply the order |
-| **Zoom saved for each site** | `site-zoom.json` (1.47) isn't read | Read it into Chromium's per-site zoom |
-| **Reader's text settings** | The file is read but not applied | Map to Reading Mode, or record as left behind |
-| **Patron licence** | No place for it in 2.0 | Carry it, or Patrons lose their status |
-| **Blocked-ads count** | `adblock-stats.json` isn't read | Carry the week's count |
+## Moves, for Personal
 
-Settings people chose that aren't carried: vertical tabs and their width, home
-page, download folder, ask where to save, secure DNS (and its custom address),
-call IP protection (`webrtcPolicy`), link rules, links in a mini window, custom
-mouse gestures, the Start Page's widgets, hardware video decoding, recent bangs,
-Glance's size, device names, and following a Space's color. **Secure DNS and
-call IP protection matter most**: losing them quietly weakens a privacy choice.
+Every setting 2.0 has, secure DNS and call IP protection included, link rules,
+mouse gestures and device names; the Start Page's layout, widgets, clock and
+wallpaper; the week's blocked count; the install ID; the Patron license; and Sync
+with its key, on the Mac, Windows and Linux.
 
-Left out on purpose: dark websites, the 1Password setting, tab icons on the
-Island and uBlock Origin's own data, because 2.0 doesn't have those features or
-always behaves one way.
+1.x's settings belonged to the whole computer. 2.0 keeps most of them per
+profile, and a named profile starts on 2.0's defaults (owner, November 16). Worth
+asking again: someone with several profiles will find their choices in Personal
+only.
 
-## Also needed
+## How sign-ins move
 
-- **A check that fails when 1.x gains something the importer doesn't know.**
-  Six settings and the Favorites layout were added after v1.49.1, and per-site
-  zoom (1.47) was missed from the start; nothing flagged any of them.
-- **Fixtures from current 1.x releases**, on Mac, Windows and Linux. The import
-  has never run on a real Windows or Linux install.
-- **A run on a release build.** The first-launch import passed 9 of 9 checks on
-  a Mac preview build only.
+1.x seals cookies with a key the system keeps: the Keychain on the Mac, the
+Windows account, or the Linux keyring. 2.0 reads that key, opens a copy of the
+cookie database and gives each cookie to Chromium. Sites' storage is copied as
+files, which Chromium can only take up before it opens a profile:
+
+- A named profile is created with its storage already in place.
+- Personal is already open, so **Blanc restarts once, by itself, during the first
+  launch** and then opens the saved windows, signed in.
+- Personal in use (it has a cookie of its own) keeps its storage and sign-ins, and
+  gets cookies only for sites it has none for. No restart. On a first launch this
+  doesn't happen; it is for people who import into Blanc Beta by hand.
+- If the key can't be read, everything else still moves, Settings says sign-ins
+  couldn't be copied, and Try again brings only them. An import cut short there
+  finishes at the next launch.
+
+1.x's folder is only read, so going back to 1.x finds everything as it was.
+
+## Passkeys saved in Blanc (Mac)
+
+A passkey made with Touch ID in 1.x is in the Keychain under 1.x's own group, with
+its details sealed by a secret in the profile. The release channel now uses that
+same group (`TEAM.me.bnfy.bowser`), and the secret moves with the profile. Only an
+owner-signed release build and a real finger can show that it works. **If it
+doesn't, people must be told before they update.**
+
+## Doesn't move
+
+| What | Why |
+| --- | --- |
+| Dark websites and its exceptions | 2.0 has no such mode (owner, November 2) |
+| The 1Password setting | 2.0 uses 1Password's own extension (owner, November 2) |
+| uBlock Origin's choice and its data | Waits on decision X1 |
+| Following a Space's color on the Start Page | 2.0 can't do it yet |
+| Site icons on the closed Island (off) | 2.0 always shows them (owner, December 11) |
+| Reader's monospace typeface and text width | Chromium's Reading Mode has neither |
+| Sign-ins that end when the browser quits | 1.x forgets them at quit too |
+
+The Patron license arrives, but 2.0 has nowhere to enter or check one yet. The
+home page arrives as 2.0's home page, and a new tab still opens the Start Page.
+
+## The check for new gaps
+
+`chromium/tools/profile-import-gaps.test.mjs` reads the Electron app's source and
+fails on any stored file or setting without a decision in
+`chromium/profile-import-stores.json` or `chromium/settings-keys.json`. It found
+nothing undecided at v1.56.1. The fork suite runs it, and `main`'s CI doesn't, so
+a new 1.x setting is caught when `main` is next merged here.
+
+## Still to prove
+
+1. A build: the GN dependencies, and the Windows and Linux branches, have only
+   been read. Then the import checks, with the new
+   `chromium/tests/native-profile-import-sign-ins.mjs`.
+2. A first launch on a release build, restart included, then the update to the
+   next build.
+3. Real installs of 1.x on Windows and Linux; the import has never run on one.
+4. Passkeys, on an owner-signed release build.
+5. The owner's own profile, after a backup.

@@ -65,7 +65,7 @@ try{
  const before=digestTree(source.userData);
  r=await run(source.userData);
  assert.equal(r.ok,true,JSON.stringify(r).slice(0,400));assert.equal(r.sourceVersion,'1.49.1');assert.deepEqual(r.errors,[]);
- assert.deepEqual(r.profiles.personal,{favorites:2,history:5000,siteIcons:1,pins:1,archive:1,spaces:2,permissions:6});
+ assert.deepEqual(r.profiles.personal,{favorites:2,history:5000,siteIcons:1,zoom:0,downloads:1,pins:1,archive:1,spaces:2,permissions:6,cookies:0});
  assert.deepEqual(Object.keys(r.profiles),['personal']);assert.deepEqual(r.alreadyImported,[NAMED],'expected the named profile, imported above, not imported again');
  const favorites=await w.api('listFavorites');
  assert.deepEqual(favorites.map(x=>[x.url,x.title,x.folder??null]),[['https://personal.example.com/zeta','Zeta','Reading'],['https://personal.example.com/alpha','Alpha',null]]);
@@ -118,8 +118,8 @@ try{
  assert.deepEqual([await answer('https://old-deny.example.com','microphone'),await answer('https://old-deny.example.com','camera')],['deny','deny']);
  assert.deepEqual([await answer('https://old-allow.example.com','microphone'),await answer('https://old-allow.example.com','camera')],['ask','ask']);
  assert.deepEqual([await answer('https://odd.example.com','notifications'),await answer('https://never-asked.example.com','geolocation')],['ask','ask']);
- assert.ok(r.notImported.some(x=>x.source==='userData/downloads.json'),'expected the downloads list named as left behind');
- result.checks.push('site permissions keep their answers; an old broad allow is asked again; the downloads list is left behind');
+ assert.ok(!r.notImported.some(x=>/downloads\.json$/.test(x.source)),'expected the downloads list imported, not left behind');
+ result.checks.push('site permissions keep their answers; an old broad allow is asked again; the downloads list comes across');
 
  // 8. The open session: Personal's saved window opens as a window of its own, quiet.
  assert.deepEqual(r.session,{windows:1,tabs:3});

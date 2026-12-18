@@ -1,8 +1,11 @@
-// Synthetic v1.49.1 Electron userData and a source-shaped import answer key.
+// Synthetic Electron userData and a source-shaped import answer key: v1.49.1's
+// stores, or (buildFixture('1.56.1')) the last Electron release's, with the
+// stores and settings added since.
 // Rules: docs/chromium-replacement/2026-10-30-desktop-replacement-spec.md §7.
 // No Electron, source checkout, clock, random generator or environment needed.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
 // v1.49.1:src/main/history.js:6-15 (newest first, cap, store defaults).
@@ -67,12 +70,17 @@ const SETTINGS_DEFAULTS = {
 
 // v1.49.1:src/main/settings.js:119.
 export const SYNCED_KEYS = ['searchEngine', 'searchEngineTemplate', 'adblockEnabled', 'homePage', 'theme', 'adblockExceptions', 'newtabLayout', 'newtabDynamicWallpaper', 'newtabColorWallpaper', 'newtabWallpaperColor', 'newtabWallpaperFill', 'newtabFollowSpaceColor', 'newtabClockFont', 'newtabClockWeight', 'newtabClockColor', 'newtabClockTone', 'newtabClockStyle', 'newtabClockHeight', 'bangsEnabled', 'customBangs', 'deviceNames'];
-// Settings the importer leaves in the Electron folder, each with its reason.
-export const SETTINGS_LEFT_BEHIND = {
-  _syncMeta: 'Owner, 2026-11-16: Sync clocks describe the Electron store; the fork keeps its own.',
-  _syncTieBreakers: 'Owner, 2026-11-16: Sync tie-breakers describe the Electron store; the fork keeps its own.',
-  supporter: 'The fork has no supporter store yet.',
-  patron: 'The fork has no Patron licence store yet; the licence stays with the Electron app.',
+// Settings the importer leaves in the Electron folder, each with its reason
+// (chromium/settings-keys.json, the one place that decides it).
+export const SETTINGS_LEFT_BEHIND = Object.fromEntries(JSON.parse(fs.readFileSync(new URL('../settings-keys.json', import.meta.url), 'utf8'))
+  .keys.filter(entry => entry.leftBehind).map(entry => [entry.key, entry.leftBehind]));
+// v1.56.1:src/main/settings.js: the defaults added since v1.49.1, with choices
+// a person could have made.
+const SETTINGS_1_56 = {
+  askWhereToSave: true, hardwareVideoDecoding: false, downloadFolder: '/synthetic-downloads/chosen',
+  newtabWidgets: {v: 1, favorites: true, devices: false, shortcutCount: 9,
+    place: {left: ['sent'], right: ['favorites', 'devices']}, sizes: {favorites: 360}},
+  miniWindowForLinks: true, blancmailPromoMinimized: true,
 };
 
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
@@ -108,7 +116,7 @@ function windowEntry(profileId, primary) {
   };
 }
 
-function profileFiles(profileId, label) {
+function profileFiles(profileId, label, latest) {
   const base = `https://${label}.example.com`;
   // v1.49.1:src/main/bookmarks.js:8-10,55,62: ordered items and URL tombstones.
   const bookmarks = {
@@ -182,13 +190,30 @@ function profileFiles(profileId, label) {
     'archive.json': archive, 'workspaces.json': workspaces,
     'shared-spaces.json': sharedSpaces, 'synced-closed.json': closed,
     'reader-appearance.json': reader,
+    // v1.56.1:src/main/favorites-layout.js:17-19, favorites-layout-model.js:
+    // folder paths keyed in lower case; order lists name folders (f:) and
+    // favorites (u:, the address's hash). `gone` marks a deleted folder.
+    // v1.56.1:src/main/site-zoom.js:15-17: percent by host.
+    ...(latest ? {
+      'favorites-layout.json': {version: 1, layout: {version: 1, folders: {
+        '': {path: null, order: ['f:reading', favoriteKey(`${base}/alpha`)], at: AT, tie: ''},
+        reading: {path: 'Reading', order: [favoriteKey(`${base}/zeta`)], at: AT, tie: ''},
+        'reading \u203a later': {path: 'Reading \u203a Later', order: [], at: AT, tie: ''},
+        old: {path: 'Old', order: [], at: AT, tie: '', gone: true},
+      }}, clock: AT, tie: ''},
+      'site-zoom.json': {version: 1, sites: {[`${label}.example.com`]: 125, 'blanc://history': 150, 'bad.example.com': 900}, migrated: true},
+    } : {}),
   };
 }
+// v1.56.1:src/main/favorites-tree.js favoriteChildKey.
+const favoriteKey = url => `u:${crypto.createHash('sha256').update(url).digest().subarray(0, 6).toString('base64url')}`;
 
-export function buildFixture() {
+export function buildFixture(version = '1.49.1') {
+  const latest = version === '1.56.1';
+  if (!latest && version !== '1.49.1') throw new Error(`no fixture for ${version}`);
   const files = {};
   const expected = {
-    schema: 1, source: 'v1.49.1', profiles: {}, device: {}, notImported: [],
+    schema: 1, source: `v${version}`, profiles: {}, device: {}, notImported: [],
     // Both earlier questions were answered by the owner on 2026-11-16 (plan
     // docs/superpowers/plans/2026-11-16-electron-profile-importer.md): the
     // synced settings go to Personal only, and every Sync field but the keys
@@ -199,21 +224,25 @@ export function buildFixture() {
   // unscoped stores are device-wide. Do not manufacture named settings/session.
   for (const [profileId, label] of [[PERSONAL_ID, 'personal'], [NAMED_ID, 'named']]) {
     const prefix = profileId === PERSONAL_ID ? 'userData' : `userData/profiles/${profileId}`;
-    const input = profileFiles(profileId, label);
+    const input = profileFiles(profileId, label, latest);
     const answer = copy(input);
     answer['bookmarks.json'].tombstones = [];
     answer['history.json'].entries = answer['history.json'].entries.slice(0, HISTORY_CAP);
     const unsupported = Object.keys(answer['site-permissions.json'].decisions).find(name => name.endsWith('|clipboard-read'));
     delete answer['site-permissions.json'].decisions[unsupported];
-    // Owner, 2026-11-16: the downloads list is left behind (the files stay
-    // where they are); the fork keeps Chromium's own list.
-    delete answer['downloads.json'];
+    if (latest) {
+      answer['favorites-layout.json'] = {folders: [
+        {path: null, order: ['f:reading', favoriteKey(`https://${label}.example.com/alpha`)]},
+        {path: 'Reading', order: [favoriteKey(`https://${label}.example.com/zeta`)]},
+        {path: 'Reading \u203a Later', order: []},
+      ]};
+      answer['site-zoom.json'] = {sites: {[`${label}.example.com`]: 125}};
+    }
     expected.profiles[profileId === PERSONAL_ID ? 'personal' : profileId] = answer;
     for (const [name, content] of Object.entries(input)) files[`${prefix}/${name}`] = json(content);
     expected.notImported.push(
       {source: `${prefix}/bookmarks.json#/tombstones`, reason: 'Section 7: deletion tombstones are dropped; live Favorites retain their order.'},
       {source: `${prefix}/history.json#/entries/${HISTORY_CAP}`, reason: 'Section 7: oldest overflow visit exceeds the shipping history cap.'},
-      {source: `${prefix}/downloads.json`, reason: 'Owner, 2026-11-16: the downloads list is not imported; downloaded files stay on disk.'},
       {source: `${prefix}/site-permissions.json#/decisions/${unsupported.replaceAll('~', '~0').replaceAll('/', '~1')}`, reason: 'Section 7: clipboard-read is not a shipping-promptable permission type.'},
     );
   }
@@ -222,7 +251,7 @@ export function buildFixture() {
   // Complete defaults with invented preferences/clocks; no Patron/Sync secrets.
   const settings = {...copy(SETTINGS_DEFAULTS), theme: 'dark', tabLayout: 'vertical',
     homePage: 'https://example.com/start', usagePing: false, onboardingVersion: 1,
-    firstRunCompletedAt: EARLIER, lastRunVersion: '1.49.1',
+    firstRunCompletedAt: EARLIER, lastRunVersion: version, ...(latest ? copy(SETTINGS_1_56) : {}),
     _syncMeta: {theme: AT}, _syncTieBreakers: {theme: '88888888-8888-4888-8888-888888888888'}};
   // v1.49.1:src/main/main.js:6738,6876-6885 (one device-wide session).
   const windows = [windowEntry(PERSONAL_ID, true), windowEntry(NAMED_ID, false)];
@@ -270,6 +299,8 @@ export function buildFixture() {
     'profile-deletions.json': deletions, 'sync.json': sync, 'tab-sync.json': tabSync,
     'tab-icons.json': tabIcons, 'sends.json': sends, 'install.json': install,
     'wallpaper.json': wallpaper,
+    // v1.56.1:src/main/main.js:7006, adblock-stats.js (Monday-first days).
+    ...(latest ? {'adblock-stats.json': {weekStart: 1794200400000, blocked: 21, days: [1, 2, 3, 4, 5, 6, 0]}} : {}),
   };
   for (const [name, content] of Object.entries(deviceInput)) {
     files[`userData/${name}`] = json(content);
@@ -280,7 +311,7 @@ export function buildFixture() {
   // describe Electron's store, and the fork has no Patron or supporter store.
   expected.profiles.personal['settings.json'] = Object.fromEntries(SYNCED_KEYS.map(key => [key, copy(settings[key])]));
   expected.device['settings.json'] = Object.fromEntries(Object.entries(copy(settings))
-    .filter(([key]) => !SYNCED_KEYS.includes(key) && !SETTINGS_LEFT_BEHIND[key]));
+    .filter(([key]) => !SYNCED_KEYS.includes(key) && !SETTINGS_LEFT_BEHIND[key] && !['patron', 'supporter'].includes(key)));
   for (const [key, reason] of Object.entries(SETTINGS_LEFT_BEHIND)) {
     expected.notImported.push({source: `userData/settings.json#/${key}`, reason});
   }
@@ -295,9 +326,9 @@ export function buildFixture() {
   return {files, expected};
 }
 
-export function writeFixture(dir) {
+export function writeFixture(dir, version) {
   if (typeof dir !== 'string' || !dir || /[\r\n\0]/.test(dir)) throw new Error('output directory must be a non-empty single-line path');
-  const {files, expected} = buildFixture();
+  const {files, expected} = buildFixture(version);
   // An atomic mkdir refuses existing files/directories/symlinks without
   // overwriting anything. Only create children after owning the new directory.
   fs.mkdirSync(path.dirname(dir), {recursive: true});

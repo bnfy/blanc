@@ -21,6 +21,27 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-18 — Everything in a 1.x profile moves (G5), code only.** The owner
+  asked to close every gap, website sign-ins and the downloads list included,
+  which reverses O3 and P2 of 2026-11-16. The importer now also carries
+  cookies, sites' storage, downloads, Favorites order and empty folders,
+  per-site zoom, Reader's text settings, the spelling words, every setting 2.0
+  has, link rules, gestures, the Start Page's widgets, the week's blocked
+  count and the Patron license, and Sync's key on Windows and Linux
+  (`browser/profile_import/`, `profile_import_choices.inc`). Personal takes its
+  sites' storage up over one automatic restart on the first launch. On the
+  release channel Touch ID passkeys use 1.x's Keychain group.
+  `tools/profile-import-gaps.test.mjs` fails when 1.x gains a store or setting
+  nobody decided about. Every new file compiles for syntax against the Mac's
+  161 outputs; **no app was built or run**, and the Windows and Linux branches
+  and the GN changes have only been read, so it gets no runtime credit. New
+  native check: `tests/native-profile-import-sign-ins.mjs`. What moves and what
+  doesn't: `docs/chromium-replacement/2026-12-18-profile-move-gaps.md`.
+  Patch 0148 (written against 161.0.8219.4) adds 3 new paths; GN files must be
+  regenerated with unchanged arguments before the next build.
+  The 139 incremental desktop patches cover 439 text paths in 1173 hunks
+  (472 paths in 1362 hunks with the foundation baseline).
+
 - **2026-12-18 — The Mac's stable update channel (G4), code only.** The release
   channel on the Mac now takes Electron Blanc's identity, embeds the blocker and
   updates through Sparkle from `blanc.day/updates/mac/arm64.xml`, with a rollout

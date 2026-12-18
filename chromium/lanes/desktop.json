@@ -5,7 +5,7 @@
   "upstream": "3dacba2955826493d51e29f0f3ef29a9812225af",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 470,
+  "fileCount": 473,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -145,6 +145,7 @@
     "patches/0144-blanc-island-tab-indicators.patch",
     "patches/0145-blanc-download-started-animation.patch",
     "patches/0146-blanc-shortcuts-menu.patch",
-    "patches/0147-blanc-mac-stable-updates.patch"
+    "patches/0147-blanc-mac-stable-updates.patch",
+    "patches/0148-blanc-profile-import-all.patch"
   ]
 }

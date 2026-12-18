@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 256> kStrings_en = {{
+inline constexpr std::array<String, 259> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -231,7 +231,7 @@ inline constexpr std::array<String, 256> kStrings_en = {{
     {"blancVideoDecoding", u"Use hardware video decoding"},
     {"blancVideoDecodingHint", u"If videos flicker, turn this off. Quit and reopen Blanc to apply the change."},
     {"blancProfileImportTitle", u"Bring your data from the released Blanc app"},
-    {"blancProfileImportHint", u"Copies favorites, history, Spaces, open tabs, settings and Sync from the released Blanc app on this computer. Its own data is left as it is."},
+    {"blancProfileImportHint", u"Copies favorites, history, Spaces, open tabs, website sign-ins, settings and Sync from the released Blanc app on this computer. Its own data is left as it is."},
     {"blancProfileImportStart", u"Import"},
     {"blancProfileImportDecline", u"Skip automatic import"},
     {"blancProfileImportRetry", u"Try again"},
@@ -247,7 +247,10 @@ inline constexpr std::array<String, 256> kStrings_en = {{
     {"blancProfileImportFailed", u"The import didn't finish. Nothing in the released Blanc app was changed."},
     {"blancProfileImportPins", u"Start Page pins"},
     {"blancProfileImportNotRead", u"Couldn't be read, so nothing from this profile was imported."},
-    {"blancProfileImportLeftBehind", u"Not imported: website sign-ins, the downloads list and a few settings. You'll need to sign in to websites again."},
+    {"blancProfileImportLeftBehind", u"Not imported: settings for features this version of Blanc doesn't have, such as dark websites and Fill Login from 1Password."},
+    {"blancProfileImportSignInsFailed", u"Some website sign-ins and data couldn't be copied. You may need to sign in to those websites again."},
+    {"blancProfileImportCookies", u"Cookies"},
+    {"blancProfileImportDownloads", u"Downloads"},
     {"blancProfileImportSyncFailed", u"Your data is here, but Sync couldn't be set up. Try again to set up Sync."},
     {"blancUpdatesHint", u"Blanc downloads updates by itself and installs them when you restart."},
     {"blancUpdatesChecking", u"An update check is in progress."},
@@ -272,7 +275,7 @@ inline constexpr std::array<String, 256> kStrings_en = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 256> kStrings_de = {{
+inline constexpr std::array<String, 259> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -489,7 +492,7 @@ inline constexpr std::array<String, 256> kStrings_de = {{
     {"blancVideoDecoding", u"Hardwarebeschleunigte Videodekodierung verwenden"},
     {"blancVideoDecodingHint", u"Wenn Videos flackern, schalte diese Option aus. Beende Blanc und öffne es erneut, um die Änderung zu übernehmen."},
     {"blancProfileImportTitle", u"Daten aus der veröffentlichten Blanc-App übernehmen"},
-    {"blancProfileImportHint", u"Kopiert Favoriten, Verlauf, Spaces, geöffnete Tabs, Einstellungen und Sync aus der veröffentlichten Blanc-App auf diesem Computer. Deren eigene Daten bleiben unverändert."},
+    {"blancProfileImportHint", u"Kopiert Favoriten, Verlauf, Spaces, geöffnete Tabs, Website-Anmeldungen, Einstellungen und Sync aus der veröffentlichten Blanc-App auf diesem Computer. Deren eigene Daten bleiben unverändert."},
     {"blancProfileImportStart", u"Importieren"},
     {"blancProfileImportDecline", u"Automatischen Import überspringen"},
     {"blancProfileImportRetry", u"Erneut versuchen"},
@@ -505,7 +508,10 @@ inline constexpr std::array<String, 256> kStrings_de = {{
     {"blancProfileImportFailed", u"Der Import wurde nicht abgeschlossen. In der veröffentlichten Blanc-App wurde nichts geändert."},
     {"blancProfileImportPins", u"Angeheftet auf der Startseite"},
     {"blancProfileImportNotRead", u"Konnte nicht gelesen werden, daher wurde aus diesem Profil nichts importiert."},
-    {"blancProfileImportLeftBehind", u"Nicht importiert: Website-Anmeldungen, die Download-Liste und einige Einstellungen. Du musst dich bei Websites erneut anmelden."},
+    {"blancProfileImportLeftBehind", u"Nicht importiert: Einstellungen für Funktionen, die diese Version von Blanc nicht hat, etwa dunkle Websites und das Ausfüllen von Anmeldedaten aus 1Password."},
+    {"blancProfileImportSignInsFailed", u"Einige Website-Anmeldungen und -Daten konnten nicht kopiert werden. Möglicherweise musst du dich bei diesen Websites erneut anmelden."},
+    {"blancProfileImportCookies", u"Cookies"},
+    {"blancProfileImportDownloads", u"Downloads"},
     {"blancProfileImportSyncFailed", u"Deine Daten sind da, aber Sync konnte nicht eingerichtet werden. Versuche es erneut, um Sync einzurichten."},
     {"blancUpdatesHint", u"Blanc lädt Updates selbst herunter und installiert sie beim Neustart."},
     {"blancUpdatesChecking", u"Es wird nach Updates gesucht."},
@@ -530,7 +536,7 @@ inline constexpr std::array<String, 256> kStrings_de = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 256> kStrings_es = {{
+inline constexpr std::array<String, 259> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -747,7 +753,7 @@ inline constexpr std::array<String, 256> kStrings_es = {{
     {"blancVideoDecoding", u"Usar decodificación de vídeo por hardware"},
     {"blancVideoDecodingHint", u"Si los vídeos parpadean, desactiva esta opción. Cierra Blanc y vuelve a abrirlo para aplicar el cambio."},
     {"blancProfileImportTitle", u"Traer tus datos de la app Blanc publicada"},
-    {"blancProfileImportHint", u"Copia favoritos, historial, Spaces, pestañas abiertas, ajustes y Sync de la app Blanc publicada en este equipo. Sus propios datos no cambian."},
+    {"blancProfileImportHint", u"Copia favoritos, historial, Spaces, pestañas abiertas, inicios de sesión en sitios web, ajustes y Sync de la app Blanc publicada en este equipo. Sus propios datos no cambian."},
     {"blancProfileImportStart", u"Importar"},
     {"blancProfileImportDecline", u"Omitir la importación automática"},
     {"blancProfileImportRetry", u"Reintentar"},
@@ -763,7 +769,10 @@ inline constexpr std::array<String, 256> kStrings_es = {{
     {"blancProfileImportFailed", u"La importación no terminó. No se cambió nada en la app Blanc publicada."},
     {"blancProfileImportPins", u"Fijados de la página de inicio"},
     {"blancProfileImportNotRead", u"No se pudo leer, así que no se importó nada de este perfil."},
-    {"blancProfileImportLeftBehind", u"No se importaron: los inicios de sesión en sitios web, la lista de descargas y algunos ajustes. Tendrás que volver a iniciar sesión en los sitios web."},
+    {"blancProfileImportLeftBehind", u"No se importaron: los ajustes de funciones que esta versión de Blanc no tiene, como los sitios web oscuros y rellenar inicios de sesión desde 1Password."},
+    {"blancProfileImportSignInsFailed", u"No se pudieron copiar algunos inicios de sesión y datos de sitios web. Es posible que tengas que volver a iniciar sesión en ellos."},
+    {"blancProfileImportCookies", u"Cookies"},
+    {"blancProfileImportDownloads", u"Descargas"},
     {"blancProfileImportSyncFailed", u"Tus datos ya están aquí, pero no se pudo configurar Sync. Vuelve a intentarlo para configurar Sync."},
     {"blancUpdatesHint", u"Blanc descarga las actualizaciones por sí solo y las instala cuando reinicias."},
     {"blancUpdatesChecking", u"Se están buscando actualizaciones."},
@@ -788,7 +797,7 @@ inline constexpr std::array<String, 256> kStrings_es = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 256> kStrings_fr = {{
+inline constexpr std::array<String, 259> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -1005,7 +1014,7 @@ inline constexpr std::array<String, 256> kStrings_fr = {{
     {"blancVideoDecoding", u"Utiliser le décodage vidéo matériel"},
     {"blancVideoDecodingHint", u"Si les vidéos scintillent, désactivez cette option. Quittez Blanc et rouvrez-le pour appliquer la modification."},
     {"blancProfileImportTitle", u"Importer vos données depuis l'app Blanc publiée"},
-    {"blancProfileImportHint", u"Copie les favoris, l'historique, les Spaces, les onglets ouverts, les réglages et Sync depuis l'app Blanc publiée sur cet ordinateur. Ses propres données restent intactes."},
+    {"blancProfileImportHint", u"Copie les favoris, l'historique, les Spaces, les onglets ouverts, les connexions aux sites web, les réglages et Sync depuis l'app Blanc publiée sur cet ordinateur. Ses propres données restent intactes."},
     {"blancProfileImportStart", u"Importer"},
     {"blancProfileImportDecline", u"Ignorer l’importation automatique"},
     {"blancProfileImportRetry", u"Réessayer"},
@@ -1021,7 +1030,10 @@ inline constexpr std::array<String, 256> kStrings_fr = {{
     {"blancProfileImportFailed", u"L'importation ne s'est pas terminée. Rien n'a été modifié dans l'app Blanc publiée."},
     {"blancProfileImportPins", u"Épinglés sur la page d’accueil"},
     {"blancProfileImportNotRead", u"Lecture impossible : rien n’a été importé de ce profil."},
-    {"blancProfileImportLeftBehind", u"Non importés : les connexions aux sites web, la liste des téléchargements et quelques réglages. Vous devrez vous reconnecter aux sites web."},
+    {"blancProfileImportLeftBehind", u"Non importés : les réglages de fonctions absentes de cette version de Blanc, comme les sites web sombres et le remplissage des identifiants depuis 1Password."},
+    {"blancProfileImportSignInsFailed", u"Certaines connexions et données de sites web n’ont pas pu être copiées. Vous devrez peut-être vous reconnecter à ces sites."},
+    {"blancProfileImportCookies", u"Cookies"},
+    {"blancProfileImportDownloads", u"Téléchargements"},
     {"blancProfileImportSyncFailed", u"Vos données sont là, mais Sync n’a pas pu être configuré. Réessayez pour configurer Sync."},
     {"blancUpdatesHint", u"Blanc télécharge lui-même les mises à jour et les installe au redémarrage."},
     {"blancUpdatesChecking", u"Une recherche de mises à jour est en cours."},
@@ -1046,7 +1058,7 @@ inline constexpr std::array<String, 256> kStrings_fr = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 256> kStrings_it = {{
+inline constexpr std::array<String, 259> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -1263,7 +1275,7 @@ inline constexpr std::array<String, 256> kStrings_it = {{
     {"blancVideoDecoding", u"Usa la decodifica video hardware"},
     {"blancVideoDecodingHint", u"Se i video sfarfallano, disattiva questa opzione. Chiudi e riapri Blanc per applicare la modifica."},
     {"blancProfileImportTitle", u"Porta i tuoi dati dall'app Blanc pubblicata"},
-    {"blancProfileImportHint", u"Copia preferiti, cronologia, Spaces, schede aperte, impostazioni e Sync dall'app Blanc pubblicata su questo computer. I suoi dati restano come sono."},
+    {"blancProfileImportHint", u"Copia preferiti, cronologia, Spaces, schede aperte, accessi ai siti web, impostazioni e Sync dall'app Blanc pubblicata su questo computer. I suoi dati restano come sono."},
     {"blancProfileImportStart", u"Importa"},
     {"blancProfileImportDecline", u"Salta l’importazione automatica"},
     {"blancProfileImportRetry", u"Riprova"},
@@ -1279,7 +1291,10 @@ inline constexpr std::array<String, 256> kStrings_it = {{
     {"blancProfileImportFailed", u"L'importazione non è terminata. Nulla è cambiato nell'app Blanc pubblicata."},
     {"blancProfileImportPins", u"Fissati nella pagina iniziale"},
     {"blancProfileImportNotRead", u"Non è stato possibile leggerlo, quindi da questo profilo non è stato importato nulla."},
-    {"blancProfileImportLeftBehind", u"Non importati: gli accessi ai siti web, l’elenco dei download e alcune impostazioni. Dovrai accedere di nuovo ai siti web."},
+    {"blancProfileImportLeftBehind", u"Non importate: le impostazioni delle funzioni che questa versione di Blanc non ha, come i siti web scuri e l’inserimento degli accessi da 1Password."},
+    {"blancProfileImportSignInsFailed", u"Non è stato possibile copiare alcuni accessi e dati dei siti web. Potresti dover accedere di nuovo a quei siti."},
+    {"blancProfileImportCookies", u"Cookie"},
+    {"blancProfileImportDownloads", u"Download"},
     {"blancProfileImportSyncFailed", u"I tuoi dati sono qui, ma non è stato possibile configurare Sync. Riprova per configurare Sync."},
     {"blancUpdatesHint", u"Blanc scarica gli aggiornamenti da solo e li installa al riavvio."},
     {"blancUpdatesChecking", u"È in corso una ricerca di aggiornamenti."},
@@ -1304,7 +1319,7 @@ inline constexpr std::array<String, 256> kStrings_it = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 256> kStrings_pt_BR = {{
+inline constexpr std::array<String, 259> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -1521,7 +1536,7 @@ inline constexpr std::array<String, 256> kStrings_pt_BR = {{
     {"blancVideoDecoding", u"Usar decodificação de vídeo por hardware"},
     {"blancVideoDecodingHint", u"Se os vídeos piscarem, desative esta opção. Feche e abra o Blanc novamente para aplicar a alteração."},
     {"blancProfileImportTitle", u"Trazer seus dados do app Blanc lançado"},
-    {"blancProfileImportHint", u"Copia favoritos, histórico, Spaces, abas abertas, ajustes e Sync do app Blanc lançado neste computador. Os dados dele ficam como estão."},
+    {"blancProfileImportHint", u"Copia favoritos, histórico, Spaces, abas abertas, logins em sites, ajustes e Sync do app Blanc lançado neste computador. Os dados dele ficam como estão."},
     {"blancProfileImportStart", u"Importar"},
     {"blancProfileImportDecline", u"Pular importação automática"},
     {"blancProfileImportRetry", u"Tentar de novo"},
@@ -1537,7 +1552,10 @@ inline constexpr std::array<String, 256> kStrings_pt_BR = {{
     {"blancProfileImportFailed", u"A importação não terminou. Nada foi alterado no app Blanc lançado."},
     {"blancProfileImportPins", u"Fixados na página inicial"},
     {"blancProfileImportNotRead", u"Não foi possível ler, então nada deste perfil foi importado."},
-    {"blancProfileImportLeftBehind", u"Não importados: logins em sites, a lista de downloads e algumas configurações. Você precisará entrar nos sites de novo."},
+    {"blancProfileImportLeftBehind", u"Não importados: ajustes de recursos que esta versão do Blanc não tem, como sites escuros e o preenchimento de logins do 1Password."},
+    {"blancProfileImportSignInsFailed", u"Não foi possível copiar alguns logins e dados de sites. Talvez você precise entrar nesses sites de novo."},
+    {"blancProfileImportCookies", u"Cookies"},
+    {"blancProfileImportDownloads", u"Downloads"},
     {"blancProfileImportSyncFailed", u"Seus dados estão aqui, mas não foi possível configurar o Sync. Tente de novo para configurar o Sync."},
     {"blancUpdatesHint", u"O Blanc baixa as atualizações sozinho e as instala quando você reinicia."},
     {"blancUpdatesChecking", u"Uma busca por atualizações está em andamento."},

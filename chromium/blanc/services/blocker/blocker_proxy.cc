@@ -1028,6 +1028,26 @@ base::DictValue BlockedThisWeek(content::BrowserContext* context) {
   week.Set("barHeights", std::move(heights));
   return week;
 }
+bool AddImportedBlockedWeek(content::BrowserContext* context, const base::DictValue& imported) {
+  auto* profile = context ? Profile::FromBrowserContext(context) : nullptr;
+  const auto* days = imported.FindList("days");
+  if (!profile || !days || days->size() != 7) return false;
+  PrefService* prefs = profile->GetOriginalProfile()->GetPrefs();
+  base::DictValue week = CurrentWeekStats(prefs, base::Time::Now());
+  if (imported.FindDouble("weekStart") != week.FindDouble("weekStart")) return false;
+  auto& merged = *week.FindList("days");
+  // Bounded so that no sum can overflow.
+  constexpr int kMost = 100000000;
+  int total = std::min(week.FindInt("blocked").value_or(0), kMost);
+  for (size_t i = 0; i < 7; ++i) {
+    const int count = std::clamp((*days)[i].GetIfInt().value_or(0), 0, kMost);
+    merged[i] = base::Value(std::min(merged[i].GetInt(), kMost) + count);
+    total += count;
+  }
+  week.Set("blocked", total);
+  prefs->SetDict(kWeekStatsPref, std::move(week));
+  return true;
+}
 bool SeedShieldBlockedCountForTesting(content::WebContents* contents, int value) {
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
   if (!contents || !base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test") || value < 0 || value > 100000) return false;
