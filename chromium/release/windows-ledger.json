@@ -225,6 +225,21 @@
       "signingRun": 49296615843,
       "stagingGateRun": 49300790476,
       "note": "Fifteenth Windows Blanc Beta, from night 20261214-0400 (636 suite cases, none rerun), published 2026-12-14 14:28 UTC (9:28 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: Settings → Appearance → Tab icons on the Island (1 to 8, or Off; the rest counted in +N), the closed Island's corners matching Blanc for iPhone's Island, ad and tracker lists updated December 12, 2026, and the Spaces menu no longer showing a scrollbar that shifted its Edit buttons. Its staging gate's update proof updated the public 160.0.8195.948 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 49309507466. The new Settings row and the closed Island were seen on the night's beta in the owner's Windows 11 VM before the draft."
+    },
+    {
+      "build": 958,
+      "version": "161.0.8219.958",
+      "tag": "chromium-beta-windows-161.0.8219.958",
+      "date": "2026-12-18",
+      "sourceCommit": "f9162c219fbfdd25b89eb173095624eb079cd250",
+      "candidate": "windows-x64-e1c95cc3c7359c5e",
+      "candidateZipSha256": "874cd4c0a76fde11871bf7230bd465cdc2b80f4cae5284b7ef8e8f3c7d2aaa3a",
+      "setupSHA256": "5deeb115fe16d708687411f67ee80b1a655242f5e73e08e5ceeb94af3b65de46",
+      "installerSHA256": "5abc5e0b40d2838c7b6807fc1a58abcc4321f811dcee2116749e45389d101fcf",
+      "packageSHA256": "5165f02bfbc5d76c39f5d3e1ef5bddf85faa3de05d000658095f804179808ebf",
+      "signingRun": 50294152070,
+      "stagingGateRun": 50296716450,
+      "note": "Sixteenth Windows Blanc Beta and the first on Chromium 161 (161.0.8219.4), from night 20261218-0400 (636 suite cases, none rerun), published 2026-12-18 12:44 UTC (7:44 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: the Island's Extensions dialog (open, turn on or off, site access, private windows, reload, remove, Discover, an attention dot), Chromium's download popup under the Island's Downloads button, Blanc Canvas in the theme's colors, Keyboard Shortcuts above About in the Island's menu with Show All Shortcuts… (Ctrl+/), the Extensions button in the theme's colors, a little more room between the closed Island's tab icons, and Settings rows that no longer take the page's color on hover. Its staging gate's update proof updated the public 160.0.8195.952 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 50298070919. The Keyboard Shortcuts menu was checked on the night's prototype by native-shortcuts.mjs on a hosted runner (run 50292744368) before the draft."
     }
   ]
 }

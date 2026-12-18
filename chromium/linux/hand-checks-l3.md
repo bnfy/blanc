@@ -225,3 +225,20 @@ generation 951, digest `1a3553e7053d45d23fd7cb259467e92f4c1ce87fb1da1d1e70945561
 it again worked. The VM's screen had blanked, so a pointer move woke it before the first capture.
 
 Screens: `chromium/reports/l3-hand-check-951/`.
+
+## 960: the update from 951, on Chromium 161 (December 18, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-161.0.8219.960` (Chromium 161.0.8219.4, source `f9162c219`). The hosted update
+proof moved its proof-only `B-1`, 959, to 960; this check started from the VM's public 951, launched
+with a fresh profile, which starts on Appearance's "Theme: GTK". Staging generation 960, digest
+`bd0e2b6c46e681247aeeca1ccef5f8365bc9ebc4c47b0401c33caa9549885e1b`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Offered over the public 951, staging source | Pass. apt verified staging's `InRelease` and offered `161.0.8219.960-1`; PackageKit offered `blanc-beta;161.0.8219.960-1;arm64`; AppStream listed `blanc-beta.desktop`. |
+| 2 | Restart to update | Pass. With 951 running on blanc.day, apt installed 960 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 960 (a new browser process running the installed 960 binary), the page restored. |
+| 3 | The Extensions button under the GTK theme | Pass. On 951 its icon drew gray (darkest pixel 107,107,107) beside the Island's warm buttons (Reload 70,60,42); on 960 it draws the same warm ink as Reload (70,60,42), the fix from `9e6e3b123`. |
+| 4 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 960 installed (now production's generation); the prototype's source, set aside during the check, put back; the VM suspended again. |
+
+Screens: `chromium/reports/l3-hand-check-960/`.
