@@ -5021,6 +5021,20 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Sixteenth Windows beta public (2026-12-18), the first on Chromium 161:** Blanc Beta
+161.0.8219.958, GitHub pre-release `chromium-beta-windows-161.0.8219.958` at
+`f9162c219` (never latest; v1.56.1 stayed latest), published 12:44 UTC (7:44 a.m. EST)
+through `windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261218-0400` passed 636 suite cases with none rerun, signing run 50294152070
+(owner-approved), owner-signed package `5165f02b…`, staging gate 50296716450, whose
+update proof updated the public 952 on 160 to 958, Sigstore-signed `SHA256SUMS`,
+verify-public 50298070919. Candidate `windows-x64-e1c95cc3c7359c5e`. Its changes: the
+Island's Extensions dialog, Chromium's download popup under the Island's Downloads
+button, Blanc Canvas in the theme's colors, Keyboard Shortcuts above About in the
+Island's menu, the Extensions button in the theme's colors, more room between the
+closed Island's tab icons and steady Settings row hovers. Before the draft,
+`native-shortcuts.mjs` passed on the night's prototype (run 50292744368).
+
 **Fifteenth Windows beta public (2026-12-14):** Blanc Beta 160.0.8195.952, GitHub
 pre-release `chromium-beta-windows-160.0.8195.952` at `211075ef7` (never latest;
 v1.56.0 stayed latest), published 14:28 UTC (9:28 a.m. EST) through
