@@ -9,6 +9,7 @@ import iphoneBeta from '../data/mail-iphone-beta.json';
 import macRelease from '../data/mail-mac-release.json';
 import compareData from '../data/mail-compare.json';
 import MailPostage from '../components/MailPostage.astro';
+import MailSignoff from '../components/MailSignoff.astro';
 import MailAccess from '../components/MailAccess.astro';
 import { checkoutHrefFor, checkoutOpen, priceFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
 import { mailQuestions as questions } from '../data/mail-questions.mjs';
@@ -115,7 +116,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
         <h3>How it compares</h3>
         <nav aria-label="Compare with Blancmail">
           {compareData.columns.slice(1,4).map(({id, name}) => <a href={`/mail/compare?vs=${id}#chart-title`}>{name}</a>)}
-          <a href="/mail/compare">See all eight</a>
+          <a href="/mail/compare?vs=all#full-comparison">See all eight</a>
         </nav>
       </section>
     </section>
@@ -157,16 +158,9 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
       </div>
     </section>
 
-    <section id="download" aria-labelledby="download-title">
-      <img src="/mail/postage/letter.webp?v=64f66b92" alt="" width="1448" height="1086" loading="lazy" />
-      <div>
-        <h2 id="download-title">Yours, <img src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" loading="lazy" /></h2>
-        <MailAccess />
-        <p class="mail-fine">For {macRelease.minimumOS} or later and iPhone with {iphoneBeta.minimumOS} or later.</p>
-        <p class="mail-fine">Already testing on iPhone? <a href="/mail/beta-survey">Share feedback</a>.</p>
-        {survey.open && <a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a>}
-      </div>
-    </section>
+    <MailSignoff>
+      {survey.open && <a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a>}
+    </MailSignoff>
   </main>
   {survey.open && <MailSurveyInvite />}
 </BaseLayout>
