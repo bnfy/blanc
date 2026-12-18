@@ -99,9 +99,15 @@ test('the Windows job uses EVS only for ECS, after binding the source and before
     linux.steps.find(s => s.name === 'Install AppImage smoke runtime'),
     workflow.jobs['linux-legacy-launch'].steps.find(s => s.name === 'Install AppImage runtime'),
   ]) {
-    const update = step.run.indexOf('sudo apt-get update');
+    const update = step.run.indexOf('apt-get update');
     const mirror = step.run.indexOf('mirrors.edge.kernel.org/ubuntu/');
     assert(mirror >= 0 && mirror < update, `${step.name} switches mirrors before apt-get update`);
+    // A stalled mirror held apt-get update for six hours on December 17, 2026:
+    // a stalled download gives up, each update try is bounded, and so is the step.
+    assert.match(step.run, /Acquire::http::Timeout "30";/, `${step.name} times out a stalled download`);
+    assert.match(step.run, /for attempt in 1 2 3; do\n\s*sudo timeout 300 apt-get update && break/, `${step.name} bounds and retries apt-get update`);
+    assert.doesNotMatch(step.run, /^\s*sudo apt-get update$/m, `${step.name} has no unbounded apt-get update`);
+    assert.equal(step['timeout-minutes'], 20, `${step.name} stops after 20 minutes`);
     assert.match(step.run, /azure\.archive\.ubuntu\.com is still configured/);
     // kernel.org ranked first: an unranked fallback was tried first on every
     // index (#1452). archive.ubuntu.com second, for a file kernel.org's pool lacks.

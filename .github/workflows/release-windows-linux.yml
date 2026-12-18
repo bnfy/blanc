@@ -857,6 +857,7 @@ jobs:
           node scripts/verify-electron-fuses.mjs "${FUSE_ARGS[@]}" "dist/linux-unpacked/$EXECUTABLE"
 
       - name: Install AppImage smoke runtime
+        timeout-minutes: 20
         run: |
           # Release runs check out the tag, so this lives inline, not in scripts/.
           # azure.archive.ubuntu.com (the hosted runners' default mirror)
@@ -878,8 +879,15 @@ jobs:
             echo "azure.archive.ubuntu.com is still configured" >&2
             exit 1
           fi
-          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
-          sudo apt-get update
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
+          # A stalled mirror hung apt-get update for six hours on December 17, 2026:
+          # give each try five minutes and try three times.
+          for attempt in 1 2 3; do
+            sudo timeout 300 apt-get update && break
+            if [ "$attempt" = 3 ]; then echo "apt-get update failed three times" >&2; exit 1; fi
+            echo "apt-get update failed or stalled (try $attempt); retrying" >&2
+            sleep 15
+          done
           sudo apt-get install --yes dbus-x11 desktop-file-utils xdg-utils xvfb
           TOOLSET=$(node -p "require('./package.json').build.toolsets?.appimage || '0.0.0'")
           if [ "$TOOLSET" = "0.0.0" ]; then
@@ -1133,6 +1141,7 @@ jobs:
           node-version: 22
 
       - name: Install AppImage runtime
+        timeout-minutes: 20
         run: |
           # Release runs check out the tag, so this lives inline, not in scripts/.
           # azure.archive.ubuntu.com (the hosted runners' default mirror)
@@ -1154,8 +1163,15 @@ jobs:
             echo "azure.archive.ubuntu.com is still configured" >&2
             exit 1
           fi
-          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
-          sudo apt-get update
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
+          # A stalled mirror hung apt-get update for six hours on December 17, 2026:
+          # give each try five minutes and try three times.
+          for attempt in 1 2 3; do
+            sudo timeout 300 apt-get update && break
+            if [ "$attempt" = 3 ]; then echo "apt-get update failed three times" >&2; exit 1; fi
+            echo "apt-get update failed or stalled (try $attempt); retrying" >&2
+            sleep 15
+          done
           sudo apt-get install --yes libfuse2 xvfb
 
       - name: Download the AppImage built for this run
@@ -1211,6 +1227,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install disposable desktop test environment
+        timeout-minutes: 20
         run: |
           # Inline like the release steps (#1449, #1452): this job can run on an older ref.
           if [ -f /etc/apt/apt-mirrors.txt ]; then
@@ -1225,8 +1242,15 @@ jobs:
             echo "azure.archive.ubuntu.com is still configured" >&2
             exit 1
           fi
-          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
-          sudo apt-get update
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
+          # A stalled mirror hung apt-get update for six hours on December 17, 2026:
+          # give each try five minutes and try three times.
+          for attempt in 1 2 3; do
+            sudo timeout 300 apt-get update && break
+            if [ "$attempt" = 3 ]; then echo "apt-get update failed three times" >&2; exit 1; fi
+            echo "apt-get update failed or stalled (try $attempt); retrying" >&2
+            sleep 15
+          done
           sudo apt-get install --yes dbus-x11 desktop-file-utils xdg-utils xvfb libgtk-3-bin
       - name: Build private AppImage without publishing
         env:
@@ -1375,8 +1399,15 @@ jobs:
             echo "azure.archive.ubuntu.com is still configured" >&2
             exit 1
           fi
-          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
-          sudo apt-get update
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
+          # A stalled mirror hung apt-get update for six hours on December 17, 2026:
+          # give each try five minutes and try three times.
+          for attempt in 1 2 3; do
+            sudo timeout 300 apt-get update && break
+            if [ "$attempt" = 3 ]; then echo "apt-get update failed three times" >&2; exit 1; fi
+            echo "apt-get update failed or stalled (try $attempt); retrying" >&2
+            sleep 15
+          done
           sudo apt-get install --yes xdotool
       - name: Linux real staged Restart Now handoff
         timeout-minutes: 6
@@ -1699,8 +1730,15 @@ jobs:
             echo "azure.archive.ubuntu.com is still configured" >&2
             exit 1
           fi
-          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
-          sudo apt-get update
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
+          # A stalled mirror hung apt-get update for six hours on December 17, 2026:
+          # give each try five minutes and try three times.
+          for attempt in 1 2 3; do
+            sudo timeout 300 apt-get update && break
+            if [ "$attempt" = 3 ]; then echo "apt-get update failed three times" >&2; exit 1; fi
+            echo "apt-get update failed or stalled (try $attempt); retrying" >&2
+            sleep 15
+          done
           sudo apt-get install -y rpm apparmor apparmor-utils
 
       - name: Build Player
