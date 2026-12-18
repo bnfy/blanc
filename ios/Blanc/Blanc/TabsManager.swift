@@ -693,12 +693,13 @@ final class TabsManager {
         createTab(url: url, isPrivate: false)
         incomingLinkCount += 1
         guard allowAppRedirect, let tab = activeTab else { return }
-        // A redirect chain can cross several hosts before the app's own.
-        var attemptedHosts = Set<String>()
+        // The same host may have a web-only redirect and an app-owned
+        // product page. Only skip destinations iOS has already seen.
+        var attemptedURLs = Set<URL>()
         tab.navigationDelegate.onIncomingRedirect = { [weak self, weak tab] destination, decide in
             guard let self, let tab, self.activeTab === tab, self.services.frontWindow === self,
                   UIApplication.shared.applicationState != .background,
-                  let host = destination.host, attemptedHosts.insert(host.lowercased()).inserted
+                  attemptedURLs.insert(destination).inserted
             else { return decide(false) }
             self.openUniversalLink(destination) { [weak self, weak tab] opened in
                 defer { decide(opened) }

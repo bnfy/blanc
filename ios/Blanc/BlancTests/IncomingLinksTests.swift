@@ -33,6 +33,36 @@ final class IncomingLinksTests: XCTestCase {
         XCTAssertNil(manager.lastClosed)
     }
 
+    @MainActor func testAppCanAcceptProductAfterDecliningAnotherPathOnTheSameHost() throws {
+        let manager = makeManager()
+        let previous = manager.activeTabId
+        manager.openIncomingLink(wrapper)
+        let delegate = try XCTUnwrap(manager.activeTab?.navigationDelegate)
+        let interstitial = URL(string: "https://www.amazon.invalid/redirect")!
+        manager.openUniversalLink = { [product] url, answer in answer(url == product) }
+        var decisions: [WKNavigationActionPolicy] = []
+        for url in [interstitial, product] {
+            delegate.decideIncomingRedirect(URLRequest(url: url), type: .other) { decisions.append($0) }
+        }
+        XCTAssertEqual(decisions, [.allow, .cancel])
+        XCTAssertEqual(manager.activeTabId, previous)
+    }
+
+    @MainActor func testSuccessfulHandoffPreservesATabSelectedWhileWaiting() throws {
+        let manager = makeManager()
+        manager.openIncomingLink(wrapper)
+        let tab = try XCTUnwrap(manager.activeTab)
+        var complete: ((Bool) -> Void)?
+        manager.openUniversalLink = { _, answer in complete = answer }
+        tab.navigationDelegate.decideIncomingRedirect(URLRequest(url: product), type: .other) {
+            XCTAssertEqual($0, .cancel)
+        }
+        let selected = manager.createTab()
+        try XCTUnwrap(complete)(true)
+        XCTAssertEqual(manager.activeTabId, selected)
+        XCTAssertFalse(manager.tabs.contains { $0 === tab })
+    }
+
     @MainActor func testNoAssociatedAppContinuesTheOriginalNavigation() throws {
         let manager = makeManager()
         manager.openIncomingLink(wrapper)
