@@ -662,6 +662,75 @@
       "checksumsSigstoreSha256": "4b111ae8c82801854dd240631e7b322c2177f0046b001b99f2d7a2d434a141b6",
       "publishedAt": "2026-12-14T14:08:23Z",
       "note": "The first Linux beta with the Blanc 2.0 look (Allo, the new wordmark, eight themes with Champagne the default, site icons in the closed Island, the open-sea Start Page wallpaper) and Blanc Canvas, from night 20261213-2221 (637 suite cases on x64 and on arm64, none rerun). Site protection now shows the blocker's status in the chosen language, and the Spaces menu no longer shows a scrollbar that shifted its Edit buttons. The first update proof (49297390063) passed five legs and timed out on Fedora arm64 waiting for the relaunched Island; the rerun 49298233527 passed on all six. The first sign attempt stopped when its second Touch ID prompt timed out; the rerun passed. The VM hand check moved the public 944 to 951 through Restart to update."
+    },
+    {
+      "build": 959,
+      "version": "161.0.8219.959",
+      "date": "2026-12-18",
+      "sourceCommit": "f9162c219fbfdd25b89eb173095624eb079cd250",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-0bec67371bf0fbc8",
+          "tarSha256": "fbd4c0666d714a8081e0ec7cc15934f1322f80f7b64fbc749315a79648602f67"
+        },
+        "arm64": {
+          "id": "linux-arm64-9f7b86fa23fba66a",
+          "tarSha256": "8b5056eae87ebb98894fd0a9b3b4ab4e13adfc4500fa2ee253e25b3683e884c5"
+        }
+      },
+      "packages": {
+        "blanc-beta_161.0.8219.959-1_amd64.deb": "0d809d899285ec86bcd3454f46a4d719f0d19f61a7ced75fe1ae28e59bddf775",
+        "blanc-beta-161.0.8219.959-1.x86_64.rpm": "d3ec3a3eed975f178b3bcfd51f81c141ed1ee809e9992a0f71ff837618dccd67",
+        "blanc-beta_161.0.8219.959-1_arm64.deb": "b2333afa878b04e458724a7d0fe9bebcbfce134344ad0fe7ef12221f61383cc1",
+        "blanc-beta-161.0.8219.959-1.aarch64.rpm": "2b65769e96690419c8daf04599fb896e7b2d8817cc414f3c9e41d23a5a2074a8"
+      },
+      "buildCheckRuns": {
+        "x64": 50295892354,
+        "arm64": 50296360204
+      },
+      "note": "Proof-only N-1 for 960's update proof; never published."
+    },
+    {
+      "build": 960,
+      "version": "161.0.8219.960",
+      "tag": "chromium-beta-linux-161.0.8219.960",
+      "date": "2026-12-18",
+      "sourceCommit": "f9162c219fbfdd25b89eb173095624eb079cd250",
+      "chromiumVersion": "161.0.8219.4",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-52132bd38cab655a",
+          "tarSha256": "c8a8266b6c728a8fc595f06479f62d7efcf9077fc3468fb0fc0e16c1b95a2c9b"
+        },
+        "arm64": {
+          "id": "linux-arm64-4cde3a20cfa9b487",
+          "tarSha256": "7819c0806a7bf416fd1f2e4373f363d225c155fe1155055b04ab4667135fe38b"
+        }
+      },
+      "packages": {
+        "blanc-beta_161.0.8219.960-1_amd64.deb": "36a12f4d3f539ddcb8bb88b5e72059c8888482b1e8ce4049824532fdb0bdde64",
+        "blanc-beta-161.0.8219.960-1.x86_64.rpm": "3df0255b0e4fb97dc5cec55e16bfa4d262aaae4432ec26e8f459b65af9e04281",
+        "blanc-beta_161.0.8219.960-1_arm64.deb": "22cce29236f5942a2d0972a05789d6136a0fc5e310f3d364645d58c1f26d3ec4",
+        "blanc-beta-161.0.8219.960-1.aarch64.rpm": "a62266c14c4349cf2e8cea6de853c4487b3fa5dc5999dfb904ed9ceeb098cadf"
+      },
+      "tarballs": {
+        "blanc-beta-161.0.8219.960-linux-x64.tar.gz": "45ae284a6568aeeae4af61383c48f015ad6cd8da6dbef7da69cdbd7c8313f164",
+        "blanc-beta-161.0.8219.960-linux-arm64.tar.gz": "b7631ecf6e8b8fc56963ffbc07789932deb32699c17f5be05d71ebc5a0ad1905"
+      },
+      "buildCheckRuns": {
+        "x64": 50296819963,
+        "arm64": 50297318737
+      },
+      "repositoryGeneration": 960,
+      "repositoryDigest": "bd0e2b6c46e681247aeeca1ccef5f8365bc9ebc4c47b0401c33caa9549885e1b",
+      "updateProofRun": 50307175271,
+      "repoLifecycleRun": 50308268024,
+      "verifyPublicRun": 50313388417,
+      "checksumsSigstoreSha256": "97fbc158c29dc0e3c5fb0c2270d6dc71c1d2540d6801611b16960a914d3a4608",
+      "publishedAt": "2026-12-18T14:16:04Z",
+      "note": "The first Linux beta on Chromium 161.0.8219.4: the Island's Extensions dialog, Chromium's download popup under the Island's Downloads button, tab icons on the Island (1 to 8, or off), the iPhone Island's corners, Blanc Canvas in the theme's colors and Keyboard Shortcuts in the Island's menu; the Extensions button in the theme's colors under the GTK theme, more room between the closed Island's tab icons, steady Settings row hovers, and Blanc staying open on GNOME with Wayland when it shows the blocker message. From night 20261218-0400 (637 suite cases on x64 and on arm64, none rerun; its x64 install checks hung on an Ubuntu mirror, were rerun and passed). The first sign attempt stopped at its last step when its Touch ID prompt timed out; the rerun passed. The VM hand check moved the public 951 to 960 through Restart to update and saw the Extensions button in Blanc's ink under GTK."
     }
   ]
 }
