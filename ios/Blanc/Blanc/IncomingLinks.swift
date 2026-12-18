@@ -7,7 +7,17 @@ import Foundation
 /// pairing QR (`https://blanc.day/pair#CODE`, design 2026-10-28 §7.3) is never
 /// opened: its code waits for Blanc to ask the person first.
 struct IncomingLinks {
-    private(set) var pending: [URL] = []
+    private struct Link {
+        let url: URL
+        let shared: Bool
+
+        func open(in manager: TabsManager) {
+            manager.openIncomingLink(url, allowAppRedirect: !shared)
+        }
+    }
+
+    private var queue: [Link] = []
+    var pending: [URL] { queue.map(\.url) }
     private(set) var pairCode: String?
 
     static func accepts(_ url: URL) -> Bool {
@@ -16,10 +26,13 @@ struct IncomingLinks {
 
     mutating func receive(_ url: URL, into manager: TabsManager?) {
         // A link shared to Blanc arrives inside a blanc-share: link (M18 §8).
-        let url = SharedLink.fromShareURL(url) ?? url
+        let shared = SharedLink.fromShareURL(url)
+        let url = shared ?? url
         guard Self.accepts(url) else { return }
         if let code = PairLink.code(from: url) { pairCode = code; return }
-        if let manager { manager.openIncomingLink(url) } else { pending.append(url) }
+        // Choosing Blanc in Share is an explicit request to stay in Blanc.
+        let link = Link(url: url, shared: shared != nil)
+        if let manager { link.open(in: manager) } else { queue.append(link) }
     }
 
     /// The pairing code a link carried, once.
@@ -30,7 +43,7 @@ struct IncomingLinks {
 
     /// Opens what arrived before the manager existed, in arrival order.
     mutating func flush(into manager: TabsManager) {
-        for url in pending { manager.openIncomingLink(url) }
-        pending = []
+        for link in queue { link.open(in: manager) }
+        queue = []
     }
 }

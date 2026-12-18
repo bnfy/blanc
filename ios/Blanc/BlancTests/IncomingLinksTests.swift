@@ -1,9 +1,106 @@
 import XCTest
+import WebKit
 @testable import Blanc
 
 /// Links from other apps (M18 §6): queued until the manager exists, then each
 /// opens in a new, ordinary, current tab.
 final class IncomingLinksTests: XCTestCase {
+    private let wrapper = URL(string: "https://www.elfster.invalid/v1/links/click/?url=https%3A%2F%2Fwww.amazon.invalid%2Fdp%2FEXAMPLE123")!
+    private let product = URL(string: "https://www.amazon.invalid/gp/product/EXAMPLE123?tag=test&item=1%2F2#size")!
+
+    @MainActor func testIncomingRedirectHandsOffTheProductAndRemovesOnlyTheEmptyTab() throws {
+        let manager = makeManager()
+        let previous = manager.activeTabId
+        manager.createTab(quiet: true)
+        let before = manager.tabs.map(\.id)
+        var links = IncomingLinks()
+        links.receive(wrapper, into: nil)
+        links.flush(into: manager)
+        let delegate = try XCTUnwrap(manager.activeTab?.navigationDelegate)
+        var offered: [URL] = []
+        var complete: ((Bool) -> Void)?
+        manager.openUniversalLink = { url, answer in offered.append(url); complete = answer }
+        var decisions: [WKNavigationActionPolicy] = []
+        for url in [wrapper, URL(string: "http://amazon.invalid/gp/product/EXAMPLE123")!, product] {
+            delegate.decideIncomingRedirect(URLRequest(url: url), type: .other) { decisions.append($0) }
+        }
+        XCTAssertEqual(offered, [product])
+        XCTAssertEqual(decisions, [.allow, .allow], "WebKit waits for iOS on the product link")
+        try XCTUnwrap(complete)(true)
+        XCTAssertEqual(decisions, [.allow, .allow, .cancel])
+        XCTAssertEqual(manager.tabs.map(\.id), before)
+        XCTAssertEqual(manager.activeTabId, previous)
+        XCTAssertNil(manager.lastClosed)
+    }
+
+    @MainActor func testNoAssociatedAppContinuesTheOriginalNavigation() throws {
+        let manager = makeManager()
+        manager.openIncomingLink(wrapper)
+        let tab = try XCTUnwrap(manager.activeTab)
+        var offered: [URL] = []
+        manager.openUniversalLink = { url, answer in offered.append(url); answer(false) }
+        var decisions: [WKNavigationActionPolicy] = []
+        for url in [product, product, URL(string: "https://shop.invalid/item")!] {
+            tab.navigationDelegate.decideIncomingRedirect(URLRequest(url: url), type: .other) { decisions.append($0) }
+        }
+        XCTAssertEqual(offered.compactMap(\.host), ["www.amazon.invalid", "shop.invalid"])
+        XCTAssertEqual(decisions, [.allow, .allow, .allow])
+        XCTAssertTrue(manager.activeTab === tab)
+    }
+
+    @MainActor func testExplicitShareAndLaterNavigationsStayInBlanc() throws {
+        let manager = makeManager()
+        manager.openUniversalLink = { _, answer in XCTFail("Unexpected app handoff"); answer(false) }
+        var links = IncomingLinks()
+        links.receive(try XCTUnwrap(SharedLink.shareURL(items: [wrapper], texts: [])), into: nil)
+        func staysInBlanc(_ tab: TabModel) {
+            tab.navigationDelegate.decideIncomingRedirect(URLRequest(url: product), type: .other) {
+                XCTAssertEqual($0, .allow)
+            }
+        }
+        links.flush(into: manager)
+        staysInBlanc(try XCTUnwrap(manager.activeTab))
+        links.receive(wrapper, into: manager)
+        let loaded = try XCTUnwrap(manager.activeTab)
+        loaded.navigationDelegate.committed(nil, url: wrapper, title: "")
+        staysInBlanc(loaded)
+        links.receive(wrapper, into: manager)
+        let background = try XCTUnwrap(manager.activeTab)
+        manager.createTab()
+        staysInBlanc(background)
+        staysInBlanc(try XCTUnwrap(manager.activeTab))
+    }
+
+    @MainActor func testRedirectCannotRemoveAReplacementNavigation() throws {
+        let manager = makeManager()
+        manager.openIncomingLink(wrapper)
+        let tab = try XCTUnwrap(manager.activeTab)
+        var complete: ((Bool) -> Void)?
+        manager.openUniversalLink = { _, answer in complete = answer }
+        tab.navigationDelegate.decideIncomingRedirect(URLRequest(url: product), type: .other) {
+            XCTAssertEqual($0, .cancel)
+        }
+        tab.navigationDelegate.load(URL(string: "https://another.invalid/")!, in: tab.webView)
+        try XCTUnwrap(complete)(true)
+        XCTAssertTrue(manager.activeTab === tab)
+    }
+
+    @MainActor func testOnlyWebRedirectsCanOpenAnApp() throws {
+        let manager = makeManager()
+        manager.openUniversalLink = { _, answer in XCTFail("Unexpected app handoff"); answer(false) }
+        manager.openIncomingLink(wrapper)
+        let delegate = try XCTUnwrap(manager.activeTab?.navigationDelegate)
+        for address in ["example://item", "https://www.elfster.invalid/next", "https://user@shop.test/",
+                        "https://shop.test:8443/", "http://shop.test/"] {
+            let request = URLRequest(url: try XCTUnwrap(URL(string: address)))
+            delegate.decideIncomingRedirect(request, type: .other) { XCTAssertEqual($0, .allow) }
+        }
+        var post = URLRequest(url: product)
+        post.httpMethod = "POST"
+        delegate.decideIncomingRedirect(post, type: .other) { XCTAssertEqual($0, .allow) }
+        delegate.decideIncomingRedirect(URLRequest(url: product), type: .other) { XCTAssertEqual($0, .allow) }
+    }
+
     private func makeManager() -> TabsManager {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("IncomingLinksTests-\(UUID().uuidString)")
         return TabsManager(settingsDirectory: dir, sessionDirectory: dir)
