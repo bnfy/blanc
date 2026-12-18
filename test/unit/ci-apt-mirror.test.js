@@ -83,7 +83,7 @@ test('the apt install helper retries a failed update or install after a pause', 
   assert.match(script, /^set -euo pipefail$/m);
   assert.match(script, /GITHUB_ACTIONS:-\} != true \|\| \$\{RUNNER_OS:-\} != Linux/);
   assert.match(script, /for attempt in 1 2 3; do/);
-  assert.match(script, /if sudo apt-get update && sudo apt-get install -y "\$@"; then exit 0; fi/);
+  assert.match(script, /if sudo timeout [^\n]*apt-get update &&\n\s+sudo timeout [^\n]*apt-get install -y "\$@"; then exit 0; fi/);
   assert.match(script, /sleep 60/);
   assert.doesNotMatch(script, /ci-apt-mirror/, 'the step switches the mirror first, as everywhere else');
 });
@@ -101,4 +101,16 @@ test('every host apt install in the Linux fork checks is retried', () => {
     assert.doesNotMatch(host, /sudo apt-get (?:update|install)/, `install through scripts/ci-apt-install.sh in:\n${step}`);
   }
   assert.ok(checked >= 10, `found only ${checked} host apt steps`);
+});
+
+test('the apt install helper gives each apt-get a time limit, so a stalled mirror is retried', () => {
+  // On December 18, 2026 two hosted x64 runs sat silent in ci-apt-install.sh's
+  // apt-get update for an hour (kernel.org timed out, apt fell back to
+  // archive.ubuntu.com, fetched the release files and stalled): a stall never
+  // fails, so the helper's three tries never ran.
+  const script = read('scripts', 'ci-apt-install.sh');
+  assert.match(script, /sudo timeout --kill-after=30 300 apt-get update/, 'each update try stops after five minutes');
+  assert.match(script, /sudo timeout --kill-after=30 900 apt-get install -y "\$@"/, 'each install try stops after fifteen minutes');
+  assert.match(script, /sudo dpkg --configure -a/, 'an install stopped mid-way is finished before the next try');
+  assert.match(script, /for attempt in 1 2 3; do/);
 });
