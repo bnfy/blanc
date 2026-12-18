@@ -725,3 +725,32 @@ Both stamps offer the same Blancmail subscription. The swallow links to annual b
 | Reserved a name? Use your emailed code to pay $34.99 for the first year. | Qualified by the once-only $15 annual discount in `reserverFirstYearPrice()`. |
 | Try the Mac beta free for 14 days. No credit card required. The free iPhone beta includes a 1 GB mailbox. We’ll give you at least 30 days’ notice before it ends. | Verified in the Mac beta record above and the iPhone beta section of `site/src/pages/mail/terms.astro`. |
 | Polar handles payment, taxes and invoices. Your license key arrives by email. | Verified in the December 16 checkout record above. |
+
+## December 18, 2026 · Vacation Mode
+
+Keep “Feature preview · Mac and iPhone” visible in every state. The Mac beta
+offered on this page, 1.0.14 (bnfy/blanc-mail `d2efea01`), predates Vacation
+Mode (`e2dbebf0`). The preview describes the native design at `79141c62`. It
+makes no availability claim for the downloads or the webmail.
+
+| Preview copy | Evidence and scope in bnfy/blanc-mail |
+| --- | --- |
+| **Vacation Mode** · Put work mail away and keep your boarding pass within reach. | Illustrative scenario. The booking is in a personal account outside the selected work accounts. See `docs/VACATION_MODE.md`. |
+| Before you go. Choose accounts or a whole Space. Set one schedule for Mac and iPhone, with optional automatic replies for Gmail and Blancmail. | Qualified preview. `native/SharedUI/VacationMode.swift` copies current Space members and offers replies. `native/EverythingMailCore/Services/MailVacation.swift` coordinates schedules for supported accounts. Each device must have the account connected. Provider permissions and successful saves are required. |
+| While away. Work mail stays hidden, with no alerts or badges. You can peek on one device. The suitcase closes when you leave the app. | Qualified preview. The selected accounts quiet down for the confirmed interval. Peek is local. See `native/MailMVPTests/MailVacationTests.swift`, `native/iPhoneTests/PhoneVacationTests.swift` and the rollout notes in `docs/VACATION_MODE.md`. |
+| Back home. Before your inbox opens, see what arrived while you were away. Unread conversations from people come first, with the rest below. | Qualified preview. `VacationCatchUp` in `native/SharedUI/VacationMode.swift` groups Inbox conversations. Sender classification is approximate. |
+
+“Explore Vacation Mode”, “See an automatic reply”, “Peek at Work”, “See what you missed”,
+“Close suitcase” and “Close postcard” operate only on the illustration.
+The Menton postcard, return date, automatic reply and work messages are
+fictional examples. The five WebPs come from `docs/mockups/vacation-mode/art/`
+in bnfy/blanc-mail. The sample correspondents and subjects come from
+`docs/mockups/vacation-mode/trip.js`. No account or mail service is contacted.
+
+> Menton, Côte d’Azur · Back Jan 6
+>
+> Automatic reply · Thanks for writing! I’m away from the studio until January 6. I’ll get back to you when I return. · Mira
+>
+> Priya Shah · January print run · Would 500 copies work for the first edition? We can keep the existing paper stock if we confirm this week.
+>
+> While you were away · From people · Priya Shah · January print run · Jenny Park · A new studio in Lisbon · Everything else · Paperline · Order confirmation

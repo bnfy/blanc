@@ -164,6 +164,47 @@ test('the tour selects each real device capture and links to the gated reservati
   } finally { await context.close(); }
 });
 
+test('Vacation Mode previews a reply, a local peek and the return in place', async () => {
+  for (const width of [320, 390, 1440]) {
+    const { page, context, pageErrors } = await openPage('/mail#vacation-mode', width);
+    try {
+      const trip = page.locator('#vacation-mode');
+      const example = trip.locator('#vacation-example');
+      const away = trip.getByRole('radio', { name: 'While away' });
+      assert.ok(await away.isChecked());
+      assert.equal(await trip.getByRole('heading').innerText(), 'Vacation Mode');
+      assert.ok(await trip.getByText('Jan 6').isVisible());
+      assert.ok(await fitsWidth(page));
+      await snapshot(page, 'vacation-' + width);
+      await trip.getByRole('button', { name: 'Peek at Work' }).press('Enter');
+      assert.ok(await example.getByText('January print run', { exact: true }).isVisible());
+      await page.keyboard.press('Escape');
+      assert.ok(await example.getByText('January print run', { exact: true }).isHidden());
+      await away.press('ArrowLeft');
+      await trip.getByRole('button', { name: 'See an automatic reply' }).click();
+      assert.ok(await example.getByText(/until January 6/).isVisible());
+      await trip.getByText('Back home').click();
+      assert.ok(await example.getByText(/until January 6/).isHidden());
+      await trip.getByRole('button', { name: 'See what you missed' }).click();
+      assert.deepEqual(await example.locator('b:visible').allTextContents(), ['From people', 'Everything else']);
+      assert.equal(await trip.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+      await trip.getByRole('button', { name: 'Close postcard' }).click();
+      assert.ok(await trip.getByRole('img', { name: /bundle of mail/ }).isVisible());
+      assert.deepEqual(pageErrors, []);
+    } finally { await context.close(); }
+  }
+});
+
+test('Vacation Mode still changes scenes without scripting', async () => {
+  const { page, context } = await openPage('/mail#vacation-mode', 390, { javaScriptEnabled: false });
+  try {
+    const trip = page.locator('#vacation-mode');
+    await trip.getByText('Before you go').click();
+    assert.ok(await trip.getByText(/Choose accounts or a whole Space/).isVisible());
+    assert.equal(await trip.getByRole('button').count(), 0);
+  } finally { await context.close(); }
+});
+
 test('the closing envelope loads beside the download links or above them on phones', async () => {
   for (const width of [951,390]) {
     const {page,context} = await openPage('/mail#download',width);
