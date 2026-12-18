@@ -3,6 +3,12 @@
 v1.56.0 is the current public release ([notes](v1.56.0.md)). Changes merged
 since then are below as they're recorded.
 
+## Still open from 1.56.1
+
+- **The download button clearing by itself** (#1994) watched in a packaged
+  build on macOS. A desktop smoke checks it with a real download on the Mac
+  Studio and in CI on Linux and Windows.
+
 ## Still open from 1.56
 
 - **Swipe between pages with a real trackpad** (#1638). A desktop test
