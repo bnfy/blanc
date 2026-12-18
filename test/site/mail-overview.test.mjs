@@ -159,6 +159,31 @@ test('the closing envelope loads beside the download links or above them on phon
   }
 });
 
+test('pricing stamps show both rates and link to the matching billing period without scripting', async () => {
+  const { checkoutHrefFor, priceFor, reserverFirstYearPrice } = await import('../../site/src/data/mail-commerce.mjs');
+  for (const width of [320, 390, 768, 901, 1440]) {
+    const {page, context} = await openPage('/mail#pricing', width, {javaScriptEnabled:false});
+    try {
+      const section = page.locator('#pricing');
+      assert.ok(await fitsWidth(page), width + 'px');
+      assert.ok((await section.innerText()).includes(reserverFirstYearPrice()));
+      assert.match(await section.locator('.savings').innerText(), /30%/);
+      const heights = [];
+      for (const [plan, period] of [['annual','year'], ['monthly','month']]) {
+        const link = section.locator('[data-plan="' + plan + '"]');
+        const price = section.locator('#rate-' + plan);
+        assert.equal((await price.innerText()).replace(/\s+/g, ' '), priceFor(plan) + ' per ' + period);
+        assert.equal(await link.getAttribute('href'), process.env.MAIL_LOCAL_PREVIEW ? '#preview-' + plan : checkoutHrefFor(plan));
+        assert.equal(await link.getAttribute('aria-describedby'), 'rate-' + plan);
+        assert.ok(await link.evaluate(el => el.offsetHeight >= 44));
+        heights.push([await price.evaluate(el => el.offsetHeight), await link.evaluate(el => el.offsetHeight)]);
+      }
+      assert.deepEqual(heights[0], heights[1], width + 'px');
+      if (qa) await section.screenshot({ path: qa + '/pricing-' + width + '.png' });
+    } finally { await context.close(); }
+  }
+});
+
 test('pricing, disclosures and sign-off are reachable without scripting', async () => {
   const {page,context} = await openPage('/mail',390,{javaScriptEnabled:false});
   try {

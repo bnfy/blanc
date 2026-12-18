@@ -700,3 +700,16 @@ The link still uses the signed Mac download in `mail-mac-release.json`. The tria
 in `mail-questions.mjs` and the iPhone TestFlight offer remain distinct.
 
 > Try the Mac beta free for 14 days. No credit card required. The iPhone beta includes a free 1 GB mailbox. You’ll get at least 30 days’ notice before the iPhone beta ends.
+
+## December 17, 2026 · Pricing stamps
+
+Both stamps offer the same Blancmail subscription. The swallow links to annual billing and the lighthouse to monthly billing. The links use the existing checkout switch and stay local in development.
+
+| Pricing copy | Evidence and scope |
+| --- | --- |
+| One plan. All of Blancmail. Your own email address on Mac, iPhone and the web. | Verified against the shared Mail and Address benefits in `mail-commerce.mjs` and the hosted address row of the December 17 comparison. |
+| 15 GB of mail storage. 10 aliases to hide your address. 1 custom domain for up to 10 addresses. | Verified paid allowances from the one-plan update and the storage, aliases and domain rows in `mail-compare.json`. |
+| $49.99 per year. $5.99 per month. Save 30% compared with 12 monthly payments. | Verified using regular prices in `mail-commerce.mjs`. Twelve monthly payments total $71.88. The stamp rounds the percentage down. |
+| Reserved a name? Use your emailed code to pay $34.99 for the first year. | Qualified by the once-only $15 annual discount in `reserverFirstYearPrice()`. |
+| Try the Mac beta free for 14 days. No credit card required. The free iPhone beta includes a 1 GB mailbox. We’ll give you at least 30 days’ notice before it ends. | Verified in the Mac beta record above and the iPhone beta section of `site/src/pages/mail/terms.astro`. |
+| Polar handles payment, taxes and invoices. Your license key arrives by email. | Verified in the December 16 checkout record above. |
