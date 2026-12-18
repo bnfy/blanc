@@ -265,6 +265,14 @@
           "windows"
         ],
         "purpose": "release"
+      },
+      {
+        "build": 959,
+        "sourceCommit": "f9162c219fbfdd25b89eb173095624eb079cd250",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "proof"
       }
     ]
   }
