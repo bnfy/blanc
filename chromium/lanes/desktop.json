@@ -144,6 +144,7 @@
     "patches/0143-blanc-page-visual-theme.patch",
     "patches/0144-blanc-island-tab-indicators.patch",
     "patches/0145-blanc-download-started-animation.patch",
-    "patches/0146-blanc-shortcuts-menu.patch"
+    "patches/0146-blanc-shortcuts-menu.patch",
+    "patches/0147-blanc-mac-stable-updates.patch"
   ]
 }

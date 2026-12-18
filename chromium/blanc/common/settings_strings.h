@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 252> kStrings_en = {{
+inline constexpr std::array<String, 256> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -227,6 +227,7 @@ inline constexpr std::array<String, 252> kStrings_en = {{
     {"blancLanguageHint", u"Translations are machine-generated."},
     {"blancLanguageSystem", u"System ({language})"},
     {"blancLanguageRelaunch", u"Relaunch to apply"},
+    {"blancUpdatesCheck", u"Check for Updates…"},
     {"blancVideoDecoding", u"Use hardware video decoding"},
     {"blancVideoDecodingHint", u"If videos flicker, turn this off. Quit and reopen Blanc to apply the change."},
     {"blancProfileImportTitle", u"Bring your data from the released Blanc app"},
@@ -248,6 +249,9 @@ inline constexpr std::array<String, 252> kStrings_en = {{
     {"blancProfileImportNotRead", u"Couldn't be read, so nothing from this profile was imported."},
     {"blancProfileImportLeftBehind", u"Not imported: website sign-ins, the downloads list and a few settings. You'll need to sign in to websites again."},
     {"blancProfileImportSyncFailed", u"Your data is here, but Sync couldn't be set up. Try again to set up Sync."},
+    {"blancUpdatesHint", u"Blanc downloads updates by itself and installs them when you restart."},
+    {"blancUpdatesChecking", u"An update check is in progress."},
+    {"blancUpdatesWithdrawn", u"This version was withdrawn because of a problem. Check for updates to replace it."},
     {"blancMiniLinks", u"Open links from other apps in a mini window"},
     {"blancMiniLinksHint", u"Links that match a rule still go where the rule says."},
     {"blancPlayerSitesTitle", u"Sites that open in Blanc Player"},
@@ -268,7 +272,7 @@ inline constexpr std::array<String, 252> kStrings_en = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 252> kStrings_de = {{
+inline constexpr std::array<String, 256> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -481,6 +485,7 @@ inline constexpr std::array<String, 252> kStrings_de = {{
     {"blancLanguageHint", u"Übersetzungen werden maschinell erstellt."},
     {"blancLanguageSystem", u"System ({language})"},
     {"blancLanguageRelaunch", u"Zum Übernehmen neu starten"},
+    {"blancUpdatesCheck", u"Nach Updates suchen…"},
     {"blancVideoDecoding", u"Hardwarebeschleunigte Videodekodierung verwenden"},
     {"blancVideoDecodingHint", u"Wenn Videos flackern, schalte diese Option aus. Beende Blanc und öffne es erneut, um die Änderung zu übernehmen."},
     {"blancProfileImportTitle", u"Daten aus der veröffentlichten Blanc-App übernehmen"},
@@ -502,6 +507,9 @@ inline constexpr std::array<String, 252> kStrings_de = {{
     {"blancProfileImportNotRead", u"Konnte nicht gelesen werden, daher wurde aus diesem Profil nichts importiert."},
     {"blancProfileImportLeftBehind", u"Nicht importiert: Website-Anmeldungen, die Download-Liste und einige Einstellungen. Du musst dich bei Websites erneut anmelden."},
     {"blancProfileImportSyncFailed", u"Deine Daten sind da, aber Sync konnte nicht eingerichtet werden. Versuche es erneut, um Sync einzurichten."},
+    {"blancUpdatesHint", u"Blanc lädt Updates selbst herunter und installiert sie beim Neustart."},
+    {"blancUpdatesChecking", u"Es wird nach Updates gesucht."},
+    {"blancUpdatesWithdrawn", u"Diese Version wurde wegen eines Problems zurückgezogen. Suche nach Updates, um sie zu ersetzen."},
     {"blancMiniLinks", u"Links aus anderen Apps in einem Mini-Fenster öffnen"},
     {"blancMiniLinksHint", u"Links, die zu einer Regel passen, gehen weiterhin dorthin, wo die Regel sie hinschickt."},
     {"blancPlayerSitesTitle", u"Websites, die in Blanc Player öffnen"},
@@ -522,7 +530,7 @@ inline constexpr std::array<String, 252> kStrings_de = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 252> kStrings_es = {{
+inline constexpr std::array<String, 256> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -735,6 +743,7 @@ inline constexpr std::array<String, 252> kStrings_es = {{
     {"blancLanguageHint", u"Las traducciones se generan automáticamente."},
     {"blancLanguageSystem", u"Sistema ({language})"},
     {"blancLanguageRelaunch", u"Reiniciar para aplicar"},
+    {"blancUpdatesCheck", u"Buscar actualizaciones…"},
     {"blancVideoDecoding", u"Usar decodificación de vídeo por hardware"},
     {"blancVideoDecodingHint", u"Si los vídeos parpadean, desactiva esta opción. Cierra Blanc y vuelve a abrirlo para aplicar el cambio."},
     {"blancProfileImportTitle", u"Traer tus datos de la app Blanc publicada"},
@@ -756,6 +765,9 @@ inline constexpr std::array<String, 252> kStrings_es = {{
     {"blancProfileImportNotRead", u"No se pudo leer, así que no se importó nada de este perfil."},
     {"blancProfileImportLeftBehind", u"No se importaron: los inicios de sesión en sitios web, la lista de descargas y algunos ajustes. Tendrás que volver a iniciar sesión en los sitios web."},
     {"blancProfileImportSyncFailed", u"Tus datos ya están aquí, pero no se pudo configurar Sync. Vuelve a intentarlo para configurar Sync."},
+    {"blancUpdatesHint", u"Blanc descarga las actualizaciones por sí solo y las instala cuando reinicias."},
+    {"blancUpdatesChecking", u"Se están buscando actualizaciones."},
+    {"blancUpdatesWithdrawn", u"Esta versión se retiró por un problema. Busca actualizaciones para reemplazarla."},
     {"blancMiniLinks", u"Abrir los enlaces de otras apps en una miniventana"},
     {"blancMiniLinksHint", u"Los enlaces que coinciden con una regla siguen yendo a donde dice la regla."},
     {"blancPlayerSitesTitle", u"Sitios que se abren en Blanc Player"},
@@ -776,7 +788,7 @@ inline constexpr std::array<String, 252> kStrings_es = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 252> kStrings_fr = {{
+inline constexpr std::array<String, 256> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -989,6 +1001,7 @@ inline constexpr std::array<String, 252> kStrings_fr = {{
     {"blancLanguageHint", u"Les traductions sont générées automatiquement."},
     {"blancLanguageSystem", u"Système ({language})"},
     {"blancLanguageRelaunch", u"Redémarrer pour appliquer"},
+    {"blancUpdatesCheck", u"Rechercher des mises à jour…"},
     {"blancVideoDecoding", u"Utiliser le décodage vidéo matériel"},
     {"blancVideoDecodingHint", u"Si les vidéos scintillent, désactivez cette option. Quittez Blanc et rouvrez-le pour appliquer la modification."},
     {"blancProfileImportTitle", u"Importer vos données depuis l'app Blanc publiée"},
@@ -1010,6 +1023,9 @@ inline constexpr std::array<String, 252> kStrings_fr = {{
     {"blancProfileImportNotRead", u"Lecture impossible : rien n’a été importé de ce profil."},
     {"blancProfileImportLeftBehind", u"Non importés : les connexions aux sites web, la liste des téléchargements et quelques réglages. Vous devrez vous reconnecter aux sites web."},
     {"blancProfileImportSyncFailed", u"Vos données sont là, mais Sync n’a pas pu être configuré. Réessayez pour configurer Sync."},
+    {"blancUpdatesHint", u"Blanc télécharge lui-même les mises à jour et les installe au redémarrage."},
+    {"blancUpdatesChecking", u"Une recherche de mises à jour est en cours."},
+    {"blancUpdatesWithdrawn", u"Cette version a été retirée à cause d’un problème. Recherchez les mises à jour pour la remplacer."},
     {"blancMiniLinks", u"Ouvrir les liens d'autres apps dans une mini-fenêtre"},
     {"blancMiniLinksHint", u"Les liens qui correspondent à une règle vont toujours là où la règle les envoie."},
     {"blancPlayerSitesTitle", u"Sites qui s'ouvrent dans Blanc Player"},
@@ -1030,7 +1046,7 @@ inline constexpr std::array<String, 252> kStrings_fr = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 252> kStrings_it = {{
+inline constexpr std::array<String, 256> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -1243,6 +1259,7 @@ inline constexpr std::array<String, 252> kStrings_it = {{
     {"blancLanguageHint", u"Le traduzioni sono generate automaticamente."},
     {"blancLanguageSystem", u"Sistema ({language})"},
     {"blancLanguageRelaunch", u"Riavvia per applicare"},
+    {"blancUpdatesCheck", u"Controlla aggiornamenti…"},
     {"blancVideoDecoding", u"Usa la decodifica video hardware"},
     {"blancVideoDecodingHint", u"Se i video sfarfallano, disattiva questa opzione. Chiudi e riapri Blanc per applicare la modifica."},
     {"blancProfileImportTitle", u"Porta i tuoi dati dall'app Blanc pubblicata"},
@@ -1264,6 +1281,9 @@ inline constexpr std::array<String, 252> kStrings_it = {{
     {"blancProfileImportNotRead", u"Non è stato possibile leggerlo, quindi da questo profilo non è stato importato nulla."},
     {"blancProfileImportLeftBehind", u"Non importati: gli accessi ai siti web, l’elenco dei download e alcune impostazioni. Dovrai accedere di nuovo ai siti web."},
     {"blancProfileImportSyncFailed", u"I tuoi dati sono qui, ma non è stato possibile configurare Sync. Riprova per configurare Sync."},
+    {"blancUpdatesHint", u"Blanc scarica gli aggiornamenti da solo e li installa al riavvio."},
+    {"blancUpdatesChecking", u"È in corso una ricerca di aggiornamenti."},
+    {"blancUpdatesWithdrawn", u"Questa versione è stata ritirata per un problema. Cerca aggiornamenti per sostituirla."},
     {"blancMiniLinks", u"Apri i link di altre app in una minifinestra"},
     {"blancMiniLinksHint", u"I link che corrispondono a una regola vanno comunque dove dice la regola."},
     {"blancPlayerSitesTitle", u"Siti che si aprono in Blanc Player"},
@@ -1284,7 +1304,7 @@ inline constexpr std::array<String, 252> kStrings_it = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 252> kStrings_pt_BR = {{
+inline constexpr std::array<String, 256> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -1497,6 +1517,7 @@ inline constexpr std::array<String, 252> kStrings_pt_BR = {{
     {"blancLanguageHint", u"As traduções são geradas automaticamente."},
     {"blancLanguageSystem", u"Sistema ({language})"},
     {"blancLanguageRelaunch", u"Reiniciar para aplicar"},
+    {"blancUpdatesCheck", u"Verificar atualizações…"},
     {"blancVideoDecoding", u"Usar decodificação de vídeo por hardware"},
     {"blancVideoDecodingHint", u"Se os vídeos piscarem, desative esta opção. Feche e abra o Blanc novamente para aplicar a alteração."},
     {"blancProfileImportTitle", u"Trazer seus dados do app Blanc lançado"},
@@ -1518,6 +1539,9 @@ inline constexpr std::array<String, 252> kStrings_pt_BR = {{
     {"blancProfileImportNotRead", u"Não foi possível ler, então nada deste perfil foi importado."},
     {"blancProfileImportLeftBehind", u"Não importados: logins em sites, a lista de downloads e algumas configurações. Você precisará entrar nos sites de novo."},
     {"blancProfileImportSyncFailed", u"Seus dados estão aqui, mas não foi possível configurar o Sync. Tente de novo para configurar o Sync."},
+    {"blancUpdatesHint", u"O Blanc baixa as atualizações sozinho e as instala quando você reinicia."},
+    {"blancUpdatesChecking", u"Uma busca por atualizações está em andamento."},
+    {"blancUpdatesWithdrawn", u"Esta versão foi retirada por causa de um problema. Busque atualizações para substituí-la."},
     {"blancMiniLinks", u"Abrir links de outros apps em uma minijanela"},
     {"blancMiniLinksHint", u"Links que correspondem a uma regra continuam indo para onde a regra manda."},
     {"blancPlayerSitesTitle", u"Sites que abrem no Blanc Player"},

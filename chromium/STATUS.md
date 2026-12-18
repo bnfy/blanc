@@ -21,6 +21,20 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-18 — The Mac's stable update channel (G4), code only.** The release
+  channel on the Mac now takes Electron Blanc's identity, embeds the blocker and
+  updates through Sparkle from `blanc.day/updates/mac/arm64.xml`, with a rollout
+  percentage, a withdrawn-build notice in About, a rollback rule and 1.x's
+  Restart Now prompt (`stable_update_policy.h`, `beta_updater.mm`,
+  `branding/release/metadata.py`, `release/stable-channel.mjs`). Before this, a
+  Mac release build would have blocked nothing: it waited for a blocker folder
+  on the command line. Blanc Beta is unchanged. The updater was compiled against
+  the pinned Sparkle and given real feeds; **no app was built or run**, so it
+  gets no runtime credit. Design:
+  `docs/superpowers/specs/2026-12-18-mac-stable-update-channel-design.md`.
+  Patch 0147 (written against 161.0.8219.4) adds no new path and 15 hunks in 6
+  files.
+
 - **2026-12-17 — Liquid Glass on by default again (owner).** After beta.24
   shipped with it off, the owner asked for it back: "this new mac build
   doesn't have liquid glass turned back on". The fixes since beta.23 (glass

@@ -279,6 +279,30 @@
     "it": "I tuoi dati sono qui, ma non è stato possibile configurare Sync. Riprova per configurare Sync.",
     "pt-BR": "Seus dados estão aqui, mas não foi possível configurar o Sync. Tente de novo para configurar o Sync."
   },
+  "settings.updates.hint": {
+    "en": "Blanc downloads updates by itself and installs them when you restart.",
+    "de": "Blanc lädt Updates selbst herunter und installiert sie beim Neustart.",
+    "es": "Blanc descarga las actualizaciones por sí solo y las instala cuando reinicias.",
+    "fr": "Blanc télécharge lui-même les mises à jour et les installe au redémarrage.",
+    "it": "Blanc scarica gli aggiornamenti da solo e li installa al riavvio.",
+    "pt-BR": "O Blanc baixa as atualizações sozinho e as instala quando você reinicia."
+  },
+  "settings.updates.checking": {
+    "en": "An update check is in progress.",
+    "de": "Es wird nach Updates gesucht.",
+    "es": "Se están buscando actualizaciones.",
+    "fr": "Une recherche de mises à jour est en cours.",
+    "it": "È in corso una ricerca di aggiornamenti.",
+    "pt-BR": "Uma busca por atualizações está em andamento."
+  },
+  "settings.updates.withdrawn": {
+    "en": "This version was withdrawn because of a problem. Check for updates to replace it.",
+    "de": "Diese Version wurde wegen eines Problems zurückgezogen. Suche nach Updates, um sie zu ersetzen.",
+    "es": "Esta versión se retiró por un problema. Busca actualizaciones para reemplazarla.",
+    "fr": "Cette version a été retirée à cause d’un problème. Recherchez les mises à jour pour la remplacer.",
+    "it": "Questa versione è stata ritirata per un problema. Cerca aggiornamenti per sostituirla.",
+    "pt-BR": "Esta versão foi retirada por causa de um problema. Busque atualizações para substituí-la."
+  },
   "settings.videoDecoding.label": {
     "en": "Use hardware video decoding",
     "de": "Hardwarebeschleunigte Videodekodierung verwenden",

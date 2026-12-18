@@ -1,0 +1,186 @@
+diff --git a/build/config/chrome_build.gni b/build/config/chrome_build.gni
+--- a/build/config/chrome_build.gni
++++ b/build/config/chrome_build.gni
+@@ -102,6 +102,9 @@ declare_args() {
+   branding_file_path = "//chrome/app/theme/$branding_path_component/BRANDING"
+   if (blanc_beta_channel) {
+     branding_file_path = "//blanc/branding/beta/BRANDING"
++  } else if (blanc_mac_packaged) {
++    # Blanc for macOS takes over Electron Blanc's identity.
++    branding_file_path = "//blanc/branding/release/BRANDING"
+   }
+ }
+ 
+diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
+--- a/chrome/BUILD.gn
++++ b/chrome/BUILD.gn
+@@ -585,7 +585,7 @@ if (is_win) {
+     }
+   }
+ 
+-  if (blanc_beta_channel) {
++  if (blanc_mac_packaged) {
+     assert(!enable_widevine && !bundle_widevine_cdm && !enable_updater)
+     assert(mac_deployment_target == "13.0" && mac_min_system_version == "13.0")
+     _beta_updater_config_path = "$target_gen_dir/blanc_beta_updater.json"
+@@ -593,15 +593,23 @@ if (is_win) {
+                              arch = current_cpu
+                              local_qualification = blanc_beta_local_qualification }
+     write_file(_beta_updater_config_path, _beta_updater_config, "json")
++    _blanc_branding = "release"
++    _blanc_version = blanc_release_version
++    _blanc_build = blanc_release_build
++    if (blanc_beta_channel) {
++      _blanc_branding = "beta"
++      _blanc_version = blanc_beta_version
++      _blanc_build = blanc_beta_build
++    }
+     action("blanc_beta_app_plist") {
+-      script = "//blanc/branding/beta/metadata.py"
++      script = "//blanc/branding/$_blanc_branding/metadata.py"
+       sources = get_target_outputs(":chrome_app_plist")
+       inputs = [ _beta_updater_config_path ]
+       deps = [ ":chrome_app_plist" ]
+       outputs = [ "$target_gen_dir/blanc_beta_app.plist" ]
+       args = [ "--input", rebase_path(sources[0], root_build_dir),
+                "--output", rebase_path(outputs[0], root_build_dir),
+-               "--version", blanc_beta_version, "--build", "$blanc_beta_build",
++               "--version", _blanc_version, "--build", "$_blanc_build",
+                "--config", rebase_path(_beta_updater_config_path, root_build_dir) ]
+     }
+   }
+@@ -610,7 +618,7 @@ if (is_win) {
+     output_name = chrome_product_full_name
+ 
+     info_plist_target = ":chrome_app_plist"
+-    if (blanc_beta_channel) {
++    if (blanc_mac_packaged) {
+       info_plist_target = ":blanc_beta_app_plist"
+     }
+     extra_substitutions = [
+@@ -620,7 +628,7 @@ if (is_win) {
+       "CHROMIUM_CREATOR=$chrome_mac_creator_code",
+     ]
+ 
+-    if (blanc_beta_channel) {
++    if (blanc_mac_packaged) {
+       public_deps = [ "//blanc:sparkle_bundle" ]
+     }
+ 
+@@ -876,7 +884,7 @@ if (is_win) {
+ 
+   compile_entitlements("entitlements") {
+     entitlements_templates = [ "app/app-entitlements.plist" ]
+-    if (blanc_beta_channel) {
++    if (blanc_mac_packaged) {
+       entitlements_templates += [ "//blanc/branding/beta/app-entitlements.plist" ]
+     }
+     if (is_chrome_branded && include_branded_entitlements) {
+diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
+--- a/chrome/browser/app_controller_mac.mm
++++ b/chrome/browser/app_controller_mac.mm
+@@ -4,7 +4,7 @@
+ 
+ #import "chrome/browser/app_controller_mac.h"
+ #include "blanc/buildflags.h"
+-#if BUILDFLAG(BLANC_BETA_CHANNEL)
++#if BUILDFLAG(BLANC_MAC_PACKAGED)
+ #import "blanc/browser/mac/beta_updater.h"
+ #endif
+ 
+@@ -780,7 +780,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+   // `activationPolicy` for `NSRunningApplication.currentApplication` we can
+   // recreate `_keepAlive` if and when the activation policy changes.
+   std::unique_ptr<ScopedKeepAlive> _keepAlive;
+-#if BUILDFLAG(BLANC_BETA_CHANNEL)
++#if BUILDFLAG(BLANC_MAC_PACKAGED)
+   BlancBetaUpdater* __strong _blancBetaUpdater;
+ #endif
+ 
+@@ -1093,7 +1093,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+ // HandleAppExitingForPlatform(), not from within AppKit!) At this point,
+ // termination will happen, so tear everything down.
+ - (void)applicationWillTerminate:(NSNotification*)aNotification {
+-#if BUILDFLAG(BLANC_BETA_CHANNEL)
++#if BUILDFLAG(BLANC_MAC_PACKAGED)
+   [_blancBetaUpdater applicationWillTerminate];
+ #endif
+   // There better be no browser windows left at this point.
+@@ -1392,7 +1392,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+   [self registerServicesMenuTypesTo:[notify object]];
+ 
+   _startupComplete = YES;
+-#if BUILDFLAG(BLANC_BETA_CHANNEL)
++#if BUILDFLAG(BLANC_MAC_PACKAGED)
+   if (!_blancBetaUpdater) {
+     _blancBetaUpdater = [[BlancBetaUpdater alloc] init];
+     [_blancBetaUpdater start];
+diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
+--- a/chrome/browser/resources/settings/about_page/about_page.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
+@@ -25,6 +25,19 @@ export function getHtml(this: SettingsAboutPageElement) {
+       <cr-button id="blancBetaUpdate" ?disabled="${!this.betaUpdateState_?.canCheck}"
+           @click="${this.onBlancCheckForUpdatesClick_}">Check for Updates…</cr-button>
+     </div>` : ''}
++  ${this.stableBuild_ ? html`
++    <div class="cr-row two-line first">
++      <div class="flex cr-padded-text">
++        <div>Blanc ${this.betaUpdateState_?.version || ''}</div>
++        <div class="secondary">$i18n{blancUpdatesHint}</div>
++        <div id="blancUpdateStatus" role="status">
++          ${this.betaUpdateState_?.withdrawn ? html`$i18n{blancUpdatesWithdrawn}` :
++            this.betaUpdateState_?.inProgress ? html`$i18n{blancUpdatesChecking}` : ''}
++        </div>
++      </div>
++      <cr-button id="blancUpdate" ?disabled="${!this.betaUpdateState_?.canCheck}"
++          @click="${this.onBlancCheckForUpdatesClick_}">$i18n{blancUpdatesCheck}</cr-button>
++    </div>` : ''}
+   ${!this.settingsRefresh2026Enabled_ ? html`
+     <div class="cr-row two-line first">
+       ${this.blancWordmark_ ? html`
+diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
+--- a/chrome/browser/resources/settings/about_page/about_page.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.ts
+@@ -167,6 +167,8 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+ 
+   private betaUpdaterTimer_: number|null = null;
+   protected readonly betaBuild_ = loadTimeData.getBoolean('blancBetaUpdater');
++  // Blanc for macOS: the same updater, in its own words.
++  protected readonly stableBuild_ = loadTimeData.getBoolean('blancStableUpdater');
+   // Blanc: the Windows beta's updates are Chromium's own updater (W3). The page
+   // shows its status, and Check for Updates… runs its check again.
+   protected readonly windowsUpdater_ = loadTimeData.getBoolean('blancWindowsUpdater');
+@@ -180,9 +182,9 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+     this.aboutBrowserProxy_.refreshUpdateStatus();
+   }
+   protected accessor betaUpdateState_: {available: boolean, canCheck: boolean,
+-    inProgress: boolean, version: string}|null = null;
++    inProgress: boolean, version: string, withdrawn: boolean}|null = null;
+   private async refreshBetaUpdater_() {
+-    if (this.betaBuild_) this.betaUpdateState_ = await sendWithPromise('blancBetaUpdaterState');
++    if (this.betaBuild_ || this.stableBuild_) this.betaUpdateState_ = await sendWithPromise('blancBetaUpdaterState');
+   }
+   protected async onBlancCheckForUpdatesClick_() {
+     if (!this.betaUpdateState_?.canCheck) return;
+@@ -217,7 +219,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+     void this.loadBlancTrust_();
+     void this.loadBlancWordmark_();
+     void this.refreshBetaUpdater_().catch(() => { this.betaUpdateState_ = null; });
+-    if (this.betaBuild_ && this.betaUpdaterTimer_ === null) {
++    if ((this.betaBuild_ || this.stableBuild_) && this.betaUpdaterTimer_ === null) {
+       this.betaUpdaterTimer_ = window.setInterval(() => {
+         void this.refreshBetaUpdater_().catch(() => { this.betaUpdateState_ = null; });
+       }, 2000);
+diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+--- a/chrome/browser/ui/webui/settings/settings_ui.cc
++++ b/chrome/browser/ui/webui/settings/settings_ui.cc
+@@ -275,7 +275,8 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+   // Blanc desktop Sync (S4a): English fallback through the same loadTimeData
+   // mechanism as the other Blanc Settings controls. Shipping keys and new
+   // consent copy are recorded in CODEX-NOTES-s4a-sync-ui.md.
+-  html_source->AddBoolean("blancBetaUpdater", blanc_prototype::IsBetaBuild() && BUILDFLAG(IS_MAC));
++  html_source->AddBoolean("blancBetaUpdater", blanc_prototype::IsPackagedMacBuild() && blanc_prototype::IsBetaBuild());
++  html_source->AddBoolean("blancStableUpdater", blanc_prototype::IsPackagedMacBuild() && !blanc_prototype::IsBetaBuild());
+   // Blanc: the Windows beta updates through Chromium's own updater (W3), whose
+   // status About shows. The Electron importer's row shows on the Mac, and on
+   // Windows and Linux everywhere but the betas, whose import there has not

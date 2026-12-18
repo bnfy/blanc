@@ -216,7 +216,7 @@ base::DictValue TrustReceiptFacts(Profile* profile) {
           .Set("chromium", std::string(version_info::GetVersionNumber()))
           .Set("platform", kPlatformName)
           .Set("architecture", base::SysInfo::OperatingSystemArchitecture())
-          .Set("packaged", IsBetaBuild()))
+          .Set("packaged", IsBetaBuild() || IsPackagedMacBuild()))
       .Set("blocker", base::DictValue().Set("combinedSha256", kBlancBlockerBundleSha256))
       .Set("choices", base::DictValue()
           .Set("usageMeasurement", g_browser_process->local_state()->GetBoolean(kUsagePingPref))

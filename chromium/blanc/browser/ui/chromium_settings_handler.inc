@@ -138,7 +138,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     ResolveJavascriptCallback(args[0], base::Value(prefs->GetBoolean(kMiniLinksPref)));
   }
 #if BUILDFLAG(IS_MAC)
-#if BUILDFLAG(BLANC_BETA_CHANNEL)
+#if BUILDFLAG(BLANC_MAC_PACKAGED)
   void HandleBetaUpdate(const base::ListValue& args) {
     if (!Begin(args, 0) || !web_ui()->GetRenderFrameHost()->GetLastCommittedURL().SchemeIs(content::kChromeUIScheme)) return;
     const bool started = blanc::beta::CheckForUpdates();
@@ -149,7 +149,8 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     const auto state = blanc::beta::GetUpdaterState();
     ResolveJavascriptCallback(args[0], base::Value(base::DictValue()
         .Set("available", state.available).Set("canCheck", state.can_check)
-        .Set("inProgress", state.in_progress).Set("version", state.version)));
+        .Set("inProgress", state.in_progress).Set("version", state.version)
+        .Set("withdrawn", state.withdrawn)));
   }
 #endif
 #endif
@@ -638,7 +639,7 @@ void ChromiumSettingsHandler::RegisterMessages() {
     web_ui()->RegisterMessageCallback(name, base::BindRepeating(method, base::Unretained(this)));
   };
 #if BUILDFLAG(IS_MAC)
-#if BUILDFLAG(BLANC_BETA_CHANNEL)
+#if BUILDFLAG(BLANC_MAC_PACKAGED)
   bind("blancBetaCheckForUpdates", &ChromiumSettingsHandler::HandleBetaUpdate);
   bind("blancBetaUpdaterState", &ChromiumSettingsHandler::HandleBetaUpdateState);
 #endif

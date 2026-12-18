@@ -10,7 +10,7 @@
 #if !BUILDFLAG(IS_ANDROID)
 #include "chrome/browser/profiles/nuke_profile_directory_utils.h"
 #endif
-#if BUILDFLAG(BLANC_BETA_CHANNEL) && BUILDFLAG(IS_MAC)
+#if BUILDFLAG(BLANC_MAC_PACKAGED)
 #include "base/apple/bundle_locations.h"
 #endif
 #if BUILDFLAG(IS_LINUX) || (BUILDFLAG(BLANC_BETA_CHANNEL) && BUILDFLAG(IS_WIN))
@@ -150,7 +150,7 @@ std::string ReadBundle() {
 #if BUILDFLAG(IS_LINUX)
     if (!base::PathService::Get(base::DIR_EXE, &path)) return std::string();
     path = path.AppendASCII("blanc_blocker").AppendASCII("engine.js");
-#elif BUILDFLAG(BLANC_BETA_CHANNEL)
+#elif BUILDFLAG(BLANC_BETA_CHANNEL) || BUILDFLAG(BLANC_MAC_PACKAGED)
 #if BUILDFLAG(IS_MAC)
     // Embedded by //blanc:beta_blocker_engine; this runs in the browser process.
     path = base::apple::OuterBundlePath().Append("Contents").Append("Resources")

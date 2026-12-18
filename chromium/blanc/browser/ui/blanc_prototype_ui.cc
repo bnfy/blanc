@@ -50,7 +50,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "ui/views/paint_info.h"
 #endif
 #if BUILDFLAG(IS_MAC)
-#if BUILDFLAG(BLANC_BETA_CHANNEL)
+#if BUILDFLAG(BLANC_MAC_PACKAGED)
 #include "blanc/browser/mac/beta_updater.h"
 #endif
 #endif
@@ -12315,7 +12315,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       static bool replaced = false;
       const std::string& icon = args[0].GetString();
       const bool dark = args[1].GetBool();
-#if BUILDFLAG(BLANC_BETA_CHANNEL)
+#if BUILDFLAG(BLANC_MAC_PACKAGED)
       const char* stack = icon == "sunrise" ? "Icon"
           : icon == "sunrise-dark" ? "SunriseDark"
           : icon == "sunrise-gold" ? "BlancDK"
@@ -16332,6 +16332,7 @@ base::OnceClosure ShowSessionRecovery() {
 // The Island's assets are compiled in, so it never depends on a disk folder.
 bool IsEnabled() { return true; }
 bool IsBetaBuild() { return BUILDFLAG(BLANC_BETA_CHANNEL); }
+bool IsPackagedMacBuild() { return BUILDFLAG(BLANC_MAC_PACKAGED); }
 
 // The typed Island interface. Groups still on the untyped dispatcher refuse to
 // bind (BrowserApiFactoryBase); migrated groups bind their handler here.
@@ -16796,9 +16797,9 @@ void ShowShortcutsFromMenu() {
 
 void CheckForUpdatesFromMenu() {
 #if BUILDFLAG(IS_MAC)
-  // Blanc Beta: Sparkle checks and shows its own window. No updater (a
-  // preview build): About, which carries the version.
-#if BUILDFLAG(BLANC_BETA_CHANNEL)
+  // Blanc and Blanc Beta: Sparkle checks and shows its own window. No updater
+  // (a preview build): About, which carries the version.
+#if BUILDFLAG(BLANC_MAC_PACKAGED)
   if (blanc::beta::GetUpdaterState().available && blanc::beta::CheckForUpdates()) return;
 #endif
   if (auto* browser = GetLastActiveBrowserWindowInterfaceWithAnyProfile()) chrome::ShowAboutChrome(browser);

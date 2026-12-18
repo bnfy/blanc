@@ -176,6 +176,8 @@ void OpenLinkInGlance(content::WebContents* source, const GURL& url);
 base::OnceClosure ShowSessionRecovery();
 bool IsEnabled();
 bool IsBetaBuild();
+// Blanc or Blanc Beta as a finished Mac app, which updates through Sparkle.
+bool IsPackagedMacBuild();
 bool IsIslandWindow(const BrowserWindowInterface* browser);
 // The never-shown window a profile's set-aside Space pages live in (F41).
 bool IsHoldWindow(BrowserWindowInterface* browser);
