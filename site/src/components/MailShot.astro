@@ -1,4 +1,6 @@
 ---
+import { mailImage } from '../lib/mail-image.mjs';
+
 // Real Blancmail screenshots from preview builds running with sample mail.
 // One caption labels the screenshots together per docs/marketing-claims.md.
 // Each screenshot has a smaller copy from site/scripts/build-display-images.mjs.
@@ -40,22 +42,26 @@ const { shots, variant = 'stage' } = Astro.props;
             <span>{pending}</span>
           </div>
         ) : name === 'shelf' ? (
-          <img src="/mail/stories/shelf.webp" width={width} height={height} alt={alt} decoding="async" />
+          <img src={mailImage('mail/stories/shelf.webp')} width={width} height={height} alt={alt} decoding="async" />
         ) : (
-          [[name, alt], ...(nextName ? [[nextName, nextAlt]] : [])].map(([file, text], index) => (
-            <img
-              class={index === 1 ? 'mail-shot-next' : undefined}
-              src={`/mail/screens/${file}.webp`}
-              srcset={`/mail/screens/${file}-${displayWidth}.webp ${displayWidth}w, /mail/screens/${file}.webp ${width}w`}
-              sizes={sizes}
-              alt={text}
-              width={width}
-              height={height}
-              loading={priority ? 'eager' : 'lazy'}
-              fetchpriority={priority && index === 0 ? 'high' : undefined}
-              decoding="async"
-            />
-          ))
+          [[name, alt], ...(nextName ? [[nextName, nextAlt]] : [])].map(([file, text], index) => {
+            const src = mailImage(`mail/screens/${file}.webp`);
+            const small = mailImage(`mail/screens/${file}-${displayWidth}.webp`);
+            return (
+              <img
+                class={index === 1 ? 'mail-shot-next' : undefined}
+                src={src}
+                srcset={`${small} ${displayWidth}w, ${src} ${width}w`}
+                sizes={sizes}
+                alt={text}
+                width={width}
+                height={height}
+                loading={priority ? 'eager' : 'lazy'}
+                fetchpriority={priority && index === 0 ? 'high' : undefined}
+                decoding="async"
+              />
+            );
+          })
         )}
       </div>
     ))}
