@@ -1,10 +1,10 @@
-# Blanc for iPhone: App Store listing (draft)
+# Blanc for iPhone and iPad · App Store listing
 
-**Status:** draft for the owner's sign-off (M18 design §10, plan Task 17).
-The fields below are a draft; the screenshots and app preview are the set
-made for version 1.0 (see Screenshots), uploaded only with the owner's yes.
+The [1.2.1 screenshot sets](#screenshots) are the approved artwork for the
+default English (U.S.) product page. The listing copy and historical
+capture instructions below document earlier releases.
 
-**Release boundary.** Blanc for iPhone 1.0 isn't built yet. Every claim below
+**Original 1.0 release boundary.** Every claim below
 is checked against TestFlight build **0.1.0 (202610292048)**, uploaded from
 `38d17cc61`, unless it says otherwise. Claims marked **1.0 only** come from M18
 work merged after that build (or still in review) and must be checked again
@@ -133,6 +133,33 @@ comparison with another browser.
 
 ## Screenshots
 
+### Version 1.2.1
+
+Use these 34 PNGs in numeric order within each folder. The two Duo folders
+share a single App Store Connect set. Place the open display first, as in
+1.2. Keep the existing preview video and custom product pages.
+
+| Display | Folder | Pixels | Images |
+| --- | --- | --- | --- |
+| iPhone 6.9″ | [6.9](app-store/6.9/) | 1320 × 2868 | 8 |
+| iPhone 6.3″ | [6.3](app-store/6.3/) | 1206 × 2622 | 8 |
+| iPad 13″ | [ipad-13](app-store/ipad-13/) | 2752 × 2064 | 8 |
+| iPhone Duo open | [duo-open](app-store/duo-open/) | 2853 × 2007 | 5 |
+| iPhone Duo closed | [duo-closed](app-store/duo-closed/) | 1398 × 2034 | 5 |
+
+The artwork uses Champagne and warm ink for the text and background,
+with gold and orange striped suns. The headlines and captions have a
+14.70:1 contrast ratio. The simulator captures use the iOS app at
+`b24f929ad`, sample tabs and Spaces, a simulated paired Mac, and custom
+pear wallpapers. The phone sizes share captures. The iPad and both Duo
+displays have separate captures.
+
+The checked-in PNGs are the approved exports. The older canvas and
+`ios:app-store-screenshots` commands below reproduce the previous designs
+and can overwrite these files. Keep their output separate from this set.
+
+### Earlier iPhone screenshots
+
 Six screenshots, designed on the Claude Design canvas **Blanc for iPhone App
 Store Screenshots** (<https://claude.ai/artifact/Axk4cZzuRm1ywRbrnxUbhk>,
 private) in direction C, "dawn to day", which the owner chose on November 2,
@@ -220,6 +247,8 @@ thumbnail.
 
 ## iPhone Duo screenshots
 
+See [version 1.2.1](#screenshots) for the current set. Earlier versions follow.
+
 Apple's `APP_IPHONE_DUO` set holds both Duo displays, ten shots at most:
 five unfolded (inner display, landscape, 2853 × 2007: the Start Page,
 Spaces, slash commands, the tab grid, private tabs) and five folded (outer
@@ -241,6 +270,8 @@ The App Store header and search-results art (`blanc-app-store-header-5244x2950.p
 was removed from the listing on November 3, 2026, at the owner's request.
 
 ## iPad screenshots
+
+See [version 1.2.1](#screenshots) for the current set. Earlier versions follow.
 
 Seven 13" iPad screenshots (Apple's `APP_IPAD_PRO_3GEN_129` set, landscape
 2752 × 2064), for the first App Store version that supports iPad. App Store
