@@ -35,10 +35,11 @@ hardware stays pending.
   nobody decided about. **Built and checked on the Mac
   the same day:** BlancPrototype `macos-89c31c838b2efe0f` passes all six import
   checks, 40 of 40 (sign-ins 4, import 11, Settings 7, Start Page 3, Sync 6,
-  first launch 9), with the new `tests/native-profile-import-sign-ins.mjs`. The
-  new files compile for syntax with the Windows and Linux flags on the build
-  server; neither platform was built or run. The build found three faults, all
-  fixed: Chromium 161 starts a profile with an SQLite `LocalStorage` file that
+  first launch 9), with the new `tests/native-profile-import-sign-ins.mjs`. BlancWinPrototype
+  and BlancLinuxPrototype (x64) also build on the server through the guard, with
+  the nights' flags; neither was run. The builds found five faults, all fixed:
+  the Linux target lacked D-Bus, a new generated flag would have stopped the
+  Windows and Linux nights (`blanc/common/mac_packaged.h` derives it instead), Chromium 161 starts a profile with an SQLite `LocalStorage` file that
   can hide 1.x's LevelDB folder, sign-ins refused by the keychain were marked
   done and never tried again, and patch 0147's About page broke Chromium's
   template lint. The full acceptance suite was not run on this build. What moves and what

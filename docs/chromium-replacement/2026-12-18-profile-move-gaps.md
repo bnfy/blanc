@@ -9,9 +9,9 @@ is a requirement for 2.0 (readiness gate G5).
 **State: works in a Mac test build, with invented data.** On December 18 the
 import checks passed, 40 of 40 in six files, on BlancPrototype
 `macos-89c31c838b2efe0f` (Chromium 161.0.8219.4, Mac Studio; results in
-`evidence/foundation/profile-import-all-20261218` there). The new code also
-compiles with the Windows and Linux flags (syntax only). It has not run on Windows
-or Linux, in a release build, or on a real person's data.
+`evidence/foundation/profile-import-all-20261218` there). The Windows
+and Linux (x64) test apps build with it, but it has not run on Windows or Linux,
+in a release build, or on a real person's data.
 
 ## Moves, for every profile
 
@@ -97,7 +97,7 @@ a new 1.x setting is caught when `main` is next merged here.
 
 ## Still to prove
 
-1. Windows and Linux builds, with the import checks run on them. The checks
+1. The import checks on Windows and Linux. The checks
    don't cover downloads, zoom, link rules or gestures on screen, only their
    counts and stored values. The test restarts the browser itself, so the automatic
    restart on a first launch has not been seen either.
