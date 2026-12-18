@@ -1,15 +1,15 @@
 ---
 // /mail/compare: Blancmail next to Proton Mail, Gmail, Apple Mail & iCloud+,
 // Mimestream, Spark, HEY and Superhuman. Every row comes from
-// site/src/data/mail-compare.json, backed by first-party sources read on
-// December 8, 2026 and recorded in docs/website-mail-compare-claims-2026-12-08.json.
+// site/src/data/mail-compare.json. Review dates and the source register
+// live in docs/website-mail-compare-claims-2026-12-08.json.
+import Answer from '../../components/MailComparisonAnswer.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MailBar from '../../components/MailBar.astro';
 import data from '../../data/mail-compare.json';
-import MailAccess from '../../components/MailAccess.astro';
+import MailSignoff from '../../components/MailSignoff.astro';
 import {
   competitorColumns,
-  displayUrl,
   formatIsoDate,
   sourcesForColumn,
 } from '../../lib/mail-compare.mjs';
@@ -20,6 +20,17 @@ import '../../styles/mail-compare.css';
 const columns = data.columns;
 const competitors = competitorColumns(data);
 const rows = new Map(data.rows.map((row) => [row.id, row]));
+const initial = competitors.find(({id}) => id === 'proton')!;
+const topicArt: Record<string, { label: string; stamp: string }> = {
+  basics: { label: 'Basics', stamp: 'swallow' },
+  privacy: { label: 'Privacy', stamp: 'lighthouse' },
+  addresses: { label: 'Addresses', stamp: 'poppy' },
+  workflow: { label: 'Daily use', stamp: 'pear' },
+};
+const topics = data.groups.map(({id,rows:keys}) => ({
+  id, ...topicArt[id], rows: keys.filter(key => key !== 'kind').map(key => rows.get(key)!),
+}));
+const fields = topics.flatMap(({id,rows}) => rows.map(row => ({...row,topic:id})));
 const checkedDate = formatIsoDate(data.checked);
 const checkedBlancDate = formatIsoDate(data.checkedBlancmail);
 ---
@@ -34,175 +45,185 @@ const checkedBlancDate = formatIsoDate(data.checkedBlancmail);
 </script>
   <MailBar />
   <main id="main-content" class="mail-compare mail-type">
-    <section class="mc-hero" aria-labelledby="mc-title">
+    <section class="mc-hero" id="chart-title" aria-labelledby="mc-title">
+      <div class="mc-paper" aria-hidden="true"></div>
       <div class="mc-inner">
-        <h1 id="mc-title">How Blancmail compares.</h1>
-        <p class="mc-lead">Compare prices, privacy and everyday features across eight email apps and services.</p>
-        <nav class="mc-quick" aria-label="Compare Blancmail with">
-          {competitors.map(({id,name}) => <a href={`?vs=${id}#chart-title`}>{name}</a>)}
-        </nav>
+        <div class="mc-pair" data-mc-pair data-peer={initial.id}>
+          <h1 id="mc-title">
+            <span class="mc-fallback">How Blancmail compares.</span>
+            <span class="mc-versus">Blancmail <span class="mc-vs">vs.</span></span>
+            <span class="mc-picker">
+              <button type="button" class="mc-choose" data-peer-select aria-haspopup="listbox" aria-controls="mc-peers" aria-expanded="false">
+                <span data-peer-name>{initial.name}</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6" /></svg>
+              </button>
+              <span id="mc-peers" role="listbox" aria-label="Compare Blancmail with" hidden>
+                {competitors.map(({id,name}) => (
+                  <button type="button" role="option" data-peer-option={id} aria-selected={id===initial.id?'true':'false'} tabindex="-1">
+                    {name}
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-9" /></svg>
+                  </button>
+                ))}
+              </span>
+            </span>
+          </h1>
+          <p class="mc-lead" aria-live="polite">
+            {competitors.map(({id,intro}) => <span data-service={id} hidden={id!==initial.id}>{intro}</span>)}
+          </p>
+        </div>
+        <div class="mc-topics" role="group" aria-label="Comparison topics">
+          {topics.map(({id,label,stamp},index) => (
+            <button type="button" data-topic={id} aria-pressed={index===0?'true':'false'} aria-controls="mc-facts">
+              <span class="mc-stamp">
+                <img class="mc-print" src={`/mail/postage/${stamp}-small.webp`} alt="" width="380" height="475" />
+                <img class="mc-cancel" src="/mail/postage/postmark-small.webp" alt="" width="380" height="190" />
+              </span>
+              <span class="mc-topic-name">{label}</span>
+            </button>
+          ))}
+        </div>
+        <noscript><p>Open the full comparison below to see all eight apps and services.</p></noscript>
       </div>
     </section>
 
-    <section class="mc-chart-section" aria-labelledby="chart-title">
-      <div class="mc-inner">
-        <div class="mc-chart-head">
-          <div>
-            <h2 id="chart-title">Side by side</h2>
-            <p class="mc-checked">Blancmail checked {checkedBlancDate}. Other services checked {checkedDate}.</p>
-            <p class="mc-hint" data-mc-hint hidden>
-              Click any column heading to compare it head-to-head with Blancmail.
-            </p>
-          </div>
-          <div class="mc-controls" data-mc-controls hidden>
-            <div class="mc-filter-group" data-mc-filter-group role="group" aria-label="Filter by category">
-              {data.filters.map((filter, index) => (
-                <button
-                  type="button"
-                  class="mc-filter-btn"
-                  data-mc-filter={filter.id}
-                  aria-pressed={index === 0 ? 'true' : 'false'}
-                >
-                  {filter.label}
+    <div class="mc-inner mc-summary" id="mc-facts">
+      <table class="mc-glance" aria-label="At a glance">
+        <thead>
+          <tr>
+            <td><button type="button" class="mc-expand" aria-pressed="false" data-expand aria-controls="mc-facts">Show details</button></td>
+            <th scope="col" class="mc-blanc"><img src="/lockup/sunrise-mark-256.webp" width="36" height="36" alt="" />Blancmail</th>
+            <th scope="col" data-peer-name>{initial.name}</th>
+          </tr>
+        </thead>
+        {topics.map(({id,rows:topicRows},index) => (
+          <tbody data-facts={id} hidden={index!==0}>
+            {topicRows.map((row) => (
+              <tr>
+                <th scope="row">{row.shortLabel}</th>
+                {columns.map((column) => {
+                  const cell = row.cells[column.id];
+                  return <td data-service={column.id} hidden={column.id!=='blancmail' && column.id!==initial.id}>
+                    <span class:list={[cell.short && "mc-short"]}>{cell.short ?? cell.text}</span>
+                    {cell.short && <span class="mc-long"><Answer cell={cell} /></span>}
+                  </td>
+                })}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+      <p class="mc-trial" data-facts="basics">Try the Mac beta free for 14 days. The iPhone beta is free on TestFlight.</p>
+      <p class="mc-reviewed">Checked {checkedDate}. Prices are regular US rates for one person.</p>
+      <button type="button" class="mc-expand mc-expand-phone" data-expand aria-pressed="false" aria-controls="mc-facts">Show details</button>
+    </div>
+
+    <div class="mc-more">
+      <details class="mc-fold" id="full-comparison">
+        <summary>Full comparison</summary>
+        <div class="mc-chart-section">
+          <div class="mc-toolbar">
+            <div class="mc-sections" role="group" aria-label="Full comparison topics">
+              {topics.map(({id,label,stamp},index) => (
+                <button type="button" data-section={id} aria-pressed={index===0?'true':'false'} aria-controls="mc-chart">
+                  <img src={`/mail/postage/${stamp}-small.webp`} alt="" width="30" height="38" loading="lazy" />
+                  {label}
                 </button>
               ))}
-              <span class="mc-filter-indicator" data-mc-indicator aria-hidden="true"></span>
             </div>
-            <button type="button" class="mc-vs-reset" data-mc-reset hidden>Show all 8</button>
+            <div class="mc-filter" role="group" aria-label="Filter products">
+              {data.filters.map(({id,label}) => (
+                <button type="button" data-category={id} aria-pressed={id==='all'?'true':'false'} aria-controls="mc-chart">{label}</button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        <div class="mc-scroller" role="region" tabindex="0" aria-label="Blancmail comparison chart, scrolls sideways on small screens">
-          <table class="mc-table" data-mc-table>
-            <caption class="sr-only">
-              Blancmail compared with Proton Mail, Gmail, Apple Mail &amp; iCloud+, Mimestream, Spark, HEY and Superhuman
-            </caption>
+          <table class="mc-chart" id="mc-chart" aria-label="Compare email apps and services">
             <thead>
               <tr>
-                <th scope="col" class="mc-corner"><span class="mc-corner-label">Question</span></th>
-                {columns.map((column) => (
-                  <th
-                    scope="col"
-                    data-col={column.id}
-                    data-categories={column.categories.join(',')}
-                    class={column.id === 'blancmail' ? 'mc-lane' : undefined}
-                  >
-                    {column.id === 'blancmail' ? (
-                      <div class="mc-col-head">
-                        <span class="mc-col-name">{column.name}</span>
-                        <span class="mc-col-role">{column.role}</span>
-                      </div>
-                    ) : (
-                      <button type="button" class="mc-col-focus" data-mc-col-btn={column.id} aria-pressed="false">
-                        <span class="mc-col-name">{column.name}</span>
-                        <span class="mc-col-role">{column.role}</span>
-                      </button>
-                    )}
-                  </th>
-                ))}
+                <th scope="col">Product</th>
+                {fields.map(({topic,shortLabel}) => <th scope="col" data-field={topic}>{shortLabel}</th>)}
               </tr>
             </thead>
-            {data.groups.map((group) => (
-              <tbody>
-                <tr class="mc-group">
-                  <th scope="rowgroup" colspan={columns.length + 1}>{group.label}</th>
+            {columns.map(({id,name,categories}) => (
+              <tbody data-product={id} data-categories={categories.join(',')}>
+                <tr class="mc-product">
+                  <th scope="row">
+                    <button type="button" aria-controls={`answers-${id}`} aria-expanded="false" data-reveal>
+                      {id==='blancmail' && <img src="/lockup/sunrise-mark-256.webp" alt="" width="24" height="24" />}
+                      {name}
+                      <span class="mc-plus" aria-hidden="true"></span>
+                    </button>
+                    <noscript>{name}</noscript>
+                  </th>
+                  {fields.map(({topic,shortLabel,cells}) => (
+                    <td data-field={topic} data-label={shortLabel}>{cells[id].short ?? cells[id].text}</td>
+                  ))}
                 </tr>
-                {group.rows.map((rowId) => {
-                  const row = rows.get(rowId);
-                  return (
-                    <tr data-row={row.id}>
-                      <th scope="row">{row.label}</th>
-                      {columns.map((column) => {
-                        const cell = row.cells[column.id];
-                        return (
-                          <td
-                            data-col={column.id}
-                            data-categories={column.categories.join(',')}
-                            class={column.id === 'blancmail' ? 'mc-lane' : undefined}
-                          >
-                            {cell.text === data.notStated ? (
-                              <span class="mc-absent">{cell.text}</span>
-                            ) : (
-                              cell.text
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
+                <tr class="mc-expanded" id={`answers-${id}`}>
+                  <td colspan="4">
+                    <p><Answer cell={rows.get('kind')!.cells[id]} /></p>
+                    <dl>
+                      {fields.map(({topic,label,cells}) => (
+                        <div data-field={topic}><dt>{label}</dt><dd><Answer cell={cells[id]} /></dd></div>
+                      ))}
+                    </dl>
+                    {id!=='blancmail' && <a href={`?vs=${id}#chart-title`}>Compare {name} with Blancmail <span aria-hidden="true">↑</span></a>}
+                  </td>
+                </tr>
               </tbody>
             ))}
           </table>
+          <p class="mc-checked">Prices are in US dollars for one person, before promotions. Checked {checkedDate}.</p>
         </div>
-      </div>
-    </section>
-
-    <section class="mc-know-band" aria-labelledby="mc-know-title">
-      <div class="mc-inner mc-know">
-        <div>
-          <h2 id="mc-know-title">Good to know before you switch.</h2>
+      </details>
+      <details class="mc-fold">
+        <summary>Switching to Blancmail</summary>
+        <div class="mc-know">
+          <ul>
+            <li>
+              <p><strong>Platforms and beta stage.</strong> Blancmail is in beta on Mac and iPhone. The Mac beta includes a 14-day free trial on macOS 15 or later. The iPhone beta is free on TestFlight for iOS 26 or later. Webmail is available at inbox.day. There is no Windows, Linux, Android or iPad app.</p>
+            </li>
+            <li>
+              <p><strong>End-to-end encryption.</strong> Blancmail encrypts mail between Blanc addresses, including the subject. For other recipients, including Proton users, Blancmail can encrypt the message with a verified public key. The subject stays visible. Blanc’s server can read mail without end-to-end encryption during delivery. Senders, recipients and dates remain visible.</p>
+            </li>
+            <li>
+              <p><strong>Gmail and Proton accounts.</strong> On Mac, read Gmail alongside your Blanc address or copy messages with Move from Proton. Proton accounts are a preview and require Proton Mail Bridge on a paid Proton plan. The iPhone beta uses a Blanc address only.</p>
+            </li>
+            <li>
+              <p><strong>No built-in AI.</strong> The current Blancmail beta leaves out AI drafting and summaries. To compare writing tools, choose Daily use above.</p>
+            </li>
+          </ul>
         </div>
-        <ul>
-          <li>
-            <p><strong>Platforms and beta stage.</strong> Blancmail is in beta on Mac and iPhone. The Mac beta includes a 14-day free trial on macOS 15 or later. The iPhone beta is free on TestFlight for iOS 26 or later. Webmail is available at inbox.day. There is no Windows, Linux, Android or iPad app.</p>
-          </li>
-          <li>
-            <p><strong>End-to-end encryption.</strong> Proton Mail encrypts mail end to end between Proton users, and Blancmail between Blanc addresses, subject line included when everyone on the message uses Blanc. Blancmail also encrypts mail to Proton addresses end to end, with the keys Proton publishes, found automatically. Blancmail also encrypts stored message bodies and attachments with a key made on your device. Mail without end-to-end encryption can be read by Blanc’s server during delivery, and senders, recipients and dates remain visible.</p>
-          </li>
-          <li>
-            <p><strong>Gmail and Proton accounts.</strong> On Mac, read Gmail alongside your Blanc address or copy messages with Move from Proton. Proton accounts are a preview and require Proton Mail Bridge on a paid Proton plan. The iPhone beta uses a Blanc address only.</p>
-          </li>
-          <li>
-            <p><strong>No built-in AI.</strong> If you rely on AI drafting, thread summaries or inbox agents, Gmail, Apple Mail, Spark, HEY and Superhuman build those in. Blancmail leaves AI out on purpose.</p>
-          </li>
-        </ul>
-      </div>
-    </section>
+      </details>
 
-    <section class="mc-sources-section" aria-labelledby="mc-sources-title">
-      <div class="mc-inner">
-        <h2 id="mc-sources-title">Sources</h2>
-        <p class="mc-sources-intro">
-          Blancmail’s answers come from the current {data.checkedStage}, checked on {checkedBlancDate}, and the <a href="/mail">Blancmail overview</a> and <a href="/mail/privacy">Privacy Policy</a>. Answers about other services and apps come from the first-party pages below, read on {checkedDate}.
-        </p>
-        <p class="mc-sources-intro">
-          “{data.notStated}” means the first-party pages listed for that product don’t say.
-        </p>
-        <div class="mc-source-groups">
-          {competitors.map((column) => (
-            <div class="mc-source-group">
-              <h3>{column.name}</h3>
-              <ul>
-                {sourcesForColumn(data, column.id).map((source) => (
-                  <li>
-                    <a href={source.url} rel="noopener">{displayUrl(source.url)}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+      <details class="mc-fold" id="sources">
+        <summary>Sources and dates</summary>
+        <div class="mc-sources-section">
+          <p class="mc-sources-intro">
+            Blancmail’s answers come from the current {data.checkedStage}, checked on {checkedBlancDate}, and the <a href="/mail">Blancmail overview</a> and <a href="/mail/privacy">Privacy Policy</a>. Answers about other services and apps come from the first-party pages below, read on {checkedDate}.
+          </p>
+          <p class="mc-sources-intro">
+            Prices are regular US rates for one person. “{data.notStated}” means the listed pages don’t say. The numbers beside detailed answers link directly to those pages.
+          </p>
+          <div class="mc-source-groups">
+            {competitors.map((column) => (
+              <div class="mc-source-group">
+                <h3>{column.name}</h3>
+                <ul>
+                  {sourcesForColumn(data, column.id).map((source) => (
+                    <li>
+                      <a href={source.url}><span>{data.sources.indexOf(source) + 1}</span>{source.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </details>
+    </div>
 
-    <section class="mc-closing" aria-labelledby="mc-close-title">
-      <div class="mc-inner">
-        <img
-          class="mc-closing-wordmark"
-          src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23"
-          width="650"
-          height="205"
-          alt=""
-          loading="lazy"
-        />
-        <h2 id="mc-close-title">Try Blancmail.</h2>
-        <MailAccess />
-        <p class="mc-legal">
-          <a href="/mail">Overview</a> · <a href="/mail/reserve">Reserve your address</a> · <a href="/mail/privacy">Privacy</a> · <a href="/mail/terms">Terms</a>
-        </p>
-      </div>
-    </section>
+    <MailSignoff />
   </main>
 </BaseLayout>
 <script>
