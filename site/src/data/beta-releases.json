@@ -1,5 +1,283 @@
 [
   {
+    "tag": "chromium-beta-linux-161.0.8219.960",
+    "product": "beta",
+    "platform": "linux",
+    "version": "161.0.8219.960",
+    "name": "Blanc Beta 161.0.8219.960 for Linux",
+    "publishedAt": "2026-12-18T14:16:04.000Z",
+    "humanDate": "December 18, 2026",
+    "machineDate": "2026-12-18",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-161.0.8219.960",
+    "anchor": "beta-linux-161-0-8219-960",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Chromium 161."
+                  },
+                  {
+                    "type": "text",
+                    "value": " This beta moves to Chromium 161.0.8219.4, Google's newest Chrome Beta."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "An Extensions dialog."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Island's Extensions button opens a dialog of your extensions: open one, turn it on or off, choose which sites it can read, allow it in private windows, reload one that stopped, or remove it. Discover finds more in the Chrome Web Store. A dot on the button marks an extension that needs your attention."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Downloads under the Island."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Chromium's download popup now opens under the Island's Downloads button, and the button clears by itself a few seconds after a download finishes."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Choose how many tab icons the Island shows."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → Appearance → Tab icons on the Island shows 1 to 8 tab icons on the closed Island, with the rest counted in +N, or turns them off."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The iPhone Island's shape."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The closed Island's corners now match the Island in Blanc for iPhone."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Blanc Canvas follows your theme."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Its toolbar and panels take the colors of the theme you chose, in Light and Dark."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Keyboard Shortcuts in the Island's menu."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Above About, Keyboard Shortcuts lists the main shortcuts, and Show All Shortcuts… (Ctrl+/) opens the full list."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The Island's Extensions button takes your theme's colors instead of a fixed gray."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Open tabs on the closed Island have a little more room between their icons."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "A row you point at in a Settings card no longer turns the page's color."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "On GNOME with Wayland, Blanc no longer closes when it shows the \"Blocking is unavailable\" message (it appears only if blocking fails to start)."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-windows-161.0.8219.958",
+    "product": "beta",
+    "platform": "windows",
+    "version": "161.0.8219.958",
+    "name": "Blanc Beta 161.0.8219.958 for Windows",
+    "publishedAt": "2026-12-18T12:44:57.000Z",
+    "humanDate": "December 18, 2026",
+    "machineDate": "2026-12-18",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-161.0.8219.958",
+    "anchor": "beta-windows-161-0-8219-958",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "New."
+              },
+              {
+                "type": "text",
+                "value": " This build moves to Chromium 161.0.8219.4, Google's newest Chrome Beta. The Island's Extensions button opens a dialog of your extensions: open one, turn it on or off, choose which sites it can read, allow it in private windows, reload one that stopped, or remove it. Discover finds more in the Chrome Web Store, and a dot on the button marks an extension that needs your attention. Chromium's download popup opens under the Island's Downloads button, and the button clears by itself a few seconds after a download finishes. Blanc Canvas takes the colors of your theme, in Light and Dark. The Island's menu has Keyboard Shortcuts above About, listing the main shortcuts, and Show All Shortcuts… (Ctrl+/) opens the full list."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Fixed."
+              },
+              {
+                "type": "text",
+                "value": " The Island's Extensions button takes your theme's colors instead of a fixed gray. Open tabs on the closed Island have a little more room between their icons. A row you point at in a Settings card no longer turns the page's color."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 160.0.8195.952, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-161.0.8219.958.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.25",
     "product": "beta",
     "platform": "mac",
