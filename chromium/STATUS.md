@@ -5021,6 +5021,20 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Sixteenth Windows beta public (2026-12-18), the first on Chromium 161:** Blanc Beta
+161.0.8219.958, GitHub pre-release `chromium-beta-windows-161.0.8219.958` at
+`f9162c219` (never latest; v1.56.1 stayed latest), published 12:44 UTC (7:44 a.m. EST)
+through `windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261218-0400` passed 636 suite cases with none rerun, signing run 50294152070
+(owner-approved), owner-signed package `5165f02b…`, staging gate 50296716450, whose
+update proof updated the public 952 on 160 to 958, Sigstore-signed `SHA256SUMS`,
+verify-public 50298070919. Candidate `windows-x64-e1c95cc3c7359c5e`. Website #2037. Its changes: the
+Island's Extensions dialog, Chromium's download popup under the Island's Downloads
+button, Blanc Canvas in the theme's colors, Keyboard Shortcuts above About in the
+Island's menu, the Extensions button in the theme's colors, more room between the
+closed Island's tab icons and steady Settings row hovers. Before the draft,
+`native-shortcuts.mjs` passed on the night's prototype (run 50292744368).
+
 **Fifteenth Windows beta public (2026-12-14):** Blanc Beta 160.0.8195.952, GitHub
 pre-release `chromium-beta-windows-160.0.8195.952` at `211075ef7` (never latest;
 v1.56.0 stayed latest), published 14:28 UTC (9:28 a.m. EST) through
@@ -5424,6 +5438,25 @@ the new look, the eight themes, Blanc Canvas and the closed Island's site icons 
 (`chromium/linux/hand-checks-l3.md`); verify-public 49305277369 passed on all six legs. Production
 pkg.blanc.day is on generation 951; latest stayed v1.56.0. Website #1985. Ledger:
 `chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 161.0.8219.960 is public (December 18, 2026)**, the first Linux beta on
+Chromium 161.0.8219.4, published at 14:16 UTC from `f9162c219` with 959 as its proof-only N-1, from
+night `20261218-0400` (637 suite cases on x64 and on arm64, none rerun). The night's x64 install
+checks hung for an hour on an Ubuntu mirror (`mirrors.edge.kernel.org`) and were cancelled; their
+reruns passed before the night judged them. It carries the Island's Extensions dialog, Chromium's
+download popup under the Island's Downloads button, tab icons on the Island (1 to 8, or off), the
+iPhone Island's corners, Blanc Canvas in the theme's colors and Keyboard Shortcuts in the Island's
+menu, with the Extensions button in the theme's colors under the GTK theme, more room between the
+closed Island's tab icons, steady Settings row hovers, and Blanc staying open on GNOME with Wayland
+when it shows the blocker message. Before the draft, `native-shortcuts.mjs` passed on the night's
+prototypes (runs 50294484998 x64, 50294489405 arm64). The first sign attempt stopped at its last step
+when its Touch ID prompt timed out; the rerun passed. Update proof 50307175271 and repository
+lifecycle 50308268024 passed on all six legs. The VM hand check moved the public 951 to 960 through
+Restart to update, with apt, PackageKit and AppStream offering it, and saw the Extensions button in
+Blanc's ink under GTK (`chromium/linux/hand-checks-l3.md`); verify-public 50313388417 passed on all
+six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. Website #2037.
+Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
+161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
 
 **Blanc Beta for Linux 160.0.8195.944 is public (December 11, 2026)**, published at 20:28 UTC from
 `dbe3e8b97` with 943 as its proof-only N-1, the first Linux beta on Chromium 160.0.8195.19. It carries
