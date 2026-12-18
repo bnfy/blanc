@@ -108,19 +108,8 @@ body:has(.mail-hero) .mail-bar:not([data-scrolled]){
 .mail-plan .mail-fine{margin-top:.4rem}
 .mail-faq-list{border-bottom:1px solid var(--mail-line-strong)}
 .mail-faq-list p{padding-bottom:1.75rem;color:var(--mail-text);font-size:1rem;max-width:64ch}
-#download{background:var(--mail-ivory);display:grid;grid-template-columns:49% 51%;align-items:center}
-#download>img{width:100%;height:100%;object-fit:cover}
-#download>div{padding:4vw}
-#download h2{font-size:clamp(2rem,4vw,5rem)}
-#download h2 img{display:block;width:85%;height:auto;margin:.4rem 0 2.75rem}
-#download .mail-access{font-size:clamp(1rem,1.24vw,1.35rem);margin-bottom:1.25rem}
-#download .mail-fine{margin-top:.35rem}
-@media(min-width:901px) and (max-width:1000px){
-  #download .mail-access{column-gap:1rem}
-  #download .mail-mac-link{padding-inline:1.1em}
-}
 @media(max-width:800px){
-  .mail-chapter:not([hidden]),.mail-pair,#download{display:flex;flex-direction:column;gap:2rem;align-items:stretch}
+  .mail-chapter:not([hidden]),.mail-pair{display:flex;flex-direction:column;gap:2rem;align-items:stretch}
   .mail-tour header{margin-bottom:.5rem}
   .mail-tour nav{gap:.35rem 1.15rem;justify-content:start}
   .mail-tour header nav{display:none}
@@ -128,10 +117,6 @@ body:has(.mail-hero) .mail-bar:not([data-scrolled]){
   .mail-chapter+.mail-chapter{margin-top:2.25rem}
   .mail-tour-photo{min-height:auto;padding:1.6rem 1rem 1rem}
   .mail-tour-photo .mail-device-iphone{width:min(65%,15rem)}
-  #download{gap:0}
-  #download>div{padding:3rem 5.5%}
-  #download h2 img{max-width:24rem}
-  #download>img{height:auto}
 }
 @media(prefers-reduced-motion:no-preference){
   .mail-chapter:not([hidden]) .mail-shot{animation:letter-arrives .44s var(--mail-arrive)}

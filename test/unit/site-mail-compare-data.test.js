@@ -57,7 +57,11 @@ test('Blancmail cells stay candid: no AI by choice and a scoped end-to-end claim
 
 test('every non-Blancmail cell is backed by first-party sources or reads Not stated', () => {
   const sources = new Map(data.sources.map((s) => [s.id, s]));
+  assert.equal(sources.size, data.sources.length, 'source IDs must be unique');
+  const cited = new Set(data.rows.flatMap(row => Object.values(row.cells).flatMap(cell => cell.sources)));
   for (const source of data.sources) {
+    assert.ok(cited.has(source.id), source.id);
+    assert.ok(source.title?.trim(), source.id);
     assert.match(source.url, /^https:\/\//, source.id);
     assert.ok(source.publisher?.trim(), source.id);
     assert.ok(source.supports?.trim(), source.id);
@@ -67,6 +71,7 @@ test('every non-Blancmail cell is backed by first-party sources or reads Not sta
     for (const row of data.rows) {
       const cell = row.cells[column.id];
       if (cell.text === data.notStated) {
+        assert.equal(cell.short, undefined, column.id + "/" + row.id);
         assert.deepEqual(cell.sources, [], `${column.id}/${row.id}`);
         continue;
       }

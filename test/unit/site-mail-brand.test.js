@@ -39,7 +39,7 @@ test('the wordmark files are versioned by their own content', () => {
   const lettering = read('site/public/mail/wordmark/blancmail-lettering-light.svg');
   assert.match(lettering, /<title id="name">Blancmail<\/title>/);
   assert.doesNotMatch(lettering, /<image/, 'the lettering carries no Sunrise');
-  for (const [file, svg] of [['site/src/pages/mail.astro', 'blancmail-lettering-light'], ['site/src/pages/mail/compare.astro', 'blancmail-wordmark-light'], ['site/src/components/MailBar.astro', 'blancmail-lettering-light']]) {
+  for (const [file, svg] of [['site/src/components/MailSignoff.astro', 'blancmail-lettering-light'], ['site/src/components/MailBar.astro', 'blancmail-lettering-light']]) {
     const version = sha256(`site/public/mail/wordmark/${svg}.svg`).slice(0, 8);
     const uses = [...read(file).matchAll(new RegExp(`${svg}\\.svg\\?v=([0-9a-f]{8})`, 'g'))].map((match) => match[1]);
     assert.ok(uses.length > 0, file);
