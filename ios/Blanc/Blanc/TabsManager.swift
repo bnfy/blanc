@@ -12,8 +12,23 @@ final class TabsManager {
     private(set) var splits: [TabSplit] = []
     var startAppearance: StartAppearanceStore { services.startAppearance }
     var isPalettePresented = false {
-        didSet { if !isPalettePresented { paletteDraft = "" } }
+        didSet {
+            if !isPalettePresented {
+                paletteDraft = ""
+                paletteAddressCleared = false
+            }
+        }
     }
+
+    /// Clear leaves the whole field available until this palette closes,
+    /// including when rotation swaps the panel for a sheet.
+    private(set) var paletteAddressCleared = false
+
+    func clearPaletteInput() {
+        paletteAddressCleared = true
+        paletteDraft = ""
+    }
+
     /// The palette's text. It lives here rather than in the palette's view so
     /// folding or unfolding, which swaps the sheet and the panel, keeps it
     /// (Duo-1); every close clears it.

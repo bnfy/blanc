@@ -69,11 +69,21 @@ final class IslandPanelUITests: XCTestCase {
         let edited = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "https://example.com/"), object: field)
         XCTAssertEqual(XCTWaiter.wait(for: [edited], timeout: 3), .completed, "a tap puts the address in the field")
         XCTAssertFalse(pill.exists)
-        // Clearing the field brings the address back.
+        // Clear should leave a focused, empty field until the panel closes.
         let clear = app.buttons["Clear search"]
         XCTAssertTrue(clear.waitForExistence(timeout: 3))
         clear.tap()
+        XCTAssertTrue(clear.waitForNonExistence(timeout: 3))
+        XCTAssertFalse(pill.exists, "Clear must not put the old address back")
+        field.typeText("store.example.org/product")
+        XCTAssertEqual(field.value as? String, "store.example.org/product")
+        XCTAssertFalse(app.staticTexts["No matches. Press Return to open it as an address or search."].exists)
+        XCTAssertLessThan(panel.frame.height, 160, "no empty results area")
+        app.buttons["Collapse Island"].tap()
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
+        openPanel()
         XCTAssertTrue(pill.waitForExistence(timeout: 3))
+        XCTAssertEqual(pill.value as? String, "https://example.com/")
         pill.press(forDuration: 1.0)
         let copy = app.buttons["Copy Link"]
         XCTAssertTrue(copy.waitForExistence(timeout: 3), "holding the pill offers Copy Link")
