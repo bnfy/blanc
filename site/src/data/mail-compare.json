@@ -1,7 +1,7 @@
 {
   "checked": "2026-12-08",
-  "checkedBlancmail": "2026-12-08",
-  "checkedStage": "iPhone TestFlight beta & inbox.day webmail",
+  "checkedBlancmail": "2026-12-17",
+  "checkedStage": "Mac beta, iPhone TestFlight beta and inbox.day webmail",
   "notStated": "Not stated.",
   "filters": [
     { "id": "all", "label": "All (8)" },
@@ -15,8 +15,8 @@
       "role": "App & hosted mailbox",
       "categories": ["services", "apps"],
       "quickSummary": {
-        "cost": "Free iPhone beta; $49.99/yr or $5.99/mo planned (mailbox included)",
-        "privacy": "Encrypted mailbox storage with device key; image proxy on web (apps next); no ads or outgoing trackers",
+        "cost": "14-day Mac beta trial, free iPhone beta. $49.99/yr or $5.99/mo (mailbox included)",
+        "privacy": "Encrypted mailbox storage with device key; image proxy on Mac, iPhone and web; no ads or outgoing trackers",
         "ai": "None, by choice",
         "standout": "Stories for newsletters, Collections, Spaces and Move from Proton on Mac"
       }
@@ -172,7 +172,7 @@
       "label": "Price",
       "cells": {
         "blancmail": {
-          "text": "Free in iPhone beta (at least 30 days’ notice before paid). $49.99/year or $5.99/month ($34.99 first year for reservers).",
+          "text": "14-day free trial on the Mac beta. Free in the iPhone beta (at least 30 days’ notice before paid). $49.99/year or $5.99/month ($34.99 first year for reservers).",
           "sources": []
         },
         "proton": {
@@ -210,7 +210,7 @@
       "label": "Where it runs",
       "cells": {
         "blancmail": {
-          "text": "iPhone (iOS 26+, public TestFlight beta) and web at inbox.day. Mac (macOS 15+) coming next. No Windows, Linux, Android or iPad.",
+          "text": "Mac beta (macOS 15+), iPhone beta (iOS 26+ via TestFlight) and web at inbox.day. No Windows, Linux, Android or iPad.",
           "sources": []
         },
         "proton": {
@@ -248,7 +248,7 @@
       "label": "Mailbox, storage & other accounts",
       "cells": {
         "blancmail": {
-          "text": "Includes a 15 GB Blanc mailbox (@inbox.day, @blnc.day, @blancmail.me). On Mac, also connects up to 5 Gmail accounts and Proton Mail (via Bridge, as a preview).",
+          "text": "Includes a 15 GB Blanc mailbox (@inbox.day, @blnc.day, @blancmail.me). On Mac, also connects Gmail and Proton Mail (preview via Bridge on a paid Proton plan), up to five accounts in total.",
           "sources": []
         },
         "proton": {
@@ -324,7 +324,7 @@
       "label": "Trackers, scripts & remote images",
       "cells": {
         "blancmail": {
-          "text": "Blocks scripts and forms; strips GPS/camera metadata from outgoing photos. Webmail routes remote images through the Blanc proxy and blocks known trackers (Mac & iPhone next release); remote images toggleable in Settings.",
+          "text": "Blocks scripts and forms; strips GPS/camera metadata from outgoing photos. Mac, iPhone and webmail use the Blanc image proxy and filter known trackers by default. You can turn off remote images in Settings.",
           "sources": []
         },
         "proton": {
@@ -438,7 +438,7 @@
       "label": "Hide-my-email aliases",
       "cells": {
         "blancmail": {
-          "text": "10 hide-my-email aliases, free in the iPhone beta and included in the planned subscription.",
+          "text": "10 hide-my-email aliases, free in the iPhone beta and included in the subscription.",
           "sources": []
         },
         "proton": {

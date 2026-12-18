@@ -1,7 +1,7 @@
 {
   "checked": "2026-12-08",
-  "checkedBlancmail": "2026-12-08",
-  "checkedStage": "iPhone TestFlight beta & inbox.day webmail",
+  "checkedBlancmail": "2026-12-17",
+  "checkedStage": "Mac beta, iPhone TestFlight beta and inbox.day webmail",
   "page": "site/src/pages/mail/compare.astro",
   "data": "site/src/data/mail-compare.json",
   "blancmailEvidence": [

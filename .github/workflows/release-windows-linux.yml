@@ -864,9 +864,10 @@ jobs:
           # every v1.48.0 Linux attempt here. apt still checks every package
           # against Ubuntu's archive keys; only the download host changes.
           if [ -f /etc/apt/apt-mirrors.txt ]; then
-            # kernel.org alone: archive.ubuntu.com failed to resolve too, and apt
-            # tried it before kernel.org on every index (#1452).
-            printf '%s\n' http://mirrors.edge.kernel.org/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            # kernel.org ranked first: unranked, apt tried a failing archive.ubuntu.com
+            # before it on every index (#1452). archive.ubuntu.com ranked second, only
+            # for a file kernel.org's pool lacks (pango, December 17, 2026).
+            printf 'http://mirrors.edge.kernel.org/ubuntu/\tpriority:1\nhttp://archive.ubuntu.com/ubuntu/\tpriority:2\n' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
           fi
           for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
             if [ -f "$file" ]; then
@@ -1139,9 +1140,10 @@ jobs:
           # every v1.48.0 Linux attempt here. apt still checks every package
           # against Ubuntu's archive keys; only the download host changes.
           if [ -f /etc/apt/apt-mirrors.txt ]; then
-            # kernel.org alone: archive.ubuntu.com failed to resolve too, and apt
-            # tried it before kernel.org on every index (#1452).
-            printf '%s\n' http://mirrors.edge.kernel.org/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            # kernel.org ranked first: unranked, apt tried a failing archive.ubuntu.com
+            # before it on every index (#1452). archive.ubuntu.com ranked second, only
+            # for a file kernel.org's pool lacks (pango, December 17, 2026).
+            printf 'http://mirrors.edge.kernel.org/ubuntu/\tpriority:1\nhttp://archive.ubuntu.com/ubuntu/\tpriority:2\n' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
           fi
           for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
             if [ -f "$file" ]; then
@@ -1212,7 +1214,7 @@ jobs:
         run: |
           # Inline like the release steps (#1449, #1452): this job can run on an older ref.
           if [ -f /etc/apt/apt-mirrors.txt ]; then
-            printf '%s\n' http://mirrors.edge.kernel.org/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            printf 'http://mirrors.edge.kernel.org/ubuntu/\tpriority:1\nhttp://archive.ubuntu.com/ubuntu/\tpriority:2\n' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
           fi
           for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
             if [ -f "$file" ]; then
@@ -1362,7 +1364,7 @@ jobs:
           BLANC_ECS_BUILD_RESULT="$GITHUB_WORKSPACE/output/ecs-third-build.json" node scripts/build-next-ecs-candidate.cjs "$GITHUB_WORKSPACE/output/ecs-build.json" 3
           # Inline like the release steps (#1449, #1452): this job can run on an older ref.
           if [ -f /etc/apt/apt-mirrors.txt ]; then
-            printf '%s\n' http://mirrors.edge.kernel.org/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            printf 'http://mirrors.edge.kernel.org/ubuntu/\tpriority:1\nhttp://archive.ubuntu.com/ubuntu/\tpriority:2\n' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
           fi
           for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
             if [ -f "$file" ]; then
@@ -1686,7 +1688,7 @@ jobs:
         run: |
           # Inline like the release steps (#1449, #1452): this job can run on an older ref.
           if [ -f /etc/apt/apt-mirrors.txt ]; then
-            printf '%s\n' http://mirrors.edge.kernel.org/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            printf 'http://mirrors.edge.kernel.org/ubuntu/\tpriority:1\nhttp://archive.ubuntu.com/ubuntu/\tpriority:2\n' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
           fi
           for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
             if [ -f "$file" ]; then
@@ -1730,7 +1732,7 @@ jobs:
         run: |
           # Inline like the release steps (#1449, #1452); the mirror test checks each apt step.
           if [ -f /etc/apt/apt-mirrors.txt ]; then
-            printf '%s\n' http://mirrors.edge.kernel.org/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            printf 'http://mirrors.edge.kernel.org/ubuntu/\tpriority:1\nhttp://archive.ubuntu.com/ubuntu/\tpriority:2\n' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
           fi
           for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
             if [ -f "$file" ]; then

@@ -17,9 +17,9 @@ const endings = reservations.endings;
     <section class:list={['mail-reserve-page', { 'is-open': open }]} aria-labelledby="mail-reserve-title">
       <div class="mail-reserve-intro">
         <p class="mail-eyebrow">Blancmail · Your address</p>
-        <h1 id="mail-reserve-title"><span class="mail-gold-text">Reserve your address.</span></h1>
+        <h1 id="mail-reserve-title">Reserve your address.</h1>
         <p class="mail-reserve-lead">Pick a name, then confirm it with a 6-digit code we email you. Reserving is free. We’ll hold your name until addresses open, and for 30 days after that while you claim it.</p>
-        <p class="mail-reserve-aside">At launch, Blancmail with your address and a 15 GB mailbox is {priceFor('annual')}/year or {priceFor('monthly')}/month. If you reserved a name, your first year is {reserverFirstYearPrice()}.</p>
+        <p class="mail-reserve-aside">Blancmail with your address and a 15 GB mailbox is {priceFor('annual')}/year or {priceFor('monthly')}/month. If you reserved a name, your first year is {reserverFirstYearPrice()}.</p>
       </div>
       {open ? <MailReserveAddress endings={endings} /> : <p class="mail-reserve-lead mail-reserve-soon">Reservations open soon. <a href="/mail#address">Read about Blancmail addresses</a></p>}
       <ul class="mail-reserve-facts">

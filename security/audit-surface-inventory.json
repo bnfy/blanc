@@ -66,7 +66,7 @@
     },
     {
       "file": "cloudflare/ping-worker/src/dl.js",
-      "sha256": "5a1d9aea2a8f2143605a152581bb4f44172814a4d008502cd99bb94a00512fda",
+      "sha256": "fb0fb9d39261ede38155f667c72aa552793c6e89b1917a02df2f26d983b7fe1b",
       "literalChannels": [],
       "role": "privileged implementation or service"
     },
@@ -182,7 +182,7 @@
     },
     {
       "file": "src/main/credential-fill-controller.js",
-      "sha256": "3fab86f88647bb6be4a04fd725f71095a25f6b43510b4997a9a9126f82092999",
+      "sha256": "0b6c6155f0659cd9e626b74643dcdf4b815088a8ce190a1bbd358f53d64fe818",
       "literalChannels": [],
       "role": "privileged implementation or service"
     },
@@ -504,7 +504,7 @@
     },
     {
       "file": "src/main/onepassword-app.js",
-      "sha256": "f0fb209a71887df5aa55b9c2970ab77074c83acd400a350a43432536d9caae0d",
+      "sha256": "a59cc339c5a0b17066dd7e705cddd20f2af8610c339fa548e0bac62dee651e87",
       "literalChannels": [
         "error"
       ],
@@ -512,7 +512,7 @@
     },
     {
       "file": "src/main/onepassword-broker.js",
-      "sha256": "d5dad26e3a0c155b7f92773d5c84942a20e442dda5e7ee70d545f0c103c27a53",
+      "sha256": "c10da6977247135289e3e47cb8b74d09328b4913635577e84d6ce0a702f86ce6",
       "literalChannels": [
         "message"
       ],

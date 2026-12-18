@@ -666,3 +666,37 @@ Two FAQ answers still promised the Mac app; they now describe it:
 | “In the Mac app, Move from Proton copies mail into your Blanc mailbox through Proton Mail Bridge on your Mac.” | The `mail-proton-switch` answer. |
 | “In the Mac app, you can connect a Gmail account, or a Proton Mail account through Proton Mail Bridge on a paid Proton plan (a preview), or keep using a Blanc address on its own.” | The `mail-new-address` answer. |
 
+
+## December 17, 2026 · Postage
+
+The owner selected the postage concept with Mac download first on desktop
+and the free iPhone beta first on phones. The owner chose “Look forward to the mail.”
+for the headline and kept the introduction from the supplied reference.
+The same tagline appears in the shared Mail footer, the roadmap and the
+share card. The card says “In beta on Mac and iPhone” and the roadmap says
+“Look forward to the mail. Try the beta on Mac or iPhone with your own Blanc address.”
+
+| Copy | Basis |
+| --- | --- |
+| Look forward to the mail. Beautiful email for Mac and iPhone. A private address of your own, and a little more room for the messages that matter. | Editorial introduction. The address is optional for the Mac app. |
+| An inbox that fits your day. Keep work in one Space and home in another. Switch between them, or bring your accounts together to file a flight and a hotel booking in the same Trip Collection. | Spaces and Collections from the overview above. Trip is an example. |
+| Something worth opening. Pick a cover above your inbox to read a newsletter as a Story. When you’re in a hurry, copy a sign-in code or open a PDF right from the message list. | The iPhone shelf capture shows Stories, a code and a PDF attachment. |
+| An address of your own. Choose a name at inbox.day and read your mail on Mac, iPhone or the web. Share a different alias with each shop and turn it off when you’re done. Open webmail at inbox.day | Hosted address, webmail and alias rows of the comparison ledger. |
+| A key made on your device protects stored message bodies and attachments. Block remote images or load them through the Blanc image proxy. Mail between Blanc addresses is end-to-end encrypted. Messages sent from an alias use standard email. | Privacy sections on Blancmail addresses and remote images, with the alias exception stated beside the address action. |
+| Connect Gmail or try the Proton Mail preview with Proton Mail Bridge on a paid Proton plan. Each in its own color, beside your Blanc address in one inbox. Proton Mail is a preview through Bridge on a paid Proton plan. Copy your messages, folders and labels from a paid Proton plan, and pause anytime. | The Mac section and provider entries above. The Proton preview needs Bridge. |
+| Your address included. Start with 14 days on Mac, no card required. The iPhone beta includes a free 1 GB mailbox. You’ll get at least 30 days’ notice before the beta ends. The iPhone beta uses your Blanc address. | Trial and beta answers in mail-questions.mjs, OS minimums from the iPhone beta and Mac manifests. |
+| 15 GB of mail storage, 1 custom domain with up to 10 addresses and 10 aliases to keep your address private. | Existing paid-plan allowances in the December one-plan update. Prices and reservation discount use mail-commerce.mjs. |
+| Already testing on iPhone? | Invitation to the beta survey. |
+
+Local development only, where the price actions stay on the page.
+“Annual plan selected. Checkout is disabled in this preview.”
+“Monthly plan selected. Checkout is disabled in this preview.”
+
+## December 17, 2026 · Mac beta
+
+The owner confirmed that both apps are in beta. Use “Download Mac beta”
+without a separate badge. The trial note and Mac version line identify the beta.
+The link still uses the signed Mac download in `mail-mac-release.json`. The trial terms
+in `mail-questions.mjs` and the iPhone TestFlight offer remain distinct.
+
+> Try the Mac beta free for 14 days. No credit card required. The iPhone beta includes a free 1 GB mailbox. You’ll get at least 30 days’ notice before the iPhone beta ends.
