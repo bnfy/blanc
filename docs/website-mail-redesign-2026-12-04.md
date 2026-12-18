@@ -180,6 +180,18 @@ Mode or AI feature. The December 2 captures
 (`iphone-inbox`, `iphone-welcome`) stay in place for the live page until this
 one deploys.
 
+### Stamp proofs, December 17, 2026
+
+The Mac tour now shows the full collapsed Mailboxes rail with the account
+switcher closed. The signed offline demo opens Field Editions’ original
+Blancmail stamp proofs in Mira’s Studio Space. Use the window-only
+`website-inbox-light` scene of Blancmail’s `capture-public-shots.sh` for
+`mac-hero-light.webp` (2200 × 1271). The `main` and `dark` scenes supply
+`hero-light.webp` and `hero-dark.webp`. The iPhone’s light website Inbox
+shows the same letter in Mira’s Gmail. The public-domain plates remain in
+the sample inbox as a separate issue. The older capture notes below describe
+previous releases.
+
 ### Day-and-night hero captures, December 9, 2026
 
 Decision 16's hero replaces the first two rows above and lifts decision 7:
