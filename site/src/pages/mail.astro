@@ -8,6 +8,7 @@ import reservations from '../data/mail-reservations.json';
 import iphoneBeta from '../data/mail-iphone-beta.json';
 import macRelease from '../data/mail-mac-release.json';
 import compareData from '../data/mail-compare.json';
+import MailVacation from '../components/MailVacation.astro';
 import MailPostage from '../components/MailPostage.astro';
 import MailSignoff from '../components/MailSignoff.astro';
 import MailAccess from '../components/MailAccess.astro';
@@ -101,6 +102,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
           <div class="mail-tour-photo"><MailShot shots={[shot]} /></div>
         </article>
       ))}
+      <MailVacation />
       <details class="mail-index" id="everything">
         <summary>Everything in Blancmail</summary>
         <ul>
