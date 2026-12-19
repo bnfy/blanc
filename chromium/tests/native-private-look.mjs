@@ -1,14 +1,18 @@
-// A private tab on the Mac reads as one dark look whatever the Mac's own
-// appearance is (owner, 2026-12-19): the Island's labels and icons stand out
+// A private tab reads as one dark look whatever the system's own appearance
+// is (owner, 2026-12-19): the Island's labels and icons stand out
 // against what is really drawn behind them, at rest and in the open panel,
 // and the band and the Start Page meet without a seam. With native glass the
 // material is drawn by macOS, so this reads the screen itself; DevTools
-// captures leave the glass out. Ordinary tabs are captured beside them.
+// captures leave the glass out. Ordinary tabs are captured beside them. On
+// Windows and Linux, which have no glass, the window's own minimize, maximize
+// and close buttons are drawn over the band, so they are read too, as they are
+// over a dark site in an ordinary tab.
 //   [GLASS=on|off] [SYSTEM=light] [THEMES=midnight,champagne] [MEASURE=1]
 //     node chromium/tests/native-private-look.mjs CONFIG OUT
 // SYSTEM=light runs the app as on a Mac in light appearance. MEASURE=1 records
-// without judging, for a capture of an older build. Needs a logged-in session
-// with Screen Recording, so run it from Terminal there, not over SSH.
+// without judging, for a capture of an older build. The Mac needs a logged-in
+// session with Screen Recording, so run it from Terminal there, not over SSH;
+// hosted Windows and Linux runners take it as a native check.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -18,20 +22,23 @@ import {NativeFixture} from './lib/fixture.mjs';
 import {installDriver} from './lib/test-driver.mjs';
 import {assertRendering,assertNodeRuntime} from './lib/render-guard.mjs';
 import {jsLiteral} from './lib/js-literal.mjs';
+import {captureRect} from './lib/screen-capture.mjs';
 import {createWorld} from './world.mjs';
 import {inSettings} from './adapters/commands.mjs';
 
 const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
-assertNodeRuntime();assert.equal(process.platform,'darwin');assert.equal(fs.existsSync(out),false);fs.mkdirSync(out,{recursive:true});
+assertNodeRuntime();const mac=process.platform==='darwin';assert.equal(fs.existsSync(out),false);fs.mkdirSync(out,{recursive:true});
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,glass:process.env.GLASS??'build default',system:process.env.SYSTEM??'as set',cases:[],failures:[]};
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-private-look-'));
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-f.extraArgs=['-AppleLanguages','(en)'];
-if(process.env.SYSTEM==='light')f.extraArgs.push('-NSRequiresAquaSystemAppearance','YES');
-if(process.env.GLASS)f.extraArgs.push(`--${process.env.GLASS==='on'?'enable':'disable'}-features=BlancMacLiquidGlass`);
+f.extraArgs=mac?['-AppleLanguages','(en)']:[];
+if(mac&&process.env.SYSTEM==='light')f.extraArgs.push('-NSRequiresAquaSystemAppearance','YES');
+if(mac&&process.env.GLASS)f.extraArgs.push(`--${process.env.GLASS==='on'?'enable':'disable'}-features=BlancMacLiquidGlass`);
 const THEMES=(process.env.THEMES??'midnight,champagne').split(',');
 // Text needs 4.5:1; an icon, as a graphic, 3:1 (WCAG 1.4.3 and 1.4.11).
-const TEXT=4.5,ICON=3;
+// A disabled control recedes but still has to be seen: the Island's rule gives
+// about 2 to 2.8:1, less what antialiasing takes from a thin line.
+const FLOOR={text:4.5,icon:3,disabled:1.6};
 
 const setTheme=theme=>inSettings(w,'appearance',async value=>{
  await new Promise((resolve,reject)=>chrome.settingsPrivate.setPref('blanc.appearance.visual_theme',value,'',ok=>ok?resolve():reject(Error('Preference rejected'))));
@@ -39,21 +46,28 @@ const setTheme=theme=>inSettings(w,'appearance',async value=>{
 
 // What to read, in host coordinates: the pill's labels and buttons at rest,
 // the panel's field, rows and footer when it is open.
-const targets=open=>f.host.eval(`(()=>{
+const targets=async open=>[...await f.host.eval(`(()=>{
  const frame=document.getElementById(${open?"'overlay'":"'strip'"}),doc=frame.contentDocument,box=frame.getBoundingClientRect();
  const list=${open?`[['text','#addressInput'],['text','.row-title'],['icon','.act-btn svg'],['text','.footer-new span:first-of-type'],['icon','#islandFooter button svg']]`
-  :`[['text','#pillDomain'],['text','#pillPrivateChip span'],['icon','#pillNav button:not(:disabled) svg'],['icon','#pillActions button svg'],['icon','#nativeExtensions']]`};
+  :`[['text','#pillDomain'],['text','#pillPrivateChip span'],['icon','#pillNav button svg'],['icon','#pillActions button svg'],['icon','#nativeExtensions']]`};
  const found=[];
  for(const [kind,selector] of list)for(const node of doc.querySelectorAll(selector)){
   const r=node.getBoundingClientRect();
   if(r.width<4||r.height<4||getComputedStyle(node).visibility==='hidden'||node.closest('[hidden]'))continue;
-  // A disabled control is meant to recede.
-  if(node.closest('button')?.disabled)continue;
-  found.push({kind,selector,label:(node.closest('button')?.ariaLabel||node.textContent||selector).trim().slice(0,40),
+  found.push({kind:node.closest('button')?.disabled?'disabled':kind,selector,label:(node.closest('button')?.ariaLabel||node.textContent||selector).trim().slice(0,40),
    x:box.x+r.x,y:box.y+r.y,width:r.width,height:r.height});
  }
  return found.slice(0,24);
-})()`);
+})()`),...open?[]:await windowButtons()];
+// The window's own buttons, which the system's frame draws over the band:
+// Windows' are 45 DIPs wide with 1 between (windows-frame.mjs), and Linux
+// reports where its theme put them.
+async function windowButtons(){
+ if(mac)return [];
+ const at=process.platform==='win32'?(width=>[['close',22],['maximize',68],['minimize',114]].map(([kind,right])=>({kind,x:width-right-10,y:4,width:20,height:20})))(await f.host.eval('innerWidth'))
+  :(await f.host.eval('window.BlancPrototypeHost.windowButtons()')).buttons;
+ return at.map(b=>({kind:'icon',selector:'window',label:'window '+b.kind,x:b.x,y:b.y,width:b.width,height:b.height}));
+}
 
 // The ink and the surface inside each rectangle of a screen picture: the
 // surface is its commonest tone, the ink the tone farthest from it that at
@@ -85,9 +99,14 @@ const seam=(reader,png,bandHeight,width)=>reader.eval(`(async()=>{
 
 // macOS draws an inactive window's native controls in a neutral gray, so the
 // Extensions button shows its own ink only while the app is in front.
-const bringForward=()=>execFileSync('/usr/bin/osascript',['-l','JavaScript','-e',
+const bringForward=()=>!mac||execFileSync('/usr/bin/osascript',['-l','JavaScript','-e',
  `ObjC.import('AppKit');const app=$.NSRunningApplication.runningApplicationWithProcessIdentifier(${f.process.pid});app.activateWithOptions(3);delay(0.5);app.active`],{encoding:'utf8',timeout:10000}).trim()==='true';
 
+async function capture(b,file){
+ if(mac)return execFileSync('/usr/sbin/screencapture',['-x',`-R${b.x},${b.y},${b.width},${b.height}`,file],{timeout:10000});
+ const scale=await f.host.eval('devicePixelRatio'),px=v=>Math.round(v*scale);
+ await captureRect({left:px(b.x),top:px(b.y),width:px(b.width),height:px(b.height)},file);
+}
 try{
  await f.launch(config,path.join(parent,'fixture'),{testHooks:true,diskAssets:process.env.DISK_ASSETS==='1'});
  await installDriver(f.host);await assertRendering(e=>f.host.eval(e));await w.reset();
@@ -99,7 +118,7 @@ try{
  const reader=await f.connectTarget((await f.targets()).find(t=>t.type==='page'&&t.url===f.base+'/plain'));
  // The person's own light or dark, and Blanc's theme, set before the private
  // tab opens: changing them opens Settings.
- const appearances=process.env.SYSTEM==='light'?['system']:['light','dark'];
+ const appearances=mac&&process.env.SYSTEM==='light'?['system']:['light','dark'];
  for(const appearance of appearances)for(const theme of THEMES){
   await w.call('setAppearance',appearance);await setTheme(theme);
   for(const kind of ['private','ordinary']){
@@ -112,7 +131,7 @@ try{
     if(state==='panel'){await w.call('openPanel');await pause(900);}
     const name=[kind,state,appearance,theme].join('-'),file=path.join(out,name+'.png');
     await w.waitFor(async()=>bringForward(),Boolean,'Blanc Prototype in front',10000);
-    execFileSync('/usr/sbin/screencapture',['-x',`-R${bounds.x},${bounds.y},${bounds.width},${bounds.height}`,file],{timeout:10000});
+    await capture(bounds,file);
     const png=fs.readFileSync(file),rects=await targets(state==='panel');
     assert.ok(rects.length>=(state==='panel'?2:4),`${name}: found ${rects.length} things to read`);
     const entry={name,marks:await measure(reader,png,rects,bounds)};
@@ -122,13 +141,24 @@ try{
      if(kind==='private'&&entry.seam.median>6)result.failures.push(`${name}: the band and the page differ by ${entry.seam.median} along the seam`);
     }
     if(kind==='private')for(const m of entry.marks)
-     if(m.contrast<(m.kind==='text'?TEXT:ICON))result.failures.push(`${name}: ${m.label} ${m.contrast}:1`);
+     if(m.contrast<FLOOR[m.kind])result.failures.push(`${name}: ${m.label} ${m.contrast}:1`);
     result.cases.push(entry);
     console.log(name,entry.seam?`seam ${entry.seam.median}`:'',entry.marks.map(m=>`${m.label} ${m.contrast}`).join(', '));
     if(state==='panel'){await w.api('closeOverlay',[false]);await pause(500);}
    }
    await w.call('activateTab',plain);await w.call('closeTab',tab);
   }
+ }
+ // A dark site tints the band of an ordinary light window the same way.
+ if(!mac){
+  await w.call('setAppearance','light');await setTheme(THEMES[0]);
+  const dark=await w.call('openTab',`data:text/html,${encodeURIComponent('<title>Dark</title><body style="background:#101418;color:#eee">Dark site')}`);
+  await w.call('activateTab',dark);await w.call('focusWindow');await pause(1500);
+  const bounds=await w.call('windowContentBounds'),name='ordinary-dark-site',file=path.join(out,name+'.png');
+  await capture(bounds,file);
+  const entry={name,marks:await measure(reader,fs.readFileSync(file),await windowButtons(),bounds)};
+  for(const m of entry.marks)if(m.contrast<FLOOR.icon)result.failures.push(`${name}: ${m.label} ${m.contrast}:1`);
+  result.cases.push(entry);console.log(name,entry.marks.map(m=>`${m.label} ${m.contrast}`).join(', '));
  }
  result.result=result.failures.length&&process.env.MEASURE!=='1'?'fail':'pass';
  if(result.result==='fail'){process.exitCode=1;console.error(result.failures.join('\n'));}
