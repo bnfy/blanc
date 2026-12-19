@@ -12,6 +12,7 @@ import {installDriver,nativeCall} from './lib/test-driver.mjs';
 import {assertRendering,assertNodeRuntime,EnvironmentStop} from './lib/render-guard.mjs';
 import {matchStep,beforeHooks} from './steps.mjs';
 import {avoidRealPointer} from './lib/real-pointer.mjs';
+import {debugOnlyQuitStop} from './lib/quit-check.mjs';
 import {prepareSyncFixture} from './fork-steps/sync.mjs';
 import {aggregateCases} from './results.mjs';
 import {recordSpacesEvidence,spacesEvidence,spacesFailure} from './lib/spaces-evidence.mjs';
@@ -141,9 +142,12 @@ async function runCase(matches,steps,tags=[]){
   try{entry.browserExit=await fixture.close();}
   finally{try{await world.syncPeer?.sync.disable();}finally{await world.syncServer?.close();}}
   if(fixture.reapedHelpers)entry.reapedHelpers=fixture.reapedHelpers;
+  if(entry.result==='pass'&&entry.browserExit?.code!==0){
+   const log=fixture.directory?path.join(fixture.directory,'browser.log'):'',stop=fs.existsSync(log)?debugOnlyQuitStop(fs.readFileSync(log,'utf8')):null;
+   if(stop)entry.debugOnlyQuitStop=stop;else{entry.result='fail';entry.error='Native fixture did not exit cleanly';}}
   if(fixture.directory&&fs.existsSync(fixture.directory)){const keep=path.join(out,'fixtures',entry.fixture);fs.mkdirSync(keep,{recursive:true});
-   for(const f of ['browser.log','peer-browser.log','error.txt','sync-discovery.json'])if(fs.existsSync(path.join(fixture.directory,f)))fs.copyFileSync(path.join(fixture.directory,f),path.join(keep,f));
-   fs.rmSync(fixture.directory,{recursive:true,force:true});}if(entry.result==='pass'&&entry.browserExit?.code!==0){entry.result='fail';entry.error='Native fixture did not exit cleanly';}
+   for(const f of ['browser.log','peer-browser.log','error.txt','sync-discovery.json','quit-sample.txt'])if(fs.existsSync(path.join(fixture.directory,f)))fs.copyFileSync(path.join(fixture.directory,f),path.join(keep,f));
+   fs.rmSync(fixture.directory,{recursive:true,force:true});}
   });}
  if(entry.stop)throw entry.stop;
  return entry;

@@ -134,6 +134,12 @@ async function spaceAction(api,action,args){
   for(const item of (await api('listWorkspaces',[])).deleted)await api('forgetWorkspace',[item.id]);return {ok:true};}
  throw new UndefinedNativeAdapterError('Space action needs an adapter: '+action);
 }
+// The strip paints from the host's snapshot poll. Aim at the pill only once it
+// carries the state the last step reached: a just-loaded page's address can
+// still widen the centered pill and move its buttons (the shield, ad-blocking:77,
+// Mac night 20261205-0416; the warning badge, ad-blocking:71, every Linux arm64
+// night to 20261219), and the press then lands on the pill and opens the panel.
+const settleStrip=w=>w.hostEval('window.BlancPrototypeHost.refresh().then(()=>new Promise(r=>setTimeout(r,50)))');
 // Detaching a loading tab's DevTools session also releases its intercepted
 // response (core.mjs setTabPresentation's isLoading seed), so on Linux and
 // Windows only the tab being discarded detaches. The Mac keeps releasing
@@ -408,11 +414,7 @@ export const tabs={
  // timeout (link-routing.feature:37 failed that way once in 13 nights).
  async clickPillShield(w){
   const wasOpen=await overlayShown(w)&&await w.call('overlayRendererMode')==='shield';
-  // The strip paints from the host's snapshot poll. Aim only once it carries
-  // the state the last step reached: a just-loaded page's address can still
-  // widen the centered pill and move the shield (ad-blocking:77, Mac night
-  // 20261205-0416), and the press then lands on the pill and opens the panel.
-  await w.hostEval('window.BlancPrototypeHost.refresh().then(()=>new Promise(r=>setTimeout(r,50)))');
+  await settleStrip(w);
   await strip(w).locator('#pillShield').click();
   if(wasOpen)return;
   for(let i=0;i<30;i++){if(await overlayShown(w)&&await w.call('overlayRendererMode')==='shield')return;await new Promise(r=>setTimeout(r,100));}
@@ -441,6 +443,7 @@ export const tabs={
  async clickShieldPopoverToggle(w){await overlay(w).locator('#shieldPopToggle').click();},
  async clickInsecureBadge(w){
   if(await domRead(strip(w),()=>{const b=document.getElementById('pillInsecure');return !b||b.hidden;}))return false;
+  await settleStrip(w);
   await strip(w).locator('#pillInsecure').click();return true;
  },
  pillInsecureHidden:w=>domRead(strip(w),()=>document.getElementById('pillInsecure')?.hidden??null),

@@ -54,10 +54,11 @@ export async function moveOffSettledPanel() {
  const input={type:'mouseMove',x:Math.max(1,Math.floor(card.left)-60),y:Math.round(card.top+20)};
  assert.equal(await this.call('sendOverlayInput',input),true);
 }
-// F1-6, "motion inside the Island does not postpone opening", on Windows.
+// F1-6, "motion inside the Island does not postpone opening", on Windows and
+// Linux.
 // Shipping's step waits for the host's hover state after every move and
-// requires the panel within 600 ms of the first; on a hosted Windows runner
-// those round trips alone use that up. Here moves go out back to back while a
+// requires the panel within 600 ms of the first; on a hosted Windows or Linux
+// arm64 runner those round trips alone use that up. Here moves go out back to back while a
 // separate loop watches for the panel, and the panel opening while they still
 // arrive proves the point only if no gap between them was as long as the
 // dwell (island-hover-open.js, 300 ms): a postponing timer would then never
@@ -148,7 +149,7 @@ export function windowLayoutSteps(platform=process.platform) {
   await page.click('[data-focus-key="delete"]');
   await page.waitForSelector('[data-focus-key="undo"]');
  }],
- ...(platform==='win32'?[['I move within the Island every 50 milliseconds',moveWithinIslandUntilOpen]]:[]),
+ ...(platform!=='darwin'?[['I move within the Island every 50 milliseconds',moveWithinIslandUntilOpen]]:[]),
  ["the window's page is {int} by {int}",async function(width,height){
   await resize.call(this,width,height);
   await waitForGlanceResize(this,width,height);
