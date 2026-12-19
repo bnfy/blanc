@@ -75,7 +75,7 @@ export default register=>{
  register('I reviewed selected open-tab candidates from multiple source windows',async function(){await reviewed(this);});
  register('I apply the tab migration',async function(){
   // On hosted runners the 500-candidate maximum outlasts any one evaluation:
-  // Windows took 58 to 61 s against a 60 s limit (December 2026).
+  // Windows takes about a minute and had a 60 s limit (December 2026).
   this.importResult=process.platform!=='darwin' && this.importRows.length===500
    ? await applyLargeImportBatch(this,this.importProjection.sessionId,this.importRequest)
    : await page(this,`return window.bowserPages.tabImport.apply(${jsLiteral(this.importProjection.sessionId)},${jsLiteral(this.importRequest)});`,this.importRows.length>100?60000:undefined);

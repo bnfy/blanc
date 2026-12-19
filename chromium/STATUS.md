@@ -21,6 +21,32 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-19 — The suite's flaky cases, test harness only.** Causes found in
+  the nights since December 12, each fixed where the harness raced the browser:
+  `releasePages` returned before the browser had dropped the DevTools session,
+  and Chromium refuses to discard an inspected page (11 of 36 first tries on a
+  hosted Windows runner, 0 of 36 with the wait), behind most quiet-tab retries;
+  `focusWindow` took the keyboard from an open glass Island panel (the
+  `tab-drag.feature` island cases since `6a6f19cb8`); clicks on the closed pill
+  now all go through `clickPill`, which waits for it to settle
+  (`ad-blocking.feature:71`, `private-tabs.feature:16`); `tabLayout` waited for
+  a stale layout (`vertical-tabs.feature:34`); a child frame that changes
+  process is looked up again (`link-routing.feature:62`); a saved Space waits to
+  be the window's own (`island-and-commands.feature:448`); Linux uses Windows'
+  pointer step for `:49`, and Windows uses Linux's polling for the 500-tab
+  import, which sat on a 60 s limit. `link-routing.feature:79`'s unclean quit is
+  Chromium's own debug-only assertion (`shortcuts_database.cc`, "database is
+  locked"), compiled out of official builds: that one line alone is recorded as
+  `debugOnlyQuitStop`, not failed. Mac: 168 runs of the affected cases and then
+  the whole suite (638 cases, `macos-2ba6acd6e050deb6`) with no retry; hosted
+  Windows (185 cases twice, then the import twice) and Linux (204 cases, arm64
+  twice and x64) on the December 19 prototypes with no retry left. Not found:
+  why `local-profiles.feature:27` hung on quit on December 12 and 16; it did not
+  recur, and a hung quit now leaves `quit-sample.txt`. A refused quiet records
+  `quietRefusal`. Open, and not from this change:
+  `native-extension-open-popup.mjs` fails on this candidate with old and new
+  harness alike (4 of 4 each): with Auto-hide's push style the popup opens at
+  the window's top right, not under the Island.
 - **2026-12-19 — Escape cancels Glance's Change picker, not the Glance.** The
   picker gets the keyboard 15-30 ms after Change is clicked, so a quick Escape
   reached the card and closed the whole Glance; `glance.feature:7` needed a retry
