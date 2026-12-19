@@ -353,20 +353,34 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
       // sequence of an unshared Space that has no assigned identities yet.
       const auto* old_tabs = prior ? prior->FindList("tabs") : nullptr;
       const auto* old_capture = prior ? prior->FindDict("sharedCapture") : nullptr;
-      bool same_unshared = old_tabs && old_tabs->size() == urls->size() && !row.FindString("sharedId");
-      if (same_unshared) for (size_t j = 0; j < urls->size(); ++j)
-        same_unshared &= (*urls)[j].is_string() && (*old_tabs)[j].GetDict().FindString("url") &&
+      bool same_urls = old_tabs && old_tabs->size() == urls->size();
+      if (same_urls) for (size_t j = 0; j < urls->size(); ++j)
+        same_urls &= (*urls)[j].is_string() && (*old_tabs)[j].GetDict().FindString("url") &&
             *(*old_tabs)[j].GetDict().FindString("url") == (*urls)[j].GetString();
-      for (size_t j = 0; old_tabs && j < old_tabs->size(); ++j) {
-        const auto& old_tab = (*old_tabs)[j].GetDict();
-        if (!old_tab.FindBool("deferredLink").value_or(false) ||
-            !old_tab.FindString("url") || *old_tab.FindString("url") != (*urls)[i].GetString()) continue;
-        bool identity = same_unshared && i == j;
-        if (old_capture) for (const char* key : {"localIds", "tabIds"}) {
+      // The saved tab this row's tab was: by its own identity, or by its
+      // place while no address has changed.
+      const base::DictValue* old_tab = nullptr;
+      bool identified = false;
+      if (old_capture) for (size_t j = 0; old_tabs && j < old_tabs->size() && !identified; ++j)
+        for (const char* key : {"localIds", "tabIds"}) {
           const auto* current = At(row, key, i), *old = At(*old_capture, key, j);
-          identity |= current && old && current->is_string() && !current->GetString().empty() && *current == *old;
+          if (!current || !old || !current->is_string() || current->GetString().empty() || *current != *old) continue;
+          old_tab = &(*old_tabs)[j].GetDict(); identified = true; break;
         }
-        if (identity) tab.Set("deferredLink", true);
+      if (!old_tab && same_urls) old_tab = &(*old_tabs)[i].GetDict();
+      if (old_tab) {
+        // What only this device's record holds, so a pass over a closed Space
+        // never loses it. `importName` is left out on purpose: the name is in
+        // the Spaces list by now, and a kept one would refuse a later import.
+        const auto* home = old_tab->FindString("pinnedHomeUrl");
+        if (home && *tab.FindBool("pinned")) tab.Set("pinnedHomeUrl", *home);
+        const auto* old_url = old_tab->FindString("url");
+        if (old_url && *old_url == (*urls)[i].GetString()) {
+          for (const char* key : {"title", "sharedColdNavigation"})
+            if (const auto* value = old_tab->FindString(key)) tab.Set(key, *value);
+          if (old_tab->FindBool("deferredLink").value_or(false) && (identified || !row.FindString("sharedId")))
+            tab.Set("deferredLink", true);
+        }
       }
       tabs.Append(std::move(tab));
     }
