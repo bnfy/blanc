@@ -21,6 +21,21 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-19 — A closed Space keeps its pinned tabs' home addresses.** The
+  Linux night `20261219-0400` failed one Arc import case on arm64 and passed it
+  on the rerun; the cause was real. The Shared Spaces pass rewrites every closed
+  Space's record about a second after it closes, with Sync on or off, and
+  `ToRecord` dropped the tab's `pinnedHomeUrl`, `title` and
+  `sharedColdNavigation`. Every public beta checked has it (Mac beta.2 and
+  beta.25, Windows 958, Linux 960). It was reproduced on the night's Mac build
+  `macos-3a48de5bd5c98f4b`; an address already erased can't be brought back. The
+  pass now keeps them, matching a tab by its identity or, with no address
+  changed, by its place. The same work found two things the 1.x importer left
+  behind, in Spaces and saved windows: the names people gave their tabs, and the
+  mark on tabs a restricted page opened. `tools/space-record.test.mjs` fails when
+  a record gains a field the pass would drop; `tests/native-space-record.mjs` and
+  `tests/native-profile-import.mjs` check both in the browser. Candidate
+  `macos-b68e9110a59a4c63`. Not run on Windows or Linux yet.
 - **2026-12-19 — A private tab has one dark look on the Mac.** The owner's
   screenshot of Blanc Beta 2.0.0-beta.25 on a light Mac showed a milky gray
   Island under pale private ink, navy Extensions blocks, a flat band and a brown

@@ -185,8 +185,9 @@ int ImportGroupColor(const std::string* hex) {
 // Shipping's saved window columns (workspaces-model.js, session-workspace.js)
 // as the fork's Space record. Tabs the fork cannot hold are left out, with
 // groups and the current tab following; a window left with no tab is not
-// imported. `source` maps each kept tab to its place in the columns, and
-// `titles` holds each kept tab's title, for a window that is opened.
+// imported. `source` maps each kept tab to its place in the columns, `names`
+// holds the name the person gave each kept tab (or nothing), and `titles` its
+// page title, for a window that is opened.
 struct ImportedWindow {
   ImportedWindow();
   ImportedWindow(ImportedWindow&&);
@@ -194,7 +195,7 @@ struct ImportedWindow {
   ~ImportedWindow();
   base::DictValue record;
   std::vector<size_t> source;
-  std::vector<std::string> titles;
+  std::vector<std::string> names, titles;
 };
 ImportedWindow::ImportedWindow() = default;
 ImportedWindow::ImportedWindow(ImportedWindow&&) = default;
@@ -208,6 +209,12 @@ std::optional<ImportedWindow> ConvertImportedWindow(const base::DictValue& colum
   const auto* pinned = columns.FindList("pinned");
   const auto* meta = columns.FindList("meta");
   const auto* groups = columns.FindList("groups");
+  // Tabs a restricted page opened stay marked. As in 1.x (restoredMarker), a
+  // stamped record marks every tab it does not clear, one with a stamp not
+  // known here marks all, and an unstamped (older) one marks none.
+  const bool stamped = columns.contains("documentPolicy");
+  const bool known_stamp = columns.FindInt("documentPolicy") == 1;
+  const auto* restricted = columns.FindList("inheritsDocumentPolicy");
   std::map<std::string, int> group_index;
   base::ListValue out_groups, tabs;
   ImportedWindow out;
@@ -242,15 +249,21 @@ std::optional<ImportedWindow> ConvertImportedWindow(const base::DictValue& colum
     if (static_cast<int>(i) == wanted_active) active = static_cast<int>(tabs.size());
     auto tab = base::DictValue().Set("url", url.spec())
         .Set("pinned", pinned && i < pinned->size() && (*pinned)[i].GetIfBool().value_or(false)).Set("group", group);
-    std::string title;
+    if (stamped && !(known_stamp && restricted && i < restricted->size() && (*restricted)[i].GetIfBool() == std::optional<bool>(false)))
+      tab.Set("inheritsDocumentPolicy", true);
+    std::string title, custom;
     if (meta && i < meta->size() && (*meta)[i].is_dict()) {
       const auto& row = (*meta)[i].GetDict();
       const auto* home = row.FindString("pinnedHomeUrl");
       if (home && ValidPinnedHome(GURL(*home))) tab.Set("pinnedHomeUrl", *home);
       if (const auto* text = row.FindString("title")) title = text->substr(0, 4096);
+      if (const auto* text = row.FindString("customTitle"); text && text->size() <= 1024) custom = *text;
     }
+    // An older record may not name a pin's home address: it is the tab's own.
+    if (*tab.FindBool("pinned") && !tab.contains("pinnedHomeUrl") && ValidPinnedHome(url)) tab.Set("pinnedHomeUrl", url.spec());
     tabs.Append(std::move(tab));
     out.source.push_back(i);
+    out.names.push_back(std::move(custom));
     out.titles.push_back(std::move(title));
   }
   if (tabs.empty()) {
@@ -260,6 +273,7 @@ std::optional<ImportedWindow> ConvertImportedWindow(const base::DictValue& colum
     if (!allow_empty) return std::nullopt;
     tabs.Append(base::DictValue().Set("url", "chrome://newtab/").Set("pinned", false).Set("group", -1));
     out.source.push_back(0);
+    out.names.emplace_back();
     out.titles.emplace_back();
     out_groups.clear();
     active = 0;
@@ -276,6 +290,17 @@ std::optional<base::DictValue> ImportSpaceRecord(const base::DictValue& space, i
   if (!window) return std::nullopt;
   window->record.Set("importName", *name);
   window->record.Set("importSequence", sequence);
+  // A Space keeps its tabs' given names beside its record, where opening it
+  // and Shared Spaces both read them.
+  if (std::ranges::any_of(window->names, [](const auto& text) { return !text.empty(); })) {
+    base::ListValue meta;
+    for (const auto& text : window->names) {
+      base::DictValue row;
+      if (!text.empty()) row.Set("customTitle", text);
+      meta.Append(std::move(row));
+    }
+    window->record.Set("sharedCapture", base::DictValue().Set("meta", std::move(meta)));
+  }
   return std::move(window->record);
 }
 
@@ -319,6 +344,8 @@ int OpenImportedWindow(Profile* profile, const base::DictValue& columns) {
       const auto* home = spec.FindString("pinnedHomeUrl");
       saved.extra_data[kPinnedHomeKey] = home ? *home : *spec.FindString("url");
     }
+    if (!window->names[i].empty()) saved.extra_data[kTabNameKey] = window->names[i];
+    if (spec.FindBool("inheritsDocumentPolicy").value_or(false)) saved.extra_data[kInheritedDocumentPolicyKey] = "1";
     // Before the current tab: at its own place. After it: at the end so far.
     const int at = i < current ? base_index + static_cast<int>(i) : model->count();
     auto* live = context->AddRestoredTab(saved, at, false, false, sessions::tab_restore::TAB);

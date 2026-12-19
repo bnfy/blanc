@@ -9177,7 +9177,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           auto* tab = model->GetWebContentsAt(i);
           auto row = base::DictValue().Set("url", tab->GetVisibleURL().spec())
               .Set("title", base::UTF16ToUTF8(tab->GetTitle())).Set("pinned", TabPinned(model, i))
-              .Set("active", i == model->active_index()).Set("quiet", TabAsleep(tab));
+              .Set("active", i == model->active_index()).Set("quiet", TabAsleep(tab))
+              .Set("customTitle", CustomTabName(tab)).Set("pinnedHomeUrl", PinnedHome(tab))
+              .Set("restricted", HasInheritedDocumentPolicy(tab));
           // The saved title, which a tab keeps until its page loads.
           if (auto* entry = tab->GetController().GetLastCommittedEntry(); entry && tab->GetController().NeedsReload()) {
             row.Set("title", base::UTF16ToUTF8(entry->GetTitle()));
