@@ -16,7 +16,8 @@ in a release build, or on a real person's data.
 ## Moves, for every profile
 
 Favorites with their folders, order and empty folders; history with site icons;
-Start Page pins; archived tabs; Spaces; site permissions (camera, microphone,
+Start Page pins; archived tabs; Spaces; the names given to tabs, pinned tabs'
+home addresses and the mark on tabs a restricted page opened; site permissions (camera, microphone,
 location, notifications); zoom set for a site; Reader's colors, typeface and
 size; the downloads list (the files stay where they are); open windows with
 their groups, pins and splits (up to 10); words added to the spelling dictionary
@@ -94,6 +95,12 @@ fails on any stored file or setting without a decision in
 `chromium/profile-import-stores.json` or `chromium/settings-keys.json`. It found
 nothing undecided at v1.56.1. The fork suite runs it, and `main`'s CI doesn't, so
 a new 1.x setting is caught when `main` is next merged here.
+
+On December 19 it was shown to miss fields inside a store it counts as decided:
+tabs' given names and restricted marks were left behind, and a moved Space lost
+its pinned tabs' home addresses about a second later, to the Shared Spaces pass.
+All three are fixed and checked on the Mac (`macos-b68e9110a59a4c63`), in
+`native-profile-import.mjs`.
 
 ## Still to prove
 
