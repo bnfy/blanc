@@ -28,7 +28,7 @@ test('Island bars swap every Chromium product icon for the Sunrise, dark mode\'s
 test('Island bars adapt the provider colors to a site-tinted band', () => {
   const view = added('0085-blanc-infobar-band.patch', 'chrome/browser/ui/views/infobars/infobar_view.cc');
   const ui = fs.readFileSync(file('blanc/browser/ui/blanc_prototype_ui.cc'), 'utf8');
-  const style = ui.slice(ui.indexOf('std::optional<InfoBarStyle> InfoBarStyleFor('), ui.indexOf('ui::ImageModel InfoBarMark()'));
+  const style = ui.slice(ui.indexOf('std::optional<InfoBarStyle> InfoBarStyleFor('), ui.indexOf('std::optional<SkColor> WindowButtonBand('));
   assert.doesNotMatch(style + view, /SkColorSetRGB|gfx::kGoogle|0x[0-9a-f]+/i);
   assert.match(style, /background = \*owner->band_color/);
   assert.match(style, /BlendForMinContrast\(colors->GetColor\(id\), background\)/);

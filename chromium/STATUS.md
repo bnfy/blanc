@@ -36,6 +36,38 @@ hardware stays pending.
   a record gains a field the pass would drop; `tests/native-space-record.mjs` and
   `tests/native-profile-import.mjs` check both in the browser. Candidate
   `macos-b68e9110a59a4c63`. Not run on Windows or Linux yet.
+- **2026-12-19 — The private look on Windows, Linux and Android, and disabled
+  buttons that can be seen.** Two faults, both older than the private look.
+  (1) The open panel and the Glance header drew a disabled button (Back,
+  Forward, Favorite) in the hairline color, 1.25:1 to 1.48:1 in all 24 theme
+  and mode pairs. They now use the closed Island's rule (#941), 45% of the dim
+  ink: 1.9:1 to 2.8:1, and 2.1:1 to 3.1:1 on the Mac's screen with glass on or off.
+  (2) Windows' and Linux's own minimize, maximize and close buttons took their
+  ink from the window's light or dark palette, but they sit on the Island's
+  band, which a private tab or a dark site turns dark in a light window. On
+  Windows they were black on black (1.05:1); on Linux gray (3.3:1), and under a
+  light GTK theme, which a new GNOME profile starts on, only the theme's white
+  shadow showed. Patch 0149 gives Windows and Linux the band
+  (`WindowButtonBand`) to choose their ink by and repaints when it changes;
+  GTK's images are inked again, without that shadow, only where their symbol
+  can't be read (`KeepWindowButtonReadable`), so a theme with colored buttons
+  keeps them. Now 13:1 or better.
+  Everything else of the private look holds on both: labels 4.5:1 or better,
+  the Extensions button 11:1, band and page within 2 levels.
+  `tests/native-private-look.mjs` now runs on Windows and Linux too, reads the
+  window's buttons and disabled buttons, compares each window button's shape
+  with an ordinary light window's, and runs a second time as GNOME on Linux.
+  Candidates `windows-x64-5ee94a2696398878` and `linux-x64-269326841c30a9b6`
+  (runs 50503755679 and 50503316936), against the night's `windows-x64-7613581084030170`
+  and `linux-x64-b86a1b4e0d296a0d` (50498193636, 50498256519); Mac
+  `macos-313d16f22f37ea8a`. **Android needed no change**: on an emulator
+  (`AndroidDebugX64`) a private tab's Island and palette are the same in light
+  and dark, with every label and icon at 5.4:1 or better and a disabled Back at
+  3.05:1 (`tests/android/private-look.mjs`, new). Not checked: Linux arm64, KDE
+  and other Qt themes, Windows high contrast, and Android hardware. Totals: 140
+  incremental desktop patches, 443 text paths, 1,181 hunks (476 paths and 1,370
+  hunks with the baseline).
+
 - **2026-12-19 — A private tab has one dark look on the Mac.** The owner's
   screenshot of Blanc Beta 2.0.0-beta.25 on a light Mac showed a milky gray
   Island under pale private ink, navy Extensions blocks, a flat band and a brown
@@ -53,7 +85,8 @@ hardware stays pending.
   from 1.7:1 to 6.2:1 and the step between band and page from 28 levels to 1;
   ordinary tabs are unchanged. Candidate `macos-606cf7fc542d67d3`, against the
   night's `macos-3a48de5bd5c98f4b`. Android's Start Page copies the same files,
-  so its private page changes too. **Not checked on Windows, Linux or Android.**
+  so its private page changes too. Windows, Linux and Android were checked the
+  same day (the entry above).
 
 - **2026-12-18 — Everything in a 1.x profile moves (G5), checked in a Mac test build.** The owner
   asked to close every gap, website sign-ins and the downloads list included,
