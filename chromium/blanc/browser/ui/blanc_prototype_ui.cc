@@ -17498,22 +17498,23 @@ void KeepWindowButtonReadable(views::Button* button, SkColor band) {
     const auto state = static_cast<views::Button::ButtonState>(i);
     const gfx::ImageSkia image = image_button->GetImage(state);
     if (image.isNull()) continue;
-    // The tone of the button's solid pixels, a lone symbol or a filled shape,
-    // leaving out a shadow already in the readable ink.
+    // The tone of the button's most opaque pixels: a lone symbol, or a filled
+    // shape. A theme's shadow under the symbol is fainter, so it doesn't count.
     const SkBitmap bitmap = image.GetRepresentation(1.0f).GetBitmap();
+    const auto each = [&bitmap](auto visit) {
+      for (int y = 0; y < bitmap.height(); ++y)
+        for (int x = 0; x < bitmap.width(); ++x) visit(bitmap.getColor(x, y));
+    };
+    uint32_t opaque = 0;
+    each([&](SkColor color) { opaque = std::max<uint32_t>(opaque, SkColorGetA(color)); });
     uint64_t red = 0, green = 0, blue = 0, solid = 0;
-    for (int y = 0; y < bitmap.height(); ++y) {
-      for (int x = 0; x < bitmap.width(); ++x) {
-        const SkColor color = bitmap.getColor(x, y);
-        if (SkColorGetA(color) < 0x80 ||
-            color_utils::GetContrastRatio(SkColorSetA(color, 0xFF), readable) < 1.5f)
-          continue;
-        red += SkColorGetR(color);
-        green += SkColorGetG(color);
-        blue += SkColorGetB(color);
-        ++solid;
-      }
-    }
+    each([&](SkColor color) {
+      if (!SkColorGetA(color) || SkColorGetA(color) * 10 < opaque * 9) return;
+      red += SkColorGetR(color);
+      green += SkColorGetG(color);
+      blue += SkColorGetB(color);
+      ++solid;
+    });
     if (!solid) continue;
     const SkColor ink = SkColorSetRGB(red / solid, green / solid, blue / solid);
     // 3:1, what WCAG 1.4.11 asks of a control's graphic.

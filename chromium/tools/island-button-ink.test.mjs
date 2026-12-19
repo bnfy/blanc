@@ -45,6 +45,8 @@ test('the window\'s own buttons take their ink from the band, and repaint with i
   assert.match(patch, /if \(button_band_ != band\) \{\n\+ {4}button_band_ = band;\n\+ {4}cache_ = std::nullopt;/);
   assert.match(patch, /if \(redraw && band\) \{[\s\S]+KeepWindowButtonReadable\(button, \*band\);/);
   assert.match(ui, /GetContrastRatio\(ink, band\) >= 3\) continue;/);
+  // The symbol is the most opaque part; its shadow must not stand in for it.
+  assert.match(ui, /SkColorGetA\(color\) \* 10 < opaque \* 9\) return;/);
   // Without a light theme's shadow, which would be inked as part of the symbol.
   assert.match(ui, /SkColorSetA\(ink_, SkColorGetA\(color\) \* away \/ full_\)/);
   assert.match(ui, /#if BUILDFLAG\(IS_LINUX\)\n[^\n]+\n {2}non_client->frame_view\(\)->InvalidateLayout\(\);/);
