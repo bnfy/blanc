@@ -429,7 +429,7 @@ html { --stage-w: 100vw; }
 /* The pill's glyph size and stroke, so the two read as one control family. */
 .glance-nav-btn svg { width: 14px; height: 14px; stroke-width: 1.4; }
 .glance-header .glance-nav-btn:disabled {
-  color: var(--border);
+  color: color-mix(in srgb, var(--text-dim) 45%, transparent);
   background: transparent;
   cursor: default;
 }
@@ -2611,7 +2611,9 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
   padding: 0;
 }
 .act-btn:hover:not(:disabled) { background: var(--surface); color: var(--text); }
-.act-btn:disabled { color: var(--border); cursor: default; }
+/* The pill's disabled ink (.pill-btn:disabled): the border color left Back and
+   Forward all but invisible in the open panel. */
+.act-btn:disabled { color: color-mix(in srgb, var(--text-dim) 45%, transparent); cursor: default; }
 
 #heartBtn.favorited { color: var(--accent); }
 #heartBtn.favorited svg path { fill: currentColor; }
