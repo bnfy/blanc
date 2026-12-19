@@ -47,17 +47,17 @@ async function reviewed(w,count=6){seed(w,count);await before(w);await open(w);a
  const p=w.importProjection;w.importRequest={generation:p.generation,groups:[],ungroupedCandidateIds:p.candidates.map(c=>c.candidateId)};}
 // The sheet closes itself on success. Keep its single pending native reply
 // on the fixture host so polling survives the sheet's removal.
-export async function applyLinuxImportBatch(w,session,selection) {
+export async function applyLargeImportBatch(w,session,selection) {
  const started=await page(w,`
-  globalThis.__linuxImportBatch = null;
+  globalThis.__largeImportBatch = null;
   window.bowserPages.tabImport.apply(${jsLiteral(session)},${jsLiteral(selection)}).then(
-   result => {globalThis.__linuxImportBatch = {result};},
-   error => {globalThis.__linuxImportBatch = {error:String(error)};});
+   result => {globalThis.__largeImportBatch = {result};},
+   error => {globalThis.__largeImportBatch = {error:String(error)};});
   return true;`);
  assert.equal(started,true,'large import started from the sheet');
  // Hosted arm64 runners vary about fourfold: the same build imported in 34 s
  // on one and needed over 120 s on another (December 2026).
- const reply=await w.waitFor(()=>w.hostEval('globalThis.__linuxImportBatch'),Boolean,
+ const reply=await w.waitFor(()=>w.hostEval('globalThis.__largeImportBatch'),Boolean,
   '500-tab native import to finish',300000);
  if (reply.error) throw Error(reply.error);
  return reply.result;
@@ -74,10 +74,10 @@ export default register=>{
  register('no tabs, groups, or Favorites have been created',async function(){assert.deepEqual(identities(await this.state()),identities(this.importBefore));assert.deepEqual(await this.call('bookmarkRecords'),this.importFavorites);});
  register('I reviewed selected open-tab candidates from multiple source windows',async function(){await reviewed(this);});
  register('I apply the tab migration',async function(){
-  // Applying the 500-candidate maximum takes longer than one default
-  // evaluation on the slower Windows runner.
-  this.importResult=process.platform==='linux' && this.importRows.length===500
-   ? await applyLinuxImportBatch(this,this.importProjection.sessionId,this.importRequest)
+  // On hosted runners the 500-candidate maximum outlasts any one evaluation:
+  // Windows took 58 to 61 s against a 60 s limit (December 2026).
+  this.importResult=process.platform!=='darwin' && this.importRows.length===500
+   ? await applyLargeImportBatch(this,this.importProjection.sessionId,this.importRequest)
    : await page(this,`return window.bowserPages.tabImport.apply(${jsLiteral(this.importProjection.sessionId)},${jsLiteral(this.importRequest)});`,this.importRows.length>100?60000:undefined);
   if(this.importResult?.ok){await this.waitForState(s=>s.tabs.filter(t=>this.importResult.tabIds.includes(t.id)).length===this.importRows.length);}
  });
