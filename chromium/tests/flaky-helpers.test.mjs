@@ -88,3 +88,14 @@ test('only the shortcuts database assertion excuses an unclean quit', () => {
   locked + '\nReceived signal 11 SEGV_MAPERR 000000000010'])
   assert.equal(debugOnlyQuitStop(log), null, JSON.stringify(log.slice(-60)));
 });
+
+test('a refused quiet keeps the browser\'s reasons, and a later success clears them', async () => {
+ const answers = [false, true], asked = [];
+ const w = {app: {releasePages() {}}, api: async () => answers.shift(),
+  native: async (method, args) => { asked.push([method, ...args]); return {loading: true}; }};
+ assert.equal(await tabs.sleepTab(w, '17'), false);
+ assert.deepEqual(w.quietRefusal, {loading: true});
+ assert.deepEqual(asked, [['quietState', 17]]);
+ assert.equal(await tabs.sleepTab(w, '17'), true);
+ assert.equal(w.quietRefusal, null);
+});

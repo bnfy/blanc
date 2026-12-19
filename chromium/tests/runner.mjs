@@ -125,6 +125,7 @@ async function runCase(matches,steps,tags=[]){
    .then(()=>assertRendering(e=>fixture.host.eval(e))).catch(stop=>{if(stop.code==='BLANC_ENVIRONMENT_STOP')error=stop;});
   if(error.code==='BLANC_ENVIRONMENT_STOP'){entry.stop=error;}
   else{entry.result=error.code==='BLANC_ADAPTER_UNDEFINED'?'undefined':'fail';entry.error=String(error.message||error);
+   if(entry.result==='fail'&&world.quietRefusal)entry.quietRefusal=world.quietRefusal;
    if(entry.result==='fail'&&spacesFailure(entry.error))entry.spacesMenu=await spacesEvidence(world);if(fs.existsSync(fixture.directory||''))fs.writeFileSync(path.join(fixture.directory,'error.txt'),String(error.stack||error));}}
  finally{
   await phase('teardown',async()=>{
@@ -183,7 +184,7 @@ for(const scenario of inventory.scenarios){
      try{result=await measuredAttempt(timing,()=>runCase(matches.slice(0,runnable),test.steps,scenario.tags));}
      catch(error){timing.stop={code:error.code??null,message:error.message};throw error;}
      finally{timing.totalMs=performance.now()-started;timing.result=result?.result==='pass'&&runnable<matches.length?'undefined':result?.result??(timing.stop?.code==='BLANC_ENVIRONMENT_STOP'?'environment-stop':'run-error');timings.push(timing);writeTimings();}
-     if(attempt===2){entry.retried=true;entry.firstAttempt={result:entry.result,error:entry.error,...(entry.spacesMenu&&{spacesMenu:entry.spacesMenu})};delete entry.error;delete entry.spacesMenu;}
+     if(attempt===2){entry.retried=true;entry.firstAttempt={result:entry.result,error:entry.error,...(entry.spacesMenu&&{spacesMenu:entry.spacesMenu}),...(entry.quietRefusal&&{quietRefusal:entry.quietRefusal})};delete entry.error;delete entry.spacesMenu;delete entry.quietRefusal;}
      Object.assign(entry,result);
      if(runnable<matches.length&&entry.result==='pass'){entry.result='undefined';entry.prefixPassed=true;}
      if(entry.result!=='fail')break;

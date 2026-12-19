@@ -150,7 +150,11 @@ export async function quietTab(w,id,platform=process.platform){
   page.cdp?.close();
   page.cdp=null;
  }else w.app.releasePages();
- return w.api('quietTab',[id]);
+ const quieted=await w.api('quietTab',[id]);
+ // Rarely an eligible-looking tab is refused, and the answer alone never says
+ // why: keep the browser's own reasons for the case's record.
+ w.quietRefusal=quieted===false?await w.native('quietState',[nativeId(id)]).catch(error=>({error:error.message})):null;
+ return quieted;
 }
 export const tabs={
  selectTabRows:(w,id,mode)=>w.api('selectTab',[id==null?null:String(id),mode]),
