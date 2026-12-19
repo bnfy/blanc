@@ -52,14 +52,16 @@ test('postage frames the headline, with the device action first and no overflow'
       assert.equal(await hero.locator('.stamp img').evaluateAll(images => images.every(i => i.naturalWidth > 0)), true);
       assert.equal(await hero.locator('.mail-phone-link').getAttribute('href'), iphoneBeta.joinUrl);
       const downloads = page.locator('a[href="' + macRelease.downloadUrl + '"]');
-      assert.equal(await downloads.count(), 4);
-      assert.deepEqual((await downloads.allTextContents()).map(text => text.trim()), Array(4).fill('Download Mac beta'));
+      assert.equal(await downloads.count(), 3);
+      assert.deepEqual((await downloads.allTextContents()).map(text => text.trim()), Array(3).fill('Download Mac beta'));
       assert.match(await page.locator('#mac small').innerText(), /Mac beta/);
       if (width > 700) assert.match(await hero.locator('.mail-access small').innerText(), /Mac beta free for 14 days/);
       assert.match(await page.locator('#pricing').innerText(), /Mac beta free for 14 days/);
       const primary = width <= 700 ? '.mail-phone-link' : '.mail-mac-link';
       assert.equal(await hero.locator(primary).evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(35, 28, 17)');
-      assert.ok(await page.locator('.mail-bar '+primary).isVisible());
+      const signIn = page.locator('.mail-bar .mail-sign-in');
+      assert.ok(await signIn.isVisible());
+      assert.equal(await signIn.getAttribute('href'), 'https://mail.inbox.day/');
       assert.equal(await hero.locator('h1').evaluate(el => Math.round(el.clientHeight/parseFloat(getComputedStyle(el).lineHeight))), 2, width+'px');
     } finally { await context.close(); }
   }
