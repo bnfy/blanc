@@ -10,7 +10,7 @@
   --mail-band-text:var(--champagne-dark-ink);--mail-band-muted:var(--champagne-dark-secondary);--mail-band-gold:var(--champagne-dark-accent);
   --mail-arrive:cubic-bezier(.16,1,.3,1);
   --mail-margin:clamp(1.25rem,3.1vw,5rem);--mail-ivory:#fcf5e9;--mail-pine:#19382d;
-  --mail-bar-h:clamp(4.25rem,6.35vw,7.6rem);
+  --mail-bar-h:clamp(4.25rem,5vw,4.75rem);
 }
 
 /* ---------- Page base ---------- */
@@ -43,13 +43,13 @@
 /* Sunrise and lettering on the hero paper, then a solid sticky bar. */
 .mail-bar{position:sticky;top:0;z-index:29;background:var(--mail-ivory);box-shadow:0 1px 0 transparent;font-family:var(--mail-font);font-variation-settings:"ROND" 50;font-feature-settings:"clig" 0,"calt" 0;transition:box-shadow 160ms ease}
 .mail-bar[data-scrolled]{box-shadow:0 1px 0 var(--champagne-separator)}
-.mail-bar-inner{display:flex;align-items:center;gap:2.5vw;height:var(--mail-bar-h);padding-inline:var(--mail-margin);box-sizing:border-box}
+.mail-bar-inner{display:flex;align-items:center;gap:clamp(1.5rem,2.25vw,2.25rem);height:var(--mail-bar-h);padding-inline:var(--mail-margin);box-sizing:border-box}
 .mail-bar-title{display:flex;align-items:center;flex:none;margin-right:auto;text-decoration:none}
-.mail-bar-mark{display:block;width:auto;height:clamp(2.3rem,4.5vw,5.4rem)}
-.mail-bar-wordmark{display:block;width:auto;height:clamp(1.45rem,2.45vw,3rem)}
+.mail-bar-mark{display:block;width:auto;height:clamp(2.3rem,4.5vw,3.125rem)}
+.mail-bar-wordmark{display:block;width:auto;height:clamp(1.45rem,2.45vw,1.6875rem)}
 .mail-bar :is(a,button):focus-visible{outline:2px solid var(--mail-ink);outline-offset:4px}
-.mail-bar-links{display:flex;align-items:center;gap:clamp(1.25rem,3vw,3.75rem);min-width:0;margin:0;padding:0;list-style:none}
-.mail-bar-links a{display:block;padding:6px 0;color:var(--mail-ink);font-weight:600;font-size:clamp(1rem,1.47vw,1.75rem);white-space:nowrap;text-decoration:none;text-underline-offset:8px;text-decoration-thickness:1.5px;transition:color 160ms ease}
+.mail-bar-links{display:flex;align-items:center;gap:clamp(1.25rem,2.25vw,2.25rem);min-width:0;margin:0;padding:0;list-style:none}
+.mail-bar-links a{display:flex;align-items:center;min-height:44px;color:var(--mail-ink);font-weight:600;font-size:clamp(1rem,1.15vw,1.0625rem);white-space:nowrap;text-decoration:none;text-underline-offset:8px;text-decoration-thickness:1.5px;transition:color 160ms ease}
 .mail-bar-links a[aria-current]{text-decoration-line:underline}
 @media(hover:hover){.mail-bar-links a:hover{color:var(--mail-muted)}}
 .mail-bar-sections{display:none;flex:none;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--champagne-ink);cursor:pointer;transition:background-color 160ms ease,transform 100ms ease-out}
@@ -287,7 +287,7 @@ body:has(.mail-bar){background:var(--mail-ivory);color:var(--mail-ink)}
 .mail-access .mail-mac-link,.mail-access .mail-sign-in{padding:.8em 1.35em;border-radius:99rem;background:var(--mail-ink);color:var(--mail-paper);text-decoration:none}
 .mail-access .mail-phone-link{text-decoration:none}
 .mail-access small{flex-basis:100%;font-size:max(.875rem,.84em);font-weight:450}
-.mail-access--bar{justify-self:end;font-size:clamp(.93rem,1.28vw,1.5rem)}
+.mail-access--bar{justify-self:end;font-size:clamp(.93rem,1.1vw,1rem)}
 .mail-phone-note{display:none}
 .mail-access a:hover{transform:translateY(-2px)}
 .mail-access .mail-mac-link:hover,.mail-access .mail-sign-in:hover{color:var(--mail-paper);background:var(--mail-pine)}

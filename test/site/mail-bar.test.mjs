@@ -158,7 +158,7 @@ test('at 320px the bar fits whichever font draws it', async () => {
 
 test('the four links move to the menu at 900px', async () => {
   for (const font of [null, 'Verdana, "DejaVu Sans", sans-serif']) {
-    for (const width of [1440, 961, 901, 900, 701, 600, 390, 320]) {
+    for (const width of [1920, 1440, 961, 901, 900, 701, 600, 390, 320]) {
       const { page, context } = await openPage('/mail', width);
       try {
         if (font) await page.addStyleTag({ content: `.mail-bar { font-family: ${font} !important; }` });
@@ -179,7 +179,7 @@ test('the four links move to the menu at 900px', async () => {
         assert.equal(bar.menu, width <= 900, `${state}: the ≡ menu`);
         if (bar.inline) assert.ok(bar.linksBeforeSignIn, `${state}: the links end before Sign in`);
         assert.ok(bar.signInInside, `${state}: Sign in stays inside the bar`);
-        assert.equal(bar.height, Math.round(Math.max(68, width * .0635)), `${state}: the bar keeps one row`);
+        assert.equal(bar.height, Math.round(Math.min(76, Math.max(68, width * .05))), `${state}: the bar keeps one row`);
       } finally { await context.close(); }
     }
   }
