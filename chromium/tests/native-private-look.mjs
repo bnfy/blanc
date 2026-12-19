@@ -126,7 +126,9 @@ try{
  const reader=await f.connectTarget((await f.targets()).find(t=>t.type==='page'&&t.url===f.base+'/plain'));
  // The person's own light or dark, and Blanc's theme, set before the private
  // tab opens: changing them opens Settings.
- const appearances=mac&&process.env.SYSTEM==='light'?['system']:['light','dark'];
+ // As GNOME, Blanc stays on System: a Light or Dark choice leaves the GTK theme.
+ const gnome=process.platform==='linux'&&process.env.XDG_CURRENT_DESKTOP==='GNOME';
+ const appearances=gnome||mac&&process.env.SYSTEM==='light'?['system']:['light','dark'];
  for(const appearance of appearances)for(const theme of THEMES){
   await w.call('setAppearance',appearance);await setTheme(theme);
   for(const kind of ['private','ordinary']){
@@ -159,7 +161,7 @@ try{
  }
  // A dark site tints the band of an ordinary light window the same way.
  if(!mac){
-  await w.call('setAppearance','light');await setTheme(THEMES[0]);
+  await w.call('setAppearance',appearances[0]);await setTheme(THEMES[0]);
   site=http.createServer((_,res)=>res.writeHead(200,{'Content-Type':'text/html'}).end('<!doctype html><title>Dark</title><style>html,body{background:#101418;color:#eee}</style>Dark site')).listen(0,'127.0.0.1');
   await once(site,'listening');
   const dark=await w.call('openTab',`http://127.0.0.1:${site.address().port}/`);
@@ -181,7 +183,7 @@ finally{
 }
 if(process.platform==='linux'&&!process.env.XDG_CURRENT_DESKTOP){
  console.log('== as GNOME');
- const gnome=spawnSync(process.execPath,[fileURLToPath(import.meta.url),configFile,path.join(out,'gnome')],
+ const run=spawnSync(process.execPath,[fileURLToPath(import.meta.url),configFile,path.join(out,'gnome')],
   {stdio:'inherit',env:{...process.env,XDG_CURRENT_DESKTOP:'GNOME',THEMES:'champagne'}});
- if(gnome.status!==0)process.exitCode=1;
+ if(run.status!==0)process.exitCode=1;
 }
