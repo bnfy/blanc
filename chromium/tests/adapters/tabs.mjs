@@ -150,10 +150,8 @@ export async function clickPill(w,selector){
 // every page, as it always has.
 export async function quietTab(w,id,platform=process.platform){
  if(platform!=='darwin' && w.heldLoadingPages?.length){
-  const page=await tabPage(w,id);
-  page.cdp?.close();
-  page.cdp=null;
- }else w.app.releasePages();
+  await w.app.releasePages(await tabPage(w,id));
+ }else await w.app.releasePages();
  const quieted=await w.api('quietTab',[id]);
  // Rarely an eligible-looking tab is refused, and the answer alone never says
  // why: keep the browser's own reasons for the case's record.
@@ -332,7 +330,7 @@ export const tabs={
   return completed.result;
  },
  async raceSwitchBackDuringQuiet(w,id){
-  w.app.releasePages();
+  await w.app.releasePages();
   const tabId=String(await w.native('heldQuietRaceStart',[String(id)]));
   try{
    const sleepingAtSwitch=await w.waitFor(()=>w.native('heldQuietRaceReady'),Boolean,'native held quiet probe in flight');
@@ -357,7 +355,7 @@ export const tabs={
   if(action==='saved-urls')return nativeCall(w.fixture.host,'spaceSavedUrls',[String(args[0])]);
   if(action==='saved-groups')return nativeCall(w.fixture.host,'spaceSavedGroups',[String(args[0])]);
   const before=new Set((await runtimes(w)).map(r=>r.id));
-  if(action==='open'||action==='create')w.app.releasePages();
+  if(action==='open'||action==='create')await w.app.releasePages();
   const result=await spaceAction((method,list)=>w.api(method,list),action,args);
   if(action!=='open'||!args[1]?.newWindow||!result?.ok)return result;
   // The new window's Island does the switch, so wait for it to finish.
@@ -384,7 +382,7 @@ export const tabs={
   const native={'close-tab':'close','zoom-in':'zoomIn','zoom-out':'zoomOut','zoom-reset':'zoomReset','find':'find','new-tab':'newTab','new-private-tab':'newPrivateTab'}[command];
   if(!native)throw new UndefinedNativeAdapterError('Browser command needs an adapter: '+command);
   return (await w.native('previewPageCommand',[native]))!==false;},
- sleepBackgroundTabsNow:w=>{w.app.releasePages();return w.api('sleepBackgroundTabs');},
+ sleepBackgroundTabsNow:async w=>{await w.app.releasePages();return w.api('sleepBackgroundTabs');},
  sleepTab:(w,id)=>quietTab(w,id),
  keepGlanceAsSplit:w=>w.api('keepGlanceAsSplit'),
  moveGroupToNewWindow:async(w,id)=>{await w.api('moveGroupToNewWindow',[id]);return true;},

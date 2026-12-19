@@ -44,7 +44,7 @@ function quietWorld() {
   const w = {
     heldLoadingPages: [sessions.held],
     native: async name => (assert.equal(name, 'tabTargets'), {7: 'quiet', 3: 'held'}),
-    app: {refresh: async () => {}, windows: () => Object.values(sessions), releasePages() { calls.push('releasePages'); }},
+    app: {refresh: async () => {}, windows: () => Object.values(sessions), releasePages(only) { calls.push(only ? ['releasePages', only.targetId] : 'releasePages'); }},
     api: async (name, args) => (calls.push([name, ...args]), true),
   };
   return {w, sessions, calls};
@@ -53,9 +53,8 @@ function quietWorld() {
 test('quieting a tab on Windows keeps another tab\'s held loading response', async () => {
   const {w, sessions, calls} = quietWorld();
   assert.equal(await quietTab(w, '7', 'win32'), true);
-  assert.equal(sessions.quiet.cdp, null, 'the quieted tab detaches');
   assert.equal(sessions.held.cdp.closed, false, 'the loading tab keeps its interception');
-  assert.deepEqual(calls, [['quietTab', '7']]);
+  assert.deepEqual(calls, [['releasePages', 'quiet'], ['quietTab', '7']], 'only the quieted tab detaches');
 });
 
 test('quieting a tab on the Mac still releases every page', async () => {

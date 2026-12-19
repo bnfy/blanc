@@ -297,8 +297,18 @@ export function createAppShim(fixture){
    async cookies(){return (await fixture.browser.send('Storage.getCookies')).cookies;},
   };},
   // Lets go of every tab: Chromium won't discard a page with DevTools attached,
-  // and Playwright's hold on shipping's pages doesn't count as that.
-  releasePages(){for(const page of pages.values())if(page.targetId&&page.cdp){page.cdp.close();page.cdp=null;}},
+  // and Playwright's hold on shipping's pages doesn't count as that. Closing
+  // the socket only asks: wait until the browser has let go too, or it refuses
+  // the next quiet (11 of 36 first tries on a hosted Windows runner, none with
+  // the wait, December 19, 2026).
+  async releasePages(only=null){
+   const released=new Set();
+   for(const page of only?[only]:pages.values())if(page.targetId&&page.cdp){page.cdp.close();page.cdp=null;released.add(page.targetId);}
+   for(const end=Date.now()+2000;released.size&&Date.now()<end;await new Promise(r=>setTimeout(r,5))){
+    const {targetInfos}=await fixture.browser.send('Target.getTargets');
+    if(!targetInfos.some(t=>t.attached&&released.has(t.targetId)))return;
+   }
+  },
   // A relaunch replaces every connection; pages are rebuilt on refresh.
   reset(){for(const page of pages.values())page.closed=true;pages.clear();for(const cdp of frameConnections.values())cdp.close();frameConnections.clear();},
   async refresh(){

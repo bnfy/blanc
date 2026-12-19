@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Page} from './lib/page-shim.mjs';
+import {createAppShim,Page} from './lib/page-shim.mjs';
 import {waitFor} from './lib/cdp.mjs';
 import {island} from './adapters/island.mjs';
 import {core} from './adapters/core.mjs';
@@ -102,4 +102,30 @@ test('a refused quiet keeps the browser\'s reasons, and a later success clears t
  assert.deepEqual(asked, [['quietState', 17]]);
  assert.equal(await tabs.sleepTab(w, '17'), true);
  assert.equal(w.quietRefusal, null);
+});
+
+test('releasing pages waits until the browser itself has let go of them', async () => {
+ const targets = ['a', 'b'].map(id => ({id, type: 'page', url: `http://127.0.0.1/site/${id}`}));
+ const attached = {a: 0, b: 0}, closed = [];
+ const fixture = {host: {}, targets: async () => targets,
+  connectTarget: async t => { attached[t.id] = Infinity; return {eval: async () => true, close() { closed.push(t.id); attached[t.id] = 2; }}; },
+  browser: {send: async () => ({targetInfos: targets.map(t => ({targetId: t.id, attached: attached[t.id]-- > 0}))})}};
+ const app = createAppShim(fixture);
+ await app.refresh();
+ const [a, b] = app.windows().filter(page => page.targetId);
+ await a.evalExpression('1'); await b.evalExpression('1');
+ await app.releasePages(a);
+ assert.deepEqual(closed, ['a']);
+ assert.ok(attached.a < 0, 'the browser answered that it detached');
+ assert.ok(b.cdp, 'the other page keeps its connection');
+ await app.releasePages();
+ assert.deepEqual(closed, ['a', 'b']);
+ assert.ok(attached.b < 0);
+});
+
+test('every step that lets go of pages waits for it', () => {
+ for (const file of ['tabs', 'core', 'quiet-process', 'quiet-native']) {
+  const source = fs.readFileSync(new URL(`./adapters/${file}.mjs`, import.meta.url), 'utf8');
+  assert.equal([...source.matchAll(/(?<!await )w\.app\.releasePages\(/g)].length, 0, file);
+ }
 });
