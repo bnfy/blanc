@@ -138,8 +138,12 @@ async function spaceAction(api,action,args){
 // carries the state the last step reached: a just-loaded page's address can
 // still widen the centered pill and move its buttons (the shield, ad-blocking:77,
 // Mac night 20261205-0416; the warning badge, ad-blocking:71, every Linux arm64
-// night to 20261219), and the press then lands on the pill and opens the panel.
-const settleStrip=w=>w.hostEval('window.BlancPrototypeHost.refresh().then(()=>new Promise(r=>setTimeout(r,50)))');
+// night to 20261219; the private chip, private-tabs:16), and the press then lands
+// on the pill and opens the panel. Every real click on the pill goes through here.
+export async function clickPill(w,selector){
+ await w.hostEval('window.BlancPrototypeHost.refresh().then(()=>new Promise(r=>setTimeout(r,50)))');
+ await strip(w).locator(selector).click();
+}
 // Detaching a loading tab's DevTools session also releases its intercepted
 // response (core.mjs setTabPresentation's isLoading seed), so on Linux and
 // Windows only the tab being discarded detaches. The Mac keeps releasing
@@ -373,7 +377,7 @@ export const tabs={
  },
  roomPass:async w=>{const pass=(await w.hostEval('window.BlancPrototypeHost.spaceHeldState()')).roomPass||'';return {outcome:pass.split(':')[0]};},
  spaceMarkState:w=>strip(w).evalExpression("(() => { const mark = document.getElementById('pillSpace'); if (!mark) return null; const place = { inIsland: !!mark.closest('#islandPill'), inRail: !!mark.closest('.vertical-tabs-toolbar') }; const rect = mark.getBoundingClientRect(); const parts = [document.getElementById('pillSpaceSymbol'), document.getElementById('pillSpaceName')]; return { ...place,  hidden: mark.hidden, state: mark.dataset.state, name: parts[1].textContent, label: mark.getAttribute('aria-label'), expanded: mark.getAttribute('aria-expanded'), fill: mark.style.getPropertyValue('--space-fill'), on: mark.style.getPropertyValue('--space-on'), edge: mark.dataset.edge ?? null, markBackground: getComputedStyle(mark).backgroundColor, squareBackground: getComputedStyle(parts[0]).backgroundColor, symbolColor: getComputedStyle(parts[0]).color, nameColor: getComputedStyle(parts[1]).color, islandText: getComputedStyle(document.getElementById('islandPill')).color, square: (() => { const b = parts[0].getBoundingClientRect(); return { width: b.width, height: b.height, inset: b.left - rect.left }; })(), nameTruncated: parts[1].scrollWidth > parts[1].clientWidth, symbol: parts[0].dataset.symbol ?? null, left: rect.left, bottom: rect.bottom, islandBottom: document.getElementById('islandPill').getBoundingClientRect().bottom, animatedProperties: [...new Set(parts.flatMap((p) => p.getAnimations()).flatMap((a) => a.effect.getKeyframes().flatMap((k) => Object.keys(k))))], animations: parts.flatMap((p) => p.getAnimations()).map((a) => ({ kind: a.constructor.name, time: a.currentTime, duration: a.effect.getTiming().duration })), reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches, }; })()"),
- async clickPillSpace(w){await strip(w).locator('#pillSpace').click();},
+ clickPillSpace:w=>clickPill(w,'#pillSpace'),
  pressBrowserCommand:async(w,id,command)=>{
   if(command==='reload'){await w.api('reload',[id]);return true;}
   if(command==='back'){await w.api('goBack',[id]);return true;}
@@ -418,8 +422,7 @@ export const tabs={
  // timeout (link-routing.feature:37 failed that way once in 13 nights).
  async clickPillShield(w){
   const wasOpen=await overlayShown(w)&&await w.call('overlayRendererMode')==='shield';
-  await settleStrip(w);
-  await strip(w).locator('#pillShield').click();
+  await clickPill(w,'#pillShield');
   if(wasOpen)return;
   for(let i=0;i<30;i++){if(await overlayShown(w)&&await w.call('overlayRendererMode')==='shield')return;await new Promise(r=>setTimeout(r,100));}
   const s=await w.snapshot().catch(e=>({error:String(e)}));const active=s.tabs?.find(t=>t.id===s.activeTabId);
@@ -447,8 +450,7 @@ export const tabs={
  async clickShieldPopoverToggle(w){await overlay(w).locator('#shieldPopToggle').click();},
  async clickInsecureBadge(w){
   if(await domRead(strip(w),()=>{const b=document.getElementById('pillInsecure');return !b||b.hidden;}))return false;
-  await settleStrip(w);
-  await strip(w).locator('#pillInsecure').click();return true;
+  await clickPill(w,'#pillInsecure');return true;
  },
  pillInsecureHidden:w=>domRead(strip(w),()=>document.getElementById('pillInsecure')?.hidden??null),
  shieldAriaExpanded:w=>domRead(strip(w),()=>({shield:document.getElementById('pillShield')?.getAttribute('aria-expanded')??null,

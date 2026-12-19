@@ -1,5 +1,6 @@
 // The harness races behind cases that passed only on a second try
 // (STATUS 2026-12-19). Each test holds the race open, so the old helper fails.
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Page} from './lib/page-shim.mjs';
@@ -60,12 +61,15 @@ test('fronting the window leaves an open Island panel its focus', async () => {
  assert.deepEqual(closed.calls, ['Page.bringToFront', 'page']);
 });
 
-test('the warning badge click waits for the strip to paint the current state before aiming', async () => {
+test('every click on the closed Island waits for the strip to paint the current state before aiming', async () => {
  const calls = [];
  const w = {hostEval: async expression => { if (expression.includes('BlancPrototypeHost.refresh()')) calls.push('refresh'); },
-  frame: () => ({evaluate: async () => false, locator: () => ({click: async () => { calls.push('click'); }})})};
+  frame: () => ({evaluate: async () => false, locator: css => ({click: async () => { calls.push(css); }})})};
  assert.equal(await tabs.clickInsecureBadge(w), true);
- assert.deepEqual(calls, ['refresh', 'click']);
+ await tabs.clickPillSpace(w);
+ assert.deepEqual(calls, ['refresh', '#pillInsecure', 'refresh', '#pillSpace']);
+ for (const file of ['private', 'capture'])
+  assert.doesNotMatch(fs.readFileSync(new URL(`./fork-steps/${file}.mjs`, import.meta.url), 'utf8'), /locator\('#pill\w+'\)\.click/);
 });
 
 test('saving a Space waits for the window to be in it, not only for its name', async () => {

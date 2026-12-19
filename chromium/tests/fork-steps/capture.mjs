@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {tabPage} from '../adapters/core.mjs';
+import {clickPill} from '../adapters/tabs.mjs';
 const begin=()=>{window.__captureError=null;navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{window.__captureStream=stream;},e=>{window.__captureError=e.name;});};
 const live=()=>window.__captureStream?.getAudioTracks().some(t=>t.readyState==='live')??false;
 export default function register(step){
@@ -38,7 +39,7 @@ export default function register(step){
  });
  step('I stop capture for that site from the capture popover',async function(){
   const pop=this.frame('overlay');
-  await this.frame('strip').locator('#pillCapture').click();
+  await clickPill(this,'#pillCapture');
   await pop.locator('#capturePop').waitFor({state:'visible'});
   const rows=await this.snapshot();assert.equal(rows.capturePopover.rows.length,1);
   assert.equal(rows.capturePopover.rows[0].surfaceId,String(this.captureTabId));
