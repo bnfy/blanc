@@ -21,6 +21,25 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-19 — A private tab has one dark look on the Mac.** The owner's
+  screenshot of Blanc Beta 2.0.0-beta.25 on a light Mac showed a milky gray
+  Island under pale private ink, navy Extensions blocks, a flat band and a brown
+  Start Page. A private tab sits in an ordinary window (D1), and four things
+  still followed that window or an older palette: `host.js` never told the
+  native glass that private is dark; the native Extensions button took the
+  window's palette (glass on or off); the band left private Start Pages out; and
+  the private Start Page kept fixed browns under every theme. The glass is now
+  dark in a private tab, `PrivateTabColors` gives the button the theme's private
+  palette on every platform, the band continues a private Start Page (built-in
+  artwork only, never the person's photo), and the page washes in the theme's
+  private canvas (design system 3.2). Measured on the screen with
+  `tests/native-private-look.mjs` in Midnight and Champagne, light and dark,
+  glass on and off, at rest and with the panel open: the lowest contrast went
+  from 1.7:1 to 6.2:1 and the step between band and page from 28 levels to 1;
+  ordinary tabs are unchanged. Candidate `macos-606cf7fc542d67d3`, against the
+  night's `macos-3a48de5bd5c98f4b`. Android's Start Page copies the same files,
+  so its private page changes too. **Not checked on Windows, Linux or Android.**
+
 - **2026-12-18 — Everything in a 1.x profile moves (G5), checked in a Mac test build.** The owner
   asked to close every gap, website sign-ins and the downloads list included,
   which reverses O3 and P2 of 2026-11-16. The importer now also carries

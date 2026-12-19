@@ -322,7 +322,7 @@
     const active = tabs.find(tab => tab.id === snapshot?.activeTabId);
     // An installed browser theme keeps its own frame color over the band
     // (no theme reads as an empty record, as BlancInstalledTheme.apply knows).
-    const spec = active && !active.private && /^blanc:\/\/newtab\//.test(active.url ?? '') &&
+    const spec = active && /^blanc:\/\/newtab\//.test(active.url ?? '') &&
       !snapshot?.installedTheme?.id ? backdrops.get(active.id) : null;
     const shown = !!spec;
     document.documentElement.toggleAttribute('data-band-backdrop', shown);
@@ -3810,11 +3810,15 @@
         // Island it would be a light gray capsule. Make the glass and the
         // ink over it dark there (visual-themes.css [data-glass-dark]).
         const islandDark = hostRoot.dataset.theme ? hostRoot.dataset.theme !== 'light' : !!darkScheme.matches;
-        const dark = !islandDark && hostRoot.dataset.bandTone === 'dark';
-        toned.forEach(node => node.toggleAttribute('data-glass-dark', dark));
+        const overDark = !islandDark && hostRoot.dataset.bandTone === 'dark';
+        toned.forEach(node => node.toggleAttribute('data-glass-dark', overDark));
+        // A private tab's Island is dark on any Mac, in its own ink, so its
+        // glass is dark too: left to a light Mac it was a milky gray pill
+        // under pale text.
+        const dark = overDark || hostRoot.dataset.theme === 'private';
         // Keep the band and the native rim intact. Only the pill and the
         // panel need this extra contrast, including in a dark Island.
-        const shade = islandDark || dark ? bandShade : 0;
+        const shade = islandDark || overDark ? bandShade : 0;
         if (shade !== lastShade) {
           lastShade = shade;
           shaded.forEach(node => node.style.setProperty('--glass-shade', String(shade)));

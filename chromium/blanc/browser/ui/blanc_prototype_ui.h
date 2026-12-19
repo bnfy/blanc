@@ -229,9 +229,11 @@ std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar);
 // Blanc's Sunrise mark, for the infobars that show Chromium's logo.
 ui::ImageModel InfoBarMark();
 bool OpenExtensions(BrowserWindowInterface* browser);
-// Blanc's palette for a native view on the Island when a Linux system theme
-// (GTK or Qt) has replaced it in |widget|'s colors; null when Blanc's palette
-// is already in use or a policy, accessibility or custom theme applies.
+// Blanc's palette for a native view on the Island where |widget|'s own colors
+// differ from the Island's: while a private tab is in front (its window keeps
+// the ordinary palette), or when a Linux system theme (GTK or Qt) has replaced
+// Blanc's. Null when |widget|'s colors already match, or a policy,
+// accessibility or custom theme applies.
 const ui::ColorProvider* IslandSystemThemeColors(const views::Widget* widget,
                                                  Profile* profile);
 // Owned by the Island button. The callback receives a localized notice, or

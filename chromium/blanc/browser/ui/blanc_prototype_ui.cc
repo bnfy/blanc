@@ -624,6 +624,11 @@ bool IsRegularStartPage(const GURL& url) {
   return url == GURL("chrome://blanc-prototype/pages/newtab.html") || url == GURL(kWelcomeTourUrl) ||
          url == GURL(kPreviewNoticeUrl);
 }
+// Start Pages whose wallpaper the Island's band continues. A private one
+// shows only built-in artwork, never the person's photo.
+bool IsBandStartPage(const GURL& url) {
+  return IsRegularStartPage(url) || url == GURL("chrome://blanc-prototype/pages/newtab.html?private=1");
+}
 void TelemetryNotePage(content::WebContents* tab);
 // Every sandbox flag Chromium defines (bits 0-18).
 constexpr uint32_t kKnownSandboxFlags = (1u << 19) - 1;
@@ -1935,6 +1940,7 @@ void AutoHideActivated(Owner* owner);
 void EndGlanceSoon(Owner* owner, int next_reference);
 void EndOverlayGlance(Owner* owner, bool focus_active);
 views::WebView* OverlayGlanceView(Owner* owner);
+void SyncExtensionsPrivacy(Owner* owner);
 // Clicking or tabbing into the Glance page over a split makes it the page
 // commands act on; into a split pane, that pane. The Island taking focus
 // changes nothing.
@@ -2016,6 +2022,8 @@ class Owner : public base::SupportsUserData::Data,
   views::ViewTracker band_under;
   std::optional<SkColor> band_under_color;
 #endif
+  // Whether the Extensions button was last drawn for a private tab.
+  std::optional<bool> extensions_private;
   std::unique_ptr<AppMenuModel> main_menu_model;
   std::unique_ptr<AppMenu> main_menu;
   // Both point at the window's toolbar and browser, so they are dropped as
@@ -2315,7 +2323,7 @@ class Owner : public base::SupportsUserData::Data,
     for (int i = 0; i < model->count(); ++i) {
       auto* frame = model->GetWebContentsAt(i)->GetPrimaryMainFrame();
       if (!frame || !frame->IsRenderFrameLive() || frame->IsErrorDocument() ||
-          !IsRegularStartPage(frame->GetLastCommittedURL()) ||
+          !IsBandStartPage(frame->GetLastCommittedURL()) ||
           !content::ChildProcessSecurityPolicy::GetInstance()->HasWebUIBindings(
               frame->GetProcess()->GetID())) continue;
       frame->ExecuteJavaScript(u"window.blancIslandBackdropRefresh?.()", base::NullCallback());
@@ -2615,6 +2623,7 @@ class Owner : public base::SupportsUserData::Data,
     ++search_selection_epoch;
     UpdatePersistentSplitFocus(browser);
     SyncActive();
+    SyncExtensionsPrivacy(this);
     auto* host = view ? view->GetWebContents() : nullptr;
     if (host && host->GetLastCommittedURL() ==
         GURL("chrome://blanc-prototype/host.html") &&
@@ -3199,6 +3208,20 @@ Owner* SettingsSheetOwner(content::WebContents* contents) {
 void CloseSettingsSheet(Owner* owner) {
   if (owner && owner->view) owner->view->GetWebContents()->GetPrimaryMainFrame()->ExecuteJavaScript(
       u"window.BlancPrototypeHost?.closeSheet()", base::NullCallback());
+}
+// The native Extensions button takes its ink from PrivateTabColors while a
+// private tab is in front; nothing else redraws it as that changes.
+void SyncExtensionsPrivacy(Owner* owner) {
+  auto* browser_view = BrowserViewFor(owner);
+  auto* container = browser_view && browser_view->toolbar()
+      ? browser_view->toolbar()->extensions_container_for_testing() : nullptr;
+  auto* button = container ? container->GetExtensionsButton() : nullptr;
+  if (!button || !button->GetWidget()) return;
+  const bool is_private = blanc::private_tabs::IsPrivateTab(
+      owner->browser->GetTabStripModel()->GetActiveWebContents());
+  if (owner->extensions_private == is_private) return;
+  owner->extensions_private = is_private;
+  button->OnThemeChanged();
 }
 views::WebView* OverlayGlanceView(Owner* owner) {
   return owner ? static_cast<views::WebView*>(owner->overlay_view.view()) : nullptr;
@@ -16671,8 +16694,44 @@ std::unique_ptr<views::WebView> CreateIsland(
   return view;
 }
 
+namespace {
+// A private tab sits in an ordinary window (D1), whose native palette follows
+// the system. The Island turns private around it, so in light mode a native
+// view there drew dark ink on the dark Island. Null without a private tab in
+// front.
+const ui::ColorProvider* PrivateTabColors(const views::Widget* widget,
+                                          Profile* profile) {
+  const views::Widget* window = widget->parent() ? widget->parent() : widget;
+  auto* browser_view =
+      BrowserView::GetBrowserViewForNativeWindow(window->GetNativeWindow());
+  if (!browser_view || !blanc::private_tabs::IsPrivateTab(
+                           browser_view->browser()->GetTabStripModel()->GetActiveWebContents()))
+    return nullptr;
+  ui::ColorProviderKey key =
+      widget->GetNativeTheme()->GetColorProviderKey(nullptr);
+  if (key.forced_colors != ui::ColorProviderKey::ForcedColors::kNone)
+    return nullptr;
+  // The Island keeps this palette in increased contrast, under an installed
+  // theme and under a Linux system theme. Grayscale is Blanc's private source
+  // (blanc_color_mixer.cc).
+  key.contrast_mode = ui::ColorProviderKey::ContrastMode::kNormal;
+  key.color_mode = ui::ColorProviderKey::ColorMode::kDark;
+  key.user_color_source = ui::ColorProviderKey::UserColorSource::kGrayscale;
+  key.system_theme = ui::SystemTheme::kDefault;
+  key.custom_theme = nullptr;
+  key.user_color = std::nullopt;
+  key.scheme_variant = std::nullopt;
+  key.app_controller = blanc::GetColorSupplier(
+      blanc::GetVisualTheme(profile->GetOriginalProfile()->GetPrefs()));
+  return ui::ColorProviderManager::Get().GetColorProviderFor(key);
+}
+}  // namespace
+
 const ui::ColorProvider* IslandSystemThemeColors(const views::Widget* widget,
                                                  Profile* profile) {
+  if (widget && profile) {
+    if (const auto* colors = PrivateTabColors(widget, profile)) return colors;
+  }
 #if BUILDFLAG(IS_LINUX)
   if (!widget || !profile) return nullptr;
   Profile* original = profile->GetOriginalProfile();
@@ -17217,7 +17276,7 @@ struct GlassBandSpec : base::SupportsUserData::Data {
 
 void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int* band, int* rail) {
   *band = *rail = 0;
-  if (!tab || tab->GetBrowserContext()->IsOffTheRecord()) return;
+  if (!tab) return;
   auto* browser = GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(tab);
   auto* parent = browser ? BrowserView::GetBrowserViewForBrowser(browser) : nullptr;
   if (!parent || !HasIsland(parent)) return;
@@ -17900,7 +17959,7 @@ void LayoutIsland(views::View* parent, int top) {
     auto* active = owner->browser->GetTabStripModel()->GetActiveWebContents();
     const GlassBandSpec* backdrop = nullptr;
     if (owner->glass_enabled && band->GetVisible() && active &&
-        IsRegularStartPage(active->GetPrimaryMainFrame()->GetLastCommittedURL())) {
+        IsBandStartPage(active->GetPrimaryMainFrame()->GetLastCommittedURL())) {
       auto* theme = ThemeServiceFactory::GetForProfile(owner->browser->GetProfile());
       if (!theme || !theme->UsingExtensionTheme())
         backdrop = static_cast<const GlassBandSpec*>(

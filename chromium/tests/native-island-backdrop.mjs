@@ -5,6 +5,10 @@
 // host reads from the Start Page's storage). Match site colors off returns the
 // band to its theme color and the page to its own crop. With the launch
 // Sunrise on, the band plays the page's sky in step until the scene ends.
+// GLASS=off is the Island host's own painting, as on Windows, Linux and Macs
+// before macOS 26; with native glass macOS draws the band, which
+// native-private-look.mjs reads from the screen.
+//   GLASS=off node chromium/tests/native-island-backdrop.mjs CONFIG OUT
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,6 +24,7 @@ const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(c
 assertNodeRuntime();assert.equal(fs.existsSync(out),false);fs.mkdirSync(out,{recursive:true});
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,checks:[]};
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-island-backdrop-'));
+if(process.env.GLASS==='off')f.extraArgs=['--disable-features=BlancMacLiquidGlass'];
 
 // A photo with saturated diagonal bands right up to its top edge: a flat
 // band color, or a mirrored one, cannot match it along the seam.
@@ -73,6 +78,19 @@ try{
  let s=await seam(page,'sunriseSeam');
  assert.ok(s.mean<6,`Sunrise continues across the seam (mean difference ${s.mean.toFixed(1)})`);
  result.checks.push('Sunrise: the page lays its wallpaper out under the band, the host paints the band\'s slice, and the seam matches');
+
+ // A private Start Page is continued the same way, in its own darker wash.
+ const before=new Set((await f.targets()).map(t=>t.id));
+ const privateTab=await w.call('openTab','blanc://newtab/?private=1',{private:true});
+ const privatePage=await f.connectTarget(await w.waitFor(async()=>(await f.targets()).find(t=>t.type==='page'&&/newtab/.test(t.url)&&!before.has(t.id)),Boolean,'the private Start Page',10000));
+ [p,h]=await w.waitFor(()=>geometry(privatePage),([p,h])=>p.flag&&h.shown,'the band continues the private Start Page',10000);
+ result.private={page:p,host:h};
+ await new Promise(r=>setTimeout(r,2600)); // the page's 2 s cross-fade
+ s=await seam(privatePage,'privateSeam');
+ assert.ok(s.mean<6,`the private Start Page continues across the seam (mean difference ${s.mean.toFixed(1)})`);
+ await w.call('closeTab',privateTab);
+ await w.waitFor(()=>geometry(page),([p,h])=>p.flag&&h.shown,'the band back on the ordinary Start Page',10000);
+ result.checks.push('a private Start Page: the band continues its darker wallpaper too');
 
  // Your photo, chosen as a person would (the file chooser answered here):
  // the host reads it from the Start Page's storage by its key.
