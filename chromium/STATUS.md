@@ -21,6 +21,14 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-19 — A mini window opens with its Island closed** (owner). The host
+  used to open the panel the first time a mini window drew, over a link from
+  another app too. Nothing opens it now; native gives the page the keyboard, so
+  the first character typed on the Start Page opens the search with it. `show()`
+  took over the wait for the panel page to listen, for every window.
+  `tests/native-mini-island.mjs` checks it and fails on the host before. Candidate
+  `macos-5abddbc0fda1606e`. Shipping Electron Blanc still opens it. Not run on
+  Windows or Linux yet.
 - **2026-12-19 — A closed Space keeps its pinned tabs' home addresses.** The
   Linux night `20261219-0400` failed one Arc import case on arm64 and passed it
   on the rerun; the cause was real. The Shared Spaces pass rewrites every closed
