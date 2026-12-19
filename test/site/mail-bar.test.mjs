@@ -58,12 +58,31 @@ test('every Mail page names the product, leads back to /mail and links to its se
         };
       });
       const sections = ['/mail#features', '/mail/compare', '/mail#pricing', '/mail#support'];
-      assert.deepEqual(bar, { name: 'Blancmail', title: 'Blancmail', word: `/mail/wordmark/blancmail-lettering-light.svg?v=${WORD_VERSION}`, mark: [['mail-bar-mark', ''], ['mail-bar-wordmark', 'Blancmail']], href: '/mail', sections, labels: ['Features', 'Compare', 'Pricing', 'FAQ'], menu: sections, popovers: ['mail-bar-menu'] }, path);
+      assert.deepEqual(bar, { name: 'Blancmail', title: 'Blancmail', word: `/mail/wordmark/blancmail-lettering-light.svg?v=${WORD_VERSION}`, mark: [['mail-bar-mark', ''], ['mail-bar-wordmark', 'Blancmail']], href: '/mail', sections, labels: ['Features', 'Compare', 'Pricing', 'FAQ'], menu: [...sections, 'https://mail.inbox.day/'], popovers: ['mail-bar-menu'] }, path);
       if (path === '/mail/compare') {
         assert.equal(await page.locator('.mail-bar-links a[href="/mail/compare"]').getAttribute('aria-current'), 'page');
       }
     }
   } finally { await context.close(); }
+});
+
+test('Sign in opens the hosted mailbox from the header or the narrow phone menu', async () => {
+  for (const width of [320, 375, 390, 701, 901, 1440]) {
+    const { page, context } = await openPage('/mail', width);
+    try {
+      for (const path of pages) {
+        await page.goto(baseURL + path);
+        if (width < 390) await page.locator('.mail-bar-sections').click();
+        const link = page.locator('.mail-bar').getByRole('link', { name: 'Sign in', exact: true });
+        await link.click({ trial: true, timeout: 3000 });
+        assert.equal(await link.getAttribute('href'), 'https://mail.inbox.day/');
+        const destinations = await page.locator('main, footer').getByText(/^Open webmail/).evaluateAll(
+          anchors => anchors.map(anchor => anchor.href),
+        );
+        assert.deepEqual(destinations, Array(path === '/mail' ? 2 : 1).fill('https://mail.inbox.day/'));
+      }
+    } finally { await context.close(); }
+  }
 });
 
 test('the bar is ivory, with a hairline only once the page scrolls under it', async () => {

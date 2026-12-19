@@ -49,9 +49,11 @@
 .mail-bar-wordmark{display:block;width:auto;height:clamp(1.45rem,2.45vw,3rem)}
 .mail-bar :is(a,button):focus-visible{outline:2px solid var(--mail-ink);outline-offset:4px}
 .mail-bar-links{display:flex;align-items:center;gap:clamp(1.25rem,3vw,3.75rem);min-width:0;margin:0;padding:0;list-style:none}
-.mail-bar-links a{display:block;padding:6px 0;color:var(--mail-ink);font-weight:600;font-size:clamp(1rem,1.47vw,1.75rem);white-space:nowrap;text-decoration:none;text-underline-offset:8px;text-decoration-thickness:1.5px;transition:color 160ms ease}
+.mail-bar-links a,.mail-bar-sign-in{display:block;padding:6px 0;color:var(--mail-ink);font-weight:600;font-size:clamp(1rem,1.47vw,1.75rem);white-space:nowrap;text-decoration:none;text-underline-offset:8px;text-decoration-thickness:1.5px;transition:color 160ms ease}
+.mail-bar-sign-in{display:flex;align-items:center;min-height:44px}
+.mail-menu-sign-in{display:none}
 .mail-bar-links a[aria-current]{text-decoration-line:underline}
-@media(hover:hover){.mail-bar-links a:hover{color:var(--mail-muted)}}
+@media(hover:hover){.mail-bar-links a:hover,.mail-bar-sign-in:hover{color:var(--mail-muted)}}
 .mail-bar-sections{display:none;flex:none;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--champagne-ink);cursor:pointer;transition:background-color 160ms ease,transform 100ms ease-out}
 .mail-bar-sections svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .mail-bar-sections:active{transform:scale(.94)}
@@ -62,7 +64,7 @@
 .mail-bar-menu-links a[aria-current]{background:color-mix(in srgb,var(--champagne-ink) 5%,transparent)}
 @media(hover:hover){.mail-bar-menu-links a:hover{background:color-mix(in srgb,var(--champagne-ink) 4%,transparent)}}
 .mail-bar-menu-links a:focus-visible{outline:2px solid var(--champagne-ink);outline-offset:-2px}
-@media(prefers-reduced-motion:reduce){.mail-bar,.mail-bar-links a,.mail-bar-menu-links a,.mail-bar-sections{transition:none}}
+@media(prefers-reduced-motion:reduce){.mail-bar,.mail-bar-links a,.mail-bar-sign-in,.mail-bar-menu-links a,.mail-bar-sections{transition:none}}
 
 /* The popovers grow out of their button and leave along the same path, in
    solid white like the bar. */
@@ -303,6 +305,7 @@ body:has(.mail-bar){background:var(--mail-ivory);color:var(--mail-ink)}
 @media(max-width:700px){
   .mail-bar-inner{padding-inline:4.4vw 2vw;gap:4px}
   .mail-bar-title{gap:5px}
+  .mail-bar-sign-in{padding-inline:6px;font-size:.9375rem}
   .mail-bar-wordmark{height:clamp(1rem,4.9vw,1.4rem)}
   .mail-bar-mark{height:clamp(1.7rem,7.4vw,2.2rem)}
   .mail-access{gap:.75rem 1.15rem;font-size:1rem}
@@ -314,7 +317,14 @@ body:has(.mail-bar){background:var(--mail-ivory);color:var(--mail-ink)}
   .mail-access small{order:2}
   .mail-phone-note{display:inline}
 }
-@media(max-width:360px){
+@media(max-width:389px){
+  .mail-bar-sign-in{display:none}
+  .mail-menu-sign-in{display:list-item}
+}
+@media(max-width:480px){
+  .mail-bar-wordmark{height:1rem}
+  .mail-bar-mark{height:1.7rem}
+  .mail-bar-sign-in{font-size:.875rem;padding-inline:4px}
   .mail-access--bar .mail-phone-link{padding-inline:.75em}
   .mail-access--bar .mail-phone-link span{display:none}
 }

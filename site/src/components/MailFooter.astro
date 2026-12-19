@@ -1,4 +1,5 @@
 ---
+import { webmail } from '../data/mail-webmail.mjs';
 // Mail pages share this footer and link to their own terms and privacy policy.
 import iphoneBeta from '../data/mail-iphone-beta.json';
 import reservations from '../data/mail-reservations.json';
@@ -40,7 +41,7 @@ const follow = social.filter(({ name }) => ['X', 'Instagram', 'Threads'].include
         <a href="/mail#support">FAQ</a>
         <a href="/support?product=mail">Support</a>
         <a href="/mail/beta-survey">Beta survey</a>
-        <a href="https://inbox.day">Open webmail</a>
+        <a href={webmail}>Open webmail</a>
         <!--email_off--><a href="mailto:support@blanc.day">Contact</a><!--/email_off-->
       </nav>
       <nav aria-label="From Blanc">
