@@ -214,6 +214,8 @@
     "chrome/browser/ui/views/frame/BUILD.gn": "5330419ee8a18e3ca2529454fb6c6b07bbac957523ce34d4a5d318bcf3a9093b",
     "chrome/browser/ui/views/frame/browser_frame_view_linux.cc": "94b592131ef11b661241d12a98177c6f05d7d51e60989f57857309bcb32dc01a",
     "chrome/browser/ui/views/frame/browser_frame_view_linux.h": "2c6286b2e8c2217ab51d2248ff8308b470eb46034220281e2813637c415f2787",
+    "chrome/browser/ui/views/frame/browser_frame_view_linux_native.cc": "b89d624d5ec57e43126fce23c34f3b87c14424496ab10de027e30ecff23acbcf",
+    "chrome/browser/ui/views/frame/browser_frame_view_linux_native.h": "8c28571376e900c5adb2311c9f9807e517a2ef9278677a2e99d177d90218f3a3",
     "chrome/browser/ui/views/frame/browser_frame_view_mac.mm": "3f0c227457688936c0004b5719ca372c1fb4e64de7948d50ce4ff8fccebd8b47",
     "chrome/browser/ui/views/frame/browser_frame_view_win.cc": "a9fd6a44aba34c6e5103f8b88e14c683371bc49d77cb9f82b3f4225ad07d4407",
     "chrome/browser/ui/views/frame/browser_native_widget_mac.mm": "08ff07bad4b0168c4a3578b598e0c60e1954f5a64962e7a1b0e6866ca10bf239",

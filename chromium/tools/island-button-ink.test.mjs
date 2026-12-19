@@ -41,6 +41,11 @@ test('the window\'s own buttons take their ink from the band, and repaint with i
   assert.match(windows, /GetBaseForegroundColor\(\) const \{\n(\+.*\n)+?\+ {2}if \(const auto band = blanc_prototype::WindowButtonBand\(/);
   assert.match(windows, /GetContrastRatio\(SK_ColorWHITE, \*band\) >=\n\+\s+color_utils::GetContrastRatio\(SK_ColorBLACK, \*band\)/);
   assert.match(patch, /blanc_prototype::WindowButtonBand\(GetBrowserView\(\)\)\n\+\s+\.value_or\(background_color\);\n\+#endif\n\s+frame_caption_button->SetBackgroundColor\(background_color\);/);
+  // GNOME and the like draw them with the GTK theme: those images are inked again.
+  assert.match(patch, /if \(button_band_ != band\) \{\n\+ {4}button_band_ = band;\n\+ {4}cache_ = std::nullopt;/);
+  assert.match(patch, /if \(redraw && band\) \{[\s\S]+KeepWindowButtonReadable\(button, \*band\);/);
+  assert.match(ui, /GetContrastRatio\(ink, band\) >= 3\) continue;/);
+  assert.match(ui, /#if BUILDFLAG\(IS_LINUX\)\n[^\n]+\n {2}non_client->frame_view\(\)->InvalidateLayout\(\);/);
   const band = ui.slice(ui.indexOf('std::optional<SkColor> WindowButtonBand('), ui.indexOf('ui::ImageModel InfoBarMark() {'));
   assert.match(band, /!HasIsland\(browser_view\)[\s\S]+ForcedColors::kNone\)\n\s+return std::nullopt;[\s\S]+owner->band_color/);
   const handler = ui.slice(ui.indexOf('if (method == "bandColor"'), ui.indexOf('if (method == "glassSurfaces"'));

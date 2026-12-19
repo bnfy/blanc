@@ -31,6 +31,7 @@ class ToolbarButtonProvider;
 class Profile;
 namespace settings { class SettingsPageUIHandler; }
 namespace views {
+class Button;
 class View;
 struct ProposedLayout;
 class WebView;
@@ -231,6 +232,9 @@ std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar);
 // nullopt outside Island windows and in forced colors, where Chromium's own
 // choice stays.
 std::optional<SkColor> WindowButtonBand(views::View* browser_view);
+// Re-inks |button|'s toolkit images where their symbol can't be read on |band|;
+// a theme whose buttons can keeps them as they are. Linux only.
+void KeepWindowButtonReadable(views::Button* button, SkColor band);
 // Blanc's Sunrise mark, for the infobars that show Chromium's logo.
 ui::ImageModel InfoBarMark();
 bool OpenExtensions(BrowserWindowInterface* browser);

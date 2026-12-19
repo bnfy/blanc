@@ -178,6 +178,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "chrome/browser/sessions/exit_type_service.h"
 #include "chrome/browser/ui/views/session_crashed_bubble_view.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+#include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/button/label_button.h"
 #include "ui/views/controls/button/md_text_button.h"
 #include "ui/events/event.h"
@@ -3204,8 +3205,6 @@ Owner* SettingsSheetOwner(content::WebContents* contents) {
   }
   return nullptr;
 }
-// The host ends the sheet; it asks native to remove the view in a later
-// task, so a delegate callback never outlives its own contents.
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 // The frame picks its window buttons' ink from the band as it paints
 // (WindowButtonBand). Windows' buttons have a layer of their own, so each
@@ -3217,9 +3216,16 @@ void RepaintWindowButtons(BrowserView* browser_view) {
     for (views::View* child : view->children()) self(self, child);
   };
   auto* non_client = browser_view->GetWidget()->non_client_view();
-  if (non_client && non_client->frame_view()) repaint(repaint, non_client->frame_view());
+  if (!non_client || !non_client->frame_view()) return;
+  repaint(repaint, non_client->frame_view());
+#if BUILDFLAG(IS_LINUX)
+  // A toolkit's button images are drawn again at layout.
+  non_client->frame_view()->InvalidateLayout();
+#endif
 }
 #endif
+// The host ends the sheet; it asks native to remove the view in a later
+// task, so a delegate callback never outlives its own contents.
 void CloseSettingsSheet(Owner* owner) {
   if (owner && owner->view) owner->view->GetWebContents()->GetPrimaryMainFrame()->ExecuteJavaScript(
       u"window.BlancPrototypeHost?.closeSheet()", base::NullCallback());
@@ -17443,6 +17449,37 @@ std::optional<SkColor> WindowButtonBand(views::View* browser_view) {
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   return owner ? owner->band_color : std::nullopt;
 }
+
+#if BUILDFLAG(IS_LINUX)
+void KeepWindowButtonReadable(views::Button* button, SkColor band) {
+  auto* image_button = static_cast<views::ImageButton*>(button);
+  for (int i = 0; i < views::Button::STATE_COUNT; ++i) {
+    const auto state = static_cast<views::Button::ButtonState>(i);
+    const gfx::ImageSkia image = image_button->GetImage(state);
+    if (image.isNull()) continue;
+    // The button as its solid pixels read: a lone symbol, or a filled shape.
+    const SkBitmap bitmap = image.GetRepresentation(1.0f).GetBitmap();
+    uint64_t red = 0, green = 0, blue = 0, solid = 0;
+    for (int y = 0; y < bitmap.height(); ++y) {
+      for (int x = 0; x < bitmap.width(); ++x) {
+        const SkColor color = bitmap.getColor(x, y);
+        if (SkColorGetA(color) < 0x80) continue;
+        red += SkColorGetR(color);
+        green += SkColorGetG(color);
+        blue += SkColorGetB(color);
+        ++solid;
+      }
+    }
+    if (!solid) continue;
+    const SkColor ink = SkColorSetRGB(red / solid, green / solid, blue / solid);
+    // 3:1, what WCAG 1.4.11 asks of a control's graphic.
+    if (color_utils::GetContrastRatio(ink, band) >= 3) continue;
+    image_button->SetImageModel(state, ui::ImageModel::FromImageSkia(
+        gfx::ImageSkiaOperations::CreateColorMask(
+            image, color_utils::GetColorWithMaxContrast(band))));
+  }
+}
+#endif
 
 ui::ImageModel InfoBarMark() {
   static const base::NoDestructor<gfx::ImageSkia> mark([] {

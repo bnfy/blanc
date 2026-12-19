@@ -7,6 +7,8 @@
 // Windows and Linux, which have no glass, the window's own minimize, maximize
 // and close buttons are drawn over the band, so they are read too, as they are
 // over a dark site in an ordinary tab.
+// GNOME and the desktops like it have Chromium draw those buttons with the GTK
+// theme instead, so Linux looks a second time as GNOME, into OUT/gnome.
 //   [GLASS=on|off] [SYSTEM=light] [THEMES=midnight,champagne] [MEASURE=1]
 //     node chromium/tests/native-private-look.mjs CONFIG OUT
 // SYSTEM=light runs the app as on a Mac in light appearance. MEASURE=1 records
@@ -19,7 +21,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {once} from 'node:events';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {NativeFixture} from './lib/fixture.mjs';
 import {installDriver} from './lib/test-driver.mjs';
 import {assertRendering,assertNodeRuntime} from './lib/render-guard.mjs';
@@ -69,7 +72,9 @@ async function windowButtons(){
  if(mac)return [];
  const at=process.platform==='win32'?(width=>[['close',22],['maximize',68],['minimize',114]].map(([kind,right])=>({kind,x:width-right-10,y:4,width:20,height:20})))(await f.host.eval('innerWidth'))
   :(await f.host.eval('window.BlancPrototypeHost.windowButtons()')).buttons;
- return at.map(b=>({kind:'icon',selector:'window',label:'window '+b.kind,x:b.x,y:b.y,width:b.width,height:b.height}));
+ // The symbol is the middle 16; over the whole button a thin line is too few
+ // of its pixels to count.
+ return at.map(b=>({kind:'icon',selector:'window',label:'window '+b.kind,x:b.x+b.width/2-8,y:b.y+b.height/2-8,width:16,height:16}));
 }
 
 // The ink and the surface inside each rectangle of a screen picture: the
@@ -173,4 +178,10 @@ finally{
  await f.close?.().catch(()=>0);
  if(f.directory&&fs.existsSync(path.join(f.directory,'browser.log')))fs.copyFileSync(path.join(f.directory,'browser.log'),path.join(out,'browser.log'));
  fs.rmSync(parent,{recursive:true,force:true});fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,1)+'\n');
+}
+if(process.platform==='linux'&&!process.env.XDG_CURRENT_DESKTOP){
+ console.log('== as GNOME');
+ const gnome=spawnSync(process.execPath,[fileURLToPath(import.meta.url),configFile,path.join(out,'gnome')],
+  {stdio:'inherit',env:{...process.env,XDG_CURRENT_DESKTOP:'GNOME',THEMES:'champagne'}});
+ if(gnome.status!==0)process.exitCode=1;
 }
