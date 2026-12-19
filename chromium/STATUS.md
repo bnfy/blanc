@@ -21,6 +21,15 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-19 — Escape cancels Glance's Change picker, not the Glance.** The
+  picker gets the keyboard 15-30 ms after Change is clicked, so a quick Escape
+  reached the card and closed the whole Glance; `glance.feature:7` needed a retry
+  in about 1 run in 8 for it. The card's Escape now waits for a surface that is
+  opening and goes to it (the picker, the command panel), and `adapter.js` no
+  longer answers the card's Escape as well. The scenario then passed 40 of 40 on
+  the first try. `tests/native-glance-escape.mjs` presses Escape in the gap and
+  fails on the host before. Candidate `macos-2ba6acd6e050deb6`. Not run on
+  Windows or Linux yet.
 - **2026-12-19 — A mini window opens with its Island closed** (owner). The host
   used to open the panel the first time a mini window drew, over a link from
   another app too. Nothing opens it now; native gives the page the keyboard, so
