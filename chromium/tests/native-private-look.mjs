@@ -35,6 +35,23 @@ const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(c
 assertNodeRuntime();const mac=process.platform==='darwin';assert.equal(fs.existsSync(out),false);fs.mkdirSync(out,{recursive:true});
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,glass:process.env.GLASS??'build default',system:process.env.SYSTEM??'as set',cases:[],failures:[]};
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-private-look-'));
+// A light GTK theme draws a light shadow under each dark symbol, and on a dark
+// band the shadow alone reads well. So a button has to show the symbol it shows
+// in an ordinary light window: |same| is the share of their pixels in common.
+const sameSymbols=()=>{
+ const named=name=>result.cases.find(c=>c.name===name)?.marks.filter(m=>m.selector==='window')??[];
+ for(const c of result.cases){
+  const like=c.name==='ordinary-dark-site'?`ordinary-rest-${result.appearances[0]}-${THEMES[0]}`:c.name.replace(/^private-rest/,'ordinary-rest');
+  if(like===c.name)continue;
+  for(const m of c.marks.filter(m=>m.selector==='window')){
+   const shape=named(like).find(o=>o.label===m.label).shape;let both=0,either=0;
+   for(let i=0;i<shape.length;i++){const a=shape[i]==='1',b=m.shape[i]==='1';both+=a&&b;either+=a||b;}
+   m.same=+(both/either).toFixed(2);
+   if(m.same<0.6)result.failures.push(`${c.name}: ${m.label} is not the symbol an ordinary light window shows (${m.same})`);
+  }
+  if(c.marks.some(m=>'same' in m))console.log(c.name,'same symbols',c.marks.flatMap(m=>'same' in m?[m.same]:[]).join(', '));
+ }
+};
 let site=null;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 f.extraArgs=mac?['-AppleLanguages','(en)']:[];
@@ -94,7 +111,9 @@ const measure=(reader,png,rects,origin)=>reader.eval(`(async()=>{
   const ratio=p=>{const l=lum(p);return (Math.max(l,base)+0.05)/(Math.min(l,base)+0.05);};
   const ranked=px.map(p=>[ratio(p),p]).sort((a,b)=>b[0]-a[0]);
   const ink=ranked[Math.floor(ranked.length*0.015)];
-  return {...r,surface,ink:ink[1],contrast:+ink[0].toFixed(2)};
+  // A window button's drawn pixels: those at least halfway to its ink.
+  const shape=r.selector==='window'?{shape:px.map(p=>Math.log(ratio(p))>=Math.log(ink[0])/2?1:0).join('')}:{};
+  return {...r,surface,ink:ink[1],contrast:+ink[0].toFixed(2),...shape};
  });})()`,undefined,30000);
 
 // The band's last row and the page's first, away from the Island.
@@ -122,13 +141,14 @@ try{
  // At the screen's left edge, clear of where macOS puts its dialogs: one left
  // unanswered there would be in the picture.
  const {windowId}=await f.browser.send('Browser.getWindowForTarget',{targetId:(await f.targets()).find(t=>t.type==='page'&&t.url===f.base+'/plain').id});
- await f.browser.send('Browser.setWindowBounds',{windowId,bounds:{left:0,top:40,width:740,height:900}});
+ await f.browser.send('Browser.setWindowBounds',{windowId,bounds:{left:0,top:40,width:mac?740:960,height:900}});
  const reader=await f.connectTarget((await f.targets()).find(t=>t.type==='page'&&t.url===f.base+'/plain'));
  // The person's own light or dark, and Blanc's theme, set before the private
  // tab opens: changing them opens Settings.
  // As GNOME, Blanc stays on System: a Light or Dark choice leaves the GTK theme.
  const gnome=process.platform==='linux'&&process.env.XDG_CURRENT_DESKTOP==='GNOME';
  const appearances=gnome||mac&&process.env.SYSTEM==='light'?['system']:['light','dark'];
+ result.appearances=appearances;
  for(const appearance of appearances)for(const theme of THEMES){
   await w.call('setAppearance',appearance);await setTheme(theme);
   for(const kind of ['private','ordinary']){
@@ -172,6 +192,7 @@ try{
   for(const m of entry.marks)if(m.contrast<FLOOR.icon)result.failures.push(`${name}: ${m.label} ${m.contrast}:1`);
   result.cases.push(entry);console.log(name,entry.marks.map(m=>`${m.label} ${m.contrast}`).join(', '));
  }
+ if(!mac)sameSymbols();
  result.result=result.failures.length&&process.env.MEASURE!=='1'?'fail':'pass';
  if(result.result==='fail'){process.exitCode=1;console.error(result.failures.join('\n'));}
 }catch(error){result.result='fail';result.error=String(error?.stack??error);process.exitCode=1;console.error(error);}

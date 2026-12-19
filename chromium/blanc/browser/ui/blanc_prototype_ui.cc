@@ -466,6 +466,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "skia/ext/image_operations.h"
 #include "ui/gfx/image/image_skia.h"
 #include "ui/gfx/image/image_skia_rep.h"
+#include "ui/gfx/image/image_skia_source.h"
 #include "chrome/browser/ui/toolbar/toolbar_action_view_model.h"
 #include "chrome/grit/branded_strings.h"
 #include "chrome/browser/extensions/extension_context_menu_model.h"
@@ -17451,19 +17452,60 @@ std::optional<SkColor> WindowButtonBand(views::View* browser_view) {
 }
 
 #if BUILDFLAG(IS_LINUX)
+namespace {
+int Luma(SkColor color) {
+  return (299 * SkColorGetR(color) + 587 * SkColorGetG(color) +
+          114 * SkColorGetB(color)) / 1000;
+}
+// A toolkit's button with its symbol in |ink|, which is white or near black.
+// What is already that tone goes: the light shadow a light GTK theme draws
+// under its dark symbols would otherwise thicken them. |full| is how far from
+// |ink| the symbol's own tone is, so the symbol comes out solid.
+class BandInkSource : public gfx::ImageSkiaSource {
+ public:
+  BandInkSource(const gfx::ImageSkia& image, SkColor ink, int full)
+      : image_(image), ink_(ink), full_(full) {}
+  gfx::ImageSkiaRep GetImageForScale(float scale) override {
+    const gfx::ImageSkiaRep& rep = image_.GetRepresentation(scale);
+    if (rep.is_null()) return rep;
+    const SkBitmap& from = rep.GetBitmap();
+    SkBitmap to;
+    to.allocN32Pixels(from.width(), from.height());
+    for (int y = 0; y < from.height(); ++y) {
+      for (int x = 0; x < from.width(); ++x) {
+        const SkColor color = from.getColor(x, y);
+        const int away = std::min(full_, std::abs(Luma(color) - Luma(ink_)));
+        *to.getAddr32(x, y) = SkPreMultiplyColor(
+            SkColorSetA(ink_, SkColorGetA(color) * away / full_));
+      }
+    }
+    return gfx::ImageSkiaRep(to, rep.scale());
+  }
+
+ private:
+  const gfx::ImageSkia image_;
+  const SkColor ink_;
+  const int full_;
+};
+}  // namespace
+
 void KeepWindowButtonReadable(views::Button* button, SkColor band) {
+  const SkColor readable = color_utils::GetColorWithMaxContrast(band);
   auto* image_button = static_cast<views::ImageButton*>(button);
   for (int i = 0; i < views::Button::STATE_COUNT; ++i) {
     const auto state = static_cast<views::Button::ButtonState>(i);
     const gfx::ImageSkia image = image_button->GetImage(state);
     if (image.isNull()) continue;
-    // The button as its solid pixels read: a lone symbol, or a filled shape.
+    // The tone of the button's solid pixels, a lone symbol or a filled shape,
+    // leaving out a shadow already in the readable ink.
     const SkBitmap bitmap = image.GetRepresentation(1.0f).GetBitmap();
     uint64_t red = 0, green = 0, blue = 0, solid = 0;
     for (int y = 0; y < bitmap.height(); ++y) {
       for (int x = 0; x < bitmap.width(); ++x) {
         const SkColor color = bitmap.getColor(x, y);
-        if (SkColorGetA(color) < 0x80) continue;
+        if (SkColorGetA(color) < 0x80 ||
+            color_utils::GetContrastRatio(SkColorSetA(color, 0xFF), readable) < 1.5f)
+          continue;
         red += SkColorGetR(color);
         green += SkColorGetG(color);
         blue += SkColorGetB(color);
@@ -17474,9 +17516,9 @@ void KeepWindowButtonReadable(views::Button* button, SkColor band) {
     const SkColor ink = SkColorSetRGB(red / solid, green / solid, blue / solid);
     // 3:1, what WCAG 1.4.11 asks of a control's graphic.
     if (color_utils::GetContrastRatio(ink, band) >= 3) continue;
-    image_button->SetImageModel(state, ui::ImageModel::FromImageSkia(
-        gfx::ImageSkiaOperations::CreateColorMask(
-            image, color_utils::GetColorWithMaxContrast(band))));
+    const int full = std::max(1, std::abs(Luma(ink) - Luma(readable)));
+    image_button->SetImageModel(state, ui::ImageModel::FromImageSkia(gfx::ImageSkia(
+        std::make_unique<BandInkSource>(image, readable, full), image.size())));
   }
 }
 #endif
