@@ -1,6 +1,5 @@
 ---
 import { webmail } from '../data/mail-webmail.mjs';
-import MailAccess from './MailAccess.astro';
 import '../styles/mail-brand.css';
 
 // In navigation order. Section links jump into /mail; Compare opens its own
@@ -37,8 +36,9 @@ const navItems = [
     <button class="mail-bar-sections" type="button" popovertarget="mail-bar-menu" aria-label="Sections">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
     </button>
-    <a class="mail-bar-sign-in" href={webmail}>Sign in</a>
-    <MailAccess compact />
+    <div class="mail-access mail-access--bar">
+      <a class="mail-sign-in" href={webmail}>Sign in</a>
+    </div>
   </nav>
   <div class="mail-bar-pop mail-bar-menu" id="mail-bar-menu" popover data-align="end">
     <ul class="mail-bar-menu-links" aria-label="Sections">
@@ -51,7 +51,6 @@ const navItems = [
           >{item.label}</a>
         </li>
       ))}
-      <li class="mail-menu-sign-in"><a href={webmail}>Sign in</a></li>
     </ul>
   </div>
 </div>
