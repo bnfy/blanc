@@ -39,7 +39,7 @@ const snapshot = async (page, name, fullPage = false) => {
 };
 
 test('postage frames the headline, with the device action first and no overflow', async () => {
-  for (const [width, height] of [[1536,1024],[390,844],[320,640],[360,720],[375,667],[430,932],[520,880],[700,990],[701,800],[768,1024],[951,779],[1440,900],[1920,1080]]) {
+  for (const [width, height] of [[1536,1024],[390,844],[320,640],[360,720],[375,667],[430,932],[520,880],[700,990],[701,800],[768,1024],[901,720],[951,779],[1366,768],[1440,900],[1920,1080]]) {
     const { page, context, pageErrors } = await openPage('/mail', width, {viewport:{ width, height }});
     try {
       const hero = page.locator('.mail-hero');
@@ -57,6 +57,10 @@ test('postage frames the headline, with the device action first and no overflow'
       assert.match(await page.locator('#mac small').innerText(), /Mac beta/);
       if (width > 700) assert.match(await hero.locator('.mail-access small').innerText(), /Mac beta free for 14 days/);
       assert.match(await page.locator('#pricing').innerText(), /Mac beta free for 14 days/);
+      if (width > 900) {
+        const note = await hero.locator('.mail-access small').boundingBox();
+        assert.ok(note.y + note.height <= height, width + 'px: the trial terms fit in the first viewport');
+      }
       const primary = width <= 700 ? '.mail-phone-link' : '.mail-mac-link';
       assert.equal(await hero.locator(primary).evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(35, 28, 17)');
       const signIn = page.locator('.mail-bar .mail-sign-in');

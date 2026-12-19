@@ -180,6 +180,16 @@ Mode or AI feature. The December 2 captures
 (`iphone-inbox`, `iphone-welcome`) stay in place for the live page until this
 one deploys.
 
+### Stories in the Inbox, December 19, 2026
+
+The iPhone tour and the Blanc homepage share `mail/stories/shelf.webp`.
+The capture shows Stories directly below Search. The Sunrise and ripples
+appear only during pull to refresh. Use the iPhone 17 Pro simulator in light
+appearance and Blancmail Debug at `bnfy/blanc-mail@3d7963e4` with
+`--fixture --fixture-stories-gallery -PhoneShowsStories YES`. The offline
+demo supplies the newsletters, sign-in code and PDF. Export the full
+screen at 640 × 1392 as WebP at quality 90.
+
 ### Stamp proofs, December 17, 2026
 
 The Mac tour now shows the full collapsed Mailboxes rail with the account
