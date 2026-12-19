@@ -72,6 +72,20 @@ const glyph = b => {
   return {left: b.left + x, top: b.top + y, right: b.right - x, bottom: b.bottom - y};
 };
 
+// A label's box can be far wider than its words, as a section heading's is, so
+// read only where something is drawn on the surface.
+export function words(image, b) {
+  const base = lum(contrastIn(image, b).surface), box = {left: Infinity, top: Infinity, right: -1, bottom: -1};
+  for (let y = Math.max(0, b.top); y < Math.min(image.height, b.bottom); y++)
+    for (let x = Math.max(0, b.left); x < Math.min(image.width, b.right); x++) {
+      const l = lum(image.at(x, y));
+      if ((Math.max(l, base) + 0.05) / (Math.min(l, base) + 0.05) < 1.3) continue;
+      box.left = Math.min(box.left, x); box.right = Math.max(box.right, x + 1);
+      box.top = Math.min(box.top, y); box.bottom = Math.max(box.bottom, y + 1);
+    }
+  return box.right < 0 ? b : box;
+}
+
 // Blanc's own labels and buttons in a UI dump, outside the page. The palette
 // is a window of its own whose views have no ids, and no page is in its dump.
 export function marks(xml) {
@@ -106,7 +120,7 @@ function main(argv) {
   const look = name => {
     const xml = dump(), png = execFileSync('adb', ['exec-out', 'screencap', '-p'], {maxBuffer: 64 * 1024 * 1024});
     fs.writeFileSync(path.join(evidence, `${name}.png`), png); fs.writeFileSync(path.join(evidence, `${name}.xml`), xml);
-    const image = decodePng(png), read = marks(xml).map(m => ({...m, ...contrastIn(image, m.kind === 'text' ? m.bounds : glyph(m.bounds))}));
+    const image = decodePng(png), read = marks(xml).map(m => ({...m, ...contrastIn(image, m.kind === 'text' ? words(image, m.bounds) : glyph(m.bounds))}));
     if (!read.length) failures.push(`${name}: found nothing to read`);
     for (const m of read) if (name.startsWith('private') && m.contrast < FLOOR[m.kind]) failures.push(`${name}: ${m.id} (${m.label}) ${m.contrast}:1`);
     cases.push({name, marks: read});

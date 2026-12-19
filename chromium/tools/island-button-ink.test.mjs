@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {marks, contrastIn} from '../tests/android/private-look.mjs';
+import {marks, contrastIn, words} from '../tests/android/private-look.mjs';
 
 const read = name => fs.readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
 const css = read('blanc/island/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -55,4 +55,8 @@ test('the Android look check reads Blanc\'s own controls, not the page', () => {
   assert.deepEqual(marks(node('', 'widget.TextView', 'New Tab')).map(m => m.id), ['New Tab']);
   const image = {width: 10, height: 10, at: (x, y) => x === 5 ? [255, 255, 255] : [0, 0, 0]};
   assert.equal(contrastIn(image, {left: 0, top: 0, right: 10, bottom: 10}).contrast, 21);
+  // A short word in a wide row, as the palette's section headings are.
+  const row = {width: 1000, height: 10, at: (x, y) => x > 4 && x < 8 && y === 5 ? [255, 255, 255] : [0, 0, 0]}, whole = {left: 0, top: 0, right: 1000, bottom: 10};
+  assert.deepEqual(words(row, whole), {left: 5, top: 5, right: 8, bottom: 6});
+  assert.ok(contrastIn(row, whole).contrast < 1.1);
 });

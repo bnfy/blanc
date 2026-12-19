@@ -14,8 +14,10 @@
 // session with Screen Recording, so run it from Terminal there, not over SSH;
 // hosted Windows and Linux runners take it as a native check.
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import {once} from 'node:events';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {NativeFixture} from './lib/fixture.mjs';
@@ -30,6 +32,7 @@ const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(c
 assertNodeRuntime();const mac=process.platform==='darwin';assert.equal(fs.existsSync(out),false);fs.mkdirSync(out,{recursive:true});
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,glass:process.env.GLASS??'build default',system:process.env.SYSTEM??'as set',cases:[],failures:[]};
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-private-look-'));
+let site=null;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 f.extraArgs=mac?['-AppleLanguages','(en)']:[];
 if(mac&&process.env.SYSTEM==='light')f.extraArgs.push('-NSRequiresAquaSystemAppearance','YES');
@@ -152,7 +155,9 @@ try{
  // A dark site tints the band of an ordinary light window the same way.
  if(!mac){
   await w.call('setAppearance','light');await setTheme(THEMES[0]);
-  const dark=await w.call('openTab',`data:text/html,${encodeURIComponent('<title>Dark</title><body style="background:#101418;color:#eee">Dark site')}`);
+  site=http.createServer((_,res)=>res.writeHead(200,{'Content-Type':'text/html'}).end('<!doctype html><title>Dark</title><style>html,body{background:#101418;color:#eee}</style>Dark site')).listen(0,'127.0.0.1');
+  await once(site,'listening');
+  const dark=await w.call('openTab',`http://127.0.0.1:${site.address().port}/`);
   await w.call('activateTab',dark);await w.call('focusWindow');await pause(1500);
   const bounds=await w.call('windowContentBounds'),name='ordinary-dark-site',file=path.join(out,name+'.png');
   await capture(bounds,file);
@@ -164,6 +169,7 @@ try{
  if(result.result==='fail'){process.exitCode=1;console.error(result.failures.join('\n'));}
 }catch(error){result.result='fail';result.error=String(error?.stack??error);process.exitCode=1;console.error(error);}
 finally{
+ site?.closeAllConnections();site?.close();
  await f.close?.().catch(()=>0);
  if(f.directory&&fs.existsSync(path.join(f.directory,'browser.log')))fs.copyFileSync(path.join(f.directory,'browser.log'),path.join(out,'browser.log'));
  fs.rmSync(parent,{recursive:true,force:true});fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,1)+'\n');
