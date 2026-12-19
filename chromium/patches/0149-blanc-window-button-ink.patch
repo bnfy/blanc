@@ -1,0 +1,56 @@
+diff --git a/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc b/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
+index 2bec184..71a7793 100644
+--- a/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
++++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
+@@ -12,6 +12,9 @@
+ #include "base/trace_event/trace_event.h"
+ #include "build/build_config.h"
+ #include "build/buildflag.h"
++#if BUILDFLAG(IS_LINUX)
++#include "blanc/browser/ui/blanc_prototype_ui.h"
++#endif
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/frame/window_frame_util.h"
+ #include "chrome/browser/ui/layout_constants.h"
+@@ -707,6 +710,13 @@ void OpaqueBrowserFrameView::OnPaint(gfx::Canvas* canvas) {
+         background_color = color_utils::GetResultingPaintColor(
+             *caption_button_background, background_color);
+       }
++#if BUILDFLAG(IS_LINUX)
++      // Blanc: the buttons sit on the Island's band, which a private tab or a
++      // dark site turns dark in a light window.
++      background_color =
++          blanc_prototype::WindowButtonBand(GetBrowserView())
++              .value_or(background_color);
++#endif
+       frame_caption_button->SetBackgroundColor(background_color);
+     }
+   }
+diff --git a/chrome/browser/ui/views/frame/windows_caption_button.cc b/chrome/browser/ui/views/frame/windows_caption_button.cc
+index a24088e..8c408e7 100644
+--- a/chrome/browser/ui/views/frame/windows_caption_button.cc
++++ b/chrome/browser/ui/views/frame/windows_caption_button.cc
+@@ -8,6 +8,7 @@
+ 
+ #include "base/numerics/safe_conversions.h"
+ #include "base/win/windows_version.h"
++#include "blanc/browser/ui/blanc_prototype_ui.h"
+ #include "chrome/browser/themes/theme_properties.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/frame/window_frame_util.h"
+@@ -73,6 +74,15 @@ gfx::Size WindowsCaptionButton::CalculatePreferredSize(
+ }
+ 
+ SkColor WindowsCaptionButton::GetBaseForegroundColor() const {
++  // Blanc: the buttons sit on the Island's band, which a private tab or a dark
++  // site turns dark in a light window. The window's own colors don't know.
++  if (const auto band = blanc_prototype::WindowButtonBand(
++          frame_view_->GetBrowserView())) {
++    return color_utils::GetContrastRatio(SK_ColorWHITE, *band) >=
++                   color_utils::GetContrastRatio(SK_ColorBLACK, *band)
++               ? SK_ColorWHITE
++               : SK_ColorBLACK;
++  }
+   // On Windows, the caption buttons are always on the right. If the horizontal
+   // tab strip isn't rendered, then the caption buttons will always be on the
+   // toolbar.

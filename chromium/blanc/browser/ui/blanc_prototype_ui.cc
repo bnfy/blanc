@@ -441,6 +441,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "third_party/blink/public/common/input/web_input_event.h"
 #include "ui/views/widget/widget.h"
 #include "ui/views/widget/widget_observer.h"
+#include "ui/views/window/non_client_view.h"
 #if defined(USE_AURA)
 #include "ui/aura/window.h"
 #endif
@@ -3205,6 +3206,20 @@ Owner* SettingsSheetOwner(content::WebContents* contents) {
 }
 // The host ends the sheet; it asks native to remove the view in a later
 // task, so a delegate callback never outlives its own contents.
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+// The frame picks its window buttons' ink from the band as it paints
+// (WindowButtonBand). Windows' buttons have a layer of their own, so each
+// repaints with the frame.
+void RepaintWindowButtons(BrowserView* browser_view) {
+  const auto repaint = [browser_view](auto&& self, views::View* view) -> void {
+    if (view == browser_view) return;
+    view->SchedulePaint();
+    for (views::View* child : view->children()) self(self, child);
+  };
+  auto* non_client = browser_view->GetWidget()->non_client_view();
+  if (non_client && non_client->frame_view()) repaint(repaint, non_client->frame_view());
+}
+#endif
 void CloseSettingsSheet(Owner* owner) {
   if (owner && owner->view) owner->view->GetWebContents()->GetPrimaryMainFrame()->ExecuteJavaScript(
       u"window.BlancPrototypeHost?.closeSheet()", base::NullCallback());
@@ -13953,6 +13968,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           if (auto* infobar = views::AsViewClass<InfoBarView>(child)) infobar->OnThemeChanged();
         }
       }
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+      if (changed && browser_view && browser_view->GetWidget()) RepaintWindowButtons(browser_view);
+#endif
       reply(true, base::Value(true));
       return;
     }
@@ -17413,6 +17431,17 @@ std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar) {
   };
   return InfoBarStyle{background, readable(kColorInfoBarForeground),
                       readable(ui::kColorLinkForeground)};
+}
+
+std::optional<SkColor> WindowButtonBand(views::View* browser_view) {
+  const auto* widget = browser_view ? browser_view->GetWidget() : nullptr;
+  if (!widget || !HasIsland(browser_view) ||
+      widget->GetNativeTheme()->GetColorProviderKey(nullptr).forced_colors !=
+          ui::ColorProviderKey::ForcedColors::kNone)
+    return std::nullopt;
+  auto* view = static_cast<views::WebView*>(IslandViewIn(browser_view));
+  auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
+  return owner ? owner->band_color : std::nullopt;
 }
 
 ui::ImageModel InfoBarMark() {

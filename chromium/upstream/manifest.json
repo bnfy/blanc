@@ -220,6 +220,8 @@
     "chrome/browser/ui/views/frame/browser_view.cc": "1121092965f5db6caf1f9386efb7da662e8c4cdd746824bbd3dfd8427296212f",
     "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc": "825058d997a116cde4b6a80c8735e658159b342ca219869742b591d450dce61a",
     "chrome/browser/ui/views/frame/multi_contents_view.cc": "309de96286f5302e0010b88501926a06972cd7a713b2c65dd120722f0ca88462",
+    "chrome/browser/ui/views/frame/opaque_browser_frame_view.cc": "dbe01ecc81b381d379b5977aa4c9ada8650d792eb244ca870cacedb9a897997d",
+    "chrome/browser/ui/views/frame/windows_caption_button.cc": "3e7fd9f5bd54b26acaa0c93bcc99f25170d27cb02b3c69053c9cecb66366a514",
     "chrome/browser/ui/views/infobars/infobar_view.cc": "27de5eaa81baab2f37a018ba72d534617c8d13e84df6156bbd3b42c72d24cb8a",
     "chrome/browser/ui/views/permissions/permission_prompt_factory.cc": "054db9add772e20c2a5944a2f8f92400129fcc8a11a47e35aadb0e43e1580607",
     "chrome/browser/ui/views/toolbar/app_menu.cc": "e7961235d6a0bbeb0c251552d99c0594d34a458e8f368fed1c506398848a9b4a",

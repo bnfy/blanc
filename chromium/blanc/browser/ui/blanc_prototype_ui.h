@@ -226,6 +226,11 @@ void RestoreExtensions(views::View* parent);
 // on it. nullopt outside Island windows, where Chromium's own colors stay.
 struct InfoBarStyle { SkColor background; SkColor foreground; SkColor link; };
 std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar);
+// The Island band behind |browser_view|'s own minimize, maximize and close
+// buttons, which Windows' and Linux's frames draw in ink chosen to read on it.
+// nullopt outside Island windows and in forced colors, where Chromium's own
+// choice stays.
+std::optional<SkColor> WindowButtonBand(views::View* browser_view);
 // Blanc's Sunrise mark, for the infobars that show Chromium's logo.
 ui::ImageModel InfoBarMark();
 bool OpenExtensions(BrowserWindowInterface* browser);
