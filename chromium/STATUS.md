@@ -59,7 +59,8 @@ hardware stays pending.
   with an ordinary light window's, and runs a second time as GNOME on Linux.
   Candidates `windows-x64-5ee94a2696398878` and `linux-x64-269326841c30a9b6`
   (runs 50503755679 and 50503316936), against the night's `windows-x64-7613581084030170`
-  and `linux-x64-b86a1b4e0d296a0d` (50498193636, 50498256519); Mac
+  and `linux-x64-b86a1b4e0d296a0d` (50498193636, 50498256519); the hosted Linux
+  run looked only as GNOME, so both passes ran on the build server too. Mac
   `macos-313d16f22f37ea8a`. **Android needed no change**: on an emulator
   (`AndroidDebugX64`) a private tab's Island and palette are the same in light
   and dark, with every label and icon at 5.4:1 or better and a disabled Back at
