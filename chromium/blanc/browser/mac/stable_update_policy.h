@@ -25,21 +25,23 @@ inline int UpdateBuild(std::string_view text) {
 }
 // The major number of a plain X.Y.Z version; 0 for anything else.
 inline int MajorVersion(std::string_view text) {
-  int parts[3] = {0, 0, 0};
+  int major = 0;
   for (int i = 0; i < 3; ++i) {
+    int part = 0;
     size_t length = 0;
     while (length < text.size() && text[length] >= '0' && text[length] <= '9') {
       if (length == 4) return 0;
-      parts[i] = parts[i] * 10 + text[length++] - '0';
+      part = part * 10 + text[length++] - '0';
     }
     if (!length || (length > 1 && text.front() == '0')) return 0;
+    if (i == 0) major = part;
     text.remove_prefix(length);
     if (i < 2) {
       if (text.empty() || text.front() != '.') return 0;
       text.remove_prefix(1);
     }
   }
-  return text.empty() ? parts[0] : 0;
+  return text.empty() ? major : 0;
 }
 inline bool ReleaseVersion(std::string_view text) { return MajorVersion(text) >= 2; }
 
