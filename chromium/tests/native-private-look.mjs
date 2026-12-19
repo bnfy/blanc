@@ -111,8 +111,10 @@ const measure=(reader,png,rects,origin)=>reader.eval(`(async()=>{
   const ratio=p=>{const l=lum(p);return (Math.max(l,base)+0.05)/(Math.min(l,base)+0.05);};
   const ranked=px.map(p=>[ratio(p),p]).sort((a,b)=>b[0]-a[0]);
   const ink=ranked[Math.floor(ranked.length*0.015)];
-  // A window button's drawn pixels: those at least halfway to its ink.
-  const shape=r.selector==='window'?{shape:px.map(p=>Math.log(ratio(p))>=Math.log(ink[0])/2?1:0).join('')}:{};
+  // A window button's drawn pixels: those at least halfway from the surface to
+  // its ink, by color, so an antialiased edge counts the same light or dark.
+  const span=ink[1].map((v,n)=>v-surface[n]),whole=span.reduce((t,v)=>t+v*v,0)||1;
+  const shape=r.selector==='window'?{shape:px.map(p=>span.reduce((t,v,n)=>t+v*(p[n]-surface[n]),0)/whole>=0.5?1:0).join('')}:{};
   return {...r,surface,ink:ink[1],contrast:+ink[0].toFixed(2),...shape};
  });})()`,undefined,30000);
 
@@ -146,7 +148,7 @@ try{
  // The person's own light or dark, and Blanc's theme, set before the private
  // tab opens: changing them opens Settings.
  // As GNOME, Blanc stays on System: a Light or Dark choice leaves the GTK theme.
- const gnome=process.platform==='linux'&&process.env.XDG_CURRENT_DESKTOP==='GNOME';
+ const gnome=process.env.AS_GNOME==='1';
  const appearances=gnome||mac&&process.env.SYSTEM==='light'?['system']:['light','dark'];
  result.appearances=appearances;
  for(const appearance of appearances)for(const theme of THEMES){
@@ -202,9 +204,9 @@ finally{
  if(f.directory&&fs.existsSync(path.join(f.directory,'browser.log')))fs.copyFileSync(path.join(f.directory,'browser.log'),path.join(out,'browser.log'));
  fs.rmSync(parent,{recursive:true,force:true});fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,1)+'\n');
 }
-if(process.platform==='linux'&&!process.env.XDG_CURRENT_DESKTOP){
+if(process.platform==='linux'&&process.env.AS_GNOME!=='1'){
  console.log('== as GNOME');
  const run=spawnSync(process.execPath,[fileURLToPath(import.meta.url),configFile,path.join(out,'gnome')],
-  {stdio:'inherit',env:{...process.env,XDG_CURRENT_DESKTOP:'GNOME',THEMES:'champagne'}});
+  {stdio:'inherit',env:{...process.env,XDG_CURRENT_DESKTOP:'GNOME',AS_GNOME:'1',THEMES:'champagne'}});
  if(run.status!==0)process.exitCode=1;
 }
