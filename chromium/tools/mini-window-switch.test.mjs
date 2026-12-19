@@ -129,5 +129,5 @@ test('a new mini window leaves its Island closed', () => {
 // The panel waits for its page to listen: an Island event sent earlier is
 // lost and the panel shows empty lists.
 test('the Island opens once its panel listens', () => {
-  assert.match(host, /async function show\([^\n]*\{\n(?:\s*\/\/[^\n]*\n)*\s*for \(let tries = 100; tries > 0 && !pruneOverlayShowSubscribers\(\)\?\.size; tries--\)\s*await new Promise\(resolve => setTimeout\(resolve, 50\)\);/);
+  assert.match(host, /async function showSurface\([^\n]*\{\n(?:\s*\/\/[^\n]*\n)*\s*for \(let tries = 100; tries > 0 && !pruneOverlayShowSubscribers\(\)\?\.size; tries--\)\s*await new Promise\(resolve => setTimeout\(resolve, 50\)\);/);
 });

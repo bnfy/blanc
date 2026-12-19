@@ -1675,7 +1675,10 @@
     }
   }
 
-  async function show(prefill, mode = 'panel', trigger = null, purpose = undefined) {
+  // The latest surface opening. It takes the keyboard only when it settles.
+  let surfaceOpening = null;
+  function show(...args) { return (surfaceOpening = showSurface(...args)); }
+  async function showSurface(prefill, mode = 'panel', trigger = null, purpose = undefined) {
     // A new window's panel page may not listen yet, and an Island event sent
     // before it does is lost: the panel then shows without its lists
     // (Favorites, history, tabs elsewhere) until it opens again.
@@ -4270,7 +4273,15 @@
   strip.src = strip.dataset.src;
   floatPill.src = floatPill.dataset.src;
   glanceCardFrame.src = glanceCardFrame.dataset.src;
-  // Escape closes a Glance only from the card's own chrome (F34).
+  // Escape closes a Glance only from the card's own chrome (F34). A picker or
+  // panel opened while the card had the keyboard gets it a moment later, so an
+  // Escape pressed before then is meant for that surface, not the Glance.
+  async function escapeFromGlanceCard() {
+    await surfaceOpening?.catch(() => {});
+    if (extensionsOpened) return extensionsPanel.escape();
+    if (['glance', 'panel', 'palette'].includes(overlayMode)) return implemented.closeOverlay('escape');
+    if (snapshot?.glanceTabId != null) return implemented.closeGlance();
+  }
   glanceCardFrame.addEventListener('load', () => {
     const epoch = glance.loadEpoch;
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -4278,7 +4289,7 @@
       glance.ready = true; glance.key = ''; publishGlance();
     }));
     glanceCardFrame.contentDocument.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && snapshot?.glanceTabId != null) window.BlancPrototypeHost.api.closeGlance();
+      if (event.key === 'Escape') escapeFromGlanceCard().catch(error => notice(error.message));
     });
   });
   overlay.src = overlay.dataset.src;

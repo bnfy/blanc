@@ -1,7 +1,7 @@
 {
   "note": "Edit Island assets directly in blanc/island/. manifest records the SHA-256 of every file. brandFiles also follow the shared Browser artwork in this checkout. island_resources/served.txt is the allowlist for disk and embedded serving. Check with tools/assets.mjs.",
   "manifest": {
-    "adapter.js": "8da8212918425668945af48a373d88c264f81e35b19001f12686ea47c9e2ae26",
+    "adapter.js": "460bc52feb67ded74f592e045f12658d3fc7bd959af0834af4aad892c266a4b6",
     "address-input.js": "7d6e1c7c9294cc135379e6ad69794e120dfb58002c20ce16d548b1f7e65ad609",
     "band-backdrop.js": "546b718706e5f57fb043d9c5743936b31019da611393f5ab6a89f0a87158c35d",
     "browser-api-codec.js": "ed45045c301f7203042e8d3e177362726741c208912c62572337e00325e6bf01",
@@ -14,7 +14,7 @@
     "glass-band.html": "75bea9d1edf883fb9eebe08af8a0868873e8a854a6f32bb74aa439f5aa8e0b56",
     "host.css": "c14294a4db462ef29b8cfe1b12bad8f85f617e4341f2ac7dd6b9dbe2e3512ba1",
     "host.html": "b1109a5b60745fc1ef5bf9fea7183b34c174a59bf10941440cde15fa76807c21",
-    "host.js": "63e135c3da0d6ddfc809b1116af5017d9ca46c434f4e04c7432ac22751cecec4",
+    "host.js": "8cc8878f1dd8674fb0587b1790259c246717e249116bd1a5cca04b76e876df3b",
     "hover-panel-leave.js": "b1dec3e1bfc4f53932e651d6345fdea1199b07cdfea6c0926928377b28b7eb1a",
     "i18n.js": "5749b9e67f1876fdd535f6f47908d8a3982ee7c5868b2e23dc50085a1ab27793",
     "icons/chevron-left.svg": "b0f347a3cc4d46cfd131cd23c13f3bdc0a34ddba3e89eb116f8627e085ec2a33",
