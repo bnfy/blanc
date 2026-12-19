@@ -32,7 +32,6 @@
   let islandZoom = 1;
   const islandDip = cssPixels => Math.round(cssPixels * islandZoom);
   let opened = false;
-  let miniSearchOpened = false;
   let overlayMode = null;
   let overlayDragging = false;
   let overlayClosing = null;
@@ -1347,17 +1346,6 @@
       if (lastWindowActive === false && snapshot.windowActive === true) focusLeftWindow = false;
       lastWindowActive = snapshot.windowActive;
       snapshot.miniWindowCanMove = !!snapshot.miniWindow && miniMoveRuns(snapshot.tabs).length > 0;
-      if (snapshot.miniWindow && !miniSearchOpened) {
-        miniSearchOpened = true;
-        // A new window's panel page may not listen yet, and an Island event
-        // sent before it does is lost: the panel then shows without its
-        // lists (Favorites, history, tabs elsewhere) until it opens again.
-        const openWhenListening = (tries) => {
-          if (pruneOverlayShowSubscribers()?.size || tries <= 0) window.BlancPrototypeHost.open(true);
-          else setTimeout(() => openWhenListening(tries - 1), 50);
-        };
-        setTimeout(() => openWhenListening(100), 50);
-      }
       const activityKey = JSON.stringify(snapshot.downloadsActivity);
       if (activityKey !== downloadsActivityKey) {
         downloadsActivityKey = activityKey;
@@ -1688,6 +1676,11 @@
   }
 
   async function show(prefill, mode = 'panel', trigger = null, purpose = undefined) {
+    // A new window's panel page may not listen yet, and an Island event sent
+    // before it does is lost: the panel then shows without its lists
+    // (Favorites, history, tabs elsewhere) until it opens again.
+    for (let tries = 100; tries > 0 && !pruneOverlayShowSubscribers()?.size; tries--)
+      await new Promise(resolve => setTimeout(resolve, 50));
     focusLeftWindow = false;
     railDismiss('surface');
     overlayDragging = false;

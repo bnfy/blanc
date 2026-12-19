@@ -10,7 +10,9 @@ disappear, and sometimes they close it after use.
 
 A **mini window** is a small Blanc window (760 × 600, clamped to the display,
 never below the ordinary 640 × 480 minimum) opened on the display under the
-pointer. It holds a new tab with the Island's search focused. It is an ordinary
+pointer. It holds a new tab with the Island's search focused (in the Chromium
+fork its Island stays closed since December 19, 2026, the owner's call; typing
+on its Start Page opens the search). It is an ordinary
 Blanc window in every other respect: the same Island, commands, blocking,
 private tabs, downloads and permission prompts. It has `runtime.mini` set.
 
