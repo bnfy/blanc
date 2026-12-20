@@ -64,7 +64,9 @@ try{
   const bounds=await w.call('windowContentBounds');
   await w.call('setTestCursorPoint',{x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2});
   // The setting's how-to tip holds the Island for its first seconds.
-  await w.waitFor(state,s=>s.stripHidden===true&&!s.introducing&&!s.sliding,`the ${style} Island hidden`,20000);
+  // Gone with its Extensions button: Chromium 161 hangs a popup whose anchor
+  // isn't drawn from the window's corner, and a button still sliding out is.
+  await w.waitFor(state,s=>s.stripHidden===true&&!s.introducing&&!s.sliding&&s.extensionsVisible===false,`the ${style} Island hidden`,20000);
   const outcome=await open(),entry=result['autoHide_'+style]={outcome};
   assert.equal(outcome,'resolved',`openPopup with the ${style} Island hidden: ${outcome}`);
   const held=await w.waitFor(state,s=>s.extensionPopup===true&&s.stripHidden===false&&s.extensionsVisible===true&&!s.sliding,`the ${style} Island down for the popup`,8000);

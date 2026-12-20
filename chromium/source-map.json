@@ -1352,6 +1352,7 @@
     "chrome/browser/ui/ui_features.cc": "d7d4b134fc5a85656cd670a3918fef12b51bc075f70f0d3f8af074e024a6b874",
     "chrome/browser/ui/unload_controller.cc": "518acdc0c871f8770a64ec1017a562284e5a70244b3ebbbb93f91a577c2b5cc8",
     "chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc": "47c00843f607817dc262ee7254887101504cafeb825de151da7c7c41377f5f64",
+    "chrome/browser/ui/views/extensions/extension_popup.cc": "bdc09b8f8b3b71a668ab413f2006ccd1a26c76ab03bd0dc59a13deab0f4cccdc",
     "chrome/browser/ui/views/extensions/extensions_toolbar_button.cc": "b32a1b4b47c246d4a401fb1326bdbeb7598ddd4a26300601f799e242ec764d3c",
     "chrome/browser/ui/views/extensions/extensions_toolbar_button.h": "a878e148a7c4878123f50fe622ae01f24759a01c4ac3c8637aa4a15fea97386a",
     "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc": "105b4fb43a42cde92d02eace6bde6f59bf08273915106356718d4e9bd15e9bee",
