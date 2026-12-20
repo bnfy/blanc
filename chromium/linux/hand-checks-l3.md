@@ -242,3 +242,25 @@ with a fresh profile, which starts on Appearance's "Theme: GTK". Staging generat
 | 4 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 960 installed (now production's generation); the prototype's source, set aside during the check, put back; the VM suspended again. |
 
 Screens: `chromium/reports/l3-hand-check-960/`.
+
+## 969: the update from 960 (December 20, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-161.0.8219.969` (Chromium 161.0.8219.4, source `54628ae6a`). The hosted update
+proof moved its proof-only `B-1`, 968, to 969; this check started from the VM's public 960, launched
+with a fresh profile. Staging generation 969, digest
+`d5b74286655685b849c9b215d4970b287771c3068e7f82d40cfe2c48dd3e140a`. The release's fixes were checked
+on the night's x64 and arm64 prototypes by `native-mini-island`, `native-space-record`,
+`native-glance-escape`, `native-extension-open-popup` and `native-private-look` (runs 50672562146
+and 50668223006), not again here.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Offered over the public 960, staging source | Pass. apt verified staging's `InRelease` and offered `161.0.8219.969-1`; PackageKit offered `blanc-beta;161.0.8219.969-1;arm64`; AppStream listed `blanc-beta.desktop`. |
+| 2 | Restart to update | Pass. With 960 running on blanc.day, apt installed 969 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 969 (a new browser process running the installed 969 binary), the page restored, with no update button. |
+| 3 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 969 installed; the prototype's source, set aside during the check, put back; the VM suspended again. |
+
+The first click returned "PrlJob_GetResult: Invalid argument" from `prlctl exec` without running;
+sending it again worked.
+
+Screens: `chromium/reports/l3-hand-check-969/`.

@@ -5672,6 +5672,25 @@ six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. 
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
 
+**Blanc Beta for Linux 161.0.8219.969 is public (December 20, 2026)**, published at 23:17 UTC from
+`54628ae6a` with 968 as its proof-only N-1, from night `20261220-1052` (637 suite cases on x64 and on
+arm64, none rerun). It opens mini windows with the Island closed, makes the window buttons easy to see
+on private tabs and dark websites in light mode, uses the theme's private colors throughout private
+tabs, keeps pinned tabs' home pages in a closed Space, opens an extension's own window under a hidden
+Island, makes unavailable buttons easier to see in the open Island and Glance, and has Esc after Change
+in Glance close only the list. Before the draft, `native-mini-island`, `native-space-record`,
+`native-glance-escape`, `native-extension-open-popup` and `native-private-look` passed on the night's
+prototypes (runs 50672562146 x64, 50668223006 arm64). `mirrors.edge.kernel.org` slowed to about
+50 kB/s and then stopped answering: the x64 check ran from a temporary branch ranking
+`archive.ubuntu.com` first, and the first sign attempt's repository-metadata run stalled and was
+cancelled; `189e45b60` makes `scripts/ci-apt-mirror.sh` rank `archive.ubuntu.com` first when kernel.org
+can't deliver a package index in 15 seconds, and the rerun (50689664465) installed its tools in 44
+seconds. Update proof 50690565901 and repository lifecycle 50690928871 passed on all six legs. The VM
+hand check moved the public 960 to 969 through Restart to update, with apt, PackageKit and AppStream
+offering it (`chromium/linux/hand-checks-l3.md`); verify-public 50693729261 passed on all six legs.
+Production pkg.blanc.day is on generation 969; latest stayed v1.56.1. Website #2056. Ledger:
+`chromium/release/linux-ledger.json`.
+
 **Blanc Beta for Linux 160.0.8195.944 is public (December 11, 2026)**, published at 20:28 UTC from
 `dbe3e8b97` with 943 as its proof-only N-1, the first Linux beta on Chromium 160.0.8195.19. It carries
 pinned tabs as site tiles, the Hairline icons, the smoother Island panel, more keyboard shortcuts and
