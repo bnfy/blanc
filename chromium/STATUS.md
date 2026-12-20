@@ -5221,6 +5221,20 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Seventeenth Windows beta public (2026-12-20):** Blanc Beta 161.0.8219.967, GitHub
+pre-release `chromium-beta-windows-161.0.8219.967` at `54628ae6a` (never latest;
+v1.56.1 stayed latest), published 18:52 UTC (1:52 p.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261220-1052` passed 636 suite cases with none rerun, signing run 50662653286
+(owner-approved), owner-signed package `881c42e0…`, staging gate 50665237367, whose
+update proof updated the public 958 to 967, Sigstore-signed `SHA256SUMS`,
+verify-public 50665905841. Candidate `windows-x64-eab2be51e0c8ec0e`. Website #2055.
+Before the draft, `native-mini-island`, `native-space-record`, `native-glance-escape`,
+`native-extension-open-popup` and `native-private-look` passed on the night's
+Windows prototype `windows-x64-3cd3ef1cf0dc050e` (run 50662457410), so the December 19
+entries above that say "not run on Windows yet" now hold there too. Not on Windows:
+the 1.x import row, which a Windows beta hides.
+
 **Sixteenth Windows beta public (2026-12-18), the first on Chromium 161:** Blanc Beta
 161.0.8219.958, GitHub pre-release `chromium-beta-windows-161.0.8219.958` at
 `f9162c219` (never latest; v1.56.1 stayed latest), published 12:44 UTC (7:44 a.m. EST)
