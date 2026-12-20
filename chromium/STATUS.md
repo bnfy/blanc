@@ -21,6 +21,22 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-19 — An extension's own popup opens under a hidden Island again.**
+  Chromium 161 (not 160) hangs a popup whose anchor view isn't drawn from the
+  window's top trailing corner (`IsAnchorViewHidden`, `extension_popup.cc`).
+  With Auto-hide on, the Island is still on its way down when an extension calls
+  `chrome.action.openPopup` (1Password does), so both styles put the popup there.
+  Patch 0081 now keeps the Extensions button as the anchor in Island windows, as
+  before 161. `tests/native-extension-open-popup.mjs` waits until the hidden
+  Island's button is gone: it used to open the popup while a floating Island was
+  still sliding out, which hid the fault in that style. On the Mac Studio the old
+  build failed 3 of 3 in each style; `macos-9c5ebc7fba1e3dbd` passed 5 of 5, the
+  popup settling at the same height as with Auto-hide off. The
+  Auto-hide, Island, tab-drag and extension cases (101) passed with no retry;
+  `native-extensions-dialog` and `native-extensions-icon-dim` couldn't run over
+  SSH (window capture). The same code is in the Windows and Linux builds; not run
+  there yet, nor with a real 1Password account. The 140 incremental desktop patches cover 444 text paths in
+  1185 hunks (477 paths in 1374 hunks with the foundation baseline).
 - **2026-12-19 — The suite's flaky cases, test harness only.** Causes found in
   the nights since December 12, each fixed where the harness raced the browser:
   `releasePages` returned before the browser had dropped the DevTools session,
@@ -45,8 +61,8 @@ hardware stays pending.
   recur, and a hung quit now leaves `quit-sample.txt`. A refused quiet records
   `quietRefusal`. Open, and not from this change:
   `native-extension-open-popup.mjs` fails on this candidate with old and new
-  harness alike (4 of 4 each): with Auto-hide's push style the popup opens at
-  the window's top right, not under the Island.
+  harness alike (4 of 4 each): with Auto-hide on the popup opens at the
+  window's top right, not under the Island (fixed in the entry above).
 - **2026-12-19 — Escape cancels Glance's Change picker, not the Glance.** The
   picker gets the keyboard 15-30 ms after Change is clicked, so a quick Escape
   reached the card and closed the whole Glance; `glance.feature:7` needed a retry
