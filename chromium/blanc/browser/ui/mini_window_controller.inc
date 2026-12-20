@@ -124,6 +124,9 @@ BrowserWindowInterface* CreateMiniWindow(const GURL& first = GURL("chrome://newt
   }
   browser->GetWindow()->SetBounds(MiniBounds(area, false));
   browser->GetWindow()->Show();browser->GetWindow()->Activate();
+  // The Island stays closed, so the page takes the keyboard: the first
+  // character typed on the Start Page opens the search with it.
+  if (auto* page = browser->GetTabStripModel()->GetActiveWebContents()) page->Focus();
   ArmMiniWindow(browser);
   return browser;
 }

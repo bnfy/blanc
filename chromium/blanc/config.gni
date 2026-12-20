@@ -5,6 +5,11 @@ declare_args() {
   blanc_android_version_name = ""
   blanc_beta_version = "2.0.0-beta.1"
   blanc_beta_build = 1
+  # Blanc for macOS (the release channel): its version, and a build number above
+  # every Electron Blanc's (1.56.1 is 1561), because Sparkle and macOS both
+  # refuse a lower one.
+  blanc_release_version = ""
+  blanc_release_build = 0
   # Explicit local-only updater/Sync qualification; never a distributable build.
   blanc_beta_local_qualification = false
   blanc_sparkle_stage = ""
@@ -26,6 +31,19 @@ assert(target_os != "android" || blanc_channel != "release" ||
            blanc_android_version_name != "",
        "Android release builds need blanc_android_version_name")
 blanc_beta_channel = blanc_channel == "beta"
+
+# The Mac channels that ship as a finished app: their own version and icon, the
+# embedded blocker engine, and updates through Sparkle.
+blanc_mac_packaged =
+    target_os == "mac" && (blanc_beta_channel || blanc_channel == "release")
+if (blanc_mac_packaged && !blanc_beta_channel) {
+  assert(target_cpu == "arm64",
+         "Intel Macs stay on Electron Blanc (owner, November 29, 2026)")
+  assert(blanc_release_version != "" && blanc_release_build >= 2000 &&
+             blanc_release_build <= 99999,
+         "Mac release builds need a version and a build from 2000 to 99999")
+  assert(blanc_blocker_bundle != "", "Mac release builds embed the blocker bundle")
+}
 if (is_linux) {
   if (blanc_beta_channel) {
     blanc_linux_package = "blanc-beta"
@@ -36,7 +54,7 @@ if (is_linux) {
   }
   blanc_linux_keyring_label = blanc_linux_menu_name
 }
-assert(!blanc_beta_local_qualification || (blanc_beta_channel && target_cpu == "arm64"))
+assert(!blanc_beta_local_qualification || (blanc_mac_packaged && target_cpu == "arm64"))
 if (blanc_beta_channel) {
   # GN also reads this in the host toolchain. Admit the target OS and CPU.
   assert(target_os == "mac" || (target_os == "win" && target_cpu == "x64") ||

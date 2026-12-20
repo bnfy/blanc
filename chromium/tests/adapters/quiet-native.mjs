@@ -26,7 +26,7 @@ export const quietNative={
  },
  setSleepThresholdOverride:(w,ms)=>w.native('quietThreshold',[ms]),
  async runSleepSweep(w){
-  w.app.releasePages();const before=await w.snapshot();
+  await w.app.releasePages();const before=await w.snapshot();
   await w.native('quietSweep');const after=await w.snapshot();
   return {quieted:after.tabs.filter(t=>t.asleep&&!before.tabs.find(b=>b.id===t.id)?.asleep).map(t=>String(t.id))};
  },

@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {buildFixture, writeFixture} from './importer-fixtures.mjs';
+import {buildFixture, writeFixture, SETTINGS_LEFT_BEHIND, SYNCED_KEYS} from './importer-fixtures.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const cli = fileURLToPath(new URL('./importer-fixtures.mjs', import.meta.url));
@@ -194,8 +194,8 @@ test('schema-for-schema stores, download metadata, device maps and install ident
     for (const name of ['start-page-pins.json', 'archive.json', 'workspaces.json', 'shared-spaces.json', 'synced-closed.json', 'reader-appearance.json']) {
       assert.deepEqual(expected[name], read(name), name);
     }
-    // Owner, 2026-11-16: the downloads list is left behind.
-    assert.ok(!Object.hasOwn(expected, 'downloads.json'));
+    // Owner, 2026-12-18: the downloads list moves too, not its files.
+    assert.deepEqual(expected['downloads.json'], read('downloads.json'));
     assert.deepEqual(plain(model('src/main/workspaces-model.js').normalizeFile(read('workspaces.json'))), read('workspaces.json'));
     const record = read('downloads.json').items[0];
     assert.equal(record.state, 'completed');
@@ -296,15 +296,18 @@ test('all sources are accounted for and unresolved files have questions instead 
     for (const segment of pointer.slice(1).split('/')) content = content[segment.replaceAll('~1', '/').replaceAll('~0', '~')];
     assert.notEqual(content, undefined, row.source);
   }
-  const stores = ['bookmarks.json', 'history.json', 'site-permissions.json',
+  const stores = ['bookmarks.json', 'downloads.json', 'history.json', 'site-permissions.json',
     'start-page-pins.json', 'archive.json', 'workspaces.json', 'shared-spaces.json',
     'synced-closed.json', 'reader-appearance.json'];
   // Personal also receives the synced settings (owner, 2026-11-16); no other profile does.
   for (const {expected} of profileInputs(fixture)) assert.deepEqual(Object.keys(expected).filter(name => name !== 'settings.json').sort(), stores.sort());
   assert.deepEqual(Object.keys(fixture.expected.profiles).filter(id => Object.hasOwn(fixture.expected.profiles[id], 'settings.json')), ['personal']);
   const settings = input(fixture, 'settings.json');
+  // A synced value 2.0 has no use for still goes into Sync's copy, so another
+  // device's choice is not lost.
+  const dropped = key => Object.hasOwn(SETTINGS_LEFT_BEHIND, key) && !SYNCED_KEYS.includes(key);
   assert.deepEqual({...fixture.expected.profiles.personal['settings.json'], ...fixture.expected.device['settings.json']},
-    Object.fromEntries(Object.entries(settings).filter(([key]) => !['_syncMeta', '_syncTieBreakers', 'supporter', 'patron'].includes(key))));
+    Object.fromEntries(Object.entries(settings).filter(([key]) => !['_syncMeta', '_syncTieBreakers', 'supporter', 'patron'].includes(key) && !dropped(key))));
   assert.deepEqual(fixture.expected.device['sync.json'], input(fixture, 'sync.json'));
   assert.equal(Object.keys(fixture.expected.profiles).length, 2);
   for (const name of Object.keys(fixture.files)) assert.ok(!/Cookies|Local Storage|IndexedDB|Service Worker|managed-ublock|WidevineCdm|cache/i.test(name), name);

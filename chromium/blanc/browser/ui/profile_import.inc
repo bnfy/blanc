@@ -8,24 +8,31 @@
 // browser then applies a profile's part only when all of it converted, and
 // records what it imported in Local State so a second run adds nothing.
 //
-// Built so far (tasks 2 to 5): each profile's Favorites, history, site
-// icons, Start Page pins, Tab Archive, Spaces and saved windows, a named
-// profile becoming an ordinary Chromium profile; Personal's settings and the
-// install id; site permissions; Sync's stores and key, staged for the next
-// launch. The downloads list is left behind (owner).
+// Each profile's Favorites (folders and order too), history, site icons,
+// Start Page pins, Tab Archive, Spaces, saved windows, site permissions, zoom,
+// Reader Mode, downloads list, cookies, site storage and spelling words, a
+// named profile becoming an ordinary Chromium profile; Personal's settings,
+// Patron licence, week's blocked count and the install id; Sync's stores and
+// key, staged for the next launch. Site storage can only be put in place
+// while a profile is closed, so a first profile nobody has used yet takes it
+// up at one restart, and the imported windows open after that
+// (ResumeImportAfterRestart); other profiles get it as they are created.
 //
 // Included by blanc_prototype_ui.cc inside its unnamed namespace.
+
+#include "blanc/browser/ui/profile_import_choices.inc"
 
 constexpr char kImportWallpaperKey[] = "wallpaper/current.jpg#base64";
 constexpr size_t kImportMaxStoreBytes = 32 * 1024 * 1024;
 constexpr size_t kImportMaxTotalBytes = 256 * 1024 * 1024;
 constexpr size_t kImportMaxProfiles = 64;
 constexpr const char* kImportProfileStores[] = {
-    "bookmarks.json", "history.json", "downloads.json", "site-permissions.json", "start-page-pins.json",
-    "archive.json", "workspaces.json", "shared-spaces.json", "synced-closed.json", "reader-appearance.json"};
+    "bookmarks.json", "favorites-layout.json", "history.json", "downloads.json", "site-permissions.json",
+    "site-zoom.json", "start-page-pins.json", "archive.json", "workspaces.json", "shared-spaces.json",
+    "synced-closed.json", "reader-appearance.json"};
 constexpr const char* kImportDeviceStores[] = {
     "settings.json", "session.json", "profiles.json", "profile-deletions.json", "sync.json",
-    "tab-sync.json", "tab-icons.json", "sends.json", "install.json", "wallpaper.json"};
+    "tab-sync.json", "tab-icons.json", "sends.json", "install.json", "wallpaper.json", "adblock-stats.json"};
 
 // The stores' text, keyed by their path under the data folder. Read-only:
 // regular files only, never through a link, each and all bounded. A file that
@@ -144,6 +151,7 @@ struct PreparedImport {
   PreparedImport& operator=(PreparedImport&&);
   ~PreparedImport();
   std::vector<browser_import::Entry> favorites;
+  std::vector<ImportedFolder> folders;
   struct Visit { GURL url; std::u16string title; base::Time time; };
   std::vector<Visit> visits;
   struct Icon { std::string host; scoped_refptr<base::RefCountedBytes> png; gfx::Size size; };
@@ -152,6 +160,10 @@ struct PreparedImport {
   base::ListValue archive;
   base::DictValue spaces;                // id -> record, for SpaceDisk importSpaces
   base::DictValue space_identity;        // id -> {color, symbol}
+  std::map<std::string, std::string> space_ids;  // 1.x's id -> the new one
+  base::DictValue zoom;                  // host -> percent
+  base::DictValue reader;
+  base::ListValue downloads;
   struct Permission { GURL origin; ContentSettingsType type; ContentSetting setting; };
   std::vector<Permission> permissions;
   std::string error;
@@ -173,8 +185,9 @@ int ImportGroupColor(const std::string* hex) {
 // Shipping's saved window columns (workspaces-model.js, session-workspace.js)
 // as the fork's Space record. Tabs the fork cannot hold are left out, with
 // groups and the current tab following; a window left with no tab is not
-// imported. `source` maps each kept tab to its place in the columns, and
-// `titles` holds each kept tab's title, for a window that is opened.
+// imported. `source` maps each kept tab to its place in the columns, `names`
+// holds the name the person gave each kept tab (or nothing), and `titles` its
+// page title, for a window that is opened.
 struct ImportedWindow {
   ImportedWindow();
   ImportedWindow(ImportedWindow&&);
@@ -182,7 +195,7 @@ struct ImportedWindow {
   ~ImportedWindow();
   base::DictValue record;
   std::vector<size_t> source;
-  std::vector<std::string> titles;
+  std::vector<std::string> names, titles;
 };
 ImportedWindow::ImportedWindow() = default;
 ImportedWindow::ImportedWindow(ImportedWindow&&) = default;
@@ -196,6 +209,12 @@ std::optional<ImportedWindow> ConvertImportedWindow(const base::DictValue& colum
   const auto* pinned = columns.FindList("pinned");
   const auto* meta = columns.FindList("meta");
   const auto* groups = columns.FindList("groups");
+  // Tabs a restricted page opened stay marked. As in 1.x (restoredMarker), a
+  // stamped record marks every tab it does not clear, one with a stamp not
+  // known here marks all, and an unstamped (older) one marks none.
+  const bool stamped = columns.contains("documentPolicy");
+  const bool known_stamp = columns.FindInt("documentPolicy") == 1;
+  const auto* restricted = columns.FindList("inheritsDocumentPolicy");
   std::map<std::string, int> group_index;
   base::ListValue out_groups, tabs;
   ImportedWindow out;
@@ -230,15 +249,21 @@ std::optional<ImportedWindow> ConvertImportedWindow(const base::DictValue& colum
     if (static_cast<int>(i) == wanted_active) active = static_cast<int>(tabs.size());
     auto tab = base::DictValue().Set("url", url.spec())
         .Set("pinned", pinned && i < pinned->size() && (*pinned)[i].GetIfBool().value_or(false)).Set("group", group);
-    std::string title;
+    if (stamped && !(known_stamp && restricted && i < restricted->size() && (*restricted)[i].GetIfBool() == std::optional<bool>(false)))
+      tab.Set("inheritsDocumentPolicy", true);
+    std::string title, custom;
     if (meta && i < meta->size() && (*meta)[i].is_dict()) {
       const auto& row = (*meta)[i].GetDict();
       const auto* home = row.FindString("pinnedHomeUrl");
       if (home && ValidPinnedHome(GURL(*home))) tab.Set("pinnedHomeUrl", *home);
       if (const auto* text = row.FindString("title")) title = text->substr(0, 4096);
+      if (const auto* text = row.FindString("customTitle"); text && text->size() <= 1024) custom = *text;
     }
+    // An older record may not name a pin's home address: it is the tab's own.
+    if (*tab.FindBool("pinned") && !tab.contains("pinnedHomeUrl") && ValidPinnedHome(url)) tab.Set("pinnedHomeUrl", url.spec());
     tabs.Append(std::move(tab));
     out.source.push_back(i);
+    out.names.push_back(std::move(custom));
     out.titles.push_back(std::move(title));
   }
   if (tabs.empty()) {
@@ -248,6 +273,7 @@ std::optional<ImportedWindow> ConvertImportedWindow(const base::DictValue& colum
     if (!allow_empty) return std::nullopt;
     tabs.Append(base::DictValue().Set("url", "chrome://newtab/").Set("pinned", false).Set("group", -1));
     out.source.push_back(0);
+    out.names.emplace_back();
     out.titles.emplace_back();
     out_groups.clear();
     active = 0;
@@ -264,6 +290,17 @@ std::optional<base::DictValue> ImportSpaceRecord(const base::DictValue& space, i
   if (!window) return std::nullopt;
   window->record.Set("importName", *name);
   window->record.Set("importSequence", sequence);
+  // A Space keeps its tabs' given names beside its record, where opening it
+  // and Shared Spaces both read them.
+  if (std::ranges::any_of(window->names, [](const auto& text) { return !text.empty(); })) {
+    base::ListValue meta;
+    for (const auto& text : window->names) {
+      base::DictValue row;
+      if (!text.empty()) row.Set("customTitle", text);
+      meta.Append(std::move(row));
+    }
+    window->record.Set("sharedCapture", base::DictValue().Set("meta", std::move(meta)));
+  }
   return std::move(window->record);
 }
 
@@ -307,6 +344,8 @@ int OpenImportedWindow(Profile* profile, const base::DictValue& columns) {
       const auto* home = spec.FindString("pinnedHomeUrl");
       saved.extra_data[kPinnedHomeKey] = home ? *home : *spec.FindString("url");
     }
+    if (!window->names[i].empty()) saved.extra_data[kTabNameKey] = window->names[i];
+    if (spec.FindBool("inheritsDocumentPolicy").value_or(false)) saved.extra_data[kInheritedDocumentPolicyKey] = "1";
     // Before the current tab: at its own place. After it: at the end so far.
     const int at = i < current ? base_index + static_cast<int>(i) : model->count();
     auto* live = context->AddRestoredTab(saved, at, false, false, sessions::tab_restore::TAB);
@@ -397,6 +436,31 @@ PreparedImport PrepareImport(const base::DictValue& stores) {
       out.favorites.push_back(std::move(entry));
     }
   }
+  if (const auto* store = stores.FindDict("favorites-layout.json")) {
+    const auto* folders = store->FindList("folders");
+    if (!folders) return fail("favorites-layout.json");
+    for (const auto& value : *folders) {
+      const auto* row = value.GetIfDict();
+      if (!row) continue;
+      ImportedFolder folder;
+      if (const auto* path = row->FindString("path")) folder.path = *path;
+      if (const auto* order = row->FindList("order")) {
+        for (const auto& key : *order) if (key.is_string()) folder.order.push_back(key.GetString());
+      }
+      out.folders.push_back(std::move(folder));
+    }
+  }
+  if (const auto* store = stores.FindDict("site-zoom.json")) {
+    const auto* sites = store->FindDict("sites");
+    if (!sites) return fail("site-zoom.json");
+    out.zoom = sites->Clone();
+  }
+  if (const auto* store = stores.FindDict("downloads.json")) {
+    const auto* items = store->FindList("items");
+    if (!items) return fail("downloads.json");
+    out.downloads = items->Clone();
+  }
+  if (const auto* store = stores.FindDict("reader-appearance.json")) out.reader = store->Clone();
   if (const auto* store = stores.FindDict("history.json")) {
     const auto* entries = store->FindList("entries");
     // Site icons are absent from a history file written before Blanc kept them.
@@ -496,6 +560,7 @@ PreparedImport PrepareImport(const base::DictValue& stores) {
       for (const char* key : {"color", "symbol"}) {
         if (const auto* text = space->FindString(key); text && text->size() <= 120) identity.Set(key, *text);
       }
+      if (const auto* old = space->FindString("id")) out.space_ids[*old] = id;
       out.space_identity.Set(id, std::move(identity));
       out.spaces.Set(id, std::move(*record));
     }
@@ -540,7 +605,10 @@ void ApplyImport(Profile* profile, PreparedImport prepared, base::OnceCallback<v
           }
           prefs->SetDict(kSpacesMetaPref, std::move(meta));
         }
+        const auto* favorites_root = FavoriteStorageOtherRoot(model, nullptr);
+        const auto before = favorites_root ? FavoriteIds(favorites_root) : std::set<int64_t>();
         const auto favorites = browser_import::Import(model, prepared.favorites);
+        if (favorites_root) ApplyFavoritesLayout(model, favorites_root, prepared.favorites, prepared.folders, before);
         std::set<GURL> seen;
         for (const auto& visit : prepared.visits) {
           history->AddPage(visit.url, visit.time, history::SOURCE_BROWSED);
@@ -582,8 +650,13 @@ void ApplyImport(Profile* profile, PreparedImport prepared, base::OnceCallback<v
             settings->SetContentSettingDefaultScope(permission.origin, permission.origin, permission.type, permission.setting);
           }
         }
+        const int zoomed = ApplyImportedZoom(profile.get(), &prepared.zoom);
+        if (!prepared.reader.empty()) ApplyImportedReader(prefs, prepared.reader);
+        ApplyImportedDownloads(profile.get(), prepared.downloads);
         prefs->CommitPendingWrite();
         std::move(done).Run(base::Value(base::DictValue()
+            .Set("zoom", zoomed)
+            .Set("downloads", static_cast<int>(prepared.downloads.size()))
             .Set("favorites", favorites.FindInt("added").value_or(0))
             .Set("history", static_cast<int>(prepared.visits.size()))
             .Set("siteIcons", static_cast<int>(prepared.icons.size()))
@@ -743,10 +816,12 @@ bool ApplyImportedInstall(const base::DictValue* install) {
 // reads once when it starts, so the importer stages them beside the profile
 // (BlancSyncImport) and the next launch takes them up before Sync starts
 // (desktop_sync_service.cc AdoptImportedSyncStores). The key is ciphertext
-// only Electron's Keychain item opens: it is opened with that item's
-// password and protected again with the fork's own, so Sync stays on as the
-// same device (owner, 2026-11-16). Where the key cannot be opened, the
-// stores are staged with Sync off and the person signs in again.
+// only Electron's own key opens (profile_import/electron_keys.h, on every
+// platform): it is opened with that and protected again with the fork's own,
+// so Sync stays on as the same device (owner, 2026-11-16). Where the key
+// cannot be opened, the stores are staged with Sync off and the person signs
+// in again. The names given to other devices travel as a settings.json of
+// their own.
 constexpr char kImportSyncStaging[] = "BlancSyncImport";
 constexpr const char* kImportSyncDeviceStores[] = {"sync.json", "tab-sync.json", "tab-icons.json", "sends.json"};
 constexpr const char* kImportSyncProfileStores[] = {"shared-spaces.json", "synced-closed.json"};
@@ -757,38 +832,16 @@ std::optional<std::string>& TestSafeStoragePassword() {
   static base::NoDestructor<std::optional<std::string>> password;
   return *password;
 }
-std::optional<std::string> ElectronSafeStoragePassword() {
-  if (blanc::BlancTestLaunch()) return TestSafeStoragePassword();
+// Where 1.x's key is read from: null for the platform's own place.
+blanc::profile_import::PasswordReader ElectronPasswordReader() {
+  if (blanc::BlancTestLaunch()) {
+    return base::BindOnce([](std::optional<std::string> password) { return password; }, TestSafeStoragePassword());
+  }
 #if BUILDFLAG(IS_MAC)
-  return blanc::ReadElectronSafeStoragePassword();
+  return base::BindOnce(&blanc::ReadElectronSafeStoragePassword);
 #else
-  return std::nullopt;
+  return blanc::profile_import::PasswordReader();
 #endif
-}
-
-// Electron's safeStorage on macOS is Chromium's OSCrypt "v10": AES-128-CBC,
-// sixteen spaces as the IV, under PBKDF2-HMAC-SHA1(password, "saltysalt",
-// 1003 rounds). Shipping stores base64(encrypt(base64(key))); the result here
-// is that inner base64 text, checked to be a 32-byte key.
-std::optional<std::string> UnwrapElectronSyncKey(const std::string& protected_key, const std::string& password) {
-  const auto blob = base::Base64Decode(protected_key);
-  if (!blob || blob->size() < 3 + 16 || (*blob)[0] != 'v' || (*blob)[1] != '1' || (*blob)[2] != '0') return std::nullopt;
-  std::array<uint8_t, 16> derived;
-  static constexpr char kSalt[] = "saltysalt";
-  if (!PKCS5_PBKDF2_HMAC_SHA1(password.data(), password.size(), reinterpret_cast<const uint8_t*>(kSalt), 9, 1003,
-                              derived.size(), derived.data())) return std::nullopt;
-  std::array<uint8_t, 16> iv;
-  iv.fill(' ');
-  const auto plain = crypto::aes_cbc::Decrypt(derived, iv, base::span(*blob).subspan(3u));
-  if (!plain) return std::nullopt;
-  std::string text(plain->begin(), plain->end());
-  const auto key = base::Base64Decode(text);
-  if (!key || key->size() != 32) return std::nullopt;
-  return text;
-}
-std::optional<std::string> OpenElectronSyncKey(std::string protected_key) {
-  const auto password = ElectronSafeStoragePassword();
-  return password ? UnwrapElectronSyncKey(protected_key, *password) : std::nullopt;
 }
 
 // Writes the staging folder afresh: the stores, then `ready` last, so a
@@ -812,6 +865,7 @@ bool WriteImportSyncStaging(base::FilePath dir, base::DictValue stores) {
 // key re-protected), unavailable (it could not be opened) or none (the
 // Electron app was not syncing, or kept no protected key).
 void StageImportedSync(Profile* profile, base::DictValue stores, std::optional<std::string> protected_key,
+                       scoped_refptr<os_crypt_async::Encryptor> electron,
                        base::OnceCallback<void(base::DictValue)> done) {
   auto* sync = stores.FindDict("sync.json");
   // state: staged, failed (the write did not finish; Sync is retried by the
@@ -831,25 +885,21 @@ void StageImportedSync(Profile* profile, base::DictValue stores, std::optional<s
     std::move(write).Run(std::move(stores), "none");
     return;
   }
-  base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()},
-      base::BindOnce(&OpenElectronSyncKey, *protected_key),
-      base::BindOnce([](base::DictValue stores, base::OnceCallback<void(base::DictValue, std::string)> write,
-                        std::optional<std::string> key) {
-        if (!key || !g_browser_process->os_crypt_async()) {
-          stores.FindDict("sync.json")->Set("enabled", false);
-          std::move(write).Run(std::move(stores), "unavailable");
-          return;
-        }
-        g_browser_process->os_crypt_async()->GetInstance(base::BindOnce(
-            [](base::DictValue stores, base::OnceCallback<void(base::DictValue, std::string)> write, std::string key,
-               scoped_refptr<os_crypt_async::Encryptor> encryptor) {
-              const auto sealed = encryptor && encryptor->IsEncryptionAvailable() ? encryptor->EncryptString(key) : std::nullopt;
-              auto* sync = stores.FindDict("sync.json");
-              if (sealed) sync->Set("protectedKey", base::Base64Encode(*sealed));
-              else sync->Set("enabled", false);
-              std::move(write).Run(std::move(stores), sealed ? "kept" : "unavailable");
-            }, std::move(stores), std::move(write), std::move(*key)));
-      }, std::move(stores), std::move(write)));
+  auto key = electron ? blanc::profile_import::OpenElectronSyncKey(*electron, *protected_key) : std::nullopt;
+  if (!key || !g_browser_process->os_crypt_async()) {
+    sync->Set("enabled", false);
+    std::move(write).Run(std::move(stores), "unavailable");
+    return;
+  }
+  g_browser_process->os_crypt_async()->GetInstance(base::BindOnce(
+      [](base::DictValue stores, base::OnceCallback<void(base::DictValue, std::string)> write, std::string key,
+         scoped_refptr<os_crypt_async::Encryptor> encryptor) {
+        const auto sealed = encryptor && encryptor->IsEncryptionAvailable() ? encryptor->EncryptString(key) : std::nullopt;
+        auto* sync = stores.FindDict("sync.json");
+        if (sealed) sync->Set("protectedKey", base::Base64Encode(*sealed));
+        else sync->Set("enabled", false);
+        std::move(write).Run(std::move(stores), sealed ? "kept" : "unavailable");
+      }, std::move(stores), std::move(write), std::move(*key)));
 }
 
 // Where the import reads from, and whether it may start (task 8). The folder
@@ -1005,7 +1055,67 @@ base::DictValue ImportSummary(const base::Value& result) {
       .Set("failed", static_cast<int>(errors ? errors->size() : 0))
       .Set("already", static_cast<int>(already ? already->size() : 0))
       .Set("sync", sync_failed ? std::string("failed") : key ? *key : std::string("none"))
-      .Set("syncRetried", dict->FindBool("syncRetried").value_or(false));
+      .Set("syncRetried", dict->FindBool("syncRetried").value_or(false))
+      .Set("signInsRetried", dict->FindBool("signInsRetried").value_or(false))
+      .Set("signInsFailed", dict->FindBool("signInsFailed").value_or(false))
+      .Set("restart", dict->FindBool("restart").value_or(false));
+}
+
+// After the restart an import asked for: its windows open, and Settings shows
+// what it had to say. Both wait in Local State and a file beside it.
+constexpr char kImportedWindowsFile[] = "BlancImportedWindows.json";
+base::FilePath ImportedWindowsPath() {
+  return g_browser_process->profile_manager()->user_data_dir().AppendASCII(kImportedWindowsFile);
+}
+// The saved result, once; nullopt without one or before the restart.
+std::optional<base::DictValue> TakeImportSummary() {
+  auto* local = g_browser_process->local_state();
+  if (ImportWaitsForRestart() || !local->GetDict(kProfileImportPref).FindDict("resume")) return std::nullopt;
+  auto marker = local->GetDict(kProfileImportPref).Clone();
+  auto resume = marker.Extract("resume");
+  local->SetDict(kProfileImportPref, std::move(marker));
+  local->CommitPendingWrite();
+  auto* summary = resume->GetDict().FindDict("summary");
+  return summary ? std::optional(std::move(*summary)) : std::nullopt;
+}
+// The same while the restart is still to come; the result stays saved.
+std::optional<base::DictValue> WaitingImportSummary() {
+  const auto* resume = ImportWaitsForRestart()
+      ? g_browser_process->local_state()->GetDict(kProfileImportPref).FindDict("resume") : nullptr;
+  const auto* summary = resume ? resume->FindDict("summary") : nullptr;
+  return summary ? std::optional(summary->Clone()) : std::nullopt;
+}
+bool HasImportSummary() {
+  return !ImportWaitsForRestart() && g_browser_process->local_state()->GetDict(kProfileImportPref).FindDict("resume");
+}
+void ResumeImportAfterRestart() {
+  // The file goes before its windows open, so one that cannot open is never
+  // tried at every start.
+  base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()},
+      base::BindOnce([](base::FilePath path) {
+        std::string text;
+        const bool read = base::ReadFileToStringWithMaxSize(path, &text, kImportMaxStoreBytes);
+        base::DeleteFile(path);
+        return read ? base::JSONReader::ReadDict(text, base::JSON_PARSE_RFC) : std::nullopt;
+      }, ImportedWindowsPath()),
+      base::BindOnce([](std::optional<base::DictValue> saved) {
+        const auto* session = saved ? saved->FindDict("session") : nullptr;
+        const auto* profiles = saved ? saved->FindList("profiles") : nullptr;
+        if (!session || !profiles) return;
+        for (const auto& value : *profiles) {
+          const auto* row = value.GetIfDict();
+          const auto* directory = row ? row->FindString("directory") : nullptr;
+          const auto* id = row ? row->FindString("id") : nullptr;
+          if (!directory || !id) continue;
+          const auto name = base::FilePath::FromUTF8Unsafe(*directory);
+          if (name.empty() || name != name.BaseName() || name.ReferencesParent()) continue;
+          auto* manager = g_browser_process->profile_manager();
+          manager->CreateProfileAsync(manager->user_data_dir().Append(name), base::BindOnce(
+              [](base::DictValue session, std::string id, Profile* profile) {
+                if (profile) OpenImportedSession(profile, session, id);
+              }, session->Clone(), *id));
+        }
+      }));
 }
 
 // One import at a time. Each profile in the plan is a job: Personal into the
@@ -1030,23 +1140,53 @@ class ProfileImport final {
     ~Job();
     std::string key, id, name;
     base::DictValue stores;
+    // Set for a profile imported before whose sign-ins were not: what it
+    // became. |rest|: that import was cut short there, so what follows the
+    // sign-ins is still to come too.
+    std::string directory;
+    bool rest = false;
   };
   void SourceRead(std::optional<base::DictValue> files);
   void Planned(bool ok, const std::string& value);
+  using Storage = std::unique_ptr<ImportedStorage>;
+  void OpenKeys(bool cookies);
+  void KeysReady(scoped_refptr<os_crypt_async::Encryptor> encryptor);
+  base::FilePath StorageFolder(const std::string& key, const std::string& id) const;
   void NextProfile();
-  void ProfileReady(std::string key, std::string id, PreparedImport prepared, Profile* profile);
-  void Applied(std::string key, std::string id, base::WeakPtr<Profile> profile, base::Value applied);
+  void CreateProfile(Job job, PreparedImport prepared, base::FilePath staging, ImportedStorage storage);
+  void ProfileReady(std::string key, std::string id, PreparedImport prepared, Storage storage, Profile* profile);
+  void Applied(std::string key, std::string id, base::WeakPtr<Profile> profile, Storage storage, base::Value applied);
+  void ReadCookies(std::string key, std::string id, base::WeakPtr<Profile> profile);
+  void CookiesRead(std::string key, std::string id, base::WeakPtr<Profile> profile, const std::vector<net::CanonicalCookie>& cookies);
+  void RetrySignIns(Job job);
+  void StorageReady(std::string key, std::string id, base::WeakPtr<Profile> profile, std::set<std::string> taken,
+                    ImportedStorage storage);
+  void SignedIn(std::string key, std::string id, base::WeakPtr<Profile> profile, int cookies);
+  void WindowsSaved(bool saved);
   void Fail(const std::string& key, const std::string& store, const std::string& reason);
   void SyncStaged(base::DictValue staged);
+  void MarkImported(const std::string& key, const std::string& name, const std::string& value);
   void Finish(base::Value result);
   std::unique_ptr<ProfileImportRunner> runner_;
+  base::FilePath source_;
   base::WeakPtr<Profile> personal_;
+  scoped_refptr<os_crypt_async::Encryptor> electron_;
   std::vector<Job> jobs_;
   std::string version_;
   int windows_ = 0, tabs_ = 0;
   bool created_profile_ = false;
   bool retry_sync_ = false;
-  base::DictValue settings_synced_, settings_prefs_, install_, session_, sync_stores_, start_page_;
+  // Whether a profile's site storage waits for the next start.
+  bool staged_ = false;
+  // Profiles only here for their sign-ins (Job::rest), and those whose
+  // cookies could not be read.
+  std::map<std::string, bool> retried_;
+  std::set<std::string> unread_;
+  base::DictValue settings_synced_, settings_prefs_, install_, session_, sync_stores_, start_page_, choices_, week_;
+  // 1.x's profile and Space ids and what they became, for link rules.
+  std::map<std::string, std::string> profile_ids_, space_ids_;
+  // Profiles whose windows wait for the restart: {directory, id}.
+  base::ListValue held_;
   std::optional<std::string> wallpaper_;
   std::optional<std::string> sync_key_;
   base::ListValue settings_skipped_;
@@ -1068,6 +1208,7 @@ void ProfileImport::Start(base::FilePath source, Profile* personal, Done done) {
   if (done_) { std::move(done).Run(base::Value(base::DictValue().Set("ok", false).Set("error", "import-busy"))); return; }
   done_ = std::move(done);
   personal_ = personal->GetWeakPtr();
+  source_ = source;
   base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()},
       base::BindOnce(&ReadImportSource, std::move(source)),
       base::BindOnce(&ProfileImport::SourceRead, weak_.GetWeakPtr()));
@@ -1111,10 +1252,13 @@ void ProfileImport::Planned(bool ok, const std::string& value) {
   if (const auto* device = parsed->FindDict("device")) {
     if (const auto* install = device->FindDict("install.json")) install_ = install->Clone();
     if (const auto* session = device->FindDict("session.json")) session_ = session->Clone();
+    if (const auto* week = device->FindDict("adblock-stats.json")) week_ = week->Clone();
     for (const char* name : kImportSyncDeviceStores) {
       if (const auto* store = device->FindDict(name)) sync_stores_.Set(name, store->Clone());
     }
   }
+  if (const auto* names = parsed->FindDict("syncSettings")) sync_stores_.Set("settings.json", names->Clone());
+  if (const auto* choices = parsed->FindDict("choices")) choices_ = choices->Clone();
   if (const auto* sealed = parsed->FindString("syncProtectedKey")) sync_key_ = *sealed;
   if (const auto* start = parsed->FindDict("startPage")) start_page_ = start->Clone();
   // Personal first, then the named profiles in the plan's order; one
@@ -1140,6 +1284,17 @@ void ProfileImport::Planned(bool ok, const std::string& value) {
       const auto* entry_done = done->FindDict(key);
       const auto* sync_state = entry_done ? entry_done->FindString("sync") : nullptr;
       if (key == "personal" && sync_state && *sync_state == "failed") retry_sync_ = true;
+      // So are its sign-ins: not read (a locked keychain), or never reached.
+      const auto* sign_ins = entry_done ? entry_done->FindString("signIns") : nullptr;
+      const auto* directory = entry_done ? entry_done->FindString("directory") : nullptr;
+      if (sign_ins && directory && *sign_ins != "done") {
+        Job job;
+        job.key = key;
+        job.id = *id;
+        job.directory = *directory;
+        job.rest = *sign_ins == "started";
+        if (key == "personal") jobs_.insert(jobs_.begin(), std::move(job)); else named.push_back(std::move(job));
+      }
       continue;
     }
     Job job;
@@ -1158,14 +1313,41 @@ void ProfileImport::Planned(bool ok, const std::string& value) {
   std::ranges::reverse(named);
   if (!jobs_.empty()) { named.push_back(std::move(jobs_.front())); jobs_.clear(); }
   jobs_ = std::move(named);
+  if (jobs_.empty() && !retry_sync_) { NextProfile(); return; }
+  std::vector<base::FilePath> folders;
+  for (const auto& job : jobs_) folders.push_back(StorageFolder(job.key, job.id));
+  base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()},
+      base::BindOnce([](base::FilePath user_data, std::vector<base::FilePath> folders) {
+        blanc::profile_import::RemoveOldStaging(user_data);
+        return std::ranges::any_of(folders, &blanc::profile_import::HasElectronCookies);
+      }, g_browser_process->profile_manager()->user_data_dir(), std::move(folders)),
+      base::BindOnce(&ProfileImport::OpenKeys, weak_.GetWeakPtr()));
+}
+// 1.x's key, read once and only when something is sealed with it.
+void ProfileImport::OpenKeys(bool cookies) {
+  const auto* sync = sync_stores_.FindDict("sync.json");
+  if (!cookies && !(sync_key_ && sync && sync->FindBool("enabled").value_or(false))) { NextProfile(); return; }
+  std::string store;
+#if BUILDFLAG(IS_LINUX)
+  store = base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII("password-store");
+#endif
+  blanc::profile_import::OpenElectronEncryptor(source_, store, ElectronPasswordReader(),
+      base::BindOnce(&ProfileImport::KeysReady, weak_.GetWeakPtr()));
+}
+void ProfileImport::KeysReady(scoped_refptr<os_crypt_async::Encryptor> encryptor) {
+  electron_ = std::move(encryptor);
   NextProfile();
+}
+// Electron keeps a named session under Partitions, its name in lower case.
+base::FilePath ProfileImport::StorageFolder(const std::string& key, const std::string& id) const {
+  return key == "personal" ? source_ : source_.AppendASCII("Partitions").AppendASCII("blanc-profile-" + base::ToLowerASCII(id));
 }
 void ProfileImport::NextProfile() {
   if (jobs_.empty() && retry_sync_) {
     retry_sync_ = false;
     if (personal_) {
       result_.Set("syncRetried", true);
-      StageImportedSync(personal_.get(), std::move(sync_stores_), std::move(sync_key_),
+      StageImportedSync(personal_.get(), std::move(sync_stores_), std::move(sync_key_), electron_,
           base::BindOnce(&ProfileImport::SyncStaged, weak_.GetWeakPtr()));
       sync_stores_ = base::DictValue();
       sync_key_.reset();
@@ -1181,37 +1363,71 @@ void ProfileImport::NextProfile() {
       g_browser_process->local_state()->SetBoolean(prefs::kBrowserShowProfilePickerOnStartup, false);
       g_browser_process->local_state()->CommitPendingWrite();
     }
-    result_.Set("session", base::DictValue().Set("windows", windows_).Set("tabs", tabs_));
-    Finish(base::Value(std::move(result_)));
+    if (const auto* routes = choices_.FindList("linkRoutes"); routes && profile_ids_.contains("default")) {
+      result_.Set("linkRoutes", ApplyImportedLinkRoutes(*routes, profile_ids_, space_ids_));
+    }
+    if (!staged_) { WindowsSaved(true); return; }
+    auto text = base::WriteJson(base::DictValue().Set("session", session_.Clone()).Set("profiles", held_.Clone()));
+    base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()},
+        base::BindOnce([](base::FilePath path, std::string text) {
+          return !text.empty() && base::ImportantFileWriter::WriteFileAtomically(path, text);
+        }, ImportedWindowsPath(), text.value_or(std::string())),
+        base::BindOnce(&ProfileImport::WindowsSaved, weak_.GetWeakPtr()));
     return;
   }
   Job job = std::move(jobs_.back());
   jobs_.pop_back();
+  if (!job.directory.empty()) { RetrySignIns(std::move(job)); return; }
   auto prepared = PrepareImport(job.stores);
   if (!prepared.error.empty()) { Fail(job.key, prepared.error, "invalid-shape"); return; }
   if (job.key == "personal") {
-    ProfileReady(job.key, job.id, std::move(prepared), personal_.get());
+    ProfileReady(job.key, job.id, std::move(prepared), nullptr, personal_.get());
     return;
   }
+  // Its site storage is staged first, to be there when the profile opens.
+  const base::FilePath storage = StorageFolder(job.key, job.id);
+  const base::FilePath staging = blanc::profile_import::NewStaging(g_browser_process->profile_manager()->user_data_dir());
+  base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()},
+      base::BindOnce(&ReadImportedStorage, storage, electron_, staging),
+      base::BindOnce(&ProfileImport::CreateProfile, weak_.GetWeakPtr(), std::move(job), std::move(prepared), staging));
+}
+void ProfileImport::CreateProfile(Job job, PreparedImport prepared, base::FilePath staging, ImportedStorage storage) {
   // An ordinary Chromium profile, created the standard way with the Blanc
   // profile's name and Chromium's default avatar.
   std::u16string name;
   base::TrimWhitespace(base::UTF8ToUTF16(job.name), base::TRIM_ALL, &name);
   if (name.empty()) name = u"Profile";
+  const bool staged = storage.site_data == blanc::profile_import::StageResult::kStaged;
+  auto& attributes = g_browser_process->profile_manager()->GetProfileAttributesStorage();
+  std::set<base::FilePath> before;
+  for (const auto* entry : attributes.GetAllProfilesAttributes()) before.insert(entry->GetPath());
   ProfileManager::CreateMultiProfileAsync(name.substr(0, 64), profiles::GetPlaceholderAvatarIndex(), /*is_hidden=*/false,
-      base::BindOnce(&ProfileImport::ProfileReady, weak_.GetWeakPtr(), job.key, job.id, std::move(prepared)));
+      base::BindOnce(&ProfileImport::ProfileReady, weak_.GetWeakPtr(), job.key, job.id, std::move(prepared),
+                     std::make_unique<ImportedStorage>(std::move(storage))));
+  // Chromium lists the new profile at once and creates its folder later,
+  // clearing whatever is there: so the storage is offered by that path.
+  if (!staged) return;
+  for (const auto* entry : attributes.GetAllProfilesAttributes()) {
+    if (!before.contains(entry->GetPath())) blanc::profile_import::OfferSiteData(entry->GetPath(), staging);
+  }
 }
-void ProfileImport::ProfileReady(std::string key, std::string id, PreparedImport prepared, Profile* profile) {
+void ProfileImport::ProfileReady(std::string key, std::string id, PreparedImport prepared, Storage storage, Profile* profile) {
   if (!profile) { Fail(key, "profile", "profile-not-created"); return; }
+  profile_ids_[id] = key == "personal" ? std::string("default") : profile->GetPath().BaseName().AsUTF8Unsafe();
+  for (const auto& [old, moved] : prepared.space_ids) space_ids_[id + "/" + old] = moved;
   ApplyImport(profile, std::move(prepared),
-      base::BindOnce(&ProfileImport::Applied, weak_.GetWeakPtr(), key, id, profile->GetWeakPtr()), 0);
+      base::BindOnce(&ProfileImport::Applied, weak_.GetWeakPtr(), key, id, profile->GetWeakPtr(), std::move(storage)), 0);
 }
 void ProfileImport::Fail(const std::string& key, const std::string& store, const std::string& reason) {
   result_.FindList("errors")->Append(base::DictValue().Set("profile", key).Set("store", store).Set("reason", reason));
   NextProfile();
 }
-void ProfileImport::Applied(std::string key, std::string id, base::WeakPtr<Profile> profile, base::Value applied) {
-  if (applied.is_string() || !profile) { Fail(key, "apply", applied.is_string() ? applied.GetString() : "profile-closed"); return; }
+void ProfileImport::Applied(std::string key, std::string id, base::WeakPtr<Profile> profile, Storage storage, base::Value applied) {
+  if (applied.is_string() || !profile) {
+    profile_ids_.erase(id);
+    Fail(key, "apply", applied.is_string() ? applied.GetString() : "profile-closed");
+    return;
+  }
   // Settings and the install id travel with Personal (owner, 2026-11-16);
   // a named profile keeps Chromium's per-profile defaults.
   if (key == "personal") {
@@ -1220,25 +1436,108 @@ void ProfileImport::Applied(std::string key, std::string id, base::WeakPtr<Profi
     result_.Set("settings", std::move(settings));
     result_.Set("install", ApplyImportedInstall(&install_));
     result_.Set("startPage", ApplyImportedStartPage(profile.get(), start_page_, std::move(wallpaper_)));
+    result_.Set("choices", ApplyImportedChoices(profile.get(), choices_));
+    result_.Set("weekStats", blanc::AddImportedBlockedWeek(profile.get(), week_));
   }
   // The marker: the source's version, when each profile came across, and
   // which Chromium profile it became.
   auto marker = g_browser_process->local_state()->GetDict(kProfileImportPref).Clone();
   marker.Set("sourceVersion", version_);
   marker.EnsureDict("profiles")->Set(key, base::DictValue()
-      .Set("importedAt", base::Time::Now().InMillisecondsFSinceUnixEpoch())
+      .Set("importedAt", base::Time::Now().InMillisecondsFSinceUnixEpoch()).Set("signIns", "started")
       .Set("directory", profile->GetPath().BaseName().AsUTF8Unsafe()));
   g_browser_process->local_state()->SetDict(kProfileImportPref, std::move(marker));
   g_browser_process->local_state()->CommitPendingWrite();
   result_.FindDict("profiles")->Set(key, std::move(applied));
-  if (key != "personal") created_profile_ = true;
-  // The profile's saved windows.
-  const auto opened = OpenImportedSession(profile.get(), session_, id);
-  windows_ += opened.FindInt("windows").value_or(0);
-  tabs_ += opened.FindInt("tabs").value_or(0);
+  if (key != "personal") {
+    created_profile_ = true;
+    StorageReady(key, id, profile, {}, std::move(*storage));
+    return;
+  }
+  ReadCookies(key, id, profile);
+}
+// A profile imported before gets only what it is missing.
+void ProfileImport::RetrySignIns(Job job) {
+  auto* manager = g_browser_process->profile_manager();
+  const auto path = manager->user_data_dir().Append(base::FilePath::FromUTF8Unsafe(job.directory));
+  // Deleted since: nothing to complete.
+  if (!manager->GetProfileAttributesStorage().GetProfileAttributesWithPath(path)) { NextProfile(); return; }
+  retried_[job.key] = job.rest;
+  result_.Set("signInsRetried", true);
+  manager->CreateProfileAsync(path, base::BindOnce(
+      [](base::WeakPtr<ProfileImport> self, std::string key, std::string id, Profile* profile) {
+        if (!self) return;
+        if (!profile) { self->Fail(key, "profile", "profile-not-created"); return; }
+        self->ReadCookies(key, id, profile->GetWeakPtr());
+      }, weak_.GetWeakPtr(), job.key, job.id));
+}
+void ProfileImport::ReadCookies(std::string key, std::string id, base::WeakPtr<Profile> profile) {
+  // No answer isn't an empty profile: nothing of it is replaced, and the
+  // sign-ins are read again by the next import.
+  auto lost = base::BindOnce([](base::WeakPtr<ProfileImport> self, std::string key, std::string id, base::WeakPtr<Profile> profile) {
+    if (!self) return;
+    self->unread_.insert(key);
+    self->result_.Set("signInsFailed", true);
+    self->SignedIn(key, id, profile, 0);
+  }, weak_.GetWeakPtr(), key, id, profile);
+  profile->GetDefaultStoragePartition()->GetCookieManagerForBrowserProcess()->GetAllCookies(
+      mojo::WrapCallbackWithDropHandler(
+          base::BindOnce(&ProfileImport::CookiesRead, weak_.GetWeakPtr(), key, id, profile), std::move(lost)));
+}
+// The first profile may already be in use. One without a single cookie has
+// visited nothing, so 1.x's site storage can take the place of its own; in
+// one that has, only sites it knows nothing of get their cookies.
+void ProfileImport::CookiesRead(std::string key, std::string id, base::WeakPtr<Profile> profile,
+                                const std::vector<net::CanonicalCookie>& cookies) {
+  if (!profile) { Fail(key, "apply", "profile-closed"); return; }
+  std::set<std::string> taken;
+  for (const auto& cookie : cookies) taken.insert(CookieSite(cookie));
+  const base::FilePath staging = cookies.empty() ? blanc::profile_import::SiteDataStaging(profile->GetPath()) : base::FilePath();
+  base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()},
+      base::BindOnce(&ReadImportedStorage, StorageFolder(key, id), electron_, staging),
+      base::BindOnce(&ProfileImport::StorageReady, weak_.GetWeakPtr(), key, id, profile, std::move(taken)));
+}
+void ProfileImport::StorageReady(std::string key, std::string id, base::WeakPtr<Profile> profile,
+                                 std::set<std::string> taken, ImportedStorage storage) {
+  if (!profile) { Fail(key, "apply", "profile-closed"); return; }
+  using blanc::profile_import::StageResult;
+  // A profile created for this import opened with its storage in place; one
+  // that was open already takes it up at the next start.
+  if (storage.site_data == StageResult::kStaged && (key == "personal" || retried_.contains(key))) {
+    staged_ = true;
+    ImportWaitsForRestart() = true;
+  }
+  // Without the right key none opens, and another try may have it. A damaged
+  // one among others never will.
+  if (storage.sign_ins.failed || (storage.sign_ins.unreadable > 0 && storage.sign_ins.cookies.empty())) unread_.insert(key);
+  if (storage.sign_ins.failed || storage.sign_ins.unreadable > 0 ||
+      storage.site_data == StageResult::kNoRoom || storage.site_data == StageResult::kFailed) {
+    result_.Set("signInsFailed", true);
+  }
+  result_.EnsureDict("siteData")->Set(key, storage.site_data == StageResult::kStaged ? "staged"
+      : storage.site_data == StageResult::kNoRoom ? "no-room" : storage.site_data == StageResult::kFailed ? "failed" : "none");
+  ApplyImportedWords(profile.get(), storage.words);
+  ApplyImportedPasskeySecret(profile.get(), storage.passkey_secret);
+  ApplyImportedCookies(profile.get(), std::move(storage.sign_ins.cookies), taken,
+      base::BindOnce(&ProfileImport::SignedIn, weak_.GetWeakPtr(), key, id, profile));
+}
+void ProfileImport::SignedIn(std::string key, std::string id, base::WeakPtr<Profile> profile, int cookies) {
+  if (!profile) { Fail(key, "apply", "profile-closed"); return; }
+  if (auto* counts = result_.FindDict("profiles")->FindDict(key)) counts->Set("cookies", cookies);
+  MarkImported(key, "signIns", unread_.contains(key) ? "failed" : "done");
+  if (const auto retried = retried_.find(key); retried != retried_.end() && !retried->second) { NextProfile(); return; }
+  // The profile's saved windows, after its sign-ins, so every page loads
+  // signed in.
+  if (ImportWaitsForRestart()) {
+    held_.Append(base::DictValue().Set("directory", profile->GetPath().BaseName().AsUTF8Unsafe()).Set("id", id));
+  } else {
+    const auto opened = OpenImportedSession(profile.get(), session_, id);
+    windows_ += opened.FindInt("windows").value_or(0);
+    tabs_ += opened.FindInt("tabs").value_or(0);
+  }
   // Sync belongs to Personal: staged once its own data is in.
   if (key == "personal") {
-    StageImportedSync(profile.get(), std::move(sync_stores_), std::move(sync_key_),
+    StageImportedSync(profile.get(), std::move(sync_stores_), std::move(sync_key_), electron_,
         base::BindOnce(&ProfileImport::SyncStaged, weak_.GetWeakPtr()));
     sync_stores_ = base::DictValue();
     sync_key_.reset();
@@ -1246,27 +1545,59 @@ void ProfileImport::Applied(std::string key, std::string id, base::WeakPtr<Profi
   }
   NextProfile();
 }
+void ProfileImport::MarkImported(const std::string& key, const std::string& name, const std::string& value) {
+  auto marker = g_browser_process->local_state()->GetDict(kProfileImportPref).Clone();
+  auto* profile = marker.EnsureDict("profiles")->FindDict(key);
+  if (!profile) return;
+  profile->Set(name, value);
+  g_browser_process->local_state()->SetDict(kProfileImportPref, std::move(marker));
+  g_browser_process->local_state()->CommitPendingWrite();
+}
 void ProfileImport::SyncStaged(base::DictValue staged) {
   // Personal's marker says whether Sync came across: staged, none, or failed
   // (the next import stages it again).
-  const auto* state = staged.FindString("state");
-  auto marker = g_browser_process->local_state()->GetDict(kProfileImportPref).Clone();
-  if (auto* personal = marker.EnsureDict("profiles")->FindDict("personal"); personal && state) {
-    personal->Set("sync", *state);
-    g_browser_process->local_state()->SetDict(kProfileImportPref, std::move(marker));
-    g_browser_process->local_state()->CommitPendingWrite();
-  }
+  if (const auto* state = staged.FindString("state")) MarkImported("personal", "sync", *state);
   result_.Set("sync", std::move(staged));
   NextProfile();
 }
+void ProfileImport::WindowsSaved(bool saved) {
+  if (!saved) {
+    // Better early than never: they open now, before their sites' storage.
+    for (const auto& row : held_) {
+      const auto& held = row.GetDict();
+      auto* manager = g_browser_process->profile_manager();
+      if (auto* profile = manager->GetProfileByPath(manager->user_data_dir().Append(
+              base::FilePath::FromUTF8Unsafe(*held.FindString("directory"))))) {
+        const auto opened = OpenImportedSession(profile, session_, *held.FindString("id"));
+        windows_ += opened.FindInt("windows").value_or(0);
+        tabs_ += opened.FindInt("tabs").value_or(0);
+      }
+    }
+  }
+  result_.Set("session", base::DictValue().Set("windows", windows_).Set("tabs", tabs_).Set("held", static_cast<int>(saved ? held_.size() : 0)));
+  base::Value result(std::move(result_));
+  if (staged_) {
+    result.GetDict().Set("restart", true);
+    auto marker = g_browser_process->local_state()->GetDict(kProfileImportPref).Clone();
+    marker.Set("resume", base::DictValue().Set("summary", ImportSummary(result)));
+    g_browser_process->local_state()->SetDict(kProfileImportPref, std::move(marker));
+    g_browser_process->local_state()->CommitPendingWrite();
+  }
+  Finish(std::move(result));
+}
 void ProfileImport::Finish(base::Value result) {
   runner_.reset();
+  electron_.reset();
+  source_.clear();
+  choices_ = base::DictValue(); week_ = base::DictValue(); held_ = base::ListValue();
+  profile_ids_.clear(); space_ids_.clear();
   result_ = base::DictValue();
   jobs_.clear();
   version_.clear();
   windows_ = tabs_ = 0;
   created_profile_ = false;
-  retry_sync_ = false;
+  retry_sync_ = staged_ = false;
+  retried_.clear(); unread_.clear();
   settings_synced_ = base::DictValue(); settings_prefs_ = base::DictValue(); install_ = base::DictValue();
   session_ = base::DictValue(); settings_skipped_ = base::ListValue();
   sync_stores_ = base::DictValue(); sync_key_.reset();

@@ -23,6 +23,9 @@ bool SetBlockingSiteException(content::BrowserContext* context,
 // Read-only: this week's blocked total, day buckets and Tally bar heights
 // for the profile (shipping's adblock-stats.js week), for the Start Page.
 base::DictValue BlockedThisWeek(content::BrowserContext* context);
+// Adds the week a Blanc 1.x profile had counted ({weekStart, blocked, days}),
+// if it is the current one (browser/ui/profile_import.inc).
+bool AddImportedBlockedWeek(content::BrowserContext* context, const base::DictValue& imported);
 // Read-only tab-lifetime count; never creates state.
 int ShieldBlockedCount(content::WebContents* contents);
 // Requires the preview build and explicit --blanc-test. Seeds the real counter.

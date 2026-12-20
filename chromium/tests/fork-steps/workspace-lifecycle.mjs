@@ -6,6 +6,14 @@ import {readHeldFile} from '../lib/platform.mjs';
 // Preserve shipping's live-document, POST count and disk non-disclosure
 // assertions against Chromium's actual session and Spaces stores.
 export const WORKSPACE_LIFECYCLE_STEPS=new Map([
+ // Shipping reads the list once the name appears and asserts `active` on that
+ // same read. The fork's list reads the window first and the saved Spaces
+ // second, so a save landing between the two shows the new name with the old
+ // window; the next read has both (island-and-commands:448).
+ ['a space named {string} is saved and this window is in it',async function(name){
+  await this.waitFor(async()=>(await this.call('workspaceAction','list')).items.find(space=>space.name===name)??null,
+   space=>space?.active===true,`this window in the space ${name}`);
+ }],
  ['the POST response stays live without reposting or leaking page state to disk',async function(){
   assert.equal(await this.call('workspacePageIdentity',this.postTab),this.postIdentity);
   const values=await this.call('workspacePageScript',this.postTab,`({response:document.querySelector('#post-response').textContent,draft:document.querySelector('#draft').value,storage:sessionStorage.getItem('draft'),hash:location.hash,identity:window.documentIdentity})`);

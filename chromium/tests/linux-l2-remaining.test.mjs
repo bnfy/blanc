@@ -40,7 +40,7 @@ test('the Personal picker may destroy its CDP target only after selection takes 
 });
 
 test('a large Linux import submits once, even while its native reply is pending', async () => {
-  const {applyLinuxImportBatch} = await import('./fork-steps/import.mjs');
+  const {applyLargeImportBatch} = await import('./fork-steps/import.mjs');
   let calls = 0, complete;
   const result = {ok:true,tabIds:['1','2']};
   const host = {document:{getElementById:()=>({contentWindow:{
@@ -60,14 +60,14 @@ test('a large Linux import submits once, even while its native reply is pending'
       const state=await read(); assert.ok(accepts(state)); return state;
     },
   };
-  assert.deepEqual(await applyLinuxImportBatch(w,'session',{generation:1}),result);
+  assert.deepEqual(await applyLargeImportBatch(w,'session',{generation:1}),result);
   assert.equal(calls,1);
 });
 
 test('a large Linux import waits long enough for a slow arm64 runner', async () => {
   // The same arm64 prototype took 34 s on one hosted runner and over 120 s on
   // another (December 2026 nights, and the 942 vs 939 comparison).
-  const {applyLinuxImportBatch} = await import('./fork-steps/import.mjs');
+  const {applyLargeImportBatch} = await import('./fork-steps/import.mjs');
   let waited;
   const host = {document:{getElementById:()=>({contentWindow:{
     document:{location:{pathname:'/pages/tab-import.html'}},
@@ -77,7 +77,7 @@ test('a large Linux import waits long enough for a slow arm64 runner', async () 
     hostEval:source=>Function('globalThis','window','return ('+source+');')(host,host),
     waitFor:async (read,accepts,label,timeout)=>{ waited=timeout; await Promise.resolve(); return read(); },
   };
-  await applyLinuxImportBatch(w,'session',{generation:1});
+  await applyLargeImportBatch(w,'session',{generation:1});
   assert.ok(waited >= 300000, `waited ${waited} ms`);
 });
 

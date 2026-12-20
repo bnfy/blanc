@@ -19,8 +19,10 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
     }
     // The overlay's own keydown handler (overlay.js) answers every Escape
     // there, and the Glance picker's hands focus back to its Change control.
-    // A second, generic close raced that hand-back and often won it.
-    if (event.key === 'Escape' && !location.pathname.endsWith('/overlay.html')) {
+    // A second, generic close raced that hand-back and often won it. The
+    // Glance card's Escape is the host's own too (escapeFromGlanceCard).
+    if (event.key === 'Escape' && !location.pathname.endsWith('/overlay.html')
+        && new URLSearchParams(location.search).get('surface') !== 'glance') {
       event.preventDefault();
       parent.BlancPrototypeHost.escape();
     }

@@ -31,6 +31,7 @@ class ToolbarButtonProvider;
 class Profile;
 namespace settings { class SettingsPageUIHandler; }
 namespace views {
+class Button;
 class View;
 struct ProposedLayout;
 class WebView;
@@ -176,6 +177,8 @@ void OpenLinkInGlance(content::WebContents* source, const GURL& url);
 base::OnceClosure ShowSessionRecovery();
 bool IsEnabled();
 bool IsBetaBuild();
+// Blanc or Blanc Beta as a finished Mac app, which updates through Sparkle.
+bool IsPackagedMacBuild();
 bool IsIslandWindow(const BrowserWindowInterface* browser);
 // The never-shown window a profile's set-aside Space pages live in (F41).
 bool IsHoldWindow(BrowserWindowInterface* browser);
@@ -224,12 +227,22 @@ void RestoreExtensions(views::View* parent);
 // on it. nullopt outside Island windows, where Chromium's own colors stay.
 struct InfoBarStyle { SkColor background; SkColor foreground; SkColor link; };
 std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar);
+// The Island band behind |browser_view|'s own minimize, maximize and close
+// buttons, which Windows' and Linux's frames draw in ink chosen to read on it.
+// nullopt outside Island windows and in forced colors, where Chromium's own
+// choice stays.
+std::optional<SkColor> WindowButtonBand(views::View* browser_view);
+// Re-inks |button|'s toolkit images where their symbol can't be read on |band|;
+// a theme whose buttons can keeps them as they are. Linux only.
+void KeepWindowButtonReadable(views::Button* button, SkColor band);
 // Blanc's Sunrise mark, for the infobars that show Chromium's logo.
 ui::ImageModel InfoBarMark();
 bool OpenExtensions(BrowserWindowInterface* browser);
-// Blanc's palette for a native view on the Island when a Linux system theme
-// (GTK or Qt) has replaced it in |widget|'s colors; null when Blanc's palette
-// is already in use or a policy, accessibility or custom theme applies.
+// Blanc's palette for a native view on the Island where |widget|'s own colors
+// differ from the Island's: while a private tab is in front (its window keeps
+// the ordinary palette), or when a Linux system theme (GTK or Qt) has replaced
+// Blanc's. Null when |widget|'s colors already match, or a policy,
+// accessibility or custom theme applies.
 const ui::ColorProvider* IslandSystemThemeColors(const views::Widget* widget,
                                                  Profile* profile);
 // Owned by the Island button. The callback receives a localized notice, or

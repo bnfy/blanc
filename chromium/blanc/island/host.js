@@ -32,7 +32,6 @@
   let islandZoom = 1;
   const islandDip = cssPixels => Math.round(cssPixels * islandZoom);
   let opened = false;
-  let miniSearchOpened = false;
   let overlayMode = null;
   let overlayDragging = false;
   let overlayClosing = null;
@@ -322,7 +321,7 @@
     const active = tabs.find(tab => tab.id === snapshot?.activeTabId);
     // An installed browser theme keeps its own frame color over the band
     // (no theme reads as an empty record, as BlancInstalledTheme.apply knows).
-    const spec = active && !active.private && /^blanc:\/\/newtab\//.test(active.url ?? '') &&
+    const spec = active && /^blanc:\/\/newtab\//.test(active.url ?? '') &&
       !snapshot?.installedTheme?.id ? backdrops.get(active.id) : null;
     const shown = !!spec;
     document.documentElement.toggleAttribute('data-band-backdrop', shown);
@@ -1347,17 +1346,6 @@
       if (lastWindowActive === false && snapshot.windowActive === true) focusLeftWindow = false;
       lastWindowActive = snapshot.windowActive;
       snapshot.miniWindowCanMove = !!snapshot.miniWindow && miniMoveRuns(snapshot.tabs).length > 0;
-      if (snapshot.miniWindow && !miniSearchOpened) {
-        miniSearchOpened = true;
-        // A new window's panel page may not listen yet, and an Island event
-        // sent before it does is lost: the panel then shows without its
-        // lists (Favorites, history, tabs elsewhere) until it opens again.
-        const openWhenListening = (tries) => {
-          if (pruneOverlayShowSubscribers()?.size || tries <= 0) window.BlancPrototypeHost.open(true);
-          else setTimeout(() => openWhenListening(tries - 1), 50);
-        };
-        setTimeout(() => openWhenListening(100), 50);
-      }
       const activityKey = JSON.stringify(snapshot.downloadsActivity);
       if (activityKey !== downloadsActivityKey) {
         downloadsActivityKey = activityKey;
@@ -1687,7 +1675,15 @@
     }
   }
 
-  async function show(prefill, mode = 'panel', trigger = null, purpose = undefined) {
+  // The latest surface opening. It takes the keyboard only when it settles.
+  let surfaceOpening = null;
+  function show(...args) { return (surfaceOpening = showSurface(...args)); }
+  async function showSurface(prefill, mode = 'panel', trigger = null, purpose = undefined) {
+    // A new window's panel page may not listen yet, and an Island event sent
+    // before it does is lost: the panel then shows without its lists
+    // (Favorites, history, tabs elsewhere) until it opens again.
+    for (let tries = 100; tries > 0 && !pruneOverlayShowSubscribers()?.size; tries--)
+      await new Promise(resolve => setTimeout(resolve, 50));
     focusLeftWindow = false;
     railDismiss('surface');
     overlayDragging = false;
@@ -3810,11 +3806,15 @@
         // Island it would be a light gray capsule. Make the glass and the
         // ink over it dark there (visual-themes.css [data-glass-dark]).
         const islandDark = hostRoot.dataset.theme ? hostRoot.dataset.theme !== 'light' : !!darkScheme.matches;
-        const dark = !islandDark && hostRoot.dataset.bandTone === 'dark';
-        toned.forEach(node => node.toggleAttribute('data-glass-dark', dark));
+        const overDark = !islandDark && hostRoot.dataset.bandTone === 'dark';
+        toned.forEach(node => node.toggleAttribute('data-glass-dark', overDark));
+        // A private tab's Island is dark on any Mac, in its own ink, so its
+        // glass is dark too: left to a light Mac it was a milky gray pill
+        // under pale text.
+        const dark = overDark || hostRoot.dataset.theme === 'private';
         // Keep the band and the native rim intact. Only the pill and the
         // panel need this extra contrast, including in a dark Island.
-        const shade = islandDark || dark ? bandShade : 0;
+        const shade = islandDark || overDark ? bandShade : 0;
         if (shade !== lastShade) {
           lastShade = shade;
           shaded.forEach(node => node.style.setProperty('--glass-shade', String(shade)));
@@ -4273,7 +4273,15 @@
   strip.src = strip.dataset.src;
   floatPill.src = floatPill.dataset.src;
   glanceCardFrame.src = glanceCardFrame.dataset.src;
-  // Escape closes a Glance only from the card's own chrome (F34).
+  // Escape closes a Glance only from the card's own chrome (F34). A picker or
+  // panel opened while the card had the keyboard gets it a moment later, so an
+  // Escape pressed before then is meant for that surface, not the Glance.
+  async function escapeFromGlanceCard() {
+    await surfaceOpening?.catch(() => {});
+    if (extensionsOpened) return extensionsPanel.escape();
+    if (['glance', 'panel', 'palette'].includes(overlayMode)) return implemented.closeOverlay('escape');
+    if (snapshot?.glanceTabId != null) return implemented.closeGlance();
+  }
   glanceCardFrame.addEventListener('load', () => {
     const epoch = glance.loadEpoch;
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -4281,7 +4289,7 @@
       glance.ready = true; glance.key = ''; publishGlance();
     }));
     glanceCardFrame.contentDocument.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && snapshot?.glanceTabId != null) window.BlancPrototypeHost.api.closeGlance();
+      if (event.key === 'Escape') escapeFromGlanceCard().catch(error => notice(error.message));
     });
   });
   overlay.src = overlay.dataset.src;

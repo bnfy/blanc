@@ -14,6 +14,8 @@ struct UpdaterState {
   bool available = false;
   bool can_check = false;
   bool in_progress = false;
+  // The feed has withdrawn the build that is running (Blanc, not Blanc Beta).
+  bool withdrawn = false;
   std::string version;
 };
 UpdaterState GetUpdaterState();

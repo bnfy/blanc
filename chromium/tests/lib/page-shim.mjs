@@ -212,6 +212,10 @@ export class Page{
  context(){if(!this.app)throw new UndefinedNativeAdapterError('Page shim lacks context');return this.app.context();}
  bringToFront(){return this.cdp.send('Page.bringToFront');}
 }
+// Refusals made before any script ran: no such frame in that process, or its
+// context is already gone. "Execution context was destroyed" isn't one: the
+// script may have run.
+const FRAME_REPLACED=/No frame for given id found|Cannot find context with specified id/;
 // Resolve the actual frame owner and inspect its own document through CDP.
 // An isolated automation world does not enable page scripts or change sandbox
 // flags. Pointer input still enters the top-level widget at the frame's bounds.
@@ -227,7 +231,14 @@ class ChildFramePage extends Page {
   const box=await this.parent.locator(this.selector).evaluate(e=>{const r=e.getBoundingClientRect();return {x:r.x+e.clientLeft,y:r.y+e.clientTop};});
   return {x:parent.x+box.x,y:parent.y+box.y};
  }
- async evalExpression(expression){
+ // A frame that is still loading can move to another process, or replace its
+ // first empty document, between these lookups. Chromium then refuses the
+ // call before anything runs, so look the frame up again, as Playwright's
+ // locators do (link-routing:62's sandboxed srcdoc frame).
+ async evalExpression(expression){const end=Date.now()+5000;
+  for(;;)try{return await this.evalOnce(expression);}
+   catch(error){if(Date.now()>end||!FRAME_REPLACED.test(error.message))throw error;await pause(50);}}
+ async evalOnce(expression){
   await this.parent.evaluate(()=>true);
   const cdp=this.parent.cdp;
   const {result,exceptionDetails}=await cdp.send('Runtime.evaluate',{
@@ -286,8 +297,18 @@ export function createAppShim(fixture){
    async cookies(){return (await fixture.browser.send('Storage.getCookies')).cookies;},
   };},
   // Lets go of every tab: Chromium won't discard a page with DevTools attached,
-  // and Playwright's hold on shipping's pages doesn't count as that.
-  releasePages(){for(const page of pages.values())if(page.targetId&&page.cdp){page.cdp.close();page.cdp=null;}},
+  // and Playwright's hold on shipping's pages doesn't count as that. Closing
+  // the socket only asks: wait until the browser has let go too, or it refuses
+  // the next quiet (11 of 36 first tries on a hosted Windows runner, none with
+  // the wait, December 19, 2026).
+  async releasePages(only=null){
+   const released=new Set();
+   for(const page of only?[only]:pages.values())if(page.targetId&&page.cdp){page.cdp.close();page.cdp=null;released.add(page.targetId);}
+   for(const end=Date.now()+2000;released.size&&Date.now()<end;await new Promise(r=>setTimeout(r,5))){
+    const {targetInfos}=await fixture.browser.send('Target.getTargets');
+    if(!targetInfos.some(t=>t.attached&&released.has(t.targetId)))return;
+   }
+  },
   // A relaunch replaces every connection; pages are rebuilt on refresh.
   reset(){for(const page of pages.values())page.closed=true;pages.clear();for(const cdp of frameConnections.values())cdp.close();frameConnections.clear();},
   async refresh(){

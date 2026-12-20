@@ -31,6 +31,13 @@ function fixtureCertificate(name,hosts=[name],file=name){
  const value=certificateCache.get(key);
  return {key:Buffer.from(value.key),cert:Buffer.from(value.cert),spki:value.spki};
 }
+// What a browser that doesn't quit is waiting on (local-profiles:27 hung on the
+// Mac nights of December 12 and 16, 2026, with nothing in its log to say why).
+// macOS only, where `sample` ships with the system; a failed sample says nothing.
+function sampleStuckQuit(pid,file){
+ if(process.platform!=='darwin'||!pid)return;
+ try{execFileSync('/usr/bin/sample',[String(pid),'1','-mayDie','-file',file],{stdio:'ignore',timeout:20000});}catch{}
+}
 // Local-use names (F39/N5): two untrusted keys A and B, plus one trusted by pin.
 const LOCAL_HOSTS=['nas.home.arpa','lab.home.arpa'];
 const TLS_HOSTS=['insecure.test','secure.test','badcert.test',...LOCAL_HOSTS];
@@ -172,7 +179,10 @@ export class NativeFixture {
     for(const c of this.connections)try{c.close();}catch{}
     this.connections=[];
     for(let i=0;i<150&&!this.exit;i++)await pause(100);
-    if(!this.exit)throw Error('Browser did not exit after '+(crash?'SIGKILL':'quit'));
+    if(!this.exit){
+      if(!crash)sampleStuckQuit(child.pid,path.join(this.directory,'quit-sample.txt'));
+      throw Error('Browser did not exit after '+(crash?'SIGKILL':'quit'));
+    }
     if(!crash&&this.exit.code!==0){
       const watchdog=fs.readFileSync(path.join(this.directory,'browser.log'),'utf8').split('\n').filter(l=>/watchdog/i.test(l)).at(-1);
       throw Error('Browser quit with '+JSON.stringify(this.exit)+(watchdog?': '+watchdog.trim():''));
