@@ -40,14 +40,12 @@ async function miniWindow(slug){
 }
 const gone=mini=>w.waitFor(async()=>!(await byNativeWindow(mini.native)),Boolean,'the mini window to close');
 // The mini window's own search: open the panel, type, then click a row.
-// A new mini window opens its own panel 50 ms after its first snapshot,
-// which can clear what was typed, and another window taking focus closes
-// it, so the picker opens it again and types on every poll: an input event
-// sent before the panel can render leaves it empty.
+// Another window taking focus closes it, so the picker opens it again and
+// types on every poll: an input event sent before the panel can render leaves
+// it empty.
 const typed=(mini,text)=>inFrame(mini.r,'#overlay',`const input=doc.getElementById('addressInput');if(!input||document.querySelector('#overlay').hidden||doc.defaultView.getComputedStyle(input).display==='none')return 'hidden';const held=input.value===${jsLiteral(text)};input.value=${jsLiteral(text)};input.dispatchEvent(new Event('input',{bubbles:true}));return held?'held':'typed';`);
 async function search(mini,text){
- // open(true) shows the panel; open(false) would toggle the panel a new
- // mini window's start page already opened.
+ // open(true) shows the panel; open(false) would close one already open.
  mini.text=text;
  await mini.r.cdp.eval('Promise.resolve(window.BlancPrototypeHost.open(true)).then(()=>true)');
  await w.waitFor(()=>typed(mini,text),state=>state!=='hidden','the search panel');

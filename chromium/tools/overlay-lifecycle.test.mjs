@@ -73,6 +73,28 @@ test('a newer surface supersedes a cancellation waiting for its native snapshot'
  assert.deepEqual(closed,[]);assert.deepEqual(focus,[]);
 });
 
+// Change on the card opens the picker, which gets the keyboard a moment
+// later. Escape in that moment closed the whole Glance (December 19, 2026).
+test('Escape from the Glance card belongs to the surface that is opening',async()=>{
+ const run=async({mode,opensTo=mode,glanceTabId='2',fails=false})=>{
+  const calls=[];let settle;
+  const context=vm.createContext({overlayMode:mode,snapshot:{glanceTabId},extensionsOpened:false,
+   surfaceOpening:new Promise((resolve,reject)=>{settle=fails?()=>reject(Error('gone')):resolve;}),
+   implemented:{closeOverlay:async reason=>calls.push(['closeOverlay',reason]),closeGlance:async()=>calls.push(['closeGlance'])}});
+  vm.runInContext(fn('escapeFromGlanceCard'),context);
+  const done=context.escapeFromGlanceCard();await tick();assert.deepEqual(calls,[],'waits for the opening');
+  context.overlayMode=opensTo;settle();await done;return calls;
+ };
+ for(const mode of ['glance','panel','palette'])assert.deepEqual(await run({mode:null,opensTo:mode}),[['closeOverlay','escape']]);
+ assert.deepEqual(await run({mode:null}),[['closeGlance']]);
+ assert.deepEqual(await run({mode:'find'}),[['closeGlance']],'the find bar stays open beside the card');
+ assert.deepEqual(await run({mode:null,fails:true}),[['closeGlance']]);
+ assert.deepEqual(await run({mode:null,glanceTabId:null}),[]);
+ // One key, one answer: the shared adapter leaves the card's Escape alone.
+ const adapter=fs.readFileSync(new URL('../blanc/island/adapter.js',import.meta.url),'utf8');
+ assert.match(adapter,/event\.key === 'Escape'[^{]*get\('surface'\) !== 'glance'\) \{/);
+});
+
 test('Extensions waits for the wider view and a superseded open never takes focus', async () => {
  const {context:c} = findHarness();
  const calls = [];

@@ -4,7 +4,9 @@
 // that button natively, so this reads the colors from its drawn icon
 // (extensionsButtonInk) and compares them with what the Island's CSS
 // resolves to, in several themes, light and dark. The test extension makes
-// chrome:// pages count as restricted, so the dimmed state shows there.
+// chrome:// pages count as restricted, so the dimmed state shows there. A
+// private tab turns the Island private in an ordinary window, and the button
+// with it, at rest.
 //   [GLASS=on|off] node chromium/tests/native-extensions-button-ink.mjs CONFIG OUT
 import fs from 'node:fs';
 import os from 'node:os';
@@ -70,8 +72,10 @@ try{
   await w.call('setAppearance',appearance);
   for(const theme of THEMES){
    await setTheme(theme);
-   for(const [page,url] of [['site',f.base+'/plain'],['restricted','chrome://version/']]){
-    await w.call('activateTab',tab);await w.call('navigateTab',tab,url);
+   for(const [page,url] of [['site',f.base+'/plain'],['restricted','chrome://version/'],['private',f.base+'/plain?private']]){
+    const opened=page==='private'?await w.call('openTab',url,{private:true}):null;
+    if(opened===null){await w.call('activateTab',tab);await w.call('navigateTab',tab,url);}
+    else await w.waitFor(()=>f.host.eval(`document.documentElement.dataset.theme`),v=>v==='private','the private Island');
     const label=`${appearance} ${theme} ${page}`;
     // The button and the Island redraw when the theme or the page's state
     // reaches them; give both a moment before failing.
@@ -80,7 +84,7 @@ try{
      want=await islandInk();drawn=await w.native('extensionsButtonInk',[]);
      assert.ok(want,`${label}: the Island`);assert.ok(drawn,`${label}: the Extensions button`);
      try{
-      if(page==='site'){close(drawn.normal,want.glyph,`${label} at rest`);close(drawn.hovered,want.accent,`${label} on hover`);}
+      if(page!=='restricted'){close(drawn.normal,want.glyph,`${label} at rest`);close(drawn.hovered,want.accent,`${label} on hover`);}
       else close(drawn.normal,want.dim,`${label} dimmed`);
       break;
      }catch(error){if(i===19)throw error;await pause(250);}
@@ -88,7 +92,8 @@ try{
     if(glassOn)assert.ok(want.glass&&drawn.inIslandWindow,label+' uses native glass');
     if(glassOff)assert.equal(drawn.inIslandWindow,false,`${label}: the button stays in the browser window without glass`);
     result.cases.push({appearance,theme,page,drawn,island:want});
-    console.log('ok',label,page==='site'?`${drawn.normal} ${drawn.hovered}`:drawn.normal,drawn.inIslandWindow?'(glass)':'(browser window)');
+    console.log('ok',label,page!=='restricted'?`${drawn.normal} ${drawn.hovered}`:drawn.normal,drawn.inIslandWindow?'(glass)':'(browser window)');
+    if(opened!==null){await w.call('activateTab',tab);await w.call('closeTab',opened);}
    }
   }
  }

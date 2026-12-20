@@ -80,7 +80,7 @@ test('host routing: another profile goes to the browser before any switch guard'
   // The window that came forward stays in front: the menu's own close never
   // hands focus back to this window's page.
   assert.match(body('close'), /focusLeftWindow/);
-  assert.match(body('show'), /focusLeftWindow = false/);
+  assert.match(body('showSurface'), /focusLeftWindow = false/);
   assert.match(body('settleElsewhere'), /focusLeftWindow = true/);
   // Another profile's row has no right-click menu, Chromium's included.
   assert.match(host, /closest\?\.\('\.ws-row-elsewhere'\)\) \{ event\.preventDefault\(\); return; \}/);

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {UndefinedNativeAdapterError} from '../lib/adapters.mjs';
 import {tabPage} from '../adapters/core.mjs';
+import {clickPill} from '../adapters/tabs.mjs';
 const active=async w=>(await w.state()).activeTabId;
 export default function register(step){
  step('I register a device-bound passkey on a site in the private tab',async function(){
@@ -40,7 +41,7 @@ export default function register(step){
   assert.equal(chip.hidden,false);assert.equal(chip.text,label);assert.ok(chip.width>0);
  });
  step('I activate the {string} chip',async function(label){
-  assert.equal(label,'private');await this.frame('strip').locator('#pillPrivateChip').click();
+  assert.equal(label,'private');await clickPill(this,'#pillPrivateChip');
  });
  step('the private tab closes',async function(){await this.waitForState(s=>!s.tabs.some(t=>t.id===this.privateId));});
  step('a link in the page opens a new tab',async function(){

@@ -121,10 +121,13 @@ export function linuxButtonRects(buttons,menuButtonRect) {
 }
 export const island={
  tabLayout:async w=>{
-  const layout=(await w.snapshot()).tabLayout;
   // A restored native tab model can precede the strip iframe's first render.
   // Observe its actual layout after it catches up with the persisted model.
-  return w.waitFor(()=>strip(w).evaluate(()=>document.documentElement.dataset.tabLayout),v=>v===layout,'rendered tab layout');
+  // Read the model again each time: a key press toggles it a moment later, and
+  // the strip then never draws the layout a first read had (vertical-tabs:34).
+  const {rendered}=await w.waitFor(async()=>({model:(await w.snapshot()).tabLayout,
+   rendered:await strip(w).evaluate(()=>document.documentElement.dataset.tabLayout)}),v=>v.model===v.rendered,'rendered tab layout');
+  return rendered;
  },
  verticalTabsWidth:async w=>(await w.snapshot()).verticalTabsPreferredWidth,
  verticalTabsMetrics:async w=>{const s=await w.snapshot();return Object.fromEntries(Object.entries(s).filter(([k])=>k.startsWith('verticalTabs')));},

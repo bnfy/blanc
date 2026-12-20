@@ -166,7 +166,7 @@ test('only floating faces lose fill and blur, with opaque surfaces for Reduce Tr
 
 // Run the actual host controller. A display turn runs parent rAF, then any
 // child script writes, then the single layout delivery for observed boxes.
-function harness({startPage = false} = {}) {
+function harness({startPage = false, isPrivate = false} = {}) {
   const callbacks = new Map(), messages = [];
   let id = 0, sizes, changes, color = '#221C11';
   const node = (x = 0, y = 0, width = 400, height = 44, radius = 999) => ({
@@ -222,7 +222,7 @@ function harness({startPage = false} = {}) {
     },
   };
   if (startPage) {
-    context.snapshot = {activeTabId: '1', tabs: [{id: '1', url: 'blanc://newtab/'}]};
+    context.snapshot = {activeTabId: '1', tabs: [{id: '1', url: 'blanc://newtab/', private: isPrivate}]};
     context.window = {BlancBandBackdrop: {paint(spec) { headerBackdrop.wallpaper = spec; }}};
   }
   const start = startPage ? '  const backdrops = new Map();' : '  function syncBandColor()';
@@ -481,6 +481,45 @@ test('over a dark band in light mode, the glass and its ink turn dark', () => {
   h.setNativeGlass(false);
   assert.equal(pillDark(), false);
   assert.equal(h.panel.hasAttribute('data-glass-dark'), false);
+});
+
+test('a private tab has dark glass whatever the Mac\'s appearance', () => {
+  // A private tab sits in an ordinary window, so macOS draws untold glass in
+  // the Mac's own appearance: on a light Mac, a milky gray pill under the
+  // private theme's pale ink (beta.25, 2026-12-19).
+  const h = harness();
+  h.setNativeGlass(true);
+  h.turn();
+  assert.equal(h.messages.at(-1)[2], false, 'an ordinary light window keeps light glass');
+  h.panel.visible = true;
+  for (const tone of ['dark', 'light']) {
+    h.hostRoot.dataset.theme = 'private';
+    h.hostRoot.dataset.bandTone = tone;
+    h.dirty(); h.turn();
+    assert.equal(h.messages.at(-1)[2], true, `dark glass over a ${tone} band`);
+    // Its ink is already the private theme's, dashed edge and all.
+    for (const node of [h.pill, h.panel]) assert.equal(node.hasAttribute('data-glass-dark'), false);
+    delete h.hostRoot.dataset.theme;
+    h.hostRoot.dataset.bandTone = 'light';
+    h.dirty(); h.turn();
+    assert.equal(h.messages.at(-1)[2], false, 'back on an ordinary tab the glass is light again');
+  }
+});
+
+test('the band continues a private Start Page as it does an ordinary one', () => {
+  const spec = {layers: [{color: 'rgb(6, 10, 17)', image: 'linear-gradient(red, red)'}]};
+  for (const isPrivate of [false, true]) {
+    const h = harness({startPage: true, isPrivate});
+    h.pageBackdrop('1', spec);
+    assert.equal(h.headerBackdrop.wallpaper, spec, isPrivate ? 'private' : 'ordinary');
+    assert.equal(h.hostRoot.hasAttribute('data-band-image'), true);
+  }
+  // Native gives both the band, and both redraw when Match site colors changes.
+  const band = /\nvoid IslandBackdrop\([^;{]*\) \{[^]*?\n\}/.exec(ui)[0];
+  assert.doesNotMatch(band, /IsOffTheRecord/);
+  assert.match(ui, /bool IsBandStartPage\(const GURL& url\) \{\n\s+return IsRegularStartPage\(url\) \|\| url == GURL\("chrome:\/\/blanc-prototype\/pages\/newtab\.html\?private=1"\);/);
+  assert.match(ui, /owner->glass_enabled && band->GetVisible\(\) && active &&\s+IsBandStartPage\(/);
+  assert.match(ui, /!IsBandStartPage\(frame->GetLastCommittedURL\(\)\)[^]{0,250}?blancIslandBackdropRefresh/);
 });
 
 test('starting with Reduce Transparency needs no geometry, and motionless changes need no animation loop', () => {

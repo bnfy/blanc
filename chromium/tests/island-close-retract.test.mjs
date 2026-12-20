@@ -146,7 +146,7 @@ test('the width and the contents follow the height', () => {
 // height request. Opened before that, it grew only in width (December 10,
 // 2026, on the Mac Studio: a 68px viewport capped its target at 44px).
 test('the panel opens only once the host view has grown', async () => {
-  const show = section(hostSource, '  async function show(', '\n  }\n');
+  const show = section(hostSource, '  async function showSurface(', '\n  }\n');
   const wait = show.indexOf("await viewGrown(height, restingHeight)");
   assert.ok(wait > show.indexOf("await request('height', [height])"), 'after the height request');
   assert.ok(wait < show.indexOf("emit('onOverlayShow'"), 'before the overlay opens');

@@ -13,8 +13,18 @@ constexpr char kStartPageImportFolder[] = "BlancStartPageImport";
 constexpr char kStartPageImportImage[] = "wallpaper.jpg";
 constexpr size_t kImportMaxWallpaperBytes = 12 * 1024 * 1024;
 
+// Set once an import has staged site storage for a profile that is open: that
+// storage replaces the profile's at the next start (blanc/browser/
+// profile_import/site_data.h), so nothing may be handed to a page to keep in
+// the one it has now, and the imported windows wait too.
+bool& ImportWaitsForRestart() {
+  static bool waits = false;
+  return waits;
+}
+
 // The wallpaper choices waiting for |profile|'s Start Page, if any.
 std::optional<base::DictValue> PendingStartPageImport(Profile* profile) {
+  if (ImportWaitsForRestart()) return std::nullopt;
   const auto* pending = g_browser_process->local_state()->GetDict(kProfileImportPref).FindDict("startPage");
   const auto* directory = pending ? pending->FindString("directory") : nullptr;
   if (!directory || *directory != profile->GetPath().BaseName().AsUTF8Unsafe()) return std::nullopt;

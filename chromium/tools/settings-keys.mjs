@@ -11,6 +11,8 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Where a setting goes when Blanc 1.x becomes 2.0 (tools/profile-import-gaps.mjs).
+const CARRIERS = new Set(['sync', 'startPage', 'choices']);
 const KINDS = new Set(['blanc-pref', 'native', 'divergence', 'later', 'pending-decision', 'unassigned']);
 
 // Shipping's DEFAULTS at the tag. A value built from another module's
@@ -57,6 +59,9 @@ export function check(doc, defaults, prefs) {
   for (const entry of doc.keys) {
     const {key, kind} = entry;
     if (!KINDS.has(kind)) { errors.push(`${key}: unknown kind ${kind}`); continue; }
+    const decisions = [entry.import, entry.carriedBy, entry.leftBehind].filter(Boolean);
+    if (decisions.length !== 1) errors.push(`${key}: needs one import decision (import, carriedBy or leftBehind)`);
+    else if (entry.carriedBy && !CARRIERS.has(entry.carriedBy)) errors.push(`${key}: unknown carrier ${entry.carriedBy}`);
     if (kind === 'later' && (!entry.slice || !entry.row)) errors.push(`${key}: a later key names its slice and row`);
     if (kind === 'divergence' && !entry.decision) errors.push(`${key}: a divergence names its decision`);
     if ((kind === 'pending-decision' || kind === 'unassigned') && !entry.decision && !entry.note) errors.push(`${key}: say what it waits on`);

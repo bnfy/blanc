@@ -1,6 +1,6 @@
 {
- "$comment": "Every shipping settings.js DEFAULTS key at the shipping tag, and where it lives in the fork (S1.7, F14). kind: blanc-pref (a Blanc preference with shipping's default), native (Chromium's own store), divergence (approved, not built), later (a named later slice or row), pending-decision, unassigned (no spec row yet). status for S1.7 keys: built (the store holds shipping's default) or to-build. Checked by tools/settings-keys.mjs. import: the Electron profile importer copies this key's value into the named preference (the entry's own pref, or import.pref), after checking it against import.values or import.min/max; true means a plain copy of a boolean or number. The seven keys Sync carries are imported through Sync's own converter and need no import field.",
- "shippingTag": "v1.49.1",
+ "$comment": "Every shipping settings.js DEFAULTS key at the shipping tag, and where it lives in the fork (S1.7, F14). kind: blanc-pref (a Blanc preference with shipping's default), native (Chromium's own store), divergence (approved, not built), later (a named later slice or row), pending-decision, unassigned (no spec row yet). status for S1.7 keys: built (the store holds shipping's default) or to-build. Checked by tools/settings-keys.mjs. import: the Electron profile importer copies this key's value into the named preference (the entry's own pref, or import.pref), after checking it against import.values or import.min/max; true means a plain copy of a boolean or number. The seven keys Sync carries are imported through Sync's own converter and need no import field. Every key has exactly one import decision: import (above), carriedBy (sync: Sync's own converter; startPage: the Start Page's hand-over; choices: the plan builder's checked values, applied by profile_import.inc) or leftBehind (why it stays in the Electron folder).",
+ "shippingTag": "v1.56.1",
  "keys": [
   {
    "key": "searchEngine",
@@ -9,7 +9,8 @@
    "slice": "S1.7",
    "store": "TemplateURLService (DuckDuckGo by prepopulated id)",
    "page": "chrome://settings/search",
-   "status": "built"
+   "status": "built",
+   "carriedBy": "sync"
   },
   {
    "key": "searchEngineTemplate",
@@ -18,7 +19,8 @@
    "slice": "S1.7",
    "store": "TemplateURLService entry keyword 'blanc-custom'",
    "page": "chrome://settings/search",
-   "status": "built"
+   "status": "built",
+   "carriedBy": "sync"
   },
   {
    "key": "searchSuggestions",
@@ -37,7 +39,8 @@
    "slice": "S1.7",
    "pref": "blanc.bangs.enabled",
    "scope": "profile",
-   "status": "built"
+   "status": "built",
+   "carriedBy": "sync"
   },
   {
    "key": "customBangs",
@@ -46,7 +49,8 @@
    "slice": "S1.7",
    "pref": "blanc.bangs.custom",
    "scope": "profile",
-   "status": "built"
+   "status": "built",
+   "carriedBy": "sync"
   },
   {
    "key": "recentBangs",
@@ -56,7 +60,8 @@
    "pref": "blanc.bangs.recent",
    "scope": "profile",
    "control": null,
-   "status": "built"
+   "status": "built",
+   "carriedBy": "choices"
   },
   {
    "key": "adblockEnabled",
@@ -65,19 +70,22 @@
    "slice": "S1.7",
    "pref": "blanc.blocking.enabled",
    "scope": "profile",
-   "status": "built"
+   "status": "built",
+   "carriedBy": "sync"
   },
   {
    "key": "adblockProvider",
    "kind": "pending-decision",
    "row": "X1",
-   "decision": "D2 (uBlock Origin in the fork)"
+   "decision": "D2 (uBlock Origin in the fork)",
+   "leftBehind": "Waits on decision X1: whether Blanc 2.0 offers uBlock Origin."
   },
   {
    "key": "homePage",
    "kind": "later",
    "row": "F35",
-   "slice": "S1.8"
+   "slice": "S1.8",
+   "carriedBy": "choices"
   },
   {
    "key": "theme",
@@ -86,104 +94,121 @@
    "slice": "S1.7",
    "pref": "browser.theme.color_scheme2",
    "page": "chrome://settings/appearance",
-   "status": "built"
+   "status": "built",
+   "carriedBy": "sync"
   },
   {
    "key": "newtabLayout",
    "kind": "later",
    "row": "F35",
    "slice": "S1.8",
-   "note": "blanc.prototype.start_layout defaults to '' (shown as billboard); S1.8 sets shipping's default"
+   "note": "blanc.prototype.start_layout defaults to '' (shown as billboard); S1.8 sets shipping's default",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabDynamicWallpaper",
    "kind": "later",
    "row": "F35",
-   "slice": "S1.8"
+   "slice": "S1.8",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabColorWallpaper",
    "kind": "later",
    "row": "F50",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabWallpaperColor",
    "kind": "later",
    "row": "F50",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabWallpaperFill",
    "kind": "later",
    "row": "F50",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabFollowSpaceColor",
    "kind": "later",
    "row": "F41",
-   "slice": "S3"
+   "slice": "S3",
+   "leftBehind": "Blanc 2.0's Start Page cannot follow a Space's color yet."
   },
   {
    "key": "newtabClockFont",
    "kind": "later",
    "row": "F54",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabClockWeight",
    "kind": "later",
    "row": "F54",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabClockColor",
    "kind": "later",
    "row": "F54",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabClockTone",
    "kind": "later",
    "row": "F54",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabClockStyle",
    "kind": "later",
    "row": "F54",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabClockHeight",
    "kind": "later",
    "row": "F54",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabCustomWallpaper",
    "kind": "later",
    "row": "F49",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabWallpaperWash",
    "kind": "later",
    "row": "F49",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "startPage"
   },
   {
    "key": "newtabWallpaperStyle",
    "kind": "later",
    "row": "F49",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "startPage"
   },
   {
    "key": "tabLayout",
    "kind": "later",
    "row": "F28",
-   "slice": "S3"
+   "slice": "S3",
+   "carriedBy": "choices"
   },
   {
    "key": "islandSiteColors",
@@ -209,7 +234,8 @@
    "key": "islandTabIcons",
    "kind": "divergence",
    "row": "F1",
-   "decision": "V36 (December 11, 2026, rebrand decision 2). Direction D always shows site icons. Ignore either saved value."
+   "decision": "V36 (December 11, 2026, rebrand decision 2). Direction D always shows site icons. Ignore either saved value.",
+   "leftBehind": "Owner, 2026-12-11 (V36): the closed Island always shows site icons."
   },
   {
    "key": "launchSunrise",
@@ -288,13 +314,15 @@
    "key": "glanceFrame",
    "kind": "later",
    "row": "F34",
-   "slice": "S3"
+   "slice": "S3",
+   "carriedBy": "choices"
   },
   {
    "key": "linkRoutes",
    "kind": "later",
    "row": "F60",
-   "slice": "S3"
+   "slice": "S3",
+   "carriedBy": "choices"
   },
   {
    "key": "linkRoutesInApp",
@@ -309,7 +337,8 @@
    "key": "verticalTabsWidth",
    "kind": "later",
    "row": "F28",
-   "slice": "S3"
+   "slice": "S3",
+   "carriedBy": "choices"
   },
   {
    "key": "verticalTabsTextSize",
@@ -390,7 +419,8 @@
    "key": "mouseGestureMapping",
    "kind": "later",
    "row": "N14",
-   "slice": "S5"
+   "slice": "S5",
+   "carriedBy": "choices"
   },
   {
    "key": "appIcon",
@@ -415,14 +445,16 @@
    "kind": "later",
    "row": "M.2",
    "slice": "M",
-   "note": "A shipping profile migration; the importer carries its result"
+   "note": "A shipping profile migration; the importer carries its result",
+   "leftBehind": "Marks a finished Electron migration, which Blanc 2.0 never runs."
   },
   {
    "key": "groupNamesRecasedVersion",
    "kind": "later",
    "row": "M.2",
    "slice": "M",
-   "note": "A shipping profile migration; the importer carries its result"
+   "note": "A shipping profile migration; the importer carries its result",
+   "leftBehind": "Marks a finished Electron migration, which Blanc 2.0 never runs."
   },
   {
    "key": "adblockExceptions",
@@ -431,19 +463,22 @@
    "slice": "S1.7",
    "pref": "blanc.blocking.exceptions",
    "scope": "profile",
-   "status": "built"
+   "status": "built",
+   "carriedBy": "sync"
   },
   {
    "key": "darkWebsites",
    "kind": "divergence",
    "row": "F42",
-   "decision": "owner 2026-11-02: no built-in Dark Reader"
+   "decision": "owner 2026-11-02: no built-in Dark Reader",
+   "leftBehind": "Owner, 2026-11-02: Blanc 2.0 has no built-in dark website mode."
   },
   {
    "key": "darkWebsitesExceptions",
    "kind": "divergence",
    "row": "F42",
-   "decision": "owner 2026-11-02: no built-in Dark Reader"
+   "decision": "owner 2026-11-02: no built-in Dark Reader",
+   "leftBehind": "Owner, 2026-11-02: Blanc 2.0 has no built-in dark website mode."
   },
   {
    "key": "webrtcPolicy",
@@ -453,7 +488,8 @@
    "pref": "webrtc.ip_handling_policy",
    "page": "Blanc Calls and connections section (Chromium has no control)",
    "note": "patch 0018 sets shipping's 'standard' (default_public_interface_only)",
-   "status": "built"
+   "status": "built",
+   "carriedBy": "choices"
   },
   {
    "key": "webrtcAudioBuffer",
@@ -480,7 +516,8 @@
    "pref": "dns_over_https.mode",
    "page": "chrome://settings/security",
    "decision": "V11",
-   "status": "built"
+   "status": "built",
+   "carriedBy": "choices"
   },
   {
    "key": "secureDnsTemplate",
@@ -490,19 +527,22 @@
    "pref": "dns_over_https.templates",
    "page": "chrome://settings/security",
    "decision": "V11",
-   "status": "built"
+   "status": "built",
+   "carriedBy": "choices"
   },
   {
    "key": "onePasswordEnabled",
    "kind": "divergence",
    "row": "F38",
-   "decision": "owner 2026-11-02: no 1Password SDK"
+   "decision": "owner 2026-11-02: no 1Password SDK",
+   "leftBehind": "Owner, 2026-11-02: Blanc 2.0 uses 1Password's own extension, not the SDK."
   },
   {
    "key": "onePasswordAccount",
    "kind": "divergence",
    "row": "F38",
-   "decision": "owner 2026-11-02: no 1Password SDK"
+   "decision": "owner 2026-11-02: no 1Password SDK",
+   "leftBehind": "Owner, 2026-11-02: Blanc 2.0 uses 1Password's own extension, not the SDK."
   },
   {
    "key": "usagePing",
@@ -520,7 +560,8 @@
    "kind": "later",
    "row": "F36",
    "slice": "S2",
-   "note": "No fork profile predates first run, so completion alone gates it until a new walkthrough version ships"
+   "note": "No fork profile predates first run, so completion alone gates it until a new walkthrough version ships",
+   "leftBehind": "A finished first run moves as its completion time."
   },
   {
    "key": "firstRunCompletedAt",
@@ -547,45 +588,52 @@
    "kind": "later",
    "row": "F27",
    "slice": "S4",
-   "note": "The checklist lists Sync once F27 lands"
+   "note": "The checklist lists Sync once F27 lands",
+   "carriedBy": "choices"
   },
   {
    "key": "tabImportCompleted",
    "kind": "later",
    "row": "N11",
-   "slice": "S2"
+   "slice": "S2",
+   "carriedBy": "choices"
   },
   {
    "key": "spaceMigrationCompleted",
    "kind": "later",
    "row": "F41",
    "slice": "S3",
-   "note": "The checklist lists the first space once F41 lands"
+   "note": "The checklist lists the first space once F41 lands",
+   "carriedBy": "choices"
   },
   {
    "key": "spaceChecklistIntroduced",
    "kind": "later",
    "row": "N11",
-   "slice": "S2"
+   "slice": "S2",
+   "leftBehind": "The checklist itself moves; whether a task was new does not matter after it."
   },
   {
    "key": "defaultChecklistIntroduced",
    "kind": "later",
    "row": "N11",
-   "slice": "S2"
+   "slice": "S2",
+   "leftBehind": "The checklist itself moves; whether a task was new does not matter after it."
   },
   {
    "key": "iphoneMigrationCompleted",
    "kind": "later",
    "row": "F27",
    "slice": "S4",
-   "note": "The checklist lists the iPhone once pairing lands"
+   "note": "The checklist lists the iPhone once pairing lands",
+   "carriedBy": "choices"
   },
   {
    "key": "iphoneChecklistIntroduced",
    "kind": "later",
    "row": "N11",
-   "slice": "S2"
+   "slice": "S2",
+   "leftBehind": "The checklist itself moves; whether a task was new does not matter after it."
   },
   {
    "key": "defaultBrowserMigrationCompleted",
@@ -601,78 +649,90 @@
    "key": "defaultBrowserReminderShown",
    "kind": "later",
    "row": "N10",
-   "slice": "S2"
+   "slice": "S2",
+   "leftBehind": "Blanc 2.0 has no such reminder to hold back."
   },
   {
    "key": "patronCalloutDismissedAt",
    "kind": "later",
    "row": "F17",
-   "slice": "S2"
+   "slice": "S2",
+   "carriedBy": "choices"
   },
   {
    "key": "lastRunVersion",
    "kind": "later",
    "row": "F51",
    "slice": "S2",
-   "note": "A field of the blanc.whats_new dictionary (S2.4), used once a release channel reports a Blanc version"
+   "note": "A field of the blanc.whats_new dictionary (S2.4), used once a release channel reports a Blanc version",
+   "carriedBy": "choices"
   },
   {
    "key": "whatsNewVersion",
    "kind": "later",
    "row": "F51",
    "slice": "S2",
-   "note": "A field of the blanc.whats_new dictionary (S2.4), used once a release channel reports a Blanc version"
+   "note": "A field of the blanc.whats_new dictionary (S2.4), used once a release channel reports a Blanc version",
+   "carriedBy": "choices"
   },
   {
    "key": "whatsNewSince",
    "kind": "later",
    "row": "F51",
    "slice": "S2",
-   "note": "A field of the blanc.whats_new dictionary (S2.4), used once a release channel reports a Blanc version"
+   "note": "A field of the blanc.whats_new dictionary (S2.4), used once a release channel reports a Blanc version",
+   "carriedBy": "choices"
   },
   {
    "key": "whatsNewPageVersion",
    "kind": "later",
    "row": "F51",
    "slice": "S2",
-   "note": "A field of the blanc.whats_new dictionary (S2.4), used once a release channel reports a Blanc version"
+   "note": "A field of the blanc.whats_new dictionary (S2.4), used once a release channel reports a Blanc version",
+   "carriedBy": "choices"
   },
   {
    "key": "whatsNewTabRelease",
    "kind": "later",
    "row": "F51",
    "slice": "S2",
-   "note": "A field of the blanc.whats_new dictionary (S2.4), used once a release channel reports a Blanc version"
+   "note": "A field of the blanc.whats_new dictionary (S2.4), used once a release channel reports a Blanc version",
+   "carriedBy": "choices"
   },
   {
    "key": "supporter",
    "kind": "later",
    "row": "F17",
-   "slice": "S2"
+   "slice": "S2",
+   "carriedBy": "choices"
   },
   {
    "key": "patron",
    "kind": "later",
    "row": "F17",
-   "slice": "S2"
+   "slice": "S2",
+   "carriedBy": "choices"
   },
   {
    "key": "deviceNames",
    "kind": "later",
    "row": "F27",
-   "slice": "S4"
+   "slice": "S4",
+   "carriedBy": "choices"
   },
   {
    "key": "_syncMeta",
    "kind": "later",
    "row": "F27",
-   "slice": "S4"
+   "slice": "S4",
+   "leftBehind": "Sync's clocks describe the Electron store; Blanc 2.0 keeps its own."
   },
   {
    "key": "_syncTieBreakers",
    "kind": "later",
    "row": "F27",
-   "slice": "S4"
+   "slice": "S4",
+   "leftBehind": "Sync's tie-breakers describe the Electron store; Blanc 2.0 keeps its own."
   },
   {
    "key": "islandSize",
@@ -730,6 +790,58 @@
    "scope": "profile",
    "status": "built",
    "import": true
+  },
+  {
+   "key": "askWhereToSave",
+   "kind": "later",
+   "row": "F19",
+   "slice": "M",
+   "note": "New in v1.50.0 (#1591). Chromium keeps it as download.prompt_for_download",
+   "carriedBy": "choices"
+  },
+  {
+   "key": "downloadFolder",
+   "kind": "later",
+   "row": "F19",
+   "slice": "M",
+   "note": "New in v1.54.0 (#1780). Chromium keeps it as download.default_directory; '' is the system folder",
+   "carriedBy": "choices"
+  },
+  {
+   "key": "hardwareVideoDecoding",
+   "kind": "later",
+   "row": "F14",
+   "slice": "M",
+   "note": "New in v1.54.0 (#1769), Windows only. The fork's switch is Chromium's disable-accelerated-video-decode flag (patch 0118)",
+   "carriedBy": "choices"
+  },
+  {
+   "key": "newtabWidgets",
+   "kind": "later",
+   "row": "F35",
+   "slice": "M",
+   "note": "New in v1.51.0. blanc.start.widgets (Local State) holds the same shape",
+   "carriedBy": "choices"
+  },
+  {
+   "key": "miniWindowForLinks",
+   "kind": "later",
+   "row": "F61",
+   "slice": "M",
+   "note": "New in v1.54.0 (#1734)",
+   "import": {
+    "pref": "blanc.mini_window.links"
+   }
+  },
+  {
+   "key": "blancmailPromoMinimized",
+   "kind": "later",
+   "row": "F35",
+   "slice": "M",
+   "note": "New in v1.55.0 (#1870)",
+   "import": {
+    "pref": "blanc.start.blancmail_promo_minimized"
+   }
   }
  ]
 }

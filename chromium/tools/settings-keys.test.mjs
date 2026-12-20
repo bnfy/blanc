@@ -15,15 +15,15 @@ const patches = [path.join(root, 'patches/baseline/0001-foundation-baseline.patc
 
 test('every shipping key is classified and registered defaults match', () => {
   const defaults = shippingDefaults(doc.shippingTag);
-  assert.equal(Object.keys(defaults).length, 85);
+  assert.equal(Object.keys(defaults).length, 91);
   assert.deepEqual(check(doc, defaults, registeredPrefs(patches)).errors, []);
 });
 
 test('a missing key, a wrong default and an unregistered built pref fail', () => {
   const defaults = {a: true, b: 'x', c: false};
   const entries = {keys: [
-    {key: 'a', kind: 'blanc-pref', slice: 'S1.7', status: 'built', pref: 'blanc.a'},
-    {key: 'c', kind: 'blanc-pref', slice: 'S1.7', status: 'built', pref: 'blanc.c'},
+    {key: 'a', import: true, kind: 'blanc-pref', slice: 'S1.7', status: 'built', pref: 'blanc.a'},
+    {key: 'c', import: true, kind: 'blanc-pref', slice: 'S1.7', status: 'built', pref: 'blanc.c'},
   ], shippingTag: 'test'};
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'settings-keys-'));
   const patch = path.join(dir, 'p.patch');
@@ -32,4 +32,13 @@ test('a missing key, a wrong default and an unregistered built pref fail', () =>
   fs.rmSync(dir, {recursive: true, force: true});
   assert.deepEqual(errors, ['b: missing from settings-keys.json',
     'a: blanc.a defaults to false, shipping to true', 'c: blanc.c is not registered']);
+});
+
+test('every setting says what the importer does with it, once', () => {
+  const row = extra => ({keys: [{key: 'a', kind: 'later', slice: 'M', row: 'M.2', ...extra}], shippingTag: 'test'});
+  const errors = extra => check(row(extra), {a: true}, new Map()).errors;
+  assert.deepEqual(errors({}), ['a: needs one import decision (import, carriedBy or leftBehind)']);
+  assert.deepEqual(errors({import: true, leftBehind: 'why'}), ['a: needs one import decision (import, carriedBy or leftBehind)']);
+  assert.deepEqual(errors({carriedBy: 'magic'}), ['a: unknown carrier magic']);
+  for (const fine of [{import: true}, {carriedBy: 'choices'}, {leftBehind: 'why'}]) assert.deepEqual(errors(fine), []);
 });

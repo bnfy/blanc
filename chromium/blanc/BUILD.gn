@@ -67,12 +67,18 @@ source_set("beta_identity") {
   }
 }
 
+# The Mac's updater. It began with the beta and keeps that name; the release
+# channel uses it too, with its own feed and policy (stable_update_policy.h).
 source_set("beta_updater") {
-  sources = [ "browser/mac/beta_updater.h", "browser/mac/beta_update_policy.h" ]
+  sources = [
+    "browser/mac/beta_update_policy.h",
+    "browser/mac/beta_updater.h",
+    "browser/mac/stable_update_policy.h",
+  ]
   public_deps = [ ":buildflags" ]
-  if (blanc_beta_channel && is_mac) {
+  if (blanc_mac_packaged && is_mac) {
     sources += [ "browser/mac/beta_updater.mm" ]
-    deps = [ "//base", ":verify_sparkle" ]
+    deps = [ "//base", "//base:i18n", ":verify_sparkle" ]
     # Chromium already enables ARC in its default compiler configuration.
     # GN carries the frameworks up to the first linked binary, the browser
     # framework, and no further. Only the rpath has to reach that link as a
@@ -83,9 +89,9 @@ source_set("beta_updater") {
     all_dependent_configs = [ ":sparkle_rpath" ]
   }
 }
-# The Mac beta's Sparkle and bundle resources; the Windows beta updates
-# through Chromium's own updater (W3).
-if (blanc_beta_channel && is_mac) {
+# The packaged Mac channels' Sparkle and bundle resources; the Windows beta
+# updates through Chromium's own updater (W3).
+if (blanc_mac_packaged && is_mac) {
   assert(blanc_sparkle_stage != "" && blanc_sparkle_public_key != "" &&
          blanc_sparkle_archive_sha256 != "", "Reviewed Sparkle staging and owner public key required")
   config("sparkle_link") {

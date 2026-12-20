@@ -19,6 +19,9 @@ const {ref, commit} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/interfac
 export const LABELS = [['new_mini_window', 'menu.newMiniWindow'], ['new_private_tab', 'menu.newPrivateTab'], ['new_private_window', 'menu.newPrivateWindow'],
   // The app menu's update check and the Dock menu's current-tab row (N18).
   ['check_for_updates', 'menu.checkForUpdates'], ['private_tab', 'tab.privateLabel'], ['untitled_tab', 'tab.untitled'], ['loading_tab', 'tab.loading'],
+  // Blanc's restart prompt on the Mac, once an update is ready (beta_updater.mm).
+  ['update_ready', 'update.ready.message'], ['update_ready_detail', 'update.ready.detail'],
+  ['restart_now', 'update.ready.restart'], ['restart_later', 'update.ready.later'],
   ['keyboard_shortcuts', 'menu.keyboardShortcuts'], ['show_all_shortcuts', 'menu.showAllShortcuts'],
   // The Island address input's menu (F19), shipping's address-menu-model.js.
   ['undo', 'menu.undo'], ['redo', 'menu.redo'], ['cut', 'menu.cut'], ['copy', 'menu.copy'],

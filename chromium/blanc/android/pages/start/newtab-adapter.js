@@ -794,7 +794,8 @@
   // from the window's corner (newtab-prototype.css), and the Island host
   // paints the band's slice of the same layers from what this sends. Your
   // photo goes by its storage key; the host reads it from the same storage.
-  if (!isPrivatePage) {
+  // A private page sends only built-in artwork: it never shows your photo.
+  {
     const root = document.documentElement;
     let band = -1, rail = -1, sent = '', timer = 0, busy = false, again = false, forceNext = false;
     const zoom = () => parseFloat(getComputedStyle(root).getPropertyValue('--blanc-page-zoom')) || 1;
