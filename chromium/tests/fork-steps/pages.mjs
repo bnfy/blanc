@@ -5,6 +5,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import {jsLiteral} from '../lib/js-literal.mjs';
+import {readReplacedJson,telemetryCollector} from '../lib/telemetry-collector.mjs';
 // Cucumber Expressions treat `/` as alternation and `(...)` as optional text.
 const until=(world,read,ok,label,timeout=8000)=>world.waitFor(read,ok,label,timeout);
 // The active Start Page document, through the pages adapters' own lookup.
@@ -26,17 +27,15 @@ export default function register(step){
   const saved=await startDom(world,`window.bowserPages.start.completePrivacy({searchSuggestions:false,usagePing:${usagePing}})`);
   assert.equal(saved?.completed,true);
   world.committedUsagePing=usagePing;
-  const state=JSON.parse(fs.readFileSync(path.join(world.fixture.profile,'Local State')));
-  const profile=JSON.parse(fs.readFileSync(path.join(world.fixture.profile,'Default','Preferences')));
+  const state=await readReplacedJson(path.join(world.fixture.profile,'Local State'));
+  const profile=await readReplacedJson(path.join(world.fixture.profile,'Default','Preferences'));
   assert.equal(state.blanc.telemetry.usage_ping,usagePing);
   assert.ok(state.blanc.first_run.completed_at>0);
   assert.equal(profile.search.suggest_enabled,false);
  };
  step('this is a packaged build with a fresh profile',async function(){
   const world=this,events=this.telemetry=[];
-  const server=http.createServer((request,response)=>{let body='';request.on('data',chunk=>{body+=chunk;});
-   request.on('end',()=>{const disk=JSON.parse(fs.readFileSync(path.join(world.fixture.profile,'Local State')));
-    events.push({path:request.url,body:JSON.parse(body||'{}'),consent:disk.blanc?.telemetry?.usage_ping,completed:disk.blanc?.first_run?.completed_at});response.writeHead(204);response.end();});});
+  const server=telemetryCollector(()=>world.fixture.profile,events);
   this.telemetryServer=server;
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));server.unref();
   // The blocker starts with the first web request, and the fixture's relaunch
@@ -59,7 +58,8 @@ export default function register(step){
   await until(this,()=>sent(this,'/ping').length,count=>count>0,'the launch ping');
   await new Promise(resolve=>setTimeout(resolve,1000));
   assert.equal(sent(this,'/ping').length,1);
-  for(const event of this.telemetry){assert.equal(event.consent,true);assert.ok(event.completed>0,'consent persisted before every event');}
+  await Promise.all(this.telemetry.map(event=>event.settled));
+  for(const event of this.telemetry){assert.equal(event.error,undefined);assert.equal(event.consent,true);assert.ok(event.completed>0,'consent persisted before every event');}
  });
  step('it contains only an install id, session id, version, platform, architecture, and coarse operating-system version',async function(){
   const {body}=sent(this,'/ping')[0];

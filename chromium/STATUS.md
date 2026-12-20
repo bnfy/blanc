@@ -21,6 +21,17 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-20 — A ping that arrives mid-save no longer stops a suite.** The
+  Windows night `20261220-0400` (build 964) failed with 348 cases passed and
+  none failed: in `platform-services.feature:7` the stand-in usage collector
+  read `Local State` when a ping arrived, the file was missing (`ENOENT`), and
+  the error stopped the runner. The likely cause, not proven, is Chromium
+  replacing the file at that moment, which on Windows can leave it missing
+  briefly. `tests/lib/telemetry-collector.mjs` now waits up to 5 s for the file
+  on Windows only, and an error it can't wait out fails that case instead of
+  the run. An event is still listed the moment it arrives, so a step that
+  expects no ping can't miss one. `telemetry-consent-lifecycle.mjs` had the same
+  fault and uses it too. Test code only.
 - **2026-12-19 — An extension's own popup opens under a hidden Island again.**
   Chromium 161 (not 160) hangs a popup whose anchor view isn't drawn from the
   window's top trailing corner (`IsAnchorViewHidden`, `extension_popup.cc`).
