@@ -1,5 +1,155 @@
 [
   {
+    "tag": "chromium-beta-linux-161.0.8219.969",
+    "product": "beta",
+    "platform": "linux",
+    "version": "161.0.8219.969",
+    "name": "Blanc Beta 161.0.8219.969 for Linux",
+    "publishedAt": "2026-12-20T23:17:31.000Z",
+    "humanDate": "December 20, 2026",
+    "machineDate": "2026-12-20",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-161.0.8219.969",
+    "anchor": "beta-linux-161-0-8219-969",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Mini windows open with the Island closed."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Start typing on the Start Page and the search opens with what you typed."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Window buttons you can see."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Minimize, maximize and close are easy to see on a private tab or a dark website when your desktop is in light mode. Your desktop theme's own colored buttons stay as they are."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Private tabs use your theme's private colors throughout,"
+                  },
+                  {
+                    "type": "text",
+                    "value": " the Extensions button and Start Page included."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Pinned tabs in a closed Space keep their home pages."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Closing a Space could make its pinned tabs forget the page they return to. A home page that was already lost can't be brought back, so set it again on those tabs."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With Auto-hide on, a window that an extension opens by itself appears under the Island instead of in the window's top-right corner."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Buttons that aren't available, such as Forward with nowhere to go, are easier to see in the open Island and in Glance."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "In Glance, pressing Esc right after Change closes the list, not the whole Glance."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-windows-161.0.8219.967",
     "product": "beta",
     "platform": "windows",
