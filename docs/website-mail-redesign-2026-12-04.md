@@ -180,6 +180,16 @@ Mode or AI feature. The December 2 captures
 (`iphone-inbox`, `iphone-welcome`) stay in place for the live page until this
 one deploys.
 
+### Stories in the Inbox, December 19, 2026
+
+The iPhone tour and the Blanc homepage share `mail/stories/shelf.webp`.
+The capture shows Stories directly below Search. The Sunrise and ripples
+appear only during pull to refresh. Use the iPhone 17 Pro simulator in light
+appearance and Blancmail Debug at `bnfy/blanc-mail@3d7963e4` with
+`--fixture --fixture-stories-gallery -PhoneShowsStories YES`. The offline
+demo supplies the newsletters, sign-in code and PDF. Export the full
+screen at 640 × 1392 as WebP at quality 90.
+
 ### Stamp proofs, December 17, 2026
 
 The Mac tour now shows the full collapsed Mailboxes rail with the account
@@ -693,7 +703,7 @@ share card. The card says “In beta on Mac and iPhone” and the roadmap says
 | Look forward to the mail. Beautiful email for Mac and iPhone. A private address of your own, and a little more room for the messages that matter. | Editorial introduction. The address is optional for the Mac app. |
 | An inbox that fits your day. Keep work in one Space and home in another. Switch between them, or bring your accounts together to file a flight and a hotel booking in the same Trip Collection. | Spaces and Collections from the overview above. Trip is an example. |
 | Something worth opening. Pick a cover above your inbox to read a newsletter as a Story. When you’re in a hurry, copy a sign-in code or open a PDF right from the message list. | The iPhone shelf capture shows Stories, a code and a PDF attachment. |
-| An address of your own. Choose a name at inbox.day and read your mail on Mac, iPhone or the web. Share a different alias with each shop and turn it off when you’re done. Open webmail at inbox.day | Hosted address, webmail and alias rows of the comparison ledger. |
+| An address of your own. Choose a name at inbox.day and read your mail on Mac, iPhone or the web. Share a different alias with each shop and turn it off when you’re done. Open webmail at mail.inbox.day | Hosted address, webmail and alias rows of the comparison ledger. Webmail moved to mail.inbox.day on December 19, 2026. The root domain still points to the website. |
 | A key made on your device protects stored message bodies and attachments. Block remote images or load them through the Blanc image proxy. Mail between Blanc addresses is end-to-end encrypted. Messages sent from an alias use standard email. | Privacy sections on Blancmail addresses and remote images, with the alias exception stated beside the address action. |
 | Connect Gmail or try the Proton Mail preview with Proton Mail Bridge on a paid Proton plan. Each in its own color, beside your Blanc address in one inbox. Proton Mail is a preview through Bridge on a paid Proton plan. Copy your messages, folders and labels from a paid Proton plan, and pause anytime. | The Mac section and provider entries above. The Proton preview needs Bridge. |
 | Your address included. Start with 14 days on Mac, no card required. The iPhone beta includes a free 1 GB mailbox. You’ll get at least 30 days’ notice before the beta ends. The iPhone beta uses your Blanc address. | Trial and beta answers in mail-questions.mjs, OS minimums from the iPhone beta and Mac manifests. |
@@ -725,3 +735,32 @@ Both stamps offer the same Blancmail subscription. The swallow links to annual b
 | Reserved a name? Use your emailed code to pay $34.99 for the first year. | Qualified by the once-only $15 annual discount in `reserverFirstYearPrice()`. |
 | Try the Mac beta free for 14 days. No credit card required. The free iPhone beta includes a 1 GB mailbox. We’ll give you at least 30 days’ notice before it ends. | Verified in the Mac beta record above and the iPhone beta section of `site/src/pages/mail/terms.astro`. |
 | Polar handles payment, taxes and invoices. Your license key arrives by email. | Verified in the December 16 checkout record above. |
+
+## December 18, 2026 · Vacation Mode
+
+Keep “Feature preview · Mac and iPhone” visible in every state. The Mac beta
+offered on this page, 1.0.14 (bnfy/blanc-mail `d2efea01`), predates Vacation
+Mode (`e2dbebf0`). The preview describes the native design at `79141c62`. It
+makes no availability claim for the downloads or the webmail.
+
+| Preview copy | Evidence and scope in bnfy/blanc-mail |
+| --- | --- |
+| **Vacation Mode** · Put work mail away and keep your boarding pass within reach. | Illustrative scenario. The booking is in a personal account outside the selected work accounts. See `docs/VACATION_MODE.md`. |
+| Before you go. Choose accounts or a whole Space. Set one schedule for Mac and iPhone, with optional automatic replies for Gmail and Blancmail. | Qualified preview. `native/SharedUI/VacationMode.swift` copies current Space members and offers replies. `native/EverythingMailCore/Services/MailVacation.swift` coordinates schedules for supported accounts. Each device must have the account connected. Provider permissions and successful saves are required. |
+| While away. Work mail stays hidden, with no alerts or badges. You can peek on one device. The suitcase closes when you leave the app. | Qualified preview. The selected accounts quiet down for the confirmed interval. Peek is local. See `native/MailMVPTests/MailVacationTests.swift`, `native/iPhoneTests/PhoneVacationTests.swift` and the rollout notes in `docs/VACATION_MODE.md`. |
+| Back home. Before your inbox opens, see what arrived while you were away. Unread conversations from people come first, with the rest below. | Qualified preview. `VacationCatchUp` in `native/SharedUI/VacationMode.swift` groups Inbox conversations. Sender classification is approximate. |
+
+“Explore Vacation Mode”, “See an automatic reply”, “Peek at Work”, “See what you missed”,
+“Close suitcase” and “Close postcard” operate only on the illustration.
+The Menton postcard, return date, automatic reply and work messages are
+fictional examples. The five WebPs come from `docs/mockups/vacation-mode/art/`
+in bnfy/blanc-mail. The sample correspondents and subjects come from
+`docs/mockups/vacation-mode/trip.js`. No account or mail service is contacted.
+
+> Menton, Côte d’Azur · Back Jan 6
+>
+> Automatic reply · Thanks for writing! I’m away from the studio until January 6. I’ll get back to you when I return. · Mira
+>
+> Priya Shah · January print run · Would 500 copies work for the first edition? We can keep the existing paper stock if we confirm this week.
+>
+> While you were away · From people · Priya Shah · January print run · Jenny Park · A new studio in Lisbon · Everything else · Paperline · Order confirmation

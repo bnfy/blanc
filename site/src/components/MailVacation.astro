@@ -1,0 +1,274 @@
+---
+import { hairline, HAIRLINE_VIEWBOX } from '../data/hairline-icons.mjs';
+
+const stages = [
+  {
+    id: 'pack', label: 'Before you go', icon: 'mail', action: 'See an automatic reply',
+    text: 'Choose accounts or a whole Space. Set one schedule for Mac and iPhone, with optional automatic replies for Gmail and Blancmail.',
+  },
+  {
+    id: 'away', label: 'While away', icon: 'eye', action: 'Peek at Work',
+    text: 'Work mail stays hidden, with no alerts or badges. You can peek on one device. The suitcase closes when you leave the app.',
+  },
+  {
+    id: 'home', label: 'Back home', icon: 'mails', action: 'See what you missed',
+    text: 'Before your inbox opens, see what arrived while you were away. Unread conversations from people come first, with the rest below.',
+  },
+] as const;
+---
+<section id="vacation-mode" aria-labelledby="vacation-title">
+  <div class="intro">
+    <span class="mail-kicker">Feature preview · Mac and iPhone</span>
+    <h2 id="vacation-title">Vacation Mode</h2>
+    <p>Put work mail away and keep your boarding pass within reach.</p>
+  </div>
+  <div class="trip">
+    <fieldset>
+      <legend class="sr-only">Explore Vacation Mode</legend>
+      {stages.map(({ id, label }) => (
+        <label>
+          <input class="sr-only" type="radio" name="vacation-stage" value={id} checked={id === 'away'} aria-describedby={`trip-${id}`} />
+          <span>{label}</span>
+        </label>
+      ))}
+    </fieldset>
+    <div class="steps">
+      {stages.map(({ id, icon, text, action }) => (
+        <div class:list={['step', id]}>
+          <p id={`trip-${id}`}>{text}</p>
+          <button type="button" hidden aria-expanded="false" aria-controls="vacation-example">
+            <svg viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
+            <span>{action}</span>
+            <span>{id === 'away' ? 'Close suitcase' : 'Close postcard'}</span>
+          </button>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="postcard" aria-hidden="true">
+      <img src="/mail/vacation/menton.webp" alt="" width="1420" height="632" loading="lazy" />
+      <span>Menton, Côte d’Azur</span>
+    </div>
+    <div class="luggage">
+      <img class="pack" src="/mail/vacation/pack.webp" width="720" height="607" alt="An open suitcase with letters inside." loading="lazy" />
+      <div class="away" role="img" aria-label="A closed suitcase tagged for a January 6 return.">
+        <img src="/mail/vacation/case.webp" width="900" height="547" alt="" loading="lazy" />
+        <img class="swallow" src="/mail/postage/swallow-small.webp" width="380" height="475" alt="" loading="lazy" />
+        <img class="lighthouse" src="/mail/postage/lighthouse-small.webp" width="380" height="475" alt="" loading="lazy" />
+        <img class="ink" src="/mail/postage/postmark-small.webp" width="380" height="190" alt="" loading="lazy" />
+        <div class="tag">
+          <img src="/mail/vacation/tag.webp" width="530" height="254" alt="" loading="lazy" />
+          <span>Back<b>Jan 6</b></span>
+        </div>
+      </div>
+      <img class="home" src="/mail/vacation/return.webp" width="750" height="631" alt="A bundle of mail waiting in the open suitcase." loading="lazy" />
+    </div>
+    <div id="vacation-example" aria-live="polite" aria-atomic="true">
+      <div class="letter" hidden>
+        <div class="post" aria-hidden="true">
+          <img src="/mail/postage/poppy-small.webp" width="380" height="475" alt="" loading="lazy" />
+          <img class="ink" src="/mail/postage/postmark-small.webp" width="380" height="190" alt="" loading="lazy" />
+        </div>
+        <div class="pack">
+          <strong>Automatic reply</strong>
+          <p>Thanks for writing! I’m away from the studio until January 6. I’ll get back to you when I return.</p>
+          <p>Mira</p>
+        </div>
+        <div class="away">
+          <strong>Priya Shah</strong>
+          <b>January print run</b>
+          <p>Would 500 copies work for the first edition? We can keep the existing paper stock if we confirm this week.</p>
+        </div>
+        <div class="home">
+          <strong>While you were away</strong>
+          <b>From people</b>
+          <p>Priya Shah · January print run</p>
+          <p>Jenny Park · A new studio in Lisbon</p>
+          <b>Everything else</b>
+          <p>Paperline · Order confirmation</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const trip = document.querySelector<HTMLElement>('#vacation-mode')!;
+  const letter = trip.querySelector<HTMLElement>('.letter')!;
+  const buttons = trip.querySelectorAll<HTMLButtonElement>('button');
+
+  function closeExample() {
+    letter.hidden = true;
+    buttons.forEach(button => button.setAttribute('aria-expanded', 'false'));
+  }
+  buttons.forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      letter.hidden = !letter.hidden;
+      button.setAttribute('aria-expanded', String(!letter.hidden));
+      if (!letter.hidden) letter.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
+  });
+  trip.addEventListener('change', closeExample);
+  trip.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeExample();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) closeExample();
+  });
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) closeExample();
+  }).observe(trip);
+</script>
+
+<style>
+  #vacation-mode {
+    position:relative;isolation:isolate;
+    display:grid;grid-template-columns:41% 54%;column-gap:5%;
+    grid-template-areas:"intro art" "trip art";
+    margin-block:var(--section-space) 0;
+    padding-block:clamp(4rem,6vw,7.5rem);
+  }
+  #vacation-mode::before {
+    content:"";position:absolute;z-index:-1;inset:0 auto 0 50%;
+    width:100vw;transform:translateX(-50%);
+    background:var(--champagne-canvas) url('/mail/postage/paper.webp') center / cover;
+    --pitch:clamp(14px,1.35vw,24px);
+    --hole:transparent calc(var(--pitch) * .3 - .5px),black calc(var(--pitch) * .3 + .5px);
+    mask:radial-gradient(circle at 50% 0,var(--hole)) center top / var(--pitch) 100% repeat-x,
+      radial-gradient(circle at 50% 100%,var(--hole)) center bottom / var(--pitch) 100% repeat-x;
+    mask-composite:intersect;
+  }
+  .intro { grid-area:intro;align-self:end }
+  .intro .mail-kicker { margin-bottom:.85rem }
+  #vacation-title { font-size:clamp(2.4rem,4.68vw,4.65rem) }
+  .intro p {
+    margin-top:1.15rem;font-size:clamp(1.2rem,1.65vw,1.7rem);
+    line-height:1.35;max-width:33ch;text-wrap:balance;
+  }
+  .trip { grid-area:trip;align-self:start;margin-top:clamp(1.6rem,2.5vw,2.75rem) }
+  fieldset {
+    display:flex;flex-wrap:wrap;width:fit-content;
+    padding:0;margin:0;border:0;min-width:0;
+    gap:.25rem clamp(1.2rem,2.1vw,2.5rem);
+    border-bottom:1px solid var(--mail-line-strong);
+  }
+  label span {
+    display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:44px;
+    color:var(--mail-muted);font-size:clamp(.95rem,1.2vw,1.25rem);font-weight:650;
+    border-bottom:2px solid transparent;margin-bottom:-1px;
+  }
+  input:checked + span { color:var(--mail-ink);border-color:currentColor }
+  input:focus-visible + span,button:focus-visible { outline:2px solid var(--mail-ink);outline-offset:4px }
+  .steps { display:grid;margin-top:1.25rem }
+  .step { grid-area:1/1;max-width:43ch;display:flex;flex-direction:column;align-items:start;gap:1.4rem }
+  .step p { color:var(--mail-text);text-wrap:balance }
+  button:not([hidden]) {
+    display:flex;align-items:center;justify-content:center;gap:.55em;
+    border:0;border-radius:999px;padding:.8em 1.35em;min-height:46px;
+    background:var(--mail-ink);color:var(--mail-paper);cursor:pointer;
+    font:inherit;font-size:clamp(1rem,1.15vw,1.22rem);font-weight:650;line-height:1.35;
+  }
+  button svg { width:1.3em;height:1.3em;fill:currentColor }
+  button[aria-expanded=true] span:first-of-type,
+  button[aria-expanded=false] span:last-of-type { display:none }
+  @media(hover:hover) {
+    label:hover span { color:var(--mail-ink) }
+    button:hover { background:var(--mail-text) }
+  }
+
+  /* The native radio group switches the illustration and description even
+     without scripting. Keep the three descriptions in the same grid cell. */
+  #vacation-mode:not(:has([value=pack]:checked)) .pack,
+  #vacation-mode:not(:has([value=away]:checked)) .away,
+  #vacation-mode:not(:has([value=home]:checked)) .home { visibility:hidden;animation:none }
+  .scene {
+    grid-area:art;position:relative;align-self:center;
+    container-type:inline-size;aspect-ratio:1.3;
+  }
+  .scene img { display:block;width:100%;height:auto }
+  .postcard,.letter {
+    position:absolute;box-sizing:border-box;
+    background:var(--mail-ivory) url('/mail/postage/paper.webp') center / cover;
+    box-shadow:0 .25cqw .5cqw #5f341835,0 1.5cqw 2.2cqw #79431838;
+  }
+  .postcard {
+    width:91%;top:6%;left:2%;padding:1.9%;
+    transform:rotate(-7deg);
+  }
+  .postcard img { aspect-ratio:1.78;object-fit:cover;object-position:35% 50% }
+  .postcard span {
+    display:block;margin:1cqw 0 0 1cqw;font:italic 3.25cqw/1.25 Baskerville,Georgia,serif;
+  }
+  .luggage {
+    position:absolute;bottom:1%;width:60%;right:9%;
+    transform:rotate(5deg);
+  }
+  .luggage > img,.luggage .away > img:first-child {
+    filter:drop-shadow(0 .45cqw .25cqw #3b200e33) drop-shadow(0 2cqw 1.7cqw #5b341f4d);
+  }
+  .luggage > * { position:absolute;bottom:0;right:0;width:100% }
+  .luggage > img { width:90% }
+  .luggage .swallow,.luggage .lighthouse,.ink,.tag { position:absolute }
+  .luggage .swallow { width:21%;left:26%;top:34%;transform:rotate(-12deg) }
+  .luggage .lighthouse { width:20%;left:51%;top:44%;transform:rotate(11deg) }
+  .ink { mix-blend-mode:multiply;opacity:.8 }
+  .luggage .ink { width:44%;top:52%;left:16%;transform:rotate(-5deg) }
+  .tag {
+    width:55%;left:59%;top:-5%;transform:rotate(23deg);transform-origin:2% 50%;
+  }
+  .tag img { filter:drop-shadow(.3cqw .6cqw .4cqw #24170755) }
+  .tag span {
+    position:absolute;inset:0 0 0 22%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-transform:uppercase;
+    font:700 2.4cqw/1.2 ui-monospace,monospace;letter-spacing:.18em;
+  }
+  .tag b { font-size:4.2cqw;letter-spacing:.03em }
+
+  /* A sample on the reverse, large enough to read on a phone. */
+  .letter:not([hidden]) {
+    display:grid;inset:5% 2%;padding:6% 7%;align-items:center;
+    transform:rotate(-2deg);font-size:clamp(.875rem,3.9cqw,1.6rem);line-height:1.35;
+  }
+  .letter > div:not(.post) { grid-area:1/1 }
+  .letter strong { font-size:5.2cqw;font-weight:800 }
+  .letter b { display:block;margin-top:2.8cqw;color:var(--mail-gold) }
+  .letter p { margin-top:1.4cqw }
+  .letter .pack p,.letter .away p { max-width:33ch;margin-top:2.5cqw }
+  .post { position:absolute;right:5%;top:6%;width:13%;transform:rotate(6deg) }
+  .post .ink { width:200%;max-width:none;top:25%;right:30% }
+  .scene:has(.letter:not([hidden])) :is(.postcard,.luggage) { visibility:hidden;opacity:0 }
+  @media(prefers-reduced-motion:no-preference) {
+    .luggage > *,.step { animation:unpack .45s var(--mail-arrive) }
+    .letter:not([hidden]) { animation:turn .42s var(--mail-arrive) }
+    @keyframes turn { from { opacity:0;transform:perspective(60rem) rotateY(-36deg) rotate(-7deg) } }
+    #vacation-mode:has([value=away]:checked) .tag { animation:swing .65s ease-out }
+    @keyframes unpack { from { opacity:0;translate:0 .85rem } }
+    @keyframes swing { from { transform:rotate(0) } 55% { transform:rotate(30deg) } }
+  }
+  @media(max-width:900px) {
+    #vacation-mode {
+      grid-template-columns:100%;grid-template-areas:"intro" "art" "trip";
+      text-align:center;padding-block:clamp(2rem,10vw,3.3rem);
+    }
+    #vacation-title { font-size:clamp(2.15rem,10.9vw,4.3rem) }
+    .intro p { font-size:clamp(1.05rem,4.75vw,1.45rem);margin:1rem auto 0 }
+    .scene { width:min(100%,33rem);margin:1.45rem auto 0;text-align:left }
+    .trip { margin-top:1.45rem }
+    fieldset,.step { margin-inline:auto }
+    .step { align-items:center;gap:1.1rem }
+    .steps { margin-top:1rem }
+  }
+  @media(max-width:365px) {
+    .letter:not([hidden]) { inset:1% 0;padding:4% }
+    .letter strong { font-size:1.17em }
+    .letter p { margin-top:.18em }
+    .post { width:11% }
+  }
+  @media(max-width:390px) {
+    fieldset { column-gap:3.5vw }
+    label span { font-size:.9rem }
+  }
+</style>

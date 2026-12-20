@@ -76,11 +76,15 @@ struct PaletteSheet: View {
             case .panel where islandAtTop:
                 actionsRow
                 addressRow
-                divider
-                panelList
+                if showsPanelList {
+                    divider
+                    panelList
+                }
             case .panel:
-                panelList
-                divider
+                if showsPanelList {
+                    panelList
+                    divider
+                }
                 addressRow
                 actionsRow
             }
@@ -126,6 +130,9 @@ struct PaletteSheet: View {
                 .onChange(of: suggestions) { keyRow = nil }
         }
     }
+
+    /// An address with no matching tabs or history needs just the field.
+    private var showsPanelList: Bool { mode != .switcher || !switcherRowItems.isEmpty }
 
     /// The list at its rows' height (the panel's own cap still applies), easing
     /// to a new height as the results change.
@@ -194,9 +201,13 @@ struct PaletteSheet: View {
                 .frame(minWidth: showsUrlPill ? 6 : 24, maxWidth: .infinity)
                 .accessibilityIdentifier("island.address")
             if !input.isEmpty {
-                Button { input = "" } label: {
+                Button {
+                    manager.clearPaletteInput()
+                    inputFocused = true
+                } label: {
                     Image(icon: "xmark.circle.fill").foregroundStyle(style.secondary)
                         .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(SyncCopy.text("ios.palette.clear"))
             }
@@ -219,12 +230,11 @@ struct PaletteSheet: View {
         .simultaneousGesture(panelDrag, isEnabled: placement == .panel)
     }
 
-    /// The search row starts with the page's address while nothing's typed.
-    private var showsUrlPill: Bool { input.isEmpty && currentAddress != nil }
+    private var showsUrlPill: Bool { pillAddress != nil }
 
-    /// The current page's whole address, for a web page.
-    private var currentAddress: String? {
-        guard let url = manager.activeTab?.currentURL,
+    /// Keep the initial address out of the way after an explicit Clear.
+    private var pillAddress: String? {
+        guard input.isEmpty, !manager.paletteAddressCleared, let url = manager.activeTab?.currentURL,
               ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return nil }
         return url.absoluteString
     }
@@ -235,7 +245,7 @@ struct PaletteSheet: View {
     /// search sets it aside. It replaced the row above the tabs and then the
     /// copy button.
     @ViewBuilder private var urlPill: some View {
-        if input.isEmpty, let tab = manager.activeTab, let address = currentAddress {
+        if let tab = manager.activeTab, let address = pillAddress {
             Button {
                 input = address
                 inputFocused = true
@@ -746,10 +756,6 @@ struct PaletteSheet: View {
     private var switcherList: some View {
         let rows = switcherRowItems
         return List {
-            if rows.isEmpty {
-                Text(SyncCopy.text("ios.palette.noMatches"))
-                    .foregroundStyle(style.secondary)
-            }
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
                 switcherRow(item)
                     .overlay { keyHighlight(index).allowsHitTesting(false) }

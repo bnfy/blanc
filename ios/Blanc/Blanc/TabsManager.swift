@@ -12,8 +12,23 @@ final class TabsManager {
     private(set) var splits: [TabSplit] = []
     var startAppearance: StartAppearanceStore { services.startAppearance }
     var isPalettePresented = false {
-        didSet { if !isPalettePresented { paletteDraft = "" } }
+        didSet {
+            if !isPalettePresented {
+                paletteDraft = ""
+                paletteAddressCleared = false
+            }
+        }
     }
+
+    /// Clear leaves the whole field available until this palette closes,
+    /// including when rotation swaps the panel for a sheet.
+    private(set) var paletteAddressCleared = false
+
+    func clearPaletteInput() {
+        paletteAddressCleared = true
+        paletteDraft = ""
+    }
+
     /// The palette's text. It lives here rather than in the palette's view so
     /// folding or unfolding, which swaps the sheet and the panel, keeps it
     /// (Duo-1); every close clears it.
@@ -678,13 +693,42 @@ final class TabsManager {
     /// Private tabs' Request Mobile Website choices, gone when the app quits.
     @ObservationIgnored private var privateMobileSites: [String: Bool] = [:]
 
+    /// Only a verified app may take the redirect. A normal open could send
+    /// the link straight back to Blanc as the default browser.
+    @ObservationIgnored var openUniversalLink: (URL, @escaping (Bool) -> Void) -> Void = { url, completion in
+        UIApplication.shared.open(url, options: [.universalLinksOnly: true], completionHandler: completion)
+    }
+
     /// A link from another app (`IncomingLinks`): a new ordinary tab, never
     /// private, made current over whatever sheet was open.
-    func openIncomingLink(_ url: URL) {
+    func openIncomingLink(_ url: URL, allowAppRedirect: Bool = true) {
         isPalettePresented = false
         settingsDestination = nil
+        let previous = activeTabId
         createTab(url: url, isPrivate: false)
         incomingLinkCount += 1
+        guard allowAppRedirect, let tab = activeTab else { return }
+        // The same host may have a web-only redirect and an app-owned
+        // product page. Only skip destinations iOS has already seen.
+        var attemptedURLs = Set<URL>()
+        tab.navigationDelegate.onIncomingRedirect = { [weak self, weak tab] destination, decide in
+            guard let self, let tab, self.activeTab === tab, self.services.frontWindow === self,
+                  UIApplication.shared.applicationState != .background,
+                  attemptedURLs.insert(destination).inserted
+            else { return decide(false) }
+            self.openUniversalLink(destination) { [weak self, weak tab] opened in
+                defer { decide(opened) }
+                guard opened, let self, let tab, tab.navigationDelegate.onIncomingRedirect != nil,
+                      self.tabs.contains(where: { $0 === tab }) else { return }
+                // Discard only the untouched tab, without recording a close.
+                tab.navigationDelegate.onIncomingRedirect = nil
+                if self.activeTab === tab, let previous, self.tabs.contains(where: { $0.id == previous }) {
+                    self.activeTabId = previous
+                }
+                if let view = tab.existingWebView { self.contentBlocker.cancelPending(for: view) }
+                _ = self.detachTab(tab.id)
+            }
+        }
     }
 
     /// Only an ordinary web page can be sent to another device (desktop's

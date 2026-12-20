@@ -5,7 +5,10 @@ import UIKit
 final class TabNavigationDelegate: NSObject, WKNavigationDelegate {
     weak var tab: TabModel?
     var onSettingsNavigation: ((URL) -> Bool)?
-    private var lastRequested: URL?
+    private var lastRequested: URL? {
+        // A new request (typed address, retry, wake) ends the incoming load.
+        didSet { onIncomingRedirect = nil }
+    }
     var onTitleChange: (() -> Void)?
     var onURLChange: ((URL) -> Void)?
     /// Every committed main-frame navigation, even to the address already
@@ -39,6 +42,8 @@ final class TabNavigationDelegate: NSObject, WKNavigationDelegate {
 
     /// A link the person tapped that belongs to another app (`AppLinks`).
     var onAppLink: ((URL) -> Void)?
+    /// Only on the initial load of a link handed to the default browser.
+    var onIncomingRedirect: ((URL, @escaping (Bool) -> Void) -> Void)?
     /// A navigation that turned into a download (`PageDownloads`). Left
     /// unset, WebKit cancels the download.
     var onDownload: ((WKDownload) -> Void)?
@@ -102,6 +107,7 @@ final class TabNavigationDelegate: NSObject, WKNavigationDelegate {
     /// Test seam: what a committed main-frame navigation reports. A commit
     /// other than the wake's means the wake was left behind.
     func committed(_ navigation: WKNavigation?, url: URL?, title: String) {
+        onIncomingRedirect = nil
         if isRestoringHistory {
             isRestoringHistory = false
             return
@@ -150,6 +156,7 @@ final class TabNavigationDelegate: NSObject, WKNavigationDelegate {
     /// A tab that has a page keeps it, and the window says what went wrong.
     func failedBeforeCommit(_ error: Error, showing shown: URL? = nil) {
         guard let tab else { return }
+        onIncomingRedirect = nil
         guard let failure = LoadFailure.from(error, requested: lastRequested) else {
             tab.hasCommitted = true
             return
@@ -199,7 +206,31 @@ final class TabNavigationDelegate: NSObject, WKNavigationDelegate {
             // WebKit's own default otherwise: desktop sites on an iPad.
             if wantsMobileSite?(url) == true { preferences.preferredContentMode = .mobile }
         }
-        decisionHandler(.allow, preferences)
+        if navigationAction.targetFrame?.isMainFrame == true {
+            decideIncomingRedirect(navigationAction.request, type: navigationAction.navigationType) {
+                decisionHandler($0, preferences)
+            }
+        } else {
+            decisionHandler(.allow, preferences)
+        }
+    }
+
+    /// A wrapper (e.g. Elfster) can redirect through HTTP before reaching
+    /// the store's HTTPS product link. Keep WebKit's request intact unless
+    /// iOS accepts that destination. Never bounce the original URL back.
+    func decideIncomingRedirect(_ request: URLRequest, type: WKNavigationType,
+                                decide: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let handoff = onIncomingRedirect else { return decide(.allow) }
+        guard type == .other, request.httpMethod == "GET" else {
+            onIncomingRedirect = nil
+            return decide(.allow)
+        }
+        guard let url = request.url, url.scheme?.lowercased() == "https",
+              let host = url.host?.lowercased(), !host.isEmpty, host != lastRequested?.host?.lowercased(),
+              url.user == nil, url.password == nil, url.port == nil || url.port == 443 else {
+            return decide(.allow)
+        }
+        handoff(url) { opened in decide(opened ? .cancel : .allow) }
     }
 
     func webView(_ webView: WKWebView,

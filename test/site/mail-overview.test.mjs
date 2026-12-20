@@ -39,7 +39,7 @@ const snapshot = async (page, name, fullPage = false) => {
 };
 
 test('postage frames the headline, with the device action first and no overflow', async () => {
-  for (const [width, height] of [[1536,1024],[390,844],[320,640],[360,720],[375,667],[430,932],[520,880],[700,990],[701,800],[768,1024],[951,779],[1440,900],[1920,1080]]) {
+  for (const [width, height] of [[1536,1024],[390,844],[320,640],[360,720],[375,667],[430,932],[520,880],[700,990],[701,800],[768,1024],[901,720],[951,779],[1366,768],[1440,900],[1920,1080]]) {
     const { page, context, pageErrors } = await openPage('/mail', width, {viewport:{ width, height }});
     try {
       const hero = page.locator('.mail-hero');
@@ -52,14 +52,20 @@ test('postage frames the headline, with the device action first and no overflow'
       assert.equal(await hero.locator('.stamp img').evaluateAll(images => images.every(i => i.naturalWidth > 0)), true);
       assert.equal(await hero.locator('.mail-phone-link').getAttribute('href'), iphoneBeta.joinUrl);
       const downloads = page.locator('a[href="' + macRelease.downloadUrl + '"]');
-      assert.equal(await downloads.count(), 4);
-      assert.deepEqual((await downloads.allTextContents()).map(text => text.trim()), Array(4).fill('Download Mac beta'));
+      assert.equal(await downloads.count(), 3);
+      assert.deepEqual((await downloads.allTextContents()).map(text => text.trim()), Array(3).fill('Download Mac beta'));
       assert.match(await page.locator('#mac small').innerText(), /Mac beta/);
       if (width > 700) assert.match(await hero.locator('.mail-access small').innerText(), /Mac beta free for 14 days/);
       assert.match(await page.locator('#pricing').innerText(), /Mac beta free for 14 days/);
+      if (width > 900) {
+        const note = await hero.locator('.mail-access small').boundingBox();
+        assert.ok(note.y + note.height <= height, width + 'px: the trial terms fit in the first viewport');
+      }
       const primary = width <= 700 ? '.mail-phone-link' : '.mail-mac-link';
       assert.equal(await hero.locator(primary).evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(35, 28, 17)');
-      assert.ok(await page.locator('.mail-bar '+primary).isVisible());
+      const signIn = page.locator('.mail-bar .mail-sign-in');
+      assert.ok(await signIn.isVisible());
+      assert.equal(await signIn.getAttribute('href'), 'https://mail.inbox.day/');
       assert.equal(await hero.locator('h1').evaluate(el => Math.round(el.clientHeight/parseFloat(getComputedStyle(el).lineHeight))), 2, width+'px');
     } finally { await context.close(); }
   }
@@ -161,6 +167,47 @@ test('the tour selects each real device capture and links to the gated reservati
     await page.locator('#everything summary').press('Enter');
     assert.equal(await page.locator('#everything li:visible').count(),20);
     assert.equal(await page.locator('.mail-compare-links a').count(),4);
+  } finally { await context.close(); }
+});
+
+test('Vacation Mode previews a reply, a local peek and the return in place', async () => {
+  for (const width of [320, 390, 1440]) {
+    const { page, context, pageErrors } = await openPage('/mail#vacation-mode', width);
+    try {
+      const trip = page.locator('#vacation-mode');
+      const example = trip.locator('#vacation-example');
+      const away = trip.getByRole('radio', { name: 'While away' });
+      assert.ok(await away.isChecked());
+      assert.equal(await trip.getByRole('heading').innerText(), 'Vacation Mode');
+      assert.ok(await trip.getByText('Jan 6').isVisible());
+      assert.ok(await fitsWidth(page));
+      await snapshot(page, 'vacation-' + width);
+      await trip.getByRole('button', { name: 'Peek at Work' }).press('Enter');
+      assert.ok(await example.getByText('January print run', { exact: true }).isVisible());
+      await page.keyboard.press('Escape');
+      assert.ok(await example.getByText('January print run', { exact: true }).isHidden());
+      await away.press('ArrowLeft');
+      await trip.getByRole('button', { name: 'See an automatic reply' }).click();
+      assert.ok(await example.getByText(/until January 6/).isVisible());
+      await trip.getByText('Back home').click();
+      assert.ok(await example.getByText(/until January 6/).isHidden());
+      await trip.getByRole('button', { name: 'See what you missed' }).click();
+      assert.deepEqual(await example.locator('b:visible').allTextContents(), ['From people', 'Everything else']);
+      assert.equal(await trip.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+      await trip.getByRole('button', { name: 'Close postcard' }).click();
+      assert.ok(await trip.getByRole('img', { name: /bundle of mail/ }).isVisible());
+      assert.deepEqual(pageErrors, []);
+    } finally { await context.close(); }
+  }
+});
+
+test('Vacation Mode still changes scenes without scripting', async () => {
+  const { page, context } = await openPage('/mail#vacation-mode', 390, { javaScriptEnabled: false });
+  try {
+    const trip = page.locator('#vacation-mode');
+    await trip.getByText('Before you go').click();
+    assert.ok(await trip.getByText(/Choose accounts or a whole Space/).isVisible());
+    assert.equal(await trip.getByRole('button').count(), 0);
   } finally { await context.close(); }
 });
 

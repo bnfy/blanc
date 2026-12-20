@@ -75,6 +75,13 @@ const stamps = ['swallow', 'lighthouse', 'poppy', 'pear'];
     top:77.8%;left:78.7%;width:20.5%;transform-origin:top left;
     --angle:-12deg;--drift:-27%;--rise:-22%;--turn:14deg;
   }
+  /* Size the prints with the paper, even after the hero reaches its height cap. */
+  @media(min-width:901px){
+    .swallow{right:82%;top:max(5rem,11%);width:46cqh}
+    .lighthouse{left:83%;top:max(5rem,11%);width:45cqh}
+    .poppy{width:29cqh}
+    .pear{width:30cqh}
+  }
   @media(min-width:701px) and (max-width:850px){
     .swallow{right:83%;top:12%;width:30%}
     .lighthouse{left:84%;top:12%;width:30%}

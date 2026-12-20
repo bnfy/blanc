@@ -58,7 +58,8 @@ test('/mail retires the gold envelope and the dark stage', () => {
 });
 
 test('every sentence /mail shows is in the redesign ledger or an earlier Mail ledger', () => {
-  const page = read('site/src/pages/mail.astro');
+  const page = ['site/src/pages/mail.astro', 'site/src/components/MailVacation.astro']
+    .map(read).join('\n');
   const ledger = [
     'docs/website-mail-redesign-2026-12-04.md', 'docs/website-mail-claims-2026-11-12.md',
     'docs/website-mail-claims-2026-11-17.md', 'docs/website-mail-offers-2026-11-20.md',
@@ -68,7 +69,7 @@ test('every sentence /mail shows is in the redesign ledger or an earlier Mail le
     // 2026 (decision 8), so their sentences are compared with the name as one word.
     .replaceAll('Blanc Mail', 'Blancmail');
   // Strings in the page's data: chapter and detail wording.
-  const data = [...page.matchAll(/(?:eyebrow|title|text|note): '([^']+)'/g), ...page.matchAll(/\['([^']+)', '([^']+)'\]/g)]
+  const data = [...page.matchAll(/(?:eyebrow|title|text|note|action): '([^']+)'/g), ...page.matchAll(/\['([^']+)', '([^']+)'\]/g)]
     .flatMap((match) => match.slice(1)).filter((value) => / /.test(value));
   // Text written straight into the markup, between tags.
   const markup = [...page.replace(/^---[\s\S]*?---/, '').matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)</g)]

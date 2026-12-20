@@ -1,4 +1,5 @@
 ---
+import { webmail } from '../data/mail-webmail.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MailBar from '../components/MailBar.astro';
 import MailShot from '../components/MailShot.astro';
@@ -8,6 +9,7 @@ import reservations from '../data/mail-reservations.json';
 import iphoneBeta from '../data/mail-iphone-beta.json';
 import macRelease from '../data/mail-mac-release.json';
 import compareData from '../data/mail-compare.json';
+import MailVacation from '../components/MailVacation.astro';
 import MailPostage from '../components/MailPostage.astro';
 import MailSignoff from '../components/MailSignoff.astro';
 import MailAccess from '../components/MailAccess.astro';
@@ -95,12 +97,13 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
             {id === 'address' && <>
               <p class="mail-fine">Mail between Blanc addresses is end-to-end encrypted. Messages sent from an alias use standard email.</p>
               {reservationsOpen && <a href="/mail/reserve">Reserve your address</a>}
-              <small><a href="https://inbox.day">Open webmail at inbox.day</a></small>
+              <small><a href={webmail}>Open webmail at mail.inbox.day</a></small>
             </>}
           </div>
           <div class="mail-tour-photo"><MailShot shots={[shot]} /></div>
         </article>
       ))}
+      <MailVacation />
       <details class="mail-index" id="everything">
         <summary>Everything in Blancmail</summary>
         <ul>
