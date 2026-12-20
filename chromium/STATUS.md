@@ -33,9 +33,13 @@ hardware stays pending.
   move. Reduce motion still turns the swell off by itself. The words are fork
   strings in all six languages (`settings.islandApproachSwell.*`). Like Tab
   icons, it isn't carried by profile import or Sync, since shipping has the
-  swell but no setting for it. `tests/native-island-swell.mjs` now covers off,
-  on, a live change, a second window and a relaunch; **it has not been run on a
-  build yet**. The 141 incremental desktop patches cover 444 text paths in 1188
+  swell but no setting for it. Checked on the Mac Studio, Liquid Glass on,
+  candidate `macos-9e1212a411970ef7`: `tests/native-island-swell.mjs` (12
+  checks; off, on, a live change with no pointer move, a second window and a
+  relaunch are new) and `tests/native-island-hover.mjs` (4) pass, and in Light
+  and Dark the pill's box grows 2% with the switch on and doesn't change with it
+  off. With it off, a click, hover-open and both Auto-hide styles still work.
+  Not run on Windows or Linux. The 141 incremental desktop patches cover 444 text paths in 1188
   hunks (477 paths in 1377 hunks with the foundation baseline).
 - **2026-12-20 — A ping that arrives mid-save no longer stops a suite.** The
   Windows night `20261220-0400` (build 964) failed with 348 cases passed and
