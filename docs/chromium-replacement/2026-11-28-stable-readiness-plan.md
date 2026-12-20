@@ -120,8 +120,9 @@ December 16, 2026, once a Mac night passed with the Liquid Glass fixes
   - The betas keep the Settings command only. On Windows and Linux they
     don't show it, because the import hasn't run on a real install there.
 - **Not built:**
-  - the replacement update channel on each platform (G4, target
-    December 31). The Windows beta installer and updater do carry the
+  - the replacement update channel on Windows and Linux (G4, target
+    December 31). The Mac's code is in since December 18 (patch 0147), not
+    yet compiled or run in an app. The Windows beta installer and updater do carry the
     Champagne artwork since December 11;
   - the Electron bridge release (G4, January 9).
 - **Rebrand (G9), in progress on `chromium/next`.**
@@ -337,7 +338,7 @@ keep Electron Blanc.
 | Step | Owner | Target |
 | --- | --- | --- |
 | Decide the replacement's version number and channel, and confirm it takes Electron's identity (`me.bnfy.bowser`, the Windows publisher, the Linux desktop entry) | Owner | Decided Nov 29 (below) |
-| The replacement update channel on each platform: Sparkle (Mac), the fork's Windows updater, AppImage replacement (Linux), with staged rollout and a withdrawal flag | Claude | Dec 31 |
+| The replacement update channel on each platform: Sparkle (Mac), the fork's Windows updater, AppImage replacement (Linux), with staged rollout and a withdrawal flag. The Mac's code and feed tool are in (December 18, `docs/superpowers/specs/2026-12-18-mac-stable-update-channel-design.md`); a `BlancRelease` build has to prove them | Claude | Dec 31 |
 | The Electron bridge release: a normal Electron release that installs the fork through `electron-updater` | Claude | Jan 9 |
 | Cutover and rollback rehearsal on each platform, Electron → fork → rollback → fork, showing every identity outcome in §8.1 and Electron's data folder byte-identical before and after | Claude, owner on the Mac and Windows machines | Jan 15 |
 
@@ -365,6 +366,8 @@ keep Electron Blanc.
 | Step | Owner | Target |
 | --- | --- | --- |
 | The automatic import on the replacement's first launch | Claude | Dec 19 |
+| Everything in a 1.x profile moves by itself (owner, December 18). The owner chose to close every gap, website sign-ins and the downloads list included (December 18, reversing O3 and P2). **Passes 40 of 40 import checks in a Mac test build (December 18)**; Windows, Linux, a release build and real data are still to come: `2026-12-18-profile-move-gaps.md` | Claude | Jan 9 |
+| Passkeys made in 1.x on the Mac still work in 2.0, on an owner-signed release build | Owner, with Claude driving | Jan 9 |
 | Fixture profiles from v1.40 to the current release, imported on Mac, Windows and Linux | Claude | Jan 9 |
 | The owner's real profile on the replacement build, after a backup, with the real Keychain prompt and Sync | Owner | Jan 15 |
 

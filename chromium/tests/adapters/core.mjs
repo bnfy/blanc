@@ -127,7 +127,7 @@ export const core={
  // Shipping's openPanel (showOverlay('panel')): the command bar expanded at
  // the pill with the page's address in the field, the host's show(); not the
  // new-tab panel, whose field starts empty.
- openPanel:async w=>{w.app.releasePages();await w.hostEval('window.BlancPrototypeHost.api.openIsland()');
+ openPanel:async w=>{await w.app.releasePages();await w.hostEval('window.BlancPrototypeHost.api.openIsland()');
   await w.hostEval(`new Promise(r=>{const end=Date.now()+2000;(function check(){
    if(document.getElementById('overlay').hidden||innerHeight>68||Date.now()>end)return r(true);
    requestAnimationFrame(check);})();})`);},
@@ -147,6 +147,10 @@ export const core={
   // The host delegate has no ActivateContents; the real tab delegate does.
   // Under native glass the Island's own window can be key while the browser
   // window isn't, and page focus and extension popups need the browser's.
+  // An open Island panel keeps the key: handing it to the page is a focus loss,
+  // which closes the panel, so a drag that fronts the window first lost it
+  // (tab-drag on the island, Mac nights from 20261216).
+  if(state.islandWindow&&state.windowActive&&['panel','palette'].includes(await core.overlayMode(w)))return true;
   if(!state.browserWindowActive){await (await tabPage(w,state.activeTabId)).bringToFront();state=await w.snapshot();}
   return state.browserWindowActive===true;
  },

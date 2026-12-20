@@ -21,6 +21,175 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-19 — An extension's own popup opens under a hidden Island again.**
+  Chromium 161 (not 160) hangs a popup whose anchor view isn't drawn from the
+  window's top trailing corner (`IsAnchorViewHidden`, `extension_popup.cc`).
+  With Auto-hide on, the Island is still on its way down when an extension calls
+  `chrome.action.openPopup` (1Password does), so both styles put the popup there.
+  Patch 0081 now keeps the Extensions button as the anchor in Island windows, as
+  before 161. `tests/native-extension-open-popup.mjs` waits until the hidden
+  Island's button is gone: it used to open the popup while a floating Island was
+  still sliding out, which hid the fault in that style. On the Mac Studio the old
+  build failed 3 of 3 in each style; `macos-9c5ebc7fba1e3dbd` passed 5 of 5, the
+  popup settling at the same height as with Auto-hide off. The
+  Auto-hide, Island, tab-drag and extension cases (101) passed with no retry;
+  `native-extensions-dialog` and `native-extensions-icon-dim` couldn't run over
+  SSH (window capture). The same code is in the Windows and Linux builds; not run
+  there yet, nor with a real 1Password account. The 140 incremental desktop patches cover 444 text paths in
+  1185 hunks (477 paths in 1374 hunks with the foundation baseline).
+- **2026-12-19 — The suite's flaky cases, test harness only.** Causes found in
+  the nights since December 12, each fixed where the harness raced the browser:
+  `releasePages` returned before the browser had dropped the DevTools session,
+  and Chromium refuses to discard an inspected page (11 of 36 first tries on a
+  hosted Windows runner, 0 of 36 with the wait), behind most quiet-tab retries;
+  `focusWindow` took the keyboard from an open glass Island panel (the
+  `tab-drag.feature` island cases since `6a6f19cb8`); clicks on the closed pill
+  now all go through `clickPill`, which waits for it to settle
+  (`ad-blocking.feature:71`, `private-tabs.feature:16`); `tabLayout` waited for
+  a stale layout (`vertical-tabs.feature:34`); a child frame that changes
+  process is looked up again (`link-routing.feature:62`); a saved Space waits to
+  be the window's own (`island-and-commands.feature:448`); Linux uses Windows'
+  pointer step for `:49`, and Windows uses Linux's polling for the 500-tab
+  import, which sat on a 60 s limit. `link-routing.feature:79`'s unclean quit is
+  Chromium's own debug-only assertion (`shortcuts_database.cc`, "database is
+  locked"), compiled out of official builds: that one line alone is recorded as
+  `debugOnlyQuitStop`, not failed. Mac: 168 runs of the affected cases and then
+  the whole suite (638 cases, `macos-2ba6acd6e050deb6`) with no retry; hosted
+  Windows (185 cases twice, then the import twice) and Linux (204 cases, arm64
+  twice and x64) on the December 19 prototypes with no retry left. Not found:
+  why `local-profiles.feature:27` hung on quit on December 12 and 16; it did not
+  recur, and a hung quit now leaves `quit-sample.txt`. A refused quiet records
+  `quietRefusal`. Open, and not from this change:
+  `native-extension-open-popup.mjs` fails on this candidate with old and new
+  harness alike (4 of 4 each): with Auto-hide on the popup opens at the
+  window's top right, not under the Island (fixed in the entry above).
+- **2026-12-19 — Escape cancels Glance's Change picker, not the Glance.** The
+  picker gets the keyboard 15-30 ms after Change is clicked, so a quick Escape
+  reached the card and closed the whole Glance; `glance.feature:7` needed a retry
+  in about 1 run in 8 for it. The card's Escape now waits for a surface that is
+  opening and goes to it (the picker, the command panel), and `adapter.js` no
+  longer answers the card's Escape as well. The scenario then passed 40 of 40 on
+  the first try. `tests/native-glance-escape.mjs` presses Escape in the gap and
+  fails on the host before. Candidate `macos-2ba6acd6e050deb6`. Not run on
+  Windows or Linux yet.
+- **2026-12-19 — A mini window opens with its Island closed** (owner). The host
+  used to open the panel the first time a mini window drew, over a link from
+  another app too. Nothing opens it now; native gives the page the keyboard, so
+  the first character typed on the Start Page opens the search with it. `show()`
+  took over the wait for the panel page to listen, for every window.
+  `tests/native-mini-island.mjs` checks it and fails on the host before. Candidate
+  `macos-5abddbc0fda1606e`. Shipping Electron Blanc still opens it. Not run on
+  Windows or Linux yet.
+- **2026-12-19 — A closed Space keeps its pinned tabs' home addresses.** The
+  Linux night `20261219-0400` failed one Arc import case on arm64 and passed it
+  on the rerun; the cause was real. The Shared Spaces pass rewrites every closed
+  Space's record about a second after it closes, with Sync on or off, and
+  `ToRecord` dropped the tab's `pinnedHomeUrl`, `title` and
+  `sharedColdNavigation`. Every public beta checked has it (Mac beta.2 and
+  beta.25, Windows 958, Linux 960). It was reproduced on the night's Mac build
+  `macos-3a48de5bd5c98f4b`; an address already erased can't be brought back. The
+  pass now keeps them, matching a tab by its identity or, with no address
+  changed, by its place. The same work found two things the 1.x importer left
+  behind, in Spaces and saved windows: the names people gave their tabs, and the
+  mark on tabs a restricted page opened. `tools/space-record.test.mjs` fails when
+  a record gains a field the pass would drop; `tests/native-space-record.mjs` and
+  `tests/native-profile-import.mjs` check both in the browser. Candidate
+  `macos-b68e9110a59a4c63`. Not run on Windows or Linux yet.
+- **2026-12-19 — The private look on Windows, Linux and Android, and disabled
+  buttons that can be seen.** Two faults, both older than the private look.
+  (1) The open panel and the Glance header drew a disabled button (Back,
+  Forward, Favorite) in the hairline color, 1.25:1 to 1.48:1 in all 24 theme
+  and mode pairs. They now use the closed Island's rule (#941), 45% of the dim
+  ink: 1.9:1 to 2.8:1, and 2.1:1 to 3.1:1 on the Mac's screen with glass on or off.
+  (2) Windows' and Linux's own minimize, maximize and close buttons took their
+  ink from the window's light or dark palette, but they sit on the Island's
+  band, which a private tab or a dark site turns dark in a light window. On
+  Windows they were black on black (1.05:1); on Linux gray (3.3:1), and under a
+  light GTK theme, which a new GNOME profile starts on, only the theme's white
+  shadow showed. Patch 0149 gives Windows and Linux the band
+  (`WindowButtonBand`) to choose their ink by and repaints when it changes;
+  GTK's images are inked again, without that shadow, only where their symbol
+  can't be read (`KeepWindowButtonReadable`), so a theme with colored buttons
+  keeps them. Now 13:1 or better.
+  Everything else of the private look holds on both: labels 4.5:1 or better,
+  the Extensions button 11:1, band and page within 2 levels.
+  `tests/native-private-look.mjs` now runs on Windows and Linux too, reads the
+  window's buttons and disabled buttons, compares each window button's shape
+  with an ordinary light window's, and runs a second time as GNOME on Linux.
+  Candidates `windows-x64-5ee94a2696398878` and `linux-x64-269326841c30a9b6`
+  (runs 50503755679 and 50503316936), against the night's `windows-x64-7613581084030170`
+  and `linux-x64-b86a1b4e0d296a0d` (50498193636, 50498256519); the hosted Linux
+  run looked only as GNOME, so both passes ran on the build server too. Mac
+  `macos-313d16f22f37ea8a`. **Android needed no change**: on an emulator
+  (`AndroidDebugX64`) a private tab's Island and palette are the same in light
+  and dark, with every label and icon at 5.4:1 or better and a disabled Back at
+  3.05:1 (`tests/android/private-look.mjs`, new). Not checked: Linux arm64, KDE
+  and other Qt themes, Windows high contrast, and Android hardware. Totals: 140
+  incremental desktop patches, 443 text paths, 1,181 hunks (476 paths and 1,370
+  hunks with the baseline).
+
+- **2026-12-19 — A private tab has one dark look on the Mac.** The owner's
+  screenshot of Blanc Beta 2.0.0-beta.25 on a light Mac showed a milky gray
+  Island under pale private ink, navy Extensions blocks, a flat band and a brown
+  Start Page. A private tab sits in an ordinary window (D1), and four things
+  still followed that window or an older palette: `host.js` never told the
+  native glass that private is dark; the native Extensions button took the
+  window's palette (glass on or off); the band left private Start Pages out; and
+  the private Start Page kept fixed browns under every theme. The glass is now
+  dark in a private tab, `PrivateTabColors` gives the button the theme's private
+  palette on every platform, the band continues a private Start Page (built-in
+  artwork only, never the person's photo), and the page washes in the theme's
+  private canvas (design system 3.2). Measured on the screen with
+  `tests/native-private-look.mjs` in Midnight and Champagne, light and dark,
+  glass on and off, at rest and with the panel open: the lowest contrast went
+  from 1.7:1 to 6.2:1 and the step between band and page from 28 levels to 1;
+  ordinary tabs are unchanged. Candidate `macos-606cf7fc542d67d3`, against the
+  night's `macos-3a48de5bd5c98f4b`. Android's Start Page copies the same files,
+  so its private page changes too. Windows, Linux and Android were checked the
+  same day (the entry above).
+
+- **2026-12-18 — Everything in a 1.x profile moves (G5), checked in a Mac test build.** The owner
+  asked to close every gap, website sign-ins and the downloads list included,
+  which reverses O3 and P2 of 2026-11-16. The importer now also carries
+  cookies, sites' storage, downloads, Favorites order and empty folders,
+  per-site zoom, Reader's text settings, the spelling words, every setting 2.0
+  has, link rules, gestures, the Start Page's widgets, the week's blocked
+  count and the Patron license, and Sync's key on Windows and Linux
+  (`browser/profile_import/`, `profile_import_choices.inc`). Personal takes its
+  sites' storage up over one automatic restart on the first launch. On the
+  release channel Touch ID passkeys use 1.x's Keychain group.
+  `tools/profile-import-gaps.test.mjs` fails when 1.x gains a store or setting
+  nobody decided about. **Built and checked on the Mac
+  the same day:** BlancPrototype `macos-89c31c838b2efe0f` passes all six import
+  checks, 40 of 40 (sign-ins 4, import 11, Settings 7, Start Page 3, Sync 6,
+  first launch 9), with the new `tests/native-profile-import-sign-ins.mjs`. BlancWinPrototype
+  and BlancLinuxPrototype (x64) also build on the server through the guard, with
+  the nights' flags; neither was run. The builds found five faults, all fixed:
+  the Linux target lacked D-Bus, a new generated flag would have stopped the
+  Windows and Linux nights (`blanc/common/mac_packaged.h` derives it instead), Chromium 161 starts a profile with an SQLite `LocalStorage` file that
+  can hide 1.x's LevelDB folder, sign-ins refused by the keychain were marked
+  done and never tried again, and patch 0147's About page broke Chromium's
+  template lint. The full acceptance suite was not run on this build. What moves and what
+  doesn't: `docs/chromium-replacement/2026-12-18-profile-move-gaps.md`.
+  Patch 0148 (written against 161.0.8219.4) adds 3 new paths; GN files must be
+  regenerated with unchanged arguments before the next build.
+  The 139 incremental desktop patches cover 439 text paths in 1173 hunks
+  (472 paths in 1362 hunks with the foundation baseline).
+
+- **2026-12-18 — The Mac's stable update channel (G4), code only.** The release
+  channel on the Mac now takes Electron Blanc's identity, embeds the blocker and
+  updates through Sparkle from `blanc.day/updates/mac/arm64.xml`, with a rollout
+  percentage, a withdrawn-build notice in About, a rollback rule and 1.x's
+  Restart Now prompt (`stable_update_policy.h`, `beta_updater.mm`,
+  `branding/release/metadata.py`, `release/stable-channel.mjs`). Before this, a
+  Mac release build would have blocked nothing: it waited for a blocker folder
+  on the command line. Blanc Beta is unchanged. The updater was compiled against
+  the pinned Sparkle and given real feeds; **no release app was built or run**, so it
+  gets no runtime credit (a test build with this code compiles and runs). Design:
+  `docs/superpowers/specs/2026-12-18-mac-stable-update-channel-design.md`.
+  Patch 0147 (written against 161.0.8219.4) adds no new path and 15 hunks in 6
+  files.
+
 - **2026-12-17 — Liquid Glass on by default again (owner).** After beta.24
   shipped with it off, the owner asked for it back: "this new mac build
   doesn't have liquid glass turned back on". The fixes since beta.23 (glass

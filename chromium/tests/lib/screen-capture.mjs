@@ -33,7 +33,11 @@ export function clip(rect, width, height) {
 }
 
 export async function screenCapture(fixture, file) {
-  const rect = await windowRect(fixture);
+  return captureRect(await windowRect(fixture), file);
+}
+
+// A rectangle of the screen, in its pixels.
+export async function captureRect(rect, file) {
   if (process.platform === 'linux') {
     execFileSync('python3', [path.join(here, 'x11-grab.py'), file, String(Math.max(0, rect.left)), String(Math.max(0, rect.top)),
       String(rect.width), String(rect.height)], {stdio: ['ignore', 'ignore', 'inherit'], timeout: 60000});

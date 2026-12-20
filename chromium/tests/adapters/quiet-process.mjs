@@ -1,7 +1,7 @@
 // Retain observed renderer PIDs so a discarded-but-lingering OS process counts.
 export const quietProcess={
  async tabProcessCount(w){
-  w.app.releasePages();
+  await w.app.releasePages();
   const tabs=(await w.snapshot()).tabs;
   const states=await Promise.all(tabs.map(t=>w.native('quietSleepState',[t.id])));
   const candidate=tabs.findIndex(t=>new URL(t.url).pathname==='/site/quietable');

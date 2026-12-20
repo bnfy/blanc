@@ -1,0 +1,299 @@
+diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
+--- a/chrome/BUILD.gn
++++ b/chrome/BUILD.gn
+@@ -884,7 +884,11 @@ if (is_win) {
+ 
+   compile_entitlements("entitlements") {
+     entitlements_templates = [ "app/app-entitlements.plist" ]
+-    if (blanc_mac_packaged) {
++    if (blanc_channel == "release") {
++      # Blanc 1.x's own Keychain group, where its passkeys are.
++      entitlements_templates +=
++          [ "//blanc/branding/release/app-entitlements.plist" ]
++    } else if (blanc_mac_packaged) {
+       entitlements_templates += [ "//blanc/branding/beta/app-entitlements.plist" ]
+     }
+     if (is_chrome_branded && include_branded_entitlements) {
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -2027,6 +2027,9 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+   // mirrored by directory so other profiles' windows list it without
+   // loading it (blanc/browser/ui/spaces_across_profiles.inc).
+   registry->RegisterDictionaryPref("blanc.spaces.profiles");
++  // A Blanc Patron's licence, moved from Blanc 1.x
++  // (blanc/browser/ui/profile_import_choices.inc).
++  registry->RegisterDictionaryPref("blanc.patron");
+ #endif
+   // Call outs to individual subsystems that register Local State (browser-wide)
+   // prefs en masse. See RegisterProfilePrefs for per-profile prefs. Please
+diff --git a/chrome/browser/profiles/BUILD.gn b/chrome/browser/profiles/BUILD.gn
+--- a/chrome/browser/profiles/BUILD.gn
++++ b/chrome/browser/profiles/BUILD.gn
+@@ -205,6 +205,7 @@ source_set("misc") {
+       "profile_list_desktop.h",
+     ]
+     deps += [
++      "//blanc/browser/profile_import:site_data",
+       "//chrome/browser/metrics",
+       "//chrome/browser/metrics/desktop_session_duration",
+       "//chrome/browser/signin",
+diff --git a/chrome/browser/profiles/profile_impl.cc b/chrome/browser/profiles/profile_impl.cc
+--- a/chrome/browser/profiles/profile_impl.cc
++++ b/chrome/browser/profiles/profile_impl.cc
+@@ -279,6 +279,10 @@
+ #include "components/gapis/gapis_service.h"
+ #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC)
+ 
++#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
++#include "blanc/browser/profile_import/site_data.h"
++#endif
++
+ #if !BUILDFLAG(IS_ANDROID)
+ #include "chrome/browser/themes/theme_service_factory.h"
+ #endif  // !BUILDFLAG(IS_ANDROID)
+@@ -394,6 +398,15 @@ std::unique_ptr<Profile> Profile::CreateProfile(const base::FilePath& path,
+       break;
+   }
+ 
++#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
++  {
++    // Sites' storage moved from Blanc 1.x goes in before anything opens it.
++    // Without any waiting this is one look for a folder.
++    ScopedAllowBlockingForProfile allow_io_to_move_folders;
++    blanc::profile_import::AdoptSiteData(path);
++  }
++#endif
++
+   std::unique_ptr<Profile> profile = base::WrapUnique(new ProfileImpl(
+       path, delegate, create_mode, creation_time, io_task_runner));
+   return profile;
+diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
+--- a/chrome/browser/resources/settings/about_page/about_page.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.ts
+@@ -437,7 +437,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+     let retry = true;
+     try {
+       const result = await sendWithPromise<{ok: boolean, error?: string, imported?: number, failed?: number,
+-                                            already?: number, sync?: string, syncRetried?: boolean,
++                                            already?: number, sync?: string, syncRetried?: boolean, signInsFailed?: boolean, signInsRetried?: boolean,
+                                             details?: Array<{personal: boolean, name: string, failed: boolean,
+                                                              counts?: Record<string, number>}>}>('blancProfileImport');
+       // A row for each profile: its name, then what came across, largest
+@@ -446,6 +446,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+         ['favorites', 'blancProfileImportFavorites'], ['history', 'blancProfileImportHistory'],
+         ['spaces', 'blancProfileImportSpaces'], ['archive', 'blancProfileImportArchived'],
+         ['pins', 'blancProfileImportPins'], ['permissions', 'blancProfileImportPermissions'],
++        ['downloads', 'blancProfileImportDownloads'], ['cookies', 'blancProfileImportCookies'],
+       ];
+       const rows = (result.details ?? []).map(detail => ({
+         kind: detail.failed ? 'failed' : 'imported',
+@@ -454,6 +455,9 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+             .filter(([key]) => (detail.counts?.[key] ?? 0) > 0)
+             .map(([key, label]) => `${t(label)} ${(detail.counts?.[key] ?? 0).toLocaleString()}`).join(' · '),
+       }));
++      if (result.signInsFailed) {
++        rows.push({kind: 'failed', label: t('blancProfileImportSignInsFailed'), value: ''});
++      }
+       if (rows.some(row => row.kind === 'imported')) {
+         rows.push({kind: 'left', label: t('blancProfileImportLeftBehind'), value: ''});
+       }
+@@ -471,13 +475,14 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+         // The data came across but Sync's could not be set aside; Try again
+         // stages Sync alone.
+         this.blancImportStatus_ = t('blancProfileImportSyncFailed');
+-      } else if ((result.imported ?? 0) === 0 && !result.syncRetried) {
++      } else if ((result.imported ?? 0) === 0 && !result.syncRetried && !result.signInsRetried) {
+         this.blancImportStatus_ = t('blancProfileImportAlready');
+         retry = false;
+       } else {
+         this.blancImportStatus_ = t(result.sync === 'kept' ? 'blancProfileImportDoneRestart'
+             : result.sync === 'unavailable' ? 'blancProfileImportDoneSyncOff' : 'blancProfileImportDone');
+-        retry = false;
++        // Try again reads the sign-ins alone.
++        retry = result.signInsFailed === true;
+       }
+     } catch {
+       this.blancImportStatus_ = t('blancProfileImportFailed');
+diff --git a/chrome/browser/webauthn/BUILD.gn b/chrome/browser/webauthn/BUILD.gn
+--- a/chrome/browser/webauthn/BUILD.gn
++++ b/chrome/browser/webauthn/BUILD.gn
+@@ -335,6 +335,7 @@ source_set("chrome_web_authentication_delegate") {
+ 
+     deps += [
+       ":unexportable_key_utils",
++      "//blanc:buildflags",
+       "//chrome/browser/signin",
+       "//chrome/browser/sync",
+       "//chrome/browser/ui/passwords",
+diff --git a/chrome/browser/webauthn/chrome_web_authentication_delegate.cc b/chrome/browser/webauthn/chrome_web_authentication_delegate.cc
+--- a/chrome/browser/webauthn/chrome_web_authentication_delegate.cc
++++ b/chrome/browser/webauthn/chrome_web_authentication_delegate.cc
+@@ -14,6 +14,7 @@
+ #include <vector>
+ 
+ #include "base/base64.h"
++#include "blanc/buildflags.h"
+ #include "blanc/private/private_tabs.h"
+ #include "base/command_line.h"
+ #include "base/containers/span.h"
+@@ -418,8 +419,15 @@ void ChromeWebAuthenticationDelegate::UpdateUserPasskeys(
+ ChromeWebAuthenticationDelegate::TouchIdAuthenticatorConfig
+ ChromeWebAuthenticationDelegate::TouchIdAuthenticatorConfigForProfile(
+     Profile* profile) {
++#if BUILDFLAG(BLANC_RELEASE_CHANNEL)
++  // Blanc 2.0 keeps the group Blanc 1.x made its passkeys in, so they go on
++  // working; Electron named it after the app alone.
++  constexpr char kKeychainAccessGroup[] =
++      MAC_TEAM_IDENTIFIER_STRING "." MAC_BUNDLE_IDENTIFIER_STRING;
++#else
+   constexpr char kKeychainAccessGroup[] =
+       MAC_TEAM_IDENTIFIER_STRING "." MAC_BUNDLE_IDENTIFIER_STRING ".webauthn";
++#endif
+ 
+   // Blanc private tabs must never inherit the regular profile's sealing
+   // secret through Chromium's incognito preference overlay (D16). Keep one
+diff --git a/components/os_crypt/async/browser/freedesktop_secret_key_provider.cc b/components/os_crypt/async/browser/freedesktop_secret_key_provider.cc
+--- a/components/os_crypt/async/browser/freedesktop_secret_key_provider.cc
++++ b/components/os_crypt/async/browser/freedesktop_secret_key_provider.cc
+@@ -389,8 +389,27 @@ void FreedesktopSecretKeyProvider::OnBackendUnavailable() {
+   CHECK(InitializeBackend(GetDefaultBackend()));
+ }
+ 
++#if BUILDFLAG(IS_LINUX)
++// static
++std::unique_ptr<FreedesktopSecretKeyProvider>
++FreedesktopSecretKeyProvider::CreateReadOnly(const std::string& password_store,
++                                             const std::string& app_name) {
++  auto provider = std::make_unique<FreedesktopSecretKeyProvider>(
++      password_store, app_name, /*local_state=*/nullptr, /*bus=*/nullptr);
++  provider->kwallet_folder_ = app_name + " Keys";
++  provider->key_name_ = app_name + " Safe Storage";
++  provider->app_name_ = app_name;
++  provider->read_only_ = true;
++  return provider;
++}
++#endif  // BUILDFLAG(IS_LINUX)
++
+ bool FreedesktopSecretKeyProvider::CanCreateSecret() {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
++  if (read_only_) {
++    FinalizeFailure();
++    return false;
++  }
+   if (!using_saved_backend_) {
+     return true;
+   }
+@@ -551,7 +570,7 @@ void FreedesktopSecretKeyProvider::OnOpenSession(
+   session_opened_ = true;
+ 
+   std::map<std::string, std::string> search_attrs{
+-      {kApplicationAttributeKey, kAppName}};
++      {kApplicationAttributeKey, app_name_}};
+ 
+   CallMethod<"a{ss}", "ao">(
+       default_collection_proxy_, kSecretCollectionInterface, kMethodSearchItems,
+@@ -770,7 +789,7 @@ void FreedesktopSecretKeyProvider::OnKWalletOpen(int32_t handle) {
+       kwallet_proxy_, kKWalletInterface, kKWalletMethodHasFolder,
+       base::BindOnce(&FreedesktopSecretKeyProvider::OnKWalletHasFolder,
+                      weak_ptr_factory_.GetWeakPtr()),
+-      kwallet_handle_, kKWalletFolder, product_name_);
++      kwallet_handle_, kwallet_folder_, product_name_);
+ }
+ 
+ void FreedesktopSecretKeyProvider::OnKWalletHasFolder(
+@@ -786,13 +805,13 @@ void FreedesktopSecretKeyProvider::OnKWalletHasFolder(
+         kwallet_proxy_, kKWalletInterface, kKWalletMethodHasEntry,
+         base::BindOnce(&FreedesktopSecretKeyProvider::OnKWalletHasEntry,
+                        weak_ptr_factory_.GetWeakPtr()),
+-        kwallet_handle_, kKWalletFolder, kKeyName, product_name_);
++        kwallet_handle_, kwallet_folder_, key_name_, product_name_);
+   } else if (CanCreateSecret()) {
+     CallMethod<"iss", "b">(
+         kwallet_proxy_, kKWalletInterface, kKWalletMethodCreateFolder,
+         base::BindOnce(&FreedesktopSecretKeyProvider::OnKWalletCreateFolder,
+                        weak_ptr_factory_.GetWeakPtr()),
+-        kwallet_handle_, kKWalletFolder, product_name_);
++        kwallet_handle_, kwallet_folder_, product_name_);
+   }
+ }
+ 
+@@ -819,7 +838,7 @@ void FreedesktopSecretKeyProvider::OnKWalletHasEntry(
+         kwallet_proxy_, kKWalletInterface, kKWalletMethodReadPassword,
+         base::BindOnce(&FreedesktopSecretKeyProvider::OnKWalletReadPassword,
+                        weak_ptr_factory_.GetWeakPtr()),
+-        kwallet_handle_, kKWalletFolder, kKeyName, product_name_);
++        kwallet_handle_, kwallet_folder_, key_name_, product_name_);
+   } else if (CanCreateSecret()) {
+     GenerateAndWriteKWalletPassword();
+   }
+@@ -838,6 +857,10 @@ void FreedesktopSecretKeyProvider::OnKWalletReadPassword(
+   if (secret.empty()) {
+     // The synchronous KWallet backend generates a new password if the
+     // existing one is empty, so that logic is duplicated here.
++    if (read_only_) {
++      FinalizeFailure();
++      return;
++    }
+     LOG(ERROR) << "Existing KWallet password is empty. Generating a new one.";
+     GenerateAndWriteKWalletPassword();
+     return;
+@@ -854,7 +877,7 @@ void FreedesktopSecretKeyProvider::GenerateAndWriteKWalletPassword() {
+       kwallet_proxy_, kKWalletInterface, kKWalletMethodWritePassword,
+       base::BindOnce(&FreedesktopSecretKeyProvider::OnKWalletWritePassword,
+                      weak_ptr_factory_.GetWeakPtr(), secret),
+-      kwallet_handle_, kKWalletFolder, kKeyName, secret->as_string(),
++      kwallet_handle_, kwallet_folder_, key_name_, secret->as_string(),
+       product_name_);
+ }
+ 
+@@ -880,14 +903,14 @@ void FreedesktopSecretKeyProvider::OnKWalletWritePassword(
+ void FreedesktopSecretKeyProvider::CreateItem(
+     scoped_refptr<base::RefCountedMemory> secret) {
+   std::map<std::string, std::string> attributes{
+-      {kApplicationAttributeKey, kAppName},
++      {kApplicationAttributeKey, app_name_},
+       {kSchemaAttributeKey, kSchemaAttributeValue}};
+ 
+   std::map<std::string, dbus_utils::Variant> props;
+   props.emplace(kSecretItemAttributesProperty,
+                 dbus_utils::Variant::Wrap<"a{ss}">(std::move(attributes)));
+   props.emplace(kSecretItemLabelProperty,
+-                dbus_utils::Variant::Wrap<"s">(kKeyName));
++                dbus_utils::Variant::Wrap<"s">(key_name_));
+ 
+   std::vector<uint8_t> secret_bytes(secret->begin(), secret->end());
+   auto secret_struct =
+diff --git a/components/os_crypt/async/browser/freedesktop_secret_key_provider.h b/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
+--- a/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
++++ b/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
+@@ -59,6 +59,15 @@ class FreedesktopSecretKeyProvider : public KeyProvider {
+                                scoped_refptr<dbus::Bus> bus);
+   ~FreedesktopSecretKeyProvider() override;
+ 
++#if BUILDFLAG(IS_LINUX)
++  // Reads the key another app of Blanc's keeps under `app_name` (Blanc 1.x,
++  // whose profile is being imported). It never creates or changes a keyring,
++  // wallet or entry: without that app's secret there is no key.
++  static std::unique_ptr<FreedesktopSecretKeyProvider> CreateReadOnly(
++      const std::string& password_store,
++      const std::string& app_name);
++#endif
++
+   static void RegisterLocalPrefs(PrefRegistrySimple* registry);
+ 
+   // KeyProvider:
+@@ -270,6 +279,13 @@ class FreedesktopSecretKeyProvider : public KeyProvider {
+   int32_t kwallet_handle_ = kKWalletInvalidHandle;
+   int32_t kwallet_transaction_id_ = kKWalletInvalidTransactionId;
+ 
++  // Whose secret this is. Blanc's own, except in CreateReadOnly().
++  std::string kwallet_folder_ = kKWalletFolder;
++  std::string key_name_ = kKeyName;
++  std::string app_name_ = kAppName;
++  // Only looks: CanCreateSecret() is false.
++  bool read_only_ = false;
++
+   const std::string password_store_;
+   const std::string product_name_;
+   const raw_ptr<PrefService> local_state_;

@@ -149,7 +149,7 @@ test('quieting a different Linux tab preserves the held loading response', async
   const closed = [];
   const pages = ['quiet', 'loading'].map(targetId => ({targetId, cdp: {close: () => closed.push(targetId)}}));
   const world = {heldLoadingPages: [pages[1]], app: {refresh() {}, windows: () => pages,
-    releasePages() { for (const page of pages) page.cdp.close(); }},
+    releasePages(only) { for (const page of only ? [only] : pages) { page.cdp.close(); page.cdp = null; } }},
     native: async () => ({42: 'quiet'}), api: async (method, args) => {
       assert.equal(method, 'quietTab');
       assert.deepEqual(args, ['42']);

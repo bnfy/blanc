@@ -6,6 +6,26 @@
 #include "blanc/services/sync_runner/import_bundle_hash.h"
 #include "blanc/services/sync_runner/handoff_bundle_hash.h"
 #include "blanc/services/sync_runner/profile_import_bundle_hash.h"
+#include "blanc/browser/profile_import/electron_cookies.h"
+#include "blanc/browser/profile_import/electron_keys.h"
+#include "blanc/browser/profile_import/site_data.h"
+#include "base/i18n/string_compare.h"
+#include "content/public/browser/storage_partition_config.h"
+#include "mojo/public/cpp/bindings/callback_helpers.h"
+#include "net/base/registry_controlled_domains/registry_controlled_domain.h"
+#include "net/cookies/cookie_access_result.h"
+#include "net/cookies/cookie_options.h"
+#include "net/cookies/cookie_util.h"
+#include "net/dns/public/dns_over_https_config.h"
+#include "services/network/public/mojom/cookie_manager.mojom.h"
+#include "third_party/icu/source/i18n/unicode/coll.h"
+#if BUILDFLAG(IS_MAC)
+#include "chrome/browser/webauthn/webauthn_pref_names.h"
+#else
+#include "chrome/browser/spellchecker/spellcheck_custom_dictionary.h"
+#include "chrome/browser/spellchecker/spellcheck_factory.h"
+#include "chrome/browser/spellchecker/spellcheck_service.h"
+#endif
 #include "components/os_crypt/async/browser/os_crypt_async.h"
 #include "components/os_crypt/async/common/encryptor.h"
 #include "crypto/aes_cbc.h"
@@ -41,6 +61,7 @@
 #include "chrome/browser/upgrade_detector/upgrade_observer.h"
 static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #endif
+#include "blanc/common/mac_packaged.h"
 #include "blanc/common/test_launch.h"
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
 #include "components/renderer_context_menu/context_menu_delegate.h"
@@ -50,7 +71,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "ui/views/paint_info.h"
 #endif
 #if BUILDFLAG(IS_MAC)
-#if BUILDFLAG(BLANC_BETA_CHANNEL)
+#if BUILDFLAG(BLANC_MAC_PACKAGED)
 #include "blanc/browser/mac/beta_updater.h"
 #endif
 #endif
@@ -157,6 +178,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "chrome/browser/sessions/exit_type_service.h"
 #include "chrome/browser/ui/views/session_crashed_bubble_view.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+#include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/button/label_button.h"
 #include "ui/views/controls/button/md_text_button.h"
 #include "ui/events/event.h"
@@ -420,6 +442,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "third_party/blink/public/common/input/web_input_event.h"
 #include "ui/views/widget/widget.h"
 #include "ui/views/widget/widget_observer.h"
+#include "ui/views/window/non_client_view.h"
 #if defined(USE_AURA)
 #include "ui/aura/window.h"
 #endif
@@ -443,6 +466,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "skia/ext/image_operations.h"
 #include "ui/gfx/image/image_skia.h"
 #include "ui/gfx/image/image_skia_rep.h"
+#include "ui/gfx/image/image_skia_source.h"
 #include "chrome/browser/ui/toolbar/toolbar_action_view_model.h"
 #include "chrome/grit/branded_strings.h"
 #include "chrome/browser/extensions/extension_context_menu_model.h"
@@ -602,6 +626,11 @@ constexpr char kPreviewNoticeUrl[] = "chrome://blanc-prototype/pages/newtab.html
 bool IsRegularStartPage(const GURL& url) {
   return url == GURL("chrome://blanc-prototype/pages/newtab.html") || url == GURL(kWelcomeTourUrl) ||
          url == GURL(kPreviewNoticeUrl);
+}
+// Start Pages whose wallpaper the Island's band continues. A private one
+// shows only built-in artwork, never the person's photo.
+bool IsBandStartPage(const GURL& url) {
+  return IsRegularStartPage(url) || url == GURL("chrome://blanc-prototype/pages/newtab.html?private=1");
 }
 void TelemetryNotePage(content::WebContents* tab);
 // Every sandbox flag Chromium defines (bits 0-18).
@@ -1914,6 +1943,7 @@ void AutoHideActivated(Owner* owner);
 void EndGlanceSoon(Owner* owner, int next_reference);
 void EndOverlayGlance(Owner* owner, bool focus_active);
 views::WebView* OverlayGlanceView(Owner* owner);
+void SyncExtensionsPrivacy(Owner* owner);
 // Clicking or tabbing into the Glance page over a split makes it the page
 // commands act on; into a split pane, that pane. The Island taking focus
 // changes nothing.
@@ -1995,6 +2025,8 @@ class Owner : public base::SupportsUserData::Data,
   views::ViewTracker band_under;
   std::optional<SkColor> band_under_color;
 #endif
+  // Whether the Extensions button was last drawn for a private tab.
+  std::optional<bool> extensions_private;
   std::unique_ptr<AppMenuModel> main_menu_model;
   std::unique_ptr<AppMenu> main_menu;
   // Both point at the window's toolbar and browser, so they are dropped as
@@ -2294,7 +2326,7 @@ class Owner : public base::SupportsUserData::Data,
     for (int i = 0; i < model->count(); ++i) {
       auto* frame = model->GetWebContentsAt(i)->GetPrimaryMainFrame();
       if (!frame || !frame->IsRenderFrameLive() || frame->IsErrorDocument() ||
-          !IsRegularStartPage(frame->GetLastCommittedURL()) ||
+          !IsBandStartPage(frame->GetLastCommittedURL()) ||
           !content::ChildProcessSecurityPolicy::GetInstance()->HasWebUIBindings(
               frame->GetProcess()->GetID())) continue;
       frame->ExecuteJavaScript(u"window.blancIslandBackdropRefresh?.()", base::NullCallback());
@@ -2594,6 +2626,7 @@ class Owner : public base::SupportsUserData::Data,
     ++search_selection_epoch;
     UpdatePersistentSplitFocus(browser);
     SyncActive();
+    SyncExtensionsPrivacy(this);
     auto* host = view ? view->GetWebContents() : nullptr;
     if (host && host->GetLastCommittedURL() ==
         GURL("chrome://blanc-prototype/host.html") &&
@@ -3173,11 +3206,44 @@ Owner* SettingsSheetOwner(content::WebContents* contents) {
   }
   return nullptr;
 }
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+// The frame picks its window buttons' ink from the band as it paints
+// (WindowButtonBand). Windows' buttons have a layer of their own, so each
+// repaints with the frame.
+void RepaintWindowButtons(BrowserView* browser_view) {
+  const auto repaint = [browser_view](auto&& self, views::View* view) -> void {
+    if (view == browser_view) return;
+    view->SchedulePaint();
+    for (views::View* child : view->children()) self(self, child);
+  };
+  auto* non_client = browser_view->GetWidget()->non_client_view();
+  if (!non_client || !non_client->frame_view()) return;
+  repaint(repaint, non_client->frame_view());
+#if BUILDFLAG(IS_LINUX)
+  // A toolkit's button images are drawn again at layout.
+  non_client->frame_view()->InvalidateLayout();
+#endif
+}
+#endif
 // The host ends the sheet; it asks native to remove the view in a later
 // task, so a delegate callback never outlives its own contents.
 void CloseSettingsSheet(Owner* owner) {
   if (owner && owner->view) owner->view->GetWebContents()->GetPrimaryMainFrame()->ExecuteJavaScript(
       u"window.BlancPrototypeHost?.closeSheet()", base::NullCallback());
+}
+// The native Extensions button takes its ink from PrivateTabColors while a
+// private tab is in front; nothing else redraws it as that changes.
+void SyncExtensionsPrivacy(Owner* owner) {
+  auto* browser_view = BrowserViewFor(owner);
+  auto* container = browser_view && browser_view->toolbar()
+      ? browser_view->toolbar()->extensions_container_for_testing() : nullptr;
+  auto* button = container ? container->GetExtensionsButton() : nullptr;
+  if (!button || !button->GetWidget()) return;
+  const bool is_private = blanc::private_tabs::IsPrivateTab(
+      owner->browser->GetTabStripModel()->GetActiveWebContents());
+  if (owner->extensions_private == is_private) return;
+  owner->extensions_private = is_private;
+  button->OnThemeChanged();
 }
 views::WebView* OverlayGlanceView(Owner* owner) {
   return owner ? static_cast<views::WebView*>(owner->overlay_view.view()) : nullptr;
@@ -5526,6 +5592,23 @@ LaunchSunriseState& LaunchSunrise() {
   return *state;
 }
 constexpr char kPatronCalloutDismissedAtPref[] = "blanc.start.patron_callout_dismissed_at";
+// Blanc Patron. The record is kept so a Patron stays one (the licence itself
+// moved with them); 2.0 has no screen yet to enter or check a licence again.
+// The key is never logged, and no page is told it.
+constexpr char kPatronPref[] = "blanc.patron";
+bool PatronActive() {
+  auto* local = g_browser_process->local_state();
+  if (!local->FindPreference(kPatronPref)) return false;
+  const auto& record = local->GetDict(kPatronPref);
+  const auto* kind = record.FindString("kind");
+  if (!kind) return false;
+  if (*kind == "founding" || *kind == "lifetime") return true;
+  const auto* status = record.FindString("lastStatus");
+  const double checked = record.FindDouble("lastValidatedAt").value_or(0);
+  const double age = base::Time::Now().InMillisecondsFSinceUnixEpoch() - checked;
+  return *kind == "subscription" && status && *status == "granted" && checked > 0 &&
+         age <= record.FindDouble("graceMs").value_or(0);
+}
 constexpr char kLaunchSunrisePref[] = "blanc.start.launch_sunrise";
 // The Start Page's Blancmail card (F35-20/21): open, or minimized to its pill,
 // device-local as shipping's blancmailPromoMinimized. It can't be closed.
@@ -6124,7 +6207,7 @@ class NewTabHandler : public content::WebUIMessageHandler,
         constexpr double snooze = 90.0 * 24 * 60 * 60 * 1000;
         const double until = dismissed > 0 && dismissed - now <= snooze && now - dismissed < snooze
             ? dismissed + snooze : 0;
-        Reply(id, true, base::Value(base::DictValue().Set("active", false).Set("snoozedUntil", until)));
+        Reply(id, true, base::Value(base::DictValue().Set("active", PatronActive()).Set("snoozedUntil", until)));
         return;
       }
       if (method == "blancmailPromo" && args.empty()) {
@@ -9094,7 +9177,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           auto* tab = model->GetWebContentsAt(i);
           auto row = base::DictValue().Set("url", tab->GetVisibleURL().spec())
               .Set("title", base::UTF16ToUTF8(tab->GetTitle())).Set("pinned", TabPinned(model, i))
-              .Set("active", i == model->active_index()).Set("quiet", TabAsleep(tab));
+              .Set("active", i == model->active_index()).Set("quiet", TabAsleep(tab))
+              .Set("customTitle", CustomTabName(tab)).Set("pinnedHomeUrl", PinnedHome(tab))
+              .Set("restricted", HasInheritedDocumentPolicy(tab));
           // The saved title, which a tab keeps until its page loads.
           if (auto* entry = tab->GetController().GetLastCommittedEntry(); entry && tab->GetController().NeedsReload()) {
             row.Set("title", base::UTF16ToUTF8(entry->GetTitle()));
@@ -12150,6 +12235,15 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (method == "firstLaunchImport" && args.empty()) {
       // Every regular window gets an Island. Only one probes the source.
       static bool checked = false;
+      // An import that restarted Blanc finishes here: its windows open, and
+      // Settings shows its result.
+      if (!checked && profile->IsRegularProfile() && HasImportSummary()) {
+        checked = true;
+        ResumeImportAfterRestart();
+        PendingImportAction() = blanc::browser_api::ImportLaunchAction::kStart;
+        reply(true, base::Value(true));
+        return;
+      }
       // Skip even the filesystem/process probe on an ineligible launch.
       if (checked || !profile->IsRegularProfile() ||
           !blanc::browser_api::ShouldProbeImportSource(ReplacementImportEnabled(), ReadImportLaunchState())) {
@@ -12315,7 +12409,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       static bool replaced = false;
       const std::string& icon = args[0].GetString();
       const bool dark = args[1].GetBool();
-#if BUILDFLAG(BLANC_BETA_CHANNEL)
+#if BUILDFLAG(BLANC_MAC_PACKAGED)
       const char* stack = icon == "sunrise" ? "Icon"
           : icon == "sunrise-dark" ? "SunriseDark"
           : icon == "sunrise-gold" ? "BlancDK"
@@ -13883,6 +13977,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           if (auto* infobar = views::AsViewClass<InfoBarView>(child)) infobar->OnThemeChanged();
         }
       }
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+      if (changed && browser_view && browser_view->GetWidget()) RepaintWindowButtons(browser_view);
+#endif
       reply(true, base::Value(true));
       return;
     }
@@ -16332,6 +16429,7 @@ base::OnceClosure ShowSessionRecovery() {
 // The Island's assets are compiled in, so it never depends on a disk folder.
 bool IsEnabled() { return true; }
 bool IsBetaBuild() { return BUILDFLAG(BLANC_BETA_CHANNEL); }
+bool IsPackagedMacBuild() { return BUILDFLAG(BLANC_MAC_PACKAGED); }
 
 // The typed Island interface. Groups still on the untyped dispatcher refuse to
 // bind (BrowserApiFactoryBase); migrated groups bind their handler here.
@@ -16623,8 +16721,44 @@ std::unique_ptr<views::WebView> CreateIsland(
   return view;
 }
 
+namespace {
+// A private tab sits in an ordinary window (D1), whose native palette follows
+// the system. The Island turns private around it, so in light mode a native
+// view there drew dark ink on the dark Island. Null without a private tab in
+// front.
+const ui::ColorProvider* PrivateTabColors(const views::Widget* widget,
+                                          Profile* profile) {
+  const views::Widget* window = widget->parent() ? widget->parent() : widget;
+  auto* browser_view =
+      BrowserView::GetBrowserViewForNativeWindow(window->GetNativeWindow());
+  if (!browser_view || !blanc::private_tabs::IsPrivateTab(
+                           browser_view->browser()->GetTabStripModel()->GetActiveWebContents()))
+    return nullptr;
+  ui::ColorProviderKey key =
+      widget->GetNativeTheme()->GetColorProviderKey(nullptr);
+  if (key.forced_colors != ui::ColorProviderKey::ForcedColors::kNone)
+    return nullptr;
+  // The Island keeps this palette in increased contrast, under an installed
+  // theme and under a Linux system theme. Grayscale is Blanc's private source
+  // (blanc_color_mixer.cc).
+  key.contrast_mode = ui::ColorProviderKey::ContrastMode::kNormal;
+  key.color_mode = ui::ColorProviderKey::ColorMode::kDark;
+  key.user_color_source = ui::ColorProviderKey::UserColorSource::kGrayscale;
+  key.system_theme = ui::SystemTheme::kDefault;
+  key.custom_theme = nullptr;
+  key.user_color = std::nullopt;
+  key.scheme_variant = std::nullopt;
+  key.app_controller = blanc::GetColorSupplier(
+      blanc::GetVisualTheme(profile->GetOriginalProfile()->GetPrefs()));
+  return ui::ColorProviderManager::Get().GetColorProviderFor(key);
+}
+}  // namespace
+
 const ui::ColorProvider* IslandSystemThemeColors(const views::Widget* widget,
                                                  Profile* profile) {
+  if (widget && profile) {
+    if (const auto* colors = PrivateTabColors(widget, profile)) return colors;
+  }
 #if BUILDFLAG(IS_LINUX)
   if (!widget || !profile) return nullptr;
   Profile* original = profile->GetOriginalProfile();
@@ -16796,9 +16930,9 @@ void ShowShortcutsFromMenu() {
 
 void CheckForUpdatesFromMenu() {
 #if BUILDFLAG(IS_MAC)
-  // Blanc Beta: Sparkle checks and shows its own window. No updater (a
-  // preview build): About, which carries the version.
-#if BUILDFLAG(BLANC_BETA_CHANNEL)
+  // Blanc and Blanc Beta: Sparkle checks and shows its own window. No updater
+  // (a preview build): About, which carries the version.
+#if BUILDFLAG(BLANC_MAC_PACKAGED)
   if (blanc::beta::GetUpdaterState().available && blanc::beta::CheckForUpdates()) return;
 #endif
   if (auto* browser = GetLastActiveBrowserWindowInterfaceWithAnyProfile()) chrome::ShowAboutChrome(browser);
@@ -17169,7 +17303,7 @@ struct GlassBandSpec : base::SupportsUserData::Data {
 
 void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int* band, int* rail) {
   *band = *rail = 0;
-  if (!tab || tab->GetBrowserContext()->IsOffTheRecord()) return;
+  if (!tab) return;
   auto* browser = GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(tab);
   auto* parent = browser ? BrowserView::GetBrowserViewForBrowser(browser) : nullptr;
   if (!parent || !HasIsland(parent)) return;
@@ -17307,6 +17441,90 @@ std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar) {
   return InfoBarStyle{background, readable(kColorInfoBarForeground),
                       readable(ui::kColorLinkForeground)};
 }
+
+std::optional<SkColor> WindowButtonBand(views::View* browser_view) {
+  const auto* widget = browser_view ? browser_view->GetWidget() : nullptr;
+  if (!widget || !HasIsland(browser_view) ||
+      widget->GetNativeTheme()->GetColorProviderKey(nullptr).forced_colors !=
+          ui::ColorProviderKey::ForcedColors::kNone)
+    return std::nullopt;
+  auto* view = static_cast<views::WebView*>(IslandViewIn(browser_view));
+  auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
+  return owner ? owner->band_color : std::nullopt;
+}
+
+#if BUILDFLAG(IS_LINUX)
+namespace {
+int Luma(SkColor color) {
+  return (299 * SkColorGetR(color) + 587 * SkColorGetG(color) +
+          114 * SkColorGetB(color)) / 1000;
+}
+// A toolkit's button with its symbol in |ink|, which is white or near black.
+// What is already that tone goes: the light shadow a light GTK theme draws
+// under its dark symbols would otherwise thicken them. |full| is how far from
+// |ink| the symbol's own tone is, so the symbol comes out solid.
+class BandInkSource : public gfx::ImageSkiaSource {
+ public:
+  BandInkSource(const gfx::ImageSkia& image, SkColor ink, int full)
+      : image_(image), ink_(ink), full_(full) {}
+  gfx::ImageSkiaRep GetImageForScale(float scale) override {
+    const gfx::ImageSkiaRep& rep = image_.GetRepresentation(scale);
+    if (rep.is_null()) return rep;
+    const SkBitmap& from = rep.GetBitmap();
+    SkBitmap to;
+    to.allocN32Pixels(from.width(), from.height());
+    for (int y = 0; y < from.height(); ++y) {
+      for (int x = 0; x < from.width(); ++x) {
+        const SkColor color = from.getColor(x, y);
+        const int away = std::min(full_, std::abs(Luma(color) - Luma(ink_)));
+        *to.getAddr32(x, y) = SkPreMultiplyColor(
+            SkColorSetA(ink_, SkColorGetA(color) * away / full_));
+      }
+    }
+    return gfx::ImageSkiaRep(to, rep.scale());
+  }
+
+ private:
+  const gfx::ImageSkia image_;
+  const SkColor ink_;
+  const int full_;
+};
+}  // namespace
+
+void KeepWindowButtonReadable(views::Button* button, SkColor band) {
+  const SkColor readable = color_utils::GetColorWithMaxContrast(band);
+  auto* image_button = static_cast<views::ImageButton*>(button);
+  for (int i = 0; i < views::Button::STATE_COUNT; ++i) {
+    const auto state = static_cast<views::Button::ButtonState>(i);
+    const gfx::ImageSkia image = image_button->GetImage(state);
+    if (image.isNull()) continue;
+    // The tone of the button's most opaque pixels: a lone symbol, or a filled
+    // shape. A theme's shadow under the symbol is fainter, so it doesn't count.
+    const SkBitmap bitmap = image.GetRepresentation(1.0f).GetBitmap();
+    const auto each = [&bitmap](auto visit) {
+      for (int y = 0; y < bitmap.height(); ++y)
+        for (int x = 0; x < bitmap.width(); ++x) visit(bitmap.getColor(x, y));
+    };
+    uint32_t opaque = 0;
+    each([&](SkColor color) { opaque = std::max<uint32_t>(opaque, SkColorGetA(color)); });
+    uint64_t red = 0, green = 0, blue = 0, solid = 0;
+    each([&](SkColor color) {
+      if (!SkColorGetA(color) || SkColorGetA(color) * 10 < opaque * 9) return;
+      red += SkColorGetR(color);
+      green += SkColorGetG(color);
+      blue += SkColorGetB(color);
+      ++solid;
+    });
+    if (!solid) continue;
+    const SkColor ink = SkColorSetRGB(red / solid, green / solid, blue / solid);
+    // 3:1, what WCAG 1.4.11 asks of a control's graphic.
+    if (color_utils::GetContrastRatio(ink, band) >= 3) continue;
+    const int full = std::max(1, std::abs(Luma(ink) - Luma(readable)));
+    image_button->SetImageModel(state, ui::ImageModel::FromImageSkia(gfx::ImageSkia(
+        std::make_unique<BandInkSource>(image, readable, full), image.size())));
+  }
+}
+#endif
 
 ui::ImageModel InfoBarMark() {
   static const base::NoDestructor<gfx::ImageSkia> mark([] {
@@ -17852,7 +18070,7 @@ void LayoutIsland(views::View* parent, int top) {
     auto* active = owner->browser->GetTabStripModel()->GetActiveWebContents();
     const GlassBandSpec* backdrop = nullptr;
     if (owner->glass_enabled && band->GetVisible() && active &&
-        IsRegularStartPage(active->GetPrimaryMainFrame()->GetLastCommittedURL())) {
+        IsBandStartPage(active->GetPrimaryMainFrame()->GetLastCommittedURL())) {
       auto* theme = ThemeServiceFactory::GetForProfile(owner->browser->GetProfile());
       if (!theme || !theme->UsingExtensionTheme())
         backdrop = static_cast<const GlassBandSpec*>(

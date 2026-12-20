@@ -251,3 +251,22 @@ test('the dimmed Extensions menu stays actionable on live glass in both modes', 
   assert.equal(Number(dim[1]), Math.round(.65 * 255));
   assert.match(patch, /if \(blanc_glass_dark_\.value_or\(false\)\)/);
 });
+
+test('while a private tab is in front the button takes the private palette on every platform', () => {
+  // The tab's window is an ordinary one, so on a light system its native
+  // palette drew navy ink on the dark private Island (beta.25, 2026-12-19).
+  const ui = read('blanc/browser/ui/blanc_prototype_ui.cc');
+  const fn = ui.slice(ui.indexOf('const ui::ColorProvider* PrivateTabColors('),
+    ui.indexOf('const ui::ColorProvider* IslandSystemThemeColors('));
+  // The Island's own window on macOS stands for its browser window.
+  assert.match(fn, /widget->parent\(\) \? widget->parent\(\) : widget;/);
+  assert.match(fn, /IsPrivateTab\([^]*?GetActiveWebContents\(\)\)\)\s+return nullptr;/);
+  assert.match(fn, /ColorMode::kDark;[^]*UserColorSource::kGrayscale;[^]*GetColorSupplier\(/);
+  assert.doesNotMatch(fn, /BUILDFLAG/);
+  const all = ui.slice(ui.indexOf('const ui::ColorProvider* IslandSystemThemeColors('), ui.indexOf('bool OpenExtensions('));
+  const first = all.indexOf('PrivateTabColors(widget, profile)');
+  assert.ok(first > 0 && first < all.indexOf('#if BUILDFLAG(IS_LINUX)'));
+  // Switching between a private and an ordinary tab redraws it.
+  assert.match(ui, /if \(!selection\.active_tab_changed\(\)\) return;[^]{0,200}SyncExtensionsPrivacy\(this\);/);
+  assert.match(ui, /owner->extensions_private = is_private;\s+button->OnThemeChanged\(\);/);
+});

@@ -151,3 +151,37 @@ test('Dawn and Day keep a light mid-sky wash and a strong Dark or Private veil',
   assert.match(timed, /--start-tray: light-dark\([^;]+, rgba\(24, 20, 16, 0\.54\)\);/);
   assert.match(css, /\.bb-widget \{[^}]*background: var\(--start-tray\);[^}]*backdrop-filter: blur/);
 });
+
+// Private once kept the old warm browns under every theme, so Midnight's cool
+// ink and navy Island sat on a brown page (beta.25, 2026-12-19).
+test('a private Start Page takes every color from the theme, readable over the landscape', () => {
+  const page = fs.readFileSync(new URL('../blanc/island/pages/pages.css', import.meta.url), 'utf8')
+    .replace(/\/\*[^]*?\*\//g, '');
+  const rules = [...page.matchAll(/([^{}]*\[data-theme="private"\] \.(?:ledger-body|start-wallpaper-layer)[^{}]*)\{([^{}]*)\}/g)]
+    .filter(([, selector]) => !selector.includes(':not('));
+  assert.ok(rules.length >= 4);
+  for (const [, selector, body] of rules)
+    assert.doesNotMatch(body, /#[0-9a-f]{3,8}\b|rgba\(/i, selector.trim());
+  const body = rules.find(([, , text]) => text.includes('--start-static-tint'))[2];
+  assert.match(body, /--start-static-tint: var\(--muted-surface\);/);
+  assert.match(body, /--start-base-footer-ink: var\(--secondary\);/);
+  const washes = [.../--start-wallpaper-overlay: ([^;]+);/.exec(body)[1]
+    .matchAll(/rgb\(from var\(--canvas\) r g b \/ ([\d.]+)\)/g)].map(m => Number(m[1]));
+  assert.equal(washes.length, 3);
+  // The brightest band of start-page-sunrise.jpg (its 2560 x 1600 original,
+  // averaged over 24 rows).
+  const brightest = [255, 241, 216];
+  const {visualThemes} = JSON.parse(fs.readFileSync(new URL('../../tokens/tokens.json', import.meta.url), 'utf8'));
+  const themes = Object.entries(visualThemes).filter(([, theme]) => theme.privatePlanes);
+  assert.equal(themes.length, 8);
+  for (const [id, {dark, privatePlanes}] of themes) {
+    const p = {...dark, ...privatePlanes};
+    assert.ok(contrast(hex(p.secondary), hex(p.mutedSurface)) >= 4.5, id + ' footer');
+    for (const wash of washes) {
+      const back = over([...hex(p.canvas), wash], brightest);
+      assert.ok(contrast(hex(p.ink), back) >= 7, `${id} ink at ${wash}`);
+      const small = contrast(hex(p.secondary), back);
+      assert.ok(small >= 4.5, `${id} small text at ${wash}: ${small.toFixed(2)}`);
+    }
+  }
+});

@@ -27,6 +27,55 @@ index 6a06fde..4420f45 100644
      *error = "Browser window has no toolbar.";
      return false;
    }
+diff --git a/chrome/browser/ui/views/extensions/extension_popup.cc b/chrome/browser/ui/views/extensions/extension_popup.cc
+index 4381c74..1fc3693 100644
+--- a/chrome/browser/ui/views/extensions/extension_popup.cc
++++ b/chrome/browser/ui/views/extensions/extension_popup.cc
+@@ -6,6 +6,8 @@
+ 
+ #include <utility>
+ 
++#include "blanc/browser/ui/blanc_prototype_ui.h"
++
+ #include "base/check.h"
+ #include "base/functional/bind.h"
+ #include "base/memory/raw_ptr.h"
+@@ -57,9 +59,12 @@ namespace {
+ 
+ // Returns true if `anchor` is a view that isn't drawn, e.g. a toolbar button
+ // while fullscreen hides the toolbar on platforms without immersive mode.
+-bool IsAnchorViewHidden(views::BubbleAnchor anchor) {
++// Blanc: an Auto-hide Island is still on its way down when its popup is made,
++// and the popup follows its Extensions button there.
++bool IsAnchorViewHidden(BrowserWindowInterface* browser,
++                        views::BubbleAnchor anchor) {
+   views::View* view = anchor.GetIfView();
+-  return view && !view->IsDrawn();
++  return view && !view->IsDrawn() && !blanc_prototype::IsIslandWindow(browser);
+ }
+ 
+ }  // namespace
+@@ -298,8 +303,9 @@ ExtensionPopup::ExtensionPopup(
+     PopupShowAction show_action,
+     ShowPopupCallback callback)
+     : BubbleDialogDelegateView(
+-          IsAnchorViewHidden(anchor) ? views::BubbleAnchor() : anchor,
+-          IsAnchorViewHidden(anchor) ? views::BubbleBorder::TOP_RIGHT : arrow,
++          IsAnchorViewHidden(browser, anchor) ? views::BubbleAnchor() : anchor,
++          IsAnchorViewHidden(browser, anchor) ? views::BubbleBorder::TOP_RIGHT
++                                              : arrow,
+           views::BubbleBorder::STANDARD_SHADOW,
+           /*autosize=*/true),
+       browser_(browser),
+@@ -316,7 +322,7 @@ ExtensionPopup::ExtensionPopup(
+ 
+   // A hidden anchor has no meaningful screen bounds; anchor to the top
+   // trailing corner of the contents area instead.
+-  if (IsAnchorViewHidden(anchor)) {
++  if (IsAnchorViewHidden(browser, anchor)) {
+     SetAnchorWidget(
+         BrowserView::GetBrowserViewForBrowser(browser_)->GetWidget());
+     SetAnchorRect(bubble_anchor_util::GetNoToolbarAnchorRect(browser_));
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
 index 792701b..275e4aa 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc

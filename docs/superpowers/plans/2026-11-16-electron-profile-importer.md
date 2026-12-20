@@ -155,7 +155,9 @@ Found in task 7: once the import has created a second profile, Chromium opens it
 | P3 | The profile picker at launch after an import that created profiles: **answered 2026-11-16: the importer turns off Chromium's own "show at startup" setting**, so Blanc reopens its windows; anyone can switch it back on in the picker | Task 8 |
 | P2 | Downloads list: **answered 2026-11-16: leave it behind** | Task 6 |
 
-## Not imported, by design
+**December 18, 2026 (owner, "Close all gaps"):** O3 and P2 are reversed, and the list below is out of date. What moves now is in `docs/chromium-replacement/2026-12-18-profile-move-gaps.md`.
+
+## Not imported, by design (until December 18, 2026)
 
 Site cookies and storage (O3); reader appearance (the fork uses Chromium's Reading Mode); the Patron licence (no store yet); uBlock Origin and Widevine folders; blocker caches; `site-zoom.json`, `bang-icons.json`, `adblock-stats.json` and `crash-ledger.json` (not in the spec's table: listed in the import report as left behind).
 

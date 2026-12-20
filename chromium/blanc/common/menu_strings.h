@@ -17,6 +17,10 @@ struct Labels {
   std::u16string_view private_tab;
   std::u16string_view untitled_tab;
   std::u16string_view loading_tab;
+  std::u16string_view update_ready;
+  std::u16string_view update_ready_detail;
+  std::u16string_view restart_now;
+  std::u16string_view restart_later;
   std::u16string_view keyboard_shortcuts;
   std::u16string_view show_all_shortcuts;
   std::u16string_view undo;
@@ -33,7 +37,7 @@ struct Labels {
   std::array<std::u16string_view, 19> shortcut_rows;
 };
 inline constexpr Labels kLabels_en = {
-    u"New Mini Window", u"New Private Tab", u"New Private Window", u"Check for Updates…", u"Private tab", u"New Tab", u"Loading…", u"Keyboard Shortcuts", u"Show All Shortcuts…", u"Undo", u"Redo", u"Cut", u"Copy", u"Copy Clean Link", u"Paste", u"Paste and Go", u"Delete", u"Select All", u"Some extensions need attention.",
+    u"New Mini Window", u"New Private Tab", u"New Private Window", u"Check for Updates…", u"Private tab", u"New Tab", u"Loading…", u"Update {version} downloaded", u"Restart to apply it. Blanc will reopen when installation completes.", u"Restart Now", u"Later", u"Keyboard Shortcuts", u"Show All Shortcuts…", u"Undo", u"Redo", u"Cut", u"Copy", u"Copy Clean Link", u"Paste", u"Paste and Go", u"Delete", u"Select All", u"Some extensions need attention.",
     {{u"New Window — Ctrl+N",
       u"New Tab — Ctrl+T",
       u"New Private Tab — Ctrl+Shift+N",
@@ -71,7 +75,7 @@ inline constexpr Labels kLabels_en = {
       u"Previous Group — ⌥⌘↑",
       u"Tab or Group 1–9 — ⌘1–9"}}};
 inline constexpr Labels kLabels_de = {
-    u"Neues Mini-Fenster", u"Neuer privater Tab", u"Neues privates Fenster", u"Nach Updates suchen…", u"Privater Tab", u"Neuer Tab", u"Wird geladen…", u"Tastenkürzel", u"Alle Tastenkürzel anzeigen…", u"Rückgängig", u"Wiederholen", u"Ausschneiden", u"Kopieren", u"Bereinigten Link kopieren", u"Einfügen", u"Einfügen und öffnen", u"Löschen", u"Alles auswählen", u"Einige Erweiterungen erfordern deine Aufmerksamkeit.",
+    u"Neues Mini-Fenster", u"Neuer privater Tab", u"Neues privates Fenster", u"Nach Updates suchen…", u"Privater Tab", u"Neuer Tab", u"Wird geladen…", u"Update {version} heruntergeladen", u"Starte neu, um es anzuwenden. Blanc öffnet sich wieder, sobald die Installation abgeschlossen ist.", u"Jetzt neu starten", u"Später", u"Tastenkürzel", u"Alle Tastenkürzel anzeigen…", u"Rückgängig", u"Wiederholen", u"Ausschneiden", u"Kopieren", u"Bereinigten Link kopieren", u"Einfügen", u"Einfügen und öffnen", u"Löschen", u"Alles auswählen", u"Einige Erweiterungen erfordern deine Aufmerksamkeit.",
     {{u"Neues Fenster — Strg+N",
       u"Neuer Tab — Strg+T",
       u"Neuer privater Tab — Strg+Umschalt+N",
@@ -109,7 +113,7 @@ inline constexpr Labels kLabels_de = {
       u"Vorherige Gruppe — ⌥⌘↑",
       u"Tab oder Gruppe 1–9 — ⌘1–9"}}};
 inline constexpr Labels kLabels_es = {
-    u"Nueva miniventana", u"Nueva pestaña privada", u"Nueva ventana privada", u"Buscar actualizaciones…", u"Pestaña privada", u"Nueva pestaña", u"Cargando…", u"Atajos de teclado", u"Mostrar todos los atajos…", u"Deshacer", u"Rehacer", u"Cortar", u"Copiar", u"Copiar enlace limpio", u"Pegar", u"Pegar e ir", u"Eliminar", u"Seleccionar todo", u"Algunas extensiones requieren tu atención.",
+    u"Nueva miniventana", u"Nueva pestaña privada", u"Nueva ventana privada", u"Buscar actualizaciones…", u"Pestaña privada", u"Nueva pestaña", u"Cargando…", u"Actualización {version} descargada", u"Reinicia para aplicarla. Blanc se volverá a abrir cuando termine la instalación.", u"Reiniciar ahora", u"Más tarde", u"Atajos de teclado", u"Mostrar todos los atajos…", u"Deshacer", u"Rehacer", u"Cortar", u"Copiar", u"Copiar enlace limpio", u"Pegar", u"Pegar e ir", u"Eliminar", u"Seleccionar todo", u"Algunas extensiones requieren tu atención.",
     {{u"Nueva ventana — Ctrl+N",
       u"Nueva pestaña — Ctrl+T",
       u"Nueva pestaña privada — Ctrl+Mayús+N",
@@ -147,7 +151,7 @@ inline constexpr Labels kLabels_es = {
       u"Grupo anterior — ⌥⌘↑",
       u"Pestaña o grupo 1–9 — ⌘1–9"}}};
 inline constexpr Labels kLabels_fr = {
-    u"Nouvelle mini-fenêtre", u"Nouvel onglet privé", u"Nouvelle fenêtre privée", u"Rechercher des mises à jour…", u"Onglet privé", u"Nouvel onglet", u"Chargement…", u"Raccourcis clavier", u"Afficher tous les raccourcis…", u"Annuler", u"Rétablir", u"Couper", u"Copier", u"Copier le lien épuré", u"Coller", u"Coller et accéder", u"Supprimer", u"Tout sélectionner", u"Certaines extensions nécessitent votre attention.",
+    u"Nouvelle mini-fenêtre", u"Nouvel onglet privé", u"Nouvelle fenêtre privée", u"Rechercher des mises à jour…", u"Onglet privé", u"Nouvel onglet", u"Chargement…", u"Mise à jour {version} téléchargée", u"Redémarrez pour l’appliquer. Blanc se rouvrira une fois l’installation terminée.", u"Redémarrer maintenant", u"Plus tard", u"Raccourcis clavier", u"Afficher tous les raccourcis…", u"Annuler", u"Rétablir", u"Couper", u"Copier", u"Copier le lien épuré", u"Coller", u"Coller et accéder", u"Supprimer", u"Tout sélectionner", u"Certaines extensions nécessitent votre attention.",
     {{u"Nouvelle fenêtre — Ctrl+N",
       u"Nouvel onglet — Ctrl+T",
       u"Nouvel onglet privé — Ctrl+Maj+N",
@@ -185,7 +189,7 @@ inline constexpr Labels kLabels_fr = {
       u"Groupe précédent — ⌥⌘↑",
       u"Onglet ou groupe 1–9 — ⌘1–9"}}};
 inline constexpr Labels kLabels_it = {
-    u"Nuova minifinestra", u"Nuova scheda privata", u"Nuova finestra privata", u"Controlla aggiornamenti…", u"Scheda privata", u"Nuova scheda", u"Caricamento…", u"Scorciatoie da tastiera", u"Mostra tutte le scorciatoie…", u"Annulla", u"Ripeti", u"Taglia", u"Copia", u"Copia link pulito", u"Incolla", u"Incolla e vai", u"Elimina", u"Seleziona tutto", u"Alcune estensioni richiedono la tua attenzione.",
+    u"Nuova minifinestra", u"Nuova scheda privata", u"Nuova finestra privata", u"Controlla aggiornamenti…", u"Scheda privata", u"Nuova scheda", u"Caricamento…", u"Aggiornamento {version} scaricato", u"Riavvia per applicarlo. Blanc si riaprirà al termine dell’installazione.", u"Riavvia ora", u"Più tardi", u"Scorciatoie da tastiera", u"Mostra tutte le scorciatoie…", u"Annulla", u"Ripeti", u"Taglia", u"Copia", u"Copia link pulito", u"Incolla", u"Incolla e vai", u"Elimina", u"Seleziona tutto", u"Alcune estensioni richiedono la tua attenzione.",
     {{u"Nuova finestra — Ctrl+N",
       u"Nuova scheda — Ctrl+T",
       u"Nuova scheda privata — Ctrl+Maiusc+N",
@@ -223,7 +227,7 @@ inline constexpr Labels kLabels_it = {
       u"Gruppo precedente — ⌥⌘↑",
       u"Scheda o gruppo 1–9 — ⌘1–9"}}};
 inline constexpr Labels kLabels_pt_BR = {
-    u"Nova minijanela", u"Nova aba privada", u"Nova janela privada", u"Verificar atualizações…", u"Aba privada", u"Nova aba", u"Carregando…", u"Atalhos de teclado", u"Mostrar todos os atalhos…", u"Desfazer", u"Refazer", u"Recortar", u"Copiar", u"Copiar link limpo", u"Colar", u"Colar e acessar", u"Excluir", u"Selecionar tudo", u"Algumas extensões precisam da sua atenção.",
+    u"Nova minijanela", u"Nova aba privada", u"Nova janela privada", u"Verificar atualizações…", u"Aba privada", u"Nova aba", u"Carregando…", u"Atualização {version} baixada", u"Reinicie para aplicar. O Blanc vai reabrir quando a instalação terminar.", u"Reiniciar agora", u"Mais tarde", u"Atalhos de teclado", u"Mostrar todos os atalhos…", u"Desfazer", u"Refazer", u"Recortar", u"Copiar", u"Copiar link limpo", u"Colar", u"Colar e acessar", u"Excluir", u"Selecionar tudo", u"Algumas extensões precisam da sua atenção.",
     {{u"Nova janela — Ctrl+N",
       u"Nova aba — Ctrl+T",
       u"Nova aba privada — Ctrl+Shift+N",

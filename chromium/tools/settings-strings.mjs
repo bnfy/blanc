@@ -234,6 +234,8 @@ export const STRINGS = [
   ['blancLanguageHint', 'settings.language.hint'],
   ['blancLanguageSystem', 'settings.language.system'],
   ['blancLanguageRelaunch', 'settings.language.relaunch'],
+  // About's update row in Blanc for macOS (the release channel).
+  ['blancUpdatesCheck', 'menu.checkForUpdates'],
 ];
 
 // Strings shipping has no words for (blanc/fork-strings.json), each in every
@@ -259,7 +261,13 @@ export const FORK_STRINGS = [
   ['blancProfileImportPins', 'settings.profileImport.pins'],
   ['blancProfileImportNotRead', 'settings.profileImport.notRead'],
   ['blancProfileImportLeftBehind', 'settings.profileImport.leftBehind'],
+  ['blancProfileImportSignInsFailed', 'settings.profileImport.signInsFailed'],
+  ['blancProfileImportCookies', 'settings.profileImport.cookies'],
+  ['blancProfileImportDownloads', 'settings.profileImport.downloads'],
   ['blancProfileImportSyncFailed', 'settings.profileImport.syncFailed'],
+  ['blancUpdatesHint', 'settings.updates.hint'],
+  ['blancUpdatesChecking', 'settings.updates.checking'],
+  ['blancUpdatesWithdrawn', 'settings.updates.withdrawn'],
   // Shipping's words since bnfy/blanc#1792 (#1734 part 3), after this pin.
   ['blancMiniLinks', 'settings.general.miniWindowLinks.label'],
   ['blancMiniLinksHint', 'settings.general.miniWindowLinks.hint'],

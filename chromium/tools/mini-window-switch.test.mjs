@@ -118,9 +118,16 @@ test('native lists other windows\' tabs and focuses a tab by id or by its Space 
   assert.match(native, /if \(method == "miniSwitchFocusUrl" && args\.size\(\) == 3 && args\[0\]\.is_string\(\) && args\[1\]\.is_string\(\) && args\[2\]\.is_int\(\)\) \{/);
 });
 
-// A new mini window opens its search only once its panel page listens:
-// an Island event sent earlier is lost and the panel shows empty lists.
-test('a new mini window\'s search opens once its panel listens', () => {
-  assert.match(host, /if \(pruneOverlayShowSubscribers\(\)\?\.size \|\| tries <= 0\) window\.BlancPrototypeHost\.open\(true\);\s*else setTimeout\(\(\) => openWhenListening\(tries - 1\), 50\);/);
-  assert.match(host, /setTimeout\(\(\) => openWhenListening\(100\), 50\);/);
+// A mini window opens with its Island closed (owner, December 19, 2026), and
+// nothing in the host opens it for one.
+test('a new mini window leaves its Island closed', () => {
+  const refresh = host.slice(host.indexOf('async function refreshNow()'), host.indexOf('syncProtected();', host.indexOf('async function refreshNow()')));
+  assert.match(refresh, /miniWindowCanMove/);
+  assert.doesNotMatch(refresh, /\bshow\(|BlancPrototypeHost\.open/);
+});
+
+// The panel waits for its page to listen: an Island event sent earlier is
+// lost and the panel shows empty lists.
+test('the Island opens once its panel listens', () => {
+  assert.match(host, /async function showSurface\([^\n]*\{\n(?:\s*\/\/[^\n]*\n)*\s*for \(let tries = 100; tries > 0 && !pruneOverlayShowSubscribers\(\)\?\.size; tries--\)\s*await new Promise\(resolve => setTimeout\(resolve, 50\)\);/);
 });
