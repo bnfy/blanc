@@ -21,6 +21,22 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-20 — A switch for the Island's approach swell (new patch 0150).**
+  The owner asked to be able to turn off the closed Island growing as the mouse
+  comes near. Settings › Appearance › Grow the Island as the pointer approaches,
+  under Open the Island on hover (`blanc.island.approach_swell`, a boolean
+  profile pref, on by default). Off, the pill never rises or grows; the host
+  gates it in `proximityAwake`, so clicking, hover-open, Auto-hide and the glass
+  never hear of it. `blanc_prototype_ui.cc` sends the value as
+  `islandApproachSwell` and refreshes every open Island when it changes: a pill
+  already grown rests at once, and turning it on works from the next pointer
+  move. Reduce motion still turns the swell off by itself. The words are fork
+  strings in all six languages (`settings.islandApproachSwell.*`). Like Tab
+  icons, it isn't carried by profile import or Sync, since shipping has the
+  swell but no setting for it. `tests/native-island-swell.mjs` now covers off,
+  on, a live change, a second window and a relaunch; **it has not been run on a
+  build yet**. The 141 incremental desktop patches cover 444 text paths in 1188
+  hunks (477 paths in 1377 hunks with the foundation baseline).
 - **2026-12-20 — A ping that arrives mid-save no longer stops a suite.** The
   Windows night `20261220-0400` (build 964) failed with 348 cases passed and
   none failed: in `platform-services.feature:7` the stand-in usage collector

@@ -283,6 +283,9 @@ export const commands={
  setSearchSuggestions:(w,on)=>setSwitch(w,'search','blancSearchSuggestions',on),
  // #1505: Settings → Appearance → Switch to an unused new tab.
  setReuseNewTab:(w,on)=>setSwitch(w,'appearance','blancReuseNewTab',on),
+ // Patch 0150: Settings → Appearance → Grow the Island as the pointer approaches.
+ setIslandApproachSwell:(w,on)=>setSwitch(w,'appearance','blancIslandApproachSwell',on),
+ islandApproachSwell:w=>readSwitch(w,'appearance','blancIslandApproachSwell'),
  searchSuggestions:w=>readSwitch(w,'search','blancSearchSuggestions'),
  setAppearance:(w,theme)=>inSettings(w,'appearance',async(a,d)=>{const select=d.find('#colorSchemeModeSelect');
   if(!select)return {missing:'#colorSchemeModeSelect'};

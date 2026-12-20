@@ -644,6 +644,9 @@ uint32_t ActiveSandboxFlags(content::RenderFrameHost* frame) {
 
 // Shipping's islandHoverOpen (F1): off by default.
 constexpr char kIslandHoverOpenPref[] = "blanc.island.hover_open";
+// The closed Island grows as the pointer approaches (registered by patch
+// 0150, on by default). host.js proximityAwake reads it.
+constexpr char kIslandApproachSwellPref[] = "blanc.island.approach_swell";
 // Shipping's islandSiteColors and searchPriorityResults (patch 0023).
 constexpr char kIslandSiteColorsPref[] = "blanc.island.site_colors";
 #if BUILDFLAG(IS_MAC)
@@ -5526,6 +5529,7 @@ base::DictValue Snapshot(BrowserWindowInterface* browser, Owner* owner) {
       // Hover-open (F1) asks for both: the setting, and whether this window
       // is the one in front, as shipping's islandHoverEligible does.
       .Set("islandHoverOpen", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(kIslandHoverOpenPref))
+      .Set("islandApproachSwell", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(kIslandApproachSwellPref))
       .Set("appIcon", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetString(kAppIconPref))
       .Set("islandSize", owner->strip_height == 84 ? "extra-large" : owner->strip_height == 76 ? "large" : "default")
       // The shared TabsSnapshot contract still requires this field. Both
@@ -7560,8 +7564,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
                       base::BindRepeating(&Handler::OnIslandAutoHideChanged, base::Unretained(this)));
     island_prefs_.Add(std::string(blanc::island_autohide::kStylePref),
                       base::BindRepeating(&Handler::OnIslandAutoHideStyleChanged, base::Unretained(this)));
-    for (const char* pref : {kVerticalTabsTextSizePref, kSearchPriorityResultsPref, kAppIconPref,
-                             kIslandTabIndicatorsPref})
+    for (const char* pref : {kVerticalTabsTextSizePref, kSearchPriorityResultsPref,
+                             kIslandApproachSwellPref, kAppIconPref, kIslandTabIndicatorsPref})
       island_prefs_.Add(pref, base::BindRepeating(&Handler::OnIslandSettingChanged, base::Unretained(this)));
     island_prefs_.Add(kIslandSiteColorsPref,
                       base::BindRepeating(&Handler::OnSiteColorsChanged, base::Unretained(this)));
