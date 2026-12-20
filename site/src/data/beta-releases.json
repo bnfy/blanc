@@ -1,5 +1,155 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.26",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.26",
+    "name": "Blanc Beta 2.0.0-beta.26",
+    "publishedAt": "2026-12-20T17:52:26.000Z",
+    "humanDate": "December 20, 2026",
+    "machineDate": "2026-12-20",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.26",
+    "anchor": "beta-mac-2-0-0-beta-26",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Importing from the regular Blanc brings nearly everything."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → About now also copies your website sign-ins and sites' data, your downloads list, the order of your Favorites, zoom levels you set for sites, the names you gave your tabs, link rules, mouse gestures and more. A few settings for features this beta doesn't have stay behind. Your regular Blanc and its data are left as they are. The import runs once, so if you already used it, the rest won't be added."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Mini windows open with the Island closed."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Start typing on the Start Page and the search opens with what you typed."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Private tabs look right on a light Mac."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Island, its buttons and the private Start Page now share one dark look, with text that's easy to read."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Pinned tabs in a closed Space keep their home pages."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Closing a Space could make its pinned tabs forget the page they return to. A home page that was already lost can't be brought back, so set it again on those tabs."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With Auto-hide on, a window that an extension opens by itself now appears under the Island instead of in the window's top-right corner."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Buttons that aren't available, such as Forward with nowhere to go, are easier to see in the open Island and in Glance."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "In Glance, pressing Escape right after Change closes the list, not the whole Glance."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-linux-161.0.8219.960",
     "product": "beta",
     "platform": "linux",
