@@ -16,6 +16,16 @@ if [ -f /etc/apt/apt-mirrors.txt ]; then
   # kernel.org can't serve: on December 17, 2026 kernel.org's index listed
   # pango 1.57.0-1ubuntu0.1 but its pool returned 404, failing every browser install.
   printf 'http://mirrors.edge.kernel.org/ubuntu/\tpriority:1\nhttp://archive.ubuntu.com/ubuntu/\tpriority:2\n' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+  # kernel.org can also crawl or stop answering: on December 20, 2026 it sent
+  # about 50 kB/s and then nothing, and installs stalled until their jobs timed
+  # out. When it can't deliver a package index (about 1.5 MB) in 15 seconds
+  # and archive.ubuntu.com can, this job ranks archive.ubuntu.com first.
+  index="dists/$(. /etc/os-release && echo "$VERSION_CODENAME")/main/binary-$(dpkg --print-architecture)/Packages.gz"
+  fetch() { curl -4 -fsS -o /dev/null --max-time 15 "$1$index"; }
+  if ! fetch http://mirrors.edge.kernel.org/ubuntu/ && fetch http://archive.ubuntu.com/ubuntu/; then
+    echo 'mirrors.edge.kernel.org is slow or down; archive.ubuntu.com goes first for this job.' >&2
+    printf 'http://archive.ubuntu.com/ubuntu/\tpriority:1\nhttp://mirrors.edge.kernel.org/ubuntu/\tpriority:2\n' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+  fi
 fi
 for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
   if [ -f "$file" ]; then
