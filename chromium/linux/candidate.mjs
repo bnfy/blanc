@@ -36,6 +36,7 @@ export function signedCandidateName(arch) {
 
 function packageName(channel) {
   if (channel === 'beta') return 'blanc-beta';
+  if (channel === 'stable') return 'blanc';
   if (channel === 'preview') return 'blanc-prototype';
   throw new Error(`Unknown Linux channel: ${channel}`);
 }

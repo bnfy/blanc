@@ -13,7 +13,7 @@ const records = path.join(os.homedir(), 'Projects/Blanc/records');
 // The retention inventory is private. Locate the owner's original by digest,
 // then verify the signature and the complete inventory before trusting any path.
 export function productionRecord(pointer, root = records) {
-  for (const lane of ['linux-release', 'player-linux-release']) {
+  for (const lane of ['linux-release', 'player-linux-release', 'linux-stable-release', 'player-linux-stable-release']) {
     const base = path.join(root, lane);
     const entries = readIfPresent(() => fs.readdirSync(base, {withFileTypes: true}), []);
     for (const entry of entries) {
@@ -22,7 +22,7 @@ export function productionRecord(pointer, root = records) {
       const signedTree = path.join(work, 'signed-tree/signed-tree.json');
       const bytes = readIfPresent(() => fs.readFileSync(signedTree));
       if (!bytes || JSON.parse(bytes).digest !== pointer.digest) continue;
-      const directory = lane === 'player-linux-release' ? 'approved'
+      const directory = lane.startsWith('player-') ? 'approved'
         : JSON.parse(fs.readFileSync(path.join(work, 'signing-receipt.json'))).directory;
       const approved = path.resolve(work, directory);
       check(approved.startsWith(path.resolve(work) + path.sep), 'approval outside the release folder');

@@ -90,10 +90,15 @@ takes effect when the Worker is deployed and needs no key and no new build.
   belongs to the rehearsal.
 - The stable release commands don't exist: `windows-release.mjs` and
   `linux-release.mjs` accept only betas (G6).
-- Blanc Player isn't in the stable repository. Its package's own setup script
-  looks for the beta's address, so on a computer with only stable Blanc it adds
-  the beta's source as well. The two don't conflict, but stable's repository
-  should carry Player before 2.0 ships.
+- Blanc Player: the stable repository, its release command (`--stable`) and the
+  hosted proof carry it. Player's own setup script, on `main`, adds stable's
+  source unless either browser's is there. Player has no public release and
+  the stable repository has no packages, so nothing is published. Stable Blanc
+  has to be published before Player's first Linux release, because a computer
+  with only Player would otherwise ask for a repository that doesn't exist.
+  Blanc's one-click Player install on Linux stays off for both channels until
+  its list of PackageKit origins is filled from a hosted run
+  (`player_install_linux.cc`).
 - The picture in the "make default" dialog still has "Blanc Beta" drawn in it
   (`settings_illustration.svg`, patch 0109).
 

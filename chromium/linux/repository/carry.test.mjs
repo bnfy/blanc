@@ -28,6 +28,22 @@ test('productionRecord skips missing lanes and inventories but propagates other 
   assert.throws(() => productionRecord(pointer, root), {code: 'ENOTDIR'});
 });
 
+test('each repository\u2019s records are found by their digest, in its own folder', t => {
+  const root = temporary(t);
+  const place = (lane, name, digest) => {
+    const work = path.join(root, lane, name);
+    fs.mkdirSync(path.join(work, 'signed-tree'), {recursive: true});
+    fs.writeFileSync(path.join(work, 'signed-tree/signed-tree.json'), JSON.stringify({digest}));
+    return work;
+  };
+  const beta = place('player-linux-release', '1.57.0', sha256('beta'));
+  const stable = place('player-linux-stable-release', '1.57.0', sha256('stable'));
+  for (const [work, name] of [[beta, 'beta'], [stable, 'stable']]) {
+    assert.deepEqual(productionRecord({generation: 2, digest: sha256(name)}, root),
+      {work, signedTree: path.join(work, 'signed-tree/signed-tree.json'), approved: path.join(work, 'approved')});
+  }
+});
+
 test('a Beta record requires the approval directory from its signing receipt', t => {
   const root = temporary(t), work = path.join(root, 'linux-release', '158.0.8127.905');
   const signedTree = path.join(work, 'signed-tree/signed-tree.json');

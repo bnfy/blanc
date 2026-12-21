@@ -58,13 +58,15 @@ on:
         required: false
         type: string
       repository:
-        description: Repository for player-proof (Beta proofs require staging)
+        description: Repository for player-proof (Beta proofs require staging; stable-* is stable Blanc's own)
         required: false
         type: choice
         default: staging
         options:
           - staging
           - production
+          - stable-staging
+          - stable-production
       suite:
         description: Suite to run after the two display checks
         required: true
@@ -1130,7 +1132,8 @@ jobs:
           sudo unshare --net bash -euc '
             ip link set lo up
             exec runuser -u "$1" -- env PATH="$2" BLANC_REQUIRE_REPO_TOOLS=1 node --test \
-              chromium/tools/linux-repository.test.mjs chromium/linux/repository/worker/worker.test.mjs
+              chromium/tools/linux-repository.test.mjs chromium/tools/linux-stable-repository.test.mjs \
+              chromium/linux/repository/worker/worker.test.mjs
           ' -- "$(id -un)" "$PATH"
       - name: Download the approved packages from the candidate draft
         if: ${{ inputs.sha256 != '' }}

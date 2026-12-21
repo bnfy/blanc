@@ -19,19 +19,21 @@ const origin = 'https://pkg.blanc.day';
 const hash = data => createHash('sha256').update(data).digest('hex');
 const debs = (name, n) => ['amd64', 'arm64'].map(a => `deb/pool/main/b/${name}/${name}_161.0.8219.${n}-1_${a}.deb`);
 const rpms = (name, n) => ['x86_64', 'aarch64'].map(a => `rpm/stable/${a}/${name}-161.0.8219.${n}-1.${a}.rpm`);
+const player = ['deb/pool/main/b/blanc-player/blanc-player_1.57.0_amd64.deb', 'rpm/stable/x86_64/blanc-player-1.57.0.x86_64.rpm'];
 const repomd = 'rpm/stable/x86_64/repodata/repomd.xml';
 const mirrorlist = 'rpm/stable/x86_64/mirrorlist';
 const inRelease = 'deb/dists/stable/InRelease';
 const index = arch => `deb/dists/stable/main/binary-${arch}/Packages`;
 
-async function release(t, {name = 'blanc', build, rollout, label = build}) {
+async function release(t, {name = 'blanc', build, rollout, label = build, withPlayer = false}) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'stable-repo-'));
   t.after(() => rmSync(dir, {recursive: true, force: true}));
-  const contents = new Map([...debs(name, build), ...rpms(name, build)].map(file => [file, file]));
+  const contents = new Map([...debs(name, build), ...rpms(name, build), ...(withPlayer ? player : [])].map(file => [file, file]));
   contents.set(repomd, 'repomd ' + label).set(inRelease, 'InRelease ' + label);
   for (const arch of ['amd64', 'arm64']) {
     contents.set(index(arch), `Package: ${name}\nVersion: 161.0.8219.${build}-1\n`
-      + (rollout === undefined ? '' : `Phased-Update-Percentage: ${rollout}\n`) + '\n');
+      + (rollout === undefined ? '' : `Phased-Update-Percentage: ${rollout}\n`) + '\n'
+      + (withPlayer && arch === 'amd64' ? 'Package: blanc-player\nVersion: 1.57.0\n\n' : ''));
   }
   for (const [file, text] of contents) {
     await mkdir(path.dirname(path.join(dir, file)), {recursive: true});
@@ -98,6 +100,26 @@ test('Fedora stays on the last full release until the next one reaches everyone'
   assert.equal(now.rpmGeneration, undefined);
   assert.equal(await fedora(), 'repomd 987');
   assert.equal(await text('stable/generations/981/' + repomd), 404);
+});
+
+test('the stable repository carries Blanc Player through browser rollouts', async t => {
+  const bucket = new MemoryBucket();
+  const {text, publish, fedora} = repositoryOf(bucket);
+  let now = await publish(await release(t, {build: 981}), 981);
+  // Player is added on its own, under a number no browser build uses.
+  now = await publish(await release(t, {build: 981, label: 982, withPlayer: true}), 982, now);
+  assert.equal(now.rpmGeneration, undefined);
+  assert.equal(await fedora(), 'repomd 982');
+  for (const [generation, rollout] of [[984, 10], [985, 50], [986, 90]]) {
+    now = await publish(await release(t, {build: 984, rollout, label: generation, withPlayer: true}), generation, now);
+    // The rollout is the browser's, and Fedora stays on the tree that already has Player.
+    assert.equal(now.rpmGeneration, 982);
+    assert.equal(await fedora(), 'repomd 982');
+  }
+  now = await publish(await release(t, {build: 984, label: 987, withPlayer: true}), 987, now);
+  assert.equal(await fedora(), 'repomd 987');
+  for (const file of player) assert.equal(await text('stable/' + file), file);
+  for (const file of player) assert.equal(await text(file), 404, 'the beta repository has its own copy');
 });
 
 test('withdrawing a release publishes the last good packages again', async t => {
@@ -183,6 +205,17 @@ with tempfile.TemporaryDirectory() as tmp:
         assert metadata.approved_rollout(stable) == rollout
         version, rows = metadata.approved(stable)
         assert version == '161.0.8219.983' and len(metadata.selected_packages(version, rows)) == 4
+    # Player joins either approval; the rollout stays a separate, stable-only field.
+    for root in (stable, beta):
+        (root / 'blanc-player_1.57.0_amd64.deb').write_bytes(b'deb')
+        (root / 'blanc-player-1.57.0.x86_64.rpm').write_bytes(b'rpm')
+    metadata.write_approval(stable, 25)
+    doc = json.loads((stable / 'approved-packages.json').read_text())
+    assert doc['schema'] == 2 and doc['rollout'] == 25 and doc['player']['version'] == '1.57.0'
+    version, rows = metadata.approved(stable)
+    assert len(rows) == 10 and len(metadata.selected_packages(version, rows)) == 6
+    for name in ('blanc-player_1.57.0_amd64.deb', 'blanc-player-1.57.0.x86_64.rpm'):
+        (beta / name).unlink()
     refused(metadata.write_approval, beta, 100)
     metadata.write_approval(beta)
     assert metadata.approved_rollout(beta) is None
@@ -240,6 +273,7 @@ test('real apt offers our stable index to the phased share, and to everyone at 1
 from pathlib import Path
 import getpass, metadata, os, subprocess, sys, tempfile
 APPDATA = Path(sys.argv[1]).read_text().replace('@@PACKAGE', 'blanc').replace('@@MAINTMAIL', 'support@blanc.day').replace('@@PROJECT_LICENSE', 'MIT')
+PLAYERDATA = APPDATA.replace('blanc.desktop', 'blanc-player.desktop')
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
     # apt is under test here, so dnf's index builder is a stand-in.
@@ -261,6 +295,16 @@ with tempfile.TemporaryDirectory() as tmp:
                            check=True, stdout=subprocess.DEVNULL)
         for arch in ('x86_64', 'aarch64'):
             (packages / f'blanc-161.0.8219.{n}-1.{arch}.rpm').write_bytes(b'rpm')
+    # Player in the same signed index. Only the browser is phased.
+    tree = root / 'player'
+    (tree / 'DEBIAN').mkdir(parents=True)
+    (tree / 'usr/share/metainfo').mkdir(parents=True)
+    (tree / 'usr/share/metainfo/blanc-player.metainfo.xml').write_text(PLAYERDATA)
+    (tree / 'DEBIAN/control').write_text('Package: blanc-player\nVersion: 1.57.0\nArchitecture: amd64\n'
+        'Maintainer: Bananify Creative <support@blanc.day>\nDescription: Protected video\n A longer line.\n')
+    subprocess.run(['dpkg-deb', '--root-owner-group', '-b', tree, packages / 'blanc-player_1.57.0_amd64.deb'],
+                   check=True, stdout=subprocess.DEVNULL)
+    (packages / 'blanc-player-1.57.0.x86_64.rpm').write_bytes(b'rpm')
     key = root / 'key.asc'
     key.write_text('key')
     apt = root / 'apt'
@@ -279,11 +323,15 @@ with tempfile.TemporaryDirectory() as tmp:
         plain = (tree / metadata.APT / 'main/binary-amd64/Packages').read_text()
         assert ('Phased-Update-Percentage: %d\n' % rollout in plain) == (rollout < 100), plain
         (apt / 'etc/sources.list.d/blanc.list').write_text(f'deb [trusted=yes arch=amd64] file:{tree}/deb stable main\n')
-        status.write_text('Package: blanc\nStatus: install ok installed\nVersion: 161.0.8219.970-1\nArchitecture: amd64\nMaintainer: x <x@x>\nDescription: x\n\n')
+        status.write_text('Package: blanc\nStatus: install ok installed\nVersion: 161.0.8219.970-1\nArchitecture: amd64\nMaintainer: x <x@x>\nDescription: x\n\n'
+            'Package: blanc-player\nStatus: install ok installed\nVersion: 1.56.0\nArchitecture: amd64\nMaintainer: x <x@x>\nDescription: x\n\n')
         run('update')
-        offered = lambda option: 'Inst blanc ' in run('-s', '-o', f'APT::Get::{option}-Include-Phased-Updates=true', 'upgrade')
+        offered = lambda option, name='blanc': f'Inst {name} ' in run('-s', '-o', f'APT::Get::{option}-Include-Phased-Updates=true', 'upgrade')
         assert offered('Always')
         assert offered('Never') == (rollout == 100), rollout
+        assert offered('Never', 'blanc-player'), rollout
+        assert 'Package: blanc-player\n' in (tree / metadata.APT / 'main/dep11/Components-amd64.yml').read_text()
+        assert 'blanc-player' not in (tree / metadata.APT / 'main/binary-arm64/Packages').read_text()
 `, fileURLToPath(new URL('../blanc/branding/linux/stable/metainfo.xml.template', import.meta.url)));
 });
 

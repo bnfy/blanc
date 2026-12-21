@@ -4,12 +4,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {sha256} from './policy.mjs';
-import {STAGES, runStage, status, realIO} from './player-linux-release.mjs';
+import {STAGES, proofRepository, runStage, status, realIO} from './player-linux-release.mjs';
 import {packageNames} from '../linux/candidate.mjs';
 
 const version = '1.56.0', sourceCommit = 'c'.repeat(40);
 const player = ['blanc-player-1.56.0.x86_64.rpm', 'blanc-player_1.56.0_amd64.deb'];
-const beta = build => ['arm64', 'x64'].flatMap(arch => Object.values(packageNames('158.0.8127.' + build, arch, 'beta')));
+const named = channel => build => ['arm64', 'x64'].flatMap(arch => Object.values(packageNames('158.0.8127.' + build, arch, channel)));
+const beta = named('beta');
 const row = file => ({file, size: file.length, sha256: sha256(file)});
 function inventory(names) {
   const files = names.map(file => {
@@ -18,7 +19,8 @@ function inventory(names) {
   }).sort((a, b) => a.path < b.path ? -1 : 1);
   return {schema: 1, files, digest: sha256(files.map(f => f.sha256 + '  ' + f.path + '\n').join(''))};
 }
-function fixture(t) {
+function fixture(t, channel = 'beta') {
+  const beta = named(channel);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'player-publication-'));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const work = path.join(root, version);
@@ -50,7 +52,7 @@ function fixture(t) {
     approve(dir, output) {
       fs.cpSync(dir, output, {recursive: true});
       fs.writeFileSync(path.join(output, 'approved-packages.json'), JSON.stringify({
-        schema: 2, releaseVersion: '158.0.8127.905', packages: [...beta(904), ...beta(905)].map(row),
+        schema: 2, releaseVersion: '158.0.8127.905', ...(channel === 'stable' ? {rollout: 100} : {}), packages: [...beta(904), ...beta(905)].map(row),
         player: {version, packages: player.map(row)}
       }));
     },
@@ -72,10 +74,10 @@ function fixture(t) {
     },
     prove(target) {
       return {run: 8, reports: ['ubuntu', 'debian', 'fedora'].flatMap(system =>
-        ['manual', 'packagekit'].map(method => ({system, method, version, repository: target, pass: true, digest: pointers[target].digest})))};
+        ['manual', 'packagekit'].map(method => ({system, method, version, repository: proofRepository(target, channel), pass: true, digest: pointers[target].digest})))};
     }
   };
-  const run = stage => runStage(stage, work, io);
+  const run = stage => runStage(stage, work, io, channel);
   const until = async stage => { for (const s of STAGES.slice(0, STAGES.indexOf(stage))) await run(s); };
   return {work, run, until, io, pointers, approved};
 }
@@ -187,4 +189,29 @@ test('a missing proof leg prevents publication', async t => {
   f.io.prove = () => ({run: 9, reports: []});
   await assert.rejects(f.run('proof'), /proof/);
   assert.equal(status(f.work).next, 'proof');
+});
+
+test('Player goes to the stable repository through the same stages', async t => {
+  const f = fixture(t, 'stable');
+  for (const stage of STAGES) await f.run(stage);
+  assert.equal(status(f.work, 'stable').next, null);
+  // One work folder belongs to one repository.
+  assert.throws(() => status(f.work), /journal/);
+  const record = f.io.approval(path.join(f.work, 'approved'));
+  assert.equal(record.rollout, 100);
+  assert.ok(record.packages.every(p => /^blanc[-_]158/.test(p.file)));
+});
+
+test('Player waits for a stable rollout to finish', async t => {
+  const f = fixture(t, 'stable');
+  f.pointers.production = {...f.pointers.production, rpmGeneration: 903};
+  await assert.rejects(f.run('preflight'), /finish the browser rollout/);
+});
+
+test('a stable publication refuses an approval that isn\u2019t at 100%', async t => {
+  const f = fixture(t, 'stable');
+  await f.until('approve');
+  const approval = f.io.approval;
+  f.io.approval = dir => ({...approval(dir), rollout: 25});
+  await assert.rejects(f.run('approve'), /approval differs/);
 });
