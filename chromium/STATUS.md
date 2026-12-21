@@ -5221,6 +5221,18 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Eighteenth Windows beta public (2026-12-21):** Blanc Beta 161.0.8219.970, GitHub
+pre-release `chromium-beta-windows-161.0.8219.970` at `5668c6516` (never latest;
+v1.56.1 stayed latest), published 15:09 UTC (10:09 a.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261221-0400` passed 636 suite cases with none rerun, signing run 50825979304
+(owner-approved), owner-signed package `a0909381…`, staging gate 50829065427, whose
+update proof updated the public 967 to 970, Sigstore-signed `SHA256SUMS`,
+verify-public 50830520821. Candidate `windows-x64-adebfeb5799362c8`. Website #2059.
+Its one visible change is the switch that stops the closed Island growing as the pointer
+approaches (patch 0150); `native-island-swell` passed all 12 checks on the night's
+Windows prototype `windows-x64-1a3fa9779f5b70c1` (run 50825652297) before the draft.
+
 **Seventeenth Windows beta public (2026-12-20):** Blanc Beta 161.0.8219.967, GitHub
 pre-release `chromium-beta-windows-161.0.8219.967` at `54628ae6a` (never latest;
 v1.56.1 stayed latest), published 18:52 UTC (1:52 p.m. EST) through
