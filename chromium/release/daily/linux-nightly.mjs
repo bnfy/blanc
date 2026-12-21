@@ -12,7 +12,7 @@ import {acquireLinuxHold, readLinuxHold, releaseLinuxHold, uploadUnderLinuxHold,
 import {ASSET_NAME} from '../../linux/candidate.mjs';
 import {checkInstallEvidence} from '../linux-release.mjs';
 import {claimedBuilds} from './desktop-nightly-rules.mjs';
-import {REPO} from '../../windows/draft-hold.mjs';
+import {REPO, ghRead} from '../../windows/draft-hold.mjs';
 import {CHROME_VERSION} from '../policy.mjs';
 import {serverResult, downloadResults, lostResultsReason} from './night-transport.mjs';
 
@@ -142,7 +142,7 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
     // A beta tarball another release may use is never replaced.
     const keep = new Set([...(ledger.builds ?? []).map(b => b.build), ...claimedBuilds(reservations), lastPass?.proofBuild, lastPass?.build]);
     let onDraft;
-    try { onDraft = JSON.parse(exec('gh', ['release', 'view', draft, '--repo', REPO, '--json', 'assets']).stdout || '{}').assets ?? []; } catch { onDraft = null; }
+    try { onDraft = JSON.parse(ghRead(io, ['release', 'view', draft, '--repo', REPO, '--json', 'assets'], 'GitHub did not list the draft\'s assets') || '{}').assets ?? []; } catch { onDraft = null; }
     if (!onDraft) stopWith({...base, status: 'fail', reason: 'could not read the Linux candidate draft'});
     for (const asset of onDraft) {
       const match = BETA_NAME.exec(asset.name);

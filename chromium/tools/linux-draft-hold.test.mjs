@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {LINUX_DRAFTS, LOCK_ASSETS, UPLOAD_ATTEMPTS, readLinuxHold, acquireLinuxHold, releaseLinuxHold, uploadUnderLinuxHold, deleteUnderLinuxHold,
   breakLinuxHold} from '../linux/draft-hold.mjs';
+import {READ_PAUSES} from '../windows/draft-hold.mjs';
 
 const DRAFT = 'fork-linux-candidate';
 // A fake GitHub draft (as windows-draft-hold.test.mjs): uploads without
@@ -144,3 +145,27 @@ test('an upload that keeps failing throws with gh\'s own words, cleaned and boun
   assert.equal(uploadsOf(state, PROTOTYPE), UPLOAD_ATTEMPTS);
 });
 
+
+// December 21, 2026: one failed listing ended the Linux night after its builds.
+const failReads = (io, times, stderr = 'HTTP 502: Bad Gateway\n') => {
+  const {exec} = io;
+  let left = times;
+  io.exec = (command, args) => command === 'gh' && args.includes('assets') && left-- > 0
+    ? {status: 1, stdout: '', stderr} : exec(command, args);
+};
+test('a listing that fails is read again, and the upload goes through', () => {
+  const {state, io} = fakeDraft();
+  const {owner} = acquireLinuxHold(io, 'nightly', 'n', DRAFT);
+  failReads(io, READ_PAUSES.length);
+  uploadUnderLinuxHold(io, owner, scratchFile('p'), PROTOTYPE, DRAFT);
+  assert.ok(state.assets.has(PROTOTYPE));
+  assert.deepEqual(state.calls.filter(c => c[0] === 'sleep').map(c => c[1]), [...READ_PAUSES]);
+});
+test('a listing that keeps failing throws with gh\'s own words and uploads nothing', () => {
+  const {state, io} = fakeDraft();
+  const {owner} = acquireLinuxHold(io, 'nightly', 'n', DRAFT);
+  failReads(io, Infinity);
+  assert.throws(() => uploadUnderLinuxHold(io, owner, scratchFile('p'), PROTOTYPE, DRAFT),
+    error => /did not list the draft/.test(error.message) && /HTTP 502: Bad Gateway/.test(error.detail));
+  assert.ok(!state.assets.has(PROTOTYPE));
+});
