@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-21",
   "stages": [
     { "id": "now", "label": "Now", "summary": "In the works" },
     { "id": "next", "label": "Next", "summary": "On the horizon" },
@@ -10,10 +10,10 @@
       "id": "blanc-mail",
       "stage": "now",
       "product": "Blancmail",
-      "title": "Blancmail for iPhone and Mac",
+      "title": "Blancmail for Mac and iPhone",
       "line": "Look forward to the mail. Try the beta on Mac or iPhone with your own Blanc address.",
       "icon": "/blanc-mail-icon.webp?v=80583d44",
-      "link": { "href": "/mail", "label": "Reserve your address" }
+      "link": { "href": "/mail", "label": "Try the betas" }
     },
     {
       "id": "blanc-for-teams",
