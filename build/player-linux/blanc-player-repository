@@ -1,5 +1,7 @@
 #!/bin/sh
-# Called at install and daily, since removing Blanc Beta can remove the shared source.
+# Called at install and daily, since removing Blanc or Blanc Beta can remove the source
+# Player was using. Both browsers' repositories carry Player, so either is enough. With
+# neither, this adds stable Blanc's, under the names stable Blanc's own package uses.
 set -eu
 app='/opt/Blanc Player'
 key="$app/blanc-repository.asc"
@@ -19,27 +21,27 @@ install_missing() {
 
 case "$(cat "$app/resources/package-type")" in
   deb)
-    keyring=/usr/share/keyrings/blanc-beta.gpg
-    if [ ! -e "$keyring" ]; then
-      tmp=$(mktemp -d)
-      trap 'rm -rf "$tmp"' EXIT
-      gpg --batch --dearmor --output "$tmp/key.gpg" "$key"
-      install_missing "$tmp/key.gpg" "$keyring"
-    fi
-    if ! grep -rqs 'https://pkg.blanc.day/deb' /etc/apt/sources.list.d &&
-       ! grep -qs 'https://pkg.blanc.day/deb' /etc/apt/sources.list; then
-      install_missing /dev/stdin /etc/apt/sources.list.d/blanc-beta.list <<'SOURCE'
-deb [arch=amd64 signed-by=/usr/share/keyrings/blanc-beta.gpg] https://pkg.blanc.day/deb stable main
+    keyring=/usr/share/keyrings/blanc.gpg
+    if ! grep -rqsE 'https://pkg\.blanc\.day/(stable/)?deb' /etc/apt/sources.list.d &&
+       ! grep -qsE 'https://pkg\.blanc\.day/(stable/)?deb' /etc/apt/sources.list; then
+      if [ ! -e "$keyring" ]; then
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        gpg --batch --dearmor --output "$tmp/key.gpg" "$key"
+        install_missing "$tmp/key.gpg" "$keyring"
+      fi
+      install_missing /dev/stdin /etc/apt/sources.list.d/blanc.list <<'SOURCE'
+deb [arch=amd64 signed-by=/usr/share/keyrings/blanc.gpg] https://pkg.blanc.day/stable/deb stable main
 SOURCE
     fi
     ;;
   rpm)
-    if ! grep -rqs 'https://pkg.blanc.day/rpm' /etc/yum.repos.d; then
+    if ! grep -rqsE 'https://pkg\.blanc\.day/(stable/)?rpm' /etc/yum.repos.d; then
       install_missing "$key" /etc/pki/rpm-gpg/RPM-GPG-KEY-blanc
-      install_missing /dev/stdin /etc/yum.repos.d/blanc-beta.repo <<'SOURCE'
-[blanc-beta]
-name=Blanc Beta
-mirrorlist=https://pkg.blanc.day/rpm/stable/$basearch/mirrorlist
+      install_missing /dev/stdin /etc/yum.repos.d/blanc.repo <<'SOURCE'
+[blanc]
+name=Blanc
+mirrorlist=https://pkg.blanc.day/stable/rpm/stable/$basearch/mirrorlist
 enabled=1
 gpgcheck=1
 repo_gpgcheck=1
