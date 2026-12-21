@@ -1,163 +1,129 @@
 import XCTest
 
-/// The App Store screenshots' captures, from the real app, run by
-/// `scripts/ios-app-store-screenshots.sh`, which sets `BLANC_SHOTS_DIR`.
-/// Without it (an ordinary test run, CI) this skips. Each shot starts from
-/// the `-BlancUITestAppStore` seed: paintings from The Met's open-access
-/// collection, a "Museum day" group, a "Work" Space and a shared "Trip"
-/// Space, and a MacBook Pro's tabs and two pages it sent here. The script
-/// then frames each capture with its caption (`scripts/ios-app-store-compose.mjs`).
 final class AppStoreScreenshotsUITests: XCTestCase {
-  private var app: XCUIApplication!
-  private var folder: URL!
-
-  override func setUpWithError() throws {
-    continueAfterFailure = false
-    let dir = ProcessInfo.processInfo.environment["BLANC_SHOTS_DIR"] ?? ""
-    try XCTSkipIf(dir.isEmpty, "run by scripts/ios-app-store-screenshots.sh")
-    folder = URL(fileURLWithPath: dir)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-  }
-
-  private var site: XCUIElement { app.buttons["pill.palette"] }
-
-  private func launch() {
-    app = XCUIApplication()
-    app.launchArguments = ["-BlancUITestAppStore", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-    app.launch()
-    waitForSite("metmuseum.org")
-  }
-
-  private func waitForSite(_ text: String, not: Bool = false) {
-    XCTAssertTrue(site.waitForExistence(timeout: 20))
-    let format = not ? "NOT (label CONTAINS %@)" : "label CONTAINS %@"
-    let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: format, text), object: site)
-    XCTAssertEqual(XCTWaiter().wait(for: [shown], timeout: 30), .completed, "the Island shows \(text)")
-  }
-
-  /// Waits for the page's images and any motion to settle, then saves the
-  /// whole screen.
-  private func shoot(_ name: String, settle: UInt32 = 8) throws {
-    sleep(settle)
-    let file = folder.appendingPathComponent("\(name).png")
-    // The unfolded iPhone Duo's inner display screenshots black from here, so
-    // with BLANC_SHOTS_BY_HAND set this waits for a Device Hub screenshot
-    // saved as <name>.png, announced by <name>.pending.
-    if ProcessInfo.processInfo.environment["BLANC_SHOTS_BY_HAND"] == "1" {
-      try Data().write(to: folder.appendingPathComponent("\(name).pending"))
-      let deadline = Date().addingTimeInterval(600)
-      while !FileManager.default.fileExists(atPath: file.path) {
-        XCTAssertLessThan(Date(), deadline, "a screenshot of \(name)")
-        usleep(500_000)
-      }
-      return
+    let app = XCUIApplication()
+    var folder: URL!
+    var wide: Bool { UIDevice.current.userInterfaceIdiom == .pad || ProcessInfo.processInfo.environment["BLANC_WIDE"] == "1" }
+    var site: XCUIElement { app.buttons["pill.palette"].firstMatch }
+    var input: XCUIElement { app.textFields["island.address"].firstMatch }
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        let path = ProcessInfo.processInfo.environment["BLANC_SHOTS_DIR"] ?? ""
+        try XCTSkipIf(path.isEmpty, "Screenshots only")
+        folder = URL(fileURLWithPath: path)
+        if wide { XCUIDevice.shared.orientation = .landscapeLeft }
+        app.launchArguments = [wide ? "-BlancUITestAppStoreIPad" : "-BlancUITestAppStore", "-AppleLanguages","(en)","-AppleLocale","en_US","-BlancUITestNoTabDrag"]
     }
-    try XCUIScreen.main.screenshot().pngRepresentation.write(to: file)
-  }
-
-  private func run(_ command: String) {
-    site.tap()
-    let input = app.textFields["island.address"]
-    XCTAssertTrue(input.waitForExistence(timeout: 5))
-    input.tap(); input.typeText(command + "\n")
-  }
-
-  /// The script sets the status bar to the coming minute and passes it as
-  /// `BLANC_SHOT_TIME` ("h:mm"), so the Start Page's clock reads the same.
-  func test1TheStartPage() throws {
-    launch()
-    run("/new")
-    waitForSite("metmuseum.org", not: true)
-    sleep(5)
-    if let time = ProcessInfo.processInfo.environment["BLANC_SHOT_TIME"], !time.isEmpty {
-      let clock = DateFormatter()
-      clock.dateFormat = "h:mm"
-      let deadline = Date().addingTimeInterval(150)
-      while clock.string(from: Date()) != time {
-        XCTAssertLessThan(Date(), deadline, "the clock reaches \(time)")
-        usleep(250_000)
-      }
+    func begin(_ extra:String = "") {
+        if !extra.isEmpty { app.launchArguments.append(extra) }
+        app.launch()
+        XCTAssertTrue(site.waitForExistence(timeout:30))
     }
-    try shoot("1-start", settle: 2)
-  }
-
-  func test2YourComputersTabs() throws {
-    launch()
-    site.tap()
-    XCTAssertTrue(app.textFields["island.address"].waitForExistence(timeout: 10))
-    sleep(2)
-    // Unfolded, the palette is a panel over the page; folded and on every
-    // other iPhone it's a sheet, which lowering puts the keyboard away from.
-    if app.frame.width < 600 { try lowerAndRaiseTheSheet() }
-    let mac = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'MacBook Pro ('")).firstMatch
-    let panel = app.descendants(matching: .any)["palette.panel"]
-    let list: XCUIElement = panel.exists ? panel : app
-    for _ in 0..<6 where !(mac.exists && mac.isHittable) { list.swipeUp() }
-    if !mac.exists { try? app.debugDescription.write(to: folder.appendingPathComponent("tree.txt"), atomically: true, encoding: .utf8) }
-    XCTAssertTrue(mac.waitForExistence(timeout: 5), "the MacBook Pro's tabs")
-    mac.tap()
-    sleep(1)
-    list.swipeUp()
-    try shoot("2-devices", settle: 3)
-  }
-
-  private func lowerAndRaiseTheSheet() throws {
-    app.swipeDown()
-    sleep(1)
-    // Its top edge (above the search field, so the field isn't focused) sits
-    // 420 points up from the bottom of the screen.
-    let edge = 1 - 412 / app.frame.height
-    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: edge))
-      .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)))
-    sleep(1)
-  }
-
-  func test3Spaces() throws {
-    launch()
-    app.openSpacesCard()
-    XCTAssertTrue(app.buttons["spaces.row.Trip"].waitForExistence(timeout: 5))
-    try shoot("3-spaces", settle: 4)
-  }
-
-  func test4Commands() throws {
-    launch()
-    site.tap()
-    let input = app.textFields["island.address"]
-    XCTAssertTrue(input.waitForExistence(timeout: 5))
-    input.tap(); input.typeText("/")
-    try shoot("4-commands", settle: 3)
-  }
-
-  func test5TabGrid() throws {
-    launch()
-    let cards = app.buttons.matching(identifier: "tab.card")
-    // Visit each tab once so its card shows the page, not a placeholder.
-    for index in [1, 2, 3, 4, 0] {
-      app.openTabGrid()
-      XCTAssertTrue(cards.element(boundBy: index).waitForExistence(timeout: 5))
-      cards.element(boundBy: index).tap()
-      sleep(7)
+    func save(_ name:String, _ pause:UInt32 = 2) throws {
+        sleep(pause)
+        let file = folder.appendingPathComponent(name+".png")
+        if ProcessInfo.processInfo.environment["BLANC_WIDE"] == "1" {
+            // Use simctl for the active inner display on dual-screen devices.
+            let signal = folder.appendingPathComponent(name+".pending")
+            try Data().write(to:signal)
+            defer { try? FileManager.default.removeItem(at:signal) }
+            for _ in 0..<60 {
+                if FileManager.default.fileExists(atPath:file.path) { return }
+                usleep(250000)
+            }
+        }
+        try XCUIScreen.main.screenshot().pngRepresentation.write(to:file,options:.atomic)
     }
-    if !cards.firstMatch.waitForExistence(timeout: 2) { app.openTabGrid() }
-    XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 5))
-    try shoot("5-grid", settle: 3)
-  }
-
-  func test6PrivateTab() throws {
-    launch()
-    app.openIslandMenu()
-    let item = app.buttons["New Private Tab"]
-    XCTAssertTrue(item.waitForExistence(timeout: 5))
-    item.tap()
-    let privateMenu = app.buttons.matching(identifier: "island.menu").matching(NSPredicate(format: "value == %@", "Private tab"))
-    XCTAssertTrue(privateMenu.firstMatch.waitForExistence(timeout: 10))
-    // A dark page suits the private theme (owner's choice, 2026-11-11).
-    run("https://noddingoffapp.com")
-    waitForSite("noddingoffapp.com")
-    sleep(8)
-    // The menu shows blocking on, in a private tab too: it offers to allow ads.
-    app.openIslandMenu()
-    XCTAssertTrue(app.buttons["Allow Ads on noddingoffapp.com"].waitForExistence(timeout: 5))
-    try shoot("6-private", settle: 2)
-  }
+    func show() {
+        site.tap()
+        XCTAssertTrue(input.waitForExistence(timeout:10))
+        sleep(2)
+    }
+    func enter(_ command:String) {
+        input.tap()
+        input.typeText(command+"\n")
+    }
+    func test1Cover() throws {
+        begin("-BlancUITestCover")
+        sleep(4)
+        try save("cover",1)
+        show()
+        try save("cover-open")
+        input.typeText("/")
+        try save("commands")
+    }
+    func test2Browse() throws {
+        begin()
+        try save("page",5)
+        show()
+        try save("island")
+        input.typeText("night")
+        try save("find")
+        app.buttons["Clear search"].firstMatch.tap()
+        input.typeText("/space\n")
+        try save("spaces",4)
+    }
+    func test3Wide() throws {
+        try XCTSkipUnless(wide)
+        begin("-BlancUITestGlance")
+        try save("glance",9)
+        if app.buttons["glance.keepAsSplit"].exists {
+            app.buttons["glance.keepAsSplit"].tap()
+            try save("split",5)
+        }
+    }
+    func test4Devices() throws {
+        begin()
+        show()
+        if wide {
+            let hide = app.keyboards.buttons["Hide keyboard"]
+            if hide.exists { hide.coordinate(withNormalizedOffset: CGVector(dx:0.5,dy:0.5)).tap();sleep(1) }
+        }
+        let mac = app.descendants(matching:.any).matching(NSPredicate(format:"label BEGINSWITH 'MacBook Pro ('")).firstMatch
+        let panel = app.otherElements["palette.panel"].firstMatch
+        for _ in 0..<5 where !(mac.exists && mac.isHittable) { panel.swipeUp() }
+        XCTAssertTrue(mac.waitForExistence(timeout:6))
+        mac.tap()
+        sleep(2)
+        panel.swipeUp()
+        try save("computer")
+        let anchor = panel.coordinate(withNormalizedOffset:CGVector(dx:0.64,dy:0.2))
+        anchor.press(forDuration:0.06,thenDragTo:anchor.withOffset(CGVector(dx:0,dy:28)),withVelocity:.slow,thenHoldForDuration:0.4)
+        try save("computer-adjusted")
+    }
+    func test5Grid() throws {
+        begin()
+        sleep(4)
+        for _ in 0..<(wide ? 5 : 3) {
+            site.swipeLeft()
+            sleep(5)
+        }
+        try save("planet",2)
+        app.openTabGrid()
+        try save("grid",3)
+    }
+    func test6PrivateTab() throws {
+        begin()
+        show()
+        enter("/private")
+        sleep(2)
+        if !input.exists { show() }
+        enter("https://noddingoffapp.com/")
+        sleep(7)
+        try save("private-page")
+        app.openIslandMenu()
+        try save("private",3)
+    }
+    func test7Spaces() throws {
+        begin()
+        show()
+        sleep(1)
+        app.buttons["palette.spaces"].firstMatch.tap()
+        try save("spaces-button",4)
+    }
+    func test8Split() throws {
+        try XCTSkipUnless(wide)
+        begin("-BlancUITestCompare")
+        try save("compare",9)
+    }
 }

@@ -326,42 +326,40 @@ extension UITestSeed {
     }
 }
 
-/// `-BlancUITestAppStore`: This iPhone holds public-domain paintings from
-/// The Met's open-access collection (owner's choice, November 2, 2026), three
-/// of them in a "Museum day" group; a "Work" Space holds blanc.day pages, and
-/// "Trip", made on a MacBook Pro, is shared with it. The MacBook Pro's open
-/// tabs and two pages it sent here come from the same in-memory fake Worker
-/// as the Shared Spaces seeds, so nothing reaches the network but the pages.
+/// Local marketing fixtures. Simulated synced device, real websites.
 extension UITestSeed {
-    static func met(_ id: Int) -> String { "https://www.metmuseum.org/art/collection/search/\(id)" }
     static let tripId = hex(0x7a)
     static func appStoreTripBlob() -> JSONValue {
-        blob(tripId, tabs: [(hex(0x7a1), "https://www.metmuseum.org/plan-your-visit", "Plan Your Visit | The Met", nil),
-                            (hex(0x7a2), "https://www.metmuseum.org/plan-your-visit/met-cloisters", "The Met Cloisters", nil)])
+        blob(tripId, tabs: [(hex(0x7a1), "https://www.nps.gov/zion/index.htm", "Zion National Park", nil),
+                            (hex(0x7a2), "https://www.nps.gov/yose/index.htm", "Yosemite National Park", nil)])
     }
 
     static func appStoreState() -> SessionState {
-        let museum = TabGroup(id: hex(0xe1), name: "Museum day", color: "#815c02")
-        let iPadOnly = appStoreIPad ? [
-            SavedTab(url: met(435809), title: "The Harvesters"),
-            SavedTab(url: met(438817), title: "The Dance Class"),
-            SavedTab(url: met(435868), title: "The Card Players"),
-        ] : []
-        let iphone = SavedSet(tabs: [
-            SavedTab(url: met(436535), title: "Wheat Field with Cypresses"),
-            SavedTab(url: met(45434), title: "Under the Wave off Kanagawa"),
-        ] + iPadOnly + [
-            SavedTab(url: met(437127), title: "Bridge over a Pond of Water Lilies", groupId: museum.id),
-            SavedTab(url: met(436524), title: "Sunflowers", groupId: museum.id),
-            SavedTab(url: met(437881), title: "Young Woman with a Water Pitcher", groupId: museum.id),
-        ], groups: [museum], activeIndex: 0)
+        let group = TabGroup(id: hex(0xe1), name: "Solar system", color: "#b64218")
+        var iphone = SavedSet(tabs: [
+            SavedTab(url: "https://noddingoffapp.com/stories/how-the-internet-finds-you/", title: "How the Internet Finds You"),
+            SavedTab(url: "https://noddingoffapp.com/stories/the-night-ferry/", title: "The Night Ferry"),
+            SavedTab(url: "https://science.nasa.gov/mars/", title: "Mars", groupId: group.id),
+            SavedTab(url: "https://science.nasa.gov/saturn/", title: "Saturn", groupId: group.id)
+        ], groups: [group], activeIndex: 0)
+        if appStoreIPad {
+            iphone.tabs.append(SavedTab(url: "https://science.nasa.gov/sun/", title: "The Sun", groupId: group.id))
+            iphone.tabs.insert(SavedTab(url: "https://noddingoffapp.com/stories/the-village-jar/", title: "The Village Jar"), at: 2)
+        }
+        if ProcessInfo.processInfo.arguments.contains("-BlancUITestCover") {
+            iphone.tabs.insert(SavedTab(url: "blanc://newtab/", title: "Start Page"), at: 0)
+        }
+        if ProcessInfo.processInfo.arguments.contains("-BlancUITestCompare") {
+            iphone = SavedSet(tabs: [iphone.tabs[0],iphone.tabs[1]],
+                splits: [SavedSplit(id: "still-life", ratio: 0.5)], splitIds: ["still-life","still-life"])
+        }
         let work = SpaceRecord(id: hex(0xf1), name: "Work", color: "#426c4c", symbol: "briefcase",
                                set: SavedSet(tabs: [SavedTab(url: "https://blanc.day/features", title: "Blanc features"),
                                                     SavedTab(url: "https://blanc.day/support", title: "Support")]))
         let trip = SpaceRecord(
             id: hex(0xf2), name: "Trip", color: "#376694", symbol: "plane",
-            set: SavedSet(tabs: [SavedTab(url: "https://www.metmuseum.org/plan-your-visit", title: "Plan Your Visit | The Met", tabId: hex(0x7a1)),
-                                 SavedTab(url: "https://www.metmuseum.org/plan-your-visit/met-cloisters", title: "The Met Cloisters", tabId: hex(0x7a2))]),
+            set: SavedSet(tabs: [SavedTab(url: "https://www.nps.gov/zion/index.htm", title: "Zion National Park", tabId: hex(0x7a1)),
+                                 SavedTab(url: "https://www.nps.gov/yose/index.htm", title: "Yosemite National Park", tabId: hex(0x7a2))]),
             sharedId: tripId, link: .active)
         return SessionState(shown: TabSets.iphoneId, iphone: iphone, spaces: [work, trip],
                             sharedBaselines: [tripId: appStoreTripBlob()], sharedAccount: sharedAccount)
@@ -370,10 +368,10 @@ extension UITestSeed {
     private static func appStoreMacSession() -> JSONValue {
         let now = Double(Int64(Date().timeIntervalSince1970 * 1000))
         let tabs: [(String, String)] = [
-            (met(436528), "Irises"),
-            ("https://www.metmuseum.org/exhibitions", "Exhibitions | The Met"),
-            ("https://blanc.day/whats-new", "What’s New in Blanc"),
-            ("https://blanc.day/features", "Blanc features"),
+            ("https://www.nps.gov/yose/index.htm", "Yosemite National Park"),
+            ("https://www.nps.gov/grca/index.htm", "Grand Canyon National Park"),
+            ("https://www.nps.gov/zion/index.htm", "Zion National Park"),
+            ("https://www.nps.gov/arch/index.htm", "Arches National Park"),
         ]
         return .object([("devices", .object([("mac", .object([
             ("name", .string("MacBook Pro")), ("platform", .string("darwin")), ("updatedAt", .number(now)),
@@ -393,8 +391,8 @@ extension UITestSeed {
         return .object([("mac", .object([
             ("name", .string("MacBook Pro")), ("platform", .string("darwin")), ("updatedAt", .number(now)),
             ("items", .array([
-                item("s1", met(436532), "Self-Portrait with a Straw Hat", ago: 240_000),
-                item("s2", "https://www.metmuseum.org/plan-your-visit", "Plan Your Visit | The Met", ago: 10_800_000),
+                item("s1", "https://www.nps.gov/redw/index.htm", "Redwood National Park", ago: 240_000),
+                item("s2", "https://www.nps.gov/zion/index.htm", "Zion National Park", ago: 10_800_000),
             ])),
         ]))])
     }
