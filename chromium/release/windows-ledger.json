@@ -255,6 +255,21 @@
       "signingRun": 50662653286,
       "stagingGateRun": 50665237367,
       "note": "Seventeenth Windows Blanc Beta (Chromium 161.0.8219.4), from night 20261220-1052 (636 suite cases, none rerun), published 2026-12-20 18:52 UTC (1:52 p.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: a mini window opens with its Island closed, window buttons that can be seen on a private tab or a dark site in light mode, one private look in the theme's colors, a closed Space that keeps its pinned tabs' home addresses, an extension's own popup under a hidden Island, easier-to-see disabled buttons, and Escape in Glance's Change picker. Its staging gate's update proof updated the public 161.0.8219.958 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 50665905841. Five native checks passed on the night's prototype (run 50662457410) before the draft."
+    },
+    {
+      "build": 970,
+      "version": "161.0.8219.970",
+      "tag": "chromium-beta-windows-161.0.8219.970",
+      "date": "2026-12-21",
+      "sourceCommit": "5668c6516a7d281921be475a59c28251e29b134c",
+      "candidate": "windows-x64-adebfeb5799362c8",
+      "candidateZipSha256": "61faba5fe5c1bbabbd159a48b05e68b78513361a1663196f5233095f2fa6ca97",
+      "setupSHA256": "378562a5170eb6673703e3b7c02b3bedeb5c9cd9f9cc5614569c324063f3c502",
+      "installerSHA256": "80c558163c90944dbc0074c1b23a8be44296523a77bb5ce934650273459e5f93",
+      "packageSHA256": "a0909381b0ce818e87f049462b6d013019a8c018848504716cf0300e77504daf",
+      "signingRun": 50825979304,
+      "stagingGateRun": 50829065427,
+      "note": "Eighteenth Windows Blanc Beta (Chromium 161.0.8219.4), from night 20261221-0400 (636 suite cases, none rerun), published 2026-12-21 15:09 UTC (10:09 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: a switch in Settings, Appearance that stops the closed Island growing as the pointer approaches. Its staging gate's update proof updated the public 161.0.8219.967 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 50830520821 installed it on a clean runner."
     }
   ]
 }
