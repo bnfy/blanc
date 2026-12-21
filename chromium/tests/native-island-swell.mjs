@@ -2,7 +2,8 @@
 // and grows as the cursor comes near, from the page or over the Island; it
 // rests far away, while something is open over it and under Reduce motion;
 // closing a surface wakes it where the cursor is; and Chromium's extension
-// buttons over its slot move with it.
+// buttons over its slot move with it. Settings' switch (patch 0150) turns it
+// off and on at once, in every window, and the choice survives a relaunch.
 //   node chromium/tests/native-island-swell.mjs <runtime-config.json> <out>
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,6 +14,7 @@ import {installDriver} from './lib/test-driver.mjs';
 import {assertRendering,assertNodeRuntime} from './lib/render-guard.mjs';
 import {createWorld} from './world.mjs';
 import {tabPage} from './adapters/core.mjs';
+import {runtimes} from './adapters/tabs.mjs';
 const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
 assertNodeRuntime();assert.equal(fs.existsSync(out),false);fs.mkdirSync(out,{recursive:true});
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,checks:[]};
@@ -108,6 +110,63 @@ try{
  await f.host.send('Emulation.setEmulatedMedia',{features:[]});
  await move(cx,height-10);
  result.checks.push('under Reduce motion the pill stays still');
+ // Settings → Appearance's switch, on by default and used as a person does.
+ // Settings stays open while the pointer rests on the Island's band, so the
+ // grown pill has to go back with no pointer move at all.
+ assert.equal(await w.call('islandApproachSwell'),true,'the switch starts on');
+ const second=await w.call('openNewWindow');
+ await w.call('focusWindow');await front();
+ await w.api('openPage',['settings','appearance']);
+ const beside={x:Math.round(band.x+band.width+40),y:Math.round(band.y+band.height/2)};
+ await hostMove(beside.x-3,beside.y);await hostMove(beside.x,beside.y);
+ await w.waitFor(k,v=>v===1,'the pill swells beside the open Settings',4000);
+ assert.equal(await w.call('setIslandApproachSwell',false),false);
+ await w.waitFor(k,v=>v===0,'switching it off rests the grown pill',4000);
+ await w.waitFor(nativeSwell,s=>close(s,[1,0,0]),'the extension buttons rest with it',4000);
+ assert.equal(await w.hostEval(`${PILL}.classList.contains('proximity-active')`),false);
+ result.checks.push('switching it off in Settings rests a grown pill at once, with no pointer move');
+ await hostMove(beside.x-6,beside.y);await pause(400);
+ assert.equal(await k(),0,'off: still at rest over the band');
+ assert.equal(await w.call('setIslandApproachSwell',true),true);
+ await hostMove(beside.x,beside.y);
+ await w.waitFor(k,v=>v===1,'switching it on swells the pill from the next move',4000);
+ result.checks.push('switching it on works from the next pointer move');
+ assert.equal(await w.call('setIslandApproachSwell',false),false);
+ await w.hostEval('window.BlancPrototypeHost.closeSheet()');
+ await front();await move(cx,height-10);await pause(200);
+ const still=await pillBox();
+ await move(cx,170);await pause(300);await move(cx,4);await pause(500);
+ assert.equal(await k(),0,'off: no swell from the page');
+ assert.deepEqual(await pillBox(),still,'off: the pill keeps its box');
+ result.checks.push('off, the pill keeps its exact box as the cursor approaches from the page');
+ // The other window follows the same switch.
+ const other=(await runtimes(w)).find(r=>r.id===second);
+ const otherK=()=>other.cdp.eval(`Number(${PILL}.style.getPropertyValue('--island-k'))||0`);
+ const otherMove=(x,y)=>other.cdp.send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y,button:'none',buttons:0});
+ const toOther=async()=>{await w.call('focusWindowRuntime',second);
+  await w.waitFor(()=>other.cdp.eval("window.BlancPrototypeHost.api.getAllTabs()"),s=>s.windowActive===true,'the second window in front',4000);};
+ await toOther();
+ await otherMove(beside.x-3,beside.y);await otherMove(beside.x,beside.y);await pause(500);
+ assert.equal(await otherK(),0,'off in the second window too');
+ await w.call('focusWindow');await front();
+ assert.equal(await w.call('setIslandApproachSwell',true),true);
+ await toOther();
+ await otherMove(beside.x-3,beside.y);await otherMove(beside.x,beside.y);
+ await w.waitFor(otherK,v=>v===1,'on again in the second window',4000);
+ result.checks.push('a change reaches another open window at once, off and on');
+ await w.call('closeWindowRuntime',second);
+ await w.call('focusWindow');await front();
+ // Off: opening and closing the panel still works, and it survives a relaunch.
+ assert.equal(await w.call('setIslandApproachSwell',false),false);
+ await w.hostEval('window.BlancPrototypeHost.api.openIsland()');
+ await w.waitFor(()=>w.hostEval("!document.getElementById('overlay').hidden"),Boolean,'the panel opens with the switch off',4000);
+ await w.hostEval("window.BlancPrototypeHost.api.closeOverlay('escape')");
+ await w.waitFor(()=>w.hostEval("document.getElementById('overlay').hidden"),Boolean,'and closes',4000);
+ await w.relaunch();await visible();
+ assert.equal(await w.call('islandApproachSwell'),false,'the switch stays off after a relaunch');
+ await hostMove(beside.x-3,beside.y);await hostMove(beside.x,beside.y);await pause(500);
+ assert.equal(await k(),0,'and so does the swell');
+ result.checks.push('off survives a relaunch, and the panel still opens and closes');
  await visible();result.result='pass';
 }catch(error){result.result=error.code==='BLANC_ENVIRONMENT_STOP'?'blocked-environment':'fail';result.error=String(error.stack);process.exitCode=1;}
 finally{

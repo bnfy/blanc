@@ -21,6 +21,37 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-20 — A switch for the Island's approach swell (new patch 0150).**
+  The owner asked to be able to turn off the closed Island growing as the mouse
+  comes near. Settings › Appearance › Grow the Island as the pointer approaches,
+  under Open the Island on hover (`blanc.island.approach_swell`, a boolean
+  profile pref, on by default). Off, the pill never rises or grows; the host
+  gates it in `proximityAwake`, so clicking, hover-open, Auto-hide and the glass
+  never hear of it. `blanc_prototype_ui.cc` sends the value as
+  `islandApproachSwell` and refreshes every open Island when it changes: a pill
+  already grown rests at once, and turning it on works from the next pointer
+  move. Reduce motion still turns the swell off by itself. The words are fork
+  strings in all six languages (`settings.islandApproachSwell.*`). Like Tab
+  icons, it isn't carried by profile import or Sync, since shipping has the
+  swell but no setting for it. Checked on the Mac Studio, Liquid Glass on,
+  candidate `macos-9e1212a411970ef7`: `tests/native-island-swell.mjs` (12
+  checks; off, on, a live change with no pointer move, a second window and a
+  relaunch are new) and `tests/native-island-hover.mjs` (4) pass, and in Light
+  and Dark the pill's box grows 2% with the switch on and doesn't change with it
+  off. With it off, a click, hover-open and both Auto-hide styles still work.
+  Not run on Windows or Linux. The 141 incremental desktop patches cover 444 text paths in 1188
+  hunks (477 paths in 1377 hunks with the foundation baseline).
+- **2026-12-20 — A ping that arrives mid-save no longer stops a suite.** The
+  Windows night `20261220-0400` (build 964) failed with 348 cases passed and
+  none failed: in `platform-services.feature:7` the stand-in usage collector
+  read `Local State` when a ping arrived, the file was missing (`ENOENT`), and
+  the error stopped the runner. The likely cause, not proven, is Chromium
+  replacing the file at that moment, which on Windows can leave it missing
+  briefly. `tests/lib/telemetry-collector.mjs` now waits up to 5 s for the file
+  on Windows only, and an error it can't wait out fails that case instead of
+  the run. An event is still listed the moment it arrives, so a step that
+  expects no ping can't miss one. `telemetry-consent-lifecycle.mjs` had the same
+  fault and uses it too. Test code only.
 - **2026-12-19 — An extension's own popup opens under a hidden Island again.**
   Chromium 161 (not 160) hangs a popup whose anchor view isn't drawn from the
   window's top trailing corner (`IsAnchorViewHidden`, `extension_popup.cc`).
@@ -5190,6 +5221,20 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Seventeenth Windows beta public (2026-12-20):** Blanc Beta 161.0.8219.967, GitHub
+pre-release `chromium-beta-windows-161.0.8219.967` at `54628ae6a` (never latest;
+v1.56.1 stayed latest), published 18:52 UTC (1:52 p.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261220-1052` passed 636 suite cases with none rerun, signing run 50662653286
+(owner-approved), owner-signed package `881c42e0…`, staging gate 50665237367, whose
+update proof updated the public 958 to 967, Sigstore-signed `SHA256SUMS`,
+verify-public 50665905841. Candidate `windows-x64-eab2be51e0c8ec0e`. Website #2055.
+Before the draft, `native-mini-island`, `native-space-record`, `native-glance-escape`,
+`native-extension-open-popup` and `native-private-look` passed on the night's
+Windows prototype `windows-x64-3cd3ef1cf0dc050e` (run 50662457410), so the December 19
+entries above that say "not run on Windows yet" now hold there too. Not on Windows:
+the 1.x import row, which a Windows beta hides.
+
 **Sixteenth Windows beta public (2026-12-18), the first on Chromium 161:** Blanc Beta
 161.0.8219.958, GitHub pre-release `chromium-beta-windows-161.0.8219.958` at
 `f9162c219` (never latest; v1.56.1 stayed latest), published 12:44 UTC (7:44 a.m. EST)
@@ -5626,6 +5671,25 @@ Blanc's ink under GTK (`chromium/linux/hand-checks-l3.md`); verify-public 503133
 six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. Website #2037.
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
+
+**Blanc Beta for Linux 161.0.8219.969 is public (December 20, 2026)**, published at 23:17 UTC from
+`54628ae6a` with 968 as its proof-only N-1, from night `20261220-1052` (637 suite cases on x64 and on
+arm64, none rerun). It opens mini windows with the Island closed, makes the window buttons easy to see
+on private tabs and dark websites in light mode, uses the theme's private colors throughout private
+tabs, keeps pinned tabs' home pages in a closed Space, opens an extension's own window under a hidden
+Island, makes unavailable buttons easier to see in the open Island and Glance, and has Esc after Change
+in Glance close only the list. Before the draft, `native-mini-island`, `native-space-record`,
+`native-glance-escape`, `native-extension-open-popup` and `native-private-look` passed on the night's
+prototypes (runs 50672562146 x64, 50668223006 arm64). `mirrors.edge.kernel.org` slowed to about
+50 kB/s and then stopped answering: the x64 check ran from a temporary branch ranking
+`archive.ubuntu.com` first, and the first sign attempt's repository-metadata run stalled and was
+cancelled; `189e45b60` makes `scripts/ci-apt-mirror.sh` rank `archive.ubuntu.com` first when kernel.org
+can't deliver a package index in 15 seconds, and the rerun (50689664465) installed its tools in 44
+seconds. Update proof 50690565901 and repository lifecycle 50690928871 passed on all six legs. The VM
+hand check moved the public 960 to 969 through Restart to update, with apt, PackageKit and AppStream
+offering it (`chromium/linux/hand-checks-l3.md`); verify-public 50693729261 passed on all six legs.
+Production pkg.blanc.day is on generation 969; latest stayed v1.56.1. Website #2056. Ledger:
+`chromium/release/linux-ledger.json`.
 
 **Blanc Beta for Linux 160.0.8195.944 is public (December 11, 2026)**, published at 20:28 UTC from
 `dbe3e8b97` with 943 as its proof-only N-1, the first Linux beta on Chromium 160.0.8195.19. It carries

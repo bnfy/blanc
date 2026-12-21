@@ -3175,6 +3175,22 @@
     "it": "Disattivate",
     "pt-BR": "Desativado"
   },
+  "settings.islandApproachSwell.label": {
+    "en": "Grow the Island as the pointer approaches",
+    "de": "Island vergrößern, wenn sich der Zeiger nähert",
+    "es": "Agrandar la Island al acercar el puntero",
+    "fr": "Agrandir l’Island à l’approche du pointeur",
+    "it": "Ingrandisci l’Island quando il puntatore si avvicina",
+    "pt-BR": "Aumentar a Island quando o ponteiro se aproxima"
+  },
+  "settings.islandApproachSwell.hint": {
+    "en": "The closed Island gets slightly bigger when the pointer is near. Off keeps it the same size.",
+    "de": "Die geschlossene Island wird etwas größer, wenn der Zeiger in der Nähe ist. Aus lässt ihre Größe unverändert.",
+    "es": "La Island cerrada crece un poco cuando el puntero está cerca. Si está desactivado, mantiene su tamaño.",
+    "fr": "L’Island fermée grandit légèrement quand le pointeur est proche. Désactivé, elle garde sa taille.",
+    "it": "L’Island chiusa diventa leggermente più grande quando il puntatore è vicino. Se è disattivato, mantiene la sua dimensione.",
+    "pt-BR": "A Island fechada fica um pouco maior quando o ponteiro está perto. Desativado, ela mantém o tamanho."
+  },
   "extensions.title": {
     "en": "Extensions",
     "de": "Erweiterungen",

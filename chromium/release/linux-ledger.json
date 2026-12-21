@@ -731,6 +731,75 @@
       "checksumsSigstoreSha256": "97fbc158c29dc0e3c5fb0c2270d6dc71c1d2540d6801611b16960a914d3a4608",
       "publishedAt": "2026-12-18T14:16:04Z",
       "note": "The first Linux beta on Chromium 161.0.8219.4: the Island's Extensions dialog, Chromium's download popup under the Island's Downloads button, tab icons on the Island (1 to 8, or off), the iPhone Island's corners, Blanc Canvas in the theme's colors and Keyboard Shortcuts in the Island's menu; the Extensions button in the theme's colors under the GTK theme, more room between the closed Island's tab icons, steady Settings row hovers, and Blanc staying open on GNOME with Wayland when it shows the blocker message. From night 20261218-0400 (637 suite cases on x64 and on arm64, none rerun; its x64 install checks hung on an Ubuntu mirror, were rerun and passed). The first sign attempt stopped at its last step when its Touch ID prompt timed out; the rerun passed. The VM hand check moved the public 951 to 960 through Restart to update and saw the Extensions button in Blanc's ink under GTK."
+    },
+    {
+      "build": 968,
+      "version": "161.0.8219.968",
+      "date": "2026-12-20",
+      "sourceCommit": "54628ae6a6f81eafcdcfebfbdc3d1ca79b63cfda",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-70267726c4cd531f",
+          "tarSha256": "df1a79d05a6c8e9eb0b4f67e521e7052bbbf4600cc7637a58ee8739e9aa16a60"
+        },
+        "arm64": {
+          "id": "linux-arm64-3e6d59d38d6e55db",
+          "tarSha256": "406ef8c59eaeef9273e3346291103255c28fa26b87caa2b705c7194740db0701"
+        }
+      },
+      "packages": {
+        "blanc-beta_161.0.8219.968-1_amd64.deb": "a0643cbc132c0a204ec7a0db9947316f9c8f0074b07d4d7b8cc1de47cbba9dea",
+        "blanc-beta-161.0.8219.968-1.x86_64.rpm": "2d52474c33adc84fd341b56b0355e03df072c7d57908cabe932fa7c9ce88a97d",
+        "blanc-beta_161.0.8219.968-1_arm64.deb": "1357ec1ff1d523530855f312b4943ca666153d70830f5cfd3d2ccf066945724c",
+        "blanc-beta-161.0.8219.968-1.aarch64.rpm": "b53f66f28bd6d26c9643381f1785966d84227384fc62f8ca09c146947207ff77"
+      },
+      "buildCheckRuns": {
+        "x64": 50668319652,
+        "arm64": 50669702926
+      },
+      "note": "Proof-only N-1 for 969's update proof; never published."
+    },
+    {
+      "build": 969,
+      "version": "161.0.8219.969",
+      "tag": "chromium-beta-linux-161.0.8219.969",
+      "date": "2026-12-20",
+      "sourceCommit": "54628ae6a6f81eafcdcfebfbdc3d1ca79b63cfda",
+      "chromiumVersion": "161.0.8219.4",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-39d0b403634bf37c",
+          "tarSha256": "60e77a7cb993d7c831ab655667cb7b39fc1da41a2681705521ef5fe7c9257cff"
+        },
+        "arm64": {
+          "id": "linux-arm64-882006be399dd96e",
+          "tarSha256": "462482d06a27673045b91df53e7f0c08c9a3659438541355617cefc71b731856"
+        }
+      },
+      "packages": {
+        "blanc-beta_161.0.8219.969-1_amd64.deb": "bb23abc15dff91db7e1ad69ecf0163e0de69f6c81f7983ef63d844d5f1f259cf",
+        "blanc-beta-161.0.8219.969-1.x86_64.rpm": "7f8422acf659d223fe506c8dc9b563dfcc80409505cbb61cdda7571fc7440fb3",
+        "blanc-beta_161.0.8219.969-1_arm64.deb": "173db7869a2c0c22e39317fa4453045e2f8a3e3047dff187ffa8aa09bd586d4d",
+        "blanc-beta-161.0.8219.969-1.aarch64.rpm": "6d2364dae9915292f665aa3d9ce2a02e449883b53ac57da0bc45508925cf1c7a"
+      },
+      "tarballs": {
+        "blanc-beta-161.0.8219.969-linux-x64.tar.gz": "a3fa32ce2fc405162c55f1dfeb72cf9d15b35b2216a63877241bae2dab2cd67b",
+        "blanc-beta-161.0.8219.969-linux-arm64.tar.gz": "a115e8b6890c06ac3b30cbacd94a7bed781e59948eaa50f98916fbe43202f262"
+      },
+      "buildCheckRuns": {
+        "x64": 50670052205,
+        "arm64": 50671362057
+      },
+      "repositoryGeneration": 969,
+      "repositoryDigest": "d5b74286655685b849c9b215d4970b287771c3068e7f82d40cfe2c48dd3e140a",
+      "updateProofRun": 50690565901,
+      "repoLifecycleRun": 50690928871,
+      "verifyPublicRun": 50693729261,
+      "checksumsSigstoreSha256": "11219b1d22ac0e266e9a9807b0ad29d6be2f004a50ebb4c23762d06e82212106",
+      "publishedAt": "2026-12-20T23:17:31Z",
+      "note": "Mini windows open with the Island closed; window buttons easy to see on private tabs and dark websites in light mode; private tabs in the theme's private colors throughout; pinned tabs in a closed Space keep their home pages; extension popups under a hidden Island; easier-to-see unavailable buttons in the open Island and Glance; Esc after Change in Glance closes only the list. From night 20261220-1052 (637 suite cases on x64 and on arm64, none rerun). The five native checks passed on the night's prototypes (x64 50672562146, arm64 50668223006); the x64 run stalled twice on a slow mirrors.edge.kernel.org and ran from a temporary branch ranking archive.ubuntu.com first. The first sign attempt's repository-metadata run stalled the same way and was cancelled; chromium/next 189e45b60 ranks archive.ubuntu.com first when kernel.org stalls, and the rerun (50689664465) passed. The VM hand check moved the public 960 to 969 through Restart to update."
     }
   ]
 }

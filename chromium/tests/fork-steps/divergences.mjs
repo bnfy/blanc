@@ -22,7 +22,13 @@ async function directionD(world, pinned) {
   const active = (await world.state()).activeTabId;
   const row = await world.waitFor(() => world.call('islandDotsState'), r => r.activeId === active, 'the active site icon');
   assert.deepEqual(row.pinIds, [pin]);
-  assert.equal(row.wellHeight, 26);
+  // 20 px tiles and 2 px padding, inside a 1 px border. The dots row's zoom
+  // lands a hair under 1 (below), and Chromium rounds a border down to whole
+  // device pixels, so a 2x display draws it 0.5 px and a 1x display 1 px.
+  assert.equal(row.wellInner, 24);
+  const devicePixel = 1 / row.dpr;
+  assert.ok(row.wellBorder <= 1.01 && row.wellBorder >= Math.max(devicePixel, 1 - devicePixel) - 0.01,
+    `the pinned well's border is 1 px, less at most one device pixel: ${row.wellBorder} at ${row.dpr}x`);
   assert.equal(row.openCount, 2);
   assert.equal(row.iconCount, 3);
   assert.deepEqual(row.sizes, [[20, 20], [20, 20], [20, 20]]);

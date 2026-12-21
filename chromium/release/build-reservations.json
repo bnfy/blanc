@@ -281,6 +281,38 @@
           "linux"
         ],
         "purpose": "release"
+      },
+      {
+        "build": 967,
+        "sourceCommit": "54628ae6a6f81eafcdcfebfbdc3d1ca79b63cfda",
+        "platforms": [
+          "windows"
+        ],
+        "purpose": "release"
+      },
+      {
+        "build": 968,
+        "sourceCommit": "54628ae6a6f81eafcdcfebfbdc3d1ca79b63cfda",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "proof"
+      },
+      {
+        "build": 969,
+        "sourceCommit": "54628ae6a6f81eafcdcfebfbdc3d1ca79b63cfda",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "release"
+      },
+      {
+        "build": 970,
+        "sourceCommit": "5668c6516a7d281921be475a59c28251e29b134c",
+        "platforms": [
+          "windows"
+        ],
+        "purpose": "release"
       }
     ]
   }

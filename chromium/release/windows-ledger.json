@@ -240,6 +240,21 @@
       "signingRun": 50294152070,
       "stagingGateRun": 50296716450,
       "note": "Sixteenth Windows Blanc Beta and the first on Chromium 161 (161.0.8219.4), from night 20261218-0400 (636 suite cases, none rerun), published 2026-12-18 12:44 UTC (7:44 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: the Island's Extensions dialog (open, turn on or off, site access, private windows, reload, remove, Discover, an attention dot), Chromium's download popup under the Island's Downloads button, Blanc Canvas in the theme's colors, Keyboard Shortcuts above About in the Island's menu with Show All Shortcuts… (Ctrl+/), the Extensions button in the theme's colors, a little more room between the closed Island's tab icons, and Settings rows that no longer take the page's color on hover. Its staging gate's update proof updated the public 160.0.8195.952 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 50298070919. The Keyboard Shortcuts menu was checked on the night's prototype by native-shortcuts.mjs on a hosted runner (run 50292744368) before the draft."
+    },
+    {
+      "build": 967,
+      "version": "161.0.8219.967",
+      "tag": "chromium-beta-windows-161.0.8219.967",
+      "date": "2026-12-20",
+      "sourceCommit": "54628ae6a6f81eafcdcfebfbdc3d1ca79b63cfda",
+      "candidate": "windows-x64-eab2be51e0c8ec0e",
+      "candidateZipSha256": "f602ba80f88e918e2f3399e5a5ac09b64eb56b53fb9a3ffbabe59e8645cd7c1c",
+      "setupSHA256": "547d87402324d76b7598e591d496601ddfa5ad4f1ffff55da9218ffcdf509443",
+      "installerSHA256": "40af32bfe7126cd3fdba5f8cddc20427714c88cb3fbbfd119940bcd74fc98b08",
+      "packageSHA256": "881c42e0bba48c7c4b222642ae362e80dc09696db50e59595aa13f05aebcbaa3",
+      "signingRun": 50662653286,
+      "stagingGateRun": 50665237367,
+      "note": "Seventeenth Windows Blanc Beta (Chromium 161.0.8219.4), from night 20261220-1052 (636 suite cases, none rerun), published 2026-12-20 18:52 UTC (1:52 p.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: a mini window opens with its Island closed, window buttons that can be seen on a private tab or a dark site in light mode, one private look in the theme's colors, a closed Space that keeps its pinned tabs' home addresses, an extension's own popup under a hidden Island, easier-to-see disabled buttons, and Escape in Glance's Change picker. Its staging gate's update proof updated the public 161.0.8219.958 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 50665905841. Five native checks passed on the night's prototype (run 50662457410) before the draft."
     }
   ]
 }

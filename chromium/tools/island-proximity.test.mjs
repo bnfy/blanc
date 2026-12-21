@@ -160,6 +160,43 @@ test('the host sends the swell only when it changes, and rests it while asleep',
   assert.equal(events.length, 3);
 });
 
+test('with the Settings switch off the pill never swells, and a change applies at once', () => {
+  const {context: c, events} = hostHarness({windowActive: true, extensionsWidth: 0, islandApproachSwell: false});
+  c.updateProximity({x: 500, y: 60});
+  c.pointer(500, 60);
+  assert.deepEqual(events, [], 'off: at rest however near the pointer comes');
+  c.wakeProximity({x: 500, y: 30});
+  assert.deepEqual(events.map(e => e.value.k), [0], 'a closing surface wakes it at rest');
+  c.snapshot.islandApproachSwell = true;
+  c.pointer(500, 60);             // native kept forwarding: the next move swells it
+  assert.equal(events.at(-1).value.k, 1);
+  // Turned off while it is grown: the refresh a Settings change causes rests it.
+  const apply = host.match(/\n( {6}if \(snapshot\.islandApproachSwell === false\) updateProximity\(null\);)\n/)[1];
+  c.snapshot.islandApproachSwell = false;
+  vm.runInContext(apply, c);
+  assert.equal(events.at(-1).value.k, 0);
+  const sent = events.length;
+  vm.runInContext(apply, c);
+  assert.equal(events.length, sent, 'later refreshes say nothing more');
+  // On, a refresh leaves a grown pill alone.
+  c.snapshot.islandApproachSwell = true;
+  c.pointer(500, 60);
+  vm.runInContext(apply, c);
+  assert.equal(events.at(-1).value.k, 1);
+});
+
+test('Settings, the preference and the Island share one approach switch, on by default', () => {
+  const patch = read('patches/0150-blanc-island-approach-swell.patch');
+  const ui = read('blanc/browser/ui/blanc_prototype_ui.cc');
+  assert.match(patch, /\+\s+registry->RegisterBooleanPref\("blanc\.island\.approach_swell", true\);/);
+  assert.match(patch, /\+\s+\{"blanc\.island\.approach_swell", settings_api::PrefType::kBoolean\},/);
+  assert.match(patch, /\+\s+<settings-toggle-button id="blancIslandApproachSwell"[^>]*pref-key="blanc\.island\.approach_swell"/);
+  assert.match(ui, /kIslandApproachSwellPref\[\] = "blanc\.island\.approach_swell";/);
+  assert.match(ui, /\.Set\("islandApproachSwell", [^\n]*GetBoolean\(kIslandApproachSwellPref\)\)/);
+  // A change refreshes every open window's Island.
+  assert.match(ui, /for \(const char\* pref : \{[^}]*kIslandApproachSwellPref[^}]*\}\)\n\s*island_prefs_\.Add\(pref, base::BindRepeating\(&Handler::OnIslandSettingChanged/);
+});
+
 test('closing a surface always tells the pill where the cursor is, and arms native', () => {
   const {context: c, events, requests} = hostHarness();
   c.wakeProximity(null);          // no cursor over the window: rest

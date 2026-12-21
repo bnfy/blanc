@@ -147,6 +147,7 @@
     "patches/0146-blanc-shortcuts-menu.patch",
     "patches/0147-blanc-mac-stable-updates.patch",
     "patches/0148-blanc-profile-import-all.patch",
-    "patches/0149-blanc-window-button-ink.patch"
+    "patches/0149-blanc-window-button-ink.patch",
+    "patches/0150-blanc-island-approach-swell.patch"
   ]
 }
