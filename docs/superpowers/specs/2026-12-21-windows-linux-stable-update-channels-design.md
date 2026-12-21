@@ -108,11 +108,44 @@ takes effect when the Worker is deployed and needs no key and no new build.
   betas' build files are unchanged.
 - **C++:** every changed file passes a syntax-only compile with the real flags
   of the stable and beta builds on Windows and Linux x64, and of the preview and
-  beta on the Mac. No stable build has been compiled in full or run.
-- **Packages:** Chromium's installer scripts made a real `.deb` and `.rpm` for
-  x64 with the stable names, around the beta's program files.
+  beta on the Mac.
+- **Full builds:** `BlancWinRelease` (67,233 steps, 1 h 14 min) and
+  `BlancLinuxRelease` x64 (58,984 steps, 1 h 5 min) built from `f70bd7d6b` on the
+  first try, with the betas' toolchain and only the arguments different. The
+  build number is the placeholder 1 (`161.0.8219.1`). Both are unsigned test
+  builds and were never uploaded. The betas' arguments and build flags didn't
+  change. Logs: `~/blanc-evidence/stable-20261221` on the build server.
+- **The Windows build's files:** every program is named Blanc, by Bananify
+  Creative; setup registers `BlancHTM` and has no beta or preview name; the
+  updater asks `blanc.day/update/win`; the pinned blocker engine is inside. The
+  installer has the beta's file list, less 35 old version manifests left in the
+  beta's output folder. It has not been installed or started on Windows.
+- **The Linux packages:** `blanc` as `.deb` and `.rpm`, in `/opt/bnfy/blanc`, with
+  the `https://pkg.blanc.day/stable/` source, Blanc's key and the pinned blocker
+  engine; the beta's file list but for the desktop file's name.
+- **The Linux build running:** started from the unpacked `.deb` on the build
+  server's virtual display, it loaded a local page, refused an EasyList address
+  and showed Settings. The sandbox was off for that run, because Ubuntu allows it
+  only for an installed copy, so the sandbox isn't shown for this build.
 - **apt 2.8.4:** beta and stable at one address are refused; with stable's own
   address both work. apt follows the phased index Blanc's own code builds.
 - **dnf:** the Fedora hold passes against the repository Worker's code, not yet
   with dnf itself.
 - **Not checked:** arm64 packages, an installed stable build, or a real update.
+
+## Found in the first stable build
+
+Seen in Settings › About on Linux. None stops the build; all need fixing before
+2.0.0.
+
+- About shows `161.0.8219.1`, not 2.0.0, which the plan says is the name people
+  see. The Mac reads its own version from the bundle (`trust_receipt.inc`);
+  Windows and Linux use Chromium's number.
+- On Linux the version line ends in "stable", from the launcher script, and the
+  Build row reads `161.0.8219.1 ()`, because no build number is set there.
+- "Version & security" still says "Preview build details…" (patches 0036 and
+  0090). The text is in every build.
+- Chromium's own channel is "unknown" on Linux, as in every unbranded build and
+  the betas (`channel_info_posix.cc`). Code that asks for the stable channel,
+  such as the extension API gates, doesn't see one. What Windows answers wasn't
+  checked. Decide whether the release should say stable.

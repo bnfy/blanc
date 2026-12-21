@@ -33,7 +33,12 @@ hardware stays pending.
   build files and `buildflags.h`. Nothing is deployed or published. Checked: GN
   for all three outputs, a syntax-only compile of every changed C++ file with
   the stable, beta and Mac flags, x64 packages made by Chromium's installer
-  scripts, and real apt. No full stable build yet. Design and open points:
+  scripts, and real apt. **Full stable builds of Windows x64 and Linux x64
+  succeeded the same day** from `f70bd7d6b` (unsigned, build number 1, never
+  uploaded). Their names, addresses and blocker engine are right, and the Linux
+  one runs from its unpacked package, with the sandbox off. Neither has been
+  installed, and the Windows one hasn't been started. The first look found About
+  showing Chromium's number instead of 2.0.0. Design and open points:
   `docs/superpowers/specs/2026-12-21-windows-linux-stable-update-channels-design.md`.
   Patch 0151 covers 20 paths in 37 hunks. The 142 incremental desktop patches
   cover 446 text paths in 1225 hunks (479 paths in 1414 hunks with the
