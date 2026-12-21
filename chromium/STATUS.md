@@ -21,6 +21,23 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-21 — Stable Blanc's About page and Linux channel (new patch 0152).**
+  Fixes what the first full stable build showed. A release's About gives its own
+  version (2.0.0) instead of Chromium's; Linux gives a build number; the "Not
+  released" notice opens only from private previews, no longer from the betas; and
+  the Linux release tells Chromium it is on the stable channel, without the crash
+  Chromium has for an unbranded stable build's logo. Checked on
+  a rebuilt Linux x64 release, run from its unpacked package with the sandbox off:
+  About reads 2.0.0 and `2.0.0 (1)`, the Extensions page opens, and
+  `chrome://policy/test`, which Chromium refuses on stable, opens in the beta and
+  not in the release, started by its launcher or directly. The Windows release
+  compiles; its About page hasn't been seen.
+  Windows and Mac release builds still report an unknown channel. Details: "Found
+  in the first stable build" in the design below. `blanc/BUILD.gn` and `ui.gni`
+  changed, so GN files must be regenerated with unchanged arguments before the
+  next build. Patch 0152 covers 7 paths in 9 hunks. The 143 incremental desktop
+  patches cover 449 text paths in 1234 hunks (482 paths in 1423 hunks with the
+  foundation baseline).
 - **2026-12-21 — Stable update channels for Windows and Linux (new patch
   0151, readiness gate G4).** `blanc_channel = "release"` is now a build of its
   own on Windows x64 and Linux x64 and arm64 (outputs `BlancWinRelease`,

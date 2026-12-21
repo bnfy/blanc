@@ -53,6 +53,7 @@
 #include "blanc/browser/sync/favorite_helpers.h"
 #include "blanc/buildflags.h"
 #include "blanc/common/packaged_build.h"
+#include "blanc/common/release_version.h"
 #if BUILDFLAG(BLANC_LINUX_PACKAGED)
 #include "chrome/browser/buildflags.h"
 #include "chrome/browser/lifetime/application_lifetime_desktop.h"

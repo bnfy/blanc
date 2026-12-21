@@ -204,10 +204,12 @@ base::DictValue TrustReceiptFacts(Profile* profile) {
   const auto bundle = blanc::BundleVersion();
   if (!bundle.first.empty()) version = bundle.first;
   build = bundle.second;
-#elif BUILDFLAG(IS_WIN)
-  // A Windows build number is its version's last number (<pinned a.b.c>.<build>).
+#elif BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+  // The build number is the version's last number (<pinned a.b.c>.<build>).
   build = base::NumberToString(version_info::GetVersion().components().back());
 #endif
+  // A release goes by its own version (2.0.0); Chromium's has its own row.
+  if (const auto release = blanc::ReleaseVersion(); !release.empty()) version = release;
   auto dns = SystemNetworkContextManager::GetStubResolverConfigReader()->GetSecureDnsConfiguration(false);
   return base::DictValue()
       .Set("app", base::DictValue()

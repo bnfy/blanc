@@ -40,6 +40,7 @@ source_set(target_name) {
     "//blanc/browser/sync:favorite_helpers",
     "//blanc/browser/sync",
     "//blanc:buildflags",
+    "//blanc:release_version",
     "//blanc:color_mixer_headers",
     "//ui/native_theme",
     "//blanc/browser/profile_import:sign_ins",

@@ -133,19 +133,25 @@ takes effect when the Worker is deployed and needs no key and no new build.
   with dnf itself.
 - **Not checked:** arm64 packages, an installed stable build, or a real update.
 
-## Found in the first stable build
+## Found in the first stable build, and fixed (patch 0152)
 
-Seen in Settings › About on Linux. None stops the build; all need fixing before
-2.0.0.
+Seen in Settings › About on Linux. The owner asked for both fixes the same day.
 
-- About shows `161.0.8219.1`, not 2.0.0, which the plan says is the name people
-  see. The Mac reads its own version from the bundle (`trust_receipt.inc`);
-  Windows and Linux use Chromium's number.
-- On Linux the version line ends in "stable", from the launcher script, and the
-  Build row reads `161.0.8219.1 ()`, because no build number is set there.
-- "Version & security" still says "Preview build details…" (patches 0036 and
-  0090). The text is in every build.
-- Chromium's own channel is "unknown" on Linux, as in every unbranded build and
-  the betas (`channel_info_posix.cc`). Code that asks for the stable channel,
-  such as the extension API gates, doesn't see one. What Windows answers wasn't
-  checked. Decide whether the release should say stable.
+- **Version:** About showed `161.0.8219.1`. A release now shows its own version,
+  2.0.0, on every platform; the Runtime row and `chrome://version` keep
+  Chromium's. The number comes from `blanc_release_version`, compiled into
+  `//blanc:release_version`. It isn't a generated flag header, because the
+  Windows and Linux nights refuse to build when one appears.
+- **Build row:** Linux showed an empty `()`. It now gives the build number, the
+  version's last part, as Windows does. The betas get this too.
+- **"Version & security":** the row opened a notice saying "Not released" and
+  "unsigned development build", in the betas as well. It now shows only in
+  private previews. "Get help with Blanc" stays.
+- **Channel (Linux):** Chromium called every unbranded build's channel unknown.
+  The Linux release now says stable (`channel_info_posix.cc`), however it was
+  started. An unknown channel gets unfinished extension APIs, allows policies
+  from the command line and uses the push service's staging server. Chromium
+  also stopped the browser when an unbranded stable build showed its logo, as the
+  Extensions page does (`current_channel_logo.cc`); that is fixed with it.
+- **Still unknown:** the channel in the Windows and Mac release builds
+  (`install_util.cc`, `channel_info_mac.mm`) and in every beta.
