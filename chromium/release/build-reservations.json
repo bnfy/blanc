@@ -305,6 +305,14 @@
           "linux"
         ],
         "purpose": "release"
+      },
+      {
+        "build": 970,
+        "sourceCommit": "5668c6516a7d281921be475a59c28251e29b134c",
+        "platforms": [
+          "windows"
+        ],
+        "purpose": "release"
       }
     ]
   }
