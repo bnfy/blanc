@@ -133,7 +133,7 @@ takes effect when the Worker is deployed and needs no key and no new build.
   with dnf itself.
 - **Not checked:** arm64 packages, an installed stable build, or a real update.
 
-## Found in the first stable build, and fixed (patch 0152)
+## Found in the first stable build, and fixed (patches 0152 and 0153)
 
 Seen in Settings › About on Linux. The owner asked for both fixes the same day.
 
@@ -153,5 +153,15 @@ Seen in Settings › About on Linux. The owner asked for both fixes the same day
   from the command line and uses the push service's staging server. Chromium
   also stopped the browser when an unbranded stable build showed its logo, as the
   Extensions page does (`current_channel_logo.cc`); that is fixed with it.
-- **Still unknown:** the channel in the Windows and Mac release builds
-  (`install_util.cc`, `channel_info_mac.mm`) and in every beta.
+- **Channel (Windows and Mac, patch 0153):** the same, in `install_util.cc` and
+  `channel_info_mac.mm`. The Windows flag is a plain define on `install_static`,
+  because that library is built in more than one toolchain and a generated flag
+  header there could make the nights refuse. Blanc doesn't take the names
+  Chromium keeps for Chrome on that channel: the "Chrome Apps" folder on a Mac
+  (`apps_folder_support.mm`) and the capability name for the network service's
+  data on Windows (`chrome_content_browser_client.cc`).
+  Chromium's network sandbox is off on Windows by default, so that name isn't in
+  use yet. Checked in the unpacked Windows release, against the installed beta;
+  the Mac files compile with the release's flags, and there is no stable Mac
+  build to run yet.
+- **Betas** still report no known channel, by choice.

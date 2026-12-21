@@ -21,6 +21,24 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-21 — Stable Blanc for Windows and Mac is on the stable channel (new
+  patch 0153).** As patch 0152 did for Linux. Betas and previews still report no
+  known channel. Two names Chromium gives a stable browser are Chrome's own, so a
+  Blanc release keeps out of them: web apps on a Mac stay in the folder they use
+  now, not "Chrome Apps", and Windows gets its own name for the capability that
+  guards the network service's data (Chromium's network sandbox is off on
+  Windows by default, so that name isn't in use yet). Checked: the rebuilt
+  Windows x64 release ran for the first time, unpacked and unsigned, in the
+  Windows 11 VM (x64 emulated on ARM). Extensions opens, About reads 2.0.0 and
+  `2.0.0 (1)`, and `chrome://policy/test` gives the ordinary Policies page, where
+  the installed beta (160.0.8195.941) opens the test page. It wasn't installed.
+  Both changed Mac files compile with the beta's flags and the release's; there
+  is still no full stable Mac build. The Windows and Linux nights' build check
+  passes on all six outputs. `chrome/common/BUILD.gn` and
+  `chrome/install_static/BUILD.gn` changed, so GN files must be regenerated with
+  unchanged arguments before the next build. Patch 0153 covers 6 paths in 10
+  hunks. The 144 incremental desktop patches cover 452 text paths in 1244 hunks
+  (485 paths in 1433 hunks with the foundation baseline).
 - **2026-12-21 — Stable Blanc's About page and Linux channel (new patch 0152).**
   Fixes what the first full stable build showed. A release's About gives its own
   version (2.0.0) instead of Chromium's; Linux gives a build number; the "Not
@@ -31,9 +49,9 @@ hardware stays pending.
   About reads 2.0.0 and `2.0.0 (1)`, the Extensions page opens, and
   `chrome://policy/test`, which Chromium refuses on stable, opens in the beta and
   not in the release, started by its launcher or directly. The Windows release
-  compiles; its About page hasn't been seen.
-  Windows and Mac release builds still report an unknown channel. Details: "Found
-  in the first stable build" in the design below. `blanc/BUILD.gn` and `ui.gni`
+  compiled; its About page was seen with patch 0153.
+  Windows and Mac followed in patch 0153. Details: "Found in the first stable
+  build" in the design below. `blanc/BUILD.gn` and `ui.gni`
   changed, so GN files must be regenerated with unchanged arguments before the
   next build. Patch 0152 covers 7 paths in 9 hunks. The 143 incremental desktop
   patches cover 449 text paths in 1234 hunks (482 paths in 1423 hunks with the
@@ -54,7 +72,7 @@ hardware stays pending.
   succeeded the same day** from `f70bd7d6b` (unsigned, build number 1, never
   uploaded). Their names, addresses and blocker engine are right, and the Linux
   one runs from its unpacked package, with the sandbox off. Neither has been
-  installed, and the Windows one hasn't been started. The first look found About
+  installed. The first look found About
   showing Chromium's number instead of 2.0.0. Design and open points:
   `docs/superpowers/specs/2026-12-21-windows-linux-stable-update-channels-design.md`.
   Patch 0151 covers 20 paths in 37 hunks. The 142 incremental desktop patches
