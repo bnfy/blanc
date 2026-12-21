@@ -155,6 +155,28 @@ prepare again against the current signed inventory with a fresh claim.
 Never replace the saved predecessor or reuse a claimed generation.
 
 
+## The stable browser
+
+Stable Blanc (`blanc`) has its own repository under `stable/` on the same two
+hosts and in the same buckets: `https://pkg.blanc.day/stable/deb` and
+`https://pkg.blanc.day/stable/rpm/stable/$basearch/mirrorlist`. It has its own
+pointer, lock, generations and pruning. Nothing is published there yet.
+
+- `channels.mjs` holds the prefix. The uploader works out the channel from the
+  signed packages and refuses a tree with both browsers, so there is no flag to
+  get wrong.
+- Approve it with `repository-approve.command --rollout=PERCENT …`. Below 100,
+  apt's index gets `Phased-Update-Percentage`, and Fedora stays on the last
+  fully released generation (`rpmGeneration` in `stable/current.json`), which
+  pruning keeps.
+- To change the rollout, approve the same packages again with another
+  percentage and publish the tree under the next generation number.
+- To withdraw a release, publish the last good packages under the next
+  generation number at 100, then a higher build as soon as there is one.
+
+Why it is apart, and what is still missing:
+`docs/superpowers/specs/2026-12-21-windows-linux-stable-update-channels-design.md`.
+
 ## AppStream (DEP-11) metadata
 
 Ubuntu 26.04's App Center lists an apt update only when it can match the package to an
