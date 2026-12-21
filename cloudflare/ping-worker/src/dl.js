@@ -17,7 +17,7 @@ export const BETA_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/ch
 // Blanc Beta for Windows (owner, 2026-11-21): /dl/beta-win answers with its
 // public online installer. Update with site/src/data/blanc-beta-windows.json;
 // test/unit/site-blanc-beta-windows.test.js keeps the two equal.
-export const BETA_WINDOWS_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-windows-161.0.8219.967/Blanc-Beta-Setup-161.0.8219.967.exe';
+export const BETA_WINDOWS_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-windows-161.0.8219.970/Blanc-Beta-Setup-161.0.8219.970.exe';
 
 // Blanc Beta for Linux (owner, 2026-11-23): one counted route per package.
 // Update with site/src/data/blanc-beta-linux.json;

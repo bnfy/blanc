@@ -1,5 +1,72 @@
 [
   {
+    "tag": "chromium-beta-windows-161.0.8219.970",
+    "product": "beta",
+    "platform": "windows",
+    "version": "161.0.8219.970",
+    "name": "Blanc Beta 161.0.8219.970 for Windows",
+    "publishedAt": "2026-12-21T15:09:36.000Z",
+    "humanDate": "December 21, 2026",
+    "machineDate": "2026-12-21",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-161.0.8219.970",
+    "anchor": "beta-windows-161-0-8219-970",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "New."
+              },
+              {
+                "type": "text",
+                "value": " The closed Island grows a little as the mouse comes near, and you can now turn that off: Settings → Appearance → Grow the Island as the pointer approaches. It's on by default."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 161.0.8219.967, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-161.0.8219.970.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-linux-161.0.8219.969",
     "product": "beta",
     "platform": "linux",
