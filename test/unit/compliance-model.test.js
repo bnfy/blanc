@@ -126,7 +126,7 @@ test('both lock SBOMs include every unique locked name/version with audited lice
   const generated = createComplianceArtifacts();
   const root = JSON.parse(generated.files['compliance/root-lock-sbom.cdx.json']);
   const site = JSON.parse(generated.files['compliance/site-lock-sbom.cdx.json']);
-  assert.equal(root.components.length, 458); // Cucumber 13.3 and Playwright 1.66 graph; electron-builder 26.18 keeps minimatch 10 beside the root's 11, pkijs keeps @noble/hashes 1.8.0 beside 1.8.2, and glob 14 adds @isaacs/nonrecursive-glob-match; tar 8 (overridden) drops its four 7.x dependencies; every semver 7 is overridden to 7.8.6 (GHSA-rfgr-cjwv-66j6), so 7.7.4 and 7.8.5 are gone.
+  assert.equal(root.components.length, 457); // Cucumber 13.3 and Playwright 1.66 graph; electron-builder 26.18 keeps minimatch 10 beside the root's 11, pkijs keeps @noble/hashes 1.8.0 beside 1.8.2, and glob 14 adds @isaacs/nonrecursive-glob-match; tar 8 (overridden) drops its four 7.x dependencies; every semver 7 is overridden to 7.8.6 (GHSA-rfgr-cjwv-66j6), so 7.7.4 and 7.8.5 are gone; plist 5 (overridden, GHSA-rwwr-mcmf-whxp) drops base64-js.
   assert.equal(site.components.length, 285); // Reviewed Astro 7.5 graph (no esbuild; vite 8.4.4 for GHSA-p4f5-76q4-ffq7), Three.js, no retired JetBrains Mono package, and no Newsreader (removed with the Blanc 2.0 website, December 2026).
   const onePassword = root.components.find((component) => component.name === '@1password/sdk');
   assert.deepEqual(onePassword.licenses, [{ license: { id: 'MIT' } }]);

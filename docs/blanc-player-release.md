@@ -21,6 +21,10 @@ version number, to the release-only repository `bnfy/blanc-player`.
    release notes, site data and claims ledger. Leave published tags unchanged.
 5. Have a clean checkout at `origin/chromium/next` with the repository owner
    commands and the same Linux repository public key as the release source.
+6. Publish stable Blanc for Linux first. Installed alone, Player adds stable
+   Blanc's repository (`https://pkg.blanc.day/stable/`), and until that exists
+   every apt and dnf refresh would report an error. The script refuses Linux
+   packages while it is missing.
 
 ## Each release
 
@@ -71,9 +75,12 @@ the next Blanc version as Player.
   `cosign verify-blob` with the pinned identity, and on the Mac Gatekeeper and
   strict `codesign` on the app inside the DMG.
 - In the repository checkout, run
-  `chromium/linux/owner/player-repository.command "$VERSION"`. Follow its
-  staging and update checks through production verification before opening
-  downloads on the site. On Linux, system updates deliver Player.
+  `chromium/linux/owner/player-repository.command --stable "$VERSION"` for
+  stable Blanc's repository, then the same command without `--stable` for
+  Blanc Beta's. Follow each through its staging and update checks and
+  production verification before opening downloads on the site. On Linux,
+  system updates deliver Player. A stable browser update still rolling out has
+  to reach everyone first; the command says so.
 - Record the release in `docs/release-incidents/<date>-player-v<version>.md`.
 - Website, in one website-only PR: copy `preview` in
   `site/src/data/blanc-player.json` into `release` with the release's

@@ -93,6 +93,7 @@ test('immutability and preconditions are checked before any credential, build or
     'The side-by-side check needs an installed Blanc',
     'already exists. Move it aside',
     'Checked-in release notes are required',
+    'https://pkg.blanc.day/stable/current.json',
   ]) {
     assert.ok(at(check) < firstCredential, check);
   }

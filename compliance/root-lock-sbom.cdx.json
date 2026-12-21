@@ -5199,14 +5199,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40xmldom/xmldom@0.8.15",
+      "bom-ref": "pkg:npm/%40xmldom/xmldom@0.9.12",
       "name": "@xmldom/xmldom",
-      "version": "0.8.15",
+      "version": "0.9.12",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "ff9355fef0c02d51435e02e67eccbd4d108194ac0ed8b341173a73bdbf62223fa347e79273a0cb618bd539d8af4ff8e6eccb54e9379b62e466cc4388ef0e3450"
+          "content": "e405e3adc302953af23def4b819af2829075963eecd12f44d3e5be0076952805721da9da7caf3a88f4af1b9c47552a7f8c2f951f5517bb44c0126636efdc47ec"
         }
       ],
       "licenses": [
@@ -5216,7 +5216,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40xmldom/xmldom@0.8.15",
+      "purl": "pkg:npm/%40xmldom/xmldom@0.9.12",
       "properties": [
         {
           "name": "blanc:development",
@@ -5238,7 +5238,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@xmldom/xmldom/-/xmldom-0.8.15.tgz"
+          "url": "https://registry.npmjs.org/@xmldom/xmldom/-/xmldom-0.9.12.tgz"
         }
       ]
     },
@@ -6139,51 +6139,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/base64-js@1.5.1",
-      "name": "base64-js",
-      "version": "1.5.1",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "00aa5a6251e7f2de1255b3870b2f9be7e28a82f478bebb03f2f6efadb890269b3b7ca0d3923903af2ea38b4ad42630b49336cd78f2f0cf1abc8b2a68e35a9e58"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/base64-js@1.5.1",
-      "properties": [
-        {
-          "name": "blanc:development",
-          "value": "true"
-        },
-        {
-          "name": "blanc:lockPath",
-          "value": "node_modules/base64-js"
-        },
-        {
-          "name": "blanc:optional",
-          "value": "false"
-        },
-        {
-          "name": "blanc:workspace",
-          "value": "root"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/base64-js/-/base64-js-1.5.1.tgz"
         }
       ]
     },
@@ -15997,14 +15952,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/plist@3.1.0",
+      "bom-ref": "pkg:npm/plist@5.2.2",
       "name": "plist",
-      "version": "3.1.0",
+      "version": "5.2.2",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "bb2b2e9b2aef9145f4ad7fdd115aadf200b7b13073778ce859f2de4b6f676f9de299d69756f2c83585d323618dab368cbaf69c371e2e250f3e6f7cd7474a6481"
+          "content": "45b5d70ed3b0ec394e522db20cfd1bf53045ebb015d4b1c3a7ab91ea108bc49d3c588e13282b7b3ea70534ab4e58d1bdb7795ad42119e9c9f418c72761714168"
         }
       ],
       "licenses": [
@@ -16014,7 +15969,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/plist@3.1.0",
+      "purl": "pkg:npm/plist@5.2.2",
       "properties": [
         {
           "name": "blanc:development",
@@ -16036,7 +15991,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/plist/-/plist-3.1.0.tgz"
+          "url": "https://registry.npmjs.org/plist/-/plist-5.2.2.tgz"
         }
       ]
     },
@@ -21042,7 +20997,7 @@
         "pkg:npm/fs-extra@10.1.0",
         "pkg:npm/isbinaryfile@4.0.10",
         "pkg:npm/minimist@1.2.8",
-        "pkg:npm/plist@3.1.0"
+        "pkg:npm/plist@5.2.2"
       ]
     },
     {
@@ -21065,7 +21020,7 @@
         "pkg:npm/dir-compare@4.2.0",
         "pkg:npm/fs-extra@11.4.1",
         "pkg:npm/minimatch@9.0.9",
-        "pkg:npm/plist@3.1.0"
+        "pkg:npm/plist@5.2.2"
       ]
     },
     {
@@ -21510,7 +21465,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40xmldom/xmldom@0.8.15",
+      "ref": "pkg:npm/%40xmldom/xmldom@0.9.12",
       "dependsOn": []
     },
     {
@@ -21596,7 +21551,7 @@
         "pkg:npm/lazy-val@1.0.5",
         "pkg:npm/minimatch@10.2.6",
         "pkg:npm/pkijs@3.4.3",
-        "pkg:npm/plist@3.1.0",
+        "pkg:npm/plist@5.2.2",
         "pkg:npm/proper-lockfile@4.1.2",
         "pkg:npm/resedit@1.7.2",
         "pkg:npm/semver@7.8.6",
@@ -21653,10 +21608,6 @@
     },
     {
       "ref": "pkg:npm/balanced-match@4.0.4",
-      "dependsOn": []
-    },
-    {
-      "ref": "pkg:npm/base64-js@1.5.1",
       "dependsOn": []
     },
     {
@@ -22943,10 +22894,9 @@
       ]
     },
     {
-      "ref": "pkg:npm/plist@3.1.0",
+      "ref": "pkg:npm/plist@5.2.2",
       "dependsOn": [
-        "pkg:npm/%40xmldom/xmldom@0.8.15",
-        "pkg:npm/base64-js@1.5.1",
+        "pkg:npm/%40xmldom/xmldom@0.9.12",
         "pkg:npm/xmlbuilder@15.1.1"
       ]
     },

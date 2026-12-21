@@ -32,13 +32,14 @@ remove_managed() {
 
 case "$1" in
   purge|0)
-    if dpkg-query -W -f='${db:Status-Status}' blanc-beta 2>/dev/null | grep -qx installed ||
-       rpm -q blanc-beta >/dev/null 2>&1; then
+    # Stable Blanc uses the same source. Blanc Beta has its own.
+    if dpkg-query -W -f='${db:Status-Status}' blanc 2>/dev/null | grep -qx installed ||
+       rpm -q blanc >/dev/null 2>&1; then
       exit 0
     fi
-    remove_managed /etc/apt/sources.list.d/blanc-beta.list
-    remove_managed /usr/share/keyrings/blanc-beta.gpg
-    remove_managed /etc/yum.repos.d/blanc-beta.repo
+    remove_managed /etc/apt/sources.list.d/blanc.list
+    remove_managed /usr/share/keyrings/blanc.gpg
+    remove_managed /etc/yum.repos.d/blanc.repo
     remove_managed /etc/pki/rpm-gpg/RPM-GPG-KEY-blanc
     rmdir "$state" 2>/dev/null || true
     ;;
