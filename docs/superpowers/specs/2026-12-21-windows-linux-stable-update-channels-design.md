@@ -1,0 +1,113 @@
+# Blanc for Windows and Linux: the stable update channels
+
+December 21, 2026. Readiness gate G4, the Windows and Linux part (spec §8),
+beside `2026-12-18-mac-stable-update-channel-design.md`. The Electron bridge
+release and the rehearsal are separate pieces of G4.
+
+`blanc_channel = "release"` becomes a build of its own on Windows x64 and on
+Linux x64 and arm64: its own names, the embedded blocker engine, and updates
+from Blanc's servers. The betas and previews compile and behave as before.
+Everything an installed copy needs has to be in 2.0.0 itself: names, addresses,
+keys and app ids. Rollout and withdrawal live on the server and can change later.
+
+## Version numbers
+
+Both use Chromium's four parts with the build number last, as the betas do
+(`161.0.8219.970`), because the updater, apt and dnf all compare them. Stable
+and beta builds share one count of build claims. `blanc_release_version`
+(`2.0.0`) is the name people see; `blanc_release_build` is the last part.
+
+## Windows
+
+- **Updater:** the same Blanc Updater the beta installs (same ids, address and
+  CUP key), so a PC with both has one updater. Only the browser's app id and
+  the installer's name differ.
+- **Names:** `chromium/windows/identity.md` has the table. The stable build
+  shares no registry key, ProgID, folder or taskbar id with the beta, the
+  preview or Electron Blanc.
+- **Rollout:** the update server gives each installation a random place from
+  0 to 99, which the updater sends back with each check. A hundred places are
+  shared by every installation, so a place identifies no one. For each release
+  the places are shuffled by an exact permutation, so 25% is exactly 25 places
+  and the same people aren't first every time.
+
+| Who asks | What they get |
+| --- | --- |
+| Rollout 0 | Nothing, whoever asks |
+| A new installation, or **Check for Updates…** | The release, once its rollout is above 0 |
+| A version that was withdrawn | The release at once, once its rollout is above 0 |
+| Anyone else | The release when their place is within the rollout |
+
+If the newest release is paused or withdrawn, new installations and withdrawn
+versions get the newest earlier release that is neither. Nobody is ever offered
+a lower version: Chromium's installer refuses one.
+
+`cloudflare/update-worker/src/stable.json` holds the releases, newest first.
+`chromium/release/windows-stable-channel.mjs` shows and changes it. A change
+takes effect when the Worker is deployed and needs no key and no new build.
+
+## Linux
+
+- **Packages:** `blanc` as `.deb` and `.rpm` for x64 and arm64. This replaces
+  the AppImage (owner, November 21, 2026; Linux fork design, decision 2).
+- **Names:** `chromium/linux/identity.md`. The data folder is
+  `~/.config/blanc-browser` and the keyring entry `Blanc Browser Safe Storage`,
+  so neither is Electron Blanc's.
+- **Its own repository:** `https://pkg.blanc.day/stable/`, with its own
+  generations, beside the beta's at the root. Two reasons:
+  - apt refuses *every* source when two files name the same repository with
+    different key files, and each Blanc package installs its own key file. Beta
+    packages already published can't be changed.
+  - Publishing a beta never rewrites what stable users read.
+- **Rollout on Debian and Ubuntu:** apt's own `Phased-Update-Percentage`. apt
+  chooses by machine and version, on the machine, and nothing is reported back.
+  A plain `apt install blanc` always gets the newest. The lowest value, 0,
+  still lets about 1 machine in 100 upgrade (measured with apt 2.8.4).
+- **Rollout on Fedora:** dnf has no phasing, so Fedora keeps the last fully
+  released generation until the new one reaches 100%. The uploader reads the
+  percentage from the signed apt index, so the two can't disagree, and records
+  the generation Fedora stays on in the repository's pointer (`rpmGeneration`).
+- **Changing a rollout** signs and publishes a new generation with the same
+  packages, so generation numbers can run ahead of build numbers. The rollout
+  is part of the owner's signed approval
+  (`repository-approve.command --rollout=PERCENT`).
+- **Withdrawing** takes two steps:
+  1. Publish the last good packages again as a new generation. From then on
+     nobody is offered the bad build, new installations included. A rollout of
+     0 isn't enough: it lets some machines through and every new installation.
+  2. Publish a higher build for the people who already have the bad one.
+     Neither apt nor dnf installs a lower version by itself.
+
+## Limits
+
+- No withdrawn notice in the app on Windows or Linux. The Mac has one because
+  Sparkle's feed can carry it; Chromium's updater and apt can't.
+- Someone on an AppImage has to install the package once. Installing it needs an
+  administrator, so the app can't do it silently. The bridge release has to ask.
+- Taking over Electron Blanc's place on Windows (its files, its uninstall
+  entry, its shortcut and the default-browser choice) belongs to the bridge.
+- A rollback to Electron Blanc needs an installer that doesn't exist yet. It
+  belongs to the rehearsal.
+- The stable release commands don't exist: `windows-release.mjs` and
+  `linux-release.mjs` accept only betas (G6).
+- Blanc Player isn't in the stable repository. Its package's own setup script
+  looks for the beta's address, so on a computer with only stable Blanc it adds
+  the beta's source as well. The two don't conflict, but stable's repository
+  should carry Player before 2.0 ships.
+- The picture in the "make default" dialog still has "Blanc Beta" drawn in it
+  (`settings_illustration.svg`, patch 0109).
+
+## Checked so far (December 21, 2026)
+
+- **Build files:** GN generates all three stable outputs. The Windows and Linux
+  betas' build files are unchanged.
+- **C++:** every changed file passes a syntax-only compile with the real flags
+  of the stable and beta builds on Windows and Linux x64, and of the preview and
+  beta on the Mac. No stable build has been compiled in full or run.
+- **Packages:** Chromium's installer scripts made a real `.deb` and `.rpm` for
+  x64 with the stable names, around the beta's program files.
+- **apt 2.8.4:** beta and stable at one address are refused; with stable's own
+  address both work. apt follows the phased index Blanc's own code builds.
+- **dnf:** the Fedora hold passes against the repository Worker's code, not yet
+  with dnf itself.
+- **Not checked:** arm64 packages, an installed stable build, or a real update.

@@ -21,6 +21,23 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-21 — Stable update channels for Windows and Linux (new patch
+  0151, readiness gate G4).** `blanc_channel = "release"` is now a build of its
+  own on Windows x64 and Linux x64 and arm64 (outputs `BlancWinRelease`,
+  `BlancLinuxRelease`, `BlancLinuxArm64Release`). Windows uses the beta's updater
+  with its own app id, and `blanc-update` answers for it with a staged rollout
+  and withdrawal (`cloudflare/update-worker/src/stable.js`, changed with
+  `release/windows-stable-channel.mjs`). Linux has the package `blanc` and its
+  own repository at `pkg.blanc.day/stable/`, with apt's phased updates and
+  Fedora held on the last full release. Betas and previews keep their names,
+  build files and `buildflags.h`. Nothing is deployed or published. Checked: GN
+  for all three outputs, a syntax-only compile of every changed C++ file with
+  the stable, beta and Mac flags, x64 packages made by Chromium's installer
+  scripts, and real apt. No full stable build yet. Design and open points:
+  `docs/superpowers/specs/2026-12-21-windows-linux-stable-update-channels-design.md`.
+  Patch 0151 covers 20 paths in 37 hunks. The 142 incremental desktop patches
+  cover 446 text paths in 1225 hunks (479 paths in 1414 hunks with the
+  foundation baseline).
 - **2026-12-20 — A switch for the Island's approach swell (new patch 0150).**
   The owner asked to be able to turn off the closed Island growing as the mouse
   comes near. Settings › Appearance › Grow the Island as the pointer approaches,

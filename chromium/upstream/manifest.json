@@ -263,6 +263,8 @@
     "chrome/installer/linux/common/rpm.include": "0ee632413e5f0b7cdec71e671c819f7410436bbc0a302da1e230cbeb075a387e",
     "chrome/installer/linux/common/rpmrepo.cron": "6dd297f87b2c22e865ea615a66a596dbb3b530847accd2270f60f72de1555291",
     "chrome/installer/linux/common/variables.include": "3152145d2d79f22f918ea88aba90526b2083989166e632675507463e171627fc",
+    "chrome/installer/linux/debian/build.py": "c596b500fa154e3ead4e8bd0e0af313c506300d321d49ac5f066454df4761fcb",
+    "chrome/installer/linux/debian/changelog.template": "f6587249ea3ecd719d74b157e35711accc37137598db21b05893e9061bc244a9",
     "chrome/installer/linux/debian/control.template": "6ffd4fe0217254a9d06e7521a8c152a4aeaabf10f612626eb98421a6956834a4",
     "chrome/installer/linux/debian/postinst": "3c40c81d47ba9fe24070775eeaa09f696c9b2d8ad0ce19b193a68bfa4637cbc5",
     "chrome/installer/linux/debian/postrm": "d24d5f4401e9a5955a4969442e43b071c03edf96f9f12b8fc82e1e827615e9a8",

@@ -5,7 +5,7 @@
   "upstream": "3dacba2955826493d51e29f0f3ef29a9812225af",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 478,
+  "fileCount": 480,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -148,6 +148,7 @@
     "patches/0147-blanc-mac-stable-updates.patch",
     "patches/0148-blanc-profile-import-all.patch",
     "patches/0149-blanc-window-button-ink.patch",
-    "patches/0150-blanc-island-approach-swell.patch"
+    "patches/0150-blanc-island-approach-swell.patch",
+    "patches/0151-blanc-windows-linux-stable.patch"
   ]
 }

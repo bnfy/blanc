@@ -42,3 +42,17 @@ test('the branding applies to the Windows beta only', () => {
   assert.match(patch, /^\+\} else if \(blanc_channel == "beta" && target_os == "win"\) \{$/m);
   assert.match(patch, /^\+  import\("\/\/blanc\/branding\/win-beta\/updater\.gni"\)$/m);
 });
+test('stable installs through the same updater, under its own app id', () => {
+  const text = read('../blanc/branding/win-release/updater.gni');
+  assert.match(text, /^import\("\/\/blanc\/branding\/win-beta\/updater\.gni"\)$/m);
+  const stable = values(text);
+  // Two updaters with one name and different ids would fight over one PC.
+  assert.deepEqual(Object.keys(stable).sort(),
+    ['browser_appid', 'browser_name', 'browser_product_name', 'mac_browser_bundle_identifier', 'updater_metainstaller_name']);
+  assert.equal(stable.browser_name, 'Blanc');
+  assert.match(stable.browser_appid, /^\{[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\}$/);
+  assert.ok(!Object.values({...blanc, ...chromium}).includes(stable.browser_appid));
+  assert.match(read('../patches/0151-blanc-windows-linux-stable.patch'),
+    /^\+\} else if \(blanc_win_packaged\) \{\n(?:\+.*\n)?\+  import\("\/\/blanc\/branding\/win-release\/updater\.gni"\)$/m);
+  assert.equal(JSON.parse(read('../../cloudflare/update-worker/src/stable.json')).appId, stable.browser_appid);
+});

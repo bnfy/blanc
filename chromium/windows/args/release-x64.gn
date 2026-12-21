@@ -1,0 +1,23 @@
+# Blanc for Windows (x64), the release channel: Blanc Beta's arguments with
+# Blanc's own names and app id. For out/BlancWinRelease. The build number is a
+# placeholder; a release claims its own (chromium/release/build-claims.mjs).
+target_os = "win"
+target_cpu = "x64"
+is_official_build = true
+is_debug = false
+is_component_build = false
+is_chrome_branded = false
+blanc_channel = "release"
+enable_widevine = false
+bundle_widevine_cdm = false
+# H.264 video and AAC audio (MP4), as Chrome, Edge and Brave ship and the
+# Android lane turned on (docs/android/a6-platform-spike.md section 7). Without them
+# YouTube live streams and MP4-only sites fail (owner, December 9, 2026).
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
+enable_updater = true
+chrome_pgo_phase = 0
+symbol_level = 0
+blanc_release_version = "2.0.0"
+blanc_release_build = 1
+blanc_blocker_bundle = "/home/blanc/blanc-assets/blocker-20261212"

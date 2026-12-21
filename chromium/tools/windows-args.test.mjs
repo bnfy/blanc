@@ -69,3 +69,10 @@ test('windows beta args are the Mac beta\'s reviewed values for Windows x64', ()
 test('bootstrap and the guard know the Windows beta output', () => {
   assert.match(source, /^OUTPUTS=\("BlancWinPrototype:prototype-x64\.gn" "BlancWinBeta:beta-x64\.gn"\)$/m);
 });
+test('stable args are the beta\'s with the release channel, version and build', () => {
+  const {blanc_beta_version, blanc_beta_build, ...beta} = parse('beta-x64.gn');
+  const {blanc_release_version, blanc_release_build, ...stable} = parse('release-x64.gn');
+  assert.deepEqual(stable, {...beta, blanc_channel: 'release'});
+  assert.match(blanc_release_version, /^\d+\.\d+\.\d+$/);
+  assert.ok(Number.isInteger(blanc_release_build) && blanc_release_build > 0);
+});

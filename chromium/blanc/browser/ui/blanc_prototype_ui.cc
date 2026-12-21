@@ -52,7 +52,8 @@
 #include "third_party/blink/public/common/page/page_zoom.h"
 #include "blanc/browser/sync/favorite_helpers.h"
 #include "blanc/buildflags.h"
-#if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
+#include "blanc/common/packaged_build.h"
+#if BUILDFLAG(BLANC_LINUX_PACKAGED)
 #include "chrome/browser/buildflags.h"
 #include "chrome/browser/lifetime/application_lifetime_desktop.h"
 #include "chrome/browser/upgrade_detector/build_state.h"
@@ -1831,7 +1832,7 @@ std::optional<std::pair<std::string, std::string>> UtilityPageFor(const GURL& ur
 }
 
 namespace {
-#if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
+#if BUILDFLAG(BLANC_LINUX_PACKAGED)
 std::string CurrentRecommendedVersion() {
   const auto* state = g_browser_process->GetBuildState();
   const auto& installed = state->installed_version();
@@ -1926,7 +1927,7 @@ class UtilityPageGate : public content::NavigationThrottle {
 void MaybeAddPlayerSiteThrottle(content::NavigationThrottleRegistry& registry);
 void AddUtilityPageGate(content::NavigationThrottleRegistry& registry) {
   MaybeAddPlayerSiteThrottle(registry);
-#if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
+#if BUILDFLAG(BLANC_LINUX_PACKAGED)
   const GURL& url = registry.GetNavigationHandle().GetURL();
   if (url.SchemeIs(content::kChromeUIScheme) && url.host() == kHost &&
       url.path() == "/restartToUpdate") {
@@ -7521,7 +7522,7 @@ class CreatedSearchTabCapture : public TabStripModelObserver {
 
 class Handler : public content::WebUIMessageHandler, public extensions::ExtensionUninstallDialog::Delegate,
                 public ExtensionEnableFlowDelegate, public views::WidgetObserver,
-#if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
+#if BUILDFLAG(BLANC_LINUX_PACKAGED)
                 public UpgradeObserver, public BuildStateObserver,
 #endif
                 public base::PowerSuspendObserver, public history::HistoryServiceObserver {
@@ -7654,7 +7655,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         base::Value("nativeGlass"), base::Value(enabled));
   }
 #endif
-#if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
+#if BUILDFLAG(BLANC_LINUX_PACKAGED)
   // Only the main Island document publishes the recommendation to its pills.
   bool IsUpdateHost() {
     return IsIslandHost() && web_ui()->GetRenderFrameHost() ==
@@ -7710,7 +7711,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
   }
   void OnJavascriptDisallowed() override {
     auto_timer_.Stop();
-#if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
+#if BUILDFLAG(BLANC_LINUX_PACKAGED)
     upgrade_observation_.Reset();
     build_observation_.Reset();
     recommended_version_.clear();
@@ -16434,6 +16435,8 @@ base::OnceClosure ShowSessionRecovery() {
 bool IsEnabled() { return true; }
 bool IsBetaBuild() { return BUILDFLAG(BLANC_BETA_CHANNEL); }
 bool IsPackagedMacBuild() { return BUILDFLAG(BLANC_MAC_PACKAGED); }
+bool IsPackagedWindowsBuild() { return BUILDFLAG(BLANC_WIN_PACKAGED); }
+bool IsPackagedBuild() { return BUILDFLAG(BLANC_MAC_PACKAGED) || BUILDFLAG(BLANC_WIN_PACKAGED) || BUILDFLAG(BLANC_LINUX_PACKAGED); }
 
 // The typed Island interface. Groups still on the untyped dispatcher refuse to
 // bind (BrowserApiFactoryBase); migrated groups bind their handler here.
