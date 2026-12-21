@@ -44,6 +44,29 @@ export function gh(io, args, message) {
   if (result.status !== 0) throw new Error(message);
   return result.stdout;
 }
+// gh's own words for a record: printable, one line, and when long, its start
+// (where gh names the error) and its end.
+export const ghWords = text => {
+  const line = String(text ?? '').replace(/\u001b\[[0-9;]*[A-Za-z]/g, '').replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  return line.length <= 480 ? line : `${line.slice(0, 240)} … ${line.slice(-236)}`;
+};
+// One failed read of the draft must not end a night (December 21, 2026: a
+// single failed listing stopped the Linux night after its builds). Reads only:
+// they change nothing, so trying again is safe. The message stays fixed text;
+// gh's last words go in |detail|.
+export const READ_PAUSES = Object.freeze(['5', '15', '30']);
+export function ghRead(io, args, message) {
+  let last;
+  for (let attempt = 0; attempt <= READ_PAUSES.length; attempt++) {
+    if (attempt) io.exec('sleep', [READ_PAUSES[attempt - 1]]);
+    last = io.exec('gh', args);
+    if (last.status === 0) return last.stdout;
+  }
+  const error = new Error(message);
+  error.detail = `${message}: ${ghWords(last.stderr) || `gh exited ${last.status}`}`;
+  throw error;
+}
 export function tempFile(name, contents) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-draft-hold-'));
   const file = path.join(dir, name);
@@ -52,7 +75,7 @@ export function tempFile(name, contents) {
 }
 
 export function assertDraft(io, draft = draftTag()) {
-  const isDraft = gh(io, ['release', 'view', draft, '--repo', REPO, '--json', 'isDraft', '--jq', '.isDraft'], 'GitHub did not show the candidate draft').trim();
+  const isDraft = ghRead(io, ['release', 'view', draft, '--repo', REPO, '--json', 'isDraft', '--jq', '.isDraft'], 'GitHub did not show the candidate draft').trim();
   if (isDraft !== 'true') throw new Error('The candidate release is not an unpublished draft; nothing is written to it.');
 }
 
@@ -60,12 +83,11 @@ export function assertDraft(io, draft = draftTag()) {
 // successful listing shows no hold. An asset that can't be read is an error,
 // never a free draft.
 export function readHold(io, draft = draftTag()) {
-  const view = JSON.parse(gh(io, ['release', 'view', draft, '--repo', REPO, '--json', 'assets'], 'GitHub did not list the draft\'s assets') || '{}');
+  const view = JSON.parse(ghRead(io, ['release', 'view', draft, '--repo', REPO, '--json', 'assets'], 'GitHub did not list the draft\'s assets') || '{}');
   const asset = (view.assets ?? []).find(a => a.name === HOLD_ASSET);
   if (!asset) return null;
-  const body = io.exec('gh', ['api', '-H', 'Accept: application/octet-stream', asset.apiUrl]);
-  if (body.status !== 0) throw new Error('The draft\'s hold is not readable.');
-  try { return {body: JSON.parse(body.stdout), apiUrl: asset.apiUrl}; } catch { throw new Error('The draft\'s hold is not readable.'); }
+  const body = ghRead(io, ['api', '-H', 'Accept: application/octet-stream', asset.apiUrl], 'The draft\'s hold is not readable.');
+  try { return {body: JSON.parse(body), apiUrl: asset.apiUrl}; } catch { throw new Error('The draft\'s hold is not readable.'); }
 }
 
 // |owner| may be chosen (and saved) by the caller first, so a take whose
@@ -110,7 +132,7 @@ export function deleteUnderHold(io, owner, name, draft = draftTag()) {
   assertDraft(io, draft);
   const hold = readHold(io, draft);
   if (!owner || hold?.body?.owner !== owner) throw new Error('The candidate draft is held by another owner, or not held; nothing deleted.');
-  const list = () => JSON.parse(gh(io, ['release', 'view', draft, '--repo', REPO, '--json', 'assets'], 'GitHub did not list the draft\'s assets') || '{}').assets ?? [];
+  const list = () => JSON.parse(ghRead(io, ['release', 'view', draft, '--repo', REPO, '--json', 'assets'], 'GitHub did not list the draft\'s assets') || '{}').assets ?? [];
   const asset = list().find(a => a.name === name);
   if (!asset) return;
   if (io.exec('gh', ['api', '-X', 'DELETE', asset.apiUrl]).status !== 0 || list().some(a => a.name === name)) throw new Error('Could not delete the asset; try again.');

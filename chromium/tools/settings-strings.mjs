@@ -278,6 +278,9 @@ export const FORK_STRINGS = [
   ['blancIslandTabIndicators', 'settings.islandTabIndicators.label'],
   ['blancIslandTabIndicatorsHint', 'settings.islandTabIndicators.hint'],
   ['blancIslandTabIndicatorsOff', 'settings.islandTabIndicators.off'],
+  // Whether the closed Island grows as the pointer approaches (fork only).
+  ['blancIslandApproachSwell', 'settings.islandApproachSwell.label'],
+  ['blancIslandApproachSwellHint', 'settings.islandApproachSwell.hint'],
 ];
 // Settings-only labels stay out of the Island and mobile catalogs. Like
 // Sunrise, the palette names are product names in every language.

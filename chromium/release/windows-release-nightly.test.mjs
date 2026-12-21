@@ -11,6 +11,7 @@ import path from 'node:path';
 import {validateWindowsRelease, claimProblem, runStage, load, markAbandoned, proofPasses} from './windows-release.mjs';
 import {prepareRelease} from './daily/windows-beta-prep.mjs';
 import {CHROME_VERSION as PINNED_CHROME} from './policy.mjs';
+import {READ_PAUSES} from '../windows/draft-hold.mjs';
 // The pinned Chromium's first three numbers; a build is the last.
 const PIN = PINNED_CHROME.split('.').slice(0, 3).join('.');
 
@@ -352,7 +353,7 @@ test('a take whose readback is lost is undone by the proposed owner it kept', ()
   const w = prepWorld();
   const exec = w.io.exec;
   let reads = 0;
-  w.io.exec = (command, args) => (command === 'gh' && args[0] === 'api' && !args.includes('DELETE') && reads++ === 0) ? {status: 1, stdout: '', stderr: ''} : exec(command, args);
+  w.io.exec = (command, args) => (command === 'gh' && args[0] === 'api' && !args.includes('DELETE') && reads++ <= READ_PAUSES.length) ? {status: 1, stdout: '', stderr: ''} : exec(command, args);
   assert.throws(() => prepareRelease({io: w.io, records: w.records, ledger}), /draft-hold\.mjs status/);
   assert.equal(w.hold(), null, 'the hold it uploaded was released');
   assert.equal(fs.existsSync(path.join(w.records, 'PREP-HOLD')), false);

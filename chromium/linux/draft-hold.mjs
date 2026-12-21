@@ -12,7 +12,7 @@
 //   node chromium/linux/draft-hold.mjs [--draft TAG] status | release OWNER | break --confirm [--records ~/DIR]
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {REPO, assertDraft, gh, tempFile, newOwner, studioNightAlive, clearStudioNightLock, realIO} from '../windows/draft-hold.mjs';
+import {REPO, assertDraft, ghRead, ghWords, tempFile, newOwner, studioNightAlive, clearStudioNightLock, realIO} from '../windows/draft-hold.mjs';
 import {ASSET_NAME} from './candidate.mjs';
 import {ARCHES, nightlyPrototypeAsset, rerunAsset} from '../release/daily/linux-nightly-rules.mjs';
 
@@ -31,7 +31,7 @@ function nightName(name) {
   return Boolean(beta) && ASSET_NAME(beta[1], 'beta', Number(beta[2])) === name;
 }
 function listAssets(io, draft) {
-  return JSON.parse(gh(io, ['release', 'view', draft, '--repo', REPO, '--json', 'assets'], 'GitHub did not list the draft\'s assets') || '{}').assets ?? [];
+  return JSON.parse(ghRead(io, ['release', 'view', draft, '--repo', REPO, '--json', 'assets'], 'GitHub did not list the draft\'s assets') || '{}').assets ?? [];
 }
 
 // null when neither lock asset exists. Otherwise {owners: {x64, arm64}, kind,
@@ -44,10 +44,9 @@ export function readLinuxHold(io, draft) {
   const owners = {}, bodies = [];
   let foreign = false;
   for (const asset of found) {
-    const body = io.exec('gh', ['api', '-H', 'Accept: application/octet-stream', asset.apiUrl]);
-    if (body.status !== 0) throw new Error('A Linux draft lock is not readable.');
+    const body = ghRead(io, ['api', '-H', 'Accept: application/octet-stream', asset.apiUrl], 'A Linux draft lock is not readable.');
     let parsed = null;
-    try { parsed = JSON.parse(body.stdout); } catch { parsed = null; }
+    try { parsed = JSON.parse(body); } catch { parsed = null; }
     if (!parsed || typeof parsed.owner !== 'string' || !/^[0-9a-f]{32}$/.test(parsed.owner)) foreign = true;
     else { owners[asset.name.includes('arm64') ? 'arm64' : 'x64'] = parsed.owner; bodies.push(parsed); }
   }
@@ -114,13 +113,6 @@ function checkOwner(io, owner, draft) {
 // prototype's, with no GitHub incident). --clobber makes another try safe.
 export const UPLOAD_ATTEMPTS = 3;
 const UPLOAD_PAUSE_SECONDS = '30';
-// gh's own words for the night's record: printable, one line, and when long,
-// its start (where gh names the error) and its end.
-const ghWords = text => {
-  const line = String(text ?? '').replace(/\u001b\[[0-9;]*[A-Za-z]/g, '').replace(/[\u0000-\u001f\u007f]+/g, ' ')
-    .replace(/\s+/g, ' ').trim();
-  return line.length <= 480 ? line : `${line.slice(0, 240)} … ${line.slice(-236)}`;
-};
 
 export function uploadUnderLinuxHold(io, owner, file, name, draft) {
   linuxDraft(draft);

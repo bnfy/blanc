@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 259> kStrings_en = {{
+inline constexpr std::array<String, 261> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -262,6 +262,8 @@ inline constexpr std::array<String, 259> kStrings_en = {{
     {"blancIslandTabIndicators", u"Tab icons on the Island"},
     {"blancIslandTabIndicatorsHint", u"How many tab icons the closed Island shows. The rest are counted in +N."},
     {"blancIslandTabIndicatorsOff", u"Off"},
+    {"blancIslandApproachSwell", u"Grow the Island as the pointer approaches"},
+    {"blancIslandApproachSwellHint", u"The closed Island gets slightly bigger when the pointer is near. Off keeps it the same size."},
     {"blancTheme", u"Theme"},
     {"blancLight", u"Light"},
     {"blancSystem", u"System"},
@@ -275,7 +277,7 @@ inline constexpr std::array<String, 259> kStrings_en = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 259> kStrings_de = {{
+inline constexpr std::array<String, 261> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -523,6 +525,8 @@ inline constexpr std::array<String, 259> kStrings_de = {{
     {"blancIslandTabIndicators", u"Tab-Symbole auf der Island"},
     {"blancIslandTabIndicatorsHint", u"Wie viele Tab-Symbole die geschlossene Island zeigt. Die übrigen werden unter +N gezählt."},
     {"blancIslandTabIndicatorsOff", u"Aus"},
+    {"blancIslandApproachSwell", u"Island vergrößern, wenn sich der Zeiger nähert"},
+    {"blancIslandApproachSwellHint", u"Die geschlossene Island wird etwas größer, wenn der Zeiger in der Nähe ist. Aus lässt ihre Größe unverändert."},
     {"blancTheme", u"Design"},
     {"blancLight", u"Hell"},
     {"blancSystem", u"System"},
@@ -536,7 +540,7 @@ inline constexpr std::array<String, 259> kStrings_de = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 259> kStrings_es = {{
+inline constexpr std::array<String, 261> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -784,6 +788,8 @@ inline constexpr std::array<String, 259> kStrings_es = {{
     {"blancIslandTabIndicators", u"Iconos de pestañas en la Island"},
     {"blancIslandTabIndicatorsHint", u"Cuántos iconos de pestañas muestra la Island cerrada. El resto se cuenta en +N."},
     {"blancIslandTabIndicatorsOff", u"Desactivado"},
+    {"blancIslandApproachSwell", u"Agrandar la Island al acercar el puntero"},
+    {"blancIslandApproachSwellHint", u"La Island cerrada crece un poco cuando el puntero está cerca. Si está desactivado, mantiene su tamaño."},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},
@@ -797,7 +803,7 @@ inline constexpr std::array<String, 259> kStrings_es = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 259> kStrings_fr = {{
+inline constexpr std::array<String, 261> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -1045,6 +1051,8 @@ inline constexpr std::array<String, 259> kStrings_fr = {{
     {"blancIslandTabIndicators", u"Icônes d’onglets sur l’Island"},
     {"blancIslandTabIndicatorsHint", u"Le nombre d’icônes d’onglets que l’Island fermée affiche. Les autres sont comptés dans +N."},
     {"blancIslandTabIndicatorsOff", u"Désactivé"},
+    {"blancIslandApproachSwell", u"Agrandir l’Island à l’approche du pointeur"},
+    {"blancIslandApproachSwellHint", u"L’Island fermée grandit légèrement quand le pointeur est proche. Désactivé, elle garde sa taille."},
     {"blancTheme", u"Thème"},
     {"blancLight", u"Clair"},
     {"blancSystem", u"Système"},
@@ -1058,7 +1066,7 @@ inline constexpr std::array<String, 259> kStrings_fr = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 259> kStrings_it = {{
+inline constexpr std::array<String, 261> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -1306,6 +1314,8 @@ inline constexpr std::array<String, 259> kStrings_it = {{
     {"blancIslandTabIndicators", u"Icone delle schede sull’Island"},
     {"blancIslandTabIndicatorsHint", u"Quante icone delle schede mostra l’Island chiusa. Le altre sono contate in +N."},
     {"blancIslandTabIndicatorsOff", u"Disattivate"},
+    {"blancIslandApproachSwell", u"Ingrandisci l’Island quando il puntatore si avvicina"},
+    {"blancIslandApproachSwellHint", u"L’Island chiusa diventa leggermente più grande quando il puntatore è vicino. Se è disattivato, mantiene la sua dimensione."},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Chiaro"},
     {"blancSystem", u"Sistema"},
@@ -1319,7 +1329,7 @@ inline constexpr std::array<String, 259> kStrings_it = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 259> kStrings_pt_BR = {{
+inline constexpr std::array<String, 261> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -1567,6 +1577,8 @@ inline constexpr std::array<String, 259> kStrings_pt_BR = {{
     {"blancIslandTabIndicators", u"Ícones de abas na Island"},
     {"blancIslandTabIndicatorsHint", u"Quantos ícones de abas a Island fechada mostra. O restante é contado em +N."},
     {"blancIslandTabIndicatorsOff", u"Desativado"},
+    {"blancIslandApproachSwell", u"Aumentar a Island quando o ponteiro se aproxima"},
+    {"blancIslandApproachSwellHint", u"A Island fechada fica um pouco maior quando o ponteiro está perto. Desativado, ela mantém o tamanho."},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},

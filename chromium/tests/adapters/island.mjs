@@ -177,7 +177,8 @@ export const island={
   return {directCount:dots.length,directIds:dots.map(d=>d.dataset.tabId),directTitles:dots.map(d=>d.dataset.tooltip),
    overflowText:overflow?.textContent??'',overflowLabel:overflow?.getAttribute('aria-label')??'',
    pinIds:[...document.querySelectorAll('.pin-dock-well > .mini-pin-tile')].map(d=>d.dataset.tabId),
-   wellHeight:well&&size(well)[1],openCount:document.querySelectorAll('.loose-tabs > .loose-fav-btn').length,
+   wellInner:well&&Math.round(well.getBoundingClientRect().height/scale-2*parseFloat(getComputedStyle(well).borderTopWidth)),
+   wellBorder:well&&parseFloat(getComputedStyle(well).borderTopWidth),dpr:devicePixelRatio,openCount:document.querySelectorAll('.loose-tabs > .loose-fav-btn').length,
    sizes:dots.map(size),iconCount:dots.filter(d=>d.querySelector('.dot-icon')?.getBoundingClientRect().width>0).length,
    activeId:active?.dataset.tabId,raised:active&&getComputedStyle(active).boxShadow!=='none',
    underline:after&&after.content!=='none'?[after.width,after.height]:null};

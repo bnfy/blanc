@@ -2,21 +2,18 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
 import assert from 'node:assert/strict';
 import {NativeFixture} from './lib/fixture.mjs';
 import {installDriver} from './lib/test-driver.mjs';
 import {assertRendering,assertNodeRuntime} from './lib/render-guard.mjs';
 import {createWorld} from './world.mjs';
+import {readReplacedJson,telemetryCollector} from './lib/telemetry-collector.mjs';
 const [configPath,out]=process.argv.slice(2);
 assertNodeRuntime();
 const config=JSON.parse(fs.readFileSync(configPath)),f=new NativeFixture(),w=createWorld(f),events=[];
 fs.mkdirSync(out,{recursive:true});
 const result={candidate:config.candidate,checks:[]};
-const server=http.createServer((q,r)=>{q.resume();q.on('end',()=>{
- const disk=JSON.parse(fs.readFileSync(path.join(f.profile,'Local State')));
- events.push({path:q.url,consent:disk.blanc?.telemetry?.usage_ping,completed:disk.blanc?.first_run?.completed_at});r.writeHead(204);r.end();
-});});
+const server=telemetryCollector(()=>f.profile,events);
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 f.extraArgs=['--blanc-test-first-run','--blanc-test-version=1.46.0',`--blanc-test-telemetry-host=http://127.0.0.1:${server.address().port}`];
 const commit=usage=>w.call('executeStartPage',`window.bowserPages.start.completePrivacy({searchSuggestions:false,usagePing:${usage}})`);
@@ -37,10 +34,11 @@ try{
  assert.equal((await commit(false)).completed,true);assert.deepEqual(events,[]);
  assert.equal((await commit(true)).completed,true);
  await w.waitFor(()=>events.filter(e=>e.path==='/ping').length,n=>n===1,'one consented launch ping');
- for(const e of events){assert.equal(e.consent,true);assert.ok(e.completed>0);}
+ await Promise.all(events.map(e=>e.settled));
+ for(const e of events){assert.equal(e.error,undefined);assert.equal(e.consent,true);assert.ok(e.completed>0);}
  result.checks.push({name:'write retry succeeds before any loopback event',result:'pass'});
  await w.native('setUsagePing',[false]);
- assert.equal(JSON.parse(fs.readFileSync(local)).blanc.telemetry.usage_ping,false);
+ assert.equal((await readReplacedJson(local)).blanc.telemetry.usage_ping,false);
  result.checks.push({name:'post-onboarding consent change persists before reply',result:'pass'});
  await assertRendering(e=>f.host.eval(e));
 }catch(error){result.checks.push({result:error.code==='BLANC_ENVIRONMENT_STOP'?'blocked':'fail',error:String(error.stack)});process.exitCode=1;}

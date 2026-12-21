@@ -1362,6 +1362,8 @@
         spacesBound = snapshot.spaceName || ''; announceSpaces();
       }
       settleHover();
+      // Turned off in Settings: a pill already grown goes back to rest now.
+      if (snapshot.islandApproachSwell === false) updateProximity(null);
       syncAutoHide();
       const pill = strip.contentDocument?.getElementById('islandPill');
       let recovery = strip.contentDocument?.getElementById('blockerRecovery');
@@ -3316,9 +3318,12 @@
   const Proximity = window.BlancIslandProximity;
   let proximityK = 0;
   // Asleep whenever the pill isn't what you're looking at (shipping's
-  // `awake`): another window is in front, or something is open over it.
+  // `awake`): another window is in front, or something is open over it. Always
+  // asleep with Settings → Appearance's switch off (patch 0150); native still
+  // forwards the page's moves, so turning it on works from the next one.
   function proximityAwake() {
-    return snapshot?.windowActive !== false && !opened && !extensionsOpened && !paneMenu;
+    return snapshot?.islandApproachSwell !== false && snapshot?.windowActive !== false &&
+      !opened && !extensionsOpened && !paneMenu;
   }
   function updateProximity(point) {
     const k = proximityAwake() && point && pillRect ? Proximity.closeness(point, pillRect) : 0;

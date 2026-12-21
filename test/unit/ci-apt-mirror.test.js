@@ -47,6 +47,11 @@ test('the mirror script leaves azure.archive.ubuntu.com and refuses to run off a
   // (pango's security update, December 17, 2026).
   assert.match(script, /^\s*printf 'http:\/\/mirrors\.edge\.kernel\.org\/ubuntu\/\\tpriority:1\\nhttp:\/\/archive\.ubuntu\.com\/ubuntu\/\\tpriority:2\\n' \| sudo tee \/etc\/apt\/apt-mirrors\.txt >\/dev\/null$/m);
   assert.match(script, /azure\.archive\.ubuntu\.com is still configured/);
+  // Only when kernel.org can't deliver an index in 15 seconds and the archive
+  // can does archive.ubuntu.com go first (December 20, 2026, kernel.org stalled).
+  assert.match(script, /fetch\(\) \{ curl -4 -fsS -o \/dev\/null --max-time 15 "\$1\$index"; \}/);
+  assert.match(script, /if ! fetch http:\/\/mirrors\.edge\.kernel\.org\/ubuntu\/ && fetch http:\/\/archive\.ubuntu\.com\/ubuntu\/; then/);
+  assert.match(script, /^\s*printf 'http:\/\/archive\.ubuntu\.com\/ubuntu\/\\tpriority:1\\nhttp:\/\/mirrors\.edge\.kernel\.org\/ubuntu\/\\tpriority:2\\n' \| sudo tee \/etc\/apt\/apt-mirrors\.txt >\/dev\/null$/m);
   assert.match(script, /Acquire::ForceIPv4 "true";/, 'runners have no IPv6 route to the mirror');
   assert.doesNotMatch(script, /apt-get/, 'the step itself runs apt, after the script');
 });
