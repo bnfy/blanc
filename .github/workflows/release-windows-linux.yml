@@ -1814,18 +1814,21 @@ jobs:
             apt-get update
             install_player() { apt-get install -y /dist/blanc-player_*_amd64.deb; }
             remove_player() { dpkg --purge blanc-player; }
-            source_file=/etc/apt/sources.list.d/blanc-beta.list
-            key=/usr/share/keyrings/blanc-beta.gpg
+            source_file=/etc/apt/sources.list.d/blanc.list
+            beta_file=/etc/apt/sources.list.d/blanc-beta.list
+            key=/usr/share/keyrings/blanc.gpg
             type=deb
           else
             dnf install -y diffutils
             install_player() {
               local repos=()
-              if [ -f "$source_file" ]; then repos+=(--disablerepo=blanc-beta); fi
+              if [ -f "$source_file" ]; then repos+=(--disablerepo=blanc); fi
+              if [ -f "$beta_file" ]; then repos+=(--disablerepo=blanc-beta); fi
               dnf install -y --nogpgcheck "${repos[@]}" /dist/blanc-player-*.x86_64.rpm
             }
             remove_player() { rpm -e blanc-player; }
-            source_file=/etc/yum.repos.d/blanc-beta.repo
+            source_file=/etc/yum.repos.d/blanc.repo
+            beta_file=/etc/yum.repos.d/blanc-beta.repo
             key=/etc/pki/rpm-gpg/RPM-GPG-KEY-blanc
             type=rpm
           fi
@@ -1833,8 +1836,9 @@ jobs:
             test -s "$key"
             test "$(grep -rhF 'https://pkg.blanc.day/' "$(dirname "$source_file")" | wc -l)" -eq 1
             if [ "$type" = deb ]; then
-              grep -Fxq 'deb [arch=amd64 signed-by=/usr/share/keyrings/blanc-beta.gpg] https://pkg.blanc.day/deb stable main' "$source_file"
+              grep -Fxq 'deb [arch=amd64 signed-by=/usr/share/keyrings/blanc.gpg] https://pkg.blanc.day/stable/deb stable main' "$source_file"
             else
+              grep -Fxq 'mirrorlist=https://pkg.blanc.day/stable/rpm/stable/$basearch/mirrorlist' "$source_file"
               grep -Fxq 'gpgcheck=1' "$source_file"
               grep -Fxq 'repo_gpgcheck=1' "$source_file"
               grep -Fxq 'gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-blanc' "$source_file"
@@ -1855,9 +1859,9 @@ jobs:
           test ! -e "$source_file" && test ! -e "$key" || exit 1
           test ! -L /usr/bin/blanc-player
 
-          # Reinstall beside Beta's existing source, then simulate its removal.
+          # Reinstall beside stable Blanc's existing source, then simulate its removal.
           if [ "$type" = rpm ]; then
-            sed -i 's|^gpgkey=.*|gpgkey=file:///opt/bnfy/blanc-beta/blanc-repository.asc|' /tmp/source
+            sed -i 's|^gpgkey=.*|gpgkey=file:///opt/bnfy/blanc/blanc-repository.asc|' /tmp/source
           fi
           install -Dm644 /tmp/source "$source_file"
           install -Dm644 /tmp/key "$key"
@@ -1869,6 +1873,16 @@ jobs:
           /etc/cron.daily/blanc-player
           assert_source
           remove_player
+
+          # Blanc Beta's repository carries Player too, so its source is enough.
+          sed 's|pkg\.blanc\.day/stable/|pkg.blanc.day/|; s|^\[blanc\]$|[blanc-beta]|' /tmp/source > "$beta_file"
+          install_player
+          /etc/cron.daily/blanc-player
+          test ! -e "$source_file"
+          test ! -e "$key"
+          remove_player
+          test -e "$beta_file"
+          rm "$beta_file"
 
           mkdir -p /etc/default
           echo repo_add=false > /etc/default/blanc-player
