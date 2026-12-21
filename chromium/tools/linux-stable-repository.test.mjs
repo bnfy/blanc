@@ -326,7 +326,9 @@ with tempfile.TemporaryDirectory() as tmp:
         status.write_text('Package: blanc\nStatus: install ok installed\nVersion: 161.0.8219.970-1\nArchitecture: amd64\nMaintainer: x <x@x>\nDescription: x\n\n'
             'Package: blanc-player\nStatus: install ok installed\nVersion: 1.56.0\nArchitecture: amd64\nMaintainer: x <x@x>\nDescription: x\n\n')
         run('update')
-        offered = lambda option, name='blanc': f'Inst {name} ' in run('-s', '-o', f'APT::Get::{option}-Include-Phased-Updates=true', 'upgrade')
+        # Set both: GitHub's Ubuntu image turns Always on, and Always beats Never.
+        offered = lambda option, name='blanc': f'Inst {name} ' in run('-s', *(arg for o in ('Always', 'Never')
+            for arg in ('-o', f'APT::Get::{o}-Include-Phased-Updates={str(o == option).lower()}')), 'upgrade')
         assert offered('Always')
         assert offered('Never') == (rollout == 100), rollout
         assert offered('Never', 'blanc-player'), rollout
