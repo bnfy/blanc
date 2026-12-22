@@ -13,19 +13,6 @@
 
 class GURL;
 
-#ifdef __OBJC__
-@class NSMenu;
-
-namespace blanc {
-// The Dock menu's first row, as shipping's dock-menu.js: the front window's
-// current tab (its icon and title; the private label for a private tab) and
-// a separator, tagged 65041. Choosing it brings that window forward. Nothing
-// is added while no window shows. AppController calls it on the menu it
-// builds each time the Dock asks.
-void AddDockActiveTab(NSMenu* menu);
-}  // namespace blanc
-#endif
-
 namespace blanc {
 // File → New Mini Window, Check for Updates… under About, and Help →
 // Keyboard Shortcuts. Safe to repeat for each window or a rebuilt menu bar.
@@ -49,12 +36,11 @@ bool ClickDockMenuItem(int item_tag);
 // app opens a link (application:openURLs:); false without such a delegate.
 bool OpenURLsAsTheSystem(const std::string& spec);
 // The Dock menu top to bottom as the test hooks read it: each item's title,
-// "-" for a separator; whether an item carries an image; the Dock tile's
+// "-" for a separator; the Dock tile's
 // badge text ("" for none); and an application-menu item clicked by its tag.
 std::vector<std::u16string> DockMenuItemTitles();
 // The app bundle's CFBundleShortVersionString and CFBundleVersion.
 std::pair<std::string, std::string> BundleVersion();
-bool DockMenuItemHasImage(int item_tag);
 std::u16string DockBadge();
 bool ClickAppMenuItem(int item_tag);
 // The Electron Blanc app (me.bnfy.bowser), for the protected-video notice's

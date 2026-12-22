@@ -21,6 +21,16 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-22 — The Mac Dock menu names the current tab once (patch 0089
+  retired).** The owner saw the tab's name twice in the Dock menu of 2.0.0-beta.27,
+  with one profile. macOS lists the app's open windows itself, each named after its
+  tab, and Blanc added shipping's current-tab row under it. Shipping needs that row,
+  because AppKit doesn't list its frameless windows; the fork doesn't. The row, its
+  two test hooks and patch 0089 are gone, and `tests/native-dock-menu.mjs` now
+  expects no tab in Blanc's own items. The three changed files pass a syntax
+  compile on the Mac Studio; the check itself hasn't run on a build yet. The
+  144 incremental desktop patches cover 452 text paths in 1245 hunks (485 paths in
+  1434 hunks with the foundation baseline).
 - **2026-12-22 — The window zooms in one piece on a Mac (new patch 0154).** The
   owner double-clicked the band of 2.0.0-beta.27 to maximize: the Island's glass
   slid down over the page away from its icons, and the new area showed

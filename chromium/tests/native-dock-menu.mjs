@@ -1,10 +1,9 @@
-// N18: the Dock menu's current-tab row and the app menu's Check for
-// Updates…, as shipping (src/main/dock-menu.js buildDockMenu and
-// main.js dockActiveTabDescriptor: the title cut at 75 characters with an
-// ellipsis, "Private tab" and no icon for a private tab; main.js's app menu
-// puts Check for Updates… directly under About). The menus are read as
-// AppController builds them, and items are sent their own actions; nothing
-// opens on screen but what a person's choice would open.
+// N18: the Dock menu and the app menu's Check for Updates…. macOS lists the
+// app's open windows above Blanc's Dock items by itself, so Blanc adds no
+// current-tab row; shipping (src/main/dock-menu.js) draws one because AppKit
+// doesn't list its frameless windows. Check for Updates… sits directly under
+// About, as in shipping's main.js. The menus are read as AppController builds
+// them, and items are sent their own actions.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -18,38 +17,18 @@ assertNodeRuntime();assert.equal(fs.existsSync(out),false,'expected a new output
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,checks:[]};
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-dock-menu-'));
 const visible=()=>assertRendering(e=>f.host.eval(e));
-// A 1x1 PNG, as the fixture site's icon.
-const ICON=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
-const LONG='A very long page title that keeps going well past the seventy-five characters the Dock row shows in full';
 const dock=()=>w.native('dockMenu');
 try{
  await f.launch(config,path.join(parent,'fixture'),{testHooks:true,diskAssets:false});await installDriver(f.host);await visible();await w.reset();
  f.server.removeAllListeners('request');f.server.on('request',(q,r)=>{
-  if(q.url==='/favicon.ico'){r.writeHead(200,{'content-type':'image/png'});r.end(ICON);return;}
-  r.writeHead(200,{'content-type':'text/html'});
-  r.end(`<title>${q.url==='/long'?LONG:'Dock row fixture'}</title><link rel="icon" href="/favicon.ico"><p>${q.url}</p>`);});
+  r.writeHead(200,{'content-type':'text/html'});r.end('<title>Dock row fixture</title><p>page</p>');});
  await w.call('openTab',f.base+'/page');
- let menu=await w.waitFor(dock,m=>m.titles[0]==='Dock row fixture'&&m.activeTabIcon===true,'the Dock menu leads with the current tab and its icon',8000);
- assert.equal(menu.titles[1],'-','expected a separator under the current-tab row');
- for(const title of ['New Window','New Private Window','New Mini Window'])
-  assert.ok(menu.titles.includes(title),`expected ${title} in the Dock menu; found ${JSON.stringify(menu.titles)}`);
- assert.equal(menu.titles.filter(t=>t==='Dock row fixture').length,1,'expected the current-tab row once');
- result.checks.push('the Dock menu leads with the current tab (title and icon), a separator, then New Window, New Private Window and New Mini Window');
-
- await w.call('openTab',f.base+'/long');
- menu=await w.waitFor(dock,m=>m.titles[0]?.startsWith('A very long'),'the row follows the current tab',8000);
- assert.equal(menu.titles[0],LONG.slice(0,74)+'…','expected the title cut at 75 characters with an ellipsis');
- result.checks.push('a long title is cut at 75 characters, the last an ellipsis');
-
- await w.call('openTab',f.base+'/private',{private:true});
- menu=await w.waitFor(dock,m=>m.titles[0]==='Private tab','a private tab shows only "Private tab"',8000);
- assert.equal(menu.activeTabIcon,false,'expected no icon for a private tab');
- assert.ok(!menu.titles.some(t=>t.includes('private')&&t!=='Private tab'&&t!=='New Private Window'),`expected nothing of the private page in the Dock menu; found ${JSON.stringify(menu.titles)}`);
- result.checks.push('a private tab shows as "Private tab" with no icon');
-
- assert.equal(await w.native('clickDockActiveTab'),true,'expected the current-tab row to act');
+ await w.waitFor(()=>w.native('focusedWindowTitle'),t=>t.includes('Dock row fixture'),'the fixture page is the current tab',8000);
+ const menu=await dock();
+ assert.deepEqual(menu.titles.slice(0,3),['New Window','New Mini Window','New Private Window'],`expected the Dock menu to start with its own items; found ${JSON.stringify(menu.titles)}`);
+ assert.ok(!menu.titles.some(t=>t.includes('Dock row fixture')),`macOS lists the open windows itself, so expected no tab in Blanc's items; found ${JSON.stringify(menu.titles)}`);
  assert.equal(menu.badge,'','expected no badge on the Dock tile');
- result.checks.push('choosing the row is handled, and the Dock tile carries no badge');
+ result.checks.push("the Dock menu starts with New Window, New Mini Window and New Private Window, and leaves the open windows to macOS's own list; the tile carries no badge");
 
  const app=await w.native('appMenuItems');
  const about=app.findIndex(t=>/^About /.test(t));
