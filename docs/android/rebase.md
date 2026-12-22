@@ -24,6 +24,15 @@ Every run gets a row in `chromium/android/rebase-ledger.json`:
 5. **Apply and build:** `apply.py --lane android --apply` into the server tree, then the debug
    builds (`out/AndroidDebug`, `out/AndroidDebugX64`) and the release build
    (`chromium/android/server/release-build.sh`).
+   - Every output needs one large rebuild after a pin move, even within a milestone (about 33,000
+     steps and an hour each for x86_64): review `build.mjs --check`'s plan, then build once with
+     `--allow-large-build` (owner approval).
+   - Include the nightly's own output, `out/AndroidNightlyX64`. The night never passes
+     `--allow-large-build`, so until it has been rebuilt by hand every night fails with
+     `nice failed: 1` (the guard's "Large rebuild stopped before compilation" is in the service's
+     journal). The move to 159.0.8154.80 left it out, and every night that built from
+     December 12 to 22, 2026 failed that way. The tree must be on a commit GitHub has, or the
+     next night can't fetch it.
 6. **Gates:** the A5c gate split across both emulators
    (`chromium/tests/android/split-gate.sh a5c-gate.sh`) and `release-gate.sh` on the release APK and
    bundle (`--bundle`, out/AndroidReleaseX64's `ChromePublic.aab`).
