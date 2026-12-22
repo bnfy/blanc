@@ -21,6 +21,12 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-21 — The Mac import looks for Electron Blanc's Keychain item under the
+  right account.** Electron stores "Blanc Safe Storage" under the account "Blanc
+  Key"; the import asked for "Blanc", which exists on neither of the owner's Macs, so
+  no real import on a Mac could bring website sign-ins or keep Sync on. Earlier
+  checks used made-up data and a stand-in password. It now asks for "Blanc Key",
+  then "Blanc".
 - **2026-12-21 — First full stable build of Blanc for macOS (`out/BlancRelease`).**
   Apple Silicon, 2.0.0 build 2000, unsigned and never published. It took 1 h 7 min
   and then 15 min more on the Mac Studio, at low priority beside another job: the

@@ -580,7 +580,7 @@
     "blanc/browser/sync/sync_merge.cc": "679ebf5ab261ad59ebf55d50345883ab1063c28526e6db473fe978f0428e7df7",
     "blanc/browser/sync/sync_merge.h": "7e7514434c3f1f63d5e51df1586aa30706aeed03439296488e51aa0a07ab71e9",
     "blanc/browser/ui/app_menus_mac.h": "81d07a804de6fac7891122183c5431dac90ab4853f55cc5ca2b1f4451af88e98",
-    "blanc/browser/ui/app_menus_mac.mm": "65e5da912a9ce00d9631a4f5c800fb2e31523a2b0579dabee858829fbe27d5f7",
+    "blanc/browser/ui/app_menus_mac.mm": "9ba818898b17210c8690cdca4e1a817b0ae788604090e6c9a91dc50360213862",
     "blanc/browser/ui/billboard_clock_settings.inc": "466c3b0420553382893310464faa5728c81448815a00c61f69b3ff73e9b99bcf",
     "blanc/browser/ui/blanc_extensions_branding.h": "77a63df178a7ff61080fd50f12ee14aa838f486a19d13360b8a5cdd95a97585f",
     "blanc/browser/ui/blanc_prototype_ui.cc": "80cd32839492c53f3504714283bb7d83abef8bde11de92ec24b0673598822979",
