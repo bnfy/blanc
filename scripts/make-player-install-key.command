@@ -34,7 +34,7 @@ node -e '
     category: "SECURE_NOTE", fields: [{ type: "CONCEALED", label: "private key", value }]
   }));
 ' < "$tmp/private.pem" > "$tmp/item.json"
-op item create --vault Dev --category "Secure Note" --title "$title" --template "$tmp/item.json" >/dev/null
+op item create --vault Dev --title "$title" --template "$tmp/item.json" >/dev/null
 # Read the saved key back and check it matches before writing the public half.
 op read 'op://Dev/Blanc Player Install Signing/private key' | node -e '
   const { createPrivateKey, createPublicKey } = require("node:crypto");
