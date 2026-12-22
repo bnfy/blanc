@@ -1,4 +1,5 @@
-node_modules/
+# No trailing slash: the Android acceptance checks link node_modules, and a slash matches only folders.
+node_modules
 # Rebuilt from pinned sources during npm install/ci; its manifest stays tracked.
 /src/main/assets/adblock-engine-seed.bin
 dist/
