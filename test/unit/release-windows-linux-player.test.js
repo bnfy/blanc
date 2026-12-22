@@ -160,7 +160,7 @@ test('Debian and Fedora check fresh install, coexistence, opt-out, repair and re
   const step = stepNamed(job, 'Check package sources and removal on Debian and Fedora');
   assert.ok(job.steps.indexOf(step) > names(job).indexOf('Verify protected playback after a handoff'));
   for (const expected of ['debian:12', 'fedora:45', 'docker run', 'apt-get install -y', 'dnf install -y --nogpgcheck',
-    'blanc-beta.list', 'blanc-beta.repo', 'repo_add=false', '/etc/cron.daily/blanc-player',
+    'blanc.list', 'blanc.repo', 'blanc-beta.list', 'blanc-beta.repo', 'repo_add=false', '/etc/cron.daily/blanc-player',
     'dpkg --purge blanc-player', 'rpm -e blanc-player', 'cmp ', 'readlink -f /usr/bin/blanc-player']) {
     assert.ok(step.run.includes(expected), expected);
   }

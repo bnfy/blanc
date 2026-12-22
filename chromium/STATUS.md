@@ -5741,6 +5741,19 @@ six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. 
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
 
+**Blanc Beta for Linux 161.0.8219.973 is public (December 21, 2026)**, published at 23:27 UTC from
+`6485afbae` with 972 as its proof-only N-1, from night `20261221-1420` (637 suite cases on x64 and on
+arm64, none rerun). Its one visible change is the switch that keeps the closed Island from growing as
+the pointer approaches (patch 0150); `native-island-swell` passed all 12 checks on the night's
+prototypes (runs 50889572573 x64, 50889599859 arm64) before the draft. The first sign attempt stopped
+when its repository-metadata run (50916733429) failed in a new stable-repository test: GitHub's Ubuntu
+image turns `APT::Get::Always-Include-Phased-Updates` on, which beats `Never`. `63025f461` sets both in
+the test, and the rerun (50917819816) passed. Update proof 50919319132 and repository lifecycle 50919992107
+passed on all six legs. The VM hand check moved the public 969 to 973 through Restart to update, with
+apt, PackageKit and AppStream offering it (`chromium/linux/hand-checks-l3.md`); verify-public
+50925280049 passed on all six legs. Production pkg.blanc.day is on generation 973; latest stayed
+v1.56.1. Website #2065. Ledger: `chromium/release/linux-ledger.json`.
+
 **Blanc Beta for Linux 161.0.8219.969 is public (December 20, 2026)**, published at 23:17 UTC from
 `54628ae6a` with 968 as its proof-only N-1, from night `20261220-1052` (637 suite cases on x64 and on
 arm64, none rerun). It opens mini windows with the Island closed, makes the window buttons easy to see

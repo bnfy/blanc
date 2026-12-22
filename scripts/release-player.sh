@@ -133,6 +133,12 @@ if $HAS_LINUX; then
   REPOSITORY_ROOT="$(cd "$BLANC_PLAYER_REPOSITORY_CHECKOUT" && pwd -P)"
   REPOSITORY_SHA="$(git -C "$REPOSITORY_ROOT" rev-parse --verify origin/chromium/next)"
   check_repository_checkout
+  # Installed alone, Player adds stable Blanc's repository. Before that exists,
+  # every apt and dnf refresh on that computer would report an error.
+  curl --fail --silent --output /dev/null https://pkg.blanc.day/stable/current.json || {
+    echo "Player's Linux packages need stable Blanc's repository. Publish stable Blanc for Linux first." >&2
+    exit 1
+  }
 fi
 
 for var in BLANC_EVS_PYTHON EVS_CONFIG_FILE EVS_CACHE_FILE; do
@@ -435,6 +441,7 @@ echo "    Source: $PLAYER_SOURCE_TAG ($SOURCE_SHA) in $SOURCE_REPO. Build worktr
 echo "    Next: the post-release checks in docs/blanc-player-release.md."
 echo "    Signed install files are in $BUILD_DIR/install."
 if $HAS_LINUX; then
-  printf '    Next, run this in the repository checkout (%s)\n' "$REPOSITORY_ROOT"
-  printf '    chromium/linux/owner/player-repository.command %s\n' "$VERSION"
+  printf '    Next, run these in the repository checkout (%s)\n' "$REPOSITORY_ROOT"
+  printf '    chromium/linux/owner/player-repository.command --stable %s\n' "$VERSION"
+  printf '    then, for Blanc Beta: chromium/linux/owner/player-repository.command %s\n' "$VERSION"
 fi
