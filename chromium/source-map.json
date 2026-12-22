@@ -328,7 +328,7 @@
     "blanc/android/junit/src/org/chromium/blanc/firstrun/LaunchPingSenderTest.java": "cacefb50dddf3d36f40185a0f1f1f76f093cf69582f910c7a006278b75cd04ab",
     "blanc/android/junit/src/org/chromium/blanc/firstrun/LaunchPingTest.java": "4dbcaa09cf88ac861c2390b6e1f83cf97dd3321711315bc561bf756cea7129d6",
     "blanc/android/junit/src/org/chromium/blanc/firstrun/WalkthroughFlowTest.java": "88f31552aed3845ec354d96ebf57ea9e2bceb54ea16bc691ab6ce69f670efb23",
-    "blanc/android/junit/src/org/chromium/blanc/firstrun/WalkthroughSheetTest.java": "de216bc19d53b4240e4dc4278b40993f206cb807d1c21110a21f0971aa5d322a",
+    "blanc/android/junit/src/org/chromium/blanc/firstrun/WalkthroughSheetTest.java": "5c1963931b769a7d430b1cc7c0a70fe1b445e44356f35bc295bd439f9e1c1004",
     "blanc/android/junit/src/org/chromium/blanc/island/FindCapsuleTest.java": "1fddbd56b5cc4f6812041f94ae5c57545495b335ba5195b9699ed4ce934537ee",
     "blanc/android/junit/src/org/chromium/blanc/island/IslandMenuPopupTest.java": "af7b0378acd873000624cd2e6a529b3775fbaf3a01e3664d4bdc9909393a0d5b",
     "blanc/android/junit/src/org/chromium/blanc/island/IslandMenuTest.java": "6ac39c547a0148e5bfd93c39f2ce0fc8def7a0fc366b403ecf60d404858e5e9a",

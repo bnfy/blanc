@@ -32,8 +32,8 @@
       "from": "159.0.8154.80",
       "to": "159.0.8154.112",
       "startedAt": "2026-12-22T06:09:20Z",
-      "finishedAt": null,
-      "hours": null,
+      "finishedAt": "2026-12-22T06:17:34Z",
+      "hours": 0.1,
       "patchesConflicted": [],
       "notes": "Same-milestone security move to the newest Chrome stable for Android (chromiumdash, released 2026-12-17), from chromium 31a9f51e to 320e043c, due by 2026-12-22 19:26 UTC (bnfy/blanc#2005). 160 is early stable only until 2027-01-05. The 71 pinned files were fetched from googlesource and refreshed with refresh-upstream.py --upstream. Three changed upstream (chrome/browser/BUILD.gn, chrome_content_browser_client.cc, render_frame_host_impl.cc); every patch applied unchanged."
     }

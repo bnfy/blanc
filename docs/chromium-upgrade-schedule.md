@@ -62,7 +62,7 @@ every two weeks.
 | --- | --- | --- | --- |
 | Blanc Beta (Mac, Windows, Linux), until Blanc 2.0 ships | Chrome Beta, one milestone ahead | 160.0.8195.19 | Yes |
 | Blanc 2.0 and later (Mac Apple Silicon, Windows, Linux) | Chrome Stable | not public yet | Yes |
-| Blanc for Android (Google Play production) | Chrome Stable for Android | 159.0.8154.80 (1.0.1) | Yes |
+| Blanc for Android (Google Play production) | Chrome Stable for Android | 159.0.8154.112 (1.1.0) | Yes |
 | Electron Blanc and Blanc Player | castLabs ECS releases | ECS 45.5.0 (Chromium 156) | No: they move when castLabs ships, under the R2 provenance review |
 | Blanc for iPhone and iPad | WebKit | none | No |
 

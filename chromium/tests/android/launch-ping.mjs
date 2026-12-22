@@ -110,7 +110,7 @@ function main(argv) {
     adb('shell', 'pm', 'clear', PACKAGE);
     launch();
     let problems = [];
-    if (!waitFor('Your Blanc, in your pocket.', 15)) problems.push('no Welcome card');
+    if (!waitFor('Sync your devices', 15)) problems.push('no Welcome card');
     adb('shell', 'input', 'keyevent', 'BACK');
     sleep(5);
     stop();
