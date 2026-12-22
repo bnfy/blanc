@@ -39,14 +39,15 @@ hardware stays pending.
   changed, and only that device's open tabs, tab icons and the unchanged favorites
   written. The written stores open again. That account held one device, so merging
   with another device's newer data wasn't seen.
-- **2026-12-21 — Open: an import can publish its theme before Sync has read the
+- **2026-12-21 — Fixed: an import published its theme before Sync had read the
   account.** `Status()` in `desktop_sync_service.cc` holds the first reconcile until
-  `lastSyncedAt` is set, but an imported `sync.json` brings Electron Blanc's old
-  date. With a Neutral profile and slow replies the runner had `visualTheme:
-  monochrome` at 2.1 s, and the account's settings arrived at 12.1 s. It carries a
-  fresh clock, so it should beat a theme another 2.0 device chose (not shown: the
-  account had none). Favorites wait for the person's answer, but that question can
-  appear before the first read. Fix: treat an adopted import as a fresh join.
+  `lastSyncedAt` is set, but an imported `sync.json` brought Electron Blanc's old
+  date. The import now stages it with none, so it starts as a fresh join does; the
+  question about uploading Favorites also waits for that read. Checked with signed
+  test copies of the stable build from before and after, a Neutral profile, a
+  stand-in server with slow replies, and an account where another device had chosen
+  Midnight: before, Monochrome was uploaded over it; after, Midnight is applied and
+  nothing is uploaded. On an account with no theme the imported one still uploads.
 - **2026-12-21 — First full stable build of Blanc for macOS (`out/BlancRelease`).**
   Apple Silicon, 2.0.0 build 2000, unsigned and never published. It took 1 h 7 min
   and then 15 min more on the Mac Studio, at low priority beside another job: the
