@@ -151,6 +151,7 @@
     "patches/0150-blanc-island-approach-swell.patch",
     "patches/0151-blanc-windows-linux-stable.patch",
     "patches/0152-blanc-stable-about-channel.patch",
-    "patches/0153-blanc-stable-channel-windows-mac.patch"
+    "patches/0153-blanc-stable-channel-windows-mac.patch",
+    "patches/0154-blanc-window-zoom-frames.patch"
   ]
 }

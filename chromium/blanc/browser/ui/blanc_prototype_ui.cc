@@ -2184,6 +2184,11 @@ class Owner : public base::SupportsUserData::Data,
   bool vertical = false;
   int rail_width = 248;
   gfx::Rect extension_bounds;
+  // The Island's width when the host measured the bounds around here.
+  int geometry_width = 0;
+  // The Island's width as its window began to change size, on a Mac, and until
+  // that ends (LayoutIsland).
+  std::optional<int> resize_width;
   gfx::Rect interactive_bounds;
   // The strip's own menu button, where it draws one (Windows and Linux), in
   // the Island view's coordinates: never part of the window's drag handle.
@@ -13990,8 +13995,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       return;
     }
 #if BUILDFLAG(IS_MAC)
-    if (method == "glassSurfaces" && owner->glass && args.size() == 3 &&
-        args[0].is_list() && args[1].is_int() && args[2].is_bool() &&
+    if (method == "glassSurfaces" && owner->glass && args.size() == 4 &&
+        args[0].is_list() && args[1].is_int() && args[2].is_bool() && args[3].is_int() &&
         web_ui()->GetRenderFrameHost() == contents->GetPrimaryMainFrame()) {
       const double zoom = blink::ZoomLevelToZoomFactor(
           content::HostZoomMap::GetZoomLevel(contents));
@@ -14000,7 +14005,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const bool dark = args[2].GetBool();
       SetIslandGlassTone(owner, dark);
       owner->glass->SetSurfaces(args[0].GetList(), args[1].GetInt(),
-                                dark, zoom, origin.OffsetFromOrigin());
+                                dark, zoom, origin.OffsetFromOrigin(), args[3].GetInt() * zoom);
       reply(true, base::Value());
       return;
     }
@@ -14027,9 +14032,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       reply(true, base::Value());
       return;
     }
-    if (method == "geometry" && (args.size() == 8 || args.size() == 10) &&
+    if (method == "geometry" && (args.size() == 8 || args.size() == 10 || args.size() == 11) &&
         std::ranges::all_of(args, [](const auto& v) { return v.is_int(); })) {
-      if (args.size() == 10) {
+      if (args.size() == 11) owner->geometry_width = args[10].GetInt();
+      if (args.size() >= 10) {
         for (int i = 0; i < 2; ++i)
           owner->split_corner_widths[i] = std::clamp(args[8 + i].GetInt(), 36, 240);
       }
@@ -17785,6 +17791,10 @@ class IslandWindow : public views::WidgetObserver {
   void OnWidgetVisibilityChanged(views::Widget* widget, bool visible) override {
     if (widget == browser_ && visible) browser_view_->InvalidateLayout();
   }
+  // The Island sat out a resize (LayoutIsland); it takes its new width now.
+  void OnWidgetUserResizeEnded(views::Widget* widget) override {
+    if (widget == browser_) browser_view_->InvalidateLayout();
+  }
   // While the Island has the keyboard the browser window still looks active,
   // as it does under Chromium's own bubbles.
   void OnWidgetActivationChanged(views::Widget* widget, bool active) override {
@@ -17950,7 +17960,7 @@ void CreateIslandGlass(Owner* owner) {
       widget->GetNativeWindow(), owner->glass_changed,
       base::BindRepeating(&IslandOwnsScreenPoint, base::Unretained(view)));
   if (!owner->glass) return;
-  owner->glass->Layout(IsPageFullscreen(owner->browser.get()));
+  owner->glass->Layout(IsPageFullscreen(owner->browser.get()), view->x(), view->width());
   owner->glass_buttons.clear();
   SendGlassButtons(owner);
 }
@@ -18008,6 +18018,17 @@ bool IslandTakesClick(views::View* parent, views::View* island, const gfx::Point
   return false;
 }
 
+#if BUILDFLAG(IS_MAC)
+// How long the Island's window keeps its picture while the Island's page draws
+// itself at a new width. macOS otherwise gives a page in this process no time
+// (BrowserCompositorMac::GetResizeDeadlinePolicy): the old picture showed at
+// the new width first, with the pill off to one side.
+constexpr uint32_t kIslandResizeDeadlineFrames = 10;
+// Room beside the pill, on each side, in which its width doesn't depend on the
+// window's: the window buttons' inset and a margin.
+constexpr int kIslandResizeSide = 120;
+#endif
+
 void LayoutIsland(views::View* parent, int top) {
   auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   if (!view) return;
@@ -18048,11 +18069,40 @@ void LayoutIsland(views::View* parent, int top) {
     top += HeaderHeight(parent) - BaseHeaderHeight(parent);
   if (owner) SyncWindowButtons(owner);
   const int available = std::max(0, parent->height() - top);
-  view->SetBounds(0, top, parent->width(),
+  int left = 0;
+  int width = parent->width();
+#if BUILDFLAG(IS_MAC)
+  // macOS steps a zoom without returning to the run loop, and a step that
+  // waits for the Island's page misses its frame: the page below then shows at
+  // its next size before the window gets there. Dragging an edge, new sizes
+  // come faster than the Island's page draws them, and its icons stood still
+  // while its glass moved. At rest the Island is one centered pill, so leave
+  // its page alone and move its finished picture by half of the width gained;
+  // it lays itself out once, at the end. Where the pill may have to narrow, it
+  // is laid out at each size.
+  const bool resizing = owner && owner->glass && view->parent() != parent &&
+      owner->height == owner->strip_height && !owner->vertical && owner->split_geometry.empty() &&
+      owner->glance_main < 0 && !IslandFloating(owner) && owner->glass->WindowResizing() &&
+      std::min(width, view->width()) >= owner->pill_bounds.width() + 2 * kIslandResizeSide;
+  if (owner && !resizing) owner->resize_width.reset();
+  if (resizing && !owner->resize_width && view->width() != width)
+    owner->resize_width = view->width();
+  if (owner && owner->resize_width) {
+    left = (width - *owner->resize_width) / 2;
+    width = *owner->resize_width;
+  }
+  auto* resized_page = owner && view->width() != width
+      ? view->web_contents()->GetRenderWidgetHostView() : nullptr;
+  if (resized_page) resized_page->SetForceSpecifiedDeadline(kIslandResizeDeadlineFrames);
+#endif
+  view->SetBounds(left, top, width,
                   std::min(owner && (owner->vertical || !owner->split_geometry.empty()) ? available
                            : owner ? std::max({owner->height, HeaderHeight(parent),
                                                IslandFloating(owner) ? owner->float_frame.bottom() : 0})
                            : 68, available));
+#if BUILDFLAG(IS_MAC)
+  if (resized_page) resized_page->SetForceSpecifiedDeadline(std::nullopt);
+#endif
 #if BUILDFLAG(IS_LINUX)
   blanc::RegisterTabSwitchAccelerators(*view);
   LinuxWindowButtonsChanged(parent);
@@ -18103,6 +18153,13 @@ void LayoutIsland(views::View* parent, int top) {
   auto* extensions = browser_view->toolbar()->extensions_container_for_testing();
   const bool page_fullscreen = IsPageFullscreen(browser_view->browser());
   view->SetVisible(!page_fullscreen);
+  // The host's positions for a new width come after it, and only at the end of
+  // a zoom. The pill stays centered: until then, move what sits over it by half
+  // of the width gained.
+  int recenter = 0;
+#if BUILDFLAG(IS_MAC)
+  if (owner->geometry_width > 0) recenter = (view->width() - owner->geometry_width) / 2;
+#endif
   // Over the Island's downloads button, for Chromium's download popup. It
   // draws nothing, takes no input and isn't in the accessibility tree.
   {
@@ -18119,13 +18176,13 @@ void LayoutIsland(views::View* parent, int top) {
       owner->downloads_anchor.SetView(anchor);
     }
     auto bounds = owner->downloads_button_bounds;
-    bounds.Offset(view->x(), view->y());
+    bounds.Offset(view->x() + recenter, view->y());
     anchor->SetBoundsRect(bounds);
     anchor->SetVisible(!page_fullscreen && !bounds.IsEmpty());
   }
 #if BUILDFLAG(IS_MAC)
   if (owner->glass) {
-    owner->glass->Layout(page_fullscreen);
+    owner->glass->Layout(page_fullscreen, view->x(), view->width());
     SendGlassButtons(owner);
   }
 #endif
@@ -18149,7 +18206,7 @@ void LayoutIsland(views::View* parent, int top) {
     view->parent()->AddChildView(extensions->parent()->RemoveChildViewT(extensions));
   }
   auto bounds = owner->extension_bounds;
-  bounds.Offset(0, top);
+  bounds.Offset(view->x() + recenter, top);
   if (owner->glance_main >= 0 && !owner->vertical && !IslandFloating(owner))
     bounds.Offset(0, HeaderHeight(parent) - BaseHeaderHeight(parent));
   // Sliding, it may hang above the window; shrinking it would squash it.

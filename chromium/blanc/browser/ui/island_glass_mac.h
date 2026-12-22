@@ -38,15 +38,24 @@ class IslandGlassMac {
       base::RepeatingCallback<bool(const gfx::Point&)> owns);
   virtual ~IslandGlassMac() = default;
 
-  virtual void Layout(bool page_fullscreen) = 0;
+  // `x` and `width` are the Island view's in its window (DIP). Surfaces
+  // measured at another width stay over the middle of this one until the next
+  // SetSurfaces.
+  virtual void Layout(bool page_fullscreen, double x, double width) = 0;
+  // Whether the browser window is on its way to another size: macOS stepping
+  // it through a zoom or a tile, or an edge being dragged.
+  virtual bool WindowResizing() = 0;
   // Fractional Island CSS pixels, RGB (-1 for no tint), whether the glass is
   // dark whatever the Mac's appearance (a dark band behind a light Island),
-  // CSS-to-DIP scale, and the Island view's origin in its window (DIP).
+  // CSS-to-DIP scale, the Island view's origin in its window (DIP), and the
+  // width the Island had when it measured them (DIP). A surface with `fixed`
+  // keeps its left edge as the window grows; the rest stay centered.
   virtual void SetSurfaces(const base::ListValue& surfaces,
                            int tint,
                            bool dark,
                            double zoom,
-                           const gfx::Vector2d& origin) = 0;
+                           const gfx::Vector2d& origin,
+                           double measured_width) = 0;
   // Rechecks which window takes the mouse at the pointer's current place.
   virtual void UpdateMouse() = 0;
   // The browser window's close, minimize and zoom buttons in the Island

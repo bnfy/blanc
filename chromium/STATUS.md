@@ -21,6 +21,33 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-22 — The window zooms in one piece on a Mac (new patch 0154).** The
+  owner double-clicked the band of 2.0.0-beta.27 to maximize: the Island's glass
+  slid down over the page away from its icons, and the new area showed
+  Chromium's blue frame color, then white. Three causes. macOS steps a zoom
+  without returning to the run loop, so the Island's reports of where its glass
+  belongs came only at the end. Chromium 161 stopped waiting for each step's
+  frame (`kAsyncLiveResize`, meant for edge drags). And the Island's own window,
+  which macOS doesn't call resizing, was never waited for. Now each step waits
+  for its frame, glass is placed by the browser as the window changes, and a
+  resting Island keeps its finished picture, moved to the middle, and lays
+  itself out once at the end. That also fixes dragging a window's edge, where
+  the icons stood still while the glass moved; they still trail for about a sixth
+  of a second as a drag begins. With vertical tabs, an open panel, Split View,
+  Glance or a floating Island, or with little room beside the pill, the Island
+  is laid out at each size, as before. What a late frame leaves bare is Blanc's
+  canvas color now, not blue. Checked on the Mac Studio with the new
+  `tests/native-window-zoom.mjs`, which measures a screen recording: bare window
+  went from 463 or more of 960 pixels, for 20 or more frames, to at most 37, usually
+  for no frame or one or two (twice longer, 7 and 15 frames of a shrink); frames
+  with the pill out of place went from 22 or more to 9 at most. Six runs of last night's build with
+  `AsyncLiveResize` off left bare window about as often, so the rest is
+  Chromium's. The public Windows (161.0.8219.970) and Linux
+  (161.0.8219.973) betas don't have the fault: maximized and restored in the
+  owner's VMs, the page filled the window at every size. Not checked: a real
+  hand on the trackpad, and a display that isn't the Studio's. Patch 0154 covers
+  2 paths in 3 hunks. The 145 incremental desktop patches cover 452 text paths in
+  1247 hunks (485 paths in 1436 hunks with the foundation baseline).
 - **2026-12-21 — The Mac import looks for Electron Blanc's Keychain item under the
   right account.** Electron stores "Blanc Safe Storage" under the account "Blanc
   Key"; the import asked for "Blanc", which exists on neither of the owner's Macs, so

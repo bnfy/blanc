@@ -144,10 +144,15 @@ class IslandGlass final : public IslandGlassMac {
     window_.ignoresMouseEvents = YES;
   }
 
-  void Layout(bool page_fullscreen) override {
+  bool WindowResizing() override { return window_.parentWindow.inLiveResize; }
+
+  void Layout(bool page_fullscreen, double x, double width) override {
     page_fullscreen_ = page_fullscreen;
+    x_ = x;
+    width_ = width;
     ClipCorners();
     Sync();
+    Place();
     UpdateMouse();
   }
 
@@ -155,13 +160,17 @@ class IslandGlass final : public IslandGlassMac {
                    int tint,
                    bool dark,
                    double zoom,
-                   const gfx::Vector2d& origin) override {
+                   const gfx::Vector2d& origin,
+                   double measured_width) override {
     NSView* content = window_.contentView;
     if (!showing_ || !content || surfaces.size() > 6 || tint < -1 ||
         tint > 0xffffff)
       return;
 
     if (@available(macOS 26, *)) {
+      x_ = origin.x();
+      measured_width_ = measured_width;
+      placements_.clear();
       const bool recolor = tint != tint_;
       const bool retone = dark != dark_;
       dark_ = dark;
@@ -182,11 +191,9 @@ class IslandGlass final : public IslandGlassMac {
         const double width = number("width");
         const double height = number("height");
         if (width <= 0 || height <= 0) continue;
-        const double x = origin.x() + number("x");
-        const double top = origin.y() + number("y");
-        const NSRect frame = NSMakeRect(
-            x, content.isFlipped ? top : NSHeight(content.bounds) - top - height,
-            width, height);
+        placements_.push_back({number("x"), origin.y() + number("y"), width, height,
+                               rect->FindBool("fixed").value_or(false)});
+        const NSRect frame = FrameFor(placements_.back());
         NSGlassEffectView* effect;
         const bool reuse = index < surfaces_.count;
         if (reuse) {
@@ -196,6 +203,10 @@ class IslandGlass final : public IslandGlassMac {
           effect = [[BlancIslandGlassSurface alloc] initWithFrame:frame];
           effect.wantsLayer = YES;
           effect.style = NSGlassEffectViewStyleRegular;
+          // AppKit measures from the bottom: without this the glass stayed
+          // there as the window grew, and slid down over the page.
+          effect.autoresizingMask =
+              content.isFlipped ? NSViewMaxYMargin : NSViewMinYMargin;
           // Beneath everything, as Remote Cocoa's sort would place it.
           [content addSubview:effect positioned:NSWindowBelow relativeTo:nil];
           [surfaces_ addObject:effect];
@@ -274,6 +285,44 @@ class IslandGlass final : public IslandGlassMac {
   }
 
  private:
+  // Where the Island drew a surface: across from its view's left edge, down
+  // from its window's top (DIP).
+  struct Placement {
+    double x, top, width, height;
+    bool fixed;
+  };
+
+  // macOS steps a zoom without returning to the run loop, so the Island's
+  // reports wait until it ends. What the Island draws stays centered, so its
+  // glass moves by half of the width gained since the last report.
+  double Shift() {
+    // An edge drag lays out ahead of the window, one frame at a time, and the
+    // Island's report comes with that frame.
+    NSWindow* parent = window_.parentWindow;
+    if (!parent || NSWidth(parent.frame) != NSWidth(window_.frame)) return 0;
+    if (measured_width_ <= 0 || width_ <= 0) return 0;
+    // Under two pixels is the rounding of a zoomed Island's width.
+    return std::abs(width_ - measured_width_) < 2
+               ? 0
+               : (width_ - measured_width_) / 2;
+  }
+
+  NSRect FrameFor(const Placement& at) {
+    NSView* content = window_.contentView;
+    return NSMakeRect(
+        x_ + at.x + (at.fixed ? 0 : Shift()),
+        content.isFlipped ? at.top
+                          : NSHeight(content.bounds) - at.top - at.height,
+        at.width, at.height);
+  }
+
+  void Place() {
+    for (NSUInteger i = 0; i < surfaces_.count && i < placements_.size(); ++i) {
+      const NSRect frame = FrameFor(placements_[i]);
+      if (!NSEqualRects(surfaces_[i].frame, frame)) surfaces_[i].frame = frame;
+    }
+  }
+
   std::vector<NSRect> ButtonFramesInScreen() {
     NSWindow* parent = window_.parentWindow;
     std::vector<NSRect> frames;
@@ -302,6 +351,7 @@ class IslandGlass final : public IslandGlassMac {
   void RemoveSurfaces() {
     for (NSView* view in surfaces_) [view removeFromSuperview];
     [surfaces_ removeAllObjects];
+    placements_.clear();
     tint_ = -1;
     color_ = nil;
     dark_ = false;
@@ -340,6 +390,10 @@ class IslandGlass final : public IslandGlassMac {
   base::RepeatingCallback<void(bool)> changed_;
   base::RepeatingCallback<bool(const gfx::Point&)> owns_;
   NSMutableArray<NSView*>* __strong surfaces_ = [NSMutableArray array];
+  std::vector<Placement> placements_;  // One for each of surfaces_.
+  double x_ = 0;
+  double width_ = 0;
+  double measured_width_ = 0;
   id __strong display_observer_ = nil;
   id __strong monitor_ = nil;
   bool page_fullscreen_ = false;

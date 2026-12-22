@@ -21,7 +21,7 @@ test('only an opted-in Mac Island main frame creates or updates glass', () => {
   assert.match(mac, /base::FeatureList::IsEnabled\(kBlancMacLiquidGlass\) &&\s+base::mac::MacOSMajorVersion\(\) >= 26/);
   assert.match(mac, /IslandGlassMac::Create\(\s+widget->GetNativeWindow\(\)/);
   assert.match(mac, /"glassSurfaces" && owner->glass[^]*?GetPrimaryMainFrame\(\)[^]*?SetSurfaces/);
-  assert.match(mac, /owner->glass->Layout\(page_fullscreen\)/);
+  assert.match(mac, /owner->glass->Layout\(page_fullscreen, view->x\(\), view->width\(\)\)/);
   assert.match(ui, /owner->glass\.reset\(\)/);
   const gn = read('ui.gni');
   for (const ext of ['h', 'mm']) {
@@ -198,7 +198,7 @@ function harness({startPage = false, isPrivate = false} = {}) {
   const context = {
     hostRoot, strip, floatPill, overlay, settingsSheet: excluded.settingsSheet, bandColorSent: '', bandShade: 0,
     backdropColor: '', paintBackdrop() {},
-    darkScheme: node(), devicePixelRatio: 2, innerWidth: 1000,
+    darkScheme: node(), devicePixelRatio: 2, innerWidth: 1000, overlayMode: null, layout: 'island',
     document: {documentElement: hostRoot, getElementById: key => ({headerBackdrop, extensionsPanel, ...excluded})[key]},
     stripH: () => 68, getComputedStyle: () => ({getPropertyValue: () => color}),
     DOMMatrixReadOnly: class { constructor(scale) { this.a = +scale; } },
@@ -236,7 +236,7 @@ function harness({startPage = false, isPrivate = false} = {}) {
     if (sizes?.pending) sizes.fn();
   }
   const dirty = () => changes?.([{attributeName: 'style'}]);
-  return {...context, panel, pill, shield, spaces, switcher, chrome, floating, extensionsPanel,
+  return {...context, context, panel, pill, shield, spaces, switcher, chrome, floating, extensionsPanel,
     headerBackdrop, excluded, callbacks, messages, turn, dirty, tint: v => { color = v; dirty(); },
     band: value => { hostRoot.style.setProperty('--page-bg', value); context.syncBandColor(); dirty(); },
     last: () => messages.at(-1)[0]};
@@ -423,6 +423,12 @@ test('open, retract, attached cards and float transformations use current-frame 
   h.spaces.transform = '0.92';
   h.dirty(); h.turn();
   assert.equal(h.last()[1].radius, 26 * .92);
+  // From the rail's mark it stays at the window's left while a zoom moves
+  // the centered pill; the pill is never fixed.
+  Object.assign(h.context, {overlayMode: 'spaces', layout: 'vertical'});
+  h.dirty(); h.turn();
+  assert.deepEqual(h.last().map(surface => surface.fixed), [undefined, true]);
+  Object.assign(h.context, {overlayMode: null, layout: 'island'});
   h.spaces.visible = false;
   h.switcher.visible = true;
   h.dirty(); h.turn();
@@ -595,7 +601,7 @@ test("the Island's window clips to the browser window's corners", () => {
   assert.match(body, /parentWindow\.styleMask & NSWindowStyleMaskFullScreen/);
   assert.match(body, /cornerCurve = kCACornerCurveContinuous/);
   assert.match(body, /masksToBounds = YES/);
-  const layout = native.slice(native.indexOf('void Layout(bool page_fullscreen)'));
+  const layout = native.slice(native.indexOf('void Layout(bool page_fullscreen, double x, double width)'));
   assert.match(layout.slice(0, layout.indexOf('\n  }\n')), /ClipCorners\(\)/);
   const ctor = native.slice(native.indexOf('  IslandGlass(NSWindow* window,'));
   assert.match(ctor.slice(0, ctor.indexOf('\n  }\n')), /ClipCorners\(\)/);
