@@ -26,7 +26,14 @@ hardware stays pending.
   Key"; the import asked for "Blanc", which exists on neither of the owner's Macs, so
   no real import on a Mac could bring website sign-ins or keep Sync on. Earlier
   checks used made-up data and a stand-in password. It now asks for "Blanc Key",
-  then "Blanc".
+  then "Blanc". Checked with a test copy of the stable build signed with the
+  Developer ID (its own bundle ID and profile; never notarized or shared), on a
+  private copy of the Mac Studio's Electron Blanc 1.49.1 profile and the real
+  Keychain item: no Keychain prompt; all 227 cookies still valid, from 48 websites,
+  arrived (87 of the 314 had expired); Sync stayed on with the same account and
+  device, its key sealed again; and Blanc restarted by itself and reopened all 10
+  tabs. Websites and Sync had no network, so no site was seen signed in and nothing
+  synced.
 - **2026-12-21 — First full stable build of Blanc for macOS (`out/BlancRelease`).**
   Apple Silicon, 2.0.0 build 2000, unsigned and never published. It took 1 h 7 min
   and then 15 min more on the Mac Studio, at low priority beside another job: the
@@ -43,12 +50,11 @@ hardware stays pending.
   imported was then checked on a private copy of that profile, old against new: 436
   history visits, 45 favorites in the same 3 folders, 43 site icons, 3 shortcuts, 2
   downloads, 2 permissions, the wallpaper, 10 tabs, 25 settings, 15 IndexedDB
-  databases and 353 Local Storage entries from 40 websites, none missing. Not
-  covered: sign-ins (314 cookies) and Sync, whose key is in the Keychain that copy
-  couldn't reach, and Spaces, named profiles and zoom, which it has none of. There
-  the restart was done by hand: macOS refused to reopen the unsigned app from
-  Chromium's code-sign clone ("library load denied by system policy"), so check the
-  automatic restart on a signed build. Run a release build with `HOME` and `CFFIXED_USER_HOME` set to an
+  databases and 353 Local Storage entries from 40 websites, none missing. Sign-ins,
+  Sync and the automatic restart were then checked on a signed copy (the entry
+  above); macOS refuses to reopen the unsigned app from Chromium's code-sign clone
+  ("library load denied by system policy"). Not covered: Spaces, named profiles and
+  zoom, which that profile has none of. Run a release build with `HOME` and `CFFIXED_USER_HOME` set to an
   empty folder, or it finds the real Electron profile, and put back
   `me.bnfy.bowser`'s preferences, which macOS still shares. Not done: signing, the
   restart prompt, a 2000 to 2001 update, the rollback to Electron Blanc.
