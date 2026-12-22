@@ -1,12 +1,12 @@
-# Blanc Player 1.56.0
+# Blanc Player 1.56.1
 
 Blanc Player is a small companion app for Blanc that plays protected video:
 the videos and music on sites that use Widevine copy protection. It is the
 first release of Blanc Player.
 
-Blanc Player is built from the same source as Blanc 1.56.0 (tag
-`player-v1.56.0` in [bnfy/blanc](https://github.com/bnfy/blanc), the same
-commit as Blanc's `v1.56.0`), under its own name, its own app ID and its own
+Blanc Player is built from the same source as Blanc 1.56.1 (tag
+`player-v1.56.1` in [bnfy/blanc](https://github.com/bnfy/blanc), the same
+commit as Blanc's `v1.56.1`), under its own name, its own app ID and its own
 data folder.
 
 ## What it does
@@ -26,16 +26,17 @@ data folder.
 
 ## Downloads
 
-- **Mac with Apple Silicon:** `Blanc-Player-1.56.0-arm64.dmg`. Intel Macs
+- **Mac with Apple Silicon:** `Blanc-Player-1.56.1-arm64.dmg`. Intel Macs
   aren't supported; Blanc for Intel Macs plays protected video itself.
-- **Windows (x64):** `Blanc-Player-Setup-1.56.0.exe`, signed by Bananify
+- **Windows (x64):** `Blanc-Player-Setup-1.56.1.exe`, signed by Bananify
   Creative.
-- **Linux (x64):** `Blanc-Player-1.56.0.AppImage`.
+
+There is no Linux version yet.
 
 ## Verifying this release
 
 `SHA256SUMS` lists every file in this release and is signed through
 Sigstore (`SHA256SUMS.sigstore.json`), as Blanc's releases are. The steps are
 in Blanc's [release verification guide](https://github.com/bnfy/blanc/blob/main/docs/release-verification.md).
-The Windows and Linux files also carry build provenance from
+The Windows installer also carries build provenance from
 `bnfy/blanc`'s release workflow (`gh attestation verify <file> --repo bnfy/blanc`).

@@ -40,7 +40,7 @@ RELEASE_OPERATOR="${BLANC_RELEASE_OPERATOR:-terminal}"
 BLANC_APP_FOR_CHECKS="${BLANC_PLAYER_BLANC_APP:-/Applications/Blanc.app}"
 
 [[ "$SOURCE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-  echo "BLANC_PLAYER_SOURCE_TAG must name a published stable Blanc release, for example v1.56.0." >&2
+  echo "BLANC_PLAYER_SOURCE_TAG must name a published stable Blanc release, for example v1.56.1." >&2
   exit 1
 }
 VERSION="${SOURCE_TAG#v}"
@@ -191,11 +191,14 @@ git cat-file -e "$SOURCE_SHA:build/player.config.cjs" 2>/dev/null || {
   echo "$SOURCE_TAG has no Blanc Player identity (build/player.config.cjs)." >&2
   exit 1
 }
-git cat-file -e "$SOURCE_SHA:build/player-install-key.pub" 2>/dev/null &&
+# Player never reads the install key: this checkout signs with it and Blanc
+# checks it. A source without one is fine; one with another key is not.
+if git cat-file -e "$SOURCE_SHA:build/player-install-key.pub" 2>/dev/null; then
   git show "$SOURCE_SHA:build/player-install-key.pub" | cmp - build/player-install-key.pub || {
-    echo "The source release must contain the same Player install public key as the tooling checkout." >&2
+    echo "$SOURCE_TAG has a different Player install public key from the tooling checkout." >&2
     exit 1
   }
+fi
 if $HAS_LINUX; then
   git cat-file -e "$SOURCE_SHA:build/player-linux/after-install.tpl" 2>/dev/null &&
     git show "$SOURCE_SHA:build/player-linux/blanc-repository.asc" | cmp - build/player-linux/blanc-repository.asc || {

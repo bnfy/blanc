@@ -1,5 +1,13 @@
 # Blanc Player's first public release
 
+## December 22, 2026 amendment: Mac and Windows first, from v1.56.1
+
+Owner, December 22, 2026: Player's first release is for Mac and Windows, built
+from Blanc `v1.56.1`. The source release no longer has to contain the install
+public key, because Player never reads it. Linux waits for stable Blanc for
+Linux, whose repository would carry Player's updates. This replaces the parts of
+the December 13 amendment that say otherwise.
+
 ## December 13, 2026 amendment for one-click installation
 
 Use a published stable Blanc tag containing the install public key and the
