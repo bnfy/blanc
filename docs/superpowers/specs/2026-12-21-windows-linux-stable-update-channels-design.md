@@ -162,6 +162,5 @@ Seen in Settings › About on Linux. The owner asked for both fixes the same day
   data on Windows (`chrome_content_browser_client.cc`).
   Chromium's network sandbox is off on Windows by default, so that name isn't in
   use yet. Checked in the unpacked Windows release, against the installed beta;
-  the Mac files compile with the release's flags, and there is no stable Mac
-  build to run yet.
+  and in the first full Mac release build, against a beta build.
 - **Betas** still report no known channel, by choice.

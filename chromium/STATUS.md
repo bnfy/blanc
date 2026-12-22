@@ -21,6 +21,23 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-21 — First full stable build of Blanc for macOS (`out/BlancRelease`).**
+  Apple Silicon, 2.0.0 build 2000, unsigned and never published. It took 1 h 7 min
+  and then 15 min more on the Mac Studio, at low priority beside another job: the
+  first run stopped in `beta_updater.mm`, in code no beta compiles (an unsafe
+  number conversion, and a locale function Chromium has removed). Both are fixed;
+  stand-in headers had hidden them from the earlier check. The
+  arguments are Blanc Beta's, with the release channel, version and build number.
+  Checked by running it: About reads 2.0.0 and `2.0.0 (2000)`, the "Not released"
+  row is gone, Extensions opens, `chrome://policy/test` gives the ordinary
+  Policies page (the beta build opens the test page), and the bundle has shipping
+  Blanc's identity, its own `Blanc Browser` data folder, the stable feed, Sparkle
+  and the pinned blocker engine. On a first launch that found the Studio's Electron
+  Blanc 1.49.1, it imported and restarted itself, as designed; what it imported
+  wasn't checked. Run a release build with `HOME` and `CFFIXED_USER_HOME` set to an
+  empty folder, or it finds the real Electron profile, and put back
+  `me.bnfy.bowser`'s preferences, which macOS still shares. Not done: signing, the
+  restart prompt, a 2000 to 2001 update, the rollback to Electron Blanc.
 - **2026-12-21 — Stable Blanc for Windows and Mac is on the stable channel (new
   patch 0153).** As patch 0152 did for Linux. Betas and previews still report no
   known channel. Two names Chromium gives a stable browser are Chrome's own, so a
@@ -32,8 +49,8 @@ hardware stays pending.
   Windows 11 VM (x64 emulated on ARM). Extensions opens, About reads 2.0.0 and
   `2.0.0 (1)`, and `chrome://policy/test` gives the ordinary Policies page, where
   the installed beta (160.0.8195.941) opens the test page. It wasn't installed.
-  Both changed Mac files compile with the beta's flags and the release's; there
-  is still no full stable Mac build. The Windows and Linux nights' build check
+  Both changed Mac files compile with the beta's flags and the release's; the
+  full Mac build above has them. The Windows and Linux nights' build check
   passes on all six outputs. `chrome/common/BUILD.gn` and
   `chrome/install_static/BUILD.gn` changed, so GN files must be regenerated with
   unchanged arguments before the next build. Patch 0153 covers 6 paths in 10
