@@ -15,16 +15,24 @@ version number, to the release-only repository `bnfy/blanc-player`.
 3. In Terminal, run `scripts/make-player-install-key.command` once. It saves
    the private key in the Dev vault under Blanc Player Install Signing.
    Commit only `build/player-install-key.pub`. The fork needs that public key.
-4. Wait for a stable Blanc release that contains the public key, the Linux
-   packages and the updater policy. The original `BLANC_PLAYER_SOURCE_TAG=v1.56.0`
-   example predates these inputs. Use the actual release version for the
-   release notes, site data and claims ledger. Leave published tags unchanged.
+4. Choose a public stable Blanc release that has the updater policy. The first
+   is `v1.56.1`. It doesn't need to contain the public key, which only the
+   release tooling and the fork read; if it has one, it must be the same.
+   Use its version for the release notes, site data and claims ledger. Leave
+   published tags unchanged.
 5. Have a clean checkout at `origin/chromium/next` with the repository owner
    commands and the same Linux repository public key as the release source.
 6. Publish stable Blanc for Linux first. Installed alone, Player adds stable
    Blanc's repository (`https://pkg.blanc.day/stable/`), and until that exists
    every apt and dnf refresh would report an error. The script refuses Linux
    packages while it is missing.
+
+The first release is Mac and Windows only (owner, December 22, 2026):
+`BLANC_PLAYER_PLATFORMS=mac,windows`, without
+`BLANC_PLAYER_REPOSITORY_CHECKOUT`. Steps 5 and 6 and the Linux parts below
+wait for stable Blanc for Linux. When Linux joins, put its packages back on
+the page and in its claims (they are in this repository's history before
+December 22, 2026).
 
 ## Each release
 
@@ -95,7 +103,9 @@ the next Blanc version as Player.
   the copy. `test/unit/site-blanc-player.test.js` refuses a named release
   before that. Preview it first with `BLANC_SITE_PLAYER_PREVIEW=1 npm run
   site:build`. Merge, deploy, and check `https://blanc.day/player`.
-- Only then flip `kBlancPlayerPublic` on `chromium/next`; the next beta carries
+- Only then pin the install key in `player_install_key.h` and flip
+  `kBlancPlayerPublic` on `chromium/next`, for Mac and Windows only while Player
+  has no Linux version; the next beta carries
   the handoff. Once that beta is published, set `handoff` to `true` and verify
   the handoff claim in another website PR so the page explains why the
   beta sent people there.
