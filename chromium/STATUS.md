@@ -32,8 +32,21 @@ hardware stays pending.
   Keychain item: no Keychain prompt; all 227 cookies still valid, from 48 websites,
   arrived (87 of the 314 had expired); Sync stayed on with the same account and
   device, its key sealed again; and Blanc restarted by itself and reopened all 10
-  tabs. Websites and Sync had no network, so no site was seen signed in and nothing
-  synced.
+  tabs. Websites had no network, so no site was seen signed in. The same signed copy
+  then synced once with the Mac Studio profile's real Sync account (owner,
+  2026-12-21; its encrypted stores backed up first, and rehearsed against a stand-in
+  server holding that backup): no error, all 45 favorites identical, no setting
+  changed, and only that device's open tabs, tab icons and the unchanged favorites
+  written. The written stores open again. That account held one device, so merging
+  with another device's newer data wasn't seen.
+- **2026-12-21 — Open: an import can publish its theme before Sync has read the
+  account.** `Status()` in `desktop_sync_service.cc` holds the first reconcile until
+  `lastSyncedAt` is set, but an imported `sync.json` brings Electron Blanc's old
+  date. With a Neutral profile and slow replies the runner had `visualTheme:
+  monochrome` at 2.1 s, and the account's settings arrived at 12.1 s. It carries a
+  fresh clock, so it should beat a theme another 2.0 device chose (not shown: the
+  account had none). Favorites wait for the person's answer, but that question can
+  appear before the first read. Fix: treat an adopted import as a fresh join.
 - **2026-12-21 — First full stable build of Blanc for macOS (`out/BlancRelease`).**
   Apple Silicon, 2.0.0 build 2000, unsigned and never published. It took 1 h 7 min
   and then 15 min more on the Mac Studio, at low priority beside another job: the
