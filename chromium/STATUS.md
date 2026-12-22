@@ -33,8 +33,16 @@ hardware stays pending.
   Policies page (the beta build opens the test page), and the bundle has shipping
   Blanc's identity, its own `Blanc Browser` data folder, the stable feed, Sparkle
   and the pinned blocker engine. On a first launch that found the Studio's Electron
-  Blanc 1.49.1, it imported and restarted itself, as designed; what it imported
-  wasn't checked. Run a release build with `HOME` and `CFFIXED_USER_HOME` set to an
+  Blanc 1.49.1, it imported and restarted itself, as designed. What it
+  imported was then checked on a private copy of that profile, old against new: 436
+  history visits, 45 favorites in the same 3 folders, 43 site icons, 3 shortcuts, 2
+  downloads, 2 permissions, the wallpaper, 10 tabs, 25 settings, 15 IndexedDB
+  databases and 353 Local Storage entries from 40 websites, none missing. Not
+  covered: sign-ins (314 cookies) and Sync, whose key is in the Keychain that copy
+  couldn't reach, and Spaces, named profiles and zoom, which it has none of. There
+  the restart was done by hand: macOS refused to reopen the unsigned app from
+  Chromium's code-sign clone ("library load denied by system policy"), so check the
+  automatic restart on a signed build. Run a release build with `HOME` and `CFFIXED_USER_HOME` set to an
   empty folder, or it finds the real Electron profile, and put back
   `me.bnfy.bowser`'s preferences, which macOS still shares. Not done: signing, the
   restart prompt, a 2000 to 2001 update, the rollback to Electron Blanc.
