@@ -40,7 +40,8 @@ let passed = 0;
 const step = (name) => { passed += 1; console.log(`  ok ${name}`); };
 try {
   app = await _electron.launch({ chromiumSandbox: true, args: [path.resolve('.'), `--user-data-dir=${userData}`], env: { ...env, BLANC_TEST: '1', BLANC_TEST_BROWSER_HOME: browserHome } });
-  app.context().setDefaultTimeout(5000);
+  // A click waits for the page to draw two frames; a stalled CI runner once drew none for 5 seconds.
+  app.context().setDefaultTimeout(15_000);
   await app.firstWindow();
   await waitForValue(() => app.evaluate(() => !!globalThis.__blanc?.startupReady?.()), Boolean, 'startup', 30_000);
   const call = (method, ...args) => callTestHook(app, method, args);
