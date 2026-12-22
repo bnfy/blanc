@@ -9,11 +9,10 @@
 #import <Sparkle/SUAppcastItem.h>
 #include <unistd.h>
 #include <cstdint>
-#include <cstdlib>
 #include "base/check.h"
 #include "blanc/buildflags.h"
 #if !BUILDFLAG(BLANC_BETA_CHANNEL)
-#include "base/i18n/rtl.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/strings/sys_string_conversions.h"
 #include "blanc/common/menu_strings.h"
 #endif
@@ -76,7 +75,8 @@ std::string Own(SUAppcastItem* item, NSString* name) {
 int RolloutBucket(int build) {
   NSUserDefaults* defaults = NSUserDefaults.standardUserDefaults;
   NSString* saved = [defaults stringForKey:kRolloutSeed];
-  uint64_t seed = saved ? std::strtoull(saved.UTF8String, nullptr, 10) : 0;
+  uint64_t seed = 0;
+  if (!base::StringToUint64(Text(saved), &seed)) seed = 0;
   while (!seed) {
     arc4random_buf(&seed, sizeof(seed));
     if (seed) [defaults setObject:[NSString stringWithFormat:@"%llu", seed] forKey:kRolloutSeed];
@@ -172,7 +172,10 @@ static __weak BlancBetaUpdater* g_beta_updater;
 - (void)offerRestart {
   NSWindow* window = NSApp.mainWindow ?: NSApp.keyWindow;
   if (!window || window.attachedSheet || !self.restart || self.stopping) return;
-  const auto& text = blanc::menu::ForLocale(base::i18n::GetConfiguredLocale());
+  // The browser's own language on a Mac, which Chromium also reads from here
+  // (ui/base/l10n/l10n_util_mac.mm).
+  const auto& text =
+      blanc::menu::ForLocale(Text(NSBundle.mainBundle.preferredLocalizations.firstObject));
   NSAlert* alert = [[NSAlert alloc] init];
   alert.messageText = [base::SysUTF16ToNSString(text.update_ready)
       stringByReplacingOccurrencesOfString:@"{version}" withString:self.ready.displayVersionString];

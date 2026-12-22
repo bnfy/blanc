@@ -557,7 +557,7 @@
     "blanc/browser/mac/beta_profile_guard.h": "fec768ed79c6364b22e8e7141343d01ce00bdb14ac8d680616670adde225c03a",
     "blanc/browser/mac/beta_update_policy.h": "e04a309075010eec196b86b933ef62a747b8f9d70c70a599cd391b10f1fe5424",
     "blanc/browser/mac/beta_updater.h": "7654de66c632232d9d9d5700bc44202e6be58ff89906ca3533543afc7765b2b3",
-    "blanc/browser/mac/beta_updater.mm": "53e48a8c3c5e36e5a2addc6a8911c4114040a86b7e8773f62111e6b45f998777",
+    "blanc/browser/mac/beta_updater.mm": "5c8211dc1614e1a80d494fea3f42822d78a83b7f252f796587c742ed429e298e",
     "blanc/browser/mac/stable_update_policy.h": "da2f2e049352c787dd54a293df4da5867f3c857373fc51a5a3073c0a9c1910df",
     "blanc/browser/profile_import/BUILD.gn": "1a6eaf565432e4da86b502c0f34e5bc22117fdf7433d3b2f0a9ae61d452095e9",
     "blanc/browser/profile_import/electron_cookies.cc": "76f4fd7841d0ce357d735b574b4ca73959a2620548c7108c043d27d65d0eb2f3",

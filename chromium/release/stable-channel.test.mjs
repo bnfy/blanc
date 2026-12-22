@@ -118,6 +118,9 @@ test('the app reads one feed and updates by itself, as Electron Blanc does', () 
  else: raise AssertionError(arch)`, key);
   const updater = read('blanc/browser/mac/beta_updater.mm');
   for (const address of [info[0].SUFeedURL, info[1].SUFeedURL]) assert.ok(updater.includes(`@"${address}"`), address);
+  // Release-only code: no beta compiles it. The first full Mac release build
+  // stopped on these two (2026-12-21); stand-in headers had let them through.
+  assert.doesNotMatch(updater, /strtoull|GetConfiguredLocale/);
 });
 
 test('a release starts small, widens, pauses and is withdrawn', () => {
