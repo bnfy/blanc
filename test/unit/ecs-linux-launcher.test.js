@@ -7,6 +7,8 @@ const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 
 test('self-contained Linux launcher selects owned components and fails closed without breaking browsing', { skip: process.platform !== 'linux' }, t => {
+  // The launcher refuses a profile that its group can write to, which some CI users' umask allows.
+  process.umask(0o022);
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ecs-launcher-unit-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const app = path.join(root, 'app'), profile = path.join(root, 'profilé with spaces');

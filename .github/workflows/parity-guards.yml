@@ -49,6 +49,7 @@ jobs:
         name: Classify changed paths
         env:
           BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
           EVENT_NAME: ${{ github.event_name }}
           EVENT_ACTION: ${{ github.event.action }}
           AFTER: ${{ github.event.pull_request.head.sha }}

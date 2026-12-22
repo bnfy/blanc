@@ -49,6 +49,8 @@ test('both workflows classify PRs and main pushes with the same script', () => {
   for (const file of ['parity-guards.yml', 'unit-tests.yml']) {
     const changes = jobs(workflow(file)).changes;
     assert.match(changes, /BEFORE: \$\{\{ github.event.before \}\}/);
+    assert.match(changes, /BASE: \$\{\{ github.event.pull_request.base.sha \}\}/);
+    assert.match(changes, /AFTER: \$\{\{ github.event.pull_request.head.sha \}\}/);
     assert.match(changes, /bash scripts\/ci-website-paths\.sh --event >> "\$GITHUB_OUTPUT"/);
     assert.doesNotMatch(changes, /if: github.event_name == 'pull_request'\s*\n/);
   }
@@ -120,6 +122,53 @@ test('the event diff includes both sides of renames and every commit in a push',
   for (const event of ['workflow_dispatch', 'schedule', 'push']) {
     assert.match(run(event), /website_only=false\napp=true/);
   }
+});
+
+test('a checkout of the PR head compares it with where the PR left main', t => {
+  // Buildkite checks out the head itself, two commits deep, not GitHub's merge.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'website-ci-head-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const origin = path.join(root, 'origin');
+  const run = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.org',
+    '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' }).trim();
+  const commit = (file, message) => {
+    fs.mkdirSync(path.dirname(path.join(origin, file)), { recursive: true });
+    fs.writeFileSync(path.join(origin, file), message);
+    run(origin, 'add', '.');
+    run(origin, 'commit', '-qm', message);
+    return run(origin, 'rev-parse', 'HEAD');
+  };
+  fs.mkdirSync(origin);
+  run(origin, 'init', '-q', '-b', 'main');
+  run(origin, 'config', 'uploadpack.allowFilter', 'true');
+  run(origin, 'config', 'uploadpack.allowAnySHA1InWant', 'true');
+  commit('README.md', 'base');
+  const classifyHead = (after, base) => {
+    const cwd = fs.mkdtempSync(path.join(root, 'checkout-'));
+    run(cwd, 'init', '-q');
+    run(cwd, 'remote', 'add', 'origin', `file://${origin}`);
+    run(cwd, 'fetch', '-q', '--depth=2', 'origin', after);
+    run(cwd, 'checkout', '-q', after);
+    return spawnSync('bash', [classifier, '--event'], {
+      cwd, encoding: 'utf8', env: { ...process.env, GITHUB_EVENT_NAME: 'pull_request', AFTER: after, BASE: base },
+    });
+  };
+  run(origin, 'switch', '-qc', 'desktop');
+  commit('src/main/main.js', 'desktop change');
+  commit('site/one.html', 'first page');
+  const desktop = commit('site/two.html', 'second page');
+  run(origin, 'switch', '-qc', 'website', 'main');
+  commit('site/three.html', 'third page');
+  run(origin, 'switch', '-q', 'main');
+  const main = commit('src/main/other.js', 'someone else');
+  assert.match(classifyHead(desktop, main).stdout, /app=true/, 'a desktop change before the last commits still counts');
+  run(origin, 'switch', '-q', 'website');
+  assert.match(classifyHead(run(origin, 'rev-parse', 'HEAD'), main).stdout, /website_only=true\napp=false/, "main's own changes don't count");
+  run(origin, 'merge', '-q', '--no-edit', 'main');
+  assert.match(classifyHead(run(origin, 'rev-parse', 'HEAD'), main).stdout, /website_only=true\napp=false/, 'nor once main is merged in');
+  const unknown = classifyHead(desktop, 'f'.repeat(40));
+  assert.notEqual(unknown.status, 0);
+  assert.equal(unknown.stdout, '', 'an unknown base must never publish a skip decision');
 });
 
 function electronJobsRun(paths) {

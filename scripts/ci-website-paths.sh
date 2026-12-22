@@ -6,9 +6,16 @@ set -euo pipefail
 if [[ ${1:-} == --event ]]; then
   case "$GITHUB_EVENT_NAME" in
     pull_request)
-      # Compare the synthetic merge with its base, not just the latest commit.
-      git rev-parse --verify HEAD^2 >/dev/null
-      base=HEAD^1
+      if [[ -n ${AFTER:-} && $(git rev-parse HEAD) == "$AFTER" ]]; then
+        # Buildkite checks out the PR's own head. Compare it with where the PR
+        # left its base; that head can itself be a merge of main.
+        git fetch -q --no-tags --filter=blob:none --depth=1000 origin "$BASE" "$AFTER"
+        base=$(git merge-base "$BASE" "$AFTER")
+      else
+        # Compare GitHub's synthetic merge with its base, not just the latest commit.
+        git rev-parse --verify HEAD^2 >/dev/null
+        base=HEAD^1
+      fi
       ;;
     push)
       # A push can contain several commits. Depth two usually has the old tip.
