@@ -871,6 +871,10 @@ void StageImportedSync(Profile* profile, base::DictValue stores, std::optional<s
   // state: staged, failed (the write did not finish; Sync is retried by the
   // next import) or none (nothing of Sync's to stage).
   if (!sync) { std::move(done).Run(base::DictValue().Set("staged", false).Set("state", "none").Set("key", "none")); return; }
+  // 1.x's date says nothing about this profile. With none, Sync starts as a
+  // fresh join does: it reads the account before it publishes a setting or
+  // asks about Favorites (DesktopSyncService::Status).
+  sync->Set("lastSyncedAt", 0);
   const base::FilePath dir = profile->GetPath().AppendASCII(kImportSyncStaging);
   auto write = base::BindOnce([](base::FilePath dir, base::OnceCallback<void(base::DictValue)> done,
                                  base::DictValue stores, std::string key_state) {

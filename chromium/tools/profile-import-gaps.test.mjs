@@ -66,3 +66,15 @@ test('a decision to import is one the importer carries out', () => {
 test('the check sees a store on the next line and one with a computed name', () => {
   assert.deepEqual(storesIn([['a.js', "new JsonStore(\n  'one', {}); new JsonStore(name, {})"]]), {names: ['one'], unnamed: ['a.js: name']});
 });
+
+// An imported sync.json carried 1.x's own last-synced date, so 2.0 skipped the
+// wait a fresh join has and could publish the old profile's theme, under a new
+// clock, before it had read the account (2026-12-21).
+test('an imported Sync reads the account before it publishes anything', () => {
+  const read = file => fs.readFileSync(new URL('../blanc/browser/' + file, import.meta.url), 'utf8');
+  const importer = read('ui/profile_import.inc');
+  const stage = importer.slice(importer.indexOf('void StageImportedSync('), importer.indexOf('// Where the import reads from'));
+  const reset = stage.indexOf('sync->Set("lastSyncedAt", 0)');
+  assert.ok(reset > 0 && reset < stage.indexOf('std::move(write).Run('), 'every staged sync.json starts with no last sync');
+  assert.match(read('sync/desktop_sync_service.cc'), /FindDouble\("lastSyncedAt"\)\.value_or\(0\) <= 0\) \{ Finish\(\); return; \}/);
+});

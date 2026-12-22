@@ -668,7 +668,7 @@
     "blanc/browser/ui/player_install_rules.cc": "b97ea681029a0cde541044f0c93b5c1ec23822d640008208aa6e3dd578b5b3d9",
     "blanc/browser/ui/player_install_rules.h": "a46eae57738dadad046725569c49610a8b3dec2d67916224b185f6e1451e8659",
     "blanc/browser/ui/player_install_win.cc": "1e6dce24d2e0b18ce23ab7642fa21d73e57d8806bc505b7dba64ff8b877ec959",
-    "blanc/browser/ui/profile_import.inc": "59df3816a9b0cc7df8f3ec1d67bd44627605f747075357b0d43e1aaebfd5e9d2",
+    "blanc/browser/ui/profile_import.inc": "f98b362a071e344eddcf1e512e45eb67f22ba0d9c7413dc5b88f555c6a4848b9",
     "blanc/browser/ui/profile_import_choices.inc": "d22e1f6a7ce770b297dc092f795d6bfd780550042f8c39680ee4030de9eefaa6",
     "blanc/browser/ui/protected_media.inc": "5b471141b501457f3bf5b9ac0c90ddb6d742e0c8bfab8bc271fa481103d6c7dc",
     "blanc/browser/ui/spaces_across_profiles.h": "0ab47e9e8eacc8477a13a6a4573c4cc21c9dc3e72aa716b99f1ef09caeed9613",
