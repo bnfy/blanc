@@ -1,5 +1,154 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.29",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.29",
+    "name": "Blanc Beta 2.0.0-beta.29",
+    "publishedAt": "2026-12-23T17:19:26.000Z",
+    "humanDate": "December 23, 2026",
+    "machineDate": "2026-12-23",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.29",
+    "anchor": "beta-mac-2-0-0-beta-29",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video opens in Blanc Player."
+                  },
+                  {
+                    "type": "text",
+                    "value": " When a site such as Netflix or Spotify needs copy-protected playback, Blanc Beta offers to install Blanc Player, a small companion app, and opens the page there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Mouse gestures are easier to set up."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → Appearance now shows each stroke and what it does. Choose Edit gestures to change them, or to add one by drawing it or using the arrow keys. They're still off by default."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Appearance settings are in a better order."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Zoom and font size come right after the theme, and the Island's settings are together."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new default icon."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Blanc Beta now uses the plain Sunrise icon. If you chose an icon yourself, it stays."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Less memory."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Pages with ads or embedded content no longer use more and more memory while they sit open, and Blanc Beta's Dock icon takes up far less."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Dock menu"
+                  },
+                  {
+                    "type": "text",
+                    "value": " no longer lists the current tab twice."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play in Blanc Beta. A notice offers to install Blanc Player, a small companion app, and opens the page there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-linux-161.0.8219.976",
     "product": "beta",
     "platform": "linux",
