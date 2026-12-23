@@ -124,6 +124,18 @@ bool InstallBlocking(const base::FilePath& package, std::shared_ptr<std::atomic_
   return true;
 }
 
+// LaunchServices registers the app at once, but this process's lookup can
+// still miss it for a moment, and OpenInBlancPlayer then finds no Player and
+// leaves the page unopened. Wait for the lookup it uses.
+void FinishWhenListed(base::OnceCallback<void(bool)> done, base::TimeTicks deadline) {
+  if (BlancPlayerInstalled() || base::TimeTicks::Now() >= deadline) {
+    std::move(done).Run(true);
+    return;
+  }
+  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+      FROM_HERE, base::BindOnce(&FinishWhenListed, std::move(done), deadline), base::Milliseconds(50));
+}
+
 }  // namespace
 
 bool CheckPlayerAppSignature(const base::FilePath& app) {
@@ -147,8 +159,11 @@ void InstallDownloadedPlayer(const base::FilePath& package, base::OnceCallback<v
       FROM_HERE,
       base::BindOnce(&InstallBlocking, package, std::move(cancelled)),
       base::BindOnce([](base::OnceCallback<void(bool)> done, bool ok) {
-        if (ok) RefreshBlancPlayer();
-        std::move(done).Run(ok);
+        if (!ok) {
+          std::move(done).Run(false);
+          return;
+        }
+        FinishWhenListed(std::move(done), base::TimeTicks::Now() + base::Seconds(5));
       }, std::move(done)));
 }
 
