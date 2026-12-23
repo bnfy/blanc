@@ -75,7 +75,7 @@ test("the source is the reviewed main, with its CI passed and Player's own versi
   assert.match(script, /git worktree add --detach "\$BUILD_DIR" "\$SOURCE_SHA"/);
   // No Blanc release, record or incident is needed.
   assert.doesNotMatch(script, /release-incidents|gh release view "\$SOURCE_TAG"|refs\/tags\/v/);
-  const checks = script.match(/CI_CHECKS=\(([^)]*(?:\([^)]*\)[^)]*)*)\)\n/)[1];
+  const checks = script.split('\n').find((line) => line.startsWith('CI_CHECKS=('));
   for (const check of ['substrate', 'acceptance-wiring', 'oauth-compatibility', 'javascript', 'unit (macos-15)', 'unit (windows-latest)']) {
     assert.ok(checks.includes(check), check);
   }
