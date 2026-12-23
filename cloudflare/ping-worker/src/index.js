@@ -55,6 +55,15 @@ const ANDROID_KEY_PREFIX = 'android:';
 // The phones' namespaces. hasOwn, so a platform named '__proto__' never matches.
 const PHONE_KEY_PREFIXES = Object.freeze({ ios: IOS_KEY_PREFIX, android: ANDROID_KEY_PREFIX });
 const isPhone = (platform) => Object.hasOwn(PHONE_KEY_PREFIXES, platform);
+// Blanc Beta (the desktop fork) is counted apart from Blanc too, under beta:,
+// so people who move to it are seen without moving Blanc's own figures (owner,
+// December 23, 2026). It names itself with channel 'beta' and, like the
+// phones, sends only its launch and is never mirrored to Google Analytics.
+// Someone who runs both apps counts once in each.
+const BETA_KEY_PREFIX = 'beta:';
+// The namespace a launch is counted in; '' is Blanc on the desktop.
+const keyPrefix = ({ platform, beta }) =>
+  (isPhone(platform) ? PHONE_KEY_PREFIXES[platform] : beta ? BETA_KEY_PREFIX : '');
 
 // A view of KV with every key under `prefix`; list() returns names without
 // it, so the counting and reading helpers work unchanged on either view.
@@ -76,6 +85,8 @@ const ALLOWED_IOS_DEVICES = new Set(['iphone', 'ipad']);
 const ALLOWED_ANDROID_DEVICES = new Set(['phone', 'tablet']);
 const ALLOWED_PHONE_DEVICES = Object.freeze({ ios: ALLOWED_IOS_DEVICES, android: ALLOWED_ANDROID_DEVICES });
 const VERSION_RE = /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?$/;
+// The beta on Windows and Linux goes by Chromium's four-part version.
+const BETA_VERSION_RE = /^\d+\.\d+\.\d+(?:\.\d+|-[a-zA-Z0-9.]+)?$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // The client already coarsens the OS to a bare major (src/main/telemetry.js
 // coarseOsVersion). Anything else is a client that predates the field, or a
@@ -295,10 +306,13 @@ function todayLaunchKey(now) {
 
 function validatedClientFields(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  const version = typeof body.version === 'string' && VERSION_RE.test(body.version.slice(0, 32))
+  const platform = ALLOWED_PLATFORMS.has(body.platform) ? body.platform : null;
+  // An unknown channel is refused rather than counted as Blanc.
+  if (body.channel !== undefined && (body.channel !== 'beta' || isPhone(platform))) return null;
+  const beta = body.channel === 'beta';
+  const version = typeof body.version === 'string' && (beta ? BETA_VERSION_RE : VERSION_RE).test(body.version.slice(0, 32))
     ? body.version.slice(0, 32)
     : null;
-  const platform = ALLOWED_PLATFORMS.has(body.platform) ? body.platform : null;
   const arch = ALLOWED_ARCHES.has(body.arch) ? body.arch : null;
   const osVersion = typeof body.osVersion === 'string' && OS_VERSION_RE.test(body.osVersion)
     ? body.osVersion
@@ -316,7 +330,7 @@ function validatedClientFields(body) {
       : null;
   if (!version || !platform || !arch || !installId || !sessionId) return null;
   const device = isPhone(platform) && ALLOWED_PHONE_DEVICES[platform].has(body.device) ? body.device : null;
-  return { version, platform, arch, osVersion, installId, sessionId, device };
+  return { version, platform, arch, osVersion, installId, sessionId, device, beta };
 }
 
 async function readClientRequest(request) {
@@ -335,13 +349,14 @@ async function handlePing(request, env, ctx, now) {
     console.warn(JSON.stringify({ event: 'ping-rejected', reason: 'implausible-payload' }));
     return new Response('bad request', { status: 400 });
   }
-  const { version, platform, arch, osVersion, installId, sessionId, device } = client.fields;
+  const { version, platform, arch, osVersion, installId, sessionId, device, beta } = client.fields;
 
   // The raw id stops here: everything downstream — KV seen-keys AND the GA
   // mirror — sees only the keyed hash (or nothing, if the secret is unset).
   const hashedId = installId ? await hashInstallId(env, installId) : null;
   const phone = isPhone(platform);
-  const kv = phone ? prefixedKV(env.PINGS, PHONE_KEY_PREFIXES[platform]) : env.PINGS;
+  const apart = phone || beta;
+  const kv = apart ? prefixedKV(env.PINGS, keyPrefix(client.fields)) : env.PINGS;
 
   // A public endpoint cannot authenticate a shipped binary, but it can make
   // retries/replays cheap: an identical install/session event is processed
@@ -353,8 +368,8 @@ async function handlePing(request, env, ctx, now) {
   }
 
   // GA mirror is queued before the KV writes so a KV failure can't cost
-  // the launch event too. The phone is never mirrored.
-  if (!phone) ctx.waitUntil(forwardToGA(env, { version, platform, arch, osVersion, installId: hashedId, sessionId }));
+  // the launch event too. The phones and the beta are never mirrored.
+  if (!apart) ctx.waitUntil(forwardToGA(env, { version, platform, arch, osVersion, installId: hashedId, sessionId }));
 
   // KV get/put can throw transiently; the counts are best-effort anyway
   // (see bump()), so log and still 204 rather than turning a blip into a
@@ -363,7 +378,9 @@ async function handlePing(request, env, ctx, now) {
     bump(kv, 'total'),
     bump(kv, todayLaunchKey(now)),
     bump(kv, `version:${version}`),
-    bump(env.PINGS, `platform:${platform}`),
+    // The phones' platform keys are shared; the beta's stay its own, because
+    // darwin, win32 and linux are Blanc's.
+    bump(beta ? kv : env.PINGS, `platform:${platform}`),
     // Keyed with the platform: a bare '11' would merge macOS 11 and Windows
     // 11. The phone's own namespace holds only iOS, so it keys the major alone.
     bump(kv, phone ? `os:${osVersion}` : `os:${platform}:${osVersion}`),
@@ -375,7 +392,7 @@ async function handlePing(request, env, ctx, now) {
       // dedup and markActive reads already dwarf it.
       markFirstSeen(kv, hashedId, dayBucket(now), bump).then(async (isNew) => {
         if (isNew && device) await bump(kv, `new:device:${device}`);
-        if (isNew && sendsDayOneSignals(version, platform)) await markDayOneEligible(kv, hashedId, dayBucket(now), bump);
+        if (isNew && !beta && sendsDayOneSignals(version, platform)) await markDayOneEligible(kv, hashedId, dayBucket(now), bump);
       }),
       markNextDayReturn(kv, hashedId, dayBucket(now), prevDayBucket(now), bump),
       markWeekTwoReturn(kv, hashedId, dayBucket(now), bump),
@@ -383,8 +400,9 @@ async function handlePing(request, env, ctx, now) {
       markActive(kv, 'week', weekBucket(now), hashedId, WEEK_SEEN_TTL),
       markActive(kv, 'month', monthBucket(now), hashedId, MONTH_SEEN_TTL)
     );
-    // The kill criteria's 30-day retention (port revisit), for the phone only.
-    if (phone) work.push(markMonthReturn(kv, hashedId, dayBucket(now), bump));
+    // The kill criteria's 30-day retention (port revisit), for the phones, and
+    // the beta's, whose /stats block has the same shape.
+    if (apart) work.push(markMonthReturn(kv, hashedId, dayBucket(now), bump));
   }
   await Promise.all(work).catch((err) => console.error('KV write failed:', err.message));
 
@@ -425,9 +443,10 @@ async function handleUsageEvent(request, env, ctx, now) {
   const signal = client && Object.hasOwn(DAY_ONE_EVENTS, client.body.event)
     ? DAY_ONE_EVENTS[client.body.event]
     : undefined;
-  if (signal && !isPhone(client.fields.platform)) return handleDayOneSignal(env, client.fields, signal, now);
-  // The phones send only their launch ping (M18 §7.2).
-  const usage = client && !isPhone(client.fields.platform) ? usageEventFrom(client.body) : null;
+  // The phones and the beta send only their launch ping (M18 §7.2).
+  const launchOnly = client && (isPhone(client.fields.platform) || client.fields.beta);
+  if (signal && !launchOnly) return handleDayOneSignal(env, client.fields, signal, now);
+  const usage = client && !launchOnly ? usageEventFrom(client.body) : null;
   if (!client || !usage) {
     console.warn(JSON.stringify({ event: 'usage-rejected', reason: 'implausible-payload' }));
     return new Response('bad request', { status: 400 });
@@ -677,7 +696,7 @@ function monthReturnByCohort(newByDay, returnM1ByDay, today) {
   return { byDay };
 }
 
-// A phone's block in /stats (M18 §7.2; Android's has the same shape): the launch, active-user, retention
+// A phone's block in /stats (M18 §7.2; Android's and the beta's have the same shape): the launch, active-user, retention
 // and return figures desktop's top level has, read from the ios: namespace,
 // plus the 30-day return. No downloads, product usage or first-day split.
 async function iosStats(kv, now) {
@@ -754,10 +773,20 @@ async function handleStats(request, env, now) {
     readMap(env.PINGS, 'return:w2:'),
     readProductUsage(env.PINGS),
   ]);
-  const [ios, android] = await Promise.all([
+  const betaKV = prefixedKV(env.PINGS, BETA_KEY_PREFIX);
+  const [ios, android, betaStats, betaPlatforms] = await Promise.all([
     iosStats(prefixedKV(env.PINGS, IOS_KEY_PREFIX), now),
     iosStats(prefixedKV(env.PINGS, ANDROID_KEY_PREFIX), now),
+    iosStats(betaKV, now),
+    readMap(betaKV, 'platform:'),
   ]);
+  // Desktop has no device split, and three platforms to tell apart.
+  const { byDevice: _launchDevices, ...betaLaunches } = betaStats.launches;
+  const beta = {
+    ...betaStats,
+    launches: { ...betaLaunches, byPlatform: betaPlatforms },
+    newInstalls: { byDay: betaStats.newInstalls.byDay },
+  };
 
   // Month-over-month retention: of the installs active last month, how many
   // came back this month. Bounded by collectSeen's cap.
@@ -806,6 +835,7 @@ async function handleStats(request, env, now) {
     productUsage,
     ios,
     android,
+    beta,
   };
   return new Response(JSON.stringify(stats, null, 2), {
     headers: { 'Content-Type': 'application/json' },
