@@ -12,13 +12,22 @@ after(async () => {
   await browser?.close();
 });
 
-async function home(t, width, { motion = 'reduce', fragment = '', subscribe } = {}) {
+async function home(
+  t,
+  width,
+  { motion = 'reduce', fragment = '', subscribe, consent = 'denied', tags } = {},
+) {
   const page = await browser.newPage({ viewport: { width, height: 840 }, reducedMotion: motion });
   t.after(() => page.close());
   page.setDefaultTimeout(6000);
-  await page.addInitScript(() => localStorage.setItem('measurement-consent-v2', 'denied'));
+  await page.addInitScript((value) => localStorage.setItem('measurement-consent-v2', value), consent);
   await page.route('**/*', (route) => {
     const request = route.request();
+    const url = new URL(request.url());
+    if (tags && url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtag/js') {
+      tags.push(url.searchParams.get('id'));
+      return route.fulfill({ contentType: 'application/javascript', body: '' });
+    }
     if (request.url() === worker && subscribe) {
       const headers = {
         'Access-Control-Allow-Origin': new URL(base).origin,
@@ -28,7 +37,7 @@ async function home(t, width, { motion = 'reduce', fragment = '', subscribe } = 
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
       return route.fulfill({ status: subscribe(request.postDataJSON()), headers, json: {} });
     }
-    return new URL(request.url()).origin === new URL(base).origin ? route.continue() : route.abort();
+    return url.origin === new URL(base).origin ? route.continue() : route.abort();
   });
   await page.goto(base + '/' + fragment);
   await page.evaluate(() => document.fonts.ready);
@@ -143,3 +152,56 @@ test('Newsletter links open the field and legacy links retain their target', asy
   await page.waitForURL('**/blanc-1?from=test#switch');
   await page.locator('#switch').waitFor({ state: 'attached' });
 });
+
+for (const consent of ['denied', 'granted']) {
+  test(
+    'Homepage GA4 uses the existing stream and distinguishes navigation from downloads with consent ' +
+      consent,
+    async (t) => {
+      const tags = [];
+      const page = await home(t, 1280, { consent, tags });
+      const allowed = consent === 'granted';
+      const stream = 'G-MN8BLY6GE9';
+      const entries = await page.evaluate(() => {
+        // Prevent navigation after site.js has observed each click. No data leaves the test.
+        window.addEventListener('click', (event) => event.preventDefault());
+        for (const selector of [
+          '.bar .button',
+          '.lead a',
+          '.mail-link',
+          '#blanc-mail a',
+          '#blocker a',
+          '.platforms a',
+          '.end-explore a[href="/download"]',
+        ]) {
+          for (const link of document.querySelectorAll(selector)) link.click();
+        }
+        return Array.from(window.dataLayer || [], (entry) => Array.from(entry));
+      });
+      assert.deepEqual(tags, allowed ? [stream] : []);
+      assert.deepEqual(
+        entries.filter(([command]) => command === 'config').map((row) => row[1]),
+        allowed ? [stream] : [],
+      );
+      const events = entries.filter(([command]) => command === 'event');
+      assert.ok(events.every(([, , params]) => params.source_page === 'home'));
+      assert.deepEqual(
+        events.map(([, name, params]) => [name, params.cta_position]),
+        allowed
+          ? [
+              ['landing_page_view', undefined],
+              ['feature_cta_click', 'home-beta-header'],
+              ['feature_cta_click', 'home-island'],
+              ['feature_cta_click', 'home-mail-header'],
+              ['feature_cta_click', 'home-mail-detail'],
+              ['feature_cta_click', 'home-blocker'],
+              ['download_page_click', 'home-beta-mac'],
+              ['download_page_click', 'home-beta-windows'],
+              ['download_page_click', 'home-beta-linux'],
+              ['download_page_click', 'home-close'],
+            ]
+          : [],
+      );
+    },
+  );
+}

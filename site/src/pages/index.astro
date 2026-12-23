@@ -69,15 +69,15 @@ const home = SITE_ORIGIN + '/';
 <div id="home" class="intro">
 <header class="bar wrap">
   <a class="word" href="#home" aria-label="Blanc 2 home"><img src="/blanc-2/Blanc-2.svg" alt="Blanc 2"></a>
-  <nav class="links" aria-label="On this page"><a href="#island">The Island</a></nav>
+  <nav class="links" aria-label="On this page"><a href="#island" data-track="feature_cta_click" data-feature="island" data-cta-position="home-island-header">The Island</a></nav>
   <a class="mail-link" data-track="feature_cta_click" data-feature="blanc-mail" data-cta-position="home-mail-header" href="/mail"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3.5"/><path d="m3 6 8 6a1.7 1.7 0 0 0 2 0l8-6"/></svg>Blancmail</a>
-  <a class="button" href="#download">Try the beta <img src="/blanc-2/arrow-down.svg" alt=""></a>
+  <a class="button" href="#download" data-track="feature_cta_click" data-feature="desktop-beta" data-cta-position="home-beta-header">Try the beta <img src="/blanc-2/arrow-down.svg" alt=""></a>
 </header>
 <div class="hero wrap" id="main-content" tabindex="-1">
   <div class="lead">
     <h1>Go<br /> anywhere.</h1>
     <p>Meet Blanc 2. The browser built around one little Island, now on full Chromium.</p>
-    <a class="simple" href="#island">Explore the Island <img src="/blanc-2/arrow-down.svg" alt=""></a>
+    <a class="simple" href="#island" data-track="feature_cta_click" data-feature="island" data-cta-position="home-island">Explore the Island <img src="/blanc-2/arrow-down.svg" alt=""></a>
   </div>
   <figure class="trick" aria-label="A skateboarder in orange rides along Blanc’s Island.">
     <div id="start"></div>
@@ -163,7 +163,7 @@ const home = SITE_ORIGIN + '/';
     <div class="copy">
       <h2 id="blocker-title">Blanc <br>Blocker.</h2>
       <p>Blocks ads and known trackers from your first tab. It’s on by default.</p>
-      <a class="simple" href="/features/ad-blocking">How blocking works <img src="/blanc-2/arrow-up-right.svg" alt=""></a>
+      <a class="simple" href="/features/ad-blocking" data-track="feature_cta_click" data-feature="ad-blocking" data-cta-position="home-blocker">How blocking works <img src="/blanc-2/arrow-up-right.svg" alt=""></a>
     </div>
     <HorizonShield variant="blocker" />
   </div>
@@ -181,9 +181,9 @@ const home = SITE_ORIGIN + '/';
     <h2 id="beta-name">Try the<br>beta.</h2>
     <p>Blanc 2 arrives in late January. Get a first look with the desktop beta.</p>
     <nav class="platforms" aria-label="Choose a beta">
-      <a class="button" href="/download#beta" target="_blank" rel="noopener">Mac <img alt="" src="/blanc-2/arrow-up-right.svg"></a>
-      <a class="button" href="/download#beta-windows" target="_blank" rel="noopener">Windows <img alt="" src="/blanc-2/arrow-up-right.svg"></a>
-      <a class="button" href="/download#beta-linux" target="_blank" rel="noopener">Linux <img alt="" src="/blanc-2/arrow-up-right.svg"></a>
+      <a class="button" href="/download#beta" data-track="download_click" data-cta-position="home-beta-mac" target="_blank" rel="noopener">Mac <img alt="" src="/blanc-2/arrow-up-right.svg"></a>
+      <a class="button" href="/download#beta-windows" data-track="download_click" data-cta-position="home-beta-windows" target="_blank" rel="noopener">Windows <img alt="" src="/blanc-2/arrow-up-right.svg"></a>
+      <a class="button" href="/download#beta-linux" data-track="download_click" data-cta-position="home-beta-linux" target="_blank" rel="noopener">Linux <img alt="" src="/blanc-2/arrow-up-right.svg"></a>
     </nav>
     <details class="legacy">
       <summary>Download legacy Blanc</summary>
@@ -305,7 +305,7 @@ const home = SITE_ORIGIN + '/';
         <nav class="end-explore" aria-label="Explore Blanc">
           <h2>Explore</h2>
           <a id="features" href="/features">Feature guides</a>
-          <a href="/download">All downloads</a>
+          <a href="/download" data-track="download_click" data-cta-position="home-close">All downloads</a>
           <a href="/changelog">What’s new</a>
           <a href="/roadmap">Feature roadmap</a>
           <a href="/patron">Blanc Patron</a>
