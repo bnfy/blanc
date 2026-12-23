@@ -4815,8 +4815,8 @@ html[data-surface="glance"] .glance-header {
 @keyframes band-sunrise-out { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---------- Blanc Player (spec 2026-11-30-blanc-player-reduced-role) ----------
-   A video window in Blanc's own look, light or dark, with no branding of its
-   own (owner, December 22, 2026). renderer.js sets data-flavor="player" from
+   A video window in Blanc's own look, with no branding of its own (owner,
+   December 22, 2026). renderer.js sets data-flavor="player" from
    the tabs payload. Only Back, Forward, Reload and the site show; everything
    else on the Island is a Blanc feature Player doesn't have. */
 :root[data-flavor="player"] :is(#pillSpace, #pillMiniOpen, #pillMiniSpaces, #pillDots, #pillInsecure,
@@ -4825,20 +4825,36 @@ html[data-surface="glance"] .glance-header {
   display: none !important;
 }
 
-/* The Island's geometry is Blanc Beta's (chromium/blanc/island/styles.css at
+/* The Island is always dark, whatever the system appearance: a light one was
+   the brightest thing beside a film (owner, December 23, 2026). These are
+   dark mode's own values from the top of this file, scoped to the Island and
+   the line under it; test/unit/player-island-look.test.js keeps them equal. */
+:root[data-flavor="player"] :is(#islandPill, .player-notice) {
+  color-scheme: dark;
+  --surface: #171717;
+  --surface-raised: #1f1f1f;
+  --island-resting-surface: rgba(31,31,31,.94);
+  --island-resting-edge: rgba(245,245,245,.10);
+  --border: #2e2e2e;
+  --text: #f5f5f5;
+  --text-dim: #9c9c9c;
+  --accent: #f5f5f5;
+  --accent-dim: rgba(245, 245, 245, 0.12);
+  --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5);
+  color: var(--text);
+}
+
+/* The Island's sizes are Blanc Beta's (chromium/blanc/island/styles.css at
    2.0.0-beta.28), not this build's: Blanc 2.0 is the browser Player sits
    beside. The height (44px), zoom, gap and strip are already the same in both.
    test/unit/player-island-look.test.js keeps these values equal to the fork's
-   where its source has them. */
-:root[data-flavor="player"] {
-  --island-resting-corner: 0.4432;
-  --island-resting-shape: 1.25;
-}
+   where its source has them. Its ends are Player's own: fully round (owner,
+   December 23, 2026), with the site set in from the curve. */
 :root[data-flavor="player"] #islandPill {
   --pill-content-scale: calc(var(--island-text-scale, 1) / var(--pill-zoom));
-  padding: 0 calc(10px * var(--pill-content-scale));
-  border-radius: calc(var(--island-resting-height) * var(--island-resting-corner) / var(--pill-zoom));
-  corner-shape: superellipse(var(--island-resting-shape));
+  padding: 0 calc(16px * var(--pill-content-scale)) 0 calc(10px * var(--pill-content-scale));
+  border-radius: var(--radius-full);
+  corner-shape: round;
   cursor: default;
 }
 :root[data-flavor="player"] .pill-btn {

@@ -189,3 +189,9 @@ Feature: Blanc Player is a video window, not a second Blanc
     And Blanc hands Player a page on the second site
     When I close the first site's window
     Then only the second site's page is still running
+
+  @F64-24 @F64
+  Scenario: the Island stays dark, with round ends, in light mode
+    Given I set the appearance to "light"
+    When Blanc hands Player a page on the first site
+    Then the Island is dark with fully round ends in light mode

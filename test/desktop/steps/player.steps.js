@@ -250,6 +250,17 @@ Then("clicking the Island's site name opens nothing", async function () {
   assert.equal(state.overlayMode, null);
 });
 
+// F64-24: a light Island was the brightest thing beside a film.
+Then('the Island is dark with fully round ends in light mode', async function () {
+  const { look } = await waitForValue(() => island(this, '127.0.0.1'),
+    (value) => value?.flavor === 'player' && value.look.lightMode && value.domain?.startsWith('127.0.0.1'), "Player's Island in light mode");
+  assert.equal(look.face, 'rgba(31, 31, 31, 0.94)');
+  assert.equal(look.ink, 'rgb(245, 245, 245)');
+  // Chromium computes `round` as superellipse(1).
+  assert.equal(look.corner, 'superellipse(1)');
+  assert.ok(look.radius >= look.height / 2, `a ${look.radius}px corner on a ${look.height}px Island`);
+});
+
 // ---- Recent sites and quitting (F64-13 to F64-17) ----
 
 const homeRows = (world) => world.call('playerHomeScript', `[...document.querySelectorAll('.player-home-row')].map((row) => ({

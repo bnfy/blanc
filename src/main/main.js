@@ -17439,6 +17439,16 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
               actions: shown('pillActions'), shortcuts: shown('pillShortcuts'),
               notice: text('playerNoticeText'),
               noticeAction: text('playerNoticeAction'),
+              look: (() => {
+                const pill = document.getElementById('islandPill');
+                const style = getComputedStyle(pill);
+                return {
+                  lightMode: matchMedia('(prefers-color-scheme: light)').matches,
+                  face: getComputedStyle(pill, '::after').backgroundColor,
+                  ink: getComputedStyle(document.getElementById('pillDomain')).color,
+                  corner: style.cornerTopLeftShape, radius: parseFloat(style.borderTopLeftRadius), height: pill.offsetHeight,
+                };
+              })(),
             };
           })()`);
           return { ...state, overlayMode: runtime.overlayMode ?? null, stripFocused: wc.isFocused() };
