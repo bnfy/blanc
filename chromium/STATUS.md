@@ -33,14 +33,15 @@ hardware stays pending.
   counts; the owner chose not to ask them again). The preview and a
   local-qualification build stay silent. The collector counts it apart, under
   `beta:`, and never sends it to Google Analytics.
-  **Before a beta with this ships:** deploy blanc-ping's `channel` support, or
-  the Mac beta is counted as Blanc and Windows and Linux are refused, and
-  publish the privacy page's wording; the beta's notes say that counting starts.
+  The collector (blanc-ping `a716de52`, bnfy/blanc#2098) and the privacy page's
+  wording (#2097) went live on 2026-12-23. **The first beta that carries this says
+  in its notes that counting starts**; beta.29 doesn't (built from `958d18457`).
   The outbound check stays as strict as it was: its profiles never finish the
   welcome steps, so any ping there is a consent failure. Checked by
-  `tests/telemetry-gate.test.mjs` and by a syntax-only compile for Linux and
-  Windows (beta and release) with controls; no build has run it yet, and the Mac
-  line (`blanc::BundleVersion()`) is not compiled yet.
+  `tests/telemetry-gate.test.mjs` and by a syntax-only compile of
+  `blanc_prototype_ui.cc` with controls, for Mac, Windows and Linux, beta and
+  release. No build has run it yet: confirm the first beta in `/stats`' `beta`
+  block.
 
 - **2026-12-23 — The blocker no longer fills pages' memory, and the Mac Dock icon
   takes 8 MB instead of 266 (owner's report: 2.0.0-beta.28 at 4.5 GB).** Two causes,
