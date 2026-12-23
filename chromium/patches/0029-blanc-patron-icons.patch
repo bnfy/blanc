@@ -19,7 +19,7 @@ index 4a7545b..a3c8285 100644
    // Blanc's own pages: Sunrise or Neutral (S1.7).
    registry->RegisterStringPref("blanc.appearance.surface_style", "sunrise");
 +  // Shipping's appIcon (F17): the Dock icon, on macOS.
-+  registry->RegisterStringPref("blanc.app_icon", "sunrise");
++  registry->RegisterStringPref("blanc.app_icon", "ink");
    // Call audio (S1.7): automatic, stable or resilient, as shipping; it
    // reaches renderers through RendererPreferences.
    registry->RegisterStringPref("blanc.webrtc.audio_buffer", "automatic");
@@ -109,13 +109,14 @@ index 77c3e5d..1829818 100644
        blancSurfaceStyleOptions_: {type: Array},
        sidePanelAlignmentOverridesPref_: {type: Object},
        sidePanelIsRightAlignedPref_: {type: Object},
-@@ -202,6 +205,16 @@ export class SettingsAppearancePageElement extends
+@@ -202,6 +205,17 @@ export class SettingsAppearancePageElement extends
      {value: 'extra-large',
       name: loadTimeData.getString('blancIslandSizeExtraLarge')},
    ];
 +  // <if expr="is_macosx">
 +  // Shipping's APP_ICON_LABELS: names, the same in every language.
 +  protected accessor blancAppIconOptions_: DropdownMenuOptionList = [
++    {value: 'ink', name: 'Ink'},
 +    {value: 'sunrise', name: 'Sunrise'},
 +    {value: 'sunrise-dark', name: 'Sunrise Dark'},
 +    {value: 'sunrise-gold', name: 'Sunrise Gold'},

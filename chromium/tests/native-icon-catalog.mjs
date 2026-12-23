@@ -16,15 +16,15 @@ const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-icon-catalog-'));
 try {
  await f.launch(config,path.join(parent,'fixture'),{testHooks:true,diskAssets:false});await installDriver(f.host);await assertRendering(e=>f.host.eval(e));await w.reset();
  const catalog=await inSettings(w,'appearance',async(a,d)=>{const select=d.find('#blancAppIcon')?.shadowRoot?.querySelector('select');return select?{value:[...select.options].filter(o=>!o.disabled&&!o.hidden).map(o=>o.value)}:{missing:'#blancAppIcon'};});
- assert.deepEqual(catalog,['sunrise','sunrise-dark','sunrise-gold','sunrise-spectrum','sunrise-amber']);
+ assert.deepEqual(catalog,['ink','sunrise','sunrise-dark','sunrise-gold','sunrise-spectrum','sunrise-amber']);
  for(const icon of catalog){await w.call('setAppIcon',icon);await w.waitFor(()=>w.call('appIcon'),value=>value===icon,'catalog icon '+icon);}
- result.checks.push('the five shipping catalog icons remain selectable without a Patron key');
+ result.checks.push('the six catalog icons remain selectable without a Patron key');
  await inSettings(w,'appearance',async()=>{await new Promise((resolve,reject)=>chrome.settingsPrivate.setPref('blanc.app_icon','ember','',ok=>ok?resolve():reject(Error('Preference rejected'))));return {value:true};});
- await w.waitFor(()=>w.call('appIcon'),value=>value==='sunrise','retired icon normalized');
+ await w.waitFor(()=>w.call('appIcon'),value=>value==='ink','retired icon normalized');
  const stored=await inSettings(w,'appearance',async()=>({value:(await new Promise(resolve=>chrome.settingsPrivate.getPref('blanc.app_icon',resolve))).value}));
- assert.equal(stored,'sunrise');result.checks.push('a retired saved icon is normalized to Sunrise in native preferences and snapshot');
- await w.relaunch();assert.equal(await w.call('appIcon'),'sunrise');
- result.checks.push('the normalized Sunrise choice survives restart');
+ assert.equal(stored,'ink');result.checks.push('a retired saved icon is normalized to Ink in native preferences and snapshot');
+ await w.relaunch();assert.equal(await w.call('appIcon'),'ink');
+ result.checks.push('the normalized Ink choice survives restart');
  await assertRendering(e=>f.host.eval(e));result.result='pass';
 } catch(error){result.result=error.code==='BLANC_ENVIRONMENT_STOP'?'blocked-environment':'fail';result.error=String(error.stack);process.exitCode=1;}
 finally {const exit=await f.close();if(exit?.code!==0){result.exit=exit;result.result='fail';process.exitCode=1;}

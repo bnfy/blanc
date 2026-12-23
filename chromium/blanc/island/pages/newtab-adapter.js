@@ -9,6 +9,7 @@
     } catch { return {}; }
   };
   const paint = window.BlancStartPaint;
+  const isDesktop = document.documentElement.dataset.platform !== 'android';
   const isPrivatePage = new URLSearchParams(location.search).has('private');
   // Keep the user's re-encoded photo in profile-local Chromium storage, not
   // in the small settings value. Each page receives its own opaque blob URL.
@@ -78,11 +79,17 @@
       : !isPrivatePage && typeof value.image === 'string' && value.image.startsWith('data:image/jpeg;base64,') ? value.image : null;
     // Sunrise and time-of-day share one base choice. The independently
     // persisted dynamic switch is authoritative for both, including reloads.
-    const source = value.source === 'custom' || value.source === 'color' ? value.source
+    // Absence is different from an explicit static Sunrise preference.
+    const fresh = !saved.wallpaper && saved.dynamicWallpaperEnabled === undefined;
+    const source = isDesktop && !isPrivatePage && (fresh || value.source === 'kickturn') ? 'kickturn'
+      : value.source === 'custom' || value.source === 'color' ? value.source
       : saved.dynamicWallpaperEnabled ? 'time-of-day' : 'sunrise';
     const preset = paint.normalizePreset(value.color?.preset) || paint.DEFAULT_PRESET;
     const fill = paint.normalizeFill(value.color?.paint?.fill) || paint.DEFAULT_FILL;
     return { source: source === 'custom' && !image ? (saved.dynamicWallpaperEnabled ? 'time-of-day' : 'sunrise') : source, image, hasImage: !!image,
+      hour24: typeof value.hour24 === 'boolean' ? value.hour24 : undefined,
+      shortcuts: value.shortcuts !== false, strokes: value.strokes !== false,
+      kickturnMode: ['light', 'dark'].includes(value.kickturnMode) ? value.kickturnMode : 'auto',
       style: ['auto', 'light', 'dark', 'spotlight'].includes(value.style) ? value.style : 'auto',
       wash: Number.isInteger(value.wash) && value.wash >= 0 && value.wash <= 100 ? value.wash : 100,
       color: { presets: window.SpaceIdentity.PRESETS, preset, followSpace: false, inSpace: false,
@@ -249,7 +256,14 @@
   // Native profile preferences are shared by Start Pages; unlike this page's
   // local wallpaper storage, the clock is available to the sync path later.
   const clockAdapter = window.BlancBillboardClock?.create({
-    read: () => request('clockRead'),
+    read: async () => {
+      const settings = await request('clockRead');
+      // Only the solid Allo face gets the new default. Keep explicit
+      // weights and the Glass and Flex defaults, including on style changes.
+      if (!isDesktop || !settings || isPrivatePage || settings.newtabClockStyle === 'glass' ||
+          settings.newtabClockFont === 'flex') return settings;
+      return { newtabClockWeight: 870, ...settings };
+    },
     save: patch => request('clockWrite', [patch]),
     model: window.BlancClockStyle,
   });
@@ -557,7 +571,7 @@
           if (!installedTheme.id) throw new Error('No Web Store theme installed');
           return save({ storeThemeWallpaper: { id: installedTheme.id, enabled: true } }).wallpaper;
         }
-        if (!['sunrise', 'time-of-day', 'custom', 'color'].includes(source)) throw new Error('Unknown wallpaper');
+        if (!['kickturn', 'sunrise', 'time-of-day', 'custom', 'color'].includes(source)) throw new Error('Unknown wallpaper');
         if (source === 'sunrise' || source === 'time-of-day')
           return saveWallpaper({ source }, { ...disableStoreTheme(), dynamicWallpaperEnabled: source === 'time-of-day' });
         return saveWallpaper({ source }, disableStoreTheme());
@@ -572,6 +586,15 @@
           if (previous) await imageTransaction('readwrite', store => store.delete(previous)).catch(() => {});
           return result;
         });
+      },
+      setKickturnOption: async (key, value) => {
+        if (!['hour24', 'shortcuts', 'strokes'].includes(key) || typeof value !== 'boolean')
+          throw new Error('Unknown Kickturn option');
+        return saveWallpaper({ source: 'kickturn', [key]: value });
+      },
+      setKickturnMode: async kickturnMode => {
+        if (!['auto', 'light', 'dark'].includes(kickturnMode)) throw new Error('Unknown Kickturn mode');
+        return saveWallpaper({ source: 'kickturn', kickturnMode });
       },
       setWallpaperStyle: async style => {
         if (!['auto', 'light', 'dark', 'spotlight'].includes(style)) throw new Error('Unknown wash style');

@@ -19,9 +19,10 @@
   function createController({ now = () => new Date(), isVisible, loadImage, render,
     reducedMotion = () => false, schedule = setTimeout, cancel = clearTimeout }) {
     let dynamic = false, custom = null, timer = null, generation = 0, applied = null;
+    let kickturn = null;
     let receivedPreference = false, animateEnable = false;
-    const active = () => custom !== null || dynamic;
-    const sourceKey = () => (custom !== null ? `custom:${custom}` : dynamic ? 'time-of-day' : 'sunrise');
+    const active = () => custom !== null || kickturn !== null || dynamic;
+    const sourceKey = () => kickturn || (custom !== null ? `custom:${custom}` : dynamic ? 'time-of-day' : 'sunrise');
     function stop() {
       if (timer !== null) cancel(timer);
       timer = null;
@@ -38,9 +39,16 @@
       } else {
         const date = now();
         // A new local Date on each tick handles timezone and wall-clock changes.
-        timer = schedule(refresh, 60_000 - (date.getSeconds() * 1000 + date.getMilliseconds()));
-        phase = phaseForTime(date);
-        image = ARTWORK[phase];
+        if (!kickturn || kickturn === 'auto')
+          timer = schedule(refresh, 60_000 - (date.getSeconds() * 1000 + date.getMilliseconds()));
+        if (kickturn) {
+          const night = kickturn === 'dark' || (kickturn === 'auto' && phaseForTime(date) === 'night');
+          phase = night ? 'kickturn-night' : 'kickturn';
+          image = 'start-page-' + phase + '.png';
+        } else {
+          phase = phaseForTime(date);
+          image = ARTWORK[phase];
+        }
       }
       const key = phase === 'custom' ? `custom:${image}` : phase;
       if (key === applied) return;
@@ -58,6 +66,7 @@
     }
     function configure(next) {
       const before = sourceKey();
+      kickturn = next.kickturn || null;
       dynamic = next.dynamic === true;
       custom = typeof next.custom === 'string' && next.custom ? next.custom : null;
       const changed = sourceKey() !== before;
@@ -81,6 +90,7 @@
       setSource(wallpaper) {
         const source = wallpaper?.source;
         configure({
+          kickturn: source === 'kickturn' ? wallpaper.kickturnMode || 'auto' : null,
           dynamic: source === 'time-of-day',
           custom: source === 'custom' ? wallpaper.image : null,
         });
@@ -88,7 +98,7 @@
       refresh,
       suspend: stop,
       visibilityChanged() { if (isVisible()) refresh(); else stop(); },
-      dispose() { dynamic = false; custom = null; stop(); render(null); },
+      dispose() { kickturn = null; dynamic = false; custom = null; stop(); render(null); },
     };
   }
   function mount(doc, win) {

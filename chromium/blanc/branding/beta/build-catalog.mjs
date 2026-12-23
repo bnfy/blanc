@@ -1,10 +1,9 @@
 // Compile the shipping Mac colorways into the Mac icon catalog Blanc Beta and
 // Blanc 2.0 share.
 //   node build-catalog.mjs
-// The fork's Info.plist names the bundle icon BlancDK (patch 0005), so plain
-// Sunrise, the default in every channel (owner, 2026-12-22), compiles under
-// that name. The catalog goes to branding/release/, and the beta's Dock images
-// (render-dock-icons.mjs) to branding/beta/dock/.
+// The bundle icon takes the name BlancDK (patch 0005). Keep Sunrise as
+// a separate stack for people who chose it in Appearance.
+import sharp from 'sharp';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -18,11 +17,22 @@ const out = path.join(here, '../release');
 const work = await fs.mkdtemp(path.join(os.tmpdir(), 'blanc-icons-'));
 const hash = async file => crypto.createHash('sha256').update(await fs.readFile(file)).digest('hex');
 // Each colorway's compiled name: the default takes BlancDK.
-const STACKS = {'sunrise': 'BlancDK', 'sunrise-dark': 'SunriseDark', 'sunrise-gold': 'SunriseGold', 'sunrise-spectrum': 'SunriseSpectrum', 'sunrise-amber': 'SunriseAmber'};
+const STACKS = {ink: 'BlancDK', 'sunrise': 'Icon', 'sunrise-dark': 'SunriseDark', 'sunrise-gold': 'SunriseGold', 'sunrise-spectrum': 'SunriseSpectrum', 'sunrise-amber': 'SunriseAmber'};
 try {
-  // The shared writer always names plain Sunrise Icon.
-  const packages = (await icons.writeMacIconPackages(work)).map(pkg => path.basename(pkg) === 'Icon.icon' ? path.join(work, 'BlancDK.icon') : pkg);
-  await fs.rename(path.join(work, 'Icon.icon'), path.join(work, 'BlancDK.icon'));
+  const packages = await icons.writeMacIconPackages(work);
+  const ink = path.join(work, 'BlancDK.icon');
+  await fs.mkdir(path.join(ink, 'Assets'), { recursive: true });
+  // Icon Composer supplies the tile and rim. Keep the paint on its own
+  // glass layer so the system can light it and render Clear and Tinted.
+  const svg = await fs.readFile(path.join(here, '../ink.svg'), 'utf8');
+  const mark = svg.replace(/<g id="tile">.*<\/g>/, '');
+  await sharp(Buffer.from(mark)).png().toFile(path.join(ink, 'Assets', 'ink.png'));
+  const document = icons.createIconDocument({
+    background: '#2F271F', darkBackground: '#1D1814',
+    imageName: 'ink.png', layerName: 'Ink', glass: true, specular: true,
+  });
+  await fs.writeFile(path.join(ink, 'icon.json'), JSON.stringify(document, null, 2));
+  packages.push(ink);
   const compiled = path.join(work, 'compiled');
   await fs.mkdir(compiled);
   execFileSync('xcrun', ['actool', ...packages, '--compile', compiled, '--output-partial-info-plist',
@@ -30,8 +40,8 @@ try {
     '--target-device', 'mac', '--minimum-deployment-target', '13.0', '--platform', 'macosx'], { stdio: 'inherit' });
   const manifestFile = path.join(out, 'icon-manifest.json');
   const manifest = await fs.readFile(manifestFile).then(JSON.parse, () => ({}));
-  manifest.note = 'Compiled from this checkout’s Mac Icon Composer packages by branding/beta/build-catalog.mjs, for Blanc Beta and Blanc 2.0. BlancDK is the Sunrise default; Sunrise Gold is SunriseGold.';
-  manifest.colorway = 'sunrise';
+  manifest.note = 'Compiled from this checkout’s Mac Icon Composer packages by branding/beta/build-catalog.mjs, for Blanc Beta and Blanc 2.0. BlancDK is Ink. Icon is the original Sunrise.';
+  manifest.colorway = 'ink';
   manifest.minimumDeploymentTarget = '13.0';
   manifest.iconJson = {};
   manifest.outputs = {};

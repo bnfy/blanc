@@ -10,7 +10,7 @@ const origin = 'https://island.test';
 let browser;
 after(() => browser?.close());
 
-async function open(t, path) {
+async function open(t, path, clockRead = {}) {
   browser ??= await chromium.launch({chromiumSandbox: true, ...(fs.existsSync(chromium.executablePath())
     ? {executablePath: chromium.executablePath()} : {channel: 'chrome'})});
   const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: 'light', reducedMotion: 'reduce'});
@@ -18,11 +18,13 @@ async function open(t, path) {
   page.setDefaultTimeout(5000);
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
+    if (url.origin === origin && url.pathname === '/ui-language.js')
+      return route.fulfill({contentType: 'text/javascript', body: "document.documentElement.dataset.visualTheme='champagne'"});
     const file = new URL(url.pathname.slice(1), assets);
     return url.origin === origin && file.href.startsWith(assets.href) && fs.existsSync(file)
       ? route.fulfill({path: fileURLToPath(file)}) : route.abort();
   });
-  await page.addInitScript(() => {
+  await page.addInitScript(clockRead => {
     Object.defineProperty(navigator, 'platform', {value: 'MacIntel'});
     window.chrome ??= {};
     const tab = {id: '1', url: 'https://example.test/', title: 'Example', bookmarked: false};
@@ -35,7 +37,7 @@ async function open(t, path) {
     window.chrome.send = (kind, [id, method]) => {
       if (kind === 'blancNewTab') {
         const values = {pinsList: {pins: sites.slice(0, 3), max: 12}, bookmarks: [], groupsRead: [],
-          topSites: sites, layoutRead: 'billboard', widgetsRead: {shortcutCount: 12}, clockRead: {},
+          topSites: sites, layoutRead: 'billboard', widgetsRead: {shortcutCount: 12}, clockRead,
           sentItems: [], remoteDevices: []};
         queueMicrotask(() => window.blancNewTabReply(id, true, values[method] ?? null));
         return;
@@ -48,7 +50,7 @@ async function open(t, path) {
     if (['/index.html', '/overlay.html', '/permission.html'].includes(location.pathname))
       window.browserAPI = parent.BlancPrototypeHost.apiForDocument(document);
     window.BlancBrowserApi = {invoke: async () => null};
-  });
+  }, clockRead);
   await page.goto(origin + path);
   return page;
 }
@@ -99,4 +101,137 @@ test('the same marker follows the saved state in both Islands without covering t
   await openHeart.click();
   await panel.locator('#heartBtn:not(.favorited)').waitFor();
   assert.equal((await glyph(openHeart))[1], '50% 0%');
+});
+
+test('Kickturn follows all desktop themes with both skies and leaves the selected theme in place', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  await page.waitForSelector('[data-kickturn] #bbClock .bb-colon');
+  const themes = Object.keys(JSON.parse(fs.readFileSync(new URL('../../tokens/tokens.json', import.meta.url))).visualThemes);
+  for (const mode of ['light', 'dark']) {
+    await page.evaluate(value => window.bowserPages.start.setKickturnMode(value), mode);
+    const phase = mode === 'dark' ? 'kickturn-night' : 'kickturn';
+    await page.waitForSelector('body[data-wallpaper-phase="' + phase + '"]');
+    for (const theme of themes) {
+      const colors = await page.evaluate(id => {
+        const root = document.documentElement;
+        root.dataset.visualTheme = id;
+        window.dispatchEvent(new Event('blanc-surface-changed'));
+        const style = selector => getComputedStyle(document.querySelector(selector));
+        const token = key => {
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--' + key + ')';
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        };
+        return {theme: root.dataset.visualTheme, mode: root.dataset.theme,
+          ink: token('ink'), paper: token('paper'), accent: token('accent'), surface: token('surface'),
+          clock: style('#bbClock').color, paint: style('.bb-colon').backgroundColor,
+          tile: style('.bb-fav').backgroundColor, extras: style('#startExtras').backgroundColor,
+          button: style('#kickturnSwap').color, date: style('#startDate').color};
+      }, theme);
+      assert.equal(colors.theme, theme);
+      assert.equal(colors.mode, mode);
+      assert.equal(colors.clock, colors.ink);
+      assert.equal(colors.button, colors.ink);
+      assert.equal(colors.date, colors.ink);
+      if (theme !== 'champagne') {
+        assert.equal(colors.paint, colors.accent);
+        assert.equal(colors.extras, colors.paper);
+        assert.equal(colors.tile, colors.surface);
+      } else assert.equal(colors.paint, mode === 'light' ? 'rgb(240, 74, 10)' : 'rgb(255, 100, 31)');
+    }
+  }
+});
+
+test('Kickturn controls survive reload, switch back to Sunrise and keep the original shortcuts', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  await page.waitForSelector('[data-kickturn] .bb-fav');
+  await page.clock.setFixedTime(new Date(2027, 0, 28, 21, 42));
+  await page.reload();
+  await page.waitForSelector('body[data-wallpaper-phase="kickturn-night"]');
+  assert.equal(await page.locator('#bbClock').evaluate(el => getComputedStyle(el).fontWeight), '870');
+  await page.click('#kickturnSwap');
+  await page.waitForSelector('body[data-wallpaper-phase="kickturn"]');
+  await page.click('#customizeButton');
+  for (const key of ['shortcuts', 'strokes', 'hour24']) {
+    const button = page.locator('[data-kickturn-option="' + key + '"]');
+    if (key !== 'hour24' || await button.getAttribute('aria-pressed') === 'false') await button.click();
+  }
+  await page.reload();
+  await page.waitForSelector('body[data-wallpaper-phase="kickturn"][data-hide-strokes][data-hide-shortcuts]');
+  assert.equal(await page.locator('#bbClock').textContent(), '21:42');
+  assert.equal(await page.locator('#bbFavorites').isVisible(), false);
+  await page.click('#customizeButton');
+  await page.click('#sunriseWallpaperPick');
+  await page.reload();
+  await page.waitForSelector('.start-brand #startDate');
+  assert.equal(await page.locator('#kickturnSwap').isVisible(), false);
+  await page.waitForSelector('.bb-fav');
+  assert.equal(await page.locator('.bb-fav').count(), 12);
+  await page.click('#customizeButton');
+  await page.click('#kickturnWallpaperPick');
+  await page.waitForSelector('body[data-wallpaper-phase="kickturn"][data-hide-strokes]');
+});
+
+test('Extras keeps both real destinations and dismisses by keyboard and outside click', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  const toggle = page.locator('#extrasToggle');
+  for (const [id, name] of [['paintLink', 'canvas'], ['mahjongLink', 'mahjong']]) {
+    const link = page.locator('#startExtras #' + id);
+    assert.ok(await link.isVisible());
+    assert.equal(await link.getAttribute('href'), 'blanc://' + name + '/');
+    assert.equal(await link.getAttribute('target'), '_blank');
+  }
+  assert.equal(await page.locator('#startExtras #blancmailPromoPill').count(), 0);
+  await toggle.click();
+  await page.waitForSelector('#paintLink .extra-detail');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'paintLink');
+  await page.keyboard.press('Escape');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'extrasToggle');
+  await toggle.click();
+  await page.mouse.click(5, 5);
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+});
+
+test('a saved Mac Glass clock still sends unmodified localized text and weight after a wallpaper swap', async t => {
+  const page = await open(t, '/pages/newtab.html', {newtabClockStyle: 'glass', newtabClockWeight: 625});
+  await page.waitForSelector('#bbClock[data-style="glass"]');
+  await page.evaluate(() => {
+    window.blancNativeClock = {render: data => { window.lastGlass = data; return !!data; }};
+    window.dispatchEvent(new Event('resize'));
+  });
+  await page.waitForFunction(() => window.lastGlass?.weight === 625);
+  const phase = await page.locator('body').getAttribute('data-wallpaper-phase');
+  await page.evaluate(() => { window.lastGlass = null; });
+  await page.click('#kickturnSwap');
+  await page.waitForFunction(previous => document.body.dataset.wallpaperPhase !== previous, phase);
+  await page.waitForFunction(() => window.lastGlass?.text === document.getElementById('bbClock').textContent);
+  assert.equal(await page.locator('#bbClock').evaluate(el => getComputedStyle(el, '::after').content), 'none');
+  assert.equal(await page.evaluate(() => window.lastGlass.weight), 625);
+});
+
+test('Kickturn changes at 19:00 and 05:00, then leaves the private Start Page alone', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  const phase = name => page.waitForSelector('body[data-wallpaper-phase="' + name + '"]');
+  const showAt = async (day, hour, minute) => {
+    await page.clock.setFixedTime(new Date(2027, 0, day, hour, minute));
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  };
+  await showAt(28, 18, 59);
+  await phase('kickturn');
+  await showAt(28, 19, 0);
+  await phase('kickturn-night');
+  await showAt(29, 5, 0);
+  await phase('kickturn');
+  await page.click('#kickturnSwap');
+  await phase('kickturn-night');
+  await page.goto(origin + '/pages/newtab.html?private=1');
+  await page.waitForSelector('html[data-theme="private"] #bbClock');
+  assert.equal(await page.locator('[data-kickturn]').count(), 0);
+  assert.equal(await page.locator('#kickturnWallpaperPick').isVisible(), false);
+  assert.equal(await page.locator('#blancmailPromoPill').isVisible(), false);
 });

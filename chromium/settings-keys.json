@@ -424,7 +424,8 @@
   },
   {
    "key": "appIcon",
-   "kind": "blanc-pref",
+   "kind": "divergence",
+   "decision": "Blanc 2 opens with Ink. Explicit Sunrise choices still import by name.",
    "row": "F17",
    "slice": "S2",
    "pref": "blanc.app_icon",

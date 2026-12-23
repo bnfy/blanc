@@ -1,15 +1,17 @@
 {
   "note": "Blanc Beta’s Dock images, rendered by render-dock-icons.mjs from the packages branding/release/icon-manifest.json pins. The bundle icon and catalog are branding/release’s.",
   "dock": {
-    "Icon-light.png": "eb914099c3230ddd5193f3608a170eb8d53ea81501fed9f28f8e344be1ef1bd4",
+    "Ink-light.png": "28fbc8783bb236b11f1d54ffb6023f7482370f11f8d93af58fd29871554aeeff",
+    "Ink-dark.png": "2b99ebf67aff0579de793dd22c2a09a7df04a647162911cc8257e26860bec33d",
+    "Icon-light.png": "a25aaaf6cb2cf7d0437be31195fe9a454f760edabf8092b7d8c0c22cd38922ba",
     "Icon-dark.png": "5a9e61da2a031a02095722c1e10d3ac9c9a0a29a493af06782ff68eb178be691",
     "SunriseDark-light.png": "c2bf9ff9051b472878e38c6bfc7cf317793b8c60f082204c6100cd7a6e08d744",
     "SunriseDark-dark.png": "b33da07b2bd66120cd7c447f6e86a3105c90d5d7a5beb906628ad6a0b57dab81",
-    "SunriseGold-light.png": "3e947946e8deb768d294aac32b02e6f53d3b4d00a2e36bafff3b4511c0bec994",
-    "SunriseGold-dark.png": "b7e7eb5308b907bd7a7c637e7b8e61f5d74454600dac36096a4878147f7453bf",
-    "SunriseSpectrum-light.png": "9ec910300dad5605dc292c897869a48e24b2a041663d9ba2af0ff3aebc2e06ce",
-    "SunriseSpectrum-dark.png": "12663a00f6e12a18a82c6e4f2e3f5d8cc26a89be497eca659e58c6be3eddd307",
-    "SunriseAmber-light.png": "7a69bebe79f6830873515161cd11c425502ff6efe0dae76a28a2de608d6d41ea",
-    "SunriseAmber-dark.png": "f3b59622cb05783b82168cf7d0dc62fc3814cae38ce411be1a0c5f1c8c24827b"
+    "SunriseGold-light.png": "e105d8f2bf24d283ef292b99c7b6d6f42440ceca6442763b5dec11cb6fc88c73",
+    "SunriseGold-dark.png": "9c30e0e5b8620b0ef7c43232619bc050fd69ea1af8eec3975464fd7c89d5a737",
+    "SunriseSpectrum-light.png": "0416e48d473d2020ef14b96fe7700da33ea9fa4ae53c447cd1a68a9dd88e04a6",
+    "SunriseSpectrum-dark.png": "1e0c085340f53a060982afc8d76ccd461024335f6c8205c25ca1eddb0015920d",
+    "SunriseAmber-light.png": "b99872a010c6880114a04ba96093f542176340f0d0bad592d7bcb1889724d871",
+    "SunriseAmber-dark.png": "c986664ba76560fcf649f73f6197c6b625a7a946fe4dcd3e14eff50706e2d1d4"
   }
 }

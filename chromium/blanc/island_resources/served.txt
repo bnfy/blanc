@@ -49,6 +49,7 @@ pages/close.svg
 pages/downloads-row-model.js
 pages/downloads.html
 pages/downloads.js
+pages/extras-brush.svg
 pages/favorites-adapter.js
 pages/favorites-manager-model.js
 pages/favorites-manager.js
@@ -56,6 +57,7 @@ pages/history-groups.js
 pages/history.html
 pages/history.js
 pages/i18n.js
+pages/icon-ink.png
 pages/icon-sunrise-amber-dark.png
 pages/icon-sunrise-amber.png
 pages/icon-sunrise-dark.png
@@ -66,6 +68,7 @@ pages/icon-sunrise-spectrum.png
 pages/icon-sunrise.png
 pages/installed-theme.js
 pages/jetbrains-mono-latin.woff2
+pages/kickturn-sun.svg
 pages/mahjong-combo-glint.png
 pages/mahjong-combo-particles.png
 pages/mahjong-dragon-green-seal.png
@@ -197,6 +200,8 @@ pages/shortcuts.js
 pages/space-identity.js
 pages/start-page-day.jpg
 pages/start-page-dusk.jpg
+pages/start-page-kickturn-night.png
+pages/start-page-kickturn.png
 pages/start-page-night.jpg
 pages/start-page-paint.js
 pages/start-page-sunrise.jpg

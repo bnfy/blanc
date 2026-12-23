@@ -892,7 +892,7 @@ void FollowDevicePageZoom(Profile* profile) {
 void NormalizeAppIcon(Profile* profile) {
   auto* prefs = profile->GetOriginalProfile()->GetPrefs();
   const auto& icon = prefs->GetString(kAppIconPref);
-  if (icon != "sunrise" && icon != "sunrise-dark" && icon != "sunrise-gold" &&
+  if (icon != "ink" && icon != "sunrise" && icon != "sunrise-dark" && icon != "sunrise-gold" &&
       icon != "sunrise-spectrum" && icon != "sunrise-amber") {
     prefs->ClearPref(kAppIconPref); prefs->CommitPendingWrite();
   }
@@ -12409,7 +12409,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const std::string& icon = args[0].GetString();
       const bool dark = args[1].GetBool();
 #if BUILDFLAG(BLANC_MAC_PACKAGED)
-      const char* stack = icon == "sunrise" ? "Icon"
+      const char* stack = icon == "ink" ? "Ink"
+          : icon == "sunrise" ? "Icon"
           : icon == "sunrise-dark" ? "SunriseDark"
           : icon == "sunrise-gold" ? "SunriseGold"
           : icon == "sunrise-spectrum" ? "SunriseSpectrum"
@@ -12421,7 +12422,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       }
 #endif
       std::string file;
-      if (icon == "sunrise") file = dark ? "pages/icon-sunrise-dark.png" : "pages/icon-sunrise.png";
+      if (icon == "ink") file = "pages/icon-ink.png";
+      else if (icon == "sunrise") file = dark ? "pages/icon-sunrise-dark.png" : "pages/icon-sunrise.png";
       else if (icon == "sunrise-dark") file = "pages/icon-sunrise-dark.png";
       else if (icon == "sunrise-gold") file = dark ? "pages/icon-sunrise-gold-dark.png" : "pages/icon-sunrise-gold.png";
       else if (icon == "sunrise-spectrum") file = dark ? "pages/icon-sunrise-spectrum-dark.png" : "pages/icon-sunrise-spectrum.png";

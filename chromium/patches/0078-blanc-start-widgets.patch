@@ -8,7 +8,7 @@ index 73c6354..be1d72a 100644
    registry->RegisterBooleanPref("blanc.start.launch_sunrise", false);
 +  // The Start Page's Blancmail card (F35-20): open, or minimized to its
 +  // pill; it can't be closed. Device-local, as shipping's.
-+  registry->RegisterBooleanPref("blanc.start.blancmail_promo_minimized", false);
++  registry->RegisterBooleanPref("blanc.start.blancmail_promo_minimized", true);
 +  // The Start Page's optional widgets (V24, fork only): Billboard is the one
 +  // layout, and Favorites, Other devices, the week's chart and more
 +  // shortcuts are switched on here. Empty until first read, when the
