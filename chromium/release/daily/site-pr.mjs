@@ -37,7 +37,7 @@ const STANDING_EVIDENCE = {
 // A limitation kept after its waiver was retired: its gate passes, and the
 // thing is still not in the beta.
 const PASSED_EVIDENCE = {
-  'no-drm-handoff': "Listed under 'Not in this beta yet'. The beta ships without Widevine (enable_widevine = false), so protected video does not play. The no-drm-handoff gate passes: a site that asks for protected video gets a notice offering to open it in the released Blanc (the release's acceptance.json; waiver retired by the owner, 2026-11-17).",
+  'no-drm-handoff': "Listed under 'Not in this beta yet'. The beta ships without Widevine (enable_widevine = false), so protected video does not play. The no-drm-handoff gate passes: a site that asks for protected video gets a notice offering to install Blanc Player, a separate app, and open the page there (the release's acceptance.json; waiver retired by the owner, 2026-11-17).",
 };
 
 const swap = (text, from, to, what) => {

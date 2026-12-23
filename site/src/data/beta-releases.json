@@ -1,5 +1,92 @@
 [
   {
+    "tag": "chromium-beta-linux-161.0.8219.976",
+    "product": "beta",
+    "platform": "linux",
+    "version": "161.0.8219.976",
+    "name": "Blanc Beta 161.0.8219.976 for Linux",
+    "publishedAt": "2026-12-23T13:56:51.000Z",
+    "humanDate": "December 23, 2026",
+    "machineDate": "2026-12-23",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-161.0.8219.976",
+    "anchor": "beta-linux-161-0-8219-976",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Mouse gestures are easier to set up."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → Appearance now shows each stroke and what it does. Choose Edit gestures to change them, or to add one by drawing it or using the arrow keys. They're still off by default."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Appearance settings are in a better order."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Zoom and font size come right after the theme, and the Island's settings are together."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.28",
     "product": "beta",
     "platform": "mac",

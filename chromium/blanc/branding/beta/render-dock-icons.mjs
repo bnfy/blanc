@@ -2,7 +2,7 @@
 // Copyright 2026 Bananify Creative. MIT; see LICENSE.
 //
 // Blanc Beta's Dock images: Icon Composer's own Light and Dark renders of
-// every colorway, Sunrise Gold (the bundle icon) included, at shipping's flat Dock geometry
+// every colorway, Sunrise (the bundle icon) included, at shipping's flat Dock geometry
 // (an 824 px tile inset 100 px into a 1024 canvas, as src/renderer/pages'
 // icon-*.png draw it).
 //
@@ -11,15 +11,15 @@
 // Shipping never hands the Dock a stack either: Electron's
 // createFromNamedImage treats names without an NS prefix as SF Symbols, finds
 // none, and shipping falls back to a Light or Dark image, reapplied when the
-// appearance changes. Sunrise Gold gets images too: the Dock's bundle icon for
+// appearance changes. Sunrise gets images too: the Dock's bundle icon for
 // an app updated in place can stay the old version's (beta.5 on the owner's
 // Mac kept beta.4's dark icon at /Applications through relaunches, an icon
 // service restart and a rebuilt Dock cache), so the Dock is handed the
 // bundle icon only for the Clear and Tinted styles, which macOS must tint.
 //
 // Usage (a Mac with Icon Composer): node render-dock-icons.mjs <dir holding
-// the .icon packages compiled into Assets.car> — the inputs pinned by
-// icon-manifest.json's iconJson.
+// the .icon packages compiled into branding/release/Assets.car> — the inputs
+// pinned by that folder's icon-manifest.json.
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -31,8 +31,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const sharp = createRequire(path.join(here, '../../../../package.json'))('sharp');
 const ICTOOL = '/Applications/Icon Composer.app/Contents/Executables/ictool';
-// The colorways the Dock shows as images; BlancDK is Sunrise Gold, the bundle icon.
-const DOCK_STACKS = ['Icon', 'SunriseDark', 'BlancDK', 'SunriseSpectrum', 'SunriseAmber'];
+// Each Dock image's package; plain Sunrise compiles as BlancDK, the bundle icon.
+const DOCK_STACKS = {Icon: 'BlancDK', SunriseDark: 'SunriseDark', SunriseGold: 'SunriseGold', SunriseSpectrum: 'SunriseSpectrum', SunriseAmber: 'SunriseAmber'};
 const CANVAS = 1024, TILE = 824;
 
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
@@ -42,15 +42,16 @@ async function main() {
   if (!source || !fs.existsSync(ICTOOL)) throw new Error('usage: render-dock-icons.mjs <icon packages dir> (needs Icon Composer)');
   const manifestPath = path.join(here, 'icon-manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const { iconJson } = JSON.parse(fs.readFileSync(path.join(here, '../release/icon-manifest.json'), 'utf8'));
   const out = path.join(here, 'dock');
   fs.mkdirSync(out, { recursive: true });
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-dock-'));
   const dock = {};
   try {
-    for (const name of DOCK_STACKS) {
-      const pkg = path.join(source, `${name}.icon`);
-      if (sha256(fs.readFileSync(path.join(pkg, 'icon.json'))) !== manifest.iconJson[name])
-        throw new Error(`${name}.icon is not the package Assets.car was compiled from`);
+    for (const [name, compiled] of Object.entries(DOCK_STACKS)) {
+      const pkg = path.join(source, `${compiled}.icon`);
+      if (sha256(fs.readFileSync(path.join(pkg, 'icon.json'))) !== iconJson[compiled])
+        throw new Error(`${compiled}.icon is not the package Assets.car was compiled from`);
       for (const [appearance, rendition] of [['light', 'Default'], ['dark', 'Dark']]) {
         const raw = path.join(work, `${name}-${rendition}.png`);
         execFileSync(ICTOOL, [pkg, '--export-image', '--output-file', raw, '--platform', 'macOS',

@@ -57,13 +57,22 @@ try{
  assert.equal((await notice()).visible,false,'expected no notice on a page that asks for nothing');
  result.checks.push('a page that asks for nothing shows no notice');
 
+ // Blanc Player is public on the Mac and Windows (1.0.0, December 22, 2026), so
+ // a beta there always shows the Player notice. A Linux beta without Player
+ // keeps the released-Blanc one.
+ const playerBeta=process.platform!=='linux';
  // 2. A page asking for protected playback: the notice, under the Island.
  const protectedTab=await open(f.base+'/protected');
  let n=await shown('on a page asking for protected playback');
- assert.equal(n.title,text('protectedMedia.title'));assert.equal(n.body,text('protectedMedia.body'));
- assert.deepEqual(n.buttons,[text('sharedSpaces.notNow'),text('protectedMedia.open')]);
- assert.equal(n.title,"Blanc Beta can't play this video yet");assert.equal(n.body,'Protected video works in the released Blanc app.');
- assert.deepEqual(n.buttons,['Not now','Open in released Blanc']);
+ if(playerBeta){
+  assert.equal(n.title,"Blanc can't play this video");assert.equal(n.body,'Protected video plays in Blanc Player, a small companion app.');
+  assert.deepEqual(n.buttons,['Not now','Get Blanc Player']);
+ }else{
+  assert.equal(n.title,text('protectedMedia.title'));assert.equal(n.body,text('protectedMedia.body'));
+  assert.deepEqual(n.buttons,[text('sharedSpaces.notNow'),text('protectedMedia.open')]);
+  assert.equal(n.title,"Blanc Beta can't play this video yet");assert.equal(n.body,'Protected video works in the released Blanc app.');
+  assert.deepEqual(n.buttons,['Not now','Open in released Blanc']);
+ }
  assert.ok(n.belowIsland,'expected the notice below the Island');assert.ok(n.centered,'expected it centered');
  assert.equal(n.focused,false,'expected the notice not to take focus');
  result.checks.push('a page asking for protected playback shows the notice under the Island, in the owner\'s words, without taking focus');
@@ -89,6 +98,7 @@ try{
  await w.call('navigateTab',second,other+'/plain');await hidden('after leaving the site\'s protected page');
  result.checks.push('another site gets its own notice, and it goes when the tab leaves that page');
 
+ if(!playerBeta){
  // 7. Open in Blanc hands the page's address to the Electron app.
  await w.native('resetProtectedMedia');const before=await urls();
  await w.call('navigateTab',second,other+'/protected?watch=1');await shown('before Open in Blanc');
@@ -105,6 +115,15 @@ try{
  await w.waitForState(s=>s.tabs.some(t=>/blanc\.day\/download/.test(t.url)||/blanc\.day\/download/.test(t.loadedUrl||'')));
  assert.deepEqual(await w.native('protectedMediaHandoffs'),[{url:other+'/protected?watch=2',handedOff:false,target:'blanc'}]);
  result.checks.push('with the released app absent the button reads Get released Blanc and opens its download page');
+ }else{
+ // 7b. A beta offers Player even where released Blanc is installed, never both.
+ await w.native('resetProtectedMedia');await w.native('setProtectedMediaPlayerInstalled',[true]);
+ await w.call('navigateTab',second,other+'/protected?watch=1');n=await shown('in a beta with Player installed');
+ assert.deepEqual(n.buttons,['Not now','Always for localhost','Open in Blanc Player']);
+ await press('protectedOpen');await hidden('after Open in Blanc Player in a beta');
+ assert.deepEqual(await w.native('protectedMediaHandoffs'),[{url:other+'/protected?watch=1',handedOff:true,target:'player'}]);
+ result.checks.push('a beta offers Blanc Player, not released Blanc, and Open hands it the page');
+ }
  // ---- Blanc 2.0: the Player notice (design 2026-11-30-protected-video-player-handoff).
  await w.native('setProtectedMediaChannel',['release']);await w.native('setProtectedMediaPlayerInstalled',[true]);
  const playerButtons=['Not now','Always for localhost','Open in Blanc Player'];
