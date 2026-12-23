@@ -15,6 +15,9 @@ const source = {
 test('hero extraction retains native dimensions, material and actual action SVGs', async () => {
   const {nativeIslandArt} = await load('site/src/lib/native-island-art.mjs');
   const art = nativeIslandArt(source);
+  // An unclosed tag would put whatever follows the pill inside its row, so placing
+  // the shield popover would move the chip it is lined up with.
+  assert.equal(art.html.match(/<div\b/g).length, art.html.match(/<\/div>/g).length, 'the copied Island markup closes every div');
   for (const token of ['island-resting-height', 'island-resting-radius', 'pill-zoom', 'shadow-island-resting']) {
     const declaration = source.styles.match(new RegExp(`--${token}:[^;]+;`))[0];
     assert.ok(art.css.includes(declaration), token);

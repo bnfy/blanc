@@ -152,10 +152,11 @@ test('the Sigstore manifest is signed with the pinned identity through Safari', 
 });
 
 test('the release notes and runbook exist for the first release', () => {
-  const notes = fs.readFileSync(path.join(root, 'docs/press/release-notes/player-v1.56.0.md'), 'utf8');
-  assert.match(notes, /^# Blanc Player 1\.56\.0/);
-  assert.match(notes, /player-v1\.56\.0/);
-  assert.match(notes, /Blanc-Player-1\.56\.0-arm64\.dmg/);
+  const notes = fs.readFileSync(path.join(root, 'docs/press/release-notes/player-v1.56.1.md'), 'utf8');
+  assert.match(notes, /^# Blanc Player 1\.56\.1/);
+  assert.match(notes, /player-v1\.56\.1/);
+  assert.match(notes, /Blanc-Player-1\.56\.1-arm64\.dmg/);
+  assert.doesNotMatch(notes, /AppImage|\.deb|\.rpm/, 'no Linux files in a Mac and Windows release');
   const runbook = fs.readFileSync(path.join(root, 'docs/blanc-player-release.md'), 'utf8');
   assert.ok(runbook.includes('BLANC_PLAYER_SOURCE_TAG="v$VERSION"'));
   assert.match(runbook, /BLANC_PLAYER_REPOSITORY_CHECKOUT/);
@@ -179,6 +180,11 @@ test('the install file needs a committed key and both downloads before tagging',
     'git cat-file -e "$SOURCE_SHA:build/player-linux/after-install.tpl"', '$HAS_WINDOWS ||']) {
     assert.ok(at(check) < at('op signin'));
   }
+});
+
+test('a source release may lack the install key, but never carry another one', () => {
+  // Only release tooling reads the key; v1.56.1, the first source, has none.
+  assert.match(script, /if git cat-file -e "\$SOURCE_SHA:build\/player-install-key\.pub" 2>\/dev\/null; then\n  git show "\$SOURCE_SHA:build\/player-install-key\.pub" \| cmp - build\/player-install-key\.pub \|\| \{/);
 });
 
 test('the repository signs the attested RPM before checksums and only the verified draft feeds the install file', () => {

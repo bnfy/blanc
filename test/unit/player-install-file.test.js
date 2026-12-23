@@ -100,5 +100,7 @@ test('the one-time command protects the private key and refuses replacement', ()
   assert.match(source, /-e "\$public"/);
   assert.match(source, /CONCEALED/);
   assert.match(source, /op item create .*--template/);
+  // op refuses a category given both in the template and as a flag.
+  assert.doesNotMatch(source, /op item create .*--category/);
   assert.doesNotMatch(source, /echo "\$PRIVATE|cat .*private/i);
 });

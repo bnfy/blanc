@@ -1,6 +1,6 @@
 {
-  "upstream": "31a9f51e3f01cbe6cf335dc5a9ddda8d45ad300e",
-  "version": "159.0.8154.80",
+  "upstream": "320e043c27115e490236803d38a3bac84239eff5",
+  "version": "159.0.8154.112",
   "files": {
     "BUILD.gn": "50280b56a4dcca29bee03f636c961d39aa397fca04428e4074cd832838920464",
     "base/version_info/version_info.cc": "bd67a7af2ccfd8a96eea631d143c743fa8ef9fa61e0441617242b03c4749cdf5",
@@ -32,11 +32,11 @@
     "chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java": "dce012586f0dbe748ba9efe0ff682d9ab08683f89e0e4958c328755bb42d9233",
     "chrome/android/java/src/org/chromium/chrome/browser/tasks/ReturnToChromeUtil.java": "daab5c2b5fecb3f851c2ad0e64422c26735749dda0624c2d8ab18c52ce47ae25",
     "chrome/android/javatests/src/org/chromium/chrome/browser/AutofillOptionsLauncherTest.java": "dcd9a79c5ce42b352f62f7407c90f06ad4effcee8ac42f0207c252eccea2703b",
-    "chrome/browser/BUILD.gn": "f2012686b24132527e7264c291b6ff020d44e9a72211d26a84af6bfed2daba90",
+    "chrome/browser/BUILD.gn": "ef7cfc050ff9b9a2a1e2442d52fac067f5f5e724e8410dd5c82970cd4f510c94",
     "chrome/browser/autofill/android/java/src/org/chromium/chrome/browser/autofill/AutofillClientProviderUtils.java": "d529bafece94a1ee9cebf8cdffb6390ecc71193f072e19c14ed2bd76bdc54dce",
     "chrome/browser/autofill/android/java/src/org/chromium/chrome/browser/autofill/settings/options/AutofillOptionsMediator.java": "6e25e6821d3e91fba1a7d1d263e4b254f61f3f5cd78ec1fe797c43e6878936e4",
     "chrome/browser/bluetooth/android/java/src/org/chromium/chrome/browser/bluetooth/BluetoothNotificationManager.java": "1c56f2a6b3295147cee1717f7ba72bdafd3ab809c20dd2cbce8d638a50cc3b8b",
-    "chrome/browser/chrome_content_browser_client.cc": "dc9295de461dcb735ca2af9eaf571a958bf7a673af7f34c74df92f6318bb134f",
+    "chrome/browser/chrome_content_browser_client.cc": "1c687c30ace1b495f6aa103d2693c1e73e50829ddd61fc0ba59aa66495ef912a",
     "chrome/browser/chrome_content_browser_client_receiver_bindings.cc": "a714b1d6ea7589bf5f5a237ee917d6c9697d1da356165a6cfa0534f6db356b0e",
     "chrome/browser/flags/android/chrome_feature_list.cc": "486c9f86f5f7f938ca0951357ae150e8374e14fe7d3ec9473d8b0dbc3dd57814",
     "chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java": "5e6c1aa7c49bd64a48c0e7f135a7b15cdb5de042e8f69c7d30f98571bb3158d1",
@@ -70,7 +70,7 @@
     "components/ssl_errors_strings.grdp": "5549443f6f67c88ccc27acb71e0735db0655789376e4eadf40f12b91132a1bbe",
     "content/browser/loader/url_loader_factory_utils.cc": "820b1720472073d6ceb9351932bf0a1bf536b0fbeec036a391907a091f9d40bf",
     "content/browser/loader/url_loader_factory_utils.h": "f4c778e83c328b694e484d4f2e72d18403aa5ca441bcdf6a2f1f9782bcd3229b",
-    "content/browser/renderer_host/render_frame_host_impl.cc": "e919b4a204f236c58132850173ca4336c265c6f50db0b9eb8ebb63c57fada77a",
+    "content/browser/renderer_host/render_frame_host_impl.cc": "c392157e7dd6a0228bb906854d37e27037d90754d30ffe54f4f44d366be5a91b",
     "content/browser/websockets/websocket_connector_impl.cc": "c0835e70e30ca2698c20a32e7197c05013dd58afaab68197d56ba58b6c6d0b74",
     "content/public/browser/BUILD.gn": "d657518409cf48f6945717130c00343052b1b90760530dbfa9638339babcabfd"
   }

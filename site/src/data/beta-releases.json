@@ -1,5 +1,179 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.28",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.28",
+    "name": "Blanc Beta 2.0.0-beta.28",
+    "publishedAt": "2026-12-23T01:11:37.000Z",
+    "humanDate": "December 22, 2026",
+    "machineDate": "2026-12-22",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.28",
+    "anchor": "beta-mac-2-0-0-beta-28",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Island stays together when the window changes size."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Double-clicking the top of the window to maximize it no longer slides the Island’s glass down the page or flashes blue. The icons also stay with the glass when you drag a window’s edge."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Importing from the regular Blanc now brings your website sign-ins and keeps Sync on."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The notes for beta.26 said your sign-ins came across, but they never did, and Sync was left off. Now both come with you. macOS may ask to let Blanc Beta use \"Blanc Safe Storage\" in your keychain. Enter your Mac password and choose Allow."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Already imported with beta.26 or beta.27?"
+                  },
+                  {
+                    "type": "text",
+                    "value": " Quit the regular Blanc, then go to Settings → About and choose Import again. It adds your sign-ins for websites you haven't used in Blanc Beta yet. It won't turn Sync back on, so sign in to Sync again in Settings."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-linux-161.0.8219.973",
+    "product": "beta",
+    "platform": "linux",
+    "version": "161.0.8219.973",
+    "name": "Blanc Beta 161.0.8219.973 for Linux",
+    "publishedAt": "2026-12-21T23:27:58.000Z",
+    "humanDate": "December 21, 2026",
+    "machineDate": "2026-12-21",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-161.0.8219.973",
+    "anchor": "beta-linux-161-0-8219-973",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "You can keep the closed Island still."
+                  },
+                  {
+                    "type": "text",
+                    "value": " It grows a little as the mouse comes near. To turn that off, go to Settings → Appearance → Grow the Island as the pointer approaches. It's on by default."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.27",
     "product": "beta",
     "platform": "mac",

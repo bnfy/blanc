@@ -6,7 +6,7 @@
 // so the page builds only when site/src/data/blanc-player.json names a
 // published release (or with BLANC_SITE_PLAYER_PREVIEW=1), stays noindex and
 // out of the sitemap, and nothing else on the site links to it. Every sentence
-// on it is in docs/website-blanc-player-1.56.0-claims.json.
+// on it is in docs/website-blanc-player-1.56.1-claims.json.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -18,7 +18,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const PAGE = 'site/src/pages/[player].astro';
 const page = read(PAGE);
 const data = JSON.parse(read('site/src/data/blanc-player.json'));
-const ledger = JSON.parse(read('docs/website-blanc-player-1.56.0-claims.json'));
+const ledger = JSON.parse(read('docs/website-blanc-player-1.56.1-claims.json'));
 
 function siteFiles(dir) {
   return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
@@ -57,12 +57,10 @@ test('a release can only be named once its claims are verified and approved', ()
 
 test('download links point only at bnfy/blanc-player release files with Player names', () => {
   const release = data.release ?? data.preview;
-  assert.deepEqual(release.downloads.map((entry) => entry.platform), ['mac', 'windows', 'linux-deb', 'linux-rpm']);
+  assert.deepEqual(release.downloads.map((entry) => entry.platform), ['mac', 'windows']);
   const names = {
     mac: `Blanc-Player-${release.version}-arm64.dmg`,
     windows: `Blanc-Player-Setup-${release.version}.exe`,
-    'linux-deb': `blanc-player_${release.version}_amd64.deb`,
-    'linux-rpm': `blanc-player-${release.version}.x86_64.rpm`,
   };
   for (const entry of release.downloads) {
     assert.equal(entry.name, names[entry.platform]);
@@ -79,7 +77,7 @@ test('every sentence on the page is in the claims ledger', () => {
     .replace(/<[^>]+>/g, '\n')
     .split('\n').map((line) => line.trim()).filter((line) => line && line !== ')}' && line !== ')');
   const wording = ledger.claims.map((claim) => claim.exactWording);
-  const headings = new Set(['Blanc Player', 'Why Blanc sent you here', 'Download Blanc Player', 'Mac', 'Windows', 'Linux .deb', 'Linux .rpm',
+  const headings = new Set(['Blanc Player', 'Why Blanc sent you here', 'Download Blanc Player', 'Mac', 'Windows',
     'What Blanc Player does', 'Updates and verification', 'its release page']);
   for (const line of text) {
     if (headings.has(line)) continue;
@@ -98,7 +96,7 @@ test('the handoff sentences show only when the handoff is on', () => {
     assert.match(page.slice(Math.max(0, at - 300), at), /\{handoff && /, `${claim.id} sits inside a handoff block`);
   }
   const body = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
-  assert.doesNotMatch(body.replace(/\{handoff && \([\s\S]*?\n    \)\}/, ''), /protected video\. When a site needs it/);
+  assert.doesNotMatch(body.replace(/\{handoff && \([\s\S]*?\n    \)\}/, ''), /Blanc Beta offers to open/);
 });
 
 test('nothing else on the site links to the page or names Blanc Player', () => {
@@ -111,22 +109,11 @@ test('nothing else on the site links to the page or names Blanc Player', () => {
   assert.ok(!fs.existsSync(path.join(root, 'site/public/player.html')));
 });
 
-test('Linux offers both packages and explains system updates with or without the handoff', () => {
-  assert.doesNotMatch(page + JSON.stringify(data) + JSON.stringify(ledger), /AppImage/);
-  for (const kind of ['deb', 'rpm']) {
-    assert.ok(page.includes(`download('linux-${kind}')`));
-    assert.ok(page.includes(`href={${kind}.url}>Linux .${kind}</a>`));
-  }
-  const body = page.replace(/\{handoff && \([\s\S]*?\n    \)\}/, '').replace(/<\/?code>/g, '');
-  for (const sentence of [
-    "x64 .deb or .rpm. Installing it adds Blanc's package repository, which brings Blanc Player's updates.",
-    'With Blanc Beta installed, run sudo apt install blanc-player or sudo dnf install blanc-player.',
-  ]) {
-    assert.ok(body.includes(sentence), sentence);
-    const claim = ledger.claims.find(item => item.exactWording === sentence);
-    assert.equal(claim?.releaseBacked, true);
-    assert.equal(claim.shownOnlyWhen, undefined);
-  }
+test('Linux is not offered until stable Blanc for Linux is out', () => {
+  // Player installed alone gets its updates from stable Blanc's repository, so
+  // scripts/release-player.sh refuses its Linux packages until that exists.
+  assert.doesNotMatch(page + JSON.stringify(data) + JSON.stringify(ledger.claims.map((claim) => claim.exactWording)), /AppImage|\.deb|\.rpm|apt install|dnf install/);
+  assert.ok(page.includes('there’s no Linux version yet.'));
 });
 
 async function checkInstall(release, bytes, signature, publicKeyPem) {

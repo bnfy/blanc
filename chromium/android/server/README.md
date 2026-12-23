@@ -186,7 +186,8 @@ tip and runs that commit's `chromium/android/release/nightly.mjs`, which:
   commit to `~/chromium-android/src`, writes the night's arguments (the tagged
   `release-x64.gn` with the version `0.0.0-nightly`, which no release can use) and regenerates GN,
   then builds `out/AndroidNightlyX64` (the APK and its bundle) through `build.mjs` at `nice 10`, without
-  `--allow-large-build`;
+  `--allow-large-build`, so after a Chromium pin move it fails until that output has been rebuilt once
+  by hand (`docs/android/rebase.md`, step 5);
 - removes Blanc from emulator-5554 (a night's version code, 1, is below every released beta) and
   runs `chromium/tests/android/release-gate.sh` on the APK and the bundle there, the emulator release
   gates use (the bundle is installed as Google Play's split APKs and must still block);

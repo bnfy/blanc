@@ -78,7 +78,17 @@ function main(argv) {
   const scroll = () => { adb('shell', 'input', 'swipe', String(width / 2), String(height * 0.75), String(width / 2), String(height * 0.3), '300'); sleep(0.8); };
   const find = text => { for (let i = 0; i < 10; i++) { const xml = dump(); if (bounds(xml, text)) return xml; scroll(); } return null; };
   const tapRow = text => { const xml = find(text); if (!xml) return false; tapAt(bounds(xml, text)); return true; };
-  const summary = row => { const xml = find(row); if (!xml) return null; const all = texts(xml); return all[all.indexOf(row) + 1] ?? null; };
+  // A row at the bottom edge can show its title with its value still below the screen: scroll once and read again.
+  const summary = row => {
+    let xml = find(row);
+    for (let i = 0; i < 2 && xml && bounds(xml, row); i++) {
+      const all = texts(xml), value = all[all.indexOf(row) + 1];
+      if (value !== undefined) return value;
+      scroll();
+      xml = dump();
+    }
+    return null;
+  };
   const launch = () => { adb('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1'); sleep(6); };
   const stop = () => { adb('shell', 'input', 'keyevent', 'HOME'); sleep(1.5); adb('shell', 'am', 'force-stop', PACKAGE); };
   const openSettings = () => { adb('shell', 'am', 'start', '-n', SETTINGS); sleep(4); };
@@ -100,7 +110,7 @@ function main(argv) {
     // A fresh install: Welcome over the Start Page.
     fresh();
     launch();
-    let xml = waitFor('Your Blanc, in your pocket.', 15);
+    let xml = waitFor('Sync your devices', 15);
     shot('welcome');
     check('a fresh install shows Welcome', xml ? ['Pair with your Blanc', 'Browse without pairing'].filter(t => !bounds(xml, t)).map(t => `no "${t}"`) : ['no Welcome card']);
 
@@ -162,7 +172,7 @@ function main(argv) {
 
     stop();
     launch();
-    check('a finished card does not come back', bounds(dump(), 'Your Blanc, in your pocket.') ? ['Welcome showed again'] : []);
+    check('a finished card does not come back', bounds(dump(), 'Sync your devices') ? ['Welcome showed again'] : []);
 
     // Settings: the three rows.
     openSettings();
@@ -227,7 +237,7 @@ function main(argv) {
     launch();
     openSettings();
     if (!tapRow('Show the welcome again')) problems.push('no Show the welcome again');
-    else if (!waitFor('Your Blanc, in your pocket.', 10)) problems.push('the card did not come back');
+    else if (!waitFor('Sync your devices', 10)) problems.push('the card did not come back');
     shot('welcome-again');
     adb('shell', 'input', 'keyevent', 'BACK');
     sleep(1.5);
@@ -237,16 +247,16 @@ function main(argv) {
     problems = [];
     fresh();
     launch();
-    if (!waitFor('Your Blanc, in your pocket.', 15)) problems.push('no Welcome');
+    if (!waitFor('Sync your devices', 15)) problems.push('no Welcome');
     adb('shell', 'input', 'keyevent', 'BACK');
     sleep(2);
-    if (bounds(dump(), 'Your Blanc, in your pocket.')) problems.push('Back left the card up');
+    if (bounds(dump(), 'Sync your devices')) problems.push('Back left the card up');
     const saved = prefs();
     if (prefValue(saved, 'blanc.usage_ping') !== null) problems.push('a Measure usage choice was saved');
     if (prefValue(saved, 'blanc.walkthrough_completed_version') !== '1') problems.push('the card was not recorded as seen');
     stop();
     launch();
-    if (bounds(dump(), 'Your Blanc, in your pocket.')) problems.push('Welcome came back');
+    if (bounds(dump(), 'Sync your devices')) problems.push('Welcome came back');
     stop();
     openSettings();
     if (!find('Measure usage')) problems.push('no Measure usage row');

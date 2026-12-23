@@ -42,7 +42,8 @@ export function nativeIslandArt({ styles, document, renderer, extraSelectors = [
   ];
   const css = `${tokens}\n${selectors.map(take).join('\n')}`;
   const start = document.indexOf('<div id="islandPill"');
-  const end = document.indexOf('<header id="glanceHeader"', start);
+  // The Glance card is the pill's next sibling; stop before its opening tag.
+  const end = document.indexOf('<div id="glanceCard"', start);
   if (start < 0 || end < start) throw new Error('Missing native resting Island markup');
   const icon = key => rendererIcon(renderer, key);
   const button = (key, extra = '') => `<button class="pill-btn" ${extra}>${icon(key)}</button>`;
