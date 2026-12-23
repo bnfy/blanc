@@ -3,6 +3,19 @@
 v1.56.1 is the current public release ([notes](v1.56.1.md)). Changes merged
 since then are below as they're recorded.
 
+## Added
+
+- **Export Favorites.** The Favorites page has an **Export Favorites…**
+  button. It saves all your favorites, with their folders and order, as a
+  bookmarks file (HTML) that other browsers can import. Icons aren't
+  included.
+
+## Still open
+
+- **Importing the exported file into Chrome, Safari and Firefox** by hand,
+  and the real save dialog on macOS, Windows and Linux. Tests read the file
+  back with Blanc's own importer.
+
 ## Still open from 1.56.1
 
 - **The download button clearing by itself** (#1994) watched in a packaged

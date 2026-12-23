@@ -6988,6 +6988,26 @@
     "message": "More actions",
     "note": "Favorites page: tooltip of the ⋮ menu button on every row."
   },
+  "favorites.export.button": {
+    "message": "Export Favorites…",
+    "note": "Favorites page: button that saves every favorite as a bookmarks file."
+  },
+  "favorites.export.title": {
+    "message": "Export Favorites",
+    "note": "Title of the save dialog for the exported bookmarks file."
+  },
+  "favorites.export.exported": {
+    "message": "{count, plural, one {Exported # favorite.} other {Exported # favorites.}}",
+    "note": "Favorites page → export: result."
+  },
+  "favorites.export.empty": {
+    "message": "No favorites to export.",
+    "note": "Favorites page → export: result when there are none."
+  },
+  "favorites.export.failed": {
+    "message": "Couldn’t save that file.",
+    "note": "Favorites page → export: error."
+  },
   "favorites.import.menu": {
     "message": "Bring my stuff to Blanc",
     "note": "Favorites page: the one button that opens every way to bring things over from another browser."

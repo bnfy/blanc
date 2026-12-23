@@ -5,6 +5,7 @@ import path from 'node:path';
 import { _electron } from 'playwright';
 import poll from './support/poll.js';
 import testHookCall from './support/test-hook-call.js';
+import bookmarkImport from '../../src/main/bookmark-import.js';
 
 // F63: the Favorites manager on the real Favorites page (a tab since
 // November 18, 2026). Drag and drop is
@@ -14,6 +15,7 @@ import testHookCall from './support/test-hook-call.js';
 // the manager no longer shows. No live website or existing profile is used.
 const { waitForValue } = poll;
 const { callTestHook } = testHookCall;
+const { parseNetscapeBookmarks } = bookmarkImport;
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-favorites-manager-'));
 const userData = path.join(root, 'profile');
 const profile = `${userData}-Dev`;
@@ -297,6 +299,31 @@ try {
   await settle();
   assert.equal((await call('bookmarkRecords')).length, before - 1);
   step('Remove in the menu removes the favorite');
+
+  // Export Favorites… saves every favorite where the person chose. Only the
+  // system's save dialog is replaced; the file is real, and Blanc reads it back.
+  const exported = path.join(root, 'exported.html');
+  const answerSaveDialog = (answer) => app.evaluate(({ dialog }, result) => {
+    dialog.showSaveDialog = async (...args) => { globalThis.__saveDialog = args.at(-1); return result; };
+  }, answer);
+  const exportStatus = () => sheet.evaluate(() => document.getElementById('importStatus').textContent);
+  await answerSaveDialog({ canceled: true, filePath: '' });
+  await sheet.click('#exportBtn');
+  await waitForValue(() => app.evaluate(() => globalThis.__saveDialog?.defaultPath ?? ''), (name) => /Blanc-Favorites-\d{4}-\d\d-\d\d\.html$/.test(name), 'the save dialog');
+  await settle();
+  assert.equal(await exportStatus(), '', 'a cancelled export says nothing');
+  assert.equal(fs.existsSync(exported), false);
+  await answerSaveDialog({ canceled: false, filePath: exported });
+  await sheet.click('#exportBtn');
+  const saved = await call('bookmarkRecords');
+  await waitForValue(exportStatus, (text) => text === `Exported ${saved.length} favorite${saved.length === 1 ? '' : 's'}.`, 'the export result');
+  const byTitle = (list) => list.map(({ title, folder }) => [title, folder ?? null]).sort((x, y) => (x[0] < y[0] ? -1 : 1));
+  assert.deepEqual(byTitle(parseNetscapeBookmarks(fs.readFileSync(exported, 'utf8'))), byTitle(saved));
+  assert.deepEqual(fs.readdirSync(root).filter((name) => name.endsWith('.tmp')), []);
+  await answerSaveDialog({ canceled: false, filePath: path.join(root, 'missing', 'exported.html') });
+  await sheet.click('#exportBtn');
+  await waitForValue(exportStatus, (text) => text === 'Couldn’t save that file.', 'the failed export');
+  step('Export Favorites… saves a file Blanc reads back whole, and says when it could not');
 
   // "Bring my stuff to Blanc" is one dialog. Nothing is read before it opens;
   // opening it looks, and a bookmarks file is always offered.

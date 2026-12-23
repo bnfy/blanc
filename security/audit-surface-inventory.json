@@ -544,7 +544,7 @@
     },
     {
       "file": "src/main/pages.js",
-      "sha256": "377db11b2698055ea95f16f6fa052de55d2f3895b714f6c1504dbf39ae8f0325",
+      "sha256": "80724a7a6cb67584e131d69c0b49628ee1a9bb67df4596ae8ac49a70fe3ab10c",
       "literalChannels": [
         "blanc",
         "pages:app-version",
@@ -564,6 +564,7 @@
         "pages:bookmarks:clear-favicon",
         "pages:bookmarks:create-folder",
         "pages:bookmarks:edit",
+        "pages:bookmarks:export",
         "pages:bookmarks:import",
         "pages:bookmarks:import-browser",
         "pages:bookmarks:list",
@@ -1050,7 +1051,7 @@
     },
     {
       "file": "src/main/tab-preload.js",
-      "sha256": "94d1e0baba672ec46eb05f2e8992156947343bd384ec6e1ba3654d96e2fcb0b6",
+      "sha256": "fddd7aefc07f2346a989b1176af140c341753302de5dc0dee35bd3d5ba5db48f",
       "literalChannels": [
         "page-tint:changed",
         "pages:app-version",
@@ -1071,6 +1072,7 @@
         "pages:bookmarks:clear-favicon",
         "pages:bookmarks:create-folder",
         "pages:bookmarks:edit",
+        "pages:bookmarks:export",
         "pages:bookmarks:import",
         "pages:bookmarks:import-browser",
         "pages:bookmarks:list",

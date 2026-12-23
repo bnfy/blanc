@@ -22,7 +22,7 @@ const CALLS = {
 };
 
 test('the Favorites page says it can draw the tree, and a private tab offers no pins', () => {
-  assert.match(pages, /handleEvent\('pages:bookmarks:capabilities', 'bookmarks', \(event\) => \(hooks\.isPrivateSender\?\.\(event\.sender\)\s*\? \{ editable: true, tree: true, pins: false \}\s*: \{ editable: true, tree: true \}\)\);/);
+  assert.match(pages, /handleEvent\('pages:bookmarks:capabilities', 'bookmarks', \(event\) => \(hooks\.isPrivateSender\?\.\(event\.sender\)\s*\? \{ editable: true, tree: true, export: true, pins: false \}\s*: \{ editable: true, tree: true, export: true \}\)\);/);
   assert.match(read('src/main/main.js'), /isPrivateSender: \(wc\) => startPageSenderIsPrivate\(wc\),/);
 });
 
