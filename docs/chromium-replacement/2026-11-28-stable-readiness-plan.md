@@ -319,7 +319,7 @@ No platform carries a known failure now.
 | --- | --- | --- |
 | Measure the Intel share of active Macs | Claude | Done Nov 29 |
 | Decide: build Intel, or drop Intel at the cutover (Electron stays for Intel Macs, with notice) | Owner | Decided Nov 29: Electron stays. **Changed Dec 23: Intel is dropped once 2.0 is out** |
-| End Intel support at the cutover: the bridge release never offers 2.0 to an Intel Mac, and it carries the in-app notice for Intel Macs that updates are ending, in copy the owner approves | Claude, owner approves the copy | Jan 9 |
+| End Intel support at the cutover: the bridge release never offers 2.0 to an Intel Mac, and it carries the in-app notice for Intel Macs that updates are ending (copy approved Dec 23, below) | Claude | Jan 9 |
 | Prove it on an Intel build of the bridge: the notice shows, and the updater offers nothing once 2.0 is the latest release | Claude | Jan 15 |
 | When 2.0 is public, take the Intel download and the Intel claims for Blanc off blanc.day and the README; the last Intel version stays on GitHub | Claude, owner approves the copy | With 2.0 |
 
@@ -351,6 +351,20 @@ releases after the cutover are Blanc Player's alone.
 - **What Intel users are told:** that updates are ending, and to move to a
   browser that still gets them. Their Blanc keeps working without security
   fixes, and neither Blanc 2.0 nor Blanc Player runs on an Intel Mac.
+- **The notice (wording approved by the owner December 23, 2026),** on Intel
+  Macs only, once after the update, with a permanent line in Settings → About:
+
+  > **Blanc is ending support for Intel Macs**
+  >
+  > This is the last version of Blanc for Intel Macs. It will keep working,
+  > but it won't get any more updates, including security fixes. We recommend
+  > moving to a browser that still supports your Mac.
+  >
+  > **OK**
+
+  A later Intel security release shows it again. The owner approved a line and
+  button for exporting Favorites only if Blanc already could; it can't (it
+  imports bookmarks but has no export), so they are left out.
 
 ### G4. Moving existing users (spec §8, §10.4)
 
