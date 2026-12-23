@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/resources/settings/performance_page/battery_page.html.ts b/chrome/browser/resources/settings/performance_page/battery_page.html.ts
+--- a/chrome/browser/resources/settings/performance_page/battery_page.html.ts
++++ b/chrome/browser/resources/settings/performance_page/battery_page.html.ts
+@@ -26,7 +26,12 @@
+       <settings-toggle-button id="toggleButton" @change="${this.onChange_}"
+           pref-key="performance_tuning.battery_saver_mode.state"
+           label="$i18n{batterySaverModeLabel}"
++<if expr="is_macosx">
++          sub-label-with-link="$i18n{blancEnergySaverProMotion} $i18n{batterySaverModeDescription}"
++</if>
++<if expr="not is_macosx">
+           sub-label-with-link="$i18n{batterySaverModeDescription}"
++</if>
+           @sub-label-link-clicked="${this.onBatterySaverSubLabelLinkClicked_}"
+           .numericUncheckedValues="${this.numericUncheckedValues_}"
+           .numericCheckedValue="${

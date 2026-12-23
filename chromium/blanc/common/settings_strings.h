@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 271> kStrings_en = {{
+inline constexpr std::array<String, 272> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -278,6 +278,7 @@ inline constexpr std::array<String, 271> kStrings_en = {{
     {"blancLight", u"Light"},
     {"blancSystem", u"System"},
     {"blancDark", u"Dark"},
+    {"blancEnergySaverProMotion", u"When active, Energy Saver limits scrolling and animations to 30 fps on ProMotion displays."},
     {"blancThemeChampagne", u"Champagne"},
     {"blancThemeGolden", u"Golden"},
     {"blancThemeMonochrome", u"Monochrome"},
@@ -287,7 +288,7 @@ inline constexpr std::array<String, 271> kStrings_en = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 271> kStrings_de = {{
+inline constexpr std::array<String, 272> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -551,6 +552,7 @@ inline constexpr std::array<String, 271> kStrings_de = {{
     {"blancLight", u"Hell"},
     {"blancSystem", u"System"},
     {"blancDark", u"Dunkel"},
+    {"blancEnergySaverProMotion", u"Bei aktivem Energiesparmodus sind Scrollen und Animationen auf ProMotion-Displays auf 30 Bilder pro Sekunde begrenzt."},
     {"blancThemeChampagne", u"Champagne"},
     {"blancThemeGolden", u"Golden"},
     {"blancThemeMonochrome", u"Monochrome"},
@@ -560,7 +562,7 @@ inline constexpr std::array<String, 271> kStrings_de = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 271> kStrings_es = {{
+inline constexpr std::array<String, 272> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -824,6 +826,7 @@ inline constexpr std::array<String, 271> kStrings_es = {{
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},
     {"blancDark", u"Oscuro"},
+    {"blancEnergySaverProMotion", u"Cuando está activo, el ahorro de energía limita el desplazamiento y las animaciones a 30 fotogramas por segundo en las pantallas ProMotion."},
     {"blancThemeChampagne", u"Champagne"},
     {"blancThemeGolden", u"Golden"},
     {"blancThemeMonochrome", u"Monochrome"},
@@ -833,7 +836,7 @@ inline constexpr std::array<String, 271> kStrings_es = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 271> kStrings_fr = {{
+inline constexpr std::array<String, 272> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -1097,6 +1100,7 @@ inline constexpr std::array<String, 271> kStrings_fr = {{
     {"blancLight", u"Clair"},
     {"blancSystem", u"Système"},
     {"blancDark", u"Sombre"},
+    {"blancEnergySaverProMotion", u"Sur les écrans ProMotion, l’économiseur d’énergie limite le défilement et les animations à 30 images par seconde lorsqu’il est actif."},
     {"blancThemeChampagne", u"Champagne"},
     {"blancThemeGolden", u"Golden"},
     {"blancThemeMonochrome", u"Monochrome"},
@@ -1106,7 +1110,7 @@ inline constexpr std::array<String, 271> kStrings_fr = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 271> kStrings_it = {{
+inline constexpr std::array<String, 272> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -1370,6 +1374,7 @@ inline constexpr std::array<String, 271> kStrings_it = {{
     {"blancLight", u"Chiaro"},
     {"blancSystem", u"Sistema"},
     {"blancDark", u"Scuro"},
+    {"blancEnergySaverProMotion", u"Quando è attivo, il risparmio energetico limita lo scorrimento e le animazioni a 30 fotogrammi al secondo sui display ProMotion."},
     {"blancThemeChampagne", u"Champagne"},
     {"blancThemeGolden", u"Golden"},
     {"blancThemeMonochrome", u"Monochrome"},
@@ -1379,7 +1384,7 @@ inline constexpr std::array<String, 271> kStrings_it = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 271> kStrings_pt_BR = {{
+inline constexpr std::array<String, 272> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -1643,6 +1648,7 @@ inline constexpr std::array<String, 271> kStrings_pt_BR = {{
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},
     {"blancDark", u"Escuro"},
+    {"blancEnergySaverProMotion", u"Quando a economia de energia está ativa, a rolagem e as animações ficam limitadas a 30 quadros por segundo em telas ProMotion."},
     {"blancThemeChampagne", u"Champagne"},
     {"blancThemeGolden", u"Golden"},
     {"blancThemeMonochrome", u"Monochrome"},

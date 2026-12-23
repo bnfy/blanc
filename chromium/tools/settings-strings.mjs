@@ -13,7 +13,7 @@ import {catalogs} from './menu-strings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const header = path.join(root, 'blanc/common/settings_strings.h');
-const {ref, commit, appearance, themeNames} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
+const {ref, commit, appearance, performance: performanceStrings, themeNames} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
 // loadTimeData name, shipping message key.
 export const STRINGS = [
   // The import's result list: shipping's own names for what came across.
@@ -295,7 +295,8 @@ export const FORK_STRINGS = [
 ];
 // Settings-only labels stay out of the Island and mobile catalogs. Like
 // Sunrise, the palette names are product names in every language.
-const SETTINGS_ONLY = [...Object.keys(appearance), ...Object.keys(themeNames)];
+const localized = {...appearance, ...performanceStrings};
+const SETTINGS_ONLY = [...Object.keys(localized), ...Object.keys(themeNames)];
 const ALL = [...STRINGS, ...FORK_STRINGS, ...SETTINGS_ONLY.map(name => [name])];
 export function withForkStrings(rows) {
   const own = JSON.parse(fs.readFileSync(path.join(root, 'blanc/fork-strings.json'), 'utf8'));
@@ -304,7 +305,7 @@ export function withForkStrings(rows) {
     if (typeof value !== 'string' || !value) throw Error(`${code}: missing fork string ${key}`);
     return value;
   }), ...SETTINGS_ONLY.map(name => {
-    const value = themeNames[name] ?? appearance[name]?.[code];
+    const value = themeNames[name] ?? localized[name]?.[code];
     if (typeof value !== 'string' || !value.trim()) throw Error(`${code}: missing Settings string ${name}`);
     return value;
   })]}));

@@ -40,3 +40,16 @@ test('the Blanc Player sites list has its strings in every language', () => {
   assert.match(header, /\{"blancPlayerSitesTitle", u"Sites that open in Blanc Player"\}/);
   assert.match(header, /\{"blancPlayerSitesRemove", u"Remove \{site\}"\}/);
 });
+
+test('Mac Energy Saver explains the ProMotion limit on the toggle, even when off', () => {
+  const patch = fs.readFileSync(path.join(root, 'patches/0158-blanc-energy-saver-promotion.patch'), 'utf8');
+  const added = patch.split('\n').filter(line => /^\+[^+]/.test(line)).map(line => line.slice(1)).join('\n');
+  assert.match(added, /<if expr="is_macosx">\s*sub-label-with-link="\$i18n\{blancEnergySaverProMotion\} \$i18n\{batterySaverModeDescription\}"\s*<\/if>/);
+  const header = generate();
+  for (const language of ['en', 'de', 'es', 'fr', 'it', 'pt_BR']) {
+    const block = header.split(`kStrings_${language} = {{`)[1]?.split('}};')[0] ?? '';
+    const message = block.match(/\{"blancEnergySaverProMotion", u"([^"]+)"\}/)?.[1];
+    assert.ok(message?.includes('ProMotion') && message.includes('30'), language);
+  }
+  assert.match(header, /scrolling and animations to 30 fps on ProMotion displays/);
+});

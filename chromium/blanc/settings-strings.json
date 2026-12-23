@@ -44,5 +44,15 @@
     "blancThemeTerracotta": "Terracotta",
     "blancThemeObsidian": "Obsidian",
     "blancThemeMutedBlues": "Muted Blues"
+  },
+  "performance": {
+    "blancEnergySaverProMotion": {
+      "en": "When active, Energy Saver limits scrolling and animations to 30 fps on ProMotion displays.",
+      "de": "Bei aktivem Energiesparmodus sind Scrollen und Animationen auf ProMotion-Displays auf 30 Bilder pro Sekunde begrenzt.",
+      "es": "Cuando está activo, el ahorro de energía limita el desplazamiento y las animaciones a 30 fotogramas por segundo en las pantallas ProMotion.",
+      "fr": "Sur les écrans ProMotion, l’économiseur d’énergie limite le défilement et les animations à 30 images par seconde lorsqu’il est actif.",
+      "it": "Quando è attivo, il risparmio energetico limita lo scorrimento e le animazioni a 30 fotogrammi al secondo sui display ProMotion.",
+      "pt-BR": "Quando a economia de energia está ativa, a rolagem e as animações ficam limitadas a 30 quadros por segundo em telas ProMotion."
+    }
   }
 }

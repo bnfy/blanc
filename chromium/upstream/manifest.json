@@ -150,6 +150,7 @@
     "chrome/browser/resources/settings/people_page/manage_profile.css": "00e58a3174f22f5294b14bdda763052a2aae56fb7f0df3e8c65f44c716bfe125",
     "chrome/browser/resources/settings/people_page/people_page.html.ts": "f0bc664d26e96ec1e0fb72b54cc904da4b0aa3018110af716ac4c69684aaf7de",
     "chrome/browser/resources/settings/people_page/people_page.ts": "db75032ca48febf83c8f7f02c7661cd88db0de983aad0325d39ecbaec9bc26e9",
+    "chrome/browser/resources/settings/performance_page/battery_page.html.ts": "2a636dabec8be317773db4635aadb6fa8f570e81b54695ab6602384bfb14d1d8",
     "chrome/browser/resources/settings/performance_page/performance_page.html.ts": "d6a82f134e18b5660f46e8f097d0ce3b628311212133c55c45b88de1b22e45ce",
     "chrome/browser/resources/settings/privacy_page/privacy_page.html.ts": "5e73ff46e03422a805ec1a3a952b21bbb3f9505219f7c769f09abdfa7824da84",
     "chrome/browser/resources/settings/privacy_page/privacy_page.ts": "1f2d6241b5cab144881a4f487b5cd9a20b3ccbf556dc4d3bb7dee1d456e109c0",
