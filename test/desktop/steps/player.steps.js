@@ -262,6 +262,14 @@ Given('Player has played no site', async function () {
   await this.call('playerResetRecentSites');
 });
 
+// A song or episode changing in the background isn't opening the site again.
+Given("the first site's page then changes its title", async function () {
+  await waitForValue(() => this.call('playerRecentSites'), (rows) => rows.length === 2, 'both sites opened');
+  const page = await playerPage(this, this.playerUrl);
+  await page.evaluate(() => { document.title = 'The next song'; });
+  await new Promise((resolve) => setTimeout(resolve, 400));
+});
+
 When('Player is opened directly', async function () {
   // Let the recorded sites' debounced save reach disk, then start Player
   // with no address.

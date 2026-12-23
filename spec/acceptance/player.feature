@@ -103,6 +103,7 @@ Feature: Blanc Player is a video window, not a second Blanc
     Given Player has played no site
     And Blanc hands Player a page on the first site
     And Blanc hands Player a page on the second site
+    And the first site's page then changes its title
     When Player is opened directly
     Then the recent-sites window lists the second site, then the first
     And Player shows no site window
