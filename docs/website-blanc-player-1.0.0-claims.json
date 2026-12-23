@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
   "scope": "blanc.day/player, Blanc Player's download page, the page Blanc Beta's protected-video notice opens. It is built only once site/src/data/blanc-player.json names a published release of bnfy/blanc-player (or with BLANC_SITE_PLAYER_PREVIEW=1 for review), is noindex, left out of the sitemap, and linked from nowhere on the site.",
-  "approvedOn": null,
+  "approvedOn": "2026-12-22",
   "ownerDecisions": [
     "Blanc Player may be released on its own from Blanc's current public source, v1.56.0, before Blanc 2.0 (owner, December 13, 2026).",
     "Nothing about Blanc Player is public until a release backs it (CLAUDE.md, Blanc Player).",
     "First release for Mac and Windows only, built from the public Blanc v1.56.1; the source release no longer needs to contain the install public key. Linux waits for stable Blanc for Linux (owner, December 22, 2026).",
     "Blanc Player is released on its own from main with its own version number, without a Blanc release (owner, December 22, 2026). This replaces the v1.56.1 source above.",
-    "Blanc Player has no branding of its own and its Island has no Blanc button (owner, December 22, 2026)."
+    "Blanc Player has no branding of its own and its Island has no Blanc button (owner, December 22, 2026).",
+    "The page as built for 1.0.0 is approved for blanc.day (owner, December 22, 2026)."
   ],
   "publicBaseline": "Player 1.0.0, published December 22, 2026 (Eastern; 2026-12-23T03:53:07Z) from c6b9319cdb49f848d95ab4dac1aafcdb394b0528 at the tag player-v1.0.0: https://github.com/bnfy/blanc-player/releases/tag/v1.0.0. Record: docs/release-incidents/2026-12-22-player-v1.0.0.md. The handoff claim also requires a published Blanc Beta with the notice.",
   "claims": [
