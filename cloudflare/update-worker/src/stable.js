@@ -15,7 +15,14 @@ const NOT_INSTALLED = '0.0.0.0';
 const COHORT = /^place:(\d|[1-9]\d)$/;
 export const placeOf = cohort => { const m = COHORT.exec(cohort ?? ''); return m ? Number(m[1]) : null; };
 export const cohortOf = place => `place:${place}`;
-const randomPlace = () => crypto.getRandomValues(new Uint32Array(1))[0] % PLACES;
+const ALL_PLACES = Array.from({length: PLACES}, (_, place) => place);
+// Draws 0 to 127 until it is a place, so every place is equally likely.
+export const randomPlace = (draw = () => crypto.getRandomValues(new Uint8Array(1))[0] & 127) => {
+  for (;;) {
+    const place = ALL_PLACES[draw()];
+    if (place !== undefined) return place;
+  }
+};
 
 // A place's turn in one release's rollout. For each version this is an exact
 // shuffle of the hundred places (multiplying by a number coprime to 100 and

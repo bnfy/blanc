@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import {addRelease, describe, setRollout, withdraw} from './windows-stable-channel.mjs';
-import {offerFor, placeOf, stableAnswer, turnFor, validateStable} from '../../cloudflare/update-worker/src/stable.js';
+import {randomPlace, offerFor, placeOf, stableAnswer, turnFor, validateStable} from '../../cloudflare/update-worker/src/stable.js';
 import {answerFor} from '../../cloudflare/update-worker/src/worker.js';
 
 const read = file => fs.readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
@@ -81,4 +81,14 @@ test('bad data and bad changes are refused', () => {
   assert.throws(() => setRollout(empty, 5), /no release/);
   assert.throws(() => withdraw(two, '1.2.3.4'), /on offer/);
   assert.throws(() => validateStable({...two, releases: [...two.releases].reverse()}), /newest to oldest/);
+});
+
+test('an installation\'s place is any of the hundred, equally likely', () => {
+  const draws = [127, 100, 99, 0];
+  assert.equal(randomPlace(() => draws.shift()), 99);
+  assert.equal(randomPlace(() => draws.shift()), 0);
+  const seen = new Set();
+  for (let draw = 0; draw < 128; draw++) { const next = [draw, 0]; seen.add(randomPlace(() => next.shift())); }
+  assert.equal(seen.size, 100);
+  for (let i = 0; i < 200; i++) assert.ok(Number.isInteger(randomPlace()) && randomPlace() < 100);
 });
