@@ -21,6 +21,18 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-22 — Blanc Beta's app icon is plain Sunrise by default, as in every
+  other build (patch 0082, owner).** Only the Mac beta still opened with Sunrise
+  Gold (since 2026-11-14); stable, Windows, Linux and Android already use Sunrise.
+  Beta and stable now share `branding/release/`'s catalog, whose bundle icon is
+  Sunrise, so the beta's own `Assets.car` and `app.icns` are gone, and its Gold Dock
+  images are named `SunriseGold`. `blanc.app_icon` keeps the default patch 0029
+  registers. Someone who chose an icon in Settings keeps it, Gold included; someone
+  who never chose moves from Gold to Sunrise with the update. This replaces the
+  rebrand's Decision #1 for the beta. The renders and the catalog are the ones
+  already committed, not recompiled. Checked: patch reconstruction and the fork unit
+  suite. Not yet built or seen in the Dock. Patch 0082 still has 1 path and 2 hunks,
+  so the lane's totals don't change.
 - **2026-12-22 — The window zooms in one piece on a Mac (new patch 0154).** The
   owner double-clicked the band of 2.0.0-beta.27 to maximize: the Island's glass
   slid down over the page away from its icons, and the new area showed

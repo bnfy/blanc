@@ -842,9 +842,6 @@ double BlancPagesZoom(const PrefService& prefs) {
 }
 // Shipping's appIcon (F17; registered by patch 0029).
 constexpr char kAppIconPref[] = "blanc.app_icon";
-// Blanc Beta's bundle icon is Sunrise Gold (owner, 2026-11-14), so that is
-// its default; the other channels keep shipping's Sunrise.
-constexpr const char* kDefaultAppIcon = BUILDFLAG(BLANC_BETA_CHANNEL) ? "sunrise-gold" : "sunrise";
 // The catalog is independent of Patron. Retired or corrupt saved identifiers
 // fall back before Settings and the Dock read them, as shipping settings does.
 // F62: the default page zoom is device-wide (blanc.page_zoom, a percent),
@@ -892,11 +889,6 @@ void FollowDevicePageZoom(Profile* profile) {
 }
 void NormalizeAppIcon(Profile* profile) {
   auto* prefs = profile->GetOriginalProfile()->GetPrefs();
-  // Patch 0029 registers shipping's Sunrise; a channel with another default
-  // replaces it here, before Settings and the Dock first read it.
-  const base::Value* registered = prefs->GetDefaultPrefValue(kAppIconPref);
-  if (registered && *registered != base::Value(kDefaultAppIcon))
-    prefs->SetDefaultPrefValue(kAppIconPref, base::Value(kDefaultAppIcon));
   const auto& icon = prefs->GetString(kAppIconPref);
   if (icon != "sunrise" && icon != "sunrise-dark" && icon != "sunrise-gold" &&
       icon != "sunrise-spectrum" && icon != "sunrise-amber") {
@@ -12423,7 +12415,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
 #if BUILDFLAG(BLANC_MAC_PACKAGED)
       const char* stack = icon == "sunrise" ? "Icon"
           : icon == "sunrise-dark" ? "SunriseDark"
-          : icon == "sunrise-gold" ? "BlancDK"
+          : icon == "sunrise-gold" ? "SunriseGold"
           : icon == "sunrise-spectrum" ? "SunriseSpectrum"
           : icon == "sunrise-amber" ? "SunriseAmber" : nullptr;
       if (stack && blanc::SetDockIconFromBundle(std::string(stack) + (dark ? "-dark" : "-light"))) {
