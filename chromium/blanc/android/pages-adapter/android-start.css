@@ -85,7 +85,6 @@ html[data-platform="android"] .bb-favs:has(.empty) { display: flex; }
 html[data-platform="android"] .bb-site { width: 100%; display: block; min-width: 0; }
 html[data-platform="android"] .bb-fav .tile { width: 48px; height: 48px; }
 html[data-platform="android"] .bb-fav .label { max-width: 100%; font-size: 13px; }
-html[data-platform="android"] .bb-groups { flex-wrap: wrap; margin-top: 24px; }
 
 /* The widgets in one column under the shortcuts. Cards are reordered on a wide desktop window only:
    no grips here. */
@@ -237,7 +236,7 @@ html[data-platform="android"] :is(.clock-swatch, .wallpaper-swatch) { min-width:
 
 /* Editing the clock: the clock itself moves to the top as the live preview, the sheet below it. */
 html[data-platform="android"] body:has(#clockPopover:popover-open) :is(.start-header, .ledger-footer, .bb-blocked,
-  .bb-favs, .bb-groups, .bb-widgets) { visibility: hidden; }
+  .bb-favs, .bb-widgets) { visibility: hidden; }
 html[data-platform="android"] body:has(#clockPopover:popover-open) .bb-clock-row {
   position: fixed;
   inset: calc(12px + var(--android-island-above) + env(safe-area-inset-top, 0px)) 16px auto;

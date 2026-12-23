@@ -498,8 +498,6 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .ledger-body[data-wallpaper-style] .start-brand:has(.start-brand-date[data-ink="light"]) .start-brand-mark {
   filter: brightness(0) invert(0.95) sepia(0.12) drop-shadow(0 1px 6px rgb(0 0 0 / 0.35));
 }
-.ledger-body[data-wallpaper-style] .group-chip[data-ink] { border-color: color-mix(in srgb, currentColor 35%, transparent); }
-.ledger-body[data-wallpaper-style] .group-chip[data-ink] .chip-dots i { background: currentColor; }
 
 /* The footer over an image: a fade up from the window's bottom edge, strong
    under the footer's text and gone a little above it. Its items keep their
