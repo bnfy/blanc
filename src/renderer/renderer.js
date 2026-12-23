@@ -157,8 +157,6 @@
   const pillSlash = document.getElementById('pillSlash');
   const pillShortcuts = document.getElementById('pillShortcuts');
   // Blanc Player (spec 2026-11-30-blanc-player-reduced-role).
-  const pillPlayerBrand = document.getElementById('pillPlayerBrand');
-  const pillBlanc = document.getElementById('pillBlanc');
   const playerNotice = document.getElementById('playerNotice');
   const playerNoticeText = document.getElementById('playerNoticeText');
   const playerNoticeAction = document.getElementById('playerNoticeAction');
@@ -889,6 +887,13 @@
   }
 
 
+  /** The strip's color, which Blanc Player's line under the Island continues
+   * (styles.css, :root[data-flavor="player"] #chrome). */
+  function paintBand(color) {
+    stripEl.style.setProperty('--page-bg', color);
+    stripEl.parentElement.style.setProperty('--page-bg', color);
+  }
+
   /** Faux header: paint the strip with the active page's own top-edge
    * color so it reads as a continuation of the site, not a chrome bar.
    * Private tabs take only a sampled Start Page wallpaper (main samples
@@ -909,7 +914,7 @@
       // A theme preview should land in this interaction frame, not animate
       // for another transition after the command has already completed.
       stripEl.classList.toggle('theme-optimistic', !tab?.private && themeHandoffPending);
-      stripEl.style.setProperty('--page-bg', optimisticBg);
+      paintBand(optimisticBg);
       // On Windows/Linux the window controls use the current theme tokens.
       // Keep their dark-background treatment in step with the early strip
       // paint while those tokens are still catching up.
@@ -917,7 +922,7 @@
       return;
     }
     stripEl.classList.remove('theme-optimistic');
-    stripEl.style.setProperty('--page-bg', tint);
+    paintBand(tint);
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(tint.slice(i, i + 2), 16));
     stripEl.classList.toggle('tint-dark', 0.299 * r + 0.587 * g + 0.114 * b < 128);
   }
@@ -1242,9 +1247,8 @@
     window.browserAPI.openSpacesMenu({ ...spacesAnchor(), closing });
   });
 
-  // Blanc Player's Island: its name first, Back, Forward and Reload, the
-  // site, and the Blanc button; everything else hides (styles.css
-  // :root[data-flavor="player"]), and the pill opens nothing. The line under
+  // Blanc Player's Island: Back, Forward and Reload, then the site; everything else hides (styles.css :root[data-flavor="player"]),
+  // and the pill opens nothing. The line under
   // it never takes focus, so the page keeps the keyboard.
   const PLAYER_NOTICES = {
     'first-visit': { lead: 'player.notice.firstVisit.lead', body: 'player.notice.firstVisit.body', action: 'player.notice.gotIt' },
@@ -1256,8 +1260,6 @@
     const root = document.documentElement;
     if (!player) {
       if (root.dataset.flavor === 'player') delete root.dataset.flavor;
-      pillPlayerBrand.hidden = true;
-      pillBlanc.hidden = true;
       playerNotice.hidden = true;
       return;
     }
@@ -1270,8 +1272,6 @@
       islandPill.removeAttribute('data-tooltip');
     }
     if (reloadBtn.parentElement !== pillNav) pillNav.append(reloadBtn);
-    pillPlayerBrand.hidden = false;
-    pillBlanc.hidden = !player.blancAvailable;
     const notice = player.notice && PLAYER_NOTICES[player.notice.kind];
     playerNotice.hidden = !notice;
     const key = notice ? player.notice.kind : null;
@@ -1286,11 +1286,6 @@
     playerNoticeText.append(blancI18n.t(notice.body));
     playerNoticeAction.textContent = blancI18n.t(notice.action);
   }
-  pillBlanc.addEventListener('mousedown', (e) => e.preventDefault());
-  pillBlanc.addEventListener('click', (e) => {
-    e.stopPropagation(); // the pill's own click opens nothing in Player
-    window.browserAPI.switchToBlanc();
-  });
   playerNoticeAction.addEventListener('mousedown', (e) => e.preventDefault());
   playerNoticeAction.addEventListener('click', () => {
     if (playerNoticeKey === 'first-visit') window.browserAPI.dismissPlayerNotice();

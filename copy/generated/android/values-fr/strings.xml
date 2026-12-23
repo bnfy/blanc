@@ -2908,8 +2908,6 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="player_menu_zoom_window">Réduire/agrandir</string>
     <string name="player_menu_full_screen">Passer en mode plein écran</string>
     <string name="player_island_brand">Blanc Player</string>
-    <string name="player_island_blanc">Blanc</string>
-    <string name="player_island_blanc_label">Passer à Blanc</string>
     <string name="player_notice_first_visit_lead">Blanc Player lit les vidéos protégées pour Blanc.</string>
     <string name="player_notice_first_visit_body">Vos onglets, Favoris et Spaces restent dans Blanc.</string>
     <string name="player_notice_got_it">Compris</string>

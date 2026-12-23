@@ -1,19 +1,22 @@
 /* Blanc Player's recent-sites window (spec
    docs/superpowers/specs/2026-11-30-blanc-player-reduced-role-design.md):
-   the Picture Reel's warm dark, always, whatever the system appearance. */
+   the warm palette of Blanc's own Settings and sheets (pages.css body.sheet),
+   light or dark with the system. */
 body.player-home {
-  --player-face-top: #23211f;
-  --player-face: #171615;
-  --player-edge: rgba(214, 176, 104, 0.18);
-  --player-text: #f3ead9;
-  --player-text-dim: #b9ab95;
-  --player-accent: #f1d9a6;
-  --player-accent-tint: rgba(214, 176, 104, 0.16);
-  color-scheme: dark;
+  --bg: var(--sunrise-bg);
+  --surface: var(--sunrise-surface);
+  --surface-raised: var(--sunrise-surface-raised);
+  --border: var(--sunrise-border);
+  --text: var(--sunrise-text);
+  --text-dim: var(--sunrise-text-dim);
+  --accent: var(--sunrise-accent);
+  --accent-dim: var(--sunrise-accent-dim);
+  --player-fill-hover: color-mix(in srgb, var(--accent) 24%, transparent);
+  color-scheme: light dark;
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(180deg, var(--player-face-top), var(--player-face));
-  color: var(--player-text);
+  background: var(--bg);
+  color: var(--text);
   -webkit-app-region: drag;
 }
 
@@ -32,13 +35,12 @@ body.player-home {
   text-align: center;
 }
 .player-home-mark {
-  width: 64px;
-  height: 64px;
-  border-radius: 15px;
-  background: url("player-mark.png") center / cover no-repeat;
+  width: 56px;
+  height: 56px;
+  background: url("sunrise-mark.png") center / contain no-repeat;
 }
 .player-home-head h1 { margin: 0; font-size: 18px; font-weight: 650; }
-.player-home-head p { margin: 0; max-width: 320px; font-size: 13px; color: var(--player-text-dim); }
+.player-home-head p { margin: 0; max-width: 320px; font-size: 13px; color: var(--text-dim); }
 
 .player-home-sites { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .player-home-sites[hidden], .player-home-empty[hidden], .player-home-blanc[hidden] { display: none; }
@@ -47,10 +49,10 @@ body.player-home {
   display: flex;
   align-items: center;
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-raised);
   -webkit-app-region: no-drag;
 }
-.player-home-row:hover { background: rgba(255, 255, 255, 0.08); }
+.player-home-row:hover { background: var(--surface); }
 
 .player-home-open {
   flex: 1;
@@ -74,7 +76,7 @@ body.player-home {
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  background: rgba(243, 234, 217, 0.14);
+  background: var(--accent-dim);
   font-size: 12px;
   font-weight: 700;
 }
@@ -84,7 +86,7 @@ body.player-home {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--player-text-dim);
+  color: var(--text-dim);
   font-size: 12.5px;
 }
 .player-home-remove {
@@ -92,13 +94,13 @@ body.player-home {
   padding: 8px 12px;
   border: 0;
   background: none;
-  color: var(--player-text-dim);
+  color: var(--text-dim);
   font: inherit;
   cursor: pointer;
 }
-.player-home-remove:hover { color: var(--player-text); }
+.player-home-remove:hover { color: var(--text); }
 
-.player-home-empty { margin: 0; text-align: center; font-size: 13px; color: var(--player-text-dim); }
+.player-home-empty { margin: 0; text-align: center; font-size: 13px; color: var(--text-dim); }
 
 .player-home-foot { display: flex; justify-content: flex-end; }
 .player-home-blanc {
@@ -108,14 +110,15 @@ body.player-home {
   padding: 6px 11px 6px 8px;
   border: 0;
   border-radius: 9px;
-  background: var(--player-accent-tint);
-  color: var(--player-accent);
+  background: var(--accent-dim);
+  color: var(--text);
   font: inherit;
   font-weight: 600;
   font-size: 12.5px;
   cursor: pointer;
   -webkit-app-region: no-drag;
 }
+.player-home-blanc:hover { background: var(--player-fill-hover); }
 .player-home-blanc-mark {
   width: 14px;
   height: 14px;
@@ -124,6 +127,6 @@ body.player-home {
   mask: url("sunrise-favicon-mark.png") center / contain no-repeat;
 }
 :is(.player-home-open, .player-home-remove, .player-home-blanc):focus-visible {
-  outline: 2px solid var(--player-accent);
+  outline: 2px solid var(--text);
   outline-offset: 1px;
 }

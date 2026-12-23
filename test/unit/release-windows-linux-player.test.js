@@ -93,6 +93,9 @@ test('Player\'s jobs run only for a Player run, read-only, on the exact approved
     assert.match(tagCheck.run, /\[ "player-v\$VERSION" = "\$RELEASE_TAG" \]/, name);
     assert.ok(names(job).indexOf('Verify the Player source tag names this version') < names(job).indexOf('Build Player'), name);
     const text = JSON.stringify(job);
+    // Player's own version, never Blanc's.
+    assert.match(text, /require\('\.\/build\/player\.config\.cjs'\)\.extraMetadata\.version/, name);
+    assert.doesNotMatch(text, /require\('\.\/package\.json'\)\.version/, name);
     assert.doesNotMatch(text, /gh release (upload|create)/, `${name} never touches a release`);
     assert.doesNotMatch(text, /attest-build-provenance/, `${name} attests nothing`);
   }

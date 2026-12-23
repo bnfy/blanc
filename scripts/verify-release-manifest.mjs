@@ -125,12 +125,11 @@ if (platforms.has('windows')) {
 
 if (fs.existsSync(sumsFile)) {
   const sbom = JSON.parse(fs.readFileSync(path.join(directory, sbomName), 'utf8'));
-  // Player packages the same runtime SBOM as Blanc (one source tree), so its
-  // inventory names the application Blanc too.
+  // Player's SBOM names Player and its own version (scripts/compliance-model.js).
   if (
     sbom.bomFormat !== 'CycloneDX'
     || sbom.specVersion !== '1.6'
-    || sbom.metadata?.component?.name !== 'Blanc'
+    || sbom.metadata?.component?.name !== (flavor === 'player' ? 'Blanc Player' : 'Blanc')
     || sbom.metadata?.component?.version !== version
     || !Array.isArray(sbom.components)
     || sbom.components.length === 0

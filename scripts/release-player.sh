@@ -3,9 +3,11 @@
 # docs/superpowers/specs/2026-12-13-blanc-player-first-release-design.md).
 #
 # Player is Electron Blanc's source built under its own identity
-# (build/player.config.cjs). It is released from a Blanc version that is
-# already public: the source tag vX.Y.Z, whose press gate, signing and release
-# checks already ran on that exact commit. This script:
+# (build/player.config.cjs), with its own version number there. It is released
+# on its own, from the reviewed origin/main: no Blanc release is needed (owner,
+# December 22, 2026). This script:
+# - requires main's CI to have passed on this exact commit, and runs Player's
+#   own gate on it (scripts/release-gate.mjs --flavor player);
 # - tags that commit player-vX.Y.Z in bnfy/blanc (immutable; refused if present);
 # - builds, VMP-signs and notarizes the Apple Silicon Mac app from a clean
 #   worktree of that commit, and checks it (identity, signature, Gatekeeper,
@@ -33,17 +35,20 @@ fi
 
 SOURCE_REPO="bnfy/blanc"
 PLAYER_REPO="bnfy/blanc-player"
-SOURCE_TAG="${BLANC_PLAYER_SOURCE_TAG:-}"
 PLATFORM_CSV="${BLANC_PLAYER_PLATFORMS:-}"
 COSIGN_REDIRECT_PORT="${BLANC_COSIGN_REDIRECT_PORT:-49197}"
 RELEASE_OPERATOR="${BLANC_RELEASE_OPERATOR:-terminal}"
 BLANC_APP_FOR_CHECKS="${BLANC_PLAYER_BLANC_APP:-/Applications/Blanc.app}"
 
-[[ "$SOURCE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-  echo "BLANC_PLAYER_SOURCE_TAG must name a published stable Blanc release, for example v1.56.1." >&2
+if [ -n "${BLANC_PLAYER_SOURCE_TAG:-}" ]; then
+  echo "BLANC_PLAYER_SOURCE_TAG is retired: Player releases from origin/main with its own version (build/player.config.cjs)." >&2
+  exit 1
+fi
+VERSION="$(node -p "require('./build/player.config.cjs').extraMetadata.version")"
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+  echo "build/player.config.cjs must name a stable version such as 1.0.0 (found: $VERSION)." >&2
   exit 1
 }
-VERSION="${SOURCE_TAG#v}"
 PLAYER_SOURCE_TAG="player-v$VERSION"   # in bnfy/blanc: the source of this Player release
 PUBLISH_TAG="v$VERSION"                # in bnfy/blanc-player: the release Player's updater reads
 NOTES_FILE="docs/press/release-notes/player-v$VERSION.md"
@@ -170,51 +175,18 @@ TOOLING_SHA="$(git rev-parse HEAD)"
 }
 [ -f "$NOTES_FILE" ] || { echo "Checked-in release notes are required: $NOTES_FILE" >&2; exit 1; }
 
-# --- the source: a Blanc release that is already public ---------------------
-SOURCE_RELEASE="$(gh release view "$SOURCE_TAG" --repo "$SOURCE_REPO" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"' 2>/dev/null || true)"
-[ "$SOURCE_RELEASE" = "false false" ] || {
-  echo "$SOURCE_TAG is not a published, stable Blanc release in $SOURCE_REPO." >&2
-  exit 1
-}
-SOURCE_SHA="$(git rev-parse "refs/tags/$SOURCE_TAG^{commit}")"
-REMOTE_SOURCE_SHA="$(git ls-remote origin "refs/tags/$SOURCE_TAG^{}" | cut -f1)"
-[ -n "$REMOTE_SOURCE_SHA" ] || REMOTE_SOURCE_SHA="$(git ls-remote origin "refs/tags/$SOURCE_TAG" | cut -f1)"
-[ "$SOURCE_SHA" = "$REMOTE_SOURCE_SHA" ] || {
-  echo "The local $SOURCE_TAG ($SOURCE_SHA) differs from $SOURCE_REPO's ($REMOTE_SOURCE_SHA)." >&2
-  exit 1
-}
-[ "$(git show "$SOURCE_SHA:package.json" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).version))')" = "$VERSION" ] || {
-  echo "$SOURCE_TAG's package.json does not say $VERSION." >&2
-  exit 1
-}
-git cat-file -e "$SOURCE_SHA:build/player.config.cjs" 2>/dev/null || {
-  echo "$SOURCE_TAG has no Blanc Player identity (build/player.config.cjs)." >&2
-  exit 1
-}
-# Player never reads the install key: this checkout signs with it and Blanc
-# checks it. A source without one is fine; one with another key is not.
-if git cat-file -e "$SOURCE_SHA:build/player-install-key.pub" 2>/dev/null; then
-  git show "$SOURCE_SHA:build/player-install-key.pub" | cmp - build/player-install-key.pub || {
-    echo "$SOURCE_TAG has a different Player install public key from the tooling checkout." >&2
+# --- the source: this commit, which main's CI has already passed -------------
+SOURCE_SHA="$TOOLING_SHA"
+# The suites that cover the parts Player shares with Blanc ran on this commit.
+CI_CHECKS=(substrate acceptance-wiring oauth-compatibility javascript "unit (macos-15)" "unit (windows-latest)")
+CI_RESULTS="$(gh api --paginate "repos/$SOURCE_REPO/commits/$SOURCE_SHA/check-runs?per_page=100" \
+  --jq '.check_runs[] | select(.app.slug == "github-actions") | "\(.name)=\(.conclusion // .status)"')"
+for check in "${CI_CHECKS[@]}"; do
+  if ! grep -Fxq "$check=success" <<< "$CI_RESULTS" || grep -Fxq "$check=failure" <<< "$CI_RESULTS"; then
+    echo "main's CI check '$check' has not passed on $SOURCE_SHA. Wait for it, or fix main first." >&2
     exit 1
-  }
-fi
-if $HAS_LINUX; then
-  git cat-file -e "$SOURCE_SHA:build/player-linux/after-install.tpl" 2>/dev/null &&
-    git show "$SOURCE_SHA:build/player-linux/blanc-repository.asc" | cmp - build/player-linux/blanc-repository.asc || {
-      echo "The source release needs Player's Linux packages and the matching repository key." >&2
-      exit 1
-    }
-fi
-# Blanc's release of this commit is recorded, press gate included: Player's
-# acceptance scenarios (F64) are part of that gate, so they ran on this commit.
-INCIDENT="$(grep -l "$SOURCE_SHA" docs/release-incidents/*-v"$VERSION".md 2>/dev/null | head -n 1 || true)"
-[ -n "$INCIDENT" ] || {
-  echo "No release record (docs/release-incidents/*-v$VERSION.md) names $SOURCE_SHA; Blanc's release of it must be complete first." >&2
-  exit 1
-}
-PRESS_EVIDENCE="$(grep -m 1 '^Press gate evidence:' "$INCIDENT" || true)"
-[ -n "$PRESS_EVIDENCE" ] || { echo "$INCIDENT records no press gate evidence." >&2; exit 1; }
+  fi
+done
 
 # --- where the release goes ---------------------------------------------------
 PLAYER_REPO_STATE="$(gh repo view "$PLAYER_REPO" --json visibility,isArchived --jq '"\(.visibility) \(.isArchived)"' 2>/dev/null || true)"
@@ -232,6 +204,17 @@ if gh release view "$PUBLISH_TAG" --repo "$PLAYER_REPO" >/dev/null 2>&1 ||
   echo "$PLAYER_REPO already has $PUBLISH_TAG. Released versions are immutable." >&2
   exit 1
 fi
+# Player's updater offers only a newer version.
+LATEST_PLAYER="$(gh api "repos/$PLAYER_REPO/releases?per_page=100" --jq '[.[] | select(.draft == false) | .tag_name | ltrimstr("v")] | .[]')"
+node -e '
+  const [version, published] = process.argv.slice(1);
+  const newer = (a, b) => { for (let i = 0; i < 3; i += 1) if (a[i] !== b[i]) return a[i] > b[i]; return false; };
+  const parse = (text) => text.split(".").map(Number);
+  process.exit(published.split("\n").filter(Boolean).every((old) => newer(parse(version), parse(old))) ? 0 : 1);
+' "$VERSION" "$LATEST_PLAYER" || {
+  echo "Blanc Player $VERSION is not newer than every published Player. Bump the version in build/player.config.cjs." >&2
+  exit 1
+}
 if git rev-parse -q --verify "refs/tags/$PLAYER_SOURCE_TAG" >/dev/null ||
    git ls-remote --exit-code --tags origin "refs/tags/$PLAYER_SOURCE_TAG" >/dev/null 2>&1; then
   echo "$PLAYER_SOURCE_TAG already exists in $SOURCE_REPO. A Player release is never redone; release a new version." >&2
@@ -246,29 +229,27 @@ fi
   exit 1
 }
 
+if command -v caffeinate >/dev/null 2>&1; then caffeinate -dimsu -w $$ & fi
+
+# Player's gate runs before any credential. Passes made ahead of time by
+# `npm run release:prepare:player` on this commit are reused.
+echo "==> Running Blanc Player's gate on $SOURCE_SHA"
+npm run ublock:distribution
+npm ci
+node scripts/release-gate.mjs run --flavor player
+
 echo "==> Authenticating 1Password CLI through the desktop app"
 if ! OP_BIOMETRIC_UNLOCK_ENABLED=true op signin; then
   echo "1Password desktop authentication failed. Cancel any manual-account prompt; do not add an account." >&2
   exit 1
 fi
 
-echo "==> Blanc Player $VERSION from $SOURCE_TAG ($SOURCE_SHA), platforms=$PLATFORM_CSV, tooling $TOOLING_SHA"
-echo "    Inherited from Blanc's release of this commit ($INCIDENT):"
-echo "    $PRESS_EVIDENCE"
+echo "==> Blanc Player $VERSION from origin/main ($SOURCE_SHA), platforms=$PLATFORM_CSV"
 echo "    Mac architecture: Apple Silicon only (Intel Macs keep Electron Blanc, which plays protected video)."
-
-if command -v caffeinate >/dev/null 2>&1; then caffeinate -dimsu -w $$ & fi
 
 # --- the Mac build, from a clean worktree of the source commit ---------------
 echo "==> Creating the build worktree $BUILD_DIR at $SOURCE_SHA"
 git worktree add --detach "$BUILD_DIR" "$SOURCE_SHA"
-# This release's checks come from the tooling commit; the build inputs never do.
-TOOLING_FILES=(
-  scripts/verify-release-manifest.mjs
-  scripts/verify-player-update-metadata.mjs
-  test/desktop/player-drm-smoke.mjs
-)
-for file in "${TOOLING_FILES[@]}"; do cp "$TOOLING_ROOT/$file" "$BUILD_DIR/$file"; done
 cd "$BUILD_DIR"
 
 echo "==> Installing locked dependencies"

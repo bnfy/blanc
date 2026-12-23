@@ -1489,9 +1489,9 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
-          VERSION=$(node -p "require('./package.json').version")
+          VERSION=$(node -p "require('./build/player.config.cjs').extraMetadata.version")
           [ "player-v$VERSION" = "$RELEASE_TAG" ] || {
-            echo "Tag/version mismatch: $RELEASE_TAG vs package $VERSION" >&2
+            echo "Tag/version mismatch: $RELEASE_TAG vs Player $VERSION" >&2
             exit 1
           }
 
@@ -1534,7 +1534,7 @@ jobs:
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
         run: |
           BLANC_ECS_RELEASE_PIPELINE=1 node scripts/build-ecs-production.cjs --release --flavor player --win --x64
-          VERSION=$(node -p "require('./package.json').version")
+          VERSION=$(node -p "require('./build/player.config.cjs').extraMetadata.version")
           [ -f "dist/Blanc-Player-Setup-$VERSION.exe" ] || { echo "Player installer missing" >&2; exit 1; }
           if [ "$RELEASE_MODE" = release ]; then
             for f in "dist/Blanc-Player-Setup-$VERSION.exe.blockmap" dist/latest.yml; do
@@ -1565,7 +1565,7 @@ jobs:
           EXPECTED_WINDOWS_PUBLISHER: ${{ vars.WINDOWS_EXPECTED_PUBLISHER }}
         run: |
           if (-not $env:EXPECTED_WINDOWS_PUBLISHER) { throw 'WINDOWS_EXPECTED_PUBLISHER must contain the exact Authenticode certificate subject.' }
-          $version = node -p "require('./package.json').version"
+          $version = node -p "require('./build/player.config.cjs').extraMetadata.version"
           $installer = "dist/Blanc-Player-Setup-$version.exe"
           $application = "dist/win-unpacked/Blanc Player.exe"
           foreach ($file in @($installer, $application)) {
@@ -1625,7 +1625,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $version = node -p "require('./package.json').version"
+          $version = node -p "require('./build/player.config.cjs').extraMetadata.version"
           $blancDir = Join-Path $env:RUNNER_TEMP 'public-blanc'
           gh release download --repo $env:GITHUB_REPOSITORY --pattern 'Blanc-Setup-*.exe' --dir $blancDir
           if ($LASTEXITCODE -ne 0) { throw 'Could not download the public Blanc installer' }
@@ -1700,9 +1700,9 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
-          VERSION=$(node -p "require('./package.json').version")
+          VERSION=$(node -p "require('./build/player.config.cjs').extraMetadata.version")
           [ "player-v$VERSION" = "$RELEASE_TAG" ] || {
-            echo "Tag/version mismatch: $RELEASE_TAG vs package $VERSION" >&2
+            echo "Tag/version mismatch: $RELEASE_TAG vs Player $VERSION" >&2
             exit 1
           }
 
@@ -1745,7 +1745,7 @@ jobs:
         shell: bash
         run: |
           BLANC_ECS_RELEASE_PIPELINE=1 node scripts/build-ecs-production.cjs --release --flavor player --linux --x64
-          VERSION=$(node -p "require('./package.json').version")
+          VERSION=$(node -p "require('./build/player.config.cjs').extraMetadata.version")
           deb="dist/blanc-player_${VERSION}_amd64.deb"
           rpm="dist/blanc-player-$VERSION.x86_64.rpm"
           test -s "$deb" && test -s "$rpm" || { echo "Missing Player package" >&2; exit 1; }

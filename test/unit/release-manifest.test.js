@@ -470,7 +470,7 @@ test('a Blanc Player release verifies under Player\'s names, with its SBOM, chec
   const dir = playerFixture();
   assert.equal(run(verify, playerArgs(dir)).status, 0, 'staged set before the manifest');
   fs.writeFileSync(path.join(dir, `Blanc-Player-${playerVersion}.cdx.json`), JSON.stringify({
-    bomFormat: 'CycloneDX', specVersion: '1.6', metadata: { component: { name: 'Blanc', version: playerVersion } },
+    bomFormat: 'CycloneDX', specVersion: '1.6', metadata: { component: { name: 'Blanc Player', version: playerVersion } },
     components: [{ type: 'library', name: 'fixture', version: '1.0.0' }],
   }));
   fs.writeFileSync(path.join(dir, 'SHA256SUMS.sigstore.json'), '{}');
@@ -518,6 +518,26 @@ test('a Linux Player release requires both packages and refuses legacy Linux ass
     const result = run(verify, playerArgs(dir));
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /unexpected artifacts/);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// The release check and the SBOM a build really packages must agree: 1.0.0
+// stopped after its Sigstore signature because only the fixture above matched.
+test("Player's release set accepts the SBOM its build packages, and refuses Blanc's", () => {
+  const { createComplianceArtifacts } = require('../../scripts/compliance-model');
+  const player = require('../../build/player.config.cjs').extraMetadata;
+  const files = [`Blanc-Player-${player.version}-arm64-mac.zip`, `Blanc-Player-${player.version}-arm64-mac.zip.blockmap`,
+    `Blanc-Player-${player.version}-arm64.dmg`, `Blanc-Player-${player.version}-arm64.dmg.blockmap`, 'latest-mac.yml'];
+  for (const [application, accepted] of [[player, true], [undefined, false]]) {
+    const dir = fixture(files);
+    const sbom = createComplianceArtifacts({ application }).files['compliance/runtime-sbom.cdx.json'];
+    fs.writeFileSync(path.join(dir, `Blanc-Player-${player.version}.cdx.json`), sbom);
+    fs.writeFileSync(path.join(dir, 'SHA256SUMS.sigstore.json'), '{}');
+    assert.equal(run(checksums, [dir]).status, 0);
+    const result = run(verify, ['--flavor', 'player', '--dir', dir, '--version', player.version, '--platforms', 'mac', '--mac-arches', 'arm64']);
+    assert.equal(result.status === 0, accepted, result.stderr);
+    if (!accepted) assert.match(result.stderr, /invalid CycloneDX SBOM/);
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

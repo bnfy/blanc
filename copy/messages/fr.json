@@ -10251,14 +10251,6 @@
     "message": "Blanc Player",
     "source": "sha256:4a668d61389f56a2c0c9893a4eb0fae0336fe0a5cbbec4d60638e3994743586a"
   },
-  "player.island.blanc": {
-    "message": "Blanc",
-    "source": "sha256:433eb00f483346c66b0404af2bde0afb49de8792bcc35aa094b8064f84d967c2"
-  },
-  "player.island.blancLabel": {
-    "message": "Passer à Blanc",
-    "source": "sha256:ad4e7ae04364609cfec7744646cc1cd4ce57613f4431124b762bc9af6d75fba5"
-  },
   "player.notice.firstVisit.lead": {
     "message": "Blanc Player lit les vidéos protégées pour Blanc.",
     "source": "sha256:ee7a7d1288a45571310adc0ea13e66d3ed8c211b68ea257b225605c023409b26"

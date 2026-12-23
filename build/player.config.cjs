@@ -14,6 +14,10 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 const build = clone(base);
 
 const NAME = 'Blanc Player';
+// Player's own version, not Blanc's: Player is released on its own from main
+// (owner, December 22, 2026). scripts/release-player.sh, the native workflow
+// and the packaged app all read it from here; bump it for every Player release.
+const VERSION = '1.0.0';
 
 build.appId = 'me.bnfy.blanc.player';
 build.productName = NAME;
@@ -22,14 +26,17 @@ build.productName = NAME;
 // name must differ too: electron-builder names the per-user Windows install
 // folder, the updater's download cache and the Linux desktop file after it,
 // so with Blanc's "blanc" Player would install into Blanc's folder.
-build.extraMetadata = { name: 'blanc-player', productName: NAME, blancFlavor: 'player' };
+build.extraMetadata = { name: 'blanc-player', productName: NAME, version: VERSION, blancFlavor: 'player' };
 build.publish = { provider: 'github', owner: 'bnfy', repo: 'blanc-player', releaseType: 'release' };
 // Never a browser: no http/https/blanc-import handler, no file types.
 build.protocols = [];
 delete build.fileAssociations;
 
 delete build.mac.provisioningProfile;
-build.mac.icon = 'build/player-icons/icon.png';
+const [major, minor, patch] = VERSION.split('.').map(Number);
+build.mac.bundleVersion = String(major * 10000 + minor * 100 + patch);
+// No icon of its own: Player keeps Blanc's Sunrise on every platform (owner,
+// December 22, 2026).
 build.mac.entitlements = 'build/entitlements.player.mac.plist';
 // Apple Silicon only: Intel Macs keep Electron Blanc, which plays protected video.
 build.mac.target = [{ target: 'dmg', arch: ['arm64'] }, { target: 'zip', arch: ['arm64'] }];
@@ -43,12 +50,10 @@ build.mac.extendInfo = {
 };
 build.dmg = { ...(build.dmg ?? {}), artifactName: 'Blanc-Player-${version}-${arch}.${ext}' };
 
-build.win.icon = 'build/player-icons/icon.ico';
 // Overrides electron-builder's default build/installer.nsh, Blanc's browser
 // registration; Player's include writes nothing.
 build.nsis = { ...build.nsis, artifactName: 'Blanc-Player-Setup-${version}.${ext}', include: 'build/player-installer.nsh' };
 
-build.linux.icon = 'build/player-icons/icon.png';
 build.linux.executableName = 'blanc-player';
 build.linux.target = [{ target: 'deb', arch: ['x64'] }, { target: 'rpm', arch: ['x64'] }];
 build.linux.extraFiles = [{ from: 'build/player-linux/blanc-repository.asc', to: 'blanc-repository.asc' }];

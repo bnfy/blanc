@@ -71,18 +71,15 @@ Feature: Blanc Player is a video window, not a second Blanc
   Scenario: the Island is Player's
     Given Blanc is installed
     And Blanc hands Player a page on the first site
-    Then the Island shows "Blanc Player", Back, Forward, Reload, the site and a Blanc button
+    Then the Island shows only Back, Forward, Reload and the site
     And the Island has no address field, tab dots, shield, Space mark, favorite, downloads or close button
 
   @F64-10 @F64
-  Scenario: the Blanc button brings Blanc forward, and hides without Blanc
-    Given Blanc is installed
-    And Blanc hands Player a page on the first site
-    When I click the Island's Blanc button
+  Scenario: Open Blanc in the recent-sites window brings Blanc forward
+    When Player is opened directly
+    And Blanc is installed
+    And I choose Open Blanc in the recent-sites window
     Then Blanc was asked to come forward without a page
-    Given Blanc isn't installed
-    When Blanc hands Player a page on the second site
-    Then the second site's Island has no Blanc button
 
   @F64-11 @F64
   Scenario: the first-visit line shows once
@@ -106,6 +103,7 @@ Feature: Blanc Player is a video window, not a second Blanc
     Given Player has played no site
     And Blanc hands Player a page on the first site
     And Blanc hands Player a page on the second site
+    And the first site's page then changes its title
     When Player is opened directly
     Then the recent-sites window lists the second site, then the first
     And Player shows no site window

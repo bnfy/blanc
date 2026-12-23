@@ -1626,7 +1626,6 @@
           "miniWindowCanMove": true,
           "player": {
             "site": "player-island-1",
-            "blancAvailable": true,
             "notice": {
               "kind": "player-notice-1",
               "action": "player-notice-1"
@@ -1729,7 +1728,6 @@
           "miniWindowCanMove": true,
           "player": {
             "site": "player-island-1",
-            "blancAvailable": true,
             "notice": {
               "kind": "player-notice-1",
               "action": "player-notice-1"
@@ -6938,28 +6936,6 @@
         false
       ]
     },
-    "switchToBlanc": {
-      "kind": "send",
-      "platforms": [
-        "darwin",
-        "win32",
-        "linux"
-      ],
-      "channel": "chrome:player-blanc",
-      "calls": [
-        {
-          "label": "typical",
-          "args": [],
-          "sends": [
-            {
-              "kind": "send",
-              "channel": "chrome:player-blanc",
-              "args": []
-            }
-          ]
-        }
-      ]
-    },
     "dismissPlayerNotice": {
       "kind": "send",
       "platforms": [
@@ -7343,7 +7319,6 @@
               "miniWindowCanMove": true,
               "player": {
                 "site": "player-island-1",
-                "blancAvailable": true,
                 "notice": {
                   "kind": "player-notice-1",
                   "action": "player-notice-1"
@@ -7416,7 +7391,6 @@
                 "miniWindowCanMove": true,
                 "player": {
                   "site": "player-island-1",
-                  "blancAvailable": true,
                   "notice": {
                     "kind": "player-notice-1",
                     "action": "player-notice-1"
@@ -7564,7 +7538,6 @@
               "miniWindowCanMove": true,
               "player": {
                 "site": "player-island-1",
-                "blancAvailable": true,
                 "notice": {
                   "kind": "player-notice-1",
                   "action": "player-notice-1"
@@ -7744,7 +7717,6 @@
                 "miniWindowCanMove": true,
                 "player": {
                   "site": "player-island-1",
-                  "blancAvailable": true,
                   "notice": {
                     "kind": "player-notice-1",
                     "action": "player-notice-1"

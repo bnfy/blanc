@@ -1,19 +1,18 @@
-# Blanc Player 1.56.1
+# Blanc Player 1.0.0
 
 Blanc Player is a small companion app for Blanc that plays protected video:
 the videos and music on sites that use Widevine copy protection. It is the
 first release of Blanc Player.
 
-Blanc Player is built from the same source as Blanc 1.56.1 (tag
-`player-v1.56.1` in [bnfy/blanc](https://github.com/bnfy/blanc), the same
-commit as Blanc's `v1.56.1`), under its own name, its own app ID and its own
-data folder.
+Blanc Player has its own version number, separate from Blanc's. It is built
+from the same source as Blanc, at the tag `player-v1.0.0` in
+[bnfy/blanc](https://github.com/bnfy/blanc), under its own name, its own app
+ID and its own data folder.
 
 ## What it does
 
 - **One window per site.** Each site you open in Blanc Player gets its own
-  window, with Back, Forward, Reload, the site's address and a **Blanc**
-  button that brings Blanc to the front.
+  window, with Back, Forward, Reload and the site's address.
 - **Your browsing stays in Blanc.** Blanc Player has no address field, tabs,
   Spaces, Favorites or history. A link to another site opens in Blanc.
 - **Recent sites.** Opened on its own, Blanc Player lists the sites you
@@ -26,9 +25,9 @@ data folder.
 
 ## Downloads
 
-- **Mac with Apple Silicon:** `Blanc-Player-1.56.1-arm64.dmg`. Intel Macs
+- **Mac with Apple Silicon:** `Blanc-Player-1.0.0-arm64.dmg`. Intel Macs
   aren't supported; Blanc for Intel Macs plays protected video itself.
-- **Windows (x64):** `Blanc-Player-Setup-1.56.1.exe`, signed by Bananify
+- **Windows (x64):** `Blanc-Player-Setup-1.0.0.exe`, signed by Bananify
   Creative.
 
 There is no Linux version yet.

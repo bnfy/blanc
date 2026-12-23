@@ -251,3 +251,14 @@ test('ordinary packaging records only distributed components when uBO is exclude
   assert.doesNotThrow(() => verifyPackagedCompliance(resources));
 });
 
+
+test("Blanc Player's SBOM names Player and its own version, and changes nothing else", () => {
+  const blanc = JSON.parse(createComplianceArtifacts().files['compliance/runtime-sbom.cdx.json']);
+  const player = JSON.parse(createComplianceArtifacts({
+    application: { name: 'blanc-player', productName: 'Blanc Player', version: '1.0.0' },
+  }).files['compliance/runtime-sbom.cdx.json']);
+  assert.equal(player.metadata.component.name, 'Blanc Player');
+  assert.equal(player.metadata.component.version, '1.0.0');
+  assert.equal(player.metadata.component['bom-ref'], 'application:runtime:blanc-player@1.0.0');
+  assert.deepEqual(player.components, blanc.components);
+});
