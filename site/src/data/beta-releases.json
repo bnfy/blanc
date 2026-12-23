@@ -1,5 +1,180 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.30",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.30",
+    "name": "Blanc Beta 2.0.0-beta.30",
+    "publishedAt": "2026-12-23T22:45:18.000Z",
+    "humanDate": "December 23, 2026",
+    "machineDate": "2026-12-23",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.30",
+    "anchor": "beta-mac-2-0-0-beta-30",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new Start Page."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Blanc opens with a painted skate scene that turns from day to night at 7 p.m. and back at 5 a.m. Switch it yourself with the sun or moon button, or choose Auto, Light or Dark in Customize. If you already chose a wallpaper, it stays, and you'll find the new one in Customize under Kickturn."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Extras."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Canvas, Mahjong, Finish setup and What's new now share one menu at the bottom of the Start Page. A dot on the button means setup or What's new is waiting there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Simpler shortcuts."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Start Page shortcuts show only their icons. Point at one to see its name."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "New app icons."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Ink is the new default, and Blanc 2 and Blanc 2 Cream join the list. You can now pick from pictures in Settings → Appearance. If you chose an icon yourself, it stays."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Export your Favorites."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Favorites page can now save them all to a bookmarks file."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Blanc Beta now counts its launches."
+                  },
+                  {
+                    "type": "text",
+                    "value": " If you left Help improve Blanc on, each launch sends a random ID, the version and your Mac's type, never the sites you visit. You can turn it off in Settings → Privacy and security."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Blanc Player opens your page after it installs."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Sometimes the app installed but the page didn't open."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Start Pages with a customized clock"
+                  },
+                  {
+                    "type": "text",
+                    "value": " can go quiet again to save memory when you leave them in the background."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play in Blanc Beta. A notice offers to install Blanc Player, a small companion app, and opens the page there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.29",
     "product": "beta",
     "platform": "mac",
