@@ -107,6 +107,14 @@
     findBrowsers();
   });
 
+  // The status line sticks just below the header (pages.css).
+  if (typeof ResizeObserver === 'function') {
+    const header = document.getElementById('favTop');
+    new ResizeObserver(() => {
+      document.body.style.setProperty('--fav-head-now', `${header.offsetHeight}px`);
+    }).observe(header);
+  }
+
   // Export: main asks where to save. The result is said under the heading,
   // where an import's is.
   exportBtn.addEventListener('click', async () => {

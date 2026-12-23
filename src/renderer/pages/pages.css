@@ -2741,6 +2741,16 @@ body.fav-page .fav-edit-input[aria-invalid="true"] { border-color: var(--danger)
 body.fav-page .fav-edit-save { border-color: var(--accent); background: var(--accent); color: var(--bg); }
 body.fav-page .fav-edit-save:hover { border-color: var(--accent); background: var(--accent); filter: brightness(1.08); }
 body.fav-page .fav-edit-save:disabled { opacity: 0.5; }
+/* What an export or import said stays in view under the pinned header, however
+   far the list is scrolled: a failed save must not go unseen. bookmarks.js
+   keeps --fav-head-now at the header's height, which grows when it wraps. */
+body.fav-page #importStatus:not(:empty) {
+  position: sticky;
+  top: var(--fav-head-now, var(--fav-head-h));
+  z-index: 2;
+  padding: 2px 0;
+  background: var(--bg);
+}
 /* Short of room, Export keeps its icon (and its name for screen readers and
    the tooltip) so the header stays one row in every language. */
 @media (max-width: 1280px) {
