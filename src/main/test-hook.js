@@ -1231,7 +1231,6 @@ function install(refs) {
     playerSessionFile() { return playerTest.sessionFile(); },
     playerSetBlancApps(apps) { return playerTest.setBlancApps(apps); },
     playerBlancRequests() { return playerTest.blancRequests(); },
-    playerResetFirstVisit() { return playerTest.resetFirstVisit(); },
     playerArmQuit() { return playerTest.armQuit(); },
     playerHomeState() { return playerTest.home(); },
     playerHomeScript(script) { return playerTest.homeScript(script); },

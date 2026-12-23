@@ -214,6 +214,7 @@ if (window.location.protocol === 'blanc:') {
         remove: (id) => invoke('pages:bookmarks:remove', id),
         clearFavicon: (url) => invoke('pages:bookmarks:clear-favicon', url),
         import: () => invoke('pages:bookmarks:import'),
+        export: () => invoke('pages:bookmarks:export'),
         browserSources: () => invoke('pages:bookmarks:browser-sources'),
         importBrowser: (id) => invoke('pages:bookmarks:import-browser', id),
         setFolder: (id, folder) => invoke('pages:bookmarks:set-folder', id, folder),

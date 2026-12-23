@@ -888,7 +888,6 @@ interface Island {
   OpenFindBar();
   SiteInfoForgetCertificateException() => (bool result);
   KeepMiniWindow() => (bool result);
-  DismissPlayerNotice();
   RunPlayerNoticeAction();
   ListMiniSwitchTabs() => (array<MiniSwitchRow> result);
   GoToMiniSwitchTab(string key) => (MiniSwitchResult result);

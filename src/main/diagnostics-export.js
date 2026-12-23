@@ -1,13 +1,12 @@
 const fs = require('node:fs');
 const { randomUUID } = require('node:crypto');
 
-async function writeDiagnosticsFile(file, report, { fileSystem = fs.promises, nonce = randomUUID } = {}) {
-  if (typeof file !== 'string' || !file || !report || typeof report !== 'object') {
-    throw new TypeError('a destination and diagnostics report are required');
-  }
+/** Write a file the person chose in a save dialog: complete or not at all,
+ * so a failed export never leaves half a file or damages the one it replaces. */
+async function writeExportFile(file, text, { fileSystem = fs.promises, nonce = randomUUID } = {}) {
   const temporary = `${file}.${nonce()}.tmp`;
   try {
-    await fileSystem.writeFile(temporary, `${JSON.stringify(report, null, 2)}\n`, {
+    await fileSystem.writeFile(temporary, text, {
       encoding: 'utf8',
       mode: 0o600,
     });
@@ -17,4 +16,11 @@ async function writeDiagnosticsFile(file, report, { fileSystem = fs.promises, no
   }
 }
 
-module.exports = { writeDiagnosticsFile };
+async function writeDiagnosticsFile(file, report, options) {
+  if (typeof file !== 'string' || !file || !report || typeof report !== 'object') {
+    throw new TypeError('a destination and diagnostics report are required');
+  }
+  await writeExportFile(file, `${JSON.stringify(report, null, 2)}\n`, options);
+}
+
+module.exports = { writeDiagnosticsFile, writeExportFile };

@@ -12795,7 +12795,6 @@ function registerIpcHandlers() {
   // Mini Window (#1138): the Island's Open in Blanc keeps this window.
   chromeHandle('chrome:mini-keep', () => keepMiniWindow(rt()));
   // Blanc Player's Island (player-surface.js lists these for Player only).
-  chromeOn('chrome:player-notice-dismiss', () => { if (isPlayer()) dismissPlayerNotice(rt()); });
   chromeOn('chrome:player-notice-action', () => { if (isPlayer()) rt().playerNotice?.run?.(); });
   // Switch to tabs elsewhere (#1734 part 2): never while a private tab is
   // in front, as the Archive (F52).
@@ -13942,18 +13941,13 @@ function playerLinkRule(tab, wc, targetUrl, disposition) {
   return decision;
 }
 
-// The line under a Player window's Island: the first-visit line until the
-// person presses Got it (player-state.json), then download and update lines
-// (playerNotice). Never focused, so the page keeps the keyboard.
-let playerStateStore = null;
-const ensurePlayerStateStore = () => (playerStateStore ??= new JsonStore('player-state', {}));
-
+// The line under a Player window's Island, for a finished download or a ready
+// update (playerNotice). Never focused, so the page keeps the keyboard.
 function playerPayload(runtime) {
   if (!isPlayer() || !runtime?.player) return null;
-  const firstVisit = ensurePlayerStateStore().data.firstVisitSeen !== true;
   const notice = runtime.playerNotice
     ? { kind: runtime.playerNotice.kind, action: runtime.playerNotice.action }
-    : firstVisit ? { kind: 'first-visit', action: 'dismiss' } : null;
+    : null;
   return { site: runtime.player.site, notice };
 }
 
@@ -13969,13 +13963,9 @@ function playerNotice(runtime, notice) {
 }
 
 function dismissPlayerNotice(runtime) {
-  if (runtime.playerNotice) {
-    runtime.playerNotice = null;
-    broadcastPlayerWindow(runtime);
-    return;
-  }
-  ensurePlayerStateStore().updateAndFlush((data) => { data.firstVisitSeen = true; });
-  for (const candidate of windowRuntimes.all()) if (candidate.player) broadcastPlayerWindow(candidate);
+  if (!runtime.playerNotice) return;
+  runtime.playerNotice = null;
+  broadcastPlayerWindow(runtime);
 }
 
 // ---- Blanc Player's recent sites (player-sites.json) and its own windows ----
@@ -17405,7 +17395,6 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
         recentSites: () => playerRecentSites.normalizeSites(ensurePlayerSitesStore().data.sites),
         resetRecentSites: () => { ensurePlayerSitesStore().updateAndFlush((data) => { data.sites = []; }); return true; },
         running: () => !isQuitting,
-        resetFirstVisit: () => { ensurePlayerStateStore().updateAndFlush((data) => { delete data.firstVisitSeen; }); return true; },
         menuAccelerators: () => {
           const out = [];
           const walk = (menu) => {
@@ -17439,6 +17428,16 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
               actions: shown('pillActions'), shortcuts: shown('pillShortcuts'),
               notice: text('playerNoticeText'),
               noticeAction: text('playerNoticeAction'),
+              look: (() => {
+                const pill = document.getElementById('islandPill');
+                const style = getComputedStyle(pill);
+                return {
+                  lightMode: matchMedia('(prefers-color-scheme: light)').matches,
+                  face: getComputedStyle(pill, '::after').backgroundColor,
+                  ink: getComputedStyle(document.getElementById('pillDomain')).color,
+                  corner: style.cornerTopLeftShape, radius: parseFloat(style.borderTopLeftRadius), height: pill.offsetHeight,
+                };
+              })(),
             };
           })()`);
           return { ...state, overlayMode: runtime.overlayMode ?? null, stripFocused: wc.isFocused() };

@@ -23,7 +23,7 @@ const PLAYER_CHANNELS = Object.freeze(new Set([
   'window:close', 'window:maximize', 'window:minimize',
   'overlay:close', 'overlay:panel-drawn', 'permissions:respond',
   // Player's own (spec: the lines under the Island).
-  'chrome:player-notice-dismiss', 'chrome:player-notice-action',
+  'chrome:player-notice-action',
   // Player's internal pages (pages.js): its recent sites and its own Settings.
   'pages:player-home:list', 'pages:player-home:open', 'pages:player-home:remove', 'pages:player-home:open-blanc',
   'pages:settings:get', 'pages:settings:set', 'pages:settings:language', 'pages:settings:check-for-updates',

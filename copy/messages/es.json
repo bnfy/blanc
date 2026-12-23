@@ -6763,6 +6763,26 @@
     "message": "Más acciones",
     "source": "sha256:c70334a4344de3c08a8812ce82fcbe0a193fc5d79dd2b1e4933dda2260bed7d2"
   },
+  "favorites.export.button": {
+    "message": "Exportar favoritos…",
+    "source": "sha256:d7d1374ff334ffe013434508d97edd5381daa22e74d07c3f848398fb1d822618"
+  },
+  "favorites.export.title": {
+    "message": "Exportar favoritos",
+    "source": "sha256:597d3fa4fb03a95c47d1a02e177044967d3a85a37b1a86edd74c28fac311144c"
+  },
+  "favorites.export.exported": {
+    "message": "{count, plural, one {Se exportó # favorito.} many {Se exportaron # favoritos.} other {Se exportaron # favoritos.}}",
+    "source": "sha256:e044894b03a85da4c8e3092b16011caf5d63549fa06dd2e43e0c50a177b1d4ad"
+  },
+  "favorites.export.empty": {
+    "message": "No hay favoritos para exportar.",
+    "source": "sha256:9983181be5c74a64498cff08b3d3a14b09e7cf62cfbc81abc7f470ea89537faf"
+  },
+  "favorites.export.failed": {
+    "message": "No se pudo guardar ese archivo.",
+    "source": "sha256:9d97464ca1a93311fa96766ffd7c01cd7b4a976d55db11979635a1c5cd7d4c40"
+  },
   "favorites.import.menu": {
     "message": "Traer mis cosas a Blanc",
     "source": "sha256:7c0b597b34e0d5fc033ac5ac1476dac7ebce2209ba9000c93c7e51abcf813144"
@@ -10250,18 +10270,6 @@
   "player.island.brand": {
     "message": "Blanc Player",
     "source": "sha256:4a668d61389f56a2c0c9893a4eb0fae0336fe0a5cbbec4d60638e3994743586a"
-  },
-  "player.notice.firstVisit.lead": {
-    "message": "Blanc Player reproduce el vídeo protegido para Blanc.",
-    "source": "sha256:ee7a7d1288a45571310adc0ea13e66d3ed8c211b68ea257b225605c023409b26"
-  },
-  "player.notice.firstVisit.body": {
-    "message": "Tus pestañas, Favoritos y Spaces se quedan en Blanc.",
-    "source": "sha256:76c8b05ebfef4e7eba6bc018687171bc67f4be3dd3c4286c0cf3f819ec8361a5"
-  },
-  "player.notice.gotIt": {
-    "message": "Entendido",
-    "source": "sha256:ac60d37d2af45eeab3216b260db0e9bb9f1c1e0fcf912c87959ecb19805fc54c"
   },
   "player.notice.saved": {
     "message": "Guardado en Descargas",

@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "files": {
     "mac-arm64": {
-      "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.0/Blanc-Player-1.0.0-arm64-mac.zip",
-      "size": 170261630,
-      "sha256": "15d3b8fab3a874cd306a92c727e6d1f091e43a7f5b99eaf2985c2618c47d1923"
+      "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.1/Blanc-Player-1.0.1-arm64-mac.zip",
+      "size": 170261709,
+      "sha256": "46a3525464bc8166e65d543bf1aae1eda9b46fae9a7f6b23d2db983c76169590"
     },
     "windows-x64": {
-      "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.0/Blanc-Player-Setup-1.0.0.exe",
-      "size": 169321064,
-      "sha256": "bf432c28dac066b218235d7979dc7c9b3ad79c45e0c78b8bd2d79d95ab85816a"
+      "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.1/Blanc-Player-Setup-1.0.1.exe",
+      "size": 169317656,
+      "sha256": "2f85f5ae8421565f128eaaf0f33da08d61b092d991dd5f58e5c8c98e33468b11"
     }
   }
 }

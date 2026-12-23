@@ -1911,6 +1911,15 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="favorites_manager_edit_title">Editar favorito</string>
     <string name="favorites_manager_edit_folder">Carpeta</string>
     <string name="favorites_manager_more_short">Más acciones</string>
+    <string name="favorites_export_button">Exportar favoritos…</string>
+    <string name="favorites_export_title">Exportar favoritos</string>
+    <plurals name="favorites_export_exported">
+        <item quantity="one">Se exportó %1$d favorito.</item>
+        <item quantity="many">Se exportaron %1$d favoritos.</item>
+        <item quantity="other">Se exportaron %1$d favoritos.</item>
+    </plurals>
+    <string name="favorites_export_empty">No hay favoritos para exportar.</string>
+    <string name="favorites_export_failed">No se pudo guardar ese archivo.</string>
     <string name="favorites_import_menu">Traer mis cosas a Blanc</string>
     <plurals name="favorites_manager_results">
         <item quantity="one">%1$d resultado</item>
@@ -2908,9 +2917,6 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="player_menu_zoom_window">Zoom</string>
     <string name="player_menu_full_screen">Activar pantalla completa</string>
     <string name="player_island_brand">Blanc Player</string>
-    <string name="player_notice_first_visit_lead">Blanc Player reproduce el vídeo protegido para Blanc.</string>
-    <string name="player_notice_first_visit_body">Tus pestañas, Favoritos y Spaces se quedan en Blanc.</string>
-    <string name="player_notice_got_it">Entendido</string>
     <string name="player_notice_saved">Guardado en Descargas</string>
     <string name="player_notice_show">Mostrar</string>
     <string name="player_notice_update_ready">Hay una actualización de Blanc Player lista.</string>

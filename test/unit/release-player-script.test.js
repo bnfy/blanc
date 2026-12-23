@@ -162,11 +162,13 @@ test('the Sigstore manifest is signed with the pinned identity through Safari', 
   assert.match(script, /runtime-sbom\.cdx\.json" "\$STAGE_DIR\/Blanc-Player-\$VERSION\.cdx\.json"/);
 });
 
-test('the release notes and runbook exist for the first release', () => {
-  const notes = fs.readFileSync(path.join(root, 'docs/press/release-notes/player-v1.0.0.md'), 'utf8');
-  assert.match(notes, /^# Blanc Player 1\.0\.0/);
-  assert.match(notes, /player-v1\.0\.0/);
-  assert.match(notes, /Blanc-Player-1\.0\.0-arm64\.dmg/);
+test('the release notes exist for the version about to ship, and so does the runbook', () => {
+  const version = require('../../build/player.config.cjs').extraMetadata.version;
+  const notes = fs.readFileSync(path.join(root, `docs/press/release-notes/player-v${version}.md`), 'utf8');
+  assert.ok(notes.startsWith(`# Blanc Player ${version}\n`));
+  for (const name of [`player-v${version}`, `Blanc-Player-${version}-arm64.dmg`, `Blanc-Player-Setup-${version}.exe`]) {
+    assert.ok(notes.includes(name), name);
+  }
   assert.doesNotMatch(notes, /AppImage|\.deb|\.rpm/, 'no Linux files in a Mac and Windows release');
   const runbook = fs.readFileSync(path.join(root, 'docs/blanc-player-release.md'), 'utf8');
   assert.doesNotMatch(runbook, /BLANC_PLAYER_SOURCE_TAG/);

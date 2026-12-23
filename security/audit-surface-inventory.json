@@ -66,7 +66,7 @@
     },
     {
       "file": "cloudflare/ping-worker/src/dl.js",
-      "sha256": "148d1de497bc7c175def8698bf207234bde94d408739516739890382bbdbb6cd",
+      "sha256": "1f83460fd1a0dc4cae3b0aae004421aed6edc835c7cac8970e29dd7f3288a2ab",
       "literalChannels": [],
       "role": "privileged implementation or service"
     },
@@ -273,7 +273,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "011699a81c551aca03143612d5a33ce74a7ae01d431282e2cd51fe9e79dcb706",
+      "sha256": "6a17e49f226c454d3d1032f4ef8272e3e774d5386d05d98533936cd63811320c",
       "literalChannels": [
         "activate",
         "bang-icons:changed",
@@ -343,7 +343,6 @@
         "chrome:page-tint",
         "chrome:pill-notice",
         "chrome:player-notice-action",
-        "chrome:player-notice-dismiss",
         "chrome:preview-vertical-tabs-width",
         "chrome:remote-tabs-list",
         "chrome:remote-tabs-updated",
@@ -545,7 +544,7 @@
     },
     {
       "file": "src/main/pages.js",
-      "sha256": "377db11b2698055ea95f16f6fa052de55d2f3895b714f6c1504dbf39ae8f0325",
+      "sha256": "80724a7a6cb67584e131d69c0b49628ee1a9bb67df4596ae8ac49a70fe3ab10c",
       "literalChannels": [
         "blanc",
         "pages:app-version",
@@ -565,6 +564,7 @@
         "pages:bookmarks:clear-favicon",
         "pages:bookmarks:create-folder",
         "pages:bookmarks:edit",
+        "pages:bookmarks:export",
         "pages:bookmarks:import",
         "pages:bookmarks:import-browser",
         "pages:bookmarks:list",
@@ -724,7 +724,7 @@
     },
     {
       "file": "src/main/preload.js",
-      "sha256": "4762da59d539f22acb7abe407c112f43e3312f2c384fd0a5c376a6a37d3a65ef",
+      "sha256": "92f99605223064bc9767f5f59aea6436af0b8e518a175008420f1f9b34ec3ac4",
       "literalChannels": [
         "bang-icons:changed",
         "bangs:changed",
@@ -781,7 +781,6 @@
         "chrome:page-tint",
         "chrome:pill-notice",
         "chrome:player-notice-action",
-        "chrome:player-notice-dismiss",
         "chrome:preview-vertical-tabs-width",
         "chrome:remote-tabs-list",
         "chrome:remote-tabs-updated",
@@ -1052,7 +1051,7 @@
     },
     {
       "file": "src/main/tab-preload.js",
-      "sha256": "94d1e0baba672ec46eb05f2e8992156947343bd384ec6e1ba3654d96e2fcb0b6",
+      "sha256": "fddd7aefc07f2346a989b1176af140c341753302de5dc0dee35bd3d5ba5db48f",
       "literalChannels": [
         "page-tint:changed",
         "pages:app-version",
@@ -1073,6 +1072,7 @@
         "pages:bookmarks:clear-favicon",
         "pages:bookmarks:create-folder",
         "pages:bookmarks:edit",
+        "pages:bookmarks:export",
         "pages:bookmarks:import",
         "pages:bookmarks:import-browser",
         "pages:bookmarks:list",

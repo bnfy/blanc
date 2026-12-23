@@ -1911,6 +1911,15 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="favorites_manager_edit_title">Modifier le favori</string>
     <string name="favorites_manager_edit_folder">Dossier</string>
     <string name="favorites_manager_more_short">Autres actions</string>
+    <string name="favorites_export_button">Exporter les favoris…</string>
+    <string name="favorites_export_title">Exporter les favoris</string>
+    <plurals name="favorites_export_exported">
+        <item quantity="one">%1$d favori exporté.</item>
+        <item quantity="many">%1$d favoris exportés.</item>
+        <item quantity="other">%1$d favoris exportés.</item>
+    </plurals>
+    <string name="favorites_export_empty">Aucun favori à exporter.</string>
+    <string name="favorites_export_failed">Impossible d’enregistrer ce fichier.</string>
     <string name="favorites_import_menu">Apporter mes données dans Blanc</string>
     <plurals name="favorites_manager_results">
         <item quantity="one">%1$d résultat</item>
@@ -2908,9 +2917,6 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="player_menu_zoom_window">Réduire/agrandir</string>
     <string name="player_menu_full_screen">Passer en mode plein écran</string>
     <string name="player_island_brand">Blanc Player</string>
-    <string name="player_notice_first_visit_lead">Blanc Player lit les vidéos protégées pour Blanc.</string>
-    <string name="player_notice_first_visit_body">Vos onglets, Favoris et Spaces restent dans Blanc.</string>
-    <string name="player_notice_got_it">Compris</string>
     <string name="player_notice_saved">Enregistré dans Téléchargements</string>
     <string name="player_notice_show">Afficher</string>
     <string name="player_notice_update_ready">Une mise à jour de Blanc Player est prête.</string>

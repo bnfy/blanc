@@ -20,6 +20,7 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `bookmarks.browserSources` | invoke | `pages:bookmarks:browser-sources` | newtab, bookmarks | List installed browsers Favorites can be imported from. |
 | `bookmarks.importBrowser` | invoke | `pages:bookmarks:import-browser` | newtab, bookmarks | Import Favorites from one installed browser. |
 | `bookmarks.import` | invoke | `pages:bookmarks:import` | newtab, bookmarks | Import Favorites from a bookmarks HTML file chosen in a native dialog. |
+| `bookmarks.export` | invoke | `pages:bookmarks:export` | bookmarks | Save this profile's Favorites as a bookmarks HTML file through a native save dialog. |
 | `bookmarks.remove` | invoke | `pages:bookmarks:remove` | bookmarks | Remove one Favorite. |
 | `bookmarks.setFolder` | invoke | `pages:bookmarks:set-folder` | bookmarks | Move a Favorite into a folder, or out of folders with null. |
 | `bookmarks.renameFolder` | invoke | `pages:bookmarks:rename-folder` | bookmarks | Rename a Favorites folder. |

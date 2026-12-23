@@ -3,7 +3,8 @@
 // Blanc Player's look (spec
 // docs/superpowers/specs/2026-11-30-blanc-player-reduced-role-design.md,
 // December 22, 2026 amendment): Blanc's own icon and colors, no branding of
-// its own, and an Island shaped like the latest Blanc Beta's.
+// its own, and an Island sized like the latest Blanc Beta's. December 23, 2026:
+// the Island is always dark, with fully round ends.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -28,25 +29,44 @@ test("Player ships Blanc's own icons", () => {
   for (const os of ['mac', 'win', 'linux']) assert.equal(player[os].icon, blanc[os].icon, os);
 });
 
-test('the Island carries no name, mark or color of its own', () => {
+test('the Island carries no name or mark of its own', () => {
   assert.doesNotMatch(read('src/renderer/index.html'), /player-brand|pillPlayerBrand/);
-  const own = rule(app, PLAYER);
-  assert.deepEqual(Object.keys(own).sort(), ['--island-resting-corner', '--island-resting-shape']);
 });
 
-test("the Island has the latest Blanc Beta's geometry", () => {
+test("the Island and its line are always dark, in dark mode's own colors", () => {
+  const dark = /@media \(prefers-color-scheme: dark\) \{\s*:root \{([\s\S]*?)\}/.exec(strip(app))[1];
+  const values = Object.fromEntries([...dark.matchAll(/(--[a-z-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]));
+  const own = rule(app, `${PLAYER} :is(#islandPill, .player-notice)`);
+  for (const name of ['--island-resting-surface', '--island-resting-edge', '--shadow-island-resting', '--surface',
+    '--surface-raised', '--border', '--text', '--text-dim', '--accent', '--accent-dim']) {
+    assert.ok(values[name], name);
+    assert.equal(own[name], values[name], name);
+  }
+  // The page's color is inherited already computed, so the Island sets its own.
+  assert.equal(own.color, 'var(--text)');
+  assert.equal(own['color-scheme'], 'dark');
+  // Its sizes and colors apply in both appearances: no light or dark variant.
+  assert.doesNotMatch(strip(app), /prefers-color-scheme[^}]*data-flavor="player"/);
+});
+
+test('the Island has fully round ends', () => {
+  const pill = rule(app, `${PLAYER} #islandPill`);
+  assert.equal(pill['border-radius'], 'var(--radius-full)');
+  assert.equal(pill['corner-shape'], 'round');
+  assert.equal(rule(app, ':root')['--radius-full'], '999px');
+});
+
+test("the Island has the latest Blanc Beta's sizes", () => {
   const root = rule(beta, ':root');
   const base = rule(app, ':root');
   // Already the same in both builds, so Player sets nothing for these.
   for (const name of ['--island-resting-height', '--pill-zoom', '--strip-h']) assert.equal(base[name], root[name], name);
-  const own = rule(app, PLAYER);
-  for (const name of Object.keys(own)) assert.equal(own[name], root[name], name);
   const same = (selector, props, fallback = true) => {
     const theirs = rule(beta, selector);
     const ours = { ...(fallback ? rule(app, selector) : {}), ...rule(app, `${PLAYER} ${selector}`) };
     for (const prop of props) assert.equal(ours[prop], theirs[prop], `${selector} ${prop}`);
   };
-  same('#islandPill', ['--pill-content-scale', 'gap', 'margin-top', 'height', 'padding', 'zoom', 'border-radius', 'corner-shape']);
+  same('#islandPill', ['--pill-content-scale', 'gap', 'margin-top', 'height', 'zoom']);
   same('.pill-btn', ['width', 'height']);
   same('#pillNav .pill-btn svg', ['width', 'height'], false);
   same('#pillDomain', ['font-size', 'font-weight']);

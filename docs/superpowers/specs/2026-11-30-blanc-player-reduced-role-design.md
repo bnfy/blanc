@@ -1,5 +1,21 @@
 # Blanc Player's reduced role: a video window, not a second Blanc
 
+## December 23, 2026 amendment: a dark Island with round ends, and no first-visit line
+
+The owner watched Netflix in Player 1.0.0 with the Mac in light mode: "I don't
+like how the island stays so noticeable", then "make the island always in dark
+mode and let's totally round the ends". For the Island only, these replace two
+points of the December 22 amendment below:
+
+- **The Island is always dark**, whatever the system appearance, in Blanc's own
+  dark-mode colors. The line that can appear under it matches. Player's
+  recent-sites window and Settings still follow the system.
+- **Its ends are fully round** instead of Blanc Beta's iPhone-style corners. Its
+  height and its button, address and site icon sizes are still the beta's.
+- **No first-visit line** (owner: "do we need this notice at all?"). A site
+  opens with nothing under the Island. The short lines for a finished download
+  and a ready update stay. This replaces "The first-visit line" below.
+
 ## December 22, 2026 amendment: no branding of its own, and no Blanc button
 
 The owner stopped Player's first release to change its look, tried a new icon

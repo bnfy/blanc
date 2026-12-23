@@ -82,15 +82,10 @@ Feature: Blanc Player is a video window, not a second Blanc
     Then Blanc was asked to come forward without a page
 
   @F64-11 @F64
-  Scenario: the first-visit line shows once
-    Given Player has never opened a page
-    And Blanc hands Player a page on the first site
-    Then the line "Blanc Player plays protected video for Blanc." shows under the Island
-    And the page kept the keyboard focus
-    When I press "Got it" on that line
-    Then no line shows under the Island
-    When Blanc hands Player a page on the second site
-    Then no line shows under the second site's Island
+  Scenario: a site opens with nothing under the Island
+    When Blanc hands Player a page on the first site
+    Then the Island shows only Back, Forward, Reload and the site
+    And no line shows under the Island
 
   @F64-12 @F64
   Scenario: Player's menus have none of Blanc's browsing keys
@@ -167,17 +162,14 @@ Feature: Blanc Player is a video window, not a second Blanc
 
   @F64-21 @F64
   Scenario: a finished download shows a short line with Show
-    Given Player has never opened a page
-    And Blanc hands Player a page on the first site
-    And I press "Got it" on that line
+    Given Blanc hands Player a page on the first site
     When a download from the page finishes
     Then the line "Saved to Downloads" shows under the Island with "Show"
+    And the page kept the keyboard focus
 
   @F64-22 @F64
   Scenario: a downloaded update offers Restart to Update
-    Given Player has never opened a page
-    And Blanc hands Player a page on the first site
-    And I press "Got it" on that line
+    Given Blanc hands Player a page on the first site
     When an update for Player has downloaded
     Then the line "A Blanc Player update is ready." shows under the Island with "Restart to Update"
     When I press "Restart to Update" on that line
@@ -189,3 +181,9 @@ Feature: Blanc Player is a video window, not a second Blanc
     And Blanc hands Player a page on the second site
     When I close the first site's window
     Then only the second site's page is still running
+
+  @F64-24 @F64
+  Scenario: the Island stays dark, with round ends, in light mode
+    Given I set the appearance to "light"
+    When Blanc hands Player a page on the first site
+    Then the Island is dark with fully round ends in light mode

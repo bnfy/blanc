@@ -8,6 +8,8 @@ const { isPlayer } = require('./flavor');
 const { allowsChannel, playerSettingsPatch } = require('./player-surface');
 const { pageIds, pageKeys, pagePath, pageEdit } = require('./favorites-page-args');
 const { parseNetscapeBookmarks } = require('./bookmark-import');
+const { buildNetscapeBookmarks } = require('./bookmark-export');
+const { writeExportFile } = require('./diagnostics-export');
 const { createBrowserDataImportService } = require('./browser-data-import');
 
 const MAX_IMPORT_BYTES = 20 * 1024 * 1024; // 20 MiB
@@ -267,8 +269,8 @@ function setupPages(hooks = {}) {
   // A private tab can show Favorites (typed, or the private Start Page's
   // link) but never pins, so it offers no Pin.
   handleEvent('pages:bookmarks:capabilities', 'bookmarks', (event) => (hooks.isPrivateSender?.(event.sender)
-    ? { editable: true, tree: true, pins: false }
-    : { editable: true, tree: true }));
+    ? { editable: true, tree: true, export: true, pins: false }
+    : { editable: true, tree: true, export: true }));
   handle('pages:bookmarks:list', ['bookmarks', 'newtab'], () => bookmarks.listBookmarks());
   // Start Page pins (start-page-pins.js): one device-local list that the
   // Start Page and the Favorites page read and change; main tells both when it
@@ -310,6 +312,27 @@ function setupPages(hooks = {}) {
       return { error: 'unreadable' };
     } finally {
       if (file) await file.close().catch(() => {});
+    }
+  });
+  // The whole of this profile's Favorites as a bookmarks file any browser
+  // can import. The page names nothing: main reads the list and the person
+  // picks the file.
+  handle('pages:bookmarks:export', 'bookmarks', async () => {
+    const { html, count } = buildNetscapeBookmarks(bookmarks.getTree());
+    if (!count) return { error: 'empty' };
+    try {
+      const date = new Date().toISOString().slice(0, 10);
+      const picked = await dialog.showSaveDialog(hooks.getMainWindow?.() ?? undefined, {
+        title: t('favorites.export.title'),
+        defaultPath: path.join(app.getPath('downloads'), `Blanc-Favorites-${date}.html`),
+        filters: [{ name: t('favorites.import.filter'), extensions: ['html'] }],
+      });
+      if (picked.canceled || !picked.filePath) return { cancelled: true };
+      await writeExportFile(picked.filePath, html);
+      return { count };
+    } catch (error) {
+      console.warn('[favorites] export failed:', error.code ?? error.name);
+      return { error: 'write-failed' };
     }
   });
   handle('pages:bookmarks:browser-sources', ['bookmarks', 'newtab'], () => browserImport.listSources());
