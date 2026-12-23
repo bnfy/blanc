@@ -5906,6 +5906,19 @@ six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. 
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
 
+**Blanc Beta for Linux 161.0.8219.976 is public (December 23, 2026)**, published at 13:56 UTC from
+`02ddec76a` with 975 as its proof-only N-1, from night `20261223-0400` (637 suite cases on x64 and on
+arm64, none rerun). Settings → Appearance shows each mouse gesture's stroke and what it does, with
+**Edit gestures** to change them, and its rows are in a better order; `native-mouse-gestures` passed
+all 13 checks on the night's prototypes (runs 51335246251 x64, 51335251322 arm64) and
+`native-appearance-captures` pictured the page in light and dark (51335431185, 51335435564) before the
+draft. Repository metadata 51341754978, update proof 51343607444 and repository
+lifecycle 51344287845 passed on all six legs. The VM hand check moved the public 973 to 976 through
+Restart to update, with apt, PackageKit and AppStream offering it (`chromium/linux/hand-checks-l3.md`);
+verify-public 51349623769 passed on all six legs. Production pkg.blanc.day is on generation 976; latest
+stayed v1.56.1. It does not carry `6d4d4e03a`, the blocker memory fix. Website #2094. Ledger:
+`chromium/release/linux-ledger.json`.
+
 **Blanc Beta for Linux 161.0.8219.973 is public (December 21, 2026)**, published at 23:27 UTC from
 `6485afbae` with 972 as its proof-only N-1, from night `20261221-1420` (637 suite cases on x64 and on
 arm64, none rerun). Its one visible change is the switch that keeps the closed Island from growing as
