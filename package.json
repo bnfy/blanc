@@ -236,7 +236,7 @@
     "@mozilla/readability": "0.6.0",
     "dompurify": "3.5.1",
     "electron-updater": "^6.8.11",
-    "tldts-experimental": "7.6.9"
+    "tldts-experimental": "7.6.10"
   },
   "build": {
     "appId": "me.bnfy.bowser",
