@@ -15,7 +15,9 @@ function verifyPackagedCompliance(resourcesDir) {
     version: metadata.blancEcsRuntime, target: metadata.blancEcsTarget,
     archiveSha256: metadata.blancEcsArchiveSha256, frameworkSha256: metadata.blancEcsFrameworkSha256,
   } : undefined;
-  const generated = createComplianceArtifacts({ includeUblock, runtimeOverride });
+  const application = metadata.blancFlavor === 'player'
+    ? { name: metadata.name, productName: metadata.productName, version: metadata.version } : undefined;
+  const generated = createComplianceArtifacts({ includeUblock, runtimeOverride, application });
   const notice = fs.readFileSync(path.join(resourcesDir, 'THIRD_PARTY_NOTICES.txt'), 'utf8');
   const sbom = fs.readFileSync(path.join(resourcesDir, 'runtime-sbom.cdx.json'), 'utf8');
   assert.equal(notice, generated.files['compliance/THIRD_PARTY_NOTICES.txt'], 'packaged notices are stale');
@@ -29,7 +31,7 @@ function verifyPackagedCompliance(resourcesDir) {
   const parsed = JSON.parse(sbom);
   assert.equal(parsed.bomFormat, 'CycloneDX');
   assert.equal(parsed.specVersion, '1.6');
-  assert.equal(parsed.metadata.component.version, require('../package.json').version);
+  assert.equal(parsed.metadata.component.version, application?.version ?? require('../package.json').version);
 
   const expectedLicenses = new Set(generated.runtime.runtimePackages.map(({ component }) =>
     safeLicenseFilename(component.name, component.version)));
@@ -52,7 +54,7 @@ function verifyPackagedCompliance(resourcesDir) {
     assert.ok(fs.statSync(path.join(resourcesDir, file)).size > 0, `packaged framework notice is missing: ${file}`);
   }
   assert.equal(
-    includeUblock && !runtimeOverride ? fs.readFileSync(path.join(ROOT, 'compliance/runtime-sbom.cdx.json'), 'utf8') : generated.files['compliance/runtime-sbom.cdx.json'],
+    includeUblock && !runtimeOverride && !application ? fs.readFileSync(path.join(ROOT, 'compliance/runtime-sbom.cdx.json'), 'utf8') : generated.files['compliance/runtime-sbom.cdx.json'],
     sbom,
     'packaged runtime SBOM differs from the release input'
   );

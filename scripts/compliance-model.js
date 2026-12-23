@@ -319,7 +319,7 @@ function buildSbom(model) {
   });
 }
 
-function runtimeSbom(model, policy, runtimeOverride) {
+function runtimeSbom(model, policy, runtimeOverride, application) {
   const closure = runtimeClosure(model);
   const components = [];
   const refsByName = new Map();
@@ -363,7 +363,9 @@ function runtimeSbom(model, policy, runtimeOverride) {
     }
   }
 
-  const rootRef = `application:runtime:${model.pkg.name}@${model.pkg.version}`;
+  // Blanc Player is this source under its own name and version.
+  const version = application?.version ?? model.pkg.version;
+  const rootRef = `application:runtime:${application?.name ?? model.pkg.name}@${version}`;
   const rootDeps = new Set([
     electron['bom-ref'],
     'asset:inter-font',
@@ -381,8 +383,8 @@ function runtimeSbom(model, policy, runtimeOverride) {
 
   return {
     sbom: bom({
-      name: model.pkg.productName || model.pkg.name,
-      version: model.pkg.version,
+      name: application?.productName ?? (model.pkg.productName || model.pkg.name),
+      version,
       rootRef,
       components,
       dependencies,
@@ -449,7 +451,7 @@ function notices(runtime, policy, application) {
   return lines.join('\n');
 }
 
-function createComplianceArtifacts({ includeUblock = true, runtimeOverride } = {}) {
+function createComplianceArtifacts({ includeUblock = true, runtimeOverride, application } = {}) {
   const policy = readJson('compliance/policy.json');
   if (!includeUblock) policy.assets = policy.assets.filter(asset => asset.id !== 'ublock-origin');
   if (policy.schemaVersion !== 1) throw new Error('unsupported compliance policy schema');
@@ -473,7 +475,7 @@ function createComplianceArtifacts({ includeUblock = true, runtimeOverride } = {
     lockFile: 'site/package-lock.json',
     policy,
   });
-  const runtime = runtimeSbom(root, policy, runtimeOverride);
+  const runtime = runtimeSbom(root, policy, runtimeOverride, application);
   return {
     policy,
     runtime,

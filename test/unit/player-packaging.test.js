@@ -19,7 +19,16 @@ test('Player is its own app, built as the player flavor', () => {
   assert.equal(config.appId, 'me.bnfy.blanc.player');
   assert.equal(config.appId, appIdFor('player'));
   assert.equal(config.productName, 'Blanc Player');
-  assert.deepEqual(config.extraMetadata, { name: 'blanc-player', productName: 'Blanc Player', blancFlavor: 'player' });
+  assert.deepEqual(config.extraMetadata, { name: 'blanc-player', productName: 'Blanc Player', version: config.extraMetadata.version, blancFlavor: 'player' });
+});
+
+test('Player has its own version, which the build bakes in and the Mac build number follows', () => {
+  const { version } = config.extraMetadata;
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  const [major, minor, patch] = version.split('.').map(Number);
+  assert.ok(minor < 100 && patch < 100);
+  assert.equal(config.mac.bundleVersion, String(major * 10000 + minor * 100 + patch));
+  assert.ok(fs.existsSync(path.join(__dirname, `../../docs/press/release-notes/player-v${version}.md`)), 'its release notes are checked in');
 });
 
 test('Player shares no install folder, updater cache or desktop ID with Blanc', () => {
@@ -57,7 +66,6 @@ test('Player on the Mac: its name, Apple Silicon only, Blanc\'s signer, no profi
   for (const [key, value] of usage) assert.match(value, /Blanc Player/, key);
   assert.equal(config.mac.provisioningProfile, undefined);
   assert.equal(config.mac.identity, blanc.mac.identity);
-  assert.equal(config.mac.bundleVersion, blanc.mac.bundleVersion);
   assert.deepEqual(config.mac.target, [{ target: 'dmg', arch: ['arm64'] }, { target: 'zip', arch: ['arm64'] }]);
   assert.equal(config.mac.entitlements, 'build/entitlements.player.mac.plist');
   assert.equal(config.mac.entitlementsInherit, blanc.mac.entitlementsInherit);

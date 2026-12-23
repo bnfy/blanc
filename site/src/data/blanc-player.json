@@ -1,15 +1,15 @@
 {
-  "_note": "Blanc Player's download page (blanc.day/player) builds only once release names a published GitHub release of bnfy/blanc-player, or with BLANC_SITE_PLAYER_PREVIEW=1 for review. Fill release from the published release (docs/blanc-player-release.md, After it publishes). Include release.installFiles for the Mac zip and Windows installer. handoff stays false until a published Blanc Beta offers Get Blanc Player (kBlancPlayerPublic on chromium/next). Claims: docs/website-blanc-player-1.56.1-claims.json.",
+  "_note": "Blanc Player's download page (blanc.day/player) builds only once release names a published GitHub release of bnfy/blanc-player, or with BLANC_SITE_PLAYER_PREVIEW=1 for review. Fill release from the published release (docs/blanc-player-release.md, After it publishes). Include release.installFiles for the Mac zip and Windows installer. handoff stays false until a published Blanc Beta offers Get Blanc Player (kBlancPlayerPublic on chromium/next). Claims: docs/website-blanc-player-1.0.0-claims.json.",
   "release": null,
   "handoff": false,
   "preview": {
-    "version": "1.56.1",
-    "tag": "v1.56.1",
+    "version": "1.0.0",
+    "tag": "v1.0.0",
     "publishedAt": null,
-    "releaseUrl": "https://github.com/bnfy/blanc-player/releases/tag/v1.56.1",
+    "releaseUrl": "https://github.com/bnfy/blanc-player/releases/tag/v1.0.0",
     "downloads": [
-      { "platform": "mac", "name": "Blanc-Player-1.56.1-arm64.dmg", "url": "https://github.com/bnfy/blanc-player/releases/download/v1.56.1/Blanc-Player-1.56.1-arm64.dmg" },
-      { "platform": "windows", "name": "Blanc-Player-Setup-1.56.1.exe", "url": "https://github.com/bnfy/blanc-player/releases/download/v1.56.1/Blanc-Player-Setup-1.56.1.exe" }
+      { "platform": "mac", "name": "Blanc-Player-1.0.0-arm64.dmg", "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.0/Blanc-Player-1.0.0-arm64.dmg" },
+      { "platform": "windows", "name": "Blanc-Player-Setup-1.0.0.exe", "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.0/Blanc-Player-Setup-1.0.0.exe" }
     ]
   }
 }

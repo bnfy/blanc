@@ -124,7 +124,9 @@ async function packageCompliance(context) {
     archiveSha256: metadata.blancEcsArchiveSha256, frameworkSha256: metadata.blancEcsFrameworkSha256,
   } : undefined;
   const baseline = createComplianceArtifacts();
-  const generated = createComplianceArtifacts({ includeUblock, runtimeOverride });
+  const application = metadata.blancFlavor === 'player'
+    ? { name: metadata.name, productName: metadata.productName, version: metadata.version } : undefined;
+  const generated = createComplianceArtifacts({ includeUblock, runtimeOverride, application });
   const noticeRelative = 'compliance/THIRD_PARTY_NOTICES.txt';
   const sbomRelative = 'compliance/runtime-sbom.cdx.json';
   const committedNotice = await fs.readFile(path.join(ROOT, noticeRelative), 'utf8');

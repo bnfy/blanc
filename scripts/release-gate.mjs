@@ -38,11 +38,40 @@ export const STAGES = [
   { id: 'site', script: 'site:build' },
 ];
 
+// Blanc Player's own gate (`--flavor player`, scripts/release-player.sh): the
+// checks of what Player ships. Its acceptance runs F64 as Player, and the
+// shared features Player keeps (blocking, permissions and certificates) as
+// Blanc; real downloads have their own script. Everything else in Blanc's gate covers features Player
+// refuses (src/main/player-surface.js); main's CI still ran it on this commit.
+export const PLAYER_FEATURES = [
+  'player', 'ad-blocking', 'permissions-and-auth', 'site-certificate-safety',
+].map((name) => `spec/acceptance/${name}.feature`);
+const PLAYER_STAGE_IDS = new Set(['substrate', 'windows-icons', 'unit', 'acceptance-dry', 'acceptance', 'oauth', 'dns-smoke', 'security']);
+export const PLAYER_STAGES = STAGES.filter((stage) => PLAYER_STAGE_IDS.has(stage.id))
+  // Its own id, so a Player pass never counts as Blanc's acceptance.
+  .flatMap((stage) => (stage.acceptance
+    ? [{ ...stage, id: 'player-acceptance' }, { id: 'save-downloads', script: 'test:save-downloads:desktop' }]
+    : [stage]));
+
+export function gateFor(flavor = 'blanc') {
+  if (flavor === 'blanc') return { flavor, stages: STAGES, name: 'Press gate', select: (expected) => expected };
+  if (flavor !== 'player') throw new Error(`unknown flavor: ${flavor}`);
+  return {
+    flavor, stages: PLAYER_STAGES, name: 'Player gate',
+    select(expected) {
+      const chosen = expected.filter((s) => PLAYER_FEATURES.includes(s.location.replace(/:\d+$/, '')));
+      const missing = PLAYER_FEATURES.filter((file) => !chosen.some((s) => s.location.startsWith(`${file}:`)));
+      if (missing.length) throw new Error(`no scenarios in ${missing.join(', ')}`);
+      return chosen;
+    },
+  };
+}
+
 // ---- key ----------------------------------------------------------------
 
 // The release operator's own inputs: no stage reads them, so a pass made by
 // release:prepare without them still counts inside release.sh.
-const OPERATOR_ENV = /^(BLANC_RELEASE_|BLANC_COSIGN_|BLANC_MAC_)|^(BLANC_EVS_PYTHON|BLANC_MIGRATION_BASE_VERSION)$/;
+const OPERATOR_ENV = /^(BLANC_RELEASE_|BLANC_COSIGN_|BLANC_MAC_|BLANC_PLAYER_)|^(BLANC_EVS_PYTHON|BLANC_MIGRATION_BASE_VERSION)$/;
 
 export function sha256(data) {
   return crypto.createHash('sha256').update(data).digest('hex');
@@ -269,8 +298,8 @@ function shortTime(iso) {
 }
 
 /** The block release.sh's log keeps and the release incident quotes verbatim. */
-export function evidenceBlock({ commit, digest, stages, acceptance, ledgerSha256 }) {
-  const lines = [`Press gate evidence: commit ${commit} key ${digest.slice(0, 12)}`];
+export function evidenceBlock({ commit, digest, stages, acceptance, ledgerSha256, name = 'Press gate' }) {
+  const lines = [`${name} evidence: commit ${commit} key ${digest.slice(0, 12)}`];
   for (const { stage, record } of stages) {
     const id = stage.id.padEnd(18);
     if (stage.acceptance && acceptance) {
@@ -298,10 +327,10 @@ export function evidenceBlock({ commit, digest, stages, acceptance, ledgerSha256
  * ledger and its evidence files. `attempt` is the current attempt, for the
  * `fresh` stages; without it they cannot pass (status, not a release).
  */
-export function verifyLedger({ commit, digest, dir, expected, now = Date.now(), maxAge = FRESHNESS_MS, attempt }) {
+export function verifyLedger({ commit, digest, dir, expected, now = Date.now(), maxAge = FRESHNESS_MS, attempt, gate = gateFor() }) {
   const records = readLedger(dir);
   const problems = [];
-  const stages = STAGES.map((stage) => {
+  const stages = gate.stages.map((stage) => {
     const record = stagePass(records, stage, digest, { dir, now, maxAge, attempt });
     if (!record) problems.push(`${stage.id} has no reusable pass`);
     return { stage, record };
@@ -325,7 +354,7 @@ export function verifyLedger({ commit, digest, dir, expected, now = Date.now(), 
   }
   const ledgerFile = path.join(dir, 'ledger.ndjson');
   const ledgerSha256 = fs.existsSync(ledgerFile) ? sha256File(ledgerFile) : null;
-  return { ok: problems.length === 0, problems, acceptance, text: evidenceBlock({ commit, digest, stages, acceptance, ledgerSha256 }) };
+  return { ok: problems.length === 0, problems, acceptance, text: evidenceBlock({ commit, digest, stages, acceptance, ledgerSha256, name: gate.name }) };
 }
 
 // ---- running ------------------------------------------------------------
@@ -377,14 +406,23 @@ export const realRunner = {
  */
 export async function run({
   root, env = process.env, runner = realRunner, now = () => Date.now(), keepGoing = false, log = console.log, signals = process,
+  flavor = 'blanc',
 }) {
+  const gate = gateFor(flavor);
+  const selectExpected = () => gate.select(runner.expected(root));
   const { key, clean } = runner.key(root, env);
   const digest = keyDigest(key);
   if (!clean) {
     log('release gate: the working tree is not clean, so this run is not recorded and reuses nothing.');
-    for (const stage of STAGES) {
+    for (const stage of gate.stages) {
       log(`\n==> ${stage.id}: npm run ${stage.script}`);
-      const { code } = await runner.stage(root, stage.script, { env });
+      let args = [];
+      if (stage.acceptance && flavor !== 'blanc') {
+        const only = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-gate-only-')), 'only.json');
+        fs.writeFileSync(only, JSON.stringify(selectExpected().map((s) => s.location)));
+        args = ['--only', only];
+      }
+      const { code } = await runner.stage(root, stage.script, { args, env });
       if (code !== 0) return code || 1;
     }
     return 0;
@@ -409,14 +447,14 @@ export async function run({
   let expected = null;
   let failed = false;
   try {
-    for (const stage of STAGES) {
+    for (const stage of gate.stages) {
       if (interrupted) break;
       const records = readLedger(dir);
       let args = [];
       let stageEnv = env;
       if (stage.acceptance) {
         try {
-          expected ??= runner.expected(root);
+          expected ??= selectExpected();
         } catch (error) {
           log(`\n==> acceptance: ${error.message}`);
           failed = true;
@@ -430,10 +468,14 @@ export async function run({
           log(`skip acceptance: all ${expected.length} scenarios passed (attempt(s) ${[...new Set([...state.values()].map((s) => s.passed.attempt))].join(', ')})`);
           continue;
         }
-        if (remaining.length && remaining.length < expected.length) {
+        const partial = remaining.length > 0 && remaining.length < expected.length;
+        // Player's set is never the whole profile, so it is always named.
+        if (partial || flavor !== 'blanc') {
           const only = path.join(dir, 'acceptance', `${attempt}-only.json`);
-          fs.writeFileSync(only, JSON.stringify(remaining));
+          fs.writeFileSync(only, JSON.stringify(remaining.length ? remaining : expected.map((s) => s.location)));
           args = ['--only', only];
+        }
+        if (partial) {
           log(`\n==> acceptance: ${expected.length - remaining.length} of ${expected.length} scenarios already passed; running the ${remaining.length} still owed`);
         }
         stageEnv = { ...env, BLANC_ACCEPTANCE_MESSAGES_DIR: path.join(dir, 'acceptance'), BLANC_ACCEPTANCE_RUN_PREFIX: `${attempt}-` };
@@ -486,8 +528,8 @@ export async function run({
   }
   let verdict;
   try {
-    expected ??= runner.expected(root);
-    verdict = verifyLedger({ commit: key.commit, digest, dir, expected, now: now(), attempt });
+    expected ??= selectExpected();
+    verdict = verifyLedger({ commit: key.commit, digest, dir, expected, now: now(), attempt, gate });
   } catch (error) {
     log(`release gate: could not verify: ${error.message}`);
     return 1;
@@ -504,14 +546,15 @@ export async function run({
 }
 
 /** Reports what is recorded under the current key, running nothing. */
-export function status({ root, env = process.env, runner = realRunner, now = Date.now(), log = console.log }) {
+export function status({ root, env = process.env, runner = realRunner, now = Date.now(), log = console.log, flavor = 'blanc' }) {
+  const gate = gateFor(flavor);
   const { key, clean } = runner.key(root, env);
   if (!clean) {
     log('release gate: the working tree is not clean; nothing can be reused.');
     return 1;
   }
   const digest = keyDigest(key);
-  const verdict = verifyLedger({ commit: key.commit, digest, dir: ledgerDir(root, key.commit), expected: runner.expected(root), now });
+  const verdict = verifyLedger({ commit: key.commit, digest, dir: ledgerDir(root, key.commit), expected: gate.select(runner.expected(root)), now, gate });
   log(verdict.text);
   const pending = verdict.problems.filter((p) => !p.startsWith('security '));
   log(pending.length ? `\nStill owed:\n${pending.map((p) => `  ${p}`).join('\n')}` : '\nEverything but release:security (always rerun) has a reusable pass.');
@@ -519,7 +562,8 @@ export function status({ root, env = process.env, runner = realRunner, now = Dat
 }
 
 /** Installs exactly as release.sh does, then runs every owed stage, keeping going past failures. */
-export async function prepare({ root, env = process.env, log = console.log }) {
+export async function prepare({ root, env = process.env, log = console.log, flavor = 'blanc' }) {
+  const gate = gateFor(flavor);
   if (capture('git', ['status', '--porcelain'], root) !== '') {
     log('release:prepare: the working tree is not clean. Use the clean release worktree.');
     return 1;
@@ -534,22 +578,27 @@ export async function prepare({ root, env = process.env, log = console.log }) {
   if (process.platform === 'darwin') {
     spawn('caffeinate', ['-dimsu', '-w', String(process.pid)], { detached: true, stdio: 'ignore' }).unref();
   }
-  for (const args of [['run', 'ublock:distribution'], ['ci'], ['ci', '--prefix', 'site']]) {
+  const installs = [['run', 'ublock:distribution'], ['ci']];
+  // Player's gate builds no site, and scripts/release-player.sh installs none.
+  if (gate.stages.some((stage) => stage.id === 'site')) installs.push(['ci', '--prefix', 'site']);
+  for (const args of installs) {
     log(`\n==> npm ${args.join(' ')}`);
     const result = spawnSync(command('npm'), args, { cwd: root, env, stdio: 'inherit', shell: process.platform === 'win32' });
     if (result.status !== 0) return result.status || 1;
   }
-  return run({ root, env, keepGoing: true, log });
+  return run({ root, env, keepGoing: true, log, flavor });
 }
 
 async function main(argv) {
   const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const at = argv.indexOf('--flavor');
+  const flavor = at < 0 ? 'blanc' : argv[at + 1];
   switch (argv[0]) {
-    case 'run': return run({ root });
-    case 'prepare': return prepare({ root });
-    case 'status': return status({ root });
+    case 'run': return run({ root, flavor });
+    case 'prepare': return prepare({ root, flavor });
+    case 'status': return status({ root, flavor });
     default:
-      console.error('usage: release-gate.mjs run | prepare | status');
+      console.error('usage: release-gate.mjs run | prepare | status [--flavor player]');
       return 2;
   }
 }
