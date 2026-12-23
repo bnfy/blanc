@@ -65,6 +65,10 @@
         const picked = await window.BlancBookmarkFile.pick();
         return picked.entries ? request('importEntries', [picked.entries], 60000) : picked;
       },
+      // Export Favorites…: the browser asks where to save and writes
+      // Chromium's bookmarks file. It answers when the dialog is done, however
+      // long that takes (a timer's longest wait, not the usual 15 seconds).
+      export: () => request('export', [], 2 ** 31 - 1),
       browserSources: () => request('browserSources', [], 30000),
       importBrowser: id => request('importBrowser', [String(id ?? '')], 60000),
       onChanged: listen('bookmarks'),

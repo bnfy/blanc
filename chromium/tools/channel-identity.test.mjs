@@ -72,20 +72,34 @@ test('every image handed to the Dock is given its real size first', () => {
   assert.equal(source.match(/applicationIconImage = (?!nil)/g).length, 2);
 });
 
-test('every channel opens with plain Sunrise as its app icon (owner, 2026-12-22)', () => {
+test('Ink remains the default alongside Blanc 2 and all saved Sunrise choices', () => {
   const ui = read('blanc/browser/ui/blanc_prototype_ui.cc');
-  assert.match(read('patches/0029-blanc-patron-icons.patch'), /RegisterStringPref\("blanc\.app_icon", "sunrise"\)/);
+  assert.match(read('patches/0029-blanc-patron-icons.patch'), /RegisterStringPref\("blanc\.app_icon", "ink"\)/);
   assert.doesNotMatch(ui, /SetDefaultPrefValue\(kAppIconPref/, 'no channel replaces the registered default');
-  // Blanc Beta and Blanc 2.0 share one catalog, whose bundle icon is Sunrise.
+  // Blanc Beta and Blanc 2.0 share one catalog, whose bundle icon is Ink.
   const patch = read('patches/0082-blanc-beta-app-icon.patch');
   assert.doesNotMatch(patch, /branding\/beta\/(Assets|app)/);
   const catalog = JSON.parse(read('blanc/branding/release/icon-manifest.json'));
-  assert.equal(catalog.stacks.sunrise, 'BlancDK');
+  assert.equal(catalog.stacks.ink, 'BlancDK');
+  assert.equal(catalog.stacks['blanc-2'], 'Blanc2');
+  assert.equal(catalog.stacks['blanc-2-cream'], 'Blanc2Cream');
+  assert.match(read('patches/0029-blanc-patron-icons.patch'), /value: 'blanc-2', name: 'Blanc 2'/);
+  assert.match(read('patches/0029-blanc-patron-icons.patch'), /value: 'blanc-2-cream', name: 'Blanc 2 Cream'/);
+  assert.ok(ui.includes('icon != "blanc-2-cream"'));
+  assert.ok(ui.includes('icon == "blanc-2-cream") file = dark ? "pages/icon-blanc-2.png" : "pages/icon-blanc-2-cream.png"'));
+  assert.ok(ui.includes('icon != "blanc-2"'));
+  assert.ok(ui.includes('icon == "blanc-2") file = "pages/icon-blanc-2.png"'));
+  assert.equal(catalog.stacks.sunrise, 'Icon');
   // Every colorway the Dock can be handed has its Light and Dark image, built in.
-  const images = Object.keys(JSON.parse(read('blanc/branding/beta/icon-manifest.json')).dock).sort();
-  const dock = ui.slice(ui.indexOf('const char* stack = icon == "sunrise"'), ui.indexOf('SetDockIconFromBundle(std::string(stack)'));
+  const {dock: renders} = JSON.parse(read('blanc/branding/beta/icon-manifest.json'));
+  // Cream is a Light appearance. In Dark both marks use the dark tile.
+  assert.notEqual(renders['Blanc2Cream-light.png'], renders['Blanc2-light.png']);
+  assert.notEqual(renders['Blanc2Cream-light.png'], renders['Blanc2Cream-dark.png']);
+  assert.equal(renders['Blanc2Cream-dark.png'], renders['Blanc2-dark.png']);
+  const images = Object.keys(renders).sort();
+  const dock = ui.slice(ui.indexOf('const char* stack = icon == "ink"'), ui.indexOf('SetDockIconFromBundle(std::string(stack)'));
   const stacks = [...dock.matchAll(/\? "(\w+)"/g)].map(m => m[1]);
-  assert.equal(stacks.length, 5);
+  assert.equal(stacks.length, 8);
   assert.deepEqual(stacks.flatMap(name => [`${name}-dark.png`, `${name}-light.png`]).sort(), images);
   assert.deepEqual([...read('blanc/BUILD.gn').match(/foreach\(name, \[ (.*?) \]\)/)[1].matchAll(/"(\w+)"/g)].map(m => m[1]).sort(), stacks.sort());
 });

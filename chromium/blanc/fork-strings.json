@@ -3942,5 +3942,69 @@
     "fr": "Enregistrer",
     "it": "Salva",
     "pt-BR": "Salvar"
+  },
+  "start.extras.title": {
+    "en": "Extras",
+    "de": "Extras",
+    "es": "Extras",
+    "fr": "Extras",
+    "it": "Extra",
+    "pt-BR": "Extras"
+  },
+  "start.extras.draw": {
+    "en": "Draw something",
+    "de": "Etwas zeichnen",
+    "es": "Dibuja algo",
+    "fr": "Dessiner",
+    "it": "Disegna qualcosa",
+    "pt-BR": "Desenhe algo"
+  },
+  "start.extras.play": {
+    "en": "Play a round",
+    "de": "Eine Runde spielen",
+    "es": "Juega una partida",
+    "fr": "Jouer une partie",
+    "it": "Gioca una partita",
+    "pt-BR": "Jogue uma partida"
+  },
+  "start.extras.new": {
+    "en": "What’s new",
+    "de": "Neuerungen",
+    "es": "Novedades",
+    "fr": "Nouveautés",
+    "it": "Novità",
+    "pt-BR": "Novidades"
+  },
+  "start.kickturn.day": {
+    "en": "Switch to day",
+    "de": "Zur Tagansicht wechseln",
+    "es": "Cambiar a día",
+    "fr": "Passer au jour",
+    "it": "Passa al giorno",
+    "pt-BR": "Alternar para o dia"
+  },
+  "start.kickturn.night": {
+    "en": "Switch to night",
+    "de": "Zur Nachtansicht wechseln",
+    "es": "Cambiar a noche",
+    "fr": "Passer à la nuit",
+    "it": "Passa alla notte",
+    "pt-BR": "Alternar para a noite"
+  },
+  "start.kickturn.strokes": {
+    "en": "Brush strokes",
+    "de": "Pinselstriche",
+    "es": "Pinceladas",
+    "fr": "Coups de pinceau",
+    "it": "Pennellate",
+    "pt-BR": "Pinceladas"
+  },
+  "start.kickturn.hour24": {
+    "en": "24-hour clock",
+    "de": "24-Stunden-Uhr",
+    "es": "Reloj de 24 horas",
+    "fr": "Format 24 heures",
+    "it": "Formato 24 ore",
+    "pt-BR": "Relógio de 24 horas"
   }
 }

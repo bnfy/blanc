@@ -1,9 +1,11 @@
 // Telemetry (F21): shipping's telemetry.js and day-one-signals.js. Included
 // inside blanc_prototype_ui.cc's anonymous namespace, after first_run.inc.
-// Consent comes first, the events are fixed, and only a build that reports a
-// Blanc release version sends anything. The preview reports none
-// (BlancReleaseVersion), so it mints no install id and sends nothing (owner,
-// 2026-11-04). mahjong_play joins these when the Mahjong page does.
+// Consent comes first, the events are fixed, and only a build that ships sends
+// anything. The preview has no version to report (TelemetryVersion), so it
+// mints no install id and sends nothing (owner, 2026-11-04). Blanc Beta sends
+// its launch and nothing else, marked as the beta's, for people who left Help
+// improve Blanc on (owner, 2026-12-23); the collector counts it apart from
+// Blanc. mahjong_play joins these when the Mahjong page does.
 
 // install.json's fields: device-wide, never in a profile, never synced.
 constexpr char kTelemetryInstallPref[] = "blanc.telemetry.install";
@@ -32,7 +34,27 @@ std::string TelemetryTestHost() {
   return blanc::BlancTestLaunch()
       ? command_line->GetSwitchValueASCII("blanc-test-telemetry-host") : std::string();
 }
-// settings.js and telemetry.js's gates together: a release build, first run
+// The version a launch reports: Blanc's own for a release, and for the beta
+// what its About page shows (2.0.0-beta.N on the Mac, Chromium's version with
+// the build number on Windows and Linux). Empty, so silent, in the preview and
+// in a local-qualification build, which is never distributed. What's New keeps
+// its own source (BlancReleaseVersion), which stays empty in the beta.
+std::string TelemetryVersion() {
+  if (blanc::BlancTestLaunch())
+    return base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII("blanc-test-version");
+#if BUILDFLAG(BLANC_BETA_LOCAL_QUALIFICATION)
+  return std::string();
+#elif BUILDFLAG(BLANC_BETA_CHANNEL)
+#if BUILDFLAG(IS_MAC)
+  return blanc::BundleVersion().first;
+#else
+  return std::string(version_info::GetVersionNumber());
+#endif
+#else
+  return std::string(blanc::ReleaseVersion());
+#endif
+}
+// settings.js and telemetry.js's gates together: a build that ships, first run
 // finished, and the person's choice left on.
 bool TelemetryAllowed() {
   // A test can only send to an explicitly selected loopback collector.
@@ -45,9 +67,13 @@ bool TelemetryAllowed() {
         host.has_username() || host.has_password() || host.has_query() ||
         host.has_ref() || host.path() != "/") return false;
   }
-  return !BlancReleaseVersion().empty() && !FirstRunPending() &&
+  return !TelemetryVersion().empty() && !FirstRunPending() &&
          g_privacy_writes_pending == 0 && !g_privacy_commit_failed &&
          g_browser_process->local_state()->GetBoolean(kUsagePingPref);
+}
+// The feature and first-day events. The beta sends its launch only.
+bool TelemetryEventsAllowed() {
+  return !BUILDFLAG(BLANC_BETA_CHANNEL) && TelemetryAllowed();
 }
 
 // Minted only on the way to a send, so a declined choice leaves no id. Callers
@@ -79,10 +105,10 @@ base::DictValue TelemetryPayload() {
   TelemetrySession& session = Telemetry();
   if (!session.session_id) session.session_id = base::RandIntInclusive(1, 0x7fffffff);
   const base::DictValue install = TelemetryInstall();
-  return base::DictValue()
+  base::DictValue payload = base::DictValue()
       .Set("installId", *install.FindString("id"))
       .Set("sessionId", session.session_id)
-      .Set("version", BlancReleaseVersion())
+      .Set("version", TelemetryVersion())
       .Set("platform", blanc::kHostPlatform)
 #if defined(ARCH_CPU_ARM64)
       .Set("arch", "arm64")
@@ -90,6 +116,10 @@ base::DictValue TelemetryPayload() {
       .Set("arch", "x64")
 #endif
       .Set("osVersion", TelemetryOsVersion());
+#if BUILDFLAG(BLANC_BETA_CHANNEL)
+  payload.Set("channel", "beta");
+#endif
+  return payload;
 }
 
 // Fire and forget: a failed or blocked event changes nothing for the person.
@@ -131,7 +161,7 @@ bool WithinDayOne(const base::DictValue& install) {
   return created && now >= *created && now - *created < kDayOneWindowMs;
 }
 bool TelemetryEmitDayOne(const std::string& signal, const char* field) {
-  if (!TelemetryAllowed()) return false;
+  if (!TelemetryEventsAllowed()) return false;
   base::DictValue install = TelemetryInstall();
   if (install.FindBool(field).value_or(false) || !WithinDayOne(install)) return false;
   install.Set(field, true);
@@ -148,7 +178,7 @@ void TelemetryNoteDefault(shell_integration::DefaultWebClientState state) {
   }
 }
 void TelemetryCheckDefault() {
-  if (!TelemetryAllowed()) return;
+  if (!TelemetryEventsAllowed()) return;
   const base::DictValue install = TelemetryInstall();
   if (install.FindBool("day1Default").value_or(false) || !WithinDayOne(install)) {
     Telemetry().default_check.Stop();
@@ -182,7 +212,7 @@ void TelemetryLaunch() {
   if (!TelemetryAllowed()) return;
   TelemetryPost("app_launch", "/ping", base::DictValue());
   TelemetrySession& session = Telemetry();
-  if (session.starting) return;
+  if (session.starting || !TelemetryEventsAllowed()) return;
   session.starting = true;
   base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
       FROM_HERE, base::BindOnce(&TelemetryActivateDayOne),
@@ -190,6 +220,7 @@ void TelemetryLaunch() {
 }
 void TelemetryLayoutUsed(const std::string& layout) {
   if (layout != "ledger" && layout != "billboard" && layout != "shelf" && layout != "tally") return;
+  if (!TelemetryEventsAllowed()) return;
   TelemetryPost("newtab_layout:" + layout, "/event",
                 base::DictValue().Set("event", "newtab_layout").Set("layout", layout));
 }

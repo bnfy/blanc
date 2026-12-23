@@ -1,0 +1,400 @@
+// Use the real desktop documents. Only the profile and native window are test doubles.
+import assert from 'node:assert/strict';
+import {after, test} from 'node:test';
+import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+
+const assets = new URL('../blanc/island/', import.meta.url);
+const origin = 'https://island.test';
+let browser;
+after(() => browser?.close());
+
+async function open(t, path, clockRead = {}, platform = null) {
+  browser ??= await chromium.launch({chromiumSandbox: true, ...(fs.existsSync(chromium.executablePath())
+    ? {executablePath: chromium.executablePath()} : {channel: 'chrome'})});
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: 'light', reducedMotion: 'reduce'});
+  t.after(() => page.close());
+  page.setDefaultTimeout(5000);
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin === origin && url.pathname === '/ui-language.js')
+      return route.fulfill({contentType: 'text/javascript', body: "document.documentElement.dataset.visualTheme='champagne'" +
+        (platform ? `;document.documentElement.dataset.platform='${platform}'` : '')});
+    const file = new URL(url.pathname.slice(1), assets);
+    return url.origin === origin && file.href.startsWith(assets.href) && fs.existsSync(file)
+      ? route.fulfill({path: fileURLToPath(file)}) : route.abort();
+  });
+  await page.addInitScript(clockRead => {
+    Object.defineProperty(navigator, 'platform', {value: 'MacIntel'});
+    window.chrome ??= {};
+    const tab = {id: '1', url: 'https://example.test/', title: 'Example', bookmarked: false};
+    const icon = document.createElement('canvas');
+    icon.width = icon.height = 16;
+    icon.getContext('2d').fillRect(2, 2, 12, 12);
+    const sites = Array.from({length: 12}, (_, i) => ({
+      key: i + '.test', title: 'Site ' + i, url: 'https://' + i + '.test/', favicon: i ? null : icon.toDataURL(),
+    }));
+    window.chrome.send = (kind, [id, method]) => {
+      if (kind === 'blancNewTab') {
+        const values = {pinsList: {pins: sites.slice(0, 3), max: 12}, bookmarks: [], groupsRead: [],
+          topSites: sites, layoutRead: 'billboard', widgetsRead: {shortcutCount: 12}, clockRead,
+          sentItems: [], remoteDevices: []};
+        queueMicrotask(() => window.blancNewTabReply(id, true, values[method] ?? null));
+        return;
+      }
+      if (method === 'toggleBookmark') tab.bookmarked = !tab.bookmarked;
+      const values = {snapshot: {activeTabId: tab.id, groups: [], splits: [], closed: [], extensionsWidth: 0, tabs: [{...tab}]},
+        syncSurface: [], toggleBookmark: true, spaceMeta: {meta: {}, elsewhere: [], held: []}};
+      queueMicrotask(() => window.blancPrototypeReply(id, true, values[method] ?? null));
+    };
+    if (['/index.html', '/overlay.html', '/permission.html'].includes(location.pathname))
+      window.browserAPI = parent.BlancPrototypeHost.apiForDocument(document);
+    window.BlancBrowserApi = {invoke: async () => null};
+  }, clockRead);
+  await page.goto(origin + path);
+  return page;
+}
+
+test('Billboard keeps two rows of six, accessible titles and pin controls on compact tiles', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  await page.waitForSelector('#bbFavorites .bb-site:nth-child(12)');
+  const link = page.locator('#bbFavorites .bb-fav').first();
+  await link.locator('.tile.monochrome').waitFor();
+  assert.equal(await link.getAttribute('title'), 'Site 0');
+  assert.match(await link.getAttribute('aria-label'), /Site 0/);
+  assert.equal(await link.locator('.label').isVisible(), false);
+  const boxes = await page.locator('#bbFavorites .bb-fav').evaluateAll(links =>
+    links.map(el => el.getBoundingClientRect().toJSON()));
+  assert.ok(Math.abs(boxes[0].width - 61.2) < .1 && boxes[0].height === boxes[0].width);
+  assert.equal(boxes[5].top, boxes[0].top);
+  assert.ok(boxes[6].top > boxes[0].bottom);
+  const pin = page.locator('#bbFavorites .bb-site-pin').first();
+  assert.equal(await pin.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+  await link.focus();
+  assert.equal(await pin.evaluate(el => getComputedStyle(el).pointerEvents), 'auto');
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  assert.equal(await link.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(47, 39, 32)');
+  assert.equal(await link.locator('.tile').evaluate(el => getComputedStyle(el).filter), 'invert(1)');
+});
+
+test('closed Island has round ends at each size with or without native glass', async t => {
+  const page = await open(t, '/host.html');
+  const pill = page.frameLocator('#strip').locator('#islandPill');
+  await pill.waitFor();
+  for (const glass of [false, true]) {
+    await page.evaluate(enabled => window.blancPrototypeEvent('nativeGlass', enabled), glass);
+    for (const [size, height] of [['default', 44], ['large', 50], ['extra-large', 56]]) {
+      const result = await pill.evaluate((el, size) => {
+        el.ownerDocument.documentElement.dataset.islandSize = size;
+        const style = getComputedStyle(el);
+        return {height: parseFloat(style.height) * el.currentCSSZoom,
+          radius: parseFloat(style.borderTopLeftRadius) * el.currentCSSZoom,
+          shape: style.cornerTopLeftShape, face: getComputedStyle(el, '::after').cornerTopRightShape};
+      }, size);
+      assert.ok(Math.abs(result.height - height) < .05, JSON.stringify(result));
+      assert.ok(Math.abs(result.radius - height / 2) < .05, JSON.stringify(result));
+      assert.match(result.shape, /^(?:round|superellipse\(1\))$/);
+      assert.equal(result.face, result.shape);
+    }
+  }
+});
+
+test('the same marker follows the saved state in both Islands without covering the Mac glass', async t => {
+  const page = await open(t, '/host.html');
+  const strip = page.frameLocator('#strip'), panel = page.frameLocator('#overlay');
+  const heart = strip.locator('#pillHeart');
+  await heart.waitFor();
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', true));
+  const glass = strip.locator('#islandPill[data-native-glass="on"]');
+  assert.equal(await glass.evaluate(el => getComputedStyle(el, '::after').backgroundColor), 'rgba(0, 0, 0, 0)');
+  const glyph = button => button.locator('svg').evaluate(el => {
+    const s = getComputedStyle(el);
+    return [s.maskImage.includes('favorite-marker.svg'), s.maskPosition, s.backgroundColor];
+  });
+  assert.equal((await glyph(heart))[1], '50% 0%');
+  await heart.click();
+  await strip.locator('#pillHeart.on').waitFor();
+  const saved = [true, '50% 100%', 'rgb(240, 74, 10)'];
+  assert.deepEqual(await glyph(heart), saved);
+  await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
+  const openHeart = panel.locator('#heartBtn');
+  await panel.locator('#heartBtn.favorited').waitFor();
+  assert.deepEqual(await glyph(openHeart), saved);
+  await openHeart.click();
+  await panel.locator('#heartBtn:not(.favorited)').waitFor();
+  assert.equal((await glyph(openHeart))[1], '50% 0%');
+});
+
+test('Kickturn fades night over day on both the page and the glass band, including a quick reversal', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  await page.waitForSelector('[data-kickturn] #bbFavorites .bb-fav');
+  await page.evaluate(() => window.bowserPages.start.setKickturnMode('light'));
+  const settled = 'body[data-wallpaper-phase="kickturn"]:not([data-kickturn-swap])';
+  await page.waitForSelector(settled);
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.chrome.send = (kind, args) => {
+      if (args[1] === 'islandBackdrop' && args[2][0].layers.some(layer => layer.fade)) {
+        const night = document.querySelector('.start-wallpaper-layer.is-fading');
+        window.swap ??= {spec: args[2][0], duration: getComputedStyle(night).transitionDuration,
+          tile: getComputedStyle(document.querySelector('#bbFavorites .bb-fav')).transitionProperty,
+          mail: getComputedStyle(document.querySelector('#blancmailPromoPill')).transitionProperty,
+          phase: document.body.dataset.wallpaperPhase, top: getComputedStyle(night).zIndex};
+      }
+      send(kind, args);
+    };
+  });
+  await page.click('#kickturnSwap');
+  await page.waitForFunction(() => window.swap);
+  const {spec, duration, phase, top, tile, mail} = await page.evaluate(() => window.swap);
+  assert.equal(tile, 'transform');
+  assert.equal(mail, 'opacity, transform, filter');
+  assert.equal(duration, '0.32s');
+  assert.equal(phase, 'kickturn');
+  assert.equal(top, '-1');
+  assert.equal(spec.layers.filter(layer => layer.fade).length, 1);
+  assert.match(spec.layers.find(layer => layer.fade).image, /start-page-kickturn-night\.png/);
+  assert.equal(spec.layers.find(layer => layer.image.includes('start-page-kickturn.png')).opacity, 1);
+  await page.locator('#kickturnSwap').evaluate(button => button.click());
+  await page.waitForSelector(settled);
+  assert.equal(await page.locator('.start-wallpaper-layer.is-visible').count(), 1);
+  // A complete round trip must leave just the target wallpaper and ink.
+  for (const [sky, ink] of [['kickturn-night', 'dark'], ['kickturn', 'light']]) {
+    await page.click('#kickturnSwap');
+    await page.waitForSelector('body[data-wallpaper-phase="' + sky + '"]:not([data-kickturn-swap])');
+    assert.equal(await page.locator('.start-wallpaper-layer.is-visible').getAttribute('data-wallpaper-phase'), sky);
+    assert.equal(await page.locator('html').getAttribute('data-theme'), ink);
+  }
+  const band = await open(t, '/glass-band.html');
+  await band.emulateMedia({reducedMotion: 'no-preference'});
+  await band.evaluate(spec => window.BlancBandBackdrop.paint(spec), spec);
+  const layer = band.locator('#bandBackdrop .fade');
+  assert.deepEqual(await layer.evaluate(el => [getComputedStyle(el).transitionDuration, getComputedStyle(el).zIndex]),
+    [duration, '1']);
+  await band.emulateMedia({reducedMotion: 'reduce'});
+  assert.equal(await layer.evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+});
+
+test('Kickturn follows all desktop themes with both skies and leaves the selected theme in place', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  await page.waitForSelector('[data-kickturn] #bbClock .bb-colon');
+  const themes = Object.keys(JSON.parse(fs.readFileSync(new URL('../../tokens/tokens.json', import.meta.url))).visualThemes);
+  for (const mode of ['light', 'dark']) {
+    await page.evaluate(value => window.bowserPages.start.setKickturnMode(value), mode);
+    const phase = mode === 'dark' ? 'kickturn-night' : 'kickturn';
+    await page.waitForSelector('body[data-wallpaper-phase="' + phase + '"]');
+    for (const theme of themes) {
+      const colors = await page.evaluate(id => {
+        const root = document.documentElement;
+        root.dataset.visualTheme = id;
+        window.dispatchEvent(new Event('blanc-surface-changed'));
+        const style = selector => getComputedStyle(document.querySelector(selector));
+        const token = key => {
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--' + key + ')';
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        };
+        return {theme: root.dataset.visualTheme, mode: root.dataset.theme,
+          ink: token('ink'), paper: token('paper'), accent: token('accent'), surface: token('surface'),
+          clock: style('#bbClock').color, paint: style('.bb-colon').backgroundColor,
+          tile: style('.bb-fav').backgroundColor, extras: style('#startExtras').backgroundColor,
+          button: style('#kickturnSwap').color, date: style('#startDate').color};
+      }, theme);
+      assert.equal(colors.theme, theme);
+      assert.equal(colors.mode, mode);
+      assert.equal(colors.clock, colors.ink);
+      assert.equal(colors.button, colors.ink);
+      assert.equal(colors.date, colors.ink);
+      if (theme !== 'champagne') {
+        assert.equal(colors.paint, colors.accent);
+        assert.equal(colors.extras, colors.paper);
+        assert.equal(colors.tile, colors.surface);
+      } else assert.equal(colors.paint, mode === 'light' ? 'rgb(240, 74, 10)' : 'rgb(255, 100, 31)');
+    }
+  }
+});
+
+test('Kickturn controls survive reload, switch back to Sunrise and keep the original shortcuts', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  await page.waitForSelector('[data-kickturn] .bb-fav');
+  await page.clock.setFixedTime(new Date(2027, 0, 28, 21, 42));
+  await page.reload();
+  await page.waitForSelector('body[data-wallpaper-phase="kickturn-night"]');
+  assert.equal(await page.locator('#bbClock').evaluate(el => getComputedStyle(el).fontWeight), '870');
+  await page.click('#kickturnSwap');
+  await page.waitForSelector('body[data-wallpaper-phase="kickturn"]');
+  await page.click('#customizeButton');
+  for (const key of ['shortcuts', 'strokes', 'hour24']) {
+    const button = page.locator('[data-kickturn-option="' + key + '"]');
+    if (key !== 'hour24' || await button.getAttribute('aria-pressed') === 'false') await button.click();
+  }
+  await page.reload();
+  await page.waitForSelector('body[data-wallpaper-phase="kickturn"][data-hide-strokes][data-hide-shortcuts]');
+  assert.equal(await page.locator('#bbClock').textContent(), '21:42');
+  assert.equal(await page.locator('#bbFavorites').isVisible(), false);
+  await page.click('#customizeButton');
+  await page.click('#sunriseWallpaperPick');
+  await page.reload();
+  await page.waitForSelector('.start-brand #startDate');
+  assert.equal(await page.locator('#kickturnSwap').isVisible(), false);
+  await page.waitForSelector('.bb-fav');
+  assert.equal(await page.locator('.bb-fav').count(), 12);
+  await page.click('#customizeButton');
+  await page.click('#kickturnWallpaperPick');
+  await page.waitForSelector('body[data-wallpaper-phase="kickturn"][data-hide-strokes]');
+});
+
+test('collapsed Extras and Blancmail share pixel-aligned edges after resizing and closing', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  const mail = page.locator('#blancmailPromoPill');
+  await mail.evaluate(el => { el.hidden = false; });
+  for (const [width, height] of [[1200, 732], [510, 707]]) {
+    await page.setViewportSize({width, height});
+    await page.click('#extrasToggle');
+    await page.keyboard.press('Escape');
+    const extras = await page.locator('#startExtras').boundingBox();
+    const pill = await mail.boundingBox();
+    assert.equal(pill.height, 46);
+    assert.equal(extras.height, pill.height);
+    assert.equal(extras.y, pill.y);
+    assert.equal(extras.y, Math.round(extras.y));
+  }
+});
+
+test('Extras keeps both real destinations and dismisses by keyboard and outside click', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  const toggle = page.locator('#extrasToggle');
+  for (const [id, name] of [['paintLink', 'canvas'], ['mahjongLink', 'mahjong']]) {
+    const link = page.locator('#startExtras #' + id);
+    assert.ok(await link.isVisible());
+    assert.equal(await link.getAttribute('href'), 'blanc://' + name + '/');
+    assert.equal(await link.getAttribute('target'), '_blank');
+  }
+  assert.equal(await page.locator('#startExtras #blancmailPromoPill').count(), 0);
+  const sunrise = page.locator('#blancmailPromoPill .blancmail-promo-pill-sunrise');
+  assert.equal(await sunrise.getAttribute('src'), 'sunrise-mark.png');
+  assert.equal(await sunrise.evaluate(el => getComputedStyle(el).content), 'normal');
+  await toggle.click();
+  await page.waitForSelector('#paintLink .extra-detail');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'paintLink');
+  await page.keyboard.press('Escape');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'extrasToggle');
+  await toggle.click();
+  await page.mouse.click(5, 5);
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+});
+
+// The iPhone and iPad app serves this page too, and marks it as its own before
+// the page's scripts run (ios-start.js), as Android's page does.
+for (const platform of ['android', 'ios']) test(`the ${platform} Start Page keeps the phone design`, async t => {
+  const page = await open(t, '/pages/newtab.html', {}, platform);
+  await page.waitForSelector('#bbFavorites .bb-site:nth-child(12)');
+  assert.deepEqual(await page.evaluate(() => ({
+    kickturn: document.body.hasAttribute('data-kickturn'),
+    pick: document.getElementById('kickturnWallpaperPick').hidden,
+    extras: document.getElementById('extrasToggle').hidden,
+    setup: document.getElementById('startExtras').contains(document.getElementById('migrationChecklistShell')),
+    label: getComputedStyle(document.querySelector('.bb-fav .label')).display !== 'none',
+  })), {kickturn: false, pick: true, extras: true, setup: false, label: true});
+});
+
+test('Finish setup and What’s new are Extras rows, marked by a dot until they are done or hidden', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  const toggle = page.locator('#extrasToggle');
+  const dot = () => toggle.evaluate(el => getComputedStyle(el, '::after').content !== 'none');
+  assert.equal(await dot(), false);
+  await page.evaluate(() => {
+    renderMigrationChecklist({visible: true, completedCount: 1, taskCount: 4, syncComplete: true, tabsComplete: false,
+      spaceComplete: false, iphoneAvailable: true, iphoneComplete: false});
+    whatsNew = {version: '2.0.0-beta.30', url: 'https://blanc.day/changelog'};
+    renderWhatsNew();
+  });
+  const setup = page.locator('#migrationChecklistCompact'), news = page.locator('#whatsNewLink');
+  assert.equal(await setup.isVisible() || await news.isVisible(), false);
+  assert.equal(await dot(), true);
+  assert.equal(await toggle.getAttribute('aria-description'), 'Finish setup, What’s new in 2.0.0-beta.30');
+  await toggle.click();
+  assert.equal(await dot(), false);
+  assert.equal(await setup.locator('.extra-progress').textContent(), '1/4');
+  assert.equal(await news.locator('small').textContent(), '2.0.0-beta.30');
+  const rows = await page.locator('#startExtras :is(#extrasToggle, #migrationChecklistCompact, #whatsNewLink, #paintLink, #mahjongLink)')
+    .evaluateAll(all => all.map(el => el.getBoundingClientRect().toJSON()));
+  for (let i = 1; i < rows.length; i++) assert.ok(rows[i].top >= rows[i - 1].bottom - .5, 'rows never overlap');
+  // The list replaces the menu in the same corner, and gives focus back.
+  await setup.click();
+  const list = page.locator('#migrationChecklist');
+  await list.locator('#migrationTabsAction').waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  const box = await list.boundingBox(), launcher = await page.locator('#startExtras').boundingBox();
+  assert.ok(Math.abs(box.x - launcher.x) <= 1 && box.y + box.height <= launcher.y);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.activeElement.id === 'extrasToggle');
+  await toggle.click();
+  await page.click('#whatsNewHide');
+  assert.equal(await news.isVisible(), false);
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(await toggle.getAttribute('aria-description'), 'Finish setup');
+  await page.evaluate(() => renderMigrationChecklist(null));
+  await page.keyboard.press('Escape');
+  assert.equal(await dot(), false);
+});
+
+test('a saved Mac Glass clock still sends unmodified localized text and weight after a wallpaper swap', async t => {
+  const page = await open(t, '/pages/newtab.html', {newtabClockStyle: 'glass', newtabClockWeight: 625});
+  await page.waitForSelector('#bbClock[data-style="glass"]');
+  await page.evaluate(() => {
+    window.blancNativeClock = {render: data => { window.lastGlass = data; return !!data; }};
+    window.dispatchEvent(new Event('resize'));
+  });
+  await page.waitForFunction(() => window.lastGlass?.weight === 625);
+  const phase = await page.locator('body').getAttribute('data-wallpaper-phase');
+  await page.evaluate(() => { window.lastGlass = null; });
+  await page.click('#kickturnSwap');
+  await page.waitForFunction(previous => document.body.dataset.wallpaperPhase !== previous, phase);
+  await page.waitForFunction(() => window.lastGlass?.text === document.getElementById('bbClock').textContent);
+  assert.equal(await page.locator('#bbClock').evaluate(el => getComputedStyle(el, '::after').content), 'none');
+  assert.equal(await page.evaluate(() => window.lastGlass.weight), 625);
+});
+
+// The quiet-tab check (blanc_quiet_probe.h) reads a changed control as unsaved
+// work, so a saved clock must not keep the page awake.
+test('a saved clock and wash leave every Start Page control at its default', async t => {
+  for (const clockRead of [{}, {newtabClockWeight: 320, newtabClockTone: 20, newtabClockColor: 'blue'}]) {
+    const page = await open(t, '/pages/newtab.html', clockRead);
+    await page.waitForSelector('[data-kickturn] #bbFavorites .bb-fav');
+    await page.waitForFunction(weight => document.getElementById('clockWeight').value === weight,
+      String(clockRead.newtabClockWeight ?? 870));
+    const changed = await page.evaluate(() => [...document.querySelectorAll('input, textarea')]
+      .filter(el => el.value !== el.defaultValue || el.checked !== el.defaultChecked).map(el => el.id));
+    assert.deepEqual(changed, []);
+  }
+});
+
+test('Kickturn changes at 19:00 and 05:00, then leaves the private Start Page alone', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  const phase = name => page.waitForSelector('body[data-wallpaper-phase="' + name + '"]');
+  const showAt = async (day, hour, minute) => {
+    await page.clock.setFixedTime(new Date(2027, 0, day, hour, minute));
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  };
+  await showAt(28, 18, 59);
+  await phase('kickturn');
+  await showAt(28, 19, 0);
+  await phase('kickturn-night');
+  await showAt(29, 5, 0);
+  await phase('kickturn');
+  await page.click('#kickturnSwap');
+  await phase('kickturn-night');
+  await page.goto(origin + '/pages/newtab.html?private=1');
+  await page.waitForSelector('html[data-theme="private"] #bbClock');
+  assert.equal(await page.locator('[data-kickturn]').count(), 0);
+  assert.equal(await page.locator('#kickturnWallpaperPick').isVisible(), false);
+  assert.equal(await page.locator('#blancmailPromoPill').isVisible(), false);
+});

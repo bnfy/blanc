@@ -21,6 +21,28 @@ hardware stays pending.
 
 ## Current work
 
+- **Blanc Beta reports its launches (owner, 2026-12-23); unreleased.** No public
+  desktop beta had ever sent a usage event, because `BlancReleaseVersion()` is
+  empty outside tests, so people who moved to the beta looked like people who
+  had left Blanc. Telemetry now has its own version source (`TelemetryVersion()`
+  in `telemetry.inc`): the beta's About version, or `blanc::ReleaseVersion()` in
+  Blanc 2.0, which would have been silent too. What's New still keys off
+  `BlancReleaseVersion()`, so it stays off in both. The beta sends only its
+  launch, with `"channel": "beta"`, and only for someone who finished the
+  welcome steps and left Help improve Blanc on (existing users' saved choice
+  counts; the owner chose not to ask them again). The preview and a
+  local-qualification build stay silent. The collector counts it apart, under
+  `beta:`, and never sends it to Google Analytics.
+  The collector (blanc-ping `a716de52`, bnfy/blanc#2098) and the privacy page's
+  wording (#2097) went live on 2026-12-23. **The first beta that carries this says
+  in its notes that counting starts**; beta.29 doesn't (built from `958d18457`).
+  The outbound check stays as strict as it was: its profiles never finish the
+  welcome steps, so any ping there is a consent failure. Checked by
+  `tests/telemetry-gate.test.mjs` and by a syntax-only compile of
+  `blanc_prototype_ui.cc` with controls, for Mac, Windows and Linux, beta and
+  release. No build has run it yet: confirm the first beta in `/stats`' `beta`
+  block.
+
 - **2026-12-23 — The blocker no longer fills pages' memory, and the Mac Dock icon
   takes 8 MB instead of 266 (owner's report: 2.0.0-beta.28 at 4.5 GB).** Two causes,
   measured on the owner's Mac and reproduced on the Mac Studio. (1) Four times a

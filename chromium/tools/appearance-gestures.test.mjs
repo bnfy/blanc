@@ -48,9 +48,10 @@ function forPlatform(source, platform) {
 }
 
 // A mark in the template for each row, in the order the owner approved on
-// December 22, 2026.
+// December 23, 2026.
 const ROWS = [
   ['Theme picker', 'id="blancAppearance"'],
+  ['App icon', 'id="blancAppIcon"', ['mac']],
   ['Page zoom', 'id="zoomLevel"'],
   ['Font size', 'id="defaultFontSize"'],
   ['Customize fonts', 'id="customize-fonts-subpage-trigger"'],
@@ -61,7 +62,6 @@ const ROWS = [
   ['Open the Island on hover', 'id="blancIslandHoverOpen"'],
   ['Grow the Island', 'id="blancIslandApproachSwell"'],
   ['Vertical tab text size', 'pref-key="blanc.vertical_tabs.text_size"'],
-  ['App icon', 'id="blancAppIcon"', ['mac']],
   ['Unused new tab', 'id="blancReuseNewTab"'],
   ['Ctrl+Tab', 'id="blancTabSwitchOrderRow"'],
   ['Archive inactive tabs', 'id="blancTabArchiveRow"'],
@@ -151,4 +151,21 @@ test('the pad works from the keyboard and says what it did', () => {
   assert.equal(dialog.split('role="status"').length - 1, 2, 'one status line on the page, one in the dialog');
   assert.match(css, /#pad:focus-visible \{\s+outline: 1px solid/);
   assert.ok(!dialog.includes('style="'), 'styles stay in the stylesheet');
+});
+
+test('Mac App icon choices include both Dock appearances for every catalog entry', async () => {
+  const mac = forPlatform(template, 'mac');
+  assert.match(mac, /id="blancAppIcon" role="radiogroup"/);
+  assert.match(mac, /type="radio" name="blancAppIcon"/);
+  assert.doesNotMatch(mac, /settings-dropdown-menu id="blancAppIcon"/);
+  const {blancIconPreviews} = await import('data:text/javascript;base64,' +
+      Buffer.from(stripTypeScriptTypes(page('blanc_app_icon_previews.ts'))).toString('base64'));
+  const {stacks} = JSON.parse(read('blanc/branding/release/icon-manifest.json'));
+  assert.deepEqual(Object.keys(blancIconPreviews), Object.keys(stacks));
+  for (const {light, dark} of Object.values(blancIconPreviews)) {
+    for (const data of [light, dark]) {
+      assert.match(data, /^data:image\/webp;base64,UklGR/);
+    }
+  }
+  assert.notEqual(blancIconPreviews['blanc-2-cream'].light, blancIconPreviews['blanc-2-cream'].dark);
 });

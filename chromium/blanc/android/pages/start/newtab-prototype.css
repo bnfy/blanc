@@ -241,6 +241,75 @@ body.widget-dragging .bb-rail { display: flex; min-height: 96px; }
 /* Shortcuts wrap into centered rows; newtab.js sets how many fit in a row
    (shipping's single row never wraps, at most six tiles there). */
 #bbFavorites { flex-wrap: wrap; justify-content: center; }
+
+/* Billboard's icon-only shortcuts. Keep Android's labeled touch grid and
+   the other Start Page layouts independent of the desktop tile size. */
+:root:not([data-platform="android"], [data-platform="ios"]) #bbFavorites {
+  --shortcut-size: clamp(42px, min(6.8vh, 5vw), 80px);
+  --shortcut-paper: light-dark(#fffcf5, #2f2720);
+  --shortcut-edge: light-dark(rgb(91 56 19 / 10%), rgb(255 222 191 / 11%));
+  --shortcut-ink: light-dark(#231c11, #fff2d9);
+  --shortcut-day: 0 3px 7px #6328000b, 0 10px 20px -10px #60200647;
+  --shortcut-night: 0 3px 9px #08050336, 0 12px 28px -10px #06040075;
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) & { --shortcut-invert: 1; --shortcut-shadow: var(--shortcut-night); }
+  }
+  :root[data-theme="dark"] & { --shortcut-invert: 1; --shortcut-shadow: var(--shortcut-night); }
+  /* A custom wallpaper can override the window's color scheme. */
+  .ledger-body:is([data-wallpaper-style="dark"], [data-wallpaper-ink="light"]) & {
+    --shortcut-invert: 1; --shortcut-shadow: var(--shortcut-night);
+  }
+  .ledger-body:is([data-wallpaper-style="light"], [data-wallpaper-ink="dark"]) & {
+    --shortcut-invert: 0; --shortcut-shadow: var(--shortcut-day);
+  }
+  gap: clamp(8px, 1.1vw, 22px);
+  margin-top: clamp(22px, 4.5vh, 64px);
+
+  /* layoutShortcutRows measures the slot, including during a hover. */
+  .bb-site { display: block; flex: none; width: var(--shortcut-size); }
+  .bb-fav {
+    aspect-ratio: 1;
+    border-radius: 30%;
+    background: var(--shortcut-paper);
+    box-shadow: var(--shortcut-shadow, var(--shortcut-day)), inset 0 0 0 1px var(--shortcut-edge);
+  }
+  .bb-fav .label { display: none; }
+  .bb-fav .tile {
+    width: 100%; height: 100%;
+    border: 0; border-radius: inherit; box-shadow: none;
+    background-color: transparent; background-size: 49%;
+    color: var(--shortcut-ink); font-size: calc(var(--shortcut-size) * .42);
+    font-weight: 680;
+  }
+  .tile.monochrome { filter: invert(var(--shortcut-invert, 0)); }
+  .bb-fav:focus-visible { outline: 2px solid var(--shortcut-ink); outline-offset: 3px; }
+  .bb-site-pin, .bb-site-dismiss {
+    top: -6px; right: -4px;
+    background: var(--shortcut-paper); color: var(--shortcut-ink);
+    border-color: var(--shortcut-edge);
+  }
+  .bb-site-pin { left: -4px; right: auto; }
+  :is(.bb-site-pin, .bb-site-dismiss):hover { border-color: currentColor; }
+  /* The saved pin stays filled. Show controls on hover, focus or touch. */
+  @media (hover: hover) {
+    .bb-site.pinned:not(:hover, :focus-within) .bb-site-pin {
+      opacity: 0; pointer-events: none; transform: scale(.88);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bb-fav { transition: transform .2s cubic-bezier(.19, 1.7, .35, 1), background-color .5s; }
+    .bb-fav:is(:hover, :focus-visible):not(:active) { transform: translateY(-5px) scale(1.08); }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    --shortcut-size: clamp(31px, 10.5vw, 61px);
+    margin-top: 3.6vh;
+  }
+  @media (max-height: 560px) {
+    --shortcut-size: clamp(28px, 8.4vh, 41px);
+    margin-top: 3.8vh;
+  }
+}
+
 /* Too little room beside the columns for three shortcuts (newtab.js
    layoutShortcutRows): the columns go under the clock as on a narrow window. */
 @media (min-width: 1200px) {
@@ -449,9 +518,7 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
     rgb(from var(--start-footer-fade) r g b / 0) 100%);
 }
 
-/* V25 (owner, 2026-11-13): Patron leaves the Start Page (Settings offers it),
-   and Play Blanc Mahjong takes its pill: the same gold outline, weight and
-   size, with two tiles for a mark, and no ×, since it always stays. */
+/* The original links remain as the fallback for the mobile footer. */
 #patronCallout { display: none !important; }
 .mahjong-pill {
   display: inline-flex; align-items: center; min-height: 28px;
@@ -644,8 +711,370 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
   left: calc(-1 * var(--island-rail-w, 0px));
   right: 0;
   bottom: 0;
-  z-index: -1;
+  /* Below both wallpaper layers, including the outgoing one at -2. */
+  z-index: -3;
   pointer-events: none;
   background: inherit;
   background-attachment: scroll;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-kickturn-swap] .start-wallpaper-layer.is-fading {
+    transition: var(--kickturn-fade);
+  }
+  /* Swap surfaces with their ink at halfway. Keep hover and entry motion. */
+  :root [data-kickturn-swap] #bbFavorites .bb-fav { transition-property: transform; }
+  :root [data-kickturn-swap] #blancmailPromoPill { transition-property: opacity, transform, filter; }
+}
+
+/* Kickturn shares the wallpaper layers with the Island's top band. The
+   strokes use the same crop as the photo, even with a vertical tab rail. */
+.start-wallpaper-layer[data-wallpaper-phase^="kickturn"] {
+  background-image: var(--wallpaper-image);
+  background-position: right 54%;
+  background-size: cover;
+}
+.start-wallpaper-layer[data-wallpaper-phase^="kickturn"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--kickturn-paint);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1672 941'%3E %3Cpath d='M1465 616Q1432 625 1401 625C1392 625 1393 619 1400 618Q1429 618 1465 614Z'/%3E %3Cpath d='M1472 621Q1434 641 1420 640C1411 639 1413 634 1419 633Q1443 628 1472 619Z'/%3E %3Cpath d='M1476 627Q1464 639 1449 646C1440 649 1441 642 1445 640Q1459 635 1476 625Z'/%3E %3C/svg%3E") right 54% / cover no-repeat;
+}
+.start-wallpaper-layer[data-wallpaper-phase="kickturn-night"]::after { background: #ffbf56; }
+.wallpaper-cover[data-source="kickturn"] {
+  background: url("start-page-kickturn.png") right 54% / cover no-repeat;
+}
+[data-wallpaper-phase="kickturn-night"] .wallpaper-cover[data-source="kickturn"] {
+  background-image: url("start-page-kickturn-night.png");
+}
+#wallpaperSourcePicker:has(#kickturnWallpaperPick:not([hidden])) {
+  display: flex;
+  flex-wrap: wrap;
+  border-radius: 14px;
+  button { flex: 1 0 auto; }
+}
+
+/* Use the selected visual theme for UI surfaces. Only the default palette
+   gets the launch artwork's warm paper and orange clock accents. */
+:root:not([data-platform="android"], [data-platform="ios"]) {
+  --kickturn-paint: var(--accent);
+  --extras-paper: var(--paper);
+}
+:root:not([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"]):not([data-store-theme]) {
+  --kickturn-paint: light-dark(#f04a0a, #ff641f);
+  --extras-paper: light-dark(#fff9ee, #1d1814);
+}
+:root:is([data-store-theme], [data-visual-theme]:not([data-visual-theme="sunrise"], [data-visual-theme="champagne"])):not([data-platform="android"], [data-platform="ios"]) #bbFavorites {
+  --shortcut-paper: var(--surface);
+  --shortcut-edge: var(--card-border);
+  --shortcut-ink: var(--ink);
+}
+
+/* Leave the actual glyphs, metrics and effects of Liquid Glass to the
+   existing renderer. A user-selected solid ink also keeps its color. */
+[data-kickturn] .bb-clock[data-font="allo"][data-style="solid"] {
+  display: flex;
+  align-items: center;
+  position: relative;
+  transform: skewX(-5deg);
+  font-size: min(25.8vh, 20.4vw, 356px);
+  font-variation-settings: "ROND" 10;
+  font-feature-settings: "clig" 0, "calt" 0, "zero" 0, "tnum" 0;
+  font-kerning: none;
+  letter-spacing: -.002em;
+  line-height: 1;
+  white-space: nowrap;
+  &:not([data-ink]) { color: var(--ink); text-shadow: none; }
+  .bb-colon {
+    display: block;
+    width: .157em;
+    height: .49em;
+    margin: .025em .035em 0 .039em;
+    overflow: hidden;
+    color: transparent;
+    text-shadow: none;
+    background: var(--kickturn-paint);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 100'%3E %3Cpath d='M.8 19C.5 6 14-2 24.7 1.7C36.7 6.1 31 25.3 17.6 30C8 33.5.9 28 .8 19ZM.6 88.5C-.3 78.2 10 67 22 68.7C37 70.7 33 91.2 17 98Q2.5 103 .6 88.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    width: .272em;
+    height: .297em;
+    right: -.169em;
+    top: -.116em;
+    transform: skewX(5deg);
+    background: var(--kickturn-paint);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 78'%3E %3Cpath d='M1 47Q1 23 12 4C15-1 27 1 26 8Q18 33 6 49Q2 53 1 47Z'/%3E %3Cpath d='M17 56Q35 24 52 18C59 15 67 25 62 30L21 60Q15 63 17 56Z'/%3E %3Cpath d='M27 71Q48 59 65 59C73 59 73 72 67 73L29 76Q23 76 27 71Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+[data-kickturn] #startDate {
+  color: var(--ink);
+  font-size: clamp(16px, min(2.45vh, 2.1vw), 32px);
+  line-height: 1.2;
+  font-weight: 620;
+  letter-spacing: -.03em;
+  transform: translateY(var(--customize-clock-lift, 0px));
+}
+@media (max-aspect-ratio: 1) {
+  /* Hold the rider above the ramp in narrow windows and split panes. */
+  .start-wallpaper-layer[data-wallpaper-phase^="kickturn"] {
+    --sky: #fae5cb;
+    --crop: min(131vh, 284vw);
+    background: linear-gradient(var(--sky), transparent 20%) right bottom / var(--crop) calc(var(--crop) * .563) no-repeat,
+      var(--wallpaper-image) right bottom / var(--crop) auto no-repeat var(--sky);
+    &::after { mask-position: right bottom; mask-size: var(--crop) auto; }
+  }
+  .start-wallpaper-layer[data-wallpaper-phase="kickturn-night"] { --sky: #090405; }
+  [data-kickturn][data-layout="billboard"] #startContent { padding-bottom: 26vh; }
+  [data-kickturn] .bb-clock[data-font="allo"][data-style="solid"] { font-size: min(21vh, 25vw); }
+}
+@media (forced-colors: active) {
+  [data-kickturn] .bb-clock[data-font="allo"][data-style="solid"] .bb-colon {
+    color: CanvasText; mask: none; background: none; height: auto; width: auto;
+  }
+}
+
+/* A single in-flow footprint prevents the opened launcher from pushing
+   Blancmail, What's New or the Customize control around. */
+.extras-slot, #startExtras { display: contents; }
+:root:not([data-platform="android"], [data-platform="ios"]) {
+  .footer-left { --footer-pill-height: 46px; }
+  .extras-slot { position: relative; display: block; width: 132px; height: var(--footer-pill-height); flex: none; }
+  #startExtras, #blancmailPromoPill, .js-patron-callout {
+    box-sizing: border-box;
+    height: var(--footer-pill-height);
+    background: var(--extras-paper);
+    color: var(--ink);
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 3px 14px #2f0f0226, inset 0 0 0 1px var(--card-border);
+  }
+  /* Patron matches Extras and Blancmail beside it. */
+  .js-patron-callout {
+    flex: none;
+    white-space: nowrap;
+    &:has(> a:hover) { background: var(--row-hover); }
+    > a {
+      box-sizing: border-box;
+      height: 100%;
+      padding: 0 4px 0 13px;
+      border-radius: 24px;
+      color: inherit;
+      font: 600 14px/1.2 var(--font-text);
+      &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    }
+    .start-pill-close { width: 28px; height: 28px; margin-right: 9px; color: var(--glyph); }
+  }
+  .patron-cta-mark { width: 20px; height: 20px; }
+  #blancmailPromoPill {
+    /* Keep the rim aligned with Extras through entry and press. */
+    transform: none;
+    padding: 0 16px 0 13px;
+    &:hover { background: var(--row-hover); }
+    .blancmail-promo-pill-mark img, .blancmail-promo-pill-mark { height: 14px; }
+    .blancmail-promo-pill-sunrise { width: 20px; height: 20px; }
+    svg { display: none; }
+  }
+  #startExtras {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    z-index: 2;
+    bottom: 0; left: 0;
+    width: 100%;
+    padding: 3px 4px;
+    .mahjong-pill { display: contents; }
+    .mahjong-pill-mark, .extra-detail { display: none; }
+    &:not(.is-open) :is(.migration-checklist-shell, .js-whats-new) { display: none; }
+    a, button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 20px;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      background: transparent;
+      cursor: pointer;
+      text-decoration: none;
+      &:hover { background: var(--subtle-fill); }
+      &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    }
+    a { flex: 1; height: 100%; min-width: 0; }
+    a::before { content: ""; flex: none; width: 33px; height: 33px; background: url("extras-brush.svg") center / contain no-repeat; }
+    #mahjongLink::before {
+      width: 22px; height: 28px;
+      background: url("mahjong-exact-porcelain-dragonRed.png") center / 100% 100% no-repeat;
+      border-radius: 21%;
+      box-shadow: 0 2.4px 0 #a2834c, 0 3px 0 #683f12, 0 4px 4px #42180032;
+      transform: rotate(-11deg) translateY(-1px);
+    }
+    #extrasToggle {
+      order: 1;
+      position: relative;
+      width: 31px; height: 31px;
+      margin-left: 4px;
+      color: var(--glyph);
+    }
+    #extrasToggle::before { content: ""; background: var(--hairline); width: 1px; height: 18px; position: absolute; left: -2px; }
+    &.has-news:not(.is-open) #extrasToggle::after {
+      content: ""; position: absolute; top: 3px; right: 3px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--kickturn-paint);
+      box-shadow: 0 0 0 2px var(--extras-paper);
+    }
+    &:not(.is-open) #extrasToggle span { position: absolute; clip-path: inset(50%); }
+    &.is-open {
+      flex-direction: column;
+      align-items: stretch;
+      width: min(278px, calc(100vw - 48px));
+      height: auto;
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      padding: 10px;
+      box-shadow: 0 16px 44px #29120336, 0 2px 6px #29120314, inset 0 0 0 1px var(--hairline);
+      #extrasToggle {
+        order: -1;
+        width: 100%; margin: 0 0 4px;
+        padding: 0 10px;
+        justify-content: space-between;
+        font-size: 14px; font-weight: 640;
+        color: var(--secondary);
+      }
+      #extrasToggle::before { display: none; }
+      #extrasToggle svg { transform: rotate(180deg); }
+      a { flex: none; height: auto; min-height: 63px; gap: 14px; padding: 6px 10px; border-radius: 15px; justify-content: flex-start; }
+      #mahjongLink::before { margin-inline: 5.5px; }
+      .extra-detail { display: block; font-size: 17px; font-weight: 745; line-height: 1.2; letter-spacing: -.01em; }
+      small { display: block; margin-top: 2px; color: var(--secondary); font-size: 13px; font-weight: 480; }
+      /* Finish setup and What's new: the same rows, each ending in its ×. */
+      :is(.migration-checklist-shell, .js-whats-new):not([hidden]) {
+        display: flex; align-items: center;
+        min-height: 0;
+        border: 0; border-radius: 15px;
+        background: transparent;
+        &:has(> :first-child:hover) { background: var(--subtle-fill); }
+        > :first-child { background: transparent; }
+      }
+      .migration-checklist-compact {
+        flex: 1; min-width: 0; min-height: 63px;
+        gap: 14px; padding: 6px 0 6px 10px;
+        justify-content: flex-start; text-align: start;
+        border-radius: 15px;
+        color: var(--ink);
+      }
+      .js-whats-new a { flex: 1; min-width: 0; padding-right: 0; color: var(--ink); }
+      .js-whats-new a::before { height: 33px; background-image: url("kickturn-sun.svg"); }
+      .js-whats-new a::after { display: none; }
+      .extra-progress {
+        box-sizing: border-box; flex: none;
+        width: 33px; height: 33px;
+        display: grid; place-items: center;
+        border: 2px solid var(--kickturn-paint); border-radius: 50%;
+        font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+      }
+      .migration-checklist-compact small::first-letter { text-transform: uppercase; }
+      .start-pill-close { flex: none; width: 28px; height: 28px; margin: 0 5px 0 4px; color: var(--glyph); }
+      a::after { content: "↗" / ""; margin-left: auto; font-size: 17px; color: var(--secondary); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      a::before { transition: translate .24s var(--start-ease), scale .24s var(--start-ease); }
+      a:is(:hover, :focus-visible)::before { translate: 0 -2px; scale: 1.09; }
+      &.is-open { transform-origin: bottom left; animation: extras-in .24s var(--start-ease); }
+    }
+  }
+}
+:root:not([data-platform="android"], [data-platform="ios"]) {
+  .extras-slot { anchor-name: --start-checklist; }
+  .migration-checklist-shell { anchor-name: none; }
+  .migration-checklist {
+    margin-bottom: 9px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--extras-paper);
+    box-shadow: 0 16px 44px #29120336, 0 2px 6px #29120314, inset 0 0 0 1px var(--hairline);
+  }
+  #startExtras:has(> .is-completing) ~ .migration-checklist { animation: migration-checklist-retire 200ms 1.3s ease forwards; }
+}
+@keyframes extras-in { from { opacity: 0; transform: translateY(5px) scale(.92); } }
+@media (min-width: 560px) {
+  :root:not([data-platform="android"], [data-platform="ios"]) #startExtras.is-open { bottom: calc(100% + 9px); max-height: calc(100vh - 110px); }
+}
+
+/* Kickturn keeps the native Island clear and leaves the center to time,
+   date and shortcuts. The weekly count moves into Customize with its options. */
+.ledger-body[data-kickturn] {
+  --start-edge: clamp(16px, 2vw, 40px);
+  .start-brand, .footer-right { display: none; }
+  #layoutFooter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px var(--start-edge) round(nearest, clamp(16px, 3.1vh, 36px), 1px);
+  }
+  .footer-left { order: 0; gap: 10px; }
+  .footer-appearance { flex: none; gap: 9px; margin-inline-start: auto; }
+  #kickturnSwap, #customizeButton {
+    box-sizing: border-box;
+    display: grid; place-items: center;
+    width: 42px; height: 42px; min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--extras-paper);
+    box-shadow: 0 3px 14px #2f0f0226, inset 0 0 0 1px var(--card-border);
+    color: var(--ink);
+    cursor: pointer;
+    &:hover { background: var(--row-hover); }
+    &:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  }
+  #kickturnSwap svg {
+    width: 21px; height: 21px;
+    fill: none; stroke: currentColor; stroke-width: 1.9;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  &:not([data-wallpaper-phase="kickturn-night"]) #kickturnSwap .sun,
+  &[data-wallpaper-phase="kickturn-night"] #kickturnSwap .moon { display: none; }
+  #customizeButton { font-size: 0; position: relative; }
+  #customizeButton::before {
+    content: ""; position: absolute;
+    width: 21px; height: 21px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 16 12-12a2.85 2.85 0 0 1 4 4L8 20l-5 1zm10-10 4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  #customizePopover {
+    position-area: top span-left;
+    justify-self: end;
+    border-radius: 22px;
+    transform-origin: bottom right;
+    background: var(--extras-paper);
+  }
+  #kickturnOptions { display: grid; gap: 6px; margin-top: 8px; }
+  #bbBlocked { margin: 0; color: var(--secondary); text-shadow: none; transform: none; }
+  &[data-hide-shortcuts] #bbFavorites { display: none; }
+  &[data-hide-strokes] :is(.start-wallpaper-layer, .bb-clock)::after { display: none; }
+  .bb-clock.wide-time[data-font="allo"][data-style="solid"] { font-size: min(25vh, 17.8vw, 340px); }
+  @media (max-aspect-ratio: 1) {
+    .bb-clock.wide-time[data-font="allo"][data-style="solid"] { font-size: min(21vh, 24.5vw); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &.customize-clock-easing #startDate { transition: transform 240ms var(--start-ease); }
+    .bb-clock.strike::after { animation: kickturn-strike .54s cubic-bezier(.22, 1, .36, 1); transform-origin: 0 92%; }
+    :is(#kickturnSwap, #customizeButton):hover { translate: 0 -2px; }
+  }
+  @media (max-width: 460px) {
+    #layoutFooter { gap: 6px; }
+    .footer-left { gap: 6px; }
+    #blancmailPromoPill { padding-inline: 9px; }
+    .footer-appearance { gap: 6px; }
+  }
+}
+@keyframes kickturn-strike {
+  from { transform: skewX(5deg) scale(.36) rotate(-11deg); opacity: .25; }
+  67% { transform: skewX(5deg) scale(1.1) rotate(2deg); }
 }

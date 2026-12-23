@@ -152,6 +152,8 @@
     "patches/0152-blanc-stable-about-channel.patch",
     "patches/0153-blanc-stable-channel-windows-mac.patch",
     "patches/0154-blanc-window-zoom-frames.patch",
-    "patches/0155-blanc-appearance-order-and-gestures.patch"
+    "patches/0155-blanc-appearance-order-and-gestures.patch",
+    "patches/0156-blanc-app-icon-picker.patch",
+    "patches/0157-blanc-app-icon-previews.patch"
   ]
 }

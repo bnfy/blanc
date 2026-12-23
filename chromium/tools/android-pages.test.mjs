@@ -64,8 +64,12 @@ test('the Start Page list holds every file the fork\'s page names', () => {
     for (const [ref] of fs.readFileSync(path.join(START_DIR, file), 'utf8').matchAll(/[\w.-]+\.(png|woff2|webp|svg|jpg|js|css)\b/g))
       if (fs.existsSync(path.join(from, ref))) named.add(ref);
   // Named in comments or by desktop code paths Android never takes
-  // (pages.css's Favorites manager rules name the desktop page's script).
-  for (const unused of ['mahjong.css', 'pages-neutral.css', 'sheet.js', 'favorites-manager.js']) named.delete(unused);
+  // (pages.css's Favorites manager rules name the desktop page's scripts).
+  for (const unused of ['mahjong.css', 'pages-neutral.css', 'sheet.js', 'favorites-manager.js', 'bookmarks.js']) named.delete(unused);
+  // Desktop-only new tab controls. Android never enables Kickturn and
+  // retains its own footer, so do not ship the desktop artwork on phones.
+  for (const file of ['start-page-kickturn.png', 'start-page-kickturn-night.png', 'extras-brush.svg',
+    'mahjong-exact-porcelain-dragonRed.png', 'kickturn-sun.svg', 'icon-blanc-2-cream.png', 'icon-blanc-2.png', 'icon-ink.png']) named.delete(file);
   assert.deepEqual([...named].filter(f => !start.files.includes(f)), []);
 });
 

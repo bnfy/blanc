@@ -1,4 +1,7 @@
 const isPrivate = new URLSearchParams(location.search).has('private');
+// The phones (Android's page, and the iPhone and iPad app's) keep their own footer and art.
+const desktopStart = !['android', 'ios'].includes(document.documentElement.dataset.platform);
+if (desktopStart) document.querySelector('link[rel=icon]').href = 'icon-ink.png';
 const isMac = navigator.platform.startsWith('Mac');
 const { t } = blancI18n;
 const TOP_SITES_HIDDEN_KEY = 'blanc.billboard.hidden-top-sites.v1';
@@ -109,13 +112,12 @@ function pinButton(page, pinned) {
 // and the ledger's margin copy explains the deal instead of stats.
 if (isPrivate) document.documentElement.dataset.theme = 'private';
 
-// Shared by every layout through the single Sunrise header. Private tabs show
-// the date too; the Island's Private chip already marks the mode.
-const dateText = new Date().toLocaleDateString(blancI18n.formatLocale(), { weekday: 'long', month: 'long', day: 'numeric' });
-
-document.getElementById('startDate').textContent = dateText;
+// Use the same localized date under Kickturn's clock or in the original header.
+const dateFormat = new Intl.DateTimeFormat(blancI18n.formatLocale(), { weekday: 'long', month: 'long', day: 'numeric' });
+const startDate = document.getElementById('startDate');
+startDate.textContent = dateFormat.format(new Date());
 // The date comes from the locale's own formats, not the catalog.
-document.getElementById('startDate').dataset.i18nIgnore = '';
+startDate.dataset.i18nIgnore = '';
 
 const islandShortcut = isMac ? '⌘L' : `${t('key.ctrl')}+L`;
 document.getElementById('goAnywhere').textContent = t('newtab.goAnywhere', { shortcut: islandShortcut });
@@ -222,6 +224,8 @@ function renderWhatsNew() {
   if (!show) return;
   whatsNewLink.href = whatsNew.url;
   whatsNewLabel.textContent = t('newtab.whatsNew.label', { version: whatsNew.version });
+  const version = document.getElementById('whatsNewVersion');
+  if (version) version.textContent = whatsNew.version;
 }
 function dismissWhatsNew() {
   whatsNew = null;
@@ -235,6 +239,84 @@ whatsNewHide.addEventListener('click', dismissWhatsNew);
 whatsNewLink.addEventListener('click', () => {
   window.bowserPages?.start.dismissWhatsNew().catch(() => {});
 });
+// One launcher: Canvas and Mahjong, and above them Finish setup and What's
+// new while they have something to say (owner, December 23, 2026). Keep the
+// original localized link text for assistive technology and Android's
+// existing footer, where both stay separate pills.
+if (desktopStart) {
+  const extras = document.getElementById('startExtras');
+  const toggle = document.getElementById('extrasToggle');
+  const setup = document.getElementById('migrationChecklistShell');
+  const setupButton = document.getElementById('migrationChecklistCompact');
+  const setupLabel = document.getElementById('migrationChecklistLabel');
+  const setupList = document.getElementById('migrationChecklist');
+  toggle.hidden = false;
+  const describe = (title, subtitle) => {
+    const detail = document.createElement('span');
+    detail.className = 'extra-detail';
+    const hint = document.createElement('small');
+    hint.textContent = subtitle;
+    detail.append(title, hint);
+    return detail;
+  };
+  for (const [id, title, subtitle] of [
+    ['paintLink', 'Canvas', t('start.extras.draw')],
+    ['mahjongLink', 'Mahjong', t('start.extras.play')],
+    ['whatsNewLink', t('start.extras.new'), ''],
+  ]) {
+    const link = document.getElementById(id);
+    link.querySelector('span').classList.add('page-sr-only');
+    const detail = describe(title, subtitle);
+    detail.setAttribute('aria-hidden', 'true');
+    link.append(detail);
+    if (link === whatsNewLink) detail.querySelector('small').id = 'whatsNewVersion';
+    else link.title = title;
+  }
+  const progress = document.createElement('span');
+  progress.className = 'extra-progress js-migration-progress';
+  setupButton.append(progress, describe(setupLabel, t('newtab.checklist.title')));
+  // The list opens where the menu was, so it can't live inside the menu.
+  extras.after(setupList);
+  toggle.after(setup, whatsNewEl);
+  // A dot on the closed launcher stands for the pills it replaced.
+  const announce = () => {
+    const waiting = [[setup, setupLabel], [whatsNewEl, whatsNewLabel]].filter(([row]) => !row.hidden);
+    extras.classList.toggle('has-news', waiting.length > 0);
+    toggle.setAttribute('aria-description', waiting.map(([, label]) => label.textContent).join(', '));
+  };
+  const rows = new MutationObserver(announce);
+  for (const row of [setup, whatsNewEl]) rows.observe(row, { attributes: true, attributeFilter: ['hidden'] });
+  announce();
+  const expanded = () => extras.classList.contains('is-open');
+  const setExpanded = open => {
+    toggle.setAttribute('aria-expanded', String(open));
+    extras.classList.toggle('is-open', open);
+  };
+  toggle.addEventListener('click', () => setExpanded(!expanded()));
+  extras.addEventListener('click', event => {
+    if (event.target.closest('a, .migration-checklist-compact')) setExpanded(false);
+    else if (event.target.closest('.start-pill-close')) toggle.focus();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && expanded()) {
+      event.preventDefault();
+      event.stopPropagation();
+      setExpanded(false);
+      toggle.focus();
+    }
+  });
+  const dismiss = event => {
+    if (expanded() && !extras.contains(event.target)) setExpanded(false);
+  };
+  document.addEventListener('pointerdown', dismiss);
+  document.addEventListener('focusin', dismiss);
+  window.addEventListener('blur', () => setExpanded(false));
+  // Its button is inside the closed menu by then, so focus returns here.
+  setupList.addEventListener('toggle', event => {
+    if (event.newState === 'closed' && document.activeElement === document.body) toggle.focus();
+  });
+}
+
 function renderPatronCallout() {
   // One invitation at a time: the What's new pill wins while it shows, and
   // the Blancmail card (open or minimized) while it shows.
@@ -613,13 +695,36 @@ const hostOf = (url) => {
 // design guarantees them as inert `data:image/png` payloads resolved by the
 // PUBLISHING device (2026-07-21-tab-sync-design.md), so rendering them adds no
 // data flow — but only if we refuse anything that isn't that exact shape.
-const SYNCED_ICON_PREFIX = 'data:image/png;base64,';
+const PNG_ICON_PREFIX = 'data:image/png;base64,';
+
+// A black transparent favicon can disappear on a dark shortcut. Check a
+// thumbnail of the already decoded local icon, never the host name or a
+// second network source. Leave full-color and opaque artwork alone.
+function shortcutNeedsContrast(image) {
+  if (!image.src.startsWith(PNG_ICON_PREFIX)) return false;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 12;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return false;
+  ctx.drawImage(image, 0, 0, 12, 12);
+  const { data } = ctx.getImageData(0, 0, 12, 12);
+  let transparent = false, dark = 0, visible = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 32) { transparent = true; continue; }
+    const hi = Math.max(data[i], data[i + 1], data[i + 2]);
+    if (hi - Math.min(data[i], data[i + 1], data[i + 2]) > 24) return false;
+    if (hi < 100) dark++;
+    visible++;
+  }
+  return transparent && dark > visible / 3;
+}
 
 /** Letter first, favicon when it loads — never a blank tile while a (maybe
  * slow) icon request is in flight. Private tabs skip the favicon entirely:
  * fetching a bookmarked site's icon on every new private tab would be a live
  * network trace, which private mode otherwise avoids.
  *
+ * mode 'shortcut' checks local icons for contrast on the dark Billboard tile.
  * mode 'synced' is for tabs open on ANOTHER device, and differs twice:
  * it accepts only the inert PNG data URL above (a remote http(s) value would
  * turn this page into the network client the sync design exists to avoid), and
@@ -631,12 +736,13 @@ function decorateTile(tile, item, { mode = 'local' } = {}) {
   tile.dataset.i18nIgnore = ''; // a site's initial
   if (isPrivate || !item.favicon) return;
   const synced = mode === 'synced';
-  if (synced && !item.favicon.toLowerCase().startsWith(SYNCED_ICON_PREFIX)) return;
+  if (synced && !item.favicon.toLowerCase().startsWith(PNG_ICON_PREFIX)) return;
   const probe = new Image();
   probe.onload = () => {
     tile.textContent = '';
     tile.classList.add('has-icon');
     tile.style.backgroundImage = `url("${item.favicon.replace(/["\\]/g, '\\$&')}")`;
+    if (mode === 'shortcut' && desktopStart && shortcutNeedsContrast(probe)) tile.classList.add('monochrome');
   };
   // A failed decode does NOT clear the stored icon. Stored favicons are already
   // validated PNG data URLs, so a failure here means corrupt bytes, not a dead
@@ -1077,22 +1183,21 @@ function renderBillboard() {
     link.href = site.url;
     const tile = document.createElement('span');
     tile.className = 'tile';
-    decorateTile(tile, site);
-    // A short name reads at a glance; the full title stays one hover or one
-    // screen-reader announcement away.
+    decorateTile(tile, site, { mode: 'shortcut' });
+    // Android shows a short label. Desktop keeps the full title on the
+    // link for hover and assistive technology.
     const fullTitle = (site.title || hostOf(site.url) || t('newtab.billboard.untitled')).trim();
     const label = document.createElement('span');
     label.className = 'label';
     label.textContent = globalThis.blancStartSiteName.shortSiteName(fullTitle, site.url);
     label.title = fullTitle;
+    link.title = fullTitle;
     label.dataset.i18nIgnore = ''; // the site's own name
     link.setAttribute('aria-label', t('newtab.billboard.open', { title: fullTitle }));
     link.append(tile, label);
 
-    // A pinned tile leads the row and stays whatever history does; its pin
-    // stays on show so the row explains why it doesn't move. Only a ranked
-    // tile can be hidden. Pinning one pins the page it opens: the site's page
-    // visited last, under that page's title.
+    // Pins lead the row and stay put. Only ranked sites can be hidden.
+    // Pinning one saves the last page visited under that page’s title.
     const pin = pinButton({ url: site.url, title: fullTitle }, site.pinned);
     pin.className = 'bb-site-pin';
     pin.addEventListener('click', async () => {
@@ -1262,13 +1367,37 @@ function renderTally() {
 // (am/pm, p. m., 午後…): a glanceable clock, like the lock screen's.
 let clockTimer = null;
 const clockFormat = new Intl.DateTimeFormat(blancI18n.formatLocale(), { hour: 'numeric', minute: '2-digit' });
+const hourFormats = {
+  true: new Intl.DateTimeFormat(blancI18n.formatLocale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+  false: new Intl.DateTimeFormat(blancI18n.formatLocale(), { hour: 'numeric', minute: '2-digit', hourCycle: 'h12' }),
+};
+let activeClockFormat = clockFormat;
 function updateClock() {
-  document.getElementById('bbClock').textContent = clockFormat
-    .formatToParts(new Date())
+  const now = new Date();
+  const time = activeClockFormat
+    .formatToParts(now)
     .filter((part) => part.type !== 'dayPeriod')
     .map((part) => part.value)
     .join('')
     .trim();
+  const clock = document.getElementById('bbClock');
+  startDate.textContent = dateFormat.format(now);
+  if (clock.textContent === time) { scheduleClockArt(); return; }
+  const minuteChanged = !!clock.textContent;
+  clock.classList.toggle('wide-time', time.length > 4);
+  // Keep the localized text intact for accessibility, optical centering
+  // and the Mac glass renderer. Only a literal colon gets a painted shape.
+  const colon = time.indexOf(':');
+  if (colon !== -1 && desktopStart) {
+    const separator = document.createElement('span');
+    separator.className = 'bb-colon';
+    separator.textContent = ':';
+    clock.replaceChildren(time.slice(0, colon), separator, time.slice(colon + 1));
+  } else clock.textContent = time;
+  if (minuteChanged && document.body.hasAttribute('data-kickturn')) {
+    clock.classList.remove('strike');
+    requestAnimationFrame(() => clock.classList.add('strike'));
+  }
   scheduleClockArt();
 }
 function startClock() {
@@ -1572,6 +1701,13 @@ function renderClockSwatches(presets) {
   };
   clockColors.replaceChildren(swatch('auto'), ...presets.map(({ id, hex }) => swatch(id, hex)));
 }
+// Show a saved value on a slider. Its default moves with it: the quiet-tab
+// check reads a control that differs from its default as unsaved work, which
+// would keep a Start Page with a chosen clock weight awake for good.
+function showSaved(slider, value) {
+  slider.defaultValue = String(value);
+  slider.value = String(value);
+}
 function applyClock(clock) {
   if (!clock || typeof clock !== 'object') return;
   clockState = clock;
@@ -1605,10 +1741,10 @@ function applyClock(clock) {
   if (clockDragging) return;
   clockWeight.min = String(clock.range?.min ?? 100);
   clockWeight.max = String(clock.range?.max ?? 900);
-  clockWeight.value = String(clock.weight);
-  clockTone.value = String(clock.tone);
+  showSaved(clockWeight, clock.weight);
+  showSaved(clockTone, clock.tone);
   clockHeight.max = String(tallest);
-  clockHeight.value = String(clock.height ?? 100);
+  showSaved(clockHeight, clock.height ?? 100);
   for (const slider of [clockWeight, clockHeight, clockTone]) paintSliderFill(slider);
   paintClockWeight(clock.weight);
   paintClockInk(clock.ink);
@@ -2257,7 +2393,7 @@ function fitCustomizeBelowClock({ opening = false } = {}) {
   // moves), and the line under it is lifted by what the clock gave up.
   const clockTop = clockRow.getBoundingClientRect().top;
   const clockHeight = clockRow.offsetHeight;
-  const blocked = document.getElementById('bbBlocked')?.getBoundingClientRect();
+  const blocked = (document.body.hasAttribute('data-kickturn') ? startDate : document.getElementById('bbBlocked'))?.getBoundingClientRect();
   const tail = blocked && blocked.height > 0
     ? Math.max(0, blocked.bottom + customizeClockLift - (clockTop + clockHeight)) : 0;
   const buttonTop = button.getBoundingClientRect().top;
@@ -2432,6 +2568,12 @@ window.bowserPages?.pins?.onChanged?.(() => {
 const wallpaper = window.blancNewtabWallpaper.mount(document, window);
 const wallpaperToggle = document.getElementById('dynamicWallpaperToggle');
 const customWallpaperToggle = document.getElementById('customWallpaperToggle');
+const kickturnWallpaperPick = document.getElementById('kickturnWallpaperPick');
+const kickturnModes = document.getElementById('kickturnModes');
+const kickturnSwap = document.getElementById('kickturnSwap');
+const kickturnOptions = document.getElementById('kickturnOptions');
+const optionButtons = kickturnOptions.querySelectorAll('button');
+kickturnWallpaperPick.hidden = !desktopStart || isPrivate;
 const sunriseWallpaperPick = document.getElementById('sunriseWallpaperPick');
 const customWallpaperRow = document.getElementById('customWallpaperRow');
 const customWallpaperCover = document.getElementById('customWallpaperCover');
@@ -2527,7 +2669,12 @@ function applyWallpaperTheme() {
   const { source, color, style } = wallpaperState;
   const root = document.documentElement;
   const phase = document.body.dataset.wallpaperPhase;
-  if (source === 'time-of-day' && (phase === 'dusk' || phase === 'night')) {
+  if (source === 'kickturn') {
+    const night = phase === 'kickturn-night';
+    root.dataset.theme = night ? 'dark' : 'light';
+    kickturnSwap.title = t(night ? 'start.kickturn.day' : 'start.kickturn.night');
+    kickturnSwap.setAttribute('aria-label', kickturnSwap.title);
+  } else if (source === 'time-of-day' && (phase === 'dusk' || phase === 'night')) {
     root.dataset.theme = 'dark';
   } else if (source === 'color' && ['solid', 'gradient'].includes(color?.paint?.fill)) {
     root.dataset.theme = color.paint.ink === '#ffffff' ? 'dark' : 'light';
@@ -2540,15 +2687,53 @@ new MutationObserver(() => {
   scheduleClockArt();
 }).observe(document.body, { attributes: true, attributeFilter: ['data-wallpaper-phase'] });
 
+function renderKickturnControls(kickturn) {
+  if (!desktopStart || isPrivate) return;
+  if (document.body.hasAttribute('data-kickturn') !== kickturn) {
+    document.body.toggleAttribute('data-kickturn', kickturn);
+    const blocked = document.getElementById('bbBlocked');
+    if (kickturn) {
+      blocked.before(startDate);
+      kickturnOptions.append(blocked);
+    } else {
+      startDate.before(blocked);
+      document.querySelector('.start-brand').append(startDate);
+    }
+  }
+  document.body.toggleAttribute('data-hide-strokes', kickturn && !wallpaperState.strokes);
+  document.body.toggleAttribute('data-hide-shortcuts', kickturn && !wallpaperState.shortcuts);
+  const format = kickturn && wallpaperState.hour24 !== undefined ? hourFormats[wallpaperState.hour24] : clockFormat;
+  if (activeClockFormat !== format) {
+    activeClockFormat = format;
+    updateClock();
+  }
+  kickturnSwap.hidden = kickturnOptions.hidden = !kickturn;
+  kickturnSwap.disabled = wallpaperUpdatePending;
+  for (const button of optionButtons) {
+    const key = button.dataset.kickturnOption;
+    const on = key === 'hour24' ? !format.resolvedOptions().hour12 : wallpaperState[key];
+    button.setAttribute('aria-pressed', String(!!on));
+    button.disabled = wallpaperUpdatePending;
+  }
+  kickturnWallpaperPick.setAttribute('aria-pressed', String(kickturn));
+  kickturnModes.hidden = !kickturn;
+  for (const button of kickturnModes.children) {
+    button.setAttribute('aria-pressed', String(button.dataset.kickturnMode === wallpaperState.kickturnMode));
+    button.disabled = wallpaperUpdatePending;
+  }
+}
+
 function renderWallpaperControls() {
   const storeTheme = wallpaperState.source === 'web-store';
   const custom = wallpaperState.source === 'custom';
   const color = wallpaperState.source === 'color';
-  sunriseWallpaperPick.setAttribute('aria-pressed', String(!custom && !color && !storeTheme));
+  const kickturn = wallpaperState.source === 'kickturn';
+  renderKickturnControls(kickturn);
+  sunriseWallpaperPick.setAttribute('aria-pressed', String(!kickturn && !custom && !color && !storeTheme));
   colorWallpaperPick.setAttribute('aria-pressed', String(color));
   customWallpaperToggle.setAttribute('aria-pressed', String(custom));
   // Each wallpaper shows only its own options.
-  wallpaperToggle.hidden = custom || color || storeTheme;
+  wallpaperToggle.hidden = kickturn || custom || color || storeTheme;
   wallpaperToggle.setAttribute('aria-pressed', String(dynamicWallpaperEnabled));
   colorWallpaperOptions.hidden = !color;
   customWallpaperRow.hidden = !custom;
@@ -2565,7 +2750,7 @@ function renderWallpaperControls() {
     delete document.body.dataset.wallpaperInk;
   }
   // The cover previews whatever the Start Page shows.
-  customWallpaperCover.dataset.source = custom || storeTheme ? 'custom' : color ? 'color' : 'sunrise';
+  customWallpaperCover.dataset.source = kickturn ? 'kickturn' : custom || storeTheme ? 'custom' : color ? 'color' : 'sunrise';
   if (wallpaperState.image) customWallpaperCover.style.setProperty('--wallpaper-thumb', `url("${wallpaperState.image}")`);
   else customWallpaperCover.style.removeProperty('--wallpaper-thumb');
   const style = wallpaperState.style ?? 'auto';
@@ -2578,10 +2763,10 @@ function renderWallpaperControls() {
   applyWallpaperTheme();
   // A status broadcast must not yank the thumb out from under a drag.
   if (!washDragging && Number.isInteger(wallpaperState.wash)) {
-    customWallpaperWash.value = String(wallpaperState.wash);
+    showSaved(customWallpaperWash, wallpaperState.wash);
     paintWash(wallpaperState.wash);
   }
-  for (const control of [wallpaperToggle, sunriseWallpaperPick, colorWallpaperPick, customWallpaperToggle, customWallpaperChange,
+  for (const control of [wallpaperToggle, kickturnWallpaperPick, sunriseWallpaperPick, colorWallpaperPick, customWallpaperToggle, customWallpaperChange,
     customWallpaperRemove, ...customWallpaperStyles, ...colorWallpaperSwatches.children, ...colorWallpaperFills, colorWallpaperFollow]) {
     control.disabled = wallpaperUpdatePending;
   }
@@ -2595,9 +2780,9 @@ function applyWallpaper(state) {
 }
 function applyDynamicWallpaper(enabled) {
   dynamicWallpaperEnabled = enabled === true;
-  // The synced switch decides the artwork unless a color or this device's own
-  // image shows instead.
-  if (wallpaperState.source === 'custom' || wallpaperState.source === 'color' || wallpaperState.source === 'web-store') renderWallpaperControls();
+  // The older time-of-day switch belongs only to Sunrise. Kickturn has
+  // its own Auto, Light and Dark selection.
+  if (!['sunrise', 'time-of-day'].includes(wallpaperState.source)) renderWallpaperControls();
   else applyWallpaper({ ...wallpaperState, source: dynamicWallpaperEnabled ? 'time-of-day' : 'sunrise' });
 }
 function showWallpaperError(code) {
@@ -2625,9 +2810,28 @@ const chooseWallpaperImage = () => updateWallpaper(async () => {
 wallpaperToggle.addEventListener('click', () => updateWallpaper(async () => {
   applyDynamicWallpaper(await window.bowserPages.start.setDynamicWallpaper(!dynamicWallpaperEnabled));
 }));
+kickturnWallpaperPick.addEventListener('click', () => {
+  showWallpaperError(null);
+  updateWallpaper(async () => applyWallpaper(await window.bowserPages.start.setWallpaper('kickturn')));
+});
+kickturnSwap.addEventListener('click', () => updateWallpaper(async () => {
+  const phase = document.body.dataset.kickturnSwap || document.body.dataset.wallpaperPhase;
+  const next = phase === 'kickturn-night' ? 'light' : 'dark';
+  applyWallpaper(await window.bowserPages.start.setKickturnMode(next));
+}));
+for (const button of optionButtons) {
+  button.addEventListener('click', () => updateWallpaper(async () => {
+    const next = button.getAttribute('aria-pressed') !== 'true';
+    applyWallpaper(await window.bowserPages.start.setKickturnOption(button.dataset.kickturnOption, next));
+  }));
+}
+for (const button of kickturnModes.children) {
+  button.addEventListener('click', () => updateWallpaper(async () =>
+    applyWallpaper(await window.bowserPages.start.setKickturnMode(button.dataset.kickturnMode))));
+}
 sunriseWallpaperPick.addEventListener('click', () => {
   showWallpaperError(null);
-  if (wallpaperState.source !== 'custom' && wallpaperState.source !== 'color' && wallpaperState.source !== 'web-store') return;
+  if (['sunrise', 'time-of-day'].includes(wallpaperState.source)) return;
   // Back to Sunrise, keeping whatever the time-of-day switch says.
   updateWallpaper(async () => applyWallpaper(
     await window.bowserPages.start.setWallpaper(dynamicWallpaperEnabled ? 'time-of-day' : 'sunrise')));

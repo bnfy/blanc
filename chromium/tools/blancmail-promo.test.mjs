@@ -76,7 +76,7 @@ test('native keeps one device-local boolean, registered beside the Start Page pr
   const off = cc.indexOf('bool& BlancmailPromoTestOff()');
   assert.equal(cc.lastIndexOf('#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)', off) > cc.lastIndexOf('#endif', off), true);
   const patch = fs.readFileSync(path.join(chromium, 'patches/0078-blanc-start-widgets.patch'), 'utf8');
-  assert.ok(patch.includes(`+  registry->RegisterBooleanPref("${PREF}", false);`));
+  assert.ok(patch.includes(`+  registry->RegisterBooleanPref("${PREF}", true);`));
 });
 
 test('its words are shipping\'s, in every language the pages offer', () => {

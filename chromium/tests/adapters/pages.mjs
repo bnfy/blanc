@@ -221,7 +221,7 @@ export const pages={
   href:item.querySelector('.bb-fav')?.href??null,label:item.querySelector('.label')?.textContent??null,
   hasIcon:item.querySelector('.tile')?.classList.contains('has-icon')??false,dismissLabel:item.querySelector('.bb-site-dismiss')?.getAttribute('aria-label')??null,
   pinned:item.classList.contains('pinned'),pinLabel:item.querySelector('.bb-site-pin')?.getAttribute('aria-label')??null,
-  title:item.querySelector('.label')?.title??null,ariaLabel:item.querySelector('.bb-fav')?.getAttribute('aria-label')??null,
+  title:item.querySelector('.label')?.title??null,linkTitle:item.querySelector('.bb-fav')?.title??null,ariaLabel:item.querySelector('.bb-fav')?.getAttribute('aria-label')??null,
   top:Math.round(item.getBoundingClientRect().top),visible:getComputedStyle(item).display!=='none',
   lines:(()=>{const l=item.querySelector('.label');return l?Math.round(l.getBoundingClientRect().height/parseFloat(getComputedStyle(l).lineHeight)):0;})()})),
   hidden:JSON.parse(localStorage.getItem('blanc.billboard.hidden-top-sites.v1')||'[]'),status:document.getElementById('bbTopSitesStatus')?.textContent??'',
@@ -233,7 +233,7 @@ export const pages={
  readStartFrameGeometry:onStart(null,`(()=>{const rect=e=>{if(!e)return null;const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return null;
   const r=e.getBoundingClientRect();if(!r.width||!r.height)return null;return {top:r.top,right:r.right,bottom:r.bottom,left:r.left,width:r.width,height:r.height};};
   const layout=${PAGE_LAYOUT};const rootEl=document.getElementById('layoutBillboard');
-  const shellEl=document.getElementById('migrationChecklistShell');const shell=shellEl&&!shellEl.hidden?rect(shellEl):null;
+  const shellEl=document.getElementById('migrationChecklistShell');const shell=shellEl&&!shellEl.hidden?rect(shellEl)??rect(document.getElementById('startExtras')):null;
   const content=[...rootEl.querySelectorAll('a, button, h2, .ledger-label, .shelf-card, .tally-chart, .tally-caption, .bb-clock, .bb-blocked, .start-empty-hint')]
    .map(e=>({selector:e.id?'#'+e.id:e.className||e.tagName,rect:rect(e)})).filter(x=>x.rect);
   const patron=document.getElementById('patronCallout');const footerLeft=document.querySelector('#layoutFooter .footer-left');const root=document.documentElement;
@@ -256,7 +256,8 @@ export const pages={
    cards:Object.fromEntries(['favorites','devices'].map(n=>[n,rect(section(n))])),
    favoriteRows:[...document.querySelectorAll('#favoritesList [data-favorite-url]')].map(rect).filter(Boolean),
    footer:rect(document.getElementById('layoutFooter')),
-   mahjongPill:rect(document.getElementById('mahjongPill')),mahjongInFooterLeft:document.getElementById('mahjongPill')?.parentElement?.classList.contains('footer-left')===true,
+   extras:rect(document.getElementById('startExtras')),extrasInFooterLeft:!!document.getElementById('startExtras')?.closest('#layoutFooter .footer-left'),
+   extrasExpanded:document.getElementById('extrasToggle')?.getAttribute('aria-expanded')==='true',mahjongLink:rect(document.getElementById('mahjongLink')),
    mahjongText:document.getElementById('mahjongLink')?.textContent.trim()??null,
    tileLimit:typeof billboardSiteCount==='function'?billboardSiteCount():null};})()`),
  // V26: the week's count is Billboard's line under the clock (Shelf's blocked
@@ -273,12 +274,14 @@ export const pages={
   return {left:Math.round(r.left),right:Math.round(r.right),top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width)};};
   return {viewportWidth:innerWidth,private:document.documentElement.dataset.theme==='private',content:rect(document.getElementById('startContent')),
    left:rect(document.querySelector('#bbWidgets [data-widget="favorites"]')),right:rect(document.getElementById('bbBlocked'))};})()`),
+ // V38: whether the page wears Kickturn, the default Start Page.
+ readStartIsKickturn:onStart(false,`document.body.hasAttribute('data-kickturn')`),
  readBillboardVerticalBox:onStart(null,`(()=>{const shown=[...document.getElementById('layoutBillboard').children].filter(e=>{const s=getComputedStyle(e);const b=e.getBoundingClientRect();
   return !e.hidden&&s.display!=='none'&&s.position!=='absolute'&&b.height>1;});if(!shown.length)return null;
   const top=Math.min(...shown.map(e=>e.getBoundingClientRect().top));const bottom=Math.max(...shown.map(e=>e.getBoundingClientRect().bottom));
   const footerTop=document.getElementById('layoutFooter').getBoundingClientRect().top;const headerBottom=document.querySelector('.start-header').getBoundingClientRect().bottom;
   const round=v=>Math.round(v*10)/10;
-  return {layout:${PAGE_LAYOUT},viewportWidth:innerWidth,headerBottom:round(headerBottom),contentTop:round(top),above:round(top),below:round(footerTop-bottom),
+  return {layout:${PAGE_LAYOUT},viewportWidth:innerWidth,viewportHeight:innerHeight,headerBottom:round(headerBottom),contentTop:round(top),above:round(top),below:round(footerTop-bottom),
    parts:shown.map(e=>e.id||e.className)};})()`),
  readStartFooterLayout:onStart(null,blockedText=>`(()=>{if(${jsLiteral(blockedText??null)}!==null)document.getElementById('footerLeft').textContent=${jsLiteral(blockedText??'')};
   const box=s=>{const e=document.querySelector(s);if(!e||e.hidden||getComputedStyle(e).display==='none')return null;const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height};};
@@ -287,19 +290,24 @@ export const pages={
   return {layout:${PAGE_LAYOUT},viewportWidth:innerWidth,leftOnOneLine:centres.every(c=>Math.abs(c-centres[0])<=4),
    left:box('#layoutFooter .footer-left'),customize:box('#customizeButton'),right:box('#layoutFooter .footer-right'),footer:box('#layoutFooter')};})()`),
  // ---- Start Page footer pills and launch scene ----
+ // V39: Finish setup is a row in the Extras menu. `visible` says the menu
+ // offers it, rowBounds is the row while the menu is open, and shellBounds is
+ // the closed launcher when it isn't.
  readMigrationChecklistDom:onStart(null,`(()=>{const shell=document.getElementById('migrationChecklistShell');const popover=document.getElementById('migrationChecklist');
-  const sync=document.getElementById('migrationSyncTask');const tabs=document.getElementById('migrationTabsTask');const space=document.getElementById('migrationSpaceTask');
+  const extras=document.getElementById('startExtras');const sync=document.getElementById('migrationSyncTask');const tabs=document.getElementById('migrationTabsTask');const space=document.getElementById('migrationSpaceTask');
   const bounds=e=>{if(!e||getComputedStyle(e).display==='none')return null;const r=e.getBoundingClientRect();return {top:r.top,right:r.right,bottom:r.bottom,left:r.left,width:r.width,height:r.height};};
-  return {count:shell?1:0,visible:!!shell&&!shell.hidden&&getComputedStyle(shell).display!=='none',open:!!popover&&popover.matches(':popover-open'),
+  return {count:shell?1:0,visible:!!shell&&!shell.hidden&&!!bounds(extras)?.width,open:!!popover&&popover.matches(':popover-open'),
    progress:shell?.querySelector('.js-migration-progress')?.textContent??null,label:document.getElementById('migrationChecklistLabel')?.textContent??null,
    title:document.getElementById('migrationChecklistTitle')?.textContent??null,syncComplete:sync?.classList.contains('is-complete')??false,
    tabsComplete:tabs?.classList.contains('is-complete')??false,spaceComplete:space?.classList.contains('is-complete')??false,
    expanded:document.getElementById('migrationChecklistCompact')?.getAttribute('aria-expanded')==='true',focused:document.hasFocus(),
-   focusedId:document.activeElement?.id??null,layout:${PAGE_LAYOUT},shellBounds:bounds(shell),
+   focusedId:document.activeElement?.id??null,layout:${PAGE_LAYOUT},shellBounds:bounds(shell)??bounds(extras),rowBounds:bounds(shell),extrasExpanded:extras?.classList.contains('is-open')===true,
+   extrasDot:!!extras&&getComputedStyle(document.getElementById('extrasToggle'),'::after').content!=='none',extrasDescription:document.getElementById('extrasToggle')?.getAttribute('aria-description')??null,
+   
    popoverBounds:popover?.matches(':popover-open')?bounds(popover):null,footerBounds:bounds(document.getElementById('layoutFooter')),
    customizeBounds:bounds(document.getElementById('customizeButton')),hideBounds:bounds(document.getElementById('migrationChecklistHide')),
    pillInFooterLeft:!!shell?.closest('#layoutFooter .footer-left'),viewportWidth:innerWidth};})()`),
- async clickMigrationChecklist(w,action){const page=await startPage(w);if(!page)return false;const id={sync:'migrationSyncAction',tabs:'migrationTabsAction',space:'migrationSpaceAction',iphone:'migrationIphoneAction',hide:'migrationChecklistHide',compact:'migrationChecklistCompact'}[action];
+ async clickMigrationChecklist(w,action){const page=await startPage(w);if(!page)return false;const id={sync:'migrationSyncAction',tabs:'migrationTabsAction',space:'migrationSpaceAction',iphone:'migrationIphoneAction',hide:'migrationChecklistHide',compact:'migrationChecklistCompact',menu:'extrasToggle'}[action];
   const inPopover=['sync','tabs','space','iphone'].includes(action);
   if(!id)return false;
   // The navigation can finish before asynchronous Start Page data paints the
@@ -308,9 +316,11 @@ export const pages={
   await w.waitFor(()=>page.evaluate(id=>{
    const shell=document.getElementById('migrationChecklistShell'),button=document.getElementById(id);
    if(!shell||!button||shell.hidden||button.closest('[hidden]'))return false;
-   const box=shell.getBoundingClientRect();return box.width>0&&box.height>0;
+   const box=document.getElementById('startExtras').getBoundingClientRect();return box.width>0&&box.height>0;
   },id),Boolean,'rendered moving-in checklist task '+action);
   return page.evalExpression(`(()=>{const btn=${id?`document.getElementById('${id}')`:'null'};if(!btn)return false;
+   const menu=document.getElementById('extrasToggle');
+   if(btn!==menu&&menu.getAttribute('aria-expanded')!=='true'&&!document.getElementById('migrationChecklist').matches(':popover-open'))menu.click();
    if(${inPopover}){const popover=document.getElementById('migrationChecklist');if(!popover.matches(':popover-open'))document.getElementById('migrationChecklistCompact').click();
     if(!popover.matches(':popover-open'))return false;const box=btn.getBoundingClientRect();if(!box.width||!box.height)return false;}
    btn.focus();btn.click();return true;})()`);},
@@ -328,13 +338,15 @@ export const pages={
  // 2026-11-05), so there is never a supporter to clear.
  clearSupporter:async()=>true,
  appIcon:async w=>(await w.snapshot()).appIcon,
- setAppIcon:(w,id)=>inSettings(w,'appearance',async(a,d)=>{const select=d.find('#blancAppIcon')?.shadowRoot?.querySelector('select');
-  if(!select)return {missing:'#blancAppIcon'};if([...select.options].some(o=>o.value===a)){select.value=a;select.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,300));}
+ setAppIcon:(w,id)=>inSettings(w,'appearance',async(a,d)=>{const group=d.find('#blancAppIcon');
+  if(!group)return {missing:'#blancAppIcon'};
+  const radio=[...group.querySelectorAll('input[type=radio]')].find(el=>el.value===a);
+  if(radio){radio.click();await new Promise(r=>setTimeout(r,300));}
   // An id Settings doesn't offer (a retired icon, F17-2) can't be picked; it is
   // written to the setting directly, as a stale or synced value would arrive,
   // so the browser's own check (NormalizeAppIcon) decides what is applied.
   else{await new Promise((resolve,reject)=>chrome.settingsPrivate.setPref('blanc.app_icon',a,'',ok=>ok?resolve():reject(Error('Preference rejected'))));await new Promise(r=>setTimeout(r,300));}
-  return {value:select.value};},String(id)),
+  return {value:group.querySelector('input:checked')?.value};},String(id)),
  clickPatronCheckout:w=>inSettings(w,'help',(a,d)=>{const row=d.find('#patronCheckout');if(!row)return {missing:'#patronCheckout'};
   // After the reply: the click closes the sheet this page lives in.
   setTimeout(()=>row.click(),50);return {value:true};}),

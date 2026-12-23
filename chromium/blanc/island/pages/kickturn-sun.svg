@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<title>Blanc 2 · Kickturn · Champagne</title>
+<defs>
+<linearGradient id="ground" x1=".25" x2=".65" y1="0" y2="1"><stop stop-color="#FFFDF6"/><stop offset=".49" stop-color="#F9F0DF"/><stop offset="1" stop-color="#E6D4B7"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2=".17" y2="1"><stop stop-color="#fff8dd" stop-opacity=".4"/><stop offset=".36" stop-color="#fff8dd" stop-opacity=".025"/><stop offset="1" stop-color="#281300" stop-opacity=".22"/></linearGradient>
+<linearGradient id="paint" x1=".24" x2=".53" y1="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(1024)"><stop stop-color="#FF7B18"/><stop offset=".39" stop-color="#F95108"/><stop offset=".7" stop-color="#E44103"/><stop offset="1" stop-color="#CB3307"/></linearGradient>
+</defs>
+
+<g transform="translate(512 507) scale(0.97) translate(-512 -512)" fill="url(#paint)"><g transform="translate(512 511) rotate(-8.1) translate(-512 -489)">
+  <!-- A fan of marker strokes. The inner tips aim at the center of the disc. -->
+  <path d="M222 459Q152 437 97 401Q65 375 99 341Q115 325 148 345Q197 380 243 432Q256 454 222 459Z"/>
+  <path d="M288 376Q194 304 159 246C145 223 177 193 207 198Q226 200 256 248L315 353Q319 379 288 376Z"/>
+  <path d="M388 308Q334 210 312 138C303 103 372 88 389 116Q404 150 425 297Q415 322 388 308Z"/>
+  <path d="M500 277Q487 184 494 80C497 49 575 60 578 88Q562 194 538 278Q521 299 500 277Z"/>
+  <path d="M619 291Q652 187 703 125C730 102 784 142 765 172L653 312Q624 320 619 291Z"/>
+  <path d="M724 350Q784 270 868 226C892 211 931 268 908 293Q824 344 745 379Q718 378 724 350Z"/>
+  <path d="M798 435Q866 391 931 380C965 375 975 435 948 447L811 464Q782 456 798 435Z"/>
+  <!-- Bowl and sun. -->
+  <path d="M260 518C288 399 385 328 504 325C641 321 745 409 767 519Q553 499 260 518Z"/>
+  <path d="M118 574C265 542 725 525 907 564C941 572 953 611 906 613C674 618 369 639 164 665C114 670 74 584 118 574Z"/>
+  <path d="M230 707Q486 653 803 650C831 653 845 686 811 693L296 786C252 794 201 731 230 707Z"/>
+  <path d="M351 816Q492 777 692 759C724 758 734 786 706 797L418 889C391 894 327 839 351 816Z"/>
+  <path d="M458 913Q521 888 592 877C617 875 621 898 606 907L520 954C495 964 444 926 458 913Z"/>
+</g></g>
+</svg>

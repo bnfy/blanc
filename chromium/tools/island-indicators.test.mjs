@@ -99,6 +99,27 @@ for (const saved of [undefined, false, true]) {
   });
 }
 
+test('the Island uses the orange 2 only on the Start Page and refreshes on same-title navigation', () => {
+  const active = tab(1, {url: 'blanc://newtab/'});
+  const {buttons, fit} = render([active], 1);
+  const icon = () => buttons()[0].children[0];
+  assert.ok(icon().classList.contains('start-page'));
+  active.url = 'blanc://history/';
+  fit();
+  assert.ok(icon().classList.contains('internal'));
+  active.url = 'blanc://newtab/';
+  fit();
+  assert.ok(icon().classList.contains('start-page'));
+  active.isLoading = true;
+  fit();
+  assert.ok(icon().classList.contains('loading'));
+  assert.ok(!icon().classList.contains('start-page'));
+  Object.assign(active, {isLoading: false, url: 'https://example.test/', favicon: 'data:image/png;base64,AA'});
+  fit();
+  assert.equal(icon().style.backgroundImage, 'url("data:image/png;base64,AA")');
+  assert.ok(!icon().classList.contains('start-page'));
+});
+
 test('the cap and slim fit retain the active tab and +N, then restore the full row', () => {
   const tabs = Array.from({length: 12}, (_, i) => tab(i, {pinned: i < 3}));
   const {fit, row, pill, buttons, events, state} = render(tabs, 11);

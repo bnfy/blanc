@@ -25,7 +25,9 @@ const startPage=async()=>{
  const find=async()=>(await f.targets()).find(t=>t.type==='page'&&/newtab/.test(t.url));
  let t=await find();if(!t){await w.call('newTab');t=await w.waitFor(find,Boolean,'a Start Page',10000);}
  const cdp=await f.connectTarget(t);await drawn(cdp);return cdp;};
-const pill=cdp=>cdp.eval(`(()=>{const el=document.getElementById('whatsNew'),link=document.getElementById('whatsNewLink');
+// V39: it is a row in the Extras menu, so open the menu before looking.
+const pill=cdp=>cdp.eval(`(()=>{const el=document.getElementById('whatsNew'),link=document.getElementById('whatsNewLink'),menu=document.getElementById('extrasToggle');
+ if(el&&!el.hidden&&menu.getAttribute('aria-expanded')!=='true')menu.click();
  const shown=!!el&&!el.hidden&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().width>0;
  return {shown,label:shown?document.getElementById('whatsNewLabel').textContent.trim():null,href:shown?link.href:null};})()`);
 const state=async()=>(await w.native('profileImportPrefs',[['blanc.whats_new']])).prefs['blanc.whats_new']??{};

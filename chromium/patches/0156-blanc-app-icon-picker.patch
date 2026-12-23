@@ -1,0 +1,224 @@
+diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
+--- a/chrome/browser/resources/settings/BUILD.gn
++++ b/chrome/browser/resources/settings/BUILD.gn
+@@ -685,6 +685,7 @@
+ 
+   if (is_mac) {
+     ts_files += [
++      "appearance_page/blanc_app_icon_previews.ts",
+       "autofill_page/passwords/passkey_edit_dialog.html.ts",
+       "autofill_page/passwords/passkey_edit_dialog.ts",
+     ]
+diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+--- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
++++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+@@ -6,6 +6,9 @@
+ 
+ import {blancPalette, blancThemes} from '../blanc_settings_proxy.js';
+ import {loadTimeData} from '../i18n_setup.js';
++// <if expr="is_macosx">
++import {blancIconPreviews} from './blanc_app_icon_previews.js';
++// </if>
+ import type {SettingsAppearancePageElement} from './appearance_page.js';
+ 
+ export function getHtml(this: SettingsAppearancePageElement) {
+@@ -62,6 +65,29 @@
+           </label>
+         `)}
+       </div>
++<if expr="is_macosx">
++      <div id="blancAppIconRow">
++        <h3 id="blancAppIconLabel">$i18n{blancAppIcon}</h3>
++        <div id="blancAppIcon" role="radiogroup" aria-labelledby="blancAppIconLabel">
++          ${this.blancAppIconOptions_.map(item => html`
++            <label class="blanc-icon-choice">
++              <input type="radio" name="blancAppIcon" value="${item.value}"
++                  .checked="${item.value === this.blancAppIconPref_?.value}"
++                  ?disabled="${!this.blancAppIconPref_ ||
++                      this.blancAppIconPref_.enforcement === chrome.settingsPrivate.Enforcement.ENFORCED}"
++                  @change="${this.onBlancAppIconChange_}">
++              <picture>
++                <source media="${this.blancIconDarkMedia_()}"
++                    srcset="${blancIconPreviews[item.value]!.dark}">
++                <img alt="" width="80" height="80"
++                    src="${blancIconPreviews[item.value]!.light}">
++              </picture>
++              <span>${item.name}</span>
++            </label>
++          `)}
++        </div>
++      </div>
++</if>
+     </section>
+     <div class="settings-row first" id="themeRow"
+         ?hidden="${!this.pageVisibility_.setTheme}">
+@@ -215,20 +241,6 @@
+           .menuOptions="${this.blancIslandSizeOptions_}">
+       </settings-dropdown-menu>
+     </div>
+-<if expr="is_macosx">
+-    <!-- Blanc's app icon (F17): shipping's macOS catalog. -->
+-    <div id="blancAppIconRow" class="cr-row">
+-      <div class="flex cr-padded-text" aria-hidden="true">
+-        <div>$i18n{blancAppIcon}</div>
+-        <div class="secondary">$i18n{blancAppIconHint}</div>
+-      </div>
+-      <settings-dropdown-menu id="blancAppIcon" no-label-float
+-          pref-key="blanc.app_icon"
+-          label="$i18n{blancAppIcon}"
+-          .menuOptions="${this.blancAppIconOptions_}">
+-      </settings-dropdown-menu>
+-    </div>
+-</if>
+     <settings-toggle-button id="blancReuseNewTab" class="hr"
+         pref-key="blanc.tabs.reuse_new_tab"
+         label="$i18n{blancReuseNewTab}"
+diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
+--- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
++++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
+@@ -126,6 +126,92 @@
+ 
+   static override get styles() {
+     return [getCss(), css`
++      // <if expr="is_macosx">
++      #blancAppIconLabel {
++        margin: 20px 0 10px;
++        color: var(--cr-secondary-text-color);
++        font-size: 13px;
++        font-weight: 600;
++      }
++      #blancAppIcon {
++        display: grid;
++        grid-template-columns: repeat(4, minmax(0, 1fr));
++        gap: 8px;
++        padding: 12px;
++        border-radius: 15px;
++        background: var(--cr-card-background-color);
++        box-shadow: var(--cr-card-shadow);
++      }
++      @container (width < 500px) {
++        #blancAppIcon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++      }
++      @container (width < 260px) {
++        #blancAppIcon { grid-template-columns: minmax(0, 1fr); }
++      }
++      .blanc-icon-choice {
++        position: relative;
++        display: flex;
++        align-items: center;
++        flex-direction: column;
++        border-radius: 12px;
++        padding: 3px 4px 11px;
++        cursor: pointer;
++        font-size: 12.5px;
++        font-weight: 500;
++        line-height: 16px;
++        text-align: center;
++        overflow-wrap: anywhere;
++      }
++      .blanc-icon-choice picture, .blanc-icon-choice img { display: block; }
++      .blanc-icon-choice img { transition: transform 140ms ease-out; }
++      .blanc-icon-choice:hover:not(:has(:disabled)) img { transform: translateY(-2px); }
++      .blanc-icon-choice:hover { background: var(--cr-hover-background-color); }
++      .blanc-icon-choice:has(:checked) {
++        background: color-mix(in srgb, var(--cr-checked-color) 8%, transparent);
++        box-shadow: inset 0 0 0 2px var(--cr-checked-color);
++        font-weight: 600;
++      }
++      .blanc-icon-choice input {
++        position: absolute;
++        inset-block-start: 8px;
++        inset-inline-end: 8px;
++        width: 17px;
++        height: 17px;
++        margin: 0;
++        appearance: none;
++        border-radius: 50%;
++        cursor: inherit;
++      }
++      .blanc-icon-choice input:checked {
++        background: var(--cr-checked-color);
++        color: var(--color-sys-on-primary);
++      }
++      .blanc-icon-choice input:checked::after {
++        content: "";
++        position: absolute;
++        left: 4px;
++        top: 4px;
++        width: 8px;
++        height: 4px;
++        border: solid currentColor;
++        border-width: 0 0 2px 2px;
++        transform: rotate(-45deg);
++      }
++      .blanc-icon-choice:has(:focus-visible) {
++        outline: 2px solid var(--cr-focus-outline-color);
++        outline-offset: 2px;
++      }
++      .blanc-icon-choice:has(:disabled) { cursor: default; opacity: .65; }
++      @media (prefers-reduced-motion: reduce) {
++        .blanc-icon-choice img { transition: none; }
++        .blanc-icon-choice:hover:not(:has(:disabled)) img { transform: none; }
++      }
++      @media (forced-colors: active) {
++        .blanc-icon-choice input { appearance: auto; }
++        .blanc-icon-choice input:checked::after { content: none; }
++        .blanc-icon-choice:has(:checked) { outline: 2px solid Highlight; }
++      }
++      // </if>
+       #blancAppearance {
+         container-type: inline-size;
+         /* Settings Refresh makes shared cards transparent. These previews
+@@ -367,7 +453,7 @@
+       blancMiniLinks_: {type: Boolean},
+       // </if>
+       // <if expr="is_macosx">
+-      blancAppIconOptions_: {type: Array},
++      blancAppIconPref_: {type: Object},
+       // </if>
+       blancVisualThemePref_: {type: Object},
+       sidePanelAlignmentOverridesPref_: {type: Object},
+@@ -470,8 +556,8 @@
+         ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ({value: n, name: String(n)})),
+       ];
+   // <if expr="is_macosx">
+-  // Shipping's APP_ICON_LABELS: names, the same in every language.
+-  protected accessor blancAppIconOptions_: DropdownMenuOptionList = [
++  protected accessor blancAppIconPref_: PrefObject<string>|undefined = undefined;
++  protected readonly blancAppIconOptions_ = [
+     {value: 'ink', name: 'Ink'},
+     {value: 'blanc-2', name: 'Blanc 2'},
+     {value: 'blanc-2-cream', name: 'Blanc 2 Cream'},
+@@ -615,6 +701,9 @@
+       'autogenerated.theme.policy.color': 'themePolicyColorPref_',
+       'browser.show_home_button': 'showHomeButtonPref_',
+       'blanc.appearance.visual_theme': 'blancVisualThemePref_',
++      // <if expr="is_macosx">
++      'blanc.app_icon': 'blancAppIconPref_',
++      // </if>
+       'blanc.island.auto_hide': 'blancIslandAutoHidePref_',
+       'extensions.theme.id': 'themeIdPref_',
+       // <if expr="is_linux">
+@@ -902,6 +991,22 @@
+     const mode = this.colorSchemeModeOptions_.find(item => String(item.value) === value);
+     if (mode) this.colorSchemeModeBrowserProxy_.handler.setColorSchemeMode(mode.value);
+   }
++
++  // <if expr="is_macosx">
++  protected blancIconDarkMedia_(): string {
++    const mode = this.blancPreview_();
++    return mode === 'system' ? '(prefers-color-scheme: dark)' :
++        mode === 'dark' ? 'all' : 'not all';
++  }
++
++  protected onBlancAppIconChange_(event: Event) {
++    const input = event.currentTarget as HTMLInputElement;
++    if (input.checked && !input.disabled &&
++        this.blancAppIconOptions_.some(icon => icon.value === input.value)) {
++      PrefService.getInstance().setPrefValue('blanc.app_icon', input.value);
++    }
++  }
++  // </if>
+ 
+   protected onBlancThemeChange_(event: Event) {
+     const input = event.currentTarget as HTMLInputElement;
