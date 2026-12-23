@@ -129,7 +129,7 @@ branch `main` and the canonical changelog shows the new version.
 **Simplify, then verify, before every commit (owner, November 19, 2026).** Before committing code (not docs-only or test-only changes), and again before each follow-up commit to an open PR:
 1. **Simplify:** review your own diff for dead code left behind, duplicated logic, and existing helpers you should have reused. Remove or reuse what you find, without changing approved wording or visuals. Claude Code's `/simplify` does this pass; its generic `npm run check` step doesn't exist here, so use step 2 instead.
 2. **Verify:**
-   - **Site changes:** run `npm run site:build` (brand, fonts and SEO) and `node --test test/unit/website-*.test.js test/unit/site-*.test.js`, then look at every changed page in a browser at desktop and phone width.
+   - **Site changes:** run `npm run site:build` (brand, fonts and SEO) and `bash scripts/ci-website-paths.sh --test-site`, then look at every changed page in a browser at desktop and phone width. Website-only deployments use the site checks. Run app tests only for app or shared changes.
    - **App changes:** run `npm run test:unit` plus the `test/desktop` script for the area you touched.
    - **Failures:** a failure that also happens on `main` on this machine (some packaging and licence tests do) is not yours, but say so in the PR. Any other failure stops the commit.
    - **Commands:** never chain `git commit` or `git push` after a test command whose failures don't stop the chain.

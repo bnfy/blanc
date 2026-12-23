@@ -32,8 +32,7 @@ jobs:
     # PRs and verified fork-only updates also skip the desktop jobs.
     # Gated jobs use `if:` (not workflow `paths`), so a required check that is
     # skipped still reports, as "skipped", and never leaves the PR blocked.
-    # The unit suite, lint and drift guards in `substrate` always run: unit tests
-    # also guard the website's claims ledgers and read site/ and docs/ files.
+    # Website-only updates keep site and release-evidence tests in substrate.
     runs-on: ubuntu-latest
     # actions: read lets the classifier check the previous head's run.
     permissions:
@@ -41,6 +40,7 @@ jobs:
       actions: read
     outputs:
       app: ${{ steps.classify.outputs.app }}
+      website_only: ${{ steps.classify.outputs.website_only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -72,8 +72,13 @@ jobs:
           fi
 
   substrate:
+    needs: changes
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
+      # Missing or failed classifications, schedules and dispatches get full checks.
+      WEBSITE_ONLY: ${{ needs.changes.result == 'success' && needs.changes.outputs.website_only == 'true' }}
+      ELECTRON_SKIP_BINARY_DOWNLOAD: ${{ needs.changes.result == 'success' && needs.changes.outputs.website_only == 'true' && '1' || '' }}
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,7 +91,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: tokens / settings / copy / browserAPI / adblock / audit inventory match their sources
+      - name: tokens / settings / copy / browserAPI / adblock match their sources
+        if: env.WEBSITE_ONLY != 'true'
         # Drift guards — the build.mjs checkers use only node builtins,
         # no dependency install needed for this step.
         run: |
@@ -95,12 +101,14 @@ jobs:
           node copy/build.mjs --check
           node browser-api/build.mjs --check
           node adblock/build.mjs --check
-          node scripts/audit-surface-inventory.mjs --check
+      - name: Audit inventory matches its sources
+        run: node scripts/audit-surface-inventory.mjs --check
       - name: Enable Chromium user namespaces in this disposable Linux runner
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && env.WEBSITE_ONLY != 'true'
         run: bash scripts/ci-enable-linux-sandbox.sh
       - run: npm ci
       - name: Sync Worker quota in the local Workers runtime
+        if: env.WEBSITE_ONLY != 'true'
         run: |
           npm ci --prefix cloudflare/sync-worker
           npm --prefix cloudflare/sync-worker run test:runtime
@@ -111,15 +119,22 @@ jobs:
       - name: Dependency compliance artifacts match the lockfiles
         run: npm run compliance:check
       - name: Compatibility evidence and generated matrix match
+        if: env.WEBSITE_ONLY != 'true'
         run: npm run compatibility:check
       - name: Dependency advisories satisfy the security policy
         run: npm run security:dependencies
       - name: JavaScript correctness checks
         run: npm run lint
+      - name: Website unit tests and release evidence
+        if: env.WEBSITE_ONLY == 'true'
+        run: bash scripts/ci-website-paths.sh --test-site
       - name: Unit regression tests
+        if: env.WEBSITE_ONLY != 'true'
         run: npm run test:unit
 
   acceptance-wiring:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.website_only != 'true') }}
     # The shared Gherkin scenarios must resolve to the desktop step definitions.
     # Dry-run only — no app is launched, so the Electron binary isn't downloaded.
     runs-on: ubuntu-latest
