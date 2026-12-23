@@ -14007,11 +14007,15 @@ function notePlayerSite(runtime, { navigated = false } = {}) {
   ensurePlayerSitesStore().update((data) => {
     // The site's name, never the page title itself (which can name what's
     // playing); a title without the name keeps the one already known.
-    const known = playerRecentSites.normalizeSites(data.sites).find((row) => row.site === site)?.title;
+    const row = playerRecentSites.normalizeSites(data.sites).find((item) => item.site === site);
+    const known = row?.title;
     const derived = playerRecentSites.siteNameFromTitle(tab.title, site);
     data.sites = playerRecentSites.recordSite(data.sites, {
       site, host: parsed.host, scheme: parsed.protocol.slice(0, -1),
-      title: derived === site && known ? known : derived, at: Date.now(),
+      title: derived === site && known ? known : derived,
+      // Opening a page makes a site the newest; a title that changes in the
+      // background (the next song) doesn't.
+      at: navigated || !row ? Date.now() : row.at,
     });
   });
 }

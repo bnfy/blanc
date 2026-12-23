@@ -27,6 +27,8 @@ async function handOff(url) {
 When('Blanc hands Player a page on the first site', async function () {
   this.playerUrl = firstSiteUrl('/player/first');
   await handOff(this.playerUrl);
+  // Opened before anything else is handed over, so "then" means later.
+  await waitForValue(() => this.call('playerRecentSites'), (rows) => rows.some((row) => row.site === '127.0.0.1'), 'the first site opened');
 });
 
 When('Blanc hands Player another page on the first site', async function () {
