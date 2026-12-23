@@ -21,6 +21,36 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-23 — The blocker no longer fills pages' memory, and the Mac Dock icon
+  takes 8 MB instead of 266 (owner's report: 2.0.0-beta.28 at 4.5 GB).** Two causes,
+  measured on the owner's Mac and reproduced on the Mac Studio. (1) Four times a
+  second, in every frame, `cosmetic_renderer.inc` sent the whole procedural-filter
+  program again (60,500 characters, 121,192 bytes as stored) before its short call.
+  The copies were garbage, but V8 was slow to collect them: an idle page with five
+  frames grew 2.6 MB a second and one tab reached 1.6 GB. This had been in every
+  desktop beta since beta.2 and in Android 1.0.0 to 1.1.0, where only the visible tab
+  is followed. The program and the collector now run once per document, when a short
+  call finds them missing. On desktop a hidden tab is followed every two seconds
+  instead of four times a second; it isn't skipped, so a page opened in the background
+  is already clean when it is first shown. (2) `SetDockIcon` and
+  `SetDockIconFromBundle` passed AppKit icon files marked 25 dpi, so it took 1024
+  pixels for 2949 points and kept a 278,446,080-byte copy for the life of the
+  process. They now give the image its real size, 512 points.
+  `tests/native-blocker-pages.mjs` covers both, and element hiding, which no suite
+  scenario did: plain and procedural rules at load, in a frame, for elements added
+  later, in a hidden tab, and off and on without a reload. On the unfixed build
+  (`macos-a34e4eff40d44741`) its five hiding checks pass and its three memory checks
+  fail with 240 live copies after 12 seconds; on the fixed one
+  (`macos-8033756d728d6156`) all eight pass, at 0.00 MB a second. The Mac night runs
+  it. Not measured: Windows, Linux and Android, and the packaged beta's Dock icon,
+  whose path the prototype doesn't take (`tools/channel-identity.test.mjs` holds it).
+  Known flake, on builds with and without this change: any case that quiets a tab can
+  fail with "sleepTab refused to quiet the tab", because a page hidden a moment ago
+  sometimes takes longer than the quiet probe's 250 ms (`blanc_quiet_probe.h`, the
+  same limit as shipping's) to answer, mostly while the Mac Studio is busy. Timed
+  there, the unfixed build refused 5 of 2,371 probes and the fixed one 2 of 2,277;
+  taking turns on the 11 cases during an Xcode build (load average 73 to 298), they
+  refused 5 and 6 of 37 attempts, and nothing else failed.
 - **2026-12-22 — Mac and Windows betas offer Blanc Player (owner: "Turn it on").**
   Blanc Player 1.0.0 is public, so `kBlancPlayerPublic` is true on the Mac and
   Windows, and the key that signs `https://blanc.day/player-install.json` is
@@ -37,9 +67,9 @@ hardware stays pending.
   (`windows-x64-adff37666efb37f2`, run 51247257908, built before the Mac-only
   fix): `native-protected-media.mjs`, `native-player-install.mjs`,
   `native-player-install-signatures.mjs` and the real install of 1.0.0. The owner's
-  Netflix and Spotify check of Player 1.0.0 comes before a beta carries this. Not
-  checked: Player updating itself after a one-click install, which needs a Player
-  newer than 1.0.0.
+  Netflix and Spotify check of Player 1.0.0, which had to come before a beta carries
+  this, passed on their Mac on December 23, 2026: both played. Not checked: Player
+  updating itself after a one-click install, which needs a Player newer than 1.0.0.
 - **2026-12-22 — Appearance settings reordered, and Mouse gestures redesigned (new
   patch 0155, owner).** Settings that change every page (zoom, fonts) now follow the
   theme; then the Island's settings together, tabs and windows, mini windows, and
@@ -5875,6 +5905,19 @@ Blanc's ink under GTK (`chromium/linux/hand-checks-l3.md`); verify-public 503133
 six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. Website #2037.
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
+
+**Blanc Beta for Linux 161.0.8219.976 is public (December 23, 2026)**, published at 13:56 UTC from
+`02ddec76a` with 975 as its proof-only N-1, from night `20261223-0400` (637 suite cases on x64 and on
+arm64, none rerun). Settings → Appearance shows each mouse gesture's stroke and what it does, with
+**Edit gestures** to change them, and its rows are in a better order; `native-mouse-gestures` passed
+all 13 checks on the night's prototypes (runs 51335246251 x64, 51335251322 arm64) and
+`native-appearance-captures` pictured the page in light and dark (51335431185, 51335435564) before the
+draft. Repository metadata 51341754978, update proof 51343607444 and repository
+lifecycle 51344287845 passed on all six legs. The VM hand check moved the public 973 to 976 through
+Restart to update, with apt, PackageKit and AppStream offering it (`chromium/linux/hand-checks-l3.md`);
+verify-public 51349623769 passed on all six legs. Production pkg.blanc.day is on generation 976; latest
+stayed v1.56.1. It does not carry `6d4d4e03a`, the blocker memory fix. Website #2094. Ledger:
+`chromium/release/linux-ledger.json`.
 
 **Blanc Beta for Linux 161.0.8219.973 is public (December 21, 2026)**, published at 23:27 UTC from
 `6485afbae` with 972 as its proof-only N-1, from night `20261221-1420` (637 suite cases on x64 and on

@@ -282,3 +282,25 @@ switch that keeps the closed Island still, was checked on the night's x64 and ar
 | 3 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 973 installed; the prototype's source, set aside during the check, put back; the VM suspended again. |
 
 Screens: `chromium/reports/l3-hand-check-973/`.
+
+## 976: the update from 973 (December 23, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-161.0.8219.976` (Chromium 161.0.8219.4, source `02ddec76a`). The hosted update
+proof moved its proof-only `B-1`, 975, to 976; this check started from the VM's public 973, launched
+with a fresh profile. Staging generation 976, digest
+`a608a64deeb63bbca9f0338d821e9e81a40f94ca79e9afba3a5537b8962d0a09`. The release's change, the
+reordered Appearance settings and the redesigned Mouse gestures, was checked on the night's x64 and
+arm64 prototypes by `native-mouse-gestures` (runs 51335246251 and 51335251322, 13 checks each) and
+pictured in light and dark by `native-appearance-captures` (runs 51335431185 and 51335435564), not
+again here.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Offered over the public 973, staging source | Pass. apt verified staging's `InRelease` and offered `161.0.8219.976-1`; PackageKit offered `blanc-beta;161.0.8219.976-1;arm64`; AppStream listed `blanc-beta.desktop`. |
+| 2 | Restart to update | Pass. With 973 running on blanc.day, apt installed 976 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 976 (a new browser process running the installed 976 binary), the page restored, with no update button. |
+| 3 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 976 installed; the prototype's source, set aside during the check, put back; the VM suspended again. |
+
+Ubuntu's own updater held apt's lock during the first refresh, so that step was run again.
+
+Screens: `chromium/reports/l3-hand-check-976/`.

@@ -61,6 +61,17 @@ test('the import asks for the Keychain item under the account Electron gives it'
   assert.match(body, /kSecAttrAccount : account/);
 });
 
+// The packaged app's Dock images take a path the prototype doesn't, so the
+// native check can't see it. At the files' own 25 dpi AppKit kept 266 MB.
+test('every image handed to the Dock is given its real size first', () => {
+  const source = read('blanc/browser/ui/app_menus_mac.mm');
+  assert.match(source, /NSImage\* SizedForDock\(NSImage\* image\) \{\n  image\.size = NSMakeSize\(512, 512\);/);
+  const body = name => { const at = source.indexOf(`${name}(`); return source.slice(at, source.indexOf('\n}\n', at)); };
+  assert.match(body('void SetDockIcon'), /SizedForDock\(image\);\n  \}\n  NSApp\.applicationIconImage = image;/);
+  assert.match(body('bool SetDockIconFromBundle'), /NSApp\.applicationIconImage = SizedForDock\(image\);/);
+  assert.equal(source.match(/applicationIconImage = (?!nil)/g).length, 2);
+});
+
 test('every channel opens with plain Sunrise as its app icon (owner, 2026-12-22)', () => {
   const ui = read('blanc/browser/ui/blanc_prototype_ui.cc');
   assert.match(read('patches/0029-blanc-patron-icons.patch'), /RegisterStringPref\("blanc\.app_icon", "sunrise"\)/);

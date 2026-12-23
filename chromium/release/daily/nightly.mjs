@@ -125,6 +125,11 @@ export function recoveryDialogPassed(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')).status === 'passed'; } catch { return false; }
 }
 
+// native-blocker-pages.mjs's verdict: a result file with pass: true.
+export function blockerPagesPassed(file) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')).pass === true; } catch { return false; }
+}
+
 const stampNow = (d = new Date()) => d.toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
 const readJSON = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
@@ -247,6 +252,15 @@ function night(mode) {
   result.recoveryDialog = log('recovery-dialog/result.json');
   sh(NODE, [path.join(ROOT, 'chromium/tests/native-recovery-dialog.mjs'), config, log('recovery-dialog')], { out: 'recovery-dialog.log' });
   if (!recoveryDialogPassed(result.recoveryDialog)) return finish('fail', 'the recovery-dialog check failed (see recovery-dialog/result.json)');
+
+  // What the blocker hides in pages, and that an idle page and the Dock icon
+  // stay small in memory. Measured, so a failure gets one more try.
+  for (const out of ['blocker-pages', 'blocker-pages-rerun']) {
+    result.blockerPages = log(`${out}/result.json`);
+    sh(NODE, [path.join(ROOT, 'chromium/tests/native-blocker-pages.mjs'), config, log(out)], { out: `${out}.log` });
+    if (blockerPagesPassed(result.blockerPages)) break;
+  }
+  if (!blockerPagesPassed(result.blockerPages)) return finish('fail', 'the blocker-pages check failed twice (see blocker-pages-rerun/result.json)');
 
   // The beta's unattended checks, under the release descriptor.
   const tool = file => path.join(ROOT, 'chromium/release', file);

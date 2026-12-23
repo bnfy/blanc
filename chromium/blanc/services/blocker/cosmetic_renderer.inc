@@ -67,26 +67,39 @@ class BlancCosmeticFrame final : public content::RenderFrameObserver,
     clear_pending_ = false;
     Procedural("globalThis.__blancProcedural.dispose()");
   }
-  bool Procedural(const std::string& operation) {
-    auto* frame = render_frame()->GetWebFrame();
-    auto* isolate = frame->GetAgentGroupScheduler()->Isolate();
-    v8::HandleScope handles(isolate);
-    const std::string source = std::string(kBlancProceduralRenderer) +
-        ";(()=>{try{" + operation + ";return true;}catch{return false;}})()";
-    auto value = frame->ExecuteScriptInIsolatedWorldAndReturnValue(
+  // Runs in the blocker's own world. The caller holds a HandleScope.
+  v8::Local<v8::Value> Evaluate(const std::string& source) {
+    return render_frame()->GetWebFrame()->ExecuteScriptInIsolatedWorldAndReturnValue(
         ISOLATED_WORLD_ID_BLANC_COSMETICS,
         blink::WebScriptSource(blink::WebString::FromUtf8(source)),
         blink::BackForwardCacheAware::kAllow);
+  }
+  // The timer calls these four times a second in every frame, so each sends
+  // only a short call, and its program just once per document, when the call
+  // finds it missing. Sending the procedural program (121 KB) every time left
+  // half a megabyte of garbage a second per frame, which V8 was slow to
+  // collect: one tab reached 1.6 GB (2026-12-23, native-blocker-pages.mjs).
+  bool Procedural(const std::string& operation) {
+    v8::HandleScope handles(render_frame()->GetWebFrame()->GetAgentGroupScheduler()->Isolate());
+    const std::string call = "(()=>{if(!globalThis.__blancProcedural)return null;try{" +
+        operation + ";return true;}catch{return false;}})()";
+    auto weak = weak_.GetWeakPtr();
+    auto value = Evaluate(call);
+    if (weak && !value.IsEmpty() && value->IsNull()) {
+      Evaluate(kBlancProceduralRenderer);
+      if (weak) value = Evaluate(call);
+    }
     return !value.IsEmpty() && value->IsTrue();
   }
   std::string Collect() {
-    auto* frame = render_frame()->GetWebFrame();
-    auto* isolate = frame->GetAgentGroupScheduler()->Isolate();
+    auto* isolate = render_frame()->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
     v8::HandleScope handles(isolate);
-    auto value = frame->ExecuteScriptInIsolatedWorldAndReturnValue(
-        ISOLATED_WORLD_ID_BLANC_COSMETICS,
-        blink::WebScriptSource(blink::WebString::FromUtf8(std::string(rescan_ ? "globalThis.__blancCosmeticRescan=true;" : "") + kBlancCosmeticCollector)),
-        blink::BackForwardCacheAware::kAllow);
+    auto weak = weak_.GetWeakPtr();
+    auto value = Evaluate(rescan_ ? "globalThis.__blancCosmeticCollector?.(true)"
+                                  : "globalThis.__blancCosmeticCollector?.(false)");
+    // A new document's collector starts with a scan of its own.
+    if (weak && !value.IsEmpty() && value->IsUndefined()) value = Evaluate(kBlancCosmeticCollector);
+    if (!weak) return "";
     rescan_ = false;
     if (value.IsEmpty() || !value->IsString()) return "";
     v8::String::Utf8Value text(isolate, value);
@@ -95,10 +108,17 @@ class BlancCosmeticFrame final : public content::RenderFrameObserver,
   }
   void Update() {
     if (cached_ || !filtering_ || pending_ || !remote_.is_connected()) return;
+    if (render_frame()->IsHidden()) {
 #if BUILDFLAG(IS_ANDROID)
-    // A phone's battery: a tab nobody can see has nothing to hide yet.
-    if (render_frame()->IsHidden()) return;
+      // A phone's battery: a tab nobody can see has nothing to hide yet.
+      return;
+#else
+      // A hidden tab is followed every two seconds rather than four times a
+      // second, so a page opened in the background is already clean when it is
+      // first shown.
+      if (++hidden_ticks_ % kHiddenTicksPerUpdate) return;
 #endif
+    }
     auto weak = weak_.GetWeakPtr();
     if (!Procedural("globalThis.__blancProcedural.tick(true)") || !weak) return;
     auto hints = Collect();
@@ -152,6 +172,10 @@ class BlancCosmeticFrame final : public content::RenderFrameObserver,
   bool filtering_ = true;
   bool full_query_ = false;
   base::RepeatingTimer timer_;
+#if !BUILDFLAG(IS_ANDROID)
+  static constexpr unsigned kHiddenTicksPerUpdate = 8;
+  unsigned hidden_ticks_ = 0;
+#endif
   std::set<std::string> styles_;
   size_t bytes_ = 0;
   unsigned generation_ = 0;
