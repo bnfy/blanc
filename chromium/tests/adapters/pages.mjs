@@ -233,7 +233,7 @@ export const pages={
  readStartFrameGeometry:onStart(null,`(()=>{const rect=e=>{if(!e)return null;const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return null;
   const r=e.getBoundingClientRect();if(!r.width||!r.height)return null;return {top:r.top,right:r.right,bottom:r.bottom,left:r.left,width:r.width,height:r.height};};
   const layout=${PAGE_LAYOUT};const rootEl=document.getElementById('layoutBillboard');
-  const shellEl=document.getElementById('migrationChecklistShell');const shell=shellEl&&!shellEl.hidden?rect(shellEl):null;
+  const shellEl=document.getElementById('migrationChecklistShell');const shell=shellEl&&!shellEl.hidden?rect(shellEl)??rect(document.getElementById('startExtras')):null;
   const content=[...rootEl.querySelectorAll('a, button, h2, .ledger-label, .shelf-card, .tally-chart, .tally-caption, .bb-clock, .bb-blocked, .start-empty-hint')]
    .map(e=>({selector:e.id?'#'+e.id:e.className||e.tagName,rect:rect(e)})).filter(x=>x.rect);
   const patron=document.getElementById('patronCallout');const footerLeft=document.querySelector('#layoutFooter .footer-left');const root=document.documentElement;
@@ -290,19 +290,24 @@ export const pages={
   return {layout:${PAGE_LAYOUT},viewportWidth:innerWidth,leftOnOneLine:centres.every(c=>Math.abs(c-centres[0])<=4),
    left:box('#layoutFooter .footer-left'),customize:box('#customizeButton'),right:box('#layoutFooter .footer-right'),footer:box('#layoutFooter')};})()`),
  // ---- Start Page footer pills and launch scene ----
+ // V39: Finish setup is a row in the Extras menu. `visible` says the menu
+ // offers it, rowBounds is the row while the menu is open, and shellBounds is
+ // the closed launcher when it isn't.
  readMigrationChecklistDom:onStart(null,`(()=>{const shell=document.getElementById('migrationChecklistShell');const popover=document.getElementById('migrationChecklist');
-  const sync=document.getElementById('migrationSyncTask');const tabs=document.getElementById('migrationTabsTask');const space=document.getElementById('migrationSpaceTask');
+  const extras=document.getElementById('startExtras');const sync=document.getElementById('migrationSyncTask');const tabs=document.getElementById('migrationTabsTask');const space=document.getElementById('migrationSpaceTask');
   const bounds=e=>{if(!e||getComputedStyle(e).display==='none')return null;const r=e.getBoundingClientRect();return {top:r.top,right:r.right,bottom:r.bottom,left:r.left,width:r.width,height:r.height};};
-  return {count:shell?1:0,visible:!!shell&&!shell.hidden&&getComputedStyle(shell).display!=='none',open:!!popover&&popover.matches(':popover-open'),
+  return {count:shell?1:0,visible:!!shell&&!shell.hidden&&!!bounds(extras)?.width,open:!!popover&&popover.matches(':popover-open'),
    progress:shell?.querySelector('.js-migration-progress')?.textContent??null,label:document.getElementById('migrationChecklistLabel')?.textContent??null,
    title:document.getElementById('migrationChecklistTitle')?.textContent??null,syncComplete:sync?.classList.contains('is-complete')??false,
    tabsComplete:tabs?.classList.contains('is-complete')??false,spaceComplete:space?.classList.contains('is-complete')??false,
    expanded:document.getElementById('migrationChecklistCompact')?.getAttribute('aria-expanded')==='true',focused:document.hasFocus(),
-   focusedId:document.activeElement?.id??null,layout:${PAGE_LAYOUT},shellBounds:bounds(shell),
+   focusedId:document.activeElement?.id??null,layout:${PAGE_LAYOUT},shellBounds:bounds(shell)??bounds(extras),rowBounds:bounds(shell),extrasExpanded:extras?.classList.contains('is-open')===true,
+   extrasDot:!!extras&&getComputedStyle(document.getElementById('extrasToggle'),'::after').content!=='none',extrasDescription:document.getElementById('extrasToggle')?.getAttribute('aria-description')??null,
+   
    popoverBounds:popover?.matches(':popover-open')?bounds(popover):null,footerBounds:bounds(document.getElementById('layoutFooter')),
    customizeBounds:bounds(document.getElementById('customizeButton')),hideBounds:bounds(document.getElementById('migrationChecklistHide')),
    pillInFooterLeft:!!shell?.closest('#layoutFooter .footer-left'),viewportWidth:innerWidth};})()`),
- async clickMigrationChecklist(w,action){const page=await startPage(w);if(!page)return false;const id={sync:'migrationSyncAction',tabs:'migrationTabsAction',space:'migrationSpaceAction',iphone:'migrationIphoneAction',hide:'migrationChecklistHide',compact:'migrationChecklistCompact'}[action];
+ async clickMigrationChecklist(w,action){const page=await startPage(w);if(!page)return false;const id={sync:'migrationSyncAction',tabs:'migrationTabsAction',space:'migrationSpaceAction',iphone:'migrationIphoneAction',hide:'migrationChecklistHide',compact:'migrationChecklistCompact',menu:'extrasToggle'}[action];
   const inPopover=['sync','tabs','space','iphone'].includes(action);
   if(!id)return false;
   // The navigation can finish before asynchronous Start Page data paints the
@@ -311,9 +316,11 @@ export const pages={
   await w.waitFor(()=>page.evaluate(id=>{
    const shell=document.getElementById('migrationChecklistShell'),button=document.getElementById(id);
    if(!shell||!button||shell.hidden||button.closest('[hidden]'))return false;
-   const box=shell.getBoundingClientRect();return box.width>0&&box.height>0;
+   const box=document.getElementById('startExtras').getBoundingClientRect();return box.width>0&&box.height>0;
   },id),Boolean,'rendered moving-in checklist task '+action);
   return page.evalExpression(`(()=>{const btn=${id?`document.getElementById('${id}')`:'null'};if(!btn)return false;
+   const menu=document.getElementById('extrasToggle');
+   if(btn!==menu&&menu.getAttribute('aria-expanded')!=='true'&&!document.getElementById('migrationChecklist').matches(':popover-open'))menu.click();
    if(${inPopover}){const popover=document.getElementById('migrationChecklist');if(!popover.matches(':popover-open'))document.getElementById('migrationChecklistCompact').click();
     if(!popover.matches(':popover-open'))return false;const box=btn.getBoundingClientRect();if(!box.width||!box.height)return false;}
    btn.focus();btn.click();return true;})()`);},

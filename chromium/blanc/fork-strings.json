@@ -3967,6 +3967,14 @@
     "it": "Gioca una partita",
     "pt-BR": "Jogue uma partida"
   },
+  "start.extras.new": {
+    "en": "What’s new",
+    "de": "Neuerungen",
+    "es": "Novedades",
+    "fr": "Nouveautés",
+    "it": "Novità",
+    "pt-BR": "Novidades"
+  },
   "start.kickturn.day": {
     "en": "Switch to day",
     "de": "Zur Tagansicht wechseln",

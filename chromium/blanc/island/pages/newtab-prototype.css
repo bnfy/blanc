@@ -842,7 +842,7 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
 :root:not([data-platform="android"]) {
   .footer-left { --footer-pill-height: 46px; }
   .extras-slot { position: relative; display: block; width: 132px; height: var(--footer-pill-height); flex: none; }
-  #startExtras, #blancmailPromoPill {
+  #startExtras, #blancmailPromoPill, .js-patron-callout {
     box-sizing: border-box;
     height: var(--footer-pill-height);
     background: var(--extras-paper);
@@ -851,6 +851,23 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
     border-radius: 24px;
     box-shadow: 0 3px 14px #2f0f0226, inset 0 0 0 1px var(--card-border);
   }
+  /* Patron matches Extras and Blancmail beside it. */
+  .js-patron-callout {
+    flex: none;
+    white-space: nowrap;
+    &:has(> a:hover) { background: var(--row-hover); }
+    > a {
+      box-sizing: border-box;
+      height: 100%;
+      padding: 0 4px 0 13px;
+      border-radius: 24px;
+      color: inherit;
+      font: 600 14px/1.2 var(--font-text);
+      &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    }
+    .start-pill-close { width: 28px; height: 28px; margin-right: 9px; color: var(--glyph); }
+  }
+  .patron-cta-mark { width: 20px; height: 20px; }
   #blancmailPromoPill {
     /* Keep the rim aligned with Extras through entry and press. */
     transform: none;
@@ -870,6 +887,7 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
     padding: 3px 4px;
     .mahjong-pill { display: contents; }
     .mahjong-pill-mark, .extra-detail { display: none; }
+    &:not(.is-open) :is(.migration-checklist-shell, .js-whats-new) { display: none; }
     a, button {
       display: flex;
       align-items: center;
@@ -895,15 +913,21 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
       box-shadow: 0 2.4px 0 #a2834c, 0 3px 0 #683f12, 0 4px 4px #42180032;
       transform: rotate(-11deg) translateY(-1px);
     }
-    button {
+    #extrasToggle {
       order: 1;
       position: relative;
       width: 31px; height: 31px;
       margin-left: 4px;
       color: var(--glyph);
     }
-    button::before { content: ""; background: var(--hairline); width: 1px; height: 18px; position: absolute; left: -2px; }
-    &:not(.is-open) button span { position: absolute; clip-path: inset(50%); }
+    #extrasToggle::before { content: ""; background: var(--hairline); width: 1px; height: 18px; position: absolute; left: -2px; }
+    &.has-news:not(.is-open) #extrasToggle::after {
+      content: ""; position: absolute; top: 3px; right: 3px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--kickturn-paint);
+      box-shadow: 0 0 0 2px var(--extras-paper);
+    }
+    &:not(.is-open) #extrasToggle span { position: absolute; clip-path: inset(50%); }
     &.is-open {
       flex-direction: column;
       align-items: stretch;
@@ -913,7 +937,7 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
       overflow: auto;
       padding: 10px;
       box-shadow: 0 16px 44px #29120336, 0 2px 6px #29120314, inset 0 0 0 1px var(--hairline);
-      button {
+      #extrasToggle {
         order: -1;
         width: 100%; margin: 0 0 4px;
         padding: 0 10px;
@@ -921,12 +945,40 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
         font-size: 14px; font-weight: 640;
         color: var(--secondary);
       }
-      button::before { display: none; }
-      button svg { transform: rotate(180deg); }
+      #extrasToggle::before { display: none; }
+      #extrasToggle svg { transform: rotate(180deg); }
       a { flex: none; height: auto; min-height: 63px; gap: 14px; padding: 6px 10px; border-radius: 15px; justify-content: flex-start; }
       #mahjongLink::before { margin-inline: 5.5px; }
       .extra-detail { display: block; font-size: 17px; font-weight: 745; line-height: 1.2; letter-spacing: -.01em; }
       small { display: block; margin-top: 2px; color: var(--secondary); font-size: 13px; font-weight: 480; }
+      /* Finish setup and What's new: the same rows, each ending in its ×. */
+      :is(.migration-checklist-shell, .js-whats-new):not([hidden]) {
+        display: flex; align-items: center;
+        min-height: 0;
+        border: 0; border-radius: 15px;
+        background: transparent;
+        &:has(> :first-child:hover) { background: var(--subtle-fill); }
+        > :first-child { background: transparent; }
+      }
+      .migration-checklist-compact {
+        flex: 1; min-width: 0; min-height: 63px;
+        gap: 14px; padding: 6px 0 6px 10px;
+        justify-content: flex-start; text-align: start;
+        border-radius: 15px;
+        color: var(--ink);
+      }
+      .js-whats-new a { flex: 1; min-width: 0; padding-right: 0; color: var(--ink); }
+      .js-whats-new a::before { height: 33px; background-image: url("kickturn-sun.svg"); }
+      .js-whats-new a::after { display: none; }
+      .extra-progress {
+        box-sizing: border-box; flex: none;
+        width: 33px; height: 33px;
+        display: grid; place-items: center;
+        border: 2px solid var(--kickturn-paint); border-radius: 50%;
+        font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+      }
+      .migration-checklist-compact small::first-letter { text-transform: uppercase; }
+      .start-pill-close { flex: none; width: 28px; height: 28px; margin: 0 5px 0 4px; color: var(--glyph); }
       a::after { content: "↗" / ""; margin-left: auto; font-size: 17px; color: var(--secondary); }
     }
     @media (prefers-reduced-motion: no-preference) {
@@ -935,6 +987,18 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
       &.is-open { transform-origin: bottom left; animation: extras-in .24s var(--start-ease); }
     }
   }
+}
+:root:not([data-platform="android"]) {
+  .extras-slot { anchor-name: --start-checklist; }
+  .migration-checklist-shell { anchor-name: none; }
+  .migration-checklist {
+    margin-bottom: 9px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--extras-paper);
+    box-shadow: 0 16px 44px #29120336, 0 2px 6px #29120314, inset 0 0 0 1px var(--hairline);
+  }
+  #startExtras:has(> .is-completing) ~ .migration-checklist { animation: migration-checklist-retire 200ms 1.3s ease forwards; }
 }
 @keyframes extras-in { from { opacity: 0; transform: translateY(5px) scale(.92); } }
 @media (min-width: 560px) {
@@ -955,12 +1019,6 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
   }
   .footer-left { order: 0; gap: 10px; }
   .footer-appearance { flex: none; gap: 9px; margin-inline-start: auto; }
-  /* The ramp behind the footer runs from light wood to deep shadow, so the
-     outlined pills take the Extras paper instead of showing it through. */
-  .migration-checklist-shell, .js-patron-callout, .js-whats-new {
-    background: var(--extras-paper);
-    box-shadow: 0 3px 14px #2f0f0226;
-  }
   #kickturnSwap, #customizeButton {
     box-sizing: border-box;
     display: grid; place-items: center;

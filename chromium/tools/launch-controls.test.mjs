@@ -290,6 +290,47 @@ test('Extras keeps both real destinations and dismisses by keyboard and outside 
   assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
 });
 
+test('Finish setup and What’s new are Extras rows, marked by a dot until they are done or hidden', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  const toggle = page.locator('#extrasToggle');
+  const dot = () => toggle.evaluate(el => getComputedStyle(el, '::after').content !== 'none');
+  assert.equal(await dot(), false);
+  await page.evaluate(() => {
+    renderMigrationChecklist({visible: true, completedCount: 1, taskCount: 4, syncComplete: true, tabsComplete: false,
+      spaceComplete: false, iphoneAvailable: true, iphoneComplete: false});
+    whatsNew = {version: '2.0.0-beta.30', url: 'https://blanc.day/changelog'};
+    renderWhatsNew();
+  });
+  const setup = page.locator('#migrationChecklistCompact'), news = page.locator('#whatsNewLink');
+  assert.equal(await setup.isVisible() || await news.isVisible(), false);
+  assert.equal(await dot(), true);
+  assert.equal(await toggle.getAttribute('aria-description'), 'Finish setup, What’s new in 2.0.0-beta.30');
+  await toggle.click();
+  assert.equal(await dot(), false);
+  assert.equal(await setup.locator('.extra-progress').textContent(), '1/4');
+  assert.equal(await news.locator('small').textContent(), '2.0.0-beta.30');
+  const rows = await page.locator('#startExtras :is(#extrasToggle, #migrationChecklistCompact, #whatsNewLink, #paintLink, #mahjongLink)')
+    .evaluateAll(all => all.map(el => el.getBoundingClientRect().toJSON()));
+  for (let i = 1; i < rows.length; i++) assert.ok(rows[i].top >= rows[i - 1].bottom - .5, 'rows never overlap');
+  // The list replaces the menu in the same corner, and gives focus back.
+  await setup.click();
+  const list = page.locator('#migrationChecklist');
+  await list.locator('#migrationTabsAction').waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  const box = await list.boundingBox(), launcher = await page.locator('#startExtras').boundingBox();
+  assert.ok(Math.abs(box.x - launcher.x) <= 1 && box.y + box.height <= launcher.y);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.activeElement.id === 'extrasToggle');
+  await toggle.click();
+  await page.click('#whatsNewHide');
+  assert.equal(await news.isVisible(), false);
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(await toggle.getAttribute('aria-description'), 'Finish setup');
+  await page.evaluate(() => renderMigrationChecklist(null));
+  await page.keyboard.press('Escape');
+  assert.equal(await dot(), false);
+});
+
 test('a saved Mac Glass clock still sends unmodified localized text and weight after a wallpaper swap', async t => {
   const page = await open(t, '/pages/newtab.html', {newtabClockStyle: 'glass', newtabClockWeight: 625});
   await page.waitForSelector('#bbClock[data-style="glass"]');

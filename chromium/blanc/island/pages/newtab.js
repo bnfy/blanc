@@ -223,6 +223,8 @@ function renderWhatsNew() {
   if (!show) return;
   whatsNewLink.href = whatsNew.url;
   whatsNewLabel.textContent = t('newtab.whatsNew.label', { version: whatsNew.version });
+  const version = document.getElementById('whatsNewVersion');
+  if (version) version.textContent = whatsNew.version;
 }
 function dismissWhatsNew() {
   whatsNew = null;
@@ -236,27 +238,54 @@ whatsNewHide.addEventListener('click', dismissWhatsNew);
 whatsNewLink.addEventListener('click', () => {
   window.bowserPages?.start.dismissWhatsNew().catch(() => {});
 });
-// One launcher, two direct links. Keep the original localized link text
-// for assistive technology and Android's existing footer.
+// One launcher: Canvas and Mahjong, and above them Finish setup and What's
+// new while they have something to say (owner, December 23, 2026). Keep the
+// original localized link text for assistive technology and Android's
+// existing footer, where both stay separate pills.
 if (desktopStart) {
   const extras = document.getElementById('startExtras');
   const toggle = document.getElementById('extrasToggle');
+  const setup = document.getElementById('migrationChecklistShell');
+  const setupButton = document.getElementById('migrationChecklistCompact');
+  const setupLabel = document.getElementById('migrationChecklistLabel');
+  const setupList = document.getElementById('migrationChecklist');
   toggle.hidden = false;
+  const describe = (title, subtitle) => {
+    const detail = document.createElement('span');
+    detail.className = 'extra-detail';
+    const hint = document.createElement('small');
+    hint.textContent = subtitle;
+    detail.append(title, hint);
+    return detail;
+  };
   for (const [id, title, subtitle] of [
-    ['paintLink', 'Canvas', 'start.extras.draw'],
-    ['mahjongLink', 'Mahjong', 'start.extras.play'],
+    ['paintLink', 'Canvas', t('start.extras.draw')],
+    ['mahjongLink', 'Mahjong', t('start.extras.play')],
+    ['whatsNewLink', t('start.extras.new'), ''],
   ]) {
     const link = document.getElementById(id);
     link.querySelector('span').classList.add('page-sr-only');
-    const detail = document.createElement('span');
-    detail.className = 'extra-detail';
+    const detail = describe(title, subtitle);
     detail.setAttribute('aria-hidden', 'true');
-    const hint = document.createElement('small');
-    hint.textContent = t(subtitle);
-    detail.append(title, hint);
     link.append(detail);
-    link.title = title;
+    if (link === whatsNewLink) detail.querySelector('small').id = 'whatsNewVersion';
+    else link.title = title;
   }
+  const progress = document.createElement('span');
+  progress.className = 'extra-progress js-migration-progress';
+  setupButton.append(progress, describe(setupLabel, t('newtab.checklist.title')));
+  // The list opens where the menu was, so it can't live inside the menu.
+  extras.after(setupList);
+  toggle.after(setup, whatsNewEl);
+  // A dot on the closed launcher stands for the pills it replaced.
+  const announce = () => {
+    const waiting = [[setup, setupLabel], [whatsNewEl, whatsNewLabel]].filter(([row]) => !row.hidden);
+    extras.classList.toggle('has-news', waiting.length > 0);
+    toggle.setAttribute('aria-description', waiting.map(([, label]) => label.textContent).join(', '));
+  };
+  const rows = new MutationObserver(announce);
+  for (const row of [setup, whatsNewEl]) rows.observe(row, { attributes: true, attributeFilter: ['hidden'] });
+  announce();
   const expanded = () => extras.classList.contains('is-open');
   const setExpanded = open => {
     toggle.setAttribute('aria-expanded', String(open));
@@ -264,7 +293,8 @@ if (desktopStart) {
   };
   toggle.addEventListener('click', () => setExpanded(!expanded()));
   extras.addEventListener('click', event => {
-    if (event.target.closest('a')) setExpanded(false);
+    if (event.target.closest('a, .migration-checklist-compact')) setExpanded(false);
+    else if (event.target.closest('.start-pill-close')) toggle.focus();
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && expanded()) {
@@ -280,6 +310,10 @@ if (desktopStart) {
   document.addEventListener('pointerdown', dismiss);
   document.addEventListener('focusin', dismiss);
   window.addEventListener('blur', () => setExpanded(false));
+  // Its button is inside the closed menu by then, so focus returns here.
+  setupList.addEventListener('toggle', event => {
+    if (event.newState === 'closed' && document.activeElement === document.body) toggle.focus();
+  });
 }
 
 function renderPatronCallout() {

@@ -73,17 +73,31 @@ const effectiveIcon = {divergence: 'V38', async run(id) {
 export const DIVERGENCES = new Map([
   ['the effective app icon is {string}', effectiveIcon],
   ['the app icon {string} is applied', effectiveIcon],
-  ["the moving-in checklist pill sits on the footer's left with Customize centred", {divergence: 'V38', async run() {
-    const dom = await this.waitFor(() => this.call('readMigrationChecklistDom'),
-      v => v?.visible === true && v.shellBounds?.height > 0 && v.customizeBounds?.height > 0, 'the checklist pill and Customize to render', 8000);
-    assert.equal(dom.pillInFooterLeft, true, "the pill lives in the footer's left group");
-    customizePlaced(dom.customizeBounds, dom.viewportWidth, await isKickturn(this), `${dom.viewportWidth}px`);
+  // V39 (owner, 2026-12-23): Finish setup and What's New are rows at the top
+  // of the Extras menu instead of pills beside it. A dot on the closed button
+  // says something waits there. The setup list opens where the menu was, and
+  // closing it returns focus to the button, because the row is out of sight.
+  ["the moving-in checklist pill sits on the footer's left with Customize centred", {divergence: 'V39', async run() {
+    const read = (ready, what) => this.waitFor(() => this.call('readMigrationChecklistDom'), ready, what, 8000);
+    const closed = await read(v => v?.visible === true && v.extrasDot === true && v.customizeBounds?.height > 0, 'Extras to mark the waiting setup');
+    assert.equal(closed.pillInFooterLeft, true, "Extras lives in the footer's left group");
+    assert.equal(closed.extrasExpanded, false);
+    assert.equal(closed.rowBounds, null, 'no separate Finish setup pill shows');
+    assert.match(closed.extrasDescription, /Finish setup/, 'screen readers hear what waits');
+    customizePlaced(closed.customizeBounds, closed.viewportWidth, await isKickturn(this), `${closed.viewportWidth}px`);
+    assert.ok(insideRect(closed.shellBounds, closed.footerBounds), `Extras ${JSON.stringify(closed.shellBounds)} outside footer ${JSON.stringify(closed.footerBounds)}`);
+    assert.ok(closed.shellBounds.right <= closed.customizeBounds.left, 'Extras sits left of Customize');
+    assert.equal(await this.call('clickMigrationChecklist', 'menu'), true);
+    const dom = await read(v => v?.extrasExpanded === true && v.rowBounds?.height > 0, 'the open Extras menu');
     assert.equal(dom.label, 'Finish setup');
-    assert.ok(dom.hideBounds && insideRect(dom.hideBounds, dom.shellBounds), 'the pill ends in its close button');
-    assert.ok(dom.hideBounds.left >= dom.shellBounds.right - dom.hideBounds.width - 4, "the close button sits at the pill's right end");
+    assert.ok(dom.hideBounds && insideRect(dom.hideBounds, dom.rowBounds), 'the row holds its close button');
+    assert.ok(dom.hideBounds.left >= dom.rowBounds.right - dom.hideBounds.width - 8, "the close button sits at the row's right end");
     assert.equal(dom.open, false);
-    assert.ok(insideRect(dom.shellBounds, dom.footerBounds), `pill ${JSON.stringify(dom.shellBounds)} outside footer ${JSON.stringify(dom.footerBounds)}`);
-    assert.ok(dom.shellBounds.right <= dom.customizeBounds.left, 'the pill sits left of Customize');
+  }}],
+  ['the moving-in checklist popover closes and its pill has focus', {divergence: 'V39', async run() {
+    const dom = await this.waitFor(() => this.call('readMigrationChecklistDom'),
+      v => v?.open === false && v.expanded === false && v.focusedId === 'extrasToggle', 'the setup list to close onto Extras', 8000);
+    assert.equal(dom.extrasExpanded, false);
   }}],
   ['every start-page footer keeps its left group on one line with Customize centred from 1000 to 1320 wide', {divergence: 'V38', async run() {
     const original = await this.call('windowContentBounds');
