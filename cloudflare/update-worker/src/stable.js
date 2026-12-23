@@ -32,7 +32,8 @@ export function turnFor(place, version) {
   for (const c of version) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   let step = (h >>> 8) % PLACES;
   while (step % 2 === 0 || step % 5 === 0) step = (step + 1) % PLACES;
-  return (place * step + h % PLACES) % PLACES;
+  // The whole shuffle, then this place's entry in it.
+  return ALL_PLACES.map(p => (p * step + h % PLACES) % PLACES)[place];
 }
 
 // The newest release this installation may have now, or null. Anyone asking by
