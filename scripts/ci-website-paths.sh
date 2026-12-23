@@ -32,6 +32,39 @@ if [[ ${1:-} == --event ]]; then
   exit 0
 fi
 
+# Share the website test list with the classifier. site-mute, site-security
+# and site-zoom are app features. Unknown site-* files still run both matrices
+# when a change also touches the site.
+is_website_unit() {
+  case "$1" in
+    test/unit/website-*.test.js|test/unit/public-truth.test.js|test/unit/og-cards.test.js|\
+    test/unit/mail-keep-site.test.js|test/unit/mail-survey-site.test.js|test/unit/whats-new-site-data.test.js|\
+    test/unit/whats-new-platforms.test.js|test/unit/changelog-entries.test.js|test/unit/media-page.test.js|\
+    test/unit/mail-commerce.test.js|test/unit/ios-testflight-site.test.js) return 0 ;;
+    test/unit/site-*.test.js)
+      local name=${1#test/unit/site-}
+      case "${name%.test.js}" in
+        attribution-consent|bang-chips|bangs-data|bangs-logic|beta-rows|blanc-beta|blanc-player|\
+        blanc-beta-linux|blanc-beta-windows|changelog|compare-data|cream|deploy|domain|\
+        download-page|eyebrows|font-fallback|island-visual|mail-brand|mail-compare-data|\
+        mail-screens|mail-teasers|measurement-region|native-island|navigation|roadmap|\
+        slash-commands|support-page) return 0 ;;
+      esac
+      ;;
+  esac
+  return 1
+}
+
+if [[ ${1:-} == --test-site ]]; then
+  # A beta website change can include download redirects and the audit record.
+  files=()
+  for file in test/unit/*.test.js; do
+    if is_website_unit "$file"; then files+=("$file"); fi
+  done
+  (( ${#files[@]} > 0 )) || { echo 'No website tests found' >&2; exit 1; }
+  exec node --test "${files[@]}" test/unit/ping-worker*.test.js test/unit/newsletter-worker.test.js
+fi
+
 website=false
 app=false
 changed=false
@@ -39,6 +72,10 @@ checkout_test=false
 homepage=false
 while IFS= read -r -d '' path; do
   changed=true
+  if is_website_unit "$path"; then
+    website=true
+    continue
+  fi
   case "$path" in
     site/src/pages/index.astro)
       homepage=true
@@ -46,23 +83,6 @@ while IFS= read -r -d '' path; do
       ;;
     site/*|test/site/*|functions/measurement-region.js)
       website=true
-      ;;
-    # site-mute, site-zoom and site-security are desktop features. Keep
-    # site-* explicit and use website-* for new marketing-site unit tests.
-    test/unit/website-*.test.js|test/unit/public-truth.test.js|test/unit/og-cards.test.js|\
-    test/unit/mail-keep-site.test.js|test/unit/mail-survey-site.test.js|test/unit/whats-new-site-data.test.js)
-      website=true
-      ;;
-    test/unit/site-*.test.js)
-      name=${path#test/unit/site-}
-      case "${name%.test.js}" in
-        attribution-consent|bang-chips|bangs-data|bangs-logic|beta-rows|blanc-beta|\
-        blanc-beta-linux|blanc-beta-windows|changelog|compare-data|cream|deploy|domain|\
-        download-page|eyebrows|font-fallback|island-visual|mail-brand|mail-compare-data|\
-        mail-screens|mail-teasers|measurement-region|native-island|navigation|roadmap|\
-        slash-commands|support-page) website=true ;;
-        *) app=true ;;
-      esac
       ;;
     test/unit/patron-checkout-cta.test.js)
       # Covers both Settings and the homepage link. Only exempt it with the homepage.

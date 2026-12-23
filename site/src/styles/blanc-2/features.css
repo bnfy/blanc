@@ -1,0 +1,432 @@
+.blocker {
+  background: #161411;
+  color: var(--paper);
+  overflow: clip;
+}
+.blocker-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  padding-block: clamp(64px, 6vw, 114px);
+}
+.blocker .copy h2 {
+  font-size: clamp(73px, 7.9vw, 136px);
+}
+.blocker .copy p {
+  color: #e8dfcf;
+  max-width: 18em;
+  margin-bottom: 0.92em;
+}
+.blocker .simple {
+  color: #ffcb77;
+}
+.blocker .simple img {
+  filter: brightness(0) saturate(100%) invert(81%) sepia(17%) saturate(1201%) hue-rotate(338deg)
+    brightness(105%);
+}
+.blocker .simple:hover img,
+.faq .simple:hover img {
+  transform: translate(2px, -2px);
+}
+.horizon-study {
+  width: min(88%, 430px);
+  margin: auto;
+}
+.blocker .horizon-stage {
+  padding: 0 0 32px;
+}
+.blocker .horizon-light {
+  background: radial-gradient(ellipse at 50% 48%, #f3b64d2e, #e7bf7510 39%, transparent 66%);
+}
+.faq {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  gap: 4.5%;
+  align-items: start;
+  padding-block: clamp(84px, 8vw, 145px);
+}
+.faq-heading {
+  position: sticky;
+  top: 10vh;
+  padding-top: 1.5em;
+}
+.faq h2 {
+  font-size: min(5.75vw, 99px);
+  line-height: 1;
+  margin-left: -0.035em;
+  white-space: nowrap;
+}
+.faq-mark {
+  display: inline-block;
+  position: relative;
+  width: 0.82em;
+  color: transparent;
+}
+.faq-mark svg {
+  position: absolute;
+  bottom: 0.04em;
+  left: 0.02em;
+  width: 0.84em;
+  fill: var(--orange);
+  transform: rotate(5deg);
+}
+.faq-heading .simple {
+  margin-top: 1em;
+}
+.answers {
+  display: flex;
+  flex-direction: column;
+  margin-top: -0.8em;
+}
+#allAnswers {
+  align-self: flex-end;
+  min-height: 44px;
+  font-size: clamp(15px, 1.2vw, 19px);
+  font-weight: 580;
+  color: #6a5235;
+  margin-bottom: 0.3em;
+}
+#allAnswers:hover,
+.faq a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#faq-list {
+  border-bottom: 1px solid #231c1130;
+}
+.faq details {
+  border-top: 1px solid #231c1130;
+}
+.faq summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  cursor: pointer;
+  gap: 1.3em;
+  padding-block: 1em;
+  font-size: clamp(20px, 1.73vw, 30px);
+  line-height: 1.25;
+  font-weight: 620;
+  letter-spacing: -0.016em;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: '';
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  background:
+    linear-gradient(currentColor, currentColor) center/100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center/2px 100% no-repeat;
+  transition: background-size 0.2s;
+}
+.faq details[open] summary::after {
+  background-size:
+    100% 2px,
+    0 0;
+  color: #b93b04;
+}
+.faq summary:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.faq summary:hover {
+  color: #8a360d;
+}
+.faq details p,
+.update-targets {
+  font-size: clamp(17px, 1.3vw, 22px);
+  line-height: 1.45;
+  font-weight: 450;
+  max-width: 56ch;
+  color: #514631;
+  padding: 0 1.6em 1em 0;
+}
+.faq details p:last-child {
+  padding-bottom: 1.42em;
+}
+.faq details a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: var(--ink);
+  font-weight: 550;
+}
+.faq kbd {
+  font:
+    600 0.94em Allo,
+    sans-serif;
+  padding: 0.06em 0.35em;
+  border: 1px solid #231c1140;
+  border-bottom-width: 2px;
+  border-radius: 0.3em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+#chromium-updates {
+  scroll-margin-top: 5vh;
+}
+.update-targets {
+  margin: 0 0 0.1em;
+}
+.update-targets > div {
+  display: grid;
+  grid-template-columns: 6.3em 1fr;
+  align-items: baseline;
+  column-gap: 0.85em;
+  padding: 0.74em 0;
+  border-top: 1px solid #231c1126;
+}
+.update-targets > div:last-child {
+  border-bottom: 1px solid #231c1126;
+}
+.update-targets dt {
+  font:
+    900 1.45em/1 AlloDisplay,
+    sans-serif;
+  color: var(--ink);
+  white-space: nowrap;
+  position: relative;
+  width: fit-content;
+  isolation: isolate;
+}
+.update-targets dt:after {
+  content: '';
+  position: absolute;
+  inset: 66% -0.1em 0;
+  z-index: -1;
+  background: #ffbe59;
+  transform: rotate(-2.5deg);
+  clip-path: polygon(0 22%, 98% 0, 100% 72%, 75% 64%, 80% 77%, 1% 100%);
+}
+.update-targets dd {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .blocker-layout {
+    grid-template-columns: 100%;
+    gap: 32px;
+    padding-block: 15vw 10vw;
+    text-align: center;
+  }
+  .blocker .copy h2 {
+    font-size: clamp(46px, 11.8vw, 76px);
+  }
+  .blocker .copy h2 br {
+    display: none;
+  }
+  .blocker .copy p {
+    margin: 1em auto 0.5em;
+  }
+  .blocker .horizon-study {
+    width: min(70vw, 310px);
+  }
+  .faq {
+    padding-block: 16vw;
+  }
+  .faq-heading {
+    display: contents;
+  }
+  .faq h2 {
+    font-size: clamp(42px, 13.4vw, 74px);
+  }
+  .faq {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .faq-heading .simple {
+    order: 3;
+    margin: 1.5em 0 0;
+  }
+  .answers {
+    width: 100%;
+    margin-top: 1em;
+  }
+  .faq summary {
+    font-size: 19px;
+    padding-block: 1.1em;
+    gap: 0.9em;
+  }
+  .faq details p,
+  .update-targets {
+    padding-right: 0;
+  }
+  .update-targets > div {
+    grid-template-columns: 5.65em 1fr;
+    column-gap: 0.65em;
+  }
+  .update-targets dt {
+    font-size: 1.29em;
+  }
+}
+@media (max-width: 460px) {
+  .update-targets > div {
+    grid-template-columns: 1fr;
+    row-gap: 0.6em;
+  }
+}
+.mail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+}
+.mail-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+/* The perforations reveal the gold above. Let the stamp shadows run into the FAQ. */
+.post {
+  --bleed: clamp(56px, 9vw, 158px);
+  position: relative;
+  overflow: hidden;
+  margin-block: -14px calc(-1 * var(--bleed));
+  padding-bottom: var(--bleed);
+  background: var(--paper);
+  mask: radial-gradient(circle at 50% 0, transparent 6px, #000 7px) center top / 22px 100% repeat-x;
+}
+.faq {
+  position: relative;
+}
+.post-inner {
+  position: relative;
+  text-align: center;
+  isolation: isolate;
+  padding-block: clamp(85px, 7.4vw, 138px) clamp(98px, 8.6vw, 155px);
+}
+.post h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  width: clamp(276px, 37vw, 580px);
+}
+.post h2 img,
+.post .print {
+  height: auto;
+}
+.post-mark {
+  width: 22%;
+}
+.post-lettering {
+  width: 78%;
+}
+.post p {
+  max-width: min(34ch, 47vw);
+  margin: 1.3em auto;
+  font-size: clamp(18px, 1.6vw, 27px);
+  font-weight: 470;
+  letter-spacing: -0.015em;
+}
+.post-stamp {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  z-index: -1;
+  width: 30%;
+  top: 50%;
+  transform: translate(
+      calc(var(--travel, 0) * var(--drift)),
+      calc(var(--offset) + var(--travel, 0) * var(--rise))
+    )
+    rotate(calc(var(--angle) + var(--travel, 0) * var(--turn)));
+}
+.post .bird,
+.post .print {
+  filter: drop-shadow(0 4px 3px #56250439) drop-shadow(0 15px 12px #56250442);
+}
+.post .bird {
+  left: -7%;
+  --offset: -55%;
+  --angle: -13deg;
+  --drift: -68%;
+  --rise: 0%;
+  --turn: -9deg;
+}
+.post .tower {
+  right: -7%;
+  --offset: -45%;
+  --angle: 11deg;
+  --drift: 59%;
+  --rise: -16%;
+  --turn: 9deg;
+}
+.post .print {
+  width: 100%;
+}
+.post-seal {
+  position: absolute;
+  width: 70%;
+  height: auto;
+  left: -11%;
+  top: 55%;
+  transform: rotate(-21deg);
+  mix-blend-mode: multiply;
+}
+@media (max-width: 760px) {
+  .bar {
+    gap: clamp(11px, 4vw, 22px);
+  }
+  .mail-link {
+    font-size: 15px;
+  }
+  .post-inner {
+    padding-block: clamp(110px, 23vw, 155px) 112px;
+  }
+  .post p {
+    max-width: min(29ch, 75vw);
+  }
+  .post h2 {
+    width: min(75vw, 370px);
+  }
+  .post-stamp {
+    width: min(34%, 185px);
+  }
+  .post .bird {
+    left: max(-15%, -80px);
+    top: 0;
+    --offset: -22%;
+    --angle: -16deg;
+    --rise: -14%;
+  }
+  .post .tower {
+    right: max(-16%, -87px);
+    top: auto;
+    bottom: 0;
+    --offset: 14%;
+    --angle: 12deg;
+  }
+  .post-seal {
+    left: -36%;
+    top: 53%;
+    width: 76%;
+  }
+}
+@media (max-width: 415px) {
+  .bar .word {
+    width: clamp(82px, 25vw, 102px);
+  }
+  .bar .button {
+    padding-inline: 13px;
+    gap: 6px;
+  }
+  .mail-link svg {
+    display: none;
+  }
+}
+@media (max-width: 345px) {
+  .bar {
+    gap: 9px;
+  }
+  .bar .button {
+    padding-inline: 11px;
+  }
+  .bar .button img {
+    display: none;
+  }
+}

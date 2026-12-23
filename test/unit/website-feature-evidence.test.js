@@ -7,7 +7,10 @@ const sharp = require('sharp');
 const { execFileSync } = require('node:child_process');
 const { runInNewContext } = require('node:vm');
 const root = path.resolve(__dirname, '../..');
-const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+// Pre-2.0 evidence records name the family page at its original path.
+// Resolve those references against the same page at its new address.
+const familySource = 'site/src/pages/blanc-1.astro';
+const read = file => fs.readFileSync(path.join(root, file === 'site/src/pages/index.astro' ? familySource : file), 'utf8');
 const ledger = JSON.parse(read('docs/website-revamp-claims-v1.27.json'));
 const captureLedger = JSON.parse(read('docs/website-trust-claims-v1.25.json'));
 const previousLedger = JSON.parse(read('docs/website-v1.21-claims.json'));
@@ -432,7 +435,7 @@ test('the family introduction matches the desktop release and Mail beta evidence
   for (const { source, exactWording } of retired) assert.ok(!normalize(read(source)).includes(exactWording), exactWording);
 });
 
-test('every sentence on the homepage is recorded in a claims ledger or named as a label', () => {
+test('every sentence on the Blanc 1 page is recorded in a claims ledger or named as a label', () => {
   const file = 'site/src/pages/index.astro';
   const source = read(file);
   const recorded = [familyLedger, cinemaLedger, ledger, v132Ledger, v133Ledger, v134Ledger, JSON.parse(read('docs/website-reorder-claims-v1.30.json')),
@@ -475,7 +478,7 @@ test('the homepage device tour resolves to v1.52.0 and App Store version 1.1', (
   assert.ok(row, 'docs/ios/app-store-connect.md records 1.1 on sale');
   assert.ok(row.includes('202611220258') && row.includes(record.iosSourceSha.slice(0, 9)), 'that row names build 202611220258 and its source');
   assert.ok(row.includes('iPhone Duo'), 'with its iPhone Duo screenshots');
-  const page = normalize(read('site/src/pages/index.astro'));
+  const page = normalize(read(familySource));
   for (const claim of record.claims) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
     assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
@@ -489,7 +492,7 @@ test('the homepage device tour resolves to v1.52.0 and App Store version 1.1', (
   }
   for (const prohibited of record.prohibitedClaims) assert.ok(!page.includes(prohibited), `homepage says “${prohibited}”`);
   // Every device the tour shows is one of these captures, and the capture is in the 1.1 set.
-  const shown = [...read('site/src/pages/index.astro').matchAll(/\/devices\/[a-z0-9.-]+\.webp/g)].map(match => `site/public${match[0]}`);
+  const shown = [...read(familySource).matchAll(/\/devices\/[a-z0-9.-]+\.webp/g)].map(match => `site/public${match[0]}`);
   assert.ok(shown.length >= 4);
   const recorded = record.captures.map(item => item.shown.replace(/-\d+\.webp$/, ''));
   for (const file of shown) {
@@ -1043,7 +1046,7 @@ test('the new homepage capture is tied to public v1.25.0 and its faithful export
   }
   // The homepage's time-of-day MacBook section was removed on November 23,
   // 2026 (owner); the Features page still shows those captures.
-  const homepage = read('site/src/pages/index.astro');
+  const homepage = read(familySource);
   assert.doesNotMatch(homepage, /home-wallpaper-|time-of-day wallpaper/);
 });
 
@@ -1132,12 +1135,12 @@ test('Start Page captures are tied to public v1.38.0 and are all the homepage sh
     assert.deepEqual(wide.map(job => [job.output, job.width, job.sourceSha256]),
       [[capture.wide.file.replace('site/public/', '').replace('-wide.webp', '-display.webp'), 1960, capture.wide.sha256]]);
   }
-  const pin = read('site/src/pages/index.astro').split('id="island"')[1].split('</section>')[0];
+  const pin = read(familySource).split('id="island"')[1].split('</section>')[0];
   const pinned = [...pin.matchAll(/\/revamp\/island-[a-z0-9.-]+\.webp/g)].map(match => match[0]);
   assert.equal(pinned.length, 6);
   for (const file of pinned) assert.match(file, /^\/revamp\/island-smithsonian-(rest|tabs|command)-v1\.36\.0-(800|display)\.webp$/);
   // Every Start Page capture on the homepage is one of these public captures.
-  const homepage = read('site/src/pages/index.astro');
+  const homepage = read(familySource);
   const shown = [...homepage.matchAll(/\/feature-captures\/(?:home-wallpaper-|ledger-|billboard-|shelf-|tally-|\$\{name\.toLowerCase\(\)\}-)[^"`]*\.webp/g)].map(match => match[0]);
   // None since the owner removed the time-of-day stage (November 23, 2026);
   // the layouts card gave way to v1.51.0's one Start Page

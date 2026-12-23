@@ -3,8 +3,8 @@
 // Website and documentation PRs skip the Electron jobs in parity-guards.yml
 // through a `changes` job. Skipping must report (job-level `if:`, never a
 // workflow `paths` filter, or a required check never reports and the PR stays
-// blocked), must fail closed, and must never reach the unit suite or the
-// drift guards, which also check the website's claims ledgers.
+// blocked). Only a positive website-only classification narrows Linux tests.
+// Site claims and download redirects must stay covered.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -29,7 +29,7 @@ function jobs(text) {
 const GATE = "if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}";
 const GATED = ['oauth-compatibility', 'modified-link-clicks', 'tab-handoff', 'workspace-regressions', 'shared-spaces', 'favorites-import', 'quiet-tabs', 'browser-shortcuts'];
 
-test('parity guards gate only the Electron jobs, and fail closed', () => {
+test('parity guards keep website coverage and fail closed on incomplete classification', () => {
   const text = workflow('parity-guards.yml');
   assert.doesNotMatch(text.slice(0, text.indexOf('\njobs:\n')), /paths/, 'no workflow-level path filter');
   const all = jobs(text);
@@ -37,10 +37,21 @@ test('parity guards gate only the Electron jobs, and fail closed', () => {
     assert.match(all[name], /\n    needs: changes\n/, `${name} waits for the classification`);
     assert.ok(all[name].includes(GATE), `${name} runs unless changes proved website-only`);
   }
-  for (const name of ['changes', 'substrate', 'acceptance-wiring']) {
-    assert.doesNotMatch(all[name], /needs:|\n    if:/, `${name} always runs`);
+  assert.doesNotMatch(all.changes, /needs:|\n    if:/);
+  assert.match(all.changes, /website_only: \$\{\{ steps.classify.outputs.website_only \}\}/);
+  assert.match(all.substrate, /needs: changes\n    if: \$\{\{ !cancelled\(\) \}\}/);
+  assert.ok(all.substrate.includes("needs.changes.result == 'success' && needs.changes.outputs.website_only == 'true'"));
+  assert.match(all.substrate, /if: env.WEBSITE_ONLY == 'true'\n        run: bash scripts\/ci-website-paths.sh --test-site/);
+  assert.match(all.substrate, /if: env.WEBSITE_ONLY != 'true'\n        run: npm run test:unit/);
+  for (const name of ['Sync Worker quota', 'Compatibility evidence', 'tokens / settings']) {
+    const step = all.substrate.split('      - name: ').find(block => block.startsWith(name));
+    assert.ok(step.includes("if: env.WEBSITE_ONLY != 'true'"), name);
   }
-  assert.match(all.substrate, /run: npm run test:unit\n/, 'the unit suite still runs on Linux');
+  assert.ok(all['acceptance-wiring'].includes("needs.changes.result != 'success' || needs.changes.outputs.website_only != 'true'"));
+  for (const command of ['npm run security:dependencies', 'node scripts/audit-surface-inventory.mjs --check', 'npm run brand:check']) {
+    const step = all.substrate.split('      - name: ').find(block => block.includes(command));
+    assert.doesNotMatch(step, /if: env.WEBSITE_ONLY/);
+  }
   assert.deepEqual(Object.keys(all).sort(), ['acceptance-wiring', 'changes', 'substrate', ...GATED].sort(),
     'a new job must decide whether it belongs behind the gate');
 });
@@ -62,6 +73,35 @@ function classify(paths, event = 'pull_request') {
   });
   return Object.fromEntries(output.trim().split('\n').map(line => line.split('=')));
 }
+
+test('website tests include product claims and redirects without loading desktop suites', { skip: process.platform === 'win32' }, t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'site-tests-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(tmp, 'node'), '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 });
+  const args = execFileSync('bash', [classifier, '--test-site'], {
+    cwd: ROOT, encoding: 'utf8', env: { ...process.env, PATH: tmp + path.delimiter + process.env.PATH },
+  }).trim().split('\n');
+  assert.equal(args.shift(), '--test');
+  for (const name of ['website-blanc-2', 'website-feature-evidence', 'site-attribution-consent', 'site-blanc-player',
+    'site-download-page', 'ping-worker-dl', 'newsletter-worker', 'public-truth']) {
+    assert.ok(args.includes('test/unit/' + name + '.test.js'), name);
+  }
+  for (const name of ['site-mute', 'site-security', 'site-zoom', 'blancmail-promo', 'workspace-test-coverage']) {
+    assert.ok(!args.includes('test/unit/' + name + '.test.js'), name);
+  }
+});
+
+test('CodeQL keeps the full baseline and scans website-only PRs with extended queries', () => {
+  const scan = jobs(workflow('codeql.yml')).javascript;
+  assert.ok(scan.includes("if: github.event_name == 'pull_request'"));
+  assert.ok(scan.includes('git show HEAD^1:scripts/ci-website-paths.sh'));
+  assert.ok(scan.includes("steps.scope.outputs.website_only == 'true'"));
+  assert.match(scan, /queries: security-extended/);
+  const ignored = scan.match(/paths-ignore: \[([^\]]+)\]/)[1].split(', ');
+  for (const dir of ignored) {
+    assert.equal(classify(['site/src/pages/index.astro', dir + '/modified.js']).website_only, 'false', dir);
+  }
+});
 
 const homepage = [
   'docs/website-family-homepage-claims.json', 'site/src/pages/index.astro', 'test/site/header.test.mjs',

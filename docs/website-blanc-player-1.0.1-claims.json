@@ -108,7 +108,7 @@
       "exactWording": "Blanc Player checks its own GitHub releases for updates.",
       "verdict": "verified",
       "releaseBacked": true,
-      "evidence": "Released: Player 1.0.1 (docs/release-incidents/2026-12-23-player-v1.0.1.md). verify-player-update-metadata.mjs passed on the published files. Earlier evidence: Released: Player 1.0.0 (docs/release-incidents/2026-12-22-player-v1.0.0.md). The packaged app's app-update.yml names bnfy/blanc-player, and verify-player-update-metadata.mjs passed. No update from 1.0.0 has run yet, because it is the first version. Verify the Mac and Windows metadata in the Player release with scripts/verify-player-update-metadata.mjs."
+      "evidence": "Released: Player 1.0.1 (docs/release-incidents/2026-12-23-player-v1.0.1.md). verify-player-update-metadata.mjs passed on the published files, and the public 1.0.0 updated itself to 1.0.1 on a Mac on 2026-12-23. Earlier evidence: Released: Player 1.0.0 (docs/release-incidents/2026-12-22-player-v1.0.0.md). The packaged app's app-update.yml names bnfy/blanc-player, and verify-player-update-metadata.mjs passed. No update from 1.0.0 has run yet, because it is the first version. Verify the Mac and Windows metadata in the Player release with scripts/verify-player-update-metadata.mjs."
     },
     {
       "id": "bp-16",
