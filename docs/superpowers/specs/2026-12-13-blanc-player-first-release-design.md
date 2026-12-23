@@ -1,5 +1,26 @@
 # Blanc Player's first public release
 
+## December 22, 2026 amendment: released on its own, with its own version
+
+Owner: "we should be able to release a Player build without releasing a full
+Blanc Browser Electron build." This replaces decisions 1, 2 and 3 below, and
+the v1.56.1 source in the earlier amendment of the same day:
+
+- **Source:** the reviewed `origin/main`, not a published Blanc tag. The source
+  tag in `bnfy/blanc` is still `player-vX.Y.Z`.
+- **Version:** Player's own, `VERSION` in `build/player.config.cjs`, starting at
+  1.0.0. The packaged app, the native workflow, the SBOM and the release script
+  read it there. The script refuses one that isn't newer than every published
+  Player, because Player's updater would never offer it.
+- **Checks in place of Blanc's press gate:** main's CI must have passed on the
+  exact commit, and Player's own gate must pass on it
+  (`scripts/release-gate.mjs --flavor player`). That gate leaves out Blanc
+  features Player refuses, such as Favorites, the wallpaper and Reader. Its
+  passes never count as Blanc's.
+- **Unchanged:** decisions 4 to 8: every packaged check, notarization, Windows
+  signing approval, provenance, Sigstore, the draft read back before it is
+  published, and no public page before a release exists.
+
 ## December 22, 2026 amendment: Mac and Windows first, from v1.56.1
 
 Owner, December 22, 2026: Player's first release is for Mac and Windows, built

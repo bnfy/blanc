@@ -70,7 +70,7 @@ test('the environment fingerprint ignores the operator inputs and unrelated vari
   assert.equal(envFingerprint({
     PATH: '/usr/bin', TERM: 'xterm', npm_config_x: '1',
     BLANC_RELEASE_MODE: 'stable', BLANC_RELEASE_OPERATOR: 'terminal', BLANC_COSIGN_IDENTITY: 'anthony@bnfy.me',
-    BLANC_MAC_ARCHES: 'arm64,x64', BLANC_EVS_PYTHON: '/x/python', EVS_CONFIG_FILE: '/x', BLANC_MIGRATION_BASE_VERSION: '1.45.1',
+    BLANC_MAC_ARCHES: 'arm64,x64', BLANC_PLAYER_PLATFORMS: 'mac,windows', BLANC_EVS_PYTHON: '/x/python', EVS_CONFIG_FILE: '/x', BLANC_MIGRATION_BASE_VERSION: '1.45.1',
   }), base);
   for (const name of ['BLANC_TEST', 'BLANC_UBLOCK_TEST', 'ELECTRON_RUN_AS_NODE', 'NODE_OPTIONS']) {
     assert.notEqual(envFingerprint({ [name]: '1' }), base, name);
@@ -188,23 +188,23 @@ const EXPECTED = [
 
 // `plan` maps a script to its exit code, or for acceptance to a function of
 // the owed list returning { code, first, rerun } outcome lists.
-function fakeRunner({ key = baseKey, clean = true, plan = {}, calls = [] } = {}) {
+function fakeRunner({ key = baseKey, clean = true, plan = {}, calls = [], expected = EXPECTED } = {}) {
   return {
     calls,
     key: () => ({ key, clean }),
-    expected: () => EXPECTED,
+    expected: () => expected,
     async stage(_root, script, { args = [], env, logFile }) {
       calls.push({ script, args });
       if (logFile) fs.writeFileSync(logFile, `${script} output\n`);
       const step = plan[script];
       if (typeof step !== 'function') return { code: step ?? 0, signal: null };
-      const only = args[0] === '--only' ? JSON.parse(fs.readFileSync(args[1], 'utf8')) : EXPECTED.map((s) => s.location);
+      const only = args[0] === '--only' ? JSON.parse(fs.readFileSync(args[1], 'utf8')) : expected.map((s) => s.location);
       const result = step(only);
       const dir = env.BLANC_ACCEPTANCE_MESSAGES_DIR;
       const write = (label, outcomes) => {
         if (!outcomes) return;
         fs.writeFileSync(path.join(dir, `${env.BLANC_ACCEPTANCE_RUN_PREFIX}${label}.ndjson`), stream(outcomes.map(([location, attempts, unfinished]) => ({
-          location, name: EXPECTED.find((s) => s.location === location).name, attempts, unfinished,
+          location, name: expected.find((s) => s.location === location).name, attempts, unfinished,
         }))));
       };
       write('first', result.first);
@@ -436,4 +436,57 @@ test('the real key reads the installed trees and the Electron binary in this che
   assert.match(key.rootInstall ?? '', /^[0-9a-f]{64}$/, 'npm ci writes node_modules/.package-lock.json');
   assert.equal(key.electron.version, JSON.parse(fs.readFileSync(path.join(root, 'node_modules', 'electron', 'package.json'), 'utf8')).version);
   assert.match(key.electron.executable ?? '', /^[0-9a-f]{64}$/);
+});
+
+// ---- Blanc Player's gate ------------------------------------------------
+
+test("Player's gate runs only what Player ships, and still reruns security", async () => {
+  const { STAGES, PLAYER_STAGES, gateFor } = await gate();
+  assert.deepEqual(PLAYER_STAGES.map((s) => s.id), [
+    'substrate', 'windows-icons', 'unit', 'acceptance-dry', 'player-acceptance', 'oauth', 'dns-smoke', 'security']);
+  assert.ok(PLAYER_STAGES.find((s) => s.id === 'security').fresh);
+  assert.equal(gateFor().stages, STAGES, "Blanc's own gate is unchanged");
+  assert.throws(() => gateFor('other'), /unknown flavor/);
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.equal(pkg.scripts['release:prepare:player'], 'node scripts/release-gate.mjs prepare --flavor player');
+});
+
+test("Player's acceptance names its scenarios, needs every feature file, and never counts as Blanc's", async () => {
+  const { PLAYER_FEATURES, STAGES, gateFor } = await gate();
+  for (const file of PLAYER_FEATURES) assert.ok(fs.existsSync(path.join(root, file)), file);
+  const chosen = PLAYER_FEATURES.map((file, index) => ({ location: `${file}:${index + 1}`, name: `Scenario ${index}` }));
+  const all = [...EXPECTED, ...chosen];
+  assert.deepEqual(gateFor('player').select(all), chosen);
+  assert.throws(() => gateFor('player').select(all.slice(0, -1)), /no scenarios in spec\/acceptance\/downloads\.feature/);
+
+  const repo = tempDir();
+  let clock = T0;
+  const seen = [];
+  const pass = (only) => {
+    seen.push(only);
+    return { code: 0, first: only.map((l) => [l, [['PASSED']]]) };
+  };
+  const runner = (calls) => fakeRunner({ plan: { 'test:acceptance:gate': pass }, calls, expected: all });
+  try {
+    const first = [];
+    const one = await runQuiet({ root: repo, runner: runner(first), now: () => (clock += 1000), flavor: 'player' });
+    assert.equal(one.code, 0, one.output);
+    assert.deepEqual(seen[0], chosen.map((s) => s.location), "only Player's scenarios ran");
+    assert.match(one.output, /Player gate evidence: commit/);
+    assert.match(one.output, /player-acceptance\s+5\/5 passed/);
+    // A second run reuses it.
+    const second = [];
+    const two = await runQuiet({ root: repo, runner: runner(second), now: () => (clock += 1000), flavor: 'player' });
+    assert.equal(two.code, 0, two.output);
+    assert.deepEqual(second.map((c) => c.script), ['release:security']);
+    // Blanc's gate on the same commit still owes the rest of its scenarios.
+    const third = [];
+    const three = await runQuiet({ root: repo, runner: runner(third), now: () => (clock += 1000) });
+    assert.equal(three.code, 0, three.output);
+    assert.deepEqual(seen.at(-1), EXPECTED.map((s) => s.location));
+    assert.ok(third.length > second.length && third.length < STAGES.length);
+    assert.match(three.output, /Press gate evidence: commit/);
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+  }
 });

@@ -1,8 +1,9 @@
 # Releasing Blanc Player
 
 Design: `docs/superpowers/specs/2026-12-13-blanc-player-first-release-design.md`.
-Player is released from a Blanc version that is already public, with the same
-version number, to the release-only repository `bnfy/blanc-player`.
+Player is released on its own, from `origin/main`, with its own version number,
+to the release-only repository `bnfy/blanc-player`. No Blanc release is needed
+(owner, December 22, 2026).
 
 ## Before the first release (once)
 
@@ -15,11 +16,7 @@ version number, to the release-only repository `bnfy/blanc-player`.
 3. In Terminal, run `scripts/make-player-install-key.command` once. It saves
    the private key in the Dev vault under Blanc Player Install Signing.
    Commit only `build/player-install-key.pub`. The fork needs that public key.
-4. Choose a public stable Blanc release that has the updater policy. The first
-   is `v1.56.1`. It doesn't need to contain the public key, which only the
-   release tooling and the fork read; if it has one, it must be the same.
-   Use its version for the release notes, site data and claims ledger. Leave
-   published tags unchanged.
+4. Nothing to choose: the source is always the current `origin/main`.
 5. Have a clean checkout at `origin/chromium/next` with the repository owner
    commands and the same Linux repository public key as the release source.
 6. Publish stable Blanc for Linux first. Installed alone, Player adds stable
@@ -36,13 +33,28 @@ December 22, 2026).
 
 ## Each release
 
-Use Terminal on an Apple Silicon Mac with a clean checkout of `origin/main`.
-Set `VERSION` to the eligible release number without the v, `REPOSITORY_ROOT`
-to the absolute path of the repository checkout, and the two Sigstore
-variables to the identity and issuer used for Blanc releases.
+1. **Version and notes.** In one PR, set `VERSION` in
+   `build/player.config.cjs` (nothing else holds Player's version; `package.json`
+   is Blanc's) and add `docs/press/release-notes/player-v<version>.md`. For a new
+   page version, update `preview` in `site/src/data/blanc-player.json` and the
+   claims ledger too. Merge it and wait for main's CI to pass on that commit:
+   the script refuses a commit whose checks haven't.
+2. **Gate, ahead of time (recommended).** On the Mac Studio, in a clean
+   checkout of that commit with this Mac's Node and npm versions, run
+   `npm run release:prepare:player`, then copy its
+   `output/release-gate/<commit>/` folder into the release checkout here. The
+   gate opens Blanc windows, so running it on the Studio keeps this Mac free.
+   It covers the generated files, unit tests, Player's scenarios, the shared
+   blocking, permission, certificate and download scenarios, sign-in pop-ups,
+   secure DNS and `npm audit`. The script reuses those passes for 48 hours,
+   reruns only the audit, and runs whatever is missing itself.
+3. **Release.** Use Terminal on an Apple Silicon Mac with a clean checkout of
+   that `origin/main`. Set `REPOSITORY_ROOT` to the repository checkout (Linux
+   only) and the two Sigstore variables to the identity and issuer used for
+   Blanc releases. Merge nothing to `main` until the script has printed
+   `Blanc Player <version> from origin/main`.
 
 ```bash
-BLANC_PLAYER_SOURCE_TAG="v$VERSION" \
 BLANC_PLAYER_REPOSITORY_CHECKOUT="$REPOSITORY_ROOT" \
 BLANC_PLAYER_PLATFORMS=mac,windows,linux \
 BLANC_EVS_PYTHON="$HOME/.config/evs/venv/bin/python" \
@@ -55,7 +67,7 @@ npm run release:player
 
 It needs `docs/press/release-notes/player-v<version>.md` on `main`, an
 installed Blanc at `/Applications/Blanc.app` (or `BLANC_PLAYER_BLANC_APP`) for
-the side-by-side check, and Blanc's release record for the source version.
+the side-by-side check.
 
 What it asks of you, in order:
 
@@ -74,8 +86,8 @@ What it asks of you, in order:
 
 If it stops before the `player-v<version>` tag is pushed, nothing public has
 changed: move `~/blanc-player-release-<version>` aside and run it again. After
-the tag exists, a Player version is never redone: fix the cause and release
-the next Blanc version as Player.
+the tag exists, a Player version is never redone: fix the cause, bump
+`VERSION` and release that.
 
 ## After it publishes
 

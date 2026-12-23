@@ -2,7 +2,8 @@
 
 // scripts/release-player.sh (spec
 // docs/superpowers/specs/2026-12-13-blanc-player-first-release-design.md):
-// releases Blanc Player from a published Blanc tag to bnfy/blanc-player. These
+// releases Blanc Player from origin/main to bnfy/blanc-player, with its own
+// version and no Blanc release. These
 // checks read the script; the refusals that come before any network or
 // credential use are also run.
 const test = require('node:test');
@@ -33,18 +34,16 @@ const runGuards = (env) => spawnSync('bash', ['-c', guards, scriptPath], {
   env: { PATH: process.env.PATH, HOME: process.env.HOME, ...env },
 });
 
-test('it refuses a source that is not a stable Blanc tag before doing anything', { skip: process.platform === 'win32' }, () => {
-  for (const tag of ['', '1.56.0', 'player-v1.56.0', 'v1.56.0-rc.1', 'v1.56']) {
-    const result = runGuards({ BLANC_PLAYER_SOURCE_TAG: tag });
-    assert.equal(result.status, 1, tag);
-    assert.match(result.stderr, /BLANC_PLAYER_SOURCE_TAG must name a published stable Blanc release/, tag);
-  }
+test('it refuses the retired Blanc source tag before doing anything', { skip: process.platform === 'win32' }, () => {
+  const result = runGuards({ BLANC_PLAYER_SOURCE_TAG: 'v1.56.1' });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /BLANC_PLAYER_SOURCE_TAG is retired/);
 });
 
 test('it refuses a non-interactive operator', { skip: process.platform === 'win32' }, () => {
   // Off the Mac it stops at the platform check, on the Mac at the operator check.
   for (const operator of ['terminal', 'agent', 'robot']) {
-    const result = runGuards({ BLANC_PLAYER_SOURCE_TAG: 'v1.56.0', BLANC_RELEASE_OPERATOR: operator });
+    const result = runGuards({ BLANC_RELEASE_OPERATOR: operator });
     assert.equal(result.status, 1, operator);
     assert.match(result.stderr, /owner's Mac|interactive Terminal\.app|interactive PTY|terminal or agent/, operator);
   }
@@ -69,18 +68,37 @@ test('Player keeps its own tags, repository and Apple Silicon build', () => {
   assert.match(script, /-f source_sha="\$SOURCE_SHA"/);
 });
 
-test('the source must be a published Blanc release whose record names its commit and press gate', () => {
-  assert.match(script, /gh release view "\$SOURCE_TAG" --repo "\$SOURCE_REPO" --json isDraft,isPrerelease/);
-  assert.match(script, /\[ "\$SOURCE_RELEASE" = "false false" \]/);
-  assert.match(script, /\[ "\$SOURCE_SHA" = "\$REMOTE_SOURCE_SHA" \]/);
-  assert.match(script, /git cat-file -e "\$SOURCE_SHA:build\/player\.config\.cjs"/);
-  assert.match(script, /grep -l "\$SOURCE_SHA" docs\/release-incidents\/\*-v"\$VERSION"\.md/);
-  assert.match(script, /\^Press gate evidence:/);
-  // The tooling is the reviewed main, and it never builds: the build is a
-  // clean worktree of the source commit.
+test("the source is the reviewed main, with its CI passed and Player's own version", () => {
+  assert.match(script, /VERSION="\$\(node -p "require\('\.\/build\/player\.config\.cjs'\)\.extraMetadata\.version"\)"/);
   assert.match(script, /HEAD is not origin\/main/);
+  assert.match(script, /SOURCE_SHA="\$TOOLING_SHA"/);
   assert.match(script, /git worktree add --detach "\$BUILD_DIR" "\$SOURCE_SHA"/);
-  assert.ok(at('HEAD is not origin/main') < at('git worktree add'));
+  // No Blanc release, record or incident is needed.
+  assert.doesNotMatch(script, /release-incidents|gh release view "\$SOURCE_TAG"|refs\/tags\/v/);
+  const checks = script.match(/CI_CHECKS=\(([^)]*(?:\([^)]*\)[^)]*)*)\)\n/)[1];
+  for (const check of ['substrate', 'acceptance-wiring', 'oauth-compatibility', 'javascript', 'unit (macos-15)', 'unit (windows-latest)']) {
+    assert.ok(checks.includes(check), check);
+  }
+  assert.ok(at('HEAD is not origin/main') < at('CI_CHECKS=('));
+  assert.ok(at('CI_CHECKS=(') < at('git worktree add'));
+});
+
+test("Player's gate passes before any credential or tag", () => {
+  const gate = at('node scripts/release-gate.mjs run --flavor player');
+  assert.ok(gate < at('op signin'));
+  assert.ok(gate < at('git push origin "refs/tags/$PLAYER_SOURCE_TAG"'));
+  assert.equal(require('../../package.json').scripts['release:prepare:player'], 'node scripts/release-gate.mjs prepare --flavor player');
+});
+
+test('only a version newer than every published Player is released', { skip: process.platform === 'win32' }, () => {
+  const program = script.match(/node -e '\n(  const \[version, published\][\s\S]*?)\n' "\$VERSION" "\$LATEST_PLAYER"/)[1];
+  const released = (version, published) => spawnSync(process.execPath, ['-e', program, version, published]).status === 0;
+  assert.ok(released('1.0.0', ''), 'the first release');
+  assert.ok(released('1.0.10', '1.0.9\n1.0.2'));
+  assert.ok(released('2.0.0', '1.9.9'));
+  assert.ok(!released('1.0.0', '1.0.0'));
+  assert.ok(!released('1.0.9', '1.0.10\n1.0.1'));
+  assert.ok(at('"$VERSION" "$LATEST_PLAYER"') < at('op signin'));
 });
 
 test('immutability and preconditions are checked before any credential, build or tag', () => {
@@ -131,15 +149,8 @@ test('every Mac check passes before the source tag is pushed, and everything is 
   assert.ok(draft < at('gh release download "$PUBLISH_TAG"'));
 });
 
-test('checks the tag predates come from the tooling commit, and the source never changes', () => {
-  const files = script.match(/TOOLING_FILES=\(\n([\s\S]*?)\n\)/)[1].trim().split(/\s+/);
-  assert.deepEqual(files, [
-    'scripts/verify-release-manifest.mjs',
-    'scripts/verify-player-update-metadata.mjs',
-    'test/desktop/player-drm-smoke.mjs',
-  ]);
-  for (const file of files) assert.ok(fs.existsSync(path.join(root, file)), file);
-  assert.ok(at('for file in "${TOOLING_FILES[@]}"') < at('npm ci'));
+test('the release changes no source file and copies none into the build', () => {
+  assert.doesNotMatch(script, /TOOLING_FILES/);
   assert.doesNotMatch(script, /git (commit|merge|rebase|reset|checkout) /);
 });
 
@@ -152,13 +163,14 @@ test('the Sigstore manifest is signed with the pinned identity through Safari', 
 });
 
 test('the release notes and runbook exist for the first release', () => {
-  const notes = fs.readFileSync(path.join(root, 'docs/press/release-notes/player-v1.56.1.md'), 'utf8');
-  assert.match(notes, /^# Blanc Player 1\.56\.1/);
-  assert.match(notes, /player-v1\.56\.1/);
-  assert.match(notes, /Blanc-Player-1\.56\.1-arm64\.dmg/);
+  const notes = fs.readFileSync(path.join(root, 'docs/press/release-notes/player-v1.0.0.md'), 'utf8');
+  assert.match(notes, /^# Blanc Player 1\.0\.0/);
+  assert.match(notes, /player-v1\.0\.0/);
+  assert.match(notes, /Blanc-Player-1\.0\.0-arm64\.dmg/);
   assert.doesNotMatch(notes, /AppImage|\.deb|\.rpm/, 'no Linux files in a Mac and Windows release');
   const runbook = fs.readFileSync(path.join(root, 'docs/blanc-player-release.md'), 'utf8');
-  assert.ok(runbook.includes('BLANC_PLAYER_SOURCE_TAG="v$VERSION"'));
+  assert.doesNotMatch(runbook, /BLANC_PLAYER_SOURCE_TAG/);
+  assert.match(runbook, /release:prepare:player/);
   assert.match(runbook, /BLANC_PLAYER_REPOSITORY_CHECKOUT/);
   assert.match(runbook, /player-install\.json\.sig/);
   assert.match(runbook, /npm run release:player/);
@@ -166,7 +178,7 @@ test('the release notes and runbook exist for the first release', () => {
 
 test('Linux needs the clean repository checkout before network or signing work', { skip: process.platform === 'win32' }, () => {
   for (const platforms of ['linux', 'mac,windows,linux']) {
-    const result = runGuards({ BLANC_PLAYER_SOURCE_TAG: 'v1.56.0', BLANC_PLAYER_PLATFORMS: platforms });
+    const result = runGuards({ BLANC_PLAYER_PLATFORMS: platforms });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /BLANC_PLAYER_REPOSITORY_CHECKOUT/);
   }
@@ -176,15 +188,10 @@ test('Linux needs the clean repository checkout before network or signing work',
 });
 
 test('the install file needs a committed key and both downloads before tagging', () => {
-  for (const check of ['git cat-file -e HEAD:build/player-install-key.pub', 'git cat-file -e "$SOURCE_SHA:build/player-install-key.pub"',
-    'git cat-file -e "$SOURCE_SHA:build/player-linux/after-install.tpl"', '$HAS_WINDOWS ||']) {
+  for (const check of ['git cat-file -e HEAD:build/player-install-key.pub',
+    '$HAS_WINDOWS ||']) {
     assert.ok(at(check) < at('op signin'));
   }
-});
-
-test('a source release may lack the install key, but never carry another one', () => {
-  // Only release tooling reads the key; v1.56.1, the first source, has none.
-  assert.match(script, /if git cat-file -e "\$SOURCE_SHA:build\/player-install-key\.pub" 2>\/dev\/null; then\n  git show "\$SOURCE_SHA:build\/player-install-key\.pub" \| cmp - build\/player-install-key\.pub \|\| \{/);
 });
 
 test('the repository signs the attested RPM before checksums and only the verified draft feeds the install file', () => {

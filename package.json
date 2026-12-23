@@ -117,6 +117,7 @@
     "release:verify:press": "node scripts/release-gate.mjs run",
     "release:prepare": "node scripts/release-gate.mjs prepare",
     "release:gate:status": "node scripts/release-gate.mjs status",
+    "release:prepare:player": "node scripts/release-gate.mjs prepare --flavor player",
     "icons:windows:build": "node scripts/build-windows-icons.js",
     "icons:windows:check": "node scripts/build-windows-icons.js --check",
     "brand:build": "node scripts/build-brand-assets.js",
