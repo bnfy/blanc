@@ -47,12 +47,316 @@
   },
   "performance": {
     "blancEnergySaverProMotion": {
-      "en": "When active, Energy Saver limits scrolling and animations to 30 fps on ProMotion displays.",
-      "de": "Bei aktivem Energiesparmodus sind Scrollen und Animationen auf ProMotion-Displays auf 30 Bilder pro Sekunde begrenzt.",
-      "es": "Cuando está activo, el ahorro de energía limita el desplazamiento y las animaciones a 30 fotogramas por segundo en las pantallas ProMotion.",
-      "fr": "Sur les écrans ProMotion, l’économiseur d’énergie limite le défilement et les animations à 30 images par seconde lorsqu’il est actif.",
-      "it": "Quando è attivo, il risparmio energetico limita lo scorrimento e le animazioni a 30 fotogrammi al secondo sui display ProMotion.",
-      "pt-BR": "Quando a economia de energia está ativa, a rolagem e as animações ficam limitadas a 30 quadros por segundo em telas ProMotion."
+      "en": "With the frame limit on, Energy Saver limits scrolling and animations to 30 fps on ProMotion displays.",
+      "de": "Mit aktivierter Bildratenbegrenzung sind Scrollen und Animationen im Energiesparmodus auf ProMotion-Displays auf 30 Bilder pro Sekunde begrenzt.",
+      "es": "Con el límite activado, el ahorro de energía limita el desplazamiento y las animaciones a 30 fps en pantallas ProMotion.",
+      "fr": "Si la limite est activée, l’économiseur d’énergie limite le défilement et les animations à 30 i/s sur les écrans ProMotion.",
+      "it": "Con il limite attivo, il risparmio energetico limita lo scorrimento e le animazioni a 30 fps sugli schermi ProMotion.",
+      "pt-BR": "Com o limite ativado, a economia de energia limita a rolagem e as animações a 30 fps nas telas ProMotion."
+    },
+    "blancModeTitle": {
+      "en": "Performance",
+      "de": "Leistung",
+      "es": "Rendimiento",
+      "fr": "Performances",
+      "it": "Prestazioni",
+      "pt-BR": "Desempenho"
+    },
+    "blancModeTip0": {
+      "en": "Stretch your battery with a 30 fps limit when unplugged.",
+      "de": "Im Akkubetrieb mit 30 Bildern pro Sekunde länger durchhalten.",
+      "es": "Alarga la batería con un límite de 30 fps al desconectar el cargador.",
+      "fr": "Sur batterie, limitez l’affichage à 30 i/s pour gagner en autonomie.",
+      "it": "Risparmia batteria con un limite di 30 fps quando scolleghi il cavo.",
+      "pt-BR": "Prolongue a bateria com um limite de 30 fps fora da tomada."
+    },
+    "blancModeTip1": {
+      "en": "Save power without slowing your scroll.",
+      "de": "Energie sparen und flüssig scrollen.",
+      "es": "Ahorra energía sin ralentizar el desplazamiento.",
+      "fr": "Économisez de l’énergie tout en gardant un défilement fluide.",
+      "it": "Risparmia energia senza rallentare lo scorrimento.",
+      "pt-BR": "Economize energia sem perder a fluidez da rolagem."
+    },
+    "blancModeTip2": {
+      "en": "Save power below 20% and keep scrolling smooth.",
+      "de": "Unter 20 % Akku Energie sparen und flüssig scrollen.",
+      "es": "Ahorra energía por debajo del 20 % sin perder fluidez.",
+      "fr": "Gardez un défilement fluide et économisez l’énergie sous 20 %.",
+      "it": "Sotto il 20% risparmia energia mantenendo lo scorrimento fluido.",
+      "pt-BR": "Economize energia abaixo de 20% e mantenha a rolagem fluida."
+    },
+    "blancModeTip3": {
+      "en": "Keep idle tabs ready for longer. Uses more memory.",
+      "de": "Inaktive Tabs länger bereithalten. Benötigt mehr Speicher.",
+      "es": "Mantén listas las pestañas inactivas más tiempo. Usa más memoria.",
+      "fr": "Gardez les onglets inactifs prêts plus longtemps. Utilise plus de mémoire.",
+      "it": "Tieni pronte più a lungo le schede inattive. Usa più memoria.",
+      "pt-BR": "Mantenha as guias inativas prontas por mais tempo. Usa mais memória."
+    },
+    "blancModePower": {
+      "en": "Energy Saver",
+      "de": "Energiesparmodus",
+      "es": "Ahorro de energía",
+      "fr": "Économiseur d’énergie",
+      "it": "Risparmio energetico",
+      "pt-BR": "Economia de energia"
+    },
+    "blancModeCap": {
+      "en": "Scrolling",
+      "de": "Scrollen",
+      "es": "Desplazamiento",
+      "fr": "Défilement",
+      "it": "Scorrimento",
+      "pt-BR": "Rolagem"
+    },
+    "blancModeDelay": {
+      "en": "Quiet Tabs",
+      "de": "Ruhende Tabs",
+      "es": "Pestañas en reposo",
+      "fr": "Onglets en veille",
+      "it": "Schede in pausa",
+      "pt-BR": "Guias em repouso"
+    },
+    "blancModePreload": {
+      "en": "Preload pages",
+      "de": "Seiten vorab laden",
+      "es": "Precargar páginas",
+      "fr": "Précharger les pages",
+      "it": "Precarica pagine",
+      "pt-BR": "Pré-carregar páginas"
+    },
+    "blancModeOff": {
+      "en": "Off",
+      "de": "Aus",
+      "es": "Desactivado",
+      "fr": "Désactivé",
+      "it": "Disattivato",
+      "pt-BR": "Desativado"
+    },
+    "blancModeLow": {
+      "en": "Below 20%",
+      "de": "Unter 20 %",
+      "es": "Por debajo del 20 %",
+      "fr": "Moins de 20 %",
+      "it": "Sotto il 20%",
+      "pt-BR": "Abaixo de 20%"
+    },
+    "blancModeBattery": {
+      "en": "When unplugged",
+      "de": "Im Akkubetrieb",
+      "es": "Sin cargador",
+      "fr": "Sur batterie",
+      "it": "A batteria",
+      "pt-BR": "Fora da tomada"
+    },
+    "blancModeAlways": {
+      "en": "Always",
+      "de": "Immer",
+      "es": "Siempre",
+      "fr": "Toujours",
+      "it": "Sempre",
+      "pt-BR": "Sempre"
+    },
+    "blancModeLimit": {
+      "en": "30 fps limit",
+      "de": "Limit von 30 fps",
+      "es": "Límite de 30 fps",
+      "fr": "Limite de 30 i/s",
+      "it": "Limite di 30 fps",
+      "pt-BR": "Limite de 30 fps"
+    },
+    "blancModeRate": {
+      "en": "ProMotion (up to 120 Hz)",
+      "de": "ProMotion (bis zu 120 Hz)",
+      "es": "ProMotion (hasta 120 Hz)",
+      "fr": "ProMotion (jusqu’à 120 Hz)",
+      "it": "ProMotion (fino a 120 Hz)",
+      "pt-BR": "ProMotion (até 120 Hz)"
+    },
+    "blancModeAfter30": {
+      "en": "After 30 min",
+      "de": "Nach 30 Min.",
+      "es": "Tras 30 min",
+      "fr": "Après 30 min",
+      "it": "Dopo 30 min",
+      "pt-BR": "Após 30 min"
+    },
+    "blancModeAfter1": {
+      "en": "After 1 hour",
+      "de": "Nach 1 Stunde",
+      "es": "Tras 1 hora",
+      "fr": "Après 1 heure",
+      "it": "Dopo 1 ora",
+      "pt-BR": "Após 1 hora"
+    },
+    "blancModeAfter6": {
+      "en": "After 6 hours",
+      "de": "Nach 6 Stunden",
+      "es": "Tras 6 horas",
+      "fr": "Après 6 heures",
+      "it": "Dopo 6 ore",
+      "pt-BR": "Após 6 horas"
+    },
+    "blancModeStandard": {
+      "en": "Standard",
+      "de": "Standard",
+      "es": "Estándar",
+      "fr": "Standard",
+      "it": "Standard",
+      "pt-BR": "Padrão"
+    },
+    "blancModeExtended": {
+      "en": "Extended",
+      "de": "Erweitert",
+      "es": "Ampliada",
+      "fr": "Étendu",
+      "it": "Esteso",
+      "pt-BR": "Estendido"
+    },
+    "blancModeAdvanced": {
+      "en": "Advanced",
+      "de": "Erweitert",
+      "es": "Avanzado",
+      "fr": "Paramètres avancés",
+      "it": "Avanzate",
+      "pt-BR": "Avançado"
+    },
+    "blancModeCustom": {
+      "en": "Custom · Based on",
+      "de": "Eigene Auswahl · Basis",
+      "es": "Personalizado · Basado en",
+      "fr": "Personnalisé · D’après",
+      "it": "Personalizzato · Basato su",
+      "pt-BR": "Personalizado · Base"
+    },
+    "blancModeCurrent": {
+      "en": "Current settings",
+      "de": "Aktuelle Einstellungen",
+      "es": "Configuración actual",
+      "fr": "Réglages actuels",
+      "it": "Impostazioni attuali",
+      "pt-BR": "Configurações atuais"
+    },
+    "blancModeRestore": {
+      "en": "Restore",
+      "de": "Wiederherstellen",
+      "es": "Restaurar",
+      "fr": "Rétablir",
+      "it": "Ripristina",
+      "pt-BR": "Restaurar"
+    },
+    "blancModeRecall": {
+      "en": "Use my custom settings",
+      "de": "Eigene Einstellungen verwenden",
+      "es": "Usar mis ajustes personalizados",
+      "fr": "Utiliser mes réglages personnalisés",
+      "it": "Usa le mie impostazioni",
+      "pt-BR": "Usar minhas configurações"
+    },
+    "blancModeForget": {
+      "en": "Forget custom settings",
+      "de": "Eigene Einstellungen löschen",
+      "es": "Olvidar ajustes personalizados",
+      "fr": "Effacer mes réglages personnalisés",
+      "it": "Elimina le impostazioni personalizzate",
+      "pt-BR": "Excluir configurações personalizadas"
+    },
+    "blancModeUndo": {
+      "en": "Undo",
+      "de": "Rückgängig",
+      "es": "Deshacer",
+      "fr": "Annuler",
+      "it": "Annulla",
+      "pt-BR": "Desfazer"
+    },
+    "blancModeMotion": {
+      "en": "Scrolling in Energy Saver",
+      "de": "Scrollen im Energiesparmodus",
+      "es": "Desplazamiento con ahorro de energía",
+      "fr": "Défilement en mode économie d’énergie",
+      "it": "Scorrimento in risparmio energetico",
+      "pt-BR": "Rolagem na economia de energia"
+    },
+    "blancModeInfo": {
+      "en": "Edits here replace your saved Custom setup. Energy Saver, scrolling and Quiet Tabs apply to all profiles. Refresh rate depends on your display and macOS.",
+      "de": "Änderungen hier ersetzen die eigene Auswahl. Energiesparmodus, Scrollen und ruhende Tabs gelten für alle Profile. Die Bildrate hängt von Display und macOS ab.",
+      "es": "Los cambios sustituyen tu ajuste personalizado. El ahorro de energía, el desplazamiento y las pestañas en reposo se aplican a todos los perfiles. La frecuencia depende de la pantalla y macOS.",
+      "fr": "Ces réglages remplacent votre configuration personnalisée. Énergie, défilement et veille des onglets s’appliquent à tous les profils. La fréquence dépend de l’écran et de macOS.",
+      "it": "Le modifiche sostituiscono le impostazioni personalizzate. Risparmio energetico, scorrimento e schede in pausa valgono per tutti i profili. La frequenza dipende dallo schermo e da macOS.",
+      "pt-BR": "As alterações substituem a configuração personalizada. Economia de energia, rolagem e guias em repouso valem para todos os perfis. A taxa depende da tela e do macOS."
+    },
+    "blancModeMemory": {
+      "en": "Turn off Memory Saver below to use presets with Quiet Tabs.",
+      "de": "Zum Verwenden der Modi mit ruhenden Tabs unten den Arbeitssparmodus deaktivieren.",
+      "es": "Desactiva el ahorro de memoria para usar los modos con pestañas en reposo.",
+      "fr": "Désactivez l’économiseur de mémoire ci-dessous pour utiliser les modes avec mise en veille.",
+      "it": "Disattiva il risparmio memoria per usare i profili con le schede in pausa.",
+      "pt-BR": "Desative a economia de memória abaixo para usar modos com guias em repouso."
+    },
+    "blancModeManaged": {
+      "en": "Some settings are managed. See Advanced for details.",
+      "de": "Einige Einstellungen werden verwaltet. Details unter „Erweitert“.",
+      "es": "Algunos ajustes están administrados. Consulta Avanzado.",
+      "fr": "Certains paramètres sont gérés. Consultez les paramètres avancés.",
+      "it": "Alcune impostazioni sono gestite. Vedi Avanzate.",
+      "pt-BR": "Algumas configurações são gerenciadas. Veja Avançado."
+    },
+    "blancModeFailed": {
+      "en": "Couldn’t save all settings. Review the current values.",
+      "de": "Nicht alle Einstellungen wurden gespeichert. Prüfe die Werte.",
+      "es": "No se pudieron guardar todos los ajustes. Revisa los valores.",
+      "fr": "Certains réglages n’ont pas été enregistrés. Vérifiez les valeurs.",
+      "it": "Impossibile salvare tutte le impostazioni. Controlla i valori.",
+      "pt-BR": "Não foi possível salvar tudo. Confira os valores."
+    },
+    "blancModeConfirm": {
+      "en": "Turn on standard page preloading for this mode?",
+      "de": "Standardmäßiges Vorabladen für diesen Modus aktivieren?",
+      "es": "¿Activar la precarga estándar para este modo?",
+      "fr": "Activer le préchargement standard pour ce mode ?",
+      "it": "Attivare il precaricamento standard per questo profilo?",
+      "pt-BR": "Ativar o pré-carregamento padrão neste modo?"
+    },
+    "blancModeApply": {
+      "en": "Apply",
+      "de": "Anwenden",
+      "es": "Aplicar",
+      "fr": "Appliquer",
+      "it": "Applica",
+      "pt-BR": "Aplicar"
+    },
+    "blancModeCancel": {
+      "en": "Cancel",
+      "de": "Abbrechen",
+      "es": "Cancelar",
+      "fr": "Annuler",
+      "it": "Annulla",
+      "pt-BR": "Cancelar"
+    },
+    "blancModeNoBattery": {
+      "en": "No battery detected",
+      "de": "Kein Akku erkannt",
+      "es": "No se detecta batería",
+      "fr": "Aucune batterie détectée",
+      "it": "Nessuna batteria rilevata",
+      "pt-BR": "Nenhuma bateria detectada"
+    },
+    "blancModeIdle": {
+      "en": "Eligible idle tabs reload when you return.",
+      "de": "Ruhende Tabs werden beim Öffnen neu geladen.",
+      "es": "Las pestañas en reposo se recargan al volver.",
+      "fr": "Les onglets en veille se rechargent à votre retour.",
+      "it": "Le schede in pausa si ricaricano quando torni.",
+      "pt-BR": "Guias em repouso recarregam quando você volta."
+    },
+    "blancModeNeedsExtended": {
+      "en": "To use this setup again, select Extended preloading in Advanced first.",
+      "de": "Wähle zuerst unter „Erweitert“ das erweiterte Vorabladen aus, um diese Einstellungen wieder zu verwenden.",
+      "es": "Para recuperar estos ajustes, selecciona primero la precarga ampliada en Avanzado.",
+      "fr": "Pour rétablir ces réglages, activez d’abord le préchargement étendu dans les paramètres avancés.",
+      "it": "Per riutilizzare queste impostazioni, attiva prima il precaricamento esteso in Avanzate.",
+      "pt-BR": "Para usar essa configuração novamente, selecione o pré-carregamento estendido em Avançado."
     }
   }
 }
