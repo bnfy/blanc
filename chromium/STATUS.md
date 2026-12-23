@@ -21,6 +21,36 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-23 — The blocker no longer fills pages' memory, and the Mac Dock icon
+  takes 8 MB instead of 266 (owner's report: 2.0.0-beta.28 at 4.5 GB).** Two causes,
+  measured on the owner's Mac and reproduced on the Mac Studio. (1) Four times a
+  second, in every frame, `cosmetic_renderer.inc` sent the whole procedural-filter
+  program again (60,500 characters, 121,192 bytes as stored) before its short call.
+  The copies were garbage, but V8 was slow to collect them: an idle page with five
+  frames grew 2.6 MB a second and one tab reached 1.6 GB. This had been in every
+  desktop beta since beta.2 and in Android 1.0.0 to 1.1.0, where only the visible tab
+  is followed. The program and the collector now run once per document, when a short
+  call finds them missing. On desktop a hidden tab is followed every two seconds
+  instead of four times a second; it isn't skipped, so a page opened in the background
+  is already clean when it is first shown. (2) `SetDockIcon` and
+  `SetDockIconFromBundle` passed AppKit icon files marked 25 dpi, so it took 1024
+  pixels for 2949 points and kept a 278,446,080-byte copy for the life of the
+  process. They now give the image its real size, 512 points.
+  `tests/native-blocker-pages.mjs` covers both, and element hiding, which no suite
+  scenario did: plain and procedural rules at load, in a frame, for elements added
+  later, in a hidden tab, and off and on without a reload. On the unfixed build
+  (`macos-a34e4eff40d44741`) its five hiding checks pass and its three memory checks
+  fail with 240 live copies after 12 seconds; on the fixed one
+  (`macos-8033756d728d6156`) all eight pass, at 0.00 MB a second. The Mac night runs
+  it. Not measured: Windows, Linux and Android, and the packaged beta's Dock icon,
+  whose path the prototype doesn't take (`tools/channel-identity.test.mjs` holds it).
+  Known flake, on builds with and without this change: any case that quiets a tab can
+  fail with "sleepTab refused to quiet the tab", because a page hidden a moment ago
+  sometimes takes longer than the quiet probe's 250 ms (`blanc_quiet_probe.h`, the
+  same limit as shipping's) to answer, mostly while the Mac Studio is busy. Timed
+  there, the unfixed build refused 5 of 2,371 probes and the fixed one 2 of 2,277;
+  taking turns on the 11 cases during an Xcode build (load average 73 to 298), they
+  refused 5 and 6 of 37 attempts, and nothing else failed.
 - **2026-12-22 — Mac and Windows betas offer Blanc Player (owner: "Turn it on").**
   Blanc Player 1.0.0 is public, so `kBlancPlayerPublic` is true on the Mac and
   Windows, and the key that signs `https://blanc.day/player-install.json` is

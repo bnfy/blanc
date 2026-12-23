@@ -1349,9 +1349,13 @@ Otherwise it moves `~/Projects/Blanc/repo` to `chromium/next`'s tip and:
    The agent has neither Accessibility nor Screen Recording, so the check finds
    the dialog as the process's one small window beside its browser window and
    can't try to shrink it (`recovery-dialog/result.json`).
-5. Runs the blocker, test-hooks, profile and notices checks (with the SBOM)
+5. Runs `native-blocker-pages.mjs` on the prototype (December 23, 2026), once
+   more if it fails: the blocker hides what its rules name, an idle page's
+   memory stays still, and the Dock icon stays small in the browser process
+   (`blocker-pages/result.json`, or `blocker-pages-rerun/result.json`).
+6. Runs the blocker, test-hooks, profile and notices checks (with the SBOM)
    under the release descriptor the release will use.
-6. Writes `records/nightly/<stamp>/result.json`, and `latest-pass.json` when
+7. Writes `records/nightly/<stamp>/result.json`, and `latest-pass.json` when
    the night passed.
 
 `nightly.mjs --plan` says what it would do and changes nothing.
