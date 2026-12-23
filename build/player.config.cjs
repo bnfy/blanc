@@ -17,7 +17,7 @@ const NAME = 'Blanc Player';
 // Player's own version, not Blanc's: Player is released on its own from main
 // (owner, December 22, 2026). scripts/release-player.sh, the native workflow
 // and the packaged app all read it from here; bump it for every Player release.
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 build.appId = 'me.bnfy.blanc.player';
 build.productName = NAME;
