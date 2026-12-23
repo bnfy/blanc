@@ -661,7 +661,7 @@
     "blanc/browser/ui/player_install_file.h": "3500e8bc6ee218e7890ec32c7e7e22121f372997bed6b9501dc0a6a0a4989cb7",
     "blanc/browser/ui/player_install_key.h": "9ecbc2ea1b539c9cfb572462c44ede8f0e59a3d85551778be1366388c23f0f88",
     "blanc/browser/ui/player_install_linux.cc": "b609b80bbc52900847b20e1dfbad7d7508ccc0cf1a9bae6b03f59afe9c0ce174",
-    "blanc/browser/ui/player_install_mac.mm": "06205546e7e8bd8092e1d40286e350f1612fff6cece178aea9fad0e7d03a1b4b",
+    "blanc/browser/ui/player_install_mac.mm": "5643b39b68d4357f5bfe13cd062e12a73427e38fca7bf95bd71a8135c7d4036c",
     "blanc/browser/ui/player_install_platform.h": "6b69a90f2aba941872e70eb3b8b8490b32196c754dc08822a1a95082f067b49b",
     "blanc/browser/ui/player_install_rules.cc": "b97ea681029a0cde541044f0c93b5c1ec23822d640008208aa6e3dd578b5b3d9",
     "blanc/browser/ui/player_install_rules.h": "a46eae57738dadad046725569c49610a8b3dec2d67916224b185f6e1451e8659",

@@ -20,9 +20,10 @@ const mac = process.platform === 'darwin';
 assert.ok(mac || process.platform === 'win32', 'Blanc Player installs from the notice on the Mac and Windows only');
 const folder = mac ? '/Applications/Blanc Player.app' : path.join(process.env.LOCALAPPDATA, 'Programs', 'blanc-player');
 const program = mac ? path.join(folder, 'Contents/MacOS/Blanc Player') : path.join(folder, 'Blanc Player.exe');
+const preferences = path.join(os.homedir(), 'Library/Preferences/me.bnfy.blanc.player.plist');
 const data = mac ? path.join(os.homedir(), 'Library/Application Support/Blanc Player')
   : path.join(process.env.APPDATA, 'Blanc Player');
-for (const existing of [folder, data]) assert.equal(fs.existsSync(existing), false, `Refusing to run: ${existing} exists`);
+for (const existing of [folder, data, ...(mac ? [preferences] : [])]) assert.equal(fs.existsSync(existing), false, `Refusing to run: ${existing} exists`);
 const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-real-install-'));
 const f = new NativeFixture();
 const result = {candidate: config.candidate, checks: []};
@@ -30,7 +31,8 @@ const agents = [];
 const page = `<title>Watch</title><video></video><script>navigator.requestMediaKeySystemAccess('com.widevine.alpha',
 [{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}]}]).catch(()=>0)</script>`;
 const quitPlayer = () => {
-  if (mac) spawnSync('/usr/bin/pkill', ['-f', program]);
+  // Without the leading folder, so a translocated copy is found too.
+  if (mac) spawnSync('/usr/bin/pkill', ['-f', 'Blanc Player.app/Contents/MacOS/Blanc Player']);
   else spawnSync('taskkill', ['/IM', 'Blanc Player.exe', '/T', '/F']);
 };
 try {
@@ -71,6 +73,17 @@ try {
   result.agents = agents;
   assert.notEqual(agents.at(-1), agents[0], 'the page was opened by another browser');
   result.checks.push('the page then opened in Blanc Player');
+  if (mac) {
+    // A quarantined app runs from a read-only copy and can never update itself.
+    const running = execFileSync('/bin/ps', ['-Axo', 'command='], {encoding: 'utf8'}).split('\n')
+      .filter((line) => line.includes('Blanc Player.app/Contents/MacOS/Blanc Player'));
+    assert.ok(running.length && running.every((line) => line.startsWith(program)), 'Player runs from ' + JSON.stringify(running));
+    const marked = execFileSync('/usr/bin/xattr', ['-r', folder], {encoding: 'utf8'}).split('\n').filter((line) => line.endsWith('com.apple.quarantine'));
+    assert.deepEqual(marked, [], 'expected no quarantined file');
+    execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', folder]);
+    execFileSync('/usr/sbin/spctl', ['--assess', '--type', 'execute', folder]);
+    result.checks.push('Player runs from Applications itself, unquarantined, still signed and accepted by Gatekeeper');
+  }
   const url = (await f.targets()).find((t) => t.id === target.id)?.url;
   assert.equal(url, f.base + '/watch?film');
   result.checks.push("Blanc's own tab stayed on the page");
@@ -87,6 +100,7 @@ try {
   if (mac) {
     spawnSync('/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister', ['-u', folder]);
     fs.rmSync(folder, {recursive: true, force: true});
+    fs.rmSync(preferences, {force: true});
   } else if (fs.existsSync(path.join(folder, 'Uninstall Blanc Player.exe'))) {
     spawnSync(path.join(folder, 'Uninstall Blanc Player.exe'), ['/S']);
   }

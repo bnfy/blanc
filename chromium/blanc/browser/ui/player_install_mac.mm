@@ -17,11 +17,14 @@
 #include <vector>
 
 #include "base/apple/scoped_cftyperef.h"
+#include "base/files/file.h"
+#include "base/files/file_enumerator.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/location.h"
+#include "base/mac/mac_util.h"
 #include "base/process/launch.h"
 #include "base/process/process.h"
 #include "base/memory/scoped_refptr.h"
@@ -60,6 +63,20 @@ bool GatekeeperAllows(CFURLRef url) {
   return result && CFDictionaryGetValue(result.get(), kSecAssessmentAssessmentVerdict) == kCFBooleanTrue;
 }
 
+// Blanc's downloads are quarantined, and ditto copies the mark onto every file
+// it unpacks. macOS runs a quarantined app that Finder didn't move from a
+// temporary read-only copy (App Translocation), where Player can't update
+// itself. Call this only once the app has passed CheckPlayerAppSignature,
+// which includes Gatekeeper's own assessment.
+bool ReleaseFromQuarantine(const base::FilePath& app) {
+  if (!base::mac::RemoveQuarantineAttribute(app)) return false;
+  base::FileEnumerator items(app, true, base::FileEnumerator::FILES | base::FileEnumerator::DIRECTORIES);
+  for (auto item = items.Next(); !item.empty(); item = items.Next()) {
+    if (!base::IsLink(item) && !base::mac::RemoveQuarantineAttribute(item)) return false;
+  }
+  return items.GetError() == base::File::FILE_OK;
+}
+
 bool InstallBlocking(const base::FilePath& package, std::shared_ptr<std::atomic_bool> cancelled) {
   if (cancelled && cancelled->load()) return false;
   const auto staging = package.DirName().Append("unpacked");
@@ -77,7 +94,7 @@ bool InstallBlocking(const base::FilePath& package, std::shared_ptr<std::atomic_
     }
   }
   const auto app = staging.Append("Blanc Player.app");
-  if (code != 0 || !CheckPlayerAppSignature(app)) return false;
+  if (code != 0 || !CheckPlayerAppSignature(app) || !ReleaseFromQuarantine(app)) return false;
 
   base::FilePath folder("/Applications");
   if (!base::PathIsWritable(folder)) {
