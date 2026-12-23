@@ -248,6 +248,23 @@ test('Kickturn controls survive reload, switch back to Sunrise and keep the orig
   await page.waitForSelector('body[data-wallpaper-phase="kickturn"][data-hide-strokes]');
 });
 
+test('collapsed Extras and Blancmail share pixel-aligned edges after resizing and closing', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  const mail = page.locator('#blancmailPromoPill');
+  await mail.evaluate(el => { el.hidden = false; });
+  for (const [width, height] of [[1200, 732], [510, 707]]) {
+    await page.setViewportSize({width, height});
+    await page.click('#extrasToggle');
+    await page.keyboard.press('Escape');
+    const extras = await page.locator('#startExtras').boundingBox();
+    const pill = await mail.boundingBox();
+    assert.equal(pill.height, 46);
+    assert.equal(extras.height, pill.height);
+    assert.equal(extras.y, pill.y);
+    assert.equal(extras.y, Math.round(extras.y));
+  }
+});
+
 test('Extras keeps both real destinations and dismisses by keyboard and outside click', async t => {
   const page = await open(t, '/pages/newtab.html');
   const toggle = page.locator('#extrasToggle');

@@ -15,7 +15,13 @@ const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-icon-catalog-'));
 try {
  await f.launch(config,path.join(parent,'fixture'),{testHooks:true,diskAssets:false});await installDriver(f.host);await assertRendering(e=>f.host.eval(e));await w.reset();
- const catalog=await inSettings(w,'appearance',async(a,d)=>{const select=d.find('#blancAppIcon')?.shadowRoot?.querySelector('select');return select?{value:[...select.options].filter(o=>!o.disabled&&!o.hidden).map(o=>o.value)}:{missing:'#blancAppIcon'};});
+ const catalog=await inSettings(w,'appearance',async(a,d)=>{const group=d.find('#blancAppIcon');
+  if(!group)return {missing:'#blancAppIcon'};
+  const images=[...group.querySelectorAll('img')];
+  await Promise.all(images.map(img=>img.decode()));
+  if(images.length!==8||images.some(img=>!img.naturalWidth))throw Error('Missing App icon previews');
+  return {value:[...group.querySelectorAll('input[type=radio]:enabled')].map(el=>el.value)};
+ });
  assert.deepEqual(catalog,['ink','blanc-2','blanc-2-cream','sunrise','sunrise-dark','sunrise-gold','sunrise-spectrum','sunrise-amber']);
  for(const icon of catalog){await w.call('setAppIcon',icon);await w.waitFor(()=>w.call('appIcon'),value=>value===icon,'catalog icon '+icon);}
  result.checks.push('all eight catalog icons remain selectable without a Patron key');

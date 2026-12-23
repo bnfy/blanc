@@ -840,10 +840,11 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
    Blancmail, What's New or the Customize control around. */
 .extras-slot, #startExtras { display: contents; }
 :root:not([data-platform="android"]) {
-  .extras-slot { position: relative; display: block; width: 132px; height: 46px; flex: none; }
+  .footer-left { --footer-pill-height: 46px; }
+  .extras-slot { position: relative; display: block; width: 132px; height: var(--footer-pill-height); flex: none; }
   #startExtras, #blancmailPromoPill {
     box-sizing: border-box;
-    height: 46px;
+    height: var(--footer-pill-height);
     background: var(--extras-paper);
     color: var(--ink);
     border: 0;
@@ -851,6 +852,8 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
     box-shadow: 0 3px 14px #2f0f0226, inset 0 0 0 1px var(--card-border);
   }
   #blancmailPromoPill {
+    /* Keep the rim aligned with Extras through entry and press. */
+    transform: none;
     padding: 0 16px 0 13px;
     &:hover { background: var(--row-hover); }
     .blancmail-promo-pill-mark img, .blancmail-promo-pill-mark { height: 14px; }
@@ -948,7 +951,7 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 10px;
-    padding: 10px var(--start-edge) clamp(16px, 3.1vh, 36px);
+    padding: 10px var(--start-edge) round(nearest, clamp(16px, 3.1vh, 36px), 1px);
   }
   .footer-left { order: 0; gap: 10px; }
   .footer-appearance { flex: none; gap: 9px; margin-inline-start: auto; }
