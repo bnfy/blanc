@@ -59,6 +59,18 @@ shared key; it never reaches GA4, the first-day groups or `/event`, and
 `/stats` reports it in an `android` object. A deployment that predates this
 refuses Android's ping with 400.
 
+Blanc Beta (the desktop builds of the Chromium fork) sends the same `/ping`
+with `"channel": "beta"`, and its version may have four parts
+(`161.0.8219.970` on Windows and Linux, `2.0.0-beta.N` on the Mac). It is
+counted under a `beta:` prefix with no shared key (`beta:platform:*` too), so
+Blanc's own figures don't move, and `/stats` reports it in a `beta` object with
+`launches.byPlatform`. It sends only its launch: `/event` refuses it, and it
+never reaches GA4 or the first-day groups. A person who runs both apps counts
+once in each, so the two never add up to a number of people. Any other
+`channel` is refused with 400. **Deploy this before a beta that sends it:** an
+older deployment ignores `channel`, so it counts the Mac beta as Blanc and
+refuses the Windows and Linux ones.
+
 There are no URLs, searches, page content, game state, custom labels, names,
 accounts, email addresses, or precise locations. The raw installation UUID is
 HMACed immediately with `INSTALL_HASH_SECRET`; only the keyed hash reaches KV
