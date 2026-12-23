@@ -151,7 +151,7 @@
     {
       "id": "v135-010",
       "source": "site/src/pages/privacy.astro",
-      "exactWording": "Last updated December 14, 2026",
+      "exactWording": "Last updated December 23, 2026",
       "subject": "Blanc or website",
       "evidenceGroups": [
         "privacyRevision"
