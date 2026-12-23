@@ -2774,7 +2774,8 @@ kickturnWallpaperPick.addEventListener('click', () => {
   updateWallpaper(async () => applyWallpaper(await window.bowserPages.start.setWallpaper('kickturn')));
 });
 kickturnSwap.addEventListener('click', () => updateWallpaper(async () => {
-  const next = document.body.dataset.wallpaperPhase === 'kickturn-night' ? 'light' : 'dark';
+  const phase = document.body.dataset.kickturnSwap || document.body.dataset.wallpaperPhase;
+  const next = phase === 'kickturn-night' ? 'light' : 'dark';
   applyWallpaper(await window.bowserPages.start.setKickturnMode(next));
 }));
 for (const button of optionButtons) {

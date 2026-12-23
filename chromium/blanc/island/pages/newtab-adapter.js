@@ -871,7 +871,11 @@
     function schedule(force = false) {
       forceNext ||= force;
       clearTimeout(timer);
-      timer = setTimeout(() => { const now = forceNext; forceNext = false; publish(now); }, 40);
+      const flush = () => { const now = forceNext; forceNext = false; publish(now); };
+      // The band starts its own compositor transition. Send the target
+      // before this frame paints instead of debouncing it like a resize.
+      if (document.body?.hasAttribute('data-kickturn-swap')) flush();
+      else timer = setTimeout(flush, 40);
     }
     // Native calls this when Match site colors changes.
     window.blancIslandBackdropRefresh = () => schedule(true);

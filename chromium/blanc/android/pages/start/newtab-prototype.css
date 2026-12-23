@@ -711,10 +711,20 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
   left: calc(-1 * var(--island-rail-w, 0px));
   right: 0;
   bottom: 0;
-  z-index: -1;
+  /* Below both wallpaper layers, including the outgoing one at -2. */
+  z-index: -3;
   pointer-events: none;
   background: inherit;
   background-attachment: scroll;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-kickturn-swap] .start-wallpaper-layer.is-fading {
+    transition: var(--kickturn-fade);
+  }
+  /* Swap surfaces with their ink at halfway. Keep hover and entry motion. */
+  :root [data-kickturn-swap] #bbFavorites .bb-fav { transition-property: transform; }
+  :root [data-kickturn-swap] #blancmailPromoPill { transition-property: opacity, transform, filter; }
 }
 
 /* Kickturn shares the wallpaper layers with the Island's top band. The

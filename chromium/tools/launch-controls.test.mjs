@@ -103,6 +103,57 @@ test('the same marker follows the saved state in both Islands without covering t
   assert.equal((await glyph(openHeart))[1], '50% 0%');
 });
 
+test('Kickturn fades night over day on both the page and the glass band, including a quick reversal', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  await page.waitForSelector('[data-kickturn] #bbFavorites .bb-fav');
+  await page.evaluate(() => window.bowserPages.start.setKickturnMode('light'));
+  const settled = 'body[data-wallpaper-phase="kickturn"]:not([data-kickturn-swap])';
+  await page.waitForSelector(settled);
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.chrome.send = (kind, args) => {
+      if (args[1] === 'islandBackdrop' && args[2][0].layers.some(layer => layer.fade)) {
+        const night = document.querySelector('.start-wallpaper-layer.is-fading');
+        window.swap ??= {spec: args[2][0], duration: getComputedStyle(night).transitionDuration,
+          tile: getComputedStyle(document.querySelector('#bbFavorites .bb-fav')).transitionProperty,
+          mail: getComputedStyle(document.querySelector('#blancmailPromoPill')).transitionProperty,
+          phase: document.body.dataset.wallpaperPhase, top: getComputedStyle(night).zIndex};
+      }
+      send(kind, args);
+    };
+  });
+  await page.click('#kickturnSwap');
+  await page.waitForFunction(() => window.swap);
+  const {spec, duration, phase, top, tile, mail} = await page.evaluate(() => window.swap);
+  assert.equal(tile, 'transform');
+  assert.equal(mail, 'opacity, transform, filter');
+  assert.equal(duration, '0.32s');
+  assert.equal(phase, 'kickturn');
+  assert.equal(top, '-1');
+  assert.equal(spec.layers.filter(layer => layer.fade).length, 1);
+  assert.match(spec.layers.find(layer => layer.fade).image, /start-page-kickturn-night\.png/);
+  assert.equal(spec.layers.find(layer => layer.image.includes('start-page-kickturn.png')).opacity, 1);
+  await page.locator('#kickturnSwap').evaluate(button => button.click());
+  await page.waitForSelector(settled);
+  assert.equal(await page.locator('.start-wallpaper-layer.is-visible').count(), 1);
+  // A complete round trip must leave just the target wallpaper and ink.
+  for (const [sky, ink] of [['kickturn-night', 'dark'], ['kickturn', 'light']]) {
+    await page.click('#kickturnSwap');
+    await page.waitForSelector('body[data-wallpaper-phase="' + sky + '"]:not([data-kickturn-swap])');
+    assert.equal(await page.locator('.start-wallpaper-layer.is-visible').getAttribute('data-wallpaper-phase'), sky);
+    assert.equal(await page.locator('html').getAttribute('data-theme'), ink);
+  }
+  const band = await open(t, '/glass-band.html');
+  await band.emulateMedia({reducedMotion: 'no-preference'});
+  await band.evaluate(spec => window.BlancBandBackdrop.paint(spec), spec);
+  const layer = band.locator('#bandBackdrop .fade');
+  assert.deepEqual(await layer.evaluate(el => [getComputedStyle(el).transitionDuration, getComputedStyle(el).zIndex]),
+    [duration, '1']);
+  await band.emulateMedia({reducedMotion: 'reduce'});
+  assert.equal(await layer.evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+});
+
 test('Kickturn follows all desktop themes with both skies and leaves the selected theme in place', async t => {
   const page = await open(t, '/pages/newtab.html');
   await page.waitForSelector('[data-kickturn] #bbClock .bb-colon');

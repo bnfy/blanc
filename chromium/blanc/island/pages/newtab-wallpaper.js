@@ -111,14 +111,53 @@
       doc.body.prepend(layer);
       return layer;
     });
-    let active = null, fadeTimer = null;
+    let active = null, fadeTimer = null, swapFrame = null;
     function settle() {
+      if (swapFrame !== null) win.cancelAnimationFrame(swapFrame);
+      swapFrame = null;
+      if (doc.body.hasAttribute('data-kickturn-swap')) {
+        if (active !== null) doc.body.dataset.wallpaperPhase = layers[active].dataset.wallpaperPhase;
+        delete doc.body.dataset.kickturnSwap;
+      }
       if (fadeTimer !== null) win.clearTimeout(fadeTimer);
       fadeTimer = null;
       layers.forEach((layer, index) => {
         layer.classList.remove('is-fading');
         if (index !== active) layer.classList.remove('is-visible');
       });
+    }
+    // Always fade night over an opaque day. Keeping the same top layer
+    // lets CSS reverse an in-progress swap without flashing the base art.
+    function swapKickturn(frame) {
+      const toNight = frame.phase === 'kickturn-night';
+      const next = 1 - active;
+      const day = layers[toNight ? active : next];
+      const night = layers[toNight ? next : active];
+      const incoming = layers[next];
+      if (swapFrame !== null) win.cancelAnimationFrame(swapFrame);
+      if (incoming.dataset.wallpaperImage !== frame.image) {
+        incoming.style.setProperty('--wallpaper-image', `url("${frame.image}")`);
+        incoming.dataset.wallpaperPhase = frame.phase;
+        incoming.dataset.wallpaperImage = frame.image;
+      }
+      day.style.zIndex = '-2';
+      night.style.zIndex = '-1';
+      day.classList.remove('is-fading');
+      day.classList.add('is-visible');
+      doc.body.dataset.kickturnSwap = frame.phase;
+      night.classList.add('is-fading');
+      night.classList.toggle('is-visible', toNight);
+      active = next;
+      // Keep the old ink until the artwork crosses halfway. Read the
+      // actual opacity so a quick reversal follows the shortened fade too.
+      const sync = () => {
+        const opacity = Number(win.getComputedStyle(night).opacity);
+        if ((opacity >= .5) === toNight && doc.body.dataset.wallpaperPhase !== frame.phase)
+          doc.body.dataset.wallpaperPhase = frame.phase;
+        if (opacity === Number(toNight)) settle();
+        else swapFrame = win.requestAnimationFrame(sync);
+      };
+      swapFrame = win.requestAnimationFrame(sync);
     }
     const controller = createController({
       isVisible: () => viewVisible && !doc.hidden,
@@ -127,6 +166,13 @@
       cancel: (id) => win.clearTimeout(id),
       loadImage: (file) => new Promise((resolve, reject) => {
         const img = new win.Image();
+        // Decode before starting the two compositor fades. On the first
+        // switch the full page can otherwise trail the much smaller band.
+        if (active !== null && file.startsWith('start-page-kickturn')) {
+          img.src = file;
+          resolve(img.decode());
+          return;
+        }
         img.onload = () => resolve();
         img.onerror = reject;
         img.src = file;
@@ -134,6 +180,12 @@
       render(frame, { animate = false } = {}) {
         if (fadeTimer !== null) win.clearTimeout(fadeTimer);
         fadeTimer = null;
+        if (frame?.animate && active !== null &&
+            [frame.phase, layers[active].dataset.wallpaperPhase].every(phase => phase === 'kickturn' || phase === 'kickturn-night')) {
+          swapKickturn(frame);
+          return;
+        }
+        if (swapFrame !== null) settle();
         if (!frame) {
           layers.forEach((layer) => {
             layer.classList.toggle('is-fading', animate);
