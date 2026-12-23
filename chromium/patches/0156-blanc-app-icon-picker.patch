@@ -30,20 +30,20 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
 +      <div id="blancAppIconRow">
 +        <h3 id="blancAppIconLabel">$i18n{blancAppIcon}</h3>
 +        <div id="blancAppIcon" role="radiogroup" aria-labelledby="blancAppIconLabel">
-+          ${this.blancAppIconOptions_.map(icon => html`
++          ${this.blancAppIconOptions_.map(item => html`
 +            <label class="blanc-icon-choice">
-+              <input type="radio" name="blancAppIcon" value="${icon.value}"
-+                  .checked="${icon.value === this.blancAppIconPref_?.value}"
++              <input type="radio" name="blancAppIcon" value="${item.value}"
++                  .checked="${item.value === this.blancAppIconPref_?.value}"
 +                  ?disabled="${!this.blancAppIconPref_ ||
 +                      this.blancAppIconPref_.enforcement === chrome.settingsPrivate.Enforcement.ENFORCED}"
 +                  @change="${this.onBlancAppIconChange_}">
 +              <picture>
 +                <source media="${this.blancIconDarkMedia_()}"
-+                    srcset="${blancIconPreviews[icon.value]!.dark}">
++                    srcset="${blancIconPreviews[item.value]!.dark}">
 +                <img alt="" width="80" height="80"
-+                    src="${blancIconPreviews[icon.value]!.light}">
++                    src="${blancIconPreviews[item.value]!.light}">
 +              </picture>
-+              <span>${icon.name}</span>
++              <span>${item.name}</span>
 +            </label>
 +          `)}
 +        </div>
