@@ -17,7 +17,6 @@
 @interface BlancAppMenuTarget : NSObject
 - (void)openMiniWindow:(id)sender;
 - (void)checkForUpdates:(id)sender;
-- (void)focusActiveWindow:(id)sender;
 - (void)showAllShortcuts:(id)sender;
 - (void)menuDidBeginTracking:(NSNotification*)notification;
 @end
@@ -45,10 +44,6 @@
 - (void)checkForUpdates:(id)sender {
   [NSApp activateIgnoringOtherApps:YES];
   blanc_prototype::CheckForUpdatesFromMenu();
-}
-- (void)focusActiveWindow:(id)sender {
-  [NSApp activateIgnoringOtherApps:YES];
-  blanc_prototype::FocusDockActiveWindow();
 }
 - (void)openMiniWindow:(id)sender {
   [NSApp activateIgnoringOtherApps:YES];
@@ -114,21 +109,6 @@ void InstallKeyboardShortcutsMenu() {
 }
 }  // namespace
 
-void AddDockActiveTab(NSMenu* menu) {
-  const auto tab = blanc_prototype::DockActiveTab();
-  if (tab.label.empty()) return;
-  NSMenuItem* item = [[NSMenuItem alloc] initWithTitle:base::SysUTF16ToNSString(tab.label)
-      action:@selector(focusActiveWindow:) keyEquivalent:@""];
-  item.target = MenuTarget(); item.tag = 65041;
-  if (!tab.icon_png.empty()) {
-    NSImage* icon = [[NSImage alloc] initWithData:[NSData dataWithBytes:tab.icon_png.data()
-                                                                 length:tab.icon_png.size()]];
-    if (icon) { icon.size = NSMakeSize(16, 16); item.image = icon; }
-  }
-  [menu addItem:item];
-  [menu addItem:[NSMenuItem separatorItem]];
-}
-
 void InstallAppMenus() {
   // Start watching even if this first window predates the menu bar.
   auto* target = MenuTarget();
@@ -192,10 +172,6 @@ std::vector<std::u16string> DockMenuItemTitles() {
   for (NSMenuItem* item in [delegate applicationDockMenu:NSApp].itemArray)
     titles.push_back(item.separatorItem ? u"-" : base::SysNSStringToUTF16(item.title));
   return titles;
-}
-
-bool DockMenuItemHasImage(int item_tag) {
-  return DockMenuItem(item_tag).image != nil;
 }
 
 std::u16string DockBadge() {
