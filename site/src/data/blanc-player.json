@@ -1,44 +1,52 @@
 {
-  "_note": "Blanc Player's download page (blanc.day/player) builds only once release names a published GitHub release of bnfy/blanc-player, or with BLANC_SITE_PLAYER_PREVIEW=1 for review. Fill release from the published release (docs/blanc-player-release.md, After it publishes). Include release.installFiles for the Mac zip and Windows installer. handoff stays false until a published Blanc Beta offers Get Blanc Player (kBlancPlayerPublic on chromium/next). Claims: docs/website-blanc-player-1.0.0-claims.json.",
+  "_note": "Blanc Player's download page (blanc.day/player) builds only once release names a published GitHub release of bnfy/blanc-player, or with BLANC_SITE_PLAYER_PREVIEW=1 for review. Fill release from the published release (docs/blanc-player-release.md, After it publishes). Include release.installFiles for the Mac zip and Windows installer. handoff stays false until a published Blanc Beta offers Get Blanc Player (kBlancPlayerPublic on chromium/next). Claims: docs/website-blanc-player-<version>-claims.json, one for each release.",
   "release": {
-    "version": "1.0.0",
-    "tag": "v1.0.0",
-    "publishedAt": "2026-12-23T03:53:07Z",
-    "releaseUrl": "https://github.com/bnfy/blanc-player/releases/tag/v1.0.0",
+    "version": "1.0.1",
+    "tag": "v1.0.1",
+    "publishedAt": "2026-12-23T16:16:56Z",
+    "releaseUrl": "https://github.com/bnfy/blanc-player/releases/tag/v1.0.1",
     "downloads": [
       {
         "platform": "mac",
-        "name": "Blanc-Player-1.0.0-arm64.dmg",
-        "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.0/Blanc-Player-1.0.0-arm64.dmg"
+        "name": "Blanc-Player-1.0.1-arm64.dmg",
+        "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.1/Blanc-Player-1.0.1-arm64.dmg"
       },
       {
         "platform": "windows",
-        "name": "Blanc-Player-Setup-1.0.0.exe",
-        "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.0/Blanc-Player-Setup-1.0.0.exe"
+        "name": "Blanc-Player-Setup-1.0.1.exe",
+        "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.1/Blanc-Player-Setup-1.0.1.exe"
       }
     ],
     "installFiles": {
       "mac-arm64": {
-        "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.0/Blanc-Player-1.0.0-arm64-mac.zip",
-        "size": 170261630,
-        "sha256": "15d3b8fab3a874cd306a92c727e6d1f091e43a7f5b99eaf2985c2618c47d1923"
+        "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.1/Blanc-Player-1.0.1-arm64-mac.zip",
+        "size": 170261709,
+        "sha256": "46a3525464bc8166e65d543bf1aae1eda9b46fae9a7f6b23d2db983c76169590"
       },
       "windows-x64": {
-        "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.0/Blanc-Player-Setup-1.0.0.exe",
-        "size": 169321064,
-        "sha256": "bf432c28dac066b218235d7979dc7c9b3ad79c45e0c78b8bd2d79d95ab85816a"
+        "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.1/Blanc-Player-Setup-1.0.1.exe",
+        "size": 169317656,
+        "sha256": "2f85f5ae8421565f128eaaf0f33da08d61b092d991dd5f58e5c8c98e33468b11"
       }
     }
   },
   "handoff": false,
   "preview": {
-    "version": "1.0.0",
-    "tag": "v1.0.0",
+    "version": "1.0.1",
+    "tag": "v1.0.1",
     "publishedAt": null,
-    "releaseUrl": "https://github.com/bnfy/blanc-player/releases/tag/v1.0.0",
+    "releaseUrl": "https://github.com/bnfy/blanc-player/releases/tag/v1.0.1",
     "downloads": [
-      { "platform": "mac", "name": "Blanc-Player-1.0.0-arm64.dmg", "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.0/Blanc-Player-1.0.0-arm64.dmg" },
-      { "platform": "windows", "name": "Blanc-Player-Setup-1.0.0.exe", "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.0/Blanc-Player-Setup-1.0.0.exe" }
+      {
+        "platform": "mac",
+        "name": "Blanc-Player-1.0.1-arm64.dmg",
+        "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.1/Blanc-Player-1.0.1-arm64.dmg"
+      },
+      {
+        "platform": "windows",
+        "name": "Blanc-Player-Setup-1.0.1.exe",
+        "url": "https://github.com/bnfy/blanc-player/releases/download/v1.0.1/Blanc-Player-Setup-1.0.1.exe"
+      }
     ]
   }
 }

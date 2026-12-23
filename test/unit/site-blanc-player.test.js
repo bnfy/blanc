@@ -6,7 +6,7 @@
 // so the page builds only when site/src/data/blanc-player.json names a
 // published release (or with BLANC_SITE_PLAYER_PREVIEW=1), stays noindex and
 // out of the sitemap, and nothing else on the site links to it. Every sentence
-// on it is in docs/website-blanc-player-1.0.0-claims.json.
+// on it is in docs/website-blanc-player-<version>-claims.json.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -18,7 +18,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const PAGE = 'site/src/pages/[player].astro';
 const page = read(PAGE);
 const data = JSON.parse(read('site/src/data/blanc-player.json'));
-const ledger = JSON.parse(read('docs/website-blanc-player-1.0.0-claims.json'));
+// Each Player release has its own ledger, for the same page.
+const ledger = JSON.parse(read(`docs/website-blanc-player-${(data.release ?? data.preview).version}-claims.json`));
 
 function siteFiles(dir) {
   return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
