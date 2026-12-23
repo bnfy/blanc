@@ -1911,6 +1911,15 @@ Você pode tentar de novo com “%2$s” ou reinstalar a partir de blanc.day.</s
     <string name="favorites_manager_edit_title">Editar favorito</string>
     <string name="favorites_manager_edit_folder">Pasta</string>
     <string name="favorites_manager_more_short">Mais ações</string>
+    <string name="favorites_export_button">Exportar favoritos…</string>
+    <string name="favorites_export_title">Exportar favoritos</string>
+    <plurals name="favorites_export_exported">
+        <item quantity="one">%1$d favorito exportado.</item>
+        <item quantity="many">%1$d favoritos exportados.</item>
+        <item quantity="other">%1$d favoritos exportados.</item>
+    </plurals>
+    <string name="favorites_export_empty">Nenhum favorito para exportar.</string>
+    <string name="favorites_export_failed">Não foi possível salvar esse arquivo.</string>
     <string name="favorites_import_menu">Trazer minhas coisas para o Blanc</string>
     <plurals name="favorites_manager_results">
         <item quantity="one">%1$d resultado</item>

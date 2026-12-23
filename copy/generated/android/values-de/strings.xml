@@ -1858,6 +1858,14 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="favorites_manager_edit_title">Favorit bearbeiten</string>
     <string name="favorites_manager_edit_folder">Ordner</string>
     <string name="favorites_manager_more_short">Weitere Aktionen</string>
+    <string name="favorites_export_button">Favoriten exportieren…</string>
+    <string name="favorites_export_title">Favoriten exportieren</string>
+    <plurals name="favorites_export_exported">
+        <item quantity="one">%1$d Favorit exportiert.</item>
+        <item quantity="other">%1$d Favoriten exportiert.</item>
+    </plurals>
+    <string name="favorites_export_empty">Keine Favoriten zum Exportieren.</string>
+    <string name="favorites_export_failed">Diese Datei konnte nicht gespeichert werden.</string>
     <string name="favorites_import_menu">Meine Sachen zu Blanc holen</string>
     <plurals name="favorites_manager_results">
         <item quantity="one">%1$d Ergebnis</item>

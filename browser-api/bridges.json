@@ -244,6 +244,17 @@
         "doc": "Import Favorites from a bookmarks HTML file chosen in a native dialog."
       },
       {
+        "name": "bookmarks.export",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:export",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Save this profile's Favorites as a bookmarks HTML file through a native save dialog."
+      },
+      {
         "name": "bookmarks.remove",
         "kind": "invoke",
         "channel": "pages:bookmarks:remove",

@@ -165,6 +165,8 @@ export interface BookmarksPagesAPI {
     importBrowser: (id: unknown) => Promise<unknown>;
     /** Import Favorites from a bookmarks HTML file chosen in a native dialog. IPC: invoke `pages:bookmarks:import`. */
     import: () => Promise<unknown>;
+    /** Save this profile's Favorites as a bookmarks HTML file through a native save dialog. IPC: invoke `pages:bookmarks:export`. */
+    export: () => Promise<unknown>;
     /** Remove one Favorite. IPC: invoke `pages:bookmarks:remove`. */
     remove: (id: unknown) => Promise<unknown>;
     /** Move a Favorite into a folder, or out of folders with null. IPC: invoke `pages:bookmarks:set-folder`. */

@@ -2177,6 +2177,7 @@ body.fav-page .import-trigger {
 }
 body.fav-page .fav-new-folder:hover,
 body.fav-page .fav-bar-button:hover,
+body.fav-page .import-trigger[hidden] { display: none; }
 body.fav-page .import-trigger:hover { background: var(--surface); border-color: var(--border); }
 body.fav-page .fav-new-folder:active,
 body.fav-page .fav-bar-button:active,
@@ -2401,6 +2402,10 @@ body.fav-page .fav-menu-item.danger:is(:hover, :focus-visible) { color: var(--da
 .import-glyph::before { width: 100%; height: 100%; background-color: currentColor; }
 .import-glyph-arrive::before {
   --fav-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v8m-3.25-3.25L8 10l3.25-3.25M2.75 11.5v1.25c0 .55.45 1 1 1h8.5c.55 0 1-.45 1-1V11.5'/%3E%3C/svg%3E");
+}
+/* The same tray, with the arrow leaving it. */
+.import-glyph-leave::before {
+  --fav-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10V2M4.75 5.25L8 2l3.25 3.25M2.75 11.5v1.25c0 .55.45 1 1 1h8.5c.55 0 1-.45 1-1V11.5'/%3E%3C/svg%3E");
 }
 .import-dialog,
 .fav-edit-dialog {
@@ -2736,6 +2741,24 @@ body.fav-page .fav-edit-input[aria-invalid="true"] { border-color: var(--danger)
 body.fav-page .fav-edit-save { border-color: var(--accent); background: var(--accent); color: var(--bg); }
 body.fav-page .fav-edit-save:hover { border-color: var(--accent); background: var(--accent); filter: brightness(1.08); }
 body.fav-page .fav-edit-save:disabled { opacity: 0.5; }
+/* Short of room, Export keeps its icon (and its name for screen readers and
+   the tooltip) so the header stays one row in every language. */
+@media (max-width: 1280px) {
+  body.fav-page .fav-top .import-actions { flex-wrap: nowrap; }
+  body.fav-page .export-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  body.fav-page #exportBtn { position: relative; padding: 0 9px; }
+}
+@media (max-width: 900px) {
+  /* The heading gives its spare width to the search. */
+  body.fav-page .fav-top h1 { width: auto; }
+}
 @media (max-width: 720px) {
   body.fav-page .page { padding-inline: 16px; }
   body.fav-page .fav-top { flex-wrap: wrap; gap: 10px; margin-inline: -16px; padding: 12px 16px; }

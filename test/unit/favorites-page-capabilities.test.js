@@ -58,7 +58,7 @@ async function openPage(capabilities) {
   context.globalThis = context;
   vm.runInNewContext(source, context);
   for (let i = 0; i < 20; i += 1) await Promise.resolve();
-  return { importHidden: byKey('.import-actions').hidden, readOnlyHidden: byKey('#readOnlyNote').hidden, calls };
+  return { exportHidden: byKey('#exportBtn').hidden, importHidden: byKey('.import-actions').hidden, readOnlyHidden: byKey('#readOnlyNote').hidden, calls };
 }
 
 test('desktop: an editable Favorites page keeps import and pins', async () => {
@@ -66,6 +66,11 @@ test('desktop: an editable Favorites page keeps import and pins', async () => {
   assert.equal(page.importHidden, false);
   assert.equal(page.readOnlyHidden, true);
   assert.deepEqual(page.calls.sort(), ['pins.list', 'pins.onChanged']);
+});
+
+test('Export Favorites shows only where the host says it can export', async () => {
+  assert.equal((await openPage({ editable: true, export: true })).exportHidden, false);
+  assert.equal((await openPage({ editable: true })).exportHidden, true);
 });
 
 test('iOS: an editable Favorites page without import or pins hides them', async () => {
