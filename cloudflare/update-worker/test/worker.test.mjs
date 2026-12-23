@@ -248,3 +248,28 @@ test('the staging server is its own Worker with no blanc.day route', () => {
   assert.match(staging, /\[\[env\.staging\.r2_buckets\]\]\nbinding = "PACKAGES"\nbucket_name = "blanc-windows-updates"/);
 });
 test.after(() => fs.rmSync(work, {recursive: true, force: true}));
+
+test('Blanc itself: a signed answer by rollout, its place kept, its package and logo served, a withdrawn package not', {skip: !haveOpenSSL && 'needs OpenSSL 3.5+'}, async t => {
+  const appId = '{95fdeaa7-2e3d-49d0-ad8b-a7d06b44fdb1}', bytes = Buffer.from('stable package'), digest = sha(bytes).toString('hex'), gone = 'cd'.repeat(32);
+  const release = (version, sha256, rollout) => ({version, url: `https://blanc.day/update/win/pkg/${sha256}.crx3`, size: bytes.length, sha256, run: 'mini_installer.exe', arguments: '--do-not-launch-chrome', rollout});
+  const stable = {appId, releases: [release('161.0.8219.990', digest, 100), release('161.0.8219.985', gone, 0)], withdrawn: ['161.0.8219.985']};
+  const icons = {light: Buffer.from('BM-light').toString('base64'), dark: Buffer.from('BM-dark').toString('base64')};
+  const server = await harness({publicSpkiHex: spkiHex, release: RELEASE, stable, icons}); t.after(() => server.close());
+  const worker = server.getWorker();
+  const r = await check(worker, [{appid: appId, version: '161.0.8219.980', updatecheck: {}}, {appid: BROWSER, version: '158.0.8127.2', updatecheck: {}}]);
+  assert.ok(proofOk(r));
+  const [mine, beta] = parse(r.text).apps;
+  assert.equal(mine.updatecheck.nextversion, '161.0.8219.990');
+  assert.match(mine.cohort, /^place:\d{1,2}$/);
+  assert.equal(beta.updatecheck.nextversion, RELEASE.version);
+  assert.equal(beta.cohort, undefined);
+  const again = await check(worker, [{appid: appId, version: '161.0.8219.990', cohort: mine.cohort, updatecheck: {}}]);
+  assert.deepEqual(parse(again.text).apps, [{appid: appId, status: 'ok', cohort: mine.cohort, updatecheck: {status: 'noupdate'}}]);
+  for (const name of [digest, gone]) assert.equal((await worker.fetch(`/__put/${name}.crx3`, {method: 'PUT', body: bytes})).status, 200);
+  const served = await worker.fetch(`/update/win/pkg/${digest}.crx3`);
+  assert.equal(served.status, 200);
+  assert.deepEqual(Buffer.from(await served.arrayBuffer()), bytes);
+  assert.equal((await worker.fetch(`/update/win/pkg/${gone}.crx3`)).status, 404);
+  const icon = await worker.fetch(`/update/icons/${encodeURIComponent(appId)}_light.bmp`);
+  assert.equal(await icon.text(), 'BM-light');
+});

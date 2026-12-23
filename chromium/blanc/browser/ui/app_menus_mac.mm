@@ -285,18 +285,26 @@ NSURL* ElectronBlancApp() {
 }  // namespace
 
 std::optional<std::string> ReadElectronSafeStoragePassword() {
-  NSDictionary* query = @{
-    (__bridge id)kSecClass : (__bridge id)kSecClassGenericPassword,
-    (__bridge id)kSecAttrService : @"Blanc Safe Storage",
-    (__bridge id)kSecAttrAccount : @"Blanc",
-    (__bridge id)kSecReturnData : @YES,
-    (__bridge id)kSecMatchLimit : (__bridge id)kSecMatchLimitOne,
-  };
-  CFTypeRef found = nullptr;
-  if (SecItemCopyMatching((__bridge CFDictionaryRef)query, &found) != errSecSuccess || !found) return std::nullopt;
-  NSData* data = CFBridgingRelease(found);
-  if (!data.length || data.length > 1024) return std::nullopt;
-  return std::string(static_cast<const char*>(data.bytes), data.length);
+  // Electron names the account after the app with " Key" added; the plain name
+  // is what Chromium itself would use.
+  for (NSString* account in @[ @"Blanc Key", @"Blanc" ]) {
+    NSDictionary* query = @{
+      (__bridge id)kSecClass : (__bridge id)kSecClassGenericPassword,
+      (__bridge id)kSecAttrService : @"Blanc Safe Storage",
+      (__bridge id)kSecAttrAccount : account,
+      (__bridge id)kSecReturnData : @YES,
+      (__bridge id)kSecMatchLimit : (__bridge id)kSecMatchLimitOne,
+    };
+    CFTypeRef found = nullptr;
+    const OSStatus status = SecItemCopyMatching((__bridge CFDictionaryRef)query, &found);
+    // Only a missing item leads to the other name: a refusal is an answer.
+    if (status == errSecItemNotFound) continue;
+    if (status != errSecSuccess || !found) return std::nullopt;
+    NSData* data = CFBridgingRelease(found);
+    if (!data.length || data.length > 1024) return std::nullopt;
+    return std::string(static_cast<const char*>(data.bytes), data.length);
+  }
+  return std::nullopt;
 }
 
 bool ElectronBlancRunning() {

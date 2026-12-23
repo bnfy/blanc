@@ -1,0 +1,121 @@
+diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
+--- a/chrome/browser/resources/settings/about_page/about_page.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.ts
+@@ -173,6 +173,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   // shows its status, and Check for Updates… runs its check again.
+   protected readonly windowsUpdater_ = loadTimeData.getBoolean('blancWindowsUpdater');
+   protected readonly profileImportAvailable_ = loadTimeData.getBoolean('blancProfileImportAvailable');
++  protected readonly previewBuild_ = loadTimeData.getBoolean('blancPreviewBuild');
+   protected windowsCheckBusy_(): boolean {
+     const status = this.currentUpdateStatusEvent_?.status;
+     return status === UpdateStatus.CHECKING || status === UpdateStatus.UPDATING;
+diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+--- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+@@ -92,10 +92,12 @@ ${this.blancTrust_.map(item => html`
+     $i18n{blancDiagnosticsClear}
+   </cr-button>
+ </div>
++${this.previewBuild_ ? html`
+ <!-- Blanc: the preview's build details, status and support. -->
+ <cr-link-row class="hr" id="blancPreviewNotice" @click="${this.onBlancPreviewNoticeClick_}"
+     label="Version &amp; security" sub-label="Preview build details, status and how to report a problem">
+ </cr-link-row>
++` : ''}
+ <cr-link-row class="hr" id="help" @click="${this.onHelpClick_}"
+     label="$i18n{aboutGetHelpUsingChrome}" external>
+ </cr-link-row>
+diff --git a/chrome/browser/ui/webui/current_channel_logo.cc b/chrome/browser/ui/webui/current_channel_logo.cc
+--- a/chrome/browser/ui/webui/current_channel_logo.cc
++++ b/chrome/browser/ui/webui/current_channel_logo.cc
+@@ -28,9 +28,10 @@ int CurrentChannelLogoResourceId() {
+     case version_info::Channel::CANARY:
+     case version_info::Channel::DEV:
+     case version_info::Channel::BETA:
+-    case version_info::Channel::STABLE:
+       CHECK_IS_TEST();
+       [[fallthrough]];
++    // Blanc: a release says it is stable (channel_info_posix.cc).
++    case version_info::Channel::STABLE:
+ #endif
+     case version_info::Channel::UNKNOWN:
+       return IDR_PRODUCT_LOGO_32;
+diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+--- a/chrome/browser/ui/webui/settings/settings_ui.cc
++++ b/chrome/browser/ui/webui/settings/settings_ui.cc
+@@ -282,6 +282,8 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+   // Windows and Linux everywhere but the betas, whose import there has not
+   // been checked on a real install (the replacement imports on first launch).
+   html_source->AddBoolean("blancWindowsUpdater", blanc_prototype::IsPackagedWindowsBuild());
++  // The notice behind "Version & security" says the build isn't released.
++  html_source->AddBoolean("blancPreviewBuild", !blanc_prototype::IsPackagedBuild());
+ #if BUILDFLAG(IS_MAC)
+   html_source->AddBoolean("blancProfileImportAvailable", true);
+ #else
+diff --git a/chrome/browser/ui/webui/version/BUILD.gn b/chrome/browser/ui/webui/version/BUILD.gn
+--- a/chrome/browser/ui/webui/version/BUILD.gn
++++ b/chrome/browser/ui/webui/version/BUILD.gn
+@@ -49,7 +49,10 @@ source_set("version") {
+   if (is_android) {
+     deps += [ "//chrome/browser/ui/android" ]
+   } else {
+-    deps += [ "//chrome/browser/ui/webui:theme_source" ]
++    deps += [
++      "//blanc:release_version",
++      "//chrome/browser/ui/webui:theme_source",
++    ]
+   }
+ 
+   if (is_chromeos) {
+diff --git a/chrome/browser/ui/webui/version/version_ui.cc b/chrome/browser/ui/webui/version/version_ui.cc
+--- a/chrome/browser/ui/webui/version/version_ui.cc
++++ b/chrome/browser/ui/webui/version/version_ui.cc
+@@ -51,6 +51,7 @@
+ #include "base/android/apk_info.h"
+ #include "chrome/browser/ui/android/android_about_app_info.h"
+ #else
++#include "blanc/common/release_version.h"
+ #include "chrome/browser/ui/webui/theme_source.h"  // nogncheck
+ #endif
+ 
+@@ -338,9 +339,14 @@ void VersionUI::AddVersionDetailStrings(content::WebUIDataSource* html_source) {
+ #if !BUILDFLAG(IS_ANDROID)
+ // static
+ std::u16string VersionUI::GetAnnotatedVersionStringForUi() {
++  // Blanc: a release is named by its own version (2.0.0). chrome://version and
++  // the Runtime row in About keep Chromium's.
++  std::string_view version = blanc::ReleaseVersion();
++  if (version.empty()) {
++    version = version_info::GetVersionNumber();
++  }
+   return l10n_util::GetStringFUTF16(
+-      IDS_SETTINGS_ABOUT_PAGE_BROWSER_VERSION,
+-      base::UTF8ToUTF16(version_info::GetVersionNumber()),
++      IDS_SETTINGS_ABOUT_PAGE_BROWSER_VERSION, base::UTF8ToUTF16(version),
+       base::UTF8ToUTF16(GetVersionInformationalSuffix()),
+       l10n_util::GetStringUTF16(version_info::IsOfficialBuild()
+                                     ? IDS_VERSION_UI_OFFICIAL
+diff --git a/chrome/common/channel_info_posix.cc b/chrome/common/channel_info_posix.cc
+--- a/chrome/common/channel_info_posix.cc
++++ b/chrome/common/channel_info_posix.cc
+@@ -51,6 +51,10 @@ ChannelState GetChannelImpl() {
+   auto env = base::Environment::Create();
+   return {version_info::nix::GetChannel(*env),
+           version_info::nix::IsExtendedStable(*env)};
++#elif BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_RELEASE_CHANNEL)
++  // Blanc: a release is stable however it was started. An unknown channel gets
++  // unfinished extension APIs and the push service's staging server.
++  return {version_info::Channel::STABLE, /*is_extended_stable=*/false};
+ #else
+   return {version_info::Channel::UNKNOWN, /*is_extended_stable=*/false};
+ #endif
+@@ -76,6 +80,9 @@ std::string GetChannelName(WithExtendedStable with_extended_stable) {
+       }
+       return std::string();
+   }
++#elif BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_RELEASE_CHANNEL)
++  // Blanc: as in Chrome, stable has no name in version text.
++  return std::string();
+ #else   // BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   return GetChannelEnv();
+ #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)

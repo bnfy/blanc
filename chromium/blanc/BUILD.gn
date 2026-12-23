@@ -22,6 +22,16 @@ buildflag_header("buildflags") {
   }
 }
 
+# The version people see for a release (2.0.0), empty in every other build.
+source_set("release_version") {
+  sources = [ "common/release_version.cc", "common/release_version.h" ]
+  _version = ""
+  if (blanc_release_channel) {
+    _version = blanc_release_version
+  }
+  defines = [ "BLANC_RELEASE_VERSION=\"$_version\"" ]
+}
+
 # Desktop's views UI. The Android lane loads this file too (its blocker and sync use
 # :buildflags), and //chrome/browser/ui/views/frame asserts it is never built for Android.
 if (!is_android) {
@@ -177,7 +187,7 @@ if (blanc_mac_packaged && is_mac) {
 # The Windows beta's embedded blocker engine, beside chrome.dll in the version
 # folder, where Chromium's installer packs it (patch 0100); the browser checks
 # its pinned hash as on the Mac (W3).
-if (blanc_beta_channel && is_win) {
+if (blanc_win_packaged && is_win) {
   copy("beta_blocker_engine_win") {
     sources = [ "$blanc_blocker_bundle/engine.js" ]
     outputs = [ "$root_out_dir/blanc_blocker/engine.js" ]

@@ -120,10 +120,10 @@ December 16, 2026, once a Mac night passed with the Liquid Glass fixes
   - The betas keep the Settings command only. On Windows and Linux they
     don't show it, because the import hasn't run on a real install there.
 - **Not built:**
-  - the replacement update channel on Windows and Linux (G4, target
-    December 31). The Mac's code is in since December 18 (patch 0147), not
-    yet compiled or run in an app. The Windows beta installer and updater do carry the
-    Champagne artwork since December 11;
+  - a full stable build on any platform. The update channels' code is in (Mac
+    December 18, patch 0147; Windows and Linux December 21, patch 0151), but no
+    stable build has been compiled in full, installed or updated;
+  - the stable release commands for Windows and Linux (G6);
   - the Electron bridge release (G4, January 9).
 - **Rebrand (G9), in progress on `chromium/next`.**
   - Eight profile themes in Appearance settings (December 11).
@@ -338,7 +338,7 @@ keep Electron Blanc.
 | Step | Owner | Target |
 | --- | --- | --- |
 | Decide the replacement's version number and channel, and confirm it takes Electron's identity (`me.bnfy.bowser`, the Windows publisher, the Linux desktop entry) | Owner | Decided Nov 29 (below) |
-| The replacement update channel on each platform: Sparkle (Mac), the fork's Windows updater, AppImage replacement (Linux), with staged rollout and a withdrawal flag. The Mac's code and feed tool are in (December 18, `docs/superpowers/specs/2026-12-18-mac-stable-update-channel-design.md`); a `BlancRelease` build has to prove them | Claude | Dec 31 |
+| The replacement update channel on each platform: Sparkle (Mac), the fork's Windows updater, and `.deb` and `.rpm` packages from Blanc's own repository (Linux, in place of the AppImage), with staged rollout and a way to withdraw a release. The code is in for all three (Mac December 18, `docs/superpowers/specs/2026-12-18-mac-stable-update-channel-design.md`; Windows and Linux December 21, `docs/superpowers/specs/2026-12-21-windows-linux-stable-update-channels-design.md`). Windows x64, Linux x64 and the Mac built in full on December 21, and each ran unsigned without being installed. **Still to prove:** each platform signed, installed and updated. About shows 2.0.0 since patch 0152 | Claude | Dec 31 |
 | The Electron bridge release: a normal Electron release that installs the fork through `electron-updater` | Claude | Jan 9 |
 | Cutover and rollback rehearsal on each platform, Electron → fork → rollback → fork, showing every identity outcome in §8.1 and Electron's data folder byte-identical before and after | Claude, owner on the Mac and Windows machines | Jan 15 |
 

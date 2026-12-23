@@ -13,19 +13,28 @@ const manual = new URL('../linux/manual-repository.md', import.meta.url);
 export function proofInputs(system, method, repository, version, digest) {
   assert.ok(['ubuntu', 'debian', 'fedora'].includes(system), 'Unexpected proof system');
   assert.ok(['packagekit', 'manual'].includes(method), 'Unexpected install method');
-  assert.ok(['staging', 'production'].includes(repository), 'Unexpected repository');
+  const target = /^(stable-)?(staging|production)$/.exec(repository);
+  assert.ok(target, 'Unexpected repository');
   assert.match(version, /^(0|[1-9]\d*)(?:\.(0|[1-9]\d*)){2}$/);
   assert.match(digest, /^[a-f0-9]{64}$/);
   return {system, method, repository, version, digest,
-    origin: repository === 'production' ? 'https://pkg.blanc.day' : 'https://pkg-staging.blanc.day',
+    browser: target[1] ? 'blanc' : 'blanc-beta',
+    host: target[2] === 'production' ? 'https://pkg.blanc.day' : 'https://pkg-staging.blanc.day',
+    path: target[1] ? '/stable' : '',
     report: 'player-proof-' + system + '-' + method + '.json'};
 }
 
-function setup(heading, origin) {
+// Stable Blanc's manual setup is the beta's with its own name and address.
+export function setupScript(heading, {browser, host, path: prefix}) {
   const section = fs.readFileSync(manual, 'utf8').split('\n## ' + heading + '\n')[1]?.split('\n## ')[0];
   const script = section?.match(/^```sh\n([\s\S]*?)\n```$/m)?.[1];
   assert.ok(script, 'Missing manual commands for ' + heading);
-  execFileSync('bash', ['-euo', 'pipefail'], {input: script.replaceAll('https://pkg.blanc.day', origin), stdio: ['pipe', 'inherit', 'inherit']});
+  return script.replaceAll('https://pkg.blanc.day', host + prefix).replaceAll('blanc-beta', browser)
+    .replaceAll('Blanc Beta', browser === 'blanc' ? 'Blanc' : 'Blanc Beta');
+}
+
+function setup(heading, spec) {
+  execFileSync('bash', ['-euo', 'pipefail'], {input: setupScript(heading, spec), stdio: ['pipe', 'inherit', 'inherit']});
 }
 
 function sources(rpm) {
@@ -39,7 +48,8 @@ function sources(rpm) {
 }
 
 async function prove(spec) {
-  const {system, method, origin, digest, version} = spec;
+  const {system, method, browser, host, digest, version} = spec;
+  const origin = host + spec.path;
   assert.equal(process.platform, 'linux');
   assert.equal(process.arch, 'x64');
   assert.notEqual(process.getuid(), 0);
@@ -53,18 +63,18 @@ async function prove(spec) {
   const before = pointer();
   assert.equal(before.digest, digest);
   assert.deepEqual(sources(rpm), []);
-  for (const name of ['blanc-beta', 'blanc-player']) assert.ok(!fs.existsSync('/usr/bin/' + name));
-  setup('Download and verify the key', origin);
-  setup(rpm ? 'Fedora' : 'Debian and Ubuntu', origin);
+  for (const name of ['blanc', 'blanc-beta', 'blanc-player']) assert.ok(!fs.existsSync('/usr/bin/' + name));
+  setup('Download and verify the key', spec);
+  setup(rpm ? 'Fedora' : 'Debian and Ubuntu', spec);
   const install = name => rpm ? sudo('dnf', '-y', 'install', name) : sudo('apt-get', '-y', 'install', name);
   if (method === 'packagekit') {
-    install('blanc-beta');
-    assert.ok(fs.existsSync('/usr/bin/blanc-beta'));
-    // Beta can replace the manual entry with its managed production source.
+    install(browser);
+    assert.ok(fs.existsSync('/usr/bin/' + browser));
+    // The browser can replace the manual entry with its managed production source.
     // Keep the installed key and signature policy, pointing only its host at staging.
     const entries = sources(rpm);
     assert.equal(entries.length, 1);
-    if (spec.repository === 'staging') {
+    if (host !== 'https://pkg.blanc.day') {
       sudo('sed', '-i', 's|https://pkg\\.blanc\\.day/|https://pkg-staging.blanc.day/|g', entries[0].file);
     }
     assert.ok(sources(rpm)[0].line.includes(origin + '/'));
@@ -73,7 +83,7 @@ async function prove(spec) {
     run('pkcon', '-y', 'install', 'blanc-player');
   } else {
     install('blanc-player');
-    assert.ok(!fs.existsSync('/usr/bin/blanc-beta'));
+    assert.ok(!fs.existsSync('/usr/bin/' + browser));
   }
   const installed = rpm ? run('rpm', '-q', '--qf', '%{VERSION}.%{ARCH}', 'blanc-player')
     : run('dpkg-query', '-W', '-f=${Version}.${Architecture}', 'blanc-player');

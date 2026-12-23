@@ -154,6 +154,41 @@ on the registered Mac. If production changes before publication, stop and
 prepare again against the current signed inventory with a fresh claim.
 Never replace the saved predecessor or reuse a claimed generation.
 
+Player goes into each browser's repository separately: `player-repository.command VERSION`
+publishes to Blanc Beta's, and `player-repository.command --stable VERSION` to stable
+Blanc's, with its own claimed number and its own records.
+
+
+## The stable browser
+
+Stable Blanc (`blanc`) has its own repository under `stable/` on the same two
+hosts and in the same buckets: `https://pkg.blanc.day/stable/deb` and
+`https://pkg.blanc.day/stable/rpm/stable/$basearch/mirrorlist`. It has its own
+pointer, lock, generations and pruning. Nothing is published there yet.
+
+- `channels.mjs` holds the prefix. The uploader works out the channel from the
+  signed packages and refuses a tree with both browsers, so there is no flag to
+  get wrong.
+- Approve it with `repository-approve.command --rollout=PERCENT …`. Below 100,
+  apt's index gets `Phased-Update-Percentage`, and Fedora stays on the last
+  fully released generation (`rpmGeneration` in `stable/current.json`), which
+  pruning keeps.
+- To change the rollout, approve the same packages again with another
+  percentage and publish the tree under the next generation number.
+- To withdraw a release, publish the last good packages under the next
+  generation number at 100, then a higher build as soon as there is one.
+- Blanc Player is carried the same way as in the beta's repository, with records
+  under `~/Projects/Blanc/records/linux-stable-release/` and
+  `player-linux-stable-release/`. A rollout never applies to Player. Fedora
+  follows a whole generation, so while a browser rollout is running a new Player
+  couldn't reach it; the Player command refuses to start until the rollout is
+  at 100.
+- Installed without either browser, Player adds this repository, so publish
+  stable Blanc here before Player's first Linux release
+  (`docs/blanc-player-release.md`).
+
+Why it is apart, and what is still missing:
+`docs/superpowers/specs/2026-12-21-windows-linux-stable-update-channels-design.md`.
 
 ## AppStream (DEP-11) metadata
 

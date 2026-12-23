@@ -64,9 +64,13 @@ from `stable-channel.mjs` (a 25% rollout reached 25.1% of 2,000 simulated Macs;
 paused, withdrawn, replacement and rollback feeds each did what the table says);
 patch reconstruction for both lanes; the fork unit suite.
 
-Not proven: no Blanc was compiled or run. Still needed are a `BlancRelease`
-build, a look at the restart prompt and the About row, a real 2000 → 2001
-update, and the rollback to a signed Electron Blanc (the G4 rehearsal).
+Built and run on December 21, 2026: a full `BlancRelease` build, unsigned. It
+first stopped on two errors in `beta_updater.mm` that the stand-in headers had
+hidden. The identity, version, feed address and About page are right
+(`chromium/STATUS.md`).
+
+Not proven: the restart prompt and the update row, a real 2000 → 2001 update, and
+the rollback to a signed Electron Blanc (the G4 rehearsal).
 
 Not built: `BlancReleaseVersion()` is still empty outside tests, so telemetry
 and What's New stay off until the privacy gate (G6); and signing, notarizing and

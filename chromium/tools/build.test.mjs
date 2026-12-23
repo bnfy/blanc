@@ -169,7 +169,7 @@ test('android lane refuses a competing build', () => {
 // x86-64 Linux server (owner decision D4, 2026-11-17).
 test('desktop lane accepts the Windows output: the browser, and Chromium\'s installer with it', () => {
   // W3 adds the Windows beta beside the preview.
-  assert.deepEqual(WINDOWS_OUTPUTS, ['BlancWinPrototype', 'BlancWinBeta']);
+  assert.deepEqual(WINDOWS_OUTPUTS, ['BlancWinPrototype', 'BlancWinBeta', 'BlancWinRelease']);
   assert.equal(outputName(['--out=BlancWinPrototype']), 'BlancWinPrototype');
   assert.deepEqual(buildLane(['--out=BlancWinPrototype']),
     { lane: 'desktop', out: 'BlancWinPrototype', target: 'chrome', extraTargets: ['mini_installer'] });
@@ -177,11 +177,12 @@ test('desktop lane accepts the Windows output: the browser, and Chromium\'s inst
   // Chromium's tag tool, which tags the signed setup as the online installer, and
   // the test setup (UpdaterSetup_test.exe, which reads overrides.json) for the
   // release's staging gate (E1).
-  assert.deepEqual(buildLane(['--out=BlancWinBeta']), { lane: 'desktop', out: 'BlancWinBeta', target: 'chrome',
-    extraTargets: ['mini_installer', 'chrome/updater/win/installer:installer', 'chrome/updater/tools:tag',
-      'chrome/updater/win/installer:installer_test'] });
+  for (const out of ['BlancWinBeta', 'BlancWinRelease'])
+    assert.deepEqual(buildLane(['--out=' + out]), { lane: 'desktop', out, target: 'chrome',
+      extraTargets: ['mini_installer', 'chrome/updater/win/installer:installer', 'chrome/updater/tools:tag',
+        'chrome/updater/win/installer:installer_test'] });
   for (const options of [['--lane=android', '--out=BlancWinPrototype'], ['--out=BlancWinPrototype', '--sdk-root=/tmp'],
-    ['--out=BlancWinRelease'], ['--out=blancwinprototype']])
+    ['--out=BlancWinStable'], ['--out=blancwinprototype']])
     assert.throws(() => buildLane(options), undefined, options.join(' '));
 });
 test('each desktop output builds only on its own kind of machine', () => {
@@ -212,14 +213,15 @@ test('the Windows build needs its case-insensitive toolchain mount', () => {
 
 const linuxPreviews = ['BlancLinuxPrototype', 'BlancLinuxArm64Prototype'];
 const linuxBetas = ['BlancLinuxBeta', 'BlancLinuxArm64Beta'];
+const linuxReleases = ['BlancLinuxRelease', 'BlancLinuxArm64Release'];
 test('each Linux output builds chrome, chrome_sandbox and its channel’s package group', () => {
-  assert.deepEqual([...LINUX_OUTPUTS].sort(), [...linuxPreviews, ...linuxBetas].sort());
-  for (const out of [...linuxPreviews, ...linuxBetas]) {
+  assert.deepEqual([...LINUX_OUTPUTS].sort(), [...linuxPreviews, ...linuxBetas, ...linuxReleases].sort());
+  for (const out of [...linuxPreviews, ...linuxBetas, ...linuxReleases]) {
     const options = ['--out=' + out];
     assert.equal(outputName(options), out);
-    const channel = linuxBetas.includes(out) ? 'beta' : 'prototype';
+    const channel = linuxBetas.includes(out) ? 'beta' : linuxReleases.includes(out) ? 'stable' : 'prototype';
     assert.deepEqual(buildLane(options, true), { lane: 'desktop', out, target: 'chrome', extraTargets: ['chrome_sandbox', 'chrome/installer/linux:' + channel] });
-    if (channel === 'beta') assert.deepEqual(buildLane(options, false), buildLane(options, true));
+    if (channel !== 'prototype') assert.deepEqual(buildLane(options, false), buildLane(options, true));
     assert.throws(() => buildLane([...options, '--sdk-root=/tmp']), /macOS option/);
     assert.throws(() => buildLane([...options, '--lane=android']));
   }

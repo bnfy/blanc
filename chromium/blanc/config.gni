@@ -5,9 +5,10 @@ declare_args() {
   blanc_android_version_name = ""
   blanc_beta_version = "2.0.0-beta.1"
   blanc_beta_build = 1
-  # Blanc for macOS (the release channel): its version, and a build number above
-  # every Electron Blanc's (1.56.1 is 1561), because Sparkle and macOS both
-  # refuse a lower one.
+  # Blanc itself (the release channel): its version, and a build number. On the
+  # Mac that number is above every Electron Blanc's (1.56.1 is 1561), because
+  # Sparkle and macOS both refuse a lower one. On Windows and Linux it is the
+  # last part of the version, claimed from the same count as the betas'.
   blanc_release_version = ""
   blanc_release_build = 0
   # Explicit local-only updater/Sync qualification; never a distributable build.
@@ -23,8 +24,6 @@ declare_args() {
   blanc_blocker_bundle = ""
 }
 assert(blanc_channel == "preview" || blanc_channel == "release" || blanc_channel == "beta")
-assert(target_os != "linux" || blanc_channel != "release",
-       "Linux release builds require a dedicated package, profile and keyring identity")
 assert(blanc_android_version_name == "" || target_os == "android",
        "A Blanc Android version is only valid for Android builds")
 assert(target_os != "android" || blanc_channel != "release" ||
@@ -44,15 +43,39 @@ if (blanc_mac_packaged && !blanc_beta_channel) {
          "Mac release builds need a version and a build from 2000 to 99999")
   assert(blanc_blocker_bundle != "", "Mac release builds embed the blocker bundle")
 }
+
+# Windows and Linux builds that ship as a finished app: their own names, the
+# embedded blocker engine and updates from Blanc's own servers.
+blanc_win_packaged =
+    target_os == "win" && (blanc_beta_channel || blanc_channel == "release")
+blanc_linux_packaged =
+    target_os == "linux" && (blanc_beta_channel || blanc_channel == "release")
+if ((blanc_win_packaged || blanc_linux_packaged) && !blanc_beta_channel) {
+  assert(target_cpu == "x64" || (blanc_linux_packaged && target_cpu == "arm64"),
+         "Blanc supports Windows x64 and Linux x64/arm64")
+  assert(blanc_release_version != "" && blanc_release_build > 0 &&
+             blanc_release_build <= 9999,
+         "Windows and Linux release builds need a version and a build from 1 to 9999")
+  assert(blanc_blocker_bundle != "",
+         "Windows and Linux release builds embed the blocker bundle")
+}
 if (is_linux) {
   if (blanc_beta_channel) {
     blanc_linux_package = "blanc-beta"
     blanc_linux_menu_name = "Blanc Beta"
+  } else if (blanc_linux_packaged) {
+    blanc_linux_package = "blanc"
+    blanc_linux_menu_name = "Blanc"
   } else {
     blanc_linux_package = "blanc-prototype"
     blanc_linux_menu_name = "Blanc Prototype"
   }
   blanc_linux_keyring_label = blanc_linux_menu_name
+  if (blanc_linux_package == "blanc") {
+    # As on the Mac: "Blanc Safe Storage" is Electron Blanc's
+    # (blanc/common/linux_identity.h has the folder).
+    blanc_linux_keyring_label = "Blanc Browser"
+  }
 }
 assert(!blanc_beta_local_qualification || (blanc_mac_packaged && target_cpu == "arm64"))
 if (blanc_beta_channel) {
@@ -66,11 +89,13 @@ if (blanc_beta_channel) {
     assert(target_cpu == "arm64", "Owner-approved beta 1 Intel waiver")
   }
 }
-# Patch 0103 stamps Windows and Linux beta versions with the build number.
+# Patch 0103 stamps Windows and Linux versions with the build number.
 # The blanc_win_version_patch name predates Linux.
 blanc_win_version_patch = ""
 if (blanc_channel == "beta" && (target_os == "win" || target_os == "linux")) {
   blanc_win_version_patch = "$blanc_beta_build"
+} else if (blanc_win_packaged || blanc_linux_packaged) {
+  blanc_win_version_patch = "$blanc_release_build"
 }
 blanc_enable_test_hooks = blanc_channel == "preview" && !is_official_build
 # Serving Island assets from a disk folder is a preview development override.
@@ -96,15 +121,22 @@ if (is_linux && target_os == "linux") {
     blanc_linux_channel = "prototype"
     if (blanc_beta_channel) {
       blanc_linux_channel = "beta"
+    } else if (blanc_linux_packaged) {
+      blanc_linux_channel = "stable"
     }
   }
   declare_args() {
     blanc_linux_repository = "https://pkg-staging.blanc.day"
     if (blanc_linux_channel == "beta") {
       blanc_linux_repository = "https://pkg.blanc.day"
+    } else if (blanc_linux_channel == "stable") {
+      # Its own repository: apt refuses two sources for one repository that
+      # name different key files, and each package installs its own.
+      blanc_linux_repository = "https://pkg.blanc.day/stable"
     }
   }
   assert((blanc_linux_channel == "prototype" && blanc_channel == "preview") ||
-         (blanc_linux_channel == "beta" && blanc_beta_channel),
+         (blanc_linux_channel == "beta" && blanc_beta_channel) ||
+         (blanc_linux_channel == "stable" && blanc_channel == "release"),
          "Linux package and browser channels must match")
 }

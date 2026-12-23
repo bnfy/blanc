@@ -15,11 +15,11 @@ const patch = 'patches/0113-blanc-linux-identity.patch';
 function table() {
   const rows = read('linux/identity.md').split('\n').filter(line => line.startsWith('|'));
   const columns = line => line.slice(1, -1).split('|').map(cell => cell.trim().replaceAll('`', ''));
-  assert.deepEqual(columns(rows[0]), ['Name', 'Preview', 'Beta', 'Written by']);
+  assert.deepEqual(columns(rows[0]), ['Name', 'Preview', 'Beta', 'Stable', 'Written by']);
   return new Map(rows.slice(2).map(row => {
-    const [name, preview, beta, writer] = columns(row);
+    const [name, preview, beta, stable, writer] = columns(row);
     assert.ok(writer, name);
-    return [name, [preview, beta]];
+    return [name, [preview, beta, stable]];
   }));
 }
 
@@ -48,9 +48,33 @@ test('Linux identity table and GN agree for preview and beta', async () => {
   }
 });
 
-test('GN rejects the release channel for Linux targets, including cross-builds', () => {
-  assert.match(read('blanc/config.gni'), /^assert\(target_os != "linux" \|\| blanc_channel != "release",/m,
-    'reject Linux release targets independently of the current toolchain');
+test('stable Linux is plainly Blanc, except where Electron Blanc already keeps data', async () => {
+  const rows = table();
+  const stable = name => rows.get(name)[2];
+  for (const [name, value] of Object.entries({
+    Package: 'blanc', 'Install folder': '/opt/bnfy/blanc', Launcher: '/usr/bin/blanc', 'Desktop file': 'blanc.desktop',
+    'X11 WM_CLASS': 'blanc', 'Wayland app id': 'blanc', 'Menu name': 'Blanc', 'Keyring application': 'blanc',
+    'Data folder': '~/.config/blanc-browser', 'Key name': 'Blanc Browser Safe Storage', 'KWallet folder': 'Blanc Browser Keys',
+  })) assert.equal(stable(name), value, name);
+  const {FORBIDDEN} = await import('../linux/identity.mjs');
+  for (const name of ['Data folder', 'Key name', 'KWallet folder']) {
+    assert.ok(!FORBIDDEN.includes(stable(name)), name);
+    assert.notEqual(stable(name), rows.get(name)[1], name + ' is not the beta\u2019s');
+  }
+  assert.ok(![ '~/.config/Blanc', 'Blanc Safe Storage', 'Blanc Keys' ].some(value => [...rows.values()].some(row => row[2] === value)));
+  const config = read('blanc/config.gni');
+  assert.match(config, /\} else if \(blanc_linux_packaged\) \{\n\s*blanc_linux_package = "blanc"\n\s*blanc_linux_menu_name = "Blanc"\n/);
+  assert.match(config, /blanc_linux_keyring_label = "Blanc Browser"/);
+  assert.match(read('blanc/common/linux_identity.h'), /#define BLANC_LINUX_DATA_NAME "blanc-browser"/);
+  const patch = read('patches/0151-blanc-windows-linux-stable.patch');
+  assert.match(patch, /^\+.*Append\(BLANC_LINUX_DATA_NAME\);$/m);
+});
+
+test('the stable Linux build is refused without its own version, build and blocker', () => {
+  const config = read('blanc/config.gni');
+  assert.match(config, /blanc_linux_packaged =\s*target_os == "linux" && \(blanc_beta_channel \|\| blanc_channel == "release"\)/);
+  assert.match(config, /assert\(blanc_release_version != "" && blanc_release_build > 0 &&\s*blanc_release_build <= 9999/);
+  assert.match(config, /assert\(blanc_blocker_bundle != "",\s*"Windows and Linux release builds embed the blocker bundle"\)/);
 });
 
 // Evaluate guard nesting in the complete postimage, including guards above a hunk.

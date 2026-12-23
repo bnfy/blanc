@@ -80,10 +80,11 @@ export function maximumActions(options) {
 // Windows is a second build of the desktop lane, cross-compiled on the
 // x86-64 Linux server (chromium/windows/). It shares the lane's patches and
 // source with the Mac; only the output and the machine differ.
-export const WINDOWS_OUTPUTS = ['BlancWinPrototype', 'BlancWinBeta'];
+export const WINDOWS_OUTPUTS = ['BlancWinPrototype', 'BlancWinBeta', 'BlancWinRelease'];
 export const LINUX_OUTPUT_ARCH = Object.freeze({
   BlancLinuxPrototype: 'x64', BlancLinuxArm64Prototype: 'arm64',
   BlancLinuxBeta: 'x64', BlancLinuxArm64Beta: 'arm64',
+  BlancLinuxRelease: 'x64', BlancLinuxArm64Release: 'arm64',
 });
 export const LINUX_OUTPUTS = Object.keys(LINUX_OUTPUT_ARCH);
 const MAC_OUTPUTS = ['BlancPrototype', 'BlancRelease', 'BlancBeta'];
@@ -116,9 +117,9 @@ export function buildLane(options, hasLinuxKey) {
     if (!MAC_OUTPUTS.includes(out) && options.some(option => option.startsWith('--sdk-root=')))
       throw new Error(`--sdk-root is a macOS option; the ${linux ? 'Linux' : 'Windows'} output has none.`);
     if (linux) {
-      const channel = out.endsWith('Beta') ? 'beta' : 'prototype';
+      const channel = out.endsWith('Beta') ? 'beta' : out.endsWith('Release') ? 'stable' : 'prototype';
       const extraTargets = ['chrome_sandbox'];
-      if (channel === 'beta' || packagesRequested || (hasLinuxKey ?? fs.existsSync(linuxRepositoryKey)))
+      if (channel !== 'prototype' || packagesRequested || (hasLinuxKey ?? fs.existsSync(linuxRepositoryKey)))
         extraTargets.push(`chrome/installer/linux:${channel}`);
       return { lane, out, target: 'chrome', extraTargets };
     }
@@ -129,7 +130,7 @@ export function buildLane(options, hasLinuxKey) {
     // the signed setup as the online installer, and the test setup
     // UpdaterSetup_test.exe, which reads overrides.json, for the release's
     // staging gate (W3 Task E1).
-    if (out === 'BlancWinBeta')
+    if (out === 'BlancWinBeta' || out === 'BlancWinRelease')
       return { lane, out, target: 'chrome', extraTargets: ['mini_installer', 'chrome/updater/win/installer:installer', 'chrome/updater/tools:tag',
         'chrome/updater/win/installer:installer_test'] };
     return WINDOWS_OUTPUTS.includes(out) ? { lane, out, target: 'chrome', extraTargets: ['mini_installer'] } : { lane, out, target: 'chrome' };

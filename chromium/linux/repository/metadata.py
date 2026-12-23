@@ -16,14 +16,16 @@ import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 VERSION = r'(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){3}'
-DEB = re.compile(rf'blanc-beta_({VERSION})-1_(amd64|arm64)\.deb')
-RPM = re.compile(rf'blanc-beta-({VERSION})-1\.(x86_64|aarch64)\.rpm')
 HASH = re.compile(r'[0-9a-f]{64}')
 APT = Path('deb/dists/stable')
 POOL = Path('deb/pool/main/b')
 PLAYER_VERSION = r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}'
+PLAYER = 'blanc-player'
+# The beta's repository and the stable browser's (channels.mjs) are never mixed.
+BROWSERS = ('blanc-beta', 'blanc')
 PACKAGES = {
-    'blanc-beta': (DEB, RPM),
+    **{name: (re.compile(rf'{name}_({VERSION})-1_(amd64|arm64)\.deb'),
+              re.compile(rf'{name}-({VERSION})-1\.(x86_64|aarch64)\.rpm')) for name in BROWSERS},
     'blanc-player': (re.compile(rf'blanc-player_({PLAYER_VERSION})_(amd64)\.deb'),
                      re.compile(rf'blanc-player-({PLAYER_VERSION})\.(x86_64)\.rpm')),
 }
@@ -122,16 +124,20 @@ def dep11(appdata, package='blanc-beta', *, header=True):
     root = ET.fromstring(appdata)
     require(root.tag == 'component' and root.get('type') in ('desktop', 'desktop-application'), 'not a desktop component')
 
-    def one(tag):
-        found = [e for e in root.findall(tag) if '{http://www.w3.org/XML/1998/namespace}lang' not in e.attrib]
+    def one(tag, parent=root):
+        found = [e for e in parent.findall(tag) if '{http://www.w3.org/XML/1998/namespace}lang' not in e.attrib]
         require(len(found) == 1 and (found[0].text or '').strip(), f'AppStream file needs one {tag}')
         return found[0].text
     require(' '.join(one('id').split()) == component, 'unexpected AppStream component id')
+    # AppStream 1.0 moved the developer's name into a developer element.
+    developers = root.findall('developer')
+    require(len(developers) <= 1, 'AppStream file names two developers')
+    developer = one('name', developers[0]) if developers else one('developer_name')
     description = root.findall('description')
     require(len(description) == 1 and len(description[0]) > 0, 'AppStream file needs a description')
     urls = {}
     for url in root.findall('url'):
-        require(url.get('type') in ('homepage', 'bugtracker', 'help') and url.get('type') not in urls,
+        require(url.get('type') in ('homepage', 'bugtracker', 'help', 'vcs-browser') and url.get('type') not in urls,
                 'unexpected AppStream url')
         require(re.fullmatch(r'https://[^\s"]+', (url.text or '').strip()), 'AppStream urls must be https')
         urls[url.get('type')] = url.text.strip()
@@ -139,7 +145,7 @@ def dep11(appdata, package='blanc-beta', *, header=True):
              'Type: desktop-application', f'ID: {component}', f'Package: {package}',
              'Name:', '  C: ' + _quote(one('name')), 'Summary:', '  C: ' + _quote(one('summary')),
              'Description:', '  C: ' + json.dumps(''.join(_markup(e) for e in description[0])),
-             'DeveloperName:', '  C: ' + _quote(one('developer_name')),
+             'DeveloperName:', '  C: ' + _quote(developer),
              'ProjectLicense: ' + _quote(one('project_license'))]
     if urls:
         lines += ['Url:', *(f'  {kind}: {json.dumps(urls[kind])}' for kind in sorted(urls))]
@@ -147,8 +153,8 @@ def dep11(appdata, package='blanc-beta', *, header=True):
     return (DEP11_HEADER if header else b'') + '\n'.join(lines).encode()
 
 
-def catalog(beta, player=None):
-    data = dep11(deb_appdata(beta))
+def catalog(browser, player=None, package='blanc-beta'):
+    data = dep11(deb_appdata(browser, package), package)
     if player:
         data += dep11(deb_appdata(player, 'blanc-player'), 'blanc-player', header=False)
     return data
@@ -204,18 +210,25 @@ def for_arch(rows, arch):
     return {identity(name)[0]: name for name in rows if identity(name)[2] == arch}
 
 
+def browser_of(names):
+    found = {identity(name)[0] for name in names} - {PLAYER}
+    require(len(found) == 1, 'expected the packages of one browser')
+    return found.pop()
+
+
 def validate_matrix(names):
+    package = browser_of(names)
     versions = set()
     for name in names:
-        match = DEB.fullmatch(name) or RPM.fullmatch(name)
-        require(match, f'unexpected package name: {name}')
-        versions.add(match[1])
+        found, version, _ = identity(name)
+        require(found == package, f'unexpected package name: {name}')
+        versions.add(version)
     require(len(versions) == 2, 'expected a proof build and a release build')
     for version in versions:
         for arch in ['amd64', 'arm64']:
-            require(f'blanc-beta_{version}-1_{arch}.deb' in names, f'missing {version} {arch} deb')
+            require(f'{package}_{version}-1_{arch}.deb' in names, f'missing {version} {arch} deb')
         for arch in ['x86_64', 'aarch64']:
-            require(f'blanc-beta-{version}-1.{arch}.rpm' in names, f'missing {version} {arch} rpm')
+            require(f'{package}-{version}-1.{arch}.rpm' in names, f'missing {version} {arch} rpm')
     proof, release = sorted(versions, key=lambda v: tuple(map(int, v.split('.'))))
     old_prefix, old_build = proof.rsplit('.', 1)
     prefix, build = release.rsplit('.', 1)
@@ -237,6 +250,20 @@ def inventory(root, exclude=()):
     return files
 
 
+def valid_rollout(package, rollout):
+    if package == 'blanc':
+        require(type(rollout) is int and 0 <= rollout <= 100, 'a stable approval needs a rollout from 0 to 100')
+    else:
+        require(rollout is None, 'only the stable browser has a rollout')
+    return rollout
+
+
+def approved_rollout(directory):
+    """How much of the stable release apt may offer now, in percent. None for a beta."""
+    doc = json.loads((directory / 'approved-packages.json').read_bytes())
+    return valid_rollout(browser_of(row['file'] for row in doc['packages']), doc.get('rollout'))
+
+
 def approved(directory):
     doc = json.loads((directory / 'approved-packages.json').read_bytes())
     require(type(doc['schema']) is int and doc['schema'] in (1, 2) and ('player' in doc) == (doc['schema'] == 2),
@@ -244,6 +271,7 @@ def approved(directory):
     rows = {row['file']: row for row in doc['packages']}
     require(len(rows) == len(doc['packages']), 'duplicate package approval')
     require(validate_matrix(rows) == doc['releaseVersion'], 'release must be the newer approved version')
+    valid_rollout(browser_of(rows), doc.get('rollout'))
     if doc['schema'] == 2:
         player = doc['player']
         require(validate_player(player['packages']) == player['version'], 'wrong Player version')
@@ -257,20 +285,23 @@ def approved(directory):
 def package_files(directory):
     files = sorted(p for p in directory.iterdir() if p.suffix in ('.deb', '.rpm'))
     require(all(p.is_file() and not p.is_symlink() for p in files), 'expected regular package files')
-    validate_matrix({p.name for p in files if identity(p.name)[0] == 'blanc-beta'})
-    player = [p.name for p in files if identity(p.name)[0] == 'blanc-player']
+    validate_matrix({p.name for p in files if identity(p.name)[0] != PLAYER})
+    player = [p.name for p in files if identity(p.name)[0] == PLAYER]
     if player:
         validate_player(player)
     return files
 
 
-def write_approval(directory):
+def write_approval(directory, rollout=None):
     files = package_files(directory)
-    beta, player = [], []
+    browser, player = [], []
     for file in files:
-        rows = beta if identity(file.name)[0] == 'blanc-beta' else player
+        rows = player if identity(file.name)[0] == PLAYER else browser
         rows.append({**package_record(file), 'size': file.stat().st_size})
-    doc = {'schema': 1, 'releaseVersion': validate_matrix({p['file'] for p in beta}), 'packages': beta}
+    names = {p['file'] for p in browser}
+    doc = {'schema': 1, 'releaseVersion': validate_matrix(names), 'packages': browser}
+    if valid_rollout(browser_of(names), rollout) is not None:
+        doc['rollout'] = rollout
     if player:
         doc.update(schema=2, player={'version': validate_player(player), 'packages': player})
     write_json(directory / 'approved-packages.json', doc)
@@ -397,8 +428,19 @@ def control(text):
     return fields
 
 
+PHASED = 'Phased-Update-Percentage'
+
+
+def phase(paragraph, rollout):
+    """apt decides on each machine, so a partial rollout is one more field in the index."""
+    if rollout is None or rollout == 100 or control(paragraph)['package'] == PLAYER:
+        return paragraph
+    return paragraph.rstrip('\n') + f'\n{PHASED}: {rollout}'
+
+
 def build(directory, tree, key, approval_directory):
     version, rows = approved(approval_directory)
+    rollout = approved_rollout(approval_directory)
     files = package_files(directory)
     require(set(rows) == {p.name for p in files}, 'inputs differ from the approval')
     selected = selected_packages(version, rows)
@@ -421,14 +463,14 @@ def build(directory, tree, key, approval_directory):
         entries = [p for p in paragraphs if control(p)['architecture'] == arch]
         debs = for_arch(selected, arch)
         require(sorted(control(p)['package'] for p in entries) == sorted(debs), f'unexpected deb set for {arch}')
-        data = ('\n\n'.join(entries) + '\n\n').encode()
+        data = ('\n\n'.join(phase(p, rollout) for p in entries) + '\n\n').encode()
         (dest / 'Packages').write_bytes(data)
         (dest / 'Packages.gz').write_bytes(gzip.compress(data, mtime=0))
         dep11_dir = tree / APT / 'main' / 'dep11'
         dep11_dir.mkdir(exist_ok=True)
         paths = [tree / package_path(debs[p]) for p in sorted(debs)]
         # apt treats an index as present only when Release lists its plain name, as with Packages.
-        components = catalog(*paths)
+        components = catalog(*paths, package=browser_of(rows))
         (dep11_dir / f'Components-{arch}.yml').write_bytes(components)
         (dep11_dir / f'Components-{arch}.yml.gz').write_bytes(gzip.compress(components, mtime=0))
     release = subprocess.check_output([*apt, 'release', '.'], cwd=tree / APT)
@@ -491,7 +533,7 @@ def check_rpm_format(element, header):
                                       if name.startswith('/etc/') or 'bin/' in name or name == '/usr/lib/sendmail'])
 
 
-def check_debs(tree, plain, arch, selected):
+def check_debs(tree, plain, arch, selected, rollout=None):
     remaining = for_arch(selected, arch)
     for paragraph in plain.strip('\n').split('\n\n'):
         fields = control(paragraph)
@@ -499,7 +541,10 @@ def check_debs(tree, plain, arch, selected):
         require(package in remaining, 'unapproved or duplicate apt package')
         name = remaining.pop(package)
         deb = package_path(name)
-        version = identity(name)[1] + ('-1' if package == 'blanc-beta' else '')
+        phased = fields.pop(PHASED.lower(), None)
+        partial = package != PLAYER and rollout is not None and rollout < 100
+        require(phased == (str(rollout) if partial else None), 'apt rollout differs from the approval')
+        version = identity(name)[1] + ('' if package == PLAYER else '-1')
         require(fields['filename'] == str(deb.relative_to('deb')) and fields['architecture'] == arch
                 and fields['version'] == version, 'unapproved apt index entry')
         require(not {'md5sum', 'sha1', 'sha512'} & fields.keys(), 'unexpected apt package checksum algorithm')
@@ -547,9 +592,9 @@ def check_primary_entry(entry, base, rows):
     return location, header
 
 
-def check_dep11(tree, deb, arch, player=None):
+def check_dep11(tree, deb, arch, player=None, package='blanc-beta'):
     """Rebuild one architecture's DEP-11 catalog from the approved package and require the runner's bytes."""
-    expected = catalog(deb, player)
+    expected = catalog(deb, player, package)
     sums, paths = [], set()
     for name in (f'Components-{arch}.yml', f'Components-{arch}.yml.gz'):
         index = APT / 'main' / 'dep11' / name
@@ -564,6 +609,7 @@ def check_dep11(tree, deb, arch, player=None):
 
 def check_indices(directory, tree, key, db, package_directory):
     version, rows = approved(directory)
+    rollout, browser = approved_rollout(directory), browser_of(rows)
     selected = selected_packages(version, rows)
     # Inventory the private snapshot first. This rejects symlinks before writing any local inputs.
     files = inventory(tree, ['tree.json'])
@@ -593,7 +639,7 @@ def check_indices(directory, tree, key, db, package_directory):
         dest = APT / 'main' / ('binary-' + arch)
         plain = read_index(tree / dest / 'Packages')
         require(read_index(tree / dest / 'Packages.gz') == plain, 'Packages.gz differs')
-        check_debs(tree, plain.decode(), arch, selected)
+        check_debs(tree, plain.decode(), arch, selected, rollout)
         for filename in ['Packages', 'Packages.gz']:
             local = dest / filename
             digest = sha(tree / local)
@@ -602,7 +648,7 @@ def check_indices(directory, tree, key, db, package_directory):
             expected.update([str(local), str(copy)])
             sums.append([digest, str((tree / local).stat().st_size), str(local.relative_to(APT))])
         debs = {pkg: tree / package_path(name) for pkg, name in for_arch(selected, arch).items()}
-        dep11_sums, dep11_paths = check_dep11(tree, debs['blanc-beta'], arch, debs.get('blanc-player'))
+        dep11_sums, dep11_paths = check_dep11(tree, debs[browser], arch, debs.get(PLAYER), browser)
         sums += dep11_sums
         expected.update(dep11_paths)
     require(sorted(sums) == sorted(line.split() for line in release['sha256'].splitlines() if line.strip()),
@@ -679,10 +725,12 @@ if __name__ == '__main__':
             shutil.copyfile(package, paths[1] / package.name)
         actual = [f'{sha(p)}  {p.name}' for p in package_files(paths[1])]
         require(sorted(expected.splitlines()) == sorted(actual), 'private package SHA-256 differs from build-check')
+    elif command == 'approve':
+        write_approval(paths[0], int(args[1]) if len(args) > 1 else None)
     elif command == 'names':
         for name in approved(paths[0])[1]:
             print(name)
     else:
-        {'approve': write_approval, 'unpack-beta': unpack_beta, 'approve-candidate': approve_candidate, 'build': build, 'check': check_indices,
+        {'unpack-beta': unpack_beta, 'approve-candidate': approve_candidate, 'build': build, 'check': check_indices,
          'verify-rpm': verify_rpm, 'seal': seal, 'finish': finish_directory}[command](*paths)
 

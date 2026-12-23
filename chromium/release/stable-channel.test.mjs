@@ -118,6 +118,9 @@ test('the app reads one feed and updates by itself, as Electron Blanc does', () 
  else: raise AssertionError(arch)`, key);
   const updater = read('blanc/browser/mac/beta_updater.mm');
   for (const address of [info[0].SUFeedURL, info[1].SUFeedURL]) assert.ok(updater.includes(`@"${address}"`), address);
+  // Release-only code: no beta compiles it. The first full Mac release build
+  // stopped on these two (2026-12-21); stand-in headers had let them through.
+  assert.doesNotMatch(updater, /strtoull|GetConfiguredLocale/);
 });
 
 test('a release starts small, widens, pauses and is withdrawn', () => {
@@ -167,7 +170,7 @@ test('a Mac release build embeds what a finished app needs, and only Apple Silic
   assert.match(gni, /assert\(target_cpu == "arm64",\s*"Intel Macs stay on Electron Blanc/);
   assert.match(gni, /assert\(blanc_blocker_bundle != "", "Mac release builds embed the blocker bundle"\)/);
   assert.match(read('blanc/services/blocker/blocker_available.h'), /BUILDFLAG\(BLANC_MAC_PACKAGED\)/);
-  assert.match(read('blanc/services/blocker/blocker_proxy.cc'), /#elif BUILDFLAG\(BLANC_BETA_CHANNEL\) \|\| BUILDFLAG\(BLANC_MAC_PACKAGED\)/);
+  assert.match(read('blanc/services/blocker/blocker_proxy.cc'), /#elif BUILDFLAG\(BLANC_MAC_PACKAGED\) \|\| BUILDFLAG\(BLANC_WIN_PACKAGED\)/);
   // A generated flag would change buildflags.h everywhere, and the Windows and
   // Linux nights (--reject-buildflags) would refuse to build.
   assert.doesNotMatch(read('blanc/BUILD.gn'), /"BLANC_MAC_PACKAGED=/);

@@ -1666,6 +1666,10 @@ node chromium/release/player-linux-release.mjs status "$HOME/Projects/Blanc/reco
    the saved production pointer under its lock. `verify-public` repeats the
    installs against `pkg.blanc.day`.
 
+For stable Blanc's repository, add `--stable` before the version (and before the
+stage in `player-linux-release.mjs`); its records are in
+`records/player-linux-stable-release/`. Run it as well as the command above.
+
 If a stage stops, inspect `journal.json` and rerun the same command. An
 interrupted production write may resume only at the original predecessor
 or the exact new pointer including its history. If a different publication

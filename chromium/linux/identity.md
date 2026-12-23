@@ -5,19 +5,26 @@ selects the preview identity. The beta values are reserved for L3. Task 4
 will install the launcher, desktop entry and icon and set the package metadata.
 Blanc has never distributed a Linux build, and every L0 run used a throwaway `--user-data-dir`, so there are no existing L0 profiles to migrate.
 
-| Name | Preview | Beta | Written by |
-| --- | --- | --- | --- |
-| Package | `blanc-prototype` | `blanc-beta` | Installer (planned), from `blanc_linux_package` |
-| Install folder | `/opt/bnfy/blanc-prototype` | `/opt/bnfy/blanc-beta` | Installer (planned) |
-| Launcher | `/usr/bin/blanc-prototype` | `/usr/bin/blanc-beta` | Installer (planned) |
-| Desktop file | `blanc-prototype.desktop` | `blanc-beta.desktop` | Installer (planned), consumed by `chrome::GetDesktopName` |
-| X11 WM_CLASS | `blanc-prototype` | `blanc-beta` | Browser, both fields for the default profile |
-| Wayland app id | `blanc-prototype` | `blanc-beta` | Browser, ordinary default-profile toplevel |
-| Menu name | `Blanc Prototype` | `Blanc Beta` | Installer (planned), from `blanc_linux_menu_name` |
-| Data folder | `~/.config/blanc-prototype` | `~/.config/blanc-beta` | `chrome::GetDefaultUserDataDirectory` |
-| Keyring application | `blanc-prototype` | `blanc-beta` | Secret Service item’s `application` attribute |
-| Key name | `Blanc Prototype Safe Storage` | `Blanc Beta Safe Storage` | Secret Service item label and KWallet entry |
-| KWallet folder | `Blanc Prototype Keys` | `Blanc Beta Keys` | KWallet provider |
+| Name | Preview | Beta | Stable | Written by |
+| --- | --- | --- | --- | --- |
+| Package | `blanc-prototype` | `blanc-beta` | `blanc` | Installer (planned), from `blanc_linux_package` |
+| Install folder | `/opt/bnfy/blanc-prototype` | `/opt/bnfy/blanc-beta` | `/opt/bnfy/blanc` | Installer (planned) |
+| Launcher | `/usr/bin/blanc-prototype` | `/usr/bin/blanc-beta` | `/usr/bin/blanc` | Installer (planned) |
+| Desktop file | `blanc-prototype.desktop` | `blanc-beta.desktop` | `blanc.desktop` | Installer (planned), consumed by `chrome::GetDesktopName` |
+| X11 WM_CLASS | `blanc-prototype` | `blanc-beta` | `blanc` | Browser, both fields for the default profile |
+| Wayland app id | `blanc-prototype` | `blanc-beta` | `blanc` | Browser, ordinary default-profile toplevel |
+| Menu name | `Blanc Prototype` | `Blanc Beta` | `Blanc` | Installer (planned), from `blanc_linux_menu_name` |
+| Data folder | `~/.config/blanc-prototype` | `~/.config/blanc-beta` | `~/.config/blanc-browser` | `chrome::GetDefaultUserDataDirectory` |
+| Keyring application | `blanc-prototype` | `blanc-beta` | `blanc` | Secret Service item’s `application` attribute |
+| Key name | `Blanc Prototype Safe Storage` | `Blanc Beta Safe Storage` | `Blanc Browser Safe Storage` | Secret Service item label and KWallet entry |
+| KWallet folder | `Blanc Prototype Keys` | `Blanc Beta Keys` | `Blanc Browser Keys` | KWallet provider |
+
+The stable names (patch 0151, `blanc/common/linux_identity.h`) are `blanc`
+where a package manager or a menu shows them, and `Blanc Browser` or
+`blanc-browser` where Electron Blanc already owns the plain name: its data is in
+`~/.config/Blanc` and its keyring entry is `Blanc Safe Storage`. Electron Blanc
+shipped as an AppImage, so it installs no `blanc` package, `/usr/bin/blanc` or
+system-wide `blanc.desktop`.
 
 The profile basename already includes the channel. Chromium first looks for
 `CHROME_CONFIG_HOME`, then uses `XDG_CONFIG_HOME` or `~/.config`. Its explicit

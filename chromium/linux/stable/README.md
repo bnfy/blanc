@@ -1,17 +1,17 @@
 # Blanc 2.0 for Linux: menu entry and store text
 
 Phase 1 of the Blanc 2.0 rebrand (`docs/design-system/BLANC-2.0-REBRAND-SCOPING.md`)
-supplies the stable Linux text; the package that replaces Electron Blanc's
-AppImage is G4's. These two files are that text, written as drop-in
-replacements for Chromium's installer templates, with the same `@@` fill-ins:
+supplies the stable Linux text. The two files are in
+`chromium/blanc/branding/linux/stable/`, written as drop-in replacements for
+Chromium's installer templates, with the same `@@` fill-ins:
 
 | File | Replaces | Shown in |
 | --- | --- | --- |
 | `desktop.template` | `chrome/installer/linux/common/desktop.template` | The app menu, launcher search, the dock's right-click menu |
 | `metainfo.xml.template` | `chrome/installer/linux/common/metainfo.xml.template` | GNOME Software, Ubuntu's App Center, KDE Discover, and the DEP-11 catalog on `pkg.blanc.day` |
 
-G4's stable package installs them in place of the beta's (patch 0115 keeps
-Chromium's templates for the beta and the prototype). Its package name fills
+The stable package installs them in place of the beta's (patch 0151; patch 0115
+keeps Chromium's templates for the beta and the prototype). Its package name fills
 `@@PACKAGE`, and with it the store ID (`<package>.desktop`).
 
 ## What changes from the beta
@@ -57,7 +57,9 @@ stable channel is G4's), and fingerprinting resistance (a non-goal).
 - **Release history.** `<releases>` is left to the release pipeline.
 - **The store ID.** `appstreamcli` warns that `<package>.desktop` isn't a
   reverse-domain ID (`day.blanc.Blanc`, say). The beta's listing has the
-  same ID form; changing it is G4's call, with the package name.
+  same ID form, and the stable package is `blanc`, so its ID is
+  `blanc.desktop`. Settle this before 2.0 is public: an ID can't change later
+  without stores treating it as another app.
 
 ## Checks
 

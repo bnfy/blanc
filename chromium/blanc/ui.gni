@@ -40,6 +40,7 @@ source_set(target_name) {
     "//blanc/browser/sync:favorite_helpers",
     "//blanc/browser/sync",
     "//blanc:buildflags",
+    "//blanc:release_version",
     "//blanc:color_mixer_headers",
     "//ui/native_theme",
     "//blanc/browser/profile_import:sign_ins",
@@ -370,7 +371,7 @@ source_set(target_name) {
   }
   if (is_linux) {
     deps += [ "//components/dbus", "//dbus" ]
-    if (blanc_beta_channel) {
+    if (blanc_linux_packaged) {
       deps += [
         "//chrome/browser:buildflags",
         "//chrome/browser/lifetime",
@@ -388,7 +389,7 @@ source_set(target_name) {
   }
   if (is_win) {
     sources += [ "//blanc/browser/ui/player_install_win.cc", "//blanc/browser/ui/player_handoff_win.cc", "//blanc/browser/ui/tab_switch_keys_win.cc" ]
-    if (blanc_beta_channel) {
+    if (blanc_win_packaged) {
       deps += [ "//blanc:beta_blocker_engine_win" ]
     }
     deps += [

@@ -12,6 +12,7 @@ const fixture = path.join(chromium, 'tools/fixtures/linux-installer');
 const branding = path.join(chromium, 'blanc/branding/linux');
 const keygen = path.join(branding, 'generate-keyring.py');
 const patch = path.join(chromium, 'patches/0115-blanc-linux-installer.patch');
+const stablePatch = path.join(chromium, 'patches/0151-blanc-windows-linux-stable.patch');
 function temp(t) {
   // macOS limits socket paths to 104 bytes and its os.tmpdir() is deep, so a
   // GnuPG home below it can't start gpg-agent; /tmp keeps the path short.
@@ -29,6 +30,7 @@ function patchedInstaller(t) {
   fs.mkdirSync(path.dirname(path.join(src, manpage)), {recursive: true});
   fs.copyFileSync(path.join(chromium, 'upstream', manpage), path.join(src, manpage));
   execFileSync('git', ['apply', patch], {cwd: src});
+  execFileSync('git', ['apply', '--include=chrome/installer/linux/*', stablePatch], {cwd: src});
   return src;
 }
 
@@ -37,6 +39,7 @@ function prepared(t, channel = 'prototype', repo = 'https://pkg-staging.blanc.da
   const install = 'chrome/installer/linux';
   const out = path.join(src, 'out');
   fs.cpSync(path.join(src, install), path.join(out, 'installer'), {recursive: true});
+  if (channel === 'stable') fs.cpSync(path.join(branding, 'stable'), path.join(out, 'installer/common'), {recursive: true});
   fs.mkdirSync(path.join(out, 'installer/theme'));
   fs.writeFileSync(path.join(out, 'installer/theme/BRANDING'), 'COMPANY_FULLNAME=Bananify Creative\n');
   fs.writeFileSync(path.join(out, 'installer/version.txt'), 'MAJOR=158\nMINOR=0\nBUILD=8127\nPATCH=2\n');
@@ -48,6 +51,7 @@ function prepared(t, channel = 'prototype', repo = 'https://pkg-staging.blanc.da
 for (const [channel, host, debArch, rpmArch] of [
   ['prototype', 'pkg-staging.blanc.day', 'amd64', 'x86_64'],
   ['beta', 'pkg.blanc.day', 'arm64', 'aarch64'],
+  ['stable', 'pkg.blanc.day/stable', 'amd64', 'x86_64'],
 ]) {
   test(`installer config, integration files and scripts for ${channel} on ${debArch}`, t => {
     const {out, probe} = prepared(t, channel, 'https://' + host, debArch, rpmArch);
@@ -58,14 +62,14 @@ for (const [channel, host, debArch, rpmArch] of [
     const ring = path.join(out, 'installer/common/blanc-repository.gpg');
     execFileSync('python3', [keygen, '--source', path.join(fixture, 'package-test.asc'), '--output', ring]);
     assert.deepEqual(fs.readFileSync(ring), execFileSync('gpg', ['--batch', '--dearmor'], {input: fs.readFileSync(path.join(fixture, 'package-test.asc'))}));
-    assert.notEqual(probe(channel === 'beta' ? 'https://pkg-staging.blanc.day' : 'https://pkg.blanc.day').status, 0);
+    assert.notEqual(probe(channel === 'prototype' ? 'https://pkg.blanc.day' : 'https://pkg-staging.blanc.day').status, 0);
     const result = probe();
     assert.equal(result.status, 0, result.stderr);
     const cfg = JSON.parse(result.stdout);
-    const pkg = 'blanc-' + channel;
+    const pkg = channel === 'stable' ? 'blanc' : 'blanc-' + channel;
     assert.equal(cfg.info.PACKAGE, pkg);
     assert.equal(cfg.info.INSTALLDIR, '/opt/bnfy/' + pkg);
-    assert.equal(cfg.info.MENUNAME, channel === 'prototype' ? 'Blanc Prototype' : 'Blanc Beta');
+    assert.equal(cfg.info.MENUNAME, {prototype: 'Blanc Prototype', beta: 'Blanc Beta', stable: 'Blanc'}[channel]);
     assert.equal(cfg.info.MAINTNAME + ' <' + cfg.info.MAINTMAIL + '>', 'Bananify Creative <support@blanc.day>');
     assert.equal(cfg.info.PRODUCTURL, 'https://blanc.day');
     assert.equal(cfg.wm, pkg);
@@ -74,7 +78,7 @@ for (const [channel, host, debArch, rpmArch] of [
     assert.equal(cfg.apt, `deb [arch=${debArch} signed-by=/usr/share/keyrings/${pkg}.gpg] ${repo}/deb stable main`);
     assert.equal(cfg.rpm, repo + '/rpm/stable/$basearch');
     const lines = cfg.dnf.split('\n');
-    const source = channel === 'beta' ? `mirrorlist=${cfg.rpm}/mirrorlist` : 'baseurl=' + cfg.rpm;
+    const source = channel !== 'prototype' ? `mirrorlist=${cfg.rpm}/mirrorlist` : 'baseurl=' + cfg.rpm;
     for (const line of [`[${pkg}]`, source, 'gpgcheck=1', 'repo_gpgcheck=1',
       `gpgkey=file:///opt/bnfy/${pkg}/blanc-repository.asc`]) assert.ok(lines.includes(line), line);
     assert.equal(lines.filter(l => l.startsWith('gpgkey=')).length, 1);
@@ -89,6 +93,7 @@ for (const [channel, host, debArch, rpmArch] of [
       assert.ok(artifacts.includes('notices/THIRD_PARTY_NOTICES.txt'));
       assert.ok(artifacts.includes('notices/LICENSE'));
     }
+    if (channel === 'stable') assert.match(cfg.desktop, /^Comment=Browse the web with built-in ad and tracker blocking$/m);
     for (const script of cfg.scripts) assert.doesNotMatch(script, /dl\.google\.com|google\.com\/linux|\/opt\/(google|chromium\.org)|chromium-browser|PGP_KEY_DATA|update-alternatives --(?:install|remove)|update_defaults_list "/);
   });
 }
@@ -124,7 +129,7 @@ test('GN binds the package targets to the browser identity from patch 0113', t =
   const gn = fs.readFileSync(path.join(patchedInstaller(t), 'chrome/installer/linux/BUILD.gn'), 'utf8');
   assert.match(gn, /assert\(defined\(blanc_linux_package\)/);
   assert.doesNotMatch(gn, /^\s*blanc_linux_package\s*=(?!=)/m);
-  assert.match(gn, /assert\(blanc_linux_package == "blanc-\$blanc_linux_channel"/);
+  assert.match(gn, /assert\(blanc_linux_package == "blanc-\$blanc_linux_channel" \|\|\s*\(blanc_linux_package == "blanc" && blanc_linux_channel == "stable"\)/);
   assert.doesNotMatch(gn, /package_name = "blanc-/);
   const config = fs.readFileSync(path.join(chromium, 'blanc/config.gni'), 'utf8');
   assert.match(config, /blanc_linux_build_packages\s*=\s*defined\(blanc_linux_package\) && blanc_blocker_bundle != ""/);
