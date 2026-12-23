@@ -869,6 +869,75 @@
       "checksumsSigstoreSha256": "56b3ffcc93d6e078804862c5681e3d3fbf297ba71606f9ded10b0c423738d58b",
       "publishedAt": "2026-12-21T23:27:58Z",
       "note": "A switch in Settings, Appearance that keeps the closed Island from growing as the pointer approaches. From night 20261221-1420 (637 suite cases on x64 and on arm64, none rerun). native-island-swell passed on the night's prototypes (x64 50889572573, arm64 50889599859). The first sign attempt's repository-metadata run (50916733429) failed in a new stable-repository test, because GitHub's Ubuntu image always includes phased updates; 63025f461 fixed the test and the rerun (50917819816) passed. The VM hand check moved the public 969 to 973 through Restart to update."
+    },
+    {
+      "build": 975,
+      "version": "161.0.8219.975",
+      "date": "2026-12-23",
+      "sourceCommit": "02ddec76a364ff1825d15632b8969dc188ef1d96",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-c6be32c9d1c5318e",
+          "tarSha256": "5e63db1c751cbc6d590b559a89a1e218829f66e691974e3db81cf0f12393d3e2"
+        },
+        "arm64": {
+          "id": "linux-arm64-cef708b5ccd8a96c",
+          "tarSha256": "afa089e23571f4f4d931fc704587a1ea9eb41ba5aa11578f81109b7e62375949"
+        }
+      },
+      "packages": {
+        "blanc-beta-161.0.8219.975-1.aarch64.rpm": "1242aa620a7858e6f09ba294398ed4ac068542f01a9a61401af92aab817aa41e",
+        "blanc-beta-161.0.8219.975-1.x86_64.rpm": "1486e9f38c61ead29f9427073376cdcfb2126e795e8d6593d2bb0e2894c80bb6",
+        "blanc-beta_161.0.8219.975-1_amd64.deb": "1795c2ae18d2ca9a19b41e8c1a59055295cc27c63a8188bb8a31646154ba458a",
+        "blanc-beta_161.0.8219.975-1_arm64.deb": "7322152ce005d12dd43d5f6dc16b901489c77570db74bb19739edd56be47d700"
+      },
+      "buildCheckRuns": {
+        "x64": 51337154494,
+        "arm64": 51337736920
+      },
+      "note": "Proof-only N-1 for 976's update proof; never published."
+    },
+    {
+      "build": 976,
+      "version": "161.0.8219.976",
+      "tag": "chromium-beta-linux-161.0.8219.976",
+      "date": "2026-12-23",
+      "sourceCommit": "02ddec76a364ff1825d15632b8969dc188ef1d96",
+      "chromiumVersion": "161.0.8219.4",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-199291225a3798d8",
+          "tarSha256": "ff90669ff295c16c6015850151377c8195680b274610758c86e58a5192684099"
+        },
+        "arm64": {
+          "id": "linux-arm64-8498ac0ab2d47921",
+          "tarSha256": "0dc8831d5d0d7d13c6ccf5ea2f2af74011be2e86efe1db1727b94d6fe8d75492"
+        }
+      },
+      "packages": {
+        "blanc-beta-161.0.8219.976-1.aarch64.rpm": "992a79ed1c780f5fe9b29608235989d5b2e4cd7bc822092bc0659cdb116ed7e3",
+        "blanc-beta-161.0.8219.976-1.x86_64.rpm": "01f513a37c6dd1ab189e95b350cb2624514b65ad6d3aa51df34550f26d654814",
+        "blanc-beta_161.0.8219.976-1_amd64.deb": "75e92b063a45fc40d8895928b32eea7b556c50d528341890a62c4345437f5dc5",
+        "blanc-beta_161.0.8219.976-1_arm64.deb": "1fa8d938203ad1e1b47365aa0e81b1a8f2a52699a71f4e9a2d351d81c0b1317b"
+      },
+      "tarballs": {
+        "blanc-beta-161.0.8219.976-linux-x64.tar.gz": "d8a2c663614ec7e73196f8059dc660bcd6c8948e0ad7919cab86301f6ea2e6da",
+        "blanc-beta-161.0.8219.976-linux-arm64.tar.gz": "aab572d180b842365c1af6dea24a0748987e29eea2b86b261027c4a923d98c66"
+      },
+      "buildCheckRuns": {
+        "x64": 51338358173,
+        "arm64": 51339079864
+      },
+      "repositoryGeneration": 976,
+      "repositoryDigest": "a608a64deeb63bbca9f0338d821e9e81a40f94ca79e9afba3a5537b8962d0a09",
+      "updateProofRun": 51343607444,
+      "repoLifecycleRun": 51344287845,
+      "verifyPublicRun": 51349623769,
+      "checksumsSigstoreSha256": "fec8a3c5a1e4ef5fd6007e90b273e7b011b070dfbd0db03292e05a729f7993ae",
+      "publishedAt": "2026-12-23T13:56:51Z",
+      "note": "Mouse gestures redesigned in Settings, Appearance (each stroke shown with what it does; Edit gestures; still off by default), and Appearance reordered. From night 20261223-0400 (637 suite cases on x64 and on arm64, none rerun). native-mouse-gestures passed on the night's prototypes (x64 51335246251, arm64 51335251322) and native-appearance-captures pictured Appearance in light and dark (x64 51335431185, arm64 51335435564). The VM hand check moved the public 973 to 976 through Restart to update. Does not carry 6d4d4e03a, the blocker memory fix, which landed while it was being released."
     }
   ]
 }

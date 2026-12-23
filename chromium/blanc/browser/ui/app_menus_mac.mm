@@ -225,11 +225,22 @@ bool ClickAppMenuAbout() {
   return [NSApp sendAction:item.action to:item.target from:item];
 }
 
+namespace {
+// AppKit keeps a drawn copy of the Dock icon at its size in points. The icon
+// files say 25 dpi, which makes 1024 pixels 2949 points and that copy 266 MB,
+// so give the image its real size: 1024 pixels at 2x.
+NSImage* SizedForDock(NSImage* image) {
+  image.size = NSMakeSize(512, 512);
+  return image;
+}
+}  // namespace
+
 void SetDockIcon(base::span<const uint8_t> png) {
   NSImage* image = nil;
   if (!png.empty()) {
     image = [[NSImage alloc] initWithData:[NSData dataWithBytes:png.data() length:png.size()]];
     if (!image) return;
+    SizedForDock(image);
   }
   NSApp.applicationIconImage = image;
 }
@@ -250,7 +261,7 @@ bool SetDockIconFromBundle(const std::string& name) {
                                             inDirectory:@"dock"];
   NSImage* image = path ? [[NSImage alloc] initWithContentsOfFile:path] : nil;
   if (!image) return false;
-  NSApp.applicationIconImage = image;
+  NSApp.applicationIconImage = SizedForDock(image);
   return true;
 }
 
