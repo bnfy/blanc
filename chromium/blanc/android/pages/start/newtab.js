@@ -1,5 +1,6 @@
 const isPrivate = new URLSearchParams(location.search).has('private');
-const desktopStart = document.documentElement.dataset.platform !== 'android';
+// The phones (Android's page, and the iPhone and iPad app's) keep their own footer and art.
+const desktopStart = !['android', 'ios'].includes(document.documentElement.dataset.platform);
 if (desktopStart) document.querySelector('link[rel=icon]').href = 'icon-ink.png';
 const isMac = navigator.platform.startsWith('Mac');
 const { t } = blancI18n;
@@ -741,8 +742,7 @@ function decorateTile(tile, item, { mode = 'local' } = {}) {
     tile.textContent = '';
     tile.classList.add('has-icon');
     tile.style.backgroundImage = `url("${item.favicon.replace(/["\\]/g, '\\$&')}")`;
-    if (mode === 'shortcut' && document.documentElement.dataset.platform !== 'android' &&
-        shortcutNeedsContrast(probe)) tile.classList.add('monochrome');
+    if (mode === 'shortcut' && desktopStart && shortcutNeedsContrast(probe)) tile.classList.add('monochrome');
   };
   // A failed decode does NOT clear the stored icon. Stored favicons are already
   // validated PNG data URLs, so a failure here means corrupt bytes, not a dead
@@ -802,40 +802,6 @@ function pinnableFavorite(b, link, className) {
 /** The favorites a layout draws, pinned first, up to its limit. */
 function favoriteTilesFor(limit) {
   return startPins.favoriteTiles(state.pins, state.favorites, limit);
-}
-
-/** Group chip for billboard/shelf/tally. `withCount` adds the trailing number
- * the shelf card shows; the billboard and tally chips carry the name alone. */
-/** A colored group's dots take its color (tab group colors spec §7). Main
- * sends only a Spaces preset hex or null. */
-function paintGroupDots(el, group) {
-  if (typeof group.color !== 'string' || !/^#[0-9a-f]{6}$/.test(group.color)) return;
-  el.classList.add('group-colored');
-  el.style.setProperty('--group-color', group.color);
-}
-
-function groupChip(group, { withCount = false } = {}) {
-  const chip = document.createElement('button');
-  chip.type = 'button';
-  chip.className = 'group-chip';
-  chip.dataset.groupId = group.id;
-  const dots = document.createElement('span');
-  dots.className = 'chip-dots';
-  for (let i = 0; i < Math.min(group.count, 5); i++) dots.appendChild(document.createElement('i'));
-  paintGroupDots(dots, group);
-  const name = document.createElement('span');
-  name.className = 'chip-name';
-  name.textContent = group.name;
-  name.dataset.i18nIgnore = '';
-  chip.append(dots, name);
-  if (withCount) {
-    const count = document.createElement('span');
-    count.className = 'chip-count';
-    count.textContent = String(group.count);
-    chip.append(count);
-  }
-  chip.addEventListener('click', () => window.bowserPages.start.focusGroup(group.id));
-  return chip;
 }
 
 // One empty state for every layout that draws the Favorites feed. Billboard
@@ -1052,8 +1018,6 @@ function renderSent(items) {
 // feed changes, or a layout drawn from stale data would never redraw.
 const state = {
   layout: 'billboard',
-  groups: [],
-  groupsUnavailable: false,
   blockerStatisticsAvailable: false,
   blockedThisWeek: 0,
   blockedByDay: [0, 0, 0, 0, 0, 0, 0],
@@ -1078,84 +1042,6 @@ const weekdays = (style) => {
 const DAY_INITIALS = weekdays('short').map((day) => day.replace(/\.$/, '').slice(0, 2));
 const DAY_NAMES = weekdays('long');
 const todayIndex = () => (new Date().getDay() + 6) % 7;
-
-function appendGroupFailure(container) {
-  const status = document.createElement('span');
-  status.setAttribute('role', 'status');
-  status.textContent = `${t('newtab.groups')} — ${t('shield.badge.unavailable')} `;
-  const retry = document.createElement('button');
-  retry.type = 'button'; retry.dataset.groupRetry = 'true';
-  retry.textContent = t('error.retry');
-  retry.addEventListener('click', () => window.blancRetryStartGroups?.());
-  container.append(status, retry);
-}
-function groupProjectionSignature(groups) {
-  return JSON.stringify([state.groupsUnavailable, groups]);
-}
-function renderGroupChips(name, groups) {
-  const node = document.getElementById(name);
-  const signature = groupProjectionSignature(groups);
-  if (node.dataset.groupProjectionSignature === signature) return;
-  node.replaceChildren();
-  node.hidden = !groups.length && !state.groupsUnavailable;
-  if (name === 'shGroups') node.closest('.shelf-card').hidden = !groups.length && !state.groupsUnavailable;
-  if (name === 'tlGroups') document.querySelector('.tally-label-groups').hidden = !groups.length && !state.groupsUnavailable;
-  for (const group of groups) node.appendChild(groupChip(group, { withCount: name === 'shGroups' }));
-  if (state.groupsUnavailable) appendGroupFailure(node);
-  node.dataset.groupProjectionSignature = signature;
-}
-// Update only group elements, preserving a keyboard target by stable group ID.
-window.blancApplyStartGroups = (groups, unavailable) => {
-  const same = state.groupsUnavailable === unavailable && JSON.stringify(state.groups) === JSON.stringify(groups);
-  if (same) return;
-  const containers = ['groupsList', 'bbGroups', 'shGroups', 'tlGroups'].map(id => document.getElementById(id));
-  const active = document.activeElement;
-  const within = containers.find(node => node?.contains(active));
-  const groupId = within && active?.dataset?.groupId;
-  const wasRetry = within && active?.dataset?.groupRetry === 'true';
-  state.groups = groups; state.groupsUnavailable = unavailable;
-  renderLedgerGroups(groups);
-  for (const name of ['bbGroups', 'shGroups', 'tlGroups']) renderGroupChips(name, groups);
-  if (within) {
-    const replacement = groupId && [...within.querySelectorAll('[data-group-id]')].find(x => x.dataset.groupId === groupId);
-    const retry = within.querySelector('[data-group-retry]');
-    // The group section may now be hidden (last group removed or empty
-    // recovery). Use the always-visible Start Page content as the fallback.
-    const fallback = (groupId || wasRetry) ? document.getElementById('startContent') : null;
-    const focusTarget = replacement || retry || fallback;
-    if (focusTarget) { if (focusTarget === fallback) fallback.tabIndex = -1; focusTarget.focus(); }
-  }
-};
-
-function renderLedgerGroups(groups) {
-  const section = document.getElementById('groupsSection');
-  const list = document.getElementById('groupsList');
-  const signature = groupProjectionSignature(groups);
-  if (list.dataset.groupProjectionSignature === signature) return;
-  list.replaceChildren();
-  section.hidden = !groups.length && !state.groupsUnavailable;
-  for (const g of groups) {
-    const row = document.createElement('button');
-    row.className = 'fav group-row';
-    row.dataset.groupId = g.id;
-    const cluster = document.createElement('span');
-    cluster.className = 'cluster';
-    for (let i = 0; i < Math.min(g.count, 5); i++) cluster.appendChild(document.createElement('i'));
-    paintGroupDots(cluster, g);
-    const name = document.createElement('span');
-    name.className = 'gname';
-    name.textContent = g.name;
-    name.dataset.i18nIgnore = '';
-    const count = document.createElement('span');
-    count.className = 'gcount';
-    count.textContent = t('newtab.groups.count', { count: g.count });
-    row.append(cluster, name, count);
-    row.addEventListener('click', () => window.bowserPages.start.focusGroup(g.id));
-    list.appendChild(row);
-  }
-  if (state.groupsUnavailable) appendGroupFailure(list);
-  list.dataset.groupProjectionSignature = signature;
-}
 
 function renderBillboard() {
   updateClock();
@@ -1236,8 +1122,6 @@ function renderBillboard() {
     }
     favs.appendChild(item);
   }
-
-  renderGroupChips('bbGroups', state.groups);
 }
 
 const billboardSiteCount = () => state.widgets?.shortcutCount ?? (state.widgets?.shortcuts ? 12 : 6);
@@ -1315,8 +1199,6 @@ function renderShelf() {
     tileLink.append(tile, text);
     grid.appendChild(pinnableFavorite(b, tileLink, 'shelf-item'));
   }
-
-  renderGroupChips('shGroups', state.groups);
 }
 
 function renderTally() {
@@ -1331,8 +1213,6 @@ function renderTally() {
   const tallyTiles = favoriteTilesFor(5);
   if (!tallyTiles.length) favs.appendChild(emptyFavoritesHint());
   for (const b of tallyTiles) favs.appendChild(pinnableFavorite(b, favRow(b), 'fav-item'));
-
-  renderGroupChips('tlGroups', state.groups);
 
   // Bars run oldest to newest so today lands last, under its own initial.
   const chart = document.getElementById('tlChart');
@@ -2425,7 +2305,7 @@ function customizeFade() {
   cols.dataset.fadeStart = String(cols.scrollTop > 2);
 }
 document.getElementById('customizeCols')?.addEventListener('scroll', customizeFade, { passive: true });
-// The clock moves when widgets, tiles or groups change above or below it, and
+// The clock moves when widgets or tiles change above or below it, and
 // the columns grow when a wallpaper choice shows its options: fit again.
 // Fitting changes the columns' size, which this observes: wait a frame so
 // the fit never re-enters the same observation (no ResizeObserver loop).
@@ -2497,9 +2377,6 @@ function layoutShortcutRows() {
   document.body.toggleAttribute('data-rails-stacked', stacked);
   const perRow = stacked ? 6 : Math.min(6, fit);
   grid.style.maxWidth = `${perRow * tile + (perRow - 1) * gap + 1}px`;
-  // The tab-group chips wrap in the same room, so none runs under a column.
-  const groups = document.getElementById('bbGroups');
-  if (groups) groups.style.maxWidth = stacked || room === Infinity ? '' : `${Math.max(0, Math.floor(room))}px`;
 }
 function resolvedStartEdge() {
   const probe = document.createElement('div');
@@ -2922,7 +2799,6 @@ function applyStartData(data) {
   migrationChecklistUtilitySheetVisible = data.utilitySheetVisible === true;
   Object.assign(state, {
     layout: 'billboard',
-    groups: data.groups ?? state.groups,
     blockerStatisticsAvailable: data.blockerStatisticsAvailable === true,
     blockedThisWeek: data.blockedThisWeek,
     blockedByDay: data.blockedByDay ?? state.blockedByDay,
@@ -2943,7 +2819,6 @@ function applyStartData(data) {
     footer.hidden = !state.blockerStatisticsAvailable;
     footer.textContent = t('newtab.footer.blocked', { count: state.blockedThisWeek });
   }
-  renderLedgerGroups(state.groups);
   renderRemote(data.remoteDevices);
   renderSent(data.sentItems);
   invalidate();

@@ -31,7 +31,7 @@ kbd, code, pre, samp {
 }
 
 kbd, time, output, .row-kbd, .footer-kbd, .ghead-kbd, .ob-kbd,
-.shortcut-count, .group-count, .chip-count, .tab-import-badge,
+.shortcut-count, .group-count, .tab-import-badge,
 .bb-blocked, .start-brand-date, .sync-pairing-remaining {
   font-variant-numeric: tabular-nums;
 }
