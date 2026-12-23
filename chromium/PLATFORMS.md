@@ -18,7 +18,9 @@ keeps the released-Blanc notice.
 | Windows x64 | Blanc checks the signed file, download size and SHA-256, then verifies the Bananify Creative signature. It runs the per-user installer silently and waits up to five minutes for a successful exit and a detectable installation. |
 | Linux x64 (off until Player has a Linux version) | PackageKit refreshes package lists, resolves `blanc-player` and requests a trusted install from Blanc's repository. The system handles the password prompt. The repository origin list must be filled from hosted Ubuntu and Fedora runs before installation can proceed. |
 
-The public signing key is pinned in `player_install_key.h` and signs
+On the Mac the installer clears the quarantine mark once the signature and
+Gatekeeper checks pass; a quarantined Player would run from a temporary
+read-only copy and could never update itself. The public signing key is pinned in `player_install_key.h` and signs
 `https://blanc.day/player-install.json`. Intel Macs, Windows on Arm, Linux arm64 and systems without PackageKit
 on Linux keep **Get Blanc Player** in the Player notice. Private tabs offer
 only **Not now** in that notice.

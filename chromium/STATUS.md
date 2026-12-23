@@ -21,6 +21,25 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-22 — Mac and Windows betas offer Blanc Player (owner: "Turn it on").**
+  Blanc Player 1.0.0 is public, so `kBlancPlayerPublic` is true on the Mac and
+  Windows, and the key that signs `https://blanc.day/player-install.json` is
+  pinned (`tools/player-install-key.test.mjs` ties it to
+  `build/player-install-key.pub` and the published file). Linux has no Player
+  and keeps the released-Blanc notice. A new check,
+  `native-player-real-install.mjs`, installs the public Player for real from the
+  notice, in a launch without test hooks, then removes it. On the Mac it found
+  that Player ran from a temporary read-only copy (App Translocation), where it
+  could never update itself: Blanc's downloads are quarantined and `ditto`
+  copied the mark onto the app. `player_install_mac.mm` now clears it once the
+  signature and Gatekeeper checks pass. Passed on the Mac Studio
+  (`macos-a34e4eff40d44741`) and a hosted Windows runner
+  (`windows-x64-adff37666efb37f2`, run 51247257908, built before the Mac-only
+  fix): `native-protected-media.mjs`, `native-player-install.mjs`,
+  `native-player-install-signatures.mjs` and the real install of 1.0.0. The owner's
+  Netflix and Spotify check of Player 1.0.0 comes before a beta carries this. Not
+  checked: Player updating itself after a one-click install, which needs a Player
+  newer than 1.0.0.
 - **2026-12-22 — Appearance settings reordered, and Mouse gestures redesigned (new
   patch 0155, owner).** Settings that change every page (zoom, fonts) now follow the
   theme; then the Island's settings together, tabs and windows, mini windows, and
