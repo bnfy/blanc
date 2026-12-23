@@ -684,7 +684,7 @@
     "blanc/browser/ui/tab_switch_keys_linux.cc": "a549dae8176164e9e146b8549b779e061b754eda16a4e77f2211a44df099e2a7",
     "blanc/browser/ui/tab_switch_keys_mac.mm": "c224532f46c89fccf72ec66cff101173c97ad6e4ea6e33c7aa0fef1929b6c5ce",
     "blanc/browser/ui/tab_switch_keys_win.cc": "3185995839e71e1fdf4ac4dabb4864ad2ed1f89537faba3d1738767ca858b419",
-    "blanc/browser/ui/telemetry.inc": "2009027bfeb5ea3c28966e1353c5cec5c652c474db3937e10522c12a78c5c1c2",
+    "blanc/browser/ui/telemetry.inc": "be0054e69e6674b07c936fe4c8a557f8fb3f4d078bff66cc76a4b4c37c1dd720",
     "blanc/browser/ui/trust_receipt.inc": "a14b7e1f1017405460b5d967b25403156c1457ae67ce4f1358b7902936d6207f",
     "blanc/browser/ui/ui_language.h": "19312e351fd6cee2c7e542d28783034203f271f38a9cc80e0dcfa95b23b1d268",
     "blanc/browser/ui/utility_sheet_ops.inc": "09bbacbacd8c54c4e4b184fb06af24a17a3286af228ffaffc78662d112e51593",
