@@ -3,8 +3,8 @@
   "@id": "https://raw.githubusercontent.com/bnfy/blanc/main/security/openvex.json",
   "author": "Blanc maintainers",
   "role": "Document Creator",
-  "timestamp": "2026-12-05T20:09:50Z",
-  "version": 7,
+  "timestamp": "2026-12-23T01:17:44Z",
+  "version": 8,
   "tooling": "Manual maintainer review",
   "statements": [
     {
@@ -12,7 +12,11 @@
         "@id": "https://github.com/advisories/GHSA-vwc7-r8mq-g2x9",
         "name": "GHSA-vwc7-r8mq-g2x9"
       },
-      "products": [{ "@id": "pkg:github/bnfy/blanc" }],
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "impact_statement": "The affected adm-zip extraction is a development-only web-ext path operating on committed companion-extension sources and a maintainer-selected local output directory. It is absent from Blanc release payloads and receives no untrusted archive or destination path."
@@ -22,7 +26,11 @@
         "@id": "https://github.com/advisories/GHSA-hp3w-g68c-fv3c",
         "name": "GHSA-hp3w-g68c-fv3c"
       },
-      "products": [{ "@id": "pkg:github/bnfy/blanc" }],
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "impact_statement": "Reviewed by Claude on 2026-10-06 and approved by the owner: sprintf-js 1.1.3 occurs only under development-only electron-builder (via @electron/get 3.1.0, its optional global-agent 3.0.0, and roarr 2.15.4). @electron/get loads global-agent only when ELECTRON_GET_USE_PROXY is set, which no Blanc script, workflow, or configuration does, and every global-agent log call passes a constant format string, so no adversary controls the precision specifier the advisory requires. Absent from the desktop runtime graph, release payloads, the website, and the tab-import Worker and companions. Evidence and re-review conditions: docs/security-reviews/2026-10-06-sprintf-js.md."
@@ -32,7 +40,11 @@
         "@id": "https://github.com/advisories/GHSA-fc5q-39xc-vjpf",
         "name": "GHSA-fc5q-39xc-vjpf"
       },
-      "products": [{ "@id": "pkg:github/bnfy/blanc" }],
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "impact_statement": "picomatch is reached only by build tooling: in the desktop app through development dependencies (electron-builder, @electron/rebuild, node-gyp), never packaged; on the website through Astro's static build (output: 'static', no server adapter or functions). Every glob it evaluates comes from committed configuration and source, never from network, user or release-time input. No patched picomatch exists yet (<= 4.0.7 affected)."
@@ -42,7 +54,11 @@
         "@id": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
         "name": "GHSA-g3hv-75wg-m249"
       },
-      "products": [{ "@id": "pkg:github/bnfy/blanc" }],
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "impact_statement": "The affected minimatch copies are reached only by development tooling (electron-builder's app-builder-lib, @electron/universal, @electron/asar and their build helpers), which match globs from committed build configuration. None is packaged, and no network, user or release-time input reaches them. Listed because the dependency policy counts every advisory of a package flagged high (here through GHSA-fc5q-39xc-vjpf)."
@@ -52,7 +68,11 @@
         "@id": "https://github.com/advisories/GHSA-mh32-jxcr-mh9f",
         "name": "GHSA-mh32-jxcr-mh9f"
       },
-      "products": [{ "@id": "pkg:github/bnfy/blanc" }],
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "impact_statement": "Astro runs only at build time: the website is output: 'static' with no server adapter or functions, and every dynamic tag name it renders comes from committed source. A visitor cannot supply the tag names the advisory requires. Fixed in astro 7.4.5; the site update is tracked separately."
@@ -62,10 +82,140 @@
         "@id": "https://github.com/advisories/GHSA-r3h5-4585-7x3w",
         "name": "GHSA-r3h5-4585-7x3w"
       },
-      "products": [{ "@id": "pkg:github/bnfy/blanc" }],
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "impact_statement": "The vulnerable image endpoint exists only when a site is served by the @astrojs/node adapter. Blanc's website is output: 'static', has no adapter (no @astrojs/node in site/package-lock.json) and serves prebuilt files from Cloudflare Pages, so no request reaches Astro's image endpoint. Fixed in astro 7.4.7; the site update is tracked separately."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://github.com/advisories/GHSA-42h4-gpjh-8xhf",
+        "name": "GHSA-42h4-gpjh-8xhf"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "domutils 3.2.2 occurs only under the development-only web-ext tool of the Firefox tab-import add-on (web-ext, addons-linter, cheerio), which a maintainer runs by hand on the add-on's own committed files. Those hold one HTML page of under 1 KB, so no adversary supplies the deeply nested or very wide document, or the feed, that the advisory needs. Absent from the desktop app, its release payloads, the website and the tab-import Worker. No compatible fix exists yet: cheerio 1.2.0, the newest, fails with domutils 4 and with css-select 7. Evidence and re-review conditions: docs/security-reviews/2026-12-22-domutils-css-what.md."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://github.com/advisories/GHSA-67qx-9g9r-35qr",
+        "name": "GHSA-67qx-9g9r-35qr"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "domutils 3.2.2 occurs only under the development-only web-ext tool of the Firefox tab-import add-on (web-ext, addons-linter, cheerio), which a maintainer runs by hand on the add-on's own committed files. Those hold one HTML page of under 1 KB, so no adversary supplies the deeply nested or very wide document, or the feed, that the advisory needs. Absent from the desktop app, its release payloads, the website and the tab-import Worker. No compatible fix exists yet: cheerio 1.2.0, the newest, fails with domutils 4 and with css-select 7. Evidence and re-review conditions: docs/security-reviews/2026-12-22-domutils-css-what.md."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://github.com/advisories/GHSA-qx47-vpjg-465w",
+        "name": "GHSA-qx47-vpjg-465w"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "domutils 3.2.2 occurs only under the development-only web-ext tool of the Firefox tab-import add-on (web-ext, addons-linter, cheerio), which a maintainer runs by hand on the add-on's own committed files. Those hold one HTML page of under 1 KB, so no adversary supplies the deeply nested or very wide document, or the feed, that the advisory needs. Absent from the desktop app, its release payloads, the website and the tab-import Worker. No compatible fix exists yet: cheerio 1.2.0, the newest, fails with domutils 4 and with css-select 7. Evidence and re-review conditions: docs/security-reviews/2026-12-22-domutils-css-what.md."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://github.com/advisories/GHSA-f3vc-4w2g-4762",
+        "name": "GHSA-f3vc-4w2g-4762"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "domutils 3.2.2 occurs only under the development-only web-ext tool of the Firefox tab-import add-on (web-ext, addons-linter, cheerio), which a maintainer runs by hand on the add-on's own committed files. Those hold one HTML page of under 1 KB, so no adversary supplies the deeply nested or very wide document, or the feed, that the advisory needs. Absent from the desktop app, its release payloads, the website and the tab-import Worker. No compatible fix exists yet: cheerio 1.2.0, the newest, fails with domutils 4 and with css-select 7. Evidence and re-review conditions: docs/security-reviews/2026-12-22-domutils-css-what.md."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://github.com/advisories/GHSA-5pwf-qwq7-cwxj",
+        "name": "GHSA-5pwf-qwq7-cwxj"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "domutils 3.2.2 occurs only under the development-only web-ext tool of the Firefox tab-import add-on (web-ext, addons-linter, cheerio), which a maintainer runs by hand on the add-on's own committed files. Those hold one HTML page of under 1 KB, so no adversary supplies the deeply nested or very wide document, or the feed, that the advisory needs. Absent from the desktop app, its release payloads, the website and the tab-import Worker. No compatible fix exists yet: cheerio 1.2.0, the newest, fails with domutils 4 and with css-select 7. Evidence and re-review conditions: docs/security-reviews/2026-12-22-domutils-css-what.md."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://github.com/advisories/GHSA-pvqx-4ghw-x6gp",
+        "name": "GHSA-pvqx-4ghw-x6gp"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "domutils 3.2.2 occurs only under the development-only web-ext tool of the Firefox tab-import add-on (web-ext, addons-linter, cheerio), which a maintainer runs by hand on the add-on's own committed files. Those hold one HTML page of under 1 KB, so no adversary supplies the deeply nested or very wide document, or the feed, that the advisory needs. Absent from the desktop app, its release payloads, the website and the tab-import Worker. No compatible fix exists yet: cheerio 1.2.0, the newest, fails with domutils 4 and with css-select 7. Evidence and re-review conditions: docs/security-reviews/2026-12-22-domutils-css-what.md."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://github.com/advisories/GHSA-4x64-245j-54h4",
+        "name": "GHSA-4x64-245j-54h4"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "css-what 6.2.2 occurs under the development-only web-ext tool of the Firefox tab-import add-on, where it parses the linter's own fixed selectors, and css-what 7.0.0 under svgo in the website's static build, where it parses selectors from committed SVG files. Neither receives a selector from an adversary, and neither reaches the desktop app, its release payloads, the deployed site or the tab-import Worker. No compatible fix exists yet for either: cheerio 1.2.0 fails with css-select 7, and svgo pins css-what 7. Evidence and re-review conditions: docs/security-reviews/2026-12-22-domutils-css-what.md."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://github.com/advisories/GHSA-2xp8-p559-r942",
+        "name": "GHSA-2xp8-p559-r942"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "css-what 6.2.2 occurs under the development-only web-ext tool of the Firefox tab-import add-on, where it parses the linter's own fixed selectors, and css-what 7.0.0 under svgo in the website's static build, where it parses selectors from committed SVG files. Neither receives a selector from an adversary, and neither reaches the desktop app, its release payloads, the deployed site or the tab-import Worker. No compatible fix exists yet for either: cheerio 1.2.0 fails with css-select 7, and svgo pins css-what 7. Evidence and re-review conditions: docs/security-reviews/2026-12-22-domutils-css-what.md."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://github.com/advisories/GHSA-9j36-46c5-8qff",
+        "name": "GHSA-9j36-46c5-8qff"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/bnfy/blanc"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "css-what 6.2.2 occurs under the development-only web-ext tool of the Firefox tab-import add-on, where it parses the linter's own fixed selectors, and css-what 7.0.0 under svgo in the website's static build, where it parses selectors from committed SVG files. Neither receives a selector from an adversary, and neither reaches the desktop app, its release payloads, the deployed site or the tab-import Worker. No compatible fix exists yet for either: cheerio 1.2.0 fails with css-select 7, and svgo pins css-what 7. Evidence and re-review conditions: docs/security-reviews/2026-12-22-domutils-css-what.md."
     }
   ]
 }

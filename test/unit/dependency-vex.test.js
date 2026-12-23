@@ -267,3 +267,42 @@ test('picomatch, minimatch and Astro VEX stay limited to development tooling and
     if (key.endsWith('node_modules/minimatch')) assert.equal(entry.dev, true, `${key}: minimatch must stay development-only`);
   }
 });
+
+test('domutils and css-what VEX remains limited to the Firefox companion lint tool', () => {
+  const ids = ['GHSA-42h4-gpjh-8xhf', 'GHSA-67qx-9g9r-35qr', 'GHSA-qx47-vpjg-465w', 'GHSA-f3vc-4w2g-4762',
+    'GHSA-5pwf-qwq7-cwxj', 'GHSA-pvqx-4ghw-x6gp', 'GHSA-4x64-245j-54h4', 'GHSA-2xp8-p559-r942', 'GHSA-9j36-46c5-8qff'];
+  const statements = readJson('security/openvex.json').statements
+    .filter((entry) => ids.includes(entry.vulnerability.name) && entry.status === 'not_affected');
+  if (!statements.length) return; // Without the exception, the ordinary audit owns these findings.
+
+  const versionsOf = (file, name) => Object.entries(readJson(file).packages)
+    .filter(([key]) => key.endsWith(`node_modules/${name}`)).map(([, entry]) => entry);
+  const atLeast = (version, floor) => {
+    const [a, b] = [version, floor].map((v) => v.split('.').map(Number));
+    return a[0] !== b[0] ? a[0] > b[0] : a[1] !== b[1] ? a[1] > b[1] : a[2] >= b[2];
+  };
+
+  // The statements apply to every workspace, so nothing else may use an affected domutils.
+  for (const file of ['package-lock.json', 'site/package-lock.json', 'cloudflare/tab-import-worker/package-lock.json']) {
+    for (const entry of versionsOf(file, 'domutils')) {
+      assert.ok(atLeast(entry.version, '4.1.0'), `${file}: affected domutils ${entry.version}; re-review the VEX statements`);
+    }
+  }
+  for (const file of ['package-lock.json', 'cloudflare/tab-import-worker/package-lock.json']) {
+    assert.deepEqual(versionsOf(file, 'css-what'), [], `${file}: css-what entered another dependency graph`);
+  }
+
+  const lock = 'extensions/blanc-tab-import/package-lock.json';
+  for (const [name, version] of [['web-ext', '10.6.0'], ['addons-linter', '10.10.0'], ['cheerio', '1.2.0'],
+    ['domutils', '3.2.2'], ['css-what', '6.2.2']]) {
+    const entries = versionsOf(lock, name);
+    assert.deepEqual(entries.map((entry) => entry.version), [version], `${name}: re-review the dependency chain`);
+    assert.ok(entries.every((entry) => entry.dev === true), `${name}: tooling must stay development-only`);
+  }
+
+  // The linter only reads these committed pages.
+  const pages = path.join(ROOT, 'extensions/blanc-tab-import/web-extension');
+  const html = fs.readdirSync(pages, { recursive: true }).map(String).filter((name) => /\.x?html?$/.test(name));
+  assert.deepEqual(html, ['popup.html'], 'a new companion page requires VEX re-review');
+  assert.ok(fs.statSync(path.join(pages, 'popup.html')).size < 4096, 'a larger companion page requires VEX re-review');
+});
