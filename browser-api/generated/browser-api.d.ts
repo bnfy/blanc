@@ -1033,8 +1033,6 @@ export interface MiniSwitchResult {
 export interface PlayerIsland {
   /** The window's site: a registrable domain, or the host when there is none. */
   site: string;
-  /** Blanc or Blanc Beta is installed, so the Blanc button shows. */
-  blancAvailable: boolean;
   notice: PlayerNotice | null;
 }
 
@@ -1735,11 +1733,6 @@ export interface BlancBrowserAPI {
    * IPC: invoke `chrome:mini-keep`.
    */
   keepMiniWindow(): Promise<boolean>;
-  /**
-   * Blanc Player: bring Blanc (or Blanc Beta) forward, opening it if needed; the page stays in Player.
-   * IPC: send `chrome:player-blanc`.
-   */
-  switchToBlanc(): void;
   /**
    * Blanc Player: dismiss the line under the Island (Got it on the first-visit line ends it for good).
    * IPC: send `chrome:player-notice-dismiss`.

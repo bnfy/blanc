@@ -183,13 +183,13 @@ Given('Player has never opened a page', async function () {
   await this.call('playerResetFirstVisit');
 });
 
-Then('the Island shows "Blanc Player", Back, Forward, Reload, the site and a Blanc button', async function () {
+Then('the Island shows only Back, Forward, Reload and the site', async function () {
   const state = await waitForValue(() => island(this, '127.0.0.1'),
-    (value) => value?.brand === 'Blanc Player' && value.blanc && value.domain?.startsWith('127.0.0.1'), "Player's Island");
+    (value) => value?.flavor === 'player' && value.domain?.startsWith('127.0.0.1'), "Player's Island");
   assert.equal(state.flavor, 'player');
   assert.equal(state.navButtons, 3, 'Back, Forward and Reload');
+  assert.doesNotMatch(state.text, /Blanc/, 'no app name and no Blanc button');
   assert.match(state.domain, /^127\.0\.0\.1(:\d+)?$/);
-  assert.equal(state.blancLabel, 'Switch to Blanc');
 });
 
 Then('the Island has no address field, tab dots, shield, Space mark, favorite, downloads or close button', async function () {
@@ -200,20 +200,13 @@ Then('the Island has no address field, tab dots, shield, Space mark, favorite, d
   );
 });
 
-When("I click the Island's Blanc button", async function () {
-  await waitForValue(() => island(this, '127.0.0.1'), (value) => value?.blanc, 'the Blanc button');
-  await this.call('playerBlancRequests');
-  await island(this, '127.0.0.1', { click: '#pillBlanc' });
+When('I choose Open Blanc in the recent-sites window', async function () {
+  await this.call('playerHomeScript', `document.getElementById('openBlanc').click()`);
 });
 
 Then('Blanc was asked to come forward without a page', async function () {
   const requests = await waitForValue(() => this.call('playerBlancRequests'), (list) => list.length > 0, 'a request to Blanc');
   assert.deepEqual(requests, [{ kind: 'blanc', url: null }]);
-});
-
-Then("the second site's Island has no Blanc button", async function () {
-  const state = await waitForValue(() => island(this, 'insecure.test'), (value) => value?.brand === 'Blanc Player', "the second site's Island");
-  assert.equal(state.blanc, false);
 });
 
 Then('the line {string} shows under the Island', async function (lead) {
@@ -237,7 +230,7 @@ Then('no line shows under the Island', async function () {
 });
 
 Then("no line shows under the second site's Island", async function () {
-  const state = await waitForValue(() => island(this, 'insecure.test'), (value) => value?.brand === 'Blanc Player', "the second site's Island");
+  const state = await waitForValue(() => island(this, 'insecure.test'), (value) => value?.flavor === 'player', "the second site's Island");
   assert.equal(state.notice, null);
 });
 

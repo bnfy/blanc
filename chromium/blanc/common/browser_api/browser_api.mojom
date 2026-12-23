@@ -739,7 +739,6 @@ struct MiniSwitchResult {
 
 struct PlayerIsland {
   string site;
-  bool blanc_available;
   PlayerNotice? notice;
 };
 
@@ -889,7 +888,6 @@ interface Island {
   OpenFindBar();
   SiteInfoForgetCertificateException() => (bool result);
   KeepMiniWindow() => (bool result);
-  SwitchToBlanc();
   DismissPlayerNotice();
   RunPlayerNoticeAction();
   ListMiniSwitchTabs() => (array<MiniSwitchRow> result);

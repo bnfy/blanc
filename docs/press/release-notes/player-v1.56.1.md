@@ -12,8 +12,7 @@ data folder.
 ## What it does
 
 - **One window per site.** Each site you open in Blanc Player gets its own
-  window, with Back, Forward, Reload, the site's address and a **Blanc**
-  button that brings Blanc to the front.
+  window, with Back, Forward, Reload and the site's address.
 - **Your browsing stays in Blanc.** Blanc Player has no address field, tabs,
   Spaces, Favorites or history. A link to another site opens in Blanc.
 - **Recent sites.** Opened on its own, Blanc Player lists the sites you

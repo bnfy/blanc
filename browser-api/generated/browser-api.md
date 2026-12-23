@@ -2,7 +2,7 @@
 
 # browserAPI reference
 
-164 members, exposed only to `blanc-chrome://index/`, `blanc-chrome://overlay/`, `blanc-chrome://permission/`, `blanc-chrome://float/`, `blanc-chrome://glance/`.
+163 members, exposed only to `blanc-chrome://index/`, `blanc-chrome://overlay/`, `blanc-chrome://permission/`, `blanc-chrome://float/`, `blanc-chrome://glance/`.
 
 | Member | Group | Kind | Channel | Signature | Platforms |
 | --- | --- | --- | --- | --- | --- |
@@ -143,7 +143,6 @@
 | `siteInfoForgetCertificateException` | island | invoke | `chrome:site-info-forget-certificate-exception` | `() => Promise<boolean>` | all |
 | `sleepBackgroundTabs` | tabs | invoke | `chrome:sleep-background-tabs` | `() => Promise<TabId[]>` | all |
 | `keepMiniWindow` | island | invoke | `chrome:mini-keep` | `() => Promise<boolean>` | all |
-| `switchToBlanc` | island | send | `chrome:player-blanc` | `()` | all |
 | `dismissPlayerNotice` | island | send | `chrome:player-notice-dismiss` | `()` | all |
 | `runPlayerNoticeAction` | island | send | `chrome:player-notice-action` | `()` | all |
 | `listMiniSwitchTabs` | island | invoke | `chrome:mini-switch-tabs` | `() => Promise<MiniSwitchRow[]>` | all |
@@ -1402,7 +1401,6 @@ A Blanc Player window's Island.
 | Field | Type | Notes |
 | --- | --- | --- |
 | `site` | `string` | The window's site: a registrable domain, or the host when there is none. |
-| `blancAvailable` | `boolean` | Blanc or Blanc Beta is installed, so the Blanc button shows. |
 | `notice` | `PlayerNotice \| null` |  |
 
 ### `PlayerNotice`

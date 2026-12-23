@@ -29,7 +29,8 @@ build.protocols = [];
 delete build.fileAssociations;
 
 delete build.mac.provisioningProfile;
-build.mac.icon = 'build/player-icons/icon.png';
+// No icon of its own: Player keeps Blanc's Sunrise on every platform (owner,
+// December 22, 2026).
 build.mac.entitlements = 'build/entitlements.player.mac.plist';
 // Apple Silicon only: Intel Macs keep Electron Blanc, which plays protected video.
 build.mac.target = [{ target: 'dmg', arch: ['arm64'] }, { target: 'zip', arch: ['arm64'] }];
@@ -43,12 +44,10 @@ build.mac.extendInfo = {
 };
 build.dmg = { ...(build.dmg ?? {}), artifactName: 'Blanc-Player-${version}-${arch}.${ext}' };
 
-build.win.icon = 'build/player-icons/icon.ico';
 // Overrides electron-builder's default build/installer.nsh, Blanc's browser
 // registration; Player's include writes nothing.
 build.nsis = { ...build.nsis, artifactName: 'Blanc-Player-Setup-${version}.${ext}', include: 'build/player-installer.nsh' };
 
-build.linux.icon = 'build/player-icons/icon.png';
 build.linux.executableName = 'blanc-player';
 build.linux.target = [{ target: 'deb', arch: ['x64'] }, { target: 'rpm', arch: ['x64'] }];
 build.linux.extraFiles = [{ from: 'build/player-linux/blanc-repository.asc', to: 'blanc-repository.asc' }];

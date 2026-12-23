@@ -333,7 +333,7 @@ feature's row in [`../parity-matrix.md`](../parity-matrix.md) shouldn't reach
 | F64-7 | A page's own move to another site stays in Player | — | ✅ | ➖ | ➖ |
 | F64-8 | A pop-up opens; a same-site new-tab link loads in the window | — | ✅ | ➖ | ➖ |
 | F64-9 | The Island is Player's | — | ✅ | ➖ | ➖ |
-| F64-10 | The Blanc button brings Blanc forward, and hides without Blanc | — | ✅ | ➖ | ➖ |
+| F64-10 | Open Blanc in the recent-sites window brings Blanc forward | — | ✅ | ➖ | ➖ |
 | F64-11 | The first-visit line shows once | — | ✅ | ➖ | ➖ |
 | F64-12 | Player's menus have none of Blanc's browsing keys | — | ✅ | ➖ | ➖ |
 | F64-13 | Opened directly, Player lists the sites it has played | — | ✅ | ➖ | ➖ |
