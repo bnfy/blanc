@@ -1,18 +1,22 @@
 /* Blanc Player's recent-sites window (spec
    docs/superpowers/specs/2026-11-30-blanc-player-reduced-role-design.md):
-   the Picture Reel's warm dark, always, whatever the system appearance. */
+   Dawn's navy, always, whatever the system appearance. */
 body.player-home {
-  --player-face-top: #23211f;
-  --player-face: #171615;
-  --player-edge: rgba(214, 176, 104, 0.18);
-  --player-text: #f3ead9;
-  --player-text-dim: #b9ab95;
-  --player-accent: #f1d9a6;
-  --player-accent-tint: rgba(214, 176, 104, 0.16);
+  --player-face: #141d2c;
+  --player-edge: rgba(155, 184, 232, 0.18);
+  --player-text: #eff3fa;
+  --player-text-dim: #9baac0;
+  --player-row: rgba(155, 184, 232, 0.08);
+  --player-fill: rgba(155, 184, 232, 0.14);
+  --player-fill-hover: rgba(155, 184, 232, 0.22);
+  --player-field: #0d131e;
+  --player-accent: #f4b09a;
+  --player-accent-tint: rgba(233, 143, 112, 0.16);
+  --player-accent-tint-hover: rgba(233, 143, 112, 0.24);
   color-scheme: dark;
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(180deg, var(--player-face-top), var(--player-face));
+  background: var(--player-face);
   color: var(--player-text);
   -webkit-app-region: drag;
 }
@@ -32,10 +36,9 @@ body.player-home {
   text-align: center;
 }
 .player-home-mark {
-  width: 64px;
-  height: 64px;
-  border-radius: 15px;
-  background: url("player-mark.png") center / cover no-repeat;
+  width: 56px;
+  height: 56px;
+  background: url("player-mark.png") center / contain no-repeat;
 }
 .player-home-head h1 { margin: 0; font-size: 18px; font-weight: 650; }
 .player-home-head p { margin: 0; max-width: 320px; font-size: 13px; color: var(--player-text-dim); }
@@ -47,10 +50,10 @@ body.player-home {
   display: flex;
   align-items: center;
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--player-row);
   -webkit-app-region: no-drag;
 }
-.player-home-row:hover { background: rgba(255, 255, 255, 0.08); }
+.player-home-row:hover { background: var(--player-fill); }
 
 .player-home-open {
   flex: 1;
@@ -74,7 +77,7 @@ body.player-home {
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  background: rgba(243, 234, 217, 0.14);
+  background: var(--player-fill);
   font-size: 12px;
   font-weight: 700;
 }
@@ -116,6 +119,7 @@ body.player-home {
   cursor: pointer;
   -webkit-app-region: no-drag;
 }
+.player-home-blanc:hover { background: var(--player-accent-tint-hover); }
 .player-home-blanc-mark {
   width: 14px;
   height: 14px;

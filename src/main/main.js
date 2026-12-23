@@ -7489,7 +7489,7 @@ function currentTabsPayload() {
     islandSize,
     miniWindow: rt().mini === true,
     miniWindowCanMove: !!miniWindowMoveCandidates(rt()),
-    // Blanc Player's Island: its site, the Blanc button, the line under it.
+    // Blanc Player's Island: its site and the line under it.
     player: playerPayload(rt()),
     adblockEnabled: settings.getSettings().adblockEnabled,
     shieldPopover: activeShieldPopover(serialized),
@@ -12274,7 +12274,7 @@ function registerIpcHandlers() {
     islandSize,
     miniWindow: rt().mini === true,
     miniWindowCanMove: !!miniWindowMoveCandidates(rt()),
-    // Blanc Player's Island: its site, the Blanc button, the line under it.
+    // Blanc Player's Island: its site and the line under it.
     player: playerPayload(rt()),
     ...verticalTabsMetrics(),
   }));
@@ -12795,7 +12795,6 @@ function registerIpcHandlers() {
   // Mini Window (#1138): the Island's Open in Blanc keeps this window.
   chromeHandle('chrome:mini-keep', () => keepMiniWindow(rt()));
   // Blanc Player's Island (player-surface.js lists these for Player only).
-  chromeOn('chrome:player-blanc', () => { if (isPlayer()) bringBlancForward().catch(() => {}); });
   chromeOn('chrome:player-notice-dismiss', () => { if (isPlayer()) dismissPlayerNotice(rt()); });
   chromeOn('chrome:player-notice-action', () => { if (isPlayer()) rt().playerNotice?.run?.(); });
   // Switch to tabs elsewhere (#1734 part 2): never while a private tab is
@@ -13895,7 +13894,6 @@ function openPlayerSite(url) {
     }
     revealPlayerWindow(runtime.window);
     watchPlayerSite(runtime, runtime.activeTabId);
-    void refreshPlayerBlancAvailable(runtime);
     return runtime;
   });
 }
@@ -13956,7 +13954,7 @@ function playerPayload(runtime) {
   const notice = runtime.playerNotice
     ? { kind: runtime.playerNotice.kind, action: runtime.playerNotice.action }
     : firstVisit ? { kind: 'first-visit', action: 'dismiss' } : null;
-  return { site: runtime.player.site, blancAvailable: runtime.playerBlancAvailable === true, notice };
+  return { site: runtime.player.site, notice };
 }
 
 function broadcastPlayerWindow(runtime) {
@@ -13978,13 +13976,6 @@ function dismissPlayerNotice(runtime) {
   }
   ensurePlayerStateStore().updateAndFlush((data) => { data.firstVisitSeen = true; });
   for (const candidate of windowRuntimes.all()) if (candidate.player) broadcastPlayerWindow(candidate);
-}
-
-async function refreshPlayerBlancAvailable(runtime) {
-  const available = !!(await currentBlancApp().catch(() => null));
-  if (runtime.playerBlancAvailable === available) return;
-  runtime.playerBlancAvailable = available;
-  broadcastPlayerWindow(runtime);
 }
 
 // ---- Blanc Player's recent sites (player-sites.json) and its own windows ----
@@ -17437,8 +17428,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
             return {
               flavor: document.documentElement.dataset.flavor ?? null,
               brand: text('pillPlayerBrand'),
-              blanc: shown('pillBlanc'),
-              blancLabel: document.getElementById('pillBlanc')?.getAttribute('aria-label') ?? null,
+              blanc: !!document.querySelector('#islandPill .player-blanc, #pillBlanc'),
               navButtons: [...document.querySelectorAll('#pillNav .pill-btn')].filter((b) => b.getBoundingClientRect().width > 0).length,
               domain: text('pillDomain'),
               dots: shown('pillDots'), shield: shown('pillShield'), space: shown('pillSpace'),

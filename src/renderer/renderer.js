@@ -158,7 +158,6 @@
   const pillShortcuts = document.getElementById('pillShortcuts');
   // Blanc Player (spec 2026-11-30-blanc-player-reduced-role).
   const pillPlayerBrand = document.getElementById('pillPlayerBrand');
-  const pillBlanc = document.getElementById('pillBlanc');
   const playerNotice = document.getElementById('playerNotice');
   const playerNoticeText = document.getElementById('playerNoticeText');
   const playerNoticeAction = document.getElementById('playerNoticeAction');
@@ -1242,9 +1241,9 @@
     window.browserAPI.openSpacesMenu({ ...spacesAnchor(), closing });
   });
 
-  // Blanc Player's Island: its name first, Back, Forward and Reload, the
-  // site, and the Blanc button; everything else hides (styles.css
-  // :root[data-flavor="player"]), and the pill opens nothing. The line under
+  // Blanc Player's Island: its name first, Back, Forward and Reload, then
+  // the site; everything else hides (styles.css :root[data-flavor="player"]),
+  // and the pill opens nothing. The line under
   // it never takes focus, so the page keeps the keyboard.
   const PLAYER_NOTICES = {
     'first-visit': { lead: 'player.notice.firstVisit.lead', body: 'player.notice.firstVisit.body', action: 'player.notice.gotIt' },
@@ -1257,7 +1256,6 @@
     if (!player) {
       if (root.dataset.flavor === 'player') delete root.dataset.flavor;
       pillPlayerBrand.hidden = true;
-      pillBlanc.hidden = true;
       playerNotice.hidden = true;
       return;
     }
@@ -1271,7 +1269,6 @@
     }
     if (reloadBtn.parentElement !== pillNav) pillNav.append(reloadBtn);
     pillPlayerBrand.hidden = false;
-    pillBlanc.hidden = !player.blancAvailable;
     const notice = player.notice && PLAYER_NOTICES[player.notice.kind];
     playerNotice.hidden = !notice;
     const key = notice ? player.notice.kind : null;
@@ -1286,11 +1283,6 @@
     playerNoticeText.append(blancI18n.t(notice.body));
     playerNoticeAction.textContent = blancI18n.t(notice.action);
   }
-  pillBlanc.addEventListener('mousedown', (e) => e.preventDefault());
-  pillBlanc.addEventListener('click', (e) => {
-    e.stopPropagation(); // the pill's own click opens nothing in Player
-    window.browserAPI.switchToBlanc();
-  });
   playerNoticeAction.addEventListener('mousedown', (e) => e.preventDefault());
   playerNoticeAction.addEventListener('click', () => {
     if (playerNoticeKey === 'first-visit') window.browserAPI.dismissPlayerNotice();

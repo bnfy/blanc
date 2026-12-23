@@ -29,7 +29,9 @@ build.protocols = [];
 delete build.fileAssociations;
 
 delete build.mac.provisioningProfile;
-build.mac.icon = 'build/player-icons/icon.png';
+// An Icon Composer package, so the Dock's icon follows Light, Dark, Clear and
+// Tinted by itself.
+build.mac.icon = 'build/player-icons/Icon.icon';
 build.mac.entitlements = 'build/entitlements.player.mac.plist';
 // Apple Silicon only: Intel Macs keep Electron Blanc, which plays protected video.
 build.mac.target = [{ target: 'dmg', arch: ['arm64'] }, { target: 'zip', arch: ['arm64'] }];

@@ -1,5 +1,22 @@
 # Blanc Player's reduced role: a video window, not a second Blanc
 
+## December 22, 2026 amendment: Dawn, and no Blanc button
+
+The owner stopped Player's first release to change its look. These replace
+parts of decisions 1, 3, 4 and 5 and of "The Island" below:
+
+- **The icon is Split Sun in Dawn** (a Codex design round, after the owner
+  turned down gold and bronze and asked for "a more modern/simpler mark"): a sun
+  split at the horizon whose gap opens into a play symbol, coral over blue.
+  Cream tile in Light, navy in Dark, following the Mac's icon style; the cream
+  tile on Windows and Linux.
+- **The interface is always dark** (the owner's choice over following the
+  system): a flat navy face, light text, and coral as the only accent, with the
+  bare mark in the Island and the recent-sites window. No gold and no gradients.
+- **The Island has no Blanc button** (owner: "we don't need this"). It ends at
+  the site. Blanc is still one click away through **Open Blanc** in the
+  recent-sites window, and links to other sites still open in Blanc.
+
 Design approved by the owner on November 30, 2026. Decisions in the Decisions
 section are the owner's, from a brainstorm with mockups on the same day; every
 other choice is marked as Claude's call, and the owner approved those with the

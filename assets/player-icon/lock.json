@@ -1,22 +1,38 @@
 {
   "master": {
-    "path": "assets/player-icon/stillwater-play.svg",
-    "sha256": "09a1949b3fbe0b74d30c3e8cc978bb565ab91adad6c5ec0862567f2877fc32aa"
+    "path": "assets/player-icon/dawn.svg",
+    "sha256": "e3b0322d36003af168110a86bafa2c461c28c3fdfccb2069b57abfaf32ec4dbb"
   },
   "small16": {
-    "path": "assets/player-icon/stillwater-play-16.svg",
-    "sha256": "41838594194ab0dd7b7ab77f2d9208570735d68d6fadb75fb8e76b6d9bd7cbb1"
+    "path": "assets/player-icon/dawn-16.svg",
+    "sha256": "1e6f0ed2f7ae13213466872b786a82894c872c9ce7f0ed9396967a4157f009b5"
   },
-  "small32": {
-    "path": "assets/player-icon/stillwater-play-32.svg",
-    "sha256": "69d21fb9a36f48706787c17b98a8a37d8d6d01952e47a22a87d0eccfb062172b"
+  "mark": {
+    "path": "assets/player-icon/mark-dark.svg",
+    "sha256": "55a74aa84f503797cf013becb4836a4379aa3d50f9ea54f262ec1bcd3420595f"
+  },
+  "composer": {
+    "path": "build/player-icons/Icon.icon/icon.json",
+    "sha256": "f61c7af27a345348c2228325fa067bc2320f3955c796b385ca7c8970ad885018"
+  },
+  "composerSun": {
+    "path": "build/player-icons/Icon.icon/Assets/Sun.svg",
+    "sha256": "5d9c82cc1aa364acafe08facc753900e7fcdf2a0ab02916c464eba26cf420451"
+  },
+  "composerWater": {
+    "path": "build/player-icons/Icon.icon/Assets/Water.svg",
+    "sha256": "94f1071a2758d80d5ba206cf7317736739e8e55302f783f0c10cce32baa41671"
   },
   "png": {
     "path": "build/player-icons/icon.png",
-    "sha256": "a3b88224c84edb2489ed227f5125f48c2258e51d86c37430f2156c0bd347359d"
+    "sha256": "20944163078e23904d5758d21c2fca1823f0da77aa2f3d8f14f53f70af0bffed"
   },
   "ico": {
     "path": "build/player-icons/icon.ico",
-    "sha256": "127c499da3ba94b0cc3a2940d8fb1ac4bb85f5d1be36613e9b3b5d683a60dafb"
+    "sha256": "990a8a15c94e15cc1bffdd422eb5b86fbdc0f8b9c565fce27bdd5ec162689c7e"
+  },
+  "markPng": {
+    "path": "src/renderer/pages/player-mark.png",
+    "sha256": "a823f3fb00c421c80d2d5d72b9731bde70a1832639592becf22972a219d413d1"
   }
 }

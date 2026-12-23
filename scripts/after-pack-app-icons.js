@@ -201,7 +201,7 @@ module.exports = async function afterPackAppIcons(context) {
   // as a default browser when the built bundle claims both the web schemes and
   // HTML documents. Fail here rather than ship a bundle that cannot be default.
   // Blanc Player (spec 2026-11-29) is never a browser and has one icon, its
-  // bundle's (build/player-icons/icon.png): check the opposite role and skip
+  // bundle's (build/player-icons/Icon.icon, which electron-builder compiles): check the opposite role and skip
   // Blanc's adaptive icon catalog.
   const player = context.packager.appInfo.id === 'me.bnfy.blanc.player';
   if (player) {

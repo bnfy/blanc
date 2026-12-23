@@ -2110,10 +2110,6 @@
           "type": "string",
           "doc": "The window's site: a registrable domain, or the host when there is none."
         },
-        "blancAvailable": {
-          "type": "boolean",
-          "doc": "Blanc or Blanc Beta is installed, so the Blanc button shows."
-        },
         "notice": {
           "type": "PlayerNotice | null"
         }
@@ -3956,14 +3952,6 @@
       "params": [],
       "returns": "boolean",
       "doc": "Open in Blanc (#1138): keep this mini window as an ordinary, saved Blanc window. Resolves to false when this window isn't a mini window."
-    },
-    {
-      "name": "switchToBlanc",
-      "group": "island",
-      "kind": "send",
-      "channel": "chrome:player-blanc",
-      "params": [],
-      "doc": "Blanc Player: bring Blanc (or Blanc Beta) forward, opening it if needed; the page stays in Player."
     },
     {
       "name": "dismissPlayerNotice",

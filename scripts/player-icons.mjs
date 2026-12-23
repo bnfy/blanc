@@ -1,17 +1,21 @@
-// Blanc Player's icons: Stillwater Play (owner's pick, November 30, 2026, from
-// a Codex design round, replacing Picture Reel), a brushed-gold play triangle
-// over two tapered reflections on a warm graphite tile, set on its optical
-// center.
-//   assets/player-icon/stillwater-play.svg          the 1024-unit master
-//   assets/player-icon/stillwater-play-{16,32}.svg  simplified drawings for
-//                                                   small sizes, on whole pixels
+// Blanc Player's icons: Split Sun in Dawn (owner's pick, December 22, 2026, from
+// a Codex design round, replacing Stillwater Play), a sun split at the horizon
+// whose gap opens into a play symbol: a coral sun over blue water.
+//   assets/player-icon/dawn.svg       the 1024-unit master, on Blanc's cream
+//   assets/player-icon/dawn-16.svg    the 16 px drawing, its horizon one whole
+//                                     pixel (the master's gap is two at 32 px)
+//   assets/player-icon/mark-dark.svg  the bare mark for Player's navy interface
+//   build/player-icons/Icon.icon      the Mac's Icon Composer package: the same
+//                                     two shapes, cream in Light, navy in Dark.
+//                                     Its tile has no plain "fill", because one
+//                                     beside the variants makes macOS ignore Dark
 // Renders:
-//   build/player-icons/icon.png  1024 px full-bleed tile (Mac and Linux), as
-//                                build/icon.png is for Blanc
-//   build/player-icons/icon.ico  the nine Windows frames build-windows-icons.js
-//                                writes for Blanc: 16 from the 16 px drawing,
-//                                20 to 32 from the 32 px drawing, the rest from
-//                                the master
+//   build/player-icons/icon.png             1024 px full-bleed tile (Linux)
+//   build/player-icons/icon.ico             the nine Windows frames
+//                                           build-windows-icons.js writes for
+//                                           Blanc: 16 from the 16 px drawing,
+//                                           the rest from the master
+//   src/renderer/pages/player-mark.png      the bare mark, 128 px
 // SVG rendering differs between machines (assets/sunrise-mark.lock.json says
 // why), so --write renders once and records SHA-256s in
 // assets/player-icon/lock.json, and --check compares the files with the lock.
@@ -27,8 +31,11 @@ const sharp = require('sharp');
 const { ICON_SIZES, createIco } = require('./build-windows-icons.js');
 
 const ROOT = path.join(import.meta.dirname, '..');
-const MASTER = 'assets/player-icon/stillwater-play.svg';
-const SMALL = { 16: 'assets/player-icon/stillwater-play-16.svg', 32: 'assets/player-icon/stillwater-play-32.svg' };
+const MASTER = 'assets/player-icon/dawn.svg';
+const SMALL = 'assets/player-icon/dawn-16.svg';
+const MARK = 'assets/player-icon/mark-dark.svg';
+const COMPOSER = 'build/player-icons/Icon.icon';
+const MARK_PNG = 'src/renderer/pages/player-mark.png';
 const PNG = 'build/player-icons/icon.png';
 const ICO = 'build/player-icons/icon.ico';
 const LOCK = 'assets/player-icon/lock.json';
@@ -45,7 +52,7 @@ async function render(file, size) {
   return sharp(big).resize(size, size, { kernel: sharp.kernel.lanczos3 }).png(PNG_OPTIONS).toBuffer();
 }
 
-const sourceFor = (size) => (size <= 16 ? SMALL[16] : size <= 32 ? SMALL[32] : MASTER);
+const sourceFor = (size) => (size <= 16 ? SMALL : MASTER);
 
 async function write() {
   const png = await render(MASTER, 1024);
@@ -55,12 +62,17 @@ async function write() {
   await fs.mkdir(path.dirname(at(PNG)), { recursive: true });
   await fs.writeFile(at(PNG), png);
   await fs.writeFile(at(ICO), ico);
+  await fs.writeFile(at(MARK_PNG), await render(MARK, 128));
   const lock = {};
-  for (const [key, file] of [['master', MASTER], ['small16', SMALL[16]], ['small32', SMALL[32]], ['png', PNG], ['ico', ICO]]) {
+  for (const [key, file] of [
+    ['master', MASTER], ['small16', SMALL], ['mark', MARK],
+    ['composer', `${COMPOSER}/icon.json`], ['composerSun', `${COMPOSER}/Assets/Sun.svg`], ['composerWater', `${COMPOSER}/Assets/Water.svg`],
+    ['png', PNG], ['ico', ICO], ['markPng', MARK_PNG],
+  ]) {
     lock[key] = { path: file, sha256: sha256(await fs.readFile(at(file))) };
   }
   await fs.writeFile(at(LOCK), `${JSON.stringify(lock, null, 2)}\n`);
-  console.log(`wrote ${PNG}, ${ICO} and ${LOCK}`);
+  console.log(`wrote ${PNG}, ${ICO}, ${MARK_PNG} and ${LOCK}`);
 }
 
 async function check() {

@@ -2,20 +2,26 @@
 
 // Blanc Player's Island colors (spec
 // docs/superpowers/specs/2026-11-30-blanc-player-reduced-role-design.md):
-// every text on the warm black face, the Blanc button's gold tint and the
-// line under the Island reads at 4.5:1 or better.
+// every text on the navy face, the line under the Island and the recent-sites
+// and Settings pages' rows, buttons and coral reads at 4.5:1 or better.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const css = fs.readFileSync(path.join(__dirname, '../../src/renderer/styles.css'), 'utf8');
-const scope = /:root\[data-flavor="player"\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
-const token = (name) => {
+const read = (file) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
+const scopeOf = (css, selector) => {
+  const at = css.indexOf(`${selector} {`);
+  assert.ok(at >= 0, selector);
+  return css.slice(at, css.indexOf('}', at));
+};
+const tokensIn = (scope) => (name) => {
   const value = new RegExp(`--${name}:\\s*([^;]+);`).exec(scope)?.[1]?.trim();
   assert.ok(value, `--${name} in the Player scope`);
   return value;
 };
+const token = tokensIn(scopeOf(read('src/renderer/styles.css'), ':root[data-flavor="player"]'));
+const pageToken = tokensIn(scopeOf(read('src/renderer/pages/player-home.css'), 'body.player-home'));
 
 function rgba(value) {
   const hex = /^#([0-9a-f]{6})$/i.exec(value);
@@ -33,20 +39,24 @@ const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-test('Player text reads at 4.5:1 on both ends of the Island face', () => {
-  const text = rgba(token('player-text'));
-  for (const face of ['player-face-top', 'player-face']) {
-    assert.ok(contrast(text, rgba(token(face))) >= 4.5, face);
+test('Player text reads at 4.5:1 on the Island and on the line under it', () => {
+  const face = rgba(token('player-face'));
+  assert.ok(contrast(rgba(token('player-text')), face) >= 4.5, 'text');
+  assert.ok(contrast(rgba(token('player-text-dim')), face) >= 4.5, 'dim text');
+  for (const fill of ['player-fill', 'player-fill-hover']) {
+    assert.ok(contrast(rgba(token('player-text')), over(rgba(token(fill)), face)) >= 4.5, fill);
   }
-  assert.ok(contrast(rgba(token('player-text-dim')), rgba(token('player-face-top'))) >= 4.5, 'dim text');
 });
 
-test('the Blanc button reads at 4.5:1 on its gold tint', () => {
-  const tint = over(rgba(token('player-accent-tint')), rgba(token('player-face-top')));
-  assert.ok(contrast(rgba(token('player-accent')), tint) >= 4.5);
-});
-
-test("the line's button reads at 4.5:1", () => {
-  const button = over(rgba('rgba(243, 234, 217, 0.10)'), rgba(token('player-face')));
-  assert.ok(contrast(rgba(token('player-text')), button) >= 4.5);
+test("Player's own pages read at 4.5:1 on rows, buttons and the coral tint", () => {
+  const face = rgba(pageToken('player-face'));
+  assert.equal(pageToken('player-face'), token('player-face'), 'the pages and the Island share one navy');
+  for (const fill of ['player-row', 'player-fill']) {
+    const row = over(rgba(pageToken(fill)), face);
+    assert.ok(contrast(rgba(pageToken('player-text')), row) >= 4.5, `text on ${fill}`);
+    assert.ok(contrast(rgba(pageToken('player-text-dim')), row) >= 4.5, `dim text on ${fill}`);
+  }
+  for (const tint of ['player-accent-tint', 'player-accent-tint-hover']) {
+    assert.ok(contrast(rgba(pageToken('player-accent')), over(rgba(pageToken(tint)), face)) >= 4.5, tint);
+  }
 });

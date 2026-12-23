@@ -1,6 +1,6 @@
 /* Blanc Player's Settings (spec
    docs/superpowers/specs/2026-11-30-blanc-player-reduced-role-design.md): the
-   recent-sites window's warm dark (player-home.css), as a scrolling page. */
+   recent-sites window's navy (player-home.css), as a scrolling page. */
 body.player-settings { -webkit-app-region: no-drag; }
 
 .player-settings-page {
@@ -26,7 +26,7 @@ body.player-settings { -webkit-app-region: no-drag; }
   gap: 10px;
   padding: 8px 8px 8px 12px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--player-row);
   font-size: 13.5px;
 }
 .player-settings-row-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -45,14 +45,14 @@ body.player-settings { -webkit-app-region: no-drag; }
   padding: 5px 10px;
   border: 0;
   border-radius: 8px;
-  background: rgba(243, 234, 217, 0.10);
+  background: var(--player-fill);
   color: var(--player-text);
   font: inherit;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
 }
-.player-settings-button:hover { background: rgba(243, 234, 217, 0.16); }
+.player-settings-button:hover { background: var(--player-fill-hover); }
 .player-settings-button:disabled { cursor: default; opacity: 0.7; }
 
 .player-settings-switch, .player-settings-field {
@@ -66,12 +66,13 @@ body.player-settings { -webkit-app-region: no-drag; }
   padding: 6px 8px;
   border: 1px solid var(--player-edge);
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--player-field);
   color: var(--player-text);
   font: inherit;
   font-size: 13px;
 }
 .player-settings-field input { flex: 1; }
+.player-settings-switch input { accent-color: var(--player-accent); }
 :is(.player-settings-button, .player-settings-field input, .player-settings-section select, .player-settings-switch input):focus-visible {
   outline: 2px solid var(--player-accent);
   outline-offset: 1px;
