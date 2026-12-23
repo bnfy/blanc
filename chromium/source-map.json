@@ -1328,7 +1328,7 @@
     "chrome/browser/resources/settings/performance_page/blanc_modes.ts": "f4abaafc18ea733e57cabcd9a9cac7a149103d958494e4ab0367e75e68dff699",
     "chrome/browser/resources/settings/performance_page/blanc_performance.html.ts": "9d4a98db3b1564bc551d77e9239e6bbdddea2320d93bcad47c6270f0c45d7338",
     "chrome/browser/resources/settings/performance_page/blanc_performance.ts": "9c4c751f7431d68c5fb4135dd7fa3aec5cf4883dbe252bf82053713f9924c832",
-    "chrome/browser/resources/settings/performance_page/blanc_riders.ts": "7fcfff8413cdde6eeae06936d70a00e3147ad63e168827dbf33c66d9e302c1aa",
+    "chrome/browser/resources/settings/performance_page/blanc_riders.ts": "4506fb52721769298ab79b99ff24852f05b76be2636de90e0382cb24cddebda9",
     "chrome/browser/resources/settings/performance_page/performance_page.html.ts": "c4f25733907440b594a238edcc30ffa0ea3fdb81dc1a30386ba65eba15a9b4c6",
     "chrome/browser/resources/settings/performance_page/performance_page_index.html.ts": "51a91c4d3d6d8012c0aa195e3293dd8f44b1cb882b540a03586afe465fa7ca65",
     "chrome/browser/resources/settings/performance_page/performance_page_index.ts": "48fa4243f293b104e933847f1cbcfdbe5c1565d5bdda663f015968db054e4a11",
