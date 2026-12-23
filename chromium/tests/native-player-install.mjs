@@ -108,9 +108,14 @@ async function noticeChecks() {
   await w.native('setProtectedMediaChannel', ['beta']);
   await w.native('setProtectedMediaBlancInstalled', [false]);
   const tab = await w.call('openTab', site + 'first');
-  await shown(['Not now', 'Get released Blanc']);
-  assert.equal(await w.hostEval("BlancPrototypeHost.protectedNotice('install')"), false);
-  result.checks.push('the beta channel keeps the released Blanc notice before Player goes public');
+  if (process.platform === 'linux') {
+    await shown(['Not now', 'Get released Blanc']);
+    assert.equal(await w.hostEval("BlancPrototypeHost.protectedNotice('install')"), false);
+    result.checks.push('a Linux beta keeps the released Blanc notice while Player has no Linux version');
+  } else {
+    await shown(offer);
+    result.checks.push('a beta offers Install Blanc Player');
+  }
   await w.native('setProtectedMediaChannel', ['release']);
   await shown(offer);
   assert.equal(releases, before);

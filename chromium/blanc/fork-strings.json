@@ -3846,5 +3846,101 @@
     "fr": "Certaines extensions nécessitent votre attention.",
     "it": "Alcune estensioni richiedono la tua attenzione.",
     "pt-BR": "Algumas extensões precisam da sua atenção."
+  },
+  "settings.gesture.hint": {
+    "en": "Hold the right mouse button and drag on a page. On a trackpad, hold Alt, then click and drag.",
+    "de": "Halte die rechte Maustaste gedrückt und ziehe auf einer Seite. Auf einem Trackpad: Alt halten, dann klicken und ziehen.",
+    "es": "Mantén pulsado el botón derecho del ratón y arrastra en una página. En un trackpad, mantén pulsada Alt, haz clic y arrastra.",
+    "fr": "Maintenez le bouton droit de la souris enfoncé et faites glisser sur une page. Sur un trackpad, maintenez Alt, puis cliquez et faites glisser.",
+    "it": "Tieni premuto il tasto destro del mouse e trascina su una pagina. Su un trackpad, tieni premuto Alt, poi fai clic e trascina.",
+    "pt-BR": "Segure o botão direito do mouse e arraste em uma página. Num trackpad, segure Alt, depois clique e arraste."
+  },
+  "settings.gesture.hintMac": {
+    "en": "Hold the right mouse button and drag on a page. On a trackpad, hold Option (⌥), then click and drag.",
+    "de": "Halte die rechte Maustaste gedrückt und ziehe auf einer Seite. Auf einem Trackpad: Wahltaste (⌥) halten, dann klicken und ziehen.",
+    "es": "Mantén pulsado el botón derecho del ratón y arrastra en una página. En un trackpad, mantén pulsada Opción (⌥), haz clic y arrastra.",
+    "fr": "Maintenez le bouton droit de la souris enfoncé et faites glisser sur une page. Sur un trackpad, maintenez Option (⌥), puis cliquez et faites glisser.",
+    "it": "Tieni premuto il tasto destro del mouse e trascina su una pagina. Su un trackpad, tieni premuto Opzione (⌥), poi fai clic e trascina.",
+    "pt-BR": "Segure o botão direito do mouse e arraste em uma página. Num trackpad, segure Option (⌥), depois clique e arraste."
+  },
+  "settings.gesture.edit": {
+    "en": "Edit gestures",
+    "de": "Gesten bearbeiten",
+    "es": "Editar gestos",
+    "fr": "Modifier les gestes",
+    "it": "Modifica gesti",
+    "pt-BR": "Editar gestos"
+  },
+  "settings.gesture.left": {
+    "en": "Left",
+    "de": "Nach links",
+    "es": "A la izquierda",
+    "fr": "Vers la gauche",
+    "it": "A sinistra",
+    "pt-BR": "Para a esquerda"
+  },
+  "settings.gesture.right": {
+    "en": "Right",
+    "de": "Nach rechts",
+    "es": "A la derecha",
+    "fr": "Vers la droite",
+    "it": "A destra",
+    "pt-BR": "Para a direita"
+  },
+  "settings.gesture.up": {
+    "en": "Up",
+    "de": "Nach oben",
+    "es": "Hacia arriba",
+    "fr": "Vers le haut",
+    "it": "Verso l’alto",
+    "pt-BR": "Para cima"
+  },
+  "settings.gesture.down": {
+    "en": "Down",
+    "de": "Nach unten",
+    "es": "Hacia abajo",
+    "fr": "Vers le bas",
+    "it": "Verso il basso",
+    "pt-BR": "Para baixo"
+  },
+  "settings.gesture.then": {
+    "en": "{first}, then {next}",
+    "de": "{first}, dann {next}",
+    "es": "{first}, luego {next}",
+    "fr": "{first}, puis {next}",
+    "it": "{first}, poi {next}",
+    "pt-BR": "{first}, depois {next}"
+  },
+  "settings.gesture.padLabel": {
+    "en": "Draw a new gesture, or press the arrow keys",
+    "de": "Neue Geste zeichnen oder Pfeiltasten drücken",
+    "es": "Dibuja un gesto nuevo o pulsa las teclas de flecha",
+    "fr": "Tracez un nouveau geste ou appuyez sur les touches fléchées",
+    "it": "Disegna un nuovo gesto o premi i tasti freccia",
+    "pt-BR": "Desenhe um novo gesto ou pressione as teclas de seta"
+  },
+  "settings.gesture.padPrompt": {
+    "en": "Draw here",
+    "de": "Hier zeichnen",
+    "es": "Dibuja aquí",
+    "fr": "Tracez ici",
+    "it": "Disegna qui",
+    "pt-BR": "Desenhe aqui"
+  },
+  "settings.gesture.padHint": {
+    "en": "Drag in up to three directions, or press the arrow keys.",
+    "de": "Ziehe in bis zu drei Richtungen oder drücke die Pfeiltasten.",
+    "es": "Arrastra en hasta tres direcciones o pulsa las teclas de flecha.",
+    "fr": "Faites glisser dans trois directions au plus, ou appuyez sur les touches fléchées.",
+    "it": "Trascina in un massimo di tre direzioni o premi i tasti freccia.",
+    "pt-BR": "Arraste em até três direções ou pressione as teclas de seta."
+  },
+  "settings.gesture.save": {
+    "en": "Save",
+    "de": "Speichern",
+    "es": "Guardar",
+    "fr": "Enregistrer",
+    "it": "Salva",
+    "pt-BR": "Salvar"
   }
 }
