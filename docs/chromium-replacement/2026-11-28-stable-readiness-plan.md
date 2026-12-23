@@ -165,7 +165,8 @@ December 16, 2026, once a Mac night passed with the Liquid Glass fixes
   `chromium/release/standing.json`, since beta.5. Protected video is no
   longer a waiver: the owner decided on November 29 to ship without it (G1),
   and the `no-drm-handoff` gate passes on each beta.
-- **Intel Macs stay on Electron** (owner, November 29, 2026). The
+- **Intel Mac support ends when Blanc 2.0 is out** (owner, December 23,
+  2026, replacing the November 29 decision to keep them on Electron). The
   replacement is Apple Silicon only on the Mac; see G3.
 
 ## The critical path: protected video
@@ -317,8 +318,10 @@ No platform carries a known failure now.
 | Step | Owner | Target |
 | --- | --- | --- |
 | Measure the Intel share of active Macs | Claude | Done Nov 29 |
-| Decide: build Intel, or drop Intel at the cutover (Electron stays for Intel Macs, with notice) | Owner | Decided Nov 29: Electron stays |
-| Keep Intel Macs on Electron at the cutover: the bridge release moves only Apple Silicon Macs, Electron keeps shipping its Intel build with security releases, and Intel users are told why, in copy the owner approves | Claude, owner approves the copy | Jan 9 |
+| Decide: build Intel, or drop Intel at the cutover (Electron stays for Intel Macs, with notice) | Owner | Decided Nov 29: Electron stays. **Changed Dec 23: Intel is dropped once 2.0 is out** |
+| End Intel support at the cutover: the bridge release never offers 2.0 to an Intel Mac, and it carries the in-app notice for Intel Macs that updates are ending, in copy the owner approves | Claude, owner approves the copy | Jan 9 |
+| Prove it on an Intel build of the bridge: the notice shows, and the updater offers nothing once 2.0 is the latest release | Claude | Jan 15 |
+| When 2.0 is public, take the Intel download and the Intel claims for Blanc off blanc.day and the README; the last Intel version stays on GitHub | Claude, owner approves the copy | With 2.0 |
 
 **Measured November 29, 2026.** The ping Worker keeps no architecture count
 (launch pings send `arch`, but the Worker only forwards it to Google
@@ -332,6 +335,22 @@ most about a third can be Intel.
 **Decided November 29, 2026 (owner: "Leave Intel Macs on Electron").** No x64
 fork build: the replacement is Apple Silicon only on the Mac, and Intel Macs
 keep Electron Blanc.
+
+**Changed December 23, 2026 (owner: "I don't want to support Intel Macs once
+2.0 is out").** There is still no x64 fork build, and Electron Blanc no longer
+goes on for Intel Macs after 2.0.0 is public: no Intel builds and no Intel
+security releases. This also replaces decision 6 of
+`docs/superpowers/specs/2026-11-29-blanc-player-identity-design.md`; Electron
+releases after the cutover are Blanc Player's alone.
+
+- **Last Intel version:** the last Electron release before 2.0.0, planned as
+  the bridge release. A security release needed between the bridge and 2.0.0
+  still ships for Intel, and then that one is the last. It must carry the
+  notice too, because nothing can be added to an Intel Mac's Blanc afterward
+  without another Intel release.
+- **What Intel users are told:** that updates are ending, and to move to a
+  browser that still gets them. Their Blanc keeps working without security
+  fixes, and neither Blanc 2.0 nor Blanc Player runs on an Intel Mac.
 
 ### G4. Moving existing users (spec §8, §10.4)
 
@@ -443,7 +462,8 @@ bnfy/blanc#1996).
    signing and gets security releases, on Mac, Windows and Linux. The owner
    named it **Blanc Player** the same day.
 2. ~~Intel Macs: build them, or leave them on Electron (G3).~~ Decided
-   November 29, 2026: leave them on Electron.
+   November 29, 2026: leave them on Electron. Changed December 23, 2026:
+   Intel support ends once 2.0 is out.
 3. ~~The replacement's version, channel and identity (G4).~~ Decided
    November 29, 2026: it takes over Electron's identity, as Blanc 2.0.0, by
    staged automatic update.
