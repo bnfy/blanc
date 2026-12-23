@@ -10,8 +10,6 @@ the videos and music on sites that use Widevine copy protection.
 - **A dark Island.** The Island at the top of the window is now always dark,
   even when your computer is in light mode, so it no longer stands out beside
   a film. Its ends are fully round.
-- **Nothing under the Island.** The message that appeared the first time you
-  opened a site is gone.
 
 ## Downloads
 
