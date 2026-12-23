@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 240" width="600" height="240">
+<title>Blanc 2 — Champagne</title>
+<g transform="translate(20 70) scale(1)"><g id="Blanc-2-Champagne-C-Paint-marker" role="img" aria-label="Blanc 2"><g id="Wordmark-Champagne-C-Paint-marker" aria-label="Blanc" transform="translate(-4 -4)"><g fill="#F5EFE1" transform="translate(4 4)"><path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/><path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/><path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/><path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/><path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/></g></g><g id="Version-Champagne-C-Paint-marker" aria-label="2" transform="translate(463 49) scale(0.184) translate(-500 -500)">
+<g transform="translate(508 500) scale(.965) rotate(-8.1) translate(-500 -492)" fill="#F04A0A">
+  <path d="M187 440 C171 417 182 389 212 355 C290 272 463 203 614 209 C724 218 775 270 753 353 C722 475 530 595 390 657 C560 629 748 595 887 620 C921 626 939 663 914 671 Q876 675 796 690 C628 718 409 764 193 797 C150 803 105 749 107 711 C108 702 115 691 132 681 C282 593 609 406 608 326 C541 308 407 378 314 452 Q268 492 243 483 Q205 470 187 440Z"/>
+  <path d="M259 827 Q551 764 767 744 Q805 748 766 761 Q551 814 292 866 Q265 864 259 827Z"/>
+  <path d="M316 890 Q547 831 654 829 Q677 839 653 846 Q495 882 361 922 Q334 928 316 890Z"/>
+  <path d="M416 939 Q460 920 564 899 Q585 910 559 923 Q520 942 443 968 Q425 965 416 939Z"/>
+  <path d="M209 319 Q137 299 79 265 Q54 250 84 217 Q114 194 223 300 Q235 313 209 319Z"/>
+  <path d="M294 263 Q240 224 185 139 Q174 110 225 109 Q246 115 310 249 Q310 267 294 263Z"/>
+  <path d="M396 208 Q334 95 345 52 Q359 24 401 54 L419 194 Q418 211 396 208Z"/>
+  <path d="M505 169 Q511 58 542 25 Q573 9 596 39 Q560 120 525 176 Q513 184 505 169Z"/>
+  <path d="M642 161 Q703 70 766 60 Q792 79 767 103 Q707 139 654 174 Q640 181 642 161Z"/>
+  <path d="M761 200 Q837 146 890 158 Q909 184 891 195 Q834 205 766 214 Q754 212 761 200Z"/>
+</g>
+</g></g></g></svg>

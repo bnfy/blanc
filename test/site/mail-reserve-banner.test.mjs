@@ -17,7 +17,7 @@ let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
 
-async function openPage(path = '/', width = 1440, height = 900) {
+async function openPage(path = '/blanc-1', width = 1440, height = 900) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
   const page = await context.newPage();
   // No analytics or other remote requests leave these tests.
@@ -34,7 +34,7 @@ const skip = reservations.open ? false : 'reservations are closed (mail-reservat
 test('the banner leads the site pages, and stays off the Mail, legal and What\'s New pages', { skip }, async () => {
   const { page, context } = await openPage();
   try {
-    for (const path of ['/', '/features', '/download', '/patron']) {
+    for (const path of ['/blanc-1', '/features', '/download', '/patron']) {
       await page.goto(`${baseURL}${path}`);
       const banner = page.locator('.mail-reserve-banner');
       assert.equal(await banner.count(), 1, `${path}: one banner`);
@@ -51,7 +51,7 @@ test('the banner leads the site pages, and stays off the Mail, legal and What\'s
 });
 
 test('the banner scrolls away while the header stays at the top', { skip }, async () => {
-  for (const path of ['/', '/features']) {
+  for (const path of ['/blanc-1', '/features']) {
     const { page, context } = await openPage(path);
     try {
       await page.evaluate(() => scrollTo(0, 600));
@@ -68,7 +68,7 @@ test('the banner scrolls away while the header stays at the top', { skip }, asyn
 
 test('phones show only the short ask and the Join button, on one 40px line, with nothing overflowing', { skip }, async () => {
   for (const width of [320, 375, 640, 641, 1440]) {
-    const { page, context } = await openPage('/', width);
+    const { page, context } = await openPage('/blanc-1', width);
     try {
       const state = await page.evaluate(() => {
         const banner = document.querySelector('.mail-reserve-banner');

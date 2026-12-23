@@ -28,7 +28,7 @@ test('Start Page layout copies keep the Display P3 profile of their captures', a
 
 test('pages use the light copies while full-size links keep the pinned captures', () => {
   const read = file => fs.readFileSync(path.join(site, file), 'utf8');
-  const home = read('src/pages/index.astro');
+  const home = read('src/pages/blanc-1.astro');
   for (const name of ['rest', 'tabs', 'command']) {
     assert.match(home, new RegExp(`<source media="\\(max-width: 760px\\)" srcset="/revamp/island-smithsonian-${name}-v1.36.0-800\\.webp"`));
     assert.match(home, new RegExp(`src="/revamp/island-smithsonian-${name}-v1.36.0-display\\.webp"`));

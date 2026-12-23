@@ -13,12 +13,12 @@ import { chromium, webkit } from 'playwright';
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 const links = ['Browser', 'Privacy & Security', 'Support', 'Mail'];
 const linksAt = (path, width = 1440) => width <= 920 ? [] :
-  path === '/' ? ['Browser', 'Blancmail', 'Privacy & Security', 'Support'] : links;
+  path === '/blanc-1' ? ['Browser', 'Blancmail', 'Privacy & Security', 'Support'] : links;
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
 
-async function openPage(path = '/', width = 1440, options = {}) {
+async function openPage(path = '/blanc-1', width = 1440, options = {}) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...options });
   const page = await context.newPage();
   // No analytics or other remote requests leave these tests.
@@ -51,7 +51,7 @@ test('the header pronunciation plays under the deployed media policies', async (
   const headers = await readFile(new URL('../../site/dist/_headers', import.meta.url), 'utf8');
   const blocks = headers.split(/\n(?=\S)/);
   // Mail pages have no site header (December 9, 2026), so only the site-wide policy applies.
-  for (const [path, rule] of [['/', '/*']]) {
+  for (const [path, rule] of [['/blanc-1', '/*']]) {
     const block = blocks.find(block => block.startsWith(rule + '\n'));
     const policy = block?.match(/^  Content-Security-Policy: (.+)$/m)?.[1];
     assert.ok(policy, `Cloudflare policy for ${path}`);
@@ -77,7 +77,7 @@ test('the header stays at the top, marks the current section and points Download
   const { page, context } = await openPage();
   try {
     for (const [path, current, cta] of [
-      ['/', [], null], ['/features', ['Browser'], '/download'], ['/features/island', ['Browser'], '/download'],
+      ['/blanc-1', [], null], ['/features', ['Browser'], '/download'], ['/features/island', ['Browser'], '/download'],
       ['/trust', ['Privacy & Security'], '/download'], ['/patron', [], '/download'], ['/support', ['Support'], '/download'],
       ['/download', [], '#download-options'],
     ]) {
@@ -95,14 +95,14 @@ test('the header stays at the top, marks the current section and points Download
 
 test('narrow windows fold the links behind Menu, and nothing overflows at any width', async () => {
   for (const width of [320, 390, 760, 768, 800, 920, 921, 1024, 1440]) {
-    const { page, context } = await openPage('/', width);
+    const { page, context } = await openPage('/blanc-1', width);
     try {
-      for (const path of ['/', '/features', '/download']) {
+      for (const path of ['/blanc-1', '/features', '/download']) {
         await page.goto(`${baseURL}${path}`);
         const bar = await header(page);
         assert.deepEqual(bar.shown, linksAt(path, width), `${width}px ${path}: visible links`);
         assert.equal(await page.locator('.site-menu-toggle').isVisible(), width <= 920, `${width}px ${path}: Menu button`);
-        assert.equal(await page.locator('.site-nav-cta').isVisible(), path !== '/', `${width}px ${path}: homepage has its own product actions`);
+        assert.equal(await page.locator('.site-nav-cta').isVisible(), path !== '/blanc-1', `${width}px ${path}: homepage has its own product actions`);
         assert.equal(bar.inBounds, true, `${width}px ${path}: every control inside the viewport`);
         assert.equal(bar.overflow, false, `${width}px ${path}: no horizontal overflow`);
       }
@@ -220,9 +220,9 @@ test('without scripting, Browser is a link to the Features page', async () => {
 });
 
 test('no page offers a dark mode toggle', async () => {
-  const { page, context } = await openPage('/');
+  const { page, context } = await openPage('/blanc-1');
   try {
-    for (const path of ['/', '/features', '/download', '/trust']) {
+    for (const path of ['/', '/blanc-1', '/features', '/download', '/trust']) {
       await page.goto(`${baseURL}${path}`);
       assert.equal(await page.locator('#home-appearance').count(), 0, `${path}: no toggle`);
     }
@@ -230,7 +230,7 @@ test('no page offers a dark mode toggle', async () => {
 });
 
 test('the header stays in view while the page scrolls', async () => {
-  const { page, context } = await openPage('/', 1440, { reducedMotion: 'no-preference' });
+  const { page, context } = await openPage('/blanc-1', 1440, { reducedMotion: 'no-preference' });
   try {
     const top = () => page.evaluate(() => document.querySelector('.site-header').getBoundingClientRect().top);
     for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(60); }
