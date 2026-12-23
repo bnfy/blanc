@@ -45,7 +45,7 @@ December 22, 2026).
    `output/release-gate/<commit>/` folder into the release checkout here. The
    gate opens Blanc windows, so running it on the Studio keeps this Mac free.
    It covers the generated files, unit tests, Player's scenarios, the shared
-   blocking, permission, certificate and download scenarios, sign-in pop-ups,
+   blocking, permission and certificate scenarios, real downloads, sign-in pop-ups,
    secure DNS and `npm audit`. The script reuses those passes for 48 hours,
    reruns only the audit, and runs whatever is missing itself.
 3. **Release.** Use Terminal on an Apple Silicon Mac with a clean checkout of

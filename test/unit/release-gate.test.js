@@ -443,12 +443,20 @@ test('the real key reads the installed trees and the Electron binary in this che
 test("Player's gate runs only what Player ships, and still reruns security", async () => {
   const { STAGES, PLAYER_STAGES, gateFor } = await gate();
   assert.deepEqual(PLAYER_STAGES.map((s) => s.id), [
-    'substrate', 'windows-icons', 'unit', 'acceptance-dry', 'player-acceptance', 'oauth', 'dns-smoke', 'security']);
+    'substrate', 'windows-icons', 'unit', 'acceptance-dry', 'player-acceptance', 'save-downloads', 'oauth', 'dns-smoke', 'security']);
   assert.ok(PLAYER_STAGES.find((s) => s.id === 'security').fresh);
   assert.equal(gateFor().stages, STAGES, "Blanc's own gate is unchanged");
   assert.throws(() => gateFor('other'), /unknown flavor/);
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.equal(pkg.scripts['release:prepare:player'], 'node scripts/release-gate.mjs prepare --flavor player');
+  for (const stage of PLAYER_STAGES) assert.ok(pkg.scripts[stage.script], `npm script ${stage.script} exists`);
+});
+
+test("every feature file in Player's gate has scenarios the desktop run really selects", async () => {
+  const { gateFor, realRunner, PLAYER_FEATURES } = await gate();
+  const chosen = gateFor('player').select(realRunner.expected(root));
+  assert.ok(chosen.filter((s) => s.location.startsWith('spec/acceptance/player.feature:')).length >= 23);
+  assert.deepEqual([...new Set(chosen.map((s) => s.location.replace(/:\d+$/, '')))].sort(), [...PLAYER_FEATURES].sort());
 });
 
 test("Player's acceptance names its scenarios, needs every feature file, and never counts as Blanc's", async () => {
@@ -457,7 +465,7 @@ test("Player's acceptance names its scenarios, needs every feature file, and nev
   const chosen = PLAYER_FEATURES.map((file, index) => ({ location: `${file}:${index + 1}`, name: `Scenario ${index}` }));
   const all = [...EXPECTED, ...chosen];
   assert.deepEqual(gateFor('player').select(all), chosen);
-  assert.throws(() => gateFor('player').select(all.slice(0, -1)), /no scenarios in spec\/acceptance\/downloads\.feature/);
+  assert.throws(() => gateFor('player').select(all.slice(0, -1)), /no scenarios in spec\/acceptance\/site-certificate-safety\.feature/);
 
   const repo = tempDir();
   let clock = T0;
@@ -473,7 +481,7 @@ test("Player's acceptance names its scenarios, needs every feature file, and nev
     assert.equal(one.code, 0, one.output);
     assert.deepEqual(seen[0], chosen.map((s) => s.location), "only Player's scenarios ran");
     assert.match(one.output, /Player gate evidence: commit/);
-    assert.match(one.output, /player-acceptance\s+5\/5 passed/);
+    assert.match(one.output, /player-acceptance\s+4\/4 passed/);
     // A second run reuses it.
     const second = [];
     const two = await runQuiet({ root: repo, runner: runner(second), now: () => (clock += 1000), flavor: 'player' });

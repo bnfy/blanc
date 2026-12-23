@@ -40,16 +40,18 @@ export const STAGES = [
 
 // Blanc Player's own gate (`--flavor player`, scripts/release-player.sh): the
 // checks of what Player ships. Its acceptance runs F64 as Player, and the
-// shared features Player keeps (blocking, permissions, certificates and
-// downloads) as Blanc. Everything else in Blanc's gate covers features Player
+// shared features Player keeps (blocking, permissions and certificates) as
+// Blanc; real downloads have their own script. Everything else in Blanc's gate covers features Player
 // refuses (src/main/player-surface.js); main's CI still ran it on this commit.
 export const PLAYER_FEATURES = [
-  'player', 'ad-blocking', 'permissions-and-auth', 'site-certificate-safety', 'downloads',
+  'player', 'ad-blocking', 'permissions-and-auth', 'site-certificate-safety',
 ].map((name) => `spec/acceptance/${name}.feature`);
 const PLAYER_STAGE_IDS = new Set(['substrate', 'windows-icons', 'unit', 'acceptance-dry', 'acceptance', 'oauth', 'dns-smoke', 'security']);
 export const PLAYER_STAGES = STAGES.filter((stage) => PLAYER_STAGE_IDS.has(stage.id))
   // Its own id, so a Player pass never counts as Blanc's acceptance.
-  .map((stage) => (stage.acceptance ? { ...stage, id: 'player-acceptance' } : stage));
+  .flatMap((stage) => (stage.acceptance
+    ? [{ ...stage, id: 'player-acceptance' }, { id: 'save-downloads', script: 'test:save-downloads:desktop' }]
+    : [stage]));
 
 export function gateFor(flavor = 'blanc') {
   if (flavor === 'blanc') return { flavor, stages: STAGES, name: 'Press gate', select: (expected) => expected };
