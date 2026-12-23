@@ -21,6 +21,20 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-22 — Appearance settings reordered, and Mouse gestures redesigned (new
+  patch 0155, owner).** Settings that change every page (zoom, fonts) now follow the
+  theme; then the Island's settings together, tabs and windows, mini windows, and
+  Mouse gestures near the end. Mouse gestures is a switch, one line that shows each
+  stroke and what it does, and **Edit gestures**, a dialog with the list, a pad and
+  Restore defaults. Strokes are drawn and named in words ("Down, then right"), the pad
+  takes the arrow keys as well as a drag, and a status line says what was added,
+  removed or refused. The preferences, defaults, actions and limits are unchanged;
+  gestures are listed left, right, up, down, then longer ones. The hint names Option on
+  a Mac and Alt elsewhere, in all six languages. The row is its own element
+  (`appearance_page/blanc_mouse_gestures.ts`) instead of code in Chromium's page.
+  `tools/appearance-gestures.test.mjs` holds the order on each platform.
+  The 145 incremental desktop patches cover 459 text paths in 1265 hunks (492 paths in
+  1454 hunks with the foundation baseline).
 - **2026-12-22 — Blanc Beta's app icon is plain Sunrise by default, as in every
   other build (patch 0082, owner).** Only the Mac beta still opened with Sunrise
   Gold (since 2026-11-14); stable, Windows, Linux and Android already use Sunrise.

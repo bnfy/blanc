@@ -25,11 +25,23 @@ try {
  const settings=await inSettings(w,'appearance',async(a,d)=>{
   const enabled=d.find('#blancMouseGestures');if(!enabled)return {missing:'#blancMouseGestures'};
   const initial=enabled.checked;enabled.click();await new Promise(r=>setTimeout(r,250));
-  const host=enabled.getRootNode().host;const select=[...host.shadowRoot.querySelectorAll('select')].find(e=>e.getAttribute('aria-label')==='→');
-  if(!select)return {missing:'right gesture action'};select.value='reload';select.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,250));
-  return {value:{initial,enabled:enabled.checked,action:select.value}};
- });assert.deepEqual(settings,{initial:false,enabled:true,action:'reload'});
- result.checks.push('Settings defaults off, enables gestures and edits the real right-stroke action');
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  d.find('#blancGestureEdit').click();await wait(250);
+  const select=d.all('select').find(e=>e.dataset.pattern==='R');
+  if(!select)return {missing:'right gesture action'};
+  const name=select.getAttribute('aria-label');select.value='reload';select.dispatchEvent(new Event('change',{bubbles:true}));await wait(250);
+  // A new stroke from the keyboard: Down, then right.
+  d.find('#blancGestureAdd').click();await wait(100);
+  for(const key of ['ArrowDown','ArrowRight'])d.find('#pad').dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+  await wait(100);d.find('#save').click();await wait(250);
+  const added=d.all('select').find(e=>e.dataset.pattern==='DR');
+  const names=[name,added?.getAttribute('aria-label')];
+  d.find('#done').click();await wait(250);
+  return {value:{initial,enabled:enabled.checked,action:select.value,names,open:!!enabled.getRootNode().querySelector('cr-dialog')}};
+ });assert.deepEqual(settings,{initial:false,enabled:true,action:'reload',names:['Right','Down, then right'],open:false});
+ // Forward has no gesture once Right reloads, so the new stroke starts with it.
+ const edited=await w.call('setMouseGestures',true);assert.deepEqual(edited.mapping,{D:'closeTab',DR:'forward',L:'back',R:'reload',U:'newTab'});
+ result.checks.push('Settings defaults off, enables gestures, edits the right stroke and adds one from the keyboard');
  page=await tabPage(w,id);await page.evalExpression('1');
  const send=(type,x,y,button='right',modifiers=0)=>page.cdp.send('Input.dispatchMouseEvent',{type,x,y,button,buttons:type==='mouseReleased'?0:button==='right'?2:1,clickCount:type==='mouseMoved'?0:1,modifiers});
  const gesture=async(button='right',modifiers=0)=>{await send('mousePressed',100,140,button,modifiers);await send('mouseMoved',170,140,button,modifiers);await send('mouseReleased',170,140,button,modifiers);};
