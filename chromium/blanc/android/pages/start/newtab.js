@@ -1,5 +1,6 @@
 const isPrivate = new URLSearchParams(location.search).has('private');
-const desktopStart = document.documentElement.dataset.platform !== 'android';
+// The phones (Android's page, and the iPhone and iPad app's) keep their own footer and art.
+const desktopStart = !['android', 'ios'].includes(document.documentElement.dataset.platform);
 if (desktopStart) document.querySelector('link[rel=icon]').href = 'icon-ink.png';
 const isMac = navigator.platform.startsWith('Mac');
 const { t } = blancI18n;
@@ -741,8 +742,7 @@ function decorateTile(tile, item, { mode = 'local' } = {}) {
     tile.textContent = '';
     tile.classList.add('has-icon');
     tile.style.backgroundImage = `url("${item.favicon.replace(/["\\]/g, '\\$&')}")`;
-    if (mode === 'shortcut' && document.documentElement.dataset.platform !== 'android' &&
-        shortcutNeedsContrast(probe)) tile.classList.add('monochrome');
+    if (mode === 'shortcut' && desktopStart && shortcutNeedsContrast(probe)) tile.classList.add('monochrome');
   };
   // A failed decode does NOT clear the stored icon. Stored favicons are already
   // validated PNG data URLs, so a failure here means corrupt bytes, not a dead

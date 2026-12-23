@@ -244,7 +244,7 @@ body.widget-dragging .bb-rail { display: flex; min-height: 96px; }
 
 /* Billboard's icon-only shortcuts. Keep Android's labeled touch grid and
    the other Start Page layouts independent of the desktop tile size. */
-:root:not([data-platform="android"]) #bbFavorites {
+:root:not([data-platform="android"], [data-platform="ios"]) #bbFavorites {
   --shortcut-size: clamp(42px, min(6.8vh, 5vw), 80px);
   --shortcut-paper: light-dark(#fffcf5, #2f2720);
   --shortcut-edge: light-dark(rgb(91 56 19 / 10%), rgb(255 222 191 / 11%));
@@ -757,15 +757,15 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
 
 /* Use the selected visual theme for UI surfaces. Only the default palette
    gets the launch artwork's warm paper and orange clock accents. */
-:root:not([data-platform="android"]) {
+:root:not([data-platform="android"], [data-platform="ios"]) {
   --kickturn-paint: var(--accent);
   --extras-paper: var(--paper);
 }
-:root:not([data-platform="android"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"]):not([data-store-theme]) {
+:root:not([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"]):not([data-store-theme]) {
   --kickturn-paint: light-dark(#f04a0a, #ff641f);
   --extras-paper: light-dark(#fff9ee, #1d1814);
 }
-:root:is([data-store-theme], [data-visual-theme]:not([data-visual-theme="sunrise"], [data-visual-theme="champagne"])):not([data-platform="android"]) #bbFavorites {
+:root:is([data-store-theme], [data-visual-theme]:not([data-visual-theme="sunrise"], [data-visual-theme="champagne"])):not([data-platform="android"], [data-platform="ios"]) #bbFavorites {
   --shortcut-paper: var(--surface);
   --shortcut-edge: var(--card-border);
   --shortcut-ink: var(--ink);
@@ -839,7 +839,7 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
 /* A single in-flow footprint prevents the opened launcher from pushing
    Blancmail, What's New or the Customize control around. */
 .extras-slot, #startExtras { display: contents; }
-:root:not([data-platform="android"]) {
+:root:not([data-platform="android"], [data-platform="ios"]) {
   .footer-left { --footer-pill-height: 46px; }
   .extras-slot { position: relative; display: block; width: 132px; height: var(--footer-pill-height); flex: none; }
   #startExtras, #blancmailPromoPill, .js-patron-callout {
@@ -988,7 +988,7 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
     }
   }
 }
-:root:not([data-platform="android"]) {
+:root:not([data-platform="android"], [data-platform="ios"]) {
   .extras-slot { anchor-name: --start-checklist; }
   .migration-checklist-shell { anchor-name: none; }
   .migration-checklist {
@@ -1002,7 +1002,7 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
 }
 @keyframes extras-in { from { opacity: 0; transform: translateY(5px) scale(.92); } }
 @media (min-width: 560px) {
-  :root:not([data-platform="android"]) #startExtras.is-open { bottom: calc(100% + 9px); max-height: calc(100vh - 110px); }
+  :root:not([data-platform="android"], [data-platform="ios"]) #startExtras.is-open { bottom: calc(100% + 9px); max-height: calc(100vh - 110px); }
 }
 
 /* Kickturn keeps the native Island clear and leaves the center to time,
