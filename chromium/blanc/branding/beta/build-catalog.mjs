@@ -17,7 +17,7 @@ const out = path.join(here, '../release');
 const work = await fs.mkdtemp(path.join(os.tmpdir(), 'blanc-icons-'));
 const hash = async file => crypto.createHash('sha256').update(await fs.readFile(file)).digest('hex');
 // Each colorway's compiled name: the default takes BlancDK.
-const STACKS = {ink: 'BlancDK', 'sunrise': 'Icon', 'sunrise-dark': 'SunriseDark', 'sunrise-gold': 'SunriseGold', 'sunrise-spectrum': 'SunriseSpectrum', 'sunrise-amber': 'SunriseAmber'};
+const STACKS = {ink: 'BlancDK', 'blanc-2': 'Blanc2', 'blanc-2-cream': 'Blanc2Cream', 'sunrise': 'Icon', 'sunrise-dark': 'SunriseDark', 'sunrise-gold': 'SunriseGold', 'sunrise-spectrum': 'SunriseSpectrum', 'sunrise-amber': 'SunriseAmber'};
 try {
   const packages = await icons.writeMacIconPackages(work);
   const ink = path.join(work, 'BlancDK.icon');
@@ -33,6 +33,26 @@ try {
   });
   await fs.writeFile(path.join(ink, 'icon.json'), JSON.stringify(document, null, 2));
   packages.push(ink);
+
+  // Use the Island's actual brushwork. Inset the rays and underline inside
+  // the same glass tile as Ink without changing the bundle's primary icon.
+  const versions = [
+    {id: 'blanc-2', background: '#2F271F', darkBackground: '#1D1814'},
+    {id: 'blanc-2-cream', background: '#F5EFE1', darkBackground: '#1D1814'},
+  ];
+  const two = await sharp(path.join(here, '../../island/icons/blanc-2.svg'))
+    .resize(864, 864).extend({ top: 80, bottom: 80, left: 80, right: 80, background: '#00000000' })
+    .png().toBuffer();
+  for (const {id, background, darkBackground} of versions) {
+    const pkg = path.join(work, STACKS[id] + '.icon');
+    await fs.mkdir(path.join(pkg, 'Assets'), { recursive: true });
+    await fs.writeFile(path.join(pkg, 'Assets', 'blanc-2.png'), two);
+    const doc = icons.createIconDocument({
+      background, darkBackground, imageName: 'blanc-2.png', layerName: 'Blanc 2', glass: true, specular: true,
+    });
+    await fs.writeFile(path.join(pkg, 'icon.json'), JSON.stringify(doc, null, 2));
+    packages.push(pkg);
+  }
   const compiled = path.join(work, 'compiled');
   await fs.mkdir(compiled);
   execFileSync('xcrun', ['actool', ...packages, '--compile', compiled, '--output-partial-info-plist',
@@ -54,6 +74,11 @@ try {
   }
   await fs.writeFile(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
   execFileSync(process.execPath, [path.join(here, 'render-dock-icons.mjs'), work], { stdio: 'inherit' });
+  // Unpackaged builds use the embedded PNG instead of the bundle's Dock images.
+  for (const {id} of versions) {
+    await sharp(path.join(here, 'dock', STACKS[id] + '-light.png')).resize(256, 256)
+      .png().toFile(path.join(here, '../../island/pages', 'icon-' + id + '.png'));
+  }
 } finally {
   await fs.rm(work, { recursive: true, force: true });
 }

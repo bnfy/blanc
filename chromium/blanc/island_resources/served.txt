@@ -58,6 +58,8 @@ pages/history-groups.js
 pages/history.html
 pages/history.js
 pages/i18n.js
+pages/icon-blanc-2-cream.png
+pages/icon-blanc-2.png
 pages/icon-ink.png
 pages/icon-sunrise-amber-dark.png
 pages/icon-sunrise-amber.png

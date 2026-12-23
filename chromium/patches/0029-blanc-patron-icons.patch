@@ -109,7 +109,7 @@ index 77c3e5d..1829818 100644
        blancSurfaceStyleOptions_: {type: Array},
        sidePanelAlignmentOverridesPref_: {type: Object},
        sidePanelIsRightAlignedPref_: {type: Object},
-@@ -202,6 +205,17 @@ export class SettingsAppearancePageElement extends
+@@ -202,6 +205,19 @@ export class SettingsAppearancePageElement extends
      {value: 'extra-large',
       name: loadTimeData.getString('blancIslandSizeExtraLarge')},
    ];
@@ -117,6 +117,8 @@ index 77c3e5d..1829818 100644
 +  // Shipping's APP_ICON_LABELS: names, the same in every language.
 +  protected accessor blancAppIconOptions_: DropdownMenuOptionList = [
 +    {value: 'ink', name: 'Ink'},
++    {value: 'blanc-2', name: 'Blanc 2'},
++    {value: 'blanc-2-cream', name: 'Blanc 2 Cream'},
 +    {value: 'sunrise', name: 'Sunrise'},
 +    {value: 'sunrise-dark', name: 'Sunrise Dark'},
 +    {value: 'sunrise-gold', name: 'Sunrise Gold'},

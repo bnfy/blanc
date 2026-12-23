@@ -16,9 +16,14 @@ const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-icon-catalog-'));
 try {
  await f.launch(config,path.join(parent,'fixture'),{testHooks:true,diskAssets:false});await installDriver(f.host);await assertRendering(e=>f.host.eval(e));await w.reset();
  const catalog=await inSettings(w,'appearance',async(a,d)=>{const select=d.find('#blancAppIcon')?.shadowRoot?.querySelector('select');return select?{value:[...select.options].filter(o=>!o.disabled&&!o.hidden).map(o=>o.value)}:{missing:'#blancAppIcon'};});
- assert.deepEqual(catalog,['ink','sunrise','sunrise-dark','sunrise-gold','sunrise-spectrum','sunrise-amber']);
+ assert.deepEqual(catalog,['ink','blanc-2','blanc-2-cream','sunrise','sunrise-dark','sunrise-gold','sunrise-spectrum','sunrise-amber']);
  for(const icon of catalog){await w.call('setAppIcon',icon);await w.waitFor(()=>w.call('appIcon'),value=>value===icon,'catalog icon '+icon);}
- result.checks.push('the six catalog icons remain selectable without a Patron key');
+ result.checks.push('all eight catalog icons remain selectable without a Patron key');
+ await w.call('setAppIcon','blanc-2');
+ await w.waitFor(()=>w.call('appIcon'),value=>value==='blanc-2','select Blanc 2');
+ await w.relaunch();
+ assert.equal(await w.call('appIcon'),'blanc-2');
+ result.checks.push('the optional Blanc 2 mark survives restart');
  await inSettings(w,'appearance',async()=>{await new Promise((resolve,reject)=>chrome.settingsPrivate.setPref('blanc.app_icon','ember','',ok=>ok?resolve():reject(Error('Preference rejected'))));return {value:true};});
  await w.waitFor(()=>w.call('appIcon'),value=>value==='ink','retired icon normalized');
  const stored=await inSettings(w,'appearance',async()=>({value:(await new Promise(resolve=>chrome.settingsPrivate.getPref('blanc.app_icon',resolve))).value}));

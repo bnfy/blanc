@@ -32,7 +32,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const sharp = createRequire(path.join(here, '../../../../package.json'))('sharp');
 const ICTOOL = '/Applications/Icon Composer.app/Contents/Executables/ictool';
 // Each Dock image's package; Ink compiles as BlancDK, the bundle icon.
-const DOCK_STACKS = {Ink: 'BlancDK', Icon: 'Icon', SunriseDark: 'SunriseDark', SunriseGold: 'SunriseGold', SunriseSpectrum: 'SunriseSpectrum', SunriseAmber: 'SunriseAmber'};
+const DOCK_STACKS = {Ink: 'BlancDK', Blanc2: 'Blanc2', Blanc2Cream: 'Blanc2Cream', Icon: 'Icon', SunriseDark: 'SunriseDark', SunriseGold: 'SunriseGold', SunriseSpectrum: 'SunriseSpectrum', SunriseAmber: 'SunriseAmber'};
 const CANVAS = 1024, TILE = 824;
 
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');

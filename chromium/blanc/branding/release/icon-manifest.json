@@ -8,14 +8,18 @@
     "SunriseGold": "5ae35ee65292285c68b46171af26a6449f9297eba2db60858c8928444243b324",
     "SunriseSpectrum": "b24f1675fc2c84c85bfa0761b852215387957fda422843781c83e6c17b474477",
     "SunriseAmber": "bc81b1ac0edfc5542c5301ee61e5e506d873bf76c471afb9d4f8db6960e6a039",
-    "BlancDK": "0a54bf37c9ec2cf70d4b4473f763ad90ade5d906b1f0ea096abba9ab432c0baf"
+    "BlancDK": "0a54bf37c9ec2cf70d4b4473f763ad90ade5d906b1f0ea096abba9ab432c0baf",
+    "Blanc2": "937f745826945fa814fc2d84d53646efd8ac25d1ca9c695f007922f69e53d289",
+    "Blanc2Cream": "122ec33b37f125a301da93831fc0564e01b3ac41d5a055236421537e57009621"
   },
   "outputs": {
-    "Assets.car": "e1d49a70b8d6bb03964aab24f89e65c64961b629ad7eedfbe098adb6b6046a94",
+    "Assets.car": "0f6bc3f0dd0ab17dbed3445d67ec9fe170ea7a615c5b9ec4d1e1ecaf1978d906",
     "app.icns": "1d06ccf257d9ac7b9c60ee4d768bff06617e29e2635e99553248f29faa1ba2f5"
   },
   "stacks": {
     "ink": "BlancDK",
+    "blanc-2": "Blanc2",
+    "blanc-2-cream": "Blanc2Cream",
     "sunrise": "Icon",
     "sunrise-dark": "SunriseDark",
     "sunrise-gold": "SunriseGold",
