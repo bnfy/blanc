@@ -955,6 +955,12 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
   }
   .footer-left { order: 0; gap: 10px; }
   .footer-appearance { flex: none; gap: 9px; margin-inline-start: auto; }
+  /* The ramp behind the footer runs from light wood to deep shadow, so the
+     outlined pills take the Extras paper instead of showing it through. */
+  .migration-checklist-shell, .js-patron-callout, .js-whats-new {
+    background: var(--extras-paper);
+    box-shadow: 0 3px 14px #2f0f0226;
+  }
   #kickturnSwap, #customizeButton {
     box-sizing: border-box;
     display: grid; place-items: center;
