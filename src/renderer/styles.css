@@ -4889,7 +4889,6 @@ html[data-surface="glance"] .glance-header {
   line-height: 1.4;
 }
 .player-notice[hidden] { display: none; }
-.player-notice-text strong { font-weight: 650; }
 .player-notice-action {
   flex: 0 0 auto;
   padding: 5px 10px;

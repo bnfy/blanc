@@ -181,10 +181,6 @@ Given("Blanc isn't installed", async function () {
   await this.call('playerSetBlancApps', []);
 });
 
-Given('Player has never opened a page', async function () {
-  await this.call('playerResetFirstVisit');
-});
-
 Then('the Island shows only Back, Forward, Reload and the site', async function () {
   const state = await waitForValue(() => island(this, '127.0.0.1'),
     (value) => value?.flavor === 'player' && value.domain?.startsWith('127.0.0.1'), "Player's Island");
@@ -211,11 +207,6 @@ Then('Blanc was asked to come forward without a page', async function () {
   assert.deepEqual(requests, [{ kind: 'blanc', url: null }]);
 });
 
-Then('the line {string} shows under the Island', async function (lead) {
-  const state = await waitForValue(() => island(this, '127.0.0.1'), (value) => value?.notice?.startsWith(lead), 'the first-visit line');
-  assert.match(state.notice, /Your tabs, Favorites and Spaces stay in Blanc\./);
-});
-
 Then('the page kept the keyboard focus', async function () {
   const state = await island(this, '127.0.0.1');
   assert.equal(state.stripFocused, false, 'the line never takes focus');
@@ -229,11 +220,6 @@ When('I press {string} on that line', async function (label) {
 
 Then('no line shows under the Island', async function () {
   await waitForValue(() => island(this, '127.0.0.1'), (value) => value && value.notice === null, 'the line gone');
-});
-
-Then("no line shows under the second site's Island", async function () {
-  const state = await waitForValue(() => island(this, 'insecure.test'), (value) => value?.flavor === 'player', "the second site's Island");
-  assert.equal(state.notice, null);
 });
 
 Then('no menu item answers New Tab, New Window, the address field, Reopen Closed Tab or a tab number', async function () {

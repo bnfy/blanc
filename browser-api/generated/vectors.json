@@ -6936,28 +6936,6 @@
         false
       ]
     },
-    "dismissPlayerNotice": {
-      "kind": "send",
-      "platforms": [
-        "darwin",
-        "win32",
-        "linux"
-      ],
-      "channel": "chrome:player-notice-dismiss",
-      "calls": [
-        {
-          "label": "typical",
-          "args": [],
-          "sends": [
-            {
-              "kind": "send",
-              "channel": "chrome:player-notice-dismiss",
-              "args": []
-            }
-          ]
-        }
-      ]
-    },
     "runPlayerNoticeAction": {
       "kind": "send",
       "platforms": [

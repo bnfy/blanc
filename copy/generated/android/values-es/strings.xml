@@ -2908,9 +2908,6 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="player_menu_zoom_window">Zoom</string>
     <string name="player_menu_full_screen">Activar pantalla completa</string>
     <string name="player_island_brand">Blanc Player</string>
-    <string name="player_notice_first_visit_lead">Blanc Player reproduce el vídeo protegido para Blanc.</string>
-    <string name="player_notice_first_visit_body">Tus pestañas, Favoritos y Spaces se quedan en Blanc.</string>
-    <string name="player_notice_got_it">Entendido</string>
     <string name="player_notice_saved">Guardado en Descargas</string>
     <string name="player_notice_show">Mostrar</string>
     <string name="player_notice_update_ready">Hay una actualización de Blanc Player lista.</string>

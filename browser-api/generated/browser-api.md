@@ -2,7 +2,7 @@
 
 # browserAPI reference
 
-163 members, exposed only to `blanc-chrome://index/`, `blanc-chrome://overlay/`, `blanc-chrome://permission/`, `blanc-chrome://float/`, `blanc-chrome://glance/`.
+162 members, exposed only to `blanc-chrome://index/`, `blanc-chrome://overlay/`, `blanc-chrome://permission/`, `blanc-chrome://float/`, `blanc-chrome://glance/`.
 
 | Member | Group | Kind | Channel | Signature | Platforms |
 | --- | --- | --- | --- | --- | --- |
@@ -143,7 +143,6 @@
 | `siteInfoForgetCertificateException` | island | invoke | `chrome:site-info-forget-certificate-exception` | `() => Promise<boolean>` | all |
 | `sleepBackgroundTabs` | tabs | invoke | `chrome:sleep-background-tabs` | `() => Promise<TabId[]>` | all |
 | `keepMiniWindow` | island | invoke | `chrome:mini-keep` | `() => Promise<boolean>` | all |
-| `dismissPlayerNotice` | island | send | `chrome:player-notice-dismiss` | `()` | all |
 | `runPlayerNoticeAction` | island | send | `chrome:player-notice-action` | `()` | all |
 | `listMiniSwitchTabs` | island | invoke | `chrome:mini-switch-tabs` | `() => Promise<MiniSwitchRow[]>` | all |
 | `goToMiniSwitchTab` | island | invoke | `chrome:mini-switch-go` | `(key: string) => Promise<MiniSwitchResult>` | all |
@@ -1409,5 +1408,5 @@ The line under a Blanc Player Island.
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `kind` | `string` | first-visit, download or update. |
-| `action` | `string` | dismiss, show or restart: what its button does. |
+| `kind` | `string` | download or update. |
+| `action` | `string` | show or restart: what its button does. |

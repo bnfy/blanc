@@ -10251,18 +10251,6 @@
     "message": "Blanc Player",
     "source": "sha256:4a668d61389f56a2c0c9893a4eb0fae0336fe0a5cbbec4d60638e3994743586a"
   },
-  "player.notice.firstVisit.lead": {
-    "message": "Blanc Player reproduce el vídeo protegido para Blanc.",
-    "source": "sha256:ee7a7d1288a45571310adc0ea13e66d3ed8c211b68ea257b225605c023409b26"
-  },
-  "player.notice.firstVisit.body": {
-    "message": "Tus pestañas, Favoritos y Spaces se quedan en Blanc.",
-    "source": "sha256:76c8b05ebfef4e7eba6bc018687171bc67f4be3dd3c4286c0cf3f819ec8361a5"
-  },
-  "player.notice.gotIt": {
-    "message": "Entendido",
-    "source": "sha256:ac60d37d2af45eeab3216b260db0e9bb9f1c1e0fcf912c87959ecb19805fc54c"
-  },
   "player.notice.saved": {
     "message": "Guardado en Descargas",
     "source": "sha256:6f91399501eadf5d53e01ac0279c928a5fb9780b9ac197d04d18ea08da8939a8"

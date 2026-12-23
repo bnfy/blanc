@@ -242,7 +242,6 @@ if (TRUSTED_CHROME_DOCUMENTS.has(window.location.href)) {
   keepMiniWindow: () => ipcRenderer.invoke('chrome:mini-keep'),
   // Blanc Player: dismiss or act on the line under the Island (spec
   // 2026-11-30-blanc-player-reduced-role).
-  dismissPlayerNotice: () => ipcRenderer.send('chrome:player-notice-dismiss'),
   runPlayerNoticeAction: () => ipcRenderer.send('chrome:player-notice-action'),
   // Switch to tabs elsewhere from a mini window (#1734 part 2).
   listMiniSwitchTabs: () => ipcRenderer.invoke('chrome:mini-switch-tabs'),

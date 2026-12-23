@@ -2908,9 +2908,6 @@ Você pode tentar de novo com “%2$s” ou reinstalar a partir de blanc.day.</s
     <string name="player_menu_zoom_window">Zoom</string>
     <string name="player_menu_full_screen">Entrar em Tela Cheia</string>
     <string name="player_island_brand">Blanc Player</string>
-    <string name="player_notice_first_visit_lead">O Blanc Player reproduz vídeos protegidos para o Blanc.</string>
-    <string name="player_notice_first_visit_body">Suas abas, Favoritos e Spaces ficam no Blanc.</string>
-    <string name="player_notice_got_it">Entendi</string>
     <string name="player_notice_saved">Salvo em Downloads</string>
     <string name="player_notice_show">Mostrar</string>
     <string name="player_notice_update_ready">Uma atualização do Blanc Player está pronta.</string>
