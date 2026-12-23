@@ -11,7 +11,7 @@
     "- **Touch ID passkeys** work, in ordinary and private windows."
   ],
   "notes": {
-    "no-drm-handoff": "- **Protected video** (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc.",
+    "no-drm-handoff": "- **Protected video** (such as Netflix or Spotify) doesn't play in Blanc Beta. A notice offers to install Blanc Player, a small companion app, and opens the page there.",
     "production-sync-real-device": "- **Sync** is included but still being checked against the live service, so don't rely on it yet."
   },
   "waivers": {
@@ -60,10 +60,10 @@
         "chromium/release/stage-sparkle.py"
       ],
       "lastPass": {
-        "version": "2.0.0-beta.26",
-        "sourceCommit": "f4612d39ce1b10e78fbb27cc87fb18a1b102255b",
-        "evidence": "evidence/foundation/beta26/sparkle-N-to-N+1.json",
-        "sha256": "91caedd4166aef4e6508922bb7c5412d2f768c246fb42325a14a6c358ffdedbb"
+        "version": "2.0.0-beta.28",
+        "sourceCommit": "aa1e429fce90862080a131b0fcd4fbbe2c4c5325",
+        "evidence": "evidence/foundation/beta28/sparkle-N-to-N+1.json",
+        "sha256": "027b23bb1b0ce8b91e09cd9603152a33e59725a210c87be1faea60962379eb48"
       }
     },
     "desktop-sync": {
@@ -83,7 +83,7 @@
     },
     "no-drm-handoff": {
       "who": "claude",
-      "check": "native-protected-media.mjs on the prototype (the notice, Not now, Open in released Blanc, Get released Blanc)",
+      "check": "native-protected-media.mjs on the prototype (the notice, Not now, and installing, opening or getting Blanc Player)",
       "paths": [
         "chromium/blanc/browser/ui/protected_media.inc",
         "chromium/blanc/browser/ui/app_menus_mac.*",
@@ -91,10 +91,10 @@
         "chromium/patches/*protected-media*"
       ],
       "lastPass": {
-        "version": "2.0.0-beta.24",
-        "sourceCommit": "348854f97138214dde0c9b493c973fa4a97ef476",
-        "evidence": "evidence/foundation/beta24/no-drm-handoff.json",
-        "sha256": "8473adc9350f5df1b7f096b0449e244232d11c0d02f22261d2d241fd5dbf9371"
+        "version": "2.0.0-beta.28",
+        "sourceCommit": "aa1e429fce90862080a131b0fcd4fbbe2c4c5325",
+        "evidence": "evidence/foundation/beta28/no-drm-handoff.json",
+        "sha256": "8d7bfa15bbf40898c193011365246725f8eb6127faaf4b981aacf73a242e50d3"
       }
     }
   },

@@ -60,3 +60,21 @@ test('the import asks for the Keychain item under the account Electron gives it'
   assert.match(body, /for \(NSString\* account in @\[ @"Blanc Key", @"Blanc" \]\)/);
   assert.match(body, /kSecAttrAccount : account/);
 });
+
+test('every channel opens with plain Sunrise as its app icon (owner, 2026-12-22)', () => {
+  const ui = read('blanc/browser/ui/blanc_prototype_ui.cc');
+  assert.match(read('patches/0029-blanc-patron-icons.patch'), /RegisterStringPref\("blanc\.app_icon", "sunrise"\)/);
+  assert.doesNotMatch(ui, /SetDefaultPrefValue\(kAppIconPref/, 'no channel replaces the registered default');
+  // Blanc Beta and Blanc 2.0 share one catalog, whose bundle icon is Sunrise.
+  const patch = read('patches/0082-blanc-beta-app-icon.patch');
+  assert.doesNotMatch(patch, /branding\/beta\/(Assets|app)/);
+  const catalog = JSON.parse(read('blanc/branding/release/icon-manifest.json'));
+  assert.equal(catalog.stacks.sunrise, 'BlancDK');
+  // Every colorway the Dock can be handed has its Light and Dark image, built in.
+  const images = Object.keys(JSON.parse(read('blanc/branding/beta/icon-manifest.json')).dock).sort();
+  const dock = ui.slice(ui.indexOf('const char* stack = icon == "sunrise"'), ui.indexOf('SetDockIconFromBundle(std::string(stack)'));
+  const stacks = [...dock.matchAll(/\? "(\w+)"/g)].map(m => m[1]);
+  assert.equal(stacks.length, 5);
+  assert.deepEqual(stacks.flatMap(name => [`${name}-dark.png`, `${name}-light.png`]).sort(), images);
+  assert.deepEqual([...read('blanc/BUILD.gn').match(/foreach\(name, \[ (.*?) \]\)/)[1].matchAll(/"(\w+)"/g)].map(m => m[1]).sort(), stacks.sort());
+});

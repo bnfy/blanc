@@ -93,7 +93,6 @@
     "patches/0086-blanc-reuse-new-tab.patch",
     "patches/0087-blanc-restored-window-frame.patch",
     "patches/0088-blanc-tab-switch-order.patch",
-    "patches/0089-blanc-dock-active-tab.patch",
     "patches/0090-blanc-trust-receipt.patch",
     "patches/0091-blanc-protected-media-notice.patch",
     "patches/0092-blanc-profile-import-marker.patch",
@@ -152,6 +151,7 @@
     "patches/0151-blanc-windows-linux-stable.patch",
     "patches/0152-blanc-stable-about-channel.patch",
     "patches/0153-blanc-stable-channel-windows-mac.patch",
-    "patches/0154-blanc-window-zoom-frames.patch"
+    "patches/0154-blanc-window-zoom-frames.patch",
+    "patches/0155-blanc-appearance-order-and-gestures.patch"
   ]
 }

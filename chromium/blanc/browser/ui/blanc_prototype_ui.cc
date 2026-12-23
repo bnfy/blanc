@@ -842,9 +842,6 @@ double BlancPagesZoom(const PrefService& prefs) {
 }
 // Shipping's appIcon (F17; registered by patch 0029).
 constexpr char kAppIconPref[] = "blanc.app_icon";
-// Blanc Beta's bundle icon is Sunrise Gold (owner, 2026-11-14), so that is
-// its default; the other channels keep shipping's Sunrise.
-constexpr const char* kDefaultAppIcon = BUILDFLAG(BLANC_BETA_CHANNEL) ? "sunrise-gold" : "sunrise";
 // The catalog is independent of Patron. Retired or corrupt saved identifiers
 // fall back before Settings and the Dock read them, as shipping settings does.
 // F62: the default page zoom is device-wide (blanc.page_zoom, a percent),
@@ -892,11 +889,6 @@ void FollowDevicePageZoom(Profile* profile) {
 }
 void NormalizeAppIcon(Profile* profile) {
   auto* prefs = profile->GetOriginalProfile()->GetPrefs();
-  // Patch 0029 registers shipping's Sunrise; a channel with another default
-  // replaces it here, before Settings and the Dock first read it.
-  const base::Value* registered = prefs->GetDefaultPrefValue(kAppIconPref);
-  if (registered && *registered != base::Value(kDefaultAppIcon))
-    prefs->SetDefaultPrefValue(kAppIconPref, base::Value(kDefaultAppIcon));
   const auto& icon = prefs->GetString(kAppIconPref);
   if (icon != "sunrise" && icon != "sunrise-dark" && icon != "sunrise-gold" &&
       icon != "sunrise-spectrum" && icon != "sunrise-amber") {
@@ -9840,18 +9832,12 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       Reply(id, true, base::Value(std::move(titles)));
       return;
     }
-    // N18: the Dock menu as it would open now, its current-tab row, the
-    // Dock tile's badge, and the app menu's Check for Updates… clicked.
+    // N18: the Dock menu as it would open now, the Dock tile's badge, and the app menu's Check for Updates… clicked.
     if (message[1].GetString() == "dockMenu" && message[2].GetList().empty()) {
       base::ListValue titles;
       for (const auto& title : blanc::DockMenuItemTitles()) titles.Append(base::UTF16ToUTF8(title));
       Reply(id, true, base::Value(base::DictValue().Set("titles", std::move(titles))
-          .Set("activeTabIcon", blanc::DockMenuItemHasImage(65041))
           .Set("badge", base::UTF16ToUTF8(blanc::DockBadge()))));
-      return;
-    }
-    if (message[1].GetString() == "clickDockActiveTab" && message[2].GetList().empty()) {
-      Reply(id, true, base::Value(blanc::ClickDockMenuItem(65041)));
       return;
     }
     if (message[1].GetString() == "clickAppMenuCheckForUpdates" && message[2].GetList().empty()) {
@@ -12423,7 +12409,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
 #if BUILDFLAG(BLANC_MAC_PACKAGED)
       const char* stack = icon == "sunrise" ? "Icon"
           : icon == "sunrise-dark" ? "SunriseDark"
-          : icon == "sunrise-gold" ? "BlancDK"
+          : icon == "sunrise-gold" ? "SunriseGold"
           : icon == "sunrise-spectrum" ? "SunriseSpectrum"
           : icon == "sunrise-amber" ? "SunriseAmber" : nullptr;
       if (stack && blanc::SetDockIconFromBundle(std::string(stack) + (dark ? "-dark" : "-light"))) {
@@ -16881,44 +16867,18 @@ bool ReopenHeldWindow() {
 
 #if BUILDFLAG(IS_MAC)
 namespace {
-// The Island window a Dock action means: the one last in front, while it shows.
+// The Island window a menu action means: the one last in front, while it shows.
 BrowserWindowInterface* DockFrontWindow() {
   auto* browser = GetLastActiveBrowserWindowInterfaceWithAnyProfile();
   if (!browser || !IsIslandWindow(browser) || browser->IsDeleteScheduled()) return nullptr;
   auto* view = BrowserView::GetBrowserViewForBrowser(browser);
   auto* widget = view ? view->GetWidget() : nullptr;
-  // Shipping shows no row over an app whose windows are all closed (the held
-  // window, after the red button): a Dock click already brings it back.
+  // The held window (after the red button) is not in front: ReopenHeldWindow
+  // brings it back.
   return widget && (widget->IsVisible() || widget->IsMinimized()) ? browser : nullptr;
 }
 }  // namespace
 #endif
-
-DockTab DockActiveTab() {
-  DockTab tab;
-#if BUILDFLAG(IS_MAC)
-  auto* browser = DockFrontWindow();
-  auto* contents = browser ? browser->GetTabStripModel()->GetActiveWebContents() : nullptr;
-  if (!contents) return tab;
-  const auto& labels = blanc::menu::ForLocale(g_browser_process->GetApplicationLocale());
-  if (blanc::private_tabs::IsPrivateTab(contents)) {
-    tab.label = std::u16string(labels.private_tab);
-    return tab;
-  }
-  const std::string custom = CustomTabName(contents);
-  std::u16string title = custom.empty() ? contents->GetTitle() : base::UTF8ToUTF16(custom);
-  if (title.empty()) title = std::u16string(contents->IsLoading() ? labels.loading_tab : labels.untitled_tab);
-  // Shipping cuts the row at 75 characters, the last an ellipsis.
-  if (title.size() > 75) title = title.substr(0, 74) + u"\u2026";
-  tab.label = std::move(title);
-  auto* entry = contents->GetController().GetLastCommittedEntry();
-  if (entry && entry->GetFavicon().valid && !entry->GetFavicon().image.IsEmpty()) {
-    if (auto png = entry->GetFavicon().image.As1xPNGBytes(); png && png->size())
-      tab.icon_png.assign(reinterpret_cast<const char*>(png->data()), png->size());
-  }
-#endif
-  return tab;
-}
 
 void FocusDockActiveWindow() {
 #if BUILDFLAG(IS_MAC)

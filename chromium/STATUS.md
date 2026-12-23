@@ -21,6 +21,61 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-22 — Mac and Windows betas offer Blanc Player (owner: "Turn it on").**
+  Blanc Player 1.0.0 is public, so `kBlancPlayerPublic` is true on the Mac and
+  Windows, and the key that signs `https://blanc.day/player-install.json` is
+  pinned (`tools/player-install-key.test.mjs` ties it to
+  `build/player-install-key.pub` and the published file). Linux has no Player
+  and keeps the released-Blanc notice. A new check,
+  `native-player-real-install.mjs`, installs the public Player for real from the
+  notice, in a launch without test hooks, then removes it. On the Mac it found
+  that Player ran from a temporary read-only copy (App Translocation), where it
+  could never update itself: Blanc's downloads are quarantined and `ditto`
+  copied the mark onto the app. `player_install_mac.mm` now clears it once the
+  signature and Gatekeeper checks pass. Passed on the Mac Studio
+  (`macos-a34e4eff40d44741`) and a hosted Windows runner
+  (`windows-x64-adff37666efb37f2`, run 51247257908, built before the Mac-only
+  fix): `native-protected-media.mjs`, `native-player-install.mjs`,
+  `native-player-install-signatures.mjs` and the real install of 1.0.0. The owner's
+  Netflix and Spotify check of Player 1.0.0 comes before a beta carries this. Not
+  checked: Player updating itself after a one-click install, which needs a Player
+  newer than 1.0.0.
+- **2026-12-22 — Appearance settings reordered, and Mouse gestures redesigned (new
+  patch 0155, owner).** Settings that change every page (zoom, fonts) now follow the
+  theme; then the Island's settings together, tabs and windows, mini windows, and
+  Mouse gestures near the end. Mouse gestures is a switch, one line that shows each
+  stroke and what it does, and **Edit gestures**, a dialog with the list, a pad and
+  Restore defaults. Strokes are drawn and named in words ("Down, then right"), the pad
+  takes the arrow keys as well as a drag, and a status line says what was added,
+  removed or refused. The preferences, defaults, actions and limits are unchanged;
+  gestures are listed left, right, up, down, then longer ones. The hint names Option on
+  a Mac and Alt elsewhere, in all six languages. The row is its own element
+  (`appearance_page/blanc_mouse_gestures.ts`) instead of code in Chromium's page.
+  `tools/appearance-gestures.test.mjs` holds the order on each platform.
+  The 145 incremental desktop patches cover 459 text paths in 1265 hunks (492 paths in
+  1454 hunks with the foundation baseline).
+- **2026-12-22 — Blanc Beta's app icon is plain Sunrise by default, as in every
+  other build (patch 0082, owner).** Only the Mac beta still opened with Sunrise
+  Gold (since 2026-11-14); stable, Windows, Linux and Android already use Sunrise.
+  Beta and stable now share `branding/release/`'s catalog, whose bundle icon is
+  Sunrise, so the beta's own `Assets.car` and `app.icns` are gone, and its Gold Dock
+  images are named `SunriseGold`. `blanc.app_icon` keeps the default patch 0029
+  registers. Someone who chose an icon in Settings keeps it, Gold included; someone
+  who never chose moves from Gold to Sunrise with the update. This replaces the
+  rebrand's Decision #1 for the beta. The renders and the catalog are the ones
+  already committed, not recompiled. Checked: patch reconstruction and the fork unit
+  suite. Not yet built or seen in the Dock. Patch 0082 still has 1 path and 2 hunks,
+  so the lane's totals don't change.
+- **2026-12-22 — The Mac Dock menu names the current tab once (patch 0089
+  retired).** The owner saw the tab's name twice in the Dock menu of 2.0.0-beta.27,
+  with one profile. macOS lists the app's open windows itself, each named after its
+  tab, and Blanc added shipping's current-tab row under it. Shipping needs that row,
+  because AppKit doesn't list its frameless windows; the fork doesn't. The row, its
+  two test hooks and patch 0089 are gone, and `tests/native-dock-menu.mjs` now
+  expects no tab in Blanc's own items. The three changed files pass a syntax
+  compile on the Mac Studio; the check itself hasn't run on a build yet. The
+  144 incremental desktop patches cover 452 text paths in 1245 hunks (485 paths in
+  1434 hunks with the foundation baseline).
 - **2026-12-22 — The window zooms in one piece on a Mac (new patch 0154).** The
   owner double-clicked the band of 2.0.0-beta.27 to maximize: the Island's glass
   slid down over the page away from its icons, and the new area showed
@@ -1147,8 +1202,10 @@ hardware stays pending.
   (owner, November 30, 2026, Player reduced-role spec decision 8): it says
   "Protected video doesn't play in private tabs." and offers only **Not now**,
   and native refuses an Open from one; checked on the Mac Studio Prototype
-  (`macos-ab3ecb11680e7e34`), `native-protected-media.mjs` 25 of 25. A beta keeps the released-Blanc
-  notice until Player is installed or public (`kBlancPlayerPublic`, false).
+  (`macos-ab3ecb11680e7e34`), `native-protected-media.mjs` 25 of 25. A beta on
+  the Mac or Windows offers Player too since Player 1.0.0 (December 22, 2026,
+  `kBlancPlayerPublic`); a Linux beta keeps the released-Blanc notice until
+  Player is installed there.
   Always sites are per profile (`blanc.protected_media.player_sites`, patch
   0125, never synced, at most 100); a navigation the person starts (typed,
   a clicked link, a Favorite, a link from another app) to one waits for
