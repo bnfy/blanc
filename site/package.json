@@ -19,5 +19,9 @@
   },
   "devDependencies": {
     "sharp": "^0.35.6"
+  },
+  "overrides": {
+    "domutils": "^4.1.2",
+    "css-select": "^7.0.0"
   }
 }

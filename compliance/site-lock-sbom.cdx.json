@@ -6507,14 +6507,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/boolbase@1.0.0",
+      "bom-ref": "pkg:npm/boolbase@2.0.0",
       "name": "boolbase",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "25939203b328f6c34607cf948d283374bb68916024cb5cdbced3375912c26d9ef4ff771300d99098e751ef2da0f89d1ed965f2c32d724b8ebcb58f88aeea84c3"
+          "content": "0e455a6901f2991869604628f71d68a3b43b07463a28952c8e6ddcf5e4f21436f2e0c1cb053c19e990d605e979ceb6318f55ac6600b9a0ba62cfef77325b9778"
         }
       ],
       "licenses": [
@@ -6524,7 +6524,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/boolbase@1.0.0",
+      "purl": "pkg:npm/boolbase@2.0.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -6546,7 +6546,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/boolbase/-/boolbase-1.0.0.tgz"
+          "url": "https://registry.npmjs.org/boolbase/-/boolbase-2.0.0.tgz"
         }
       ]
     },
@@ -7092,14 +7092,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/css-select@6.0.0",
+      "bom-ref": "pkg:npm/css-select@7.0.0",
       "name": "css-select",
-      "version": "6.0.0",
+      "version": "7.0.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "ad965548b95ef2fd3e118f100240d6aca86982de920393ad1ec8019ec8fa65a2dbe5d98354e5940ed422b5df72771c6f12385ec0db9d4ba793554eee3b2cef5f"
+          "content": "b279a31155f2fb52e7c17771858bd3323d5df6d3a1e07c64035626a1ac9505e7b24760b5e0fba6edf7312489b84acc18b29572f3ae9e60dc251fac42dff547e6"
         }
       ],
       "licenses": [
@@ -7109,7 +7109,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/css-select@6.0.0",
+      "purl": "pkg:npm/css-select@7.0.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -7131,7 +7131,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/css-select/-/css-select-6.0.0.tgz"
+          "url": "https://registry.npmjs.org/css-select/-/css-select-7.0.0.tgz"
         }
       ]
     },
@@ -7267,6 +7267,51 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/css-what/-/css-what-7.0.0.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/css-what@8.1.0",
+      "name": "css-what",
+      "version": "8.1.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3fb54cab6eb937cf9081bf28e9d3e9c8682ae283daf242da2ca39a750bdae5393e2703c02d7461f5322a3775389a8c57248505acc15b82a83d0f9e05b96a4681"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:npm/css-what@8.1.0",
+      "properties": [
+        {
+          "name": "blanc:development",
+          "value": "false"
+        },
+        {
+          "name": "blanc:lockPath",
+          "value": "node_modules/css-select/node_modules/css-what"
+        },
+        {
+          "name": "blanc:optional",
+          "value": "false"
+        },
+        {
+          "name": "blanc:workspace",
+          "value": "site"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/css-what/-/css-what-8.1.0.tgz"
         }
       ]
     },
@@ -7632,14 +7677,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/dom-serializer@2.0.0",
+      "bom-ref": "pkg:npm/dom-serializer@3.2.0",
       "name": "dom-serializer",
-      "version": "2.0.0",
+      "version": "3.2.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c08900af28aab7f9d5e4440aa90a68dd24e848e57d2740e76c9ab02bb5affd3adcf76cc801867816532ef893c55b50df185b7cd594c21a00c469b7df5de2f226"
+          "content": "a92c32db00480c011c12502b748be8d9321aadf589bb22abb663453d0e3797700378476f5f14dc9a314a6fe5f0fb5af2a250133102c2b1e7159f2a539c57872a"
         }
       ],
       "licenses": [
@@ -7649,7 +7694,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/dom-serializer@2.0.0",
+      "purl": "pkg:npm/dom-serializer@3.2.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -7671,20 +7716,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/dom-serializer/-/dom-serializer-2.0.0.tgz"
+          "url": "https://registry.npmjs.org/dom-serializer/-/dom-serializer-3.2.0.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/domelementtype@2.3.0",
+      "bom-ref": "pkg:npm/domelementtype@3.0.0",
       "name": "domelementtype",
-      "version": "2.3.0",
+      "version": "3.0.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "38b113063eb0d0eb1a801c1d5e73dd37472731f17da2937af5ca3eed9adb7cf1ab7693d5341523d36b298ba07537bc0284b4223e7e02487ff326f5f0e7a8261f"
+          "content": "ba609089dde329b0e6563c7c8c6696eee532926e031147b2576d613f134ca369d5f79e438544e1c2ac8e203b6b79ea4fdf5865f385fb1b953d65fb16bc80773e"
         }
       ],
       "licenses": [
@@ -7694,7 +7739,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/domelementtype@2.3.0",
+      "purl": "pkg:npm/domelementtype@3.0.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -7716,20 +7761,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/domelementtype/-/domelementtype-2.3.0.tgz"
+          "url": "https://registry.npmjs.org/domelementtype/-/domelementtype-3.0.0.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/domhandler@5.0.3",
+      "bom-ref": "pkg:npm/domhandler@6.0.1",
       "name": "domhandler",
-      "version": "5.0.3",
+      "version": "6.0.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "720c25bffd621508859d4f7a5d78113a1f314de7adb272620ec4dced36022c577dfbf58d908a8f4f188cffca5277c548ae15c64dfd4dcb5ab586ab95a83241e7"
+          "content": "818cefb4cef666dc503b44f4e3c91de875926db18234e5307277d0d3572a209e17d8860a1451d9e662afad01137055f1b1139b66e94368a9b2fff47b4cfb6c06"
         }
       ],
       "licenses": [
@@ -7739,7 +7784,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/domhandler@5.0.3",
+      "purl": "pkg:npm/domhandler@6.0.1",
       "properties": [
         {
           "name": "blanc:development",
@@ -7761,20 +7806,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/domhandler/-/domhandler-5.0.3.tgz"
+          "url": "https://registry.npmjs.org/domhandler/-/domhandler-6.0.1.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/domutils@3.2.2",
+      "bom-ref": "pkg:npm/domutils@4.1.2",
       "name": "domutils",
-      "version": "3.2.2",
+      "version": "4.1.2",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "ea464ac946a3943baa9472955f5c3b832b258fd30f217cc8162cffac6bb7e6e0b5c0c8be90c850c06865e25b7dba70bd55bf4836763d677fd9037f8584048b6b"
+          "content": "a1282b2a1f4a686cb102c2524e1424b268001310b51fea67b3a8e247adca62c8663883bde8be66b7bed1c1c8ec553f52c911ff0328cb395a8e44ae3d1d0f9702"
         }
       ],
       "licenses": [
@@ -7784,7 +7829,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/domutils@3.2.2",
+      "purl": "pkg:npm/domutils@4.1.2",
       "properties": [
         {
           "name": "blanc:development",
@@ -7806,7 +7851,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/domutils/-/domutils-3.2.2.tgz"
+          "url": "https://registry.npmjs.org/domutils/-/domutils-4.1.2.tgz"
         }
       ]
     },
@@ -7857,14 +7902,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/entities@4.5.0",
+      "bom-ref": "pkg:npm/entities@9.0.0",
       "name": "entities",
-      "version": "4.5.0",
+      "version": "9.0.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "5748631f87463e1f40a39a74328458e8156ab700a3873eaf2392d3f00279e47fb883dff8bdb1f1d48e787d2d17b9c94b8431c0acf40288c8c3c6368bf1f3f187"
+          "content": "a0914d0c98379133f0003d5c367dbe5a652ae30168a34f67a5cdd875fd43ec40f8b264625abb0a9da2f1ca4ad35a0c8611cbac73cecfe5dc650257a897d92992"
         }
       ],
       "licenses": [
@@ -7874,7 +7919,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/entities@4.5.0",
+      "purl": "pkg:npm/entities@9.0.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -7896,7 +7941,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/entities/-/entities-4.5.0.tgz"
+          "url": "https://registry.npmjs.org/entities/-/entities-9.0.0.tgz"
         }
       ]
     },
@@ -10522,14 +10567,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/nth-check@2.1.1",
+      "bom-ref": "pkg:npm/nth-check@3.0.1",
       "name": "nth-check",
-      "version": "2.1.1",
+      "version": "3.0.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "96a8eb8e668ea009d67cc9813cbf97367ca7661dbeb30c625f7594134b38c841c8ea6f80c2b2b65193a2988465dd7ff841cb55a92f008998c5ab2386acc5dbff"
+          "content": "197d20b1d6c65428274606de19ab9b7e3a415f261158e38255e621d3c6d242f0d9ab1cf99dd5ecd4e4df02dfe1dfa1b5c6f23de1822ca6c234b1516a015f7e45"
         }
       ],
       "licenses": [
@@ -10539,7 +10584,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/nth-check@2.1.1",
+      "purl": "pkg:npm/nth-check@3.0.1",
       "properties": [
         {
           "name": "blanc:development",
@@ -10561,7 +10606,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/nth-check/-/nth-check-2.1.1.tgz"
+          "url": "https://registry.npmjs.org/nth-check/-/nth-check-3.0.1.tgz"
         }
       ]
     },
@@ -14284,7 +14329,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/boolbase@1.0.0",
+      "ref": "pkg:npm/boolbase@2.0.0",
       "dependsOn": []
     },
     {
@@ -14340,13 +14385,13 @@
       ]
     },
     {
-      "ref": "pkg:npm/css-select@6.0.0",
+      "ref": "pkg:npm/css-select@7.0.0",
       "dependsOn": [
-        "pkg:npm/boolbase@1.0.0",
-        "pkg:npm/css-what@7.0.0",
-        "pkg:npm/domhandler@5.0.3",
-        "pkg:npm/domutils@3.2.2",
-        "pkg:npm/nth-check@2.1.1"
+        "pkg:npm/boolbase@2.0.0",
+        "pkg:npm/css-what@8.1.0",
+        "pkg:npm/domhandler@6.0.1",
+        "pkg:npm/domutils@4.1.2",
+        "pkg:npm/nth-check@3.0.1"
       ]
     },
     {
@@ -14365,6 +14410,10 @@
     },
     {
       "ref": "pkg:npm/css-what@7.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/css-what@8.1.0",
       "dependsOn": []
     },
     {
@@ -14404,29 +14453,29 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/dom-serializer@2.0.0",
+      "ref": "pkg:npm/dom-serializer@3.2.0",
       "dependsOn": [
-        "pkg:npm/domelementtype@2.3.0",
-        "pkg:npm/domhandler@5.0.3",
-        "pkg:npm/entities@4.5.0"
+        "pkg:npm/domelementtype@3.0.0",
+        "pkg:npm/domhandler@6.0.1",
+        "pkg:npm/entities@9.0.0"
       ]
     },
     {
-      "ref": "pkg:npm/domelementtype@2.3.0",
+      "ref": "pkg:npm/domelementtype@3.0.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/domhandler@5.0.3",
+      "ref": "pkg:npm/domhandler@6.0.1",
       "dependsOn": [
-        "pkg:npm/domelementtype@2.3.0"
+        "pkg:npm/domelementtype@3.0.0"
       ]
     },
     {
-      "ref": "pkg:npm/domutils@3.2.2",
+      "ref": "pkg:npm/domutils@4.1.2",
       "dependsOn": [
-        "pkg:npm/dom-serializer@2.0.0",
-        "pkg:npm/domelementtype@2.3.0",
-        "pkg:npm/domhandler@5.0.3"
+        "pkg:npm/dom-serializer@3.2.0",
+        "pkg:npm/domelementtype@3.0.0",
+        "pkg:npm/domhandler@6.0.1"
       ]
     },
     {
@@ -14434,7 +14483,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/entities@4.5.0",
+      "ref": "pkg:npm/entities@9.0.0",
       "dependsOn": []
     },
     {
@@ -14736,9 +14785,9 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/nth-check@2.1.1",
+      "ref": "pkg:npm/nth-check@3.0.1",
       "dependsOn": [
-        "pkg:npm/boolbase@1.0.0"
+        "pkg:npm/boolbase@2.0.0"
       ]
     },
     {
@@ -14998,7 +15047,7 @@
       "ref": "pkg:npm/svgo@4.1.0",
       "dependsOn": [
         "pkg:npm/commander@11.1.0",
-        "pkg:npm/css-select@6.0.0",
+        "pkg:npm/css-select@7.0.0",
         "pkg:npm/css-tree@3.2.1",
         "pkg:npm/css-what@7.0.0",
         "pkg:npm/csso@5.0.5",
