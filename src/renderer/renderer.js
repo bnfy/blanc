@@ -1251,7 +1251,6 @@
   // and the pill opens nothing. The line under
   // it never takes focus, so the page keeps the keyboard.
   const PLAYER_NOTICES = {
-    'first-visit': { lead: 'player.notice.firstVisit.lead', body: 'player.notice.firstVisit.body', action: 'player.notice.gotIt' },
     download: { body: 'player.notice.saved', action: 'player.notice.show' },
     update: { body: 'player.notice.updateReady', action: 'player.notice.restart' },
   };
@@ -1277,20 +1276,11 @@
     const key = notice ? player.notice.kind : null;
     if (!notice || key === playerNoticeKey) { playerNoticeKey = key; return; }
     playerNoticeKey = key;
-    playerNoticeText.replaceChildren();
-    if (notice.lead) {
-      const lead = document.createElement('strong');
-      lead.textContent = blancI18n.t(notice.lead);
-      playerNoticeText.append(lead, ' ');
-    }
-    playerNoticeText.append(blancI18n.t(notice.body));
+    playerNoticeText.textContent = blancI18n.t(notice.body);
     playerNoticeAction.textContent = blancI18n.t(notice.action);
   }
   playerNoticeAction.addEventListener('mousedown', (e) => e.preventDefault());
-  playerNoticeAction.addEventListener('click', () => {
-    if (playerNoticeKey === 'first-visit') window.browserAPI.dismissPlayerNotice();
-    else window.browserAPI.runPlayerNoticeAction();
-  });
+  playerNoticeAction.addEventListener('click', () => window.browserAPI.runPlayerNoticeAction());
 
   function render() {
     renderPlayer(state.player ?? null);

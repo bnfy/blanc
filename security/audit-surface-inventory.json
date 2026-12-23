@@ -273,7 +273,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "011699a81c551aca03143612d5a33ce74a7ae01d431282e2cd51fe9e79dcb706",
+      "sha256": "6a17e49f226c454d3d1032f4ef8272e3e774d5386d05d98533936cd63811320c",
       "literalChannels": [
         "activate",
         "bang-icons:changed",
@@ -343,7 +343,6 @@
         "chrome:page-tint",
         "chrome:pill-notice",
         "chrome:player-notice-action",
-        "chrome:player-notice-dismiss",
         "chrome:preview-vertical-tabs-width",
         "chrome:remote-tabs-list",
         "chrome:remote-tabs-updated",
@@ -724,7 +723,7 @@
     },
     {
       "file": "src/main/preload.js",
-      "sha256": "4762da59d539f22acb7abe407c112f43e3312f2c384fd0a5c376a6a37d3a65ef",
+      "sha256": "92f99605223064bc9767f5f59aea6436af0b8e518a175008420f1f9b34ec3ac4",
       "literalChannels": [
         "bang-icons:changed",
         "bangs:changed",
@@ -781,7 +780,6 @@
         "chrome:page-tint",
         "chrome:pill-notice",
         "chrome:player-notice-action",
-        "chrome:player-notice-dismiss",
         "chrome:preview-vertical-tabs-width",
         "chrome:remote-tabs-list",
         "chrome:remote-tabs-updated",

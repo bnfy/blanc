@@ -1038,9 +1038,9 @@ export interface PlayerIsland {
 
 /** The line under a Blanc Player Island. */
 export interface PlayerNotice {
-  /** first-visit, download or update. */
+  /** download or update. */
   kind: string;
-  /** dismiss, show or restart: what its button does. */
+  /** show or restart: what its button does. */
   action: string;
 }
 
@@ -1733,11 +1733,6 @@ export interface BlancBrowserAPI {
    * IPC: invoke `chrome:mini-keep`.
    */
   keepMiniWindow(): Promise<boolean>;
-  /**
-   * Blanc Player: dismiss the line under the Island (Got it on the first-visit line ends it for good).
-   * IPC: send `chrome:player-notice-dismiss`.
-   */
-  dismissPlayerNotice(): void;
   /**
    * Blanc Player: the action of the line under the Island (Show a download, Restart to Update).
    * IPC: send `chrome:player-notice-action`.

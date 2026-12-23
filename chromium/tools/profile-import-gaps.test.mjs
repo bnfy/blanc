@@ -30,7 +30,7 @@ const sources = fs.readdirSync(path.join(root, 'src/main'), {recursive: true}).m
 test('every store Blanc 1.x writes has a decision', () => {
   const {names, unnamed} = storesIn(sources);
   assert.deepEqual(unnamed, [], 'a store with a computed name');
-  assert.ok(names.length >= 28, 'the source was not read');
+  assert.ok(names.length >= 27, 'the source was not read');
   assert.deepEqual(stores.map(row => row.store).sort(), names);
 });
 

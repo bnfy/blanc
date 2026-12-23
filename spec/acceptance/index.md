@@ -334,7 +334,7 @@ feature's row in [`../parity-matrix.md`](../parity-matrix.md) shouldn't reach
 | F64-8 | A pop-up opens; a same-site new-tab link loads in the window | — | ✅ | ➖ | ➖ |
 | F64-9 | The Island is Player's | — | ✅ | ➖ | ➖ |
 | F64-10 | Open Blanc in the recent-sites window brings Blanc forward | — | ✅ | ➖ | ➖ |
-| F64-11 | The first-visit line shows once | — | ✅ | ➖ | ➖ |
+| F64-11 | A site opens with nothing under the Island | — | ✅ | ➖ | ➖ |
 | F64-12 | Player's menus have none of Blanc's browsing keys | — | ✅ | ➖ | ➖ |
 | F64-13 | Opened directly, Player lists the sites it has played | — | ✅ | ➖ | ➖ |
 | F64-14 | A recent site opens its window and closes the list | — | ✅ | ➖ | ➖ |
@@ -346,6 +346,8 @@ feature's row in [`../parity-matrix.md`](../parity-matrix.md) shouldn't reach
 | F64-20 | Ads are allowed on a site from the View menu | — | ✅ | ➖ | ➖ |
 | F64-21 | A finished download shows a short line with Show | — | ✅ | ➖ | ➖ |
 | F64-22 | A downloaded update offers Restart to Update | — | ✅ | ➖ | ➖ |
+| F64-23 | A closed site window's page stops, while another stays open | — | ✅ | ➖ | ➖ |
+| F64-24 | The Island stays dark, with round ends, in light mode | — | ✅ | ➖ | ➖ |
 
 > **M0–M1 note (2026-07-08):** F5 (address/search + OS hand-off) and F1 (minimal
 > address surface) are implemented and unit-tested on iOS, but the iOS acceptance

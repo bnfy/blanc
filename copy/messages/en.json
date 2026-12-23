@@ -10553,18 +10553,6 @@
     "message": "Blanc Player",
     "note": "Blanc Player: the app's name at the front of its Island. A product name; keep it as is."
   },
-  "player.notice.firstVisit.lead": {
-    "message": "Blanc Player plays protected video for Blanc.",
-    "note": "Blanc Player: bold first sentence of the line shown under the Island the first time Player opens a page."
-  },
-  "player.notice.firstVisit.body": {
-    "message": "Your tabs, Favorites and Spaces stay in Blanc.",
-    "note": "Blanc Player: second sentence of the first-visit line. Favorites and Spaces are Blanc features."
-  },
-  "player.notice.gotIt": {
-    "message": "Got it",
-    "note": "Blanc Player: button that dismisses the first-visit line for good."
-  },
   "player.notice.saved": {
     "message": "Saved to Downloads",
     "note": "Blanc Player: line under the Island after a download finishes."

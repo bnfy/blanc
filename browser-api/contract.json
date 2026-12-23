@@ -2120,11 +2120,11 @@
       "fields": {
         "kind": {
           "type": "string",
-          "doc": "first-visit, download or update."
+          "doc": "download or update."
         },
         "action": {
           "type": "string",
-          "doc": "dismiss, show or restart: what its button does."
+          "doc": "show or restart: what its button does."
         }
       }
     }
@@ -3952,14 +3952,6 @@
       "params": [],
       "returns": "boolean",
       "doc": "Open in Blanc (#1138): keep this mini window as an ordinary, saved Blanc window. Resolves to false when this window isn't a mini window."
-    },
-    {
-      "name": "dismissPlayerNotice",
-      "group": "island",
-      "kind": "send",
-      "channel": "chrome:player-notice-dismiss",
-      "params": [],
-      "doc": "Blanc Player: dismiss the line under the Island (Got it on the first-visit line ends it for good)."
     },
     {
       "name": "runPlayerNoticeAction",

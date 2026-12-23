@@ -11,7 +11,6 @@
   {"store": "history", "scope": "profile", "decision": "imported", "note": "History and site icons."},
   {"store": "install", "scope": "device", "decision": "imported", "note": "The install id and first-day state."},
   {"store": "player-sites", "scope": "device", "decision": "left", "note": "Blanc Player's, never written by Blanc."},
-  {"store": "player-state", "scope": "device", "decision": "left", "note": "Blanc Player's, never written by Blanc."},
   {"store": "player-windows", "scope": "device", "decision": "left", "note": "Blanc Player's, never written by Blanc."},
   {"store": "profile-deletions", "scope": "device", "decision": "imported", "note": "Read so that a profile being deleted is not imported."},
   {"store": "profiles", "scope": "device", "decision": "imported", "note": "Each named profile becomes a Chromium profile."},
