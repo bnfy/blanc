@@ -1183,8 +1183,10 @@ hardware stays pending.
   (owner, November 30, 2026, Player reduced-role spec decision 8): it says
   "Protected video doesn't play in private tabs." and offers only **Not now**,
   and native refuses an Open from one; checked on the Mac Studio Prototype
-  (`macos-ab3ecb11680e7e34`), `native-protected-media.mjs` 25 of 25. A beta keeps the released-Blanc
-  notice until Player is installed or public (`kBlancPlayerPublic`, false).
+  (`macos-ab3ecb11680e7e34`), `native-protected-media.mjs` 25 of 25. A beta on
+  the Mac or Windows offers Player too since Player 1.0.0 (December 22, 2026,
+  `kBlancPlayerPublic`); a Linux beta keeps the released-Blanc notice until
+  Player is installed there.
   Always sites are per profile (`blanc.protected_media.player_sites`, patch
   0125, never synced, at most 100); a navigation the person starts (typed,
   a clicked link, a Favorite, a link from another app) to one waits for

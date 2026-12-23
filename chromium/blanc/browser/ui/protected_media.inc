@@ -24,11 +24,12 @@ std::set<std::string>& ProtectedMediaDismissed() {
   static base::NoDestructor<std::set<std::string>> hosts;
   return *hosts;
 }
-// Blanc Player's first public release flips this (design
+// Whether Blanc Player is public for this platform (design
 // docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md):
-// from then on, beta builds show the Player notice whether or not Player is
-// installed. Until then a beta without Player keeps the released-Blanc notice.
-constexpr bool kBlancPlayerPublic = false;
+// beta builds then show the Player notice whether or not Player is installed.
+// Player 1.0.0 is public for the Mac and Windows (December 22, 2026). Linux has
+// no Player yet, so a Linux beta without it keeps the released-Blanc notice.
+constexpr bool kBlancPlayerPublic = BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN);
 constexpr char kBlancPlayerPage[] = "https://blanc.day/player";
 
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)

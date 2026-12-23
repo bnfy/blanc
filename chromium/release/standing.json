@@ -11,7 +11,7 @@
     "- **Touch ID passkeys** work, in ordinary and private windows."
   ],
   "notes": {
-    "no-drm-handoff": "- **Protected video** (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc.",
+    "no-drm-handoff": "- **Protected video** (such as Netflix or Spotify) doesn't play in Blanc Beta. A notice offers to install Blanc Player, a small companion app, and opens the page there.",
     "production-sync-real-device": "- **Sync** is included but still being checked against the live service, so don't rely on it yet."
   },
   "waivers": {
@@ -83,7 +83,7 @@
     },
     "no-drm-handoff": {
       "who": "claude",
-      "check": "native-protected-media.mjs on the prototype (the notice, Not now, Open in released Blanc, Get released Blanc)",
+      "check": "native-protected-media.mjs on the prototype (the notice, Not now, and installing, opening or getting Blanc Player)",
       "paths": [
         "chromium/blanc/browser/ui/protected_media.inc",
         "chromium/blanc/browser/ui/app_menus_mac.*",

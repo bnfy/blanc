@@ -7,18 +7,19 @@ gap with the milestone that closes it. Windows design:
 
 ## Installing Blanc Player from the protected-video notice
 
-This feature is awaiting release checks. `kBlancPlayerPublic` is false.
-Beta builds without Player keep the released-Blanc notice. A test launch
-can exercise the new notice with a local signed file and a stand-in installer.
+On for the Mac and Windows since Blanc Player 1.0.0 (December 22, 2026;
+`kBlancPlayerPublic` in `protected_media.inc`), so their betas offer Player
+instead of released Blanc. Linux has no Player yet, so a Linux beta without it
+keeps the released-Blanc notice.
 
 | Platform | What happens after the person clicks Install Blanc Player |
 | --- | --- |
 | Mac with Apple silicon | Blanc checks the signed file, download size and SHA-256, unpacks the zip, then checks the Player identifier, team, nested signatures and Gatekeeper verdict. It registers the app in `/Applications` or, if that folder is unwritable, `~/Applications`. |
 | Windows x64 | Blanc checks the signed file, download size and SHA-256, then verifies the Bananify Creative signature. It runs the per-user installer silently and waits up to five minutes for a successful exit and a detectable installation. |
-| Linux x64 | PackageKit refreshes package lists, resolves `blanc-player` and requests a trusted install from Blanc's repository. The system handles the password prompt. The repository origin list must be filled from hosted Ubuntu and Fedora runs before installation can proceed. |
+| Linux x64 (off until Player has a Linux version) | PackageKit refreshes package lists, resolves `blanc-player` and requests a trusted install from Blanc's repository. The system handles the password prompt. The repository origin list must be filled from hosted Ubuntu and Fedora runs before installation can proceed. |
 
-Mac and Windows need the public signing key pinned before downloads can
-start. Intel Macs, Windows on Arm, Linux arm64 and systems without PackageKit
+The public signing key is pinned in `player_install_key.h` and signs
+`https://blanc.day/player-install.json`. Intel Macs, Windows on Arm, Linux arm64 and systems without PackageKit
 on Linux keep **Get Blanc Player** in the Player notice. Private tabs offer
 only **Not now** in that notice.
 
@@ -49,7 +50,7 @@ open. See `docs/superpowers/specs/2026-12-13-player-one-click-install-design.md`
 | Ctrl+Tab by most recent use | As on the Mac, through `tab_switch_keys_win.cc` (W2 C1; `native-tab-switch.mjs` 8 of 8 with keys posted to the app). Real Ctrl+Esc goes to the Start menu, so the window losing activation cancels a switch (shipping's rule) | Done (W2); a real-key check later |
 | Touch ID passkeys | Mac only. Windows uses Chromium's own Windows Hello path (owner, W2 plan decision 2); not yet checked by hand | W2 hand check |
 | Electron profile import | Runs with the Windows platform name; Windows key formats are not handled. Importing open tabs and Favorites from Chrome, Edge, Brave, Chromium and Vivaldi reads their Windows folders, and a running Chrome is recognized by its `lockfile` (W2 B3) | S2 on Windows (Electron profile) |
-| Protected video | No notice handoff to Electron Blanc | With the Mac's (D3) |
+| Protected video | The notice installs or opens Blanc Player, as on the Mac. It never handed off to Electron Blanc here | Done (December 22, 2026) |
 | Platform name | `win32` to the Island, the sync runner, sync and telemetry (`blanc/common/host_platform.h`) | Done |
 | Match site colors | Read from the page's styles in an isolated world (`kBlancIslandTintFromStyles`, on by default only on Windows), never by copying the page: a copy makes Viz draw that frame without DirectComposition overlays, and Intel graphics flashed white on it (#1842). A top edge drawn by an image, video, frame, SVG or picture background (or a gradient it can't place) is unknown and keeps the page's theme color, where the Mac and Linux read its pixels | Deliberate |
 
