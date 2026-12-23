@@ -1,10 +1,13 @@
 #!/bin/bash
-# Approve both versions and architectures from the build-checked beta candidates.
+# Approve both versions and architectures from the build-checked beta candidates,
+# or with --rollout=0..100 the stable browser's packages.
 set +x
 set -euo pipefail
 umask 077
+rollout=()
+if [[ ${1:-} =~ ^--rollout=([0-9]+)$ ]]; then rollout=("${BASH_REMATCH[1]}"); shift; fi
 [[ $# == 3 || $# == 4 ]] || {
-  echo "Usage: $0 VERIFIED_PACKAGES NEW_APPROVED_DIR CHECKSUM_LINES [CARRIED_DIR] | --candidates ARCHIVE_SHA256SUMS CANDIDATE_DIR NEW_APPROVED_DIR" >&2
+  echo "Usage: $0 [--rollout=PERCENT] VERIFIED_PACKAGES NEW_APPROVED_DIR CHECKSUM_LINES [CARRIED_DIR] | --candidates ARCHIVE_SHA256SUMS CANDIDATE_DIR NEW_APPROVED_DIR" >&2
   exit 2
 }
 source "$(dirname "$0")/repository-common.sh"
@@ -39,7 +42,7 @@ for rpm in "$work/packages/"*.rpm; do
     sign_rpm "$rpm"
   fi
 done
-python3 "$repo/metadata.py" approve "$work/packages"
+python3 "$repo/metadata.py" approve "$work/packages" ${rollout[@]+"${rollout[@]}"}
 sign_record "$work/packages/approved-packages.json"
 finish_directory "$work/packages" "$output"
 

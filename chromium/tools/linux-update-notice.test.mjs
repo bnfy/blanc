@@ -216,7 +216,7 @@ test('every shipped Island catalog names the update action in its own language',
 
 test('the native Linux beta receiver checks the calling pill, activation and live recommendation', () => {
   const cc = fs.readFileSync(new URL('../blanc/browser/ui/blanc_prototype_ui.cc', import.meta.url), 'utf8');
-  const guarded = [...cc.matchAll(/^#if BUILDFLAG\(IS_LINUX\) && BUILDFLAG\(BLANC_BETA_CHANNEL\)\n([\s\S]*?)^#endif/gm)]
+  const guarded = [...cc.matchAll(/^#if BUILDFLAG\(BLANC_LINUX_PACKAGED\)\n([\s\S]*?)^#endif/gm)]
     .map(match => match[1]).join('\n');
   assert.ok(guarded.includes('OnUpgradeRecommended() override'));
   assert.ok(guarded.includes('chrome::AttemptRestart(chrome::RestartReason::kMenuRelaunch)'));

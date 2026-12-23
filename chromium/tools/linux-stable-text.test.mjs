@@ -1,4 +1,4 @@
-// The stable Linux menu entry and store text (chromium/linux/stable/).
+// The stable Linux menu entry and store text (chromium/blanc/branding/linux/stable/).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 
 const chromium = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repo = path.dirname(chromium);
-const read = (p) => fs.readFileSync(path.join(chromium, 'linux/stable', p), 'utf8');
+const read = (p) => fs.readFileSync(path.join(chromium, 'blanc/branding/linux/stable', p), 'utf8');
 const desktop = read('desktop.template');
 const metainfo = read('metainfo.xml.template');
 const messages = (lang) => JSON.parse(fs.readFileSync(path.join(repo, 'copy/messages', `${lang}.json`), 'utf8'));

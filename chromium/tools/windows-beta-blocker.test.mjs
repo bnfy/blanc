@@ -10,10 +10,10 @@ const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 
 test('the build copies the engine into blanc_blocker/ for the Windows beta', () => {
   const build = read('../blanc/BUILD.gn');
-  const block = build.slice(build.indexOf('if (blanc_beta_channel && is_win) {'));
+  const block = build.slice(build.indexOf('if (blanc_win_packaged && is_win) {'));
   assert.ok(block.length < build.length, 'a Windows beta block');
   assert.match(block, /copy\("beta_blocker_engine_win"\) \{\s*sources = \[ "\$blanc_blocker_bundle\/engine\.js" \]\s*outputs = \[ "\$root_out_dir\/blanc_blocker\/engine\.js" \]/);
-  assert.match(read('../blanc/ui.gni'), /if \(blanc_beta_channel\) \{\s*deps \+= \[ "\/\/blanc:beta_blocker_engine_win" \]/);
+  assert.match(read('../blanc/ui.gni'), /if \(blanc_win_packaged\) \{\s*deps \+= \[ "\/\/blanc:beta_blocker_engine_win" \]/);
 });
 test('Chromium\'s installer packs it into the version folder', () => {
   assert.match(read('../patches/0100-blanc-windows-installer-blocker.patch'),

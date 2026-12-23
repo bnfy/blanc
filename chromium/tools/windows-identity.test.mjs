@@ -54,6 +54,36 @@ test('the beta channel has its own Windows names and ids, shared with no other b
   assert.equal(preview.BLANC_WIN_ACTIVE_SETUP_GUID, '{FF7CE8A2-9361-41F3-B827-83DC0CB91795}');
   assert.match(preview.BLANC_WIN_TOAST_CLSID, /0x1BFC5BBC/);
 });
+// The stable channel (patch 0151) is called Blanc, as Electron Blanc is, and
+// keeps every key and id apart from that app's, the beta's and the preview's.
+test('the stable channel has its own Windows names and ids', () => {
+  const stablePatch = read('../patches/0151-blanc-windows-linux-stable.patch');
+  const start = stablePatch.indexOf('+  } else if (blanc_channel == "release") {\n+    blanc_win_defines');
+  const block = stablePatch.slice(start, stablePatch.indexOf('+    ]\n', start));
+  const names = parse(block), own = ids(block);
+  assert.deepEqual(names, {
+    BLANC_WIN_APP_NAME: 'Blanc', BLANC_WIN_APP_ID: 'BlancBrowser', BLANC_WIN_HTML_PROG_ID: 'BlancHTM',
+    BLANC_WIN_PDF_PROG_ID: 'BlancPDF', BLANC_WIN_URL_SCHEME: 'blanc-browser', BLANC_WIN_PUBLISHER: 'Bananify Creative',
+    // Empty means stable, as for Google Chrome; the beta's stays "beta".
+    BLANC_WIN_UPDATE_CHANNEL: '',
+  });
+  const electron = [...appIds, /BLANC_URL_PROGID "([^"]+)"/.exec(installer)[1], 'BlancHTML', ...pkg.build.protocols.flatMap(p => p.schemes)];
+  for (const key of ['BLANC_WIN_APP_ID', 'BLANC_WIN_HTML_PROG_ID', 'BLANC_WIN_PDF_PROG_ID', 'BLANC_WIN_URL_SCHEME']) {
+    assert.ok(![defines[key], betaDefines[key], ...electron].includes(names[key]), key);
+  }
+  for (const key of Object.keys(own)) {
+    assert.notEqual(own[key], ids(betaBlock)[key], key);
+    assert.notEqual(own[key], ids(previewBlock)[key], key);
+  }
+  const table = read('../windows/identity.md');
+  for (const value of Object.values(names).filter(Boolean)) assert.ok(table.includes('`' + value + '`'), value);
+  for (const id of ['4D5920B7-7ACF-4863-A978-3810A394813A', '8AA7115D-E64E-4B49-8661-AE4224C66291']) {
+    assert.ok(table.includes(id), id);
+    assert.ok(block.toUpperCase().includes(id.split('-')[0]), id);
+  }
+  assert.match(read('../blanc/config.gni'), /blanc_product_dir_name = "Blanc Browser"/);
+  assert.ok(table.includes('`Software\\Blanc Browser`'));
+});
 test('no Windows name of the preview is the Electron Blanc\'s or Chromium\'s', () => {
   assert.deepEqual(appIds, ['me.bnfy.bowser', 'me.bnfy.blanc.player']);
   const electron = new Set([pkg.build.productName, pkg.productName, ...appIds,

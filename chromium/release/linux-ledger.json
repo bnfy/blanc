@@ -800,6 +800,75 @@
       "checksumsSigstoreSha256": "11219b1d22ac0e266e9a9807b0ad29d6be2f004a50ebb4c23762d06e82212106",
       "publishedAt": "2026-12-20T23:17:31Z",
       "note": "Mini windows open with the Island closed; window buttons easy to see on private tabs and dark websites in light mode; private tabs in the theme's private colors throughout; pinned tabs in a closed Space keep their home pages; extension popups under a hidden Island; easier-to-see unavailable buttons in the open Island and Glance; Esc after Change in Glance closes only the list. From night 20261220-1052 (637 suite cases on x64 and on arm64, none rerun). The five native checks passed on the night's prototypes (x64 50672562146, arm64 50668223006); the x64 run stalled twice on a slow mirrors.edge.kernel.org and ran from a temporary branch ranking archive.ubuntu.com first. The first sign attempt's repository-metadata run stalled the same way and was cancelled; chromium/next 189e45b60 ranks archive.ubuntu.com first when kernel.org stalls, and the rerun (50689664465) passed. The VM hand check moved the public 960 to 969 through Restart to update."
+    },
+    {
+      "build": 972,
+      "version": "161.0.8219.972",
+      "date": "2026-12-21",
+      "sourceCommit": "6485afbaea7b08d2908f2c8fa5a2e0fa27a776b3",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-a54b413fb8cbcc24",
+          "tarSha256": "12c82b370cc0eb510bd003e4d1bd02ccca5ba3d189026e5df05b2bcfe5421bd6"
+        },
+        "arm64": {
+          "id": "linux-arm64-b5c309a5b0c38c09",
+          "tarSha256": "58c3a16c9ace43f8cc5dfdd438827a6e06c8f0735a1893982a8bcad8fbcae7ad"
+        }
+      },
+      "packages": {
+        "blanc-beta-161.0.8219.972-1.aarch64.rpm": "0fe3d77d0e3131837614aa6da10a6c1b856bfe58981499724c6ff53d64959db3",
+        "blanc-beta-161.0.8219.972-1.x86_64.rpm": "e65f98c894806c462054cf188c92a1aea730478893ac823feb4e8077101dec41",
+        "blanc-beta_161.0.8219.972-1_amd64.deb": "580fa7d1ee9470b8d08647238131563cfa200066130ddba142bdf4d539604327",
+        "blanc-beta_161.0.8219.972-1_arm64.deb": "3487f15a103529b6050a86c6a3d0203b4891b44d4611337e748d92e96dc5074a"
+      },
+      "buildCheckRuns": {
+        "x64": 50912415658,
+        "arm64": 50913012214
+      },
+      "note": "Proof-only N-1 for 973's update proof; never published."
+    },
+    {
+      "build": 973,
+      "version": "161.0.8219.973",
+      "tag": "chromium-beta-linux-161.0.8219.973",
+      "date": "2026-12-21",
+      "sourceCommit": "6485afbaea7b08d2908f2c8fa5a2e0fa27a776b3",
+      "chromiumVersion": "161.0.8219.4",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-6b9206d453f1f06e",
+          "tarSha256": "da494b79886c10a24070777f7b78c697338e41589612b1f0b56b5b3dbad96231"
+        },
+        "arm64": {
+          "id": "linux-arm64-6b1d508a1d623346",
+          "tarSha256": "c2e35c52718eb493773c05b94bfb9b690b2b6d56aae0dd55818a5b3b0ed37a55"
+        }
+      },
+      "packages": {
+        "blanc-beta-161.0.8219.973-1.aarch64.rpm": "1493c7aa1e4050d21a3f192ad76d484addd4ddee92c51d02482d3bc423092fac",
+        "blanc-beta-161.0.8219.973-1.x86_64.rpm": "17d93b1a7f5f44f3974d08defa18b506780c3e3ed26ee78d79d1adbe2e3a9bdf",
+        "blanc-beta_161.0.8219.973-1_amd64.deb": "c1df486757eb21e8451467ae154e6c5eac75b78dd64c78918e1899479d09ab3f",
+        "blanc-beta_161.0.8219.973-1_arm64.deb": "c406acb6f7dd571baebd81afe99b1cfdb7d2a268c5c56657b2652b25983f9bdc"
+      },
+      "tarballs": {
+        "blanc-beta-161.0.8219.973-linux-x64.tar.gz": "ac266db5b859712a164346b6b8ec916c13259737040e8885ff663ef47091a1c5",
+        "blanc-beta-161.0.8219.973-linux-arm64.tar.gz": "c683c01dde84869c4139927b5036c5f6992c0b41ac0fec9e439706be1be64846"
+      },
+      "buildCheckRuns": {
+        "x64": 50913541940,
+        "arm64": 50914154791
+      },
+      "repositoryGeneration": 973,
+      "repositoryDigest": "88e0597a6856d70468c0d3299912df7768e1e3997dd5cc4a91c48275f6eb46a0",
+      "updateProofRun": 50919319132,
+      "repoLifecycleRun": 50919992107,
+      "verifyPublicRun": 50925280049,
+      "checksumsSigstoreSha256": "56b3ffcc93d6e078804862c5681e3d3fbf297ba71606f9ded10b0c423738d58b",
+      "publishedAt": "2026-12-21T23:27:58Z",
+      "note": "A switch in Settings, Appearance that keeps the closed Island from growing as the pointer approaches. From night 20261221-1420 (637 suite cases on x64 and on arm64, none rerun). native-island-swell passed on the night's prototypes (x64 50889572573, arm64 50889599859). The first sign attempt's repository-metadata run (50916733429) failed in a new stable-repository test, because GitHub's Ubuntu image always includes phased updates; 63025f461 fixed the test and the rerun (50917819816) passed. The VM hand check moved the public 969 to 973 through Restart to update."
     }
   ]
 }

@@ -50,3 +50,13 @@ test('the app plist reads its data folder from the channel', () => {
   assert.match(read('patches/0005-channel-identity.patch'), /\+\t<key>CrProductDirName<\/key>\n\+\t<string>\$\{BLANC_PRODUCT_DIR_NAME\}<\/string>/);
   assert.match(read('patches/0005-channel-identity.patch'), /\+      "BLANC_PRODUCT_DIR_NAME=\$blanc_product_dir_name",/);
 });
+
+// Electron keeps the item under its app name plus " Key". The import asked for
+// "Blanc" until 2026-12-21, found nothing, and left every sign-in and Sync's
+// key behind; its other tests use a stand-in password, so none saw it.
+test('the import asks for the Keychain item under the account Electron gives it', () => {
+  const source = fs.readFileSync(new URL('../blanc/browser/ui/app_menus_mac.mm', import.meta.url), 'utf8');
+  const body = source.slice(source.indexOf('ReadElectronSafeStoragePassword() {'), source.indexOf('bool ElectronBlancRunning()'));
+  assert.match(body, /for \(NSString\* account in @\[ @"Blanc Key", @"Blanc" \]\)/);
+  assert.match(body, /kSecAttrAccount : account/);
+});

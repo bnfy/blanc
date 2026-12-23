@@ -263,18 +263,18 @@ The menu bar structure follows shipping: Profiles, Tabs, Favorites and Help menu
    | --- | --- |
    | macOS | Camera, microphone, screen-recording and location grants survive or are re-requested with no stale denial (Chromium helpers differ from Electron's). Keychain items are readable where §7 needs them. Default-browser choice, Dock pin, Login Items and notification permission persist. `electron-updater`/Squirrel accepts the fork bundle (designated requirement match). Gatekeeper and notarization pass on the updated app |
    | Windows | Authenticode publisher unchanged. Default-browser `UserChoice` and pinned taskbar/Start shortcuts still launch Blanc. Uninstall entry is replaced, not duplicated |
-   | Linux | Desktop entry and default http/https handler still resolve to Blanc. AppImage update replaces in place |
+   | Linux | Desktop entry and default http/https handler still resolve to Blanc. The package replaces the AppImage (changed December 21, 2026; this said "AppImage update replaces in place") |
 
    Any outcome that fails becomes a migration step with user-facing copy (for example, a one-time "allow camera again" notice) or a blocker. It is never assumed.
 2. **Updater.** The fork ships its own updater reading signed metadata from GitHub Releases:
    - macOS: Sparkle 2 (EdDSA-signed appcast, notarized zips).
    - Windows: a signed installer with in-place update from the fork's own service.
-   - Linux: AppImage replacement verified against the signed manifest.
+   - Linux: `.deb` and `.rpm` packages from Blanc's signed repository (changed December 21, 2026; this said "AppImage replacement").
    - All three: same "Restart Now" UX and a staged-rollout percentage.
 3. **Cutover from Electron.** A final Electron "bridge" release teaches `electron-updater` to install the Chromium build:
    - macOS: Squirrel zip with the same bundle ID and designated requirement.
    - Windows: NSIS that installs the fork and removes Electron files, but not data.
-   - Linux: AppImage.
+   - Linux: `.deb` and `.rpm` (changed December 21, 2026; this said "AppImage").
    - Staged by percentage, pausable.
 4. **Fallback.** Until replacement is declared complete, Electron releases remain downloadable and supported for security fixes.
 5. **Rollback.** The fork's updater can install a designated rollback artifact, including the last Electron build, for every platform. After a rollback, Electron opens its untouched profile. Data created only in the fork returns only through Sync. This is disclosed in the rollback notice.

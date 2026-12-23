@@ -177,8 +177,8 @@ base::DictValue InspectSignature() {
       ? "verified" : "mismatch");
 #else
   // As shipping's trust-receipt.js for its AppImages: a development build
-  // says so, and a beta names the signed manifest of its release.
-  if (!IsBetaBuild()) {
+  // says so, and a package names the signed manifest of its release.
+  if (!IsPackagedBuild()) {
     signature.Set("status", "development");
     return signature;
   }
@@ -204,10 +204,12 @@ base::DictValue TrustReceiptFacts(Profile* profile) {
   const auto bundle = blanc::BundleVersion();
   if (!bundle.first.empty()) version = bundle.first;
   build = bundle.second;
-#elif BUILDFLAG(IS_WIN)
-  // The Windows beta's build is its version's last number (<pinned a.b.c>.<build>).
+#elif BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+  // The build number is the version's last number (<pinned a.b.c>.<build>).
   build = base::NumberToString(version_info::GetVersion().components().back());
 #endif
+  // A release goes by its own version (2.0.0); Chromium's has its own row.
+  if (const auto release = blanc::ReleaseVersion(); !release.empty()) version = release;
   auto dns = SystemNetworkContextManager::GetStubResolverConfigReader()->GetSecureDnsConfiguration(false);
   return base::DictValue()
       .Set("app", base::DictValue()
@@ -216,7 +218,7 @@ base::DictValue TrustReceiptFacts(Profile* profile) {
           .Set("chromium", std::string(version_info::GetVersionNumber()))
           .Set("platform", kPlatformName)
           .Set("architecture", base::SysInfo::OperatingSystemArchitecture())
-          .Set("packaged", IsBetaBuild() || IsPackagedMacBuild()))
+          .Set("packaged", IsPackagedBuild()))
       .Set("blocker", base::DictValue().Set("combinedSha256", kBlancBlockerBundleSha256))
       .Set("choices", base::DictValue()
           .Set("usageMeasurement", g_browser_process->local_state()->GetBoolean(kUsagePingPref))

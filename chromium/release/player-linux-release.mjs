@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 // A Player publication changes only Player and the repository generation.
 // The owner keeps the production tree and its private B-1 approval together.
+// Blanc Beta and stable Blanc have separate repositories, so Player is
+// published to each on its own: --stable for pkg.blanc.day/stable/.
 import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {packageNames} from '../linux/candidate.mjs';
 import {carriedRows, productionRecord, verifiedJson} from '../linux/repository/carry.mjs';
+import {BROWSER} from '../linux/repository/channels.mjs';
 import {fileInfo, readIfPresent} from '../linux/repository/files.mjs';
 import {packageInfo} from '../linux/repository/paths.mjs';
 import {planUpload} from '../linux/repository/plan-upload.mjs';
@@ -20,48 +23,54 @@ export const STAGES = ['preflight', 'claim', 'approve', 'metadata', 'sign', 'sta
 const read = file => JSON.parse(fs.readFileSync(file));
 const scratch = (work, name) => fs.mkdtempSync(path.join(work, name + '-'));
 const playerFiles = version => ['blanc-player-' + version + '.x86_64.rpm', 'blanc-player_' + version + '_amd64.deb'];
-const betaFiles = version => ['x64', 'arm64'].flatMap(arch => Object.values(packageNames(version, arch, 'beta')));
+const LABEL = {beta: 'Blanc Beta', stable: 'Blanc'};
+const browserFiles = (version, channel) => ['x64', 'arm64'].flatMap(arch => Object.values(packageNames(version, arch, channel)));
+/** The hosted proof's name for one channel's repository on one host. */
+export const proofRepository = (target, channel) => channel === 'stable' ? 'stable-' + target : target;
 const ordered = rows => [...rows].sort((a, b) => a.file.localeCompare(b.file, 'en'));
 const fileRow = (dir, file) => ({file, ...fileInfo(path.join(dir, file))});
 const packages = inventory => inventory.files.filter(row => packageInfo(row.path))
   .map(row => ({file: path.basename(row.path), sha256: row.sha256}));
 const digestRows = rows => ordered(rows.map(({file, sha256}) => ({file, sha256})));
 
-function load(work) {
+function load(work, channel) {
+  check(Object.hasOwn(BROWSER, channel), 'unknown repository channel');
   const version = path.basename(work);
   check(/^(0|[1-9]\d*)(?:\.(0|[1-9]\d*)){2}$/.test(version), 'expected a three-part Player version');
   const file = path.join(work, 'journal.json');
-  const journal = readIfPresent(() => read(file), {schema: 1, version, done: {}});
-  check(journal.schema === 1 && journal.version === version, 'wrong Player release journal');
+  const journal = readIfPresent(() => read(file), {schema: 1, version, channel, done: {}});
+  check(journal.schema === 1 && journal.version === version && journal.channel === channel, 'wrong Player release journal');
   equal(Object.keys(journal.done), STAGES.slice(0, Object.keys(journal.done).length), 'incomplete Player release journal');
-  return {work, version, journal, done: journal.done, saveJournal: () => save(file, journal),
+  return {work, version, channel, journal, done: journal.done, saveJournal: () => save(file, journal),
     approved: path.join(work, 'approved'), signed: path.join(work, 'signed-tree')};
 }
 
-export function status(work) {
-  const {done} = load(privateWork(work));
+export function status(work, channel = 'beta') {
+  const {done} = load(privateWork(work), channel);
   return {done: Object.keys(done), next: STAGES[Object.keys(done).length] ?? null};
 }
 
-function productionBeta(inventory, pointer, version) {
+function productionBrowser(inventory, pointer, version, channel) {
   equal(inventory.digest, pointer.digest, 'production inventory differs from the pointer');
   planUpload(inventory, {...pointer, target: 'staging'});
   const entries = inventory.files.map(row => packageInfo(row.path)).filter(Boolean);
-  const beta = entries.find(p => p.name === 'blanc-beta')?.version;
-  check(beta, 'production is missing Blanc Beta');
+  const browser = entries.find(p => p.name === BROWSER[channel])?.version;
+  check(browser, 'production is missing ' + LABEL[channel]);
   const old = entries.find(p => p.name === 'blanc-player')?.version;
   if (old) check(version.localeCompare(old, 'en', {numeric: true}) > 0, 'Player version must advance production');
-  equal(packages(inventory).map(p => p.file).sort(), [...betaFiles(beta), ...(old ? playerFiles(old) : [])].sort(),
+  equal(packages(inventory).map(p => p.file).sort(), [...browserFiles(browser, channel), ...(old ? playerFiles(old) : [])].sort(),
     'unexpected production package set');
-  return {version: beta, rows: packages(inventory).filter(p => p.file.startsWith('blanc-beta'))};
+  return {version: browser, rows: packages(inventory).filter(p => browserFiles(browser, channel).includes(p.file))};
 }
 
 function checkApproval(ctx, io) {
   const {approved, version, done: {preflight: p}} = ctx;
   const doc = io.approval(approved);
   const copy = {...doc, packages: ordered(doc.packages)};
-  equal(copy, {schema: 2, releaseVersion: p.beta.version, packages: ordered(ctx.journal.beta),
-    player: {version, packages: p.player}}, 'approval differs from the production Beta or verified Player packages');
+  equal(copy, {schema: 2, releaseVersion: p.browser.version, packages: ordered(ctx.journal.browser),
+    // Preflight and carry allow only a browser that has reached everyone.
+    ...(ctx.channel === 'stable' ? {rollout: 100} : {}),
+    player: {version, packages: p.player}}, 'approval differs from the production ' + LABEL[ctx.channel] + ' or verified Player packages');
   return doc;
 }
 
@@ -69,8 +78,9 @@ function checkTree(ctx, io) {
   const inv = io.inventory(ctx.signed);
   const generation = ctx.done.claim.generation;
   planUpload(inv, {target: 'staging', generation});
-  const {beta, player} = ctx.done.preflight;
-  equal(ordered(packages(inv)), digestRows([...beta.rows, ...player]), 'signed package set differs from production Beta or verified Player');
+  const {browser, player} = ctx.done.preflight;
+  equal(ordered(packages(inv)), digestRows([...browser.rows, ...player]),
+    'signed package set differs from production ' + LABEL[ctx.channel] + ' or verified Player');
   if (ctx.done.sign) equal(inv.digest, ctx.done.sign.digest, 'signed tree changed');
   return {generation, digest: inv.digest};
 }
@@ -83,7 +93,7 @@ async function proof(ctx, io, target) {
   check(Number.isSafeInteger(run) && run > 0 && reports.length === 6, 'missing Player proof results');
   for (const system of ['ubuntu', 'debian', 'fedora']) for (const method of ['manual', 'packagekit']) {
     const result = reports.find(r => r.system === system && r.method === method);
-    check(result?.pass === true && result.repository === target && result.version === ctx.version && result.digest === expected.digest,
+    check(result?.pass === true && result.repository === proofRepository(target, ctx.channel) && result.version === ctx.version && result.digest === expected.digest,
       'wrong Player proof for ' + system + ' ' + method);
   }
   equal(await io.pointer(target), before, target + ' changed during proof');
@@ -107,9 +117,12 @@ const stages = {
     for (const row of player) equal(row.sha256, sums.get(row.file), 'wrong release checksum for ' + row.file);
     await io.verifyRpm(path.join(dir, player[0].file), work);
     const before = await io.pointer('production');
-    check(before, 'Player requires a published Beta repository');
-    const beta = productionBeta(await io.production(before), before, version);
-    return {sourceCommit, dir, before, beta, player};
+    check(before, 'Player requires a published ' + LABEL[ctx.channel] + ' repository');
+    // Fedora would keep the old Player until the browser reached everyone, and
+    // the Fedora proof would fail.
+    check(before.rpmGeneration === undefined, 'finish the browser rollout before publishing Player');
+    const browser = productionBrowser(await io.production(before), before, version, ctx.channel);
+    return {sourceCommit, dir, before, browser, player};
   },
   async claim(ctx, io) {
     const {before, sourceCommit} = ctx.done.preflight;
@@ -125,20 +138,21 @@ const stages = {
     return {generation: ctx.journal.claim.build, commit};
   },
   async approve(ctx, io) {
-    const {before, dir, player, beta} = ctx.done.preflight;
+    const {before, dir, player, browser} = ctx.done.preflight;
     equal(await io.pointer('production'), before, 'production changed before approval');
     let doc = readIfPresent(() => checkApproval(ctx, io));
     if (!doc) {
       const inputs = scratch(ctx.work, 'packages');
       const rows = await io.carry(before, inputs);
-      const parts = beta.version.split('.');
+      const files = version => browserFiles(version, ctx.channel);
+      const parts = browser.version.split('.');
       const previous = [...parts.slice(0, 3), Number(parts[3]) - 1].join('.');
-      equal(rows.map(p => p.file).sort(), [...betaFiles(previous), ...betaFiles(beta.version)].sort(), 'wrong carried Beta versions');
-      equal(digestRows(rows.filter(p => betaFiles(beta.version).includes(p.file))), ordered(beta.rows), 'wrong production Beta bytes');
+      equal(rows.map(p => p.file).sort(), [...files(previous), ...files(browser.version)].sort(), 'wrong carried ' + LABEL[ctx.channel] + ' versions');
+      equal(digestRows(rows.filter(p => files(browser.version).includes(p.file))), ordered(browser.rows), 'wrong production ' + LABEL[ctx.channel] + ' bytes');
       for (const p of player) fs.copyFileSync(path.join(dir, p.file), path.join(inputs, p.file));
       const all = [...rows, ...player];
       for (const row of all) equal(fileRow(inputs, row.file), row, 'package changed before approval');
-      ctx.journal.beta = rows;
+      ctx.journal.browser = rows;
       ctx.saveJournal();
       // Every RPM here is already signed, including the Player release asset.
       await io.approve(inputs, ctx.approved, all.map(p => p.sha256 + '  ' + p.file).join('\n'));
@@ -189,14 +203,15 @@ const stages = {
   'verify-public': (ctx, io) => proof(ctx, io, 'production')
 };
 
-export async function runStage(stage, work, io = realIO()) {
+export async function runStage(stage, work, io, channel = 'beta') {
+  io ??= realIO(undefined, channel);
   work = privateWork(work);
   const fd = fs.openSync(path.join(work, 'release.lock'), 'a', 0o600);
   try {
     const lock = spawnSync('python3', ['-c', 'import fcntl; fcntl.flock(3, fcntl.LOCK_EX | fcntl.LOCK_NB)'],
       {stdio: ['ignore', 'ignore', 'pipe', fd]});
     check(lock.status === 0, 'could not lock the Player release folder');
-    const ctx = load(work);
+    const ctx = load(work, channel);
     const next = STAGES[Object.keys(ctx.done).length];
     check(next && stage === next, 'next stage is ' + (next ?? 'none'));
     if (ctx.done.preflight) equal(io.source(), ctx.done.preflight.sourceCommit, 'release checkout changed');
@@ -207,7 +222,7 @@ export async function runStage(stage, work, io = realIO()) {
   } finally { fs.closeSync(fd); }
 }
 
-export function realIO(commands = ownerIO()) {
+export function realIO(commands = ownerIO(), channel = 'beta') {
   const beta = linuxIO(commands);
   const run = (cmd, args, message) => {
     const result = commands.exec(cmd, args);
@@ -217,7 +232,7 @@ export function realIO(commands = ownerIO()) {
   const key = path.join(ROOT, 'chromium/linux/keys/blanc-repository.asc');
   const approval = dir => verifiedJson(path.join(dir, 'approved-packages.json'));
   return {
-    pointer: beta.pointer, verifyChecksums: beta.verifyChecksums, confirm: beta.confirm,
+    pointer: target => beta.pointer(target, channel), verifyChecksums: beta.verifyChecksums, confirm: beta.confirm,
     source() {
       const git = args => run('git', ['-C', ROOT, ...args], 'use a clean Player release checkout on the fork branch');
       git(['diff', '--quiet', 'HEAD', '--', 'chromium', '.github/workflows/chromium-linux-candidate.yml']);
@@ -241,22 +256,24 @@ export function realIO(commands = ownerIO()) {
     claim: request => claimExact(request),
     async carry(pointer, dest) {
       const {signedTree, approved} = productionRecord(pointer);
-      const published = await carriedRows({signedTree, approved, pointer, dest, packageName: 'blanc-beta'});
+      const published = await carriedRows({signedTree, approved, pointer, dest, packageName: BROWSER[channel]});
       // Only B is public. B-1 stays in the original private, signed approval.
-      const rows = approval(approved).packages;
+      const {packages: rows, rollout} = approval(approved);
+      check(channel !== 'stable' || rollout === 100, 'finish the browser rollout before publishing Player');
       for (const {file, size, sha256} of published) {
-        equal(rows.find(p => p.file === file), {file, size, sha256}, 'production differs from its private Beta approval');
+        equal(rows.find(p => p.file === file), {file, size, sha256}, 'production differs from its private browser approval');
       }
       for (const row of rows) {
-        check(path.basename(row.file) === row.file && /^blanc-beta[-_][\d._a-z-]+\.(rpm|deb)$/.test(row.file),
-          'invalid private Beta package name');
+        check(path.basename(row.file) === row.file && /^(blanc|blanc-beta)[-_]\d[\d._a-z-]*\.(rpm|deb)$/.exec(row.file)?.[1] === BROWSER[channel],
+          'invalid private browser package name');
         if (!published.some(p => p.file === row.file)) {
           fs.copyFileSync(path.join(approved, row.file), path.join(dest, row.file), fs.constants.COPYFILE_EXCL);
         }
       }
       return rows;
     },
-    approve: (input, output, sums) => beta.ownerCommand('repository-approve', [input, output, sums, input]),
+    approve: (input, output, sums) => beta.ownerCommand('repository-approve',
+      [...(channel === 'stable' ? ['--rollout=100'] : []), input, output, sums, input]),
     approval,
     metadata(ctx, doc) {
       beta.transferApproval(ctx.approved, doc);
@@ -270,7 +287,8 @@ export function realIO(commands = ownerIO()) {
       if (target === 'production') args.push(digest, JSON.stringify(before));
       beta.ownerCommand('repository-upload', args);
     },
-    prove(repository, ctx, sha256) {
+    prove(target, ctx, sha256) {
+      const repository = proofRepository(target, channel);
       const {run, files} = beta.workflow(ctx, {check: 'player-proof', repository, version: ctx.version, sha256});
       return {run, reports: ['ubuntu', 'debian', 'fedora'].flatMap(system => ['manual', 'packagekit'].map(method =>
         read(exactFile(files, 'player-proof-' + system + '-' + method + '.json'))))};
@@ -279,17 +297,19 @@ export function realIO(commands = ownerIO()) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [stage, work, ...extra] = process.argv.slice(2);
+  const argv = process.argv.slice(2);
+  const channel = argv[0] === '--stable' ? (argv.shift(), 'stable') : 'beta';
+  const [stage, work, ...extra] = argv;
   try {
-    check(work && !extra.length, 'usage: player-linux-release.mjs status|STAGE WORK');
-    if (stage === 'status') console.log(JSON.stringify(status(work)));
+    check(work && !extra.length, 'usage: player-linux-release.mjs [--stable] status|STAGE WORK');
+    if (stage === 'status') console.log(JSON.stringify(status(work, channel)));
     else {
       check(process.platform === 'darwin' && process.stdin.isTTY, 'run Player stages in a foreground macOS Terminal');
       const configured = spawnSync('git', ['config', '--global', '--get', 'blanc.linuxRepositoryOwnerUUID'], {encoding: 'utf8'});
       const machine = spawnSync('ioreg', ['-rd1', '-c', 'IOPlatformExpertDevice'], {encoding: 'utf8'});
       const uuid = /"IOPlatformUUID" = "([a-f0-9-]{36})"/i.exec(machine.stdout)?.[1];
       check(uuid && uuid === configured.stdout.trim(), 'run on the registered owner Mac');
-      console.log(JSON.stringify(await runStage(stage, work)));
+      console.log(JSON.stringify(await runStage(stage, work, undefined, channel)));
     }
   } catch (error) { console.error('Player repository release stopped: ' + reason(error)); process.exitCode = 1; }
 }

@@ -1,6 +1,7 @@
 #include "blanc/services/blocker/blocker_proxy.h"
 #include "blanc/buildflags.h"
 #include "blanc/common/mac_packaged.h"
+#include "blanc/common/packaged_build.h"
 #include "blanc/services/blocker/blocker_available.h"
 #include "blanc/services/blocker/shield_page_count.h"
 #include "blanc/content/public/common/blanc_research_build.h"
@@ -14,7 +15,7 @@
 #if BUILDFLAG(BLANC_MAC_PACKAGED)
 #include "base/apple/bundle_locations.h"
 #endif
-#if BUILDFLAG(IS_LINUX) || (BUILDFLAG(BLANC_BETA_CHANNEL) && BUILDFLAG(IS_WIN))
+#if BUILDFLAG(IS_LINUX) || BUILDFLAG(BLANC_WIN_PACKAGED)
 #include "base/base_paths.h"
 #include "base/path_service.h"
 #endif
@@ -151,7 +152,7 @@ std::string ReadBundle() {
 #if BUILDFLAG(IS_LINUX)
     if (!base::PathService::Get(base::DIR_EXE, &path)) return std::string();
     path = path.AppendASCII("blanc_blocker").AppendASCII("engine.js");
-#elif BUILDFLAG(BLANC_BETA_CHANNEL) || BUILDFLAG(BLANC_MAC_PACKAGED)
+#elif BUILDFLAG(BLANC_MAC_PACKAGED) || BUILDFLAG(BLANC_WIN_PACKAGED)
 #if BUILDFLAG(IS_MAC)
     // Embedded by //blanc:beta_blocker_engine; this runs in the browser process.
     path = base::apple::OuterBundlePath().Append("Contents").Append("Resources")

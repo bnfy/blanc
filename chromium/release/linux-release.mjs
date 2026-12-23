@@ -26,6 +26,7 @@ import { claimProblem } from './build-claims.mjs';
 import { followRun } from './follow-run.mjs';
 import { betaArgsFor } from './beta-args.mjs';
 import { carryProduction } from '../linux/repository/carry.mjs';
+import { PREFIX } from '../linux/repository/channels.mjs';
 import { fileInfo, readIfPresent } from '../linux/repository/files.mjs';
 import { packageInfo } from '../linux/repository/paths.mjs';
 import { ASSET_NAME, candidateId } from '../linux/candidate.mjs';
@@ -429,8 +430,8 @@ export function realIO(commands = ownerIO()) {
   const sourceFile = (commit, file) => git(['show', commit + ':' + file], 'cannot read ' + file + ' from source commit');
   const tarball = options => debToTarball(options);
   const request = (url) => (commands.fetch ?? fetch)(url, { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(60000) });
-  async function pointer(target) {
-    const res = await request(origins[target] + '/current.json');
+  async function pointer(target, channel = 'beta') {
+    const res = await request(origins[target] + '/' + PREFIX[channel] + 'current.json');
     if (res.status === 404) return null;
     check(res.ok, 'cannot read ' + target + ' generation');
     const value = await res.json();

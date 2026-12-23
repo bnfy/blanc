@@ -1638,7 +1638,7 @@
     const offsetY = opened && overlayMode !== 'palette' ? overlayRect.y : 0;
     const offsetX = opened && overlayMode !== 'palette' ? overlayRect.x : 0;
     const values = [a.x, a.y, a.width, a.height, b.x + offsetX, b.y + offsetY, b.width, b.height].map(islandDip);
-    values.push(...splitCornerWidths);
+    values.push(...splitCornerWidths, islandDip(innerWidth));
     const next = JSON.stringify(values);
     // Where the strip draws its menu button (Windows and Linux): a press
     // there is the button's, not the start of a window drag.
@@ -3761,7 +3761,7 @@
         sizes.unobserve(hostRoot);
         if (hostRoot.dataset.nativeGlass !== 'on') return;
         const surfaces = [];
-        function add(node, frame) {
+        function add(node, frame, fixed = false) {
           if (!node || (frame && !frame.checkVisibility({ visibilityProperty: true }))) return;
           if (!node.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return;
           const box = node.getBoundingClientRect();
@@ -3779,7 +3779,7 @@
           // it, or it lingers as an empty capsule. Whole surfaces send none.
           const opacity = Math.round(parseFloat(style.opacity) * 100) / 100;
           const surface = { x: box.x + (offset?.x ?? 0), y: box.y + (offset?.y ?? 0),
-            width: box.width, height: box.height, radius, ...(opacity < 1 && { opacity }) };
+            width: box.width, height: box.height, radius, ...(opacity < 1 && { opacity }), ...(fixed && { fixed }) };
           // The panel's top and the ink in a wallpaper-backed pill rely
           // on the band's base color. Let the shadow fall on the actual
           // image. A floating Island keeps sampling the page throughout.
@@ -3802,7 +3802,9 @@
           pill?.toggleAttribute('data-glass-covered', covered);
           if (!covered && (i || !hostRoot.hasAttribute('data-strip-covered'))) add(pill, frames[i]);
         }
-        for (const card of popovers) add(card, overlay);
+        // The rail's Spaces menu hangs from its mark, at the window's left.
+        const fixed = overlayMode === 'spaces' && layout === 'vertical';
+        for (const card of popovers) add(card, overlay, fixed);
         if (moving.some(node => node.getAnimations().some(a => a.playState === 'running'))) schedule();
 
         const surface = getComputedStyle(hostRoot).getPropertyValue('--surface').trim();
@@ -3828,7 +3830,8 @@
         if (last === next) return;
         last = next;
         header.style.setProperty('--glass-band', glassBandClip(surfaces));
-        request('glassSurfaces', [surfaces, tint, dark]).catch(error => notice(error.message));
+        // The width they were measured at: this can wait behind a window zoom.
+        request('glassSurfaces', [surfaces, tint, dark, innerWidth]).catch(error => notice(error.message));
       }
     }
     frames.forEach(frame => frame.addEventListener('load', bindFrames));

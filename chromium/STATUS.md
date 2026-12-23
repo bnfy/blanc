@@ -21,6 +21,141 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-22 — The window zooms in one piece on a Mac (new patch 0154).** The
+  owner double-clicked the band of 2.0.0-beta.27 to maximize: the Island's glass
+  slid down over the page away from its icons, and the new area showed
+  Chromium's blue frame color, then white. Three causes. macOS steps a zoom
+  without returning to the run loop, so the Island's reports of where its glass
+  belongs came only at the end. Chromium 161 stopped waiting for each step's
+  frame (`kAsyncLiveResize`, meant for edge drags). And the Island's own window,
+  which macOS doesn't call resizing, was never waited for. Now each step waits
+  for its frame, glass is placed by the browser as the window changes, and a
+  resting Island keeps its finished picture, moved to the middle, and lays
+  itself out once at the end. That also fixes dragging a window's edge, where
+  the icons stood still while the glass moved; they still trail for about a sixth
+  of a second as a drag begins. With vertical tabs, an open panel, Split View,
+  Glance or a floating Island, or with little room beside the pill, the Island
+  is laid out at each size, as before. What a late frame leaves bare is Blanc's
+  canvas color now, not blue. Checked on the Mac Studio with the new
+  `tests/native-window-zoom.mjs`, which measures a screen recording: bare window
+  went from 463 or more of 960 pixels, for 20 or more frames, to at most 37, usually
+  for no frame or one or two (twice longer, 7 and 15 frames of a shrink); frames
+  with the pill out of place went from 22 or more to 9 at most. Six runs of last night's build with
+  `AsyncLiveResize` off left bare window about as often, so the rest is
+  Chromium's. The public Windows (161.0.8219.970) and Linux
+  (161.0.8219.973) betas don't have the fault: maximized and restored in the
+  owner's VMs, the page filled the window at every size. Not checked: a real
+  hand on the trackpad, and a display that isn't the Studio's. Patch 0154 covers
+  2 paths in 3 hunks. The 145 incremental desktop patches cover 452 text paths in
+  1247 hunks (485 paths in 1436 hunks with the foundation baseline).
+- **2026-12-21 — The Mac import looks for Electron Blanc's Keychain item under the
+  right account.** Electron stores "Blanc Safe Storage" under the account "Blanc
+  Key"; the import asked for "Blanc", which exists on neither of the owner's Macs, so
+  no real import on a Mac could bring website sign-ins or keep Sync on. Earlier
+  checks used made-up data and a stand-in password. It now asks for "Blanc Key",
+  then "Blanc". Checked with a test copy of the stable build signed with the
+  Developer ID (its own bundle ID and profile; never notarized or shared), on a
+  private copy of the Mac Studio's Electron Blanc 1.49.1 profile and the real
+  Keychain item: no Keychain prompt; all 227 cookies still valid, from 48 websites,
+  arrived (87 of the 314 had expired); Sync stayed on with the same account and
+  device, its key sealed again; and Blanc restarted by itself and reopened all 10
+  tabs. Websites had no network, so no site was seen signed in. The same signed copy
+  then synced once with the Mac Studio profile's real Sync account (owner,
+  2026-12-21; its encrypted stores backed up first, and rehearsed against a stand-in
+  server holding that backup): no error, all 45 favorites identical, no setting
+  changed, and only that device's open tabs, tab icons and the unchanged favorites
+  written. The written stores open again. That account held one device, so merging
+  with another device's newer data wasn't seen.
+- **2026-12-21 — Fixed: an import published its theme before Sync had read the
+  account.** `Status()` in `desktop_sync_service.cc` holds the first reconcile until
+  `lastSyncedAt` is set, but an imported `sync.json` brought Electron Blanc's old
+  date. The import now stages it with none, so it starts as a fresh join does; the
+  question about uploading Favorites also waits for that read. Checked with signed
+  test copies of the stable build from before and after, a Neutral profile, a
+  stand-in server with slow replies, and an account where another device had chosen
+  Midnight: before, Monochrome was uploaded over it; after, Midnight is applied and
+  nothing is uploaded. On an account with no theme the imported one still uploads.
+- **2026-12-21 — First full stable build of Blanc for macOS (`out/BlancRelease`).**
+  Apple Silicon, 2.0.0 build 2000, unsigned and never published. It took 1 h 7 min
+  and then 15 min more on the Mac Studio, at low priority beside another job: the
+  first run stopped in `beta_updater.mm`, in code no beta compiles (an unsafe
+  number conversion, and a locale function Chromium has removed). Both are fixed;
+  stand-in headers had hidden them from the earlier check. The
+  arguments are Blanc Beta's, with the release channel, version and build number.
+  Checked by running it: About reads 2.0.0 and `2.0.0 (2000)`, the "Not released"
+  row is gone, Extensions opens, `chrome://policy/test` gives the ordinary
+  Policies page (the beta build opens the test page), and the bundle has shipping
+  Blanc's identity, its own `Blanc Browser` data folder, the stable feed, Sparkle
+  and the pinned blocker engine. On a first launch that found the Studio's Electron
+  Blanc 1.49.1, it imported and restarted itself, as designed. What it
+  imported was then checked on a private copy of that profile, old against new: 436
+  history visits, 45 favorites in the same 3 folders, 43 site icons, 3 shortcuts, 2
+  downloads, 2 permissions, the wallpaper, 10 tabs, 25 settings, 15 IndexedDB
+  databases and 353 Local Storage entries from 40 websites, none missing. Sign-ins,
+  Sync and the automatic restart were then checked on a signed copy (the entry
+  above); macOS refuses to reopen the unsigned app from Chromium's code-sign clone
+  ("library load denied by system policy"). Not covered: Spaces, named profiles and
+  zoom, which that profile has none of. Run a release build with `HOME` and `CFFIXED_USER_HOME` set to an
+  empty folder, or it finds the real Electron profile, and put back
+  `me.bnfy.bowser`'s preferences, which macOS still shares. Not done: signing, the
+  restart prompt, a 2000 to 2001 update, the rollback to Electron Blanc.
+- **2026-12-21 — Stable Blanc for Windows and Mac is on the stable channel (new
+  patch 0153).** As patch 0152 did for Linux. Betas and previews still report no
+  known channel. Two names Chromium gives a stable browser are Chrome's own, so a
+  Blanc release keeps out of them: web apps on a Mac stay in the folder they use
+  now, not "Chrome Apps", and Windows gets its own name for the capability that
+  guards the network service's data (Chromium's network sandbox is off on
+  Windows by default, so that name isn't in use yet). Checked: the rebuilt
+  Windows x64 release ran for the first time, unpacked and unsigned, in the
+  Windows 11 VM (x64 emulated on ARM). Extensions opens, About reads 2.0.0 and
+  `2.0.0 (1)`, and `chrome://policy/test` gives the ordinary Policies page, where
+  the installed beta (160.0.8195.941) opens the test page. It wasn't installed.
+  Both changed Mac files compile with the beta's flags and the release's; the
+  full Mac build above has them. The Windows and Linux nights' build check
+  passes on all six outputs. `chrome/common/BUILD.gn` and
+  `chrome/install_static/BUILD.gn` changed, so GN files must be regenerated with
+  unchanged arguments before the next build. Patch 0153 covers 6 paths in 10
+  hunks. The 144 incremental desktop patches cover 452 text paths in 1244 hunks
+  (485 paths in 1433 hunks with the foundation baseline).
+- **2026-12-21 — Stable Blanc's About page and Linux channel (new patch 0152).**
+  Fixes what the first full stable build showed. A release's About gives its own
+  version (2.0.0) instead of Chromium's; Linux gives a build number; the "Not
+  released" notice opens only from private previews, no longer from the betas; and
+  the Linux release tells Chromium it is on the stable channel, without the crash
+  Chromium has for an unbranded stable build's logo. Checked on
+  a rebuilt Linux x64 release, run from its unpacked package with the sandbox off:
+  About reads 2.0.0 and `2.0.0 (1)`, the Extensions page opens, and
+  `chrome://policy/test`, which Chromium refuses on stable, opens in the beta and
+  not in the release, started by its launcher or directly. The Windows release
+  compiled; its About page was seen with patch 0153.
+  Windows and Mac followed in patch 0153. Details: "Found in the first stable
+  build" in the design below. `blanc/BUILD.gn` and `ui.gni`
+  changed, so GN files must be regenerated with unchanged arguments before the
+  next build. Patch 0152 covers 7 paths in 9 hunks. The 143 incremental desktop
+  patches cover 449 text paths in 1234 hunks (482 paths in 1423 hunks with the
+  foundation baseline).
+- **2026-12-21 — Stable update channels for Windows and Linux (new patch
+  0151, readiness gate G4).** `blanc_channel = "release"` is now a build of its
+  own on Windows x64 and Linux x64 and arm64 (outputs `BlancWinRelease`,
+  `BlancLinuxRelease`, `BlancLinuxArm64Release`). Windows uses the beta's updater
+  with its own app id, and `blanc-update` answers for it with a staged rollout
+  and withdrawal (`cloudflare/update-worker/src/stable.js`, changed with
+  `release/windows-stable-channel.mjs`). Linux has the package `blanc` and its
+  own repository at `pkg.blanc.day/stable/`, with apt's phased updates and
+  Fedora held on the last full release. Betas and previews keep their names,
+  build files and `buildflags.h`. Nothing is deployed or published. Checked: GN
+  for all three outputs, a syntax-only compile of every changed C++ file with
+  the stable, beta and Mac flags, x64 packages made by Chromium's installer
+  scripts, and real apt. **Full stable builds of Windows x64 and Linux x64
+  succeeded the same day** from `f70bd7d6b` (unsigned, build number 1, never
+  uploaded). Their names, addresses and blocker engine are right, and the Linux
+  one runs from its unpacked package, with the sandbox off. Neither has been
+  installed. The first look found About
+  showing Chromium's number instead of 2.0.0. Design and open points:
+  `docs/superpowers/specs/2026-12-21-windows-linux-stable-update-channels-design.md`.
+  Patch 0151 covers 20 paths in 37 hunks. The 142 incremental desktop patches
+  cover 446 text paths in 1225 hunks (479 paths in 1414 hunks with the
+  foundation baseline).
 - **2026-12-20 — A switch for the Island's approach swell (new patch 0150).**
   The owner asked to be able to turn off the closed Island growing as the mouse
   comes near. Settings › Appearance › Grow the Island as the pointer approaches,
@@ -5683,6 +5818,19 @@ Blanc's ink under GTK (`chromium/linux/hand-checks-l3.md`); verify-public 503133
 six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. Website #2037.
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
+
+**Blanc Beta for Linux 161.0.8219.973 is public (December 21, 2026)**, published at 23:27 UTC from
+`6485afbae` with 972 as its proof-only N-1, from night `20261221-1420` (637 suite cases on x64 and on
+arm64, none rerun). Its one visible change is the switch that keeps the closed Island from growing as
+the pointer approaches (patch 0150); `native-island-swell` passed all 12 checks on the night's
+prototypes (runs 50889572573 x64, 50889599859 arm64) before the draft. The first sign attempt stopped
+when its repository-metadata run (50916733429) failed in a new stable-repository test: GitHub's Ubuntu
+image turns `APT::Get::Always-Include-Phased-Updates` on, which beats `Never`. `63025f461` sets both in
+the test, and the rerun (50917819816) passed. Update proof 50919319132 and repository lifecycle 50919992107
+passed on all six legs. The VM hand check moved the public 969 to 973 through Restart to update, with
+apt, PackageKit and AppStream offering it (`chromium/linux/hand-checks-l3.md`); verify-public
+50925280049 passed on all six legs. Production pkg.blanc.day is on generation 973; latest stayed
+v1.56.1. Website #2065. Ledger: `chromium/release/linux-ledger.json`.
 
 **Blanc Beta for Linux 161.0.8219.969 is public (December 20, 2026)**, published at 23:17 UTC from
 `54628ae6a` with 968 as its proof-only N-1, from night `20261220-1052` (637 suite cases on x64 and on

@@ -179,6 +179,10 @@ bool IsEnabled();
 bool IsBetaBuild();
 // Blanc or Blanc Beta as a finished Mac app, which updates through Sparkle.
 bool IsPackagedMacBuild();
+// Blanc Beta or Blanc for Windows: updated by Chromium's own updater.
+bool IsPackagedWindowsBuild();
+// Blanc Beta or Blanc, on any desktop platform.
+bool IsPackagedBuild();
 bool IsIslandWindow(const BrowserWindowInterface* browser);
 // The never-shown window a profile's set-aside Space pages live in (F41).
 bool IsHoldWindow(BrowserWindowInterface* browser);

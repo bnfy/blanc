@@ -1,4 +1,5 @@
 import {createHash, randomUUID} from 'node:crypto';
+import {BROWSER} from './channels.mjs';
 import {isMetadataPath, packageInfo, poolCache} from './paths.mjs';
 
 const SHA256 = /^[a-f0-9]{64}$/;
@@ -9,7 +10,20 @@ function checkGeneration(value) {
   if (!Number.isSafeInteger(value) || value < 1) throw Error('Expected a positive numeric generation');
 }
 
-export function planUpload(signedTree, {target, provenDigest, generation, previous = []}) {
+/** The repository a signed tree belongs to, from its own browser packages. */
+export function channelOf({files}) {
+  const names = new Set(files.map(file => packageInfo(file.path)?.name));
+  const channels = Object.keys(BROWSER).filter(channel => names.has(BROWSER[channel]));
+  if (channels.length > 1) throw Error('A tree mixes beta and stable packages');
+  return channels[0] ?? 'beta';
+}
+
+/** current.json. Fedora reads rpmGeneration while a newer release is only partly rolled out. */
+export function pointerFor({generation, digest, previous, rpmGeneration}) {
+  return {generation, digest, previous, ...(rpmGeneration === undefined ? {} : {rpmGeneration})};
+}
+
+export function planUpload(signedTree, {target, provenDigest, generation, previous = [], rpmGeneration}) {
   checkGeneration(generation);
   if (!['production', 'staging'].includes(target)) throw Error('Unknown repository target');
   if (previous.length > 2) throw Error('Invalid generation history');
@@ -17,6 +31,10 @@ export function planUpload(signedTree, {target, provenDigest, generation, previo
     checkGeneration(n);
     if (n >= (i ? previous[i - 1] : generation)) throw Error('Generation history must decrease');
   });
+  if (rpmGeneration !== undefined) {
+    checkGeneration(rpmGeneration);
+    if (rpmGeneration >= generation) throw Error('Fedora can only be held on an earlier generation');
+  }
   const {schema, digest, files} = signedTree;
   if (schema !== 1 || !Array.isArray(files) || !files.length) throw Error('Invalid tree inventory');
   let prior = '';
@@ -48,12 +66,16 @@ export function planUpload(signedTree, {target, provenDigest, generation, previo
       metadata.push({key: `generations/${generation}/${file}`, file, sha256, cacheControl: 'no-cache', phase: 'generation'});
     }
   }
-  // Only a Player publication can carry a signed Beta build into a later generation.
-  if (builds.size !== 1 || (!builds.has(String(generation)) && !(hasPlayer && Number([...builds][0]) < generation))) {
+  const channel = channelOf(signedTree);
+  if (rpmGeneration !== undefined && channel !== 'stable') throw Error('Only the stable repository holds Fedora back');
+  // A Player publication can carry a signed Beta build into a later generation, and
+  // a stable rollout change or withdrawal publishes signed packages again.
+  const republishes = hasPlayer || channel === 'stable';
+  if (builds.size !== 1 || (!builds.has(String(generation)) && !(republishes && Number([...builds][0]) < generation))) {
     throw Error('Generation differs from signed package build');
   }
   // These two files are serialized with jsonBytes by the publisher.
-  const pointer = {generation, digest, previous};
+  const pointer = pointerFor({generation, digest, previous, rpmGeneration});
   return [...pool, ...metadata, {
     key: `generations/${generation}/signed-tree.json`, file: 'signed-tree.json',
     sha256: sha256(jsonBytes(signedTree)), cacheControl: 'no-cache', phase: 'generation',
