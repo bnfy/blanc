@@ -9,7 +9,7 @@
     } catch { return {}; }
   };
   const paint = window.BlancStartPaint;
-  const isDesktop = document.documentElement.dataset.platform !== 'android';
+  const isDesktop = !['android', 'ios'].includes(document.documentElement.dataset.platform);
   const isPrivatePage = new URLSearchParams(location.search).has('private');
   // Keep the user's re-encoded photo in profile-local Chromium storage, not
   // in the small settings value. Each page receives its own opaque blob URL.

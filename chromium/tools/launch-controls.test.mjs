@@ -10,7 +10,7 @@ const origin = 'https://island.test';
 let browser;
 after(() => browser?.close());
 
-async function open(t, path, clockRead = {}) {
+async function open(t, path, clockRead = {}, platform = null) {
   browser ??= await chromium.launch({chromiumSandbox: true, ...(fs.existsSync(chromium.executablePath())
     ? {executablePath: chromium.executablePath()} : {channel: 'chrome'})});
   const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: 'light', reducedMotion: 'reduce'});
@@ -19,7 +19,8 @@ async function open(t, path, clockRead = {}) {
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin === origin && url.pathname === '/ui-language.js')
-      return route.fulfill({contentType: 'text/javascript', body: "document.documentElement.dataset.visualTheme='champagne'"});
+      return route.fulfill({contentType: 'text/javascript', body: "document.documentElement.dataset.visualTheme='champagne'" +
+        (platform ? `;document.documentElement.dataset.platform='${platform}'` : '')});
     const file = new URL(url.pathname.slice(1), assets);
     return url.origin === origin && file.href.startsWith(assets.href) && fs.existsSync(file)
       ? route.fulfill({path: fileURLToPath(file)}) : route.abort();
@@ -288,6 +289,20 @@ test('Extras keeps both real destinations and dismisses by keyboard and outside 
   await toggle.click();
   await page.mouse.click(5, 5);
   assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+});
+
+// The iPhone and iPad app serves this page too, and marks it as its own before
+// the page's scripts run (ios-start.js), as Android's page does.
+for (const platform of ['android', 'ios']) test(`the ${platform} Start Page keeps the phone design`, async t => {
+  const page = await open(t, '/pages/newtab.html', {}, platform);
+  await page.waitForSelector('#bbFavorites .bb-site:nth-child(12)');
+  assert.deepEqual(await page.evaluate(() => ({
+    kickturn: document.body.hasAttribute('data-kickturn'),
+    pick: document.getElementById('kickturnWallpaperPick').hidden,
+    extras: document.getElementById('extrasToggle').hidden,
+    setup: document.getElementById('startExtras').contains(document.getElementById('migrationChecklistShell')),
+    label: getComputedStyle(document.querySelector('.bb-fav .label')).display !== 'none',
+  })), {kickturn: false, pick: true, extras: true, setup: false, label: true});
 });
 
 test('Finish setup and What’s new are Extras rows, marked by a dot until they are done or hidden', async t => {
