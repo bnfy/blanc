@@ -76,7 +76,7 @@ test('the adapter offers every call shipping\'s Favorites page bridge has', () =
     const [group, member] = name.split('.');
     assert.equal(typeof context.bowserPages[group]?.[member], 'function', name);
   }
-  assert.ok(bridges.includes('bookmarks.edit') && bridges.includes('bookmarks.tree'));
+  assert.ok(bridges.includes('bookmarks.edit') && bridges.includes('bookmarks.tree') && bridges.includes('bookmarks.export'));
 });
 
 test('the adapter answers nothing outside the Favorites page', () => {
@@ -118,4 +118,25 @@ test('Favorites left the sheet: every way to it opens its tab', () => {
   assert.match(ui, /params\.disposition = WindowOpenDisposition::kSingletonTab;/);
   for (const op of ['sheetFavoriteRemove', 'sheetFolderRename', 'sheetPins', 'sheetImportEntries'])
     assert.ok(!ui.includes(`"${op}"`), op);
+});
+
+// Export (bnfy/blanc#2101): the adapter waits for the save dialog however long
+// it stays open, and the browser writes Chromium's own bookmarks file.
+test('Export Favorites waits for the save dialog, and a dropped export still answers', async () => {
+  const sent = [], timers = [];
+  const context = {location: {origin: 'chrome://blanc-prototype', pathname: '/pages/bookmarks.html'},
+    chrome: {send: (name, message) => sent.push([name, message])}, addEventListener() {}, console,
+    setTimeout: (_, ms) => timers.push(ms), clearTimeout() {}};
+  context.window = context;
+  vm.runInNewContext(read(`${pages}/favorites-adapter.js`), context);
+  const answer = context.bowserPages.bookmarks.export();
+  const [[name, [id, method, args]]] = sent;
+  assert.deepEqual([name, method, args.length], ['blancFavorites', 'export', 0]);
+  assert.ok(timers[0] > 24 * 3600 * 1000 && timers[0] <= 2 ** 31 - 1, `${timers[0]} ms`);
+  context.blancFavoritesReply(id, true, {count: 3});
+  assert.equal((await answer).count, 3);
+  const native = read('blanc/browser/ui/favorites_page.inc');
+  assert.match(native, /bookmark_html_writer::WriteBookmarks\(profile, path, mojo::WrapCallbackWithDefaultInvokeIfNotRun\(/);
+  assert.match(native, /\.Set\("export", true\)/);
+  assert.match(native, /#if BUILDFLAG\(ENABLE_BLANC_TEST_HOOKS\)\n[^#]*testExportPath[^#]*#endif/);
 });
