@@ -16,6 +16,7 @@ hover-panel-leave.js
 i18n.js
 icons/chevron-left.svg
 icons/external-link.svg
+icons/favorite-marker.svg
 icons/search.svg
 icons/settings.svg
 index.html

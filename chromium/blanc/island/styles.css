@@ -2337,6 +2337,22 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
 #heartBtn.favorited { color: var(--accent); }
 #heartBtn.favorited svg path { fill: currentColor; }
 
+/* Both Island buttons use the same two frames. Tint only the glyph, so
+   the hit area and the material behind it stay native. In forced colors
+   retain the regular outlined / filled Hairline glyphs. */
+@media (forced-colors: none) {
+  #pillHeart svg, #heartBtn svg {
+    width: 16px; height: 16px;
+    background-color: currentColor;
+    mask: url("icons/favorite-marker.svg") center top / 100% 200% no-repeat;
+  }
+  #pillHeart svg path, #heartBtn svg path { display: none; }
+  #pillHeart.on svg, #heartBtn.favorited svg {
+    background-color: #f04a0a;
+    mask-position: center bottom;
+  }
+}
+
 /* ---------- Island: list area (tab switcher) ---------- */
 
 #islandList {

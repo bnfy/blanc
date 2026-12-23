@@ -241,6 +241,75 @@ body.widget-dragging .bb-rail { display: flex; min-height: 96px; }
 /* Shortcuts wrap into centered rows; newtab.js sets how many fit in a row
    (shipping's single row never wraps, at most six tiles there). */
 #bbFavorites { flex-wrap: wrap; justify-content: center; }
+
+/* Billboard's icon-only shortcuts. Keep Android's labeled touch grid and
+   the other Start Page layouts independent of the desktop tile size. */
+:root:not([data-platform="android"]) #bbFavorites {
+  --shortcut-size: clamp(42px, min(6.8vh, 5vw), 80px);
+  --shortcut-paper: light-dark(#fffcf5, #2f2720);
+  --shortcut-edge: light-dark(rgb(91 56 19 / 10%), rgb(255 222 191 / 11%));
+  --shortcut-ink: light-dark(#231c11, #fff2d9);
+  --shortcut-day: 0 3px 7px #6328000b, 0 10px 20px -10px #60200647;
+  --shortcut-night: 0 3px 9px #08050336, 0 12px 28px -10px #06040075;
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) & { --shortcut-invert: 1; --shortcut-shadow: var(--shortcut-night); }
+  }
+  :root[data-theme="dark"] & { --shortcut-invert: 1; --shortcut-shadow: var(--shortcut-night); }
+  /* A custom wallpaper can override the window's color scheme. */
+  .ledger-body:is([data-wallpaper-style="dark"], [data-wallpaper-ink="light"]) & {
+    --shortcut-invert: 1; --shortcut-shadow: var(--shortcut-night);
+  }
+  .ledger-body:is([data-wallpaper-style="light"], [data-wallpaper-ink="dark"]) & {
+    --shortcut-invert: 0; --shortcut-shadow: var(--shortcut-day);
+  }
+  gap: clamp(8px, 1.1vw, 22px);
+  margin-top: clamp(22px, 4.5vh, 64px);
+
+  /* layoutShortcutRows measures the slot, including during a hover. */
+  .bb-site { display: block; flex: none; width: var(--shortcut-size); }
+  .bb-fav {
+    aspect-ratio: 1;
+    border-radius: 30%;
+    background: var(--shortcut-paper);
+    box-shadow: var(--shortcut-shadow, var(--shortcut-day)), inset 0 0 0 1px var(--shortcut-edge);
+  }
+  .bb-fav .label { display: none; }
+  .bb-fav .tile {
+    width: 100%; height: 100%;
+    border: 0; border-radius: inherit; box-shadow: none;
+    background-color: transparent; background-size: 49%;
+    color: var(--shortcut-ink); font-size: calc(var(--shortcut-size) * .42);
+    font-weight: 680;
+  }
+  .tile.monochrome { filter: invert(var(--shortcut-invert, 0)); }
+  .bb-fav:focus-visible { outline: 2px solid var(--shortcut-ink); outline-offset: 3px; }
+  .bb-site-pin, .bb-site-dismiss {
+    top: -6px; right: -4px;
+    background: var(--shortcut-paper); color: var(--shortcut-ink);
+    border-color: var(--shortcut-edge);
+  }
+  .bb-site-pin { left: -4px; right: auto; }
+  :is(.bb-site-pin, .bb-site-dismiss):hover { border-color: currentColor; }
+  /* The saved pin stays filled. Show controls on hover, focus or touch. */
+  @media (hover: hover) {
+    .bb-site.pinned:not(:hover, :focus-within) .bb-site-pin {
+      opacity: 0; pointer-events: none; transform: scale(.88);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bb-fav { transition: transform .2s cubic-bezier(.19, 1.7, .35, 1), background-color .5s; }
+    .bb-fav:is(:hover, :focus-visible):not(:active) { transform: translateY(-5px) scale(1.08); }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    --shortcut-size: clamp(31px, 10.5vw, 61px);
+    margin-top: 3.6vh;
+  }
+  @media (max-height: 560px) {
+    --shortcut-size: clamp(28px, 8.4vh, 41px);
+    margin-top: 3.8vh;
+  }
+}
+
 /* Too little room beside the columns for three shortcuts (newtab.js
    layoutShortcutRows): the columns go under the clock as on a narrow window. */
 @media (min-width: 1200px) {

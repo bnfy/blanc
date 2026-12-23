@@ -613,13 +613,36 @@ const hostOf = (url) => {
 // design guarantees them as inert `data:image/png` payloads resolved by the
 // PUBLISHING device (2026-07-21-tab-sync-design.md), so rendering them adds no
 // data flow — but only if we refuse anything that isn't that exact shape.
-const SYNCED_ICON_PREFIX = 'data:image/png;base64,';
+const PNG_ICON_PREFIX = 'data:image/png;base64,';
+
+// A black transparent favicon can disappear on a dark shortcut. Check a
+// thumbnail of the already decoded local icon, never the host name or a
+// second network source. Leave full-color and opaque artwork alone.
+function shortcutNeedsContrast(image) {
+  if (!image.src.startsWith(PNG_ICON_PREFIX)) return false;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 12;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return false;
+  ctx.drawImage(image, 0, 0, 12, 12);
+  const { data } = ctx.getImageData(0, 0, 12, 12);
+  let transparent = false, dark = 0, visible = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 32) { transparent = true; continue; }
+    const hi = Math.max(data[i], data[i + 1], data[i + 2]);
+    if (hi - Math.min(data[i], data[i + 1], data[i + 2]) > 24) return false;
+    if (hi < 100) dark++;
+    visible++;
+  }
+  return transparent && dark > visible / 3;
+}
 
 /** Letter first, favicon when it loads — never a blank tile while a (maybe
  * slow) icon request is in flight. Private tabs skip the favicon entirely:
  * fetching a bookmarked site's icon on every new private tab would be a live
  * network trace, which private mode otherwise avoids.
  *
+ * mode 'shortcut' checks local icons for contrast on the dark Billboard tile.
  * mode 'synced' is for tabs open on ANOTHER device, and differs twice:
  * it accepts only the inert PNG data URL above (a remote http(s) value would
  * turn this page into the network client the sync design exists to avoid), and
@@ -631,12 +654,14 @@ function decorateTile(tile, item, { mode = 'local' } = {}) {
   tile.dataset.i18nIgnore = ''; // a site's initial
   if (isPrivate || !item.favicon) return;
   const synced = mode === 'synced';
-  if (synced && !item.favicon.toLowerCase().startsWith(SYNCED_ICON_PREFIX)) return;
+  if (synced && !item.favicon.toLowerCase().startsWith(PNG_ICON_PREFIX)) return;
   const probe = new Image();
   probe.onload = () => {
     tile.textContent = '';
     tile.classList.add('has-icon');
     tile.style.backgroundImage = `url("${item.favicon.replace(/["\\]/g, '\\$&')}")`;
+    if (mode === 'shortcut' && document.documentElement.dataset.platform !== 'android' &&
+        shortcutNeedsContrast(probe)) tile.classList.add('monochrome');
   };
   // A failed decode does NOT clear the stored icon. Stored favicons are already
   // validated PNG data URLs, so a failure here means corrupt bytes, not a dead
@@ -1077,22 +1102,21 @@ function renderBillboard() {
     link.href = site.url;
     const tile = document.createElement('span');
     tile.className = 'tile';
-    decorateTile(tile, site);
-    // A short name reads at a glance; the full title stays one hover or one
-    // screen-reader announcement away.
+    decorateTile(tile, site, { mode: 'shortcut' });
+    // Android shows a short label. Desktop keeps the full title on the
+    // link for hover and assistive technology.
     const fullTitle = (site.title || hostOf(site.url) || t('newtab.billboard.untitled')).trim();
     const label = document.createElement('span');
     label.className = 'label';
     label.textContent = globalThis.blancStartSiteName.shortSiteName(fullTitle, site.url);
     label.title = fullTitle;
+    link.title = fullTitle;
     label.dataset.i18nIgnore = ''; // the site's own name
     link.setAttribute('aria-label', t('newtab.billboard.open', { title: fullTitle }));
     link.append(tile, label);
 
-    // A pinned tile leads the row and stays whatever history does; its pin
-    // stays on show so the row explains why it doesn't move. Only a ranked
-    // tile can be hidden. Pinning one pins the page it opens: the site's page
-    // visited last, under that page's title.
+    // Pins lead the row and stay put. Only ranked sites can be hidden.
+    // Pinning one saves the last page visited under that page’s title.
     const pin = pinButton({ url: site.url, title: fullTitle }, site.pinned);
     pin.className = 'bb-site-pin';
     pin.addEventListener('click', async () => {
