@@ -100,11 +100,14 @@ test('the handoff sentences show only when the handoff is on', () => {
   assert.doesNotMatch(body.replace(/\{handoff && \([\s\S]*?\n    \)\}/, ''), /Blanc Beta offers to open/);
 });
 
-test('nothing else on the site links to the page or names Blanc Player', () => {
+test('nothing else on the site links to the page or names Blanc Player, except published release notes', () => {
   const others = siteFiles('site/src').filter((file) => !['site/src/pages/[player].astro', 'site/src/data/blanc-player.json', 'site/src/styles/player.css', 'site/src/pages/sitemap.xml.js'].includes(file));
   for (const file of others) {
     const text = read(file);
     assert.doesNotMatch(text, /href=["'{`][^"'}`]*\/player\b/, `${file} links to /player`);
+    // The changelog copies each beta's published release notes word for word,
+    // and Blanc Beta 2.0.0-beta.29's say that it offers Blanc Player.
+    if (file === 'site/src/data/beta-releases.json') continue;
     assert.doesNotMatch(text, /Blanc Player|blanc-player/, `${file} names Blanc Player`);
   }
   assert.ok(!fs.existsSync(path.join(root, 'site/public/player.html')));
