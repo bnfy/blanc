@@ -952,7 +952,6 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
   }
   .footer-left { order: 0; gap: 10px; }
   .footer-appearance { flex: none; gap: 9px; margin-inline-start: auto; }
-  #blancmailPromoPill .blancmail-promo-pill-sunrise { content: url("kickturn-sun.svg"); }
   #kickturnSwap, #customizeButton {
     box-sizing: border-box;
     display: grid; place-items: center;

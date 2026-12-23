@@ -10,9 +10,9 @@ import {fileURLToPath} from 'node:url';
 const island = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../blanc/island');
 const styles = fs.readFileSync(path.join(island, 'styles.css'), 'utf8');
 
-test('the resting pill takes the iPhone Island\'s corners at every size and opens into a 26px squircle', () => {
+test('the resting pill has semicircular ends at every size and opens into a 26px squircle', () => {
   assert.deepEqual(styles.match(/--island-resting-(?:corner|shape|radius): [^;]+;/g),
-    ['--island-resting-corner: 0.4432;', '--island-resting-shape: 1.25;']);
+    ['--island-resting-corner: 0.5;', '--island-resting-shape: 1;']);
   assert.match(styles, /:root \{[^}]*--island-panel-radius: 26px;/);
   assert.match(styles, /#islandPanel \{[^}]*border-radius: var\(--island-panel-radius\);/);
   assert.match(styles, /#islandPill \{[^}]*border-radius: calc\(var\(--island-resting-height\) \* var\(--island-resting-corner\) \/ var\(--pill-zoom\)\);\s*corner-shape: superellipse\(var\(--island-resting-shape\)\);/);

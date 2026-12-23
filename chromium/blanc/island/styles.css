@@ -17,13 +17,10 @@
      fits the card's 12/20/28 px ring (glance-card.js CARD_RING). */
   --shadow-glance-card: 0 1px 3px rgba(14,14,14,.12), 0 8px 18px -6px rgba(14,14,14,.32);
   --island-resting-height: 44px;
-  /* The closed Island's corners are the iPhone Island's (ContentView.swift:
-     44 pt tall, 17 pt continuous corners; owner, December 13, 2026). Drawn by
-     iOS and fitted in Chromium, that curve is a 19.5px superellipse(1.25) at
-     44px, so the radius stays the same share of the height at every size:
-     19.5px, 22.2px Large, 24.8px Extra Large. overlay.js morphs from both. */
-  --island-resting-corner: 0.4432;
-  --island-resting-shape: 1.25;
+  /* Semicircular ends at every size. The panel morph and native glass
+     use the same half-height radius as the closed pill. */
+  --island-resting-corner: 0.5;
+  --island-resting-shape: 1;
   --island-panel-radius: 26px;
   --strip-h: 68px;
   --radius: 6px;

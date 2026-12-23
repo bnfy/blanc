@@ -115,9 +115,8 @@ async function islandAtRest(pill,strip) {
   m=>Math.round(restingPillHeight(m))===pill&&Math.round(m.strip)===strip&&m.pageTop===strip,
   `a ${pill}px Island in a ${strip}px strip`);
  assert.deepEqual([Math.round(restingPillHeight(geometry)),Math.round(geometry.strip),geometry.pageTop],[pill,strip,strip]);
- // The iPhone Island's corners: 0.4432 of the height, superellipse(1.25).
- assert.equal(geometry.shape,'superellipse(1.25)');
- assert.ok(Math.abs(geometry.radius-pill*0.4432)<0.05,JSON.stringify(geometry));
+ assert.match(geometry.shape,/^(?:round|superellipse\(1\))$/);
+ assert.ok(Math.abs(geometry.radius-pill/2)<0.05,JSON.stringify(geometry));
  assert.equal(geometry.space,0);
  const scale=pill===44?1:pill===50?1.3/1.15:1.45/1.15;
  for(const padding of geometry.padding)assert.ok(Math.abs(padding-10*scale)<0.1,JSON.stringify(geometry));

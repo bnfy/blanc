@@ -77,6 +77,28 @@ test('Billboard keeps two rows of six, accessible titles and pin controls on com
   assert.equal(await link.locator('.tile').evaluate(el => getComputedStyle(el).filter), 'invert(1)');
 });
 
+test('closed Island has round ends at each size with or without native glass', async t => {
+  const page = await open(t, '/host.html');
+  const pill = page.frameLocator('#strip').locator('#islandPill');
+  await pill.waitFor();
+  for (const glass of [false, true]) {
+    await page.evaluate(enabled => window.blancPrototypeEvent('nativeGlass', enabled), glass);
+    for (const [size, height] of [['default', 44], ['large', 50], ['extra-large', 56]]) {
+      const result = await pill.evaluate((el, size) => {
+        el.ownerDocument.documentElement.dataset.islandSize = size;
+        const style = getComputedStyle(el);
+        return {height: parseFloat(style.height) * el.currentCSSZoom,
+          radius: parseFloat(style.borderTopLeftRadius) * el.currentCSSZoom,
+          shape: style.cornerTopLeftShape, face: getComputedStyle(el, '::after').cornerTopRightShape};
+      }, size);
+      assert.ok(Math.abs(result.height - height) < .05, JSON.stringify(result));
+      assert.ok(Math.abs(result.radius - height / 2) < .05, JSON.stringify(result));
+      assert.match(result.shape, /^(?:round|superellipse\(1\))$/);
+      assert.equal(result.face, result.shape);
+    }
+  }
+});
+
 test('the same marker follows the saved state in both Islands without covering the Mac glass', async t => {
   const page = await open(t, '/host.html');
   const strip = page.frameLocator('#strip'), panel = page.frameLocator('#overlay');
@@ -236,6 +258,9 @@ test('Extras keeps both real destinations and dismisses by keyboard and outside 
     assert.equal(await link.getAttribute('target'), '_blank');
   }
   assert.equal(await page.locator('#startExtras #blancmailPromoPill').count(), 0);
+  const sunrise = page.locator('#blancmailPromoPill .blancmail-promo-pill-sunrise');
+  assert.equal(await sunrise.getAttribute('src'), 'sunrise-mark.png');
+  assert.equal(await sunrise.evaluate(el => getComputedStyle(el).content), 'normal');
   await toggle.click();
   await page.waitForSelector('#paintLink .extra-detail');
   await page.keyboard.press('Tab');
