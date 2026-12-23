@@ -39,7 +39,118 @@ async function directionD(world, pinned) {
   assert.deepEqual(row.underline?.map(v => Math.round(parseFloat(v))) ?? null, pinned ? null : [10, 2]);
 }
 
+// V38 (owner, 2026-12-23, Blanc 2's launch design): the default Start Page is
+// Kickturn. Customize is a round button at the footer's right end beside the
+// day and night switch, Extras holds Canvas and Mahjong, shortcuts are icons
+// without names, and Ink is the default app icon. A Start Page on another
+// wallpaper keeps Customize in the middle.
+const isKickturn = (world) => world.call('readStartIsKickturn');
+function customizePlaced(customize, viewportWidth, kickturn, context) {
+  if (kickturn) {
+    const edge = viewportWidth - customize.right;
+    assert.ok(edge >= 15 && edge <= 41, `Customize ends ${edge}px from the window's right edge at ${context}`);
+  } else {
+    assert.ok(Math.abs((customize.left + customize.right) / 2 - viewportWidth / 2) <= 1.5, `Customize is centred at ${context}`);
+  }
+}
+const insideRect = (inner, outer) => inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1 &&
+  inner.left >= outer.left - 1 && inner.right <= outer.right + 1;
+// Two equal reads in a row, so a resize still in flight can't decide a check.
+async function settled(world, read, ready, what) {
+  let previous = null;
+  return world.waitFor(async () => {
+    const next = await read();
+    const stable = previous !== null && JSON.stringify(previous) === JSON.stringify(next);
+    previous = next;
+    return stable ? next : null;
+  }, value => !!value && ready(value), what, 8000);
+}
+// The default icon stands in for a retired one, and the fork's default is Ink.
+const effectiveIcon = {divergence: 'V38', async run(id) {
+  assert.equal(await this.call('appIcon'), id === 'sunrise' ? 'ink' : id);
+}};
+
 export const DIVERGENCES = new Map([
+  ['the effective app icon is {string}', effectiveIcon],
+  ['the app icon {string} is applied', effectiveIcon],
+  ["the moving-in checklist pill sits on the footer's left with Customize centred", {divergence: 'V38', async run() {
+    const dom = await this.waitFor(() => this.call('readMigrationChecklistDom'),
+      v => v?.visible === true && v.shellBounds?.height > 0 && v.customizeBounds?.height > 0, 'the checklist pill and Customize to render', 8000);
+    assert.equal(dom.pillInFooterLeft, true, "the pill lives in the footer's left group");
+    customizePlaced(dom.customizeBounds, dom.viewportWidth, await isKickturn(this), `${dom.viewportWidth}px`);
+    assert.equal(dom.label, 'Finish setup');
+    assert.ok(dom.hideBounds && insideRect(dom.hideBounds, dom.shellBounds), 'the pill ends in its close button');
+    assert.ok(dom.hideBounds.left >= dom.shellBounds.right - dom.hideBounds.width - 4, "the close button sits at the pill's right end");
+    assert.equal(dom.open, false);
+    assert.ok(insideRect(dom.shellBounds, dom.footerBounds), `pill ${JSON.stringify(dom.shellBounds)} outside footer ${JSON.stringify(dom.footerBounds)}`);
+    assert.ok(dom.shellBounds.right <= dom.customizeBounds.left, 'the pill sits left of Customize');
+  }}],
+  ['every start-page footer keeps its left group on one line with Customize centred from 1000 to 1320 wide', {divergence: 'V38', async run() {
+    const original = await this.call('windowContentBounds');
+    const originalLayout = await this.call('newtabLayout');
+    try {
+      const kickturn = await isKickturn(this);
+      for (const layout of ['ledger', 'billboard', 'shelf', 'tally']) {
+        assert.equal(await this.call('setNewtabLayout', layout), layout);
+        for (let width = 1000; width <= 1320; width += 20) {
+          await this.call('setWindowContentSize', width, 840);
+          const foot = await settled(this, () => this.call('readStartFooterLayout', '123,456 ads blocked this week'),
+            v => v.layout === layout && v.viewportWidth === width, `${layout} footer at ${width}px`);
+          const context = `${layout} at ${width}px: ${JSON.stringify(foot)}`;
+          assert.equal(foot.leftOnOneLine, true, `left group wraps inside itself at ${context}`);
+          customizePlaced(foot.customize, width, kickturn, context);
+          const sameRow = Math.abs((foot.left.top + foot.left.bottom) / 2 - (foot.customize.top + foot.customize.bottom) / 2) <= 4;
+          if (sameRow) assert.ok(foot.left.right <= foot.customize.left - 8, `left group crowds Customize at ${context}`);
+        }
+      }
+    } finally {
+      await this.call('setNewtabLayout', originalLayout);
+      await this.call('setWindowContentSize', original.width, original.height);
+    }
+  }}],
+  // Shortcuts are icons in one row; the site's name stays in the tooltip and
+  // for screen readers.
+  ['the Billboard shows one row of single-line site names at 1440x840 and 820x840', {divergence: 'V38', async run() {
+    const original = await this.call('windowContentBounds');
+    try {
+      for (const width of [1440, 820]) {
+        await this.call('setWindowContentSize', width, 840);
+        await this.waitFor(() => this.call('windowContentBounds'), b => b?.width === width && b?.height === 840, `${width}x840 content bounds`, 8000);
+        const dom = await settled(this, () => this.call('readBillboardSites'), v => v.sites?.length === 6, `Billboard sites at ${width}x840`);
+        const shown = dom.sites.filter(site => site.visible);
+        assert.equal(shown.length, 6, `${width}: six sites show`);
+        assert.equal(new Set(shown.map(site => site.top)).size, 1, `${width}: one row ${JSON.stringify(shown.map(s => s.top))}`);
+        for (const site of shown) {
+          assert.equal(site.lines, 0, `${width}: no name is drawn under ${site.key}`);
+          assert.ok(site.linkTitle, `${width}: ${site.key} has a tooltip`);
+          assert.ok(site.ariaLabel?.includes(site.linkTitle), `${width}: ${site.key} is named for screen readers: ${site.ariaLabel}`);
+        }
+      }
+    } finally {
+      await this.call('setWindowContentSize', original.width, original.height);
+    }
+  }}],
+  // In a window at least as tall as it is wide, Kickturn's art runs along the
+  // bottom, so the clock and shortcuts sit above it, higher than the middle.
+  ['the Billboard content is centered between the window top and the footer at 1280x800, 900x900, 700x1000 and 1440x600', {divergence: 'V38', async run() {
+    const original = await this.call('windowContentBounds');
+    try {
+      const kickturn = await isKickturn(this);
+      for (const [width, height] of [[1280, 800], [900, 900], [700, 1000], [1440, 600]]) {
+        await this.call('setWindowContentSize', width, height);
+        const box = await settled(this, () => this.call('readBillboardVerticalBox'),
+          v => v.layout === 'billboard' && v.viewportWidth === width, `Billboard at ${width}x${height}`);
+        const context = `${width}x${height}: ${JSON.stringify(box)}`;
+        assert.ok(box.contentTop >= box.headerBottom, `content slid under the brand row at ${context}`);
+        assert.ok(box.below > 0, `content reaches the footer at ${context}`);
+        if (box.contentTop <= box.headerBottom + 1) continue;
+        if (kickturn && box.viewportHeight >= width) assert.ok(box.below > box.above + 1, `content sits above the art at ${context}`);
+        else assert.ok(Math.abs(box.above - box.below) <= 1, `above ${box.above}px vs below ${box.below}px at ${context}`);
+      }
+    } finally {
+      await this.call('setWindowContentSize', original.width, original.height);
+    }
+  }}],
   // V37 (owner, 2026-12-14: Liquid Glass on by default on macOS 26). The
   // Island lives in its own window over the browser window, so no page view
   // can cover it and there is nothing for layout to repair: the raised pane
@@ -339,10 +450,13 @@ export const DIVERGENCES = new Map([
       const frame = await this.waitFor(() => this.call('readStartFrameGeometry'), v => v?.layout === layout, `${layout} frame`, 8000);
       assert.equal(frame.patronVisible, false, `${layout}: no Patron on the Start Page`);
       const dom = await this.call('readStartWidgets');
-      assert.ok(dom.mahjongPill, `${layout}: the Mahjong pill shows`);
-      assert.equal(dom.mahjongInFooterLeft, true, `${layout}: on the footer's left, where Patron was`);
-      assert.equal(dom.mahjongText, 'Play Blanc Mahjong');
-      assert.ok(dom.mahjongPill.top >= dom.footer.top - 1 && dom.mahjongPill.bottom <= dom.footer.bottom + 1, `${layout}: inside the footer`);
+      // V38: Extras holds Canvas and Mahjong, closed until it is opened.
+      assert.ok(dom.extras, `${layout}: Extras shows`);
+      assert.equal(dom.extrasInFooterLeft, true, `${layout}: on the footer's left, where Patron was`);
+      assert.equal(dom.extrasExpanded, false);
+      assert.ok(dom.mahjongLink, `${layout}: Extras offers Mahjong`);
+      assert.match(dom.mahjongText, /^Play Blanc Mahjong/);
+      assert.ok(dom.extras.top >= dom.footer.top - 1 && dom.extras.bottom <= dom.footer.bottom + 1, `${layout}: inside the footer`);
     }
   }}],
   // V27 (owner, 2026-11-14, the rail hover previews design): with previews

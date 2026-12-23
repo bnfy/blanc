@@ -307,6 +307,20 @@ test('a saved Mac Glass clock still sends unmodified localized text and weight a
   assert.equal(await page.evaluate(() => window.lastGlass.weight), 625);
 });
 
+// The quiet-tab check (blanc_quiet_probe.h) reads a changed control as unsaved
+// work, so a saved clock must not keep the page awake.
+test('a saved clock and wash leave every Start Page control at its default', async t => {
+  for (const clockRead of [{}, {newtabClockWeight: 320, newtabClockTone: 20, newtabClockColor: 'blue'}]) {
+    const page = await open(t, '/pages/newtab.html', clockRead);
+    await page.waitForSelector('[data-kickturn] #bbFavorites .bb-fav');
+    await page.waitForFunction(weight => document.getElementById('clockWeight').value === weight,
+      String(clockRead.newtabClockWeight ?? 870));
+    const changed = await page.evaluate(() => [...document.querySelectorAll('input, textarea')]
+      .filter(el => el.value !== el.defaultValue || el.checked !== el.defaultChecked).map(el => el.id));
+    assert.deepEqual(changed, []);
+  }
+});
+
 test('Kickturn changes at 19:00 and 05:00, then leaves the private Start Page alone', async t => {
   const page = await open(t, '/pages/newtab.html');
   const phase = name => page.waitForSelector('body[data-wallpaper-phase="' + name + '"]');

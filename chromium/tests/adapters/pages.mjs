@@ -221,7 +221,7 @@ export const pages={
   href:item.querySelector('.bb-fav')?.href??null,label:item.querySelector('.label')?.textContent??null,
   hasIcon:item.querySelector('.tile')?.classList.contains('has-icon')??false,dismissLabel:item.querySelector('.bb-site-dismiss')?.getAttribute('aria-label')??null,
   pinned:item.classList.contains('pinned'),pinLabel:item.querySelector('.bb-site-pin')?.getAttribute('aria-label')??null,
-  title:item.querySelector('.label')?.title??null,ariaLabel:item.querySelector('.bb-fav')?.getAttribute('aria-label')??null,
+  title:item.querySelector('.label')?.title??null,linkTitle:item.querySelector('.bb-fav')?.title??null,ariaLabel:item.querySelector('.bb-fav')?.getAttribute('aria-label')??null,
   top:Math.round(item.getBoundingClientRect().top),visible:getComputedStyle(item).display!=='none',
   lines:(()=>{const l=item.querySelector('.label');return l?Math.round(l.getBoundingClientRect().height/parseFloat(getComputedStyle(l).lineHeight)):0;})()})),
   hidden:JSON.parse(localStorage.getItem('blanc.billboard.hidden-top-sites.v1')||'[]'),status:document.getElementById('bbTopSitesStatus')?.textContent??'',
@@ -256,7 +256,8 @@ export const pages={
    cards:Object.fromEntries(['favorites','devices'].map(n=>[n,rect(section(n))])),
    favoriteRows:[...document.querySelectorAll('#favoritesList [data-favorite-url]')].map(rect).filter(Boolean),
    footer:rect(document.getElementById('layoutFooter')),
-   mahjongPill:rect(document.getElementById('mahjongPill')),mahjongInFooterLeft:document.getElementById('mahjongPill')?.parentElement?.classList.contains('footer-left')===true,
+   extras:rect(document.getElementById('startExtras')),extrasInFooterLeft:!!document.getElementById('startExtras')?.closest('#layoutFooter .footer-left'),
+   extrasExpanded:document.getElementById('extrasToggle')?.getAttribute('aria-expanded')==='true',mahjongLink:rect(document.getElementById('mahjongLink')),
    mahjongText:document.getElementById('mahjongLink')?.textContent.trim()??null,
    tileLimit:typeof billboardSiteCount==='function'?billboardSiteCount():null};})()`),
  // V26: the week's count is Billboard's line under the clock (Shelf's blocked
@@ -273,12 +274,14 @@ export const pages={
   return {left:Math.round(r.left),right:Math.round(r.right),top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width)};};
   return {viewportWidth:innerWidth,private:document.documentElement.dataset.theme==='private',content:rect(document.getElementById('startContent')),
    left:rect(document.querySelector('#bbWidgets [data-widget="favorites"]')),right:rect(document.getElementById('bbBlocked'))};})()`),
+ // V38: whether the page wears Kickturn, the default Start Page.
+ readStartIsKickturn:onStart(false,`document.body.hasAttribute('data-kickturn')`),
  readBillboardVerticalBox:onStart(null,`(()=>{const shown=[...document.getElementById('layoutBillboard').children].filter(e=>{const s=getComputedStyle(e);const b=e.getBoundingClientRect();
   return !e.hidden&&s.display!=='none'&&s.position!=='absolute'&&b.height>1;});if(!shown.length)return null;
   const top=Math.min(...shown.map(e=>e.getBoundingClientRect().top));const bottom=Math.max(...shown.map(e=>e.getBoundingClientRect().bottom));
   const footerTop=document.getElementById('layoutFooter').getBoundingClientRect().top;const headerBottom=document.querySelector('.start-header').getBoundingClientRect().bottom;
   const round=v=>Math.round(v*10)/10;
-  return {layout:${PAGE_LAYOUT},viewportWidth:innerWidth,headerBottom:round(headerBottom),contentTop:round(top),above:round(top),below:round(footerTop-bottom),
+  return {layout:${PAGE_LAYOUT},viewportWidth:innerWidth,viewportHeight:innerHeight,headerBottom:round(headerBottom),contentTop:round(top),above:round(top),below:round(footerTop-bottom),
    parts:shown.map(e=>e.id||e.className)};})()`),
  readStartFooterLayout:onStart(null,blockedText=>`(()=>{if(${jsLiteral(blockedText??null)}!==null)document.getElementById('footerLeft').textContent=${jsLiteral(blockedText??'')};
   const box=s=>{const e=document.querySelector(s);if(!e||e.hidden||getComputedStyle(e).display==='none')return null;const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height};};

@@ -1667,6 +1667,13 @@ function renderClockSwatches(presets) {
   };
   clockColors.replaceChildren(swatch('auto'), ...presets.map(({ id, hex }) => swatch(id, hex)));
 }
+// Show a saved value on a slider. Its default moves with it: the quiet-tab
+// check reads a control that differs from its default as unsaved work, which
+// would keep a Start Page with a chosen clock weight awake for good.
+function showSaved(slider, value) {
+  slider.defaultValue = String(value);
+  slider.value = String(value);
+}
 function applyClock(clock) {
   if (!clock || typeof clock !== 'object') return;
   clockState = clock;
@@ -1700,10 +1707,10 @@ function applyClock(clock) {
   if (clockDragging) return;
   clockWeight.min = String(clock.range?.min ?? 100);
   clockWeight.max = String(clock.range?.max ?? 900);
-  clockWeight.value = String(clock.weight);
-  clockTone.value = String(clock.tone);
+  showSaved(clockWeight, clock.weight);
+  showSaved(clockTone, clock.tone);
   clockHeight.max = String(tallest);
-  clockHeight.value = String(clock.height ?? 100);
+  showSaved(clockHeight, clock.height ?? 100);
   for (const slider of [clockWeight, clockHeight, clockTone]) paintSliderFill(slider);
   paintClockWeight(clock.weight);
   paintClockInk(clock.ink);
@@ -2722,7 +2729,7 @@ function renderWallpaperControls() {
   applyWallpaperTheme();
   // A status broadcast must not yank the thumb out from under a drag.
   if (!washDragging && Number.isInteger(wallpaperState.wash)) {
-    customWallpaperWash.value = String(wallpaperState.wash);
+    showSaved(customWallpaperWash, wallpaperState.wash);
     paintWash(wallpaperState.wash);
   }
   for (const control of [wallpaperToggle, kickturnWallpaperPick, sunriseWallpaperPick, colorWallpaperPick, customWallpaperToggle, customWallpaperChange,
