@@ -67,9 +67,9 @@ hardware stays pending.
   (`windows-x64-adff37666efb37f2`, run 51247257908, built before the Mac-only
   fix): `native-protected-media.mjs`, `native-player-install.mjs`,
   `native-player-install-signatures.mjs` and the real install of 1.0.0. The owner's
-  Netflix and Spotify check of Player 1.0.0 comes before a beta carries this. Not
-  checked: Player updating itself after a one-click install, which needs a Player
-  newer than 1.0.0.
+  Netflix and Spotify check of Player 1.0.0, which had to come before a beta carries
+  this, passed on their Mac on December 23, 2026: both played. Not checked: Player
+  updating itself after a one-click install, which needs a Player newer than 1.0.0.
 - **2026-12-22 — Appearance settings reordered, and Mouse gestures redesigned (new
   patch 0155, owner).** Settings that change every page (zoom, fonts) now follow the
   theme; then the Island's settings together, tabs and windows, mini windows, and
