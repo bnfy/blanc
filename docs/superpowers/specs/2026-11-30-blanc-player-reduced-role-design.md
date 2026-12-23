@@ -1,5 +1,25 @@
 # Blanc Player's reduced role: a video window, not a second Blanc
 
+## December 22, 2026 amendment: no branding of its own, and no Blanc button
+
+The owner stopped Player's first release to change its look, tried a new icon
+and color scheme, then decided: "I don't want any special branding for the
+Player." These replace decision 5, parts of decisions 1, 3 and 4, and the
+contents, material and Blanc button of "The Island" below:
+
+- **Player's icon is Blanc's own Sunrise** on every platform. The two apps are
+  told apart by name (the owner's choice over a separate mark or a play badge).
+- **Player looks like Blanc**, light or dark with the system: Blanc's Island
+  colors, and the warm palette of Blanc's Settings for the recent-sites window
+  and Player's Settings. The Island shows no app name and no mark.
+- **The Island's geometry is Blanc Beta's**, not Electron Blanc's (owner): the
+  closed size, 19.5px iPhone-style corners, button, address and site icon sizes
+  of 2.0.0-beta.28. `test/unit/player-island-look.test.js` compares them with
+  the fork's own stylesheet.
+- **The Island has no Blanc button** (owner: "we don't need this"). It ends at
+  the site. Blanc is still one click away through **Open Blanc** in the
+  recent-sites window, and links to other sites still open in Blanc.
+
 Design approved by the owner on November 30, 2026. Decisions in the Decisions
 section are the owner's, from a brainstorm with mockups on the same day; every
 other choice is marked as Claude's call, and the owner approved those with the

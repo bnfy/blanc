@@ -10553,14 +10553,6 @@
     "message": "Blanc Player",
     "note": "Blanc Player: the app's name at the front of its Island. A product name; keep it as is."
   },
-  "player.island.blanc": {
-    "message": "Blanc",
-    "note": "Blanc Player: the Island button that switches to Blanc. A product name."
-  },
-  "player.island.blancLabel": {
-    "message": "Switch to Blanc",
-    "note": "Blanc Player: accessible name and tooltip of the Island button that brings Blanc to the front."
-  },
   "player.notice.firstVisit.lead": {
     "message": "Blanc Player plays protected video for Blanc.",
     "note": "Blanc Player: bold first sentence of the line shown under the Island the first time Player opens a page."

@@ -67,14 +67,6 @@
       "evidence": "src/main/player-surface.js refuses every channel, command and page Player doesn't keep; src/main/player-sites.js sends a clicked link to another site to Blanc, keeping sign-in redirects and pop-ups (reduced-role spec decisions; F64)."
     },
     {
-      "id": "bp-10",
-      "source": "site/src/pages/[player].astro",
-      "exactWording": "The Blanc button brings Blanc to the front.",
-      "verdict": "aspirational",
-      "releaseBacked": true,
-      "evidence": "src/main/blanc-app.js brings Blanc or Blanc Beta forward; it never hands a page back (reduced-role spec)."
-    },
-    {
       "id": "bp-11",
       "source": "site/src/pages/[player].astro",
       "exactWording": "Opened on its own, Blanc Player shows the sites you opened in it recently.",

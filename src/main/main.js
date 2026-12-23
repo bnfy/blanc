@@ -7489,7 +7489,7 @@ function currentTabsPayload() {
     islandSize,
     miniWindow: rt().mini === true,
     miniWindowCanMove: !!miniWindowMoveCandidates(rt()),
-    // Blanc Player's Island: its site, the Blanc button, the line under it.
+    // Blanc Player's Island: its site and the line under it.
     player: playerPayload(rt()),
     adblockEnabled: settings.getSettings().adblockEnabled,
     shieldPopover: activeShieldPopover(serialized),
@@ -12274,7 +12274,7 @@ function registerIpcHandlers() {
     islandSize,
     miniWindow: rt().mini === true,
     miniWindowCanMove: !!miniWindowMoveCandidates(rt()),
-    // Blanc Player's Island: its site, the Blanc button, the line under it.
+    // Blanc Player's Island: its site and the line under it.
     player: playerPayload(rt()),
     ...verticalTabsMetrics(),
   }));
@@ -12795,7 +12795,6 @@ function registerIpcHandlers() {
   // Mini Window (#1138): the Island's Open in Blanc keeps this window.
   chromeHandle('chrome:mini-keep', () => keepMiniWindow(rt()));
   // Blanc Player's Island (player-surface.js lists these for Player only).
-  chromeOn('chrome:player-blanc', () => { if (isPlayer()) bringBlancForward().catch(() => {}); });
   chromeOn('chrome:player-notice-dismiss', () => { if (isPlayer()) dismissPlayerNotice(rt()); });
   chromeOn('chrome:player-notice-action', () => { if (isPlayer()) rt().playerNotice?.run?.(); });
   // Switch to tabs elsewhere (#1734 part 2): never while a private tab is
@@ -13895,7 +13894,6 @@ function openPlayerSite(url) {
     }
     revealPlayerWindow(runtime.window);
     watchPlayerSite(runtime, runtime.activeTabId);
-    void refreshPlayerBlancAvailable(runtime);
     return runtime;
   });
 }
@@ -13956,7 +13954,7 @@ function playerPayload(runtime) {
   const notice = runtime.playerNotice
     ? { kind: runtime.playerNotice.kind, action: runtime.playerNotice.action }
     : firstVisit ? { kind: 'first-visit', action: 'dismiss' } : null;
-  return { site: runtime.player.site, blancAvailable: runtime.playerBlancAvailable === true, notice };
+  return { site: runtime.player.site, notice };
 }
 
 function broadcastPlayerWindow(runtime) {
@@ -13978,13 +13976,6 @@ function dismissPlayerNotice(runtime) {
   }
   ensurePlayerStateStore().updateAndFlush((data) => { data.firstVisitSeen = true; });
   for (const candidate of windowRuntimes.all()) if (candidate.player) broadcastPlayerWindow(candidate);
-}
-
-async function refreshPlayerBlancAvailable(runtime) {
-  const available = !!(await currentBlancApp().catch(() => null));
-  if (runtime.playerBlancAvailable === available) return;
-  runtime.playerBlancAvailable = available;
-  broadcastPlayerWindow(runtime);
 }
 
 // ---- Blanc Player's recent sites (player-sites.json) and its own windows ----
@@ -14016,11 +14007,15 @@ function notePlayerSite(runtime, { navigated = false } = {}) {
   ensurePlayerSitesStore().update((data) => {
     // The site's name, never the page title itself (which can name what's
     // playing); a title without the name keeps the one already known.
-    const known = playerRecentSites.normalizeSites(data.sites).find((row) => row.site === site)?.title;
+    const row = playerRecentSites.normalizeSites(data.sites).find((item) => item.site === site);
+    const known = row?.title;
     const derived = playerRecentSites.siteNameFromTitle(tab.title, site);
     data.sites = playerRecentSites.recordSite(data.sites, {
       site, host: parsed.host, scheme: parsed.protocol.slice(0, -1),
-      title: derived === site && known ? known : derived, at: Date.now(),
+      title: derived === site && known ? known : derived,
+      // Opening a page makes a site the newest; a title that changes in the
+      // background (the next song) doesn't.
+      at: navigated || !row ? Date.now() : row.at,
     });
   });
 }
@@ -14055,7 +14050,8 @@ function openPlayerPageWindow(host, { width, height, resizable }) {
     minHeight: Math.min(height, 360),
     show: false,
     title: app.name,
-    backgroundColor: '#171615',
+    // pages.css --sunrise-bg, so the window doesn't flash before its page draws.
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#17130f' : '#f8f2e8',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     autoHideMenuBar: true,
     webPreferences: {
@@ -17436,9 +17432,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
             if (target) document.querySelector(target)?.click();
             return {
               flavor: document.documentElement.dataset.flavor ?? null,
-              brand: text('pillPlayerBrand'),
-              blanc: shown('pillBlanc'),
-              blancLabel: document.getElementById('pillBlanc')?.getAttribute('aria-label') ?? null,
+              text: document.getElementById('islandPill').innerText.replace(/\\s+/g, ' ').trim(),
               navButtons: [...document.querySelectorAll('#pillNav .pill-btn')].filter((b) => b.getBoundingClientRect().width > 0).length,
               domain: text('pillDomain'),
               dots: shown('pillDots'), shield: shown('pillShield'), space: shown('pillSpace'),

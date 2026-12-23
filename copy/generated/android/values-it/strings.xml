@@ -2908,8 +2908,6 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="player_menu_zoom_window">Zoom</string>
     <string name="player_menu_full_screen">Attiva modalità a tutto schermo</string>
     <string name="player_island_brand">Blanc Player</string>
-    <string name="player_island_blanc">Blanc</string>
-    <string name="player_island_blanc_label">Passa a Blanc</string>
     <string name="player_notice_first_visit_lead">Blanc Player riproduce i video protetti per Blanc.</string>
     <string name="player_notice_first_visit_body">Le tue schede, i Preferiti e gli Spaces restano in Blanc.</string>
     <string name="player_notice_got_it">Ho capito</string>

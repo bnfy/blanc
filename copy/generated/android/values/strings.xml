@@ -2821,8 +2821,6 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="player_menu_zoom_window">Zoom</string>
     <string name="player_menu_full_screen">Enter Full Screen</string>
     <string name="player_island_brand">Blanc Player</string>
-    <string name="player_island_blanc">Blanc</string>
-    <string name="player_island_blanc_label">Switch to Blanc</string>
     <string name="player_notice_first_visit_lead">Blanc Player plays protected video for Blanc.</string>
     <string name="player_notice_first_visit_body">Your tabs, Favorites and Spaces stay in Blanc.</string>
     <string name="player_notice_got_it">Got it</string>
