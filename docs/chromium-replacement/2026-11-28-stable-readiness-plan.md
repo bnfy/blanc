@@ -360,11 +360,14 @@ releases after the cutover are Blanc Player's alone.
   > but it won't get any more updates, including security fixes. We recommend
   > moving to a browser that still supports your Mac.
   >
-  > **OK**
+  > You can export your Favorites from the Favorites page to take them with you.
+  >
+  > **Export Favorites…**  **OK**
 
-  A later Intel security release shows it again. The owner approved a line and
-  button for exporting Favorites only if Blanc already could; it can't (it
-  imports bookmarks but has no export), so they are left out.
+  A later Intel security release shows it again. The owner approved the export
+  line and button for when Blanc can export Favorites. It can since
+  bnfy/blanc#2101 (merged December 23, 2026, unreleased), so the last Intel
+  version must include that change.
 
 ### G4. Moving existing users (spec §8, §10.4)
 
