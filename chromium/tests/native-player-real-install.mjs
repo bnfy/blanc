@@ -69,8 +69,7 @@ try {
     : execFileSync('powershell', ['-NoProfile', '-Command', `(Get-Item '${program}').VersionInfo.ProductVersion`], {encoding: 'utf8'}).trim();
   const live = await (await fetch('https://blanc.day/player-install.json')).json();
   assert.ok(result.playerVersion.startsWith(live.version), `${result.playerVersion} is not ${live.version}`);
-  result.checks.push(`one click installed Blanc Player ${live.version} from its public release`);
-  result.agents = agents;
+  result.checks.push(`one click installed Blanc Player ${result.playerVersion}, the version blanc.day offers`);
   assert.notEqual(agents.at(-1), agents[0], 'the page was opened by another browser');
   result.checks.push('the page then opened in Blanc Player');
   if (mac) {
@@ -90,7 +89,7 @@ try {
   result.result = 'pass';
 } catch (error) {
   result.result = 'fail';
-  result.error = String(error.stack || error);
+  console.error(error.stack || error);
   process.exitCode = 1;
 } finally {
   quitPlayer();
@@ -106,6 +105,9 @@ try {
   }
   fs.rmSync(data, {recursive: true, force: true, maxRetries: 5, retryDelay: 500});
   fs.rmSync(parent, {recursive: true, force: true, maxRetries: 5, retryDelay: 500});
+  // What the page and blanc.day sent goes to the run's log only: the saved
+  // result holds nothing that came over the network.
+  console.log(JSON.stringify({agents}));
   fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
 }
