@@ -41,6 +41,7 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 #bandBackdrop { position: absolute; left: 0; top: 0; }
 #bandBackdrop > div { position: absolute; inset: 0; }
 #bandBackdrop > div.fade { transition: opacity 2s ease; }
+#bandBackdrop > div.kickturn-fade { z-index: 1; transition: var(--kickturn-fade); }
 @media (prefers-reduced-motion: reduce) { #bandBackdrop > div.fade { transition: none; } }
 /* The launch Sunrise's sky over the band, in step with the page's
    (newtab-prototype.css .launch-sunrise-sky and .launch-sunrise; the same

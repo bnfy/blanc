@@ -252,6 +252,7 @@
   const darkScheme = matchMedia('(prefers-color-scheme: dark)');
   let bandColorSent = '';  // syncBandColor
   let bandShade = 0;
+  let bandAllowsWash = false;
   let dockIconKey = '';
   function syncDockIcon() {
     const key = snapshot?.appIcon ? `${snapshot.appIcon}:${darkScheme.matches}` : '';
@@ -349,8 +350,11 @@
       || (darkScheme.matches ? '#0e0e0e' : '#ffffff');
     if (next === bandColorSent) return;
     bandColorSent = next;
-    const { tone, shade } = glassBandContrast(next);
+    const { tone, shade, luminance } = glassBandContrast(next);
     bandShade = shade;
+    // Only use the full shimmer range near black or white. Midtones need
+    // the stronger secondary ink even at the dim end of the sweep.
+    bandAllowsWash = luminance <= .01 || luminance >= .75;
     if (hostRoot.dataset.bandTone !== tone) hostRoot.dataset.bandTone = tone;
     request('bandColor', [next]).catch(() => {});
   }
@@ -372,7 +376,7 @@
     // Black over sRGB glass scales its channels. A square root gives
     // a conservative approximation to the inverse transfer curve.
     const shade = Math.max(0, 1 - Math.sqrt(.085 / material));
-    return { tone, shade };
+    return { tone, shade, luminance };
   }
 
   let splitHeaderKey = '';
@@ -3712,6 +3716,7 @@
       const { panel, popovers = [] } = overlay.contentWindow?.blancGlassSurfaces ?? {};
       const cards = panel ? [panel, ...popovers] : [];
       pills.forEach(mark);
+      pills.forEach(pill => pill?.removeAttribute('data-glass-wash'));
       if (cards.length) mark(overlay.contentDocument.documentElement);
       const toned = [...pills, ...cards, extensions].filter(Boolean);
       toned.forEach(node => node.removeAttribute('data-glass-dark'));
@@ -3731,7 +3736,7 @@
       const changes = new MutationObserver(records => {
         // Covering the other copy of the pill, or toning it, is paint only.
         // Observing our own write would request another resize pass.
-        if (records.some(record => !['data-glass-covered', 'data-glass-dark'].includes(record.attributeName))) invalidate();
+        if (records.some(record => !['data-glass-covered', 'data-glass-dark', 'data-glass-wash'].includes(record.attributeName))) invalidate();
       });
       function schedule() {
         if (raf) return;
@@ -3822,6 +3827,7 @@
         // Keep the band and the native rim intact. Only the pill and the
         // panel need this extra contrast, including in a dark Island.
         const shade = islandDark || overDark ? bandShade : 0;
+        pills.forEach(pill => pill?.toggleAttribute('data-glass-wash', bandAllowsWash && shade === 0));
         if (shade !== lastShade) {
           lastShade = shade;
           shaded.forEach(node => node.style.setProperty('--glass-shade', String(shade)));

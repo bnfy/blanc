@@ -44,7 +44,7 @@ index 2ae23b3..ededbfa 100644
 +  // Compatibility with pre-2.0 profiles and builds.
    registry->RegisterStringPref("blanc.appearance.surface_style", "sunrise");
    // Shipping's appIcon (F17): the Dock icon, on macOS.
-   registry->RegisterStringPref("blanc.app_icon", "sunrise");
+   registry->RegisterStringPref("blanc.app_icon", "ink");
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 index f964c87..2173791 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts

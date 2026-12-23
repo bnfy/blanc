@@ -98,7 +98,7 @@ for (const [channel, host, debArch, rpmArch] of [
   });
 }
 
-test('seven Sunrise installer icons regenerate byte for byte', t => {
+test('seven Ink installer icons regenerate byte for byte', t => {
   const dest = temp(t);
   execFileSync(process.execPath, [path.join(chromium, 'linux/generate-icons.mjs'), '--output', dest]);
   for (const size of [16, 24, 32, 48, 64, 128, 256]) {

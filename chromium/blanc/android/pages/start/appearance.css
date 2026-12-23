@@ -4,6 +4,8 @@
 
 :root {
   color-scheme: light dark;
+  /* Shared by the Kickturn wallpaper and both Island band renderers. */
+  --kickturn-fade: opacity 320ms ease-in-out;
   --danger: light-dark(#ff3b30, #ff453a);
   --on-danger: light-dark(#fff, var(--canvas));
   --panel-edge: var(--private-edge, 1px solid var(--raised-edge));

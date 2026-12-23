@@ -10,6 +10,7 @@
   const list = document.getElementById('list');
   const importStatus = document.getElementById('importStatus');
   const importMenuBtn = document.getElementById('importMenuBtn');
+  const exportBtn = document.getElementById('exportBtn');
   const importDialog = document.getElementById('importDialog');
   const importForm = document.getElementById('importForm');
   const importDialogNote = document.getElementById('importDialogNote');
@@ -27,6 +28,8 @@
   const canImport = editable && capabilities.import !== false;
   const canPin = editable && capabilities.pins !== false;
   document.querySelector('.import-actions').hidden = !canImport;
+  // Only a host that says it can export shows the button (desktop today).
+  exportBtn.hidden = capabilities.export !== true;
   document.getElementById('readOnlyNote').hidden = editable;
   const showEditError = (error) => {
     importStatus.textContent = error?.message || t('favorites.editOnComputer');
@@ -103,6 +106,35 @@
     importDialog.showModal();
     escapeArm.claim('import', closeDialog);
     findBrowsers();
+  });
+
+  // The status line sticks just below the header (pages.css).
+  if (typeof ResizeObserver === 'function') {
+    const header = document.getElementById('favTop');
+    new ResizeObserver(() => {
+      document.body.style.setProperty('--fav-head-now', `${header.offsetHeight}px`);
+    }).observe(header);
+  }
+
+  // Export: main asks where to save. The result is said under the heading,
+  // where an import's is.
+  exportBtn.addEventListener('click', async () => {
+    if (exportBtn.disabled) return;
+    exportBtn.disabled = true;
+    importStatus.textContent = '';
+    try {
+      const res = await window.bowserPages.bookmarks.export();
+      if (res.error === 'empty') importStatus.textContent = t('favorites.export.empty');
+      else if (res.error) importStatus.textContent = t('favorites.export.failed');
+      else if (!res.cancelled) importStatus.textContent = t('favorites.export.exported', { count: res.count });
+    } catch {
+      importStatus.textContent = t('favorites.export.failed');
+    } finally {
+      exportBtn.disabled = false;
+      if (!document.activeElement || document.activeElement === document.body) {
+        exportBtn.focus({ preventScroll: true, focusVisible: false });
+      }
+    }
   });
 
   function updateImportButton() {

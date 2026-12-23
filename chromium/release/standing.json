@@ -91,10 +91,10 @@
         "chromium/patches/*protected-media*"
       ],
       "lastPass": {
-        "version": "2.0.0-beta.28",
-        "sourceCommit": "aa1e429fce90862080a131b0fcd4fbbe2c4c5325",
-        "evidence": "evidence/foundation/beta28/no-drm-handoff.json",
-        "sha256": "8d7bfa15bbf40898c193011365246725f8eb6127faaf4b981aacf73a242e50d3"
+        "version": "2.0.0-beta.29",
+        "sourceCommit": "958d18457e032508c86fcce080d32341a2776151",
+        "evidence": "evidence/foundation/beta29/no-drm-handoff.json",
+        "sha256": "96776d02dc8c95729b8114f9abf968effddc315a75f6c18c3eb7f98c392809a5"
       }
     }
   },

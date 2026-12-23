@@ -507,6 +507,13 @@
       ]
     },
     {
+      "what": "Favorites page: export",
+      "icon": "upload",
+      "from": [
+        "<path d=\"M8 10V2M4.75 5.25L8 2l3.25 3.25M2.75 11.5v1.25c0 .55.45 1 1 1h8.5c.55 0 1-.45 1-1V11.5\"/>"
+      ]
+    },
+    {
       "what": "Favorites page: clear search",
       "icon": "x",
       "from": [

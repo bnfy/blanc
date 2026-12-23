@@ -8,7 +8,7 @@ index dd725df..395593d 100644
    bundle_data("chrome_app_icon") {
 -    sources = [ "app/theme/$branding_path_component/mac/app.icns" ]
 +    if (blanc_beta_channel || blanc_channel == "release") {
-+      # Blanc's own icon, plain Sunrise, under the same BlancDK name
++      # Blanc's own icon, Ink, under the same BlancDK name
 +      # (branding/beta/build-catalog.mjs).
 +      sources = [ "//blanc/branding/release/app.icns" ]
 +    } else {

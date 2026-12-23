@@ -48,7 +48,7 @@ try{
 
  page=await tabPage(w,favoritesTab);
  await w.waitFor(()=>page.evalExpression(`document.body.classList.contains('fav-page')&&document.body.classList.contains('fav-manager-page')&&!document.getElementById('manager').hidden`),Boolean,'the manager to draw',10000);
- assert.deepEqual(await call('capabilities'),{editable:true,tree:true,import:true});
+ assert.deepEqual(await call('capabilities'),{editable:true,tree:true,import:true,export:true});
  result.checks.push('the page draws the manager as a full page and reports the tree');
 
  // Folders, nested and found again without regard to case.
@@ -104,6 +104,30 @@ try{
  assert.deepEqual(pins.pins.map(p=>p.url),['https://example.org/acme']);
  changed=await w.waitFor(()=>page.evalExpression('window.__changes'),n=>n>0,'a change notice',5000);
  result.checks.push('editing changes the name and address, refuses a taken or non-web address, and the pin follows');
+
+ // Export Favorites…: the button writes Chromium's bookmarks file, which the
+ // page's own import parser reads back whole; Cancel says nothing, and a file
+ // that can't be written says so. The test answers the save dialog.
+ {
+  const file=path.join(parent,'export.html');
+  const answer=to=>page.evalExpression(`(()=>{chrome.send('blancFavorites',['test-export','testExportPath',[${JSON.stringify(to)}]]);return true;})()`);
+  const click=()=>page.evalExpression(`document.getElementById('exportBtn').click();true`);
+  const said=()=>page.evalExpression(`document.getElementById('exportBtn').disabled?null:document.getElementById('importStatus').textContent`);
+  assert.equal(await page.evalExpression(`document.getElementById('exportBtn').checkVisibility()`),true);
+  await answer(file);await click();
+  await w.waitFor(said,t=>/3/.test(t??''),'the export to finish',15000);
+  const html=fs.readFileSync(file,'utf8');
+  const parsed=await page.evalExpression(`window.BlancBookmarkFile.parse(${JSON.stringify(html)}).map(e=>[e.url,e.title,e.folder??null])`);
+  const kept=(await list()).map(i=>[i.url,i.title,i.folder??null]);
+  assert.deepEqual(parsed.sort(),kept.sort());
+  await answer('');await click();
+  assert.equal(await w.waitFor(said,t=>t!==null,'the cancelled export to end',5000),'');
+  await answer(path.join(parent,'missing','export.html'));await click();
+  const failed=await w.waitFor(said,Boolean,'the failed export to say so',15000);
+  assert.match(failed,/save/i);
+  assert.equal(fs.existsSync(path.join(parent,'missing')),false);
+  result.checks.push('Export Favorites writes a file the import reads back whole; Cancel is quiet and a failed save says so');
+ }
 
  assert.deepEqual(await call('remove',b.id),{ok:true});
  assert.deepEqual(await call('removeMany',[c.id]),{ok:true});

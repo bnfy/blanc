@@ -163,8 +163,12 @@ export default function register(step){
   // V24/V26 (owner, 2026-11-13): Billboard is the one layout, and its week's
   // count is the line under the clock; shipping shows #footerLeft's count in
   // Ledger only (pages.css hides it in every other layout).
-  await until(this,()=>startDom(this,`(()=>{const e=document.getElementById('bbBlocked');return !!e&&!e.hidden&&e.getBoundingClientRect().width>0&&/\\d/.test(e.textContent);})()`),
+  // V38 (owner, 2026-12-23): Kickturn shows that count in Customize instead.
+  await until(this,()=>startDom(this,`(()=>{const popover=document.getElementById('customizePopover');
+   if(document.body.hasAttribute('data-kickturn')&&!popover.matches(':popover-open'))popover.showPopover();
+   const e=document.getElementById('bbBlocked');return !!e&&!e.hidden&&e.getBoundingClientRect().width>0&&/\\d/.test(e.textContent);})()`),
    Boolean,'a visible weekly blocked count');
+  await startDom(this,`(()=>{const popover=document.getElementById('customizePopover');if(popover.matches(':popover-open'))popover.hidePopover();return true;})()`);
  });
  step('it shows no mascot',async function(){
   const count=await startDom(this,`document.querySelectorAll('[id*="mascot" i],[class*="mascot" i],[id*="sprite" i],[class*="sprite" i]').length`);

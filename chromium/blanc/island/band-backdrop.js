@@ -90,6 +90,10 @@
       element.hidden = !layer;
       if (!layer) return;
       element.classList.toggle('fade', layer.fade === true);
+      // The two slots follow DOM order, which can put night below day.
+      element.classList.toggle('kickturn-fade', layer.fade === true &&
+        typeof layer.image === 'string' && layer.image.includes('/start-page-kickturn-night.png') &&
+        spec.layers.some(other => typeof other.image === 'string' && other.image.includes('/start-page-kickturn.png')));
       element.style.backgroundColor = typeof layer.color === 'string' ? layer.color : '';
       element.style.backgroundImage = backdropImage(layer.image);
       element.style.backgroundSize = typeof layer.size === 'string' ? layer.size : '';

@@ -175,10 +175,10 @@ test('the morph interpolates from the closed Island\'s corner and retracts to it
   const draw = section(overlaySource, '    const paint = (p) => {', '    clearTimeout(morphTimer);');
   const retract = section(overlaySource, '  function retractPanelIntoPill()', '\n  }\n') + '\n  }';
   const corner = section(overlaySource, '  function restingCorner(height)', '\n  }\n') + '\n  }';
-  const root = {'--island-resting-corner': ' 0.4432', '--island-resting-shape': ' 1.25'};
+  const root = {'--island-resting-corner': ' 0.5', '--island-resting-shape': ' 1'};
   for (const height of [44, 50, 56]) {
     const style = {setProperty() {}};
-    const from = {width: 400, height, x: 0, y: 10, radius: height * 0.4432, shape: 1.25};
+    const from = {width: 400, height, x: 0, y: 10, radius: height * 0.5, shape: 1};
     const to = {width: 600, height: 500, left: 0, top: 10};
     const ctx = vm.createContext({
       from, to, lastPillRect: from, morphTimer: null, morphFrame: 0, morphGeneration: 0,
@@ -188,16 +188,16 @@ test('the morph interpolates from the closed Island\'s corner and retracts to it
       document: {documentElement: {}}, getComputedStyle: () => ({getPropertyValue: key => root[key] ?? ''}),
     });
     vm.runInContext(draw + retract + corner, ctx);
-    assert.deepEqual({...ctx.restingCorner(height)}, {radius: height * 0.4432, shape: 1.25});
+    assert.deepEqual({...ctx.restingCorner(height)}, {radius: height * 0.5, shape: 1});
     vm.runInContext('paint(0)', ctx);
-    assert.equal(style.cornerShape, 'superellipse(1.2500)');
-    assert.equal(style.borderRadius, `calc(${(height * 0.4432).toFixed(3)}px + var(--island-panel-radius) * 0.0000)`);
+    assert.equal(style.cornerShape, 'superellipse(1.0000)');
+    assert.equal(style.borderRadius, `calc(${(height * 0.5).toFixed(3)}px + var(--island-panel-radius) * 0.0000)`);
     vm.runInContext('paint(1)', ctx);
     assert.equal(style.cornerShape, 'superellipse(2.0000)');
     assert.equal(style.borderRadius, 'calc(0.000px + var(--island-panel-radius) * 1.0000)');
     assert.equal(ctx.retractPanelIntoPill(), true);
-    assert.equal(style.cornerShape, 'superellipse(1.25)');
-    assert.equal(style.borderRadius, `${(height * 0.4432).toFixed(3)}px`);
+    assert.equal(style.cornerShape, 'superellipse(1)');
+    assert.equal(style.borderRadius, `${(height * 0.5).toFixed(3)}px`);
   }
   // Without the style sheet's values the panel falls back to a round pill.
   const bare = vm.createContext({document: {documentElement: {}}, getComputedStyle: () => ({getPropertyValue: () => ''})});

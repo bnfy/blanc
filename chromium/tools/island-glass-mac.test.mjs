@@ -196,7 +196,7 @@ function harness({startPage = false, isPrivate = false} = {}) {
   for (const n of [panel, shield, spaces, switcher, extensionsPanel, floatPill]) n.visible = false;
   const excluded = {verticalTabsRail: node(), settingsSheet: node(), sheet: node(), newtab: node()};
   const context = {
-    hostRoot, strip, floatPill, overlay, settingsSheet: excluded.settingsSheet, bandColorSent: '', bandShade: 0,
+    hostRoot, strip, floatPill, overlay, settingsSheet: excluded.settingsSheet, bandColorSent: '', bandShade: 0, bandAllowsWash: false,
     backdropColor: '', paintBackdrop() {},
     darkScheme: node(), devicePixelRatio: 2, innerWidth: 1000, overlayMode: null, layout: 'island',
     document: {documentElement: hostRoot, getElementById: key => ({headerBackdrop, extensionsPanel, ...excluded})[key]},
@@ -656,6 +656,22 @@ test('the pill and panel shade bright dark glass, leaving the page and ordinary 
   assert.match(css, /rgb\(0 0 0 \/ var\(--glass-shade, 0\)\)/);
 });
 
+test('the search hint can use its full wash on both glass pills until the backdrop needs stronger ink', () => {
+  const h = harness();
+  h.setNativeGlass(true);
+  for (const [color, full] of [['#090405', true], ['#555555', false], ['#999999', false], ['#fae5cb', true]]) {
+    h.band(color); h.turn();
+    for (const pill of [h.pill, h.floating]) assert.equal(pill.hasAttribute('data-glass-wash'), full, color);
+    assert.equal(h.panel.hasAttribute('data-glass-wash'), false);
+  }
+  h.darkScheme.matches = true;
+  h.dirty(); h.turn();
+  assert.equal(h.pill.hasAttribute('data-glass-wash'), false, 'shaded dark glass over a light page');
+  h.band('#090405'); h.turn();
+  h.setNativeGlass(false);
+  assert.equal(h.pill.hasAttribute('data-glass-wash'), false);
+});
+
 test('primary and secondary text clear 4.5 on measured glass samples', () => {
   // Untreated sRGB samples from paired window captures on the 1x Mac Studio.
   // Model the WebUI composite only. AppKit still needs a real display check.
@@ -682,6 +698,10 @@ test('primary and secondary text clear 4.5 on measured glass samples', () => {
         const label = name + ' over #' + page;
         assert.ok(ratio(rgb(ink), bg) >= 4.5, label + ' primary');
         assert.ok(ratio(mix(rgb(ink), rgb(secondary), .55), bg) >= 4.5, label + ' secondary');
+        if (node.hasAttribute('data-glass-wash')) {
+          const wash = (dark ? palette.dark : palette.light).washBase ?? secondary;
+          assert.ok(ratio(rgb(wash), bg) >= 4.5, label + ' search hint');
+        }
       }
     }
   }

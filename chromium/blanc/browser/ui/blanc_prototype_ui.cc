@@ -295,6 +295,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "chrome/browser/ui/webui/settings/settings_page_ui_handler.h"
 #include "chrome/common/webui_url_constants.h"
 #include "chrome/browser/platform_util.h"
+#include "chrome/common/chrome_paths.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
@@ -328,6 +329,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "components/prefs/pref_change_registrar.h"
 #include "components/sessions/core/live_tab.h"
 #include "components/sessions/core/serialized_navigation_entry.h"
+#include "chrome/browser/bookmarks/bookmark_html_writer.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
 #include "chrome/browser/history/history_service_factory.h"
 #include "chrome/browser/history/top_sites_factory.h"
@@ -890,7 +892,8 @@ void FollowDevicePageZoom(Profile* profile) {
 void NormalizeAppIcon(Profile* profile) {
   auto* prefs = profile->GetOriginalProfile()->GetPrefs();
   const auto& icon = prefs->GetString(kAppIconPref);
-  if (icon != "sunrise" && icon != "sunrise-dark" && icon != "sunrise-gold" &&
+  if (icon != "ink" && icon != "blanc-2" && icon != "blanc-2-cream" &&
+      icon != "sunrise" && icon != "sunrise-dark" && icon != "sunrise-gold" &&
       icon != "sunrise-spectrum" && icon != "sunrise-amber") {
     prefs->ClearPref(kAppIconPref); prefs->CommitPendingWrite();
   }
@@ -12407,7 +12410,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const std::string& icon = args[0].GetString();
       const bool dark = args[1].GetBool();
 #if BUILDFLAG(BLANC_MAC_PACKAGED)
-      const char* stack = icon == "sunrise" ? "Icon"
+      const char* stack = icon == "ink" ? "Ink"
+          : icon == "blanc-2" ? "Blanc2"
+          : icon == "blanc-2-cream" ? "Blanc2Cream"
+          : icon == "sunrise" ? "Icon"
           : icon == "sunrise-dark" ? "SunriseDark"
           : icon == "sunrise-gold" ? "SunriseGold"
           : icon == "sunrise-spectrum" ? "SunriseSpectrum"
@@ -12419,7 +12425,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       }
 #endif
       std::string file;
-      if (icon == "sunrise") file = dark ? "pages/icon-sunrise-dark.png" : "pages/icon-sunrise.png";
+      if (icon == "ink") file = "pages/icon-ink.png";
+      else if (icon == "blanc-2") file = "pages/icon-blanc-2.png";
+      else if (icon == "blanc-2-cream") file = dark ? "pages/icon-blanc-2.png" : "pages/icon-blanc-2-cream.png";
+      else if (icon == "sunrise") file = dark ? "pages/icon-sunrise-dark.png" : "pages/icon-sunrise.png";
       else if (icon == "sunrise-dark") file = "pages/icon-sunrise-dark.png";
       else if (icon == "sunrise-gold") file = dark ? "pages/icon-sunrise-gold-dark.png" : "pages/icon-sunrise-gold.png";
       else if (icon == "sunrise-spectrum") file = dark ? "pages/icon-sunrise-spectrum-dark.png" : "pages/icon-sunrise-spectrum.png";

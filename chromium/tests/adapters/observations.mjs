@@ -56,7 +56,9 @@ export const observations={
           .some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
         const ignored = (element) => element.matches(
           '.page-sr-only, .mj-sr-only, .mj-skip, [data-dock-label], [aria-hidden="true"], ' +
-          '.fav .name, .shelf-tile .name, .shelf-tile .host, .shelf-date, .bb-fav .label'
+          '.fav .name, .shelf-tile .name, .shelf-tile .host, .shelf-date, .bb-fav .label, ' +
+          // V38: Kickturn paints the clock's colon as a shape over a hidden glyph.
+          '[data-kickturn] .bb-colon'
         );
         const text = [...body.querySelectorAll('*')]
           .filter((element) => visible(element) && hasDirectText(element) && !ignored(element));

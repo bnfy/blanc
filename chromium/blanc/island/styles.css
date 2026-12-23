@@ -17,13 +17,10 @@
      fits the card's 12/20/28 px ring (glance-card.js CARD_RING). */
   --shadow-glance-card: 0 1px 3px rgba(14,14,14,.12), 0 8px 18px -6px rgba(14,14,14,.32);
   --island-resting-height: 44px;
-  /* The closed Island's corners are the iPhone Island's (ContentView.swift:
-     44 pt tall, 17 pt continuous corners; owner, December 13, 2026). Drawn by
-     iOS and fitted in Chromium, that curve is a 19.5px superellipse(1.25) at
-     44px, so the radius stays the same share of the height at every size:
-     19.5px, 22.2px Large, 24.8px Extra Large. overlay.js morphs from both. */
-  --island-resting-corner: 0.4432;
-  --island-resting-shape: 1.25;
+  /* Semicircular ends at every size. The panel morph and native glass
+     use the same half-height radius as the closed pill. */
+  --island-resting-corner: 0.5;
+  --island-resting-shape: 1;
   --island-panel-radius: 26px;
   --strip-h: 68px;
   --radius: 6px;
@@ -1383,48 +1380,34 @@ body > .tab-drag-ghost[aria-hidden="true"] {
    label's ellipsis so a long translation in a narrow window still reads. */
 #pillDomain.notice { color: var(--text); }
 
-/* A blank tab's pill is a typing affordance, not a label. Dim ink is what
-   separates a placeholder from real content — a prompt and a domain in the
-   same ink read as the same kind of thing, which is how "new tab" came to
-   look like the name of the tab rather than an invitation.
-
-   The prompt carries its own motion: a brighter band travels through the
-   letters left to right, the direction the line is read. It loops
-   indefinitely rather than running a bounded number of times, because a new
-   tab's first seconds are usually spent looking DOWN at the favorites — a
-   sweep that finishes before the eye comes back up teaches nothing. The
-   trade accepted with that: a blank tab left parked animates in peripheral
-   vision for as long as it is parked.
-
-   `background-clip: text` with a transparent fill is what paints the band
-   into the glyphs; --text-dim is kept as `color` so the string still has a
-   defined ink for any path that ignores the fill. */
+/* Match the launch Island.svg. The highlight is 7/8 of the label wide
+   and travels 392 units either side of a 252-unit label. Start mid-sweep
+   so a new tab shows the light immediately, then rest between passes. */
 #pillDomain.placeholder {
+  --prompt-base: var(--text-dim);
   color: var(--text-dim);
   background-image: linear-gradient(
     90deg,
-    var(--text-dim) 0%,
-    var(--text-dim) 35%,
+    var(--prompt-base) 35.42%,
     var(--text) 50%,
-    var(--text-dim) 65%,
-    var(--text-dim) 100%
+    var(--prompt-base) 64.58%
   );
   background-size: 300% 100%;
-  background-repeat: repeat;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: pill-placeholder-wash 2.6s linear infinite;
+  animation: pill-placeholder-wash 2.6s linear -1.3s infinite;
 }
-/* Decreasing background-position slides the oversized gradient rightward, so
-   the bright band crosses the text left→right. Verified by freezing the cycle
-   and measuring: the band's screen x increases through the sweep, passing
-   over the glyphs between 25% and 75%. */
+/* Glass normally pulls secondary ink toward the primary. Restore the
+   theme's wash color for this hint alone where the material allows it. */
+:root:not([data-store-theme]) #islandPill[data-glass-wash] #pillDomain.placeholder {
+  --prompt-base: var(--wash-base);
+}
 @keyframes pill-placeholder-wash {
-  from { background-position: 130% 0; }
-  to { background-position: -30% 0; }
+  from { background-position: 127.78% 0; }
+  to { background-position: -27.78% 0; }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   /* No caret remains to say "field" without motion, so the prompt cannot
      simply fall back to --text-dim — that is the flat label the whole change
      exists to get away from. It rests at a stronger ink instead: clearly more
@@ -1890,10 +1873,7 @@ button.insecure-badge {
   background-position: center;
   background-repeat: no-repeat;
 }
-/* Internal-page rows use the simplified monochrome Sunrise silhouette. The
-   Island hides this mark in the selected development treatment; keeping the
-   source here prevents a missing preview environment variable from reviving
-   the retired B. */
+/* Internal-page rows use the monochrome Sunrise silhouette. */
 .favicon.internal {
   background: var(--text);
   -webkit-mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
@@ -1916,8 +1896,7 @@ button.insecure-badge {
   width: calc(16px / var(--pill-zoom));
   height: calc(16px / var(--pill-zoom));
 }
-/* Internal pages already read as Blanc through the chrome itself. Repeating
-   the app mark in the resting Island adds noise, so this slot stays empty. */
+/* Only the Start Page gets a dedicated mark in the resting Island. */
 #islandPill #pillFavicon.internal {
   display: none;
 }
@@ -1936,7 +1915,17 @@ button.insecure-badge {
 }
 .dot-icon:not(.loading) { border-radius: 3.5px; }
 .island-dot:is(:hover, :focus-visible) .dot-peek { scale: 1.2; }
-/* Internal tabs keep their anonymous placeholder. */
+/* The Start Page uses the same artwork in the tab row and standalone slot.
+   Keep the rays and brush strokes clear of the rounded favicon crop. */
+.favicon.start-page {
+  background: transparent url("icons/blanc-2.svg") center / contain no-repeat;
+  border-radius: 0;
+}
+.dot-icon.start-page {
+  width: 16px;
+  height: 16px;
+}
+/* Other internal tabs keep their anonymous placeholder. */
 .dot-icon.internal {
   width: 10px;
   height: 10px;
@@ -2336,6 +2325,22 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
 
 #heartBtn.favorited { color: var(--accent); }
 #heartBtn.favorited svg path { fill: currentColor; }
+
+/* Both Island buttons use the same two frames. Tint only the glyph, so
+   the hit area and the material behind it stay native. In forced colors
+   retain the regular outlined / filled Hairline glyphs. */
+@media (forced-colors: none) {
+  #pillHeart svg, #heartBtn svg {
+    width: 16px; height: 16px;
+    background-color: currentColor;
+    mask: url("icons/favorite-marker.svg") center top / 100% 200% no-repeat;
+  }
+  #pillHeart svg path, #heartBtn svg path { display: none; }
+  #pillHeart.on svg, #heartBtn.favorited svg {
+    background-color: #f04a0a;
+    mask-position: center bottom;
+  }
+}
 
 /* ---------- Island: list area (tab switcher) ---------- */
 

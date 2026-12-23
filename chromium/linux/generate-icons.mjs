@@ -1,4 +1,4 @@
-// Render Sunrise using the same locked sharp dependency as the fork's Dock icons.
+// Render Ink using the same locked sharp dependency as the fork's Dock icons.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
 
 const {values} = parseArgs({options: {output: {type: 'string'}, check: {type: 'boolean'}}});
-const source = fileURLToPath(new URL('../../assets/sunrise-mark-4096.png', import.meta.url));
+const source = fileURLToPath(new URL('../blanc/branding/ink.svg', import.meta.url));
 const output = values.output ?? fileURLToPath(new URL('../blanc/branding/linux/', import.meta.url));
 if (!values.check) await fs.mkdir(output, {recursive: true});
 // Keep pixel rounding stable on x86 and Arm.

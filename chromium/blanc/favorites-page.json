@@ -1,6 +1,6 @@
 {
   "note": "The Favorites page (F63) has its own pin (owner, 2026-11-18). tools/favorites-page.mjs writes and checks it.",
-  "commit": "3f9a3aff0a74d0cc2c304d0def03116a1aeb0275",
+  "commit": "b8a6ee34cd59293cfdfab321e25332fe6793c086",
   "files": [
     "bookmarks.html",
     "bookmarks.js",
