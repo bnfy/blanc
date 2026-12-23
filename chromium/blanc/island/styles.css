@@ -1890,10 +1890,7 @@ button.insecure-badge {
   background-position: center;
   background-repeat: no-repeat;
 }
-/* Internal-page rows use the simplified monochrome Sunrise silhouette. The
-   Island hides this mark in the selected development treatment; keeping the
-   source here prevents a missing preview environment variable from reviving
-   the retired B. */
+/* Internal-page rows use the monochrome Sunrise silhouette. */
 .favicon.internal {
   background: var(--text);
   -webkit-mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
@@ -1916,8 +1913,7 @@ button.insecure-badge {
   width: calc(16px / var(--pill-zoom));
   height: calc(16px / var(--pill-zoom));
 }
-/* Internal pages already read as Blanc through the chrome itself. Repeating
-   the app mark in the resting Island adds noise, so this slot stays empty. */
+/* Only the Start Page gets a dedicated mark in the resting Island. */
 #islandPill #pillFavicon.internal {
   display: none;
 }
@@ -1936,7 +1932,17 @@ button.insecure-badge {
 }
 .dot-icon:not(.loading) { border-radius: 3.5px; }
 .island-dot:is(:hover, :focus-visible) .dot-peek { scale: 1.2; }
-/* Internal tabs keep their anonymous placeholder. */
+/* The Start Page uses the same artwork in the tab row and standalone slot.
+   Keep the rays and brush strokes clear of the rounded favicon crop. */
+.favicon.start-page {
+  background: transparent url("icons/blanc-2.svg") center / contain no-repeat;
+  border-radius: 0;
+}
+.dot-icon.start-page {
+  width: 16px;
+  height: 16px;
+}
+/* Other internal tabs keep their anonymous placeholder. */
 .dot-icon.internal {
   width: 10px;
   height: 10px;

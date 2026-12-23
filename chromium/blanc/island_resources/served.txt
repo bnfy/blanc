@@ -14,6 +14,7 @@ host.html
 host.js
 hover-panel-leave.js
 i18n.js
+icons/blanc-2.svg
 icons/chevron-left.svg
 icons/external-link.svg
 icons/favorite-marker.svg

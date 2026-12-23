@@ -711,15 +711,21 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     }
   }
 
+  // Use the same identity for painting and for the cached tab row. The
+  // native snapshot reports the Start Page as blanc://newtab/.
+  function internalFaviconClass(url) {
+    if (!url?.startsWith('blanc://')) return '';
+    return url === 'blanc://newtab/' ? 'start-page' : 'internal';
+  }
+
   function setFavicon(el, tab, base = 'favicon') {
     el.className = base + (tab?.isLoading ? ' loading' : '');
     el.style.backgroundImage = '';
     el.textContent = '';
     if (!tab || tab.isLoading) return;
-    if (tab.url.startsWith('blanc://')) {
-      // CSS supplies the reviewed internal-page artwork consistently across
-      // the resting pill, glance picker, overlay rows, and dot peeks.
-      el.classList.add('internal');
+    const internal = internalFaviconClass(tab.url);
+    if (internal) {
+      el.classList.add(internal);
     } else if (tab.favicon) {
       el.classList.add('has-icon');
       el.style.backgroundImage = `url("${tab.favicon.replace(/[\\"]/g, '\\$&')}")`;
@@ -1105,9 +1111,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
         // row before the loading state changes.
         favicon: t.isLoading
           ? 'loading'
-          : t.url?.startsWith('blanc://')
-            ? 'internal'
-            : t.favicon || faviconFallbackLabel(t),
+          : internalFaviconClass(t.url) || t.favicon || faviconFallbackLabel(t),
       })),
       hidden,
     });
