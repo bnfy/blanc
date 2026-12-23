@@ -2177,8 +2177,8 @@ body.fav-page .import-trigger {
 }
 body.fav-page .fav-new-folder:hover,
 body.fav-page .fav-bar-button:hover,
-body.fav-page .import-trigger[hidden] { display: none; }
 body.fav-page .import-trigger:hover { background: var(--surface); border-color: var(--border); }
+body.fav-page .import-trigger[hidden] { display: none; }
 body.fav-page .fav-new-folder:active,
 body.fav-page .fav-bar-button:active,
 body.fav-page .import-trigger:active { transform: scale(0.98); }
