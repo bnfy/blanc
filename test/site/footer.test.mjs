@@ -14,7 +14,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
-async function openPage(width = 1440, path = '/', scale = 1) {
+async function openPage(width = 1440, path = '/blanc-1', scale = 1) {
   const page = await browser.newPage({ viewport: { width, height: 900 / scale }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
   // No subscriptions, analytics, or other remote requests leave these tests.
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin
@@ -42,7 +42,7 @@ const social = [
 test('footer groups, legal links and conditional privacy choices render on every page', async () => {
   const page = await openPage();
   try {
-    for (const [path, privacy] of [['/', true], ['/features/island', true], ['/media', false], ['/privacy', false], ['/terms', false]]) {
+    for (const [path, privacy] of [['/blanc-1', true], ['/features/island', true], ['/media', false], ['/privacy', false], ['/terms', false]]) {
       await page.goto(`${baseURL}${path}`);
       const footer = page.locator('#site-footer');
       assert.deepEqual(await footer.locator('h2').allTextContents(), ['Explore', 'Resources', 'Blanc'], path);
@@ -72,7 +72,7 @@ test('footer fits every page and width with its controls inside the viewport', {
   try {
     for (const width of [320, 390, 768, 900, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ['/', '/features', '/features/island', '/media', '/privacy']) {
+      for (const path of ['/blanc-1', '/features', '/features/island', '/media', '/privacy']) {
         await page.goto(`${baseURL}${path}`);
         await page.evaluate(() => document.fonts.ready);
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -102,7 +102,7 @@ test('a gold horizon rule marks the footer seam on every page profile without ov
   try {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ['/', '/features/island', '/privacy', '/mail']) {
+      for (const path of ['/blanc-1', '/features/island', '/privacy', '/mail']) {
         await page.goto(`${baseURL}${path}`);
         const seam = await page.locator('#site-footer').evaluate(footer => {
           const glow = getComputedStyle(footer, '::before');
@@ -140,7 +140,7 @@ test('footer text meets AA contrast on its band, including the light homepage', 
     for (const [path, band, word] of [
       // Blanc's footers draw the H3 lockup inline (BlancLockup.astro); its
       // lettering takes the wordmark ink, including the homepage.
-      ['/', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
+      ['/blanc-1', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
       ['/features/island', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
       ['/privacy', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
       // The Mail pages pair the Blancmail lettering with the Champagne canvas.
@@ -212,7 +212,7 @@ test('footer column links sit closer with a mouse and keep their rows on touch s
 test('social links are named icons with room to tap', async () => {
   const page = await openPage();
   try {
-    for (const path of ['/', '/features/island']) {
+    for (const path of ['/blanc-1', '/features/island']) {
       await page.goto(`${baseURL}${path}`);
       const links = await page.locator('#site-footer nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => {
         const box = a.getBoundingClientRect();
@@ -248,7 +248,7 @@ test('footer links take keyboard focus with a visible ring and the footer surviv
       assert.notEqual(await link.evaluate(el => getComputedStyle(el).outlineStyle), 'none', `link ${index} shows a focus ring`);
     }
     // Recreate 200% browser zoom: 1440 physical pixels become a 720px CSS viewport.
-    const zoomed = await openPage(720, '/', 2);
+    const zoomed = await openPage(720, '/blanc-1', 2);
     try {
       await zoomed.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       assert.equal(await zoomed.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

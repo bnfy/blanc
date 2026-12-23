@@ -6,7 +6,7 @@ const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
-async function open(path = '/', width = 1440) {
+async function open(path = '/blanc-1', width = 1440) {
   const context = await browser.newContext({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const requests = [];
@@ -74,7 +74,7 @@ test('failure offers a retry; zero matches and markup queries are safe', async (
 
 test('dialog fits narrow phones and keeps keyboard focus inside', async () => {
   for (const width of [320, 390, 768, 1440]) {
-    const { page, context } = await open('/', width);
+    const { page, context } = await open('/blanc-1', width);
     try {
       await page.locator('[data-site-search]').click();
       await page.locator('#site-search-input').fill('tabs');
@@ -92,7 +92,7 @@ test('dialog fits narrow phones and keeps keyboard focus inside', async () => {
 
 test('short screens keep the entire result scroller and footer inside the dialog', async () => {
   for (const [width, height] of [[390, 320], [844, 390]]) {
-    const { page, context } = await open('/', width);
+    const { page, context } = await open('/blanc-1', width);
     try {
       await page.locator('[data-site-search]').click();
       await page.locator('#site-search-input').fill('tabs');

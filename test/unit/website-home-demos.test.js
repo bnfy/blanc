@@ -6,7 +6,7 @@ const { pathToFileURL } = require('node:url');
 
 const root = path.resolve(__dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const home = read('site/src/pages/index.astro');
+const home = read('site/src/pages/blanc-1.astro');
 const css = read('site/src/styles/home.css');
 
 test('the homepage keeps the live demos in the redesign, each working without the script', () => {

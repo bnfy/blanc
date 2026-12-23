@@ -137,7 +137,7 @@ const fs = require('node:fs');
 const read = file => fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8');
 
 test('the homepage hero carries the phone markup and loads the module; /download needs neither', () => {
-  const home = read('site/src/pages/index.astro');
+  const home = read('site/src/pages/blanc-1.astro');
   const hero = home.match(/<a class="planned-action"[^>]*data-cta-position="hero"[^>]*>/)[0];
   assert.match(hero, /href="\/download"/);
   assert.match(hero, /data-handheld-share="hero-share-status"/);
