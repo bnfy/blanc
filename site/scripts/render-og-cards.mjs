@@ -117,11 +117,7 @@ const CARDS = [
   },
   {
     out: 'feature-quiet-tabs.png',
-    page: '/features/quiet-tabs.html',
-    figure: '.island-figure--panel',
-    kicker: 'quiet tabs',
-    headline: 'Tabs you are not using give their memory back.',
-    theme: 'dark',
+    layout: 'guide', slug: 'quiet-tabs', art: '.quiet-art', size: 122, top: 129, width: 580, artTop: 69,
   },
   {
     out: 'feature-security.png',

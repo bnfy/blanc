@@ -43,7 +43,7 @@ test('expanded pages load their images and fit 360, 768, and 1440 pixel viewport
   try {
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const route of ['/', '/features', '/download', '/faq', '/media', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', ...captureRoutes.map(route => `/features/${route}`)]) {
+      for (const route of ['/', '/features', '/download', '/faq', '/media', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', ...captureRoutes.map(route => `/features/${route}`)]) {
         assert.equal((await page.goto(`${baseURL}${route}`)).status(), 200, route);
         // Captures inside closed Features popovers stay hidden until opened.
         for (const img of await page.locator('main img[src^="/feature-captures/"]').filter({ visible: true }).all()) {
