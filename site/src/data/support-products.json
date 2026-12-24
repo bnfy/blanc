@@ -1,7 +1,64 @@
 [
   {
+    "id": "beta",
+    "label": "Blanc 2 beta",
+    "groups": [
+      {
+        "id": "beta-start",
+        "title": "Get started",
+        "rows": [
+          {
+            "answer": "beta-what"
+          },
+          {
+            "answer": "beta-data"
+          },
+          {
+            "answer": "beta-requirements"
+          }
+        ]
+      },
+      {
+        "id": "beta-browser",
+        "title": "Using Blanc",
+        "rows": [
+          {
+            "answer": "beta-extensions"
+          },
+          {
+            "answer": "beta-pins"
+          },
+          {
+            "answer": "beta-player"
+          },
+          {
+            "answer": "beta-passkeys"
+          },
+          {
+            "answer": "beta-sync"
+          }
+        ]
+      },
+      {
+        "id": "beta-using",
+        "title": "Updates & feedback",
+        "rows": [
+          {
+            "answer": "beta-updates"
+          },
+          {
+            "answer": "beta-not-yet"
+          },
+          {
+            "answer": "beta-report"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "desktop",
-    "label": "Blanc for desktop",
+    "label": "Blanc 1",
     "groups": [
       {
         "id": "get-started",
@@ -154,11 +211,11 @@
   },
   {
     "id": "iphone",
-    "label": "iPhone & iPad",
+    "label": "Mobile",
     "groups": [
       {
         "id": "iphone-start",
-        "title": "Get started",
+        "title": "iPhone & iPad",
         "rows": [
           {
             "answer": "iphone-get"
@@ -172,8 +229,17 @@
         ]
       },
       {
+        "id": "android-start",
+        "title": "Android",
+        "rows": [
+          {
+            "answer": "android-get"
+          }
+        ]
+      },
+      {
         "id": "iphone-using",
-        "title": "Using Blanc",
+        "title": "Using Blanc on iOS",
         "rows": [
           {
             "answer": "iphone-island"
@@ -192,44 +258,8 @@
     ]
   },
   {
-    "id": "beta",
-    "label": "Blanc Beta",
-    "groups": [
-      {
-        "id": "beta-start",
-        "title": "Get started",
-        "rows": [
-          {
-            "answer": "beta-what"
-          },
-          {
-            "answer": "beta-requirements"
-          },
-          {
-            "answer": "beta-data"
-          }
-        ]
-      },
-      {
-        "id": "beta-using",
-        "title": "Updates & feedback",
-        "rows": [
-          {
-            "answer": "beta-updates"
-          },
-          {
-            "answer": "beta-not-yet"
-          },
-          {
-            "answer": "beta-report"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "id": "mail",
-    "label": "Mail",
+    "label": "Blancmail",
     "groups": [
       {
         "id": "mail-before",

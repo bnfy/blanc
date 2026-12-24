@@ -188,6 +188,8 @@ if (dialog && typeof dialog.showModal === 'function') {
   const openFromHash = () => {
     let id;
     try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const demos = document.getElementById('blanc-1');
+    if (demos?.contains(document.getElementById(id))) demos.open = true;
     const i = tiles.findIndex(tile => tile.dataset.pop === id);
     if (i < 0 || index >= 0) return;
     tiles[i].scrollIntoView({ block: 'center' });

@@ -12,18 +12,20 @@ import { ride } from './skater.js';
   const motion = matchMedia('(prefers-reduced-motion: reduce)'),
     pause = one('.pause'),
     switcher = one('#island-toggle');
-  const pins = [...document.querySelectorAll('.pin')];
+  const dismiss = demo.querySelector('.dismiss');
+  const tabs = [...demo.querySelectorAll('[data-site]')];
+  const address = demo.querySelector('output');
   const moving = one('.rail').src,
     quiet = '/blanc-2/Rest.svg';
   let paused = motion.matches,
     open = true;
   const clamp = (x) => Math.max(0, Math.min(1, x));
   const smooth = (x) => x * x * (3 - 2 * x);
-  function choose(pin) {
-    pins.forEach((p) => p.setAttribute('aria-pressed', String(p === pin)));
-    one('output').textContent = pin.dataset.site;
+  function choose(tab) {
+    tabs.forEach((item) => item.setAttribute('aria-pressed', String(item === tab)));
+    address.textContent = new URL('https://' + tab.dataset.site).href;
   }
-  pins.forEach((p) => p.addEventListener('click', () => choose(p)));
+  tabs.forEach((tab) => tab.addEventListener('click', () => choose(tab)));
   function setOpen(value) {
     open = value;
     switcher.setAttribute('aria-expanded', String(open));
@@ -31,9 +33,13 @@ import { ride } from './skater.js';
     render();
   }
   switcher.addEventListener('click', () => setOpen(!open));
+  dismiss.addEventListener('click', () => {
+    setOpen(false);
+    rest.focus({ preventScroll: true });
+  });
   rest.addEventListener('click', () => {
     setOpen(true);
-    switcher.focus({ preventScroll: true });
+    dismiss.focus({ preventScroll: true });
   });
   const a = one('.skate'),
     front = one('.front'),
@@ -53,7 +59,10 @@ import { ride } from './skater.js';
       end = stage.getBoundingClientRect();
     const dist = Math.max(1, end.top - r.top);
     const from = Math.min(view * 0.73, r.top + window.scrollY - 10);
-    const reach = Math.min(view * 0.54, dist + from - 55);
+    // Leave room for the panel below the rail. Always finish by the
+    // time the #island link reaches the section.
+    const inset = end.top - demo.getBoundingClientRect().top;
+    const reach = Math.min(Math.max(view * 0.54 - end.height / 2, inset), dist + from - 55);
     const raw = paused ? 1 : clamp((from - r.top) / (dist + from - reach));
     // Finish the glide before expanding. Leave a small interval between
     // opening and closing so a trackpad settling here won't retrigger it.
@@ -61,7 +70,7 @@ import { ride } from './skater.js';
     const t = smooth(clamp(raw / dock));
     arrived = raw >= (arrived ? dock : 0.95);
     const dx = r.left + r.width / 2 - (end.left + end.width / 2);
-    const dy = r.top + r.height / 2 - (end.top + end.height / 2);
+    const dy = r.top + r.height / 2 - (end.top + slot.offsetHeight / 2);
     const scale = r.width / Math.max(1, slot.offsetWidth);
     const exit = paused ? 0 : smooth(clamp(raw * 2.65));
     const d = dancer.getBoundingClientRect();
@@ -73,7 +82,7 @@ import { ride } from './skater.js';
       : clamp(Math.max((post.top - center) / (view - center), -post.top / (post.height * 0.85)));
     const fan = paused ? 0 : smooth(clamp((d.top + d.height * 0.8 - view * 0.78) / (0.42 * view)));
     // The bar and panel travel together, including when scrolling back
-    // through an in-progress expansion. All transforms share one centre.
+    // through an in-progress expansion. Pivot around the closed rail.
     const away = 1 - t;
     shell.style.transform = away
       ? `translate3d(${dx * away}px, ${dy * away}px, 0) scale(${1 + (scale - 1) * away}) rotate(${-8.1 * away}deg)`

@@ -1,6 +1,6 @@
 {
   "source": "site/src/pages/index.astro",
-  "reviewed": "2026-12-23",
+  "reviewed": "2026-12-24",
   "claims": [
     {
       "exactWording": "Explore the new Island, Chrome extensions and built-in ad blocking in Blanc 2. Try the desktop beta for Mac, Windows and Linux, or discover Blancmail.",
@@ -8,7 +8,7 @@
       "evidence": [
         "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
         "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
-        "docs/website-blanc-beta-linux-161.0.8219.976-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.982-claims.json",
         "v1.56.1:package.json",
         "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
         "chromium-beta-2.0.0-beta.29:chromium/lanes/desktop.json"
@@ -22,21 +22,7 @@
       "evidence": [
         "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
         "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
-        "docs/website-blanc-beta-linux-161.0.8219.976-claims.json",
-        "v1.56.1:package.json",
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
-        "chromium-beta-2.0.0-beta.29:chromium/lanes/desktop.json"
-      ],
-      "qualification": "The three desktop downloads are betas. Blanc 1 uses Electron.",
-      "verdict": "qualified"
-    },
-    {
-      "exactWording": "Blanc 1 used Chromium through Electron. We rebuilt Blanc 2 directly on Chromium. You still have the Island, Spaces and Blanc Blocker, and now you can install extensions from the Chrome Web Store.",
-      "subject": "Blanc 2 desktop beta",
-      "evidence": [
-        "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
-        "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
-        "docs/website-blanc-beta-linux-161.0.8219.976-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.982-claims.json",
         "v1.56.1:package.json",
         "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
         "chromium-beta-2.0.0-beta.29:chromium/lanes/desktop.json"
@@ -75,51 +61,21 @@
       "verdict": "aspirational"
     },
     {
-      "exactWording": "Pin the sites you come back to. They’re right under the address bar every time you open the Island. Try picking a tile.",
+      "exactWording": "Pin sites, group tabs by project and reopen recently closed pages, all from the Island. Try a tile or a tab.",
       "subject": "Blanc 2 desktop beta",
       "evidence": [
         "chromium-beta-2.0.0-beta.29:chromium/blanc/island/prototype.css",
         "chromium-beta-2.0.0-beta.29:chromium/blanc/island/tab-drag.js",
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/overlay.js",
+        "site/src/components/HomeIsland.astro",
+        "site/src/scripts/blanc-2/story.js",
         "site/src/data/beta-releases.json"
       ],
-      "qualification": "The eight examples demonstrate ungrouped pins. Grouped tabs keep their groups. See the pinned tile notes for Mac beta.18 and Linux build 944.",
-      "verdict": "qualified"
-    },
-    {
-      "exactWording": "Press ⌘L on Mac or Ctrl+L on Windows and Linux. Pins outside a tab group appear as tiles right under the address bar. Drag them into the order you like.",
-      "subject": "Blanc 2 desktop beta",
-      "evidence": [
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/prototype.css",
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/tab-drag.js",
-        "site/src/data/beta-releases.json"
-      ],
-      "qualification": "The eight examples demonstrate ungrouped pins. Grouped tabs keep their groups. See the pinned tile notes for Mac beta.18 and Linux build 944.",
+      "qualification": "The preview uses eight ungrouped pins and two sample tab groups. Selecting a tile or tab updates the preview address. Recently closed and the toolbar illustrate browser features without accessing browsing history or opening sites.",
       "verdict": "qualified"
     },
     {
       "exactWording": "We rebuilt Blanc directly on Chromium. Add your favorite extensions from the Chrome Web Store and open them from the Island.",
-      "subject": "Blanc 2 desktop beta",
-      "evidence": [
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/extensions.js",
-        "site/src/data/beta-releases.json"
-      ],
-      "qualification": "The example catalog illustrates the store flow. No guarantee of compatibility with every extension. Site access depends on permissions.",
-      "verdict": "qualified"
-    },
-    {
-      "exactWording": "Click the puzzle piece in the Island and choose Discover. Search the Chrome Web Store for a tool you use, like a password manager or a page translator. Blanc doesn’t have a built-in translator.",
-      "subject": "Blanc 2 desktop beta",
-      "evidence": [
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/extensions.js",
-        "site/src/data/beta-releases.json"
-      ],
-      "qualification": "The example catalog illustrates the store flow. No guarantee of compatibility with every extension. Site access depends on permissions.",
-      "verdict": "qualified"
-    },
-    {
-      "exactWording": "Open Installed to choose which sites an extension can read or turn it off. See the Extensions demo.",
       "subject": "Blanc 2 desktop beta",
       "evidence": [
         "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
@@ -153,7 +109,7 @@
       "verdict": "qualified"
     },
     {
-      "exactWording": "We’re targeting Chromium 161 for Blanc 2.0. After launch, we plan to follow every Chrome Stable milestone on Mac, Windows and Linux, usually one every two weeks.",
+      "exactWording": "We’re targeting Chromium 161 for Blanc 2.0. After launch, we plan to follow each Chrome Stable milestone , usually every two weeks. Our targets start with the first Stable release that includes a change, excluding Early Stable previews.",
       "subject": "Blanc 2 update plan",
       "evidence": [
         "docs/chromium-upgrade-schedule.md",
@@ -164,7 +120,7 @@
       "verdict": "aspirational"
     },
     {
-      "exactWording": "We measure our update targets from the first Chrome Stable release that includes the change. Early Stable previews don’t start the clock.",
+      "exactWording": "7 days For new milestones and routine security patches.",
       "subject": "Blanc 2 update plan",
       "evidence": [
         "docs/chromium-upgrade-schedule.md",
@@ -175,7 +131,7 @@
       "verdict": "aspirational"
     },
     {
-      "exactWording": "7 days For each new milestone and any routine security patches in between.",
+      "exactWording": "72 hours For fixes when Google reports that attackers are already exploiting a flaw.",
       "subject": "Blanc 2 update plan",
       "evidence": [
         "docs/chromium-upgrade-schedule.md",
@@ -186,23 +142,12 @@
       "verdict": "aspirational"
     },
     {
-      "exactWording": "72 hours When Google reports that attackers are already exploiting a flaw. We aim to release the fix to everyone at once.",
-      "subject": "Blanc 2 update plan",
-      "evidence": [
-        "docs/chromium-upgrade-schedule.md",
-        "docs/chromium-updates.md",
-        "https://developer.chrome.com/blog/chrome-two-week-start"
-      ],
-      "qualification": "Desktop targets from the first applicable Stable release, excluding Early Stable. These are plans, not measured historical turnaround times.",
-      "verdict": "aspirational"
-    },
-    {
-      "exactWording": "Trying the beta? Open your platform’s details on the download page to see the full Chromium version.",
+      "exactWording": "Check your beta’s Chromium version.",
       "subject": "Blanc 2 desktop beta",
       "evidence": [
         "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
         "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
-        "docs/website-blanc-beta-linux-161.0.8219.976-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.982-claims.json",
         "site/src/pages/download.astro",
         "site/src/data/beta-releases.json"
       ],
@@ -210,38 +155,50 @@
       "verdict": "qualified"
     },
     {
-      "exactWording": "Yes. The desktop beta installs alongside Blanc 1 and keeps its own profile. You can switch back by opening Blanc 1.",
+      "exactWording": "Yes. The beta has its own profile and passkeys. You can keep using Blanc 1 while you try it.",
       "subject": "Blanc 2 desktop beta",
       "evidence": [
         "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
         "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
-        "docs/website-blanc-beta-linux-161.0.8219.976-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.982-claims.json",
         "site/src/pages/download.astro",
-        "site/src/data/beta-releases.json"
+        "site/src/data/beta-releases.json",
+        "chromium-beta-2.0.0-beta.29:chromium/tests/native-passkeys.mjs",
+        "site/src/data/support-questions.json"
       ],
-      "qualification": "Mac requires Apple silicon. Each desktop beta has a separate profile. Protected playback is excluded and site compatibility is an expectation.",
+      "qualification": "Mac requires Apple silicon. Each desktop beta has a separate profile. Protected playback is excluded and site compatibility is an expectation. The Mac beta.2 notes and current beta tests cover separate credentials. Touch ID depends on a compatible Mac.",
       "verdict": "qualified"
     },
     {
-      "exactWording": "The Mac beta requires Apple silicon and macOS 13 or later. On an Intel Mac, download legacy Blanc.",
+      "exactWording": "All features, including Blanc Spaces, are free. Blanc Patron supports development and doesn’t unlock any features.",
+      "subject": "Blanc Browser",
+      "evidence": [
+        "v1.56.1:src/main/patron-model.js",
+        "docs/website-family-homepage-claims.json",
+        "site/src/pages/patron.astro"
+      ],
+      "qualification": "Applies to the browser. Blancmail has separate pricing.",
+      "verdict": "verified"
+    },
+    {
+      "exactWording": "Yes. Click the puzzle piece in the Island and choose Discover to browse the Chrome Web Store. Under Installed , you can review site access or turn an extension off. See the demo.",
       "subject": "Blanc 2 desktop beta",
       "evidence": [
-        "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
-        "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
-        "docs/website-blanc-beta-linux-161.0.8219.976-claims.json",
-        "site/src/pages/download.astro",
-        "site/src/data/beta-releases.json"
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/extensions.js",
+        "site/src/data/beta-releases.json",
+        "docs/website-blanc-2-trust-claims.json"
       ],
-      "qualification": "Mac requires Apple silicon. Each desktop beta has a separate profile. Protected playback is excluded and site compatibility is an expectation.",
+      "qualification": "The example catalog illustrates the store flow. No guarantee of compatibility with every extension. Site access depends on permissions.",
       "verdict": "qualified"
     },
     {
-      "exactWording": "Most sites that work in Chrome should work in Blanc 2. On Mac and Windows, download Blanc Player for protected video and music from services like Netflix and Spotify. It’s a separate app built with Electron. Sign in there once per service. The Linux beta doesn’t support protected playback yet.",
+      "exactWording": "Most sites that work in Chrome should work in Blanc 2. On Mac and Windows, download Blanc Player for Netflix and Spotify. This separate app requires an Apple silicon Mac or Windows x64. The Linux beta doesn’t support protected playback yet.",
       "subject": "Blanc 2 desktop beta and Blanc Player",
       "evidence": [
         "docs/website-blanc-beta-2.0.0-beta.30-claims.json",
         "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
-        "docs/website-blanc-beta-linux-161.0.8219.976-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.982-claims.json",
         "docs/release-incidents/2026-12-22-player-v1.0.0.md",
         "docs/website-blanc-player-1.0.1-claims.json",
         "site/src/data/blanc-player.json",
@@ -251,58 +208,64 @@
       "verdict": "qualified"
     },
     {
-      "exactWording": "Blanc Beta keeps its own passkeys. On a Mac with Touch ID, you can create a new passkey in the beta. Keep Blanc 1 or another way to sign in handy while you try it.",
+      "exactWording": "With search suggestions on, your provider can receive part of your search as you type, except in private tabs. Your provider still gets the search you submit.",
       "subject": "Blanc 2 desktop beta",
       "evidence": [
-        "site/src/data/beta-releases.json",
-        "chromium-beta-2.0.0-beta.29:chromium/tests/native-passkeys.mjs"
+        "docs/website-blanc-2-trust-claims.json",
+        "site/src/pages/trust.astro",
+        "chromium-beta-2.0.0-beta.32:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-2.0.0-beta.32:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium-beta-windows-161.0.8219.970:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-windows-161.0.8219.970:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc"
       ],
-      "qualification": "The Mac beta.2 notes and current beta tests cover separate credentials. Touch ID depends on a compatible Mac.",
+      "qualification": "Suggestions start enabled. The provider, private context, filters and cache can prevent a request. The example assumes a supported provider and an ordinary submitted search, distinct from typing.",
       "verdict": "qualified"
     },
     {
-      "exactWording": "In Blanc 1, open Settings → Sync to pair an iPhone or iPad. We’re still testing Sync in Blanc 2. Check the notes for your platform before you switch.",
+      "exactWording": "“Help improve Blanc” lets Mac beta 32, Windows build 977 and Linux build 982 send one launch report per session. It excludes searches, pages you visit and feature use.",
       "subject": "Blanc 2 desktop beta",
       "evidence": [
-        "v1.56.1:src/main/sync-pairing.js",
-        "site/src/pages/download.astro",
-        "docs/release-incidents/2026-12-18-v1.56.1.md"
+        "docs/website-blanc-2-trust-claims.json",
+        "site/src/pages/trust.astro",
+        "site/src/pages/privacy.astro",
+        "cloudflare/ping-worker/src/index.js",
+        "cloudflare/ping-worker/src/first-seen.js",
+        "chromium-beta-2.0.0-beta.32:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-2.0.0-beta.32:chromium/blanc/browser/ui/telemetry.inc",
+        "chromium-beta-windows-161.0.8219.977:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-windows-161.0.8219.977:chromium/blanc/browser/ui/telemetry.inc",
+        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/telemetry.inc"
       ],
-      "qualification": "Pairing instructions apply to Blanc 1. Check the beta limitations for each platform.",
+      "qualification": "Mac 31, Windows 977 and Linux 982 use TelemetryVersion for the beta launch and disable feature-use and first-day events (the same telemetry.inc). This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
       "verdict": "qualified"
     },
     {
-      "exactWording": "With search suggestions on, your search provider can receive part of your query before you press Enter. You can turn suggestions off during setup or in Settings.",
+      "exactWording": "Both settings start on. You can turn either off during setup or later in Settings.",
       "subject": "Blanc 2 desktop beta",
       "evidence": [
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/pages/onboarding.js",
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/browser/ui/telemetry.inc"
+        "docs/website-blanc-2-trust-claims.json",
+        "site/src/pages/trust.astro",
+        "chromium-beta-2.0.0-beta.32:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-2.0.0-beta.32:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium-beta-windows-161.0.8219.977:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-windows-161.0.8219.977:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "site/src/pages/privacy.astro",
+        "cloudflare/ping-worker/src/index.js",
+        "cloudflare/ping-worker/src/first-seen.js",
+        "chromium-beta-2.0.0-beta.32:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-2.0.0-beta.32:chromium/blanc/browser/ui/telemetry.inc",
+        "chromium-beta-windows-161.0.8219.977:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-windows-161.0.8219.977:chromium/blanc/browser/ui/telemetry.inc",
+        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/first_run.inc",
+        "chromium-beta-linux-161.0.8219.982:chromium/blanc/browser/ui/telemetry.inc"
       ],
-      "qualification": "Suggestions and usage reporting have separate controls. Usage events carry a random installation identifier.",
+      "qualification": "Suggestions start enabled. The provider, private context, filters and cache can prevent a request. The example assumes a supported provider and an ordinary submitted search, distinct from typing. Mac 31, Windows 977 and Linux 982 use TelemetryVersion for the beta launch and disable feature-use and first-day events (the same telemetry.inc). This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
       "verdict": "qualified"
-    },
-    {
-      "exactWording": "Usage measurement is a separate choice. It sends counts of launches and feature use with a random ID. Those reports exclude your searches and the pages you visit. Read about privacy in Blanc.",
-      "subject": "Blanc 2 desktop beta",
-      "evidence": [
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/pages/onboarding.js",
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
-        "chromium-beta-2.0.0-beta.29:chromium/blanc/browser/ui/telemetry.inc"
-      ],
-      "qualification": "Suggestions and usage reporting have separate controls. Usage events carry a random installation identifier.",
-      "verdict": "qualified"
-    },
-    {
-      "exactWording": "Yes. Every browser feature, including Blanc Spaces, is free. Blanc Patron supports development and doesn’t unlock any feature.",
-      "subject": "Blanc Browser",
-      "evidence": [
-        "v1.56.1:src/main/patron-model.js",
-        "docs/website-family-homepage-claims.json",
-        "site/src/pages/patron.astro"
-      ],
-      "qualification": "Applies to the browser. Blancmail has separate pricing.",
-      "verdict": "verified"
     },
     {
       "exactWording": "Blanc 1.56.1",

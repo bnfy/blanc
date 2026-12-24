@@ -1,52 +1,119 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Blanc2Header from '../../components/Blanc2Header.astro';
+import Blanc2Footer from '../../components/Blanc2Footer.astro';
+import RecentlyClosed from '../../components/RecentlyClosed.astro';
+import '../../styles/blanc-2/guide.css';
+import '../../styles/blanc-2/reopen.css';
 ---
 <BaseLayout
-  title="Reopen Closed Tabs and Groups | Blanc Browser"
-  description="Reopen a recently closed tab or an entire group in Blanc. Eligible pages can return without reloading briefly; private tabs are always excluded."
+  title="Reopen closed tabs and groups in Blanc 2"
+  description="Bring back the last tab you closed or pick a group, split or window from Recently closed in the Island. Try the Blanc 2 demo for Mac, Windows and Linux."
   path="/features/reopen-closed-tabs"
   page="feature-reopen-closed-tabs"
-  current="features"
-  ogImage="/feature-reopen-closed-tabs.png"
-  ogImageAlt="Blanc’s command panel with a recently closed tab and a named group available to reopen."
+  newsletterPrompt={false}
+  social="rich"
+  ogImage="/feature-reopen-closed-tabs.png?blanc-2"
+  ogImageAlt="Blanc 2. A dancer balances on the keys for reopening a closed tab."
 >
   <script type="application/ld+json" is:inline slot="head">
-{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://blanc.day/features"},{"@type":"ListItem","position":3,"name":"Reopen Closed Tabs","item":"https://blanc.day/features/reopen-closed-tabs"}]}
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://blanc.day/" },
+        { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://blanc.day/features" },
+        { "@type": "ListItem", "position": 3, "name": "Reopen closed tabs", "item": "https://blanc.day/features/reopen-closed-tabs" }
+      ]
+    }
   </script>
-<main id="main-content" class="feature-page feature-detail-page">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/features">features</a><span aria-hidden="true">/</span><span aria-current="page">reopen closed tabs</span></nav>
-  <section class="feature-hero feature-hero--detail feature-hero--text" aria-labelledby="reopen-closed-tabs-title">
-    <h1 id="reopen-closed-tabs-title">Get the tab back, not just its address.</h1>
-    <p>Closed the wrong tab? Blanc keeps a short, local undo history for each window, so you can pick the tab or group you meant to bring back.</p>
-  </section>
-  <figure class="product-capture feature-capture released-capture">
-    <a href="/feature-captures/reopen-closed-tabs-v1.36.0.png" aria-label="View full Reopen Closed Tabs capture"><img src="/feature-captures/reopen-closed-tabs-v1.36.0.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Blanc’s command panel with a recently closed tab and a named group available to reopen." /></a>
-    <figcaption>Recently Closed lets you pick a tab or bring back a group in one action.</figcaption>
-  </figure>
-  <section class="feature-copy-grid feature-copy-grid--top" aria-labelledby="reopen-closed-tabs-section-0">
-    <div><h2 id="reopen-closed-tabs-section-0">Pick the one you meant.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Use the shortcut or the panel</h3><p>Press ⌘⇧T on macOS or Ctrl+Shift+T on Windows and Linux, type /reopen, or open the Island panel and choose an entry from Recently Closed.</p></article>
-      <article><h3>Bring a group back together</h3><p>Closing a named group records one undo entry. Reopen it to restore its ordinary tabs together, including its name, member order, and pins.</p></article>
-      <article><h3>Keep each window’s history independent</h3><p>Reopening in one window uses that window’s list. Use Forget for one entry or Clear all to remove the list.</p></article>
-    </div>
-  </section>
-  <section class="feature-copy-grid" aria-labelledby="reopen-closed-tabs-section-1">
-    <div><h2 id="reopen-closed-tabs-section-1">Some pages can return without a reload.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>For about 30 seconds</h3><p>At most one eligible closed page per window can retain the same page for about 30 seconds. Reopening it during that time can preserve things such as scroll position and text you were typing without fetching the page again.</p></article>
-      <article><h3>After that, it may reload</h3><p>A still-recent entry falls back to a safe navigation snapshot or its URL. Page state is not guaranteed, and Blanc never silently resubmits a form. Loading, recording, quiet, and other ineligible pages do not receive the same-page recovery window.</p></article>
-      <article><h3>An undo buffer with limits</h3><p>Recently Closed holds up to 25 entries per window, and entries expire after one hour. It lives only in memory and ends when the app quits.</p></article>
-    </div>
-  </section>
-  <aside class="truth-note" aria-labelledby="reopen-closed-tabs-note-title">
-    <h2 id="reopen-closed-tabs-note-title">Private tabs never enter Recently Closed.</h2>
-    <p>Closed-tab recovery is not a permanent archive or a promise to recover every tab exactly. Private tabs are never recorded, and closed-tab snapshots never go to disk or sync. Since Blanc 1.45, a tab closed in a shared Space reaches your other computers’ Recently closed as its address and title only.</p>
-    <a class="text-link" href="/features/private-tabs" data-track="feature_cta_click" data-feature="reopen-closed-tabs" data-cta-position="related-feature">Read about private tabs <span aria-hidden="true">↗</span></a>
-  </aside>
-  <section class="feature-close" aria-labelledby="reopen-closed-tabs-close-title">
-    <h2 id="reopen-closed-tabs-close-title">Make room for the way you browse.</h2>
-    <a class="cta" href="/download" data-track="feature_cta_click" data-feature="reopen-closed-tabs" data-cta-position="feature-close">Download Blanc</a>
-  </section>
-</main>
+  <Blanc2Header slot="header" page="feature-reopen-closed-tabs" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="blanc-guide reopen-guide">
+    <section class="guide-intro" aria-labelledby="reopen-closed-tabs-title">
+      <div>
+        <a class="guide-back" href="/features#guides">← All guides</a>
+        <h1 id="reopen-closed-tabs-title">Reopen<br /> closed tabs<span>.</span></h1>
+        <p>Closed the wrong tab? Press <kbd aria-label="Command Shift T">⌘ ⇧ T</kbd> on Mac or <kbd>Ctrl Shift T</kbd> on Windows and Linux to bring it right back.</p>
+        <div class="guide-actions">
+          <a href="#reopen-closed-tabs-section-0" class="guide-button">Try it <span aria-hidden="true">↓</span></a>
+          <a href="#reopen-closed-tabs-section-1">How it works</a>
+        </div>
+      </div>
+      <div class="reopen-art" aria-hidden="true">
+        <svg class="return-stroke" viewBox="0 0 640 535">
+          <path d="M108 462C236 527 544 493 577 287C603 119 474 7 347 50Q322 53 344 40C484 -15 637 105 605 297C565 531 229 559 101 473Q79 451 108 462Z"/>
+          <path d="M395 0C369 7 330 33 317 49Q311 57 324 59C353 62 384 70 402 68Q416 65 399 60L340 49Q418 -10 395 0Z"/>
+          <path transform="translate(-24 -6)" d="M79 237Q31 243 29 227Q29 211 79 237M86 222Q22 180 53 177Q64 175 86 222M103 209Q76 140 101 145Q113 146 103 209"/>
+        </svg>
+        <div class="return-keys">
+          <span class="cap cap-command"><span class="cap-top">
+            <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="8">
+              <path d="M30 30H18a12 12 0 1 1 12-12v60a12 12 0 1 1-12-12h60a12 12 0 1 1-12 12V18a12 12 0 1 1 12 12Z"/>
+            </svg>
+            <span hidden>Ctrl</span>
+          </span></span>
+          <span class="cap cap-shift"><span class="cap-top">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round">
+              <path d="M32 5 4 34H19V57H45V34H60Z"/>
+            </svg>
+          </span></span>
+          <span class="cap cap-letter"><span class="cap-top">T</span></span>
+          <img src="/blanc-2/dancer-1400.webp" width="1400" height="933" fetchpriority="high" alt="" />
+        </div>
+      </div>
+    </section>
+    <section class="reopen-sample" aria-labelledby="reopen-closed-tabs-section-0">
+      <div class="guide-split">
+        <div>
+          <h2 id="reopen-closed-tabs-section-0">Pick a tab<span>.</span></h2>
+          <p>Looking for something you closed a few tabs ago? Open <a href="/features/island" data-track="feature_cta_click" data-feature="reopen-closed-tabs" data-cta-position="related-feature">the Island</a> and expand <strong>Recently closed</strong>. The newest item comes first.</p>
+          <p>Try a sample tab or choose <strong>Weekend plans</strong> to bring back all three tabs in the group.</p>
+        </div>
+        <RecentlyClosed />
+      </div>
+    </section>
+    <section class="guide-steps" aria-labelledby="reopen-closed-tabs-section-1">
+      <div class="guide-split">
+        <div>
+          <h2 id="reopen-closed-tabs-section-1">What comes<br /> back?</h2>
+          <p>In Blanc 2, the shortcut reopens the most recent item. You can also type <kbd>/reopen</kbd> in the Island and press <kbd>Enter</kbd>.</p>
+        </div>
+        <div class="guide-answers">
+          <details open>
+            <summary>Can I reopen several tabs at once?</summary>
+            <p>Yes. Close a group, a split or a window and you can reopen it from one row. The number beside the title tells you how many tabs it contains.</p>
+            <p>If you select several tabs and close them together, they also share one entry. Reopening it brings the tabs back in order.</p>
+          </details>
+          <details>
+            <summary>Will I lose my place?</summary>
+            <p>Blanc can keep one eligible page per window in memory for about 30 seconds. Reopen it then and you may find your scroll position and unfinished text right where you left them.</p>
+            <p>Pages that are still loading, in a group or in Split View skip this step. A page that reloads can lose unsaved changes.</p>
+          </details>
+          <details>
+            <summary>How long does the list last?</summary>
+            <p>Windows in the same profile share up to 25 local entries. A group counts as one. Older entries drop off as the list fills, and entries can survive a restart.</p>
+            <p>With Sync and shared Spaces on, you may also see tabs closed on another device. Reopening one loads its address.</p>
+          </details>
+          <details>
+            <summary id="reopen-closed-tabs-note-title">Can I remove an entry?</summary>
+            <p>Choose the <strong>×</strong> beside an item to forget it, or choose <strong>Clear all</strong> to empty Recently closed. When the list is empty, the section disappears.</p>
+            <p>Private tabs never appear in Recently closed.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="guide-end" aria-labelledby="reopen-closed-tabs-close-title">
+      <h2 id="reopen-closed-tabs-close-title">Try it in Blanc 2<span>.</span></h2>
+      <a class="guide-button" href="/download#betas" data-track="feature_cta_click" data-feature="reopen-closed-tabs" data-cta-position="feature-close">Download the beta <span aria-hidden="true">↓</span></a>
+      <p>Using Blanc 1? <a href="/support#reopen-closed-tabs">Read the original guide</a>.</p>
+    </section>
+  </main>
+  <script>
+    if (/Win|Linux/.test(navigator.platform)) {
+      const key = document.querySelector('.cap-command')!;
+      key.querySelector('svg')!.remove();
+      key.querySelector('span[hidden]')!.removeAttribute('hidden');
+    }
+  </script>
 </BaseLayout>

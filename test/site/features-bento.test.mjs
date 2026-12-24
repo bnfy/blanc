@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 const guides = ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures',
-  'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security', '1password'];
+  'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security'];
 const keptIds = ['features-title', 'island', '1password', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'commands',
   'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync',
   'security', 'small-details-title', 'feature-patron-title', 'feature-close-title'];
@@ -19,11 +19,59 @@ async function contextFor(options = {}) {
   return context;
 }
 
-test('board keeps every anchor, every tile is a tracked link, and all 16 guides are reachable', async () => {
+async function openDemos(page) {
+  await page.goto(`${baseURL}/features`);
+  await page.locator('#blanc-1 > summary').click();
+  await page.locator('.bento-board').scrollIntoViewIfNeeded();
+}
+
+test('Blanc 2 preview switches by keyboard and keeps all eight pins usable on desktop and phone', async () => {
+  for (const [width, javaScriptEnabled] of [[320, false], [390, true], [840, true], [1280, true]]) {
+    const context = await contextFor({ viewport: { width, height: 900 }, javaScriptEnabled });
+    const page = await context.newPage();
+    try {
+      await page.goto(baseURL + '/features');
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.locator('h1').textContent(), 'Blanc 2 features');
+      assert.equal(await page.locator('.legacy-demos[open]').count(), 0);
+      assert.equal(await page.locator('.tour-actions a').first().getAttribute('href'), '/download#beta');
+      assert.equal(await page.locator('.tour-island label:visible').count(), 8);
+      const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+      assert.ok(await noOverflow(), width);
+      await page.locator('.tour-island label[title="Notion"]').click();
+      assert.equal(await page.locator('.tour-island mark:visible').textContent(), 'notion.so');
+      await page.locator('.tour-switch input:checked').focus();
+      for (const name of ['Extensions', 'Blocker', 'Island']) {
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await page.locator('.tour-copy:visible').getAttribute('id'), 'preview-' + name);
+        assert.ok(await page.locator('.tour-' + name.toLowerCase()).isVisible());
+        if (name === 'Extensions') {
+          const list = page.locator('.tour-extensions ul:visible');
+          assert.match(await list.innerText(), /Notion Web Clipper/);
+          await page.locator('.tour-extensions label').filter({ hasText: 'Discover' }).click();
+          assert.match(await list.innerText(), /Color Picker/);
+          await page.locator('.tour-switch input:checked').focus();
+        }
+        assert.ok(await noOverflow(), width);
+      }
+      assert.equal(await page.locator('.tour-island mark:visible').textContent(), 'notion.so');
+      assert.equal(await page.locator('.dl-header a[href="/mail"]').innerText(), 'Blancmail');
+      if (javaScriptEnabled) {
+        await page.locator('[data-site-search]').click();
+        await page.locator('#site-search').waitFor({ state: 'visible' });
+        await page.keyboard.press('Escape');
+        await page.locator('#end-toggle').click();
+        await page.locator('#end-menu a[href="/features"]').waitFor({ state: 'visible' });
+      }
+    } finally { await context.close(); }
+  }
+});
+
+test('board keeps every anchor, every tile is a tracked link, and all 15 guides are reachable', async () => {
   const context = await contextFor();
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     for (const id of keptIds) assert.equal(await page.locator(`[id="${id}"]`).count(), 1, `#${id}`);
     const tiles = await page.locator('[data-pop]').evaluateAll(as => as.map(a => ({
       tag: a.tagName, id: a.id, pop: a.dataset.pop, href: a.getAttribute('href'),
@@ -43,7 +91,7 @@ test('board keeps every anchor, every tile is a tracked link, and all 16 guides 
     assert.equal(await page.locator('.bento-small').count(), 30);
     assert.equal(await page.locator('#bangs.bento-R3').count(), 1);
     assert.equal(await page.locator('#reopen-closed-tabs.bento-small').count(), 1);
-    assert.equal(await page.locator('h1').innerText(), 'A quiet browser with a lot built in.');
+    assert.equal(await page.locator('#legacy-features-title').innerText(), 'A quiet browser with a lot built in.');
   } finally { await context.close(); }
 });
 
@@ -51,7 +99,7 @@ test('every popover article is in the HTML and hidden until opened', async () =>
   const context = await contextFor({ javaScriptEnabled: false });
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     const pops = await page.locator('[data-pop]').evaluateAll(as => as.map(a => a.dataset.pop));
     for (const id of pops) {
       const article = page.locator(`#pop-${id}`);
@@ -67,7 +115,7 @@ test('board proportions follow the measured Apple system at a 1220px board', asy
   const context = await contextFor();
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     const m = await page.evaluate(() => {
       const board = document.querySelector('.bento-board'), tile = document.querySelector('.bento-tile'), label = document.querySelector('.bento-tile--white .bento-label h3');
       const bs = getComputedStyle(board), ts = getComputedStyle(tile);
@@ -90,7 +138,7 @@ test('features page never scrolls sideways', { timeout: 60000 }, async () => {
   try {
     for (const width of [320, 390, 768, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`${baseURL}/features`);
+      await openDemos(page);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px overflows`);
     }
   } finally { await context.close(); }
@@ -100,7 +148,7 @@ test('in two columns an odd last small tile spans the row instead of sitting alo
   const context = await contextFor({ viewport: { width: 390, height: 900 } });
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     const rows = await page.evaluate(() => {
       const grid = document.querySelector('.bento-grid');
       const byTop = new Map();
@@ -122,7 +170,7 @@ test('clicking a tile opens its popover, Escape closes it and focus returns to t
   const context = await contextFor();
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     await page.locator('#glance').click();
     await page.waitForFunction(() => document.getElementById('feature-pop').open);
     assert.equal(await page.locator('#pop-glance').isVisible(), true);
@@ -140,7 +188,7 @@ test('arrow keys move between features and the source tile follows', async () =>
   const context = await contextFor();
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     const order = await page.locator('[data-pop]').evaluateAll(as => as.map(a => a.dataset.pop));
     await page.locator('#glance').click();
     await page.waitForFunction(() => document.getElementById('feature-pop').open);
@@ -163,7 +211,7 @@ test('a modified click is left to the browser', async () => {
   const context = await contextFor();
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     const opened = await page.evaluate(() => {
       const tile = document.getElementById('glance');
       // Registered after the page's own handler, so it only stops the test navigating away.
@@ -193,7 +241,7 @@ test('with motion allowed the card grows from the tile; with reduced motion it o
     const context = await contextFor({ reducedMotion });
     const page = await context.newPage();
     try {
-      await page.goto(`${baseURL}/features`);
+      await openDemos(page);
       // Record the card's animations as they start: a short spring can finish
       // before a slow runner reads getAnimations() back after the click.
       await page.evaluate(() => {
@@ -215,7 +263,7 @@ test('each demo shows exactly its own step and rests on step 3 without motion', 
   const context = await contextFor();
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     for (const id of ['commands', 'ad-blocking', 'quiet-tabs', 'reopen-closed-tabs', 'private-tabs', 'bangs']) {
       const stage = page.locator(`#pop-${id} .pop-stage`);
       assert.ok(await stage.locator('.demo [data-at], .demo [data-dim], .demo [data-on]').count() >= 3, `${id}: per-step states`);
@@ -242,7 +290,7 @@ test('a close during arrow navigation leaves no tile hidden and no demo running'
   const context = await contextFor({ reducedMotion: 'no-preference' });
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     await page.locator('#glance').click();
     await page.waitForFunction(() => document.getElementById('feature-pop').open);
     await page.waitForTimeout(700);
@@ -286,13 +334,13 @@ test('tiles announce a popup only with script, and a popover open is tracked und
   const noScript = await contextFor({ javaScriptEnabled: false });
   try {
     const page = await noScript.newPage();
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     assert.equal(await page.locator('[data-pop][aria-haspopup]').count(), 0);
   } finally { await noScript.close(); }
   const context = await contextFor();
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     assert.equal(await page.locator('[data-pop][aria-haspopup="dialog"]').count(), 45);
     const seen = await page.evaluate(() => new Promise(resolve => {
       document.addEventListener('click', event => resolve(event.target.closest('[data-track]')?.dataset.track), { once: true });
@@ -308,7 +356,7 @@ test('the Quiet Tabs and wallpaper tiles animate only while they are on screen',
   const context = await contextFor({ reducedMotion: 'no-preference', viewport: { width: 1268, height: 900 } });
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     const states = () => page.evaluate(() => [
       getComputedStyle(document.querySelector('#quiet-tabs .ui-quiet')).animationPlayState,
       getComputedStyle(document.querySelector('#wallpaper')).animationPlayState,
@@ -327,7 +375,7 @@ test('the Bangs tile types its bangs only while on screen, and rests without mot
   const context = await contextFor({ reducedMotion: 'no-preference', viewport: { width: 1268, height: 900 } });
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     const states = () => page.evaluate(() => [...document.querySelectorAll('#bangs .ui-bang-step')].map(el => getComputedStyle(el).animationPlayState));
     await page.locator('#bangs').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelector('.bento-R3').hasAttribute('data-in-view'));
@@ -340,7 +388,7 @@ test('the Bangs tile types its bangs only while on screen, and rests without mot
   const still = await contextFor();
   const quiet = await still.newPage();
   try {
-    await quiet.goto(`${baseURL}/features`);
+    await openDemos(quiet);
     const shown = await quiet.evaluate(() => [...document.querySelectorAll('#bangs .ui-bang-step')]
       .filter(el => getComputedStyle(el).opacity !== '0').map(el => el.textContent.replace(/\s+/g, ' ').trim()));
     assert.equal(shown.length, 1, 'reduced motion shows one bang, still');
@@ -352,7 +400,7 @@ test('the Bangs tile and its demo draw the app in Instrument Sans, with bang cod
   const context = await contextFor();
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     for (const selector of ['.ui-bangs .ui-bang-code', '.ui-bangs .ui-bang-in', '.demo-bangs .demo-bang', '.demo-bangs .ui-t']) {
       const style = await page.locator(selector).first().evaluate((el) => {
         const s = getComputedStyle(el);
@@ -371,7 +419,7 @@ test('a closing popover hands back to a visible tile instead of an empty card', 
   const context = await contextFor({ reducedMotion: 'no-preference' });
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     await page.locator('#quiet-tabs').click();
     await page.waitForTimeout(900);
     await page.keyboard.press('Escape');
@@ -393,7 +441,7 @@ test('the native shield popover meets its chip after an animated or a reduced-mo
     const context = await contextFor({ reducedMotion, viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     try {
-      await page.goto(`${baseURL}/features`);
+      await openDemos(page);
       await page.locator('#ad-blocking').click();
       // Measure the settled card: a busy main thread (the shields' WebGL
       // starting up) can stretch the open spring past any fixed wait.
@@ -428,7 +476,7 @@ test('the blocking popover keeps its two columns down to 721px and stacks below'
     const context = await contextFor({ viewport: { width, height: 900 } });
     const page = await context.newPage();
     try {
-      await page.goto(`${baseURL}/features`);
+      await openDemos(page);
       await page.locator('#ad-blocking').click();
       await page.waitForFunction(() => document.getElementById('feature-pop').open);
       const tracks = await page.locator('#pop-ad-blocking').evaluate(body => getComputedStyle(body).gridTemplateColumns.split(' ').length);
@@ -441,7 +489,7 @@ test('popover demos run only while their popover shows them', async () => {
   const context = await contextFor({ reducedMotion: 'no-preference' });
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     const paused = () => page.evaluate(() => document.querySelector('.pop-drag .drag-demo').hasAttribute('data-paused'));
     assert.equal(await paused(), true, 'closed: the drag figure is paused');
     await page.locator('#drag-to-reorder').click();
@@ -473,7 +521,7 @@ test('narrow tiles fold their visual and centre the label; the Island stays fram
     const context = await contextFor({ viewport: { width, height: 900 } });
     const page = await context.newPage();
     try {
-      await page.goto(`${baseURL}/features`);
+      await openDemos(page);
       const state = await page.evaluate(() => {
         const tile = document.getElementById('ad-blocking'), box = tile.getBoundingClientRect(), range = document.createRange();
         range.selectNodeContents(tile.querySelector('.bento-label'));
@@ -495,7 +543,7 @@ test('reduced motion holds the wallpaper on dawn and tiles never lift', async ()
   const context = await contextFor();
   const page = await context.newPage();
   try {
-    await page.goto(`${baseURL}/features`);
+    await openDemos(page);
     await page.locator('#glance').hover();
     const state = await page.evaluate(() => ({
       dayparts: [...document.querySelectorAll('#wallpaper .bento-daypart')].map(img => getComputedStyle(img).opacity),

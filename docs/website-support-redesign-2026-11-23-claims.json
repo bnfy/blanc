@@ -62,6 +62,32 @@
         "site/src/pages/support.astro",
         "site/src/data/support-products.json"
       ]
+    },
+    "blanc2": {
+      "qualification": "Desktop betas only. Checked the tagged Island host, overlay, extension picker and default blocker preference for each build. Sync is still being tested. Touch ID instructions apply only on supported Macs.",
+      "evidence": [
+        "docs/website-blanc-2-preview-claims.json",
+        "docs/website-blanc-2-features-claims.json",
+        "docs/website-blanc-beta-2.0.0-beta.31-claims.json",
+        "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
+        "docs/website-blanc-beta-linux-161.0.8219.976-claims.json",
+        "site/src/data/beta-releases.json"
+      ]
+    },
+    "player": {
+      "qualification": "Separate Blanc Player app for Apple silicon Macs and Windows x64 only. No native protected playback claim for the beta.",
+      "evidence": [
+        "docs/website-blanc-player-1.0.1-claims.json",
+        "docs/release-incidents/2026-12-23-player-v1.0.1.md",
+        "site/src/data/blanc-player.json"
+      ]
+    },
+    "android": {
+      "qualification": "Google Play availability and Android 10 minimum only.",
+      "evidence": [
+        "docs/website-android-1.0-2026-12-10-claims.json",
+        "site/src/pages/download.astro"
+      ]
     }
   },
   "claims": [
@@ -77,91 +103,9 @@
       "verdict": "verified"
     },
     {
-      "id": "support-1123-002",
-      "source": "site/src/pages/support.astro",
-      "exactWording": "Answers for Blanc on Mac, Windows and Linux, Blanc for iPhone and iPad, Blanc Beta and Blancmail: import bookmarks, pair your iPhone, set up 1Password, and get in touch.",
-      "evidenceGroups": [
-        "pageLabel",
-        "iosLedgers",
-        "betaLedgers"
-      ],
-      "verdict": "verified"
-    },
-    {
-      "id": "support-1123-003",
-      "source": "site/src/pages/support.astro",
-      "exactWording": "Answers for Blanc on your computer, iPhone and iPad, Blanc Beta and Blancmail.",
-      "evidenceGroups": [
-        "pageLabel",
-        "iosLedgers",
-        "betaLedgers"
-      ],
-      "verdict": "verified"
-    },
-    {
-      "id": "support-1123-004",
-      "source": "site/src/pages/support.astro",
-      "exactWording": "Try bookmarks, pairing or 1Password",
-      "evidenceGroups": [
-        "pageLabel"
-      ],
-      "verdict": "verified",
-      "kind": "label"
-    },
-    {
       "id": "support-1123-005",
       "source": "site/src/pages/support.astro",
       "exactWording": "Popular",
-      "evidenceGroups": [
-        "pageLabel"
-      ],
-      "verdict": "verified",
-      "kind": "label"
-    },
-    {
-      "id": "support-1123-006",
-      "source": "site/src/pages/support.astro",
-      "exactWording": "Bring your bookmarks",
-      "evidenceGroups": [
-        "pageLabel"
-      ],
-      "verdict": "verified",
-      "kind": "label"
-    },
-    {
-      "id": "support-1123-007",
-      "source": "site/src/pages/support.astro",
-      "exactWording": "Update Blanc",
-      "evidenceGroups": [
-        "pageLabel"
-      ],
-      "verdict": "verified",
-      "kind": "label"
-    },
-    {
-      "id": "support-1123-008",
-      "source": "site/src/pages/support.astro",
-      "exactWording": "Pair your iPhone",
-      "evidenceGroups": [
-        "pageLabel"
-      ],
-      "verdict": "verified",
-      "kind": "label"
-    },
-    {
-      "id": "support-1123-009",
-      "source": "site/src/pages/support.astro",
-      "exactWording": "Set up 1Password",
-      "evidenceGroups": [
-        "pageLabel"
-      ],
-      "verdict": "verified",
-      "kind": "label"
-    },
-    {
-      "id": "support-1123-010",
-      "source": "site/src/pages/support.astro",
-      "exactWording": "Activate Patron",
       "evidenceGroups": [
         "pageLabel"
       ],
@@ -209,39 +153,9 @@
       "kind": "label"
     },
     {
-      "id": "support-1123-015",
-      "source": "site/src/data/support-products.json",
-      "exactWording": "Blanc for desktop",
-      "evidenceGroups": [
-        "pageLabel"
-      ],
-      "verdict": "verified",
-      "kind": "label"
-    },
-    {
       "id": "support-1123-016",
       "source": "site/src/data/support-products.json",
       "exactWording": "iPhone & iPad",
-      "evidenceGroups": [
-        "pageLabel"
-      ],
-      "verdict": "verified",
-      "kind": "label"
-    },
-    {
-      "id": "support-1123-017",
-      "source": "site/src/data/support-products.json",
-      "exactWording": "Blanc Beta",
-      "evidenceGroups": [
-        "pageLabel"
-      ],
-      "verdict": "verified",
-      "kind": "label"
-    },
-    {
-      "id": "support-1123-018",
-      "source": "site/src/data/support-products.json",
-      "exactWording": "Mail",
       "evidenceGroups": [
         "pageLabel"
       ],
@@ -546,45 +460,6 @@
       "verdict": "verified"
     },
     {
-      "id": "support-1123-050",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "What is Blanc Beta?",
-      "evidenceGroups": [
-        "betaLedgers"
-      ],
-      "verdict": "verified",
-      "kind": "question"
-    },
-    {
-      "id": "support-1123-051",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "Blanc Beta is Blanc built directly on Chromium, for Mac, Windows and Linux. It installs beside Blanc and never replaces it.",
-      "evidenceGroups": [
-        "betaLedgers"
-      ],
-      "verdict": "verified"
-    },
-    {
-      "id": "support-1123-052",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "Download Blanc Beta →",
-      "evidenceGroups": [
-        "pageLabel"
-      ],
-      "verdict": "verified",
-      "kind": "label"
-    },
-    {
-      "id": "support-1123-053",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "Which computers can run Blanc Beta?",
-      "evidenceGroups": [
-        "betaLedgers"
-      ],
-      "verdict": "verified",
-      "kind": "question"
-    },
-    {
       "id": "support-1123-054",
       "source": "site/src/data/support-questions.json",
       "exactWording": "On a Mac: Apple Silicon Macs with macOS 13 or later. Intel Macs aren’t supported yet.",
@@ -610,17 +485,6 @@
         "betaLedgers"
       ],
       "verdict": "verified"
-    },
-    {
-      "id": "support-1123-057",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "How does Blanc Beta update?",
-      "evidenceGroups": [
-        "betaNotes",
-        "betaLedgers"
-      ],
-      "verdict": "verified",
-      "kind": "question"
     },
     {
       "id": "support-1123-058",
@@ -653,53 +517,6 @@
       "verdict": "verified"
     },
     {
-      "id": "support-1123-061",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "Does Blanc Beta change my regular Blanc?",
-      "evidenceGroups": [
-        "betaNotes"
-      ],
-      "verdict": "verified",
-      "kind": "question"
-    },
-    {
-      "id": "support-1123-062",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "No. Blanc Beta has its own name and its own data folder. Your regular Blanc, its data and settings are left untouched, and beta updates never touch it.",
-      "evidenceGroups": [
-        "betaNotes"
-      ],
-      "verdict": "verified"
-    },
-    {
-      "id": "support-1123-063",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "What isn’t in Blanc Beta yet?",
-      "evidenceGroups": [
-        "betaLedgers"
-      ],
-      "verdict": "verified",
-      "kind": "question"
-    },
-    {
-      "id": "support-1123-064",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "Protected video, such as Netflix or Spotify, doesn’t play yet. Sync hasn’t been checked against the live Sync service, so don’t rely on it yet. On Windows, some Blanc features still behave differently.",
-      "evidenceGroups": [
-        "betaLedgers"
-      ],
-      "verdict": "verified"
-    },
-    {
-      "id": "support-1123-065",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "Each release’s notes list what’s new and what’s still missing.",
-      "evidenceGroups": [
-        "betaLedgers"
-      ],
-      "verdict": "verified"
-    },
-    {
       "id": "support-1123-066",
       "source": "site/src/data/support-questions.json",
       "exactWording": "Blanc Beta release notes →",
@@ -710,23 +527,435 @@
       "kind": "label"
     },
     {
-      "id": "support-1123-067",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "How do I report a problem with Blanc Beta?",
+      "id": "support-1223-001",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "How can we help",
       "evidenceGroups": [
-        "betaNotes"
-      ],
-      "verdict": "verified",
-      "kind": "question"
-    },
-    {
-      "id": "support-1123-068",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "Use Report a bug or Email Support below. Say that you’re using Blanc Beta, and include its version from Settings → About.",
-      "evidenceGroups": [
-        "betaNotes"
+        "pageLabel"
       ],
       "verdict": "verified"
+    },
+    {
+      "id": "support-1223-002",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Popular answers",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-003",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Add extensions",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-004",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Blanc Player",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-005",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Search all answers",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-006",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Search Support",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-007",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Using Blanc 2? See how to add extensions.",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-008",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Using Blanc 2? Get help with Blanc Player.",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-009",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Get help with the Blanc 2 beta, Blanc 1, mobile apps and Blancmail. Find answers about extensions, pinned tabs and streaming, or contact support.",
+      "evidenceGroups": [
+        "blanc2",
+        "player",
+        "pageLabel"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-010",
+      "source": "site/src/data/support-products.json",
+      "exactWording": "Blanc 2 beta",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-011",
+      "source": "site/src/data/support-products.json",
+      "exactWording": "Blanc 1",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-012",
+      "source": "site/src/data/support-products.json",
+      "exactWording": "Mobile",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-013",
+      "source": "site/src/data/support-products.json",
+      "exactWording": "Android",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-014",
+      "source": "site/src/data/support-products.json",
+      "exactWording": "Using Blanc on iOS",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-015",
+      "source": "site/src/data/support-products.json",
+      "exactWording": "Blancmail",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "support-1223-016",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "What’s new in Blanc 2?",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-017",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Blanc 2 runs directly on Chromium. You can install Chrome Web Store extensions, switch between pinned tabs in the Island and use Blanc Blocker to block ads and known trackers by default.",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-018",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Try the feature previews →",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-019",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Which computers can run the beta?",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-020",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Get Blanc 1 for an Intel Mac →",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-021",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "How do I update the beta?",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-022",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Can I keep Blanc 1 while I try the beta?",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-023",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Yes. The Blanc 2 beta installs alongside Blanc 1 and keeps its own profile. To switch back, open Blanc 1.",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-024",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Download the Blanc 2 beta →",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-025",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "What should I know before switching?",
+      "evidenceGroups": [
+        "blanc2",
+        "player"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-026",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Sync hasn’t been checked against the live Sync service, so don’t rely on it yet. On Windows, some Blanc features still behave differently.",
+      "evidenceGroups": [
+        "blanc2",
+        "player"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-027",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "For protected video and music, use the separate Blanc Player app on supported Macs and Windows PCs. Protected playback isn’t available on Linux yet.",
+      "evidenceGroups": [
+        "blanc2",
+        "player"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-028",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "How do I report a problem with the beta?",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-029",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Include the version from Settings → About, your operating system and the steps that led to the problem. Use email for anything private.",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-030",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Contact us →",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-031",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "How do I install Chrome extensions?",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-032",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Click the puzzle piece in the Island and choose Discover. Search the Chrome Web Store for the extension you want. Use Installed to turn an extension off or change which sites it can read.",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-033",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Watch the Extensions demo →",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-034",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Where are my pinned tabs?",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-035",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Press ⌘L on Mac or Ctrl+L on Windows and Linux to open the Island. Pinned tabs outside a group appear as tiles below the address bar. Drag a tile to change its position.",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-036",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Try the Island →",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-037",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "How do I stream Netflix or Spotify?",
+      "evidenceGroups": [
+        "blanc2",
+        "player"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-038",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "On an Apple silicon Mac or a Windows x64 PC, download Blanc Player and sign in to each service there. The separate app handles streaming services that require protected playback. Blanc Player isn’t available on Linux or Intel Macs.",
+      "evidenceGroups": [
+        "blanc2",
+        "player"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-039",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Download Blanc Player →",
+      "evidenceGroups": [
+        "blanc2",
+        "player"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-040",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Can I use my Blanc 1 passkeys?",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-041",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "The beta keeps its own passkeys. On a Mac with Touch ID, you can create a new passkey in the beta. Keep Blanc 1 or another way to sign in handy.",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-042",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Can I sync with my phone?",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-043",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "We’re still testing Sync in Blanc 2. If you rely on pairing an iPhone or iPad, use Blanc 1 on your computer for now.",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-044",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Pair an iPhone or iPad with Blanc 1 →",
+      "evidenceGroups": [
+        "blanc2"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-045",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Where can I get Blanc for Android?",
+      "evidenceGroups": [
+        "android"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-046",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Download Blanc from Google Play on a device running Android 10 or later.",
+      "evidenceGroups": [
+        "android"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "support-1223-047",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Get Blanc for Android →",
+      "evidenceGroups": [
+        "android"
+      ],
+      "verdict": "qualified"
     }
   ],
   "retiredClaims": [
@@ -740,6 +969,289 @@
       "verdict": "verified",
       "retiredOn": "2026-12-11",
       "retiredBecause": "The owner turned off the public TestFlight link for Blanc for iPhone and iPad on 2026-12-11 (retired for now); the answer keeps only its App Store sentence."
+    },
+    {
+      "id": "support-1123-002",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Answers for Blanc on Mac, Windows and Linux, Blanc for iPhone and iPad, Blanc Beta and Blancmail: import bookmarks, pair your iPhone, set up 1Password, and get in touch.",
+      "evidenceGroups": [
+        "pageLabel",
+        "iosLedgers",
+        "betaLedgers"
+      ],
+      "verdict": "verified",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-003",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Answers for Blanc on your computer, iPhone and iPad, Blanc Beta and Blancmail.",
+      "evidenceGroups": [
+        "pageLabel",
+        "iosLedgers",
+        "betaLedgers"
+      ],
+      "verdict": "verified",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-004",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Try bookmarks, pairing or 1Password",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified",
+      "kind": "label",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-006",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Bring your bookmarks",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified",
+      "kind": "label",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-007",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Update Blanc",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified",
+      "kind": "label",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-008",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Pair your iPhone",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified",
+      "kind": "label",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-009",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Set up 1Password",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified",
+      "kind": "label",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-010",
+      "source": "site/src/pages/support.astro",
+      "exactWording": "Activate Patron",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified",
+      "kind": "label",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-015",
+      "source": "site/src/data/support-products.json",
+      "exactWording": "Blanc for desktop",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified",
+      "kind": "label",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-017",
+      "source": "site/src/data/support-products.json",
+      "exactWording": "Blanc Beta",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified",
+      "kind": "label",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-018",
+      "source": "site/src/data/support-products.json",
+      "exactWording": "Mail",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified",
+      "kind": "label",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-050",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "What is Blanc Beta?",
+      "evidenceGroups": [
+        "betaLedgers"
+      ],
+      "verdict": "verified",
+      "kind": "question",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-051",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Blanc Beta is Blanc built directly on Chromium, for Mac, Windows and Linux. It installs beside Blanc and never replaces it.",
+      "evidenceGroups": [
+        "betaLedgers"
+      ],
+      "verdict": "verified",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-052",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Download Blanc Beta →",
+      "evidenceGroups": [
+        "pageLabel"
+      ],
+      "verdict": "verified",
+      "kind": "label",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-053",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Which computers can run Blanc Beta?",
+      "evidenceGroups": [
+        "betaLedgers"
+      ],
+      "verdict": "verified",
+      "kind": "question",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-057",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "How does Blanc Beta update?",
+      "evidenceGroups": [
+        "betaNotes",
+        "betaLedgers"
+      ],
+      "verdict": "verified",
+      "kind": "question",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-061",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Does Blanc Beta change my regular Blanc?",
+      "evidenceGroups": [
+        "betaNotes"
+      ],
+      "verdict": "verified",
+      "kind": "question",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-062",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "No. Blanc Beta has its own name and its own data folder. Your regular Blanc, its data and settings are left untouched, and beta updates never touch it.",
+      "evidenceGroups": [
+        "betaNotes"
+      ],
+      "verdict": "verified",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-063",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "What isn’t in Blanc Beta yet?",
+      "evidenceGroups": [
+        "betaLedgers"
+      ],
+      "verdict": "verified",
+      "kind": "question",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-064",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Protected video, such as Netflix or Spotify, doesn’t play yet. Sync hasn’t been checked against the live Sync service, so don’t rely on it yet. On Windows, some Blanc features still behave differently.",
+      "evidenceGroups": [
+        "betaLedgers"
+      ],
+      "verdict": "verified",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-065",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Each release’s notes list what’s new and what’s still missing.",
+      "evidenceGroups": [
+        "betaLedgers"
+      ],
+      "verdict": "verified",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-067",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "How do I report a problem with Blanc Beta?",
+      "evidenceGroups": [
+        "betaNotes"
+      ],
+      "verdict": "verified",
+      "kind": "question",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
+    },
+    {
+      "id": "support-1123-068",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Use Report a bug or Email Support below. Say that you’re using Blanc Beta, and include its version from Settings → About.",
+      "evidenceGroups": [
+        "betaNotes"
+      ],
+      "verdict": "verified",
+      "retiredOn": "2026-12-23",
+      "retiredBecause": "Superseded by the Blanc 2 Support page and product-specific playback guidance."
     }
-  ]
+  ],
+  "blanc2Review": {
+    "date": "2026-12-23",
+    "scope": "The Support redesign leads with the Blanc 2 desktop beta. Blanc 1 desktop answers, the mobile apps and Blancmail have distinct labels. The original approval date applies only to the November copy.",
+    "betaReleases": [
+      "chromium-beta-2.0.0-beta.31",
+      "chromium-beta-windows-161.0.8219.970",
+      "chromium-beta-linux-161.0.8219.976"
+    ]
+  }
 }

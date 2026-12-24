@@ -74,12 +74,12 @@ test('every sentence in the tile is in the claims ledger, and nothing else is', 
   assert.match(section(), /href="\/dl\/beta-win"/);
 });
 
-test('it follows the Mac beta and is never one of the platform choices', () => {
-  const chooser = page.slice(page.indexOf('data-download-chooser'), page.indexOf('class="dl-version"'));
-  assert.doesNotMatch(chooser, /beta-win|Blanc Beta for Windows/);
-  const tiles = page.slice(page.indexOf('id="download-more"'));
-  assert.ok(tiles.indexOf('id="beta"') < tiles.indexOf('id="beta-windows"'));
-  assert.ok(tiles.indexOf('id="beta-windows"') < tiles.indexOf('id="beta-linux"'));
+test('Windows offers Blanc 2 first, then a separate legacy download', () => {
+  assert.match(section(), /Download Blanc 2 beta for Windows/);
+  assert.ok(page.indexOf('id="beta"') < page.indexOf('id="beta-windows"'));
+  assert.ok(page.indexOf('id="beta-windows"') < page.indexOf('id="beta-linux"'));
+  assert.ok(page.indexOf('href="/dl/beta-win"') < page.indexOf('id="legacy"'));
+  assert.ok(page.indexOf('id="legacy"') < page.indexOf('href="/dl/win"'));
 });
 
 test('the Mac beta tile no longer lists Windows (or Linux) as missing', () => {

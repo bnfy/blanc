@@ -1,0 +1,108 @@
+---
+import { installed, results, icon } from '../data/blanc-2-extensions.js';
+import BentoShield from './bento/BentoShield.astro';
+import { pins } from '../data/blanc-2-pins';
+
+const { id } = Astro.props;
+const sections = [
+  {
+    name: 'Island', heading: 'The Island.',
+    copy: 'Pin your favorite sites right below the address bar. Try switching tabs by picking a tile.',
+  },
+  {
+    name: 'Extensions', heading: 'Extensions.',
+    copy: 'Blanc 2 runs on Chromium. Add extensions from the Chrome Web Store and open them from the Island.',
+  },
+  {
+    name: 'Blocker', heading: 'Blanc Blocker.',
+    copy: 'Blanc blocks ads and known trackers from your first tab. It’s on by default.',
+  },
+];
+const groups = [
+  { title: 'Get around', links: [
+    ['island', 'Use the Island'], ['command-palette', 'Keyboard shortcuts & commands'], ['mouse-gestures', 'Mouse gestures'], ['glance', 'Preview a tab with Glance'],
+  ] },
+  { title: 'Manage tabs', links: [
+    ['tab-groups', 'Group your tabs'], ['vertical-tabs', 'Use vertical tabs'], ['quiet-tabs', 'Free up memory'], ['reopen-closed-tabs', 'Reopen closed tabs'],
+  ] },
+  { title: 'Set up Blanc', links: [
+    ['start-page', 'Customize the Start Page'], ['workspaces', 'Save a Space'], ['profiles', 'Separate profiles'], ['sync', 'Sync across devices'],
+  ] },
+  { title: 'Browse privately', links: [
+    ['ad-blocking', 'Manage ad blocking'], ['private-tabs', 'Open a private tab'], ['security', 'Check browser security'],
+  ] },
+];
+---
+<section class="feature-tour" aria-labelledby={id}>
+  <h1 id={id} class="bento-sr">Blanc 2 features</h1>
+  <fieldset class="tour-switch">
+    <legend class="bento-sr">Choose a feature to preview</legend>
+    {sections.map(({ name }, i) => (
+      <label>
+        <input type="radio" name="tour" value={name} checked={i === 0} aria-controls={'preview-' + name} />
+        {name}
+      </label>
+    ))}
+  </fieldset>
+  {sections.map(({ name, heading, copy }) => (
+    <div id={'preview-' + name} class="tour-copy">
+      <h2>{heading}</h2>
+      <p>{copy}</p>
+    </div>
+  ))}
+  <div class="tour-actions">
+    <a href="/download#beta" data-track="download_click" data-cta-position="features-beta">Try the Blanc 2 beta <img src="/blanc-2/arrow-down.svg" alt="" /></a>
+    <a href="#guides">All guides <span aria-hidden="true">↓</span></a>
+  </div>
+  <div class="tour-art">
+    <svg class="tour-loop" viewBox="0 0 640 420" aria-hidden="true" fill="currentColor">
+      <g transform="rotate(-7 320 210) translate(-38 -25) scale(1.12)">
+        <path d="M111 316C-57 235 221 59 444 38c107-10 150 25 125 98-38 113-240 229-398 224-98-3-123-72-42-148C218 128 410 52 518 79c119 29 22 176-81 237-54 32-134 63-191 65-23 1-25-6-6-10 159-33 318-169 299-238-17-63-224-19-349 72-98 72-88 126-14 127 155 3 361-138 374-227C564 12 298 80 148 195 90 240 72 280 111 316Z"/>
+        <path d="M79 303C20 275 91 169 227 106 118 169 52 249 79 303ZM340 369c87-31 156-78 202-132-14 32-103 110-202 132Z"/>
+      </g>
+    </svg>
+    <fieldset class="tour-island">
+      <legend class="bento-sr">Try the pinned tabs</legend>
+      {pins.map(([domain, name], i) => (
+        <label title={name} data-site={domain}>
+          <input type="radio" name="example-pin" aria-label={name} checked={i === 0} />
+          <img src={'/blanc-2/' + domain + '.png'} alt="" width="24" height="24" />
+          <span aria-hidden="true"><mark>{domain}</mark></span>
+        </label>
+      ))}
+      <div aria-hidden="true"><img src="/blanc-2/chevron-right.svg" alt="" />Recently closed <span>3</span></div>
+    </fieldset>
+    <fieldset class="tour-extensions">
+      <legend class="bento-sr">Preview extension lists</legend>
+      <div>
+        <b>Extensions</b>
+        <label><input type="radio" name="extensions" value="discover" />Discover</label>
+        <label><input type="radio" name="extensions" value="installed" checked />Installed</label>
+      </div>
+      {[{ view: 'discover', items: results }, { view: 'installed', items: installed }].map(({ view, items }) => (
+        <ul data-view={view}>
+          {items.slice(0, 3).map(([name, key]) => (
+            <li><Fragment set:html={icon(key)} />{name}</li>
+          ))}
+        </ul>
+      ))}
+    </fieldset>
+    <div class="tour-blocker"><BentoShield /></div>
+  </div>
+</section>
+<section id="guides" class="feature-guides" aria-labelledby="guides-title">
+  <div>
+    <h2 id="guides-title">Feature guides<span>.</span></h2>
+    <p>For Blanc 2, see The Island, Keyboard shortcuts & commands, Mouse gestures, Glance, and Reopen closed tabs. The other guides cover Blanc 1. <a href="/#faq">Read the Blanc 2 FAQ</a>.</p>
+    <div class="guide-groups">
+      {groups.map(({ title, links }) => (
+        <section>
+          <h3>{title}</h3>
+          {links.map(([id, text]) => (
+            <a href={'/features/' + id} data-track="feature_cta_click" data-feature={id} data-cta-position="features-guides">{text}<span aria-hidden="true">↗</span></a>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+</section>

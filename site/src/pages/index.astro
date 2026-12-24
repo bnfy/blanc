@@ -1,23 +1,19 @@
 ---
 import Consent from '../components/Consent.astro';
-import NewsletterForm from '../components/NewsletterForm.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
 import HorizonShield from '../components/HorizonShield.astro';
-import { social } from '../data/blanc-social.mjs';
+import { browserCard } from '../lib/social-card.mjs';
 import { SITE_ORIGIN } from '../lib/site-origin.mjs';
 import '../styles/blanc-2/story.css';
 import '../styles/blanc-2/extensions.css';
 import '../styles/blanc-2/features.css';
-import '../styles/blanc-2/footer.css';
 import '../styles/blanc-2/site.css';
+import HomeIsland from '../components/HomeIsland.astro';
 
-const pins = [
-  ['blanc.day', 'Blanc'], ['youtube.com', 'YouTube'], ['threads.net', 'Threads'], ['reddit.com', 'Reddit'],
-  ['nytimes.com', 'The New York Times'], ['notion.so', 'Notion'], ['netflix.com', 'Netflix'], ['github.com', 'GitHub'],
-];
 const title = 'Blanc 2 — Try the desktop browser beta';
 const description = 'Explore the new Island, Chrome extensions and built-in ad blocking in Blanc 2. Try the desktop beta for Mac, Windows and Linux, or discover Blancmail.';
-const image = SITE_ORIGIN + '/blanc-2/go-anywhere.png';
-const imageAlt = 'Blanc 2 — a skateboarder rides the Island.';
+const image = SITE_ORIGIN + browserCard.image;
+const imageAlt = browserCard.alt;
 const home = SITE_ORIGIN + '/';
 ---
 <!doctype html>
@@ -41,6 +37,8 @@ const home = SITE_ORIGIN + '/';
   <meta property="og:url" content={home} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={image} />
+  <meta property="og:image:secure_url" content={image} />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:alt" content={imageAlt} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -69,8 +67,11 @@ const home = SITE_ORIGIN + '/';
 <div id="home" class="intro">
 <header class="bar wrap">
   <a class="word" href="#home" aria-label="Blanc 2 home"><img src="/blanc-2/Blanc-2.svg" alt="Blanc 2"></a>
-  <nav class="links" aria-label="On this page"><a href="#island" data-track="feature_cta_click" data-feature="island" data-cta-position="home-island-header">The Island</a></nav>
-  <a class="mail-link" data-track="feature_cta_click" data-feature="blanc-mail" data-cta-position="home-mail-header" href="/mail"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3.5"/><path d="m3 6 8 6a1.7 1.7 0 0 0 2 0l8-6"/></svg>Blancmail</a>
+  <nav class="links" aria-label="Primary navigation">
+    <a href="/features" data-track="feature_cta_click" data-feature="features" data-cta-position="home-features-header">Features</a>
+    <a href="/support" data-track="feature_cta_click" data-feature="support" data-cta-position="home-support-header">Support</a>
+    <a class="mail-link" data-track="feature_cta_click" data-feature="blanc-mail" data-cta-position="home-mail-header" href="/mail"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3.5"/><path d="m3 6 8 6a1.7 1.7 0 0 0 2 0l8-6"/></svg>Blancmail</a>
+  </nav>
   <a class="button" href="#download" data-track="feature_cta_click" data-feature="desktop-beta" data-cta-position="home-beta-header">Try the beta <img src="/blanc-2/arrow-down.svg" alt=""></a>
 </header>
 <div class="hero wrap" id="main-content" tabindex="-1">
@@ -96,25 +97,15 @@ const home = SITE_ORIGIN + '/';
   <div class="stage">
     <div class="island-shell">
       <div class="slot"><button id="resting" class="hide" aria-label="Open the Island"></button></div>
-      <div class="panel" id="example" role="group" aria-label="Interactive preview of pinned tabs in the Island">
-        <div class="address"><output aria-live="polite" aria-label="Selected tab">blanc.day</output></div>
-        <div class="grid" role="group" aria-label="Example pinned tabs">
-          {pins.map(([domain, name], index) => (
-            <button type="button" class="pin" data-site={domain} aria-label={name} title={name} aria-pressed={index===0}>
-              <img alt="" src={`/blanc-2/${domain}.png`} loading="lazy" />
-            </button>
-          ))}
-        </div>
-        <div class="recent" aria-hidden="true"><img src="/blanc-2/chevron-right.svg" alt="">Recently closed <span>3</span></div>
-      </div>
+      <HomeIsland />
     </div>
-  </div>
-  <div class="controls">
-    <button id="island-toggle" type="button" aria-expanded="true" aria-controls="example"><img src="/blanc-2/chevron-right.svg" alt=""><span>Close Island</span></button>
   </div>
   <div class="explain">
     <h2 id="island-name">Keep it close.</h2>
-    <p>Pin the sites you come back to. They’re right under the address bar every time you open the Island. Try picking a tile.</p>
+    <p>Pin sites, group tabs by project and reopen recently closed pages, all from the Island. Try a tile or a tab.</p>
+    <div class="controls">
+      <button id="island-toggle" type="button" aria-expanded="true" aria-controls="example"><img src="/blanc-2/chevron-right.svg" alt=""><span>Close Island</span></button>
+    </div>
   </div>
 </section>
 <section class="ext-film" id="extensions" aria-label="Extensions dialog animation">
@@ -234,125 +225,39 @@ const home = SITE_ORIGIN + '/';
   <div class="answers">
     <button id="allAnswers" hidden type="button" aria-controls="faq-list">Expand all</button>
     <div id="faq-list">
-      <details open id="chromium-updates">
+      <details id="chromium-updates">
         <summary>How often will Blanc update Chromium?</summary>
-        <p>We’re targeting Chromium 161 for Blanc 2.0. After launch, we plan to follow every <a href="https://developer.chrome.com/blog/chrome-two-week-start">Chrome Stable milestone</a> on Mac, Windows and Linux, usually one every two weeks.</p>
-        <p>We measure our update targets from the first Chrome Stable release that includes the change. Early Stable previews don’t start the clock.</p>
+        <p>We’re targeting Chromium 161 for Blanc 2.0. After launch, we plan to follow each <a href="https://developer.chrome.com/blog/chrome-two-week-start">Chrome Stable milestone</a>, usually every two weeks. Our targets start with the first Stable release that includes a change, excluding Early Stable previews.</p>
         <dl class="update-targets" aria-label="Desktop update targets">
-          <div><dt>7 days</dt><dd>For each new milestone and any routine security patches in between.</dd></div>
-          <div><dt>72 hours</dt><dd>When Google reports that attackers are already exploiting a flaw. We aim to release the fix to everyone at once.</dd></div>
+          <div><dt>7 days</dt><dd>For new milestones and routine security patches.</dd></div>
+          <div><dt>72 hours</dt><dd>For fixes when Google reports that attackers are already exploiting a flaw.</dd></div>
         </dl>
-        <p>Trying the beta? Open your platform’s details on the <a href="/download#betas">download page</a> to see the full Chromium version.</p>
+        <p><a href="/download#betas">Check your beta’s Chromium version</a>.</p>
       </details>
       <details>
-        <summary>What’s different about full Chromium?</summary>
-        <p>Blanc 1 used Chromium through Electron. We rebuilt Blanc 2 directly on Chromium. You still have the Island, Spaces and Blanc Blocker, and now you can install extensions from the Chrome Web Store.</p>
+        <summary>Can I try Blanc 2 for free?</summary>
+        <p>Yes. The beta has its own profile and passkeys. You can <a href="/support#beta-data">keep using Blanc 1</a> while you try it.</p>
+        <p>All features, including Blanc Spaces, are free. <a href="/patron">Blanc Patron</a> supports development and doesn’t unlock any features.</p>
       </details>
       <details>
-        <summary>Can I try Blanc 2 and keep Blanc 1?</summary>
-        <p>Yes. The desktop beta installs alongside Blanc 1 and keeps its own profile. You can switch back by opening Blanc 1.</p>
-        <p>The Mac beta requires Apple silicon and macOS 13 or later. On an Intel Mac, <a href="#legacy-version">download legacy Blanc</a>.</p>
-      </details>
-      <details>
-        <summary>How do I add an extension?</summary>
-        <p>Click the puzzle piece in the Island and choose <strong>Discover</strong>. Search the Chrome Web Store for a tool you use, like a password manager or a page translator. Blanc doesn’t have a built-in translator.</p>
-        <p>Open <strong>Installed</strong> to choose which sites an extension can read or turn it off. <a href="#extensions">See the Extensions demo</a>.</p>
-      </details>
-      <details>
-        <summary>Where are my pinned tabs?</summary>
-        <p>Press <kbd>⌘L</kbd> on Mac or <kbd>Ctrl+L</kbd> on Windows and Linux. Pins outside a tab group appear as tiles right under the address bar. Drag them into the order you like.</p>
+        <summary>Can I use Chrome extensions?</summary>
+        <p>Yes. Click the puzzle piece in the Island and choose <strong>Discover</strong> to browse the Chrome Web Store. Under <strong>Installed</strong>, you can review site access or turn an extension off. <a href="#extensions">See the demo</a>.</p>
       </details>
       <details>
         <summary>Will my sites and streaming services work?</summary>
-        <p>Most sites that work in Chrome should work in Blanc 2. On Mac and Windows, <a href="/player">download Blanc Player</a> for protected video and music from services like Netflix and Spotify. It’s a separate app built with Electron. Sign in there once per service. The Linux beta doesn’t support protected playback yet.</p>
+        <p>Most sites that work in Chrome should work in Blanc 2. On Mac and Windows, <a href="/player">download Blanc Player</a> for Netflix and Spotify. This separate app requires an Apple silicon Mac or Windows x64. The Linux beta doesn’t support protected playback yet.</p>
       </details>
-      <details>
-        <summary>Can I use my Blanc 1 passkeys in the beta?</summary>
-        <p>Blanc Beta keeps its own passkeys. On a Mac with Touch ID, you can create a new passkey in the beta. Keep Blanc 1 or another way to sign in handy while you try it.</p>
-      </details>
-      <details>
-        <summary>Can I sync with my phone?</summary>
-        <p>In Blanc 1, open Settings → Sync to pair an iPhone or iPad. We’re still testing Sync in Blanc 2. Check the <a href="/download#betas">notes for your platform</a> before you switch.</p>
-      </details>
-      <details>
-        <summary>Who sees what I type in the Island?</summary>
-        <p>With search suggestions on, your search provider can receive part of your query before you press Enter. You can turn suggestions off during setup or in Settings.</p>
-        <p>Usage measurement is a separate choice. It sends counts of launches and feature use with a random ID. Those reports exclude your searches and the pages you visit. <a href="/trust">Read about privacy in Blanc</a>.</p>
-      </details>
-      <details>
-        <summary>Is Blanc still free?</summary>
-        <p>Yes. Every browser feature, including Blanc Spaces, is free. <a href="/patron">Blanc Patron</a> supports development and doesn’t unlock any feature.</p>
+      <details id="privacy-faq">
+        <summary>What data does Blanc 2 send?</summary>
+        <p>With <a href="/trust#connections">search suggestions</a> on, your provider can receive part of your search as you type, except in private tabs. Your provider still gets the search you submit.</p>
+        <p>“Help improve Blanc” lets Mac beta 32, Windows build 977 and Linux build 982 send one <a href="/privacy#usage-measurement">launch report</a> per session. It excludes searches, pages you visit and feature use.</p>
+        <p>Both settings start on. You can turn either off during setup or later in Settings.</p>
       </details>
     </div>
   </div>
 </section>
 </main>
-<footer class="end" id="site-footer" aria-label="Blanc website footer">
-  <div class="wrap">
-    <div class="end-bar">
-      <a class="word" href="#home" aria-label="Blanc 2, back to the top"><img src="/blanc-2/Blanc-2-light.svg" width="600" height="240" alt="Blanc 2" /></a>
-      <button type="button" id="end-toggle" hidden aria-expanded="true" aria-controls="end-menu">
-        <span>More from Blanc</span><i aria-hidden="true"></i>
-      </button>
-    </div>
-    <div id="end-menu"><div class="end-clip">
-      <div class="end-content">
-        <div class="end-news">
-          <h2>Stay in the<br>loop.<span class="end-flourish" aria-hidden="true">
-            <svg viewBox="0 0 148 74" fill="none">
-              <path pathLength="1" d="M4 59C22 66 55 58 69 37C90 5 56 0 53 29C50 58 94 62 119 30" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
-            </svg>
-            <img src="/blanc-2/Heart.svg" alt="">
-          </span></h2>
-          <p>Get Blanc updates and release notes in your inbox.</p>
-          <button class="end-subscribe" type="button" aria-controls="end-signup" aria-expanded="false" hidden>Subscribe <img src="/blanc-2/arrow-up-right.svg" alt=""></button>
-          <div id="end-signup" hidden>
-            <NewsletterForm />
-          </div>
-        </div>
-        <nav class="end-explore" aria-label="Explore Blanc">
-          <h2>Explore</h2>
-          <a id="features" href="/features">Feature guides</a>
-          <a href="/download" data-track="download_click" data-cta-position="home-close">All downloads</a>
-          <a href="/changelog">What’s new</a>
-          <a href="/roadmap">Feature roadmap</a>
-          <a href="/patron">Blanc Patron</a>
-          <a href="/arc-alternative">Switching from Arc</a>
-          <a id="compare" href="/compare">Compare browsers</a>
-          <a href="/mail">Blancmail</a>
-        </nav>
-        <nav class="end-resources" aria-label="Blanc resources">
-          <h2>Resources</h2>
-          <a href="#faq">FAQ</a>
-          <a href="/support">Support</a>
-          <a href="/features/security">Security guide</a>
-          <a href="/trust">Privacy &amp; security</a>
-          <a href="https://github.com/bnfy/blanc">Source code</a>
-          <!--email_off--><a href="mailto:support@blanc.day">Contact</a><!--/email_off-->
-        </nav>
-        <nav class="end-about" aria-label="About Blanc">
-          <h2><a href="/">Blanc</a></h2>
-          <a href="/about">About</a>
-          <a href="/media">Media</a>
-          <a href="/ambassadors">Ambassadors</a>
-        </nav>
-      </div>
-    </div></div>
-    <div class="end-base">
-      <small>© 2026 <a href="https://bnfy.me">Bananify</a></small>
-      <nav aria-label="Legal" class="end-legal">
-        <a href="/privacy">Privacy policy</a>
-        <a href="/terms">Terms</a>
-        <button id="note-measurement" type="button" data-consent-open aria-controls="consent">Privacy choices</button>
-      </nav>
-      <nav aria-label="Follow Blanc" class="end-social">{social.map(({name, href, path}) => (
-        <a href={href} aria-label={`Blanc on ${name}`} title={name}>
-          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d={path}/></svg>
-        </a>
-      ))}</nav>
-    </div>
-  </div>
-</footer>
+<Blanc2Footer home />
 <Consent />
 <script src="../scripts/site.js"></script>
 <script>
@@ -360,7 +265,6 @@ const home = SITE_ORIGIN + '/';
   import '../scripts/blanc-2/extensions.js';
   import '../scripts/blanc-2/blocker.js';
   import '../scripts/blanc-2/questions.js';
-  import '../scripts/blanc-2/footer.js';
 </script>
 </body>
 </html>

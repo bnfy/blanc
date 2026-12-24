@@ -31,6 +31,10 @@
   "page": "site/src/pages/download.astro#beta-linux",
   "claims": [
     {
+      "text": "Download Blanc 2 beta for Linux",
+      "kind": "label"
+    },
+    {
       "text": "Linux",
       "kind": "label"
     },

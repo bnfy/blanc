@@ -1,0 +1,74 @@
+---
+import NewsletterForm from './NewsletterForm.astro';
+import { social } from '../data/blanc-social.mjs';
+import '../styles/blanc-2/footer.css';
+
+const { home = false, measurementControls = true } = Astro.props;
+---
+<footer class="end" id="site-footer" aria-label="Blanc website footer">
+  <div class="wrap">
+    <div class="end-bar">
+      <a class="word" href={home ? "#home" : "/"} aria-label={home ? "Blanc 2, back to the top" : "Blanc 2 home"}><img src="/blanc-2/Blanc-2-light.svg" width="600" height="240" alt="Blanc 2" /></a>
+      <button type="button" id="end-toggle" hidden aria-expanded="true" aria-controls="end-menu">
+        <span>More from Blanc</span><i aria-hidden="true"></i>
+      </button>
+    </div>
+    <div id="end-menu"><div class="end-clip">
+      <div class="end-content">
+        <div class="end-news">
+          <h2>Stay in the<br>loop.<span class="end-flourish" aria-hidden="true">
+            <svg viewBox="0 0 148 74" fill="none">
+              <path pathLength="1" d="M4 59C22 66 55 58 69 37C90 5 56 0 53 29C50 58 94 62 119 30" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+            </svg>
+            <img src="/blanc-2/Heart.svg" alt="">
+          </span></h2>
+          <p>Get Blanc updates and release notes in your inbox.</p>
+          <button class="end-subscribe" type="button" aria-controls="end-signup" aria-expanded="false" hidden>Subscribe <img src="/blanc-2/arrow-up-right.svg" alt=""></button>
+          <div id="end-signup" hidden>
+            <NewsletterForm />
+          </div>
+        </div>
+        <nav class="end-explore" aria-label="Explore Blanc">
+          <h2>Explore</h2>
+          <a id="features" href="/features">Feature guides</a>
+          <a href="/download" data-track="download_click" data-cta-position={home ? "home-close" : "footer-download"}>All downloads</a>
+          <a href="/changelog">What’s new</a>
+          <a href="/roadmap">Feature roadmap</a>
+          <a href="/patron">Blanc Patron</a>
+          <a href="/arc-alternative">Switching from Arc</a>
+          <a id="compare" href="/compare">Compare browsers</a>
+          <a href="/mail">Blancmail</a>
+        </nav>
+        <nav class="end-resources" aria-label="Blanc resources">
+          <h2>Resources</h2>
+          <a href={home ? "#faq" : "/#faq"}>FAQ</a>
+          <a href="/support">Support</a>
+          <a href="/features/security">Security guide</a>
+          <a href="/trust">Privacy &amp; security</a>
+          <a href="https://github.com/bnfy/blanc">Source code</a>
+          <!--email_off--><a href="mailto:support@blanc.day">Contact</a><!--/email_off-->
+        </nav>
+        <nav class="end-about" aria-label="About Blanc">
+          <h2><a href="/">Blanc</a></h2>
+          <a href="/about">About</a>
+          <a href="/media">Media</a>
+          <a href="/ambassadors">Ambassadors</a>
+        </nav>
+      </div>
+    </div></div>
+    <div class="end-base">
+      <small>© 2026 <a href="https://bnfy.me">Bananify</a></small>
+      <nav aria-label="Legal" class="end-legal">
+        <a href="/privacy">Privacy policy</a>
+        <a href="/terms">Terms</a>
+        {measurementControls && <button id="note-measurement" type="button" data-consent-open aria-controls="consent">Privacy choices</button>}
+      </nav>
+      <nav aria-label="Follow Blanc" class="end-social">{social.map(({name, href, path}) => (
+        <a href={href} aria-label={`Blanc on ${name}`} title={name}>
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d={path}/></svg>
+        </a>
+      ))}</nav>
+    </div>
+  </div>
+</footer>
+<script src="../scripts/blanc-2/footer.js"></script>

@@ -100,7 +100,7 @@ test('the handoff sentences show only when the handoff is on', () => {
   assert.doesNotMatch(body.replace(/\{handoff && \([\s\S]*?\n    \)\}/, ''), /Blanc Beta offers to open/);
 });
 
-test('only the streaming FAQ links to the released Player, and release notes can name it', () => {
+test('only the homepage and Support streaming answers link to the released Player, and Compare and release notes can name it', () => {
   const others = siteFiles('site/src').filter((file) => !['site/src/pages/[player].astro', 'site/src/data/blanc-player.json', 'site/src/styles/player.css', 'site/src/pages/sitemap.xml.js'].includes(file));
   for (const file of others) {
     let text = read(file);
@@ -113,6 +113,30 @@ test('only the streaming FAQ links to the released Player, and release notes can
       assert.match(faq[1], /Mac and Windows.*Blanc Player.*Netflix and Spotify/);
       assert.match(faq[1], /Linux beta doesn’t support protected playback/);
       text = text.replace(link, '');
+    }
+    if (file === 'site/src/data/support-questions.json') {
+      const questions = JSON.parse(text);
+      const streaming = questions.find(q => q.id === 'beta-player');
+      assert.ok(data.release && streaming, 'the Support answer requires a published Player');
+      assert.deepEqual(streaming.links, [{ href: '/player', text: 'Download Blanc Player →' }]);
+      assert.match(streaming.a.join(' '), /Apple silicon Mac.*Windows x64.*Linux or Intel Macs/);
+      for (const q of questions) {
+        if (q !== streaming) assert.ok(!q.links?.some(link => link.href.startsWith('/player')));
+      }
+      text = JSON.stringify(questions.filter(q => q !== streaming && q.id !== 'beta-not-yet'));
+    }
+    if (file === 'site/src/data/compare.json') {
+      const comparison = JSON.parse(text);
+      const playback = comparison.rows.find(row => row.id === 'streaming').cells.blanc;
+      assert.ok(data.release, 'the comparison requires a published Player');
+      assert.match(playback.text, /separate Blanc Player app.*Apple silicon Macs.*Windows x64.*unavailable on Linux/);
+      playback.text = playback.text.replace('Blanc Player', '');
+      text = JSON.stringify(comparison);
+    }
+    if (file === 'site/src/pages/support.astro') {
+      // Both shortcuts open the same streaming answer, never a direct installer.
+      text = text.replace('{ href: "#beta-player", text: "Blanc Player" }', '')
+        .replace('<a href="#beta-player">Using Blanc 2? Get help with Blanc Player.</a>', '');
     }
     assert.doesNotMatch(text, /href=["'{`][^"'}`]*\/player\b/, `${file} links to /player`);
     // The changelog copies each beta's published release notes word for word,

@@ -21,20 +21,19 @@ const entities = { rsquo: '’', lsquo: '‘', amp: '&', ldquo: '“', rdquo: '�
 const normalize = (text) => text.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]*>/g, ' ')
   .replace(/&(rsquo|lsquo|amp|ldquo|rdquo);/g, (_, name) => entities[name]).replace(/↗/g, ' ')
   .replace(/\s+/g, ' ').replace(/\s+([.,?])/g, '$1').trim();
-// The Betas panel's briefs are separate pieces.
-const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'))
-  .replace(/<p class="dl-beta-brief">([\s\S]*?)<\/p>/g, (_, inner) => inner.replace(/<span>/g, '<p>').replace(/<\/span>/g, '</p>'));
-// The Betas panel's heading and sentence and its Mac, Windows and Linux rows are
-// recorded in the beta ledgers.
+const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
+// Release-specific text is checked in each platform's beta ledger. The
+// secondary version summary has a separate requirement per desktop OS.
 const withoutBeta = main
-  .replace(/<div class="dl-betas-head">[\s\S]*?<\/div>/, '')
-  .replace(/<article class="dl-beta-row[^"]*"[\s\S]*?<\/article>/g, '');
+  .replace(/<article class="dl-beta-row[^"]*"[\s\S]*?<\/article>/g, '')
+  .replace(/<details class="dl-facts">\s*<summary>([\s\S]*?)<\/summary>/, (_, inner) =>
+    '<p>' + inner.replace(/<span\b[^>]*>/g, '</p><p>').replace(/<\/span>/g, '') + '</p>');
 
 test('every piece of text on the page is recorded or a label (the beta tiles have their own ledgers)', () => {
   const recorded = new Set([...record.claims.map((claim) => claim.exactWording), ...record.labels]);
   const pieces = [
     ...[...withoutBeta.matchAll(/<(h1|h2|h3|p|li|summary|label|dt|dd|button)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => m[2]),
-    ...[...withoutBeta.matchAll(/<a\b[^>]*class="(?:dl-button|dl-alt|dl-tile-button|dl-tile-link|download-handheld-action)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1]),
+    ...[...withoutBeta.matchAll(/<a\b[^>]*class="(?:dl-button|dl-installer)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1]),
   ].map(normalize).filter(Boolean);
   for (const piece of pieces) {
     const sentences = recorded.has(piece) ? [piece] : piece.split(/(?<=[.?]) (?=[A-Z])/);
@@ -60,43 +59,45 @@ test('the system switch works without scripting and every download is a counted 
   assert.deepEqual(radios.map((m) => m[2]), ['mac', 'win', 'linux', 'iphone', 'android']);
   assert.deepEqual(radios.filter((m) => m[3]).map((m) => m[2]), ['mac'], 'Mac shows without scripting');
   for (const os of ['mac', 'win', 'linux', 'iphone', 'android']) {
-    assert.match(page, new RegExp(`<label for="dl-os-${os}">`));
+    assert.match(page, new RegExp(`<label for="dl-os-${os}"[^>]*>`));
     assert.match(page, new RegExp(`<div class="dl-panel" data-os="${os}"( id="\\w+")?>`));
   }
-  const css = read('site/src/styles/site.css');
-  for (const os of ['mac', 'win', 'linux', 'iphone', 'android']) assert.ok(css.includes(`#dl-os-${os}:checked ~ .dl-panels .dl-panel[data-os="${os}"]`), `${os} panel switches in CSS`);
+  const css = read('site/src/styles/blanc-2/download.css');
+  for (const [os, id] of [['mac', 'beta'], ['win', 'beta-windows'], ['linux', 'beta-linux']]) {
+    assert.ok(css.includes('#dl-os-' + os + ':checked ~ .dl-betas #' + id), os + ' selects its beta');
+    assert.ok(css.includes('#dl-os-' + os + ':checked ~ .dl-legacy .dl-panel[data-os="' + os + '"]'), os + ' selects its matching legacy download');
+  }
+  for (const os of ['iphone', 'android']) {
+    assert.ok(css.includes('#dl-os-' + os + ':checked ~ .dl-panels .dl-panel[data-os="' + os + '"]'));
+  }
   for (const target of ['mac-arm64', 'mac-x64', 'win', 'linux', 'beta', 'beta-win']) assert.match(page, new RegExp(`href="/dl/${target}"`));
   const mobile = [...main.matchAll(/<article class="dl-beta-row dl-beta-row--mobile" id="(beta-\w+)"[\s\S]*?<\/article>/g)];
   // No Android betas are planned once 1.0.0 is on Google Play (owner, December 9, 2026), and the
   // iPhone and iPad TestFlight row left when the owner turned its public link off (December 11, 2026).
   assert.deepEqual(mobile.map((m) => m[1]), [], 'the Betas panel has no phone rows');
   assert.match(page, /const androidStoreUrl = 'https:\/\/play\.google\.com\/store\/apps\/details\?id=me\.bnfy\.blanc';/);
-  assert.match(page, /<h1 id="download-title">Download Blanc<\/h1>/);
-  // The desktop version line doesn't apply to the iPhone and Android tabs (owner, December 10, 2026).
-  assert.ok(css.includes('.dl-chooser:has(#dl-os-iphone:checked, #dl-os-android:checked) ~ .dl-version { display: none; }'), 'the version line hides on the phone tabs');
+  assert.match(page, /<h1 id="download-title">Download <span>Blanc\s*<img src="\/blanc-2\/Paint-2\.svg"[^>]*alt="2"/);
+  assert.ok(css.includes(':is(#dl-os-iphone, #dl-os-android):checked ~ :is(.dl-betas, .dl-legacy, .dl-desktop)'), 'phones do not show either desktop edition');
   assert.doesNotMatch(main, /<h[12][^>]*>[^<]*\.<\/h[12]>/, 'no full stops after large headings');
 });
 
-test('the Mac panel switches between the download and Homebrew without scripting', () => {
-  const panel = page.slice(page.indexOf('<div class="dl-panel" data-os="mac">'), page.indexOf('<div class="dl-panel" data-os="win">'));
-  const radios = [...panel.matchAll(/<input class="dl-method-radio" type="radio" name="dl-mac-method" id="dl-mac-method-(\w+)" value="(\w+)"( checked)? \/>/g)];
-  assert.deepEqual(radios.map((m) => [m[1], m[2], Boolean(m[3])]), [['dmg', 'dmg', true], ['brew', 'brew', false]], 'Download shows without scripting');
-  const css = read('site/src/styles/site.css');
-  for (const method of ['dmg', 'brew']) {
-    assert.ok(css.includes(`#dl-mac-method-${method}:checked ~ .dl-method-panes .dl-method-pane[data-method="${method}"]`), `${method} pane switches in CSS`);
-    assert.match(panel, new RegExp(`<div class="dl-method-pane" data-method="${method}">`));
-  }
-  // site.js reveals the Intel link only as a direct child of [data-download-options].
-  const options = panel.match(/<div class="dl-actions dl-actions--mac" data-download-options>([\s\S]*?)\n {16}<\/div>/)?.[1] ?? '';
-  assert.match(options, /<a class="dl-button" id="dl-mac-arm64"[^>]*href="\/dl\/mac-arm64">Download for Mac<\/a>/);
-  assert.match(options, /<a class="dl-alt" id="dl-mac-x64"[^>]*href="\/dl\/mac-x64" hidden>Intel Mac<\/a>/);
+test('legacy offers direct Mac downloads and keeps Homebrew optional without scripting', () => {
+  const legacy = page.slice(page.indexOf('<details class="dl-legacy" id="legacy">'));
+  const panel = legacy.slice(0, legacy.indexOf('<div class="dl-panel" data-os="win">'));
+  const options = panel.match(/<div class="dl-actions" data-download-options>([\s\S]*?)<\/div>/)?.[1] ?? '';
+  assert.match(options, /id="dl-mac-arm64"[^>]*href="\/dl\/mac-arm64">Apple silicon<\/a>/);
+  assert.match(options, /id="dl-mac-x64"[^>]*href="\/dl\/mac-x64" hidden>Intel Mac<\/a>/);
+  assert.match(options, /type="checkbox" id="dl-homebrew" \/>/);
+  assert.match(options, /<label for="dl-homebrew">Homebrew<\/label>/);
+  assert.ok(read('site/src/styles/blanc-2/download.css').includes('.dl-brew-toggle:not(:checked) ~ .dl-brew { display: none; }'));
+  assert.doesNotMatch(legacy, /dl-method-tabs|dl-hint|Download didn’t start|<li>/);
   assert.match(panel, /<code><span class="terminal-prompt" aria-hidden="true">% <\/span>brew install --cask bnfy\/tap\/blanc<\/code>/);
   assert.match(panel, /<button type="button" class="terminal-copy" data-terminal-copy="brew install --cask bnfy\/tap\/blanc"[^>]* hidden>Copy<\/button>/);
   assert.equal((page.match(/data-terminal-status/g) || []).length, 1, 'one status line for the Copy button');
   assert.doesNotMatch(page, /dl-tile--brew/, 'Homebrew has no tile of its own any more');
 });
 
-test('the switcher preselects the visitor’s system and nothing else', async () => {
+test('the switcher respects explicit platform links before device detection', async () => {
   const { detectSystem, initDownloadSwitcher } = await import('../../site/src/scripts/download-switcher.js');
   assert.equal(detectSystem('Mozilla/5.0 (Windows NT 10.0; Win64; x64)'), 'win');
   assert.equal(detectSystem('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'), 'mac');
@@ -115,12 +116,16 @@ test('the switcher preselects the visitor’s system and nothing else', async ()
   const nav = await import('../../site/src/data/navigation.mjs');
   assert.ok(JSON.stringify(nav).includes('/download#iphone'), 'the navigation still links the iPhone tab');
   radios.forEach((r) => { r.checked = r.value === 'mac'; });
-  const panels = { iphone: { dataset: { os: 'iphone' } } };
-  const linked = { querySelector: (selector) => (selector.startsWith('.dl-panel') ? panels[selector.match(/id="(\w+)"/)[1]] ?? null : chooser.querySelector(selector)) };
+  const legacy = { open: false };
+  const linked = { querySelector: (selector) => selector === '#legacy' ? legacy : chooser.querySelector(selector) };
   const viaHash = { document: { querySelector: () => linked }, navigator: view.navigator, location: { hash: '#iphone' } };
   assert.equal(initDownloadSwitcher(viaHash), 'iphone');
   assert.equal(radios.find((r) => r.value === 'iphone').checked, true);
-  assert.equal(initDownloadSwitcher({ ...viaHash, location: { hash: '#"]x' } }), 'linux', 'an odd address falls back to the system');
+  for (const [hash, system] of [['#beta', 'mac'], ['#beta-windows', 'win'], ['#beta-linux', 'linux'], ['#dl-win', 'win'], ['#dl-linux', 'linux'], ['#android', 'android'], ['#"]x', 'linux'], ['#legacy', 'linux'], ['#dl-mac-x64', 'mac']]) {
+    assert.equal(initDownloadSwitcher({ ...viaHash, location: { hash } }), system, hash);
+    assert.equal(legacy.open, ['#legacy', '#dl-mac-x64'].includes(hash));
+  }
+  assert.equal(initDownloadSwitcher({ ...viaHash, navigator: { userAgent: 'iPhone' }, location: { hash: '#betas' } }), 'mac');
 });
 
 test('nothing on the page sends visitors to TestFlight while the iPhone and iPad beta is retired', () => {

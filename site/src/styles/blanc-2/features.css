@@ -270,16 +270,6 @@
     row-gap: 0.6em;
   }
 }
-.mail-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  min-height: 44px;
-}
-.mail-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
 /* The perforations reveal the gold above. Let the stamp shadows run into the FAQ. */
 .post {
   --bleed: clamp(56px, 9vw, 158px);
@@ -369,12 +359,6 @@
   mix-blend-mode: multiply;
 }
 @media (max-width: 760px) {
-  .bar {
-    gap: clamp(11px, 4vw, 22px);
-  }
-  .mail-link {
-    font-size: 15px;
-  }
   .post {
     --bleed: 100px;
   }
@@ -408,28 +392,5 @@
     left: -36%;
     top: 53%;
     width: 76%;
-  }
-}
-@media (max-width: 415px) {
-  .bar .word {
-    width: clamp(82px, 25vw, 102px);
-  }
-  .bar .button {
-    padding-inline: 13px;
-    gap: 6px;
-  }
-  .mail-link svg {
-    display: none;
-  }
-}
-@media (max-width: 345px) {
-  .bar {
-    gap: 9px;
-  }
-  .bar .button {
-    padding-inline: 11px;
-  }
-  .bar .button img {
-    display: none;
   }
 }

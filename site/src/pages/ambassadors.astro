@@ -1,102 +1,72 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import '../styles/ambassadors.css';
 
 const APPLICATION_ENDPOINT = 'https://blanc-newsletter.bnfy-441.workers.dev/ambassador-apply';
 
-const fits = [
-  ['browser and tech', 'You make unfamiliar products understandable without turning every review into a feature list.'],
-  ['productivity and work', 'You care about the everyday friction around tabs, focus, research, and keeping too much open.'],
-  ['privacy and user agency', 'You ask who technology serves, what it collects, and whether people remain in control.'],
-  ['design and open source', 'You notice interface decisions, independent software, or what becomes possible when the code is open.'],
-];
-
 const steps = [
-  ['01', 'Try the real browser', 'We send the current public build, a short factual brief, and a direct line to the people building Blanc.'],
-  ['02', 'Tell us what you actually think', 'Start with private feedback. If something is confusing or disappointing, that is useful—not a reason to soften the reaction.'],
-  ['03', 'Choose a native idea together', 'If the fit is real, we shape one collaboration for your audience: a reaction, workflow test, conversation, or launch-week post.'],
-  ['04', 'Prove the relationship before scaling it', 'We look at qualified follows, visits, downloads, and feedback. A longer ambassador pilot follows only when it works for both sides.'],
+  ['Try Blanc 2', 'If we’re a match, we’ll send you the latest public build, a short brief and a direct line to the team. Put Blanc to work on a real project.'],
+  ['Tell us privately', 'What felt easier? What got in your way? We want your honest feedback first. You don’t have to post anything during the trial.'],
+  ['Make it yours', 'If we both want to continue, we’ll plan one piece together. It could be a video, a review or a tour of your setup. You choose the angle.'],
 ];
 ---
 <BaseLayout
-  title="Blanc Ambassador Pilot — Try the browser, tell the truth"
-  description="The Blanc Ambassador Pilot is for thoughtful creators who want to try an independent open-source desktop browser and share an honest reaction."
+  title="Blanc Ambassadors — Your take on Blanc 2"
+  description="Join the Blanc ambassador pilot for creators. Try Blanc 2, give the team private feedback and decide together whether to make something for your audience."
   path="/ambassadors"
   page="ambassadors"
-  current="ambassadors"
-  ogTitle="Try Blanc. Tell people what you really think."
-  ogDescription="A small ambassador pilot for creators in tech, productivity, privacy, design, and open source."
-  ogImageAlt="The black Blanc Browser mark on a white background."
+  newsletterPrompt={false}
 >
+  <link slot="head" rel="preload" as="image" href="/blanc-2/creator-phone.webp" />
+  <Blanc2Header slot="header" page="ambassadors" />
+  <Blanc2Footer slot="footer" />
   <main id="main-content" class="ambassador-page">
-    <section class="ambassador-hero" aria-labelledby="ambassador-title">
-      <div class="ambassador-hero-copy">
+    <header class="ambassador-hero">
+      <div class="ambassador-copy">
         <p class="section-kicker">Blanc ambassador pilot</p>
-        <h1 id="ambassador-title">Help people see a different kind of browser.</h1>
-        <p class="ambassador-lead">Blanc is an independent, open-source desktop browser that replaces the permanent tab strip and toolbar with one floating Island. We are looking for thoughtful creators who can try it, question it, and explain what the difference feels like in their own voice.</p>
+        <h1>Your take<br />on Blanc<span aria-hidden="true"></span></h1>
+        <p class="ambassador-lead">Make videos, write a newsletter or host a podcast? Try Blanc 2 and tell us what you think. You decide what to share publicly.</p>
         <div class="ambassador-actions">
-          <a class="cta" href="#apply" data-track="ambassador_apply_click" data-cta-position="hero">Introduce yourself</a>
-          <a class="ambassador-text-link" href="/#features" data-track="ambassador_features_click" data-cta-position="hero">see what Blanc ships <span aria-hidden="true">→</span></a>
+          <a class="ambassador-button" href="#apply" data-track="ambassador_apply_click" data-cta-position="hero">Introduce yourself <img src="/blanc-2/arrow-down.svg" width="20" height="20" alt="" /></a>
+          <a href="/features" data-track="ambassador_features_click" data-cta-position="hero">Explore features <img src="/blanc-2/arrow-up-right.svg" width="20" height="20" alt="" /></a>
         </div>
-        <p class="ambassador-fineprint">Audience size is not the first filter. Relevance, curiosity, and trust with the people who follow you matter more.</p>
       </div>
-      <figure class="ambassador-creator-art">
-        <img
-          src="/ambassadors/creator-group-cutout.png"
-          alt="Illustrative portrait of three independent creators with a camera, laptop, and studio headphones."
-          width="1224"
-          height="1285"
-          decoding="async"
-          fetchpriority="high"
-        >
-      </figure>
-    </section>
-
-    <section class="ambassador-fit" aria-labelledby="ambassador-fit-title">
-      <div class="ambassador-section-heading">
-        <h2 id="ambassador-fit-title">The people we want to meet.</h2>
-        <p>You do not need to be a browser specialist. You do need a real point of view and an audience that cares about at least one of these conversations.</p>
+      <div class="ambassador-art" aria-hidden="true">
+        <img src="/blanc-2/creator-phone.webp" width="1254" height="1254" fetchpriority="high" alt="" />
+        <img class="ambassador-mark" src="/blanc-2/Paint-2.svg" width="1000" height="1000" alt="" />
+        <svg class="ambassador-flash" viewBox="0 0 120 120" fill="currentColor">
+          <path d="M81 67 C69 39 60 1 74 5 Q82 6 88 62 Q88 78 81 67Z" />
+          <path d="M59 83 Q-6 45 14 38 Q22 33 65 76 Q72 87 59 83Z" />
+          <path d="M60 106 Q-6 124 2 107 Q7 98 59 99 Q71 101 60 106Z" />
+        </svg>
       </div>
-      <div class="ambassador-fit-grid">
-        {fits.map(([title, description]) => (
-          <article>
-            <h3>{title}</h3>
-            <p>{description}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="ambassador-process" aria-labelledby="ambassador-process-title">
-      <div class="ambassador-section-heading">
-        <h2 id="ambassador-process-title">A trial first. A title later.</h2>
-        <p>Nobody becomes a Blanc ambassador because they agreed to copy a caption. The relationship has to earn its way there.</p>
-      </div>
-      <ol class="ambassador-steps">
-        {steps.map(([number, title, description]) => (
+    </header>
+    <section class="ambassador-pilot" aria-label="How the pilot works">
+      <ol>
+        {steps.map(([title, text], index) => (
           <li>
-            <span>{number}</span>
-            <div>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </div>
+            <span aria-hidden="true">{index + 1}
+              <svg viewBox="0 0 90 76" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+                <path pathLength="1" d="M62 6 C37 2 2 19 5 48 C8 84 82 72 85 35 C87 11 56 4 32 16" />
+              </svg>
+            </span>
+            <h2>{title}</h2>
+            <p>{text}</p>
           </li>
         ))}
       </ol>
     </section>
-
-    <section class="ambassador-promise" aria-labelledby="ambassador-promise-title">
-      <h2 id="ambassador-promise-title">Your opinion stays yours.</h2>
-      <div class="ambassador-promise-grid">
-        <p>No scripted praise. No posting obligation during the trial. No pretending a paid collaboration is organic.</p>
-        <p>If we agree on a paid pilot, the deliverable, compensation, reuse permission, and disclosure expectations are written down before anything goes live.</p>
-        <p>If Blanc is not right for you or your audience, say so. Clear criticism is more useful than a vague endorsement.</p>
-      </div>
-    </section>
-
     <section id="apply" class="ambassador-apply" aria-labelledby="ambassador-apply-title">
-      <div class="ambassador-apply-intro">
-        <h2 id="ambassador-apply-title">Show us what you make.</h2>
-        <p>One good link and a short introduction are enough. No media kit required.</p>
+      <div class="ambassador-intro">
+        <h2 id="ambassador-apply-title">Show us <br />what you <br />make<span aria-hidden="true"></span></h2>
+        <p>Do you cover browsers, tech, productivity, privacy, design or open source? We care more about your perspective and the trust you’ve built than your follower count.</p>
+        <p>One link and a short introduction are enough. No media kit required.</p>
+        <details>
+          <summary>How do paid collaborations work?</summary>
+          <p>We agree in writing on the work, pay, reuse rights and how you’ll disclose the partnership before publishing. We’ll look at visits, downloads, new followers and feedback together before deciding whether to continue.</p>
+        </details>
       </div>
 
       <form
@@ -117,19 +87,19 @@ const steps = [
             </label>
           </div>
           <label>
-            <span>Your best creator profile</span>
+            <span>Link to your profile (HTTPS)</span>
             <input name="profileUrl" type="url" required maxlength="500" pattern="https://.*" title="Use a full https:// link." inputmode="url" autocomplete="url" placeholder="https://youtube.com/@yourname">
           </label>
           <label>
             <span>What do you make, who is it for, and why Blanc?</span>
-            <textarea name="introduction" required minlength="20" maxlength="1200" rows="5" placeholder="A few honest sentences are plenty."></textarea>
+            <textarea name="introduction" required minlength="20" maxlength="1200" rows="5" placeholder="A few sentences, at least 20 characters."></textarea>
           </label>
           <label class="ambassador-hp" aria-hidden="true">
             <span>Leave this field blank</span>
             <input name="blancCheck" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other">
           </label>
-          <button class="cta" type="submit" data-track="ambassador_application_submit">Send application</button>
-          <p class="ambassador-form-note">We use this only to review and reply to your application. It does not subscribe you to marketing. <a href="/privacy">Privacy details</a>.</p>
+          <button class="ambassador-button" type="submit" data-track="ambassador_application_submit">Send application</button>
+          <p class="ambassador-form-note">We use your details to review and reply to your application. You won’t be added to a marketing list. <a href="/privacy">Privacy details</a>.</p>
         </fieldset>
         <p class="ambassador-form-status" role="status" aria-live="polite"></p>
       </form>
@@ -147,10 +117,9 @@ const steps = [
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      status.classList.remove('is-success');
+      if (fieldset.disabled) return;
       status.textContent = '';
-      button.disabled = true;
-      button.textContent = 'sending…';
+      button.textContent = 'Sending…';
 
       const trap = form.elements.namedItem('blancCheck');
       // Password managers and browser autofill occasionally populate hidden
@@ -159,6 +128,7 @@ const steps = [
       // the trap value for the Worker to reject.
       if (event.isTrusted && trap instanceof HTMLInputElement) trap.value = '';
       const data = new FormData(form);
+      fieldset.disabled = true;
       try {
         const response = await fetch(form.action, {
           method: 'POST',
@@ -178,7 +148,7 @@ const steps = [
           status.textContent = 'Thank you. We’ll review your work and reply if the pilot looks like a fit.';
           form.reset();
         } else if (response.status === 400) {
-          status.textContent = 'One of those details needs another look.';
+          status.textContent = 'Check your email and HTTPS link. Your introduction needs at least 20 characters.';
         } else if (response.status === 429) {
           status.textContent = 'Too many attempts just now. Please wait a minute and try again.';
         } else {
@@ -187,8 +157,8 @@ const steps = [
       } catch {
         status.textContent = 'We couldn’t send this just now. Please try again in a little while.';
       } finally {
-        button.disabled = false;
-        button.textContent = 'send application';
+        fieldset.disabled = false;
+        button.textContent = 'Send application';
       }
     });
   });

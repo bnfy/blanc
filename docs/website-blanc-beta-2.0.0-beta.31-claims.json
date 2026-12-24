@@ -50,22 +50,6 @@
   "page": "site/src/pages/download.astro#betas",
   "claims": [
     {
-      "text": "Preview",
-      "kind": "label"
-    },
-    {
-      "text": "Betas",
-      "kind": "label"
-    },
-    {
-      "text": "Blanc Beta is Blanc built directly on Chromium, for Mac, Windows and Linux.",
-      "evidence": "Mac: The release is built from the fork's Chromium 159 tree (release.json chromiumVersion 159.0.8154.33); the approved release notes say the same. Windows: The release is built from the fork's Chromium 158 tree (windows-release.json's candidate windows-x64-24363262869b62ec, tree 7721085b0); the approved release notes say the same. Linux: The release is built from the fork's Chromium 158 tree (linux-release.json sourceCommit a52e29005, candidates linux-x64-400b354c5624ec89 and linux-arm64-4834316238c1f96d); the approved release notes say the same. The sentence names the three desktop builds because the panel also lists the iPhone and iPad TestFlight beta and the Android signup, which are not built on Chromium or not released."
-    },
-    {
-      "text": "It installs beside Blanc and never replaces it.",
-      "evidence": "Mac: Own bundle id me.bnfy.blanc.beta and Blanc Beta data folder (release.json); profile-coexistence gate passed on the notarized app; the owner's webauthn checks confirmed the Electron app and its passkeys were untouched. Windows: Its own install folder (Blanc Beta), app id and Start menu entry; the runner's install check (44930438550) and the release's staging gate (44931963974) and verify-public (44932619481) record Electron Blanc's executable and uninstall entry unchanged through install. Linux: Its own package name (blanc-beta), install folder (/opt/bnfy/blanc-beta) and data folder (~/.config/blanc-beta); the release notes say the regular Blanc and its data are left untouched, and the update proof and verify-public legs (45103487653, 45108455963) install it from packages alone."
-    },
-    {
       "text": "Mac",
       "kind": "label"
     },
@@ -84,7 +68,7 @@
       "kind": "label"
     },
     {
-      "text": "Download Beta for Mac",
+      "text": "Download Blanc 2 beta for Mac",
       "evidence": "The only build is for Apple Silicon Macs (release.json arches [arm64]); the button names the platform beside the Apple logo (owner, 2026-11-15)."
     },
     {

@@ -29,7 +29,10 @@ export function indexPage(html, path) {
   const pattern = path === '/changelog' ? /<article\b[^>]*>[\s\S]*?<\/article>/gi : /<details\b[^>]*>[\s\S]*?<\/details>/gi;
   body = body.replace(pattern, block => {
     const id = attr(block.slice(0, block.indexOf('>') + 1), 'id');
-    const heading = block.match(/<(summary|h2)\b[^>]*>([\s\S]*?)<\/\1>/i)?.[2];
+    // A release disclosure also shows a preview. Only the version belongs in its search title.
+    const heading = path === '/changelog'
+      ? block.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)?.[1]
+      : block.match(/<(summary|h2)\b[^>]*>([\s\S]*?)<\/\1>/i)?.[2];
     if (!id || !heading) return block;
     documents.push({ url: `${path}#${id}`, title: plainText(heading), category, text: plainText(block) });
     return ' ';

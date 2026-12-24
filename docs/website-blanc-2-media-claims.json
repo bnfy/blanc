@@ -1,0 +1,178 @@
+{
+  "reviewed": "2026-12-24",
+  "scope": "Media kit for the three published desktop betas. The Start Page captures depict the Mac beta. Island artwork and launch posters are promotional illustrations. The legacy captures, original press materials and benchmark remain labeled separately.",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.31",
+      "sourceSha": "1768d68f1c5842fdbca098450a7546fefdbe6cbb",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.31-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.970",
+      "sourceSha": "5668c6516a7d281921be475a59c28251e29b134c",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.970-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.976",
+      "sourceSha": "02ddec76a364ff1825d15632b8969dc188ef1d96",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.976-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "studio": {
+      "evidence": [
+        "LICENSE",
+        "README.md"
+      ],
+      "references": [
+        "docs/website-revamp-claims-v1.27.json",
+        "site/src/data/support-questions.json",
+        "docs/security-assessment.md"
+      ],
+      "qualification": "Studio, funding and maintainer disclosures carry forward the owner’s About and Support statements. The license covers Blanc-owned code. Names, logos and third-party components retain separate terms. Maintainer review with AI assistance is not an independent audit."
+    },
+    "island": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/island-hover-open.js"
+      ],
+      "references": [
+        "site/public/blanc-2/Island.svg",
+        "site/public/press/blanc-2/blanc-2-island-open-dark.svg",
+        "site/public/press/blanc-2/blanc-2-island-open-light.svg",
+        "site/public/press/blanc-2/blanc-2-island-dark.svg",
+        "site/public/press/blanc-2/blanc-2-island-light.svg"
+      ],
+      "qualification": "Desktop beta. The floating Island groups address, search, tabs and page controls. The open Island compositions show sample pins, Recently closed, two expanded tab groups and the footer controls from the Mac beta. The unedited day and night PNGs are Mac first-launch captures from December 23, 2026, not screenshots of every build."
+    },
+    "extensions": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/extensions.js"
+      ],
+      "qualification": "Desktop beta only. The Island offers Chrome Web Store discovery and installation. Support varies by extension."
+    },
+    "blocking": {
+      "evidence": [
+        "chromium/patches/0002-canonical-layout.patch",
+        "chromium/blanc/services/blocker/blocking_policy.inc"
+      ],
+      "qualification": "Blocking is on by default and applies to known requests. Filters can miss ads or trackers."
+    },
+    "patron": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "references": [
+        "docs/website-v1.33-claims.json",
+        "site/src/pages/patron.astro",
+        "site/src/data/support-questions.json"
+      ],
+      "qualification": "Browser Patron is optional. The active status controls the support prompt, not tab groups or saved Spaces. Prices and earlier lifetime terms apply to browser Patron only, before applicable tax."
+    },
+    "releases": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "references": [
+        "site/src/data/blanc-beta.json",
+        "site/src/data/blanc-beta-windows.json",
+        "site/src/data/blanc-beta-linux.json"
+      ],
+      "qualification": "Desktop beta versions, dates and release URLs follow each published platform feed. The stable version and legacy benchmark are confined to the Blanc 1 archive."
+    },
+    "mac": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "qualification": "Mac artwork only. The default and alternate choices are verified separately against the Mac patch and exact release images."
+    }
+  },
+  "macIcons": {
+    "ink-dock.png": "Ink-light.png",
+    "blanc-2-dock.png": "Blanc2-light.png",
+    "blanc-2-cream-dock.png": "Blanc2Cream-light.png"
+  },
+  "captures": {
+    "blanc-2-start-day.png": "7d615e53dcdaa88b8a95994583f557642734a0014992d74c84615921c148b8c6",
+    "blanc-2-start-night.png": "07191c5338fe0c00c27c86373466c596c2c60b33718d6212e82681d197291ca6"
+  },
+  "retiredFrom": "site/src/pages/media.astro",
+  "retiredWording": [
+    "An optional Blanc Patron subscription supports development; every feature, including device-local Blanc Spaces, is free.",
+    "Optional Blanc Patron: US$30/year or $4/month, plus tax; supports development and unlocks nothing"
+  ],
+  "claims": [
+    {
+      "id": "media-2-1",
+      "source": "site/src/data/media-kit.mjs",
+      "exactWording": "Blanc 2 is a free Chromium browser for Mac, Windows and Linux. It keeps tabs, search and page controls in one floating bar called the Island.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "releases",
+        "patron",
+        "island"
+      ]
+    },
+    {
+      "id": "media-2-2",
+      "source": "site/src/data/media-kit.mjs",
+      "exactWording": "The desktop beta supports extensions from the Chrome Web Store. Blanc Blocker blocks known ads and trackers by default. Bananify, the independent studio behind Blanc, offers an optional subscription called Blanc Patron to help fund development.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "releases",
+        "extensions",
+        "blocking",
+        "studio",
+        "patron"
+      ]
+    },
+    {
+      "id": "media-2-3",
+      "source": "site/src/pages/media.astro",
+      "exactWording": "Blanc 2 is in public beta on Mac, Windows and Linux. Follow each version link for release notes.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "releases"
+      ]
+    },
+    {
+      "id": "media-2-4",
+      "source": "site/src/pages/media.astro",
+      "exactWording": "Blanc is free, including saved Blanc Spaces. Blanc Patron costs US$30 a year or US$4 a month, plus applicable tax. It supports development and unlocks nothing.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "patron"
+      ]
+    },
+    {
+      "id": "media-2-5",
+      "source": "site/src/pages/media.astro",
+      "exactWording": "Ink is the default Mac beta icon. Blanc 2 and Blanc 2 Cream are alternate icons.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "mac"
+      ]
+    },
+    {
+      "id": "media-2-6",
+      "source": "site/src/pages/media.astro",
+      "exactWording": "Blanc 2 desktop beta on Mac. Download the original full-resolution PNGs.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "mac",
+        "island"
+      ]
+    },
+    {
+      "id": "media-2-7",
+      "source": "site/src/pages/media.astro",
+      "exactWording": "Bananify · Publisher of Blanc Browser",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "studio"
+      ]
+    }
+  ]
+}

@@ -6,14 +6,14 @@ test('site search ranks titles, requires all words, handles accents, aliases and
   const docs = prepareIndex([
     { title: 'Glance', text: 'View two tabs side by side.', url: '/features/glance', category: 'Features' },
     { title: 'Older update', text: 'Glance was added.', url: '/changelog#v1', category: 'Release notes' },
-    { title: '1Password', text: 'Fill passwords with your installed app.', url: '/features/1password', category: 'Features' },
+    { title: '1Password', text: 'Fill passwords with your installed app.', url: '/support#1password', category: 'Features' },
     { title: 'Blanc Spaces', text: 'Separate your projects.', url: '/features/workspaces', category: 'Features' },
   ]);
   assert.equal(search(docs, 'glance')[0].url, '/features/glance');
   assert.equal(search(docs, 'glanc')[0].url, '/features/glance');
   assert.equal(search(docs, 'glánce')[0].url, '/features/glance');
   assert.equal(search(docs, 'workspaces')[0].url, '/features/workspaces');
-  assert.equal(search(docs, 'passwords')[0].url, '/features/1password');
+  assert.equal(search(docs, 'passwords')[0].url, '/support#1password');
   assert.equal(search(docs, 'glance impossible').length, 0);
   assert.equal(search(docs, '  ').length, 0);
   assert.equal(search(docs, 'glance', 1).length, 1);
@@ -29,6 +29,15 @@ test('search index includes rendered public content and deep links, excluding sc
   assert.equal(docs[0].text.includes('tracking'), false);
   assert.equal(docs[0].text.includes('Secret'), false);
   assert.deepEqual(indexPage('<meta name="robots" content="noindex,follow">' + html, '/upcoming'), []);
+});
+
+test('release search titles contain only the version while the preview remains searchable', async () => {
+  const { indexPage } = await import('../../site/scripts/search-index.mjs');
+  const html = '<main><article id="v1"><details><summary><h2>Blanc 1</h2><span>Glance</span></summary><p>View tabs together.</p></details></article></main>';
+  const [, release] = indexPage(html, '/changelog');
+  assert.equal(release.url, '/changelog#v1');
+  assert.equal(release.title, 'Blanc 1');
+  assert.match(release.text, /Glance/);
 });
 
 test('development indexing reads only local canonical pages and shares production extraction', async () => {

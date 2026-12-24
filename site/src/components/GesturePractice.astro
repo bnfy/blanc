@@ -1,0 +1,135 @@
+---
+const defaults = [
+  ['L', 'Left', 'Back', '←'],
+  ['R', 'Right', 'Forward', '→'],
+  ['U', 'Up', 'New tab', '↑'],
+  ['D', 'Down', 'Close tab', '↓'],
+];
+---
+<section class="stroke-demo" aria-labelledby="gesture-start-title">
+  <div class="guide-split">
+    <div>
+      <slot />
+      <div class="stroke-choices" role="group" aria-label="Default gestures">
+        {defaults.map(([key, direction, action, symbol]) => (
+          <button type="button" data-stroke={key} data-direction={direction} disabled>
+            <span aria-hidden="true">{symbol}</span><span class="sr-only">{direction} — </span><strong>{action}</strong>
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="stroke-pad" role="group" aria-label="Gesture practice" aria-describedby="practice-hint">
+      <svg viewBox="0 0 600 320" aria-hidden="true">
+        <g class="stroke-sample">
+          <g class="stroke-track" transform="translate(443 160)">
+            <path d="M0 0h-286" pathLength="1"/>
+            <circle r="8"/>
+            <g class="stroke-pointer" style="--travel-x:-286px;--travel-y:0px">
+              <path d="M0 0 5 63 21 46 34 75 49 68 35 40 59 39Z"/>
+            </g>
+          </g>
+        </g>
+        <polyline class="stroke-trail" />
+      </svg>
+      <output aria-live="polite">Left · Back</output>
+    </div>
+  </div>
+</section>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('.stroke-demo')!;
+  const pad = demo.querySelector<HTMLElement>('.stroke-pad')!;
+  const output = pad.querySelector('output')!;
+  const buttons = [...demo.querySelectorAll<HTMLButtonElement>('button[data-stroke]')];
+  const track = pad.querySelector<SVGGElement>('.stroke-track')!;
+  const pointer = track.querySelector<SVGGElement>('.stroke-pointer')!;
+  const trail = pad.querySelector<SVGPolylineElement>('.stroke-trail')!;
+  const moves: Record<string, [number, number]> = { L: [-286, 0], R: [286, 0], U: [0, -180], D: [0, 180] };
+  const arrows: Record<string, string> = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D' };
+
+  function preview(key: string, animate = true) {
+    const [dx, dy] = moves[key];
+    const item = buttons.find(button => button.dataset.stroke === key)!;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button === item)));
+    output.textContent = item.dataset.direction + ' · ' + item.querySelector('strong')!.textContent;
+    track.setAttribute('transform', 'translate(' + (300 - dx / 2) + ' ' + (dy ? 137 - dy / 2 : 160) + ')');
+    track.querySelector('path')!.setAttribute('d', 'M0 0l' + dx + ' ' + dy);
+    pointer.style.setProperty('--travel-x', dx + 'px');
+    pointer.style.setProperty('--travel-y', dy + 'px');
+    pad.classList.remove('drawing');
+    if (animate) {
+      pad.classList.add('playing');
+      track.getAnimations({ subtree: true }).forEach(animation => {
+        animation.currentTime = 0;
+        animation.play();
+      });
+    }
+  }
+
+  // The practice surface uses an ordinary primary drag, so Blanc's native
+  // right-drag or Alt/Option gesture never needs to be intercepted here.
+  let drag: { id: number; x: number; y: number; pattern: string } | undefined;
+  function trace(event: PointerEvent) {
+    const svg = trail.ownerSVGElement!;
+    const box = svg.getBoundingClientRect();
+    const point = svg.createSVGPoint();
+    point.x = (event.clientX - box.left) * 600 / box.width;
+    point.y = (event.clientY - box.top) * 320 / box.height;
+    trail.points.appendItem(point);
+  }
+  pad.onpointerdown = event => {
+    if (drag || event.button !== 0 || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
+    pad.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, pattern: '' };
+    pad.classList.remove('playing');
+    pad.classList.add('drawing');
+    trail.points.clear();
+    trace(event);
+    output.textContent = '';
+    buttons.forEach(button => button.setAttribute('aria-pressed', 'false'));
+  };
+  pad.onpointermove = event => {
+    if (!drag || event.pointerId !== drag.id || drag.pattern.length > 3) return;
+    trace(event);
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    // Match the desktop controller's 24 px step and dominant axis rule.
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    const next = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U');
+    if (!drag.pattern.endsWith(next)) drag.pattern += next;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  };
+  pad.onpointerup = event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const { pattern } = drag;
+    drag = undefined;
+    if (pattern.length === 1) preview(pattern, false);
+    else if (!pattern) output.textContent = 'Drag a little farther';
+    else if (pattern.length > 3) output.textContent = 'Use up to three directions';
+    else output.textContent = 'No default action · Try one direction';
+  };
+  pad.onlostpointercapture = pad.onpointercancel = event => {
+    if (event.pointerId !== drag?.id) return;
+    drag = undefined;
+    preview('L', false);
+  };
+  pad.onkeydown = event => {
+    if (drag || !arrows[event.key] || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
+    event.preventDefault();
+    preview(arrows[event.key]);
+  };
+  for (const button of buttons) {
+    button.disabled = false;
+    button.onclick = () => { if (!drag) preview(button.dataset.stroke!); };
+  }
+  pad.tabIndex = 0;
+  pad.setAttribute('aria-keyshortcuts', Object.keys(arrows).join(' '));
+  demo.querySelector('#practice-hint')!.removeAttribute('hidden');
+  preview('L', false);
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    if (!drag && !pad.classList.contains('drawing') && !pad.classList.contains('playing')) preview('L');
+  }, { threshold: .5 });
+  observer.observe(pad);
+</script>

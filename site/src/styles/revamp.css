@@ -49,12 +49,9 @@ main .section-kicker {
   text-transform: uppercase;
 }
 :is(
-    .about-page,
-    .ambassador-page,
     .download-page,
     .faq-page,
     .works-page,
-    .media-page,
     .legal-page,
     .changelog-page
   )

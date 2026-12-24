@@ -8,11 +8,17 @@ const ROOT = path.resolve(__dirname, '../..');
 const read = name => fs.readFileSync(path.join(ROOT,name),'utf8');
 const topics = JSON.parse(read('site/src/data/guide-topics.json'));
 const routes = JSON.parse(read('site/src/data/legacy-routes.json'));
-test('all sixteen feature pages remain alongside the Support and Trust guides', () => {
+const retained = topics.filter(topic => !topic.supportOnly);
+test('each guide has a feature page or a direct redirect to its support topic', () => {
  assert.equal(topics.length,16);
  assert.equal(new Set(topics.map(topic=>topic.id)).size,16);
  for(const topic of topics){
   assert.ok(read(`site/src/components/guides/${topic.id}.astro`).length>1000);
+  if (topic.supportOnly) {
+   assert.equal(routes[`/features/${topic.id}`], `/${topic.page}#${topic.id}`);
+   assert.equal(fs.existsSync(path.join(ROOT, `site/src/pages/features/${topic.id}.astro`)), false);
+   continue;
+  }
   assert.equal(routes[`/features/${topic.id}`],undefined);
   assert.ok(read(`site/src/pages/features/${topic.id}.astro`).includes(`path="/features/${topic.id}"`));
   assert.ok(read(`site/src/pages/${topic.page}.astro`).includes(`<GuideTopics page="${topic.page}"`));
@@ -24,8 +30,9 @@ test('all sixteen feature pages remain alongside the Support and Trust guides', 
 });
 test('retained feature pages preserve their search metadata, prose and anchors from the pre-revamp site', () => {
  const revision = '358cc02df00f10d184b84dbfdae6f6bfdfa6a790';
- const files = ['site/src/pages/features.astro', ...topics.map(topic => `site/src/pages/features/${topic.id}.astro`)];
+ const files = ['site/src/pages/features.astro', ...retained.map(topic => `site/src/pages/features/${topic.id}.astro`)];
  const prose = source => [...source.matchAll(/<(?:h[1-6]|p|figcaption)\b[^>]*>([\s\S]*?)<\/(?:h[1-6]|p|figcaption)>/g)].map(match => match[1].replace(/<[^>]*(?:>|$)/g, '').replace(/\s+/g, ' ').trim());
+ const guides = ['island', 'shortcuts', 'mouse-gestures', 'glance', 'reopen-closed-tabs'].map(name => JSON.parse(read('docs/website-blanc-2-' + name + '-claims.json')));
  for (const file of files) {
   const before = execFileSync('git', ['show', `${revision}:${file}`], {cwd: ROOT, encoding: 'utf8'});
   const approved = JSON.parse(read('docs/website-revamp-claims-v1.27.json')).retainedFeaturePages.reviewedCopyUpdates.filter(update => update.source === file);
@@ -41,12 +48,13 @@ test('retained feature pages preserve their search metadata, prose and anchors f
    .replaceAll('https://blancbrowser.com', 'https://blanc.day')
    .replaceAll('support@blancbrowser.com', 'support@blanc.day');
   const after = read(file);
+  const guide = guides.find(review => file === review.retiredFrom);
   for (const property of ['title', 'description', 'path']) {
    // Search metadata changes only through a recorded, reviewed copy update.
-   const value = reviewedBefore.match(new RegExp(`\\b${property}=(\\{?"[^"]+"\\}?)`))[0];
+   const value = guide && property !== 'path' ? property + '="' + guide.metadata[property] + '"' : reviewedBefore.match(new RegExp(`\\b${property}=(\\{?"[^"]+"\\}?)`))[0];
    assert.ok(after.includes(value), `${file}: changed ${property}`);
   }
-  assert.deepEqual(prose(after), prose(reviewedBefore), `${file}: lost existing content outside reviewed copy corrections`);
+  assert.deepEqual(prose(after), guide ? guide.claims.filter(claim => claim.source === file && claim.id !== 'description' && !claim.id.startsWith('key-')).map(claim => claim.exactWording) : prose(reviewedBefore), `${file}: lost existing content outside reviewed copy corrections`);
   for (const [, id] of before.matchAll(/\bid="([^"]+)"/g)) assert.ok(after.includes(`id="${id}"`), `${file}: lost #${id}`);
   assert.match(after, /<main id="main-content"/);
  }

@@ -21,7 +21,6 @@ const ELEMENT = /<([a-z][a-z0-9]*)\b[^>]*\bclass="[^"]*(?<![\w-])(?:section-kick
 const ALLOWED = [
   'components/ReleaseEvidence.astro → public v1.52.0 · November 21, 2026',
   'pages/404.astro → 404',
-  'pages/about.astro → about blanc',
   'pages/ambassadors.astro → Blanc ambassador pilot',
   'pages/features.astro → Patron',
   'pages/features/security.astro → public v1.27.0 · October 3, 2026',
@@ -40,9 +39,6 @@ const ALLOWED = [
   'pages/mail/reserve.astro → Blancmail · Your address',
   'pages/mail/reserve/release.astro → Blancmail · Reservation',
   'pages/mail/terms.astro → Blancmail · Terms',
-  'pages/roadmap.astro → Feature Roadmap',
-  'pages/support.astro → Blanc Support',
-  'pages/trust.astro → Privacy & security',
   // Each What's New highlight names its release: this one's, or an earlier one's.
   'components/WhatsNewHighlight.astro → {current ? \'What’s new\' : \'Recently\'} · Blanc {release}{shortDate && ` · ${shortDate}`}',
 ];

@@ -1,23 +1,20 @@
 {
-  "checked": "2026-11-02",
-  "checkedBlanc": "2026-12-07",
-  "checkedAgainst": "v1.56.0",
+  "checked": "2026-12-23",
+  "checkedAgainst": {
+    "mac": "chromium-beta-2.0.0-beta.31",
+    "windows": "chromium-beta-windows-161.0.8219.970",
+    "linux": "chromium-beta-linux-161.0.8219.976"
+  },
+  "chromium": 161,
   "notStated": "Not stated.",
   "columns": [
     {
       "id": "blanc",
-      "name": "Blanc"
+      "name": "Blanc 2"
     },
     {
       "id": "crest",
       "name": "Crest"
-    },
-    {
-      "id": "arc",
-      "name": "Arc",
-      "note": "Ends Dec 22, 2026",
-      "endsOn": "2026-12-22",
-      "endedNote": "Arc ended on December 22, 2026, so it is no longer in this chart."
     },
     {
       "id": "helium",
@@ -30,27 +27,19 @@
   ],
   "groups": [
     {
-      "id": "basics",
-      "label": "The basics",
-      "rows": [
-        "platforms",
-        "cost",
-        "open-source",
-        "status"
-      ]
-    },
-    {
       "id": "built-in",
-      "label": "What’s built in",
+      "label": "Everyday browsing",
       "rows": [
-        "blocking",
+        "engine",
         "extensions",
+        "blocking",
+        "streaming",
         "ai"
       ]
     },
     {
       "id": "tabs",
-      "label": "Organizing your tabs",
+      "label": "Managing tabs",
       "rows": [
         "spaces",
         "side-tabs",
@@ -59,42 +48,271 @@
     },
     {
       "id": "devices",
-      "label": "Across your devices",
+      "label": "Devices and sync",
       "rows": [
+        "platforms",
         "sync"
+      ]
+    },
+    {
+      "id": "basics",
+      "label": "Availability and cost",
+      "rows": [
+        "status",
+        "cost",
+        "open-source"
       ]
     }
   ],
   "rows": [
     {
-      "id": "platforms",
-      "label": "Where it runs",
+      "id": "engine",
+      "label": "Browser engine",
       "cells": {
         "blanc": {
-          "text": "macOS, Windows, Linux. iPhone and iPad on the App Store.",
+          "text": "Chromium 161 on Mac, Windows and Linux.",
           "sources": []
         },
         "crest": {
-          "text": "Mac (Apple silicon), iPhone, iPad. No Windows or Linux.",
+          "text": "Chromium by default. Switch to WebKit for individual sites.",
+          "sources": [
+            "crest-engines"
+          ]
+        },
+        "helium": {
+          "text": "Chromium.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Chromium.",
+          "sources": [
+            "brave-home"
+          ]
+        }
+      }
+    },
+    {
+      "id": "extensions",
+      "label": "Extensions",
+      "cells": {
+        "blanc": {
+          "text": "Install Chrome Web Store extensions from the Island and manage their site access.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Chrome Web Store extensions work on Chromium pages only.",
+          "sources": [
+            "crest-extensions"
+          ]
+        },
+        "helium": {
+          "text": "Supports Chromium extensions and can import them from another Chromium browser.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Supports Chrome Web Store extensions.",
+          "sources": [
+            "brave-features"
+          ]
+        }
+      }
+    },
+    {
+      "id": "blocking",
+      "label": "Ad blocking",
+      "cells": {
+        "blanc": {
+          "text": "Blanc Blocker filters ads and known trackers by default.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Choose Off, Balanced or Strict in either engine.",
+          "sources": [
+            "crest-home",
+            "crest-engines"
+          ]
+        },
+        "helium": {
+          "text": "Blocks ads, trackers and cookie banners by default.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Shields blocks ads and trackers by default.",
+          "sources": [
+            "brave-home",
+            "brave-features"
+          ]
+        }
+      }
+    },
+    {
+      "id": "streaming",
+      "label": "Protected streaming",
+      "cells": {
+        "blanc": {
+          "text": "Use the separate Blanc Player app on Apple silicon Macs and Windows x64 PCs. Protected playback is unavailable on Linux.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Protected video normally opens in WebKit.",
+          "sources": [
+            "crest-engines"
+          ]
+        },
+        "helium": {
+          "text": "Offers to install Widevine the first time a site needs it.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Enable Widevine when prompted or in Settings.",
+          "sources": [
+            "brave-media"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ai",
+      "label": "AI tools",
+      "cells": {
+        "blanc": {
+          "text": "None, by choice.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Give coding agents access to selected Spaces.",
+          "sources": [
+            "crest-home"
+          ]
+        },
+        "helium": {
+          "text": "Not stated.",
+          "sources": []
+        },
+        "brave": {
+          "text": "Leo is built in. Leo Premium is optional.",
+          "sources": [
+            "brave-premium"
+          ]
+        }
+      }
+    },
+    {
+      "id": "spaces",
+      "label": "Tab organization",
+      "cells": {
+        "blanc": {
+          "text": "Save sets of tabs in Spaces. Ungrouped pins appear as tiles in the Island.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Spaces separate sign-ins. Sub-Spaces can share them.",
+          "sources": [
+            "crest-home",
+            "crest-github"
+          ]
+        },
+        "helium": {
+          "text": "Organize tabs in groups.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Use Containers to keep sign-ins separate across tabs.",
+          "sources": [
+            "brave-containers"
+          ]
+        }
+      }
+    },
+    {
+      "id": "side-tabs",
+      "label": "Vertical tabs",
+      "cells": {
+        "blanc": {
+          "text": "Show tabs in a vertical rail beside the page.",
+          "sources": []
+        },
+        "crest": {
+          "text": "The sidebar holds pins, saved tabs and folders.",
           "sources": [
             "crest-github"
           ]
         },
-        "arc": {
-          "text": "macOS and Windows until Dec 22, 2026. Arc Search on iOS and Android.",
+        "helium": {
+          "text": "Vertical tabs are available.",
           "sources": [
-            "arc-home"
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Vertical tabs are available.",
+          "sources": [
+            "brave-features"
+          ]
+        }
+      }
+    },
+    {
+      "id": "split",
+      "label": "Split view",
+      "cells": {
+        "blanc": {
+          "text": "Open two tabs side by side or preview a link in a floating Glance card.",
+          "sources": []
+        },
+        "crest": {
+          "text": "View two to four pages together or preview a link with Peek.",
+          "sources": [
+            "crest-home"
           ]
         },
         "helium": {
-          "text": "macOS, Windows, Linux, all beta. No mobile yet.",
+          "text": "View tabs side by side.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "View tabs side by side. Drag to split is optional from version 1.99.",
+          "sources": [
+            "brave-split"
+          ]
+        }
+      }
+    },
+    {
+      "id": "platforms",
+      "label": "Desktop support",
+      "cells": {
+        "blanc": {
+          "text": "Apple silicon Macs on macOS 13+, Windows x64 and Debian, Ubuntu or Fedora on x64 or arm64.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Apple silicon and Intel Macs on macOS 15 or later.",
+          "sources": [
+            "crest-home"
+          ]
+        },
+        "helium": {
+          "text": "macOS, Windows and Linux.",
           "sources": [
             "helium-home",
             "helium-download"
           ]
         },
         "brave": {
-          "text": "macOS, Windows, Linux, iOS, Android.",
+          "text": "macOS, Windows and Linux.",
           "sources": [
             "brave-download"
           ]
@@ -102,35 +320,87 @@
       }
     },
     {
-      "id": "cost",
-      "label": "Cost and account",
+      "id": "sync",
+      "label": "Device sync",
       "cells": {
         "blanc": {
-          "text": "Free. No account. Patron is optional and unlocks nothing.",
+          "text": "Still being tested with the live service. Use Blanc 1 for iPhone or iPad pairing for now.",
           "sources": []
         },
         "crest": {
-          "text": "Free. No account system.",
+          "text": "Optional iCloud sync for Spaces, tabs and folders across Apple devices.",
           "sources": [
-            "crest-appstore",
-            "crest-privacy"
-          ]
-        },
-        "arc": {
-          "text": "Price not stated. New accounts closed Oct 22, 2026.",
-          "sources": [
-            "arc-home"
+            "crest-sync",
+            "crest-home"
           ]
         },
         "helium": {
-          "text": "Free. Funded by optional tips.",
+          "text": "Sync isn’t available yet.",
           "sources": [
             "helium-home"
           ]
         },
         "brave": {
-          "text": "Browser is free. Optional paid add-ons such as VPN and Leo Premium.",
+          "text": "Encrypted sync for bookmarks, passwords and tabs.",
           "sources": [
+            "brave-features"
+          ]
+        }
+      }
+    },
+    {
+      "id": "status",
+      "label": "Release",
+      "cells": {
+        "blanc": {
+          "text": "Public desktop beta.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Early access.",
+          "sources": [
+            "crest-home"
+          ]
+        },
+        "helium": {
+          "text": "Desktop beta.",
+          "sources": [
+            "helium-home",
+            "helium-download"
+          ]
+        },
+        "brave": {
+          "text": "Stable desktop releases.",
+          "sources": [
+            "brave-latest"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cost",
+      "label": "Price",
+      "cells": {
+        "blanc": {
+          "text": "Free. Blanc Patron is optional and unlocks no extra features.",
+          "sources": []
+        },
+        "crest": {
+          "text": "Free.",
+          "sources": [
+            "crest-home"
+          ]
+        },
+        "helium": {
+          "text": "Free.",
+          "sources": [
+            "helium-home"
+          ]
+        },
+        "brave": {
+          "text": "Free with optional paid services.",
+          "sources": [
+            "brave-home",
             "brave-premium"
           ]
         }
@@ -141,299 +411,25 @@
       "label": "Open source",
       "cells": {
         "blanc": {
-          "text": "Yes. MIT for Blanc’s own code; name and logos reserved.",
+          "text": "MIT for Blanc’s code. The name and logos are reserved.",
           "sources": []
         },
         "crest": {
-          "text": "Yes. MPL 2.0.",
-          "sources": [
-            "crest-github"
-          ]
-        },
-        "arc": {
-          "text": "Not stated.",
-          "sources": []
-        },
-        "helium": {
-          "text": "Yes. GPL 3.0 for Helium’s own code.",
-          "sources": [
-            "helium-github"
-          ]
-        },
-        "brave": {
-          "text": "Yes. MPL 2.0.",
-          "sources": [
-            "brave-github"
-          ]
-        }
-      }
-    },
-    {
-      "id": "status",
-      "label": "Release status",
-      "cells": {
-        "blanc": {
-          "text": "Public release v1.56.0, Dec 7, 2026.",
-          "sources": []
-        },
-        "crest": {
-          "text": "Early access, by its own description.",
+          "text": "MPL 2.0.",
           "sources": [
             "crest-home"
           ]
         },
-        "arc": {
-          "text": "Sunsetting. Basic updates only until Dec 22, 2026.",
-          "sources": [
-            "arc-home"
-          ]
-        },
         "helium": {
-          "text": "Beta, by its own description.",
+          "text": "GPL 3.0 for Helium’s own code.",
           "sources": [
-            "helium-home",
-            "helium-download"
-          ]
-        },
-        "brave": {
-          "text": "Regular public releases.",
-          "sources": [
-            "brave-latest"
-          ]
-        }
-      }
-    },
-    {
-      "id": "blocking",
-      "label": "Built-in ad and tracker blocking",
-      "cells": {
-        "blanc": {
-          "text": "On by default, including private tabs. Full uBlock Origin optional.",
-          "sources": []
-        },
-        "crest": {
-          "text": "WebKit pages and iPhone/iPad only. Chromium pages need an extension.",
-          "sources": [
-            "crest-engines"
-          ]
-        },
-        "arc": {
-          "text": "uBlock Origin installed by default on macOS.",
-          "sources": [
-            "arc-troubleshoot"
-          ]
-        },
-        "helium": {
-          "text": "On by default (its uBlock Origin fork), plus cookie banners.",
-          "sources": [
-            "helium-home",
             "helium-github"
           ]
         },
         "brave": {
-          "text": "On by default (Shields).",
+          "text": "MPL 2.0 for Brave’s client code.",
           "sources": [
-            "brave-features"
-          ]
-        }
-      }
-    },
-    {
-      "id": "extensions",
-      "label": "Chrome Web Store extensions",
-      "cells": {
-        "blanc": {
-          "text": "No. Optional uBlock Origin only.",
-          "sources": []
-        },
-        "crest": {
-          "text": "Yes, on Mac, Chromium pages only.",
-          "sources": [
-            "crest-engines",
-            "crest-extensions"
-          ]
-        },
-        "arc": {
-          "text": "Yes.",
-          "sources": [
-            "arc-faq"
-          ]
-        },
-        "helium": {
-          "text": "Yes.",
-          "sources": [
-            "helium-home"
-          ]
-        },
-        "brave": {
-          "text": "Yes, including some Manifest V2 extensions.",
-          "sources": [
-            "brave-features"
-          ]
-        }
-      }
-    },
-    {
-      "id": "ai",
-      "label": "Built-in AI",
-      "cells": {
-        "blanc": {
-          "text": "None, by choice.",
-          "sources": []
-        },
-        "crest": {
-          "text": "Lets coding agents you approve use it. Palette can ask an assistant.",
-          "sources": [
-            "crest-changelog"
-          ]
-        },
-        "arc": {
-          "text": "Arc Max, until Dec 22, 2026 on desktop.",
-          "sources": [
-            "arc-faq"
-          ]
-        },
-        "helium": {
-          "text": "Not stated.",
-          "sources": []
-        },
-        "brave": {
-          "text": "Leo assistant. Free, with a paid tier.",
-          "sources": [
-            "brave-leo",
-            "brave-premium"
-          ]
-        }
-      }
-    },
-    {
-      "id": "spaces",
-      "label": "Spaces and separate accounts",
-      "cells": {
-        "blanc": {
-          "text": "Spaces save tab sets. Separate local profiles keep cookies and site data apart.",
-          "sources": []
-        },
-        "crest": {
-          "text": "Spaces each keep their own cookies, history, passwords. Sub-Spaces can share sign-ins.",
-          "sources": [
-            "crest-spaces"
-          ]
-        },
-        "arc": {
-          "text": "Spaces. Account separation not stated.",
-          "sources": [
-            "arc-faq"
-          ]
-        },
-        "helium": {
-          "text": "Not stated.",
-          "sources": []
-        },
-        "brave": {
-          "text": "Containers keep cookies apart per tab, on desktop.",
-          "sources": [
-            "brave-containers"
-          ]
-        }
-      }
-    },
-    {
-      "id": "side-tabs",
-      "label": "Tabs on the side",
-      "cells": {
-        "blanc": {
-          "text": "Optional vertical tabs.",
-          "sources": []
-        },
-        "crest": {
-          "text": "Sidebar is the main layout.",
-          "sources": [
-            "crest-github"
-          ]
-        },
-        "arc": {
-          "text": "Sidebar.",
-          "sources": [
-            "arc-faq"
-          ]
-        },
-        "helium": {
-          "text": "Vertical tabs.",
-          "sources": [
-            "helium-home"
-          ]
-        },
-        "brave": {
-          "text": "Vertical tabs, off until turned on.",
-          "sources": [
-            "brave-vertical-tabs"
-          ]
-        }
-      }
-    },
-    {
-      "id": "split",
-      "label": "Split view and link preview",
-      "cells": {
-        "blanc": {
-          "text": "Split View for two tabs. Glance previews a link in a floating card.",
-          "sources": []
-        },
-        "crest": {
-          "text": "Split View up to four tabs. Peek previews a link.",
-          "sources": [
-            "crest-github"
-          ]
-        },
-        "arc": {
-          "text": "Split View and Peek.",
-          "sources": [
-            "arc-faq"
-          ]
-        },
-        "helium": {
-          "text": "Split view. No link preview stated.",
-          "sources": [
-            "helium-home"
-          ]
-        },
-        "brave": {
-          "text": "Not stated.",
-          "sources": []
-        }
-      }
-    },
-    {
-      "id": "sync",
-      "label": "Sync",
-      "cells": {
-        "blanc": {
-          "text": "Optional and end-to-end encrypted. Favorites and settings, plus open tabs and shared Spaces if you choose.",
-          "sources": []
-        },
-        "crest": {
-          "text": "Optional, through iCloud. Apple devices only.",
-          "sources": [
-            "crest-sync"
-          ]
-        },
-        "arc": {
-          "text": "Account-based. Ends with the account, Dec 22, 2026.",
-          "sources": [
-            "arc-home"
-          ]
-        },
-        "helium": {
-          "text": "Not yet.",
-          "sources": [
-            "helium-home"
-          ]
-        },
-        "brave": {
-          "text": "Yes. Brave says it is encrypted on the device.",
-          "sources": [
-            "brave-privacy"
+            "brave-home"
           ]
         }
       }
@@ -441,172 +437,132 @@
   ],
   "sources": [
     {
-      "id": "crest-github",
-      "column": "crest",
-      "url": "https://github.com/pauljoda/Crest",
-      "publisher": "Crest (Paul Davis)",
-      "accessedAt": "2026-11-02"
-    },
-    {
       "id": "crest-home",
       "column": "crest",
+      "title": "Features and downloads",
       "url": "https://crestbrowser.com/",
-      "publisher": "Crest (Paul Davis)",
-      "accessedAt": "2026-11-02"
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23"
     },
     {
       "id": "crest-engines",
       "column": "crest",
+      "title": "Chromium and WebKit",
       "url": "https://crestbrowser.com/guides/engines/",
-      "publisher": "Crest (Paul Davis)",
-      "accessedAt": "2026-11-02"
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23"
     },
     {
       "id": "crest-extensions",
       "column": "crest",
+      "title": "Extension compatibility",
       "url": "https://crestbrowser.com/guides/extension-compatibility/",
-      "publisher": "Crest (Paul Davis)",
-      "accessedAt": "2026-11-02"
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23"
     },
     {
-      "id": "crest-spaces",
+      "id": "crest-github",
       "column": "crest",
-      "url": "https://crestbrowser.com/guides/spaces-and-isolation/",
-      "publisher": "Crest (Paul Davis)",
-      "accessedAt": "2026-11-02"
+      "title": "Sidebar and Spaces",
+      "url": "https://github.com/crest-browser/Crest",
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23"
     },
     {
       "id": "crest-sync",
       "column": "crest",
+      "title": "iCloud sync",
       "url": "https://crestbrowser.com/guides/sync-across-devices/",
-      "publisher": "Crest (Paul Davis)",
-      "accessedAt": "2026-11-02"
-    },
-    {
-      "id": "crest-privacy",
-      "column": "crest",
-      "url": "https://crestbrowser.com/privacy/",
-      "publisher": "Crest (Paul Davis)",
-      "accessedAt": "2026-11-02"
-    },
-    {
-      "id": "crest-changelog",
-      "column": "crest",
-      "url": "https://github.com/pauljoda/Crest/blob/main/CHANGELOG.md",
-      "publisher": "Crest (Paul Davis)",
-      "accessedAt": "2026-11-02"
-    },
-    {
-      "id": "crest-appstore",
-      "column": "crest",
-      "url": "https://apps.apple.com/us/app/crest-browser/id6797335023",
-      "publisher": "Crest (Paul Davis), App Store listing",
-      "accessedAt": "2026-11-02"
-    },
-    {
-      "id": "arc-home",
-      "column": "arc",
-      "url": "https://arc.net/",
-      "publisher": "The Browser Company",
-      "accessedAt": "2026-11-02"
-    },
-    {
-      "id": "arc-faq",
-      "column": "arc",
-      "url": "https://resources.arc.net/hc/en-us/articles/44413577819159-Arc-Sunset-Frequently-Asked-Questions",
-      "publisher": "The Browser Company",
-      "accessedAt": "2026-11-02"
-    },
-    {
-      "id": "arc-troubleshoot",
-      "column": "arc",
-      "url": "https://resources.arc.net/hc/en-us/articles/19335714372759-Troubleshoot-or-Report-a-Problem-in-Arc",
-      "publisher": "The Browser Company",
-      "accessedAt": "2026-11-02"
+      "publisher": "Crest",
+      "accessedAt": "2026-12-23"
     },
     {
       "id": "helium-home",
       "column": "helium",
+      "title": "Features and FAQ",
       "url": "https://helium.computer/",
-      "publisher": "imput",
-      "accessedAt": "2026-11-02"
+      "publisher": "Helium",
+      "accessedAt": "2026-12-23"
     },
     {
       "id": "helium-download",
       "column": "helium",
+      "title": "Desktop downloads",
       "url": "https://helium.computer/download",
-      "publisher": "imput",
-      "accessedAt": "2026-11-02"
+      "publisher": "Helium",
+      "accessedAt": "2026-12-23"
     },
     {
       "id": "helium-github",
       "column": "helium",
+      "title": "Source and licenses",
       "url": "https://github.com/imputnet/helium",
-      "publisher": "imput",
-      "accessedAt": "2026-11-02"
+      "publisher": "Helium",
+      "accessedAt": "2026-12-23"
     },
     {
-      "id": "brave-download",
+      "id": "brave-home",
       "column": "brave",
-      "url": "https://brave.com/download/",
-      "publisher": "Brave Software",
-      "accessedAt": "2026-11-02"
+      "title": "Browser FAQ",
+      "url": "https://brave.com/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
     },
     {
       "id": "brave-features",
       "column": "brave",
+      "title": "Desktop features",
       "url": "https://brave.com/features/",
-      "publisher": "Brave Software",
-      "accessedAt": "2026-11-02"
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
     },
     {
-      "id": "brave-privacy",
+      "id": "brave-download",
       "column": "brave",
-      "url": "https://brave.com/privacy-features/",
-      "publisher": "Brave Software",
-      "accessedAt": "2026-11-02"
-    },
-    {
-      "id": "brave-premium",
-      "column": "brave",
-      "url": "https://brave.com/premium/",
-      "publisher": "Brave Software",
-      "accessedAt": "2026-11-02"
-    },
-    {
-      "id": "brave-leo",
-      "column": "brave",
-      "url": "https://brave.com/leo/",
-      "publisher": "Brave Software",
-      "accessedAt": "2026-11-02"
+      "title": "Supported platforms",
+      "url": "https://brave.com/download/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
     },
     {
       "id": "brave-latest",
       "column": "brave",
+      "title": "Release notes",
       "url": "https://brave.com/latest/",
-      "publisher": "Brave Software",
-      "accessedAt": "2026-11-02"
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
     },
     {
       "id": "brave-containers",
       "column": "brave",
+      "title": "Containers",
       "url": "https://brave.com/blog/containers/",
-      "publisher": "Brave Software",
-      "accessedAt": "2026-11-02"
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
     },
     {
-      "id": "brave-vertical-tabs",
+      "id": "brave-split",
       "column": "brave",
-      "url": "https://brave.com/blog/vertical-tabs/",
-      "publisher": "Brave Software",
-      "accessedAt": "2026-11-02"
+      "title": "Split view",
+      "url": "https://brave.com/whats-new/split-view-drag-and-drop/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
     },
     {
-      "id": "brave-github",
+      "id": "brave-premium",
       "column": "brave",
-      "url": "https://github.com/brave/brave-browser",
-      "publisher": "Brave Software",
-      "accessedAt": "2026-11-02"
+      "title": "Premium services",
+      "url": "https://brave.com/premium/",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "brave-media",
+      "column": "brave",
+      "title": "Protected playback",
+      "url": "https://support.brave.app/hc/en-us/articles/360023851591-How-do-I-view-DRM-protected-content",
+      "publisher": "Brave",
+      "accessedAt": "2026-12-23"
     }
   ]
 }

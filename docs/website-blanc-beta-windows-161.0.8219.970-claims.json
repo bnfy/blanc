@@ -74,7 +74,7 @@
       "evidence": "The GitHub pre-release chromium-beta-windows-161.0.8219.970 was published on 2026-12-21 at 15:09 UTC (10:09 a.m. EST)."
     },
     {
-      "text": "Download Beta for Windows",
+      "text": "Download Blanc 2 beta for Windows",
       "evidence": "/dl/beta-win redirects to the release's public Blanc-Beta-Setup-161.0.8219.970.exe (cloudflare/ping-worker/src/dl.js)."
     },
     {

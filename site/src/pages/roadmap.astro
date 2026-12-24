@@ -1,80 +1,112 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
 import roadmap from '../data/roadmap.json';
-import featureNamesByVersion from '../data/release-feature-names.json';
-import releases from '../data/releases.json';
-import { featureNamesForRelease } from '../lib/release-features.mjs';
+import { allEntries } from '../lib/changelog-entries.mjs';
+import { releaseExcerpt } from '../lib/release-features.mjs';
 import '../styles/roadmap.css';
 
-const stages = roadmap.stages.map((stage) => ({
-  ...stage,
-  items: roadmap.items.filter((item) => item.stage === stage.id),
-}));
-
-// The three newest releases that added features, named the way the changelog
-// names them.
-const recentlyShipped = releases
-  .map((release) => ({ ...release, featureNames: featureNamesForRelease(release, featureNamesByVersion) }))
-  .filter((release) => release.featureNames.length > 0)
-  .slice(0, 3);
-
-const updatedLabel = new Date(`${roadmap.updated}T12:00:00Z`)
-  .toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+// Changelog entries are newest first. Keep one release per channel so
+// a run of rapid desktop betas never displaces a stable or mobile build.
+const entries = allEntries();
+const channels = [
+  ['mac', 'Blanc 2 beta', 'Mac'],
+  ['windows', 'Blanc 2 beta', 'Windows'],
+  ['linux', 'Blanc 2 beta', 'Linux'],
+  ['desktop', 'Blanc 1 stable', 'Desktop'],
+  ['ios', 'Blanc stable', 'iPhone & iPad'],
+];
+const latest = channels.map(([key, name, platform]) => {
+  const release = entries.find(entry => (entry.product === 'beta' ? entry.platform : entry.product) === key);
+  if (!release) throw new Error('No published release for ' + key);
+  return { name, platform, release };
+});
+const updatedLabel = new Date(roadmap.updated + 'T00:00:00Z').toLocaleDateString('en-US', {
+  month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+});
 ---
 <BaseLayout
-  title="Blanc Feature Roadmap — What we’re building next"
-  description="See what’s in the works for Blanc Browser, Blancmail and Blanc on mobile, and what comes after."
+  title="Blanc Roadmap — What’s in the beta and what’s next"
+  description="Explore the Blanc 2 desktop beta, see what’s planned for launch and find the latest releases for Mac, Windows, Linux, iPhone and iPad."
   path="/roadmap"
   page="roadmap"
+  newsletterPrompt={false}
 >
-<main id="main-content" class="roadmap-page">
-  <header class="roadmap-hero">
-    <p class="section-kicker">Feature Roadmap</p>
-    <h1>What we’re building next.</h1>
-    <p>Plans change, so there are no dates or promises here. When something ships, it moves to <a href="/changelog">What’s new</a>.</p>
-    <p class="roadmap-updated"><span class="roadmap-updated-dot" aria-hidden="true"></span>Updated <time datetime={roadmap.updated}>{updatedLabel}</time></p>
-  </header>
+  <link slot="head" rel="preload" as="image" href="/blanc-2/roller-skater.webp" />
+  <Blanc2Header slot="header" page="roadmap" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="roadmap-page">
+    <header class="roadmap-hero">
+      <h1>Roadmap<span aria-hidden="true"></span></h1>
+      <div class="roadmap-skater" aria-hidden="true">
+        <svg viewBox="0 0 900 650" fill="currentColor">
+          <path class="roadmap-trail" pathLength="1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="14"
+            d="M20 421 C106 581 220 629 326 580 C432 531 437 434 377 443 C301 455 353 646 603 585 Q784 539 852 395"/>
+          <path class="roadmap-arrow" d="M774 433 Q813 397 859 370 Q873 364 873 381 Q874 440 861 488 Q856 503 851 487 L848 400 Q754 461 774 433Z"/>
+        </svg>
+        <img src="/blanc-2/roller-skater.webp" width="1536" height="1024" fetchpriority="high" alt="" />
+      </div>
+      <div class="roadmap-lead">
+        <p>Blanc 2 is in beta on Mac, Windows and Linux. Here’s what you can try today and what’s next.</p>
+        <div class="roadmap-actions">
+          <a href="/download#betas" data-track="download_click" data-cta-position="roadmap-beta">Try the beta <img src="/blanc-2/arrow-up-right.svg" width="20" height="20" alt="" /></a>
+          <a href="#releases">Latest releases <img src="/blanc-2/arrow-down.svg" width="20" height="20" alt="" /></a>
+        </div>
+      </div>
+    </header>
 
-  {stages.map((stage) => (
-    <section class={`roadmap-stage roadmap-stage--${stage.id}`} id={stage.id} aria-labelledby={`stage-${stage.id}`}>
-      <header class="roadmap-stage-label">
-        <span class="roadmap-marker" aria-hidden="true"></span>
-        <h2 id={`stage-${stage.id}`}>{stage.label}</h2>
-        <p>{stage.summary}</p>
+    <div class="roadmap-stages">
+      {roadmap.stages.map(stage => (
+        <section class="roadmap-stage" id={stage.id} aria-labelledby={'stage-' + stage.id}>
+          <header>
+            <h2 id={'stage-' + stage.id}>{stage.label}</h2>
+            <p>{stage.summary}</p>
+          </header>
+          <ul>
+            {roadmap.items.filter(item => item.stage === stage.id).map(item => (
+              <li id={item.id}>
+                <h3>{item.title}</h3>
+                <p>{item.line}</p>
+                {item.link && <a href={item.link.href}>{item.link.label}</a>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <p class="roadmap-updated">Updated <time datetime={roadmap.updated}>{updatedLabel}</time> <span aria-hidden="true">·</span> Plans and timing can change.</p>
+
+    <section id="releases" class="roadmap-releases" aria-labelledby="roadmap-shipped-title">
+      <header>
+        <h2 id="roadmap-shipped-title">Latest releases<span>.</span></h2>
+        <a href="/changelog">All release notes <img src="/blanc-2/arrow-up-right.svg" alt="" width="20" height="20" /></a>
       </header>
-      <ul class="roadmap-items">
-        {stage.items.map((item) => (
-          <li id={item.id}>
-            {item.icon && <img class="roadmap-icon" src={item.icon} alt="" width="52" height="52" loading="lazy" decoding="async" />}
-            <p class="roadmap-product">{item.product}</p>
-            <h3>{item.title}</h3>
-            <p class="roadmap-line">{item.line}</p>
-            {item.link && <a class="roadmap-more" href={item.link.href}>{item.link.label} <span aria-hidden="true">›</span></a>}
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
-
-  {recentlyShipped.length > 0 && (
-    <section class="roadmap-after" aria-labelledby="roadmap-shipped-title">
-      <h2 id="roadmap-shipped-title">Recently shipped</h2>
-      <ul class="roadmap-shipped">
-        {recentlyShipped.map((release) => (
+      <ul>
+        {latest.map(({name, platform, release}) => (
           <li>
-            <a href={`/changelog#${release.anchor}`}>
-              <span class="roadmap-shipped-names">{release.featureNames.join(' · ')}</span>
-              <span class="roadmap-shipped-version">Blanc {release.version} · {release.humanDate}</span>
+            <a href={'/changelog#' + release.anchor}>
+              <span class="roadmap-platform">{platform}</span>
+              <span class="roadmap-build">{name} · {release.version}</span>
+              <span class="roadmap-change">{releaseExcerpt(release)}</span>
+              <time datetime={release.machineDate}>{release.humanDate}</time>
+              <img src="/blanc-2/arrow-up-right.svg" width="20" height="20" alt="" />
             </a>
           </li>
         ))}
       </ul>
     </section>
-  )}
-
-  <section class="roadmap-after roadmap-ask" aria-labelledby="roadmap-ask-title">
-    <h2 id="roadmap-ask-title">Want something built?</h2>
-    <p><a href="https://github.com/bnfy/blanc/issues/new?template=feature_request.yml">Open a feature request on GitHub</a>, or <!--email_off--><a href="mailto:support@blanc.day">email us</a><!--/email_off-->.</p>
-  </section>
-</main>
+    <aside class="roadmap-contact" aria-label="Get involved">
+      <section id="blanc-for-teams">
+        <h2>Blanc for Teams</h2>
+        <p>We’re taking a few pilot teams for a version of Blanc with your own name, icon and Start Page.</p>
+        <!--email_off--><a href="mailto:support@blanc.day?subject=Blanc%20for%20Teams%20pilot">Ask about the pilot</a><!--/email_off-->
+      </section>
+      <section aria-labelledby="roadmap-ask-title">
+        <h2 id="roadmap-ask-title">Have an idea?</h2>
+        <p>Tell us what you’d like to do in Blanc and what gets in the way today.</p>
+        <a href="https://github.com/bnfy/blanc/issues/new?template=feature_request.yml">Request a feature</a> or <!--email_off--><a href="mailto:support@blanc.day">email us</a><!--/email_off-->
+      </section>
+    </aside>
+  </main>
 </BaseLayout>

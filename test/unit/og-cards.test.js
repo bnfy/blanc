@@ -58,8 +58,6 @@ test('each feature page ships its own distinct share card', () => {
   for (const card of CARDS) {
     const digest = crypto.createHash('sha256').update(png(card).bytes).digest('hex');
     const clash = digests.get(digest);
-    // og-image.png intentionally reuses the Island figure, but it is a separate
-    // render with the homepage's headline, so even that one differs.
     assert.equal(clash, undefined, `${card} is byte-identical to ${clash}`);
     digests.set(digest, card);
   }
@@ -86,9 +84,12 @@ test('the card generators set their titles in Allo Display and their text in All
     assert.match(source, /h1[ ]?\{[^}]*letter-spacing:[ ]?0[;}]/, `${script} sets the title at 0 tracking`);
     assert.doesNotMatch(source, /Newsreader|newsreader|Blubird|blubird/, `${script} uses neither Newsreader nor Blubird`);
   }
-  // The site-wide card shows the stacked lockup master, not a tagline.
+  // The family card retains the stacked master. The site-wide and Glance
+  // cards use the launch lockup and art from the new guide.
   const og = fs.readFileSync(path.join(ROOT, 'site/scripts/render-og-cards.mjs'), 'utf8');
   assert.match(og, /docs\/design-system\/wordmark\/blanc-wordmark-stacked-light\.svg/);
+  assert.ok(og.includes('/blanc-2/Blanc-2.svg'));
+  for (const selector of ['.glance-art', '.reopen-art']) assert.ok(og.includes("art: '" + selector + "'"));
   assert.doesNotMatch(og, /little less browser/i);
   // Blancmail's card is set in Allo, never Blubird (owner, December 4, 2026).
   const mail = fs.readFileSync(path.join(ROOT, 'site/scripts/render-mail-og-card.mjs'), 'utf8');

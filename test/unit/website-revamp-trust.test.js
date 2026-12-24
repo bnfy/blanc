@@ -101,11 +101,15 @@ test("release evidence, audit status and known Sync findings stay visible outsid
   for (const update of updates)
     assert.ok(used.has(update), `obsolete reviewed change: ${update.before}`);
   const page = read("site/src/pages/trust.astro");
-  assert.match(page, /<ReleaseEvidence \/>/);
+  const visible = page.replace(/<details\b[\s\S]*?<\/details>/g, "");
+  assert.match(visible, /<TrustReleases \/>/);
+  assert.match(visible, /id="security-audit-title"[\s\S]*independent external security audit[\s\S]*account locator/);
+  const releases = read("site/src/components/TrustReleases.astro");
+  assert.match(releases, /id="release-verification-title"[\s\S]*SHA-256[\s\S]*href=\{release.releaseUrl\}[\s\S]*file.sha256/);
   assert.doesNotMatch(evidence, /<details/);
   assert.match(
     read("site/src/pages/download.astro"),
-    /Blanc 1\.49 has no general extension support, and doesn’t support synced provider passkeys such as iCloud Keychain\./,
+    /<details class="dl-legacy"[^>]*>[\s\S]*?Blanc 1 doesn’t support general browser extensions or synced passkeys from providers like iCloud Keychain\.[\s\S]*?<\/details>/,
   );
 });
 test("home keeps product limits and links to detailed ownership, licensing and audit disclosures", () => {

@@ -82,7 +82,7 @@ test('each package button goes through its own counted /dl route to its own asse
   const targets = linux.packages.map((p) => `beta-linux-${p.arch}-${p.format}`);
   assert.deepEqual(Object.keys(dl.BETA_LINUX_DOWNLOADS).sort(), targets.toSorted());
   assert.match(tile, /<input type="radio" name="dl-beta-linux-arch" id="dl-beta-linux-x64" value="x64" checked \/>/, 'x64 shows without scripting');
-  const css = read('site/src/styles/site.css');
+  const css = read('site/src/styles/blanc-2/download.css');
   assert.match(css, /@supports not selector\(:has\(\*\)\) \{\n  \.dl-beta-arch \{ display: none; \}/, 'without :has() all four packages show, named');
   assert.ok(css.includes('.dl-beta-row--linux:has(#dl-beta-linux-x64:checked) .dl-linux-packages [data-arch="arm64"]'), 'x64 hides the arm64 packages');
   assert.ok(css.includes('.dl-beta-row--linux:has(#dl-beta-linux-arm64:checked) .dl-linux-packages [data-arch="x64"]'), 'arm64 hides the x64 packages');
@@ -134,15 +134,13 @@ test('the repository commands are the manual guide’s, with Blanc’s address a
   assert.match(tile, /<a href=\{betaLinux\.manualSetup\.guideUrl\} target="_blank" rel="noopener">/);
 });
 
-test('it follows the Windows beta, its panel spans the row, and it is never one of the platform choices', () => {
-  const chooser = page.slice(page.indexOf('data-download-chooser'), page.indexOf('class="dl-version"'));
-  assert.doesNotMatch(chooser, /beta-linux|Blanc Beta for Linux/);
-  const tiles = page.slice(page.indexOf('id="download-more"'));
+test('the Linux beta packages precede the legacy AppImage', () => {
+  assert.match(section(), /Download Blanc 2 beta for Linux/);
+  const tiles = page.slice(page.indexOf('id="betas"'));
   assert.ok(tiles.indexOf('id="beta-windows"') < tiles.indexOf('id="beta-linux"'));
-  // The iPhone and iPad TestFlight row left on 2026-12-11 (public link off), so Linux is the last row.
   assert.ok(tiles.indexOf('id="beta-linux"') > 0 && tiles.indexOf('id="beta-linux"') < tiles.indexOf('</section>'));
-  const css = read('site/src/styles/site.css');
-  assert.match(css, /\.dl-betas \{ grid-column: 1 \/ -1;/);
+  assert.ok(tiles.indexOf('</section>') < tiles.indexOf('id="legacy"'));
+  assert.ok(tiles.indexOf('id="legacy"') < tiles.indexOf('href="/dl/linux"'));
   assert.match(section(), /<a class="dl-beta-notes" href=\{betaLinux\.releaseUrl\} target="_blank" rel="noopener">Release notes/);
 });
 

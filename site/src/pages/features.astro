@@ -1,4 +1,7 @@
 ---
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import FeaturesTour from '../components/FeaturesTour.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BentoTile from '../components/bento/BentoTile.astro';
 import BentoSmall from '../components/bento/BentoSmall.astro';
@@ -14,14 +17,16 @@ import PrivateDemo from '../components/bento/demos/PrivateDemo.astro';
 import BangsDemo from '../components/bento/demos/BangsDemo.astro';
 import MemoryChart from '../components/MemoryChart.astro';
 import '../styles/features-bento.css';
+import '../styles/blanc-2/tour.css';
 ---
 <BaseLayout
   title={"Blanc Browser Features — Minimal browsing, built in"}
-  description={"Explore Blanc’s mouse gestures, Start Page and Mahjong, Glance, tab recovery, local profiles, Blanc Spaces, built-in blocking, encrypted sync, and more."}
+  description={"Try the Island, explore Chrome extensions and see Blanc Blocker in the Blanc 2 beta. Browse desktop guides and interactive demos for Blanc 1."}
   path="/features"
   page="features"
   current="features"
-  ogDescription={"A focused desktop browser with customizable mouse gestures, Glance, built-in blocking, Named Groups, Quiet Tabs, encrypted sync, and structural security."}
+  newsletterPrompt={false}
+  ogDescription={"Explore the Blanc 2 beta and find Blanc 1 desktop guides for tabs, shortcuts, privacy and more."}
 >
   <script type="application/ld+json" is:inline slot="head">
 {
@@ -34,15 +39,19 @@ import '../styles/features-bento.css';
 }
 </script>
 
-<main id="main-content" class="feature-page bento-page">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><span aria-current="page">features</span></nav>
+<Blanc2Header slot="header" page="features" />
+<Blanc2Footer slot="footer" />
 
+<main id="main-content" class="bento-page">
+  <FeaturesTour id="features-title" />
+  <details class="feature-page legacy-demos" id="blanc-1">
+    <summary>Explore all 45 Blanc 1 demos</summary>
   <header class="bento-head">
-    <h1 id="features-title">A quiet browser with a lot built in.</h1>
+    <h2 id="legacy-features-title">A quiet browser with a lot built in.</h2>
     <div class="bento-intro">
       <p class="bento-lead">The Island keeps tabs, search and page controls in one bar. Other tools, from Split View to Reader Mode, stay out of sight until you ask for them. Click any tile to see it at work.</p>
       <div class="bento-actions">
-        <a class="bento-download" href="/download" data-track="download_click" data-cta-position="feature-hub-head">Download Blanc</a>
+        <a class="bento-download" href="/download#legacy" data-track="download_click" data-cta-position="feature-hub-head">Download Blanc 1</a>
         <a class="bento-new" href="/whats-new" data-track="feature_cta_click" data-feature="whats-new" data-cta-position="feature-hub-head">See what’s new <span aria-hidden="true">→</span></a>
       </div>
     </div>
@@ -52,11 +61,11 @@ import '../styles/features-bento.css';
     <h2 class="bento-sr" id="bento-title">Blanc’s main features.</h2>
     <div class="bento-board">
       <BentoTile id="glance" href="/features/glance" feature="glance" area="L1">
-        <img slot="visual" class="bento-img bento-img--contain" src="/feature-captures/glance-v1.40.0.webp" width="1440" height="900" alt="" />
+        <img slot="visual" loading="lazy" class="bento-img bento-img--contain" src="/feature-captures/glance-v1.40.0.webp" width="1440" height="900" alt="" />
         <h3>Look at another tab over your page with Glance</h3>
       </BentoTile>
       <BentoTile id="island" href="/features/island" feature="island" area="C1" tone="photo">
-        <img slot="visual" class="bento-img bento-img--cover bento-pos-island" src="/revamp/island-smithsonian-rest-v1.36.0-800.webp" srcset="/revamp/island-smithsonian-rest-v1.36.0-800.webp 800w, /revamp/island-smithsonian-rest-v1.36.0-1400.webp 1400w" sizes="(max-width: 760px) 100vw, 640px" width="800" height="571" alt="" />
+        <img slot="visual" loading="lazy" class="bento-img bento-img--cover bento-pos-island" src="/revamp/island-smithsonian-rest-v1.36.0-800.webp" srcset="/revamp/island-smithsonian-rest-v1.36.0-800.webp 800w, /revamp/island-smithsonian-rest-v1.36.0-1400.webp 1400w" sizes="(max-width: 760px) 100vw, 640px" width="800" height="571" alt="" />
         <h3 class="bento-title">The Island</h3>
         <p>Tabs, search and page controls in one bar</p>
       </BentoTile>
@@ -72,7 +81,7 @@ import '../styles/features-bento.css';
       </BentoTile>
       <BentoTile id="wallpaper" href="/features/start-page" feature="time-of-day-wallpaper" area="R2" tone="daylight">
         <div slot="visual" class="bento-dayparts">
-          <img class="bento-img bento-img--cover bento-pos-clock bento-daypart bento-daypart--dawn" src="/feature-captures/home-wallpaper-dawn-v1.38.0.webp" width="1440" height="900" alt="" />
+          <img loading="lazy" class="bento-img bento-img--cover bento-pos-clock bento-daypart bento-daypart--dawn" src="/feature-captures/home-wallpaper-dawn-v1.38.0.webp" width="1440" height="900" alt="" />
           <img class="bento-img bento-img--cover bento-pos-clock bento-daypart bento-daypart--day" src="/feature-captures/home-wallpaper-day-v1.38.0.webp" width="1440" height="900" alt="" loading="lazy" />
           <img class="bento-img bento-img--cover bento-pos-clock bento-daypart bento-daypart--dusk" src="/feature-captures/home-wallpaper-dusk-v1.38.0.webp" width="1440" height="900" alt="" loading="lazy" />
           <img class="bento-img bento-img--cover bento-pos-clock bento-daypart bento-daypart--night" src="/feature-captures/home-wallpaper-night-v1.38.0.webp" width="1440" height="900" alt="" loading="lazy" />
@@ -88,7 +97,7 @@ import '../styles/features-bento.css';
         <h3>Take a break to play Mahjong</h3>
       </BentoTile>
       <BentoTile id="blanc" href="/download" feature="blanc" area="C2" tone="hero" label="center">
-        <img slot="visual" class="bento-img bento-img--cover bento-pos-sunrise" src="/feature-hub/sunrise-hero.webp" width="1600" height="1001" alt="" />
+        <img slot="visual" loading="lazy" class="bento-img bento-img--cover bento-pos-sunrise" src="/feature-hub/sunrise-hero.webp" width="1600" height="1001" alt="" />
         <img class="bento-mark" src="/demo-assets/sunrise-mark.png" width="680" height="680" alt="Blanc" />
       </BentoTile>
       <BentoTile id="bangs" href="/bangs" feature="bangs" area="R3">
@@ -147,7 +156,7 @@ import '../styles/features-bento.css';
         <BentoSmall id="send-to-device" href="/features/sync" feature="send-to-device" icon="send"><h3>Send a page to another device</h3></BentoSmall>
         <BentoSmall id="vertical-tabs" href="/features/vertical-tabs" feature="vertical-tabs" icon="rail"><h3>Optional vertical tab rail</h3></BentoSmall>
         <BentoSmall id="mouse-gestures" href="/features/mouse-gestures" feature="mouse-gestures" icon="gesture"><h3>Mouse gestures</h3></BentoSmall>
-        <BentoSmall id="1password" href="/features/1password" feature="1password" icon="key"><h3>1Password fill</h3></BentoSmall>
+        <BentoSmall id="1password" href="/support#1password" feature="1password" icon="key"><h3>1Password fill</h3></BentoSmall>
         <BentoSmall id="ublock-origin" href="/features/ad-blocking" feature="ublock-origin" icon="shield"><h3>Full uBlock Origin, optional</h3></BentoSmall>
         <BentoSmall id="dark-websites" href="/features/ad-blocking" feature="dark-websites" icon="moon"><h3>Dark websites</h3></BentoSmall>
         <BentoSmall id="protected-video" href="/whats-new/1.43#protected-video-playback" feature="protected-video" icon="play"><h3>Protected video and music</h3></BentoSmall>
@@ -349,7 +358,7 @@ import '../styles/features-bento.css';
           <p>Turn them on in Settings, then hold the right mouse button and draw, or hold Alt/Option and drag with one finger on a trackpad. Assign your own patterns to Back, Forward, Reload and more.</p>
           <p class="pop-note">Gestures are off until you turn them on, and they stay on this device.</p>
         </FeaturePop>
-        <FeaturePop id="1password" label="1Password" feature="1password" href="/features/1password" linkText="Read more about 1Password">
+        <FeaturePop id="1password" label="1Password" feature="1password" href="/support#1password" linkText="Read more about 1Password">
           <BentoIcon slot="visual" name="key" size="pop" />
           <h2 id="pop-1password-title">Fill logins from 1Password.</h2>
           <p>Turn on the integration in Settings, then press ⌥⌘P (Ctrl+Shift+P on Windows and Linux) on a login form to fill a matching login from your installed 1Password app.</p>
@@ -490,6 +499,7 @@ import '../styles/features-bento.css';
     <h2 id="feature-close-title">A quieter browser is a small download away.</h2>
     <a class="cta" href="/download" data-track="feature_cta_click" data-feature="feature-hub" data-cta-position="feature-hub-close">Choose your download</a>
   </section>
+  </details>
 </main>
 <script src="../scripts/feature-bento.js"></script>
 </BaseLayout>
