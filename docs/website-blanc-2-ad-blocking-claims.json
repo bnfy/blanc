@@ -1,0 +1,326 @@
+{
+  "reviewed": "2026-12-24",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.32",
+      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "nextReview": {
+    "branch": "chromium/next",
+    "sourceSha": "9f31b091f5fffaa4ad3b242677f5360d0dfd8e6c",
+    "qualification": "Compared the desktop Island, blocker policy, page counter, filters and command handling against all three releases. The active host hides the provider picker even though shared strings still name uBlock Origin."
+  },
+  "evidenceGroups": {
+    "defaults": {
+      "evidence": [
+        "chromium/blanc/services/blocker/blocking_policy.inc",
+        "chromium/patches/0002-canonical-layout.patch",
+        "chromium/blanc/third_party/blocker/bundle.json",
+        "chromium/release/blocker-evidence.mjs"
+      ],
+      "references": [
+        "site/src/pages/privacy.astro",
+        "site/src/pages/trust.astro"
+      ],
+      "qualification": "Official desktop beta builds start with Blanc Blocker enabled. Reviewed versions of EasyList and EasyPrivacy ship with the browser. They do not catch everything."
+    },
+    "controls": {
+      "evidence": [
+        "chromium/blanc/island/overlay.html",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/island/shield-model.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/services/blocker/blocking_policy.inc",
+        "chromium/patches/0021-blanc-settings-controls.patch",
+        "chromium/blanc/common/settings_strings.h"
+      ],
+      "qualification": "The example shows a regular web page with the blocker ready and the profile setting on. It illustrates the site switch, labels and HTTPS indicator. Changing the live site setting reloads the current page. The local example only changes its own display."
+    },
+    "count": {
+      "evidence": [
+        "chromium/blanc/services/blocker/shield_page_count.h",
+        "chromium/blanc/services/blocker/shield_count.inc",
+        "chromium/blanc/island/shield-model.js",
+        "chromium/blanc/island/overlay.js"
+      ],
+      "qualification": "The count is for the current page. The 12 in the example is illustrative, not a measurement or a count of distinct advertisers."
+    },
+    "commands": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/services/blocker/blocking_policy.inc"
+      ],
+      "qualification": "An exception is keyed by host, using preferences from the original profile. The command to block again removes an existing exception and enables protection. Without an exception it toggles the profile preference."
+    },
+    "provider": {
+      "evidence": [
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/island/overlay.js"
+      ],
+      "references": [
+        "site/src/pages/ublock-origin-after-chrome.astro",
+        "site/src/pages/features.astro"
+      ],
+      "qualification": "The desktop host selects Blanc and hides the provider control. The bundled uBlock Origin selection and the memory benchmark are linked as Blanc 1 features only. No claims about extension store availability."
+    },
+    "reports": {
+      "evidence": [
+        "chromium/release/blocker-evidence.mjs"
+      ],
+      "references": [
+        ".github/ISSUE_TEMPLATE/ad_blocking.yml"
+      ],
+      "qualification": "Use the public missed-ad issue template for reproducible public examples and direct private details to the support mailbox."
+    }
+  },
+  "retiredFrom": "site/src/pages/features/ad-blocking.astro",
+  "retiredWording": [
+    "Blanc's resting island above a web page, with the site-control shield visible.",
+    "A clearer control for a quieter site.",
+    "Blanc Blocker uses built-in lists to stop ads and known trackers at the browser level. Its shield on the island — a shield cut by the diagonal from Blanc’s own mark — opens direct controls for the site you are visiting.",
+    "The shield opens site controls for the connection, blocking state and page count. This illustration uses a sample count of three blocked requests.",
+    "the blocker is part of the browser",
+    "Start protected, not set up.",
+    "Built around the web, not a browser store.",
+    "Blanc Blocker loads its lists directly in the browser. You do not need to find, install, or manage an extension before browsing.",
+    "Know the site, not just the count.",
+    "Open the shield to see whether the page uses HTTPS and how many requests Blanc blocked. It reports only what the address proves, without turning the browser into a security dashboard.",
+    "Let a site through when you choose.",
+    "Need a site exception? Use the switch in the shield popover, or type /allow-ads. Blanc keeps the choice specific to that site instead of making it an all-or-nothing setting.",
+    "Blocking is a strong default, not a guarantee.",
+    "Blanc uses EasyList and EasyPrivacy to reduce ads and known tracking. No blocker can promise to remove every advertisement or tracker, and some sites may need an exception to work as intended.",
+    "help improve coverage",
+    "An ad got through? Send a reproducible example.",
+    "Report a missed ad with its page URL, Blanc version, operating system, blocker settings, expected result and the ad you observed. A screenshot is optional. For examples containing private information, email support@blancbrowser.com.",
+    "Reports help distinguish filter coverage, a blocker integration defect and an ad format the blocker does not support. A report is closed with reproduction and verification evidence, or a documented limitation.",
+    "built into every download",
+    "Browse with less following you around.",
+    "Report a missed ad with its page URL, Blanc version, operating system, blocker settings, expected result and the ad you observed. A screenshot is optional. For examples containing private information, email support@blanc.day.",
+    "Ad blocking built in. uBlock Origin if you prefer it.",
+    "Full uBlock Origin, not a Lite version.",
+    "Choose it from the shield.",
+    "Click the shield on the island, choose uBlock Origin, then restart Blanc to apply it. Blanc Blocker stays the default until you switch.",
+    "The uBlock Origin you know.",
+    "Blanc includes uBlock Origin 1.75.0 with its popup, dashboard, logger, element picker, custom filters and filter-list subscriptions. Filter lists can update on their own; uBlock Origin itself updates only with reviewed Blanc releases.",
+    "Where it runs.",
+    "uBlock Origin is available for regular tabs on Apple Silicon and Intel Macs, Windows x64 and Linux x64. Private tabs always use Blanc Blocker, and so does the Intel build when it runs under Rosetta on an Apple Silicon Mac. Each profile keeps its own uBlock Origin settings, and they are not synced.",
+    "One bundled extension, not an extension store.",
+    "uBlock Origin is the one extension Blanc includes. Blanc does not install other browser extensions.",
+    "Blanc Blocker stops ads and known trackers with built-in lists. The shield on the Island opens its controls for the site you’re on."
+  ],
+  "metadata": {
+    "title": "Ad blocking | Control ads and trackers in Blanc 2",
+    "description": "Blanc 2 blocks known ads and trackers by default. Try the Island’s site protection switch, allow ads on one site and learn how exceptions work in private tabs."
+  },
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Ad blocking.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Blanc Blocker stops known ads and trackers from your first tab. It’s built into Blanc 2 and on by default.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Give one site a pass.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "controls"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Want to support a publisher or fix a video that won’t play? Click the shield in the Island and turn off Ad & tracker blocking. Blanc reloads the page and remembers your choice for that site.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "controls",
+        "commands"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Try the switch for daily.example. It only changes this preview.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "count",
+        "controls"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Behind the shield.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "controls"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Visit the site, open the shield and turn Ad & tracker blocking back on. If the switch is missing because blocking is off everywhere, choose Blocking settings and turn on Block ads & trackers.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "controls"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "The shield counts requests blocked on the current page. One ad can make several requests. The count of 12 in the demo is an example.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "count"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Yes. Regular and private tabs in the same profile share site exceptions. Allow ads in one and they’re allowed in both.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "commands"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Type /allow-ads in the Island and press Enter to allow ads on this site. On a site you’ve allowed, /block-ads removes the exception and turns blocking on.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "commands"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "On other sites, /block-ads switches blocking on or off for the whole profile.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "commands"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-12",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Blanc includes EasyList and EasyPrivacy. New versions of the lists come with browser updates. Some ads and trackers can still get through. Read how Blanc handles browsing data.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-13",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "The Blanc 2 desktop beta uses Blanc Blocker. The option to switch to a bundled copy of uBlock Origin from the shield belongs to Blanc 1.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "provider"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-14",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Using Blanc 1? See the uBlock Origin guide or the Blanc 1 memory benchmark.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "provider"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-15",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "An ad got through?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "reports"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-16",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Include the page URL, your Blanc version, operating system, blocker settings and what you saw.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "reports"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-17",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Reports are public. Send private details to support@blanc.day.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "reports"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-18",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Download the Blanc 2 beta ↓",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/ad-blocking.astro",
+      "exactWording": "Blanc 2 blocks known ads and trackers by default. Try the Island’s site protection switch, allow ads on one site and learn how exceptions work in private tabs.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults",
+        "controls",
+        "commands"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}
