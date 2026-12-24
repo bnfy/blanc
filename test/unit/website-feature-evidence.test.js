@@ -22,6 +22,7 @@ const v134Ledger = JSON.parse(read('docs/website-v1.34-claims.json'));
 const cinemaLedger = JSON.parse(read('docs/website-cinematic-homepage-claims-v1.34.json'));
 const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
+const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const arcWelcomeLedger = JSON.parse(read('docs/website-arc-welcome-claims.json'));
 const compareLedger = JSON.parse(read('docs/website-compare-claims-2.0.0-beta.31.json'));
 const iphoneLedger = JSON.parse(read('docs/website-iphone-1.0-claims.json'));
@@ -51,7 +52,9 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-const live = claims => claims.filter(claim => !retiredWording.has(claim.exactWording) && !retiredInFile.has(`${claim.source}\n${claim.exactWording}`));
+for (const text of arc2Ledger.retiredWording) retiredInFile.add(arc2Ledger.retiredFrom + '\n' + text);
+const isLive = claim => !retiredWording.has(claim.exactWording) && !retiredInFile.has(`${claim.source}\n${claim.exactWording}`);
+const live = claims => claims.filter(isLive);
 
 // Many claims cite the same immutable release files. Check each revision/path
 // pair once, batching new files per group so failures stay with the citing test.
@@ -159,7 +162,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
   const sources = new Set([...(ledger.externalSources || []), ...compareLedger.externalSources].map(source => source.url));
   for (const file of ['site/src/pages/arc-alternative.astro', 'site/src/pages/ublock-origin-after-chrome.astro']) {
     const page = read(file);
-    const claims = [...ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...arcSwitchingLedger.claims, ...v140Ledger.claims, ...arcWelcomeLedger.claims, ...compareLedger.claims].filter(claim => claim.source === file);
+    const claims = live([...ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...arcSwitchingLedger.claims, ...v140Ledger.claims, ...arcWelcomeLedger.claims, ...compareLedger.claims, ...arc2Ledger.claims]).filter(claim => claim.source === file);
     const wording = new Set(claims.map(claim => claim.exactWording));
     for (const match of page.matchAll(/<(h[123]|p|figcaption|th|td)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
       assert.ok(wording.has(normalize(match[2])), `${file}: unrecorded wording: ${normalize(match[2])}`);
@@ -172,6 +175,30 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
         assert.ok(page.includes(`href="${url}"`), `${claim.id}: the page does not link ${url}`);
       }
     }
+  }
+});
+
+test('Blanc 2 Arc import instructions and illustration map to the three public desktop betas', () => {
+  assert.equal(arc2Ledger.retiredFrom, 'site/src/pages/arc-alternative.astro');
+  const page = normalize(read(arc2Ledger.retiredFrom));
+  for (const text of arc2Ledger.retiredWording) assert.ok(!page.includes(text), text);
+  assert.deepEqual(Object.keys(arc2Ledger.releases).sort(), ['linux', 'mac', 'windows']);
+  for (const release of Object.values(arc2Ledger.releases)) {
+    const tag = release.publicRelease;
+    assert.equal(execFileSync('git', ['rev-parse', tag + '^{commit}'], { cwd: root, encoding: 'utf8' }).trim(), release.sourceSha);
+    const published = JSON.parse(read(release.releaseEvidence));
+    assert.equal(published.tag, tag);
+    assert.equal(published.sourceCommit, release.sourceSha);
+    for (const group of Object.values(arc2Ledger.evidenceGroups)) {
+      assert.ok(group.qualification && group.evidence.length);
+      assertEvidenceFiles(tag, group.evidence);
+    }
+  }
+  for (const claim of arc2Ledger.claims) {
+    assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
+    assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => arc2Ledger.evidenceGroups[key]), claim.id);
+    const source = read(claim.source);
+    assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
   }
 });
 
@@ -239,7 +266,7 @@ test('the comparison resolves to all three desktop betas and linked first-party 
   for (const url of linked) assert.ok(recorded.has(url), `unrecorded source ${url}`);
   for (const claim of record.claims) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
-    assert.ok(normalize(read(claim.source)).includes(claim.exactWording) || read(claim.source).includes(claim.exactWording), `${claim.id}: wording drifted`);
+    if (isLive(claim)) assert.ok(normalize(read(claim.source)).includes(claim.exactWording) || read(claim.source).includes(claim.exactWording), `${claim.id}: wording drifted`);
     for (const key of claim.evidenceGroups) assert.ok(record.evidenceGroups[key], `${claim.id}: ${key}`);
     if (claim.evidenceGroups.length === 0) assert.ok(claim.externalSources?.length, `${claim.id}: no release evidence or external source`);
     for (const url of claim.externalSources || []) assert.ok(recorded.has(url) && linked.has(url), `${claim.id}: ${url}`);
@@ -254,7 +281,7 @@ test('Arc page welcome resolves to public v1.43.1 evidence; any owner waiver exp
   assert.ok(read(record.releaseEvidence).includes(record.sourceSha));
   const newestRelease = JSON.parse(read('site/src/data/releases.json'))[0].tag;
   for (const claim of record.claims) {
-    assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: wording drifted`);
+    if (isLive(claim)) assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: wording drifted`);
     assert.ok(claim.evidenceGroups.length, claim.id);
     for (const key of claim.evidenceGroups) assert.ok(record.evidenceGroups[key]?.qualification, claim.id);
     if (claim.verdict === 'owner-waived') {
@@ -289,7 +316,7 @@ test('Arc switching guide and support link resolve to public v1.38.0 evidence', 
   assert.ok(read(record.releaseEvidence).includes(record.sourceSha));
   for (const claim of record.claims) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
-    assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: wording drifted`);
+    if (isLive(claim)) assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: wording drifted`);
     assert.ok(claim.evidenceGroups.length, claim.id);
     for (const key of claim.evidenceGroups) {
       const group = record.evidenceGroups[key];
@@ -333,7 +360,7 @@ test('v1.32.0 Arc import, interface-language and /space copy resolves to verifie
   for (const claim of v132Ledger.claims) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
     const source = read(claim.source);
-    assert.ok(normalize(source).includes(claim.exactWording) || source.replace(/\s+/g, ' ').includes(claim.exactWording), `${claim.id}: exact wording drifted`);
+    if (isLive(claim)) assert.ok(normalize(source).includes(claim.exactWording) || source.replace(/\s+/g, ' ').includes(claim.exactWording), `${claim.id}: exact wording drifted`);
     assert.ok(claim.evidenceGroups.length, `${claim.id}: no release evidence`);
     for (const key of claim.evidenceGroups) {
       const group = v132Ledger.evidenceGroups[key];
@@ -344,7 +371,7 @@ test('v1.32.0 Arc import, interface-language and /space copy resolves to verifie
   // Any sentence on these pages about importing from Arc or about Blanc's
   // interface languages must be a recorded claim in this ledger, a later one
   // (v1.33, v1.35: Italian since v1.33.0) or the v1.27 one.
-  const recorded = [...v132Ledger.claims, ...v133Ledger.claims, ...ledger.claims, ...arcSwitchingLedger.claims, ...arcWelcomeLedger.claims, ...JSON.parse(read('docs/website-v1.35-claims.json')).claims].map(claim => claim.exactWording);
+  const recorded = [...arc2Ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...ledger.claims, ...arcSwitchingLedger.claims, ...arcWelcomeLedger.claims, ...JSON.parse(read('docs/website-v1.35-claims.json')).claims].map(claim => claim.exactWording);
   const topic = /\bArc\b.*\b(Spaces?|import|sidebar|Favorites|StorableSidebar)\b|\b(German|Spanish|French|Portuguese|Italian|Dutch|Polish|Russian|Ukrainian|Turkish|Arabic|Hebrew|Hindi|Chinese|Japanese|Korean|Swedish|Danish|Norwegian|Finnish)\b|\binterface languages?\b|\btranslat(e|ed|ion|ions)\b/i;
   for (const file of new Set(v132Ledger.claims.map(claim => claim.source))) {
     const text = read(file);
