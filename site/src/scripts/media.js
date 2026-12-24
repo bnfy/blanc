@@ -5,6 +5,12 @@
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const status = document.querySelector('[data-media-status]');
 
+for (const link of document.querySelectorAll('.media-screens a')) {
+  link.addEventListener('click', () => {
+    document.querySelector('input[name="asset"][value="screens"]').checked = true;
+  });
+}
+
 /* ---------- copy ---------- */
 
 function copyWithSelection(text) {
@@ -14,10 +20,14 @@ function copyWithSelection(text) {
   field.style.position = 'fixed';
   field.style.opacity = '0';
   document.body.append(field);
-  field.select();
-  const copied = document.execCommand('copy');
-  field.remove();
-  if (!copied) throw new Error('copy unavailable');
+  const focus = document.activeElement;
+  try {
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('copy unavailable');
+  } finally {
+    field.remove();
+    focus?.focus({ preventScroll: true });
+  }
 }
 
 // The async clipboard can be missing (insecure contexts) or refuse the write
@@ -31,6 +41,7 @@ async function writeClipboard(text) {
 }
 
 for (const button of document.querySelectorAll('.media-copy[data-copy]')) {
+  button.hidden = false;
   let reset = 0;
   button.addEventListener('click', async () => {
     clearTimeout(reset);

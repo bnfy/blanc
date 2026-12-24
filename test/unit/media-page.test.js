@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { createHash } = require('node:crypto');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -48,11 +49,13 @@ test('the media page keeps its release links, indexability, and no-analytics bou
   const sitemap = read('site/src/pages/sitemap.xml.js');
   const packageVersion = JSON.parse(read('package.json')).version;
 
-  // The page reads its version straight from package.json, so page ≡ released
-  // version holds by construction. A hand-typed version reappearing in the
-  // release links would be the regression.
+  // The archive still follows the published Blanc 1 release. Each beta has its own feed.
   assert.match(page, /import \{ version \} from '\.\.\/\.\.\/\.\.\/package\.json'/);
-  assert.match(page, /const VERSION = version;/);
+  assert.match(page, /entry\.tag === 'v' \+ version/);
+  assert.match(page, /download\/\$\{CURRENT_RELEASE\.tag\}\/SHA256SUMS/);
+  for (const suffix of ['', '-windows', '-linux']) assert.ok(page.includes('/blanc-beta' + suffix + '.json'));
+  assert.match(page, /href=\{release\.releaseUrl\}>\{release\.version\}/);
+  assert.match(page, /datetime=\{release\.published\}>\{date\.format\(new Date\(release\.published\)\)\}/);
   assert.equal(fs.existsSync(path.join(ROOT, `docs/press/release-notes/v${packageVersion}.md`)), true);
   // Public and indexable, in the sitemap, and analytics-free: journalists are
   // not funnel traffic.
@@ -74,23 +77,23 @@ test('the media page keeps its release links, indexability, and no-analytics bou
   assert.match(page, /import releaseData from '\.\.\/data\/releases\.json'/);
   assert.match(page, /\?\?\s*ALL_RELEASES\[0\]/);
   assert.match(page, /const RELEASE_VERSION = CURRENT_RELEASE\.tag\.replace/);
-  assert.match(page, /<dt>version<\/dt><dd>Blanc \{RELEASE_VERSION\} <span class="media-fact-note">Released <time datetime=\{RELEASED_MACHINE\}>\{RELEASED_HUMAN\}<\/time>/);
-  assert.doesNotMatch(page, /<dd>Blanc \{VERSION\}<\/dd>/);
-  assert.match(page, /<dt>date<\/dt><dd><time datetime=\{RELEASED_MACHINE\}>\{RELEASED_HUMAN\}<\/time>/);
-  assert.doesNotMatch(page, /<dt>(?:released|date)<\/dt><dd>[A-Z][a-z]+ \d/);
+  assert.match(page, /Blanc \{RELEASE_VERSION\} · Released <time datetime=\{CURRENT_RELEASE\.machineDate\}>\{CURRENT_RELEASE\.humanDate\}<\/time>/);
   assert.doesNotMatch(page, /Released [A-Z][a-z]+ \d/);
+  assert.ok(page.indexOf('id="blanc-1"') > page.indexOf('id="facts"'));
+  assert.match(page, /<details [^>]*id="blanc-1">[\s\S]*<MemoryChart[^>]*heading="Blanc 1 memory benchmark"/);
+  assert.doesNotMatch(page, /Chromium through Electron/);
 
   // The captures are pinned to the release they were taken from, so the copy
   // that names that release must match the files rather than follow VERSION.
   for (const capture of CAPTURES) assert.ok(page.includes(`/press/${path.basename(capture)}`), `${capture} is on the page`);
   assert.match(page, /Native captures of public Blanc 1\.35\.0 with a sample profile/);
   assert.doesNotMatch(page, /Native captures of public Blanc \{/);
-  assert.match(page, /Make the island the lead image/);
+  assert.match(page, /href=\{kit\} download/);
   assert.match(page, /href="\/press\/blanc-sunrise-mark-4096\.png" download/);
   assert.match(page, /href="\/press\/blanc-sunrise-mark-black-4096\.png" download/);
-  // The version-free press card is the social preview; no launch card returns.
-  assert.match(page, /ogImage="\/press\/blanc-press-card\.png"/);
-  assert.match(page, /ogImageAlt="Blanc media kit: the browser in one small island\."/);
+  // The Blanc 2 social artwork matches the home page. The earlier press card remains at its existing URL.
+  assert.match(page, /ogImage="\/blanc-2\/go-anywhere\.png"/);
+  assert.match(page, /ogImageAlt="Blanc 2 — a skateboarder rides the Island\."/);
   assert.doesNotMatch(page, /blanc-1\.0-launch-card/);
   // Only native press captures belong here; feature-page compositions do not.
   assert.doesNotMatch(page, /feature-(?:island|command-palette|tab-groups|private-tabs)\.png/);
@@ -100,6 +103,22 @@ test('the media page keeps its release links, indexability, and no-analytics bou
   assert.match(page, /Bananify · Publisher of Blanc Browser/);
   assert.doesNotMatch(page, /Anthony/);
   assert.match(page, /support@blanc\.day/);
+});
+
+test('Blanc 2 media assets are the released Mac icons and original Start Page captures', () => {
+  const { releases, macIcons, captures } = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+  const macSource = file => execFileSync('git', ['show', releases.mac.publicRelease + ':' + file], { cwd: ROOT });
+  assert.match(macSource('chromium/patches/0029-blanc-patron-icons.patch').toString(), /RegisterStringPref\("blanc\.app_icon", "ink"\)/);
+  for (const [asset, master] of Object.entries(macIcons)) {
+    const png = 'site/public/blanc-2/' + asset;
+    assert.deepEqual(pngSize(png), { width: 1024, height: 1024 });
+    assert.ok(fs.readFileSync(path.join(ROOT, png)).equals(macSource('chromium/blanc/branding/beta/dock/' + master)), asset);
+  }
+  for (const [asset, digest] of Object.entries(captures)) {
+    const png = 'site/public/press/blanc-2/' + asset;
+    assert.deepEqual(pngSize(png), { width: 2740, height: 1716 });
+    assert.equal(createHash('sha256').update(fs.readFileSync(path.join(ROOT, png))).digest('hex'), digest);
+  }
 });
 
 test('the retired /press route moves permanently to /media while press images keep their URLs', () => {
@@ -124,10 +143,11 @@ test('the island index lists every section it links to, in page order', () => {
 test('the media kit offers the Blanc and Blancmail logos in ink and white, rendered from their wordmark masters', () => {
   const page = read('site/src/pages/media.astro');
   const license = read('ASSET-LICENSE.md');
+  assert.ok(page.includes('blanc-mail-lockup-${color}.svg') && page.includes('blanc-mail-lockup-${color}.png'));
   for (const color of ['ink', 'white']) {
     assert.deepEqual(pngSize(`site/public/press/blanc-lockup-${color}.png`), { width: 3000, height: 889 }, color);
     assert.deepEqual(pngSize(`site/public/press/blanc-lockup-${color}-480.png`), { width: 480, height: 142 }, `${color} email PNG`);
-    assert.deepEqual(pngSize(`site/public/press/blanc-mail-lockup-${color}.png`), { width: 3000, height: 1068 }, `Blancmail ${color}`);
+    assert.deepEqual(pngSize(`site/public/press/blanc-mail-lockup-${color}.png`), { width: 3000, height: 759 }, `Blancmail ${color}`);
     assert.match(page, new RegExp(`href="/press/blanc-lockup-${color}\\.svg" download`), `${color} SVG download link`);
     assert.match(page, new RegExp(`href="/press/blanc-lockup-${color}\\.png" download`), `${color} PNG download link`);
   }
