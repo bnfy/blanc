@@ -10,7 +10,7 @@ const origin = 'https://island.test';
 let browser;
 after(() => browser?.close());
 
-async function open(t, path, clockRead = {}, platform = null) {
+async function open(t, path, clockRead = {}, platform = null, desktop = 'MacIntel') {
   browser ??= await chromium.launch({chromiumSandbox: true, ...(fs.existsSync(chromium.executablePath())
     ? {executablePath: chromium.executablePath()} : {channel: 'chrome'})});
   const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: 'light', reducedMotion: 'reduce'});
@@ -25,8 +25,8 @@ async function open(t, path, clockRead = {}, platform = null) {
     return url.origin === origin && file.href.startsWith(assets.href) && fs.existsSync(file)
       ? route.fulfill({path: fileURLToPath(file)}) : route.abort();
   });
-  await page.addInitScript(clockRead => {
-    Object.defineProperty(navigator, 'platform', {value: 'MacIntel'});
+  await page.addInitScript(({clockRead, desktop}) => {
+    Object.defineProperty(navigator, 'platform', {value: desktop});
     window.chrome ??= {};
     const tab = {id: '1', url: 'https://example.test/', title: 'Example', bookmarked: false};
     const icon = document.createElement('canvas');
@@ -53,10 +53,44 @@ async function open(t, path, clockRead = {}, platform = null) {
     if (['/index.html', '/overlay.html', '/permission.html'].includes(location.pathname))
       window.browserAPI = parent.BlancPrototypeHost.apiForDocument(document);
     window.BlancBrowserApi = {invoke: async () => null};
-  }, clockRead);
+  }, {clockRead, desktop});
   await page.goto(origin + path);
   return page;
 }
+
+// First visit, before anyone opens Customize. Exercise the same renderer on
+// all desktop platform paths, with no saved clock or wallpaper preferences.
+test('Blanc 2 starts with the Kickturn clock and matching controls on desktop', async t => {
+  for (const desktop of ['MacIntel', 'Win32', 'Linux x86_64']) {
+    const page = await open(t, '/pages/newtab.html', {}, null, desktop);
+    await page.waitForSelector('[data-kickturn] #bbClock[data-font="allo"][data-style="solid"] .bb-colon');
+    const defaults = await page.evaluate(async () => {
+      const $ = s => document.querySelector(s);
+      const on = s => $(s)?.getAttribute('aria-pressed') === 'true';
+      const clock = $('#bbClock');
+      await document.fonts.ready;
+      const style = getComputedStyle(clock);
+      const rays = getComputedStyle(clock, '::after');
+      const colon = getComputedStyle($('.bb-colon'));
+      return {
+        wallpaper: on('#kickturnWallpaperPick'), auto: on('[data-kickturn-mode="auto"]'),
+        strokes: on('[data-kickturn-option="strokes"]'), shortcuts: on('[data-kickturn-option="shortcuts"]'),
+        font: on('[data-clock-font-pick="allo"]'), solid: on('[data-clock-style-pick="solid"]'),
+        automatic: on('[data-clock-color-pick="auto"]'), slider: $('#clockWeight').value,
+        weight: style.fontWeight, roundness: style.fontVariationSettings,
+        angle: Math.round(Math.atan(new DOMMatrix(style.transform).c) * 180 / Math.PI),
+        painted: rays.maskImage !== 'none' && colon.maskImage !== 'none' &&
+          rays.backgroundColor === colon.backgroundColor && rays.display !== 'none',
+        date: clock.closest('.bb-clock-row').nextElementSibling.id,
+      };
+    });
+    assert.deepEqual(defaults, {
+      wallpaper: true, auto: true, strokes: true, shortcuts: true,
+      font: true, solid: true, automatic: true, slider: '870', weight: '870',
+      roundness: '"ROND" 10', angle: -5, painted: true, date: 'startDate',
+    }, desktop);
+  }
+});
 
 test('Billboard keeps two rows of six, accessible titles and pin controls on compact tiles', async t => {
   const page = await open(t, '/pages/newtab.html');
