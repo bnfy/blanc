@@ -120,6 +120,27 @@ test('Turn on Sync submits only the default name and no passphrase, once',{skip:
  assert.equal(el.state_.status.enabled,true);
 });
 
+// The runner answers sync.setSyncTabs with the status itself, not {ok, status}. The page read
+// `ok` on that reply, so every change of "Open tabs: From this device" that worked ended with
+// "Could not check sync. Try again." (seen on a build, December 24, 2026). The device name next
+// to it already wrapped the same kind of reply.
+test('the open-tabs switch wraps the runner\'s bare status, as the device name does',()=>{
+ assert.match(ui,/act_\(async \(\) => \(\{ok: true, status: await blancSync\.call<BlancSyncStatus>\('sync\.setSyncTabs', \[on\]\)\}\)\)/);
+ assert.doesNotMatch(ui,/act_\(\(\) => blancSync\.call\('sync\.setSyncTabs'/);
+});
+
+test('turning the open-tabs switch on shows no error when the runner answers with its status',{skip:!ts},async()=>{
+ const {el,calls,api,state,off}=harness();
+ const on={...off,enabled:true,syncTabs:false,handle:'My Blanc'};
+ el.state_={...state,status:on};
+ api.state=async()=>({...state,status:{...on,syncTabs:true}});
+ api.call=async(method,args)=>{calls.push({method,args});return {...on,syncTabs:true};};
+ el.onTabsShareChange_({target:{checked:true}});await settle(el);
+ assert.deepEqual(calls.map(c=>[c.method,JSON.stringify(c.args)]),[['sync.setSyncTabs','[true]']]);
+ assert.equal(el.notice_,'');
+ assert.equal(el.state_.status.syncTabs,true);
+});
+
 test('passphrase sign-in refuses notFound without enabling or creating an account',{skip:!ts},async()=>{
  const {el,calls,api}=harness();el.path_='passphrase';el.$.syncHandle.value='Existing';el.$.syncPassphrase.value='a long passphrase';el.onCredentialsInput_();
  api.call=async(method,args)=>{calls.push({method,args:structuredClone(args)});return {ok:true,outcome:'notFound'};};

@@ -227,6 +227,9 @@ try{
   await tabPump();console.log('tabs: peer published; checking consent-off');
   assert.equal(device.sync.listRemoteDevices().length,0,'Mac published no tabs before consent');
   await openSync();await act('share-tabs-on');console.log('tabs: sharing requested');
+  // The switch's own reply: a change that worked says nothing went wrong.
+  await until(()=>w.call('settingsSyncPairingDom'),s=>s?.shareTabs===true,'the switch on');
+  assert.equal((await w.call('settingsSyncPairingDom')).error,'','no error after turning the switch on');
   await until(async()=>{await tabPump();return {peer:device.sync.listRemoteDevices(),mac:await w.api('listRemoteTabs')};},v=>v.peer.some(d=>d.tabs.some(t=>t.url===macUrl))&&v.mac.some(d=>d.tabs.some(t=>t.url===peerUrl)),'tabs both ways');
   console.log('tabs: both inventories converged');
   await until(async()=>{await tabPump();return device.sync.listRemoteDevices();},rows=>rows.some(d=>d.tabs.some(t=>t.url===macUrl&&device.module('tabicons-model').validIconData(t.favicon))),'real native icon on peer');

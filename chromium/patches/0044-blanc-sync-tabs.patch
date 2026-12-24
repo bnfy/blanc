@@ -43,7 +43,7 @@ index c1d0cc9..52aa92f 100644
  
 +  protected onTabsShareChange_(event: Event) {
 +    const on = (event.target as HTMLInputElement).checked;
-+    void this.act_(() => blancSync.call('sync.setSyncTabs', [on]));
++    void this.act_(async () => ({ok: true, status: await blancSync.call<BlancSyncStatus>('sync.setSyncTabs', [on])}));
 +  }
 +
    protected onSyncNowClick_() {
