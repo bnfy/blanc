@@ -61,14 +61,17 @@
       "verdict": "aspirational"
     },
     {
-      "exactWording": "Pin the sites you come back to. They’re right under the address bar every time you open the Island. Try picking a tile.",
+      "exactWording": "Pin sites, group tabs by project and reopen recently closed pages, all from the Island. Try a tile or a tab.",
       "subject": "Blanc 2 desktop beta",
       "evidence": [
         "chromium-beta-2.0.0-beta.29:chromium/blanc/island/prototype.css",
         "chromium-beta-2.0.0-beta.29:chromium/blanc/island/tab-drag.js",
+        "chromium-beta-2.0.0-beta.29:chromium/blanc/island/overlay.js",
+        "site/src/components/HomeIsland.astro",
+        "site/src/scripts/blanc-2/story.js",
         "site/src/data/beta-releases.json"
       ],
-      "qualification": "The eight examples demonstrate ungrouped pins. Grouped tabs keep their groups. See the pinned tile notes for Mac beta.18 and Linux build 944.",
+      "qualification": "The preview uses eight ungrouped pins and two sample tab groups. Selecting a tile or tab updates the preview address. Recently closed and the toolbar illustrate browser features without accessing browsing history or opening sites.",
       "verdict": "qualified"
     },
     {

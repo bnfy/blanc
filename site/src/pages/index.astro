@@ -7,7 +7,7 @@ import '../styles/blanc-2/story.css';
 import '../styles/blanc-2/extensions.css';
 import '../styles/blanc-2/features.css';
 import '../styles/blanc-2/site.css';
-import { pins } from '../data/blanc-2-pins';
+import HomeIsland from '../components/HomeIsland.astro';
 
 const title = 'Blanc 2 — Try the desktop browser beta';
 const description = 'Explore the new Island, Chrome extensions and built-in ad blocking in Blanc 2. Try the desktop beta for Mac, Windows and Linux, or discover Blancmail.';
@@ -94,25 +94,15 @@ const home = SITE_ORIGIN + '/';
   <div class="stage">
     <div class="island-shell">
       <div class="slot"><button id="resting" class="hide" aria-label="Open the Island"></button></div>
-      <div class="panel" id="example" role="group" aria-label="Interactive preview of pinned tabs in the Island">
-        <div class="address"><output aria-live="polite" aria-label="Selected tab">blanc.day</output></div>
-        <div class="grid" role="group" aria-label="Example pinned tabs">
-          {pins.map(([domain, name], index) => (
-            <button type="button" class="pin" data-site={domain} aria-label={name} title={name} aria-pressed={index===0}>
-              <img alt="" src={`/blanc-2/${domain}.png`} loading="lazy" />
-            </button>
-          ))}
-        </div>
-        <div class="recent" aria-hidden="true"><img src="/blanc-2/chevron-right.svg" alt="">Recently closed <span>3</span></div>
-      </div>
+      <HomeIsland />
     </div>
-  </div>
-  <div class="controls">
-    <button id="island-toggle" type="button" aria-expanded="true" aria-controls="example"><img src="/blanc-2/chevron-right.svg" alt=""><span>Close Island</span></button>
   </div>
   <div class="explain">
     <h2 id="island-name">Keep it close.</h2>
-    <p>Pin the sites you come back to. They’re right under the address bar every time you open the Island. Try picking a tile.</p>
+    <p>Pin sites, group tabs by project and reopen recently closed pages, all from the Island. Try a tile or a tab.</p>
+    <div class="controls">
+      <button id="island-toggle" type="button" aria-expanded="true" aria-controls="example"><img src="/blanc-2/chevron-right.svg" alt=""><span>Close Island</span></button>
+    </div>
   </div>
 </section>
 <section class="ext-film" id="extensions" aria-label="Extensions dialog animation">
