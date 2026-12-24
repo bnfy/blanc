@@ -12,51 +12,70 @@ import org.robolectric.annotation.Config;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 
 import java.util.Map;
+import java.util.Set;
 
 @RunWith(BaseRobolectricTestRunner.class)
 @Config(manifest = Config.NONE)
 public class SyncedSettingsTest {
     private static final Map<String, String> DARK = Map.of("theme", "dark", "adblockEnabled", "true");
     private static final Map<String, String> LIGHT = Map.of("theme", "light", "adblockEnabled", "true");
+    /** The runner's settings some device set; the rest are its defaults, which nobody chose. */
+    private static final Set<String> CHOSEN = Set.of("theme", "adblockEnabled", "searchEngine");
 
     @Test
     public void aRemoteChangeApplies() {
-        SyncedSettings.Plan plan = SyncedSettings.plan(LIGHT, DARK, LIGHT);
+        SyncedSettings.Plan plan = SyncedSettings.plan(LIGHT, DARK, LIGHT, CHOSEN);
         assertEquals(Map.of("theme", "dark"), plan.apply);
         assertTrue(plan.publish.isEmpty());
     }
 
     @Test
     public void aLocalChangePublishes() {
-        SyncedSettings.Plan plan = SyncedSettings.plan(DARK, LIGHT, LIGHT);
+        SyncedSettings.Plan plan = SyncedSettings.plan(DARK, LIGHT, LIGHT, CHOSEN);
         assertEquals(Map.of("theme", "dark"), plan.publish);
         assertTrue(plan.apply.isEmpty());
     }
 
     @Test
     public void bothChangedLetsTheRunnerDecide() {
-        SyncedSettings.Plan plan = SyncedSettings.plan(DARK, Map.of("theme", "system", "adblockEnabled", "true"), LIGHT);
+        SyncedSettings.Plan plan = SyncedSettings.plan(DARK, Map.of("theme", "system", "adblockEnabled", "true"), LIGHT, CHOSEN);
         assertEquals(Map.of("theme", "system"), plan.apply);
         assertTrue(plan.publish.isEmpty());
     }
 
     @Test
     public void aValueThisPhoneCantShowIsLeftAlone() {
-        SyncedSettings.Plan plan = SyncedSettings.plan(LIGHT, Map.of("theme", "sepia", "adblockEnabled", "true"), LIGHT);
+        SyncedSettings.Plan plan = SyncedSettings.plan(LIGHT, Map.of("theme", "sepia", "adblockEnabled", "true"), LIGHT, CHOSEN);
         assertTrue(plan.apply.isEmpty());
         assertTrue(plan.publish.isEmpty());
     }
 
     @Test
     public void aKeyThisPhoneDoesntHaveIsLeftAlone() {
-        SyncedSettings.Plan plan = SyncedSettings.plan(LIGHT, Map.of("theme", "light", "adblockEnabled", "true", "newtabLayout", "shelf"), LIGHT);
+        SyncedSettings.Plan plan = SyncedSettings.plan(LIGHT, Map.of("theme", "light", "adblockEnabled", "true", "newtabLayout", "shelf"), LIGHT, CHOSEN);
         assertTrue(plan.apply.isEmpty());
         assertTrue(plan.publish.isEmpty());
     }
 
     @Test
     public void nothingAgreedYetTakesTheRunners() {
-        SyncedSettings.Plan plan = SyncedSettings.plan(LIGHT, DARK, Map.of());
+        SyncedSettings.Plan plan = SyncedSettings.plan(LIGHT, DARK, Map.of(), CHOSEN);
+        assertEquals(Map.of("theme", "dark"), plan.apply);
+        assertTrue(plan.publish.isEmpty());
+    }
+
+    // Sync was just turned on: the runner holds its defaults, and the phone its owner's choices.
+    @Test
+    public void nothingAgreedYetKeepsThePhonesOverADefaultNobodyChose() {
+        SyncedSettings.Plan plan = SyncedSettings.plan(withEngine(DARK, "kagi"),
+                withEngine(Map.of("theme", "system", "adblockEnabled", "true"), "duckduckgo"), Map.of(), Set.of());
+        assertEquals(Map.of("theme", "dark", "searchEngine", "kagi"), plan.publish);
+        assertTrue(plan.apply.isEmpty());
+    }
+
+    @Test
+    public void onceAgreedADefaultNobodyChoseIsARemoteChangeLikeAnyOther() {
+        SyncedSettings.Plan plan = SyncedSettings.plan(LIGHT, DARK, LIGHT, Set.of());
         assertEquals(Map.of("theme", "dark"), plan.apply);
         assertTrue(plan.publish.isEmpty());
     }
@@ -70,7 +89,7 @@ public class SyncedSettingsTest {
     @Test
     public void aKnownEngineFromAnotherDeviceIsApplied() {
         SyncedSettings.Plan plan = SyncedSettings.plan(withEngine(LIGHT, "duckduckgo"), withEngine(LIGHT, "kagi"),
-                withEngine(LIGHT, "duckduckgo"));
+                withEngine(LIGHT, "duckduckgo"), CHOSEN);
         assertEquals(Map.of("searchEngine", "kagi"), plan.apply);
         assertTrue(plan.publish.isEmpty());
     }
@@ -78,7 +97,7 @@ public class SyncedSettingsTest {
     @Test
     public void aLocalEngineChangePublishes() {
         SyncedSettings.Plan plan = SyncedSettings.plan(withEngine(LIGHT, "brave"), withEngine(LIGHT, "duckduckgo"),
-                withEngine(LIGHT, "duckduckgo"));
+                withEngine(LIGHT, "duckduckgo"), CHOSEN);
         assertEquals(Map.of("searchEngine", "brave"), plan.publish);
         assertTrue(plan.apply.isEmpty());
     }
@@ -87,7 +106,7 @@ public class SyncedSettingsTest {
     public void aCustomEngineIsNeitherAppliedNorRepublished() {
         for (String agreed : new String[] {"duckduckgo", "kagi", "custom"}) {
             SyncedSettings.Plan plan = SyncedSettings.plan(withEngine(LIGHT, "kagi"), withEngine(LIGHT, "custom"),
-                    withEngine(LIGHT, agreed));
+                    withEngine(LIGHT, agreed), CHOSEN);
             assertTrue(agreed, plan.apply.isEmpty());
             if (!agreed.equals("custom")) assertTrue(agreed, plan.publish.isEmpty());
         }

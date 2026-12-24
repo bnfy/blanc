@@ -63,6 +63,9 @@ final class ProfileSync {
     // Chromium writes its bookmarks a few seconds after a change. Until it surely has, an address
     // this added isn't recorded as held by both, so dying in the gap can't read as a removal.
     static final long SETTLE_MILLIS = 10_000;
+    /** How often, and how many times, a phone that just turned Sync on asks whether its first pass is done. */
+    private static final long FIRST_SYNC_MILLIS = 4_000;
+    private static final int FIRST_SYNC_TRIES = 15;
     static final String SEEN_FAVORITES = "blanc.sync.favorites.seen";
     // The folder both sides last held for each address, as a JSON object ("" for none).
     static final String AGREED_FOLDERS = "blanc.sync.favorites.folders";
@@ -80,6 +83,12 @@ final class ProfileSync {
     private final Map<String, Long> mFresh = new HashMap<>();
     private final List<Runnable> mDone = new ArrayList<>();
     private boolean mRunning;
+    /** Whether the runner has finished a pass with the account since Sync was turned on. */
+    private boolean mSynced;
+    /** The wait for that first pass: a retry is queued, this pass is one, and how many have run. */
+    private boolean mWaiting;
+    private boolean mWaitPass;
+    private int mWaits;
     private boolean mAgain;
 
     ProfileSync(Host host) {
@@ -106,10 +115,13 @@ final class ProfileSync {
                 // The runner didn't answer. That says nothing about Sync being off.
                 finish();
             } else if (!status.optBoolean("enabled")) {
-                mHost.prefs().edit().remove(SEEN_FAVORITES).remove(AGREED_FOLDERS).remove(AGREED_TITLES).remove(LAST_PASS).remove(SEEN_THEME).remove(SEEN_BLOCKING).remove(SEEN_SEARCH_ENGINE).apply();
+                // What the phone and the runner last agreed about settings stays: the runner keeps its
+                // settings while Sync is off, so a setting changed here meanwhile is the newer one.
+                mHost.prefs().edit().remove(SEEN_FAVORITES).remove(AGREED_FOLDERS).remove(AGREED_TITLES).remove(LAST_PASS).apply();
                 schedule(false);
                 finish();
             } else {
+                mSynced = status.optDouble("lastSyncedAt", 0) > 0;
                 schedule(true);
                 favorites();
             }
@@ -311,12 +323,47 @@ final class ProfileSync {
     }
 
     private void settings() {
-        mHost.call("settings.getSettings", "[]", reply -> {
+        // Before the first pull the runner can't hold what the account's devices chose, and a phone
+        // setting published now would carry a newer clock than theirs and replace them.
+        if (!mSynced) {
+            // Nothing else is sure to start a pass once that pull has landed, so ask again for about
+            // a minute. A pass anything else starts (the app coming to the front) begins the wait anew.
+            if (!mWaitPass) mWaits = 0;
+            mWaitPass = false;
+            if (!mWaiting && mWaits < FIRST_SYNC_TRIES) {
+                mWaiting = true;
+                mWaits++;
+                mHost.later(() -> {
+                    mWaiting = false;
+                    mWaitPass = true;
+                    reconcile();
+                }, FIRST_SYNC_MILLIS);
+            }
+            finish();
+            return;
+        }
+        mWaitPass = false;
+        // The export carries a clock for each setting some device set. The runner's own defaults have
+        // none, and settings.getSettings can't tell the two apart.
+        mHost.call("settings.exportForSync", "[]", reply -> {
             JSONObject outer = parse(reply);
-            JSONObject runner = outer != null && outer.optBoolean("ok") ? outer.optJSONObject("value") : null;
+            JSONObject export = outer != null && outer.optBoolean("ok") ? outer.optJSONObject("value") : null;
+            if (export == null) {
+                finish();
+                return;
+            }
+            JSONObject runner = export.optJSONObject("values");
             if (runner == null) {
                 finish();
                 return;
+            }
+            JSONObject clocks = export.optJSONObject("meta");
+            Set<String> chosen = new HashSet<>();
+            if (clocks != null) {
+                for (Iterator<String> keys = clocks.keys(); keys.hasNext();) {
+                    String key = keys.next();
+                    if (clocks.optDouble(key, 0) > 0) chosen.add(key);
+                }
             }
             Map<String, String> theirs = new HashMap<>();
             theirs.put("theme", runner.optString("theme"));
@@ -329,7 +376,7 @@ final class ProfileSync {
             String blocking = mHost.prefs().getString(SEEN_BLOCKING, null);
             if (theme != null) seen.put("theme", theme);
             if (blocking != null) seen.put("adblockEnabled", blocking);
-            SyncedSettings.Plan plan = SyncedSettings.plan(local(), theirs, seen);
+            SyncedSettings.Plan plan = SyncedSettings.plan(local(), theirs, seen, chosen);
             String nextTheme = plan.apply.get("theme");
             if (nextTheme != null) {
                 new SettingsStore(mHost.prefs()).setTheme(nextTheme);
