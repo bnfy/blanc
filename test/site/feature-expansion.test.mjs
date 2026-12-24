@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const { unzipSync } = createRequire(new URL('../../site/package.json', import.meta.url))('three/addons/libs/fflate.module.js');
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
-const captureRoutes = ['start-page', 'workspaces', 'profiles', 'reopen-closed-tabs'];
+const captureRoutes = ['start-page', 'workspaces', 'profiles'];
 const linkTab = process.env.BLANC_SITE_BROWSER === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
@@ -43,7 +43,7 @@ test('expanded pages load their images and fit 360, 768, and 1440 pixel viewport
   try {
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const route of ['/', '/features', '/download', '/faq', '/media', '/features/glance', ...captureRoutes.map(route => `/features/${route}`)]) {
+      for (const route of ['/', '/features', '/download', '/faq', '/media', '/features/glance', '/features/reopen-closed-tabs', ...captureRoutes.map(route => `/features/${route}`)]) {
         assert.equal((await page.goto(`${baseURL}${route}`)).status(), 200, route);
         // Captures inside closed Features popovers stay hidden until opened.
         for (const img of await page.locator('main img[src^="/feature-captures/"]').filter({ visible: true }).all()) {

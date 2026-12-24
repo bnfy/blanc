@@ -1,0 +1,143 @@
+---
+const entries = [
+  { title: 'BMX finals', tabs: [{name: 'BMX finals', photo: 'rider-680'}] },
+  { title: 'Weekend plans', tabs: [
+    {name: 'Skate jam', photo: 'skater-680'},
+    {name: 'Dance battle', photo: 'dancer-680'},
+    {name: 'Roller disco', photo: 'roller-skater'},
+  ] },
+  { title: 'Night skate', tabs: [{name: 'Night skate', photo: 'roller-skater'}] },
+];
+const sprite = '/blanc-2/island-controls.svg#';
+---
+<div class="undo-demo" role="group" aria-label="Sample recently closed tabs">
+  <div class="undo-stage">
+    <div class="undo-island">
+      <div class="undo-address" aria-hidden="true">
+        <span>Search or type URL</span>
+        {['backBtn', 'fwdBtn', 'reload', 'readerBtn', 'heartBtn', 'dismissBtn'].map(name =>
+          <svg><use href={sprite + name} /></svg>)}
+      </div>
+      <div class="undo-band">
+        <div class="undo-head">
+          <button type="button" aria-expanded="true" aria-controls="undo-rows" disabled>
+            <svg><use href={sprite + 'fwdBtn'} /></svg>
+            Recently closed <span>{entries.length}</span>
+          </button>
+          <button type="button" data-clear disabled>Clear all</button>
+        </div>
+        <div id="undo-rows">
+          {entries.map(({title, tabs}) =>
+            <div class="undo-entry">
+              <button type="button" data-open disabled>
+                <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M5.92 2.42 L3.76 4.57 C3.11 5.22 3.11 6.27 3.76 6.91 L5.92 9.04 M3.28 5.75 L9.87 5.75 A3.53 3.53 0 0 1 9.87 12.75 L7.58 12.75"/></svg>
+                {title}{tabs.length > 1 && ' · ' + tabs.length + ' tabs'}
+              </button>
+              <button type="button" data-forget aria-label={'Forget ' + title} title="Forget closed tab" disabled>
+                <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+      <div class="undo-empty" hidden>No recently closed tabs</div>
+    </div>
+    {entries.map(({title, tabs}) =>
+      <div class="undo-result" hidden>
+        <div class="undo-title">
+          <img src="/blanc-2/Paint-2.svg" alt="" />
+          {title}{tabs.length > 1 && ' · ' + tabs.length + ' tabs'}
+        </div>
+        {tabs.map(({name, photo}, i) =>
+          <div class="undo-poster" hidden={i !== 0}>
+            <b>{name}<span>.</span></b>
+            <img src={'/blanc-2/' + photo + '.webp'} alt="" loading="lazy" />
+          </div>
+        )}
+        {tabs.length > 1 &&
+          <div class="undo-switch" role="group" aria-label="Reopened sample tabs">
+            {tabs.map(({name}, i) => <button type="button" aria-pressed={i === 0}>{name}</button>)}
+          </div>}
+      </div>
+    )}
+  </div>
+  <div class="undo-controls" hidden>
+    <button type="button" data-back hidden>← Back to list</button>
+    <button type="button" data-reset>Reset demo <span aria-hidden="true">↺</span></button>
+  </div>
+  <span class="sr-only" role="status"></span>
+</div>
+<script>
+  const demo = document.querySelector<HTMLElement>('.undo-demo')!;
+  const list = demo.querySelector<HTMLElement>('.undo-island')!;
+  const band = list.querySelector<HTMLElement>('.undo-band')!;
+  const empty = list.querySelector<HTMLElement>('.undo-empty')!;
+  const toggle = list.querySelector<HTMLButtonElement>('[aria-controls]')!;
+  const rows = list.querySelector<HTMLElement>('#undo-rows')!;
+  const entries = [...rows.querySelectorAll<HTMLElement>('.undo-entry')];
+  const results = demo.querySelectorAll<HTMLElement>('.undo-result');
+  const clear = list.querySelector<HTMLButtonElement>('[data-clear]')!;
+  const reset = demo.querySelector<HTMLButtonElement>('[data-reset]')!;
+  const back = demo.querySelector<HTMLButtonElement>('[data-back]')!;
+  const status = demo.querySelector<HTMLElement>('[role="status"]')!;
+  demo.querySelector<HTMLElement>('.undo-controls')!.hidden = false;
+  list.querySelectorAll('button').forEach(button => button.disabled = false);
+
+  function expand(open: boolean) {
+    toggle.setAttribute('aria-expanded', String(open));
+    rows.hidden = clear.hidden = !open;
+  }
+  toggle.onclick = () => expand(rows.hidden);
+
+  function updateList() {
+    const remaining = entries.filter(entry => !entry.hidden);
+    toggle.querySelector('span')!.textContent = String(remaining.length);
+    band.hidden = !remaining.length;
+    empty.hidden = !band.hidden;
+    return remaining;
+  }
+  function returnToList() {
+    results.forEach(result => result.hidden = true);
+    list.hidden = false;
+    back.hidden = true;
+    expand(true);
+    const count = updateList().length;
+    status.textContent = count ? count + ' recently closed items.' : empty.textContent;
+    (count ? toggle : reset).focus({preventScroll:true});
+  }
+  back.onclick = returnToList;
+  reset.onclick = () => {
+    entries.forEach(entry => entry.hidden = false);
+    returnToList();
+    status.textContent = 'Sample tabs reset.';
+  };
+  clear.onclick = () => {
+    entries.forEach(entry => entry.hidden = true);
+    returnToList();
+  };
+  entries.forEach((entry, i) => {
+    const open = entry.querySelector<HTMLButtonElement>('[data-open]')!;
+    const result = results[i];
+    const tabs = result.querySelectorAll('button');
+    const posters = result.querySelectorAll<HTMLElement>('.undo-poster');
+    function showTab(index: number) {
+      tabs.forEach((tab, j) => tab.setAttribute('aria-pressed', String(index === j)));
+      posters.forEach((poster, j) => poster.hidden = index !== j);
+    }
+    tabs.forEach((tab, index) => tab.onclick = () => showTab(index));
+    open.onclick = () => {
+      entry.hidden = list.hidden = true;
+      result.hidden = back.hidden = false;
+      showTab(0);
+      status.textContent = 'Reopened ' + open.textContent;
+      (tabs[0] ?? back).focus({preventScroll:true});
+    };
+    entry.querySelector<HTMLButtonElement>('[data-forget]')!.onclick = () => {
+      entry.hidden = true;
+      const remaining = updateList();
+      const next = remaining.find(row => entries.indexOf(row) > i) ?? remaining.at(-1);
+      status.textContent = 'Removed ' + open.textContent + ' from Recently closed.';
+      (next?.querySelector('button') ?? reset).focus({preventScroll:true});
+    };
+  });
+</script>
