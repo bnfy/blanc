@@ -359,6 +359,82 @@ public class ProfileSyncTest implements ProfileSync.Host {
         assertEquals(Set.of("a"), seen());
     }
 
+    // A favorite that came from another device and was removed there seconds later isn't yet written
+    // down as held by both, so it used to read as one saved on this phone and went out to every device
+    // again.
+
+    /** The favorite arrives from the runner and Chromium takes it; then the other device removes it. */
+    private ProfileSync arrivedThenRemovedElsewhere() {
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + held("a", "a", null, mWall) + "]}");
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        assertEquals(1, mApplied.size());
+        mModel = "[" + held("a", "a", null, mWall) + "]";
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[]}");
+        mApplied.clear();
+        mCalls.clear();
+        return profile;
+    }
+
+    @Test
+    public void aFavoriteRemovedElsewhereSecondsAfterItArrivedIsRemovedHere() {
+        ProfileSync profile = arrivedThenRemovedElsewhere();
+        mNow = 3000;
+        mWall += 3000;
+        profile.reconcile();
+        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertEquals(1, mApplied.size());
+        assertTrue(mApplied.toString(), mApplied.get(0).contains("\"remove\":[{"));
+        assertTrue(seen().isEmpty());
+    }
+
+    @Test
+    public void aFavoriteRemovedElsewhereIsRemovedHereAtThePassThatWouldHaveAgreedIt() {
+        ProfileSync profile = arrivedThenRemovedElsewhere();
+        mNow = ProfileSync.SETTLE_MILLIS + 1000;
+        mWall += ProfileSync.SETTLE_MILLIS + 1000;
+        mLater.get(0).run();
+        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.toString().contains("\"remove\":[{"));
+    }
+
+    // Only this run of the app knows the favorite came from the runner. After a restart it reads as
+    // any favorite the phone holds and the runner doesn't: it is kept and published, never removed.
+    @Test
+    public void afterARestartAFavoriteTheRunnerLacksIsStillPublishedNotRemoved() {
+        arrivedThenRemovedElsewhere();
+        mNow = 3000;
+        new ProfileSync(this).reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    @Test
+    public void aFavoriteSavedHereAgainAfterItArrivedIsPublished() {
+        ProfileSync profile = arrivedThenRemovedElsewhere();
+        mNow = 3000;
+        mWall += 3000;
+        // Removed here and saved again: this phone's newer word, as after any pass.
+        mModel = "[" + held("a", "a", null, mWall) + "]";
+        profile.reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    @Test
+    public void whatArrivedIsForgottenWhenSyncIsTurnedOff() {
+        ProfileSync profile = arrivedThenRemovedElsewhere();
+        mReplies.put("sync.status", "{\"ok\":true,\"value\":{\"enabled\":false}}");
+        profile.reconcile();
+        // Sync comes back on, perhaps to another account: the phone's favorite is the phone's.
+        mReplies.put("sync.status", ON);
+        mCalls.clear();
+        mNow = 3000;
+        profile.reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
     @Test
     public void aRunWaitsForThePassToSettle() {
         List<String> order = new ArrayList<>();

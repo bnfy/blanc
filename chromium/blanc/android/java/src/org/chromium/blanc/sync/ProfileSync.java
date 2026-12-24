@@ -62,6 +62,9 @@ final class ProfileSync {
     private static final String TAG = "BlancSync";
     // Chromium writes its bookmarks a few seconds after a change. Until it surely has, an address
     // this added isn't recorded as held by both, so dying in the gap can't read as a removal.
+    // Meanwhile mFresh remembers that the address came from the runner, so one removed elsewhere in
+    // those seconds is removed here and not published again as if it had been saved on this phone.
+    // That is kept in memory only: after a restart such a favorite is published, never removed.
     static final long SETTLE_MILLIS = 10_000;
     /** How often, and how many times, a phone that just turned Sync on asks whether its first pass is done. */
     private static final long FIRST_SYNC_MILLIS = 4_000;
@@ -118,6 +121,8 @@ final class ProfileSync {
                 // What the phone and the runner last agreed about settings stays: the runner keeps its
                 // settings while Sync is off, so a setting changed here meanwhile is the newer one.
                 mHost.prefs().edit().remove(SEEN_FAVORITES).remove(AGREED_FOLDERS).remove(AGREED_TITLES).remove(LAST_PASS).apply();
+                // With Sync off the phone's favorites are the phone's, wherever they came from.
+                mFresh.clear();
                 schedule(false);
                 finish();
             } else {
@@ -216,7 +221,7 @@ final class ProfileSync {
         }
         SyncedFavorites.Plan plan = SyncedFavorites.plan(mine, theirs,
                 mHost.prefs().getStringSet(SEEN_FAVORITES, new HashSet<>()), agreed(AGREED_FOLDERS),
-                agreed(AGREED_TITLES), mHost.prefs().getLong(LAST_PASS, 0));
+                agreed(AGREED_TITLES), mHost.prefs().getLong(LAST_PASS, 0), mFresh.keySet());
         long now = mHost.now();
         mFresh.values().removeIf(at -> now - at >= SETTLE_MILLIS);
         for (Entry entry : plan.addToModel) mFresh.put(entry.url, now);

@@ -26,7 +26,9 @@ import java.util.Set;
  * Clients"), the same folder however its names are capitalized. A favorite this phone can't match
  * one to one (an address saved twice, a path too long to store) is `blocked` and left alone on
  * both sides, as desktop leaves it. One removed elsewhere but saved here again since the last pass
- * (or put back by Undo) is published again instead of removed here.
+ * (or put back by Undo) is published again instead of removed here. `arrived` is every address
+ * this phone took from the runner that isn't in `seen` yet: if the runner drops one of those, it is
+ * removed here like a seen one, where any other address only this phone holds is a new Favorite.
  */
 @NullMarked
 public final class SyncedFavorites {
@@ -115,6 +117,12 @@ public final class SyncedFavorites {
     /** `lastPass` is when the last pass was written down, in ms; 0 for never. */
     public static Plan plan(List<Entry> modelEntries, List<Entry> runnerEntries, Set<String> seen,
             Map<String, String> agreed, Map<String, String> agreedTitles, long lastPass) {
+        return plan(modelEntries, runnerEntries, seen, agreed, agreedTitles, lastPass, Set.of());
+    }
+
+    /** `arrived` is every address this phone took from the runner and hasn't yet written into `seen`. */
+    public static Plan plan(List<Entry> modelEntries, List<Entry> runnerEntries, Set<String> seen,
+            Map<String, String> agreed, Map<String, String> agreedTitles, long lastPass, Set<String> arrived) {
         Map<String, Entry> model = byUrl(modelEntries);
         Map<String, Entry> runner = byUrl(runnerEntries);
         Plan plan = new Plan();
@@ -149,9 +157,12 @@ public final class SyncedFavorites {
                 }
                 plan.agreed.put(entry.url, folder);
                 plan.agreedTitles.put(entry.url, title);
-            } else if (seen.contains(entry.url) && !(lastPass > 0 && entry.changedAt > lastPass)) {
+            } else if ((seen.contains(entry.url) || arrived.contains(entry.url))
+                    && !(lastPass > 0 && entry.changedAt > lastPass)) {
+                // Removed elsewhere. One that only arrived was the runner's, never this phone's to
+                // publish, and it stays out of `seen`: it was never written down as held by both.
                 plan.removeFromModel.add(entry);
-                plan.seen.add(entry.url);
+                if (seen.contains(entry.url)) plan.seen.add(entry.url);
             } else {
                 plan.addToRunner.add(entry);
             }
