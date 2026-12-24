@@ -87,8 +87,8 @@ jobs:
     # Prepare runners while Astro builds. Synchronize only at artifact download.
     runs-on: ubuntu-latest
     container:
-      # Playwright v1.66.0-noble-amd64, matching package-lock.json.
-      image: mcr.microsoft.com/playwright@sha256:9b4975e222e115bde1adf7e3b155f21996c6134e772a036d5c5e031ae73f4eb2
+      # Playwright v1.66.0-noble OCI index, matching package-lock.json.
+      image: mcr.microsoft.com/playwright@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
       options: --shm-size=2g
     strategy:
       fail-fast: false
