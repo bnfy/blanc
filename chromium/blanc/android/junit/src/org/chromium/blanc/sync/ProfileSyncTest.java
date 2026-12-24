@@ -35,6 +35,9 @@ public class ProfileSyncTest implements ProfileSync.Host {
     private final List<String> mCalls = new ArrayList<>();
     private final Map<String, String> mArgs = new HashMap<>();
     private final List<String> mApplied = new ArrayList<>();
+    /** What happens on the phone while the runner works on a call, before it answers. */
+    private final Map<String, Runnable> mDuring = new HashMap<>();
+    private boolean mBlocking = true;
     private String mModel = "[]";
     private final List<Boolean> mSchedules = new ArrayList<>();
     private final List<Runnable> mLater = new ArrayList<>();
@@ -62,13 +65,15 @@ public class ProfileSyncTest implements ProfileSync.Host {
     public void call(String method, String args, Callback<String> done) {
         mCalls.add(method);
         mArgs.put(method, args);
+        Runnable during = mDuring.remove(method);
+        if (during != null) during.run();
         done.onResult(mReplies.getOrDefault(method, "{\"ok\":true,\"value\":null}"));
     }
 
     @Override public String favoritesList() { return mModel; }
     @Override public void favoritesApply(String plan) { mApplied.add(plan); }
-    @Override public boolean blockingEnabled() { return true; }
-    @Override public void setBlockingEnabled(boolean on) {}
+    @Override public boolean blockingEnabled() { return mBlocking; }
+    @Override public void setBlockingEnabled(boolean on) { mBlocking = on; }
     @Override public SharedPreferences prefs() { return mPrefs; }
     @Override public void schedule(boolean on) { mSchedules.add(on); }
     @Override public long now() { return mNow; }
@@ -315,6 +320,59 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mCalls.clear();
         reconcile();
         assertFalse(mCalls.contains("settings.setSettings"));
+    }
+
+    // What both sides agree on is what the pass planned with. A setting changed while the runner was
+    // saving used to be written down as agreed though it never went out, and the next pass put the
+    // runner's older value back over it.
+
+    private void agreedOnSettings(String theme, String blocking, String engine) {
+        mPrefs.edit().putString("blanc.sync.theme.seen", theme).putString("blanc.sync.blocking.seen", blocking)
+                .putString("blanc.sync.searchEngine.seen", engine).commit();
+    }
+
+    @Test
+    public void aThemeChangedWhileTheLastOneWasGoingOutIsKeptAndPublishedNext() {
+        agreedOnSettings("system", "true", "duckduckgo");
+        mPrefs.edit().putInt("ui_theme_setting", 2).commit();
+        runnerSettings("{\"theme\":\"system\",\"adblockEnabled\":true,\"searchEngine\":\"duckduckgo\"}", "{}");
+        mDuring.put("settings.setSettings", () -> mPrefs.edit().putInt("ui_theme_setting", 1).commit());
+        reconcile();
+        assertTrue(mArgs.get("settings.setSettings"), mArgs.get("settings.setSettings").contains("\"theme\":\"dark\""));
+        assertEquals("what went out, not what the phone holds now", "dark", mPrefs.getString("blanc.sync.theme.seen", null));
+        // The runner took dark. The phone's light is newer and goes out; dark doesn't come back.
+        runnerSettings("{\"theme\":\"dark\",\"adblockEnabled\":true,\"searchEngine\":\"duckduckgo\"}",
+                "{\"theme\":1797000000000}");
+        mCalls.clear();
+        reconcile();
+        assertEquals(1, mPrefs.getInt("ui_theme_setting", 0));
+        assertTrue(mCalls.toString(), mCalls.contains("settings.setSettings"));
+        assertTrue(mArgs.get("settings.setSettings"), mArgs.get("settings.setSettings").contains("\"theme\":\"light\""));
+        assertEquals("light", mPrefs.getString("blanc.sync.theme.seen", null));
+    }
+
+    @Test
+    public void aSettingChangedWhileAnotherDevicesWasBeingSavedIsPublishedNext() {
+        agreedOnSettings("system", "true", "duckduckgo");
+        runnerSettings("{\"theme\":\"system\",\"adblockEnabled\":false,\"searchEngine\":\"kagi\"}",
+                "{\"adblockEnabled\":1796000000000,\"searchEngine\":1796000000000}");
+        // The runner's blocking switch and engine come here; meanwhile the person picks Brave and
+        // turns blocking back on.
+        // (The favorites half of the pass saves first; this is the save after the settings are read.)
+        mDuring.put("settings.exportForSync", () -> mDuring.put("runner.flush", () -> {
+            mPrefs.edit().putString("blanc.search_engine", "brave").commit();
+            mBlocking = true;
+        }));
+        reconcile();
+        assertEquals("kagi", mPrefs.getString("blanc.sync.searchEngine.seen", null));
+        assertEquals("false", mPrefs.getString("blanc.sync.blocking.seen", null));
+        mCalls.clear();
+        reconcile();
+        assertEquals("brave", mPrefs.getString("blanc.search_engine", null));
+        assertTrue(mBlocking);
+        String published = mArgs.get("settings.setSettings");
+        assertTrue(published, published != null && published.contains("\"searchEngine\":\"brave\"")
+                && published.contains("\"adblockEnabled\":true"));
     }
 
     @Test

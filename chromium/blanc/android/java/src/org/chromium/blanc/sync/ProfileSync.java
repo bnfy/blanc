@@ -385,7 +385,14 @@ final class ProfileSync {
             String blocking = mHost.prefs().getString(SEEN_BLOCKING, null);
             if (theme != null) seen.put("theme", theme);
             if (blocking != null) seen.put("adblockEnabled", blocking);
-            SyncedSettings.Plan plan = SyncedSettings.plan(local(), theirs, seen, chosen);
+            Map<String, String> mine = local();
+            SyncedSettings.Plan plan = SyncedSettings.plan(mine, theirs, seen, chosen);
+            // What both sides hold once this pass lands: the runner's value where the phone took it,
+            // the phone's as it was planned with everywhere else. Not a later read of the phone: a
+            // setting changed while the runner saves hasn't gone out, and written down as agreed it
+            // would read next time as the runner's older value being the new one.
+            Map<String, String> agreed = new HashMap<>(mine);
+            agreed.putAll(plan.apply);
             String nextTheme = plan.apply.get("theme");
             if (nextTheme != null) {
                 new SettingsStore(mHost.prefs()).setTheme(nextTheme);
@@ -404,10 +411,9 @@ final class ProfileSync {
             calls.add(new String[] {"runner.flush", "[]"});
             run(calls, 0, confirmed -> {
                 if (confirmed) {
-                    Map<String, String> now = local();
-                    mHost.prefs().edit().putString(SEEN_THEME, now.get("theme"))
-                            .putString(SEEN_BLOCKING, now.get("adblockEnabled"))
-                            .putString(SEEN_SEARCH_ENGINE, now.get("searchEngine")).apply();
+                    mHost.prefs().edit().putString(SEEN_THEME, agreed.get("theme"))
+                            .putString(SEEN_BLOCKING, agreed.get("adblockEnabled"))
+                            .putString(SEEN_SEARCH_ENGINE, agreed.get("searchEngine")).apply();
                 }
                 finish();
             });
