@@ -34,7 +34,7 @@ const skip = reservations.open ? false : 'reservations are closed (mail-reservat
 test('the banner leads the site pages, and stays off the Mail, legal and What\'s New pages', { skip }, async () => {
   const { page, context } = await openPage();
   try {
-    for (const path of ['/blanc-1', '/features', '/patron']) {
+    for (const path of ['/blanc-1', '/features/island', '/patron']) {
       await page.goto(`${baseURL}${path}`);
       const banner = page.locator('.mail-reserve-banner');
       assert.equal(await banner.count(), 1, `${path}: one banner`);
@@ -51,7 +51,7 @@ test('the banner leads the site pages, and stays off the Mail, legal and What\'s
 });
 
 test('the banner scrolls away while the header stays at the top', { skip }, async () => {
-  for (const path of ['/blanc-1', '/features']) {
+  for (const path of ['/blanc-1', '/features/island']) {
     const { page, context } = await openPage(path);
     try {
       await page.evaluate(() => scrollTo(0, 600));
@@ -94,7 +94,7 @@ test('phones show only the short ask and the Join button, on one 40px line, with
 });
 
 test('clicking the banner opens the iPhone beta on /mail', { skip }, async () => {
-  const { page, context } = await openPage('/features', 390);
+  const { page, context } = await openPage('/features/island', 390);
   try {
     await page.locator('.mail-reserve-banner').click();
     await page.waitForURL(url => new URL(url).pathname === '/mail' && new URL(url).hash === '#download');
@@ -103,7 +103,7 @@ test('clicking the banner opens the iPhone beta on /mail', { skip }, async () =>
 
 test('the open phone menu fits under the banner before the page scrolls', { skip }, async () => {
   // A phone on its side: short enough that the menu, with Browser open, scrolls.
-  const { page, context } = await openPage('/features', 844, 390);
+  const { page, context } = await openPage('/features/island', 844, 390);
   try {
     await page.locator('.site-menu-toggle').click();
     await page.locator('[data-browser-trigger]').click();

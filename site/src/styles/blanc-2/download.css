@@ -1,44 +1,4 @@
-/* The Download page uses the same palette and type scale as the launch page. */
-body[data-page="download"] {
-  --paper: #f5efe1;
-  --ink: #231c11;
-  --orange: #f04a0a;
-  --coal: #151411;
-  --gold: #ffbd56;
-  --site-bg: var(--paper);
-  --site-text: var(--ink);
-  --site-text-dim: #615745;
-  --site-border: #231c1138;
-  background: var(--paper);
-  color: var(--ink);
-  font: 500 18px/1.35 var(--font-brand-text);
-}
-.dl-header, [data-page="download"] .end .wrap {
-  width: min(89.8%, 1556px);
-  margin-inline: auto;
-}
-.dl-header, .dl-header nav, .dl-header a, .dl-header button:not([hidden]) {
-  display: flex;
-  align-items: center;
-}
-.dl-header { min-height: clamp(74px, 6.6vw, 106px); justify-content: space-between; }
-.dl-header nav { gap: clamp(18px, 3vw, 48px); font-size: clamp(16px, 1.4vw, 21px); font-weight: 620; }
-.dl-header a { color: inherit; text-decoration: none; gap: 7px; min-height: 44px; }
-.dl-brand img { display: block; width: clamp(112px, 10.5vw, 160px); height: auto; }
-.dl-header button, :where([data-page="download"] .end) button {
-  font-family: inherit;
-  color: inherit;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-}
-.dl-header button { justify-content: center; width: 44px; height: 44px; margin-inline: -12px; }
-.dl-header :is(a, button):hover { color: #a73002; }
-[data-page="download"] .end { line-height: 1.35; }
-:where([data-page="download"] .end) a { color: inherit; text-decoration: none; }
-:where([data-page="download"] .end) :is(h2, p) { margin: 0; }
-.dl h2, [data-page="download"] .end-news h2 { font-family: var(--site-font-display); font-weight: 900; }
+.dl h2 { font-family: var(--site-font-display); font-weight: 900; }
 .dl { max-width: 1180px; margin: auto; padding: 0 24px; text-align: center; }
 .dl-hero {
   min-height: min(76svh, 820px);
@@ -245,7 +205,6 @@ body[data-page="download"] {
   .dl-beta-detail { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 24px; }
   .dl-beta-versions > div { padding-inline: 14px; }
   .dl-beta-versions dd { font-size: 11px; overflow-wrap: anywhere; }
-  .dl-header nav a:first-child { display: none; }
 }
 @media (max-width: 650px) {
   .dl { padding-inline: 18px; }
@@ -266,7 +225,6 @@ body[data-page="download"] {
   .dl-actions label, .dl-installer:not([hidden]) { font-size: clamp(13px, 3.8vw, 16px); }
 }
 @media (max-width: 480px) {
-  .dl-header nav a[href="/support"] { display: none; }
   .dl-beta-linux { flex-direction: column; }
   .dl-tile-button { padding-inline: 14px; font-size: clamp(15px, 4.15vw, 18px); }
   .dl-beta-name .dl-requirement { text-wrap: balance; }

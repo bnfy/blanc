@@ -26,3 +26,18 @@ test('Blanc 2 homepage copy matches the reviewed release and launch claims', () 
     }
   }
 });
+
+test('Features tour copy is backed by the desktop beta and separates the older demos', () => {
+  const tour = require('../../docs/website-blanc-2-features-claims.json');
+  const source = fs.readFileSync(path.join(root, tour.source), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'site/src/pages/features.astro'), 'utf8');
+  const copy = Array.from(source.matchAll(/copy: '(.+)',/g), match => match[1]);
+  assert.equal(copy.length, 3);
+  assert.deepEqual(copy, tour.claims.filter(c => c.subject === 'Blanc 2 desktop beta').map(c => c.exactWording));
+  assert.ok(source.includes('For Blanc 1 on desktop.'));
+  for (const claim of tour.claims) {
+    assert.ok((source + page).includes(claim.exactWording));
+    assert.ok(claim.evidence.length && claim.qualification);
+    assert.ok(['verified', 'qualified'].includes(claim.verdict));
+  }
+});
