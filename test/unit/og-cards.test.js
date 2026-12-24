@@ -89,7 +89,7 @@ test('the card generators set their titles in Allo Display and their text in All
   const og = fs.readFileSync(path.join(ROOT, 'site/scripts/render-og-cards.mjs'), 'utf8');
   assert.match(og, /docs\/design-system\/wordmark\/blanc-wordmark-stacked-light\.svg/);
   assert.ok(og.includes('/blanc-2/Blanc-2.svg'));
-  assert.ok(og.includes("document.querySelector('.glance-art')"));
+  for (const selector of ['.glance-art', '.reopen-art']) assert.ok(og.includes("art: '" + selector + "'"));
   assert.doesNotMatch(og, /little less browser/i);
   // Blancmail's card is set in Allo, never Blubird (owner, December 4, 2026).
   const mail = fs.readFileSync(path.join(ROOT, 'site/scripts/render-mail-og-card.mjs'), 'utf8');

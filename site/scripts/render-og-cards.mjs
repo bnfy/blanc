@@ -9,7 +9,7 @@
  * tab-groups cards were a small pill stranded on an otherwise empty field.
  *
  *   launch   The Blanc 2 lockup, skateboarder and Island.
- *   glance   The guide’s floating card illustration and headline.
+ *   guide    A Blanc 2 guide’s own hero illustration and headline.
  *   horizon  Legacy Blanc family artwork over the Start Page.
  *   window   Copy on the left, a native capture on the right.
  *   figure   An open panel beside the copy, or a resting pill standing on the
@@ -50,7 +50,7 @@ const CARDS = [
   },
   {
     out: 'feature-glance.png',
-    layout: 'glance',
+    layout: 'guide', slug: 'glance', art: '.glance-art', size: 124, top: 171, width: 620, artTop: 78,
   },
   {
     out: 'feature-workspaces.png',
@@ -74,9 +74,7 @@ const CARDS = [
   },
   {
     out: 'feature-reopen-closed-tabs.png',
-    capture: 'reopen-closed-tabs-v1.36.0.png',
-    kicker: 'reopen closed tabs',
-    headline: 'Get the tab back, not just its address.',
+    layout: 'guide', slug: 'reopen-closed-tabs', art: '.reopen-art', size: 88, top: 146, width: 565, artTop: 79,
   },
   {
     out: 'feature-island.png',
@@ -207,26 +205,24 @@ const THEMES = {
 // room simply runs past their place on the card.
 const SHADOW_ROOM = 120;
 
-// Use the same local images as the launch page. Take the Glance illustration
-// straight from the built guide so card controls stay in step with the page.
+// Use the launch page assets and the built guides’ own illustrations.
 async function renderBlanc2(card) {
   const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, reducedMotion: 'reduce' });
   await page.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
-  const glance = card.layout === 'glance';
-  if (glance) {
-    await page.goto(origin + '/features/glance');
-    await page.evaluate(() => {
+  if (card.layout === 'guide') {
+    await page.goto(origin + '/features/' + card.slug);
+    await page.evaluate(selector => {
       const brand = document.querySelector('.dl-brand img');
-      const title = document.querySelector('.glance-guide h1');
-      const art = document.querySelector('.glance-art');
+      const title = document.querySelector('.blanc-guide h1');
+      const art = document.querySelector(selector);
       document.body.replaceChildren(brand, title, art);
-    });
+    }, card.art);
     await page.addStyleTag({ content: `
       html, body { background: #f5efe1; }
-      body > img { position: absolute; left: 55px; top: 171px; width: 269px; height: auto; }
-      body > h1 { position: absolute; left: 61px; top: 288px; font: 900 124px/.96 var(--site-font-display); margin: 0; }
+      body > img { position: absolute; left: 55px; top: ${card.top}px; width: 269px; height: auto; }
+      body > h1 { position: absolute; left: 61px; top: ${card.top + 117}px; font: 900 ${card.size}px/.96 var(--site-font-display); margin: 0; }
       body > h1 span { color: var(--orange); }
-      .glance-art { position: absolute; top: 78px; right: 54px; width: 620px; }
+      ${card.art} { position: absolute; top: ${card.artTop}px; right: 54px; width: ${card.width}px; }
     ` });
   } else {
     await page.setContent(`<!doctype html><style>
@@ -249,10 +245,10 @@ async function renderBlanc2(card) {
     await Promise.all([...document.images].map(image => image.decode()));
     await document.fonts.ready;
   });
-  if (glance) {
+  if (card.layout === 'guide') {
     await page.evaluate(() => {
       const [logo, title, art] = [...document.body.children].map(el => el.getBoundingClientRect());
-      if (logo.bottom >= title.top || title.right >= art.left) throw new Error('Overlapping Glance card artwork');
+      if (logo.bottom >= title.top || title.right >= art.left) throw new Error('Overlapping guide card artwork');
     });
   }
   await page.screenshot({ path: path.join(PUBLIC_ROOT, card.out) });
@@ -475,7 +471,7 @@ function compose(card, art) {
 try {
   for (const card of CARDS) {
     if (selectedOutput && card.out !== selectedOutput) continue;
-    if (card.layout === 'launch' || card.layout === 'glance') {
+    if (card.layout === 'launch' || card.layout === 'guide') {
       await renderBlanc2(card);
       console.log(`Rendered ${card.out}`);
       continue;

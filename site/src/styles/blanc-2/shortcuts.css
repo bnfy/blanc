@@ -1,3 +1,5 @@
+@import './keycaps.css';
+
 .keys-guide .guide-intro { grid-template-columns: 50% 48%; padding-block: clamp(36px, 3.75vw, 64px) clamp(52px, 5vw, 88px); }
 .keys-guide h1 { font-size: min(7.02vw, 111px); line-height: .92; margin: .3em 0 .34em -.037em; }
 .keys-guide .guide-intro p { font-size: 1.04em; line-height: 1.7; max-width: 41ch; text-wrap: pretty; }
@@ -14,41 +16,11 @@
   text-decoration: none;
 }
 .key-flash { position: absolute; width: 121%; max-width: none; top: -8%; left: -12%; color: var(--orange); overflow: visible; }
-.cap {
-  position: absolute;
-  border-radius: 18%;
-  transform: rotate(var(--tilt)) skew(-3deg);
-  background: linear-gradient(110deg, #201f1c 5%, #393835 27%, #12110f 72%, #393632 90%, #171613);
-  box-shadow: 0 .4cqw .3cqw #21180885, 0 2cqw 2cqw -.65cqw #26160760, 0 7cqw 6cqw -3cqw #44240880, inset 0 -.4cqw .4cqw #17140e80;
-}
+.cap-slash { --tilt: 13deg; right: 1%; top: 9%; width: 39%; height: 54%; }
 .cap-mod { --tilt: -13deg; left: 2%; top: 22%; width: 52%; height: 59%; color: #fff6e6; }
-.cap-slash {
-  --tilt: 13deg;
-  right: 1%; top: 9%; width: 39%; height: 54%; color: #2a2016;
-  background: linear-gradient(110deg, #c07012, #ed9121 22%, #cf7511 68%, #f7a13a 88%, #a85304);
-}
-.cap-top {
-  position: absolute;
-  inset: 1% 2% 10%;
-  border-radius: 17%;
-  background: radial-gradient(ellipse at 61% 70%, #262421, #383735 63%, #464542);
-  box-shadow: inset .2cqw .3cqw .4cqw #ffffff5c, inset -.1cqw -.1cqw .25cqw #ffffff60, 0 .3cqw .25cqw #100b0759;
-  text-shadow: 0 .2cqw .17cqw #0003;
-  font: 650 5cqw/1 var(--font-brand-text);
-  letter-spacing: -.035em;
-}
 .cap-mod svg { position: absolute; width: 25%; top: 13%; right: 10%; }
 .cap-mod span span { position: absolute; right: 10%; bottom: 13%; }
 .cap-mod .keys-pc { font-size: 1.65em; }
-.cap-slash .cap-top {
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse at 55% 68%, #ffb03c 8%, #ffc45f 69%, #ffd584);
-  box-shadow: inset .2cqw .4cqw .6cqw #fff8d1bb, inset -.2cqw -.3cqw .34cqw #ffda8a, 0 .35cqw .35cqw #a7510f87;
-  font-size: 22cqw;
-  font-weight: 720;
-  text-shadow: 0 .25cqw .12cqw #ffecb770;
-}
 @media (prefers-reduced-motion: no-preference) {
   .cap-top { transition: transform .18s; animation: key-tap .65s ease-out .35s; }
   .cap-slash .cap-top { animation-delay: .5s; transition-delay: .07s; }
