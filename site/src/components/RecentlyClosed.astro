@@ -102,7 +102,7 @@ const sprite = '/blanc-2/island-controls.svg#';
     back.hidden = true;
     expand(true);
     const count = updateList().length;
-    status.textContent = count ? count + ' recently closed items.' : empty.textContent;
+    status.textContent = count ? `${count} recently closed ${count === 1 ? 'item' : 'items'}.` : empty.textContent;
     (count ? toggle : reset).focus({preventScroll:true});
   }
   back.onclick = returnToList;

@@ -55,6 +55,7 @@ for (const width of [320, 390, 820, 1440]) {
     await checkPoster('Night skate');
     await button('← Back to list').click();
     assert.equal(await count(), 1);
+    assert.equal(await sample.getByRole('status').textContent(), '1 recently closed item.');
     await button('BMX finals').click();
     await checkPoster('BMX finals');
     await button('← Back to list').click();
