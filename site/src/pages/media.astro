@@ -4,7 +4,7 @@ import Blanc2Header from '../components/Blanc2Header.astro';
 import Blanc2Footer from '../components/Blanc2Footer.astro';
 import MemoryChart from '../components/MemoryChart.astro';
 import '../styles/media.css';
-import { logos, icons, captures, kit, shortDescription, longDescription } from '../data/media-kit.mjs';
+import { islands, posters, logos, icons, captures, kit, shortDescription, longDescription } from '../data/media-kit.mjs';
 import mac from '../data/blanc-beta.json';
 import windows from '../data/blanc-beta-windows.json';
 import linux from '../data/blanc-beta-linux.json';
@@ -32,6 +32,8 @@ const mail = ['ink', 'white'].map(color => ({
   dark: color === 'white',
 }));
 const groups = [
+  { id: 'island', label: 'The Island', assets: islands, size: '3656 × 336' },
+  { id: 'posters', label: 'Posters', assets: posters },
   { id: 'logos', label: 'Logos', assets: logos, size: '3000 × 1200' },
   { id: 'icons', label: 'App icons', assets: icons, size: '1024 × 1024' },
   { id: 'screens', label: 'Screenshots', assets: captures, size: '2740 × 1716' },
@@ -51,7 +53,7 @@ const sections = [
 ---
 <BaseLayout
   title="Blanc 2 Media Kit — Logos, App Icons and Screenshots"
-  description="Download official Blanc 2 logos, Mac app icons and Start Page screenshots. Get a short description, check desktop beta releases or contact Bananify for press inquiries."
+  description="Download Blanc 2 Island artwork, posters, logos, Mac icons and screenshots. Find desktop beta details and contact Bananify for press inquiries."
   path="/media"
   page="media"
   analytics={false}
@@ -67,7 +69,7 @@ const sections = [
         <h1 id="media-title">Media kit<span>.<svg viewBox="0 0 90 78" aria-hidden="true">
           <path d="M5 61Q31 54 53 61C62 64 59 71 52 70L7 73C0 72-2 65 5 61ZM19 19Q28 11 64 43Q70 53 57 51L22 31Q15 26 19 19ZM62 12C56 2 69-5 74 7l10 27q0 8-7 4Z"/>
         </svg></span></h1>
-        <p>Blanc 2 logos, app icons and screenshots for your story.</p>
+        <p>Blanc 2 artwork, logos and screenshots for your story.</p>
         <div class="media-actions">
           <a class="media-button" href={kit} download>Download kit <span>ZIP</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 17v3h16v-3"/></svg></a>
           <a href="#contact">Press contact <span aria-hidden="true">↓</span></a>
@@ -128,7 +130,7 @@ const sections = [
                 <img src={item.preview || item.svg || item.png} alt="" loading="lazy" decoding="async" />
               </a>
               <figcaption>
-                <div><strong>{item.name}</strong><small>PNG · {size}</small></div>
+                <div><strong>{item.name}</strong><small>PNG · {size ?? `${item.width} × ${item.height}`}</small></div>
                 <div class="media-formats">
                   {item.svg && <a href={item.svg} download aria-label={item.name + ' SVG'}>SVG</a>}
                   <a href={item.png} download aria-label={item.name + ' PNG'}>PNG</a>
@@ -136,6 +138,8 @@ const sections = [
               </figcaption>
             </figure>
           ))}
+          {id === 'island' && <p>Both versions have transparent backgrounds. <a href="/features/island">Explore the Island ↗</a></p>}
+          {id === 'posters' && <p>Blanc 2 launch artwork in portrait and landscape formats.</p>}
           {id === 'logos' && <p>Keep the Blanc wordmark and orange 2 together. <a href="https://github.com/bnfy/blanc/blob/main/ASSET-LICENSE.md">Brand usage terms ↗</a></p>}
           {id === 'icons' && <p>Ink is the default Mac beta icon. Blanc 2 and Blanc 2 Cream are alternate icons.</p>}
           {id === 'screens' && <p>Blanc 2 desktop beta on Mac. Download the original full-resolution PNGs.</p>}

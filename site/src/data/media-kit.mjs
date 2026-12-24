@@ -1,5 +1,26 @@
 // Shared by the press gallery and the static ZIP. Mail and the Blanc 1
 // archive stay separate so an editor can't pick up the wrong product.
+// The two campaign Islands use outlined controls, lettering and marks.
+export const islands = ['dark', 'light'].map(id => ({
+  name: id === 'dark' ? 'Dark Island' : 'Light Island',
+  dark: id === 'light',
+  scale: 4,
+  svg: `/press/blanc-2/blanc-2-island-${id}.svg`,
+  png: `/press/blanc-2/blanc-2-island-${id}.png`,
+}));
+
+export const posters = [
+  ['bmx', 'BMX', 1080, 1350],
+  ['skate', 'Skateboarding', 1080, 1350],
+  ['balance', 'Balancing act', 1080, 1350],
+  ['pins', 'Keep it close', 2160, 2700],
+  ['wide', 'Go anywhere · Wide', 1200, 630],
+].map(([id, name, width, height]) => ({
+  name, width, height,
+  png: `/press/blanc-2/blanc-2-poster-${id}.png`,
+  preview: `/press/blanc-2/blanc-2-poster-${id}.webp`,
+}));
+
 export const logos = [
   { name: 'Blanc 2 on light', svg: '/blanc-2/Blanc-2.svg', png: '/press/blanc-2/blanc-2-ink.png' },
   { name: 'Blanc 2 on dark', svg: '/blanc-2/Blanc-2-light.svg', png: '/press/blanc-2/blanc-2-cream.png', dark: true },

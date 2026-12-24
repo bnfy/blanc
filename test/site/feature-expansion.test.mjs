@@ -105,12 +105,17 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
     // Mail and the Blanc 1 archive must stay out of the Blanc 2 kit.
     const zip = page.locator('main a[href$=".zip"][download]');
     const archive = unzipSync(await (await context.request.get(new URL(await zip.getAttribute('href'), baseURL).href)).body());
-    assert.equal(Object.keys(archive).length, 10);
+    assert.equal(Object.keys(archive).length, 19);
+    assert.ok(!Object.keys(archive).some(name => name.includes('island-open')));
+    assert.ok(await page.locator('#assets-island').isVisible(), 'Island art leads the downloads');
+    assert.ok(await page.locator('input[name="asset"][value="island"]').isChecked());
     const copy = Buffer.from(archive['Blanc 2.txt']).toString();
     for (const button of await page.locator('.media-describe-card [data-copy]').all()) {
       assert.ok(copy.includes(await button.getAttribute('data-copy')));
     }
     const groups = [
+      ['island', 4, '3656x336'],
+      ['posters', 5, ['1080x1350', '1080x1350', '1080x1350', '2160x2700', '1200x630']],
       ['logos', 4, '3000x1200'], ['icons', 3, '1024x1024'],
       ['screens', 2, '2740x1716'], ['mail', 4, '3000x759'],
     ];
@@ -118,6 +123,7 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
       await page.locator('.media-heading label:has(input[value="' + group + '"])').click();
       const files = page.locator('#assets-' + group + ' figcaption a[download]:visible');
       assert.equal(await files.count(), count, group);
+      let png = 0;
       for (const link of await files.all()) {
         const href = await link.getAttribute('href');
         const response = await context.request.get(new URL(href, baseURL).href);
@@ -131,7 +137,9 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
           if (group === 'mail') assert.match(bytes.toString('utf8', 0, 380), /Sunrise beside the Blancmail lettering/);
         } else {
           assert.equal(bytes.subarray(1, 4).toString(), 'PNG', href);
-          assert.equal([bytes.readUInt32BE(16), bytes.readUInt32BE(20)].join('x'), dimensions, href);
+          const size = Array.isArray(dimensions) ? dimensions[png++] : dimensions;
+          assert.equal([bytes.readUInt32BE(16), bytes.readUInt32BE(20)].join('x'), size, href);
+          if (group === 'island') assert.equal(bytes[25], 6, 'transparent RGBA export');
         }
       }
     }
