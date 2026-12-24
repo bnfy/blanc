@@ -14,14 +14,12 @@ const ledger = JSON.parse(read(`docs/website-blanc-beta-${beta.version}-claims.j
 const feed = read(`site/public${beta.feed}`);
 const page = read('site/src/pages/download.astro');
 
-// The Blanc Beta panel's heading and sentence, then the Mac row (since
-// 2026-11-23 the three betas are rows of one panel; this ledger records the
-// panel's own text).
+// The public release ledger covers the Mac installer and its release details.
+// The shared title and introduction belong to the Download page ledger.
 const section = () => {
-  const start = page.indexOf('<section class="dl-tile dl-tile--beta dl-betas" id="betas"');
   const row = page.indexOf('<article class="dl-beta-row" id="beta"');
-  assert.ok(start > 0 && row > start, 'the Download page has the Blanc Beta panel and its Mac row');
-  return page.slice(start, page.indexOf('</article>', row));
+  assert.ok(row > 0, 'the Download page has the Mac beta');
+  return page.slice(row, page.indexOf('</article>', row));
 };
 const releaseDay = new Date(`${beta.published}T00:00:00Z`)
   .toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -79,11 +77,12 @@ test('every sentence in the section is in the claims ledger, and nothing else is
   assert.match(section(), /href="\/dl\/beta"/);
 });
 
-test('the beta is never one of the platform choices, and leads the tiles', () => {
-  const chooser = page.slice(page.indexOf('data-download-chooser'), page.indexOf('class="dl-version"'));
-  assert.doesNotMatch(chooser, /Blanc Beta/);
-  assert.doesNotMatch(chooser, /dl\/beta/);
-  const tiles = page.slice(page.indexOf('id="download-more"'));
-  assert.ok(tiles.indexOf('id="betas"') > 0 && tiles.indexOf('id="betas"') < tiles.indexOf('id="beta"'), 'Blanc Beta is the first tile');
-  assert.ok(tiles.indexOf('id="beta"') < tiles.indexOf('id="beta-windows"'), 'the Mac row leads');
+test('the Mac beta leads the desktop options, separate from the folded Blanc 1 installers', () => {
+  const beta = page.indexOf('id="betas"');
+  const mac = page.indexOf('id="beta"');
+  const legacy = page.indexOf('<details class="dl-legacy" id="legacy">');
+  assert.ok(beta > 0 && beta < mac && mac < legacy);
+  assert.match(section(), /Download Blanc 2 beta for Mac/);
+  assert.match(page.slice(legacy), /href="\/dl\/mac-arm64"/);
+  assert.doesNotMatch(page.slice(legacy), /href="\/dl\/beta/);
 });

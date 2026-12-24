@@ -95,8 +95,9 @@ const ogImageUrl = SITE + ogImage;
 </head>
 <body data-page={page ?? undefined}>
 <slot name="before-header" />
-<Header variant={header} current={current} />
+<slot name="header"><Header variant={header} current={current} /></slot>
 <slot />
+<slot name="footer">
 {isMail ? (
   <MailFooter measurementControls={analytics} notes={Astro.slots.has('footnotes')}>
     <slot name="footnotes" slot="notes" />
@@ -106,6 +107,7 @@ const ogImageUrl = SITE + ogImage;
     <slot name="footnotes" slot="notes" />
   </Footer>
 )}
+</slot>
 {newsletterPrompt && <NewsletterPrompt />}
 {analytics && <Consent />}
 {analytics && <script src="../scripts/site.js"></script>}

@@ -45,7 +45,7 @@ test('the Download page has an Android tab that leads only to the Google Play li
   const page = await read('site/src/pages/download.astro');
   assert.match(page, /<input class="dl-radio" type="radio" name="dl-os" id="dl-os-android" value="android" \/>/);
   assert.match(page, /<label for="dl-os-android"><PlatformLogo platform="android" \/>Android<\/label>/);
-  const panel = page.match(/<div class="dl-panel" data-os="android">([\s\S]*?)\n        <\/div>/)?.[1] ?? '';
+  const panel = page.match(/<div class="dl-panel" data-os="android" id="android">([\s\S]*?)\n        <\/div>/)?.[1] ?? '';
   assert.match(panel, /<a class="dl-button" href=\{androidStoreUrl\} target="_blank" rel="noopener">Get it on Google Play<\/a>/);
   assert.equal([...panel.matchAll(/href=/g)].length, 1, 'the panel links only to the store listing');
   assert.match(panel, /<p class="dl-meta">Android 10 or later<\/p>/);
