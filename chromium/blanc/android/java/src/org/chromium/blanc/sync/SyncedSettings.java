@@ -7,11 +7,13 @@ import org.chromium.build.annotations.NullMarked;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The settings this phone follows, Blanc for iPhone's: the theme, the blocking switch and the search
  * engine (a synced `custom` or a value from a newer Blanc isn't applied, and never republished). Every other synced key stays in the
- * runner untouched. `seen` holds what both sides last agreed on.
+ * runner untouched. `seen` holds what both sides last agreed on, and `chosen` names the runner's
+ * settings that some device set (they carry a clock); the rest are its defaults.
  */
 @NullMarked
 public final class SyncedSettings {
@@ -28,7 +30,8 @@ public final class SyncedSettings {
 
     private SyncedSettings() {}
 
-    public static Plan plan(Map<String, String> local, Map<String, String> runner, Map<String, String> seen) {
+    public static Plan plan(Map<String, String> local, Map<String, String> runner, Map<String, String> seen,
+            Set<String> chosen) {
         Plan plan = new Plan();
         for (Map.Entry<String, List<String>> key : KEYS.entrySet()) {
             String name = key.getKey();
@@ -36,7 +39,10 @@ public final class SyncedSettings {
             String theirs = runner.get(name);
             String agreed = seen.get(name);
             if (mine == null || theirs == null || mine.equals(theirs)) continue;
-            if (!theirs.equals(agreed) || agreed == null) {
+            // Nothing agreed yet: Sync was just turned on. The runner starts with shipping's defaults,
+            // which nobody chose, and one of those never replaces what this phone's owner did.
+            boolean theirsWins = agreed == null ? chosen.contains(name) : !theirs.equals(agreed);
+            if (theirsWins) {
                 if (key.getValue().contains(theirs)) plan.apply.put(name, theirs);
             } else {
                 plan.publish.put(name, mine);

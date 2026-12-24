@@ -30,7 +30,7 @@ import java.util.Set;
 @RunWith(BaseRobolectricTestRunner.class)
 @Config(manifest = Config.NONE)
 public class ProfileSyncTest implements ProfileSync.Host {
-    private static final String ON = "{\"ok\":true,\"value\":{\"enabled\":true}}";
+    private static final String ON = "{\"ok\":true,\"value\":{\"enabled\":true,\"lastSyncedAt\":1797000000000}}";
     private final Map<String, String> mReplies = new HashMap<>();
     private final List<String> mCalls = new ArrayList<>();
     private final Map<String, String> mArgs = new HashMap<>();
@@ -49,7 +49,13 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mPrefs.edit().clear().commit();
         mReplies.put("sync.status", ON);
         mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[]}");
-        mReplies.put("settings.getSettings", "{\"ok\":true,\"value\":{\"theme\":\"system\",\"adblockEnabled\":true}}");
+        runnerSettings("{\"theme\":\"system\",\"adblockEnabled\":true}", "{}");
+    }
+
+    /** What the runner holds, and the clock of each setting some device set (its defaults have none). */
+    private void runnerSettings(String values, String clocks) {
+        mReplies.put("settings.exportForSync",
+                "{\"ok\":true,\"value\":{\"values\":" + values + ",\"meta\":" + clocks + ",\"tieBreakers\":{}}}");
     }
 
     @Override
@@ -182,8 +188,96 @@ public class ProfileSyncTest implements ProfileSync.Host {
     }
 
     private void engineOnTheRunner(String engine) {
-        mReplies.put("settings.getSettings", "{\"ok\":true,\"value\":{\"theme\":\"system\",\"adblockEnabled\":true,\"searchEngine\":\""
-                + engine + "\"}}");
+        runnerSettings("{\"theme\":\"system\",\"adblockEnabled\":true,\"searchEngine\":\"" + engine + "\"}",
+                "{\"searchEngine\":1796000000000}");
+    }
+
+    // Blanc for Android 1.1.0: turning Sync on put the runner's defaults over the phone's theme and
+    // search engine. The runner starts with shipping's defaults, which no device chose.
+    @Test
+    public void turningSyncOnKeepsThePhonesSettings() {
+        mPrefs.edit().putInt("ui_theme_setting", 2).putString("blanc.search_engine", "kagi").commit();
+        runnerSettings("{\"theme\":\"system\",\"adblockEnabled\":true,\"searchEngine\":\"duckduckgo\"}", "{}");
+        reconcile();
+        assertEquals(2, mPrefs.getInt("ui_theme_setting", 0));
+        assertEquals("kagi", mPrefs.getString("blanc.search_engine", null));
+        String published = mArgs.get("settings.setSettings");
+        assertTrue(published, published != null && published.contains("\"theme\":\"dark\"")
+                && published.contains("\"searchEngine\":\"kagi\""));
+        assertEquals("dark", mPrefs.getString("blanc.sync.theme.seen", null));
+    }
+
+    @Test
+    public void aSettingAnotherDeviceChoseStillComesToThePhoneAtTurnOn() {
+        mPrefs.edit().putInt("ui_theme_setting", 1).commit();
+        runnerSettings("{\"theme\":\"dark\",\"adblockEnabled\":true}", "{\"theme\":1796000000000}");
+        reconcile();
+        assertEquals(2, mPrefs.getInt("ui_theme_setting", 0));
+        assertFalse(mCalls.contains("settings.setSettings"));
+    }
+
+    // Until the first pull lands the runner can't yet hold what the account's devices chose, and a
+    // setting published now would carry a newer clock than theirs.
+    @Test
+    public void settingsWaitForTheFirstSync() {
+        mReplies.put("sync.status", "{\"ok\":true,\"value\":{\"enabled\":true,\"lastSyncedAt\":0}}");
+        mPrefs.edit().putInt("ui_theme_setting", 2).commit();
+        reconcile();
+        assertFalse(mCalls.contains("settings.exportForSync"));
+        assertFalse(mCalls.contains("settings.setSettings"));
+        assertEquals(2, mPrefs.getInt("ui_theme_setting", 0));
+        assertEquals(null, mPrefs.getString("blanc.sync.theme.seen", null));
+    }
+
+    // Nothing else is sure to start a pass once the first sync has landed, so the wait asks again.
+    @Test
+    public void settingsFollowOnceTheFirstSyncLands() {
+        mReplies.put("sync.status", "{\"ok\":true,\"value\":{\"enabled\":true,\"lastSyncedAt\":0}}");
+        mPrefs.edit().putInt("ui_theme_setting", 2).commit();
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        assertEquals(1, mLater.size());
+        mReplies.put("sync.status", ON);
+        mLater.remove(0).run();
+        assertTrue(mCalls.contains("settings.setSettings"));
+        assertTrue(mLater.isEmpty());
+    }
+
+    @Test
+    public void aPhoneThatNeverSyncsStopsAsking() {
+        mReplies.put("sync.status", "{\"ok\":true,\"value\":{\"enabled\":true,\"lastSyncedAt\":0}}");
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        int asked = 0;
+        while (!mLater.isEmpty() && asked < 100) {
+            mLater.remove(0).run();
+            asked++;
+        }
+        assertTrue(String.valueOf(asked), asked > 0 && asked < 100);
+        // Any later pass (the app coming to the front, a favorite) starts the wait again.
+        profile.reconcile();
+        assertEquals(1, mLater.size());
+    }
+
+    // The runner keeps its settings through Sync being off, so what the two last agreed has to be
+    // kept too: a setting changed meanwhile is the phone's newer word, not a difference to undo.
+    @Test
+    public void aSettingChangedWhileSyncWasOffIsKeptWhenItIsTurnedOnAgain() {
+        mPrefs.edit().putString("blanc.sync.theme.seen", "light").putString("blanc.sync.blocking.seen", "true")
+                .putString("blanc.sync.searchEngine.seen", "duckduckgo").putInt("ui_theme_setting", 1).commit();
+        seen("a");
+        mReplies.put("sync.status", "{\"ok\":true,\"value\":{\"enabled\":false}}");
+        reconcile();
+        assertTrue(seen().isEmpty());
+        assertEquals("light", mPrefs.getString("blanc.sync.theme.seen", null));
+        mPrefs.edit().putInt("ui_theme_setting", 2).commit();
+        mReplies.put("sync.status", ON);
+        runnerSettings("{\"theme\":\"light\",\"adblockEnabled\":true,\"searchEngine\":\"duckduckgo\"}",
+                "{\"theme\":1796000000000}");
+        mCalls.clear();
+        reconcile();
+        assertEquals(2, mPrefs.getInt("ui_theme_setting", 0));
+        assertTrue(mCalls.contains("settings.setSettings"));
     }
 
     @Test
