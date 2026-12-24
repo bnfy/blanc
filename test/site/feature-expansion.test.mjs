@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const { unzipSync } = createRequire(new URL('../../site/package.json', import.meta.url))('three/addons/libs/fflate.module.js');
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
-const captureRoutes = ['workspaces', 'profiles'];
+const captureRoutes = ['profiles'];
 const linkTab = process.env.BLANC_SITE_BROWSER === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
@@ -42,7 +42,7 @@ test('expanded pages load their images and fit 360, 768, and 1440 pixel viewport
   try {
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const route of ['/', '/features', '/download', '/faq', '/media', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', ...captureRoutes.map(route => `/features/${route}`)]) {
+      for (const route of ['/', '/features', '/download', '/faq', '/media', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', ...captureRoutes.map(route => `/features/${route}`)]) {
         assert.equal((await page.goto(`${baseURL}${route}`)).status(), 200, route);
         // Captures inside closed Features popovers stay hidden until opened.
         for (const img of await page.locator('main img[src^="/feature-captures/"]').filter({ visible: true }).all()) {
@@ -76,8 +76,7 @@ test('new guides have unique metadata, keyboard-reachable captures, and the exis
       titles.add(await page.title());
       descriptions.add(await page.locator('meta[name="description"]').getAttribute('content'));
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), `https://blanc.day/features/${route}`);
-      const feature = route === 'workspaces' ? 'named-workspaces' : route;
-      assert.equal(await page.locator('.feature-close [data-track="feature_cta_click"]').getAttribute('data-feature'), feature);
+      assert.equal(await page.locator('.feature-close [data-track="feature_cta_click"]').getAttribute('data-feature'), route);
       await page.locator('.breadcrumb a').last().focus();
       await page.keyboard.press(linkTab);
       const capture = page.locator(':is(.released-capture, .design-fan-card:not([aria-hidden])) > a').first();
@@ -95,7 +94,7 @@ test('feature hub reaches all fifteen guides and media kit downloads serve their
   try {
     await page.goto(`${baseURL}/features`);
     const hrefs = new Set(await page.locator('.guide-groups a:visible').evaluateAll(links => links.map(link => link.getAttribute('href'))));
-    for (const route of ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security']) assert.ok(hrefs.has(`/features/${route}`), route);
+    for (const route of ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'spaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security']) assert.ok(hrefs.has(`/features/${route}`), route);
     assert.equal(hrefs.size, 15);
     assert.equal(await page.locator('a[href="/features/1password"]').count(), 0);
     await page.locator('#blanc-1 > summary').click();

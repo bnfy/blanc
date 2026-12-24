@@ -21,7 +21,7 @@
             "Type part of a tab’s title or a Space’s name, and pick it."
           ],
           "note": "To send links from other apps to a mini window, turn on Open links from other apps in a mini window in Settings → General. Links that match one of your link rules still go where the rule says.",
-          "learnMore": "/features/workspaces",
+          "learnMore": "/features/spaces",
           "media": {
             "kind": "image",
             "src": "/feature-captures/mini-window-switch-v1.54.0.webp",
@@ -63,7 +63,7 @@
             "Pick a Space in your current profile or choose New space…"
           ],
           "note": "If a tab can’t move, such as a private tab or one playing audio, all the tabs stay in the mini window and Blanc explains why.",
-          "learnMore": "/features/workspaces",
+          "learnMore": "/features/spaces",
           "media": {
             "kind": "image",
             "src": "/feature-captures/mini-window-move-to-space-v1.53.0.webp",
@@ -101,7 +101,7 @@
             "Click the Spaces button at the bottom of the panel."
           ],
           "note": "With one profile, the menu looks as it did before.",
-          "learnMore": "/features/workspaces",
+          "learnMore": "/features/spaces",
           "media": {
             "kind": "image",
             "src": "/feature-captures/spaces-across-profiles-v1.52.0.webp",
@@ -241,7 +241,7 @@
             "Click the Spaces button at the bottom right of the panel."
           ],
           "note": "With vertical tabs, your Space’s mark stays at the top of the side list.",
-          "learnMore": "/features/workspaces",
+          "learnMore": "/features/spaces",
           "media": {
             "kind": "image",
             "src": "/feature-captures/spaces-button-v1.49.0.webp",
@@ -419,7 +419,7 @@
             "For a whole group, use Move Group to Space; for a link, Open Link in Space."
           ],
           "note": "These appear once you have a space. Private tabs don’t offer them.",
-          "learnMore": "/features/workspaces",
+          "learnMore": "/features/spaces",
           "media": {
             "kind": "image",
             "src": "/feature-captures/move-to-space-v1.44.0.webp",

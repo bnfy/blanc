@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Blanc2Header from '../../components/Blanc2Header.astro';
+import Blanc2Footer from '../../components/Blanc2Footer.astro';
+import SpaceSymbol from '../../components/SpaceSymbol.astro';
+import SpaceEditor from '../../components/SpaceEditor.astro';
+import { colors } from '../../data/space-identity.json';
+import '../../styles/blanc-2/guide.css';
+import '../../styles/blanc-2/workspaces.css';
+
+const spaces = [
+  { name: 'On repeat', icon: 'music', color: 'rose', tabs: [
+    ['Live sessions', 'youtube.com'], ['Set list', 'notion.so'], ['Vinyl finds', 'reddit.com'],
+  ] },
+  { name: 'Studio', icon: 'camera', color: 'iris', tabs: [
+    ['Shoot schedule', 'notion.so'], ['Call sheets', 'gmail.com'], ['Lighting ideas', 'youtube.com'], ['Photo books', 'nytimes.com'],
+  ] },
+  { name: 'Weekend', icon: 'coffee', color: 'sage', tabs: [
+    ['Brunch spots', 'reddit.com'], ['Sunday crossword', 'nytimes.com'],
+  ] },
+] as const;
+const paint = (id: string) => colors.find(color => color.id === id)?.hex;
+---
+<BaseLayout
+  title="Blanc Spaces | Save and switch tab sets in Blanc 2"
+  description="Try switching Spaces in Blanc 2. Save a window of tabs, give it a color and symbol, and switch to another project from the Island."
+  path="/features/spaces"
+  page="feature-workspaces"
+  newsletterPrompt={false}
+  social="rich"
+  ogImage="/feature-workspaces.png?blanc-2"
+  ogImageAlt="Blanc 2 Spaces. A listener in orange headphones relaxes on a stack of three Spaces."
+>
+  <script type="application/ld+json" is:inline slot="head">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://blanc.day/" },
+        { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://blanc.day/features" },
+        { "@type": "ListItem", "position": 3, "name": "Spaces", "item": "https://blanc.day/features/spaces" }
+      ]
+    }
+  </script>
+  <Blanc2Header slot="header" page="feature-workspaces" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="blanc-guide spaces-guide">
+    <section class="guide-intro" aria-labelledby="workspaces-title">
+      <div>
+        <a class="guide-back" href="/features#guides">← All guides</a>
+        <h1 id="workspaces-title">Spaces<span>.</span></h1>
+        <p>Keep your work tabs together. Switch to a weekend playlist in the same window, then come back to the tabs you left open.</p>
+        <div class="guide-actions">
+          <a href="#switch-spaces" class="guide-button">Try it <span aria-hidden="true">↓</span></a>
+          <a href="#create-space">Create a Space</a>
+        </div>
+      </div>
+      <div class="spaces-art" aria-hidden="true">
+        <img src="/blanc-2/listener.webp" alt="" width="1536" height="1024" fetchpriority="high" />
+        <svg class="space-burst" viewBox="0 0 100 80">
+          <path d="M87 61Q39 10 52 4Q61 0 87 61M77 68Q3 34 11 23Q18 14 77 68M67 75Q0 80 2 65Q4 56 67 75"/>
+        </svg>
+        <div class="space-stack">
+          {spaces.map(space => <div>
+            <span class="space-tile" style={{background: paint(space.color)}}><SpaceSymbol name={space.icon} /></span>
+            {space.name}<small>{space.tabs.length}</small>
+          </div>)}
+        </div>
+      </div>
+    </section>
+    <section class="spaces-try" id="switch-spaces" aria-labelledby="workspaces-section-0">
+      <div class="guide-split">
+        <div>
+          <h2 id="workspaces-section-0">Switch Spaces<span>.</span></h2>
+          <p>Open the Spaces menu in <a href="/features/island" data-feature="named-workspaces" data-track="feature_cta_click" data-cta-position="related-feature">the Island</a>, or type <kbd>/space</kbd> and press Enter. Pick a Space to bring its tabs into view.</p>
+          <p>Pick On repeat, Studio or Weekend to preview the tabs in each Space.</p>
+        </div>
+        <div class="space-demo">
+          <fieldset>
+            <legend>Spaces</legend>
+            {spaces.map((space, index) => <label>
+              <input type="radio" name="sample-space" value={space.icon} checked={index === 0} aria-controls={'tabs-' + space.icon} />
+              <span class="space-tile" style={{background: paint(space.color)}}><SpaceSymbol name={space.icon} /></span>
+              {space.name}<small>{space.tabs.length}<span class="sr-only"> tabs</span></small>
+            </label>)}
+          </fieldset>
+          <div class="space-panels" aria-live="polite" aria-atomic="true">
+            {spaces.map(space => <div class="space-panel" id={'tabs-' + space.icon}>
+              <strong>{space.name}</strong>
+              <ul>{space.tabs.map(([title, host]) => <li>
+                <img src={'/favicons/' + host + '.ico'} width="20" height="20" alt="" loading="lazy" />{title}
+              </li>)}</ul>
+            </div>)}
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="guide-split spaces-create" id="create-space" aria-labelledby="workspaces-section-1">
+      <div>
+        <h2 id="workspaces-section-1">Make a Space<span>.</span></h2>
+        <p>Choose <strong>New space…</strong> from the Spaces menu. Give it a name, then pick a color and symbol. Try a combination here.</p>
+        <p>In your current profile, choose <strong>This window</strong> to save your current tabs or <strong>Empty</strong> to start fresh. Click <strong>Create space</strong>. You can have up to 25 Spaces per profile.</p>
+      </div>
+      <SpaceEditor />
+    </section>
+    <section class="guide-steps" aria-labelledby="workspaces-note-title">
+      <div class="guide-split">
+        <div>
+          <h2 id="workspaces-note-title">What stays<br /> with you<span>?</span></h2>
+          <p>Blanc saves your regular tabs and <a href="/features/tab-groups">tab groups</a> as you browse in a Space. Private tabs stay out of the saved set.</p>
+        </div>
+        <div class="guide-answers">
+          <details open>
+            <summary>Can I jump straight to a Space?</summary>
+            <p>Yes. Type <kbd>/space Studio</kbd> in the Island and press Enter. If you have a Space called Studio in this profile, Blanc switches to it. Otherwise, it fills in the name for a new Space.</p>
+          </details>
+          <details>
+            <summary>Can I move just one tab?</summary>
+            <p>Once you have a Space, right-click a regular web tab in a window with several tabs. Choose <strong>Move to Space</strong> and pick a destination. Your other tabs stay put.</p>
+          </details>
+          <details>
+            <summary>Why did Blanc open a different window?</summary>
+            <p>If a Space is already open, Blanc brings that window forward. Spaces in the same profile share sign-ins. A Space from another profile opens in that profile’s window.</p>
+            <p>If switching would close private or unsaved tabs, Blanc asks first. Choose <strong>Open in another window</strong> to keep those tabs open.</p>
+          </details>
+          <details>
+            <summary>Do Spaces sync between computers?</summary>
+            <p>Spaces stay on this computer by default. With Sync on in your Personal profile, you can choose which Spaces to share with your other computers.</p>
+          </details>
+          <details>
+            <summary>Can I get a deleted Space back?</summary>
+            <p>Click <strong>Undo</strong> just after deleting it, or open <strong>Recently Deleted</strong> in the Spaces menu and choose <strong>Restore</strong> while it’s still listed.</p>
+          </details>
+          <details>
+            <summary>Can I bring my Spaces from Arc?</summary>
+            <p>Yes. Type <kbd>/bring-tabs</kbd> in the Island and choose the Arc Spaces you want to import. <a href="/arc-alternative">See the switching guide</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="guide-end" aria-labelledby="workspaces-close-title">
+      <h2 id="workspaces-close-title">Try it in Blanc 2<span>.</span></h2>
+      <a class="guide-button" href="/download#betas" data-track="feature_cta_click" data-feature="named-workspaces" data-cta-position="feature-close">Download the beta <span aria-hidden="true">↓</span></a>
+      <p>Using Blanc 1? <a href="/support#workspaces">Read the original guide</a>.</p>
+    </section>
+  </main>
+</BaseLayout>

@@ -36,6 +36,7 @@
   },
   {
     "id": "workspaces",
+    "slug": "spaces",
     "label": "Blanc Spaces",
     "page": "support"
   },

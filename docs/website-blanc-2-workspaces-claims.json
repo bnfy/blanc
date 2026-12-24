@@ -1,0 +1,350 @@
+{
+  "reviewed": "2026-12-24",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.32",
+      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "desktop": {
+      "evidence": [
+        "chromium/blanc/island/workspace-ui.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "qualification": "Desktop beta guide. This page uses local sample data and makes no changes to the reader’s tabs or saved Spaces."
+    },
+    "switcher": {
+      "evidence": [
+        "chromium/blanc/island/workspace-ui.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/island/overlay.js"
+      ],
+      "qualification": "Open the menu or pass an exact name in the current profile. An unknown name prefills the editor. The illustrated tab list shows the result of switching."
+    },
+    "editor": {
+      "evidence": [
+        "chromium/blanc/island/workspace-ui.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/island/space-identity.js"
+      ],
+      "qualification": "This window and Empty apply within the current profile. The preview covers the eight presets and sixteen symbols. The app also has a custom color picker. Creation is limited to 25 active Spaces per profile."
+    },
+    "save": {
+      "evidence": [
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/strings.js"
+      ],
+      "qualification": "Regular tabs and groups in an attached Space can be saved. This is not a guarantee that page drafts or live state survive relaunch."
+    },
+    "move": {
+      "evidence": [
+        "chromium/blanc/island/adapter.js",
+        "chromium/blanc/island/host.js"
+      ],
+      "qualification": "The menu requires at least one Space in the profile. The regular web tab must be eligible and have a destination."
+    },
+    "profiles": {
+      "evidence": [
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/island/workspace-ui.js",
+        "chromium/blanc/browser/ui/spaces_across_profiles.inc",
+        "chromium/blanc/island/strings.js"
+      ],
+      "qualification": "An already open Space can be focused. Cross-profile entries open in their own profile. In-place switching can ask for confirmation or be blocked by a protected page."
+    },
+    "sync": {
+      "evidence": [
+        "chromium/blanc/browser/ui/desktop_shared_spaces.inc",
+        "chromium/blanc/browser/sync/desktop_sync_service.cc",
+        "chromium/blanc/services/sync_runner/shims/desktop-spaces.js",
+        "chromium/tests/fork-steps/shared-spaces.mjs"
+      ],
+      "qualification": "The default profile’s Shared Spaces feature requires enabled Sync and a sharing selection. This makes no promise about mobile or all tabs syncing."
+    },
+    "recovery": {
+      "evidence": [
+        "chromium/blanc/island/workspace-ui.js",
+        "chromium/blanc/island/host.js"
+      ],
+      "qualification": "Undo and Restore refer to retained deletions. No recovery period or restoration of permanently deleted data is promised."
+    },
+    "arc": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/pages/tab-import-arc.js",
+        "chromium/blanc/browser/ui/tab_import.inc"
+      ],
+      "qualification": "The switching guide covers the Arc sidebar file and platform-specific import steps."
+    }
+  },
+  "retiredFrom": "site/src/pages/features/workspaces.astro",
+  "pageSource": "site/src/pages/features/spaces.astro",
+  "retiredWording": [
+    "Save a whole window. Return to it by name.",
+    "When a project takes more than one tab, keep its setup ready to return to. Named Workspaces save a window’s tabs and groups under a name you choose.",
+    "Switch between saved sets from the Island’s workspace control. Named Workspaces is a Patron feature.",
+    "Name it once. Keep it up to date as you browse.",
+    "Save this window or start a new set",
+    "Open the workspace control in the command panel or type /workspace. Active Patrons can save the current window or create a blank named workspace.",
+    "Return without rebuilding the set",
+    "A bound workspace automatically saves its tabs and groups as you browse and returns after relaunch. Switching replaces the current window’s set; a workspace already open elsewhere brings that window forward.",
+    "You decide what belongs together",
+    "Create groups and assign tabs yourself. Blanc saves those choices; it does not detect tasks or organize tabs by meaning.",
+    "Support Blanc and keep your saved workspaces.",
+    "Available on every desktop platform",
+    "Named Workspaces is included with Blanc Patron on macOS, Windows, and Linux. Creating or saving a new workspace requires an active subscription.",
+    "Existing workspaces remain yours",
+    "If membership lapses, existing workspaces remain openable, switchable, and automatically updated. Renaming and removing them continue to work.",
+    "Keep private browsing separate",
+    "Private tabs are excluded from saved workspaces. When a switch would discard private tabs or an unsaved window, Blanc asks you to make an explicit choice.",
+    "Saved on this device, within this profile.",
+    "Named Workspaces are device-local and profile-scoped. They do not sync across devices or move tabs between local profiles. Saving a workspace preserves its tab setup, not every page’s running state.",
+    "Make room for the way you browse.",
+    "Named Workspaces with Blanc Patron | Blanc Browser",
+    "Save a window’s tabs and groups as a Named Workspace with Blanc Patron. Switch sets in place and return after relaunch, with everything stored locally.",
+    "Blanc’s workspace switcher listing saved named workspaces.",
+    "Browsing essentials and ordinary tab groups are free. Blanc Patron is the optional subscription: US$30 per year or US$4 per month, plus applicable tax. It adds saved Named Workspaces. Creating a named workspace requires an active Patron subscription. Named Workspaces are available on macOS, Windows and Linux.",
+    "If membership lapses, existing workspaces remain openable, switchable, and automatically updated. Renaming and removing existing workspaces continue to work if it lapses. Earlier one-time supporters keep their lifetime Patron access.",
+    "A bound space automatically saves its tabs and groups as you browse and returns after relaunch. Switching replaces the current window’s set; a space already open elsewhere brings that window forward.",
+    "Existing spaces remain yours",
+    "Private tabs are excluded from saved spaces. When a switch would discard private tabs or an unsaved window, Blanc asks you to make an explicit choice.",
+    "Bring your Spaces from Arc",
+    "Open the space control in the command panel or type /space. Anyone can save the current window or create a blank space.",
+    "In Bring Your Tabs (type /bring-tabs), choose Arc, and each Space you pick becomes a space here, with its pinned tabs, its Today tabs and its folders as tab groups. Switching from Arc",
+    "Tell spaces apart at a glance",
+    "Free, on every desktop platform.",
+    "Blanc Spaces is free for everyone on macOS, Windows and Linux. Blanc Patron is an optional subscription that supports Blanc’s development; it doesn’t unlock any feature.",
+    "Work, home and side projects, each in its own space.",
+    "Switch spaces from the Island.",
+    "Give each space a colour and a symbol.",
+    "Switch spaces from the Island. Each space’s tabs and groups come back, even after you restart.",
+    "Your spaces stay in this profile and keep updating as you browse. Nothing about them depends on a subscription.",
+    "Saved in this profile. Shared only if you choose.",
+    "Blanc Spaces are profile-scoped and stay on this device unless you share them. Since Blanc 1.45, with Sync on in the Personal profile, you can choose Spaces to keep the same on your other computers. Spaces never move tabs between local profiles. Saving a space preserves its tab setup, not every page’s running state.",
+    "Give each space a color and a symbol. The Spaces button in the command panel shows the current space; click it to switch, edit, reorder or delete a space, with Undo."
+  ],
+  "metadata": {
+    "title": "Blanc Spaces | Save and switch tab sets in Blanc 2",
+    "description": "Try switching Spaces in Blanc 2. Save a window of tabs, give it a color and symbol, and switch to another project from the Island."
+  },
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Spaces.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Keep your work tabs together. Switch to a weekend playlist in the same window, then come back to the tabs you left open.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "switcher",
+        "save"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Switch Spaces.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "switcher"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Open the Spaces menu in the Island, or type /space and press Enter. Pick a Space to bring its tabs into view.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "switcher"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Pick On repeat, Studio or Weekend to preview the tabs in each Space.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "switcher"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Make a Space.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "editor"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Choose New space… from the Spaces menu. Give it a name, then pick a color and symbol. Try a combination here.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "editor"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "In your current profile, choose This window to save your current tabs or Empty to start fresh. Click Create space. You can have up to 25 Spaces per profile.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "editor"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "What stays with you?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "save"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Blanc saves your regular tabs and tab groups as you browse in a Space. Private tabs stay out of the saved set.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "save"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Yes. Type /space Studio in the Island and press Enter. If you have a Space called Studio in this profile, Blanc switches to it. Otherwise, it fills in the name for a new Space.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "switcher"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-12",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Once you have a Space, right-click a regular web tab in a window with several tabs. Choose Move to Space and pick a destination. Your other tabs stay put.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "move"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-13",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "If a Space is already open, Blanc brings that window forward. Spaces in the same profile share sign-ins. A Space from another profile opens in that profile’s window.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "profiles"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-14",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "If switching would close private or unsaved tabs, Blanc asks first. Choose Open in another window to keep those tabs open.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "profiles"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-15",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Spaces stay on this computer by default. With Sync on in your Personal profile, you can choose which Spaces to share with your other computers.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "sync"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-16",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Click Undo just after deleting it, or open Recently Deleted in the Spaces menu and choose Restore while it’s still listed.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "recovery"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-17",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Yes. Type /bring-tabs in the Island and choose the Arc Spaces you want to import. See the switching guide.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "arc"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-18",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-19",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Using Blanc 1? Read the original guide.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/spaces.astro",
+      "exactWording": "Try switching Spaces in Blanc 2. Save a window of tabs, give it a color and symbol, and switch to another project from the Island.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop",
+        "switcher",
+        "editor",
+        "save"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}
