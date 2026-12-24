@@ -100,7 +100,7 @@ test('the handoff sentences show only when the handoff is on', () => {
   assert.doesNotMatch(body.replace(/\{handoff && \([\s\S]*?\n    \)\}/, ''), /Blanc Beta offers to open/);
 });
 
-test('only the homepage and Support streaming answers link to the released Player, and release notes can name it', () => {
+test('only the homepage and Support streaming answers link to the released Player, and Compare and release notes can name it', () => {
   const others = siteFiles('site/src').filter((file) => !['site/src/pages/[player].astro', 'site/src/data/blanc-player.json', 'site/src/styles/player.css', 'site/src/pages/sitemap.xml.js'].includes(file));
   for (const file of others) {
     let text = read(file);
@@ -124,6 +124,14 @@ test('only the homepage and Support streaming answers link to the released Playe
         if (q !== streaming) assert.ok(!q.links?.some(link => link.href.startsWith('/player')));
       }
       text = JSON.stringify(questions.filter(q => q !== streaming && q.id !== 'beta-not-yet'));
+    }
+    if (file === 'site/src/data/compare.json') {
+      const comparison = JSON.parse(text);
+      const playback = comparison.rows.find(row => row.id === 'streaming').cells.blanc;
+      assert.ok(data.release, 'the comparison requires a published Player');
+      assert.match(playback.text, /separate Blanc Player app.*Apple silicon Macs.*Windows x64.*unavailable on Linux/);
+      playback.text = playback.text.replace('Blanc Player', '');
+      text = JSON.stringify(comparison);
     }
     if (file === 'site/src/pages/support.astro') {
       // Both shortcuts open the same streaming answer, never a direct installer.

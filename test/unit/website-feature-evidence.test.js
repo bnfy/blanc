@@ -23,7 +23,7 @@ const cinemaLedger = JSON.parse(read('docs/website-cinematic-homepage-claims-v1.
 const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arcWelcomeLedger = JSON.parse(read('docs/website-arc-welcome-claims.json'));
-const compareLedger = JSON.parse(read('docs/website-compare-claims-v1.56.0.json'));
+const compareLedger = JSON.parse(read('docs/website-compare-claims-2.0.0-beta.31.json'));
 const iphoneLedger = JSON.parse(read('docs/website-iphone-1.0-claims.json'));
 const spacesButtonLedger = JSON.parse(read('docs/website-spaces-button-claims.json'));
 const ipadLedger = JSON.parse(read('docs/website-ipad-1.0.3-claims.json'));
@@ -175,20 +175,31 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
   }
 });
 
-test('the compare chart resolves to public v1.56.0 and every other-browser answer to a page it links', () => {
+test('the comparison resolves to all three desktop betas and linked first-party pages', () => {
   const record = compareLedger;
-  assert.equal(record.publicRelease, 'v1.56.0');
-  assert.equal(execFileSync('git', ['rev-parse', `${record.publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), record.sourceSha);
-  assert.ok(read(record.releaseEvidence).includes(record.sourceSha));
-  for (const group of Object.values(record.evidenceGroups)) {
-    assert.ok(group.qualification && group.evidence.length);
-    assertEvidenceFiles(record.publicRelease, group.evidence);
+  const dataFile = 'site/src/data/compare.json';
+  const data = JSON.parse(read(dataFile));
+  assert.equal(record.reviewed, data.checked);
+  assert.deepEqual(Object.keys(record.releases), Object.keys(data.checkedAgainst));
+  for (const [platform, release] of Object.entries(record.releases)) {
+    assert.equal(release.publicRelease, data.checkedAgainst[platform]);
+    const tag = release.publicRelease;
+    assert.equal(execFileSync('git', ['rev-parse', tag + '^{commit}'], { cwd: root, encoding: 'utf8' }).trim(), release.sourceSha);
+    const published = JSON.parse(read(release.releaseEvidence));
+    assert.equal(published.tag, tag);
+    assert.equal(published.sourceCommit, release.sourceSha);
+    const lane = JSON.parse(execFileSync('git', ['show', tag + ':chromium/lanes/desktop.json'], { cwd: root, encoding: 'utf8' }));
+    assert.equal(Number(lane.version.split('.')[0]), data.chromium);
+    for (const group of Object.values(record.evidenceGroups)) {
+      assert.ok(group.qualification && group.evidence.length);
+      assertEvidenceFiles(tag, group.evidence);
+      for (const file of group.references || []) assert.ok(read(file).length);
+    }
   }
   const recorded = new Map(record.externalSources.map(source => [source.url, source]));
   for (const source of recorded.values()) assert.ok(source.publisher && source.accessedAt && source.supports, source.url);
   const pageFile = 'site/src/pages/compare.astro';
-  const dataFile = 'site/src/data/compare.json';
-  const data = JSON.parse(read(dataFile));
+  for (const source of data.sources) assert.equal(recorded.get(source.url)?.accessedAt, data.checked);
   const wording = file => new Set(record.claims.filter(claim => claim.source === file).map(claim => claim.exactWording));
   // The page's own copy: every heading and paragraph written in the page.
   // Elements that print data ({…}) are covered by the data file below.
@@ -202,7 +213,8 @@ test('the compare chart resolves to public v1.56.0 and every other-browser answe
   const dataWording = wording(dataFile);
   const strings = [
     ...data.rows.flatMap(row => [row.label, ...Object.values(row.cells).map(cell => cell.text)]),
-    ...data.columns.flatMap(column => [column.note, column.endedNote].filter(Boolean)),
+    ...data.columns.map(column => column.name),
+    ...data.sources.map(source => source.title),
     ...data.groups.map(group => group.label),
   ];
   for (const text of strings) assert.ok(dataWording.has(text), `${dataFile}: unrecorded wording: ${text}`);
@@ -214,7 +226,10 @@ test('the compare chart resolves to public v1.56.0 and every other-browser answe
       const claim = record.claims.find(entry => entry.source === dataFile && entry.row === row.id && entry.column === column);
       assert.ok(claim, `${row.id}/${column}: no claim for this cell`);
       assert.equal(claim.exactWording, cell.text, `${row.id}/${column}: recorded answer differs`);
-      if (column === 'blanc') continue;
+      if (column === 'blanc') {
+        assert.ok(claim.evidenceGroups.includes(row.id), row.id);
+        continue;
+      }
       const ids = cell.sources.length ? cell.sources : data.sources.filter(source => source.column === column).map(source => source.id);
       assert.deepEqual([...claim.externalSources].sort(), [...new Set(ids.map(id => urlOf.get(id)))].sort(), `${row.id}/${column}: sources differ`);
     }

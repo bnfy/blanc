@@ -1,29 +1,21 @@
 'use strict';
 
-// The /compare chart (site/src/pages/compare.astro) renders from
-// site/src/data/compare.json. These checks keep the owner-approved shape
-// (docs/superpowers/specs/2026-11-02-compare-page-design.md): eleven rows by
-// five browsers, every other-product cell resting on a recorded first-party
-// source or saying plainly that the sources don't state it, a re-check for
-// each Blanc feature release, and Arc's column leaving after Arc ends.
-
+// Keep /compare tied to dated desktop beta builds and first-party sources.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
 const data = read('site/src/data/compare.json');
-const releases = read('site/src/data/releases.json');
-const load = () => import(pathToFileURL(path.join(ROOT, 'site/src/lib/compare.mjs')).href);
+const releases = read('site/src/data/beta-releases.json');
 const cells = (column) => data.rows.map((row) => row.cells[column]);
 
-test('the chart has the approved 11 rows and 5 columns in order', () => {
+test('the beta chart covers browsing, tabs, devices and cost with live desktop alternatives', () => {
   assert.deepEqual(data.rows.map((row) => row.id),
-    ['platforms', 'cost', 'open-source', 'status', 'blocking', 'extensions', 'ai', 'spaces', 'side-tabs', 'split', 'sync']);
-  assert.deepEqual(data.columns.map((column) => column.id), ['blanc', 'crest', 'arc', 'helium', 'brave']);
+    ['engine', 'extensions', 'blocking', 'streaming', 'ai', 'spaces', 'side-tabs', 'split', 'platforms', 'sync', 'status', 'cost', 'open-source']);
+  assert.deepEqual(data.columns.map((column) => column.id), ['blanc', 'crest', 'helium', 'brave']);
   for (const row of data.rows) {
     assert.ok(row.label?.trim(), row.id);
     assert.deepEqual(Object.keys(row.cells), data.columns.map((column) => column.id), row.id);
@@ -32,7 +24,7 @@ test('the chart has the approved 11 rows and 5 columns in order', () => {
 });
 
 test('the rows sit in four topic groups, each row once, in chart order', () => {
-  assert.deepEqual(data.groups.map((group) => group.label), ['The basics', 'What’s built in', 'Organizing your tabs', 'Across your devices']);
+  assert.deepEqual(data.groups.map((group) => group.label), ['Everyday browsing', 'Managing tabs', 'Devices and sync', 'Availability and cost']);
   assert.deepEqual(data.groups.flatMap((group) => group.rows), data.rows.map((row) => row.id));
 });
 
@@ -59,42 +51,46 @@ test('every non-Blanc cell is sourced or reads Not stated', () => {
   }
 });
 
-test('seven cells record an absence', () => {
-  const absent = data.rows.flatMap((row) => Object.values(row.cells)).filter((cell) => /not stated|no [a-z ]+ stated/i.test(cell.text));
-  assert.equal(absent.length, 7);
+test('missing information is explicit and never treated as lack of a feature', () => {
+  const absent = data.rows.flatMap(row => Object.entries(row.cells)
+    .filter(([, cell]) => cell.text === data.notStated).map(([column]) => [row.id, column]));
+  assert.deepEqual(absent, [['ai', 'helium']]);
 });
 
-test('the chart is re-checked for each Blanc feature release', async () => {
-  const { releaseMinor } = await load();
-  assert.equal(releaseMinor('v1.45.1'), '1.45');
-  assert.equal(releaseMinor('v1.46.0'), '1.46');
-  assert.equal(releaseMinor('v1.47.0'), '1.47');
-  assert.equal(releaseMinor('v1.48.0'), '1.48');
-  assert.equal(releaseMinor('v1.49.0'), '1.49');
-  assert.equal(releaseMinor('v1.50.0'), '1.50');
-  assert.equal(releaseMinor('v1.51.0'), '1.51');
-  assert.equal(releaseMinor('v1.52.0'), '1.52');
-  assert.equal(releaseMinor(releases[0].tag), releaseMinor(data.checkedAgainst),
-    `a newer Blanc feature release (${releases[0].tag}) shipped: re-check /compare and bump checkedAgainst`);
+test('the comparison names published builds and tracks desktop Chromium milestones', async () => {
+  const { comparedBuilds } = await import('../../site/src/lib/compare.mjs');
+  const builds = comparedBuilds(data.checkedAgainst);
+  assert.deepEqual(Object.keys(data.checkedAgainst), ['mac', 'windows', 'linux']);
+  for (const [platform, tag] of Object.entries(data.checkedAgainst)) {
+    const checked = releases.find(release => release.tag === tag);
+    assert.equal(checked?.platform, platform, tag);
+    const build = builds.find(entry => entry.url === checked.url);
+    assert.equal(build?.version, checked.version, tag);
+    assert.equal(build.name.toLowerCase(), platform);
+    assert.ok(checked.machineDate <= data.checked, tag);
+    const suffix = platform === 'mac' ? '' : '-' + platform;
+    const current = read('site/src/data/blanc-beta' + suffix + '.json');
+    // Windows and Linux number their releases by Chromium version. Mac
+    // also has a Blanc feature version. Allow maintenance builds on each.
+    assert.equal(Number(current.chromium.split('.')[0]), data.chromium,
+      'Re-check /compare against the new ' + platform + ' Chromium milestone');
+    if (platform === 'mac') {
+      const minor = version => version.split('.').slice(0, 2).join('.');
+      assert.equal(minor(checked.version), minor(current.version), 'Re-check the new Blanc feature release');
+    }
+  }
 });
 
-test('Arc drops after its end date', async () => {
-  const { visibleColumns, endedColumns } = await load();
-  const ids = (columns) => columns.map((column) => column.id);
-  assert.ok(ids(visibleColumns(data, new Date('2026-12-21T12:00:00Z'))).includes('arc'));
-  assert.ok(ids(visibleColumns(data, new Date('2026-12-22T23:00:00Z'))).includes('arc'));
-  assert.deepEqual(ids(visibleColumns(data, new Date('2026-12-23T00:00:00Z'))), ['blanc', 'crest', 'helium', 'brave']);
-  assert.deepEqual(ids(endedColumns(data, new Date('2026-12-23T00:00:00Z'))), ['arc']);
-  assert.deepEqual(endedColumns(data, new Date('2026-11-02T00:00:00Z')), []);
-});
-
-test('the page shows the same check date and Blanc version as the data', () => {
-  const page = fs.readFileSync(path.join(ROOT, 'site/src/pages/compare.astro'), 'utf8');
-  const long = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' });
-  const day = long(data.checked);
-  const blancDay = long(data.checkedBlanc);
-  assert.ok(page.includes(`Checked ${blancDay} against Blanc ${data.checkedAgainst}.`), `the Checked line must read ${blancDay} and ${data.checkedAgainst}`);
-  assert.ok(page.includes(`its ${data.checkedAgainst} release`) && page.includes(`read on ${day}.`), 'the Sources paragraph must name the same version and date');
+test('the chart distinguishes shipped beta features from limitations and legacy sync', () => {
+  const answer = id => data.rows.find(row => row.id === id).cells.blanc.text;
+  assert.match(answer('engine'), new RegExp('Chromium ' + data.chromium));
+  assert.match(answer('extensions'), /Install Chrome Web Store extensions.*Island/);
+  assert.match(answer('blocking'), /known trackers by default/);
+  assert.match(answer('spaces'), /Spaces.*pins.*Island/);
+  assert.match(answer('sync'), /tested.*Blanc 1/);
+  assert.match(answer('streaming'), /separate Blanc Player app.*Windows x64.*unavailable on Linux/);
+  assert.match(answer('platforms'), /Apple silicon.*macOS 13.*Windows x64.*Debian.*Ubuntu.*Fedora/);
+  assert.equal(data.columns[0].name, 'Blanc 2');
 });
 
 test('no Blanc cell names an unreleased feature', () => {
