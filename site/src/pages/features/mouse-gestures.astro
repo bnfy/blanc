@@ -1,74 +1,83 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Blanc2Header from '../../components/Blanc2Header.astro';
+import Blanc2Footer from '../../components/Blanc2Footer.astro';
+import GestureMouse from '../../components/GestureMouse.astro';
+import GesturePractice from '../../components/GesturePractice.astro';
+import '../../styles/blanc-2/guide.css';
+import '../../styles/blanc-2/gestures.css';
 ---
 <BaseLayout
-  title="Mouse Gestures for Faster Browser Navigation | Blanc"
-  description="Draw customizable mouse gestures in Blanc to go back or forward, open and close tabs, reload, switch tabs, reopen a closed tab, or open the Island."
+  title="Mouse gestures — Navigate and manage tabs in Blanc 2"
+  description="Use mouse gestures in Blanc 2 to navigate and manage tabs. Try the four defaults and learn how to set up your own on Mac, Windows and Linux."
   path="/features/mouse-gestures"
   page="feature-mouse-gestures"
-  current="features"
-  ogDescription="Hold, draw, and release to navigate, manage tabs, reload, or open the Island. Mouse and trackpad controls are customizable in Settings."
-  ogImageAlt="Blanc Browser mouse gestures"
+  newsletterPrompt={false}
 >
   <script type="application/ld+json" is:inline slot="head">
-{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://blanc.day/features"},{"@type":"ListItem","position":3,"name":"Mouse gestures","item":"https://blanc.day/features/mouse-gestures"}]}
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://blanc.day/" },
+        { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://blanc.day/features" },
+        { "@type": "ListItem", "position": 3, "name": "Mouse gestures", "item": "https://blanc.day/features/mouse-gestures" }
+      ]
+    }
   </script>
-
-  <main id="main-content" class="feature-page feature-detail-page">
-    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/features">features</a><span aria-hidden="true">/</span><span aria-current="page">mouse gestures</span></nav>
-    <section class="feature-hero feature-hero--detail feature-hero--text" aria-labelledby="mouse-gestures-title">
-      <h1 id="mouse-gestures-title">Move through the browser without moving to the toolbar.</h1>
-      <p>Turn on Mouse gestures, then hold one button and draw a direction over the page to go back, open a tab or run another assigned action.</p>
-    </section>
-
-    <figure class="gesture-figure product-capture">
-      <div class="gesture-board" role="img" aria-label="The four default Blanc mouse gestures: draw left for Back, right for Forward, up for New tab, and down for Close tab.">
-        <div class="gesture-board-head" aria-hidden="true"><span>default gestures</span><span>hold · draw · release</span></div>
-        <div class="gesture-cross" aria-hidden="true">
-          <div class="gesture-default gesture-default--up"><span class="gesture-arrow">↑</span><span><strong>New tab</strong><small>draw up</small></span></div>
-          <div class="gesture-default gesture-default--left"><span class="gesture-arrow">←</span><span><strong>Back</strong><small>draw left</small></span></div>
-          <div class="gesture-origin">
-            <svg viewBox="0 0 32 40" aria-hidden="true"><path d="M7 3.5v25.7l6.9-6.5 5.2 12.3 5-2.2-5.2-12.1h9.6z" /></svg>
-            <span>start here</span>
-          </div>
-          <div class="gesture-default gesture-default--right"><span class="gesture-arrow">→</span><span><strong>Forward</strong><small>draw right</small></span></div>
-          <div class="gesture-default gesture-default--down"><span class="gesture-arrow">↓</span><span><strong>Close tab</strong><small>draw down</small></span></div>
-        </div>
-        <div class="gesture-inputs" aria-hidden="true">
-          <span><strong>Mouse</strong> right button + drag</span>
-          <span><strong>Trackpad</strong> Alt/Option + one-finger drag</span>
+  <Blanc2Header slot="header" page="feature-mouse-gestures" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="blanc-guide mouse-guide">
+    <section class="guide-intro" aria-labelledby="mouse-gestures-title">
+      <div>
+        <a class="guide-back" href="/features#guides">← All guides</a>
+        <h1 id="mouse-gestures-title">Mouse<br /> gestures<span>.</span></h1>
+        <p>Hold the right mouse button and drag left to go back or up to open a new tab. Blanc 2 runs the gesture when you release.</p>
+        <div class="guide-actions">
+          <a href="#gesture-start-title" class="guide-button">Try a gesture <span aria-hidden="true">↓</span></a>
+          <a href="#gesture-custom-title">Set up gestures</a>
         </div>
       </div>
-      <figcaption>Four useful motions are ready when you switch the feature on. Change any of them in Settings.</figcaption>
-    </figure>
-
-    <section class="feature-copy-grid feature-copy-grid--top" aria-labelledby="gesture-start-title">
-      <div><h2 id="gesture-start-title">The page becomes the control.</h2></div>
-      <div class="feature-copy-list">
-        <article><h3>With a physical mouse</h3><p>Hold the right mouse button, draw the gesture over the active page, then release. A normal right-click without a drag still opens the page’s usual menu.</p></article>
-        <article><h3>With a trackpad</h3><p>Hold Alt on Windows or Option on macOS, click and hold with one finger, then drag and release. A click without the drag stays an ordinary click.</p></article>
-        <article><h3>Only the finished motion runs</h3><p>Blanc waits for release before acting. Unassigned gestures and drawings with more than three directions do nothing.</p></article>
+      <GestureMouse />
+    </section>
+    <GesturePractice>
+      <h2 id="gesture-start-title">Four default<br /> gestures.</h2>
+      <p id="practice-hint" hidden>Drag with the left button or swipe on the pad. You can also use the arrow keys or pick a gesture below. Your tabs stay put.</p>
+    </GesturePractice>
+    <section class="guide-steps" aria-labelledby="gesture-custom-title">
+      <div class="guide-split">
+        <div>
+          <h2 id="gesture-custom-title">Set up<br /> gestures.</h2>
+          <p>Mouse gestures are off by default. On Mac, Windows or Linux, open <strong>Settings → Appearance</strong> and turn on <strong>Mouse gestures</strong>.</p>
+        </div>
+        <div class="guide-answers">
+          <details open>
+            <summary>Use a mouse or trackpad</summary>
+            <p><strong>Mouse</strong> — Hold the right button, drag across a page, then release to run the action. A right-click without a drag still opens the usual menu.</p>
+            <p><strong>Trackpad</strong> — Hold <kbd>Option</kbd> on Mac or <kbd>Alt</kbd> on Windows and Linux, then click and drag. Release the click to run the action.</p>
+          </details>
+          <details>
+            <summary>Add a gesture</summary>
+            <p>Choose <strong>Edit gestures</strong>, then <strong>Add gesture</strong>. Draw up to three directions in one stroke, or use the arrow keys in the drawing area. Press <kbd>Backspace</kbd> to undo the last direction.</p>
+            <p>For example, draw down, then right. Choose <strong>Reopen closed tab</strong> and select <strong>Save</strong>. Now you can bring a tab back with that motion.</p>
+          </details>
+          <details>
+            <summary>Choose from nine actions</summary>
+            <p>Use Back, Forward or Reload to navigate. For tabs, choose New tab, Close tab, Reopen closed tab, Previous tab or Next tab.</p>
+            <p>Choose <strong>Open Island</strong> to see your tabs and search in <a href="/features/island" data-track="feature_cta_click" data-feature="mouse-gestures" data-cta-position="related-feature">the Island</a>.</p>
+          </details>
+          <details>
+            <summary id="gesture-note-title">Change or reset gestures</summary>
+            <p>In <strong>Edit gestures</strong>, choose a different action beside a stroke or remove it. You can keep up to 16 gestures. Each stroke can have one action.</p>
+            <p><strong>Restore defaults</strong> replaces your custom gestures with the original four.</p>
+          </details>
+        </div>
       </div>
     </section>
-
-    <section class="feature-copy-grid" aria-labelledby="gesture-custom-title">
-      <div><h2 id="gesture-custom-title">Draw the shortcut you want to remember.</h2></div>
-      <div class="feature-copy-list">
-        <article><h3>Begin with four defaults</h3><p>Left goes Back, right goes Forward, up opens a New tab, and down closes the current tab. Restore defaults brings these four motions back at any time.</p></article>
-        <article><h3>Add turns when one direction is not enough</h3><p>In Settings → General, choose Add gesture and draw up to three directions. Pick its action, save it, and it is ready on the active page.</p></article>
-        <article><h3>Choose from nine browser actions</h3><p>Assign Back, Forward, Reload, New tab, Close tab, Reopen closed tab, Previous tab, Next tab, or Open Island. Existing gestures can be reassigned or removed.</p></article>
-      </div>
-    </section>
-
-    <aside class="truth-note" aria-labelledby="gesture-note-title">
-      <h2 id="gesture-note-title">Off until you ask for it. Local when you do.</h2>
-      <p>Mouse gestures are disabled by default. Turn them on in Settings → General. Your enabled state and assignments stay on this device rather than following you through Sync.</p>
-      <a class="text-link" href="/features/island" data-track="feature_cta_click" data-feature="mouse-gestures" data-cta-position="related-feature">See the Island these gestures can open <span aria-hidden="true">↗</span></a>
-    </aside>
-
-    <section class="feature-close" aria-labelledby="gesture-close-title">
-      <h2 id="gesture-close-title">Put the common move under your hand.</h2>
-      <a class="cta" href="/download" data-track="feature_cta_click" data-feature="mouse-gestures" data-cta-position="feature-close">Download Blanc</a>
+    <section class="guide-end" aria-labelledby="gesture-close-title">
+      <h2 id="gesture-close-title">Try it in Blanc 2<span>.</span></h2>
+      <a class="guide-button" href="/download#betas" data-track="feature_cta_click" data-feature="mouse-gestures" data-cta-position="feature-close">Download the beta <span aria-hidden="true">↓</span></a>
+      <p>Using Blanc 1? <a href="/support#mouse-gestures">Read the original mouse gestures guide</a>.</p>
     </section>
   </main>
 </BaseLayout>

@@ -1,0 +1,153 @@
+---
+import { pins } from '../data/blanc-2-pins';
+import '../styles/blanc-2/island-guide-demo.css';
+
+const sprite = '/blanc-2/island-controls.svg#';
+const groups = [
+  { name: 'Recently closed', tabs: [
+    ['blanc.day/media', 'Blanc 2 — Media kit'],
+    ['youtube.com/feed/subscriptions', 'Subscriptions — YouTube'],
+  ] },
+  { name: 'Projects', tabs: [
+    ['notion.so/launch', 'Launch checklist — Notion'],
+    ['github.com/bnfy/blanc/pulls', 'Pull requests · bnfy/blanc'],
+    ['blanc.day/roadmap', 'Blanc 2 — Roadmap'],
+  ] },
+  { name: 'Inspiration', tabs: [
+    ['nytimes.com/section/arts', 'Arts — The New York Times'],
+    ['reddit.com/r/Design', 'Design on Reddit'],
+  ] },
+];
+const icon = (site: string) => {
+  const domain = site.split('/')[0];
+  return domain === 'blanc.day' ? '/blanc-2/Paint-2.svg' : '/blanc-2/' + domain + '.png';
+};
+---
+<island-guide-demo role="group" aria-label="Interactive Island preview">
+  <svg class="ig-orbit" viewBox="0 0 800 620" fill="currentColor" aria-hidden="true">
+    <path d="M713 63C614-26 315 92 143 250C-57 434-67 595 97 591C300 587 606 402 732 228C842 77 747-20 576 22C480 46 399 91 344 124C328 134 334 140 351 132C562 24 721 4 744 88C780 227 357 553 108 566C-100 578 76 316 299 180C476 72 642 21 713 63Z"/>
+    <path d="M62 172Q78 151 72 114Q96 146 129 137Q102 154 106 194Q88 162 62 172ZM683 488Q726 468 722 418Q735 459 785 463Q741 481 748 532Q726 486 683 488Z"/>
+  </svg>
+  <div class="ig-stage">
+    <div class="ig-window">
+      <div class="ig-address">
+        <input type="search" aria-label="Search sample tabs" placeholder="Search or type URL" autocomplete="off" spellcheck="false" disabled />
+        {['backBtn','fwdBtn','reload','readerBtn','heartBtn'].map(id => <svg aria-hidden="true"><use href={sprite + id} /></svg>)}
+        <button class="ig-close" aria-label="Collapse Island" aria-controls="ig-panel" disabled><svg aria-hidden="true"><use href={sprite + 'dismissBtn'} /></svg></button>
+      </div>
+      <div id="ig-panel">
+        <div class="ig-pins" role="group" aria-label="Pinned tabs">
+          {pins.map(([site, name], i) => (
+            <button data-site={site} aria-label={name} title={name} aria-pressed={i === 0} disabled><img alt="" src={icon(site)} /></button>
+          ))}
+        </div>
+        <div class="ig-groups">
+          {groups.map(({ name, tabs }, i) => (
+            <details open={i > 0}>
+              <summary>{name} <span>{tabs.length}</span></summary>
+              {tabs.map(([site, title]) => (
+                <button data-site={site} aria-pressed="false" disabled><img alt="" src={icon(site)} />{title}</button>
+              ))}
+            </details>
+          ))}
+        </div>
+        <div class="ig-results" hidden></div>
+        <div class="ig-tools" aria-hidden="true">
+          <span><svg><use href={sprite + 'footerNewTab'} /></svg>New tab</span>
+          <span><svg><use href={sprite + 'footerNewPrivate'} /></svg>Private</span>
+          <span><svg><use href={sprite + 'footerDevices'} /></svg>Other devices</span>
+          {['footerFavorites', 'footerHistory', 'footerDownloads', 'footerTabLayout', 'footerSettings'].map(id => <svg><use href={sprite + id} /></svg>)}
+        </div>
+      </div>
+    </div>
+    <button class="ig-bar" aria-label="Open Island" aria-controls="ig-panel" hidden>
+      <img src="/blanc-2/Rest.svg" width="914" height="84" alt="" />
+    </button>
+    <div class="ig-selected" hidden>
+      <img src={icon('blanc.day')} alt="" />
+      <strong>Blanc</strong>
+      <span>blanc.day</span>
+      <button>Reopen Island ↑</button>
+    </div>
+  </div>
+  <div class="ig-hint" role="status">Sample tabs in the desktop Island</div>
+</island-guide-demo>
+
+<script>
+  class IslandGuideDemo extends HTMLElement {
+    connectedCallback() {
+      const panel = this.querySelector<HTMLElement>('.ig-window')!;
+      const bar = this.querySelector<HTMLButtonElement>('.ig-bar')!;
+      const preview = this.querySelector<HTMLElement>('.ig-selected')!;
+      const input = this.querySelector('input')!;
+      const pins = this.querySelector<HTMLElement>('.ig-pins')!;
+      const groups = this.querySelector<HTMLElement>('.ig-groups')!;
+      const results = this.querySelector<HTMLElement>('.ig-results')!;
+      const hint = this.querySelector<HTMLElement>('.ig-hint')!;
+      const recent = groups.querySelector('details')!;
+      const instructions = 'Try a pin, search the sample tabs or open a group.';
+      hint.textContent = instructions;
+      this.querySelectorAll('input, button').forEach(el => el.removeAttribute('disabled'));
+
+      const tabs = () => [...this.querySelectorAll<HTMLButtonElement>('[data-site]')];
+      const label = (tab: HTMLButtonElement) => tab.title || tab.textContent!.trim();
+      function filter() {
+        const query = input.value.toLowerCase().trim();
+        results.replaceChildren();
+        pins.hidden = groups.hidden = !!query;
+        results.hidden = !query;
+        if (!query) return;
+        for (const tab of tabs()) {
+          if (recent.contains(tab) || !(label(tab) + ' ' + tab.dataset.site).toLowerCase().includes(query)) continue;
+          const match = document.createElement('button');
+          match.append(tab.querySelector('img')!.cloneNode(), label(tab));
+          match.onclick = () => tab.click();
+          results.append(match);
+        }
+        if (!results.childElementCount) results.textContent = 'No matching sample tabs. Try “Blanc”.';
+      }
+      function toggle(open: boolean) {
+        input.value = '';
+        filter();
+        if (open) groups.scrollTop = 0;
+        panel.inert = !open;
+        bar.hidden = preview.hidden = open;
+        const title = preview.querySelector('strong')!.textContent;
+        hint.textContent = open ? instructions : title + ' selected. Click the address to open the Island.';
+        if (open) input.focus({ preventScroll: true });
+        else bar.focus({ preventScroll: true });
+      }
+      for (const tab of tabs()) {
+        tab.onclick = () => {
+          if (recent.contains(tab)) {
+            groups.append(tab);
+            const count = recent.querySelectorAll('button').length;
+            recent.querySelector('span')!.textContent = String(count);
+            recent.hidden = !count;
+          }
+          tabs().forEach(item => item.setAttribute('aria-pressed', String(item === tab)));
+          preview.querySelector('span')!.textContent = tab.dataset.site!.split('/')[0];
+          preview.querySelector('strong')!.textContent = label(tab);
+          preview.querySelector('img')!.src = tab.querySelector('img')!.src;
+          toggle(false);
+        };
+      }
+      input.oninput = filter;
+      input.onkeydown = event => {
+        if (event.key !== 'Enter' || event.isComposing) return;
+        // Focus moves to the resting bar. Don't activate it with the same Enter.
+        event.preventDefault();
+        results.querySelector('button')?.click();
+      };
+      this.onkeydown = event => {
+        if (event.key !== 'Escape' || panel.inert) return;
+        event.preventDefault();
+        if (input.value) { input.value = ''; filter(); input.focus(); }
+        else toggle(false);
+      };
+      this.querySelector<HTMLButtonElement>('.ig-close')!.onclick = () => toggle(false);
+      bar.onclick = preview.querySelector('button')!.onclick = () => toggle(true);
+    }
+  }
+  customElements.define('island-guide-demo', IslandGuideDemo);
+</script>

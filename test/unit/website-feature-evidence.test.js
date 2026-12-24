@@ -24,6 +24,9 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const gestures2Ledger = JSON.parse(read('docs/website-blanc-2-mouse-gestures-claims.json'));
+const shortcuts2Ledger = JSON.parse(read('docs/website-blanc-2-shortcuts-claims.json'));
+const island2Ledger = JSON.parse(read('docs/website-blanc-2-island-claims.json'));
 const patron2Ledger = JSON.parse(read('docs/website-blanc-2-patron-claims.json'));
 const about2Ledger = JSON.parse(read('docs/website-blanc-2-about-claims.json'));
 const trust2Ledger = JSON.parse(read('docs/website-blanc-2-trust-claims.json'));
@@ -57,7 +60,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -194,6 +197,9 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Mouse gestures guide', gestures2Ledger, 'site/src/pages/features/mouse-gestures.astro'],
+  ['Shortcuts guide', shortcuts2Ledger, 'site/src/pages/features/command-palette.astro'],
+  ['Island guide', island2Ledger, 'site/src/pages/features/island.astro'],
   ['Patron terms and activation', patron2Ledger, 'site/src/pages/patron.astro'],
   ['About disclosures', about2Ledger, 'site/src/pages/about.astro'],
   ['Privacy & Security disclosures', trust2Ledger, 'site/src/pages/trust.astro'],
@@ -219,6 +225,32 @@ for (const [name, record, pageSource] of [
     assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => record.evidenceGroups[key]), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+  }
+});
+
+test('Mouse gestures guide previews the defaults and names the actions in each published editor', () => {
+  const guide = normalize(read(gestures2Ledger.retiredFrom));
+  const demo = read('site/src/components/GesturePractice.astro');
+  for (const { publicRelease: tag } of Object.values(gestures2Ledger.releases)) {
+    const shipped = file => execFileSync('git', ['show', tag + ':chromium/' + file], { cwd: root, encoding: 'utf8' });
+    const prefs = shipped('patches/0068-blanc-mouse-gestures.patch');
+    const editor = shipped('patches/0155-blanc-appearance-order-and-gestures.patch');
+    const strings = shipped('blanc/common/settings_strings.h');
+    assert.ok(prefs.includes('RegisterBooleanPref("blanc.mouse_gestures.enabled", false)'), tag);
+    assert.match(editor, /MAX_GESTURES = 16;/);
+    assert.match(editor, /MAX_DIRECTIONS = 3;/);
+    assert.ok(editor.includes('<settings-blanc-mouse-gestures>'));
+    const label = key => strings.match(new RegExp('"blancGesture' + key + '", u"([^"]+)"'))[1];
+    const defaults = [...prefs.matchAll(/\.Set\("([LRUD])", "(\w+)"\)/g)];
+    assert.equal(defaults.length, 4);
+    for (const [, key, action] of defaults) {
+      const row = [key, label('Dir' + key), label('Action' + action)].map(text => "'" + text + "'").join(', ');
+      assert.ok(demo.includes(row), tag + ' ' + row);
+    }
+    const actions = editor.match(/\+export const ACTIONS[^=]*= \[([^\]]+)\]/)[1];
+    const names = [...actions.matchAll(/'(\w+)'/g)].map(([, key]) => label('Action' + key));
+    assert.equal(names.length, 9);
+    for (const name of names) assert.ok(guide.includes(name), tag + ' ' + name);
   }
 });
 
@@ -731,7 +763,7 @@ test('v1.37.0 tab group copy resolves to verified public v1.37.0 evidence', () =
   assert.equal(v137.publicRelease, 'v1.37.0');
   assert.equal(execFileSync('git', ['rev-parse', `${v137.publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), v137.sourceSha);
   assert.ok(read(v137.releaseEvidence).includes(v137.sourceSha));
-  for (const claim of v137.claims) {
+  for (const claim of live(v137.claims)) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
     assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
     for (const key of claim.evidenceGroups) {

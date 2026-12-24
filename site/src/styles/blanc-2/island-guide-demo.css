@@ -1,0 +1,93 @@
+island-guide-demo {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 696px;
+  margin: 0 auto;
+  isolation: isolate;
+  font-weight: 550;
+  line-height: 1.25;
+}
+island-guide-demo [hidden] { display: none; }
+.ig-orbit { position: absolute; width: 128%; max-width: none; overflow: visible; left: -14%; top: 41%; transform: translateY(-50%); color: var(--orange); z-index: -1; }
+.ig-stage { position: relative; height: 29.5em; font-size: clamp(14px, 2.72cqw, 19px); }
+.ig-stage button, .ig-stage input { appearance: none; background: none; border: none; font: inherit; color: inherit; padding: 0; margin: 0; }
+.ig-stage button, .ig-stage summary { cursor: pointer; }
+.ig-stage :focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.ig-stage svg { height: 1.1em; width: 1.1em; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; fill: none; flex: none; }
+.ig-stage img { width: 1.15em; height: 1.15em; object-fit: contain; flex: none; }
+.ig-window {
+  position: absolute;
+  inset: 0;
+  color: #f6efe3;
+  border: 1px solid #ffffff30;
+  border-radius: 1.85em;
+  background: linear-gradient(163deg,#36332f,#292723 28%,#282523 74%,#37332c);
+  box-shadow: inset 0 1px 4px #fff1, 0 1.25em 2.5em -.75em #30180155, 0 4px 12px #231c1120;
+}
+.ig-window, #ig-panel { display: flex; flex-direction: column; gap: .55em; min-height: 0; }
+.ig-window { padding: .8em; }
+#ig-panel { flex: 1; }
+.ig-address, .ig-tools, .ig-tools span { display: flex; align-items: center; gap: .8em; }
+.ig-address { color: #e7e0d5; }
+.ig-address input { color-scheme: dark; background: #19181490; border: 1px solid #ffffff28; border-radius: 1em; flex: 1; height: 2.65em; padding-inline: .85em; min-width: 0; }
+.ig-address input::placeholder { color: #c9c0b1; opacity: 1; }
+.ig-address .ig-close { display: grid; place-items: center; height: 2.25em; width: 2.25em; border-radius: 50%; }
+.ig-pins { display: grid; grid-template-columns: repeat(8, 1fr); gap: .43em; }
+.ig-pins button, .ig-groups details, .ig-results { border-radius: .8em; background: #ffffff10; }
+.ig-pins button { display: grid; place-items: center; height: 3.4em; }
+.ig-pins img { width: 1.57em; height: 1.57em; }
+.ig-stage :is([src$="github.com.png"], [src$="nytimes.com.png"]) { filter: brightness(0) invert(.94); }
+.ig-stage :is(button, summary):hover { background-color: #ffffff20; }
+.ig-stage [aria-pressed=true] { background: #ffffff20; box-shadow: inset 0 0 0 1px #e9c88e91; }
+.ig-groups, .ig-results { overflow: auto; scrollbar-width: thin; flex: 1; }
+.ig-groups details + details { margin-top: .45em; }
+.ig-groups summary, .ig-groups button, .ig-results button { display: flex; align-items: center; gap: .7em; padding: .46em .85em; font-size: .94em; text-align: left; width: 100%; border-radius: .7em; }
+.ig-groups summary { font-size: .87em; min-height: 2.32em; }
+.ig-groups summary::-webkit-details-marker { display: none; }
+.ig-groups summary::before { content: ''; width: .4em; height: .4em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.ig-groups [open] summary::before { transform: rotate(45deg); }
+.ig-groups summary span { color: #bfb9ad; }
+.ig-groups button { padding-left: 2em; }
+.ig-results { padding: .6em; }
+.ig-tools { border-top: 1px solid #ffffff24; padding: .6em .35em 0 0; justify-content: space-between; font-size: .87em; gap: .25em; }
+.ig-tools span { white-space: nowrap; gap: .42em; padding: .48em .74em; }
+.ig-tools span:first-child { color: var(--coal); background: var(--paper); border-radius: 2em; }
+.ig-stage .ig-bar { position: absolute; inset: 0 4% auto; width: 92%; border-radius: 3em; filter: drop-shadow(0 .6em 1em #30180144); }
+.ig-bar img { width: 100%; height: auto; display: block; }
+.ig-selected span { margin-top: -.6em; color: var(--site-text-dim); }
+.ig-window[inert] { visibility: hidden; clip-path: inset(0 4% calc(100% - 3em) round 1.5em); }
+island-guide-demo:has(.ig-window[inert]) .ig-orbit { opacity: .11; }
+.ig-selected { position: absolute; inset: 18% 8% 8%; display: grid; align-content: center; justify-items: center; gap: 1em; text-align: center; }
+.ig-selected img { width: 4.5em; height: 4.5em; border-radius: .95em; background: #282523; padding: .9em; box-sizing: border-box; }
+.ig-selected img:is([src$="github.com.png"], [src$="nytimes.com.png"]) { filter: none; background: white; }
+.ig-selected strong { font: 900 1.8em/1.1 var(--site-font-display); text-wrap: balance; }
+.ig-selected button { background: var(--ink); color: var(--paper); padding: .75em 1.25em; border-radius: 2em; }
+.ig-selected button:hover { background: #443728; }
+.ig-hint { text-align: center; font-size: .84em; margin: 1.65em auto 0; min-height: 2.5em; text-wrap: balance; }
+@media (prefers-reduced-motion: no-preference) {
+  .ig-orbit { transition: opacity .28s; }
+  .ig-window:not([inert]) { animation: ig-drop .35s cubic-bezier(.2,.75,.2,1); }
+  .ig-window[inert] { transition: clip-path .24s ease-in, visibility 0s .24s; }
+  .ig-stage .ig-bar { animation: ig-appear .32s ease-out; }
+  .ig-selected { animation: ig-appear .45s ease-out; }
+  @keyframes ig-drop {
+    from { clip-path: inset(0 4% calc(100% - 3em) round 1.5em); }
+    to { clip-path: inset(0 round 1.85em); }
+  }
+  @keyframes ig-appear { 0%, 45% { opacity: 0; } }
+}
+@container (max-width: 480px) {
+  .ig-address { gap: .25em; }
+  .ig-tools span { padding-inline: .38em; }
+  .ig-tools > svg:nth-last-child(2), .ig-tools > svg:nth-last-child(3) { display: none; }
+  .ig-pins { gap: .25em; }
+  .ig-pins button { height: 2.9em; border-radius: .6em; }
+  .ig-pins img { width: 1.38em; height: 1.38em; }
+}
+@container (max-width: 390px) {
+  .ig-address > svg:nth-of-type(-n+2), .ig-tools span:nth-child(3) { display: none; }
+  .ig-groups button { padding-left: 1em; }
+  .ig-pins img { width: 1.2em; height: 1.2em; }
+}

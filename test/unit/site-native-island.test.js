@@ -470,7 +470,10 @@ test('the private-tabs figure draws the private Start Page captured from public 
 });
 
 test('every resting-Island figure on the site is the native window, not a hand-drawn pill', () => {
-  const pages = ['island', 'ad-blocking', 'private-tabs', 'security', 'vertical-tabs'];
+  // The interactive Blanc 2 guide uses the same resting artwork as Home.
+  assert.match(read('site/src/pages/features/island.astro'), /<IslandGuideDemo/);
+  assert.match(read('site/src/components/IslandGuideDemo.astro'), /src="\/blanc-2\/Rest\.svg"/);
+  const pages = ['ad-blocking', 'private-tabs', 'security', 'vertical-tabs'];
   for (const page of pages) {
     const markup = read(`site/src/pages/features/${page}.astro`);
     assert.match(markup, /<NativeWindowFigure\b/, page);
