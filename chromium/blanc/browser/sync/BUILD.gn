@@ -6,7 +6,7 @@ source_set("logic") {
 # Previously text-included by blanc_prototype_ui.cc. Shared validation has no
 # UI dependency and must be linked only once.
 source_set("favorite_helpers") {
-  sources = [ "favorite_helpers.h" ]
+  sources = [ "favorite_helpers.h", "favorites_mirror.h" ]
   public_deps = [
     "//base", "//chrome/browser/profiles:profile",
     "//components/bookmarks/browser", "//components/bookmarks/common",

@@ -385,6 +385,24 @@ and get it from their next night.
   call or a new one.
 - Test names and where the three-runner test lives.
 
+## Known limits
+
+- **Dragged back just before a crash.** If a person drags a folder back to an
+  order it had earlier in the same run and Blanc ends before the next pass,
+  the next run can't tell that from a lost save, and applies the agreed order.
+- **Switching Sync accounts.** Shipping keeps the profile's layout when a
+  person turns Sync off and joins another account, and merges it there, as it
+  does with Favorites. The forks inherit that. What the mirror agreed under
+  the old account is dropped.
+- **An older fork and two edits in the same millisecond.** Two devices that
+  stamp the whole value at the same clock with different ties could trade
+  uploads through a fork from before this change, until either changes the
+  layout again or that fork updates. Shipping has this today; it was read in
+  the code, not reproduced.
+- **Android's other top folders.** Android sends favorites from the bookmarks
+  bar by their folder's name alone, while the mirror covers Mobile bookmarks.
+  The Android step has to settle that before it calls the mirror.
+
 ## Questions for the owner (answered December 24, 2026: the recommended answer to each)
 
 **1. Which tag does the runner move to?**

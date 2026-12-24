@@ -80,20 +80,26 @@ class Fork {
     add(this.root);
     return {run: this.run, root: this.root.id, folders};
   }
+  // As ApplyMirror does (browser/sync/favorites_mirror.h). Answers whether all of it was done.
   apply({create, remove, order}) {
-    for (const path of create) this.folder(path, true);
     const nodes = new Map([[this.root.id, this.root]]);
+    let done = true;
     this.walk(node => nodes.set(node.id, node));
-    for (const id of remove) if (nodes.get(id)?.children.length === 0) this.remove(nodes.get(id));
     for (const {id, children} of order) {
       const at = nodes.get(id), by = new Map(at.children.map(child => [child.id, child]));
       if (children.length === by.size && children.every(child => by.has(child))) at.children = children.map(child => by.get(child));
+      else done = false;
     }
+    for (const id of remove) {
+      if (nodes.get(id)?.children?.length === 0) this.remove(nodes.get(id));
+      else done = false;
+    }
+    for (const path of create) this.folder(path, true);
+    return done;
   }
   async layout({apply = true, confirm = true} = {}) {
     const answer = await this.call('favorites.mirror', this.describe());
-    if (apply) this.apply(answer);
-    if (apply && confirm && answer.token !== null) await this.call('favorites.mirrored', answer.token);
+    if (apply && this.apply(answer) && confirm && answer.token !== null) await this.call('favorites.mirrored', answer.token);
     return answer;
   }
   async pass() {
