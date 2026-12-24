@@ -24,6 +24,7 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const reopen2Ledger = JSON.parse(read('docs/website-blanc-2-reopen-closed-tabs-claims.json'));
 const glance2Ledger = JSON.parse(read('docs/website-blanc-2-glance-claims.json'));
 const gestures2Ledger = JSON.parse(read('docs/website-blanc-2-mouse-gestures-claims.json'));
 const shortcuts2Ledger = JSON.parse(read('docs/website-blanc-2-shortcuts-claims.json'));
@@ -61,7 +62,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -200,6 +201,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Reopen closed tabs guide', reopen2Ledger, 'site/src/pages/features/reopen-closed-tabs.astro'],
   ['Glance guide', glance2Ledger, 'site/src/pages/features/glance.astro'],
   ['Mouse gestures guide', gestures2Ledger, 'site/src/pages/features/mouse-gestures.astro'],
   ['Shortcuts guide', shortcuts2Ledger, 'site/src/pages/features/command-palette.astro'],
@@ -229,6 +231,26 @@ for (const [name, record, pageSource] of [
     assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => record.evidenceGroups[key]), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+  }
+});
+
+test('Recently closed demo controls and shortcuts match the three published desktop builds', () => {
+  const guide = normalize(read(reopen2Ledger.retiredFrom));
+  const demo = read('site/src/components/RecentlyClosed.astro');
+  for (const [platform, { publicRelease: tag }] of Object.entries(reopen2Ledger.releases)) {
+    const island = file => execFileSync('git', ['show', tag + ':chromium/blanc/island/' + file], {cwd: root, encoding: 'utf8'});
+    const scope = {window: {}};
+    runInNewContext(island('shortcuts-table.js'), scope);
+    const shortcuts = scope.window.BlancShortcuts[platform === 'windows' ? 'win' : platform];
+    const chord = shortcuts.find(row => row.id === 'reopen-tab').keys[0];
+    const labels = platform === 'mac' ? {meta: '⌘', shift: '⇧'} : {ctrl: 'Ctrl', shift: 'Shift'};
+    assert.ok(guide.includes([...chord.mods.map(mod => labels[mod]), chord.key].join(' ')), tag);
+    const overlay = island('overlay.js');
+    assert.ok(guide.includes('/reopen') && overlay.includes("cmd: '/reopen'"), tag);
+    for (const action of ['reopen', 'close']) {
+      const icon = overlay.split("    " + action + ": '<svg")[1].split('</svg>')[0];
+      assert.ok(demo.includes(icon.slice(icon.indexOf('<path'))), tag + ' ' + action);
+    }
   }
 });
 
