@@ -24,6 +24,7 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const groups2Ledger = JSON.parse(read('docs/website-blanc-2-tab-groups-claims.json'));
 const reopen2Ledger = JSON.parse(read('docs/website-blanc-2-reopen-closed-tabs-claims.json'));
 const glance2Ledger = JSON.parse(read('docs/website-blanc-2-glance-claims.json'));
 const gestures2Ledger = JSON.parse(read('docs/website-blanc-2-mouse-gestures-claims.json'));
@@ -62,7 +63,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -201,6 +202,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Tab groups guide', groups2Ledger, 'site/src/pages/features/tab-groups.astro'],
   ['Reopen closed tabs guide', reopen2Ledger, 'site/src/pages/features/reopen-closed-tabs.astro'],
   ['Glance guide', glance2Ledger, 'site/src/pages/features/glance.astro'],
   ['Mouse gestures guide', gestures2Ledger, 'site/src/pages/features/mouse-gestures.astro'],
@@ -231,6 +233,32 @@ for (const [name, record, pageSource] of [
     assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => record.evidenceGroups[key]), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+  }
+});
+
+test('Tab groups menu labels, commands, color choices and pin placement match the published builds', () => {
+  const source = read(groups2Ledger.retiredFrom);
+  const guide = normalize(source);
+  for (const [platform, { publicRelease: tag }] of Object.entries(groups2Ledger.releases)) {
+    const island = file => execFileSync('git', ['show', tag + ':chromium/blanc/island/' + file], {cwd: root, encoding: 'utf8'});
+    const overlay = island('overlay.js');
+    const adapter = island('adapter.js');
+    const identity = island('space-identity.js');
+    const renderer = island('renderer.js');
+    for (const command of ['/group', '/ungroup', '/close-group']) {
+      assert.ok(guide.includes(command) && overlay.includes("cmd: '" + command + "'"), tag + ' ' + command);
+    }
+    for (const label of ['New Group…', 'Move to Group']) {
+      assert.ok(guide.includes(label) && adapter.includes("'" + label + "'"), tag + ' ' + label);
+    }
+    const palette = [...identity.matchAll(/id: '(\w+)', hex: '(#[a-f0-9]{6})'/g)];
+    assert.equal(palette.length, 8, tag);
+    for (const [, id, hex] of palette) assert.ok(source.toLowerCase().includes("['" + id + "', '" + hex + "']"), tag + ' ' + id);
+    if (platform === 'windows') {
+      assert.ok(renderer.includes('const pins = state.tabs.filter((t) => t.pinned)') && guide.includes('Windows build 977 still shows them alongside the other pins'));
+    } else {
+      assert.ok(renderer.includes('const pins = state.tabs.filter(isTilePin)') && renderer.includes('!!t.pinned && !t.groupId'));
+    }
   }
 });
 
@@ -479,7 +507,7 @@ test('drag-to-reorder copy resolves to verified public v1.30.0 evidence', () => 
   assert.equal(reorder.publicRelease, 'v1.30.0');
   assert.equal(execFileSync('git', ['rev-parse', `${reorder.publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), reorder.sourceSha);
   assert.ok(read(reorder.releaseEvidence).includes(reorder.sourceSha));
-  for (const claim of reorder.claims) {
+  for (const claim of live(reorder.claims)) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
     assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
     for (const key of claim.evidenceGroups) {
@@ -488,9 +516,9 @@ test('drag-to-reorder copy resolves to verified public v1.30.0 evidence', () => 
       assertEvidenceFiles(reorder.publicRelease, group.evidence);
     }
   }
-  // Any sentence on these pages about dragging or keyboard-moving tabs, groups
-  // or headers must be a recorded claim here or in the v1.27 ledger.
-  const recorded = [...reorder.claims, ...ledger.claims].map(claim => claim.exactWording);
+  // The archived Support guide keeps the original claims. The standalone
+  // guide now uses the desktop beta evidence for the same interactions.
+  const recorded = [...live(reorder.claims), ...live(ledger.claims), ...groups2Ledger.claims].map(claim => claim.exactWording);
   for (const file of new Set(reorder.claims.map(claim => claim.source))) {
     const prose = [...read(file).matchAll(/<(h[1-6]|p|figcaption)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(match => normalize(match[2]));
     for (const sentence of prose.flatMap(text => text.split(/(?<=[.!?])\s+/))) {

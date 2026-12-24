@@ -1,0 +1,376 @@
+{
+  "reviewed": "2026-12-24",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.32",
+      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "commands": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "qualification": "/group uses the active tab and finds or creates a name within the window. focusGroup unfolds a matching group and activates its first tab. Group commands on a native split operate on all of its members."
+    },
+    "menu": {
+      "evidence": [
+        "chromium/blanc/island/adapter.js",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/strings.js",
+        "chromium/blanc/island/tab-selection.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "qualification": "New Group… is a single-tab menu item. Move to Group belongs to the menu for several selected tabs. A new tab in a group is an explicit group action. Moving the group to another window requires another tab to stay behind."
+    },
+    "colors": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/space-identity.js",
+        "chromium/blanc/island/styles.css",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "references": [
+        "site/src/components/TabGroupSample.astro"
+      ],
+      "qualification": "The sample models renaming, eight presets, No color and folding. It uses illustrative names and tabs. Done and Reset demo apply only to the sample. Group colors are optional and duplicate names are rejected without regard to case."
+    },
+    "placement": {
+      "evidence": [
+        "chromium/blanc/island/tab-drag.js",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/vertical-tabs.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "qualification": "A tab can land on the middle of a folded header. The arrow-key move is for a focused row or group header, separate from commands for switching groups."
+    },
+    "pins": {
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/tab-sections.js",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/vertical-tabs.js",
+        "chromium/tests/grouped-pin-lifecycle.mjs"
+      ],
+      "qualification": "Grouped pins lead their own group in the panel and sidebar on all three builds. The closed Island uses the isTilePin filter on Mac 32 and Linux 982. Windows 977 still includes all pins in its leading set."
+    },
+    "keys": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/shortcuts-table.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/tests/native-shortcuts.mjs"
+      ],
+      "qualification": "SelectIslandSlot maps digits 1 to 9 by section when groups are present. Ungrouped pins use one slot. CycleCluster also counts loose runs. The illustrated groups have no ungrouped pins or loose tabs."
+    },
+    "close": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/tests/native-closed-batches.mjs"
+      ],
+      "references": [
+        "site/src/pages/features/reopen-closed-tabs.astro"
+      ],
+      "qualification": "Ungroup removes the group while keeping its tabs. Close Group and /close-group act on the entire group. Only eligible closed items can be restored."
+    },
+    "desktop": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "references": [
+        "site/src/pages/download.astro",
+        "site/src/components/guides/tab-groups.astro"
+      ],
+      "qualification": "The page introduces the desktop betas. Blanc 1 instructions are preserved as a separate Support topic."
+    }
+  },
+  "retiredFrom": "site/src/pages/features/tab-groups.astro",
+  "retiredWording": [
+    "Name the task, then keep moving.",
+    "Use /group work to create or join a named group from the active tab. A group exists only while it has tabs in it.",
+    "Keep the active group close.",
+    "The resting island shows the active group's tabs. Group names and the rest of your groups live in the expanded panel, where you can choose what to return to.",
+    "Fold the rest without losing the thread.",
+    "Groups can tuck away in the panel, and the Quick Switcher finds them by name when it is time to return.",
+    "A group is a focus tool, not another layer of browser chrome.",
+    "Blanc gives the active task a quiet place in the island while keeping the rest of your session nearby. Pinned tabs stay with their group, and a plain new tab starts ungrouped.",
+    "Group, jump, close, and bring it back.",
+    "Right-click any tab.",
+    "Choose Move to Group to start a new group, move the tab into one you already have, or remove it from its group.",
+    "Jump straight to a group.",
+    "Close a group, then bring it back.",
+    "Type /close-group to close every tab in the group, and reopen the whole group with ⌘⇧T on a Mac or Ctrl+Shift+T on Windows and Linux.",
+    "Drag tabs and groups into order.",
+    "In the expanded Island or in vertical tabs, drag a tab to reorder it within its group, move it into another group, or take it out of its group. Drop a tab on a group’s header to add it, even when the group is folded. Drag a header to move the whole group; ⌘1 to ⌘9 on a Mac, or Ctrl+1 to Ctrl+9 on Windows and Linux, follow the new order.",
+    "Or move them from the keyboard.",
+    "Focus a tab or a group header and press Option+Shift+Up or Down on a Mac, or Alt+Shift+Up or Down on Windows and Linux. Folded groups are skipped, and pinned tabs stay pinned.",
+    "Named tab groups for the task at hand.",
+    "Blanc keeps the group you’re working in on the Island and folds the rest away.",
+    "Groups have names, and colors if you want them.",
+    "Give a group a color.",
+    "Right-click a group’s header, or press its ⋮, and pick one of eight colors. The group’s block takes a light tint, and its tabs’ dots in the Island take the color. Groups start without one.",
+    "One menu for each group.",
+    "The same menu holds the group’s name and color, New Tab in Group, Move Group to New Window, Ungroup and Close Group.",
+    "Place loose tabs anywhere.",
+    "Tabs outside a group can sit above, between or below your groups. New tabs still start at the bottom.",
+    "When you have groups, ⌘1 to ⌘9 on a Mac, or Ctrl+1 to Ctrl+9 on Windows and Linux, jump to each group, and each run of ungrouped tabs, in order.",
+    "Links open outside the group.",
+    "A link you open in a new tab from a grouped tab opens outside any group, at the bottom, like a new tab you start yourself."
+  ],
+  "metadata": {
+    "title": "Tab groups in Blanc 2 | Group, color and organize tabs",
+    "description": "Create a tab group in the Island, give it a color and fold it away. Try the interactive demo and learn the commands for Mac, Windows and Linux."
+  },
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Tab groups.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Type /group Skate spots in the Island and press Enter to start a group. Use the same command on another tab to add it.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "commands"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Pick a color.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "colors"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Right-click a group name or open its ⋮ menu to rename it or choose one of eight colors.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "colors"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Try a color on Skate spots. Click the group name to fold its tabs away, then click again to bring them back.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "colors"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Keep tabs together.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "commands"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "To find a group, type its name in the Island. Choose the group to unfold it and jump to its first tab.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "commands"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Right-click a tab in the open Island, choose New Group… and give it a name. Drop another tab on the middle of the group header to add it, even when the group is folded.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "menu",
+        "placement"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "To move several tabs at once, hold ⌘ on Mac or Ctrl on Windows and Linux as you click them. Right-click the selection and choose Move to Group, then pick a group or create one.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "menu"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "A regular new tab starts outside the group. So does a link you open in a new tab from a grouped page. To start inside a group, open its ⋮ menu and choose New Tab in Group.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "menu"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Drag a group header in the open Island or the vertical sidebar to move all its tabs together. You can also drag individual tabs between groups.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "placement"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-12",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Focus a tab or group header. Hold Option Shift on Mac or Alt Shift on Windows and Linux, then press ↑ or ↓ to move it.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "placement"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-13",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "To give a group its own window, choose Move Group to New Window from ⋮. You need at least one tab outside the group.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "menu"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-14",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Open the Island or the vertical sidebar. Pins inside a group come first in that group. Ungrouped pins have their own section.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "pins"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-15",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "With the Island closed, Mac beta 32 and Linux build 982 show grouped pins with their group. Windows build 977 still shows them alongside the other pins.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "pins"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-16",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "The number beside the name counts tabs. To jump to a group, use the shortcut on the right, ⌘ 1–9 on Mac or Ctrl 1–9 on Windows and Linux.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "keys"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-17",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "With groups in the window, ungrouped pins share the first slot if present. Each group and each run of loose tabs gets a slot in order.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "keys"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-18",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "To step through them, hold ⌘ Option on Mac or Ctrl Alt on Windows and Linux and press ↑ or ↓. See all keyboard shortcuts.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "keys"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-19",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Yes. Choose Ungroup from the group menu to keep all the tabs open. To take the current tab out, type /ungroup in the Island. The two sides of a split move together.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "menu",
+        "commands"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-20",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "To close the tabs together, choose Close Group or type /close-group from a tab in the group. You can reopen the group from Recently closed.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "close"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-21",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-22",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Using Blanc 1? Read the original guide.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Create a tab group in the Island, give it a color and fold it away. Try the interactive demo and learn the commands for Mac, Windows and Linux.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop",
+        "commands",
+        "colors"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}
