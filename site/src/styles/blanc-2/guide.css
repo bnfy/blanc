@@ -1,0 +1,89 @@
+.island-guide {
+  overflow: clip;
+  font-size: clamp(17px, 1.38vw, 21px);
+  line-height: 1.45;
+}
+.island-guide :is(h1, h2, p) { margin: 0; }
+.island-guide :is(h1, h2) { font: 900 1em/.95 var(--site-font-display); letter-spacing: 0; text-wrap: balance; }
+.island-guide :is(h1, h2) span { color: var(--orange); }
+.island-guide a { font-weight: 670; color: inherit; text-underline-offset: .19em; text-decoration-thickness: 1px; }
+.island-guide a:hover { color: #902900; }
+.island-guide :focus-visible { outline: 3px solid #a73002; outline-offset: 4px; }
+.guide-intro, .guide-split {
+  width: min(87%, 1380px);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 40% 54%;
+  justify-content: space-between;
+  margin-inline: auto;
+}
+.guide-intro { padding-block: clamp(54px, 6.5vw, 105px) clamp(74px, 8vw, 130px); }
+.guide-back { text-decoration: none; font-size: .88em; }
+.island-guide h1 { font-size: min(10.4vw, 166px); line-height: .83; margin: .24em 0 .2em -.04em; }
+.guide-intro p { font-size: 1.13em; max-width: 32ch; text-wrap: pretty; }
+.guide-actions { display: flex; align-items: center; gap: 1.25em; flex-wrap: wrap; margin-top: 1.65em; }
+.island-guide .guide-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .75em;
+  padding: .75em 1.36em;
+  border-radius: 100px;
+  text-decoration: none;
+  background: var(--ink);
+  color: var(--paper);
+}
+.island-guide .guide-button:hover { background: var(--orange); color: var(--coal); }
+.guide-steps { background: var(--gold); }
+.guide-split { padding-block: clamp(68px, 8.5vw, 140px); align-items: start; }
+.island-guide h2 { font-size: min(5.35vw, 85px); margin-left: -.035em; }
+.guide-split h2 + p { margin-top: 1.1em; max-width: 32ch; text-wrap: pretty; }
+.guide-answers details { border-top: 1px solid #231c1150; }
+.guide-answers details:last-child { border-bottom: 1px solid #231c1150; }
+.guide-answers summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.25em;
+  font-weight: 690;
+  line-height: 1.15;
+  gap: 1em;
+  padding-block: 1em;
+  list-style: none;
+}
+.guide-answers summary::-webkit-details-marker { display: none; }
+.guide-answers summary::after { content: ''; width: .72em; height: .72em; flex: none; background: linear-gradient(currentColor 0 0) center/100% 2px no-repeat, linear-gradient(currentColor 0 0) center/2px 100% no-repeat; }
+.guide-answers details[open] summary::after { background-size: 100% 2px, 0 0; }
+.guide-answers p { margin: 0 1em 1.2em 0; max-width: 50ch; text-wrap: pretty; }
+.island-guide kbd { font: 660 .9em var(--font-brand-text); white-space: nowrap; border: 1px solid #231c1140; border-bottom-width: 2px; padding: .13em .4em; border-radius: .4em; background: #fff6; }
+.guide-keys table { width: 100%; border-collapse: collapse; text-align: left; font-size: .97em; }
+.guide-keys th { font-weight: 650; }
+.guide-keys thead { color: var(--site-text-dim); font-size: .87em; }
+.guide-keys :is(th, td) { padding: .94em .4em .94em 0; border-bottom: 1px solid var(--site-border); }
+.guide-keys thead th { padding-top: 0; }
+.guide-keys tr > :last-child { padding-right: 0; }
+.guide-end { text-align: center; padding: clamp(65px, 7vw, 112px) 6%; background: var(--coal); color: var(--paper); }
+.guide-end .guide-button { background: var(--gold); color: var(--ink); margin: 1.8em auto 1.1em; }
+.guide-end p { font-size: .9em; }
+.guide-end p a:hover { color: var(--gold); }
+.guide-end :focus-visible { outline-color: var(--gold); }
+@media (max-width: 1000px) {
+  .guide-intro, .guide-split { width: 90%; grid-template-columns: 39% 57%; }
+  .guide-keys table { font-size: .9em; }
+}
+@media (max-width: 800px) {
+  .guide-intro, .guide-split { grid-template-columns: 100%; width: min(89%, 590px); gap: 2.5em; }
+  .guide-intro { padding-block: 42px 64px; gap: 4em; }
+  .guide-intro br, .guide-steps br { display: none; }
+  .island-guide h1 { font-size: min(15.1vw, 100px); line-height: .95; }
+  .guide-intro p { font-size: 1.07em; max-width: 45ch; }
+  .guide-actions { margin-top: 1.1em; }
+  .island-guide h2 { font-size: min(10.7vw, 66px); }
+  .guide-split h2 + p { max-width: 48ch; }
+}
+@media (max-width: 480px) {
+  .guide-keys table { font-size: clamp(13px, 3.65vw, 16px); }
+  .guide-keys kbd { padding-inline: .23em; }
+  .guide-keys th:first-child { width: 35%; }
+  .guide-actions { font-size: .92em; }
+}
