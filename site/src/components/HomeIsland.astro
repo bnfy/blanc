@@ -1,0 +1,90 @@
+---
+import { pins } from '../data/blanc-2-pins';
+
+const controls = '/blanc-2/island-controls.svg#';
+const favicon = (domain: string) => domain === 'blanc.day' ? '/blanc-2/Paint-2.svg' : `/blanc-2/${domain}.png`;
+
+// The dark Open Island from the Media Kit. Use live text so the preview can
+// reflow on phones. Numbered favicons share the dancer's 6 × 6 sprite sheet.
+const groups = [
+  {
+    name: 'Projects',
+    tabs: [
+      { title: 'Blanc 2 — Media kit', site: 'blanc.day/media' },
+      { title: 'Launch checklist — Notion', site: 'notion.so/launch' },
+      { title: 'Website designs — Figma', site: 'figma.com', icon: 'figma' },
+      { title: 'Pull requests · bnfy/blanc · GitHub', site: 'github.com/bnfy/blanc/pulls' },
+      { title: 'Campaign assets — Dropbox', site: 'dropbox.com', icon: 22 },
+    ],
+  },
+  {
+    name: 'Inspiration',
+    tabs: [
+      { title: 'Vimeo Staff Picks', site: 'vimeo.com/staffpicks', icon: 27 },
+      { title: 'Street skating in Tokyo — YouTube', site: 'youtube.com/watch' },
+      { title: 'Design newsletters — Substack', site: 'substack.com', icon: 24 },
+      { title: 'Saved collections — Instagram', site: 'instagram.com', icon: 4 },
+      { title: 'Studio playlist — Spotify', site: 'open.spotify.com', icon: 3 },
+    ],
+  },
+];
+---
+<div class="panel" id="example" role="group" aria-label="Interactive preview of the Island">
+  <div class="island-bar">
+    <div class="address"><output aria-live="polite" aria-label="Selected tab">https://blanc.day/</output></div>
+    {['backBtn', 'fwdBtn', 'reload', 'readerBtn', 'heartBtn'].map((id) => (
+      <svg aria-hidden="true"><use href={controls + id} /></svg>
+    ))}
+    <button type="button" class="dismiss" aria-label="Collapse Island">
+      <svg aria-hidden="true"><use href={controls + 'dismissBtn'} /></svg>
+    </button>
+  </div>
+  <div class="grid" role="group" aria-label="Example pinned tabs">
+    {pins.map(([domain, name], index) => (
+      <button type="button" class="pin" data-site={domain} aria-label={name} title={name} aria-pressed={index === 0}>
+        <img alt="" src={favicon(domain)} />
+      </button>
+    ))}
+  </div>
+  <div class="recent"><img src="/blanc-2/chevron-right.svg" alt="">Recently closed <span>12</span></div>
+  {groups.map(({ name, tabs }, index) => (
+    <div class="tab-group" role="group" aria-label={name}>
+      <div class="group-name" aria-hidden="true">
+        <img src="/blanc-2/chevron-right.svg" alt="" />
+        {index === 1 && <span class="group-color" />}
+        {name} <span>{tabs.length}</span><span class="shortcut">⌘{index + 2}</span>
+      </div>
+      {tabs.map(({ title, site, icon }) => (
+        <button type="button" class="sample-tab" data-site={site} aria-pressed="false">
+          {typeof icon === 'number' ? (
+            <span class="tab-art" style={{ backgroundPosition: `${icon % 6 * 20}% ${Math.floor(icon / 6) * 20}%` }} />
+          ) : icon === 'figma' ? (
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <rect x="3" width="12" height="6" rx="3" fill="#f24e1e"/>
+              <path fill="#ff7262" d="M9 0h3a3 3 0 0 1 0 6H9Z"/>
+              <path fill="#a259ff" d="M9 6H6a3 3 0 0 0 0 6h3Z"/>
+              <circle cx="12" cy="9" r="3" fill="#1abcfe"/>
+              <path fill="#0acf83" d="M9 12H6a3 3 0 1 0 3 3Z"/>
+            </svg>
+          ) : <img alt="" src={favicon(site.split('/')[0])} />}
+          <span>{title}</span>
+        </button>
+      ))}
+    </div>
+  ))}
+  <div class="island-tools" aria-hidden="true">
+    <div class="tab-actions">
+      <span><svg><use href={controls + 'footerNewTab'} /></svg>New tab <small>⌘T</small></span>
+      <span><svg><use href={controls + 'footerNewPrivate'} /></svg>Private</span>
+      <span><svg><use href={controls + 'footerDevices'} /></svg>Other devices <small>1</small><svg><use href={controls + 'dismissBtn'} /></svg></span>
+    </div>
+    <div class="tab-tools">
+      <svg class="space-icon" viewBox="0 0 16 16">
+        <rect x="2" y="5" width="12" height="8" rx="2" /><path d="M5 5V4q0-2 2-2h2q2 0 2 2v1M8 8v1.5" />
+      </svg>
+      {['footerFavorites', 'footerHistory', 'footerDownloads', 'footerTabLayout', 'footerSettings'].map((id) => (
+        <svg><use href={controls + id} /></svg>
+      ))}
+    </div>
+  </div>
+</div>

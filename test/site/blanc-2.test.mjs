@@ -64,6 +64,9 @@ for (const width of [320, 390, 640, 641, 768, 960, 1440]) {
     assert.ok(await visible('#chromium-updates > summary'));
     assert.equal(await page.locator('#faq-list details[open]').count(), 0);
     assert.equal(await page.locator('#example .pin:visible').count(), 8);
+    assert.equal(await page.locator('#example .sample-tab:visible').count(), 10);
+    assert.ok(await visible('#example .island-tools'));
+    assert.equal(await page.locator('#example').evaluate((el) => getComputedStyle(el).colorScheme), 'dark');
     assert.equal(await page.locator('.legacy nav a').count(), 4);
     assert.ok(
       await page.evaluate(
@@ -97,6 +100,43 @@ for (const width of [320, 390, 640, 641, 768, 960, 1440]) {
         );
       }),
     );
+  });
+}
+
+for (const width of [390, 1360]) {
+  test('the Island unfolds below the rail and keeps the selected tab at ' + width, async (t) => {
+    const page = await home(t, width, { motion: 'no-preference' });
+    await page.locator('.lead a[href="#island"]').click();
+    const panel = page.locator('#example');
+    await page.locator('#example:not([inert])').waitFor();
+    const preview = page.locator('#island');
+    const settle = () => preview.evaluate((el) =>
+      Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+    );
+    await settle();
+    await panel.getByRole('button', { name: 'Notion', exact: true }).click();
+    assert.equal(await panel.locator('output').textContent(), 'https://notion.so/');
+    await panel.getByRole('button', { name: 'Blanc 2 — Media kit' }).click();
+    assert.equal(await panel.locator('output').textContent(), 'https://blanc.day/media');
+    assert.equal(await panel.locator('[aria-pressed="true"]').count(), 1);
+
+    await panel.getByRole('button', { name: 'Collapse Island' }).click();
+    await settle();
+    assert.ok(await panel.evaluate((el) => el.inert));
+    const rail = await page.locator('#resting').boundingBox();
+    await page.locator('#resting').click();
+    await settle();
+    const open = await panel.boundingBox();
+    assert.ok(Math.abs(rail.y - open.y) < 1, 'the rail stays at the top');
+    assert.ok(open.height > rail.height);
+    assert.equal(await panel.locator('output').textContent(), 'https://blanc.day/media');
+
+    // The collapsed preview must leave the button below it clickable.
+    await preview.getByRole('button', { name: 'Close Island' }).click();
+    await settle();
+    await preview.getByRole('button', { name: 'Open Island', exact: true }).click();
+    await settle();
+    assert.ok(await panel.evaluate((el) => !el.inert));
   });
 }
 
