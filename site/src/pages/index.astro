@@ -232,54 +232,33 @@ const home = SITE_ORIGIN + '/';
   <div class="answers">
     <button id="allAnswers" hidden type="button" aria-controls="faq-list">Expand all</button>
     <div id="faq-list">
-      <details open id="chromium-updates">
+      <details id="chromium-updates">
         <summary>How often will Blanc update Chromium?</summary>
-        <p>We’re targeting Chromium 161 for Blanc 2.0. After launch, we plan to follow every <a href="https://developer.chrome.com/blog/chrome-two-week-start">Chrome Stable milestone</a> on Mac, Windows and Linux, usually one every two weeks.</p>
-        <p>We measure our update targets from the first Chrome Stable release that includes the change. Early Stable previews don’t start the clock.</p>
+        <p>We’re targeting Chromium 161 for Blanc 2.0. After launch, we plan to follow each <a href="https://developer.chrome.com/blog/chrome-two-week-start">Chrome Stable milestone</a>, usually every two weeks. Our targets start with the first Stable release that includes a change, excluding Early Stable previews.</p>
         <dl class="update-targets" aria-label="Desktop update targets">
-          <div><dt>7 days</dt><dd>For each new milestone and any routine security patches in between.</dd></div>
-          <div><dt>72 hours</dt><dd>When Google reports that attackers are already exploiting a flaw. We aim to release the fix to everyone at once.</dd></div>
+          <div><dt>7 days</dt><dd>For new milestones and routine security patches.</dd></div>
+          <div><dt>72 hours</dt><dd>For fixes when Google reports that attackers are already exploiting a flaw.</dd></div>
         </dl>
-        <p>Trying the beta? Open your platform’s details on the <a href="/download#betas">download page</a> to see the full Chromium version.</p>
+        <p><a href="/download#betas">Check your beta’s Chromium version</a>.</p>
       </details>
       <details>
-        <summary>What’s different about full Chromium?</summary>
-        <p>Blanc 1 used Chromium through Electron. We rebuilt Blanc 2 directly on Chromium. You still have the Island, Spaces and Blanc Blocker, and now you can install extensions from the Chrome Web Store.</p>
+        <summary>Can I try Blanc 2 for free?</summary>
+        <p>Yes. The beta has its own profile and passkeys. You can <a href="/support#beta-data">keep using Blanc 1</a> while you try it.</p>
+        <p>All features, including Blanc Spaces, are free. <a href="/patron">Blanc Patron</a> supports development and doesn’t unlock any features.</p>
       </details>
       <details>
-        <summary>Can I try Blanc 2 and keep Blanc 1?</summary>
-        <p>Yes. The desktop beta installs alongside Blanc 1 and keeps its own profile. You can switch back by opening Blanc 1.</p>
-        <p>The Mac beta requires Apple silicon and macOS 13 or later. On an Intel Mac, <a href="#legacy-version">download legacy Blanc</a>.</p>
-      </details>
-      <details>
-        <summary>How do I add an extension?</summary>
-        <p>Click the puzzle piece in the Island and choose <strong>Discover</strong>. Search the Chrome Web Store for a tool you use, like a password manager or a page translator. Blanc doesn’t have a built-in translator.</p>
-        <p>Open <strong>Installed</strong> to choose which sites an extension can read or turn it off. <a href="#extensions">See the Extensions demo</a>.</p>
-      </details>
-      <details>
-        <summary>Where are my pinned tabs?</summary>
-        <p>Press <kbd>⌘L</kbd> on Mac or <kbd>Ctrl+L</kbd> on Windows and Linux. Pins outside a tab group appear as tiles right under the address bar. Drag them into the order you like.</p>
+        <summary>Can I use Chrome extensions?</summary>
+        <p>Yes. Click the puzzle piece in the Island and choose <strong>Discover</strong> to browse the Chrome Web Store. Under <strong>Installed</strong>, you can review site access or turn an extension off. <a href="#extensions">See the demo</a>.</p>
       </details>
       <details>
         <summary>Will my sites and streaming services work?</summary>
-        <p>Most sites that work in Chrome should work in Blanc 2. On Mac and Windows, <a href="/player">download Blanc Player</a> for protected video and music from services like Netflix and Spotify. It’s a separate app built with Electron. Sign in there once per service. The Linux beta doesn’t support protected playback yet.</p>
+        <p>Most sites that work in Chrome should work in Blanc 2. On Mac and Windows, <a href="/player">download Blanc Player</a> for Netflix and Spotify. This separate app requires an Apple silicon Mac or Windows x64. The Linux beta doesn’t support protected playback yet.</p>
       </details>
-      <details>
-        <summary>Can I use my Blanc 1 passkeys in the beta?</summary>
-        <p>Blanc Beta keeps its own passkeys. On a Mac with Touch ID, you can create a new passkey in the beta. Keep Blanc 1 or another way to sign in handy while you try it.</p>
-      </details>
-      <details>
-        <summary>Can I sync with my phone?</summary>
-        <p>In Blanc 1, open Settings → Sync to pair an iPhone or iPad. We’re still testing Sync in Blanc 2. Check the <a href="/download#betas">notes for your platform</a> before you switch.</p>
-      </details>
-      <details>
-        <summary>Who sees what I type in the Island?</summary>
-        <p>With search suggestions on, your search provider can receive part of your query before you press Enter. You can turn suggestions off during setup or in Settings.</p>
-        <p>Usage measurement is a separate choice. It sends counts of launches and feature use with a random ID. Those reports exclude your searches and the pages you visit. <a href="/trust">Read about privacy in Blanc</a>.</p>
-      </details>
-      <details>
-        <summary>Is Blanc still free?</summary>
-        <p>Yes. Every browser feature, including Blanc Spaces, is free. <a href="/patron">Blanc Patron</a> supports development and doesn’t unlock any feature.</p>
+      <details id="privacy-faq">
+        <summary>What data does Blanc 2 send?</summary>
+        <p>With <a href="/trust#connections">search suggestions</a> on, your provider can receive part of your search as you type, except in private tabs. Your provider still gets the search you submit.</p>
+        <p>“Help improve Blanc” lets Mac beta 31 send one <a href="/privacy#usage-measurement">launch report</a> per session. It excludes searches, pages you visit and feature use. Windows build 970 and Linux build 976 don’t send this report.</p>
+        <p>Both settings start on. You can turn either off during setup or later in Settings.</p>
       </details>
     </div>
   </div>

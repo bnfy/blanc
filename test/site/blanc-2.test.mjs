@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
 
@@ -60,7 +61,8 @@ for (const width of [320, 390, 640, 641, 768, 960, 1440]) {
     assert.ok(await visible('.lead a[href="#island"]'));
     assert.equal(await page.locator('.bar a[href="#chromium"]').count(), 0);
     assert.ok(await visible('#chromium'));
-    assert.ok(await visible('#chromium-updates[open]'));
+    assert.ok(await visible('#chromium-updates > summary'));
+    assert.equal(await page.locator('#faq-list details[open]').count(), 0);
     assert.equal(await page.locator('#example .pin:visible').count(), 8);
     assert.equal(await page.locator('.legacy nav a').count(), 4);
     assert.ok(
@@ -97,6 +99,44 @@ for (const width of [320, 390, 640, 641, 768, 960, 1440]) {
     );
   });
 }
+
+test('direct links open the relevant FAQ and preserve Expand all and Collapse all', async (t) => {
+  const page = await home(t, 1280, { fragment: '#chromium-updates' });
+  await page.locator('#chromium-updates[open] .update-targets').waitFor();
+  await page.locator('#allAnswers').click();
+  await page.getByRole('button', { name: 'Collapse all' }).click();
+  assert.equal(await page.locator('#faq-list details[open]').count(), 0);
+  await page.goto(base + '/#privacy-faq');
+  await page.locator('#privacy-faq[open] p').first().waitFor();
+  assert.equal(await page.locator('#faq-list details[open]').count(), 1);
+});
+
+test('the five homepage questions link to the beta disclosures without loading analytics on the policy', async (t) => {
+  const tags = [];
+  const page = await home(t, 390, { consent: 'granted', tags, fragment: '#faq' });
+  const questions = page.locator('#faq-list details');
+  assert.equal(await questions.count(), 5);
+  await page.locator('#allAnswers').click();
+  assert.equal(await page.locator('#faq-list details[open]').count(), 5);
+  const privacy = questions.filter({ hasText: 'What data does Blanc 2 send?' });
+  assert.ok(await privacy.locator('a[href="/trust#connections"]').isVisible());
+  const report = privacy.locator('a[href="/privacy#usage-measurement"]');
+  const faq = await privacy.innerText();
+  tags.length = 0;
+  await report.click();
+  await page.waitForURL('**/privacy#usage-measurement');
+  await page.waitForLoadState('load');
+  const policy = await page.locator('#usage-measurement').innerText();
+  for (const [platform, suffix] of [['Mac beta', ''], ['Windows build', '-windows'], ['Linux build', '-linux']]) {
+    const { build } = JSON.parse(readFileSync(new URL('../../site/src/data/blanc-beta' + suffix + '.json', import.meta.url)));
+    for (const text of [faq, policy]) assert.ok(text.includes(platform + ' ' + build), platform);
+  }
+  assert.match(policy, /never forward beta launches to Google Analytics/);
+  assert.match(policy, /no automatic expiration/);
+  assert.deepEqual(tags, []);
+  assert.equal(await page.locator('script[src*="cloudflareinsights.com"]').count(), 0);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
 
 test('Blancmail stamps drift with scrolling and respect motion changes', async (t) => {
   const page = await home(t, 1280, { motion: 'no-preference' });

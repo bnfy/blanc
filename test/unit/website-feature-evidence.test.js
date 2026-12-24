@@ -24,6 +24,7 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const trust2Ledger = JSON.parse(read('docs/website-blanc-2-trust-claims.json'));
+const policyLedger = JSON.parse(read('docs/website-blanc-2-privacy-claims.json'));
 const arcWelcomeLedger = JSON.parse(read('docs/website-arc-welcome-claims.json'));
 const compareLedger = JSON.parse(read('docs/website-compare-claims-2.0.0-beta.31.json'));
 const iphoneLedger = JSON.parse(read('docs/website-iphone-1.0-claims.json'));
@@ -55,6 +56,12 @@ const taglineLabels = file => taglineLedger.labels.filter(label => label.source 
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
 for (const record of [arc2Ledger, trust2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
+}
+// Retire only the old desktop wording replaced on the policy page.
+for (const id of policyLedger.retiredFromV127) {
+  const claim = ledger.claims.find(item => item.id === id);
+  assert.equal(claim?.source, policyLedger.source, id);
+  retiredInFile.add(claim.source + '\n' + claim.exactWording);
 }
 const isLive = claim => !retiredWording.has(claim.exactWording) && !retiredInFile.has(`${claim.source}\n${claim.exactWording}`);
 const live = claims => claims.filter(isLive);
@@ -224,6 +231,29 @@ test('Privacy & Security copy stays covered by the beta review, including platfo
     const suffix = platform === 'mac' ? '' : '-' + platform;
     assert.equal(JSON.parse(read('site/src/data/blanc-beta' + suffix + '.json')).tag, release.publicRelease,
       'Review the privacy disclosures for the new ' + platform + ' beta');
+  }
+});
+
+test('the policy distinguishes the published desktop builds, the collector and website measurement', () => {
+  assert.equal(policyLedger.source, 'site/src/pages/privacy.astro');
+  const policy = normalize(read(policyLedger.source));
+  for (const id of policyLedger.retiredFromV127) {
+    assert.ok(!policy.includes(ledger.claims.find(item => item.id === id).exactWording), id);
+  }
+  for (const group of Object.values(policyLedger.evidenceGroups)) {
+    assert.ok(group.qualification && group.files.length);
+    if (group.release === 'desktop') {
+      for (const { publicRelease } of Object.values(trust2Ledger.releases)) assertEvidenceFiles(publicRelease, group.files);
+    } else if (group.release) {
+      assertEvidenceFiles(group.release, group.files);
+    } else {
+      for (const file of group.files) assert.ok(read(file).length, file);
+    }
+  }
+  for (const { exactWording, evidenceGroups } of policyLedger.claims) {
+    assert.ok(policy.includes(exactWording), exactWording);
+    assert.ok(evidenceGroups.length && evidenceGroups.every(key =>
+      policyLedger.evidenceGroups[key] || trust2Ledger.evidenceGroups[key]), exactWording);
   }
 });
 
