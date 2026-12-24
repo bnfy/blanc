@@ -64,6 +64,7 @@ test('a beta anchor opens its entry', async () => {
   assert.equal(await pressed(page), 'all');
   const entry = page.locator('#beta-mac-2-0-0-beta-9');
   assert.ok(await entry.isVisible());
+  assert.ok(await entry.locator('details').evaluate((el) => el.open));
   await page.waitForFunction(() => {
     const box = document.getElementById('beta-mac-2-0-0-beta-9').getBoundingClientRect();
     return box.top >= 0 && box.top < window.innerHeight;
@@ -124,7 +125,7 @@ test('the header shows the latest release of each product', async () => {
   const cards = await page.$$eval('.changelog-latest a', (links) => links.map((link) => ({
     href: link.getAttribute('href'), kind: link.querySelector('.changelog-latest-kind').textContent.trim(),
   })));
-  assert.deepEqual(cards.map((card) => card.kind.split(' for ')[0]), ['Desktop', 'iPhone & iPad', 'Blanc Beta']);
+  assert.deepEqual(cards.map((card) => card.kind.split(' for ')[0]), ['Desktop', 'iPhone & iPad', 'Blanc 2 beta']);
   const firstOf = (product) => page.$eval(`.release[data-product="${product}"]`, (item) => `#${item.id}`);
   assert.equal(cards[0].href, await firstOf('desktop'));
   assert.equal(cards[1].href, await firstOf('ios'));
@@ -141,7 +142,7 @@ test('the Blanc Beta card opens its entry under All', async () => {
   await page.close();
 });
 
-for (const width of [375, 768, 900]) {
+for (const width of [320, 375, 768, 900]) {
   test(`at ${width} px nothing scrolls sideways and every chip shows`, async () => {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     await page.goto(new URL('/changelog', baseURL).href);
@@ -160,4 +161,43 @@ test('a malformed link fragment leaves the filters working', async () => {
   await page.click('[data-product-filter="beta"]');
   assert.equal(await pressed(page), 'beta');
   await page.close();
+});
+
+test('the calendar follows the latest release links and restores the latest date', async () => {
+  const page = await open('/changelog');
+  try {
+    const calendar = page.locator('.calendar-sheet:visible');
+    const newest = await page.locator('.release').first().getAttribute('id');
+    assert.equal(await calendar.getAttribute('data-date'), newest);
+    for (const link of await page.locator('.changelog-latest a').all()) {
+      await link.focus();
+      const href = await link.getAttribute('href');
+      const date = await page.locator(href + ' time').getAttribute('datetime');
+      assert.equal(await calendar.getAttribute('data-date'), href.slice(1));
+      assert.equal(Number(await calendar.locator('.calendar-day').innerText()), Number(date.slice(-2)));
+    }
+    await page.locator('#changelog-search').focus();
+    assert.equal(await calendar.getAttribute('data-date'), newest);
+  } finally { await page.close(); }
+});
+
+test('search opens matching notes and expand and collapse follow the active filter', async () => {
+  const page = await open('/changelog?product=iphone');
+  try {
+    const search = page.locator('#changelog-search');
+    const expanded = page.locator('.release:not([hidden]) details[open]');
+    assert.equal(await expanded.count(), 1);
+    await page.getByRole('button', { name: 'Expand all' }).click();
+    assert.equal(await expanded.count(), await visibleCount(page));
+    await page.getByRole('button', { name: 'Collapse all' }).click();
+    assert.equal(await expanded.count(), 0);
+    await search.fill('Blanc for iPhone');
+    assert.equal(await expanded.count(), await visibleCount(page));
+    assert.ok(await page.locator('#ios-1-1 .release-links').isVisible());
+    await search.fill('no-such-blanc-version');
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    assert.equal(await search.inputValue(), '');
+    assert.equal(await pressed(page), 'iphone');
+    assert.equal(await expanded.count(), 1);
+  } finally { await page.close(); }
 });
