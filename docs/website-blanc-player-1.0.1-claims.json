@@ -25,9 +25,9 @@
       "id": "bp-02",
       "source": "site/src/pages/[player].astro",
       "exactWording": "Blanc Beta doesn’t play protected video. On Mac and Windows, Blanc Beta offers to open a page that needs it in Blanc Player.",
-      "verdict": "aspirational",
-      "releaseBacked": false,
-      "evidence": "Blanc Beta's notice and handoff (docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md) stay off in betas while kBlancPlayerPublic is false in chromium/blanc/browser/ui/protected_media.inc. CLAUDE.md forbids any claim about protected video in Blanc Beta until a release backs it, so this sentence shows only after a published beta carries the flip.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Released: Blanc Beta for Mac offers Blanc Player since 2.0.0-beta.29 (2026-12-23; now 2.0.0-beta.31) and Blanc Beta for Windows since 161.0.8219.977 (2026-12-24), where kBlancPlayerPublic is true in chromium/blanc/browser/ui/protected_media.inc. Both releases' owner-approved notes say so. On Windows, the protected-media notice and a real install of the public Player 1.0.1 passed on a hosted runner before the release (run 51497094789). Blanc Beta itself is built without Widevine on both.",
       "shownOnlyWhen": "handoff is true in site/src/data/blanc-player.json"
     },
     {
