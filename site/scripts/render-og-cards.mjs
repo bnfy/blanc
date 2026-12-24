@@ -124,11 +124,7 @@ const CARDS = [
   },
   {
     out: 'feature-sync.png',
-    page: '/features/sync.html',
-    figure: '.island-figure--panel',
-    kicker: 'sync',
-    headline: 'Your favorites and settings on your other devices.',
-    theme: 'dark',
+    layout: 'guide', slug: 'sync', art: '.sync-art', size: 142, top: 158, width: 595, artTop: 86,
   },
 ];
 
