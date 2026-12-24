@@ -72,7 +72,7 @@ test('the homepage names both apps and uses the site’s Allo Display and Text s
 const legalRoutes = ['/privacy', '/terms'];
 // /mail is set in Allo, the Blancmail apps' typeface (owner, December 4,
 // 2026); its own test is test/site/mail-overview.test.mjs.
-const routes = ['/features', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/security', '/features/ad-blocking', '/download', '/changelog', '/about', '/faq', '/media', '/ambassadors', '/roadmap', '/compare', '/support', '/patron', '/teams', '/privacy', '/terms'];
+const routes = ['/features', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles', '/features/sync', '/features/security', '/features/ad-blocking', '/features/private-tabs', '/download', '/changelog', '/about', '/faq', '/media', '/ambassadors', '/roadmap', '/compare', '/support', '/patron', '/teams', '/privacy', '/terms'];
 
 test('every page headline and section heading is Allo Display at 0 tracking, text is Allo Text, and nothing overflows', { timeout: 180000 }, async () => {
   const { page, context } = await openPage(null);

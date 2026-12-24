@@ -5,7 +5,6 @@ import { createRequire } from 'node:module';
 const { unzipSync } = createRequire(new URL('../../site/package.json', import.meta.url))('three/addons/libs/fflate.module.js');
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
-const captureRoutes = ['start-page', 'workspaces', 'profiles'];
 const linkTab = process.env.BLANC_SITE_BROWSER === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
@@ -18,20 +17,27 @@ async function contextFor(options = {}) {
   return context;
 }
 
-test('new feature breadcrumbs stay lowercase and native corners have no black backing', async () => {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
-  await context.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin ? route.continue() : route.abort());
+test('legacy breadcrumbs and the Blanc 1 Profiles capture remain usable', async () => {
+  const context = await contextFor({viewport: {width: 1440, height: 900}});
   const page = await context.newPage();
   try {
-    for (const route of captureRoutes) {
-      await page.goto(`${baseURL}/features/${route}`);
-      const crumbs = await page.locator('.breadcrumb').innerText();
-      assert.equal(crumbs, crumbs.toLowerCase(), `${route}: lowercase breadcrumbs`);
-      // The Start Page's hero fan (components/StartPageGallery.astro) counts as its native capture.
-      const backgrounds = await page.locator(':is(.released-capture, .design-fan-card) img').evaluateAll(images => images.map(image => getComputedStyle(image).backgroundColor));
-      assert.ok(backgrounds.length, `${route}: native product capture`);
-      assert.ok(backgrounds.every(color => color === 'rgba(0, 0, 0, 0)'), `${route}: transparent corners blend into the frame`);
-    }
+    await page.goto(baseURL + '/features/security');
+    const crumbs = await page.locator('.breadcrumb').innerText();
+    assert.equal(crumbs, crumbs.toLowerCase());
+    await page.goto(baseURL + '/support#profiles');
+    const topic = page.locator('#profiles');
+    const capture = topic.locator('.released-capture > a');
+    await capture.waitFor({state: 'visible'});
+    await topic.locator('summary').focus();
+    await page.keyboard.press(linkTab);
+    assert.ok(await capture.evaluate(link => document.activeElement === link));
+    assert.notEqual(await capture.evaluate(link => getComputedStyle(link).outlineStyle), 'none');
+    const image = capture.locator('img');
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(img => img.decode());
+    assert.equal(await image.evaluate(img => getComputedStyle(img).backgroundColor), 'rgba(0, 0, 0, 0)');
+    assert.equal(await image.evaluate(img => img.naturalWidth), 1440);
+    assert.equal(await topic.locator('a[href="/features/profiles"]').count(), 1);
   } finally { await context.close(); }
 });
 
@@ -43,7 +49,7 @@ test('expanded pages load their images and fit 360, 768, and 1440 pixel viewport
   try {
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const route of ['/', '/features', '/download', '/faq', '/media', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', ...captureRoutes.map(route => `/features/${route}`)]) {
+      for (const route of ['/', '/features', '/download', '/faq', '/media', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles']) {
         assert.equal((await page.goto(`${baseURL}${route}`)).status(), 200, route);
         // Captures inside closed Features popovers stay hidden until opened.
         for (const img of await page.locator('main img[src^="/feature-captures/"]').filter({ visible: true }).all()) {
@@ -66,27 +72,28 @@ test('expanded pages load their images and fit 360, 768, and 1440 pixel viewport
   } finally { await context.close(); }
 });
 
-test('new guides have unique metadata, keyboard-reachable captures, and the existing CTA event', async () => {
-  const context = await contextFor({ viewport: { width: 1440, height: 900 } });
+test('Profiles and Spaces have distinct metadata, keyboard access and the original CTA events', async () => {
+  const context = await contextFor({viewport: {width: 1440, height: 900}});
   const page = await context.newPage();
   const titles = new Set();
   const descriptions = new Set();
   try {
-    for (const route of captureRoutes) {
+    for (const [route, feature] of [['profiles', 'profiles'], ['spaces', 'named-workspaces']]) {
       await page.goto(`${baseURL}/features/${route}`);
       titles.add(await page.title());
       descriptions.add(await page.locator('meta[name="description"]').getAttribute('content'));
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), `https://blanc.day/features/${route}`);
-      const feature = route === 'workspaces' ? 'named-workspaces' : route;
-      assert.equal(await page.locator('.feature-close [data-track="feature_cta_click"]').getAttribute('data-feature'), feature);
-      await page.locator('.breadcrumb a').last().focus();
+      const cta = page.locator('.guide-end [data-track="feature_cta_click"]');
+      assert.equal(await cta.getAttribute('data-feature'), feature);
+      assert.equal(await cta.getAttribute('href'), '/download#betas');
+      await page.locator('.guide-back').focus();
       await page.keyboard.press(linkTab);
-      const capture = page.locator(':is(.released-capture, .design-fan-card:not([aria-hidden])) > a').first();
-      assert.ok(await capture.evaluate(link => document.activeElement === link), `${route}: image link follows breadcrumb in keyboard order`);
-      assert.notEqual(await capture.evaluate(link => getComputedStyle(link).outlineStyle), 'none');
+      const action = page.locator('.guide-actions a').first();
+      assert.ok(await action.evaluate(link => document.activeElement === link));
+      assert.notEqual(await action.evaluate(link => getComputedStyle(link).outlineStyle), 'none');
     }
-    assert.equal(titles.size, captureRoutes.length);
-    assert.equal(descriptions.size, captureRoutes.length);
+    assert.equal(titles.size, 2);
+    assert.equal(descriptions.size, 2);
   } finally { await context.close(); }
 });
 
@@ -96,7 +103,7 @@ test('feature hub reaches all fifteen guides and media kit downloads serve their
   try {
     await page.goto(`${baseURL}/features`);
     const hrefs = new Set(await page.locator('.guide-groups a:visible').evaluateAll(links => links.map(link => link.getAttribute('href'))));
-    for (const route of ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security']) assert.ok(hrefs.has(`/features/${route}`), route);
+    for (const route of ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'spaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security']) assert.ok(hrefs.has(`/features/${route}`), route);
     assert.equal(hrefs.size, 15);
     assert.equal(await page.locator('a[href="/features/1password"]').count(), 0);
     await page.locator('#blanc-1 > summary').click();

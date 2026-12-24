@@ -44,9 +44,7 @@ const CARDS = [
   },
   {
     out: 'feature-start-page.png',
-    capture: 'billboard-v1.35.0.png',
-    kicker: 'start page',
-    headline: 'Four ways to begin. Mahjong when you want a break.',
+    layout: 'guide', slug: 'start-page', art: '.start-art', size: 125, top: 125, width: 590, artTop: 68,
   },
   {
     out: 'feature-glance.png',
@@ -54,15 +52,11 @@ const CARDS = [
   },
   {
     out: 'feature-workspaces.png',
-    capture: 'workspaces-v1.36.0.png',
-    kicker: 'blanc spaces',
-    headline: 'Work, home and side projects, each in its own space.',
+    layout: 'guide', slug: 'spaces', art: '.spaces-art', size: 112, top: 174, width: 565, artTop: 54,
   },
   {
     out: 'feature-profiles.png',
-    capture: 'profiles-v1.36.0.png',
-    kicker: 'profiles & windows',
-    headline: 'Separate browsing identities. Keep every window independent.',
+    layout: 'guide', slug: 'profiles', art: '.profile-art', size: 108, top: 174, width: 565, artTop: 60,
   },
   {
     // /bangs has no Island figure of its own since its redesign, so the card
@@ -87,10 +81,7 @@ const CARDS = [
   },
   {
     out: 'feature-ad-blocking.png',
-    page: '/features/ad-blocking.html',
-    figure: '.island-figure--site-controls',
-    kicker: 'ad blocking',
-    headline: 'Ad blocking built in. uBlock Origin if you prefer it.',
+    layout: 'guide', slug: 'ad-blocking', art: '.blocker-art', size: 104, top: 116, width: 593, artTop: 105,
   },
   {
     out: 'feature-command-palette.png',
@@ -101,11 +92,7 @@ const CARDS = [
   },
   {
     out: 'feature-private-tabs.png',
-    page: '/features/private-tabs.html',
-    figure: '.island-figure',
-    kicker: 'private tabs',
-    headline: 'Private browsing tabs that stay out of the record.',
-    shape: 'pill',
+    layout: 'guide', slug: 'private-tabs', art: '.private-art', size: 114, top: 131, width: 585, artTop: 97,
   },
   {
     out: 'feature-vertical-tabs.png',
@@ -130,11 +117,7 @@ const CARDS = [
   },
   {
     out: 'feature-sync.png',
-    page: '/features/sync.html',
-    figure: '.island-figure--panel',
-    kicker: 'sync',
-    headline: 'Your favorites and settings on your other devices.',
-    theme: 'dark',
+    layout: 'guide', slug: 'sync', art: '.sync-art', size: 142, top: 158, width: 595, artTop: 86,
   },
 ];
 

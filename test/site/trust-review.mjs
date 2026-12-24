@@ -87,7 +87,7 @@ try {
     assert.equal(await page.locator('#demoScrubToggle').getAttribute('aria-label'),'Pause demo');
     await page.locator('#demoScrubToggle').press('Enter');
     assert.equal(await page.locator('#demoScrubToggle').getAttribute('aria-label'),'Play demo');
-    for(const route of ['/how-it-works','/','/download','/about','/faq','/features/workspaces','/features/security','/features/ad-blocking']) {
+    for(const route of ['/how-it-works','/','/download','/about','/faq','/features/spaces','/features/security','/features/ad-blocking']) {
     await page.goto(origin+route);
     for(const [width,height,zoom] of [[1280,900,1],[390,844,1],[1280,900,2]]) {
       await page.setViewportSize({width:Math.round(width/zoom),height:Math.round(height/zoom)});

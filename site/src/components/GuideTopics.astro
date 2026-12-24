@@ -4,6 +4,10 @@ import TrustIcon from "./TrustIcon.astro";
 const betaGuides = new Map([
   ['island', 'See the Blanc 2 Island guide'],
   ['command-palette', 'See Blanc 2 shortcuts and commands'],
+  ['sync', 'See how Sync works in Blanc 2'],
+  ['profiles', 'See how profiles work in Blanc 2'],
+  ['workspaces', 'See how Spaces work in Blanc 2'],
+  ['start-page', 'Customize the Start Page in Blanc 2'],
   ['quiet-tabs', 'See how Quiet Tabs work in Blanc 2'],
   ['vertical-tabs', 'See vertical tabs in Blanc 2'],
   ['tab-groups', 'See how to group tabs in Blanc 2'],
@@ -25,7 +29,7 @@ const shown = ids
 {
   shown
     .map((topic) => {
-      if (linksOnly) return topic.supportOnly ? null : <a href={`/features/${topic.id}`}>{topic.label}</a>;
+      if (linksOnly) return topic.supportOnly ? null : <a href={`/features/${topic.slug ?? topic.id}`}>{topic.label}</a>;
       const Guide = components[`./guides/${topic.id}.astro`].default;
       return (
         <details class="answer-topic" id={topic.id} data-search-topic>
@@ -37,7 +41,7 @@ const shown = ids
             </summary>
             <div class="answer-body">
               <Guide />
-              {!topic.supportOnly && <p><a href={`/features/${topic.id}`}>{betaGuides.get(topic.id) ?? 'Read the full guide'} →</a></p>}
+              {!topic.supportOnly && <p><a href={`/features/${topic.slug ?? topic.id}`}>{betaGuides.get(topic.id) ?? 'Read the full guide'} →</a></p>}
             </div>
           </>
         </details>

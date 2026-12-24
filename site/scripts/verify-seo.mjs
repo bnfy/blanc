@@ -14,7 +14,7 @@ const UPCOMING_WHATS_NEW = publishedPages(
   JSON.parse(await readFile(new URL('../src/data/releases.json', import.meta.url), 'utf8')),
 ).filter((page) => page.upcoming).map((page) => `/whats-new/${page.release}`);
 const FEATURE_TOPICS = JSON.parse(await readFile(new URL('../src/data/guide-topics.json', import.meta.url), 'utf8'));
-const RETAINED_FEATURE_ROUTES = ['/features', ...FEATURE_TOPICS.filter(topic => !topic.supportOnly).map(topic => `/features/${topic.id}`)];
+const RETAINED_FEATURE_ROUTES = ['/features', ...FEATURE_TOPICS.filter(topic => !topic.supportOnly).map(topic => `/features/${topic.slug ?? topic.id}`)];
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const DIST_ROOT = path.resolve(DIST);
 const NO_SOCIAL_ROUTES = new Set(['/404', '/whats-new', '/privacy', '/terms', '/mail/privacy', '/mail/terms', '/mail/survey', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/import-tabs', '/pair']);
