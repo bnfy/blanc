@@ -28,18 +28,30 @@ hardware stays pending.
   defaults. Now the runner's value wins at that point only when some device
   set it (the export's clock), the settings baseline is kept through Sync
   being off and an account change, and in an account this computer has just
-  started its own settings win until the first pass settles (`0f9b5c9d3`).
-  `tests/native-sync-turn-on-settings.mjs` on the Mac Studio passes its four
-  checks on a Prototype built from that commit (`macos-8bd139ef2c7c3ebd`) and
-  fails at the first on chromium/next's build before it
-  (`macos-ec356fa626b18473`: all seven settings back at their defaults). Not
-  checked: a Windows or Linux build (the same C++), or a beta build. The
-  Android twin is its own PR to `main`. Found beside it, still open: turning
-  Sync off and on again within a minute can show a failure though Sync turns
-  on (`sync.startNew` waits for the runner's request window, and isn't among
-  the calls allowed to wait), and the **Open tabs: From this device** switch
-  shows "Could not check sync. Try again." after a change that worked (the
-  page reads `ok` on a reply that is the bare status; seen on the same build).
+  started its own settings win until the first pass settles (`0f9b5c9d3`). A
+  publish that fails or is refused never makes the runner's default a choice:
+  the setting is offered three times, then left as it is (`cc7e155dd`, from
+  the code review). `tests/native-sync-turn-on-settings.mjs` on the Mac Studio
+  passes its four checks on Prototypes built from both commits
+  (`macos-8bd139ef2c7c3ebd`, then the review fix) and fails at the first on
+  chromium/next's build before them (`macos-ec356fa626b18473`: all seven
+  settings back at their defaults). Not checked: a Windows or Linux build (the
+  same C++), or a beta build. The Android twin is its own PR to `main`. Found
+  beside it, still open: turning Sync off and on again within a minute can
+  show a failure though Sync turns on (`sync.startNew` waits for the runner's
+  request window, and isn't among the calls allowed to wait).
+- **2026-12-24 — The open-tabs switch shows no error after a change that worked; unreleased.**
+  Turning **Open tabs: From this device** on or off always ended with "Could
+  not check sync. Try again.", which stayed until the next action: the runner
+  answers `sync.setSyncTabs` with the status itself and the page read `ok` on
+  it. The call is wrapped as the device name's was (patches 0044 and 0060,
+  `eece24619`). On the Mac Studio the two new cases in
+  `tools/sync-settings.test.mjs` fail before the change and all 19 pass with
+  it, and a Prototype built from it (`macos-6f5f455ed18c7041`) shows no error
+  after the switch is turned on, where the build before showed it and still
+  showed it 40 seconds later. `tests/desktop-sync.mjs` now reads the page's
+  error after the switch; that gate was not rerun. Not checked: turning the
+  switch off, Windows or Linux.
 
 - **2026-12-24 — A pin in a group is no tile on the closed Island (V41, owner).**
   Only ungrouped pins are the larger tiles there, as in the rail and the ⌘L
