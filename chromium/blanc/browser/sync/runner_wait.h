@@ -3,7 +3,20 @@
 #define BLANC_BROWSER_SYNC_RUNNER_WAIT_H_
 #include <algorithm>
 #include <cmath>
+#include <string_view>
 namespace blanc::sync_merge {
+// The calls that run a pass with the account, or take this device out of it,
+// spend the runner's requests, which shipping limits per minute. They may
+// outlast the service's 30-second limit while the runner's queue reports a
+// wait for that window (RunnerQueueWaitMs). Turning Sync on is one of them:
+// right after it was turned off, the window is still spent.
+inline bool MayWaitForRunnerWindow(std::string_view method) {
+  for (std::string_view allowed : {"sync.syncNow", "sync.startNew",
+       "sync.enable", "sync.joinWithCode", "sync.disable",
+       "desktop.spaces.preview", "desktop.spaces.apply"})
+    if (method == allowed) return true;
+  return false;
+}
 // Only a responsive runner reporting a real scheduler wait gets more time.
 // The shipping request window is one minute; never trust an arbitrary date
 // from the utility process or extend the caller's monotonic hard deadline.

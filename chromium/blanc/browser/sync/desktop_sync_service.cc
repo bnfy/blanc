@@ -402,9 +402,7 @@ void DesktopSyncService::Run(std::string method, std::string args, SyncCallback 
   auto reply = std::make_shared<SyncCallback>(std::move(callback));
   active_reply_ = reply;
   const auto epoch = account_epoch_;
-  const bool may_wait_for_budget = method == "sync.syncNow" ||
-      method == "sync.enable" || method == "sync.joinWithCode" ||
-      method == "desktop.spaces.preview" || method == "desktop.spaces.apply";
+  const bool may_wait_for_budget = sync_merge::MayWaitForRunnerWindow(method);
   // A full pass can span several 60 s windows (including a full persisted
   // startup window and the requests reserved for foreground change checks).
   // This ceiling is never granted without a fresh responsive queue probe.

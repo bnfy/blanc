@@ -105,3 +105,36 @@ int main() {
   const run=spawnSync(binary,[],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+// Blanc Beta, December 2026: turning Sync off and on again within a minute showed "Could not
+// check sync" though Sync came on. A new account's first pass needs the runner's request window,
+// which the pass before had used, so sync.startNew waits up to a minute for it (measured with
+// the runner alone: 60.0 s, its queue reporting 5 waiting and none running). Only the calls
+// named here may outlast the 30-second limit, and only while the queue reports such a wait.
+test('Turn on Sync and Turn off may wait for the runner\'s request window, like a sync pass',()=>{
+ const root=fileURLToPath(new URL('../',import.meta.url));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-runner-wait-'));
+ try {
+  const source=path.join(dir,'wait.cc'),binary=path.join(dir,'wait');
+  fs.writeFileSync(source,`
+#include "blanc/browser/sync/runner_wait.h"
+#include <cassert>
+using blanc::sync_merge::MayWaitForRunnerWindow;
+int main() {
+ for (const char* method : {"sync.startNew", "sync.disable", "sync.syncNow", "sync.enable",
+      "sync.joinWithCode", "desktop.spaces.preview", "desktop.spaces.apply"})
+  assert(MayWaitForRunnerWindow(method));
+ for (const char* method : {"sync.status", "sync.setSyncTabs", "sync.beginPairing",
+      "settings.setSettings", "bookmarks.exportForSync", "runner.flush", "", "sync.startNewer"})
+  assert(!MayWaitForRunnerWindow(method));
+}
+`);
+  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-I',root,source,'-o',binary],{encoding:'utf8'});
+  assert.equal(built.status,0,built.stderr);
+  const run=spawnSync(binary,[],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+ const cc=fs.readFileSync(path.join(root,'blanc/browser/sync/desktop_sync_service.cc'),'utf8');
+ const run=cc.slice(cc.indexOf('void DesktopSyncService::Run('),cc.indexOf('void DesktopSyncService::ExpireRun('));
+ assert.match(run,/const bool may_wait_for_budget = sync_merge::MayWaitForRunnerWindow\(method\);/);
+ assert.doesNotMatch(run,/method == "/);
+});
