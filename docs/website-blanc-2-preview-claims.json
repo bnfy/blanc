@@ -236,16 +236,18 @@
       "verdict": "qualified"
     },
     {
-      "exactWording": "Most sites that work in Chrome should work in Blanc 2. The desktop beta can’t play protected media on services like Netflix and Spotify. Check the latest beta limitations.",
-      "subject": "Blanc 2 desktop beta",
+      "exactWording": "Most sites that work in Chrome should work in Blanc 2. On Mac and Windows, download Blanc Player for protected video and music from services like Netflix and Spotify. It’s a separate app built with Electron. Sign in there once per service. The Linux beta doesn’t support protected playback yet.",
+      "subject": "Blanc 2 desktop beta and Blanc Player",
       "evidence": [
-        "docs/website-blanc-beta-2.0.0-beta.29-claims.json",
+        "docs/website-blanc-beta-2.0.0-beta.30-claims.json",
         "docs/website-blanc-beta-windows-161.0.8219.970-claims.json",
         "docs/website-blanc-beta-linux-161.0.8219.976-claims.json",
-        "site/src/pages/download.astro",
-        "site/src/data/beta-releases.json"
+        "docs/release-incidents/2026-12-22-player-v1.0.0.md",
+        "docs/website-blanc-player-1.0.1-claims.json",
+        "site/src/data/blanc-player.json",
+        "build/player.config.cjs"
       ],
-      "qualification": "Mac requires Apple silicon. Each desktop beta has a separate profile. Protected playback is excluded and site compatibility is an expectation.",
+      "qualification": "Compatibility varies by site. Protected playback uses a separate Electron app on Apple silicon Macs and Windows x64. Netflix and Spotify were checked on Player 1.0.0. No automatic installation or Linux Player download is promised.",
       "verdict": "qualified"
     },
     {

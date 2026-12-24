@@ -1,3 +1,5 @@
+import { bmx } from './bmx.js';
+
 (() => {
   const root = document.querySelector('#extensions');
   const q = (s) => root.querySelector(s),
@@ -95,19 +97,23 @@
   const dismiss = q('#dismissFilm'),
     esc = q('#extensionsEscape'),
     arc = q('.arc');
+  const ride = bmx(q('.wheel'));
+  let ridingTime = 0;
   const duration = 14000,
     riderHold = 3000,
     prelude = 3000,
     clickAt = 2380,
     escapeAt = 12860,
-    landAt = 13600;
+    landAt = 13520,
+    openAt = clickAt + 55,
+    openTime = 620,
+    closeTime = 540;
   // A real Esc press closes the current view, even halfway through a search.
   let closingView = null,
     restoreFocus = false,
     focusDismiss = false;
   const isQuiet = () => reduced.matches || document.documentElement.classList.contains('still');
-  const clamp01 = (v) => Math.max(0, Math.min(1, v));
-  const between = (ms, a, b) => ease(clamp01((ms - a) / (b - a)));
+  const between = (ms, a, b) => ease(clamp((ms - a) / (b - a)));
   function draw(ms) {
     const t = Math.max(0, (closingView ?? ms) - prelude);
     const store = t >= 1940,
@@ -158,57 +164,29 @@
     }
     q('.extension-search').classList.toggle('active-field', t >= 2740 && t < 5010);
     const bounds = reel.getBoundingClientRect();
-    function center(el, fx = 0.5, fy = 0.54) {
-      if (!el || !el.getClientRects().length) return null;
-      const box = el.getBoundingClientRect();
-      return [(box.x - bounds.x + box.width * fx) / zoom, (box.y - bounds.y + box.height * fy) / zoom];
-    }
     const W = bounds.width / zoom,
       H = bounds.height / zoom;
-    // A single coordinate system follows the artwork at any viewport and zoom.
-    const launch = center(opener, 0.5, 0.5);
-    const closing = between(ms, escapeAt + 104, landAt);
-    const fade =
-      between(ms, clickAt + 80, clickAt + 475) * (1 - between(ms, escapeAt + 190, landAt - 55));
-    const expanding = clamp((ms - clickAt - 63) / 655);
-    const unfold = 1 - Math.pow(1 - expanding, 3) + 0.026 * Math.sin(Math.PI * expanding);
-    const scale = Math.max(0.001, unfold * (1 - closing));
-    const escPress = envelope(ms, escapeAt, 118);
-    const escHover =
-      between(ms, escapeAt - 360, escapeAt - 215) * (1 - between(ms, escapeAt + 70, escapeAt + 250));
-    const landed = between(ms, landAt - 210, landAt - 35) * (1 - between(ms, landAt - 35, landAt + 250));
-    esc.style.transform = 'scale(' + (1 - 0.115 * escPress) + ')';
-    esc.style.backgroundColor = 'rgba(240,213,159,' + (0.14 * escHover + 0.15 * escPress) + ')';
-    esc.style.borderColor = 'rgba(229,197,123,' + (0.16 + 0.64 * escHover) + ')';
-    const fresh = loaded ? clamp((t - (t >= 7350 ? 7350 : t >= 5150 ? 5150 : 3840)) / 310) : 1;
-    const impact = envelope(ms, clickAt, 125);
-    const hover = between(ms, 1600, 1870) * (1 - between(ms, clickAt + 45, clickAt + 190));
-    const tooltip = between(ms, 1830, 2010) * (1 - between(ms, clickAt - 20, clickAt + 50));
-    opener.style.setProperty('--press', String(1 - 0.21 * impact + 0.095 * landed));
-    opener.style.setProperty('--light', String(0.15 * hover + 0.19 * impact + 0.21 * landed));
-    opener.style.setProperty('--tip', String(tooltip));
-    poster.style.opacity = 1 - fade;
-    poster.inert = fade >= 0.5 || (ms >= escapeAt && ms < landAt);
-    arc.style.opacity = fade;
-    panel.style.transformOrigin = launch[0] + 'px ' + launch[1] + 'px';
-    panel.style.opacity =
-      between(ms, clickAt + 58, clickAt + 178) * (1 - between(ms, landAt - 135, landAt));
-    panel.style.transform = 'translateX(-50%) scale(' + scale + ')';
-    panel.style.borderRadius = 18 + 40 * (1 - expanding) + 55 * closing + 'px';
-    detail.style.opacity = 0.3 + 0.7 * ease(fresh);
-    detail.style.transform = 'translateY(' + (1 - ease(fresh)) * 6 + 'px)';
-    dismiss.hidden = expanding < 1 || ms >= escapeAt;
-    if (!dismiss.hidden) {
-      if (focusDismiss) {
-        dismiss.focus({ preventScroll: true });
-        focusDismiss = false;
-      }
-      const box = esc.getBoundingClientRect();
-      dismiss.style.left = (box.left - bounds.left) / zoom - 4 + 'px';
-      dismiss.style.top = (box.top - bounds.top) / zoom - 4 + 'px';
-      dismiss.style.width = box.width / zoom + 8 + 'px';
-      dismiss.style.height = box.height / zoom + 8 + 'px';
+    const button = opener.getBoundingClientRect();
+    const size = button.width / zoom;
+    const launch = [
+      (button.x + button.width / 2 - bounds.x) / zoom,
+      (button.y + button.height / 2 - bounds.y) / zoom,
+    ];
+
+    // Read targets before writing transforms. Normalizing against the
+    // panel keeps the cursor on Esc while the panel travels back.
+    const windowBox = panel.getBoundingClientRect();
+    function center(el, fx = 0.5, fy = 0.54) {
+      const box = el?.getBoundingClientRect();
+      if (!box?.width) return null;
+      return [
+        W * (box.x - windowBox.x + box.width * fx) / windowBox.width,
+        H * (box.y - windowBox.y + box.height * fy) / windowBox.height,
+      ];
     }
+    const exitPoint = center(esc, 0.5, 0.5);
+    const dismissWidth = esc.offsetWidth + 8;
+    const dismissHeight = esc.offsetHeight + 8;
     const discover = center(q('#extensionsDiscover')),
       field = center(q('.extension-search'), 0.46),
       primary = center(q('.extension-primary'), 0.7);
@@ -218,16 +196,62 @@
     const second = row(1),
       first = row(0);
     const backPoint = center(q('#extensionListBack')) || [28, 29];
-    const leadIn = between(ms, 570, 1780);
-    const startX = launch[0] + Math.min(W * 0.225, 172 / zoom),
-      startY = launch[1] + Math.min(H * 0.11, 62 / zoom);
-    const handoff = between(ms, clickAt + 210, prelude + 735);
-    // Keep the mouse on the original Esc position as the window contracts
-    // around the puzzle piece. Both points are measured in the same frame.
-    const exitPoint = center(esc, 0.5, 0.5).map((v, i) => launch[i] + (v - launch[i]) / scale);
+
+    // A single path in both directions, from the exact bounds of the
+    // puzzle button to the full window. Let its contents follow the edges.
+    const opening = clamp((ms - openAt) / openTime);
+    const progress = Math.min(opening, clamp((landAt - ms) / closeTime));
+    const unfold = ease(1 - (1 - progress) ** 1.8);
+    const folded = 1 - unfold;
+    const sx = unfold + folded * size / W;
+    const sy = unfold + folded * size / H;
+    const offsetX = (launch[0] - W / 2) * folded;
+    const offsetY = (launch[1] - H / 2) * folded;
+    const fade = between(progress, 0.06, 0.47);
+    const escPress = envelope(ms, escapeAt, 118);
+    const escHover =
+      between(ms, escapeAt - 360, escapeAt - 215) * (1 - between(ms, escapeAt + 70, escapeAt + 250));
+    const landed = between(ms, landAt - 210, landAt - 35) * (1 - between(ms, landAt - 35, landAt + 250));
+    esc.style.transform = 'scale(' + (1 - 0.115 * escPress) + ')';
+    esc.style.backgroundColor = 'rgba(240,213,159,' + (0.14 * escHover + 0.15 * escPress) + ')';
+    esc.style.borderColor = 'rgba(229,197,123,' + (0.16 + 0.64 * escHover) + ')';
+    const fresh = loaded ? clamp((t - (t >= 7350 ? 7350 : t >= 5150 ? 5150 : 3840)) / 310) : 1;
+    const impact = envelope(ms, clickAt, 125);
+    const hover = between(ms, 1660, 1870) * (1 - between(ms, clickAt + 45, clickAt + 190));
+    const tooltip = between(ms, 1830, 2010) * (1 - between(ms, clickAt - 20, clickAt + 50));
+    opener.style.setProperty('--press', String(1 - 0.21 * impact + 0.095 * landed));
+    opener.style.setProperty('--light', String(0.15 * hover + 0.19 * impact + 0.21 * landed));
+    opener.style.setProperty('--tip', String(tooltip));
+    poster.style.opacity = 1 - fade;
+    const covered = fade >= 0.5 || (ms >= escapeAt && ms < landAt);
+    if (poster.inert !== covered) poster.inert = covered;
+    arc.style.opacity = between(progress, 0.4, 0.87);
+    panel.style.opacity = between(progress, 0, 0.17);
+    panel.style.transform = `translateX(-50%) translate(${offsetX}px, ${offsetY}px) scale(${sx}, ${sy})`;
+    panel.style.borderRadius = 18 + 66 * folded + 'px';
+    panel.style.setProperty('--reveal', between(progress, 0.115, 0.595));
+    detail.style.opacity = 0.3 + 0.7 * ease(fresh);
+    detail.style.transform = 'translateY(' + (1 - ease(fresh)) * 6 + 'px)';
+    const hideDismiss = opening < 1 || ms >= escapeAt;
+    if (dismiss.hidden !== hideDismiss) dismiss.hidden = hideDismiss;
+    if (!dismiss.hidden) {
+      if (focusDismiss) {
+        dismiss.focus({ preventScroll: true });
+        focusDismiss = false;
+      }
+      dismiss.style.left = exitPoint[0] - dismissWidth / 2 + 'px';
+      dismiss.style.top = exitPoint[1] - dismissHeight / 2 + 'px';
+      dismiss.style.width = dismissWidth + 'px';
+      dismiss.style.height = dismissHeight + 'px';
+    }
+    const leadIn = between(ms, 1010, 1820);
+    const target = [launch[0] + size * 0.13, launch[1] + size * 0.12];
+    const startX = launch[0] + Math.min(W * 0.16, 124 / zoom),
+      startY = launch[1] + Math.min(H * 0.09, 50 / zoom);
+    const handoff = between(ms, clickAt + 195, prelude + 420);
     const rest = [
-      launch[0] + (W * 0.55 - launch[0]) * handoff,
-      launch[1] + (H * 0.49 - launch[1]) * handoff,
+      target[0] + (W * 0.55 - target[0]) * handoff,
+      target[1] + (H * 0.49 - target[1]) * handoff,
     ];
     const keys = [
       [0, rest],
@@ -257,8 +281,8 @@
     let x = p[0] + (n[0] - p[0]) * f,
       y = p[1] + (n[1] - p[1]) * f;
     if (ms < clickAt) {
-      x = startX + (launch[0] - startX) * leadIn;
-      y = startY + (launch[1] - startY) * leadIn - 26 * Math.sin(leadIn * Math.PI);
+      x = startX + (target[0] - startX) * leadIn;
+      y = startY + (target[1] - startY) * leadIn - 15 * Math.sin(leadIn * Math.PI);
     }
     if (t >= 9000 && t < 9590) x += Math.sin(f * Math.PI) * Math.min(23, W * 0.04);
     const clicks = mobile ? [1940, 2740, 5150, 6600, 7350] : [1940, 2740, 5150, 7350];
@@ -269,13 +293,13 @@
       ms >= escapeAt
         ? clamp((ms - escapeAt) / 270)
         : clamp((isLaunch ? ms - clickAt : t - recent) / 356);
-    const pointerSize = Math.min(1.18, 1 / zoom) * (mobile ? 0.87 : 1);
+    const pointerSize = Math.min(1, 0.83 / zoom) * (mobile ? 0.85 : 1);
     cursor.style.transform =
       'translate(' + (x - 3) + 'px,' + (y - 3) + 'px) scale(' + pointerSize * (1 - 0.2 * push) + ')';
     cursor.style.opacity =
       closingView !== null || (!playing && isQuiet())
         ? 0
-        : between(ms, 360, 695) *
+        : between(ms, 920, 1170) *
           (1 - between(ms, escapeAt + 92, escapeAt + 300)) *
           (mobile
             ? Math.min(1, Math.abs(t - 5150) / 170, Math.abs(t - 6600) / 170, Math.abs(t - 7350) / 170)
@@ -287,9 +311,9 @@
       'px,' +
       (hit[1] - 25) +
       'px) scale(' +
-      (0.15 + ripple * (isLaunch ? 1.32 : 1)) +
+      (0.12 + ripple * (isLaunch ? 0.92 : 0.8)) +
       ')';
-    pulse.style.opacity = ms < clickAt ? 0 : (1 - ripple) * 0.94;
+    pulse.style.opacity = ms < clickAt ? 0 : (1 - ripple) ** 2 * 0.72;
   }
 
   function measure() {
@@ -304,10 +328,10 @@
       return;
     }
     const before = now;
-    if (stamp !== null) now += ts - stamp;
+    const delta = stamp === null ? 0 : Math.min(ts - stamp, 80);
+    now += delta;
     stamp = ts;
-    // The last frame and the first are the same rider composition. Keep it
-    // still through the hold without recomputing the dialog on every frame.
+    // The rider settles through the hold and cursor lead-in as one shot.
     if (now >= duration + riderHold) now %= duration + riderHold;
     if (now < duration) draw(now);
     else if (before < duration) {
@@ -315,6 +339,13 @@
       if (restoreFocus) opener.focus({ preventScroll: true });
       closingView = null;
       restoreFocus = false;
+    }
+    if (poster.style.opacity !== '0') {
+      ridingTime += delta / 1000;
+      ride(ridingTime);
+    } else {
+      // Reset the approach only when the rider is completely covered.
+      ridingTime = 0;
     }
     frame = requestAnimationFrame(tick);
   }
@@ -328,6 +359,10 @@
     closingView = null;
     restoreFocus = false;
     focusDismiss = false;
+    if (value === 0 || isQuiet()) {
+      ridingTime = isQuiet() ? 1.6 : 0;
+      ride(ridingTime, true);
+    }
     now = value;
     animate(run);
     draw(now);
@@ -352,14 +387,17 @@
   }
   function returnToBMX(restore) {
     if (now >= escapeAt) return;
-    if (isQuiet() || now < clickAt + 718) {
+    if (isQuiet() || now <= openAt) {
       seek(duration, !isQuiet());
       if (restore) opener.focus({ preventScroll: true });
       return;
     }
     closingView = now;
     restoreFocus = restore;
-    now = escapeAt;
+    // Esc during expansion reverses from the currently visible size.
+    now = now < openAt + openTime
+      ? landAt - closeTime * ((now - openAt) / openTime)
+      : escapeAt;
     draw(now);
     animate(true);
   }
@@ -373,7 +411,7 @@
   });
   function motionSetting(quiet) {
     if (quiet) {
-      const showDetail = now >= clickAt + 718 && now < escapeAt;
+      const showDetail = now >= openAt + openTime && now < escapeAt;
       seek(showDetail ? prelude + 8900 : 0, false);
     } else if (entered && visible) seek(0, true);
     else visibility();
@@ -381,6 +419,7 @@
   document.addEventListener('blanc-motion', (e) => motionSetting(e.detail));
   reduced.addEventListener('change', (e) => motionSetting(e.matches));
   document.addEventListener('visibilitychange', () => animate(playing));
+  ride(isQuiet() ? 1.6 : 0, true);
   new ResizeObserver(measure).observe(stage);
   measure();
   document.fonts.ready.then(measure);

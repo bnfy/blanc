@@ -215,9 +215,12 @@ test('the closing envelope loads beside the download links or above them on phon
   for (const width of [951,390]) {
     const {page,context} = await openPage('/mail#download',width);
     try {
-      const envelope = page.locator('#download > img');
+      const envelope = page.locator('#download .letter img');
       await envelope.scrollIntoViewIfNeeded();
       await envelope.evaluate(img => img.decode());
+      const stamp = page.locator('#download .letter image');
+      assert.equal(await stamp.getAttribute('href'), '/mail/postage/airmail-small.webp');
+      assert.ok(await stamp.isVisible());
       const image = await envelope.boundingBox();
       const copy = await page.locator('#download > div').boundingBox();
       assert.ok(image.width > 0 && image.height > 0);
