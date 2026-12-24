@@ -12,7 +12,7 @@ const model = await import('data:text/javascript;base64,' +
 const {describe, readSaved, presets, names, keys} = model;
 
 test('Conserve and Chill differ only in the compositor limit', () => {
-  assert.deepEqual(names, ['Conserve', 'Chill', 'Coast', 'Cook']);
+  assert.deepEqual(names, ['Conserve', 'Chill', 'Comfortable', 'Cook']);
   assert.deepEqual(presets[0], {power: 2, cap: true, delay: '30m', preload: 2});
   assert.deepEqual(presets[1], {...presets[0], cap: false});
   assert.deepEqual(presets[2], {power: 1, cap: false, delay: '1h', preload: 0});
@@ -44,8 +44,12 @@ test('a malformed saved setup cannot select a stop or supply arbitrary pref valu
   }
 });
 
-test('Mac motion control preserves legacy defaults and leaves other saver delegates alone', () => {
-  assert.ok(patch.includes('RegisterBooleanPref("' + keys.cap + '", true)'));
+test('Mac defaults to Comfortable and leaves other saver delegates alone', () => {
+  assert.ok(patch.includes('RegisterBooleanPref("' + keys.cap + '", false)'));
+  for (const preload of [0, 1]) {
+    const result = describe({power: 1, cap: false, delay: '1h', preload}, null);
+    assert.equal(names[result.index], 'Comfortable');
+  }
   assert.match(patch, /registrar_\.Add\(kLimit, sync\)/);
   assert.match(patch, /IsManagedPreference\(prefs::kBatterySaverModeState\)/);
   assert.match(patch, /limited_ == should_limit/);

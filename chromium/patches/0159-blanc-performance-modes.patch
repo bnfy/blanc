@@ -109,7 +109,7 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
  #if __has_include("blanc/browser/ui/blanc_prototype_ui.h")
    registry->RegisterStringPref("blanc.prototype.quiet_delay", "1h");
 +#if BUILDFLAG(IS_MAC)
-+  registry->RegisterBooleanPref("blanc.performance.limit_fps", true);
++  registry->RegisterBooleanPref("blanc.performance.limit_fps", false);
 +#endif
  #endif
  #if __has_include("blanc/browser/ui/blanc_prototype_ui.h")
@@ -166,7 +166,7 @@ new file mode 100644
 +}
 +
 +export const fields = ['power', 'cap', 'delay', 'preload'] as const;
-+export const names = ['Conserve', 'Chill', 'Coast', 'Cook'];
++export const names = ['Conserve', 'Chill', 'Comfortable', 'Cook'];
 +export const presets: Tuning[] = [
 +  {power: 2, cap: true, delay: '30m', preload: 2},
 +  {power: 2, cap: false, delay: '30m', preload: 2},
@@ -315,7 +315,7 @@ diff --git a/chrome/browser/resources/settings/performance_page/blanc_performanc
 new file mode 100644
 --- /dev/null
 +++ b/chrome/browser/resources/settings/performance_page/blanc_performance.ts
-@@ -0,0 +1,415 @@
+@@ -0,0 +1,419 @@
 +// Blanc's Mac Performance view. Native settings below remain the source of
 +// truth for managed options, alerts, exceptions and extended preloading.
 +import {PrefService} from '/shared/settings/prefs2/pref_service.js';
@@ -352,6 +352,7 @@ new file mode 100644
 +      :host {
 +        display: block;
 +        container-type: inline-size;
++        padding-block-start: 20px;
 +        color: var(--cr-primary-text-color);
 +        --gold: var(--color-sys-primary);
 +        --orange: #ff6017;
@@ -470,6 +471,9 @@ new file mode 100644
 +      p { color: var(--cr-secondary-text-color); line-height: 1.45; font-size: .93em; }
 +      select { max-width: 56%; padding: 7px 10px; border-radius: 12px; background: var(--blanc-raised); border: 1px solid var(--rule); }
 +      #undo { background: var(--blanc-raised); border: 1px solid var(--rule); padding-inline: 16px; }
++      @media (max-height: 700px) {
++        dl .row { min-height: 34px; }
++      }
 +      @media (prefers-reduced-motion: reduce) {
 +        *, *::before { transition: none !important; }
 +      }

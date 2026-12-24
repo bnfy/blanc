@@ -65,6 +65,8 @@ async function open() {
   assert.deepEqual(await read(), before, 'opening Performance changed preferences');
   await waitFor(() => ui(`[...root.querySelectorAll('img')].filter(
       img => img.naturalWidth > 0).length`), count => count === 5, 'rider artwork');
+  assert.ok(await ui(`$('.hero').getBoundingClientRect().top >= 16`),
+      'Performance artwork should clear the Settings header fade');
   assert.equal(await ui(`parent.querySelector('cr-view-manager').getBoundingClientRect().height`), 0);
 }
 try {
@@ -79,9 +81,13 @@ try {
   const modes = [
     ['Conserve', 2, true, '30m', 2],
     ['Chill', 2, false, '30m', 2],
-    ['Coast', 1, false, '1h', 0],
+    ['Comfortable', 1, false, '1h', 0],
     ['Cook', 0, false, '6h', 0],
   ];
+  await expectMode('Comfortable');
+  assert.deepEqual(await read(), [...modes[2].slice(1), ''], 'default tuning');
+  assert.equal(await ui(`$('[data-stop="2"]').getAttribute('aria-pressed')`), 'true');
+  await capture('comfortable');
   for (const [index, [name, ...values]] of modes.entries()) {
     const button = '[data-stop="' + index + '"]';
     await click(button);
