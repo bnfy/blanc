@@ -1,7 +1,11 @@
 ---
 import topics from "../data/guide-topics.json";
 import TrustIcon from "./TrustIcon.astro";
-const betaGuides = new Map([['island', 'See the Blanc 2 Island guide'], ['command-palette', 'See Blanc 2 shortcuts and commands']]);
+const betaGuides = new Map([
+  ['island', 'See the Blanc 2 Island guide'],
+  ['command-palette', 'See Blanc 2 shortcuts and commands'],
+  ['mouse-gestures', 'See mouse gestures in Blanc 2'],
+]);
 const components = import.meta.glob("./guides/*.astro", { eager: true });
 // icons: optional { topicId: TrustIcon name } drawn before each label.
 // ids: optional list of this page's topic ids, rendered in that order
