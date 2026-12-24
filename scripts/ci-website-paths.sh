@@ -27,7 +27,7 @@ if [[ ${1:-} == --event ]]; then
       ;;
   esac
   # Publish no skip decision if the diff or classifier failed.
-  result=$(git diff --name-only -z --no-renames "$base" HEAD | bash "$0")
+  result=$(git diff --name-only -z --no-renames "$base" HEAD | bash "$0" --base "$base")
   printf '%s\n' "$result"
   exit 0
 fi
@@ -65,6 +65,30 @@ if [[ ${1:-} == --test-site ]]; then
   exec node --test "${files[@]}" test/unit/ping-worker*.test.js test/unit/newsletter-worker.test.js
 fi
 
+# Shared workflows normally require app coverage. Compare both revisions
+# without the website checkout settings and website-only read permissions.
+# Missing history, renames, job or gate changes still select full coverage.
+website_setup_only() {
+  local file=$1 base=$2 before after
+  [[ -n "$base" ]] || return 1
+  before=$(git show "$base:$file" | without_site_setup) || return 1
+  after=$(git show "HEAD:$file" | without_site_setup) || return 1
+  [[ -n "$before" && "$before" == "$after" ]]
+}
+
+without_site_setup() {
+  sed -e '/^  changes:$/,/^      - id: /{
+    /^          sparse-checkout-cone-mode: false$/d
+    /^          sparse-checkout: |$/d
+    /^            \/scripts\/ci-website-paths\.sh$/d
+    /^            \/scripts\/ci-fork-only-push\.sh$/d
+  }' -e '/^  site:$/,/^    needs: changes$/{
+    /^    permissions:$/d
+    /^      contents: read$/d
+    /^      actions: read$/d
+  }'
+}
+
 website=false
 app=false
 changed=false
@@ -88,9 +112,15 @@ while IFS= read -r -d '' path; do
       # Covers both Settings and the homepage link. Only exempt it with the homepage.
       checkout_test=true
       ;;
+    .github/workflows/unit-tests.yml|.github/workflows/parity-guards.yml)
+      website=true
+      if [[ ${1:-} != --base ]] || ! website_setup_only "$path" "${2:-}"; then
+        app=true
+      fi
+      ;;
     # Shared Site build inputs also need desktop coverage.
     package.json|package-lock.json|scripts/generate-site-changelog.mjs|scripts/ci-apt-mirror.sh|\
-    assets/wordmark/*|assets/sunrise-mark.svg|.github/workflows/unit-tests.yml)
+    assets/wordmark/*|assets/sunrise-mark.svg)
       website=true
       app=true
       ;;
