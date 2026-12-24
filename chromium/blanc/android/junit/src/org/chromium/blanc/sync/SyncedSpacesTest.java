@@ -155,4 +155,74 @@ public class SyncedSpacesTest {
         assertTrue(new JSONArray(last().args).getJSONObject(0).isNull("restoring"));
         assertFalse(mLibrary.spaces.isEmpty());
     }
+
+    private int sentRevision() throws JSONException {
+        return new JSONArray(last().args).getJSONObject(0).getInt("revision");
+    }
+
+    private String sentRows() throws JSONException {
+        return new JSONArray(last().args).getJSONObject(0).getJSONArray("rows").toString();
+    }
+
+    // Android ends the runner in normal use and starts it again counting its changes from nothing.
+    // The phone kept its old, higher count, so the new runner took every push unchecked, over
+    // changes of its own the phone hadn't heard, until its count caught up.
+    @Test
+    public void aRunnerStartedAgainIsCountedFromNothing() throws JSONException {
+        SyncedSpaces.onEvent("spaces-library", "{\"revision\":7}");
+        SyncedSpaces.push();
+        assertEquals(7, sentRevision());
+        // A new runner took that push: it counts fewer changes than the phone had heard.
+        answer(last(), "{\"revision\":0}");
+        mCalls.clear();
+        SyncedSpaces.push();
+        assertEquals(0, sentRevision());
+        // It has changed something since, so it says so first, and the push goes again after that.
+        answer(last(), "{\"stale\":true,\"revision\":1,\"rows\":" + sentRows() + "}");
+        assertEquals(1, sentRevision());
+        answer(last(), "{\"revision\":1}");
+        mCalls.clear();
+        SyncedSpaces.push();
+        assertEquals(1, sentRevision());
+    }
+
+    @Test
+    public void aRunnerStartedAgainThatChangedThingsInItsFirstPushIsStillCountedFromNothing()
+            throws JSONException {
+        SyncedSpaces.onEvent("spaces-library", "{\"revision\":7}");
+        SyncedSpaces.push();
+        // What it changed while it took the push arrives first here, under its own low numbers.
+        SyncedSpaces.onEvent("spaces-library", "{\"revision\":1}");
+        SyncedSpaces.onEvent("spaces-library", "{\"revision\":2}");
+        answer(last(), "{\"revision\":2}");
+        mCalls.clear();
+        SyncedSpaces.push();
+        assertEquals(0, sentRevision());
+    }
+
+    // The same runner never counts fewer changes than the phone has heard from it.
+    @Test
+    public void theSameRunnerKeepsItsCount() throws JSONException {
+        SyncedSpaces.onEvent("spaces-library", "{\"revision\":7}");
+        SyncedSpaces.push();
+        answer(last(), "{\"revision\":7}");
+        mCalls.clear();
+        SyncedSpaces.push();
+        assertEquals(7, sentRevision());
+        // It changed something while it took this one; the phone counts that when it hears it.
+        answer(last(), "{\"revision\":8}");
+        mCalls.clear();
+        SyncedSpaces.push();
+        assertEquals(7, sentRevision());
+        SyncedSpaces.onEvent("spaces-library", "{\"revision\":8}");
+        answer(last(), "{\"revision\":8}");
+        mCalls.clear();
+        SyncedSpaces.push();
+        assertEquals(8, sentRevision());
+        // An answer that says nothing about the count changes nothing.
+        answer(last(), "{}");
+        mCalls.clear();
+        SyncedSpaces.push();
+        assertEquals(8, sentRevision());
+    }
 }

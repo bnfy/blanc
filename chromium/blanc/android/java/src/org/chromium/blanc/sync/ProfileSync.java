@@ -62,6 +62,9 @@ final class ProfileSync {
     private static final String TAG = "BlancSync";
     // Chromium writes its bookmarks a few seconds after a change. Until it surely has, an address
     // this added isn't recorded as held by both, so dying in the gap can't read as a removal.
+    // Meanwhile mFresh remembers that the address came from the runner, so one removed elsewhere in
+    // those seconds is removed here and not published again as if it had been saved on this phone.
+    // That is kept in memory only: after a restart such a favorite is published, never removed.
     static final long SETTLE_MILLIS = 10_000;
     /** How often, and how many times, a phone that just turned Sync on asks whether its first pass is done. */
     private static final long FIRST_SYNC_MILLIS = 4_000;
@@ -118,6 +121,8 @@ final class ProfileSync {
                 // What the phone and the runner last agreed about settings stays: the runner keeps its
                 // settings while Sync is off, so a setting changed here meanwhile is the newer one.
                 mHost.prefs().edit().remove(SEEN_FAVORITES).remove(AGREED_FOLDERS).remove(AGREED_TITLES).remove(LAST_PASS).apply();
+                // With Sync off the phone's favorites are the phone's, wherever they came from.
+                mFresh.clear();
                 schedule(false);
                 finish();
             } else {
@@ -198,7 +203,11 @@ final class ProfileSync {
         for (int i = 0; i < runner.length(); i++) {
             JSONObject item = runner.getJSONObject(i);
             String url = canonical.optString(i);
-            if (url.isEmpty()) continue;
+            // The runner keeps addresses as typed, so it can hold two that Chromium writes the same
+            // way ("https://example.com" and "https://example.com/"). The first stands for the
+            // address everywhere here: the plan compares with it, and a move, a rename or a removal
+            // goes to it, never to a copy the next pass wouldn't look at.
+            if (url.isEmpty() || ids.containsKey(url)) continue;
             theirs.add(new Entry(url, item.optString("title", url), folder(item)));
             ids.put(url, item.optString("id"));
             items.put(url, item);
@@ -212,7 +221,7 @@ final class ProfileSync {
         }
         SyncedFavorites.Plan plan = SyncedFavorites.plan(mine, theirs,
                 mHost.prefs().getStringSet(SEEN_FAVORITES, new HashSet<>()), agreed(AGREED_FOLDERS),
-                agreed(AGREED_TITLES), mHost.prefs().getLong(LAST_PASS, 0));
+                agreed(AGREED_TITLES), mHost.prefs().getLong(LAST_PASS, 0), mFresh.keySet());
         long now = mHost.now();
         mFresh.values().removeIf(at -> now - at >= SETTLE_MILLIS);
         for (Entry entry : plan.addToModel) mFresh.put(entry.url, now);
@@ -376,7 +385,14 @@ final class ProfileSync {
             String blocking = mHost.prefs().getString(SEEN_BLOCKING, null);
             if (theme != null) seen.put("theme", theme);
             if (blocking != null) seen.put("adblockEnabled", blocking);
-            SyncedSettings.Plan plan = SyncedSettings.plan(local(), theirs, seen, chosen);
+            Map<String, String> mine = local();
+            SyncedSettings.Plan plan = SyncedSettings.plan(mine, theirs, seen, chosen);
+            // What both sides hold once this pass lands: the runner's value where the phone took it,
+            // the phone's as it was planned with everywhere else. Not a later read of the phone: a
+            // setting changed while the runner saves hasn't gone out, and written down as agreed it
+            // would read next time as the runner's older value being the new one.
+            Map<String, String> agreed = new HashMap<>(mine);
+            agreed.putAll(plan.apply);
             String nextTheme = plan.apply.get("theme");
             if (nextTheme != null) {
                 new SettingsStore(mHost.prefs()).setTheme(nextTheme);
@@ -395,10 +411,9 @@ final class ProfileSync {
             calls.add(new String[] {"runner.flush", "[]"});
             run(calls, 0, confirmed -> {
                 if (confirmed) {
-                    Map<String, String> now = local();
-                    mHost.prefs().edit().putString(SEEN_THEME, now.get("theme"))
-                            .putString(SEEN_BLOCKING, now.get("adblockEnabled"))
-                            .putString(SEEN_SEARCH_ENGINE, now.get("searchEngine")).apply();
+                    mHost.prefs().edit().putString(SEEN_THEME, agreed.get("theme"))
+                            .putString(SEEN_BLOCKING, agreed.get("adblockEnabled"))
+                            .putString(SEEN_SEARCH_ENGINE, agreed.get("searchEngine")).apply();
                 }
                 finish();
             });

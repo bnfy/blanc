@@ -35,6 +35,9 @@ public class ProfileSyncTest implements ProfileSync.Host {
     private final List<String> mCalls = new ArrayList<>();
     private final Map<String, String> mArgs = new HashMap<>();
     private final List<String> mApplied = new ArrayList<>();
+    /** What happens on the phone while the runner works on a call, before it answers. */
+    private final Map<String, Runnable> mDuring = new HashMap<>();
+    private boolean mBlocking = true;
     private String mModel = "[]";
     private final List<Boolean> mSchedules = new ArrayList<>();
     private final List<Runnable> mLater = new ArrayList<>();
@@ -62,13 +65,15 @@ public class ProfileSyncTest implements ProfileSync.Host {
     public void call(String method, String args, Callback<String> done) {
         mCalls.add(method);
         mArgs.put(method, args);
+        Runnable during = mDuring.remove(method);
+        if (during != null) during.run();
         done.onResult(mReplies.getOrDefault(method, "{\"ok\":true,\"value\":null}"));
     }
 
     @Override public String favoritesList() { return mModel; }
     @Override public void favoritesApply(String plan) { mApplied.add(plan); }
-    @Override public boolean blockingEnabled() { return true; }
-    @Override public void setBlockingEnabled(boolean on) {}
+    @Override public boolean blockingEnabled() { return mBlocking; }
+    @Override public void setBlockingEnabled(boolean on) { mBlocking = on; }
     @Override public SharedPreferences prefs() { return mPrefs; }
     @Override public void schedule(boolean on) { mSchedules.add(on); }
     @Override public long now() { return mNow; }
@@ -80,7 +85,11 @@ public class ProfileSyncTest implements ProfileSync.Host {
         try {
             JSONArray in = new JSONArray(urls);
             JSONArray out = new JSONArray();
-            for (int i = 0; i < in.length(); i++) out.put(in.getString(i).equals("bad") ? "" : in.getString(i));
+            for (int i = 0; i < in.length(); i++) {
+                String url = in.getString(i);
+                // Chromium writes an address its own way: "a/" here stands for "a" with its slash added.
+                out.put(url.equals("bad") ? "" : url.endsWith("/") ? url.substring(0, url.length() - 1) : url);
+            }
             return out.toString();
         } catch (JSONException e) {
             throw new AssertionError(e);
@@ -313,6 +322,59 @@ public class ProfileSyncTest implements ProfileSync.Host {
         assertFalse(mCalls.contains("settings.setSettings"));
     }
 
+    // What both sides agree on is what the pass planned with. A setting changed while the runner was
+    // saving used to be written down as agreed though it never went out, and the next pass put the
+    // runner's older value back over it.
+
+    private void agreedOnSettings(String theme, String blocking, String engine) {
+        mPrefs.edit().putString("blanc.sync.theme.seen", theme).putString("blanc.sync.blocking.seen", blocking)
+                .putString("blanc.sync.searchEngine.seen", engine).commit();
+    }
+
+    @Test
+    public void aThemeChangedWhileTheLastOneWasGoingOutIsKeptAndPublishedNext() {
+        agreedOnSettings("system", "true", "duckduckgo");
+        mPrefs.edit().putInt("ui_theme_setting", 2).commit();
+        runnerSettings("{\"theme\":\"system\",\"adblockEnabled\":true,\"searchEngine\":\"duckduckgo\"}", "{}");
+        mDuring.put("settings.setSettings", () -> mPrefs.edit().putInt("ui_theme_setting", 1).commit());
+        reconcile();
+        assertTrue(mArgs.get("settings.setSettings"), mArgs.get("settings.setSettings").contains("\"theme\":\"dark\""));
+        assertEquals("what went out, not what the phone holds now", "dark", mPrefs.getString("blanc.sync.theme.seen", null));
+        // The runner took dark. The phone's light is newer and goes out; dark doesn't come back.
+        runnerSettings("{\"theme\":\"dark\",\"adblockEnabled\":true,\"searchEngine\":\"duckduckgo\"}",
+                "{\"theme\":1797000000000}");
+        mCalls.clear();
+        reconcile();
+        assertEquals(1, mPrefs.getInt("ui_theme_setting", 0));
+        assertTrue(mCalls.toString(), mCalls.contains("settings.setSettings"));
+        assertTrue(mArgs.get("settings.setSettings"), mArgs.get("settings.setSettings").contains("\"theme\":\"light\""));
+        assertEquals("light", mPrefs.getString("blanc.sync.theme.seen", null));
+    }
+
+    @Test
+    public void aSettingChangedWhileAnotherDevicesWasBeingSavedIsPublishedNext() {
+        agreedOnSettings("system", "true", "duckduckgo");
+        runnerSettings("{\"theme\":\"system\",\"adblockEnabled\":false,\"searchEngine\":\"kagi\"}",
+                "{\"adblockEnabled\":1796000000000,\"searchEngine\":1796000000000}");
+        // The runner's blocking switch and engine come here; meanwhile the person picks Brave and
+        // turns blocking back on.
+        // (The favorites half of the pass saves first; this is the save after the settings are read.)
+        mDuring.put("settings.exportForSync", () -> mDuring.put("runner.flush", () -> {
+            mPrefs.edit().putString("blanc.search_engine", "brave").commit();
+            mBlocking = true;
+        }));
+        reconcile();
+        assertEquals("kagi", mPrefs.getString("blanc.sync.searchEngine.seen", null));
+        assertEquals("false", mPrefs.getString("blanc.sync.blocking.seen", null));
+        mCalls.clear();
+        reconcile();
+        assertEquals("brave", mPrefs.getString("blanc.search_engine", null));
+        assertTrue(mBlocking);
+        String published = mArgs.get("settings.setSettings");
+        assertTrue(published, published != null && published.contains("\"searchEngine\":\"brave\"")
+                && published.contains("\"adblockEnabled\":true"));
+    }
+
     @Test
     public void backgroundSyncFollowsSyncOnceEachWay() {
         ProfileSync profile = new ProfileSync(this);
@@ -353,6 +415,82 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mNow = ProfileSync.SETTLE_MILLIS + 1000;
         mLater.get(0).run();
         assertEquals(Set.of("a"), seen());
+    }
+
+    // A favorite that came from another device and was removed there seconds later isn't yet written
+    // down as held by both, so it used to read as one saved on this phone and went out to every device
+    // again.
+
+    /** The favorite arrives from the runner and Chromium takes it; then the other device removes it. */
+    private ProfileSync arrivedThenRemovedElsewhere() {
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + held("a", "a", null, mWall) + "]}");
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        assertEquals(1, mApplied.size());
+        mModel = "[" + held("a", "a", null, mWall) + "]";
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[]}");
+        mApplied.clear();
+        mCalls.clear();
+        return profile;
+    }
+
+    @Test
+    public void aFavoriteRemovedElsewhereSecondsAfterItArrivedIsRemovedHere() {
+        ProfileSync profile = arrivedThenRemovedElsewhere();
+        mNow = 3000;
+        mWall += 3000;
+        profile.reconcile();
+        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertEquals(1, mApplied.size());
+        assertTrue(mApplied.toString(), mApplied.get(0).contains("\"remove\":[{"));
+        assertTrue(seen().isEmpty());
+    }
+
+    @Test
+    public void aFavoriteRemovedElsewhereIsRemovedHereAtThePassThatWouldHaveAgreedIt() {
+        ProfileSync profile = arrivedThenRemovedElsewhere();
+        mNow = ProfileSync.SETTLE_MILLIS + 1000;
+        mWall += ProfileSync.SETTLE_MILLIS + 1000;
+        mLater.get(0).run();
+        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.toString().contains("\"remove\":[{"));
+    }
+
+    // Only this run of the app knows the favorite came from the runner. After a restart it reads as
+    // any favorite the phone holds and the runner doesn't: it is kept and published, never removed.
+    @Test
+    public void afterARestartAFavoriteTheRunnerLacksIsStillPublishedNotRemoved() {
+        arrivedThenRemovedElsewhere();
+        mNow = 3000;
+        new ProfileSync(this).reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    @Test
+    public void aFavoriteSavedHereAgainAfterItArrivedIsPublished() {
+        ProfileSync profile = arrivedThenRemovedElsewhere();
+        mNow = 3000;
+        mWall += 3000;
+        // Removed here and saved again: this phone's newer word, as after any pass.
+        mModel = "[" + held("a", "a", null, mWall) + "]";
+        profile.reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    @Test
+    public void whatArrivedIsForgottenWhenSyncIsTurnedOff() {
+        ProfileSync profile = arrivedThenRemovedElsewhere();
+        mReplies.put("sync.status", "{\"ok\":true,\"value\":{\"enabled\":false}}");
+        profile.reconcile();
+        // Sync comes back on, perhaps to another account: the phone's favorite is the phone's.
+        mReplies.put("sync.status", ON);
+        mCalls.clear();
+        mNow = 3000;
+        profile.reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
     @Test
@@ -506,6 +644,62 @@ public class ProfileSyncTest implements ProfileSync.Host {
         assertFalse(mCalls.contains("bookmarks.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
         assertEquals(Set.of("a"), seen());
+    }
+
+    // The runner keeps addresses as typed, so it can hold "https://example.com" and
+    // "https://example.com/" as two favorites; Chromium holds one. The phone compares with the
+    // first, so a move or a rename has to go to the first too, or the next pass moves it back.
+
+    private static String copy(String id, String url, String title, String folder) {
+        return "{\"id\":\"" + id + "\",\"url\":\"" + url + "\",\"title\":\"" + title + "\",\"folder\":"
+                + (folder == null ? "null" : "\"" + folder + "\"") + ",\"addedAt\":5,\"updatedAt\":5}";
+    }
+
+    @Test
+    public void aMoveHereStaysWhenTheRunnerHoldsTheAddressTwice() throws JSONException {
+        seen("a");
+        mPrefs.edit().putString(ProfileSync.AGREED_FOLDERS, "{\"a\":\"\"}")
+                .putString(ProfileSync.AGREED_TITLES, "{\"a\":\"a\"}").commit();
+        mModel = "[" + favorite("a", "work") + "]";
+        mReplies.put("bookmarks.listBookmarks",
+                "{\"ok\":true,\"value\":[" + copy("1", "a", "a", null) + "," + copy("2", "a/", "a", null) + "]}");
+        reconcile();
+        String moved = new JSONArray(mArgs.get("bookmarks.setBookmarkFolder")).getString(0);
+        // The runner as that call left it: only the copy it named is in the folder.
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":["
+                + copy("1", "a", "a", moved.equals("1") ? "work" : null) + ","
+                + copy("2", "a/", "a", moved.equals("2") ? "work" : null) + "]}");
+        mCalls.clear();
+        reconcile();
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.setBookmarkFolder"));
+        assertEquals("work", new JSONObject(agreed()).getString("a"));
+        assertEquals("1", moved);
+    }
+
+    @Test
+    public void aRenameHereGoesToTheCopyThePhoneComparesWith() throws JSONException {
+        seen("a");
+        mPrefs.edit().putString(ProfileSync.AGREED_FOLDERS, "{\"a\":\"\"}")
+                .putString(ProfileSync.AGREED_TITLES, "{\"a\":\"Was\"}").commit();
+        mModel = "[" + titled("a", "Mine") + "]";
+        mReplies.put("bookmarks.listBookmarks",
+                "{\"ok\":true,\"value\":[" + copy("1", "a", "Was", null) + "," + copy("2", "a/", "Was", null) + "]}");
+        reconcile();
+        JSONArray items = new JSONArray(mArgs.get("bookmarks.mergeFromSync")).getJSONObject(0).getJSONArray("items");
+        assertEquals(1, items.length());
+        assertEquals("1", items.getJSONObject(0).getString("id"));
+        assertEquals("a", items.getJSONObject(0).getString("url"));
+        assertEquals("Mine", items.getJSONObject(0).getString("title"));
+    }
+
+    @Test
+    public void aRemovalHereTakesTheCopyThePhoneComparesWith() throws JSONException {
+        seen("a");
+        mReplies.put("bookmarks.listBookmarks",
+                "{\"ok\":true,\"value\":[" + copy("1", "a", "a", null) + "," + copy("2", "a/", "a", null) + "]}");
+        reconcile();
+        assertEquals("[\"1\"]", mArgs.get("bookmarks.removeBookmark"));
     }
 
     @Test

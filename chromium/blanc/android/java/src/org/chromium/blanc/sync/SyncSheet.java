@@ -68,6 +68,14 @@ public final class SyncSheet {
         ERRORS.put("create-on-computer", R.string.blanc_settings_sync_create_on_computer);
         ERRORS.put("wipe-unsupported", R.string.blanc_settings_sync_create_on_computer);
         ERRORS.put("account-gone", R.string.blanc_sync_error_account_gone);
+        // The rest of what the runner answers or leaves in its status, in the words Blanc on a
+        // computer gives each (its sync-messages.js). "server" has no line: it is the fallback.
+        ERRORS.put("account-quota", R.string.blanc_shared_spaces_account_full);
+        ERRORS.put("not-ready", R.string.blanc_settings_sync_sheet_not_ready);
+        ERRORS.put("name-too-short", R.string.blanc_sync_error_name_too_short);
+        ERRORS.put("weak-passphrase", R.string.blanc_sync_error_weak_passphrase);
+        ERRORS.put("erasure-pending", R.string.blanc_sync_error_erasure_pending);
+        ERRORS.put("conflict", R.string.blanc_sync_error_conflict);
     }
 
     private static final Map<String, Integer> SPACES_STATUS = new HashMap<>();
@@ -94,6 +102,8 @@ public final class SyncSheet {
     private @Nullable String mNotice;
     private boolean mBusy;
     private @Nullable String mPairingCode;
+    private long mPairingExpiresAt;
+    private final Runnable mCodeCheck = this::checkPairingCode;
     private @Nullable Runnable mOnClosed;
     private @Nullable LinearLayout mCard;
     private final List<View> mNotes = new ArrayList<>();
@@ -115,6 +125,7 @@ public final class SyncSheet {
             mDialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         }
         mDialog.setOnDismissListener(d -> {
+            mList.removeCallbacks(mCodeCheck);
             if (mPairingCode != null) mRunner.call("sync.cancelPairing", "[]", r -> {});
             mCode = "";
             mPassphrase = "";
@@ -219,9 +230,14 @@ public final class SyncSheet {
         return mActivity.getString(id);
     }
 
-    private String errorText(String code) {
+    /** The words for one of the runner's error codes; one without its own reads as a server error. */
+    static int errorString(String code) {
         Integer id = ERRORS.get(code);
-        return text(id != null ? id : R.string.blanc_sync_error_server);
+        return id != null ? id : R.string.blanc_sync_error_server;
+    }
+
+    private String errorText(String code) {
+        return text(errorString(code));
     }
 
     /** Runs a call that answers {ok, error}, shows what happened, and reads the status again. */
@@ -415,12 +431,37 @@ public final class SyncSheet {
             JSONObject value = value(reply);
             if (value != null && value.optBoolean("ok")) {
                 mPairingCode = value.optString("code");
+                mPairingExpiresAt = SyncSheetModel.codeExpiry(
+                        value.optLong("expiresAt"), System.currentTimeMillis());
                 mScrollToPairing = true;
+                codeExpired();
             } else if (value != null) {
                 mError = errorText(value.optString("error"));
             }
             render();
         });
+    }
+
+    /**
+     * A code works for ten minutes. Once the shown one has stopped working it comes off the sheet,
+     * which says so; Add another device makes a new one. The runner has let it go by itself by
+     * then, so there is nothing to cancel. While it still works, this looks again later.
+     */
+    private boolean codeExpired() {
+        mList.removeCallbacks(mCodeCheck);
+        if (mPairingCode == null) return false;
+        long wait = SyncSheetModel.codeCheckDelay(mPairingExpiresAt, System.currentTimeMillis());
+        if (wait > 0) {
+            mList.postDelayed(mCodeCheck, wait);
+            return false;
+        }
+        mPairingCode = null;
+        mNotice = text(R.string.blanc_settings_sync_pairing_expired);
+        return true;
+    }
+
+    private void checkPairingCode() {
+        if (codeExpired()) render();
     }
 
     private void pairing() {
