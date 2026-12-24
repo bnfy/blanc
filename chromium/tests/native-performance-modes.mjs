@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {connect, pause, waitFor} from './lib/cdp.mjs';
 import {NativeFixture} from './lib/fixture.mjs';
+import {jsLiteral} from './lib/js-literal.mjs';
 
 const [configFile, output] = process.argv.slice(2);
 const config = JSON.parse(fs.readFileSync(configFile));
@@ -17,7 +18,7 @@ const keys = ['performance_tuning.battery_saver_mode.state',
   'blanc.performance.limit_fps', 'blanc.prototype.quiet_delay',
   'net.network_prediction_options', 'blanc.performance.custom'];
 let page;
-const read = () => page.eval(`Promise.all(${JSON.stringify(keys)}.map(async key =>
+const read = () => page.eval(`Promise.all(${jsLiteral(keys)}.map(async key =>
     (await chrome.settingsPrivate.getPref(key)).value))`);
 const ui = expression => page.eval(`(() => {
   function find(selector, root = document) {
@@ -38,7 +39,7 @@ const ui = expression => page.eval(`(() => {
 const current = () => ui(`$('input')?.getAttribute('aria-valuetext')`);
 const expectMode = name => waitFor(current, result => result === name, name);
 async function click(selector) {
-  await ui(`$(${JSON.stringify(selector)}).click()`);
+  await ui(`$(${jsLiteral(selector)}).click()`);
   await waitFor(() => ui(`!$('.stops button')?.disabled`), Boolean, 'settings write');
 }
 async function capture(name) {
