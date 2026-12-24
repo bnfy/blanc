@@ -13142,6 +13142,16 @@
             "after": "<h2 id=\"pop-blanc-title\">About Blanc</h2>"
           }
         ]
+      },
+      {
+        "source": "site/src/pages/features.astro",
+        "reason": "Blanc 2 tour and separate Blanc 1 guides. See docs/website-blanc-2-features-claims.json.",
+        "replacements": [
+          {
+            "before": "description={\"Explore Blanc’s mouse gestures, Start Page and Mahjong, Glance, tab recovery, local profiles, Blanc Spaces, built-in blocking, encrypted sync, and more.\"}",
+            "after": "description={\"Try the Island, explore Chrome extensions and see Blanc Blocker in the Blanc 2 beta. Browse desktop guides and interactive demos for Blanc 1.\"}"
+          }
+        ]
       }
     ]
   },
