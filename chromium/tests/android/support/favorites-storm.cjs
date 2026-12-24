@@ -5,6 +5,8 @@ const {Fork, Desktop} = require('./fork-favorites.cjs');
 const {createSyncFixture} = require('../../../../test/desktop/support/sync-fixture.js');
 const SEP = ' \u203a ';
 
+const parentOf = (fork, node) => { let found; fork.walk((each, parent) => { if (each === node) found = parent; }); return found; };
+
 async function storm(seed, {steps = 14, crashes = true, log = () => {}, source} = {}) {
   let state = seed * 2654435761 >>> 0;
   const random = n => { state ^= state << 13; state >>>= 0; state ^= state >>> 17; state ^= state << 5; state >>>= 0; return state % n; };
@@ -31,7 +33,7 @@ async function storm(seed, {steps = 14, crashes = true, log = () => {}, source} 
         else if (what === 1) { const path = pick(PATHS); log(`D make ${path}`); desktop.makeFolder(path); }
         else if (what === 2) { const name = `d${++made}`, path = pick([null, ...PATHS]); log(`D save ${name} in ${path}`); live.add(name); desktop.save(name, path); }
       } else {
-        const fork = pick(forks), who = fork.name, what = random(9), folders = paths(fork);
+        const fork = pick(forks), who = fork.name, what = random(11), folders = paths(fork);
         const path = pick([null, ...folders]);
         if (what <= 2 && fork.names(path).length > 1) { const order = shuffle(fork.names(path)); log(`${who} order ${path}: ${order}`); fork.arrange(path, ...order); }
         else if (what === 3) { const name = `f${++made}`, to = pick([null, ...PATHS]); log(`${who} save ${name} in ${to}`); live.add(name); fork.save(name, to); }
@@ -42,6 +44,13 @@ async function storm(seed, {steps = 14, crashes = true, log = () => {}, source} 
           if (empty.length) { const gone = pick(empty); log(`${who} delete ${gone}`); fork.remove(fork.folder(gone)); }
         } else if (what === 7 && folders.length) {
           const from = pick(folders), name = `N${++made}`; log(`${who} rename ${from} to ${name}`); fork.folder(from).name = name;
+        } else if (what === 9 && folders.length > 1) {
+          const [a, b] = shuffle(folders).map(each => fork.folder(each));
+          const taken = (node, name) => { let found = false; fork.walk((each, parent) => { if (each !== node && each.children && parent.children.includes(node) && each.name === name) found = true; }); return found; };
+          if (random(2) && parentOf(fork, a) === parentOf(fork, b)) { log(`${who} trade ${a.name} and ${b.name}`); [a.name, b.name] = [b.name, a.name]; }
+          else if (!taken(a, 'P')) { log(`${who} rename ${a.name} to P`); a.name = 'P'; }
+        } else if (what === 10 && favorites(fork).length) {
+          const name = pick(favorites(fork)); log(`${who} edit ${name}`); fork.favorite(name).url = `https://example.com/${name}-${++made}`;
         } else if (what === 8 && crashes) {
           const lost = random(2) === 0;
           log(`${who} ${lost ? 'crash' : 'quit'}`);
@@ -66,7 +75,8 @@ async function storm(seed, {steps = 14, crashes = true, log = () => {}, source} 
     if (puts() !== before) problems.push(`still uploading settings (${puts() - before})`);
     if (new Set(clocks).size !== 1 || clocks.some((clock, at) => clock !== all[at].clock())) problems.push(`clocks ${clocks} then ${all.map(each => each.clock())}`);
     if (forks.some((fork, at) => tree(fork) !== trees[at])) problems.push('a tree still changes');
-    if (!crashes) for (const fork of forks) if (favorites(fork).length !== live.size) problems.push(`${fork.name} holds ${favorites(fork).length} of ${live.size} favorites`);
+    // By name: one whose address two devices edit at once is kept twice, as in shipping.
+    if (!crashes) for (const fork of forks) if (new Set(favorites(fork)).size !== live.size) problems.push(`${fork.name} lost some of ${[...live]}: ${favorites(fork)}`);
     const known = new Set([...paths(forks[0]), ...paths(forks[1]), ...desktop.paths()].map(path => path.toLowerCase()));
     for (const key of [null, ...known]) {
       const held = [...forks.map(fork => fork.names(key)), desktop.names(desktop.paths().find(path => path.toLowerCase() === key) ?? null)];

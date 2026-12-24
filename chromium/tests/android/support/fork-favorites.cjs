@@ -56,9 +56,9 @@ class Fork {
     let there = await list();
     for (const [url, {node, path}] of here) {
       if (!this.seen.has(url) && !there.has(url)) await this.call('phone.saveFavorite', node.url, node.title, path);
-      else if (this.seen.has(url) && this.seen.get(url) !== path && there.has(url)) await this.call('bookmarks.setBookmarkFolder', there.get(url).id, path);
+      else if (this.seen.has(url) && this.seen.get(url) !== path && there.has(url)) await this.call('phone.moveFavorite', there.get(url).url, path);
     }
-    for (const url of this.seen.keys()) if (!here.has(url) && there.has(url)) await this.call('bookmarks.removeBookmark', there.get(url).id);
+    for (const url of this.seen.keys()) if (!here.has(url) && there.has(url)) await this.call('phone.removeFavorite', there.get(url).url);
     there = await list();
     for (const [url, {node, path}] of here) {
       const item = there.get(url);

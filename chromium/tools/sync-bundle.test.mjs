@@ -151,6 +151,19 @@ test('a favorite the phone adds keeps the folder it was given', async () => {
   assert.equal(folderOf('https://example.org/too-long'), undefined, 'never saved at the top instead');
 });
 
+// Two devices that edit one favorite's address leave two with one id, and shipping's calls by id
+// take both.
+test('the phone removes or moves the one favorite it names, even when two share an id', async () => {
+  for (const [method, args, left] of [['phone.removeFavorite', [], [['right', 'Work']]], ['phone.moveFavorite', ['Elsewhere'], [['left', 'Elsewhere'], ['right', 'Work']]]]) {
+    const device = peer('Twins', 'http://127.0.0.1:1'), bookmarks = device.module('bookmarks'), at = Date.now() - 1000;
+    bookmarks.mergeFromSync({items: ['left', 'right'].map(title => ({id: 'one', url: `https://example.org/${title}`, title, folder: 'Work', addedAt: at, updatedAt: at})), tombstones: []});
+    const reply = await new Promise(done => device.context.__call(method, JSON.stringify(['https://example.org/left', ...args]), (ok, value) => done([ok, value])));
+    assert.deepEqual(reply, [true, 'true']);
+    assert.deepEqual(Array.from(bookmarks.listBookmarks(), item => [item.title, item.folder]).sort(), left);
+    assert.deepEqual(Array.from(bookmarks.exportForSync().tombstones, each => each.url), method === 'phone.removeFavorite' ? ['https://example.org/left'] : []);
+  }
+});
+
 // The browser holds its whole Sync lane until a call answers, so every call answers: a failure
 // after the method returned (saving, or a result JSON can't carry) is still a reply.
 test('a call answers even when saving or sending its result fails', async () => {

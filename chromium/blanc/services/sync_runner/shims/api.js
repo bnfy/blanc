@@ -20,12 +20,24 @@ const saveFavorite = (url, title, folder) => {
   const bookmarks = __require('src/main/bookmarks.js');
   if (folder != null && __require('src/main/bookmark-validate.js').validFolder(folder) === null) return false;
   bookmarks.saveFavorite(url, title);
-  if (folder != null) bookmarks.setBookmarkFolder(bookmarks.listBookmarks().find(item => item.url === url).id, folder);
+  if (folder != null) byAddress('setBookmarkFolder')(url, folder);
+  return true;
+};
+// Shipping removes and moves favorites by id, every one with that id. Two devices that edit one
+// favorite's address leave two favorites with one id, so the phone names the address, and the
+// favorite it means gets an id of its own first.
+const byAddress = name => (url, ...args) => {
+  const bookmarks = __require('src/main/bookmarks.js'), items = bookmarks.listBookmarks();
+  const item = items.find(each => each.url === url);
+  if (!item) return false;
+  if (items.some(each => each !== item && each.id === item.id)) item.id = __require('shim:crypto').randomUUID();
+  bookmarks[name](item.id, ...args);
   return true;
 };
 const mirror = name => (...args) => __require('shim:favorites-mirror')[name](...args);
 const PHONE = {
   'phone.saveFavorite': saveFavorite,
+  'phone.moveFavorite': byAddress('setBookmarkFolder'), 'phone.removeFavorite': byAddress('removeBookmark'),
   'spaces.push': spaces('push'), 'spaces.prepare': spaces('prepare'), 'spaces.hold': spaces('hold'), 'spaces.rowDone': spaces('rowDone'),
   'spaces.preview': spaces('preview'), 'spaces.apply': spaces('apply'), 'spaces.metadata': spaces('metadata'),
   'spaces.reorder': spaces('reorder'), 'spaces.status': spaces('status'), 'spaces.remote': spaces('remote'),

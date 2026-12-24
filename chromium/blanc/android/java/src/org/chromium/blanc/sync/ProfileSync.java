@@ -193,12 +193,12 @@ final class ProfileSync {
     }
 
     private void plan(JSONArray model, JSONArray runner) throws JSONException {
-        JSONArray addresses = new JSONArray();
-        for (int i = 0; i < runner.length(); i++) addresses.put(runner.getJSONObject(i).optString("url"));
-        JSONArray canonical = new JSONArray(mHost.canonicalUrls(addresses.toString()));
+        JSONArray typed = new JSONArray();
+        for (int i = 0; i < runner.length(); i++) typed.put(runner.getJSONObject(i).optString("url"));
+        JSONArray canonical = new JSONArray(mHost.canonicalUrls(typed.toString()));
         // Chromium can't hold every address the runner can. Those stay in the runner, out of the plan.
         List<Entry> theirs = new ArrayList<>();
-        Map<String, String> ids = new HashMap<>();
+        Map<String, String> addresses = new HashMap<>(); // as the runner writes them
         Map<String, JSONObject> items = new HashMap<>();
         for (int i = 0; i < runner.length(); i++) {
             JSONObject item = runner.getJSONObject(i);
@@ -207,9 +207,9 @@ final class ProfileSync {
             // way ("https://example.com" and "https://example.com/"). The first stands for the
             // address everywhere here: the plan compares with it, and a move, a rename or a removal
             // goes to it, never to a copy the next pass wouldn't look at.
-            if (url.isEmpty() || ids.containsKey(url)) continue;
+            if (url.isEmpty() || items.containsKey(url)) continue;
             theirs.add(new Entry(url, item.optString("title", url), folder(item)));
-            ids.put(url, item.optString("id"));
+            addresses.put(url, item.optString("url"));
             items.put(url, item);
         }
         List<Entry> mine = new ArrayList<>();
@@ -233,12 +233,13 @@ final class ProfileSync {
         }
         List<String[]> calls = new ArrayList<>();
         for (Entry entry : plan.addToRunner) {
-            // Not bookmarks.saveFavorite, whose folder is text a person typed.
+            // The phone's own calls: shipping's saveFavorite reads its folder as text a person typed,
+            // and its removals and moves take every favorite with one id.
             calls.add(new String[] {"phone.saveFavorite", new JSONArray().put(entry.url).put(entry.title)
                     .put(entry.folder == null ? JSONObject.NULL : entry.folder).toString()});
         }
         for (Entry entry : plan.removeFromRunner) {
-            calls.add(new String[] {"bookmarks.removeBookmark", new JSONArray().put(ids.get(entry.url)).toString()});
+            calls.add(new String[] {"phone.removeFavorite", new JSONArray().put(addresses.get(entry.url)).toString()});
         }
         // A favorite both moved and renamed here goes in the merge below with its folder and name, as
         // one change: a move first would advance the runner's clock past the rename.
@@ -246,7 +247,7 @@ final class ProfileSync {
         for (Entry entry : plan.renameInRunner) renaming.add(entry.url);
         for (Entry entry : plan.moveInRunner) {
             if (renaming.contains(entry.url)) continue;
-            calls.add(new String[] {"bookmarks.setBookmarkFolder", new JSONArray().put(ids.get(entry.url))
+            calls.add(new String[] {"phone.moveFavorite", new JSONArray().put(addresses.get(entry.url))
                     .put(entry.folder == null ? JSONObject.NULL : entry.folder).toString()});
         }
         // The runner has no call that renames a favorite: its merge takes the name with a newer clock,

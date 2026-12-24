@@ -316,6 +316,153 @@ test('an answer the browser never applied is given again', async t => {
   assert.equal(fork.clock(), desktop.clock());
 });
 
+test('a drag made while an answer was on its way is kept and published', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'b', 'a');
+  await desktop.pass();
+  await fork.sync();
+  await fork.layout({apply: false});
+  fork.arrange('Work', 'b', 'a', 'c');
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['b', 'a', 'c']);
+  assert.deepEqual(desktop.names('Work'), ['b', 'a', 'c']);
+});
+
+test('a sub-folder emptied here while its parent is renamed stays', async t => {
+  const {fork, desktop, settle} = await pair(t);
+  fork.save('a', 'Work \u203a Clients');
+  await settle(3);
+  fork.folder('Work').name = 'Jobs';
+  fork.move('a', null);
+  await settle(3);
+  for (const each of [fork, desktop]) assert.deepEqual(each.names('Jobs'), ['Clients']);
+});
+
+test('a folder that takes the old name of its renamed sibling keeps its own order', async t => {
+  const {fork, desktop, settle} = await pair(t);
+  for (const name of ['a', 'b', 'c']) fork.save(name, 'A');
+  for (const name of ['x', 'y', 'z']) fork.save(name, 'B');
+  await settle(3);
+  desktop.arrange('A', 'a', 'c', 'b');
+  desktop.arrange('B', 'x', 'z', 'y');
+  desktop.arrange(null, 'A', 'B');
+  await settle(3);
+  const check = (first, second) => {
+    for (const each of [fork, desktop]) {
+      assert.deepEqual(each.names(), [first, second]);
+      assert.deepEqual(each.names(first), ['a', 'c', 'b']);
+      assert.deepEqual(each.names(second), ['x', 'z', 'y']);
+    }
+  };
+  fork.folder('B').name = 'C';
+  fork.folder('A').name = 'B';
+  await settle(3);
+  check('B', 'C');
+  // And two that trade names.
+  const [first, second] = [fork.folder('B'), fork.folder('C')];
+  first.name = 'C';
+  second.name = 'B';
+  await settle(3);
+  check('C', 'B');
+  assert.ok(!JSON.stringify(desktop.store.getLayout()).includes('\ue000'), 'the name between never leaves');
+});
+
+test("a favorite whose address is edited here keeps its place", async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'a', 'b');
+  await settle(3);
+  fork.favorite('a').url = 'https://example.com/updated';
+  await settle(3);
+  assert.equal(desktop.item('a').url, 'https://example.com/updated');
+  for (const each of [fork, desktop]) assert.deepEqual(each.names('Work'), ['c', 'a', 'b']);
+  assert.deepEqual(await fork.layout(), nothing);
+});
+
+test('renaming a folder that holds only empty folders does not bring back its old name', async t => {
+  const {worker, fork} = await pair(t);
+  const other = new Fork('Other', worker);
+  quietMinute(worker);
+  assert.equal((await other.device.sync.enable(account)).ok, true);
+  const settle = async () => { for (let i = 0; i < 3; i++) { await fork.pass(); await other.pass(); } };
+  await settle();
+  fork.folder('Ideas \u203a Notes', true);
+  await settle();
+  assert.deepEqual(other.names('Ideas'), ['Notes']);
+  fork.folder('Ideas').name = 'Projects';
+  await settle();
+  for (const each of [fork, other]) {
+    assert.deepEqual(each.names(), ['Projects']);
+    assert.deepEqual(each.names('Projects'), ['Notes']);
+  }
+});
+
+test('a folder whose last sub-folder is deleted here stays', async t => {
+  const {fork, desktop, settle} = await pair(t);
+  desktop.makeFolder('Ideas \u203a Notes');
+  await settle(4);
+  fork.remove(fork.folder('Ideas \u203a Notes'));
+  await settle(3);
+  for (const each of [fork, desktop]) assert.deepEqual(each.names('Ideas'), []);
+});
+
+test('a reorder does not undo a folder deletion whose favorites are still on their way', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b']);
+  desktop.arrange('Work', 'b', 'a');
+  await settle(3);
+  assert.equal(desktop.bookmarks.removeFolder('Work').ok, true);
+  await desktop.pass();
+  await fork.device.sync.resetRequestWindowForTest();
+  await fork.device.sync.syncNow(['settings']);
+  assert.equal(fork.entry('Work').gone, true);
+  await fork.favorites();
+  await fork.layout();
+  fork.arrange('Work', 'a', 'b');
+  await fork.favorites();
+  await fork.layout();
+  await settle(3);
+  for (const each of [fork, desktop]) assert.equal(each.names('Work'), null);
+});
+
+test('a folder used again after it was removed can be ordered', async t => {
+  const {fork, desktop, settle} = await pair(t);
+  desktop.makeFolder('Notes');
+  await settle(3);
+  desktop.dropFolder('Notes');
+  await desktop.pass();
+  for (const name of ['a', 'b']) fork.save(name, 'Notes');
+  await settle(3);
+  fork.arrange('Notes', 'b', 'a');
+  await settle(3);
+  for (const each of [fork, desktop]) assert.deepEqual(each.names('Notes'), ['b', 'a']);
+});
+
+test('an order that was never applied is not published when its layout save is lost', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'b', 'a');
+  await desktop.pass();
+  await fork.sync();
+  await fork.favorites();
+  assert.equal((await fork.layout({apply: false})).order.length, 1);
+  const stores = {...fork.device.stores};
+  delete stores['favorites-layout.json'];
+  fork.restart({stores});
+  await fork.layout();
+  await settle(3);
+  for (const each of [fork, desktop]) assert.deepEqual(each.names('Work'), ['c', 'b', 'a']);
+});
+
+test('an order never seen before is a drag, even in a folder that once held less', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  for (const name of ['b', 'c']) fork.save(name, 'Work');
+  await settle(3);
+  desktop.arrange('Work', 'c', 'b', 'a');
+  await settle(3);
+  fork.arrange('Work', 'b', 'a', 'c');
+  fork.restart();
+  await settle(3);
+  for (const each of [fork, desktop]) assert.deepEqual(each.names('Work'), ['b', 'a', 'c']);
+});
+
 test('a drag made just before quitting is published in the next run', async t => {
   const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
   desktop.arrange('Work', 'c', 'b', 'a');
