@@ -24,6 +24,7 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const patron2Ledger = JSON.parse(read('docs/website-blanc-2-patron-claims.json'));
 const about2Ledger = JSON.parse(read('docs/website-blanc-2-about-claims.json'));
 const trust2Ledger = JSON.parse(read('docs/website-blanc-2-trust-claims.json'));
 const policyLedger = JSON.parse(read('docs/website-blanc-2-privacy-claims.json'));
@@ -56,7 +57,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -193,6 +194,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Patron terms and activation', patron2Ledger, 'site/src/pages/patron.astro'],
   ['About disclosures', about2Ledger, 'site/src/pages/about.astro'],
   ['Privacy & Security disclosures', trust2Ledger, 'site/src/pages/trust.astro'],
 ]) test(`Blanc 2 ${name} map to the three public desktop betas`, () => {
@@ -705,7 +707,7 @@ test('v1.35.0 site copy resolves to verified public v1.35.0 evidence', () => {
   assert.equal(execFileSync('git', ['rev-parse', `${v135.publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), v135.sourceSha);
   assert.ok(read(v135.releaseEvidence).includes(v135.sourceSha));
   assert.equal(fs.existsSync(path.join(root, 'docs/website-candidate-claims-v1.35.0.json')), false);
-  for (const claim of v135.claims) {
+  for (const claim of live(v135.claims)) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
     assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
     for (const key of claim.evidenceGroups) {

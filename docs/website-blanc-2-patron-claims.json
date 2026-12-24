@@ -1,0 +1,207 @@
+{
+  "reviewed": "2026-12-24",
+  "scope": "Blanc Patron. The published desktop beta retains Patron status. Key entry and periodic validation instructions apply to Blanc 1 desktop.",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.31",
+      "sourceSha": "1768d68f1c5842fdbca098450a7546fefdbe6cbb",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.31-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.976",
+      "sourceSha": "02ddec76a364ff1825d15632b8969dc188ef1d96",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.976-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "offer": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "references": [
+        "docs/polar-setup.md",
+        "docs/website-v1.35-claims.json",
+        "site/src/pages/terms.astro",
+        "site/src/pages/about.astro",
+        "site/src/data/support-questions.json"
+      ],
+      "qualification": "Subscriptions support development. The published prices share a checkout and exclude applicable tax. US$30 divided by 12 months is US$2.50. Funding and priority responses follow the existing studio commitment. Priority does not guarantee implementation. Earlier Supporter purchases keep lifetime status. Mail has separate terms."
+    },
+    "activation": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "src/renderer/pages/settings.html",
+        "src/main/patron.js",
+        "src/main/patron-model.js"
+      ],
+      "references": [
+        "site/src/pages/privacy.astro",
+        "docs/polar-setup.md",
+        "docs/website-v1.35-claims.json"
+      ],
+      "qualification": "PatronActive reads the retained record. The beta source explicitly notes the absence of key entry or revalidation. Blanc 1 v1.56.1 settings and validateIfDue support key entry and subscription checks. Priority email uses the address at checkout."
+    }
+  },
+  "retiredFrom": "site/src/pages/patron.astro",
+  "retiredWording": [
+    "Blanc Patron is the optional subscription that funds Blanc’s development. Blanc has no venture funding and is not funded by selling ads, so Patrons help pay for its development directly. Every feature stays free for everyone.",
+    "Patrons’ feature requests go to the front of the line. Email your idea to support@blanc.day from the address you used at checkout, and it is read and answered before general requests.",
+    "US$2.50 a month, billed yearly.",
+    "Plus applicable tax. Choose monthly or annual at checkout. Cancel anytime.",
+    "Pick monthly or annual at checkout, which handles payment, any applicable tax and your receipt.",
+    "Your purchase includes a Blanc Patron license key. Keep it to activate Blanc.",
+    "Open Blanc’s Settings, go to Blanc Patron, paste the key and choose Activate.",
+    "No browser features. Every feature, including ad and tracker blocking, private tabs, tab groups, Blanc Spaces and optional encrypted Sync, is free for everyone. What Patrons get is priority for their feature requests.",
+    "You can cancel anytime, and your Patron benefits continue until the end of the period you paid for. Ending a subscription changes nothing in the browser.",
+    "Thank you. Earlier one-time supporters keep their lifetime Patron access, with nothing more to pay.",
+    "Payments are handled by a dedicated payment provider, and Bananify does not receive full payment-card details. A subscription checks in about once a day using only the license key, activation ID and Blanc’s organization ID, never browsing data.",
+    "Activating another computer, or reinstalling Blanc? Enter the same license key."
+  ],
+  "claims": [
+    {
+      "id": "description",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "Support Blanc for US$30 a year or US$4 a month, plus applicable tax. Patrons get priority for feature requests. Every browser feature stays free.",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "offer"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "intro",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "Help keep Blanc independent and free for everyone. Patrons get priority on feature requests.",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "offer"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "annual",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "US$30 a year",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "offer"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "effective",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "US$2.50 a month",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "offer"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "monthly",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "US$4 a month",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "offer"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "checkout",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "Choose a plan at checkout. Tax may apply. Renews automatically. Cancel anytime.",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "offer"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "priority",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "Have a feature in mind? Email support@blanc.day from the address you used at checkout. We read and answer Patron requests before general requests.",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "offer"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "funding",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "Your subscription helps pay for the work of building Blanc. We have no venture funding and don’t sell ads. Every browser feature stays free, whether you subscribe or not.",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "offer"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "beta",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "Keep the key you receive at checkout. The Blanc 2 desktop beta doesn’t have a place to enter it yet. You can still send priority requests from your checkout email address.",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "activation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "legacy",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "In Blanc 1 on desktop, open Settings → Blanc Patron, paste your key and choose Activate. Use the same key if you reinstall or switch computers.",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "activation"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "renewal",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "Yes. Your subscription renews automatically until you cancel through the payment provider. You keep your Patron benefits through the end of the billing period. Nothing changes in your browser.",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "offer"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "lifetime",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "No. Your original one-time Supporter purchase gives you lifetime Patron access. Thank you for backing Blanc early.",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "offer"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "mail",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "Blancmail has its own subscription. If you already have a Blanc Bundle subscription, it includes Patron benefits.",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "offer"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "data",
+      "source": "site/src/pages/patron.astro",
+      "exactWording": "The payment provider handles your card details. Bananify never receives your full card number. For subscriptions activated in Blanc 1, the browser checks the license about once a day using the license key, activation ID and organization ID. It never sends browsing data with that check.",
+      "subject": "Blanc Patron",
+      "evidenceGroups": [
+        "activation"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}
