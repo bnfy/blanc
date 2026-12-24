@@ -63,11 +63,16 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
     const auto* deleted = next.FindList("deleted");
     const auto* old_deleted = before.FindList("deleted");
     for (auto [id, value] : *items) {
-      if (!value.is_dict() || !old_items->FindDict(id)) continue;
+      const auto* old_item = old_items->FindDict(id);
+      if (!value.is_dict() || !old_item) continue;
       base::DictValue patch;
+      // Only what this save changed. The runner stamps any value that differs
+      // from the shared one as a new edit, so sending every Space's fields put
+      // back a name another device had changed and this menu had not shown yet.
       for (const char* key : {"name", "color", "symbol"}) {
         const auto* entry = value.GetDict().FindString(key);
-        if (entry && entry->size() <= 120) patch.Set(key, *entry);
+        const auto* old_entry = old_item->FindString(key);
+        if (entry && entry->size() <= 120 && (!old_entry || *old_entry != *entry)) patch.Set(key, *entry);
       }
       const bool removed = deleted && std::ranges::any_of(*deleted, [&](const auto& v) {return v.is_string() && v.GetString() == id;});
       const bool was_removed = old_deleted && std::ranges::any_of(*old_deleted, [&](const auto& v) {return v.is_string() && v.GetString() == id;});
@@ -253,16 +258,20 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
     auto meta = profile_->GetPrefs()->GetDict(kSpacesMetaPref).Clone();
     if (!meta.FindDict("items")) meta.Set("items", base::DictValue());
     if (!meta.FindList("order")) meta.Set("order", base::ListValue());
+    // A row this build cannot hold (a page that is neither a web page nor the
+    // Start Page, more than 500 tabs) is left as it is on disk and in the
+    // menu. It must not end the pass: the Spaces after it, and every later
+    // pass, would never be applied on this computer.
     for (const auto& value_row : *rows) {
-      if (!value_row.is_dict()) return;
+      if (!value_row.is_dict()) continue;
       const auto& row = value_row.GetDict();
       const auto* id = row.FindString("id");
-      if (!id || id->empty() || id->size() > 120 || !row.FindList("urls")) return;
+      if (!id || id->empty() || id->size() > 120 || !row.FindList("urls")) continue;
       bool open = false;
       for (auto* owner : Owner::Live()) if (owner->browser->GetProfile() == profile_ && (owner->space_name == *id || WindowSpace(owner->browser) == *id)) open = true;
       if (auto* hold = SpaceHold::Get(profile_); hold && hold->Find(*id)) open = true;
       auto record = open && disk_.FindDict(*id) ? disk_.FindDict(*id)->Clone() : ToRecord(row, disk_.FindDict(*id));
-      if (!ValidSpace(record)) return;
+      if (!ValidSpace(record)) continue;
       record.Set("sharedCapture", row.Clone());
       auto replacement = base::DictValue().Set("after", std::move(record));
       if (const auto* before = disk_.Find(*id)) replacement.Set("before", before->Clone());
@@ -627,7 +636,13 @@ void DesktopSpaces::OnSyncEvent(const std::string& event, const std::string& jso
     const auto* window = value->FindString("windowId"), *space = value->FindString("workspaceId");
     if (!window || !space) return;
     auto* owner = Window(*window, *space);
-    if (!owner) return;
+    if (!owner) {
+      // The window closed while its row was on the way. Refuse the row now:
+      // the runner otherwise waits 15 seconds for each one it sent there.
+      if (event == "desktop-spaces-row")
+        Acknowledge(*window, *space, value->FindInt("token").value_or(0), false);
+      return;
+    }
     if (event == "desktop-spaces-layout") {
       if (MatchesCapture(owner, value->FindDict("expected"))) Layout(owner, *value);
       return;
