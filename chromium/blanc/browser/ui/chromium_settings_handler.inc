@@ -265,7 +265,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     if (!sync_) {
       ResolveJavascriptCallback(args[0], base::Value(base::DictValue()
           .Set("available", false).Set("status", base::Value())
-          .Set("pendingFirstUpload", 0)));
+          .Set("pendingFirstUpload", 0).Set("unsyncedFavorites", 0)));
       return;
     }
     sync_->Call("sync.status", "[]", base::BindOnce(
@@ -279,6 +279,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     base::DictValue state;
     state.Set("available", true);
     state.Set("pendingFirstUpload", static_cast<double>(sync_->PendingFirstUploadCount()));
+    state.Set("unsyncedFavorites", static_cast<double>(sync_->UnsyncedFavoriteCount()));
     if (value && value->is_dict()) {
       if (value->GetDict().FindBool("enabled").value_or(false)) NoteChecklistTask(SyncProfile(), "sync");
       state.Set("status", std::move(*value));
@@ -731,10 +732,11 @@ ChromiumSettingsHandler::ChromiumSettingsHandler(Profile* profile)
 ChromiumSettingsHandler::~ChromiumSettingsHandler() { StopSyncObservation(); }
 void ChromiumSettingsHandler::OnSyncEvent(const std::string& event, const std::string& json) {
     if (!IsJavascriptAllowed() || !sync_ ||
-        (event != "status" && event != "first-upload" && event != "desktop-error")) return;
+        (event != "status" && event != "first-upload" && event != "unsynced" && event != "desktop-error")) return;
     auto value = base::JSONReader::Read(json, base::JSON_PARSE_RFC);
     if (!value) return;
     FireWebUIListener("blanc-sync-changed", base::Value(base::DictValue()
         .Set("event", event).Set("value", std::move(*value))
-        .Set("pendingFirstUpload", static_cast<double>(sync_->PendingFirstUploadCount()))));
+        .Set("pendingFirstUpload", static_cast<double>(sync_->PendingFirstUploadCount()))
+        .Set("unsyncedFavorites", static_cast<double>(sync_->UnsyncedFavoriteCount()))));
   }

@@ -1,0 +1,77 @@
+diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+index f44c685..8cd2f5d 100644
+--- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
++++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+@@ -407,6 +407,9 @@ export interface BlancSyncState {
+   available: boolean;
+   status: BlancSyncStatus|null;
+   pendingFirstUpload: number;
++  // Favorites the browser leaves out of Sync: bookmarked more than once, or in
++  // a folder path Sync cannot store.
++  unsyncedFavorites?: number;
+   error?: string;
+ }
+ 
+@@ -418,9 +421,10 @@ export interface BlancSyncResult {
+ }
+ 
+ export interface BlancSyncEvent {
+-  event: 'status'|'first-upload'|'desktop-error';
++  event: 'status'|'first-upload'|'unsynced'|'desktop-error';
+   value: BlancSyncStatus|{count: number}|string;
+   pendingFirstUpload: number;
++  unsyncedFavorites?: number;
+ }
+ 
+ export type BlancSyncMethod = 'desktop.spaces.status'|'desktop.spaces.armPairing'|'desktop.spaces.acknowledge'|'desktop.spaces.preview'|'desktop.spaces.apply'| 'sync.startNew'|'sync.joinWithCode'|
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+index d897009..5e3adac 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+@@ -172,6 +172,8 @@
+         <cr-button @click="${this.onSpacesCancelClick_}">Cancel</cr-button>
+       </dialog>
+       <p id="syncPairingNotice" role="status" ?hidden="${!!this.pairView_().sheetOpen}">${this.pairView_().expired ? 'That code expired. Make a new one when you’re ready.' : this.pairView_().noticeText}</p>
++      <p id="syncUnsynced" role="status"
++          ?hidden="${!this.state_?.status?.enabled || !this.state_?.unsyncedFavorites}">${this.unsyncedText_()}</p>
+       <section id="syncFirstUpload" aria-labelledby="syncFirstUploadTitle"
+           ?hidden="${!this.state_?.status?.enabled || !this.state_?.pendingFirstUpload}">
+         <h2 id="syncFirstUploadTitle">$i18n{blancSyncFirstUploadTitle}</h2>
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+index 3cfe600..1a313ae 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+@@ -396,7 +396,8 @@ export class BlancSyncPageElement extends CrLitElement implements
+     const status = event.event === 'status' ? event.value as BlancSyncStatus :
+                                             this.state_?.status ?? null;
+     this.state_ = {available: true, status,
+-      pendingFirstUpload: event.pendingFirstUpload};
++      pendingFirstUpload: event.pendingFirstUpload,
++      unsyncedFavorites: event.unsyncedFavorites ?? this.state_?.unsyncedFavorites ?? 0};
+     if (event.event === 'first-upload') {
+       this.confirming_ = false;
+     }
+@@ -461,6 +462,10 @@ export class BlancSyncPageElement extends CrLitElement implements
+     return `${blancString('blancSyncOn')} ${last}`;
+   }
+ 
++  protected unsyncedText_(): string {
++    const count = this.state_?.unsyncedFavorites ?? 0;
++    return blancString(count === 1 ? 'blancSyncUnsyncedOne' : 'blancSyncUnsyncedMany', {count: String(count)});
++  }
+   protected firstUploadText_(): string {
+     return blancString('blancSyncFirstUploadBody', {
+       count: String(this.state_?.pendingFirstUpload ?? 0),
+diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+index 853ff2b..e3b9783 100644
+--- a/chrome/browser/ui/webui/settings/settings_ui.cc
++++ b/chrome/browser/ui/webui/settings/settings_ui.cc
+@@ -370,6 +370,8 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+   html_source->AddString("blancSyncRecoveryDialogCancel", u"Cancel");
+   html_source->AddString("blancSyncRecoveryCopied", u"Copied. Paste it into your password manager.");
+   html_source->AddString("blancSyncSpacesOffFailed", u"Spaces sync could not be turned off. Try again.");
++  html_source->AddString("blancSyncUnsyncedOne", u"{count} favorite on this device isn’t syncing. Its address is saved more than once, or its folder path is too long for Sync.");
++  html_source->AddString("blancSyncUnsyncedMany", u"{count} favorites on this device aren’t syncing. Each one’s address is saved more than once, or its folder path is too long for Sync.");
+ 
+   AddSettingsPageUIHandler(std::make_unique<AppearanceHandler>(web_ui));
+   // Blanc's lists and interface language (S1.7).

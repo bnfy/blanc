@@ -496,6 +496,7 @@ void DesktopSyncService::CheckRunTimeout(std::shared_ptr<SyncCallback> reply,
 void DesktopSyncService::AddObserver(Observer* observer) { observers_.AddObserver(observer); }
 void DesktopSyncService::RemoveObserver(Observer* observer) { observers_.RemoveObserver(observer); }
 size_t DesktopSyncService::PendingFirstUploadCount() const { return pending_uploads_.size(); }
+size_t DesktopSyncService::UnsyncedFavoriteCount() const { return unsynced_favorites_; }
 void DesktopSyncService::ConfirmFirstUpload(bool accept) {
   if (!ready_ || pending_uploads_.empty() || *state_.FindString("consent") != "pending") return;
   confirmation_ = accept;
@@ -532,6 +533,7 @@ void DesktopSyncService::Status(bool ok, const std::string& json) {
     if (!pending_uploads_.empty()) Notify("first-upload", "{\"count\":0}");
     pending_uploads_.clear(); confirmation_.reset(); offered_settings_.clear();
     started_account_ = false;
+    unsynced_favorites_ = 0;
     auto off = ClearedState(state_, "");
     if (state_ != off) Commit(std::move(off), base::BindOnce(&DesktopSyncService::Finish, weak_factory_.GetWeakPtr(), false));
     else Finish();
@@ -624,6 +626,13 @@ void DesktopSyncService::PlanFavorites(bool ok, const std::string& json) {
     theirs.Set(key, Record(title && !title->empty() ? *title : key, folder ? *folder : ""));
     raw.Set(key, item.Clone());
     if (!local.contains(key) && !bookmarks_->GetNodesByURL(address).empty()) blocked.insert(key);
+  }
+  // Favorites left out of Sync, both ways: an address bookmarked more than
+  // once, a managed bookmark, a folder path Sync cannot store. Nothing else
+  // would tell the person, so the Sync page says how many.
+  if (blocked.size() != unsynced_favorites_) {
+    unsynced_favorites_ = blocked.size();
+    Notify("unsynced", Json(base::DictValue().Set("count", static_cast<int>(unsynced_favorites_))));
   }
   auto next = state_.Clone();
   auto* seen = next.FindDict("seen");
@@ -967,14 +976,27 @@ void DesktopSyncService::Commit(base::DictValue next, base::OnceClosure done) {
         std::move(done).Run();
       }, weak_factory_.GetWeakPtr(), epoch, std::move(next), std::move(done)));
 }
-void DesktopSyncService::VerifyRunnerFile(std::string name, base::DictValue expected, base::OnceClosure done) {
+void DesktopSyncService::VerifyRunnerFile(std::string name, base::DictValue expected, base::OnceClosure done, int attempt) {
   const auto epoch = account_epoch_;
+  auto path = platform_->StoreDir().AppendASCII(name);
+  auto wanted = expected.Clone();
   io_->PostTaskAndReplyWithResult(FROM_HERE,
-      base::BindOnce(RunnerFileMatches, platform_->StoreDir().AppendASCII(name), std::move(expected)),
-      base::BindOnce([](base::WeakPtr<DesktopSyncService> self, uint64_t epoch, base::OnceClosure done, bool ok) {
+      base::BindOnce(RunnerFileMatches, std::move(path), std::move(wanted)),
+      base::BindOnce([](base::WeakPtr<DesktopSyncService> self, uint64_t epoch, std::string name,
+                       base::DictValue expected, base::OnceClosure done, int attempt, bool ok) {
         if (!self) return;
         if (epoch != self->account_epoch_) { self->Finish(true); return; }
         if (!ok) {
+          // The first look is often a moment early (see StoreLagRecheckMs).
+          // Look again shortly: giving the pass up costs 30 seconds, and
+          // Favorites go up one per pass.
+          if (const int wait = sync_merge::StoreLagRecheckMs(attempt)) {
+            base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(FROM_HERE,
+                base::BindOnce(&DesktopSyncService::VerifyRunnerFile, self, std::move(name),
+                    std::move(expected), std::move(done), attempt + 1),
+                base::Milliseconds(wait));
+            return;
+          }
           // Usually the host writer lagging: keep every journal and retry;
           // no missing file or refused write can install a deletion baseline.
           // Settings shows any error code as "Could not check sync", so a
@@ -985,7 +1007,7 @@ void DesktopSyncService::VerifyRunnerFile(std::string name, base::DictValue expe
         }
         self->store_lag_checks_ = 0;
         std::move(done).Run();
-      }, weak_factory_.GetWeakPtr(), epoch, std::move(done)));
+      }, weak_factory_.GetWeakPtr(), epoch, std::move(name), std::move(expected), std::move(done), attempt));
 }
 void DesktopSyncService::Finish(bool retry) {
   running_ = false;

@@ -138,3 +138,38 @@ int main() {
  assert.match(run,/const bool may_wait_for_budget = sync_merge::MayWaitForRunnerWindow\(method\);/);
  assert.doesNotMatch(run,/method == "/);
 });
+
+// The runner answers runner.flush before its host has written the store, so the service's
+// look at the file is often a moment early. It then gave the whole pass up for 30 seconds.
+// Favorites go up one per pass, so a first upload stalled half a minute each time that
+// happened. The service now looks again a few times first.
+test('a store that is not on disk yet is looked at again shortly, before the pass is given up',()=>{
+ const root=fileURLToPath(new URL('../',import.meta.url));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-runner-wait-'));
+ try {
+  const source=path.join(dir,'wait.cc'),binary=path.join(dir,'wait');
+  fs.writeFileSync(source,`
+#include "blanc/browser/sync/runner_wait.h"
+#include <cassert>
+using blanc::sync_merge::StoreLagRecheckMs;
+int main() {
+ int total = 0, looks = 0;
+ for (int attempt = 0; StoreLagRecheckMs(attempt) > 0; ++attempt) { total += StoreLagRecheckMs(attempt); ++looks; assert(looks < 20); }
+ assert(StoreLagRecheckMs(0) == 100);
+ assert(looks == 4);
+ assert(total <= 2000);
+ assert(StoreLagRecheckMs(-1) == 0);
+ assert(StoreLagRecheckMs(4) == 0 && StoreLagRecheckMs(1000) == 0);
+}
+`);
+  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-I',root,source,'-o',binary],{encoding:'utf8'});
+  assert.equal(built.status,0,built.stderr);
+  const run=spawnSync(binary,[],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+ const cc=fs.readFileSync(path.join(root,'blanc/browser/sync/desktop_sync_service.cc'),'utf8');
+ const verify=cc.slice(cc.indexOf('void DesktopSyncService::VerifyRunnerFile('),cc.indexOf('void DesktopSyncService::Finish('));
+ // Looked at again with the same expectation, and still given up (and counted) after the last look.
+ assert.match(verify,/if \(const int wait = sync_merge::StoreLagRecheckMs\(attempt\)\) \{[\s\S]*&DesktopSyncService::VerifyRunnerFile,[\s\S]*attempt \+ 1\),\s*base::Milliseconds\(wait\)\);\s*return;\s*\}/);
+ assert.ok(verify.indexOf('StoreLagRecheckMs(attempt)')<verify.indexOf('ShowRunnerStoreLag('));
+ assert.match(verify,/if \(epoch != self->account_epoch_\) \{ self->Finish\(true\); return; \}/);
+});

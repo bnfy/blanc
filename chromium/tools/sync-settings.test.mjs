@@ -387,3 +387,36 @@ test('Turn off Spaces sync that worked leaves the switch off and says nothing',{
  assert.deepEqual(calls.map(c=>c.method),['desktop.spaces.apply','desktop.spaces.status']);
  assert.equal(input.checked,false);assert.equal(el.notice_,'');
 });
+
+// A favorite whose address is bookmarked more than once, or whose folder path Sync cannot
+// store, is left out of Sync in both directions. Nothing said so: the favorite simply never
+// reached the other devices.
+test('the service counts the favorites it leaves out of Sync and the page is told',()=>{
+ const service=read(path.join(root,'chromium/blanc/browser/sync/desktop_sync_service.cc'));
+ const plan=service.slice(service.indexOf('void DesktopSyncService::PlanFavorites('),service.indexOf('void DesktopSyncService::ReplayOutgoing('));
+ assert.match(plan,/if \(blocked\.size\(\) != unsynced_favorites_\) \{\s*unsynced_favorites_ = blocked\.size\(\);\s*Notify\("unsynced", Json\(base::DictValue\(\)\.Set\("count", static_cast<int>\(unsynced_favorites_\)\)\)\);\s*\}/);
+ assert.match(native,/event != "first-upload" && event != "unsynced" && event != "desktop-error"/);
+ assert.match(service,/size_t DesktopSyncService::UnsyncedFavoriteCount\(\) const \{ return unsynced_favorites_; \}/);
+ // Sync off: nothing is being left out of anything.
+ const status=service.slice(service.indexOf('void DesktopSyncService::Status('),service.indexOf('base::DictValue DesktopSyncService::LocalFavorites('));
+ assert.match(status,/unsynced_favorites_ = 0;/);
+ assert.equal((native.match(/\.?[Ss]et\("unsyncedFavorites", static_cast<double>\(sync_->UnsyncedFavoriteCount\(\)\)\)/g)??[]).length,2,'in the state and in each event');
+ assert.match(native,/\.Set\("unsyncedFavorites", 0\)/);
+ const html=read(path.join(web,'blanc_sync_page/blanc_sync_page.html'));
+ assert.match(html,/<p id="syncUnsynced" role="status"\s+\?hidden="\$\{!this\.state_\?\.status\?\.enabled \|\| !this\.state_\?\.unsyncedFavorites\}">\$\{this\.unsyncedText_\(\)\}<\/p>/);
+});
+
+test('the page says how many favorites are not syncing, in the singular for one',{skip:!ts},()=>{
+ const {el,state,off}=harness();
+ const on={...off,enabled:true};
+ el.state_={...state,status:on,unsyncedFavorites:3};
+ assert.equal(el.unsyncedText_(),'3 favorites on this device aren’t syncing. Each one’s address is saved more than once, or its folder path is too long for Sync.');
+ el.state_={...state,status:on,unsyncedFavorites:1};
+ assert.equal(el.unsyncedText_(),'1 favorite on this device isn’t syncing. Its address is saved more than once, or its folder path is too long for Sync.');
+ // An event keeps the count it carries, as it does the first-upload count.
+ el.confirming_=true;el.onSyncChanged_({event:'unsynced',value:{count:2},pendingFirstUpload:0,unsyncedFavorites:2});
+ assert.equal(el.confirming_,true,'a new count does not answer a pending first-upload choice');
+ assert.equal(el.state_.unsyncedFavorites,2);
+ el.onSyncChanged_({event:'status',value:on,pendingFirstUpload:0,unsyncedFavorites:0});
+ assert.equal(el.state_.unsyncedFavorites,0);
+});

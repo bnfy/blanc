@@ -43,8 +43,15 @@ inline bool ReleaseTimedOutLane(int idle_probes, double held_ms) {
   if (!std::isfinite(held_ms) || held_ms < 0) return false;
   return idle_probes >= 2 || held_ms >= 300000;
 }
-// The runner writes its stores after it answers, so a check can find one not
-// on disk yet; the service retries it 30 s later, and that usually passes.
+// The runner answers before its host has written a store, so the service's
+// look at the file is often a moment early. It looks again after these
+// waits, under two seconds in all, before it gives the pass up; 0 ends them.
+inline int StoreLagRecheckMs(int attempt) {
+  constexpr int kWaits[] = {100, 250, 500, 1000};
+  return attempt >= 0 && attempt < 4 ? kWaits[attempt] : 0;
+}
+// A check that still fails after those looks gives the pass up; the service
+// retries it 30 s later, and that usually passes.
 // Only five failed checks in a row, about two and a half minutes, are worth
 // telling the person about.
 inline bool ShowRunnerStoreLag(int consecutive) {

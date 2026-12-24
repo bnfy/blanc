@@ -57,6 +57,8 @@ class DesktopSyncService final : public ProfileObserver,
   const std::string& AcceptedTabsForTesting() const { return tabs_sent_; }
 #endif
   size_t PendingFirstUploadCount() const;
+  // Favorites the last pass left out of Sync (see PlanFavorites).
+  size_t UnsyncedFavoriteCount() const;
   void ConfirmFirstUpload(bool accept);
 
  private:
@@ -77,7 +79,7 @@ class DesktopSyncService final : public ProfileObserver,
   void PlanSettings(bool ok, const std::string& json);
   void Finish(bool retry = false);
   void Commit(base::DictValue next, base::OnceClosure done);
-  void VerifyRunnerFile(std::string name, base::DictValue expected, base::OnceClosure done);
+  void VerifyRunnerFile(std::string name, base::DictValue expected, base::OnceClosure done, int attempt = 0);
   void OnEvent(const std::string& event, const std::string& json);
   void NoteDevicesForChecklist();
   void Notify(const std::string& event, const std::string& json);
@@ -119,6 +121,7 @@ class DesktopSyncService final : public ProfileObserver,
   std::shared_ptr<SyncCallback> active_reply_;
   std::optional<bool> confirmation_;
   std::set<std::string> pending_uploads_;
+  size_t unsynced_favorites_ = 0;
   // Only pre-existing journals can be retired by a freshly loaded model.
   std::set<std::string> recovered_incoming_;
   std::set<std::string> applied_settings_;
