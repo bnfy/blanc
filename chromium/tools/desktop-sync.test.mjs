@@ -35,8 +35,11 @@ int main() {
       std::cin >> a >> b >> c >> x;
       std::cout << RecoverFavoriteWrite(favorite(a), favorite(b), favorite(c), x) << '\\n';
     } else if (mode == "setting") {
-      std::cin >> a >> b >> c >> x;
-      std::cout << static_cast<int>(SettingDirection(a, b, c == "-" ? std::nullopt : std::optional<std::string>(c), x)) << '\\n';
+      std::cin >> a >> b >> c >> x >> y;
+      std::cout << static_cast<int>(SettingDirection(a, b, c == "-" ? std::nullopt : std::optional<std::string>(c), x, y)) << '\\n';
+    } else if (mode == "chosen") {
+      double at; std::cin >> at >> x;
+      std::cout << RunnerSettingChosen(at, x) << '\\n';
     } else if (mode == "clock") {
       double local, remote, tomb; std::cin >> local >> remote >> tomb;
       std::cout << LocalItemWins(local, remote, tomb) << '\\n';
@@ -97,13 +100,68 @@ test('a refused or interrupted native write retries, while a subsequent user edi
 
 test('settings retain remote-first simultaneous edits and suppress unsupported values', () => {
   assert.deepEqual(run([
-    'setting dark light light 1',
-    'setting light dark light 1',
-    'setting dark system light 1',
-    'setting dark system - 1',
-    'setting dark future dark 0',
-    'setting dark dark - 1',
+    'setting dark light light 1 1',
+    'setting light dark light 1 1',
+    'setting dark system light 1 1',
+    'setting dark system - 1 1',
+    'setting dark future dark 0 1',
+    'setting dark dark - 1 1',
   ]).map(Number), [PUBLISH, APPLY, APPLY, APPLY, NONE, NONE]);
+});
+
+// Turning Sync on: the runner starts with its own defaults, which no device chose. With nothing
+// agreed yet, only a value some device set (it carries a clock) may replace this computer's.
+test('with nothing agreed, a runner default nobody chose never replaces a local setting', () => {
+  assert.deepEqual(run([
+    'setting dark system - 1 0',
+    'setting dark system - 1 1',
+    'setting system system - 1 0',
+    'setting dark system - 0 0',
+    'setting dark light light 1 0',
+    'setting light dark light 1 0',
+    'setting dark system light 1 0',
+  ]).map(Number), [PUBLISH, APPLY, NONE, NONE, PUBLISH, APPLY, APPLY]);
+});
+
+test('a runner setting counts as chosen once it has a clock, or once this device offered its own', () => {
+  // The second case ends a loop: a value the runner refuses stays without a clock, and the
+  // device's own is offered once, not on every pass.
+  assert.deepEqual(run(['chosen 0 0', 'chosen 1797000000000 0', 'chosen 0 1', 'chosen -5 0']).map(Number), [0, 1, 1, 0]);
+});
+
+// Blanc Beta, December 2026: turning Sync on put the runner's defaults over this computer's
+// theme, search engine, blocker switch, allowed sites and custom bangs. The runner's settings
+// store also outlives turning Sync off and switching accounts, so what the two last agreed on
+// has to outlive them too, or a setting changed while Sync was off is undone at the next turn-on.
+test('the Sync service reads the runner\'s clocks and keeps the settings baseline when Sync is off', () => {
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const plan = cc.slice(cc.indexOf('void DesktopSyncService::PlanSettings('), cc.indexOf('void DesktopSyncService::Commit('));
+  assert.match(plan, /snapshot->FindDict\("meta"\)/);
+  assert.match(plan, /sync_merge::RunnerSettingChosen\(/);
+  assert.match(plan, /sync_merge::SettingDirection\([^;]*chosen\)/);
+  assert.match(plan, /offered_settings_\.insert\(/);
+  const cleared = cc.slice(cc.indexOf('base::DictValue ClearedState('));
+  assert.match(cleared.slice(0, cleared.indexOf('\n}')), /cleared\.Set\("settingsSeen", seen->Clone\(\)\)/);
+  assert.doesNotMatch(cc, /Commit\(EmptyState\(\)/);
+  assert.doesNotMatch(cc, /auto fresh = EmptyState\(\)/);
+  assert.equal(cc.match(/ClearedState\(/g).length, 3, 'defined once, used when Sync is off and when the account changes');
+  assert.equal(cc.match(/offered_settings_\.clear\(\)/g).length, 2);
+});
+
+// "Turn on Sync" starts an account no other device is in. Whatever the runner holds, clocks
+// included, is this computer's own from an earlier Sync session, and older than its settings now.
+test('in an account this computer just started, its own settings win until the first pass settles', () => {
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const h = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.h'), 'utf8');
+  assert.match(h, /bool started_account_ = false;/);
+  const pump = cc.slice(cc.indexOf('void DesktopSyncService::Pump('), cc.indexOf('void DesktopSyncService::Run('));
+  assert.match(pump, /if \(ok && started\) self->started_account_ = true;/);
+  assert.match(pump, /const bool started = request\.method == "sync\.startNew";/);
+  const plan = cc.slice(cc.indexOf('void DesktopSyncService::PlanSettings('), cc.indexOf('void DesktopSyncService::Commit('));
+  assert.match(plan, /started_account_ \? 0 : clocks/);
+  assert.match(plan, /if \(apply\.empty\(\) && publish\.empty\(\)\) started_account_ = false;/);
+  const status = cc.slice(cc.indexOf('void DesktopSyncService::Status('));
+  assert.match(status.slice(0, status.indexOf('ClearedState(state_, "")')), /started_account_ = false;/);
 });
 
 test('only the seven requested desktop settings map to the inventory', () => {

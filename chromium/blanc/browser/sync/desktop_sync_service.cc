@@ -71,6 +71,16 @@ base::DictValue EmptyState() {
       .Set("incoming", base::DictValue()).Set("excluded", base::DictValue())
       .Set("settingsSeen", base::DictValue()).Set("settingsIncoming", base::DictValue());
 }
+// Sync off, or another account: nothing agreed about Favorites carries over.
+// What this computer and the runner last agreed about settings does. The
+// runner keeps its settings store through both, so a setting changed here
+// meanwhile is this computer's newer word, not a difference to undo.
+base::DictValue ClearedState(const base::DictValue& state, const std::string& account) {
+  auto cleared = EmptyState();
+  cleared.Set("account", account);
+  if (const auto* seen = state.FindDict("settingsSeen")) cleared.Set("settingsSeen", seen->Clone());
+  return cleared;
+}
 std::string Json(const base::Value& value) { return base::WriteJson(value).value_or("null"); }
 std::string Json(const base::DictValue& value) { return base::WriteJson(value).value_or("{}"); }
 std::string Args(base::Value value) { return base::WriteJson(base::ListValue().Append(std::move(value))).value_or("[]"); }
@@ -377,12 +387,15 @@ void DesktopSyncService::Pump() {
   if (requests_.empty()) { Reconcile(); return; }
   running_ = true;
   auto request = std::move(requests_.front()); requests_.pop_front();
+  const bool started = request.method == "sync.startNew";
   Run(std::move(request.method), std::move(request.args), base::BindOnce(
-      [](base::WeakPtr<DesktopSyncService> self, SyncCallback callback, bool ok, const std::string& value) {
+      [](base::WeakPtr<DesktopSyncService> self, SyncCallback callback, bool started, bool ok, const std::string& value) {
         if (!self) { std::move(callback).Run(false, "profile-closed"); return; }
+        // A refused start leaves Sync off, and Status() clears this again.
+        if (ok && started) self->started_account_ = true;
         std::move(callback).Run(ok, value);
         self->Finish(true);
-      }, weak_factory_.GetWeakPtr(), std::move(request.callback)), false);
+      }, weak_factory_.GetWeakPtr(), std::move(request.callback), started), false);
 }
 void DesktopSyncService::Run(std::string method, std::string args, SyncCallback callback, bool guard_account) {
   SetSyncPlatform(platform_.get());
@@ -517,8 +530,10 @@ void DesktopSyncService::Status(bool ok, const std::string& json) {
   }
   if (!*status->FindBool("enabled")) {
     if (!pending_uploads_.empty()) Notify("first-upload", "{\"count\":0}");
-    pending_uploads_.clear(); confirmation_.reset();
-    if (state_ != EmptyState()) Commit(EmptyState(), base::BindOnce(&DesktopSyncService::Finish, weak_factory_.GetWeakPtr(), false));
+    pending_uploads_.clear(); confirmation_.reset(); offered_settings_.clear();
+    started_account_ = false;
+    auto off = ClearedState(state_, "");
+    if (state_ != off) Commit(std::move(off), base::BindOnce(&DesktopSyncService::Finish, weak_factory_.GetWeakPtr(), false));
     else Finish();
     return;
   }
@@ -531,8 +546,9 @@ void DesktopSyncService::Status(bool ok, const std::string& json) {
     const auto* account = context ? context->FindString("accountId") : nullptr;
     if (!account || account->empty()) { self->Finish(); return; }
     if (*account != *self->state_.FindString("account")) {
-      auto fresh = EmptyState(); fresh.Set("account", *account);
+      auto fresh = ClearedState(self->state_, *account);
       self->pending_uploads_.clear(); self->confirmation_.reset(); self->recovered_incoming_.clear(); self->applied_settings_.clear();
+      self->offered_settings_.clear();
       self->Commit(std::move(fresh), base::BindOnce(&DesktopSyncService::Favorites, self));
     } else self->Favorites();
   }, weak_factory_.GetWeakPtr()));
@@ -813,6 +829,10 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
     return;
   }
   const auto local = ReadDesktopSyncSettings(profile_);
+  // The runner starts with shipping's defaults, which carry no clock: nobody
+  // chose them. Only a value some device set may replace this computer's
+  // while nothing is agreed yet (see SettingDirection).
+  const auto* clocks = snapshot->FindDict("meta");
   auto next = state_.Clone();
   base::DictValue apply, publish, disk;
   auto* seen = next.FindDict("settingsSeen");
@@ -829,8 +849,11 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
       continue;
     }
     if (!mine || !theirs || !SupportedDesktopSyncSetting(key, *theirs)) continue;
+    const bool chosen = sync_merge::RunnerSettingChosen(
+        started_account_ ? 0 : clocks ? clocks->FindDouble(key).value_or(0) : 0,
+        offered_settings_.contains(key));
     auto direction = sync_merge::SettingDirection(Json(*mine), Json(*theirs),
-        seen->Find(key) ? std::optional<std::string>(Json(*seen->Find(key))) : std::nullopt, true);
+        seen->Find(key) ? std::optional<std::string>(Json(*seen->Find(key))) : std::nullopt, true, chosen);
     if (const auto* journal = incoming->FindDict(key);
         journal && !applied_settings_.contains(key) && Equal(mine, journal->Find("before")) &&
         !Equal(mine, journal->Find("after"))) direction = sync_merge::Direction::kApplyRemote;
@@ -871,6 +894,7 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
       seen->Set(key, value.Clone());
     }
   }
+  if (apply.empty() && publish.empty()) started_account_ = false;
   if (!apply.empty()) {
     VerifyRunnerFile("settings.json", std::move(disk), base::BindOnce(
         [](base::WeakPtr<DesktopSyncService> self, base::DictValue next, base::DictValue before, base::DictValue patch) {
@@ -901,6 +925,8 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
   if (!publish.empty()) {
     // Persist ownership of the proposal before it can emit a settings event.
     // File verification and its baseline commit happen in PlanSettings above.
+    for (auto [key, value] : publish)
+      if (!state_.FindDict("settingsSeen")->Find(key)) offered_settings_.insert(key);
     auto journal = state_.Clone();
     journal.Set("settingsOutgoing", publish.Clone());
     Commit(std::move(journal), base::BindOnce(

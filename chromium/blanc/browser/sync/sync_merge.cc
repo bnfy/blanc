@@ -1,6 +1,8 @@
 // Copyright 2026 Bananify Creative. MIT; see LICENSE.
 #include "blanc/browser/sync/sync_merge.h"
 
+#include <cmath>
+
 namespace blanc::sync_merge {
 Direction FavoriteDirection(const std::optional<Favorite>& local,
                             const std::optional<Favorite>& remote,
@@ -24,9 +26,13 @@ bool LocalItemWins(double local_at, double remote_at, double deleted_at) {
 }
 Direction SettingDirection(std::string_view local, std::string_view remote,
                            const std::optional<std::string>& seen,
-                           bool supported) {
+                           bool supported, bool remote_chosen) {
   if (!supported || local == remote) return Direction::kNone;
-  if (!seen || remote != *seen) return Direction::kApplyRemote;
+  if (!seen) return remote_chosen ? Direction::kApplyRemote : Direction::kPublishLocal;
+  if (remote != *seen) return Direction::kApplyRemote;
   return Direction::kPublishLocal;
+}
+bool RunnerSettingChosen(double clock, bool offered) {
+  return offered || (std::isfinite(clock) && clock > 0);
 }
 }  // namespace blanc::sync_merge
