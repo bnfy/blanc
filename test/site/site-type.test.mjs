@@ -159,7 +159,7 @@ test('the Patron page and the newsletter card set every heading in Allo Display 
     for (const [snippet, family] of patron.copy) {
       if (!/^US\$\d/.test(snippet)) assert.match(family, text, snippet);
     }
-    await page.goto(`${baseURL}/features/vertical-tabs`);
+    await page.goto(`${baseURL}/features/security`);
     const card = await page.evaluate(() => {
       const el = document.getElementById('newsletter-prompt');
       return {

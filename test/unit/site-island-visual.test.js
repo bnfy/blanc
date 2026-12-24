@@ -44,7 +44,9 @@ test('resting website figures show the quiet Plus shortcut in horizontal layouts
   const art = source('site/src/lib/native-island-art.mjs');
   assert.match(art, /<button id="pillNewTab" class="pill-btn pill-shortcut">/);
   assert.match(art, /scoped\(':root\[data-tab-layout="vertical"\] #pillNewTab'\)/);
-  assert.match(source('site/src/pages/features/vertical-tabs.astro'), /<NativeWindowFigure[\s\S]*?rail=\{\{/);
+  const vertical = source('site/src/pages/features/vertical-tabs.astro');
+  assert.match(vertical, /class="vt-rail"[\s\S]*?New tab/);
+  assert.doesNotMatch(vertical, /pillNewTab/);
 });
 
 test('the masthead is one sticky bar that stays put while the homepage scenes scroll beneath it', () => {
