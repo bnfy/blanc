@@ -1,5 +1,154 @@
 [
   {
+    "tag": "chromium-beta-linux-161.0.8219.982",
+    "product": "beta",
+    "platform": "linux",
+    "version": "161.0.8219.982",
+    "name": "Blanc Beta 161.0.8219.982 for Linux",
+    "publishedAt": "2026-12-24T16:24:00.000Z",
+    "humanDate": "December 24, 2026",
+    "machineDate": "2026-12-24",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-161.0.8219.982",
+    "anchor": "beta-linux-161-0-8219-982",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new Start Page."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Blanc opens with a painted skate scene that turns from day to night at 7 p.m. and back at 5 a.m. Switch it yourself with the sun or moon button, or choose Auto, Light or Dark in Customize. If you already chose a wallpaper, it stays. Canvas, Mahjong, Finish setup and What's new now share the Extras menu, shortcuts show only their icons, and your tab groups are no longer listed there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Pinned tabs in a group stay with their group."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Only pinned tabs outside a group show as the larger tiles in the Island."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Export your Favorites."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Favorites page can now save them all to a bookmarks file."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new app icon,"
+                  },
+                  {
+                    "type": "text",
+                    "value": " Ink."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Blanc Beta now counts its launches."
+                  },
+                  {
+                    "type": "text",
+                    "value": " If you left Help improve Blanc on, each launch sends a random ID, the version and your computer's type, never the sites you visit. You can turn it off in Settings → Privacy and security."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Less memory."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Pages with ads or embedded content no longer use more and more memory while they sit open."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-windows-161.0.8219.977",
     "product": "beta",
     "platform": "windows",
