@@ -109,6 +109,24 @@ test('narrow windows fold the links behind Menu, and nothing overflows at any wi
   }
 });
 
+test('the shared Blanc 2 header logo matches Home at each responsive size', async () => {
+  const { page, context } = await openPage('/');
+  try {
+    const logo = page.locator('header [aria-label="Blanc 2 home"] img');
+    const sizes = async () => {
+      const result = [];
+      for (const width of [320, 390, 760, 761, 1024, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        result.push(await logo.evaluate(img => [img.offsetWidth, img.offsetHeight]));
+      }
+      return result;
+    };
+    const home = await sizes();
+    await page.goto(baseURL + '/changelog');
+    assert.deepEqual(await sizes(), home);
+  } finally { await context.close(); }
+});
+
 test('Download keeps one compact header with Blancmail, search and an unobstructed primary installer', async () => {
   const { page, context } = await openPage('/download#beta');
   try {

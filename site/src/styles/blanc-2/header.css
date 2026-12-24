@@ -24,7 +24,8 @@ body:is([data-page="download"], [data-page="features"], [data-page="support"], [
 .dl-header { min-height: clamp(74px, 6.6vw, 106px); justify-content: space-between; }
 .dl-header nav { gap: clamp(18px, 3vw, 48px); font-size: clamp(16px, 1.4vw, 21px); font-weight: 620; }
 .dl-header a { color: inherit; text-decoration: none; gap: 7px; min-height: 44px; }
-.dl-brand img { display: block; width: clamp(112px, 10.5vw, 160px); height: auto; }
+/* Match the homepage wordmark in story.css without changing the compact navigation. */
+.dl-brand img { display: block; width: clamp(123px, 11.2vw, 179px); height: auto; }
 .dl-header button, :where(:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"]) .end) button {
   font-family: inherit;
   color: inherit;
@@ -41,6 +42,9 @@ body:is([data-page="download"], [data-page="features"], [data-page="support"], [
 :is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"]) .end-news h2 { font-family: var(--site-font-display); font-weight: 900; }
 @media (max-width: 770px) {
   .dl-header nav a:first-child { display: none; }
+}
+@media (max-width: 760px) {
+  .dl-brand img { width: 111px; }
 }
 @media (max-width: 480px) {
   .dl-header nav a:is([href="/support"], [href="/download"]) { display: none; }
