@@ -1,5 +1,5 @@
-/* The Features and Download pages use the same palette and type scale as the launch page. */
-body:is([data-page="download"], [data-page="features"]) {
+/* Blanc 2 interior pages use the same palette and type scale as the launch page. */
+body:is([data-page="download"], [data-page="features"], [data-page="support"]) {
   --paper: #f5efe1;
   --ink: #231c11;
   --orange: #f04a0a;
@@ -13,7 +13,7 @@ body:is([data-page="download"], [data-page="features"]) {
   color: var(--ink);
   font: 500 18px/1.35 var(--font-brand-text);
 }
-.dl-header, :is([data-page="download"], [data-page="features"]) .end .wrap {
+.dl-header, :is([data-page="download"], [data-page="features"], [data-page="support"]) .end .wrap {
   width: min(89.8%, 1556px);
   margin-inline: auto;
 }
@@ -25,7 +25,7 @@ body:is([data-page="download"], [data-page="features"]) {
 .dl-header nav { gap: clamp(18px, 3vw, 48px); font-size: clamp(16px, 1.4vw, 21px); font-weight: 620; }
 .dl-header a { color: inherit; text-decoration: none; gap: 7px; min-height: 44px; }
 .dl-brand img { display: block; width: clamp(112px, 10.5vw, 160px); height: auto; }
-.dl-header button, :where(:is([data-page="download"], [data-page="features"]) .end) button {
+.dl-header button, :where(:is([data-page="download"], [data-page="features"], [data-page="support"]) .end) button {
   font-family: inherit;
   color: inherit;
   border: 0;
@@ -35,13 +35,13 @@ body:is([data-page="download"], [data-page="features"]) {
 }
 .dl-header button { justify-content: center; width: 44px; height: 44px; margin-inline: -12px; }
 .dl-header :is(a, button):hover { color: #a73002; }
-:is([data-page="download"], [data-page="features"]) .end { line-height: 1.35; }
-:where(:is([data-page="download"], [data-page="features"]) .end) a { color: inherit; text-decoration: none; }
-:where(:is([data-page="download"], [data-page="features"]) .end) :is(h2, p) { margin: 0; }
-:is([data-page="download"], [data-page="features"]) .end-news h2 { font-family: var(--site-font-display); font-weight: 900; }
+:is([data-page="download"], [data-page="features"], [data-page="support"]) .end { line-height: 1.35; }
+:where(:is([data-page="download"], [data-page="features"], [data-page="support"]) .end) a { color: inherit; text-decoration: none; }
+:where(:is([data-page="download"], [data-page="features"], [data-page="support"]) .end) :is(h2, p) { margin: 0; }
+:is([data-page="download"], [data-page="features"], [data-page="support"]) .end-news h2 { font-family: var(--site-font-display); font-weight: 900; }
 @media (max-width: 770px) {
   .dl-header nav a:first-child { display: none; }
 }
 @media (max-width: 480px) {
-  .dl-header nav a[href="/support"] { display: none; }
+  .dl-header nav a:is([href="/support"], [href="/download"]) { display: none; }
 }

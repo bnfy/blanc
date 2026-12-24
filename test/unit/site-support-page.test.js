@@ -23,10 +23,11 @@ const ledger = json('docs/website-support-redesign-2026-11-23-claims.json');
 const page = read('site/src/pages/support.astro');
 const rows = products.flatMap((product) =>
   product.groups.flatMap((group) => group.rows.map((row) => ({ product: product.id, ...row }))));
-const newAnswers = questions.filter((question) => /^(iphone|beta)-/.test(question.id));
+const newAnswers = questions.filter((question) => /^(iphone|android|beta)-/.test(question.id));
 
-test('the product tabs are desktop, iPhone & iPad, Blanc Beta and Mail, in that order', () => {
-  assert.deepEqual(products.map((product) => product.id), ['desktop', 'iphone', 'beta', 'mail']);
+test('Blanc 2 leads, with distinct labels for legacy, mobile and mail answers', () => {
+  assert.deepEqual(products.map((product) => product.id), ['beta', 'desktop', 'iphone', 'mail']);
+  assert.deepEqual(products.map(p => p.label), ['Blanc 2 beta', 'Blanc 1', 'Mobile', 'Blancmail']);
   for (const product of products) assert.ok(product.groups.length > 0, product.id);
 });
 
@@ -36,7 +37,7 @@ test('every Support guide and answer is on the page exactly once, in its own tab
   assert.deepEqual([...placed('answer')].sort(), questions.map((question) => question.id).sort());
   for (const row of rows.filter((row) => row.guide)) assert.equal(row.product, 'desktop', row.guide);
   for (const row of rows.filter((row) => row.answer)) {
-    const tab = /^iphone-/.test(row.answer) ? 'iphone' : /^beta-/.test(row.answer) ? 'beta' : 'desktop';
+    const tab = /^(iphone|android)-/.test(row.answer) ? 'iphone' : /^beta-/.test(row.answer) ? 'beta' : 'desktop';
     assert.equal(row.product, tab, row.answer);
   }
 });
@@ -76,7 +77,7 @@ test('every new string on the page is in the ledger', () => {
     ...[...page.matchAll(/\{ href: "#[\w-]+", text: "([^"]+)" \}/g)].map((match) => match[1]),
   ];
   for (const text of strings) assert.ok(recorded.has(text), text);
-  for (const text of ['Still need help?', 'Choose a product', 'Popular', 'Try bookmarks, pairing or 1Password']) {
+  for (const text of ['Still need help?', 'Choose a product', 'Popular answers', 'Search all answers', 'Search Support', 'How can we help']) {
     assert.ok(page.includes(text), text);
     assert.ok(recorded.has(text), text);
   }
@@ -90,18 +91,24 @@ test('the new answers stay inside what the releases back', () => {
   const beta = newAnswers.filter((answer) => answer.id.startsWith('beta-')).map((answer) => answer.a.join(' ')).join(' ');
   assert.doesNotMatch(beta, /installed automatically|installs updates automatically|plays (Netflix|Spotify|protected)/i);
   assert.doesNotMatch(beta, /\b(2\.0\.0-beta\.\d+|158\.0\.\d+)/, 'beta answers name no version');
-  assert.match(beta, /Protected video, such as Netflix or Spotify, doesn’t play yet/);
+  const player = newAnswers.find(q => q.id === 'beta-player');
+  assert.match(player.q, /Netflix or Spotify/);
+  assert.equal(player.links[0].href, '/player');
+  assert.match(player.a[0], /Apple silicon Mac or a Windows x64 PC/);
+  assert.match(player.a[0], /isn’t available on Linux or Intel Macs/);
+  assert.match(beta, /Chrome Web Store/);
+  assert.match(beta, /Sync hasn’t been checked/);
   const iphone = newAnswers.filter((answer) => answer.id.startsWith('iphone-')).map((answer) => answer.a.join(' ')).join(' ');
   assert.doesNotMatch(iphone, /passkey|ad[- ]block/i);
 });
 
-test('the hero shows the full-resolution gold Sunrise under the clear header', () => {
-  const mark = page.match(/<img\s+class="support-hero-mark"[\s\S]*?\/>/)?.[0] ?? '';
-  assert.match(mark, /src="\/lockup\/sunrise-mark-2048\.webp"/);
-  assert.match(mark, /\/lockup\/sunrise-mark-2048\.webp 2048w/);
-  assert.match(mark, /alt=""/);
-  assert.doesNotMatch(page, /sunrise-hero-mark\.png/, 'the 256px share-card mark looks soft at hero size');
-  assert.match(read('site/src/components/Header.astro'), /\["\/trust", "\/support"\]\.includes/);
+test('Support uses the Blanc 2 navigation, search and inline contact links', () => {
+  assert.match(page, /<Blanc2Header slot="header" page="support" \/>/);
+  assert.match(page, /<Blanc2Footer slot="footer" \/>/);
+  assert.match(page, /for="answer-search">Search Support/);
+  assert.match(page, /id="search-count" role="status" aria-live="polite"/);
+  assert.match(page, /support@blanc\.day/);
+  assert.doesNotMatch(page, /sunrise-mark/);
 });
 
 test('the tabs fail open where :has() is missing: every panel shows, labeled', () => {
