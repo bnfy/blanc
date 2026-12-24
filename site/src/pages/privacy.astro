@@ -17,7 +17,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <div class="legal-tldr">
     <p><strong>On desktop.</strong> Blanc keeps your browsing history on your device. Sites you visit receive your requests. Sync and tab handoff can share eligible data when you choose to use them.</p>
     <p><strong>Two choices in setup.</strong> Search suggestions can send part of what you type to your search provider. “Help improve Blanc” controls usage measurement. During setup, both choices are presented on the privacy screen and enabled by default. You can turn either off there or later in Settings.</p>
-    <p><strong>Blanc 2 beta.</strong> Mac beta 31 and Windows build 977 can report launches if you leave measurement on. Linux build 976 doesn’t. These builds don’t report feature use. <a href="#usage-measurement">Compare the builds and see what we keep</a>.</p>
+    <p><strong>Blanc 2 beta.</strong> Mac beta 31, Windows build 977 and Linux build 982 can report launches if you leave measurement on. These builds don’t report feature use. <a href="#usage-measurement">Compare the builds and see what we keep</a>.</p>
     <p><strong>On blanc.day.</strong> Website measurement is separate from the app. Non-legal pages use Cloudflare’s cookieless page counts. The footer’s <a href="#website-measurement">Privacy choices</a> control lets you turn off Google Analytics and ad measurement.</p>
   </div>
 
@@ -48,10 +48,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <p><strong>Blanc 2 desktop beta.</strong> Check your build in Settings → About. The <a href="/trust#release-verification-title">download records</a> list each platform’s version and filename.</p>
     <ul>
-      <li><strong>Mac beta 31 and Windows build 977.</strong> If you leave measurement on, the app can send one launch event per session to Blanc’s collector on Cloudflare. We count it separately from Blanc 1 and never forward beta launches to Google Analytics.</li>
-      <li><strong>Linux build 976.</strong> This build doesn’t send a launch event, even if you leave the setting on.</li>
+      <li><strong>Mac beta 31, Windows build 977 and Linux build 982.</strong> If you leave measurement on, the app can send one launch event per session to Blanc’s collector on Cloudflare. We count it separately from Blanc 1 and never forward beta launches to Google Analytics.</li>
     </ul>
-    <p>All three builds exclude feature-use and first-day events. The Mac and Windows betas create a random installation ID when they first need to send an event. They store that ID in Chromium’s Local State on this device, outside individual profiles.</p>
+    <p>All three builds exclude feature-use and first-day events. Each creates a random installation ID when it first needs to send an event. It stores that ID in Chromium’s Local State on this device, outside individual profiles.</p>
 
     <p><strong>Blanc 1 desktop.</strong> If you leave measurement on, the installed app sends one launch event per session. It stores its installation ID and creation time in <code>install.json</code> on your device. The creation time stays on the device.</p>
     <p><strong>What a launch event contains</strong></p>
