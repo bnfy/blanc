@@ -21,6 +21,12 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-24 — A pin in a group is no tile on the closed Island (V41, owner).**
+  Only ungrouped pins are the larger tiles there, as in the rail and the ⌘L
+  panel. A group's pins lead that group's icons and show while it is active;
+  otherwise they are in +N with the rest of it. This replaces the October 27
+  rule ("every pin, grouped or not, leads") in the fork only; shipping Blanc
+  keeps it. F3-34's three count and order steps follow V41.
 - **2026-12-23 — The desktop Start Page lists no tab groups (V40, owner).**
   "I didn't mean to keep these in the 2.0 start page." The groups are still in
   the ⌘L panel. F16-1's "it shows resumable tab groups" step now checks both.

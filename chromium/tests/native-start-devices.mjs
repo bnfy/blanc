@@ -1,5 +1,5 @@
 // The Start Page's On your other devices card (fork redesign): the right
-// column starts on the header's line, a column fits between the header and the footer however many tabs it lists (the list
+// column starts in the header's band, a column fits between the header and the footer however many tabs it lists (the list
 // scrolls inside the card), a tall card is carried as a short preview, a
 // finger swipe scrolls the list, the scrollbar shows on hover and while
 // scrolling only, a row taking focus never freezes the page, and a long
@@ -44,10 +44,12 @@ try{
   return {railTop:rail.top,brandTop:brand.top,leftTop:left.top,railBottom:rail.bottom,leftBottom:left.bottom,footerTop:foot.top,topClickable:!!hit&&railEl.contains(hit),
    listHeight:list.clientHeight,listContent:list.scrollHeight,fadeEnd:list.dataset.fadeEnd};})()`);
  result.fit=fit;
- assert.ok(Math.abs(fit.railTop-fit.brandTop)<=2&&fit.railTop<fit.leftTop,'the right column rises to the header line, beside the Sunrise');
+ // Kickturn (2026-12-23) hides the header's Sunrise and date, so the column is
+ // measured against the left one, which starts under the header's band.
+ assert.ok(fit.railTop>0&&fit.railTop<fit.leftTop,'the right column rises into the header band, above the left one');
  assert.ok(fit.topClickable,'the right column\'s top is not under the header');
  assert.ok(fit.railBottom<=fit.footerTop,'the column ends above the footer');
- result.checks.push('the right column starts level with the Sunrise and date, its top clickable above the header');
+ result.checks.push('the right column starts in the header band, above the left one, its top clickable');
  assert.ok(fit.listContent>fit.listHeight+200&&fit.fadeEnd==='true','the list scrolls inside its card, faded at the end');
  result.checks.push('with 58 tabs and Favorites in one column, the column ends above the footer and the list scrolls inside its card');
  // Carry the devices card by its grip.
@@ -70,7 +72,12 @@ try{
  // A finger swipe scrolls the list and shows the scrollbar while it moves.
  const at=await page.eval(`(()=>{const b=document.getElementById('remoteList').getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height*0.7};})()`);
  await page.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:800,y:100});
- await page.send('Input.synthesizeScrollGesture',{x:at.x,y:at.y,yDistance:-260,gestureSourceType:'touch',speed:800});
+ // The finger's own events: on Windows, synthesizeScrollGesture's touch goes
+ // down and never moves, on any scrolling box (hosted runner, 2026-12-23).
+ const touch=(type,y)=>page.send('Input.dispatchTouchEvent',{type,touchPoints:y===undefined?[]:[{x:at.x,y}]});
+ await touch('touchStart',at.y);
+ for(let i=1;i<=16;i++){await touch('touchMove',at.y-i*16);await new Promise(r=>setTimeout(r,16));}
+ await touch('touchEnd');
  const swiped=await page.eval(`(()=>{const e=document.getElementById('remoteList');return {top:e.scrollTop,scrolling:e.dataset.scrolling,bar:getComputedStyle(e).scrollbarColor,fadeStart:e.dataset.fadeStart};})()`);
  result.swiped=swiped;
  assert.ok(swiped.top>100&&swiped.scrolling==='true'&&!/^rgba\(0, 0, 0, 0\) /.test(swiped.bar)&&swiped.fadeStart==='true','a swipe scrolls the list, showing its scrollbar and a top fade');
@@ -98,9 +105,10 @@ try{
  await page.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:edge.x,y:edge.y});
  await page.send('Input.dispatchMouseEvent',{type:'mousePressed',x:edge.x,y:edge.y,button:'left',buttons:1,clickCount:1});
  for(let i=1;i<=10;i++){await page.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:edge.x,y:edge.y-i*23,button:'left',buttons:1});await new Promise(r=>setTimeout(r,25));}
- const guide=await page.eval(`(()=>{const g=document.getElementById('cardSnapGuide');return g?Math.round(g.getBoundingClientRect().height):null;})()`);
  {const {data}=await page.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'resizing.png'),Buffer.from(data,'base64'));}
  await new Promise(r=>setTimeout(r,250));
+ // Read at rest: the outline glides between sizes.
+ const guide=await page.eval(`(()=>{const g=document.getElementById('cardSnapGuide');return g?Math.round(g.getBoundingClientRect().height):null;})()`);
  await page.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:edge.x,y:edge.y-230,button:'left',buttons:0,clickCount:1});
  const slow=await w.waitFor(sized,v=>v.saved&&!v.resizing,'the card settled and saved',5000);
  result.resize={before,guide,slow};
