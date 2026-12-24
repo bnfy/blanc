@@ -5,7 +5,7 @@
   "upstream": "3dacba2955826493d51e29f0f3ef29a9812225af",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 486,
+  "fileCount": 490,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -154,6 +154,8 @@
     "patches/0154-blanc-window-zoom-frames.patch",
     "patches/0155-blanc-appearance-order-and-gestures.patch",
     "patches/0156-blanc-app-icon-picker.patch",
-    "patches/0157-blanc-app-icon-previews.patch"
+    "patches/0157-blanc-app-icon-previews.patch",
+    "patches/0158-blanc-energy-saver-promotion.patch",
+    "patches/0159-blanc-performance-modes.patch"
   ]
 }

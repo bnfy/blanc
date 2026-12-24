@@ -30,3 +30,4 @@ runbook and `ledger.json`.
 - 2026-12-21 2.0.0-beta.27 (build 27) from `51cc5b417`, candidate `macos-1f7ce0dd27cadc16`, DMG `de6f7fdbf0f8…`; checks run again: none.
 - 2026-12-23 2.0.0-beta.28 (build 28) from `aa1e429fc`, candidate `macos-3fd1462b756b3322`, DMG `2554ab9a2fa5…`; checks run again: sparkle-N-to-N+1, no-drm-handoff.
 - 2026-12-23 2.0.0-beta.29 (build 29) from `958d18457`, candidate `macos-f3ab02f4891fb80e`, DMG `312fe11a844a…`; checks run again: no-drm-handoff.
+- 2026-12-23 2.0.0-beta.30 (build 30) from `80ce01650`, candidate `macos-c1b5366fcd1bd9ef`, DMG `8be157f22714…`; checks run again: none.
