@@ -24,6 +24,7 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const quiet2Ledger = JSON.parse(read('docs/website-blanc-2-quiet-tabs-claims.json'));
 const vertical2Ledger = JSON.parse(read('docs/website-blanc-2-vertical-tabs-claims.json'));
 const groups2Ledger = JSON.parse(read('docs/website-blanc-2-tab-groups-claims.json'));
 const reopen2Ledger = JSON.parse(read('docs/website-blanc-2-reopen-closed-tabs-claims.json'));
@@ -64,7 +65,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -203,6 +204,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Quiet Tabs guide', quiet2Ledger, 'site/src/pages/features/quiet-tabs.astro'],
   ['Vertical tabs guide', vertical2Ledger, 'site/src/pages/features/vertical-tabs.astro'],
   ['Tab groups guide', groups2Ledger, 'site/src/pages/features/tab-groups.astro'],
   ['Reopen closed tabs guide', reopen2Ledger, 'site/src/pages/features/reopen-closed-tabs.astro'],
@@ -235,6 +237,35 @@ for (const [name, record, pageSource] of [
     assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => record.evidenceGroups[key]), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+  }
+});
+
+test('Quiet Tabs commands, eligibility and Mac preset preview match the shipped desktop builds', () => {
+  const modes = read('site/src/components/QuietTabsModes.astro');
+  const guide = normalize(read(quiet2Ledger.retiredFrom));
+  for (const {publicRelease: tag} of Object.values(quiet2Ledger.releases)) {
+    const source = file => execFileSync('git', ['show', tag + ':chromium/' + file],
+      {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+    assert.ok(source('blanc/island/overlay.js').includes("cmd: '/sleep'") && guide.includes('/sleep'));
+    assert.ok(source('blanc/island/adapter.js').includes("item('quiet', 'tabsMenu.quiet', 'Quiet Tabs'"));
+    assert.ok(source('blanc/island/host.js').includes("request('quietCandidate'"));
+    assert.ok(source('blanc/browser/ui/blanc_prototype_ui.cc').includes('!explicit_quiet && TabPinned(model, index)'));
+    assert.ok(source('blanc/browser/ui/blanc_quiet_probe.h').includes('window.scrollY > 3 * window.innerHeight'));
+    const patch = source('patches/0159-blanc-performance-modes.patch');
+    assert.ok(patch.includes('registry->RegisterStringPref("blanc.prototype.quiet_delay", "1h")'));
+    assert.ok(patch.includes('+#if BUILDFLAG(IS_MAC)\n+      {"blanc.prototype.quiet_delay"'));
+    assert.ok(/\+<if expr="is_macosx">\n\+[^\n]+\n\+  <blanc-performance/.test(patch));
+    const names = patch.match(/export const names = \[(.+?)\]/)[1].replaceAll("'", '').split(', ');
+    const delays = Array.from(patch.matchAll(/cap: \w+, delay: '(\w+)', preload:/g), m => m[1]);
+    const labels = {'30m': 'After 30 min', '1h': 'After 1 hour', '6h': 'After 6 hours'};
+    const presets = Array.from(modes.matchAll(/name: '([^']+)', delay: '([^']+)'/g), m => [m[1], m[2]]);
+    assert.deepEqual(presets, names.map((name, i) => [name, labels[delays[i]]]));
+    const images = Array.from(patch.matchAll(/data:image\/webp;base64,([\w+/=]+)/g), m => m[1]);
+    assert.equal(images.length, names.length + 1);
+    for (const [index, name] of [...names, 'Custom'].entries()) {
+      const file = 'site/public/blanc-2/performance-' + name.toLowerCase() + '.webp';
+      assert.ok(fs.readFileSync(path.join(root, file)).equals(Buffer.from(images[index], 'base64')), file);
+    }
   }
 });
 

@@ -1,0 +1,79 @@
+---
+const tabs = [
+  { name: 'Japan itinerary', site: 'notion.so' },
+  { name: 'Cycling routes in Kyoto', site: 'reddit.com' },
+  { name: 'Tokyo night ride', site: 'youtube.com', playing: true },
+  { name: '36 Hours in Osaka', site: 'nytimes.com' },
+];
+const sprite = '/blanc-2/island-controls.svg#';
+---
+<div class="qt-example" role="group" aria-label="Quiet Tabs demo">
+  <div class="qt-island">
+    <div class="qt-address" aria-hidden="true">
+      <span>{tabs[0].site}</span>
+      {['backBtn', 'fwdBtn', 'reload', 'readerBtn', 'heartBtn', 'dismissBtn'].map(name =>
+        <svg><use href={sprite + name} /></svg>)}
+    </div>
+    {tabs.map(({ name, site, playing }, index) =>
+      <button class="qt-row" type="button" data-site={site} data-playing={playing ? '' : undefined}
+        aria-pressed={index === 0} disabled>
+        <img src={`/blanc-2/${site}.png`} alt="" />
+        <span>{name}</span>
+        {playing && <svg aria-label="Playing audio" role="img" viewBox="0 0 20 20">
+          <path d="M3 7h3l5-4v14l-5-4H3Z M14 7q3 3 0 6 M16 4q6 6 0 12" />
+        </svg>}
+      </button>
+    )}
+  </div>
+  <div class="qt-actions" hidden>
+    <button type="button" class="qt-sleep">Run /sleep <span aria-hidden="true">↵</span></button>
+    <button type="button" class="qt-reset">Reset demo</button>
+  </div>
+  <div role="status" class="qt-notice">Japan itinerary is open. Tokyo night ride is playing audio.</div>
+</div>
+
+<script>
+  const sample = document.querySelector<HTMLElement>('.qt-example')!;
+  const rows = [...sample.querySelectorAll<HTMLButtonElement>('.qt-row')];
+  const address = sample.querySelector<HTMLElement>('.qt-address span')!;
+  const notice = sample.querySelector<HTMLElement>('.qt-notice')!;
+  const initial = notice.textContent;
+  const run = sample.querySelector<HTMLButtonElement>('.qt-sleep')!;
+
+  function setQuiet(row: HTMLButtonElement, quiet: boolean) {
+    row.classList.toggle('qt-quiet', quiet);
+    if (quiet) row.setAttribute('aria-label', row.textContent!.trim() + ', quiet');
+    else row.removeAttribute('aria-label');
+  }
+
+  function select(row: HTMLButtonElement) {
+    const asleep = row.classList.contains('qt-quiet');
+    for (const tab of rows) tab.setAttribute('aria-pressed', String(tab === row));
+    setQuiet(row, false);
+    address.textContent = row.dataset.site!;
+    const title = row.textContent!.trim();
+    notice.textContent = asleep ? title + ' reloaded.' :
+      row.hasAttribute('data-playing') ? title + ' is playing audio.' : title + ' is open.';
+  }
+
+  run.addEventListener('click', () => {
+    let count = 0;
+    for (const row of rows) {
+      if (row.matches('[aria-pressed="true"], [data-playing], .qt-quiet')) continue;
+      setQuiet(row, true);
+      count++;
+    }
+    notice.textContent = count ? (count === 1 ? '1 tab went quiet.' : count + ' tabs went quiet.') +
+      ' Select a dimmed tab to reload it.' : 'No background tabs can be quieted right now.';
+  });
+  sample.querySelector('.qt-reset')!.addEventListener('click', () => {
+    rows.forEach(row => setQuiet(row, false));
+    select(rows[0]);
+    notice.textContent = initial;
+  });
+  for (const row of rows) {
+    row.disabled = false;
+    row.addEventListener('click', () => select(row));
+  }
+  sample.querySelector<HTMLElement>('.qt-actions')!.hidden = false;
+</script>
