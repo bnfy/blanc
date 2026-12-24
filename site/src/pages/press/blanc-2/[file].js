@@ -32,7 +32,7 @@ async function archive() {
   }
   files['Blanc 2.txt'] = strToU8([
     'Blanc 2 desktop beta · Bananify', shortDescription, longDescription,
-    'The Island artwork comes in light and dark versions. Each includes an SVG and a transparent PNG.',
+    'The Island comes in light and dark, open and closed. Each includes an SVG and a transparent PNG. The open artwork shows a sample session with pinned sites, recently closed tabs, two tab groups and browser controls.',
     'The five launch posters include four portrait images and one landscape image. These are campaign illustrations.',
     'The Mac screenshots show the Start Page in day and night modes. Ink is the default Mac beta icon.',
     'For editorial use, keep the wordmark and the orange 2 together. See https://github.com/bnfy/blanc/blob/main/ASSET-LICENSE.md',

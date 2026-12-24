@@ -83,7 +83,7 @@
 @keyframes media-pop { from { scale: .25; opacity: 0; } }
 @keyframes media-arrive { from { opacity: .5; transform: translateY(7px); } }
 
-/* The Island index floats only after the reader scrolls past the hero. */
+/* The Island index floats after the asset picker leaves the viewport. */
 .media-index {
   position: sticky;
   top: 14px;
@@ -208,6 +208,8 @@
 .media-preview img { width: 64%; }
 #assets-island .media-preview { aspect-ratio: 3.45; }
 #assets-island .media-preview:not(.dark) { background: var(--gold); }
+#assets-island .media-preview.expanded { aspect-ratio: 1; }
+#assets-island .expanded img { width: 91%; }
 #assets-island img { width: 87%; filter: drop-shadow(0 .52em .62em #28190433); }
 #assets-posters figure:last-of-type { grid-column: 1 / -1; }
 #assets-posters .media-preview { aspect-ratio: 4 / 5; border: var(--rule); border-radius: .65em; }

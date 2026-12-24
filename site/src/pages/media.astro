@@ -32,7 +32,7 @@ const mail = ['ink', 'white'].map(color => ({
   dark: color === 'white',
 }));
 const groups = [
-  { id: 'island', label: 'The Island', assets: islands, size: '3656 × 336' },
+  { id: 'island', label: 'The Island', assets: islands },
   { id: 'posters', label: 'Posters', assets: posters },
   { id: 'logos', label: 'Logos', assets: logos, size: '3000 × 1200' },
   { id: 'icons', label: 'App icons', assets: icons, size: '1024 × 1024' },
@@ -126,7 +126,7 @@ const sections = [
         <div class="media-gallery" id={'assets-' + id} role="group" aria-label={label}>
           {assets.map(item => (
             <figure>
-              <a href={item.png} download class:list={['media-preview', { dark: item.dark }]} aria-label={'Download ' + item.name + ' PNG'}>
+              <a href={item.png} download class:list={['media-preview', { dark: item.dark, expanded: item.expanded }]} aria-label={'Download ' + item.name + ' PNG'}>
                 <img src={item.preview || item.svg || item.png} alt="" loading="lazy" decoding="async" />
               </a>
               <figcaption>
@@ -138,7 +138,7 @@ const sections = [
               </figcaption>
             </figure>
           ))}
-          {id === 'island' && <p>Both versions have transparent backgrounds. <a href="/features/island">Explore the Island ↗</a></p>}
+          {id === 'island' && <p>The open Island shows eight pins, recently closed tabs, two tab groups and the toolbar in a sample session. All four images have transparent backgrounds. <a href="/features/island">Explore the Island ↗</a></p>}
           {id === 'posters' && <p>Blanc 2 launch artwork in portrait and landscape formats.</p>}
           {id === 'logos' && <p>Keep the Blanc wordmark and orange 2 together. <a href="https://github.com/bnfy/blanc/blob/main/ASSET-LICENSE.md">Brand usage terms ↗</a></p>}
           {id === 'icons' && <p>Ink is the default Mac beta icon. Blanc 2 and Blanc 2 Cream are alternate icons.</p>}

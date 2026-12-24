@@ -1,10 +1,18 @@
 // Shared by the press gallery and the static ZIP. Mail and the Blanc 1
 // archive stay separate so an editor can't pick up the wrong product.
-// The two campaign Islands use outlined controls, lettering and marks.
-export const islands = ['dark', 'light'].map(id => ({
-  name: id === 'dark' ? 'Dark Island' : 'Light Island',
-  dark: id === 'light',
-  scale: 4,
+// Open panels use a sample session. Text and controls are outlined in the
+// standalone SVGs. Pinned site icons are embedded, with no external requests.
+export const islands = [
+  ['dark', 'Dark Island', false],
+  ['light', 'Light Island', false],
+  ['open-dark', 'Open Island · Dark', true],
+  ['open-light', 'Open Island · Light', true],
+].map(([id, name, expanded]) => ({
+  name, expanded,
+  dark: id.endsWith('light'),
+  scale: expanded ? 6 : 4,
+  width: expanded ? 3720 : 3656,
+  height: expanded ? 3696 : 336,
   svg: `/press/blanc-2/blanc-2-island-${id}.svg`,
   png: `/press/blanc-2/blanc-2-island-${id}.png`,
 }));

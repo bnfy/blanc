@@ -105,8 +105,14 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
     // Mail and the Blanc 1 archive must stay out of the Blanc 2 kit.
     const zip = page.locator('main a[href$=".zip"][download]');
     const archive = unzipSync(await (await context.request.get(new URL(await zip.getAttribute('href'), baseURL).href)).body());
-    assert.equal(Object.keys(archive).length, 19);
-    assert.ok(!Object.keys(archive).some(name => name.includes('island-open')));
+    assert.equal(Object.keys(archive).length, 23);
+    for (const mode of ['light', 'dark']) {
+      const panel = Buffer.from(archive[`blanc-2-island-open-${mode}.svg`]).toString();
+      for (const label of ['Recently closed', 'Projects', 'Inspiration', 'New tab', 'Private', 'Other devices']) {
+        assert.ok(panel.includes(`aria-label="${label}"`), label);
+      }
+      assert.doesNotMatch(panel, /<script|(?:href|src)="https?:/);
+    }
     assert.ok(await page.locator('#assets-island').isVisible(), 'Island art leads the downloads');
     assert.ok(await page.locator('input[name="asset"][value="island"]').isChecked());
     const copy = Buffer.from(archive['Blanc 2.txt']).toString();
@@ -114,7 +120,7 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
       assert.ok(copy.includes(await button.getAttribute('data-copy')));
     }
     const groups = [
-      ['island', 4, '3656x336'],
+      ['island', 8, ['3656x336', '3656x336', '3720x3696', '3720x3696']],
       ['posters', 5, ['1080x1350', '1080x1350', '1080x1350', '2160x2700', '1200x630']],
       ['logos', 4, '3000x1200'], ['icons', 3, '1024x1024'],
       ['screens', 2, '2740x1716'], ['mail', 4, '3000x759'],

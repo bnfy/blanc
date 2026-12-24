@@ -39,10 +39,12 @@
       ],
       "references": [
         "site/public/blanc-2/Island.svg",
+        "site/public/press/blanc-2/blanc-2-island-open-dark.svg",
+        "site/public/press/blanc-2/blanc-2-island-open-light.svg",
         "site/public/press/blanc-2/blanc-2-island-dark.svg",
         "site/public/press/blanc-2/blanc-2-island-light.svg"
       ],
-      "qualification": "Desktop beta. The floating Island groups address, search, tabs and page controls. The unedited day and night PNGs are Mac first-launch captures from December 23, 2026, not screenshots of every build."
+      "qualification": "Desktop beta. The floating Island groups address, search, tabs and page controls. The open Island compositions show sample pins, Recently closed, two expanded tab groups and the footer controls from the Mac beta. The unedited day and night PNGs are Mac first-launch captures from December 23, 2026, not screenshots of every build."
     },
     "extensions": {
       "evidence": [

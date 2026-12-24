@@ -104,6 +104,7 @@ function setCurrent(id) {
 if (index && now && links.length) {
   links[0].setAttribute('aria-current', 'location');
   const sections = order.map((id) => document.getElementById(id)).filter(Boolean);
+  const picker = document.querySelector('.media-heading');
 
   // The current section is the last one whose top has passed a line a third
   // of the way down the viewport.
@@ -120,8 +121,8 @@ if (index && now && links.length) {
       active = sections[sections.length - 1];
     }
     setCurrent(active.id);
-    const stuckTop = parseFloat(getComputedStyle(index).top) || 0;
-    index.classList.toggle('is-stuck', index.getBoundingClientRect().top <= stuckTop + 0.5 && scrollY > 0);
+    // Keep the asset picker clickable until it has scrolled out of view.
+    index.classList.toggle('is-stuck', picker.getBoundingClientRect().bottom <= 0);
   }
   const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
   addEventListener('scroll', schedule, { passive: true });
