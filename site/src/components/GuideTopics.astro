@@ -1,6 +1,7 @@
 ---
 import topics from "../data/guide-topics.json";
 import TrustIcon from "./TrustIcon.astro";
+const betaGuides = new Map([['island', 'See the Blanc 2 Island guide'], ['command-palette', 'See Blanc 2 shortcuts and commands']]);
 const components = import.meta.glob("./guides/*.astro", { eager: true });
 // icons: optional { topicId: TrustIcon name } drawn before each label.
 // ids: optional list of this page's topic ids, rendered in that order
@@ -27,7 +28,7 @@ const shown = ids
             </summary>
             <div class="answer-body">
               <Guide />
-              <p><a href={`/features/${topic.id}`}>{topic.id === 'island' ? 'See the Blanc 2 Island guide' : 'Read the full guide'} →</a></p>
+              <p><a href={`/features/${topic.id}`}>{betaGuides.get(topic.id) ?? 'Read the full guide'} →</a></p>
             </div>
           </>
         </details>

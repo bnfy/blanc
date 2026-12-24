@@ -1,81 +1,218 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import IslandFooter from '../../components/IslandFooter.astro';
-import IslandPanelActions from '../../components/IslandPanelActions.astro';
-import { releasedSlashCommands } from '../../lib/released-slash-commands.mjs';
+import Blanc2Header from '../../components/Blanc2Header.astro';
+import Blanc2Footer from '../../components/Blanc2Footer.astro';
+import { keyNames, sections } from '../../data/blanc-2-shortcuts.mjs';
+import '../../styles/blanc-2/guide.css';
+import '../../styles/blanc-2/shortcuts.css';
 
-const slashCommands = releasedSlashCommands.map((entry) => ({
-  ...(entry.doc ?? entry),
-  platforms: entry.platforms,
-}));
-const paletteCommands = releasedSlashCommands.map(({ command, hint }) => ({ command, hint }));
+const platforms = ['Mac', 'Windows', 'Linux'];
+const filters = { all: 'All', shortcuts: 'Shortcuts', commands: 'Slash commands' };
+const nameOf = (key: string) => keyNames[key] ?? key;
 ---
 <BaseLayout
-  title={"Browser Command Palette and Quick Tab Switcher | Blanc"}
-  description={"Use Command or Control L in Blanc to search the web, switch tabs, find history and favorites, open tab groups, or run browser slash commands."}
+  title="Keyboard shortcuts & commands — Blanc 2"
+  description="Find Blanc 2 keyboard shortcuts for Mac, Windows and Linux. Search by action, key or slash command and see what to type in the Island."
   path="/features/command-palette"
   page="feature-command-palette"
-  current="features"
-  ogDescription={"Search the web with your chosen engine, switch tabs, search history and favorites, open groups, or run slash commands without leaving the page."}
-  ogImage="/feature-command-palette.png"
-  ogImageAlt={"Blanc's command palette open, listing its slash commands."}
+  newsletterPrompt={false}
 >
   <script type="application/ld+json" is:inline slot="head">
-{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://blanc.day/features"},{"@type":"ListItem","position":3,"name":"Command palette","item":"https://blanc.day/features/command-palette"}]}
-</script>
-
-<main id="main-content" class="feature-page feature-detail-page">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/features">features</a><span aria-hidden="true">/</span><span aria-current="page">command palette</span></nav>
-  <section class="feature-hero feature-hero--detail feature-hero--text" aria-labelledby="command-title"><h1 id="command-title">One shortcut to move through your whole session.</h1><p>Press Command or Control L to search the web with your chosen engine or jump to a tab, favorite, history item, or group. Type / when you want to run a browser command instead.</p></section>
-  <figure class="product-capture feature-capture">
-    <div class="demo-stage island-figure island-figure--panel" role="img" aria-label="Blanc's command palette open over a web page with a slash typed and the shipped slash-command directory visible.">
-      <div class="demo-page" aria-hidden="true"><div class="bar w1"></div><div class="bar w2"></div><div class="bar w3"></div><div class="bar w4"></div></div>
-      <picture>
-        <img class="demo-shot show" src="/shots/desktop/github.jpg" loading="lazy" alt="" aria-hidden="true">
-      </picture>
-      <div class="demo-island open" aria-hidden="true">
-        <div class="panel">
-          <div class="panel-row"><div class="field"><span class="typed">/</span><span class="caret"></span></div><IslandPanelActions /></div>
-          <div class="list command-directory">
-            {paletteCommands.map((entry, index) => (
-              <div class:list={['trow', 'command', { hl: index === 0 }]}>
-                <span class="cmd">{entry.command}</span>
-                <span class="hint">{entry.hint}</span>
-                {index === 0 && <span class="enter">↵</span>}
-              </div>
-            ))}
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://blanc.day/" },
+        { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://blanc.day/features" },
+        { "@type": "ListItem", "position": 3, "name": "Keyboard shortcuts & commands", "item": "https://blanc.day/features/command-palette" }
+      ]
+    }
+  </script>
+  <Blanc2Header slot="header" page="feature-command-palette" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="blanc-guide keys-guide">
+    <section class="guide-intro" aria-labelledby="command-title">
+      <div>
+        <a class="guide-back" href="/features#guides">← All guides</a>
+        <h1 id="command-title">Keyboard<br /> shortcuts &<br /> commands<span>.</span></h1>
+        <p class="keys-mac">Press <kbd aria-label="Command slash">⌘ /</kbd> in Blanc 2 to see your shortcuts. To run a command, press <kbd aria-label="Command L">⌘ L</kbd> and type <kbd>/</kbd> in the Island.</p>
+        <p class="keys-pc">Press <kbd>Ctrl /</kbd> in Blanc 2 to see your shortcuts. To run a command, press <kbd>Ctrl L</kbd> and type <kbd>/</kbd> in the Island.</p>
+      </div>
+      <a class="key-art" href="#jump-title" aria-label="Browse shortcuts and commands">
+        <svg class="key-flash" viewBox="0 0 600 420" fill="currentColor" aria-hidden="true">
+          <path d="M40 320C-14 341-9 365 20 357Q256 259 555 82C607 50 587 35 545 56Q252 207 40 320Z"/>
+          <path d="M35 386C18 400 38 403 58 393Q267 304 590 123C626 103 598 91 575 101Q282 239 35 386Z"/>
+          <path d="M80 405Q69 415 93 407Q359 303 565 185C579 177 579 168 558 175Q292 300 80 405Z"/>
+          <path d="M13 210Q12 201 49 212T83 229Q80 236 43 225T13 210M28 149Q34 136 69 173T91 199Q77 199 28 149M93 104Q101 93 112 145T111 178Q98 162 93 104"/>
+          <path d="M503 302Q542 302 553 262Q548 302 589 318Q550 316 539 357Q543 314 503 302Z"/>
+        </svg>
+        <span class="cap cap-mod" aria-hidden="true">
+          <span class="cap-top">
+            <svg class="keys-mac" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="8">
+              <path d="M30 30H18a12 12 0 1 1 12-12v60a12 12 0 1 1-12-12h60a12 12 0 1 1-12 12V18a12 12 0 1 1 12 12Z"/>
+            </svg>
+            <span class="keys-mac">command</span><span class="keys-pc">Ctrl</span>
+          </span>
+        </span>
+        <span class="cap cap-slash" aria-hidden="true"><span class="cap-top">/</span></span>
+      </a>
+    </section>
+    <section class="key-library" aria-labelledby="jump-title">
+      <div class="key-inner">
+        <h2 class="sr-only" id="jump-title">Find a shortcut or command</h2>
+        <div class="key-controls">
+          <div class="key-toolbar">
+            <label class="key-search" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="m16 16 6 6" /></svg>
+              <input type="search" autocomplete="off" spellcheck="false" aria-label="Find a shortcut or command" placeholder="Search by action or key" />
+            </label>
+            <fieldset class="key-platform">
+              <legend class="sr-only">Operating system</legend>
+              {platforms.map((platform, i) => (
+                <label><input type="radio" name="platform" value={platform} checked={i === 0} /><span>{platform}</span></label>
+              ))}
+            </fieldset>
           </div>
-          <IslandFooter />
+          <div class="key-options" hidden>
+            <div role="group" aria-label="Show actions">
+              {Object.entries(filters).map(([mode, filter]) => <button type="button" data-mode={mode} aria-pressed={mode === 'all'}>{filter}</button>)}
+            </div>
+            <button class="key-expand" type="button">Expand all</button>
+          </div>
+        </div>
+        <div role="status" class="key-status sr-only"></div>
+        <div class="key-empty" hidden>
+          No matching actions. <button type="button">Clear filters</button>
+        </div>
+        {sections.map(({ name, rows }, i) => (
+          <details class="key-group" open={i === 0}>
+            <summary>{name}</summary>
+            <dl>
+              {rows.map(({ id, action, mac, other, command, note }) => (
+                <div class="key-row" data-action={id} data-mac={mac} data-pc={other} data-command={command}>
+                  <dt>{action}{note && <small>{note}</small>}</dt>
+                  <dd>
+                    {command && <code>{command}</code>}
+                    {[[mac, 'keys-mac'], [other, 'keys-pc']].map(([keys, target]) => keys && (
+                      <span class:list={['chords', target]}>
+                        {keys.split('|').map((chord, index) => (
+                          <>
+                            {index > 0 && <small>or</small>}
+                            <kbd>
+                              <span class="sr-only">{chord.split(' ').map(nameOf).join(' + ')}</span>
+                              {chord.split(' ').map(key => <span aria-hidden="true" title={nameOf(key)}>{key}</span>)}
+                            </kbd>
+                          </>
+                        ))}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        ))}
+      </div>
+    </section>
+    <section class="guide-steps" aria-labelledby="command-note-title">
+      <div class="guide-split">
+        <div>
+          <h2 id="command-note-title">Type it in<br /> the Island.</h2>
+          <p>Type the command, then press Enter or Return to run the first match. Replace the words in brackets with your own text. Square brackets mean the text is optional.</p>
+          <a href="/features/island" data-track="feature_cta_click" data-feature="command-palette" data-cta-position="related-feature">Explore the Island →</a>
+        </div>
+        <div class="key-examples">
+          <div><code>/group Research</code><p>Move this tab into Research. Blanc creates the group if you don’t have it yet.</p></div>
+          <div><code>/copy clean</code><p>Copy the current link without known tracking parameters.</p></div>
+          <div><kbd class="bang-chip">!w skateboarding</kbd><p>With Bangs enabled, search Wikipedia directly. Type <kbd class="bang-chip">!</kbd> to browse site shortcuts.</p></div>
         </div>
       </div>
-    </div>
-    <figcaption>Type / to reveal the complete command directory, then keep typing to narrow the list.</figcaption>
-  </figure>
-  <section class="feature-copy-grid feature-copy-grid--top" aria-labelledby="jump-title">
-    <div><h2 id="jump-title">The same input gets you to the next thing.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Find a tab with a few letters.</h3><p>The Quick Switcher matches across open tabs, favorites, browsing history, and named groups. Choose a result to focus it without sorting through a tab strip.</p></article>
-      <article><h3>Search with the engine you chose.</h3><p>Live provider suggestions appear alongside local matches when enabled. For search text, Enter opens the highlighted result. A strong match from your tabs, Favorites, history or groups can come first. Choose the search result showing your exact text to search the web. Provider suggestions can be turned off before first use or later in Settings.</p></article>
-      <article><h3>Run a browser action with /.</h3><p>Type <code>/</code> to see commands for everyday browser work, including <code>/private</code>, <code>/find</code>, <code>/group work</code>, and <code>/allow-ads</code>.</p></article>
-      <article><h3>Keep the page where it is.</h3><p>The command palette floats over the page instead of moving content to make room. Dismiss it with Escape when you are done.</p></article>
-      <article><h3>Reach the tab you just closed or the set you saved.</h3><p>Use <a href="/features/reopen-closed-tabs" data-track="feature_cta_click" data-feature="reopen-closed-tabs" data-cta-position="related-feature">Recently Closed</a> to pick a tab or group, or <a href="/features/workspaces" data-track="feature_cta_click" data-feature="named-workspaces" data-cta-position="related-feature">Blanc Spaces</a> to switch saved sets.</p></article>
-      <details class="feature-command-directory">
-        <summary>
-          <span>See all shipped slash commands</span>
-          <span class="feature-command-directory-icon" aria-hidden="true">+</span>
-        </summary>
-        <dl>
-          {slashCommands.map((entry) => (
-            <div>
-              <dt><code>{entry.command}</code></dt>
-              <dd>{entry.hint}{entry.platforms?.includes('macos') ? ' · macOS only' : ''}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
-    </div>
-  </section>
-  <aside class="truth-note" aria-labelledby="command-note-title"><h2 id="command-note-title">Switch the session. Change the browser. Stay in context.</h2><p>The command palette brings search, tab switching, and browser actions into one repeatable gesture. It is designed to shorten the trip between what you are reading and what you need to do next.</p><a class="text-link" href="/features/tab-groups" data-track="feature_cta_click" data-feature="command-palette" data-cta-position="related-feature">See how commands work with tab groups <span aria-hidden="true">↗</span></a></aside>
-  <section class="feature-close" aria-labelledby="command-close-title"><h2 id="command-close-title">Bring up the controls only when you need them.</h2><a class="cta" href="/download" data-track="feature_cta_click" data-feature="command-palette" data-cta-position="feature-close">Download Blanc</a></section>
-</main>
+    </section>
+    <section class="guide-end" aria-labelledby="command-close-title">
+      <h2 id="command-close-title">Try it in Blanc 2<span>.</span></h2>
+      <a class="guide-button" href="/download#betas" data-track="feature_cta_click" data-feature="command-palette" data-cta-position="feature-close">Download the beta <span aria-hidden="true">↓</span></a>
+      <p>Using Blanc 1? <a href="/support#command-palette">Read the original shortcuts guide</a>.</p>
+    </section>
+  </main>
 </BaseLayout>
+
+<script>
+  import { keyNames } from '../../data/blanc-2-shortcuts.mjs';
+
+  const root = document.querySelector<HTMLElement>('.key-library')!;
+  const input = root.querySelector('input[type="search"]') as HTMLInputElement;
+  const system = root.querySelector<HTMLFieldSetElement>('.key-platform')!;
+  const filters = [...root.querySelectorAll<HTMLButtonElement>('.key-options [aria-pressed]')];
+  const expand = root.querySelector<HTMLButtonElement>('.key-expand')!;
+  const status = root.querySelector<HTMLElement>('.key-status')!;
+  const empty = root.querySelector<HTMLElement>('.key-empty')!;
+  const groups = [...root.querySelectorAll('details')];
+  const currentSystem = /Win/.test(navigator.platform) ? 'Windows' : /Linux/.test(navigator.platform) ? 'Linux' : 'Mac';
+  system.querySelector<HTMLInputElement>('input[value="' + currentSystem + '"]')!.checked = true;
+
+  // Treat “Cmd Shift C”, “⇧⌘C” and “Command + Shift + C” alike.
+  function keyTokens(value: string) {
+    return value.replace(/[⌘⌥⌃⇧←↑→↓]/g, key => ' ' + keyNames[key] + ' ')
+      .toLowerCase().replace(/\bcmd\b/g, 'command').replace(/\bctrl\b/g, 'control')
+      .replace(/\bopt\b/g, 'option').replace(/\besc\b/g, 'escape')
+      .replace(/\bpage (up|down)\b/g, 'page$1').replace(/\+(?=.*\S)/g, ' ').trim()
+      .split(/\s+/).sort().join(' ');
+  }
+  function matches(keys: string, tokens: string) {
+    const chords = keys.split('|');
+    // Keep the displayed range searchable by each individual tab shortcut.
+    if (keys.endsWith('1–9')) {
+      for (const digit of '123456789') chords.push(keys.replace('1–9', digit));
+    }
+    return chords.some(chord => {
+      const target = keyTokens(chord);
+      return target === tokens || target.split(' ').includes(tokens) || chord.replaceAll(' ', '').toLowerCase() === tokens;
+    });
+  }
+  function updateExpand() {
+    const shown = groups.filter(group => !group.hidden);
+    expand.hidden = !shown.length;
+    expand.textContent = shown.every(group => group.open) ? 'Collapse all' : 'Expand all';
+  }
+  function update(resetGroups = true) {
+    const query = input.value.trim().toLowerCase();
+    const tokens = keyTokens(query);
+    const mac = system.querySelector<HTMLInputElement>('input:checked')!.value === 'Mac';
+    const mode = root.dataset.mode || 'all';
+    let count = 0;
+    for (const group of groups) {
+      let visible = 0;
+      for (const row of group.querySelectorAll<HTMLElement>('.key-row')) {
+        const keys = mode === 'commands' ? '' : (mac ? row.dataset.mac : row.dataset.pc) || '';
+        const command = mode === 'shortcuts' ? '' : row.dataset.command || '';
+        const text = row.querySelector('dt')!.textContent + ' ' + command;
+        row.hidden = !(keys || command) || !(text.toLowerCase().includes(query) || (keys && matches(keys, tokens)));
+        if (!row.hidden) visible++;
+      }
+      group.hidden = !visible;
+      if (query || mode !== 'all') group.open = !!visible;
+      else if (resetGroups) group.open = group === groups[0];
+      count += visible;
+    }
+    empty.hidden = !!count;
+    status.textContent = count + (count === 1 ? ' action' : ' actions');
+    updateExpand();
+  }
+  function choose(button: HTMLButtonElement) {
+    filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    root.dataset.mode = button.dataset.mode;
+    update();
+  }
+  filters.forEach(button => button.onclick = () => choose(button));
+  expand.onclick = () => {
+    const open = groups.some(group => !group.hidden && !group.open);
+    groups.forEach(group => group.open = open && !group.hidden);
+  };
+  groups.forEach(group => group.ontoggle = updateExpand);
+  empty.querySelector('button')!.onclick = () => { input.value = ''; choose(filters[0]); input.focus(); };
+  input.oninput = () => update();
+  system.onchange = () => update(false);
+  update();
+  root.querySelector('.key-search')!.removeAttribute('hidden');
+  root.querySelector('.key-options')!.removeAttribute('hidden');
+</script>
