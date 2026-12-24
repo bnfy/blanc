@@ -34,7 +34,7 @@ const skip = reservations.open ? false : 'reservations are closed (mail-reservat
 test('the banner leads the site pages, and stays off the Mail, legal and What\'s New pages', { skip }, async () => {
   const { page, context } = await openPage();
   try {
-    for (const path of ['/blanc-1', '/features/island', '/patron']) {
+    for (const path of ['/blanc-1', '/features/island', '/teams']) {
       await page.goto(`${baseURL}${path}`);
       const banner = page.locator('.mail-reserve-banner');
       assert.equal(await banner.count(), 1, `${path}: one banner`);
@@ -43,7 +43,7 @@ test('the banner leads the site pages, and stays off the Mail, legal and What\'s
       // It sits above the header, right after the skip link.
       assert.equal(await page.evaluate(() => document.querySelector('.skip-link').nextElementSibling?.classList.contains('mail-reserve-banner')), true, path);
     }
-    for (const path of ['/download', '/mail', '/mail/reserve', '/mail/privacy', '/privacy', '/terms', '/whats-new/1.38']) {
+    for (const path of ['/download', '/patron', '/mail', '/mail/reserve', '/mail/privacy', '/privacy', '/terms', '/whats-new/1.38']) {
       await page.goto(`${baseURL}${path}`);
       assert.equal(await page.locator('.mail-reserve-banner').count(), 0, `${path}: no banner`);
     }
