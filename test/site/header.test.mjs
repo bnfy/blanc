@@ -24,8 +24,10 @@ async function openPage(path = '/blanc-1', width = 1440, options = {}) {
   // No analytics or other remote requests leave these tests.
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin ? route.continue() : route.abort());
   await page.addInitScript(() => { try { localStorage.setItem('measurement-consent-v2', 'denied'); } catch {} });
-  await page.goto(`${baseURL}${path}`);
-  await page.evaluate(() => document.fonts.ready);
+  if (path) {
+    await page.goto(`${baseURL}${path}`);
+    await page.evaluate(() => document.fonts.ready);
+  }
   return { page, context };
 }
 
@@ -74,7 +76,7 @@ test('the header pronunciation plays under the deployed media policies', async (
 });
 
 test('the header stays at the top, marks the current section and points Download at the right place', async () => {
-  const { page, context } = await openPage();
+  const { page, context } = await openPage(null);
   try {
     for (const [path, current, cta] of [
       ['/blanc-1', [], null], ['/features/workspaces', ['Browser'], '/download'], ['/features/private-tabs', ['Browser'], '/download'],
@@ -94,7 +96,7 @@ test('the header stays at the top, marks the current section and points Download
 
 test('narrow windows fold the links behind Menu, and nothing overflows at any width', async () => {
   for (const width of [320, 390, 760, 768, 800, 920, 921, 1024, 1440]) {
-    const { page, context } = await openPage('/blanc-1', width);
+    const { page, context } = await openPage(null, width);
     try {
       for (const path of ['/blanc-1', '/features/private-tabs']) {
         await page.goto(`${baseURL}${path}`);
@@ -258,7 +260,7 @@ test('without scripting, Browser is a link to the Features page', async () => {
 });
 
 test('no page offers a dark mode toggle', async () => {
-  const { page, context } = await openPage('/blanc-1');
+  const { page, context } = await openPage(null);
   try {
     for (const path of ['/', '/blanc-1', '/features', '/download', '/trust']) {
       await page.goto(`${baseURL}${path}`);

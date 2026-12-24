@@ -23,8 +23,10 @@ async function openPage(path = '/blanc-1', width = 1440) {
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin
     ? route.continue() : route.abort());
   await page.addInitScript(() => { try { localStorage.setItem('measurement-consent-v2', 'denied'); } catch {} });
-  await page.goto(`${baseURL}${path}`);
-  await page.evaluate(() => document.fonts.ready);
+  if (path) {
+    await page.goto(`${baseURL}${path}`);
+    await page.evaluate(() => document.fonts.ready);
+  }
   return { page, context };
 }
 
@@ -73,7 +75,7 @@ const legalRoutes = ['/privacy', '/terms'];
 const routes = ['/features', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/security', '/features/ad-blocking', '/download', '/changelog', '/about', '/faq', '/media', '/ambassadors', '/roadmap', '/compare', '/support', '/patron', '/teams', '/privacy', '/terms'];
 
 test('every page headline and section heading is Allo Display at 0 tracking, text is Allo Text, and nothing overflows', { timeout: 180000 }, async () => {
-  const { page, context } = await openPage('/blanc-1');
+  const { page, context } = await openPage(null);
   try {
     for (const width of [390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -112,7 +114,7 @@ test('every page headline and section heading is Allo Display at 0 tracking, tex
 // Blancmail never uses Blubird (owner, December 4, 2026): its pages and the
 // homepage's Mail tab set their headings in Allo, the Mail apps' typeface.
 test('no Blancmail surface uses Blubird, and its headings are Allo', { timeout: 120000 }, async () => {
-  const { page, context } = await openPage('/blanc-1');
+  const { page, context } = await openPage(null);
   try {
     for (const route of ['/blanc-1', '/mail', '/mail/compare', '/mail/reserve', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/mail/privacy', '/mail/terms', '/mail/survey']) {
       const response = await page.goto(`${baseURL}${route}`);

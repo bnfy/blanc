@@ -37,7 +37,7 @@ fi
 # when a change also touches the site.
 is_website_unit() {
   case "$1" in
-    test/unit/website-*.test.js|test/unit/public-truth.test.js|test/unit/og-cards.test.js|\
+    test/unit/ci-website-only-gate.test.js|test/unit/website-*.test.js|test/unit/public-truth.test.js|test/unit/og-cards.test.js|\
     test/unit/mail-keep-site.test.js|test/unit/mail-survey-site.test.js|test/unit/whats-new-site-data.test.js|\
     test/unit/whats-new-platforms.test.js|test/unit/changelog-entries.test.js|test/unit/media-page.test.js|\
     test/unit/mail-commerce.test.js|test/unit/ios-testflight-site.test.js) return 0 ;;
@@ -81,7 +81,7 @@ while IFS= read -r -d '' path; do
       homepage=true
       website=true
       ;;
-    site/*|test/site/*|functions/measurement-region.js)
+    site/*|test/site/*|functions/measurement-region.js|.github/workflows/site.yml|scripts/ci-website-paths.sh)
       website=true
       ;;
     test/unit/patron-checkout-cta.test.js)
@@ -90,8 +90,7 @@ while IFS= read -r -d '' path; do
       ;;
     # Shared Site build inputs also need desktop coverage.
     package.json|package-lock.json|scripts/generate-site-changelog.mjs|scripts/ci-apt-mirror.sh|\
-    assets/wordmark/*|assets/sunrise-mark.svg|.github/workflows/site.yml|\
-    .github/workflows/unit-tests.yml|scripts/ci-website-paths.sh)
+    assets/wordmark/*|assets/sunrise-mark.svg|.github/workflows/unit-tests.yml)
       website=true
       app=true
       ;;
