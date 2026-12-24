@@ -185,6 +185,11 @@
     <string name="blanc_sync_error_server">Die Synchronisierung hat eine unerwartete Antwort gesendet – versuche es später erneut.</string>
     <string name="blanc_sync_error_server_error">Serverfehler bei der Synchronisierung – versuche es später erneut.</string>
     <string name="blanc_sync_error_sync_on">Die Synchronisierung ist bereits an. Um dieses Gerät zu einer anderen Synchronisierung zu bewegen, verwende „Mit einer anderen Synchronisierung verbinden“.</string>
+    <string name="blanc_sync_error_name_too_short">Wähle einen Synchronisierungsnamen (mindestens 2 Zeichen).</string>
+    <string name="blanc_sync_error_weak_passphrase">Nutze eine längere Passphrase – 16+ Zeichen oder 10+ mit gemischten Zeichen.</string>
+    <string name="blanc_sync_error_conflict">Die Synchronisierung wurde wiederholt unterbrochen – versuche es gleich erneut.</string>
+    <string name="blanc_sync_error_erasure_pending">Die Kopie auf dem Server wird noch gelöscht. Versuche es erneut, um den Vorgang abzuschließen, oder deaktiviere die Synchronisierung ohne Löschen.</string>
+    <string name="blanc_settings_sync_sheet_not_ready">Die Synchronisierung ist aktiv, aber der Server war noch nicht erreichbar. Blanc versucht es weiter.</string>
     <string name="blanc_shared_spaces_title">Spaces zum Synchronisieren auswählen</string>
     <string name="blanc_shared_spaces_explanation">Teile diese Spaces mit Geräten in diesem Synchronisierungskonto. Offene Tabs, Tabnamen, Gruppen und angeheftete Tabs werden synchronisiert.</string>
     <string name="blanc_shared_spaces_confirm">Aktivieren</string>

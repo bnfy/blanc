@@ -237,6 +237,15 @@ public class SyncSheetTest {
         assertTrue(shows(R.string.blanc_sync_error_offline));
     }
 
+    // A full account used to read as "Sync sent an unexpected response".
+    @Test
+    public void aFullAccountSaysSo() {
+        reply("sync.status", "{\"enabled\":true,\"handle\":\"tester\",\"lastError\":\"account-quota\"}");
+        open();
+        assertTrue(shows(R.string.blanc_shared_spaces_account_full));
+        assertFalse(shows(R.string.blanc_sync_error_server));
+    }
+
     private View backArrow() {
         String back = mActivity.getString(R.string.blanc_pill_back);
         for (View view : views()) {

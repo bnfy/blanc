@@ -66,6 +66,8 @@ export const ANDROID_KEYS = [
   'settings.sync.createOnComputer', 'settings.sync.pairing.instruction', 'shield.done', 'sync.error.badPassphrase',
   'sync.error.pairNotFound', 'sync.error.pairUnavailable', 'sync.error.pairInvalid', 'sync.error.rateLimited',
   'sync.error.offline', 'sync.error.server', 'sync.error.serverError', 'sync.error.syncOn',
+  'sync.error.nameTooShort', 'sync.error.weakPassphrase', 'sync.error.conflict', 'sync.error.erasurePending',
+  'settings.sync.sheet.notReady',
   'sharedSpaces.title', 'sharedSpaces.explanation', 'sharedSpaces.confirm', 'sharedSpaces.count', 'sharedSpaces.tabs',
   'sharedSpaces.rejoin', 'sharedSpaces.copy', 'sharedSpaces.full', 'sharedSpaces.accountFull', 'sharedSpaces.unavailable',
   'sharedSpaces.shared', 'sharedSpaces.unsyncedTab', 'sharedSpaces.waiting', 'sharedSpaces.notSynced', 'sharedSpaces.fullState',

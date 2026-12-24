@@ -185,6 +185,11 @@
     <string name="blanc_sync_error_server">La synchronisation a renvoyé une réponse inattendue — réessayez plus tard.</string>
     <string name="blanc_sync_error_server_error">Erreur du serveur de synchronisation — réessayez plus tard.</string>
     <string name="blanc_sync_error_sync_on">La synchronisation est déjà activée. Pour déplacer cet appareil vers une autre synchronisation, utilisez « Se connecter à une autre synchronisation ».</string>
+    <string name="blanc_sync_error_name_too_short">Choisissez un nom de synchronisation (au moins 2 caractères).</string>
+    <string name="blanc_sync_error_weak_passphrase">Utilisez une phrase secrète plus longue : 16 caractères ou plus, ou 10 ou plus avec des caractères variés.</string>
+    <string name="blanc_sync_error_conflict">La synchronisation a été interrompue à plusieurs reprises — réessayez dans un instant.</string>
+    <string name="blanc_sync_error_erasure_pending">La copie sur le serveur est toujours en cours de suppression. Réessayez pour terminer la suppression, ou désactivez la synchronisation sans effacer les données.</string>
+    <string name="blanc_settings_sync_sheet_not_ready">La synchronisation est activée, mais le serveur n’a pas encore pu être joint. Blanc continuera d’essayer.</string>
     <string name="blanc_shared_spaces_title">Choisir les Spaces à synchroniser</string>
     <string name="blanc_shared_spaces_explanation">Partagez ces Spaces entre les appareils de ce compte. Les onglets ouverts, leurs noms, les groupes et les onglets épinglés seront synchronisés.</string>
     <string name="blanc_shared_spaces_confirm">Activer</string>

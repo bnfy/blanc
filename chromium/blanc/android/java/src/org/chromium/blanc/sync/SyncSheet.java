@@ -68,6 +68,14 @@ public final class SyncSheet {
         ERRORS.put("create-on-computer", R.string.blanc_settings_sync_create_on_computer);
         ERRORS.put("wipe-unsupported", R.string.blanc_settings_sync_create_on_computer);
         ERRORS.put("account-gone", R.string.blanc_sync_error_account_gone);
+        // The rest of what the runner answers or leaves in its status, in the words Blanc on a
+        // computer gives each (its sync-messages.js). "server" has no line: it is the fallback.
+        ERRORS.put("account-quota", R.string.blanc_shared_spaces_account_full);
+        ERRORS.put("not-ready", R.string.blanc_settings_sync_sheet_not_ready);
+        ERRORS.put("name-too-short", R.string.blanc_sync_error_name_too_short);
+        ERRORS.put("weak-passphrase", R.string.blanc_sync_error_weak_passphrase);
+        ERRORS.put("erasure-pending", R.string.blanc_sync_error_erasure_pending);
+        ERRORS.put("conflict", R.string.blanc_sync_error_conflict);
     }
 
     private static final Map<String, Integer> SPACES_STATUS = new HashMap<>();
@@ -219,9 +227,14 @@ public final class SyncSheet {
         return mActivity.getString(id);
     }
 
-    private String errorText(String code) {
+    /** The words for one of the runner's error codes; one without its own reads as a server error. */
+    static int errorString(String code) {
         Integer id = ERRORS.get(code);
-        return text(id != null ? id : R.string.blanc_sync_error_server);
+        return id != null ? id : R.string.blanc_sync_error_server;
+    }
+
+    private String errorText(String code) {
+        return text(errorString(code));
     }
 
     /** Runs a call that answers {ok, error}, shows what happened, and reads the status again. */

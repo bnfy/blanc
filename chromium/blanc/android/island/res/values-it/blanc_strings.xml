@@ -185,6 +185,11 @@
     <string name="blanc_sync_error_server">La sincronizzazione ha inviato una risposta inattesa — riprova più tardi.</string>
     <string name="blanc_sync_error_server_error">Errore del server di sincronizzazione — riprova più tardi.</string>
     <string name="blanc_sync_error_sync_on">La sincronizzazione è già attiva. Per spostare questo dispositivo su un’altra sincronizzazione, usa “Collegati a un’altra sincronizzazione”.</string>
+    <string name="blanc_sync_error_name_too_short">Scegli un nome di sincronizzazione (almeno 2 caratteri).</string>
+    <string name="blanc_sync_error_weak_passphrase">Usa una passphrase più lunga — almeno 16 caratteri, oppure 10 con caratteri vari.</string>
+    <string name="blanc_sync_error_conflict">La sincronizzazione continuava a interrompersi — riprova tra un momento.</string>
+    <string name="blanc_sync_error_erasure_pending">La cancellazione della copia sul server è ancora in sospeso. Riprova per completarla, oppure disattiva la sincronizzazione senza cancellare i dati.</string>
+    <string name="blanc_settings_sync_sheet_not_ready">La sincronizzazione è attiva, ma il server non è ancora raggiungibile. Blanc continuerà a provare.</string>
     <string name="blanc_shared_spaces_title">Scegli gli Spaces da sincronizzare</string>
     <string name="blanc_shared_spaces_explanation">Condividi questi Spaces tra i dispositivi di questo account. Verranno sincronizzati schede aperte, nomi, gruppi e schede fissate.</string>
     <string name="blanc_shared_spaces_confirm">Attiva</string>

@@ -12,6 +12,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 
 import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.blanc.island.R;
 import org.chromium.blanc.sync.SyncSheetModel.Row;
 
 import java.util.List;
@@ -71,6 +72,24 @@ public class SyncPairingTest {
         assertNull(SyncCode.normalize("K7MR4PX"));
         assertNull(SyncCode.normalize("K7MR4P02"));
         assertEquals("K7MR-4PX2", SyncCode.format("K7MR4PX2"));
+    }
+
+    // What the runner can answer or leave in its status, each with the words shipping gives it.
+    @Test
+    public void theRunnersErrorsGetTheirOwnWords() {
+        assertEquals(R.string.blanc_shared_spaces_account_full, SyncSheet.errorString("account-quota"));
+        assertEquals(R.string.blanc_settings_sync_sheet_not_ready, SyncSheet.errorString("not-ready"));
+        assertEquals(R.string.blanc_sync_error_name_too_short, SyncSheet.errorString("name-too-short"));
+        assertEquals(R.string.blanc_sync_error_weak_passphrase, SyncSheet.errorString("weak-passphrase"));
+        assertEquals(R.string.blanc_sync_error_erasure_pending, SyncSheet.errorString("erasure-pending"));
+        assertEquals(R.string.blanc_sync_error_conflict, SyncSheet.errorString("conflict"));
+    }
+
+    @Test
+    public void anErrorWithoutWordsOfItsOwnReadsAsAServerError() {
+        assertEquals(R.string.blanc_sync_error_server, SyncSheet.errorString("server"));
+        assertEquals(R.string.blanc_sync_error_server, SyncSheet.errorString("something-new"));
+        assertEquals(R.string.blanc_sync_error_offline, SyncSheet.errorString("offline"));
     }
 
     private static SyncSheetModel.State state() {
