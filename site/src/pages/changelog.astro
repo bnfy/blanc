@@ -7,19 +7,10 @@ import '../styles/blanc-2/changelog.css';
 import ReleaseText from '../components/ReleaseText.astro';
 import featureNamesByVersion from '../data/release-feature-names.json';
 import { allEntries, entryTitle, matchesFilter, productLabel, PRODUCT_FILTERS } from '../lib/changelog-entries.mjs';
-import { featureNamesForRelease, hasNewFeatures } from '../lib/release-features.mjs';
+import { featureNamesForRelease, hasNewFeatures, releaseExcerpt } from '../lib/release-features.mjs';
 
 // Use the existing editorial names where available, then the first
 // change from the published notes. Keep inline links in the full notes.
-function releaseExcerpt(release) {
-  const block = release.sections[0]?.blocks[0];
-  const spans = block?.items?.[0]?.spans ?? block?.spans ?? [];
-  const lead = spans[0];
-  if (lead?.type === 'strong' && lead.value.length > 10) return lead.value;
-  const text = spans.map((span) => span.value).join('').trim();
-  return text.length > 140 ? text.slice(0, 139).trimEnd() + '…' : text;
-}
-
 const displayReleases = allEntries().map((release) => {
   // Feature names are an editorial overlay for the desktop app only.
   const featureNames = release.product === 'desktop' ? featureNamesForRelease(release, featureNamesByVersion) : [];

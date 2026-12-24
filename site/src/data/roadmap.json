@@ -1,54 +1,78 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-24",
   "stages": [
-    { "id": "now", "label": "Now", "summary": "In the works" },
-    { "id": "next", "label": "Next", "summary": "On the horizon" },
-    { "id": "later", "label": "Later", "summary": "Further out" }
+    { "id": "now", "label": "Now", "summary": "Available in beta" },
+    { "id": "next", "label": "Next", "summary": "In progress or planned" },
+    { "id": "later", "label": "Later", "summary": "Ideas from the community" }
   ],
   "items": [
-    {
-      "id": "blanc-mail",
-      "stage": "now",
-      "product": "Blancmail",
-      "title": "Blancmail for iPhone and Mac",
-      "line": "Look forward to the mail. Try the beta on Mac or iPhone with your own Blanc address.",
-      "icon": "/blanc-mail-icon.webp?v=80583d44",
-      "link": { "href": "/mail", "label": "Reserve your address" }
-    },
-    {
-      "id": "blanc-for-teams",
-      "stage": "now",
-      "product": "Blanc Browser",
-      "title": "Blanc for Teams",
-      "line": "Blanc built under your team’s own brand and kept up to date for you. We’re taking a few pilot teams."
-    },
     {
       "id": "chrome-web-store",
       "stage": "now",
       "product": "Blanc Browser",
-      "title": "Chrome Web Store extensions",
-      "line": "Coming soon: add extensions from the Chrome Web Store to Blanc."
+      "title": "Chrome extensions",
+      "line": "Add extensions from the Chrome Web Store. Click the puzzle piece in the Island to find and manage them.",
+      "link": { "href": "/support#beta-extensions", "label": "How to add extensions" }
+    },
+    {
+      "id": "protected-playback",
+      "stage": "now",
+      "product": "Blanc Browser",
+      "title": "Protected playback",
+      "line": "On Apple silicon Macs and Windows x64, Blanc 2 can open protected video in a separate app. Linux doesn’t support protected playback yet.",
+      "link": { "href": "/support#beta-player", "label": "How streaming works" }
+    },
+    {
+      "id": "blanc-mail",
+      "stage": "now",
+      "product": "Blancmail",
+      "title": "Blancmail",
+      "line": "Try the Mac beta or join the iPhone beta through TestFlight.",
+      "link": { "href": "/mail", "label": "Explore Blancmail" }
+    },
+    {
+      "id": "blanc-2",
+      "stage": "next",
+      "product": "Blanc Browser",
+      "title": "Blanc 2 launch",
+      "line": "We plan to release the first stable version of Blanc 2 for desktop in late January."
+    },
+    {
+      "id": "sync",
+      "stage": "next",
+      "product": "Blanc Browser",
+      "title": "Sync across devices",
+      "line": "Sync is in the beta and still under test. If you rely on iPhone or iPad pairing, keep using Blanc 1 for now.",
+      "link": { "href": "/support#beta-sync", "label": "Check Sync support" }
     },
     {
       "id": "crash-reports",
       "stage": "next",
       "product": "Blanc Browser",
       "title": "Opt-in crash reports",
-      "line": "Help us fix bugs faster, only if you turn it on. Reports never include the pages you visit."
+      "line": "We plan to let you choose whether to send crash reports. Today, you can export diagnostics yourself.",
+      "link": { "href": "/trust#diagnostics", "label": "What diagnostics include" }
     },
     {
-      "id": "page-translation",
+      "id": "island-media-controls",
       "stage": "later",
       "product": "Blanc Browser",
-      "title": "Translate pages on your computer",
-      "line": "Paused until a fast enough on-device translation engine is available."
+      "title": "Island media controls",
+      "line": "Pause a video or skip a track from the Island while you’re working in another tab."
     },
     {
-      "id": "bitwarden",
+      "id": "pin-folders",
       "stage": "later",
       "product": "Blanc Browser",
-      "title": "Bitwarden login fill",
-      "line": "Depends on Bitwarden offering a secure way for Blanc to connect."
+      "title": "Folders for pinned tabs",
+      "line": "Group related pins in a folder so you can keep a project’s sites together without filling the Island."
+    },
+    {
+      "id": "custom-shortcuts",
+      "stage": "later",
+      "product": "Blanc Browser",
+      "title": "Custom keyboard shortcuts",
+      "line": "Choose your own key combinations for the actions you use most."
     }
   ]
 }

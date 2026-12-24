@@ -39,7 +39,6 @@ const ALLOWED = [
   'pages/mail/reserve.astro → Blancmail · Your address',
   'pages/mail/reserve/release.astro → Blancmail · Reservation',
   'pages/mail/terms.astro → Blancmail · Terms',
-  'pages/roadmap.astro → Feature Roadmap',
   // Each What's New highlight names its release: this one's, or an earlier one's.
   'components/WhatsNewHighlight.astro → {current ? \'What’s new\' : \'Recently\'} · Blanc {release}{shortDate && ` · ${shortDate}`}',
 ];

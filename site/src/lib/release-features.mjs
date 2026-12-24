@@ -66,3 +66,13 @@ function hasNewFeatures(release) {
 }
 
 export { featureNamesForRelease, hasNewFeatures, releaseNotes };
+
+// A short first change for the changelog and the roadmap.
+export function releaseExcerpt(release) {
+  const block = release.sections[0]?.blocks[0];
+  const spans = block?.items?.[0]?.spans ?? block?.spans ?? [];
+  const lead = spans[0];
+  if (lead?.type === 'strong' && lead.value.length > 10) return lead.value;
+  const text = spans.map((span) => span.value).join('').trim();
+  return text.length > 140 ? text.slice(0, 139).trimEnd() + '…' : text;
+}
