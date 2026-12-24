@@ -70,7 +70,7 @@
         "chromium/patches/0028-blanc-first-run.patch",
         "chromium/patches/0030-blanc-tour-telemetry.patch"
       ],
-      "qualification": "Mac 31, Windows 977 and Linux 982 use TelemetryVersion for the beta launch and disable feature-use and first-day events (the same telemetry.inc). This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
+      "qualification": "Mac 32, Windows 977 and Linux 982 use TelemetryVersion for the beta launch and disable feature-use and first-day events (the same telemetry.inc). This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
       "references": [
         "cloudflare/ping-worker/src/index.js",
         "site/src/data/beta-releases.json"
