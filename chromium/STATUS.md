@@ -5956,6 +5956,20 @@ six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. 
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
 
+**Blanc Beta for Linux 161.0.8219.982 is public (December 24, 2026)**, published at 16:24 UTC from
+`f787ecbd5` with 981 as its proof-only N-1, from night `20261224-0400` (637 suite cases on x64 and on
+arm64, `newtab-layouts.feature:21` passing on arm64 only on its rerun). It brings the Kickturn Start Page
+and Extras menu, Favorites export, the Ink icon, launch counting and `6d4d4e03a`'s memory fix to Linux,
+and is the first beta where a pinned tab in a group stays with its group (V41). The Performance modes are
+Mac only, and Linux doesn't offer Blanc Player. Update proof 51610883425 and repository lifecycle
+51611398239 passed on all six legs (the first lifecycle run, 51609907224, lost Fedora x64 to a mirror
+timeout). The VM hand check moved the public 976 to 982 through Restart to update and, with a network log,
+saw nothing sent before setup finished and one launch report after it (`chromium/linux/hand-checks-l3.md`);
+verify-public 51624168905 passed on all six legs. The first production upload stalled near its end while
+Cloudflare reported Workers degraded; stopping it, deleting its `publisher.lock` and running the stage again
+published the same signed tree. Production pkg.blanc.day is on generation 982; latest stayed v1.56.1.
+Website #2137. Ledger: `chromium/release/linux-ledger.json`.
+
 **Blanc Beta for Linux 161.0.8219.976 is public (December 23, 2026)**, published at 13:56 UTC from
 `02ddec76a` with 975 as its proof-only N-1, from night `20261223-0400` (637 suite cases on x64 and on
 arm64, none rerun). Settings → Appearance shows each mouse gesture's stroke and what it does, with

@@ -938,6 +938,75 @@
       "checksumsSigstoreSha256": "fec8a3c5a1e4ef5fd6007e90b273e7b011b070dfbd0db03292e05a729f7993ae",
       "publishedAt": "2026-12-23T13:56:51Z",
       "note": "Mouse gestures redesigned in Settings, Appearance (each stroke shown with what it does; Edit gestures; still off by default), and Appearance reordered. From night 20261223-0400 (637 suite cases on x64 and on arm64, none rerun). native-mouse-gestures passed on the night's prototypes (x64 51335246251, arm64 51335251322) and native-appearance-captures pictured Appearance in light and dark (x64 51335431185, arm64 51335435564). The VM hand check moved the public 973 to 976 through Restart to update. Does not carry 6d4d4e03a, the blocker memory fix, which landed while it was being released."
+    },
+    {
+      "build": 981,
+      "version": "161.0.8219.981",
+      "date": "2026-12-24",
+      "sourceCommit": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-c8eb119430306537",
+          "tarSha256": "5c4bbe0d7642c10b84b86afdb7e034ddd03d183ca70622433e10f669d3e0d87a"
+        },
+        "arm64": {
+          "id": "linux-arm64-846259b1a74f3130",
+          "tarSha256": "e609ca1f47bf8a072b3eaa3003c387ef2c281eb5dbc99c2b32338a2efa4ffa19"
+        }
+      },
+      "packages": {
+        "blanc-beta-161.0.8219.981-1.aarch64.rpm": "c1ba0309319f4578c9b9adebadd34be6d38e848da6c3f746e8de66822ef40b83",
+        "blanc-beta-161.0.8219.981-1.x86_64.rpm": "12dd003d73aa89a4d46af77b190707385380eff4556a2f681d2c17bef8b110ad",
+        "blanc-beta_161.0.8219.981-1_amd64.deb": "43a0354cc59be4c35c8c896dc035ce1ef8a3d6a02696c883ddd3a06ece1414e2",
+        "blanc-beta_161.0.8219.981-1_arm64.deb": "f4731ba0ea7db4801268e6b9a7f10f1004aedd99e7070caf83ea068d77bf09f1"
+      },
+      "buildCheckRuns": {
+        "x64": 51596635900,
+        "arm64": 51597218365
+      },
+      "note": "Proof-only N-1 for 982's update proof; never published."
+    },
+    {
+      "build": 982,
+      "version": "161.0.8219.982",
+      "tag": "chromium-beta-linux-161.0.8219.982",
+      "date": "2026-12-24",
+      "sourceCommit": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "chromiumVersion": "161.0.8219.4",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-3b1a95b888116d95",
+          "tarSha256": "b0c2f5f027f12d56f6c95bac0a3d9b0e7a6e9a9feb48f3b263e846355748f5ca"
+        },
+        "arm64": {
+          "id": "linux-arm64-5d3e8a71da9e57a9",
+          "tarSha256": "97f94a36264930b396a03bf2114255821aba5514eadc455d13a2ab1a2a654d25"
+        }
+      },
+      "packages": {
+        "blanc-beta-161.0.8219.982-1.aarch64.rpm": "25a5cd8342d1de8a27eae76155270d0c11043b60c9a764773694ccd250277b90",
+        "blanc-beta-161.0.8219.982-1.x86_64.rpm": "e795c23a8c500068baabf50a8d311f01cb693deb4dbbf50103c2ab9d29fdcc49",
+        "blanc-beta_161.0.8219.982-1_amd64.deb": "7bcd7715bfe19c2a06a468e22d91c96d90a008a262e31c6d601a23f9c249d378",
+        "blanc-beta_161.0.8219.982-1_arm64.deb": "d4511ee91074ace54987e70a3ab010f8dd68d90559df9d9760eb3c7562ac7388"
+      },
+      "tarballs": {
+        "blanc-beta-161.0.8219.982-linux-x64.tar.gz": "70e6fdd510dd32980f72f680e3a99d2d0aaa5518b2b2de69871807ee0cc1ca88",
+        "blanc-beta-161.0.8219.982-linux-arm64.tar.gz": "fbcfa2c60d9d5f3fe3f28527fd9cfd7ea8fb908401302283d55b51b2670c84c9"
+      },
+      "buildCheckRuns": {
+        "x64": 51597665636,
+        "arm64": 51598242762
+      },
+      "repositoryGeneration": 982,
+      "repositoryDigest": "480a71d083bf4c2fda11b0c7d92d218583403989a73e48c77ec16a2c379aa5c6",
+      "updateProofRun": 51610883425,
+      "repoLifecycleRun": 51611398239,
+      "verifyPublicRun": 51624168905,
+      "checksumsSigstoreSha256": "0b62df28e986e673baa60949aa5f7cbf66f546c255df3b929d6c9f60031da811",
+      "publishedAt": "2026-12-24T16:24:00Z",
+      "note": "The Kickturn Start Page with the Extras menu, a pinned tab in a group staying with its group (V41, first on any platform), Favorites export, the Ink icon, launch counting (first Linux beta that has it) and 6d4d4e03a's blocker memory fix. No Performance modes (Mac only) and no Blanc Player offer. From night 20261224-0400 (637 suite cases on x64 and on arm64; newtab-layouts.feature:21 passed on arm64 only on its rerun). On the night's prototypes native-blocker-pages, native-favorites-manager, native-start-devices, native-recheck-f50 and native-appearance-captures passed (51596454210 x64, 51596458142 arm64; both runs count as failed for native-start-widgets, which still expected the old layout), and native-start-widgets passed once updated (51597502713, 51597506562). The first repository lifecycle run (51609907224) failed on Fedora x64 when a Fedora mirror timed out; the stage passed whole when run again. The VM hand check moved the public 976 to 982 through Restart to update and watched one launch report leave after setup. The first production upload stalled at 609 of 624 MB with Cloudflare Workers degraded; it was stopped, its publisher.lock deleted with the owner's yes, and the stage run again with the same signed tree."
     }
   ]
 }
