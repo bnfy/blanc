@@ -473,7 +473,9 @@ test('every resting-Island figure on the site is the native window, not a hand-d
   // The interactive Blanc 2 guide uses the same resting artwork as Home.
   assert.match(read('site/src/pages/features/island.astro'), /<IslandGuideDemo/);
   assert.match(read('site/src/components/IslandGuideDemo.astro'), /src="\/blanc-2\/Rest\.svg"/);
-  const pages = ['ad-blocking', 'private-tabs', 'security', 'vertical-tabs'];
+  assert.match(read('site/src/pages/features/vertical-tabs.astro'), /<VerticalTabsDemo/);
+  assert.match(read('site/src/components/VerticalTabsDemo.astro'), /role="separator" aria-orientation="vertical"/);
+  const pages = ['ad-blocking', 'private-tabs', 'security'];
   for (const page of pages) {
     const markup = read(`site/src/pages/features/${page}.astro`);
     assert.match(markup, /<NativeWindowFigure\b/, page);

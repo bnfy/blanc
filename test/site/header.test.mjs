@@ -77,7 +77,7 @@ test('the header stays at the top, marks the current section and points Download
   const { page, context } = await openPage();
   try {
     for (const [path, current, cta] of [
-      ['/blanc-1', [], null], ['/features/workspaces', ['Browser'], '/download'], ['/features/vertical-tabs', ['Browser'], '/download'],
+      ['/blanc-1', [], null], ['/features/workspaces', ['Browser'], '/download'], ['/features/private-tabs', ['Browser'], '/download'],
       ['/teams', [], '/download'],
     ]) {
       await page.goto(`${baseURL}${path}`);
@@ -96,7 +96,7 @@ test('narrow windows fold the links behind Menu, and nothing overflows at any wi
   for (const width of [320, 390, 760, 768, 800, 920, 921, 1024, 1440]) {
     const { page, context } = await openPage('/blanc-1', width);
     try {
-      for (const path of ['/blanc-1', '/features/vertical-tabs']) {
+      for (const path of ['/blanc-1', '/features/private-tabs']) {
         await page.goto(`${baseURL}${path}`);
         const bar = await header(page);
         assert.deepEqual(bar.shown, linksAt(path, width), `${width}px ${path}: visible links`);
@@ -149,7 +149,7 @@ test('Download keeps one compact header with Blancmail, search and an unobstruct
 });
 
 test('Menu opens every link, reports its state, and closes with Escape', async () => {
-  const { page, context } = await openPage('/features/vertical-tabs', 390);
+  const { page, context } = await openPage('/features/private-tabs', 390);
   try {
     const toggle = page.locator('.site-menu-toggle');
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
@@ -167,7 +167,7 @@ test('Menu opens every link, reports its state, and closes with Escape', async (
 });
 
 test('without scripting, narrow windows keep every link in the bar', async () => {
-  const { page, context } = await openPage('/features/vertical-tabs', 390, { javaScriptEnabled: false });
+  const { page, context } = await openPage('/features/private-tabs', 390, { javaScriptEnabled: false });
   try {
     const bar = await header(page);
     assert.deepEqual(bar.shown, links);

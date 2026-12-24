@@ -24,6 +24,7 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const vertical2Ledger = JSON.parse(read('docs/website-blanc-2-vertical-tabs-claims.json'));
 const groups2Ledger = JSON.parse(read('docs/website-blanc-2-tab-groups-claims.json'));
 const reopen2Ledger = JSON.parse(read('docs/website-blanc-2-reopen-closed-tabs-claims.json'));
 const glance2Ledger = JSON.parse(read('docs/website-blanc-2-glance-claims.json'));
@@ -63,7 +64,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -202,6 +203,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Vertical tabs guide', vertical2Ledger, 'site/src/pages/features/vertical-tabs.astro'],
   ['Tab groups guide', groups2Ledger, 'site/src/pages/features/tab-groups.astro'],
   ['Reopen closed tabs guide', reopen2Ledger, 'site/src/pages/features/reopen-closed-tabs.astro'],
   ['Glance guide', glance2Ledger, 'site/src/pages/features/glance.astro'],
@@ -233,6 +235,30 @@ for (const [name, record, pageSource] of [
     assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => record.evidenceGroups[key]), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+  }
+});
+
+test('Vertical tabs controls, resize steps and preview limits match the published builds', () => {
+  const guide = normalize(read(vertical2Ledger.retiredFrom));
+  for (const {publicRelease: tag} of Object.values(vertical2Ledger.releases)) {
+    const island = file => execFileSync('git', ['show', tag + ':chromium/blanc/island/' + file], {cwd: root, encoding: 'utf8'});
+    for (const [file, label] of [['overlay.html', 'Turn vertical tabs on'], ['index.html', 'Turn vertical tabs off']]) {
+      assert.ok(island(file).includes(label) && guide.includes(label), tag + ' ' + label);
+    }
+    const shortcuts = island('shortcuts-table.js');
+    for (const [key, hint] of [['meta', '⌥ ⌘ V'], ['ctrl', 'Ctrl Alt V']]) {
+      assert.ok(shortcuts.split('\n').some(line => line.includes('"toggle-vertical-tabs"') &&
+        line.includes('"mods":["' + key + '","alt"],"key":"V"')) && guide.includes(hint), tag + ' ' + hint);
+    }
+    assert.match(island('host.js'), /Math.max\(200, Math.min\(360, Number\(localStorage.getItem\('blanc.prototype.railWidth'\)\) \|\| 248\)\)/);
+    const rail = island('vertical-tabs.js');
+    assert.ok(rail.includes("resizeHandle.addEventListener('dblclick'"));
+    assert.ok(rail.includes('event.shiftKey ? 24 : 8'));
+    const hover = island('rail-hover.js');
+    assert.ok(hover.includes('OPEN_DELAY_MS = 500'));
+    assert.ok(hover.includes("if (tab.private) return 'private'"));
+    assert.ok(hover.includes("if (tab.asleep) return 'quiet'"));
+    assert.ok(hover.includes('group?.collapsed'));
   }
 });
 
@@ -518,7 +544,7 @@ test('drag-to-reorder copy resolves to verified public v1.30.0 evidence', () => 
   }
   // The archived Support guide keeps the original claims. The standalone
   // guide now uses the desktop beta evidence for the same interactions.
-  const recorded = [...live(reorder.claims), ...live(ledger.claims), ...groups2Ledger.claims].map(claim => claim.exactWording);
+  const recorded = [...live(reorder.claims), ...live(ledger.claims), ...groups2Ledger.claims, ...vertical2Ledger.claims].map(claim => claim.exactWording);
   for (const file of new Set(reorder.claims.map(claim => claim.source))) {
     const prose = [...read(file).matchAll(/<(h[1-6]|p|figcaption)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(match => normalize(match[2]));
     for (const sentence of prose.flatMap(text => text.split(/(?<=[.!?])\s+/))) {

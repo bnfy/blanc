@@ -108,6 +108,10 @@ const CARDS = [
     shape: 'pill',
   },
   {
+    out: 'feature-vertical-tabs.png',
+    layout: 'guide', slug: 'vertical-tabs', art: '.vertical-art', size: 102, top: 144, width: 570, artTop: 75,
+  },
+  {
     out: 'feature-tab-groups.png',
     layout: 'guide', slug: 'tab-groups', art: '.groups-art', size: 116, top: 135, width: 570, artTop: 66,
   },
