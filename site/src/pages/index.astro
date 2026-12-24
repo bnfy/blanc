@@ -83,7 +83,9 @@ const home = SITE_ORIGIN + '/';
     <div id="start"></div>
     <div class="flight"><img class="rail" src="/blanc-2/Island.svg" alt="Blanc 2 Island. Search or type URL."></div>
     <img alt="" class="marker back" src="/blanc-2/Backstrokes.svg">
-    <img alt="" class="skate" src="/blanc-2/skater-1400.webp" srcset="/blanc-2/skater-680.webp 680w, /blanc-2/skater-1400.webp 1400w" sizes="(max-width: 760px) 96vw, 47vw" width="1400" height="1120" fetchpriority="high">
+    <div class="skate">
+      <img alt="" src="/blanc-2/skater-1400.webp" srcset="/blanc-2/skater-680.webp 680w, /blanc-2/skater-1400.webp 1400w" sizes="(max-width: 760px) 96vw, 47vw" width="1400" height="1120" fetchpriority="high">
+    </div>
     <img alt="" class="marker front" src="/blanc-2/Accents.svg">
   </figure>
 </div>
@@ -92,17 +94,19 @@ const home = SITE_ORIGIN + '/';
 
 <section class="island" id="island" aria-labelledby="island-name">
   <div class="stage">
-    <div class="slot"><button id="resting" class="hide" aria-label="Open the Island"></button></div>
-    <div class="panel" id="example" role="group" aria-label="Interactive preview of pinned tabs in the Island">
-      <div class="address"><output aria-live="polite" aria-label="Selected tab">blanc.day</output></div>
-      <div class="grid" role="group" aria-label="Example pinned tabs">
-        {pins.map(([domain, name], index) => (
-          <button type="button" class="pin" data-site={domain} aria-label={name} title={name} aria-pressed={index===0}>
-            <img alt="" src={`/blanc-2/${domain}.png`} loading="lazy" />
-          </button>
-        ))}
+    <div class="island-shell">
+      <div class="slot"><button id="resting" class="hide" aria-label="Open the Island"></button></div>
+      <div class="panel" id="example" role="group" aria-label="Interactive preview of pinned tabs in the Island">
+        <div class="address"><output aria-live="polite" aria-label="Selected tab">blanc.day</output></div>
+        <div class="grid" role="group" aria-label="Example pinned tabs">
+          {pins.map(([domain, name], index) => (
+            <button type="button" class="pin" data-site={domain} aria-label={name} title={name} aria-pressed={index===0}>
+              <img alt="" src={`/blanc-2/${domain}.png`} loading="lazy" />
+            </button>
+          ))}
+        </div>
+        <div class="recent" aria-hidden="true"><img src="/blanc-2/chevron-right.svg" alt="">Recently closed <span>3</span></div>
       </div>
-      <div class="recent" aria-hidden="true"><img src="/blanc-2/chevron-right.svg" alt="">Recently closed <span>3</span></div>
     </div>
   </div>
   <div class="controls">
@@ -129,7 +133,9 @@ const home = SITE_ORIGIN + '/';
         <span aria-hidden="true">Extensions</span>
       </button>
     </div>
-    <img class="wheel" alt="" src="/blanc-2/rider-1400.webp" srcset="/blanc-2/rider-680.webp 680w, /blanc-2/rider-1400.webp 1400w" sizes="(max-width: 760px) 96vw, 47vw" width="1400" height="1050" loading="lazy" decoding="async">
+    <div class="wheel">
+      <img alt="" src="/blanc-2/rider-1400.webp" srcset="/blanc-2/rider-680.webp 680w, /blanc-2/rider-1400.webp 1400w" sizes="(max-width: 760px) 96vw, 47vw" width="1400" height="1050" loading="lazy" decoding="async">
+    </div>
   </figure>
 </section>
 <div class="moviewrap">
@@ -175,7 +181,9 @@ const home = SITE_ORIGIN + '/';
     <div class="tile t0"><img alt="" src="/blanc-2/threads.net.png"></div>
     <div class="tile t2"><img alt="" src="/blanc-2/notion.so.png"></div>
     <div class="tile t1"><img alt="" src="/blanc-2/reddit.com.png"></div>
-    <img class="dance" alt="" src="/blanc-2/dancer-1400.webp" srcset="/blanc-2/dancer-680.webp 680w, /blanc-2/dancer-1400.webp 1400w" sizes="(max-width: 760px) 96vw, 47vw" width="1400" height="933" loading="lazy" decoding="async">
+    <div class="dance">
+      <img alt="" src="/blanc-2/dancer-1400.webp" srcset="/blanc-2/dancer-680.webp 680w, /blanc-2/dancer-1400.webp 1400w" sizes="(max-width: 760px) 96vw, 47vw" width="1400" height="933" loading="lazy" decoding="async">
+    </div>
   </figure>
   <div class="copy">
     <h2 id="beta-name">Try the<br>beta.</h2>
@@ -202,8 +210,8 @@ const home = SITE_ORIGIN + '/';
 <section class="post" id="blanc-mail" aria-labelledby="post-name">
   <div class="post-inner wrap">
     <img class="post-stamp bird" src="/mail/postage/swallow.webp" srcset="/mail/postage/swallow-small.webp 380w, /mail/postage/swallow.webp 800w" sizes="32vw" alt="" loading="lazy" width="800" height="1000">
-    <div class="post-stamp tower" aria-hidden="true">
-      <img class="print" src="/mail/postage/lighthouse.webp" srcset="/mail/postage/lighthouse-small.webp 380w, /mail/postage/lighthouse.webp 800w" sizes="32vw" alt="" loading="lazy" width="800" height="1000">
+    <div class="post-stamp air-mail" aria-hidden="true">
+      <img class="print" src="/mail/postage/airmail.webp" srcset="/mail/postage/airmail-small.webp 380w, /mail/postage/airmail.webp 800w" sizes="32vw" alt="" loading="lazy" width="800" height="1000">
       <img class="post-seal" src="/mail/postage/postmark-small.webp" alt="" loading="lazy" width="380" height="190">
     </div>
     <h2 id="post-name">
@@ -256,7 +264,7 @@ const home = SITE_ORIGIN + '/';
       </details>
       <details>
         <summary>Will my sites and streaming services work?</summary>
-        <p>Most sites that work in Chrome should work in Blanc 2. The desktop beta can’t play protected media on services like Netflix and Spotify. <a href="/download#betas">Check the latest beta limitations</a>.</p>
+        <p>Most sites that work in Chrome should work in Blanc 2. On Mac and Windows, <a href="/player">download Blanc Player</a> for protected video and music from services like Netflix and Spotify. It’s a separate app built with Electron. Sign in there once per service. The Linux beta doesn’t support protected playback yet.</p>
       </details>
       <details>
         <summary>Can I use my Blanc 1 passkeys in the beta?</summary>

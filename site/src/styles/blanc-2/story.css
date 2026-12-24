@@ -146,6 +146,7 @@ img {
 }
 .intro {
   position: relative;
+  overflow-x: clip;
   min-height: min(100svh, 1010px);
   display: flex;
   flex-direction: column;
@@ -270,10 +271,25 @@ h1 {
   pointer-events: none;
 }
 .skate {
+  position: absolute;
+  aspect-ratio: 5 / 4;
   left: 4.8128%;
   width: 90.46%;
   top: 2.76%;
   transform-origin: 52% 94%;
+}
+.skate img,
+.wheel img,
+.dance img {
+  width: 100%;
+}
+.skate canvas,
+.wheel canvas,
+.dance canvas {
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
 }
 #start,
 .flight {
@@ -293,15 +309,6 @@ h1 {
   width: 100%;
   height: 100%;
   position: static;
-}
-.flight.moving {
-  position: fixed;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  z-index: 3;
-  max-width: none;
-  will-change: transform, opacity;
 }
 @keyframes draw {
   0% {
@@ -390,23 +397,74 @@ h1 {
   color: var(--gold);
 }
 .stage {
+  --rail-width: 81cqw;
+  z-index: 3;
   width: min(100%, 940px);
   position: relative;
   container-type: inline-size;
 }
+/* A single surface expands from the exact bounds of the closed rail.
+   Keep the full-size panel in flow so the text below never shifts. */
+.island-shell {
+  position: relative;
+  --rail-height: calc(var(--rail-width) * 84 / 914);
+  --radius: 4.194cqw;
+  --gutter: calc((100cqw - var(--rail-width)) / 2);
+  --unfold: 480ms cubic-bezier(0.22, 0.7, 0.24, 1);
+}
+.island-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  background: #292723;
+  box-shadow:
+    0 18px 48px #0008,
+    0 3px 9px #0003,
+    inset 0 0 0 1px #48443c,
+    inset 0 2px 3px #fff1;
+}
+.collapsed .island-shell {
+  pointer-events: none;
+}
+.collapsed .island-shell::before {
+  width: var(--rail-width);
+  height: var(--rail-height);
+  border-radius: calc(var(--rail-height) / 2);
+  box-shadow: 0 7px 11px #27180642;
+}
 .slot {
   position: absolute;
-  left: 9.5%;
-  top: 0;
-  width: 81%;
-  aspect-ratio: 914/84;
+  inset: 0;
+  margin: auto;
+  width: var(--rail-width);
+  height: var(--rail-height);
+  opacity: 0;
+  pointer-events: none;
+}
+.slot .flight {
+  inset: 0;
+  width: 100%;
+  transform: none;
+  filter: none;
+}
+.collapsed .slot {
+  opacity: 1;
 }
 #resting {
+  position: relative;
   cursor: pointer;
   width: 100%;
   height: 100%;
   border-radius: 99px;
   display: block;
+  pointer-events: auto;
+}
+.still #resting {
+  background: url('/blanc-2/Rest.svg') center / contain no-repeat;
 }
 .hide {
   visibility: hidden;
@@ -419,22 +477,67 @@ h1 {
   font-weight: 500;
   color: #f8f3e8;
   color-scheme: dark;
-  background: #292723;
-  box-shadow:
-    0 18px 48px #0008,
-    0 3px 9px #0003,
-    inset 0 0 0 1px #48443c;
-  border-radius: 4.194cqw;
   padding: 1.774cqw 2.097cqw 1.452cqw;
   text-align: left;
+  clip-path: inset(0 round var(--radius));
 }
-.panel:before {
-  content: '';
+.collapsed .panel {
+  opacity: 0;
   pointer-events: none;
-  position: absolute;
-  inset: 0;
-  box-shadow: inset 0 2px 3px #fff1;
-  border-radius: inherit;
+  /* Start the address field where the bar was and reveal the rows
+     beneath it as the top and bottom edges move apart. */
+  transform: translateY(calc((100% - var(--rail-height)) / 2));
+  clip-path: inset(0 var(--gutter) calc(100% - var(--rail-height)) round calc(var(--rail-height) / 2));
+}
+.collapsed .address {
+  margin-inline: var(--gutter);
+}
+.collapsed :is(.grid, .recent) {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.travelling .controls {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .island.ready .controls {
+    transition: opacity 190ms ease-out, visibility 190ms;
+  }
+  .island.ready .island-shell::before {
+    transition:
+      width var(--unfold),
+      height var(--unfold),
+      border-radius var(--unfold),
+      box-shadow var(--unfold);
+  }
+  .island.ready .slot {
+    transition: opacity 150ms ease-in-out;
+  }
+  .island.ready .panel {
+    transition: clip-path var(--unfold), transform var(--unfold), opacity 195ms ease-out 60ms;
+  }
+  .island.ready .address {
+    transition: margin-inline var(--unfold);
+  }
+  .island.ready :is(.grid, .recent) {
+    transition: opacity 215ms ease-out 110ms, transform 340ms ease-out 100ms;
+  }
+  .island.ready .recent {
+    transition-delay: 200ms, 140ms;
+  }
+  .island.ready.collapsed .island-shell {
+    --unfold: 370ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .island.ready.collapsed .panel {
+    transition: clip-path var(--unfold), transform var(--unfold), opacity 160ms ease-in;
+  }
+  .island.ready.collapsed :is(.grid, .recent) {
+    transition: opacity 100ms ease-in, transform 160ms ease-in;
+  }
+  .island.ready.collapsed .slot {
+    transition: opacity 180ms ease-out 120ms;
+  }
 }
 .address {
   height: 5.806cqw;
@@ -509,28 +612,6 @@ h1 {
 .recent span {
   color: #c1b49c;
 }
-.island .panel {
-  transition:
-    clip-path 0.53s cubic-bezier(0.18, 0.67, 0.2, 1),
-    opacity 0.24s,
-    visibility 0.3s;
-  clip-path: inset(-40% -15% -55% round 4.2cqw);
-}
-.island.closed .panel,
-.island.waiting .panel {
-  clip-path: inset(0 9.5% 69% round 4.2cqw);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.island.closed .slot {
-  top: 50%;
-  transform: translateY(-50%);
-}
-.island:is(.closed, .waiting) .panel {
-  transition: none;
-}
-
 .pair {
   padding-block: clamp(85px, 9.6vw, 172px);
   gap: 0;
@@ -588,12 +669,15 @@ h1 {
   }
 }
 .bike .wheel {
+  position: absolute;
+  aspect-ratio: 4 / 3;
   left: 84.58%;
-  top: 82.01%;
-  width: 112.28%;
+  /* Align the front tire with the top of the 914 × 84 Island. */
+  top: 81.87%;
+  width: 99%;
   max-width: none;
-  transform-origin: 83.49% 94.75%;
-  transform: translate(-83.49%, -94.75%) rotate(-9.5deg);
+  transform-origin: 83.5% 94.76%;
+  transform: translate(-83.5%, -94.76%) rotate(-9.5deg);
 }
 .bike .under {
   width: 89.6%;
@@ -615,6 +699,9 @@ h1 {
   aspect-ratio: 1122/960;
 }
 .dance {
+  position: absolute;
+  aspect-ratio: 1400 / 933;
+  pointer-events: none;
   width: 65.85%;
   left: 48.31%;
   top: 57.71%;
@@ -633,9 +720,32 @@ h1 {
     inset 0 0 0 2px #454137;
   background: #36332e;
 }
+.tile img,
+.tile[data-face]::before,
+.tile[data-face]::after {
+  grid-area: 1 / 1;
+  transition: opacity 155ms ease, transform 190ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
 .tile img {
   position: relative;
   width: 29%;
+}
+.tile[data-face]::before,
+.tile[data-face]::after {
+  content: '';
+  width: 32%;
+  aspect-ratio: 1;
+  border-radius: 24%;
+  background: url('/blanc-2/pinned-sites.webp') var(--a) / 600% 600% no-repeat;
+}
+.tile[data-face]::after {
+  background-position: var(--b, 0 0);
+}
+.tile[data-face] img,
+.tile[data-face="b"]::before,
+.tile[data-face="a"]::after {
+  opacity: 0;
+  transform: translateY(12%) scale(0.68);
 }
 .t0 {
   left: 5.88%;
@@ -865,17 +975,15 @@ h1 {
     font-size: 15px;
     margin: 18px auto 11vw;
   }
-  .slot {
-    width: 100%;
-    left: 0;
-    top: 0;
-  }
   .stage {
+    --rail-width: 100cqw;
     max-width: 490px;
+  }
+  .island-shell {
+    --radius: 22px;
   }
   .panel {
     padding: 10px 10px 9px;
-    border-radius: 22px;
   }
   .address {
     height: 36px;

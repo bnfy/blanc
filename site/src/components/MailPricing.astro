@@ -9,7 +9,7 @@ const benefits = [
 ] as const;
 const rates = [
   { plan: 'annual', label: 'Subscribe yearly', artwork: 'swallow' },
-  { plan: 'monthly', label: 'Subscribe monthly', artwork: 'lighthouse' },
+  { plan: 'monthly', label: 'Subscribe monthly', artwork: 'airmail' },
 ] as const;
 const twelveMonths = 12 * productFor('monthly').amount;
 const savings = Math.floor((twelveMonths - productFor('annual').amount) * 100 / twelveMonths);

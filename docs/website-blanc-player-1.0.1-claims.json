@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "blanc.day/player, Blanc Player's download page, the page Blanc Beta's protected-video notice opens. It is built only once site/src/data/blanc-player.json names a published release of bnfy/blanc-player (or with BLANC_SITE_PLAYER_PREVIEW=1 for review), is noindex, left out of the sitemap, and linked from nowhere on the site.",
+  "scope": "blanc.day/player, Blanc Player's download page, the page Blanc Beta's protected-video notice opens. It is built only once site/src/data/blanc-player.json names a published release of bnfy/blanc-player (or with BLANC_SITE_PLAYER_PREVIEW=1 for review), is noindex, left out of the sitemap, and linked from the Blanc 2 streaming FAQ.",
   "approvedOn": "2026-12-22",
   "ownerDecisions": [
     "Blanc Player may be released on its own from Blanc's current public source, v1.56.0, before Blanc 2.0 (owner, December 13, 2026).",

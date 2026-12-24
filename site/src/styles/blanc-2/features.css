@@ -348,7 +348,7 @@
   --rise: 0%;
   --turn: -9deg;
 }
-.post .tower {
+.post .air-mail {
   right: -7%;
   --offset: -45%;
   --angle: 11deg;
@@ -375,8 +375,11 @@
   .mail-link {
     font-size: 15px;
   }
+  .post {
+    --bleed: 100px;
+  }
   .post-inner {
-    padding-block: clamp(110px, 23vw, 155px) 112px;
+    padding-block: clamp(110px, 25vw, 155px) 132px;
   }
   .post p {
     max-width: min(29ch, 75vw);
@@ -394,11 +397,11 @@
     --angle: -16deg;
     --rise: -14%;
   }
-  .post .tower {
-    right: max(-16%, -87px);
+  .post .air-mail {
+    right: max(-8%, -46px);
     top: auto;
     bottom: 0;
-    --offset: 14%;
+    --offset: 22%;
     --angle: 12deg;
   }
   .post-seal {
