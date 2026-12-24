@@ -1,18 +1,69 @@
-/* /bangs: a search, the app's popular bangs as icon cards, the full list and
-   How bangs work. The page is the website's Allo; every bang is the app's
-   chip (.bang-chip in site.css, and the list's codes below). Without
-   JavaScript everything shows; with it, main[data-view] is "cards" (the
-   list folded away) or "list" (a search, or Browse all). */
-
-/* ---------- hero and search ---------- */
-.bangs-hero > p { max-width: 50ch; margin: 22px auto 0; color: var(--site-text-dim); font-size: 17px; line-height: 1.65; text-wrap: balance; }
-.bangs-search {
-  display: flex; align-items: center; gap: 12px; max-width: 640px; height: 50px; margin: 34px auto 0;
-  padding: 0 16px; border: 1px solid var(--site-border); border-radius: 14px; background: var(--site-surface-raised);
+/* The hero is also used by the social card renderer. */
+.bangs-hero { padding-block: clamp(46px, 5.4vw, 90px) clamp(66px, 7vw, 110px); }
+.bangs-hero h1 { position: relative; width: max-content; font-size: min(9.6vw, 151px); margin: .25em 0 .3em -.04em; }
+.bangs-aside { position: absolute; top: .05em; right: .01em; width: 1.08em; color: var(--orange); transform: rotate(-11deg); }
+.bangs-page kbd.bang-chip { font-family: var(--font-app); font-weight: 590; }
+.bangs-art { position: relative; aspect-ratio: 1.42; container-type: inline-size; }
+.bangs-portrait {
+  position: absolute; top: 0; left: 3%; width: 90%; height: auto;
+  clip-path: polygon(0 0, 100% 0, 100% 96%, 0 100%);
+  border-radius: 0 0 20% 20%;
 }
-.bangs-search:focus-within { border-color: var(--site-text-dim); }
-.bangs-search input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 15px; }
-#bangs-count { flex: 0 0 auto; color: var(--site-text-dim); font-family: var(--font-brand-text); font-size: 12px; }
+.bangs-rays { position: absolute; width: 13%; top: 10%; right: -3%; fill: var(--orange); transform: rotate(-13deg); }
+.bangs-demo {
+  position: absolute; left: 1%; bottom: 0; width: 94%; padding: .58em; border-radius: 1.45em;
+  font: 520 4cqw/1.25 var(--font-app); color: #f5efe1; background: #262421;
+  box-shadow: inset 0 1px 2px #fff5, 0 .6em 1.4em -.45em #421e0659;
+  transform: rotate(-4deg);
+}
+.bangs-query, .bangs-hint { display: flex; align-items: center; border-radius: .88em; min-height: 2.36em; padding: 0 .75em; }
+.bangs-query { background: #171613; box-shadow: inset 0 0 0 1px #fff2; }
+.bangs-query span { border-right: .09em solid #ffbd56; padding-right: .08em; white-space: pre; }
+.bangs-hint { margin-top: .45em; gap: .65em; background: #403d38; font-size: .93em; }
+.bangs-hint img { width: 1.15em; height: 1.15em; object-fit: contain; }
+.bangs-hint img[src="/favicons/github.com.ico"] { filter: invert(1); }
+.bangs-hint b { border-radius: .38em; padding: .16em .44em; font-weight: 610; background: #ffffff16; }
+.bangs-demo svg, .bangs-search svg {
+  width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round; flex: none;
+}
+.bangs-hint svg { margin-left: auto; color: #dfd4bf; }
+.bangs-next {
+  position: absolute; right: .62em; top: 1.76em; transform: translateY(-50%);
+  width: max(44px, 2.3em); height: max(44px, 2.3em); padding: 0;
+  border-radius: 50%; border: 0; background: none; color: #ffbd56; font: inherit; cursor: pointer;
+}
+.bangs-next svg { display: block; margin: auto; }
+.bangs-next:hover { color: white; }
+.bangs-demo .bangs-next:focus-visible { outline-color: #ffbd56; outline-offset: -3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .bangs-query span { animation: bang-type .85s steps(8) both; }
+  .bangs-hint { animation: bang-show .24s ease-out .24s both; }
+  .bangs-rays { transform-origin: left center; animation: bang-pop .4s cubic-bezier(.21,1.8,.35,1) .57s both; }
+}
+@keyframes bang-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes bang-show { from { opacity: 0; transform: translateY(-.3em); } }
+@keyframes bang-pop { from { scale: .3; opacity: 0; } }
+
+/* Directory */
+.bangs-directory { background: var(--coal); color: var(--paper); }
+.bangs-inner { width: min(87%, 1380px); margin-inline: auto; padding-block: clamp(48px, 6vw, 96px); }
+.bangs-toolbar { display: flex; gap: 1.5em; align-items: center; justify-content: space-between; margin-bottom: 2em; }
+.bangs-toolbar h2 { font-size: min(4.85vw, 78px); }
+.bangs-search {
+  display: flex; align-items: center; gap: .75em; width: 50%; min-height: 3.35em; padding: 0 1.2em;
+  border: 1px solid #fff4; border-radius: 4em; background: #292825; color: #d1c7b9;
+}
+.bangs-search:focus-within { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.bangs-search input {
+  flex: 1; width: 100%; min-width: 0; min-height: 2.75em; border: 0; padding: 0; color-scheme: dark;
+  background: transparent; color: var(--paper); font: inherit; font-size: max(16px, 1em);
+}
+.bangs-search input:focus { outline: none; }
+.bangs-search input::placeholder { color: #d1c7b9; opacity: 1; }
+#bangs-count { flex: none; font-size: .85em; font-variant-numeric: tabular-nums; }
+.bangs-page:not([data-view]) :is(.bangs-search, .bangs-fold-actions, #bangs-back),
+.bangs-page[data-view="cards"] #bangs-list, .bangs-page[data-view="list"] :is(#bangs-cards, #bangs-fold) { display: none; }
 
 /* ---------- icons ---------- */
 /* A tile with the site's first letter on one of six warm tones; the icon
@@ -38,114 +89,97 @@
 .bangs-icon.t4 { background: #7a5a86; }
 .bangs-icon.t5 { background: #3f6f7a; }
 
-/* ---------- cards ---------- */
 .bangs-cards {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 920px; margin: 26px auto 0;
-  padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75em;
+  margin: 0; padding: 0; list-style: none;
 }
 .bangs-card {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 18px 10px 14px;
-  border-radius: 18px; background: var(--site-surface-raised); text-align: center;
-  box-shadow: 0 1px 0 rgba(14, 14, 14, 0.04), 0 12px 26px -20px rgba(21, 20, 17, 0.4);
+  display: grid; grid-template-columns: 2.3em 1fr; align-content: start; align-items: center;
+  column-gap: .75em; padding: 1.16em; border-radius: 1.1em; min-width: 0; background: var(--paper); color: var(--ink);
 }
-.bangs-card .bangs-icon { width: 40px; height: 40px; margin-bottom: 8px; border-radius: 11px; font-size: 19px; }
-.bangs-card-host { max-width: 100%; overflow: hidden; color: var(--site-text-dim); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.bangs-card-name { max-width: 100%; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
-.bangs-card-codes { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 8px; font-size: 13px; }
+.bangs-card .bangs-icon { grid-row: 1 / 3; width: 2.3em; height: 2.3em; font-size: inherit; }
+.bangs-card-host { grid-area: 2 / 2; color: var(--site-text-dim); font-size: .75em; }
+.bangs-card-name { grid-area: 1 / 2; font-weight: 720; font-size: 1.06em; line-height: 1.22; }
+.bangs-card-name, .bangs-card-host { min-width: 0; overflow-wrap: anywhere; }
+.bangs-card-codes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .32em; margin-top: .95em; }
+.bangs-card-codes .bang-chip { background: #231c1110; border: 0; padding: .21em .53em; font-size: .79em; }
+.bangs-fold, .bangs-more { text-align: center; margin-top: 2em; }
+.bangs-fold p { font-weight: 650; font-size: 1.35em; }
+.bangs-fold-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75em; margin-top: 1em; }
+.bangs-directory button {
+  padding: .65em 1.15em; min-height: 44px; font: inherit; font-weight: 660; cursor: pointer;
+  color: var(--ink); background: var(--gold); border-radius: 3em; border: 1px solid transparent;
+}
+.bangs-directory :is(#bangs-search-them, #bangs-back) { color: inherit; background: none; border-color: #fff5; }
+.bangs-directory button:hover, .bangs-directory #bangs-search-them:hover, .bangs-directory #bangs-back:hover { color: var(--ink); background: var(--paper); }
+.bangs-directory :focus-visible { outline-color: var(--gold); }
 
-/* ---------- the fold ---------- */
-.bangs-fold { max-width: 920px; margin: 0 auto; padding-top: 22px; text-align: center; }
-.bangs-fold p { margin: 0; font-size: 18px; }
-.bangs-fold-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
-.bangs-page:not([data-view]) .bangs-fold-actions { display: none; }
-.bangs-fold-actions button {
-  padding: 9px 18px; border: 1px solid var(--site-border); border-radius: 999px; background: var(--site-surface-raised);
-  color: var(--site-text); cursor: pointer; font: inherit; font-size: 14px;
-}
-.bangs-fold-actions button:first-child { border-color: var(--site-text); background: var(--site-text); color: var(--site-bg); }
-.bangs-fold-actions button:focus-visible { outline: 2px solid var(--site-text); outline-offset: 2px; }
-
-/* ---------- views ---------- */
-.bangs-page[data-view="cards"] #bangs-list { display: none; }
-.bangs-page[data-view="list"] :is(#bangs-cards, #bangs-fold) { display: none; }
-
-/* ---------- the list ---------- */
-.bangs-list { max-width: 920px; margin: 22px auto 0; scroll-margin-top: calc(var(--site-header-h) + 24px); }
-.bangs-list-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
-#bangs-dir-title { margin: 0; font-size: 22px; scroll-margin-top: calc(var(--site-header-h) + 24px); }
-#bangs-dir-title:focus { outline: none; }
-#bangs-dir-title:focus-visible { outline: 2px solid var(--site-text); outline-offset: 4px; }
-#bangs-back {
-  padding: 6px 14px; border: 1px solid var(--site-border); border-radius: 999px; background: var(--site-surface-raised);
-  color: var(--site-text); cursor: pointer; font: inherit; font-size: 13px;
-}
-#bangs-back:focus-visible { outline: 2px solid var(--site-text); outline-offset: 2px; }
-.bangs-page:not([data-view]) #bangs-back { display: none; }
-.bangs-rows {
-  margin: 0; padding: 0; list-style: none; overflow: hidden;
-  border: 1px solid var(--site-border); border-radius: 16px; background: var(--site-surface-raised);
-}
+/* Keep the full directory readable with scripts disabled. */
+.bangs-list { margin-top: 2em; }
+.bangs-list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75em; margin-bottom: 1em; }
+#bangs-dir-title { font-size: 1.4em; scroll-margin-top: 5em; }
+#bangs-back { font-size: .84em; }
+.bangs-rows { margin: 0; padding: 0; list-style: none; font-size: .94em; }
 .bangs-rows li {
-  display: grid; grid-template-columns: 22px 9.5em minmax(0, 1fr) 13em 13em; gap: 4px 14px; align-items: baseline;
-  padding: 10px 18px; border-top: 1px solid var(--site-border); content-visibility: auto; contain-intrinsic-size: auto 42px;
+  display: grid; grid-template-columns: 1.6em 8em minmax(0, 1fr) 13em 13em; gap: .32em .85em; align-items: center;
+  padding: .9em 0; border-bottom: 1px solid #fff3;
 }
-.bangs-rows li:first-child { border-top: 0; }
+/* Only the unpaginated fallback needs estimated heights. Keep the Show more
+   button stationary when a browser scrolls from the search field to it. */
+.bangs-page:not([data-view]) .bangs-rows li { content-visibility: auto; contain-intrinsic-size: auto 62px; }
 .bangs-rows li[hidden] { display: none; }
-.bangs-rows .bangs-icon { align-self: start; width: 22px; height: 22px; border-radius: 6px; font-size: 12px; }
-/* Each code is the chip, as in the app's bang picker rows. The row's own
-   code is what a visitor came for: a long one wraps rather than truncates. */
+.bangs-rows .bangs-icon { width: 1.6em; height: 1.6em; font-size: inherit; border-radius: 5px; background-color: var(--paper); color: var(--ink); }
+.bangs-rows .bangs-icon img { background: var(--paper); padding: 2px; }
 .bangs-rows :is(b, kbd) {
-  border-radius: 6px; background: color-mix(in srgb, var(--site-text) 7%, transparent); color: var(--site-text);
-  font-family: var(--font-app); font-variation-settings: "wdth" 98; font-weight: 550; letter-spacing: 0.01em;
+  border-radius: .4em; background: #ffffff17; color: var(--paper); border: 0; font: 580 .94em/1.3 var(--font-app);
+  font-variation-settings: "wdth" 98; letter-spacing: .01em; padding: .22em .46em; white-space: normal;
 }
-.bangs-rows b { justify-self: start; min-width: 0; padding: 1px 7px; font-size: 12.5px; line-height: 20px; overflow-wrap: anywhere; }
-.bangs-rows kbd { padding: 1px 6px; font-size: 11px; }
-.bangs-rows span:not(.bangs-icon) { min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
-.bangs-rows small, .bangs-rows em { min-width: 0; overflow: hidden; color: var(--site-text-dim); font-family: var(--font-brand-text); font-size: 11.5px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.bangs-rows b { justify-self: start; color: var(--gold); }
+.bangs-rows li > * { min-width: 0; overflow-wrap: anywhere; }
+.bangs-rows :is(small, em, i), .bangs-showing, .bangs-facts { color: #d1c7b9; font-size: .85em; font-style: normal; }
+.bangs-rows small { line-height: 1.9; }
 .bangs-rows em { text-align: right; }
-.bangs-rows i {
-  grid-column: 3 / -1; justify-self: start; padding: 1px 8px; border: 1px solid var(--site-border); border-radius: 999px;
-  color: var(--site-text-dim); font-family: var(--font-brand-text); font-size: 11px; font-style: normal;
-}
-.bangs-more { margin-top: 18px; text-align: center; }
-.bangs-more button {
-  padding: 9px 18px; border: 0; border-radius: 999px; background: var(--site-accent); color: var(--site-bg); cursor: pointer;
-  font: inherit; font-size: 14px; font-weight: 500;
-}
-.bangs-showing { margin: 10px 0 0; color: var(--site-text-dim); font-size: 13px; overflow-wrap: anywhere; }
+.bangs-rows i { grid-column: 3 / -1; color: var(--gold); }
+.bangs-more .bangs-showing { margin-top: 1em; overflow-wrap: anywhere; }
+.bangs-facts { margin-top: 1.85em; text-align: center; }
+.bangs-facts a:hover { color: var(--gold); }
+.bangs-how code { overflow-wrap: anywhere; font-size: .88em; }
+.bangs-how .guide-split > div { min-width: 0; }
 
-/* ---------- count and credit ---------- */
-.bangs-facts { max-width: 62ch; margin: 34px auto 0; text-align: center; }
-.bangs-dir-sub { margin: 0; color: var(--site-text-dim); font-size: 15px; line-height: 1.6; }
-.bangs-credit { margin: 8px 0 0; color: var(--site-text-dim); font-size: 13px; line-height: 1.6; }
-
-/* ---------- How bangs work ---------- */
-.bangs-how { max-width: 920px; margin: 104px auto 0; padding-top: 30px; border-top: 1px solid var(--site-border); }
-.bangs-how h2 { margin: 0; font-size: clamp(29px, 3.7vw, 42px); line-height: 1.06; }
-.bangs-how ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 40px; margin: 26px 0 0; padding: 0; list-style: none; }
-.bangs-how li { color: var(--site-text-dim); font-size: 15px; line-height: 1.65; }
-.bangs-how li strong { display: block; margin-bottom: 4px; color: var(--site-text); font-size: 16px; font-weight: 500; }
-.bangs-how-note { max-width: 70ch; margin: 26px 0 0; color: var(--site-text-dim); font-size: 13px; line-height: 1.6; }
-
-/* ---------- narrow screens ---------- */
-/* iOS zooms into any field under 16px when it is tapped. */
-@media (max-width: 760px), (pointer: coarse) {
-  .bangs-search input { font-size: 16px; }
-}
-/* Below 900px the two 13em columns would squeeze the site name into a
-   ribbon, so a row's other codes and host move under its name. */
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .bangs-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .bangs-rows li { grid-template-columns: 22px 7.5em minmax(0, 1fr); }
-  .bangs-rows small, .bangs-rows em { grid-column: 3; }
-  .bangs-rows em { text-align: left; }
+  .bangs-inner { width: 90%; }
+  .bangs-rows li { grid-template-columns: 1.6em 7.5em minmax(0, 1fr) 11em 11em; }
 }
-@media (max-width: 760px) {
-  .bangs-how ul { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 940px) {
+  .bangs-rows li { grid-template-columns: 1.6em 6.5em minmax(0, 1fr); }
+  .bangs-rows small, .bangs-rows em { grid-column: 3; text-align: left; }
+  .bangs-rows small:empty { display: none; }
+  .bangs-hero .guide-actions { gap: .82em; font-size: .9em; }
 }
-@media (max-width: 560px) {
-  .bangs-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 800px) {
+  .bangs-toolbar { align-items: stretch; flex-direction: column; gap: 1.3em; margin-bottom: 1.4em; }
+  .bangs-search { width: 100%; }
+  .bangs-hero { gap: 2.1em; }
+  .bangs-hero h1 { font-size: min(22vw, 110px); line-height: .86; }
+  .bangs-hero br { display: initial; }
+  .bangs-toolbar h2 { font-size: min(10vw, 55px); }
+  .bangs-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bangs-art { width: 96%; justify-self: center; }
 }
-@media (max-width: 420px) {
-  .bangs-rows li { padding: 10px 12px; }
+@media (max-width: 550px) {
+  .bangs-search { padding: 0 .77em; gap: .45em; }
+  #bangs-count { font-size: .7em; }
+  .bangs-hero .guide-button { padding-inline: 1em; gap: .55em; }
+  .bangs-cards { gap: .55em; }
+  .bangs-card { display: flex; flex-direction: column; text-align: center; padding: 1em .42em; }
+  .bangs-card-name { margin-top: .6em; font-size: .95em; order: 1; }
+  .bangs-card-host { font-size: .71em; order: 2; }
+  .bangs-card-codes { justify-content: center; order: 3; margin-top: .65em; }
+  .bangs-card-codes .bang-chip { font-size: .76em; }
+  .bangs-rows li { grid-template-columns: 1.6em minmax(0, 1fr); gap: .38em .7em; }
+  .bangs-rows :is(span:not(.bangs-icon), small, em, i) { grid-column: 2; }
+}
+@media (max-width: 365px) {
+  .bangs-search svg { display: none; }
 }

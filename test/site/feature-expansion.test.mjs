@@ -21,7 +21,7 @@ test('legacy breadcrumbs and the Blanc 1 Profiles capture remain usable', async 
   const context = await contextFor({viewport: {width: 1440, height: 900}});
   const page = await context.newPage();
   try {
-    await page.goto(baseURL + '/bangs');
+    await page.goto(baseURL + '/ublock-origin-after-chrome');
     const crumbs = await page.locator('.breadcrumb').innerText();
     assert.equal(crumbs, crumbs.toLowerCase());
     await page.goto(baseURL + '/support#profiles');
@@ -97,14 +97,15 @@ test('Profiles and Spaces have distinct metadata, keyboard access and the origin
   } finally { await context.close(); }
 });
 
-test('feature hub reaches all fifteen guides and media kit downloads serve their PNGs and SVGs', async () => {
+test('feature hub reaches all sixteen guides and media kit downloads serve their PNGs and SVGs', async () => {
   const context = await contextFor();
   const page = await context.newPage();
   try {
     await page.goto(`${baseURL}/features`);
     const hrefs = new Set(await page.locator('.guide-groups a:visible').evaluateAll(links => links.map(link => link.getAttribute('href'))));
     for (const route of ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'spaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security']) assert.ok(hrefs.has(`/features/${route}`), route);
-    assert.equal(hrefs.size, 15);
+    assert.ok(hrefs.has('/bangs'), 'Bangs is linked from the current feature guides');
+    assert.equal(hrefs.size, 16);
     assert.equal(await page.locator('a[href="/features/1password"]').count(), 0);
     await page.locator('#blanc-1 > summary').click();
     assert.equal(await page.locator('#small-details-title').innerText(), 'Smaller details that matter.');

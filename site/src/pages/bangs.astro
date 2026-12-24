@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import '../styles/blanc-2/guide.css';
 import data from '../data/bangs.json';
 import { directoryRows, featuredCards, iconTile, iconUrl } from '../scripts/bangs-directory.mjs';
 import '../styles/bangs.css';
@@ -16,93 +19,151 @@ const rows = directoryRows(data);
 const cards = featuredCards(data);
 const countText = data.count.toLocaleString('en-US');
 const moreText = (data.count - cards.length).toLocaleString('en-US');
-const versionText = data.release ? `Blanc ${data.release.replace(/^v/, '')}` : 'this build of Blanc';
 const SHOWN_ALIASES = 3;
 const shownAliases = (aliases) => aliases.slice(0, SHOWN_ALIASES).map((alias) => `!${alias}`);
 const moreAliases = (aliases) => (aliases.length > SHOWN_ALIASES ? `+${aliases.length - SHOWN_ALIASES}` : '');
 ---
 <BaseLayout
-  title={"Bangs: Search Any Site From the Address Bar | Blanc Browser"}
-  description={"Type !yt lofi in Blanc to search YouTube directly, with any search engine. Find the code for any site in Blanc's built-in list."}
+  title={"Bangs — Search sites from the Island | Blanc 2"}
+  description={"Find a bang by site or code. Type !yt lofi in the Island to search YouTube, browse popular shortcuts or add a custom bang in Blanc 2 for desktop."}
   path="/bangs"
   page="bangs"
-  current="features"
-  ogDescription={"Type a site's code before your search and Blanc opens its results directly, with any search engine."}
-  ogImage="/feature-bangs.png"
-  ogImageAlt={"Blanc's Island with !yt lofi typed and the hint row reading Search YouTube for lofi."}
+  newsletterPrompt={false}
+  social="rich"
+  ogDescription={"Search YouTube, Wikipedia and thousands of other sites from the Island in Blanc 2."}
+  ogImage="/feature-bangs.png?blanc-2"
+  ogImageAlt={"Blanc 2 Bangs. A woman with a megaphone above a YouTube search in the Island."}
 >
   <script type="application/ld+json" is:inline slot="head">
-{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://blanc.day/features"},{"@type":"ListItem","position":3,"name":"Bangs","item":"https://blanc.day/bangs"}]}
-</script>
+    {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://blanc.day/features"},{"@type":"ListItem","position":3,"name":"Bangs","item":"https://blanc.day/bangs"}]}
+  </script>
+  <Blanc2Header slot="header" page="bangs" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="blanc-guide bangs-page">
+    <section class="guide-intro bangs-hero" aria-labelledby="bangs-title">
+      <div>
+        <a class="guide-back" href="/features#guides">← All guides</a>
+        <h1 id="bangs-title">She <br />Bangs<span>!</span> <span class="sr-only">(IYKYK)</span><svg class="bangs-aside" viewBox="0 0 190 78" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M21 4C7 12 -3 40 9 61M170 4C185 9 188 35 169 55"/>
+            <path d="M24 17L45 14M35 17L27 48M17 51L39 47M50 15L56 31L77 11M56 31L51 51"/>
+            <path d="M85 13L74 48M102 12L79 31L97 48M110 12L116 29L135 10M116 29L111 49M146 12L136 46M165 12L140 29L157 47"/>
+          </g>
+          <path fill="currentColor" d="M23 68Q65 52 162 56Q166 59 154 60Q93 60 30 73Q17 74 23 68M54 74Q76 66 131 65Q133 67 126 68L58 78Q52 79 54 74"/>
+        </svg></h1>
+        <p>Put a site’s code before your search in the Island. Type <kbd class="bang-chip">!yt lofi</kbd> and press Enter to go straight to YouTube results for “lofi”.</p>
+        <div class="guide-actions">
+          <a class="guide-button" href="#directory">Find a bang <span aria-hidden="true">↓</span></a>
+          <a href="#how">How it works</a>
+        </div>
+      </div>
+      <div class="bangs-art">
+        <img class="bangs-portrait" src="/blanc-2/bangs-megaphone.webp" width="1536" height="1024" alt="" fetchpriority="high" />
+        <svg class="bangs-rays" viewBox="0 0 100 132" aria-hidden="true">
+          <path d="M4 49Q60 -16 68 5Q75 18 9 54Q0 58 4 49M16 76Q94 39 98 59Q102 74 19 82Q9 83 16 76M20 104Q96 100 88 124Q79 137 21 111Q12 107 20 104"/>
+        </svg>
+        <div class="bangs-demo" role="group" aria-label="Island preview">
+          <div class="bangs-example" aria-live="polite" aria-atomic="true">
+            <span class="bangs-query"><span>!yt lofi</span></span>
+            <span class="bangs-hint">
+              <img src="/favicons/youtube.com.ico" width="24" height="24" alt="" />
+              <b>!yt</b><span>Search YouTube for “lofi”</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5v10H3m6-6-6 6 6 6"/></svg>
+            </span>
+          </div>
+          <button type="button" class="bangs-next" hidden aria-label="Show another bang example" title="Show another example">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3v6h-6M20.5 9a9 9 0 1 0 0 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
 
-<main id="main-content" class="feature-page feature-detail-page bangs-page">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/features">features</a><span aria-hidden="true">/</span><span aria-current="page">bangs</span></nav>
+    <section class="bangs-directory" id="directory" aria-labelledby="directory-title">
+      <div class="bangs-inner">
+        <div class="bangs-toolbar">
+          <h2 id="directory-title">Find a bang<span>.</span></h2>
+          <div class="bangs-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg>
+            <input id="bangs-search" type="search" aria-label="Search bangs" placeholder="Search by site or code" autocomplete="off" spellcheck="false" />
+            <span id="bangs-count" aria-live="polite">{`${countText} bangs`}</span>
+          </div>
+        </div>
+        <ul class="bangs-cards" id="bangs-cards" aria-label="Popular bangs">
+          {cards.map((card) => {
+            const tile = iconTile(card.host, card.name);
+            return (
+              <li class="bangs-card" data-code={card.code}><span class={`bangs-icon t${tile.tone}`} aria-hidden="true">{tile.letter}<img data-src={iconUrl(card.host)} alt="" width="32" height="32" loading="lazy" decoding="async" /></span><span class="bangs-card-host">{card.host.replace(/^www\./, '')}</span><span class="bangs-card-name">{card.name}</span><span class="bangs-card-codes">{card.codes.map((code) => <kbd class="bang-chip">{`!${code}`}</kbd>)}</span></li>
+            );
+          })}
+        </ul>
 
-  <section class="feature-hero feature-hero--detail feature-hero--text bangs-hero" aria-labelledby="bangs-title">
-    <h1 id="bangs-title">Search the site. Skip the engine.</h1>
-    <p>Type a site’s code before your search, like <kbd class="bang-chip">!yt lofi</kbd>, to go straight to its results. Works with any search engine.</p>
-  </section>
+        <div class="bangs-fold" id="bangs-fold">
+          <p>{`And ${moreText} more.`}</p>
+          <div class="bangs-fold-actions">
+            <button type="button" id="bangs-search-them">Find a code</button>
+            <button type="button" id="bangs-browse">Browse all</button>
+          </div>
+        </div>
 
-  <div class="bangs-search">
-    <label for="bangs-search" class="sr-only">Search bangs</label>
-    <input id="bangs-search" type="search" placeholder="Search bangs: youtube, yt, wikipedia…" autocomplete="off" spellcheck="false" />
-    <span id="bangs-count" aria-live="polite">{`${countText} bangs`}</span>
-  </div>
+        <section class="bangs-list" id="bangs-list" aria-labelledby="bangs-dir-title">
+          <div class="bangs-list-head">
+            <h2 id="bangs-dir-title" tabindex="-1">Every bang in Blanc</h2>
+            <button type="button" id="bangs-back">Back to popular bangs</button>
+          </div>
+          <ol class="bangs-rows" id="bangs-rows">
+            {rows.map((row) => {
+              const tile = iconTile(row.host, row.name);
+              return (
+                <li data-code={row.code}><span class={`bangs-icon t${tile.tone}`}>{tile.letter}</span><b>{`!${row.code}`}</b><span>{row.name}</span><small>{shownAliases(row.aliases).map((code) => <><kbd>{code}</kbd> </>)}{moreAliases(row.aliases)}</small><em>{row.host}</em>{row.via && <i data-via>{`via ${row.via}`}</i>}</li>
+              );
+            })}
+          </ol>
+          <div class="bangs-more">
+            <button type="button" id="bangs-more" hidden>Show more</button>
+            <p id="bangs-showing" class="bangs-showing" aria-live="polite">{`Showing all ${countText}`}</p>
+          </div>
+        </section>
 
-  <ul class="bangs-cards" id="bangs-cards" aria-label="Popular bangs">
-    {cards.map((card) => {
-      const tile = iconTile(card.host, card.name);
-      return (
-        <li class="bangs-card" data-code={card.code}><span class={`bangs-icon t${tile.tone}`} aria-hidden="true">{tile.letter}<img data-src={iconUrl(card.host)} alt="" width="32" height="32" loading="lazy" decoding="async" /></span><span class="bangs-card-host">{card.host.replace(/^www\./, '')}</span><span class="bangs-card-name">{card.name}</span><span class="bangs-card-codes">{card.codes.map((code) => <kbd class="bang-chip">{`!${code}`}</kbd>)}</span></li>
-      );
-    })}
-  </ul>
+        <div class="bangs-facts">
+          <p class="bangs-dir-sub">{`${countText} built-in bangs in Blanc 2 for desktop.`}</p>
+          <p class="bangs-credit">From <a href="https://github.com/kagisearch/bangs" rel="noopener">Kagi’s open-source collection</a> (<a href="/licenses/kagi-bangs-MIT.txt">MIT license</a>).</p>
+        </div>
+      </div>
+    </section>
 
-  <div class="bangs-fold" id="bangs-fold">
-    <p>{`And ${moreText} more.`}</p>
-    <div class="bangs-fold-actions">
-      <button type="button" id="bangs-search-them">Search them</button>
-      <button type="button" id="bangs-browse">Browse all</button>
-    </div>
-  </div>
-
-  <section class="bangs-list" id="bangs-list" aria-labelledby="bangs-dir-title">
-    <div class="bangs-list-head">
-      <h2 id="bangs-dir-title" tabindex="-1">Every bang in Blanc</h2>
-      <button type="button" id="bangs-back">Back to popular bangs</button>
-    </div>
-    <ol class="bangs-rows" id="bangs-rows">
-      {rows.map((row) => {
-        const tile = iconTile(row.host, row.name);
-        return (
-          <li data-code={row.code}><span class={`bangs-icon t${tile.tone}`}>{tile.letter}</span><b>{`!${row.code}`}</b><span>{row.name}</span><small>{shownAliases(row.aliases).map((code) => <><kbd>{code}</kbd> </>)}{moreAliases(row.aliases)}</small><em>{row.host}</em>{row.via && <i data-via>{`via ${row.via}`}</i>}</li>
-        );
-      })}
-    </ol>
-    <div class="bangs-more">
-      <button type="button" id="bangs-more" hidden>Show more</button>
-      <p id="bangs-showing" class="bangs-showing" aria-live="polite">{`Showing all ${countText}`}</p>
-    </div>
-  </section>
-
-  <div class="bangs-facts">
-    <p class="bangs-dir-sub">{`${countText} bangs, exactly the list in ${versionText}. Search by site or by code.`}</p>
-    <p class="bangs-credit">The bang list comes from <a href="https://github.com/kagisearch/bangs" rel="noopener">Kagi’s open-source bang collection</a> (<a href="/licenses/kagi-bangs-MIT.txt">MIT</a>), checked and bundled with each Blanc release.</p>
-  </div>
-
-  <section class="bangs-how" aria-labelledby="bangs-how-title">
-    <h2 id="bangs-how-title">How bangs work</h2>
-    <ul>
-      <li><strong>First or last.</strong> <kbd class="bang-chip">!yt lofi</kbd> and <kbd class="bang-chip">lofi !yt</kbd> do the same thing, and a code on its own, like <kbd class="bang-chip">!yt</kbd>, opens the site’s home page.</li>
-      <li><strong>Don’t know the code? Type <kbd class="bang-chip">!</kbd>.</strong> The Island lists the bangs you used recently and a set of popular ones.</li>
-      <li><strong>Your words skip your search engine.</strong> A bang opens the address it names, and Blanc sends your words only there, never to your own search engine first. A few bangs send your words through Google or DuckDuckGo to search one site; the list marks them.</li>
-      <li><strong>Add your own.</strong> Settings, General, Your bangs: pick a code, a name, and the site’s search address with <kbd class="bang-chip">%s</kbd> where your words go. With Sync on, your bangs follow you to your other computers.</li>
-    </ul>
-    <p class="bangs-how-note">The list ships inside Blanc and changes only with a Blanc update. Blanc doesn’t ask your search engine for suggestions while a bang is in the box. A bang typed at the end is different: the words before it may already have gone to your search engine as suggestions, unless suggestions are off in Settings.</p>
-  </section>
-
-  <section class="feature-close" aria-labelledby="bangs-close-title"><h2 id="bangs-close-title">Try bangs in Blanc.</h2><a class="cta" href="/download" data-track="feature_cta_click" data-feature="bangs" data-cta-position="feature-close">Download Blanc</a></section>
-</main>
-
-<script src="../scripts/bangs-page.js"></script>
+    <section class="bangs-how guide-steps" id="how" aria-labelledby="bangs-how-title">
+      <div class="guide-split">
+        <div>
+          <h2 id="bangs-how-title">How bangs work<span>.</span></h2>
+          <p>Open the <a href="/features/island">Island</a> with <kbd>⌘ L</kbd> on Mac or <kbd>Ctrl L</kbd> on Windows and Linux. Type <kbd class="bang-chip">!</kbd> to see popular bangs and any you’ve used recently.</p>
+        </div>
+        <div class="guide-answers">
+          <details open>
+            <summary>Where does the code go?</summary>
+            <p>Put it first or last, with a space between the code and your words. Both <kbd class="bang-chip">!yt lofi</kbd> and <kbd class="bang-chip">lofi !yt</kbd> search YouTube. Type <kbd class="bang-chip">!yt</kbd> alone and press Enter to open YouTube’s home page.</p>
+          </details>
+          <details>
+            <summary>How do I add my own bang?</summary>
+            <p>Open <b>Settings → Search engine → Your bangs</b>. Enter a code, a name and the site’s search address. Replace the search term in the address with <kbd>%s</kbd>, then choose <b>Add</b>.</p>
+            <p>For example, use <kbd>clips</kbd> with <code>https://www.youtube.com/results?search_query=%s</code>. Now <kbd class="bang-chip">!clips lofi</kbd> searches YouTube. A custom code takes priority over the same built-in code.</p>
+          </details>
+          <details>
+            <summary>Who sees my search?</summary>
+            <p>Type the code first to keep your words out of search suggestions. A bang typed at the end is different. Your search provider may already have received the words you typed before it.</p>
+            <p>The destination receives your search. Some bangs search a single site through Google or DuckDuckGo. The directory marks those with “via”.</p>
+          </details>
+          <details>
+            <summary>Can I turn bangs off?</summary>
+            <p>Turn off <b>Bangs</b> in <b>Settings → Search engine</b>. The switch and your custom bangs can sync across computers linked with <a href="/features/sync">Blanc Sync</a>. In the current beta, turning on Sync can reset these settings.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="guide-end" aria-labelledby="bangs-close-title">
+      <h2 id="bangs-close-title">Try it in Blanc 2<span>.</span></h2>
+      <a class="guide-button" href="/download#betas" data-track="feature_cta_click" data-feature="bangs" data-cta-position="feature-close">Download the beta <span aria-hidden="true">↓</span></a>
+      <p>Explore <a href="/features/command-palette">keyboard shortcuts and commands</a>.</p>
+    </section>
+  </main>
+  <script src="../scripts/bangs-page.js"></script>
 </BaseLayout>
