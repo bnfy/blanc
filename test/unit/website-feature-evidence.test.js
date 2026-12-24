@@ -648,10 +648,45 @@ test('the policy distinguishes the published desktop builds, the collector and w
       for (const file of group.files) assert.ok(read(file).length, file);
     }
   }
-  for (const { exactWording, evidenceGroups } of policyLedger.claims) {
-    assert.ok(policy.includes(exactWording), exactWording);
-    assert.ok(evidenceGroups.length && evidenceGroups.every(key =>
-      policyLedger.evidenceGroups[key] || trust2Ledger.evidenceGroups[key]), exactWording);
+  assert.equal(policyLedger.termsSource, 'site/src/pages/terms.astro');
+  const terms = normalize(read(policyLedger.termsSource));
+  for (const [document, claims] of [[policy, policyLedger.claims], [terms, policyLedger.termsClaims]]) {
+    assert.ok(claims.length);
+    for (const { exactWording, evidenceGroups } of claims) {
+      assert.ok(document.includes(exactWording), exactWording);
+      assert.ok(evidenceGroups.length && evidenceGroups.every(key =>
+        policyLedger.evidenceGroups[key] || trust2Ledger.evidenceGroups[key]), exactWording);
+    }
+  }
+});
+
+test('browser legal pages cover the mobile releases and distinguish provider suggestions', () => {
+  const { ios, android } = policyLedger.evidenceGroups;
+  const policy = read(policyLedger.source);
+  const terms = read(policyLedger.termsSource);
+  const build = JSON.parse(read('chromium/android/release/ledger.json')).builds
+    .filter(b => b.published?.some(p => p.track === 'production' && p.status === 'completed')).at(-1);
+  assert.equal(build.tag, android.release, 'recheck the Android disclosures when production changes');
+  assert.equal(build.versionName, android.version);
+  assert.equal(execFileSync('git', ['rev-parse', android.release + '^{commit}'], { cwd: root, encoding: 'utf8' }).trim(), build.commit);
+  const project = execFileSync('git', ['show', ios.release + ':ios/Blanc/Blanc.xcodeproj/project.pbxproj'], { cwd: root, encoding: 'utf8' });
+  assert.ok(project.includes('MARKETING_VERSION = ' + ios.version + ';'));
+  for (const [key, app] of Object.entries({ ios, android })) {
+    assert.ok(policy.includes(app.store));
+    for (const claims of [policyLedger.claims, policyLedger.termsClaims]) {
+      assert.ok(claims.some(c => c.evidenceGroups.includes(key) && c.verdict === 'qualified'));
+    }
+  }
+  assert.doesNotMatch(terms + policy, /mobile version is in development|Blanc for Android is in a beta|offers no search suggestions/i);
+  const mobile = id => policy.split('<h2 id="' + id + '">')[1].split('<h2')[0];
+  const apple = mobile('blanc-for-iphone');
+  const google = mobile('blanc-for-android');
+  assert.match(apple, /send eligible text to your selected search provider as you type/);
+  assert.match(google, /doesn’t request search suggestions as you type/);
+  for (const copy of [apple, google]) {
+    assert.match(copy, /Settings → Privacy/);
+    assert.match(copy, /background-only launches/);
+    assert.match(copy, /keyed hash.*out of Google Analytics/);
   }
 });
 

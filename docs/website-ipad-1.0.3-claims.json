@@ -141,14 +141,15 @@
    "replaces": "ipad103-012"
   },
   {
-   "id": "ipad103-013",
+   "id": "ipad103-013r",
    "source": "site/src/pages/privacy.astro",
-   "exactWording": "With Measure usage on, each time you open Blanc it sends one anonymous count: a random ID for this install, the app version, the iOS or iPadOS version and whether it is an iPhone or an iPad, and never what you browse.",
+   "exactWording": "With this setting saved on, Blanc can send one launch report per app session. It includes random installation and session IDs, the app version, the major OS version, processor architecture and whether you use an iPhone or iPad. It excludes browsing activity and background-only launches.",
    "subject": "Blanc",
    "evidenceGroups": [
     "launchPing"
    ],
-   "verdict": "verified"
+   "verdict": "verified",
+   "replaces": "ipad103-013"
   }
  ],
  "supersededClaims": [
@@ -349,6 +350,17 @@
    "verdict": "verified",
    "replaces": "iphone10-005",
    "reason": "Retired 2026-12-11: the owner turned off the public TestFlight link for Blanc for iPhone and iPad (retired for now), so the privacy policy names only the App Store (ipad103-012r)."
+  },
+  {
+   "id": "ipad103-013",
+   "source": "site/src/pages/privacy.astro",
+   "exactWording": "With Measure usage on, each time you open Blanc it sends one anonymous count: a random ID for this install, the app version, the iOS or iPadOS version and whether it is an iPhone or an iPad, and never what you browse.",
+   "subject": "Blanc",
+   "evidenceGroups": [
+    "launchPing"
+   ],
+   "verdict": "verified",
+   "reason": "The legal pages now enumerate the complete launch payload and exclude background-only launches. Both conditions were present in LaunchPing.swift at 1.0.3."
   }
  ]
 }
