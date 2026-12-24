@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import { directoryRows, filterBangs } from '../../site/src/scripts/bangs-directory.mjs';
 
 // /bangs: the headline, a search, the app's popular bangs as icon cards, the
@@ -18,7 +18,7 @@ const countText = data.count.toLocaleString('en-US');
 // The icon server is a separate Worker; here a 1×1 PNG stands in for it.
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 let browser;
-before(async () => { browser = await chromium.launch(); });
+before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
 
 async function open(options = {}, { blockData = false, icons = 'png' } = {}) {
@@ -79,11 +79,14 @@ const expectRows = async (page, count) => {
 test('the page leads with its headline, search and the popular bangs', async () => {
   const { context, page } = await open();
   try {
-    assert.equal((await page.locator('h1').innerText()).trim(), 'Search the site. Skip the engine.');
-    assert.equal((await page.locator('.breadcrumb').innerText()).replace(/\s+/g, ' ').trim(), 'home / features / bangs');
+    assert.equal((await page.locator('h1').textContent()).replace(/\s+/g, ' ').trim(), 'She Bangs! (IYKYK)');
+    assert.equal(await page.locator('.guide-back').getAttribute('href'), '/features#guides');
+    assert.equal(await page.locator('.dl-brand').getAttribute('href'), '/');
+    assert.equal(await page.locator('.guide-end a.guide-button').getAttribute('href'), '/download#betas');
+    assert.equal(await page.locator('.bangs-portrait').evaluate(async img => { await img.decode(); return img.naturalWidth; }), 1536);
     assert.equal(
       (await page.locator('.bangs-hero p').innerText()).replace(/\s+/g, ' ').trim(),
-      'Type a site’s code before your search, like !yt lofi, to go straight to its results. Works with any search engine.',
+      'Put a site’s code before your search in the Island. Type !yt lofi and press Enter to go straight to YouTube results for “lofi”.',
     );
     const order = await page.evaluate(() => {
       const at = (selector) => document.querySelector(selector);
@@ -96,10 +99,33 @@ test('the page leads with its headline, search and the popular bangs', async () 
   } finally { await context.close(); }
 });
 
+test('the Island cycles through local examples from a keyboard without navigating', async () => {
+  const { context, page, requests } = await open({ viewport: { width: 320, height: 740 }, reducedMotion: 'reduce' });
+  try {
+    const next = page.getByRole('button', { name: 'Show another bang example' });
+    await next.focus();
+    for (const [query, hint] of [['!yt lofi', 'Search YouTube for “lofi”'], ['!gh astro', 'Search GitHub for “astro”'], ['!yt', 'Open YouTube']]) {
+      assert.equal(await page.locator('.bangs-query').innerText(), query);
+      assert.equal(await page.locator('.bangs-hint span').innerText(), hint);
+      assert.ok(await page.locator('.bangs-hint img').evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
+      assert.ok(await page.locator('.bangs-art').evaluate(el => el.getAnimations({ subtree: true }).length === 0));
+      await page.keyboard.press('Enter');
+    }
+    assert.equal(await page.locator('.bangs-query').innerText(), '!yt lofi');
+    assert.equal(page.url(), url);
+    assert.ok(!requests.some(link => ['youtube.com', 'github.com'].includes(new URL(link).hostname)));
+    await page.locator('a[href="#directory"]').click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'bangs-search');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  } finally { await context.close(); }
+});
+
 test('without JavaScript every bang and card is in the page', async () => {
   const { context, page } = await open({ javaScriptEnabled: false });
   try {
     assert.equal(await page.locator('#bangs-cards li').count(), 19);
+    assert.equal(await page.locator('.bangs-next').isVisible(), false);
+    assert.equal(await page.locator('.bangs-hint span').innerText(), 'Search YouTube for “lofi”');
     assert.equal(await page.locator('#bangs-rows li').count(), data.count);
     assert.equal(await page.locator('#bangs-search-them').isVisible(), false);
     assert.equal(await page.locator('#bangs-browse').isVisible(), false);
@@ -161,8 +187,10 @@ test('How bangs work comes after the index', async () => {
   try {
     const after = await page.evaluate(() => !!(document.querySelector('#bangs-list').compareDocumentPosition(document.querySelector('.bangs-how')) & Node.DOCUMENT_POSITION_FOLLOWING));
     assert.ok(after);
-    assert.equal((await page.locator('.bangs-how h2').innerText()).trim(), 'How bangs work');
-    assert.equal(await page.locator('.bangs-how li').count(), 4);
+    assert.equal((await page.locator('.bangs-how h2').innerText()).trim(), 'How bangs work.');
+    assert.equal(await page.locator('.bangs-how details').count(), 4);
+    await page.getByText('How do I add my own bang?').click();
+    assert.match(await page.locator('.bangs-how').innerText(), /Settings → Search engine → Your bangs/);
     const how = await page.locator('.bangs-how').textContent();
     assert.match(how, /A bang typed at the end is different/);
     assert.match(how, /Google or DuckDuckGo/);
@@ -338,7 +366,7 @@ test('every bang is set in the app\'s Instrument Sans with its chip, and the pag
       list.map((selector) => [selector, getComputedStyle(document.querySelector(selector)).fontFamily])), selectors);
     const bangs = ['.bangs-card-codes .bang-chip', '#bangs-rows li b', '#bangs-rows li[data-code="yt"] small kbd', '.bangs-hero .bang-chip', '.bangs-how .bang-chip'];
     for (const [selector, value] of Object.entries(await family(bangs))) {
-      assert.match(value, /^"Instrument Sans"/, `${selector} is ${value}`);
+      assert.equal(value.split(',')[0].replaceAll('"', ''), 'Instrument Sans', `${selector} is ${value}`);
     }
     for (const selector of bangs) {
       const style = await page.locator(selector).first().evaluate((el) => ({ radius: getComputedStyle(el).borderTopLeftRadius, background: getComputedStyle(el).backgroundColor }));
@@ -346,7 +374,7 @@ test('every bang is set in the app\'s Instrument Sans with its chip, and the pag
       assert.doesNotMatch(style.background, /rgba\(0, 0, 0, 0\)|transparent/, `${selector} has no chip`);
     }
     for (const [selector, value] of Object.entries(await family(['#bangs-search', '#bangs-rows li em', '#bangs-count', '.bangs-card-name']))) {
-      assert.match(value, /^"Allo Text"/, `${selector} is ${value}`);
+      assert.equal(value.split(',')[0].replaceAll('"', ''), 'Allo Text', `${selector} is ${value}`);
     }
   } finally { await context.close(); }
 });

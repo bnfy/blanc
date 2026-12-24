@@ -17,13 +17,14 @@ async function contextFor(options = {}) {
   return context;
 }
 
-test('legacy breadcrumbs and the Blanc 1 Profiles capture remain usable', async () => {
+test('uBlock Origin links back to Ad blocking and the Blanc 1 Profiles capture remains usable', async () => {
   const context = await contextFor({viewport: {width: 1440, height: 900}});
   const page = await context.newPage();
   try {
-    await page.goto(baseURL + '/bangs');
-    const crumbs = await page.locator('.breadcrumb').innerText();
-    assert.equal(crumbs, crumbs.toLowerCase());
+    await page.goto(baseURL + '/ublock-origin-after-chrome');
+    const back = page.locator('.guide-back');
+    assert.equal(await back.innerText(), '← Ad blocking');
+    assert.equal(await back.getAttribute('href'), '/features/ad-blocking');
     await page.goto(baseURL + '/support#profiles');
     const topic = page.locator('#profiles');
     const capture = topic.locator('.released-capture > a');
@@ -97,14 +98,15 @@ test('Profiles and Spaces have distinct metadata, keyboard access and the origin
   } finally { await context.close(); }
 });
 
-test('feature hub reaches all fifteen guides and media kit downloads serve their PNGs and SVGs', async () => {
+test('feature hub reaches all sixteen guides and media kit downloads serve their PNGs and SVGs', async () => {
   const context = await contextFor();
   const page = await context.newPage();
   try {
     await page.goto(`${baseURL}/features`);
     const hrefs = new Set(await page.locator('.guide-groups a:visible').evaluateAll(links => links.map(link => link.getAttribute('href'))));
     for (const route of ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'spaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security']) assert.ok(hrefs.has(`/features/${route}`), route);
-    assert.equal(hrefs.size, 15);
+    assert.ok(hrefs.has('/bangs'), 'Bangs is linked from the current feature guides');
+    assert.equal(hrefs.size, 16);
     assert.equal(await page.locator('a[href="/features/1password"]').count(), 0);
     await page.locator('#blanc-1 > summary').click();
     assert.equal(await page.locator('#small-details-title').innerText(), 'Smaller details that matter.');
@@ -185,5 +187,23 @@ test('feature hub reaches all fifteen guides and media kit downloads serve their
     const firstHref = await downloads.first().getAttribute('href');
     await downloads.first().click();
     assert.equal((await downloaded).suggestedFilename(), firstHref.split('/').pop(), 'the download keeps the capture\'s own (versioned) file name');
+  } finally { await context.close(); }
+});
+
+test('an unknown URL shows the mobile 404 with working recovery links even without scripts', async () => {
+  const context = await contextFor({ viewport: {width: 320, height: 680}, javaScriptEnabled: false });
+  const page = await context.newPage();
+  try {
+    const response = await page.goto(baseURL + '/features/__blanc_missing__');
+    assert.equal(response.status(), 404);
+    await page.locator('.lost-zero img').evaluate(img => img.decode());
+    assert.equal(await page.getByRole('img', {name:'404'}).count(), 1);
+    assert.equal(await page.locator('main h1').innerText(), 'This page isn’t here.');
+    assert.equal(await page.locator('.lost-art').evaluate(el => el.getAnimations({subtree:true}).length), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.equal(await page.locator('main a.guide-button').getAttribute('href'), '/');
+    await page.locator('main a[href="/features"]').click();
+    await page.waitForURL(baseURL + '/features');
+    assert.equal(await page.locator('#guides').count(), 1);
   } finally { await context.close(); }
 });

@@ -12,6 +12,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 
 import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.blanc.island.R;
 import org.chromium.blanc.sync.SyncSheetModel.Row;
 
 import java.util.List;
@@ -71,6 +72,52 @@ public class SyncPairingTest {
         assertNull(SyncCode.normalize("K7MR4PX"));
         assertNull(SyncCode.normalize("K7MR4P02"));
         assertEquals("K7MR-4PX2", SyncCode.format("K7MR4PX2"));
+    }
+
+    // What the runner can answer or leave in its status, each with the words shipping gives it.
+    @Test
+    public void theRunnersErrorsGetTheirOwnWords() {
+        assertEquals(R.string.blanc_shared_spaces_account_full, SyncSheet.errorString("account-quota"));
+        assertEquals(R.string.blanc_settings_sync_sheet_not_ready, SyncSheet.errorString("not-ready"));
+        assertEquals(R.string.blanc_sync_error_name_too_short, SyncSheet.errorString("name-too-short"));
+        assertEquals(R.string.blanc_sync_error_weak_passphrase, SyncSheet.errorString("weak-passphrase"));
+        assertEquals(R.string.blanc_sync_error_erasure_pending, SyncSheet.errorString("erasure-pending"));
+        assertEquals(R.string.blanc_sync_error_conflict, SyncSheet.errorString("conflict"));
+    }
+
+    @Test
+    public void anErrorWithoutWordsOfItsOwnReadsAsAServerError() {
+        assertEquals(R.string.blanc_sync_error_server, SyncSheet.errorString("server"));
+        assertEquals(R.string.blanc_sync_error_server, SyncSheet.errorString("something-new"));
+        assertEquals(R.string.blanc_sync_error_offline, SyncSheet.errorString("offline"));
+    }
+
+    private static final long MINUTE = 60_000;
+
+    // The sheet used to show a code for as long as it stayed open, ten minutes and beyond.
+    @Test
+    public void aCodeIsDeadOnceItsTimeHasPassed() {
+        long expiresAt = 1_000_000 + 10 * MINUTE;
+        assertTrue(SyncSheetModel.codeCheckDelay(expiresAt, 1_000_000) > 0);
+        assertTrue(SyncSheetModel.codeCheckDelay(expiresAt, expiresAt - 1) > 0);
+        assertEquals(0, SyncSheetModel.codeCheckDelay(expiresAt, expiresAt));
+        assertEquals(0, SyncSheetModel.codeCheckDelay(expiresAt, expiresAt + MINUTE));
+    }
+
+    // The sheet's timer doesn't count time the phone spent asleep, so it looks often rather than
+    // once at the end.
+    @Test
+    public void aLiveCodeIsLookedAtAgainSoonAndNeverPastItsEnd() {
+        long expiresAt = 1_000_000 + 10 * MINUTE;
+        assertEquals(SyncSheetModel.CODE_CHECK_MILLIS, SyncSheetModel.codeCheckDelay(expiresAt, 1_000_000));
+        assertEquals(1_500, SyncSheetModel.codeCheckDelay(expiresAt, expiresAt - 1_500));
+        assertTrue(SyncSheetModel.CODE_CHECK_MILLIS <= MINUTE);
+    }
+
+    @Test
+    public void aCodeEndsWhenTheRunnerSaysOrTenMinutesOnIfItSaysNothing() {
+        assertEquals(5_000_000, SyncSheetModel.codeExpiry(5_000_000, 1_000_000));
+        assertEquals(1_000_000 + 10 * MINUTE, SyncSheetModel.codeExpiry(0, 1_000_000));
     }
 
     private static SyncSheetModel.State state() {

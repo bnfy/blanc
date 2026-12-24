@@ -27,6 +27,29 @@ function loadData() {
   return dataPromise;
 }
 
+// The Island examples are local. Cycling them never submits a search.
+const demo = document.querySelector('.bangs-demo');
+const nextExample = demo.querySelector('.bangs-next');
+const examples = [
+  ['!yt lofi', 'youtube.com', 'Search YouTube for “lofi”'],
+  ['!gh astro', 'github.com', 'Search GitHub for “astro”'],
+  ['!yt', 'youtube.com', 'Open YouTube'],
+];
+let example = 0;
+nextExample.hidden = false;
+nextExample.addEventListener('click', () => {
+  example = (example + 1) % examples.length;
+  const [query, site, hint] = examples[example];
+  demo.querySelector('.bangs-query span').textContent = query;
+  demo.querySelector('.bangs-hint img').src = '/favicons/' + site + '.ico';
+  demo.querySelector('.bangs-hint b').textContent = query.split(' ')[0];
+  demo.querySelector('.bangs-hint span').textContent = hint;
+  for (const animation of demo.getAnimations({ subtree: true })) {
+    animation.currentTime = 0;
+    animation.play();
+  }
+});
+
 // ---------- icons ----------
 
 // An icon covers its lettered tile once it has loaded; one that fails is
@@ -172,6 +195,14 @@ if (main && list && search && countLine && showing && more && browse && searchTh
     limit = STEP;
     render();
     browse.focus();
+  });
+  // Let the anchor reach the full directory without scripts. With the filter
+  // available, keep focus in the input so the visitor can immediately type.
+  document.querySelector('a[href="#directory"]').addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    search.focus({ preventScroll: true });
+    document.getElementById('directory').scrollIntoView();
   });
   searchThem.addEventListener('click', () => search.focus());
 }
