@@ -24,6 +24,7 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const shortcuts2Ledger = JSON.parse(read('docs/website-blanc-2-shortcuts-claims.json'));
 const island2Ledger = JSON.parse(read('docs/website-blanc-2-island-claims.json'));
 const patron2Ledger = JSON.parse(read('docs/website-blanc-2-patron-claims.json'));
 const about2Ledger = JSON.parse(read('docs/website-blanc-2-about-claims.json'));
@@ -58,7 +59,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -195,6 +196,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Shortcuts guide', shortcuts2Ledger, 'site/src/pages/features/command-palette.astro'],
   ['Island guide', island2Ledger, 'site/src/pages/features/island.astro'],
   ['Patron terms and activation', patron2Ledger, 'site/src/pages/patron.astro'],
   ['About disclosures', about2Ledger, 'site/src/pages/about.astro'],

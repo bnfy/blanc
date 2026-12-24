@@ -34,7 +34,7 @@ test('Features tour copy is backed by the desktop beta and separates the older d
   const copy = Array.from(source.matchAll(/copy: '(.+)',/g), match => match[1]);
   assert.equal(copy.length, 3);
   assert.deepEqual(copy, tour.claims.filter(c => c.subject === 'Blanc 2 desktop beta').map(c => c.exactWording));
-  assert.ok(source.includes('The Island guide covers Blanc 2 on desktop. The other guides cover Blanc 1.'));
+  assert.ok(source.includes('Start with The Island or Keyboard shortcuts & commands for Blanc 2. The other guides cover Blanc 1.'));
   for (const claim of tour.claims) {
     assert.ok((source + page).includes(claim.exactWording));
     assert.ok(claim.evidence.length && claim.qualification);
