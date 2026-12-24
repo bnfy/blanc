@@ -107,7 +107,13 @@ img {
 .links {
   display: flex;
   align-items: center;
-  gap: clamp(22px, 2.6vw, 50px);
+  gap: inherit;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
 }
 .simple:hover,
 .links a:hover {
@@ -893,10 +899,9 @@ h1 {
   :root {
     --margin: 6vw;
   }
-  .links {
-    display: none;
-  }
   .bar {
+    gap: 20px;
+    font-size: 15px;
     height: 76px;
     padding-top: 5px;
   }
@@ -1053,6 +1058,20 @@ h1 {
     padding-bottom: 22vw;
   }
 }
+@media (max-width: 640px) {
+  .bar {
+    height: auto;
+    padding-top: 16px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .links {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 10px;
+  }
+}
 @media (max-width: 365px) {
   .platforms .button {
     padding: 11px 12px;
@@ -1060,9 +1079,6 @@ h1 {
   }
   .platforms img {
     display: none;
-  }
-  .bar {
-    gap: 12px;
   }
   .controls {
     font-size: 14px;

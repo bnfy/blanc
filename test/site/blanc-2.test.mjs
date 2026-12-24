@@ -44,13 +44,20 @@ async function home(
   return page;
 }
 
-for (const width of [320, 390, 768, 960, 1440]) {
+for (const width of [320, 390, 640, 641, 768, 960, 1440]) {
   test('Blanc 2 homepage, navigation and Mail artwork at ' + width, async (t) => {
     const page = await home(t, width);
     const visible = (selector) => page.locator(selector).isVisible();
     assert.ok(await visible('.bar a[href="/mail"]'));
     assert.ok(await visible('.bar a[href="#download"]'));
-    assert.equal(await visible('.bar a[href="#island"]'), width > 760);
+    const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+    for (const [name, href] of [['Features', '/features'], ['Support', '/support']]) {
+      const link = nav.getByRole('link', { name, exact: true });
+      assert.ok(await link.isVisible());
+      assert.equal(await link.getAttribute('href'), href);
+    }
+    assert.equal(await page.locator('.bar a[href="#island"]').count(), 0);
+    assert.ok(await visible('.lead a[href="#island"]'));
     assert.equal(await page.locator('.bar a[href="#chromium"]').count(), 0);
     assert.ok(await visible('#chromium'));
     assert.ok(await visible('#chromium-updates[open]'));
@@ -60,7 +67,7 @@ for (const width of [320, 390, 768, 960, 1440]) {
       await page.evaluate(
         () =>
           document.documentElement.scrollWidth <= innerWidth &&
-          [...document.querySelectorAll('.bar a:where(.button,.mail-link)')].every(
+          [...document.querySelectorAll('.bar a')].every(
             (a) => a.getBoundingClientRect().right <= innerWidth,
           ),
       ),
@@ -168,7 +175,7 @@ for (const consent of ['denied', 'granted']) {
         for (const selector of [
           '.bar .button',
           '.lead a',
-          '.mail-link',
+          '.bar nav a',
           '#blanc-mail a',
           '#blocker a',
           '.platforms a',
@@ -192,6 +199,8 @@ for (const consent of ['denied', 'granted']) {
               ['landing_page_view', undefined],
               ['feature_cta_click', 'home-beta-header'],
               ['feature_cta_click', 'home-island'],
+              ['feature_cta_click', 'home-features-header'],
+              ['feature_cta_click', 'home-support-header'],
               ['feature_cta_click', 'home-mail-header'],
               ['feature_cta_click', 'home-mail-detail'],
               ['feature_cta_click', 'home-blocker'],
