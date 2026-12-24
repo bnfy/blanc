@@ -10,7 +10,10 @@
 // Blanc Player. Every sentence is in docs/website-blanc-player-<version>-claims.json.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import player from '../data/blanc-player.json';
-import '../styles/reference.css';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import PlatformLogo from '../components/PlatformLogo.astro';
+import PlayerArt from '../components/PlayerArt.astro';
 import '../styles/player.css';
 
 export function getStaticPaths() {
@@ -24,48 +27,67 @@ const download = (platform) => release.downloads.find((entry) => entry.platform 
 const mac = download('mac');
 const windows = download('windows');
 ---
-<BaseLayout title="Download Blanc Player for Blanc" description="Blanc Player is a small companion app for Blanc that plays protected streaming video, one window per site." path="/player" robots="noindex,follow">
-  <main id="main-content" class="reference-page player-page">
-    <header class="reference-heading">
-      <h1>Blanc Player</h1>
-      <p>Blanc Player is a small companion app for Blanc that plays protected streaming video, one window per site.</p>
+<BaseLayout
+  title="Download Blanc Player for Blanc"
+  description="Blanc Player is a small companion app for Blanc that plays protected streaming video, one window per site."
+  path="/player"
+  page="player"
+  robots="noindex,follow"
+  newsletterPrompt={false}
+>
+  <link slot="head" rel="preload" as="image" type="image/webp" href="/blanc-2/popcorn.webp" />
+  <Blanc2Header slot="header" page="player" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="player-page">
+    <header class="player-hero">
+      <div class="player-intro">
+        <h1>Blanc Player<span aria-hidden="true"></span></h1>
+        <p>Blanc Player is a small companion app for Blanc that plays protected streaming video, one window per site.</p>
+      </div>
+      <PlayerArt />
+      <section class="player-install" aria-labelledby="player-download">
+        <h2 id="player-download">Download Blanc Player <span>{release.version}</span></h2>
+        <ul class="player-downloads">
+          <li>
+            <a href={mac.url} aria-label="Download Blanc Player for Mac, Apple Silicon" aria-describedby="player-mac">
+              <PlatformLogo platform="apple" />Mac<img src="/blanc-2/arrow-down.svg" width="20" height="20" alt="" />
+            </a>
+            <p id="player-mac"><strong>Apple Silicon.</strong> Open the disk image and drag Blanc Player to Applications.</p>
+          </li>
+          <li>
+            <a href={windows.url} aria-label="Download Blanc Player for Windows, x64" aria-describedby="player-windows">
+              <PlatformLogo platform="windows" />Windows<img src="/blanc-2/arrow-down.svg" width="20" height="20" alt="" />
+            </a>
+            <p id="player-windows"><strong>x64.</strong> Run the installer to install Blanc Player for your Windows account.</p>
+          </li>
+        </ul>
+        <p class="player-note">Intel Macs aren’t supported, and there’s no Linux version yet.</p>
+      </section>
     </header>
 
     {handoff && (
-      <section class="player-section" aria-labelledby="player-handoff">
+      <section class="player-row" aria-labelledby="player-handoff">
         <h2 id="player-handoff">Why Blanc sent you here</h2>
         <p>Blanc Beta doesn’t play protected video. On Mac and Windows, Blanc Beta offers to open a page that needs it in Blanc Player.</p>
       </section>
     )}
 
-    <section class="player-section" aria-labelledby="player-download">
-      <h2 id="player-download">Download Blanc Player {release.version}</h2>
-      <ul class="player-downloads">
-        <li>
-          <a class="cta" href={mac.url}>Mac</a>
-          <span>Apple Silicon. Open the disk image and drag Blanc Player to Applications.</span>
-        </li>
-        <li>
-          <a class="cta" href={windows.url}>Windows</a>
-          <span>x64. Run the installer to install Blanc Player for your Windows account.</span>
-        </li>
-      </ul>
-      <p class="player-note">Intel Macs aren’t supported, and there’s no Linux version yet.</p>
-    </section>
-
-    <section class="player-section" aria-labelledby="player-what">
-      <h2 id="player-what">What Blanc Player does</h2>
+    <section class="player-ticket" aria-labelledby="player-what">
+      <div class="player-stub">
+        <h2 id="player-what">What Blanc Player does</h2>
+        <svg class="player-barcode" viewBox="0 0 200 40" aria-hidden="true">
+          <path d="M0 20H200" stroke="currentColor" stroke-width="40"
+            stroke-dasharray="2 3 1 2 6 2 3 2 3 4 2 2 5 2 1 3 4 4 2 2 7 3 1 2 4 1 3 2 6 3 1 2 2 4 5 3 2 3 1 1 7 2 1 3 3 2 2 4 7 3 1 2 5 1 5 2 2 4 3 1 5 4 1 3 3 2 1 2 2 4 1 2" />
+        </svg>
+      </div>
       <ul class="player-points">
-        <li>Each site opens in its own window, with Back, Forward and Reload.</li>
-        <li>Blanc Player has no address bar, tabs or Spaces. Links to other sites open in Blanc.</li>
-        <li>Opened on its own, Blanc Player shows the sites you opened in it recently.</li>
-        <li>Blanc Player keeps its own sign-ins, apart from Blanc’s. Sign in to each video site once in Blanc Player.</li>
-        <li>Blanc Blocker blocks ads and trackers, and is on by default.</li>
-        <li>Blanc Player doesn’t sync and sends no usage data.</li>
+        <li>Each site opens in its own window, with Back, Forward and Reload. Blanc Player has no address bar, tabs or Spaces. Links to other sites open in Blanc.</li>
+        <li>Opened on its own, Blanc Player shows the sites you opened in it recently. Blanc Player keeps its own sign-ins, apart from Blanc’s. Sign in to each video site once in Blanc Player.</li>
+        <li>Blanc Blocker blocks ads and trackers, and is on by default. Blanc Player doesn’t sync and sends no usage data.</li>
       </ul>
     </section>
 
-    <section class="player-section" aria-labelledby="player-verify">
+    <section class="player-row" aria-labelledby="player-verify">
       <h2 id="player-verify">Updates and verification</h2>
       <p>Blanc Player checks its own GitHub releases for updates. Each release lists its files’ SHA-256 checksums, signed with Sigstore, on <a href={release.releaseUrl}>its release page</a>.</p>
     </section>
