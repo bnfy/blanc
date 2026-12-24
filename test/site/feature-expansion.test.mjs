@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const { unzipSync } = createRequire(new URL('../../site/package.json', import.meta.url))('three/addons/libs/fflate.module.js');
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
-const captureRoutes = ['start-page', 'workspaces', 'profiles'];
+const captureRoutes = ['workspaces', 'profiles'];
 const linkTab = process.env.BLANC_SITE_BROWSER === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
@@ -27,7 +27,6 @@ test('new feature breadcrumbs stay lowercase and native corners have no black ba
       await page.goto(`${baseURL}/features/${route}`);
       const crumbs = await page.locator('.breadcrumb').innerText();
       assert.equal(crumbs, crumbs.toLowerCase(), `${route}: lowercase breadcrumbs`);
-      // The Start Page's hero fan (components/StartPageGallery.astro) counts as its native capture.
       const backgrounds = await page.locator(':is(.released-capture, .design-fan-card) img').evaluateAll(images => images.map(image => getComputedStyle(image).backgroundColor));
       assert.ok(backgrounds.length, `${route}: native product capture`);
       assert.ok(backgrounds.every(color => color === 'rgba(0, 0, 0, 0)'), `${route}: transparent corners blend into the frame`);
@@ -43,7 +42,7 @@ test('expanded pages load their images and fit 360, 768, and 1440 pixel viewport
   try {
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const route of ['/', '/features', '/download', '/faq', '/media', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', ...captureRoutes.map(route => `/features/${route}`)]) {
+      for (const route of ['/', '/features', '/download', '/faq', '/media', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', ...captureRoutes.map(route => `/features/${route}`)]) {
         assert.equal((await page.goto(`${baseURL}${route}`)).status(), 200, route);
         // Captures inside closed Features popovers stay hidden until opened.
         for (const img of await page.locator('main img[src^="/feature-captures/"]').filter({ visible: true }).all()) {

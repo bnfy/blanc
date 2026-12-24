@@ -44,9 +44,7 @@ const CARDS = [
   },
   {
     out: 'feature-start-page.png',
-    capture: 'billboard-v1.35.0.png',
-    kicker: 'start page',
-    headline: 'Four ways to begin. Mahjong when you want a break.',
+    layout: 'guide', slug: 'start-page', art: '.start-art', size: 125, top: 125, width: 590, artTop: 68,
   },
   {
     out: 'feature-glance.png',
