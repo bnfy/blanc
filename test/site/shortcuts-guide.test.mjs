@@ -72,6 +72,19 @@ test('Search matches command names, key symbols and names, and preserves platfor
   assert.equal(page.url(), url);
 });
 
+test('The 1–9 tab range matches individual shortcuts and keeps 0 for resetting zoom', async t => {
+  const page = await open(t, 1280);
+  const search = page.getByRole('searchbox');
+  for (const [os, modifier] of [['Mac', '⌘'], ['Windows', 'Ctrl+'], ['Linux', 'Ctrl ']]) {
+    await page.getByRole('radio', { name: os }).check();
+    for (const key of [...'1234567890', '1–9']) {
+      await search.fill(modifier + key);
+      assert.equal(await page.locator('.key-row:visible').getAttribute('data-action'),
+        key === '0' ? 'zoom-reset' : 'tab-1', modifier + key);
+    }
+  }
+});
+
 test('Filtering by action type shows only working controls and commands', async t => {
   const page = await open(t, 390);
   await page.locator('[data-mode="commands"]').click();

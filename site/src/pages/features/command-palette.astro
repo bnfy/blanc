@@ -159,7 +159,12 @@ const nameOf = (key: string) => keyNames[key] ?? key;
       .split(/\s+/).sort().join(' ');
   }
   function matches(keys: string, tokens: string) {
-    return keys.split('|').some(chord => {
+    const chords = keys.split('|');
+    // Keep the displayed range searchable by each individual tab shortcut.
+    if (keys.endsWith('1–9')) {
+      for (const digit of '123456789') chords.push(keys.replace('1–9', digit));
+    }
+    return chords.some(chord => {
       const target = keyTokens(chord);
       return target === tokens || target.split(' ').includes(tokens) || chord.replaceAll(' ', '').toLowerCase() === tokens;
     });
