@@ -68,7 +68,7 @@ const settle=async el=>{for(let n=0;n<100&&el.busy_;n++)await new Promise(resolv
 test('native bridge rejects arbitrary runner exports and malformed argument shapes',()=>{
  const validator=native.slice(native.indexOf('static bool ValidSyncCall'),native.indexOf('void HandleSyncCall'));
  const methods=[...new Set([...validator.matchAll(/method [!=]= "([^"]+)"/g)].map(m=>m[1]))].sort();
- assert.deepEqual(methods,['desktop.spaces.acknowledge','desktop.spaces.apply','desktop.spaces.armPairing','desktop.spaces.preview','desktop.spaces.status','sync.beginPairing','sync.cancelPairing','sync.disable','sync.enable','sync.joinWithCode','sync.pairingState','sync.preflight','sync.setPairingWatch','sync.setSyncTabs','sync.setThisDeviceName','sync.startNew','sync.status','sync.syncNow']);
+ assert.deepEqual(methods,['desktop.spaces.acknowledge','desktop.spaces.apply','desktop.spaces.armPairing','desktop.spaces.preview','desktop.spaces.status','sync.beginPairing','sync.cancelPairing','sync.copyRecoveryCode','sync.disable','sync.dismissRecoveryPrompt','sync.enable','sync.joinWithCode','sync.pairingState','sync.preflight','sync.setPairingWatch','sync.setSyncTabs','sync.setThisDeviceName','sync.startNew','sync.status','sync.syncNow']);
  assert.match(validator,/value\.size\(\) == 2/);
  assert.match(validator,/selections->size\(\) > 25/);
  assert.match(validator,/\*mode != "copy" && \*mode != "rejoin"/);
@@ -293,4 +293,97 @@ test('Sync copy names this Mac only on the Mac and this computer elsewhere',()=>
   assert.doesNotMatch(line(other),/\bMac\b/,`${key} elsewhere`);
   if(key.startsWith('blancSyncPairing'))assert.match(html,new RegExp(`\\$i18n\\{${key}\\}`));
  }
+});
+
+// Blanc Beta, December 2026: a sync started without a passphrase showed "Keep a way back in"
+// with "Recovery-code export is not available in this preview", so the one way back into that
+// account could not be saved and the card could not be closed. Shipping copies the code to the
+// clipboard after a confirmation and never hands it to a page; the fork does the same.
+test('the recovery code is copied by the browser, never handed to the page',()=>{
+ const validator=native.slice(native.indexOf('static bool ValidSyncCall'),native.indexOf('void HandleSyncCall'));
+ assert.match(validator,/method == "sync\.copyRecoveryCode" \|\| method == "sync\.dismissRecoveryPrompt"\) return args\.empty\(\)/);
+ const service=read(path.join(root,'chromium/blanc/browser/sync/desktop_sync_service.cc'));
+ const event=service.slice(service.indexOf('void DesktopSyncService::OnEvent('),service.indexOf('void DesktopSyncService::Fail('));
+ // The code stops in the service: written to the clipboard as confidential, and not passed on
+ // to observers (the Settings page is one).
+ assert.match(event,/if \(event == "clipboard"\) \{\s*ui::ScopedClipboardWriter writer\(ui::ClipboardBuffer::kCopyPaste\);\s*writer\.WriteText\(base::UTF8ToUTF16\(json\)\);\s*writer\.MarkAsConfidential\(\);\s*return;\s*\}/);
+ assert.ok(event.indexOf('event == "clipboard"')<event.indexOf('Notify(event, json)'));
+ assert.match(read(path.join(root,'chromium/blanc/browser/sync/BUILD.gn')),/"\/\/ui\/base\/clipboard"/);
+ const html=read(path.join(web,'blanc_sync_page/blanc_sync_page.html'));
+ for(const id of ['syncRecoveryCopy','syncRecoveryNotNow','syncRecoveryDialog','syncRecoveryConfirm','syncRecoveryCancel','syncRecoveryRowCopy','syncRecoveryNote'])assert.match(html,new RegExp(`id="${id}"`),id);
+ assert.doesNotMatch(html,/blancSyncRecoveryUnavailable/);assert.equal(strings.has('blancSyncRecoveryUnavailable'),false);
+ // Shipping's own words (copy/messages/en.json, settings.sync.recovery.*).
+ assert.equal(strings.get('blancSyncRecoveryDialogTitle'),'Copy your sync recovery code?');
+ assert.equal(strings.get('blancSyncRecoveryDialogDetail'),'Anyone with this code can read and change your synced data. Paste it into your password manager now, and nowhere else.');
+ assert.equal(strings.get('blancSyncRecoveryDialogCopy'),'Copy to Clipboard');
+ assert.equal(strings.get('blancSyncRecoveryCopy'),'Copy recovery code');
+ assert.equal(strings.get('blancSyncRecoveryRowTitle'),'Recovery code');
+ assert.equal(strings.get('blancSyncRecoveryRowHint'),'Lets a device join this sync when none of your other devices is at hand. Keep it in your password manager.');
+ assert.equal(strings.get('blancSyncRecoveryCopied'),'Copied. Paste it into your password manager.');
+});
+
+test('Copy recovery code asks first, then copies once and says so',{skip:!ts},async()=>{
+ const {el,calls,api,state,off}=harness();
+ const on={...off,enabled:true,origin:'generated',handle:'My Blanc'};
+ el.state_={...state,status:on};
+ api.state=async()=>({...state,status:{...on,recoveryPromptDismissed:calls.length>0}});
+ const dialog=el.shadowRoot.querySelector();
+ el.onRecoveryCopyClick_();
+ assert.equal(dialog.open,true);assert.deepEqual(calls,[]);
+ el.onRecoveryCancelClick_();
+ assert.equal(dialog.open,false);assert.deepEqual(calls,[]);
+ el.onRecoveryCopyClick_();el.onRecoveryConfirmClick_();await settle(el);
+ assert.equal(dialog.open,false);
+ assert.deepEqual(calls.map(c=>[c.method,JSON.stringify(c.args)]),[['sync.copyRecoveryCode','[]']]);
+ assert.equal(el.recoveryNote_,'Copied. Paste it into your password manager.');
+ assert.equal(el.notice_,'');
+ assert.equal(el.state_.status.recoveryPromptDismissed,true);
+});
+
+test('a recovery code that could not be copied says why and claims nothing',{skip:!ts},async()=>{
+ const {el,api,state,off}=harness();
+ el.state_={...state,status:{...off,enabled:true,origin:'generated'}};
+ api.state=async()=>el.state_;
+ api.call=async()=>({ok:false,error:'local-key-unlock'});
+ el.onRecoveryCopyClick_();el.onRecoveryConfirmClick_();await settle(el);
+ assert.equal(el.recoveryNote_,'');
+ assert.notEqual(el.notice_,'');
+});
+
+test('Not now closes the recovery prompt for good on this computer',{skip:!ts},async()=>{
+ const {el,calls,api,state,off}=harness();
+ const on={...off,enabled:true,origin:'generated'};
+ el.state_={...state,status:on};
+ api.state=async()=>({...state,status:{...on,recoveryPromptDismissed:calls.length>0}});
+ el.onRecoveryNotNowClick_();await settle(el);
+ assert.deepEqual(calls.map(c=>[c.method,JSON.stringify(c.args)]),[['sync.dismissRecoveryPrompt','[]']]);
+ assert.equal(el.state_.status.recoveryPromptDismissed,true);
+ assert.equal(el.recoveryNote_,'');
+});
+
+// "Turn off Spaces sync" ignored a failure: the switch showed off while this computer kept
+// sharing its Spaces, and a rejected call was an unhandled error.
+test('a failed Turn off Spaces sync says so and puts the switch back',{skip:!ts},async()=>{
+ const {el,api}=harness();
+ el.spaces_={enabled:true};
+ for(const failure of [async()=>({ok:false,error:'runner-timeout'}),async()=>{throw new Error('runner-timeout');}]){
+  api.call=async method=>method==='desktop.spaces.status'?{enabled:true}:failure();
+  const input={checked:false};el.notice_='';
+  el.onSpacesToggleChange_({target:input});
+  for(let n=0;n<20;n++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(el.spaces_.enabled,true);
+  assert.equal(input.checked,true,'the switch shows Spaces sync still on');
+  assert.equal(el.notice_,'Spaces sync could not be turned off. Try again.');
+ }
+});
+
+test('Turn off Spaces sync that worked leaves the switch off and says nothing',{skip:!ts},async()=>{
+ const {el,api,calls}=harness();
+ el.spaces_={enabled:true};
+ api.call=async(method,args=[])=>{calls.push({method,args});return method==='desktop.spaces.status'?{enabled:false}:{ok:true};};
+ const input={checked:false};
+ el.onSpacesToggleChange_({target:input});
+ for(let n=0;n<20;n++)await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(calls.map(c=>c.method),['desktop.spaces.apply','desktop.spaces.status']);
+ assert.equal(input.checked,false);assert.equal(el.notice_,'');
 });

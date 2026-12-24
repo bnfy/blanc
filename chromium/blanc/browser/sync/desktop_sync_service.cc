@@ -38,6 +38,8 @@
 #include "components/prefs/pref_service.h"
 #include "components/sync_device_info/local_device_info_util.h"
 #include "content/public/browser/browser_thread.h"
+#include "ui/base/clipboard/clipboard_buffer.h"
+#include "ui/base/clipboard/scoped_clipboard_writer.h"
 #include "url/gurl.h"
 #include "build/build_config.h"
 #if BUILDFLAG(IS_MAC)
@@ -1016,6 +1018,15 @@ void DesktopSyncService::NoteDevicesForChecklist() {
   }, weak_factory_.GetWeakPtr()));
 }
 void DesktopSyncService::OnEvent(const std::string& event, const std::string& json) {
+  // The recovery code (sync.copyRecoveryCode) arrives as this event's text. It
+  // opens the whole account, so it goes to the clipboard, marked so clipboard
+  // history leaves it out, and to nothing else: no observer, no page.
+  if (event == "clipboard") {
+    ui::ScopedClipboardWriter writer(ui::ClipboardBuffer::kCopyPaste);
+    writer.WriteText(base::UTF8ToUTF16(json));
+    writer.MarkAsConfidential();
+    return;
+  }
   if (event == "account") ++account_epoch_;
   if (event == "remote") NoteDevicesForChecklist();
   Notify(event, json);

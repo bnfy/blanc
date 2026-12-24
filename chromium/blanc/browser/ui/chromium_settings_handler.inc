@@ -298,6 +298,8 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
         method == "sync.beginPairing" ||
         method == "sync.cancelPairing" || method == "sync.pairingState") return args.empty();
     if (method == "desktop.spaces.status" || method == "desktop.spaces.armPairing") return args.empty();
+    // The code itself never comes back here: the service puts it on the clipboard.
+    if (method == "sync.copyRecoveryCode" || method == "sync.dismissRecoveryPrompt") return args.empty();
     if (method == "desktop.spaces.acknowledge") return args.size() == 1 && args[0].is_string() && args[0].GetString().size() <= 128;
     if (method == "sync.disable" || method == "desktop.spaces.preview") {
       if (args.empty()) return true;

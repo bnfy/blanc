@@ -1,0 +1,178 @@
+diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+index 67376bc..f44c685 100644
+--- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
++++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+@@ -425,7 +425,7 @@ export interface BlancSyncEvent {
+ 
+ export type BlancSyncMethod = 'desktop.spaces.status'|'desktop.spaces.armPairing'|'desktop.spaces.acknowledge'|'desktop.spaces.preview'|'desktop.spaces.apply'| 'sync.startNew'|'sync.joinWithCode'|
+     'sync.preflight'|'sync.enable'|'sync.syncNow'|'sync.disable'|'sync.status'|'sync.beginPairing'|'sync.cancelPairing'|'sync.pairingState'|
+-    'sync.setPairingWatch'|'sync.setSyncTabs'|'sync.setThisDeviceName';
++    'sync.setPairingWatch'|'sync.setSyncTabs'|'sync.setThisDeviceName'|'sync.copyRecoveryCode'|'sync.dismissRecoveryPrompt';
+ 
+ interface BlancSyncReply<T> {
+   ok: boolean;
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+index 3d0d894..d897009 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+@@ -104,9 +104,17 @@
+           ?hidden="${!this.state_?.status?.enabled || this.state_.status.origin !== 'generated' || this.state_.status.recoveryPromptDismissed}">
+         <h2 id="syncRecoveryTitle">$i18n{blancSyncRecoveryTitle}</h2>
+         <p>$i18n{blancSyncRecoveryBody}</p>
+-        <p class="secondary">$i18n{blancSyncRecoveryUnavailable}</p>
++        <cr-button id="syncRecoveryCopy" class="action-button" ?disabled="${this.busy_}"
++            @click="${this.onRecoveryCopyClick_}">$i18n{blancSyncRecoveryCopy}</cr-button>
++        <cr-button id="syncRecoveryNotNow" ?disabled="${this.busy_}"
++            @click="${this.onRecoveryNotNowClick_}">$i18n{blancSyncNotNow}</cr-button>
+       </section>
+         <details id="syncMore" class="sync-more"><summary>More options</summary>
++          <div class="sync-heading"><div>
++            <h2 id="syncRecoveryRowLabel">$i18n{blancSyncRecoveryRowTitle}</h2>
++            <p id="syncRecoveryRowHint" class="secondary">$i18n{blancSyncRecoveryRowHint}</p>
++          </div><cr-button id="syncRecoveryRowCopy" ?disabled="${this.busy_}"
++              aria-describedby="syncRecoveryRowLabel syncRecoveryRowHint" @click="${this.onRecoveryCopyClick_}">$i18n{blancSyncRecoveryRowCopy}</cr-button></div>
+           <div class="sync-heading sync-turn-off"><div>
+             <h2 id="syncTurnOffLabel">Turn off sync</h2>
+             <p id="syncTurnOffHint" class="secondary">$i18n{blancSyncTurnOffHint}</p>
+@@ -146,6 +154,12 @@
+         <cr-button id="syncPairingCancel" @click="${this.onPairCancelClick_}">${this.pairView_().joined ? 'Done' : 'Cancel'}</cr-button>
+         <p role="status">${this.pairView_().noticeText}</p>
+       </dialog>
++      <dialog id="syncRecoveryDialog" aria-labelledby="syncRecoveryDialogTitle" @cancel="${this.onRecoveryCancelClick_}">
++        <h2 id="syncRecoveryDialogTitle">$i18n{blancSyncRecoveryDialogTitle}</h2>
++        <p>$i18n{blancSyncRecoveryDialogDetail}</p>
++        <cr-button id="syncRecoveryConfirm" class="action-button" @click="${this.onRecoveryConfirmClick_}">$i18n{blancSyncRecoveryDialogCopy}</cr-button>
++        <cr-button id="syncRecoveryCancel" autofocus @click="${this.onRecoveryCancelClick_}">$i18n{blancSyncRecoveryDialogCancel}</cr-button>
++      </dialog>
+       <dialog id="syncSpacesDialog" aria-label="Choose Spaces to sync" @cancel="${this.onSpacesDialogCancel_}">
+         <h2>Choose Spaces to sync</h2>
+         <p id="syncSpacesChecking" role="status" ?hidden="${!this.spacesChecking_}">Checking your other devices…</p>
+@@ -177,6 +191,7 @@
+         ${this.state_?.status?.enabled ? '$i18n{blancSyncSyncing}' : '$i18n{blancSyncChecking}'}
+       </p>
+       <p id="syncJoined" role="status" ?hidden="${!this.joined_}">${this.joined_}</p>
++      <p id="syncRecoveryNote" role="status" ?hidden="${!this.recoveryNote_}">${this.recoveryNote_}</p>
+       <p id="syncError" role="alert" ?hidden="${!this.notice_ || this.notice_ === this.statusText_()}">${this.notice_}</p>
+       <p id="syncLastError" role="status" ?hidden="${!this.state_?.status?.lastError}">
+         $i18n{blancSyncLastError}: ${this.state_?.status?.lastError ? this.errorText_(this.state_.status.lastError) : ''}
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+index eff0db2..3cfe600 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+@@ -51,6 +51,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+       busy_: {type: Boolean},
+       notice_: {type: String},
+       joined_: {type: String},
++      recoveryNote_: {type: String},
+       codeValid_: {type: Boolean},
+       credentialsValid_: {type: Boolean},
+       confirming_: {type: Boolean},
+@@ -74,6 +75,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+   // Shipping's settings.sync.connectedTo after a join with a code (beta.3's
+   // real-iPhone pass: nothing said what had happened).
+   protected accessor joined_: string = '';
++  protected accessor recoveryNote_: string = '';
+   protected accessor codeValid_: boolean = false;
+   protected accessor credentialsValid_: boolean = false;
+   protected accessor confirming_: boolean = false;
+@@ -222,8 +224,16 @@ export class BlancSyncPageElement extends CrLitElement implements
+     this.spaces_ = await blancSync.call<SpacesStatus>('desktop.spaces.status');
+   }
+   protected onSpacesToggleChange_(event: Event) {
+-    if ((event.target as HTMLInputElement).checked) void this.onSpacesChooseClick_();
+-    else void this.onSpacesOffClick_();
++    const input = event.target as HTMLInputElement;
++    if (input.checked) {
++      void this.onSpacesChooseClick_();
++      return;
++    }
++    // A switch the person moved stays where they left it unless the page moves it. After a
++    // failure Spaces sync is still on, and the switch has to say so.
++    void this.onSpacesOffClick_().then(() => {
++      input.checked = !!this.spaces_.enabled;
++    });
+   }
+   private mergeChoices_(next: SpaceChoice[]) {
+     const old = new Map(this.choices_.map(choice => [choice.id, choice]));
+@@ -311,8 +321,49 @@ export class BlancSyncPageElement extends CrLitElement implements
+     } finally {this.spacesSaving_ = false;}
+   }
+   protected async onSpacesOffClick_() {
+-    await blancSync.call('desktop.spaces.apply', [{enabled: false, selections: []}]);
+-    this.spaces_ = await blancSync.call<SpacesStatus>('desktop.spaces.status');
++    const lifetime = this.lifetime_;
++    this.notice_ = '';
++    let off = false;
++    try {
++      const result = await blancSync.call<BlancSyncResult>('desktop.spaces.apply', [{enabled: false, selections: []}]);
++      off = result?.ok === true;
++    } catch {
++      // Reported below, with the runner's refusals.
++    }
++    try {
++      const spaces = await blancSync.call<SpacesStatus>('desktop.spaces.status');
++      if (this.isConnected && lifetime === this.lifetime_) this.spaces_ = spaces;
++    } catch {
++      // The status shown stays the last one read.
++    }
++    if (!off && this.isConnected && lifetime === this.lifetime_) {
++      this.notice_ = blancString('blancSyncSpacesOffFailed');
++    }
++  }
++
++  private recoveryDialog_(): HTMLDialogElement {
++    return this.shadowRoot.querySelector<HTMLDialogElement>('#syncRecoveryDialog')!;
++  }
++  // Shipping asks in a dialog of its own before the recovery code leaves the app. The page
++  // asks here, and still never sees the code: the browser writes it to the clipboard.
++  protected onRecoveryCopyClick_() {
++    if (this.busy_) return;
++    this.recoveryNote_ = '';
++    this.recoveryDialog_().showModal();
++  }
++  protected onRecoveryCancelClick_() {
++    this.recoveryDialog_().close();
++  }
++  protected onRecoveryConfirmClick_() {
++    this.recoveryDialog_().close();
++    void this.act_(async () => {
++      const result = await blancSync.call<BlancSyncResult>('sync.copyRecoveryCode');
++      if (result.ok) this.recoveryNote_ = blancString('blancSyncRecoveryCopied');
++      return result;
++    });
++  }
++  protected onRecoveryNotNowClick_() {
++    void this.act_(() => blancSync.call<BlancSyncResult>('sync.dismissRecoveryPrompt'));
+   }
+ 
+   async searchContents(query: string) {
+@@ -498,6 +549,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+     this.busy_ = true;
+     this.notice_ = '';
+     this.joined_ = '';
++    this.recoveryNote_ = '';
+     const lifetime = this.lifetime_;
+     try {
+       const result = await effect();
+diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+index 2aea1e8..853ff2b 100644
+--- a/chrome/browser/ui/webui/settings/settings_ui.cc
++++ b/chrome/browser/ui/webui/settings/settings_ui.cc
+@@ -360,7 +360,16 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+   html_source->AddString("blancSyncFirstUploadTitle", u"Add this computer’s favorites to your sync?");
+   html_source->AddString("blancSyncFirstUploadBody", u"{count} favorites on this computer would be added to your account. Choose Not now to keep these favorites only on this computer.");
+ #endif
+-  html_source->AddString("blancSyncRecoveryUnavailable", u"Recovery-code export is not available in this preview.");
++  html_source->AddString("blancSyncRecoveryCopy", u"Copy recovery code");
++  html_source->AddString("blancSyncRecoveryRowTitle", u"Recovery code");
++  html_source->AddString("blancSyncRecoveryRowHint", u"Lets a device join this sync when none of your other devices is at hand. Keep it in your password manager.");
++  html_source->AddString("blancSyncRecoveryRowCopy", u"Copy");
++  html_source->AddString("blancSyncRecoveryDialogTitle", u"Copy your sync recovery code?");
++  html_source->AddString("blancSyncRecoveryDialogDetail", u"Anyone with this code can read and change your synced data. Paste it into your password manager now, and nowhere else.");
++  html_source->AddString("blancSyncRecoveryDialogCopy", u"Copy to Clipboard");
++  html_source->AddString("blancSyncRecoveryDialogCancel", u"Cancel");
++  html_source->AddString("blancSyncRecoveryCopied", u"Copied. Paste it into your password manager.");
++  html_source->AddString("blancSyncSpacesOffFailed", u"Spaces sync could not be turned off. Try again.");
+ 
+   AddSettingsPageUIHandler(std::make_unique<AppearanceHandler>(web_ui));
+   // Blanc's lists and interface language (S1.7).
