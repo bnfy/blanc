@@ -1,56 +1,147 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Blanc2Header from '../../components/Blanc2Header.astro';
+import Blanc2Footer from '../../components/Blanc2Footer.astro';
+import SpaceSymbol from '../../components/SpaceSymbol.astro';
+import '../../styles/blanc-2/guide.css';
+import '../../styles/blanc-2/profiles.css';
+
+const profiles = [
+  {
+    name: 'Personal', icon: 'house', account: 'kai@example.com',
+    messages: ['Your festival tickets', 'Sunday pickup game', 'Photos from Lisbon'],
+    favorites: [['YouTube', 'youtube.com'], ['Reddit', 'reddit.com'], ['Nintendo', 'nintendo.com']],
+  },
+  {
+    name: 'Studio', icon: 'briefcase', account: 'kai@studio.example',
+    messages: ['New cover art', 'Thursday shoot schedule', 'Proofs for the printer'],
+    favorites: [['Notion', 'notion.so'], ['GitHub', 'github.com'], ['MDN', 'developer.mozilla.org']],
+  },
+] as const;
 ---
 <BaseLayout
-  title="Local Profiles and Multiple Windows | Blanc Browser"
-  description="Separate cookies, site data, Favorites, history, and permissions with Blanc’s local profiles. Use independent windows, with no account required."
+  title="Profiles | Separate work and personal accounts in Blanc 2"
+  description="Use two accounts on the same site in Blanc 2. Create a local profile, open its window and see how sign-ins, Favorites and Spaces work across profiles."
   path="/features/profiles"
   page="feature-profiles"
-  current="features"
-  ogImage="/feature-profiles.png"
-  ogImageAlt="Blanc Settings showing Personal and a separate named local profile."
+  newsletterPrompt={false}
+  social="rich"
+  ogImage="/feature-profiles.png?blanc-2"
+  ogImageAlt="Blanc 2 Profiles. Two portraits of the same person, one for Personal and one for Studio."
 >
   <script type="application/ld+json" is:inline slot="head">
-{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://blanc.day/features"},{"@type":"ListItem","position":3,"name":"Profiles & Windows","item":"https://blanc.day/features/profiles"}]}
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://blanc.day/" },
+        { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://blanc.day/features" },
+        { "@type": "ListItem", "position": 3, "name": "Profiles", "item": "https://blanc.day/features/profiles" }
+      ]
+    }
   </script>
-<main id="main-content" class="feature-page feature-detail-page">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/features">features</a><span aria-hidden="true">/</span><span aria-current="page">profiles & windows</span></nav>
-  <section class="feature-hero feature-hero--detail feature-hero--text" aria-labelledby="profiles-title">
-    <h1 id="profiles-title">Separate browsing identities. Keep every window independent.</h1>
-    <p>Keep work logins apart from your personal browsing, with no account needed.</p>
-  </section>
-  <figure class="product-capture feature-capture released-capture">
-    <a href="/feature-captures/profiles-v1.36.0.png" aria-label="View full Profiles & Windows capture"><img src="/feature-captures/profiles-v1.36.0.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Blanc Settings showing Personal and a separate named local profile." /></a>
-    <figcaption>Create and manage local profile windows in Settings.</figcaption>
-  </figure>
-  <section class="feature-copy-grid feature-copy-grid--top" aria-labelledby="profiles-section-0">
-    <div><h2 id="profiles-section-0">Sign into the same site in different profiles.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Start with Personal</h3><p>Personal is permanent and keeps your existing Blanc data. In Settings, name another profile and choose Create profile window.</p></article>
-      <article><h3>Keep browsing data separate</h3><p>Named profiles isolate cookies, site data, Favorites, history, download metadata, and remembered permissions. Their ordinary and private sessions are separate from other profiles.</p></article>
-      <article><h3>Open more than one window</h3><p>Each native window owns its tabs, groups, Island panel, and Recently Closed list. Saved windows return to their associated profile after relaunch.</p></article>
-    </div>
-  </section>
-  <figure class="product-capture feature-capture released-capture">
-    <a href="/feature-captures/profile-window-v1.36.0.png" aria-label="View the separate Studio profile window"><img src="/feature-captures/profile-window-v1.36.0.webp" width="1440" height="900" loading="lazy" decoding="async" alt="A separate Studio profile window with an empty tab set and no Personal Favorites." /></a>
-    <figcaption>The Studio profile opens its own window without Personal’s tabs or Favorites. Device-level preferences and blocking totals remain shared.</figcaption>
-  </figure>
-  <section class="feature-copy-grid" aria-labelledby="profiles-section-1">
-    <div><h2 id="profiles-section-1">A profile is a browsing identity on this device.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Device preferences stay consistent</h3><p>Appearance, network and privacy preferences, usage-measurement choices, and Patron status remain shared across the device.</p></article>
-      <article><h3>Sync belongs to Personal</h3><p>Sync is available only to Personal. Creating a named profile does not create another synced identity.</p></article>
-      <article><h3>Delete deliberately</h3><p>Deleting a named profile requires its exact name. It closes that profile’s windows and removes its browsing data and saved spaces. Files you downloaded remain on disk; Personal cannot be deleted.</p></article>
-    </div>
-  </section>
-  <aside class="truth-note" aria-labelledby="profiles-note-title">
-    <h2 id="profiles-note-title">Separate site data, not separate operating-system users.</h2>
-    <p>Profiles separate browsing identities inside Blanc. They are not password-protected vaults or a security boundary against someone who can use your device account. Named profile data stays on this device.</p>
-    <a class="text-link" href="/features/sync" data-track="feature_cta_click" data-feature="profiles" data-cta-position="related-feature">See what Personal can sync <span aria-hidden="true">↗</span></a>
-  </aside>
-  <section class="feature-close" aria-labelledby="profiles-close-title">
-    <h2 id="profiles-close-title">Make room for the way you browse.</h2>
-    <a class="cta" href="/download" data-track="feature_cta_click" data-feature="profiles" data-cta-position="feature-close">Download Blanc</a>
-  </section>
-</main>
+  <Blanc2Header slot="header" page="feature-profiles" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="blanc-guide profiles-guide">
+    <section class="guide-intro" aria-labelledby="profiles-title">
+      <div>
+        <a class="guide-back" href="/features#guides">← All guides</a>
+        <h1 id="profiles-title">Profiles<span>.</span></h1>
+        <p>Stay signed in to two accounts on the same site. Give work its own window and keep your personal tabs and Favorites close by.</p>
+        <div class="guide-actions">
+          <a class="guide-button" href="#try-profiles">Try it <span aria-hidden="true">↓</span></a>
+          <a href="#create-profile">Create a profile</a>
+        </div>
+      </div>
+      <div class="profile-art" aria-hidden="true">
+        {profiles.map(({name, icon}) => <div class="portrait">
+          <div class="portrait-crop"><img src="/blanc-2/profiles.webp" alt="" width="1536" height="1024" fetchpriority="high" /></div>
+          <span><SpaceSymbol name={icon} />{name}</span>
+        </div>)}
+        <svg class="profile-rays" viewBox="0 0 94 76">
+          <path d="M6 72C22 36 41 6 48 12S26 57 6 72M32 68Q84 16 88 31T32 68M3 54Q3 0 15 2T3 54"/>
+        </svg>
+      </div>
+    </section>
+    <section class="profile-try" id="try-profiles" aria-labelledby="profiles-section-0">
+      <div class="guide-split">
+        <div>
+          <h2 id="profiles-section-0">One site.<br /> Two inboxes<span>.</span></h2>
+          <p>Each profile keeps its own cookies, site data and Favorites. Sign in to your work account in Studio and your personal inbox stays open in Personal.</p>
+          <p>Switch between the two sample windows to see what changes.</p>
+        </div>
+        <div class="profile-demo">
+          <fieldset>
+            <legend class="sr-only">Preview a profile window</legend>
+            {profiles.map(({name, icon}, i) => <label>
+              <input type="radio" name="profile-preview" value={name} checked={i === 0} aria-controls={'preview-' + name} />
+              <SpaceSymbol name={icon} />{name}
+            </label>)}
+          </fieldset>
+          <div class="sample-windows" aria-live="polite" aria-atomic="true">
+            {profiles.map(({name, account, messages, favorites}) =>
+              <div class="sample-window" id={'preview-' + name}>
+                <div class="sample-address"><i></i><i></i><i></i><span>mail.example.com</span></div>
+                <div class="sample-inbox">
+                  <div class="sample-account">
+                    <span class="sample-avatar"><img src="/blanc-2/profiles.webp" alt="" width="1536" height="1024" /></span>
+                    <div><strong>Inbox</strong><!--email_off--><span>{account}</span><!--/email_off--></div>
+                  </div>
+                  <ul>{messages.map(subject => <li>{subject}</li>)}</ul>
+                </div>
+                <div class="sample-favorites">
+                  <strong>Favorites</strong>
+                  {favorites.map(([title, host]) => <img src={'/favicons/' + host + '.ico'} width="22" height="22" alt={title} />)}
+                </div>
+              </div>)}
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="guide-split profile-setup" id="create-profile" aria-labelledby="profiles-section-1">
+      <h2 id="profiles-section-1">Make a<br /> profile<span>.</span></h2>
+      <ol>
+        <li><strong>Open Settings</strong> Type <kbd>/settings</kbd> in the <a href="/features/island">Island</a> and press Enter.</li>
+        <li><strong>Find the profile picker</strong> Choose <b>Profiles</b> in the sidebar, then click the <b>Profiles</b> row.</li>
+        <li><strong>Choose Add</strong> Give the profile a name like Studio and click <b>Done</b>. Sign in to your sites in the new window.</li>
+      </ol>
+    </section>
+    <section class="guide-steps" aria-labelledby="profiles-note-title">
+      <div class="guide-split">
+        <h2 id="profiles-note-title">What stays<br /> separate<span>?</span></h2>
+        <div class="guide-answers">
+          <details open>
+            <summary>Do I need a profile or a Space?</summary>
+            <p>Use a profile for a different sign-in. Use <a href="/features/spaces" data-track="feature_cta_click" data-feature="profiles" data-cta-position="related-feature">Spaces</a> for different sets of tabs that share a sign-in. You can keep several Spaces in each profile.</p>
+          </details>
+          <details>
+            <summary>How do I switch profiles?</summary>
+            <p>Choose a profile in the picker to open its window. If you already have both windows open, switch between them as usual.</p>
+            <p>The Island’s Spaces menu also lists Spaces by profile. Choose one from another profile and Blanc opens it in that profile’s window.</p>
+          </details>
+          <details>
+            <summary>Can I just open another window?</summary>
+            <p>A second window in the same profile gives you another set of tabs with the same site sign-ins. For a second account, open a different profile.</p>
+          </details>
+          <details>
+            <summary>Which profile can I sync?</summary>
+            <p>Blanc Sync is available in a regular window of your default profile. Additional profiles stay on this computer.</p>
+          </details>
+          <details>
+            <summary>Can someone else open my profile?</summary>
+            <p>Anyone using your computer account can choose a profile in the picker. If you share a computer, use separate computer accounts to keep your browsing private.</p>
+          </details>
+          <details>
+            <summary>How do I remove a profile?</summary>
+            <p>Open the menu on its card in the picker and choose the delete option. Check the profile name before you confirm. Removing a profile closes its windows and deletes its local browsing data.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="guide-end" aria-labelledby="profiles-close-title">
+      <h2 id="profiles-close-title">Try it in Blanc 2<span>.</span></h2>
+      <a class="guide-button" href="/download#betas" data-track="feature_cta_click" data-feature="profiles" data-cta-position="feature-close">Download the beta <span aria-hidden="true">↓</span></a>
+      <p>Using Blanc 1? <a href="/support#profiles">Read the original guide</a>.</p>
+    </section>
+  </main>
 </BaseLayout>

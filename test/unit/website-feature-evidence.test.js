@@ -25,6 +25,7 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const profiles2Ledger = JSON.parse(read('docs/website-blanc-2-profiles-claims.json'));
 const spaces2Ledger = JSON.parse(read('docs/website-blanc-2-workspaces-claims.json'));
 movedPages.set(spaces2Ledger.retiredFrom, spaces2Ledger.pageSource);
 const start2Ledger = JSON.parse(read('docs/website-blanc-2-start-page-claims.json'));
@@ -71,7 +72,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger, spaces2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger, spaces2Ledger, profiles2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -210,6 +211,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Profiles guide', profiles2Ledger, 'site/src/pages/features/profiles.astro'],
   ['Spaces guide', spaces2Ledger, 'site/src/pages/features/spaces.astro'],
   ['Start Page guide', start2Ledger, 'site/src/pages/features/start-page.astro'],
   ['Quiet Tabs guide', quiet2Ledger, 'site/src/pages/features/quiet-tabs.astro'],
@@ -246,6 +248,26 @@ for (const [name, record, pageSource] of [
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
   }
+});
+
+test('the Profiles guide matches the desktop picker, local sessions and Sync scope', () => {
+  const guide = normalize(read(profiles2Ledger.retiredFrom));
+  assert.equal(profiles2Ledger.claims.filter(c => c.id.startsWith('key-step-')).length, 3);
+  for (const { publicRelease } of Object.values(profiles2Ledger.releases)) {
+    const source = file => execFileSync('git', ['show', publicRelease + ':chromium/' + file],
+      { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
+    const picker = source('tests/fork-steps/profiles.mjs');
+    for (const id of ['#blancProfiles', '#addProfile', '#nameInput', '#doneButton', '#removeConfirmationButton']) {
+      assert.ok(picker.includes(id), publicRelease + ' ' + id);
+    }
+    assert.ok(picker.includes('each profile sees only its own Favorites') && picker.includes('document.cookie'));
+    assert.ok(source('blanc/island/overlay.js').includes("cmd: '/settings'") && guide.includes('/settings'));
+    assert.ok(source('blanc/browser/ui/chromium_settings_handler.inc').includes('ProfilePicker::Show('));
+    assert.ok(source('blanc/browser/ui/spaces_across_profiles.inc').includes('OpenSpaceInProfile('));
+    const sync = source('blanc/browser/sync/desktop_sync_service.cc');
+    assert.ok(sync.includes('ProfileManager::GetInitialProfileDir()') && sync.includes('!profile->IsRegularProfile()'));
+  }
+  assert.doesNotMatch(guide, /Create profile window|requires its exact name|Personal is permanent/);
 });
 
 test('Spaces commands, presets, limits and recovery match the published desktop builds', () => {

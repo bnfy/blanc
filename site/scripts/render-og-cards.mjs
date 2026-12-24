@@ -56,9 +56,7 @@ const CARDS = [
   },
   {
     out: 'feature-profiles.png',
-    capture: 'profiles-v1.36.0.png',
-    kicker: 'profiles & windows',
-    headline: 'Separate browsing identities. Keep every window independent.',
+    layout: 'guide', slug: 'profiles', art: '.profile-art', size: 108, top: 174, width: 565, artTop: 60,
   },
   {
     // /bangs has no Island figure of its own since its redesign, so the card
