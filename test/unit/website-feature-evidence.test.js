@@ -23,6 +23,7 @@ const cinemaLedger = JSON.parse(read('docs/website-cinematic-homepage-claims-v1.
 const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
+const about2Ledger = JSON.parse(read('docs/website-blanc-2-about-claims.json'));
 const trust2Ledger = JSON.parse(read('docs/website-blanc-2-trust-claims.json'));
 const policyLedger = JSON.parse(read('docs/website-blanc-2-privacy-claims.json'));
 const arcWelcomeLedger = JSON.parse(read('docs/website-arc-welcome-claims.json'));
@@ -54,7 +55,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -190,6 +191,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
+  ['About disclosures', about2Ledger, 'site/src/pages/about.astro'],
   ['Privacy & Security disclosures', trust2Ledger, 'site/src/pages/trust.astro'],
 ]) test(`Blanc 2 ${name} map to the three public desktop betas`, () => {
   assert.equal(record.retiredFrom, pageSource);
@@ -213,6 +215,18 @@ for (const [name, record, pageSource] of [
     assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => record.evidenceGroups[key]), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+  }
+});
+
+test('About uses the published Mac artwork and reviewed copy', () => {
+  const { icon, releases, retiredFrom, claims } = about2Ledger;
+  const source = read(retiredFrom);
+  assert.ok(source.includes('src="' + icon.asset.slice('site/public'.length) + '"'));
+  const published = execFileSync('git', ['show', releases.mac.publicRelease + ':' + icon.source], { cwd: root });
+  assert.ok(published.equals(fs.readFileSync(path.join(root, icon.asset))), 'Mac icon differs from the published build');
+  const reviewed = new Set(claims.map(claim => claim.exactWording));
+  for (const [, , html] of source.matchAll(/<(h[12]|p)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+    assert.ok(reviewed.has(normalize(html)), normalize(html));
   }
 });
 

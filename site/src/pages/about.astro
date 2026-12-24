@@ -1,83 +1,81 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import '../styles/blanc-2/about.css';
 ---
 <BaseLayout
   title="About Blanc Browser — Independent by design"
-  description="Blanc is a minimal desktop browser built on Chromium, with a floating Island, built-in ad and tracker blocking, and no advertising business."
+  description="Meet Bananify, the independent studio behind Blanc. See how Blanc 2 is built, how Patrons fund development and where to check the source code."
   path="/about"
   page="about"
   current="about"
-  ogTitle="About Blanc Browser — Independent by design"
-  ogDescription="What Blanc is, what it stands for, and how it is built and funded."
+  newsletterPrompt={false}
 >
-<main id="main-content" class="about-page">
-  <section class="about-hero" aria-labelledby="about-title">
-    <p class="section-kicker">about blanc</p>
-    <h1 id="about-title">Independent by design.</h1>
-    <p>Blanc is a desktop browser for macOS, Windows and Linux, built on Chromium. One floating Island holds your tabs, navigation and page controls, so the page stays in front, and ad and tracker blocking is built in.</p>
-  </section>
-
-  <section class="about-proof-list" aria-label="What Blanc stands for and how it is built">
-    <article class="about-proof-row">
-      <p class="about-label">the idea</p>
+  <Blanc2Header slot="header" page="about" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="about-page">
+    <header class="about-hero">
       <div>
-        <h2>Less browser around the page.</h2>
-        <p>Tabs, navigation and page controls share a compact Island in a slim top band. Its expanded panel opens over the page.</p>
-        <a class="text-link" href="/features/island">Meet the Island <span aria-hidden="true">↗</span></a>
+        <h1 id="about-title">Independent<br /> by <span>design.<svg viewBox="0 0 335 36" aria-hidden="true">
+          <path d="M4 24C66 3 245-9 325 10c13 3 10 11-4 10C221 11 98 18 11 35 3 36-4 29 4 24Z"/>
+          <path d="M61 34C118 21 225 15 286 24 205 20 124 28 61 34Z"/>
+        </svg></span></h1>
+        <p>We’re <a href="https://bnfy.me" target="_blank" rel="noopener">Bananify</a>, the studio behind Blanc, a browser for Mac, Windows and Linux. We don’t sell ads or take venture funding.</p>
+        <div class="about-actions">
+          <a class="about-button" href="/download#betas" data-track="download_click" data-cta-position="about-hero">Try Blanc 2 beta <img src="/blanc-2/arrow-up-right.svg" width="22" height="22" alt="" /></a>
+          <a href="#funding">How it’s funded <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
-    </article>
+      <figure class="about-art" aria-label="The orange Blanc 2 Mac app icon balanced on the Island.">
+        <svg class="about-loop" viewBox="0 0 600 480" fill="none" aria-hidden="true">
+          <path pathLength="1" d="M37 237C132 131 501 15 561 117C638 247 86 446 38 337C-4 242 416 60 540 111"/>
+          <path pathLength="1" d="M86 352C216 372 573 205 557 124"/>
+        </svg>
+        <div class="about-balance">
+          <img class="about-icon" src="/blanc-2/blanc-2-dock.png" width="1024" height="1024" alt="" fetchpriority="high" />
+          <svg class="about-ticks" viewBox="0 0 105 103" aria-hidden="true">
+            <path d="M5 74C9 62 19 43 28 34Q42 27 40 42L11 79Q4 87 5 74ZM31 86C48 67 75 46 89 42Q105 43 96 56L37 92Q23 99 31 86ZM50 98Q74 85 96 84Q106 89 98 95L52 103Q44 104 50 98Z"/>
+          </svg>
+          <img class="about-island" src="/blanc-2/Island.svg" width="914" height="84" alt="" />
+        </div>
+      </figure>
+    </header>
 
-    <article class="about-proof-row">
-      <p class="about-label">built in</p>
+    <section class="about-idea" aria-labelledby="idea-title">
+      <div class="about-row">
+        <h2 id="idea-title">More room<br /> for the web<span>.</span></h2>
+        <div>
+          <p>You can have a dozen tabs open and still give the page your full attention. We put tabs, search and page controls in one floating bar called <a href="/#island">the Island</a>. Open it when you want to switch tabs.</p>
+          <p>We built Blanc 2 on Chromium so you can <a href="/features">add extensions from the Chrome Web Store</a>. We also built in <a href="/trust#ad-blocking">Blanc Blocker</a> to stop known ads and trackers by default.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-row" id="funding" aria-labelledby="funding-title">
+      <h2 id="funding-title">Who pays<br /> for Blanc? <img class="about-heart" src="/blanc-2/Heart.svg" alt="" width="36" height="36" /></h2>
       <div>
-        <h2>Blocking that is already there.</h2>
-        <p>Blanc Blocker stops ads and known trackers at the browser level, without asking you to start with an extension. It is on by default and also protects private tabs.</p>
-        <a class="text-link" href="/features/ad-blocking">See site controls <span aria-hidden="true">↗</span></a>
+        <p>Blanc is free to use, including tab groups and saved Blanc Spaces. People who want to support development can subscribe to <a href="/patron">Blanc Patron</a>. A subscription doesn’t unlock any features.</p>
+        <p>Patron costs US$30 a year or US$4 a month, plus applicable tax. Earlier one-time supporters keep their lifetime Patron access.</p>
+        <a class="about-action" data-track="supporter_click" data-cta-position="about-supporter" href="https://buy.polar.sh/polar_cl_auwRq39Q2hIVLJwANEqFWgWuZ8DGjdJmEI4mE0JaNDf" target="_blank" rel="noopener">Become a Patron <span aria-hidden="true">↗</span></a>
       </div>
-    </article>
+    </section>
 
-    <article class="about-proof-row">
-      <p class="about-label">the model</p>
+    <section class="about-row" aria-labelledby="review-title">
+      <h2 id="review-title">Who checks<br /> the code?</h2>
       <div>
-        <h2>Independently controlled, without an ads business.</h2>
-        <p>Blanc has no venture funding and no investors setting its product agenda or exit timetable. It is not funded by selling ads or turning browsing activity into an audience product. That keeps the incentives simple: make a browser people want to keep using.</p>
+        <p>We publish Blanc’s own code on <a href="https://github.com/bnfy/blanc">GitHub</a> under the MIT license. The Blanc name, logos and third-party code have <a href="/support#open-source">separate terms</a>.</p>
+        <p>AI assists implementation and security review. The maintainer remains accountable for product decisions and release approval. No independent external security audit has been completed.</p>
+        <a class="about-action" href="/trust#release-verification-title">Verify a download <span aria-hidden="true">↗</span></a>
       </div>
-    </article>
+    </section>
 
-    <article class="about-proof-row">
-      <p class="about-label">open source</p>
-      <div>
-        <h2>Code you can read.</h2>
-        <p>Blanc’s own code is MIT-licensed and public on GitHub. Its name and logos, and the third-party components it includes, keep their own terms.</p>
-        <a class="text-link" href="/support#open-source">Licensing and exceptions <span aria-hidden="true">↗</span></a>
+    <section class="about-contact" aria-labelledby="about-close-title">
+      <h2 id="about-close-title">Questions reach a human.</h2>
+      <div class="about-actions">
+        <!--email_off--><a class="about-button" href="mailto:support@blanc.day">support@blanc.day <img src="/blanc-2/arrow-up-right.svg" width="22" height="22" alt="" /></a><!--/email_off-->
+        <a href="/changelog" data-track="feature_cta_click" data-feature="changelog" data-cta-position="about-close">See what’s new <span aria-hidden="true">↗</span></a>
       </div>
-    </article>
-
-    <article class="about-proof-row">
-      <p class="about-label">the evidence</p>
-      <div>
-        <h2>Public checks, with their limits stated.</h2>
-        <p>Blanc publishes source, release checks, signed manifests, an SBOM, and compatibility evidence. No independent external security audit has been completed. Those records support specific claims; they are not an external certification or a blanket security guarantee.</p>
-        <p>Blanc has no general third-party extension runtime. Its device-bound Touch ID passkeys are macOS-only, and its optional 1Password bridge isn’t available on Windows on Arm.</p>
-        <a class="text-link" href="/trust">Privacy and security <span aria-hidden="true">↗</span></a>
-      </div>
-    </article>
-
-    <article class="about-proof-row about-supporter">
-      <p class="about-label">how it’s funded</p>
-      <div>
-        <h2>The browser is complete without a subscription.</h2>
-        <p>Every feature is free, including tab groups and saved Blanc Spaces. Blanc Patron is the optional subscription: US$30 per year or US$4 per month, plus applicable tax. It funds Blanc’s development and unlocks nothing. Earlier one-time supporters keep their lifetime Patron access.</p>
-        <a class="text-link" data-track="supporter_click" data-cta-position="about-supporter" href="https://buy.polar.sh/polar_cl_auwRq39Q2hIVLJwANEqFWgWuZ8DGjdJmEI4mE0JaNDf" target="_blank" rel="noopener">become a Patron <span aria-hidden="true">↗</span></a>
-      </div>
-    </article>
-  </section>
-
-  <p class="about-maker">Made by <a href="https://bnfy.me" target="_blank" rel="noopener">Bananify</a>, an independent software studio. AI assists implementation and security review; the maintainer remains accountable for product decisions and release approval. AI-assisted checks and maintainer review do not constitute an independent security audit.</p>
-
-  <section class="about-close" aria-labelledby="about-close-title">
-    <h2 id="about-close-title">Questions reach a human.</h2>
-    <p>Email <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off-->, or see the <a href="/changelog" data-track="feature_cta_click" data-feature="changelog" data-cta-position="about-close">public changelog</a> for what shipped most recently.</p>
-  </section>
-</main>
+    </section>
+  </main>
 </BaseLayout>

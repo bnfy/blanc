@@ -1,0 +1,207 @@
+{
+  "reviewed": "2026-12-24",
+  "scope": "About Blanc. Product statements refer to the published Blanc 2 desktop betas. The studio and Patron terms carry forward the existing About disclosures.",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.31",
+      "sourceSha": "1768d68f1c5842fdbca098450a7546fefdbe6cbb",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.31-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.970",
+      "sourceSha": "5668c6516a7d281921be475a59c28251e29b134c",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.970-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.976",
+      "sourceSha": "02ddec76a364ff1825d15632b8969dc188ef1d96",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.976-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "studio": {
+      "evidence": [
+        "LICENSE",
+        "README.md"
+      ],
+      "references": [
+        "docs/website-revamp-claims-v1.27.json",
+        "site/src/data/support-questions.json",
+        "docs/security-assessment.md"
+      ],
+      "qualification": "Studio, funding and maintainer disclosures carry forward the owner’s About and Support statements. The license covers Blanc-owned code. Names, logos and third-party components retain separate terms. Maintainer review with AI assistance is not an independent audit."
+    },
+    "island": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/island-hover-open.js"
+      ],
+      "references": [
+        "site/public/blanc-2/Island.svg"
+      ],
+      "qualification": "The illustrated Island is the launch page artwork. More room for reading is a design goal. The number of tabs is an example, not a performance or capacity claim."
+    },
+    "extensions": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/island/extensions.js"
+      ],
+      "qualification": "Desktop beta only. The Island offers Chrome Web Store discovery and installation. Support varies by extension."
+    },
+    "blocking": {
+      "evidence": [
+        "chromium/patches/0002-canonical-layout.patch",
+        "chromium/blanc/services/blocker/blocking_policy.inc"
+      ],
+      "qualification": "Blocking is on by default and applies to known requests. Filters can miss ads or trackers."
+    },
+    "patron": {
+      "evidence": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "references": [
+        "docs/website-v1.33-claims.json",
+        "site/src/pages/patron.astro",
+        "site/src/data/support-questions.json"
+      ],
+      "qualification": "Browser Patron is optional. The active status controls the support prompt, not tab groups or saved Spaces. Prices and earlier lifetime terms apply to browser Patron only, before applicable tax."
+    }
+  },
+  "icon": {
+    "source": "chromium/blanc/branding/beta/dock/Blanc2-light.png",
+    "asset": "site/public/blanc-2/blanc-2-dock.png",
+    "qualification": "The optional Blanc 2 Mac icon, shown as an illustration. Ink remains the default."
+  },
+  "retiredFrom": "site/src/pages/about.astro",
+  "retiredWording": [
+    "Public checks, with their limits stated.",
+    "Blanc publishes source, release checks, signed manifests, an SBOM, and compatibility evidence. No independent external security audit has been completed. Those records support specific claims; they are not an external certification or a blanket security guarantee.",
+    "Independently controlled, without an ads business.",
+    "Blanc has no venture funding and no investors setting its product agenda or exit timetable. It is not funded by selling ads or turning browsing activity into an audience product. That keeps the incentives simple: make a browser people want to keep using.",
+    "The browser is complete without a subscription.",
+    "Email support@blanc.day, or see the public changelog for what shipped most recently.",
+    "about blanc",
+    "Blanc is a desktop browser for macOS, Windows and Linux, built on Chromium. One floating Island holds your tabs, navigation and page controls, so the page stays in front, and ad and tracker blocking is built in.",
+    "Less browser around the page.",
+    "Tabs, navigation and page controls share a compact Island in a slim top band. Its expanded panel opens over the page.",
+    "Blocking that is already there.",
+    "Blanc Blocker stops ads and known trackers at the browser level, without asking you to start with an extension. It is on by default and also protects private tabs.",
+    "Code you can read.",
+    "Blanc’s own code is MIT-licensed and public on GitHub. Its name and logos, and the third-party components it includes, keep their own terms.",
+    "Made by Bananify, an independent software studio. AI assists implementation and security review; the maintainer remains accountable for product decisions and release approval. AI-assisted checks and maintainer review do not constitute an independent security audit.",
+    "Every feature is free, including tab groups and saved Blanc Spaces. Blanc Patron is the optional subscription: US$30 per year or US$4 per month, plus applicable tax. It funds Blanc’s development and unlocks nothing. Earlier one-time supporters keep their lifetime Patron access.",
+    "Blanc has no general third-party extension runtime. Its device-bound Touch ID passkeys are macOS-only, and its optional 1Password bridge isn’t available on Windows on Arm."
+  ],
+  "claims": [
+    {
+      "id": "about-2-title",
+      "source": "site/src/pages/about.astro",
+      "exactWording": "Independent by design.",
+      "verdict": "verified",
+      "evidenceGroups": [
+        "studio"
+      ]
+    },
+    {
+      "id": "about-2-intro",
+      "source": "site/src/pages/about.astro",
+      "exactWording": "We’re Bananify, the studio behind Blanc, a browser for Mac, Windows and Linux. We don’t sell ads or take venture funding.",
+      "verdict": "verified",
+      "evidenceGroups": [
+        "studio"
+      ]
+    },
+    {
+      "id": "about-2-idea",
+      "source": "site/src/pages/about.astro",
+      "exactWording": "More room for the web.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "island"
+      ]
+    },
+    {
+      "id": "about-2-tabs",
+      "source": "site/src/pages/about.astro",
+      "exactWording": "You can have a dozen tabs open and still give the page your full attention. We put tabs, search and page controls in one floating bar called the Island. Open it when you want to switch tabs.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "island"
+      ]
+    },
+    {
+      "id": "about-2-extensions",
+      "source": "site/src/pages/about.astro",
+      "exactWording": "We built Blanc 2 on Chromium so you can add extensions from the Chrome Web Store. We also built in Blanc Blocker to stop known ads and trackers by default.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "extensions",
+        "blocking"
+      ]
+    },
+    {
+      "id": "about-2-funding",
+      "source": "site/src/pages/about.astro",
+      "exactWording": "Who pays for Blanc?",
+      "verdict": "verified",
+      "evidenceGroups": [
+        "patron"
+      ]
+    },
+    {
+      "id": "about-2-free",
+      "source": "site/src/pages/about.astro",
+      "exactWording": "Blanc is free to use, including tab groups and saved Blanc Spaces. People who want to support development can subscribe to Blanc Patron. A subscription doesn’t unlock any features.",
+      "verdict": "verified",
+      "evidenceGroups": [
+        "patron"
+      ]
+    },
+    {
+      "id": "about-2-pricing",
+      "source": "site/src/pages/about.astro",
+      "exactWording": "Patron costs US$30 a year or US$4 a month, plus applicable tax. Earlier one-time supporters keep their lifetime Patron access.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "patron"
+      ]
+    },
+    {
+      "id": "about-2-review",
+      "source": "site/src/pages/about.astro",
+      "exactWording": "Who checks the code?",
+      "verdict": "verified",
+      "evidenceGroups": [
+        "studio"
+      ]
+    },
+    {
+      "id": "about-2-license",
+      "source": "site/src/pages/about.astro",
+      "exactWording": "We publish Blanc’s own code on GitHub under the MIT license. The Blanc name, logos and third-party code have separate terms.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "studio"
+      ]
+    },
+    {
+      "id": "about-2-audit",
+      "source": "site/src/pages/about.astro",
+      "exactWording": "AI assists implementation and security review. The maintainer remains accountable for product decisions and release approval. No independent external security audit has been completed.",
+      "verdict": "qualified",
+      "evidenceGroups": [
+        "studio"
+      ]
+    },
+    {
+      "id": "about-2-contact",
+      "source": "site/src/pages/about.astro",
+      "exactWording": "Questions reach a human.",
+      "verdict": "verified",
+      "evidenceGroups": [
+        "studio"
+      ]
+    }
+  ]
+}
