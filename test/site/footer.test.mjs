@@ -42,7 +42,7 @@ const social = [
 test('footer groups, legal links and conditional privacy choices render on every page', async () => {
   const page = await openPage();
   try {
-    for (const [path, privacy] of [['/blanc-1', true], ['/features/island', true], ['/privacy', false], ['/terms', false]]) {
+    for (const [path, privacy] of [['/blanc-1', true], ['/features/command-palette', true], ['/privacy', false], ['/terms', false]]) {
       await page.goto(`${baseURL}${path}`);
       const footer = page.locator('#site-footer');
       assert.deepEqual(await footer.locator('h2').allTextContents(), ['Explore', 'Resources', 'Blanc'], path);
@@ -88,7 +88,7 @@ test('footer fits every page and width with its controls inside the viewport', {
   try {
     for (const width of [320, 390, 768, 900, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ['/blanc-1', '/features', '/features/island', '/media', '/privacy']) {
+      for (const path of ['/blanc-1', '/features', '/features/command-palette', '/media', '/privacy']) {
         await page.goto(`${baseURL}${path}`);
         await page.evaluate(() => document.fonts.ready);
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -118,7 +118,7 @@ test('a gold horizon rule marks the footer seam on every page profile without ov
   try {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ['/blanc-1', '/features/island', '/privacy', '/mail']) {
+      for (const path of ['/blanc-1', '/features/command-palette', '/privacy', '/mail']) {
         await page.goto(`${baseURL}${path}`);
         const seam = await page.locator('#site-footer').evaluate(footer => {
           const glow = getComputedStyle(footer, '::before');
@@ -157,7 +157,7 @@ test('footer text meets AA contrast on its band, including the light homepage', 
       // Blanc's footers draw the H3 lockup inline (BlancLockup.astro); its
       // lettering takes the wordmark ink, including the homepage.
       ['/blanc-1', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
-      ['/features/island', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
+      ['/features/command-palette', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
       ['/privacy', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
       // The Mail pages pair the Blancmail lettering with the Champagne canvas.
       ['/mail', 'rgb(245, 239, 225)', '/mail/wordmark/blancmail-lettering-light.svg'],
@@ -208,7 +208,7 @@ test('footer column links sit closer with a mouse and keep their rows on touch s
   const rowHeights = async page => {
     await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin
       ? route.continue() : route.abort());
-    await page.goto(`${baseURL}/features/island`);
+    await page.goto(`${baseURL}/features/command-palette`);
     await page.evaluate(() => document.fonts.ready);
     return page.locator('.website-footer-grid nav a').evaluateAll(links => links.map(a => a.getBoundingClientRect().height));
   };
@@ -228,7 +228,7 @@ test('footer column links sit closer with a mouse and keep their rows on touch s
 test('social links are named icons with room to tap', async () => {
   const page = await openPage();
   try {
-    for (const path of ['/blanc-1', '/features/island']) {
+    for (const path of ['/blanc-1', '/features/command-palette']) {
       await page.goto(`${baseURL}${path}`);
       const links = await page.locator('#site-footer nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => {
         const box = a.getBoundingClientRect();

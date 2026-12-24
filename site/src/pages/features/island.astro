@@ -1,16 +1,23 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import NativeWindowFigure from '../../components/NativeWindowFigure.astro';
+import Blanc2Header from '../../components/Blanc2Header.astro';
+import Blanc2Footer from '../../components/Blanc2Footer.astro';
+import IslandGuideDemo from '../../components/IslandGuideDemo.astro';
+import '../../styles/blanc-2/guide.css';
+
+const shortcuts = [
+  ['Focus the address', 'L'],
+  ['New tab', 'T'],
+  ['New private tab', 'Shift + N'],
+  ['Reopen the last closed tab', 'Shift + T'],
+];
 ---
 <BaseLayout
-  title={"A Minimal Browser UI That Stays Out of Your Way | Blanc"}
-  description={"Blanc replaces a traditional tab strip and toolbar with one floating island for web search, tabs, navigation, direct site controls, and page actions."}
+  title="The Island — A guide to tabs and search in Blanc 2"
+  description="Try the Island in Blanc 2. Learn how to switch tabs, pin sites, reopen closed tabs and run commands on Mac, Windows and Linux."
   path="/features/island"
   page="feature-island"
-  current="features"
-  ogDescription={"One floating island for web search, tabs, navigation, direct site controls, and page actions."}
-  ogImage="/feature-island.png"
-  ogImageAlt={"Blanc's resting island, showing the site's address, tab dots, navigation, and the blocking control."}
+  newsletterPrompt={false}
 >
   <script type="application/ld+json" is:inline slot="head">
 {
@@ -19,45 +26,79 @@ import NativeWindowFigure from '../../components/NativeWindowFigure.astro';
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://blanc.day/" },
     { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://blanc.day/features" },
-    { "@type": "ListItem", "position": 3, "name": "The Blanc island", "item": "https://blanc.day/features/island" }
+    { "@type": "ListItem", "position": 3, "name": "The Island", "item": "https://blanc.day/features/island" }
   ]
 }
 </script>
-
-<main id="main-content" class="feature-page feature-detail-page">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/features">features</a><span aria-hidden="true">/</span><span aria-current="page">the island</span></nav>
-  <section class="feature-hero feature-hero--detail" aria-labelledby="island-title">
-    <h1 id="island-title">One small island. The whole browser.</h1>
-    <p>Search, tabs, navigation, the current site, and page controls live together—so the page stays in front.</p>
-  </section>
-  <figure class="product-capture feature-capture">
-    <NativeWindowFigure
-      label="Blanc's resting island in a slim band above the GitHub website, showing tab dots, back and forward navigation, and the current domain github.com."
-      tone="#030442" shot="/shots/desktop/github.jpg"
-      tab={{ url: 'https://github.com/', favicon: '/favicons/github.com.ico', shield: 'quiet' }}
-      dots={{ count: 4, active: 1 }}
-    />
-    <figcaption>The resting island sits in a slim band above the page. Its expanded panel opens over the page.</figcaption>
-  </figure>
-  <section class="feature-copy-grid" aria-labelledby="room-title">
-    <div><h2 id="room-title">A compact home for browser controls.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Keep the web in front.</h3><p>The resting island keeps navigation and tab controls in a slim band above the page. Open its panel for more controls without shifting the page below.</p></article>
-      <article><h3>See the essentials at a glance.</h3><p>At rest, the island shows the tabs in your current group as dots, the site you are on, and a quiet shield. Click the shield to see the connection and change Blanc Blocker for that site.</p></article>
-      <article><h3>It notices you coming.</h3><p>Move toward the island and it rises and grows a little, settling before you click and easing back as you leave. It follows how close you are rather than switching on at a threshold, so there is no edge to feel—and it stays completely still while another app has focus.</p></article>
-      <article><h3>Opening it is a movement, not a cut.</h3><p>The command bar grows out of the resting island—starting at its exact size and shape, corners rounding out as it expands—and shrinks back into it when you dismiss. If you have reduce motion turned on, both of these are off entirely.</p></article>
-      <article><h3>Search without leaving the island.</h3><p>Find tabs, Favorites, history and groups alongside search results. For search text, Enter opens the highlighted result. A strong match can come first; choose the search result showing your exact text when you want to search the web.</p></article>
-      <article><h3>Open your whole session in one place.</h3><p>Open the island to switch tabs, navigate, favorite a page, start a private tab, or use the browser's commands—without moving the page underneath.</p></article>
-    </div>
-  </section>
-  <section class="feature-copy-grid" aria-labelledby="island-personal-title">
-    <div><h2 id="island-personal-title">Get to a new page with one click.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>A Plus that puts you straight into the address field.</h3><p>The resting Island’s Plus opens one regular, ungrouped tab and focuses its address field. It sits beside the slash-command keycap. In vertical-tabs mode, use the rail’s New tab control instead.</p></article>
-      <article><h3>Choose the icon you want to keep in your Dock.</h3><p>On macOS, Settings offers Sunrise and Sunrise Dark. Both app-icon choices are free; no Patron subscription is required.</p></article>
-      <article><h3>Choose what a new tab looks like.</h3><p>Try a list of Favorites, local frequent sites, or launch standalone Mahjong from any footer. <a href="/features/start-page" data-track="feature_cta_click" data-feature="start-page" data-cta-position="related-feature">Explore the four Start Page layouts</a>.</p></article>
-    </div>
-  </section>
-  <section class="feature-close" aria-labelledby="island-close-title"><h2 id="island-close-title">Leave the chrome behind. Keep the controls.</h2><a class="cta" href="/download" data-track="feature_cta_click" data-feature="island" data-cta-position="feature-close">Download Blanc</a></section>
-</main>
+  <Blanc2Header slot="header" page="feature-island" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="island-guide">
+    <section class="guide-intro" aria-labelledby="island-title">
+      <div>
+        <a class="guide-back" href="/features#guides">← All guides</a>
+        <h1 id="island-title">The<br /> Island<span>.</span></h1>
+        <p>Click the address in Blanc 2 to bring your tabs, pinned sites and search into one floating panel.</p>
+        <div class="guide-actions">
+          <a href="#room-title" class="guide-button">How it works <span aria-hidden="true">↓</span></a>
+          <a href="#island-personal-title">Shortcuts</a>
+        </div>
+      </div>
+      <IslandGuideDemo />
+    </section>
+    <section class="guide-steps" aria-labelledby="room-title">
+      <div class="guide-split">
+        <div>
+          <h2 id="room-title">Find your<br /> way around.</h2>
+          <p>With the Island closed, click a tab dot to switch pages. Click the heart to add the current page to Favorites.</p>
+        </div>
+        <div class="guide-answers">
+          <details open>
+            <summary>Find a tab or search the web</summary>
+            <p>Click the address and start typing. Blanc looks through open tabs, groups, Favorites and history. Pick a tab to switch to it, or enter a web address or search query.</p>
+          </details>
+          <details>
+            <summary>Pin a tab</summary>
+            <p>Right-click a tab in the open Island and choose <strong>Pin Tab</strong>. To remove the pin, right-click it and choose <strong>Unpin Tab</strong>.</p>
+            <p>Ungrouped pins fit eight tiles across in the Island or four in the vertical sidebar. Pins inside groups stay in their groups as rows. If you pin a split, the pinned section switches to a list.</p>
+          </details>
+          <details>
+            <summary>Group, rename or mute tabs</summary>
+            <p>Right-click a tab and choose <strong>New Group…</strong> to start a group. Click the group name to hide or show its tabs.</p>
+            <p>Use <strong>Rename Tab…</strong> to give a page a shorter title or <strong>Mute Tab</strong> to silence it. To get the original title back, choose <strong>Reset Tab Title</strong>.</p>
+          </details>
+          <details>
+            <summary>Bring back a closed tab</summary>
+            <p>Open <strong>Recently closed</strong> below the pins and choose the page you want back. To reopen just the last tab you closed, use the shortcut below.</p>
+          </details>
+          <details>
+            <summary>Run a command</summary>
+            <p>Type <kbd>/</kbd> in the address field to see commands. Try <kbd>/downloads</kbd> to open Downloads or <kbd>/private</kbd> to start a private tab.</p>
+          </details>
+          <details>
+            <summary>Manage extensions</summary>
+            <p>Click the puzzle piece in the Island to open Extensions. Choose <strong>Discover</strong> to browse the Chrome Web Store or <strong>Installed</strong> to manage your extensions.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="guide-split guide-keys" aria-labelledby="island-personal-title">
+      <div>
+        <h2 id="island-personal-title">Shortcuts<span>.</span></h2>
+        <p>Press <kbd>Esc</kbd> to dismiss the open Island.</p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Action</th><th scope="col">Mac</th><th scope="col">Windows &amp; Linux</th></tr></thead>
+        <tbody>
+          {shortcuts.map(([action, keys]) => (
+            <tr><th scope="row">{action}</th><td><kbd>⌘ + {keys}</kbd></td><td><kbd>Ctrl + {keys}</kbd></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+    <section class="guide-end" aria-labelledby="island-close-title">
+      <h2 id="island-close-title">Try it in Blanc 2<span>.</span></h2>
+      <a class="guide-button" href="/download#betas" data-track="feature_cta_click" data-feature="island" data-cta-position="feature-close">Download the beta <span aria-hidden="true">↓</span></a>
+      <p>Using Blanc 1? <a href="/support#island">Read the original Island guide</a>.</p>
+    </section>
+  </main>
 </BaseLayout>

@@ -39,7 +39,7 @@ test('website Island figures keep the released command-bar geometry', () => {
 test('resting website figures show the quiet Plus shortcut in horizontal layouts', () => {
   // A site tab's resting Island carries renderer.js's Plus (#pillNewTab);
   // vertical tabs hide it with the app's own rule, the rail having New tab.
-  const island = source('site/src/pages/features/island.astro');
+  const island = source('site/src/pages/features/security.astro');
   assert.match(island, /<NativeWindowFigure[\s\S]*?tab=\{\{ url: 'https:\/\/github\.com\/'/);
   const art = source('site/src/lib/native-island-art.mjs');
   assert.match(art, /<button id="pillNewTab" class="pill-btn pill-shortcut">/);

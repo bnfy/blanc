@@ -70,7 +70,7 @@ test('the homepage names both apps and uses the site’s Allo Display and Text s
 const legalRoutes = ['/privacy', '/terms'];
 // /mail is set in Allo, the Blancmail apps' typeface (owner, December 4,
 // 2026); its own test is test/site/mail-overview.test.mjs.
-const routes = ['/features', '/features/island', '/features/security', '/features/ad-blocking', '/download', '/changelog', '/about', '/faq', '/media', '/ambassadors', '/roadmap', '/compare', '/support', '/patron', '/teams', '/privacy', '/terms'];
+const routes = ['/features', '/features/island', '/features/command-palette', '/features/security', '/features/ad-blocking', '/download', '/changelog', '/about', '/faq', '/media', '/ambassadors', '/roadmap', '/compare', '/support', '/patron', '/teams', '/privacy', '/terms'];
 
 test('every page headline and section heading is Allo Display at 0 tracking, text is Allo Text, and nothing overflows', { timeout: 180000 }, async () => {
   const { page, context } = await openPage('/blanc-1');
@@ -159,7 +159,7 @@ test('the Patron page and the newsletter card set every heading in Allo Display 
     for (const [snippet, family] of patron.copy) {
       if (!/^US\$\d/.test(snippet)) assert.match(family, text, snippet);
     }
-    await page.goto(`${baseURL}/features/island`);
+    await page.goto(`${baseURL}/features/command-palette`);
     const card = await page.evaluate(() => {
       const el = document.getElementById('newsletter-prompt');
       return {
