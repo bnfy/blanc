@@ -90,6 +90,8 @@ globalThis.__listen = () => {
 // A setting a newer device added stays in the blob, as on the iPhone. Shipping's settings module
 // keeps only the keys it knows, so unknown ones ride beside it: newest clock wins, nothing here
 // reads their values, and they're never applied.
+// Settings merged entry by entry rather than replaced by the newest clock.
+const OWN_STORES = ['deviceNames', 'startPagePins', 'favoritesLayout'];
 globalThis.__keepUnknownSettings = known => {
   const settings = __require('src/main/settings.js');
   const fs = __require('shim:fs');
@@ -111,13 +113,23 @@ globalThis.__keepUnknownSettings = known => {
     const after = exportForSync();
     for (const key of known) {
       const at = remote.meta?.[key], value = remote.values?.[key];
-      if (key === 'deviceNames' || key === 'startPagePins' || value === undefined || !Number.isFinite(at)) continue;
+      if (OWN_STORES.includes(key) || value === undefined || !Number.isFinite(at)) continue;
       if (after.meta[key] !== at || JSON.stringify(after.values[key]) === JSON.stringify(value)) continue;
       kept[key] = {at, value, tie: remote.tieBreakers?.[key]};
       changed = true;
     }
     if (changed) fs.writeFileSync(FILE, JSON.stringify(kept));
     return result;
+  };
+  // A runner from before the Favorites layout had its store kept the value here whole. It moves
+  // to that store once, and leaves here only after the store is saved.
+  globalThis.__adoptKeptLayout = () => {
+    const {favoritesLayout: entry} = kept;
+    if (!entry) return;
+    __require('src/main/favorites-layout.js').mergeFromSync(entry);
+    __require('shim:electron').__flush();
+    delete kept.favoritesLayout;
+    fs.writeFileSync(FILE, JSON.stringify(kept));
   };
   settings.exportForSync = () => {
     const out = exportForSync();

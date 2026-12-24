@@ -90,6 +90,26 @@ test('a value this version cannot hold for a known setting is published as it ca
   assert.equal(settings.exportForSync().values.theme, 'dark', 'a change here wins with its newer clock');
 });
 
+// Shipping reads its package.json to tell Blanc from Blanc Player, which has no Sync at all.
+test('the runner is Blanc, never Blanc Player', () => {
+  const device = peer('Flavor', 'http://127.0.0.1:1');
+  assert.equal(device.context.__require('src/main/flavor.js').FLAVOR, 'blanc');
+  assert.equal(device.module('bananify-services').bananifyServiceAllowed('https://sync.bnfy.me/v1/x'), true);
+});
+
+test('a Favorites layout an older runner kept whole moves to its own store once', () => {
+  const layout = {version: 1, folders: {work: {path: 'Work', order: [], at: 4, tie: 'a'}}};
+  const old = peer('Old', 'http://127.0.0.1:1', {source: bundle('v1.46.0')});
+  old.module('settings').mergeFromSync({values: {favoritesLayout: layout, futureSetting: 'kept'}, meta: {favoritesLayout: 5, futureSetting: 6}, tieBreakers: {favoritesLayout: 'z'}});
+  const kept = device => JSON.parse(Buffer.from(device.stores['settings-unknown.json']).toString());
+  assert.equal(kept(old).favoritesLayout.at, 5, 'the older runner kept it');
+  const updated = peer('Old', 'http://127.0.0.1:1', {stores: old.stores});
+  const adopted = device => JSON.parse(JSON.stringify(device.module('favorites-layout').exportForSync()));
+  assert.deepEqual(adopted(updated), {value: layout, at: 5, tie: 'z'});
+  assert.deepEqual(Object.keys(kept(updated)), ['futureSetting'], 'one copy, and only this value moved');
+  assert.deepEqual(adopted(peer('Old', 'http://127.0.0.1:1', {stores: updated.stores})), {value: layout, at: 5, tie: 'z'});
+});
+
 test('runner.flush saves a pending store now', async () => {
   const device = peer('Flush', 'http://127.0.0.1:1');
   device.module('bookmarks').saveFavorite('https://example.org/flushed', 'Flushed');

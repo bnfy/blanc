@@ -160,10 +160,10 @@ export default function register(step){
   await this.fixture.host.send('Page.bringToFront');await rpc(this,'sync.resetRequestWindowForTest');
  });
  // F57-24 (shipping v1.48.0): the device past its launch pass, as one that
- // has run a while. Shipping's settleRequestsForTest is in v1.48.0's sync.js;
- // the bundle shared with Android stays on v1.46.0, so the same state is made
- // from what it has: a fresh window, the pending full pass run now, the
- // window freed again, and the local Worker's minute freed.
+ // has run a while. The same state as shipping's settleRequestsForTest, made
+ // through the calls the desktop runner answers: a fresh window, the pending
+ // full pass run now, the window freed again, and the local Worker's minute
+ // freed.
  step('Blanc is in front and has finished its launch pass',async function(){
   await this.fixture.host.send('Page.bringToFront');
   await syncRoom(this);await rpc(this,'sync.resetRequestWindowForTest');

@@ -132,8 +132,9 @@ takes, v1.46.0 to v1.56.1 (20 of 74 files; 67 files at v1.46.0):
 | `flavor.js` | new: decides Blanc or Blanc Player from `package.json` | the bundle's stand-in `package.json` keeps the name `Blanc`, so it resolves to Blanc; a test must pin this, because the other answer silently switches Sync's network calls off |
 | `download-folder.js`, `start-widgets.js`, `page-zoom.js`, `island-autohide.js`, `mini-window.js`, `utility-pages.js`, `start-page-pins.js`, `bananify-services.js`, `app-icon-assets.js`, `chrome-layout.js`, `bookmark-validate.js` | additions the runner doesn't reach | none |
 
-The import bundle and the profile-import bundle read the same tag. The five
-files the import bundle takes are identical at both tags.
+The import bundle reads the same tag. The five
+modules the import bundle starts from are identical at both tags; one it uses
+(`bookmark-validate.js`) gains two functions it never calls.
 
 **The one behavior change found.** Android adds a favorite to the runner with
 `bookmarks.saveFavorite(url, title, null, folder)`. At v1.56.1 that last
