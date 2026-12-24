@@ -154,10 +154,15 @@ export default function register(step){
   assert.ok(dom.urls.includes(this.ledgerFavorite));
  });
  step('it shows resumable tab groups',async function(){
-  await until(this,()=>startDom(this,`(()=>{const layout=document.body.dataset.layout;
-   const root=document.getElementById('layout'+layout.charAt(0).toUpperCase()+layout.slice(1));
-   return [...root.querySelectorAll('*')].filter(e=>e.children.length===0&&e.getBoundingClientRect().width>0).map(e=>e.textContent.trim().toLowerCase());})()`),
-   texts=>texts.includes('research'),'the research group on the rendered Start Page');
+  // V40 (owner, 2026-12-23): Blanc 2's Start Page doesn't list the window's
+  // tab groups. The group is still there to resume, in the Island's panel.
+  // The favorites step before this one has already waited for the page's data.
+  const texts=await startDom(this,`[...document.body.querySelectorAll('*')].filter(e=>e.children.length===0).map(e=>e.textContent.trim().toLowerCase())`);
+  assert.ok(!texts.includes('research'),'the Start Page lists no tab groups');
+  await this.call('openPanel');
+  await until(this,()=>this.frame('overlay').locator('.ghead-name').allTextContents(),
+   names=>names.some(name=>name.trim().toLowerCase()==='research'),"the research group in the Island's panel");
+  await this.call('closeOverlay');
  });
  step('it shows the weekly blocked count',async function(){
   // V24/V26 (owner, 2026-11-13): Billboard is the one layout, and its week's
