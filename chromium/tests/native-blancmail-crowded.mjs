@@ -35,7 +35,11 @@ try{
  await w.call('setBlancmailPromoState',{minimized:false,enabled:true});
  assert.equal(await w.call('setCrowdedStartPage'),true);
  await w.call('newTab');
- const open=await w.waitFor(read,v=>v?.visible===true&&v.shortcuts?.length===12,'the card beside twelve shortcuts',15000);
+ await w.waitFor(read,v=>v?.visible===true&&v.shortcuts?.length===12,'the card beside twelve shortcuts',15000);
+ // Kickturn's icon-only shortcuts leave the card its corner in this window, so
+ // a smaller page brings the two together.
+ {const page=await tabPage(w,(await w.snapshot()).activeTabId);await page.cdp.send('Emulation.setDeviceMetricsOverride',{width:760,height:520,deviceScaleFactor:0,mobile:false});}
+ const open=await w.waitFor(read,v=>v?.visible===true&&v.viewportWidth===760&&v.shortcuts?.length===12,'the card on a smaller page',5000);
  result.open={card:open.card,shortcuts:open.shortcuts.length,viewportWidth:open.viewportWidth};
  assert.equal(open.pillVisible,false,'the card opens as the card, not the pill');
  const covered=open.shortcuts.filter(r=>meets(r,open.card)).length;
