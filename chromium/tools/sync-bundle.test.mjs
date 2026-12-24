@@ -106,6 +106,25 @@ test('a call is saved before it answers', async () => {
   assert.deepEqual(saved.items.map(item => item.url), ['https://example.org/kept']);
 });
 
+// A folder the phone names is one that exists there, not text a person typed for /save, which
+// shipping reads as a search for a folder of that name anywhere (and `>` as a separator).
+test('a favorite the phone adds keeps the folder it was given', async () => {
+  const device = peer('Folders', 'http://127.0.0.1:1');
+  const call = (method, args) => new Promise(done => device.context.__call(method, JSON.stringify(args), (ok, value) => done({ok, value: JSON.parse(value)})));
+  const folderOf = url => [...device.module('bookmarks').listBookmarks()].find(item => item.url === url)?.folder;
+  const add = (name, folder) => call('phone.saveFavorite', [`https://example.org/${name}`, name, folder]);
+  assert.deepEqual(await add('inside', 'Work \u203a Clients'), {ok: true, value: true});
+  assert.equal(folderOf('https://example.org/inside'), 'Work \u203a Clients');
+  assert.deepEqual(await add('top-level', 'Clients'), {ok: true, value: true});
+  assert.equal(folderOf('https://example.org/top-level'), 'Clients');
+  await add('one-name', 'C++ > Rust');
+  assert.equal(folderOf('https://example.org/one-name'), 'C++ > Rust');
+  await add('no-folder', null);
+  assert.equal(folderOf('https://example.org/no-folder'), null);
+  assert.deepEqual(await add('too-long', 'x'.repeat(101)), {ok: true, value: false});
+  assert.equal(folderOf('https://example.org/too-long'), undefined, 'never saved at the top instead');
+});
+
 // The browser holds its whole Sync lane until a call answers, so every call answers: a failure
 // after the method returned (saving, or a result JSON can't carry) is still a reply.
 test('a call answers even when saving or sending its result fails', async () => {

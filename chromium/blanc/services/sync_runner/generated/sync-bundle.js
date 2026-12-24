@@ -12915,7 +12915,18 @@ const spaces = name => (...args) => __require('shim:spaces')[name](...args);
 const DESKTOP = Object.fromEntries(['push', 'hold', 'rowDone', 'preview', 'apply', 'metadata', 'reorder', 'armPairing', 'acknowledge', 'status', 'snapshotForTest', 'coldRestore'].map(name => [`desktop.spaces.${name}`, (...args) => __require('shim:desktop-spaces')[name](...args)]));
 Object.assign(DESKTOP, {'desktop.closed.inbox': closed('inbox', []),
   'desktop.closed.hide': closed('hide', null), 'desktop.closed.clear': closed('clear', null, true)});
+// A favorite saved on the phone, in the folder it has there. saveFavorite's own folder is what a
+// person types for /save: it finds a folder of that name anywhere, and reads `>` as a separator.
+// A folder that can't be stored saves nothing, never a favorite at the top instead.
+const saveFavorite = (url, title, folder) => {
+  const bookmarks = __require('src/main/bookmarks.js');
+  if (folder != null && __require('src/main/bookmark-validate.js').validFolder(folder) === null) return false;
+  bookmarks.saveFavorite(url, title);
+  if (folder != null) bookmarks.setBookmarkFolder(bookmarks.listBookmarks().find(item => item.url === url).id, folder);
+  return true;
+};
 const PHONE = {
+  'phone.saveFavorite': saveFavorite,
   'spaces.push': spaces('push'), 'spaces.prepare': spaces('prepare'), 'spaces.hold': spaces('hold'), 'spaces.rowDone': spaces('rowDone'),
   'spaces.preview': spaces('preview'), 'spaces.apply': spaces('apply'), 'spaces.metadata': spaces('metadata'),
   'spaces.reorder': spaces('reorder'), 'spaces.status': spaces('status'), 'spaces.remote': spaces('remote'),

@@ -233,8 +233,9 @@ final class ProfileSync {
         }
         List<String[]> calls = new ArrayList<>();
         for (Entry entry : plan.addToRunner) {
-            calls.add(new String[] {"bookmarks.saveFavorite", new JSONArray().put(entry.url).put(entry.title)
-                    .put(JSONObject.NULL).put(entry.folder == null ? JSONObject.NULL : entry.folder).toString()});
+            // Not bookmarks.saveFavorite, whose folder is text a person typed.
+            calls.add(new String[] {"phone.saveFavorite", new JSONArray().put(entry.url).put(entry.title)
+                    .put(entry.folder == null ? JSONObject.NULL : entry.folder).toString()});
         }
         for (Entry entry : plan.removeFromRunner) {
             calls.add(new String[] {"bookmarks.removeBookmark", new JSONArray().put(ids.get(entry.url)).toString()});

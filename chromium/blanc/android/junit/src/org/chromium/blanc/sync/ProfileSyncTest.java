@@ -115,14 +115,14 @@ public class ProfileSyncTest implements ProfileSync.Host {
     @Test
     public void aRefusedSaveNeverReadsAsARemoval() {
         mModel = "[" + favorite("a") + "]";
-        mReplies.put("bookmarks.saveFavorite", "{\"ok\":false,\"error\":\"ended\"}");
+        mReplies.put("phone.saveFavorite", "{\"ok\":false,\"error\":\"ended\"}");
         reconcile();
         assertTrue(seen().isEmpty());
-        mReplies.remove("bookmarks.saveFavorite");
+        mReplies.remove("phone.saveFavorite");
         mCalls.clear();
         reconcile();
         assertTrue(mApplied.toString(), mApplied.isEmpty());
-        assertTrue(mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mCalls.contains("phone.saveFavorite"));
     }
 
     @Test
@@ -440,7 +440,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mNow = 3000;
         mWall += 3000;
         profile.reconcile();
-        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertFalse(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
         assertEquals(1, mApplied.size());
         assertTrue(mApplied.toString(), mApplied.get(0).contains("\"remove\":[{"));
         assertTrue(seen().isEmpty());
@@ -452,7 +452,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mNow = ProfileSync.SETTLE_MILLIS + 1000;
         mWall += ProfileSync.SETTLE_MILLIS + 1000;
         mLater.get(0).run();
-        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertFalse(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.toString().contains("\"remove\":[{"));
     }
 
@@ -463,7 +463,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         arrivedThenRemovedElsewhere();
         mNow = 3000;
         new ProfileSync(this).reconcile();
-        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
@@ -475,7 +475,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         // Removed here and saved again: this phone's newer word, as after any pass.
         mModel = "[" + held("a", "a", null, mWall) + "]";
         profile.reconcile();
-        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
@@ -489,7 +489,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mCalls.clear();
         mNow = 3000;
         profile.reconcile();
-        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
@@ -594,7 +594,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mNow = 20000;
         mWall += 60_000;
         reconcile();
-        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertFalse(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.toString().contains("remove"));
     }
 
@@ -631,7 +631,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mPrefs.edit().putLong(ProfileSync.LAST_PASS, 1000).commit();
         mModel = "[{\"url\":\"a\",\"title\":\"a\",\"folder\":null,\"addedAt\":500,\"restoredAt\":2000}]";
         reconcile();
-        assertTrue(mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
@@ -641,7 +641,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mModel = "[{\"url\":\"a\",\"title\":\"a\",\"folder\":null,\"blocked\":true}]";
         reconcile();
         assertFalse(mCalls.contains("bookmarks.removeBookmark"));
-        assertFalse(mCalls.contains("bookmarks.saveFavorite"));
+        assertFalse(mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
         assertEquals(Set.of("a"), seen());
     }
