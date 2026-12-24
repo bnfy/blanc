@@ -1,69 +1,167 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import IslandFooter from '../../components/IslandFooter.astro';
-import IslandPanelActions from '../../components/IslandPanelActions.astro';
+import Blanc2Header from '../../components/Blanc2Header.astro';
+import Blanc2Footer from '../../components/Blanc2Footer.astro';
+import '../../styles/blanc-2/guide.css';
+import '../../styles/blanc-2/sync.css';
+
+const devices = [
+  { name: 'Laptop', time: 'Just now', tabs: [
+    ['Lisbon weekend', 'notion.so'], ['Tram routes', 'youtube.com'], ['Tips for Lisbon', 'reddit.com'],
+  ] },
+  { name: 'Studio Mac', time: '5 min ago', tabs: [
+    ['Blanc on GitHub', 'github.com'], ['CSS animation', 'developer.mozilla.org'], ['Design news', 'theverge.com'],
+  ] },
+];
+const controls = '/blanc-2/island-controls.svg#';
 ---
 <BaseLayout
-  title={"Encrypted Sync Across Devices | Blanc Browser"}
-  description={"Sync carries your favorites and settings between devices, and your open tabs if you choose — end-to-end encrypted, off by default, opt-in per device."}
+  title="Sync | Share Favorites and open tabs across computers in Blanc 2"
+  description="Set up Sync on two computers in the Blanc 2 desktop beta. Find a tab in Other devices, choose which Spaces to share and see what stays on each computer."
   path="/features/sync"
   page="feature-sync"
-  current="features"
-  ogDescription={"Your favorites and settings on your other devices, and, if you choose, your open tabs. End-to-end encrypted."}
-  ogImage="/feature-sync.png"
-  ogImageAlt={"Blanc's island panel showing local tabs and the Other devices drawer open on another device."}
+  newsletterPrompt={false}
+  social="rich"
+  ogImage="/feature-sync.png?blanc-2"
+  ogImageAlt="Blanc 2 Sync. A woman in orange launches a paper plane above the Island’s Other devices control."
 >
   <script type="application/ld+json" is:inline slot="head">
-{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://blanc.day/features"},{"@type":"ListItem","position":3,"name":"Sync","item":"https://blanc.day/features/sync"}]}
-</script>
-
-<main id="main-content" class="feature-page feature-detail-page">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/features">features</a><span aria-hidden="true">/</span><span aria-current="page">sync</span></nav>
-  <section class="feature-hero feature-hero--detail feature-hero--text" aria-labelledby="sync-title"><h1 id="sync-title">Your favorites and settings on your other devices.</h1><p>Turn it on once per device. One more switch shares your open tabs too.</p></section>
-  <section class="feature-copy-grid feature-copy-grid--top" aria-labelledby="sync-what-title">
-    <div><h2 id="sync-what-title">Favorites and settings. Open tabs if you choose.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Favorites and settings.</h3><p>Your favorites, search engine, blocking state and exceptions, home page, and theme, encrypted on your device before upload.</p></article>
-      <article><h3>Open tabs, per device.</h3><p>Off until you turn it on. Each machine publishes its own open tabs, and they never merge with another device’s tabs or rearrange them.</p></article>
-      <article><h3>Spaces, if you share them.</h3><p>Since Blanc 1.45, Spaces you choose to share stay the same on each computer that turns on Spaces and groups: their tabs, tab names, groups and pins merge, and a tab closed in one closes on the others. Off by default, on each device.</p></article>
-      <article><h3>Never synced.</h3><p>History, downloads, permissions, cookies, site data, and private tabs stay on the device.</p></article>
-    </div>
-  </section>
-  <figure class="product-capture feature-capture">
-    <div class="demo-stage island-figure island-figure--panel" role="img" aria-label="Blanc's island panel open, showing local tabs and, in the Other devices drawer, three tabs open on a MacBook Air.">
-      <div class="demo-page" aria-hidden="true"><div class="bar w1"></div><div class="bar w2"></div><div class="bar w3"></div><div class="bar w4"></div></div>
-      <picture>
-        <img class="demo-shot show" src="/shots/desktop/netflix.jpg" loading="lazy" alt="" aria-hidden="true">
-      </picture>
-      <div class="demo-island open" aria-hidden="true">
-        <div class="panel">
-          <div class="panel-row"><div class="field"><span class="typed"></span><span class="caret"></span></div><IslandPanelActions /></div>
-          <div class="list">
-            <div class="trow"><span class="fav" style="background-image:url('/favicons/gmail.com.ico')"></span><span class="title">Gmail</span></div>
-            <div class="trow"><span class="fav" style="background-image:url('/favicons/notion.so.ico')"></span><span class="title">Notion</span></div>
-          </div>
-          <div class="drawer">
-            <div class="sec-head"><svg class="caret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2 L7 5 L3.5 8"/></svg><span>MacBook Air</span><span class="count">3</span><span class="count ago">2h ago</span></div>
-            <div class="trow"><span class="fav" style="background-image:url('/favicons/github.com.ico')"></span><span class="title">Pull requests</span></div>
-            <div class="trow hl"><span class="fav" style="background-image:url('/favicons/developer.mozilla.org.ico')"></span><span class="title">MDN Web Docs</span></div>
-            <div class="trow"><span class="fav" style="background-image:url('/favicons/news.ycombinator.com.ico')"></span><span class="title">Hacker News</span></div>
-          </div>
-          <IslandFooter devices={1} />
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://blanc.day/" },
+        { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://blanc.day/features" },
+        { "@type": "ListItem", "position": 3, "name": "Sync", "item": "https://blanc.day/features/sync" }
+      ]
+    }
+  </script>
+  <Blanc2Header slot="header" page="feature-sync" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="blanc-guide sync-guide">
+    <section class="guide-intro" aria-labelledby="sync-title">
+      <div>
+        <a class="guide-back" href="/features#guides">← All guides</a>
+        <h1 id="sync-title">Sync<span>.</span></h1>
+        <p>Take your Favorites from one computer to another. Pick up a single tab or bring a whole Space along.</p>
+        <div class="guide-actions">
+          <a class="guide-button" href="#try-sync">Try it <span aria-hidden="true">↓</span></a>
+          <a href="#set-up-sync">Set up Sync</a>
         </div>
       </div>
-    </div>
-    <figcaption>Another device&rsquo;s tabs appear as a quiet folded section. Opening one never changes anything on the other machine.</figcaption>
-  </figure>
-  <section class="feature-copy-grid feature-copy-grid--top" aria-labelledby="sync-behavior-title">
-    <div><h2 id="sync-behavior-title">Reading another device never rearranges it.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Off until you say so, on each device.</h3><p>Sharing is a per-device switch in Settings, off by default. A machine&rsquo;s tabs never leave it until you flip the switch on that machine — and flipping it off withdraws them.</p></article>
-      <article><h3>Open here, not there.</h3><p>Another device&rsquo;s tabs are a read-only list. Picking one opens it as a fresh local tab; nothing force-opens, closes, or reorders on the other side.</p></article>
-      <article><h3>Sync belongs to Personal.</h3><p>Sync is available only to Personal. <a href="/features/profiles" data-track="feature_cta_click" data-feature="profiles" data-cta-position="related-feature">Named local profiles and independent windows</a> let you separate browsing identities on this device.</p></article>
-      <article><h3>Everywhere you already look.</h3><p>Remote tabs sit behind a folded section in the island panel, match in the Quick Switcher below your local tabs, and appear on the start page under &ldquo;on your other devices.&rdquo;</p></article>
-    </div>
-  </section>
-  <aside class="truth-note" aria-labelledby="sync-note-title"><h2 id="sync-note-title">The sync server stores ciphertext it cannot read.</h2><p>Tab snapshots ride the same end-to-end encryption as the rest of Blanc sync: encrypted on your device with a key derived from your passphrase, or a random key if you turned on Sync without one, and stored server-side as unreadable blobs. A separate bounded encrypted sidecar can carry source-rasterized PNG favicons, so the receiving device does not contact a remote tab's site merely to draw its row. Private tabs never enter a snapshot, and idle devices age out on their own.</p><a class="text-link" href="/features/security" data-track="feature_cta_click" data-feature="sync" data-cta-position="related-feature">Read the security story <span aria-hidden="true">↗</span></a></aside>
-  <section class="feature-close" aria-labelledby="sync-close-title"><h2 id="sync-close-title">The tab you need is on the other machine. Not anymore.</h2><a class="cta" href="/download" data-track="feature_cta_click" data-feature="sync" data-cta-position="feature-close">Download Blanc</a></section>
-</main>
+      <div class="sync-art" aria-hidden="true">
+        <svg class="sync-flight" viewBox="0 0 600 450" fill="none">
+          <path d="M12 310C104 495 491 274 431 136C396 62 332 179 415 183C486 187 436 95 482 61" stroke="var(--orange)" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 12"/>
+        </svg>
+        <img src="/blanc-2/sync-flight.webp" width="1536" height="1024" alt="" fetchpriority="high" />
+        <div class="sync-chip">
+          <svg class="sync-icon"><use href={controls + 'footerDevices'} /></svg>
+          Other devices <small>{devices.length}</small>
+          <svg class="sync-icon"><use href={controls + 'dismissBtn'} /></svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="sync-try" id="try-sync" aria-labelledby="sync-what-title">
+      <div class="guide-split">
+        <div>
+          <h2 id="sync-what-title">Left a tab<br /> at home<span>?</span></h2>
+          <p>Open the Island and choose <b>Other devices</b>. Expand a computer to see its most recently shared tabs. Pick a page to open it in a new tab here. The original stays open there.</p>
+          <p>Try opening a tab from either sample computer.</p>
+        </div>
+        <div class="sync-demo">
+          <div class="sync-drawer" role="group" aria-label="Other devices example">
+            {devices.map(({name, time, tabs}, i) => (
+              <details name="sync-device" open={i === 0}>
+                <summary>{name} <small>{tabs.length}</small> <small>{time}</small></summary>
+                {tabs.map(([title, host]) => (
+                  <button type="button" disabled>
+                    <img src={'/favicons/' + host + '.ico'} width="20" height="20" alt="" />
+                    {title}
+                  </button>
+                ))}
+              </details>
+            ))}
+            <div class="sync-devices" aria-hidden="true">
+              <svg class="sync-icon"><use href={controls + 'footerDevices'} /></svg>
+              Other devices <small>{devices.length}</small>
+            </div>
+          </div>
+          <output class="sync-local" hidden aria-atomic="true"><small>On this computer</small> <span>New tab</span></output>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-split sync-setup" id="set-up-sync" aria-labelledby="sync-behavior-title">
+      <div>
+        <h2 id="sync-behavior-title">Pair two<br /> computers<span>.</span></h2>
+        <p>Sync is off by default. The current desktop beta can reset your theme, search engine, blocker settings and bangs when you turn it on. Make a note of those choices first.</p>
+        <p>We’re still testing Sync in Blanc 2. If you rely on iPhone or iPad pairing, use Blanc 1 on your computer for now.</p>
+      </div>
+      <ol>
+        <li><strong>Start on one computer</strong> Already using Sync? Skip to step 2. Otherwise, type <kbd>/sync</kbd> in the <a href="/features/island">Island</a> in a regular window of your default <a href="/features/profiles">profile</a>. Press Enter and choose <b>Turn on Sync</b>.</li>
+        <li><strong>Get a pairing code</strong> On the connected computer, go to Settings → Sync and choose <b>Add device</b>. The pairing code lasts ten minutes.</li>
+        <li><strong>Connect the other computer</strong> In Settings → Sync, choose <b>Add this device with a code</b>. Enter the pairing code and choose <b>Connect</b>.</li>
+        <li><strong>Choose what to share</strong> Under <b>What syncs</b>, turn on <b>Open tabs — From this device</b> on each computer whose tabs you want to see elsewhere.</li>
+      </ol>
+    </section>
+
+    <section class="guide-steps" aria-labelledby="sync-note-title">
+      <div class="guide-split">
+        <h2 id="sync-note-title">What goes<br /> with you<span>?</span></h2>
+        <div class="guide-answers">
+          <details open>
+            <summary>What syncs when I connect?</summary>
+            <p>Blanc syncs Favorites, device names and eligible settings. You choose separately whether to share open tabs or keep Spaces and groups in sync.</p>
+          </details>
+          <details>
+            <summary>Can I send just one page?</summary>
+            <p>On a regular web page, type <kbd>/send Laptop</kbd> in the Island and press Enter. Replace Laptop with the name of your paired computer. On that computer, open <b>Other devices</b> and look under <b>Sent to this device</b>.</p>
+          </details>
+          <details>
+            <summary>How is sharing a Space different?</summary>
+            <p><b>Open tabs</b> gives you a read-only list. Sharing a Space lets you change its tabs, pins and groups from either computer.</p>
+            <p>In Settings → Sync on each computer, select <b>Keep Spaces and groups in sync on this device</b>. Choose the <a href="/features/spaces" data-track="feature_cta_click" data-feature="sync" data-cta-position="related-feature">Spaces</a> you want to share and select <b>Turn on</b>.</p>
+          </details>
+          <details>
+            <summary>What stays on this computer?</summary>
+            <p>Private tabs, browsing history, downloads, cookies and site sign-ins stay on each computer. You may need to sign in again when you open a page from another device.</p>
+          </details>
+          <details>
+            <summary>Why can’t I see my other computer?</summary>
+            <p>Check that you paired the two computers. On the missing computer, turn on <b>Open tabs</b> and open a regular web page. The Island hides Other devices when there’s nothing to show.</p>
+            <p>In the current beta, changing <b>Open tabs</b> can show “Could not check sync. Try again.” even when the change worked. Check the list on your other computer before trying again.</p>
+          </details>
+          <details>
+            <summary>Can I save a recovery code?</summary>
+            <p>The desktop beta can’t export a recovery code. To use a passphrase, choose <b>Other ways</b> → <b>Start with a name and passphrase</b> when you first set up Sync.</p>
+          </details>
+          <details>
+            <summary>How does Blanc protect my data?</summary>
+            <p>Blanc encrypts your data on your device before sending it. Changes made at the same time can overwrite each other. <a href="/trust#security-audit-title">Read the known Sync limitations</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="guide-end" aria-labelledby="sync-close-title">
+      <h2 id="sync-close-title">Try it in Blanc 2<span>.</span></h2>
+      <a class="guide-button" href="/download#betas" data-track="feature_cta_click" data-feature="sync" data-cta-position="feature-close">Download the beta <span aria-hidden="true">↓</span></a>
+      <p>Using Blanc 1? <a href="/support#sync">Read the original guide</a>.</p>
+    </section>
+  </main>
 </BaseLayout>
+
+<script>
+  const local = document.querySelector<HTMLOutputElement>('.sync-local');
+  if (local) {
+    local.hidden = false;
+    for (const tab of document.querySelectorAll<HTMLButtonElement>('.sync-drawer button')) {
+      tab.disabled = false;
+      tab.addEventListener('click', () => {
+        const copy = document.createElement('span');
+        copy.append(...Array.from(tab.childNodes, node => node.cloneNode(true)));
+        local.querySelector('span')?.replaceWith(copy);
+      });
+    }
+  }
+</script>

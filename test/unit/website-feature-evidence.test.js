@@ -25,6 +25,7 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const sync2Ledger = JSON.parse(read('docs/website-blanc-2-sync-claims.json'));
 const profiles2Ledger = JSON.parse(read('docs/website-blanc-2-profiles-claims.json'));
 const spaces2Ledger = JSON.parse(read('docs/website-blanc-2-workspaces-claims.json'));
 movedPages.set(spaces2Ledger.retiredFrom, spaces2Ledger.pageSource);
@@ -72,7 +73,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger, spaces2Ledger, profiles2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger, spaces2Ledger, profiles2Ledger, sync2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -211,6 +212,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Sync guide', sync2Ledger, 'site/src/pages/features/sync.astro'],
   ['Profiles guide', profiles2Ledger, 'site/src/pages/features/profiles.astro'],
   ['Spaces guide', spaces2Ledger, 'site/src/pages/features/spaces.astro'],
   ['Start Page guide', start2Ledger, 'site/src/pages/features/start-page.astro'],
@@ -247,6 +249,31 @@ for (const [name, record, pageSource] of [
     assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => record.evidenceGroups[key]), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+  }
+});
+
+test('the Sync guide uses desktop setup labels and distinguishes the two sharing choices', () => {
+  const guide = normalize(read(sync2Ledger.retiredFrom));
+  assert.equal(sync2Ledger.claims.filter(c => c.id.startsWith('key-step-')).length, 4);
+  for (const {publicRelease} of Object.values(sync2Ledger.releases)) {
+    const source = file => execFileSync('git', ['show', publicRelease + ':chromium/' + file],
+      {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+    const setup = source('patches/0042-blanc-sync-settings.patch');
+    const layout = source('patches/0060-blanc-sync-layout.patch');
+    for (const label of ['Turn on Sync', 'Add this device with a code', 'Connect', 'Other ways', 'Start with a name and passphrase']) {
+      assert.ok(setup.includes('u"' + label + '"') && guide.includes(label), publicRelease + ' ' + label);
+    }
+    for (const label of ['Add device', 'Open tabs — From this device', 'Keep Spaces and groups in sync on this device', 'What syncs']) {
+      assert.ok(layout.includes('>' + label + '<') && guide.includes(label), publicRelease + ' ' + label);
+    }
+    assert.ok(setup.includes('good for ten minutes') && guide.includes('ten minutes'));
+    assert.ok(layout.includes('blancSyncRecoveryUnavailable') && guide.includes('can’t export a recovery code'));
+    const island = source('blanc/island/overlay.js');
+    assert.ok(island.includes("cmd: '/sync'") && island.includes('renderDevicesDrawer') && guide.includes('/sync'));
+    assert.ok(island.includes("cmd: '/send'") && island.includes('sendActiveTabTo') && guide.includes('/send Laptop'));
+    assert.ok(source('tests/fork-steps/sync.mjs').includes('new ungrouped local tab'));
+    assert.ok(source('blanc/browser/sync/desktop_sync_service.cc').includes('ProfileManager::GetInitialProfileDir()'));
+    assert.ok(guide.includes('default profile') && guide.includes('read-only list'));
   }
 });
 

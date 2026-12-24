@@ -35,7 +35,7 @@ test('retained feature pages preserve their search metadata, prose and anchors f
  const revision = '358cc02df00f10d184b84dbfdae6f6bfdfa6a790';
  const files = ['site/src/pages/features.astro', ...retained.map(topic => `site/src/pages/features/${topic.id}.astro`)];
  const prose = source => [...source.matchAll(/<(?:h[1-6]|p|figcaption)\b[^>]*>([\s\S]*?)<\/(?:h[1-6]|p|figcaption)>/g)].map(match => match[1].replace(/<[^>]*(?:>|$)/g, '').replace(/\s+/g, ' ').trim());
- const guides = ['island', 'shortcuts', 'mouse-gestures', 'glance', 'reopen-closed-tabs', 'tab-groups', 'vertical-tabs', 'quiet-tabs', 'start-page', 'workspaces', 'profiles'].map(name => JSON.parse(read('docs/website-blanc-2-' + name + '-claims.json')));
+ const guides = ['island', 'shortcuts', 'mouse-gestures', 'glance', 'reopen-closed-tabs', 'tab-groups', 'vertical-tabs', 'quiet-tabs', 'start-page', 'workspaces', 'profiles', 'sync'].map(name => JSON.parse(read('docs/website-blanc-2-' + name + '-claims.json')));
  for (const originalFile of files) {
   const before = execFileSync('git', ['show', `${revision}:${originalFile}`], {cwd: ROOT, encoding: 'utf8'});
   const approved = JSON.parse(read('docs/website-revamp-claims-v1.27.json')).retainedFeaturePages.reviewedCopyUpdates.filter(update => update.source === originalFile);
