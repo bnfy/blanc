@@ -21,6 +21,26 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-24 — Turning Sync on keeps this computer's settings; unreleased.**
+  In every beta so far, turning Sync on put shipping's defaults over the
+  theme, the blocker switch, allowed sites, the search engine and bangs: with
+  nothing agreed yet the runner's value won, and a new runner holds only
+  defaults. Now the runner's value wins at that point only when some device
+  set it (the export's clock), the settings baseline is kept through Sync
+  being off and an account change, and in an account this computer has just
+  started its own settings win until the first pass settles (`0f9b5c9d3`).
+  `tests/native-sync-turn-on-settings.mjs` on the Mac Studio passes its four
+  checks on a Prototype built from that commit (`macos-8bd139ef2c7c3ebd`) and
+  fails at the first on chromium/next's build before it
+  (`macos-ec356fa626b18473`: all seven settings back at their defaults). Not
+  checked: a Windows or Linux build (the same C++), or a beta build. The
+  Android twin is its own PR to `main`. Found beside it, still open: turning
+  Sync off and on again within a minute can show a failure though Sync turns
+  on (`sync.startNew` waits for the runner's request window, and isn't among
+  the calls allowed to wait), and the **Open tabs: From this device** switch
+  shows "Could not check sync. Try again." after a change that worked (the
+  page reads `ok` on a reply that is the bare status; seen on the same build).
+
 - **2026-12-24 — A pin in a group is no tile on the closed Island (V41, owner).**
   Only ungrouped pins are the larger tiles there, as in the rail and the ⌘L
   panel. A group's pins lead that group's icons and show while it is active;
