@@ -94,6 +94,6 @@
   .security-guide .guide-actions { gap: .8em; }
 }
 @media (max-width: 355px), (min-width: 801px) and (max-width: 940px) {
-  .security-guide .guide-actions { font-size: .9em; gap: 1em; }
-  .security-guide .guide-button { padding-inline: .9em; }
+  .security-guide .guide-actions { flex-wrap: nowrap; font-size: .9em; gap: .8em; }
+  .security-guide .guide-actions .guide-button { padding-inline: .9em; gap: .45em; }
 }
