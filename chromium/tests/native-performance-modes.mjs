@@ -46,6 +46,23 @@ async function capture(name) {
   const {data} = await page.send('Page.captureScreenshot', {format: 'png'});
   fs.writeFileSync(path.join(output, name + '.png'), Buffer.from(data, 'base64'));
 }
+// The header belongs to the Island host and the body to chrome://settings.
+// Change the browser appearance so both WebContents receive the same update.
+async function setAppearance(value, mode) {
+  await ui(`find('a[href="/appearance"]').click()`);
+  const group = "find('#colorSchemeModeSelect')";
+  await waitFor(() => ui(`!!${group}?.offsetHeight`), Boolean, 'Appearance controls');
+  await ui(`[...${group}.querySelectorAll('label')].find(label =>
+      label.textContent.trim().toLowerCase() === '${value}').querySelector('input').click()`);
+  await waitFor(() => ui('document.documentElement.dataset.blancAppearance'),
+      appearance => appearance === value, 'Settings ' + value);
+  await ui(`find('a[href="/performance"]').click()`);
+  await expectMode(mode);
+  const canvas = await ui('getComputedStyle(document.documentElement).backgroundColor');
+  await waitFor(() => f.host.eval(`getComputedStyle(
+      document.querySelector('.settings-sheet-card')).backgroundColor`),
+      background => background === canvas, 'Settings header matching ' + value + ' content');
+}
 async function open() {
   await f.host.eval("window.BlancPrototypeHost.api.openPage('settings','appearance').then(()=>true)");
   const target = await waitFor(async () => (await f.targets()).find(
@@ -106,8 +123,7 @@ try {
     if (index === 1) {
       assert.match(await ui(`root.querySelectorAll('dd')[1].textContent`), /120 Hz/);
       for (const value of ['light', 'dark']) {
-        await page.send('Emulation.setEmulatedMedia',
-            {features: [{name: 'prefers-color-scheme', value}]});
+        await setAppearance(value, name);
         await capture(value);
       }
     }
