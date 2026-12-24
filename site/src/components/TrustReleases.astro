@@ -1,0 +1,61 @@
+---
+import PlatformLogo from './PlatformLogo.astro';
+import mac from '../data/blanc-beta.json';
+import windows from '../data/blanc-beta-windows.json';
+import linux from '../data/blanc-beta-linux.json';
+
+const platforms = [
+  {
+    name: 'Mac', icon: 'apple', release: mac, files: [mac.dmg],
+    update: 'Use Check for Updates in the app menu. Signed beta updates come from blanc.day.',
+    publisher: 'Look for Anthony Loria (XYGUCY4498) as the Developer ID on Mac.',
+  },
+  {
+    name: 'Windows', icon: 'windows', release: windows, files: [windows.setup],
+    update: 'Blanc checks each update’s signature before installing it. Check your update status in Settings → About Blanc Beta.',
+    publisher: 'Check the installer’s digital signature for Bananify Creative.',
+  },
+  {
+    name: 'Linux', icon: 'linux', release: linux, files: linux.packages,
+    update: 'Installing a package adds Blanc’s signed repository. Updates arrive through apt or dnf.',
+    publisher: 'Use the signed release manifest for the package you downloaded.',
+  },
+];
+---
+<section class="trust-build" id="release-verification-title" aria-labelledby="verify-title">
+  <div class="trust-section trust-wrap">
+    <div class="trust-split" id="engine">
+      <h2 id="verify-title">Check your<br /> build<span>.</span></h2>
+      <div>
+        <p>Blanc 2 runs directly on Chromium. Open <strong>Settings → About</strong> for a local trust receipt. It lists your build, Chromium version, publisher information, a checksum for the blocking rules and your privacy choices.</p>
+        <p id="updates">Choose your platform to see how updates arrive. To check a download, compare your file’s SHA-256 checksum with the one listed for the exact filename below.</p>
+      </div>
+    </div>
+    <div class="trust-files">
+      {platforms.map(({ name, icon, release, files, update, publisher }) => (
+        <details>
+          <summary><PlatformLogo platform={icon} />{name}<span>Build {release.build}</span></summary>
+          <div class="trust-split">
+            <div>
+              <p>{publisher}</p>
+              <p>{update}</p>
+              <a href={release.releaseUrl}>View release {release.version} ↗</a>
+            </div>
+            <dl>
+              {files.map(file => (
+                <div>
+                  <dt>{file.name}</dt>
+                  <dd><code>{file.sha256}</code></dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </details>
+      ))}
+    </div>
+    <div class="trust-actions">
+      <a class="trust-button" href="/download#betas" data-track="feature_cta_click" data-feature="trust" data-cta-position="trust-download">Download Blanc 2 beta <span aria-hidden="true">↗</span></a>
+      <a href="/#chromium-updates">Chromium update targets</a>
+    </div>
+  </div>
+</section>

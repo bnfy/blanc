@@ -17,9 +17,19 @@ initHorizonShield(document.querySelector(".trust-intro .horizon-study"), {
   ready: idle,
 });
 
-// The section bar marks the section being read with a pill that slides to
-// it, as the Download page's switch does. Without scripting the bar is plain
-// links.
+// Type the example once when it comes into view. The example and its
+// switches work without JavaScript, including with reduced motion.
+const example = document.querySelector(".trust-search");
+if (example && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const reveal = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    example.setAttribute("data-seen", "");
+    reveal.disconnect();
+  }, { threshold: 0.15 });
+  reveal.observe(example);
+}
+
+// Mark the section being read. Without scripting the bar is plain links.
 const bar = document.querySelector("[data-trust-contents]");
 if (bar) {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -39,15 +49,9 @@ if (bar) {
       marker.removeAttribute("data-shown");
       return;
     }
-    // The first placement appears in place instead of sliding in from 0.
-    if (!marker.hasAttribute("data-shown")) marker.style.transition = "none";
     marker.style.width = `${link.offsetWidth}px`;
     marker.style.transform = `translateX(${link.offsetLeft}px)`;
     marker.setAttribute("data-shown", "");
-    if (marker.style.transition) {
-      marker.getBoundingClientRect();
-      marker.style.transition = "";
-    }
     // On a narrow window the bar scrolls sideways: keep its marked link in view.
     if (bar.scrollWidth > bar.clientWidth) {
       const left = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
