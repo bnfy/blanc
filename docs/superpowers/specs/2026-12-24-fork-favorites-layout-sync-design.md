@@ -1,7 +1,20 @@
 # Favorites folder order and empty folders in the Chromium forks' Sync
 
-December 24, 2026. Status: **design for the owner; nothing is built.** Four
-questions at the end are the owner's to answer before any code is written.
+December 24, 2026. Status: **approved.** The owner chose the recommended
+answer to all four questions the same day:
+
+1. The runner moves to **v1.56.1**.
+2. A folder nobody ordered elsewhere is **left alone on each device** until
+   someone reorders it.
+3. A favorite saved on a fork into an ordered folder **stays where the fork
+   put it**, and that is published.
+4. The shared part lands first as **a pull request to `main`** that the owner
+   merges; `main` is then merged into `chromium/next`.
+
+Refined while planning (marked "Refined" where they apply): empty folders
+that existed before the first pass aren't published; a folder another device
+emptied goes here too; the runner itself remembers which favorites were saved
+on this device, so the forks don't have to say.
 
 ## What this is for
 
@@ -180,12 +193,12 @@ instead.
    for both forks. It takes the fork's folders and answers with what to do.
 
    The fork sends, for its synced root: every folder with a stable id
-   (Chromium's node id), its name, and its children in Chromium's order, each
+   (Chromium's bookmark UUID, which is saved with it), its name, and its children in Chromium's order, each
    either a folder or a favorite's address (the canonical one the fork
-   already uses to match favorites), with a mark on a favorite that the
-   fork's own Favorites step added from Sync since the last pass. The top
-   level counts as a folder. Favorites the fork leaves out of Sync (an
-   address saved twice, a managed bookmark) are not sent.
+   already uses to match favorites). The top level counts as a folder. A
+   favorite the fork leaves out of Sync (an address saved twice, a managed
+   bookmark) is sent as an id with no address, so the shim knows the folder
+   isn't empty and keeps its place.
 
    The shim compares that with shipping's own tree (`bookmarks.getTree()`) and
    with what the two sides last agreed (below), writes any change the fork
@@ -194,11 +207,11 @@ instead.
    - empty folders to remove;
    - folders to put in a given order.
 
-3. **A native applier, shared C++** next to `favorite_helpers.h`, used by the
-   desktop service and by Android's Sync bridge. It creates folders, removes
-   folders that are empty, and reorders. When it reorders, only the children
-   Sync carries move, among the places they already hold; anything else in
-   the folder stays where it is.
+3. **A native describer and applier, shared C++** next to
+   `favorite_helpers.h`, used by the desktop service and by Android's Sync
+   bridge. It lists the folders, creates folders, removes folders that are
+   empty, and reorders. Only the children Sync carries move, among the places
+   they already hold; anything else in the folder stays where it is.
 
 4. **Each fork's pass gains one step** after its Favorites step: describe,
    call `favorites.mirror`, apply. A change to a folder (Chromium's bookmark
@@ -238,13 +251,23 @@ nothing (rule 1 below).
 
 4. **A favorite or folder arrived in it or left it**, and nothing else. In a
    folder nobody ordered, nothing is published. In a folder that has an order,
-   one that arrived through Sync is placed by shipping's rule; for one saved
-   on this device, see question 3.
+   one that arrived through Sync is placed by shipping's rule; one saved on
+   this device stays where it is and the order is published (answer 3).
+   *Refined:* the runner tells the two apart itself. Every favorite this
+   device publishes passes through one of its calls, so the shim notes the
+   address there. One it has no note of is taken as arrived through Sync,
+   which publishes nothing.
 
-5. **Empty folders.** A folder with no children at all in Chromium, which
-   Sync doesn't list, is published as an empty folder. An empty folder Sync
-   lists that Chromium lacks is created. A folder that only holds things Sync
-   doesn't carry is not published as empty.
+5. **Empty folders.** A folder with no children at all in Chromium, made or
+   emptied on this device, is published as an empty folder. An empty folder
+   Sync lists that Chromium lacks is created. A folder that only holds things
+   Sync doesn't carry is not published as empty.
+   *Refined:* two cases where an empty folder is not a person's empty folder.
+   One that was already empty at the very first pass is left alone and not
+   published: until now a folder renamed on another device left its old,
+   empty copy behind on a fork, and publishing those would bring old names
+   back everywhere. And one whose last favorite left through Sync, while no
+   other device keeps the folder, is removed here, as it is there.
 
 6. **Deleted folders.** A folder that was agreed and is gone from Chromium is
    marked removed in the layout once Sync holds no favorite under it. A folder
@@ -283,18 +306,20 @@ order applied in memory but not on disk. If the shim had already recorded the
 new order as agreed, the next launch would see the old order, take it for a
 person's reorder, and publish it over the newer one.
 
-So applying is journaled. Before the fork applies an order, the shim records
-"before" and "after". On the next pass: the folder is at "after", the journal
-is cleared; still at "before", the order is applied again; anything else is a
-person's change and is handled by the rules. An unfinished apply is never
-read as a reorder. This is the same idea the desktop already uses for
-favorites (`incoming` in its state).
+So the shim remembers, for each folder, the last few orders it had since the
+browser started, and which run of the browser that was. The fork says when it
+has applied an answer. In a later run, a folder back at one of those earlier
+orders lost its save, and the agreed order is applied again; anything else is
+a person's change. A folder that is missing in a later run, and was first
+seen in the run before, was never saved, so its absence is not a deletion.
+This is the same idea the desktop already uses for favorites (`incoming` in
+its state).
 
 ### Limits
 
 - The layout is capped at 128 KB by shipping, which empties the oldest order
-  lists first when it is over. A folder whose list was emptied falls back to
-  shipping's default order, and the fork applies that like any other change.
+  lists first when it is over. A folder whose list was emptied counts as one
+  nobody ordered, so a fork leaves it as it is.
 - At most 20,000 children per order list, shipping's limit.
 - A path is at most 100 characters. A folder whose path is longer is already
   left out of Sync, and stays out.
@@ -324,9 +349,6 @@ does the same, because it is the same code.
 - **The shared plan lives in the runner**, not in each fork.
 - **Shipping's manager switch stays off** in the bundle.
 - **Renames and moves are in scope** (goal 3), using Chromium's node ids.
-- **A refused runner call counts as refused.** At the new tag the Favorites
-  calls answer `{ok: false, error}` where they used to answer nothing; Android
-  will stop treating that as done.
 
 ## Order of work
 
@@ -362,7 +384,7 @@ and get it from their next night.
   call or a new one.
 - Test names and where the three-runner test lives.
 
-## Questions for the owner
+## Questions for the owner (answered December 24, 2026: the recommended answer to each)
 
 **1. Which tag does the runner move to?**
 - **v1.56.1 (recommended).** What every updated desktop runs; all 52 fork Sync
