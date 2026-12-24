@@ -8,6 +8,7 @@ import MailFooter from '../components/MailFooter.astro';
 import Consent from '../components/Consent.astro';
 import NewsletterPrompt from '../components/NewsletterPrompt.astro';
 import { mailImage } from '../lib/mail-image.mjs';
+import { browserCard } from '../lib/social-card.mjs';
 import { SITE_ORIGIN } from '../lib/site-origin.mjs';
 // Drawings of the app's own UI (the .demo-island replica) use its face, from
 // the app's own file; a page that draws none never downloads it.
@@ -27,8 +28,8 @@ const {
   robots = 'index,follow,max-image-preview:large',
   ogTitle = title,
   ogDescription = description,
-  ogImage = path?.startsWith('/mail') ? mailImage('mail-og.png') : '/og-image.png',
-  ogImageAlt = path?.startsWith('/mail') ? 'Blancmail in beta on Mac and iPhone. The iPhone inbox appears beside the tagline “Look forward to the mail.”' : 'The Blanc wordmark above Blanc’s Start Page at dawn in a desktop window.',
+  ogImage = path?.startsWith('/mail') ? mailImage('mail-og.png') : browserCard.image,
+  ogImageAlt = path?.startsWith('/mail') ? 'Blancmail in beta on Mac and iPhone. The iPhone inbox appears beside the tagline “Look forward to the mail.”' : browserCard.alt,
 } = Astro.props;
 // The discreet newsletter invitation runs where measurement may run (never on
 // legal or utility pages), and not on pages that already ask for an address
@@ -42,6 +43,7 @@ const { newsletterPrompt = analytics && header !== 'legal' && !promptExcluded } 
 const isMail = path === '/mail' || path?.startsWith('/mail/');
 const appName = path === '/' ? 'Blanc' : isMail ? 'Blancmail' : 'Blanc Browser';
 const canonical = SITE + path;
+const richImage = social === 'rich' || ogImage === browserCard.image;
 const ogImageUrl = SITE + ogImage;
 ---
 <html lang="en">
@@ -66,7 +68,7 @@ const ogImageUrl = SITE + ogImage;
     <meta property="og:description" content={ogDescription}>
     <meta property="og:url" content={canonical}>
     <meta property="og:image" content={ogImageUrl}>
-    {social === 'rich' && (
+    {richImage && (
       <>
         <meta property="og:image:secure_url" content={ogImageUrl}>
         <meta property="og:image:type" content="image/png">
@@ -80,7 +82,7 @@ const ogImageUrl = SITE + ogImage;
     <meta name="twitter:title" content={ogTitle}>
     <meta name="twitter:description" content={ogDescription}>
     <meta name="twitter:image" content={ogImageUrl}>
-    {social === 'rich' && <meta name="twitter:image:alt" content={ogImageAlt}>}
+    {richImage && <meta name="twitter:image:alt" content={ogImageAlt}>}
   </>
 )}
 <!-- Icon links carry a version query: browsers cache favicons far past a page

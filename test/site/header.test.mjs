@@ -77,7 +77,7 @@ test('the header stays at the top, marks the current section and points Download
   const { page, context } = await openPage();
   try {
     for (const [path, current, cta] of [
-      ['/blanc-1', [], null], ['/features/glance', ['Browser'], '/download'], ['/features/vertical-tabs', ['Browser'], '/download'],
+      ['/blanc-1', [], null], ['/features/workspaces', ['Browser'], '/download'], ['/features/vertical-tabs', ['Browser'], '/download'],
       ['/teams', [], '/download'],
     ]) {
       await page.goto(`${baseURL}${path}`);

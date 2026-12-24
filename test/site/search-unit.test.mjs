@@ -6,14 +6,14 @@ test('site search ranks titles, requires all words, handles accents, aliases and
   const docs = prepareIndex([
     { title: 'Glance', text: 'View two tabs side by side.', url: '/features/glance', category: 'Features' },
     { title: 'Older update', text: 'Glance was added.', url: '/changelog#v1', category: 'Release notes' },
-    { title: '1Password', text: 'Fill passwords with your installed app.', url: '/features/1password', category: 'Features' },
+    { title: '1Password', text: 'Fill passwords with your installed app.', url: '/support#1password', category: 'Features' },
     { title: 'Blanc Spaces', text: 'Separate your projects.', url: '/features/workspaces', category: 'Features' },
   ]);
   assert.equal(search(docs, 'glance')[0].url, '/features/glance');
   assert.equal(search(docs, 'glanc')[0].url, '/features/glance');
   assert.equal(search(docs, 'glánce')[0].url, '/features/glance');
   assert.equal(search(docs, 'workspaces')[0].url, '/features/workspaces');
-  assert.equal(search(docs, 'passwords')[0].url, '/features/1password');
+  assert.equal(search(docs, 'passwords')[0].url, '/support#1password');
   assert.equal(search(docs, 'glance impossible').length, 0);
   assert.equal(search(docs, '  ').length, 0);
   assert.equal(search(docs, 'glance', 1).length, 1);

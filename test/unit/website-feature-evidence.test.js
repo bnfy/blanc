@@ -24,6 +24,7 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const glance2Ledger = JSON.parse(read('docs/website-blanc-2-glance-claims.json'));
 const gestures2Ledger = JSON.parse(read('docs/website-blanc-2-mouse-gestures-claims.json'));
 const shortcuts2Ledger = JSON.parse(read('docs/website-blanc-2-shortcuts-claims.json'));
 const island2Ledger = JSON.parse(read('docs/website-blanc-2-island-claims.json'));
@@ -60,7 +61,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -69,7 +70,9 @@ for (const id of policyLedger.retiredFromV127) {
   assert.equal(claim?.source, policyLedger.source, id);
   retiredInFile.add(claim.source + '\n' + claim.exactWording);
 }
-const isLive = claim => !retiredWording.has(claim.exactWording) && !retiredInFile.has(`${claim.source}\n${claim.exactWording}`);
+// The retired standalone page redirects to the still-checked Blanc 1 Support topic.
+const retiredGuide = 'site/src/pages/features/1password.astro';
+const isLive = claim => claim.source !== retiredGuide && !retiredWording.has(claim.exactWording) && !retiredInFile.has(`${claim.source}\n${claim.exactWording}`);
 const live = claims => claims.filter(isLive);
 
 // Many claims cite the same immutable release files. Check each revision/path
@@ -197,6 +200,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Glance guide', glance2Ledger, 'site/src/pages/features/glance.astro'],
   ['Mouse gestures guide', gestures2Ledger, 'site/src/pages/features/mouse-gestures.astro'],
   ['Shortcuts guide', shortcuts2Ledger, 'site/src/pages/features/command-palette.astro'],
   ['Island guide', island2Ledger, 'site/src/pages/features/island.astro'],
@@ -225,6 +229,22 @@ for (const [name, record, pageSource] of [
     assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => record.evidenceGroups[key]), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+  }
+});
+
+test('Glance artwork and control names match the three published desktop builds', () => {
+  const sprite = read('site/public/blanc-2/glance-controls.svg');
+  const guide = normalize(read(glance2Ledger.retiredFrom));
+  const controls = [...sprite.matchAll(/<symbol id="([^"]+)"[^>]*>(.*?)<\/symbol>/g)];
+  assert.equal(controls.length, 5);
+  for (const { publicRelease: tag } of Object.values(glance2Ledger.releases)) {
+    const header = execFileSync('git', ['show', tag + ':chromium/blanc/island/index.html'], {cwd: root, encoding: 'utf8'});
+    for (const [, id, paths] of controls) {
+      const control = header.split('id="' + id + '"')[1].split('</svg>')[0];
+      assert.ok(control.endsWith(paths), tag + ' ' + id);
+      const name = control.match(/aria-label="([^"]+)"/)[1].split(' — ')[0];
+      assert.ok(guide.includes(name), name);
+    }
   }
 });
 
@@ -532,7 +552,7 @@ test('v1.34.0 Kagi and custom search copy resolves to verified public v1.34.0 ev
   }
   // Kagi needs an account: wherever the site names Kagi as a search engine,
   // that qualification travels with it.
-  for (const file of new Set(v134Ledger.claims.map(claim => claim.source))) {
+  for (const file of new Set(v134Ledger.claims.map(claim => claim.source).filter(file => file !== retiredGuide))) {
     const text = normalize(read(file));
     if (/\bKagi\b/.test(text)) assert.match(text, /Kagi needs a Kagi account/, `${file}: Kagi without its account qualification`);
     assert.doesNotMatch(text, /Search with DuckDuckGo, Google, Bing or Brave\./, `${file}: retired four-engine wording`);
@@ -773,7 +793,7 @@ test('v1.37.0 tab group copy resolves to verified public v1.37.0 evidence', () =
     }
   }
   // The retired wording stays off both pages.
-  for (const file of new Set(v137.claims.map(claim => claim.source))) {
+  for (const file of new Set(v137.claims.map(claim => claim.source).filter(file => file !== retiredGuide))) {
     const text = normalize(read(file));
     for (const retired of v137.prohibitedClaims) assert.ok(!text.includes(retired), `${file}: still says “${retired}”`);
   }

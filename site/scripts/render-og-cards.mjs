@@ -8,17 +8,9 @@
  * BaseLayout told every crawler they were 1200x630, and the private-tabs and
  * tab-groups cards were a small pill stranded on an otherwise empty field.
  *
- * Every card is a Sunrise composition (docs/brand-usage.md): the original gold
- * Sunrise artwork with clear space and nothing behind it, a Champagne light or
- * dark surface, a gold label naming the feature, the page's own Allo Display
- * headline, and the website's address. A soft gold horizon may glow
- * near the bottom edge, always away from the mark. The product is always real:
- * a released native capture framed as a window, or the feature page's OWN
- * Island figure, so a change to the Island reaches the share cards by
- * re-running this. Three compositions share that system:
- *
- *   horizon  og-image.png. The stacked Blanc lockup and a line over the dawn
- *            Start Page, whose sun sits on the card's own gold horizon line.
+ *   launch   The Blanc 2 lockup, skateboarder and Island.
+ *   glance   The guide’s floating card illustration and headline.
+ *   horizon  Legacy Blanc family artwork over the Start Page.
  *   window   Copy on the left, a native capture on the right.
  *   figure   An open panel beside the copy, or a resting pill standing on the
  *            horizon below it.
@@ -39,11 +31,6 @@ const PUBLIC_ROOT = path.join(SITE_ROOT, 'public');
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-/* Headlines are each page's own h1, so a shared link previews the sentence the
- * visitor is about to land on, and the label is the page's own eyebrow (the
- * Spaces page's names the feature, Blanc Spaces). og-image.png is the
- * site-wide default: the homepage hero's wordmark, as the stacked lockup, and
- * a line about Blanc. */
 const CARDS = [
   {
     out: 'blanc-family.png',
@@ -53,9 +40,7 @@ const CARDS = [
   },
   {
     out: 'og-image.png',
-    layout: 'horizon',
-    capture: 'home-wallpaper-dawn-v1.35.0.png',
-    sub: 'A minimal desktop browser, with ad and tracker blocking built in.',
+    layout: 'launch',
   },
   {
     out: 'feature-start-page.png',
@@ -65,12 +50,7 @@ const CARDS = [
   },
   {
     out: 'feature-glance.png',
-    capture: 'glance-v1.40.0.png',
-    kicker: 'glance',
-    headline: 'Look at another tab without leaving your page.',
-    // The card floats over the middle of the window; running the window off
-    // the edge would cut away the very thing the card is about.
-    whole: true,
+    layout: 'glance',
   },
   {
     out: 'feature-workspaces.png',
@@ -174,7 +154,7 @@ function serve(root) {
     const types = {
       '.css': 'text/css', '.html': 'text/html', '.ico': 'image/x-icon',
       '.jpg': 'image/jpeg', '.js': 'text/javascript', '.png': 'image/png',
-      '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+      '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2',
     };
     const server = http.createServer((request, response) => {
       const pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
@@ -202,7 +182,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 
 // The original gold artwork, never a tint of the monochrome favicon.svg.
 const sunrise = dataUrl(path.join(PUBLIC_ROOT, 'sunrise-hero-mark.png'), 'image/png');
-// The stacked (S2) lockup master, unchanged, for the site-wide card.
+// The stacked (S2) lockup master, unchanged, for the legacy family card.
 const stackedLockup = dataUrl(path.join(SITE_ROOT, '../docs/design-system/wordmark/blanc-wordmark-stacked-light.svg'), 'image/svg+xml');
 // The website's faces: titles in Allo Display, everything else in Allo Text.
 const allo = alloFontFaces();
@@ -226,6 +206,58 @@ const THEMES = {
 // of stopping at a hard edge. Figures are sized by the Island itself, so this
 // room simply runs past their place on the card.
 const SHADOW_ROOM = 120;
+
+// Use the same local images as the launch page. Take the Glance illustration
+// straight from the built guide so card controls stay in step with the page.
+async function renderBlanc2(card) {
+  const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, reducedMotion: 'reduce' });
+  await page.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
+  const glance = card.layout === 'glance';
+  if (glance) {
+    await page.goto(origin + '/features/glance');
+    await page.evaluate(() => {
+      const brand = document.querySelector('.dl-brand img');
+      const title = document.querySelector('.glance-guide h1');
+      const art = document.querySelector('.glance-art');
+      document.body.replaceChildren(brand, title, art);
+    });
+    await page.addStyleTag({ content: `
+      html, body { background: #f5efe1; }
+      body > img { position: absolute; left: 55px; top: 171px; width: 269px; height: auto; }
+      body > h1 { position: absolute; left: 61px; top: 288px; font: 900 124px/.96 var(--site-font-display); margin: 0; }
+      body > h1 span { color: var(--orange); }
+      .glance-art { position: absolute; top: 78px; right: 54px; width: 620px; }
+    ` });
+  } else {
+    await page.setContent(`<!doctype html><style>
+      body { margin: 0; background: #f5efe1; }
+      img { position: absolute; }
+      .logo { width: 594px; left: 52px; top: 138px; }
+      .skater { width: 516px; top: 26px; left: 588px; }
+      .island { width: 1040px; left: 80px; top: 450px; transform: rotate(-7.45deg);
+        filter: drop-shadow(0 21px 17px #48341438) drop-shadow(0 3px 3px #48341433); }
+      svg { position: absolute; fill: #f04a0a; }
+    </style>
+    <img class="logo" src="${origin}/blanc-2/Blanc-2.svg">
+    <img class="island" src="${origin}/press/blanc-2/blanc-2-island-dark.svg">
+    <img class="skater" src="${origin}/blanc-2/skater-1400.webp">
+    <svg width="1200" height="630" viewBox="0 0 1200 630">
+      <path d="M674 354Q557 364 569 377Q574 388 674 354M689 369Q578 399 615 406Q628 405 689 369M1045 333C1078 262 1110 281 1045 333M1053 345C1130 289 1144 326 1053 345M1063 357C1147 337 1153 371 1063 357"/>
+    </svg>`);
+  }
+  await page.evaluate(async () => {
+    await Promise.all([...document.images].map(image => image.decode()));
+    await document.fonts.ready;
+  });
+  if (glance) {
+    await page.evaluate(() => {
+      const [logo, title, art] = [...document.body.children].map(el => el.getBoundingClientRect());
+      if (logo.bottom >= title.top || title.right >= art.left) throw new Error('Overlapping Glance card artwork');
+    });
+  }
+  await page.screenshot({ path: path.join(PUBLIC_ROOT, card.out) });
+  await page.close();
+}
 
 // Shoot a feature page's own Island figure at 3x, on a transparent ground so
 // it sits directly on the card's Sunrise surface. Panels and popovers are
@@ -414,16 +446,11 @@ function compose(card, art) {
       <div class="window" style="left: ${(WIDTH - width) / 2}px; top: ${top}px; width: ${width}px;"><img src="${art.src}" alt="" /></div>`;
     fit = null;
   } else if (card.capture) {
-    // A native capture, framed as the window it is. Most run off the right
-    // edge so the window reads large; a card whose subject spans the whole
-    // window shows all of it instead.
-    const frame = card.whole
-      ? 'left: 584px; top: 142px; width: 560px;'
-      : 'left: 600px; top: 96px; width: 780px;';
+    // Run native captures off the right edge so the window reads large.
     body = `
       <div class="glow" style="inset: 0; background: radial-gradient(55% 60% at 82% 112%, ${t.glow}, transparent 70%);"></div>
       ${copy('left: 72px; top: 56px; bottom: 96px; width: 470px; justify-content: center;')}
-      <div class="window" style="${frame}"><img src="${art.src}" alt="" /></div>`;
+      <div class="window" style="left: 600px; top: 96px; width: 780px;"><img src="${art.src}" alt="" /></div>`;
     fit = { max: 64, min: 44, height: 210 };
   } else if (card.shape === 'pill') {
     // A resting pill stands on the horizon, below the copy, with the line
@@ -448,6 +475,11 @@ function compose(card, art) {
 try {
   for (const card of CARDS) {
     if (selectedOutput && card.out !== selectedOutput) continue;
+    if (card.layout === 'launch' || card.layout === 'glance') {
+      await renderBlanc2(card);
+      console.log(`Rendered ${card.out}`);
+      continue;
+    }
     // Native public-release pixels, never a recreated product state.
     const art = card.capture
       ? { src: dataUrl(path.join(PUBLIC_ROOT, 'feature-captures', card.capture), card.capture.endsWith('.webp') ? 'image/webp' : 'image/png') }

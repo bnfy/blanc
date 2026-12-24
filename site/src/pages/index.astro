@@ -2,6 +2,7 @@
 import Consent from '../components/Consent.astro';
 import Blanc2Footer from '../components/Blanc2Footer.astro';
 import HorizonShield from '../components/HorizonShield.astro';
+import { browserCard } from '../lib/social-card.mjs';
 import { SITE_ORIGIN } from '../lib/site-origin.mjs';
 import '../styles/blanc-2/story.css';
 import '../styles/blanc-2/extensions.css';
@@ -11,8 +12,8 @@ import HomeIsland from '../components/HomeIsland.astro';
 
 const title = 'Blanc 2 — Try the desktop browser beta';
 const description = 'Explore the new Island, Chrome extensions and built-in ad blocking in Blanc 2. Try the desktop beta for Mac, Windows and Linux, or discover Blancmail.';
-const image = SITE_ORIGIN + '/blanc-2/go-anywhere.png';
-const imageAlt = 'Blanc 2 — a skateboarder rides the Island.';
+const image = SITE_ORIGIN + browserCard.image;
+const imageAlt = browserCard.alt;
 const home = SITE_ORIGIN + '/';
 ---
 <!doctype html>
@@ -36,6 +37,8 @@ const home = SITE_ORIGIN + '/';
   <meta property="og:url" content={home} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={image} />
+  <meta property="og:image:secure_url" content={image} />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:alt" content={imageAlt} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />

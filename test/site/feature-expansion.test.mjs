@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const { unzipSync } = createRequire(new URL('../../site/package.json', import.meta.url))('three/addons/libs/fflate.module.js');
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
-const routes = ['start-page', 'glance', 'workspaces', 'profiles', 'reopen-closed-tabs'];
+const captureRoutes = ['start-page', 'workspaces', 'profiles', 'reopen-closed-tabs'];
 const linkTab = process.env.BLANC_SITE_BROWSER === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
@@ -23,7 +23,7 @@ test('new feature breadcrumbs stay lowercase and native corners have no black ba
   await context.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin ? route.continue() : route.abort());
   const page = await context.newPage();
   try {
-    for (const route of routes) {
+    for (const route of captureRoutes) {
       await page.goto(`${baseURL}/features/${route}`);
       const crumbs = await page.locator('.breadcrumb').innerText();
       assert.equal(crumbs, crumbs.toLowerCase(), `${route}: lowercase breadcrumbs`);
@@ -43,7 +43,7 @@ test('expanded pages load their images and fit 360, 768, and 1440 pixel viewport
   try {
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const route of ['/', '/features', '/download', '/faq', '/media', ...routes.map(route => `/features/${route}`)]) {
+      for (const route of ['/', '/features', '/download', '/faq', '/media', '/features/glance', ...captureRoutes.map(route => `/features/${route}`)]) {
         assert.equal((await page.goto(`${baseURL}${route}`)).status(), 200, route);
         // Captures inside closed Features popovers stay hidden until opened.
         for (const img of await page.locator('main img[src^="/feature-captures/"]').filter({ visible: true }).all()) {
@@ -72,7 +72,7 @@ test('new guides have unique metadata, keyboard-reachable captures, and the exis
   const titles = new Set();
   const descriptions = new Set();
   try {
-    for (const route of routes) {
+    for (const route of captureRoutes) {
       await page.goto(`${baseURL}/features/${route}`);
       titles.add(await page.title());
       descriptions.add(await page.locator('meta[name="description"]').getAttribute('content'));
@@ -85,19 +85,20 @@ test('new guides have unique metadata, keyboard-reachable captures, and the exis
       assert.ok(await capture.evaluate(link => document.activeElement === link), `${route}: image link follows breadcrumb in keyboard order`);
       assert.notEqual(await capture.evaluate(link => getComputedStyle(link).outlineStyle), 'none');
     }
-    assert.equal(titles.size, 5);
-    assert.equal(descriptions.size, 5);
+    assert.equal(titles.size, captureRoutes.length);
+    assert.equal(descriptions.size, captureRoutes.length);
   } finally { await context.close(); }
 });
 
-test('feature hub reaches all sixteen guides and media kit downloads serve their PNGs and SVGs', async () => {
+test('feature hub reaches all fifteen guides and media kit downloads serve their PNGs and SVGs', async () => {
   const context = await contextFor();
   const page = await context.newPage();
   try {
     await page.goto(`${baseURL}/features`);
     const hrefs = new Set(await page.locator('.guide-groups a:visible').evaluateAll(links => links.map(link => link.getAttribute('href'))));
-    for (const route of ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security', '1password']) assert.ok(hrefs.has(`/features/${route}`), route);
-    assert.equal(hrefs.size, 16);
+    for (const route of ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security']) assert.ok(hrefs.has(`/features/${route}`), route);
+    assert.equal(hrefs.size, 15);
+    assert.equal(await page.locator('a[href="/features/1password"]').count(), 0);
     await page.locator('#blanc-1 > summary').click();
     assert.equal(await page.locator('#small-details-title').innerText(), 'Smaller details that matter.');
     await page.goto(`${baseURL}/media`);

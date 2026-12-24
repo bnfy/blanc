@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 const guides = ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures',
-  'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security', '1password'];
+  'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security'];
 const keptIds = ['features-title', 'island', '1password', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'commands',
   'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync',
   'security', 'small-details-title', 'feature-patron-title', 'feature-close-title'];
@@ -67,7 +67,7 @@ test('Blanc 2 preview switches by keyboard and keeps all eight pins usable on de
   }
 });
 
-test('board keeps every anchor, every tile is a tracked link, and all 16 guides are reachable', async () => {
+test('board keeps every anchor, every tile is a tracked link, and all 15 guides are reachable', async () => {
   const context = await contextFor();
   const page = await context.newPage();
   try {

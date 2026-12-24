@@ -4,6 +4,7 @@ import TrustIcon from "./TrustIcon.astro";
 const betaGuides = new Map([
   ['island', 'See the Blanc 2 Island guide'],
   ['command-palette', 'See Blanc 2 shortcuts and commands'],
+  ['glance', 'See Glance in Blanc 2'],
   ['mouse-gestures', 'See mouse gestures in Blanc 2'],
 ]);
 const components = import.meta.glob("./guides/*.astro", { eager: true });
@@ -20,7 +21,7 @@ const shown = ids
 {
   shown
     .map((topic) => {
-      if (linksOnly) return <a href={`/features/${topic.id}`}>{topic.label}</a>;
+      if (linksOnly) return topic.supportOnly ? null : <a href={`/features/${topic.id}`}>{topic.label}</a>;
       const Guide = components[`./guides/${topic.id}.astro`].default;
       return (
         <details class="answer-topic" id={topic.id} data-search-topic>
@@ -32,7 +33,7 @@ const shown = ids
             </summary>
             <div class="answer-body">
               <Guide />
-              <p><a href={`/features/${topic.id}`}>{betaGuides.get(topic.id) ?? 'Read the full guide'} →</a></p>
+              {!topic.supportOnly && <p><a href={`/features/${topic.id}`}>{betaGuides.get(topic.id) ?? 'Read the full guide'} →</a></p>}
             </div>
           </>
         </details>

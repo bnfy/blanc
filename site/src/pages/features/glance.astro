@@ -1,51 +1,112 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Blanc2Header from '../../components/Blanc2Header.astro';
+import Blanc2Footer from '../../components/Blanc2Footer.astro';
+import GlancePlayground from '../../components/GlancePlayground.astro';
+import '../../styles/blanc-2/guide.css';
+import '../../styles/blanc-2/glance.css';
 ---
 <BaseLayout
-  title="Glance: Look at Another Tab Over Your Page | Blanc Browser"
-  description="Open another tab as a card over your page with Blanc Glance. Move and resize it, keep using the page behind, or open it as a tab or a split."
+  title="Glance — Float a tab over your page in Blanc 2"
+  description="Open a link or another tab in a floating Glance card in Blanc 2. Try moving the card, resizing it and switching to Split View on Mac, Windows and Linux."
   path="/features/glance"
   page="feature-glance"
-  current="features"
-  ogImage="/feature-glance.png"
-  ogImageAlt="A Glance card floating over a page in the signed Blanc app, with its Change, Open as tab and Keep as split controls."
+  newsletterPrompt={false}
+  social="rich"
+  ogImage="/feature-glance.png?blanc-2"
+  ogImageAlt="Blanc 2 Glance. A roller skater leaps out of a floating card over a second page."
 >
   <script type="application/ld+json" is:inline slot="head">
-{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://blanc.day/features"},{"@type":"ListItem","position":3,"name":"Glance","item":"https://blanc.day/features/glance"}]}
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://blanc.day/" },
+        { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://blanc.day/features" },
+        { "@type": "ListItem", "position": 3, "name": "Glance", "item": "https://blanc.day/features/glance" }
+      ]
+    }
   </script>
-<main id="main-content" class="feature-page feature-detail-page">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/features">features</a><span aria-hidden="true">/</span><span aria-current="page">glance</span></nav>
-  <section class="feature-hero feature-hero--detail feature-hero--text" aria-labelledby="glance-title">
-    <h1 id="glance-title">Look at another tab without leaving your page.</h1>
-    <p>Glance opens another open tab as a card over the page you’re on, and the page behind stays usable.</p>
-  </section>
-  <figure class="product-capture feature-capture released-capture">
-    <a href="/feature-captures/glance-v1.40.0.png" aria-label="View full Glance capture"><img src="/feature-captures/glance-v1.40.0.webp" width="1440" height="900" loading="lazy" decoding="async" alt="A Lisbon travel guide in a Glance card floating over a map of Lisbon, in the signed Blanc app." /></a>
-    <figcaption>The card floats over your page. You choose the tab it shows.</figcaption>
-  </figure>
-  <section class="feature-copy-grid feature-copy-grid--top" aria-labelledby="glance-section-0">
-    <div><h2 id="glance-section-0">Bring another open tab into view.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Choose explicitly</h3><p>Press ⌘⇧G on macOS or Ctrl+Shift+G on Windows and Linux, or choose View → Open Glance. Pick a tab from the current window; the picker stays within its local profile.</p></article>
-      <article><h3>Put it where you want it</h3><p>Drag the card’s header to move it, or an edge to resize it, or use the arrow keys on its Move or resize control. Double-click the header to put it back. Blanc remembers where you left it on this device.</p></article>
-      <article><h3>Change, open, or finish</h3><p>Use Change to choose another tab, Open as tab to make it the current tab, or Keep as split to show the two side by side in Split View. Close Glance, or press Escape on its header, without closing either tab.</p></article>
-    </div>
-  </section>
-  <section class="feature-copy-grid" aria-labelledby="glance-section-1">
-    <div><h2 id="glance-section-1">A temporary view for the task in front of you.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Both visible pages stay available</h3><p>Selecting a quiet tab for Glance reloads it. While it is open in Glance, Quiet Tabs leaves it alone. The page behind the card stays usable, and switching to another tab closes Glance.</p></article>
-      <article><h3>Keep the choice local</h3><p>The picker uses tabs from this window and profile. It does not search history, Favorites, remote tabs, or another window.</p></article>
-    </div>
-  </section>
-  <aside class="truth-note" aria-labelledby="glance-note-title">
-    <h2 id="glance-note-title">Glance is temporary.</h2>
-    <p>Glance is never written to session restore or sync. Only the card’s size and place are remembered, on this device. The underlying ordinary tabs keep their usual browsing behavior.</p>
-    <a class="text-link" href="/features/tab-groups" data-track="feature_cta_click" data-feature="glance" data-cta-position="related-feature">Keep related tabs in Named Groups <span aria-hidden="true">↗</span></a>
-  </aside>
-  <section class="feature-close" aria-labelledby="glance-close-title">
-    <h2 id="glance-close-title">Make room for the way you browse.</h2>
-    <a class="cta" href="/download" data-track="feature_cta_click" data-feature="glance" data-cta-position="feature-close">Download Blanc</a>
-  </section>
-</main>
+  <Blanc2Header slot="header" page="feature-glance" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="blanc-guide glance-guide">
+    <section class="guide-intro" aria-labelledby="glance-title">
+      <div>
+        <a class="guide-back" href="/features#guides">← All guides</a>
+        <h1 id="glance-title">Glance<span>.</span></h1>
+        <p>Open a link or another tab in a floating card. In Blanc 2, you can use both pages without switching tabs.</p>
+        <div class="guide-actions">
+          <a href="#glance-section-0" class="guide-button">Try Glance <span aria-hidden="true">↓</span></a>
+          <a href="#glance-section-1">How to open it</a>
+        </div>
+      </div>
+      <div class="glance-art" aria-hidden="true">
+        <div class="roll-poster">
+          <img src="/blanc-2/Rest.svg" alt="" />
+          <b>Go<span>.</span></b>
+          <i></i>
+        </div>
+        <div class="roll-card">
+          <div class="roll-bar">
+            <strong>GLANCE</strong>
+            <svg><use href="/blanc-2/island-controls.svg#backBtn"/></svg>
+            <svg><use href="/blanc-2/island-controls.svg#reload"/></svg>
+            <img src="/blanc-2/Paint-2.svg" alt="" /> blanc.day
+            {['Change', 'OpenAsTab', 'KeepSplit', 'Move', 'Close'].map(icon =>
+              <svg><use href={'/blanc-2/glance-controls.svg#glance' + icon} /></svg>
+            )}
+          </div>
+          <div class="roll-gold">
+            <svg viewBox="0 0 400 276" preserveAspectRatio="none">
+              <path d="M-40 97Q88 137 443 32C255 109 35 137-40 97M-13 165Q142 161 418 78C278 144 85 176-13 165M-55 264Q260 233 442 128C310 227 110 272-55 264"/>
+            </svg>
+            <img class="roll-skater" src="/blanc-2/roller-skater.webp" fetchpriority="high" alt="" />
+          </div>
+        </div>
+        <svg class="roll-marks" viewBox="0 0 640 475">
+          <path d="M533 81C563 12 588 45 533 81M552 95C629 36 636 80 552 95M565 111C625 99 630 128 565 111M148 366C77 395 72 425 148 366M157 380C100 443 131 453 157 380M174 389C153 461 185 451 174 389"/>
+        </svg>
+      </div>
+    </section>
+    <GlancePlayground>
+      <h2 id="glance-section-0">Try it<span>.</span></h2>
+      <p>Check the lineup while you browse the event poster. Drag the card by its header or resize it from the corner.</p>
+      <p>Choose <strong>Keep as split</strong><svg class="split-hint" aria-hidden="true"><use href="/blanc-2/glance-controls.svg#glanceKeepSplit" /></svg> to put the pages side by side. Then float a third tab over both. This demo uses sample tabs.</p>
+    </GlancePlayground>
+    <section class="guide-steps" aria-labelledby="glance-section-1">
+      <div class="guide-split">
+        <div>
+          <h2 id="glance-section-1">Open<br /> Glance.</h2>
+          <p>Press <kbd>⇧ ⌘ G</kbd> on Mac or <kbd>Ctrl Shift G</kbd> on Windows and Linux. Pick another tab in this window. Press the same shortcut again to close the card.</p>
+        </div>
+        <div class="guide-answers">
+          <details open>
+            <summary>Open a link or find a tab</summary>
+            <p>Right-click a web link and choose <strong>Open Link in Glance</strong>. Blanc opens the link in a new tab and shows it in the card. Closing the card leaves the tab open.</p>
+            <p>For a tab you already have, choose <strong>Open in Glance</strong> from its tab menu. Or type <kbd>/glance</kbd> in <a href="/features/island" data-track="feature_cta_click" data-feature="glance" data-cta-position="related-feature">the Island</a>. Add a title, domain or group name to narrow the list.</p>
+          </details>
+          <details>
+            <summary>Move, resize or reset the card</summary>
+            <p>Drag the header to move the card or any edge or corner to resize it. Double-click an empty spot in the header to reset the size and position.</p>
+            <p>With <strong>Move or resize Glance</strong> focused, use the arrow keys to move. Hold <kbd>Option</kbd> on Mac or <kbd>Alt</kbd> on Windows and Linux to resize instead. Hold <kbd>Shift</kbd> for larger steps. Press <kbd>Enter</kbd> to reset.</p>
+          </details>
+          <details>
+            <summary>Change tabs or keep a split</summary>
+            <p>Use <strong>Change</strong> to pick a different tab for the card. Choose <strong>Open as tab</strong> to make the card’s page your current tab.</p>
+            <p>For two unpinned tabs, <strong>Keep as split</strong> puts them side by side. If you’re already in Split View, you can float a third tab over both panes. The picker leaves out the visible panes and the card hides <strong>Keep as split</strong>.</p>
+          </details>
+          <details>
+            <summary id="glance-note-title">What stays when you close Glance?</summary>
+            <p>Choose <strong>Close Glance</strong> or press <kbd>Esc</kbd> with the card’s header focused. Both tabs stay open. Switching to an unrelated tab also dismisses the card.</p>
+            <p>Blanc remembers the card’s size and position on this device. The floating view doesn’t sync or reopen after a restart.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="guide-end" aria-labelledby="glance-close-title">
+      <h2 id="glance-close-title">Try it in Blanc 2<span>.</span></h2>
+      <a class="guide-button" href="/download#betas" data-track="feature_cta_click" data-feature="glance" data-cta-position="feature-close">Download the beta <span aria-hidden="true">↓</span></a>
+      <p>Using Blanc 1? <a href="/support#glance">Read the original Glance guide</a>.</p>
+    </section>
+  </main>
 </BaseLayout>
