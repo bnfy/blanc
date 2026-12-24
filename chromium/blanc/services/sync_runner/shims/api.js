@@ -23,6 +23,7 @@ const saveFavorite = (url, title, folder) => {
   if (folder != null) bookmarks.setBookmarkFolder(bookmarks.listBookmarks().find(item => item.url === url).id, folder);
   return true;
 };
+const mirror = name => (...args) => __require('shim:favorites-mirror')[name](...args);
 const PHONE = {
   'phone.saveFavorite': saveFavorite,
   'spaces.push': spaces('push'), 'spaces.prepare': spaces('prepare'), 'spaces.hold': spaces('hold'), 'spaces.rowDone': spaces('rowDone'),
@@ -36,6 +37,7 @@ const PHONE = {
 };
 // Every call answers exactly once. The browser holds its whole Sync lane until it does, so a
 // failure after the method returned (saving, or a result JSON can't carry) is a failed reply.
+const BOTH = {'favorites.mirror': mirror('mirror'), 'favorites.mirrored': mirror('mirrored')};
 const failure = error => String(error && error.message || error);
 globalThis.__call = (method, argsJson, done) => {
   // Saves every store's pending change now, so what the phone writes down as agreed is on disk.
@@ -57,9 +59,12 @@ globalThis.__call = (method, argsJson, done) => {
   const [mod, fn] = String(method).split('.');
   const file = MODULES[mod];
   Promise.resolve().then(() => {
-    const target = (method === 'desktop.setTabs' ? __require('shim:desktop-tabs') : null) ?? DESKTOP[method] ?? PHONE[method] ?? (file && __require(`src/main/${file}.js`)[fn]);
+    const target = (method === 'desktop.setTabs' ? __require('shim:desktop-tabs') : null) ?? BOTH[method] ?? DESKTOP[method] ?? PHONE[method] ?? (file && __require(`src/main/${file}.js`)[fn]);
     if (typeof target !== 'function') throw new Error(`no method ${method}`);
-    return target(...JSON.parse(argsJson || '[]'));
+    const {watch, note} = __require('shim:favorites-mirror'), before = watch(method);
+    const value = target(...JSON.parse(argsJson || '[]'));
+    note(before);
+    return value;
   }).then(value => {
     // Android can end Blanc at any moment: what a call changed is saved before it answers.
     __require('shim:electron').__flush();
@@ -121,20 +126,20 @@ globalThis.__keepUnknownSettings = known => {
     if (changed) fs.writeFileSync(FILE, JSON.stringify(kept));
     return result;
   };
-  // A runner from before the Favorites layout had its store kept the value here whole. It moves
-  // to that store once, and leaves here only after the store is saved.
+  // A runner from before the Favorites layout had its store kept the value here whole. It moves to
+  // that store, and leaves here in the first run that loads it from there: a store's write can fail
+  // without the runner hearing of it.
   globalThis.__adoptKeptLayout = () => {
-    const {favoritesLayout: entry} = kept;
+    const {favoritesLayout: entry} = kept, layout = __require('src/main/favorites-layout.js');
     if (!entry) return;
-    __require('src/main/favorites-layout.js').mergeFromSync(entry);
-    __require('shim:electron').__flush();
+    if ((layout.exportForSync()?.at ?? 0) < entry.at) { layout.mergeFromSync(entry); return; }
     delete kept.favoritesLayout;
     fs.writeFileSync(FILE, JSON.stringify(kept));
   };
   settings.exportForSync = () => {
     const out = exportForSync();
     for (const [key, entry] of Object.entries(kept)) {
-      if (known.includes(key) && out.meta[key] !== entry.at) continue;
+      if (known.includes(key) && (OWN_STORES.includes(key) || out.meta[key] !== entry.at)) continue;
       out.values[key] = entry.value;
       out.meta[key] = entry.at;
       if (entry.tie) out.tieBreakers[key] = entry.tie;

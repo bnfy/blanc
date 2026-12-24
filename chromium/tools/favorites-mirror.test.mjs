@@ -1,0 +1,381 @@
+// The Favorites layout step both forks run (shims/favorites-mirror.js), against real runners and
+// the local Sync Worker. docs/superpowers/specs/2026-12-24-fork-favorites-layout-sync-design.md
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const require = createRequire(import.meta.url);
+const {Fork, Desktop, quietMinute} = require('../tests/android/support/fork-favorites.cjs');
+const {createSyncFixture} = require('../../test/desktop/support/sync-fixture.js');
+const account = {handle: 'mirror', passphrase: 'correct horse battery staple'};
+
+// A fork and shipping desktop on one account, with `names` in Work, saved in that order.
+async function pair(t, names = [], join = true) {
+  const worker = await createSyncFixture();
+  t.after(() => worker.close());
+  const fork = new Fork('Fork', worker), desktop = new Desktop('Desktop', worker);
+  for (const name of names) fork.save(name, 'Work');
+  if (join) for (const each of [fork, desktop]) assert.equal((await each.device.sync.enable(account)).ok, true);
+  const settle = async (rounds = 2) => { for (let i = 0; i < rounds; i++) { await fork.pass(); await desktop.pass(); } };
+  if (join) await settle();
+  return {worker, fork, desktop, settle};
+}
+const nothing = {token: null, create: [], remove: [], order: []};
+
+test('a folder nobody ordered is left alone and nothing is published', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  assert.deepEqual([...desktop.names('Work')].sort(), ['a', 'b', 'c']);
+  fork.save('d', 'Work');
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['a', 'b', 'c', 'd']);
+  assert.equal(fork.clock(), 0);
+  assert.equal(desktop.clock(), 0);
+});
+
+test('an order chosen elsewhere is applied here', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'a', 'b');
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['c', 'a', 'b']);
+  assert.equal(fork.clock(), desktop.clock());
+  assert.deepEqual(await fork.layout(), nothing, 'settled');
+});
+
+test('a reorder here is published and reaches another device', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  fork.arrange('Work', 'b', 'c', 'a');
+  await settle();
+  assert.deepEqual(desktop.names('Work'), ['b', 'c', 'a']);
+  assert.deepEqual(fork.names('Work'), ['b', 'c', 'a']);
+  fork.arrange('Work', 'c', 'b', 'a');
+  await settle();
+  assert.deepEqual(desktop.names('Work'), ['c', 'b', 'a']);
+});
+
+test("another device's order wins over a reorder made here at the same time", async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'b', 'a');
+  await desktop.pass();
+  fork.arrange('Work', 'b', 'a', 'c');
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['c', 'b', 'a']);
+  assert.deepEqual(desktop.names('Work'), ['c', 'b', 'a']);
+});
+
+test('a favorite saved here into an ordered folder keeps its place and is published', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'a', 'b');
+  await settle();
+  fork.save('d', 'Work');
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['c', 'a', 'b', 'd']);
+  assert.deepEqual(desktop.names('Work'), ['c', 'a', 'b', 'd']);
+});
+
+test('a favorite that arrives in an ordered folder goes where shipping puts it, and nothing is published', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'a', 'b');
+  await settle();
+  const clock = desktop.clock();
+  desktop.save('d', 'Work');
+  await settle();
+  assert.deepEqual(desktop.names('Work'), ['d', 'c', 'a', 'b']);
+  assert.deepEqual(fork.names('Work'), ['d', 'c', 'a', 'b']);
+  assert.equal(desktop.clock(), clock);
+  assert.equal(fork.clock(), clock);
+});
+
+test("children Sync doesn't carry keep their places", async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  fork.save('mine', 'Work');
+  fork.unsent.add('https://example.com/mine');
+  fork.arrange('Work', 'a', 'mine', 'b', 'c');
+  await settle();
+  assert.deepEqual([...desktop.names('Work')].sort(), ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'b', 'a');
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['c', 'mine', 'b', 'a']);
+  assert.deepEqual(await fork.layout(), nothing);
+});
+
+test('one address spelled two ways is one favorite', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  desktop.bookmarks.saveFavorite('https://plain.example', 'plain');
+  desktop.bookmarks.setBookmarkFolder(desktop.item('plain').id, 'Work');
+  await settle();
+  desktop.arrange('Work', 'a', 'plain');
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['a', 'plain']);
+  fork.arrange('Work', 'plain', 'a');
+  await settle();
+  assert.deepEqual(desktop.names('Work'), ['plain', 'a']);
+});
+
+test('folders named constructor and __proto__ are plain folders', async t => {
+  const {fork, desktop, settle} = await pair(t);
+  for (const name of ['constructor', '__proto__']) for (const each of ['1', '2']) fork.save(`${name}${each}`, name);
+  fork.folder('toString', true);
+  await settle();
+  fork.arrange('__proto__', '__proto__2', '__proto__1');
+  fork.arrange('constructor', 'constructor2', 'constructor1');
+  await settle();
+  assert.deepEqual(desktop.names('__proto__'), ['__proto__2', '__proto__1']);
+  assert.deepEqual(desktop.names('constructor'), ['constructor2', 'constructor1']);
+});
+
+test('a repeated path and a path over 100 characters are left alone', async t => {
+  const {fork, settle} = await pair(t, ['a', 'b']);
+  fork.root.children.push({id: 'twin', name: 'work', children: []}, {id: 'long', name: 'x'.repeat(101), children: []},
+    {id: 'deep', name: 'y'.repeat(60), children: [{id: 'deeper', name: 'z'.repeat(60), children: []}]});
+  await settle();
+  assert.deepEqual(fork.root.children.map(child => child.id).slice(1), ['twin', 'long', 'deep']);
+  assert.equal(fork.entry('Work'), undefined);
+  assert.equal(Object.keys(fork.device.module('favorites-layout').getLayout().folders).length, 0, 'and none is published as empty');
+});
+
+test('with Sync off nothing is compared or written', async t => {
+  const {fork} = await pair(t, ['a', 'b'], false);
+  fork.folder('Empty', true);
+  assert.deepEqual(await fork.layout(), nothing);
+  assert.equal(fork.clock(), 0);
+  assert.equal(fork.device.stores['favorites-mirror.json'], undefined);
+});
+
+test('an order that names a favorite still on its way keeps its place for it', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'a', 'b');
+  await settle();
+  const layout = desktop.store.getLayout(), late = desktop.device.module('favorites-tree').favoriteChildKey('https://example.com/late');
+  const [c, a, b] = desktop.model.layoutEntry(layout, 'Work').order;
+  desktop.store.setLayout(desktop.model.setFolderOrder(layout, 'Work', [c, late, a, b], desktop.stamp()));
+  await settle();
+  fork.arrange('Work', 'c', 'b', 'a');
+  await settle();
+  desktop.save('late', 'Work');
+  await settle();
+  assert.deepEqual(desktop.names('Work'), ['c', 'late', 'b', 'a']);
+  assert.deepEqual(fork.names('Work'), ['c', 'late', 'b', 'a']);
+});
+
+test('an empty folder made here is published; one from elsewhere is created once', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  fork.folder('Ideas', true);
+  desktop.makeFolder('Plans \u203a Next');
+  await settle();
+  assert.deepEqual(desktop.names('Ideas'), []);
+  assert.deepEqual(fork.names('Plans'), ['Next']);
+  assert.equal(fork.names().filter(name => name === 'Plans').length, 1);
+  assert.deepEqual(await fork.layout(), nothing);
+});
+
+test('a folder already empty at the first pass is not published', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a'], false);
+  fork.folder('Leftover', true);
+  for (const each of [fork, desktop]) await each.device.sync.enable(account);
+  await settle();
+  assert.equal(desktop.names('Leftover'), null);
+  assert.deepEqual(fork.names('Leftover'), []);
+  fork.save('b', 'Leftover');
+  await settle();
+  assert.deepEqual(desktop.names('Leftover'), ['b'], 'and is a folder like any other once used');
+});
+
+test('a folder that holds only what Sync leaves out is not published as empty', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  fork.save('mine', 'Private');
+  fork.unsent.add('https://example.com/mine');
+  await settle();
+  assert.equal(desktop.names('Private'), null);
+  assert.deepEqual(fork.names('Private'), ['mine']);
+});
+
+test('a folder emptied here stays everywhere', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  fork.move('a', null);
+  await settle();
+  assert.deepEqual(fork.names('Work'), []);
+  assert.deepEqual(desktop.names('Work'), []);
+});
+
+test('a folder another device emptied and dropped is removed here', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  desktop.bookmarks.setBookmarkFolder(desktop.item('a').id, 'Elsewhere');
+  desktop.dropFolder('Work');
+  await settle();
+  assert.equal(fork.names('Work'), null);
+  assert.deepEqual(fork.names('Elsewhere'), ['a']);
+  assert.equal(desktop.names('Work'), null);
+});
+
+// Right after the pass that made it here, and once it has long been known.
+for (const rounds of [2, 4]) test(`an empty folder deleted here goes everywhere (${rounds} passes on)`, async t => {
+  const {fork, desktop, settle} = await pair(t);
+  desktop.makeFolder('Ideas');
+  await settle(rounds);
+  fork.remove(fork.folder('Ideas'));
+  await settle();
+  assert.equal(desktop.names('Ideas'), null);
+  assert.equal(fork.names('Ideas'), null);
+});
+
+test('a folder removed elsewhere is removed here only when empty', async t => {
+  const {fork, desktop, settle} = await pair(t);
+  desktop.makeFolder('Ideas');
+  desktop.makeFolder('Notes');
+  await settle();
+  desktop.dropFolder('Ideas');
+  desktop.dropFolder('Notes');
+  await desktop.pass();
+  fork.save('kept', 'Notes');
+  await settle();
+  assert.equal(fork.names('Ideas'), null);
+  assert.deepEqual(fork.names('Notes'), ['kept']);
+  assert.deepEqual(desktop.names('Notes'), ['kept']);
+});
+
+test('a folder made again after it was deleted comes back', async t => {
+  const {fork, desktop, settle} = await pair(t);
+  desktop.makeFolder('Ideas');
+  await settle();
+  fork.remove(fork.folder('Ideas'));
+  await settle();
+  fork.folder('Ideas', true);
+  await settle();
+  assert.deepEqual(desktop.names('Ideas'), []);
+  assert.deepEqual(fork.names('Ideas'), []);
+});
+
+test("a folder renamed here keeps its order, and its sub-folders' orders", async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b']);
+  for (const name of ['x', 'y']) fork.save(name, 'Work \u203a Deep');
+  await settle();
+  desktop.arrange('Work', 'b', 'Deep', 'a');
+  desktop.arrange('Work \u203a Deep', 'y', 'x');
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['b', 'Deep', 'a']);
+  fork.folder('Work').name = 'Jobs';
+  await settle();
+  for (const each of [fork, desktop]) {
+    assert.equal(each.names('Work'), null);
+    assert.deepEqual(each.names('Jobs'), ['b', 'Deep', 'a']);
+    assert.deepEqual(each.names('Jobs \u203a Deep'), ['y', 'x']);
+  }
+});
+
+test('a folder renamed and dragged in one go keeps both', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  fork.save('h', 'Home');
+  await settle();
+  desktop.arrange(null, 'Work', 'Home');
+  await settle();
+  fork.folder('Work').name = 'Jobs';
+  fork.arrange(null, 'Home', 'Jobs');
+  await settle();
+  assert.deepEqual(fork.names(), ['Home', 'Jobs']);
+  assert.deepEqual(desktop.names(), ['Home', 'Jobs']);
+});
+
+test('a folder deleted elsewhere while it is reordered here does not come back empty', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b']);
+  desktop.arrange('Work', 'b', 'a');
+  await settle();
+  for (const name of ['a', 'b']) desktop.bookmarks.setBookmarkFolder(desktop.item(name).id, null);
+  desktop.dropFolder('Work');
+  // The layout reaches the fork before the favorites' moves do.
+  const exported = desktop.store.exportForSync();
+  fork.device.module('favorites-layout').mergeFromSync(JSON.parse(JSON.stringify(exported)));
+  fork.arrange('Work', 'a', 'b');
+  await fork.layout();
+  await desktop.pass();
+  await settle();
+  assert.equal(fork.names('Work'), null);
+  assert.equal(desktop.names('Work'), null);
+});
+
+test('an order lost with an unsaved bookmark file is applied again, not published', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  const before = fork.saved();
+  desktop.arrange('Work', 'c', 'b', 'a');
+  await settle();
+  const clock = fork.clock();
+  fork.restart({model: before});
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['c', 'b', 'a']);
+  assert.equal(desktop.clock(), clock);
+});
+
+test('an answer the browser never applied is given again', async t => {
+  const {fork, desktop} = await pair(t, ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'b', 'a');
+  await desktop.pass();
+  await fork.sync();
+  await fork.favorites();
+  const first = await fork.layout({apply: false}), second = await fork.layout();
+  assert.equal(first.order.length, 1);
+  assert.deepEqual(second.order, first.order);
+  assert.deepEqual(fork.names('Work'), ['c', 'b', 'a']);
+  assert.equal(fork.clock(), desktop.clock());
+});
+
+test('a drag made just before quitting is published in the next run', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'b', 'a');
+  await settle();
+  fork.arrange('Work', 'b', 'c', 'a');
+  fork.restart();
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['b', 'c', 'a']);
+  assert.deepEqual(desktop.names('Work'), ['b', 'c', 'a']);
+});
+
+for (const rounds of [2, 4]) test(`a folder created here and lost in a crash is created again, not deleted elsewhere (${rounds} passes on)`, async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  const before = fork.saved();
+  desktop.makeFolder('Ideas');
+  await settle(rounds);
+  assert.deepEqual(fork.names('Ideas'), []);
+  fork.restart({model: before});
+  await settle();
+  assert.deepEqual(fork.names('Ideas'), []);
+  assert.deepEqual(desktop.names('Ideas'), []);
+});
+
+test('another account starts with nothing agreed', async t => {
+  const {worker, fork, desktop, settle} = await pair(t, ['a', 'b']);
+  desktop.arrange('Work', 'b', 'a');
+  await settle();
+  quietMinute(worker);
+  await fork.device.sync.disable();
+  await fork.device.sync.resetRequestWindowForTest();
+  fork.arrange('Work', 'a', 'b');
+  assert.equal((await fork.device.sync.enable({...account, handle: 'another'})).ok, true);
+  await fork.pass();
+  assert.deepEqual(fork.names('Work'), ['b', 'a'], 'the order Sync holds, not one taken for a drag');
+  assert.equal(JSON.parse(Buffer.from(fork.device.stores['favorites-mirror.json']).toString()).account, fork.device.sync.sharedContext().accountId);
+});
+
+test("losing the mirror's own store publishes nothing", async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'b', 'a');
+  fork.folder('Ideas', true);
+  await settle();
+  const clock = desktop.clock();
+  const stores = {...fork.device.stores};
+  delete stores['favorites-mirror.json'];
+  fork.restart({stores});
+  await settle();
+  assert.equal(desktop.clock(), clock);
+  assert.deepEqual(fork.names('Work'), ['c', 'b', 'a']);
+});
+
+test('the layout store losing its last write does not undo a reorder made here', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  desktop.arrange('Work', 'c', 'b', 'a');
+  await settle();
+  const old = fork.device.stores['favorites-layout.json'];
+  fork.arrange('Work', 'b', 'a', 'c');
+  await fork.layout();
+  fork.restart({stores: {...fork.device.stores, 'favorites-layout.json': old}});
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['b', 'a', 'c']);
+  assert.deepEqual(desktop.names('Work'), ['b', 'a', 'c']);
+});

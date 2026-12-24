@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 const runner = path.resolve(here, '../blanc/services/sync_runner');
-const SHIMS = ['crypto', 'fs', 'path', 'os', 'child_process', 'async_hooks', 'url', 'electron', 'spaces', 'desktop-spaces', 'desktop-tabs'];
+const SHIMS = ['crypto', 'fs', 'path', 'os', 'child_process', 'async_hooks', 'url', 'electron', 'spaces', 'desktop-spaces', 'desktop-tabs', 'favorites-mirror'];
 const EXTERNAL = {crypto: 'crypto', 'node:crypto': 'crypto', fs: 'fs', 'node:fs': 'fs', path: 'path', 'node:path': 'path',
   os: 'os', child_process: 'child_process', 'node:async_hooks': 'async_hooks', 'node:url': 'url', electron: 'electron'};
 
@@ -108,7 +108,7 @@ __require('src/main/sync.js');
 ${managerOff}__require('shim:electron').__sealFlush();
 ${hasLayout ? '__adoptKeptLayout();\n' : ''}__require('src/main/sync.js').init();
 __listen();
-`;
+${hasLayout ? "// Another device's folders and order reach the browser as a change to Favorites.\n__require('src/main/favorites-layout.js').onMerged(() => __host.emit('favorites', ''));\n" : ''}`;
 }
 
 export const sha256 = text => crypto.createHash('sha256').update(text).digest('hex');

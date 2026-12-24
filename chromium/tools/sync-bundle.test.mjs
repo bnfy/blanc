@@ -106,8 +106,14 @@ test('a Favorites layout an older runner kept whole moves to its own store once'
   const updated = peer('Old', 'http://127.0.0.1:1', {stores: old.stores});
   const adopted = device => JSON.parse(JSON.stringify(device.module('favorites-layout').exportForSync()));
   assert.deepEqual(adopted(updated), {value: layout, at: 5, tie: 'z'});
-  assert.deepEqual(Object.keys(kept(updated)), ['futureSetting'], 'one copy, and only this value moved');
-  assert.deepEqual(adopted(peer('Old', 'http://127.0.0.1:1', {stores: updated.stores})), {value: layout, at: 5, tie: 'z'});
+  updated.context.__require('shim:electron').__flush();
+  assert.equal(kept(updated).favoritesLayout.at, 5, 'kept until a run loads it from its own store');
+  const lost = {...updated.stores};
+  delete lost['favorites-layout.json'];
+  assert.deepEqual(adopted(peer('Old', 'http://127.0.0.1:1', {stores: lost})), {value: layout, at: 5, tie: 'z'}, 'a failed write loses nothing');
+  const again = peer('Old', 'http://127.0.0.1:1', {stores: updated.stores});
+  assert.deepEqual(adopted(again), {value: layout, at: 5, tie: 'z'});
+  assert.deepEqual(Object.keys(kept(again)), ['futureSetting'], 'one copy, and only this value moved');
 });
 
 test('runner.flush saves a pending store now', async () => {
