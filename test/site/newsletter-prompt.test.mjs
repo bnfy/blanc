@@ -104,9 +104,6 @@ test('the homepage, legal, Mail, ambassador, Patron and Teams pages carry no car
   try {
     for (const path of ['/', '/privacy', '/terms', '/mail', '/ambassadors', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles', '/features/sync', '/features/ad-blocking', '/features/private-tabs', '/features/security', '/bangs', '/ublock-origin-after-chrome', '/404', '/patron', '/teams', '/media']) {
       await page.goto(`${baseURL}${path}`);
-    // This short store page is the last page with the legacy prompt. Provide
-    // enough scroll distance to test reading time independently of the footer.
-    await page.addStyleTag({ content: 'main.reference-page { min-height: 320vh }' });
       assert.equal(await card(page).count(), 0, path);
     }
   } finally { await page.close(); }
