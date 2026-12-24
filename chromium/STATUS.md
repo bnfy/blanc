@@ -5484,7 +5484,9 @@ v1.56.1 stayed latest), published 07:17 UTC (2:17 a.m. EST) through
 `20261223-2320` passed 636 suite cases with none rerun, signing run 51528680345
 (owner-approved), owner-signed package `75d0fd6f…`, staging gate 51532851859 (a clean
 install from the staging update server), Sigstore-signed `SHA256SUMS`, verify-public
-51534462073. Candidate `windows-x64-6492f71ff20cdc03`. Website #2129. It carries Mac
+51534462073. Candidate `windows-x64-6492f71ff20cdc03`. Website #2129 (Production `40dce2b7`,
+blanc-ping `b18ada09`). After publishing, a real update passed on a clean runner: a build of
+160.0.8195.948 took 977 from blanc.day and opened (run 51536407539). It carries Mac
 beta.29 to beta.31's changes, and it is the first Windows beta that offers Blanc Player.
 Native checks on the same build passed before the draft (runs 51497094789, 51498624256,
 51500455401, 51503692727): blocker pages, Mouse gestures, Appearance, protected media, a real

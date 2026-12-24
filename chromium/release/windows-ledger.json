@@ -284,7 +284,7 @@
       "packageSHA256": "75d0fd6f11e4ee53616046554e8d993e5ad18a0666468ce76759d9b0e13c9fb6",
       "signingRun": 51528680345,
       "stagingGateRun": 51532851859,
-      "note": "Nineteenth Windows Blanc Beta (Chromium 161.0.8219.4), from night 20261223-2320 (636 suite cases, none rerun), published 2026-12-24 07:17 UTC (2:17 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: the new Start Page and Extras menu, protected video opening in Blanc Player (the first Windows beta that offers it), redesigned Mouse gestures, reordered Appearance settings, Favorites export, the Ink icon, launch counting and the blocker's memory fix. Its staging gate installed it on a clean runner from the staging update server. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 51534462073 installed the public setup on a clean runner."
+      "note": "Nineteenth Windows Blanc Beta (Chromium 161.0.8219.4), from night 20261223-2320 (636 suite cases, none rerun), published 2026-12-24 07:17 UTC (2:17 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: the new Start Page and Extras menu, protected video opening in Blanc Player (the first Windows beta that offers it), redesigned Mouse gestures, reordered Appearance settings, Favorites export, the Ink icon, launch counting and the blocker's memory fix. Its staging gate installed it on a clean runner from the staging update server. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 51534462073 installed the public setup on a clean runner. After publishing, run 51536407539 updated a 160.0.8195.948 build to it from blanc.day."
     }
   ]
 }
