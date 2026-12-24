@@ -21,7 +21,7 @@ test('legacy breadcrumbs and the Blanc 1 Profiles capture remain usable', async 
   const context = await contextFor({viewport: {width: 1440, height: 900}});
   const page = await context.newPage();
   try {
-    await page.goto(baseURL + '/features/private-tabs');
+    await page.goto(baseURL + '/features/security');
     const crumbs = await page.locator('.breadcrumb').innerText();
     assert.equal(crumbs, crumbs.toLowerCase());
     await page.goto(baseURL + '/support#profiles');
