@@ -20,8 +20,10 @@ async function openPage(width = 1440, path = '/blanc-1', scale = 1) {
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin
     ? route.continue() : route.abort());
   await page.addInitScript(() => localStorage.setItem('measurement-consent-v2', 'denied'));
-  await page.goto(`${baseURL}${path}`);
-  await page.evaluate(() => document.fonts.ready);
+  if (path) {
+    await page.goto(`${baseURL}${path}`);
+    await page.evaluate(() => document.fonts.ready);
+  }
   return page;
 }
 
@@ -40,7 +42,7 @@ const social = [
 ];
 
 test('footer groups, legal links and conditional privacy choices render on every page', async () => {
-  const page = await openPage();
+  const page = await openPage(1440, null);
   try {
     for (const [path, privacy] of [['/blanc-1', true], ['/features/security', true], ['/privacy', false], ['/terms', false]]) {
       await page.goto(`${baseURL}${path}`);
@@ -68,9 +70,8 @@ test('footer groups, legal links and conditional privacy choices render on every
 });
 
 test('the press page keeps measurement off with the expandable Blanc 2 footer', async () => {
-  const page = await openPage();
+  const page = await openPage(1440, '/media');
   try {
-    await page.goto(baseURL + '/media');
     const footer = page.locator('#site-footer');
     await footer.getByRole('button', { name: 'More from Blanc' }).click();
     assert.equal(await footer.locator('.end-about a[href="/media"]').isVisible(), true);
@@ -84,7 +85,7 @@ test('the press page keeps measurement off with the expandable Blanc 2 footer', 
 });
 
 test('footer fits every page and width with its controls inside the viewport', { timeout: 60000 }, async () => {
-  const page = await openPage();
+  const page = await openPage(1440, null);
   try {
     for (const width of [320, 390, 768, 900, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -114,7 +115,7 @@ test('footer fits every page and width with its controls inside the viewport', {
 // docs/brand-usage.md → Horizon rule: a 1px gold hairline at the seam and a
 // soft glow rising into the page above, in place of a neutral top border.
 test('a gold horizon rule marks the footer seam on every page profile without overflow', async () => {
-  const page = await openPage();
+  const page = await openPage(1440, null);
   try {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -151,7 +152,7 @@ test('a gold horizon rule marks the footer seam on every page profile without ov
 
 // The homepage now ends with the studio credit and the shared light footer.
 test('footer text meets AA contrast on its band, including the light homepage', async () => {
-  const page = await openPage();
+  const page = await openPage(1440, null);
   try {
     for (const [path, band, word] of [
       // Blanc's footers draw the H3 lockup inline (BlancLockup.astro); its
@@ -226,7 +227,7 @@ test('footer column links sit closer with a mouse and keep their rows on touch s
 // The social row is icons (Simple Icons, CC0): each link is named for screen
 // readers, shows a glyph and no visible text, and keeps a 36 × 44px target.
 test('social links are named icons with room to tap', async () => {
-  const page = await openPage();
+  const page = await openPage(1440, null);
   try {
     for (const path of ['/blanc-1', '/features/security']) {
       await page.goto(`${baseURL}${path}`);

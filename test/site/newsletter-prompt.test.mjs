@@ -21,7 +21,9 @@ async function openPage(path = '/features/security', { width = 1440, state } = {
     localStorage.setItem('measurement-consent-v2', 'denied');
     if (value) localStorage.setItem(key, value);
   }, [KEY, state ? JSON.stringify(state) : null]);
-  await page.goto(`${baseURL}${path}`);
+  if (path) {
+    await page.goto(`${baseURL}${path}`);
+  }
   return page;
 }
 
@@ -95,7 +97,7 @@ test('an expired snooze invites again; a past request never does', async () => {
 });
 
 test('the homepage, legal, Mail, ambassador, Patron and Teams pages carry no card', async () => {
-  const page = await openPage('/privacy');
+  const page = await openPage(null);
   try {
     for (const path of ['/', '/privacy', '/terms', '/mail', '/ambassadors', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/patron', '/teams', '/media']) {
       await page.goto(`${baseURL}${path}`);

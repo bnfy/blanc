@@ -23,8 +23,10 @@ async function openPage(path = '/blanc-1', width = 1440, height = 900) {
   // No analytics or other remote requests leave these tests.
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin ? route.continue() : route.abort());
   await page.addInitScript(() => { try { localStorage.setItem('measurement-consent-v2', 'denied'); } catch {} });
-  await page.goto(`${baseURL}${path}`);
-  await page.evaluate(() => document.fonts.ready);
+  if (path) {
+    await page.goto(`${baseURL}${path}`);
+    await page.evaluate(() => document.fonts.ready);
+  }
   return { page, context };
 }
 
@@ -32,7 +34,7 @@ async function openPage(path = '/blanc-1', width = 1440, height = 900) {
 const skip = reservations.open ? false : 'reservations are closed (mail-reservations.json), so there is no banner';
 
 test('the banner leads the site pages, and stays off the Mail, legal and What\'s New pages', { skip }, async () => {
-  const { page, context } = await openPage();
+  const { page, context } = await openPage(null);
   try {
     for (const path of ['/blanc-1', '/features/security', '/teams']) {
       await page.goto(`${baseURL}${path}`);
