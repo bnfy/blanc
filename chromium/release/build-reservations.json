@@ -353,6 +353,14 @@
           "linux"
         ],
         "purpose": "release"
+      },
+      {
+        "build": 977,
+        "sourceCommit": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+        "platforms": [
+          "windows"
+        ],
+        "purpose": "release"
       }
     ]
   }
