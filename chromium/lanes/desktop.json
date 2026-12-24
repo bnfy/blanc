@@ -158,6 +158,7 @@
     "patches/0158-blanc-energy-saver-promotion.patch",
     "patches/0159-blanc-performance-modes.patch",
     "patches/0160-blanc-sync-recovery-code.patch",
-    "patches/0161-blanc-sync-unsynced-favorites.patch"
+    "patches/0161-blanc-sync-unsynced-favorites.patch",
+    "patches/0162-blanc-sync-page-languages.patch"
   ]
 }

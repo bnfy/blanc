@@ -21,6 +21,35 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-24 — Settings → Sync follows the interface language; unreleased.**
+  The page was English in every language: its strings were 75 English
+  `AddString` lines in `settings_ui.cc` and about 50 literals in the page
+  itself. Now every one comes from `blanc/common/settings_strings.h`, the
+  route the other Settings strings already take (patch 0162,
+  `tools/settings-strings.mjs`): 100 names are shipping's own translations at
+  the pin, and 21 are in a new `sync` section of `blanc/settings-strings.json`,
+  one of them (`blancSyncHaveCode`) shipping's current translation. The other
+  20 were written for the fork, and **no fluent reader has checked them in
+  German, Spanish, French, Italian or Brazilian Portuguese.** Wording that says
+  "this Mac" is a second name ending in `Mac`, which the page picks on a Mac.
+  One notice changes in English: a device that joins without a name reads
+  "Your iPhone joined." or "Your new device joined.", as in shipping. The
+  default sync name is now in the interface language too ("Mein Blanc"), as in
+  shipping.
+  A new case in `tools/sync-settings.test.mjs` fails if a string or a literal
+  on the page has no entry in all six tables. Patch totals: 153 desktop patches
+  touching 501 files (836 file diffs, 1,510 hunks), counted with
+  `patches/baseline/`. Checked on a Mac Studio Prototype
+  (`macos-c3f94e9ee7262d0d`, built from `455441a0b` and this change, without the
+  Favorites batch of `97b4874c3`, which touches no file of the page): `tests/native-sync-page-languages.mjs` opens the page
+  in German, French, Spanish, Italian and Brazilian Portuguese and finds only
+  that language's entries at eight stops (Sync off, the code and passphrase
+  forms, Sync on, More options, the recovery question, pairing, Choose Spaces),
+  and fails on the English page held to the German table. Not checked: a
+  Windows or Linux build (their wording without "this Mac" is checked by the
+  unit tests only), and notices that need a failing Worker or a second device.
+  Found beside it, still open: `blancVerticalTabsTextSize` and its hint in
+  Settings → Appearance are English in every language.
 - **2026-12-24 — Turning Sync on keeps this computer's settings; unreleased.**
   In every beta so far, turning Sync on put shipping's defaults over the
   theme, the blocker switch, allowed sites, the search engine and bangs: with

@@ -19,8 +19,14 @@ const web=path.join(staging,'chrome/browser/resources/settings');
 const read=p=>fs.readFileSync(p,'utf8');
 const native=read(path.join(root,'chromium/blanc/browser/ui/chromium_settings_handler.inc'));
 const ui=read(path.join(web,'blanc_sync_page/blanc_sync_page.ts'));
-const strings=new Map([...read(path.join(staging,'chrome/browser/ui/webui/settings/settings_ui.cc'))
- .matchAll(/AddString\("(blancSync\w+)", u("(?:[^"\\\n]|\\.)*")\);/g)].map(m=>[m[1],JSON.parse(m[2])]));
+// The page's words: the generated language tables (tools/settings-strings.mjs), English here.
+const LANGUAGES=['en','de','es','fr','it','pt_BR'];
+const tables=(()=>{
+ const header=read(path.join(root,'chromium/blanc/common/settings_strings.h'));
+ return new Map(LANGUAGES.map(code=>[code,new Map([...header.split(`kStrings_${code} = {{`)[1].split('}};')[0]
+  .matchAll(/\{"(\w+)", u("(?:[^"\\\n]|\\.)*")\}/g)].map(m=>[m[1],JSON.parse(m[2])]))]));
+})();
+const strings=new Map([...tables.get('en')].filter(([name])=>name.startsWith('blancSync')));
 
 // Use the integration tree's TS parser only when available. No emitted files.
 const source=process.env.BLANC_CHROMIUM_SRC??path.resolve(root,'../src');
@@ -279,21 +285,82 @@ test('a changed remote choice requires renewed consent before a Shared Spaces sa
 });
 
 // The Sync page runs on Windows and Linux too: "this Mac" only where it is one
-// (Kevin's report on Windows 941, December 10, 2026).
+// (Kevin's report on Windows 941, December 10, 2026). Each of these has two entries in
+// every language, and the page picks by platform.
 test('Sync copy names this Mac only on the Mac and this computer elsewhere',()=>{
- const cc=read(path.join(staging,'chrome/browser/ui/webui/settings/settings_ui.cc'));
  const html=read(path.join(web,'blanc_sync_page/blanc_sync_page.html'));
  assert.doesNotMatch(html,/this Mac/);
+ assert.match(ui,/import \{isMac\} from 'chrome:\/\/resources\/js\/platform\.js';/);
+ assert.match(ui,/return blancString\(isMac \? name \+ 'Mac' : name, values\);/);
  for(const key of ['blancSyncFirstUploadTitle','blancSyncFirstUploadBody','blancSyncPairingTurnsOnHere','blancSyncPairingAddThisFirst']){
-  const branch=cc.match(new RegExp(`#if BUILDFLAG\\(IS_MAC\\)\\n((?:.*\\n)*?)#else\\n((?:.*\\n)*?)#endif`,'g'))?.find(b=>b.includes(`"${key}"`));
-  assert.ok(branch,`${key} has a Mac and an other-platform string`);
-  const [,mac,other]=branch.match(/#if BUILDFLAG\(IS_MAC\)\n([\s\S]*?)#else\n([\s\S]*?)#endif/);
-  const line=text=>text.split('\n').find(l=>l.includes(`"${key}"`));
-  assert.match(line(mac),/this Mac/,`${key} on the Mac`);
-  assert.match(line(other),/this computer/,`${key} elsewhere`);
-  assert.doesNotMatch(line(other),/\bMac\b/,`${key} elsewhere`);
-  if(key.startsWith('blancSyncPairing'))assert.match(html,new RegExp(`\\$i18n\\{${key}\\}`));
+  assert.match(strings.get(key+'Mac'),/this Mac/,`${key} on the Mac`);
+  assert.match(strings.get(key),/this computer/,`${key} elsewhere`);
+  assert.doesNotMatch(strings.get(key),/\bMac\b/,`${key} elsewhere`);
+  for(const code of LANGUAGES){
+   assert.match(tables.get(code).get(key+'Mac'),/\bMac\b/,`${code}: ${key} on the Mac`);
+   assert.doesNotMatch(tables.get(code).get(key),/\bMac\b/,`${code}: ${key} elsewhere`);
+  }
+  assert.ok((html+ui).includes(`this.platformText_('${key}'`),`${key} is read by platform`);
+  assert.doesNotMatch(html,new RegExp(`\\$i18n\\{${key}\\}`));
  }
+});
+
+// The Sync page was English in every interface language: its strings were AddString lines in
+// settings_ui.cc and literals in the page (the December 24, 2026 audit). Now every word comes
+// from the language tables, as the rest of Blanc's Settings does.
+test('every string on the Sync page comes from the language tables, in every language',()=>{
+ const cc=read(path.join(staging,'chrome/browser/ui/webui/settings/settings_ui.cc'));
+ assert.doesNotMatch(cc,/"blancSync\w*", u"/,'no Sync string is added in English in settings_ui.cc');
+ const html=read(path.join(web,'blanc_sync_page/blanc_sync_page.html'));
+ // Names the page reads: $i18n{} in the template, quoted names in expressions and the script,
+ // and the error names errorText_ builds.
+ const used=new Set([...(html+ui).matchAll(/\bblancSync[A-Z]\w*/g)].map(m=>m[0]));
+ const errors=ui.slice(ui.indexOf('const names: Record<string, string> = {'),ui.indexOf("return blancString('blancSync' + (names[error] ?? 'CheckFailed'))"));
+ assert.ok(errors.length>100,'errorText_ maps runner errors to string names');
+ for(const [,name] of errors.matchAll(/'[\w-]+': '(\w+)'/g))used.add('blancSync'+name);
+ for(const [,name] of (html+ui).matchAll(/platformText_\('(blancSync\w+)'/g))used.add(name+'Mac');
+ assert.ok(used.size>=110,`the page reads ${used.size} names`);
+ for(const name of used){
+  const english=strings.get(name);
+  assert.ok(english,`${name} has no English entry`);
+  const holes=text=>[...text.matchAll(/\{(\w+)\}/g)].map(m=>m[1]).sort().join();
+  for(const code of LANGUAGES){
+   const value=tables.get(code).get(name);
+   assert.ok(typeof value==='string'&&value.trim(),`${code}: ${name} is missing`);
+   assert.equal(holes(value),holes(english),`${code}: ${name} keeps its placeholders`);
+  }
+ }
+ // Nothing is carried that the page does not show.
+ for(const name of strings.keys())assert.ok(used.has(name),`${name} is in the tables but the page never reads it`);
+ // Outside English, a sentence is a translation. Names and symbols may match.
+ for(const code of LANGUAGES.slice(1))for(const name of used){
+  const english=strings.get(name);
+  if(/\s/.test(english))assert.notEqual(tables.get(code).get(name),english,`${code}: ${name} is still English`);
+ }
+ // The template holds no words of its own. Take out $i18n{}, expressions (keeping the markup
+ // of a nested template) and tags; what is left may be punctuation only.
+ let template=html.replace(/\$i18n\{blancSync\w+\}/g,' '),previous;
+ do{
+  previous=template;
+  template=template.replace(/\$?\{[^{}`]*\}/g,' ').replace(/\$\{[^{}`]*`([^`{}]*)`[^{}`]*\}/g,' $1 ');
+ }while(template!==previous);
+ const text=template.replace(/<[^>]*>/g,' ');
+ assert.doesNotMatch(text,/[\p{L}{}`]/u,`the template has its own words: ${text.match(/[^\n]*[\p{L}{}`][^\n]*/u)?.[0].trim()}`);
+ // An attribute people see or hear is a string too.
+ for(const [,attribute,value] of html.matchAll(/\s(aria-label|title|placeholder|alt|label)="([^"]*)"/g))
+  assert.match(value,/^(\$i18n\{blancSync\w+\}|\$\{[^}]*\})$/,`${attribute}="${value}"`);
+ // A quoted string inside an expression is a string name, or one of the page's own states.
+ const states=new Set(['','true','false','code','passphrase','start','generated','erasure-pending']);
+ for(const [,literal] of html.matchAll(/'([^']*)'/g))
+  assert.ok(states.has(literal)||strings.has(literal),`a literal in the template: '${literal}'`);
+ // The script says nothing in its own words either: outside comments, no quoted text has
+ // two words in it.
+ const code=ui.replace(/\/\*.*?\*\//gs,'').replace(/^\s*\/\/.*$/gm,'').replace(/\s\/\/ .*$/gm,'');
+ const literals=[...code.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map(m=>m[1]);
+ assert.ok(literals.length>150&&literals.includes('blancSyncCheckFailed'),'the script\'s literals are read');
+ assert.deepEqual(literals.filter(literal=>/\p{L}{2,} \p{L}/u.test(literal)),[]);
+ // $i18n{} inside an expression's quotes arrives HTML-escaped and would show its entities.
+ assert.doesNotMatch(html,/'\$i18n\{/);
 });
 
 // Blanc Beta, December 2026: a sync started without a passphrase showed "Keep a way back in"

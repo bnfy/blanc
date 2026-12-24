@@ -358,5 +358,175 @@
       "it": "Per riutilizzare queste impostazioni, attiva prima il precaricamento esteso in Avanzate.",
       "pt-BR": "Para usar essa configuração novamente, selecione o pré-carregamento estendido em Avançado."
     }
+  },
+  "sync": {
+    "blancSyncHaveCode": {
+      "en": "Already syncing on another device?",
+      "de": "Synchronisierst du schon auf einem anderen Gerät?",
+      "es": "¿Ya sincronizas en otro dispositivo?",
+      "fr": "Vous synchronisez déjà un autre appareil ?",
+      "it": "Sincronizzi già su un altro dispositivo?",
+      "pt-BR": "Já sincroniza em outro dispositivo?"
+    },
+    "blancSyncScope": {
+      "en": "Sync your favorites and settings across your devices, end-to-end encrypted.",
+      "de": "Synchronisiere deine Favoriten und Einstellungen zwischen deinen Geräten, Ende-zu-Ende-verschlüsselt.",
+      "es": "Sincroniza tus favoritos y ajustes entre tus dispositivos, con cifrado de extremo a extremo.",
+      "fr": "Synchronisez vos favoris et réglages entre vos appareils, chiffrés de bout en bout.",
+      "it": "Sincronizza preferiti e impostazioni tra i tuoi dispositivi, con crittografia end-to-end.",
+      "pt-BR": "Sincronize seus favoritos e configurações entre seus dispositivos, com criptografia de ponta a ponta."
+    },
+    "blancSyncOn": {
+      "en": "Sync is on.",
+      "de": "Die Synchronisierung ist aktiv.",
+      "es": "La sincronización está activada.",
+      "fr": "La synchronisation est activée.",
+      "it": "La sincronizzazione è attiva.",
+      "pt-BR": "A sincronização está ativada."
+    },
+    "blancSyncUnavailable": {
+      "en": "Sync is available only in the default profile. Open its regular window to set up Sync.",
+      "de": "Die Synchronisierung gibt es nur im Standardprofil. Öffne dessen normales Fenster, um sie einzurichten.",
+      "es": "La sincronización solo está disponible en el perfil predeterminado. Abre su ventana normal para configurarla.",
+      "fr": "La synchronisation n’est disponible que dans le profil par défaut. Ouvrez sa fenêtre normale pour la configurer.",
+      "it": "La sincronizzazione è disponibile solo nel profilo predefinito. Apri la sua finestra normale per configurarla.",
+      "pt-BR": "A sincronização só está disponível no perfil padrão. Abra a janela normal dele para configurá-la."
+    },
+    "blancSyncFirstUploadTitle": {
+      "en": "Add this computer’s favorites to your sync?",
+      "de": "Die Favoriten dieses Computers zu deiner Synchronisierung hinzufügen?",
+      "es": "¿Añadir los favoritos de este ordenador a tu sincronización?",
+      "fr": "Ajouter les favoris de cet ordinateur à votre synchronisation ?",
+      "it": "Aggiungere i preferiti di questo computer alla sincronizzazione?",
+      "pt-BR": "Adicionar os favoritos deste computador à sua sincronização?"
+    },
+    "blancSyncFirstUploadTitleMac": {
+      "en": "Add this Mac’s favorites to your sync?",
+      "de": "Die Favoriten dieses Mac zu deiner Synchronisierung hinzufügen?",
+      "es": "¿Añadir los favoritos de este Mac a tu sincronización?",
+      "fr": "Ajouter les favoris de ce Mac à votre synchronisation ?",
+      "it": "Aggiungere i preferiti di questo Mac alla sincronizzazione?",
+      "pt-BR": "Adicionar os favoritos deste Mac à sua sincronização?"
+    },
+    "blancSyncFirstUploadBody": {
+      "en": "{count} favorites on this computer would be added to your account. Choose Not now to keep these favorites only on this computer.",
+      "de": "{count} Favoriten auf diesem Computer würden zu deinem Konto hinzugefügt. Wähle „Nicht jetzt“, damit diese Favoriten nur auf diesem Computer bleiben.",
+      "es": "Se añadirían a tu cuenta {count} favoritos de este ordenador. Elige «Ahora no» para conservar estos favoritos solo en este ordenador.",
+      "fr": "{count} favoris de cet ordinateur seraient ajoutés à votre compte. Choisissez « Pas maintenant » pour garder ces favoris uniquement sur cet ordinateur.",
+      "it": "{count} preferiti di questo computer verrebbero aggiunti al tuo account. Scegli “Non ora” per tenere questi preferiti solo su questo computer.",
+      "pt-BR": "{count} favoritos deste computador seriam adicionados à sua conta. Escolha “Agora não” para manter esses favoritos só neste computador."
+    },
+    "blancSyncFirstUploadBodyMac": {
+      "en": "{count} favorites on this Mac would be added to your account. Choose Not now to keep these favorites only on this Mac.",
+      "de": "{count} Favoriten auf diesem Mac würden zu deinem Konto hinzugefügt. Wähle „Nicht jetzt“, damit diese Favoriten nur auf diesem Mac bleiben.",
+      "es": "Se añadirían a tu cuenta {count} favoritos de este Mac. Elige «Ahora no» para conservar estos favoritos solo en este Mac.",
+      "fr": "{count} favoris de ce Mac seraient ajoutés à votre compte. Choisissez « Pas maintenant » pour garder ces favoris uniquement sur ce Mac.",
+      "it": "{count} preferiti di questo Mac verrebbero aggiunti al tuo account. Scegli “Non ora” per tenere questi preferiti solo su questo Mac.",
+      "pt-BR": "{count} favoritos deste Mac seriam adicionados à sua conta. Escolha “Agora não” para manter esses favoritos só neste Mac."
+    },
+    "blancSyncSpacesOffFailed": {
+      "en": "Spaces sync could not be turned off. Try again.",
+      "de": "Die Spaces-Synchronisierung konnte nicht ausgeschaltet werden. Versuch es noch einmal.",
+      "es": "No se pudo desactivar la sincronización de Spaces. Inténtalo de nuevo.",
+      "fr": "Impossible de désactiver la synchronisation des Spaces. Réessayez.",
+      "it": "Impossibile disattivare la sincronizzazione degli Spaces. Riprova.",
+      "pt-BR": "Não foi possível desativar a sincronização de Spaces. Tente de novo."
+    },
+    "blancSyncUnsyncedOne": {
+      "en": "{count} favorite on this device isn’t syncing. Its address is saved more than once, or its folder path is too long for Sync.",
+      "de": "{count} Favorit auf diesem Gerät wird nicht synchronisiert. Seine Adresse ist mehrfach gespeichert, oder sein Ordnerpfad ist für die Synchronisierung zu lang.",
+      "es": "{count} favorito de este dispositivo no se sincroniza. Su dirección está guardada más de una vez, o la ruta de su carpeta es demasiado larga para la sincronización.",
+      "fr": "{count} favori de cet appareil n’est pas synchronisé. Son adresse est enregistrée plusieurs fois, ou le chemin de son dossier est trop long pour la synchronisation.",
+      "it": "{count} preferito su questo dispositivo non viene sincronizzato. Il suo indirizzo è salvato più di una volta, oppure il percorso della sua cartella è troppo lungo per la sincronizzazione.",
+      "pt-BR": "{count} favorito neste dispositivo não está sincronizando. O endereço dele está salvo mais de uma vez, ou o caminho da pasta dele é longo demais para a sincronização."
+    },
+    "blancSyncUnsyncedMany": {
+      "en": "{count} favorites on this device aren’t syncing. Each one’s address is saved more than once, or its folder path is too long for Sync.",
+      "de": "{count} Favoriten auf diesem Gerät werden nicht synchronisiert. Bei jedem ist die Adresse mehrfach gespeichert, oder der Ordnerpfad ist für die Synchronisierung zu lang.",
+      "es": "{count} favoritos de este dispositivo no se sincronizan. La dirección de cada uno está guardada más de una vez, o la ruta de su carpeta es demasiado larga para la sincronización.",
+      "fr": "{count} favoris de cet appareil ne sont pas synchronisés. L’adresse de chacun est enregistrée plusieurs fois, ou le chemin de son dossier est trop long pour la synchronisation.",
+      "it": "{count} preferiti su questo dispositivo non vengono sincronizzati. L’indirizzo di ciascuno è salvato più di una volta, oppure il percorso della sua cartella è troppo lungo per la sincronizzazione.",
+      "pt-BR": "{count} favoritos neste dispositivo não estão sincronizando. O endereço de cada um está salvo mais de uma vez, ou o caminho da pasta é longo demais para a sincronização."
+    },
+    "blancSyncCopyCode": {
+      "en": "Copy code",
+      "de": "Code kopieren",
+      "es": "Copiar código",
+      "fr": "Copier le code",
+      "it": "Copia codice",
+      "pt-BR": "Copiar código"
+    },
+    "blancSyncQrLabel": {
+      "en": "Pairing QR code",
+      "de": "QR-Code zum Koppeln",
+      "es": "Código QR de emparejamiento",
+      "fr": "Code QR de jumelage",
+      "it": "Codice QR di abbinamento",
+      "pt-BR": "Código QR de pareamento"
+    },
+    "blancSyncSpacesSwitch": {
+      "en": "Keep Spaces and groups in sync on this device",
+      "de": "Spaces und Gruppen auf diesem Gerät synchron halten",
+      "es": "Mantener Spaces y grupos sincronizados en este dispositivo",
+      "fr": "Garder les Spaces et les groupes synchronisés sur cet appareil",
+      "it": "Mantieni Spaces e gruppi sincronizzati su questo dispositivo",
+      "pt-BR": "Manter Spaces e grupos sincronizados neste dispositivo"
+    },
+    "blancSyncSpacesSwitchHint": {
+      "en": "Tabs in your shared Spaces sync from this device. Turning this off keeps a local copy; your other devices keep syncing.",
+      "de": "Tabs in deinen geteilten Spaces werden von diesem Gerät synchronisiert. Beim Ausschalten bleibt eine lokale Kopie; deine anderen Geräte synchronisieren weiter.",
+      "es": "Las pestañas de tus Spaces compartidos se sincronizan desde este dispositivo. Al desactivar se conserva una copia local; tus demás dispositivos siguen sincronizando.",
+      "fr": "Les onglets de vos Spaces partagés sont synchronisés depuis cet appareil. La désactivation conserve une copie locale ; vos autres appareils continuent la synchronisation.",
+      "it": "Le schede dei tuoi Spaces condivisi vengono sincronizzate da questo dispositivo. Disattivando rimane una copia locale; gli altri dispositivi continuano a sincronizzarsi.",
+      "pt-BR": "As abas dos seus Spaces compartilhados são sincronizadas a partir deste dispositivo. Ao desativar, uma cópia local será mantida; seus outros dispositivos continuam sincronizando."
+    },
+    "blancSyncSpacesChoose": {
+      "en": "Choose Spaces",
+      "de": "Spaces auswählen",
+      "es": "Elegir Spaces",
+      "fr": "Choisir les Spaces",
+      "it": "Scegli gli Spaces",
+      "pt-BR": "Escolher Spaces"
+    },
+    "blancSyncSpacesTurnOff": {
+      "en": "Turn off Spaces sync",
+      "de": "Spaces-Synchronisierung ausschalten",
+      "es": "Desactivar la sincronización de Spaces",
+      "fr": "Désactiver la synchronisation des Spaces",
+      "it": "Disattiva la sincronizzazione degli Spaces",
+      "pt-BR": "Desativar a sincronização de Spaces"
+    },
+    "blancSyncEraseRetry": {
+      "en": "Try erasing again",
+      "de": "Löschen erneut versuchen",
+      "es": "Intentar borrar de nuevo",
+      "fr": "Réessayer d’effacer",
+      "it": "Riprova a cancellare",
+      "pt-BR": "Tentar apagar de novo"
+    },
+    "blancSyncSpacesQuestion": {
+      "en": "Keep Spaces and groups in sync on this device?",
+      "de": "Spaces und Gruppen auf diesem Gerät synchron halten?",
+      "es": "¿Mantener Spaces y grupos sincronizados en este dispositivo?",
+      "fr": "Garder les Spaces et les groupes synchronisés sur cet appareil ?",
+      "it": "Mantenere Spaces e gruppi sincronizzati su questo dispositivo?",
+      "pt-BR": "Manter Spaces e grupos sincronizados neste dispositivo?"
+    },
+    "blancSyncSpacesQuestionDetail": {
+      "en": "This device will be able to change the account’s shared Spaces.",
+      "de": "Dieses Gerät kann dann die geteilten Spaces des Kontos ändern.",
+      "es": "Este dispositivo podrá cambiar los Spaces compartidos de la cuenta.",
+      "fr": "Cet appareil pourra modifier les Spaces partagés du compte.",
+      "it": "Questo dispositivo potrà modificare gli Spaces condivisi dell’account.",
+      "pt-BR": "Este dispositivo poderá alterar os Spaces compartilhados da conta."
+    },
+    "blancSyncEraseFailed": {
+      "en": "Could not erase the server copy. Sync stays on so you can retry.",
+      "de": "Die Kopie auf dem Server konnte nicht gelöscht werden. Die Synchronisierung bleibt aktiv, damit du es erneut versuchen kannst.",
+      "es": "No se pudo borrar la copia del servidor. La sincronización sigue activada para que puedas intentarlo de nuevo.",
+      "fr": "Impossible d’effacer la copie du serveur. La synchronisation reste activée pour que vous puissiez réessayer.",
+      "it": "Impossibile cancellare la copia sul server. La sincronizzazione resta attiva, così puoi riprovare.",
+      "pt-BR": "Não foi possível apagar a cópia do servidor. A sincronização continua ativada para você tentar de novo."
+    }
   }
 }

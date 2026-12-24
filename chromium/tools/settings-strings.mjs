@@ -13,7 +13,7 @@ import {catalogs} from './menu-strings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const header = path.join(root, 'blanc/common/settings_strings.h');
-const {ref, commit, appearance, performance: performanceStrings, themeNames} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
+const {ref, commit, appearance, performance: performanceStrings, sync: syncStrings, themeNames} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
 // loadTimeData name, shipping message key.
 export const STRINGS = [
   // The import's result list: shipping's own names for what came across.
@@ -234,6 +234,112 @@ export const STRINGS = [
   ['blancLanguageRelaunch', 'settings.language.relaunch'],
   // About's update row in Blanc for macOS (the release channel).
   ['blancUpdatesCheck', 'menu.checkForUpdates'],
+  // The Sync page (Settings → Sync). Shipping's own words wherever it has them;
+  // the rest are the "sync" strings in blanc/settings-strings.json. A name
+  // ending in Mac is the Mac's wording of the name before it.
+  ['blancSyncTitle', 'settings.sync.title'],
+  ['blancSyncOffTitle', 'settings.sync.off.title'],
+  ['blancSyncTurnOn', 'settings.sync.off.turnOn'],
+  ['blancSyncAddCode', 'settings.sync.off.addWithCode'],
+  ['blancSyncOtherWays', 'settings.sync.off.otherWays'],
+  ['blancSyncUsePassphrase', 'settings.sync.off.usePassphrase'],
+  ['blancSyncStartWithPassphrase', 'settings.sync.off.startWithPassphrase'],
+  ['blancSyncStartOnlyFirstDevice', 'settings.sync.startOnlyFirstDevice'],
+  ['blancSyncStartIntro', 'settings.sync.syncSetupIntro'],
+  ['blancSyncCodeTitle', 'settings.sync.setup.codeTitle'],
+  ['blancSyncCodeHint', 'settings.sync.setup.codeHint'],
+  ['blancSyncUsePassphraseInstead', 'settings.sync.setup.usePassphrase'],
+  ['blancSyncConnect', 'settings.sync.setup.connect'],
+  ['blancSyncBack', 'settings.sync.syncBack'],
+  ['blancSyncName', 'settings.sync.syncName'],
+  ['blancSyncPassphrase', 'settings.sync.enterPassphrase'],
+  ['blancSyncJoinIntro', 'settings.sync.setup.joinIntro'],
+  ['blancSyncHandleHint', 'settings.sync.setup.joinHandleHint'],
+  ['blancSyncPassphraseHint', 'settings.sync.setup.joinPassphraseHint'],
+  ['blancSyncNotFound', 'settings.sync.nothingWasFoundUnder'],
+  ['blancSyncNow', 'settings.sync.syncNow'],
+  ['blancSyncDisable', 'settings.sync.syncDisable'],
+  ['blancSyncTurnOffTitle', 'settings.sync.turnOff.title'],
+  ['blancSyncTurnOffHint', 'settings.sync.turnOff.hint'],
+  ['blancSyncWipe', 'settings.sync.syncWipe'],
+  ['blancSyncChecking', 'settings.sync.checking'],
+  ['blancSyncCheckFailed', 'settings.sync.checkFailed'],
+  ['blancSyncSyncing', 'settings.sync.syncing'],
+  ['blancSyncNotSynced', 'settings.sync.notSynced'],
+  ['blancSyncLastSynced', 'settings.sync.lastSynced'],
+  ['blancSyncDefaultName', 'settings.sync.defaultName'],
+  ['blancSyncContinue', 'settings.sync.sheet.continue'],
+  ['blancSyncNotNow', 'settings.sync.recoveryPrompt.notNow'],
+  ['blancSyncTryAgain', 'settings.sync.tryAgain'],
+  ['blancSyncConnectedTo', 'settings.sync.connectedTo'],
+  ['blancSyncLastError', 'settings.sync.lastError'],
+  ['blancSyncOff', 'sync.error.off'],
+  ['blancSyncWhatTitle', 'settings.sync.what.title'],
+  ['blancSyncWhatFavorites', 'settings.sync.what.favorites'],
+  ['blancSyncWhatSettings', 'settings.sync.what.settings'],
+  ['blancSyncWhatAlways', 'settings.sync.what.always'],
+  ['blancSyncWhatTabs', 'settings.sync.what.tabs'],
+  ['blancSyncWhatTabsHint', 'settings.sync.what.tabsHint'],
+  ['blancSyncDevicesTitle', 'settings.sync.devices.title'],
+  ['blancSyncDevicesAdd', 'settings.sync.devices.add'],
+  ['blancSyncThisDevice', 'settings.sync.devices.thisDevice'],
+  ['blancSyncDeviceName', 'settings.sync.deviceName'],
+  ['blancSyncDeviceNameHint', 'settings.sync.deviceNameHint'],
+  ['blancSyncMoreTitle', 'settings.sync.more.title'],
+  ['blancSyncRecoveryTitle', 'settings.sync.recoveryPrompt.title'],
+  ['blancSyncRecoveryBody', 'settings.sync.recoveryPrompt.body'],
+  ['blancSyncRecoveryCopy', 'settings.sync.recoveryPrompt.copy'],
+  ['blancSyncRecoveryRowTitle', 'settings.sync.recovery.title'],
+  ['blancSyncRecoveryRowHint', 'settings.sync.recovery.hint'],
+  ['blancSyncRecoveryRowCopy', 'settings.sync.recovery.copyShort'],
+  ['blancSyncRecoveryDialogTitle', 'settings.sync.recovery.dialogMessage'],
+  ['blancSyncRecoveryDialogDetail', 'settings.sync.recovery.dialogDetail'],
+  ['blancSyncRecoveryDialogCopy', 'settings.sync.recovery.dialogCopy'],
+  ['blancSyncRecoveryDialogCancel', 'settings.sync.recovery.cancel'],
+  ['blancSyncRecoveryCopied', 'settings.sync.recovery.copied'],
+  // The pairing sheet.
+  ['blancSyncConnectIphone', 'settings.sync.connectIphone'],
+  ['blancSyncAddAnotherDevice', 'settings.sync.addAnotherDevice'],
+  ['blancSyncPairingTurnsOnHere', 'settings.sync.sheet.startBodyGeneric'],
+  ['blancSyncPairingTurnsOnHereMac', 'settings.sync.sheet.startBody'],
+  ['blancSyncPairingAddThisFirst', 'settings.sync.sheet.addThisFirstGeneric'],
+  ['blancSyncPairingAddThisFirstMac', 'settings.sync.sheet.addThisFirst'],
+  ['blancSyncNotReady', 'settings.sync.sheet.notReady'],
+  ['blancSyncMakingCode', 'settings.sync.sheet.makingCode'],
+  ['blancSyncScanIphone', 'settings.sync.sheet.scanIphone'],
+  ['blancSyncOrType', 'settings.sync.sheet.orType'],
+  ['blancSyncExpiresIn', 'settings.sync.pairing.expiresIn'],
+  ['blancSyncPairExpired', 'settings.sync.pairing.expired'],
+  ['blancSyncJoined', 'settings.sync.sheet.joined'],
+  ['blancSyncYourIphone', 'settings.sync.sheet.yourIphone'],
+  ['blancSyncYourDevice', 'settings.sync.sheet.yourDevice'],
+  ['blancSyncDone', 'settings.sync.sheet.done'],
+  ['blancSyncCancel', 'settings.sync.pairing.cancel'],
+  // Choose Spaces to sync.
+  ['blancSyncSpacesTitle', 'sharedSpaces.title'],
+  ['blancSyncSpacesChecking', 'sharedSpaces.checking'],
+  ['blancSyncSpacesAccountLine', 'sharedSpaces.accountLine'],
+  ['blancSyncSpacesTabs', 'sharedSpaces.tabs'],
+  ['blancSyncSpacesShared', 'sharedSpaces.shared'],
+  ['blancSyncSpacesShare', 'sharedSpaces.share'],
+  ['blancSyncSpacesConfirm', 'sharedSpaces.confirm'],
+  ['blancSyncSpacesUnavailable', 'sharedSpaces.unavailable'],
+  ['blancSyncSpacesUploading', 'sharedSpaces.uploading'],
+  ['blancSyncSpacesListUpdated', 'sharedSpaces.listUpdated'],
+  // What the runner's refusals say.
+  ['blancSyncPairInvalid', 'sync.error.pairInvalid'],
+  ['blancSyncPairNotFound', 'sync.error.pairNotFound'],
+  ['blancSyncPairUnavailable', 'sync.error.pairUnavailable'],
+  ['blancSyncOffline', 'sync.error.offline'],
+  ['blancSyncRateLimited', 'sync.error.rateLimited'],
+  ['blancSyncBadPassphrase', 'sync.error.badPassphrase'],
+  ['blancSyncNameTooShort', 'sync.error.nameTooShort'],
+  ['blancSyncWeakPassphrase', 'sync.error.weakPassphrase'],
+  ['blancSyncKeyProtect', 'sync.error.keyProtect'],
+  ['blancSyncCredentialsSave', 'sync.error.credentialsSave'],
+  ['blancSyncLocalKeyUnlock', 'sync.error.localKeyUnlock'],
+  ['blancSyncServer', 'sync.error.server'],
+  ['blancSyncErasurePending', 'sync.error.erasurePending'],
 ];
 
 // Strings shipping has no words for (blanc/fork-strings.json), each in every
@@ -295,7 +401,7 @@ export const FORK_STRINGS = [
 ];
 // Settings-only labels stay out of the Island and mobile catalogs. Like
 // Sunrise, the palette names are product names in every language.
-const localized = {...appearance, ...performanceStrings};
+const localized = {...appearance, ...performanceStrings, ...syncStrings};
 const SETTINGS_ONLY = [...Object.keys(localized), ...Object.keys(themeNames)];
 const ALL = [...STRINGS, ...FORK_STRINGS, ...SETTINGS_ONLY.map(name => [name])];
 export function withForkStrings(rows) {
