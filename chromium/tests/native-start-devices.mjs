@@ -1,5 +1,5 @@
 // The Start Page's On your other devices card (fork redesign): the right
-// column starts on the header's line, a column fits between the header and the footer however many tabs it lists (the list
+// column starts in the header's band, a column fits between the header and the footer however many tabs it lists (the list
 // scrolls inside the card), a tall card is carried as a short preview, a
 // finger swipe scrolls the list, the scrollbar shows on hover and while
 // scrolling only, a row taking focus never freezes the page, and a long
@@ -44,10 +44,12 @@ try{
   return {railTop:rail.top,brandTop:brand.top,leftTop:left.top,railBottom:rail.bottom,leftBottom:left.bottom,footerTop:foot.top,topClickable:!!hit&&railEl.contains(hit),
    listHeight:list.clientHeight,listContent:list.scrollHeight,fadeEnd:list.dataset.fadeEnd};})()`);
  result.fit=fit;
- assert.ok(Math.abs(fit.railTop-fit.brandTop)<=2&&fit.railTop<fit.leftTop,'the right column rises to the header line, beside the Sunrise');
+ // Kickturn (2026-12-23) hides the header's Sunrise and date, so the column is
+ // measured against the left one, which starts under the header's band.
+ assert.ok(fit.railTop>0&&fit.railTop<fit.leftTop,'the right column rises into the header band, above the left one');
  assert.ok(fit.topClickable,'the right column\'s top is not under the header');
  assert.ok(fit.railBottom<=fit.footerTop,'the column ends above the footer');
- result.checks.push('the right column starts level with the Sunrise and date, its top clickable above the header');
+ result.checks.push('the right column starts in the header band, above the left one, its top clickable');
  assert.ok(fit.listContent>fit.listHeight+200&&fit.fadeEnd==='true','the list scrolls inside its card, faded at the end');
  result.checks.push('with 58 tabs and Favorites in one column, the column ends above the footer and the list scrolls inside its card');
  // Carry the devices card by its grip.
