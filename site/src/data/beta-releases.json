@@ -1,5 +1,168 @@
 [
   {
+    "tag": "chromium-beta-windows-161.0.8219.977",
+    "product": "beta",
+    "platform": "windows",
+    "version": "161.0.8219.977",
+    "name": "Blanc Beta 161.0.8219.977 for Windows",
+    "publishedAt": "2026-12-24T07:17:06.000Z",
+    "humanDate": "December 24, 2026",
+    "machineDate": "2026-12-24",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-161.0.8219.977",
+    "anchor": "beta-windows-161-0-8219-977",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New.",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new Start Page."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Blanc opens with a painted skate scene that turns from day to night at 7 p.m. and back at 5 a.m. Switch it yourself with the sun or moon button, or choose Auto, Light or Dark in Customize. If you already chose a wallpaper, it stays. Canvas, Mahjong, Finish setup and What's new now share the Extras menu, shortcuts show only their icons, and your tab groups are no longer listed there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video opens in Blanc Player."
+                  },
+                  {
+                    "type": "text",
+                    "value": " When a site such as Netflix or Spotify needs copy-protected playback, Blanc Beta offers to install Blanc Player, a small companion app, and opens the page there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Mouse gestures are easier to set up."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → Appearance now shows each stroke and what it does. Choose Edit gestures to change them, or to add one by drawing it or using the arrow keys. They're still off by default."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Appearance settings are in a better order."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Zoom and font size come right after the theme, and the Island's settings are together."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Export your Favorites."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Favorites page can now save them all to a bookmarks file."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new app icon,"
+                  },
+                  {
+                    "type": "text",
+                    "value": " Ink."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Blanc Beta now counts its launches."
+                  },
+                  {
+                    "type": "text",
+                    "value": " If you left Help improve Blanc on, each launch sends a random ID, the version and your PC's type, never the sites you visit. You can turn it off in Settings → Privacy and security."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Fixed."
+              },
+              {
+                "type": "text",
+                "value": " Pages with ads or embedded content no longer use more and more memory while they sit open."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 161.0.8219.970, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-161.0.8219.977.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play in Blanc Beta itself. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.31",
     "product": "beta",
     "platform": "mac",
