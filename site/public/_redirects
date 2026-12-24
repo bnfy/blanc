@@ -4,6 +4,8 @@
 /faq/ /support 301
 /how-it-works /trust 301
 /how-it-works/ /trust 301
+/features/1password /support#1password 301
+/features/1password/ /support#1password 301
 /private /features/private-tabs 301
 /private/ /features/private-tabs 301
 /press /media 301

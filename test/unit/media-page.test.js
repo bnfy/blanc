@@ -92,8 +92,9 @@ test('the media page keeps its release links, indexability, and no-analytics bou
   assert.match(page, /href="\/press\/blanc-sunrise-mark-4096\.png" download/);
   assert.match(page, /href="\/press\/blanc-sunrise-mark-black-4096\.png" download/);
   // The Blanc 2 social artwork matches the home page. The earlier press card remains at its existing URL.
-  assert.match(page, /ogImage="\/blanc-2\/go-anywhere\.png"/);
-  assert.match(page, /ogImageAlt="Blanc 2 — a skateboarder rides the Island\."/);
+  assert.doesNotMatch(page, /ogImage(?:Alt)?=/);
+  assert.match(read('site/src/layouts/BaseLayout.astro'), /: browserCard.image,/);
+  assert.match(read('site/src/pages/index.astro'), /SITE_ORIGIN \+ browserCard.image/);
   assert.doesNotMatch(page, /blanc-1\.0-launch-card/);
   // Only native press captures belong here; feature-page compositions do not.
   assert.doesNotMatch(page, /feature-(?:island|command-palette|tab-groups|private-tabs)\.png/);
