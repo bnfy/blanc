@@ -270,6 +270,21 @@
       "signingRun": 50825979304,
       "stagingGateRun": 50829065427,
       "note": "Eighteenth Windows Blanc Beta (Chromium 161.0.8219.4), from night 20261221-0400 (636 suite cases, none rerun), published 2026-12-21 15:09 UTC (10:09 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: a switch in Settings, Appearance that stops the closed Island growing as the pointer approaches. Its staging gate's update proof updated the public 161.0.8219.967 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 50830520821 installed it on a clean runner."
+    },
+    {
+      "build": 977,
+      "version": "161.0.8219.977",
+      "tag": "chromium-beta-windows-161.0.8219.977",
+      "date": "2026-12-24",
+      "sourceCommit": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "candidate": "windows-x64-6492f71ff20cdc03",
+      "candidateZipSha256": "80986e8f87c97a066f6448439cf5de321d31ddd3bbffb7523f4e4de9b71c6a0e",
+      "setupSHA256": "019ed3c2a2acfd71ca26ceae4d2ffdd68d3ea7f73b4c72b9a8f95551830c76b1",
+      "installerSHA256": "d2f77abf43afdc759b8e53c7ff9a5fea71b751612c002bcde52f91910eb0444a",
+      "packageSHA256": "75d0fd6f11e4ee53616046554e8d993e5ad18a0666468ce76759d9b0e13c9fb6",
+      "signingRun": 51528680345,
+      "stagingGateRun": 51532851859,
+      "note": "Nineteenth Windows Blanc Beta (Chromium 161.0.8219.4), from night 20261223-2320 (636 suite cases, none rerun), published 2026-12-24 07:17 UTC (2:17 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: the new Start Page and Extras menu, protected video opening in Blanc Player (the first Windows beta that offers it), redesigned Mouse gestures, reordered Appearance settings, Favorites export, the Ink icon, launch counting and the blocker's memory fix. Its staging gate installed it on a clean runner from the staging update server. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 51534462073 installed the public setup on a clean runner."
     }
   ]
 }

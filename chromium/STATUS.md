@@ -5477,6 +5477,20 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Nineteenth Windows beta public (2026-12-24):** Blanc Beta 161.0.8219.977, GitHub
+pre-release `chromium-beta-windows-161.0.8219.977` at `00e16b9b6` (never latest;
+v1.56.1 stayed latest), published 07:17 UTC (2:17 a.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261223-2320` passed 636 suite cases with none rerun, signing run 51528680345
+(owner-approved), owner-signed package `75d0fd6f…`, staging gate 51532851859 (a clean
+install from the staging update server), Sigstore-signed `SHA256SUMS`, verify-public
+51534462073. Candidate `windows-x64-6492f71ff20cdc03`. Website #2129. It carries Mac
+beta.29 to beta.31's changes, and it is the first Windows beta that offers Blanc Player.
+Native checks on the same build passed before the draft (runs 51497094789, 51498624256,
+51500455401, 51503692727): blocker pages, Mouse gestures, Appearance, protected media, a real
+Player install, the Favorites manager and export, wallpaper, clock and Start Page cards.
+Launch counting was read in the code, not run on Windows. V41 (grouped pins) is not in it.
+
 **Eighteenth Windows beta public (2026-12-21):** Blanc Beta 161.0.8219.970, GitHub
 pre-release `chromium-beta-windows-161.0.8219.970` at `5668c6516` (never latest;
 v1.56.1 stayed latest), published 15:09 UTC (10:09 a.m. EST) through
