@@ -80,7 +80,11 @@ public class ProfileSyncTest implements ProfileSync.Host {
         try {
             JSONArray in = new JSONArray(urls);
             JSONArray out = new JSONArray();
-            for (int i = 0; i < in.length(); i++) out.put(in.getString(i).equals("bad") ? "" : in.getString(i));
+            for (int i = 0; i < in.length(); i++) {
+                String url = in.getString(i);
+                // Chromium writes an address its own way: "a/" here stands for "a" with its slash added.
+                out.put(url.equals("bad") ? "" : url.endsWith("/") ? url.substring(0, url.length() - 1) : url);
+            }
             return out.toString();
         } catch (JSONException e) {
             throw new AssertionError(e);
@@ -506,6 +510,62 @@ public class ProfileSyncTest implements ProfileSync.Host {
         assertFalse(mCalls.contains("bookmarks.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
         assertEquals(Set.of("a"), seen());
+    }
+
+    // The runner keeps addresses as typed, so it can hold "https://example.com" and
+    // "https://example.com/" as two favorites; Chromium holds one. The phone compares with the
+    // first, so a move or a rename has to go to the first too, or the next pass moves it back.
+
+    private static String copy(String id, String url, String title, String folder) {
+        return "{\"id\":\"" + id + "\",\"url\":\"" + url + "\",\"title\":\"" + title + "\",\"folder\":"
+                + (folder == null ? "null" : "\"" + folder + "\"") + ",\"addedAt\":5,\"updatedAt\":5}";
+    }
+
+    @Test
+    public void aMoveHereStaysWhenTheRunnerHoldsTheAddressTwice() throws JSONException {
+        seen("a");
+        mPrefs.edit().putString(ProfileSync.AGREED_FOLDERS, "{\"a\":\"\"}")
+                .putString(ProfileSync.AGREED_TITLES, "{\"a\":\"a\"}").commit();
+        mModel = "[" + favorite("a", "work") + "]";
+        mReplies.put("bookmarks.listBookmarks",
+                "{\"ok\":true,\"value\":[" + copy("1", "a", "a", null) + "," + copy("2", "a/", "a", null) + "]}");
+        reconcile();
+        String moved = new JSONArray(mArgs.get("bookmarks.setBookmarkFolder")).getString(0);
+        // The runner as that call left it: only the copy it named is in the folder.
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":["
+                + copy("1", "a", "a", moved.equals("1") ? "work" : null) + ","
+                + copy("2", "a/", "a", moved.equals("2") ? "work" : null) + "]}");
+        mCalls.clear();
+        reconcile();
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.setBookmarkFolder"));
+        assertEquals("work", new JSONObject(agreed()).getString("a"));
+        assertEquals("1", moved);
+    }
+
+    @Test
+    public void aRenameHereGoesToTheCopyThePhoneComparesWith() throws JSONException {
+        seen("a");
+        mPrefs.edit().putString(ProfileSync.AGREED_FOLDERS, "{\"a\":\"\"}")
+                .putString(ProfileSync.AGREED_TITLES, "{\"a\":\"Was\"}").commit();
+        mModel = "[" + titled("a", "Mine") + "]";
+        mReplies.put("bookmarks.listBookmarks",
+                "{\"ok\":true,\"value\":[" + copy("1", "a", "Was", null) + "," + copy("2", "a/", "Was", null) + "]}");
+        reconcile();
+        JSONArray items = new JSONArray(mArgs.get("bookmarks.mergeFromSync")).getJSONObject(0).getJSONArray("items");
+        assertEquals(1, items.length());
+        assertEquals("1", items.getJSONObject(0).getString("id"));
+        assertEquals("a", items.getJSONObject(0).getString("url"));
+        assertEquals("Mine", items.getJSONObject(0).getString("title"));
+    }
+
+    @Test
+    public void aRemovalHereTakesTheCopyThePhoneComparesWith() throws JSONException {
+        seen("a");
+        mReplies.put("bookmarks.listBookmarks",
+                "{\"ok\":true,\"value\":[" + copy("1", "a", "a", null) + "," + copy("2", "a/", "a", null) + "]}");
+        reconcile();
+        assertEquals("[\"1\"]", mArgs.get("bookmarks.removeBookmark"));
     }
 
     @Test

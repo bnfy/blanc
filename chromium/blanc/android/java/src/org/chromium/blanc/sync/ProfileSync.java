@@ -198,7 +198,11 @@ final class ProfileSync {
         for (int i = 0; i < runner.length(); i++) {
             JSONObject item = runner.getJSONObject(i);
             String url = canonical.optString(i);
-            if (url.isEmpty()) continue;
+            // The runner keeps addresses as typed, so it can hold two that Chromium writes the same
+            // way ("https://example.com" and "https://example.com/"). The first stands for the
+            // address everywhere here: the plan compares with it, and a move, a rename or a removal
+            // goes to it, never to a copy the next pass wouldn't look at.
+            if (url.isEmpty() || ids.containsKey(url)) continue;
             theirs.add(new Entry(url, item.optString("title", url), folder(item)));
             ids.put(url, item.optString("id"));
             items.put(url, item);
