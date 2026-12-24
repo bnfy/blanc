@@ -34,6 +34,9 @@ test('Blanc 2 preview switches by keyboard and keeps all eight pins usable on de
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('h1').textContent(), 'Blanc 2 features');
       assert.equal(await page.locator('.legacy-demos[open]').count(), 0);
+      const bangs = page.locator('#guides a[href="/bangs"]');
+      assert.ok(await bangs.isVisible(), 'Bangs is reachable outside the legacy demos');
+      assert.match(await bangs.innerText(), /Search sites with Bangs/);
       assert.equal(await page.locator('.tour-actions a').first().getAttribute('href'), '/download#beta');
       assert.equal(await page.locator('.tour-island label:visible').count(), 8);
       const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);

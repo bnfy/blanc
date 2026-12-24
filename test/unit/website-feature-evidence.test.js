@@ -27,6 +27,7 @@ const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
 const blocking2Ledger = JSON.parse(read('docs/website-blanc-2-ad-blocking-claims.json'));
 const private2Ledger = JSON.parse(read('docs/website-blanc-2-private-tabs-claims.json'));
+const bangs2Ledger = JSON.parse(read('docs/website-blanc-2-bangs-claims.json'));
 const security2Ledger = JSON.parse(read('docs/website-blanc-2-security-claims.json'));
 const sync2Ledger = JSON.parse(read('docs/website-blanc-2-sync-claims.json'));
 const profiles2Ledger = JSON.parse(read('docs/website-blanc-2-profiles-claims.json'));
@@ -76,7 +77,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger, spaces2Ledger, profiles2Ledger, sync2Ledger, blocking2Ledger, private2Ledger, security2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger, spaces2Ledger, profiles2Ledger, sync2Ledger, blocking2Ledger, private2Ledger, security2Ledger, bangs2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -217,6 +218,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Bangs directory', bangs2Ledger, 'site/src/pages/bangs.astro'],
   ['Security guide', security2Ledger, 'site/src/pages/features/security.astro'],
   ['Private tabs guide', private2Ledger, 'site/src/pages/features/private-tabs.astro'],
   ['Ad blocking guide', blocking2Ledger, 'site/src/pages/features/ad-blocking.astro'],
@@ -1157,19 +1159,32 @@ test('v1.40.0 floating Glance copy resolves to verified public v1.40.0 evidence'
   assert.match(notes, /\*\*Split View\.\*\*/);
 });
 
-// Bangs page copy, written before v1.36.0 as candidates (owner decision,
-// October 17, 2026) and recorded against public v1.36.0 once it shipped.
+// The directory and its popular order must still match every desktop build
+// advertised on the site, even when Blanc 1 pins a new catalog independently.
+test('Bangs matches each public Blanc 2 catalog and the Island hint examples', () => {
+  const data = JSON.parse(read('site/src/data/bangs.json'));
+  for (const { publicRelease } of Object.values(bangs2Ledger.releases)) {
+    const bytes = execFileSync('git', ['show', publicRelease + ':chromium/blanc/island/pages/bangs-catalog.js'], {
+      cwd: root, maxBuffer: 20 * 1024 * 1024,
+    });
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), data.catalogSha256, publicRelease);
+  }
+  for (const [code, name] of [['yt', 'YouTube'], ['gh', 'GitHub']]) {
+    assert.equal(data.entries.find(entry => entry[0] === code)[2], name);
+  }
+  assert.equal(bangs2Ledger.directoryCount, `${data.count.toLocaleString('en-US')} built-in bangs in Blanc 2 for desktop.`);
+});
+
 // The /bangs lines that bangs.astro builds from its pinned data, keyed by
 // their normalized source, expanded as the page expands them.
 function bangsPageDynamicLines() {
   const bangData = JSON.parse(read('site/src/data/bangs.json'));
   const countText = bangData.count.toLocaleString('en-US');
-  const versionText = bangData.release ? `Blanc ${bangData.release.replace(/^v/, '')}` : 'this build of Blanc';
   return new Map([
     // The featured cards: icon tile, host, name and codes, all from the data.
     ["{tile.letter}{card.host.replace(/^www\\./, '')}{card.name}{card.codes.map((code) => {`!${code}`})}", []],
     ['{`And ${moreText} more.`}', [`And ${(bangData.count - 19).toLocaleString('en-US')} more.`]],
-    ['{`${countText} bangs, exactly the list in ${versionText}. Search by site or by code.`}', [`${countText} bangs, exactly the list in ${versionText}. Search by site or by code.`]],
+    ['{`${countText} built-in bangs in Blanc 2 for desktop.`}', [`${countText} built-in bangs in Blanc 2 for desktop.`]],
     ['{tile.letter}{`!${row.code}`}{row.name}{shownAliases(row.aliases).map((code) => {code} )}{moreAliases(row.aliases)}{row.host}{row.via && {`via ${row.via}`}}', [...new Set(Object.values(bangData.via))].map(via => `via ${via}`)],
     ['{`Showing all ${countText}`}', [`Showing all ${countText}`]],
   ]);
@@ -1212,7 +1227,8 @@ test('v1.36.0 bangs copy resolves to verified public v1.36.0 evidence', () => {
     // Meta copy lives in the BaseLayout tag's attributes, which normalize() strips.
     const literal = normalize(source).includes(claim.exactWording) || source.replace(/\s+/g, ' ').includes(claim.exactWording);
     const built = claim.source === 'site/src/pages/bangs.astro' && builtFromData.has(claim.exactWording);
-    assert.ok(literal || built, `${claim.id}: exact wording drifted`);
+    const retired = claim.source === bangs2Ledger.retiredFrom && bangs2Ledger.retiredWording.includes(claim.exactWording);
+    assert.ok(literal || built || retired, `${claim.id}: exact wording drifted`);
     for (const key of claim.evidenceGroups) {
       const group = v136.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
@@ -1224,16 +1240,15 @@ test('v1.36.0 bangs copy resolves to verified public v1.36.0 evidence', () => {
   assert.match(notes, /!yt lofi/);
 });
 
-// Every sentence on /bangs, including the try-it messages and the page's
-// meta copy, is recorded against public v1.36.0.
+// Check both current copy and unchanged directory labels from v1.36.
 test('every sentence on the bangs page is recorded', () => {
   const file = 'site/src/pages/bangs.astro';
   const source = read(file);
   const v136 = JSON.parse(read('docs/website-v1.36-claims.json'));
-  const recorded = v136.claims.filter(claim => claim.source === file).map(claim => claim.exactWording);
-  // From the hero on: the breadcrumb's labels are navigation, not claims.
-  const markup = source.slice(source.indexOf('<section class="feature-hero'));
-  const units = [...markup.matchAll(/<(h[1-6]|p|li|figcaption|strong|button|a)\b[^>]*>([\s\S]*?)<\/\1>/g)]
+  const recorded = [...live(v136.claims), ...bangs2Ledger.claims].filter(claim => claim.source === file).map(claim => claim.exactWording);
+  recorded.push(bangs2Ledger.directoryCount);
+  const markup = source.slice(source.indexOf('<section class="guide-intro'));
+  const units = [...markup.matchAll(/<(h[1-6]|p|li|figcaption|strong|button|a|summary)\b[^>]*>([\s\S]*?)<\/\1>/g)]
     .map(match => normalize(match[2])).filter(Boolean);
   // Lines built from data are expanded the way the page builds them; any
   // other line with an expression fails rather than being skipped.

@@ -59,12 +59,8 @@ const CARDS = [
     layout: 'guide', slug: 'profiles', art: '.profile-art', size: 108, top: 174, width: 565, artTop: 60,
   },
   {
-    // /bangs has no Island figure of its own since its redesign, so the card
-    // shows the panel with a bang typed, captured from public v1.36.0.
     out: 'feature-bangs.png',
-    capture: 'bangs-v1.36.0.png',
-    kicker: 'bangs',
-    headline: 'Search the site. Skip the engine.',
+    layout: 'guide', path: '/bangs', art: '.bangs-art', size: 125, top: 119, width: 555, artTop: 92,
   },
   {
     out: 'feature-reopen-closed-tabs.png',
@@ -185,7 +181,7 @@ async function renderBlanc2(card) {
   const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, reducedMotion: 'reduce' });
   await page.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
   if (card.layout === 'guide') {
-    await page.goto(origin + '/features/' + card.slug);
+    await page.goto(origin + (card.path ?? '/features/' + card.slug));
     await page.evaluate(selector => {
       const brand = document.querySelector('.dl-brand img');
       const title = document.querySelector('.blanc-guide h1');

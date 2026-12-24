@@ -20,7 +20,7 @@ const sections = [
 ];
 const groups = [
   { title: 'Get around', links: [
-    ['island', 'Use the Island'], ['command-palette', 'Keyboard shortcuts & commands'], ['mouse-gestures', 'Mouse gestures'], ['glance', 'Preview a tab with Glance'],
+    ['island', 'Use the Island'], ['command-palette', 'Keyboard shortcuts & commands'], ['bangs', 'Search sites with Bangs'], ['mouse-gestures', 'Mouse gestures'], ['glance', 'Preview a tab with Glance'],
   ] },
   { title: 'Manage tabs', links: [
     ['tab-groups', 'Group your tabs'], ['vertical-tabs', 'Use vertical tabs'], ['quiet-tabs', 'Free up memory'], ['reopen-closed-tabs', 'Reopen closed tabs'],
@@ -99,7 +99,7 @@ const groups = [
         <section>
           <h3>{title}</h3>
           {links.map(([id, text]) => (
-            <a href={'/features/' + id} data-track="feature_cta_click" data-feature={id} data-cta-position="features-guides">{text}<span aria-hidden="true">↗</span></a>
+            <a href={id === 'bangs' ? '/bangs' : '/features/' + id} data-track="feature_cta_click" data-feature={id} data-cta-position="features-guides">{text}<span aria-hidden="true">↗</span></a>
           ))}
         </section>
       ))}
