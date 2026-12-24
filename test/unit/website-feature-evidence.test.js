@@ -24,6 +24,9 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const start2Ledger = JSON.parse(read('docs/website-blanc-2-start-page-claims.json'));
+// Preserve checks on the last published Blanc 1 gallery and wording.
+const originalStartGuide = execFileSync('git', ['show', 'f58699f002bdd64305e4dd324e50a26fe4629d79:site/src/pages/features/start-page.astro'], { cwd: root, encoding: 'utf8' });
 const quiet2Ledger = JSON.parse(read('docs/website-blanc-2-quiet-tabs-claims.json'));
 const vertical2Ledger = JSON.parse(read('docs/website-blanc-2-vertical-tabs-claims.json'));
 const groups2Ledger = JSON.parse(read('docs/website-blanc-2-tab-groups-claims.json'));
@@ -65,7 +68,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -204,6 +207,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Start Page guide', start2Ledger, 'site/src/pages/features/start-page.astro'],
   ['Quiet Tabs guide', quiet2Ledger, 'site/src/pages/features/quiet-tabs.astro'],
   ['Vertical tabs guide', vertical2Ledger, 'site/src/pages/features/vertical-tabs.astro'],
   ['Tab groups guide', groups2Ledger, 'site/src/pages/features/tab-groups.astro'],
@@ -237,6 +241,30 @@ for (const [name, record, pageSource] of [
     assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => record.evidenceGroups[key]), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+  }
+});
+
+test('Start Page preview and controls match the three desktop builds', () => {
+  const demo = read('site/src/components/KickturnPreview.astro');
+  const guide = normalize(read(start2Ledger.retiredFrom));
+  const labels = ['Kickturn', '24-hour clock', 'Shortcuts', 'Brush strokes', 'Allo', 'Roboto Flex', 'Glass', 'Solid', 'Favorites', 'On your other devices'];
+  for (const {publicRelease: tag} of Object.values(start2Ledger.releases)) {
+    const source = file => execFileSync('git', ['show', tag + ':chromium/blanc/island/pages/' + file],
+      {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+    const html = source('newtab.html');
+    const adapter = source('newtab-adapter.js');
+    const wallpaper = source('newtab-wallpaper.js');
+    for (const label of labels) assert.ok(html.includes(label) && (guide + demo).includes(label), label);
+    for (const key of ['hour24', 'shortcuts', 'strokes']) {
+      assert.ok(html.includes('data-kickturn-option="' + key + '"') && demo.includes('name="' + key + '"'), key);
+    }
+    assert.ok(adapter.includes("isDesktop && !isPrivatePage && (fresh || value.source === 'kickturn')"));
+    assert.ok(adapter.includes('count < 1 || count > 12') && guide.includes('1 to 12'));
+    assert.ok(wallpaper.includes('hour >= 5') && wallpaper.includes('hour < 19') && wallpaper.includes("phaseForTime(date) === 'night'"));
+    assert.ok(guide.includes('5 am') && guide.includes('7 pm'));
+    assert.ok(source('start-pins.js').includes('[...pinned, ...rest].slice(0, limit)'));
+    for (const name of ['canvas', 'mahjong']) assert.ok(html.includes('blanc://' + name + '/'));
+    assert.doesNotMatch(guide, /match each space|ledger|billboard|tally/i);
   }
 });
 
@@ -925,9 +953,9 @@ test('v1.38.0 Start Page wallpaper copy resolves to verified public v1.38.0 evid
       assertEvidenceFiles(v138.publicRelease, group.evidence);
     }
   }
-  for (const label of v138.labels) assert.ok(normalize(read(label.source)).includes(label.exactWording), `label drifted: ${label.exactWording}`);
+  for (const label of v138.labels) assert.ok(normalize(label.source === start2Ledger.retiredFrom ? originalStartGuide : read(label.source)).includes(label.exactWording), `label drifted: ${label.exactWording}`);
   // Every wallpaper sentence on the page is recorded, and no per-space image is promised.
-  const raw = read('site/src/pages/features/start-page.astro');
+  const raw = originalStartGuide;
   const section = raw.slice(raw.indexOf('<section class="feature-copy-grid" aria-labelledby="start-page-wallpaper-title">'), raw.indexOf('aria-labelledby="start-page-clock-title"'));
   assert.ok(section.includes('Your image'), 'the wallpaper section is on the page');
   const recorded = new Set([...v138.claims, ...v138.labels, ...v151StartLedger.claims].map(entry => entry.exactWording));
@@ -1256,7 +1284,7 @@ test('v1.41.0 Start Page clock copy resolves to verified public v1.41.0 evidence
     }
   }
   // Every sentence in the clock section is recorded.
-  const raw = read('site/src/pages/features/start-page.astro');
+  const raw = originalStartGuide;
   const section = raw.slice(raw.indexOf('aria-labelledby="start-page-clock-title"'), raw.indexOf('aria-labelledby="start-page-section-1"'));
   const recorded = new Set([...v141.claims, ...v151StartLedger.claims].map(claim => claim.exactWording));
   const units = [...section.matchAll(/<(h[1-6]|p)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(match => normalize(match[2]));
@@ -1470,8 +1498,9 @@ test('v1.51.0 Start Page copy resolves to the tagged release, and its retired la
   assert.equal(v151StartLedger.publicRelease, 'v1.51.0');
   assert.equal(execFileSync('git', ['rev-parse', `${v151StartLedger.publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), v151StartLedger.sourceSha);
   for (const claim of v151StartLedger.claims) {
+    const source = claim.source === start2Ledger.retiredFrom ? originalStartGuide : read(claim.source);
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
-    assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
+    assert.ok(normalize(source).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
     for (const key of claim.evidenceGroups) {
       const group = v151StartLedger.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);

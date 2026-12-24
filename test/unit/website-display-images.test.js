@@ -38,7 +38,14 @@ test('pages use the light copies while full-size links keep the pinned captures'
   assert.doesNotMatch(home + read('src/scripts/home.js'), /-v1\.31\.0\.png/);
   const guide = read('src/pages/features/start-page.astro');
   assert.doesNotMatch(guide, /<img src="\/feature-captures\/[a-z]+-v1\.31\.0\.png"/);
-  assert.match(guide, /href="\/feature-captures\/mahjong-refresh-v1\.49\.0\.png"/);
+  assert.doesNotMatch(guide, /feature-captures|StartPageGallery/);
+  assert.ok(fs.existsSync(path.join(site, 'public/feature-captures/mahjong-refresh-v1.49.0.png')));
+  const preview = read('src/components/KickturnPreview.astro');
+  for (const name of ['stride', 'photographer', 'start-page-kickturn', 'start-page-kickturn-night']) {
+    const asset = '/blanc-2/' + name + '.webp';
+    assert.ok((guide + preview).includes(asset), asset);
+    assert.ok(fs.statSync(path.join(site, 'public', asset)).size < 300 * 1024, asset);
+  }
   // Below the opening screen, captures wait until they are scrolled near.
   const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const capture of ['start-widgets-v1.51.0']) {

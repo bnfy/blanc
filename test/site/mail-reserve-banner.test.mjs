@@ -45,7 +45,7 @@ test('the banner leads the site pages, and stays off the Mail, legal and What\'s
       // It sits above the header, right after the skip link.
       assert.equal(await page.evaluate(() => document.querySelector('.skip-link').nextElementSibling?.classList.contains('mail-reserve-banner')), true, path);
     }
-    for (const path of ['/download', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/patron', '/mail', '/mail/reserve', '/mail/privacy', '/privacy', '/terms', '/whats-new/1.38']) {
+    for (const path of ['/download', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/patron', '/mail', '/mail/reserve', '/mail/privacy', '/privacy', '/terms', '/whats-new/1.38']) {
       await page.goto(`${baseURL}${path}`);
       assert.equal(await page.locator('.mail-reserve-banner').count(), 0, `${path}: no banner`);
     }
