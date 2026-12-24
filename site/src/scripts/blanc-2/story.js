@@ -1,3 +1,6 @@
+import { dance } from './dancer.js';
+import { ride } from './skater.js';
+
 (() => {
   const one = (s) => document.querySelector(s);
   const root = document.documentElement;
@@ -23,7 +26,6 @@
   pins.forEach((p) => p.addEventListener('click', () => choose(p)));
   function setOpen(value) {
     open = value;
-    demo.classList.toggle('closed', !open);
     switcher.setAttribute('aria-expanded', String(open));
     switcher.querySelector('span').textContent = open ? 'Close Island' : 'Open Island';
     render();
@@ -40,28 +42,27 @@
     t2 = one('.t2');
   const dancer = one('.bounce'),
     postage = one('.post-inner');
-  document.body.append(flight);
-  flight.classList.add('moving');
+  const stage = one('.stage'),
+    shell = one('.island-shell'),
+    panel = one('#example');
+  let arrived = false;
   function render() {
     const view = window.innerHeight;
+    // Measure the two stationary anchors, never the moving surface.
     const r = start.getBoundingClientRect(),
-      end = slot.getBoundingClientRect();
+      end = stage.getBoundingClientRect();
     const dist = Math.max(1, end.top - r.top);
     const from = Math.min(view * 0.73, r.top + window.scrollY - 10);
     const reach = Math.min(view * 0.54, dist + from - 55);
-    const raw = paused
-      ? Number(!open && end.top < view * 0.85)
-      : clamp((from - r.top) / (dist + from - reach));
-    const t = smooth(clamp(raw / 0.97));
-    const x = r.left + (end.left - r.left) * t,
-      y = r.top + (end.top - r.top) * t;
-    const w = r.width + (end.width - r.width) * t;
-    const arrived =
-      paused ||
-      raw >= 0.976 ||
-      end.top < view * 0.48 ||
-      (demo.matches(':focus-within') && end.top < view * 0.65);
-    const hideBar = open && arrived && !paused;
+    const raw = paused ? 1 : clamp((from - r.top) / (dist + from - reach));
+    // Finish the glide before expanding. Leave a small interval between
+    // opening and closing so a trackpad settling here won't retrigger it.
+    const dock = 0.89;
+    const t = smooth(clamp(raw / dock));
+    arrived = raw >= (arrived ? dock : 0.95);
+    const dx = r.left + r.width / 2 - (end.left + end.width / 2);
+    const dy = r.top + r.height / 2 - (end.top + end.height / 2);
+    const scale = r.width / Math.max(1, slot.offsetWidth);
     const exit = paused ? 0 : smooth(clamp(raw * 2.65));
     const d = dancer.getBoundingClientRect();
     // Bring the stamps in from the edges, then follow the /mail exit as the section scrolls away.
@@ -71,23 +72,19 @@
       ? 0
       : clamp(Math.max((post.top - center) / (view - center), -post.top / (post.height * 0.85)));
     const fan = paused ? 0 : smooth(clamp((d.top + d.height * 0.8 - view * 0.78) / (0.42 * view)));
-    flight.style.width = r.width + 'px';
-    flight.style.transform =
-      'translate3d(' +
-      x +
-      'px,' +
-      y +
-      'px,0) scale(' +
-      w / Math.max(1, r.width) +
-      ') rotate(' +
-      -8.1 * (1 - t) +
-      'deg)';
-    flight.style.transformOrigin = '0 0';
-    const correction = (1 - t) * 0.07045 * r.width;
-    flight.style.top = correction + 'px';
-    flight.style.visibility = hideBar || y + w * 0.2 < 0 ? 'hidden' : 'visible';
-    rest.classList.toggle('hide', open || t < 0.99);
-    demo.classList.toggle('waiting', !arrived && open);
+    // The bar and panel travel together, including when scrolling back
+    // through an in-progress expansion. All transforms share one centre.
+    const away = 1 - t;
+    shell.style.transform = away
+      ? `translate3d(${dx * away}px, ${dy * away}px, 0) scale(${1 + (scale - 1) * away}) rotate(${-8.1 * away}deg)`
+      : '';
+    // A jump straight back to the hero must land on the closed artwork.
+    demo.classList.toggle('ready', raw > 0.35);
+    demo.classList.toggle('travelling', !arrived);
+    const expanded = open && arrived;
+    demo.classList.toggle('collapsed', !expanded);
+    panel.inert = !expanded;
+    rest.classList.toggle('hide', open || !arrived);
     a.style.translate = exit * 9 + '% ' + -exit * 12 + '%';
     for (const part of [a, back, front]) part.style.opacity = 1 - exit;
     if (postage.style.getPropertyValue('--travel') !== String(travel))
@@ -100,6 +97,8 @@
     pause.setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion');
     pause.title = pause.getAttribute('aria-label');
     root.classList.toggle('still', paused);
+    if (paused) start.after(flight);
+    else slot.prepend(flight);
     document.dispatchEvent(new CustomEvent('blanc-motion', { detail: paused }));
     document.querySelectorAll('.rail').forEach((img) => (img.src = paused ? quiet : moving));
     render();
@@ -128,4 +127,6 @@
   document.fonts.ready.then(queue);
 
   mode();
+  ride(a);
+  dance(dancer.querySelector('.dance'));
 })();

@@ -5,7 +5,7 @@
 // decision 8). Nothing about Blanc Player is public until a release backs it,
 // so the page builds only when site/src/data/blanc-player.json names a
 // published release (or with BLANC_SITE_PLAYER_PREVIEW=1), stays noindex and
-// out of the sitemap, and nothing else on the site links to it. Every sentence
+// out of the sitemap, and linked only from the streaming FAQ. Every sentence
 // on it is in docs/website-blanc-player-<version>-claims.json.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -100,10 +100,20 @@ test('the handoff sentences show only when the handoff is on', () => {
   assert.doesNotMatch(body.replace(/\{handoff && \([\s\S]*?\n    \)\}/, ''), /Blanc Beta offers to open/);
 });
 
-test('nothing else on the site links to the page or names Blanc Player, except published release notes', () => {
+test('only the streaming FAQ links to the released Player, and release notes can name it', () => {
   const others = siteFiles('site/src').filter((file) => !['site/src/pages/[player].astro', 'site/src/data/blanc-player.json', 'site/src/styles/player.css', 'site/src/pages/sitemap.xml.js'].includes(file));
   for (const file of others) {
-    const text = read(file);
+    let text = read(file);
+    if (file === 'site/src/pages/index.astro') {
+      assert.ok(data.release, 'the streaming FAQ requires a published Player');
+      const faq = text.match(/<summary>Will my sites and streaming services work\?<\/summary>\s*<p>(.*?)<\/p>/s);
+      assert.ok(faq, 'the homepage explains protected playback');
+      const link = '<a href="/player">download Blanc Player</a>';
+      assert.ok(faq[1].includes(link), 'the FAQ links to the Player download page');
+      assert.match(faq[1], /Mac and Windows.*Blanc Player.*Netflix and Spotify/);
+      assert.match(faq[1], /Linux beta doesn’t support protected playback/);
+      text = text.replace(link, '');
+    }
     assert.doesNotMatch(text, /href=["'{`][^"'}`]*\/player\b/, `${file} links to /player`);
     // The changelog copies each beta's published release notes word for word,
     // and Blanc Beta 2.0.0-beta.29's say that it offers Blanc Player.

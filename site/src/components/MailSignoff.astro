@@ -4,7 +4,18 @@ import macRelease from '../data/mail-mac-release.json';
 import iphoneBeta from '../data/mail-iphone-beta.json';
 ---
 <section id="download" aria-labelledby="download-title">
-  <img src="/mail/postage/letter.webp?v=64f66b92" alt="" width="1448" height="1086" loading="lazy" />
+  <figure class="letter" aria-hidden="true">
+    <img src="/mail/postage/letter.webp?v=64f66b92" alt="" width="1448" height="1086" loading="lazy" />
+    <!-- Match the photo's cover crop and tuck the loose stamp behind the envelope. -->
+    <svg viewBox="0 0 1448 1086" preserveAspectRatio="xMidYMid slice">
+      <clipPath id="behind-envelope">
+        <path d="M0 0H430V160L86 214Q74 216 76 228L114 475H0Z" />
+      </clipPath>
+      <g clip-path="url(#behind-envelope)">
+        <image href="/mail/postage/airmail-small.webp" x="-44" y="-93" width="388" height="485" transform="rotate(-11 150 149)" />
+      </g>
+    </svg>
+  </figure>
   <div>
     <h2 id="download-title">Yours, <img src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" loading="lazy" /></h2>
     <MailAccess />
@@ -15,7 +26,10 @@ import iphoneBeta from '../data/mail-iphone-beta.json';
 </section>
 <style>
 #download{background:var(--mail-ivory);display:grid;grid-template-columns:49% 51%;align-items:center}
-#download>img{width:100%;height:100%;object-fit:cover}
+.letter{position:relative;margin:0;align-self:stretch}
+.letter img{display:block;width:100%;height:100%;object-fit:cover}
+.letter svg{position:absolute;inset:0;width:100%;height:100%}
+.letter image{filter:drop-shadow(10px 14px 12px #773c1c70)}
 #download>div{padding:4vw}
 #download h2{margin:0;line-height:1.03;letter-spacing:0;font-size:clamp(2rem,4vw,5rem)}
 #download h2 img{display:block;width:85%;height:auto;margin:.4rem 0 2.75rem}
@@ -30,6 +44,6 @@ import iphoneBeta from '../data/mail-iphone-beta.json';
   #download{display:flex;flex-direction:column;align-items:stretch}
   #download>div{padding:3rem 5.5%}
   #download h2 img{max-width:24rem}
-  #download>img{height:auto}
+  .letter img{height:auto}
 }
 </style>

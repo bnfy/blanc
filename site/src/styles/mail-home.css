@@ -87,6 +87,13 @@ body:has(.mail-hero) .mail-bar:not([data-scrolled]){
 #address .mail-tour-photo{background:#e1e9df}
 .mail-tour-photo .mail-shot{margin:0;width:100%}
 .mail-tour-photo .mail-device-mac img{border-radius:.8rem;filter:drop-shadow(0 1rem 1rem #3b270e1a)}
+/* The second print in the sample letter, aligned to the 2200 × 1271 Mac capture. */
+.mail-tour-photo .mail-device-mac{position:relative}
+.mail-tour-photo .mail-device-mac:has(> img[src*="/mac-hero-light."])::after{
+  content:"";position:absolute;left:62.18%;top:48.15%;width:10.7%;aspect-ratio:4/5;
+  background:url('/mail/postage/airmail-small.webp') center/contain no-repeat;
+  transform:translate(-50%,-50%) rotate(6deg);pointer-events:none;
+}
 .mail-tour-photo .mail-device-iphone{width:clamp(11.8rem,15vw,15rem);border-radius:19% / 9%;padding:7px}
 .mail-tour-photo .mail-device-iphone img{border-radius:17% / 8%}
 .mail-tour-photo figcaption{margin-top:1.2rem;font-size:.8rem}

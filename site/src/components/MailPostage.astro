@@ -1,5 +1,5 @@
 ---
-const stamps = ['swallow', 'lighthouse', 'poppy', 'pear'];
+const stamps = ['swallow', 'airmail', 'poppy', 'pear'];
 ---
 <div class="postage" aria-hidden="true">
   <div class="paper"></div>
@@ -57,7 +57,7 @@ const stamps = ['swallow', 'lighthouse', 'poppy', 'pear'];
     top:9.7%;right:81.2%;transform-origin:top right;
     --angle:-11.3deg;--drift:-68%;--rise:0%;--turn:-9deg;
   }
-  .lighthouse {
+  .airmail {
     top:9.4%;left:82.8%;width:31%;transform-origin:top left;
     --angle:12deg;--drift:59%;--rise:-16%;--turn:9deg;
   }
@@ -78,13 +78,13 @@ const stamps = ['swallow', 'lighthouse', 'poppy', 'pear'];
   /* Size the prints with the paper, even after the hero reaches its height cap. */
   @media(min-width:901px){
     .swallow{right:82%;top:max(5rem,11%);width:46cqh}
-    .lighthouse{left:83%;top:max(5rem,11%);width:45cqh}
+    .airmail{left:83%;top:max(5rem,11%);width:45cqh}
     .poppy{width:29cqh}
     .pear{width:30cqh}
   }
   @media(min-width:701px) and (max-width:850px){
     .swallow{right:83%;top:12%;width:30%}
-    .lighthouse{left:84%;top:12%;width:30%}
+    .airmail{left:84%;top:12%;width:30%}
     /* Keep the cancellation and pear clear of the trial note as they move. */
     .poppy{--drift:9%;--rise:-12%}
     .pear{left:81%;--drift:-10%;--rise:-14%}
@@ -92,13 +92,13 @@ const stamps = ['swallow', 'lighthouse', 'poppy', 'pear'];
   @media(max-width:700px){
     .stamp{width:min(40vw,17cqh)}
     .swallow{right:max(68%,calc(100% - 9.5rem));top:10%;--rise:-14%}
-    .lighthouse{left:max(70%,calc(100% - 9rem));top:11%}
+    .airmail{left:max(70%,calc(100% - 9rem));top:11%}
     .poppy{right:79%;top:89%;width:min(30vw,14cqh);--rise:-11%}
     .pear{left:73%;top:89%;width:min(31vw,14.5cqh);--rise:-11%}
     .print{filter:drop-shadow(0 2px 1px rgb(117 63 14 / .28)) drop-shadow(0 6px 4px rgb(111 60 13 / .24))}
   }
   @media(max-width:370px), (min-width:540px) and (max-width:700px){
-    .swallow,.lighthouse{width:14cqh}
+    .swallow,.airmail{width:14cqh}
   }
 </style>
 <script>

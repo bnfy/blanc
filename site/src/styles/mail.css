@@ -321,7 +321,7 @@ body:has(.mail-bar){background:var(--mail-ivory);color:var(--mail-ink)}
 .mail-doc .mail-page-head{position:relative;max-width:none;padding:0 18% 2.5rem 0;border-bottom:1px solid var(--mail-line-strong)}
 .mail-doc .mail-page-head::after{
   content:"";position:absolute;right:2%;top:0;width:clamp(4rem,13%,9rem);aspect-ratio:4/5;
-  background:url('/mail/postage/lighthouse-small.webp') center/contain no-repeat;
+  background:url('/mail/postage/airmail-small.webp') center/contain no-repeat;
   transform:rotate(11deg);filter:drop-shadow(0 7px 5px #6e411e36);
 }
 .mail-doc .mail-doc-body h2:not(:first-child){border-top:1px solid var(--mail-line);padding-top:1.25rem}
