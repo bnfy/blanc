@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright';
 import { createRequire } from 'node:module';
-const { unzipSync } = createRequire(new URL('../../site/package.json', import.meta.url))('fflate');
+const { unzipSync } = createRequire(new URL('../../site/package.json', import.meta.url))('three/addons/libs/fflate.module.js');
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 const routes = ['start-page', 'glance', 'workspaces', 'profiles', 'reopen-closed-tabs'];

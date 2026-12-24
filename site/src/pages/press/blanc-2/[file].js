@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
-import { strToU8, zipSync } from 'fflate';
+import { strToU8, zipSync } from 'three/addons/libs/fflate.module.js';
 import sharp from 'sharp';
 import { logos, icons, captures, kit, shortDescription, longDescription } from '../../../data/media-kit.mjs';
 
