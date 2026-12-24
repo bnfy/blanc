@@ -1,5 +1,5 @@
 /* Blanc 2 interior pages use the same palette and type scale as the launch page. */
-body:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"]) {
+body:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"], [data-page="feature-mouse-gestures"]) {
   --paper: #f5efe1;
   --ink: #231c11;
   --orange: #f04a0a;
@@ -13,7 +13,7 @@ body:is([data-page="download"], [data-page="features"], [data-page="support"], [
   color: var(--ink);
   font: 500 18px/1.35 var(--font-brand-text);
 }
-.dl-header, :is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"]) .end .wrap {
+.dl-header, :is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"], [data-page="feature-mouse-gestures"]) .end .wrap {
   width: min(89.8%, 1556px);
   margin-inline: auto;
 }
@@ -26,7 +26,7 @@ body:is([data-page="download"], [data-page="features"], [data-page="support"], [
 .dl-header a { color: inherit; text-decoration: none; gap: 7px; min-height: 44px; }
 /* Match the homepage wordmark in story.css without changing the compact navigation. */
 .dl-brand img { display: block; width: clamp(123px, 11.2vw, 179px); height: auto; }
-.dl-header button, :where(:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"]) .end) button {
+.dl-header button, :where(:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"], [data-page="feature-mouse-gestures"]) .end) button {
   font-family: inherit;
   color: inherit;
   border: 0;
@@ -36,10 +36,10 @@ body:is([data-page="download"], [data-page="features"], [data-page="support"], [
 }
 .dl-header button { justify-content: center; width: 44px; height: 44px; margin-inline: -12px; }
 .dl-header :is(a, button):hover { color: #a73002; }
-:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"]) .end { line-height: 1.35; }
-:where(:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"]) .end) a { color: inherit; text-decoration: none; }
-:where(:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"]) .end) :is(h2, p) { margin: 0; }
-:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"]) .end-news h2 { font-family: var(--site-font-display); font-weight: 900; }
+:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"], [data-page="feature-mouse-gestures"]) .end { line-height: 1.35; }
+:where(:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"], [data-page="feature-mouse-gestures"]) .end) a { color: inherit; text-decoration: none; }
+:where(:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"], [data-page="feature-mouse-gestures"]) .end) :is(h2, p) { margin: 0; }
+:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"], [data-page="feature-mouse-gestures"]) .end-news h2 { font-family: var(--site-font-display); font-weight: 900; }
 @media (max-width: 770px) {
   .dl-header nav a:first-child { display: none; }
 }
