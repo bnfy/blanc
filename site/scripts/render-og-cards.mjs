@@ -52,9 +52,7 @@ const CARDS = [
   },
   {
     out: 'feature-workspaces.png',
-    capture: 'workspaces-v1.36.0.png',
-    kicker: 'blanc spaces',
-    headline: 'Work, home and side projects, each in its own space.',
+    layout: 'guide', slug: 'spaces', art: '.spaces-art', size: 112, top: 174, width: 565, artTop: 54,
   },
   {
     out: 'feature-profiles.png',

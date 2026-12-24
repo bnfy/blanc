@@ -7,10 +7,11 @@ const sharp = require('sharp');
 const { execFileSync } = require('node:child_process');
 const { runInNewContext } = require('node:vm');
 const root = path.resolve(__dirname, '../..');
-// Pre-2.0 evidence records name the family page at its original path.
+// Pre-2.0 evidence records name the family and Spaces pages at their original paths.
 // Resolve those references against the same page at its new address.
 const familySource = 'site/src/pages/blanc-1.astro';
-const read = file => fs.readFileSync(path.join(root, file === 'site/src/pages/index.astro' ? familySource : file), 'utf8');
+const movedPages = new Map([['site/src/pages/index.astro', familySource]]);
+const read = file => fs.readFileSync(path.join(root, movedPages.get(file) ?? file), 'utf8');
 const ledger = JSON.parse(read('docs/website-revamp-claims-v1.27.json'));
 const captureLedger = JSON.parse(read('docs/website-trust-claims-v1.25.json'));
 const previousLedger = JSON.parse(read('docs/website-v1.21-claims.json'));
@@ -24,6 +25,8 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const spaces2Ledger = JSON.parse(read('docs/website-blanc-2-workspaces-claims.json'));
+movedPages.set(spaces2Ledger.retiredFrom, spaces2Ledger.pageSource);
 const start2Ledger = JSON.parse(read('docs/website-blanc-2-start-page-claims.json'));
 // Preserve checks on the last published Blanc 1 gallery and wording.
 const originalStartGuide = execFileSync('git', ['show', 'f58699f002bdd64305e4dd324e50a26fe4629d79:site/src/pages/features/start-page.astro'], { cwd: root, encoding: 'utf8' });
@@ -68,7 +71,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger, spaces2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -207,6 +210,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Spaces guide', spaces2Ledger, 'site/src/pages/features/spaces.astro'],
   ['Start Page guide', start2Ledger, 'site/src/pages/features/start-page.astro'],
   ['Quiet Tabs guide', quiet2Ledger, 'site/src/pages/features/quiet-tabs.astro'],
   ['Vertical tabs guide', vertical2Ledger, 'site/src/pages/features/vertical-tabs.astro'],
@@ -220,8 +224,8 @@ for (const [name, record, pageSource] of [
   ['About disclosures', about2Ledger, 'site/src/pages/about.astro'],
   ['Privacy & Security disclosures', trust2Ledger, 'site/src/pages/trust.astro'],
 ]) test(`Blanc 2 ${name} map to the three public desktop betas`, () => {
-  assert.equal(record.retiredFrom, pageSource);
-  const page = normalize(read(record.retiredFrom));
+  assert.equal(record.pageSource ?? record.retiredFrom, pageSource);
+  const page = normalize(read(pageSource));
   for (const text of record.retiredWording) assert.ok(!page.includes(text), text);
   assert.deepEqual(Object.keys(record.releases).sort(), ['linux', 'mac', 'windows']);
   for (const release of Object.values(record.releases)) {
@@ -241,6 +245,32 @@ for (const [name, record, pageSource] of [
     assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => record.evidenceGroups[key]), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+  }
+});
+
+test('Spaces commands, presets, limits and recovery match the published desktop builds', () => {
+  const guide = normalize(read(spaces2Ledger.pageSource));
+  const { colors, symbols } = JSON.parse(read('site/src/data/space-identity.json'));
+  for (const { publicRelease: tag } of Object.values(spaces2Ledger.releases)) {
+    const island = file => execFileSync('git', ['show', tag + ':chromium/blanc/island/' + file],
+      {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+    const scope = { module: { exports: {} } };
+    runInNewContext(island('space-identity.js'), scope);
+    const { PRESETS, SYMBOLS } = scope.module.exports;
+    assert.deepEqual(colors, JSON.parse(JSON.stringify(PRESETS)), tag);
+    assert.deepEqual(symbols, JSON.parse(JSON.stringify(SYMBOLS)), tag);
+    const ui = island('workspace-ui.js');
+    const host = island('host.js');
+    const overlay = island('overlay.js');
+    for (const cmd of ['/space', '/bring-tabs']) {
+      assert.ok(overlay.includes("cmd: '" + cmd + "'") && guide.includes(cmd), tag + ' ' + cmd);
+    }
+    assert.ok(ui.includes('if (existing) this.switchTo(existing); else beginNew({ name, thisProfile: true })'));
+    assert.ok(ui.includes('ws.editor.thisWindow') && ui.includes('ws.editor.empty'));
+    assert.ok(host.includes('const SPACE_LIMIT = 25;') && guide.includes('25 Spaces per profile'));
+    assert.ok(host.includes('!tab.private') && host.includes('spaceProtection'));
+    assert.ok(island('adapter.js').includes("'Move to Space'") && guide.includes('Move to Space'));
+    assert.ok(ui.includes('api.restoreWorkspace') && ui.includes('api.undoRemoveWorkspace'));
   }
 });
 
@@ -631,7 +661,7 @@ test('v1.32.0 Arc import, interface-language and /space copy resolves to verifie
   // Any sentence on these pages about importing from Arc or about Blanc's
   // interface languages must be a recorded claim in this ledger, a later one
   // (v1.33, v1.35: Italian since v1.33.0) or the v1.27 one.
-  const recorded = [...arc2Ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...ledger.claims, ...arcSwitchingLedger.claims, ...arcWelcomeLedger.claims, ...JSON.parse(read('docs/website-v1.35-claims.json')).claims].map(claim => claim.exactWording);
+  const recorded = [...spaces2Ledger.claims, ...arc2Ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...ledger.claims, ...arcSwitchingLedger.claims, ...arcWelcomeLedger.claims, ...JSON.parse(read('docs/website-v1.35-claims.json')).claims].map(claim => claim.exactWording);
   const topic = /\bArc\b.*\b(Spaces?|import|sidebar|Favorites|StorableSidebar)\b|\b(German|Spanish|French|Portuguese|Italian|Dutch|Polish|Russian|Ukrainian|Turkish|Arabic|Hebrew|Hindi|Chinese|Japanese|Korean|Swedish|Danish|Norwegian|Finnish)\b|\binterface languages?\b|\btranslat(e|ed|ion|ions)\b/i;
   for (const file of new Set(v132Ledger.claims.map(claim => claim.source))) {
     const text = read(file);
@@ -1159,7 +1189,7 @@ test('the Spaces button copy resolves to the public release that ships #1450 and
   const retired = new Map(record.supersededClaims.map(claim => [claim.id, claim]));
   for (const claim of record.claims) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
-    assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
+    if (isLive(claim)) assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
     assert.equal(retired.get(claim.replaces)?.source, claim.source, `${claim.id}: records the wording it replaces`);
     for (const key of claim.evidenceGroups) {
       const group = record.evidenceGroups[key];
