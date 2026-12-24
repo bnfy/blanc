@@ -190,6 +190,7 @@
     <string name="blanc_sync_error_conflict">Die Synchronisierung wurde wiederholt unterbrochen – versuche es gleich erneut.</string>
     <string name="blanc_sync_error_erasure_pending">Die Kopie auf dem Server wird noch gelöscht. Versuche es erneut, um den Vorgang abzuschließen, oder deaktiviere die Synchronisierung ohne Löschen.</string>
     <string name="blanc_settings_sync_sheet_not_ready">Die Synchronisierung ist aktiv, aber der Server war noch nicht erreichbar. Blanc versucht es weiter.</string>
+    <string name="blanc_settings_sync_pairing_expired">Der Code ist abgelaufen. Erzeuge einen neuen, wenn du so weit bist.</string>
     <string name="blanc_shared_spaces_title">Spaces zum Synchronisieren auswählen</string>
     <string name="blanc_shared_spaces_explanation">Teile diese Spaces mit Geräten in diesem Synchronisierungskonto. Offene Tabs, Tabnamen, Gruppen und angeheftete Tabs werden synchronisiert.</string>
     <string name="blanc_shared_spaces_confirm">Aktivieren</string>

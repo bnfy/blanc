@@ -31,6 +31,27 @@ public final class SyncSheetModel {
 
     private SyncSheetModel() {}
 
+    /** How long a pairing code works: the runner's PAIR_TTL_MS. */
+    static final long CODE_LIFE_MILLIS = 10 * 60 * 1000;
+
+    /**
+     * The longest the sheet waits before it looks at a shown code again. Its timer doesn't count
+     * time the phone spent asleep, so one wait to the code's end could leave a dead code on screen
+     * long after the phone woke.
+     */
+    static final long CODE_CHECK_MILLIS = 30_000;
+
+    /** When a code shown at `now` stops working: the runner's time, or its ten minutes if it gave none. */
+    static long codeExpiry(long expiresAt, long now) {
+        return expiresAt > 0 ? expiresAt : now + CODE_LIFE_MILLIS;
+    }
+
+    /** How long until the sheet should look at the code again; 0 once the code has stopped working. */
+    static long codeCheckDelay(long expiresAt, long now) {
+        long left = expiresAt - now;
+        return left <= 0 ? 0 : Math.min(left, CODE_CHECK_MILLIS);
+    }
+
     /** Every row, top to bottom. */
     public static List<Row> rows(State s) {
         List<Row> rows = new ArrayList<>();

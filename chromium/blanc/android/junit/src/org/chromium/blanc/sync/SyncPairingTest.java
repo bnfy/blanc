@@ -92,6 +92,34 @@ public class SyncPairingTest {
         assertEquals(R.string.blanc_sync_error_offline, SyncSheet.errorString("offline"));
     }
 
+    private static final long MINUTE = 60_000;
+
+    // The sheet used to show a code for as long as it stayed open, ten minutes and beyond.
+    @Test
+    public void aCodeIsDeadOnceItsTimeHasPassed() {
+        long expiresAt = 1_000_000 + 10 * MINUTE;
+        assertTrue(SyncSheetModel.codeCheckDelay(expiresAt, 1_000_000) > 0);
+        assertTrue(SyncSheetModel.codeCheckDelay(expiresAt, expiresAt - 1) > 0);
+        assertEquals(0, SyncSheetModel.codeCheckDelay(expiresAt, expiresAt));
+        assertEquals(0, SyncSheetModel.codeCheckDelay(expiresAt, expiresAt + MINUTE));
+    }
+
+    // The sheet's timer doesn't count time the phone spent asleep, so it looks often rather than
+    // once at the end.
+    @Test
+    public void aLiveCodeIsLookedAtAgainSoonAndNeverPastItsEnd() {
+        long expiresAt = 1_000_000 + 10 * MINUTE;
+        assertEquals(SyncSheetModel.CODE_CHECK_MILLIS, SyncSheetModel.codeCheckDelay(expiresAt, 1_000_000));
+        assertEquals(1_500, SyncSheetModel.codeCheckDelay(expiresAt, expiresAt - 1_500));
+        assertTrue(SyncSheetModel.CODE_CHECK_MILLIS <= MINUTE);
+    }
+
+    @Test
+    public void aCodeEndsWhenTheRunnerSaysOrTenMinutesOnIfItSaysNothing() {
+        assertEquals(5_000_000, SyncSheetModel.codeExpiry(5_000_000, 1_000_000));
+        assertEquals(1_000_000 + 10 * MINUTE, SyncSheetModel.codeExpiry(0, 1_000_000));
+    }
+
     private static SyncSheetModel.State state() {
         return new SyncSheetModel.State();
     }

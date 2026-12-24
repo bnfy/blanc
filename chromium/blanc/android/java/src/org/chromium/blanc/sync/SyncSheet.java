@@ -102,6 +102,8 @@ public final class SyncSheet {
     private @Nullable String mNotice;
     private boolean mBusy;
     private @Nullable String mPairingCode;
+    private long mPairingExpiresAt;
+    private final Runnable mCodeCheck = this::checkPairingCode;
     private @Nullable Runnable mOnClosed;
     private @Nullable LinearLayout mCard;
     private final List<View> mNotes = new ArrayList<>();
@@ -123,6 +125,7 @@ public final class SyncSheet {
             mDialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         }
         mDialog.setOnDismissListener(d -> {
+            mList.removeCallbacks(mCodeCheck);
             if (mPairingCode != null) mRunner.call("sync.cancelPairing", "[]", r -> {});
             mCode = "";
             mPassphrase = "";
@@ -428,12 +431,37 @@ public final class SyncSheet {
             JSONObject value = value(reply);
             if (value != null && value.optBoolean("ok")) {
                 mPairingCode = value.optString("code");
+                mPairingExpiresAt = SyncSheetModel.codeExpiry(
+                        value.optLong("expiresAt"), System.currentTimeMillis());
                 mScrollToPairing = true;
+                codeExpired();
             } else if (value != null) {
                 mError = errorText(value.optString("error"));
             }
             render();
         });
+    }
+
+    /**
+     * A code works for ten minutes. Once the shown one has stopped working it comes off the sheet,
+     * which says so; Add another device makes a new one. The runner has let it go by itself by
+     * then, so there is nothing to cancel. While it still works, this looks again later.
+     */
+    private boolean codeExpired() {
+        mList.removeCallbacks(mCodeCheck);
+        if (mPairingCode == null) return false;
+        long wait = SyncSheetModel.codeCheckDelay(mPairingExpiresAt, System.currentTimeMillis());
+        if (wait > 0) {
+            mList.postDelayed(mCodeCheck, wait);
+            return false;
+        }
+        mPairingCode = null;
+        mNotice = text(R.string.blanc_settings_sync_pairing_expired);
+        return true;
+    }
+
+    private void checkPairingCode() {
+        if (codeExpired()) render();
     }
 
     private void pairing() {

@@ -190,6 +190,7 @@
     <string name="blanc_sync_error_conflict">La sincronizzazione continuava a interrompersi — riprova tra un momento.</string>
     <string name="blanc_sync_error_erasure_pending">La cancellazione della copia sul server è ancora in sospeso. Riprova per completarla, oppure disattiva la sincronizzazione senza cancellare i dati.</string>
     <string name="blanc_settings_sync_sheet_not_ready">La sincronizzazione è attiva, ma il server non è ancora raggiungibile. Blanc continuerà a provare.</string>
+    <string name="blanc_settings_sync_pairing_expired">Quel codice è scaduto. Creane uno nuovo quando vuoi.</string>
     <string name="blanc_shared_spaces_title">Scegli gli Spaces da sincronizzare</string>
     <string name="blanc_shared_spaces_explanation">Condividi questi Spaces tra i dispositivi di questo account. Verranno sincronizzati schede aperte, nomi, gruppi e schede fissate.</string>
     <string name="blanc_shared_spaces_confirm">Attiva</string>
