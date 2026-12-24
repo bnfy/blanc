@@ -1,0 +1,152 @@
+{
+  "reviewed": "2026-12-23",
+  "scope": "Switching from Arc to the three public desktop betas. This review supersedes only the listed wording on the Arc page.",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.31",
+      "sourceSha": "1768d68f1c5842fdbca098450a7546fefdbe6cbb",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.31-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.970",
+      "sourceSha": "5668c6516a7d281921be475a59c28251e29b134c",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.970-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.976",
+      "sourceSha": "02ddec76a364ff1825d15632b8969dc188ef1d96",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.976-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "page": {
+      "evidence": [
+        "docs/marketing-claims.md"
+      ],
+      "qualification": "Page labels, controls and links describe this desktop beta guide. The example uses sample Spaces and pins. The page itself never reads an Arc file."
+    },
+    "commands": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/strings.js",
+        "chromium/blanc/island/pages/tab-import-arc.js"
+      ],
+      "qualification": "The Island opens Bring Your Tabs through /bring-tabs. The Arc entry offers detection and a file picker."
+    },
+    "files": {
+      "evidence": [
+        "chromium/blanc/browser/ui/tab_import.inc",
+        "chromium/blanc/browser/ui/tab_import_controller.inc",
+        "chromium/blanc/island/strings.js"
+      ],
+      "qualification": "Blanc reads a local sidebar file on request. The Mac and Windows paths can be detected. On Linux, choose a copy from another machine."
+    },
+    "mapping": {
+      "evidence": [
+        "src/main/arc-sidebar.js",
+        "chromium/blanc/services/sync_runner/shims/desktop-import.js",
+        "chromium/blanc/services/sync_runner/generated/import-bundle.js",
+        "chromium/blanc/browser/ui/tab_import_controller.inc",
+        "chromium/blanc/island/strings.js"
+      ],
+      "qualification": "A nonempty selected Space creates a saved Space with up to 500 web tabs. Loose pins remain pinned. Foldered tabs join the top-level group, with matching group names combined. Today tabs follow. Including top-row Favorites separately adds entries under Arc. Sign-ins, history, passwords, archives, notes, Easels and non-web pages are excluded."
+    },
+    "island": {
+      "evidence": [
+        "chromium/blanc/island/workspace-ui.js",
+        "chromium/blanc/island/overlay.js"
+      ],
+      "qualification": "Saved Spaces have a switcher. The active Space’s ungrouped pinned tabs appear as tiles in the open Island. The two menus are shown together to illustrate the destinations."
+    },
+    "features": {
+      "evidence": [
+        "chromium/blanc/island/vertical-tabs.js",
+        "chromium/blanc/island/extensions.js",
+        "chromium/blanc/island/host.html"
+      ],
+      "qualification": "Vertical tabs are optional. The Island provides access to the Chrome Web Store. Extension compatibility varies."
+    }
+  },
+  "claims": [
+    {"id": "arc-2-01", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Welcome, Arc users.", "subject": "label", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "arc-2-02", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Move your Spaces, folders and pinned tabs from Arc to Blanc 2.", "subject": "Blanc", "evidenceGroups": ["mapping", "island"], "verdict": "qualified"},
+    {"id": "arc-2-03", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Download Blanc 2 beta", "subject": "label", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "arc-2-04", "source": "site/src/pages/arc-alternative.astro", "exactWording": "How to import ↓", "subject": "label", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "arc-2-05", "source": "site/src/pages/arc-alternative.astro", "exactWording": "What moves with you.", "subject": "label", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "arc-2-06", "source": "site/src/pages/arc-alternative.astro", "exactWording": "In Arc", "subject": "label", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "arc-2-07", "source": "site/src/pages/arc-alternative.astro", "exactWording": "In Blanc 2", "subject": "label", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "arc-2-08", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Selected Spaces", "subject": "Blanc", "evidenceGroups": ["mapping"], "verdict": "qualified"},
+    {"id": "arc-2-09", "source": "site/src/pages/arc-alternative.astro", "exactWording": "One Blanc Space for each Space you choose, up to 500 tabs per Space.", "subject": "Blanc", "evidenceGroups": ["mapping"], "verdict": "qualified"},
+    {"id": "arc-2-10", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Pins outside folders", "subject": "Blanc", "evidenceGroups": ["mapping"], "verdict": "qualified"},
+    {"id": "arc-2-11", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Pinned tiles below the Island’s address bar.", "subject": "Blanc", "evidenceGroups": ["mapping", "island"], "verdict": "qualified"},
+    {"id": "arc-2-12", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Folders", "subject": "Blanc", "evidenceGroups": ["mapping"], "verdict": "qualified"},
+    {"id": "arc-2-13", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Tab groups. Tabs in nested folders join the top-level group.", "subject": "Blanc", "evidenceGroups": ["mapping"], "verdict": "qualified"},
+    {"id": "arc-2-14", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Today tabs", "subject": "Blanc", "evidenceGroups": ["mapping"], "verdict": "qualified"},
+    {"id": "arc-2-15", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Regular tabs in their Space. Pages load when you open them.", "subject": "Blanc", "evidenceGroups": ["mapping"], "verdict": "qualified"},
+    {"id": "arc-2-16", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Top-row Favorites", "subject": "Blanc", "evidenceGroups": ["mapping"], "verdict": "qualified"},
+    {"id": "arc-2-17", "source": "site/src/pages/arc-alternative.astro", "exactWording": "A folder called Arc in Favorites, if you choose to include them.", "subject": "Blanc", "evidenceGroups": ["mapping"], "verdict": "qualified"},
+    {"id": "arc-2-18", "source": "site/src/pages/arc-alternative.astro", "exactWording": "What stays behind Sign-ins, passwords, history, archived tabs, Notes, Easels and non-web pages don’t transfer. You’ll need to sign in to your sites again.", "subject": "Blanc", "evidenceGroups": ["mapping", "files"], "verdict": "qualified"},
+    {"id": "arc-2-19", "source": "site/src/pages/arc-alternative.astro", "exactWording": "How to import.", "subject": "label", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "arc-2-20", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Blanc reads your Arc sidebar file without changing it.", "subject": "Blanc", "evidenceGroups": ["files"], "verdict": "qualified"},
+    {"id": "arc-2-21", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Open Bring Your Tabs", "subject": "Blanc", "evidenceGroups": ["commands"], "verdict": "qualified"},
+    {"id": "arc-2-22", "source": "site/src/pages/arc-alternative.astro", "exactWording": "In Blanc 2, press ⌘L on Mac or Ctrl+L on Windows or Linux. Type /bring-tabs and press Enter.", "subject": "Blanc", "evidenceGroups": ["commands"], "verdict": "qualified"},
+    {"id": "arc-2-23", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Find your sidebar", "subject": "Blanc", "evidenceGroups": ["files"], "verdict": "qualified"},
+    {"id": "arc-2-24", "source": "site/src/pages/arc-alternative.astro", "exactWording": "On Mac or Windows, select Bring Spaces from Arc. If Blanc can’t find the sidebar, use Choose file… to open StorableSidebar.json.", "subject": "Blanc", "evidenceGroups": ["commands", "files"], "verdict": "qualified"},
+    {"id": "arc-2-25", "source": "site/src/pages/arc-alternative.astro", "exactWording": "On Linux, copy the file from your Mac or Windows PC first, then use Choose file… in Blanc.", "subject": "Blanc", "evidenceGroups": ["commands", "files"], "verdict": "qualified"},
+    {"id": "arc-2-26", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Pick your Spaces", "subject": "Blanc", "evidenceGroups": ["commands"], "verdict": "qualified"},
+    {"id": "arc-2-27", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Check the tab and folder counts, choose your Spaces and decide whether to include Favorites. Confirm the import, then open a Space from the Island’s Spaces menu.", "subject": "Blanc", "evidenceGroups": ["commands", "mapping", "island"], "verdict": "qualified"},
+    {"id": "arc-2-28", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Settle in.", "subject": "label", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "arc-2-29", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Prefer your tabs down the side? Turn on vertical tabs in Blanc 2. You can also install Chrome Web Store extensions from the Island.", "subject": "Blanc", "evidenceGroups": ["features"], "verdict": "qualified"},
+    {"id": "arc-2-30", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Explore Features ↗", "subject": "label", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "arc-2-31", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Compare browsers ↗", "subject": "label", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "arc-2-32", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Get support ↗", "subject": "label", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "arc-2-33", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Try Blanc", "subject": "label", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "arc-2-34", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Switch from Arc to Blanc 2 | Bring your Spaces and tabs", "subject": "Blanc", "evidenceGroups": ["mapping", "files"], "verdict": "qualified"},
+    {"id": "arc-2-35", "source": "site/src/pages/arc-alternative.astro", "exactWording": "Move your Arc Spaces, folders and pinned tabs into the Blanc 2 desktop beta. See what transfers and how to use your Arc sidebar file on Mac, Windows or Linux.", "subject": "Blanc", "evidenceGroups": ["mapping", "files"], "verdict": "qualified"},
+    {"id": "arc-2-36", "source": "site/src/components/ArcSwitch.astro", "exactWording": "Example of moving an Arc Space and its pinned tabs to Blanc 2", "subject": "Blanc", "evidenceGroups": ["page", "mapping", "island"], "verdict": "qualified"}
+  ],
+  "retiredFrom": "site/src/pages/arc-alternative.astro",
+  "retiredWording": [
+    "A calm browser built around one small island.",
+    "Tabs down the side, if you want them.",
+    "Switch on optional vertical tabs for a persistent, resizable tab list. The island stays your address bar and command surface.",
+    "Sets of tabs for different work.",
+    "One shortcut for everything.",
+    "Press ⌘L on a Mac or Ctrl+L on Windows and Linux to search the web, switch tabs, find history and favorites, or run slash commands.",
+    "Separate profiles.",
+    "Local profiles separate cookies, site data, Favorites, history and permissions, with no account required.",
+    "Ads blocked from the first launch.",
+    "Blanc Blocker is on by default. On supported builds you can choose full uBlock Origin for regular tabs instead.",
+    "Bookmarks from other browsers.",
+    "Free, and open source.",
+    "Blanc is free for macOS, Windows and Linux. Blanc’s own code is MIT-licensed and public on GitHub; its name, logos and third-party components keep their own terms.",
+    "Moving on from Arc? Blanc is a free, minimal Chromium browser that can bring your Arc Spaces over, with tab groups, vertical tabs and built-in ad blocking.",
+    "Blanc can import bookmarks into Favorites from Chromium-based browsers installed on your computer, such as Chrome, Edge and Brave.",
+    "Named tab groups keep related tabs together and fold away when you want a quieter view. Blanc Spaces, free for everyone, save a window’s tabs and groups so you can switch between sets in place.",
+    "Bring your Arc Spaces over, with folders as tab groups.",
+    "On a Mac, choose Sunrise Spectrum, an app icon in Arc’s colors, in Settings → General → App icon.",
+    "This is a tab import, not a transfer of your accounts or browsing history. Blanc reads Arc’s sidebar file without changing it.",
+    "Before you switch",
+    "From Arc",
+    "Separate Blanc Spaces",
+    "Pinned tabs and Today tabs",
+    "Tabs in the imported space; loose pinned tabs remain pinned",
+    "Top-row Favorites, if selected",
+    "A Favorites folder named Arc",
+    "Sign-ins, passwords, history and archived tabs",
+    "Not imported",
+    "Notes and Easels",
+    "Blanc 1 does not install extensions from the Chrome Web Store or include an AI assistant. If either is essential to you, check those limits before switching. Importing your tabs does not sign you into their websites.",
+    "How to bring your Arc Spaces into Blanc",
+    "1. Open Bring Your Tabs.",
+    "In Blanc, press ⌘L on Mac or Ctrl+L on Windows and Linux, then run /bring-tabs.",
+    "2. Choose your Arc data.",
+    "Use the Arc option to preview your Spaces. If Blanc cannot find the sidebar file, use Choose file… to select StorableSidebar.json. On Linux, select a copy of that file from your Mac or Windows computer.",
+    "3. Review and import.",
+    "Select the Spaces you want and decide whether to include Arc’s top-row Favorites, then confirm the import. Each selected Space becomes a Blanc Space. Open an imported space when you are ready to use it.",
+    "Ready to bring your Arc Spaces into Blanc?",
+    "Two pages at once.",
+    "Glance opens another tab as a card over the page you are using. Move or resize it, open it as a tab, or keep the two side by side in Split View.",
+    "The Blanc 2 beta supports Chrome Web Store extensions. Compare Blanc 2 with Crest, Helium and Brave."
+  ]
+}
