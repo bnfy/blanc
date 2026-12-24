@@ -304,3 +304,27 @@ again here.
 Ubuntu's own updater held apt's lock during the first refresh, so that step was run again.
 
 Screens: `chromium/reports/l3-hand-check-976/`.
+
+## 982: the update from 976 (December 24, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-161.0.8219.982` (Chromium 161.0.8219.4, source `f787ecbd5`). The hosted update
+proof moves its proof-only `B-1`, 981, to 982; this check started from the VM's public 976, launched
+with a fresh profile. Staging generation 982, digest
+`480a71d083bf4c2fda11b0c7d92d218583403989a73e48c77ec16a2c379aa5c6`. The night's x64 and arm64 prototypes passed
+`native-blocker-pages`, `native-favorites-manager` (export included), `native-start-devices`,
+`native-recheck-f50` and `native-appearance-captures` (runs 51596454210 and 51596458142), and
+`native-start-widgets` once it followed the Kickturn layout (runs 51597502713 and 51597506562).
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Offered over the public 976, staging source | Pass. apt verified staging's `InRelease` and offered `161.0.8219.982-1`; PackageKit offered `blanc-beta;161.0.8219.982-1;arm64`; AppStream listed `blanc-beta.desktop`. |
+| 2 | Restart to update | Pass. With 976 running on blanc.day, apt installed 982 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 982 (a new browser process running the installed 982 binary), the page restored, with no update button. The dock changed from Sunrise to Ink. |
+| 3 | Setup and the Start Page | Pass. The setup screens and the Kickturn Start Page drew correctly at 1024x768. |
+| 4 | Launch counting (first Linux beta that has it) | Pass. With a network log, nothing went to blanc-ping before setup finished; with **Help improve Blanc** left on, one `/ping` followed and the collector answered 204. This is a real launch in the beta's counts. |
+| 5 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 982 installed; the prototype's source, set aside during the check, put back; the VM suspended again. |
+
+Ubuntu's own updater was replacing libc during the first install attempt, which ended without installing
+anything, so that step was run again.
+
+Screens: `chromium/reports/l3-hand-check-982/`.
