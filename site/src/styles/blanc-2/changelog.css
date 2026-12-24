@@ -21,7 +21,8 @@
   cursor: pointer;
 }
 .changelog-page :is(a, button, summary):hover { color: #a73002; }
-.changelog-page :focus-visible { outline: 3px solid #af3808; outline-offset: 4px; }
+.changelog-page :is(a, button, summary):focus-visible,
+.changelog-search:focus-within { outline: 3px solid #af3808; outline-offset: 4px; }
 .changelog-hero {
   display: grid;
   grid-template-columns: 53% 47%;
@@ -239,7 +240,6 @@
   padding: .55em 0;
 }
 .changelog-search input::placeholder { color: var(--site-text-dim); }
-.changelog-search:focus-within { outline: 2px solid var(--orange); }
 .changelog-options {
   gap: 1.5em;
   font-size: clamp(15px,1.1vw,18px);
@@ -321,7 +321,9 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.release-body[open] .release-preview { display: none; }
+/* Only excerpts repeat the notes. Keep searchable editorial names in view. */
+.release-body[open] .release-preview { display: block; white-space: normal; }
+.release-body[open] .release-excerpt { display: none; }
 .release-body > :not(summary) { max-width: 61ch; }
 .release-section { margin-top: 1.3em; }
 .release-section h3 { font-size: 1.08em; font-weight: 690; margin-bottom: .58em; }

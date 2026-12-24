@@ -201,3 +201,14 @@ test('search opens matching notes and expand and collapse follow the active filt
     assert.equal(await expanded.count(), 1);
   } finally { await page.close(); }
 });
+
+test('searching an editorial feature name keeps the match visible in the open notes', async () => {
+  const page = await open('/changelog');
+  try {
+    const term = 'Download button clears itself';
+    await page.locator('#changelog-search').fill(term);
+    const notes = page.locator('#v1-56-1 details[open]');
+    assert.ok(await notes.isVisible());
+    assert.ok((await notes.innerText()).includes(term));
+  } finally { await page.close(); }
+});
