@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright';
+import { createRequire } from 'node:module';
+const { unzipSync } = createRequire(new URL('../../site/package.json', import.meta.url))('three/addons/libs/fflate.module.js');
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 const routes = ['start-page', 'glance', 'workspaces', 'profiles', 'reopen-closed-tabs'];
@@ -99,12 +101,57 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
     await page.locator('#blanc-1 > summary').click();
     assert.equal(await page.locator('#small-details-title').innerText(), 'Smaller details that matter.');
     await page.goto(`${baseURL}/media`);
-    // The media kit downloads are native 2x captures of one release, the Blanc
-    // logo in ink and white (each as SVG and a 3000 x 889 PNG), the Blancmail
-    // logo in ink and white (each as SVG and a 3000 x 1068 PNG), the Sunrise
-    // mark as a transparent SVG and as gold and black PNGs.
-    const downloads = page.locator('.media-kit figcaption a[download]');
-    assert.equal(await downloads.count(), 13);
+    // The browser ZIP includes the same originals as the individual links.
+    // Mail and the Blanc 1 archive must stay out of the Blanc 2 kit.
+    const zip = page.locator('main a[href$=".zip"][download]');
+    const archive = unzipSync(await (await context.request.get(new URL(await zip.getAttribute('href'), baseURL).href)).body());
+    assert.equal(Object.keys(archive).length, 23);
+    for (const mode of ['light', 'dark']) {
+      const panel = Buffer.from(archive[`blanc-2-island-open-${mode}.svg`]).toString();
+      for (const label of ['Recently closed', 'Projects', 'Inspiration', 'New tab', 'Private', 'Other devices']) {
+        assert.ok(panel.includes(`aria-label="${label}"`), label);
+      }
+      assert.doesNotMatch(panel, /<script|(?:href|src)="https?:/);
+    }
+    assert.ok(await page.locator('#assets-island').isVisible(), 'Island art leads the downloads');
+    assert.ok(await page.locator('input[name="asset"][value="island"]').isChecked());
+    const copy = Buffer.from(archive['Blanc 2.txt']).toString();
+    for (const button of await page.locator('.media-describe-card [data-copy]').all()) {
+      assert.ok(copy.includes(await button.getAttribute('data-copy')));
+    }
+    const groups = [
+      ['island', 8, ['3656x336', '3656x336', '3720x3696', '3720x3696']],
+      ['posters', 5, ['1080x1350', '1080x1350', '1080x1350', '2160x2700', '1200x630']],
+      ['logos', 4, '3000x1200'], ['icons', 3, '1024x1024'],
+      ['screens', 2, '2740x1716'], ['mail', 4, '3000x759'],
+    ];
+    for (const [group, count, dimensions] of groups) {
+      await page.locator('.media-heading label:has(input[value="' + group + '"])').click();
+      const files = page.locator('#assets-' + group + ' figcaption a[download]:visible');
+      assert.equal(await files.count(), count, group);
+      let png = 0;
+      for (const link of await files.all()) {
+        const href = await link.getAttribute('href');
+        const response = await context.request.get(new URL(href, baseURL).href);
+        assert.equal(response.status(), 200, href);
+        const bytes = await response.body();
+        const entry = archive[href.split('/').pop()];
+        if (group !== 'mail') assert.ok(entry && bytes.equals(entry), href);
+        else assert.equal(entry, undefined);
+        if (href.endsWith('.svg')) {
+          assert.match(bytes.toString('utf8', 0, 200), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, href);
+          if (group === 'mail') assert.match(bytes.toString('utf8', 0, 380), /Sunrise beside the Blancmail lettering/);
+        } else {
+          assert.equal(bytes.subarray(1, 4).toString(), 'PNG', href);
+          const size = Array.isArray(dimensions) ? dimensions[png++] : dimensions;
+          assert.equal([bytes.readUInt32BE(16), bytes.readUInt32BE(20)].join('x'), size, href);
+          if (group === 'island') assert.equal(bytes[25], 6, 'transparent RGBA export');
+        }
+      }
+    }
+    await page.locator('.media-archive summary').click();
+    const downloads = page.locator('.media-archive a[download]');
+    assert.equal(await downloads.count(), 9);
     assert.equal(await page.getByRole('link', { name: 'Transparent SVG' }).getAttribute('href'), '/press/blanc-sunrise-mark.svg');
     for (const link of await downloads.all()) {
       const href = await link.getAttribute('href');
@@ -117,9 +164,9 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
       }
       assert.equal(bytes.subarray(1, 4).toString(), 'PNG', href);
       const size = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)].join('x');
-      assert.ok(['2560x1600', '3000x889', '3000x1068', '4096x4096'].includes(size), `${href}: ${size}`);
+      assert.ok(['2560x1600', '3000x889', '4096x4096'].includes(size), href);
     }
-    // After the checksums, the kit links the current fact sheet ahead of the
+    // After the checksums, the archive links the Blanc 1 fact sheet ahead of the
     // dated 1.0 announcement.
     const kitLinks = await page.locator('.media-kit-links a').evaluateAll(links => links.map(link => [link.textContent, link.getAttribute('href')]));
     assert.deepEqual(kitLinks.slice(1), [

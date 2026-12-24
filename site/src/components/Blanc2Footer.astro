@@ -3,7 +3,7 @@ import NewsletterForm from './NewsletterForm.astro';
 import { social } from '../data/blanc-social.mjs';
 import '../styles/blanc-2/footer.css';
 
-const { home = false } = Astro.props;
+const { home = false, measurementControls = true } = Astro.props;
 ---
 <footer class="end" id="site-footer" aria-label="Blanc website footer">
   <div class="wrap">
@@ -61,7 +61,7 @@ const { home = false } = Astro.props;
       <nav aria-label="Legal" class="end-legal">
         <a href="/privacy">Privacy policy</a>
         <a href="/terms">Terms</a>
-        <button id="note-measurement" type="button" data-consent-open aria-controls="consent">Privacy choices</button>
+        {measurementControls && <button id="note-measurement" type="button" data-consent-open aria-controls="consent">Privacy choices</button>}
       </nav>
       <nav aria-label="Follow Blanc" class="end-social">{social.map(({name, href, path}) => (
         <a href={href} aria-label={`Blanc on ${name}`} title={name}>

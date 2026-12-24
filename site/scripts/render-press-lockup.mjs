@@ -10,8 +10,8 @@
 //   node site/scripts/render-press-lockup.mjs           (write)
 //   node site/scripts/render-press-lockup.mjs --check   (fail if stale)
 //
-// Each SVG is its master unchanged but for the box: a clear space of 10% of
-// the lockup's height on every side. librsvg renders slightly differently on
+// Each SVG includes clear space of 10% of
+// the lockup’s height on every side. librsvg renders slightly differently on
 // each platform, so --check compares the SVGs byte for byte and checks only
 // that every raster exists at its size.
 import fs from 'node:fs';
@@ -23,6 +23,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const sharp = createRequire(path.join(ROOT, 'package.json'))('sharp');
 const OUT = path.join(ROOT, 'site/public/press');
 // Each master's own box, which the clear space is measured from.
+// The homepage uses 22% for the square Sunrise and 78% for the lettering.
+// Use the full-size embedded Sunrise from Blanc's horizontal master so the
+// 3000px press PNG stays sharp. Keep the original light and dark letter paths.
+const mailMark = 179.25;
 const LOGOS = [
   {
     name: 'blanc-lockup',
@@ -35,7 +39,7 @@ const LOGOS = [
   {
     name: 'blanc-mail-lockup',
     email: false,
-    box: [649.8, 205], boxText: 'viewBox="0 0 649.80 205" width="649.80" height="205"',
+    box: [mailMark + 635.5, mailMark], boxText: 'viewBox="0 0 649.80 205" width="649.80" height="205"',
     masters: { ink: 'site/public/mail/wordmark/blancmail-wordmark-light.svg', white: 'site/public/mail/wordmark/blancmail-wordmark-dark.svg' },
   },
 ];
@@ -54,6 +58,12 @@ function compose(logo, color, viewBox) {
   const file = logo.masters[color];
   const master = fs.readFileSync(path.join(ROOT, file), 'utf8');
   if (!master.includes(logo.boxText)) throw new Error(`${file}: unexpected box; expected ${logo.boxText}`);
+  if (logo.name === 'blanc-mail-lockup') {
+    const sunrise = fs.readFileSync(path.join(ROOT, LOGOS[0].masters.ink), 'utf8').match(/<image .*?href="(data:image\/png;base64,[^"]+)"/)?.[1];
+    const letters = master.match(/<g fill="#[0-9A-F]+" transform="translate\(7.15 94\)">.*<\/g>/)?.[0];
+    if (!sunrise || !letters) throw new Error('Unexpected Sunrise or Blancmail lettering master');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox.join(' ')}" width="${viewBox[2]}" height="${viewBox[3]}" role="img" aria-labelledby="name description"><title id="name">Blancmail</title><desc id="description">Gold Sunrise beside the Blancmail lettering.</desc><image width="${mailMark}" height="${mailMark}" href="${sunrise}"/><g transform="translate(${mailMark - 7.15} ${(mailMark - 102.5) / 2 - 93.5})">${letters}</g></svg>\n`;
+  }
   return master.replace(logo.boxText, `viewBox="${viewBox.join(' ')}" width="${viewBox[2]}" height="${viewBox[3]}"`);
 }
 

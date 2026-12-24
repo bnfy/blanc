@@ -42,7 +42,7 @@ const social = [
 test('footer groups, legal links and conditional privacy choices render on every page', async () => {
   const page = await openPage();
   try {
-    for (const [path, privacy] of [['/blanc-1', true], ['/features/island', true], ['/media', false], ['/privacy', false], ['/terms', false]]) {
+    for (const [path, privacy] of [['/blanc-1', true], ['/features/island', true], ['/privacy', false], ['/terms', false]]) {
       await page.goto(`${baseURL}${path}`);
       const footer = page.locator('#site-footer');
       assert.deepEqual(await footer.locator('h2').allTextContents(), ['Explore', 'Resources', 'Blanc'], path);
@@ -64,6 +64,22 @@ test('footer groups, legal links and conditional privacy choices render on every
         await page.locator('#consent').waitFor({ state: 'hidden' });
       }
     }
+  } finally { await page.close(); }
+});
+
+test('the press page keeps measurement off with the expandable Blanc 2 footer', async () => {
+  const page = await openPage();
+  try {
+    await page.goto(baseURL + '/media');
+    const footer = page.locator('#site-footer');
+    await footer.getByRole('button', { name: 'More from Blanc' }).click();
+    assert.equal(await footer.locator('.end-about a[href="/media"]').isVisible(), true);
+    assert.deepEqual(await footer.locator('.end-legal a').evaluateAll(as => as.map(a => a.getAttribute('href'))), ['/privacy', '/terms']);
+    assert.deepEqual(await footer.locator('.end-social a').evaluateAll(as => as.map(a => a.getAttribute('href'))), social);
+    assert.equal(await footer.locator('a[aria-label="Blanc 2 home"]').getAttribute('href'), '/');
+    assert.equal(await footer.locator('[data-consent-open]').count(), 0);
+    assert.equal(await page.locator('#consent').count(), 0);
+    assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(r => r.name.endsWith('/measurement-region'))), false);
   } finally { await page.close(); }
 });
 

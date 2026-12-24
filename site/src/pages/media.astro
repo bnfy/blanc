@@ -1,113 +1,88 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import '../styles/media.css';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
 import MemoryChart from '../components/MemoryChart.astro';
+import '../styles/media.css';
+import { islands, posters, logos, icons, captures, kit, shortDescription, longDescription } from '../data/media-kit.mjs';
+import mac from '../data/blanc-beta.json';
+import windows from '../data/blanc-beta-windows.json';
+import linux from '../data/blanc-beta-linux.json';
 import releaseData from '../data/releases.json';
 import { version } from '../../../package.json';
 
-const VERSION = version;
-const TAG = `v${VERSION}`;
-/* Wherever this page states a version and a date together, the date is that
-   version's own ship date — read from the generated changelog data rather than
-   typed in. Hardcoding it means the pair silently goes wrong the moment the
-   version pin moves: the fact sheet read "Blanc 1.1.0, released August 2, 2026"
-   for exactly that reason, August 2 being 1.0's launch. The dateline on the
-   announcement below is a different thing — it dates the 1.0 announcement
-   itself, and stays put. */
+const betas = [['Mac', mac], ['Windows', windows], ['Linux', linux]] as const;
+const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+// A package bump can precede publication. Keep the legacy version, date and
+// download links on the same published entry throughout the release window.
 const ALL_RELEASES = releaseData.releases ?? releaseData;
-/* Between the version bump and publication there is deliberately no entry for
-   TAG: releases.json is generated from the published GitHub release, which does
-   not exist until the release script has run — and the release script cannot
-   run until this page builds. Throwing here therefore made every release
-   impossible, so the shipping-release facts fall back to the newest PUBLISHED
-   entry instead, and take their version from that same entry. Pairing them is
-   the point: a fallback that kept printing VERSION would state the new version
-   beside the old one's ship date, which is the exact fault the hard failure was
-   added to prevent. */
-const CURRENT_RELEASE = ALL_RELEASES.find((entry) => entry.tag === TAG) ?? ALL_RELEASES[0];
-if (!CURRENT_RELEASE) {
-  throw new Error(
-    'media.astro: releases.json is empty. Run "npm run site:changelog" before building — ' +
-    'a blank date on the fact sheet is worse than a loud failure here.'
-  );
-}
+const CURRENT_RELEASE = ALL_RELEASES.find((entry) => entry.tag === 'v' + version) ?? ALL_RELEASES[0];
+if (!CURRENT_RELEASE) throw new Error('Missing published Blanc 1 release data');
 const RELEASE_VERSION = CURRENT_RELEASE.tag.replace(/^v/, '');
-const RELEASED_HUMAN = CURRENT_RELEASE.humanDate;
-const RELEASED_MACHINE = CURRENT_RELEASE.machineDate;
 const RELEASE_BASE = 'https://github.com/bnfy/blanc/releases';
-const RELEASE_URL = `${RELEASE_BASE}/tag/${TAG}`;
-const CHECKSUM_URL = `${RELEASE_BASE}/download/${TAG}/SHA256SUMS`;
+const RELEASE_URL = `${RELEASE_BASE}/tag/${CURRENT_RELEASE.tag}`;
+const CHECKSUM_URL = `${RELEASE_BASE}/download/${CURRENT_RELEASE.tag}/SHA256SUMS`;
 const MEDIA_EMAIL = 'support@blanc.day';
 const MEDIA_REQUEST_URL = `mailto:${MEDIA_EMAIL}?subject=Blanc%20media%20request`;
-
-/* The island index: each dot is a section of this page, the way each dot in
-   Blanc's resting island is a tab. Order follows the page. */
+const mail = ['ink', 'white'].map(color => ({
+  name: color === 'ink' ? 'Blancmail on light' : 'Blancmail on dark',
+  preview: `/press/blanc-mail-lockup-${color}-1200.webp`,
+  png: `/press/blanc-mail-lockup-${color}.png`,
+  svg: `/press/blanc-mail-lockup-${color}.svg`,
+  dark: color === 'white',
+}));
+const groups = [
+  { id: 'island', label: 'The Island', assets: islands },
+  { id: 'posters', label: 'Posters', assets: posters },
+  { id: 'logos', label: 'Logos', assets: logos, size: '3000 × 1200' },
+  { id: 'icons', label: 'App icons', assets: icons, size: '1024 × 1024' },
+  { id: 'screens', label: 'Screenshots', assets: captures, size: '2740 × 1716' },
+  { id: 'mail', label: 'Blancmail', assets: mail, size: '3000 × 759' },
+];
+const descriptions = [
+  { id: 'short', label: 'Short', text: shortDescription },
+  { id: 'long', label: 'Long', text: longDescription },
+];
 const sections = [
-  { id: 'kit', label: 'Media kit', icon: 'image' },
+  { id: 'kit', label: 'Downloads', icon: 'image' },
   { id: 'describe', label: 'Description', icon: 'text' },
   { id: 'facts', label: 'Key facts', icon: 'list' },
   { id: 'in-the-news', label: 'In the news', icon: 'news' },
   { id: 'contact', label: 'Contact', icon: 'mail' },
 ];
-
-/* Ready-to-paste descriptions. Each sentence restates a key fact below, so a
-   reporter can quote either length without re-checking it. */
-const shortDescription = 'Blanc is a free independent browser from Bananify that replaces the permanent tab strip and toolbar with one expandable island, leaving the page at center stage.';
-const longDescription = `${shortDescription} It blocks ads, trackers, and fingerprinting requests at the network layer, with no extension required. There is no required account and no built-in AI agent, and sync is optional and end-to-end encrypted. Blanc runs on macOS, Windows, and Linux. An optional Blanc Patron subscription supports development; every feature, including device-local Blanc Spaces, is free.`;
-const descriptions = [
-  { id: 'short', label: 'Short', text: shortDescription },
-  { id: 'long', label: 'Long', text: longDescription },
-].map((entry) => ({ ...entry, words: entry.text.split(/\s+/).length }));
-
-const FACT_SHEET_URL = 'https://github.com/bnfy/blanc/blob/main/docs/press/fact-sheet.md';
-const ANNOUNCEMENT_URL = 'https://github.com/bnfy/blanc/blob/main/docs/press/press-release.md';
 ---
 <BaseLayout
-  title="Blanc Browser Media Kit — Images, Facts, and Press Contact"
-  description="Download Blanc Browser product images, the Blanc logo and mark, copy a ready-made description, check the current release facts, and contact the team behind Blanc."
+  title="Blanc 2 Media Kit — Logos, App Icons and Screenshots"
+  description="Download Blanc 2 Island artwork, posters, logos, Mac icons and screenshots. Find desktop beta details and contact Bananify for press inquiries."
   path="/media"
   page="media"
-  header="legal"
   analytics={false}
-  ogTitle="Blanc replaces browser clutter with one small island"
-  ogDescription="No permanent tab row, no required account, and no built-in AI agent. Blanc is free for macOS, Windows, and Linux."
-  ogImage="/press/blanc-press-card.png"
-  ogImageAlt="Blanc media kit: the browser in one small island."
+  newsletterPrompt={false}
+  ogImage="/blanc-2/go-anywhere.png"
+  ogImageAlt="Blanc 2 — a skateboarder rides the Island."
 >
-<main id="main-content" class="media-page">
-  <section class="media-hero" aria-labelledby="media-title">
-    <h1 id="media-title">Media</h1>
-
-    <ul class="media-paths" aria-label="Start here">
-      <li>
-        <a class="media-path" href="#kit">
-          <span class="media-path-title">Media kit</span>
-          <span class="media-path-body">Native captures of the current release, the Blanc and Blancmail logos and the Sunrise mark, ready to download.</span>
-          <span class="media-path-go" aria-hidden="true">↓</span>
-        </a>
-      </li>
-      <li>
-        <div class="media-path media-path--email">
-          <span class="media-path-title">Email</span>
-          <span class="media-path-body">Interviews, fact checks, and custom captures.</span>
-          <span class="media-path-address">
-            <!--email_off--><a href={MEDIA_REQUEST_URL}>{MEDIA_EMAIL}</a><!--/email_off-->
-            <button class="media-copy media-copy--quiet" type="button" data-copy={MEDIA_EMAIL} data-copied-label="Email address copied">Copy</button>
-          </span>
+  <Blanc2Header slot="header" page="media" />
+  <Blanc2Footer slot="footer" measurementControls={false} />
+  <main id="main-content" class="media-page">
+    <header class="media-hero">
+      <div class="media-intro">
+        <h1 id="media-title">Media kit<span>.<svg viewBox="0 0 90 78" aria-hidden="true">
+          <path d="M5 61Q31 54 53 61C62 64 59 71 52 70L7 73C0 72-2 65 5 61ZM19 19Q28 11 64 43Q70 53 57 51L22 31Q15 26 19 19ZM62 12C56 2 69-5 74 7l10 27q0 8-7 4Z"/>
+        </svg></span></h1>
+        <p>Blanc 2 artwork, logos and screenshots for your story.</p>
+        <div class="media-actions">
+          <a class="media-button" href={kit} download>Download kit <span>ZIP</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 17v3h16v-3"/></svg></a>
+          <a href="#contact">Press contact <span aria-hidden="true">↓</span></a>
         </div>
-      </li>
-      <li>
-        <a class="media-path" href="#facts">
-          <span class="media-path-title">Key facts</span>
-          <dl class="media-path-facts">
-            <div><dt>current release</dt><dd>Blanc {RELEASE_VERSION}</dd></div>
-            <div><dt>date</dt><dd><time datetime={RELEASED_MACHINE}>{RELEASED_HUMAN}</time></dd></div>
-          </dl>
-          <span class="media-path-go" aria-hidden="true">↓</span>
-        </a>
-      </li>
-    </ul>
-  </section>
+      </div>
+      <div class="media-screens">
+        {captures.map(shot => (
+          <a href="#kit" aria-label={shot.name + ' — browse screenshots'}>
+            <img src={shot.preview} width="1280" height="802" alt="" fetchpriority="high" />
+          </a>
+        ))}
+      </div>
+    </header>
 
   <nav class="media-index" aria-label="On this page" data-media-index>
     <div class="media-index-pill">
@@ -137,184 +112,137 @@ const ANNOUNCEMENT_URL = 'https://github.com/bnfy/blanc/blob/main/docs/press/pre
     </div>
   </nav>
 
-  <section class="media-section media-kit" id="kit" aria-labelledby="media-kit-title">
-    <header class="media-section-head">
-      <h2 id="media-kit-title">Make the island the lead image.</h2>
-      <p>Native captures of public Blanc 1.35.0 with a sample profile. The page shown is The Met’s public-domain collection.</p>
-    </header>
-
-    <figure class="media-lead">
-      <a href="/press/blanc-island-resting-v1.35.0.png" download>
-        <img src="/press/blanc-island-resting-v1.35.0-1280.webp" srcset="/press/blanc-island-resting-v1.35.0-1280.webp 1280w, /press/blanc-island-resting-v1.35.0.webp 2560w" sizes="(max-width: 1192px) calc(100vw - 56px), 1104px" width="2560" height="1600" alt="A Blanc window with the resting island above The Met’s page for Van Gogh’s Wheat Field with Cypresses." />
-      </a>
-      <figcaption>
-        <span><strong>The island at rest.</strong> Back, forward, the current group’s tabs as dots, and the page’s domain, in one pill above the page.</span>
-        <a href="/press/blanc-island-resting-v1.35.0.png" download>Download PNG · 2560&nbsp;×&nbsp;1600</a>
-      </figcaption>
-    </figure>
-
-    <div class="media-kit-row">
-      <figure class="media-tile">
-        <a href="/press/blanc-island-expanded-v1.35.0.png" download>
-          <img src="/press/blanc-island-expanded-v1.35.0-1280.webp" srcset="/press/blanc-island-expanded-v1.35.0-1280.webp 1280w, /press/blanc-island-expanded-v1.35.0.webp 2560w" sizes="(max-width: 1192px) calc(100vw - 56px), 1104px" width="2560" height="1600" loading="lazy" decoding="async" alt="The expanded Blanc island listing tabs under the named groups inspiration and reading, open over the page." />
-        </a>
-        <figcaption>
-          <span><strong>The island expanded.</strong> Search, tabs, and named groups in one panel.</span>
-          <a href="/press/blanc-island-expanded-v1.35.0.png" download>Download PNG · 2560&nbsp;×&nbsp;1600</a>
-        </figcaption>
-      </figure>
-      <figure class="media-tile media-tile--lockup">
-        <a href="/press/blanc-lockup-ink.png" download>
-          <img src="/press/blanc-lockup-ink-600.webp" srcset="/press/blanc-lockup-ink-600.webp 600w, /press/blanc-lockup-ink-1200.webp 1200w" sizes="(max-width: 1192px) calc(50vw - 88px), 460px" width="3000" height="889" loading="lazy" decoding="async" alt="The Blanc logo: the gold Sunrise mark beside the word Blanc in near-black, on ivory." />
-        </a>
-        <figcaption>
-          <span><strong>Blanc logo, ink.</strong> For light backgrounds.</span>
-          <span class="media-tile-downloads"><a href="/press/blanc-lockup-ink.svg" download>Download SVG</a><a href="/press/blanc-lockup-ink.png" download>PNG · 3000&nbsp;×&nbsp;889</a></span>
-        </figcaption>
-      </figure>
-      <figure class="media-tile media-tile--lockup media-tile--on-dark">
-        <a href="/press/blanc-lockup-white.png" download>
-          <img src="/press/blanc-lockup-white-600.webp" srcset="/press/blanc-lockup-white-600.webp 600w, /press/blanc-lockup-white-1200.webp 1200w" sizes="(max-width: 1192px) calc(50vw - 88px), 460px" width="3000" height="889" loading="lazy" decoding="async" alt="The Blanc logo: the gold Sunrise mark beside the word Blanc in warm white, on near-black." />
-        </a>
-        <figcaption>
-          <span><strong>Blanc logo, white.</strong> For dark backgrounds.</span>
-          <span class="media-tile-downloads"><a href="/press/blanc-lockup-white.svg" download>Download SVG</a><a href="/press/blanc-lockup-white.png" download>PNG · 3000&nbsp;×&nbsp;889</a></span>
-        </figcaption>
-      </figure>
-      <figure class="media-tile media-tile--lockup">
-        <a href="/press/blanc-mail-lockup-ink.png" download>
-          <img src="/press/blanc-mail-lockup-ink-600.webp" srcset="/press/blanc-mail-lockup-ink-600.webp 600w, /press/blanc-mail-lockup-ink-1200.webp 1200w" sizes="(max-width: 1192px) calc(50vw - 88px), 460px" width="3000" height="1068" loading="lazy" decoding="async" alt="The Blancmail logo: the gold Sunrise mark above the word Blancmail in near-black, on ivory." />
-        </a>
-        <figcaption>
-          <span><strong>Blancmail logo, ink.</strong> For light backgrounds.</span>
-          <span class="media-tile-downloads"><a href="/press/blanc-mail-lockup-ink.svg" download>Download SVG</a><a href="/press/blanc-mail-lockup-ink.png" download>PNG · 3000&nbsp;×&nbsp;1068</a></span>
-        </figcaption>
-      </figure>
-      <figure class="media-tile media-tile--lockup media-tile--on-dark">
-        <a href="/press/blanc-mail-lockup-white.png" download>
-          <img src="/press/blanc-mail-lockup-white-600.webp" srcset="/press/blanc-mail-lockup-white-600.webp 600w, /press/blanc-mail-lockup-white-1200.webp 1200w" sizes="(max-width: 1192px) calc(50vw - 88px), 460px" width="3000" height="1068" loading="lazy" decoding="async" alt="The Blancmail logo: the gold Sunrise mark above the word Blancmail in warm white, on near-black." />
-        </a>
-        <figcaption>
-          <span><strong>Blancmail logo, white.</strong> For dark backgrounds.</span>
-          <span class="media-tile-downloads"><a href="/press/blanc-mail-lockup-white.svg" download>Download SVG</a><a href="/press/blanc-mail-lockup-white.png" download>PNG · 3000&nbsp;×&nbsp;1068</a></span>
-        </figcaption>
-      </figure>
-      <figure class="media-tile media-tile--mark">
-        <a href="/press/blanc-sunrise-mark-4096.png" download>
-          <img src="/press/blanc-sunrise-mark-4096-600.webp" srcset="/press/blanc-sunrise-mark-4096-600.webp 600w, /press/blanc-sunrise-mark-4096.webp 1200w" sizes="(max-width: 1192px) calc(50vw - 40px), 540px" width="4096" height="4096" loading="lazy" decoding="async" alt="The Sunrise mark in full color: a gold half-sun with rays over stepped water lines, on ivory." />
-        </a>
-        <figcaption>
-          <span><strong>Sunrise mark, full color.</strong> Gold on ivory.</span>
-          <span class="media-tile-downloads"><a href="/press/blanc-sunrise-mark.svg" download>Transparent SVG</a><a href="/press/blanc-sunrise-mark-4096.png" download>PNG · 4096&nbsp;×&nbsp;4096</a></span>
-        </figcaption>
-      </figure>
-      <figure class="media-tile media-tile--mark">
-        <a href="/press/blanc-sunrise-mark-black-4096.png" download>
-          <img src="/press/blanc-sunrise-mark-black-4096-600.webp" srcset="/press/blanc-sunrise-mark-black-4096-600.webp 600w, /press/blanc-sunrise-mark-black-4096.webp 1200w" sizes="(max-width: 1192px) calc(50vw - 40px), 540px" width="4096" height="4096" loading="lazy" decoding="async" alt="The Sunrise mark in black on ivory." />
-        </a>
-        <figcaption>
-          <span><strong>Sunrise mark, black.</strong> On ivory.</span>
-          <a href="/press/blanc-sunrise-mark-black-4096.png" download>Download PNG · 4096&nbsp;×&nbsp;4096</a>
-        </figcaption>
-      </figure>
-    </div>
-
-    <ul class="media-kit-links">
-      <li><a href={CHECKSUM_URL}>Verify with SHA-256</a></li>
-      <li><a href={FACT_SHEET_URL}>Read the press fact sheet</a></li>
-      <li><a href={ANNOUNCEMENT_URL}>Read the 1.0 announcement</a></li>
-    </ul>
-  </section>
-
-  <section class="media-section media-describe" id="describe" aria-labelledby="media-describe-title">
-    <header class="media-section-head">
-      <h2 id="media-describe-title">Copy the official description.</h2>
-      <p>Short or long, every sentence matches the key facts below, so it can run as written.</p>
-    </header>
-
-    <div class="media-describe-card">
-      <div class="media-describe-bar">
-        <fieldset class="media-segments">
-          <legend class="sr-only">Description length</legend>
-          {descriptions.map((entry, index) => (
-            <label>
-              <input type="radio" name="media-description" value={entry.id} checked={index === 0} />
-              <span>{entry.label}</span>
-            </label>
+    <section id="kit" class="media-kit media-wrap" aria-labelledby="media-kit-title">
+      <div class="media-heading">
+        <h2 id="media-kit-title">Downloads<span>.</span></h2>
+        <fieldset class="media-tabs">
+          <legend class="sr-only">Asset type</legend>
+          {groups.map(({id, label}, i) => (
+            <label><input type="radio" name="asset" value={id} checked={i === 0} aria-controls={'assets-' + id} /><span>{label}</span></label>
           ))}
-          <span class="media-segments-thumb" aria-hidden="true"></span>
         </fieldset>
-        {descriptions.map((entry) => (
-          <button class="media-copy" type="button" data-copy={entry.text} data-description={entry.id} data-copied-label={`${entry.label} description copied`}>Copy</button>
-        ))}
       </div>
-      {descriptions.map((entry) => (
-        <div class="media-description" data-description={entry.id}>
-          <p>{entry.text}</p>
-          <p class="media-description-count">{entry.label} · {entry.words} words</p>
+      {groups.map(({ id, label, assets, size }) => (
+        <div class="media-gallery" id={'assets-' + id} role="group" aria-label={label}>
+          {assets.map(item => (
+            <figure>
+              <a href={item.png} download class:list={['media-preview', { dark: item.dark, expanded: item.expanded }]} aria-label={'Download ' + item.name + ' PNG'}>
+                <img src={item.preview || item.svg || item.png} alt="" loading="lazy" decoding="async" />
+              </a>
+              <figcaption>
+                <div><strong>{item.name}</strong><small>PNG · {size ?? `${item.width} × ${item.height}`}</small></div>
+                <div class="media-formats">
+                  {item.svg && <a href={item.svg} download aria-label={item.name + ' SVG'}>SVG</a>}
+                  <a href={item.png} download aria-label={item.name + ' PNG'}>PNG</a>
+                </div>
+              </figcaption>
+            </figure>
+          ))}
+          {id === 'island' && <p>The open Island shows eight pins, recently closed tabs, two tab groups and the toolbar in a sample session. All four images have transparent backgrounds. <a href="/features/island">Explore the Island ↗</a></p>}
+          {id === 'posters' && <p>Blanc 2 launch artwork in portrait and landscape formats.</p>}
+          {id === 'logos' && <p>Keep the Blanc wordmark and orange 2 together. <a href="https://github.com/bnfy/blanc/blob/main/ASSET-LICENSE.md">Brand usage terms ↗</a></p>}
+          {id === 'icons' && <p>Ink is the default Mac beta icon. Blanc 2 and Blanc 2 Cream are alternate icons.</p>}
+          {id === 'screens' && <p>Blanc 2 desktop beta on Mac. Download the original full-resolution PNGs.</p>}
+          {id === 'mail' && <p>Use the horizontal Blancmail logo with the gold Sunrise on the left. <a href="/mail">Explore Blancmail ↗</a></p>}
         </div>
       ))}
-    </div>
-  </section>
+    </section>
 
-  <section class="media-section media-facts" id="facts" aria-labelledby="media-facts-title">
-    <header class="media-section-head">
-      <h2 id="media-facts-title">Blanc, at a glance.</h2>
-      <p>Version and date follow the current public release.</p>
-    </header>
-    <!-- Six tiles, two rows: the release and what it costs, then what Blanc
-         does by default. Values lead; notes qualify them. -->
-    <dl class="media-fact-grid">
-      <div><dt>version</dt><dd>Blanc {RELEASE_VERSION} <span class="media-fact-note">Released <time datetime={RELEASED_MACHINE}>{RELEASED_HUMAN}</time></span></dd></div>
-      <div><dt>platforms</dt><dd>macOS · Windows · Linux <span class="media-fact-note">Chromium through Electron</span></dd></div>
-      <div><dt>price</dt><dd>Free <span class="media-fact-note">Optional Blanc Patron: US$30/year or $4/month, plus tax; supports development and unlocks nothing</span></dd></div>
-      <div><dt>blocking</dt><dd>Built in <span class="media-fact-note">At the network layer; no extension required</span></dd></div>
-      <div><dt>account</dt><dd>Not required</dd></div>
-      <div><dt>built-in AI agent</dt><dd>None</dd></div>
-    </dl>
-  </section>
+    <section id="describe" class="media-copy-band" aria-labelledby="media-describe-title">
+      <div class="media-wrap media-row">
+        <h2 id="media-describe-title">About<br /> Blanc 2<span>.</span></h2>
+        <div class="media-describe-card">
+          <div class="media-describe-bar">
+            <fieldset class="media-tabs">
+              <legend class="sr-only">Description length</legend>
+              {descriptions.map(({id, label}, i) => (
+                <label><input type="radio" name="media-description" value={id} checked={i === 0} /><span>{label}</span></label>
+              ))}
+            </fieldset>
+            {descriptions.map(({id, label, text}) => (
+              <button hidden class="media-copy" type="button" aria-label={'Copy ' + id + ' description'} data-copy={text} data-description={id} data-copied-label={label + ' description copied'}>Copy</button>
+            ))}
+          </div>
+          {descriptions.map(({id, text}) => (
+            <div class="media-description" data-description={id}>
+              <p>{text}</p>
+              <small>{text.split(/\s+/).length} words</small>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
 
-  <div class="media-section media-memory" id="memory">
-    <MemoryChart headingId="media-memory-title" />
-  </div>
+    <section id="facts" class="media-wrap media-row" aria-labelledby="media-facts-title">
+      <h2 id="media-facts-title">Key facts<span>.</span></h2>
+      <div>
+        <p>Blanc 2 is in public beta on Mac, Windows and Linux. Follow each version link for release notes.</p>
+        <table class="media-releases">
+          <caption class="sr-only">Latest published desktop betas and release notes</caption>
+          <thead><tr><th>Platform</th><th>Version</th><th>Published</th></tr></thead>
+          <tbody>{betas.map(([platform, release]) => (
+            <tr>
+              <th scope="row">{platform}</th>
+              <td><a href={release.releaseUrl}>{release.version} <span aria-hidden="true">↗</span></a></td>
+              <td><time datetime={release.published}>{date.format(new Date(release.published))}</time></td>
+            </tr>
+          ))}</tbody>
+        </table>
+        <p>Blanc is free, including saved Blanc Spaces. <a href="/patron">Blanc Patron</a> costs US$30 a year or US$4 a month, plus applicable tax. It supports development and unlocks nothing.</p>
+        <div class="media-actions"><a href="/download#betas">Try the beta ↗</a><a href="/trust#release-verification-title">Verify a download ↗</a></div>
+      </div>
+    </section>
 
-  <section class="media-section media-news" id="in-the-news" aria-labelledby="media-news-title">
-    <header class="media-section-head">
-      <h2 id="media-news-title">In the news</h2>
-    </header>
-    <ul class="media-news-list">
-      <li>
-        <article aria-labelledby="justgeek-title">
-          <p class="media-news-meta">JustGeek <span aria-hidden="true">·</span> <time datetime="2026-10-07">October 7, 2026</time> <span aria-hidden="true">·</span> Article in French</p>
-          <h3 id="justgeek-title"><a href="https://www.justgeek.fr/blanc-navigateur-open-source-159317/" hreflang="fr">Blanc: an open-source browser unlike any other</a></h3>
-          <p>A hands-on tour on Windows 11 of the Island, Glance, Quiet Tabs, private tabs, and the built-in blocker. Headline translated from French.</p>
+    <section id="in-the-news" class="media-wrap media-row" aria-labelledby="media-news-title">
+      <h2 id="media-news-title">In the news<span>.</span></h2>
+      <div class="media-news-list">
+        <article>
+          <small>JustGeek · <time datetime="2026-10-07">October 7, 2026</time> · In French</small>
+          <h3 id="justgeek-title"><a href="https://www.justgeek.fr/blanc-navigateur-open-source-159317/" hreflang="fr">Blanc, an open-source browser unlike any other ↗</a></h3>
         </article>
-      </li>
-      <li>
-        <article aria-labelledby="omg-ubuntu-title">
-          <p class="media-news-meta">OMG! Ubuntu <span aria-hidden="true">·</span> <time datetime="2026-09-30">September 30, 2026</time></p>
-          <h3 id="omg-ubuntu-title"><a href="https://www.omgubuntu.co.uk/2026/09/blanc-web-browser-new">New FOSS web browser Blanc opts for a different kind of UI</a></h3>
-          <p>A look at Blanc’s floating Island interface and how it approaches everyday browsing.</p>
+        <article>
+          <small>OMG! Ubuntu · <time datetime="2026-09-30">September 30, 2026</time></small>
+          <h3 id="omg-ubuntu-title"><a href="https://www.omgubuntu.co.uk/2026/09/blanc-web-browser-new">New FOSS web browser Blanc opts for a different kind of UI ↗</a></h3>
         </article>
-      </li>
-    </ul>
-  </section>
+      </div>
+    </section>
 
-  <section class="media-contact" id="contact" aria-labelledby="media-contact-title">
-    <h2 id="media-contact-title">Write to the team behind Blanc.</h2>
-    <p>Request an interview, fact-check a claim, or ask for a custom product capture. One inbox, read by the people who make Blanc.</p>
-    <p class="media-contact-address">
-      <!--email_off--><a href={MEDIA_REQUEST_URL}>{MEDIA_EMAIL}</a><!--/email_off-->
-      <button class="media-copy media-copy--on-dark" type="button" data-copy={MEDIA_EMAIL} data-copied-label="Email address copied">Copy</button>
-    </p>
-    <p class="media-contact-org">Bananify · Publisher of Blanc Browser</p>
-    <ul class="media-contact-links">
-      <li><a href={RELEASE_URL}>Release notes</a></li>
-      <li><a href={CHECKSUM_URL}>SHA-256 manifest</a></li>
-    </ul>
-  </section>
+    <details class="media-archive media-wrap" id="blanc-1">
+      <summary>Blanc 1 archive <span aria-hidden="true"></span></summary>
+      <div>
+        <p>Blanc {RELEASE_VERSION} · Released <time datetime={CURRENT_RELEASE.machineDate}>{CURRENT_RELEASE.humanDate}</time> · <a href={RELEASE_URL}>Release notes ↗</a></p>
+        <p>Native captures of public Blanc 1.35.0 with a sample profile. These images show The Met’s public-domain collection.</p>
+        <div class="archive-shots">
+          <a href="/press/blanc-island-resting-v1.35.0.png" download><img src="/press/blanc-island-resting-v1.35.0-1280.webp" width="1280" height="800" loading="lazy" alt="" />Island at rest · PNG ↓</a>
+          <a href="/press/blanc-island-expanded-v1.35.0.png" download><img src="/press/blanc-island-expanded-v1.35.0-1280.webp" width="1280" height="800" loading="lazy" alt="" />Expanded Island · PNG ↓</a>
+        </div>
+        <dl class="archive-logos">
+          <div><dt>Blanc logo on light</dt><dd><a href="/press/blanc-lockup-ink.svg" download>SVG</a><a href="/press/blanc-lockup-ink.png" download>PNG</a></dd></div>
+          <div><dt>Blanc logo on dark</dt><dd><a href="/press/blanc-lockup-white.svg" download>SVG</a><a href="/press/blanc-lockup-white.png" download>PNG</a></dd></div>
+          <div><dt>Sunrise in gold</dt><dd><a href="/press/blanc-sunrise-mark.svg" download>Transparent SVG</a><a href="/press/blanc-sunrise-mark-4096.png" download>PNG</a></dd></div>
+          <div><dt>Sunrise in black</dt><dd><a href="/press/blanc-sunrise-mark-black-4096.png" download>PNG</a></dd></div>
+        </dl>
+        <div class="media-kit-links">
+          <a href={CHECKSUM_URL}>Verify with SHA-256</a>
+          <a href="https://github.com/bnfy/blanc/blob/main/docs/press/fact-sheet.md">Read the press fact sheet</a>
+          <a href="https://github.com/bnfy/blanc/blob/main/docs/press/press-release.md">Read the 1.0 announcement</a>
+        </div>
+        <div id="memory">
+          <MemoryChart headingId="media-memory-title" heading="Blanc 1 memory benchmark" intro="This comparison used Blanc 1 on a Mac in October 2026. It predates the Blanc 2 beta." />
+        </div>
+      </div>
+    </details>
 
-  <p class="sr-only" role="status" aria-live="polite" data-media-status></p>
-</main>
-<script src="../scripts/media.js"></script>
+    <section id="contact" class="media-contact" aria-labelledby="media-contact-title">
+      <h2 id="media-contact-title">Press contact.</h2>
+      <p>Get in touch for interviews, fact checks or custom screenshots.</p>
+      <div class="media-actions">
+        <!--email_off--><a class="media-button" href={MEDIA_REQUEST_URL}>{MEDIA_EMAIL} ↗</a><!--/email_off-->
+        <button hidden class="media-copy" type="button" aria-label="Copy press email" data-copy={MEDIA_EMAIL} data-copied-label="Email address copied">Copy</button>
+      </div>
+      <small>Bananify · Publisher of Blanc Browser</small>
+    </section>
+    <p class="sr-only" role="status" aria-live="polite" data-media-status></p>
+  </main>
+  <script src="../scripts/media.js"></script>
 </BaseLayout>
