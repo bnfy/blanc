@@ -34,7 +34,7 @@ test('Features tour copy is backed by the desktop beta and separates the older d
   const copy = Array.from(source.matchAll(/copy: '(.+)',/g), match => match[1]);
   assert.equal(copy.length, 3);
   assert.deepEqual(copy, tour.claims.filter(c => c.subject === 'Blanc 2 desktop beta').map(c => c.exactWording));
-  assert.ok(source.includes('For Blanc 2, see The Island, Keyboard shortcuts & commands, Mouse gestures, Glance, Tab groups, Vertical tabs, Quiet Tabs, Reopen closed tabs, Start Page, Spaces, Profiles, and Sync. The other guides cover Blanc 1.'));
+  assert.ok(source.includes('These guides cover Blanc 2. The private tabs and browser security guides cover Blanc 1.'));
   for (const claim of tour.claims) {
     assert.ok((source + page).includes(claim.exactWording));
     assert.ok(claim.evidence.length && claim.qualification);

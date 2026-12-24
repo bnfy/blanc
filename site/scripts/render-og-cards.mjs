@@ -81,10 +81,7 @@ const CARDS = [
   },
   {
     out: 'feature-ad-blocking.png',
-    page: '/features/ad-blocking.html',
-    figure: '.island-figure--site-controls',
-    kicker: 'ad blocking',
-    headline: 'Ad blocking built in. uBlock Origin if you prefer it.',
+    layout: 'guide', slug: 'ad-blocking', art: '.blocker-art', size: 104, top: 116, width: 593, artTop: 105,
   },
   {
     out: 'feature-command-palette.png',

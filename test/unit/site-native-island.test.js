@@ -475,7 +475,10 @@ test('every resting-Island figure on the site is the native window, not a hand-d
   assert.match(read('site/src/components/IslandGuideDemo.astro'), /src="\/blanc-2\/Rest\.svg"/);
   assert.match(read('site/src/pages/features/vertical-tabs.astro'), /<VerticalTabsDemo/);
   assert.match(read('site/src/components/VerticalTabsDemo.astro'), /role="separator" aria-orientation="vertical"/);
-  const pages = ['ad-blocking', 'private-tabs', 'security'];
+  const blocker = read('site/src/pages/features/ad-blocking.astro');
+  assert.match(blocker, /role="switch" aria-label="Ad &amp; tracker protection for this site"/);
+  assert.match(blocker, /src="\/blocker-shield-bronze\.webp"/);
+  const pages = ['private-tabs', 'security'];
   for (const page of pages) {
     const markup = read(`site/src/pages/features/${page}.astro`);
     assert.match(markup, /<NativeWindowFigure\b/, page);
