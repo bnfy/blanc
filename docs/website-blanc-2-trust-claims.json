@@ -1,0 +1,231 @@
+{
+  "reviewed": "2026-12-23",
+  "scope": "Privacy & Security for the three published Blanc 2 desktop betas. Only the prior Trust page wording listed below is retired.",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.31",
+      "sourceSha": "1768d68f1c5842fdbca098450a7546fefdbe6cbb",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.31-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.970",
+      "sourceSha": "5668c6516a7d281921be475a59c28251e29b134c",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.970-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.976",
+      "sourceSha": "02ddec76a364ff1825d15632b8969dc188ef1d96",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.976-claims.json"
+    }
+  },
+  "evidenceGroups": {
+    "page": {
+      "evidence": [
+        "docs/marketing-claims.md"
+      ],
+      "qualification": "Section titles, navigation and the illustrative query describe the guide. The example uses local radio controls, with no submission or browser preference changes.",
+      "references": [
+        "site/src/pages/trust.astro",
+        "site/src/components/Blanc2Footer.astro"
+      ]
+    },
+    "blocker": {
+      "evidence": [
+        "chromium/patches/0002-canonical-layout.patch",
+        "chromium/blanc/services/blocker/blocking_policy.inc",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/strings.js"
+      ],
+      "qualification": "Default blocking and the Island site switch. Exceptions use the original profile. Known requests only, with no completeness or performance guarantee."
+    },
+    "private": {
+      "evidence": [
+        "chromium/blanc/private/private_tabs.h"
+      ],
+      "qualification": "Private tabs share an in-memory context in a profile until quit. The history and restore exclusions do not hide network activity or delete saved files."
+    },
+    "extensions": {
+      "evidence": [
+        "chromium/blanc/island/extensions.js"
+      ],
+      "qualification": "Installed extension details expose site access when Chromium permits changes. Access depends on granted permissions.",
+      "references": [
+        "site/src/data/support-questions.json"
+      ]
+    },
+    "search": {
+      "evidence": [
+        "chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium/blanc/browser/ui/browser_api/suggestion_policy.cc",
+        "chromium/blanc/island/pages/onboarding.js",
+        "chromium/patches/0021-blanc-settings-controls.patch",
+        "chromium/tests/outbound/leak-probe.mjs"
+      ],
+      "qualification": "Suggestions start enabled. The provider, private context, filters and cache can prevent a request. The example assumes a supported provider and an ordinary submitted search, distinct from typing."
+    },
+    "launch": {
+      "evidence": [
+        "chromium/blanc/browser/ui/first_run.inc",
+        "chromium/blanc/browser/ui/telemetry.inc",
+        "chromium/patches/0028-blanc-first-run.patch",
+        "chromium/patches/0030-blanc-tour-telemetry.patch"
+      ],
+      "qualification": "Mac 31 uses TelemetryVersion for the beta launch and disables feature-use and first-day events. Windows 970 and Linux 976 still require a nonempty BlancReleaseVersion, which those betas lack. This distinction is specific to the published tags. The collector separates beta counts and excludes them from the Google Analytics mirror.",
+      "references": [
+        "cloudflare/ping-worker/src/index.js",
+        "site/src/data/beta-releases.json"
+      ]
+    },
+    "network": {
+      "evidence": [
+        "chromium/blanc/island/pages/bangs-catalog.js",
+        "chromium/blanc/browser/ui/browser_api/bang_icon_policy.cc",
+        "chromium/blanc/browser/ui/browser_api/bang_icons.cc",
+        "chromium/blanc/browser/ui/browser_api/search.cc",
+        "chromium/blanc/browser/ui/trust_receipt.inc"
+      ],
+      "qualification": "A site visit, an explicit shortcut search, an icon lookup and DNS are different connections. The receipt exposes the configured DNS setting, not a guarantee about routing."
+    },
+    "profiles": {
+      "evidence": [
+        "chromium/tests/native-passkeys.mjs",
+        "chromium/release/owner/remote/beta-passkey-check.command"
+      ],
+      "qualification": "Separate beta profile. The passkey creation example applies to Mac Touch ID and does not promise migration of Blanc 1 credentials.",
+      "references": [
+        "site/src/data/support-questions.json",
+        "site/src/data/beta-releases.json"
+      ]
+    },
+    "sync": {
+      "evidence": [
+        "chromium/blanc/browser/sync/desktop_sync_service.cc",
+        "chromium/blanc/services/sync_runner/generated/sync-bundle.js",
+        "chromium/tests/native-trust-receipt.mjs"
+      ],
+      "qualification": "Sync and tab sharing are separate choices. Scope is encrypted eligible data. Pairing with a phone remains under test.",
+      "references": [
+        "site/src/data/support-questions.json"
+      ]
+    },
+    "receipt": {
+      "evidence": [
+        "chromium/blanc/browser/ui/chromium_settings_handler.inc",
+        "chromium/blanc/browser/ui/trust_receipt.inc",
+        "chromium/patches/0090-blanc-trust-receipt.patch",
+        "chromium/tests/native-trust-receipt.mjs"
+      ],
+      "qualification": "Local About receipt, platform-specific publisher checks, release information and privacy choices. The bounded crash ledger and exported report are distinct from local Chromium crash dumps. The Clear action removes dumps outside of the test harness."
+    },
+    "player": {
+      "evidence": [
+        "docs/marketing-claims.md"
+      ],
+      "qualification": "The published Player record and beta support answer describe a separate app for Apple silicon Macs and Windows x64. No claim of built-in protected playback.",
+      "references": [
+        "docs/website-blanc-player-1.0.1-claims.json",
+        "site/src/data/support-questions.json"
+      ]
+    },
+    "audit": {
+      "evidence": [
+        "docs/security-assessment.md",
+        "SECURITY.md"
+      ],
+      "qualification": "The maintainer review of the earlier desktop browser documents Sync v1 findings R3 and R5. It is not a third-party audit of the beta. Security reports go to the private address in SECURITY.md.",
+      "references": [
+        "docs/security-assessment.md",
+        "SECURITY.md",
+        "site/src/data/support-questions.json"
+      ]
+    },
+    "releases": {
+      "evidence": [
+        "chromium/lanes/desktop.json",
+        "chromium/blanc/browser/mac/beta_updater.mm",
+        "chromium/patches/0101-blanc-windows-updater-integration.patch",
+        "chromium/patches/0115-blanc-linux-installer.patch"
+      ],
+      "qualification": "Each release record above identifies an exact build. Filenames, checksums and links come from Download data. Updates are platform specific. A checksum comparison alone is not a publisher check.",
+      "references": [
+        "site/src/data/blanc-beta.json",
+        "site/src/data/blanc-beta-windows.json",
+        "site/src/data/blanc-beta-linux.json",
+        "site/src/data/support-questions.json"
+      ]
+    }
+  },
+  "retiredFrom": "site/src/pages/trust.astro",
+  "retiredWording": [
+    "How Blanc works",
+    "Trust comes with the details.",
+    "The choices, the connections, and the evidence behind Blanc.",
+    "Known ads and trackers are blocked at the network layer. Coverage is not universal; you can allow an individual site.",
+    "Your choices, visible.",
+    "Fresh setup preselects search suggestions and usage measurement. You can turn either off before saving, or later in Settings.",
+    "Evidence you can inspect.",
+    "Source and authenticated release records are public. An independent external security audit has not been completed. Read the audit status and known Sync issues.",
+    "Something we should know?",
+    "For a security concern, use the reporting instructions in the repository."
+  ],
+  "claims": [
+    {"id": "trust-2-01", "source": "site/src/pages/trust.astro", "subject": "page", "exactWording": "Privacy & security.", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "trust-2-02", "source": "site/src/pages/trust.astro", "subject": "page", "exactWording": "See what Blanc 2 blocks, when it shares data and how to verify your desktop beta.", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "trust-2-03", "source": "site/src/pages/trust.astro", "subject": "page", "exactWording": "Your controls.", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "trust-2-04", "source": "site/src/pages/trust.astro", "subject": "blocker", "exactWording": "Blanc Blocker", "evidenceGroups": ["blocker"], "verdict": "verified"},
+    {"id": "trust-2-05", "source": "site/src/pages/trust.astro", "subject": "blocker", "exactWording": "Blanc Blocker is on by default. It blocks known ad and tracker requests, though some can get through. If a page breaks, open the shield in the Island and turn off blocking for that site.", "evidenceGroups": ["blocker"], "verdict": "qualified"},
+    {"id": "trust-2-06", "source": "site/src/pages/trust.astro", "subject": "blocker", "exactWording": "Site exceptions also apply to private tabs in that profile.", "evidenceGroups": ["blocker"], "verdict": "verified"},
+    {"id": "trust-2-07", "source": "site/src/pages/trust.astro", "subject": "private", "exactWording": "Private tabs", "evidenceGroups": ["private"], "verdict": "verified"},
+    {"id": "trust-2-08", "source": "site/src/pages/trust.astro", "subject": "private", "exactWording": "Private tabs in the same profile share a temporary session until you quit Blanc. They stay out of history, Recently closed, session restore and Sync.", "evidenceGroups": ["private"], "verdict": "verified"},
+    {"id": "trust-2-09", "source": "site/src/pages/trust.astro", "subject": "private", "exactWording": "Sites and your network can still see activity. Files you download stay on your device.", "evidenceGroups": ["private"], "verdict": "qualified"},
+    {"id": "trust-2-10", "source": "site/src/pages/trust.astro", "subject": "extensions", "exactWording": "Extensions", "evidenceGroups": ["extensions"], "verdict": "verified"},
+    {"id": "trust-2-11", "source": "site/src/pages/trust.astro", "subject": "extensions", "exactWording": "Use the puzzle piece in the Island to install extensions from the Chrome Web Store. Check the permissions first. An extension with site access may read or change pages.", "evidenceGroups": ["extensions"], "verdict": "qualified"},
+    {"id": "trust-2-12", "source": "site/src/pages/trust.astro", "subject": "extensions", "exactWording": "Under Installed, select an extension to review its site access. Some extensions have fixed permissions.", "evidenceGroups": ["extensions"], "verdict": "qualified"},
+    {"id": "trust-2-13", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "While you type.", "evidenceGroups": ["search"], "verdict": "verified"},
+    {"id": "trust-2-14", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "Search suggestions are on by default. Blanc can send what you’ve typed so far to a supported search provider. It skips suggestion requests in private tabs and for text it recognizes as sensitive.", "evidenceGroups": ["search"], "verdict": "qualified"},
+    {"id": "trust-2-15", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "Change Search suggestions during setup or in Settings → Search engine.", "evidenceGroups": ["search"], "verdict": "verified"},
+    {"id": "trust-2-16", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "Example search", "evidenceGroups": ["search", "page"], "verdict": "verified"},
+    {"id": "trust-2-17", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "Suggestions on", "evidenceGroups": ["search", "page"], "verdict": "verified"},
+    {"id": "trust-2-18", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "Off", "evidenceGroups": ["search", "page"], "verdict": "verified"},
+    {"id": "trust-2-19", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "Private tab", "evidenceGroups": ["search", "page"], "verdict": "verified"},
+    {"id": "trust-2-20", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "While typing", "evidenceGroups": ["search", "page"], "verdict": "verified"},
+    {"id": "trust-2-21", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "“bike” may be sent", "evidenceGroups": ["search", "page"], "verdict": "qualified"},
+    {"id": "trust-2-22", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "No suggestion request", "evidenceGroups": ["search", "page"], "verdict": "verified"},
+    {"id": "trust-2-23", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "After Enter", "evidenceGroups": ["search", "page"], "verdict": "verified"},
+    {"id": "trust-2-24", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "“bike routes” is sent", "evidenceGroups": ["search", "page"], "verdict": "qualified"},
+    {"id": "trust-2-25", "source": "site/src/pages/trust.astro", "subject": "search", "exactWording": "This example shows what your search provider receives. It doesn’t send a search or change your settings.", "evidenceGroups": ["search", "page"], "verdict": "verified"},
+    {"id": "trust-2-26", "source": "site/src/pages/trust.astro", "subject": "page", "exactWording": "What else connects?", "evidenceGroups": ["page", "network"], "verdict": "verified"},
+    {"id": "trust-2-27", "source": "site/src/pages/trust.astro", "subject": "page", "exactWording": "Some connections come from the pages you open. Others depend on your settings or the version you installed.", "evidenceGroups": ["page", "network"], "verdict": "verified"},
+    {"id": "trust-2-28", "source": "site/src/pages/trust.astro", "subject": "launch", "exactWording": "Help improve Blanc", "evidenceGroups": ["launch"], "verdict": "verified"},
+    {"id": "trust-2-29", "source": "site/src/pages/trust.astro", "subject": "launch", "exactWording": "“Help improve Blanc” is on by default in setup. You can turn it off before saving or later in Settings → Privacy and security.", "evidenceGroups": ["launch"], "verdict": "verified"},
+    {"id": "trust-2-30", "source": "site/src/pages/trust.astro", "subject": "launch", "exactWording": "After setup, Mac beta 31 can send one launch event per session to Blanc’s Cloudflare service if you leave this on. Windows build 970 and Linux build 976 don’t send that event. All three builds leave out feature usage counts.", "evidenceGroups": ["launch"], "verdict": "qualified"},
+    {"id": "trust-2-31", "source": "site/src/pages/trust.astro", "subject": "launch", "exactWording": "The event includes random installation and session IDs, the beta channel, version, platform, processor architecture and major OS version. It excludes URLs, searches and page content. Blanc counts beta launches separately and doesn’t forward them to Google Analytics.", "evidenceGroups": ["launch"], "verdict": "verified"},
+    {"id": "trust-2-32", "source": "site/src/pages/trust.astro", "subject": "page", "exactWording": "For this website, use Privacy choices in the footer.", "evidenceGroups": ["page"], "verdict": "verified"},
+    {"id": "trust-2-33", "source": "site/src/pages/trust.astro", "subject": "network", "exactWording": "Websites and shortcuts", "evidenceGroups": ["network"], "verdict": "verified"},
+    {"id": "trust-2-34", "source": "site/src/pages/trust.astro", "subject": "network", "exactWording": "Sites receive requests for the pages you visit and can load resources from other services. Your DNS resolver handles address lookups. Check the Secure DNS setting in your local trust receipt.", "evidenceGroups": ["network"], "verdict": "verified"},
+    {"id": "trust-2-35", "source": "site/src/pages/trust.astro", "subject": "network", "exactWording": "The !w shortcut sends your search to Wikipedia. Some other shortcuts use Google or DuckDuckGo to search a site. Blanc can request an icon from blanc.day using the site’s domain name.", "evidenceGroups": ["network"], "verdict": "verified"},
+    {"id": "trust-2-36", "source": "site/src/pages/trust.astro", "subject": "profiles", "exactWording": "Profiles and passkeys", "evidenceGroups": ["profiles"], "verdict": "verified"},
+    {"id": "trust-2-37", "source": "site/src/pages/trust.astro", "subject": "profiles", "exactWording": "Blanc 2 keeps its profile separate from Blanc 1. If you use a Blanc 1 passkey, keep another way to sign in. On a Mac with Touch ID, you can create a new passkey in the beta.", "evidenceGroups": ["profiles"], "verdict": "qualified"},
+    {"id": "trust-2-38", "source": "site/src/pages/trust.astro", "subject": "sync", "exactWording": "Sync and open tabs", "evidenceGroups": ["sync"], "verdict": "verified"},
+    {"id": "trust-2-39", "source": "site/src/pages/trust.astro", "subject": "sync", "exactWording": "Sync is off by default. If you set it up, Blanc encrypts Favorites and eligible settings on your device before sending them to the Sync service. Sharing open tabs is a separate choice.", "evidenceGroups": ["sync"], "verdict": "verified"},
+    {"id": "trust-2-40", "source": "site/src/pages/trust.astro", "subject": "sync", "exactWording": "We’re still testing Sync in Blanc 2. If you rely on iPhone or iPad pairing, use Blanc 1 for now. Read the known limitations.", "evidenceGroups": ["sync"], "verdict": "qualified"},
+    {"id": "trust-2-41", "source": "site/src/pages/trust.astro", "subject": "receipt", "exactWording": "Crash reports and diagnostics", "evidenceGroups": ["receipt"], "verdict": "verified"},
+    {"id": "trust-2-42", "source": "site/src/pages/trust.astro", "subject": "receipt", "exactWording": "Blanc keeps up to 50 crash events locally. Each records the time, process type and reason. Separate Chromium crash files may contain page addresses. Blanc doesn’t upload them automatically.", "evidenceGroups": ["receipt"], "verdict": "qualified"},
+    {"id": "trust-2-43", "source": "site/src/pages/trust.astro", "subject": "receipt", "exactWording": "In Settings → About, you can export a diagnostics report with build details and crash events. It leaves out the crash files. Clearing crash history also deletes the local crash files.", "evidenceGroups": ["receipt"], "verdict": "verified"},
+    {"id": "trust-2-44", "source": "site/src/pages/trust.astro", "subject": "player", "exactWording": "Protected video and music", "evidenceGroups": ["player"], "verdict": "verified"},
+    {"id": "trust-2-45", "source": "site/src/pages/trust.astro", "subject": "player", "exactWording": "Protected playback runs in a separate app on Apple silicon Macs and Windows x64. You sign in to the streaming service there. Check streaming support.", "evidenceGroups": ["player"], "verdict": "qualified"},
+    {"id": "trust-2-46", "source": "site/src/pages/trust.astro", "subject": "audit", "exactWording": "Audit status.", "evidenceGroups": ["audit"], "verdict": "verified"},
+    {"id": "trust-2-47", "source": "site/src/pages/trust.astro", "subject": "audit", "exactWording": "Blanc has not completed an independent external security audit. The public maintainer assessment covers the earlier desktop browser. Its findings are useful context for Sync.", "evidenceGroups": ["audit"], "verdict": "qualified"},
+    {"id": "trust-2-48", "source": "site/src/pages/trust.astro", "subject": "audit", "exactWording": "The assessment found that anyone with a Sync v1 account locator can retrieve, replace or delete the encrypted copy. Changes made at the same time can overwrite one another.", "evidenceGroups": ["audit"], "verdict": "qualified"},
+    {"id": "trust-2-49", "source": "site/src/pages/trust.astro", "subject": "audit", "exactWording": "Found a security issue? Follow our reporting instructions and send details privately.", "evidenceGroups": ["audit"], "verdict": "verified"},
+    {"id": "trust-2-50", "source": "site/src/components/TrustReleases.astro", "subject": "receipt", "exactWording": "Check your build.", "evidenceGroups": ["receipt", "releases"], "verdict": "verified"},
+    {"id": "trust-2-51", "source": "site/src/components/TrustReleases.astro", "subject": "receipt", "exactWording": "Blanc 2 runs directly on Chromium. Open Settings → About for a local trust receipt. It lists your build, Chromium version, publisher information, a checksum for the blocking rules and your privacy choices.", "evidenceGroups": ["receipt", "releases"], "verdict": "verified"},
+    {"id": "trust-2-52", "source": "site/src/components/TrustReleases.astro", "subject": "receipt", "exactWording": "Choose your platform to see how updates arrive. To check a download, compare your file’s SHA-256 checksum with the one listed for the exact filename below.", "evidenceGroups": ["receipt", "releases"], "verdict": "verified"},
+    {"id": "trust-2-53", "source": "site/src/components/TrustReleases.astro", "subject": "receipt", "exactWording": "Use Check for Updates in the app menu. Signed beta updates come from blanc.day.", "evidenceGroups": ["receipt", "releases"], "verdict": "verified"},
+    {"id": "trust-2-54", "source": "site/src/components/TrustReleases.astro", "subject": "receipt", "exactWording": "Look for Anthony Loria (XYGUCY4498) as the Developer ID on Mac.", "evidenceGroups": ["receipt", "releases"], "verdict": "verified"},
+    {"id": "trust-2-55", "source": "site/src/components/TrustReleases.astro", "subject": "receipt", "exactWording": "Blanc checks each update’s signature before installing it. Check your update status in Settings → About Blanc Beta.", "evidenceGroups": ["receipt", "releases"], "verdict": "verified"},
+    {"id": "trust-2-56", "source": "site/src/components/TrustReleases.astro", "subject": "receipt", "exactWording": "Check the installer’s digital signature for Bananify Creative.", "evidenceGroups": ["receipt", "releases"], "verdict": "verified"},
+    {"id": "trust-2-57", "source": "site/src/components/TrustReleases.astro", "subject": "receipt", "exactWording": "Installing a package adds Blanc’s signed repository. Updates arrive through apt or dnf.", "evidenceGroups": ["receipt", "releases"], "verdict": "verified"},
+    {"id": "trust-2-58", "source": "site/src/components/TrustReleases.astro", "subject": "receipt", "exactWording": "Use the signed release manifest for the package you downloaded.", "evidenceGroups": ["receipt", "releases"], "verdict": "verified"}
+  ]
+}

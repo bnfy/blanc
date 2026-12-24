@@ -5,7 +5,7 @@ const components = import.meta.glob("./guides/*.astro", { eager: true });
 // icons: optional { topicId: TrustIcon name } drawn before each label.
 // ids: optional list of this page's topic ids, rendered in that order
 // (the Support page groups its guides by topic).
-const { page, icons = {}, ids, product } = Astro.props;
+const { page, icons = {}, ids, product, linksOnly = false } = Astro.props;
 const pageTopics = topics.filter((topic) => topic.page === page);
 const shown = ids
   ? ids.map((id) => pageTopics.find((topic) => topic.id === id)).filter(Boolean)
@@ -15,6 +15,7 @@ const shown = ids
 {
   shown
     .map((topic) => {
+      if (linksOnly) return <a href={`/features/${topic.id}`}>{topic.label}</a>;
       const Guide = components[`./guides/${topic.id}.astro`].default;
       return (
         <details class="answer-topic" id={topic.id} data-search-topic>

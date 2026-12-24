@@ -78,7 +78,7 @@ test('the header stays at the top, marks the current section and points Download
   try {
     for (const [path, current, cta] of [
       ['/blanc-1', [], null], ['/features/glance', ['Browser'], '/download'], ['/features/island', ['Browser'], '/download'],
-      ['/trust', ['Privacy & Security'], '/download'], ['/patron', [], '/download'],
+      ['/patron', [], '/download'],
     ]) {
       await page.goto(`${baseURL}${path}`);
       const bar = await header(page);
@@ -173,7 +173,7 @@ const browserPanel = page => page.evaluate(() => {
 
 test('the Browser menu opens on click with Download and Features, and closes with Escape or a click outside', async () => {
   for (const width of [921, 1024, 1440]) {
-    const { page, context } = await openPage('/trust', width);
+    const { page, context } = await openPage('/patron', width);
     try {
       const trigger = page.locator('[data-browser-trigger]');
       assert.equal(await trigger.getAttribute('role'), 'button');
@@ -185,7 +185,7 @@ test('the Browser menu opens on click with Download and Features, and closes wit
       assert.equal(open.open, true, `${width}px: click opens it`);
       assert.equal(open.expanded, 'true');
       assert.equal(open.inBounds, true, `${width}px: panel inside the viewport`);
-      assert.equal(new URL(page.url()).pathname, '/trust', 'the trigger does not navigate');
+      assert.equal(new URL(page.url()).pathname, '/patron', 'the trigger does not navigate');
       assert.deepEqual(open.links.map(([label]) => label), ['macOS', 'Windows', 'Linux', 'iPhone and iPad', 'The Island', 'Blanc Spaces', 'Tab groups', 'Ad and tracker blocking', 'Private tabs', 'Glance', 'Start Page', 'All features', 'Blanc vs. Chrome', 'Compare browsers', 'Switching from Arc']);
       // All features is the panel's one primary button, and the download links are bold.
       const styled = await page.evaluate(() => ({
@@ -207,7 +207,7 @@ test('the Browser menu opens on click with Download and Features, and closes wit
 });
 
 test('every Browser menu link reaches a page', async () => {
-  const { page, context } = await openPage('/trust');
+  const { page, context } = await openPage('/patron');
   try {
     for (const [label, href] of (await browserPanel(page)).links) {
       const response = await page.request.get(`${baseURL}${href.replace(/#.*/, '') || '/'}`);
@@ -217,7 +217,7 @@ test('every Browser menu link reaches a page', async () => {
 });
 
 test('in the phone menu, Browser opens its links in place without closing Menu', async () => {
-  const { page, context } = await openPage('/trust', 390);
+  const { page, context } = await openPage('/patron', 390);
   try {
     await page.locator('.site-menu-toggle').click();
     await page.locator('[data-browser-trigger]').click();
@@ -232,7 +232,7 @@ test('in the phone menu, Browser opens its links in place without closing Menu',
 });
 
 test('without scripting, Browser is a link to the Features page', async () => {
-  const { page, context } = await openPage('/trust', 1440, { javaScriptEnabled: false });
+  const { page, context } = await openPage('/patron', 1440, { javaScriptEnabled: false });
   try {
     assert.equal(await page.locator('[data-browser-trigger]').getAttribute('href'), '/features');
     assert.equal((await browserPanel(page)).open, false);

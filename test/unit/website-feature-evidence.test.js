@@ -23,6 +23,7 @@ const cinemaLedger = JSON.parse(read('docs/website-cinematic-homepage-claims-v1.
 const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
+const trust2Ledger = JSON.parse(read('docs/website-blanc-2-trust-claims.json'));
 const arcWelcomeLedger = JSON.parse(read('docs/website-arc-welcome-claims.json'));
 const compareLedger = JSON.parse(read('docs/website-compare-claims-2.0.0-beta.31.json'));
 const iphoneLedger = JSON.parse(read('docs/website-iphone-1.0-claims.json'));
@@ -52,7 +53,9 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const text of arc2Ledger.retiredWording) retiredInFile.add(arc2Ledger.retiredFrom + '\n' + text);
+for (const record of [arc2Ledger, trust2Ledger]) {
+  for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
+}
 const isLive = claim => !retiredWording.has(claim.exactWording) && !retiredInFile.has(`${claim.source}\n${claim.exactWording}`);
 const live = claims => claims.filter(isLive);
 
@@ -178,27 +181,49 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
   }
 });
 
-test('Blanc 2 Arc import instructions and illustration map to the three public desktop betas', () => {
-  assert.equal(arc2Ledger.retiredFrom, 'site/src/pages/arc-alternative.astro');
-  const page = normalize(read(arc2Ledger.retiredFrom));
-  for (const text of arc2Ledger.retiredWording) assert.ok(!page.includes(text), text);
-  assert.deepEqual(Object.keys(arc2Ledger.releases).sort(), ['linux', 'mac', 'windows']);
-  for (const release of Object.values(arc2Ledger.releases)) {
+for (const [name, record, pageSource] of [
+  ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
+  ['Privacy & Security disclosures', trust2Ledger, 'site/src/pages/trust.astro'],
+]) test(`Blanc 2 ${name} map to the three public desktop betas`, () => {
+  assert.equal(record.retiredFrom, pageSource);
+  const page = normalize(read(record.retiredFrom));
+  for (const text of record.retiredWording) assert.ok(!page.includes(text), text);
+  assert.deepEqual(Object.keys(record.releases).sort(), ['linux', 'mac', 'windows']);
+  for (const release of Object.values(record.releases)) {
     const tag = release.publicRelease;
     assert.equal(execFileSync('git', ['rev-parse', tag + '^{commit}'], { cwd: root, encoding: 'utf8' }).trim(), release.sourceSha);
     const published = JSON.parse(read(release.releaseEvidence));
     assert.equal(published.tag, tag);
     assert.equal(published.sourceCommit, release.sourceSha);
-    for (const group of Object.values(arc2Ledger.evidenceGroups)) {
+    for (const group of Object.values(record.evidenceGroups)) {
       assert.ok(group.qualification && group.evidence.length);
       assertEvidenceFiles(tag, group.evidence);
+      for (const file of group.references || []) assert.ok(read(file).length > 0, file);
     }
   }
-  for (const claim of arc2Ledger.claims) {
+  for (const claim of record.claims) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
-    assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => arc2Ledger.evidenceGroups[key]), claim.id);
+    assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => record.evidenceGroups[key]), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+  }
+});
+
+test('Privacy & Security copy stays covered by the beta review, including platform instructions', () => {
+  for (const file of [trust2Ledger.retiredFrom, 'site/src/components/TrustReleases.astro']) {
+    const source = read(file);
+    const reviewed = new Set(trust2Ledger.claims.filter(c => c.source === file).map(c => c.exactWording));
+    for (const [, , html] of source.matchAll(/<(h[123]|p|summary|legend|label|dt|dd)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+      // Template expressions (the release data and platform strings) are checked separately.
+      const text = normalize(html);
+      if (text && !text.includes('{')) assert.ok(reviewed.has(text), text);
+    }
+    for (const [, text] of source.matchAll(/(?:publisher|update): '(.+)',/g)) assert.ok(reviewed.has(text), text);
+  }
+  for (const [platform, release] of Object.entries(trust2Ledger.releases)) {
+    const suffix = platform === 'mac' ? '' : '-' + platform;
+    assert.equal(JSON.parse(read('site/src/data/blanc-beta' + suffix + '.json')).tag, release.publicRelease,
+      'Review the privacy disclosures for the new ' + platform + ' beta');
   }
 });
 

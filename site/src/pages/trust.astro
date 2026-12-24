@@ -1,98 +1,153 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import ReleaseEvidence from "../components/ReleaseEvidence.astro";
-import Foundations from "../components/guides/foundations.astro";
-import GuideTopics from "../components/GuideTopics.astro";
-import HorizonShield from "../components/HorizonShield.astro";
-import TrustIcon from "../components/TrustIcon.astro";
-import "../styles/reference.css";
-import "../styles/trust.css";
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import HorizonShield from '../components/HorizonShield.astro';
+import GuideTopics from '../components/GuideTopics.astro';
+import TrustIcon from '../components/TrustIcon.astro';
+import TrustReleases from '../components/TrustReleases.astro';
+import '../styles/trust.css';
 ---
-
 <BaseLayout
-  title="Blanc Privacy & Security — Controls and evidence"
-  description="Understand Blanc’s engine, privacy choices, connections and release verification. Read the evidence and the limits, including the status of an independent audit."
+  title="Privacy & Security in Blanc 2 | Desktop beta"
+  description="See what Blanc 2 blocks, when your search provider receives text, what private tabs leave out of history and how to check your desktop beta download."
   path="/trust"
   page="trust"
   current="privacy"
+  newsletterPrompt={false}
 >
+  <Blanc2Header slot="header" page="trust" />
+  <Blanc2Footer slot="footer" />
   <main id="main-content" class="trust-page">
-    <header class="trust-intro">
-      <div class="trust-intro-inner">
-        <div class="reference-heading">
-          <p class="section-kicker">Privacy &amp; security</p><h1>
-            Trust comes<br />with the details.
-          </h1><p>The choices, the connections, and the evidence behind Blanc.</p>
+    <header class="trust-intro trust-wrap">
+      <div>
+        <h1>Privacy<br /> <span>&amp;</span> security.</h1>
+        <p>See what Blanc 2 blocks, when it shares data and how to verify your desktop beta.</p>
+        <div class="trust-actions">
+          <a class="trust-button" href="#release-verification-title">Check your build <span aria-hidden="true">↓</span></a>
+          <a href="/privacy">Privacy policy</a>
         </div>
+      </div>
+      <div class="trust-art">
+        <svg class="trust-burst" viewBox="0 0 520 460" fill="currentColor" aria-hidden="true">
+          <path d="M153 100 116 8Q133 -2 143 14L189 85ZM87 152 13 93Q18 76 35 83L115 127ZM52 223 1 213Q-1 192 14 193L57 199ZM300 74 333 6Q342 -6 360 8L338 83ZM401 114 474 46Q490 49 492 68L425 139ZM462 181 509 157Q524 158 516 181L465 201Z" />
+          <path d="m82 281-68 42q-7 9 11 18l69-48ZM131 345l-59 80q-2 14 21 11l57-82ZM378 355l63 73q15 7 24-10l-66-80ZM442 290l62 34q16 1 12-18l-64-35Z"/>
+        </svg>
         <HorizonShield />
       </div>
     </header>
-    <div class="reference-page trust-body">
-      <div class="trust-overview">
-        <article>
-          <TrustIcon name="shield-check" /><h2>Built-in blocking.</h2><p>
-            Known ads and trackers are blocked at the network layer. Coverage is
-            not universal; you can allow an individual site.
-          </p>
-        </article><article>
-          <TrustIcon name="sliders" /><h2>Your choices, visible.</h2><p>
-            Fresh setup preselects search suggestions and usage measurement. You
-            can turn either off before saving, or later in Settings.
-          </p>
-        </article><article>
-          <TrustIcon name="file-check" /><h2>Evidence you can inspect.</h2><p>
-            Source and authenticated release records are public. An independent
-            external security audit has not been completed. <a
-              href="#security-audit-title"
-              >Read the audit status and known Sync issues.</a>
-          </p><a
-            class="trust-baseline"
-            href="https://www.bestpractices.dev/en/projects/14451/baseline-2"
-            target="_blank"
-            rel="noopener"
-            aria-label="View Blanc's OpenSSF Baseline Level 2 self-assessment"
-            ><img
-              src="/openssf-baseline-2.svg"
-              width="213"
-              height="20"
-              decoding="async"
-              alt="OpenSSF Baseline version 2026.08.28, Level 2"
-            /></a>
+
+    <nav class="trust-nav" aria-label="On this page" data-trust-contents>
+      <a href="#controls">Controls</a>
+      <a href="#connections">Connections</a>
+      <a href="#release-verification-title">Verify</a>
+      <a href="#security-audit-title">Audit</a>
+    </nav>
+
+    <section id="controls" class="trust-section trust-wrap" aria-labelledby="controls-title">
+      <h2 id="controls-title">Your controls<span>.</span></h2>
+      <div class="trust-controls">
+        <article id="ad-blocking">
+          <h3 id="blocking"><TrustIcon name="shield-check" />Blanc Blocker</h3>
+          <p>Blanc Blocker is on by default. It blocks known ad and tracker requests, though some can get through. If a page breaks, open the shield in the Island and turn off blocking for that site.</p>
+          <p>Site exceptions also apply to private tabs in that profile.</p>
+        </article>
+        <article id="private-tabs">
+          <h3><TrustIcon name="eye-off" />Private tabs</h3>
+          <p>Private tabs in the same profile share a temporary session until you quit Blanc. They stay out of history, Recently closed, session restore and Sync.</p>
+          <p>Sites and your network can still see activity. Files you download stay on your device.</p>
+        </article>
+        <article id="extensions">
+          <h3><TrustIcon name="sliders" />Extensions</h3>
+          <p>Use the puzzle piece in the Island to install extensions from the Chrome Web Store. Check the permissions first. An extension with site access may read or change pages.</p>
+          <p>Under Installed, select an extension to review its site access. Some extensions have fixed permissions.</p>
         </article>
       </div>
-      <nav class="reference-contents" aria-label="On this page" data-trust-contents>
-        <a href="#engine">The engine</a><a href="#connections">Connections</a><a
-          href="#controls">Your controls</a
-        ><a href="#ad-blocking">Blocking</a><a href="#private-tabs"
-          >Private tabs</a
-        ><a href="#release-verification-title">Verify a download</a><a
-          href="#security-audit-title">Audit status &amp; limitations</a>
-      </nav>
-      <div class="foundations">
-        <h2 class="reference-section-title">How Blanc works.</h2><Foundations />
-      </div>
-      <section class="answer-group">
-        <h2>Look closer</h2><GuideTopics page="trust"
-          icons={{
-            security: "shield-check",
-            "ad-blocking": "shield-slash",
-            "private-tabs": "eye-off",
-          }}
-        />
-      </section>
-      <div class="trust-evidence answer-body"><ReleaseEvidence /></div>
-      <aside class="reference-contact">
-        <h2>Something we should know?</h2><p>
-          For a security concern, use the reporting instructions in the
-          repository.
-        </p><div class="trust-contact-links">
-          <a href="https://github.com/bnfy/blanc/security/policy"
-            >Report a security concern ↗</a
-          ><a href="/privacy">Read the privacy policy →</a><a href="/support"
-            >Visit Support →</a>
+    </section>
+
+    <section id="connections" class="trust-dark" aria-labelledby="connections-title">
+      <div class="trust-section trust-wrap trust-split">
+        <div>
+          <h2 id="connections-title">While you<br /> type<span>.</span></h2>
+          <p>Search suggestions are on by default. Blanc can send what you’ve typed so far to a supported search provider. It skips suggestion requests in private tabs and for text it recognizes as sensitive.</p>
+          <p>Change <strong>Search suggestions</strong> during setup or in Settings → Search engine.</p>
         </div>
-      </aside>
-    </div>
-  </main><script src="../scripts/answers.js"></script><script
-    src="../scripts/trust.js"></script>
+        <fieldset class="trust-search">
+          <legend>Example search</legend>
+          <input id="example-on" name="example-mode" type="radio" checked />
+          <label for="example-on">Suggestions on</label>
+          <input id="example-off" name="example-mode" type="radio" />
+          <label for="example-off">Off</label>
+          <input id="example-private" name="example-mode" type="radio" />
+          <label for="example-private">Private tab</label>
+          <div class="trust-query" aria-hidden="true"><TrustIcon name="search" /><b>bike</b><span> routes</span><kbd>↵</kbd></div>
+          <dl aria-live="polite">
+            <div><dt>While typing</dt><dd class="prefix">“bike” may be sent</dd><dd class="no-prefix">No suggestion request</dd></div>
+            <div><dt>After Enter</dt><dd>“bike routes” is sent</dd></div>
+          </dl>
+          <p>This example shows what your search provider receives. It doesn’t send a search or change your settings.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="trust-section trust-wrap trust-split" aria-labelledby="traffic-title">
+      <div>
+        <h2 id="traffic-title">What else<br /> connects<span>?</span></h2>
+        <p>Some connections come from the pages you open. Others depend on your settings or the version you installed.</p>
+      </div>
+      <div class="trust-facts">
+        <details open id="measurement">
+          <summary>Help improve Blanc</summary>
+          <p>“Help improve Blanc” is on by default in setup. You can turn it off before saving or later in Settings → Privacy and security.</p>
+          <p>After setup, Mac beta 31 can send one launch event per session to Blanc’s Cloudflare service if you leave this on. Windows build 970 and Linux build 976 don’t send that event. All three builds leave out feature usage counts.</p>
+          <p>The event includes random installation and session IDs, the beta channel, version, platform, processor architecture and major OS version. It excludes URLs, searches and page content. Blanc counts beta launches separately and doesn’t forward them to Google Analytics.</p>
+          <p>For this website, use <strong>Privacy choices</strong> in the footer.</p>
+        </details>
+        <details id="websites">
+          <summary>Websites and shortcuts</summary>
+          <p>Sites receive requests for the pages you visit and can load resources from other services. Your DNS resolver handles address lookups. Check the Secure DNS setting in your local trust receipt.</p>
+          <p>The <strong>!w</strong> shortcut sends your search to Wikipedia. Some other shortcuts use Google or DuckDuckGo to search a site. Blanc can request an icon from blanc.day using the site’s domain name.</p>
+        </details>
+        <details id="profiles">
+          <summary>Profiles and passkeys</summary>
+          <p>Blanc 2 keeps its profile separate from Blanc 1. If you use a Blanc 1 passkey, keep another way to sign in. On a Mac with Touch ID, you can create a new passkey in the beta.</p>
+        </details>
+        <details id="sync">
+          <summary>Sync and open tabs</summary>
+          <p>Sync is off by default. If you set it up, Blanc encrypts Favorites and eligible settings on your device before sending them to the Sync service. Sharing open tabs is a separate choice.</p>
+          <p>We’re still testing Sync in Blanc 2. If you rely on iPhone or iPad pairing, use Blanc 1 for now. <a href="#security-audit-title">Read the known limitations.</a></p>
+        </details>
+        <details id="diagnostics">
+          <summary>Crash reports and diagnostics</summary>
+          <p>Blanc keeps up to 50 crash events locally. Each records the time, process type and reason. Separate Chromium crash files may contain page addresses. Blanc doesn’t upload them automatically.</p>
+          <p>In Settings → About, you can export a diagnostics report with build details and crash events. It leaves out the crash files. Clearing crash history also deletes the local crash files.</p>
+        </details>
+        <details id="player">
+          <summary>Protected video and music</summary>
+          <p>Protected playback runs in a separate app on Apple silicon Macs and Windows x64. You sign in to the streaming service there. <a href="/support#beta-player">Check streaming support.</a></p>
+        </details>
+      </div>
+    </section>
+    <TrustReleases />
+
+    <section class="trust-section trust-wrap trust-split" id="security-audit-title" aria-labelledby="audit-heading">
+      <div id="security"><h2 id="audit-heading">Audit status<span>.</span></h2></div>
+      <div id="limits">
+        <p><strong>Blanc has not completed an independent external security audit.</strong> The public <a href="https://github.com/bnfy/blanc/blob/main/docs/security-assessment.md">maintainer assessment</a> covers the earlier desktop browser. Its findings are useful context for Sync.</p>
+        <p>The assessment found that anyone with a Sync v1 account locator can retrieve, replace or delete the encrypted copy. Changes made at the same time can overwrite one another.</p>
+        <p>Found a security issue? Follow our <a href="https://github.com/bnfy/blanc/security/policy">reporting instructions</a> and send details privately.</p>
+        <div class="trust-actions">
+          <!--email_off--><a class="trust-button" href="mailto:support@blanc.day?subject=Security">Report an issue <span aria-hidden="true">↗</span></a><!--/email_off-->
+          <a href="/support?product=beta">Beta support</a>
+        </div>
+      </div>
+    </section>
+    <nav class="trust-legacy trust-wrap" aria-label="Blanc 1 guides">
+      <strong>Blanc 1 guides</strong>
+      <GuideTopics page="trust" linksOnly />
+      <a href="/features#memory" id="blocking-memory-title">Memory benchmark</a>
+    </nav>
+  </main>
+  <script src="../scripts/answers.js"></script>
+  <script src="../scripts/trust.js"></script>
 </BaseLayout>
