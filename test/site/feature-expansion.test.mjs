@@ -17,13 +17,14 @@ async function contextFor(options = {}) {
   return context;
 }
 
-test('legacy breadcrumbs and the Blanc 1 Profiles capture remain usable', async () => {
+test('uBlock Origin links back to Ad blocking and the Blanc 1 Profiles capture remains usable', async () => {
   const context = await contextFor({viewport: {width: 1440, height: 900}});
   const page = await context.newPage();
   try {
     await page.goto(baseURL + '/ublock-origin-after-chrome');
-    const crumbs = await page.locator('.breadcrumb').innerText();
-    assert.equal(crumbs, crumbs.toLowerCase());
+    const back = page.locator('.guide-back');
+    assert.equal(await back.innerText(), '← Ad blocking');
+    assert.equal(await back.getAttribute('href'), '/features/ad-blocking');
     await page.goto(baseURL + '/support#profiles');
     const topic = page.locator('#profiles');
     const capture = topic.locator('.released-capture > a');
@@ -186,5 +187,23 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
     const firstHref = await downloads.first().getAttribute('href');
     await downloads.first().click();
     assert.equal((await downloaded).suggestedFilename(), firstHref.split('/').pop(), 'the download keeps the capture\'s own (versioned) file name');
+  } finally { await context.close(); }
+});
+
+test('an unknown URL shows the mobile 404 with working recovery links even without scripts', async () => {
+  const context = await contextFor({ viewport: {width: 320, height: 680}, javaScriptEnabled: false });
+  const page = await context.newPage();
+  try {
+    const response = await page.goto(baseURL + '/features/__blanc_missing__');
+    assert.equal(response.status(), 404);
+    await page.locator('.lost-zero img').evaluate(img => img.decode());
+    assert.equal(await page.getByRole('img', {name:'404'}).count(), 1);
+    assert.equal(await page.locator('main h1').innerText(), 'This page isn’t here.');
+    assert.equal(await page.locator('.lost-art').evaluate(el => el.getAnimations({subtree:true}).length), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.equal(await page.locator('main a.guide-button').getAttribute('href'), '/');
+    await page.locator('main a[href="/features"]').click();
+    await page.waitForURL(baseURL + '/features');
+    assert.equal(await page.locator('#guides').count(), 1);
   } finally { await context.close(); }
 });

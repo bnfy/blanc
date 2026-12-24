@@ -29,6 +29,7 @@ const CARDS = [
   'feature-security.png',
   'feature-sync.png',
   'feature-bangs.png',
+  'feature-ublock-origin.png',
 ];
 
 function png(relativePath) {
