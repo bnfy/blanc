@@ -361,6 +361,22 @@
           "windows"
         ],
         "purpose": "release"
+      },
+      {
+        "build": 981,
+        "sourceCommit": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "proof"
+      },
+      {
+        "build": 982,
+        "sourceCommit": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "release"
       }
     ]
   }
