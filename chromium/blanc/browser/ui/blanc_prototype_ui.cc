@@ -16716,6 +16716,13 @@ std::unique_ptr<views::WebView> CreateIsland(
   // Settings is never opened. ForProfile is idempotent and rejects OTR,
   // guest and secondary profiles; never substitute GetOriginalProfile().
   blanc::DesktopSyncService::ForProfile(browser->GetProfile());
+  // The recovery code Sync copies goes to the test board too, never to the
+  // pasteboard of the Mac a test runs on.
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+  if (UsesTestClipboard())
+    blanc::DesktopSyncService::SetRecoveryCodeSinkForTesting(base::BindRepeating(
+        [](const std::u16string& code) { TestClipboard() = code; }));
+#endif
   LaunchUiLanguage();  // Frozen with the first window.
   InterceptBrowserActions(browser);
   auto view = std::make_unique<IslandView>(browser->GetProfile());

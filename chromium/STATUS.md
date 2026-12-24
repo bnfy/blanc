@@ -40,6 +40,43 @@ hardware stays pending.
   beside it, still open: turning Sync off and on again within a minute can
   show a failure though Sync turns on (`sync.startNew` waits for the runner's
   request window, and isn't among the calls allowed to wait).
+- **2026-12-24 — Nine more Sync faults from the December 24 audit; unreleased.**
+  (1) Turning Sync off and on again within a minute no longer shows a failure
+  while Sync turns on: `sync.startNew` and `sync.disable` may wait for the
+  runner's request window like the other account calls
+  (`MayWaitForRunnerWindow` in `sync/runner_wait.h`; the runner alone took
+  60.0 s). (2) The Sync page copies the recovery code and dismisses its card
+  (patch 0160, shipping's wording and its ask-first dialog). The code goes from
+  the runner to the clipboard in `DesktopSyncService::OnEvent`, marked
+  confidential, and reaches no observer or page; a test launch sends it to the
+  in-memory test board, never the Mac's pasteboard. (3) Turn off Spaces sync
+  says so when it fails and puts the switch back (0160). (4) One Space this
+  build cannot hold no longer stops the Spaces pass; its row goes back to the
+  runner as it came with each push, so the runner does not add it again every
+  pass. (5) A row sent to a window that has closed is refused at once, where
+  the runner waited 15 s for each. (6) The Spaces menu sends a name, color or
+  symbol only in the save that changed it, and again (three times, 5 s apart)
+  if the runner did not take it; it had resent every Space's fields, which put
+  back a name another device had just changed. (7) A closed window's Spaces
+  receipt is dropped once its Space is shown in another window
+  (`shims/desktop-spaces.js`; the runner bundle is rebuilt, and Android shares
+  it). (8) A store check that is a moment early looks again four times within
+  two seconds before the pass gives up for 30 s (`StoreLagRecheckMs`).
+  (9) The Sync page says how many favorites are left out of Sync and why
+  (patch 0161). Patch totals: 152 desktop patches touching 501 files (833 file
+  diffs, 1,497 hunks), counted with `patches/baseline/`. Checked on a Mac
+  Studio Prototype (`macos-308ba2f51e4b201a`): `tests/native-sync-page-faults.mjs`
+  (5 checks: Copy asks first, Cancel copies nothing, the copied code lets a
+  second device join, the page never holds the code, Not now, and Sync off and
+  on twice with waits of 57 and 60 s and no error), `native-sync-turn-on-settings`
+  (4) and `native-space-record` (2); each new case in `tools/sync-settings`,
+  `runner-wait`, `desktop-spaces` and `desktop-spaces-native` failed before its
+  change. Not checked on a build: (4) to (7), which are read by shape or run
+  against the runner bundle only, the unsynced count (9), and a failed Spaces
+  turn-off (3); Windows and Linux were not built; `tests/desktop-sync.mjs` was
+  not rerun. Left open: Favorites still go up one address per pass; the page is
+  English only; `sync.switchWithCode` is not offered; folder order and empty
+  folders (`favoritesLayout`) need a newer runner than v1.46.0.
 - **2026-12-24 — The open-tabs switch shows no error after a change that worked; unreleased.**
   Turning **Open tabs: From this device** on or off always ended with "Could
   not check sync. Try again.", which stayed until the next action: the runner

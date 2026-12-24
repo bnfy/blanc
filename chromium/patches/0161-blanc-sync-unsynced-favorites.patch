@@ -25,7 +25,7 @@ index f44c685..8cd2f5d 100644
  
  export type BlancSyncMethod = 'desktop.spaces.status'|'desktop.spaces.armPairing'|'desktop.spaces.acknowledge'|'desktop.spaces.preview'|'desktop.spaces.apply'| 'sync.startNew'|'sync.joinWithCode'|
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-index d897009..5e3adac 100644
+index f7fcf4a..dbb89c1 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 @@ -172,6 +172,8 @@
@@ -38,10 +38,10 @@ index d897009..5e3adac 100644
            ?hidden="${!this.state_?.status?.enabled || !this.state_?.pendingFirstUpload}">
          <h2 id="syncFirstUploadTitle">$i18n{blancSyncFirstUploadTitle}</h2>
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-index 3cfe600..1a313ae 100644
+index bae4fe6..a3a6f9e 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-@@ -396,7 +396,8 @@ export class BlancSyncPageElement extends CrLitElement implements
+@@ -397,7 +397,8 @@ export class BlancSyncPageElement extends CrLitElement implements
      const status = event.event === 'status' ? event.value as BlancSyncStatus :
                                              this.state_?.status ?? null;
      this.state_ = {available: true, status,
@@ -51,7 +51,7 @@ index 3cfe600..1a313ae 100644
      if (event.event === 'first-upload') {
        this.confirming_ = false;
      }
-@@ -461,6 +462,10 @@ export class BlancSyncPageElement extends CrLitElement implements
+@@ -462,6 +463,10 @@ export class BlancSyncPageElement extends CrLitElement implements
      return `${blancString('blancSyncOn')} ${last}`;
    }
  

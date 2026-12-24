@@ -12,7 +12,7 @@ index 67376bc..f44c685 100644
  interface BlancSyncReply<T> {
    ok: boolean;
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-index 3d0d894..d897009 100644
+index 3d0d894..f7fcf4a 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 @@ -104,9 +104,17 @@
@@ -38,7 +38,7 @@ index 3d0d894..d897009 100644
          <cr-button id="syncPairingCancel" @click="${this.onPairCancelClick_}">${this.pairView_().joined ? 'Done' : 'Cancel'}</cr-button>
          <p role="status">${this.pairView_().noticeText}</p>
        </dialog>
-+      <dialog id="syncRecoveryDialog" aria-labelledby="syncRecoveryDialogTitle" @cancel="${this.onRecoveryCancelClick_}">
++      <dialog id="syncRecoveryDialog" aria-labelledby="syncRecoveryDialogTitle" @cancel="${this.onRecoveryDialogCancel_}">
 +        <h2 id="syncRecoveryDialogTitle">$i18n{blancSyncRecoveryDialogTitle}</h2>
 +        <p>$i18n{blancSyncRecoveryDialogDetail}</p>
 +        <cr-button id="syncRecoveryConfirm" class="action-button" @click="${this.onRecoveryConfirmClick_}">$i18n{blancSyncRecoveryDialogCopy}</cr-button>
@@ -56,7 +56,7 @@ index 3d0d894..d897009 100644
        <p id="syncLastError" role="status" ?hidden="${!this.state_?.status?.lastError}">
          $i18n{blancSyncLastError}: ${this.state_?.status?.lastError ? this.errorText_(this.state_.status.lastError) : ''}
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-index eff0db2..3cfe600 100644
+index eff0db2..bae4fe6 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 @@ -51,6 +51,7 @@ export class BlancSyncPageElement extends CrLitElement implements
@@ -94,7 +94,7 @@ index eff0db2..3cfe600 100644
    }
    private mergeChoices_(next: SpaceChoice[]) {
      const old = new Map(this.choices_.map(choice => [choice.id, choice]));
-@@ -311,8 +321,49 @@ export class BlancSyncPageElement extends CrLitElement implements
+@@ -311,8 +321,50 @@ export class BlancSyncPageElement extends CrLitElement implements
      } finally {this.spacesSaving_ = false;}
    }
    protected async onSpacesOffClick_() {
@@ -130,6 +130,7 @@ index eff0db2..3cfe600 100644
 +    this.recoveryNote_ = '';
 +    this.recoveryDialog_().showModal();
 +  }
++  protected onRecoveryDialogCancel_() {this.onRecoveryCancelClick_();}
 +  protected onRecoveryCancelClick_() {
 +    this.recoveryDialog_().close();
 +  }
@@ -146,7 +147,7 @@ index eff0db2..3cfe600 100644
    }
  
    async searchContents(query: string) {
-@@ -498,6 +549,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+@@ -498,6 +550,7 @@ export class BlancSyncPageElement extends CrLitElement implements
      this.busy_ = true;
      this.notice_ = '';
      this.joined_ = '';

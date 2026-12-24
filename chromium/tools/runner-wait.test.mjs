@@ -31,7 +31,7 @@ int main() {
  assert(RunnerQueueWaitMs(7,0,61000,1000,std::numeric_limits<double>::infinity())==0);
 }
 `);
-  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-I',root,source,'-o',binary],{encoding:'utf8'});
+  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-Wunsafe-buffer-usage','-I',root,source,'-o',binary],{encoding:'utf8'});
   assert.equal(built.status,0,built.stderr);
   const run=spawnSync(binary,[],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
@@ -71,7 +71,7 @@ int main() {
  assert(!ReleaseTimedOutLane(0,std::numeric_limits<double>::infinity()));
 }
 `);
-  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-I',root,source,'-o',binary],{encoding:'utf8'});
+  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-Wunsafe-buffer-usage','-I',root,source,'-o',binary],{encoding:'utf8'});
   assert.equal(built.status,0,built.stderr);
   const run=spawnSync(binary,[],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
@@ -100,7 +100,7 @@ int main() {
  assert(!ShowRunnerStoreLag(-1));
 }
 `);
-  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-I',root,source,'-o',binary],{encoding:'utf8'});
+  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-Wunsafe-buffer-usage','-I',root,source,'-o',binary],{encoding:'utf8'});
   assert.equal(built.status,0,built.stderr);
   const run=spawnSync(binary,[],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
@@ -129,7 +129,7 @@ int main() {
   assert(!MayWaitForRunnerWindow(method));
 }
 `);
-  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-I',root,source,'-o',binary],{encoding:'utf8'});
+  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-Wunsafe-buffer-usage','-I',root,source,'-o',binary],{encoding:'utf8'});
   assert.equal(built.status,0,built.stderr);
   const run=spawnSync(binary,[],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
@@ -162,7 +162,7 @@ int main() {
  assert(StoreLagRecheckMs(4) == 0 && StoreLagRecheckMs(1000) == 0);
 }
 `);
-  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-I',root,source,'-o',binary],{encoding:'utf8'});
+  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-Wunsafe-buffer-usage','-I',root,source,'-o',binary],{encoding:'utf8'});
   assert.equal(built.status,0,built.stderr);
   const run=spawnSync(binary,[],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}

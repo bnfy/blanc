@@ -1039,13 +1039,24 @@ void DesktopSyncService::NoteDevicesForChecklist() {
     }
   }, weak_factory_.GetWeakPtr()));
 }
+namespace {
+DesktopSyncService::RecoveryCodeSink& RecoveryCodeSinkForTesting() {
+  static base::NoDestructor<DesktopSyncService::RecoveryCodeSink> sink;
+  return *sink;
+}
+}  // namespace
+void DesktopSyncService::SetRecoveryCodeSinkForTesting(RecoveryCodeSink sink) {
+  RecoveryCodeSinkForTesting() = std::move(sink);
+}
 void DesktopSyncService::OnEvent(const std::string& event, const std::string& json) {
   // The recovery code (sync.copyRecoveryCode) arrives as this event's text. It
   // opens the whole account, so it goes to the clipboard, marked so clipboard
   // history leaves it out, and to nothing else: no observer, no page.
   if (event == "clipboard") {
+    const std::u16string code = base::UTF8ToUTF16(json);
+    if (RecoveryCodeSinkForTesting()) { RecoveryCodeSinkForTesting().Run(code); return; }
     ui::ScopedClipboardWriter writer(ui::ClipboardBuffer::kCopyPaste);
-    writer.WriteText(base::UTF8ToUTF16(json));
+    writer.WriteText(code);
     writer.MarkAsConfidential();
     return;
   }

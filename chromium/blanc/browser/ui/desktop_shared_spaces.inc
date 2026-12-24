@@ -78,11 +78,21 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
       const bool was_removed = old_deleted && std::ranges::any_of(*old_deleted, [&](const auto& v) {return v.is_string() && v.GetString() == id;});
       if (removed && !was_removed) {restoring_.erase(std::string(id)); patch.Set("deleted", true);}
       if (!removed && was_removed) restoring_.insert(std::string(id));
-      if (!patch.empty()) Call("metadata", base::WriteJson(base::ListValue().Append(std::string(id)).Append(std::move(patch))).value(), base::DoNothing());
+      if (!patch.empty()) SendMetadata(base::WriteJson(base::ListValue().Append(std::string(id)).Append(std::move(patch))).value(), 0);
     }
     refreshed_ = base::TimeTicks();
   }
  private:
+  // A change is sent once, by the save that made it, so a call the runner
+  // never took (a busy or timed-out lane) is sent again: nothing later would.
+  void SendMetadata(std::string args, int attempt) {
+    auto again = args;
+    Call("metadata", std::move(args), base::BindOnce([](base::WeakPtr<DesktopSpaces> self, std::string args, int attempt, bool ok, const std::string&) {
+      if (ok || !self || attempt >= 3) return;
+      base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(FROM_HERE,
+          base::BindOnce(&DesktopSpaces::SendMetadata, self, std::move(args), attempt + 1), base::Seconds(5));
+    }, weak_.GetWeakPtr(), std::move(again), attempt));
+  }
   base::FilePath Path() const {return profile_->GetPath().AppendASCII("BlancPrototypeSpaces.json");}
   Owner* Window(const std::string& id, const std::string& space) const {
     for (auto* owner : Owner::Live()) if (owner->browser->GetProfile() == profile_ &&
@@ -199,6 +209,7 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
       if (!id.is_string()) continue;
       const auto* item = items->FindDict(id.GetString());
       const auto* record = records->FindDict(id.GetString());
+      if (unheld_.contains(id.GetString())) continue;
       if (!item || !record) continue;
       auto row = Capture(nullptr, *record);
       for (auto [key, value] : *item) row.Set(key, value.Clone());
@@ -234,6 +245,7 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
         windows.Append(base::DictValue().Set("id", "held:" + id.GetString()).Set("workspaceId", id.Clone()).Set("holding", true));
       rows.Append(std::move(row));
     }
+    for (auto [id, row] : unheld_) rows.Append(row.Clone());
     auto payload = base::DictValue().Set("revision", revision_).Set("rows", std::move(rows)).Set("windows", std::move(windows));
     if (!restoring_.empty()) {
       base::ListValue restoring;
@@ -261,7 +273,10 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
     // A row this build cannot hold (a page that is neither a web page nor the
     // Start Page, more than 500 tabs) is left as it is on disk and in the
     // menu. It must not end the pass: the Spaces after it, and every later
-    // pass, would never be applied on this computer.
+    // pass, would never be applied on this computer. The row is kept as the
+    // runner gave it and handed back with each push (Refresh), so the runner's
+    // list still holds the Space and does not add it again every pass.
+    base::DictValue unheld;
     for (const auto& value_row : *rows) {
       if (!value_row.is_dict()) continue;
       const auto& row = value_row.GetDict();
@@ -271,7 +286,7 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
       for (auto* owner : Owner::Live()) if (owner->browser->GetProfile() == profile_ && (owner->space_name == *id || WindowSpace(owner->browser) == *id)) open = true;
       if (auto* hold = SpaceHold::Get(profile_); hold && hold->Find(*id)) open = true;
       auto record = open && disk_.FindDict(*id) ? disk_.FindDict(*id)->Clone() : ToRecord(row, disk_.FindDict(*id));
-      if (!ValidSpace(record)) continue;
+      if (!ValidSpace(record)) { unheld.Set(*id, row.Clone()); continue; }
       record.Set("sharedCapture", row.Clone());
       auto replacement = base::DictValue().Set("after", std::move(record));
       if (const auto* before = disk_.Find(*id)) replacement.Set("before", before->Clone());
@@ -285,6 +300,7 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
       if (!std::ranges::any_of(*meta.FindList("order"), [&](const auto& v) {return v.is_string() && v.GetString() == *id;}))
         meta.FindList("order")->Append(*id);
     }
+    unheld_ = std::move(unheld);
     // A remote tombstone removes only a closed linked entry from the menu.
     // Retain its native checkpoint for Recently deleted and Undo.
     if (!meta.FindList("deleted")) meta.Set("deleted", base::ListValue());
@@ -618,6 +634,8 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
   std::set<int> probing_navigations_;
   std::map<std::string, std::string> bindings_, group_bindings_;
   int revision_ = 0;
+  // Rows of the runner's list this build could not hold, by Space id.
+  base::DictValue unheld_;
   bool pending_ = false;
   std::set<std::string> restoring_;
   base::TimeTicks refreshed_;

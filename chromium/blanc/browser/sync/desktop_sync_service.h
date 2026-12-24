@@ -13,6 +13,7 @@
 
 #include "blanc/buildflags.h"
 #include "base/files/file_path.h"
+#include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/observer_list.h"
@@ -44,6 +45,11 @@ class DesktopSyncService final : public ProfileObserver,
     virtual void OnSyncEvent(const std::string& event, const std::string& json) = 0;
   };
   static DesktopSyncService* ForProfile(Profile* profile);
+  // Where the recovery code goes in place of the clipboard. Set only by a test
+  // launch, whose clipboard is an in-memory board: the Mac's own pasteboard is
+  // shared with every app, the owner's included.
+  using RecoveryCodeSink = base::RepeatingCallback<void(const std::u16string&)>;
+  static void SetRecoveryCodeSinkForTesting(RecoveryCodeSink sink);
   ~DesktopSyncService() override;
   DesktopSyncService(const DesktopSyncService&) = delete;
   DesktopSyncService& operator=(const DesktopSyncService&) = delete;

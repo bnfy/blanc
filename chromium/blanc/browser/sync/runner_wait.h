@@ -3,6 +3,7 @@
 #define BLANC_BROWSER_SYNC_RUNNER_WAIT_H_
 #include <algorithm>
 #include <cmath>
+#include <initializer_list>
 #include <string_view>
 namespace blanc::sync_merge {
 // The calls that run a pass with the account, or take this device out of it,
@@ -47,8 +48,13 @@ inline bool ReleaseTimedOutLane(int idle_probes, double held_ms) {
 // look at the file is often a moment early. It looks again after these
 // waits, under two seconds in all, before it gives the pass up; 0 ends them.
 inline int StoreLagRecheckMs(int attempt) {
-  constexpr int kWaits[] = {100, 250, 500, 1000};
-  return attempt >= 0 && attempt < 4 ? kWaits[attempt] : 0;
+  switch (attempt) {
+    case 0: return 100;
+    case 1: return 250;
+    case 2: return 500;
+    case 3: return 1000;
+    default: return 0;
+  }
 }
 // A check that still fails after those looks gives the pass up; the service
 // retries it 30 s later, and that usually passes.

@@ -97,6 +97,7 @@ test('Sync routes, menu, template resources and strings are wired in reconstruct
  for(const file of ['blanc_sync_page.ts','blanc_sync_page.css'])assert.ok(build.includes(`"blanc_sync_page/${file}"`));
  const html=read(path.join(web,'blanc_sync_page/blanc_sync_page.html'));
  for(const match of html.matchAll(/\$i18n\{(blancSync\w+)\}/g))assert.ok(strings.has(match[1]),match[1]);
+ for(const [,event,handler] of html.matchAll(/@(cancel|change|input|keydown)="\$\{this\.(\w+)\}"/g))assert.match(handler,new RegExp(`${event[0].toUpperCase()+event.slice(1)}_$`),`@${event} listener ${handler}`);
  assert.doesNotMatch(ui,/querySelector\(['"]#/);
  assert.match(html,/syncFirstUploadContinue/);assert.match(html,/syncFirstUploadNotNow/);
  const startup=read(path.join(root,'chromium/blanc/browser/ui/blanc_prototype_ui.cc'));
@@ -306,7 +307,11 @@ test('the recovery code is copied by the browser, never handed to the page',()=>
  const event=service.slice(service.indexOf('void DesktopSyncService::OnEvent('),service.indexOf('void DesktopSyncService::Fail('));
  // The code stops in the service: written to the clipboard as confidential, and not passed on
  // to observers (the Settings page is one).
- assert.match(event,/if \(event == "clipboard"\) \{\s*ui::ScopedClipboardWriter writer\(ui::ClipboardBuffer::kCopyPaste\);\s*writer\.WriteText\(base::UTF8ToUTF16\(json\)\);\s*writer\.MarkAsConfidential\(\);\s*return;\s*\}/);
+ assert.match(event,/if \(event == "clipboard"\) \{\s*const std::u16string code = base::UTF8ToUTF16\(json\);\s*if \(RecoveryCodeSinkForTesting\(\)\) \{ RecoveryCodeSinkForTesting\(\)\.Run\(code\); return; \}\s*ui::ScopedClipboardWriter writer\(ui::ClipboardBuffer::kCopyPaste\);\s*writer\.WriteText\(code\);\s*writer\.MarkAsConfidential\(\);\s*return;\s*\}/);
+ // A test launch never writes the Mac's own pasteboard, which every app shares: the UI hands
+ // the service its in-memory board, and only where test hooks are compiled in.
+ const uiSource=read(path.join(root,'chromium/blanc/browser/ui/blanc_prototype_ui.cc'));
+ assert.match(uiSource,/#if BUILDFLAG\(ENABLE_BLANC_TEST_HOOKS\)\s*if \(UsesTestClipboard\(\)\)\s*blanc::DesktopSyncService::SetRecoveryCodeSinkForTesting\(base::BindRepeating\(\s*\[\]\(const std::u16string& code\) \{ TestClipboard\(\) = code; \}\)\);\s*#endif/);
  assert.ok(event.indexOf('event == "clipboard"')<event.indexOf('Notify(event, json)'));
  assert.match(read(path.join(root,'chromium/blanc/browser/sync/BUILD.gn')),/"\/\/ui\/base\/clipboard"/);
  const html=read(path.join(web,'blanc_sync_page/blanc_sync_page.html'));
