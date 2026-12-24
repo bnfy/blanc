@@ -70,7 +70,7 @@ test('the retired setting has no native reader, Settings control or renderer bra
 
 for (const saved of [undefined, false, true]) {
   test('one pin well followed by open icons with legacy setting ' + saved, () => {
-    const tabs = [tab('1', {pinned: true, groupId: 'work', private: true, favicon: 'data:image/png;base64,AA'}),
+    const tabs = [tab('1', {pinned: true, private: true, favicon: 'data:image/png;base64,AA'}),
       tab('2', {groupId: 'work', isLoading: true}), tab('3', {groupId: 'work'})];
     const {fit, row, buttons, state, events} = render(tabs, '2', saved);
     assert.deepEqual(row.children.map(c => c.className), ['pin-dock-well', 'loose-tabs']);
@@ -80,7 +80,7 @@ for (const saved of [undefined, false, true]) {
     assert.ok(loading.classList.contains('active') && loading.children[0].classList.contains('loading'));
     assert.equal(open.children[0].textContent, 'E');
     for (const button of buttons()) {
-      assert.equal(button.style['--group-color'], '#aabbcc');
+      assert.equal(button.style['--group-color'], button === pin ? undefined : '#aabbcc');
       assert.equal(button.children.length, 1);
       assert.ok(button.children[0].classList.contains('dot-peek'));
       assert.equal(button['aria-label'], 'dot.switchTo ' + button.dataset.tooltip);
@@ -98,6 +98,31 @@ for (const saved of [undefined, false, true]) {
     assert.equal(buttons()[0], before, 'a quiet or shield update preserves the focused button');
   });
 }
+
+test('a pin in a group stays with its group, never a tile (V41)', () => {
+  const tabs = [tab('p', {pinned: true}), tab('w1', {groupId: 'work'}), tab('wp', {pinned: true, groupId: 'work'}), tab('a'), tab('b')];
+  const {fit, row, buttons, state} = render(tabs, 'a');
+  const clusters = () => row.children.map(c => c.className.split(' ')[0] === 'pill-overflow' ? c.textContent
+    : [c.className, ...c.children.map(b => b.dataset.tabId)]);
+  // Its group isn't active: it is behind +N with the rest of the group.
+  assert.deepEqual(clusters(), [['pin-dock-well', 'p'], ['loose-tabs', 'a', 'b'], '+2']);
+  for (const active of ['w1', 'wp']) {
+    state.activeTabId = active;
+    fit();
+    assert.deepEqual(clusters(), [['pin-dock-well', 'p'], ['loose-tabs', 'wp', 'w1'], '+2']);
+    assert.ok(buttons()[1].classList.contains('loose-fav-btn') && !buttons()[1].classList.contains('mini-pin-tile'));
+    assert.equal(buttons()[1].style['--group-color'], '#aabbcc');
+  }
+  // The tile keeps the section the person came from, whose last tab was a grouped pin.
+  state.activeTabId = 'p';
+  fit();
+  assert.deepEqual(clusters(), [['pin-dock-well', 'p'], ['loose-tabs', 'wp', 'w1'], '+2']);
+  // With no ungrouped pin there are no tiles at all.
+  tabs.shift();
+  state.activeTabId = 'wp';
+  fit();
+  assert.deepEqual(clusters(), [['loose-tabs', 'wp', 'w1'], '+2']);
+});
 
 test('the Island uses the orange 2 only on the Start Page and refreshes on same-title navigation', () => {
   const active = tab(1, {url: 'blanc://newtab/'});

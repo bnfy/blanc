@@ -39,6 +39,17 @@ async function directionD(world, pinned) {
   assert.deepEqual(row.underline?.map(v => Math.round(parseFloat(v))) ?? null, pinned ? null : [10, 2]);
 }
 
+// V41 (owner, 2026-12-24): a pin in a group is no tile on the closed Island. It
+// leads its group's icons and, while another section is active, is behind +N
+// like the rest of the group. F3-34 counts one icon fewer and one more in +N then.
+async function groupedPinsAway(world) {
+  const pins = Object.values(world.shippingContext.groupPinnedTabId ?? {});
+  if (!pins.length) return 0;
+  const {tabs, activeTabId} = await world.state();
+  const groupOf = (id) => tabs.find((tab) => tab.id === id)?.groupId ?? null;
+  return pins.filter((id) => groupOf(id) && groupOf(id) !== groupOf(activeTabId)).length;
+}
+
 // V38 (owner, 2026-12-23, Blanc 2's launch design): the default Start Page is
 // Kickturn. Customize is a round button at the footer's right end beside the
 // day and night switch, Extras holds Canvas and Mahjong, shortcuts are icons
@@ -660,5 +671,26 @@ export const DIVERGENCES = new Map([
       .map((el) => parseFloat(getComputedStyle(el).fontSize)));
     assert.ok(headerSizes.length > 0, 'the rail shows group headers');
     for (const fontSize of headerSizes) assert.equal(fontSize, size - 2);
+  }}],
+  ['the island shows {int} direct tab dots', {divergence: 'V41', async run(count) {
+    const away = await groupedPinsAway(this);
+    const dots = await this.call('islandDotsState');
+    assert.strictEqual(dots.directCount, count - away, JSON.stringify(dots));
+  }}],
+  ['the island shows {int} more tabs', {divergence: 'V41', async run(count) {
+    const more = count + await groupedPinsAway(this);
+    const dots = await this.call('islandDotsState');
+    assert.strictEqual(dots.overflowText, `+${more}`, JSON.stringify(dots));
+    assert.match(dots.overflowLabel, new RegExp(`^${more} more tabs? — open the list$`));
+  }}],
+  ['the island shows the pinned tab in group {string} first, once', {divergence: 'V41', async run(name) {
+    const id = this.shippingContext.groupPinnedTabId?.[name];
+    assert.ok(id, `group ${name} should have a pinned tab`);
+    const away = await groupedPinsAway(this);
+    const dots = await this.call('islandDotsState');
+    assert.ok(!dots.pinIds.includes(id), `a grouped pin is no tile: ${JSON.stringify(dots)}`);
+    if (away) return assert.ok(!dots.directIds.includes(id), `it stays with its group, behind +N: ${JSON.stringify(dots)}`);
+    assert.strictEqual(dots.directIds[0], id, JSON.stringify(dots));
+    assert.strictEqual(dots.directIds.filter((tabId) => tabId === id).length, 1, JSON.stringify(dots));
   }}],
 ]);

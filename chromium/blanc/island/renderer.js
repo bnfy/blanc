@@ -990,15 +990,18 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
    * narrow for its controls (fitIslandDots). */
   let dotBudget = DOT_CAP;
   let dotFitKey = '';
-  /** The last non-pinned tab that was active, so an active pin can keep
+  /** A pin drawn as a tile: one in a group stays with its group. */
+  const isTilePin = (t) => !!t.pinned && !t.groupId;
+
+  /** The last tab outside the tiles that was active, so an active tile can keep
    * showing the section the person came from (#1174). */
   let lastSectionTabId = null;
 
   /** The resting Island is current context, not a false total-tab map:
-   * every pinned tab stays reachable, grouped or not, in tab order, followed
-   * by the active section (named group or loose tabs) without its pins, so
-   * no tab is drawn twice. With a pin active, the section is its own group
-   * when that has other tabs, else the section the person was last on.
+   * the pinned tiles, then the active section (named group or loose tabs).
+   * Only ungrouped pins are tiles, as in the rail and the panel (V41, owner,
+   * 2026-12-24): a group's pins lead its own icons and show with it. With a
+   * tile active, the section is the one the person was last on.
    * Every node remains one real tab. A window-wide +N accounts for
    * everything not directly shown.
    *
@@ -1013,9 +1016,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     const tab = activeTab();
     if (!tab || budget < 1) return { pinned: [], section: [], shown: [], hidden: 0 };
 
-    // Every pin, grouped or not, leads the Island; a pin keeps its group's
-    // tint, so its group stays recognizable there.
-    const pins = state.tabs.filter((t) => t.pinned);
+    const pins = state.tabs.filter(isTilePin);
 
     const activeWindow = (members, capacity, focus = tab) => {
       if (members.length <= capacity) return members;
@@ -1027,18 +1028,16 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     };
 
     const byId = new Map(state.tabs.map((t) => [t.id, t]));
-    // A section's tabs without its pins, which the shelf already shows.
-    const membersOf = (entry) => entry.tabIds.map((id) => byId.get(id)).filter((t) => t && !t.pinned);
+    // Sections leave out the tiles and put a group's pins first (tab-sections.js).
+    const membersOf = (entry) => entry.tabIds.map((id) => byId.get(id)).filter(Boolean);
     const sections = TabSections.sectionsOf(state.tabs).filter((entry) => membersOf(entry).length);
 
-    // An active pin keeps the pins and a section, so a pinned tab doesn't
-    // push every other tab into +N: its own group when that has other tabs,
-    // else the section the person was last on (the first when none is known
-    // yet). With only pins, the shelf is the whole set: no section gap and
-    // no duplicate active dot.
-    if (tab.pinned) {
-      const entry = (tab.groupId && sections.find((e) => e.groupId === tab.groupId))
-        ?? sections.find((e) => e.tabIds.includes(lastSectionTabId)) ?? sections[0];
+    // An active tile keeps the tiles and a section, so a pinned tab doesn't
+    // push every other tab into +N: the section the person was last on (the
+    // first when none is known yet). With only tiles, they are the whole set:
+    // no section gap and no duplicate active dot.
+    if (isTilePin(tab)) {
+      const entry = sections.find((e) => e.tabIds.includes(lastSectionTabId)) ?? sections[0];
       const pinned = activeWindow(pins, entry ? Math.max(1, budget - 1) : budget);
       const members = entry ? membersOf(entry) : [];
       const anchor = members.find((t) => t.id === lastSectionTabId) ?? members[0];
@@ -1126,7 +1125,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     // A colored group's dots take its color (tab group colors spec §5).
     const dotGroup = t.groupId ? (state.groups || []).find((g) => g.id === t.groupId) : null;
     dot.className =
-      'island-dot ' + (t.pinned ? 'mini-pin-tile pinned' : 'loose-fav-btn') +
+      'island-dot ' + (isTilePin(t) ? 'mini-pin-tile pinned' : 'loose-fav-btn') +
       (t.id === state.activeTabId ? ' active' : '') +
       (t.isLoading ? ' loading' : '') +
       (t.private ? ' private' : '');
