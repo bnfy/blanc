@@ -187,14 +187,6 @@
       .filter(([card, size]) => SIZABLE(card) && CARD_SIZES.includes(size)))});
   const noWidgets = () => widgetsOf(null);
   let clockEpoch = 0, layoutEpoch = 0;
-  let groupEpoch = 0;
-  function validateGroupSnapshot(snapshot) {
-    if (!Array.isArray(snapshot) || snapshot.some(g => !g || typeof g.id !== 'string' ||
-      typeof g.name !== 'string' || typeof g.color !== 'string' ||
-      !Number.isSafeInteger(g.count) || g.count < 1)) throw new Error('Invalid group snapshot');
-    return snapshot;
-  }
-
   // The Patron pill's state rides on every status publish, as in shipping's
   // single status payload. Until Blanc has answered it keeps the pill hidden:
   // an early publish (the surface style applying) must not flash the pill.
@@ -453,7 +445,6 @@
             topSitesStatus(false);
           } catch (error) { if (epoch === topSitesEpoch) suppressRankedSites(); console.warn(error.message); }
         }
-        // Group reads run independently after Start Page data is ready.
         let week = null;
         if (!isPrivatePage) week = await request('blockedWeek').catch(error => { console.warn(error.message); return null; });
         const days = Array.isArray(week?.days) && week.days.length === 7 ? week.days : [0, 0, 0, 0, 0, 0, 0];
@@ -478,13 +469,6 @@
           blockerStatisticsAvailable: Number.isInteger(week?.blocked),
           blockedByDay: days, blockedBarHeights: heights,
           topSites, __topSitesAvailable: available, __topSitesEpoch: epoch, wallpaperVisible: !document.hidden };
-      },
-      focusGroup: async id => {
-        if (isPrivatePage || typeof id !== 'string' || !id) return false;
-        ++groupEpoch;
-        try { return (await request('focusGroup', [id])) === true; }
-        catch (error) { console.warn('Start Page group unavailable', error); return false; }
-        finally { ++groupEpoch; }
       },
       setClock: async partial => {
         if (!clockAdapter) throw new Error('Clock controls unavailable');
@@ -746,32 +730,12 @@
       }
     } finally { refreshRunning = false; }
   }
-  // Optional group reads never occupy the other Start Page refresh queue.
-  // One in-flight request at a time; hidden/private pages send none.
-  let groupReadInFlight = false;
-  async function queueGroups() {
-    if (isPrivatePage || document.hidden || !startDataReady || groupReadInFlight) return;
-    groupReadInFlight = true;
-    const epoch = groupEpoch;
-    try {
-      const groups = validateGroupSnapshot(await request('groupsRead', [], 1500));
-      if (epoch === groupEpoch && !document.hidden) window.blancApplyStartGroups?.(groups, false);
-    } catch (error) {
-      if (epoch === groupEpoch && !document.hidden) window.blancApplyStartGroups?.([], true);
-      console.warn('Start Page groups unavailable', error);
-    } finally { groupReadInFlight = false; }
-  }
-  window.blancRetryStartGroups = queueGroups;
-  document.addEventListener('visibilitychange', queueGroups);
-  document.addEventListener('blancStartDataReady', queueGroups);
-  setInterval(queueGroups, 1000);
   function scheduleRefresh() {
     if (startDataReady && !refreshRunning && refreshTimer === null && pendingRefresh.size)
       refreshTimer = setTimeout(drainRefresh, 80);
   }
   document.addEventListener('blancStartDataReady', () => {
     startDataReady = true;
-    queueGroups();
     scheduleRefresh();
   }, { once: true });
   window.blancNewTabEvent = (kind) => {
@@ -947,13 +911,13 @@
 
 // Small text over your image (owner, 2026-11-13): no backing and no wash.
 // Blanc looks at the part of your image right behind each piece of small
-// text (the date, the blocked line, tile names, group chips), mixes in the
+// text (the date, the blocked line, tile names), mixes in the
 // page's own wash there, and gives that text whichever ink, light or dark,
 // stands out more against it, as the iPhone Lock Screen does. Only while your
 // image or a theme's image is the wallpaper (body[data-wallpaper-style]).
 (() => {
   'use strict';
-  const TARGETS = '.start-brand-date, #bbBlocked, .bb-fav .label, .bb-groups .group-chip';
+  const TARGETS = '.start-brand-date, #bbBlocked, .bb-fav .label';
   const INK = {dark: [18, 16, 11], light: [247, 240, 229]};
   const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
@@ -1052,7 +1016,7 @@
   const schedule = () => { if (!pending) pending = requestAnimationFrame(() => setTimeout(update, 60)); };
   function start() {
     new MutationObserver(schedule).observe(document.body, {attributes: true, attributeFilter: ['data-wallpaper-style', 'style', 'class', 'data-wallpaper-phase'], subtree: false});
-    for (const id of ['bbFavorites', 'bbGroups', 'layoutBillboard'])
+    for (const id of ['bbFavorites', 'layoutBillboard'])
       { const el = document.getElementById(id); if (el) new MutationObserver(schedule).observe(el, {childList: true, subtree: true}); }
     const watched = new WeakSet();
     const watchLayers = () => document.querySelectorAll('.start-wallpaper-layer').forEach(l => {

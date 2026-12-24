@@ -34,10 +34,11 @@ const change=values=>dir=>{const file=path.join(dir,'settings.json'),settings=JS
 try{
  await f.launch(config,path.join(parent,'fixture'),{testHooks:true,diskAssets:false});await installDriver(f.host);await visible();await w.reset();
 
- // 1. Before: Sunrise, no image, Billboard with no widgets.
+ // 1. Before import: the Blanc 2 design, with no custom image or optional widget cards.
  let page=await startPage();
  let s=await shown(page);
- assert.deepEqual([s.source,s.hasImage,s.widgets],['sunrise',false,{favorites:false,devices:false,shortcuts:false}]);
+ assert.deepEqual([s.source,s.hasImage,s.widgets,s.clock],
+  ['kickturn',false,{favorites:false,devices:false,shortcuts:false},{font:'allo',weight:870}]);
 
  // 2. The import: the layout and the clock are set at once; the wallpaper waits.
  const source=makeImportSource(parent,change({newtabLayout:'ledger',newtabClockFont:'inter',newtabClockWeight:700,

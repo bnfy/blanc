@@ -21,6 +21,12 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-23 — The desktop Start Page lists no tab groups (V40, owner).**
+  "I didn't mean to keep these in the 2.0 start page." The groups are still in
+  the ⌘L panel. F16-1's "it shows resumable tab groups" step now checks both.
+  Night 20261224-0037 failed on that step alone, because the removal
+  (`77e0703f7`) had been checked only against `newtab-layouts.feature`. The
+  iPhone and Android apps never listed groups there.
 - **Blanc Beta reports its launches (owner, 2026-12-23); unreleased.** No public
   desktop beta had ever sent a usage event, because `BlancReleaseVersion()` is
   empty outside tests, so people who moved to the beta looked like people who

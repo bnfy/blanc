@@ -7,29 +7,27 @@ import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {NativeFixture} from './lib/fixture.mjs';
-import {installDriver} from './lib/test-driver.mjs';
+import {waitFor} from './lib/cdp.mjs';
 import {assertRendering,assertNodeRuntime} from './lib/render-guard.mjs';
 import {jsLiteral} from './lib/js-literal.mjs';
-import {createWorld} from './world.mjs';
+import {openStartPage} from './lib/open-start-page.mjs';
 const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
 assertNodeRuntime();assert.equal(fs.existsSync(out),false,'expected a new output folder; found an existing folder');fs.mkdirSync(out,{recursive:true});
-const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,checks:[]};
+const f=new NativeFixture(),result={candidate:config.candidate,checks:[]};
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-recheck-f54-'));
 const visible=()=>assertRendering(e=>f.host.eval(e));
 const FONTS=[{id:'allo',name:'Allo'},{id:'flex',name:'Roboto Flex'}];
-const FACES={allo:{family:'Allo',variation:'"ROND" 50'},flex:{family:'Blanc Clock Flex',variation:'"wdth" 100'}};
-const newStartPage=async()=>{const before=new Set((await f.targets()).map(t=>t.id));await w.call('newTab');
- const t=await w.waitFor(async()=>(await f.targets()).find(t=>t.type==='page'&&/newtab/.test(t.url)&&!before.has(t.id)),Boolean,'F54 expected a new Start Page target',10000).catch(e=>assert.fail(e.message));
- const cdp=await f.connectTarget(t);await w.waitFor(()=>cdp.eval(`document.body.classList.contains('layout-ready')`),Boolean,'F54 expected the Start Page drawn',10000).catch(e=>assert.fail(e.message));return cdp;};
+const FACES={allo:{family:'Allo',variation:'"ROND" 10'},flex:{family:'Blanc Clock Flex',variation:'"wdth" 100'}};
 const read=cdp=>cdp.eval(`(()=>{const e=document.getElementById('bbClock'),css=getComputedStyle(e);return {
  font:clockState?.font,color:clockState?.color,tone:clockState?.tone,style:clockState?.style,
+ weight:clockState?.weight,height:clockState?.height,drawnWeight:css.fontWeight,slider:document.getElementById('clockWeight').value,
  appliedFont:e.dataset.font,family:css.fontFamily,variation:css.fontVariationSettings,ink:css.color,
  shown:css.display!=='none'&&css.visibility==='visible'&&Number(css.opacity)===1&&e.getBoundingClientRect().height>0&&e.textContent.length>0,
  selectedFonts:[...document.querySelectorAll('[data-clock-font-pick]')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.clockFontPick),
  selectedColors:[...document.querySelectorAll('[data-clock-color-pick]')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.clockColorPick)};})()`);
 try{
- await f.launch(config,path.join(parent,'fixture'),{testHooks:true,diskAssets:false});await installDriver(f.host);await visible();await w.reset();
- const page=await newStartPage();
+ await f.launch(config,path.join(parent,'fixture'),{diskAssets:false});await visible();
+ const page=await openStartPage(f,{firstRun:true});
  const controls=await page.eval(`(()=>{const p=document.getElementById('customizePopover');if(!p.matches(':popover-open'))document.getElementById('customizeButton').click();
   const customizeOpen=p.matches(':popover-open');document.getElementById('clockStyleOpen').click();
   return {customizeOpen,clockOpen:document.getElementById('clockPopover').matches(':popover-open'),
@@ -42,13 +40,16 @@ try{
  result.checks.push('Clock Font & color offers exactly Allo and Roboto Flex');
 
  let before=await read(page);
- const defaults={font:before.font,color:before.color,tone:before.tone,style:before.style};
- assert.deepEqual(defaults,{font:'allo',color:'auto',tone:50,style:'solid'},`F54 expected the Allo/Automatic/tone 50/Solid defaults; found ${JSON.stringify(defaults)}`);
+ const {font,color,tone,style,weight,height,drawnWeight,slider,variation,selectedFonts,selectedColors}=before;
+ const defaults={font,color,tone,style,weight,height,drawnWeight,slider,variation,selectedFonts,selectedColors};
+ assert.deepEqual(defaults,{font:'allo',color:'auto',tone:50,style:'solid',weight:870,height:100,
+  drawnWeight:'870',slider:'870',variation:FACES.allo.variation,selectedFonts:['allo'],selectedColors:['auto']});
+ result.checks.push('the default Solid Allo clock and its controls agree on weight 870 and Automatic color');
  // Start with a different face so even Allo must change the CSS;
  // finish on non-default Flex so a lost font write cannot pass persistence.
  for(const font of ['flex','allo','flex']){
   await page.eval(`document.querySelector('[data-clock-font-pick='+${jsLiteral(font)}+']').click(),1`);
-  const d=await w.waitFor(()=>read(page),d=>d.font===font&&d.appliedFont===font&&d.selectedFonts.length===1&&d.selectedFonts[0]===font,'F54 expected '+font+' saved, applied and selected',8000).catch(e=>assert.fail(e.message));
+  const d=await waitFor(()=>read(page),d=>d.font===font&&d.appliedFont===font&&d.selectedFonts.length===1&&d.selectedFonts[0]===font,'F54 expected '+font+' saved, applied and selected',8000).catch(e=>assert.fail(e.message));
   const face=FACES[font],family=d.family.split(',')[0].trim().replaceAll('"',''),variation=face.variation;
   assert.equal(family,face.family,`F54 ${font}: expected computed first font-family ${face.family}; found ${d.family}`);
   assert.equal(d.variation,variation,`F54 ${font}: expected computed font-variation-settings ${variation}; found ${d.variation}`);
@@ -60,12 +61,12 @@ try{
  const colorControl=await page.eval(`(()=>{const b=document.querySelector('[data-clock-color-pick="sky"]');return {present:!!b,enabled:!!b&&!b.disabled};})()`);
  assert.deepEqual(colorControl,{present:true,enabled:true},`F54 expected an enabled Sky color swatch; found ${JSON.stringify(colorControl)}`);
  await page.eval(`document.querySelector('[data-clock-color-pick="sky"]').click(),1`);
- const chosen=await w.waitFor(()=>read(page),d=>d.color==='sky'&&d.selectedColors.length===1&&d.selectedColors[0]==='sky'&&d.ink==='rgb(55, 102, 148)','F54 expected Sky selected and applied as rgb(55, 102, 148) at shipping tone 50',8000).catch(e=>assert.fail(e.message));
+ const chosen=await waitFor(()=>read(page),d=>d.color==='sky'&&d.selectedColors.length===1&&d.selectedColors[0]==='sky'&&d.ink==='rgb(55, 102, 148)','F54 expected Sky selected and applied as rgb(55, 102, 148) at shipping tone 50',8000).catch(e=>assert.fail(e.message));
  assert.notEqual(chosen.ink,before.ink,`F54 expected choosing Sky to change the clock color from ${before.ink}; found ${chosen.ink}`);
  result.checks.push('choosing Sky changes the clock\'s computed color to the shipping Sky color at tone 50');
 
- await w.relaunch();await visible();
- const next=await newStartPage(),d=await read(next);
+ await f.stop();await f.start(f.base+'/initial');await visible();
+ const next=await openStartPage(f),d=await read(next);
  const kept={font:d.font,appliedFont:d.appliedFont,family:d.family,variation:d.variation,color:d.color,tone:d.tone,ink:d.ink,selectedFonts:d.selectedFonts,selectedColors:d.selectedColors,shown:d.shown};
  const expected={font:'flex',appliedFont:'flex',family:chosen.family,variation:chosen.variation,color:'sky',tone:50,ink:'rgb(55, 102, 148)',selectedFonts:['flex'],selectedColors:['sky'],shown:true};
  assert.deepEqual(kept,expected,`F54 expected the chosen Flex font and Sky color applied after relaunch ${JSON.stringify(expected)}; found ${JSON.stringify(kept)}`);

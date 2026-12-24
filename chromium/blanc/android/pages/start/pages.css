@@ -1283,7 +1283,6 @@ a.ledger-label:hover { color: var(--accent); }
   gap: 14px;
   margin-top: 16px;
 }
-.ledger-groups { gap: 12px; }
 
 .fav {
   display: flex;
@@ -1379,14 +1378,7 @@ a.ledger-label:hover { color: var(--accent); }
 
 /* Group rows are buttons (they act on the app, not a URL) — strip the
    global button chrome back to a bare ledger line. */
-.group-row { background: none; border: none; padding: 0; font: inherit; text-align: left; }
-.group-row:hover { background: none; border: none; color: inherit; }
-.group-row .gname { font-family: var(--font-text); font-size: 13px; color: var(--text); }
-.group-row .gcount { font-family: var(--font-text); font-size: 11.5px; color: var(--text-dim); }
-.group-row:hover .gname { color: var(--accent); }
 
-.cluster { display: inline-flex; gap: 4px; align-items: center; }
-.cluster i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0.85; }
 
 
 /* Quiet Patron pill on the footer's left, hidden for Patrons, in private
@@ -3452,29 +3444,6 @@ body:not([data-layout="ledger"]) .ledger-footer {
 #mahjongLink:hover { color: var(--text); text-decoration: underline; }
 #mahjongLink:focus-visible { color: var(--text); outline: 1px solid var(--text-dim); outline-offset: 3px; border-radius: 2px; }
 
-/* Shared group chip (billboard, shelf, tally) */
-.group-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 6px 14px;
-  background: none;
-  color: var(--text);
-  cursor: pointer;
-}
-.group-chip:hover { border-color: var(--text-dim); }
-.group-chip .chip-dots { display: inline-flex; gap: 3px; }
-.group-chip .chip-dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--text-dim);
-  font-style: normal;
-}
-.group-chip .chip-name { font-family: var(--font-text); font-size: 12px; }
-.group-chip .chip-count { font-family: var(--font-text); font-size: 11px; color: var(--text-dim); }
 
 /* ---------- billboard ---------- */
 .billboard {
@@ -3597,10 +3566,6 @@ body:not([data-layout="ledger"]) .ledger-footer {
   .bb-site-dismiss,
   .bb-site-pin { opacity: 1; pointer-events: auto; transform: scale(1); }
 }
-.bb-groups { display: flex; gap: 14px; margin-top: 38px; }
-/* The billboard's chips are the one place the prototype sizes them up. */
-.bb-groups .group-chip { padding: 7px 16px; }
-.bb-groups .group-chip .chip-name { font-size: 12.5px; }
 
 /* ---------- shelf ---------- */
 .shelf {
@@ -3656,7 +3621,6 @@ body:not([data-layout="ledger"]) .ledger-footer {
   color: var(--text-dim);
   letter-spacing: 0.12em;
 }
-.shelf-chiprow { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
 .shelf-stat { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; }
 .shelf-count {
   font-family: var(--font-ui);
@@ -3674,8 +3638,6 @@ body:not([data-layout="ledger"]) .ledger-footer {
    verbatim — including the shipped 22px lettered tile, which is what the
    ledger actually renders today. */
 .tally-label { margin-top: 44px; }
-.tally-label-groups { margin-top: 40px; }
-.tally-chiprow { display: flex; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
 .tally-right {
   user-select: none;
 }
@@ -3728,7 +3690,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
    so ellipsis can engage (a 1fr track's min-content floor is otherwise the
    full nowrap text), and the fixed insets/columns gain narrow-window floors. */
 .shelf-tile, .shelf-card { min-width: 0; }
-.bb-favs, .bb-groups { flex-wrap: wrap; justify-content: center; }
+.bb-favs { flex-wrap: wrap; justify-content: center; }
 /* One line: a short site name, ellipsized only if a name is still too long
    for its 96px slot. The full title is the tooltip and accessible name. */
 .bb-fav .label {
@@ -3897,10 +3859,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
   border-color: color-mix(in srgb, var(--border) 84%, transparent);
 }
 .fav .name { font-size: 14px; }
-.fav .host,
-.group-row .gcount { color: var(--text-dim); }
-.group-row .gname { font-family: var(--font-text); }
-.cluster i { background: var(--accent); }
+.fav .host { color: var(--text-dim); }
 
 
 /* Billboard: a centered clock and recents composition, set slightly above
@@ -3923,7 +3882,6 @@ body:not([data-layout="ledger"]) .ledger-footer {
 .bb-fav .tile { width: 42px; height: 42px; font-size: 17px; }
 .bb-fav .tile.has-icon { background-size: 26px; }
 .bb-fav .label { font-family: var(--font-text); font-size: 11px; }
-.bb-groups { margin-top: 24px; }
 
 /* Shelf: dense, modular cards with enough space on wide screens for the
    shared moving-in checklist at the right edge. */
@@ -3941,7 +3899,6 @@ body:not([data-layout="ledger"]) .ledger-footer {
 /* Tally: readable lists on the left, data on the right, and a reserved lower
    right zone for the migration checklist. */
 .tally-label { margin-top: 0; }
-.tally-label-groups { margin-top: 32px; }
 .tally-count {
   margin-top: 10px;
   font-family: var(--font-ui);
@@ -4196,7 +4153,6 @@ body:not([data-layout="ledger"]) .ledger-footer {
   .start-brand-mark { width: 40px; height: 40px; }
   .bb-clock { font-size: clamp(60px, 11vw, 90px); }
   .bb-favs { margin-top: 20px; }
-  .bb-groups { margin-top: 14px; }
 }
 
 /* ---------- Start page frame (2026-10-05 polish) ----------
@@ -4488,7 +4444,6 @@ body[data-layout="tally"] #layoutTally { display: grid; }
 }
 .fav .name { font-size: 14px; line-height: 1.45; font-weight: 450; letter-spacing: 0; }
 .fav .host,
-.group-row .gcount,
 .shelf-tile .host,
 .shelf-unit,
 .bb-blocked,
@@ -4522,12 +4477,6 @@ body[data-layout="tally"] #layoutTally { display: grid; }
   background: var(--start-card-fill);
   box-shadow: var(--start-shadow-card), var(--start-card-highlight);
   backdrop-filter: blur(12px) saturate(140%);
-}
-.group-chip {
-  border-color: color-mix(in srgb, var(--border) 80%, transparent);
-  border-radius: 999px;
-  background: transparent;
-  backdrop-filter: none;
 }
 
 /* Footer: no hard line. A soft fade appears only while content actually
@@ -4581,7 +4530,6 @@ body.has-underflow .ledger-footer::before { opacity: 1; }
   .ledger-footer::before { display: none; }
   .shelf-tile,
   .shelf-card,
-  .group-chip,
   .start-customize,
   .start-customize-popover,
   .clock-popover,
@@ -4627,7 +4575,6 @@ body.layout-ready .start-content > main { transition: opacity 160ms var(--start-
 .fav,
 .bb-fav,
 .shelf-tile,
-.group-chip,
 .layout-preview,
 .start-customize,
 .js-patron-callout { transition: transform 120ms var(--start-ease), border-color 120ms ease; }
@@ -4638,7 +4585,6 @@ body.layout-ready .start-content > main { transition: opacity 160ms var(--start-
 .fav:active,
 .bb-fav:active,
 .shelf-tile:active,
-.group-chip:active,
 .layout-preview:active,
 .start-customize:active { transform: scale(0.98); transition-duration: 0ms; }
 
@@ -4656,7 +4602,6 @@ body.layout-ready .start-content > main { transition: opacity 160ms var(--start-
   .fav:active,
   .bb-fav:active,
   .shelf-tile:active,
-  .group-chip:active,
   .layout-preview:active,
   .start-customize:active,
   .migration-checklist-shell:has(> .migration-checklist-compact:active),
@@ -4699,7 +4644,6 @@ body[data-layout="ledger"] .ledger:not(:has(.ledger-col-secondary > section:not(
 .ledger-spread:not(:has(.ledger-col-secondary > section:not([hidden]))) .ledger-col-secondary { display: none; }
 .ledger-col > .ledger-section:first-child,
 .ledger-col > .ledger-section[hidden] + .ledger-section { margin-top: 0; }
-.group-row .cluster { flex: 0 0 46px; width: 46px; justify-content: flex-end; }
 @media (max-width: 900px) {
   .ledger-spread { grid-template-columns: minmax(0, 1fr); }
 }
@@ -4728,16 +4672,10 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
 #layoutShelf[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 #shFavorites,
 .shelf-cards { display: contents; }
-.shelf-card-groups { grid-column: span 3; }
-#layoutShelf[data-columns="2"] .shelf-card-groups { grid-column: span 1; }
-#layoutShelf[data-columns="3"] .shelf-card-groups { grid-column: span 2; }
-#layoutShelf[data-columns="4"] .shelf-card-groups { grid-column: span 3; }
-#layoutShelf:has(.shelf-card-blocked[hidden]) .shelf-card-groups { grid-column: 1 / -1; }
 .shelf-tile { min-height: 92px; padding: 14px; gap: 12px; }
 .shelf-card { min-height: 0; padding: 14px; }
 @media (max-width: 760px) {
   #layoutShelf[data-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #layoutShelf[data-columns] .shelf-card-groups,
   .shelf-card-blocked { grid-column: 1 / -1; }
 }
 
@@ -5772,8 +5710,6 @@ body.ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink] {
 
 /* Tab group colors (spec 2026-10-17-tab-group-colors-design.md): a colored
    group's dots on the Start Page take its color. */
-.cluster.group-colored i,
-.chip-dots.group-colored i { background: var(--group-color); opacity: 1; }
 
 /* Billboard clock Font & Color (spec 2026-10-21-billboard-clock-style-design.md).
    newtab.js sets data-font, data-style and --clock-weight on the clock, and
