@@ -23,7 +23,6 @@ const ALLOWED = [
   'pages/404.astro → 404',
   'pages/ambassadors.astro → Blanc ambassador pilot',
   'pages/features.astro → Patron',
-  'pages/features/security.astro → public v1.27.0 · October 3, 2026',
   // The cinematic homepage carries none: the owner cut its four on October 15,
   // 2026 ("we need to cool it with all the eyebrow usage").
   // The Mail page (owner, December 4, 2026, Direction A): status and platform

@@ -27,6 +27,7 @@ const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
 const blocking2Ledger = JSON.parse(read('docs/website-blanc-2-ad-blocking-claims.json'));
 const private2Ledger = JSON.parse(read('docs/website-blanc-2-private-tabs-claims.json'));
+const security2Ledger = JSON.parse(read('docs/website-blanc-2-security-claims.json'));
 const sync2Ledger = JSON.parse(read('docs/website-blanc-2-sync-claims.json'));
 const profiles2Ledger = JSON.parse(read('docs/website-blanc-2-profiles-claims.json'));
 const spaces2Ledger = JSON.parse(read('docs/website-blanc-2-workspaces-claims.json'));
@@ -75,7 +76,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger, spaces2Ledger, profiles2Ledger, sync2Ledger, blocking2Ledger, private2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger, spaces2Ledger, profiles2Ledger, sync2Ledger, blocking2Ledger, private2Ledger, security2Ledger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -160,7 +161,9 @@ test('the Privacy & Security page resolves to verified public v1.52.0 evidence',
   assert.ok(read('site/src/components/ReleaseEvidence.astro').includes(record.completedReleaseEvidenceRevision));
   for (const claim of record.claims) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
-    assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
+    // The Security guide replaced two Blanc 1 paragraphs. Keep verifying their release evidence below.
+    const retired = claim.source === security2Ledger.retiredFrom && security2Ledger.retiredWording.includes(claim.exactWording);
+    assert.equal(normalize(read(claim.source)).includes(claim.exactWording), !retired, `${claim.id}: exact wording drifted`);
     assert.ok(claim.evidenceGroups.length, `${claim.id}: no release evidence`);
     for (const key of claim.evidenceGroups) {
       const group = record.evidenceGroups[key];
@@ -214,6 +217,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Security guide', security2Ledger, 'site/src/pages/features/security.astro'],
   ['Private tabs guide', private2Ledger, 'site/src/pages/features/private-tabs.astro'],
   ['Ad blocking guide', blocking2Ledger, 'site/src/pages/features/ad-blocking.astro'],
   ['Sync guide', sync2Ledger, 'site/src/pages/features/sync.astro'],
@@ -254,6 +258,36 @@ for (const [name, record, pageSource] of [
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
   }
+});
+
+test('Security uses the desktop site information states, permissions and exception removal', () => {
+  const guide = read(security2Ledger.retiredFrom);
+  const messages = JSON.parse(read('copy/messages/en.json'));
+  const used = [...guide.matchAll(/messages\['([^']+)'\]\.message/g)].map(m => m[1]);
+  assert.deepEqual(used, ['siteSecurity.secure.title', 'siteSecurity.secure.summary',
+    'siteSecurity.insecure.title', 'siteSecurity.insecure.summary', 'siteSecurity.certError.title', 'certError.dateInvalid']);
+  for (const { publicRelease } of Object.values(security2Ledger.releases)) {
+    const source = file => execFileSync('git', ['show', publicRelease + ':' + file],
+      {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+    const strings = JSON.parse(source('copy/messages/en.json'));
+    for (const key of used) assert.equal(messages[key].message, strings[key].message, publicRelease + ' ' + key);
+    const host = source('chromium/blanc/island/host.js');
+    assert.ok(host.includes('tab.siteInfo = BlancSiteSecurity.buildSiteInfo(tab.committedUrl'));
+    assert.ok(host.includes("certificateError: certificate?.state === 'error'"));
+    const model = source('chromium/blanc/island/site-security.js');
+    assert.ok(model.includes("ERR_CERT_DATE_INVALID: 'certError.dateInvalid'"));
+    const panel = source('chromium/blanc/island/overlay.js');
+    assert.ok(panel.includes("panelSiteInfo.addEventListener('click'"));
+    assert.ok(panel.includes('window.browserAPI.siteInfoForgetCertificateException()'));
+    assert.ok(source('chromium/blanc/browser/ui/blanc_prototype_ui.cc').includes('RevokeUserAllowExceptionsHard'));
+    const prompts = source('chromium/blanc/browser/ui/permission_prompt.inc');
+    for (const type of ['kMicStream', 'kCameraStream', 'kGeolocation', 'kNotifications']) {
+      assert.ok(prompts.includes('RequestType::' + type), publicRelease + ' ' + type);
+    }
+    assert.ok(source('chromium/blanc/island/extensions.js').includes('detail.siteAccess'));
+  }
+  assert.ok(guide.includes('Stop allowing') && guide.includes('Chrome Web Store'));
+  assert.ok(!guide.includes('No general extension installation'));
 });
 
 test('the Private Tabs guide follows desktop session, Island and search behavior', () => {

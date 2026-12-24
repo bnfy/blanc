@@ -477,7 +477,10 @@ test('every resting-Island figure on the site is the native window, not a hand-d
   const blocker = read('site/src/pages/features/ad-blocking.astro');
   assert.match(blocker, /role="switch" aria-label="Ad &amp; tracker protection for this site"/);
   assert.match(blocker, /src="\/blocker-shield-bronze\.webp"/);
-  assert.match(read('site/src/pages/features/security.astro'), /<NativeWindowFigure\b/);
+  const security = read('site/src/pages/features/security.astro');
+  assert.match(security, /class="connection-options" role="radiogroup"/);
+  assert.match(security, /siteSecurity\.certError\.title/);
+  assert.doesNotMatch(security, /<NativeWindowFigure\b|\/shots\/desktop\/github\.jpg/);
   const walk = dir => fs.readdirSync(path.join(root, dir), {withFileTypes: true})
     .flatMap(entry => entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`]);
   for (const file of walk('site/src').filter(file => file.endsWith('.astro'))) {
