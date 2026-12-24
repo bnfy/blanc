@@ -309,10 +309,19 @@ try{
  await check('native title edit, folder move and folder rename from Mac merge on peer',async()=>{
   const row=(await nativeFavorites()).find(x=>x.url===later);
   await w.native('desktopSyncRenameFavorite',[later,'Mac renamed title']);
-  await w.call('openFavoritesSheet');
-  await until(()=>w.hostEval(`document.querySelector('#sheet')?.contentWindow?.bowserPages?.bookmarks !== undefined`),Boolean,'Favorites sheet bridge');
-  await w.hostEval(`document.querySelector('#sheet').contentWindow.bowserPages.bookmarks.setFolder(${JSON.stringify(row.id)},'Mac folder')`);
-  await w.hostEval(`document.querySelector('#sheet').contentWindow.bowserPages.bookmarks.renameFolder('Mac folder','Mac renamed')`);
+  // Favorites is a page in a tab of its own (it was a sheet until November 2026).
+  const from=String((await w.snapshot()).activeTabId);
+  assert.equal(await w.native('previewPageCommand',['bookmarks']),true);
+  const opened=await w.waitForState(x=>x.tabs.find(t=>t.id===x.activeTabId)?.url==='blanc://bookmarks/',{timeout:10000});
+  const favoritesTab=String(opened.activeTabId);
+  await until(()=>w.call('favoritesPageReady'),Boolean,'Favorites page');
+  const favorites=await tabPage(w,favoritesTab);
+  // The page moves a Favorite only into a folder that exists.
+  const bridge=call=>favorites.evalExpression(`window.bowserPages.bookmarks.${call}`);
+  assert.equal((await bridge(`createFolder(null,'Mac folder')`)).ok,true,'folder made');
+  assert.equal((await bridge(`setFolder(${JSON.stringify(row.id)},'Mac folder')`)).ok,true,'Favorite moved');
+  assert.equal((await bridge(`renameFolder('Mac folder','Mac renamed')`)).ok,true,'folder renamed');
+  await w.call('activateTab',from);await w.call('closeTab',favoritesTab);
   await until(async()=>{await pump();return peerFavorites();},l=>l.some(x=>x.url===later&&x.folder==='Mac renamed'&&x.title==='Mac renamed title'),'Mac folder edit');
  });
  await check('peer title rename and folder move merge on Mac',async()=>{

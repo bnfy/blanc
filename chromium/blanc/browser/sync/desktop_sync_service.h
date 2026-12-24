@@ -10,6 +10,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <vector>
 
 #include "blanc/buildflags.h"
 #include "base/files/file_path.h"
@@ -80,6 +81,10 @@ class DesktopSyncService final : public ProfileObserver,
   void Status(bool ok, const std::string& json);
   void Favorites();
   void PlanFavorites(bool ok, const std::string& json);
+  // One Favorite the account changed: what this computer held when the pass
+  // was planned, and what it is to hold.
+  struct FavoriteWrite { std::string url; base::Value before, after; };
+  void ApplyFavorites(std::vector<FavoriteWrite> writes);
   void ReplayOutgoing();
   void Settings();
   void PlanSettings(bool ok, const std::string& json);

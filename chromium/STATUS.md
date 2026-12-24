@@ -40,6 +40,31 @@ hardware stays pending.
   beside it, still open: turning Sync off and on again within a minute can
   show a failure though Sync turns on (`sync.startNew` waits for the runner's
   request window, and isn't among the calls allowed to wait).
+- **2026-12-24 — Desktop Favorites sync a pass at a time, not an address at a time; unreleased.**
+  `DesktopSyncService::PlanFavorites` ended at the first address that needed
+  anything, so each Favorite cost a whole pass either way. A pass now takes in
+  up to 100 changes from the account (`ApplyFavorites`), and the next pass
+  publishes up to 100 of this computer's (`kFavoritesPerPass` in
+  `sync/runner_wait.h`); changes from the account are written first. The
+  upload journal (`outgoing`) holds a pass of addresses under `entries`; a
+  pass of one keeps the earlier shape, and a journal an earlier build wrote
+  still replays (`OutgoingEntries`). Every journaled address is still checked
+  against its own row of the payload when the state is read. A publish that
+  also changes what the pass has recorded as seen now waits for the runner's
+  store check, as a pass without a publish always did. Measured on Mac Studio
+  Prototypes with `tests/native-sync-favorites-batch.mjs` (150 Favorites and a
+  second device): taking them in went from 16.7 s to 0.5 s, publishing 150
+  renames from 32.9 s to 0.6 s, and 75 removals from 8.6 s to 0.5 s; both
+  devices end with the same Favorites and no error (`macos-f53de1c9fcce547a`;
+  the build before it fails the check's 8 s limit three times). The desktop
+  Sync gate, `tests/desktop-sync.mjs`, passes all 22 checks on that build,
+  among them a stalled runner, a refused state write and a killed runner. Its
+  Favorites step had been stale since Favorites became a page in a tab (it
+  looked for the sheet) and now uses the page, making the folder before moving
+  a Favorite into it. One earlier run of the gate stopped once at "Mac Send
+  received by peer", a tabs check, and passed that check on the next two runs.
+  Not checked: Windows and Linux (the same C++, not built), and a profile with
+  thousands of Favorites.
 - **2026-12-24 — Nine more Sync faults from the December 24 audit; unreleased.**
   (1) Turning Sync off and on again within a minute no longer shows a failure
   while Sync turns on: `sync.startNew` and `sync.disable` may wait for the
@@ -74,7 +99,8 @@ hardware stays pending.
   change. Not checked on a build: (4) to (7), which are read by shape or run
   against the runner bundle only, the unsynced count (9), and a failed Spaces
   turn-off (3); Windows and Linux were not built; `tests/desktop-sync.mjs` was
-  not rerun. Left open: Favorites still go up one address per pass; the page is
+  not rerun. Left open (Favorites one address per pass is fixed in the entry
+  above): the page is
   English only; `sync.switchWithCode` is not offered; folder order and empty
   folders (`favoritesLayout`) need a newer runner than v1.46.0.
 - **2026-12-24 — The open-tabs switch shows no error after a change that worked; unreleased.**

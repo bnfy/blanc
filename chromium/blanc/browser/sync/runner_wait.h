@@ -3,6 +3,7 @@
 #define BLANC_BROWSER_SYNC_RUNNER_WAIT_H_
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <initializer_list>
 #include <string_view>
 namespace blanc::sync_merge {
@@ -18,6 +19,11 @@ inline bool MayWaitForRunnerWindow(std::string_view method) {
     if (method == allowed) return true;
   return false;
 }
+// How many Favorites one pass publishes, and how many it takes in. One at a
+// time, a first upload of a few hundred took as many passes, each a dozen
+// runner calls. A pass still holds the lane for one bookmark write per
+// address, so it is not the whole list.
+inline constexpr std::size_t kFavoritesPerPass = 100;
 // Only a responsive runner reporting a real scheduler wait gets more time.
 // The shipping request window is one minute; never trust an arbitrary date
 // from the utility process or extend the caller's monotonic hard deadline.

@@ -243,3 +243,44 @@ test('the Sync service keeps its profile loaded while Blanc runs', () => {
   assert.match(destroyed.slice(0, destroyed.indexOf('\n}')), /profile_keep_alive_\.reset\(\);/);
   assert.match(gn, /"\/\/chrome\/browser\/profiles\/keep_alive",/);
 });
+
+// Favorites went up, and came in, one address per pass: each pass is a dozen runner calls and
+// a wait, so a first upload of a few hundred Favorites took as many passes. The service is
+// Chromium code and runs only in a build (tests/native-sync-favorites-batch.mjs times it
+// there), so these read its shape.
+test('a pass publishes and applies every Favorite it can, not the first one it meets', () => {
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const h = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.h'), 'utf8');
+  const plan = cc.slice(cc.indexOf('void DesktopSyncService::PlanFavorites('), cc.indexOf('void DesktopSyncService::ApplyFavorites('));
+  assert.ok(plan.length > 0, 'PlanFavorites is followed by ApplyFavorites');
+  const loop = plan.slice(plan.indexOf('  for (const auto& url : urls) {'), plan.indexOf('  if (!applies.empty()) {'));
+  assert.ok(loop.length > 0, 'the planning loop ends before the writes start');
+  assert.doesNotMatch(loop, /\breturn;/, 'no address ends the loop for the ones after it');
+  assert.match(loop, /if \(publish_entries\.size\(\) >= sync_merge::kFavoritesPerPass\) continue;/);
+  assert.match(loop, /if \(applies\.size\(\) >= sync_merge::kFavoritesPerPass\) continue;/);
+  // Changes from the account are written first; what this computer publishes waits a pass.
+  const after = plan.slice(plan.indexOf('  if (!applies.empty()) {'));
+  assert.ok(after.indexOf('ApplyFavorites') < after.indexOf('"outgoing"'));
+  assert.match(h, /void ApplyFavorites\(std::vector<FavoriteWrite> writes\);/);
+  // One the person changed since the plan is skipped, not written over; its journal stays.
+  const apply = cc.slice(cc.indexOf('void DesktopSyncService::ApplyFavorites('), cc.indexOf('void DesktopSyncService::ReplayOutgoing('));
+  assert.match(apply, /Favorite\(now\.Find\(write\.url\)\) != Favorite\(&write\.before\)\) continue;/);
+  assert.match(apply, /Finish\(true\);/);
+});
+
+test('the upload journal holds a pass of addresses, and one written before batching still replays', () => {
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const entries = cc.slice(cc.indexOf('std::optional<base::ListValue> OutgoingEntries('), cc.indexOf('bool ValidOutgoing('));
+  assert.match(entries, /journal\.FindList\("entries"\)/);
+  assert.match(entries, /journal\.FindString\("url"\)/, 'the one-address journal of earlier builds');
+  // Every journaled address is checked against its own row of the payload, whatever the count.
+  const valid = cc.slice(cc.indexOf('bool ValidOutgoing('), cc.indexOf('bool ValidStateRecords('));
+  assert.match(valid, /items->size\(\) != kept \|\| tombstones->size\(\) != removed/);
+  assert.match(valid, /sync_merge::kFavoritesPerPass/);
+  const replay = cc.slice(cc.indexOf('void DesktopSyncService::ReplayOutgoing('), cc.indexOf('void DesktopSyncService::Settings('));
+  assert.match(replay, /OutgoingEntries\(/);
+  assert.doesNotMatch(replay, /journal->FindString\("url"\)/);
+  // A pass of one keeps the shape earlier builds read.
+  const plan = cc.slice(cc.indexOf('void DesktopSyncService::PlanFavorites('), cc.indexOf('void DesktopSyncService::ApplyFavorites('));
+  assert.match(plan, /publish_entries\.size\(\) == 1/);
+});

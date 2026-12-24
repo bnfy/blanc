@@ -125,6 +125,49 @@ bool ValidStoredUrl(const std::string& url) {
   const GURL address(url);
   return address.is_valid() && address.SchemeIsHTTPOrHTTPS() && address.spec() == url;
 }
+// The addresses one pass is publishing, as {url, local} rows. A build before
+// batching journaled one address at the top level; a pass of one still does,
+// so that build reads it too.
+std::optional<base::ListValue> OutgoingEntries(const base::DictValue& journal) {
+  base::ListValue entries;
+  if (const auto* list = journal.FindList("entries")) {
+    entries = list->Clone();
+  } else if (const auto* url = journal.FindString("url"); url && journal.Find("local")) {
+    entries.Append(base::DictValue().Set("url", *url).Set("local", journal.Find("local")->Clone()));
+  }
+  if (entries.empty()) return std::nullopt;
+  for (const auto& entry : entries)
+    if (!entry.is_dict() || !entry.GetDict().FindString("url") || !entry.GetDict().Find("local")) return std::nullopt;
+  return entries;
+}
+bool ValidOutgoing(const base::DictValue& journal) {
+  const auto entries = OutgoingEntries(journal);
+  const auto* payload = journal.FindDict("payload");
+  const auto* items = payload ? payload->FindList("items") : nullptr;
+  const auto* tombstones = payload ? payload->FindList("tombstones") : nullptr;
+  if (!entries || !items || !tombstones || entries->size() > sync_merge::kFavoritesPerPass) return false;
+  // Each journaled address has its own row in the payload, and nothing else is in it.
+  size_t kept = 0, removed = 0;
+  std::set<std::string> urls;
+  for (const auto& row : *entries) {
+    const auto& url = *row.GetDict().FindString("url");
+    const auto& local = *row.GetDict().Find("local");
+    if (!ValidStoredUrl(url) || !ValidStoredFavorite(local) || !urls.insert(url).second) return false;
+    ++(local.is_none() ? removed : kept);
+    bool found = false;
+    for (const auto& entry : local.is_none() ? *tombstones : *items) {
+      if (!entry.is_dict()) return false;
+      const auto* wire = entry.GetDict().FindString("url");
+      if (!wire || GURL(*wire).spec() != url) continue;
+      const auto at = entry.GetDict().FindDouble(local.is_none() ? "deletedAt" : "updatedAt");
+      if (!at || !std::isfinite(*at) || *at <= 0 || (!local.is_none() && Favorite(&entry) != Favorite(&local))) return false;
+      found = true;
+    }
+    if (!found) return false;
+  }
+  if (items->size() != kept || tombstones->size() != removed) return false;
+  return true;
+}
 bool ValidStateRecords(const base::DictValue& state) {
   for (auto [url, value] : *state.FindDict("seen"))
     if (!ValidStoredUrl(url) || value.is_none() || !ValidStoredFavorite(value)) return false;
@@ -152,22 +195,7 @@ bool ValidStateRecords(const base::DictValue& state) {
   }
   const auto* pending = state.Find("outgoing");
   if (!pending) return true;
-  if (!pending->is_dict()) return false;
-  const auto& journal = pending->GetDict();
-  const auto* url = journal.FindString("url");
-  const auto* local = journal.Find("local");
-  const auto* payload = journal.FindDict("payload");
-  if (!url || !ValidStoredUrl(*url) || !local || !ValidStoredFavorite(*local) || !payload) return false;
-  const auto* items = payload->FindList("items");
-  const auto* tombstones = payload->FindList("tombstones");
-  if (!items || !tombstones || items->size() != (local->is_none() ? 0u : 1u) ||
-      tombstones->size() != (local->is_none() ? 1u : 0u)) return false;
-  const auto& entry = local->is_none() ? (*tombstones)[0] : (*items)[0];
-  if (!entry.is_dict()) return false;
-  const auto* wire = entry.GetDict().FindString("url");
-  const auto at = entry.GetDict().FindDouble(local->is_none() ? "deletedAt" : "updatedAt");
-  return wire && GURL(*wire).spec() == *url && at && std::isfinite(*at) && *at > 0 &&
-         (local->is_none() || Favorite(&entry) == Favorite(local));
+  return pending->is_dict() && ValidOutgoing(pending->GetDict());
 }
 // The Electron profile importer stages Sync's stores beside the profile
 // (blanc/browser/ui/profile_import.inc). They are taken up here, before the
@@ -673,6 +701,13 @@ void DesktopSyncService::PlanFavorites(bool ok, const std::string& json) {
   // included in the refreshed count before an answer is consumed.
   if (*next.FindString("consent") == "pending" && pending_uploads_.empty()) next.Set("consent", "accepted");
 
+  // Every address goes in this pass, up to kFavoritesPerPass each way, where
+  // the first one that needed anything used to end it. What the account
+  // changed is written first; what this computer publishes waits for the next
+  // pass, 100 ms later.
+  base::ListValue publish_entries;
+  auto publish = base::DictValue().Set("items", base::ListValue()).Set("tombstones", base::ListValue());
+  std::vector<FavoriteWrite> applies;
   for (const auto& url : urls) {
     if (blocked.contains(url) || excluded->contains(url)) continue;
     auto mine = ValueAt(local, url), other = ValueAt(theirs, url);
@@ -693,12 +728,12 @@ void DesktopSyncService::PlanFavorites(bool ok, const std::string& json) {
         *next.FindString("consent") != "pending");
     if (direction == sync_merge::Direction::kAskFirstUpload) continue;
     if (direction == sync_merge::Direction::kPublishLocal) {
+      if (publish_entries.size() >= sync_merge::kFavoritesPerPass) continue;
       const double now = local_changes_.contains(url) ? local_changes_.at(url) : base::Time::Now().InMillisecondsFSinceUnixEpoch();
-      auto payload = base::DictValue().Set("items", base::ListValue()).Set("tombstones", base::ListValue());
       const auto* original = raw.FindDict(url);
       const auto* wire_url = original ? original->FindString("url") : nullptr;
       if (mine.is_none()) {
-        payload.FindList("tombstones")->Append(base::DictValue().Set("url", wire_url ? *wire_url : url).Set("deletedAt", now));
+        publish.FindList("tombstones")->Append(base::DictValue().Set("url", wire_url ? *wire_url : url).Set("deletedAt", now));
       } else {
         auto item = original ? original->Clone() : base::DictValue()
             .Set("url", url).Set("id", base::Uuid::GenerateRandomV4().AsLowercaseString())
@@ -706,36 +741,17 @@ void DesktopSyncService::PlanFavorites(bool ok, const std::string& json) {
         item.Set("title", mine.GetDict().Find("title")->Clone());
         item.Set("folder", mine.GetDict().Find("folder")->Clone());
         item.Set("updatedAt", now);
-        payload.FindList("items")->Append(std::move(item));
+        publish.FindList("items")->Append(std::move(item));
       }
-      next.Set("outgoing", base::DictValue().Set("url", url).Set("local", std::move(mine)).Set("payload", std::move(payload)));
-      // Persist the original proposal and clock before calling the runner.
-      Commit(std::move(next), base::BindOnce(&DesktopSyncService::ReplayOutgoing, weak_factory_.GetWeakPtr()));
-      return;
+      publish_entries.Append(base::DictValue().Set("url", url).Set("local", std::move(mine)));
+      continue;
     }
     if (direction == sync_merge::Direction::kApplyRemote) {
+      if (applies.size() >= sync_merge::kFavoritesPerPass) continue;
       incoming->Set(url, base::DictValue().Set("before", mine.Clone()).Set("after", other.Clone()));
       if (other.is_none()) seen->Remove(url); else seen->Set(url, other.Clone());
-      // Verify the remote store on disk before installing a baseline that
-      // could otherwise turn a failed runner save into a remote deletion.
-      VerifyRunnerFile("bookmarks.json", remote->Clone(), base::BindOnce(
-          [](base::WeakPtr<DesktopSyncService> self, base::DictValue next, std::string url,
-             base::Value before, base::Value after) {
-            if (!self) return;
-            self->Commit(std::move(next), base::BindOnce(
-                [](base::WeakPtr<DesktopSyncService> self, std::string url, base::Value before, base::Value after) {
-                  if (!self) return;
-                  std::set<std::string> blocked;
-                  const auto now = self->LocalFavorites(&blocked);
-                  if (blocked.contains(url) || Favorite(now.Find(url)) != Favorite(&before)) { self->Finish(true); return; }
-                  self->local_changes_.erase(url);
-                  if (!self->ApplyFavorite(url, after)) {
-                    self->Notify("desktop-error", "\"favorite-write-refused\""); self->Finish(); return;
-                  }
-                  self->Finish(true);
-                }, self, std::move(url), std::move(before), std::move(after)));
-          }, weak_factory_.GetWeakPtr(), std::move(next), url, std::move(mine), std::move(other)));
-      return;
+      applies.push_back({url, std::move(mine), std::move(other)});
+      continue;
     }
     if (mine.is_none() && other.is_none()) {
       seen->Remove(url);
@@ -747,20 +763,55 @@ void DesktopSyncService::PlanFavorites(bool ok, const std::string& json) {
       incoming->Set(url, base::DictValue().Set("before", base::Value()).Set("after", mine.Clone()));
     }
   }
+  if (!applies.empty()) {
+    // Verify the remote store on disk before installing a baseline that
+    // could otherwise turn a failed runner save into a remote deletion.
+    VerifyRunnerFile("bookmarks.json", remote->Clone(), base::BindOnce(
+        [](base::WeakPtr<DesktopSyncService> self, base::DictValue next, std::vector<FavoriteWrite> writes) {
+          if (self) self->Commit(std::move(next), base::BindOnce(&DesktopSyncService::ApplyFavorites, self, std::move(writes)));
+        }, weak_factory_.GetWeakPtr(), std::move(next), std::move(applies)));
+    return;
+  }
+  // Persist the original proposals and their clocks before calling the runner.
+  if (publish_entries.size() == 1) {
+    auto& only = publish_entries[0].GetDict();
+    next.Set("outgoing", base::DictValue().Set("url", *only.FindString("url"))
+        .Set("local", only.Find("local")->Clone()).Set("payload", std::move(publish)));
+  } else if (!publish_entries.empty()) {
+    next.Set("outgoing", base::DictValue().Set("entries", std::move(publish_entries)).Set("payload", std::move(publish)));
+  }
+  auto then = next.FindDict("outgoing")
+      ? base::BindOnce(&DesktopSyncService::ReplayOutgoing, weak_factory_.GetWeakPtr())
+      : base::BindOnce(&DesktopSyncService::Settings, weak_factory_.GetWeakPtr());
   if (next != state_ && *next.FindDict("seen") == *state_.FindDict("seen") &&
       *next.FindDict("incoming") == *state_.FindDict("incoming")) {
-    Commit(std::move(next), base::BindOnce(&DesktopSyncService::Settings, weak_factory_.GetWeakPtr()));
+    Commit(std::move(next), std::move(then));
   } else if (next != state_) {
     VerifyRunnerFile("bookmarks.json", remote->Clone(), base::BindOnce(
-        [](base::WeakPtr<DesktopSyncService> self, base::DictValue next) {
-          if (self) self->Commit(std::move(next), base::BindOnce(&DesktopSyncService::Settings, self));
-        }, weak_factory_.GetWeakPtr(), std::move(next)));
-  } else Settings();
+        [](base::WeakPtr<DesktopSyncService> self, base::DictValue next, base::OnceClosure then) {
+          if (self) self->Commit(std::move(next), std::move(then));
+        }, weak_factory_.GetWeakPtr(), std::move(next), std::move(then)));
+  } else std::move(then).Run();
+}
+void DesktopSyncService::ApplyFavorites(std::vector<FavoriteWrite> writes) {
+  std::set<std::string> blocked;
+  const auto now = LocalFavorites(&blocked);
+  for (auto& write : writes) {
+    // Changed on this computer since the pass was planned: its journal stays,
+    // and the next pass decides between the two.
+    if (blocked.contains(write.url) || Favorite(now.Find(write.url)) != Favorite(&write.before)) continue;
+    local_changes_.erase(write.url);
+    if (!ApplyFavorite(write.url, write.after)) {
+      // The ones after it keep their journals and are written by a later pass.
+      Notify("desktop-error", "\"favorite-write-refused\""); Finish(); return;
+    }
+  }
+  Finish(true);
 }
 
 void DesktopSyncService::ReplayOutgoing() {
   const auto* journal = state_.FindDict("outgoing");
-  if (!journal || !journal->FindString("url") || !journal->FindDict("payload") || !journal->Find("local")) {
+  if (!journal || !journal->FindDict("payload") || !OutgoingEntries(*journal)) {
     Fail("invalid-favorite-journal"); return;
   }
   Run("bookmarks.mergeFromSync", Args(base::Value(journal->FindDict("payload")->Clone())), base::BindOnce(
@@ -777,13 +828,16 @@ void DesktopSyncService::ReplayOutgoing() {
             self->VerifyRunnerFile("bookmarks.json", std::move(*snapshot), base::BindOnce([](base::WeakPtr<DesktopSyncService> self) {
               if (!self) return;
               auto next = self->state_.Clone();
-              const auto* journal = next.FindDict("outgoing");
-              const std::string url = *journal->FindString("url");
-              const auto& proposed = *journal->Find("local");
-              if (proposed.is_none()) next.FindDict("seen")->Remove(url);
-              else {
-                next.FindDict("seen")->Set(url, proposed.Clone());
-                next.FindDict("incoming")->Set(url, base::DictValue().Set("before", base::Value()).Set("after", proposed.Clone()));
+              const auto entries = OutgoingEntries(*next.FindDict("outgoing"));
+              if (!entries) { self->Fail("invalid-favorite-journal"); return; }
+              for (const auto& entry : *entries) {
+                const std::string url = *entry.GetDict().FindString("url");
+                const auto& proposed = *entry.GetDict().Find("local");
+                if (proposed.is_none()) next.FindDict("seen")->Remove(url);
+                else {
+                  next.FindDict("seen")->Set(url, proposed.Clone());
+                  next.FindDict("incoming")->Set(url, base::DictValue().Set("before", base::Value()).Set("after", proposed.Clone()));
+                }
               }
               next.Remove("outgoing");
               // Record the submitted local version, then re-read shipping's

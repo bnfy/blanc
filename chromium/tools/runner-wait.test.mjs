@@ -17,6 +17,8 @@ test('native watchdog extends only a bounded, idle scheduler wait',()=>{
 using blanc::sync_merge::RunnerQueueWaitMs;
 int main() {
  assert(RunnerQueueWaitMs(7,0,61000,1000,90000)==65000);
+ // A pass of Favorites: far more than one, small enough to write in one go.
+ assert(blanc::sync_merge::kFavoritesPerPass>=50&&blanc::sync_merge::kFavoritesPerPass<=200);
  assert(RunnerQueueWaitMs(1,0,31000,1000,5000)==5000);
  assert(RunnerQueueWaitMs(0,0,61000,1000,90000)==0);
  assert(RunnerQueueWaitMs(7,1,61000,1000,90000)==0);
