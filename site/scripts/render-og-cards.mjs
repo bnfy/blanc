@@ -76,6 +76,10 @@ const CARDS = [
     identity: { domain: 'blanc.day', favicon: '/favicon.svg' },
   },
   {
+    out: 'feature-ublock-origin.png',
+    layout: 'guide', path: '/ublock-origin-after-chrome', art: '.ubo-art', size: 124, top: 132, width: 566, artTop: 65,
+  },
+  {
     out: 'feature-ad-blocking.png',
     layout: 'guide', slug: 'ad-blocking', art: '.blocker-art', size: 104, top: 116, width: 593, artTop: 105,
   },

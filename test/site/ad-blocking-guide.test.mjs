@@ -85,3 +85,33 @@ test('Ad blocking preserves inbound anchors, social card, reporting and download
   await page.locator('#guides a[href="/features/ad-blocking"]').click();
   await page.waitForURL(base + '/features/ad-blocking');
 });
+
+for (const width of [320, 820, 1440]) {
+  test('uBlock Origin explains both versions and points to the correct downloads at ' + width, async t => {
+    const page = await open(t, width, { javaScriptEnabled: width !== 320 });
+    await page.locator('#ublock-title').click();
+    await page.locator('main a[href="/ublock-origin-after-chrome"]').click();
+    await page.waitForURL(base + '/ublock-origin-after-chrome');
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.locator('.dl-brand').getAttribute('href'), '/');
+    assert.equal(await page.locator('h1').textContent(), 'uBlock Origin.');
+    await page.locator('.ubo-art img').evaluate(img => img.decode());
+    assert.equal(await page.locator('.ubo-art').evaluate(el => el.getAnimations({subtree:true}).length), 0);
+    assert.match(await page.locator('.guide-intro p').innerText(), /Blanc 2 desktop beta uses Blanc Blocker/);
+    assert.equal(await page.locator('.guide-intro .guide-button').getAttribute('href'), '/features/ad-blocking#try-blocking');
+    await page.locator('a[href="#blanc-1"]').click();
+    assert.equal(new URL(page.url()).hash, '#blanc-1');
+    assert.ok(await page.getByText('Restart Blanc', {exact:true}).isVisible());
+    const support = page.getByText('Which computers support it?');
+    await support.press('Enter');
+    assert.ok(await page.getByText(/Rosetta/).isVisible());
+    assert.equal(await page.locator('.guide-end .guide-button').getAttribute('href'), '/download#betas');
+    assert.equal(await page.locator('.ubo-legacy').getAttribute('href'), '/download#legacy');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    if (width === 1440) {
+      await page.locator('.ubo-legacy').click();
+      await page.waitForURL(base + '/download#legacy');
+      await page.locator('details#legacy[open]').waitFor();
+    }
+  });
+}

@@ -1,0 +1,57 @@
+.lost-page {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - clamp(74px, 6.6vw, 106px));
+  padding: clamp(64px, 9vh, 120px) 5% clamp(68px, 10vh, 132px);
+  text-align: center;
+}
+.lost-art {
+  width: min(80vw, 94svh, 860px);
+  position: relative;
+  display: grid;
+  grid-template-columns: 28% 36% 28%;
+  align-items: center;
+  justify-content: space-between;
+}
+.lost-art svg { display: block; width: 100%; }
+.lost-zero {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--gold);
+  transform: rotate(-6deg);
+}
+.lost-zero img {
+  position: absolute;
+  width: 164%;
+  max-width: none;
+  height: auto;
+  top: 4%;
+  left: -28%;
+  transform-origin: 49% 64%;
+}
+.lost-art .lost-question { position: absolute; width: 9.4%; left: 61%; top: -19%; color: var(--orange); transform: rotate(9deg); }
+.lost-page h1 { font-size: clamp(44px, 5.4vw, 88px); line-height: 1; margin: .65em 0 .18em; }
+.lost-page p { font-size: 1.15em; }
+.lost-page .guide-actions { justify-content: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .lost-zero img { animation: lost-look 3.6s ease-in-out; }
+  .lost-art .lost-question { animation: lost-pop .5s 2.45s backwards; transform-origin: 20% 90%; }
+  @keyframes lost-look {
+    0%, 100% { transform: none; }
+    22%, 38% { transform: translateX(-6%) rotate(-5deg); }
+    59%, 72% { transform: translateX(5%) rotate(10deg); }
+  }
+  @keyframes lost-pop {
+    from { transform: scale(0) rotate(-25deg); }
+    65% { transform: scale(1.2) rotate(14deg); }
+  }
+}
+@media (max-width: 600px) {
+  .lost-art { width: 88vw; }
+  .lost-page h1 { max-width: 10ch; font-size: clamp(43px, 12vw, 66px); margin-top: .85em; }
+  .lost-page .guide-actions { gap: 1em; }
+}
