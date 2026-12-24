@@ -1,161 +1,119 @@
 ---
-// Blanc next to Crest, Arc, Helium and Brave. The chart is data
-// (src/data/compare.json); every answer is recorded with its evidence in
-// docs/website-compare-claims-v1.49.0.json, and answers about other browsers
-// link the first-party pages they came from. Spec:
-// docs/superpowers/specs/2026-11-02-compare-page-design.md; upkeep:
-// docs/compare-page-maintenance.md.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
 import data from '../data/compare.json';
-import { visibleColumns, endedColumns } from '../lib/compare.mjs';
+import { comparedBuilds } from '../lib/compare.mjs';
 import '../styles/compare.css';
 
-// A column with an end date (Arc) leaves the chart on the first build after it.
-const now = new Date();
-const columns = visibleColumns(data, now);
-const ended = endedColumns(data, now);
-const others = columns.filter((column) => column.id !== 'blanc');
-const rows = new Map(data.rows.map((row) => [row.id, row]));
-const sourcesFor = (id) => data.sources.filter((source) => source.column === id);
-const linkText = (url) => url.replace(/^https:\/\//, '').replace(/\/$/, '');
+const [blanc, ...others] = data.columns;
+const rows = new Map(data.rows.map(row => [row.id, row]));
+const checked = new Date(data.checked + 'T00:00:00Z').toLocaleDateString('en-US', {
+  month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+});
+const builds = comparedBuilds(data.checkedAgainst);
+const help = {
+  streaming: { href: '/support#beta-player', label: 'Streaming help' },
+  extensions: { href: '/support#beta-extensions', label: 'How to install' },
+  sync: { href: '/support#beta-sync', label: 'Pair a phone' },
+};
 ---
 <BaseLayout
-  title={"Compare Blanc with Crest, Arc, Helium and Brave | Blanc"}
-  description={"Blanc next to Crest, Arc, Helium and Brave: platforms, cost, extensions, ad blocking, Spaces, sync and AI, with a first-party source for every answer."}
+  title="Compare Blanc 2 with Crest, Helium and Brave | Blanc"
+  description="Compare the Blanc 2 desktop beta with Crest, Helium and Brave. Check Chrome extensions, ad blocking, protected streaming, tab layouts, device sync and platform support."
   path="/compare"
   page="compare"
   current="features"
+  newsletterPrompt={false}
 >
+  <Blanc2Header slot="header" page="compare" />
+  <Blanc2Footer slot="footer" />
   <script type="application/ld+json" is:inline slot="head">
-{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Compare browsers","item":"https://blanc.day/compare"}]}
-</script>
-
-<main id="main-content" class="compare-page">
-  <section class="compare-hero" aria-labelledby="compare-title">
-    <div class="compare-hero-inner">
-      <nav class="breadcrumb compare-breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><span aria-current="page">compare</span></nav>
-      <h1 id="compare-title">How Blanc compares</h1>
-      <p>Blanc next to Crest, Arc, Helium and Brave, on the questions that decide a switch.</p>
-      <div class="compare-actions">
-        <a class="compare-cta" href="/download" data-track="feature_cta_click" data-feature="compare" data-cta-position="hero">Download Blanc</a>
-        <a class="compare-cta compare-cta--glass" href="#chart-title">See the comparison</a>
-      </div>
-    </div>
-  </section>
-
-  <div class="compare-body">
-    <section class="compare-choices" aria-label="What Blanc chose">
-      <article class="compare-choice">
-        <span class="compare-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 20h8M12 17v3"/></svg></span>
-        <h2>Every desktop</h2>
-        <p>One browser for macOS, Windows and Linux, so your Favorites and settings can follow you between computers.</p>
-      </article>
-      <article class="compare-choice">
-        <span class="compare-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
-        <h2>Blocking from the first launch</h2>
-        <p>Ads and trackers are blocked in every tab, private tabs included, with full uBlock Origin if you want it.</p>
-      </article>
-      <article class="compare-choice">
-        <span class="compare-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><path d="M9.5 9.5h.01M14.5 9.5h.01"/></svg></span>
-        <h2>Just a browser, by choice</h2>
-        <p>Free, open source and no account to make. No built-in AI assistant: Blanc keeps to browsing.</p>
-      </article>
-    </section>
-
+    {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Compare browsers","item":"https://blanc.day/compare"}]}
+  </script>
+  <main id="main-content" class="compare-page">
+    <header class="compare-hero">
+      <h1 id="compare-title">Compare <span>Blanc <img src="/blanc-2/Paint-2.svg" width="1000" height="1000" alt="2" /></span></h1>
+      <p>Desktop beta <span aria-hidden="true">·</span> <a href="#sources-title">Checked <time datetime={data.checked}>{checked}</time></a></p>
+    </header>
     <section class="compare-chart" aria-labelledby="chart-title">
-      <div class="compare-chart-head">
-        <h2 id="chart-title">Side by side</h2>
-        <p class="compare-checked">Checked December 7, 2026 against Blanc v1.56.0.</p>
-      </div>
-      {ended.map((column) => <p class="compare-ended">{column.endedNote}</p>)}
-      <p class="compare-hint" data-compare-hint hidden>Choose a browser’s name to bring its column forward.</p>
-      <div class="compare-scroller" role="region" tabindex="0" aria-label="Comparison chart, scrolls sideways on small screens">
-        <table class="compare-table" data-compare-table>
-          <caption class="sr-only">Blanc compared with Crest, Arc, Helium and Brave</caption>
-          <thead>
-            <tr>
-              <th scope="col" class="compare-corner"><span class="compare-corner-label">Question</span></th>
-              {columns.map((column) => (
-                <th scope="col" data-col={column.id} class={column.id === 'blanc' ? 'compare-lane' : undefined}>
-                  <button type="button" class="compare-focus" aria-pressed="false">
-                    <span>{column.name}</span>
-                    {column.note && <span class="compare-ends">{column.note}</span>}
-                  </button>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          {data.groups.map((group) => (
-            <tbody>
-              <tr class="compare-group"><th scope="rowgroup" colspan={columns.length + 1}>{group.label}</th></tr>
-              {group.rows.map((id) => (
-                <tr>
-                  <th scope="row">{rows.get(id).label}</th>
-                  {columns.map((column) => {
-                    const { text } = rows.get(id).cells[column.id];
-                    return <td data-col={column.id} class={column.id === 'blanc' ? 'compare-lane' : undefined}>{text === data.notStated ? <span class="compare-absent">{text}</span> : text}</td>;
-                  })}
-                </tr>
-              ))}
-            </tbody>
+      <h2 class="sr-only" id="chart-title">Side by side</h2>
+      <div class="compare-picker">
+        <fieldset class="compare-switch">
+          <legend class="sr-only">Compare Blanc 2 with</legend>
+          {others.map((other, index) => (
+            <label>
+              <input class="sr-only" type="radio" name="browser" value={other.id} checked={index === 0} aria-controls="comparison" />
+              <span>{other.name}</span>
+            </label>
           ))}
-        </table>
+        </fieldset>
+      </div>
+      <table id="comparison" role="table">
+        <caption class="sr-only">Desktop browser comparison</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="compare-feature">Feature</th>
+            <th scope="col" data-col="blanc">{blanc.name} <span>beta</span></th>
+            {others.map(other => <th scope="col" data-col={other.id}>{other.name}</th>)}
+          </tr>
+        </thead>
+        {data.groups.map(group => (
+          <tbody>
+            <tr class="compare-group">
+              <th scope="rowgroup" colspan="3"><h2>{group.label}</h2></th>
+            </tr>
+            {group.rows.map(id => {
+              const row = rows.get(id)!;
+              return (
+                <tr>
+                  <th scope="row">{row.label}</th>
+                  {data.columns.map(column => (
+                    <td data-col={column.id}>
+                      {row.cells[column.id].text}
+                      {column.id === 'blanc' && help[id] && <a href={help[id].href}>{help[id].label}</a>}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        ))}
+      </table>
+    </section>
+    <section class="compare-notes" aria-labelledby="know-title">
+      <h2 id="know-title">Before you switch</h2>
+      <div>
+        <p>You can keep Blanc 1 installed while you try the beta. Each has its own profile. Some features work differently on Windows.</p>
+        <a href="/support#beta-not-yet">Check beta limitations <span aria-hidden="true">↗</span></a>
       </div>
     </section>
-
-    <section class="compare-know" aria-labelledby="know-title">
-      <h2 id="know-title">Good to know before you switch</h2>
-      <ul>
-        <li><p><strong>Extensions.</strong> Blanc doesn’t install extensions from the Chrome Web Store. If one is essential to you, check that first.</p></li>
-        <li><p><strong>Phones and tablets.</strong> Blanc for iPhone and iPad is on the App Store; Blanc for Android is on Google Play.</p></li>
-        <li><p><strong>Coming from Arc?</strong> Blanc brings your Arc Spaces over, with folders as tab groups. <a href="/arc-alternative">See how the import works</a>.</p></li>
-      </ul>
-    </section>
-
-    <section class="compare-sources" aria-labelledby="sources-title">
-      <h2 id="sources-title">Sources</h2>
-      <p>Blanc’s answers come from its v1.56.0 release and the <a href="/changelog">release notes</a>. Answers about other browsers come from these pages, read on November 2, 2026.</p>
-      <p>“Not stated” means the pages listed for that browser don’t say.</p>
-      <div class="compare-source-groups">
-        {others.map((column) => (
-          <div class="compare-source-group">
-            <h3>{column.name}</h3>
+    <details class="compare-sources">
+      <summary>Builds and sources</summary>
+      <p id="sources-title">Checked <time datetime={data.checked}>{checked}</time> against the desktop releases and documentation below. “Not stated” means the browser’s own documentation didn’t answer that question.</p>
+      <div>
+        <section>
+          <h3>{blanc.name}</h3>
+          <ul>
+            {builds.map(build => <li><a href={build.url}>{build.name} {build.version}</a></li>)}
+            <li><a href="/support?product=beta">Beta support</a></li>
+          </ul>
+        </section>
+        {others.map(other => (
+          <section>
+            <h3>{other.name}</h3>
             <ul>
-              {sourcesFor(column.id).map((source) => <li><a href={source.url}>{linkText(source.url)}</a></li>)}
+              {data.sources.filter(source => source.column === other.id).map(source =>
+                <li><a href={source.url}>{source.title}</a></li>
+              )}
             </ul>
-          </div>
+          </section>
         ))}
       </div>
-    </section>
-
+    </details>
     <section class="compare-close" aria-labelledby="close-title">
-      <h2 id="close-title">Try Blanc.</h2>
-      <p>Free for macOS, Windows and Linux.</p>
-      <a class="compare-cta" href="/download" data-track="feature_cta_click" data-feature="compare" data-cta-position="feature-close">Download Blanc</a>
+      <h2 id="close-title">Try it yourself<span>.</span></h2>
+      <a href="/download#betas" data-track="feature_cta_click" data-feature="compare" data-cta-position="feature-close">Download Blanc 2 beta <img src="/blanc-2/arrow-up-right.svg" alt="" /></a>
     </section>
-  </div>
-</main>
+  </main>
 </BaseLayout>
-
-<script>
-  // Choosing a browser's name brings its column forward; choosing it again,
-  // or another name, moves the focus. Without scripting the chart reads as is.
-  const table = document.querySelector('[data-compare-table]');
-  const hint = document.querySelector('[data-compare-hint]');
-  if (table instanceof HTMLTableElement && hint) {
-    hint.hidden = false;
-    table.addEventListener('click', (event) => {
-      const button = event.target instanceof Element ? event.target.closest('.compare-focus') : null;
-      const column = button?.closest('th')?.dataset.col;
-      if (!column) return;
-      const next = table.dataset.focus === column ? '' : column;
-      if (next) table.dataset.focus = next; else delete table.dataset.focus;
-      for (const cell of table.querySelectorAll('[data-col]')) {
-        cell.classList.toggle('is-focus', cell instanceof HTMLElement && cell.dataset.col === next);
-      }
-      for (const other of table.querySelectorAll('.compare-focus')) {
-        other.setAttribute('aria-pressed', String(other.closest('th')?.dataset.col === next));
-      }
-    });
-  }
-</script>

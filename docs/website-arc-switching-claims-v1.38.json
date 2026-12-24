@@ -193,7 +193,7 @@
     {
       "id": "arc-switching-138-17",
       "source": "site/src/pages/arc-alternative.astro",
-      "exactWording": "Blanc does not install extensions from the Chrome Web Store or include an AI assistant. If either is essential to you, check those limits before switching. Importing your tabs does not sign you into their websites.",
+      "exactWording": "Blanc 1 does not install extensions from the Chrome Web Store or include an AI assistant. If either is essential to you, check those limits before switching. Importing your tabs does not sign you into their websites.",
       "subject": "Blanc",
       "evidenceGroups": [
         "arcImport",
