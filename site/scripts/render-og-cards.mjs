@@ -92,11 +92,7 @@ const CARDS = [
   },
   {
     out: 'feature-private-tabs.png',
-    page: '/features/private-tabs.html',
-    figure: '.island-figure',
-    kicker: 'private tabs',
-    headline: 'Private browsing tabs that stay out of the record.',
-    shape: 'pill',
+    layout: 'guide', slug: 'private-tabs', art: '.private-art', size: 114, top: 131, width: 585, artTop: 97,
   },
   {
     out: 'feature-vertical-tabs.png',
