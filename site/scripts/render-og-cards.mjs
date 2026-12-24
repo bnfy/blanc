@@ -109,10 +109,7 @@ const CARDS = [
   },
   {
     out: 'feature-tab-groups.png',
-    page: '/features/tab-groups.html',
-    figure: '.island-figure--panel',
-    kicker: 'tab groups',
-    headline: 'Named tab groups: keep the tabs you need. Tuck away the rest.',
+    layout: 'guide', slug: 'tab-groups', art: '.groups-art', size: 116, top: 135, width: 570, artTop: 66,
   },
   {
     out: 'feature-quiet-tabs.png',

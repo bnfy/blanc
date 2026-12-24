@@ -1,55 +1,135 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import TabDragFigure from '../../components/TabDragFigure.astro';
+import Blanc2Header from '../../components/Blanc2Header.astro';
+import Blanc2Footer from '../../components/Blanc2Footer.astro';
+import TabGroupSample from '../../components/TabGroupSample.astro';
+import '../../styles/blanc-2/guide.css';
+import '../../styles/blanc-2/groups.css';
+
+const groups = [
+  { name: 'Skate spots', color: 'Iris', tabs: [
+    ['notion.so', 'Portland skateparks'], ['reddit.com', 'Best spots after dark'], ['youtube.com', 'Burnside bowl tour'],
+  ] },
+  { name: 'Film crew', color: 'Clay', tabs: [
+    ['gmail.com', 'Friday shoot'], ['notion.so', 'Shot list'],
+  ] },
+  { name: 'Soundtrack', color: 'Sage', tabs: [
+    ['youtube.com', 'Rough cut'], ['threads.net', 'Local bands'],
+  ] },
+];
+const palette = new Map([
+  ['No color', 'transparent'], ['Sage', '#426c4c'], ['Sky', '#376694'], ['Iris', '#6757a3'],
+  ['Rose', '#9b4761'], ['Clay', '#974f2a'], ['Sand', '#815c02'], ['Slate', '#576471'], ['Graphite', '#3a3a3a'],
+]);
 ---
 <BaseLayout
-  title={"Organize Browser Tabs with Named Tab Groups | Blanc"}
-  description={"Group Blanc tabs by name, keep the active group on the island, and switch between a quiet focused view and the rest of your session."}
+  title="Tab groups in Blanc 2 | Group, color and organize tabs"
+  description="Create a tab group in the Island, give it a color and fold it away. Try the interactive demo and learn the commands for Mac, Windows and Linux."
   path="/features/tab-groups"
   page="feature-tab-groups"
-  current="features"
-  ogDescription={"Group tabs by name, keep the active group on the island, and switch between a quiet focused view and the rest of your session."}
-  ogImage="/feature-tab-groups.png"
-  ogImageAlt={"Blanc's expanded Island showing pinned tabs and named social and watch groups."}
+  newsletterPrompt={false}
+  social="rich"
+  ogImage="/feature-tab-groups.png?blanc-2"
+  ogImageAlt="Blanc 2. A skateboarder rides a stack of three named tab groups."
 >
   <script type="application/ld+json" is:inline slot="head">
-{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://blanc.day/features"},{"@type":"ListItem","position":3,"name":"Tab groups","item":"https://blanc.day/features/tab-groups"}]}
-</script>
-
-<main id="main-content" class="feature-page feature-detail-page">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/features">features</a><span aria-hidden="true">/</span><span aria-current="page">tab groups</span></nav>
-  <section class="feature-hero feature-hero--detail feature-hero--text" aria-labelledby="groups-title"><h1 id="groups-title">Named tab groups for the task at hand.</h1><p>Blanc keeps the group you&rsquo;re working in on the Island and folds the rest away.</p></section>
-  <figure class="product-capture feature-capture">
-    <TabDragFigure />
-    <figcaption>A group name stays with the active task, while the rest of the session can remain folded away.</figcaption>
-  </figure>
-  <section class="feature-copy-grid feature-copy-grid--top" aria-labelledby="group-behavior-title">
-    <div><h2 id="group-behavior-title">Groups have names, and colors if you want them.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Name the task, then keep moving.</h3><p>Use <code>/group work</code> to create or join a named group from the active tab. A group exists only while it has tabs in it.</p></article>
-      <article><h3>Give a group a color.</h3><p>Right-click a group&rsquo;s header, or press its ⋮, and pick one of eight colors. The group&rsquo;s block takes a light tint, and its tabs&rsquo; dots in the Island take the color. Groups start without one.</p></article>
-      <article><h3>Keep the active group close.</h3><p>The resting island shows the active group's tabs. Group names and the rest of your groups live in the expanded panel, where you can choose what to return to.</p></article>
-      <article><h3>Fold the rest without losing the thread.</h3><p>Groups can tuck away in the panel, and the Quick Switcher finds them by name when it is time to return.</p></article>
-    </div>
-  </section>
-  <section class="feature-copy-grid" aria-labelledby="group-work-title">
-    <div><h2 id="group-work-title">Group, jump, close, and bring it back.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Right-click any tab.</h3><p>Choose Move to Group to start a new group, move the tab into one you already have, or remove it from its group.</p></article>
-      <article><h3>One menu for each group.</h3><p>The same menu holds the group&rsquo;s name and color, New Tab in Group, Move Group to New Window, Ungroup and Close Group.</p></article>
-      <article><h3>Drag tabs and groups into order.</h3><p>In the expanded Island or in vertical tabs, drag a tab to reorder it within its group, move it into another group, or take it out of its group. Drop a tab on a group&rsquo;s header to add it, even when the group is folded. Drag a header to move the whole group; ⌘1 to ⌘9 on a Mac, or Ctrl+1 to Ctrl+9 on Windows and Linux, follow the new order.</p></article>
-      <article><h3>Place loose tabs anywhere.</h3><p>Tabs outside a group can sit above, between or below your groups. New tabs still start at the bottom.</p></article>
-      <article><h3>Or move them from the keyboard.</h3><p>Focus a tab or a group header and press Option+Shift+Up or Down on a Mac, or Alt+Shift+Up or Down on Windows and Linux. Folded groups are skipped, and pinned tabs stay pinned.</p></article>
-      <article><h3>Jump straight to a group.</h3><p>When you have groups, ⌘1 to ⌘9 on a Mac, or Ctrl+1 to Ctrl+9 on Windows and Linux, jump to each group, and each run of ungrouped tabs, in order.</p></article>
-      <article><h3>Links open outside the group.</h3><p>A link you open in a new tab from a grouped tab opens outside any group, at the bottom, like a new tab you start yourself.</p></article>
-      <article><h3>Close a group, then bring it back.</h3><p>Type <code>/close-group</code> to close every tab in the group, and <a href="/features/reopen-closed-tabs">reopen the whole group</a> with ⌘⇧T on a Mac or Ctrl+Shift+T on Windows and Linux.</p></article>
-    </div>
-  </section>
-  <aside class="truth-note" aria-labelledby="groups-note-title"><h2 id="groups-note-title">A group is a focus tool, not another layer of browser chrome.</h2><p>Blanc gives the active task a quiet place in the island while keeping the rest of your session nearby. Pinned tabs stay with their group, and a plain new tab starts ungrouped.</p><a class="text-link" href="/features/command-palette" data-track="feature_cta_click" data-feature="tab-groups" data-cta-position="related-feature">Use commands to move through groups <span aria-hidden="true">↗</span></a></aside>
-  <section class="feature-close" aria-labelledby="groups-close-title"><h2 id="groups-close-title">Keep the session. Lose the tab-strip noise.</h2><a class="cta" href="/download" data-track="feature_cta_click" data-feature="tab-groups" data-cta-position="feature-close">Download Blanc</a></section>
-</main>
-<script>
-  import { initDragFigure } from "../../scripts/drag-figure.js";
-  initDragFigure(document.querySelector(".drag-demo"));
-</script>
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://blanc.day/" },
+        { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://blanc.day/features" },
+        { "@type": "ListItem", "position": 3, "name": "Tab groups", "item": "https://blanc.day/features/tab-groups" }
+      ]
+    }
+  </script>
+  <Blanc2Header slot="header" page="feature-tab-groups" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="blanc-guide groups-guide">
+    <section class="guide-intro" aria-labelledby="groups-title">
+      <div>
+        <a class="guide-back" href="/features#guides">← All guides</a>
+        <h1 id="groups-title">Tab<br /> groups<span>.</span></h1>
+        <p>Type <kbd>/group Skate spots</kbd> in <a href="/features/island" data-track="feature_cta_click" data-feature="tab-groups" data-cta-position="related-feature">the Island</a> and press Enter to start a group. Use the same command on another tab to add it.</p>
+        <div class="guide-actions">
+          <a href="#group-behavior-title" class="guide-button">Try it <span aria-hidden="true">↓</span></a>
+          <a href="#group-work-title">How it works</a>
+        </div>
+      </div>
+      <div class="groups-art" aria-hidden="true">
+        <svg viewBox="0 0 640 540" fill="currentColor">
+          <path transform="translate(108 13)" d="M80 287C35 282 1 260 8 251Q14 243 80 287M78 297C8 302 0 326 21 318Q37 311 78 297M85 310C42 333 40 360 53 350Z"/>
+          <path transform="translate(10 -5)" d="M526 110C529 54 555 28 551 51Q547 71 526 110M540 121C577 61 604 68 584 81Z M554 131C607 100 627 110 603 119Z"/>
+        </svg>
+        <img src="/blanc-2/skater-1400.webp" srcset="/blanc-2/skater-680.webp 680w, /blanc-2/skater-1400.webp 1400w" sizes="(max-width:800px) 57vw, 31vw" alt="" width="1400" height="1120" fetchpriority="high" />
+        {groups.map(({name, color, tabs}, index) =>
+          <div class="group-step" style={{'--swatch': palette.get(color)}}>
+            <svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+            <i></i>{name} <span>{tabs.length}</span><small><span class="group-mod">⌘</span>{index + 1}</small>
+          </div>
+        )}
+      </div>
+    </section>
+    <section class="groups-play" id="group-behavior-title" aria-labelledby="color-title">
+      <div class="guide-split">
+        <div>
+          <h2 id="color-title">Pick a color<span>.</span></h2>
+          <p>Right-click a group name or open its <strong>⋮</strong> menu to rename it or choose one of eight colors.</p>
+          <p>Try a color on Skate spots. Click the group name to fold its tabs away, then click again to bring them back.</p>
+        </div>
+        <TabGroupSample groups={groups} palette={palette} />
+      </div>
+    </section>
+    <section class="guide-steps" id="group-work-title" aria-labelledby="manage-groups-title">
+      <div class="guide-split">
+        <div>
+          <h2 id="manage-groups-title">Keep tabs<br /> together<span>.</span></h2>
+          <p>To find a group, type its name in the Island. Choose the group to unfold it and jump to its first tab.</p>
+        </div>
+        <div class="guide-answers">
+          <details open>
+            <summary>How do I group tabs with the mouse?</summary>
+            <p>Right-click a tab in the open Island, choose <strong>New Group…</strong> and give it a name. Drop another tab on the middle of the group header to add it, even when the group is folded.</p>
+            <p>To move several tabs at once, hold <kbd>⌘</kbd> on Mac or <kbd>Ctrl</kbd> on Windows and Linux as you click them. Right-click the selection and choose <strong>Move to Group</strong>, then pick a group or create one.</p>
+          </details>
+          <details>
+            <summary>Where do new tabs open?</summary>
+            <p>A regular new tab starts outside the group. So does a link you open in a new tab from a grouped page. To start inside a group, open its <strong>⋮</strong> menu and choose <strong>New Tab in Group</strong>.</p>
+          </details>
+          <details>
+            <summary>Can I rearrange groups?</summary>
+            <p>Drag a group header in the open Island or the vertical sidebar to move all its tabs together. You can also drag individual tabs between groups.</p>
+            <p>Focus a tab or group header. Hold <kbd>Option Shift</kbd> on Mac or <kbd>Alt Shift</kbd> on Windows and Linux, then press <kbd>↑</kbd> or <kbd>↓</kbd> to move it.</p>
+            <p>To give a group its own window, choose <strong>Move Group to New Window</strong> from <strong>⋮</strong>. You need at least one tab outside the group.</p>
+          </details>
+          <details>
+            <summary id="groups-note-title">Where do pinned tabs go?</summary>
+            <p>Open the Island or the vertical sidebar. Pins inside a group come first in that group. Ungrouped pins have their own section.</p>
+            <p>With the Island closed, Mac beta 32 and Linux build 982 show grouped pins with their group. Windows build 977 still shows them alongside the other pins.</p>
+          </details>
+          <details>
+            <summary>What do the numbers mean?</summary>
+            <p>The number beside the name counts tabs. To jump to a group, use the shortcut on the right, <kbd>⌘ 1–9</kbd> on Mac or <kbd>Ctrl 1–9</kbd> on Windows and Linux.</p>
+            <p>With groups in the window, ungrouped pins share the first slot if present. Each group and each run of loose tabs gets a slot in order.</p>
+            <p>To step through them, hold <kbd>⌘ Option</kbd> on Mac or <kbd>Ctrl Alt</kbd> on Windows and Linux and press <kbd>↑</kbd> or <kbd>↓</kbd>. See <a href="/features/command-palette">all keyboard shortcuts</a>.</p>
+          </details>
+          <details>
+            <summary>Can I ungroup tabs without closing them?</summary>
+            <p>Yes. Choose <strong>Ungroup</strong> from the group menu to keep all the tabs open. To take the current tab out, type <kbd>/ungroup</kbd> in the Island. The two sides of a split move together.</p>
+            <p>To close the tabs together, choose <strong>Close Group</strong> or type <kbd>/close-group</kbd> from a tab in the group. You can <a href="/features/reopen-closed-tabs">reopen the group</a> from Recently closed.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="guide-end" aria-labelledby="groups-close-title">
+      <h2 id="groups-close-title">Try it in Blanc 2<span>.</span></h2>
+      <a class="guide-button" href="/download#betas" data-track="feature_cta_click" data-feature="tab-groups" data-cta-position="feature-close">Download the beta <span aria-hidden="true">↓</span></a>
+      <p>Using Blanc 1? <a href="/support#tab-groups">Read the original guide</a>.</p>
+    </section>
+  </main>
+  <script>
+    if (/Win|Linux/.test(navigator.platform)) {
+      document.querySelectorAll('.group-mod').forEach(key => { key.textContent = 'Ctrl+'; });
+    }
+  </script>
 </BaseLayout>
