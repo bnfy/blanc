@@ -108,12 +108,7 @@ const CARDS = [
   },
   {
     out: 'feature-security.png',
-    page: '/features/security.html',
-    figure: '.island-figure',
-    kicker: 'security',
-    headline: 'Private by architecture.',
-    shape: 'pill',
-    theme: 'dark',
+    layout: 'guide', slug: 'security', art: '.security-art', size: 101, top: 178, width: 583, artTop: 78,
   },
   {
     out: 'feature-sync.png',
