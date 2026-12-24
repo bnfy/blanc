@@ -1,5 +1,128 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.31",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.31",
+    "name": "Blanc Beta 2.0.0-beta.31",
+    "publishedAt": "2026-12-24T02:52:40.000Z",
+    "humanDate": "December 23, 2026",
+    "machineDate": "2026-12-23",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.31",
+    "anchor": "beta-mac-2-0-0-beta-31",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Choose how Blanc uses your battery."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → Performance now has four modes: Conserve, Chill, Comfortable and Cook. Each one sets Energy Saver, scrolling, Quiet Tabs and page preloading together. Change any of them under Advanced and Blanc remembers your own mix. Your current settings stay as they are until you pick a mode."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Smooth scrolling in Energy Saver."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Energy Saver no longer slows scrolling and animations to 30 frames per second unless you turn that limit on. Conserve turns it on for you."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Start Page no longer lists your tab groups."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Open the Island (⌘L) to see them."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Favorite heart"
+                  },
+                  {
+                    "type": "text",
+                    "value": " in the Island now matches the weight of the icons beside it."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play in Blanc Beta. A notice offers to install Blanc Player, a small companion app, and opens the page there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.30",
     "product": "beta",
     "platform": "mac",
