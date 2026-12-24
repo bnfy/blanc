@@ -1,236 +1,131 @@
-/* Support (redesign of November 23, 2026). The answer rows themselves
-   (.answer-topic, .answer-body) stay in reference.css, shared with the
-   Privacy & Security page's guides. */
-.support-body,
-.support-hero-inner {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 40px;
+/* Keep help and the product picker usable without scripting. */
+.support-page {
+  --line: var(--site-border);
+  --dim: var(--site-text-dim);
 }
-.support-body {
-  padding-bottom: 100px;
+.support-page [id] { scroll-margin-top: 24px; }
+.support-hero, .support-body {
+  width: min(89.8%, 1120px);
+  margin-inline: auto;
 }
-.support-page :is(section, [id]) {
-  scroll-margin-top: 74px;
-}
-.support-page .section-kicker {
-  font-family: var(--font-brand-text);
-  letter-spacing: 0.09em;
-  font-size: 11px;
-}
-
-/* Hero: a night sky like Privacy & Security's, with the gold Sunrise rising
-   on the horizon line. It runs the full window width out of the centered
-   page; the clear header sits over it on wide windows (Header.astro). */
 .support-hero {
-  position: relative;
-  isolation: isolate;
-  padding: 72px 0 150px;
-  background:
-    radial-gradient(34% 58% at 76% 40%, rgb(240 176 96 / 0.5), rgb(226 150 72 / 0.16) 50%, transparent 72%),
-    radial-gradient(110% 85% at 50% 118%, rgb(240 150 60 / 0.85), rgb(196 100 38 / 0.45) 34%, rgb(96 46 20 / 0.2) 58%, transparent 76%),
-    radial-gradient(60% 50% at 8% 0%, rgb(120 86 48 / 0.35), transparent 70%),
-    linear-gradient(180deg, #0c0b0a 0%, #15110d 45%, #2d1b10 100%);
-  color: #f6f2ea;
+  text-align: center;
+  padding-block: clamp(46px, 5.5vw, 92px) clamp(36px, 4vw, 62px);
 }
-@media (min-width: 921px) {
-  :root:has(.revamp-header[data-overlay-tone="dark"][data-overlay]) .support-hero {
-    padding-top: calc(72px + var(--site-header-h));
-  }
-}
-/* The horizon: one gold hairline where the glow meets the ground. */
-.support-hero::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 132px;
-  left: 0;
-  z-index: -1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(212 173 102 / 0.55) 30%, rgb(244 210 150 / 0.85) 50%, rgb(212 173 102 / 0.55) 70%, transparent);
-  box-shadow: 0 0 24px 2px rgb(232 170 90 / 0.35);
-}
-.support-hero-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 28px 48px;
-  align-items: center;
-}
-.support-hero-text,
-.support-hero-tools {
-  grid-column: 1;
-}
-.support-hero-tools {
-  max-width: 560px;
-}
-.support-hero-mark {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: end;
-  justify-self: center;
-  width: min(100%, 380px);
-  height: auto;
-  margin-bottom: -40px;
-  filter: drop-shadow(0 20px 40px rgb(0 0 0 / 0.45));
-}
-.support-hero .section-kicker {
-  color: var(--site-gold-on-dark);
-}
-.support-hero h1 {
-  font: 900 clamp(46px, 6.2vw, 80px) / 1.02 var(--site-font-display);
-  letter-spacing: 0;
-  margin: 18px 0 22px;
-  color: #f6f2ea;
-}
-.support-lede {
-  max-width: 460px;
+.support-hero h1, .contact-intro h2 {
+  font: 900 clamp(54px, 7.5vw, 114px)/1 var(--site-font-display);
   margin: 0;
-  font-size: 17px;
-  line-height: 1.65;
-  color: #b9b2a6;
+  letter-spacing: 0;
 }
-.support-search > label {
-  display: block;
-  font-size: 12px;
-  color: #b9b2a6;
-  margin-bottom: 10px;
+.support-question {
+  display: inline-block;
+  width: .87em;
+  margin: -.15em 0 -.11em .03em;
+  color: var(--orange);
+  vertical-align: baseline;
+}
+.support-search {
+  max-width: 710px;
+  margin: clamp(26px, 2.6vw, 42px) auto 0;
 }
 .support-search > div {
   display: flex;
   align-items: center;
-  gap: 14px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  padding: 13px 18px;
-  background: rgb(255 255 255 / 0.96);
-  color: var(--ink);
+  gap: 15px;
+  padding: 0 24px;
+  border-radius: 60px;
+  color: var(--paper);
+  background: #292723;
+  box-shadow: inset 0 1px 3px #ffffff42, 0 12px 28px -10px #46250847;
 }
-/* The box shows focus where :has() works; elsewhere the input keeps its own
-   outline. */
-@supports selector(:has(*)) {
-  .support-search > div:has(input:focus-visible) {
-    border-color: var(--gold);
-    outline: 2px solid var(--site-gold-on-dark);
-    outline-offset: 3px;
-  }
-  .support-search input:focus-visible {
-    outline: none;
-  }
-}
-.support-search svg {
-  width: 22px;
-  height: 22px;
-  flex: none;
-  color: var(--dim);
-}
+.support-search > div:focus-within { outline: 3px solid var(--orange); outline-offset: 4px; }
+.support-search svg { width: 25px; flex: none; }
 .support-search input {
-  font: 400 15px/1.5 var(--font-brand-text);
-  background: none;
+  flex: 1;
   min-width: 0;
-  width: 100%;
+  height: clamp(60px, 5vw, 76px);
+  padding: 0;
+  color: inherit;
+  background: none;
+  font: 520 clamp(18px, 1.6vw, 23px)/1.3 var(--font-brand-text);
   border: 0;
+  caret-color: var(--gold);
+  appearance: none;
 }
+.support-search input:focus-visible { outline: none; }
+.support-search input::placeholder { color: #dbd3c4; opacity: 1; }
+.support-search input::-webkit-search-cancel-button { display: none; }
 .support-search button {
+  padding: 0;
   background: none;
   border: 0;
-  padding: 4px;
-  cursor: pointer;
   color: var(--gold);
+  font: 650 16px/44px var(--font-brand-text);
+  cursor: pointer;
 }
-.support-search > p {
-  min-height: 20px;
-  font-size: 12px;
-  margin: 8px 0 0;
-  color: #b9b2a6;
-}
-.support-shortcuts > p {
-  margin: 6px 0 10px;
-  font-size: 12px;
-  color: #b9b2a6;
-}
-.support-shortcuts ul {
+#search-count { margin: 0; color: var(--dim); font-size: 16px; }
+#search-count:not(:empty) { margin-top: 20px; }
+.support-shortcuts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  justify-content: center;
+  gap: 0 clamp(16px, 2.2vw, 34px);
+  margin-top: 16px;
 }
 .support-shortcuts a {
-  display: inline-block;
-  padding: 7px 13px;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
-  color: #f2efe8;
-  font-size: 13px;
-  text-decoration: none;
-  transition: border-color 160ms, background-color 160ms;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: clamp(15px, 1.3vw, 19px);
+  font-weight: 620;
+  color: inherit;
+  text-decoration-color: #231c1166;
+  text-underline-offset: .28em;
 }
-.support-shortcuts a:hover {
-  border-color: rgb(244 210 150 / 0.7);
-  background: rgb(255 255 255 / 0.14);
-}
-.support-hero a:focus-visible {
-  outline-color: var(--site-gold-on-dark);
-}
+.support-shortcuts a:hover, .answer-body a:hover, .support-page summary:hover { color: #a73002; }
+.support-hero:has(#search-count:not(:empty)) .support-shortcuts { display: none; }
 
-/* Product tabs: radios switch the panels in CSS; answers.js only preselects
-   and follows deep links. The radios sit inside their labels, out of sight
-   but focusable for the keyboard. */
+.support-body { padding-bottom: clamp(36px, 5vw, 88px); }
 .support-product-radio {
   position: absolute;
-  inset: 0;
-  margin: 0;
+  width: 1px;
+  height: 1px;
   opacity: 0;
-  pointer-events: none;
 }
 .support-tabs {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  padding: 6px;
-  margin: -40px 0 40px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--site-surface-raised);
-  box-shadow: 0 30px 60px -36px rgb(14 10 6 / 0.55);
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto clamp(32px, 3.5vw, 56px);
+  padding: 5px;
+  border-radius: 48px;
+  background: #231c1112;
 }
 .support-tabs label {
+  display: grid;
+  place-items: center;
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 10px 14px;
-  border-radius: 11px;
-  font-size: 15px;
-  color: var(--dim);
+  min-height: 46px;
+  padding-inline: clamp(20px, 2.3vw, 36px);
+  font-size: clamp(17px, 1.4vw, 21px);
+  font-weight: 650;
+  border-radius: 40px;
   cursor: pointer;
-  transition: background-color 160ms, color 160ms, box-shadow 160ms;
+  color: var(--dim);
 }
-.support-tabs svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
-.support-tabs label:hover {
-  color: var(--ink);
-}
+.support-tabs label:hover { color: var(--ink); }
 .support-tabs label:has(:checked) {
-  background: var(--site-surface);
+  background: #fffcf6;
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: 0 3px 8px #231c1126;
 }
-.support-tabs label:has(:focus-visible) {
-  outline: 2px solid var(--site-gold);
-  outline-offset: 2px;
-}
+.support-tabs label:has(:focus-visible) { outline: 3px solid var(--orange); outline-offset: 2px; }
 .support-panel-label {
   display: none;
+  font: 900 clamp(36px, 4vw, 58px)/1.06 var(--site-font-display);
+  margin: 0 0 20px;
 }
+.support-panel:not([hidden]) ~ .support-panel .support-panel-label { margin-top: 40px; }
 /* Where :has() works, the checked tab's panel is the one that shows. Without
    scripting, a link into another tab (/support#iphone-pair) shows that tab;
    answers.js marks the products [data-scripted] and checks the radio itself. */
@@ -258,185 +153,131 @@
   .support-tabs {
     display: none;
   }
-  .support-panel-label {
-    display: block;
-    margin: 40px 0 0;
-    font-size: 12px;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--gold);
-  }
+  .support-panel-label { display: block; }
 }
 /* While searching, every product's matches show, each under its name. */
 .support-products[data-searching] .support-tabs {
   display: none;
 }
-.support-products[data-searching] {
-  padding-top: 8px;
-}
-.support-products[data-searching] .support-panel:not([hidden]) {
-  display: block;
-}
+.support-products[data-searching] .support-panel:not([hidden]),
 .support-products[data-searching] .support-panel-label {
   display: block;
-  margin: 40px 0 0;
-  font-size: 12px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--gold);
 }
 
-/* Topic groups: a two-column list of headings and their answers. */
 .support-group {
   display: grid;
-  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-  gap: 0 48px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
+  gap: 0 clamp(24px, 4vw, 64px);
   margin: 0;
-  padding: 34px 0;
+  padding-block: clamp(18px, 2vw, 32px);
   border-top: 1px solid var(--line);
-}
-.support-group:first-of-type {
-  border-top: 0;
 }
 .support-group > h2 {
   grid-column: 1;
   grid-row: 1 / span 40;
-  margin: 18px 0 0;
-  font: 900 28px/1.15 var(--site-font-display);
-  letter-spacing: 0;
+  margin: 16px 0 0;
+  font: 900 clamp(28px, 2.65vw, 42px)/1.05 var(--site-font-display);
+  text-wrap: balance;
 }
-.support-group > .answer-topic {
-  grid-column: 2;
+.support-group > .answer-topic { grid-column: 2; }
+.support-group > .answer-topic:first-of-type { border-top: 0; }
+.support-group > .answer-topic:last-child { border-bottom: 0; }
+.support-products[data-searching] .support-panel {
+  max-width: 840px;
+  margin-inline: auto;
 }
-.support-group > .answer-topic:first-of-type {
-  border-top: 0;
+.support-page .answer-topic > summary {
+  padding: 18px 0;
+  font: 680 clamp(19px, 1.58vw, 24px)/1.35 var(--font-brand-text);
 }
-.support-group > .answer-topic:last-child {
-  border-bottom: 0;
+.answer-title { font-weight: inherit; }
+.answer-title small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-
-.search-empty {
-  padding: 28px 0;
+.answer-topic:target[open] .answer-title small {
+  display: block;
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
   font-size: 15px;
   color: var(--dim);
+  margin-bottom: 6px;
 }
+.support-page .answer-topic > summary > span {
+  font: 500 0/1 var(--font-brand-text);
+  color: var(--ink);
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  transform: none;
+}
+.support-page .answer-topic > summary > span::before, .support-page .answer-topic > summary > span::after {
+  content: "";
+  position: absolute;
+  inset: 8px 0;
+  background: currentColor;
+}
+.support-page .answer-topic > summary > span::after { transform: rotate(90deg); }
+.support-page .answer-topic[open] > summary > span::after { display: none; }
+.support-page .answer-topic[open] > summary > span { color: #b83400; }
+.support-page .answer-body { font-size: clamp(17px, 1.38vw, 21px); line-height: 1.5; padding-bottom: 24px; }
+.support-page .answer-body a { color: var(--ink); font-weight: 640; }
+.support-page .answer-body p:last-child { margin-bottom: 0; }
+.search-empty { width: min(90%, 660px); margin: 0 auto 60px; text-align: center; }
+.support-body:has(+ .search-empty:not([hidden])) { padding-bottom: 0; }
 
-/* Still need help? */
 .support-contact {
-  margin-top: 64px;
-  padding: 44px 48px 48px;
-  border-radius: 24px;
-  background: var(--site-surface);
-}
-.support-contact h2 {
-  font: 900 38px/1.1 var(--site-font-display);
-  letter-spacing: 0;
-  margin: 0 0 14px;
-}
-.support-contact > p {
-  max-width: 590px;
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.8;
-  color: var(--dim);
-}
-.contact-groups {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 56px;
-  margin-top: 28px;
+  grid-template-columns: 1fr 1.55fr;
+  gap: 5vw;
+  padding: clamp(54px, 6vw, 94px) max(5.1%, (100% - 1230px)/2);
+  background: var(--gold);
 }
-.contact-groups h3 {
-  margin: 0 0 8px;
-  font: 400 12px/1.4 var(--font-brand-text);
-  letter-spacing: 0.06em;
-  color: var(--gold);
-}
-.contact-groups ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-bottom: 1px solid var(--line);
-}
+.contact-intro h2 { font-size: clamp(46px, 5vw, 76px); text-wrap: balance; }
+.contact-intro p { margin: 20px 0 0; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; }
+.contact-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; }
+.contact-groups h3 { margin: 0 0 16px; font-size: clamp(21px, 1.75vw, 26px); }
+.contact-groups ul { list-style: none; margin: 0; padding: 0; }
 .contact-groups a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 15px 0;
-  border-top: 1px solid var(--line);
+  gap: 10px;
+  padding: 16px 0;
+  border-top: 1px solid #231c1145;
   color: inherit;
-  font-size: 15px;
+  font-size: clamp(16px, 1.32vw, 20px);
   text-decoration: none;
+  font-weight: 640;
 }
-.contact-groups a:hover {
-  color: var(--gold);
-}
-.contact-groups svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  color: var(--gold);
-}
-.contact-groups small {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--dim);
-}
+.contact-groups a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.contact-groups svg { flex: none; width: 22px; height: 22px; }
+.contact-groups small { margin-left: auto; color: #563a11; font-size: 14px; }
 
-@media (max-width: 900px) {
-  .support-hero-inner {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .support-hero-mark {
-    grid-column: 1;
-    grid-row: 1;
-    justify-self: start;
-    width: 140px;
-    margin: 0;
-  }
-  .support-group {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .support-group > h2 {
-    grid-row: auto;
-    margin: 0 0 8px;
-  }
-  .support-group > .answer-topic {
-    grid-column: 1;
-  }
+@media (max-width: 1050px) {
+  .support-contact { grid-template-columns: 1fr; gap: 32px; }
+  .contact-intro p { max-width: 55ch; }
+  .contact-groups { gap: 6vw; }
 }
 @media (max-width: 760px) {
-  .support-body,
-  .support-hero-inner {
-    padding: 0 20px;
-  }
-  .support-body {
-    padding-bottom: 66px;
-  }
-  .support-hero {
-    padding: 32px 0 110px;
-  }
-  .support-hero::after {
-    bottom: 92px;
-  }
-  .support-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .support-tabs label {
-    justify-content: flex-start;
-    font-size: 14px;
-  }
-  .support-contact {
-    padding: 32px 22px 36px;
-  }
-  .contact-groups {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
+  .support-group { display: block; padding-block: 30px 15px; }
+  .support-group > h2 { margin-top: 0; margin-bottom: 6px; }
+  .support-hero h1 { font-size: 10.2vw; }
+  .support-tabs label { padding-inline: 2.6vw; font-size: 16px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .support-tabs label,
-  .support-shortcuts a {
-    transition: none;
-  }
+@media (max-width: 560px) {
+  .support-hero { padding-block: 36px 30px; }
+  .support-hero h1 { font-size: 14vw; max-width: 7em; margin-inline: auto; text-wrap: balance; }
+  .support-tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; border-radius: 26px; }
+  .support-search > div { gap: 10px; padding-inline: 18px; }
+  .support-search input { height: 56px; }
+  .support-search svg { width: 21px; }
+  .support-shortcuts { gap: 4vw; margin-top: 10px; }
+  .support-shortcuts a { font-size: clamp(13px, 3.8vw, 17px); }
+  .contact-groups { grid-template-columns: 1fr; gap: 28px; }
 }

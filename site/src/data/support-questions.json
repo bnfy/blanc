@@ -236,29 +236,35 @@
   },
   {
     "id": "beta-what",
-    "q": "What is Blanc Beta?",
+    "q": "What’s new in Blanc 2?",
     "a": [
-      "Blanc Beta is Blanc built directly on Chromium, for Mac, Windows and Linux. It installs beside Blanc and never replaces it."
+      "Blanc 2 runs directly on Chromium. You can install Chrome Web Store extensions, switch between pinned tabs in the Island and use Blanc Blocker to block ads and known trackers by default."
     ],
     "links": [
       {
-        "href": "/download#betas",
-        "text": "Download Blanc Beta →"
+        "href": "/features",
+        "text": "Try the feature previews →"
       }
     ]
   },
   {
     "id": "beta-requirements",
-    "q": "Which computers can run Blanc Beta?",
+    "q": "Which computers can run the beta?",
     "a": [
       "On a Mac: Apple Silicon Macs with macOS 13 or later. Intel Macs aren’t supported yet.",
       "On Windows: x64 PCs. It’s tested on Windows 11.",
       "On Linux: Debian, Ubuntu and Fedora, on x64 and arm64. Use the .deb on Debian and Ubuntu, the .rpm on Fedora. Install and update checks ran on Ubuntu 24.04, Debian 12 and Fedora 45, on x64 and arm64. KDE and x64 desktops haven’t been checked by hand."
+    ],
+    "links": [
+      {
+        "href": "/download#legacy",
+        "text": "Get Blanc 1 for an Intel Mac →"
+      }
     ]
   },
   {
     "id": "beta-updates",
-    "q": "How does Blanc Beta update?",
+    "q": "How do I update the beta?",
     "a": [
       "On a Mac, beta updates come from blanc.day, signed with the beta’s own key, and the app menu has Check for Updates.",
       "On Windows, Blanc Beta keeps itself up to date through Blanc’s own updater. Every update is signed with Blanc’s key and checked before it’s installed, and Settings → About Blanc Beta shows whether it’s up to date.",
@@ -267,17 +273,23 @@
   },
   {
     "id": "beta-data",
-    "q": "Does Blanc Beta change my regular Blanc?",
+    "q": "Can I keep Blanc 1 while I try the beta?",
     "a": [
-      "No. Blanc Beta has its own name and its own data folder. Your regular Blanc, its data and settings are left untouched, and beta updates never touch it."
+      "Yes. The Blanc 2 beta installs alongside Blanc 1 and keeps its own profile. To switch back, open Blanc 1."
+    ],
+    "links": [
+      {
+        "href": "/download#beta",
+        "text": "Download the Blanc 2 beta →"
+      }
     ]
   },
   {
     "id": "beta-not-yet",
-    "q": "What isn’t in Blanc Beta yet?",
+    "q": "What should I know before switching?",
     "a": [
-      "Protected video, such as Netflix or Spotify, doesn’t play yet. Sync hasn’t been checked against the live Sync service, so don’t rely on it yet. On Windows, some Blanc features still behave differently.",
-      "Each release’s notes list what’s new and what’s still missing."
+      "Sync hasn’t been checked against the live Sync service, so don’t rely on it yet. On Windows, some Blanc features still behave differently.",
+      "For protected video and music, use the separate Blanc Player app on supported Macs and Windows PCs. Protected playback isn’t available on Linux yet."
     ],
     "links": [
       {
@@ -288,9 +300,87 @@
   },
   {
     "id": "beta-report",
-    "q": "How do I report a problem with Blanc Beta?",
+    "q": "How do I report a problem with the beta?",
     "a": [
-      "Use Report a bug or Email Support below. Say that you’re using Blanc Beta, and include its version from Settings → About."
+      "Include the version from Settings → About, your operating system and the steps that led to the problem. Use email for anything private."
+    ],
+    "links": [
+      {
+        "href": "#contact",
+        "text": "Contact us →"
+      }
+    ]
+  },
+  {
+    "id": "beta-extensions",
+    "q": "How do I install Chrome extensions?",
+    "a": [
+      "Click the puzzle piece in the Island and choose Discover. Search the Chrome Web Store for the extension you want. Use Installed to turn an extension off or change which sites it can read."
+    ],
+    "links": [
+      {
+        "href": "/#extensions",
+        "text": "Watch the Extensions demo →"
+      }
+    ]
+  },
+  {
+    "id": "beta-pins",
+    "q": "Where are my pinned tabs?",
+    "a": [
+      "Press ⌘L on Mac or Ctrl+L on Windows and Linux to open the Island. Pinned tabs outside a group appear as tiles below the address bar. Drag a tile to change its position."
+    ],
+    "links": [
+      {
+        "href": "/#island",
+        "text": "Try the Island →"
+      }
+    ]
+  },
+  {
+    "id": "beta-player",
+    "q": "How do I stream Netflix or Spotify?",
+    "a": [
+      "On an Apple silicon Mac or a Windows x64 PC, download Blanc Player and sign in to each service there. The separate app handles streaming services that require protected playback. Blanc Player isn’t available on Linux or Intel Macs."
+    ],
+    "links": [
+      {
+        "href": "/player",
+        "text": "Download Blanc Player →"
+      }
+    ]
+  },
+  {
+    "id": "beta-passkeys",
+    "q": "Can I use my Blanc 1 passkeys?",
+    "a": [
+      "The beta keeps its own passkeys. On a Mac with Touch ID, you can create a new passkey in the beta. Keep Blanc 1 or another way to sign in handy."
+    ]
+  },
+  {
+    "id": "beta-sync",
+    "q": "Can I sync with my phone?",
+    "a": [
+      "We’re still testing Sync in Blanc 2. If you rely on pairing an iPhone or iPad, use Blanc 1 on your computer for now."
+    ],
+    "links": [
+      {
+        "href": "#iphone-pair",
+        "text": "Pair an iPhone or iPad with Blanc 1 →"
+      }
+    ]
+  },
+  {
+    "id": "android-get",
+    "q": "Where can I get Blanc for Android?",
+    "a": [
+      "Download Blanc from Google Play on a device running Android 10 or later."
+    ],
+    "links": [
+      {
+        "href": "/download#android",
+        "text": "Get Blanc for Android →"
+      }
     ]
   }
 ]

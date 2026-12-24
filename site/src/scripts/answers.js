@@ -13,14 +13,30 @@ const normalize = (value) =>
 const searchable = topics.map((topic) => ({
   topic,
   text: normalize(topic.textContent),
+  heading: normalize(topic.querySelector("summary")?.textContent ?? ""),
+  group: topic.closest(".answer-group"),
+  panel: topic.closest("[data-search-panel]"),
 }));
 function search() {
   const terms = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
   let count = 0;
-  for (const { topic, text } of searchable) {
+  // Move the existing disclosures, preserving IDs and open state. Within
+  // each product, question hits precede body hits in keyboard order too.
+  const results = [];
+  for (const entry of searchable) {
+    const { topic, text, group, panel, heading } = entry;
     const match = terms.every((term) => text.includes(term));
     topic.hidden = !match;
     if (match) count++;
+    if (!panel) continue;
+    if (terms.length && match) {
+      results.push({ topic, panel, direct: terms.every((term) => heading.includes(term)) });
+    } else if (products.hasAttribute("data-searching")) {
+      group.append(topic);
+    }
+  }
+  for (const { topic, panel } of results.sort((a, b) => Number(b.direct) - Number(a.direct))) {
+    panel.append(topic);
   }
   document
     .querySelectorAll(".answer-group")
@@ -50,6 +66,14 @@ function search() {
 if (input) {
   document.querySelector("[data-search-ui]").hidden = false;
   input.addEventListener("input", search);
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !products || event.isComposing || !input.value.trim()) return;
+    const first = products.querySelector("[data-search-topic]:not([hidden]) > summary");
+    if (first) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
   clear.addEventListener("click", () => {
     input.value = "";
     search();
@@ -91,17 +115,18 @@ function openDestination() {
     history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 }
-// Support's opening tab: ?product= (as on /changelog), else iPhone & iPad on
-// an iPhone or iPad, else the desktop tab checked in the markup. A deep link
+// Support's opening tab: ?product= (as on /changelog), else Mobile on
+// a mobile device, else the beta tab checked in the markup. A deep link
 // to an answer, handled by openDestination below, wins over both. iPadOS
 // asks for desktop sites with a Mac user agent, so touch decides it is an
 // iPad. Nothing is stored or sent. The address names the tab whenever it
 // differs from the one the page would open by itself, so a reload or a
 // shared link shows what the reader chose.
-const appleDevice =
-  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+const mobileDevice =
+  /iPhone|iPad|iPod|Android/.test(navigator.userAgent) ||
   (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-const ownProduct = appleDevice ? "iphone" : "desktop";
+// Keep the original iPhone product key so old bookmarks still work.
+const ownProduct = mobileDevice ? "iphone" : "beta";
 function writeProduct(id, keepHash) {
   const url = new URL(location.href);
   if (id === ownProduct) url.searchParams.delete("product");
@@ -111,7 +136,8 @@ function writeProduct(id, keepHash) {
 }
 if (products) {
   products.dataset.scripted = "";
-  const asked = new URLSearchParams(location.search).get("product");
+  const requested = new URLSearchParams(location.search).get("product");
+  const asked = ["mobile", "android"].includes(requested) ? "iphone" : requested;
   const radios = [...products.querySelectorAll('input[name="support-product"]')];
   const choice =
     radios.find((radio) => radio.value === asked) ||
