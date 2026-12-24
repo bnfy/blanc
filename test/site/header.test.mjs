@@ -79,7 +79,6 @@ test('the header stays at the top, marks the current section and points Download
     for (const [path, current, cta] of [
       ['/blanc-1', [], null], ['/features', ['Browser'], '/download'], ['/features/island', ['Browser'], '/download'],
       ['/trust', ['Privacy & Security'], '/download'], ['/patron', [], '/download'], ['/support', ['Support'], '/download'],
-      ['/download', [], '#download-options'],
     ]) {
       await page.goto(`${baseURL}${path}`);
       const bar = await header(page);
@@ -97,7 +96,7 @@ test('narrow windows fold the links behind Menu, and nothing overflows at any wi
   for (const width of [320, 390, 760, 768, 800, 920, 921, 1024, 1440]) {
     const { page, context } = await openPage('/blanc-1', width);
     try {
-      for (const path of ['/blanc-1', '/features', '/download']) {
+      for (const path of ['/blanc-1', '/features']) {
         await page.goto(`${baseURL}${path}`);
         const bar = await header(page);
         assert.deepEqual(bar.shown, linksAt(path, width), `${width}px ${path}: visible links`);
@@ -108,6 +107,27 @@ test('narrow windows fold the links behind Menu, and nothing overflows at any wi
       }
     } finally { await context.close(); }
   }
+});
+
+test('Download keeps one compact header with Blancmail, search and an unobstructed primary installer', async () => {
+  const { page, context } = await openPage('/download#beta');
+  try {
+    const header = page.locator('.dl-header');
+    assert.equal(await header.locator('.dl-brand').getAttribute('href'), '/');
+    assert.equal(await header.locator('a[href="/mail"]').innerText(), 'Blancmail');
+    assert.equal(await header.locator('a[href*="download"]').count(), 0);
+    for (const width of [320, 390, 760, 768, 800, 920, 921, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.ok(await header.locator('a[href="/mail"]').isVisible());
+      assert.ok(await header.locator('[data-site-search]').isVisible());
+      assert.ok(await header.evaluate(el => [...el.querySelectorAll('a, button')].every(control => {
+        const rect = control.getBoundingClientRect();
+        return rect.left >= 0 && rect.right <= innerWidth;
+      })));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      assert.ok(await page.locator('#beta a[data-download-link]').isVisible());
+    }
+  } finally { await context.close(); }
 });
 
 test('Menu opens every link, reports its state, and closes with Escape', async () => {

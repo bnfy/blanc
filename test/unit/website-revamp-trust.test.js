@@ -105,7 +105,7 @@ test("release evidence, audit status and known Sync findings stay visible outsid
   assert.doesNotMatch(evidence, /<details/);
   assert.match(
     read("site/src/pages/download.astro"),
-    /Blanc 1\.49 has no general extension support, and doesn’t support synced provider passkeys such as iCloud Keychain\./,
+    /<details class="dl-legacy"[^>]*>[\s\S]*?Blanc 1 doesn’t support general browser extensions or synced passkeys from providers like iCloud Keychain\.[\s\S]*?<\/details>/,
   );
 });
 test("home keeps product limits and links to detailed ownership, licensing and audit disclosures", () => {

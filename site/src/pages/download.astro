@@ -1,6 +1,9 @@
 ---
 import PlatformLogo from '../components/PlatformLogo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteSearch from '../components/SiteSearch.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import '../styles/blanc-2/download.css';
 import releases from '../data/releases.json';
 import ios from '../data/ios-availability.json';
 import beta from '../data/blanc-beta.json';
@@ -12,36 +15,29 @@ const latest = releases[0];
 // Blanc for Android's Google Play listing (an open beta from December 9, 2026; 1.0.0 on
 // Google Play since December 10, 2026).
 const androidStoreUrl = 'https://play.google.com/store/apps/details?id=me.bnfy.blanc';
-// The Blanc Beta tile's version figures; chromium/release/daily/site-pr.mjs
-// writes the same text into the beta's claims ledger.
+// Use the published manifests for both the quick facts and the full versions.
+// Daily release automation updates the matching per-platform claims ledgers.
+const releaseDate = (published: string) =>
+  new Date(published + 'T00:00:00Z').toLocaleDateString('en-US', {
+    month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+  });
 const betaNumber = beta.version.split('-beta.')[1];
 const chromiumMajor = beta.chromium.split('.')[0];
-// Blanc Beta for Windows (owner, 2026-11-21): its own tile after the Mac beta's;
-// docs/website-blanc-beta-windows-<version>-claims.json records its sentences.
+const betaReleased = releaseDate(beta.published);
 const winBuild = betaWin.build;
 const winChromiumMajor = betaWin.chromium.split('.')[0];
-const winReleased = new Date(`${betaWin.published}T00:00:00Z`)
-  .toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-// Blanc Beta for Linux: its own wide tile after the Windows beta's, with one counted
-// /dl/beta-linux-<arch>-<format> route per package (blanc-ping answers with that
-// package on the GitHub pre-release) and the manual repository
-// commands from chromium/linux/manual-repository.md (copied verbatim into
-// src/data/blanc-beta-linux.json); docs/website-blanc-beta-linux-<version>-claims.json
-// records its sentences.
+const winReleased = releaseDate(betaWin.published);
 const linuxBuild = betaLinux.build;
 const linuxChromiumMajor = betaLinux.chromium.split('.')[0];
-const linuxReleased = new Date(`${betaLinux.published}T00:00:00Z`)
-  .toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-const betaReleased = new Date(`${beta.published}T00:00:00Z`)
-  .toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const linuxReleased = releaseDate(betaLinux.published);
 ---
 <BaseLayout
-  title={"Download Blanc Browser for macOS, Windows, and Linux"}
-  description={"Download the free Blanc desktop browser for macOS, Windows, or Linux. Built-in ad and tracker blocking, private tabs, and a minimal island interface."}
+  title="Download Blanc 2 beta and Blanc 1 for Mac, Windows and Linux"
+  description="Download the Blanc 2 beta for Mac, Windows or Linux, get legacy Blanc 1, or find Blanc for iPhone, iPad and Android."
   path="/download"
   page="download"
-  current="download"
-  ogDescription={"A minimal desktop browser with built-in ad and tracker blocking, private tabs, and a floating island interface."}
+  newsletterPrompt={false}
+  ogDescription="Try the Blanc 2 beta alongside Blanc 1 on Mac, Windows or Linux."
 >
 <script
   type="application/ld+json"
@@ -73,82 +69,241 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
 }
 </script>
 
-<main id="main-content" class="dl">
-  <!-- The Download page, reimagined on 2026-11-14 (owner: far fewer words, Blanc
-       Beta up front, no full stops after large headings). One button for your
-       system; a segmented control swaps it in place; everything else is a tile
-       or one line. Works without scripting: the Mac panel shows by default and
-       the radios switch panels in CSS; download-switcher.js only preselects the
-       visitor's system. -->
-  <section class="dl-hero" aria-labelledby="download-title">
-    <img class="dl-icon" src="/lockup/sunrise-mark-256.webp" srcset="/lockup/sunrise-mark-256.webp 1x, /lockup/sunrise-mark-2048.webp 2x" width="132" height="132" alt="" decoding="async" fetchpriority="high" />
-    <h1 id="download-title">Download Blanc</h1>
-    <p class="dl-lede">Free for Mac, Windows, Linux, iPhone, iPad and Android.</p>
+<Fragment slot="header">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="dl-header">
+    <a class="dl-brand" href="/" aria-label="Blanc 2 home"><img src="/blanc-2/Blanc-2.svg" width="600" height="240" alt="Blanc 2" /></a>
+    <nav aria-label="Primary navigation">
+      <a href="/#island">The Island</a>
+      <a href="/mail" data-track="feature_cta_click" data-feature="blanc-mail" data-cta-position="download-mail-header">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3.5"/><path d="m3 6 8 6a1.7 1.7 0 0 0 2 0l8-6"/></svg>Blancmail
+      </a>
+      <a href="/support">Support</a>
+      <button class="site-search-trigger" type="button" data-site-search aria-label="Search Blanc" aria-keyshortcuts="Meta+K Control+K" aria-haspopup="dialog" aria-controls="site-search" aria-expanded="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </button>
+    </nav>
+  </header>
+  <SiteSearch />
+</Fragment>
+<Blanc2Footer slot="footer" />
 
+<main id="main-content" class="dl">
+  <section class="dl-hero" aria-labelledby="download-title">
+    <!-- One native platform choice drives both desktop editions. Mobile platforms
+         have a store link only. The controls work without JavaScript. -->
     <div class="dl-chooser" id="download-options" data-download-chooser>
       <input class="dl-radio" type="radio" name="dl-os" id="dl-os-mac" value="mac" checked />
       <input class="dl-radio" type="radio" name="dl-os" id="dl-os-win" value="win" />
       <input class="dl-radio" type="radio" name="dl-os" id="dl-os-linux" value="linux" />
       <input class="dl-radio" type="radio" name="dl-os" id="dl-os-iphone" value="iphone" />
       <input class="dl-radio" type="radio" name="dl-os" id="dl-os-android" value="android" />
+      <h1 id="download-title">Download <span>Blanc <img src="/blanc-2/Paint-2.svg" width="1000" height="1000" alt="2" /></span></h1>
+      <p class="dl-lede dl-desktop">The beta runs on Chromium and installs alongside Blanc 1.</p>
+      <p class="dl-lede dl-mobile">Free for Mac, Windows, Linux, iPhone, iPad and Android.</p>
       <div class="dl-switch" role="presentation">
         <span class="dl-switch-pill" aria-hidden="true"></span>
         <label for="dl-os-mac"><PlatformLogo platform="apple" />Mac</label>
-        <label for="dl-os-win"><PlatformLogo platform="windows" />Windows</label>
-        <label for="dl-os-linux"><PlatformLogo platform="linux" />Linux</label>
+        <label for="dl-os-win" id="dl-win"><PlatformLogo platform="windows" />Windows</label>
+        <label for="dl-os-linux" id="dl-linux"><PlatformLogo platform="linux" />Linux</label>
         <label for="dl-os-iphone"><PlatformLogo platform="apple" />iPhone</label>
         <label for="dl-os-android"><PlatformLogo platform="android" />Android</label>
       </div>
 
-      <div class="dl-panels">
-        <!-- The Mac panel offers two ways to install (owner, 2026-11-23): two
-             radios switch between the download and the Homebrew command in
-             CSS, so it works without scripting, with Download checked. Both
-             panes share one grid cell, so switching never moves the page. The
-             Intel link stays a direct child of [data-download-options]: site.js
-             reveals it only there, once the release is known to have it. -->
-        <div class="dl-panel" data-os="mac">
-          <div class="dl-method">
-            <input class="dl-method-radio" type="radio" name="dl-mac-method" id="dl-mac-method-dmg" value="dmg" checked />
-            <input class="dl-method-radio" type="radio" name="dl-mac-method" id="dl-mac-method-brew" value="brew" />
-            <div class="dl-method-tabs" role="presentation">
-              <label for="dl-mac-method-dmg">Download</label>
-              <label for="dl-mac-method-brew">Homebrew</label>
+      <section class="dl-betas" id="betas" aria-label="Blanc 2 beta">
+        <article class="dl-beta-row" id="beta" aria-labelledby="beta-title">
+          <h2 class="sr-only" id="beta-title">Mac</h2>
+          <div class="dl-beta-line">
+            <a class="dl-tile-button" href="/dl/beta" data-download-link data-track="download_click" data-platform="beta" data-cta-position="beta"><PlatformLogo platform="apple" />Download Blanc 2 beta for Mac</a>
+            <div class="dl-beta-name">
+              <p class="dl-requirement">{beta.requirement}</p>
+              <p class="dl-beta-brief"><span>Beta {betaNumber}</span><span>Chromium {chromiumMajor}</span></p>
+              <p class="dl-beta-updated" hidden>Last updated: <time datetime={beta.publishedAt ?? beta.published} data-beta-updated></time></p>
             </div>
-            <div class="dl-method-panes">
-              <div class="dl-method-pane" data-method="dmg">
-                <div class="dl-actions dl-actions--mac" data-download-options>
-                  <a class="dl-button" id="dl-mac-arm64" data-download-link data-platform="mac-arm64" data-track="download_click" data-cta-position="download-hero" href="/dl/mac-arm64">Download for Mac</a>
-                  <span class="dl-actions-break" aria-hidden="true"></span>
-                  <p class="dl-meta">Apple Silicon · macOS 13 or later</p>
-                  <a class="dl-alt" id="dl-mac-x64" data-download-link data-platform="mac-x64" data-track="download_click" data-cta-position="download-hero" href="/dl/mac-x64" hidden>Intel Mac</a>
+          </div>
+          <details class="dl-beta-more">
+            <summary>Details<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></summary>
+            <div class="dl-beta-detail">
+              <dl class="dl-beta-versions">
+                <div>
+                  <dt>Beta</dt>
+                  <dd class="dl-beta-figure">{betaNumber}</dd>
+                  <dd>{beta.version} · build {beta.build}</dd>
                 </div>
-              </div>
-              <div class="dl-method-pane" data-method="brew">
-                <figure class="dl-brew" aria-label="Homebrew command">
-                  <pre><code><span class="terminal-prompt" aria-hidden="true">% </span>brew install --cask bnfy/tap/blanc</code></pre>
-                  <button type="button" class="terminal-copy" data-terminal-copy="brew install --cask bnfy/tap/blanc" data-track="feature_cta_click" data-feature="homebrew" data-cta-position="install-terminal" hidden>Copy</button>
-                  <p class="sr-only" role="status" aria-live="polite" data-terminal-status></p>
-                </figure>
-                <p class="dl-meta">The same signed and notarized build.</p>
+                <div>
+                  <dt>Chromium</dt>
+                  <dd class="dl-beta-figure">{chromiumMajor}</dd>
+                  <dd>{beta.chromium}</dd>
+                </div>
+              </dl>
+              <div class="dl-beta-facts">
+                <p class="dl-tile-meta">Released {betaReleased}</p>
+                <p class="dl-beta-sub">Not in this beta yet</p>
+                <ul>
+                  <li>Protected video, such as Netflix or Spotify.</li>
+                  <li>Sync checked against the live Sync service.</li>
+                  <li>Intel Macs.</li>
+                </ul>
+                <a class="dl-beta-notes" href={beta.releaseUrl} target="_blank" rel="noopener">Release notes <span aria-hidden="true">↗</span></a>
               </div>
             </div>
+          </details>
+        </article>
+
+        <!-- Blanc Beta for Windows (owner, 2026-11-21); docs/website-blanc-beta-windows-<version>-claims.json. -->
+        <article class="dl-beta-row" id="beta-windows" aria-labelledby="beta-windows-title">
+          <h2 class="sr-only" id="beta-windows-title">Windows</h2>
+          <div class="dl-beta-line">
+            <a class="dl-tile-button" href="/dl/beta-win" data-download-link data-track="download_click" data-platform="beta-win" data-cta-position="beta-windows"><PlatformLogo platform="windows" />Download Blanc 2 beta for Windows</a>
+            <div class="dl-beta-name">
+              <p class="dl-requirement">{betaWin.requirement}</p>
+              <p class="dl-beta-brief"><span>Build {winBuild}</span><span>Chromium {winChromiumMajor}</span></p>
+              <p class="dl-beta-updated" hidden>Last updated: <time datetime={betaWin.publishedAt ?? betaWin.published} data-beta-updated></time></p>
+            </div>
+          </div>
+          <details class="dl-beta-more">
+            <summary>Details<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></summary>
+            <div class="dl-beta-detail">
+              <dl class="dl-beta-versions">
+                <div>
+                  <dt>Build</dt>
+                  <dd class="dl-beta-figure">{winBuild}</dd>
+                  <dd>{betaWin.version}</dd>
+                </div>
+                <div>
+                  <dt>Chromium</dt>
+                  <dd class="dl-beta-figure">{winChromiumMajor}</dd>
+                  <dd>{betaWin.chromium}</dd>
+                </div>
+              </dl>
+              <div class="dl-beta-facts">
+                <p class="dl-tile-meta">Released {winReleased}</p>
+                <p class="dl-beta-sub">Not in this beta yet</p>
+                <ul>
+                  <li>Protected video, such as Netflix or Spotify.</li>
+                  <li>Some Blanc features still behave differently on Windows.</li>
+                </ul>
+                <a class="dl-beta-notes" href={betaWin.releaseUrl} target="_blank" rel="noopener">Release notes <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </details>
+        </article>
+
+        <!-- Blanc Beta for Linux; docs/website-blanc-beta-linux-<version>-claims.json.
+             The x64 / arm64 switch is two radios: CSS shows that architecture's
+             .deb and .rpm, each its own counted /dl/beta-linux-<arch>-<format>
+             route (no /dl/* link goes around the counter). The repository
+             commands are manual-repository.md's, verbatim. -->
+        <article class="dl-beta-row dl-beta-row--linux" id="beta-linux" aria-labelledby="beta-linux-title">
+          <h2 class="sr-only" id="beta-linux-title">Linux</h2>
+          <div class="dl-beta-line">
+            <div class="dl-beta-linux">
+              <p>Download Blanc 2 beta for Linux</p>
+              <div class="dl-beta-arch" role="radiogroup" aria-label="Architecture">
+                <input type="radio" name="dl-beta-linux-arch" id="dl-beta-linux-x64" value="x64" checked /><label for="dl-beta-linux-x64">x64</label>
+                <input type="radio" name="dl-beta-linux-arch" id="dl-beta-linux-arm64" value="arm64" /><label for="dl-beta-linux-arm64">arm64</label>
+              </div>
+              <ul class="dl-linux-packages" aria-label="Download Blanc 2 beta for Linux">
+                <li data-arch="x64"><a class="dl-tile-button" href="/dl/beta-linux-x64-deb" data-download-link data-track="download_click" data-platform="beta-linux-x64-deb" data-cta-position="beta-linux"><span class="dl-pkg-arch">x64 </span>.deb</a></li>
+                <li data-arch="x64"><a class="dl-tile-button" href="/dl/beta-linux-x64-rpm" data-download-link data-track="download_click" data-platform="beta-linux-x64-rpm" data-cta-position="beta-linux"><span class="dl-pkg-arch">x64 </span>.rpm</a></li>
+                <li data-arch="arm64"><a class="dl-tile-button" href="/dl/beta-linux-arm64-deb" data-download-link data-track="download_click" data-platform="beta-linux-arm64-deb" data-cta-position="beta-linux"><span class="dl-pkg-arch">arm64 </span>.deb</a></li>
+                <li data-arch="arm64"><a class="dl-tile-button" href="/dl/beta-linux-arm64-rpm" data-download-link data-track="download_click" data-platform="beta-linux-arm64-rpm" data-cta-position="beta-linux"><span class="dl-pkg-arch">arm64 </span>.rpm</a></li>
+              </ul>
+            </div>
+            <div class="dl-beta-name">
+              <p class="dl-requirement">{betaLinux.requirement}</p>
+              <p class="dl-beta-brief"><span>Build {linuxBuild}</span><span>Chromium {linuxChromiumMajor}</span></p>
+              <p class="dl-beta-updated" hidden>Last updated: <time datetime={betaLinux.publishedAt ?? betaLinux.published} data-beta-updated></time></p>
+            </div>
+          </div>
+          <details class="dl-beta-more">
+            <summary>Details<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></summary>
+            <div class="dl-beta-detail">
+              <dl class="dl-beta-versions">
+                <div>
+                  <dt>Build</dt>
+                  <dd class="dl-beta-figure">{linuxBuild}</dd>
+                  <dd>{betaLinux.version}</dd>
+                </div>
+                <div>
+                  <dt>Chromium</dt>
+                  <dd class="dl-beta-figure">{linuxChromiumMajor}</dd>
+                  <dd>{betaLinux.chromium}</dd>
+                </div>
+              </dl>
+              <div class="dl-beta-facts">
+                <p class="dl-tile-meta">Released {linuxReleased}</p>
+                <p>Use the .deb on Debian and Ubuntu, the .rpm on Fedora.</p>
+                <p>Installing the package adds Blanc’s own signed package repository. New betas are then offered with your system updates through apt or dnf, and within about two hours of installing one, Blanc shows Restart to update in the Island.</p>
+                <p>Install and update checks ran on Ubuntu 24.04, Debian 12 and Fedora 45, on x64 and arm64. Ubuntu 26.04 with GNOME on Wayland was also checked by hand on arm64. KDE and x64 desktops haven’t been checked by hand.</p>
+                <p>It doesn’t make itself your default browser, but where none is chosen yet, as on a fresh Ubuntu 26.04, links from other apps may open in it until you pick one in Settings.</p>
+                <details class="dl-notyet dl-linux-manual">
+                  <summary>Set up the repository yourself</summary>
+                  <p>To install the package without adding the repository, run this before installing it.</p>
+                  <div class="dl-linux-code"><pre><code>{betaLinux.manualSetup.optOut}</code></pre><button type="button" class="terminal-copy" data-terminal-copy={betaLinux.manualSetup.optOut} hidden>Copy</button></div>
+                  <p>To add the repository by hand instead, first download Blanc’s key and check it.</p>
+                  <div class="dl-linux-code"><pre><code>{betaLinux.manualSetup.key}</code></pre><button type="button" class="terminal-copy" data-terminal-copy={betaLinux.manualSetup.key} hidden>Copy</button></div>
+                  <p>Then, on Debian and Ubuntu, add the source and install with <code>sudo apt-get install blanc-beta</code>.</p>
+                  <div class="dl-linux-code"><pre><code>{betaLinux.manualSetup.deb}</code></pre><button type="button" class="terminal-copy" data-terminal-copy={betaLinux.manualSetup.deb} hidden>Copy</button></div>
+                  <p>On Fedora, add the source and install with <code>sudo dnf install blanc-beta</code>.</p>
+                  <div class="dl-linux-code"><pre><code>{betaLinux.manualSetup.rpm}</code></pre><button type="button" class="terminal-copy" data-terminal-copy={betaLinux.manualSetup.rpm} hidden>Copy</button></div>
+                  <a href={betaLinux.manualSetup.guideUrl} target="_blank" rel="noopener">Full guide, including how to turn the repository off <span aria-hidden="true">↗</span></a>
+                </details>
+                <p class="dl-beta-sub">Not in this beta yet</p>
+                <ul>
+                  <li>Protected video, such as Netflix or Spotify.</li>
+                  <li>Sync checked against the live Sync service.</li>
+                </ul>
+                <a class="dl-beta-notes" href={betaLinux.releaseUrl} target="_blank" rel="noopener">Release notes <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <details class="dl-legacy" id="legacy">
+        <summary>
+          <img src="/lockup/sunrise-mark-256.webp" width="26" height="26" alt="" />
+          Download Blanc 1 <span>(legacy)</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+        </summary>
+        <div class="dl-panels">
+          <div class="dl-panel" data-os="mac">
+            <!-- site.js only reveals the Intel link when the release includes it. -->
+            <div class="dl-actions" data-download-options>
+              <a class="dl-installer" id="dl-mac-arm64" data-download-link data-platform="mac-arm64" data-track="download_click" data-cta-position="download-legacy" href="/dl/mac-arm64">Apple silicon</a>
+              <a class="dl-installer" id="dl-mac-x64" data-download-link data-platform="mac-x64" data-track="download_click" data-cta-position="download-legacy" href="/dl/mac-x64" hidden>Intel Mac</a>
+              <input class="dl-brew-toggle" aria-controls="brew-command" type="checkbox" id="dl-homebrew" />
+              <label for="dl-homebrew">Homebrew</label>
+              <figure class="dl-brew" id="brew-command" aria-label="Homebrew command">
+                <pre><code><span class="terminal-prompt" aria-hidden="true">% </span>brew install --cask bnfy/tap/blanc</code></pre>
+                <button type="button" class="terminal-copy" data-terminal-copy="brew install --cask bnfy/tap/blanc" data-track="feature_cta_click" data-feature="homebrew" data-cta-position="install-terminal" hidden>Copy</button>
+                <p class="sr-only" role="status" aria-live="polite" data-terminal-status></p>
+              </figure>
+            </div>
+          </div>
+          <div class="dl-panel" data-os="win">
+            <a class="dl-installer" id="dl-legacy-win" data-download-link data-platform="win" data-track="download_click" data-cta-position="download-legacy" href="/dl/win">Windows</a>
+          </div>
+          <div class="dl-panel" data-os="linux">
+            <a class="dl-installer" id="dl-legacy-linux" data-download-link data-platform="linux" data-track="download_click" data-cta-position="download-legacy" href="/dl/linux">Linux</a>
           </div>
         </div>
-        <div class="dl-panel" data-os="win">
-          <div class="dl-actions">
-            <a class="dl-button" id="dl-win" data-download-link data-platform="win" data-track="download_click" data-cta-position="download-hero" href="/dl/win">Download for Windows</a>
-          </div>
-          <p class="dl-meta">Windows 10 or later, 64-bit</p>
-          <p class="dl-hint">Run the installer. Windows should name the publisher shown on the release.</p>
-        </div>
-        <div class="dl-panel" data-os="linux">
-          <div class="dl-actions">
-            <a class="dl-button" id="dl-linux" data-download-link data-platform="linux" data-track="download_click" data-cta-position="download-hero" href="/dl/linux">Download for Linux</a>
-          </div>
-          <p class="dl-meta">AppImage, 64-bit</p>
-          <p class="dl-hint"><code>chmod +x Blanc-*.AppImage</code>, then run it.</p>
-        </div>
+        <details class="dl-facts">
+          <summary>
+            Blanc {latest.version}
+            <span class="dl-spec" data-os="mac">macOS 13 or later</span>
+            <span class="dl-spec" data-os="win">Windows 10 or later, 64-bit</span>
+            <span class="dl-spec" data-os="linux">AppImage, 64-bit</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.5V11M8 5v.2"/></svg>
+            <span class="sr-only">Version details</span>
+          </summary>
+          <p>Blanc 1 doesn’t support general browser extensions or synced passkeys from providers like iCloud Keychain.</p>
+          <a href="/changelog?product=desktop" data-track="feature_cta_click" data-feature="changelog" data-cta-position="download-options">What’s new</a>
+          <a href="https://github.com/bnfy/blanc/blob/main/docs/release-verification.md" target="_blank" rel="noopener">Verify a release <span aria-hidden="true">↗</span></a>
+        </details>
+      </details>
+      <div class="dl-panels dl-mobile">
         <!-- The site navigation's iPhone and iPad link (/download#iphone) opens
              this tab by its id; download-switcher.js reads the address. -->
         <div class="dl-panel" data-os="iphone" id="iphone">
@@ -160,7 +315,7 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
         <!-- Blanc for Android 1.0.0 is on Google Play since December 10, 2026: this
              panel leads only to its store page and claims nothing else about the
              app (docs/website-android-1.0-2026-12-10-claims.json). -->
-        <div class="dl-panel" data-os="android">
+        <div class="dl-panel" data-os="android" id="android">
           <div class="dl-actions">
             <a class="dl-button" href={androidStoreUrl} target="_blank" rel="noopener">Get it on Google Play</a>
           </div>
@@ -168,195 +323,6 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
         </div>
       </div>
     </div>
-
-    <p class="dl-version">Blanc {latest.version} · <a href="/changelog" data-track="feature_cta_click" data-feature="changelog" data-cta-position="download-options">What’s new</a></p>
-  </section>
-
-  <section class="dl-more" id="download-more" aria-label="More ways to get Blanc">
-    <!-- Blanc Beta (owner, 2026-11-14): never a platform choice, so the regular
-         Blanc stays the download, but first among the tiles. The iPhone and iPad
-         tile left on 2026-11-23 (owner); the App Store button stays in the
-         iPhone tab above. Homebrew moved up
-         into the Mac panel the same day. Since 2026-11-23
-         (owner: compact cards that expand) the three betas share one dark panel
-         across the row, one row each, every row closed until its Details opens
-         (the Android open beta's row left on 2026-12-10, when 1.0.0 reached
-         Google Play and the owner planned no further Android betas; the iPhone
-         and iPad TestFlight row left on 2026-12-11, when the owner turned off
-         the public TestFlight link for now). The panel's heading and sentence, and the Mac
-         row, are recorded in docs/website-blanc-beta-<version>-claims.json; the
-         Windows and Linux rows in their own ledgers (the retired iPhone row's
-         wording stays under retiredClaims in
-         docs/website-download-redesign-2026-11-14-claims.json). Each row's
-         detail is a <details>, so it opens without scripting. -->
-    <section class="dl-tile dl-tile--beta dl-betas" id="betas" aria-labelledby="betas-title">
-      <div class="dl-betas-head">
-        <p class="dl-tile-label">Preview</p>
-        <h2 id="betas-title">Betas</h2>
-        <p>Blanc Beta is Blanc built directly on Chromium, for Mac, Windows and Linux. It installs beside Blanc and never replaces it.</p>
-      </div>
-
-      <article class="dl-beta-row" id="beta" aria-labelledby="beta-title">
-        <div class="dl-beta-line">
-          <span class="dl-beta-logo" aria-hidden="true"><PlatformLogo platform="apple" /></span>
-          <div class="dl-beta-name">
-            <h3 id="beta-title">Mac</h3>
-            <p class="dl-beta-brief"><span>Beta {betaNumber}</span><span>Chromium {chromiumMajor}</span></p>
-            <p class="dl-beta-updated" hidden>Last updated: <time datetime={beta.publishedAt ?? beta.published} data-beta-updated></time></p>
-          </div>
-          <a class="dl-tile-button" href="/dl/beta" data-download-link data-track="download_click" data-platform="beta" data-cta-position="beta"><PlatformLogo platform="apple" />Download Beta for Mac</a>
-        </div>
-        <details class="dl-beta-more">
-          <summary><span class="sr-only">Details</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></summary>
-          <div class="dl-beta-detail">
-            <dl class="dl-beta-versions">
-              <div>
-                <dt>Beta</dt>
-                <dd class="dl-beta-figure">{betaNumber}</dd>
-                <dd>{beta.version} · build {beta.build}</dd>
-              </div>
-              <div>
-                <dt>Chromium</dt>
-                <dd class="dl-beta-figure">{chromiumMajor}</dd>
-                <dd>{beta.chromium}</dd>
-              </div>
-            </dl>
-            <div class="dl-beta-facts">
-              <p class="dl-tile-meta">{beta.requirement}<br />Released {betaReleased}</p>
-              <p class="dl-beta-sub">Not in this beta yet</p>
-              <ul>
-                <li>Protected video, such as Netflix or Spotify.</li>
-                <li>Sync checked against the live Sync service.</li>
-                <li>Intel Macs.</li>
-              </ul>
-              <a class="dl-beta-notes" href={beta.releaseUrl} target="_blank" rel="noopener">Release notes <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-        </details>
-      </article>
-
-      <!-- Blanc Beta for Windows (owner, 2026-11-21); docs/website-blanc-beta-windows-<version>-claims.json. -->
-      <article class="dl-beta-row" id="beta-windows" aria-labelledby="beta-windows-title">
-        <div class="dl-beta-line">
-          <span class="dl-beta-logo" aria-hidden="true"><PlatformLogo platform="windows" /></span>
-          <div class="dl-beta-name">
-            <h3 id="beta-windows-title">Windows</h3>
-            <p class="dl-beta-brief"><span>Build {winBuild}</span><span>Chromium {winChromiumMajor}</span></p>
-            <p class="dl-beta-updated" hidden>Last updated: <time datetime={betaWin.publishedAt ?? betaWin.published} data-beta-updated></time></p>
-          </div>
-          <a class="dl-tile-button" href="/dl/beta-win" data-download-link data-track="download_click" data-platform="beta-win" data-cta-position="beta-windows"><PlatformLogo platform="windows" />Download Beta for Windows</a>
-        </div>
-        <details class="dl-beta-more">
-          <summary><span class="sr-only">Details</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></summary>
-          <div class="dl-beta-detail">
-            <dl class="dl-beta-versions">
-              <div>
-                <dt>Build</dt>
-                <dd class="dl-beta-figure">{winBuild}</dd>
-                <dd>{betaWin.version}</dd>
-              </div>
-              <div>
-                <dt>Chromium</dt>
-                <dd class="dl-beta-figure">{winChromiumMajor}</dd>
-                <dd>{betaWin.chromium}</dd>
-              </div>
-            </dl>
-            <div class="dl-beta-facts">
-              <p class="dl-tile-meta">{betaWin.requirement}<br />Released {winReleased}</p>
-              <p class="dl-beta-sub">Not in this beta yet</p>
-              <ul>
-                <li>Protected video, such as Netflix or Spotify.</li>
-                <li>Some Blanc features still behave differently on Windows.</li>
-              </ul>
-              <a class="dl-beta-notes" href={betaWin.releaseUrl} target="_blank" rel="noopener">Release notes <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-        </details>
-      </article>
-
-      <!-- Blanc Beta for Linux; docs/website-blanc-beta-linux-<version>-claims.json.
-           The x64 / arm64 switch is two radios: CSS shows that architecture's
-           .deb and .rpm, each its own counted /dl/beta-linux-<arch>-<format>
-           route (no /dl/* link goes around the counter). The repository
-           commands are manual-repository.md's, verbatim. -->
-      <article class="dl-beta-row dl-beta-row--linux" id="beta-linux" aria-labelledby="beta-linux-title">
-        <div class="dl-beta-line">
-          <span class="dl-beta-logo" aria-hidden="true"><PlatformLogo platform="linux" /></span>
-          <div class="dl-beta-name">
-            <h3 id="beta-linux-title">Linux</h3>
-            <p class="dl-beta-brief"><span>Build {linuxBuild}</span><span>Chromium {linuxChromiumMajor}</span></p>
-            <p class="dl-beta-updated" hidden>Last updated: <time datetime={betaLinux.publishedAt ?? betaLinux.published} data-beta-updated></time></p>
-          </div>
-          <div class="dl-beta-linux">
-            <div class="dl-beta-arch" role="radiogroup" aria-label="Architecture">
-              <input type="radio" name="dl-beta-linux-arch" id="dl-beta-linux-x64" value="x64" checked /><label for="dl-beta-linux-x64">x64</label>
-              <input type="radio" name="dl-beta-linux-arch" id="dl-beta-linux-arm64" value="arm64" /><label for="dl-beta-linux-arm64">arm64</label>
-            </div>
-            <ul class="dl-linux-packages" aria-label="Download Beta for Linux">
-              <li data-arch="x64"><a class="dl-tile-button" href="/dl/beta-linux-x64-deb" data-download-link data-track="download_click" data-platform="beta-linux-x64-deb" data-cta-position="beta-linux"><span class="dl-pkg-arch">x64 </span>.deb</a></li>
-              <li data-arch="x64"><a class="dl-tile-button" href="/dl/beta-linux-x64-rpm" data-download-link data-track="download_click" data-platform="beta-linux-x64-rpm" data-cta-position="beta-linux"><span class="dl-pkg-arch">x64 </span>.rpm</a></li>
-              <li data-arch="arm64"><a class="dl-tile-button" href="/dl/beta-linux-arm64-deb" data-download-link data-track="download_click" data-platform="beta-linux-arm64-deb" data-cta-position="beta-linux"><span class="dl-pkg-arch">arm64 </span>.deb</a></li>
-              <li data-arch="arm64"><a class="dl-tile-button" href="/dl/beta-linux-arm64-rpm" data-download-link data-track="download_click" data-platform="beta-linux-arm64-rpm" data-cta-position="beta-linux"><span class="dl-pkg-arch">arm64 </span>.rpm</a></li>
-            </ul>
-          </div>
-        </div>
-        <details class="dl-beta-more">
-          <summary><span class="sr-only">Details</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></summary>
-          <div class="dl-beta-detail">
-            <dl class="dl-beta-versions">
-              <div>
-                <dt>Build</dt>
-                <dd class="dl-beta-figure">{linuxBuild}</dd>
-                <dd>{betaLinux.version}</dd>
-              </div>
-              <div>
-                <dt>Chromium</dt>
-                <dd class="dl-beta-figure">{linuxChromiumMajor}</dd>
-                <dd>{betaLinux.chromium}</dd>
-              </div>
-            </dl>
-            <div class="dl-beta-facts">
-              <p class="dl-tile-meta">{betaLinux.requirement}<br />Released {linuxReleased}</p>
-              <p>Use the .deb on Debian and Ubuntu, the .rpm on Fedora.</p>
-              <p>Installing the package adds Blanc’s own signed package repository. New betas are then offered with your system updates through apt or dnf, and within about two hours of installing one, Blanc shows Restart to update in the Island.</p>
-              <p>Install and update checks ran on Ubuntu 24.04, Debian 12 and Fedora 45, on x64 and arm64. Ubuntu 26.04 with GNOME on Wayland was also checked by hand on arm64. KDE and x64 desktops haven’t been checked by hand.</p>
-              <p>It doesn’t make itself your default browser, but where none is chosen yet, as on a fresh Ubuntu 26.04, links from other apps may open in it until you pick one in Settings.</p>
-              <details class="dl-notyet dl-linux-manual">
-                <summary>Set up the repository yourself</summary>
-                <p>To install the package without adding the repository, run this before installing it.</p>
-                <div class="dl-linux-code"><pre><code>{betaLinux.manualSetup.optOut}</code></pre><button type="button" class="terminal-copy" data-terminal-copy={betaLinux.manualSetup.optOut} hidden>Copy</button></div>
-                <p>To add the repository by hand instead, first download Blanc’s key and check it.</p>
-                <div class="dl-linux-code"><pre><code>{betaLinux.manualSetup.key}</code></pre><button type="button" class="terminal-copy" data-terminal-copy={betaLinux.manualSetup.key} hidden>Copy</button></div>
-                <p>Then, on Debian and Ubuntu, add the source and install with <code>sudo apt-get install blanc-beta</code>.</p>
-                <div class="dl-linux-code"><pre><code>{betaLinux.manualSetup.deb}</code></pre><button type="button" class="terminal-copy" data-terminal-copy={betaLinux.manualSetup.deb} hidden>Copy</button></div>
-                <p>On Fedora, add the source and install with <code>sudo dnf install blanc-beta</code>.</p>
-                <div class="dl-linux-code"><pre><code>{betaLinux.manualSetup.rpm}</code></pre><button type="button" class="terminal-copy" data-terminal-copy={betaLinux.manualSetup.rpm} hidden>Copy</button></div>
-                <a href={betaLinux.manualSetup.guideUrl} target="_blank" rel="noopener">Full guide, including how to turn the repository off <span aria-hidden="true">↗</span></a>
-              </details>
-              <p class="dl-beta-sub">Not in this beta yet</p>
-              <ul>
-                <li>Protected video, such as Netflix or Spotify.</li>
-                <li>Sync checked against the live Sync service.</li>
-              </ul>
-              <a class="dl-beta-notes" href={betaLinux.releaseUrl} target="_blank" rel="noopener">Release notes <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-        </details>
-      </article>
-    </section>
-
-
-  </section>
-
-  <section class="dl-facts" aria-label="Good to know">
-    <ul>
-      <li>Signed and notarized</li>
-      <li>Updates itself</li>
-      <li>Free, with no account</li>
-      <li><a href="https://github.com/bnfy/blanc/blob/main/docs/release-verification.md" target="_blank" rel="noopener">Verify a release <span aria-hidden="true">↗</span></a></li>
-    </ul>
-    <p>Blanc 1.49 has no general extension support, and doesn’t support synced provider passkeys such as iCloud Keychain.</p>
-    <p>Download didn’t start? <a href="https://github.com/bnfy/blanc/releases/latest" target="_blank" rel="noopener">Open the release page</a> · <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off--></p>
   </section>
 
   <!-- Disclaimers sit just above the footer, never in the hero (owner,
