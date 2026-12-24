@@ -31,6 +31,15 @@ test('search index includes rendered public content and deep links, excluding sc
   assert.deepEqual(indexPage('<meta name="robots" content="noindex,follow">' + html, '/upcoming'), []);
 });
 
+test('release search titles contain only the version while the preview remains searchable', async () => {
+  const { indexPage } = await import('../../site/scripts/search-index.mjs');
+  const html = '<main><article id="v1"><details><summary><h2>Blanc 1</h2><span>Glance</span></summary><p>View tabs together.</p></details></article></main>';
+  const [, release] = indexPage(html, '/changelog');
+  assert.equal(release.url, '/changelog#v1');
+  assert.equal(release.title, 'Blanc 1');
+  assert.match(release.text, /Glance/);
+});
+
 test('development indexing reads only local canonical pages and shares production extraction', async () => {
   const { buildDevelopmentIndex, indexCanonicalPage } = await import('../../site/scripts/search-index.mjs');
   const html = '<link rel="canonical" href="https://blanc.day/support"><title>Support</title><main><details id="help"><summary>Help</summary>Answer</details></main>';

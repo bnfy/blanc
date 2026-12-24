@@ -1,12 +1,24 @@
 ---
-// Every Blanc build's releases in one timeline
-// (docs/superpowers/specs/2026-11-23-changelog-all-builds-design.md). The page
-// opens on Stable: desktop and iPhone releases, Blanc Beta behind its chip.
+// The public archive starts with stable releases. Shared beta links can reveal any build.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import '../styles/blanc-2/changelog.css';
 import ReleaseText from '../components/ReleaseText.astro';
 import featureNamesByVersion from '../data/release-feature-names.json';
 import { allEntries, entryTitle, matchesFilter, productLabel, PRODUCT_FILTERS } from '../lib/changelog-entries.mjs';
 import { featureNamesForRelease, hasNewFeatures } from '../lib/release-features.mjs';
+
+// Use the existing editorial names where available, then the first
+// change from the published notes. Keep inline links in the full notes.
+function releaseExcerpt(release) {
+  const block = release.sections[0]?.blocks[0];
+  const spans = block?.items?.[0]?.spans ?? block?.spans ?? [];
+  const lead = spans[0];
+  if (lead?.type === 'strong' && lead.value.length > 10) return lead.value;
+  const text = spans.map((span) => span.value).join('').trim();
+  return text.length > 140 ? text.slice(0, 139).trimEnd() + '…' : text;
+}
 
 const displayReleases = allEntries().map((release) => {
   // Feature names are an editorial overlay for the desktop app only.
@@ -15,12 +27,13 @@ const displayReleases = allEntries().map((release) => {
     ...release,
     title: entryTitle(release),
     label: productLabel(release),
-    featureNames,
+    preview: featureNames.join(' · ') || releaseExcerpt(release),
+    hasFeatureNames: featureNames.length > 0,
     hasNewFeatures: release.product === 'desktop' && (featureNames.length > 0 || hasNewFeatures(release)),
   };
 });
 
-const FILTER_LABELS = { stable: 'Stable', desktop: 'Desktop', iphone: 'iPhone & iPad', beta: 'Blanc Beta', all: 'All' };
+const FILTER_LABELS = { stable: 'Stable', desktop: 'Desktop', iphone: 'iPhone & iPad', beta: 'Blanc 2 beta', all: 'All' };
 const FILTER_PRODUCTS = Object.fromEntries(PRODUCT_FILTERS.map((filter) => [
   filter,
   ['desktop', 'ios', 'beta'].filter((product) => matchesFilter({ product }, filter)),
@@ -32,18 +45,17 @@ const filters = PRODUCT_FILTERS.map((filter) => ({
   count: displayReleases.filter((release) => matchesFilter(release, filter)).length,
 }));
 const stableCount = filters[0].count;
-const featureReleaseCount = displayReleases.filter((release) => release.hasNewFeatures).length;
+const latestStable = displayReleases.find((release) => matchesFilter(release, 'stable'));
 const linkLabel = { desktop: 'GitHub release', beta: 'GitHub release', ios: 'App Store' };
-// The header's cards: the newest release of each product, linking to its entry.
-const newest = (product) => displayReleases.find((release) => release.product === product);
-const latestCards = [
-  { kind: 'Desktop', note: 'Mac, Windows and Linux', release: newest('desktop') },
-  { kind: 'iPhone & iPad', note: 'App Store', release: newest('ios') },
-  { kind: 'Blanc Beta', note: 'Built on Chromium', release: newest('beta') },
-].filter((card) => card.release).map((card) => ({
-  ...card,
-  kind: card.release.product === 'beta' ? card.release.label : card.kind,
-}));
+// The calendar shows the newest release and previews each jump link's date.
+const latestCards = ['desktop', 'ios', 'beta'].flatMap((product) => {
+  const release = displayReleases.find((entry) => entry.product === product);
+  if (!release) return [];
+  const kind = { desktop: 'Desktop', ios: 'iPhone & iPad', beta: release.label.replace('Blanc Beta', 'Blanc 2 beta') }[product];
+  const date = new Date(release.machineDate + 'T00:00:00Z');
+  const month = date.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+  return [{ kind, release, month, day: date.getUTCDate(), year: date.getUTCFullYear() }];
+});
 const feeds = [
   { href: '/changelog.xml', label: 'Desktop', title: 'Blanc Browser Changelog' },
   { href: '/changelog/iphone.xml', label: 'iPhone & iPad', title: 'Blanc for iPhone and iPad Changelog' },
@@ -53,29 +65,71 @@ const feeds = [
 ---
 <BaseLayout
   title="Blanc Browser Changelog — What’s new"
-  description="See what changed in every Blanc release, for desktop, iPhone and iPad, and Blanc Beta."
+  description="Read release notes for the Blanc 2 beta, Blanc for desktop and Blanc for iPhone and iPad. Search for features and fixes or follow updates by RSS."
   path="/changelog"
   page="changelog"
-  current="changelog"
+  newsletterPrompt={false}
 >
+  <Blanc2Header slot="header" page="changelog" />
+  <Blanc2Footer slot="footer" />
+  <noscript slot="head">
+    <style is:inline>
+      .changelog-tools, .changelog-options { display: none; }
+      .release[hidden]:target { display: grid !important; }
+    </style>
+  </noscript>
   {feeds.map((feed) => <link slot="head" rel="alternate" type="application/rss+xml" title={feed.title} href={feed.href}>)}
 <main id="main-content" class="changelog-page">
   <header class="changelog-hero">
-    <div class="changelog-hero-copy">
-      <p class="changelog-eyebrow">Changelog</p>
-      <h1>What’s new in Blanc</h1>
-      <p>Every release of Blanc for desktop, iPhone and iPad, and Blanc Beta, newest first. Blanc Beta is the early preview built directly on Chromium; the regular Blanc is the one we recommend. <a href="/changelog.xml">Subscribe via RSS</a>, or <a href="/roadmap">see what’s coming next</a>.</p>
-    </div>
+    <h1>What’s new in Blanc<span aria-hidden="true"></span></h1>
     {latestCards.length > 0 && (
-      <ul class="changelog-latest" aria-label="Latest releases">
-        {latestCards.map((card) => (
-          <li><a href={'#' + card.release.anchor}>
-            <span class="changelog-latest-kind">{card.kind}</span>
-            <span class="changelog-latest-version">{card.release.version}</span>
-            <span class="changelog-latest-meta"><time datetime={card.release.machineDate}>{card.release.humanDate}</time> · {card.note}</span>
-          </a></li>
-        ))}
-      </ul>
+      <>
+        <div class="latest-block">
+          <div class="latest-options">
+            <p>Latest releases</p>
+            <a href="/roadmap">Roadmap ↗</a>
+            <a href="#feeds">RSS <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="16" r="1" /><path d="M3 9a8 8 0 0 1 8 8M3 3a14 14 0 0 1 14 14" /></svg></a>
+          </div>
+          <ul class="changelog-latest" aria-label="Latest releases">
+            {latestCards.map(({ kind, release }) => (
+              <li>
+                <a href={'#' + release.anchor} aria-label={`${kind} ${release.version}, ${release.humanDate}`}>
+                  {release.product === 'beta' ? (
+                    <img src="/blanc-2/Paint-2.svg" width="26" height="26" alt="" />
+                  ) : release.product === 'desktop' ? (
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="3"/><path d="M12 17v3M8 20h8"/></svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/></svg>
+                  )}
+                  <span class="changelog-latest-kind">{kind}</span>
+                  <span class="changelog-latest-version">{release.version}</span>
+                  <img src="/blanc-2/arrow-down.svg" alt="" width="20" height="20" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="release-calendar" aria-hidden="true">
+          <div class="calendar-stack">
+            <div class="calendar-rings"><i></i><i></i><i></i><i></i></div>
+            {latestCards.map(({ kind, release, month, day, year }) => (
+              <div class="calendar-sheet" data-date={release.anchor} hidden={release !== displayReleases[0]}>
+                <div class="calendar-month">{month} {year}</div>
+                <div class="calendar-day">
+                  {day}
+                  <svg viewBox="0 0 340 224" fill="none">
+                    <path pathLength="1" d="M252 19C150 -2 15 77 18 147C21 232 223 222 301 136C373 57 277 -10 143 39C87 59 44 93 34 116"/>
+                  </svg>
+                </div>
+                <span>{kind}</span>
+              </div>
+            ))}
+            <svg class="calendar-rays" viewBox="0 0 104 100">
+              <path d="M6 70C7 55 14 24 24 9Q35 -7 39 9C39 26 21 58 12 73Q4 83 6 70ZM31 76C40 59 64 26 79 22Q91 18 88 32C83 44 52 70 35 81Q24 89 31 76ZM50 92C62 83 82 76 96 77Q108 79 99 88C90 93 67 97 51 98Q43 98 50 92Z"/>
+            </svg>
+          </div>
+        </div>
+      </>
     )}
   </header>
   {displayReleases.length > 0 && (
@@ -84,36 +138,42 @@ const feeds = [
         {filters.map((filter) => (
           <button class="changelog-filter" type="button" data-product-filter={filter.id} data-products={filter.products}
             aria-pressed={String(filter.id === 'stable')} aria-controls="release-list">
-            {filter.label} <span>{filter.count}</span>
+            <span class="filter-name">{filter.label}</span>
+            {filter.id === 'iphone' && <span class="filter-short">iOS</span>}
+            {filter.id === 'beta' && <span class="filter-short">Beta</span>}
+            <span class="filter-count">{filter.count}</span>
           </button>
         ))}
       </div>
-      <button class="changelog-toggle" type="button" data-features-toggle aria-pressed="false" aria-controls="release-list">
-        <span class="changelog-toggle-dot" aria-hidden="true"></span>New features <span class="changelog-toggle-count">{featureReleaseCount}</span>
-      </button>
-      <input type="search" id="changelog-search" class="changelog-search-input" placeholder="Search releases…" aria-label="Search releases" autocomplete="off" spellcheck="false">
-      <p class="changelog-results" id="changelog-results" role="status" aria-live="polite">Showing {stableCount} releases</p>
+      <label class="changelog-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M16 16l5 5"/></svg>
+        <input type="search" id="changelog-search" placeholder="Search releases" aria-label="Search releases" autocomplete="off" spellcheck="false" aria-controls="release-list" />
+      </label>
     </div>
   )}
+  {displayReleases.length > 0 && <div class="changelog-options">
+    <p id="changelog-results" role="status" aria-live="polite">Showing {stableCount} stable releases</p>
+    <button type="button" data-features-toggle aria-pressed="false" aria-controls="release-list" title="Show desktop releases with new features">
+      <span aria-hidden="true"></span>New desktop features
+    </button>
+    <button type="button" data-expand-releases aria-controls="release-list">Expand all</button>
+  </div>}
   <section class="release-list" id="release-list" aria-label="Blanc releases">
     {displayReleases.length === 0 && <p>No published releases yet.</p>}
     {displayReleases.map((release) => (
       <article class="release" id={release.anchor} data-product={release.product}
         data-has-features={String(release.hasNewFeatures)} hidden={!matchesFilter(release, 'stable')}>
         <div class="release-meta">
-          <time datetime={release.machineDate}>{release.humanDate}</time>
+          <a href={'#' + release.anchor} title="Link to this release" aria-label={`${release.humanDate}, link to ${release.title}`}>
+            <time datetime={release.machineDate}>{release.humanDate}</time>
+          </a>
           <span class="release-product">{release.label}</span>
-          {release.hasNewFeatures && <span class="release-feature-badge"><span aria-hidden="true"></span>new features</span>}
         </div>
-        <div class="release-body">
-          <h2><a href={'#' + release.anchor}>{release.title}</a></h2>
-          {release.featureNames.length > 0 && (
-            <ul class="release-feature-names" aria-label={`New features in ${release.title}`}>
-              {release.featureNames.map((name, index) => (
-                <li>{index > 0 && <span class="release-feature-separator" aria-hidden="true">·</span>}{name}</li>
-              ))}
-            </ul>
-          )}
+        <details class="release-body" open={release === latestStable}>
+          <summary>
+            <h2>{release.title}</h2>
+            {release.preview && <span class:list={['release-preview', { 'release-excerpt': !release.hasFeatureNames }]}>{release.preview}</span>}
+          </summary>
           {release.sections.map((section) => (
             <div class="release-section">
               {section.heading && <h3 class="release-section-title">{section.heading}</h3>}
@@ -130,99 +190,28 @@ const feeds = [
               ))}
             </div>
           ))}
-          <p class="release-links">{release.compareUrl && <><a href={release.compareUrl} target="_blank" rel="noopener">full changelog</a><span aria-hidden="true"> · </span></>}<a href={release.url} target="_blank" rel="noopener">{linkLabel[release.product]}</a></p>
-        </div>
+          <p class="release-links">
+            {release.compareUrl && <a href={release.compareUrl} target="_blank" rel="noopener">Full changelog ↗</a>}
+            <a href={release.url} target="_blank" rel="noopener">{linkLabel[release.product]} ↗</a>
+          </p>
+        </details>
       </article>
     ))}
-    <p class="release-empty" hidden>No releases match your search.</p>
+    <div class="changelog-reset" hidden>
+      <p class="release-empty">No releases match your search.</p>
+      <button type="button">Clear filters</button>
+    </div>
   </section>
-  <p class="changelog-feeds">RSS: {feeds.map((feed, index) => <>{index > 0 && <span aria-hidden="true"> · </span>}<a href={feed.href}>{feed.label}</a></>)}</p>
+  <aside class="changelog-more" aria-label="More from Blanc">
+    <div>
+      <a href="/download#betas" class="changelog-download" data-track="download_click" data-cta-position="changelog-beta">Try Blanc 2 beta <img src="/blanc-2/arrow-up-right.svg" width="20" height="20" alt="" /></a>
+      <a href="/roadmap">Feature roadmap <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="changelog-feeds" id="feeds">
+      <strong>RSS feeds</strong>
+      {feeds.map((feed) => <a href={feed.href}>{feed.label}</a>)}
+    </div>
+  </aside>
 </main>
-<script is:inline>
-(function () {
-  var input = document.getElementById('changelog-search');
-  if (!input) return;
-  var releases = Array.prototype.slice.call(document.querySelectorAll('.release-list .release'));
-  var empty = document.querySelector('.release-empty');
-  var results = document.getElementById('changelog-results');
-  var filters = Array.prototype.slice.call(document.querySelectorAll('[data-product-filter]'));
-  var featuresToggle = document.querySelector('[data-features-toggle]');
-  var haystack = releases.map(function (el) { return el.textContent.toLowerCase(); });
-  var NAMES = { stable: 'stable releases', desktop: 'desktop releases', iphone: 'iPhone and iPad releases', beta: 'Blanc Beta releases', all: 'releases' };
-  var state = { product: 'stable', features: false };
-
-  function filterFor(id) {
-    return filters.filter(function (button) { return button.dataset.productFilter === id; })[0];
-  }
-  function productsOf(id) { return (filterFor(id) || filterFor('stable')).dataset.products.split(' '); }
-  function normalize(value) { var id = String(value || '').toLowerCase(); return filterFor(id) ? id : 'stable'; }
-
-  function apply() {
-    var query = input.value.trim().toLowerCase();
-    var products = productsOf(state.product);
-    var visible = 0;
-    for (var i = 0; i < releases.length; i++) {
-      var match = products.indexOf(releases[i].dataset.product) !== -1
-        && (!state.features || releases[i].dataset.hasFeatures === 'true')
-        && (!query || haystack[i].indexOf(query) !== -1);
-      releases[i].hidden = !match;
-      if (match) visible++;
-    }
-    filters.forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.productFilter === state.product)); });
-    featuresToggle.setAttribute('aria-pressed', String(state.features));
-    empty.hidden = visible !== 0;
-    empty.textContent = query ? 'No releases match your search.' : 'No feature releases found.';
-    var noun = visible === 1 ? NAMES[state.product].replace(/releases$/, 'release') : NAMES[state.product];
-    results.textContent = 'Showing ' + visible + ' ' + noun + (state.features ? ' with new features' : '');
-  }
-
-  function remember() {
-    var url = new URL(location.href);
-    if (state.product === 'stable') url.searchParams.delete('product');
-    else url.searchParams.set('product', state.product);
-    history.replaceState(null, '', url.pathname + url.search + url.hash);
-  }
-
-  // A link to an entry the current filter hides (a beta, while Stable shows)
-  // widens the filter to All so the link always lands on its entry.
-  function reveal() {
-    var id;
-    try { id = decodeURIComponent(location.hash.slice(1)); } catch (error) { return; }
-    var target = id && document.getElementById(id);
-    if (!target || !target.classList.contains('release') || !target.hidden) return;
-    state.product = 'all';
-    state.features = false;
-    input.value = '';
-    apply();
-    remember();
-    target.scrollIntoView();
-  }
-
-  state.product = normalize(new URLSearchParams(location.search).get('product'));
-  apply();
-  reveal();
-  window.addEventListener('hashchange', reveal);
-  input.addEventListener('input', apply);
-  filters.forEach(function (button) {
-    button.addEventListener('click', function () {
-      state.product = button.dataset.productFilter;
-      apply();
-      remember();
-    });
-  });
-  featuresToggle.addEventListener('click', function () {
-    state.features = !state.features;
-    apply();
-  });
-  // The tools bar gains a hairline once it sticks under the header.
-  var tools = document.querySelector('.changelog-tools');
-  function stuck() {
-    var top = parseFloat(getComputedStyle(tools).top) || 0;
-    tools.classList.toggle('is-stuck', getComputedStyle(tools).position === 'sticky' && window.scrollY > 0 && tools.getBoundingClientRect().top <= top + 0.5);
-  }
-  window.addEventListener('scroll', stuck, { passive: true });
-  stuck();
-  document.documentElement.dataset.changelogReady = 'true';
-})();
-</script>
+<script src="../scripts/changelog.js"></script>
 </BaseLayout>
