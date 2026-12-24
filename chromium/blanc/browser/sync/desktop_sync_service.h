@@ -122,8 +122,9 @@ class DesktopSyncService final : public ProfileObserver,
   // Only pre-existing journals can be retired by a freshly loaded model.
   std::set<std::string> recovered_incoming_;
   std::set<std::string> applied_settings_;
-  // Settings this device offered in place of a runner default nobody chose.
-  std::set<std::string> offered_settings_;
+  // How often this device offered each setting in place of a runner default
+  // nobody chose (sync_merge::MayOfferSetting).
+  std::map<std::string, int> offered_settings_;
   // "Turn on Sync" started an account no other device is in. Until its first
   // settings pass settles, whatever the runner holds is this computer's own
   // from an earlier Sync session, and older than its settings now.

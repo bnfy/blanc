@@ -32,7 +32,8 @@ Direction SettingDirection(std::string_view local, std::string_view remote,
   if (remote != *seen) return Direction::kApplyRemote;
   return Direction::kPublishLocal;
 }
-bool RunnerSettingChosen(double clock, bool offered) {
-  return offered || (std::isfinite(clock) && clock > 0);
+bool RunnerSettingChosen(double clock) {
+  return std::isfinite(clock) && clock > 0;
 }
+bool MayOfferSetting(int offers) { return offers < 3; }
 }  // namespace blanc::sync_merge

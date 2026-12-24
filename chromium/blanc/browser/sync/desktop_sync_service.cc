@@ -850,10 +850,12 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
     }
     if (!mine || !theirs || !SupportedDesktopSyncSetting(key, *theirs)) continue;
     const bool chosen = sync_merge::RunnerSettingChosen(
-        started_account_ ? 0 : clocks ? clocks->FindDouble(key).value_or(0) : 0,
-        offered_settings_.contains(key));
+        started_account_ ? 0 : clocks ? clocks->FindDouble(key).value_or(0) : 0);
+    const auto* agreed = seen->Find(key);
+    // Offered already, and the runner still holds its default: leave both.
+    if (!agreed && !chosen && !sync_merge::MayOfferSetting(offered_settings_[key])) continue;
     auto direction = sync_merge::SettingDirection(Json(*mine), Json(*theirs),
-        seen->Find(key) ? std::optional<std::string>(Json(*seen->Find(key))) : std::nullopt, true, chosen);
+        agreed ? std::optional<std::string>(Json(*agreed)) : std::nullopt, true, chosen);
     if (const auto* journal = incoming->FindDict(key);
         journal && !applied_settings_.contains(key) && Equal(mine, journal->Find("before")) &&
         !Equal(mine, journal->Find("after"))) direction = sync_merge::Direction::kApplyRemote;
@@ -926,7 +928,7 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
     // Persist ownership of the proposal before it can emit a settings event.
     // File verification and its baseline commit happen in PlanSettings above.
     for (auto [key, value] : publish)
-      if (!state_.FindDict("settingsSeen")->Find(key)) offered_settings_.insert(key);
+      if (!state_.FindDict("settingsSeen")->Find(key)) ++offered_settings_[key];
     auto journal = state_.Clone();
     journal.Set("settingsOutgoing", publish.Clone());
     Commit(std::move(journal), base::BindOnce(

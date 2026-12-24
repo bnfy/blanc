@@ -38,8 +38,11 @@ int main() {
       std::cin >> a >> b >> c >> x >> y;
       std::cout << static_cast<int>(SettingDirection(a, b, c == "-" ? std::nullopt : std::optional<std::string>(c), x, y)) << '\\n';
     } else if (mode == "chosen") {
-      double at; std::cin >> at >> x;
-      std::cout << RunnerSettingChosen(at, x) << '\\n';
+      double at; std::cin >> at;
+      std::cout << RunnerSettingChosen(at) << '\\n';
+    } else if (mode == "offer") {
+      int offers; std::cin >> offers;
+      std::cout << MayOfferSetting(offers) << '\\n';
     } else if (mode == "clock") {
       double local, remote, tomb; std::cin >> local >> remote >> tomb;
       std::cout << LocalItemWins(local, remote, tomb) << '\\n';
@@ -123,10 +126,19 @@ test('with nothing agreed, a runner default nobody chose never replaces a local 
   ]).map(Number), [PUBLISH, APPLY, NONE, NONE, PUBLISH, APPLY, APPLY]);
 });
 
-test('a runner setting counts as chosen once it has a clock, or once this device offered its own', () => {
-  // The second case ends a loop: a value the runner refuses stays without a clock, and the
-  // device's own is offered once, not on every pass.
-  assert.deepEqual(run(['chosen 0 0', 'chosen 1797000000000 0', 'chosen 0 1', 'chosen -5 0']).map(Number), [0, 1, 1, 0]);
+test('a runner setting counts as chosen only when it has a clock', () => {
+  assert.deepEqual(run(['chosen 0', 'chosen 1797000000000', 'chosen -5']).map(Number), [0, 1, 0]);
+});
+
+// A publish can fail (the runner is busy) or be refused. Neither makes the runner's default
+// a choice: this computer's setting is offered a few times, then left as it is, never replaced.
+test('a default the runner keeps is offered three times, then left alone', () => {
+  assert.deepEqual(run(['offer 0', 'offer 2', 'offer 3', 'offer 9']).map(Number), [1, 1, 0, 0]);
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const plan = cc.slice(cc.indexOf('void DesktopSyncService::PlanSettings('), cc.indexOf('void DesktopSyncService::Commit('));
+  assert.match(plan, /if \(!agreed && !chosen && !sync_merge::MayOfferSetting\(offered_settings_\[key\]\)\) continue;/);
+  assert.match(plan, /\+\+offered_settings_\[key\];/);
+  assert.doesNotMatch(plan, /offered_settings_\.(contains|insert)\(/);
 });
 
 // Blanc Beta, December 2026: turning Sync on put the runner's defaults over this computer's
@@ -139,7 +151,6 @@ test('the Sync service reads the runner\'s clocks and keeps the settings baselin
   assert.match(plan, /snapshot->FindDict\("meta"\)/);
   assert.match(plan, /sync_merge::RunnerSettingChosen\(/);
   assert.match(plan, /sync_merge::SettingDirection\([^;]*chosen\)/);
-  assert.match(plan, /offered_settings_\.insert\(/);
   const cleared = cc.slice(cc.indexOf('base::DictValue ClearedState('));
   assert.match(cleared.slice(0, cleared.indexOf('\n}')), /cleared\.Set\("settingsSeen", seen->Clone\(\)\)/);
   assert.doesNotMatch(cc, /Commit\(EmptyState\(\)/);
