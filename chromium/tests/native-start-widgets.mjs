@@ -45,7 +45,15 @@ try{
  assert.deepEqual(d.names,['Favorites','On your other devices']);
  assert.deepEqual(d.stepper,{count:'6',fewer:'Fewer shortcuts',more:'More shortcuts',thumbs:2},'Shortcuts is a stepper at 6 by default, and each widget shows a skeleton of its card');
  assert.equal(d.tileLimit,6);assert.equal(d.favorites,false);assert.equal(d.chart,false,'no Blocked this week widget (V26)');
- assert.equal(d.line,true,'Billboard\'s line says the week\'s count');
+ // A new profile opens on Kickturn, where the week's count sits inside
+ // Customize (V38). The rest is about the page every other wallpaper keeps,
+ // with the count under the clock, so choose Sunrise as a person would.
+ assert.deepEqual(await a.eval(`({kickturn:document.body.hasAttribute('data-kickturn'),inCustomize:!!document.querySelector('#customizePopover #bbBlocked')})`),
+  {kickturn:true,inCustomize:true},'Kickturn keeps the week\'s count in Customize');
+ assert.equal(d.line,false,'and out of the page while Customize is closed');
+ await a.eval(`document.getElementById('sunriseWallpaperPick').click(),1`);
+ await w.waitFor(()=>a.eval(`wallpaperState.source==='sunrise'&&!document.body.hasAttribute('data-kickturn')&&JSON.parse(localStorage.getItem('blanc.prototype.start.preferences.v1')||'{}').wallpaper?.source==='sunrise'`),Boolean,'Sunrise chosen and saved',8000);
+ d=await w.waitFor(()=>read(a),x=>x?.line===true,'the week\'s count under the clock on Sunrise',8000);
  result.checks.push('a new profile shows Billboard alone; Customize has two widget skeletons, a Shortcuts stepper at 6, and no Blocked this week widget');
 
  // Switch Favorites and More shortcuts on as a person would, from Customize.
