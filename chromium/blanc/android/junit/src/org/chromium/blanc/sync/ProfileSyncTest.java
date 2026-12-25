@@ -547,6 +547,137 @@ public class ProfileSyncTest implements ProfileSync.Host {
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
+    // Chromium saves its bookmarks a few seconds after a change. A favorite removed for Sync, or
+    // removed here and told to the runner, was forgotten by then: if Blanc ended first, it was back at
+    // the next launch, read as one saved on this phone, and went out to every device again.
+
+    private static final String NONE = "{\"ok\":true,\"value\":[]}";
+
+    private void theRunnerHolds(String url) {
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite(url) + "]}");
+    }
+
+    /** Both sides have dropped "a", and the pass after that has forgotten it was ever shared. */
+    private ProfileSync removedForSync() {
+        seen("a");
+        mModel = "[" + favorite("a") + "]";
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        assertTrue(mApplied.toString(), mApplied.toString().contains("\"remove\":[{"));
+        mModel = "[]";
+        profile.reconcile();
+        assertTrue(seen().isEmpty());
+        mApplied.clear();
+        mCalls.clear();
+        return profile;
+    }
+
+    private void assertRemovedAgainNotPublished() {
+        assertFalse(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.toString().contains("\"remove\":[{"));
+    }
+
+    @Test
+    public void aRemovalChromiumNeverSavedIsDoneAgainNotPublished() {
+        removedForSync();
+        // Twice, for a phone that ends Blanc again just as fast.
+        for (int launch = 0; launch < 2; launch++) {
+            mApplied.clear();
+            mModel = "[" + favorite("a") + "]";
+            ProfileSync profile = new ProfileSync(this);
+            profile.reconcile();
+            assertRemovedAgainNotPublished();
+            mModel = "[]";
+            profile.reconcile();
+        }
+    }
+
+    @Test
+    public void aRemovalMadeHereThatChromiumNeverSavedIsDoneAgain() {
+        seen("a");
+        theRunnerHolds("a");
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        assertTrue(mCalls.contains("phone.removeFavorite"));
+        mReplies.put("bookmarks.listBookmarks", NONE);
+        profile.reconcile();
+        mModel = "[" + favorite("a") + "]";
+        reconcile();
+        assertRemovedAgainNotPublished();
+    }
+
+    @Test
+    public void aRemovalSecondsAfterTheFavoriteArrivedIsAlsoDoneAgain() {
+        ProfileSync profile = arrivedThenRemovedElsewhere();
+        mNow = 3000;
+        mWall += 3000;
+        profile.reconcile();
+        String unsaved = mModel;
+        mModel = "[]";
+        profile.reconcile();
+        mApplied.clear();
+        mModel = unsaved;
+        reconcile();
+        assertRemovedAgainNotPublished();
+    }
+
+    // In the same run Chromium has the removal, saved or not, so a favorite that is back was put
+    // back by a person, however the clocks read.
+    @Test
+    public void aFavoriteSavedHereAgainAfterItsRemovalIsPublished() {
+        ProfileSync profile = removedForSync();
+        mModel = "[" + favorite("a") + "]";
+        profile.reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+        // And it is nobody's removal any more, even if the runner hasn't taken it when Blanc ends.
+        mCalls.clear();
+        reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    @Test
+    public void aFavoriteSavedHereAfterARestartIsPublishedThoughItWasOnceRemoved() {
+        removedForSync();
+        mModel = "[" + held("a", "a", null, mWall + 1000) + "]";
+        reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    // Remembering a removal must never turn into removing the favorite from the account.
+    @Test
+    public void aFavoriteSavedElsewhereAgainAfterARestartComesBackHere() {
+        removedForSync();
+        theRunnerHolds("a");
+        reconcile();
+        assertFalse(mCalls.toString(), mCalls.contains("phone.removeFavorite"));
+        assertTrue(mApplied.toString(), mApplied.toString().contains("\"add\":[{"));
+    }
+
+    @Test
+    public void aRemovalChromiumSavedIsForgottenAtTheNextLaunch() {
+        removedForSync();
+        reconcile();
+        mModel = "[" + favorite("a") + "]";
+        reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    @Test
+    public void removalsAreForgottenWhenSyncIsTurnedOff() {
+        removedForSync();
+        mReplies.put("sync.status", "{\"ok\":true,\"value\":{\"enabled\":false}}");
+        reconcile();
+        mReplies.put("sync.status", ON);
+        mModel = "[" + favorite("a") + "]";
+        reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
     @Test
     public void whatArrivedIsForgottenWhenSyncIsTurnedOff() {
         ProfileSync profile = arrivedThenRemovedElsewhere();

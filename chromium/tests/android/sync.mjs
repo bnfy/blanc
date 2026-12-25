@@ -359,6 +359,55 @@ async function main(argv) {
       return lost ? [] : ['no round ended Blanc before Chromium saved, so nothing was proven'];
     });
 
+    // Deleted on another device, then on the phone. Blanc ends a second later: long enough for the
+    // pass that forgets the favorite was shared, too soon for Chromium to have saved the removal.
+    for (const [where, names] of [['elsewhere', ['w', 'x', 'y', 'z']], ['on the phone', ['p', 'q', 'r', 's']]]) {
+      await check(`a favorite deleted ${where} stays deleted when Blanc ends before Chromium saved it`, async () => {
+        const {other, exchange, reach} = await foldersPhone();
+        const saved = () => adb('shell', 'run-as', PACKAGE, 'sh', '-c', `'md5sum app_chrome/Default/*ookmarks*'`);
+        const onPhone = async () => holds(await value('test.favorites'), address(name));
+        const there = () => holds(other.device.module('bookmarks').listBookmarks(), address(name));
+        let lost = false, name;
+        for (name of names) {
+          other.save(name, 'Reading');
+          await reach(onPhone, true, `${name} on the phone`);
+          // Until it has settled as one both sides hold, and Chromium has saved it.
+          sleep(12);
+          await exchange();
+          sleep(4);
+          const before = saved();
+          if (where === 'elsewhere') {
+            const bookmarks = other.device.module('bookmarks');
+            bookmarks.removeBookmark(bookmarks.listBookmarks().find(item => item.url === address(name)).id);
+            await worker.quiet();
+            await other.pass();
+            await worker.quiet();
+            await value('sync.resetRequestWindowForTest');
+            await value('sync.syncNow', [], 120);
+          } else {
+            await d.page(`location.assign('chrome://blanc/bookmarks.html')`);
+            await d.waitForUrl('chrome://blanc/bookmarks.html');
+            // The page's own Remove, as a tap on it makes the call.
+            const reply = await d.page(`(async () => {
+              const page = window.bowserPages.bookmarks;
+              const find = at => at.favorites.find(item => item.title === ${jsLiteral(name)}) ?? at.folders.map(find).find(Boolean);
+              return page.removeMany([find(await page.tree()).id]);
+            })()`);
+            if (!reply?.ok) throw Error(`Remove on the page: ${JSON.stringify(reply)}`);
+          }
+          await until(async () => !(await onPhone()), `${name} gone from the phone`);
+          sleep(1);
+          adb('shell', 'am', 'force-stop', PACKAGE);
+          lost = saved() === before;
+          await d.launch();
+          for (let i = 0; i < 3; i++) await exchange();
+          if (await onPhone() || there()) return [`${name} came back: phone ${await onPhone()}, peer ${there()}`];
+          if (lost) break;
+        }
+        return lost ? [] : ['no round ended Blanc before Chromium saved, so nothing was proven'];
+      });
+    }
+
     await check('a folder deleted elsewhere stays deleted when Blanc ends before Chromium saved it', async () => {
       const {other, here, exchange} = await foldersPhone();
       const saved = () => adb('shell', 'run-as', PACKAGE, 'sh', '-c', `'md5sum app_chrome/Default/*ookmarks*'`);
