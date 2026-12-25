@@ -21,6 +21,24 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-25 — Bring Your Tabs offers the first 500 tabs of a browser that has more; unreleased.**
+  Shipping's parser stops at the 501st tab, and the page said "This profile has
+  more than 500 open tabs. Nothing was changed.", so a person with 503 tabs
+  could bring none. The fork's import shim
+  (`services/sync_runner/shims/desktop-import.js`) now reads the session whole,
+  offers its first 500 (the front window first, each window's tabs in the order
+  shown) and says how many were left out; the tabs step says so above the list
+  (`tabImport.tabs.overLimit`, six languages). One import still holds 500 tabs
+  (owner, December 25, 2026: "Offer the first 500"). This is the fork's own
+  behavior: shipping's modules are unchanged at their pin, and the Electron
+  Blanc still refuses. Checked: `tools/import.test.mjs` (503 tabs give 500 in
+  order and can be planned; exactly 500 give no notice);
+  `native-tab-import-over-limit` on the Mac Studio's Prototype (3 checks, with
+  three of the listed tabs brought into the window; the build without the
+  change refuses); the five other import checks and 35 import acceptance cases,
+  none retried; the notice looked at in light and dark. Not checked: Windows
+  and Linux in a browser (no C++ changed but the bundle's hash), and the notice
+  on screen in the other five languages.
 - **2026-12-25 — Bring Your Tabs: more browsers, the group limit, and the handoff link on Windows and Linux; unreleased.**
   Both imports also look in the Beta, Dev, Canary, Nightly and Snapshot folders
   of Chrome, Edge, Brave and Vivaldi, and on Linux in Flatpak and Snap folders
@@ -53,8 +71,8 @@ hardware stays pending.
   (Windows and Linux only) is written and hasn't run; the Flatpak, Snap and
   `XDG_CONFIG_HOME` folders were never read on a real Linux system; the Windows
   registration needs a stable Windows build installed and uninstalled beside
-  the Electron Blanc. Still open: a browser with more than 500 tabs is refused
-  whole, which is shipping's limit in the import modules the fork pins.
+  the Electron Blanc. A browser with more than 500 tabs was still refused
+  whole; the entry above changes that.
 - **2026-12-25 — Vertical tab text size follows the interface language; unreleased.**
   The setting's name and hint in Settings → Appearance were the last two Blanc
   strings written in English in `settings_ui.cc`. They now use shipping's own

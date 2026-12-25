@@ -3204,6 +3204,9 @@ body.sheet .tab-import-window .tab-import-preview-row { padding: 11px 14px; }
    behind is the one that recedes, rather than tinting the whole list. */
 .tab-import-window .tab-import-preview-row:has(.tab-import-row-check:not(:checked)) .main { opacity: 0.5; }
 .tab-import-window .row .title { font-size: 13.5px; font-weight: 500; }
+/* Above the list when a browser has more open tabs than one import holds;
+   the list's own gap spaces it. */
+.tab-import-over-limit-note { margin: 0; }
 .tab-import-unsupported-note {
   margin: 0;
   padding-left: 10px;

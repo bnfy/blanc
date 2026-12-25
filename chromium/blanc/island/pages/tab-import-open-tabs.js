@@ -61,6 +61,8 @@ let generation = null;
 let candidates = [];
 let sourceWindowCount = 0;
 let unsupportedCount = 0;
+// Tabs beyond the 500 one import holds, when the browser has more.
+let leftOutCount = 0;
 let proposal = null;
 let originalProposal = null;
 let selectionSync = 0;
@@ -240,6 +242,7 @@ function clearImport() {
   candidates = [];
   sourceWindowCount = 0;
   unsupportedCount = 0;
+  leftOutCount = 0;
   proposal = null;
   originalProposal = null;
   pendingApplyPhase = null;
@@ -466,6 +469,7 @@ async function openSource(id, label, { afterQuit = false, browserName = label } 
     candidates = result.candidates ?? [];
     sourceWindowCount = Number(result.windowCount) || 0;
     unsupportedCount = Number(result.excludedCount) || 0;
+    leftOutCount = Number(result.leftOutCount) || 0;
     proposal = null;
     originalProposal = null;
     renderTabs();
@@ -563,6 +567,13 @@ function candidateRow(candidate, selectable = true) {
 
 function renderTabs() {
   tabsListEl.replaceChildren();
+  if (leftOutCount) {
+    // Said first: with 500 rows below, a note under them would never be read.
+    const note = document.createElement('p');
+    note.className = 'section-hint tab-import-over-limit-note';
+    note.textContent = t('tabImport.tabs.overLimit', { total: candidates.length + leftOutCount, limit: candidates.length });
+    tabsListEl.append(note);
+  }
   const windows = new Map();
   const ordered = [...candidates].sort((a, b) =>
     a.sourceWindow - b.sourceWindow || a.sourceTabOrder - b.sourceTabOrder);
