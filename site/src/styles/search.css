@@ -67,7 +67,9 @@
 .site-search-trigger span { display: none; }
 @media (min-width: 820px) {
   :is(.bar, .dl-header) .site-search-trigger:not([hidden]) {
-    display: inline-flex; align-items: center; gap: 7px;
+    display: inline-flex; align-items: center;
+    /* The lens ends about 3.5px before the tip of the handle. */
+    gap: 3.5px;
     width: auto; margin-inline: 0; border-radius: 6px; font: inherit;
   }
   .site-search-trigger span { display: inline; }
