@@ -56702,7 +56702,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pegue um código em um dispositivo que já sincroniza: Ajustes → Sincronização → Adicionar outro dispositivo."
+            "value": "Pegue um código em um dispositivo que já sincroniza: Configurações → Sincronização → Adicionar outro dispositivo."
           }
         }
       }
@@ -57752,7 +57752,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No seu outro dispositivo, abra Ajustes → Sincronização, escolha “Adicionar este dispositivo à minha sincronização” e digite este código."
+            "value": "No seu outro dispositivo, abra Configurações → Sincronização, escolha “Adicionar este dispositivo à minha sincronização” e digite este código."
           }
         }
       }
@@ -58760,7 +58760,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ou digite em Ajustes → Sincronização:"
+            "value": "Ou digite em Configurações → Sincronização:"
           }
         }
       }
@@ -103352,7 +103352,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Em um dispositivo já sincronizado, abra Ajustes → Sync → Adicionar outro dispositivo. Digite o código aqui ou cole seu código de recuperação."
+            "value": "Em um dispositivo já sincronizado, abra Configurações → Sincronização → Adicionar outro dispositivo. Digite o código aqui ou cole seu código de recuperação."
           }
         }
       }
@@ -110918,7 +110918,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para trazer também seus Spaces, ative Manter Spaces e grupos sincronizados em Ajustes → Sincronização no seu computador."
+            "value": "Para trazer também seus Spaces, ative Manter Spaces e grupos sincronizados em Configurações → Sincronização no seu computador."
           }
         }
       }
@@ -111296,7 +111296,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os dois ficam desativados até você ativá-los. Você pode mudá-los depois em Ajustes → Sincronização."
+            "value": "Os dois ficam desativados até você ativá-los. Você pode mudá-los depois em Configurações → Sincronização."
           }
         }
       }
