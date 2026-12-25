@@ -524,8 +524,9 @@ public class ProfileSyncTest implements ProfileSync.Host {
         assertTrue(mApplied.toString(), mApplied.toString().contains("\"remove\":[{"));
     }
 
-    // Only this run of the app knows the favorite came from the runner. After a restart it reads as
-    // any favorite the phone holds and the runner doesn't: it is kept and published, never removed.
+    // Only this run of the app knows the favorite came from the runner. After a restart, if no pass
+    // had removed it here yet, it reads as any favorite the phone holds and the runner doesn't: it is
+    // kept and published.
     @Test
     public void afterARestartAFavoriteTheRunnerLacksIsStillPublishedNotRemoved() {
         arrivedThenRemovedElsewhere();
@@ -648,12 +649,53 @@ public class ProfileSyncTest implements ProfileSync.Host {
 
     // Remembering a removal must never turn into removing the favorite from the account.
     @Test
-    public void aFavoriteSavedElsewhereAgainAfterARestartComesBackHere() {
+    public void aFavoriteSavedElsewhereAgainIsKeptThoughChromiumLostItsRemoval() {
         removedForSync();
+        mModel = "[" + favorite("a") + "]";
         theRunnerHolds("a");
-        reconcile();
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        profile.reconcile();
+        assertFalse(mCalls.toString(), mCalls.contains("phone.removeFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+        assertEquals(Set.of("a"), seen());
+    }
+
+    @Test
+    public void aFavoriteSavedElsewhereAgainAfterTheRemovalWasDoneAgainComesBackHere() {
+        removedForSync();
+        mModel = "[" + favorite("a") + "]";
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        assertRemovedAgainNotPublished();
+        mModel = "[]";
+        mApplied.clear();
+        theRunnerHolds("a");
+        profile.reconcile();
         assertFalse(mCalls.toString(), mCalls.contains("phone.removeFavorite"));
         assertTrue(mApplied.toString(), mApplied.toString().contains("\"add\":[{"));
+    }
+
+    @Test
+    public void anUndoAfterTheLastPassIsPublishedThoughTheRemovalIsRemembered() {
+        removedForSync();
+        mModel = "[{\"url\":\"a\",\"title\":\"a\",\"folder\":null,\"addedAt\":5,\"restoredAt\":" + (mWall + 1000) + "}]";
+        reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    // The runner may answer nothing more before Blanc ends, so the memory can't wait for it.
+    @Test
+    public void aRemovalIsRememberedBeforeTheRunnerConfirmsAnything() {
+        ProfileSync profile = arrivedThenRemovedElsewhere();
+        String unsaved = mModel;
+        mReplies.put("runner.flush", "{\"ok\":false,\"error\":\"ended\"}");
+        profile.reconcile();
+        mApplied.clear();
+        mModel = unsaved;
+        reconcile();
+        assertRemovedAgainNotPublished();
     }
 
     @Test

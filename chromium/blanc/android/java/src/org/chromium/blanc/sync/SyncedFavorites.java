@@ -93,8 +93,12 @@ public final class SyncedFavorites {
         return title.replaceAll("\\s+", " ").trim();
     }
 
+    static boolean sameTitle(String a, String b) {
+        return tidy(a).equals(tidy(b));
+    }
+
     // The same folder however its names are capitalized, as desktop matches them.
-    private static boolean sameFolder(String a, String b) {
+    static boolean sameFolder(String a, String b) {
         return a.toLowerCase(Locale.ROOT).equals(b.toLowerCase(Locale.ROOT));
     }
 
@@ -102,7 +106,7 @@ public final class SyncedFavorites {
         return folder.isEmpty() ? null : folder;
     }
 
-    private static String folderKey(@Nullable String folder) {
+    static String folderKey(@Nullable String folder) {
         return folder == null ? "" : folder;
     }
 
@@ -150,13 +154,13 @@ public final class SyncedFavorites {
                 String theirs = folderKey(other.folder);
                 boolean movedHere = wasFolder != null && sameFolder(theirs, wasFolder) && !sameFolder(mine, wasFolder);
                 String wasTitle = agreedTitles.get(entry.url);
-                boolean renamedHere = wasTitle != null && tidy(other.title).equals(tidy(wasTitle))
-                        && !tidy(entry.title).equals(tidy(wasTitle));
+                boolean renamedHere = wasTitle != null && sameTitle(other.title, wasTitle)
+                        && !sameTitle(entry.title, wasTitle);
                 String folder = movedHere ? mine : theirs;
                 String title = renamedHere ? entry.title : other.title;
                 if (movedHere) plan.moveInRunner.add(entry);
                 if (renamedHere) plan.renameInRunner.add(new Entry(entry.url, entry.title, nullable(folder)));
-                if (!sameFolder(mine, folder) || !tidy(entry.title).equals(tidy(title))) {
+                if (!sameFolder(mine, folder) || !sameTitle(entry.title, title)) {
                     plan.retitleModel.add(new Entry(entry.url, title, nullable(folder)));
                 }
                 plan.agreed.put(entry.url, folder);
