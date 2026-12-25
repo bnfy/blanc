@@ -269,10 +269,16 @@ nothing (rule 1 below).
    empty copy behind on a fork, and publishing those would bring old names
    back everywhere. And one whose last favorite left through Sync, while no
    other device keeps the folder, is removed here, as it is there.
+   *Refined in the desktop step:* a third case. A folder that only ever held
+   favorites Sync leaves out (declined at the first upload, for one) isn't
+   published when those are deleted: Sync was never given its name.
 
 6. **Deleted folders.** A folder that was agreed and is gone from Chromium is
    marked removed in the layout once Sync holds no favorite under it. A folder
    marked removed elsewhere is removed here only if Chromium has it empty.
+   *Refined in the desktop step:* renaming a folder to something Sync can't
+   name (a sibling's name, or a path over 100 characters) counts as deleting
+   the old name.
 
 7. **Renamed or moved here** (same id, new path). The layout's entries for
    the folder and everything under it follow to the new path
