@@ -71,9 +71,14 @@ const BOTH = {'favorites.mirror': mirror('mirror'), 'favorites.mirrored': mirror
 const failure = error => String(error && error.message || error);
 globalThis.__call = (method, argsJson, done) => {
   // Saves every store's pending change now, so what the phone writes down as agreed is on disk.
+  // A store goes to the browser as a message and is written there later, on another thread, so
+  // this asks the browser once more: it answers when every store it was handed is written, and
+  // no when one could not be. A host that can't say has not said yes.
   if (method === 'runner.flush') {
     try { __require('shim:electron').__flush(); } catch (error) { done(false, failure(error)); return; }
-    done(true, 'null');
+    let saved = false;
+    try { saved = __host.flushStores() === true; } catch (error) { saved = false; }
+    if (saved) done(true, 'null'); else done(false, 'not saved');
     return;
   }
   // The phone's tabs, once its tab model has them. Until then the session store stays a no-op, so

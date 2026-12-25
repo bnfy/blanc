@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import newsletterPreview from './scripts/newsletter-preview.mjs';
+import workerResultPreviews from './scripts/worker-result-previews.mjs';
 import mailDevelopmentRoutes from './scripts/mail-preview.mjs';
 import searchIndex from './scripts/search-index.mjs';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +24,7 @@ export default defineConfig({
   site: SITE_ORIGIN,
   output: 'static',
   devToolbar: { enabled: false },
-  integrations: [mailDevelopmentRoutes(), newsletterPreview(), searchIndex(), {
+  integrations: [mailDevelopmentRoutes(), workerResultPreviews(), searchIndex(), {
     name: 'isolated-vite-cache',
     hooks: {
       'astro:config:setup': ({ command, updateConfig }) => {

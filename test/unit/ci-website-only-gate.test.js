@@ -205,6 +205,7 @@ test('only website paths skip the native unit matrix', () => {
     [['cloudflare/newsletter-worker/src/index.js', 'cloudflare/newsletter-worker/src/newsletter-page.js',
       'test/unit/newsletter-worker.test.js'], true, true],
     [['cloudflare/newsletter-worker/src/newsletter-page.js', 'src/main/main.js'], true, false],
+    [['cloudflare/newsletter-worker/src/ambassador-page.js'], true, true],
     [['cloudflare/newsletter-worker/wrangler.toml'], false, false],
     [['package-lock.json'], true, false],
     [['.github/workflows/site.yml'], true, true],
