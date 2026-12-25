@@ -80,8 +80,8 @@ hardware stays pending.
   already listed were right, and four packages the imports missed are added:
   Opera GX (`~/.config/opera-gx`), its Flatpak and Snap, and the Opera
   Developer Snap. Opera publishes no Beta Snap or Flatpak. The ordinary Opera
-  GX package itself wasn't run; its folder follows its Snap and Flatpak, which
-  both write `opera-gx` in their config folder. The new rows compiled alone
+  GX package (142.0.6098.68, run on the build server) keeps its data in
+  `~/.config/opera-gx`, with a `Default` profile, as its Snap and Flatpak do. The new rows compiled alone
   with the flags of four Linux outputs, a planted error failing first, and
   `native-tab-import-sources` now seeds all four. A Flatpak that was killed
   leaves its lock behind, so it counts as running until it is opened and
