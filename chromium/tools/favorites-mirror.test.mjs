@@ -386,6 +386,96 @@ for (const [passes, when] of [[0, 'at once'], [2, 'after more passes']]) {
   });
 }
 
+// The same for what a person did to a folder here: Chromium opens with it as it was, while the
+// favorites step has already put its favorites where the runner has them.
+const sorted = names => names && [...names].sort();
+for (const [what, change, after, inside] of [
+  ['renamed', fork => { fork.folder('Work').name = 'Jobs'; }, ['Home', 'Jobs'], 'Jobs'],
+  ['moved', fork => { const at = fork.folder('Work'); fork.remove(at); fork.folder('Home').children.push(at); }, ['Home'], 'Home › Work'],
+  ['deleted', fork => { const at = fork.folder('Work'); fork.remove(at); fork.root.children.push(...at.children); }, ['Empty', 'Home', 'Sub', 'a', 'b', 'c'], null],
+]) {
+  for (const ordered of [false, true]) {
+    test(`${ordered ? 'an ordered' : 'a'} folder ${what} here stays ${what} when Chromium lost it`, async t => {
+      const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+      desktop.makeFolder('Home');
+      desktop.makeFolder('Work › Empty');
+      desktop.save('d', 'Work › Sub');
+      await settle(3);
+      if (ordered) desktop.arrange('Work', 'c', 'Sub', 'a', 'Empty', 'b');
+      await settle();
+      const before = fork.saved();
+      change(fork);
+      await settle(3);
+      const names = each => [sorted(each.names()), inside && (ordered ? each.names(inside) : sorted(each.names(inside))), each.names(inside ? `${inside} › Sub` : 'Sub')];
+      const want = [after, inside && (ordered ? ['c', 'Sub', 'a', 'Empty', 'b'] : ['Empty', 'Sub', 'a', 'b', 'c']), ['d']];
+      assert.deepEqual([names(fork), names(desktop)], [want, want], 'before Blanc ends');
+      // Twice: putting it right is no safer from the next kill than the change was.
+      for (let launch = 0; launch < 2; launch++) {
+        fork.restart({model: before, lost: true});
+        await settle(3);
+        assert.deepEqual([names(fork), names(desktop)], [want, want]);
+      }
+      const clock = [fork.clock(), desktop.clock()];
+      await settle();
+      assert.deepEqual([fork.clock(), desktop.clock()], clock, 'at rest');
+    });
+  }
+}
+
+test('an empty folder renamed or deleted here stays so when Chromium lost it', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  for (const name of ['One', 'Two']) fork.folder(name, true);
+  await settle();
+  const before = fork.saved();
+  fork.folder('One').name = 'First';
+  fork.remove(fork.folder('Two'));
+  await settle();
+  for (let launch = 0; launch < 2; launch++) {
+    fork.restart({model: before, lost: true});
+    await settle(3);
+    assert.deepEqual([sorted(fork.names()), sorted(desktop.names())], [['First', 'Work'], ['First', 'Work']]);
+  }
+});
+
+test('a folder given its old name again in a later run is a rename', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  fork.folder('Work').name = 'Jobs';
+  await settle();
+  fork.restart();
+  await settle();
+  fork.folder('Jobs').name = 'Work';
+  await settle();
+  assert.deepEqual([fork.names(), desktop.names()], [['Work'], ['Work']]);
+  assert.deepEqual([fork.names('Work'), desktop.names('Work')], [['a'], ['a']]);
+});
+
+// A browser whose favorites step takes Chromium's word: the whole rename goes back, folder included.
+test('a folder whose favorites went back to its old name goes back with them', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b']);
+  desktop.arrange('Work', 'b', 'a');
+  await settle();
+  const before = fork.saved();
+  fork.folder('Work').name = 'Jobs';
+  await settle();
+  fork.restart({model: before});
+  await settle(3);
+  assert.deepEqual([fork.names(), desktop.names()], [['Work'], ['Work']]);
+  assert.deepEqual([fork.names('Work'), desktop.names('Work')], [['b', 'a'], ['b', 'a']]);
+});
+
+test('an old folder name another device uses again is kept', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  const before = fork.saved();
+  fork.folder('Work').name = 'Jobs';
+  await settle();
+  desktop.save('z', 'Work');
+  await desktop.pass();
+  fork.restart({model: before, lost: true});
+  await settle(3);
+  assert.deepEqual([sorted(fork.names()), sorted(desktop.names())], [['Jobs', 'Work'], ['Jobs', 'Work']]);
+  assert.deepEqual([fork.names('Work'), fork.names('Jobs')], [['z'], ['a']]);
+});
+
 test('a removed folder that a person puts back is theirs, in the same run or a later one', async t => {
   const {fork, desktop, settle} = await pair(t, ['a']);
   desktop.makeFolder('Later');

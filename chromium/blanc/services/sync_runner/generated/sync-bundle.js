@@ -995,11 +995,14 @@ const sync = () => __require('src/main/sync.js');
 const FILE = '/sync/favorites-mirror.json';
 // The order a folder had when this run began, and the newest few after it.
 const MAX_ORDERS = 4;
+// Chromium has surely saved a change by then: it writes its bookmarks a few seconds after one.
+const SETTLE_MILLIS = 10_000;
 
 // {account, saved: {url: folder key}, left: [folder key], created: [folder key], applied: run, token,
 //  keys: {uuid: order key} of the favorites in ordered folders, folders: {uuid: row}}. A row: {path, order: [uuid], stamp, ordered, run, confirmed, had, and
-//  when they apply: orders, quiet, waiting, gone}. removed: {uuid: {key, run, gone}} of the folders this
-// asked to remove, until a later run has seen them absent. Losing the file publishes nothing.
+//  when they apply: orders, quiet, waiting, gone, was: {folder key it had before a rename here: when}}.
+// removed: {uuid: {key, run, gone}} of the folders removed here, by Sync or a person, until a later run
+// has seen them absent. Losing the file publishes nothing.
 let state;
 function load() {
   if (state === undefined) { try { state = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { state = null; } }
@@ -1103,8 +1106,8 @@ function mirror(native) {
   }
   let layout = store().getLayout();
 
-  // Folders removed here for Sync. One that is back in a later run lost its removal with Chromium's
-  // unsaved bookmark file; one that is back in the same run was put back by a person.
+  // Folders removed here. One that is back in a later run lost its removal with Chromium's unsaved
+  // bookmark file; one that is back in the same run was put back by a person.
   const removed = new Map(Object.entries(state.removed ?? {}));
   for (const [id, was] of removed) {
     if (nodes.has(id) ? was.gone && was.run === run : was.run !== run) removed.delete(id);
@@ -1118,6 +1121,18 @@ function mirror(native) {
     const stamp = stampOf(layoutEntry(layout, row.path));
     if (stamp === row.stamp) continue;
     (clockOf(stamp) < clockOf(row.stamp) ? behind : changed).add(id);
+  }
+
+  // Back at a place it had before a rename or move in the last run: Chromium lost that. Its favorites
+  // are at the new place already, so this folder and those in it are leftovers. If they went back
+  // to the old place with it, it is a rename like any other.
+  const before = new Map(Object.entries(rows).map(([id, row]) => [id, pathKey(row.path)]));
+  const leftovers = [...nodes.values()].filter(({id, key}) => rows[id] && rows[id].run !== run && before.get(id) !== key &&
+    Object.hasOwn(rows[id].was ?? {}, key) && !items.some(item => isWithin(itemKey(item), key)));
+  for (const {id, key} of nodes.values()) {
+    if (!rows[id] || !leftovers.some(each => isWithin(key, each.key))) continue;
+    removed.set(id, {key, run: rows[id].run, gone: true});
+    delete rows[id];
   }
 
   // Renamed or moved here, outermost first: what is inside follows its folder. A folder whose new
@@ -1154,6 +1169,7 @@ function mirror(native) {
       const entry = layoutEntry(layout, row.path);
       if (entry && !entry.gone) layout = removeFolderEntry(layout, row.path, clock);
       leave(tree().parentPath(pathKey(row.path)));
+      removed.set(id, {key: pathKey(row.path), run, gone: true});
     }
     delete rows[id];
   }
@@ -1276,6 +1292,9 @@ function mirror(native) {
     next[node.id] = {path: node.path, order, run, confirmed: !!row?.confirmed || newRun, had: !!there?.children.length};
     agreedKeys.set(node.id, keys);
     if (leaving) next[node.id].gone = leaving;
+    const was = Object.entries(!row || newRun ? {} : row.was ?? {}).filter(([, at]) => clock.at - at < SETTLE_MILLIS);
+    if (moved.has(node.id)) was.push([before.get(node.id), clock.at]);
+    if (was.length) next[node.id].was = Object.fromEntries(was);
     if (orders.length > 1) next[node.id].orders = orders.length > MAX_ORDERS ? [orders[0], ...orders.slice(1 - MAX_ORDERS)] : orders;
     if (apply) next[node.id].waiting = true;
     // Sync holds nothing by this folder's name, so emptying it isn't a reason to send the name.

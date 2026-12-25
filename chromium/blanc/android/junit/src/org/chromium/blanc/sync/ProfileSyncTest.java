@@ -886,6 +886,102 @@ public class ProfileSyncTest implements ProfileSync.Host {
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
+    // Putting it back is no safer from the next end than the save was, and the runner may not have
+    // confirmed the pass in between.
+    @Test
+    public void aFavoriteSavedHereThatChromiumLosesTwiceStaysInTheAccount() {
+        mModel = "[" + favorite("a") + "]";
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        theRunnerHolds("a");
+        profile.reconcile();
+        mModel = "[]";
+        mReplies.put("runner.flush", "{\"ok\":false,\"error\":\"ended\"}");
+        reconcile();
+        mReplies.remove("runner.flush");
+        mCalls.clear();
+        mApplied.clear();
+        reconcile();
+        assertFalse(mCalls.toString(), mCalls.contains("phone.removeFavorite"));
+        assertTrue(mApplied.toString(), mApplied.toString().contains("\"add\":[{"));
+    }
+
+    // Once Chromium has surely saved a change, whatever differs at the next launch is a person's edit
+    // that no pass got to, not a loss.
+    @Test
+    public void aFavoriteDeletedHereRightAfterARestartIsDeletedThoughItWasSavedInTheLastRun() {
+        mModel = "[" + favorite("a") + "]";
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        theRunnerHolds("a");
+        profile.reconcile();
+        mNow = ProfileSync.SETTLE_MILLIS + 1000;
+        while (!mLater.isEmpty()) mLater.remove(0).run();
+        mCalls.clear();
+        mModel = "[]";
+        reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("phone.removeFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    @Test
+    public void aFavoriteGivenItsOldNameRightAfterARestartIsPublished() {
+        bothHold("Old", null);
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + named("New", null) + "]}");
+        reconcile();
+        mNow = ProfileSync.SETTLE_MILLIS + 1000;
+        while (!mLater.isEmpty()) mLater.remove(0).run();
+        mCalls.clear();
+        mApplied.clear();
+        mModel = "[" + named("Old", null) + "]";
+        reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.mergeFromSync"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    // Looking again later is for forgetting, not for asking a runner that keeps refusing forever.
+    @Test
+    public void aSaveTheRunnerDropsStartsNoPassOfItsOwn() {
+        mModel = "[" + favorite("a") + "]";
+        reconcile();
+        mCalls.clear();
+        mNow = ProfileSync.SETTLE_MILLIS + 1000;
+        while (!mLater.isEmpty()) mLater.remove(0).run();
+        assertTrue(mCalls.toString(), mCalls.isEmpty());
+    }
+
+    /** The favorite arrived a moment ago and Chromium has it; then it is deleted on this phone. */
+    @Test
+    public void aFavoriteDeletedHereSecondsAfterItArrivedStaysDeleted() {
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a") + "]}");
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        mModel = "[" + favorite("a") + "]";
+        mNow = 1000;
+        profile.reconcile();
+        mApplied.clear();
+        mModel = "[]";
+        mNow = 3000;
+        mReplies.put("phone.removeFavorite", "{\"ok\":false,\"error\":\"ended\"}");
+        profile.reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("phone.removeFavorite"));
+        // Refused, so asked again, however much later.
+        mReplies.remove("phone.removeFavorite");
+        mCalls.clear();
+        mNow = ProfileSync.SETTLE_MILLIS * 3;
+        profile.reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("phone.removeFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+        // Gone from both; saved elsewhere again, it is a new arrival.
+        mReplies.put("bookmarks.listBookmarks", NONE);
+        profile.reconcile();
+        mCalls.clear();
+        theRunnerHolds("a");
+        profile.reconcile();
+        assertFalse(mCalls.toString(), mCalls.contains("phone.removeFavorite"));
+        assertTrue(mApplied.toString(), mApplied.toString().contains("\"add\":[{"));
+    }
+
     // A new address is a removal and a new favorite in one. Losing it must not lose the favorite.
     @Test
     public void aNewAddressThatChromiumNeverSavedIsDoneAgain() throws JSONException {

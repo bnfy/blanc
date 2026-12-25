@@ -167,8 +167,8 @@ public final class SyncedFavorites {
                 plan.agreedTitles.put(entry.url, title);
             } else if ((seen.contains(entry.url) || arrived.contains(entry.url))
                     && !(lastPass > 0 && entry.changedAt > lastPass)) {
-                // Removed elsewhere. One that only arrived was the runner's, never this phone's to
-                // publish, and it stays out of `seen`: it was never written down as held by both.
+                // Removed elsewhere, or removed before and back because Chromium lost that. One that
+                // isn't in `seen` stays out of it: it isn't written down as held by both.
                 plan.removeFromModel.add(entry);
                 if (seen.contains(entry.url)) plan.seen.add(entry.url);
             } else {
