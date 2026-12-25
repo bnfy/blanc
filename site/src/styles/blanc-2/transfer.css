@@ -1,0 +1,308 @@
+/* One task per page. Keep both the motion and the disclosures script-free
+   so the pairing code never needs to be available to JavaScript. */
+body:is([data-page="pair"], [data-page="import-tabs"]) {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.transfer-header { font-size: clamp(16px, 1.35vw, 21px); font-weight: 620; }
+.transfer {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  align-items: center;
+  width: min(86%, 1350px);
+  margin: 0 auto;
+  padding: clamp(34px, 5svh, 82px) 0 clamp(54px, 7svh, 102px);
+  gap: 5vw;
+}
+.transfer-copy {
+  font-size: clamp(17px, 1.36vw, 21px);
+  line-height: 1.43;
+}
+.transfer-copy h1 {
+  margin: 0;
+  color: var(--ink);
+  font: 900 min(7.8vw, 123px)/.92 var(--site-font-display);
+  letter-spacing: 0;
+}
+.transfer-copy h1 span { color: var(--orange); }
+.transfer-copy p { margin: 0; }
+.transfer-copy .transfer-lead {
+  margin-block: 1em;
+  text-wrap: pretty;
+  font-size: 1.18em;
+  line-height: 1.32;
+  max-width: 34ch;
+}
+.transfer-copy strong, .transfer-copy a { font-weight: 660; }
+.transfer-copy a, .transfer-footer a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.transfer-copy a:not(.transfer-button):hover, .transfer-footer a:hover, .transfer-copy summary:hover { color: #a73002; }
+:is(.transfer, .transfer-footer, .transfer-header) :focus-visible { outline: 3px solid #ae3100; outline-offset: 4px; }
+.transfer-steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  display: grid;
+  gap: .76em;
+  margin: 1.15em 0 1.45em;
+}
+.transfer-steps li { counter-increment: step; padding-left: 2.22em; position: relative; text-wrap: pretty; }
+.transfer-steps li::before {
+  content: counter(step);
+  content: counter(step) / ""; /* The ordered list already announces the step. */
+  position: absolute;
+  left: 0;
+  top: .04em;
+  display: grid;
+  place-content: center;
+  width: 1.68em;
+  height: 1.68em;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: .9em;
+  font-weight: 670;
+  font-variant-numeric: tabular-nums;
+}
+.transfer-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.transfer-copy .transfer-versions { margin-top: .75em; color: var(--site-text-dim); font-size: .88em; }
+.transfer-copy .transfer-versions, .transfer-copy > .transfer-button { margin-bottom: 1.65em; }
+.transfer-button:not([hidden]) {
+  display: inline-flex;
+  gap: .85em;
+  align-items: center;
+  justify-content: center;
+  border: 1.6px solid var(--ink);
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 650 1em/1.2 var(--font-brand-text);
+  min-height: 48px;
+  padding: .78em 1.36em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.transfer-actions .transfer-button + .transfer-button { color: var(--ink); background: transparent; }
+.transfer-button:not([hidden]):hover { color: var(--ink); background: var(--gold); border-color: var(--gold); }
+.transfer-copy details { border-block: 1px solid var(--site-border); }
+.transfer-copy details + details { border-top: 0; }
+.transfer-copy summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  align-items: center;
+  font-weight: 650;
+  cursor: pointer;
+  padding: .92em 0;
+}
+.transfer-copy summary::-webkit-details-marker { display: none; }
+.transfer-copy summary::after {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+              linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+}
+.transfer-copy details[open] summary::after { background-size: 100% 2px, 0 0; }
+.transfer-copy details p { margin-bottom: .92em; }
+.transfer-copy kbd { font: 650 .96em var(--font-brand-text); white-space: nowrap; background: #231c1110; padding: .08em .34em; border-radius: 6px; }
+.transfer-copy .transfer-note { color: var(--site-text-dim); font-size: .93em; margin-top: 1.12em; }
+.transfer-copy details .transfer-button { margin-bottom: 1.26em; }
+.transfer-footer {
+  width: min(89.8%, 1556px);
+  margin-inline: auto;
+  border-top: 1px solid var(--site-border);
+  padding-block: 1.4em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5em;
+  color: var(--site-text-dim);
+  font-size: clamp(15px, 1.15vw, 18px);
+}
+.transfer-footer p { display: flex; align-items: center; gap: .7em; margin: 0; }
+.transfer-footer svg, .transfer-footer a { flex: none; }
+
+/* Concept art only. The scanner frames the version mark instead of a QR
+   that could be mistaken for a pairing code. */
+.transfer-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.08;
+  container-type: inline-size;
+  pointer-events: none;
+  user-select: none;
+  color: var(--orange);
+}
+.transfer-art :is(img, svg) { display: block; height: auto; }
+.pair-desktop, .import-tab {
+  box-shadow: 0 .5cqw .7cqw #42210e10, 0 4cqw 5cqw -1.6cqw #42210e33;
+}
+.pair-desktop {
+  position: absolute;
+  inset: 12% auto auto 2%;
+  width: 83%;
+  aspect-ratio: 1.48;
+  transform: rotate(-8deg);
+  background: #28251f;
+  border-radius: 4cqw;
+  border: .3cqw solid #151411;
+  padding: 6.8cqw 1.3cqw 1.3cqw;
+}
+.pair-desktop::before {
+  content: "";
+  position: absolute;
+  top: 2.45cqw;
+  left: 3cqw;
+  width: 2.1cqw;
+  height: 2.1cqw;
+  border-radius: 50%;
+  background: #ff6858;
+  box-shadow: 3.5cqw 0 #ffc245, 7cqw 0 #6ed44f;
+}
+.pair-screen {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  border-radius: 2.6cqw;
+  padding-right: 6%;
+}
+.pair-target { position: relative; width: 34cqw; color: var(--ink); }
+.pair-target svg { width: 100%; }
+.pair-target img { position: absolute; width: 82%; top: 9%; left: 9%; }
+.pair-target::after {
+  content: "";
+  position: absolute;
+  width: 110%;
+  left: -5%;
+  top: 0;
+  height: .7cqw;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 0 2cqw #ffffffd9;
+  opacity: 0;
+}
+.pair-phone {
+  position: absolute;
+  top: 24%;
+  right: 5%;
+  width: 30%;
+  aspect-ratio: .515;
+  transform: rotate(12deg);
+  display: grid;
+  place-items: center;
+  background: #fffaf0;
+  border: 1.6cqw solid var(--ink);
+  border-radius: 6cqw;
+  box-shadow: 0 0 0 .36cqw #645a4f, -1cqw 3cqw 5cqw #42210e38;
+}
+.pair-phone::before, .pair-phone::after {
+  content: "";
+  position: absolute;
+  background: var(--ink);
+  border-radius: 2cqw;
+}
+.pair-phone::before { top: 1.2cqw; width: 8.2cqw; height: 2.2cqw; }
+.pair-phone::after { bottom: 1.4cqw; width: 10cqw; height: .75cqw; }
+.pair-phone img { width: 68%; transform: rotate(-16deg); }
+.pair-signal { position: absolute; width: 15%; right: -1%; top: 6%; }
+.pair-swoop { position: absolute; width: 45%; top: 76%; left: 15%; transform: rotate(-2deg); }
+
+/* The three illustrated tabs are fixed examples, never handoff data. */
+.import-stack { position: absolute; inset: 0; }
+.import-tab {
+  position: absolute;
+  left: 10%;
+  top: 7%;
+  width: 66%;
+  padding: 4cqw 5cqw;
+  border-radius: 5cqw;
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  color: var(--ink);
+  background: var(--gold);
+  font-size: 5.7cqw;
+  line-height: 1;
+  font-weight: 630;
+  transform: rotate(-9deg);
+}
+.import-tab:nth-child(2) {
+  left: 14%;
+  top: 29%;
+  color: var(--paper);
+  background: #292620;
+  transform: rotate(5deg);
+}
+.import-tab:nth-child(3) {
+  left: 3%;
+  top: 49%;
+  transform: rotate(-6deg);
+  background: #fffdf7;
+}
+.import-tab img { width: 8.5cqw; }
+.import-tab:nth-child(2) img { filter: brightness(0) invert(1); }
+.import-tab svg { width: 4.8cqw; margin-left: auto; }
+.import-dock { width: 36%; position: absolute; bottom: -5%; left: 41%; transform: rotate(10deg); }
+.import-arrow { position: absolute; width: 23%; top: 41%; right: -2%; transform: rotate(12deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pair-target::after { animation: transfer-scan 1.35s .2s ease-in-out; }
+  .pair-phone img { animation: transfer-beat .78s 1.2s ease-out backwards; }
+  .pair-signal { animation: transfer-pop .48s 1.34s backwards; }
+  .pair-swoop path, .import-arrow path { animation: transfer-sketch .6s .5s ease-out backwards; stroke-dasharray: 1; }
+  .pair-swoop path + path, .import-arrow path + path { animation-delay: 1s; animation-duration: .24s; }
+  .import-tab { animation: transfer-tab .61s cubic-bezier(.15,.78,.26,1.15) backwards; }
+  .import-tab:nth-child(2) { animation-delay: .11s; }
+  .import-tab:nth-child(3) { animation-delay: .22s; }
+  .import-dock { animation: transfer-pop .5s .95s backwards; }
+  @keyframes transfer-scan {
+    0% { opacity: 0; top: 0; }
+    18%, 78% { opacity: 1; }
+    100% { opacity: 0; top: 100%; }
+  }
+  @keyframes transfer-beat {
+    0% { scale: .62; opacity: .3; }
+    34% { scale: 1.15; }
+    60% { scale: .95; }
+    78% { scale: 1.06; }
+  }
+  @keyframes transfer-pop {
+    0% { scale: .65; opacity: 0; }
+    68% { scale: 1.08; }
+  }
+  @keyframes transfer-sketch { from { stroke-dashoffset: 1; } }
+  @keyframes transfer-tab { from { transform: translate(12%, -55%) rotate(0deg); opacity: 0; } }
+}
+@media (min-width: 761px) and (max-height: 840px) {
+  .transfer { padding-block: 20px 36px; }
+  .transfer-copy { font-size: clamp(16px, 1.34vw, 18px); }
+  .transfer-copy h1 { font-size: min(7.8vw, 11svh); }
+  .transfer-copy .transfer-lead { margin-block: .88em; }
+  .transfer-steps { gap: .65em; margin-block: 1em 1.25em; }
+  .transfer-copy .transfer-versions, .transfer-copy > .transfer-button { margin-bottom: 1.25em; }
+  .transfer-art { max-width: 72svh; justify-self: center; }
+}
+@media (max-width: 950px) {
+  .transfer { width: 89.8%; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 3.5vw; }
+  .transfer-actions { gap: 8px; }
+  .transfer-button:not([hidden]) { font-size: 16px; padding: .75em 1em; gap: .5em; }
+}
+@media (max-width: 760px) {
+  .transfer {
+    position: relative;
+    display: block;
+    width: min(89.8%, 570px);
+    padding-block: 26px 46px;
+  }
+  .transfer-copy h1 { font-size: min(10vw, 65px); padding-block: min(6.7vw, 39px); }
+  .transfer-art { position: absolute; right: 0; top: 26px; width: 40%; }
+  .transfer-copy .transfer-lead { font-size: 1.12em; margin-top: 1.45em; }
+  .transfer-footer { width: min(89.8%, 570px); flex-direction: column; align-items: flex-start; gap: .8em; }
+  .transfer-footer p { align-items: flex-start; }
+  .transfer-footer a { margin-left: calc(20px + .7em); }
+}

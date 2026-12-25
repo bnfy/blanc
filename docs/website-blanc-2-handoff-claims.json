@@ -1,0 +1,220 @@
+{
+  "reviewed": "2026-12-25",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.32",
+      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "nextReview": {
+    "branch": "chromium/next",
+    "sourceSha": "ccedf9c00d9a79b9d1dda97b82e30c41f393b500",
+    "evidence": [
+      "chromium/patches/0043-blanc-sync-pairing.patch",
+      "chromium/blanc/browser/ui/tab_handoff.inc",
+      "chromium/blanc/branding/beta/metadata.py",
+      "chromium/blanc/island/overlay.js",
+      "chromium/blanc/common/settings_strings.h",
+      "chromium/patches/0162-blanc-sync-page-languages.patch"
+    ],
+    "qualification": "Recheck the link guidance if a public desktop build registers blanc-import. Processing a delivered link and registering for links with the OS are separate capabilities."
+  },
+  "evidenceGroups": {
+    "mobile": {
+      "references": [
+        "docs/website-blanc-2-privacy-claims.json",
+        "site/src/data/ios-availability.json",
+        "site/src/pages/download.astro",
+        "docs/website-android-1.0-2026-12-10-claims.json",
+        "docs/website-ipad-1.0.3-claims.json"
+      ],
+      "evidence": [
+        "4452b2d08428b8686c512edfdcf4497977c78aa8:ios/Blanc/Blanc/PairWithBlancView.swift",
+        "4452b2d08428b8686c512edfdcf4497977c78aa8:ios/Blanc/Blanc/Sync/PairLink.swift",
+        "4452b2d08428b8686c512edfdcf4497977c78aa8:ios/Blanc/Blanc/Sync/SyncPairing.swift",
+        "android-v1.1.0-13:chromium/blanc/android/java/src/org/chromium/blanc/sync/SyncSheet.java",
+        "android-v1.1.0-13:chromium/blanc/android/java/src/org/chromium/blanc/sync/SyncCode.java",
+        "android-v1.1.0-13:chromium/blanc/android/java/src/org/chromium/blanc/sync/PairLink.java",
+        "android-v1.1.0-13:chromium/blanc/android/island/res/values/blanc_strings.xml",
+        "4452b2d08428b8686c512edfdcf4497977c78aa8:ios/Blanc/Blanc.xcodeproj/project.pbxproj"
+      ],
+      "qualification": "Initial setup on iPhone or iPad (1.2.1 source) and Android (1.1.0). Both apps read the link inside the scanner. A separate camera app can open the website instead."
+    },
+    "pairing": {
+      "evidence": [
+        "chromium/patches/0043-blanc-sync-pairing.patch",
+        "chromium/patches/0060-blanc-sync-layout.patch"
+      ],
+      "references": [
+        "docs/website-blanc-2-sync-claims.json",
+        "site/src/pages/features/sync.astro"
+      ],
+      "qualification": "Add device requires an already connected computer. Keep the current beta qualification for iPhone and iPad."
+    },
+    "local": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/pages/strings.js",
+        "chromium/blanc/browser/ui/tab_import.inc",
+        "chromium/blanc/browser/ui/tab_import_controller.inc"
+      ],
+      "qualification": "Desktop beta only. A supported browser profile with a saved, restorable session is required. The source browser may need to quit before import and its own startup settings control reopening."
+    },
+    "handoff": {
+      "evidence": [
+        "v1.56.1:package.json",
+        "v1.56.1:src/main/tab-import-handoff.js",
+        "v1.56.1:src/renderer/pages/tab-handoff.js",
+        "chromium/STATUS.md",
+        "chromium/blanc/branding/beta/metadata.py",
+        "chromium/windows/identity.md",
+        "chromium/blanc/browser/ui/tab_handoff.inc"
+      ],
+      "qualification": "Blanc 1 registers the handoff protocol. Current public desktop beta installers do not claim it. One-time retrieval happens before review. Browser launch permission and the installed handler are outside the page’s control."
+    },
+    "website": {
+      "evidence": [
+        "site/public/_headers",
+        "test/site/pair-page.test.mjs",
+        "test/site/import-tabs.test.mjs"
+      ],
+      "qualification": "Production pages only. Pair ships without scripts. Import Tabs accepts only version, ID and key in the fragment and clears it before the OS handoff."
+    }
+  },
+  "claims": [
+    {
+      "id": "pair-scan",
+      "source": "site/src/pages/pair.astro",
+      "exactWording": "Use Blanc’s built-in scanner on your iPhone, iPad or Android device. Open Settings → Sync in the Blanc app on your phone or tablet. Tap Pair with your Blanc and scan the QR code on your computer.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "mobile",
+        "pairing"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "pair-manual",
+      "source": "site/src/pages/pair.astro",
+      "exactWording": "In Settings → Sync on your phone or tablet, tap Other ways to join. Enter the eight-character code from your computer and tap Connect.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "mobile"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "pair-versions",
+      "source": "site/src/pages/pair.astro",
+      "exactWording": "iOS 18.4+ · iPadOS 18.4+ · Android 10+",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "mobile"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "pair-code",
+      "source": "site/src/pages/pair.astro",
+      "exactWording": "Codes last ten minutes. For a new one, open Settings → Sync on your connected computer and choose Add device.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "pairing"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "pair-beta",
+      "source": "site/src/pages/pair.astro",
+      "exactWording": "Sync is still in testing in Blanc 2. If you rely on iPhone or iPad pairing, use Blanc 1 on your computer for now.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "pairing"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "pair-privacy",
+      "source": "site/src/pages/pair.astro",
+      "exactWording": "This page can’t read or send your pairing code. Pair inside Blanc.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "website"
+      ],
+      "verdict": "verified"
+    },
+    {
+      "id": "import-local",
+      "source": "site/src/pages/import-tabs.astro",
+      "exactWording": "Choose which tabs to open in Blanc. Your other browser keeps the originals.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "local"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "import-beta",
+      "source": "site/src/pages/import-tabs.astro",
+      "exactWording": "The beta imports saved sessions from this computer. It doesn’t open one-time links.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "local",
+        "handoff"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "import-steps",
+      "source": "site/src/pages/import-tabs.astro",
+      "exactWording": "Type /bring-tabs in the Island and press Enter. Choose a browser and profile. If prompted, quit that browser so it can finish saving your tabs. Select and organize your tabs, then review them before opening them in Blanc.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "local"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "import-review",
+      "source": "site/src/pages/import-tabs.astro",
+      "exactWording": "If prompted, allow your browser to open Blanc. Review the tabs and destination profile before opening them.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "handoff"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "import-legacy",
+      "source": "site/src/pages/import-tabs.astro",
+      "exactWording": "Open the link on a computer with Blanc 1 installed. Links work once and expire after ten minutes. If yours expires or you cancel after Blanc retrieves the tabs, create a new link in the source browser.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "handoff"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "import-privacy",
+      "source": "site/src/pages/import-tabs.astro",
+      "exactWording": "Your tab titles and web addresses stay out of the handoff link.",
+      "subject": "Blanc",
+      "evidenceGroups": [
+        "website",
+        "handoff"
+      ],
+      "verdict": "verified"
+    }
+  ]
+}

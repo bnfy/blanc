@@ -1,17 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import TransferHeader from '../components/TransferHeader.astro';
+import TransferFooter from '../components/TransferFooter.astro';
 ---
 <BaseLayout
   title="Open browser tabs in Blanc"
-  description="Complete a private, one-time handoff of selected browser tabs to Blanc."
+  description="Open a one-time link in Blanc 1 or bring tabs from a saved browser session into the Blanc 2 desktop beta."
   path="/import-tabs"
-  header="legal"
+  page="import-tabs"
+  newsletterPrompt={false}
   analytics={false}
   social="none"
   robots="noindex,nofollow"
 >
+  <meta slot="head" name="referrer" content="no-referrer" />
   <script is:inline slot="head">
     (() => {
+      if (location.hash.length <= 1 || location.hash === '#main-content') return;
       const fragment = new URLSearchParams(location.hash.slice(1));
       const id = fragment.get('id') || '';
       const key = fragment.get('key') || '';
@@ -33,34 +38,70 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         const status = document.querySelector('[data-import-status]');
         const button = document.querySelector('[data-open-blanc]');
         const fallback = document.querySelector('[data-import-fallback]');
+        const guide = document.querySelector('[data-import-guide]');
         if (!launchUrl) {
-          status.textContent = 'This handoff link is incomplete or invalid.';
-          button.hidden = true;
-          fallback.hidden = false;
+          status.textContent = 'This handoff link is incomplete or invalid. Create a new link in the browser you’re importing from.';
           return;
         }
 
+        // The operating system, not this page, knows which app owns the link.
+        // A timer cannot tell us whether the launch succeeded.
+        guide.open = false;
+        button.hidden = false;
+        guide.before(fallback);
+        fallback.open = true;
+        status.textContent = 'If prompted, allow your browser to open Blanc. Review the tabs and destination profile before opening them.';
         const openBlanc = () => { location.href = launchUrl; };
         button.addEventListener('click', openBlanc);
         openBlanc();
-        setTimeout(() => {
-          status.textContent = 'If Blanc did not open, install or update it, then try again.';
-          fallback.hidden = false;
-        }, 1200);
       }, { once: true });
     })();
   </script>
 
-  <main id="main-content" class="tab-handoff-landing">
-    <section class="tab-handoff-card" aria-labelledby="tab-handoff-title">
-      <h1 id="tab-handoff-title">Opening your tabs in Blanc</h1>
-      <p class="tab-handoff-status" data-import-status aria-live="polite">Blanc should ask you to review the tabs before opening them.</p>
-      <button class="cta" type="button" data-open-blanc>Open in Blanc</button>
-      <div class="tab-handoff-fallback" data-import-fallback hidden>
-        <p>This handoff needs a compatible version of the Blanc desktop app. The link expires ten minutes after it was created and works once.</p>
-        <a href="/download">Download Blanc</a>
-      </div>
-      <p class="tab-handoff-privacy">The link contains only an opaque one-time ID and decryption key. Your tab details never appear in the address.</p>
+  <TransferHeader slot="header" guide="import-tabs" />
+  <main id="main-content" class="transfer">
+    <section class="transfer-copy" aria-labelledby="tab-handoff-title">
+      <h1 id="tab-handoff-title">Bring your<br /> tabs<span>.</span></h1>
+      <p class="transfer-lead" data-import-status aria-live="polite">Choose which tabs to open in Blanc. Your other browser keeps the originals.</p>
+      <button class="transfer-button" type="button" data-open-blanc hidden>Open in Blanc <span aria-hidden="true">↗</span></button>
+      <noscript><p>To open a one-time link, enable JavaScript and reopen the original link.</p></noscript>
+      <details data-import-guide open>
+        <summary>Import in the Blanc 2 beta</summary>
+        <p>The beta imports saved sessions from this computer. It doesn’t open one-time links.</p>
+        <ol class="transfer-steps">
+          <li>Type <kbd>/bring-tabs</kbd> in the Island and press <strong>Enter</strong>.</li>
+          <li>Choose a browser and profile. If prompted, quit that browser so it can finish saving your tabs.</li>
+          <li>Select and organize your tabs, then review them before opening them in Blanc.</li>
+        </ol>
+        <a class="transfer-button" href="/download#betas">Get Blanc 2 beta <span aria-hidden="true">↗</span></a>
+      </details>
+      <details data-import-fallback>
+        <summary>Open a one-time link in Blanc 1</summary>
+        <p>Open the link on a computer with <a href="/download#legacy">Blanc 1</a> installed.</p>
+        <p>Links work once and expire after ten minutes. If yours expires or you cancel after Blanc retrieves the tabs, create a new link in the source browser.</p>
+      </details>
     </section>
+
+    <div class="transfer-art import-art" aria-hidden="true">
+      <div class="import-stack">
+        {[
+          ['notion.so', 'Notion'],
+          ['github.com', 'GitHub'],
+          ['youtube.com', 'YouTube'],
+        ].map(([site, name]) => (
+          <div class="import-tab">
+            <img src={`/blanc-2/${site}.png`} width="64" height="64" alt="" />
+            {name}
+            <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m5 5 14 14M19 5 5 19"/></svg>
+          </div>
+        ))}
+      </div>
+      <svg class="import-arrow" viewBox="0 0 134 220" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path pathLength="1" d="M8 7C86 8 156 101 103 167C87 186 57 199 22 199" stroke-width="11"/>
+        <path pathLength="1" d="M57 161Q37 184 9 200L71 213" stroke-width="10"/>
+      </svg>
+      <img class="import-dock" src="/blanc-2/blanc-2-dock.png" width="1024" height="1024" alt="" />
+    </div>
   </main>
+  <TransferFooter slot="footer">Your tab titles and web addresses stay out of the handoff link.</TransferFooter>
 </BaseLayout>
