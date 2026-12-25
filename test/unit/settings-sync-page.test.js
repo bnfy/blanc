@@ -137,3 +137,15 @@ test('the QR keeps its colors in forced-colors mode', () => {
   const rule = css.slice(css.indexOf('.sync-pairing-qr {'), css.indexOf('}', css.indexOf('.sync-pairing-qr {')));
   assert.match(rule, /forced-color-adjust: none;/);
 });
+
+test('the button that adds a device has the name the directions give it, in every language', () => {
+  const button = html.match(/<button id="syncAddDevice"[^>]*data-i18n="([^"]+)"[^>]*>([^<]*)</);
+  assert.equal(button[1], 'settings.sync.addAnotherDevice', 'the same name as the iPhone, Android and the sheet it opens');
+  for (const locale of ['en', 'de', 'es', 'fr', 'it', 'pt-BR']) {
+    const file = JSON.parse(fs.readFileSync(path.join(__dirname, `../../copy/messages/${locale}.json`), 'utf8'));
+    const text = (key) => (file.messages ?? file)[key].message;
+    if (locale === 'en') assert.equal(button[2], text(button[1]));
+    for (const directions of ['settings.sync.addThisDeviceHint', 'ios.settings.pairingHelp'])
+      assert.ok(text(directions).includes(`→ ${text(button[1])}`), `${locale} ${directions}: ${text(directions)}`);
+  }
+});

@@ -5610,7 +5610,8 @@ body.sheet .sync-more { padding: 0 24px; }
 .sync-row-status:empty { display: none; }
 
 /* Devices: this device first (its name is the field), then every other. */
-.sync-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* A mini window is narrower than the heading and a translated button side by side. */
+.sync-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .sync-card-head .sync-section-label { margin: 0; }
 body.sheet button.sync-add {
   min-height: 32px;

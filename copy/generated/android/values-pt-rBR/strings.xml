@@ -1432,7 +1432,6 @@ Você pode tentar de novo com “%2$s” ou reinstalar a partir de blanc.day.</s
     <string name="settings_sync_what_spaces">Spaces e grupos</string>
     <string name="settings_sync_what_spaces_hint">Neste dispositivo</string>
     <string name="settings_sync_devices_title">Dispositivos</string>
-    <string name="settings_sync_devices_add">Adicionar dispositivo</string>
     <string name="settings_sync_devices_this_device">Este dispositivo</string>
     <string name="settings_sync_devices_platform_darwin">Mac</string>
     <string name="settings_sync_devices_platform_win32">Windows</string>
