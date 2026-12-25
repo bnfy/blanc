@@ -1,0 +1,406 @@
+{
+  "reviewed": "2026-12-24",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.32",
+      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "nextReview": {
+    "branch": "chromium/next",
+    "sourceSha": "9f31b091f5fffaa4ad3b242677f5360d0dfd8e6c",
+    "evidence": [
+      "chromium/STATUS.md",
+      "chromium/blanc/browser/sync/sync_merge.cc",
+      "chromium/blanc/browser/sync/desktop_sync_service.cc",
+      "chromium/patches/0044-blanc-sync-tabs.patch",
+      "chromium/patches/0060-blanc-sync-layout.patch"
+    ],
+    "qualification": "The current betas can apply untouched defaults at first setup and report a false error after changing Open tabs. The development branch now distinguishes chosen settings and wraps the Open tabs response. Recheck both warnings when these changes reach public builds. A quick off/on cycle can still report failure. Recovery export remains unavailable."
+  },
+  "evidenceGroups": {
+    "desktop": {
+      "evidence": [
+        "chromium/patches/0042-blanc-sync-settings.patch",
+        "chromium/patches/0060-blanc-sync-layout.patch",
+        "chromium/blanc/browser/sync/desktop_sync_service.cc",
+        "chromium/blanc/browser/sync/desktop_sync_settings.h",
+        "chromium/blanc/browser/sync/sync_merge.h"
+      ],
+      "references": [
+        "site/src/pages/trust.astro"
+      ],
+      "qualification": "Official desktop beta in a regular window of the initial profile. Favorites and supported settings sync after setup. For mobile pairing the public guidance still recommends Blanc 1."
+    },
+    "setup": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/patches/0042-blanc-sync-settings.patch",
+        "chromium/patches/0043-blanc-sync-pairing.patch",
+        "chromium/patches/0060-blanc-sync-layout.patch",
+        "chromium/tests/fork-steps/sync.mjs"
+      ],
+      "qualification": "English desktop labels. Add device generates a temporary pairing code. The recovery reminder does not offer export in the Chromium builds. A separate name and passphrase setup is available under Other ways."
+    },
+    "tabs": {
+      "evidence": [
+        "chromium/patches/0060-blanc-sync-layout.patch",
+        "chromium/patches/0044-blanc-sync-tabs.patch",
+        "chromium/blanc/island/overlay.html",
+        "chromium/blanc/island/overlay.js",
+        "chromium/tests/fork-steps/sync.mjs"
+      ],
+      "qualification": "Open tabs is a separate per-device choice. Other devices shows snapshots and can also show sent pages. The example uses sample computers and opens a local preview only. Selecting a remote tab in the Island creates a new regular local tab."
+    },
+    "send": {
+      "evidence": [
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/adapter.js",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/tests/adapters/sends.mjs"
+      ],
+      "qualification": "The /send command looks up the named paired device for an eligible page. The example device name is a placeholder. Incoming pages appear above the remote tab lists."
+    },
+    "spaces": {
+      "evidence": [
+        "chromium/patches/0060-blanc-sync-layout.patch",
+        "chromium/patches/0055-blanc-shared-spaces-sheet.patch",
+        "chromium/blanc/browser/ui/desktop_shared_spaces.inc",
+        "chromium/tests/fork-steps/shared-spaces.mjs"
+      ],
+      "qualification": "Enabling Spaces on a device and choosing individual Spaces allows changes to their tabs, pins and groups to propagate. This is distinct from the read-only open-tab list."
+    },
+    "limits": {
+      "evidence": [
+        "chromium/patches/0042-blanc-sync-settings.patch",
+        "chromium/blanc/browser/sync/desktop_sync_service.cc",
+        "chromium/blanc/browser/sync/sync_merge.cc",
+        "chromium/blanc/browser/sync/sync_merge.h",
+        "chromium/patches/0044-blanc-sync-tabs.patch",
+        "chromium/patches/0060-blanc-sync-layout.patch"
+      ],
+      "qualification": "Published builds can apply default settings at first sync and treat a successful bare status as an error. See nextReview for the unreleased fixes. No claim of an immediate update or of all preferences syncing."
+    },
+    "privacy": {
+      "evidence": [
+        "chromium/patches/0042-blanc-sync-settings.patch",
+        "chromium/blanc/browser/sync/desktop_sync_service.cc",
+        "chromium/tests/fork-steps/sync.mjs"
+      ],
+      "references": [
+        "site/src/pages/privacy.astro",
+        "site/src/pages/trust.astro"
+      ],
+      "qualification": "Sync excludes private tabs, history and site sessions. On-device encryption does not prevent simultaneous edits from overwriting each other. Link to the existing assessment and its limitations."
+    }
+  },
+  "retiredFrom": "site/src/pages/features/sync.astro",
+  "retiredWording": [
+    "Sync belongs to Personal.",
+    "Sync is available only to Personal. Named local profiles and independent windows let you separate browsing identities on this device.",
+    "Your favorites and settings on your other devices, and, if you choose, your open tabs.",
+    "Turn on sync once per device with a sync name and passphrase. Favorites and settings follow you. Flip one more switch and each machine also publishes what it has open, to browse from the island, the Quick Switcher, or the start page.",
+    "Favorites and settings. Open tabs if you choose.",
+    "Favorites and settings.",
+    "Your favorites, search engine, blocking state and exceptions, home page, and theme, encrypted on your device before upload.",
+    "Open tabs, per device.",
+    "Off until you turn it on. Each machine publishes its own open tabs; nothing merges or rearranges.",
+    "History, downloads, permissions, cookies, site data, and private tabs stay on the device.",
+    "separate browsing identities",
+    "Another device’s tabs appear as a quiet folded section. Opening one never changes anything on the other machine.",
+    "Reading another device never rearranges it.",
+    "Off until you say so, on each device.",
+    "Sharing is a per-device switch in Settings, off by default. A machine’s tabs never leave it until you flip the switch on that machine — and flipping it off withdraws them.",
+    "Open here, not there.",
+    "Another device’s tabs are a read-only list. Picking one opens it as a fresh local tab; nothing force-opens, closes, or reorders on the other side.",
+    "Everywhere you already look.",
+    "Remote tabs sit behind a folded section in the island panel, match in the Quick Switcher below your local tabs, and appear on the start page under “on your other devices.”",
+    "The sync server stores ciphertext it cannot read.",
+    "Your favorites and settings on your other devices.",
+    "Turn it on once per device. One more switch shares your open tabs too.",
+    "Off until you turn it on. Each machine publishes its own open tabs, and they never merge with another device’s tabs or rearrange them.",
+    "Spaces, if you share them.",
+    "Since Blanc 1.45, Spaces you choose to share stay the same on each computer that turns on Spaces and groups: their tabs, tab names, groups and pins merge, and a tab closed in one closes on the others. Off by default, on each device.",
+    "Tab snapshots ride the same end-to-end encryption as the rest of Blanc sync: encrypted on your device with a key derived from your passphrase, or a random key if you turned on Sync without one, and stored server-side as unreadable blobs. A separate bounded encrypted sidecar can carry source-rasterized PNG favicons, so the receiving device does not contact a remote tab's site merely to draw its row. Private tabs never enter a snapshot, and idle devices age out on their own."
+  ],
+  "metadata": {
+    "title": "Sync | Share Favorites and open tabs across computers in Blanc 2",
+    "description": "Set up Sync on two computers in the Blanc 2 desktop beta. Find a tab in Other devices, choose which Spaces to share and see what stays on each computer."
+  },
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Sync.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Take your Favorites from one computer to another. Pick up a single tab or bring a whole Space along.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop",
+        "tabs",
+        "spaces"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Left a tab at home?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "tabs"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Open the Island and choose Other devices. Expand a computer to see its most recently shared tabs. Pick a page to open it in a new tab here. The original stays open there.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "tabs"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Try opening a tab from either sample computer.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "tabs"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Pair two computers.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "setup"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Sync is off by default. The current desktop beta can reset your theme, search engine, blocker settings and bangs when you turn it on. Make a note of those choices first.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop",
+        "limits"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "We’re still testing Sync in Blanc 2. If you rely on iPhone or iPad pairing, use Blanc 1 on your computer for now.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "What goes with you?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Blanc syncs Favorites, device names and eligible settings. You choose separately whether to share open tabs or keep Spaces and groups in sync.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop",
+        "tabs",
+        "spaces"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "On a regular web page, type /send Laptop in the Island and press Enter. Replace Laptop with the name of your paired computer. On that computer, open Other devices and look under Sent to this device.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "send"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-12",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Open tabs gives you a read-only list. Sharing a Space lets you change its tabs, pins and groups from either computer.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "tabs",
+        "spaces"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-13",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "In Settings → Sync on each computer, select Keep Spaces and groups in sync on this device. Choose the Spaces you want to share and select Turn on.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "spaces"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-14",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Private tabs, browsing history, downloads, cookies and site sign-ins stay on each computer. You may need to sign in again when you open a page from another device.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "privacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-15",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Check that you paired the two computers. On the missing computer, turn on Open tabs and open a regular web page. The Island hides Other devices when there’s nothing to show.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "tabs"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-16",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "In the current beta, changing Open tabs can show “Could not check sync. Try again.” even when the change worked. Check the list on your other computer before trying again.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "tabs",
+        "limits"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-17",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "The desktop beta can’t export a recovery code. To use a passphrase, choose Other ways → Start with a name and passphrase when you first set up Sync.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "setup"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-18",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Blanc encrypts your data on your device before sending it. Changes made at the same time can overwrite each other. Read the known Sync limitations.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "privacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-19",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-20",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Using Blanc 1? Read the original guide.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Set up Sync on two computers in the Blanc 2 desktop beta. Find a tab in Other devices, choose which Spaces to share and see what stays on each computer.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "desktop",
+        "setup",
+        "tabs",
+        "spaces"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "key-step-1",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Start on one computer Already using Sync? Skip to step 2. Otherwise, type /sync in the Island in a regular window of your default profile. Press Enter and choose Turn on Sync.",
+      "subject": "Sync setup",
+      "evidenceGroups": [
+        "setup",
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "key-step-2",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Get a pairing code On the connected computer, go to Settings → Sync and choose Add device. The pairing code lasts ten minutes.",
+      "subject": "Sync setup",
+      "evidenceGroups": [
+        "setup",
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "key-step-3",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Connect the other computer In Settings → Sync, choose Add this device with a code. Enter the pairing code and choose Connect.",
+      "subject": "Sync setup",
+      "evidenceGroups": [
+        "setup",
+        "desktop"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "key-step-4",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Choose what to share Under What syncs, turn on Open tabs — From this device on each computer whose tabs you want to see elsewhere.",
+      "subject": "Sync setup",
+      "evidenceGroups": [
+        "tabs"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}

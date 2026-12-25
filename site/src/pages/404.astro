@@ -1,22 +1,39 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import '../styles/blanc-2/guide.css';
+import '../styles/blanc-2/not-found.css';
 ---
 <BaseLayout
-  title="Page Not Found | Blanc Browser"
-  description="This Blanc Browser page could not be found. Return home or browse the feature guides."
+  title="404 — Page not found | Blanc 2 Browser"
+  description="This Blanc page could not be found. Return home or browse the feature guides."
   path="/404"
   page="not-found"
-  header="solid"
+  newsletterPrompt={false}
   social="none"
   robots="noindex,nofollow"
 >
-  <main id="main-content" class="not-found-page">
-    <p class="section-kicker">404</p>
-    <h1>This page isn’t here.</h1>
-    <p>The address may have moved, or the link may be out of date.</p>
-    <div class="not-found-actions">
-      <a class="cta" href="/">Back to Blanc</a>
-      <a class="text-link" href="/#features">browse features <span aria-hidden="true">↗</span></a>
+  <Blanc2Header slot="header" page="not-found" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="blanc-guide lost-page">
+    <div class="lost-art" role="img" aria-label="404">
+      <svg viewBox="0 0 234 258" aria-hidden="true">
+        <path id="lost-four" fill="currentColor" fill-rule="evenodd" d="M0 152 104 0H206V145H234V207H206V258H128V207H0ZM76 145H130V64Z"/>
+      </svg>
+      <div class="lost-zero">
+        <img src="/blanc-2/lost.webp" width="1536" height="1024" alt="" fetchpriority="high" />
+      </div>
+      <svg viewBox="0 0 234 258" aria-hidden="true"><use href="#lost-four" /></svg>
+      <svg class="lost-question" viewBox="0 0 84 118" fill="currentColor" aria-hidden="true">
+        <path d="M8 45C-6 42 2 13 28 5C58-6 85 6 81 29C78 53 29 60 32 83C32 89 20 91 19 83C14 55 63 36 64 24C65 10 27 16 16 37C14 42 13 46 8 45M23 96C39 92 35 112 20 115C4 117 8 100 23 96"/>
+      </svg>
     </div>
+    <h1>This page isn’t here.</h1>
+    <p>We looked everywhere.</p>
+    <nav class="guide-actions" aria-label="Find your way back">
+      <a class="guide-button" href="/"><span aria-hidden="true">←</span> Back to Blanc</a>
+      <a href="/features">Browse features <span aria-hidden="true">↗</span></a>
+    </nav>
   </main>
 </BaseLayout>

@@ -68,17 +68,17 @@ const containsPhrase = (haystack, phrase) => {
 // its label ("Start Page & Mahjong" → "start page", "mahjong") appears in the
 // feature's name, or failing that when its id appears in the note (labels are
 // too loose there: "Profiles & Windows" would match "Windows and Linux"). Only
-// topics with a /features/<id> page are offered.
+// topics with a published feature page are offered.
 export function guessLearnMore(bullet, topics, featurePages) {
   const phrase = (text) => words(text).filter((word) => word !== 'the');
-  const idPhrase = (topic) => phrase(topic.id.replace(/-/g, ' '));
+  const idPhrase = (topic) => phrase((topic.slug ?? topic.id).replace(/-/g, ' '));
   const labelPhrases = (topic) => String(topic.label).split(/[&,]/).map(phrase).filter((p) => p.length);
-  const linkable = topics.filter((topic) => featurePages.has(topic.id));
+  const linkable = topics.filter((topic) => featurePages.has(topic.slug ?? topic.id));
   const name = words(bullet.name);
   const text = words(bullet.text);
   const topic = linkable.find((t) => [idPhrase(t), ...labelPhrases(t)].some((p) => containsPhrase(name, p)))
     ?? linkable.find((t) => containsPhrase(text, idPhrase(t)));
-  return topic ? `/features/${topic.id}` : undefined;
+  return topic ? `/features/${topic.slug ?? topic.id}` : undefined;
 }
 
 // Captures whose file names share words with the feature's name (or its

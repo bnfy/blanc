@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 const guides = ['island', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'command-palette', 'mouse-gestures',
-  'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security'];
+  'reopen-closed-tabs', 'tab-groups', 'spaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync', 'security'];
 const keptIds = ['features-title', 'island', '1password', 'start-page', 'glance', 'ad-blocking', 'private-tabs', 'commands',
   'mouse-gestures', 'reopen-closed-tabs', 'tab-groups', 'workspaces', 'vertical-tabs', 'quiet-tabs', 'profiles', 'sync',
   'security', 'small-details-title', 'feature-patron-title', 'feature-close-title'];
@@ -34,6 +34,9 @@ test('Blanc 2 preview switches by keyboard and keeps all eight pins usable on de
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('h1').textContent(), 'Blanc 2 features');
       assert.equal(await page.locator('.legacy-demos[open]').count(), 0);
+      const bangs = page.locator('#guides a[href="/bangs"]');
+      assert.ok(await bangs.isVisible(), 'Bangs is reachable outside the legacy demos');
+      assert.match(await bangs.innerText(), /Search sites with Bangs/);
       assert.equal(await page.locator('.tour-actions a').first().getAttribute('href'), '/download#beta');
       assert.equal(await page.locator('.tour-island label:visible').count(), 8);
       const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);

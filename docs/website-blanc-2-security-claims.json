@@ -1,0 +1,437 @@
+{
+  "reviewed": "2026-12-24",
+  "releases": {
+    "mac": {
+      "publicRelease": "chromium-beta-2.0.0-beta.32",
+      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+    },
+    "windows": {
+      "publicRelease": "chromium-beta-windows-161.0.8219.977",
+      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+    },
+    "linux": {
+      "publicRelease": "chromium-beta-linux-161.0.8219.982",
+      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+    }
+  },
+  "nextReview": {
+    "branch": "chromium/next",
+    "sourceSha": "9f31b091f5fffaa4ad3b242677f5360d0dfd8e6c",
+    "qualification": "Checked the committed page state, site information controls, prompt choices, extensions and trust receipt against the current fork and the three public desktop tags."
+  },
+  "evidenceGroups": {
+    "connection": {
+      "evidence": [
+        "chromium/blanc/island/site-security.js",
+        "chromium/blanc/island/host.js",
+        "chromium/blanc/island/overlay.js",
+        "chromium/blanc/island/overlay.html",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "copy/messages/en.json"
+      ],
+      "qualification": "These are illustrative states for one reserved example host, using English site information strings. The HTTPS and warning examples have the same URL. Only site information incorporates the certificate status in this comparison. Advice is guide text, not a live check or a browser verdict on the site owner."
+    },
+    "permission": {
+      "evidence": [
+        "chromium/blanc/browser/ui/permission_prompt.inc",
+        "chromium/blanc/island/permission.js",
+        "chromium/blanc/island/permission.html"
+      ],
+      "qualification": "The prompt identifies the requesting host. It supports camera, microphone, geolocation and notifications. A stored decision or an operating system policy can affect whether a prompt appears."
+    },
+    "extensions": {
+      "evidence": [
+        "chromium/blanc/island/extensions.js"
+      ],
+      "qualification": "Installed extension details expose site access when Chromium permits changes. Access depends on granted permissions.",
+      "references": [
+        "site/src/data/support-questions.json"
+      ]
+    },
+    "blocker": {
+      "evidence": [
+        "chromium/blanc/island/shield-model.js",
+        "chromium/blanc/services/blocker/shield_count.inc"
+      ],
+      "references": [
+        "site/src/pages/features/ad-blocking.astro"
+      ],
+      "qualification": "The shield counts requests on the current page. It does not give the site a safety rating."
+    },
+    "session": {
+      "evidence": [
+        "chromium/blanc/private/private_tabs.h"
+      ],
+      "qualification": "Private tabs share an in-memory context in a profile until quit. The history and restore exclusions do not hide network activity or delete saved files."
+    },
+    "receipt": {
+      "evidence": [
+        "chromium/blanc/browser/ui/chromium_settings_handler.inc",
+        "chromium/blanc/browser/ui/trust_receipt.inc",
+        "chromium/patches/0090-blanc-trust-receipt.patch",
+        "chromium/tests/native-trust-receipt.mjs"
+      ],
+      "qualification": "Local About receipt, platform-specific publisher checks, release information and privacy choices. The bounded crash ledger and exported report are distinct from local Chromium crash dumps. The Clear action removes dumps outside of the test harness."
+    },
+    "releases": {
+      "evidence": [
+        "chromium/lanes/desktop.json",
+        "chromium/blanc/browser/mac/beta_updater.mm",
+        "chromium/patches/0101-blanc-windows-updater-integration.patch",
+        "chromium/patches/0115-blanc-linux-installer.patch"
+      ],
+      "qualification": "Each release record above identifies an exact build. Filenames, checksums and links come from Download data. Updates are platform specific. A checksum comparison alone is not a publisher check.",
+      "references": [
+        "site/src/components/TrustReleases.astro"
+      ]
+    },
+    "audit": {
+      "evidence": [
+        "docs/security-assessment.md",
+        "SECURITY.md"
+      ],
+      "qualification": "The earlier maintainer review covers the earlier browser, not an independent audit of the Chromium fork. Link to current disclosures and retain private reporting instructions.",
+      "references": [
+        "site/src/pages/trust.astro",
+        "SECURITY.md",
+        "docs/security-assessment.md"
+      ]
+    }
+  },
+  "retiredFrom": "site/src/pages/features/security.astro",
+  "retiredWording": [
+    "your existing password manager",
+    "Fill a login when you ask.",
+    "Optional 1Password fill on macOS.",
+    "Use matching Login items from your installed 1Password desktop app and account. Blanc’s narrow SDK integration is off by default, and credential lookup and fill require your explicit action. It is not automatic fill, an extension runtime, or a Blanc password store.",
+    "A local hint, before any lookup.",
+    "A small hint can appear when the visible page has a current-password field. It uses bounded structure-only metadata, never field values or page text, and makes no request to 1Password. Settings can explicitly verify your saved 1Password account identifier.",
+    "calls and permissions",
+    "See when your microphone or camera is in use.",
+    "Access you can see and stop.",
+    "The Island shows microphone and camera use across the window’s tabs and popups. Open the indicator’s popover to see the active surfaces and stop their access. Closing a capturing tab ends its access immediately.",
+    "A choice for choppy call playback.",
+    "Call audio buffering offers Automatic, Stable, and Resilient receive-buffer modes for WebRTC calls. Stable targets about 400 ms; Resilient targets about one second. Extra buffering trades conversational responsiveness for more tolerance of choppy playback. It cannot guarantee a fix for network, source, Bluetooth, driver, or hardware faults.",
+    "when something goes wrong",
+    "A clearer explanation and a choice about recovery.",
+    "Certificate failures get their own explanation.",
+    "Blanc shows a dedicated certificate-failure surface with site-trust details, so a connection problem does not disappear into a generic navigation error.",
+    "Restore tabs or start fresh.",
+    "After an unclean shutdown, Blanc offers explicit recovery choices. Recovery runs locally and does not upload browsing data.",
+    "Diagnostics you choose to share.",
+    "Settings → Export diagnostics creates a local file for troubleshooting. Review it before sharing it with support; exporting does not send it anywhere.",
+    "1Password login fill on macOS.",
+    "Private by architecture.",
+    "Blanc’s privacy is structural: what the browser blocks, what it refuses to run, and how it handles the data you care about.",
+    "The shield shows blocking inside the browser. This illustration uses a sample count of two blocked requests.",
+    "what runs, and what does not",
+    "The browser itself is the security layer.",
+    "Blocking lives in the network layer.",
+    "Ad and tracker blocking runs inside the browser, not as an extension. Reviewed EasyList and EasyPrivacy snapshots are hash-pinned into each Blanc release; the browser does not fetch changing filter scriptlets at startup. The shield shows what was blocked on each page. How blocking works.",
+    "Every page runs sandboxed.",
+    "Web pages run inside Chromium’s sandbox, isolated from the browser and from your files. Blanc’s own pages — settings, history, favorites — live on a privileged internal scheme that ordinary web content cannot link into, and the browser re-checks who is calling on every internal request.",
+    "No extension runtime — on purpose.",
+    "Extensions are privileged third-party code running inside your browser. Blanc removed the runtime entirely, which removes that class of risk outright — and a common reason to install one, ad blocking, is already built in at a deeper layer. If you need a specific extension, we are honest about it: Blanc is not your browser today.",
+    "How Blanc handles sensitive data.",
+    "Sync the server cannot read.",
+    "Sync is off by default. Favorites, eligible settings, and optional open-tab snapshots are encrypted on your device. The current v1 server stores ciphertext under an opaque account locator and cannot read or merge it. The passphrase is never stored or sent, and the retained key is wrapped by the operating system credential service.",
+    "Passkeys live in the Secure Enclave.",
+    "On a Mac with Touch ID, Blanc creates device-bound passkeys inside Apple’s Secure Enclave. The private key never leaves the chip, and Blanc is signed with an Apple-issued Developer ID and provisioned to hold its own keychain access group. macOS only for now.",
+    "Permissions ask first.",
+    "Camera, microphone, location, notifications — each request raises a Blanc prompt, and each decision is remembered for that site. Decisions made in a private tab are never written to disk.",
+    "Usage measurement waits for your choice.",
+    "A fresh profile presents usage measurement on, but sends nothing until you save the choice and lets you turn it off before continuing. If left enabled, packaged builds count launches and a fixed allowlist of local feature actions using the narrow pseudonymous payload listed in the privacy policy—never URLs, searches, page content, game state, or private-tab feature activity. The choice stays device-local and can be switched off at any time.",
+    "Respecting the VPN you already chose.",
+    "WebRTC stays in its lane.",
+    "WebRTC can reveal network addresses that sidestep a proxy. Blanc limits it to your default connection by default, and an optional “disable direct UDP” mode blocks a specific direct-UDP path around an application proxy. It is not a promise of anonymity — it reduces one well-known proxy-bypass risk.",
+    "DNS you can encrypt — or hand to your VPN.",
+    "Blanc can send DNS lookups over an encrypted connection (DoH) to Cloudflare, Quad9, Mullvad, or a provider you name — or stay out of the way and leave DNS to your system or VPN. Encryption hides your lookups from the network in transit; it does not hide the sites themselves, and it makes the resolver a party you choose to trust. Automatic mode upgrades opportunistically and is not a guarantee.",
+    "A public security baseline.",
+    "Blanc’s current OpenSSF self-assessment records all 24 Level 1 controls and all 19 Level 2 controls as met. The public record covers how the project handles source, changes, dependencies, vulnerability reports, build provenance, and releases.",
+    "Check that a download is really ours.",
+    "Every release ships its evidence.",
+    "Blanc releases on GitHub include a SHA256SUMS manifest covering every artifact, a Sigstore bundle authenticating that manifest, a software bill of materials, and platform signatures — an Apple Developer ID on macOS, an Authenticode signature on Windows. Step-by-step verification instructions live in the repository.",
+    "The signing identity, on the record.",
+    "Release manifests are signed keylessly via Sigstore. A genuine Blanc release verifies against exactly this identity and issuer — published here, independently of any release, so a tampered download cannot vouch for itself:",
+    "anthony@bnfy.me via https://github.com/login/oauth",
+    "public v1.26.0 · October 2, 2026",
+    "Verify the package for your platform.",
+    "Developer ID signature, notarization, Gatekeeper assessment and the app’s stapled ticket.",
+    "Official DMG · Mac verification steps · v1.26.0 verification record",
+    "Valid, timestamped Authenticode signature with the exact expected publisher; installer digest bound to windows-signature.json.",
+    "Official installer and signature report · Windows verification steps · v1.26.0 native checks",
+    "AppImage checksum authenticated by the Sigstore-signed SHA256SUMS manifest. Linux has no equivalent OS-level publisher signature here.",
+    "Official AppImage, manifest and Sigstore bundle · Manifest verification steps · v1.26.0 public-download checks",
+    "These checks authenticate the publisher and downloaded bytes. They do not establish that the application is free of security flaws or provide an independent review of its architecture. The release record distinguishes hosted checks, physical-machine confirmations and owner waivers.",
+    "An external audit is still pending.",
+    "No independent external security audit has been completed. Internal and AI-assisted security reviews are maintainer evidence. The next step is preparing a scope and funding proposal, without promising an audit date.",
+    "Known work belongs in the scope",
+    "Sync v1 encrypts data, but possession of its account locator authorizes ciphertext retrieval, replacement and deletion. Concurrent writes and deletion can race. Merged request-size limits are not yet deployed. These unresolved findings remain part of the public maintainer assessment.",
+    "Private by architecture, not by magic.",
+    "No browser can make you anonymous on its own. Blanc reduces what runs inside the browser and what leaves your device; it does not hide your traffic from your network, your employer, or your internet provider. If you use a VPN you trust, Blanc runs quietly underneath it.",
+    "A quieter browser, with the quiet parts documented.",
+    "Blanc Blocker runs inside the browser, not as an extension. Reviewed EasyList and EasyPrivacy snapshots are hash-pinned into each Blanc release; the browser does not fetch changing filter scriptlets at startup. The shield shows what was blocked on each page. How blocking works.",
+    "No general extension installation.",
+    "Blanc does not support installing arbitrary browser extensions. The bundled uBlock Origin provider is an optional blocking integration for regular tabs on supported builds, not general Chrome Web Store support. Private tabs use Blanc Blocker.",
+    "Optional 1Password fill on macOS, Windows and Linux.",
+    "1Password login fill.",
+    "Blanc Blocker runs inside the browser, not as an extension. Reviewed EasyList and EasyPrivacy snapshots are hash-pinned into each Blanc release; the browser does not fetch changing filter scriptlets at startup. The shield shows how much was blocked on each page. How blocking works.",
+    "Sync v1 encrypts data, but possession of its account locator authorizes ciphertext retrieval, replacement and deletion. Concurrent writes and deletion can race. These unresolved findings remain part of the public maintainer assessment.",
+    "See what Blanc blocks, what it refuses to run, and how it handles your data.",
+    "Sync is off by default. Favorites, eligible settings, optional open-tab snapshots and, since Blanc 1.45, Spaces you choose to share are encrypted on your device. The current v1 server stores ciphertext under an opaque account locator and cannot read or merge it. The passphrase is never stored or sent, and the retained key is wrapped by the operating system credential service."
+  ],
+  "metadata": {
+    "title": "Browser security | Check a site’s connection in Blanc 2",
+    "description": "See how Blanc 2 shows HTTPS, HTTP and certificate warnings in the Island. Review site permissions, check a download and report a security issue privately."
+  },
+  "claims": [
+    {
+      "id": "guide-1",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Security.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "connection"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-2",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Before you sign in, take a closer look at the address. The Island shows which site you’re on and how you’re connected.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "connection"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-3",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Check the connection.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "connection"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-4",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Open the Island and click the icon to the left of the address. You’ll see the site’s connection details.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "connection"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-5",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Switch between HTTPS and Warning. The address stays the same, but only one example has a valid certificate.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "connection"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-6",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Who gets access?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "permission",
+        "extensions"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-7",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "An encrypted connection protects data on its way to a site. The site still receives what you share with it.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "connection"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-8",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "When a site asks, check the address in the prompt. Choose Allow for a call you’re expecting or Block to decline. Blanc also prompts for location and notifications.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "permission"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-9",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Yes, if it has permission. Click the puzzle piece in the Island, choose Installed and select an extension to review its site access. Some permissions are fixed.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "extensions"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-10",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Review the permissions before you install a password manager or any other extension from the Chrome Web Store.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "extensions"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-11",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "It counts requests Blanc Blocker stopped on this page. One ad can trigger several requests. Use the lock beside the address to check the connection.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "blocker",
+        "connection"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-12",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Open the site information again and choose Stop allowing. Blanc removes the certificate exception for that host and reloads the page.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "connection"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-13",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Private tabs stay out of history and Sync. Sites can still recognize you when you sign in. Quit Blanc to end the private session.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "session"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-14",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Verify Blanc.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "receipt"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-15",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Open Settings → About to see your Blanc build and Chromium version.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "receipt"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-16",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Verify a download",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "releases"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-17",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Choose Mac, Windows or Linux in the release guide. Match the filename, then compare the SHA-256 checksum of your download with the one listed there.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "releases"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-18",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Has Blanc been independently audited?",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "audit"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-19",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Blanc hasn’t completed an independent external security audit. A maintainer review of Blanc 1 found issues with access to encrypted Sync data and simultaneous edits. Read the findings and limitations.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "audit"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-20",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Report a security issue",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "audit"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-21",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Send a private report to support@blanc.day with Security in the subject. Include your version and platform. Leave out passwords and personal data. Reporting instructions.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "audit"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-22",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Try it in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "releases"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "guide-23",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "Explore privacy and security or read the privacy policy.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "audit"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "description",
+      "source": "site/src/pages/features/security.astro",
+      "exactWording": "See how Blanc 2 shows HTTPS, HTTP and certificate warnings in the Island. Review site permissions, check a download and report a security issue privately.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "connection",
+        "permission",
+        "releases",
+        "audit"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}

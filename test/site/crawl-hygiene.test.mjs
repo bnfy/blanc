@@ -26,5 +26,7 @@ test('unknown routes return the branded noindex page with a real 404 status', as
     /<meta[^>]+name="robots"[^>]+content="([^"]*)"/i,
     /<meta[^>]+content="([^"]*)"[^>]+name="robots"/i,
   ]), /\bnoindex\b/i);
-  assert.match(html, /href="\/#features"/);
+  assert.match(html, /aria-label="404"/);
+  assert.match(html, /href="\/features"/);
+  assert.match(html, /src="\/blanc-2\/lost\.webp"/);
 });

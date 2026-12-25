@@ -31,7 +31,9 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * Pair with your Blanc, Blanc for iPhone's PairScanner: asks for the camera, then reads frames on
@@ -58,6 +60,93 @@ public final class PairScanner implements SyncSheet.Scanner {
     /** What a frame's text means: a code to join with, or null to keep looking. */
     public static @Nullable String match(@Nullable String text) {
         return text == null ? null : PairLink.code(text);
+    }
+
+    /**
+     * What one scan holds open, and when its reader thread may stop. The camera opens on that
+     * thread some time after it was asked for, and the scan can end on the UI thread first. The
+     * thread has to outlive that wait, or the camera's arrival is never heard and it stays open
+     * behind the sheet. Whichever thread comes second closes it. Pure so it can be tested.
+     */
+    static final class Held {
+        private final Runnable mQuit;
+        private final List<Runnable> mClosers = new ArrayList<>();
+        private boolean mEnded;
+        private boolean mAwaitingCamera;
+        private boolean mQuitDone;
+
+        /** {@code quit} stops the reader thread; it runs once, when nothing more can arrive. */
+        Held(Runnable quit) {
+            mQuit = quit;
+        }
+
+        /** Before asking for the camera. False if the scan is over: don't ask. */
+        synchronized boolean awaitCamera() {
+            if (mEnded) return false;
+            mAwaitingCamera = true;
+            return true;
+        }
+
+        /** The camera opened. False if the scan ended meanwhile; it has been closed here. */
+        boolean cameraOpened(Runnable close) {
+            boolean kept;
+            synchronized (this) {
+                mAwaitingCamera = false;
+                kept = !mEnded;
+                if (kept) mClosers.add(close);
+            }
+            if (!kept) {
+                close.run();
+                quit();
+            }
+            return kept;
+        }
+
+        /** The camera will not open, or was lost. */
+        void cameraFailed() {
+            boolean ended;
+            synchronized (this) {
+                mAwaitingCamera = false;
+                ended = mEnded;
+            }
+            if (ended) quit();
+        }
+
+        /** Keeps something to close when the scan ends. False if it has; closed here. */
+        boolean hold(Runnable close) {
+            synchronized (this) {
+                if (!mEnded) {
+                    mClosers.add(close);
+                    return true;
+                }
+            }
+            close.run();
+            return false;
+        }
+
+        /** The scan is over: closes what is held, and stops the thread unless a camera is on its way. */
+        void end() {
+            List<Runnable> closers;
+            boolean awaiting;
+            synchronized (this) {
+                if (mEnded) return;
+                mEnded = true;
+                closers = new ArrayList<>(mClosers);
+                mClosers.clear();
+                awaiting = mAwaitingCamera;
+            }
+            // Outside the lock: closing a camera can take a while, and its thread may want in.
+            for (Runnable close : closers) close.run();
+            if (!awaiting) quit();
+        }
+
+        private void quit() {
+            synchronized (this) {
+                if (mQuitDone) return;
+                mQuitDone = true;
+            }
+            mQuit.run();
+        }
     }
 
     private final Activity mActivity;
@@ -96,9 +185,10 @@ public final class PairScanner implements SyncSheet.Scanner {
         private final Dialog mDialog;
         private final TextureView mPreview;
         private final HandlerThread mThread = new HandlerThread("BlancPairScanner");
+        // The camera and the reader are written on the reader's thread and closed from the UI
+        // thread, so they live in here and not in fields of their own.
+        private final Held mHeld = new Held(mThread::quitSafely);
         private @Nullable Handler mHandler;
-        private @Nullable CameraDevice mCamera;
-        private @Nullable ImageReader mReader;
         private boolean mFinished;
 
         Session(Activity activity, Callback<@Nullable String> done) {
@@ -156,31 +246,40 @@ public final class PairScanner implements SyncSheet.Scanner {
                     finish(null);
                     return;
                 }
+                // The preview can become ready after the scan was dismissed.
+                if (!mHeld.awaitCamera()) return;
                 manager.openCamera(back, new CameraDevice.StateCallback() {
                     @Override
                     public void onOpened(CameraDevice camera) {
-                        mCamera = camera;
-                        capture(camera);
+                        if (mHeld.cameraOpened(camera::close)) capture(camera);
                     }
 
                     @Override
                     public void onDisconnected(CameraDevice camera) {
-                        finish(null);
+                        lost(camera);
                     }
 
                     @Override
                     public void onError(CameraDevice camera, int error) {
-                        finish(null);
+                        lost(camera);
                     }
                 }, mHandler);
             } catch (CameraAccessException | SecurityException e) {
+                mHeld.cameraFailed();
                 finish(null);
             }
         }
 
+        // Android wants a camera that was lost or failed closed too; closing twice does no harm.
+        private void lost(CameraDevice camera) {
+            camera.close();
+            mHeld.cameraFailed();
+            finish(null);
+        }
+
         private void capture(CameraDevice camera) {
             ImageReader reader = ImageReader.newInstance(WIDTH, HEIGHT, ImageFormat.YUV_420_888, 2);
-            mReader = reader;
+            if (!mHeld.hold(reader::close)) return;
             reader.setOnImageAvailableListener(this::frame, mHandler);
             SurfaceTexture texture = mPreview.getSurfaceTexture();
             if (texture == null) {
@@ -232,9 +331,7 @@ public final class PairScanner implements SyncSheet.Scanner {
             mActivity.runOnUiThread(() -> {
                 if (mFinished) return;
                 mFinished = true;
-                if (mCamera != null) mCamera.close();
-                if (mReader != null) mReader.close();
-                mThread.quitSafely();
+                mHeld.end();
                 mDialog.dismiss();
                 mDone.onResult(code);
             });

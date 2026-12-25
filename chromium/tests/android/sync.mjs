@@ -184,7 +184,7 @@ async function main(argv) {
       const {code} = await device.sync.beginPairing();
       await value('sync.joinWithCode', [code]);
       await until(async () => folderOf(await value('test.favorites'), ACME) === `Work${S}Clients`, 'Work › Clients on the phone', 120);
-      device.module('bookmarks').renameFolder(`Work${S}Clients`, `Work${S}Accounts`);
+      device.module('bookmarks').renameFolder(`Work${S}Clients`, 'Accounts');
       await device.pass();
       sleep(61);
       await value('sync.resetRequestWindowForTest');

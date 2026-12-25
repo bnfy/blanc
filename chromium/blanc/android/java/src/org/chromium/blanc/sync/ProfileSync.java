@@ -62,7 +62,13 @@ final class ProfileSync {
     private static final String TAG = "BlancSync";
     // Chromium writes its bookmarks a few seconds after a change. Until it surely has, an address
     // this added isn't recorded as held by both, so dying in the gap can't read as a removal.
+    // Meanwhile mFresh remembers that the address came from the runner, so one removed elsewhere in
+    // those seconds is removed here and not published again as if it had been saved on this phone.
+    // That is kept in memory only: after a restart such a favorite is published, never removed.
     static final long SETTLE_MILLIS = 10_000;
+    /** How often, and how many times, a phone that just turned Sync on asks whether its first pass is done. */
+    private static final long FIRST_SYNC_MILLIS = 4_000;
+    private static final int FIRST_SYNC_TRIES = 15;
     static final String SEEN_FAVORITES = "blanc.sync.favorites.seen";
     // The folder both sides last held for each address, as a JSON object ("" for none).
     static final String AGREED_FOLDERS = "blanc.sync.favorites.folders";
@@ -80,6 +86,12 @@ final class ProfileSync {
     private final Map<String, Long> mFresh = new HashMap<>();
     private final List<Runnable> mDone = new ArrayList<>();
     private boolean mRunning;
+    /** Whether the runner has finished a pass with the account since Sync was turned on. */
+    private boolean mSynced;
+    /** The wait for that first pass: a retry is queued, this pass is one, and how many have run. */
+    private boolean mWaiting;
+    private boolean mWaitPass;
+    private int mWaits;
     private boolean mAgain;
 
     ProfileSync(Host host) {
@@ -106,10 +118,15 @@ final class ProfileSync {
                 // The runner didn't answer. That says nothing about Sync being off.
                 finish();
             } else if (!status.optBoolean("enabled")) {
-                mHost.prefs().edit().remove(SEEN_FAVORITES).remove(AGREED_FOLDERS).remove(AGREED_TITLES).remove(LAST_PASS).remove(SEEN_THEME).remove(SEEN_BLOCKING).remove(SEEN_SEARCH_ENGINE).apply();
+                // What the phone and the runner last agreed about settings stays: the runner keeps its
+                // settings while Sync is off, so a setting changed here meanwhile is the newer one.
+                mHost.prefs().edit().remove(SEEN_FAVORITES).remove(AGREED_FOLDERS).remove(AGREED_TITLES).remove(LAST_PASS).apply();
+                // With Sync off the phone's favorites are the phone's, wherever they came from.
+                mFresh.clear();
                 schedule(false);
                 finish();
             } else {
+                mSynced = status.optDouble("lastSyncedAt", 0) > 0;
                 schedule(true);
                 favorites();
             }
@@ -176,19 +193,23 @@ final class ProfileSync {
     }
 
     private void plan(JSONArray model, JSONArray runner) throws JSONException {
-        JSONArray addresses = new JSONArray();
-        for (int i = 0; i < runner.length(); i++) addresses.put(runner.getJSONObject(i).optString("url"));
-        JSONArray canonical = new JSONArray(mHost.canonicalUrls(addresses.toString()));
+        JSONArray typed = new JSONArray();
+        for (int i = 0; i < runner.length(); i++) typed.put(runner.getJSONObject(i).optString("url"));
+        JSONArray canonical = new JSONArray(mHost.canonicalUrls(typed.toString()));
         // Chromium can't hold every address the runner can. Those stay in the runner, out of the plan.
         List<Entry> theirs = new ArrayList<>();
-        Map<String, String> ids = new HashMap<>();
+        Map<String, String> addresses = new HashMap<>(); // as the runner writes them
         Map<String, JSONObject> items = new HashMap<>();
         for (int i = 0; i < runner.length(); i++) {
             JSONObject item = runner.getJSONObject(i);
             String url = canonical.optString(i);
-            if (url.isEmpty()) continue;
+            // The runner keeps addresses as typed, so it can hold two that Chromium writes the same
+            // way ("https://example.com" and "https://example.com/"). The first stands for the
+            // address everywhere here: the plan compares with it, and a move, a rename or a removal
+            // goes to it, never to a copy the next pass wouldn't look at.
+            if (url.isEmpty() || items.containsKey(url)) continue;
             theirs.add(new Entry(url, item.optString("title", url), folder(item)));
-            ids.put(url, item.optString("id"));
+            addresses.put(url, item.optString("url"));
             items.put(url, item);
         }
         List<Entry> mine = new ArrayList<>();
@@ -200,7 +221,7 @@ final class ProfileSync {
         }
         SyncedFavorites.Plan plan = SyncedFavorites.plan(mine, theirs,
                 mHost.prefs().getStringSet(SEEN_FAVORITES, new HashSet<>()), agreed(AGREED_FOLDERS),
-                agreed(AGREED_TITLES), mHost.prefs().getLong(LAST_PASS, 0));
+                agreed(AGREED_TITLES), mHost.prefs().getLong(LAST_PASS, 0), mFresh.keySet());
         long now = mHost.now();
         mFresh.values().removeIf(at -> now - at >= SETTLE_MILLIS);
         for (Entry entry : plan.addToModel) mFresh.put(entry.url, now);
@@ -212,11 +233,13 @@ final class ProfileSync {
         }
         List<String[]> calls = new ArrayList<>();
         for (Entry entry : plan.addToRunner) {
-            calls.add(new String[] {"bookmarks.saveFavorite", new JSONArray().put(entry.url).put(entry.title)
-                    .put(JSONObject.NULL).put(entry.folder == null ? JSONObject.NULL : entry.folder).toString()});
+            // The phone's own calls: shipping's saveFavorite reads its folder as text a person typed,
+            // and its removals and moves take every favorite with one id.
+            calls.add(new String[] {"phone.saveFavorite", new JSONArray().put(entry.url).put(entry.title)
+                    .put(entry.folder == null ? JSONObject.NULL : entry.folder).toString()});
         }
         for (Entry entry : plan.removeFromRunner) {
-            calls.add(new String[] {"bookmarks.removeBookmark", new JSONArray().put(ids.get(entry.url)).toString()});
+            calls.add(new String[] {"phone.removeFavorite", new JSONArray().put(addresses.get(entry.url)).toString()});
         }
         // A favorite both moved and renamed here goes in the merge below with its folder and name, as
         // one change: a move first would advance the runner's clock past the rename.
@@ -224,7 +247,7 @@ final class ProfileSync {
         for (Entry entry : plan.renameInRunner) renaming.add(entry.url);
         for (Entry entry : plan.moveInRunner) {
             if (renaming.contains(entry.url)) continue;
-            calls.add(new String[] {"bookmarks.setBookmarkFolder", new JSONArray().put(ids.get(entry.url))
+            calls.add(new String[] {"phone.moveFavorite", new JSONArray().put(addresses.get(entry.url))
                     .put(entry.folder == null ? JSONObject.NULL : entry.folder).toString()});
         }
         // The runner has no call that renames a favorite: its merge takes the name with a newer clock,
@@ -311,12 +334,47 @@ final class ProfileSync {
     }
 
     private void settings() {
-        mHost.call("settings.getSettings", "[]", reply -> {
+        // Before the first pull the runner can't hold what the account's devices chose, and a phone
+        // setting published now would carry a newer clock than theirs and replace them.
+        if (!mSynced) {
+            // Nothing else is sure to start a pass once that pull has landed, so ask again for about
+            // a minute. A pass anything else starts (the app coming to the front) begins the wait anew.
+            if (!mWaitPass) mWaits = 0;
+            mWaitPass = false;
+            if (!mWaiting && mWaits < FIRST_SYNC_TRIES) {
+                mWaiting = true;
+                mWaits++;
+                mHost.later(() -> {
+                    mWaiting = false;
+                    mWaitPass = true;
+                    reconcile();
+                }, FIRST_SYNC_MILLIS);
+            }
+            finish();
+            return;
+        }
+        mWaitPass = false;
+        // The export carries a clock for each setting some device set. The runner's own defaults have
+        // none, and settings.getSettings can't tell the two apart.
+        mHost.call("settings.exportForSync", "[]", reply -> {
             JSONObject outer = parse(reply);
-            JSONObject runner = outer != null && outer.optBoolean("ok") ? outer.optJSONObject("value") : null;
+            JSONObject export = outer != null && outer.optBoolean("ok") ? outer.optJSONObject("value") : null;
+            if (export == null) {
+                finish();
+                return;
+            }
+            JSONObject runner = export.optJSONObject("values");
             if (runner == null) {
                 finish();
                 return;
+            }
+            JSONObject clocks = export.optJSONObject("meta");
+            Set<String> chosen = new HashSet<>();
+            if (clocks != null) {
+                for (Iterator<String> keys = clocks.keys(); keys.hasNext();) {
+                    String key = keys.next();
+                    if (clocks.optDouble(key, 0) > 0) chosen.add(key);
+                }
             }
             Map<String, String> theirs = new HashMap<>();
             theirs.put("theme", runner.optString("theme"));
@@ -329,7 +387,14 @@ final class ProfileSync {
             String blocking = mHost.prefs().getString(SEEN_BLOCKING, null);
             if (theme != null) seen.put("theme", theme);
             if (blocking != null) seen.put("adblockEnabled", blocking);
-            SyncedSettings.Plan plan = SyncedSettings.plan(local(), theirs, seen);
+            Map<String, String> mine = local();
+            SyncedSettings.Plan plan = SyncedSettings.plan(mine, theirs, seen, chosen);
+            // What both sides hold once this pass lands: the runner's value where the phone took it,
+            // the phone's as it was planned with everywhere else. Not a later read of the phone: a
+            // setting changed while the runner saves hasn't gone out, and written down as agreed it
+            // would read next time as the runner's older value being the new one.
+            Map<String, String> agreed = new HashMap<>(mine);
+            agreed.putAll(plan.apply);
             String nextTheme = plan.apply.get("theme");
             if (nextTheme != null) {
                 new SettingsStore(mHost.prefs()).setTheme(nextTheme);
@@ -348,10 +413,9 @@ final class ProfileSync {
             calls.add(new String[] {"runner.flush", "[]"});
             run(calls, 0, confirmed -> {
                 if (confirmed) {
-                    Map<String, String> now = local();
-                    mHost.prefs().edit().putString(SEEN_THEME, now.get("theme"))
-                            .putString(SEEN_BLOCKING, now.get("adblockEnabled"))
-                            .putString(SEEN_SEARCH_ENGINE, now.get("searchEngine")).apply();
+                    mHost.prefs().edit().putString(SEEN_THEME, agreed.get("theme"))
+                            .putString(SEEN_BLOCKING, agreed.get("adblockEnabled"))
+                            .putString(SEEN_SEARCH_ENGINE, agreed.get("searchEngine")).apply();
                 }
                 finish();
             });

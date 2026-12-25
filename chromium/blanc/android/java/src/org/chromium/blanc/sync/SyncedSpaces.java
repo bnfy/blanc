@@ -205,12 +205,13 @@ public final class SyncedSpaces {
         boolean preparing = sSwitch != null;
         String restoring = sRestoring;
         try {
-            JSONObject args = pushArguments(spaces.library(), spaces.shown(), sRevision, restoring, sRecoveryFormat);
+            int heard = sRevision;
+            JSONObject args = pushArguments(spaces.library(), spaces.shown(), heard, restoring, sRecoveryFormat);
             Map<String, String> sent = SpaceRows.fingerprints(spaces.library());
             sPushing = true;
             sAgain = false;
             sBridge.call(preparing ? "spaces.prepare" : "spaces.push", new JSONArray().put(args).toString(),
-                    reply -> onPushed(spaces, reply, sent, restoring, preparing));
+                    reply -> onPushed(spaces, reply, sent, heard, restoring, preparing));
         } catch (JSONException e) {
             settled();
         }
@@ -247,7 +248,7 @@ public final class SyncedSpaces {
     }
 
     private static void onPushed(SpacesController spaces, String reply, Map<String, String> sent,
-            @Nullable String restoring, boolean preparing) {
+            int heard, @Nullable String restoring, boolean preparing) {
         sPushing = false;
         JSONObject value = null;
         try {
@@ -267,6 +268,14 @@ public final class SyncedSpaces {
             return;
         }
         if (value != null) {
+            // Android ends the runner in normal use, and a new one counts its changes from nothing
+            // without a word to this phone. The same runner never counts fewer changes than the
+            // phone had heard when it pushed, so a lower count is a new runner, and the phone's
+            // count starts over with it. Kept, it would be ahead of the runner's, which would take
+            // every push unchecked, over changes of its own, until its count caught up. From
+            // nothing, the next push is turned back if that runner has changed anything, and what
+            // it changed comes in first.
+            if (value.optInt("revision", heard) < heard) sRevision = 0;
             sSent = sent;
             if (Objects.equals(restoring, sRestoring)) sRestoring = null;
             JSONObject bindings = value.optJSONObject("bindings");

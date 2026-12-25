@@ -7,10 +7,11 @@ const sharp = require('sharp');
 const { execFileSync } = require('node:child_process');
 const { runInNewContext } = require('node:vm');
 const root = path.resolve(__dirname, '../..');
-// Pre-2.0 evidence records name the family page at its original path.
+// Pre-2.0 evidence records name the family and Spaces pages at their original paths.
 // Resolve those references against the same page at its new address.
 const familySource = 'site/src/pages/blanc-1.astro';
-const read = file => fs.readFileSync(path.join(root, file === 'site/src/pages/index.astro' ? familySource : file), 'utf8');
+const movedPages = new Map([['site/src/pages/index.astro', familySource]]);
+const read = file => fs.readFileSync(path.join(root, movedPages.get(file) ?? file), 'utf8');
 const ledger = JSON.parse(read('docs/website-revamp-claims-v1.27.json'));
 const captureLedger = JSON.parse(read('docs/website-trust-claims-v1.25.json'));
 const previousLedger = JSON.parse(read('docs/website-v1.21-claims.json'));
@@ -24,6 +25,21 @@ const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arc2Ledger = JSON.parse(read('docs/website-blanc-2-arc-claims.json'));
 const media2Ledger = JSON.parse(read('docs/website-blanc-2-media-claims.json'));
+const blocking2Ledger = JSON.parse(read('docs/website-blanc-2-ad-blocking-claims.json'));
+const private2Ledger = JSON.parse(read('docs/website-blanc-2-private-tabs-claims.json'));
+const ublockLedger = JSON.parse(read('docs/website-blanc-2-ublock-claims.json'));
+const bangs2Ledger = JSON.parse(read('docs/website-blanc-2-bangs-claims.json'));
+const security2Ledger = JSON.parse(read('docs/website-blanc-2-security-claims.json'));
+const sync2Ledger = JSON.parse(read('docs/website-blanc-2-sync-claims.json'));
+const profiles2Ledger = JSON.parse(read('docs/website-blanc-2-profiles-claims.json'));
+const spaces2Ledger = JSON.parse(read('docs/website-blanc-2-workspaces-claims.json'));
+movedPages.set(spaces2Ledger.retiredFrom, spaces2Ledger.pageSource);
+const start2Ledger = JSON.parse(read('docs/website-blanc-2-start-page-claims.json'));
+// Preserve checks on the last published Blanc 1 gallery and wording.
+const originalStartGuide = execFileSync('git', ['show', 'f58699f002bdd64305e4dd324e50a26fe4629d79:site/src/pages/features/start-page.astro'], { cwd: root, encoding: 'utf8' });
+const quiet2Ledger = JSON.parse(read('docs/website-blanc-2-quiet-tabs-claims.json'));
+const vertical2Ledger = JSON.parse(read('docs/website-blanc-2-vertical-tabs-claims.json'));
+const groups2Ledger = JSON.parse(read('docs/website-blanc-2-tab-groups-claims.json'));
 const reopen2Ledger = JSON.parse(read('docs/website-blanc-2-reopen-closed-tabs-claims.json'));
 const glance2Ledger = JSON.parse(read('docs/website-blanc-2-glance-claims.json'));
 const gestures2Ledger = JSON.parse(read('docs/website-blanc-2-mouse-gestures-claims.json'));
@@ -62,7 +78,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
 const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
-for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger]) {
+for (const record of [arc2Ledger, trust2Ledger, about2Ledger, media2Ledger, patron2Ledger, island2Ledger, shortcuts2Ledger, gestures2Ledger, glance2Ledger, reopen2Ledger, groups2Ledger, vertical2Ledger, quiet2Ledger, start2Ledger, spaces2Ledger, profiles2Ledger, sync2Ledger, blocking2Ledger, private2Ledger, security2Ledger, bangs2Ledger, ublockLedger]) {
   for (const text of record.retiredWording) retiredInFile.add(record.retiredFrom + '\n' + text);
 }
 // Retire only the old desktop wording replaced on the policy page.
@@ -147,7 +163,9 @@ test('the Privacy & Security page resolves to verified public v1.52.0 evidence',
   assert.ok(read('site/src/components/ReleaseEvidence.astro').includes(record.completedReleaseEvidenceRevision));
   for (const claim of record.claims) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
-    assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
+    // The Security guide replaced two Blanc 1 paragraphs. Keep verifying their release evidence below.
+    const retired = claim.source === security2Ledger.retiredFrom && security2Ledger.retiredWording.includes(claim.exactWording);
+    assert.equal(normalize(read(claim.source)).includes(claim.exactWording), !retired, `${claim.id}: exact wording drifted`);
     assert.ok(claim.evidenceGroups.length, `${claim.id}: no release evidence`);
     for (const key of claim.evidenceGroups) {
       const group = record.evidenceGroups[key];
@@ -182,7 +200,7 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
   const sources = new Set([...(ledger.externalSources || []), ...compareLedger.externalSources].map(source => source.url));
   for (const file of ['site/src/pages/arc-alternative.astro', 'site/src/pages/ublock-origin-after-chrome.astro']) {
     const page = read(file);
-    const claims = live([...ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...arcSwitchingLedger.claims, ...v140Ledger.claims, ...arcWelcomeLedger.claims, ...compareLedger.claims, ...arc2Ledger.claims]).filter(claim => claim.source === file);
+    const claims = live([...ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...arcSwitchingLedger.claims, ...v140Ledger.claims, ...arcWelcomeLedger.claims, ...compareLedger.claims, ...arc2Ledger.claims, ...ublockLedger.claims]).filter(claim => claim.source === file);
     const wording = new Set(claims.map(claim => claim.exactWording));
     for (const match of page.matchAll(/<(h[123]|p|figcaption|th|td)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
       assert.ok(wording.has(normalize(match[2])), `${file}: unrecorded wording: ${normalize(match[2])}`);
@@ -201,6 +219,17 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
 for (const [name, record, pageSource] of [
   ['Arc import instructions and illustration', arc2Ledger, 'site/src/pages/arc-alternative.astro'],
   ['Media kit descriptions', media2Ledger, 'site/src/pages/media.astro'],
+  ['Bangs directory', bangs2Ledger, 'site/src/pages/bangs.astro'],
+  ['Security guide', security2Ledger, 'site/src/pages/features/security.astro'],
+  ['Private tabs guide', private2Ledger, 'site/src/pages/features/private-tabs.astro'],
+  ['Ad blocking guide', blocking2Ledger, 'site/src/pages/features/ad-blocking.astro'],
+  ['Sync guide', sync2Ledger, 'site/src/pages/features/sync.astro'],
+  ['Profiles guide', profiles2Ledger, 'site/src/pages/features/profiles.astro'],
+  ['Spaces guide', spaces2Ledger, 'site/src/pages/features/spaces.astro'],
+  ['Start Page guide', start2Ledger, 'site/src/pages/features/start-page.astro'],
+  ['Quiet Tabs guide', quiet2Ledger, 'site/src/pages/features/quiet-tabs.astro'],
+  ['Vertical tabs guide', vertical2Ledger, 'site/src/pages/features/vertical-tabs.astro'],
+  ['Tab groups guide', groups2Ledger, 'site/src/pages/features/tab-groups.astro'],
   ['Reopen closed tabs guide', reopen2Ledger, 'site/src/pages/features/reopen-closed-tabs.astro'],
   ['Glance guide', glance2Ledger, 'site/src/pages/features/glance.astro'],
   ['Mouse gestures guide', gestures2Ledger, 'site/src/pages/features/mouse-gestures.astro'],
@@ -210,8 +239,8 @@ for (const [name, record, pageSource] of [
   ['About disclosures', about2Ledger, 'site/src/pages/about.astro'],
   ['Privacy & Security disclosures', trust2Ledger, 'site/src/pages/trust.astro'],
 ]) test(`Blanc 2 ${name} map to the three public desktop betas`, () => {
-  assert.equal(record.retiredFrom, pageSource);
-  const page = normalize(read(record.retiredFrom));
+  assert.equal(record.pageSource ?? record.retiredFrom, pageSource);
+  const page = normalize(read(pageSource));
   for (const text of record.retiredWording) assert.ok(!page.includes(text), text);
   assert.deepEqual(Object.keys(record.releases).sort(), ['linux', 'mac', 'windows']);
   for (const release of Object.values(record.releases)) {
@@ -231,6 +260,283 @@ for (const [name, record, pageSource] of [
     assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => record.evidenceGroups[key]), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+  }
+});
+
+test('Security uses the desktop site information states, permissions and exception removal', () => {
+  const guide = read(security2Ledger.retiredFrom);
+  const messages = JSON.parse(read('copy/messages/en.json'));
+  const used = [...guide.matchAll(/messages\['([^']+)'\]\.message/g)].map(m => m[1]);
+  assert.deepEqual(used, ['siteSecurity.secure.title', 'siteSecurity.secure.summary',
+    'siteSecurity.insecure.title', 'siteSecurity.insecure.summary', 'siteSecurity.certError.title', 'certError.dateInvalid']);
+  for (const { publicRelease } of Object.values(security2Ledger.releases)) {
+    const source = file => execFileSync('git', ['show', publicRelease + ':' + file],
+      {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+    const strings = JSON.parse(source('copy/messages/en.json'));
+    for (const key of used) assert.equal(messages[key].message, strings[key].message, publicRelease + ' ' + key);
+    const host = source('chromium/blanc/island/host.js');
+    assert.ok(host.includes('tab.siteInfo = BlancSiteSecurity.buildSiteInfo(tab.committedUrl'));
+    assert.ok(host.includes("certificateError: certificate?.state === 'error'"));
+    const model = source('chromium/blanc/island/site-security.js');
+    assert.ok(model.includes("ERR_CERT_DATE_INVALID: 'certError.dateInvalid'"));
+    const panel = source('chromium/blanc/island/overlay.js');
+    assert.ok(panel.includes("panelSiteInfo.addEventListener('click'"));
+    assert.ok(panel.includes('window.browserAPI.siteInfoForgetCertificateException()'));
+    assert.ok(source('chromium/blanc/browser/ui/blanc_prototype_ui.cc').includes('RevokeUserAllowExceptionsHard'));
+    const prompts = source('chromium/blanc/browser/ui/permission_prompt.inc');
+    for (const type of ['kMicStream', 'kCameraStream', 'kGeolocation', 'kNotifications']) {
+      assert.ok(prompts.includes('RequestType::' + type), publicRelease + ' ' + type);
+    }
+    assert.ok(source('chromium/blanc/island/extensions.js').includes('detail.siteAccess'));
+  }
+  assert.ok(guide.includes('Stop allowing') && guide.includes('Chrome Web Store'));
+  assert.ok(!guide.includes('No general extension installation'));
+});
+
+test('the Private Tabs guide follows desktop session, Island and search behavior', () => {
+  const guide = normalize(read(private2Ledger.retiredFrom));
+  for (const { publicRelease } of Object.values(private2Ledger.releases)) {
+    const source = file => execFileSync('git', ['show', publicRelease + ':chromium/blanc/' + file],
+      {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+    const session = source('private/private_tabs.h');
+    assert.ok(session.includes('IsPrivateProfileOf(source, window_profile)') && session.includes('window_profile->GetPrimaryOTRProfile'));
+    assert.ok(guide.includes('stay in the same private session') && guide.includes('Quit Blanc to clear the private session'));
+    const overlay = source('island/overlay.js');
+    assert.ok(overlay.includes("cmd: '/private'") && overlay.includes("footerNewPrivate.addEventListener('click'"));
+    assert.ok(overlay.includes('if (activeTab()?.private) suppressProviderSuggestions = true'));
+    assert.ok(guide.includes('/private') && guide.includes('skips search suggestions from your provider'));
+    assert.ok(source('browser/ui/blanc_prototype_ui.cc').includes('InterceptAction(browser, kActionNewIncognitoWindow'));
+    assert.ok(guide.includes('⌘ Shift N') && guide.includes('Ctrl Shift N'));
+    const strip = source('island/renderer.js');
+    assert.ok(strip.includes('pillPrivateChip.hidden = !tab?.private'));
+    assert.match(strip, /for \(const chip of \[pillPrivateChip[^]*?window\.browserAPI\.closeTab\(state\.activeTabId\)/);
+    assert.ok(source('services/blocker/blocking_policy.inc').includes('GetOriginalProfile()->GetPrefs()'));
+    assert.ok(guide.includes('share ad blocking exceptions'));
+  }
+});
+
+test('the uBlock Origin page keeps the provider switch and supported platforms specific to Blanc 1', () => {
+  const { legacy, retiredFrom, retiredWording, claims, desktopEvidence } = ublockLedger;
+  const source = read(retiredFrom);
+  const page = normalize(source);
+  // Reuse the desktop guide’s checked release tags, provider and per-site evidence.
+  assert.deepEqual(JSON.parse(read(desktopEvidence)), blocking2Ledger);
+  const sources = { ...blocking2Ledger.evidenceGroups, legacy };
+  assert.equal(execFileSync('git', ['rev-parse', legacy.publicRelease + '^{commit}'], {cwd: root, encoding:'utf8'}).trim(), legacy.sourceSha);
+  assert.ok(read(legacy.releaseEvidence).includes(legacy.sourceSha));
+  assertEvidenceFiles(legacy.publicRelease, legacy.evidence);
+  const release = file => JSON.parse(execFileSync('git', ['show', legacy.publicRelease + ':' + file], {cwd:root, encoding:'utf8'}));
+  const platforms = release('src/main/ublock-platforms.json');
+  const manifest = release('ublock/upstream/manifest.json');
+  assert.equal(manifest.manifest_version, 2);
+  assert.equal(manifest.version, platforms.ublock);
+  assert.deepEqual(Object.keys(platforms.platforms).filter(k => platforms.platforms[k].enabled).sort(),
+    ['darwin-arm64', 'darwin-x64', 'linux-x64', 'win32-x64']);
+  assert.ok(page.includes('Blanc ' + legacy.publicRelease.slice(1) + ' includes uBlock Origin ' + manifest.version));
+  assert.ok(page.includes('Only Blanc 1 lets you switch') && page.includes('Rosetta'));
+  for (const text of retiredWording) assert.ok(!page.includes(text), text);
+  for (const claim of claims) {
+    assert.ok(page.includes(claim.exactWording) || source.includes(claim.exactWording), claim.id);
+    assert.ok(claim.evidenceGroups.length && claim.evidenceGroups.every(key => sources[key]?.qualification), claim.id);
+  }
+  for (const [, , text] of source.matchAll(/<(li|summary)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+    assert.ok(claims.some(c => c.exactWording === normalize(text)), text);
+  }
+});
+
+test('the ad blocking guide follows the desktop provider, exceptions and commands', () => {
+  const guide = normalize(read(blocking2Ledger.retiredFrom));
+  for (const { publicRelease } of Object.values(blocking2Ledger.releases)) {
+    const source = file => execFileSync('git', ['show', publicRelease + ':chromium/blanc/' + file],
+      {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+    const host = source('island/host.js');
+    assert.ok(host.includes("active: 'blanc', choice: 'blanc', disabled: true, hidden: true"));
+    assert.ok(host.includes('ublockAvailable: false') && guide.includes('belongs to Blanc 1'));
+    assert.ok(source('services/blocker/blocking_policy.inc').includes('GetOriginalProfile()->GetPrefs()'));
+    assert.ok(guide.includes('Regular and private tabs in the same profile share site exceptions'));
+    const overlay = source('island/overlay.js');
+    for (const cmd of ['/allow-ads', '/block-ads']) {
+      assert.ok(overlay.includes("cmd: '" + cmd + "'") && guide.includes(cmd), publicRelease + ' ' + cmd);
+    }
+    const ui = source('browser/ui/blanc_prototype_ui.cc');
+    assert.ok(ui.includes('SetBlockingSiteException(profile, url, false)') && ui.includes('SetBlockingEnabled(profile, !blanc::BlockingEnabled(profile))'));
+    assert.ok(guide.includes('for the whole profile'));
+    const lists = JSON.parse(source('third_party/blocker/bundle.json')).filters.lists.map(list => list.file);
+    assert.ok(lists.includes('easylist.txt') && lists.includes('easyprivacy.txt'));
+  }
+});
+
+test('the Sync guide uses desktop setup labels and distinguishes the two sharing choices', () => {
+  const guide = normalize(read(sync2Ledger.retiredFrom));
+  assert.equal(sync2Ledger.claims.filter(c => c.id.startsWith('key-step-')).length, 4);
+  for (const {publicRelease} of Object.values(sync2Ledger.releases)) {
+    const source = file => execFileSync('git', ['show', publicRelease + ':chromium/' + file],
+      {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+    const setup = source('patches/0042-blanc-sync-settings.patch');
+    const layout = source('patches/0060-blanc-sync-layout.patch');
+    for (const label of ['Turn on Sync', 'Add this device with a code', 'Connect', 'Other ways', 'Start with a name and passphrase']) {
+      assert.ok(setup.includes('u"' + label + '"') && guide.includes(label), publicRelease + ' ' + label);
+    }
+    for (const label of ['Add device', 'Open tabs — From this device', 'Keep Spaces and groups in sync on this device', 'What syncs']) {
+      assert.ok(layout.includes('>' + label + '<') && guide.includes(label), publicRelease + ' ' + label);
+    }
+    assert.ok(setup.includes('good for ten minutes') && guide.includes('ten minutes'));
+    assert.ok(layout.includes('blancSyncRecoveryUnavailable') && guide.includes('can’t export a recovery code'));
+    const island = source('blanc/island/overlay.js');
+    assert.ok(island.includes("cmd: '/sync'") && island.includes('renderDevicesDrawer') && guide.includes('/sync'));
+    assert.ok(island.includes("cmd: '/send'") && island.includes('sendActiveTabTo') && guide.includes('/send Laptop'));
+    assert.ok(source('tests/fork-steps/sync.mjs').includes('new ungrouped local tab'));
+    assert.ok(source('blanc/browser/sync/desktop_sync_service.cc').includes('ProfileManager::GetInitialProfileDir()'));
+    assert.ok(guide.includes('default profile') && guide.includes('read-only list'));
+  }
+});
+
+test('the Profiles guide matches the desktop picker, local sessions and Sync scope', () => {
+  const guide = normalize(read(profiles2Ledger.retiredFrom));
+  assert.equal(profiles2Ledger.claims.filter(c => c.id.startsWith('key-step-')).length, 3);
+  for (const { publicRelease } of Object.values(profiles2Ledger.releases)) {
+    const source = file => execFileSync('git', ['show', publicRelease + ':chromium/' + file],
+      { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
+    const picker = source('tests/fork-steps/profiles.mjs');
+    for (const id of ['#blancProfiles', '#addProfile', '#nameInput', '#doneButton', '#removeConfirmationButton']) {
+      assert.ok(picker.includes(id), publicRelease + ' ' + id);
+    }
+    assert.ok(picker.includes('each profile sees only its own Favorites') && picker.includes('document.cookie'));
+    assert.ok(source('blanc/island/overlay.js').includes("cmd: '/settings'") && guide.includes('/settings'));
+    assert.ok(source('blanc/browser/ui/chromium_settings_handler.inc').includes('ProfilePicker::Show('));
+    assert.ok(source('blanc/browser/ui/spaces_across_profiles.inc').includes('OpenSpaceInProfile('));
+    const sync = source('blanc/browser/sync/desktop_sync_service.cc');
+    assert.ok(sync.includes('ProfileManager::GetInitialProfileDir()') && sync.includes('!profile->IsRegularProfile()'));
+  }
+  assert.doesNotMatch(guide, /Create profile window|requires its exact name|Personal is permanent/);
+});
+
+test('Spaces commands, presets, limits and recovery match the published desktop builds', () => {
+  const guide = normalize(read(spaces2Ledger.pageSource));
+  const { colors, symbols } = JSON.parse(read('site/src/data/space-identity.json'));
+  for (const { publicRelease: tag } of Object.values(spaces2Ledger.releases)) {
+    const island = file => execFileSync('git', ['show', tag + ':chromium/blanc/island/' + file],
+      {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+    const scope = { module: { exports: {} } };
+    runInNewContext(island('space-identity.js'), scope);
+    const { PRESETS, SYMBOLS } = scope.module.exports;
+    assert.deepEqual(colors, JSON.parse(JSON.stringify(PRESETS)), tag);
+    assert.deepEqual(symbols, JSON.parse(JSON.stringify(SYMBOLS)), tag);
+    const ui = island('workspace-ui.js');
+    const host = island('host.js');
+    const overlay = island('overlay.js');
+    for (const cmd of ['/space', '/bring-tabs']) {
+      assert.ok(overlay.includes("cmd: '" + cmd + "'") && guide.includes(cmd), tag + ' ' + cmd);
+    }
+    assert.ok(ui.includes('if (existing) this.switchTo(existing); else beginNew({ name, thisProfile: true })'));
+    assert.ok(ui.includes('ws.editor.thisWindow') && ui.includes('ws.editor.empty'));
+    assert.ok(host.includes('const SPACE_LIMIT = 25;') && guide.includes('25 Spaces per profile'));
+    assert.ok(host.includes('!tab.private') && host.includes('spaceProtection'));
+    assert.ok(island('adapter.js').includes("'Move to Space'") && guide.includes('Move to Space'));
+    assert.ok(ui.includes('api.restoreWorkspace') && ui.includes('api.undoRemoveWorkspace'));
+  }
+});
+
+test('Start Page preview and controls match the three desktop builds', () => {
+  const demo = read('site/src/components/KickturnPreview.astro');
+  const guide = normalize(read(start2Ledger.retiredFrom));
+  const labels = ['Kickturn', '24-hour clock', 'Shortcuts', 'Brush strokes', 'Allo', 'Roboto Flex', 'Glass', 'Solid', 'Favorites', 'On your other devices'];
+  for (const {publicRelease: tag} of Object.values(start2Ledger.releases)) {
+    const source = file => execFileSync('git', ['show', tag + ':chromium/blanc/island/pages/' + file],
+      {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+    const html = source('newtab.html');
+    const adapter = source('newtab-adapter.js');
+    const wallpaper = source('newtab-wallpaper.js');
+    for (const label of labels) assert.ok(html.includes(label) && (guide + demo).includes(label), label);
+    for (const key of ['hour24', 'shortcuts', 'strokes']) {
+      assert.ok(html.includes('data-kickturn-option="' + key + '"') && demo.includes('name="' + key + '"'), key);
+    }
+    assert.ok(adapter.includes("isDesktop && !isPrivatePage && (fresh || value.source === 'kickturn')"));
+    assert.ok(adapter.includes('count < 1 || count > 12') && guide.includes('1 to 12'));
+    assert.ok(wallpaper.includes('hour >= 5') && wallpaper.includes('hour < 19') && wallpaper.includes("phaseForTime(date) === 'night'"));
+    assert.ok(guide.includes('5 am') && guide.includes('7 pm'));
+    assert.ok(source('start-pins.js').includes('[...pinned, ...rest].slice(0, limit)'));
+    for (const name of ['canvas', 'mahjong']) assert.ok(html.includes('blanc://' + name + '/'));
+    assert.doesNotMatch(guide, /match each space|ledger|billboard|tally/i);
+  }
+});
+
+test('Quiet Tabs commands, eligibility and Mac preset preview match the shipped desktop builds', () => {
+  const modes = read('site/src/components/QuietTabsModes.astro');
+  const guide = normalize(read(quiet2Ledger.retiredFrom));
+  for (const {publicRelease: tag} of Object.values(quiet2Ledger.releases)) {
+    const source = file => execFileSync('git', ['show', tag + ':chromium/' + file],
+      {cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024});
+    assert.ok(source('blanc/island/overlay.js').includes("cmd: '/sleep'") && guide.includes('/sleep'));
+    assert.ok(source('blanc/island/adapter.js').includes("item('quiet', 'tabsMenu.quiet', 'Quiet Tabs'"));
+    assert.ok(source('blanc/island/host.js').includes("request('quietCandidate'"));
+    assert.ok(source('blanc/browser/ui/blanc_prototype_ui.cc').includes('!explicit_quiet && TabPinned(model, index)'));
+    assert.ok(source('blanc/browser/ui/blanc_quiet_probe.h').includes('window.scrollY > 3 * window.innerHeight'));
+    const patch = source('patches/0159-blanc-performance-modes.patch');
+    assert.ok(patch.includes('registry->RegisterStringPref("blanc.prototype.quiet_delay", "1h")'));
+    assert.ok(patch.includes('+#if BUILDFLAG(IS_MAC)\n+      {"blanc.prototype.quiet_delay"'));
+    assert.ok(/\+<if expr="is_macosx">\n\+[^\n]+\n\+  <blanc-performance/.test(patch));
+    const names = patch.match(/export const names = \[(.+?)\]/)[1].replaceAll("'", '').split(', ');
+    const delays = Array.from(patch.matchAll(/cap: \w+, delay: '(\w+)', preload:/g), m => m[1]);
+    const labels = {'30m': 'After 30 min', '1h': 'After 1 hour', '6h': 'After 6 hours'};
+    const presets = Array.from(modes.matchAll(/name: '([^']+)', delay: '([^']+)'/g), m => [m[1], m[2]]);
+    assert.deepEqual(presets, names.map((name, i) => [name, labels[delays[i]]]));
+    const images = Array.from(patch.matchAll(/data:image\/webp;base64,([\w+/=]+)/g), m => m[1]);
+    assert.equal(images.length, names.length + 1);
+    for (const [index, name] of [...names, 'Custom'].entries()) {
+      const file = 'site/public/blanc-2/performance-' + name.toLowerCase() + '.webp';
+      assert.ok(fs.readFileSync(path.join(root, file)).equals(Buffer.from(images[index], 'base64')), file);
+    }
+  }
+});
+
+test('Vertical tabs controls, resize steps and preview limits match the published builds', () => {
+  const guide = normalize(read(vertical2Ledger.retiredFrom));
+  for (const {publicRelease: tag} of Object.values(vertical2Ledger.releases)) {
+    const island = file => execFileSync('git', ['show', tag + ':chromium/blanc/island/' + file], {cwd: root, encoding: 'utf8'});
+    for (const [file, label] of [['overlay.html', 'Turn vertical tabs on'], ['index.html', 'Turn vertical tabs off']]) {
+      assert.ok(island(file).includes(label) && guide.includes(label), tag + ' ' + label);
+    }
+    const shortcuts = island('shortcuts-table.js');
+    for (const [key, hint] of [['meta', '⌥ ⌘ V'], ['ctrl', 'Ctrl Alt V']]) {
+      assert.ok(shortcuts.split('\n').some(line => line.includes('"toggle-vertical-tabs"') &&
+        line.includes('"mods":["' + key + '","alt"],"key":"V"')) && guide.includes(hint), tag + ' ' + hint);
+    }
+    assert.match(island('host.js'), /Math.max\(200, Math.min\(360, Number\(localStorage.getItem\('blanc.prototype.railWidth'\)\) \|\| 248\)\)/);
+    const rail = island('vertical-tabs.js');
+    assert.ok(rail.includes("resizeHandle.addEventListener('dblclick'"));
+    assert.ok(rail.includes('event.shiftKey ? 24 : 8'));
+    const hover = island('rail-hover.js');
+    assert.ok(hover.includes('OPEN_DELAY_MS = 500'));
+    assert.ok(hover.includes("if (tab.private) return 'private'"));
+    assert.ok(hover.includes("if (tab.asleep) return 'quiet'"));
+    assert.ok(hover.includes('group?.collapsed'));
+  }
+});
+
+test('Tab groups menu labels, commands, color choices and pin placement match the published builds', () => {
+  const source = read(groups2Ledger.retiredFrom);
+  const guide = normalize(source);
+  for (const [platform, { publicRelease: tag }] of Object.entries(groups2Ledger.releases)) {
+    const island = file => execFileSync('git', ['show', tag + ':chromium/blanc/island/' + file], {cwd: root, encoding: 'utf8'});
+    const overlay = island('overlay.js');
+    const adapter = island('adapter.js');
+    const identity = island('space-identity.js');
+    const renderer = island('renderer.js');
+    for (const command of ['/group', '/ungroup', '/close-group']) {
+      assert.ok(guide.includes(command) && overlay.includes("cmd: '" + command + "'"), tag + ' ' + command);
+    }
+    for (const label of ['New Group…', 'Move to Group']) {
+      assert.ok(guide.includes(label) && adapter.includes("'" + label + "'"), tag + ' ' + label);
+    }
+    const palette = [...identity.matchAll(/id: '(\w+)', hex: '(#[a-f0-9]{6})'/g)];
+    assert.equal(palette.length, 8, tag);
+    for (const [, id, hex] of palette) assert.ok(source.toLowerCase().includes("['" + id + "', '" + hex + "']"), tag + ' ' + id);
+    if (platform === 'windows') {
+      assert.ok(renderer.includes('const pins = state.tabs.filter((t) => t.pinned)') && guide.includes('Windows build 977 still shows them alongside the other pins'));
+    } else {
+      assert.ok(renderer.includes('const pins = state.tabs.filter(isTilePin)') && renderer.includes('!!t.pinned && !t.groupId'));
+    }
   }
 });
 
@@ -342,10 +648,45 @@ test('the policy distinguishes the published desktop builds, the collector and w
       for (const file of group.files) assert.ok(read(file).length, file);
     }
   }
-  for (const { exactWording, evidenceGroups } of policyLedger.claims) {
-    assert.ok(policy.includes(exactWording), exactWording);
-    assert.ok(evidenceGroups.length && evidenceGroups.every(key =>
-      policyLedger.evidenceGroups[key] || trust2Ledger.evidenceGroups[key]), exactWording);
+  assert.equal(policyLedger.termsSource, 'site/src/pages/terms.astro');
+  const terms = normalize(read(policyLedger.termsSource));
+  for (const [document, claims] of [[policy, policyLedger.claims], [terms, policyLedger.termsClaims]]) {
+    assert.ok(claims.length);
+    for (const { exactWording, evidenceGroups } of claims) {
+      assert.ok(document.includes(exactWording), exactWording);
+      assert.ok(evidenceGroups.length && evidenceGroups.every(key =>
+        policyLedger.evidenceGroups[key] || trust2Ledger.evidenceGroups[key]), exactWording);
+    }
+  }
+});
+
+test('browser legal pages cover the mobile releases and distinguish provider suggestions', () => {
+  const { ios, android } = policyLedger.evidenceGroups;
+  const policy = read(policyLedger.source);
+  const terms = read(policyLedger.termsSource);
+  const build = JSON.parse(read('chromium/android/release/ledger.json')).builds
+    .filter(b => b.published?.some(p => p.track === 'production' && p.status === 'completed')).at(-1);
+  assert.equal(build.tag, android.release, 'recheck the Android disclosures when production changes');
+  assert.equal(build.versionName, android.version);
+  assert.equal(execFileSync('git', ['rev-parse', android.release + '^{commit}'], { cwd: root, encoding: 'utf8' }).trim(), build.commit);
+  const project = execFileSync('git', ['show', ios.release + ':ios/Blanc/Blanc.xcodeproj/project.pbxproj'], { cwd: root, encoding: 'utf8' });
+  assert.ok(project.includes('MARKETING_VERSION = ' + ios.version + ';'));
+  for (const [key, app] of Object.entries({ ios, android })) {
+    assert.ok(policy.includes(app.store));
+    for (const claims of [policyLedger.claims, policyLedger.termsClaims]) {
+      assert.ok(claims.some(c => c.evidenceGroups.includes(key) && c.verdict === 'qualified'));
+    }
+  }
+  assert.doesNotMatch(terms + policy, /mobile version is in development|Blanc for Android is in a beta|offers no search suggestions/i);
+  const mobile = id => policy.split('<h2 id="' + id + '">')[1].split('<h2')[0];
+  const apple = mobile('blanc-for-iphone');
+  const google = mobile('blanc-for-android');
+  assert.match(apple, /send eligible text to your selected search provider as you type/);
+  assert.match(google, /doesn’t request search suggestions as you type/);
+  for (const copy of [apple, google]) {
+    assert.match(copy, /Settings → Privacy/);
+    assert.match(copy, /background-only launches/);
+    assert.match(copy, /keyed hash.*out of Google Analytics/);
   }
 });
 
@@ -479,7 +820,7 @@ test('drag-to-reorder copy resolves to verified public v1.30.0 evidence', () => 
   assert.equal(reorder.publicRelease, 'v1.30.0');
   assert.equal(execFileSync('git', ['rev-parse', `${reorder.publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), reorder.sourceSha);
   assert.ok(read(reorder.releaseEvidence).includes(reorder.sourceSha));
-  for (const claim of reorder.claims) {
+  for (const claim of live(reorder.claims)) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
     assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
     for (const key of claim.evidenceGroups) {
@@ -488,9 +829,9 @@ test('drag-to-reorder copy resolves to verified public v1.30.0 evidence', () => 
       assertEvidenceFiles(reorder.publicRelease, group.evidence);
     }
   }
-  // Any sentence on these pages about dragging or keyboard-moving tabs, groups
-  // or headers must be a recorded claim here or in the v1.27 ledger.
-  const recorded = [...reorder.claims, ...ledger.claims].map(claim => claim.exactWording);
+  // The archived Support guide keeps the original claims. The standalone
+  // guide now uses the desktop beta evidence for the same interactions.
+  const recorded = [...live(reorder.claims), ...live(ledger.claims), ...groups2Ledger.claims, ...vertical2Ledger.claims].map(claim => claim.exactWording);
   for (const file of new Set(reorder.claims.map(claim => claim.source))) {
     const prose = [...read(file).matchAll(/<(h[1-6]|p|figcaption)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(match => normalize(match[2]));
     for (const sentence of prose.flatMap(text => text.split(/(?<=[.!?])\s+/))) {
@@ -518,7 +859,7 @@ test('v1.32.0 Arc import, interface-language and /space copy resolves to verifie
   // Any sentence on these pages about importing from Arc or about Blanc's
   // interface languages must be a recorded claim in this ledger, a later one
   // (v1.33, v1.35: Italian since v1.33.0) or the v1.27 one.
-  const recorded = [...arc2Ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...ledger.claims, ...arcSwitchingLedger.claims, ...arcWelcomeLedger.claims, ...JSON.parse(read('docs/website-v1.35-claims.json')).claims].map(claim => claim.exactWording);
+  const recorded = [...spaces2Ledger.claims, ...arc2Ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...ledger.claims, ...arcSwitchingLedger.claims, ...arcWelcomeLedger.claims, ...JSON.parse(read('docs/website-v1.35-claims.json')).claims].map(claim => claim.exactWording);
   const topic = /\bArc\b.*\b(Spaces?|import|sidebar|Favorites|StorableSidebar)\b|\b(German|Spanish|French|Portuguese|Italian|Dutch|Polish|Russian|Ukrainian|Turkish|Arabic|Hebrew|Hindi|Chinese|Japanese|Korean|Swedish|Danish|Norwegian|Finnish)\b|\binterface languages?\b|\btranslat(e|ed|ion|ions)\b/i;
   for (const file of new Set(v132Ledger.claims.map(claim => claim.source))) {
     const text = read(file);
@@ -840,9 +1181,9 @@ test('v1.38.0 Start Page wallpaper copy resolves to verified public v1.38.0 evid
       assertEvidenceFiles(v138.publicRelease, group.evidence);
     }
   }
-  for (const label of v138.labels) assert.ok(normalize(read(label.source)).includes(label.exactWording), `label drifted: ${label.exactWording}`);
+  for (const label of v138.labels) assert.ok(normalize(label.source === start2Ledger.retiredFrom ? originalStartGuide : read(label.source)).includes(label.exactWording), `label drifted: ${label.exactWording}`);
   // Every wallpaper sentence on the page is recorded, and no per-space image is promised.
-  const raw = read('site/src/pages/features/start-page.astro');
+  const raw = originalStartGuide;
   const section = raw.slice(raw.indexOf('<section class="feature-copy-grid" aria-labelledby="start-page-wallpaper-title">'), raw.indexOf('aria-labelledby="start-page-clock-title"'));
   assert.ok(section.includes('Your image'), 'the wallpaper section is on the page');
   const recorded = new Set([...v138.claims, ...v138.labels, ...v151StartLedger.claims].map(entry => entry.exactWording));
@@ -883,19 +1224,32 @@ test('v1.40.0 floating Glance copy resolves to verified public v1.40.0 evidence'
   assert.match(notes, /\*\*Split View\.\*\*/);
 });
 
-// Bangs page copy, written before v1.36.0 as candidates (owner decision,
-// October 17, 2026) and recorded against public v1.36.0 once it shipped.
+// The directory and its popular order must still match every desktop build
+// advertised on the site, even when Blanc 1 pins a new catalog independently.
+test('Bangs matches each public Blanc 2 catalog and the Island hint examples', () => {
+  const data = JSON.parse(read('site/src/data/bangs.json'));
+  for (const { publicRelease } of Object.values(bangs2Ledger.releases)) {
+    const bytes = execFileSync('git', ['show', publicRelease + ':chromium/blanc/island/pages/bangs-catalog.js'], {
+      cwd: root, maxBuffer: 20 * 1024 * 1024,
+    });
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), data.catalogSha256, publicRelease);
+  }
+  for (const [code, name] of [['yt', 'YouTube'], ['gh', 'GitHub']]) {
+    assert.equal(data.entries.find(entry => entry[0] === code)[2], name);
+  }
+  assert.equal(bangs2Ledger.directoryCount, `${data.count.toLocaleString('en-US')} built-in bangs in Blanc 2 for desktop.`);
+});
+
 // The /bangs lines that bangs.astro builds from its pinned data, keyed by
 // their normalized source, expanded as the page expands them.
 function bangsPageDynamicLines() {
   const bangData = JSON.parse(read('site/src/data/bangs.json'));
   const countText = bangData.count.toLocaleString('en-US');
-  const versionText = bangData.release ? `Blanc ${bangData.release.replace(/^v/, '')}` : 'this build of Blanc';
   return new Map([
     // The featured cards: icon tile, host, name and codes, all from the data.
     ["{tile.letter}{card.host.replace(/^www\\./, '')}{card.name}{card.codes.map((code) => {`!${code}`})}", []],
     ['{`And ${moreText} more.`}', [`And ${(bangData.count - 19).toLocaleString('en-US')} more.`]],
-    ['{`${countText} bangs, exactly the list in ${versionText}. Search by site or by code.`}', [`${countText} bangs, exactly the list in ${versionText}. Search by site or by code.`]],
+    ['{`${countText} built-in bangs in Blanc 2 for desktop.`}', [`${countText} built-in bangs in Blanc 2 for desktop.`]],
     ['{tile.letter}{`!${row.code}`}{row.name}{shownAliases(row.aliases).map((code) => {code} )}{moreAliases(row.aliases)}{row.host}{row.via && {`via ${row.via}`}}', [...new Set(Object.values(bangData.via))].map(via => `via ${via}`)],
     ['{`Showing all ${countText}`}', [`Showing all ${countText}`]],
   ]);
@@ -938,7 +1292,8 @@ test('v1.36.0 bangs copy resolves to verified public v1.36.0 evidence', () => {
     // Meta copy lives in the BaseLayout tag's attributes, which normalize() strips.
     const literal = normalize(source).includes(claim.exactWording) || source.replace(/\s+/g, ' ').includes(claim.exactWording);
     const built = claim.source === 'site/src/pages/bangs.astro' && builtFromData.has(claim.exactWording);
-    assert.ok(literal || built, `${claim.id}: exact wording drifted`);
+    const retired = claim.source === bangs2Ledger.retiredFrom && bangs2Ledger.retiredWording.includes(claim.exactWording);
+    assert.ok(literal || built || retired, `${claim.id}: exact wording drifted`);
     for (const key of claim.evidenceGroups) {
       const group = v136.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
@@ -950,16 +1305,15 @@ test('v1.36.0 bangs copy resolves to verified public v1.36.0 evidence', () => {
   assert.match(notes, /!yt lofi/);
 });
 
-// Every sentence on /bangs, including the try-it messages and the page's
-// meta copy, is recorded against public v1.36.0.
+// Check both current copy and unchanged directory labels from v1.36.
 test('every sentence on the bangs page is recorded', () => {
   const file = 'site/src/pages/bangs.astro';
   const source = read(file);
   const v136 = JSON.parse(read('docs/website-v1.36-claims.json'));
-  const recorded = v136.claims.filter(claim => claim.source === file).map(claim => claim.exactWording);
-  // From the hero on: the breadcrumb's labels are navigation, not claims.
-  const markup = source.slice(source.indexOf('<section class="feature-hero'));
-  const units = [...markup.matchAll(/<(h[1-6]|p|li|figcaption|strong|button|a)\b[^>]*>([\s\S]*?)<\/\1>/g)]
+  const recorded = [...live(v136.claims), ...bangs2Ledger.claims].filter(claim => claim.source === file).map(claim => claim.exactWording);
+  recorded.push(bangs2Ledger.directoryCount);
+  const markup = source.slice(source.indexOf('<section class="guide-intro'));
+  const units = [...markup.matchAll(/<(h[1-6]|p|li|figcaption|strong|button|a|summary)\b[^>]*>([\s\S]*?)<\/\1>/g)]
     .map(match => normalize(match[2])).filter(Boolean);
   // Lines built from data are expanded the way the page builds them; any
   // other line with an expression fails rather than being skipped.
@@ -1046,7 +1400,7 @@ test('the Spaces button copy resolves to the public release that ships #1450 and
   const retired = new Map(record.supersededClaims.map(claim => [claim.id, claim]));
   for (const claim of record.claims) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
-    assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
+    if (isLive(claim)) assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
     assert.equal(retired.get(claim.replaces)?.source, claim.source, `${claim.id}: records the wording it replaces`);
     for (const key of claim.evidenceGroups) {
       const group = record.evidenceGroups[key];
@@ -1171,7 +1525,7 @@ test('v1.41.0 Start Page clock copy resolves to verified public v1.41.0 evidence
     }
   }
   // Every sentence in the clock section is recorded.
-  const raw = read('site/src/pages/features/start-page.astro');
+  const raw = originalStartGuide;
   const section = raw.slice(raw.indexOf('aria-labelledby="start-page-clock-title"'), raw.indexOf('aria-labelledby="start-page-section-1"'));
   const recorded = new Set([...v141.claims, ...v151StartLedger.claims].map(claim => claim.exactWording));
   const units = [...section.matchAll(/<(h[1-6]|p)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(match => normalize(match[2]));
@@ -1385,8 +1739,9 @@ test('v1.51.0 Start Page copy resolves to the tagged release, and its retired la
   assert.equal(v151StartLedger.publicRelease, 'v1.51.0');
   assert.equal(execFileSync('git', ['rev-parse', `${v151StartLedger.publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), v151StartLedger.sourceSha);
   for (const claim of v151StartLedger.claims) {
+    const source = claim.source === start2Ledger.retiredFrom ? originalStartGuide : read(claim.source);
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
-    assert.ok(normalize(read(claim.source)).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
+    assert.ok(normalize(source).includes(claim.exactWording), `${claim.id}: exact wording drifted`);
     for (const key of claim.evidenceGroups) {
       const group = v151StartLedger.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);

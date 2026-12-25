@@ -456,28 +456,31 @@ test('the resting-Island figures draw a native window in the tab states the app 
   assert.throws(() => nativeWindowArt({...base, document: source.document.replace('<aside id="verticalTabsRail"', '<aside id="x"'), tab: {url: 'https://a.b/', favicon: '/f', shield: 'quiet'}, dots: {count: 1, active: 0}, rail: {active: 0, tabs: []}}), /Missing native vertical tabs markup/);
 });
 
-test('the private-tabs figure draws the private Start Page captured from public v1.36.0', () => {
+test('the archived v1.36.0 private Start Page remains intact and separate from the Blanc 2 demo', () => {
   const crypto = require('node:crypto');
   const capture = JSON.parse(read('docs/website-captures-v1.36.0.json')).privateStartPage;
   const hash = file => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex');
   assert.equal(hash(capture.file), capture.sha256, capture.file);
   assert.equal(hash(capture.webp.file), capture.webp.sha256, capture.webp.file);
-  const figure = read('site/src/pages/features/private-tabs.astro');
-  assert.ok(figure.includes(`shot="${capture.webp.file.replace('site/public', '')}"`), 'the figure draws the recorded capture');
-  // v1.36.0 kept the private strip untinted, so the figure passes no tone. Later
-  // builds tint it to the private Start Page's wallpaper; re-capture after release.
-  assert.doesNotMatch(figure.match(/<NativeWindowFigure[\s\S]*?\/>/)[0], /\btone=/);
+  const guide = read('site/src/pages/features/private-tabs.astro');
+  assert.ok(!guide.includes(capture.webp.file.replace('site/public', '')));
+  assert.match(guide, /island-controls\.svg#footerNewPrivate/);
+  assert.match(guide, /role="radiogroup" aria-label="Choose a sample tab"/);
 });
 
 test('every resting-Island figure on the site is the native window, not a hand-drawn pill', () => {
   // The interactive Blanc 2 guide uses the same resting artwork as Home.
   assert.match(read('site/src/pages/features/island.astro'), /<IslandGuideDemo/);
   assert.match(read('site/src/components/IslandGuideDemo.astro'), /src="\/blanc-2\/Rest\.svg"/);
-  const pages = ['ad-blocking', 'private-tabs', 'security', 'vertical-tabs'];
-  for (const page of pages) {
-    const markup = read(`site/src/pages/features/${page}.astro`);
-    assert.match(markup, /<NativeWindowFigure\b/, page);
-  }
+  assert.match(read('site/src/pages/features/vertical-tabs.astro'), /<VerticalTabsDemo/);
+  assert.match(read('site/src/components/VerticalTabsDemo.astro'), /role="separator" aria-orientation="vertical"/);
+  const blocker = read('site/src/pages/features/ad-blocking.astro');
+  assert.match(blocker, /role="switch" aria-label="Ad &amp; tracker protection for this site"/);
+  assert.match(blocker, /src="\/blocker-shield-bronze\.webp"/);
+  const security = read('site/src/pages/features/security.astro');
+  assert.match(security, /class="connection-options" role="radiogroup"/);
+  assert.match(security, /siteSecurity\.certError\.title/);
+  assert.doesNotMatch(security, /<NativeWindowFigure\b|\/shots\/desktop\/github\.jpg/);
   const walk = dir => fs.readdirSync(path.join(root, dir), {withFileTypes: true})
     .flatMap(entry => entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`]);
   for (const file of walk('site/src').filter(file => file.endsWith('.astro'))) {

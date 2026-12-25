@@ -44,9 +44,7 @@ const CARDS = [
   },
   {
     out: 'feature-start-page.png',
-    capture: 'billboard-v1.35.0.png',
-    kicker: 'start page',
-    headline: 'Four ways to begin. Mahjong when you want a break.',
+    layout: 'guide', slug: 'start-page', art: '.start-art', size: 125, top: 125, width: 590, artTop: 68,
   },
   {
     out: 'feature-glance.png',
@@ -54,23 +52,15 @@ const CARDS = [
   },
   {
     out: 'feature-workspaces.png',
-    capture: 'workspaces-v1.36.0.png',
-    kicker: 'blanc spaces',
-    headline: 'Work, home and side projects, each in its own space.',
+    layout: 'guide', slug: 'spaces', art: '.spaces-art', size: 112, top: 174, width: 565, artTop: 54,
   },
   {
     out: 'feature-profiles.png',
-    capture: 'profiles-v1.36.0.png',
-    kicker: 'profiles & windows',
-    headline: 'Separate browsing identities. Keep every window independent.',
+    layout: 'guide', slug: 'profiles', art: '.profile-art', size: 108, top: 174, width: 565, artTop: 60,
   },
   {
-    // /bangs has no Island figure of its own since its redesign, so the card
-    // shows the panel with a bang typed, captured from public v1.36.0.
     out: 'feature-bangs.png',
-    capture: 'bangs-v1.36.0.png',
-    kicker: 'bangs',
-    headline: 'Search the site. Skip the engine.',
+    layout: 'guide', path: '/bangs', art: '.bangs-art', size: 125, top: 119, width: 555, artTop: 92,
   },
   {
     out: 'feature-reopen-closed-tabs.png',
@@ -86,11 +76,12 @@ const CARDS = [
     identity: { domain: 'blanc.day', favicon: '/favicon.svg' },
   },
   {
+    out: 'feature-ublock-origin.png',
+    layout: 'guide', path: '/ublock-origin-after-chrome', art: '.ubo-art', size: 124, top: 132, width: 566, artTop: 65,
+  },
+  {
     out: 'feature-ad-blocking.png',
-    page: '/features/ad-blocking.html',
-    figure: '.island-figure--site-controls',
-    kicker: 'ad blocking',
-    headline: 'Ad blocking built in. uBlock Origin if you prefer it.',
+    layout: 'guide', slug: 'ad-blocking', art: '.blocker-art', size: 104, top: 116, width: 593, artTop: 105,
   },
   {
     out: 'feature-command-palette.png',
@@ -101,43 +92,27 @@ const CARDS = [
   },
   {
     out: 'feature-private-tabs.png',
-    page: '/features/private-tabs.html',
-    figure: '.island-figure',
-    kicker: 'private tabs',
-    headline: 'Private browsing tabs that stay out of the record.',
-    shape: 'pill',
+    layout: 'guide', slug: 'private-tabs', art: '.private-art', size: 114, top: 131, width: 585, artTop: 97,
+  },
+  {
+    out: 'feature-vertical-tabs.png',
+    layout: 'guide', slug: 'vertical-tabs', art: '.vertical-art', size: 102, top: 144, width: 570, artTop: 75,
   },
   {
     out: 'feature-tab-groups.png',
-    page: '/features/tab-groups.html',
-    figure: '.island-figure--panel',
-    kicker: 'tab groups',
-    headline: 'Named tab groups: keep the tabs you need. Tuck away the rest.',
+    layout: 'guide', slug: 'tab-groups', art: '.groups-art', size: 116, top: 135, width: 570, artTop: 66,
   },
   {
     out: 'feature-quiet-tabs.png',
-    page: '/features/quiet-tabs.html',
-    figure: '.island-figure--panel',
-    kicker: 'quiet tabs',
-    headline: 'Tabs you are not using give their memory back.',
-    theme: 'dark',
+    layout: 'guide', slug: 'quiet-tabs', art: '.quiet-art', size: 122, top: 129, width: 580, artTop: 69,
   },
   {
     out: 'feature-security.png',
-    page: '/features/security.html',
-    figure: '.island-figure',
-    kicker: 'security',
-    headline: 'Private by architecture.',
-    shape: 'pill',
-    theme: 'dark',
+    layout: 'guide', slug: 'security', art: '.security-art', size: 101, top: 178, width: 583, artTop: 78,
   },
   {
     out: 'feature-sync.png',
-    page: '/features/sync.html',
-    figure: '.island-figure--panel',
-    kicker: 'sync',
-    headline: 'Your favorites and settings on your other devices.',
-    theme: 'dark',
+    layout: 'guide', slug: 'sync', art: '.sync-art', size: 142, top: 158, width: 595, artTop: 86,
   },
 ];
 
@@ -210,7 +185,7 @@ async function renderBlanc2(card) {
   const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, reducedMotion: 'reduce' });
   await page.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
   if (card.layout === 'guide') {
-    await page.goto(origin + '/features/' + card.slug);
+    await page.goto(origin + (card.path ?? '/features/' + card.slug));
     await page.evaluate(selector => {
       const brand = document.querySelector('.dl-brand img');
       const title = document.querySelector('.blanc-guide h1');

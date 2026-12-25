@@ -3,8 +3,8 @@
 // Android's is its own folder manager, one folder at a time (December 2026), reading the same
 // tree from its native handler. So:
 //  - the Sync bundle turns the manager's two behaviors off (bookmarks.setManagerLive(false)),
-//    because the bundle also serves Android's flat page and the desktop keeps order in
-//    Chromium's bookmark model, not in the bundle's layout;
+//    because both forks keep folders, empty ones included, and their order in Chromium's
+//    bookmark model, and publish them from there (shims/favorites-mirror.js);
 //  - a page that loads the manager's scripts gets them served (served.txt, pages.json);
 //  - a host reports `tree: true` exactly when its Favorites page reads the tree.
 import test from 'node:test';

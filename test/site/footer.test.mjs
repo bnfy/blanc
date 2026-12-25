@@ -20,8 +20,10 @@ async function openPage(width = 1440, path = '/blanc-1', scale = 1) {
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin
     ? route.continue() : route.abort());
   await page.addInitScript(() => localStorage.setItem('measurement-consent-v2', 'denied'));
-  await page.goto(`${baseURL}${path}`);
-  await page.evaluate(() => document.fonts.ready);
+  if (path) {
+    await page.goto(`${baseURL}${path}`);
+    await page.evaluate(() => document.fonts.ready);
+  }
   return page;
 }
 
@@ -39,10 +41,10 @@ const social = [
   'https://www.facebook.com/blancbrowser/', 'https://www.tiktok.com/@blancbrowser', 'https://www.reddit.com/r/blancbrowser/',
 ];
 
-test('footer groups, legal links and conditional privacy choices render on every page', async () => {
-  const page = await openPage();
+test('legacy footer groups, legal links and privacy choices work', async () => {
+  const page = await openPage(1440, null);
   try {
-    for (const [path, privacy] of [['/blanc-1', true], ['/features/vertical-tabs', true], ['/privacy', false], ['/terms', false]]) {
+    for (const path of ['/blanc-1', '/android-beta']) {
       await page.goto(`${baseURL}${path}`);
       const footer = page.locator('#site-footer');
       assert.deepEqual(await footer.locator('h2').allTextContents(), ['Explore', 'Resources', 'Blanc'], path);
@@ -56,39 +58,43 @@ test('footer groups, legal links and conditional privacy choices render on every
       assert.equal(await footer.locator('a[aria-label="Blanc home"]').getAttribute('href'), '/#opening', path);
       // The tagline was retired on December 12, 2026 (owner).
       assert.equal(await footer.locator('.website-footer-identity p').count(), 0, `${path}: no tagline`);
-      assert.equal(await footer.getByRole('button', { name: 'Privacy choices' }).count(), privacy ? 1 : 0, `${path}: privacy choices`);
-      if (privacy) {
-        await footer.getByRole('button', { name: 'Privacy choices' }).click();
-        await page.getByRole('dialog', { name: 'Privacy choices' }).waitFor({ state: 'visible' });
-        await page.getByRole('button', { name: 'Turn off', exact: true }).click();
-        await page.locator('#consent').waitFor({ state: 'hidden' });
-      }
+      assert.equal(await footer.getByRole('button', { name: 'Privacy choices' }).count(), 1, path);
+      await footer.getByRole('button', { name: 'Privacy choices' }).click();
+      await page.getByRole('dialog', { name: 'Privacy choices' }).waitFor({ state: 'visible' });
+      await page.getByRole('button', { name: 'Turn off', exact: true }).click();
+      await page.locator('#consent').waitFor({ state: 'hidden' });
     }
   } finally { await page.close(); }
 });
 
-test('the press page keeps measurement off with the expandable Blanc 2 footer', async () => {
-  const page = await openPage();
-  try {
-    await page.goto(baseURL + '/media');
-    const footer = page.locator('#site-footer');
-    await footer.getByRole('button', { name: 'More from Blanc' }).click();
-    assert.equal(await footer.locator('.end-about a[href="/media"]').isVisible(), true);
-    assert.deepEqual(await footer.locator('.end-legal a').evaluateAll(as => as.map(a => a.getAttribute('href'))), ['/privacy', '/terms']);
-    assert.deepEqual(await footer.locator('.end-social a').evaluateAll(as => as.map(a => a.getAttribute('href'))), social);
-    assert.equal(await footer.locator('a[aria-label="Blanc 2 home"]').getAttribute('href'), '/');
-    assert.equal(await footer.locator('[data-consent-open]').count(), 0);
-    assert.equal(await page.locator('#consent').count(), 0);
-    assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(r => r.name.endsWith('/measurement-region'))), false);
-  } finally { await page.close(); }
-});
+for (const path of ['/media', '/privacy', '/terms']) {
+  test(`${path} keeps measurement off with the expandable Blanc 2 footer`, async () => {
+    const page = await openPage(1440, path);
+    try {
+      const footer = page.locator('#site-footer');
+      await footer.getByRole('button', { name: 'More from Blanc' }).click();
+      assert.equal(await footer.locator('.end-about a[href="/media"]').isVisible(), true);
+      assert.equal(await footer.locator('a[href="https://bnfy.me"]').textContent(), 'Bananify');
+      for (const [label, links] of Object.entries(groups)) {
+        const column = footer.locator(`nav[aria-label="${label}"]`);
+        for (const [, href] of links) assert.ok(await column.locator(`a[href="${href}"]`).isVisible(), href);
+      }
+      assert.deepEqual(await footer.locator('.end-legal a').evaluateAll(as => as.map(a => a.getAttribute('href'))), ['/privacy', '/terms']);
+      assert.deepEqual(await footer.locator('.end-social a').evaluateAll(as => as.map(a => a.getAttribute('href'))), social);
+      assert.equal(await footer.locator('a[aria-label="Blanc 2 home"]').getAttribute('href'), '/');
+      assert.equal(await footer.locator('[data-consent-open]').count(), 0);
+      assert.equal(await page.locator('#consent').count(), 0);
+      assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(r => r.name.endsWith('/measurement-region'))), false);
+    } finally { await page.close(); }
+  });
+}
 
 test('footer fits every page and width with its controls inside the viewport', { timeout: 60000 }, async () => {
-  const page = await openPage();
+  const page = await openPage(1440, null);
   try {
     for (const width of [320, 390, 768, 900, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ['/blanc-1', '/features', '/features/vertical-tabs', '/media', '/privacy']) {
+      for (const path of ['/blanc-1', '/features', '/android-beta', '/ublock-origin-after-chrome', '/404', '/bangs', '/media', '/privacy', '/terms']) {
         await page.goto(`${baseURL}${path}`);
         await page.evaluate(() => document.fonts.ready);
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -114,11 +120,11 @@ test('footer fits every page and width with its controls inside the viewport', {
 // docs/brand-usage.md → Horizon rule: a 1px gold hairline at the seam and a
 // soft glow rising into the page above, in place of a neutral top border.
 test('a gold horizon rule marks the footer seam on every page profile without overflow', async () => {
-  const page = await openPage();
+  const page = await openPage(1440, null);
   try {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ['/blanc-1', '/features/vertical-tabs', '/privacy', '/mail']) {
+      for (const path of ['/blanc-1', '/android-beta', '/mail/privacy', '/mail']) {
         await page.goto(`${baseURL}${path}`);
         const seam = await page.locator('#site-footer').evaluate(footer => {
           const glow = getComputedStyle(footer, '::before');
@@ -151,18 +157,21 @@ test('a gold horizon rule marks the footer seam on every page profile without ov
 
 // The homepage now ends with the studio credit and the shared light footer.
 test('footer text meets AA contrast on its band, including the light homepage', async () => {
-  const page = await openPage();
+  const page = await openPage(1440, null);
   try {
     for (const [path, band, word] of [
       // Blanc's footers draw the H3 lockup inline (BlancLockup.astro); its
       // lettering takes the wordmark ink, including the homepage.
       ['/blanc-1', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
-      ['/features/vertical-tabs', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
-      ['/privacy', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
+      ['/android-beta', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
+      ['/privacy', 'rgb(21, 20, 17)', '/blanc-2/Blanc-2-light.svg'],
+      ['/terms', 'rgb(21, 20, 17)', '/blanc-2/Blanc-2-light.svg'],
       // The Mail pages pair the Blancmail lettering with the Champagne canvas.
       ['/mail', 'rgb(245, 239, 225)', '/mail/wordmark/blancmail-lettering-light.svg'],
     ]) {
       await page.goto(`${baseURL}${path}`);
+      const toggle = page.locator('#end-toggle');
+      if (await toggle.isVisible()) await toggle.click();
       const result = await page.locator('#site-footer').evaluate(footer => {
         const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
         const luminance = ([r, g, b]) => [r, g, b].map(c => {
@@ -188,10 +197,10 @@ test('footer text meets AA contrast on its band, including the light homepage', 
             return { text: (el.textContent || el.className).trim().slice(0, 40), ratio };
           })
           .filter(item => item.ratio < 4.5);
-        const mailWord = footer.querySelector('.mail-footer-wordmark');
+        const imageWord = footer.querySelector('.mail-footer-wordmark, .end-bar .word img');
         const lockup = footer.querySelector('svg.blanc-lockup');
-        const lockupWord = mailWord
-          ? mailWord.getAttribute('src').replace(/\?.*$/, '')
+        const lockupWord = imageWord
+          ? imageWord.getAttribute('src').replace(/\?.*$/, '')
           : lockup && `blanc-lockup ${getComputedStyle(lockup).color}`;
         return { background, low, lockupWord };
       });
@@ -208,7 +217,7 @@ test('footer column links sit closer with a mouse and keep their rows on touch s
   const rowHeights = async page => {
     await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin
       ? route.continue() : route.abort());
-    await page.goto(`${baseURL}/features/vertical-tabs`);
+    await page.goto(`${baseURL}/android-beta`);
     await page.evaluate(() => document.fonts.ready);
     return page.locator('.website-footer-grid nav a').evaluateAll(links => links.map(a => a.getBoundingClientRect().height));
   };
@@ -226,9 +235,9 @@ test('footer column links sit closer with a mouse and keep their rows on touch s
 // The social row is icons (Simple Icons, CC0): each link is named for screen
 // readers, shows a glyph and no visible text, and keeps a 36 × 44px target.
 test('social links are named icons with room to tap', async () => {
-  const page = await openPage();
+  const page = await openPage(1440, null);
   try {
-    for (const path of ['/blanc-1', '/features/vertical-tabs']) {
+    for (const path of ['/blanc-1', '/android-beta']) {
       await page.goto(`${baseURL}${path}`);
       const links = await page.locator('#site-footer nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => {
         const box = a.getBoundingClientRect();

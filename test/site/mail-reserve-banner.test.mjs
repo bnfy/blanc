@@ -23,8 +23,10 @@ async function openPage(path = '/blanc-1', width = 1440, height = 900) {
   // No analytics or other remote requests leave these tests.
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin ? route.continue() : route.abort());
   await page.addInitScript(() => { try { localStorage.setItem('measurement-consent-v2', 'denied'); } catch {} });
-  await page.goto(`${baseURL}${path}`);
-  await page.evaluate(() => document.fonts.ready);
+  if (path) {
+    await page.goto(`${baseURL}${path}`);
+    await page.evaluate(() => document.fonts.ready);
+  }
   return { page, context };
 }
 
@@ -32,9 +34,9 @@ async function openPage(path = '/blanc-1', width = 1440, height = 900) {
 const skip = reservations.open ? false : 'reservations are closed (mail-reservations.json), so there is no banner';
 
 test('the banner leads the site pages, and stays off the Mail, legal and What\'s New pages', { skip }, async () => {
-  const { page, context } = await openPage();
+  const { page, context } = await openPage(null);
   try {
-    for (const path of ['/blanc-1', '/features/vertical-tabs', '/teams']) {
+    for (const path of ['/blanc-1', '/android-beta', '/teams']) {
       await page.goto(`${baseURL}${path}`);
       const banner = page.locator('.mail-reserve-banner');
       assert.equal(await banner.count(), 1, `${path}: one banner`);
@@ -43,7 +45,7 @@ test('the banner leads the site pages, and stays off the Mail, legal and What\'s
       // It sits above the header, right after the skip link.
       assert.equal(await page.evaluate(() => document.querySelector('.skip-link').nextElementSibling?.classList.contains('mail-reserve-banner')), true, path);
     }
-    for (const path of ['/download', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/patron', '/mail', '/mail/reserve', '/mail/privacy', '/privacy', '/terms', '/whats-new/1.38']) {
+    for (const path of ['/download', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles', '/features/sync', '/features/ad-blocking', '/features/private-tabs', '/features/security', '/bangs', '/ublock-origin-after-chrome', '/404', '/patron', '/mail', '/mail/reserve', '/mail/privacy', '/privacy', '/terms', '/whats-new/1.38']) {
       await page.goto(`${baseURL}${path}`);
       assert.equal(await page.locator('.mail-reserve-banner').count(), 0, `${path}: no banner`);
     }
@@ -51,7 +53,7 @@ test('the banner leads the site pages, and stays off the Mail, legal and What\'s
 });
 
 test('the banner scrolls away while the header stays at the top', { skip }, async () => {
-  for (const path of ['/blanc-1', '/features/vertical-tabs']) {
+  for (const path of ['/blanc-1', '/teams']) {
     const { page, context } = await openPage(path);
     try {
       await page.evaluate(() => scrollTo(0, 600));
@@ -94,7 +96,7 @@ test('phones show only the short ask and the Join button, on one 40px line, with
 });
 
 test('clicking the banner opens the iPhone beta on /mail', { skip }, async () => {
-  const { page, context } = await openPage('/features/vertical-tabs', 390);
+  const { page, context } = await openPage('/android-beta', 390);
   try {
     await page.locator('.mail-reserve-banner').click();
     await page.waitForURL(url => new URL(url).pathname === '/mail' && new URL(url).hash === '#download');
@@ -103,7 +105,7 @@ test('clicking the banner opens the iPhone beta on /mail', { skip }, async () =>
 
 test('the open phone menu fits under the banner before the page scrolls', { skip }, async () => {
   // A phone on its side: short enough that the menu, with Browser open, scrolls.
-  const { page, context } = await openPage('/features/vertical-tabs', 844, 390);
+  const { page, context } = await openPage('/android-beta', 844, 390);
   try {
     await page.locator('.site-menu-toggle').click();
     await page.locator('[data-browser-trigger]').click();

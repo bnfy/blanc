@@ -190,7 +190,8 @@ test('only the seven requested desktop settings map to the inventory', () => {
   }
 });
 
-test('conflict clock matrix matches v1.46.0 shipping mergeFromSync, including legacy clocks', () => {
+const {bundleTag} = JSON.parse(fs.readFileSync(path.join(repo, 'chromium/tracker.json'), 'utf8'));
+test('conflict clock matrix matches the bundled shipping mergeFromSync, including legacy clocks', () => {
   const require = createRequire(path.join(repo, 'src/main/bookmarks.js'));
   let store;
   class JsonStore {
@@ -202,7 +203,7 @@ test('conflict clock matrix matches v1.46.0 shipping mergeFromSync, including le
     if (cache.has(file)) return cache.get(file).exports;
     const module = {exports: {}};
     cache.set(file, module);
-    const source = execFileSync('git', ['show', `v1.46.0:${file}`], {cwd: repo, encoding: 'utf8'});
+    const source = execFileSync('git', ['show', `${bundleTag}:${file}`], {cwd: repo, encoding: 'utf8'});
     vm.runInNewContext(source, {module, exports: module.exports, Date, Buffer, URL,
       require: id => id === './store' ? {JsonStore} : id.startsWith('.')
         ? load(path.posix.normalize(path.posix.join(path.posix.dirname(file), `${id}.js`))) : require(id)});
