@@ -615,6 +615,11 @@
       "icon": "x",
       "grid": 16
     },
+    "pages/import-chevron-right.svg": {
+      "what": "Bring Your Tabs: a profile row's arrow",
+      "icon": "chevron-right",
+      "grid": 16
+    },
     "pages/select-caret.svg": {
       "what": "Pages: a menu's caret, light",
       "icon": "chevron-down",

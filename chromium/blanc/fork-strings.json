@@ -4022,5 +4022,13 @@
     "fr": "Ce profil compte {total} onglets ouverts. Seuls les {limit} premiers sont affichés.",
     "it": "Questo profilo ha {total} schede aperte. Sono elencate solo le prime {limit}.",
     "pt-BR": "Este perfil tem {total} abas abertas. Só as primeiras {limit} aparecem na lista."
+  },
+  "tabImport.source.chooseProfileFrom": {
+    "en": "Choose a profile from {browser}",
+    "de": "Wähle ein Profil aus {browser}",
+    "es": "Elige un perfil de {browser}",
+    "fr": "Choisir un profil {browser}",
+    "it": "Scegli un profilo di {browser}",
+    "pt-BR": "Escolha um perfil do {browser}"
   }
 }

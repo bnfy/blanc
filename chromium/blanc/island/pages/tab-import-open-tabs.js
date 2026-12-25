@@ -13,13 +13,14 @@ const GENERIC_GROUP_NAMES = new Set([
 ]);
 const UNGROUPED_LANE = '__ungrouped__';
 const EXCLUDED_LANE = '__excluded__';
-const BROWSER_ORDER = ['brave', 'chrome', 'edge', 'vivaldi', 'chromium'];
-// Named in the empty state. Must match BROWSERS in src/main/browser-data-import.js (unit-tested).
-const SUPPORTED_BROWSER_NAMES = ['Google Chrome', 'Microsoft Edge', 'Brave', 'Chromium', 'Vivaldi'];
+const BROWSER_ORDER = ['brave', 'chrome', 'edge', 'opera', 'vivaldi', 'chromium'];
+// Named in the empty state: the browser families first_run.inc's kBrowsers reads.
+const SUPPORTED_BROWSER_NAMES = ['Google Chrome', 'Microsoft Edge', 'Brave', 'Opera', 'Chromium', 'Vivaldi'];
 const BROWSER_META = Object.freeze({
   brave: { name: 'Brave', image: 'import-browser-brave.png' },
   chrome: { name: 'Google Chrome', image: 'import-browser-chrome.png' },
   edge: { name: 'Microsoft Edge', image: 'import-browser-edge.png' },
+  opera: { name: 'Opera', image: 'import-browser-opera.png' },
   vivaldi: { name: 'Vivaldi', image: 'import-browser-vivaldi.png' },
   chromium: { name: 'Chromium', image: 'import-browser-chromium.png' },
 });
@@ -27,6 +28,7 @@ const BROWSER_NAME_KEYS = new Map(Object.entries({
   Brave: 'brave',
   'Google Chrome': 'chrome',
   'Microsoft Edge': 'edge',
+  Opera: 'opera',
   Vivaldi: 'vivaldi',
   Chromium: 'chromium',
 }));
@@ -296,7 +298,7 @@ function renderProfiles() {
   const unavailable = !group.sources.length && group.unavailable;
   profileTitleEl.textContent = unavailable
     ? t('tabImport.source.needsAccess', { browser: name })
-    : t('tabImport.source.chooseProfile', { browser: name });
+    : t('tabImport.source.chooseProfileFrom', { browser: name });
   if (unavailable) {
     const row = document.createElement('div');
     row.className = 'tab-import-source-unavailable';

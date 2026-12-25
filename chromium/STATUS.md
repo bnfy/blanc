@@ -21,6 +21,32 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-25 — Both imports read Opera, and the browser cards draw their logos; unreleased.**
+  Bring Your Tabs and the Favorites import now read Opera, Opera Beta, Opera
+  Developer and Opera GX, and on Linux Opera's Flatpak and Snap folders
+  (`first_run.inc`, `kBrowsers`). A folder without a `Default` profile is read
+  as its own one profile (`own_profile`), and on Windows Opera's folders are
+  under the roaming data folder (`roaming`). The Favorites import brings
+  Opera's Bookmarks bar, Imported, Other and Unsorted bookmarks and its Speed
+  Dials, filed under "Speed Dials", and leaves its Trash and pinboards. The
+  formats were read from Opera 142.0.6098.63 itself, run on Linux and the Mac
+  with throwaway home folders; its Linux files are the fixtures in
+  `tests/fixtures/opera-142`. Opera leaves most page titles out of its session
+  file, so those tabs are listed by site name, and tabs from every Opera
+  workspace come in one list. Three faults on the same page are fixed: the fork
+  never shipped the five browser logos or the profile rows' arrow, so each drew
+  a broken image (`served.txt` now lists them, and
+  `tools/import-browsers.test.mjs` ties the browser table to the cards and
+  their files); and the heading "Choose a Opera profile" now reads "Choose a
+  profile from Opera" (`tabImport.source.chooseProfileFrom`, six languages).
+  Checked on the Mac Studio's Prototype: `native-import-opera` (5 checks; the
+  build without the change lists no Opera), the six other import checks and 35
+  import acceptance cases, none retried; the page looked at in light and dark.
+  The changed C++ compiled alone with the flags of seven Windows and Linux
+  outputs and the Mac beta's, a planted error in the Windows branch failing
+  first. Not checked: any of this in a running Windows or Linux browser, and
+  the folder names of Opera on Windows, of its Beta, Developer and GX editions,
+  and of its Flatpak and Snap, which come from public descriptions.
 - **2026-12-25 — Bring Your Tabs offers the first 500 tabs of a browser that has more; unreleased.**
   Shipping's parser stops at the 501st tab, and the page said "This profile has
   more than 500 open tabs. Nothing was changed.", so a person with 503 tabs
@@ -45,7 +71,7 @@ hardware stays pending.
   and under `XDG_CONFIG_HOME` (`first_run.inc`: `kBrowsers`, `BrowserRoot`). A
   channel or packaging is named beside its profile, and a folder the system
   won't open is reported once for its browser, not once for each channel behind
-  it. Opera isn't read: its saved-session format wasn't checked. The organize
+  it. Opera came later that day, in its own entry. The organize
   step refuses a 13th group where it is made (`tabImport.groupName.limit`, six
   languages); the import used to fail at its last step with a general message.
   A `blanc-import:` link on the command line reaches the handoff sheet on
