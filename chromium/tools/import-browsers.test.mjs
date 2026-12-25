@@ -24,7 +24,17 @@ test('every platform\'s table parses, and each lists Opera',()=>{
   assert.ok(list.some(b=>b.id==='opera'&&b.name==='Opera'&&b.variant===''),platform+' has no ordinary Opera');
   assert.equal(new Set(list.map(b=>b.root)).size,list.length,platform+' names a folder twice');
   assert.equal(new Set(list.map(b=>b.name)).size,list.length,platform+' names a browser twice');
+  // SourceId tells two installs of one family apart by the variant alone.
+  assert.equal(new Set(list.map(b=>b.id+'|'+b.variant)).size,list.length,platform+' gives two installs of a family one id');
  }
+});
+test('on Linux every Opera package that exists is listed, where running each showed its data',()=>{
+ // Opera ships no Beta Snap or Flatpak, and no Developer Flatpak (December 25, 2026).
+ assert.deepEqual(Object.fromEntries(platforms.linux.filter(b=>b.id==='opera').map(b=>[b.name,b.root])),{
+  'Opera':'.config/opera','Opera Beta':'.config/opera-beta','Opera Developer':'.config/opera-developer','Opera GX':'.config/opera-gx',
+  'Opera (Flatpak)':'.var/app/com.opera.Opera/config/opera','Opera GX (Flatpak)':'.var/app/com.opera.opera-gx/config/opera-gx',
+  'Opera (Snap)':'snap/opera/current/.config/opera','Opera Developer (Snap)':'snap/opera-developer/current/.config/opera-developer',
+  'Opera GX (Snap)':'snap/opera-gx/current/.config/opera-gx'});
 });
 test('every browser family has a card, a name and a logo the build serves',()=>{
  const families=new Map();

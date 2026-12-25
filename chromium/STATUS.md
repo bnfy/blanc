@@ -23,7 +23,7 @@ hardware stays pending.
 
 - **2026-12-25 — Both imports read Opera, and the browser cards draw their logos; unreleased.**
   Bring Your Tabs and the Favorites import now read Opera, Opera Beta, Opera
-  Developer and Opera GX, and on Linux Opera's Flatpak and Snap folders
+  Developer and Opera GX, and on Linux their Flatpak and Snap folders
   (`first_run.inc`, `kBrowsers`). A folder without a `Default` profile is read
   as its own one profile (`own_profile`), and on Windows Opera's folders are
   under the roaming data folder (`roaming`). The Favorites import brings
@@ -54,9 +54,20 @@ hardware stays pending.
   Linux, Opera Beta 126 and Opera Developer 144 (x64, on the build server)
   keep theirs in `~/.config/opera-beta` and `~/.config/opera-developer`, also
   with a `Default` profile, and the test in `LinuxSourceRunning` told each
-  apart open and closed, a lock left by a killed browser included. Not
-  checked: any of this in a running Windows or Linux browser; and the folder
-  names of the Flatpak and Snap, which come from public descriptions. Opera GX's side profiles aren't read.
+  apart open and closed, a lock left by a killed browser included. Every
+  Opera Snap and Flatpak was then installed and run on a throwaway GitHub
+  runner (run 51855651016): the Snaps of Opera 143, Opera Developer 144 and
+  Opera GX 142 and the Flatpaks of Opera 142 and Opera GX 142. The two folders
+  already listed were right, and four packages the imports missed are added:
+  Opera GX (`~/.config/opera-gx`), its Flatpak and Snap, and the Opera
+  Developer Snap. Opera publishes no Beta Snap or Flatpak. The ordinary Opera
+  GX package itself wasn't run; its folder follows its Snap and Flatpak, which
+  both write `opera-gx` in their config folder. The new rows compiled alone
+  with the flags of four Linux outputs, a planted error failing first, and
+  `native-tab-import-sources` now seeds all four. A Flatpak that was killed
+  leaves its lock behind, so it counts as running until it is opened and
+  closed again, as `LinuxSourceRunning` notes. Not checked: any of this in a
+  running Windows or Linux browser. Opera GX's side profiles aren't read.
 - **2026-12-25 — Bring Your Tabs offers the first 500 tabs of a browser that has more; unreleased.**
   Shipping's parser stops at the 501st tab, and the page said "This profile has
   more than 500 open tabs. Nothing was changed.", so a person with 503 tabs
