@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 // /whats-new/<major>.<minor>: the page Blanc opens once after a feature update
 // (docs/superpowers/specs/2026-10-19-whats-new-page-design.md). One highlight
-// at a time after Chrome's What's New tab, colored tiles, no analytics.
+// at a time in the Blanc 2 layout, release-specific captures, no analytics.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/src/data/whats-new.json'), 'utf8'));
@@ -19,7 +19,7 @@ const at = byRelease.findIndex((p) => p.release === '1.38');
 const entries = byRelease.slice(at, at + 3).flatMap((p) => p.highlights.map((h) => ({ id: h.id, release: p.release }))).slice(0, 8);
 const ids = entries.map((e) => e.id);
 let browser;
-before(async () => { browser = await chromium.launch(); });
+before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
 
 async function open(url, options = {}) {
@@ -41,15 +41,17 @@ const visibleSections = (page) => page.$$eval('.wn-highlight', (els) => els
   .filter((el) => el.offsetParent !== null && getComputedStyle(el).visibility === 'visible')
   .map((el) => el.id));
 
-test('the 1.38 page opens on an intro: the Sunrise, the headline and the tiles, no highlight yet', async () => {
+test('the 1.38 cover shows Blanc 2 branding, the original release and its own capture', async () => {
   const { context, page } = await open('/whats-new/1.38');
-  assert.equal(await page.locator('.site-header .site-lockup').count(), 1, 'the shared masthead with the lockup');
-  assert.equal(await page.locator('.site-header :is(.site-nav-links, .site-nav-cta, .site-menu-toggle)').count(), 0, 'the masthead carries no site nav');
-  assert.equal(await page.locator('.website-footer').count(), 1, 'the shared footer and its horizon rule');
+  assert.equal(await page.locator('.dl-header .dl-brand img').getAttribute('src'), '/blanc-2/Blanc-2.svg');
+  assert.equal(await page.locator('.dl-header nav, [data-site-search], .site-header, .wn-intro-mark').count(), 0, 'no site navigation or legacy masthead on the automatic tour');
+  assert.equal(await page.locator('footer.end #end-toggle').count(), 1, 'the shared expandable footer');
   const intro = page.locator('.wn-intro');
   assert.ok(await intro.isVisible());
-  assert.equal(await intro.locator('h1').innerText(), 'See what’s new in Blanc');
-  assert.equal(await intro.locator('img.wn-intro-mark').getAttribute('src'), '/lockup/sunrise-mark-256.webp', 'the original Sunrise artwork');
+  assert.equal(await intro.locator('h1').textContent(), 'What’s new.');
+  assert.equal(await intro.locator('.section-kicker').innerText(), 'Blanc 1.38 · October 18, 2026');
+  assert.equal(await intro.locator('.wn-print img').getAttribute('src'), page138.highlights[0].media.src);
+  assert.equal(await intro.locator('.wn-print img').getAttribute('alt'), '', 'the decorative cover does not repeat the description');
   assert.deepEqual(await visibleSections(page), [], 'no highlight until one is chosen');
   assert.equal(await page.locator('.wn-tile[aria-current="true"]').count(), 0);
   const tiles = await page.locator('.wn-tiles').boundingBox();
@@ -63,6 +65,44 @@ test('each highlight names its release, and earlier releases\' tiles carry their
   const earlier = entries.filter((e) => e.release !== '1.38');
   assert.equal(await page.locator('.wn-tile-version').count(), earlier.length);
   assert.equal(await page.locator(`#${earlier[0].id} .section-kicker`).textContent(), `Recently · Blanc ${earlier[0].release} · October 18`);
+  await context.close();
+});
+
+test('Explore starts the tour and a screenshot opens and closes from the keyboard', async () => {
+  const { context, page } = await open('/whats-new/1.38');
+  await page.locator('.wn-intro .wn-next').press('Enter');
+  assert.deepEqual(await visibleSections(page), [ids[0]]);
+  const zoom = page.locator(`#${ids[0]} .wn-zoom`);
+  await zoom.press('Enter');
+  const viewer = page.getByRole('dialog', { name: 'Screenshot' });
+  assert.ok(await viewer.isVisible());
+  assert.equal(await viewer.locator('img').getAttribute('src'), page138.highlights[0].media.src);
+  assert.equal(await viewer.locator('img').getAttribute('alt'), page138.highlights[0].media.alt);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    const enlarged = await viewer.locator('img').boundingBox();
+    const original = await zoom.locator('img').boundingBox();
+    assert.ok(enlarged.width > original.width, 'the viewer actually enlarges the capture');
+    const { width: w, height: h } = page138.highlights[0].media;
+    assert.ok(Math.abs(enlarged.height - enlarged.width * h / w) < 1, 'the viewer preserves the capture aspect ratio');
+  }
+  await page.keyboard.press('Escape');
+  assert.ok(await viewer.isHidden());
+  assert.ok(await zoom.evaluate(el => el === document.activeElement));
+  assert.equal(new URL(page.url()).hash, `#${ids[0]}`);
+  await context.close();
+});
+
+test('every Features tour link goes to the right highlight on a phone', async () => {
+  const { context, page } = await open('/features', { viewport: { width: 390, height: 844 } });
+  const links = await page.locator('a[href^="/whats-new/"][href*="#"]').evaluateAll(nodes =>
+    [...new Set(nodes.map(node => node.getAttribute('href')))]);
+  assert.ok(links.length > 0);
+  for (const href of links) {
+    await page.goto(baseURL + href);
+    assert.deepEqual(await visibleSections(page), [href.split('#')[1]], href);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, href);
+  }
   await context.close();
 });
 
@@ -187,9 +227,9 @@ test('no analytics, no consent banner, no newsletter prompt', async () => {
 
 test('the changelog link points at the release anchor', async () => {
   const { context, page } = await open('/whats-new/1.38');
-  const line = page.locator('.wn-changelog');
-  assert.equal(await line.innerText(), 'Want every detail? Read the full changelog on blanc.day');
-  assert.equal(await line.locator('a').getAttribute('href'), '/changelog#v1-38-0');
+  const link = page.locator('.dl-header a.wn-changelog');
+  assert.match(await link.innerText(), /^Full changelog/);
+  assert.equal(await link.getAttribute('href'), '/changelog#v1-38-0');
   await context.close();
 });
 
@@ -206,6 +246,8 @@ test('Learn more opens the feature page, only where a highlight has one', async 
 test('without scripting every highlight reads in order', async () => {
   const { context, page } = await open('/whats-new/1.38', { javaScriptEnabled: false });
   assert.ok(await page.locator('.wn-intro').isVisible(), 'the intro leads');
+  assert.equal(await page.locator('.wn-next:visible, .wn-rail:visible').count(), 0);
+  assert.equal(await page.locator('.wn-zoom').first().getAttribute('href'), page138.highlights[0].media.src);
   assert.deepEqual(await visibleSections(page), ids);
   await context.close();
 });

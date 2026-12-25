@@ -42,13 +42,18 @@ const shortDate = humanDate?.replace(/,\s*\d{4}$/, '');
     {h.steps && <ol class="wn-steps">{h.steps.map((step) => <li>{rich(step).map((s) => (s.chip ? <kbd class="bang-chip">{s.chip}</kbd> : s.text))}</li>)}</ol>}
     {h.note && <p class="wn-note">{rich(h.note).map((s) => (s.chip ? <kbd class="bang-chip">{s.chip}</kbd> : s.text))}</p>}
     <div class="wn-actions">
-      <button type="button" class="cta wn-next">Next</button>
-      {h.learnMore && <a class="text-link wn-learn-more" href={h.learnMore}>learn more <span aria-hidden="true">›</span></a>}
+      <button type="button" class="cta wn-next">Next <span aria-hidden="true">→</span></button>
+      {h.learnMore && <a class="text-link wn-learn-more" href={h.learnMore}>Learn more <span aria-hidden="true">↗</span></a>}
     </div>
   </div>
   <figure class:list={['wn-media', { 'product-capture released-capture': media.kind !== 'demo' && media.kind !== 'todo' }]}>
     {media.kind === 'image' && (
-      <img src={media.src} width={media.width} height={media.height} alt={media.alt} loading={first ? 'eager' : 'lazy'} decoding="async" />
+      <a class="wn-zoom" href={media.src} aria-label={`Enlarge screenshot. ${media.alt}`}>
+        <img src={media.src} width={media.width} height={media.height} alt={media.alt} loading={first ? 'eager' : 'lazy'} decoding="async" />
+        <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>
+        </svg>
+      </a>
     )}
     {media.kind === 'video' && (
       <>

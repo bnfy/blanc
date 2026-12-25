@@ -6,6 +6,8 @@
 // frames (docs/brand-usage.md). Every page needs the owner's sign-off before it
 // deploys (docs/superpowers/specs/2026-10-19-whats-new-page-design.md).
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Blanc2Header from '../../components/Blanc2Header.astro';
+import Blanc2Footer from '../../components/Blanc2Footer.astro';
 import WhatsNewHighlight from '../../components/WhatsNewHighlight.astro';
 import data from '../../data/whats-new.json';
 import releases from '../../data/releases.json';
@@ -19,7 +21,10 @@ export function getStaticPaths() {
 }
 
 const { page } = Astro.props;
-const { release, anchor, entries, upcoming } = page;
+const { release, humanDate, anchor, entries, upcoming } = page;
+// The cover is decorative. Only show a capture from this release that
+// everyone can see, even before the platform filter runs.
+const cover = entries.find(({ current, highlight: h }) => current && !h.platforms && h.media.kind === 'image')?.highlight.media;
 ---
 <BaseLayout
   title={`What’s New in Blanc ${release} | Blanc Browser`}
@@ -31,30 +36,57 @@ const { release, anchor, entries, upcoming } = page;
   analytics={false}
   newsletterPrompt={false}
 >
+  <Blanc2Header slot="header" page="whats-new">
+    <a class="wn-changelog" href={anchor ? `/changelog#${anchor}` : '/changelog'}>Full changelog <span aria-hidden="true">↗</span></a>
+  </Blanc2Header>
+  <Blanc2Footer slot="footer" measurementControls={false} />
+
   <main id="main-content" class="wn" data-release={release}>
-    <div class="wn-stage">
+    <div class="wn-stage" aria-live="polite">
       <section class="wn-intro" aria-labelledby="wn-intro-title">
-        <img class="wn-intro-mark" src="/lockup/sunrise-mark-256.webp" width="256" height="256" alt="" />
-        <h1 id="wn-intro-title">See what’s new in Blanc</h1>
+        <div class="wn-cover-copy">
+          <p class="section-kicker">Blanc {release}{humanDate && ` · ${humanDate}`}</p>
+          <h1 id="wn-intro-title">What’s <span>new<span class="wn-stop">.</span></span></h1>
+          <button type="button" class="cta wn-next">Explore highlights <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="wn-stack" aria-hidden="true">
+          <div class="wn-print">
+            {cover && <img src={cover.src} width={cover.width} height={cover.height} alt="" />}
+          </div>
+          <svg class="wn-rays" viewBox="0 0 105 88" fill="currentColor">
+            <path d="M75 4Q90 0 93 9L88 64Q81 65 79 54ZM24 31Q23 22 35 20Q69 62 68 70Q60 71 24 31M1 79Q-1 66 8 66L51 81Q51 87 43 85Z" />
+          </svg>
+          <svg class="wn-star" viewBox="0 0 270 190" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path pathLength="1" d="M8 146Q93 146 166 94L246 30Q207 101 214 165Q173 105 84 83Q195 80 263 99Q152 106 102 175Q156 107 149 12Q190 88 243 137Q175 100 123 150" stroke-width="10"/>
+            <path pathLength="1" d="M22 163Q67 157 90 145M52 175L74 167" stroke-width="5"/>
+          </svg>
+        </div>
       </section>
       {entries.map((entry, index) => <WhatsNewHighlight {...entry} first={index === 0} />)}
     </div>
     <div class="wn-rail">
-    <nav class="wn-tiles" aria-label="Highlights">
-      {entries.map(({ highlight: h, release: from, current }, index) => (
-        <button type="button" class="wn-tile" aria-controls={h.id} aria-current={index === 0 ? 'true' : 'false'} data-platforms={h.platforms?.join(' ')}>
-          <span class="wn-tile-label">{!current && <span class="wn-tile-version">{from}</span>}{h.tile}</span>
-          {h.media.kind === 'image' && <img class="wn-tile-thumb" src={h.media.src} width={h.media.width} height={h.media.height} alt="" loading="lazy" decoding="async" />}
-          {h.media.kind === 'video' && <img class="wn-tile-thumb" src={h.media.poster} alt="" loading="lazy" decoding="async" />}
-        </button>
-      ))}
-    </nav>
-    <div class="wn-arrows">
-      <button type="button" class="wn-arrow wn-arrow--prev" aria-label="Previous highlight"><span aria-hidden="true">‹</span></button>
-      <button type="button" class="wn-arrow wn-arrow--next" aria-label="Next highlight"><span aria-hidden="true">›</span></button>
+      <nav class="wn-tiles" aria-label="Highlights">
+        {entries.map(({ highlight: h, release: from, current }) => (
+          <button type="button" class="wn-tile" aria-controls={h.id} data-platforms={h.platforms?.join(' ')}>
+            {h.media.kind === 'image' && <img class="wn-tile-thumb" src={h.media.src} width={h.media.width} height={h.media.height} alt="" loading="lazy" decoding="async" />}
+            {h.media.kind === 'video' && <img class="wn-tile-thumb" src={h.media.poster} alt="" loading="lazy" decoding="async" />}
+            <span class="wn-tile-label">
+              <span class:list={['wn-tile-release', { 'wn-tile-version': !current }]}>Blanc {from}</span>
+              {h.tile}
+            </span>
+          </button>
+        ))}
+      </nav>
+      <div class="wn-arrows">
+        <button type="button" class="wn-arrow wn-arrow--prev" aria-label="Previous highlight"><span aria-hidden="true">←</span></button>
+        <button type="button" class="wn-arrow wn-arrow--next" aria-label="Next highlight"><span aria-hidden="true">→</span></button>
+      </div>
     </div>
-    </div>
-    <p class="wn-changelog">Want every detail? <a href={anchor ? `/changelog#${anchor}` : '/changelog'}>Read the full changelog on blanc.day</a></p>
+    <dialog class="wn-viewer" aria-label="Screenshot">
+      <span class="wn-pan-hint">Swipe to pan</span>
+      <button type="button" aria-label="Close screenshot" autofocus>×</button>
+      <div class="wn-viewer-frame"></div>
+    </dialog>
   </main>
   <script src="../../scripts/whats-new.js"></script>
 </BaseLayout>
