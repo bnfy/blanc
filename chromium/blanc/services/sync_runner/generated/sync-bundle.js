@@ -1068,7 +1068,7 @@ function describe({root, folders: described}) {
     }
   };
   walk(root, []);
-  return {all, nodes};
+  return nodes;
 }
 
 /** Shipping's tree by folder key, parents first. */
@@ -1092,7 +1092,7 @@ function mirror(native) {
   const first = load()?.account !== account;
   if (first) state = {account, saved: {}, left: [], created: [], token: 0, keys: {}, folders: {}};
   const rows = state.folders, run = native.run;
-  const {all, nodes} = describe(native);
+  const nodes = describe(native);
   const clock = {at: Date.now(), tie: __require('shim:crypto').randomUUID()};
   const items = bookmarks().listBookmarks(), byAddress = new Map();
   for (const item of items) {
@@ -1134,11 +1134,11 @@ function mirror(native) {
   }
   if (moved.size) layout = {version: 1, folders: Object.fromEntries(Object.entries(layout.folders).filter(([key]) => !key.includes(BETWEEN)))};
 
-  // Deleted here. A folder first seen last run and missing now was never saved by Chromium, so
+  // Deleted here, or renamed to something Sync can't name. A folder first seen last run and missing now was never saved by Chromium, so
   // nobody deleted it. One that Sync still has favorites in waits for them to go.
   const here = new Map([...nodes.values()].map(node => [node.key, node]));
   for (const [id, row] of Object.entries(rows)) {
-    if (all.has(id)) continue;
+    if (nodes.has(id)) continue;
     const lost = row.run !== run && !row.confirmed;
     if (!lost && !here.has(pathKey(row.path))) {
       if (items.some(item => isWithin(itemKey(item), row.path))) continue;
@@ -1266,7 +1266,8 @@ function mirror(native) {
     if (leaving) next[node.id].gone = leaving;
     if (orders.length > 1) next[node.id].orders = orders.length > MAX_ORDERS ? [orders[0], ...orders.slice(1 - MAX_ORDERS)] : orders;
     if (apply) next[node.id].waiting = true;
-    if (!node.children.length && node.path !== null && !(entry && !entry.gone)) next[node.id].quiet = true;
+    // Sync holds nothing by this folder's name, so emptying it isn't a reason to send the name.
+    if (!there) next[node.id].quiet = true;
   }
   // Deleted here, but Sync still has favorites under it.
   for (const [id, row] of Object.entries(rows)) if (!next[id] && !nodes.has(id)) next[id] = row;

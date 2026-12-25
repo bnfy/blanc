@@ -57,6 +57,16 @@ public final class SyncBridge {
         }
 
         @Override
+        public @Nullable String foldersDescribe() {
+            return SyncBridge.foldersDescribe();
+        }
+
+        @Override
+        public boolean foldersApply(String describedJson, String answerJson) {
+            return SyncBridgeJni.get().foldersApply(describedJson, answerJson);
+        }
+
+        @Override
         public String canonicalUrls(String urlsJson) {
             return SyncBridgeJni.get().canonicalUrls(urlsJson);
         }
@@ -174,6 +184,11 @@ public final class SyncBridge {
         return SyncBridgeJni.get().favoritesList();
     }
 
+    /** The folders under Favorites as JSON (favorites_mirror.h), or null until they've loaded. */
+    static @Nullable String foldersDescribe() {
+        return SyncBridgeJni.get().foldersDescribe();
+    }
+
     @CalledByNative
     private static void sentAction(String id, boolean open) {
         OtherDevices.act(id, open);
@@ -239,6 +254,10 @@ public final class SyncBridge {
         @Nullable String favoritesList();
 
         void favoritesApply(String planJson);
+
+        @Nullable String foldersDescribe();
+
+        boolean foldersApply(String describedJson, String answerJson);
 
         boolean favoritesSeed(String seedJson);
 

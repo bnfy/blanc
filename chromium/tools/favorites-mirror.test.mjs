@@ -97,6 +97,28 @@ test("children Sync doesn't carry keep their places", async t => {
   assert.deepEqual(await fork.layout(), nothing);
 });
 
+// Android files favorites under Mobile bookmarks and describes only that. One left under Bookmarks
+// bar by an import still syncs, by its folder's name.
+test('a favorite the fork keeps under another top folder holds its place and keeps the folder', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b']);
+  fork.aside.add('https://example.com/bar');
+  await fork.call('phone.saveFavorite', 'https://example.com/bar', 'bar', 'Work');
+  await settle();
+  desktop.arrange('Work', 'b', 'bar', 'a');
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['b', 'a']);
+  assert.deepEqual(desktop.names('Work'), ['b', 'bar', 'a']);
+  fork.arrange('Work', 'a', 'b');
+  await settle();
+  assert.deepEqual(desktop.names('Work'), ['a', 'bar', 'b']);
+  // The folder goes from this fork; the favorite elsewhere on it still needs the name.
+  for (const name of ['a', 'b']) fork.remove(fork.favorite(name));
+  fork.remove(fork.folder('Work'));
+  await settle(3);
+  assert.deepEqual(desktop.names('Work'), ['bar']);
+  assert.equal(fork.folder('Work'), null);
+});
+
 test('one address spelled two ways is one favorite', async t => {
   const {fork, desktop, settle} = await pair(t, ['a']);
   desktop.bookmarks.saveFavorite('https://plain.example', 'plain');
@@ -186,6 +208,39 @@ test('a folder that holds only what Sync leaves out is not published as empty', 
   await settle();
   assert.equal(desktop.names('Private'), null);
   assert.deepEqual(fork.names('Private'), ['mine']);
+});
+
+test('a folder whose name Sync was never given stays unnamed when its favorites are deleted', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  // Declined at the first upload: these favorites, and the folder around them, stay here.
+  for (const name of ['mine', 'yours']) { fork.save(name, 'Private'); fork.unsent.add(`https://example.com/${name}`); }
+  await settle();
+  for (const name of ['mine', 'yours']) fork.remove(fork.favorite(name));
+  await settle(3);
+  assert.deepEqual(desktop.paths(), ['Work']);
+  assert.deepEqual(fork.names('Private'), [], 'it is still here');
+  // Used for something Sync carries, it is a folder like any other, empty again or not.
+  fork.save('b', 'Private');
+  await settle();
+  assert.deepEqual(desktop.names('Private'), ['b']);
+  fork.remove(fork.favorite('b'));
+  await settle();
+  assert.deepEqual(desktop.names('Private'), []);
+});
+
+test("an empty folder renamed to a name Sync can't use leaves its old name everywhere", async t => {
+  for (const [name, title] of [['Work', 'a name its sibling has'], ['x'.repeat(101), 'a name too long']]) {
+    const {fork, desktop, settle} = await pair(t, ['a']);
+    await fork.pass();
+    fork.folder('Later', true);
+    await settle();
+    assert.deepEqual(desktop.paths(), ['Later', 'Work'], title);
+    fork.folder('Later').name = name;
+    await settle(3);
+    assert.deepEqual(desktop.paths(), ['Work'], title);
+    assert.equal(fork.folder('Later'), null, `${title}: the old name stays gone here`);
+    assert.equal(fork.root.children.length, 2, `${title}: the renamed folder is still here`);
+  }
 });
 
 test('a folder emptied here stays everywhere', async t => {

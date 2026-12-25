@@ -38,6 +38,12 @@ final class ProfileSync {
 
         void favoritesApply(String planJson);
 
+        /** The folders under Favorites and what is in them, or null until Chromium has them. */
+        @Nullable String foldersDescribe();
+
+        /** Carries out the runner's answer about them. Whether all of it was done. */
+        boolean foldersApply(String describedJson, String answerJson);
+
         /** Chromium's form of each address, or "" where it can't hold one. */
         String canonicalUrls(String urlsJson);
 
@@ -282,7 +288,31 @@ final class ProfileSync {
                     .putLong(LAST_PASS, mHost.wallClock()).apply();
             // A merge isn't a change the runner uploads by itself, so a rename goes out now.
             if (renamed.length() > 0) mHost.call("sync.syncNow", "[[\"bookmarks\"]]", reply -> {});
+            folders();
+        });
+    }
+
+    /**
+     * The order inside each folder, and the folders that hold nothing: the runner compares the two
+     * sides and says what to change here (shims/favorites-mirror.js). Only once both hold the same
+     * favorites, and only after the account's own folders have come down once. Whatever goes wrong
+     * here is tried again by a later pass and never holds the settings up.
+     */
+    private void folders() {
+        String described = mSynced ? mHost.foldersDescribe() : null;
+        if (described == null) {
             settings();
+            return;
+        }
+        mHost.call("favorites.mirror", "[" + described + "]", reply -> {
+            JSONObject outer = parse(reply);
+            JSONObject answer = outer != null && outer.optBoolean("ok") ? outer.optJSONObject("value") : null;
+            // No token: nothing to change. Not all of it done: a later pass asks again.
+            if (answer == null || answer.isNull("token") || !mHost.foldersApply(described, answer.toString())) {
+                settings();
+                return;
+            }
+            mHost.call("favorites.mirrored", "[" + answer.optInt("token") + "]", confirmed -> settings());
         });
     }
 

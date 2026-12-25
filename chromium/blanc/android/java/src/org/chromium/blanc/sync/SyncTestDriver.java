@@ -72,6 +72,10 @@ public final class SyncTestDriver {
                             Log.w(TAG, "result " + id + " {\"ok\":true,\"value\":" + SyncBridge.favoritesList() + "}");
                             return;
                         }
+                        if ("test.folders".equals(intent.getStringExtra("method"))) {
+                            Log.w(TAG, "result " + id + " {\"ok\":true,\"value\":" + SyncBridge.foldersDescribe() + "}");
+                            return;
+                        }
                         SyncBridge.call(
                                 String.valueOf(intent.getStringExtra("method")),
                                 String.valueOf(intent.getStringExtra("args")),

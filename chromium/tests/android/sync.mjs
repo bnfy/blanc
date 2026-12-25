@@ -7,9 +7,12 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {Device, PACKAGE, adb, sleep, startFixtures} from './acceptance/support/device.mjs';
+import {jsLiteral} from '../lib/js-literal.mjs';
 import {answer, call, callNoWait, startWorker, useWorker, value} from './support/sync-device.mjs';
 
-const {peer} = createRequire(import.meta.url)('./support/sync-peer.cjs');
+const require = createRequire(import.meta.url);
+const {peer} = require('./support/sync-peer.cjs');
+const {Desktop} = require('./support/fork-favorites.cjs');
 const urls = list => [...list].map(item => item.url).sort();
 const holds = (list, url) => new Set(urls(list)).has(url);
 async function until(test, what, seconds = 30) {
@@ -201,6 +204,107 @@ async function main(argv) {
       await device.pass();
       const there = folderOf(device.module('bookmarks').listBookmarks(), ACME);
       return there === `Office${S}Accounts` ? [] : [`the peer has ${JSON.stringify(there)}`];
+    });
+
+    // The rules are tested in Node (tools/favorites-mirror.test.mjs); this is the phone carrying them
+    // out in Chromium's bookmark model, against shipping's own Favorites manager.
+    const address = name => `https://example.com/${name}`;
+    const foldersPhone = async () => {
+      const other = new Desktop('Orders', {url: worker.url, env: {records: new Map()}});
+      if (!(await other.device.sync.startNew({handle: 'tester'})).ok) throw Error('peer account');
+      for (const name of ['a', 'b', 'c']) other.save(name, 'Reading');
+      await other.pass();
+      other.device.sync.resetRequestWindowForTest();
+      const {code} = await other.device.sync.beginPairing();
+      await value('sync.joinWithCode', [code]);
+      // What a folder on the phone holds, in Chromium's order; null when it has no such folder.
+      const here = async name => {
+        const {root, folders} = await value('test.folders');
+        const byId = new Map(folders.map(folder => [folder.id, folder]));
+        const top = byId.get(root).children.map(child => byId.get(child.id)).filter(Boolean);
+        const at = name ? top.find(folder => folder.name === name) : byId.get(root);
+        return at ? at.children.map(child => byId.get(child.id)?.name ?? child.url?.split('/').pop() ?? '?') : null;
+      };
+      const exchange = async () => {
+        for (const side of ['phone', 'peer', 'phone']) {
+          await worker.quiet();
+          if (side === 'peer') { await other.pass(); continue; }
+          await value('sync.resetRequestWindowForTest');
+          await value('sync.syncNow', [], 120);
+        }
+      };
+      const reach = async (read, wanted, what) => {
+        let last;
+        for (let tries = 0; tries < 12; tries++) {
+          await exchange();
+          last = await read();
+          if (JSON.stringify(last) === JSON.stringify(wanted)) return;
+          await new Promise(done => setTimeout(done, 1000));
+        }
+        throw Error(`${what}: ${JSON.stringify(last)}, not ${JSON.stringify(wanted)}`);
+      };
+      await reach(async () => (await here('Reading'))?.sort(), ['a', 'b', 'c'], 'the folder on the phone');
+      return {other, here, exchange, reach};
+    };
+
+    await check('folder order and empty folders cross both ways', async () => {
+      const {other, here, exchange, reach} = await foldersPhone();
+      const there = name => other.names(name);
+      other.arrange('Reading', 'b', 'c', 'a');
+      other.makeFolder('Made there');
+      await reach(async () => [await here('Reading'), await here('Made there')], [['b', 'c', 'a'], []], 'an order and an empty folder from the peer');
+      await d.page(`location.assign('chrome://blanc/bookmarks.html')`);
+      await d.waitForUrl('chrome://blanc/bookmarks.html');
+      // The Favorites page's own calls, as a person's taps make them.
+      const page = async (member, ...args) => {
+        const reply = await d.page(`window.bowserPages.bookmarks.${member}(...${jsLiteral(args)})`);
+        if (!reply?.ok) throw Error(`${member}: ${JSON.stringify(reply)}`);
+      };
+      await page('createFolder', '', 'Made here');
+      await reach(async () => there('Made here'), [], 'an empty folder from the phone');
+      await page('removeFolder', 'Made there');
+      other.dropFolder('Made here');
+      await reach(async () => [there('Made there'), await here('Made here'), await here('Made there')], [null, null, null], 'both removals');
+      await page('renameFolder', 'Reading', 'Articles');
+      await reach(async () => [there('Articles'), there('Reading'), await here('Articles')], [['b', 'c', 'a'], null, ['b', 'c', 'a']], 'the renamed folder');
+      // One saved on the phone stays last, where the phone put it. One under Bookmarks bar, in a
+      // folder of the same name, syncs by that name and stays under the bar here.
+      if (!(await call('test.favoritesSeed', {items: [
+        {folders: ['Articles'], url: address('d'), title: 'd'},
+        {root: 'bar', folders: ['Articles'], url: address('bar'), title: 'bar'},
+      ]})).ok) throw Error('the seed');
+      await reach(async () => [there('Articles')?.filter(name => name !== 'bar'), there('Articles')?.length, await here('Articles')],
+        [['b', 'c', 'a', 'd'], 5, ['b', 'c', 'a', 'd']], 'one saved here and one under Bookmarks bar');
+      const settled = [other.clock(), there('Articles')];
+      for (let i = 0; i < 3; i++) await exchange();
+      const rested = [other.clock(), there('Articles')];
+      return JSON.stringify(rested) === JSON.stringify(settled) ? [] : [`at rest: ${JSON.stringify(settled)} became ${JSON.stringify(rested)}`];
+    });
+
+    await check('an order survives Blanc ending before Chromium saved it', async () => {
+      const {other, here, exchange, reach} = await foldersPhone();
+      // Chromium writes its bookmarks a couple of seconds after a change.
+      const saved = () => adb('shell', 'run-as', PACKAGE, 'sh', '-c', `'md5sum app_chrome/Default/*ookmarks*'`);
+      let lost = false;
+      for (const order of [['c', 'a', 'b'], ['b', 'c', 'a'], ['a', 'c', 'b'], ['c', 'b', 'a']]) {
+        sleep(4);
+        const before = saved();
+        other.arrange('Reading', ...order);
+        await worker.quiet();
+        await other.pass();
+        const clock = other.clock();
+        await worker.quiet();
+        await value('sync.resetRequestWindowForTest');
+        await value('sync.syncNow', [], 120);
+        await until(async () => JSON.stringify(await here('Reading')) === JSON.stringify(order), 'the order on the phone');
+        adb('shell', 'am', 'force-stop', PACKAGE);
+        lost = saved() === before;
+        await d.launch();
+        for (let i = 0; i < 3; i++) await exchange();
+        await reach(async () => [await here('Reading'), other.names('Reading'), other.clock()], [order, order, clock], 'after the restart');
+        if (lost) break;
+      }
+      return lost ? [] : ['no round ended Blanc before Chromium saved, so nothing was proven'];
     });
 
     await check('a setting a newer desktop added survives a phone edit and a restart', async () => {
