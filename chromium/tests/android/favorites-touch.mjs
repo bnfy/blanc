@@ -248,7 +248,7 @@ async function main(argv) {
       if (theme === 'light') {
         await d.page(`localStorage.setItem('blanc.android.island', 'bottom')`);
         // setPref force-stops the app, and a tab stopped as its page opens comes back as the page
-        // before it (every time when measured, and never after 6 s): let it be saved first.
+        // before it (nearly every time when measured, and never after 6 s): let it be saved first.
         sleep(6);
         await d.setPref('<string name="blanc.island_position">top</string>', 'blanc.island_position');
         await d.waitForUrl(PAGE);
