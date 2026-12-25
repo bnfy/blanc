@@ -41,7 +41,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
     private String mModel = "[]";
     private static final String FOLDERS = "{\"run\":\"run\",\"root\":\"root\",\"folders\":[]}";
     private final List<String> mFoldersApplied = new ArrayList<>();
-    private boolean FOLDERSDone = true;
+    private boolean mFoldersDone = true;
     private final List<Boolean> mSchedules = new ArrayList<>();
     private final List<Runnable> mLater = new ArrayList<>();
     private long mNow;
@@ -80,7 +80,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
     public boolean foldersApply(String described, String answer) {
         assertEquals(FOLDERS, described);
         mFoldersApplied.add(answer);
-        return FOLDERSDone;
+        return mFoldersDone;
     }
     @Override public boolean blockingEnabled() { return mBlocking; }
     @Override public void setBlockingEnabled(boolean on) { mBlocking = on; }
@@ -234,7 +234,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
     @Test
     public void anAnswerNotCarriedOutInFullIsNotReported() {
         mReplies.put("favorites.mirror", FOLDER_ANSWER);
-        FOLDERSDone = false;
+        mFoldersDone = false;
         reconcile();
         assertFalse(mCalls.contains("favorites.mirrored"));
         assertTrue(mCalls.contains("settings.exportForSync"));
