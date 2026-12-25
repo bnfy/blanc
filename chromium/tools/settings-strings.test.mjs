@@ -53,3 +53,25 @@ test('Mac Energy Saver explains the ProMotion limit on the toggle, even when off
   }
   assert.match(header, /scrolling and animations to 30 fps on ProMotion displays/);
 });
+
+// An AddString with a literal is English in every language: the Sync page and
+// the vertical tabs text size both were. Patches are read in lane order, so a
+// later patch that removes such a line clears it.
+test('no Blanc string in Settings is an English literal in settings_ui.cc', () => {
+  const literals = new Map();
+  for (const name of JSON.parse(fs.readFileSync(path.join(root, 'lanes/desktop.json'), 'utf8')).patches) {
+    const patch = fs.readFileSync(path.join(root, name), 'utf8');
+    for (const section of patch.split(/^diff --git /m).filter(s => /^\+\+\+ b\/chrome\/browser\/ui\/webui\/settings\/settings_ui\.cc$/m.test(s))) {
+      for (const [, sign, key] of section.matchAll(/^([+-])\s*(?:html_source->)?AddString\(\s*"(blanc\w+)",\s*u?"/gm))
+        literals.set(key, (literals.get(key) ?? 0) + (sign === '+' ? 1 : -1));
+    }
+  }
+  assert.ok(literals.size >= 70, `read ${literals.size} names`);
+  assert.deepEqual([...literals].filter(([, count]) => count !== 0), []);
+  const header = generate();
+  for (const language of ['en', 'de', 'es', 'fr', 'it', 'pt_BR']) {
+    const block = header.split(`kStrings_${language} = {{`)[1]?.split('}};')[0] ?? '';
+    for (const name of ['blancVerticalTabsTextSize', 'blancVerticalTabsTextSizeHint'])
+      assert.match(block, new RegExp(`\\{"${name}", u"[^"]+"\\}`), `${language} ${name}`);
+  }
+});

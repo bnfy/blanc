@@ -49,6 +49,8 @@ export const STRINGS = [
   ["blancGestureActionnextTab", "settings.gesture.action.nextTab"],
   ["blancGestureActionisland", "settings.gesture.action.island"],
 
+  ['blancVerticalTabsTextSize', 'settings.general.verticalTabsTextSize.label'],
+  ['blancVerticalTabsTextSizeHint', 'settings.general.verticalTabsTextSize.hint'],
   ['blancMiniLabel', 'settings.general.miniWindow.label'],
   ['blancMiniHint', 'settings.general.miniWindow.hint'],
   ['blancMiniUnavailable', 'settings.general.miniWindow.unavailable'],

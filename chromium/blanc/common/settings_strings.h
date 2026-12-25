@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 431> kStrings_en = {{
+inline constexpr std::array<String, 433> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -46,6 +46,8 @@ inline constexpr std::array<String, 431> kStrings_en = {{
     {"blancGestureActionpreviousTab", u"Previous tab"},
     {"blancGestureActionnextTab", u"Next tab"},
     {"blancGestureActionisland", u"Open Island"},
+    {"blancVerticalTabsTextSize", u"Vertical tab text size"},
+    {"blancVerticalTabsTextSizeHint", u"Make tab titles and group names easier to read in the vertical tab sidebar."},
     {"blancMiniLabel", u"Mini window shortcut"},
     {"blancMiniHint", u"Opens a small Blanc window over the app you're in, while Blanc is running. A mini window isn't saved, and closes after an hour unused. Open in Blanc keeps it."},
     {"blancMiniUnavailable", u"Another app is using this shortcut, or your desktop doesn't allow it. Choose another."},
@@ -447,7 +449,7 @@ inline constexpr std::array<String, 431> kStrings_en = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 431> kStrings_de = {{
+inline constexpr std::array<String, 433> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -479,6 +481,8 @@ inline constexpr std::array<String, 431> kStrings_de = {{
     {"blancGestureActionpreviousTab", u"Vorheriger Tab"},
     {"blancGestureActionnextTab", u"Nächster Tab"},
     {"blancGestureActionisland", u"Island öffnen"},
+    {"blancVerticalTabsTextSize", u"Textgröße der vertikalen Tabs"},
+    {"blancVerticalTabsTextSizeHint", u"Mach Tabtitel und Gruppennamen in der vertikalen Tab-Seitenleiste leichter lesbar."},
     {"blancMiniLabel", u"Kurzbefehl für Mini-Fenster"},
     {"blancMiniHint", u"Öffnet ein kleines Blanc-Fenster über der App, in der du gerade bist, solange Blanc läuft. Ein Mini-Fenster wird nicht gespeichert und schließt sich nach einer Stunde ohne Nutzung. „In Blanc öffnen“ behält es."},
     {"blancMiniUnavailable", u"Eine andere App verwendet diesen Kurzbefehl, oder dein Desktop erlaubt ihn nicht. Wähle einen anderen."},
@@ -880,7 +884,7 @@ inline constexpr std::array<String, 431> kStrings_de = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 431> kStrings_es = {{
+inline constexpr std::array<String, 433> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -912,6 +916,8 @@ inline constexpr std::array<String, 431> kStrings_es = {{
     {"blancGestureActionpreviousTab", u"Pestaña anterior"},
     {"blancGestureActionnextTab", u"Pestaña siguiente"},
     {"blancGestureActionisland", u"Abrir Island"},
+    {"blancVerticalTabsTextSize", u"Tamaño del texto de las pestañas verticales"},
+    {"blancVerticalTabsTextSizeHint", u"Lee mejor los títulos de las pestañas y los nombres de los grupos en la barra lateral de pestañas verticales."},
     {"blancMiniLabel", u"Atajo de la miniventana"},
     {"blancMiniHint", u"Abre una pequeña ventana de Blanc sobre la app en la que estás, mientras Blanc está abierto. Una miniventana no se guarda y se cierra tras una hora sin usarla. Abrir en Blanc la conserva."},
     {"blancMiniUnavailable", u"Otra app usa este atajo o tu escritorio no lo permite. Elige otro."},
@@ -1313,7 +1319,7 @@ inline constexpr std::array<String, 431> kStrings_es = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 431> kStrings_fr = {{
+inline constexpr std::array<String, 433> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -1345,6 +1351,8 @@ inline constexpr std::array<String, 431> kStrings_fr = {{
     {"blancGestureActionpreviousTab", u"Onglet précédent"},
     {"blancGestureActionnextTab", u"Onglet suivant"},
     {"blancGestureActionisland", u"Ouvrir l’Island"},
+    {"blancVerticalTabsTextSize", u"Taille du texte des onglets verticaux"},
+    {"blancVerticalTabsTextSizeHint", u"Facilitez la lecture des titres des onglets et des noms des groupes dans la barre latérale des onglets verticaux."},
     {"blancMiniLabel", u"Raccourci de la mini-fenêtre"},
     {"blancMiniHint", u"Ouvre une petite fenêtre Blanc par-dessus l’app où vous êtes, tant que Blanc est ouvert. Une mini-fenêtre n’est pas enregistrée et se ferme après une heure sans utilisation. Ouvrir dans Blanc la garde."},
     {"blancMiniUnavailable", u"Une autre app utilise ce raccourci, ou votre bureau ne l’autorise pas. Choisissez-en un autre."},
@@ -1746,7 +1754,7 @@ inline constexpr std::array<String, 431> kStrings_fr = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 431> kStrings_it = {{
+inline constexpr std::array<String, 433> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -1778,6 +1786,8 @@ inline constexpr std::array<String, 431> kStrings_it = {{
     {"blancGestureActionpreviousTab", u"Scheda precedente"},
     {"blancGestureActionnextTab", u"Scheda successiva"},
     {"blancGestureActionisland", u"Apri Island"},
+    {"blancVerticalTabsTextSize", u"Dimensione del testo delle schede verticali"},
+    {"blancVerticalTabsTextSizeHint", u"Leggi più facilmente i titoli delle schede e i nomi dei gruppi nella barra laterale delle schede verticali."},
     {"blancMiniLabel", u"Scorciatoia della minifinestra"},
     {"blancMiniHint", u"Apre una piccola finestra di Blanc sopra l’app in cui ti trovi, mentre Blanc è aperto. Una minifinestra non viene salvata e si chiude dopo un’ora di inutilizzo. Apri in Blanc la tiene."},
     {"blancMiniUnavailable", u"Un’altra app usa questa scorciatoia, oppure il tuo desktop non la consente. Scegline un’altra."},
@@ -2179,7 +2189,7 @@ inline constexpr std::array<String, 431> kStrings_it = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 431> kStrings_pt_BR = {{
+inline constexpr std::array<String, 433> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -2211,6 +2221,8 @@ inline constexpr std::array<String, 431> kStrings_pt_BR = {{
     {"blancGestureActionpreviousTab", u"Aba anterior"},
     {"blancGestureActionnextTab", u"Próxima aba"},
     {"blancGestureActionisland", u"Abrir a Island"},
+    {"blancVerticalTabsTextSize", u"Tamanho do texto das abas verticais"},
+    {"blancVerticalTabsTextSizeHint", u"Facilite a leitura dos títulos das abas e dos nomes dos grupos na barra lateral de abas verticais."},
     {"blancMiniLabel", u"Atalho da minijanela"},
     {"blancMiniHint", u"Abre uma pequena janela do Blanc sobre o app em que você está, enquanto o Blanc está aberto. Uma minijanela não é salva e fecha após uma hora sem uso. Abrir no Blanc a mantém."},
     {"blancMiniUnavailable", u"Outro app está usando este atalho, ou sua área de trabalho não permite. Escolha outro."},
