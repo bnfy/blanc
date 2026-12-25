@@ -10,6 +10,7 @@ import '../styles/blanc-2/story.css';
 import '../styles/blanc-2/extensions.css';
 import '../styles/blanc-2/features.css';
 import '../styles/blanc-2/site.css';
+import MobileShowcase from '../components/MobileShowcase.astro';
 import HomeIsland from '../components/HomeIsland.astro';
 
 const title = 'Blanc 2 — Try the desktop browser beta';
@@ -75,7 +76,7 @@ const home = SITE_ORIGIN + '/';
     <a class="mail-link" data-track="feature_cta_click" data-feature="blanc-mail" data-cta-position="home-mail-header" href="/mail"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3.5"/><path d="m3 6 8 6a1.7 1.7 0 0 0 2 0l8-6"/></svg>Blancmail</a>
     <SearchTrigger />
   </nav>
-  <a class="button" href="#download" data-track="feature_cta_click" data-feature="desktop-beta" data-cta-position="home-beta-header">Try the beta <img src="/blanc-2/arrow-down.svg" alt=""></a>
+  <a class="button" href="#download" data-track="feature_cta_click" data-feature="desktop-beta" data-cta-position="home-beta-header"><span>Try the beta</span> <img src="/blanc-2/arrow-down.svg" alt=""></a>
 </header>
 <div class="hero wrap" id="main-content" tabindex="-1">
   <div class="lead">
@@ -169,6 +170,8 @@ const home = SITE_ORIGIN + '/';
   </div>
 </section>
 
+<MobileShowcase />
+
 <section class="beta" id="download" aria-labelledby="beta-name">
  <div class="pair wrap">
   <figure class="bounce" aria-label="A dancer balances on a raised pin between two favorite sites.">
@@ -244,7 +247,7 @@ const home = SITE_ORIGIN + '/';
       </details>
       <details>
         <summary>Can I use Chrome extensions?</summary>
-        <p>Yes. Click the puzzle piece in the Island and choose <strong>Discover</strong> to browse the Chrome Web Store. Under <strong>Installed</strong>, you can review site access or turn an extension off. <a href="#extensions">See the demo</a>.</p>
+        <p>On desktop, yes. Click the puzzle piece in the Island and choose <strong>Discover</strong> to browse the Chrome Web Store. Under <strong>Installed</strong>, you can review site access or turn an extension off. <a href="#extensions">See the demo</a>.</p>
       </details>
       <details>
         <summary>Will my sites and streaming services work?</summary>
