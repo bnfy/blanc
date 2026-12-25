@@ -17,7 +17,7 @@ let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
 
-async function openPage(path = '/blanc-1', width = 1440, height = 900) {
+async function openPage(path = '/blanc-1/tour', width = 1440, height = 900) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
   const page = await context.newPage();
   // No analytics or other remote requests leave these tests.
@@ -36,7 +36,7 @@ const skip = reservations.open ? false : 'reservations are closed (mail-reservat
 test('the banner leads the site pages, and stays off the Mail, legal and What\'s New pages', { skip }, async () => {
   const { page, context } = await openPage(null);
   try {
-    const path = '/blanc-1';
+    const path = '/blanc-1/tour';
     await page.goto(`${baseURL}${path}`);
     const banner = page.locator('.mail-reserve-banner');
     assert.equal(await banner.count(), 1, `${path}: one banner`);
@@ -52,7 +52,7 @@ test('the banner leads the site pages, and stays off the Mail, legal and What\'s
 });
 
 test('the banner scrolls away while the header stays at the top', { skip }, async () => {
-  const path = '/blanc-1';
+  const path = '/blanc-1/tour';
   const { page, context } = await openPage(path);
   try {
     await page.evaluate(() => scrollTo(0, 600));
@@ -68,7 +68,7 @@ test('the banner scrolls away while the header stays at the top', { skip }, asyn
 
 test('phones show only the short ask and the Join button, on one 40px line, with nothing overflowing', { skip }, async () => {
   for (const width of [320, 375, 640, 641, 1440]) {
-    const { page, context } = await openPage('/blanc-1', width);
+    const { page, context } = await openPage('/blanc-1/tour', width);
     try {
       const state = await page.evaluate(() => {
         const banner = document.querySelector('.mail-reserve-banner');
@@ -94,7 +94,7 @@ test('phones show only the short ask and the Join button, on one 40px line, with
 });
 
 test('clicking the banner opens the iPhone beta on /mail', { skip }, async () => {
-  const { page, context } = await openPage('/blanc-1', 390);
+  const { page, context } = await openPage('/blanc-1/tour', 390);
   try {
     await page.locator('.mail-reserve-banner').click();
     await page.waitForURL(url => new URL(url).pathname === '/mail' && new URL(url).hash === '#download');
@@ -103,7 +103,7 @@ test('clicking the banner opens the iPhone beta on /mail', { skip }, async () =>
 
 test('the open phone menu fits under the banner before the page scrolls', { skip }, async () => {
   // A phone on its side: short enough that the menu, with Browser open, scrolls.
-  const { page, context } = await openPage('/blanc-1', 844, 390);
+  const { page, context } = await openPage('/blanc-1/tour', 844, 390);
   try {
     await page.locator('.site-menu-toggle').click();
     await page.locator('[data-browser-trigger]').click();

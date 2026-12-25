@@ -22,7 +22,7 @@ async function openHome({ width = 1440, height = 900, reducedMotion = 'reduce', 
     return route.continue();
   });
   await page.addInitScript(() => localStorage.setItem('measurement-consent-v2', 'denied'));
-  await page.goto(`${baseURL}/blanc-1${hash}`);
+  await page.goto(`${baseURL}/blanc-1/tour${hash}`);
   await page.evaluate(() => document.fonts.ready);
   return { page, close: () => context.close() };
 }
@@ -32,7 +32,7 @@ async function openHome({ width = 1440, height = 900, reducedMotion = 'reduce', 
 for (const [width, height, userAgent, download] of [
   [320, 640, 'Windows', '/dl/win'],
   [390, 844, 'Linux', '/dl/linux'],
-  [768, 1024, 'Macintosh', '/download'],
+  [768, 1024, 'Macintosh', '/download#legacy'],
   [1280, 720, 'Linux', '/dl/linux'],
   [1440, 900, 'Windows', '/dl/win'],
 ]) {

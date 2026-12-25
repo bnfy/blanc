@@ -16,7 +16,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
-async function openPage(path = '/blanc-1', width = 1440) {
+async function openPage(path = '/blanc-1/tour', width = 1440) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
   // No analytics or other remote requests leave these tests.
@@ -35,7 +35,7 @@ const allo = /^"?Allo"?,/;
 const text = /^"?Allo Text"?, "?Allo Fallback/;
 
 test('the homepage names both apps and uses the site’s Allo Display and Text stacks', async () => {
-  const { page, context } = await openPage('/blanc-1');
+  const { page, context } = await openPage('/blanc-1/tour');
   try {
     const type = await page.evaluate(() => {
       const font = selector => getComputedStyle(document.querySelector(selector));
@@ -72,7 +72,7 @@ test('the homepage names both apps and uses the site’s Allo Display and Text s
 const legalRoutes = ['/privacy', '/terms'];
 // /mail is set in Allo, the Blancmail apps' typeface (owner, December 4,
 // 2026); its own test is test/site/mail-overview.test.mjs.
-const routes = ['/features', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles', '/features/sync', '/features/security', '/bangs', '/ublock-origin-after-chrome', '/features/ad-blocking', '/features/private-tabs', '/download', '/changelog', '/about', '/faq', '/media', '/ambassadors', '/roadmap', '/compare', '/support', '/patron', '/privacy', '/terms'];
+const routes = ['/blanc-1', '/features', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles', '/features/sync', '/features/security', '/bangs', '/ublock-origin-after-chrome', '/features/ad-blocking', '/features/private-tabs', '/download', '/changelog', '/about', '/faq', '/media', '/ambassadors', '/roadmap', '/compare', '/support', '/patron', '/privacy', '/terms'];
 
 test('every page headline and section heading is Allo Display at 0 tracking, text is Allo Text, and nothing overflows', { timeout: 180000 }, async () => {
   const { page, context } = await openPage(null);
@@ -116,10 +116,10 @@ test('every page headline and section heading is Allo Display at 0 tracking, tex
 test('no Blancmail surface uses Blubird, and its headings are Allo', { timeout: 120000 }, async () => {
   const { page, context } = await openPage(null);
   try {
-    for (const route of ['/blanc-1', '/mail', '/mail/compare', '/mail/reserve', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/mail/privacy', '/mail/terms', '/mail/survey']) {
+    for (const route of ['/blanc-1/tour', '/mail', '/mail/compare', '/mail/reserve', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/mail/privacy', '/mail/terms', '/mail/survey']) {
       const response = await page.goto(`${baseURL}${route}`);
       assert.equal(response.status(), 200, route);
-      const scope = route === '/blanc-1' ? '#blanc-mail' : 'main';
+      const scope = route === '/blanc-1/tour' ? '#blanc-mail' : 'main';
       const type = await page.evaluate((scope) => {
         const root = document.querySelector(scope);
         if (!root) return null;
@@ -138,7 +138,7 @@ test('no Blancmail surface uses Blubird, and its headings are Allo', { timeout: 
 });
 
 test('no page declares Newsreader or Blubird any more', async () => {
-  for (const route of ['/', '/blanc-1', '/features', '/media', '/mail']) {
+  for (const route of ['/', '/blanc-1/tour', '/features', '/media', '/mail']) {
     const { page, context } = await openPage(route);
     try {
       const declared = await page.evaluate(() => [...document.fonts].filter(f => /Newsreader|Blubird/.test(f.family)).map(f => f.family));

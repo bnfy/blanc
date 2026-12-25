@@ -5,7 +5,7 @@
 // once the Blancmail 1.0 scope is decided. The values below are the Worker's
 // ids (src/survey.js); the privacy page's "Blancmail survey" section
 // describes the same contract. Change all three together. The button starts
-// disabled and the script enables it, like MailWaitlistForm.astro.
+// disabled and the script enables it, once the form is ready.
 const accounts = [
   ['gmail', 'Gmail'],
   ['proton', 'Proton Mail'],
@@ -54,7 +54,7 @@ const features = [
     <textarea id="mailSurveyNote" name="note" rows="4" maxlength="500" aria-describedby="mailSurveyNoteHelp"></textarea>
     <p class="mail-survey-help" id="mailSurveyNoteHelp">Please don’t include personal details. Or skip the questions and just send a suggestion.</p>
   </div>
-  <input class="mail-waitlist-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <input class="mail-survey-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button type="submit" class="mail-survey-submit" disabled>Send my answers</button>
   <p class="mail-survey-status" role="status" aria-live="polite"></p>
   <noscript><p class="mail-survey-help">Turn on JavaScript to answer the survey.</p></noscript>

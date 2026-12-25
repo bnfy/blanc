@@ -19,8 +19,7 @@ export function indexPage(html, path) {
   if (/<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html)) return [];
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
   if (!main) return [];
-  const pageTitle = plainText(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? path).replace(/\s*[—|]\s*Blanc.*$/, '');
-  const title = path === '/blanc-1' ? pageTitle.replace(/^Blanc\b/, 'Blanc 1') : pageTitle;
+  const title = plainText(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? path).replace(/\s*[—|]\s*Blanc.*$/, '');
   const category = path.startsWith('/features') ? 'Features' : path.startsWith('/mail') ? 'Mail' : path.startsWith('/whats-new') || path === '/changelog' ? 'Release notes' : path === '/support' ? 'Support' : 'Website';
   const documents = [];
   // The bang directory already has its own dedicated search. Thousands of

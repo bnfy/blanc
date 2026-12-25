@@ -246,11 +246,53 @@ test('Inline Subscribe validates, closes with Escape, retries and confirms witho
   assert.equal(page.url(), url);
 });
 
+test('Blanc 1 keeps its gold mark and routes downloads to the desktop legacy chooser', async (t) => {
+  const page = await home(t, 1280);
+  await page.locator('.legacy summary').click();
+  await page.locator('a[href="/blanc-1"]').click();
+  await page.waitForURL(base + '/blanc-1');
+  assert.equal(await page.locator('h1').innerText(), 'Blanc 1');
+  assert.equal(await page.locator('.blanc-lockup-mark[href*="sunrise-mark"]').count(), 2);
+  assert.equal(await page.locator('.sunrise-lake image').getAttribute('href'), '/lockup/sunrise-mark-2048.webp');
+  assert.equal(await page.locator('.sunrise-lake').evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  assert.equal(await page.locator('.original-actions a').last().getAttribute('href'), '/download#betas');
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 820 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const sun = await page.locator('.lake-sun').boundingBox();
+    assert.ok(Math.abs(sun.x + sun.width / 2 - width / 2) < 1);
+    assert.ok((await page.locator('.original-actions').boundingBox()).y < sun.y);
+  }
+  await page.waitForFunction(() => {
+    const images = [...document.querySelectorAll('.original-demo img')];
+    return images.length === 2 && images.every(img => img.complete && img.naturalWidth > 0);
+  });
+  const toggle = page.getByRole('switch', { name: 'Expanded Island' });
+  await page.locator('label[for="original-toggle"]').click();
+  assert.ok(await toggle.isChecked());
+  await toggle.press('Space');
+  assert.ok(!await toggle.isChecked());
+  await page.locator('.original-actions a[href="/download#legacy"]').click();
+  await page.locator('#legacy[open] .dl-installer:visible').first().waitFor();
+  assert.equal(page.url(), base + '/download#legacy');
+});
+
+test('old Blanc 1 bookmarks reach the unlisted original tour without losing their query', async (t) => {
+  const page = await home(t, 390);
+  await page.goto(base + '/blanc-1?ref=old#compare');
+  await page.waitForURL(base + '/blanc-1/tour?ref=old#compare');
+  await page.locator('#compare[open]').waitFor();
+  assert.match(await page.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
+  const index = await (await page.request.get(base + '/search-index.json')).json();
+  assert.ok(index.find(entry => entry.url === '/blanc-1').title.startsWith('Blanc 1 —'));
+  assert.ok(!index.some(entry => entry.url.startsWith('/blanc-1/tour')));
+});
+
 test('Newsletter links open the field and legacy links retain their target', async (t) => {
   const page = await home(t, 1280, { fragment: '#newsletter' });
   await page.locator('#newsletterEmail:focus').waitFor();
   await page.goto(base + '/?from=test#switch');
-  await page.waitForURL('**/blanc-1?from=test#switch');
+  await page.waitForURL('**/blanc-1/tour?from=test#switch');
   await page.locator('#switch').waitFor({ state: 'attached' });
 });
 

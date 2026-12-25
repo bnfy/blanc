@@ -162,6 +162,34 @@ export function newsletterPage(state, localPreview = false) {
   return renderResult(page, art, { localPreview });
 }
 
+// Legacy email links never forward a token or enroll the visitor.
+export function waitlistPage(path, state, localPreview = false) {
+  const mail = path === '/mail-waitlist';
+  const name = mail ? 'Blancmail waitlist' : 'Blanc for Android beta list';
+  const download = mail
+    ? { action: 'Get Blancmail for Mac', path: '/mail#mac' }
+    : { action: 'Get Blanc for Android', path: '/download#android' };
+  const closed = {
+    title: 'Waitlist closed', headline: 'No wait needed', long: true,
+    copy: mail
+      ? 'The Blancmail waitlist is closed. You can download the Mac beta now.'
+      : 'The Blanc for Android beta list is closed. You can get Blanc on Google Play now.',
+    ...download,
+  };
+  const removed = {
+    title: 'Removal complete', headline: 'You’re off the list', long: true,
+    copy: `We removed your email address from the ${name} only.`,
+    ...download,
+  };
+  const inactive = {
+    title: 'Removal link inactive', headline: 'This link is inactive', long: true,
+    copy: `You may already be off the ${name}. Need help? Contact us.`,
+    action: 'Contact support', path: '/support#contact',
+  };
+  const page = { closed, unsubscribed: removed, inactive }[state];
+  return renderResult(page, state === 'inactive' ? envelope(false) : plane, { localPreview });
+}
+
 // Only pass trusted static copy and artwork here. No submitted form fields.
 export async function renderResult(page, art, { status = 200, cors = {}, localPreview = false } = {}) {
   const origin = localPreview ? '' : 'https://blanc.day';

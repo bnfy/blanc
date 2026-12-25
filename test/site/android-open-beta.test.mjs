@@ -4,9 +4,7 @@
 // 1.0.0 reached the production track on December 10, 2026
 // (docs/website-android-1.0-2026-12-10-claims.json). The signup form at
 // blanc.day/android-beta is gone; old links open the Android download tab. The
-// beta list itself stays until the beta ends (the newsletter Worker's
-// /android-beta route, test/unit/newsletter-worker.test.js), so the privacy
-// page still describes it.
+// former list keeps its original removal links.
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -30,13 +28,24 @@ test('/android-beta has a noindex fallback to the Android tab on Download', asyn
   assert.doesNotMatch(sitemap, /\/android-beta</);
 });
 
-test('the privacy page still describes the beta list until the beta ends', async () => {
-  const privacy = await read('site/src/pages/privacy.astro');
-  assert.match(privacy, /<h3 id="android-beta">Blanc for Android beta \(optional, double opt-in\)<\/h3>/);
-  assert.match(privacy, /Until Blanc for Android opened as a beta on Google Play on December 9, 2026/);
-  assert.match(privacy, /does not subscribe you to the newsletter or the Blancmail waitlist/);
-  assert.match(privacy, /we delete the whole beta list and those notices/);
-  assert.match(privacy, /Google Play receives the addresses of confirmed Android beta testers/);
+test('both waitlists are closed and the old privacy links explain removal', async () => {
+  const privacy = await read('site/dist/privacy.html');
+  for (const [id, title, page, anchor] of [
+    ['android-beta', 'Blanc for Android beta list', 'download', 'android'],
+    ['mail-waitlist', 'Blancmail waitlist', 'mail', 'mac'],
+  ]) {
+    const section = privacy.split('id="' + id + '">')[1]?.split(/<h[23]/)[0] ?? '';
+    assert.ok(section.startsWith(title + ' (closed)'));
+    assert.ok(section.includes('href="/' + page + '#' + anchor + '"'));
+    assert.match(section, /no longer accept signups or confirmations/);
+    assert.match(section, /newsletter/);
+    assert.match(section, /removal link/);
+    assert.match(section, /mailto:support@blanc.day/);
+    assert.doesNotMatch(await read('site/dist/' + page + '.html'), /data-mail-waitlist|android-beta-form|workers\.dev\/(?:mail-waitlist|android-beta)/);
+  }
+  assert.match(privacy, /Google Play received the addresses of Android beta testers/);
+  assert.match(privacy, /also remove you from the Google Play tester list/);
+  assert.match(privacy, /delete the lists and signup notices/);
 });
 
 test('the Download page has an Android tab that leads only to the Google Play listing', async () => {

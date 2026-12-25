@@ -582,6 +582,42 @@ async function main(argv) {
       return peerTabs(device).has('https://shared.example/') ? ['still shared after turning it off'] : [];
     });
 
+    await check('an open tab reaches a peer with its icon, and keeps it over a restart', async () => {
+      const device = await paired('Icons');
+      await value('sync.setSyncTabs', [true]);
+      await d.view('https://site.example/icon');
+      sleep(3);
+      // In front of the other, so that one isn't loaded again after the restart below.
+      await d.view('https://plain.example/');
+      const icons = async () => {
+        // Going home is one of the times the phone reports its tabs.
+        adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
+        sleep(3);
+        await d.launch();
+        await value('sync.resetRequestWindowForTest');
+        await value('sync.syncNow', [['session', 'icons']], 240);
+        device.sync.resetRequestWindowForTest();
+        await device.sync.syncNow(['session', 'icons']);
+        return new Map([...device.sync.listRemoteDevices()].flatMap(entry => [...entry.tabs]).map(tab => [tab.url, tab.favicon]));
+      };
+      const problems = [];
+      for (const when of ['first', 'after a restart']) {
+        const seen = await icons();
+        const icon = seen.get('https://site.example/icon');
+        const side = icon ? Buffer.from(icon.split(',')[1], 'base64').readUInt32BE(16) : 0;
+        if (side !== 32) problems.push(`${when}: ${seen.has('https://site.example/icon') ? `the icon is ${side || 'missing'}` : 'the tab is missing'}`);
+        if (seen.get('https://plain.example/') !== null) problems.push(`${when}: a page without an icon shows ${seen.get('https://plain.example/')}`);
+        if (when === 'first') {
+          // Chromium writes a page's icon to its database up to ten seconds after it loads.
+          sleep(12);
+          adb('shell', 'am', 'force-stop', PACKAGE);
+          await d.launch();
+          sleep(3);
+        }
+      }
+      return problems;
+    });
+
     await check('a tab closed here reaches a peer, a peer\'s close reopens from the palette, a private close stays', async () => {
       const device = await paired('Closer');
       await value('sync.setSyncSpaces', [true]);

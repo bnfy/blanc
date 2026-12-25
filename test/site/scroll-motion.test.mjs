@@ -24,10 +24,10 @@ async function openPage(path) {
 // animation never starts. That shipped with the October 2026 homepage and only
 // the unminified dev server showed the motion.
 test('no built stylesheet folds a scroll timeline into the animation shorthand', async () => {
-  const page = await openPage('/blanc-1');
+  const page = await openPage('/blanc-1/tour');
   try {
     const sheets = new Set();
-    for (const path of ['/', '/blanc-1', '/mail', '/features']) {
+    for (const path of ['/', '/blanc-1/tour', '/mail', '/features']) {
       await page.goto(`${baseURL}${path}`);
       for (const href of await page.locator('link[rel="stylesheet"]').evaluateAll(links => links.map(link => link.href))) sheets.add(href);
     }
@@ -41,7 +41,7 @@ test('no built stylesheet folds a scroll timeline into the animation shorthand',
 });
 
 test('the homepage’s scroll-driven motion runs in the built site', async () => {
-  const page = await openPage('/blanc-1');
+  const page = await openPage('/blanc-1/tour');
   try {
     if (!await page.evaluate(() => CSS.supports('animation-timeline', 'view()'))) return;
     const motion = await page.evaluate(() => {

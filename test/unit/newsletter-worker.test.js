@@ -410,77 +410,104 @@ test('deploy gate requires the sender to be covered by a verified Resend domain'
   );
 });
 
-function waitlistRequest(body, headers = {}) {
-  return new Request('https://newsletter.test/mail-waitlist', {
-    method: 'POST',
-    headers: {
-      Origin: 'https://blanc.day',
-      'CF-Connecting-IP': '203.0.113.20',
-      'Content-Type': 'application/json',
-      ...headers,
-    },
-    body: JSON.stringify(body),
-  });
-}
-
 const admin = (pathname, method = 'GET', token = 'admin') => new Request(`https://newsletter.test${pathname}`, {
   method,
   headers: token ? { Authorization: `Bearer ${token}` } : {},
 });
 
-test('the Mail waitlist uses its own double opt-in and never joins the newsletter', async (t) => {
-  const env = { ...environment(), ADMIN_TOKEN: 'admin' };
-  const originalFetch = globalThis.fetch;
-  let mail;
-  globalThis.fetch = async (_url, init) => {
-    mail = JSON.parse(init.body);
-    return new Response(JSON.stringify({ id: 'mail-1' }), { status: 200 });
-  };
-  t.after(() => { globalThis.fetch = originalFetch; });
+const retiredLists = [
+  { path: '/mail-waitlist', prefix: 'mailwait', download: '/mail#mac', label: 'Blancmail waitlist' },
+  { path: '/android-beta', prefix: 'androidbeta', download: '/download#android', label: 'Blanc for Android beta list' },
+];
 
-  assert.equal((await worker.fetch(waitlistRequest({ email: 'a@example.com' }, { Origin: 'https://evil.example' }), env)).status, 403);
-  const pending = await worker.fetch(waitlistRequest({ email: ' Person@Example.com ', website: '' }), env);
-  assert.equal(pending.status, 202);
-  assert.match(mail.subject, /Blanc Mail waitlist/);
-  assert.match(mail.text, /does not subscribe you to the Blanc newsletter/);
-  assert.match(mail.text, /deleted after the launch announcement/);
-  assert.equal(await env.SUBSCRIBERS.get('mailwait:person@example.com'), null);
+const hashToken = value => require('node:crypto').createHash('sha256').update(value).digest('hex');
+const legacyLink = path => new Request('https://blanc-newsletter.bnfy-441.workers.dev' + path);
 
-  // A waitlist token never confirms a newsletter subscription.
-  const token = mail.text.match(/\/mail-waitlist\/confirm\?token=([A-Za-z0-9_-]{43})/)?.[1];
-  assert.ok(token);
-  assert.equal((await (await worker.fetch(new Request(`https://newsletter.test/confirm?token=${token}`), env)).text()).includes('invalid or expired'), true);
+for (const { path, prefix, download, label } of retiredLists) {
+  test(`${path} refuses new signups before parsing, storing or emailing anything`, async (t) => {
+    const env = environment();
+    const send = t.mock.method(globalThis, 'fetch', async () => new Response('{}'));
+    const headers = { Origin: 'https://blanc.day', 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.20' };
+    const endpoint = 'https://newsletter.test' + path;
+    const post = (body, origin = headers.Origin) => new Request(endpoint, {
+      method: 'POST', headers: { ...headers, Origin: origin }, body,
+    });
+    assert.equal((await worker.fetch(post('{}', 'https://evil.example'), env)).status, 403);
+    assert.equal((await worker.fetch(new Request(endpoint, { method: 'OPTIONS', headers }), env)).status, 204);
+    for (const body of ['invalid', '{"email":"person@example.com"}', '{"email":"bot@example.com","website":"spam"}']) {
+      const request = post(body);
+      const response = await worker.fetch(request, env);
+      assert.equal(request.bodyUsed, false);
+      assert.equal(response.status, 410);
+      assert.equal(response.headers.get('Access-Control-Allow-Origin'), headers.Origin);
+      assert.equal(response.headers.get('Cache-Control'), 'no-store');
+      assert.deepEqual(await response.json(), { error: 'waitlist closed' });
+    }
+    assert.equal(send.mock.callCount(), 0);
+    assert.equal(env.SUBSCRIBERS.gets, 0);
+    assert.equal(env.SUBSCRIBERS.values.size, 0);
+  });
 
-  const confirmed = await worker.fetch(new Request(`https://newsletter.test/mail-waitlist/confirm?token=${token}`), env);
-  assert.match(await confirmed.text(), /on the waitlist/);
-  const record = await env.SUBSCRIBERS.get('mailwait:person@example.com', { type: 'json' });
-  assert.match(record.unsubscribeToken, /^[A-Za-z0-9_-]{43}$/);
-  assert.equal(await env.SUBSCRIBERS.get('sub:person@example.com'), null);
+  test(`${path} old confirmations cannot enroll, notify or reactivate a pending address`, async (t) => {
+    const env = { ...environment(), SIGNUP_ALERT_TO: 'support@blanc.day', RESEND_CONTACTS_API_KEY: 'test', RESEND_SEGMENT_ID: 'seg' };
+    const send = t.mock.method(globalThis, 'fetch', async () => new Response('{}'));
+    const token = 'c'.repeat(43);
+    const key = prefix + '-pending:' + hashToken(token);
+    await env.SUBSCRIBERS.put(key, JSON.stringify({ email: 'person@example.com', unsubscribeToken: 'r'.repeat(43) }));
+    const before = new Map(env.SUBSCRIBERS.values);
+    for (const query of ['', '?token=bad', '?token=' + token]) {
+      const response = await worker.fetch(legacyLink(path + '/confirm' + query), env);
+      const html = await checkResultPage(response, label + ' is closed', download, 200);
+      assert.ok(!html.includes(token));
+    }
+    assert.equal(env.SUBSCRIBERS.gets, 0);
+    assert.deepEqual(env.SUBSCRIBERS.values, before);
+    assert.equal(send.mock.callCount(), 0);
+    assert.match(await (await worker.fetch(legacyLink('/confirm?token=' + token), env)).text(), /invalid or expired/);
+  });
 
-  const newsletter = await (await worker.fetch(admin('/subscribers'), env)).json();
-  assert.equal(newsletter.count, 0);
-  const waitlist = await (await worker.fetch(admin('/mail-waitlist/members'), env)).json();
-  assert.deepEqual(waitlist.subscribers.map(({ email }) => email), ['person@example.com']);
-  assert.match(waitlist.subscribers[0].unsubscribeUrl, /\/mail-waitlist\/leave\?token=/);
+  test(`${path} preserves original leave URLs and removes only the selected list, even for a shared address`, async (t) => {
+    const env = { ...environment(), ADMIN_TOKEN: 'admin', RESEND_CONTACTS_API_KEY: 'test', RESEND_SEGMENT_ID: 'seg' };
+    const send = t.mock.method(globalThis, 'fetch', async () => new Response('{}'));
+    const db = env.SUBSCRIBERS;
+    const email = 'person@example.com';
+    const token = 'r'.repeat(43);
+    const confirmHash = hashToken('c'.repeat(43));
+    const record = { ts: 't', unsubscribeToken: token, confirmHash };
+    await db.put('sub:' + email, '{}');
+    const other = retiredLists.find(list => list.path !== path);
+    await db.put(other.prefix + ':' + email, '{}');
+    await db.put(other.prefix + '-leave:' + hashToken('z'.repeat(43)), email);
+    const untouched = new Map(db.values);
+    await db.put(prefix + ':' + email, JSON.stringify(record), { metadata: record });
+    await db.put(prefix + '-leave:' + hashToken(token), email);
+    await db.put(prefix + '-pending:' + confirmHash, JSON.stringify({ email, confirmedAt: 't' }));
+    const before = new Map(db.values);
+    const exported = await (await worker.fetch(admin(path + '/members'), env)).json();
+    const url = legacyLink(path + '/leave?token=' + token).url;
+    assert.deepEqual(exported.subscribers, [{ email, ts: 't', unsubscribeUrl: url }]);
+    for (const bad of [path + '/leave', path + '/leave?token=bad', other.path + '/leave?token=' + token, '/unsubscribe?token=' + token]) {
+      await checkResultPage(await worker.fetch(legacyLink(bad), env), 'This link is inactive', '/support#contact', 200);
+    }
+    assert.deepEqual(db.values, before);
+    const removed = await checkResultPage(await worker.fetch(new Request(url), env), 'removed your email address from the ' + label, download, 200);
+    assert.ok(!removed.includes(token));
+    assert.deepEqual(db.values, untouched);
+    const deletes = db.deletes;
+    await checkResultPage(await worker.fetch(new Request(url), env), 'This link is inactive', '/support#contact', 200);
+    assert.equal(db.deletes, deletes);
+    assert.equal(send.mock.callCount(), 0);
+  });
 
-  const left = await worker.fetch(new Request(`https://newsletter.test/mail-waitlist/leave?token=${record.unsubscribeToken}`), env);
-  assert.match(await left.text(), /removed from the Blanc Mail waitlist/);
-  assert.equal(await env.SUBSCRIBERS.get('mailwait:person@example.com'), null);
-});
-
-test('waitlist honeypot quarantine stays separate from the newsletter quarantine', async (t) => {
-  const env = environment();
-  const originalFetch = globalThis.fetch;
-  let mailCalls = 0;
-  globalThis.fetch = async () => { mailCalls += 1; return new Response('{}'); };
-  t.after(() => { globalThis.fetch = originalFetch; });
-
-  const trapped = await worker.fetch(waitlistRequest({ email: 'bot@example.com', website: 'x' }), env);
-  assert.equal(trapped.status, 202);
-  assert.equal(mailCalls, 0);
-  assert.ok(await env.SUBSCRIBERS.get('mailwait-hp:bot@example.com'));
-  assert.equal(await env.SUBSCRIBERS.get('hp:bot@example.com'), null);
-});
+  test(`${path} removal also works for records from before confirmation markers`, async () => {
+    const env = environment();
+    const token = 'a'.repeat(43);
+    await env.SUBSCRIBERS.put(prefix + ':old@example.com', JSON.stringify({ ts: 't', unsubscribeToken: token }));
+    await env.SUBSCRIBERS.put(prefix + '-leave:' + hashToken(token), 'old@example.com');
+    await checkResultPage(await worker.fetch(legacyLink(path + '/leave?token=' + token), env), 'Removal complete', download, 200);
+    assert.equal(env.SUBSCRIBERS.values.size, 0);
+  });
+}
 
 test('waitlist admin endpoints fail closed and purge only waitlist records', async (t) => {
   const env = { ...environment(), ADMIN_TOKEN: 'admin' };
@@ -503,19 +530,11 @@ test('waitlist admin endpoints fail closed and purge only waitlist records', asy
   assert.deepEqual([...env.SUBSCRIBERS.values.keys()], ['sub:reader@example.com']);
 });
 
-test('the Mail waitlist form, CSP and privacy disclosure describe the Worker contract', () => {
+test('the retired waitlist has no form and keeps its privacy information', () => {
   const site = (name) => readFileSync(path.resolve(__dirname, '../../site', name), 'utf8');
-  const form = site('src/components/MailWaitlistForm.astro');
-  assert.match(form, /'https:\/\/blanc-newsletter\.bnfy-441\.workers\.dev\/mail-waitlist'/);
-  assert.match(form, /<form class="mail-waitlist"[^>]*method="post"/, 'an address never lands in the page URL');
-  assert.match(form, /name="website" tabindex="-1" autocomplete="off" aria-hidden="true"/);
-  assert.match(form, /<button type="submit"[^>]*\bdisabled>/, 'no submission before the script is ready');
-  assert.match(form, /button\.disabled = false;\n/);
-  assert.match(form, /separate from the Blanc newsletter/);
-  assert.match(form, /delete it after the launch announcement/);
-  assert.match(form, /href="\/privacy#mail-waitlist"/);
-  // The Mac app is out (owner, December 17, 2026): /mail offers the download, not the waitlist.
-  assert.doesNotMatch(site('src/pages/mail.astro'), /<MailWaitlistForm/);
+  assert.ok(!existsSync(path.resolve(__dirname, '../../site/src/components/MailWaitlistForm.astro')));
+  assert.doesNotMatch(site('src/pages/mail.astro'), /MailWaitlistForm|data-mail-waitlist/);
+  assert.match(site('src/pages/mail.astro'), /Download Mac beta/);
   // Legal pages carry no social-sharing metadata, like /privacy and /terms.
   for (const page of ['src/pages/mail/privacy.astro', 'src/pages/mail/terms.astro']) {
     assert.match(site(page), /header="legal" analytics=\{false\} social="none"/, page);
@@ -523,10 +542,10 @@ test('the Mail waitlist form, CSP and privacy disclosure describe the Worker con
   const headers = readFileSync(SITE_HEADERS_PATH, 'utf8');
   assert.match(headers, /connect-src [^;]*https:\/\/blanc-newsletter\.bnfy-441\.workers\.dev/);
   const privacy = site('src/pages/privacy.astro');
-  assert.match(privacy, /<h3 id="mail-waitlist">Blancmail waitlist \(optional, double opt-in\)<\/h3>/);
-  assert.match(privacy, /does not subscribe you to the newsletter/);
-  assert.match(privacy, /we delete the whole waitlist and those notices/);
-  assert.match(privacy, /number of people on the waitlist/);
+  assert.ok(privacy.includes('<h3 id="mail-waitlist">Blancmail waitlist (closed)</h3>'));
+  assert.match(privacy, /removal link in a waitlist email/);
+  assert.match(privacy, /didn’t subscribe you to the newsletter/);
+  assert.match(privacy, /after the Blancmail launch announcement/);
   assert.match(privacy, /the number of subscribers/);
 });
 
@@ -565,97 +584,16 @@ test('confirming twice leaves exactly one removal lookup for the address', async
   };
   t.after(() => { globalThis.fetch = originalFetch; });
 
-  await worker.fetch(waitlistRequest({ email: 'twice@example.com' }), env);
-  await env.SUBSCRIBERS.delete([...env.SUBSCRIBERS.values.keys()].find((k) => k.startsWith('mailwait-sent:')));
-  await worker.fetch(waitlistRequest({ email: 'twice@example.com' }), env);
+  await worker.fetch(subscribeRequest({ email: 'twice@example.com' }), env);
+  await env.SUBSCRIBERS.delete([...env.SUBSCRIBERS.values.keys()].find((k) => k.startsWith('sent:')));
+  await worker.fetch(subscribeRequest({ email: 'twice@example.com' }), env);
   for (const token of tokens) {
-    await worker.fetch(new Request(`https://newsletter.test/mail-waitlist/confirm?token=${token}`), env);
+    await worker.fetch(new Request(`https://newsletter.test/confirm?token=${token}`), env);
   }
-  const leaveKeys = [...env.SUBSCRIBERS.values.keys()].filter((k) => k.startsWith('mailwait-leave:'));
+  const leaveKeys = [...env.SUBSCRIBERS.values.keys()].filter((k) => k.startsWith('unsub:'));
   assert.equal(leaveKeys.length, 1);
-  await worker.fetch(admin('/mail-waitlist/member?email=twice@example.com', 'DELETE'), { ...env, ADMIN_TOKEN: 'admin' });
+  await worker.fetch(admin('/subscriber?email=twice@example.com', 'DELETE'), { ...env, ADMIN_TOKEN: 'admin' });
   assert.deepEqual([...env.SUBSCRIBERS.values.values()].filter((v) => v.includes('twice@example.com')), []);
-});
-
-function androidBetaRequest(body, headers = {}) {
-  return new Request('https://newsletter.test/android-beta', {
-    method: 'POST',
-    headers: {
-      Origin: 'https://blanc.day',
-      'CF-Connecting-IP': '203.0.113.30',
-      'Content-Type': 'application/json',
-      ...headers,
-    },
-    body: JSON.stringify(body),
-  });
-}
-
-test('the Android beta list has its own double opt-in and joins neither the newsletter nor the Mail waitlist', async (t) => {
-  const env = { ...environment(), ADMIN_TOKEN: 'admin', SIGNUP_ALERT_TO: 'support@blanc.day' };
-  const originalFetch = globalThis.fetch;
-  const mails = [];
-  globalThis.fetch = async (_url, init) => {
-    mails.push(JSON.parse(init.body));
-    return new Response(JSON.stringify({ id: `mail-${mails.length}` }), { status: 200 });
-  };
-  t.after(() => { globalThis.fetch = originalFetch; });
-
-  assert.equal((await worker.fetch(androidBetaRequest({ email: 'a@example.com' }, { Origin: 'https://evil.example' }), env)).status, 403);
-  const preflight = await worker.fetch(new Request('https://newsletter.test/android-beta', { method: 'OPTIONS', headers: { Origin: 'https://blanc.day' } }), env);
-  assert.equal(preflight.status, 204);
-  assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), 'https://blanc.day');
-  assert.equal((await worker.fetch(androidBetaRequest({ email: 'nope' }), env)).status, 400);
-  assert.equal(mails.length, 0);
-
-  const pending = await worker.fetch(androidBetaRequest({ email: ' Tester@Example.com ', website: '' }), env);
-  assert.equal(pending.status, 202);
-  const [mail] = mails;
-  assert.deepEqual(mail.to, ['tester@example.com']);
-  assert.match(mail.subject, /Blanc for Android beta/);
-  assert.match(mail.text, /does not subscribe you to the Blanc newsletter/);
-  assert.match(mail.text, /deleted when the beta ends/);
-  assert.equal(await env.SUBSCRIBERS.get('androidbeta:tester@example.com'), null, 'nothing is on the list before confirmation');
-
-  // A beta token confirms nothing on the other lists.
-  const token = mail.text.match(/\/android-beta\/confirm\?token=([A-Za-z0-9_-]{43})/)?.[1];
-  assert.ok(token);
-  for (const other of ['/confirm', '/mail-waitlist/confirm']) {
-    assert.match(await (await worker.fetch(new Request(`https://newsletter.test${other}?token=${token}`), env)).text(), /invalid or expired/, other);
-  }
-
-  const confirmed = await worker.fetch(new Request(`https://newsletter.test/android-beta/confirm?token=${token}`), env);
-  assert.match(await confirmed.text(), /on the beta list/);
-  const record = await env.SUBSCRIBERS.get('androidbeta:tester@example.com', { type: 'json' });
-  assert.match(record.unsubscribeToken, /^[A-Za-z0-9_-]{43}$/);
-  assert.equal(await env.SUBSCRIBERS.get('sub:tester@example.com'), null);
-  assert.equal(await env.SUBSCRIBERS.get('mailwait:tester@example.com'), null);
-  assert.match(mails.at(-1).subject, /^New Blanc for Android beta signup: tester@example\.com$/);
-  assert.match(mails.at(-1).text, /That makes 1 person on the beta list\./);
-
-  assert.equal((await (await worker.fetch(admin('/subscribers'), env)).json()).count, 0);
-  assert.equal((await (await worker.fetch(admin('/mail-waitlist/members'), env)).json()).count, 0);
-  const beta = await (await worker.fetch(admin('/android-beta/members'), env)).json();
-  assert.deepEqual(beta.subscribers.map(({ email }) => email), ['tester@example.com']);
-  assert.match(beta.subscribers[0].unsubscribeUrl, /^https:\/\/blanc-newsletter\.bnfy-441\.workers\.dev\/android-beta\/leave\?token=/);
-
-  const left = await worker.fetch(new Request(`https://newsletter.test/android-beta/leave?token=${record.unsubscribeToken}`), env);
-  assert.match(await left.text(), /removed from the Blanc for Android beta list/);
-  assert.equal(await env.SUBSCRIBERS.get('androidbeta:tester@example.com'), null);
-});
-
-test('Android beta honeypot hits are quarantined on their own and send nothing', async (t) => {
-  const env = environment();
-  const originalFetch = globalThis.fetch;
-  let mailCalls = 0;
-  globalThis.fetch = async () => { mailCalls += 1; return new Response('{}'); };
-  t.after(() => { globalThis.fetch = originalFetch; });
-
-  const trapped = await worker.fetch(androidBetaRequest({ email: 'bot@example.com', website: 'x' }), env);
-  assert.equal(trapped.status, 202);
-  assert.equal(mailCalls, 0);
-  assert.ok(await env.SUBSCRIBERS.get('androidbeta-hp:bot@example.com'));
-  assert.equal(await env.SUBSCRIBERS.get('hp:bot@example.com'), null);
-  assert.equal(await env.SUBSCRIBERS.get('mailwait-hp:bot@example.com'), null);
 });
 
 test('Android beta admin endpoints fail closed, and each purge empties only its own list', async (t) => {
@@ -702,31 +640,27 @@ async function signUpAndGetLink(env, request, mails) {
 }
 
 test('opening a used confirmation link again shows success while the address is on the list, and alerts once', async (t) => {
-  for (const [name, request, member, leave] of [
-    ['newsletter', () => subscribeRequest({ email: 'twice@example.com' }), 'sub:twice@example.com', '/unsubscribe'],
-    ['Android beta', () => androidBetaRequest({ email: 'twice@example.com' }), 'androidbeta:twice@example.com', '/android-beta/leave'],
-  ]) {
-    const env = { ...environment(), SIGNUP_ALERT_TO: 'support@blanc.day', ADMIN_TOKEN: 'admin' };
-    const originalFetch = globalThis.fetch;
-    const mails = [];
-    globalThis.fetch = async (_url, init) => { mails.push(JSON.parse(init.body)); return new Response('{}'); };
-    t.after(() => { globalThis.fetch = originalFetch; });
+  const member = 'sub:twice@example.com';
+  const env = { ...environment(), SIGNUP_ALERT_TO: 'support@blanc.day', ADMIN_TOKEN: 'admin' };
+  const originalFetch = globalThis.fetch;
+  const mails = [];
+  globalThis.fetch = async (_url, init) => { mails.push(JSON.parse(init.body)); return new Response('{}'); };
+  t.after(() => { globalThis.fetch = originalFetch; });
 
-    const link = await signUpAndGetLink(env, request(), mails);
-    const first = await (await worker.fetch(new Request(link), env)).text();
-    const again = await (await worker.fetch(new Request(link), env)).text();
-    assert.doesNotMatch(first, /invalid or expired/, name);
-    assert.equal(again, first, `${name}: the repeat visit gets the same page`);
-    assert.equal(mails.filter((m) => /^New /.test(m.subject)).length, 1, `${name}: one signup notice`);
+  const link = await signUpAndGetLink(env, subscribeRequest({ email: 'twice@example.com' }), mails);
+  const first = await (await worker.fetch(new Request(link), env)).text();
+  const again = await (await worker.fetch(new Request(link), env)).text();
+  assert.doesNotMatch(first, /invalid or expired/);
+  assert.equal(again, first, 'the repeat visit gets the same page');
+  assert.equal(mails.filter((m) => /^New /.test(m.subject)).length, 1, `one signup notice`);
 
-    // Leaving deletes the record and the marker, so the old link no longer says "on the list".
-    const record = await env.SUBSCRIBERS.get(member, { type: 'json' });
-    const leaveUrl = `https://newsletter.test${leave}?token=${record.unsubscribeToken}`;
-    await worker.fetch(new Request(leaveUrl), env);
-    assert.equal(await env.SUBSCRIBERS.get(member), null, name);
-    assert.match(await (await worker.fetch(new Request(link), env)).text(), /invalid or expired/, name);
-    assert.deepEqual([...env.SUBSCRIBERS.values.values()].filter((v) => v.includes('twice@example.com')), [], `${name}: no copy of the address is left`);
-  }
+  // Leaving deletes the record and the marker, so the old link no longer says "on the list".
+  const record = await env.SUBSCRIBERS.get(member, { type: 'json' });
+  const leaveUrl = `https://newsletter.test/unsubscribe?token=${record.unsubscribeToken}`;
+  await worker.fetch(new Request(leaveUrl), env);
+  assert.equal(await env.SUBSCRIBERS.get(member), null);
+  assert.match(await (await worker.fetch(new Request(link), env)).text(), /invalid or expired/);
+  assert.deepEqual([...env.SUBSCRIBERS.values.values()].filter((v) => v.includes('twice@example.com')), [], `no copy of the address is left`);
 });
 
 test('admin removal and a second confirmation drop the used-link marker', async (t) => {
@@ -735,27 +669,27 @@ test('admin removal and a second confirmation drop the used-link marker', async 
   const mails = [];
   globalThis.fetch = async (_url, init) => { mails.push(JSON.parse(init.body)); return new Response('{}'); };
   t.after(() => { globalThis.fetch = originalFetch; });
-  const markers = () => [...env.SUBSCRIBERS.values.entries()].filter(([k, v]) => k.startsWith('androidbeta-pending:') && v.includes('confirmedAt'));
+  const markers = () => [...env.SUBSCRIBERS.values.entries()].filter(([k, v]) => k.startsWith('pending:') && v.includes('confirmedAt'));
 
   // Two requests pending at once (the cooldown has passed), both confirmed:
   // the second replaces the first's marker, and the first link stops working.
-  const firstLink = await signUpAndGetLink(env, androidBetaRequest({ email: 'again@example.com' }), mails);
-  await env.SUBSCRIBERS.delete([...env.SUBSCRIBERS.values.keys()].find((k) => k.startsWith('androidbeta-sent:')));
-  const secondLink = await signUpAndGetLink(env, androidBetaRequest({ email: 'again@example.com' }), mails);
+  const firstLink = await signUpAndGetLink(env, subscribeRequest({ email: 'again@example.com' }), mails);
+  await env.SUBSCRIBERS.delete([...env.SUBSCRIBERS.values.keys()].find((k) => k.startsWith('sent:')));
+  const secondLink = await signUpAndGetLink(env, subscribeRequest({ email: 'again@example.com' }), mails);
   assert.notEqual(firstLink, secondLink);
   await worker.fetch(new Request(firstLink), env);
   assert.equal(markers().length, 1);
   await worker.fetch(new Request(secondLink), env);
   assert.equal(markers().length, 1);
   assert.match(await (await worker.fetch(new Request(firstLink), env)).text(), /invalid or expired/);
-  assert.match(await (await worker.fetch(new Request(secondLink), env)).text(), /on the beta list/);
+  assert.match(await (await worker.fetch(new Request(secondLink), env)).text(), /Subscription confirmed/);
 
-  assert.equal((await worker.fetch(admin('/android-beta/member?email=again@example.com', 'DELETE'), env)).status, 204);
+  assert.equal((await worker.fetch(admin('/subscriber?email=again@example.com', 'DELETE'), env)).status, 204);
   assert.equal(markers().length, 0);
   assert.deepEqual([...env.SUBSCRIBERS.values.values()].filter((v) => v.includes('again@example.com')), []);
 });
 
-test('a used-link marker expires with the link and the purge deletes it', async (t) => {
+test('a used-link marker expires with the link and a retired-list purge only deletes its own marker', async (t) => {
   const env = { ...environment(), ADMIN_TOKEN: 'admin' };
   const originalFetch = globalThis.fetch;
   const mails = [];
@@ -765,12 +699,15 @@ test('a used-link marker expires with the link and the purge deletes it', async 
   const put = env.SUBSCRIBERS.put.bind(env.SUBSCRIBERS);
   env.SUBSCRIBERS.put = async (key, value, options) => { ttls.set(key, options?.expirationTtl); return put(key, value, options); };
 
-  await worker.fetch(new Request(await signUpAndGetLink(env, androidBetaRequest({ email: 'ttl@example.com' }), mails)), env);
+  await worker.fetch(new Request(await signUpAndGetLink(env, subscribeRequest({ email: 'ttl@example.com' }), mails)), env);
   const [marker] = [...env.SUBSCRIBERS.values.entries()].find(([, v]) => v.includes('confirmedAt'));
   assert.equal(ttls.get(marker), 24 * 60 * 60);
 
+  const old = 'androidbeta-' + marker;
+  await env.SUBSCRIBERS.put(old, '{}');
   await worker.fetch(admin('/android-beta/members?confirm=delete-all', 'DELETE'), env);
-  assert.equal(env.SUBSCRIBERS.values.has(marker), false);
+  assert.equal(env.SUBSCRIBERS.values.has(old), false);
+  assert.equal(env.SUBSCRIBERS.values.has(marker), true);
 });
 
 // Records console.error lines for one test and restores it afterwards.
@@ -787,18 +724,12 @@ test('a Worker exception on a form route is a readable 503, and the log names th
   const env = environment();
   env.SUBSCRIBERS.put = async () => { throw new Error('KV put() limit exceeded for the day.'); };
 
-  for (const request of [
-    subscribeRequest({ email: 'person@example.com' }),
-    waitlistRequest({ email: 'person@example.com' }),
-  ]) {
-    const response = await worker.fetch(request, env);
-    assert.equal(response.status, 503);
-    assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://blanc.day');
-    assert.deepEqual(await response.json(), { error: 'service unavailable' });
-  }
+  const response = await worker.fetch(subscribeRequest({ email: 'person@example.com' }), env);
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://blanc.day');
+  assert.deepEqual(await response.json(), { error: 'service unavailable' });
   assert.deepEqual(logged.map((line) => JSON.parse(line)), [
     { event: 'unhandled-error', route: '/subscribe', error: 'Error', message: 'KV put() limit exceeded for the day.' },
-    { event: 'unhandled-error', route: '/mail-waitlist', error: 'Error', message: 'KV put() limit exceeded for the day.' },
   ]);
 
   // The ambassador handler catches its expected failures itself; an
@@ -829,14 +760,14 @@ test('a refused confirmation send logs Resend\'s status and error name but never
   t.after(() => { globalThis.fetch = originalFetch; });
 
   const env = environment();
-  const response = await worker.fetch(waitlistRequest({ email: 'person@example.com' }), env);
+  const response = await worker.fetch(subscribeRequest({ email: 'person@example.com' }), env);
   assert.equal(response.status, 503);
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://blanc.day');
   assert.deepEqual(logged.map((line) => JSON.parse(line)), [
-    { event: 'confirmation-not-sent', list: 'mail-waitlist', status: 401, resendError: 'invalid_api_key' },
+    { event: 'confirmation-not-sent', list: 'subscribe', status: 401, resendError: 'invalid_api_key' },
   ]);
   assert.ok(logged.every((line) => !line.includes('person@example.com')));
-  assert.deepEqual([...env.SUBSCRIBERS.values.keys()].filter((key) => key.startsWith('mailwait')), []);
+  assert.deepEqual([...env.SUBSCRIBERS.values.keys()].filter((key) => key.startsWith('pending:')), []);
 });
 
 test('missing Worker configuration is logged by name only', async (t) => {
@@ -844,9 +775,9 @@ test('missing Worker configuration is logged by name only', async (t) => {
   const env = environment();
   delete env.NEWSLETTER_TOKEN_SECRET;
   delete env.RESEND_API_KEY;
-  assert.equal((await worker.fetch(waitlistRequest({ email: 'person@example.com' }), env)).status, 503);
+  assert.equal((await worker.fetch(subscribeRequest({ email: 'person@example.com' }), env)).status, 503);
   assert.deepEqual(JSON.parse(logged[0]), {
-    event: 'config-missing', list: 'mail-waitlist', missing: ['NEWSLETTER_TOKEN_SECRET', 'RESEND_API_KEY'],
+    event: 'config-missing', list: 'subscribe', missing: ['NEWSLETTER_TOKEN_SECRET', 'RESEND_API_KEY'],
   });
 });
 
@@ -1020,26 +951,7 @@ test('only an unsubscribe or a deletion in Resend removes a subscriber', async (
   assert.equal(addressToRemove(contactEvent('contact.updated', ' A@Example.com ', true)), 'a@example.com');
 });
 
-test('the Blanc Mail waitlist is never synced to Resend', async (t) => {
-  const env = { ...environment(), RESEND_CONTACTS_API_KEY: 're_contacts', RESEND_SEGMENT_ID: 'seg-1' };
-  const originalFetch = globalThis.fetch;
-  let mail;
-  globalThis.fetch = async (_url, init) => { mail = JSON.parse(init.body); return new Response('{}'); };
-  t.after(() => { globalThis.fetch = originalFetch; });
-  await worker.fetch(new Request('https://newsletter.test/mail-waitlist', {
-    method: 'POST',
-    headers: { Origin: 'https://blanc.day', 'CF-Connecting-IP': '203.0.113.20', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'waiting@example.com' }),
-  }), env);
-  const confirmationUrl = mail.text.match(/https:\/\/[^\s]+\/mail-waitlist\/confirm\?token=[A-Za-z0-9_-]{43}/)[0];
-  let calls = 0;
-  globalThis.fetch = async () => { calls += 1; return new Response('{}'); };
-  await worker.fetch(new Request(confirmationUrl), env);
-  assert.ok(await env.SUBSCRIBERS.get('mailwait:waiting@example.com'));
-  assert.equal(calls, 0);
-});
-
-test('a first newsletter or waitlist confirmation alerts SIGNUP_ALERT_TO; re-confirming does not', async (t) => {
+test('a first newsletter confirmation alerts SIGNUP_ALERT_TO; re-confirming does not', async (t) => {
   const env = { ...environment(), SIGNUP_ALERT_TO: 'support@blanc.day' };
   const originalFetch = globalThis.fetch;
   const sent = [];
@@ -1083,17 +995,6 @@ test('a first newsletter or waitlist confirmation alerts SIGNUP_ALERT_TO; re-con
   assert.equal(alerts().length, 3);
   assert.equal((await worker.fetch(new Request(secondLink), env)).status, 200);
   assert.equal(alerts().length, 3, 're-confirming does not alert');
-
-  // The Mail waitlist alerts too, with its own wording and its own total.
-  await worker.fetch(waitlistRequest({ email: 'waiting@example.com' }), env);
-  await confirmFromLastMail(/https:\/\/[^\s]+\/mail-waitlist\/confirm\?token=[A-Za-z0-9_-]{43}/);
-  assert.ok(await env.SUBSCRIBERS.get('mailwait:waiting@example.com'));
-  assert.equal(alerts().length, 4);
-  const waitlistAlert = alerts()[3];
-  assert.equal(waitlistAlert.subject, 'New Blanc Mail waitlist signup: waiting@example.com');
-  assert.match(waitlistAlert.text, /a place on the Blanc Mail waitlist/);
-  assert.match(waitlistAlert.text, /That makes 1 person on the waitlist\./);
-  assert.ok(waitlistAlert.html.includes('Blanc is built by Bananify.'));
 });
 
 test('a failed signup alert still confirms the subscription', async (t) => {

@@ -267,7 +267,7 @@ test('the homepage starts the tour, and without script shows only the desktop sl
   const home = read('site/src/scripts/home.js');
   assert.match(home, /import \{ initDeviceTour \} from "\.\/device-tour\.js";/);
   assert.match(home, /initDeviceTour\(document\.querySelector\("\[data-device-tour\]"\), \{ view \}\);/);
-  const page = read('site/src/pages/blanc-1.astro');
+  const page = read('site/src/pages/blanc-1/tour.astro');
   const tour = page.slice(page.indexOf('data-device-tour'), page.indexOf('data-device-controls'));
   const panels = [...tour.matchAll(/<div class="tour-panel" id="device-(\w+)"[^>]*>/g)].map((m) => [m[1], m[0]]);
   assert.deepEqual(panels.map(([device]) => device), DEVICES);
@@ -281,7 +281,7 @@ test('the homepage starts the tour, and without script shows only the desktop sl
 });
 
 test('the desktop slide is the floating Island window, without its traffic lights', () => {
-  const page = read('site/src/pages/blanc-1.astro');
+  const page = read('site/src/pages/blanc-1/tour.astro');
   assert.match(page, /<FloatingIslandWindow lights=\{false\} \/>/);
   const window = read('site/src/components/FloatingIslandWindow.astro');
   assert.match(window, /\{showLights && <img class="float-window-lights"/);
@@ -289,7 +289,7 @@ test('the desktop slide is the floating Island window, without its traffic light
 
 test('each device image is its 1.1 App Store capture, resized only', async () => {
   const { DEVICE_HERO_IMAGES, outputFile } = await import(pathToFileURL(path.join(root, 'scripts/build-device-hero-images.mjs')));
-  const page = read('site/src/pages/blanc-1.astro');
+  const page = read('site/src/pages/blanc-1/tour.astro');
   for (const image of DEVICE_HERO_IMAGES) {
     const capture = await sharp(path.join(root, image.capture)).metadata();
     for (const width of image.widths) {

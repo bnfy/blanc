@@ -83,7 +83,7 @@ test('the survey page has its own headers block without analytics or chat', () =
   assert.match(block, /^  ! Content-Security-Policy$/m);
   assert.match(block, new RegExp(`connect-src [^;]*${escapeRegExp(SURVEY_WORKER)}`));
   assert.doesNotMatch(block, /crisp|google|cloudflareinsights/i);
-  // The footer's newsletter form and the Mail bar's waitlist form post to the
+  // The footer's newsletter form posts to the
   // Blanc-owned newsletter Worker; nothing else leaves the page.
   const origins = [...block.matchAll(/https:\/\/[^\s;]+/g)].map((match) => match[0]);
   assert.deepEqual([...new Set(origins)].sort(), [SURVEY_WORKER, 'https://blanc-newsletter.bnfy-441.workers.dev'].sort());
@@ -133,13 +133,12 @@ test('the Mail page names Gmail and Proton Mail only for the Mac app, and links 
   assert.ok(mail.includes(SURVEY_LINK));
 });
 
-test('joining the waitlist offers the survey without tracking', () => {
-  const form = read('site/src/components/MailWaitlistForm.astro');
-  assert.match(form, /import survey from '..\/data\/mail-survey\.json'/);
-  assert.ok(form.includes(WAITLIST_INVITE));
-  assert.match(form, /survey\.open && [\s\S]{0,300}href="\/mail\/survey"/);
-  const invite = form.slice(form.indexOf('href="/mail/survey"') - 200, form.indexOf('href="/mail/survey"') + 200);
-  assert.doesNotMatch(invite, /data-track/);
+test('the survey still has an untracked invitation without waitlist signup', () => {
+  const mail = read('site/src/pages/mail.astro');
+  assert.doesNotMatch(mail, /MailWaitlistForm|data-mail-waitlist|mail_waitlist_join/);
+  const link = mail.match(/<a [^>]*href="\/mail\/survey"[^>]*>/)?.[0];
+  assert.ok(link);
+  assert.doesNotMatch(link, /data-track/);
 });
 
 test('every new Mail page sentence has a ledger row', () => {
@@ -191,11 +190,9 @@ test('the privacy page discloses the invitation card note', () => {
   assert.match(privacy, /never leaves your browser/);
 });
 
-test('the card waits while a waitlist form is behind it', () => {
+test('the card waits while a form is behind it', () => {
   const card = read('site/src/components/MailSurveyInvite.astro');
-  // Owner's choice A (2026-11-12): never cover a waitlist form, so on phones the
-  // card appears once the form has scrolled clear of it.
-  assert.match(card, /document\.querySelectorAll<HTMLFormElement>\('main form\[data-mail-waitlist\]'\)/);
+  assert.ok(card.includes("document.querySelectorAll<HTMLFormElement>('form')"));
   assert.match(card, /overlaps\(/);
   assert.match(card, /classList\.toggle\('is-waiting', /);
   assert.match(card, /addEventListener\('scroll', [^)]*\{ passive: true \}\)/);

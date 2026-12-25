@@ -1,6 +1,7 @@
 // Native browser snapshots only: Chromium has already decoded and rasterized
 // every admitted icon to 32px PNG. Never fetch or decode a renderer's source in
-// this runner. The Android phone.setTabs facade does not load this module.
+// this runner. Android's phone.setTabs comes here too: its icons are 32px PNGs
+// from Chromium's local favicon database (blanc/android/browser/sync_bridge.cc).
 const model = __require('src/main/tabicons-model.js');
 const tabsync = __require('src/main/tabsync.js');
 const icons = __require('src/main/tabicons.js');
@@ -21,6 +22,19 @@ __require('shim:electron').nativeImage.createFromBuffer = bytes => {
 };
 tabsync.setSnapshotProvider(() => snapshot);
 icons.setSnapshotProvider(() => snapshot);
+// Shipping's main process asks for a tab's icon as the page reports it. Here the
+// whole list arrives at once, so each page is asked about in turn (the capture
+// queue is bounded), until a newer list takes over. An unchanged icon uploads nothing.
+// Icons are kept by address and a tab without one drops it, so a page open twice is
+// asked about once, for a tab that has its icon.
+const capture = async () => {
+  const current = snapshot, pages = new Map();
+  for (const tab of current.tabList) if (!pages.get(tab.url)?.favicon) pages.set(tab.url, tab);
+  for (const tab of pages.values()) {
+    if (snapshot !== current) return;
+    await sync.captureTabIcon(tab);
+  }
+};
 module.exports = (tabs, groups) => {
   if (!Array.isArray(tabs) || !Array.isArray(groups)) throw Error('invalid-desktop-tabs');
   trusted = new Set();
@@ -32,4 +46,5 @@ module.exports = (tabs, groups) => {
   })};
   tabsync.noteTabsChanged();
   sync.setTabStateReady(true);
+  capture().catch(() => {});
 };
