@@ -115,14 +115,14 @@ public class ProfileSyncTest implements ProfileSync.Host {
     @Test
     public void aRefusedSaveNeverReadsAsARemoval() {
         mModel = "[" + favorite("a") + "]";
-        mReplies.put("bookmarks.saveFavorite", "{\"ok\":false,\"error\":\"ended\"}");
+        mReplies.put("phone.saveFavorite", "{\"ok\":false,\"error\":\"ended\"}");
         reconcile();
         assertTrue(seen().isEmpty());
-        mReplies.remove("bookmarks.saveFavorite");
+        mReplies.remove("phone.saveFavorite");
         mCalls.clear();
         reconcile();
         assertTrue(mApplied.toString(), mApplied.isEmpty());
-        assertTrue(mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mCalls.contains("phone.saveFavorite"));
     }
 
     @Test
@@ -163,13 +163,13 @@ public class ProfileSyncTest implements ProfileSync.Host {
     public void aFailedRemovalIsTriedAgainNotBroughtBack() {
         seen("a");
         mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a") + "]}");
-        mReplies.put("bookmarks.removeBookmark", "{\"ok\":false,\"error\":\"ended\"}");
+        mReplies.put("phone.removeFavorite", "{\"ok\":false,\"error\":\"ended\"}");
         reconcile();
         assertEquals(Set.of("a"), seen());
-        mReplies.remove("bookmarks.removeBookmark");
+        mReplies.remove("phone.removeFavorite");
         mCalls.clear();
         reconcile();
-        assertTrue(mCalls.contains("bookmarks.removeBookmark"));
+        assertTrue(mCalls.contains("phone.removeFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
@@ -178,7 +178,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         seen("bad");
         mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("bad") + "]}");
         reconcile();
-        assertFalse(mCalls.contains("bookmarks.removeBookmark"));
+        assertFalse(mCalls.contains("phone.removeFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
@@ -440,7 +440,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mNow = 3000;
         mWall += 3000;
         profile.reconcile();
-        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertFalse(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
         assertEquals(1, mApplied.size());
         assertTrue(mApplied.toString(), mApplied.get(0).contains("\"remove\":[{"));
         assertTrue(seen().isEmpty());
@@ -452,7 +452,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mNow = ProfileSync.SETTLE_MILLIS + 1000;
         mWall += ProfileSync.SETTLE_MILLIS + 1000;
         mLater.get(0).run();
-        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertFalse(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.toString().contains("\"remove\":[{"));
     }
 
@@ -463,7 +463,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         arrivedThenRemovedElsewhere();
         mNow = 3000;
         new ProfileSync(this).reconcile();
-        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
@@ -475,7 +475,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         // Removed here and saved again: this phone's newer word, as after any pass.
         mModel = "[" + held("a", "a", null, mWall) + "]";
         profile.reconcile();
-        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
@@ -489,7 +489,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mCalls.clear();
         mNow = 3000;
         profile.reconcile();
-        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
@@ -515,7 +515,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mModel = "[" + favorite("a", "work") + "]";
         mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a") + "]}");
         reconcile();
-        assertEquals("[\"a\",\"work\"]", mArgs.get("bookmarks.setBookmarkFolder"));
+        assertEquals("[\"a\",\"work\"]", mArgs.get("phone.moveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
         assertEquals("work", new JSONObject(agreed()).getString("a"));
     }
@@ -526,7 +526,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mPrefs.edit().putString(ProfileSync.AGREED_FOLDERS, "{\"a\":\"\"}").commit();
         mModel = "[" + favorite("a", "work") + "]";
         mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a") + "]}");
-        mReplies.put("bookmarks.setBookmarkFolder", "{\"ok\":false,\"error\":\"ended\"}");
+        mReplies.put("phone.moveFavorite", "{\"ok\":false,\"error\":\"ended\"}");
         reconcile();
         assertEquals("", new JSONObject(agreed()).getString("a"));
     }
@@ -594,7 +594,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mNow = 20000;
         mWall += 60_000;
         reconcile();
-        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.saveFavorite"));
+        assertFalse(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.toString().contains("remove"));
     }
 
@@ -618,7 +618,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mModel = "[" + held("a", "Mine", "work", 5) + "]";
         mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + held("a", "Was", null, 5) + "]}");
         reconcile();
-        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.setBookmarkFolder"));
+        assertFalse(mCalls.toString(), mCalls.contains("phone.moveFavorite"));
         JSONObject item = new JSONArray(mArgs.get("bookmarks.mergeFromSync")).getJSONObject(0).getJSONArray("items").getJSONObject(0);
         assertEquals("Mine", item.getString("title"));
         assertEquals("work", item.getString("folder"));
@@ -631,7 +631,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mPrefs.edit().putLong(ProfileSync.LAST_PASS, 1000).commit();
         mModel = "[{\"url\":\"a\",\"title\":\"a\",\"folder\":null,\"addedAt\":500,\"restoredAt\":2000}]";
         reconcile();
-        assertTrue(mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
@@ -640,8 +640,8 @@ public class ProfileSyncTest implements ProfileSync.Host {
         seen("a");
         mModel = "[{\"url\":\"a\",\"title\":\"a\",\"folder\":null,\"blocked\":true}]";
         reconcile();
-        assertFalse(mCalls.contains("bookmarks.removeBookmark"));
-        assertFalse(mCalls.contains("bookmarks.saveFavorite"));
+        assertFalse(mCalls.contains("phone.removeFavorite"));
+        assertFalse(mCalls.contains("phone.saveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
         assertEquals(Set.of("a"), seen());
     }
@@ -664,17 +664,17 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mReplies.put("bookmarks.listBookmarks",
                 "{\"ok\":true,\"value\":[" + copy("1", "a", "a", null) + "," + copy("2", "a/", "a", null) + "]}");
         reconcile();
-        String moved = new JSONArray(mArgs.get("bookmarks.setBookmarkFolder")).getString(0);
+        String moved = new JSONArray(mArgs.get("phone.moveFavorite")).getString(0);
         // The runner as that call left it: only the copy it named is in the folder.
         mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":["
-                + copy("1", "a", "a", moved.equals("1") ? "work" : null) + ","
-                + copy("2", "a/", "a", moved.equals("2") ? "work" : null) + "]}");
+                + copy("1", "a", "a", moved.equals("a") ? "work" : null) + ","
+                + copy("2", "a/", "a", moved.equals("a/") ? "work" : null) + "]}");
         mCalls.clear();
         reconcile();
         assertTrue(mApplied.toString(), mApplied.isEmpty());
-        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.setBookmarkFolder"));
+        assertFalse(mCalls.toString(), mCalls.contains("phone.moveFavorite"));
         assertEquals("work", new JSONObject(agreed()).getString("a"));
-        assertEquals("1", moved);
+        assertEquals("a", moved);
     }
 
     @Test
@@ -699,7 +699,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mReplies.put("bookmarks.listBookmarks",
                 "{\"ok\":true,\"value\":[" + copy("1", "a", "a", null) + "," + copy("2", "a/", "a", null) + "]}");
         reconcile();
-        assertEquals("[\"1\"]", mArgs.get("bookmarks.removeBookmark"));
+        assertEquals("[\"a\"]", mArgs.get("phone.removeFavorite"));
     }
 
     @Test
