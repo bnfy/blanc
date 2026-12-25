@@ -351,10 +351,11 @@ async function main(argv) {
       const pages = ['https://forget-one.example/', 'https://forget-two.example/'];
       const onPeer = () => [...device.module('synced-closed').inbox(device.sync.sharedContext())].map(row => row.url).filter(url => pages.includes(url)).sort();
       // Only the store these rows travel in: with the Spaces switch on, a full pass on the phone
-      // waits out its request window, a minute or two.
+      // waits out its request window, a minute or two. This one waits as long when a pass of the
+      // phone's own is under way and has the window, so it gets the same time as a full pass.
       const closedPass = async what => {
         await value('sync.resetRequestWindowForTest');
-        try { await value('sync.syncNow', [['closed']], 120); } catch (error) { throw Error(`${what}: ${error.message}`); }
+        try { await value('sync.syncNow', [['closed']], 240); } catch (error) { throw Error(`${what}: ${error.message}`); }
       };
       for (const page of pages) {
         await d.view(page);
