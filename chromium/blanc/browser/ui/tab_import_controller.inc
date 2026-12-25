@@ -343,6 +343,10 @@ void TabImporter::ApplyArc(std::string session, Reply reply, base::Value plan) {
         if (result.contains("error")) {std::move(reply).Run(base::Value(std::move(result))); return;}
         if (!profile) {std::move(reply).Run(Error("profile-unavailable")); return;}
         RecoverImportedSpaceNames(profile.get(), records);
+        // Shipping's applyArcImport and createSpaces: an Arc import is the
+        // checklist's Bring your tabs, and its Spaces are the first space.
+        NoteChecklistTask(profile.get(), "tabs");
+        if (!names.empty()) NoteChecklistTask(profile.get(), "space");
         for (auto* owner : Owner::Live()) {
           if (owner->browser->GetProfile() != profile.get() || !owner->view ||
               (self && self->browser_ == owner->browser)) continue;

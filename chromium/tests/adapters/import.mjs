@@ -96,6 +96,15 @@ export const imports={
    const store=await w.native('importDebug',['records']);
    if(store.error)throw Error(store.error);
    const meta=(await w.api('listWorkspaces')).items;
+   // An Arc import that saved Spaces is the moving-in checklist's Bring
+   // your tabs and its first space, as shipping's applyArcImport records.
+   // Only for Spaces imported just now: an earlier scenario's may remain
+   // after a later one resets the checklist.
+   if(Object.values(store.records).some(record=>record.importName&&Date.now()-record.importSequence<120000)){
+    const checklist=await w.native('checklistProgress',[]);
+    if(checklist&&(checklist.tabsComplete!==true||checklist.spaceComplete!==true))
+     throw Error('the Arc import left the moving-in checklist unticked: '+JSON.stringify({tabs:checklist.tabsComplete,space:checklist.spaceComplete}));
+   }
    // A listed space with no saved record is left out, as before; the log
    // names both sides for diagnosis.
    const missing=meta.filter(row=>!store.records[row.id]);

@@ -16,7 +16,7 @@ import {createWorld} from './world.mjs';
 import {jsLiteral} from './lib/js-literal.mjs';
 import {makeHandoff} from './lib/handoff-fixture.mjs';
 import {nativeCall} from './lib/test-driver.mjs';
-import {createProfile} from './fork-steps/profiles.mjs';
+import {createProfile,profileHosts} from './fork-steps/profiles.mjs';
 const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
 assertNodeRuntime();assert.equal(fs.existsSync(out),false,'expected a new output folder');fs.mkdirSync(out,{recursive:true});
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,checks:[]};
@@ -153,7 +153,77 @@ try{
  const named=await w.waitFor(()=>sheetIn(work.cdp),x=>x&&x.rows.length===1,'the handoff sheet in the Work window',10000);
  assert.match(named.summary,/this Work window/,'expected the Work profile named: '+named.summary);
  result.checks.push('the sheet names the window\'s profile: Personal for the first, its own name for another');
- await visible();result.result='pass';
+ // The windows this test has opened by now are several, and a link goes to
+ // the one last in front: from here the sheet is looked for in every window.
+ const hosts=async()=>{try{return await profileHosts(w);}catch{return [];}};
+ const anywhere=(ok,what)=>w.waitFor(async()=>{
+  for(const host of await hosts()){const x=await sheetIn(host.cdp).catch(()=>null);if(x&&ok(x))return {host,sheet:x};}
+  return null;
+ },Boolean,what,10000);
+ const titled=title=>anywhere(x=>x.rows.length===1&&x.rows[0].title===title,'the handoff sheet listing "'+title+'" in some window');
+ const pressIn=(cdp,id)=>cdp.eval(`(()=>{const frame=[...document.querySelectorAll('iframe')].find(f=>/pages\\/tab-handoff\\.html/.test(f.src));frame.contentDocument.getElementById(${jsLiteral(id)}).click();return true;})()`);
+ const goneIn=cdp=>w.waitFor(()=>sheetIn(cdp),x=>x===null,'the handoff sheet to close',8000);
+ const openIn=(cdp,name)=>cdp.eval(`window.BlancPrototypeHost.api.openPage(${jsLiteral(name)})`);
+ const one=(path,title)=>put({tabs:[{url:f.base+path,title,active:true}]});
+ // 10. The handoff's window closes with its sheet showing: the list goes
+ // with it (shipping drops a pending handoff when its window closes), and
+ // the next link starts afresh in a window that is left.
+ let claimed=relay.log.length;
+ await nativeCall(work.cdp,'previewPageCommand',['closeWindow'],null,5000).catch(e=>{if(!/closed|timed out/i.test(e.message))throw e;});
+ await w.waitFor(()=>f.targets(),t=>!t.some(x=>x.id===work.targetId),'the Work window to close',8000);
+ h=one('/after-close','After close');
+ assert.equal(await queue(h.link),true);
+ let at=await titled('After close');
+ assert.equal(relay.log.length,claimed+1,'expected the link after the closed window claimed');
+ await pressIn(at.host.cdp,'cancel');await goneIn(at.host.cdp);
+ result.checks.push('a handoff whose window closes is dropped, and the next link is claimed and shown');
+ // 11. Another sheet over the handoff sheet discards the list, as closing
+ // the sheet does: the next link is claimed, not answered with the old list.
+ h=one('/under-history','Under History');
+ await queue(h.link);at=await titled('Under History');
+ await openIn(at.host.cdp,'history');await goneIn(at.host.cdp);
+ claimed=relay.log.length;
+ h=one('/after-sheet','After sheet');
+ assert.equal(await queue(h.link),true);
+ at=await titled('After sheet');
+ assert.equal(relay.log.length,claimed+1,'expected the link after the replaced sheet claimed');
+ // And through Settings, the other sheet a person can open over it.
+ await openIn(at.host.cdp,'settings');await goneIn(at.host.cdp);
+ claimed=relay.log.length;
+ h=one('/after-settings','After settings');
+ assert.equal(await queue(h.link),true);
+ at=await titled('After settings');
+ assert.equal(relay.log.length,claimed+1,'expected the link after Settings claimed');
+ await pressIn(at.host.cdp,'cancel');await goneIn(at.host.cdp);
+ result.checks.push('another sheet opened over the handoff sheet discards the list, and the next link is claimed and shown');
+ await visible();
+ // 12. A link that arrives with no ordinary window open (a mini window is
+ // all that is left) opens a window for its sheet; it used to do nothing a
+ // person could see. Mac only: elsewhere the last ordinary window's close
+ // quits Blanc.
+ if(process.platform==='darwin'){
+  // Every ordinary window's tabs, before the mini window brings its own.
+  const pages=Object.values(await w.native('tabTargets'));
+  const known=new Set((await hosts()).map(x=>x.targetId));
+  assert.equal(await w.native('openMiniWindow'),true,'expected a mini window');
+  const mini=await w.waitFor(async()=>(await hosts()).find(x=>!known.has(x.targetId)),Boolean,'the mini window',8000);
+  assert.equal((await nativeCall(mini.cdp,'snapshot')).miniWindow,true);
+  // A window closes for good when Chromium closes its last tab (the red
+  // button only hides the first window of a launch, and the Island's own
+  // Close Tab leaves a Start Page behind).
+  for(const targetId of pages)await f.browser.send('Target.closeTarget',{targetId}).catch(()=>{});
+  await w.waitFor(()=>f.targets(),t=>t.filter(x=>x.url==='chrome://blanc-prototype/host.html').every(x=>x.id===mini.targetId),'every ordinary window to close',10000);
+  claimed=relay.log.length;
+  h=one('/no-window','No window');
+  assert.equal(await nativeCall(mini.cdp,'queueTabHandoff',[h.link,f.base]),true);
+  at=await titled('No window');
+  assert.notEqual(at.host.targetId,mini.targetId,'expected the sheet in a new window, not the mini window');
+  assert.equal(relay.log.length,claimed+1,'expected the link claimed once a window opened');
+  assert.equal((await nativeCall(at.host.cdp,'snapshot')).miniWindow,false,'expected an ordinary window');
+  await assertRendering(e=>at.host.cdp.eval(e));
+  result.checks.push('a link that arrives with only a mini window open opens an ordinary window and shows its sheet there');
+ }
+ result.result='pass';
 }catch(error){result.result=error.code==='BLANC_ENVIRONMENT_STOP'?'blocked-environment':'fail';result.error=String(error.stack);process.exitCode=1;}
 finally{
  result.relay=relay.log.length;
