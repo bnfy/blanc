@@ -5,6 +5,7 @@
 // flow but never share keys: joining the Mail waitlist or the Android beta
 // list does not subscribe anyone to the newsletter.
 
+import { newsletterPage } from './newsletter-page.js';
 import { fineLink, renderEmail } from './email.js';
 import { addToSegment, addressToRemove, removeFromSegment, verifyWebhook } from './resend-sync.js';
 
@@ -54,8 +55,6 @@ const LISTS = {
     heading: 'Confirm your subscription',
     request: 'Confirm that you want occasional Blanc release notes',
     confirmLabel: 'Confirm subscription',
-    confirmed: ['Subscription confirmed', 'You will receive occasional Blanc release notes.'],
-    left: ['Unsubscribe complete', 'No active subscription was found.', 'The address has been removed from Blanc release notes.'],
     alert: {
       subject: 'New Blanc newsletter subscriber',
       heading: 'New newsletter subscriber',
@@ -510,9 +509,17 @@ const htmlResult = (title, message) => new Response(
   }
 );
 
+function listResult(list, state) {
+  if (list === LISTS.newsletter) return newsletterPage(state);
+  if (state === 'confirmed') return htmlResult(...list.confirmed);
+  if (state === 'expired') return htmlResult('Confirmation unavailable', 'This confirmation link is invalid or expired.');
+  const [title, missing, removed] = list.left;
+  return htmlResult(title, state === 'inactive' ? missing : removed);
+}
+
 async function handleConfirm(env, url, list = LISTS.newsletter) {
   const token = url.searchParams.get('token') ?? '';
-  if (!TOKEN_RE.test(token)) return htmlResult('Confirmation unavailable', 'This confirmation link is invalid or expired.');
+  if (!TOKEN_RE.test(token)) return listResult(list, 'expired');
   const tokenHash = await sha256(token);
   const pendingKey = `${list.pending}${tokenHash}`;
   const pending = await env.SUBSCRIBERS.get(pendingKey, { type: 'json' });
@@ -521,11 +528,11 @@ async function handleConfirm(env, url, list = LISTS.newsletter) {
   // visit gets the same answer as the first one and changes nothing.
   if (pending?.confirmedAt && typeof pending.email === 'string') {
     const member = await env.SUBSCRIBERS.get(`${list.member}${pending.email}`, { type: 'json' });
-    if (member?.confirmHash === tokenHash) return htmlResult(...list.confirmed);
-    return htmlResult('Confirmation unavailable', 'This confirmation link is invalid or expired.');
+    if (member?.confirmHash === tokenHash) return listResult(list, 'confirmed');
+    return listResult(list, 'expired');
   }
   if (!pending || typeof pending.email !== 'string' || !TOKEN_RE.test(pending.unsubscribeToken)) {
-    return htmlResult('Confirmation unavailable', 'This confirmation link is invalid or expired.');
+    return listResult(list, 'expired');
   }
   const ts = new Date().toISOString();
   const unsubscribeHash = await sha256(pending.unsubscribeToken);
@@ -553,15 +560,15 @@ async function handleConfirm(env, url, list = LISTS.newsletter) {
   // Only a first signup alerts: re-confirming an address already on the list
   // and the Resend sync never do.
   if (!previous && env.SIGNUP_ALERT_TO) await sendSignupAlert(env, list, pending.email, ts);
-  return htmlResult(...list.confirmed);
+  return listResult(list, 'confirmed');
 }
 
 async function handleUnsubscribe(env, url, list = LISTS.newsletter) {
-  const [title, missing, removed] = list.left;
   const token = url.searchParams.get('token') ?? '';
-  if (!TOKEN_RE.test(token)) return htmlResult(title, missing);
+  if (!TOKEN_RE.test(token)) return listResult(list, 'inactive');
   const key = `${list.leave}${await sha256(token)}`;
   const email = await env.SUBSCRIBERS.get(key);
+  if (!email && list === LISTS.newsletter) return listResult(list, 'inactive');
   if (email) {
     const record = await env.SUBSCRIBERS.get(`${list.member}${email}`, { type: 'json' });
     await Promise.all([
@@ -571,7 +578,7 @@ async function handleUnsubscribe(env, url, list = LISTS.newsletter) {
     ]);
     if (list === LISTS.newsletter) await removeFromSegment(env, email);
   }
-  return htmlResult(title, removed);
+  return listResult(list, 'unsubscribed');
 }
 
 const authorized = (request, env) =>
