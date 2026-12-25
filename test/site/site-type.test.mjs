@@ -147,7 +147,7 @@ test('no page declares Newsreader or Blubird any more', async () => {
   }
 });
 
-test('the Patron page and the newsletter card set every heading in Allo Display and their copy in Allo Text', async () => {
+test('the Patron page and the inline newsletter form set every heading in Allo Display and their copy in Allo Text', async () => {
   const { page, context } = await openPage('/patron');
   try {
     const patron = await page.evaluate(() => ({
@@ -161,9 +161,9 @@ test('the Patron page and the newsletter card set every heading in Allo Display 
     for (const [snippet, family] of patron.copy) {
       if (!/^US\$\d/.test(snippet)) assert.match(family, text, snippet);
     }
-    await page.goto(`${baseURL}/android-beta`);
+    await page.goto(`${baseURL}/download`);
     const card = await page.evaluate(() => {
-      const el = document.getElementById('newsletter-prompt');
+      const el = document.querySelector('.end-news');
       return {
         title: getComputedStyle(el.querySelector('h2')).fontFamily,
         weight: getComputedStyle(el.querySelector('h2')).fontWeight,

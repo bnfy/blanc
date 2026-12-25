@@ -1,146 +1,78 @@
-// The discreet newsletter card (site/src/components/NewsletterPrompt.astro).
-// BLANC_SITE_URL=http://127.0.0.1:4322 node --test test/site/newsletter-prompt.test.mjs
+// The former /android-beta page was the last route with the timed signup card.
+// Cover the inline alternative and make sure old prompt state stays inert.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright';
 
-const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
+const base = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 const endpoint = 'https://blanc-newsletter.bnfy-441.workers.dev/subscribe';
-const KEY = 'blanc-newsletter-prompt-v1';
-const DWELL_MS = 8000;
+const key = 'blanc-newsletter-prompt-v1';
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
 
-async function openPage(path = '/android-beta', { width = 1440, state } = {}) {
-  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
-  await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin
+async function open(t, width) {
+  const page = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
+  t.after(() => page.close());
+  await page.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin
     ? route.continue() : route.abort());
-  await page.clock.install();
-  await page.addInitScript(([key, value]) => {
-    localStorage.setItem('measurement-consent-v2', 'denied');
-    if (value) localStorage.setItem(key, value);
-  }, [KEY, state ? JSON.stringify(state) : null]);
-  if (path) {
-    await page.goto(`${baseURL}${path}`);
-    // This short store page is the last page with the legacy prompt. Provide
-    // enough scroll distance to test reading time independently of the footer.
-    await page.addStyleTag({ content: 'main.reference-page { min-height: 320vh }' });
-  }
+  await page.addInitScript(() => localStorage.setItem('measurement-consent-v2', 'denied'));
   return page;
 }
 
-const card = page => page.locator('#newsletter-prompt');
-// Scroll to a fraction of the page without reaching the footer form.
-const scrollTo = (page, fraction) => page.evaluate(f => {
-  window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f);
-  window.dispatchEvent(new Event('scroll'));
-}, fraction);
-
-test('the card waits for both reading time and scroll depth, and never takes focus', async () => {
-  const page = await openPage();
-  try {
-    assert.equal(await card(page).isVisible(), false);
-    await scrollTo(page, 0.5);
-    assert.equal(await card(page).isVisible(), false, 'scrolling alone does not show it');
-    await page.clock.fastForward(DWELL_MS);
-    await card(page).waitFor({ state: 'visible' });
-    assert.equal(await page.evaluate(() => document.activeElement?.closest('#newsletter-prompt')), null);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  } finally { await page.close(); }
-});
-
-test('?newsletter-card shows it at once, even after Not now, and remembers nothing', async () => {
-  const state = { dismissedAt: Date.now() };
-  const page = await openPage('/android-beta?newsletter-card', { state });
-  try {
-    await card(page).waitFor({ state: 'visible' });
-    await card(page).getByRole('button', { name: 'Not now' }).click();
-    assert.equal(await card(page).isVisible(), false);
-    const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), KEY);
-    assert.deepEqual(saved, state);
-  } finally { await page.close(); }
-});
-
-test('time alone at the top of a long page does not show the card', async () => {
-  const page = await openPage();
-  try {
-    await page.clock.fastForward(DWELL_MS * 2);
-    assert.equal(await card(page).isVisible(), false);
-  } finally { await page.close(); }
-});
-
-test('Not now hides it and keeps it away on later pages for 60 days', async () => {
-  const page = await openPage();
-  try {
-    await scrollTo(page, 0.5);
-    await page.clock.fastForward(DWELL_MS);
-    await card(page).getByRole('button', { name: 'Not now' }).click();
-    assert.equal(await card(page).isVisible(), false);
-    const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), KEY);
-    assert.equal(typeof saved.dismissedAt, 'number');
-    await page.goto(`${baseURL}/about`);
-    await scrollTo(page, 0.5);
-    await page.clock.fastForward(DWELL_MS);
-    assert.equal(await card(page).isVisible(), false);
-  } finally { await page.close(); }
-});
-
-test('an expired snooze invites again; a past request never does', async () => {
-  const old = Date.now() - 61 * 24 * 60 * 60 * 1000;
-  for (const [state, shows] of [[{ dismissedAt: old }, true], [{ requested: old }, false]]) {
-    const page = await openPage('/android-beta', { state });
-    try {
-      await scrollTo(page, 0.5);
-      await page.clock.fastForward(DWELL_MS);
-      if (shows) await card(page).waitFor({ state: 'visible' });
-      else assert.equal(await card(page).isVisible(), false, JSON.stringify(state));
-    } finally { await page.close(); }
+test('no indexed page contains a timed signup or a hidden second form', async () => {
+  const sitemap = await (await fetch(base + '/sitemap.xml')).text();
+  const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => new URL(match[1]).pathname);
+  assert.ok(urls.includes('/download'));
+  for (const path of [...urls, '/404', '/player', '/pair', '/import-tabs']) {
+    const html = await (await fetch(base + path)).text();
+    assert.doesNotMatch(html, /id="newsletter-prompt"|data-newsletter-prompt/, path);
+    assert.ok((html.match(/id="newsletter"/g) ?? []).length <= 1, path);
   }
 });
 
-test('the homepage, legal, Mail, ambassador, Patron and Teams pages carry no card', async () => {
-  const page = await openPage(null);
-  try {
-    for (const path of ['/', '/privacy', '/terms', '/mail', '/ambassadors', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles', '/features/sync', '/features/ad-blocking', '/features/private-tabs', '/features/security', '/bangs', '/ublock-origin-after-chrome', '/404', '/patron', '/media']) {
-      await page.goto(`${baseURL}${path}`);
-      assert.equal(await card(page).count(), 0, path);
-    }
-  } finally { await page.close(); }
-});
-
-for (const width of [390, 1440]) {
-  test(`subscribing from the card at ${width}px confirms, offers Patron and stops future invitations`, async () => {
-    const page = await openPage('/android-beta', { width });
-    let body;
-    await page.route(endpoint, route => { body = route.request().postDataJSON(); route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }); });
-    try {
-      await scrollTo(page, 0.5);
-      await page.clock.fastForward(DWELL_MS);
-      const box = await card(page).boundingBox();
-      assert.ok(box.x >= 0 && box.x + box.width <= width, 'inside the viewport');
-      await card(page).getByRole('textbox', { name: /Email address/ }).fill('prompt-test@example.com');
-      await card(page).getByRole('button', { name: 'Subscribe' }).click();
-      await card(page).getByRole('status').filter({ hasText: 'check your inbox to confirm' }).waitFor();
-      assert.deepEqual(body, { email: 'prompt-test@example.com', website: '' });
-      assert.equal(await card(page).getByRole('link', { name: 'Become a Patron' }).getAttribute('href'), '/patron');
-      assert.equal(await page.locator('#newsletter .foot-news-status').textContent(), '', 'the footer form is untouched');
-      const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), KEY);
-      assert.equal(typeof saved.requested, 'number');
-    } finally { await page.close(); }
+for (const [width, path] of [[320, '/download#android'], [390, '/features'], [1440, '/support']]) {
+  test('signup stays inline on ' + path + ' at ' + width + 'px and never writes prompt memory', async t => {
+    const page = await open(t, width);
+    const requests = [];
+    await page.route(endpoint, route => {
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204 });
+      requests.push(route.request().postDataJSON());
+      return route.fulfill({ status: requests.length === 1 ? 503 : 202, json: {} });
+    });
+    await page.goto(base + path);
+    await page.locator('#end-toggle').click();
+    const button = page.locator('.end-subscribe');
+    const input = page.locator('#newsletterEmail');
+    await button.click();
+    assert.ok(await input.evaluate(el => document.activeElement === el));
+    const box = await page.locator('.foot-news-controls').boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width);
+    await input.press('Escape');
+    assert.ok(await button.evaluate(el => document.activeElement === el));
+    await button.click();
+    await input.fill('reader@example.invalid');
+    await input.press('Enter');
+    await page.locator('#newsletter [role=status]').filter({hasText: 'try again later'}).waitFor();
+    await input.press('Enter');
+    await page.locator('#newsletter [role=status]').filter({hasText: /check your inbox.*24 hours/i}).waitFor();
+    assert.deepEqual(requests, Array(2).fill({ email: 'reader@example.invalid', website: '' }));
+    assert.equal(await input.isVisible(), false);
+    assert.equal(page.url(), base + path);
+    assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
   });
 }
 
-test('a footer request also stops the card', async () => {
-  const page = await openPage();
-  await page.route(endpoint, route => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
-  try {
-    const form = page.locator('form[data-newsletter]');
-    await form.getByRole('textbox', { name: /Email address/ }).fill('footer@example.com');
-    await form.locator('button[type="submit"]').click();
-    await form.getByRole('status').filter({ hasText: 'check your inbox' }).waitFor();
-    await scrollTo(page, 0.5);
-    await page.clock.fastForward(DWELL_MS);
-    assert.equal(await card(page).isVisible(), false);
-  } finally { await page.close(); }
+test('the old newsletter preview and dismissal record no longer trigger a card or steal focus', async t => {
+  const page = await open(t, 390);
+  const state = JSON.stringify({ dismissedAt: Date.now() - 61 * 86400000 });
+  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [key, state]);
+  await page.clock.install();
+  await page.goto(base + '/about?newsletter-card');
+  await page.locator('[data-site-search]').focus();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
+  await page.clock.fastForward(16000);
+  assert.equal(await page.locator('#newsletter-prompt').count(), 0);
+  assert.equal(await page.locator('[data-site-search]:focus').count(), 1);
+  assert.equal(await page.evaluate(k => localStorage.getItem(k), key), state);
 });

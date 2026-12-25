@@ -2,6 +2,8 @@
 # the Press page was renamed Media (press images keep their /press/ URLs).
 /faq /support 301
 /faq/ /support 301
+/android-beta /download#android 301
+/android-beta/ /download#android 301
 /teams /support#contact 301
 /teams/ /support#contact 301
 /how-it-works /trust 301

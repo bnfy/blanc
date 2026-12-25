@@ -78,3 +78,15 @@ test('the platform, package architecture and legacy switches work without script
   assert.ok(await page.locator('#dl-legacy-linux').isVisible());
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
+
+test('both retired Android beta links select Android even on a Mac', async t => {
+  const page = await open(t);
+  for (const path of ['/android-beta', '/android-beta/']) {
+    await page.goto(base + path, { waitUntil: 'commit' });
+    await page.waitForURL(base + '/download#android');
+    const link = page.getByRole('link', { name: 'Get it on Google Play' });
+    await link.waitFor({ state: 'visible', timeout: 5000 });
+    assert.equal(await link.getAttribute('href'), 'https://play.google.com/store/apps/details?id=me.bnfy.blanc');
+    assert.equal(await page.locator('#dl-os-android').isChecked(), true);
+  }
+});

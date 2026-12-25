@@ -1202,7 +1202,7 @@ h1 {
     padding-bottom: 22vw;
   }
 }
-@media (max-width: 640px) {
+@media (max-width: 700px) {
   .bar {
     height: auto;
     padding-top: 16px;

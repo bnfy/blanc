@@ -1,4 +1,7 @@
-<div id="consent" class="consent" role="dialog" aria-modal="false" aria-labelledby="consentTitle" aria-describedby="consentDescription" hidden>
+---
+const { blanc2 = false } = Astro.props;
+---
+<div id="consent" class:list={["consent", { "consent-blanc2": blanc2 }]} role="dialog" aria-modal="false" aria-labelledby="consentTitle" aria-describedby="consentDescription" hidden>
   <h2 id="consentTitle">Privacy choices</h2>
   <p id="consentDescription" class="consent-copy">Google analytics and limited Google and OpenAI ad measurement require your choice in the EEA, UK and Switzerland, and are on by default elsewhere. You can turn them off here. Cloudflare counts page views without cookies.</p>
   <p id="consentStatus" class="consent-copy" role="status"></p>
@@ -9,3 +12,34 @@
     <a href="/privacy">Privacy details</a>
   </div>
 </div>
+<style>
+  .consent-blanc2 {
+    position: fixed;
+    inset: auto max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) auto;
+    z-index: 100;
+    width: min(406px, calc(100vw - 28px));
+    max-height: calc(100dvh - 28px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: clamp(16px, 4vw, 24px);
+    border-radius: 24px;
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: 0 12px 64px #231c113d;
+    border: 1px solid #231c1126;
+    font: 500 15px/1.42 var(--font-site-text, Allo, Arial, sans-serif);
+  }
+  @media (min-width: 641px) {
+    :global(body:not([data-page='home'])) .consent-blanc2 { top: 76px; bottom: auto; max-height: calc(100dvh - 90px); }
+  }
+  .consent-blanc2 h2 { font: 900 26px/1.1 var(--font-site-display, AlloDisplay, Arial, sans-serif); color: inherit; }
+  .consent-blanc2 p:not(:empty) { margin-top: 12px !important; font-size: inherit; line-height: inherit; }
+  .consent-blanc2 .consent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+  .consent-blanc2 button {
+    font: inherit; font-weight: 620; border-radius: 99px; min-height: 44px;
+    padding: 8px 14px; background: var(--ink); color: var(--paper); border: 1px solid var(--ink);
+  }
+  .consent-blanc2 button.ghost { background: transparent; color: var(--ink); border-color: currentColor; }
+  .consent-blanc2 button:hover { background: var(--gold); color: var(--ink); opacity: 1; }
+  .consent-blanc2 a { font-size: 14px; color: inherit; text-decoration: underline; text-underline-offset: 4px; padding-block: 8px; border: 0; }
+</style>

@@ -1,4 +1,6 @@
 ---
+import SearchTrigger from '../components/SearchTrigger.astro';
+import SiteSearch from '../components/SiteSearch.astro';
 import Consent from '../components/Consent.astro';
 import Blanc2Footer from '../components/Blanc2Footer.astro';
 import HorizonShield from '../components/HorizonShield.astro';
@@ -71,6 +73,7 @@ const home = SITE_ORIGIN + '/';
     <a href="/features" data-track="feature_cta_click" data-feature="features" data-cta-position="home-features-header">Features</a>
     <a href="/support" data-track="feature_cta_click" data-feature="support" data-cta-position="home-support-header">Support</a>
     <a class="mail-link" data-track="feature_cta_click" data-feature="blanc-mail" data-cta-position="home-mail-header" href="/mail"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3.5"/><path d="m3 6 8 6a1.7 1.7 0 0 0 2 0l8-6"/></svg>Blancmail</a>
+    <SearchTrigger />
   </nav>
   <a class="button" href="#download" data-track="feature_cta_click" data-feature="desktop-beta" data-cta-position="home-beta-header">Try the beta <img src="/blanc-2/arrow-down.svg" alt=""></a>
 </header>
@@ -258,7 +261,8 @@ const home = SITE_ORIGIN + '/';
 </section>
 </main>
 <Blanc2Footer home />
-<Consent />
+<SiteSearch blanc2 />
+<Consent blanc2 />
 <script src="../scripts/site.js"></script>
 <script>
   import '../scripts/blanc-2/story.js';
