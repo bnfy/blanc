@@ -61,9 +61,13 @@ class TabImporter : public ui::SelectFileDialog::Listener {
               if (old != self->sources_.end()) source.id = old->id;
             }
             self->sources_ = std::move(sources); base::ListValue rows;
-            for (const auto& source : self->sources_) rows.Append(base::DictValue().Set("id", source.id)
-                .Set("browserId", source.browser_id).Set("browser", source.browser).Set("profile", source.profile)
-                .Set("label", source.browser + " — " + source.profile));
+            for (const auto& source : self->sources_) {
+              auto row = base::DictValue().Set("id", source.id)
+                  .Set("browserId", source.browser_id).Set("browser", source.browser).Set("profile", source.profile)
+                  .Set("label", source.browser + " — " + source.profile);
+              if (!source.variant.empty()) row.Set("variant", source.variant);
+              rows.Append(std::move(row));
+            }
             // A browser Blanc may not read is shown with shipping's advice.
             base::ListValue unavailable;
             if (!found.blocked.empty()) {

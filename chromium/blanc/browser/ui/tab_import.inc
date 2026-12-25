@@ -6,6 +6,9 @@ constexpr int64_t kArcLimit = 32 * 1024 * 1024;
 struct Source {
   std::string id, browser_id, browser, profile;
   base::FilePath path;
+  // The browser's channel or packaging (BrowserInfo::variant): shown beside
+  // the profile, since one browser's card lists all of its installs.
+  std::string variant;
 };
 // A browser whose folder the system won't let Blanc look into is listed with
 // advice, as shipping's discover() does, never left out as if not installed.
@@ -18,12 +21,13 @@ bool AccessDenied() { return base::File::GetLastFileError() == base::File::FILE_
 Discovery Discover() {
   Discovery found;
   auto& result = found.sources;
+  std::set<std::string_view> blocked_seen;
   const auto home = browser_import::DataHome();
   for (const auto& browser : browser_import::kBrowsers) {
-    const auto root = home.AppendASCII(browser.root);
+    const auto root = browser_import::BrowserRoot(home, browser);
     base::File::Info info;
     if (!base::GetFileInfo(root, &info)) {
-      if (AccessDenied()) found.blocked.push_back({browser.id, browser.name});
+      if (AccessDenied() && browser_import::FirstBlocked(blocked_seen, browser)) found.blocked.push_back({browser.id, browser.name});
       continue;
     }
     if (!info.is_directory) continue;
@@ -38,9 +42,11 @@ Discovery Discover() {
       if (directory != "Default" && !base::StartsWith(directory, "Profile ")) continue;
       if (!base::DirectoryExists(path.AppendASCII("Sessions"))) continue;
       result.push_back({base::Uuid::GenerateRandomV4().AsLowercaseString(), browser.id, browser.name,
-          browser_import::ProfileName(state, directory), path});
+          browser_import::ProfileName(state, directory), path, browser.variant});
     }
-    if (dirs.GetError() == base::File::FILE_ERROR_ACCESS_DENIED) found.blocked.push_back({browser.id, browser.name});
+    if (dirs.GetError() == base::File::FILE_ERROR_ACCESS_DENIED && browser_import::FirstBlocked(blocked_seen, browser)) {
+      found.blocked.push_back({browser.id, browser.name});
+    }
   }
   return found;
 }
@@ -126,6 +132,10 @@ bool LinuxSourceRunning(const base::FilePath& lock) {
   if (!ParseProcessSingletonLock(lock, &hostname, &pid) || hostname.empty() || pid <= 0)
     return false;
   if (hostname != net::GetHostName()) return true;  // A shared profile on another host.
+  // A Flatpak browser's lock names a process id inside its sandbox, which
+  // /proc here cannot answer for: its lock counts as running, as a lock does
+  // on the Mac. The cost of a stale one is being asked to quit that browser.
+  if (lock.value().find("/.var/app/") != std::string::npos) return true;
 
   // Chromium binds a private listening socket and links SingletonSocket to it.
   // Match its kernel inode to an open fd in the lock owner. A zombie has no

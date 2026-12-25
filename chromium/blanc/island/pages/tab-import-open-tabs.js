@@ -3,6 +3,10 @@
 
 const STEPS = /** @type {const} */ (['source', 'tabs', 'organize', 'review']);
 const MAX_GROUP_NAME_LENGTH = 40;
+// The import accepts this many Named Groups (tab-import-session.js's
+// MAX_SESSION_GROUPS); the page refuses one more when it is made, so the
+// last step never fails for it.
+const MAX_GROUPS = 12;
 const GENERIC_GROUP_NAMES = new Set([
   'misc', 'stuff', 'other', 'other 2', 'imported tabs', 'imported', 'tabs',
   'bookmarks', 'untitled', 'group', 'folder',
@@ -139,6 +143,7 @@ function reviewProposalIssue(reviewProposal, reviewCandidates) {
   const expectedSet = new Set(expected);
   const seen = new Set();
   const names = new Set();
+  if ((reviewProposal.groups ?? []).length > MAX_GROUPS) return t('tabImport.groupName.limit', { max: MAX_GROUPS });
   for (const group of reviewProposal.groups ?? []) {
     const issue = reviewGroupNameError(group.name, reviewProposal, group.suggestionId);
     if (issue) return issue;
@@ -312,7 +317,10 @@ function renderProfiles() {
     copy.className = 'tab-import-source-copy';
     const profile = document.createElement('span');
     profile.className = 'tab-import-source-name';
-    profile.textContent = source.profile;
+    // One browser's card lists every install of it: a channel or packaging
+    // (Beta, Canary, Flatpak…) is named beside the profile.
+    profile.textContent = typeof source.variant === 'string' && source.variant
+      ? `${source.profile} (${source.variant})` : source.profile;
     profile.dataset.i18nIgnore = ''; // the profile's own name
     copy.append(profile);
     const arrow = document.createElement('img');
@@ -822,7 +830,9 @@ function renderOrganize() {
 
 function createGroup(name) {
   const normalized = normalizeReviewGroupName(name);
-  const issue = groupNameError(normalized, '__new__');
+  const issue = proposal.groups.length >= MAX_GROUPS
+    ? t('tabImport.groupName.limit', { max: MAX_GROUPS })
+    : groupNameError(normalized, '__new__');
   if (issue) {
     setStatus(issue);
     newGroupNameEl.focus();
