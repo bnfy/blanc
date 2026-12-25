@@ -5136,7 +5136,7 @@
     "source": "sha256:b5792e5d1aea9f0f6f81cbef6dbdad10fe211417bfe2458e6db3143a547e0dc5"
   },
   "settings.sync.setup.codeFinishHint": {
-    "message": "Seus favoritos e ajustes chegam logo em seguida. As abas abertas continuam privadas neste dispositivo até você escolher compartilhá-las.",
+    "message": "Seus favoritos e configurações chegam logo em seguida. As abas abertas continuam privadas neste dispositivo até você escolher compartilhá-las.",
     "source": "sha256:bb0026fca8819fb7e8d136f87766adaaa5b2ce4a37b17ea9ee709e3481cc9fee"
   },
   "settings.sync.setup.usePassphrase": {
@@ -5252,7 +5252,7 @@
     "source": "sha256:29b6b34570f33d6d8f8379c4b882cd5b87b2591401ea4b1adfa0e353f9fb1525"
   },
   "settings.sync.off.body": {
-    "message": "Favoritos, ajustes e, se você quiser, abas abertas, com criptografia de ponta a ponta.",
+    "message": "Favoritos, configurações e, se você quiser, abas abertas, com criptografia de ponta a ponta.",
     "source": "sha256:88fec416d0ccf8ffec085baadc54f17852a21f15f7002c3dda5a473b8945736e"
   },
   "settings.sync.off.turnOn": {
@@ -5292,7 +5292,7 @@
     "source": "sha256:4d52f6bdf4da00ff1848406d519baef95d75bab9e3006232f1c14e18cc40d6b0"
   },
   "settings.sync.sheet.joinedBody": {
-    "message": "Seus favoritos e ajustes já estão nele. As abas abertas dele continuam privadas até você escolher compartilhá-las por lá.",
+    "message": "Seus favoritos e configurações já estão nele. As abas abertas dele continuam privadas até você escolher compartilhá-las por lá.",
     "source": "sha256:f80922127558730b6673ee392aff66652585c65b9a88a363c4e5c92e67355fd0"
   },
   "settings.sync.sheet.yourIphone": {
@@ -5384,7 +5384,7 @@
     "source": "sha256:3b7d7ad43cb524826acb2c6deaa11f31801063a8755d3cc103632a78c98e6149"
   },
   "settings.sync.switch.body": {
-    "message": "Seus favoritos e ajustes ficam neste dispositivo. Os outros dispositivos em “{name}” não são afetados.",
+    "message": "Seus favoritos e configurações ficam neste dispositivo. Os outros dispositivos em “{name}” não são afetados.",
     "source": "sha256:f43c2e5091fbf4c27a1d0b70f7a68bb44ecfc5d443c902c3ff91e96c0944870e"
   },
   "settings.sync.switch.wipe": {

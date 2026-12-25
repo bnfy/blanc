@@ -56234,7 +56234,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connesso a «%1$@». Download di preferiti e impostazioni in corso."
+            "value": "Connesso a “%1$@”. Download di preferiti e impostazioni in corso."
           }
         },
         "pt-BR": {
@@ -56276,7 +56276,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collegato alla tua sincronizzazione esistente «%1$@»."
+            "value": "Collegato alla tua sincronizzazione esistente “%1$@”."
           }
         },
         "pt-BR": {
@@ -56828,7 +56828,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seus favoritos e ajustes chegam logo em seguida. As abas abertas continuam privadas neste dispositivo até você escolher compartilhá-las."
+            "value": "Seus favoritos e configurações chegam logo em seguida. As abas abertas continuam privadas neste dispositivo até você escolher compartilhá-las."
           }
         }
       }
@@ -58046,7 +58046,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Favoritos, ajustes e, se você quiser, abas abertas, com criptografia de ponta a ponta."
+            "value": "Favoritos, configurações e, se você quiser, abas abertas, com criptografia de ponta a ponta."
           }
         }
       }
@@ -58466,7 +58466,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seus favoritos e ajustes já estão nele. As abas abertas dele continuam privadas até você escolher compartilhá-las por lá."
+            "value": "Seus favoritos e configurações já estão nele. As abas abertas dele continuam privadas até você escolher compartilhá-las por lá."
           }
         }
       }
@@ -59432,7 +59432,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seus favoritos e ajustes ficam neste dispositivo. Os outros dispositivos em “%1$@” não são afetados."
+            "value": "Seus favoritos e configurações ficam neste dispositivo. Os outros dispositivos em “%1$@” não são afetados."
           }
         }
       }
