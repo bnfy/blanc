@@ -5,10 +5,11 @@ import https from 'node:https';
 import path from 'node:path';
 import {isMainThread, workerData} from 'node:worker_threads';
 import {pageTitle} from './parse.mjs';
+import {iconPng} from '../../../lib/icon-fixture.mjs';
 
 // A page per address: its title is its host (and path), "/words?w=widget&n=3" repeats a word,
 // "/link" is one link to child.example filling the page (target=_blank), and every page has a
-// button that counts its clicks in document.title's data-clicks.
+// button that counts its clicks in document.title's data-clicks. "/icon" is the one page with an icon.
 const text = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function fixturePage(url) {
@@ -30,7 +31,8 @@ export function fixturePage(url) {
   // Back to it from the back-forward cache, it asks for another.
   const first = url.pathname === '/first-ad' ? `<script src="https://ad.doubleclick.net/first.js"></script>
 <script>addEventListener('pageshow',e=>{if(e.persisted){document.title='restored';document.head.append(Object.assign(document.createElement('script'),{src:'https://ad.doubleclick.net/back.js?'+Date.now()}))}})</script>` : '';
-  return `<!doctype html>${first}<meta name="viewport" content="width=device-width"><title>${title}</title>
+  const icon = url.pathname === '/icon' ? '<link rel="icon" type="image/png" href="/site-icon.png">' : '';
+  return `<!doctype html>${first}${icon}<meta name="viewport" content="width=device-width"><title>${title}</title>
 <button id="clicker" style="width:100%;height:40vh;font-size:30px" onclick="this.dataset.clicks=(+this.dataset.clicks||0)+1">${title}</button>
 ${words}${link}${ads}${worker}${prefetch}<div style="height:150vh"></div>`;
 }
@@ -56,6 +58,11 @@ if (!isMainThread) {
       if (request.url === '/worker.js') {
         response.setHeader('content-type', 'text/javascript');
         response.end(`self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(Promise.all(['https://ad.doubleclick.net/sw-fetch.js','https://lib.example/sw-allowed.js'].map(u=>fetch(u,{mode:'no-cors'}).catch(()=>{}))))});`);
+        return;
+      }
+      if (request.url === '/site-icon.png') {
+        response.setHeader('content-type', 'image/png');
+        response.end(iconPng);
         return;
       }
       if (request.url.endsWith('.js')) {

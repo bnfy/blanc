@@ -156,13 +156,16 @@ public final class SyncBridge {
         SyncedClosed.refresh();
     }
 
-    /** This phone's tabs for other devices, once its tab model has them. */
+    /** This phone's tabs for other devices, once its tab model has them. Each goes with its icon. */
     public static void setTabs(String argsJson) {
         sTabs = argsJson;
-        if (on()) {
-            call("phone.setTabs", argsJson, result -> {});
+        if (!on()) return;
+        SyncBridgeJni.get().withTabIcons(argsJson, withIcons -> {
+            // Tabs reported while the icons were read go out by themselves, with their own.
+            if (!argsJson.equals(sTabs)) return;
+            call("phone.setTabs", withIcons, result -> {});
             SyncedSpaces.push();
-        }
+        });
     }
 
     static void setStartData(String devicesJson, String sentJson) {
@@ -250,6 +253,9 @@ public final class SyncBridge {
     @NativeMethods
     interface Natives {
         void call(String method, String argsJson, Callback<String> done);
+
+        /** phone.setTabs' arguments with each tab's icon, from this phone's own icon database. */
+        void withTabIcons(String argsJson, Callback<String> done);
 
         @Nullable String favoritesList();
 
