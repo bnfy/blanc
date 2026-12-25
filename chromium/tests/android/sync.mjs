@@ -128,6 +128,41 @@ async function main(argv) {
       return holds(await value('test.favorites'), 'https://dying.example/') ? [] : ['deleted from Chromium'];
     });
 
+    // runner.flush answered once the runner had handed its stores to the browser, not once they
+    // were written. With the stores' folder unwritable the phone still recorded a new Favorite as
+    // agreed, and after a restart the runner, which never had it on disk, read as having deleted it.
+    await check('a Favorite the runner could not save is not called agreed, and a restart keeps it', async () => {
+      const device = await startedPeer('Unsaved');
+      const {code} = await device.sync.beginPairing();
+      await value('sync.joinWithCode', [code]);
+      await until(async () => holds(await value('test.favorites'), FIRST), 'the Favorite in Chromium');
+      const UNSAVED = 'https://unsaved.example/', stores = 'app_chrome/blanc_sync', port = new URL(worker.url).port;
+      const asApp = (...command) => adb('shell', 'run-as', PACKAGE, ...command);
+      const was = asApp('stat', '-c', '%a', stores).trim();
+      // Off the network, so the account can't hand the Favorite back and hide what the phone decided.
+      adb('reverse', '--remove', `tcp:${port}`);
+      try {
+        asApp('chmod', '500', stores);
+        try {
+          await d.view(UNSAVED);
+          d.menu('Save to Favorites');
+          await until(async () => holds(await value('bookmarks.listBookmarks'), UNSAVED), 'the runner to hear of it');
+          // Time for the pass to end, and for Chromium to save its own bookmarks.
+          sleep(10);
+          adb('shell', 'am', 'force-stop', PACKAGE);
+          if (asApp('cat', `${stores}/bookmarks.json`).includes('unsaved.example')) return ['the store was written after all'];
+        } finally {
+          asApp('chmod', was, stores);
+        }
+        await d.launch();
+        await until(async () => holds(await value('bookmarks.listBookmarks'), UNSAVED) || !holds(await value('test.favorites'), UNSAVED),
+          'the phone to settle the Favorite', 60);
+        return holds(await value('test.favorites'), UNSAVED) ? [] : ['deleted from Chromium'];
+      } finally {
+        adb('reverse', `tcp:${port}`, `tcp:${port}`);
+      }
+    });
+
     await check('a lost Keystore key turns Sync off and asks for a code', async () => {
       const device = await startedPeer('Keeps');
       const {code} = await device.sync.beginPairing();
@@ -316,10 +351,11 @@ async function main(argv) {
       const pages = ['https://forget-one.example/', 'https://forget-two.example/'];
       const onPeer = () => [...device.module('synced-closed').inbox(device.sync.sharedContext())].map(row => row.url).filter(url => pages.includes(url)).sort();
       // Only the store these rows travel in: with the Spaces switch on, a full pass on the phone
-      // waits out its request window, a minute or two.
+      // waits out its request window, a minute or two. This one waits as long when a pass of the
+      // phone's own is under way and has the window, so it gets the same time as a full pass.
       const closedPass = async what => {
         await value('sync.resetRequestWindowForTest');
-        try { await value('sync.syncNow', [['closed']], 120); } catch (error) { throw Error(`${what}: ${error.message}`); }
+        try { await value('sync.syncNow', [['closed']], 240); } catch (error) { throw Error(`${what}: ${error.message}`); }
       };
       for (const page of pages) {
         await d.view(page);

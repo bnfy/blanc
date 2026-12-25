@@ -124,6 +124,22 @@ test('runner.flush saves a pending store now', async () => {
   assert.match(Buffer.from(device.stores['bookmarks.json']).toString(), /flushed/);
 });
 
+// The runner hands a store to the browser as a message, and the browser writes it later, on
+// another thread. runner.flush answered as soon as the message was sent, so the phone wrote down
+// what it had agreed with the runner while the store could still be unwritten, or never written.
+test('runner.flush answers saved only once the browser has every store on disk', async () => {
+  const flush = device => new Promise(done => device.context.__call('runner.flush', '[]', (ok, value) => done({ok, value})));
+  let onDisk = false;
+  const device = peer('Disk', 'http://127.0.0.1:1', {flushStores: () => onDisk});
+  device.module('bookmarks').saveFavorite('https://example.org/unwritten', 'Unwritten');
+  assert.deepEqual(await flush(device), {ok: false, value: 'not saved'});
+  onDisk = true;
+  assert.deepEqual(await flush(device), {ok: true, value: 'null'});
+  // A host that can't say is not a host that said yes.
+  assert.deepEqual(await flush(peer('Old', 'http://127.0.0.1:1', {flushStores: null})), {ok: false, value: 'not saved'});
+  assert.deepEqual(await flush(peer('Throws', 'http://127.0.0.1:1', {flushStores: () => { throw new Error('pipe closed'); }})), {ok: false, value: 'not saved'});
+});
+
 test('a call is saved before it answers', async () => {
   const device = peer('Saved', 'http://127.0.0.1:1');
   const answer = await new Promise(done => device.context.__call('bookmarks.saveFavorite', '["https://example.org/kept","Kept"]', (ok, value) => done({ok, value})));

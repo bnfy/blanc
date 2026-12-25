@@ -90,6 +90,7 @@ class ProfileImportRunner final : public blanc::mojom::SyncHost {
   void Fetch(const std::string&, const std::string&, const std::string&,
              const std::optional<std::vector<uint8_t>>&, FetchCallback reply) override;
   void WriteStore(const std::string&, const std::vector<uint8_t>&) override;
+  void FlushStores(FlushStoresCallback reply) override;
   void PersistDesktopStore(const std::string&, const std::vector<uint8_t>&, PersistDesktopStoreCallback reply) override;
   void Protect(const std::vector<uint8_t>&, ProtectCallback reply) override;
   void Unprotect(const std::vector<uint8_t>&, UnprotectCallback reply) override;
@@ -138,6 +139,7 @@ void ProfileImportRunner::Fail(const char* why) {
 void ProfileImportRunner::Fetch(const std::string&, const std::string&, const std::string&,
     const std::optional<std::vector<uint8_t>>&, FetchCallback reply) { std::move(reply).Run("forbidden", 0, "{}", {}); }
 void ProfileImportRunner::WriteStore(const std::string&, const std::vector<uint8_t>&) {}
+void ProfileImportRunner::FlushStores(FlushStoresCallback reply) { std::move(reply).Run(false); }
 void ProfileImportRunner::PersistDesktopStore(const std::string&, const std::vector<uint8_t>&, PersistDesktopStoreCallback reply) { std::move(reply).Run(false); }
 void ProfileImportRunner::Protect(const std::vector<uint8_t>&, ProtectCallback reply) { std::move(reply).Run(std::nullopt); }
 void ProfileImportRunner::Unprotect(const std::vector<uint8_t>&, UnprotectCallback reply) { std::move(reply).Run(std::nullopt); }
