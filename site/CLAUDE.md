@@ -251,11 +251,11 @@ gold only in the wordmark's Sunrise and small text ("we're softening up to
 target a wider demo"). The order is the hero (the Blancmail wordmark, "A better
 place for your mail.", one primary action: Join the beta on TestFlight
 (`mail-iphone-beta.json`, owner, December 7, 2026), with Reserve your address
-while `mail-reservations.json` says `open` and the waitlist as quiet links; then the Mac capture with the iPhone
+while `mail-reservations.json` says `open` as a quiet link; then the Mac capture with the iPhone
 standing at its right edge), the Blanc address (the lead feature), one chapter
 per feature (`chapters` in `mail.astro`: a Mac | iPhone radio switch where both
 apps have it, one device otherwise), "And the details" as a two-column list,
-pricing, questions and a light closing with the waitlist. `/mail` is set in
+pricing, questions and a light closing. `/mail` is set in
 **Allo**, the Mail apps' typeface, not Blubird and Instrument Sans: Allo
 Variable 1.2.3 (OFL) cut to Latin and to the weights and roundness the page
 uses by `scripts/build-mail-brand.py`, which also writes the web copies of the
@@ -308,13 +308,10 @@ deployed on their own.
 The former Blanc for Teams page at `/teams` redirects to `/support#contact`.
 Its pilot copy is archived in `docs/website-teams-claims-v1.37.json`.
 
-**Blancmail waitlist:** `components/MailWaitlistForm.astro` (on `/mail`, twice,
-and in the Mail bar) posts `{email, website}` to the same Worker's
-`/mail-waitlist` route. It is a separate double opt-in list under its own
-`mailwait*` KV prefixes, never joins the newsletter, and is purged after the
-Mail launch announcement (runbook in the Worker README). The form copy, the
-Worker contract and the privacy page's `#mail-waitlist` section must change
-together.
+**Retired lists:** The newsletter Worker retains the original removal links
+for Blancmail and the Android beta. Old confirmation links show download
+options. See the Worker README and the privacy page's `#mail-waitlist` and
+`#android-beta` sections. Address reservations are separate.
 
 **Blancmail survey:** `pages/mail/survey.astro` and
 `components/MailSurveyForm.astro` post anonymous answers to the separate

@@ -13,11 +13,19 @@ export default function workerResultPreviews() {
           if (!['GET', 'HEAD'].includes(req.method)) return next();
           const newsletter = req.url?.match(/^\/newsletter\/(confirmed|unsubscribed|expired|inactive)\/?$/);
           const application = req.url?.match(/^\/ambassadors\/(received|invalid|unreadable|autofill|limited|unavailable|unsent)\/?$/);
-          if (!newsletter && !application) return next();
+          const waitlist = req.url?.match(/^\/(mail-waitlist|android-beta)\/(closed|unsubscribed|inactive)\/?$/);
+          if (!newsletter && !application && !waitlist) return next();
           try {
-            const response = application
-              ? await (await load('ambassador-page.js')).ambassadorResult(application[1], { localPreview: true })
-              : await (await load('newsletter-page.js')).newsletterPage(newsletter[1], true);
+            let response;
+            if (application) {
+              const { ambassadorResult } = await load('ambassador-page.js');
+              response = await ambassadorResult(application[1], { localPreview: true });
+            } else {
+              const { waitlistPage, newsletterPage } = await load('newsletter-page.js');
+              response = waitlist
+                ? await waitlistPage('/' + waitlist[1], waitlist[2], true)
+                : await newsletterPage(newsletter[1], true);
+            }
             res.writeHead(response.status, Object.fromEntries(response.headers));
             res.end(req.method === 'HEAD' ? undefined : await response.text());
           } catch (error) {
