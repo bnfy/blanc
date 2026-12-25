@@ -89,8 +89,9 @@ does once.
 
 - Favorites outside the synced root (the desktop's bookmarks bar, Android's
   Bookmarks bar and Other bookmarks) stay out of Sync, as now.
-- A way to reorder on Android. Its Favorites page has none; Android will show
-  orders chosen elsewhere.
+- A way to reorder on Android, or to show an order there. Its Favorites page
+  sorts folders A–Z and favorites by its own menu (owner decision, December
+  10, 2026); Android keeps an order chosen elsewhere without showing it.
 - The desktop's one-favorite-per-pass speed, and the other open Sync faults
   from the December 24 audit.
 - The iPhone app, which keeps the value whole and doesn't apply it.
@@ -279,6 +280,10 @@ nothing (rule 1 below).
    *Refined in the desktop step:* renaming a folder to something Sync can't
    name (a sibling's name, or a path over 100 characters) counts as deleting
    the old name.
+   *Refined in the Android step:* a folder removed here for Sync is
+   remembered until a later run has seen it gone. If Blanc ends before
+   Chromium saves the removal, the folder is back at the next launch; it is
+   removed again, not published as a new one.
 
 7. **Renamed or moved here** (same id, new path). The layout's entries for
    the folder and everything under it follow to the new path
@@ -349,10 +354,11 @@ does the same, because it is the same code.
 
 ### Calls I made (say so if any is wrong)
 
-- **Android keeps folders first, then favorites.** Its page lists a folder's
-  sub-folders before its favorites. An order from another device that mixes
-  the two shows on Android as the folders in their order, then the favorites
-  in theirs. The synced order itself isn't changed by this.
+- **Android's page doesn't show the order.** (Corrected in the Android step:
+  this said it would show the folders in their order, then the favorites in
+  theirs.) The page sorts what it lists. Chromium's bookmark model holds the
+  synced order, so nothing done on the phone disturbs it, and the page can
+  offer it as a sort whenever the owner wants that.
 - **The shared plan lives in the runner**, not in each fork.
 - **Shipping's manager switch stays off** in the bundle.
 - **Renames and moves are in scope** (goal 3), using Chromium's node ids.
@@ -388,7 +394,7 @@ and get it from their next night.
 - How the desktop fits the step into its state file and its
   verify-before-commit habit.
 - Whether Android's applier runs through the existing `favoritesApply` bridge
-  call or a new one.
+  call or a new one. (Two new ones: `foldersDescribe` and `foldersApply`.)
 - Test names and where the three-runner test lives.
 
 ## Known limits
@@ -407,7 +413,9 @@ and get it from their next night.
   the code, not reproduced.
 - **Android's other top folders.** Android sends favorites from the bookmarks
   bar by their folder's name alone, while the mirror covers Mobile bookmarks.
-  The Android step has to settle that before it calls the mirror.
+  Settled in the Android step: nothing is described from the other two, so a
+  favorite there keeps its place in an order chosen elsewhere, keeps its
+  folder's name in use, and has no place of its own to publish.
 
 ## Questions for the owner (answered December 24, 2026: the recommended answer to each)
 

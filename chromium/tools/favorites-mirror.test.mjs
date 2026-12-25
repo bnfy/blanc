@@ -97,6 +97,28 @@ test("children Sync doesn't carry keep their places", async t => {
   assert.deepEqual(await fork.layout(), nothing);
 });
 
+// Android files favorites under Mobile bookmarks and describes only that. One left under Bookmarks
+// bar by an import still syncs, by its folder's name.
+test('a favorite the fork keeps under another top folder holds its place and keeps the folder', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b']);
+  fork.aside.add('https://example.com/bar');
+  await fork.call('phone.saveFavorite', 'https://example.com/bar', 'bar', 'Work');
+  await settle();
+  desktop.arrange('Work', 'b', 'bar', 'a');
+  await settle();
+  assert.deepEqual(fork.names('Work'), ['b', 'a']);
+  assert.deepEqual(desktop.names('Work'), ['b', 'bar', 'a']);
+  fork.arrange('Work', 'a', 'b');
+  await settle();
+  assert.deepEqual(desktop.names('Work'), ['a', 'bar', 'b']);
+  // The folder goes from this fork; the favorite elsewhere on it still needs the name.
+  for (const name of ['a', 'b']) fork.remove(fork.favorite(name));
+  fork.remove(fork.folder('Work'));
+  await settle(3);
+  assert.deepEqual(desktop.names('Work'), ['bar']);
+  assert.equal(fork.folder('Work'), null);
+});
+
 test('one address spelled two ways is one favorite', async t => {
   const {fork, desktop, settle} = await pair(t, ['a']);
   desktop.bookmarks.saveFavorite('https://plain.example', 'plain');
@@ -334,6 +356,57 @@ test('an order lost with an unsaved bookmark file is applied again, not publishe
   await settle();
   assert.deepEqual(fork.names('Work'), ['c', 'b', 'a']);
   assert.equal(desktop.clock(), clock);
+});
+
+// Chromium saves its bookmarks a couple of seconds after a change, so a folder Sync just took out
+// can be back at the next launch.
+for (const [passes, when] of [[0, 'at once'], [2, 'after more passes']]) {
+  test(`a folder removed elsewhere stays removed when its removal here was lost ${when}`, async t => {
+    const {fork, desktop, settle} = await pair(t, ['a']);
+    desktop.makeFolder('Later');
+    desktop.makeFolder('Trips › Rome');
+    await settle(passes ? 3 : 2);
+    const before = fork.saved();
+    desktop.dropFolder('Later');
+    desktop.dropFolder('Trips › Rome');
+    desktop.dropFolder('Trips');
+    await desktop.pass();
+    await fork.pass();
+    for (let pass = 0; pass < passes; pass++) await fork.pass();
+    assert.deepEqual(fork.names(), ['Work']);
+    fork.restart({model: before});
+    assert.deepEqual([...fork.names()].sort(), ['Later', 'Trips', 'Work'], 'back, as Chromium last saved them');
+    await settle(3);
+    assert.deepEqual(fork.names(), ['Work']);
+    assert.deepEqual(desktop.names(), ['Work']);
+    // And again: the second removal is no safer than the first.
+    fork.restart({model: before});
+    await settle(3);
+    assert.deepEqual([fork.names(), desktop.names()], [['Work'], ['Work']]);
+  });
+}
+
+test('a removed folder that a person puts back is theirs, in the same run or a later one', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  desktop.makeFolder('Later');
+  await settle(3);
+  const folder = fork.folder('Later');
+  desktop.dropFolder('Later');
+  await desktop.pass();
+  await fork.pass();
+  await fork.pass();
+  assert.equal(fork.folder('Later'), null);
+  fork.root.children.push(folder); // Undo puts back the same folder
+  await settle();
+  assert.deepEqual([fork.names('Later'), desktop.names('Later')], [[], []]);
+  desktop.dropFolder('Later');
+  await desktop.pass();
+  await fork.pass();
+  fork.restart(); // this time the removal was saved
+  await fork.pass();
+  fork.root.children.push(folder);
+  await settle();
+  assert.deepEqual([fork.names('Later'), desktop.names('Later')], [[], []]);
 });
 
 test('an answer the browser never applied is given again', async t => {

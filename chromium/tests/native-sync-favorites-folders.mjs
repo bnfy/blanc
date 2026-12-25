@@ -162,6 +162,27 @@ try{
   }
   assert.equal(lost,true,'no round killed the browser before Chromium saved');
  });
+ await check('a folder deleted there stays deleted when the browser is killed before Chromium saved it',async()=>{
+  let lost=false;
+  for(const name of ['One','Two','Three']){
+   other.makeFolder(name);await until(()=>here(name),same([]),`${name} here`);
+   await sleep(4000);
+   const before=savedBookmarks();
+   other.dropFolder(name);await other.pass();
+   quietMinute(worker);await rpc('sync.resetRequestWindowForTest');await rpc('sync.syncNow');
+   await w.waitFor(async()=>await here(name)===null,Boolean,`${name} gone here`,20000);
+   await sleep(400);
+   await fixture.stop({crash:true});
+   lost=savedBookmarks()===before;
+   result.removal={rounds:(result.removal?.rounds??0)+1,lost};
+   await fixture.start(fixture.base+'/initial');await installDriver(fixture.host);w=createWorld(fixture);
+   await openFavorites();
+   for(let i=0;i<4;i++){await exchange();await sleep(700);}
+   assert.deepEqual({mac:await here(name),peer:there(name)},{mac:null,peer:null});
+   if(lost)break;
+  }
+  assert.equal(lost,true,'no round killed the browser before Chromium saved');
+ });
  // Folder order travels with the settings. Shipping's Sync sends Favorites on every pass, changed
  // or not, so their store says nothing here.
  await check('devices at rest upload no folder order',async()=>{
