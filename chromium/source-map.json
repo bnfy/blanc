@@ -635,7 +635,7 @@
     "blanc/browser/ui/color/blanc_theme_colors.inc": "9415bc685cfe900cb588b484eeec1263f0319e272ca5114e88aa5b68eb76fc5f",
     "blanc/browser/ui/desktop_shared_spaces.inc": "3737a11298de5a989eb088cd32ff3b8902f5155ee3d68d605e8d101e81eecc70",
     "blanc/browser/ui/favorites_page.inc": "2225f529dd83aafb2aab9d46977e636754625e1e9ecb11db9f491617601e2ae5",
-    "blanc/browser/ui/first_run.inc": "85e4e0e6aa065f6b9bac8c8e7d1c4f76d3a7e0dba1813b5231cf03fa3dfa8d0d",
+    "blanc/browser/ui/first_run.inc": "c757e9c54f89f4ba8673768245c4ca8265a6fcab788ed8a8a1c4d6a09ae75fc7",
     "blanc/browser/ui/island_autohide.h": "8263860867bb1a4e09d8236ad4436afe25f36492bf76391cbe19ce5f4b884f91",
     "blanc/browser/ui/island_autohide_controller.inc": "9b102ecbcab74ac28773f69ef72bc305911bc05cfcb265eb9747fabc5dfe821b",
     "blanc/browser/ui/island_extension_attention.cc": "ac2a9337934be2c331b6236b0e9c000a88a401760d61a47f7acc71953ddfe98d",

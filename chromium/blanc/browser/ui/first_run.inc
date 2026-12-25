@@ -219,7 +219,7 @@ struct BrowserInfo {
   const char* variant = "";
   // Opera keeps a profile's files in "Default", as Chromium does, in its
   // current versions (Opera, Beta, Developer and GX alike, checked on Windows
-  // on December 25, 2026), and in this folder itself in older ones: when the
+  // and the Mac on December 25, 2026), and in this folder itself in older ones: when the
   // folder holds no profile folder to read, it is read as the one profile.
   bool own_profile = false;
   // Windows: under the roaming application data folder, where Opera keeps

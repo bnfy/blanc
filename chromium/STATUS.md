@@ -48,10 +48,12 @@ hardware stays pending.
   Windows 11 VM by running Opera 142, Opera Beta 126, Opera Developer 144 and
   Opera GX 142 unpacked, each with its own default folder: all are under the
   roaming data folder with a `Default` profile, and hold a `lockfile` only
-  while they run. Not checked: any of this in a running Windows or Linux
-  browser; and the folder names of Beta, Developer and GX on the Mac, of Beta
-  and Developer on Linux, and of the Flatpak and Snap, which come from public
-  descriptions. Opera GX's side profiles aren't read.
+  while they run. The Mac names of Beta, Developer and GX were confirmed the
+  same day, running the same versions on the Mac Studio with temporary homes:
+  each has a `Default` profile, and `SingletonLock` only while it runs. Not
+  checked: any of this in a running Windows or Linux browser; and the folder
+  names of Beta and Developer on Linux and of the Flatpak and Snap, which come
+  from public descriptions. Opera GX's side profiles aren't read.
 - **2026-12-25 — Bring Your Tabs offers the first 500 tabs of a browser that has more; unreleased.**
   Shipping's parser stops at the 501st tab, and the page said "This profile has
   more than 500 open tabs. Nothing was changed.", so a person with 503 tabs
