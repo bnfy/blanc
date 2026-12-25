@@ -1,4 +1,5 @@
 /* Blanc 2 interior pages use the same palette and type scale as the launch page. */
+body[data-page="pair"], body[data-page="import-tabs"],
 body:is([data-page="download"], [data-page="features"], [data-page="support"], [data-page="compare"], [data-page="arc-alternative"], [data-page="trust"], [data-page="about"], [data-page="media"], [data-page="changelog"], [data-page="player"], [data-page="roadmap"], [data-page="patron"], [data-page="ambassadors"], [data-page="feature-island"], [data-page="feature-command-palette"], [data-page="feature-mouse-gestures"], [data-page="feature-glance"], [data-page="feature-reopen-closed-tabs"], [data-page="feature-tab-groups"], [data-page="feature-vertical-tabs"], [data-page="feature-quiet-tabs"], [data-page="feature-start-page"], [data-page="feature-workspaces"], [data-page="feature-profiles"], [data-page="feature-sync"], [data-page="feature-ad-blocking"], [data-page="feature-private-tabs"], [data-page="feature-security"], [data-page="bangs"], [data-page="ublock-origin-after-chrome"], [data-page="not-found"], [data-page="privacy"], [data-page="terms"], [data-page="whats-new"]) {
   --paper: #f5efe1;
   --ink: #231c11;

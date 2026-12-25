@@ -1,21 +1,21 @@
 ---
 // blanc.day/pair (design 2026-10-28 §7.3): the link inside the QR that Blanc
-// on a computer shows for pairing an iPhone or iPad. Blanc for iPhone and iPad
+// on a computer shows for pairing a phone or tablet. The mobile app
 // reads the code from the link's fragment and never loads this page; another
 // browser loads it when the device's Camera app opens the link. The fragment holds the
 // pairing code and any script could read it, so this page deliberately skips
 // BaseLayout (its header, footer, newsletter, chat and measurement all run
 // scripts) and ships none at all. site/public/_headers sets script-src 'none'
 // for /pair as well; test/site/pair-page.test.mjs holds both.
-import '@fontsource-variable/inter';
 import '../styles/site.css';
 import '../styles/revamp.css';
 import { SITE_ORIGIN } from '../lib/site-origin.mjs';
 import ios from '../data/ios-availability.json';
+import TransferHeader from '../components/TransferHeader.astro';
+import TransferFooter from '../components/TransferFooter.astro';
 
-const title = 'Pair your iPhone or iPad with Blanc';
-const description = 'Open Blanc on your iPhone or iPad and choose Pair with your Blanc in Settings → Sync to scan the pairing code on your computer.';
-import BlancLockup from "../components/BlancLockup.astro";
+const title = 'Pair your phone or tablet with Blanc';
+const description = 'Pair your phone or tablet with Blanc on your computer. Open Settings → Sync in the mobile app to scan the QR code or enter a pairing code.';
 ---
 <html lang="en">
 <head>
@@ -25,30 +25,58 @@ import BlancLockup from "../components/BlancLockup.astro";
 <meta name="description" content={description}>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#15110a">
+<meta name="theme-color" content="#f5efe1">
 <link rel="canonical" href={`${SITE_ORIGIN}/pair`}>
 <link rel="icon" href="/favicon.ico?v=sunrise-gold" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunrise-gold">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=sunrise-gold">
 </head>
-<body>
-<header class="site-header revamp-header">
-  <nav class="site-nav revamp-nav" aria-label="Primary navigation">
-    <a class="site-brand" href="/" aria-label="Blanc Browser home"
-      ><BlancLockup class="site-lockup site-lockup--small" /></a>
-  </nav>
-</header>
-<main id="main-content" class="tab-handoff-landing">
-  <section class="tab-handoff-card" aria-labelledby="pair-title">
-    <h1 id="pair-title">Pair your iPhone or iPad with Blanc</h1>
-    <p class="tab-handoff-status">Open Blanc on your iPhone or iPad, choose <strong>Pair with your Blanc</strong> in Settings → Sync, and point it at the code on your computer.</p>
-    <p class="tab-handoff-status">This page can’t pair your iPhone or iPad. Nothing on it reads the code or sends it anywhere.</p>
-    <div class="tab-handoff-fallback">
-      <p>Don’t have Blanc for iPhone and iPad yet? It’s free on the App Store.</p>
-      <a href={ios.storeUrl} rel="noopener noreferrer">Get it on the App Store <span aria-hidden="true">↗</span></a>
-      <p>Needs iOS or iPadOS 18.4 or later.</p>
+<body data-page="pair">
+  <TransferHeader guide="pair" />
+  <main id="main-content" class="transfer">
+    <section class="transfer-copy" aria-labelledby="pair-title">
+      <h1 id="pair-title">Pair your<br /> device<span>.</span></h1>
+      <p class="transfer-lead">Use Blanc’s built-in scanner on your iPhone, iPad or Android device.</p>
+      <ol class="transfer-steps">
+        <li>Open <strong>Settings → Sync</strong> in the Blanc app on your phone or tablet.</li>
+        <li>Tap <strong>Pair with your Blanc</strong> and scan the QR code on your computer.</li>
+      </ol>
+      <div class="transfer-actions">
+        <a class="transfer-button" href={ios.storeUrl} rel="noopener noreferrer">App Store <span aria-hidden="true">↗</span></a>
+        <a class="transfer-button" href="https://play.google.com/store/apps/details?id=me.bnfy.blanc" rel="noopener noreferrer">Google Play <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="transfer-versions">iOS 18.4+ · iPadOS 18.4+ · Android 10+</p>
+      <details>
+        <summary>Can’t scan the code?</summary>
+        <p>In Settings → Sync on your phone or tablet, tap <strong>Other ways to join</strong>. Enter the eight-character code from your computer and tap <strong>Connect</strong>.</p>
+        <p>Codes last ten minutes. For a new one, open Settings → Sync on your connected computer and choose <strong>Add device</strong>.</p>
+      </details>
+      <p class="transfer-note">Sync is still in testing in Blanc 2. If you rely on iPhone or iPad pairing, use <a href="/download#legacy">Blanc 1</a> on your computer for now.</p>
+    </section>
+
+    <div class="transfer-art pair-art" aria-hidden="true">
+      <div class="pair-desktop">
+        <div class="pair-screen">
+          <div class="pair-target">
+            <svg viewBox="0 0 164 164" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round">
+              <path d="M4 40V17Q4 4 17 4H40M124 4H147Q160 4 160 17V40M160 124V147Q160 160 147 160H124M40 160H17Q4 160 4 147V124"/>
+            </svg>
+            <img src="/blanc-2/Paint-2.svg" width="1000" height="1000" alt="" />
+          </div>
+        </div>
+      </div>
+      <div class="pair-phone">
+        <img src="/blanc-2/Heart.svg" width="36" height="36" alt="" />
+      </div>
+      <svg class="pair-signal" viewBox="0 0 110 88" fill="currentColor">
+        <path d="M10 73Q4 59 2 17Q8 9 17 16L16 71Q14 81 10 73M31 70Q31 57 59 12Q70 7 73 21L38 73Q30 80 31 70M52 81Q57 72 97 50Q109 52 107 63L57 85Z"/>
+      </svg>
+      <svg class="pair-swoop" viewBox="0 0 330 138" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path pathLength="1" d="M8 23C39 68 92 112 148 95C202 79 170 31 143 57C108 89 187 160 309 84" stroke-width="9"/>
+        <path pathLength="1" d="M249 91Q278 82 318 78Q300 100 281 128" stroke-width="9"/>
+      </svg>
     </div>
-  </section>
-</main>
+  </main>
+  <TransferFooter>This page can’t read or send your pairing code. Pair inside Blanc.</TransferFooter>
 </body>
 </html>
