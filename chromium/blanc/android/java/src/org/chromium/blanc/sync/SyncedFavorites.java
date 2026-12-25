@@ -27,8 +27,9 @@ import java.util.Set;
  * one to one (an address saved twice, a path too long to store) is `blocked` and left alone on
  * both sides, as desktop leaves it. One removed elsewhere but saved here again since the last pass
  * (or put back by Undo) is published again instead of removed here. `arrived` is every address
- * this phone took from the runner that isn't in `seen` yet: if the runner drops one of those, it is
- * removed here like a seen one, where any other address only this phone holds is a new Favorite.
+ * this phone took from the runner that isn't in `seen` yet, and every one the last run of the app
+ * removed without knowing that Chromium saved it: if the runner lacks one of those, it is removed
+ * here like a seen one, where any other address only this phone holds is a new Favorite.
  */
 @NullMarked
 public final class SyncedFavorites {
@@ -120,7 +121,10 @@ public final class SyncedFavorites {
         return plan(modelEntries, runnerEntries, seen, agreed, agreedTitles, lastPass, Set.of());
     }
 
-    /** `arrived` is every address this phone took from the runner and hasn't yet written into `seen`. */
+    /**
+     * `arrived` is every address this phone took from the runner and hasn't yet written into `seen`,
+     * and every one whose removal Chromium may have lost.
+     */
     public static Plan plan(List<Entry> modelEntries, List<Entry> runnerEntries, Set<String> seen,
             Map<String, String> agreed, Map<String, String> agreedTitles, long lastPass, Set<String> arrived) {
         Map<String, Entry> model = byUrl(modelEntries);
