@@ -359,6 +359,132 @@ async function main(argv) {
       return lost ? [] : ['no round ended Blanc before Chromium saved, so nothing was proven'];
     });
 
+    // What the phone has written down as held by both sides: one round below is only a proof if Sync
+    // had agreed on the change when Blanc ended, and Chromium hadn't saved it.
+    const agreed = () => {
+      const xml = adb('shell', 'run-as', PACKAGE, 'cat', `shared_prefs/${PACKAGE}_preferences.xml`);
+      const text = value => value.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      const json = name => JSON.parse(text(new RegExp(`<string name="${name}">([^<]*)<`).exec(xml)?.[1] ?? '{}'));
+      const seen = /<set name="blanc\.sync\.favorites\.seen">([\s\S]*?)<\/set>/.exec(xml)?.[1] ?? '';
+      return {seen: new Set([...seen.matchAll(/<string>([^<]*)</g)].map(each => text(each[1]))),
+        titles: json('blanc\\.sync\\.favorites\\.titles'), folders: json('blanc\\.sync\\.favorites\\.folders')};
+    };
+    const soon = async (test, what) => {
+      for (const start = Date.now(); Date.now() - start < 30_000;) {
+        if (await test()) return;
+        await new Promise(done => setTimeout(done, 100));
+      }
+      throw Error(`waiting for ${what}`);
+    };
+    // Each change to a favorite, made on another device and on the phone.
+    const act = {
+      deleted: {there: (bookmarks, id) => bookmarks.removeBookmark(id), here: 'page.removeMany([id])', want: () => null},
+      renamed: {there: (bookmarks, id, name) => bookmarks.editFavorite(id, {title: `${name} again`}),
+        here: 'page.edit(id, {title: `${name} again`, url})', want: name => [address(name), `${name} again`, 'Reading']},
+      moved: {there: (bookmarks, id) => bookmarks.moveFavorites([id], null), here: 'page.move([id], "")', want: name => [address(name), name, null]},
+      'given a new address': {here: 'page.edit(id, {title: name, url: `${url}-new`})', want: name => [`${address(name)}-new`, name, 'Reading']},
+      saved: {want: name => [address(name), name, 'Reading']},
+    };
+    for (const [change, where] of [['deleted', 'elsewhere'], ['deleted', 'on the phone'], ['renamed', 'elsewhere'], ['renamed', 'on the phone'],
+      ['moved', 'elsewhere'], ['moved', 'on the phone'], ['given a new address', 'on the phone'], ['saved', 'on the phone']]) {
+      await check(`a favorite ${change} ${where} stays so when Blanc ends before Chromium saved it`, async () => {
+        const {other, exchange} = await foldersPhone();
+        const saved = () => adb('shell', 'run-as', PACKAGE, 'sh', '-c', `'md5sum app_chrome/Default/*ookmarks*'`);
+        const bookmarks = other.device.module('bookmarks');
+        let lost = false, name;
+        // Every favorite with either address, so a copy left behind shows too.
+        const only = list => JSON.stringify([...list].filter(item => [address(name), `${address(name)}-new`].includes(item.url))
+          .map(item => [item.url, item.title, item.folder ?? null]));
+        const phone = async () => only(await value('test.favorites'));
+        const runner = async () => only(await value('bookmarks.listBookmarks'));
+        for (name of ['w', 'x', 'y', 'z']) {
+          const want = JSON.stringify([act[change].want(name)].filter(Boolean));
+          if (change !== 'saved') {
+            const start = JSON.stringify([[address(name), name, 'Reading']]);
+            other.save(name, 'Reading');
+            for (let tries = 0; tries < 6 && await phone() !== start; tries++) await exchange();
+            if (await phone() !== start) throw Error(`${name} never reached the phone`);
+            // Until it has settled as one both sides hold, and Chromium has saved it.
+            sleep(12);
+            await exchange();
+          }
+          sleep(4);
+          const before = saved();
+          if (where === 'elsewhere') {
+            act[change].there(bookmarks, other.item(name).id, name);
+            await worker.quiet();
+            await other.pass();
+            await worker.quiet();
+            await value('sync.resetRequestWindowForTest');
+            await value('sync.syncNow', [], 120);
+          } else if (change === 'saved') {
+            if (!(await call('test.favoritesSeed', {items: [{folders: ['Reading'], url: address(name), title: name}]})).ok) throw Error('the seed');
+          } else {
+            await d.page(`location.assign('chrome://blanc/bookmarks.html')`);
+            await d.waitForUrl('chrome://blanc/bookmarks.html');
+            // The Favorites page's own calls, as a person's taps make them.
+            const reply = await d.page(`(async () => {
+              const page = window.bowserPages.bookmarks, name = ${jsLiteral(name)}, url = ${jsLiteral(address(name))};
+              const find = at => at.favorites.find(item => item.title === name) ?? at.folders.map(find).find(Boolean);
+              const id = find(await page.tree()).id;
+              return ${act[change].here};
+            })()`);
+            if (!reply?.ok) throw Error(`the page: ${JSON.stringify(reply)}`);
+          }
+          await soon(async () => {
+            if (await phone() !== want || await runner() !== want) return false;
+            const now = agreed(), [url, title, folder] = act[change].want(name) ?? [];
+            return url ? now.seen.has(url) && now.titles[url] === title && now.folders[url] === (folder ?? '')
+              && (url === address(name) || !now.seen.has(address(name))) : !now.seen.has(address(name));
+          }, `Sync to agree on ${name} ${change}`);
+          adb('shell', 'am', 'force-stop', PACKAGE);
+          lost = saved() === before;
+          await d.launch();
+          for (let i = 0; i < 3; i++) await exchange();
+          const after = [await phone(), await runner(), only(bookmarks.listBookmarks())];
+          if (after.some(each => each !== want)) return [`${name}: phone ${after[0]}, runner ${after[1]}, peer ${after[2]}, not ${want}`];
+          if (lost) break;
+        }
+        return lost ? [] : ['no round ended Blanc before Chromium saved, so nothing was proven'];
+      });
+    }
+
+    // A folder changed on the phone takes its favorites and its order with it.
+    for (const [change, call, folders, inside] of [
+      ['renamed', ['renameFolder', 'Reading', 'Articles'], ['Articles', 'Shelf'], 'Articles'],
+      ['moved', ['moveFolder', 'Reading', 'Shelf'], ['Shelf'], null],
+      ['deleted', ['removeFolder', 'Reading'], ['Shelf', 'a', 'b', 'c'], null],
+    ]) {
+      await check(`a folder ${change} on the phone stays so when Blanc ends before Chromium saved it`, async () => {
+        const {other, here, exchange, reach} = await foldersPhone();
+        const saved = () => adb('shell', 'run-as', PACKAGE, 'sh', '-c', `'md5sum app_chrome/Default/*ookmarks*'`);
+        other.makeFolder('Shelf');
+        other.arrange('Reading', 'c', 'a', 'b');
+        await reach(async () => [await here('Reading'), await here('Shelf')], [['c', 'a', 'b'], []], 'the folders on the phone');
+        const look = async () => JSON.stringify([(await here()).sort(), inside && await here(inside), other.names().sort(), inside && other.names(inside),
+          (await value('test.favorites')).filter(item => item.url.startsWith(address(''))).map(item => item.folder)]);
+        const where = {renamed: 'Articles', moved: 'Shelf › Reading', deleted: null}[change];
+        const want = JSON.stringify([folders, inside && ['c', 'a', 'b'], folders, inside && ['c', 'a', 'b'], [where, where, where]]);
+        // Until all of it has settled as held by both sides, and Chromium has saved it.
+        sleep(12);
+        await exchange();
+        await d.page(`location.assign('chrome://blanc/bookmarks.html')`);
+        await d.waitForUrl('chrome://blanc/bookmarks.html');
+        sleep(4);
+        const before = saved();
+        const [member, ...args] = call;
+        const reply = await d.page(`window.bowserPages.bookmarks.${member}(...${jsLiteral(args)})`);
+        if (!reply?.ok) throw Error(`${member}: ${JSON.stringify(reply)}`);
+        await soon(() => ['a', 'b', 'c'].every(name => agreed().folders[address(name)] === (where ?? '')), `Sync to agree on the folder ${change}`);
+        adb('shell', 'am', 'force-stop', PACKAGE);
+        if (saved() !== before) return ['Chromium saved before Blanc ended, so nothing was proven'];
+        await d.launch();
+        for (let i = 0; i < 3; i++) await exchange();
+        const after = await look();
+        return after === want ? [] : [`${after}, not ${want}`];
+      });
+    }
+
     await check('a folder deleted elsewhere stays deleted when Blanc ends before Chromium saved it', async () => {
       const {other, here, exchange} = await foldersPhone();
       const saved = () => adb('shell', 'run-as', PACKAGE, 'sh', '-c', `'md5sum app_chrome/Default/*ookmarks*'`);
