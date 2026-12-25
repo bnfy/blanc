@@ -209,40 +209,84 @@ constexpr int kMaxDepth = 64;
 constexpr int64_t kChromiumEpochOffsetMs = 11644473600000;
 
 struct BrowserInfo {
-  const char* id;
-  const char* name;
+  const char* id;    // The browser family; the import page's cards go by it.
+  const char* name;  // As shown, with its channel or packaging.
   const char* root;  // Under the platform's application data folder.
+  // What sets this folder apart from the family's ordinary install: a release
+  // channel (Beta, Canary…) or a packaging (Flatpak, Snap). Empty for the
+  // ordinary install. Shipping reads only the ordinary installs; the forks
+  // read these too, since each keeps the same files in a folder of its own.
+  const char* variant = "";
 };
 #if BUILDFLAG(IS_MAC)
 constexpr BrowserInfo kBrowsers[] = {
     {"chrome", "Google Chrome", "Library/Application Support/Google/Chrome"},
+    {"chrome", "Google Chrome Beta", "Library/Application Support/Google/Chrome Beta", "Beta"},
+    {"chrome", "Google Chrome Dev", "Library/Application Support/Google/Chrome Dev", "Dev"},
+    {"chrome", "Google Chrome Canary", "Library/Application Support/Google/Chrome Canary", "Canary"},
     {"edge", "Microsoft Edge", "Library/Application Support/Microsoft Edge"},
+    {"edge", "Microsoft Edge Beta", "Library/Application Support/Microsoft Edge Beta", "Beta"},
+    {"edge", "Microsoft Edge Dev", "Library/Application Support/Microsoft Edge Dev", "Dev"},
+    {"edge", "Microsoft Edge Canary", "Library/Application Support/Microsoft Edge Canary", "Canary"},
     {"brave", "Brave", "Library/Application Support/BraveSoftware/Brave-Browser"},
+    {"brave", "Brave Beta", "Library/Application Support/BraveSoftware/Brave-Browser-Beta", "Beta"},
+    {"brave", "Brave Nightly", "Library/Application Support/BraveSoftware/Brave-Browser-Nightly", "Nightly"},
     {"chromium", "Chromium", "Library/Application Support/Chromium"},
     {"vivaldi", "Vivaldi", "Library/Application Support/Vivaldi"},
+    {"vivaldi", "Vivaldi Snapshot", "Library/Application Support/Vivaldi Snapshot", "Snapshot"},
 };
 #elif BUILDFLAG(IS_WIN)
+// Chrome's and Edge's Canary builds install side by side, as "SxS".
 constexpr BrowserInfo kBrowsers[] = {
     {"chrome", "Google Chrome", "Google/Chrome/User Data"},
+    {"chrome", "Google Chrome Beta", "Google/Chrome Beta/User Data", "Beta"},
+    {"chrome", "Google Chrome Dev", "Google/Chrome Dev/User Data", "Dev"},
+    {"chrome", "Google Chrome Canary", "Google/Chrome SxS/User Data", "Canary"},
     {"edge", "Microsoft Edge", "Microsoft/Edge/User Data"},
+    {"edge", "Microsoft Edge Beta", "Microsoft/Edge Beta/User Data", "Beta"},
+    {"edge", "Microsoft Edge Dev", "Microsoft/Edge Dev/User Data", "Dev"},
+    {"edge", "Microsoft Edge Canary", "Microsoft/Edge SxS/User Data", "Canary"},
     {"brave", "Brave", "BraveSoftware/Brave-Browser/User Data"},
+    {"brave", "Brave Beta", "BraveSoftware/Brave-Browser-Beta/User Data", "Beta"},
+    {"brave", "Brave Nightly", "BraveSoftware/Brave-Browser-Nightly/User Data", "Nightly"},
     {"chromium", "Chromium", "Chromium/User Data"},
     {"vivaldi", "Vivaldi", "Vivaldi/User Data"},
 };
 #else
+// A root under ".config/" follows XDG_CONFIG_HOME (BrowserRoot). A Flatpak
+// keeps its config under ~/.var/app/<app id>/config, a Snap under ~/snap.
 constexpr BrowserInfo kBrowsers[] = {
     {"chrome", "Google Chrome", ".config/google-chrome"},
+    {"chrome", "Google Chrome Beta", ".config/google-chrome-beta", "Beta"},
+    {"chrome", "Google Chrome Dev", ".config/google-chrome-unstable", "Dev"},
+    {"chrome", "Google Chrome Canary", ".config/google-chrome-canary", "Canary"},
+    {"chrome", "Google Chrome (Flatpak)", ".var/app/com.google.Chrome/config/google-chrome", "Flatpak"},
     {"edge", "Microsoft Edge", ".config/microsoft-edge"},
+    {"edge", "Microsoft Edge Beta", ".config/microsoft-edge-beta", "Beta"},
+    {"edge", "Microsoft Edge Dev", ".config/microsoft-edge-dev", "Dev"},
+    {"edge", "Microsoft Edge (Flatpak)", ".var/app/com.microsoft.Edge/config/microsoft-edge", "Flatpak"},
     {"brave", "Brave", ".config/BraveSoftware/Brave-Browser"},
+    {"brave", "Brave Beta", ".config/BraveSoftware/Brave-Browser-Beta", "Beta"},
+    {"brave", "Brave Nightly", ".config/BraveSoftware/Brave-Browser-Nightly", "Nightly"},
+    {"brave", "Brave (Flatpak)", ".var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser", "Flatpak"},
+    {"brave", "Brave (Snap)", "snap/brave/current/.config/BraveSoftware/Brave-Browser", "Snap"},
     {"chromium", "Chromium", ".config/chromium"},
+    {"chromium", "Chromium (Flatpak)", ".var/app/org.chromium.Chromium/config/chromium", "Flatpak"},
+    {"chromium", "Chromium (Snap)", "snap/chromium/common/chromium", "Snap"},
     {"vivaldi", "Vivaldi", ".config/vivaldi"},
+    {"vivaldi", "Vivaldi Snapshot", ".config/vivaldi-snapshot", "Snapshot"},
+    {"vivaldi", "Vivaldi (Flatpak)", ".var/app/com.vivaldi.Vivaldi/config/vivaldi", "Flatpak"},
 };
 #endif
 
+// A test's stand-in for the home folder (--blanc-test-browser-home).
+bool StandInHome() {
+  return blanc::BlancTestLaunch() &&
+         base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test-browser-home");
+}
 base::FilePath DataHome() {
-  const auto* command_line = base::CommandLine::ForCurrentProcess();
-  if (blanc::BlancTestLaunch() && command_line->HasSwitch("blanc-test-browser-home"))
-    return command_line->GetSwitchValuePath("blanc-test-browser-home");
+  if (StandInHome())
+    return base::CommandLine::ForCurrentProcess()->GetSwitchValuePath("blanc-test-browser-home");
 #if BUILDFLAG(IS_WIN)
   base::FilePath local;
   base::PathService::Get(base::DIR_LOCAL_APP_DATA, &local);
@@ -250,6 +294,21 @@ base::FilePath DataHome() {
 #else
   return base::GetHomeDir();
 #endif
+}
+// Where a browser keeps its data. On Linux a root under ".config/" follows
+// XDG_CONFIG_HOME when the person has set it, as the browsers themselves do;
+// a test's stand-in home is used as given.
+base::FilePath BrowserRoot(const base::FilePath& home, const BrowserInfo& browser) {
+#if BUILDFLAG(IS_LINUX)
+  constexpr std::string_view kDotConfig = ".config/";
+  const std::string_view root(browser.root);
+  if (root.starts_with(kDotConfig) && !StandInHome()) {
+    const auto config = base::Environment::Create()->GetVar("XDG_CONFIG_HOME");
+    if (config && base::FilePath(*config).IsAbsolute())
+      return base::FilePath(*config).AppendASCII(root.substr(kDotConfig.size()));
+  }
+#endif
+  return home.AppendASCII(browser.root);
 }
 
 struct Source {
@@ -276,8 +335,12 @@ struct Read {
   std::string label;
 };
 
-std::string SourceId(const std::string& browser, const std::string& directory) {
-  const auto digest = crypto::hash::Sha256(browser + std::string(1, '\0') + directory);
+// An ordinary install keeps the id it always had; a channel or packaging of
+// the same family adds its own name, so "Default" in each is a source apart.
+std::string SourceId(const BrowserInfo& browser, const std::string& directory) {
+  const std::string variant(browser.variant);
+  const auto digest = crypto::hash::Sha256(browser.id + std::string(1, '\0') +
+      (variant.empty() ? std::string() : variant + std::string(1, '\0')) + directory);
   return base::Base64UrlEncode(digest, base::Base64UrlEncodePolicy::OMIT_PADDING)
       .substr(0, 24);
 }
@@ -327,17 +390,28 @@ std::string ProfileName(const std::optional<base::Value>& local_state, const std
   return directory.substr(0, 120);
 }
 
+// One notice for each browser, however many of its channels sit behind the
+// folder the system won't open: with "BraveSoftware" closed, Brave, Brave Beta
+// and Brave Nightly all fail the same way, and Blanc can't tell which of them
+// are installed.
+bool FirstBlocked(std::set<std::string_view>& seen, const BrowserInfo& browser) {
+  return seen.insert(browser.id).second;
+}
+
 Discovery Discover() {
   Discovery result;
+  std::set<std::string_view> blocked_seen;
   const base::FilePath home = DataHome();
   for (const auto& browser : kBrowsers) {
-    const base::FilePath root = home.AppendASCII(browser.root);
+    const base::FilePath root = BrowserRoot(home, browser);
     // A folder the system won't let Blanc look at or list is a blocked
     // browser, shown with advice (shipping's discover), not one that isn't
     // installed.
     base::File::Info root_info;
     if (!base::GetFileInfo(root, &root_info)) {
-      if (base::File::GetLastFileError() == base::File::FILE_ERROR_ACCESS_DENIED) result.blocked.push_back(browser.name);
+      if (base::File::GetLastFileError() == base::File::FILE_ERROR_ACCESS_DENIED && FirstBlocked(blocked_seen, browser)) {
+        result.blocked.push_back(browser.name);
+      }
       continue;
     }
     if (!root_info.is_directory) continue;
@@ -365,13 +439,13 @@ Discovery Discover() {
         continue;
       }
       if (local != FileState::kFile && account != FileState::kFile) continue;
-      result.sources.push_back({SourceId(browser.id, name), browser.name,
+      result.sources.push_back({SourceId(browser, name), browser.name,
                                 ProfileName(local_state, name),
                                 local == FileState::kFile ? local_path : base::FilePath(),
                                 account == FileState::kFile ? account_path : base::FilePath()});
     }
     if (directories.GetError() == base::File::FILE_ERROR_ACCESS_DENIED) blocked = true;
-    if (blocked) result.blocked.push_back(browser.name);
+    if (blocked && FirstBlocked(blocked_seen, browser)) result.blocked.push_back(browser.name);
   }
   std::sort(result.sources.begin(), result.sources.end(), [](const Source& a, const Source& b) {
     return std::tie(a.browser, a.profile) < std::tie(b.browser, b.profile);

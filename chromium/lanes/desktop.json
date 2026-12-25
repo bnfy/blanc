@@ -5,7 +5,7 @@
   "upstream": "3dacba2955826493d51e29f0f3ef29a9812225af",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 490,
+  "fileCount": 492,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -160,6 +160,7 @@
     "patches/0160-blanc-sync-recovery-code.patch",
     "patches/0161-blanc-sync-unsynced-favorites.patch",
     "patches/0162-blanc-sync-page-languages.patch",
-    "patches/0163-blanc-vertical-tabs-text-size-language.patch"
+    "patches/0163-blanc-vertical-tabs-text-size-language.patch",
+    "patches/0164-blanc-windows-tab-handoff-link.patch"
   ]
 }

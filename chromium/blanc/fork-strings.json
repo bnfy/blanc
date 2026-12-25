@@ -4006,5 +4006,13 @@
     "fr": "Format 24 heures",
     "it": "Formato 24 ore",
     "pt-BR": "Relógio de 24 horas"
+  },
+  "tabImport.groupName.limit": {
+    "en": "You can make up to {max} groups.",
+    "de": "Du kannst bis zu {max} Gruppen anlegen.",
+    "es": "Puedes crear hasta {max} grupos.",
+    "fr": "Vous pouvez créer jusqu’à {max} groupes.",
+    "it": "Puoi creare fino a {max} gruppi.",
+    "pt-BR": "Você pode criar até {max} grupos."
   }
 }

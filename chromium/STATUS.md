@@ -21,6 +21,40 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-25 — Bring Your Tabs: more browsers, the group limit, and the handoff link on Windows and Linux; unreleased.**
+  Both imports also look in the Beta, Dev, Canary, Nightly and Snapshot folders
+  of Chrome, Edge, Brave and Vivaldi, and on Linux in Flatpak and Snap folders
+  and under `XDG_CONFIG_HOME` (`first_run.inc`: `kBrowsers`, `BrowserRoot`). A
+  channel or packaging is named beside its profile, and a folder the system
+  won't open is reported once for its browser, not once for each channel behind
+  it. Opera isn't read: its saved-session format wasn't checked. The organize
+  step refuses a 13th group where it is made (`tabImport.groupName.limit`, six
+  languages); the import used to fail at its last step with a general message.
+  A `blanc-import:` link on the command line reaches the handoff sheet on
+  Windows and Linux (patch 0120, `HandOffTabLinks`): Chromium's startup dropped
+  it as not a web address, so only the Mac received one. The stable Linux
+  package registers the link type (`branding/linux/stable/desktop.template`),
+  and the stable Windows installer does too (new patch 0164: `shell_util.cc`
+  writes `Software\Classes\blanc-import` the way it writes the direct launch
+  scheme, and `uninstall.cc` removes it only while it still starts this
+  install, because the Electron app registers the same link type). The preview
+  and the betas register nothing (decision D1 of
+  `docs/superpowers/specs/2026-11-16-fork-tab-handoff-design.md`). Patch
+  totals: 155 desktop patches touching 503 files (839 file diffs, 1,518 hunks),
+  counted with `patches/baseline/`; the lane pins 492 upstream files. Checked on
+  the Mac Studio's Prototype: `native-tab-import-sources` (4 checks) and
+  `native-tab-import-group-limit` (3), both failing first on the build without
+  the change; `native-tab-import-access`, `native-favorites-import-access` and
+  `native-tab-handoff`; 35 acceptance cases (tab-migration, browser-migration,
+  onboarding, arc-spaces-import), none retried. The changed C++ and both
+  installer files compiled alone with the flags of every Windows and Linux
+  output, stable ones included, a planted error failing first. Not checked: any
+  of this in a running Windows or Linux browser. `native-tab-handoff-launch.mjs`
+  (Windows and Linux only) is written and hasn't run; the Flatpak, Snap and
+  `XDG_CONFIG_HOME` folders were never read on a real Linux system; the Windows
+  registration needs a stable Windows build installed and uninstalled beside
+  the Electron Blanc. Still open: a browser with more than 500 tabs is refused
+  whole, which is shipping's limit in the import modules the fork pins.
 - **2026-12-25 — Vertical tab text size follows the interface language; unreleased.**
   The setting's name and hint in Settings → Appearance were the last two Blanc
   strings written in English in `settings_ui.cc`. They now use shipping's own

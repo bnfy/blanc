@@ -1,0 +1,139 @@
+diff --git a/chrome/installer/setup/uninstall.cc b/chrome/installer/setup/uninstall.cc
+index 0abdd9c..2de5be3 100644
+--- a/chrome/installer/setup/uninstall.cc
++++ b/chrome/installer/setup/uninstall.cc
+@@ -75,6 +75,12 @@
+ 
+ using base::win::RegKey;
+ 
++// Blanc: the tab handoff link type, registered by the stable browser alone
++// (//chrome/installer/util/shell_util.cc, where this is explained).
++#if defined(BLANC_WIN_UPDATE_CHANNEL)
++#define BLANC_WIN_TAB_HANDOFF_SCHEME L"blanc-import"
++#endif
++
+ namespace installer {
+ 
+ namespace {
+@@ -639,6 +645,29 @@ bool DeleteChromeRegistrationKeys(const InstallerState& installer_state,
+     DeleteSoftwareClassesSubkey(root, direct_launch_url_scheme);
+   }
+ 
++#if defined(BLANC_WIN_TAB_HANDOFF_SCHEME)
++  // Blanc: {root}\Software\Classes\blanc-import, the tab handoff link type
++  // (ShellUtil's GetBlancTabHandoffEntries), only while it still starts this
++  // install. Another Blanc may have taken the link type since: the Electron
++  // app registers the same one.
++  {
++    const std::wstring handoff_scheme = BLANC_WIN_TAB_HANDOFF_SCHEME;
++    const std::wstring command_key =
++        base::StrCat({ShellUtil::kRegClasses, L"\\", handoff_scheme,
++                      ShellUtil::kRegShellOpen});
++    base::win::RegKey key;
++    std::wstring command;
++    if (key.Open(root, command_key.c_str(), KEY_QUERY_VALUE) ==
++            ERROR_SUCCESS &&
++        key.ReadValue(nullptr, &command) == ERROR_SUCCESS &&
++        base::FilePath::CompareEqualIgnoreCase(
++            command, ShellUtil::GetChromeShellOpenCmd(chrome_exe))) {
++      key.Close();
++      DeleteSoftwareClassesSubkey(root, handoff_scheme);
++    }
++  }
++#endif
++
+   // Delete Software\Classes\CLSID\|toast_activator_clsid|.
+   const std::wstring toast_activator_reg_path =
+       InstallUtil::GetToastActivatorRegistryPath();
+diff --git a/chrome/installer/util/shell_util.cc b/chrome/installer/util/shell_util.cc
+index c9a4a70..e903a8d 100644
+--- a/chrome/installer/util/shell_util.cc
++++ b/chrome/installer/util/shell_util.cc
+@@ -79,6 +79,18 @@ std::string Md5AsBase32ForUserSpecificRegistrySuffix(std::string_view str) {
+ 
+ }  // namespace shell_util
+ 
++// Blanc: the tab handoff link type (N20), the Bring Your Tabs extension's
++// blanc-import: link. Only the stable browser registers it, as only the
++// stable Mac app declares it (decision D1 of
++// docs/superpowers/specs/2026-11-16-fork-tab-handoff-design.md). The stable
++// channel is the one that names its own update channel
++// (//chrome/install_static: blanc_product_path). Defined in this file and in
++// setup's uninstall.cc, not in a build file or a shared header, so that
++// adding it rebuilt only these two files.
++#if defined(BLANC_WIN_UPDATE_CHANNEL)
++#define BLANC_WIN_TAB_HANDOFF_SCHEME L"blanc-import"
++#endif
++
+ namespace {
+ 
+ // An enum used to tell QuickIsChromeRegistered() which level of registration
+@@ -414,6 +426,14 @@ void GetShellIntegrationEntries(
+         capabilities + L"\\URLAssociations",
+         base::ASCIIToWide(direct_launch_scheme), html_prog_id));
+   }
++
++#if defined(BLANC_WIN_TAB_HANDOFF_SCHEME)
++  // Blanc: the tab handoff link type, listed with the browser's other link
++  // types (GetBlancTabHandoffEntries).
++  entries->push_back(std::make_unique<RegistryEntry>(
++      capabilities + L"\\URLAssociations",
++      std::wstring(BLANC_WIN_TAB_HANDOFF_SCHEME), html_prog_id));
++#endif
+ }
+ 
+ // Gets the registry entries to register an application as a handler for a
+@@ -599,6 +619,33 @@ void GetDirectLaunchEntries(
+       shell_key, ShellUtil::GetChromeShellOpenCmd(chrome_exe)));
+ }
+ 
++#if defined(BLANC_WIN_TAB_HANDOFF_SCHEME)
++// Blanc: the tab handoff link type is registered the way the direct launch
++// scheme above is, so Windows starts Blanc with the link as its one argument
++// and Blanc's startup takes it from there (HandOffTabLinks).
++void GetBlancTabHandoffEntries(
++    const base::FilePath& chrome_exe,
++    std::vector<std::unique_ptr<RegistryEntry>>* entries) {
++  const std::wstring scheme = BLANC_WIN_TAB_HANDOFF_SCHEME;
++  const std::wstring url_key =
++      base::StrCat({ShellUtil::kRegClasses, kFilePathSeparator, scheme});
++
++  // <root hkey>\SOFTWARE\Classes\blanc-import:
++  // - "" (default value) REG_SZ: "URL:blanc-import"
++  // - "URL Protocol" REG_SZ: (empty string)
++  entries->push_back(std::make_unique<RegistryEntry>(
++      url_key, base::StrCat({L"URL:", scheme})));
++  entries->push_back(std::make_unique<RegistryEntry>(
++      url_key, ShellUtil::kRegUrlProtocol, std::wstring()));
++
++  // <root hkey>\SOFTWARE\Classes\blanc-import\shell\open\command:
++  // - "" (default value) REG_SZ: ShellUtil::GetChromeShellOpenCmd()
++  entries->push_back(std::make_unique<RegistryEntry>(
++      url_key + ShellUtil::kRegShellOpen,
++      ShellUtil::GetChromeShellOpenCmd(chrome_exe)));
++}
++#endif
++
+ // Checks that all required registry entries for Chrome are already present on
+ // this computer (or absent if their |removal_flag_| is set).
+ // See RegistryEntry::ExistsInRegistry for the behavior of |look_for_in|.
+@@ -617,6 +664,9 @@ bool IsChromeRegistered(const base::FilePath& chrome_exe,
+   GetShellIntegrationEntries(chrome_exe, suffix, &entries);
+   GetChromeAppRegistrationEntries(chrome_exe, suffix, &entries);
+   GetDirectLaunchEntries(chrome_exe, &entries);
++#if defined(BLANC_WIN_TAB_HANDOFF_SCHEME)
++  GetBlancTabHandoffEntries(chrome_exe, &entries);
++#endif
+   return AreEntriesAsDesired(entries, look_for_in);
+ }
+ 
+@@ -1340,6 +1390,9 @@ bool RegisterChromeBrowserImpl(const base::FilePath& chrome_exe,
+                                     &progid_and_appreg_entries);
+     GetShellIntegrationEntries(chrome_exe, suffix, &shell_entries);
+     GetDirectLaunchEntries(chrome_exe, &shell_entries);
++#if defined(BLANC_WIN_TAB_HANDOFF_SCHEME)
++    GetBlancTabHandoffEntries(chrome_exe, &shell_entries);
++#endif
+     return ShellUtil::AddRegistryEntries(root, progid_and_appreg_entries,
+                                          best_effort_no_rollback) &&
+            ShellUtil::AddRegistryEntries(root, shell_entries,
