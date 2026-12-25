@@ -463,6 +463,61 @@ test('a folder whose favorites went back to its old name goes back with them', a
   assert.deepEqual([fork.names('Work'), desktop.names('Work')], [['b', 'a'], ['b', 'a']]);
 });
 
+// The old name is in use again, by another folder or a new favorite: the renamed folder still keeps
+// what it was given.
+test('a renamed folder keeps its order and empty folders when its old name is used again', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a', 'b', 'c']);
+  desktop.makeFolder('Work › Empty');
+  await settle();
+  desktop.arrange('Work', 'c', 'Empty', 'a', 'b');
+  await settle();
+  const before = fork.saved();
+  fork.folder('Work').name = 'Jobs';
+  await settle();
+  desktop.save('z', 'Work');
+  await desktop.pass();
+  for (let launch = 0; launch < 2; launch++) {
+    fork.restart({model: before, lost: true});
+    await settle(3);
+    for (const each of [fork, desktop]) assert.deepEqual([each.names('Jobs'), each.names('Work')], [['c', 'Empty', 'a', 'b'], ['z']]);
+  }
+});
+
+test('an empty folder renamed here stays when a favorite is saved under its old name', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  desktop.makeFolder('Later');
+  await settle(3);
+  const before = fork.saved();
+  fork.folder('Later').name = 'Soon';
+  await settle();
+  fork.save('z', 'Later');
+  await settle();
+  fork.restart({model: before, lost: true});
+  await settle(3);
+  for (const each of [fork, desktop]) assert.deepEqual([sorted(each.names()), each.names('Soon'), each.names('Later')], [['Later', 'Soon', 'Work'], [], ['z']]);
+});
+
+for (const [what, from, to] of [['trade names', ['A', 'B'], ['B', 'A']], ['follow each other', ['A', 'B'], ['C', 'A']]]) {
+  test(`two ordered folders that ${what} here stay so when Chromium lost it`, async t => {
+    const {fork, desktop, settle} = await pair(t);
+    for (const name of ['a', 'b', 'c']) fork.save(name, 'A');
+    for (const name of ['x', 'y', 'z']) fork.save(name, 'B');
+    desktop.makeFolder('B › Empty');
+    await settle(3);
+    desktop.arrange('A', 'c', 'a', 'b');
+    desktop.arrange('B', 'z', 'Empty', 'y', 'x');
+    await settle();
+    const before = fork.saved(), nodes = from.map(name => fork.folder(name));
+    nodes.forEach((node, at) => { node.name = to[at]; });
+    await settle(3);
+    for (let launch = 0; launch < 2; launch++) {
+      fork.restart({model: before, lost: true});
+      await settle(3);
+      for (const each of [fork, desktop]) assert.deepEqual([sorted(each.names()), each.names(to[0]), each.names(to[1])], [[...to].sort(), ['c', 'a', 'b'], ['z', 'Empty', 'y', 'x']]);
+    }
+  });
+}
+
 test('an old folder name another device uses again is kept', async t => {
   const {fork, desktop, settle} = await pair(t, ['a']);
   const before = fork.saved();

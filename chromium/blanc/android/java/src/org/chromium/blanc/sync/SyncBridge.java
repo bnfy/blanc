@@ -93,7 +93,7 @@ public final class SyncBridge {
 
         @Override
         public long now() {
-            return SystemClock.elapsedRealtime();
+            return SystemClock.uptimeMillis();
         }
 
         @Override

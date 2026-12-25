@@ -995,12 +995,10 @@ const sync = () => __require('src/main/sync.js');
 const FILE = '/sync/favorites-mirror.json';
 // The order a folder had when this run began, and the newest few after it.
 const MAX_ORDERS = 4;
-// Chromium has surely saved a change by then: it writes its bookmarks a few seconds after one.
-const SETTLE_MILLIS = 10_000;
 
 // {account, saved: {url: folder key}, left: [folder key], created: [folder key], applied: run, token,
 //  keys: {uuid: order key} of the favorites in ordered folders, folders: {uuid: row}}. A row: {path, order: [uuid], stamp, ordered, run, confirmed, had, and
-//  when they apply: orders, quiet, waiting, gone, was: {folder key it had before a rename here: when}}.
+//  when they apply: orders, quiet, waiting, gone, was: [folder key it had before a rename in this run]}.
 // removed: {uuid: {key, run, gone}} of the folders removed here, by Sync or a person, until a later run
 // has seen them absent. Losing the file publishes nothing.
 let state;
@@ -1123,12 +1121,13 @@ function mirror(native) {
     (clockOf(stamp) < clockOf(row.stamp) ? behind : changed).add(id);
   }
 
-  // Back at a place it had before a rename or move in the last run: Chromium lost that. Its favorites
-  // are at the new place already, so this folder and those in it are leftovers. If they went back
-  // to the old place with it, it is a rename like any other.
+  // Back at a place it had before a rename or move in the last run: Chromium lost that. With its own
+  // favorites at the new place already, this folder and those in it are leftovers, whatever else has
+  // taken the old name since. If they are back in it too, it is a rename like any other.
+  const holdsOwn = node => node.children.some(child => (child.folder ? holdsOwn(nodes.get(child.id)) : !!rows[node.id]?.order.includes(child.id)));
   const before = new Map(Object.entries(rows).map(([id, row]) => [id, pathKey(row.path)]));
-  const leftovers = [...nodes.values()].filter(({id, key}) => rows[id] && rows[id].run !== run && before.get(id) !== key &&
-    Object.hasOwn(rows[id].was ?? {}, key) && !items.some(item => isWithin(itemKey(item), key)));
+  const leftovers = [...nodes.values()].filter(node => rows[node.id] && rows[node.id].run !== run && before.get(node.id) !== node.key &&
+    rows[node.id].was?.includes(node.key) && !holdsOwn(node));
   for (const {id, key} of nodes.values()) {
     if (!rows[id] || !leftovers.some(each => isWithin(key, each.key))) continue;
     removed.set(id, {key, run: rows[id].run, gone: true});
@@ -1292,9 +1291,9 @@ function mirror(native) {
     next[node.id] = {path: node.path, order, run, confirmed: !!row?.confirmed || newRun, had: !!there?.children.length};
     agreedKeys.set(node.id, keys);
     if (leaving) next[node.id].gone = leaving;
-    const was = Object.entries(!row || newRun ? {} : row.was ?? {}).filter(([, at]) => clock.at - at < SETTLE_MILLIS);
-    if (moved.has(node.id)) was.push([before.get(node.id), clock.at]);
-    if (was.length) next[node.id].was = Object.fromEntries(was);
+    const was = new Set(newRun ? [] : row?.was);
+    if (moved.has(node.id)) was.add(before.get(node.id));
+    if (was.size) next[node.id].was = [...was];
     if (orders.length > 1) next[node.id].orders = orders.length > MAX_ORDERS ? [orders[0], ...orders.slice(1 - MAX_ORDERS)] : orders;
     if (apply) next[node.id].waiting = true;
     // Sync holds nothing by this folder's name, so emptying it isn't a reason to send the name.

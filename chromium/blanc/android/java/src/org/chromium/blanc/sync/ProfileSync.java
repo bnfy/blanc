@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * Carries Favorites and settings between the runner and the rest of the app while Sync is on. What
@@ -57,7 +58,10 @@ final class ProfileSync {
         /** Background sync on or off. */
         void schedule(boolean on);
 
-        /** Milliseconds since boot: for how long ago, never for a date. */
+        /**
+         * Milliseconds awake since boot: for how long ago, never for a date. Time asleep doesn't
+         * count, as it doesn't for the timer Chromium saves its bookmarks on.
+         */
         long now();
 
         /** The date in Unix milliseconds, the clock favorites and the runner keep. */
@@ -71,8 +75,7 @@ final class ProfileSync {
     // this added isn't recorded as held by both, so dying in the gap can't read as a removal.
     // Meanwhile mFresh remembers that the address came from the runner, so one removed elsewhere in
     // those seconds is removed here and not published again as if it had been saved on this phone.
-    // That is kept in memory only: after a restart such a favorite is published, unless a pass had
-    // already removed it here (Unsaved).
+    // Unsaved remembers the same for the next run.
     static final long SETTLE_MILLIS = 10_000;
     /** How often, and how many times, a phone that just turned Sync on asks whether its first pass is done. */
     private static final long FIRST_SYNC_MILLIS = 4_000;
@@ -257,7 +260,9 @@ final class ProfileSync {
         // Only this run's first pass looks back: from then on a difference is what a person did.
         if (mUnsaved == null) {
             mUnsaved = new Unsaved();
-            Unsaved.read(mHost.prefs().getString(UNSAVED_FAVORITES, null)).undo(mine, seen, arrived, agreedFolders, agreedTitles);
+            Unsaved last = Unsaved.read(mHost.prefs().getString(UNSAVED_FAVORITES, null));
+            last.undo(mine, seen, arrived, agreedFolders, agreedTitles);
+            mUnsaved.mArrived.addAll(last.mArrived);
         }
         SyncedFavorites.Plan plan = SyncedFavorites.plan(mine, theirs, seen, agreedFolders,
                 agreedTitles, mHost.prefs().getLong(LAST_PASS, 0), arrived);
@@ -267,11 +272,13 @@ final class ProfileSync {
         // Written before Chromium is changed.
         mUnsaved.expire(now);
         boolean changed = mUnsaved.add(plan, mine, theirs, agreedFolders, agreedTitles, now);
-        writeUnsaved();
+        mHost.prefs().edit().putString(UNSAVED_FAVORITES, mUnsaved.write()).apply();
         // The pass below does this too, when there is one.
         if (changed && plan.addToModel.isEmpty()) mHost.later(this::expireUnsaved, SETTLE_MILLIS + 1000);
         mFresh.values().removeIf(at -> now - at >= SETTLE_MILLIS);
         for (Entry entry : plan.addToModel) mFresh.put(entry.url, now);
+        // Saved here since it arrived: this phone's own now.
+        for (Entry entry : plan.addToRunner) mFresh.remove(entry.url);
         hold(plan.addToModel);
         plan.seen.removeAll(mFresh.keySet());
         if (!plan.addToModel.isEmpty()) mHost.later(this::reconcile, SETTLE_MILLIS + 1000);
@@ -332,6 +339,7 @@ final class ProfileSync {
             mHost.prefs().edit().putStringSet(SEEN_FAVORITES, plan.seen)
                     .putString(AGREED_FOLDERS, new JSONObject(plan.agreed).toString())
                     .putString(AGREED_TITLES, new JSONObject(plan.agreedTitles).toString())
+                    .putString(UNSAVED_FAVORITES, unsaved(plan.seen))
                     .putLong(LAST_PASS, mHost.wallClock()).apply();
             // A merge isn't a change the runner uploads by itself, so a rename goes out now.
             if (renamed.length() > 0) mHost.call("sync.syncNow", "[[\"bookmarks\"]]", reply -> {});
@@ -370,18 +378,17 @@ final class ProfileSync {
         return false;
     }
 
-    private void writeUnsaved() throws JSONException {
-        if (mUnsaved != null) mHost.prefs().edit().putString(UNSAVED_FAVORITES, mUnsaved.write()).apply();
+    /** What to store once `seen` is, or null when Sync was turned off meanwhile. */
+    private @Nullable String unsaved(Set<String> seen) {
+        if (mUnsaved == null) return null;
+        mUnsaved.mArrived.removeAll(seen);
+        return mUnsaved.write();
     }
 
     private void expireUnsaved() {
         if (mUnsaved == null) return;
         mUnsaved.expire(mHost.now());
-        try {
-            writeUnsaved();
-        } catch (JSONException e) {
-            Log.w(TAG, "favorites: " + e.getMessage());
-        }
+        mHost.prefs().edit().putString(UNSAVED_FAVORITES, mUnsaved.write()).apply();
     }
 
     private void hold(List<Entry> entries) {
@@ -549,6 +556,8 @@ final class ProfileSync {
     private static final class Unsaved {
         /** New in Chromium. */
         private final Map<String, Long> mSaved = new TreeMap<>();
+        /** Came from the runner and isn't in `seen` yet: kept until it is, however long that takes. */
+        private final Set<String> mArrived = new TreeSet<>();
         /** Removed, wherever that was done. */
         private final Map<String, Long> mRemoved = new TreeMap<>();
         /** The folders ("" for none) and names an address had here before each change. */
@@ -573,23 +582,33 @@ final class ProfileSync {
                 if (!held.contains(url)) seen.remove(url);
             }
             arrived.addAll(mRemoved.keySet());
+            arrived.addAll(mArrived);
         }
 
         /** Whether this pass changed anything. */
         boolean add(SyncedFavorites.Plan plan, List<Entry> mine, List<Entry> theirs, Map<String, String> agreedFolders,
                 Map<String, String> agreedTitles, long now) {
             // An address either side still holds is nobody's removal.
-            for (Entry entry : mine) mRemoved.remove(entry.url);
-            for (Entry entry : theirs) mRemoved.remove(entry.url);
+            Set<String> held = new HashSet<>();
+            for (Entry entry : mine) held.add(entry.url);
+            for (Entry entry : theirs) held.add(entry.url);
+            mRemoved.keySet().removeAll(held);
+            mArrived.retainAll(held);
             for (List<Entry> removed : List.of(plan.removeFromModel, plan.removeFromRunner)) {
                 for (Entry entry : removed) {
                     mRemoved.put(entry.url, now);
                     mSaved.remove(entry.url);
+                    mArrived.remove(entry.url);
+                    // Saved again in another folder or by another name, it can be back as it was.
+                    had(mFolders, entry.url, SyncedFavorites.folderKey(entry.folder), now);
+                    had(mTitles, entry.url, entry.title, now);
                 }
             }
             for (List<Entry> saved : List.of(plan.addToModel, plan.addToRunner)) {
                 for (Entry entry : saved) mSaved.put(entry.url, now);
             }
+            for (Entry entry : plan.addToModel) mArrived.add(entry.url);
+            for (Entry entry : plan.addToRunner) mArrived.remove(entry.url);
             Map<String, Entry> before = new HashMap<>();
             for (Entry entry : mine) before.put(entry.url, entry);
             for (Entry entry : plan.retitleModel) {
@@ -619,17 +638,22 @@ final class ProfileSync {
         }
 
         // The times stay behind: they count from boot, and the next run reads this once.
-        String write() throws JSONException {
-            return new JSONObject().put("saved", new JSONArray(mSaved.keySet())).put("removed", new JSONArray(mRemoved.keySet()))
-                    .put("folders", json(mFolders)).put("titles", json(mTitles)).toString();
+        String write() {
+            Map<String, Object> out = new HashMap<>();
+            out.put("saved", new JSONArray(mSaved.keySet()));
+            out.put("removed", new JSONArray(mRemoved.keySet()));
+            out.put("arrived", new JSONArray(mArrived));
+            out.put("folders", json(mFolders));
+            out.put("titles", json(mTitles));
+            return new JSONObject(out).toString();
         }
 
-        private static JSONObject json(Map<String, Map<String, Long>> values) throws JSONException {
-            JSONObject out = new JSONObject();
+        private static JSONObject json(Map<String, Map<String, Long>> values) {
+            Map<String, Object> out = new HashMap<>();
             for (Map.Entry<String, Map<String, Long>> each : values.entrySet()) {
                 out.put(each.getKey(), new JSONArray(each.getValue().keySet()));
             }
-            return out;
+            return new JSONObject(out);
         }
 
         static Unsaved read(@Nullable String text) {
@@ -638,6 +662,9 @@ final class ProfileSync {
             if (from == null) return out;
             strings(from.optJSONArray("saved"), out.mSaved);
             strings(from.optJSONArray("removed"), out.mRemoved);
+            Map<String, Long> arrived = new HashMap<>();
+            strings(from.optJSONArray("arrived"), arrived);
+            out.mArrived.addAll(arrived.keySet());
             byUrl(from.optJSONObject("folders"), out.mFolders);
             byUrl(from.optJSONObject("titles"), out.mTitles);
             return out;
