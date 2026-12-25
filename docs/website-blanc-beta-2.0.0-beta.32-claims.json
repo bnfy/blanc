@@ -107,19 +107,19 @@
       "evidence": "The GitHub pre-release chromium-beta-2.0.0-beta.32 was published on 2026-12-24 (UTC)."
     },
     {
-      "text": "Not in this beta yet",
+      "text": "What to know",
       "kind": "label"
     },
     {
-      "text": "Protected video, such as Netflix or Spotify.",
-      "evidence": "Listed under 'Not in this beta yet'. The beta ships without Widevine (enable_widevine = false), so protected video does not play. The no-drm-handoff gate passes: a site that asks for protected video gets a notice offering to install Blanc Player, a separate app, and open the page there (the release's acceptance.json; waiver retired by the owner, 2026-11-17)."
+      "text": "Use a separate app for Netflix or Spotify.",
+      "evidence": "The beta ships without Widevine (enable_widevine = false), so protected video does not play. The no-drm-handoff gate passes: a site that asks for protected video gets a notice offering to install Blanc Player, a separate app, and open the page there (the release's acceptance.json; waiver retired by the owner, 2026-11-17). The separate player and supported platforms are listed in site/src/data/blanc-player.json."
     },
     {
-      "text": "Sync checked against the live Sync service.",
-      "evidence": "Listed under 'Not in this beta yet'. production-sync-real-device is waived under the owner's standing decision of 2026-11-14 (release.json gateWaivers); the release notes keep the caution that Sync isn't checked end to end."
+      "text": "Sync is still in testing. Check your settings before pairing.",
+      "evidence": "See docs/website-blanc-2-sync-claims.json. The desktop beta can replace local settings with defaults when Sync starts."
     },
     {
-      "text": "Intel Macs.",
+      "text": "Requires an Apple silicon Mac.",
       "evidence": "The Mac beta is Apple Silicon only (release.json arches [arm64], the owner's standing Intel waiver). Windows left this list on 2026-11-21 and Linux on 2026-11-23: Blanc Beta for Windows and Blanc Beta for Linux are pre-releases of their own with their own tiles (docs/website-blanc-beta-windows-158.0.8127.902-claims.json, docs/website-blanc-beta-linux-158.0.8127.906-claims.json)."
     },
     {

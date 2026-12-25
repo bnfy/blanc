@@ -30,7 +30,7 @@
   margin-left: .025em;
   border-radius: 50%;
 }
-.roadmap-skater {
+.roadmap-art {
   grid-area: 1 / 2 / 3 / 3;
   position: relative;
   width: 106%;
@@ -38,8 +38,8 @@
   margin-left: -3%;
   color: var(--orange);
 }
-.roadmap-skater svg { display: block; width: 100%; }
-.roadmap-skater img { position: absolute; width: 92%; height: auto; left: 2%; top: 0; }
+.roadmap-art svg { display: block; width: 100%; }
+.roadmap-art img { position: absolute; width: 94%; height: auto; left: 3%; top: 2%; }
 .roadmap-lead { align-self: start; }
 .roadmap-lead p {
   max-width: 32ch;
@@ -135,15 +135,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .roadmap-trail { stroke-dasharray: 1; animation: roadmap-draw .82s ease-out both; }
-  .roadmap-arrow { transform-origin: 852px 395px; animation: roadmap-tip .23s .68s ease-out both; }
-  .roadmap-skater img { animation: roadmap-jump .85s ease-out both; }
+  .roadmap-pin { transform-origin: 808px 207px; animation: roadmap-tip .23s .68s ease-out both; }
+  .roadmap-flash { transform-origin: 169px 172px; animation: roadmap-tip .32s .25s ease-out both; }
   @keyframes roadmap-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes roadmap-tip { from { transform: scale(0); } 70% { transform: scale(1.18); } }
-  @keyframes roadmap-jump {
-    from { transform: translate(-5%, 7%) rotate(-6deg); }
-    64% { transform: translate(-1%, -2%) rotate(1deg); }
-    to { transform: none; }
-  }
 }
 @media (max-width: 1050px) {
   .roadmap-page { width: 89.8%; }
@@ -175,7 +170,7 @@
 @media (max-width: 740px) {
   .roadmap-hero { grid-template-columns: 100%; text-align: center; padding: 32px 0 3.7em; }
   .roadmap-hero h1 { font-size: 15.8vw; }
-  .roadmap-skater { grid-area: auto; width: min(96%, 420px); margin: 1.4em auto 0; }
+  .roadmap-art { grid-area: auto; width: min(96%, 420px); margin: 1.4em auto 0; }
   .roadmap-lead p { margin: .7em auto 0; max-width: 32ch; }
   .roadmap-actions { margin-top: 1.4em; justify-content: center; gap: .5em 1.2em; }
   .roadmap-releases { padding: 1.6em 1.3em; }

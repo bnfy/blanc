@@ -13,11 +13,11 @@ const { page } = Astro.props;
     {page === 'blanc-1' ? <BlancLockup /> : <img src="/blanc-2/Blanc-2.svg" width="600" height="240" alt="Blanc 2" />}
   </a>
   {page === 'whats-new' ? <slot /> : <nav aria-label="Primary navigation">
-    {page === 'features' ? <a href="#guides">Guides</a> : page === 'download' ? <a href="/#island">The Island</a> : <a href="/features">Features</a>}
+    {page === 'features' ? <a href="#guides">Guides</a> : <a href="/features">Features</a>}
+    {page === 'support' ? <a href="/download">Download</a> : <a href="/support">Support</a>}
     <a href="/mail" data-track="feature_cta_click" data-feature="blanc-mail" data-cta-position={page + "-mail-header"}>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3.5"/><path d="m3 6 8 6a1.7 1.7 0 0 0 2 0l8-6"/></svg>Blancmail
     </a>
-    {page === 'support' ? <a href="/download">Download</a> : <a href="/support">Support</a>}
     <SearchTrigger />
   </nav>}
 </header>

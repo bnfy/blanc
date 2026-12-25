@@ -50,7 +50,7 @@ const about2Ledger = JSON.parse(read('docs/website-blanc-2-about-claims.json'));
 const trust2Ledger = JSON.parse(read('docs/website-blanc-2-trust-claims.json'));
 const policyLedger = JSON.parse(read('docs/website-blanc-2-privacy-claims.json'));
 const arcWelcomeLedger = JSON.parse(read('docs/website-arc-welcome-claims.json'));
-const compareLedger = JSON.parse(read('docs/website-compare-claims-2.0.0-beta.31.json'));
+const compareLedger = JSON.parse(read('docs/website-compare-claims-2.0.0-beta.32.json'));
 const iphoneLedger = JSON.parse(read('docs/website-iphone-1.0-claims.json'));
 const spacesButtonLedger = JSON.parse(read('docs/website-spaces-button-claims.json'));
 const ipadLedger = JSON.parse(read('docs/website-ipad-1.0.3-claims.json'));
@@ -737,7 +737,7 @@ test('the comparison resolves to all three desktop betas and linked first-party 
   const recorded = new Map(record.externalSources.map(source => [source.url, source]));
   for (const source of recorded.values()) assert.ok(source.publisher && source.accessedAt && source.supports, source.url);
   const pageFile = 'site/src/pages/compare.astro';
-  for (const source of data.sources) assert.equal(recorded.get(source.url)?.accessedAt, data.checked);
+  for (const source of data.sources) assert.equal(recorded.get(source.url)?.accessedAt, data.sourcesChecked);
   const wording = file => new Set(record.claims.filter(claim => claim.source === file).map(claim => claim.exactWording));
   // The page's own copy: every heading and paragraph written in the page.
   // Elements that print data ({…}) are covered by the data file below.

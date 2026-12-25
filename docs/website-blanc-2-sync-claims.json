@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-24",
+  "reviewed": "2026-12-25",
   "releases": {
     "mac": {
       "publicRelease": "chromium-beta-2.0.0-beta.32",
@@ -19,15 +19,17 @@
   },
   "nextReview": {
     "branch": "chromium/next",
-    "sourceSha": "9f31b091f5fffaa4ad3b242677f5360d0dfd8e6c",
+    "sourceSha": "c6e428361362737847a4782ad0843780beb3c446",
     "evidence": [
       "chromium/STATUS.md",
       "chromium/blanc/browser/sync/sync_merge.cc",
       "chromium/blanc/browser/sync/desktop_sync_service.cc",
       "chromium/patches/0044-blanc-sync-tabs.patch",
-      "chromium/patches/0060-blanc-sync-layout.patch"
+      "chromium/patches/0060-blanc-sync-layout.patch",
+      "chromium/patches/0160-blanc-sync-recovery-code.patch",
+      "chromium/tests/native-sync-page-faults.mjs"
     ],
-    "qualification": "The current betas can apply untouched defaults at first setup and report a false error after changing Open tabs. The development branch now distinguishes chosen settings and wraps the Open tabs response. Recheck both warnings when these changes reach public builds. A quick off/on cycle can still report failure. Recovery export remains unavailable."
+    "qualification": "The public betas can reset settings and show a false Open tabs error. Development fixes these, batches Favorites, and adds recovery code copying. The Mac prototype was checked. Hold the warnings until each public channel ships the fixes."
   },
   "evidenceGroups": {
     "desktop": {
@@ -51,7 +53,7 @@
         "chromium/patches/0060-blanc-sync-layout.patch",
         "chromium/tests/fork-steps/sync.mjs"
       ],
-      "qualification": "English desktop labels. Add device generates a temporary pairing code. The recovery reminder does not offer export in the Chromium builds. A separate name and passphrase setup is available under Other ways."
+      "qualification": "English desktop labels. Add device generates a temporary pairing code. The recovery reminder does not offer export in these published builds. A separate name and passphrase setup is available under Other ways."
     },
     "tabs": {
       "evidence": [
@@ -103,6 +105,15 @@
         "site/src/pages/trust.astro"
       ],
       "qualification": "Sync excludes private tabs, history and site sessions. On-device encryption does not prevent simultaneous edits from overwriting each other. Link to the existing assessment and its limitations."
+    },
+    "recoveryPreview": {
+      "evidence": [
+        "chromium/blanc/browser/sync/desktop_sync_service.cc"
+      ],
+      "references": [
+        "docs/website-blanc-2-roadmap-claims.json"
+      ],
+      "qualification": "The public tags lack export. Copy is on the development branch cited in nextReview."
     }
   },
   "retiredFrom": "site/src/pages/features/sync.astro",
@@ -204,7 +215,7 @@
     {
       "id": "guide-7",
       "source": "site/src/pages/features/sync.astro",
-      "exactWording": "Sync is off by default. The current desktop beta can reset your theme, search engine, blocker settings and bangs when you turn it on. Make a note of those choices first.",
+      "exactWording": "Sync is off by default. Mac beta 32, Windows build 977 and Linux build 982 can reset your theme, search engine, blocker settings and bangs when you turn it on. Make a note of those choices first.",
       "subject": "Blanc 2 desktop",
       "evidenceGroups": [
         "desktop",
@@ -309,10 +320,20 @@
     {
       "id": "guide-17",
       "source": "site/src/pages/features/sync.astro",
-      "exactWording": "The desktop beta can’t export a recovery code. To use a passphrase, choose Other ways → Start with a name and passphrase when you first set up Sync.",
+      "exactWording": "These desktop betas can’t export a recovery code. To use a passphrase, choose Other ways → Start with a name and passphrase when you first set up Sync.",
       "subject": "Blanc 2 desktop",
       "evidenceGroups": [
         "setup"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "recovery-preview",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "Recovery codes are in development for accounts created without a passphrase.",
+      "subject": "Development",
+      "evidenceGroups": [
+        "recoveryPreview"
       ],
       "verdict": "qualified"
     },

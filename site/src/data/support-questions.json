@@ -285,10 +285,24 @@
     ]
   },
   {
+    "id": "beta-import",
+    "q": "How do I bring my open tabs into Blanc 2?",
+    "a": [
+      "Type /bring-tabs in the Island and press Enter. Choose a saved session from Chrome, Edge, Brave, Chromium or Vivaldi on this computer. If the latest tabs are missing, quit the other browser so it can save them, then try again.",
+      "For Arc, follow the switching guide below. On Linux, you’ll need the sidebar file from your Mac or Windows PC."
+    ],
+    "links": [
+      {
+        "href": "/arc-alternative",
+        "text": "Switch from Arc →"
+      }
+    ]
+  },
+  {
     "id": "beta-not-yet",
     "q": "What should I know before switching?",
     "a": [
-      "Sync hasn’t been checked against the live Sync service, so don’t rely on it yet. On Windows, some Blanc features still behave differently.",
+      "Sync is still being tested, so don’t rely on it yet. Turning it on can reset your theme, search engine, blocker settings and bangs. Make a note of your choices first.",
       "For protected video and music, use the separate Blanc Player app on supported Macs and Windows PCs. Protected playback isn’t available on Linux yet."
     ],
     "links": [
@@ -361,9 +375,13 @@
     "id": "beta-sync",
     "q": "Can I sync with my phone?",
     "a": [
-      "We’re still testing Sync in Blanc 2. If you rely on pairing an iPhone or iPad, use Blanc 1 on your computer for now."
+      "You can sync Favorites and settings between computers in the Blanc 2 beta. Sharing open tabs and Spaces is optional. If you rely on pairing an iPhone or iPad, use Blanc 1 on your computer for now."
     ],
     "links": [
+      {
+        "href": "/features/sync#set-up-sync",
+        "text": "Connect two computers with Blanc 2 →"
+      },
       {
         "href": "#iphone-pair",
         "text": "Pair an iPhone or iPad with Blanc 1 →"

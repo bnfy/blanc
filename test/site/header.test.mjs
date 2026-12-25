@@ -128,7 +128,9 @@ test('Download keeps one compact header with Blancmail, search and an unobstruct
     assert.equal(await header.locator('a[href*="download"]').count(), 0);
     for (const width of [320, 390, 760, 768, 800, 920, 921, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      assert.ok(await header.locator('a[href="/mail"]').isVisible());
+      for (const path of ['/features', '/support', '/mail']) {
+        assert.ok(await header.locator('a[href="' + path + '"]').isVisible(), path + ' at ' + width);
+      }
       assert.ok(await header.locator('[data-site-search]').isVisible());
       assert.ok(await header.evaluate(el => [...el.querySelectorAll('a, button')].every(control => {
         const rect = control.getBoundingClientRect();

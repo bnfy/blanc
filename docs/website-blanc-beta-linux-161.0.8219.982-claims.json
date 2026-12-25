@@ -156,16 +156,16 @@
       "evidence": "chromium/linux/manual-repository.md on chromium/next, whose 'Disable an existing source' section removes the source and key files."
     },
     {
-      "text": "Not in this beta yet",
+      "text": "What to know",
       "kind": "label"
     },
     {
-      "text": "Protected video, such as Netflix or Spotify.",
+      "text": "Protected playback is unavailable on Linux.",
       "evidence": "The Linux beta is built without Widevine (enable_widevine = false in chromium/linux/args/beta-x64.gn and beta-arm64.gn on chromium/next); the approved release notes say protected video doesn't play."
     },
     {
-      "text": "Sync checked against the live Sync service.",
-      "evidence": "The approved release notes say Sync is included but still being checked against the live service, so don't rely on it yet."
+      "text": "Sync is still in testing. Check your settings before pairing.",
+      "evidence": "See docs/website-blanc-2-sync-claims.json. The desktop beta can replace local settings with defaults when Sync starts."
     },
     {
       "text": "Release notes",

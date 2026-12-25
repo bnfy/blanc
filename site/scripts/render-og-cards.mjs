@@ -68,12 +68,7 @@ const CARDS = [
   },
   {
     out: 'feature-island.png',
-    page: '/features/island.html',
-    figure: '.island-figure',
-    kicker: 'the island',
-    headline: 'One small island. The whole browser.',
-    shape: 'pill',
-    identity: { domain: 'blanc.day', favicon: '/favicon.svg' },
+    layout: 'guide', slug: 'island', art: 'island-guide-demo', size: 122, top: 132, width: 509, artTop: 110,
   },
   {
     out: 'feature-ublock-origin.png',
@@ -85,10 +80,11 @@ const CARDS = [
   },
   {
     out: 'feature-command-palette.png',
-    page: '/features/command-palette.html',
-    figure: '.island-figure--panel',
-    kicker: 'command palette',
-    headline: 'One shortcut to move through your whole session.',
+    layout: 'guide', slug: 'command-palette', art: '.key-art', size: 79, top: 126, width: 506, artTop: 119,
+  },
+  {
+    out: 'feature-mouse-gestures.png',
+    layout: 'guide', slug: 'mouse-gestures', art: '.gesture-mouse', size: 104, top: 139, width: 552, artTop: 110,
   },
   {
     out: 'feature-private-tabs.png',
@@ -190,6 +186,11 @@ async function renderBlanc2(card) {
       const brand = document.querySelector('.dl-brand img');
       const title = document.querySelector('.blanc-guide h1');
       const art = document.querySelector(selector);
+      // Keep the shortcut illustration's platform selection when it leaves the guide.
+      art.querySelectorAll('.keys-mac, .keys-pc').forEach(key => {
+        if (getComputedStyle(key).display === 'none') key.remove();
+      });
+      art.querySelector('.ig-hint')?.remove();
       document.body.replaceChildren(brand, title, art);
     }, card.art);
     await page.addStyleTag({ content: `
@@ -197,6 +198,7 @@ async function renderBlanc2(card) {
       body > img { position: absolute; left: 55px; top: ${card.top}px; width: 269px; height: auto; }
       body > h1 { position: absolute; left: 61px; top: ${card.top + 117}px; font: 900 ${card.size}px/.96 var(--site-font-display); margin: 0; }
       body > h1 span { color: var(--orange); }
+      body > island-guide-demo, body > .key-art { margin-right: 36px; }
       ${card.art} { position: absolute; top: ${card.artTop}px; right: 54px; width: ${card.width}px; }
     ` });
   } else {

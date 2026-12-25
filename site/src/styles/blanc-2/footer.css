@@ -480,3 +480,11 @@
     font-size: 13px;
   }
 }
+
+/* The shared footer also runs on pages without the homepage motion controls. */
+@media (prefers-reduced-motion: reduce) {
+  .end *, .end *::before, .end *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

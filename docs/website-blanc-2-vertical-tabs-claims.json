@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-24",
+  "reviewed": "2026-12-25",
   "releases": {
     "mac": {
       "publicRelease": "chromium-beta-2.0.0-beta.32",
@@ -83,6 +83,12 @@
         "site/src/components/guides/vertical-tabs.astro"
       ],
       "qualification": "Desktop Chromium betas only. Support retains the original Blanc 1 instructions."
+    },
+    "size": {
+      "evidence": [
+        "chromium/patches/0042-blanc-sync-settings.patch"
+      ],
+      "qualification": "Appearance includes the text size dropdown in all three published desktop builds. The localized label in development is not promised in these builds."
     }
   },
   "retiredFrom": "site/src/pages/features/vertical-tabs.astro",
@@ -244,6 +250,16 @@
         "groups"
       ],
       "verdict": "qualified"
+    },
+    {
+      "id": "text-size",
+      "source": "site/src/pages/features/vertical-tabs.astro",
+      "exactWording": "In Settings → Appearance, choose Vertical tab text size to change the size of tab titles and group names in the sidebar.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "size"
+      ],
+      "verdict": "verified"
     },
     {
       "id": "guide-15",

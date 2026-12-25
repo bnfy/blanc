@@ -37,7 +37,7 @@ test('every non-Blanc cell is sourced or reads Not stated', () => {
   for (const source of data.sources) {
     assert.match(source.url, /^https:\/\//, source.id);
     assert.ok(source.publisher?.trim(), source.id);
-    assert.equal(source.accessedAt, data.checked, source.id);
+    assert.equal(source.accessedAt, data.sourcesChecked, source.id);
   }
   for (const column of data.columns.filter((entry) => entry.id !== 'blanc')) {
     for (const cell of cells(column.id)) {

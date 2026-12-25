@@ -52,7 +52,9 @@ test('a direct visit explains saved sessions and does not claim the beta handles
   const page = await open(t);
   await page.goto('/import-tabs');
   assert.match(await page.locator('main').innerText(), /\/bring-tabs/);
-  assert.match(await page.locator('main').innerText(), /saved sessions/);
+  const guide = await page.locator('[data-import-guide]').innerText();
+  assert.match(guide, /saved sessions from Chrome, Edge, Brave, Chromium and Vivaldi/);
+  assert.doesNotMatch(guide, /Opera/, 'Opera import is in development');
   assert.match(await page.locator('main').innerText(), /doesn’t open one-time links/);
   assert.match(await page.locator('main').innerText(), /quit that browser/);
   assert.equal(await page.locator('meta[name="referrer"]').getAttribute('content'), 'no-referrer');

@@ -19,16 +19,18 @@
   },
   "nextReview": {
     "branch": "chromium/next",
-    "sourceSha": "ccedf9c00d9a79b9d1dda97b82e30c41f393b500",
+    "sourceSha": "c6e428361362737847a4782ad0843780beb3c446",
     "evidence": [
       "chromium/patches/0043-blanc-sync-pairing.patch",
       "chromium/blanc/browser/ui/tab_handoff.inc",
       "chromium/blanc/branding/beta/metadata.py",
       "chromium/blanc/island/overlay.js",
       "chromium/blanc/common/settings_strings.h",
-      "chromium/patches/0162-blanc-sync-page-languages.patch"
+      "chromium/patches/0162-blanc-sync-page-languages.patch",
+      "chromium/blanc/browser/ui/first_run.inc",
+      "chromium/STATUS.md"
     ],
-    "qualification": "Recheck the link guidance if a public desktop build registers blanc-import. Processing a delivered link and registering for links with the OS are separate capabilities."
+    "qualification": "Development adds Opera, more release channels and support for choosing among the first 500 tabs of a larger session. Only stable apps register the handoff protocol. The public betas still use local sessions."
   },
   "evidenceGroups": {
     "mobile": {
@@ -67,7 +69,8 @@
         "chromium/blanc/island/overlay.js",
         "chromium/blanc/island/pages/strings.js",
         "chromium/blanc/browser/ui/tab_import.inc",
-        "chromium/blanc/browser/ui/tab_import_controller.inc"
+        "chromium/blanc/browser/ui/tab_import_controller.inc",
+        "chromium/blanc/browser/ui/first_run.inc"
       ],
       "qualification": "Desktop beta only. A supported browser profile with a saved, restorable session is required. The source browser may need to quit before import and its own startup settings control reopening."
     },
@@ -167,7 +170,7 @@
     {
       "id": "import-beta",
       "source": "site/src/pages/import-tabs.astro",
-      "exactWording": "The beta imports saved sessions from this computer. It doesn’t open one-time links.",
+      "exactWording": "The beta reads saved sessions from Chrome, Edge, Brave, Chromium and Vivaldi on this computer. It doesn’t open one-time links.",
       "subject": "Blanc",
       "evidenceGroups": [
         "local",
