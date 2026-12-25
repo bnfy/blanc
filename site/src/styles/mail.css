@@ -71,28 +71,6 @@
 .mail-bar-pop:popover-open{opacity:1;transform:none;filter:none}
 @starting-style{.mail-bar-pop:popover-open{opacity:0;transform:scale(.94);filter:blur(4px)}}
 
-/* ---------- Waitlist form (MailWaitlistForm.astro) ----------
-   One capsule: the field and its button read as a single control. Not scoped
-   to .mail-page, because the bar's popover holds one too. */
-.mail-waitlist{max-width:520px;margin-top:30px}
-.mail-waitlist-label{display:block;margin-bottom:10px;font-size:15px;font-weight:600;letter-spacing:-.005em}
-.mail-waitlist-controls{display:flex;align-items:center;gap:6px;padding:5px 5px 5px 6px;border:1px solid var(--mail-line-strong);border-radius:999px;background:var(--mail-paper);box-shadow:0 1px 2px color-mix(in srgb,var(--champagne-ink) 6%,transparent),0 10px 30px -18px color-mix(in srgb,var(--champagne-ink) 25%,transparent);transition:border-color 160ms ease,box-shadow 160ms ease}
-.mail-waitlist-controls:focus-within{border-color:var(--mail-gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--champagne-accent) 15%,transparent),0 10px 30px -18px color-mix(in srgb,var(--champagne-ink) 25%,transparent)}
-.mail-waitlist-controls[hidden]{display:none}
-.mail-waitlist input[type=email]{flex:1;min-width:0;padding:10px 12px;border:0;border-radius:999px;background:transparent;color:var(--mail-ink);font:inherit;font-size:16px}
-.mail-waitlist input[type=email]::placeholder{color:var(--mail-faint)}
-.mail-waitlist input[type=email]:focus-visible{outline:none}
-.mail-waitlist button{padding:11px 20px;border:0;border-radius:999px;background:var(--champagne-ink);color:var(--champagne-message-list);font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color 160ms ease,transform 100ms ease-out}
-.mail-waitlist button:active{transform:scale(.97)}
-@media(hover:hover){.mail-waitlist button:hover{background:color-mix(in srgb,var(--champagne-ink) 85%,var(--champagne-message-list))}}
-.mail-waitlist button:focus-visible{outline:2px solid var(--mail-gold);outline-offset:2px}
-.mail-waitlist button:disabled{opacity:.6;cursor:progress;transform:none}
-:is(.mail-waitlist,.mail-survey) .mail-waitlist-hp{position:absolute;left:-9999px;width:1px;height:1px;padding:0;opacity:0}
-.mail-waitlist .mail-waitlist-note{margin:12px 0 0;color:var(--mail-muted);font-size:13px;line-height:1.5;letter-spacing:.005em}
-.mail-waitlist .mail-waitlist-status{margin:12px 0 0;font-size:16px;font-weight:600}
-.mail-waitlist .mail-waitlist-status:empty{display:none}
-@media(max-width:480px){.mail-waitlist-controls{flex-direction:column;align-items:stretch;border-radius:22px;padding:6px}.mail-waitlist button{padding:12px 20px}}
-
 /* Reservation stationery */
 .mail-stage{
   padding:clamp(48px,7vh,80px) 24px clamp(56px,8vh,96px);color:var(--mail-ink);
@@ -136,10 +114,10 @@
 @media(prefers-contrast:more){
   .mail-bar{box-shadow:0 1px 0 var(--champagne-ink)}
   .mail-contents a{color:var(--champagne-glyph)}
-  .mail-waitlist-controls{border-color:var(--mail-muted)}
 }
 
 /* The anonymous Blancmail survey (/mail/survey). */
+.mail-survey .mail-survey-hp{position:absolute;left:-9999px;width:1px;height:1px;padding:0;opacity:0}
 .mail-survey{max-width:680px;margin:32px 0 0;display:grid;gap:28px}
 .mail-survey-question{margin:0;padding:0;border:0;display:grid;gap:10px}
 .mail-survey-question legend,.mail-survey-legend{margin:0 0 4px;padding:0;color:var(--mail-ink);font-size:18px;font-weight:600}
@@ -155,8 +133,7 @@
 .mail-survey-status{margin:0;font-size:16px;font-weight:600;color:var(--mail-ink)}
 .mail-survey-status:empty{display:none}
 .mail-survey-link{margin:14px 0 0;font-size:15px}
-.mail-survey-link a,.mail-waitlist-survey a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-.mail-waitlist .mail-waitlist-survey{margin:8px 0 0;font-size:15px}
+.mail-survey-link a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 
 /* The survey invitation card on /mail (components/MailSurveyInvite.astro). */
 .mail-survey-invite{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:40;width:min(300px,calc(100vw - 40px));box-sizing:border-box;padding:18px 18px 16px;border-radius:18px;background:color-mix(in srgb,var(--champagne-dark-canvas) 94%,transparent);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);color:var(--mail-band-text);box-shadow:0 0 0 .5px color-mix(in srgb,var(--champagne-dark-accent) 30%,transparent),inset 0 1px 0 color-mix(in srgb,var(--champagne-dark-ink) 10%,transparent),0 2px 6px #00000040,0 28px 56px -24px #000000b3;animation:mail-survey-invite-in 420ms var(--mail-arrive) both}
@@ -173,7 +150,7 @@
 @media (prefers-reduced-motion:reduce){.mail-survey-invite{animation:none}}
 .mail-survey-invite.is-waiting{visibility:hidden;opacity:0;animation:none}
 /* Phones: along the bottom edge, clear of the chat button's corner. The card
-   waits while a waitlist form is behind it (owner's choice A, 2026-11-12). */
+   waits while a form is behind it. */
 @media (max-width:640px){.mail-survey-invite{left:72px;right:8px;bottom:max(8px,env(safe-area-inset-bottom,0px));width:auto}}
 .mail-survey-invite-suggest{display:inline-block;margin-top:11px;color:var(--mail-band-muted);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
 .mail-survey-invite-suggest:hover{color:var(--mail-band-text)}

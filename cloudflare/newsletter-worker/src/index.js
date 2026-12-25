@@ -1,12 +1,7 @@
-// Consent-first enrollment for the newsletter, the Blanc Mail waitlist and the
-// Blanc for Android beta list. An address is on none of them until its owner
-// follows a one-time confirmation link. Confirmation mail is sent through
-// Resend; the verified lists remain in Blanc's own KV. The lists share this
-// flow but never share keys: joining the Mail waitlist or the Android beta
-// list does not subscribe anyone to the newsletter.
-
+// Only the newsletter accepts signups. Both retired waitlists keep their
+// original namespaces for removal, including links in previously sent mail.
 import { ambassadorResult } from './ambassador-page.js';
-import { newsletterPage } from './newsletter-page.js';
+import { newsletterPage, waitlistPage } from './newsletter-page.js';
 import { fineLink, renderEmail } from './email.js';
 import { addToSegment, addressToRemove, removeFromSegment, verifyWebhook } from './resend-sync.js';
 
@@ -38,9 +33,7 @@ const PURGE_BATCH = 900;
 
 // Each list owns a disjoint set of KV prefixes; no list's prefix starts with
 // another list's prefix, so one list's export, removal or purge can never see
-// another list's records. The waitlists (every list with a `path`) also get
-// the public form route, their own confirm and leave links, and admin export,
-// removal and purge under that path.
+// another list's records. Retired lists keep their original paths.
 const LISTS = {
   newsletter: {
     member: 'sub:',
@@ -73,29 +66,8 @@ const LISTS = {
     sent: 'mailwait-sent:',
     quarantine: 'mailwait-hp:',
     leave: 'mailwait-leave:',
-    rateScope: 'mail-waitlist',
-    idempotency: 'blanc-mail-waitlist-',
-    confirmPath: '/mail-waitlist/confirm',
     leavePath: '/mail-waitlist/leave',
-    subject: 'Confirm your place on the Blanc Mail waitlist',
-    heading: 'Confirm your place on the waitlist',
-    request: 'Confirm that you want an email when Blanc Mail for macOS is ready. This does not subscribe you to the Blanc newsletter, and your address is deleted after the launch announcement',
-    confirmLabel: 'Join the waitlist',
-    confirmed: ['You are on the waitlist', 'We will email you when Blanc Mail for macOS is ready, then delete your address from the waitlist.'],
-    left: ['Waitlist removal complete', 'No waitlist entry was found.', 'The address has been removed from the Blanc Mail waitlist.'],
-    alert: {
-      subject: 'New Blanc Mail waitlist signup',
-      heading: 'New Blanc Mail waitlist signup',
-      what: 'a place on the Blanc Mail waitlist',
-      verb: 'joined the waitlist',
-      one: 'person on the waitlist',
-      many: 'people on the waitlist',
-      source: 'the Blanc Mail waitlist',
-    },
   },
-  // Testers for Blanc for Android. Google Play invites closed-test testers by
-  // the Google account's email address, so the admin export is the list to
-  // paste into Play Console. Deleted when the beta ends.
   androidBeta: {
     path: '/android-beta',
     member: 'androidbeta:',
@@ -103,25 +75,7 @@ const LISTS = {
     sent: 'androidbeta-sent:',
     quarantine: 'androidbeta-hp:',
     leave: 'androidbeta-leave:',
-    rateScope: 'android-beta',
-    idempotency: 'blanc-android-beta-',
-    confirmPath: '/android-beta/confirm',
     leavePath: '/android-beta/leave',
-    subject: 'Confirm your place in the Blanc for Android beta',
-    heading: 'Confirm your place in the beta',
-    request: 'Confirm that you want an invitation to test Blanc for Android. This does not subscribe you to the Blanc newsletter, and your address is deleted when the beta ends',
-    confirmLabel: 'Join the beta',
-    confirmed: ['You are on the beta list', 'We will email you an invitation when the Blanc for Android beta opens, and delete your address from the list when the beta ends.'],
-    left: ['Beta list removal complete', 'No beta list entry was found.', 'The address has been removed from the Blanc for Android beta list.'],
-    alert: {
-      subject: 'New Blanc for Android beta signup',
-      heading: 'New Android beta signup',
-      what: 'a place in the Blanc for Android beta',
-      verb: 'joined the Android beta list',
-      one: 'person on the beta list',
-      many: 'people on the beta list',
-      source: 'the Blanc for Android beta list',
-    },
   },
 };
 const WAITLISTS = Object.values(LISTS).filter((list) => list.path);
@@ -233,8 +187,7 @@ async function sendConfirmation(env, list, email, confirmationUrl, idempotencyKe
   return response.ok;
 }
 
-// Tells Blanc's own inbox about a genuinely new subscriber or waitlist
-// signup. A failure is logged and never undoes or delays
+// Tells Blanc's own inbox about a genuinely new subscriber. A failure is logged and never undoes or delays
 // the confirmation the person is looking at.
 async function sendSignupAlert(env, list, email, ts) {
   const { alert } = list;
@@ -274,7 +227,8 @@ async function sendSignupAlert(env, list, email, ts) {
   }
 }
 
-async function handleSubscribe(request, env, cors, list = LISTS.newsletter) {
+async function handleSubscribe(request, env, cors) {
+  const list = LISTS.newsletter;
   const missing = missingConfig(env, ['NEWSLETTER_TOKEN_SECRET', 'RESEND_API_KEY', 'NEWSLETTER_FROM']);
   if (missing.length) {
     logFailure('config-missing', { list: list.rateScope, missing });
@@ -457,30 +411,10 @@ async function handleAmbassadorApplication(request, env, cors) {
     : applicationResult(request, cors, 'unsent');
 }
 
-const htmlResult = (title, message) => new Response(
-  `<!doctype html><meta charset="utf-8"><title>${title}</title><h1>${title}</h1><p>${message}</p><p><a href="https://blanc.day/">Return to Blanc</a></p>`,
-  {
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'Content-Security-Policy': "default-src 'none'; style-src 'none'; base-uri 'none'; form-action 'none'",
-      'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'no-referrer',
-    },
-  }
-);
-
-function listResult(list, state) {
-  if (list === LISTS.newsletter) return newsletterPage(state);
-  if (state === 'confirmed') return htmlResult(...list.confirmed);
-  if (state === 'expired') return htmlResult('Confirmation unavailable', 'This confirmation link is invalid or expired.');
-  const [title, missing, removed] = list.left;
-  return htmlResult(title, state === 'inactive' ? missing : removed);
-}
-
-async function handleConfirm(env, url, list = LISTS.newsletter) {
+async function handleConfirm(env, url) {
+  const list = LISTS.newsletter;
   const token = url.searchParams.get('token') ?? '';
-  if (!TOKEN_RE.test(token)) return listResult(list, 'expired');
+  if (!TOKEN_RE.test(token)) return newsletterPage('expired');
   const tokenHash = await sha256(token);
   const pendingKey = `${list.pending}${tokenHash}`;
   const pending = await env.SUBSCRIBERS.get(pendingKey, { type: 'json' });
@@ -489,11 +423,11 @@ async function handleConfirm(env, url, list = LISTS.newsletter) {
   // visit gets the same answer as the first one and changes nothing.
   if (pending?.confirmedAt && typeof pending.email === 'string') {
     const member = await env.SUBSCRIBERS.get(`${list.member}${pending.email}`, { type: 'json' });
-    if (member?.confirmHash === tokenHash) return listResult(list, 'confirmed');
-    return listResult(list, 'expired');
+    if (member?.confirmHash === tokenHash) return newsletterPage('confirmed');
+    return newsletterPage('expired');
   }
   if (!pending || typeof pending.email !== 'string' || !TOKEN_RE.test(pending.unsubscribeToken)) {
-    return listResult(list, 'expired');
+    return newsletterPage('expired');
   }
   const ts = new Date().toISOString();
   const unsubscribeHash = await sha256(pending.unsubscribeToken);
@@ -517,29 +451,31 @@ async function handleConfirm(env, url, list = LISTS.newsletter) {
     env.SUBSCRIBERS.put(pendingKey, JSON.stringify({ email: pending.email, confirmedAt: ts }), { expirationTtl: CONFIRM_TTL }),
     env.SUBSCRIBERS.delete(`${list.quarantine}${pending.email}`),
   ]);
-  if (list === LISTS.newsletter) await addToSegment(env, pending.email);
+  await addToSegment(env, pending.email);
   // Only a first signup alerts: re-confirming an address already on the list
   // and the Resend sync never do.
   if (!previous && env.SIGNUP_ALERT_TO) await sendSignupAlert(env, list, pending.email, ts);
-  return listResult(list, 'confirmed');
+  return newsletterPage('confirmed');
 }
 
 async function handleUnsubscribe(env, url, list = LISTS.newsletter) {
+  const result = state => list === LISTS.newsletter
+    ? newsletterPage(state)
+    : waitlistPage(list.path, state);
   const token = url.searchParams.get('token') ?? '';
-  if (!TOKEN_RE.test(token)) return listResult(list, 'inactive');
+  if (!TOKEN_RE.test(token)) return result('inactive');
   const key = `${list.leave}${await sha256(token)}`;
   const email = await env.SUBSCRIBERS.get(key);
-  if (!email && list === LISTS.newsletter) return listResult(list, 'inactive');
-  if (email) {
-    const record = await env.SUBSCRIBERS.get(`${list.member}${email}`, { type: 'json' });
-    await Promise.all([
-      env.SUBSCRIBERS.delete(`${list.member}${email}`),
-      env.SUBSCRIBERS.delete(key),
-      dropMarker(env, list, record),
-    ]);
-    if (list === LISTS.newsletter) await removeFromSegment(env, email);
-  }
-  return listResult(list, 'unsubscribed');
+  if (!email) return result('inactive');
+  const memberKey = `${list.member}${email}`;
+  const record = await env.SUBSCRIBERS.get(memberKey, { type: 'json' });
+  await Promise.all([
+    env.SUBSCRIBERS.delete(memberKey),
+    env.SUBSCRIBERS.delete(key),
+    dropMarker(env, list, record),
+  ]);
+  if (list === LISTS.newsletter) await removeFromSegment(env, email);
+  return result('unsubscribed');
 }
 
 const authorized = (request, env) =>
@@ -673,8 +609,9 @@ export default {
     if (url.pathname === '/confirm' && request.method === 'GET') return handleConfirm(env, url);
     if (url.pathname === '/unsubscribe' && request.method === 'GET') return handleUnsubscribe(env, url);
     const waitlist = WAITLISTS.find((list) => url.pathname === list.path || url.pathname.startsWith(`${list.path}/`));
-    if (waitlist && url.pathname === waitlist.confirmPath && request.method === 'GET') {
-      return handleConfirm(env, url, waitlist);
+    if (waitlist && url.pathname === `${waitlist.path}/confirm` && request.method === 'GET') {
+      // Even a pending token issued before retirement must never enroll anyone.
+      return waitlistPage(waitlist.path, 'closed');
     }
     if (waitlist && url.pathname === waitlist.leavePath && request.method === 'GET') {
       return handleUnsubscribe(env, url, waitlist);
@@ -693,7 +630,7 @@ export default {
       if (!cors) return json({ error: 'origin denied' }, 403);
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
       if (request.method === 'POST') {
-        return formRoute(request, cors, url.pathname, () => handleSubscribe(request, env, cors, waitlist));
+        return json({ error: 'waitlist closed' }, 410, cors);
       }
     }
     if (url.pathname === '/ambassador-apply') {
