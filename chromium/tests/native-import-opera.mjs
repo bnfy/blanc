@@ -3,8 +3,8 @@
 // Chromium's session and bookmark files, with roots of its own in the
 // bookmarks. This test seeds the files Opera 142 really wrote
 // (tests/fixtures/opera-142, see its README) under the fixture's stand-in
-// home, plus an install whose folder is its own one profile (older Opera and
-// Opera GX) and a folder with no profile at all, as a password manager's
+// home, plus an install whose folder is its own one profile (as older
+// versions of Opera kept it) and a folder with no profile at all, as a password manager's
 // native-messaging manifest leaves behind.
 import fs from 'node:fs';
 import os from 'node:os';

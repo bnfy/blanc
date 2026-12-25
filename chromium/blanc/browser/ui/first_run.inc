@@ -218,9 +218,9 @@ struct BrowserInfo {
   // read these too, since each keeps the same files in a folder of its own.
   const char* variant = "";
   // Opera keeps a profile's files in "Default", as Chromium does, in its
-  // current versions, and in this folder itself in older ones and in Opera
-  // GX: when the folder holds no profile folder to read, it is read as the
-  // one profile.
+  // current versions (Opera, Beta, Developer and GX alike, checked on Windows
+  // on December 25, 2026), and in this folder itself in older ones: when the
+  // folder holds no profile folder to read, it is read as the one profile.
   bool own_profile = false;
   // Windows: under the roaming application data folder, where Opera keeps
   // its data; every other browser here uses the local one.
