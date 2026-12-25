@@ -128,16 +128,6 @@
       "evidence": [
         "https://github.com/bnfy/blanc/issues/1177"
       ]
-    },
-    {
-      "id": "blanc-for-teams",
-      "exactWording": "We’re taking a few pilot teams for a version of Blanc with your own name, icon and Start Page.",
-      "verdict": "qualified",
-      "qualification": "Pilot only. Inquiries by email.",
-      "evidence": [
-        "docs/website-teams-claims-v1.37.json",
-        "site/src/pages/teams.astro"
-      ]
     }
   ]
 }

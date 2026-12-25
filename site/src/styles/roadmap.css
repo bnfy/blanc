@@ -129,9 +129,9 @@
 .roadmap-change { font-size: .94em; font-weight: 540; text-wrap: pretty; }
 .roadmap-releases a:hover { color: var(--gold); }
 .roadmap-releases a:focus-visible { outline-color: var(--gold); }
-.roadmap-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; padding: clamp(76px, 8vw, 130px) 4.2vw; }
+.roadmap-contact { padding-block: clamp(64px, 7vw, 110px); text-align: center; }
 .roadmap-contact h2 { font-size: clamp(32px, 3.25vw, 56px); }
-.roadmap-contact p { max-width: 36ch; margin: 1em 0; text-wrap: pretty; }
+.roadmap-contact p { max-width: 36ch; margin: 1em auto; text-wrap: balance; }
 
 @media (prefers-reduced-motion: no-preference) {
   .roadmap-trail { stroke-dasharray: 1; animation: roadmap-draw .82s ease-out both; }
@@ -168,7 +168,6 @@
   .roadmap-stage h2 { margin: 0; }
   .roadmap-stage ul { margin-top: 1.4em; }
   .roadmap-stage li + li { padding-top: 1.1em; margin-top: 1.1em; }
-  .roadmap-contact { padding-inline: 0; }
   .roadmap-page .roadmap-updated { font-size: .87em; margin-top: 2.6em; }
   .roadmap-releases header { display: block; margin-bottom: 1em; }
   .roadmap-releases header a { width: fit-content; }
@@ -185,5 +184,4 @@
   .roadmap-releases time, .roadmap-change { grid-area: auto / 1 / auto / -1; text-align: left; }
   .roadmap-releases time { font-size: .8em; }
   .roadmap-change { margin-top: .4em; }
-  .roadmap-contact { grid-template-columns: 1fr; gap: 2.8em; padding-block: 3.7em; }
 }

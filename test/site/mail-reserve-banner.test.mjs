@@ -36,7 +36,7 @@ const skip = reservations.open ? false : 'reservations are closed (mail-reservat
 test('the banner leads the site pages, and stays off the Mail, legal and What\'s New pages', { skip }, async () => {
   const { page, context } = await openPage(null);
   try {
-    for (const path of ['/blanc-1', '/android-beta', '/teams']) {
+    for (const path of ['/blanc-1', '/android-beta']) {
       await page.goto(`${baseURL}${path}`);
       const banner = page.locator('.mail-reserve-banner');
       assert.equal(await banner.count(), 1, `${path}: one banner`);
@@ -53,11 +53,11 @@ test('the banner leads the site pages, and stays off the Mail, legal and What\'s
 });
 
 test('the banner scrolls away while the header stays at the top', { skip }, async () => {
-  for (const path of ['/blanc-1', '/teams']) {
+  for (const path of ['/blanc-1', '/android-beta']) {
     const { page, context } = await openPage(path);
     try {
       await page.evaluate(() => scrollTo(0, 600));
-      await page.waitForFunction(() => scrollY >= 600);
+      await page.waitForFunction(() => scrollY >= Math.min(600, document.documentElement.scrollHeight - innerHeight));
       const box = await page.evaluate(() => ({
         bannerBottom: document.querySelector('.mail-reserve-banner').getBoundingClientRect().bottom,
         headerTop: document.querySelector('.site-header').getBoundingClientRect().top,
