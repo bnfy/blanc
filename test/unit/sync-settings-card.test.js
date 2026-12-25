@@ -111,7 +111,7 @@ test('the visual redesign preserves every established on-state control and handl
   const js = read('src/renderer/pages/settings.js');
 
   assert.match(html, /<button id="syncNow">Sync now<\/button>/);
-  assert.match(html, /<button id="syncAddDevice" type="button" class="sync-add">Add device<\/button>/);
+  assert.match(html, /<button id="syncAddDevice" type="button" class="sync-add">Add another device<\/button>/);
   // More options: each rarer action is a row with a short button that a screen
   // reader announces with the row's label and hint.
   const moreAt = html.indexOf('<details class="settings-card sync-more">');
