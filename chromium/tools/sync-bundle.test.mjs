@@ -203,6 +203,13 @@ test('Recently closed is only there with the Spaces switch on', async () => {
     assert.deepEqual(Object.values(own).flatMap(entry => [...entry.items]).map(row => row.id), ['row-1']);
     // Clear all needs only Sync on, as on the iPhone: this phone's entry empties with the switch off.
     device.sync.setSyncSpaces(false);
+    // So does Forget on a tab this phone closed: what it already shared must be able to go.
+    assert.equal((await call('closed.add', [{...item, id: 'row-2'}])).value, false);
+    assert.equal((await call('closed.remove', ['row-1'])).value, true);
+    assert.equal((await call('closed.remove', ['row-1'])).value, false, 'a row that is gone');
+    device.sync.setSyncSpaces(true);
+    assert.equal((await call('closed.add', [item])).value, true);
+    device.sync.setSyncSpaces(false);
     await call('closed.clear');
     const cleared = device.module('synced-closed').rebind(device.sync.sharedContext().accountId).data.devices;
     assert.deepEqual(Object.values(cleared).flatMap(entry => [...entry.items]), []);

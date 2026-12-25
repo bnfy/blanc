@@ -306,6 +306,42 @@ async function main(argv) {
       return [];
     });
 
+    // Forget on a tab closed here took it off the phone only: the peer went on listing it for a day.
+    await check('forgetting a tab closed here takes it off the peer too', async () => {
+      const device = await paired('Forgetter');
+      await value('sync.setSyncSpaces', [true]);
+      device.sync.setSyncSpaces(true);
+      const pages = ['https://forget-one.example/', 'https://forget-two.example/'];
+      const onPeer = () => [...device.module('synced-closed').inbox(device.sync.sharedContext())].map(row => row.url).filter(url => pages.includes(url)).sort();
+      // Only the store these rows travel in: with the Spaces switch on, a full pass on the phone
+      // waits out its request window, a minute or two.
+      const closedPass = async what => {
+        await value('sync.resetRequestWindowForTest');
+        try { await value('sync.syncNow', [['closed']], 120); } catch (error) { throw Error(`${what}: ${error.message}`); }
+      };
+      for (const page of pages) {
+        await d.view(page);
+        d.runInPalette('/close');
+      }
+      await closedPass('the pass after closing');
+      await device.pass();
+      if (onPeer().length !== 2) return [`not both on the peer: ${onPeer().join()}`];
+      d.tap({id: 'blanc_island_domain'});
+      await d.scrollPaletteTo('Recently closed', 'the band');
+      d.tap({text: 'Recently closed  2'});
+      const shown = () => { const xml = d.dump(); return pages.filter(page => xml.includes(new URL(page).host)); };
+      await d.waitFor(async () => shown().length === 2, 'both rows', 15);
+      d.tap({desc: /Forget closed tab/});
+      await d.waitFor(async () => shown().length === 1, 'one row to go', 15);
+      const kept = shown();
+      // The Worker allows an account 30 reads a minute; these passes are far faster than a phone's.
+      sleep(61);
+      await closedPass('the pass after Forget');
+      device.sync.resetRequestWindowForTest();
+      await device.pass();
+      return onPeer().join() === kept.join() ? [] : [`the peer lists ${onPeer().join() || 'neither'}, the phone ${kept.join()}`];
+    });
+
     await check('closing a tab without Sync keeps it in the palette, and the row survives a restart', async () => {
       await d.view('https://closed-alone.example/');
       d.runInPalette('/close');
