@@ -2,13 +2,13 @@
 import SiteSearch from './SiteSearch.astro';
 import '../styles/blanc-2/header.css';
 
-interface Props { page: 'features' | 'download' | 'support' | 'compare' | 'arc-alternative' | 'trust' | 'about' | 'media' | 'changelog' | 'player' | 'roadmap' | 'patron' | 'ambassadors' | 'feature-island' | 'feature-command-palette' | 'feature-mouse-gestures' | 'feature-glance' | 'feature-reopen-closed-tabs' | 'feature-tab-groups' | 'feature-vertical-tabs' | 'feature-quiet-tabs' | 'feature-start-page' | 'feature-workspaces' | 'feature-profiles' | 'feature-sync' | 'feature-ad-blocking' | 'feature-private-tabs' | 'feature-security' | 'bangs' | 'ublock-origin-after-chrome' | 'not-found' | 'privacy' | 'terms' }
+interface Props { page: 'features' | 'download' | 'support' | 'compare' | 'arc-alternative' | 'trust' | 'about' | 'media' | 'changelog' | 'player' | 'roadmap' | 'patron' | 'ambassadors' | 'feature-island' | 'feature-command-palette' | 'feature-mouse-gestures' | 'feature-glance' | 'feature-reopen-closed-tabs' | 'feature-tab-groups' | 'feature-vertical-tabs' | 'feature-quiet-tabs' | 'feature-start-page' | 'feature-workspaces' | 'feature-profiles' | 'feature-sync' | 'feature-ad-blocking' | 'feature-private-tabs' | 'feature-security' | 'bangs' | 'ublock-origin-after-chrome' | 'not-found' | 'privacy' | 'terms' | 'whats-new' }
 const { page } = Astro.props;
 ---
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="dl-header">
   <a class="dl-brand" href="/" aria-label="Blanc 2 home"><img src="/blanc-2/Blanc-2.svg" width="600" height="240" alt="Blanc 2" /></a>
-  <nav aria-label="Primary navigation">
+  {page === 'whats-new' ? <slot /> : <nav aria-label="Primary navigation">
     {page === 'features' ? <a href="#guides">Guides</a> : page === 'download' ? <a href="/#island">The Island</a> : <a href="/features">Features</a>}
     <a href="/mail" data-track="feature_cta_click" data-feature="blanc-mail" data-cta-position={page + "-mail-header"}>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3.5"/><path d="m3 6 8 6a1.7 1.7 0 0 0 2 0l8-6"/></svg>Blancmail
@@ -17,6 +17,6 @@ const { page } = Astro.props;
     <button class="site-search-trigger" type="button" data-site-search aria-label="Search Blanc" aria-keyshortcuts="Meta+K Control+K" aria-haspopup="dialog" aria-controls="site-search" aria-expanded="false" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
     </button>
-  </nav>
+  </nav>}
 </header>
-<SiteSearch />
+{page !== 'whats-new' && <SiteSearch />}

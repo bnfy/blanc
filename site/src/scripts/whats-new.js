@@ -1,7 +1,7 @@
 // What's New pages: one highlight at a time, after Chrome's What's New tab.
-// The page opens on the intro (the Sunrise and the headline) with the tile row
-// below and nothing selected; a tile or the › arrow moves into a highlight,
-// and ‹ from the first one returns to the intro. Without this script the
+// The page opens on the release cover with the tile row
+// below and nothing selected; Explore, a tile or the → arrow opens a highlight,
+// and ← from the first one returns to the intro. Without this script the
 // intro and every highlight show in order and the tile row stays hidden.
 // Tiles, Next and the arrow keys (in the tile row) move between highlights
 // and wrap. The URL hash follows the highlight shown, and a hash on arrival
@@ -32,7 +32,14 @@ if (root) {
   const motionQuery = window.matchMedia('(prefers-reduced-motion: no-preference)');
   let current = -1;
 
-  const indexOfId = (id) => sections.findIndex((section) => section.id === id);
+  function hashIndex() {
+    try {
+      const id = decodeURIComponent(location.hash.slice(1));
+      return sections.findIndex((section) => section.id === id);
+    } catch {
+      return INTRO;
+    }
+  }
   const wrap = (index) => (index + sections.length) % sections.length;
 
   function settleVideos() {
@@ -53,9 +60,10 @@ if (root) {
   // row's own scroll-behavior makes it glide unless motion is reduced.
   function revealTile(tile) {
     if (!tile || !tileRow) return;
-    const left = tile.offsetLeft - tileRow.offsetLeft;
-    if (left < tileRow.scrollLeft || left + tile.offsetWidth > tileRow.scrollLeft + tileRow.clientWidth) {
-      tileRow.scrollLeft = left;
+    const row = tileRow.getBoundingClientRect();
+    const item = tile.getBoundingClientRect();
+    if (item.left < row.left || item.right > row.right) {
+      tileRow.scrollLeft += item.left - row.left - tileRow.clientLeft;
     }
   }
 
@@ -71,18 +79,17 @@ if (root) {
     });
     tiles.forEach((tile, i) => tile.setAttribute('aria-current', i === current ? 'true' : 'false'));
     revealTile(tiles[current]);
-    if (updateHash) history.replaceState(null, '', current === INTRO ? location.pathname + location.search : `#${sections[current].id}`);
+    if (updateHash) {
+      history.replaceState(null, '', current === INTRO ? location.pathname + location.search : `#${sections[current].id}`);
+      // After tapping the rail below a long mobile view, start at the new
+      // headline. Keep keyboard users at the controls they are navigating.
+      if (root.getBoundingClientRect().top < 0 && !root.querySelector(':focus-visible')) window.scrollTo(0, 0);
+    }
     settleVideos();
   }
 
-  // The page may already have painted every view in plain flow. Stacking them
-  // with the crossfade on would fade all the hidden ones out together over
-  // the shown one, so the first switch skips it (is-settling), and the styles
-  // are settled before the crossfade comes back.
-  root.classList.add('is-enhanced', 'is-settling');
-  show(indexOfId(decodeURIComponent(location.hash.slice(1))), { updateHash: false });
-  void root.offsetHeight;
-  root.classList.remove('is-settling');
+  root.classList.add('is-enhanced');
+  show(hashIndex(), { updateHash: false });
   // A hash names a highlight, not a place to scroll: the page opens at its
   // top, header in view, as it does without one.
   // The browser's own jump to the fragment can land after this script runs,
@@ -97,9 +104,9 @@ if (root) {
     tile.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
       event.preventDefault();
-      // The keys wrap among the highlights; only ‹ visits the intro.
-      show(wrap(current + (event.key === 'ArrowRight' ? 1 : -1)));
-      tiles[current].focus();
+      // Navigate relative to the focused tile, even before the first selection.
+      show(wrap(index + (event.key === 'ArrowRight' ? 1 : -1)));
+      tiles[current].focus({ preventScroll: true });
     });
   });
   // The arrows run intro → first … last → first; ‹ on the first returns to
@@ -121,8 +128,26 @@ if (root) {
       video.play().catch(() => {});
     });
   }
+  // Keep the original file links usable without script and on modified clicks.
+  const viewer = root.querySelector('.wn-viewer');
+  if (viewer?.showModal) {
+    const frame = viewer.querySelector('.wn-viewer-frame');
+    for (const link of root.querySelectorAll('.wn-zoom')) {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        const image = link.querySelector('img').cloneNode();
+        image.loading = 'eager';
+        frame.replaceChildren(image);
+        viewer.showModal();
+        frame.scrollTo(0, 0);
+      });
+    }
+    viewer.addEventListener('click', () => viewer.close());
+  }
   window.addEventListener('hashchange', () => {
-    const index = indexOfId(decodeURIComponent(location.hash.slice(1)));
+    const index = hashIndex();
     if (index < 0) return;
     if (index !== current) show(index, { updateHash: false });
     // The browser also jumps to the fragment; keep the page where it opens.
