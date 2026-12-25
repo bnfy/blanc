@@ -281,6 +281,23 @@ async function main(argv) {
       return JSON.stringify(rested) === JSON.stringify(settled) ? [] : [`at rest: ${JSON.stringify(settled)} became ${JSON.stringify(rested)}`];
     });
 
+    await check('Your order on the Favorites page is the order another device chose', async () => {
+      const {other, here, reach} = await foldersPhone();
+      other.makeFolder('Reading › Deep');
+      other.arrange('Reading', 'b', 'Deep', 'c', 'a');
+      await reach(() => here('Reading'), ['b', 'Deep', 'c', 'a'], 'the order on the phone');
+      const page = 'chrome://blanc/bookmarks.html#Reading';
+      await d.page(`location.assign(${jsLiteral(page)})`);
+      await d.waitForUrl(page);
+      await d.page(`localStorage.setItem('blanc.favorites.sort', 'yours'); location.reload()`);
+      const shown = () => d.page(`[...document.querySelectorAll('#favList .fav-name')].map(name => name.textContent).join()`);
+      await until(async () => await shown() === 'b,Deep,c,a', 'the order on the page');
+      // And with the page open, when it changes again.
+      other.arrange('Reading', 'Deep', 'a', 'b', 'c');
+      await reach(shown, 'Deep,a,b,c', 'the new order on the open page');
+      return [];
+    });
+
     await check('an order survives Blanc ending before Chromium saved it', async () => {
       const {other, here, exchange, reach} = await foldersPhone();
       // Chromium writes its bookmarks a couple of seconds after a change.

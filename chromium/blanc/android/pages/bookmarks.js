@@ -165,7 +165,7 @@
   function drawPath(folder) {
     els.path.replaceChildren();
     if (searching) return;
-    const sortName = t(`android.favorites.sort.${sort === 'az' ? 'az' : sort === 'za' ? 'za' : sort}`);
+    const sortName = t(`android.favorites.sort.${sort}`);
     if (current) {
       const crumbs = M.crumbs(folder.path);
       crumbs.forEach((crumb, i) => {
@@ -193,12 +193,9 @@
   }
 
   function drawFolder(folder) {
-    // Chromium's own folders (Bookmarks bar) after the person's.
-    const folders = M.sortFolders(folder.folders, locale).sort((x, y) => isFixedRoot(x) - isFixedRoot(y));
-    const favorites = M.sortFavorites(folder.favorites, sort, locale);
-    for (const each of folders) els.list.append(folderRow(each));
-    for (const each of favorites) els.list.append(favoriteRow(each, null));
-    if (!folders.length && !favorites.length) {
+    const rows = M.rows(folder, sort, locale);
+    for (const row of rows) els.list.append(row.folder ? folderRow(row.folder) : favoriteRow(row.favorite, null));
+    if (!rows.length) {
       els.list.removeAttribute('role');
       empty(current ? t('favorites.manager.emptyFolder') : t('android.favorites.empty'));
     }
@@ -253,7 +250,7 @@
 
   // Bookmarks bar and the other folders Chromium keeps can be opened but not
   // changed; folders inside them can only move out.
-  const isFixedRoot = folder => folder.fixed && !folder.path.includes(M.SEPARATOR);
+  const isFixedRoot = M.fixedRoot;
 
   function folderRow(folder) {
     const key = keyOf('folder', folder.path);
@@ -461,12 +458,10 @@
           }})},
       {icon: 'list-checks', label: t('android.favorites.select'), disabled: !(here.favorites.length || here.folders.some(f => !isFixedRoot(f))),
         run: () => {
-          const first = M.sortFavorites(here.favorites, sort, locale)[0];
-          if (first) toggle({kind: 'favorite', id: first.id});
-          else {
-            const folder = M.sortFolders(here.folders, locale).find(f => !isFixedRoot(f));
-            if (folder) toggle({kind: 'folder', path: folder.path});
-          }
+          const rows = M.rows(here, sort, locale).filter(row => !row.folder || !isFixedRoot(row.folder));
+          const first = rows.find(row => row.favorite) ?? rows[0];
+          if (first?.favorite) toggle({kind: 'favorite', id: first.favorite.id});
+          else if (first) toggle({kind: 'folder', path: first.folder.path});
         }},
     ], els.more);
   });

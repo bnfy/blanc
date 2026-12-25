@@ -181,12 +181,14 @@ void CollectUrls(const BookmarkNode* node, std::vector<GURL>* urls) {
 base::DictValue FolderDict(BookmarkModel* model, const BookmarkNode* node, const fav::FolderPath& path,
                            bool fixed, const Icons& icons) {
   base::ListValue folders, favorites;
+  // `at`: the child's place here, folders and favorites counted together, for "Your order".
+  int at = 0;
   for (const auto& child : node->children()) {
     if (Managed(model, child.get())) continue;
     if (child->is_folder()) {
       fav::FolderPath inner = path;
       inner.push_back(SegmentName(child.get()));
-      folders.Append(FolderDict(model, child.get(), inner, fixed, icons));
+      folders.Append(FolderDict(model, child.get(), inner, fixed, icons).Set("at", at++));
     } else if (child->is_url()) {
       const auto icon = icons.find(child->url().spec());
       favorites.Append(base::DictValue()
@@ -194,7 +196,8 @@ base::DictValue FolderDict(BookmarkModel* model, const BookmarkNode* node, const
           .Set("title", base::UTF16ToUTF8(child->GetTitle()))
           .Set("url", child->url().spec())
           .Set("favicon", icon != icons.end() && !icon->second.empty() ? base::Value(icon->second) : base::Value())
-          .Set("addedAt", static_cast<double>(child->date_added().InMillisecondsSinceUnixEpoch())));
+          .Set("addedAt", static_cast<double>(child->date_added().InMillisecondsSinceUnixEpoch()))
+          .Set("at", at++));
     }
   }
   return base::DictValue()

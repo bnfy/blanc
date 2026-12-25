@@ -10706,6 +10706,11 @@
     "note": "Android Favorites page → sort menu: by name, Z to A.",
     "androidOnly": true
   },
+  "android.favorites.sort.yours": {
+    "message": "Your order",
+    "note": "Android Favorites page → sort menu: the order the person arranged their Favorites in on a computer, folders and favorites mixed. Kept short; a menu item and a label.",
+    "androidOnly": true
+  },
   "android.favorites.searchClose": {
     "message": "Close search",
     "note": "Android Favorites page: button that closes the search field.",

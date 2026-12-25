@@ -154,6 +154,13 @@ async function main(argv) {
       await d.waitForUrl(PAGE);
       await expect('A to Z survives a relaunch', {sort: 'az', rows: ['Recipes', 'Work', 'Mail', 'News', 'Weather']});
 
+      await tap(byId('favSort'));
+      await tap(sheetItem('Your order'));
+      await expect('Your order is the order inside the folder', {sort: 'yours', sheet: false, rows: ['Work', 'Recipes', 'News', 'Weather', 'Mail']});
+      await tap(byId('favSort'));
+      await tap(sheetItem('A to Z'));
+      await expect('back to A to Z', {sort: 'az', rows: ['Recipes', 'Work', 'Mail', 'News', 'Weather']});
+
       await tap(moreOf('News'));
       await expect('a favorite\'s menu', {sheet: true});
       await tap(sheetItem('Move to…'));

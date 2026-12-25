@@ -62,6 +62,32 @@ test('sortFolders is A to Z without regard to case', () => {
   assert.deepEqual(names, ['Alpha', 'beta', 'gamma']);
 });
 
+// Each folder and favorite carries `at`, its place in Chromium's own order, which Sync keeps as the
+// one chosen on a computer. A computer's folder can sit between two favorites; the other sorts put
+// folders first.
+test('your order mixes folders and favorites as they were arranged; other sorts put folders first', () => {
+  const m = model();
+  const at = (item, place) => ({...item, at: place});
+  const here = folder('Reading', [at(folder('Reading › Zed'), 1), at(folder('Reading › Alpha'), 3)],
+    [at(fav('b', 'B', 1), 0), at(fav('c', 'C', 3), 2), at(fav('a', 'A', 2), 4)]);
+  const names = (folder, sort) => m.rows(folder, sort, 'en').map(row => (row.folder ?? row.favorite)[row.folder ? 'name' : 'title']);
+  assert.deepEqual(names(here, 'yours'), ['B', 'Zed', 'C', 'Alpha', 'A']);
+  assert.deepEqual(names(here, 'newest'), ['Alpha', 'Zed', 'C', 'A', 'B']);
+  assert.deepEqual(names(here, 'za'), ['Alpha', 'Zed', 'C', 'B', 'A']);
+  // Chromium's own folders have no place of their own and always come last among the folders.
+  const top = folder('', [folder('Bookmarks bar', [], [], true), at(folder('Work'), 1)], [at(fav('x', 'X', 1), 0)]);
+  assert.deepEqual(names(top, 'yours'), ['X', 'Work', 'Bookmarks bar']);
+  assert.deepEqual(names(top, 'az'), ['Work', 'Bookmarks bar', 'X']);
+});
+
+test('a search in your order lists hits as the folders show them', () => {
+  const m = model();
+  const at = (item, place) => ({...item, at: place});
+  const all = folder('', [at(folder('Work', [], [at(fav('two', 'Item two', 9), 0)]), 1)],
+    [at(fav('three', 'Item three', 1), 2), at(fav('one', 'Item one', 5), 0)]);
+  assert.deepEqual(m.search(all, 'item', 'yours', 'en').map(hit => hit.favorite.title), ['Item one', 'Item two', 'Item three']);
+});
+
 test('findFolder matches each part without regard to case', () => {
   const m = model();
   assert.equal(m.findFolder(tree(), 'work › CLIENTS').path, 'Work › Clients');
@@ -126,7 +152,7 @@ test('the sort choice is read and written, and a bad value reads as newest', () 
   store.set('blanc.favorites.sort', 'bogus');
   assert.equal(m.readSort(storage), 'newest');
   assert.equal(m.readSort({getItem() { throw new Error('denied'); }}), 'newest');
-  assert.deepEqual([...m.SORTS], ['newest', 'oldest', 'az', 'za']);
+  assert.deepEqual([...m.SORTS], ['newest', 'oldest', 'az', 'za', 'yours']);
 });
 
 test('folders match by name as desktop and Chromium do, whatever the device language', () => {

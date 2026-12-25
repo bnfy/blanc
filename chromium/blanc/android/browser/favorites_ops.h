@@ -87,7 +87,8 @@ struct UndoRecord {
 std::vector<GURL> FavoriteUrls(bookmarks::BookmarkModel* model);
 
 // tree(): {path, name, fixed, folders: [...], favorites: [...]}, each favorite
-// {id, title, url, favicon, addedAt}; folders and favorites in model order.
+// {id, title, url, favicon, addedAt}; folders and favorites in model order, each
+// with `at`, its place among both (Chromium's own folders have none).
 // Brings folders to the path rules first (NormalizeFavoriteFolders).
 base::DictValue Tree(bookmarks::BookmarkModel* model, const Icons& icons);
 
