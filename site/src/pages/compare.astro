@@ -8,14 +8,14 @@ import '../styles/compare.css';
 
 const [blanc, ...others] = data.columns;
 const rows = new Map(data.rows.map(row => [row.id, row]));
-const checked = new Date(data.checked + 'T00:00:00Z').toLocaleDateString('en-US', {
+const formatDate = (date: string) => new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {
   month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 });
 const builds = comparedBuilds(data.checkedAgainst);
 const help = {
   streaming: { href: '/support#beta-player', label: 'Streaming help' },
   extensions: { href: '/support#beta-extensions', label: 'How to install' },
-  sync: { href: '/support#beta-sync', label: 'Pair a phone' },
+  sync: { href: '/support#beta-sync', label: 'Sync support' },
 };
 ---
 <BaseLayout
@@ -33,7 +33,7 @@ const help = {
   <main id="main-content" class="compare-page">
     <header class="compare-hero">
       <h1 id="compare-title">Compare <span>Blanc <img src="/blanc-2/Paint-2.svg" width="1000" height="1000" alt="2" /></span></h1>
-      <p>Desktop beta <span aria-hidden="true">·</span> <a href="#sources-title">Checked <time datetime={data.checked}>{checked}</time></a></p>
+      <p>Desktop beta <span aria-hidden="true">·</span> <a href="#sources-title">Checked <time datetime={data.checked}>{formatDate(data.checked)}</time></a></p>
     </header>
     <section class="compare-chart" aria-labelledby="chart-title">
       <h2 class="sr-only" id="chart-title">Side by side</h2>
@@ -89,7 +89,7 @@ const help = {
     </section>
     <details class="compare-sources">
       <summary>Builds and sources</summary>
-      <p id="sources-title">Checked <time datetime={data.checked}>{checked}</time> against the desktop releases and documentation below. “Not stated” means the browser’s own documentation didn’t answer that question.</p>
+      <p id="sources-title">We checked the Blanc builds below on <time datetime={data.checked}>{formatDate(data.checked)}</time> and the other browsers’ documentation on <time datetime={data.sourcesChecked}>{formatDate(data.sourcesChecked)}</time>. “Not stated” means the browser’s own documentation didn’t answer that question.</p>
       <div>
         <section>
           <h3>{blanc.name}</h3>

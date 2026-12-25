@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "stages": [
     { "id": "now", "label": "Now", "summary": "Available in beta" },
     { "id": "next", "label": "Next", "summary": "In progress or planned" },
@@ -39,11 +39,25 @@
     },
     {
       "id": "sync",
-      "stage": "next",
+      "stage": "now",
       "product": "Blanc Browser",
       "title": "Sync across devices",
-      "line": "Sync is in the beta and still under test. If you rely on iPhone or iPad pairing, keep using Blanc 1 for now.",
+      "line": "Sync Favorites, settings and open tabs between computers. Sync is still in testing. Use Blanc 1 for iPhone or iPad pairing for now.",
       "link": { "href": "/support#beta-sync", "label": "Check Sync support" }
+    },
+    {
+      "id": "sync-recovery",
+      "stage": "next",
+      "product": "Blanc Browser",
+      "title": "Sync recovery codes",
+      "line": "We’re testing a way to copy a recovery code when you set up Sync without a passphrase. It lets you reconnect if you lose your devices."
+    },
+    {
+      "id": "browser-import",
+      "stage": "next",
+      "product": "Blanc Browser",
+      "title": "More browser imports",
+      "line": "We’re testing imports from Opera and more versions of Chrome, Edge and Brave. For large sessions, you’ll be able to choose from the first 500 tabs."
     },
     {
       "id": "crash-reports",

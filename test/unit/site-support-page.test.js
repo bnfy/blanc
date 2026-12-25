@@ -97,7 +97,12 @@ test('the new answers stay inside what the releases back', () => {
   assert.match(player.a[0], /Apple silicon Mac or a Windows x64 PC/);
   assert.match(player.a[0], /isn’t available on Linux or Intel Macs/);
   assert.match(beta, /Chrome Web Store/);
-  assert.match(beta, /Sync hasn’t been checked/);
+  const limitations = newAnswers.find(q => q.id === 'beta-not-yet').a.join(' ');
+  assert.match(limitations, /Sync is still being tested/);
+  assert.match(limitations, /can reset your theme/);
+  const migration = newAnswers.find(q => q.id === 'beta-import');
+  assert.match(migration.a.join(' '), /bring-tabs.*Chrome, Edge, Brave, Chromium or Vivaldi/);
+  assert.equal(migration.links[0].href, '/arc-alternative');
   const iphone = newAnswers.filter((answer) => answer.id.startsWith('iphone-')).map((answer) => answer.a.join(' ')).join(' ');
   assert.doesNotMatch(iphone, /passkey|ad[- ]block/i);
 });

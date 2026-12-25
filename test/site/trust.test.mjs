@@ -22,7 +22,7 @@ async function open(t, width, options = {}) {
 
 test('the privacy guide retains incoming links and the compact Blanc 2 navigation', async t => {
   const page = await open(t, 1440);
-  assert.deepEqual((await page.locator('.dl-header nav a').allTextContents()).map(s => s.trim()), ['Features', 'Blancmail', 'Support']);
+  assert.deepEqual((await page.locator('.dl-header nav a').allTextContents()).map(s => s.trim()), ['Features', 'Support', 'Blancmail']);
   assert.equal(await page.locator('.horizon-fallback').isVisible(), true);
   assert.equal(await page.locator('.horizon-canvas').count(), 0);
   assert.equal(await page.locator('#measurement[open]').count(), 1);

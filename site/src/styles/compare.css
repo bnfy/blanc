@@ -37,6 +37,7 @@
 }
 .compare-hero p { margin-top: 22px; color: var(--dim); }
 .compare-hero p span { margin-inline: .25em; }
+.compare-hero p time { white-space: nowrap; }
 .compare-picker {
   padding-block: 10px;
   margin: -10px 0 clamp(24px, 3.6vw, 58px);

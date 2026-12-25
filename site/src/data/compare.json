@@ -1,9 +1,10 @@
 {
-  "checked": "2026-12-23",
+  "checked": "2026-12-25",
+  "sourcesChecked": "2026-12-23",
   "checkedAgainst": {
-    "mac": "chromium-beta-2.0.0-beta.31",
-    "windows": "chromium-beta-windows-161.0.8219.970",
-    "linux": "chromium-beta-linux-161.0.8219.976"
+    "mac": "chromium-beta-2.0.0-beta.32",
+    "windows": "chromium-beta-windows-161.0.8219.977",
+    "linux": "chromium-beta-linux-161.0.8219.982"
   },
   "chromium": 161,
   "notStated": "Not stated.",
@@ -239,7 +240,7 @@
       "label": "Vertical tabs",
       "cells": {
         "blanc": {
-          "text": "Show tabs in a vertical rail beside the page.",
+          "text": "Show tabs on the left, resize the sidebar and preview tabs on hover.",
           "sources": []
         },
         "crest": {
@@ -324,7 +325,7 @@
       "label": "Device sync",
       "cells": {
         "blanc": {
-          "text": "Still being tested with the live service. Use Blanc 1 for iPhone or iPad pairing for now.",
+          "text": "Sync Favorites and settings between computers. Sync is still being tested. Use Blanc 1 for iPhone or iPad pairing for now.",
           "sources": []
         },
         "crest": {

@@ -73,9 +73,11 @@ test('Roadmap links to the matching help topics and beta installer section', asy
 test('Roadmap preserves status, layout and Home logo sizing without scripting or motion', async t => {
   const page = await openRoadmap(t, { javaScriptEnabled: false });
   assert.equal(await page.locator('#now #chrome-web-store').count(), 1);
+  assert.equal(await page.locator('#now #sync').count(), 1);
+  assert.equal(await page.locator('#next #sync-recovery, #next #browser-import').count(), 2);
   assert.equal(await page.locator('#later header p').innerText(), 'Ideas from the community');
-  assert.equal(await page.locator('.roadmap-skater').evaluate(el => el.getAnimations({ subtree: true }).length), 0);
-  assert.ok(await page.locator('.roadmap-skater img').evaluate(img => img.naturalWidth > 0));
+  assert.equal(await page.locator('.roadmap-art').evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  assert.ok(await page.locator('.roadmap-art img').evaluate(img => img.naturalWidth > 0));
   const sizes = new Map();
   for (const width of [320, 390, 740, 741, 800, 801, 1051, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });

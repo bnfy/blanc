@@ -17,6 +17,7 @@ const CARDS = [
   'feature-island.png',
   'feature-ad-blocking.png',
   'feature-command-palette.png',
+  'feature-mouse-gestures.png',
   'feature-private-tabs.png',
   'feature-tab-groups.png',
   'feature-vertical-tabs.png',
@@ -62,6 +63,18 @@ test('each feature page ships its own distinct share card', () => {
     const clash = digests.get(digest);
     assert.equal(clash, undefined, `${card} is byte-identical to ${clash}`);
     digests.set(digest, card);
+  }
+});
+
+test('every Blanc 2 guide uses the share artwork for its own topic', () => {
+  const dir = path.join(ROOT, 'site/src/pages/features');
+  for (const page of fs.readdirSync(dir).filter(file => file.endsWith('.astro'))) {
+    const name = path.basename(page, '.astro');
+    const image = 'feature-' + (name === 'spaces' ? 'workspaces' : name) + '.png';
+    assert.ok(CARDS.includes(image), image);
+    const source = fs.readFileSync(path.join(dir, page), 'utf8');
+    assert.ok(source.includes('ogImage="/' + image + '?blanc-2"'), page);
+    assert.match(source, /ogImageAlt="[^"]+"/, page);
   }
 });
 

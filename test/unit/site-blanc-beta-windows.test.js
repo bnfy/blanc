@@ -86,5 +86,5 @@ test('the Mac beta tile no longer lists Windows (or Linux) as missing', () => {
   const start = page.indexOf('<article class="dl-beta-row" id="beta"');
   const mac = page.slice(start, page.indexOf('</article>', start));
   assert.doesNotMatch(mac, /Windows|Linux/);
-  assert.match(mac, /<li>Intel Macs\.<\/li>/);
+  assert.match(mac, /<li>Requires an Apple silicon Mac\.<\/li>/);
 });

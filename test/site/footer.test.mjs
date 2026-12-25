@@ -73,6 +73,7 @@ for (const path of ['/media', '/privacy', '/terms']) {
       const footer = page.locator('#site-footer');
       await footer.getByRole('button', { name: 'More from Blanc' }).click();
       assert.equal(await footer.locator('.end-about a[href="/media"]').isVisible(), true);
+      assert.equal(await footer.evaluate(el => el.getAnimations({ subtree: true }).length), 0, 'reduced motion also covers the expanded footer');
       assert.equal(await footer.locator('a[href="https://bnfy.me"]').textContent(), 'Bananify');
       for (const [label, links] of Object.entries(groups)) {
         const column = footer.locator(`nav[aria-label="${label}"]`);
