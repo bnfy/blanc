@@ -23,6 +23,7 @@ export function search(documents, query, limit = 12) {
   const normalized = normalize(query).slice(0, 160);
   if (!normalized) return [];
   const terms = [...new Set(normalized.split(' ').filter(Boolean))];
+  const wantsLegacy = /\b(?:legacy|blanc 1)\b/.test(normalized);
   return documents.map(doc => {
     let score = doc.titleText === normalized ? 120 : doc.titleText.includes(normalized) ? 55 : 0;
     for (const term of terms) {
@@ -33,8 +34,15 @@ export function search(documents, query, limit = 12) {
       else if (term.length >= 4 && doc.words.some(word => distance(term, word) <= 1)) score += 1;
       else return null;
     }
-    // Current feature documentation comes before historical release notes.
+    // In equally good titles, prefer an early match over a passing mention.
+    const position = doc.titleText.indexOf(normalized);
+    if (position >= 0) score += 3 / (1 + position);
     if (doc.category === 'Features') score += 4;
+    // Keep archived pages findable, but lead with the current product by default.
+    const archived = /^blanc 1\b/.test(doc.titleText) || /^\/blanc-1(?:#|$)/.test(doc.url) ||
+      doc.url.endsWith('#legacy') || doc.url.endsWith('#blanc-1');
+    if (archived) score += wantsLegacy ? 10 : -10;
+    if ((normalized === 'blanc 2' && doc.url === '/') || (normalized === 'blanc 1' && doc.url === '/blanc-1')) score += 10;
     return { ...doc, score };
   }).filter(Boolean).sort((a, b) => b.score - a.score || a.title.localeCompare(b.title)).slice(0, limit);
 }

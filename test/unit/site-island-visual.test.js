@@ -88,7 +88,7 @@ test('optional measurement uses the selected upper-right toast and stays reopena
 
   assert.match(footer, /data-consent-open/);
   assert.match(layout, /<Footer measurementControls=\{analytics\}[ >]/);
-  assert.match(layout, /\{analytics && <Consent \/>\}/);
+  assert.match(layout, /\{analytics && <Consent blanc2=\{blanc2\} \/>\}/);
   assert.match(layout, /\{analytics && <script src="\.\.\/scripts\/site\.js"><\/script>\}/);
   assert.match(siteScript, /querySelectorAll\('\[data-consent-open\]'\)/);
   assert.match(siteScript, /showChoice\(button\)/);

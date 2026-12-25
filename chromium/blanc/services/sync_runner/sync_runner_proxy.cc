@@ -2,9 +2,12 @@
 
 #include "blanc/services/sync_runner/sync_runner_proxy.h"
 
+#include <iterator>
 #include <list>
 #include <map>
 #include <memory>
+#include <string>
+#include <utility>
 
 #include "base/check.h"
 #include "base/command_line.h"
@@ -161,12 +164,19 @@ class Runner : public mojom::SyncHost {
         base::BindOnce(&Runner::Fetched, base::Unretained(this), it, std::move(callback)), kMaxResponse);
   }
   void WriteStore(const std::string& name, const std::vector<uint8_t>& data) override {
-    if (!ValidStoreName(name) || data.size() > kMaxBody) return;
-    writer_->PostTask(FROM_HERE, base::BindOnce([](base::FilePath path, std::vector<uint8_t> data) {
-      base::CreateDirectory(path.DirName());
-      if (!base::ImportantFileWriter::WriteFileAtomically(path, std::string(data.begin(), data.end())))
-        LOG(ERROR) << "sync: could not write " << path.BaseName();
-    }, g_platform->StoreDir().AppendASCII(name), data));
+    // A store the browser won't write is never on disk, and FlushStores says so.
+    if (!ValidStoreName(name) || data.size() > kMaxBody) {
+      writer_->PostTask(FROM_HERE, base::BindOnce(&Runner::RefuseOnWriter, base::Unretained(this)));
+      return;
+    }
+    writer_->PostTask(FROM_HERE, base::BindOnce(&Runner::WriteOnWriter, base::Unretained(this),
+        g_platform->StoreDir().AppendASCII(name), std::string(data.begin(), data.end())));
+  }
+  // The writer runs in order, so this answers after every write posted before it.
+  void FlushStores(FlushStoresCallback callback) override {
+    writer_->PostTaskAndReplyWithResult(FROM_HERE,
+        base::BindOnce(&Runner::FlushOnWriter, base::Unretained(this)),
+        mojo::WrapCallbackWithDefaultInvokeIfNotRun(std::move(callback), false));
   }
   void PersistDesktopStore(const std::string& name, const std::vector<uint8_t>& data,
                            PersistDesktopStoreCallback callback) override {
@@ -174,10 +184,8 @@ class Runner : public mojom::SyncHost {
       std::move(callback).Run(false); return;
     }
     writer_->PostTaskAndReplyWithResult(FROM_HERE,
-        base::BindOnce([](base::FilePath path, std::vector<uint8_t> data) {
-          return base::CreateDirectory(path.DirName()) && base::ImportantFileWriter::WriteFileAtomically(
-              path, std::string(data.begin(), data.end()));
-        }, g_platform->StoreDir().AppendASCII(name), data),
+        base::BindOnce(&Runner::PersistOnWriter, base::Unretained(this),
+            g_platform->StoreDir().AppendASCII(name), std::string(data.begin(), data.end())),
         mojo::WrapCallbackWithDefaultInvokeIfNotRun(std::move(callback), false));
   }
   void Protect(const std::vector<uint8_t>& data, ProtectCallback callback) override {
@@ -229,12 +237,42 @@ class Runner : public mojom::SyncHost {
                             std::vector<uint8_t>(text.begin(), text.end()));
   }
 
+  // The writer's sequence only, as unsaved_ and refused_ are. The runner is never destroyed.
+  static bool WriteFile(const base::FilePath& path, const std::string& data) {
+    return base::CreateDirectory(path.DirName()) && base::ImportantFileWriter::WriteFileAtomically(path, data);
+  }
+  void WriteOnWriter(base::FilePath path, std::string data) {
+    if (WriteFile(path, data)) { unsaved_.erase(path); return; }
+    LOG(ERROR) << "sync: could not write " << path.BaseName();
+    unsaved_[path] = std::move(data);
+  }
+  void RefuseOnWriter() { refused_ = true; }
+  // A newer copy on disk retires an older one still waiting to be tried again.
+  bool PersistOnWriter(base::FilePath path, std::string data) {
+    if (!WriteFile(path, data)) return false;
+    unsaved_.erase(path);
+    return true;
+  }
+  // The runner believes a store is saved once it has handed it over, and won't hand it over
+  // again until it changes: a write that failed is this side's to finish.
+  bool FlushOnWriter() {
+    for (auto it = unsaved_.begin(); it != unsaved_.end();)
+      it = WriteFile(it->first, it->second) ? unsaved_.erase(it) : std::next(it);
+    return unsaved_.empty() && !refused_;
+  }
+  std::pair<std::string, Stores> LoadOnWriter(base::FilePath dir) {
+    // The next runner starts from the disk: what the last one could not save is gone with it.
+    unsaved_.clear();
+    refused_ = false;
+    return std::make_pair(ReadBundle(), ReadStores(dir));
+  }
+
   void Start() {
     CHECK(g_platform);
     starting_ = true;
     // On the writer's sequence: a restart reads what the last runner wrote, not what it had.
     writer_->PostTaskAndReplyWithResult(FROM_HERE,
-        base::BindOnce([](base::FilePath dir) { return std::make_pair(ReadBundle(), ReadStores(dir)); }, g_platform->StoreDir()),
+        base::BindOnce(&Runner::LoadOnWriter, base::Unretained(this), g_platform->StoreDir()),
         base::BindOnce(&Runner::Loaded, base::Unretained(this)));
   }
   void Loaded(std::pair<std::string, Stores> loaded) {
@@ -284,6 +322,8 @@ class Runner : public mojom::SyncHost {
   std::vector<base::TimeTicks> crashes_;
   std::list<Waiting> waiting_;
   Loaders loaders_;
+  std::map<base::FilePath, std::string> unsaved_;
+  bool refused_ = false;
   scoped_refptr<base::SequencedTaskRunner> writer_ = base::ThreadPool::CreateSequencedTaskRunner(
       {base::MayBlock(), base::TaskShutdownBehavior::BLOCK_SHUTDOWN});
 };

@@ -9,6 +9,23 @@ const closed = (name, off, always) => (...args) => {
   if (!sync.status().enabled || !(always || sync.sharedStatus().enabled)) return off;
   return __require('src/main/synced-closed.js')[name](sync.sharedContext(), ...args);
 };
+// Forget on a tab this phone closed. Shipping's hide() hides other devices' rows only, so the
+// phone's own row stayed in its synced entry, and on every other device, until it expired a day
+// later. A device rewrites only its own entry and the newer copy wins the merge, so this hands
+// the store the phone's entry without the row. A page closed in a shared Space has one id on
+// every device: another device's copy is hidden here too, or it would take the row's place.
+// Like Clear all it needs only Sync on.
+const forgetClosed = id => {
+  const sync = __require('src/main/sync.js');
+  if (!sync.status().enabled) return false;
+  const store = __require('src/main/synced-closed.js'), ctx = sync.sharedContext();
+  const own = store.rebind(ctx.accountId).data.devices[ctx.deviceId];
+  if (!own || own.retracted || !(own.items ?? []).some(item => item.id === id)) return false;
+  const entry = {...own, updatedAt: Math.max(Date.now(), own.updatedAt + 1), items: own.items.filter(item => item.id !== id)};
+  store.mergeFromSync({devices: {[ctx.deviceId]: entry}}, ctx);
+  store.hide(ctx, id);
+  return true;
+};
 const spaces = name => (...args) => __require('shim:spaces')[name](...args);
 const DESKTOP = Object.fromEntries(['push', 'hold', 'rowDone', 'preview', 'apply', 'metadata', 'reorder', 'armPairing', 'acknowledge', 'status', 'snapshotForTest', 'coldRestore'].map(name => [`desktop.spaces.${name}`, (...args) => __require('shim:desktop-spaces')[name](...args)]));
 Object.assign(DESKTOP, {'desktop.closed.inbox': closed('inbox', []),
@@ -45,6 +62,7 @@ const PHONE = {
   'closed.add': closed('addOwnItem', false),
   'closed.inbox': closed('inbox', []),
   'closed.hide': closed('hide', null),
+  'closed.remove': forgetClosed,
   'closed.clear': closed('clear', null, true),
 };
 // Every call answers exactly once. The browser holds its whole Sync lane until it does, so a
@@ -53,9 +71,14 @@ const BOTH = {'favorites.mirror': mirror('mirror'), 'favorites.mirrored': mirror
 const failure = error => String(error && error.message || error);
 globalThis.__call = (method, argsJson, done) => {
   // Saves every store's pending change now, so what the phone writes down as agreed is on disk.
+  // A store goes to the browser as a message and is written there later, on another thread, so
+  // this asks the browser once more: it answers when every store it was handed is written, and
+  // no when one could not be. A host that can't say has not said yes.
   if (method === 'runner.flush') {
     try { __require('shim:electron').__flush(); } catch (error) { done(false, failure(error)); return; }
-    done(true, 'null');
+    let saved = false;
+    try { saved = __host.flushStores() === true; } catch (error) { saved = false; }
+    if (saved) done(true, 'null'); else done(false, 'not saved');
     return;
   }
   // The phone's tabs, once its tab model has them. Until then the session store stays a no-op, so

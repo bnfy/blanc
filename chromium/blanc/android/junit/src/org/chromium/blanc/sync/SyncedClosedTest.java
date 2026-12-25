@@ -94,6 +94,22 @@ public class SyncedClosedTest {
         assertTrue(SyncedClosed.band().isEmpty());
     }
 
+    // Forget on a tab this phone closed took it off the phone only: its row stayed in the account,
+    // and on every other device, for a day.
+    @Test
+    public void forgettingATabClosedHereTakesItOutOfTheAccount() {
+        String kept = SyncedClosed.record(tab("https://a.example/", false));
+        String gone = SyncedClosed.record(tab("https://b.example/", false));
+        mCalls.clear();
+        RecentlyClosed.Row row = null;
+        for (RecentlyClosed.Row item : SyncedClosed.band()) if (item.id.equals(gone)) row = item;
+        assertNotNull(row);
+        SyncedClosed.forget(row);
+        assertEquals(1, SyncedClosed.band().size());
+        assertEquals(kept, SyncedClosed.band().get(0).id);
+        assertEquals("[closed.remove [\"" + gone + "\"]]", mCalls.toString());
+    }
+
     @Test
     public void forgetAndClearEmptyTheBand() {
         SyncedClosed.record(tab("https://a.example/", false));

@@ -104,6 +104,10 @@ img {
   margin-left: -0.4vw;
   margin-right: auto;
 }
+.bar .button {
+  flex: none;
+  white-space: nowrap;
+}
 .links {
   display: flex;
   align-items: center;
@@ -1202,7 +1206,12 @@ h1 {
     padding-bottom: 22vw;
   }
 }
-@media (max-width: 640px) {
+@media (min-width: 701px) and (max-width: 900px) {
+  .bar {
+    gap: clamp(16px, 10vw - 64px, 26px);
+  }
+}
+@media (max-width: 700px) {
   .bar {
     height: auto;
     padding-top: 16px;

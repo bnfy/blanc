@@ -11,9 +11,8 @@ import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright';
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
-const links = ['Browser', 'Privacy & Security', 'Support', 'Mail'];
-const linksAt = (path, width = 1440) => width <= 920 ? [] :
-  path === '/blanc-1' ? ['Browser', 'Blancmail', 'Privacy & Security', 'Support'] : links;
+const links = ['Browser', 'Blancmail', 'Privacy & Security', 'Support'];
+const linksAt = (width = 1440) => width <= 920 ? [] : links;
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
@@ -75,37 +74,29 @@ test('the header pronunciation plays under the deployed media policies', async (
   }
 });
 
-test('the header stays at the top, marks the current section and points Download at the right place', async () => {
-  const { page, context } = await openPage(null);
+test('the Blanc 1 header stays at the top and leaves download actions on the page', async () => {
+  const { page, context } = await openPage();
   try {
-    for (const [path, current, cta] of [
-      ['/blanc-1', [], null], ['/android-beta', [], '/download'],
-    ]) {
-      await page.goto(`${baseURL}${path}`);
-      const bar = await header(page);
-      assert.equal(bar.position, 'sticky', path);
-      assert.equal(bar.top, '0px', path);
-      assert.deepEqual(bar.shown, linksAt(path), `${path}: all four links on desktop`);
-      assert.deepEqual(bar.current, current, `${path}: current section`);
-      assert.equal(bar.cta, cta, `${path}: Download target`);
-      assert.equal(bar.home, '/', path);
-    }
+    const bar = await header(page);
+    assert.equal(bar.position, 'sticky');
+    assert.equal(bar.top, '0px');
+    assert.deepEqual(bar.shown, links);
+    assert.deepEqual(bar.current, []);
+    assert.equal(bar.cta, null);
+    assert.equal(bar.home, '/');
   } finally { await context.close(); }
 });
 
 test('narrow windows fold the links behind Menu, and nothing overflows at any width', async () => {
   for (const width of [320, 390, 760, 768, 800, 920, 921, 1024, 1440]) {
-    const { page, context } = await openPage(null, width);
+    const { page, context } = await openPage('/blanc-1', width);
     try {
-      for (const path of ['/blanc-1', '/android-beta']) {
-        await page.goto(`${baseURL}${path}`);
-        const bar = await header(page);
-        assert.deepEqual(bar.shown, linksAt(path, width), `${width}px ${path}: visible links`);
-        assert.equal(await page.locator('.site-menu-toggle').isVisible(), width <= 920, `${width}px ${path}: Menu button`);
-        assert.equal(await page.locator('.site-nav-cta').isVisible(), path !== '/blanc-1', `${width}px ${path}: homepage has its own product actions`);
-        assert.equal(bar.inBounds, true, `${width}px ${path}: every control inside the viewport`);
-        assert.equal(bar.overflow, false, `${width}px ${path}: no horizontal overflow`);
-      }
+      const bar = await header(page);
+      assert.deepEqual(bar.shown, linksAt(width));
+      assert.equal(await page.locator('.site-menu-toggle').isVisible(), width <= 920);
+      assert.equal(await page.locator('.site-nav-cta').isVisible(), false);
+      assert.equal(bar.inBounds, true, width + 'px: controls inside viewport');
+      assert.equal(bar.overflow, false, width + 'px: no horizontal overflow');
     } finally { await context.close(); }
   }
 });
@@ -150,7 +141,7 @@ test('Download keeps one compact header with Blancmail, search and an unobstruct
 });
 
 test('Menu opens every link, reports its state, and closes with Escape', async () => {
-  const { page, context } = await openPage('/android-beta', 390);
+  const { page, context } = await openPage('/blanc-1', 390);
   try {
     const toggle = page.locator('.site-menu-toggle');
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
@@ -168,7 +159,7 @@ test('Menu opens every link, reports its state, and closes with Escape', async (
 });
 
 test('without scripting, narrow windows keep every link in the bar', async () => {
-  const { page, context } = await openPage('/android-beta', 390, { javaScriptEnabled: false });
+  const { page, context } = await openPage('/blanc-1', 390, { javaScriptEnabled: false });
   try {
     const bar = await header(page);
     assert.deepEqual(bar.shown, links);

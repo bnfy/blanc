@@ -147,6 +147,44 @@ test('subscribe rejects non-site origins and quarantines honeypot addresses', as
   assert.equal(await env.SUBSCRIBERS.get('sub:victim@example.com'), null);
 });
 
+async function checkResultPage(response, headline, path, status) {
+  assert.equal(response.status, status);
+  assert.match(response.headers.get('Content-Type'), /^text\/html/);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+  assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  const html = await response.text();
+  assert.ok(html.includes(headline));
+  assert.ok(html.includes('https://blanc.day/blanc-2/Blanc-2.svg'));
+  const action = html.match(/<a class="action[^"]*" href="([^"]+)"/)[1];
+  assert.equal(action, 'https://blanc.day' + path);
+  assert.doesNotMatch(html, /person@example\.com|<script|<form|[?&]token=/i);
+  const csp = response.headers.get('Content-Security-Policy');
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const hash = require('node:crypto').createHash('sha256').update(css).digest('base64');
+  assert.ok(csp.includes(`style-src 'sha256-${hash}'`));
+  assert.match(csp, /default-src 'none'/);
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+  assert.match(css, /prefers-reduced-motion:no-preference/);
+  return html;
+}
+
+async function checkNewsletterPage(response, headline, path, token) {
+  const html = await checkResultPage(response, headline, path, 200);
+  assert.ok(!html.includes(token));
+}
+
+test('unusable newsletter links offer recovery without revealing a token or changing subscriptions', async () => {
+  const env = environment();
+  for (const token of ['not-a-token', 'b'.repeat(43)]) {
+    const get = path => worker.fetch(new Request(`https://newsletter.test/${path}?token=${token}`), env);
+    await checkNewsletterPage(await get('confirm'), 'invalid or expired', '/#newsletter', token);
+    await checkNewsletterPage(await get('unsubscribe'), 'This link is inactive', '/support#contact', token);
+  }
+  assert.equal(env.SUBSCRIBERS.deletes, 0);
+  assert.equal(env.SUBSCRIBERS.values.size, 0);
+});
+
 test('an address enters the list only after confirmation and can self-unsubscribe', async (t) => {
   const env = environment();
   const originalFetch = globalThis.fetch;
@@ -169,15 +207,17 @@ test('an address enters the list only after confirmation and can self-unsubscrib
   assert.match(mail.html, /background-color:#F5EFE1/, 'HTML sits on Champagne');
 
   const confirmed = await worker.fetch(new Request(confirmationUrl), env);
-  assert.equal(confirmed.status, 200);
+  await checkNewsletterPage(confirmed, 'You’re in', '/changelog', new URL(confirmationUrl).searchParams.get('token'));
   const record = await env.SUBSCRIBERS.get('sub:person@example.com', { type: 'json' });
   assert.match(record.unsubscribeToken, /^[A-Za-z0-9_-]{43}$/);
 
   const removed = await worker.fetch(new Request(
     `https://newsletter.test/unsubscribe?token=${record.unsubscribeToken}`
   ), env);
-  assert.equal(removed.status, 200);
+  await checkNewsletterPage(removed, 'You’re off the list', '/', record.unsubscribeToken);
   assert.equal(await env.SUBSCRIBERS.get('sub:person@example.com'), null);
+  const repeat = await worker.fetch(new Request(`https://newsletter.test/unsubscribe?token=${record.unsubscribeToken}`), env);
+  await checkNewsletterPage(repeat, 'This link is inactive', '/support#contact', record.unsubscribeToken);
 });
 
 test('misconfigured confirmation delivery fails closed without enrollment', async () => {
@@ -273,9 +313,44 @@ test('native ambassador fallback remains POST-only and returns an HTML result', 
     introduction: 'I write about useful technology for working developers.',
     blancCheck: '',
   }), env);
-  assert.equal(response.status, 202);
-  assert.match(response.headers.get('Content-Type'), /^text\/html/);
-  assert.match(await response.text(), /Application received/);
+  const html = await checkResultPage(response, 'Application received', '/features', 202);
+  assert.match(html, /We’ll review your work/);
+  assert.doesNotMatch(html, /Grace Hopper|grace@example|example\.com\/grace|working developers/);
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://blanc.day');
+  assert.equal((await worker.fetch(new Request('https://newsletter.test/ambassador-apply', {
+    headers: { Origin: 'https://blanc.day' },
+  }), env)).status, 404);
+});
+
+test('native ambassador errors explain recovery and preserve the inline form API', async (t) => {
+  captureErrors(t);
+  const send = t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 503 }));
+  const creator = {
+    name: 'Example Creator', email: 'person@example.com',
+    profileUrl: 'https://example.com/private', introduction: 'I create videos on browser design.',
+  };
+  for (const [code, message, error, fields, overrides] of [
+    [400, 'Check your details', 'invalid application', { profileUrl: 'http://example.com/private' }],
+    [400, 'Check autofill', 'spam check', { blancCheck: 'filled' }],
+    [429, 'Give it a minute', 'rate-limited', {}, { AMBASSADOR_RATE_LIMITER: new FakeRateLimiter(0) }],
+    [503, 'temporarily unavailable', 'service unavailable', {}, { AMBASSADOR_TO: '' }],
+    [503, 'We couldn’t send it', 'service unavailable', {}],
+  ]) {
+    const env = { ...environment(), ...overrides };
+    const body = { ...creator, ...fields };
+    const response = await worker.fetch(nativeAmbassadorRequest(body), env);
+    const html = await checkResultPage(response, message, '/ambassadors#apply', code);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://blanc.day');
+    assert.doesNotMatch(html, /Application received|Example Creator|example\.com|I create videos/);
+    const inline = await worker.fetch(ambassadorRequest(body), env);
+    assert.equal(inline.status, code);
+    assert.deepEqual(await inline.json(), { error });
+    assert.equal(inline.headers.get('Cache-Control'), 'no-store');
+  }
+  assert.equal(send.mock.callCount(), 2, 'only the two valid attempts reached delivery');
+  const unreadable = nativeAmbassadorRequest(creator);
+  await unreadable.text();
+  await checkResultPage(await worker.fetch(unreadable, environment()), 'couldn’t read', '/ambassadors#apply', 400);
 });
 
 test('ambassador form fallback is a CSP-authorized POST with aligned HTTPS validation', () => {
@@ -738,7 +813,10 @@ test('a Worker exception on a form route is a readable 503, and the log names th
   }), environment());
   assert.equal(page.status, 503);
   assert.equal(page.headers.get('Access-Control-Allow-Origin'), 'https://blanc.day');
-  assert.match(await page.text(), /temporarily unavailable/);
+  const html = await page.text();
+  assert.match(html, /temporarily unavailable/);
+  const nonce = html.match(/<style nonce="([^"]+)">/)[1];
+  assert.ok(page.headers.get('Content-Security-Policy').includes(`style-src 'nonce-${nonce}'`));
   assert.equal(JSON.parse(logged.at(-1)).route, '/ambassador-apply');
 });
 

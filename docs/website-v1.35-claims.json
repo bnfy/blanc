@@ -29,7 +29,7 @@
         "cloudflare/newsletter-worker/src/index.js",
         "site/src/components/NewsletterForm.astro"
       ],
-      "qualification": "Website only, not a browser feature. The signup card (site/src/components/NewsletterPrompt.astro, added after v1.35.0) posts the same {email, website} body to the same /subscribe route as the v1.35.0 footer form, so the double opt-in, retention and honeypot contract the Privacy Policy describes is unchanged. The card itself sends nothing; it keeps one localStorage entry (blanc-newsletter-prompt-v1) with a Not now time or a request time."
+      "qualification": "Website only, not a browser feature. The footer form keeps the same /subscribe contract. The last page with the optional card, /android-beta, retired December 25, 2026. Earlier visits could leave a dismissal or request time in blanc-newsletter-prompt-v1."
     },
     "privacyRevision": {
       "evidence": [
@@ -130,7 +130,7 @@
     {
       "id": "v135-008",
       "source": "site/src/pages/privacy.astro",
-      "exactWording": "Submitting the footer form, or the small signup card that some pages show after you have read for a while, does not immediately subscribe an address. The newsletter Worker temporarily stores the address, request time, and opaque confirmation/unsubscribe material for up to 24 hours and asks Resend to deliver a confirmation email. Resend therefore processes the address for that delivery under its privacy policy. The Worker uses short-lived per-IP rate-limit keys, expiring after about two minutes, but does not attach an IP address to the subscriber record.",
+      "exactWording": "Submitting the footer form does not immediately subscribe an address. The newsletter Worker temporarily stores the address, request time, and opaque confirmation/unsubscribe material for up to 24 hours and asks Resend to deliver a confirmation email. Resend therefore processes the address for that delivery under its privacy policy. The Worker uses short-lived per-IP rate-limit keys, expiring after about two minutes, but does not attach an IP address to the subscriber record.",
       "subject": "Blanc or website",
       "evidenceGroups": [
         "newsletterPrompt"
@@ -141,7 +141,7 @@
     {
       "id": "v135-009",
       "source": "site/src/pages/privacy.astro",
-      "exactWording": "The signup card sends nothing on its own. To avoid asking again, it keeps one entry in your browser’s local storage recording when you chose Not now (it stays away for 60 days) or asked to subscribe (it stays away for good). That entry never leaves your browser; clearing site data removes it.",
+      "exactWording": "If you used the former signup card, your browser may still store when you dismissed it or asked to subscribe. That entry stays on your device until you clear site data.",
       "subject": "Blanc or website",
       "evidenceGroups": [
         "newsletterPrompt"
@@ -151,23 +151,13 @@
     {
       "id": "v135-010",
       "source": "site/src/pages/privacy.astro",
-      "exactWording": "Last updated December 24, 2026",
+      "exactWording": "Last updated December 25, 2026",
       "subject": "Blanc or website",
       "evidenceGroups": [
         "privacyRevision"
       ],
       "verdict": "qualified",
       "replaces": "v134-1p-003"
-    },
-    {
-      "id": "v135-011",
-      "source": "site/src/components/NewsletterPrompt.astro",
-      "exactWording": "An occasional email when a new version of Blanc ships, with what changed. Confirm by email, and unsubscribe in one click.",
-      "subject": "Blanc or website",
-      "evidenceGroups": [
-        "newsletterPrompt"
-      ],
-      "verdict": "qualified"
     },
     {
       "id": "v135-p01",

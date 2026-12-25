@@ -37,6 +37,7 @@ class TabImportRunner : public blanc::mojom::SyncHost {
   void Fetch(const std::string&, const std::string&, const std::string&,
              const std::optional<std::vector<uint8_t>>&, FetchCallback reply) override;
   void WriteStore(const std::string&, const std::vector<uint8_t>&) override {}
+  void FlushStores(FlushStoresCallback reply) override;
   void PersistDesktopStore(const std::string&, const std::vector<uint8_t>&, PersistDesktopStoreCallback reply) override;
   void Protect(const std::vector<uint8_t>&, ProtectCallback reply) override;
   void Unprotect(const std::vector<uint8_t>&, UnprotectCallback reply) override;
@@ -68,6 +69,7 @@ TabImportRunner::~TabImportRunner() {Fail("import-closed");}
 
 void TabImportRunner::Fetch(const std::string&, const std::string&, const std::string&,
     const std::optional<std::vector<uint8_t>>&, FetchCallback reply) {std::move(reply).Run("forbidden", 0, "{}", {});}
+void TabImportRunner::FlushStores(FlushStoresCallback reply) {std::move(reply).Run(false);}
 void TabImportRunner::PersistDesktopStore(const std::string&, const std::vector<uint8_t>&, PersistDesktopStoreCallback reply) {std::move(reply).Run(false);}
 void TabImportRunner::Protect(const std::vector<uint8_t>&, ProtectCallback reply) {std::move(reply).Run(std::nullopt);}
 void TabImportRunner::Unprotect(const std::vector<uint8_t>&, UnprotectCallback reply) {std::move(reply).Run(std::nullopt);}

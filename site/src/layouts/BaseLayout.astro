@@ -6,7 +6,6 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MailFooter from '../components/MailFooter.astro';
 import Consent from '../components/Consent.astro';
-import NewsletterPrompt from '../components/NewsletterPrompt.astro';
 import { mailImage } from '../lib/mail-image.mjs';
 import { browserCard } from '../lib/social-card.mjs';
 import { SITE_ORIGIN } from '../lib/site-origin.mjs';
@@ -31,15 +30,9 @@ const {
   ogImage = path?.startsWith('/mail') ? mailImage('mail-og.png') : browserCard.image,
   ogImageAlt = path?.startsWith('/mail') ? 'Blancmail in beta on Mac and iPhone. The iPhone inbox appears beside the tagline “Look forward to the mail.”' : browserCard.alt,
 } = Astro.props;
-// The discreet newsletter invitation runs where measurement may run (never on
-// legal or utility pages), and not on pages that already ask for an address
-// or a purchase, such as the Mail waitlist, ambassador applications and Patron.
-// The homepage already asks for an email in its Blancmail announcement, so it
-// never adds a second request.
-const promptExcluded = path === '/' || ['/mail', '/ambassadors', '/patron'].some(prefix => path === prefix || path?.startsWith(`${prefix}/`));
-const { newsletterPrompt = analytics && header !== 'legal' && !promptExcluded } = Astro.props;
 // The Mail pages (/mail and under it) have their own footer (owner, December 9, 2026).
 const isMail = path === '/mail' || path?.startsWith('/mail/');
+const blanc2 = !isMail && path !== '/blanc-1';
 const appName = path === '/' ? 'Blanc' : isMail ? 'Blancmail' : 'Blanc Browser';
 const canonical = SITE + path;
 const richImage = social === 'rich' || ogImage === browserCard.image;
@@ -87,10 +80,12 @@ const ogImageUrl = SITE + ogImage;
 <!-- Icon links carry a version query: browsers cache favicons far past a page
      reload, so a mark change needs a new URL to be seen. The file paths stay
      stable; bump the query when the mark changes again. -->
-<link rel="icon" href="/favicon.ico?v=sunrise-gold" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunrise-gold">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=sunrise-gold">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=sunrise-gold">
+{blanc2 ? <link rel="icon" type="image/svg+xml" href="/blanc-2/Paint-2.svg" /> : <>
+  <link rel="icon" href="/favicon.ico?v=sunrise-gold" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunrise-gold">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=sunrise-gold">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=sunrise-gold">
+</>}
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=sunrise-gold">
 <slot name="head" />
 </head>
@@ -109,8 +104,7 @@ const ogImageUrl = SITE + ogImage;
   </Footer>
 )}
 </slot>
-{newsletterPrompt && <NewsletterPrompt />}
-{analytics && <Consent />}
+{analytics && <Consent blanc2={blanc2} />}
 {analytics && <script src="../scripts/site.js"></script>}
 </body>
 </html>

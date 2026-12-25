@@ -1,4 +1,5 @@
 ---
+import SearchTrigger from './SearchTrigger.astro';
 import SiteSearch from './SiteSearch.astro';
 import '../styles/blanc-2/header.css';
 
@@ -14,9 +15,7 @@ const { page } = Astro.props;
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3.5"/><path d="m3 6 8 6a1.7 1.7 0 0 0 2 0l8-6"/></svg>Blancmail
     </a>
     {page === 'support' ? <a href="/download">Download</a> : <a href="/support">Support</a>}
-    <button class="site-search-trigger" type="button" data-site-search aria-label="Search Blanc" aria-keyshortcuts="Meta+K Control+K" aria-haspopup="dialog" aria-controls="site-search" aria-expanded="false" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-    </button>
+    <SearchTrigger />
   </nav>}
 </header>
-{page !== 'whats-new' && <SiteSearch />}
+{page !== 'whats-new' && <SiteSearch blanc2 />}
