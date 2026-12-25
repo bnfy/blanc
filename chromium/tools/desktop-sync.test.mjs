@@ -285,3 +285,35 @@ test('the upload journal holds a pass of addresses, and one written before batch
   const plan = cc.slice(cc.indexOf('void DesktopSyncService::PlanFavorites('), cc.indexOf('void DesktopSyncService::ApplyFavorites('));
   assert.match(plan, /publish_entries\.size\(\) == 1/);
 });
+
+// The order inside a folder and the empty folders. Every rule is the runner's
+// (favorites-mirror.test.mjs); the service decides when to ask and what Sync carries, and
+// tests/native-sync-favorites-folders.mjs checks it in a build.
+test('folders are compared once every Favorite is settled, and never before the first upload is answered', () => {
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const part = (from, to) => { const at = cc.indexOf(from), end = cc.indexOf(to, at); assert.ok(at >= 0 && end > at, `${from} … ${to}`); return cc.slice(at, end); };
+  const plan = part('void DesktopSyncService::PlanFavorites(', 'void DesktopSyncService::ApplyFavorites(');
+  assert.match(plan, /\? base::BindOnce\(&DesktopSyncService::ReplayOutgoing[^:]*\n\s*: base::BindOnce\(&DesktopSyncService::Folders,/);
+  assert.doesNotMatch(plan, /&DesktopSyncService::Settings/, 'a settled pass goes by way of the folders');
+  // A name must not leave this computer before the person agreed to upload.
+  const step = part('void DesktopSyncService::Folders(', 'void DesktopSyncService::ApplyFolders(');
+  const asked = step.indexOf('"favorites.mirror"'), waits = step.search(/if \(\*state_\.FindString\("consent"\) == "pending"[^\n]*Settings\(\); return; \}/);
+  assert.ok(waits >= 0 && asked > waits);
+  // What was left out of Sync, declined or blocked, is listed by id alone.
+  assert.match(plan, /left_out_ = blocked;\n\s*for \(auto \[url, value\] : \*excluded\) left_out_\.insert\(url\);/);
+  assert.match(part('bool DesktopSyncService::Carries(', 'void DesktopSyncService::Folders('), /SchemeIsHTTPOrHTTPS\(\) && !left_out_\.contains\(/);
+});
+
+test('an answer about folders is reported only when all of it was carried out, and never holds up settings', () => {
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const apply = cc.slice(cc.indexOf('void DesktopSyncService::ApplyFolders('), cc.indexOf('void DesktopSyncService::Settings('));
+  assert.match(apply, /const bool done = favorites::ApplyMirror\(/);
+  const refused = apply.indexOf('if (!done) { Settings(); return; }');
+  assert.ok(refused > apply.indexOf('ApplyMirror(') && apply.indexOf('"favorites.mirrored"') > refused);
+  // A call that timed out still holds the lane, and another account's answer is not this one's.
+  assert.match(apply, /if \(timed_out_ \|\| epoch != account_epoch_\) \{ Finish\(\); return; \}/);
+  assert.match(apply, /if \(!token \|\|[^\n]*\{ Settings\(\); return; \}/);
+  // Its own folder changes are not watched: each would list every Favorite again.
+  assert.ok(apply.indexOf('bookmark_observation_.Reset();') < apply.indexOf('ApplyMirror('));
+  assert.ok(apply.indexOf('bookmark_observation_.Observe(bookmarks_);') > apply.indexOf('ApplyMirror('));
+});

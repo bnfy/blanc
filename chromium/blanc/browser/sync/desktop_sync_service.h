@@ -29,7 +29,7 @@
 #include "components/prefs/pref_change_registrar.h"
 
 class Profile;
-namespace bookmarks { class BookmarkModel; }
+namespace bookmarks { class BookmarkModel; class BookmarkNode; }
 namespace os_crypt_async { class Encryptor; }
 namespace blanc {
 class DesktopSyncPlatform;
@@ -86,6 +86,10 @@ class DesktopSyncService final : public ProfileObserver,
   struct FavoriteWrite { std::string url; base::Value before, after; };
   void ApplyFavorites(std::vector<FavoriteWrite> writes);
   void ReplayOutgoing();
+  // The order inside each folder, and the empty ones (favorites_mirror.h).
+  void Folders();
+  void ApplyFolders(uint64_t epoch, base::DictValue described, bool ok, const std::string& json);
+  bool Carries(const bookmarks::BookmarkNode* favorite) const;
   void Settings();
   void PlanSettings(bool ok, const std::string& json);
   void Finish(bool retry = false);
@@ -133,6 +137,11 @@ class DesktopSyncService final : public ProfileObserver,
   std::optional<bool> confirmation_;
   std::set<std::string> pending_uploads_;
   size_t unsynced_favorites_ = 0;
+  // The addresses the last pass left out of Sync: blocked or declined.
+  std::set<std::string> left_out_;
+  // Names this browser process to the runner, which tells an order a person
+  // chose from one Chromium never saved (shims/favorites-mirror.js).
+  const std::string run_;
   // Only pre-existing journals can be retired by a freshly loaded model.
   std::set<std::string> recovered_incoming_;
   std::set<std::string> applied_settings_;

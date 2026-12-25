@@ -14,6 +14,7 @@
 #include "base/functional/bind.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
+#include "base/logging.h"
 #include "base/no_destructor.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/strings/string_util.h"
@@ -24,6 +25,7 @@
 #include "blanc/browser/sync/desktop_sync_platform.h"
 #include "blanc/browser/sync/desktop_sync_settings.h"
 #include "blanc/browser/sync/favorite_helpers.h"
+#include "blanc/browser/sync/favorites_mirror.h"
 #include "blanc/browser/sync/sync_merge.h"
 #include "blanc/browser/sync/runner_wait.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
@@ -300,7 +302,8 @@ DesktopSyncService* DesktopSyncService::ForProfile(Profile* profile) {
 DesktopSyncService::DesktopSyncService(Profile* profile)
     : profile_(profile),
       state_path_(profile->GetPath().AppendASCII("BlancSyncDesktop").AppendASCII("state.json")),
-      io_(base::ThreadPool::CreateSequencedTaskRunner({base::MayBlock(), base::TaskShutdownBehavior::BLOCK_SHUTDOWN})) {
+      io_(base::ThreadPool::CreateSequencedTaskRunner({base::MayBlock(), base::TaskShutdownBehavior::BLOCK_SHUTDOWN})),
+      run_(base::Uuid::GenerateRandomV4().AsLowercaseString()) {
   profile_observation_.Observe(profile);
   profile_keep_alive_ = std::make_unique<ScopedProfileKeepAlive>(
       profile, ProfileKeepAliveOrigin::kBackgroundMode);
@@ -701,6 +704,9 @@ void DesktopSyncService::PlanFavorites(bool ok, const std::string& json) {
   // included in the refreshed count before an answer is consumed.
   if (*next.FindString("consent") == "pending" && pending_uploads_.empty()) next.Set("consent", "accepted");
 
+  left_out_ = blocked;
+  for (auto [url, value] : *excluded) left_out_.insert(url);
+
   // Every address goes in this pass, up to kFavoritesPerPass each way, where
   // the first one that needed anything used to end it. What the account
   // changed is written first; what this computer publishes waits for the next
@@ -782,7 +788,7 @@ void DesktopSyncService::PlanFavorites(bool ok, const std::string& json) {
   }
   auto then = next.FindDict("outgoing")
       ? base::BindOnce(&DesktopSyncService::ReplayOutgoing, weak_factory_.GetWeakPtr())
-      : base::BindOnce(&DesktopSyncService::Settings, weak_factory_.GetWeakPtr());
+      : base::BindOnce(&DesktopSyncService::Folders, weak_factory_.GetWeakPtr());
   if (next != state_ && *next.FindDict("seen") == *state_.FindDict("seen") &&
       *next.FindDict("incoming") == *state_.FindDict("incoming")) {
     Commit(std::move(next), std::move(then));
@@ -856,6 +862,43 @@ void DesktopSyncService::ReplayOutgoing() {
             }, self));
           }, self));
         }, self));
+      }, weak_factory_.GetWeakPtr()));
+}
+
+bool DesktopSyncService::Carries(const bookmarks::BookmarkNode* favorite) const {
+  return favorite->url().SchemeIsHTTPOrHTTPS() && !left_out_.contains(favorite->url().spec());
+}
+// Reached with every Favorite settled, so the runner and Chromium hold the same
+// ones and only their folders are left to compare. Not before the person has
+// answered the first upload: a folder's name is theirs to send as well.
+void DesktopSyncService::Folders() {
+  if (*state_.FindString("consent") == "pending" || !bookmarks_ || !bookmarks_->loaded()) { Settings(); return; }
+  auto described = favorites::DescribeFolders(bookmarks_, bookmarks_->other_node(), run_,
+      [this](const bookmarks::BookmarkNode* favorite) { return Carries(favorite); });
+  auto args = Args(base::Value(described.Clone()));
+  Run("favorites.mirror", std::move(args),
+      base::BindOnce(&DesktopSyncService::ApplyFolders, weak_factory_.GetWeakPtr(), account_epoch_, std::move(described)));
+}
+void DesktopSyncService::ApplyFolders(uint64_t epoch, base::DictValue described, bool ok, const std::string& json) {
+  if (timed_out_ || epoch != account_epoch_) { Finish(); return; }
+  // Folders the runner can't compare leave folders alone, not settings too.
+  LOG_IF(WARNING, !ok) << "Sync could not compare the Favorites folders";
+  const auto answer = ok ? base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC) : std::nullopt;
+  const auto token = answer ? answer->FindInt("token") : std::nullopt;
+  if (!token || !bookmarks_ || !bookmarks_->loaded() || !favorites::CanEditFavorites(profile_)) { Settings(); return; }
+  // These are Sync's own changes and touch no Favorite. Watching them would
+  // list every Favorite again for each folder.
+  bookmark_observation_.Reset();
+  const bool done = favorites::ApplyMirror(bookmarks_, bookmarks_->other_node(), described, *answer,
+      [this](const bookmarks::BookmarkNode* favorite) { return Carries(favorite); });
+  bookmark_observation_.Observe(bookmarks_);
+  // Not all of it could be done: say nothing, and a later pass asks again. A
+  // person who changed the folders meanwhile has already started that pass.
+  if (!done) { Settings(); return; }
+  Run("favorites.mirrored", Args(base::Value(*token)), base::BindOnce(
+      [](base::WeakPtr<DesktopSyncService> self, bool ok, const std::string&) {
+        if (!self) return;
+        if (ok) self->Settings(); else self->Finish();
       }, weak_factory_.GetWeakPtr()));
 }
 
