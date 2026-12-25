@@ -84,10 +84,8 @@ globalThis.__call = (method, argsJson, done) => {
   // The phone's tabs, once its tab model has them. Until then the session store stays a no-op, so
   // a background run with no window can't publish an empty list.
   if (method === 'phone.setTabs') {
-    const [tabList, groups] = JSON.parse(argsJson);
-    globalThis.__phoneTabs = {tabList, groups};
-    __require('src/main/tabsync.js').noteTabsChanged();
-    __require('src/main/sync.js').setTabStateReady(true);
+    const [tabList = [], groups = []] = JSON.parse(argsJson);
+    __require('shim:desktop-tabs')(tabList, groups);
     done(true, 'null');
     return;
   }
@@ -116,8 +114,7 @@ globalThis.__listen = () => {
   settings.onSettingsChanged(() => __host.emit('settings', ''));
   sync.onAccountChanged(() => __host.emit('account', ''));
   const tabsync = __require('src/main/tabsync.js');
-  globalThis.__phoneTabs = {tabList: [], groups: []};
-  tabsync.setSnapshotProvider(() => globalThis.__phoneTabs);
+  tabsync.setSnapshotProvider(() => ({tabList: [], groups: []}));
   __require('src/main/tabicons.js').setSnapshotProvider(() => ({tabList: []}));
   tabsync.onRemoteChanged(() => __host.emit('remote', ''));
   sync.onSendsChanged(() => __host.emit('remote', ''));

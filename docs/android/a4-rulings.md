@@ -25,7 +25,7 @@ The decisions made while building A4 (sync), each with what it costs if wrong. P
 
 - Background sync uses Chromium's own `BackgroundTaskScheduler`, not WorkManager. It's the same Android job underneath, already knows how to start Chromium with no window, and needs no new library. Cost if wrong: one job class to move.
 - Synced Recently closed moves to A4c, because the iPhone shows those rows only with the Spaces switch on. Cost if wrong: none until A4c.
-- This phone's tab icons aren't published yet, so other devices show their default icon. Cost if wrong: plainer rows elsewhere.
+- This phone's open tabs go out with their icons (since December 25, 2026): the 32px PNG Chromium's own icon database holds for the page, never fetched for Sync, for at most 256 tabs as on desktop. A page whose icon isn't there shows the default one. Cost if wrong: plainer rows elsewhere.
 - Other-device pages in the Quick Switcher open as a Favorite does. Cost if wrong: a small difference from the iPhone.
 - Tabs reach the runner at launch, when the app leaves the screen, and on the 30-second sweep. Cost if wrong: a shared tab can take that long to go out, on top of shipping's own delay.
 

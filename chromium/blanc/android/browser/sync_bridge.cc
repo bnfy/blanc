@@ -5,11 +5,14 @@
 #include <initializer_list>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "base/android/callback_android.h"
 #include "base/android/jni_array.h"
 #include "base/android/jni_string.h"
+#include "base/barrier_callback.h"
+#include "base/base64.h"
 #include "base/base_paths_android.h"
 #include "base/command_line.h"
 #include "base/functional/bind.h"
@@ -21,6 +24,7 @@
 #include "base/scoped_observation.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/task/cancelable_task_tracker.h"
 #include "base/time/time.h"
 #include "base/uuid.h"
 #include "base/values.h"
@@ -33,6 +37,7 @@
 #include "blanc/services/sync_runner/sync_runner_proxy.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/favicon/favicon_service_factory.h"
 #include "chrome/browser/net/system_network_context_manager.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
@@ -40,6 +45,9 @@
 #include "components/bookmarks/browser/bookmark_model.h"
 #include "components/bookmarks/browser/bookmark_node.h"
 #include "components/bookmarks/common/bookmark_metrics.h"
+#include "components/favicon/core/favicon_service.h"
+#include "components/favicon_base/favicon_types.h"
+#include "components/keyed_service/core/service_access_type.h"
 #include "components/version_info/version_info.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "ui/base/models/tree_node_iterator.h"
@@ -142,6 +150,51 @@ void ForEach(const base::DictValue& plan, const char* key, base::FunctionRef<voi
   if (!list) return;
   for (const base::Value& item : *list)
     if (item.is_dict()) run(item.GetDict());
+}
+
+// Sets "favicon" on each tab of phone.setTabs' arguments ([tabs, groups]) that has an icon in
+// Chromium's local favicon database, as the 32px PNG shipping's sync carries (tabicons-model.js),
+// then hands them on. Nothing is fetched. As on desktop, at most 256 icons: they share a 256 KB store.
+void WithTabIcons(base::ListValue args, base::OnceCallback<void(base::ListValue)> then) {
+  constexpr int kIconPixels = 32;
+  constexpr size_t kMaxIcons = 256;
+  Profile* profile = MainProfile();
+  favicon::FaviconService* favicons =
+      profile ? FaviconServiceFactory::GetForProfile(profile, ServiceAccessType::EXPLICIT_ACCESS) : nullptr;
+  std::vector<std::pair<size_t, GURL>> pages;
+  if (favicons && !args.empty() && args[0].is_list()) {
+    const base::ListValue& tabs = args[0].GetList();
+    for (size_t i = 0; i < tabs.size() && pages.size() < kMaxIcons; ++i) {
+      const std::string* url = tabs[i].is_dict() ? tabs[i].GetDict().FindString("url") : nullptr;
+      GURL page(url ? *url : std::string());
+      if (page.SchemeIsHTTPOrHTTPS()) pages.emplace_back(i, std::move(page));
+    }
+  }
+  if (pages.empty()) return std::move(then).Run(std::move(args));
+  using Icon = std::pair<size_t, std::string>;
+  const size_t count = pages.size();
+  auto done = base::BarrierCallback<Icon>(
+      count, base::BindOnce(
+                 [](base::ListValue args, base::OnceCallback<void(base::ListValue)> then, std::vector<Icon> icons) {
+                   for (auto& [i, icon] : icons) {
+                     if (!icon.empty()) args[0].GetList()[i].GetDict().Set("favicon", std::move(icon));
+                   }
+                   std::move(then).Run(std::move(args));
+                 },
+                 std::move(args), std::move(then)));
+  static base::NoDestructor<base::CancelableTaskTracker> tracker;
+  for (const auto& [i, page] : pages) {
+    const auto task = favicons->GetRawFaviconForPageURL(
+        page, {favicon_base::IconType::kFavicon}, kIconPixels, /*fallback_to_host=*/false,
+        base::BindOnce(
+            [](size_t i, base::RepeatingCallback<void(Icon)> done, const favicon_base::FaviconRawBitmapResult& icon) {
+              done.Run({i, icon.is_valid() ? "data:image/png;base64," + base::Base64Encode(*icon.bitmap_data)
+                                           : std::string()});
+            },
+            i, done),
+        tracker.get());
+    if (task == base::CancelableTaskTracker::kBadTaskId) done.Run({i, std::string()});
+  }
 }
 }  // namespace
 
@@ -341,6 +394,18 @@ static jboolean JNI_SyncBridge_BlockingEnabled(JNIEnv*) {
 }
 static void JNI_SyncBridge_SetBlockingEnabled(JNIEnv*, jboolean on) {
   SetBlockingEnabled(MainProfile(), on);
+}
+
+static void JNI_SyncBridge_WithTabIcons(JNIEnv* env, const jni_zero::JavaRef<jstring>& args_json,
+                                        const jni_zero::JavaRef<JCallback<jstring>>& done) {
+  const std::string json = base::android::ConvertJavaStringToUTF8(env, args_json);
+  auto args = base::JSONReader::ReadList(json, base::JSON_PARSE_RFC);
+  // The icons are optional, the tabs aren't: an empty list would read as every tab closed.
+  if (!args) return base::android::RunStringCallbackAndroid(done, json);
+  WithTabIcons(std::move(*args),
+               base::BindOnce([](jni_zero::ScopedJavaGlobalRef<jobject> done, std::string json, base::ListValue args) {
+                 base::android::RunStringCallbackAndroid(done, base::WriteJson(args).value_or(json));
+               }, jni_zero::ScopedJavaGlobalRef<jobject>(env, done), json));
 }
 
 static void JNI_SyncBridge_Call(JNIEnv* env, const jni_zero::JavaRef<jstring>& method,
