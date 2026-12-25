@@ -133,6 +133,7 @@ body.sheet .row .meta, body.sheet .day-heading, .shortcut-row kbd,
 .fav-count, .fav-selection-count, .fav-meta, #importStatus, .import-note,
 .tab-import-header p, .tab-import-browser-count, .tab-import-status,
 .tab-import-badge, .tab-import-window-heading, .tab-import-unsupported-note,
+.tab-import-over-limit-note,
 .tab-import-lane-count, .tab-import-final-summary, .arc-import-space-meta,
 .arc-import-message, .tab-handoff-summary, .tab-handoff-page #skipped {
   font-variant-numeric: tabular-nums;

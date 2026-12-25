@@ -52,6 +52,24 @@ test('selection generations reject excluded, missing and duplicate candidate mem
  assert.equal(valid.tabs.length,1);
 });
 
+test('a browser with more tabs than one import holds is offered its first 500, in order',()=>{
+ const {call,device}=importer();
+ const rows=Array.from({length:503},(_,i)=>({url:`https://example.test/${i+1}`,title:`Tab ${i+1}`,window:i<300?1:2}));
+ const opened=call('one','open',sessionBytes(rows).toString('base64'),'Chrome — Default');
+ assert.equal(opened.error,undefined);assert.equal(opened.candidates.length,500);assert.equal(opened.leftOutCount,3);
+ assert.deepEqual(opened.candidates.map(c=>c.title),rows.slice(0,500).map(r=>r.title),'the front window first, each window in the order shown');
+ assert.equal(opened.windowCount,2);
+ // The whole offered list can be suggested and planned; the tabs left out are in no plan.
+ const proposed=call('one','suggest',opened.sessionId);assert.equal(proposed.error,undefined);
+ const plan=call('one','plan',opened.sessionId,{generation:opened.generation,...proposed.proposal},[]);
+ assert.deepEqual(plan.tabs.map(t=>t.url),rows.slice(0,500).map(r=>r.url));
+ // Exactly at the limit nothing is left out, and nothing says so.
+ const exact=call('two','open',sessionBytes(rows.slice(0,500)).toString('base64'),'Chrome — Work');
+ assert.equal(exact.candidates.length,500);assert.equal('leftOutCount' in exact,false);
+ // The quit-first offer counts what would be listed.
+ assert.deepEqual(call('three','preflight',sessionBytes(rows).toString('base64')),{ok:true,count:500});
+ assert.deepEqual(device.calls,[]);
+});
 test('isolated import bundle is generated from the pin and cannot dispatch Sync',()=>{
  assert.equal(fs.readFileSync(new URL('../blanc/services/sync_runner/generated/import-bundle.js',import.meta.url),'utf8'),bundle);
  const {device}=importer();

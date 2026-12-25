@@ -4014,5 +4014,13 @@
     "fr": "Vous pouvez créer jusqu’à {max} groupes.",
     "it": "Puoi creare fino a {max} gruppi.",
     "pt-BR": "Você pode criar até {max} grupos."
+  },
+  "tabImport.tabs.overLimit": {
+    "en": "This profile has {total} open tabs. Only the first {limit} are listed.",
+    "de": "Dieses Profil hat {total} offene Tabs. Nur die ersten {limit} werden aufgeführt.",
+    "es": "Este perfil tiene {total} pestañas abiertas. Solo se muestran las primeras {limit}.",
+    "fr": "Ce profil compte {total} onglets ouverts. Seuls les {limit} premiers sont affichés.",
+    "it": "Questo profilo ha {total} schede aperte. Sono elencate solo le prime {limit}.",
+    "pt-BR": "Este perfil tem {total} abas abertas. Só as primeiras {limit} aparecem na lista."
   }
 }

@@ -17,11 +17,20 @@ function valid(owner,id){return tabs.ownSession(id,ownerOf(owner));}
 // the catalog's "Space {n}" (shipping's arcImport.untitledSpace).
 const untitled=words=>n=>(typeof words==='string'&&words.length<=120&&words.includes('{n}')?words:'Space {n}').replace('{n}',String(n));
 function projection(owner,id){const owned=valid(owner,id);return owned.error?owned:{sessionId:id,generation:owned.generation,...tabs.projectCandidates(id,ownerOf(owner))};}
+// What one import holds (shipping's MAX_SESSION_CANDIDATES in
+// tab-import-session.js, and the page's own selection and apply limits).
+const MAX_OFFERED=500;
 function parse(bytes){
  if(typeof bytes!=='string'||bytes.length>Math.ceil(64*1024*1024/3)*4)return {error:'session-too-large'};
- const result=parseChromiumSession(Bytes.from(bytes,'base64'));
+ // A browser with more open tabs than one import holds is read whole (its
+ // file is already bounded above) and its first tabs are offered: the front
+ // window first, each window's tabs in the order shown. Shipping's parser
+ // stops at the 501st and refuses the browser (owner, December 25, 2026).
+ const result=parseChromiumSession(Bytes.from(bytes,'base64'),{maxCandidates:Infinity});
  // A changing/incomplete tail is not a verified newest snapshot.
- return result.partialTail?{error:'incomplete-session'}:result;
+ if(result.partialTail)return {error:'incomplete-session'};
+ if(result.error||result.candidates.length<=MAX_OFFERED)return result;
+ return {...result,candidates:result.candidates.slice(0,MAX_OFFERED),leftOutCount:result.candidates.length-MAX_OFFERED};
 }
 function arc(owner,id){const current=arcs.get(owner);if(!current||current.id!==id||Date.now()-current.at>15*60*1000){arcs.delete(owner);return null;}current.at=Date.now();return current;}
 module.exports=function(owner,command,args=[]){
@@ -36,7 +45,7 @@ module.exports=function(owner,command,args=[]){
   const candidates=parsed.candidates.map(c=>({...c,title:(!c.title||c.title===c.url?new URL(c.url).hostname:c.title).slice(0,240)}));
   const assigned=tabs.assignCandidates(made.sessionId,candidates,ownerOf(owner));
   if(assigned.error){tabs.destroyForRuntime(owner);return assigned;}
-  return {...projection(owner,made.sessionId),windowCount:parsed.windowCount,excludedCount:parsed.excludedCount};
+  return {...projection(owner,made.sessionId),windowCount:parsed.windowCount,excludedCount:parsed.excludedCount,...(parsed.leftOutCount?{leftOutCount:parsed.leftOutCount}:{})};
  }
  if(command==='project')return projection(owner,args[0]);
  if(command==='select'){
