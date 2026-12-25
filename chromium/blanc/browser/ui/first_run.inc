@@ -332,12 +332,24 @@ Discovery Discover() {
   const base::FilePath home = DataHome();
   for (const auto& browser : kBrowsers) {
     const base::FilePath root = home.AppendASCII(browser.root);
-    if (!base::DirectoryExists(root)) continue;
+    // A folder the system won't let Blanc look at or list is a blocked
+    // browser, shown with advice (shipping's discover), not one that isn't
+    // installed.
+    base::File::Info root_info;
+    if (!base::GetFileInfo(root, &root_info)) {
+      if (base::File::GetLastFileError() == base::File::FILE_ERROR_ACCESS_DENIED) result.blocked.push_back(browser.name);
+      continue;
+    }
+    if (!root_info.is_directory) continue;
     bool blocked = false;
     const auto local_text = ReadSmall(root.AppendASCII("Local State"), kMaxLocalStateBytes, nullptr);
     const auto local_state = local_text ? base::JSONReader::Read(*local_text, base::JSON_PARSE_RFC)
                                         : std::nullopt;
-    base::FileEnumerator directories(root, false, base::FileEnumerator::DIRECTORIES);
+    // The enumerator reports why it stopped only under this policy; by
+    // default a folder it may not open read as an empty one, and the check
+    // after the loop never fired.
+    base::FileEnumerator directories(root, false, base::FileEnumerator::DIRECTORIES, base::FilePath::StringType(),
+        base::FileEnumerator::FolderSearchPolicy::MATCH_ONLY, base::FileEnumerator::ErrorPolicy::STOP_ENUMERATION);
     for (auto path = directories.Next(); !path.empty(); path = directories.Next()) {
       const std::string name = path.BaseName().AsUTF8Unsafe();
       if (name != "Default" && !base::StartsWith(name, "Profile ")) continue;
