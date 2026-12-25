@@ -52,7 +52,10 @@ for (const width of [320, 390, 640, 641, 701, 761, 768, 820, 960, 1440]) {
     assert.ok(await visible('.bar a[href="/mail"]'));
     assert.ok(await visible('.bar a[href="#download"]'));
     assert.ok(await visible('.bar [data-site-search]'));
-    assert.equal(await visible('.bar [data-site-search] span'), width >= 820);
+    const search = page.getByRole('button', { name: 'Search Blanc', exact: true });
+    const target = await search.boundingBox();
+    assert.equal(target.width, 44);
+    assert.equal(target.height, 44);
     assert.ok(await page.locator('.bar .button').evaluate(el => el.offsetHeight < 56), 'beta action stays on one line');
     const icons = await page.locator('.bar :is(.mail-link, [data-site-search]) svg').evaluateAll(svgs =>
       svgs.map(svg => {

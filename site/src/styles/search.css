@@ -64,16 +64,6 @@
 }
 .bar .site-search-trigger:hover { color: #a73002; }
 .site-search-trigger svg { stroke-width: 1.9; }
-.site-search-trigger span { display: none; }
-@media (min-width: 820px) {
-  :is(.bar, .dl-header) .site-search-trigger:not([hidden]) {
-    display: inline-flex; align-items: center;
-    /* Allow for the space above the diagonal handle. */
-    gap: 5px;
-    width: auto; margin-inline: 0; border-radius: 6px; font: inherit;
-  }
-  .site-search-trigger span { display: inline; }
-}
 .search-island {
   --font-brand-text: var(--font-site-text, Allo, Arial, sans-serif);
   --font-brand-display: var(--font-site-display, AlloDisplay, Arial, sans-serif);

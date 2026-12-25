@@ -159,12 +159,16 @@ test('published index excludes utility pages and every destination and anchor ex
   }
 });
 
-test('Blanc 2 desktop navigation labels Search and one Escape dismisses a typed query', async () => {
+test('Blanc 2 desktop Search is icon-only and one Escape dismisses a typed query', async () => {
   for (const path of ['/', '/features']) {
     const { page, context } = await open(path);
     try {
       const trigger = page.locator('nav [data-site-search]');
-      assert.ok(await trigger.getByText('Search', { exact: true }).isVisible(), path);
+      assert.ok(await trigger.isVisible(), path);
+      assert.equal(await trigger.getAttribute('aria-label'), 'Search Blanc');
+      assert.match(await trigger.getAttribute('title'), /⌘K.*Ctrl\+K/);
+      assert.equal((await trigger.innerText()).trim(), '');
+      assert.equal((await trigger.boundingBox()).width, 44);
       await trigger.click();
       const input = page.locator('#site-search-input');
       await input.fill('extensions');
