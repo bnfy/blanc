@@ -101,6 +101,33 @@ async function main(argv) {
       return holds(list, PHONE) ? [] : [JSON.stringify(list)];
     });
 
+    await check('a code another device used comes off the Sync screen, which names the device', async () => {
+      await value('sync.startNew', [{handle: 'tester'}]);
+      await value('sync.resetRequestWindowForTest');
+      await value('sync.syncNow', [], 120);
+      d.runInPalette('/sync');
+      // The grouped list puts the row below the fold on a phone, so scroll until it shows.
+      await d.waitFor(async () => {
+        if (d.has({text: 'Add another device'})) return true;
+        d.swipe(540, 1500, 540, 700, 300, 1);
+        return false;
+      }, 'Add another device', 20);
+      d.tap({text: 'Add another device'});
+      const shown = /\b[0-9A-Z]{4}-[0-9A-Z]{4}\b/;
+      await d.waitFor(async () => shown.test(d.dump()), 'the code', 20);
+      const code = shown.exec(d.dump())[0];
+      const device = peer('Studio', worker.url);
+      if (!(await device.sync.joinWithCode(code)).ok) return ['peer join'];
+      // A device the phone knows of is what tells it the code was used, so the peer announces itself.
+      await device.pass();
+      try {
+        await d.waitFor(async () => !d.dump().includes(code), 'the used code to go', 60);
+      } catch {
+        return ['the used code is still on screen a minute later'];
+      }
+      return d.has({text: 'Studio joined.'}) ? [] : ['the screen does not name the device'];
+    });
+
     await check('a killed runner answers, restarts and keeps what it saved', async () => {
       const device = await startedPeer('Killed');
       const {code} = await device.sync.beginPairing();

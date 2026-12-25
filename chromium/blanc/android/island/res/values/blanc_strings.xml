@@ -191,6 +191,9 @@
     <string name="blanc_sync_error_erasure_pending">The server copy is still being erased. Try again to finish erasing it, or turn off sync without erasing.</string>
     <string name="blanc_settings_sync_sheet_not_ready">Sync is on, but couldn’t reach the server yet. Blanc will keep trying.</string>
     <string name="blanc_settings_sync_pairing_expired">That code expired. Make a new one when you’re ready.</string>
+    <string name="blanc_settings_sync_sheet_joined">%1$s joined.</string>
+    <string name="blanc_settings_sync_sheet_your_iphone">Your iPhone</string>
+    <string name="blanc_settings_sync_sheet_your_device">Your new device</string>
     <string name="blanc_shared_spaces_title">Choose Spaces to sync</string>
     <string name="blanc_shared_spaces_explanation">Share these Spaces across devices on this sync account. Open tabs, tab names, groups and pinned tabs will sync.</string>
     <string name="blanc_shared_spaces_confirm">Turn on</string>
