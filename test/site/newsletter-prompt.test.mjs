@@ -102,7 +102,7 @@ test('an expired snooze invites again; a past request never does', async () => {
 test('the homepage, legal, Mail, ambassador, Patron and Teams pages carry no card', async () => {
   const page = await openPage(null);
   try {
-    for (const path of ['/', '/privacy', '/terms', '/mail', '/ambassadors', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles', '/features/sync', '/features/ad-blocking', '/features/private-tabs', '/features/security', '/bangs', '/ublock-origin-after-chrome', '/404', '/patron', '/teams', '/media']) {
+    for (const path of ['/', '/privacy', '/terms', '/mail', '/ambassadors', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles', '/features/sync', '/features/ad-blocking', '/features/private-tabs', '/features/security', '/bangs', '/ublock-origin-after-chrome', '/404', '/patron', '/media']) {
       await page.goto(`${baseURL}${path}`);
       assert.equal(await card(page).count(), 0, path);
     }

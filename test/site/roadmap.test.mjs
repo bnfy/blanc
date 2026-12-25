@@ -18,6 +18,25 @@ async function openRoadmap(t, options = {}) {
   return page;
 }
 
+test('old Teams links reach Support and the pilot stays out of search and the sitemap', async t => {
+  const page = await openRoadmap(t);
+  assert.equal(await page.locator('#blanc-for-teams, a[href="/teams"]').count(), 0);
+  assert.ok(await page.getByRole('link', { name: 'Request a feature', exact: true }).isVisible());
+  for (const path of ['/teams', '/teams/']) {
+    await page.goto(base + path);
+    await page.waitForURL(base + '/support#contact');
+    assert.ok(await page.locator('#contact').isVisible());
+  }
+  const results = await (await page.request.get(base + '/search-index.json')).json();
+  const sitemap = await (await page.request.get(base + '/sitemap.xml')).text();
+  const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
+  for (const urls of [results.map(doc => doc.url), locations]) {
+    const paths = urls.map(url => new URL(url, base).pathname);
+    assert.ok(paths.includes('/roadmap'));
+    assert.ok(!paths.includes('/teams') && !paths.includes('/teams/'));
+  }
+});
+
 test('Roadmap links to the latest notes for each desktop beta and both stable channels', async t => {
   const page = await openRoadmap(t);
   const entries = allEntries();
