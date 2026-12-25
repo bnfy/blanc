@@ -1,14 +1,16 @@
 ---
+import BlancLockup from './BlancLockup.astro';
 import NewsletterForm from './NewsletterForm.astro';
 import { social } from '../data/blanc-social.mjs';
 import '../styles/blanc-2/footer.css';
 
-const { home = false, measurementControls = true } = Astro.props;
+const { home = false, legacy = false, measurementControls = true } = Astro.props;
 ---
 <footer class="end" id="site-footer" aria-label="Blanc website footer">
   <div class="wrap">
     <div class="end-bar">
-      <a class="word" href={home ? "#home" : "/"} aria-label={home ? "Blanc 2, back to the top" : "Blanc 2 home"}><img src="/blanc-2/Blanc-2-light.svg" width="600" height="240" alt="Blanc 2" /></a>
+      {legacy ? <a class="word" href="/" aria-label="Blanc home"><BlancLockup /></a> :
+      <a class="word" href={home ? "#home" : "/"} aria-label={home ? "Blanc 2, back to the top" : "Blanc 2 home"}><img src="/blanc-2/Blanc-2-light.svg" width="600" height="240" alt="Blanc 2" /></a>}
       <button type="button" id="end-toggle" hidden aria-expanded="true" aria-controls="end-menu">
         <span>More from Blanc</span><i aria-hidden="true"></i>
       </button>

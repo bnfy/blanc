@@ -9,7 +9,7 @@ const { runInNewContext } = require('node:vm');
 const root = path.resolve(__dirname, '../..');
 // Pre-2.0 evidence records name the family and Spaces pages at their original paths.
 // Resolve those references against the same page at its new address.
-const familySource = 'site/src/pages/blanc-1.astro';
+const familySource = 'site/src/pages/blanc-1/tour.astro';
 const movedPages = new Map([['site/src/pages/index.astro', familySource]]);
 const read = file => fs.readFileSync(path.join(root, movedPages.get(file) ?? file), 'utf8');
 const ledger = JSON.parse(read('docs/website-revamp-claims-v1.27.json'));
@@ -121,6 +121,29 @@ test('release evidence rejects missing files within a batch and checks each revi
   assert.throws(() => assertEvidenceFiles(ref, ['package.json', missing]), /no-such-evidence-file\.md missing/);
   assertEvidenceFiles(ref, ['package.json', 'package.json']);
   assert.throws(() => assertEvidenceFiles('no-such-release', ['package.json']), /no-such-release:package\.json missing/);
+});
+
+test('the Blanc 1 landing page distinguishes published features from the separate desktop beta', () => {
+  const record = JSON.parse(read('docs/website-blanc-1-claims.json'));
+  const page = normalize(read(record.source));
+  assert.equal(execFileSync('git', ['rev-parse', record.publicRelease + '^{commit}'], { cwd: root, encoding: 'utf8' }).trim(), record.sourceSha);
+  assert.ok(read(record.releaseRecord).includes(record.sourceSha));
+  for (const claim of record.claims) {
+    assert.ok(page.includes(claim.exactWording), claim.exactWording);
+    assert.ok(claim.qualification && claim.evidence.length);
+    if (claim.subject === 'Blanc 2 desktop beta') {
+      assert.equal(claim.verdict, 'qualified');
+      for (const file of claim.evidence) assert.ok(read(file).length, file);
+    } else {
+      assert.equal(claim.verdict, 'verified');
+      assertEvidenceFiles(record.publicRelease, claim.evidence);
+    }
+  }
+  const captures = read('docs/website-captures-v1.35.0.json');
+  for (const state of ['resting', 'expanded']) {
+    const file = 'site/public/press/blanc-island-' + state + '-v1.35.0-1280.webp';
+    assert.ok(captures.includes(file) && fs.existsSync(path.join(root, file)), file);
+  }
 });
 
 test('the public-release claim ledger resolves to verified v1.27.0, including blocking providers', () => {

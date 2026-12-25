@@ -107,6 +107,7 @@ test('marketing fixtures use bundled favicon assets only', () => {
       .map((name) => `site/src/components/guides/${name}`),
     'site/src/pages/index.astro',
     'site/src/pages/blanc-1.astro',
+    'site/src/pages/blanc-1/tour.astro',
   ];
   for (const file of marketingFiles) {
     assert.doesNotMatch(read(file), /icons\.duckduckgo\.com/, file);
@@ -181,6 +182,7 @@ test('public Patron copy states the free Blanc Spaces boundary consistently', ()
     'site/src/data/support-questions.json',
     'site/src/pages/index.astro',
     'site/src/pages/blanc-1.astro',
+    'site/src/pages/blanc-1/tour.astro',
     'site/src/pages/media.astro',
     'site/src/pages/terms.astro',
   ];
@@ -190,6 +192,7 @@ test('public Patron copy states the free Blanc Spaces boundary consistently', ()
     'site/src/data/support-questions.json',
     'site/src/pages/index.astro',
     'site/src/pages/blanc-1.astro',
+    'site/src/pages/blanc-1/tour.astro',
     'site/src/pages/terms.astro',
   ];
   const staleClaims = /every browser feature is free|all browser features included|none of them are locked behind payment|nothing is locked behind payment|cosmetic Dock icons today/i;
@@ -411,7 +414,7 @@ test('published memory figures agree across the site, the fact sheet, and the ru
 
 test('quiet-tabs copy promises a reload, and no page claims tabs are never discarded', () => {
   const page = read('site/src/components/guides/quiet-tabs.astro');
-  const hub = read('site/src/pages/blanc-1.astro');
+  const hub = read('site/src/pages/blanc-1/tour.astro');
 
   assert.match(page, /reloads? (?:it|them|the page)/i);
   // Spec §7: wake is a network re-fetch. "Resume" would be a promise Blanc
@@ -430,6 +433,7 @@ test('quiet-tabs copy promises a reload, and no page claims tabs are never disca
       .map((name) => `site/src/components/guides/${name}`),
     'site/src/pages/index.astro',
     'site/src/pages/blanc-1.astro',
+    'site/src/pages/blanc-1/tour.astro',
     'site/src/pages/download.astro',
     'site/src/pages/about.astro',
   ];

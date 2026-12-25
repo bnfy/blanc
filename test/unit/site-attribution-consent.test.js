@@ -243,7 +243,7 @@ test('withdrawal in another tab disables this page and reloads', () => {
 
 
 test('homepage navigation is not an installer conversion and respects measurement choice', () => {
-  const home = fs.readFileSync(path.resolve(__dirname, '../../site/src/pages/blanc-1.astro'), 'utf8');
+  const home = fs.readFileSync(path.resolve(__dirname, '../../site/src/pages/blanc-1/tour.astro'), 'utf8');
   assert.match(home, /<a class="planned-action" href=\{iphoneBeta\.joinUrl\} target="_blank" rel="noopener">Join the iPhone beta/);
   const anchors = [...home.matchAll(/<a\b[^>]*>/g)].map(([tag]) => {
     const attributes = Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));

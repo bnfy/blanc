@@ -1,0 +1,60 @@
+{
+  "source": "site/src/pages/blanc-1.astro",
+  "publicRelease": "v1.56.1",
+  "sourceSha": "0cdc2309e8dfb263d3796ba3e753d244a806af36",
+  "releaseRecord": "docs/release-incidents/2026-12-18-v1.56.1.md",
+  "claims": [
+    {
+      "exactWording": "The original desktop browser for Mac, Windows and Linux.",
+      "subject": "Blanc 1",
+      "verdict": "verified",
+      "evidence": [
+        "README.md",
+        "package.json"
+      ],
+      "qualification": "Desktop installers only. Mobile apps have separate releases."
+    },
+    {
+      "exactWording": "Blanc 1 puts tabs, search and page controls in one floating bar. Open it to switch tabs. Close it to give the page room.",
+      "subject": "Blanc 1",
+      "verdict": "verified",
+      "evidence": [
+        "README.md",
+        "src/main/island-autohide.js",
+        "test/unit/island-command-chips.test.js"
+      ],
+      "qualification": "The interactive example switches between the original v1.35.0 macOS captures in docs/website-captures-v1.35.0.json."
+    },
+    {
+      "exactWording": "On a Mac, choose Apple silicon or Intel to match the chip listed in About This Mac. Windows uses a 64-bit installer. Linux uses a 64-bit AppImage.",
+      "subject": "Blanc 1 desktop installers",
+      "verdict": "verified",
+      "evidence": [
+        "README.md",
+        "package.json"
+      ],
+      "qualification": "The legacy chooser at /download#legacy handles both Mac architectures and routes desktop downloads."
+    },
+    {
+      "exactWording": "Use Blanc Spaces to keep work tabs separate from personal tabs. Built-in ad blocking, Quiet Tabs and private tabs are free, too. Blanc Patron supports development and unlocks nothing.",
+      "subject": "Blanc 1",
+      "verdict": "verified",
+      "evidence": [
+        "README.md",
+        "src/main/workspaces-model.js",
+        "src/main/patron-model.js"
+      ],
+      "qualification": "Organization by Space, without implying isolated logins."
+    },
+    {
+      "exactWording": "Yes. The Blanc 2 beta installs alongside Blanc 1 and keeps its own profile. Open Blanc 1 whenever you want to switch back.",
+      "subject": "Blanc 2 desktop beta",
+      "verdict": "qualified",
+      "evidence": [
+        "docs/website-blanc-2-preview-claims.json",
+        "site/src/data/support-questions.json"
+      ],
+      "qualification": "Applies to systems supported by both editions. No automatic profile transfer is promised."
+    }
+  ]
+}

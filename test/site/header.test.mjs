@@ -17,7 +17,7 @@ let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
 
-async function openPage(path = '/blanc-1', width = 1440, options = {}) {
+async function openPage(path = '/blanc-1/tour', width = 1440, options = {}) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', ...options });
   const page = await context.newPage();
   // No analytics or other remote requests leave these tests.
@@ -52,7 +52,7 @@ test('the header pronunciation plays under the deployed media policies', async (
   const headers = await readFile(new URL('../../site/dist/_headers', import.meta.url), 'utf8');
   const blocks = headers.split(/\n(?=\S)/);
   // Mail pages have no site header (December 9, 2026), so only the site-wide policy applies.
-  for (const [path, rule] of [['/blanc-1', '/*']]) {
+  for (const [path, rule] of [['/blanc-1/tour', '/*']]) {
     const block = blocks.find(block => block.startsWith(rule + '\n'));
     const policy = block?.match(/^  Content-Security-Policy: (.+)$/m)?.[1];
     assert.ok(policy, `Cloudflare policy for ${path}`);
@@ -89,7 +89,7 @@ test('the Blanc 1 header stays at the top and leaves download actions on the pag
 
 test('narrow windows fold the links behind Menu, and nothing overflows at any width', async () => {
   for (const width of [320, 390, 760, 768, 800, 920, 921, 1024, 1440]) {
-    const { page, context } = await openPage('/blanc-1', width);
+    const { page, context } = await openPage('/blanc-1/tour', width);
     try {
       const bar = await header(page);
       assert.deepEqual(bar.shown, linksAt(width));
@@ -141,7 +141,7 @@ test('Download keeps one compact header with Blancmail, search and an unobstruct
 });
 
 test('Menu opens every link, reports its state, and closes with Escape', async () => {
-  const { page, context } = await openPage('/blanc-1', 390);
+  const { page, context } = await openPage('/blanc-1/tour', 390);
   try {
     const toggle = page.locator('.site-menu-toggle');
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
@@ -159,7 +159,7 @@ test('Menu opens every link, reports its state, and closes with Escape', async (
 });
 
 test('without scripting, narrow windows keep every link in the bar', async () => {
-  const { page, context } = await openPage('/blanc-1', 390, { javaScriptEnabled: false });
+  const { page, context } = await openPage('/blanc-1/tour', 390, { javaScriptEnabled: false });
   try {
     const bar = await header(page);
     assert.deepEqual(bar.shown, links);
@@ -183,7 +183,7 @@ const browserPanel = page => page.evaluate(() => {
 
 test('the Browser menu opens on click with Download and Features, and closes with Escape or a click outside', async () => {
   for (const width of [921, 1024, 1440]) {
-    const { page, context } = await openPage('/blanc-1', width);
+    const { page, context } = await openPage('/blanc-1/tour', width);
     try {
       const trigger = page.locator('[data-browser-trigger]');
       assert.equal(await trigger.getAttribute('role'), 'button');
@@ -195,7 +195,7 @@ test('the Browser menu opens on click with Download and Features, and closes wit
       assert.equal(open.open, true, `${width}px: click opens it`);
       assert.equal(open.expanded, 'true');
       assert.equal(open.inBounds, true, `${width}px: panel inside the viewport`);
-      assert.equal(new URL(page.url()).pathname, '/blanc-1', 'the trigger does not navigate');
+      assert.equal(new URL(page.url()).pathname, '/blanc-1/tour', 'the trigger does not navigate');
       assert.deepEqual(open.links.map(([label]) => label), ['macOS', 'Windows', 'Linux', 'iPhone and iPad', 'The Island', 'Blanc Spaces', 'Tab groups', 'Ad and tracker blocking', 'Private tabs', 'Glance', 'Start Page', 'All features', 'Blanc vs. Chrome', 'Compare browsers', 'Switching from Arc']);
       // All features is the panel's one primary button, and the download links are bold.
       const styled = await page.evaluate(() => ({
@@ -217,7 +217,7 @@ test('the Browser menu opens on click with Download and Features, and closes wit
 });
 
 test('every Browser menu link reaches a page', async () => {
-  const { page, context } = await openPage('/blanc-1');
+  const { page, context } = await openPage('/blanc-1/tour');
   try {
     for (const [label, href] of (await browserPanel(page)).links) {
       const response = await page.request.get(`${baseURL}${href.replace(/#.*/, '') || '/'}`);
@@ -227,7 +227,7 @@ test('every Browser menu link reaches a page', async () => {
 });
 
 test('in the phone menu, Browser opens its links in place without closing Menu', async () => {
-  const { page, context } = await openPage('/blanc-1', 390);
+  const { page, context } = await openPage('/blanc-1/tour', 390);
   try {
     await page.locator('.site-menu-toggle').click();
     await page.locator('[data-browser-trigger]').click();
@@ -242,7 +242,7 @@ test('in the phone menu, Browser opens its links in place without closing Menu',
 });
 
 test('without scripting, Browser is a link to the Features page', async () => {
-  const { page, context } = await openPage('/blanc-1', 1440, { javaScriptEnabled: false });
+  const { page, context } = await openPage('/blanc-1/tour', 1440, { javaScriptEnabled: false });
   try {
     assert.equal(await page.locator('[data-browser-trigger]').getAttribute('href'), '/features');
     assert.equal((await browserPanel(page)).open, false);
@@ -252,7 +252,7 @@ test('without scripting, Browser is a link to the Features page', async () => {
 test('no page offers a dark mode toggle', async () => {
   const { page, context } = await openPage(null);
   try {
-    for (const path of ['/', '/blanc-1', '/features', '/download', '/trust']) {
+    for (const path of ['/', '/blanc-1/tour', '/features', '/download', '/trust']) {
       await page.goto(`${baseURL}${path}`);
       assert.equal(await page.locator('#home-appearance').count(), 0, `${path}: no toggle`);
     }
@@ -260,7 +260,7 @@ test('no page offers a dark mode toggle', async () => {
 });
 
 test('the header stays in view while the page scrolls', async () => {
-  const { page, context } = await openPage('/blanc-1', 1440, { reducedMotion: 'no-preference' });
+  const { page, context } = await openPage('/blanc-1/tour', 1440, { reducedMotion: 'no-preference' });
   try {
     const top = () => page.evaluate(() => document.querySelector('.site-header').getBoundingClientRect().top);
     for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(60); }

@@ -129,7 +129,7 @@ test('the paper ends in perforations and the lower pair clears the tour in both 
 });
 
 test('each Mail screenshot URL changes with its image, including responsive sizes and the share card', async () => {
-  for (const path of ['/blanc-1', '/mail']) {
+  for (const path of ['/blanc-1/tour', '/mail']) {
     const { page, context } = await openPage(path);
     try {
       const shots = page.locator('.mail-shot img');

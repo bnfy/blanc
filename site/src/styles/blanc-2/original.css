@@ -1,0 +1,154 @@
+/* Blanc 1 keeps the sunrise on the shared Blanc 2 navigation and footer. */
+[data-page="blanc-1"] :is(.dl-brand, .end .word) .blanc-lockup {
+  --blanc-lockup-height: clamp(30px, 2.9vw, 46px);
+}
+.original {
+  font: 500 clamp(18px, 1.55vw, 24px)/1.4 var(--font-brand-text);
+  color: var(--ink);
+  overflow: clip;
+}
+.original :where(h1, h2, p) { margin: 0; }
+.original :is(h1, h2) {
+  font: 900 clamp(52px, 6.3vw, 102px)/.93 var(--site-font-display);
+  letter-spacing: 0;
+  color: inherit;
+}
+.original p { text-wrap: pretty; }
+.original a { color: inherit; font-weight: 650; text-underline-offset: .17em; }
+.original :is(.original-button, .original-demo) svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.original :is(summary, a):focus-visible,
+#original-toggle:focus-visible ~ label { outline: 3px solid #b57515; outline-offset: 5px; }
+.original-wrap {
+  display: grid;
+  grid-template-columns: 4fr 6fr;
+  align-items: center;
+  gap: 6%;
+  width: min(89.8%, 1440px);
+  margin: auto;
+  padding-block: clamp(76px, 8vw, 148px);
+}
+.original-hero { text-align: center; }
+.original-intro {
+  position: relative;
+  z-index: 1;
+  padding: clamp(38px, 4.75vw, 100px) 5% 0;
+}
+.original h1 { font-size: clamp(82px, 12.3vw, 212px); }
+.original-intro p {
+  margin: .67em auto 1.15em;
+  max-width: 24em;
+  font-size: clamp(21px, 2.05vw, 34px);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.original-actions, .original .original-button, .original .original-link, .original-demo label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .64em;
+  text-decoration: none;
+  font-size: clamp(17px, 1.42vw, 23px);
+  font-weight: 650;
+}
+.original-actions { gap: 1.55em; }
+.original .original-button {
+  border-radius: 99px;
+  padding: .79em 1.32em;
+  background: var(--ink);
+  color: var(--paper);
+}
+.original .original-button:hover { background: #523715; }
+.original .original-link { width: fit-content; gap: .35em; min-height: 44px; }
+.original .original-link span { font-size: 1.2em; font-family: system-ui, sans-serif; }
+.original .original-link:hover { text-decoration: underline; }
+.sunrise-lake {
+  display: flex;
+  justify-content: center;
+  margin: max(-4.4vw, -108px) 0 -2px;
+  pointer-events: none;
+}
+.sunrise-lake svg { flex: none; width: max(100%, 960px); height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .lake-sun { animation: first-light 1.3s cubic-bezier(.2,.75,.2,1) both; }
+  .lake-shine { animation: shimmer-water 4s ease-in-out infinite alternate; }
+  .lake-boat { animation: sail 18s ease-in-out infinite alternate; }
+  .lake-birds { animation: drift 8s ease-in-out infinite alternate; }
+  @keyframes first-light { from { opacity: 0; transform: translateY(26px); } }
+  @keyframes shimmer-water { to { opacity: .5; transform: translateX(15px); } }
+  @keyframes sail { to { transform: translate(52px, 3px); } }
+  @keyframes drift { to { transform: translate(-52px, -14px); } }
+  #original-window img + img { transition: clip-path .32s cubic-bezier(.2,.75,.2,1); }
+}
+.original-island {
+  background: var(--coal);
+  color: var(--paper);
+}
+.original-island .original-wrap { padding-top: clamp(54px, 5vw, 108px); }
+.original-copy h2 { font-size: min(5.25vw, 84px); }
+.original-copy p { margin: 1.3em 0 .85em; max-width: 31ch; }
+.original-island h2 span, .original-island .original-link { color: var(--gold); }
+.original-demo { min-width: 0; text-align: center; position: relative; }
+#original-window { display: grid; aspect-ratio: 1.53; border-radius: clamp(10px, 1.25vw, 24px); overflow: hidden; }
+#original-window img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; object-position: top; grid-area: 1/1; }
+#original-window img + img { clip-path: inset(0 0 100%); }
+#original-toggle:checked ~ #original-window img + img { clip-path: inset(0); }
+.original-demo label {
+  margin: 1em auto 0;
+  min-height: 44px;
+  width: fit-content;
+  color: inherit;
+  cursor: pointer;
+}
+.original-demo label::before { content: ""; position: absolute; inset: 0; }
+.original-demo label:hover { color: var(--gold); }
+#original-toggle:checked ~ label svg { transform: rotate(180deg); }
+#original-toggle:checked ~ label span:first-of-type,
+#original-toggle:not(:checked) ~ label span:last-child { display: none; }
+.original-help { align-items: start; }
+.original-help h2 { font-size: clamp(46px, 4.45vw, 77px); }
+.original-help h2 span { color: #9b6612; }
+.original-help .original-link { margin-top: .72em; }
+.original-answers { border-bottom: 1px solid var(--site-border); }
+.original-answers details { border-top: 1px solid var(--site-border); }
+.original-answers summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1em;
+  gap: .6em;
+  font-weight: 650;
+  line-height: 1.15;
+  font-size: 1.12em;
+  cursor: pointer;
+}
+.original-answers summary::-webkit-details-marker { display: none; }
+.original-answers summary::after { content: '+'; font: 500 1.3em/1 var(--font-brand-text); }
+.original-answers [open] summary::after { content: '−'; }
+.original-answers p { color: var(--site-text-dim); font-size: .94em; margin: 0 0 1em; }
+.original-answers details > a { display: inline-block; margin-bottom: 1.4em; font-size: .9em; }
+@media (max-width: 800px) {
+  .original-wrap { grid-template-columns: 1fr; gap: 32px; padding-block: 64px; }
+  .original-island .original-wrap { padding-top: 36px; }
+  .original-copy p { max-width: 42ch; margin: .95em 0 .6em; }
+  .original-copy h2 { font-size: clamp(42px, 12vw, 64px); text-wrap: balance; }
+  .original-copy br { display: none; }
+  .original-intro { padding-top: 54px; }
+  .original-help .original-link { margin-top: .3em; }
+}
+@media (max-width: 520px) {
+  [data-page="blanc-1"] .dl-brand .blanc-lockup { --blanc-lockup-height: 26px; }
+  .original h1 { font-size: 22vw; }
+  #original-window { aspect-ratio: .99; }
+  .original-intro { padding: 54px 14px 0; }
+  .original-intro p { font-size: 20px; max-width: 19em; }
+  .original-actions { flex-direction: column; gap: .4em; }
+  .sunrise-lake { margin-top: -16px; }
+  .sunrise-lake svg { width: 855px; }
+}
