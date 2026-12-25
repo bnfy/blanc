@@ -5080,11 +5080,11 @@
     "source": "sha256:259deec9a6d166fa409be3a88b58ce9e19084dcd3e741038f6e8162b0536d464"
   },
   "settings.sync.connectedTo": {
-    "message": "Connesso a «{name}». Download di preferiti e impostazioni in corso.",
+    "message": "Connesso a “{name}”. Download di preferiti e impostazioni in corso.",
     "source": "sha256:005f14eeab3e2d41de6c0f09786cd9e92f6523a76973b33e3a5433165d72162a"
   },
   "settings.sync.joinedAs": {
-    "message": "Collegato alla tua sincronizzazione esistente «{name}».",
+    "message": "Collegato alla tua sincronizzazione esistente “{name}”.",
     "source": "sha256:896763a6465a2e0244557c548d089378fed1283b434ccc383fcab8969e081b9e"
   },
   "settings.sync.on": {

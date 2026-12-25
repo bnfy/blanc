@@ -1406,8 +1406,8 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="settings_sync_last_synced">Ultima sincronizzazione: %1$s</string>
     <string name="settings_sync_not_synced">Non ancora sincronizzato</string>
     <string name="settings_sync_turning_on">Attivazione della sincronizzazione…</string>
-    <string name="settings_sync_connected_to">Connesso a «%1$s». Download di preferiti e impostazioni in corso.</string>
-    <string name="settings_sync_joined_as">Collegato alla tua sincronizzazione esistente «%1$s».</string>
+    <string name="settings_sync_connected_to">Connesso a “%1$s”. Download di preferiti e impostazioni in corso.</string>
+    <string name="settings_sync_joined_as">Collegato alla tua sincronizzazione esistente “%1$s”.</string>
     <string name="settings_sync_on">La sincronizzazione è attiva. I tuoi preferiti, le impostazioni e i nomi dei dispositivi si sincronizzeranno man mano che li modifichi.</string>
     <string name="settings_sync_checking">Verifica in corso…</string>
     <string name="settings_sync_check_failed">Impossibile verificare la sincronizzazione. Riprova.</string>
