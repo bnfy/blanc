@@ -85,8 +85,10 @@ hardware stays pending.
   with the flags of four Linux outputs, a planted error failing first, and
   `native-tab-import-sources` now seeds all four. A Flatpak that was killed
   leaves its lock behind, so it counts as running until it is opened and
-  closed again, as `LinuxSourceRunning` notes. Not checked: any of this in a
-  running Windows or Linux browser. Opera GX's side profiles aren't read.
+  closed again, as `LinuxSourceRunning` notes. The x64 Linux
+  Prototype built at `cf9bb0dab` passes `native-import-opera` (5 checks). Not
+  checked: any of this in a running Windows browser or on arm64 Linux. Opera
+  GX's side profiles aren't read.
 - **2026-12-25 — Bring Your Tabs offers the first 500 tabs of a browser that has more; unreleased.**
   Shipping's parser stops at the 501st tab, and the page said "This profile has
   more than 500 open tabs. Nothing was changed.", so a person with 503 tabs
@@ -132,11 +134,17 @@ hardware stays pending.
   `native-tab-handoff`; 35 acceptance cases (tab-migration, browser-migration,
   onboarding, arc-spaces-import), none retried. The changed C++ and both
   installer files compiled alone with the flags of every Windows and Linux
-  output, stable ones included, a planted error failing first. Not checked: any
-  of this in a running Windows or Linux browser. `native-tab-handoff-launch.mjs`
-  (Windows and Linux only) is written and hasn't run; the
-  `XDG_CONFIG_HOME` folder was never read on a real Linux system; the Windows
-  registration needs a stable Windows build installed and uninstalled beside
+  output, stable ones included, a planted error failing first. That
+  evening `BlancLinuxPrototype` (x64) was built at `cf9bb0dab` on the build
+  server (138 steps) and run there: `native-tab-handoff-launch` (3 checks, its
+  first run anywhere), `native-tab-import-sources` (4), and the new
+  `native-import-config-home` (3), where Chrome and Opera GX are read from a
+  custom `XDG_CONFIG_HOME` and not from copies left in `~/.config`, while a
+  Flatpak and a Snap are still read from the home folder; run without the
+  setting it fails, reading `~/.config`. Real browsers follow the setting too:
+  each Flatpak below keeps its data in the `XDG_CONFIG_HOME` that Flatpak sets.
+  Not checked: any of this in a running Windows browser or on arm64 Linux; the
+  Windows registration needs a stable Windows build installed and uninstalled beside
   the Electron Blanc. A browser with more than 500 tabs was still refused
   whole; the entry above changes that. Later that day every Flatpak and
   Snap of these browsers was installed and run on throwaway GitHub runners
