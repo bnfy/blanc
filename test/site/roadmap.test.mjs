@@ -28,9 +28,13 @@ test('old Teams links reach Support and the pilot stays out of search and the si
     assert.ok(await page.locator('#contact').isVisible());
   }
   const results = await (await page.request.get(base + '/search-index.json')).json();
-  assert.ok(!results.some(doc => /^\/teams(?:[/?#]|$)/.test(doc.url)));
   const sitemap = await (await page.request.get(base + '/sitemap.xml')).text();
-  assert.ok(!sitemap.includes('https://blanc.day/teams'));
+  const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
+  for (const urls of [results.map(doc => doc.url), locations]) {
+    const paths = urls.map(url => new URL(url, base).pathname);
+    assert.ok(paths.includes('/roadmap'));
+    assert.ok(!paths.includes('/teams') && !paths.includes('/teams/'));
+  }
 });
 
 test('Roadmap links to the latest notes for each desktop beta and both stable channels', async t => {
