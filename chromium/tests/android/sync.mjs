@@ -359,49 +359,70 @@ async function main(argv) {
       return lost ? [] : ['no round ended Blanc before Chromium saved, so nothing was proven'];
     });
 
-    // Deleted on another device, then on the phone. Blanc ends a second later: long enough for the
-    // pass that forgets the favorite was shared, too soon for Chromium to have saved the removal.
-    for (const [where, names] of [['elsewhere', ['w', 'x', 'y', 'z']], ['on the phone', ['p', 'q', 'r', 's']]]) {
-      await check(`a favorite deleted ${where} stays deleted when Blanc ends before Chromium saved it`, async () => {
-        const {other, exchange, reach} = await foldersPhone();
+    // Each change to a favorite, made on another device and on the phone. Blanc ends a second later:
+    // long enough for Sync to have agreed on it, too soon for Chromium to have saved it.
+    const act = {
+      deleted: {there: (bookmarks, id) => bookmarks.removeBookmark(id), here: 'page.removeMany([id])', want: () => null},
+      renamed: {there: (bookmarks, id, name) => bookmarks.editFavorite(id, {title: `${name} again`}),
+        here: 'page.edit(id, {title: `${name} again`, url})', want: name => [address(name), `${name} again`, 'Reading']},
+      moved: {there: (bookmarks, id) => bookmarks.moveFavorites([id], null), here: 'page.move([id], "")', want: name => [address(name), name, null]},
+      'given a new address': {here: 'page.edit(id, {title: name, url: `${url}-new`})', want: name => [`${address(name)}-new`, name, 'Reading']},
+      saved: {want: name => [address(name), name, 'Reading']},
+    };
+    for (const [change, where] of [['deleted', 'elsewhere'], ['deleted', 'on the phone'], ['renamed', 'elsewhere'], ['renamed', 'on the phone'],
+      ['moved', 'elsewhere'], ['moved', 'on the phone'], ['given a new address', 'on the phone'], ['saved', 'on the phone']]) {
+      await check(`a favorite ${change} ${where} stays so when Blanc ends before Chromium saved it`, async () => {
+        const {other, exchange} = await foldersPhone();
         const saved = () => adb('shell', 'run-as', PACKAGE, 'sh', '-c', `'md5sum app_chrome/Default/*ookmarks*'`);
-        const onPhone = async () => holds(await value('test.favorites'), address(name));
-        const there = () => holds(other.device.module('bookmarks').listBookmarks(), address(name));
+        const bookmarks = other.device.module('bookmarks');
         let lost = false, name;
-        for (name of names) {
-          other.save(name, 'Reading');
-          await reach(onPhone, true, `${name} on the phone`);
-          // Until it has settled as one both sides hold, and Chromium has saved it.
-          sleep(12);
-          await exchange();
+        // Every favorite with either address, so a copy left behind shows too.
+        const only = list => JSON.stringify([...list].filter(item => [address(name), `${address(name)}-new`].includes(item.url))
+          .map(item => [item.url, item.title, item.folder ?? null]));
+        const phone = async () => only(await value('test.favorites'));
+        const runner = async () => only(await value('bookmarks.listBookmarks'));
+        for (name of ['w', 'x', 'y', 'z']) {
+          const want = JSON.stringify([act[change].want(name)].filter(Boolean));
+          if (change !== 'saved') {
+            const start = JSON.stringify([[address(name), name, 'Reading']]);
+            other.save(name, 'Reading');
+            for (let tries = 0; tries < 6 && await phone() !== start; tries++) await exchange();
+            if (await phone() !== start) throw Error(`${name} never reached the phone`);
+            // Until it has settled as one both sides hold, and Chromium has saved it.
+            sleep(12);
+            await exchange();
+          }
           sleep(4);
           const before = saved();
           if (where === 'elsewhere') {
-            const bookmarks = other.device.module('bookmarks');
-            bookmarks.removeBookmark(bookmarks.listBookmarks().find(item => item.url === address(name)).id);
+            act[change].there(bookmarks, other.item(name).id, name);
             await worker.quiet();
             await other.pass();
             await worker.quiet();
             await value('sync.resetRequestWindowForTest');
             await value('sync.syncNow', [], 120);
+          } else if (change === 'saved') {
+            if (!(await call('test.favoritesSeed', {items: [{folders: ['Reading'], url: address(name), title: name}]})).ok) throw Error('the seed');
           } else {
             await d.page(`location.assign('chrome://blanc/bookmarks.html')`);
             await d.waitForUrl('chrome://blanc/bookmarks.html');
-            // The page's own Remove, as a tap on it makes the call.
+            // The Favorites page's own calls, as a person's taps make them.
             const reply = await d.page(`(async () => {
-              const page = window.bowserPages.bookmarks;
-              const find = at => at.favorites.find(item => item.title === ${jsLiteral(name)}) ?? at.folders.map(find).find(Boolean);
-              return page.removeMany([find(await page.tree()).id]);
+              const page = window.bowserPages.bookmarks, name = ${jsLiteral(name)}, url = ${jsLiteral(address(name))};
+              const find = at => at.favorites.find(item => item.title === name) ?? at.folders.map(find).find(Boolean);
+              const id = find(await page.tree()).id;
+              return ${act[change].here};
             })()`);
-            if (!reply?.ok) throw Error(`Remove on the page: ${JSON.stringify(reply)}`);
+            if (!reply?.ok) throw Error(`the page: ${JSON.stringify(reply)}`);
           }
-          await until(async () => !(await onPhone()), `${name} gone from the phone`);
+          await until(async () => await phone() === want && await runner() === want, `${name} ${change} on the phone and in the runner`);
           sleep(1);
           adb('shell', 'am', 'force-stop', PACKAGE);
           lost = saved() === before;
           await d.launch();
           for (let i = 0; i < 3; i++) await exchange();
-          if (await onPhone() || there()) return [`${name} came back: phone ${await onPhone()}, peer ${there()}`];
+          const after = [await phone(), await runner(), only(bookmarks.listBookmarks())];
+          if (after.some(each => each !== want)) return [`${name}: phone ${after[0]}, runner ${after[1]}, peer ${after[2]}, not ${want}`];
           if (lost) break;
         }
         return lost ? [] : ['no round ended Blanc before Chromium saved, so nothing was proven'];

@@ -678,6 +678,192 @@ public class ProfileSyncTest implements ProfileSync.Host {
         assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
+    // The same few seconds for a favorite saved, renamed or moved: what Chromium still has at the next
+    // launch is from before the change, and must not read as this phone's newer word.
+
+    private static String named(String title, String folder) {
+        return held("a", title, folder, 5);
+    }
+
+    private void bothHold(String title, String folder) {
+        seen("a");
+        mPrefs.edit().putString(ProfileSync.AGREED_FOLDERS, "{\"a\":\"" + (folder == null ? "" : folder) + "\"}")
+                .putString(ProfileSync.AGREED_TITLES, "{\"a\":\"" + title + "\"}").commit();
+        mModel = "[" + named(title, folder) + "]";
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":" + mModel + "}");
+    }
+
+    private void assertPutBackNotPublished(String title, String folder) throws JSONException {
+        assertFalse(mCalls.toString(), mCalls.contains("bookmarks.mergeFromSync"));
+        assertFalse(mCalls.toString(), mCalls.contains("phone.moveFavorite"));
+        JSONObject changed = new JSONObject(mApplied.get(mApplied.size() - 1)).getJSONArray("retitle").getJSONObject(0);
+        assertEquals(title, changed.getString("title"));
+        assertEquals(folder, changed.isNull("folder") ? null : changed.getString("folder"));
+    }
+
+    /** Changed from Old in `from` to `title` in `to`, on one side; then Chromium loses it, twice. */
+    private void changedThenLost(boolean here, String title, String from, String to) throws JSONException {
+        bothHold("Old", from);
+        String before = mModel;
+        String after = "[" + named(title, to) + "]";
+        if (here) mModel = after;
+        else mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":" + after + "}");
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        mModel = after;
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":" + after + "}");
+        profile.reconcile();
+        for (int launch = 0; launch < 2; launch++) {
+            mCalls.clear();
+            mApplied.clear();
+            mModel = before;
+            profile = new ProfileSync(this);
+            profile.reconcile();
+            assertPutBackNotPublished(title, to);
+            mModel = after;
+            profile.reconcile();
+        }
+    }
+
+    @Test
+    public void aRenameElsewhereThatChromiumNeverSavedIsDoneAgain() throws JSONException {
+        changedThenLost(false, "New", "work", "work");
+    }
+
+    @Test
+    public void aMoveElsewhereThatChromiumNeverSavedIsDoneAgain() throws JSONException {
+        changedThenLost(false, "Old", "work", null);
+    }
+
+    @Test
+    public void aRenameHereThatChromiumNeverSavedIsDoneAgain() throws JSONException {
+        changedThenLost(true, "New", null, null);
+    }
+
+    @Test
+    public void aMoveHereThatChromiumNeverSavedIsDoneAgain() throws JSONException {
+        changedThenLost(true, "Old", null, "work");
+    }
+
+    @Test
+    public void aMoveAndRenameHereThatChromiumNeverSavedAreDoneAgain() throws JSONException {
+        changedThenLost(true, "New", "home", "work");
+    }
+
+    // Chromium may have saved the first of two changes and lost the second.
+    @Test
+    public void theLastOfTwoRenamesIsTheOneDoneAgain() throws JSONException {
+        bothHold("Old", null);
+        ProfileSync profile = new ProfileSync(this);
+        for (String title : List.of("Middle", "New")) {
+            mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + named(title, null) + "]}");
+            profile.reconcile();
+            mModel = "[" + named(title, null) + "]";
+        }
+        profile.reconcile();
+        mCalls.clear();
+        mModel = "[" + named("Middle", null) + "]";
+        reconcile();
+        assertPutBackNotPublished("New", null);
+    }
+
+    // Only the first pass after a launch looks back: from then on an old name is a person's choice.
+    @Test
+    public void aFavoriteGivenItsOldNameAndFolderAgainIsPublished() throws JSONException {
+        bothHold("Old", "work");
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + named("New", null) + "]}");
+        reconcile();
+        mModel = "[" + named("New", null) + "]";
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        mCalls.clear();
+        mApplied.clear();
+        mModel = "[" + named("Old", "work") + "]";
+        profile.reconcile();
+        JSONObject item = new JSONArray(mArgs.get("bookmarks.mergeFromSync")).getJSONObject(0).getJSONArray("items").getJSONObject(0);
+        assertEquals("Old", item.getString("title"));
+        assertEquals("work", item.getString("folder"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    @Test
+    public void aRenameHereTheRunnerNeverHeardOfIsStillPublishedAfterARestart() {
+        bothHold("Old", null);
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + named("New", null) + "]}");
+        reconcile();
+        mCalls.clear();
+        mModel = "[" + named("Mine", null) + "]";
+        reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("bookmarks.mergeFromSync"));
+    }
+
+    @Test
+    public void aFavoriteSavedHereThatChromiumNeverSavedComesBackAndStaysInTheAccount() {
+        mModel = "[" + favorite("a") + "]";
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        theRunnerHolds("a");
+        profile.reconcile();
+        assertEquals(Set.of("a"), seen());
+        mCalls.clear();
+        mModel = "[]";
+        reconcile();
+        assertFalse(mCalls.toString(), mCalls.contains("phone.removeFavorite"));
+        assertTrue(mApplied.toString(), mApplied.toString().contains("\"add\":[{"));
+    }
+
+    @Test
+    public void aFavoriteSavedHereAndRemovedElsewhereAfterARestartIsRemovedHere() {
+        mModel = "[" + favorite("a") + "]";
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        theRunnerHolds("a");
+        profile.reconcile();
+        mReplies.put("bookmarks.listBookmarks", NONE);
+        mCalls.clear();
+        reconcile();
+        assertRemovedAgainNotPublished();
+    }
+
+    @Test
+    public void aFavoriteSavedAndDeletedHereStaysDeleted() {
+        mModel = "[" + favorite("a") + "]";
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        theRunnerHolds("a");
+        profile.reconcile();
+        mModel = "[]";
+        mReplies.put("phone.removeFavorite", "{\"ok\":false,\"error\":\"ended\"}");
+        profile.reconcile();
+        // Blanc ends before the runner has taken it.
+        mReplies.remove("phone.removeFavorite");
+        mCalls.clear();
+        mApplied.clear();
+        reconcile();
+        assertTrue(mCalls.toString(), mCalls.contains("phone.removeFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    // A new address is a removal and a new favorite in one. Losing it must not lose the favorite.
+    @Test
+    public void aNewAddressThatChromiumNeverSavedIsDoneAgain() throws JSONException {
+        seen("a");
+        mModel = "[" + favorite("b") + "]";
+        theRunnerHolds("a");
+        ProfileSync profile = new ProfileSync(this);
+        profile.reconcile();
+        theRunnerHolds("b");
+        profile.reconcile();
+        mCalls.clear();
+        mModel = "[" + favorite("a") + "]";
+        reconcile();
+        assertFalse(mCalls.toString(), mCalls.contains("phone.removeFavorite"));
+        assertFalse(mCalls.toString(), mCalls.contains("phone.saveFavorite"));
+        JSONObject plan = new JSONObject(mApplied.get(mApplied.size() - 1));
+        assertEquals("b", plan.getJSONArray("add").getJSONObject(0).getString("url"));
+        assertEquals("a", plan.getJSONArray("remove").getJSONObject(0).getString("url"));
+    }
+
     @Test
     public void whatArrivedIsForgottenWhenSyncIsTurnedOff() {
         ProfileSync profile = arrivedThenRemovedElsewhere();
