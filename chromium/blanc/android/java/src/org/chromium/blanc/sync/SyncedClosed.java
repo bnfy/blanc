@@ -147,10 +147,16 @@ public final class SyncedClosed {
         return RecentlyClosed.band(local == null ? new ArrayList<>() : local.current(), sInbox);
     }
 
-    /** Forget: hides the row on this phone, wherever it came from. */
+    /**
+     * Forget: a tab closed here leaves this phone and the account, so no other device goes on
+     * listing it; another device's row is hidden on this phone.
+     */
     public static void forget(RecentlyClosed.Row row) {
         RecentlyClosed local = sLocal;
-        if (local != null && local.remove(row.id)) return;
+        if (local != null && local.remove(row.id)) {
+            call("closed.remove", new JSONArray().put(row.id));
+            return;
+        }
         List<RecentlyClosed.Row> kept = new ArrayList<>();
         for (RecentlyClosed.Row item : sInbox) if (!item.id.equals(row.id)) kept.add(item);
         sInbox = kept;
