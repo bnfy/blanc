@@ -50,10 +50,13 @@ hardware stays pending.
   roaming data folder with a `Default` profile, and hold a `lockfile` only
   while they run. The Mac names of Beta, Developer and GX were confirmed the
   same day, running the same versions on the Mac Studio with temporary homes:
-  each has a `Default` profile, and `SingletonLock` only while it runs. Not
+  each has a `Default` profile, and `SingletonLock` only while it runs. On
+  Linux, Opera Beta 126 and Opera Developer 144 (x64, on the build server)
+  keep theirs in `~/.config/opera-beta` and `~/.config/opera-developer`, also
+  with a `Default` profile, and the test in `LinuxSourceRunning` told each
+  apart open and closed, a lock left by a killed browser included. Not
   checked: any of this in a running Windows or Linux browser; and the folder
-  names of Beta and Developer on Linux and of the Flatpak and Snap, which come
-  from public descriptions. Opera GX's side profiles aren't read.
+  names of the Flatpak and Snap, which come from public descriptions. Opera GX's side profiles aren't read.
 - **2026-12-25 — Bring Your Tabs offers the first 500 tabs of a browser that has more; unreleased.**
   Shipping's parser stops at the 501st tab, and the page said "This profile has
   more than 500 open tabs. Nothing was changed.", so a person with 503 tabs
