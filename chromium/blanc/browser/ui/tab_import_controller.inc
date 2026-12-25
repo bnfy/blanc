@@ -53,8 +53,9 @@ class TabImporter : public ui::SelectFileDialog::Listener {
       ++generation_; const auto generation = generation_;
       Call("discard", {}, base::BindOnce([](base::Value) {}));
       base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()}, base::BindOnce(&tab_import::Discover),
-          base::BindOnce([](base::WeakPtr<TabImporter> self, uint64_t generation, Reply reply, std::vector<tab_import::Source> sources) {
+          base::BindOnce([](base::WeakPtr<TabImporter> self, uint64_t generation, Reply reply, tab_import::Discovery found) {
             if (!self || generation != self->generation_) {std::move(reply).Run(Error("session-unavailable")); return;}
+            auto& sources = found.sources;
             for (auto& source : sources) {
               const auto old = std::ranges::find(self->sources_, source.path, &tab_import::Source::path);
               if (old != self->sources_.end()) source.id = old->id;
@@ -63,7 +64,14 @@ class TabImporter : public ui::SelectFileDialog::Listener {
             for (const auto& source : self->sources_) rows.Append(base::DictValue().Set("id", source.id)
                 .Set("browserId", source.browser_id).Set("browser", source.browser).Set("profile", source.profile)
                 .Set("label", source.browser + " — " + source.profile));
-            std::move(reply).Run(base::Value(base::DictValue().Set("sources", std::move(rows)).Set("unavailable", base::ListValue())));
+            // A browser Blanc may not read is shown with shipping's advice.
+            base::ListValue unavailable;
+            if (!found.blocked.empty()) {
+              const auto guidance = browser_import::CurrentStrings().guidance;
+              for (const auto& blocked : found.blocked) unavailable.Append(base::DictValue().Set("browserId", blocked.browser_id)
+                  .Set("browser", blocked.browser).Set("label", blocked.browser).Set("reason", "permission").Set("guidance", guidance));
+            }
+            std::move(reply).Run(base::Value(base::DictValue().Set("sources", std::move(rows)).Set("unavailable", std::move(unavailable))));
           }, weak_.GetWeakPtr(), generation, std::move(reply))); return;
     }
     if (method == "importOpenSource" && args.size() == 2 && args[0].is_string() && args[1].is_dict()) {
@@ -89,25 +97,34 @@ class TabImporter : public ui::SelectFileDialog::Listener {
       Call("plan", std::move(request), base::BindOnce(&TabImporter::ApplyTabs, weak_.GetWeakPtr(), args[0].GetString(), FinishApply(std::move(reply)))); return;
     }
     if (method == "importArcDetect" && args.empty()) {
-      const auto path = tab_import::ArcPath();
-      base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()},
-          base::BindOnce([](base::FilePath path) {return path.empty() ? "unsupported" : base::PathExists(path) ? "found" : "missing";}, path),
+      base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()}, base::BindOnce(&tab_import::ArcState),
           base::BindOnce([](Reply reply, const char* state) {std::move(reply).Run(base::Value(base::DictValue().Set("state", state)));}, std::move(reply))); return;
     }
-    if (method == "importArcRead" && args.size() == 1 && args[0].is_string()) {
+    // The second argument carries the interface language's words for the
+    // file dialog and for a Space Arc left unnamed; the Island's pages hold
+    // the catalog, and this code has none of its own.
+    if (method == "importArcRead" && (args.size() == 1 || (args.size() == 2 && args[1].is_dict())) && args[0].is_string()) {
       if (picker_reply_) {std::move(reply).Run(Error("import-busy")); return;}
       ++generation_; Call("discard", {}, base::BindOnce([](base::Value) {}));
-      if (args[0].GetString() == "arc") {ReadArc(tab_import::ArcPath(), "arc", std::move(reply)); return;}
+      std::u16string title = u"Choose Arc’s StorableSidebar.json";
+      arc_untitled_ = "Space {n}";
+      if (args.size() == 2) {
+        const auto* words_title = args[1].GetDict().FindString("title");
+        const auto* words_untitled = args[1].GetDict().FindString("untitled");
+        if (words_title && !words_title->empty() && words_title->size() <= 300) title = base::UTF8ToUTF16(*words_title);
+        if (words_untitled && words_untitled->size() <= 120 && words_untitled->find("{n}") != std::string::npos) arc_untitled_ = *words_untitled;
+      }
+      if (args[0].GetString() == "arc") {ReadArc(std::nullopt, "arc", std::move(reply)); return;}
       if (args[0].GetString() == "file" && !picker_reply_) {
         picker_reply_ = std::move(reply);
         picker_ = ui::SelectFileDialog::Create(this, nullptr);
         ui::SelectFileDialog::FileTypeInfo types; types.extensions = {{FILE_PATH_LITERAL("json")}};
-        picker_->SelectFile(ui::SelectFileDialog::SELECT_OPEN_FILE, u"Choose StorableSidebar.json", {}, &types, 1,
+        picker_->SelectFile(ui::SelectFileDialog::SELECT_OPEN_FILE, title, {}, &types, 1,
             FILE_PATH_LITERAL("json"), browser_->GetWindow()->GetNativeWindow()); return;
       }
     }
     if (method == "importArcApply" && args.size() == 2 && args[0].is_string() && args[1].is_dict()) {
-      auto request = args.Clone(); request.Append(SpaceNames()); request.Append(SpaceRoom());
+      auto request = args.Clone(); request.Append(SpaceNames()); request.Append(SpaceRoom()); request.Append(arc_untitled_);
       applying_ = true;
       Call("arcPlan", std::move(request), base::BindOnce(&TabImporter::ApplyArc, weak_.GetWeakPtr(), args[0].GetString(), FinishApply(std::move(reply)))); return;
     }
@@ -122,14 +139,19 @@ class TabImporter : public ui::SelectFileDialog::Listener {
     return names;
   }
   int SpaceRoom() const {return std::max(0, 25 - static_cast<int>(SpaceNames().size()));}
-  void ReadArc(base::FilePath path, std::string source, Reply reply) {
-    if (path.empty()) {std::move(reply).Run(Error("missing")); return;}
+  // |chosen| is the file the person picked; without one, Arc's own place.
+  void ReadArc(std::optional<base::FilePath> chosen, std::string source, Reply reply) {
+    if (chosen ? chosen->empty() : !tab_import::kArcHasHome) {std::move(reply).Run(Error("missing")); return;}
     ++arc_reads_; const auto generation = generation_;
-    base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()}, base::BindOnce(&tab_import::ReadStable, path, tab_import::kArcLimit),
+    base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()},
+        base::BindOnce([](std::optional<base::FilePath> chosen) {
+          const auto path = chosen ? *chosen : tab_import::ArcPath();
+          return path.empty() ? tab_import::ReadResult{{}, "missing"} : tab_import::ReadStable(path, tab_import::kArcLimit);
+        }, std::move(chosen)),
         base::BindOnce([](base::WeakPtr<TabImporter> self, uint64_t generation, std::string source, Reply reply, tab_import::ReadResult read) {
           if (!self || generation != self->generation_) {std::move(reply).Run(Error("session-unavailable")); return;}
           if (!read.error.empty()) {std::move(reply).Run(Error(read.error)); return;}
-          self->Call("arcOpen", base::ListValue().Append(std::move(read.bytes)).Append(source).Append(self->SpaceRoom()), std::move(reply));
+          self->Call("arcOpen", base::ListValue().Append(std::move(read.bytes)).Append(source).Append(self->SpaceRoom()).Append(self->arc_untitled_), std::move(reply));
         }, weak_.GetWeakPtr(), generation, std::move(source), std::move(reply)));
   }
   void SourceRead(uint64_t generation, std::string label, bool after_quit, Reply reply, tab_import::SourceRead read) {
@@ -150,11 +172,15 @@ class TabImporter : public ui::SelectFileDialog::Listener {
     Call("open", base::ListValue().Append(base::Base64Encode(read.newest.bytes)).Append(label), std::move(fallback));
   }
  private:
+  // The apply that is running ends the busy state when it answers, whatever
+  // else the page asked for meanwhile: tied to the session's generation, a
+  // sources refresh during an apply left every later apply refused as busy.
+  // An earlier apply's late answer never ends a newer one's.
   Reply FinishApply(Reply reply) {
-    return base::BindOnce([](base::WeakPtr<TabImporter> self, uint64_t generation, Reply reply, base::Value result) {
-      if (self && self->generation_ == generation) self->applying_ = false;
+    return base::BindOnce([](base::WeakPtr<TabImporter> self, uint64_t apply, Reply reply, base::Value result) {
+      if (self && self->apply_ == apply) self->applying_ = false;
       std::move(reply).Run(std::move(result));
-    }, weak_.GetWeakPtr(), generation_, std::move(reply));
+    }, weak_.GetWeakPtr(), ++apply_, std::move(reply));
   }
   void ApplyTabs(std::string session, Reply reply, base::Value plan);
   void ApplyArc(std::string session, Reply reply, base::Value plan);
@@ -162,6 +188,9 @@ class TabImporter : public ui::SelectFileDialog::Listener {
   std::string owner_ = base::Uuid::GenerateRandomV4().AsLowercaseString();
   uint64_t generation_ = 0;
   bool applying_ = false;
+  uint64_t apply_ = 0;
+  // "Space {n}" in the interface language, for a Space Arc left unnamed.
+  std::string arc_untitled_ = "Space {n}";
   std::vector<tab_import::Source> sources_;
   int reads_ = 0, arc_reads_ = 0;
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
@@ -343,6 +372,10 @@ void TabImporter::ApplyArc(std::string session, Reply reply, base::Value plan) {
         if (result.contains("error")) {std::move(reply).Run(base::Value(std::move(result))); return;}
         if (!profile) {std::move(reply).Run(Error("profile-unavailable")); return;}
         RecoverImportedSpaceNames(profile.get(), records);
+        // Shipping's applyArcImport and createSpaces: an Arc import is the
+        // checklist's Bring your tabs, and its Spaces are the first space.
+        NoteChecklistTask(profile.get(), "tabs");
+        if (!names.empty()) NoteChecklistTask(profile.get(), "space");
         for (auto* owner : Owner::Live()) {
           if (owner->browser->GetProfile() != profile.get() || !owner->view ||
               (self && self->browser_ == owner->browser)) continue;

@@ -79,9 +79,14 @@ test('a running Chrome is marked as each platform\'s Chrome marks itself', () =>
   assert.throws(() => runningBrowserMarker('freebsd'));
 });
 test('on Windows the Arc fixture is reached through Arc\'s own Store folder', async () => {
-  const {ARC_WINDOWS_FOLDER, linkArcFolder} = await import('./adapters/import.mjs');
+  const {ARC_WINDOWS_FOLDER, ARC_WINDOWS_PACKAGE_PREFIX, linkArcFolder} = await import('./adapters/import.mjs');
   const source = (await import('node:fs')).readFileSync(new URL('../blanc/browser/ui/tab_import.inc', import.meta.url), 'utf8');
-  assert.ok(source.includes(`AppendASCII("${ARC_WINDOWS_FOLDER.join('/')}/StorableSidebar.json")`), 'matches tab_import.inc ArcPath on Windows');
+  // ArcPath finds the package by its prefix under Packages and reads the same
+  // file inside it; the fixture's folder is one such package.
+  assert.ok(source.includes(`AppendASCII("${ARC_WINDOWS_FOLDER[0]}")`) && source.includes(`FILE_PATH_LITERAL("${ARC_WINDOWS_PACKAGE_PREFIX}*")`), 'matches tab_import.inc ArcPath\'s package search on Windows');
+  assert.ok(ARC_WINDOWS_FOLDER[1].startsWith(ARC_WINDOWS_PACKAGE_PREFIX) && ARC_WINDOWS_FOLDER[1].length > ARC_WINDOWS_PACKAGE_PREFIX.length);
+  assert.ok(source.includes(`AppendASCII("${ARC_WINDOWS_FOLDER.slice(2).join('/')}/StorableSidebar.json")`), 'matches the file inside the package');
+  assert.ok(!source.includes(ARC_WINDOWS_FOLDER[1]), 'expected no fixed package name in tab_import.inc');
   const calls = [];
   const fsApi = {mkdirSync: p => calls.push(['mkdir', p]), existsSync: () => false, symlinkSync: (t, p, k) => calls.push(['link', t, p, k])};
   assert.equal(linkArcFolder('/home', 'darwin', fsApi), false);

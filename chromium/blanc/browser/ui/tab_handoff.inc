@@ -96,12 +96,16 @@ class TabHandoff final {
   TabHandoff();
   ~TabHandoff();
   // True when |url| is a handoff link, whatever comes of it: it is never a
-  // navigation.
-  bool Queue(const GURL& url);
+  // navigation. |startup_complete| is false while Blanc is still bringing
+  // its first window, which then takes a link that found none.
+  bool Queue(const GURL& url, bool startup_complete = true);
   // A window's host has started: a link kept while no window showed begins.
   base::DictValue Projection(BrowserWindowInterface* browser);
   void Accept(BrowserWindowInterface* browser, bool new_window, base::OnceCallback<void(base::Value)> reply);
   void Cancel(BrowserWindowInterface* browser);
+  // The handoff's window is gone: its list goes with it, as shipping drops a
+  // pending handoff when its window closes.
+  void WindowClosed(int session_id);
   void SetRelayForTesting(std::string origin) { relay_ = std::move(origin); }
 
  private:
@@ -113,6 +117,8 @@ class TabHandoff final {
   void Fail(const std::string& code);
   void Reset();
   void Sheet(const char* action);
+  // An ordinary window for a link that arrived when none was open.
+  void OpenWindowForPending();
   BrowserWindowInterface* Window() const;
 
   State state_ = State::kNone;
@@ -165,15 +171,37 @@ void TabHandoff::Reset() {
   window_ = SessionID::InvalidValue();
 }
 
-bool TabHandoff::Queue(const GURL& url) {
+bool TabHandoff::Queue(const GURL& url, bool startup_complete) {
   if (!url.SchemeIs(kTabHandoffScheme)) return false;
+  // A handoff whose window has gone can never be answered: without this, it
+  // kept every later link from starting until Blanc quit.
+  if (state_ != State::kNone && !Window()) Reset();
   if (state_ == State::kLoading || state_ == State::kReady) { Sheet("show"); return true; }
   auto* browser = RouteWindow();
-  // No ordinary window yet: the first link is kept for the next one.
-  if (!browser) { if (pending_link_.empty()) pending_link_ = url.possibly_invalid_spec(); return true; }
+  if (!browser) {
+    // No ordinary window: the first link is kept for the next one, whose
+    // Island asks for it as it loads (Projection). While Blanc starts, that
+    // is the window the launch brings. Afterwards nothing would open one
+    // (every window closed, or only a mini window left) and the link did
+    // nothing the person could see, so it opens a window itself, in the
+    // profile used last, as a web link arriving with no window does.
+    if (pending_link_.empty()) pending_link_ = url.possibly_invalid_spec();
+    if (startup_complete) OpenWindowForPending();
+    return true;
+  }
   if (state_ == State::kError) { Sheet("hide"); Reset(); }
-  Start(url.possibly_invalid_spec(), browser);
+  // A link kept while no window was open keeps its place: a later one never
+  // replaces it (shipping's queueTabHandoff).
+  const std::string link = pending_link_.empty() ? url.possibly_invalid_spec() : std::exchange(pending_link_, std::string());
+  Start(link, browser);
   return true;
+}
+
+void TabHandoff::OpenWindowForPending() {
+  auto* created = EnsureRouteWindow();
+  if (!created || created->IsDeleteScheduled()) return;
+  if (created->GetTabStripModel()->empty()) chrome::AddAndReturnTabAt(created, GURL("chrome://newtab/"), -1, true);
+  created->GetWindow()->Show();
 }
 
 void TabHandoff::Start(const std::string& link, BrowserWindowInterface* browser) {
@@ -235,6 +263,7 @@ void TabHandoff::Parsed(uint64_t generation, bool ok, const std::string& text) {
 
 void TabHandoff::Claimed(uint64_t generation, std::optional<std::string> body) {
   if (generation != generation_ || state_ != State::kLoading || !loader_) return;
+  if (!Window()) { Reset(); return; }
   const int net_error = loader_->NetError();
   const bool responded = loader_->ResponseInfo() && loader_->ResponseInfo()->headers;
   loader_.reset();
@@ -253,6 +282,7 @@ void TabHandoff::Claimed(uint64_t generation, std::optional<std::string> body) {
 
 void TabHandoff::Opened(uint64_t generation, bool ok, const std::string& text) {
   if (generation != generation_ || state_ != State::kLoading) return;
+  if (!Window()) { Reset(); return; }
   runner_.reset();
   auto opened = ok ? base::JSONReader::ReadDict(text, base::JSON_PARSE_RFC) : std::nullopt;
   if (!opened) { Fail("generic"); return; }
@@ -313,6 +343,11 @@ void TabHandoff::Cancel(BrowserWindowInterface* browser) {
   if (state_ == State::kNone || !browser || browser->GetSessionID() != window_) return;
   Reset();
 }
+
+void TabHandoff::WindowClosed(int session_id) {
+  if (state_ != State::kNone && window_.id() == session_id) Reset();
+}
+void TabHandoffWindowClosed(int session_id) { TabHandoff::Get()->WindowClosed(session_id); }
 
 // The tabs open quiet, in order, all or none, with the source's active tab
 // in front (shipping's createQuietTabsBatch).

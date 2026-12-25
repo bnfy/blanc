@@ -1776,6 +1776,7 @@ void ForgetMiniWindow(BrowserWindowInterface* browser);
 // A window that closes before its Island answered spacePendingOpen tells
 // the window that asked (below PendingSpaceOpens).
 void AbandonPendingSpaceOpen(int session_id);
+void TabHandoffWindowClosed(int session_id);
 void MiniWindowFocusChanged(BrowserWindowInterface* browser);
 
 // Favorites is a page in a tab of its own (F63; owner, November 18, 2026),
@@ -2003,6 +2004,7 @@ class Owner : public base::SupportsUserData::Data,
   ~Owner() override {
     ForgetMiniWindow(browser);
     AbandonPendingSpaceOpen(session_id);
+    TabHandoffWindowClosed(session_id);
     Live().erase(this);
     CancelInstallIfLastWindow(nullptr);
 #if !BUILDFLAG(IS_MAC)
@@ -15756,7 +15758,7 @@ void OpenMiniWindow() { CreateMiniWindow(); }
 
 bool OpenExternalLink(const GURL& url, bool startup_complete, bool trusted) {
   // A blanc-import: link is a tab handoff (N20), never a page to load.
-  if (IsEnabled() && TabHandoff::Get()->Queue(url)) return true;
+  if (IsEnabled() && TabHandoff::Get()->Queue(url, startup_complete)) return true;
   // A local file never reaches Chromium's own startup tabs: Blanc opens a
   // supported HTML document itself and drops everything else (N15).
   if (url.SchemeIsFile() && IsEnabled()) { OpenLocalHtmlFile(url); return true; }

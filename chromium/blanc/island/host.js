@@ -2168,6 +2168,14 @@
     const timer = setTimeout(done, 1000);
     window.addEventListener('resize', grown);
   });
+  // A sheet that replaces another closes it: the import session or the
+  // handoff list goes with the page it belonged to, as hideSheet drops them.
+  // Without this the list stayed held with no sheet showing, and the next
+  // handoff link brought the old list back instead of being claimed.
+  async function leftSheet(page) {
+    if (page === 'tab-import') await request('importDiscard').catch(() => {});
+    if (page === 'tab-handoff' && !handoffKeeps) await request('tabHandoffCancel').catch(() => {});
+  }
   async function showSettingsSheet(section) {
     railDismiss('surface');
     // Re-invoking Settings closes it, as shipping's showUtilityPage toggles.
@@ -2177,9 +2185,12 @@
     if (epoch !== sheet.epoch) return;
     hoverStepWith({ type: 'ineligible' });
     if (sheet.frame) { sheet.frame.hidden = true; sheet.frame.src = 'about:blank'; }
+    const left = sheet.page;
     sheet.page = 'settings';
     sheet.escapeArmed = false;
     sheet.escapeListeners.clear();
+    await leftSheet(left);
+    if (epoch !== sheet.epoch) return;
     const label = strip.contentWindow?.blancI18n?.t;
     if (label) {
       settingsSheet.querySelector('[role="dialog"]').setAttribute('aria-label', label('settings.page.heading'));
@@ -2249,9 +2260,12 @@
     if (epoch !== sheet.epoch) return;
     hoverStepWith({ type: 'ineligible' });
     sheet.frame ??= createSheetFrame();
+    const left = sheet.page === name ? null : sheet.page;
     sheet.page = name;
     sheet.escapeArmed = false;
     sheet.escapeListeners.clear();
+    await leftSheet(left);
+    if (epoch !== sheet.epoch) return;
     if (!settingsSheet.hidden) {
       settingsSheet.hidden = true;
       await request('settingsSheet', ['hide']).catch(() => {});
@@ -2394,7 +2408,13 @@
         return result;
       },
       arcDetect: () => call('importArcDetect'),
-      arcRead: source => call('importArcRead', [String(source)]),
+      // Native code has no catalog: the file dialog's title and the name
+      // for a Space Arc left unnamed go with the request, in shipping's words.
+      arcRead: source => {
+        const t = strip.contentWindow?.blancI18n?.t;
+        const words = t ? { title: t('arcImport.chooseFile.title'), untitled: t('arcImport.untitledSpace', { n: '{n}' }) } : {};
+        return call('importArcRead', [String(source), words]);
+      },
       arcApply: async (id, request) => {
         const result = await call('importArcApply', [String(id), request]);
         if (result?.ok) await announceSpaces();
