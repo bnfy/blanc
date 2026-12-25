@@ -233,9 +233,11 @@ async function main(argv) {
       await value('sync.joinWithCode', [code]);
       return device;
     };
+    // With the Spaces switch on a full pass takes more requests than one window allows, and the
+    // phone waits each window out: a minute, or two when a pass of its own was already under way.
     const phonePass = async () => {
       await value('sync.resetRequestWindowForTest');
-      await value('sync.syncNow', [], 120);
+      await value('sync.syncNow', [], 240);
     };
     const peerTabs = device => {
       const list = [...device.sync.listRemoteDevices()].flatMap(entry => [...entry.tabs]);
