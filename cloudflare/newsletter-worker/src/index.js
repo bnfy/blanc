@@ -5,6 +5,7 @@
 // flow but never share keys: joining the Mail waitlist or the Android beta
 // list does not subscribe anyone to the newsletter.
 
+import { ambassadorResult } from './ambassador-page.js';
 import { newsletterPage } from './newsletter-page.js';
 import { fineLink, renderEmail } from './email.js';
 import { addToSegment, addressToRemove, removeFromSegment, verifyWebhook } from './resend-sync.js';
@@ -370,22 +371,8 @@ async function applicationBody(request) {
   throw new TypeError('unsupported content type');
 }
 
-function applicationResult(request, cors, status, message, payload) {
-  if (!isNativeFormRequest(request)) return json(payload, status, cors);
-  return new Response(
-    `<!doctype html><meta charset="utf-8"><title>${status < 400 ? 'Application received' : 'Application not sent'}</title><h1>${status < 400 ? 'Application received' : 'Application not sent'}</h1><p>${message}</p><p><a href="https://blanc.day/ambassadors#apply">Return to the ambassador page</a></p>`,
-    {
-      status,
-      headers: {
-        ...cors,
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'no-store',
-        'Content-Security-Policy': "default-src 'none'; style-src 'none'; base-uri 'none'; form-action 'none'",
-        'X-Content-Type-Options': 'nosniff',
-        'Referrer-Policy': 'no-referrer',
-      },
-    }
-  );
+function applicationResult(request, cors, state) {
+  return ambassadorResult(state, { native: isNativeFormRequest(request), cors });
 }
 
 async function ambassadorRateLimit(env, ip) {
@@ -402,44 +389,27 @@ async function handleAmbassadorApplication(request, env, cors) {
   const missing = missingConfig(env, ['RESEND_API_KEY', 'NEWSLETTER_FROM', 'AMBASSADOR_TO']);
   if (missing.length) {
     logFailure('config-missing', { list: 'ambassador', missing });
-    return applicationResult(
-      request, cors, 503, 'The form is temporarily unavailable. Please try again later.',
-      { error: 'service unavailable' }
-    );
+    return applicationResult(request, cors, 'unavailable');
   }
   const limitState = await ambassadorRateLimit(env, request.headers.get('CF-Connecting-IP'));
-  if (limitState === 'limited') return applicationResult(
-    request, cors, 429, 'Please wait a minute and try again.', { error: 'rate-limited' }
-  );
+  if (limitState === 'limited') return applicationResult(request, cors, 'limited');
   if (limitState === 'unavailable') {
     logFailure('rate-limiter-unavailable', { list: 'ambassador' });
-    return applicationResult(
-      request, cors, 503, 'The form is temporarily unavailable. Please try again later.',
-      { error: 'service unavailable' }
-    );
+    return applicationResult(request, cors, 'unavailable');
   }
 
   let body;
   try { body = await applicationBody(request); }
   catch {
-    return applicationResult(
-      request, cors, 400, 'The application could not be read. Please return and try again.',
-      { error: 'bad request' }
-    );
+    return applicationResult(request, cors, 'unreadable');
   }
-  if (!body || typeof body !== 'object') return applicationResult(
-    request, cors, 400, 'The application could not be read. Please return and try again.',
-    { error: 'bad request' }
-  );
+  if (!body || typeof body !== 'object') return applicationResult(request, cors, 'unreadable');
 
   // Never report success for an application we did not deliver. The page
   // clears browser-autofill false positives on a trusted submit; a remaining
   // value is rejected so an applicant cannot receive a false confirmation.
   if (typeof body.blancCheck === 'string' && body.blancCheck.trim() !== '') {
-    return applicationResult(
-      request, cors, 400, 'An automatic form filler changed an extra field. Please return and try again.',
-      { error: 'spam check' }
-    );
+    return applicationResult(request, cors, 'autofill');
   }
 
   const name = normalizedLine(body.name, MAX_NAME_LENGTH);
@@ -451,10 +421,7 @@ async function handleAmbassadorApplication(request, env, cors) {
     email.length > MAX_EMAIL_LENGTH || !EMAIL_RE.test(email) ||
     !validProfileUrl(profileUrl) ||
     introduction.length < 20 || introduction.length > MAX_INTRODUCTION_LENGTH
-  ) return applicationResult(
-    request, cors, 400, 'One or more details need another look. Please return and try again.',
-    { error: 'invalid application' }
-  );
+  ) return applicationResult(request, cors, 'invalid');
 
   const idempotencyHash = await sha256([email, profileUrl, introduction].join('\n'));
   let delivered = false;
@@ -486,14 +453,8 @@ async function handleAmbassadorApplication(request, env, cors) {
     logFailure('application-not-sent', errorDetails(error));
   }
   return delivered
-    ? applicationResult(
-      request, cors, 202, 'Thank you. We will review your work and reply if the pilot looks like a fit.',
-      { ok: true }
-    )
-    : applicationResult(
-      request, cors, 503, 'The application could not be delivered. Please return and try again later.',
-      { error: 'service unavailable' }
-    );
+    ? applicationResult(request, cors, 'received')
+    : applicationResult(request, cors, 'unsent');
 }
 
 const htmlResult = (title, message) => new Response(
@@ -701,10 +662,7 @@ async function formRoute(request, cors, route, handler) {
   } catch (error) {
     logFailure('unhandled-error', { route, ...errorDetails(error) });
     return route === '/ambassador-apply'
-      ? applicationResult(
-        request, cors, 503, 'The form is temporarily unavailable. Please try again later.',
-        { error: 'service unavailable' }
-      )
+      ? applicationResult(request, cors, 'unavailable')
       : json({ error: 'service unavailable' }, 503, cors);
   }
 }

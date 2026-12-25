@@ -82,7 +82,8 @@ while IFS= read -r -d '' path; do
       website=true
       ;;
     # The signup endpoint and result pages are covered by --test-site.
-    cloudflare/newsletter-worker/src/index.js|cloudflare/newsletter-worker/src/newsletter-page.js|test/unit/newsletter-worker.test.js|\
+    cloudflare/newsletter-worker/src/index.js|cloudflare/newsletter-worker/src/newsletter-page.js|\
+    cloudflare/newsletter-worker/src/ambassador-page.js|test/unit/newsletter-worker.test.js|\
     site/*|test/site/*|functions/measurement-region.js|.github/workflows/site.yml|scripts/ci-website-paths.sh)
       website=true
       ;;

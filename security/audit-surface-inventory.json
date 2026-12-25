@@ -54,7 +54,7 @@
     },
     {
       "file": "cloudflare/newsletter-worker/src/index.js",
-      "sha256": "ac5431447d8bed3496dfdd24e19a135bd8eed333bd16763f3c967be81c39052a",
+      "sha256": "92dba233a68c707f744beba728745976c04f397e45c686f2ade60049183e37d4",
       "literalChannels": [],
       "role": "privileged implementation or service"
     },

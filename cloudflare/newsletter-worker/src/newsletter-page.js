@@ -156,16 +156,30 @@ footer{padding-block:12px 18px;color:#625644;font-size:15px}
 @keyframes pop{from{opacity:0;transform:scale(.69)}}
 `;
 
-export async function newsletterPage(state, localPreview = false) {
-  const page = pages[state];
+export function newsletterPage(state, localPreview = false) {
+  const page = { ...pages[state], long: state !== 'confirmed', back: state === 'unsubscribed' };
+  const art = state === 'confirmed' || state === 'expired' ? envelope(state === 'confirmed') : plane;
+  return renderResult(page, art, { localPreview });
+}
+
+// Only pass trusted static copy and artwork here. No submitted form fields.
+export async function renderResult(page, art, { status = 200, cors = {}, localPreview = false } = {}) {
   const origin = localPreview ? '' : 'https://blanc.day';
   const css = `
 @font-face{font-family:Allo;src:url(${origin}/fonts/allo/allo-text-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:AlloDisplay;src:url(${origin}/fonts/allo/allo-display-latin.woff2) format("woff2");font-weight:900;font-display:swap}
 ${styles}`;
   // Permit exactly this stylesheet without enabling scripts or inline styles elsewhere.
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(css));
-  const hash = btoa(String.fromCharCode(...new Uint8Array(digest)));
+  let policy;
+  let nonce = '';
+  try {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(css));
+    policy = 'sha256-' + btoa(String.fromCharCode(...new Uint8Array(digest)));
+  } catch {
+    // A digest failure in the application handler must still produce a 503 page.
+    nonce = crypto.randomUUID();
+    policy = 'nonce-' + nonce;
+  }
   const assets = localPreview ? "'self'" : origin;
   const html = `<!doctype html>
 <html lang="en">
@@ -174,7 +188,7 @@ ${styles}`;
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${page.title} | Blanc 2</title>
   <link rel="icon" type="image/svg+xml" crossorigin="anonymous" href="${origin}/blanc-2/Paint-2.svg">
-  <style>${css}</style>
+  <style${nonce ? ' nonce="' + nonce + '"' : ''}>${css}</style>
 </head>
 <body>
   <header>
@@ -183,20 +197,22 @@ ${styles}`;
   </header>
   <main>
     <svg class="art" aria-hidden="true" viewBox="0 0 540 290" fill="none">
-      ${state === 'confirmed' || state === 'expired' ? envelope(state === 'confirmed') : plane}
+      ${art}
     </svg>
-    <h1${state === 'confirmed' ? '' : ' class="long"'}>${page.headline}<span>.</span></h1>
+    <h1${page.long ? ' class="long"' : ''}>${page.headline}<span>.</span></h1>
     <p>${page.copy}</p>
-    <a class="action${page.path === '/' ? ' home' : ''}" href="${origin}${page.path}">${page.action}<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12H21M14 5L21 12 14 19"/></svg></a>
+    <a class="action${page.back ? ' home' : ''}" href="${origin}${page.path}">${page.action}<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12H21M14 5L21 12 14 19"/></svg></a>
   </main>
   <footer><span>© ${new Date().getUTCFullYear()} Bananify</span><a href="${origin}/privacy">Privacy policy</a></footer>
 </body>
 </html>`;
   return new Response(html, {
+    status,
     headers: {
+      ...cors,
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
-      'Content-Security-Policy': `default-src 'none'; style-src 'sha256-${hash}'; img-src ${assets}; font-src ${assets}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+      'Content-Security-Policy': `default-src 'none'; style-src '${policy}'; img-src ${assets}; font-src ${assets}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
       'Referrer-Policy': 'no-referrer',
       'X-Content-Type-Options': 'nosniff',
       'X-Robots-Tag': 'noindex, nofollow',
