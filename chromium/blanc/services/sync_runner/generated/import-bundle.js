@@ -210,6 +210,9 @@ const tabs=createTabImportSessionStore(), arcs=new Map();
 setInterval(()=>{tabs.expireIdleSessions();for(const [key,value] of arcs)if(Date.now()-value.at>15*60*1000)arcs.delete(key);},60000).unref();
 const ownerOf=key=>({runtimeId:key,profileId:'native-owner'});
 function valid(owner,id){return tabs.ownSession(id,ownerOf(owner));}
+// A Space Arc left unnamed, in the interface language: native code passes
+// the catalog's "Space {n}" (shipping's arcImport.untitledSpace).
+const untitled=words=>n=>(typeof words==='string'&&words.length<=120&&words.includes('{n}')?words:'Space {n}').replace('{n}',String(n));
 function projection(owner,id){const owned=valid(owner,id);return owned.error?owned:{sessionId:id,generation:owned.generation,...tabs.projectCandidates(id,ownerOf(owner))};}
 function parse(bytes){
  if(typeof bytes!=='string'||bytes.length>Math.ceil(64*1024*1024/3)*4)return {error:'session-too-large'};
@@ -255,8 +258,8 @@ module.exports=function(owner,command,args=[]){
  if(command==='arcOpen'){
   arcs.delete(owner);const parsed=parseArcSidebar(args[0]);if(parsed.error)return parsed;
   if(!parsed.spaces.some(s=>s.tabs.length)&&!parsed.favorites.length)return {error:'empty'};
-  const ids=new Map(),id=uuid();let unnamed=0;
-  const spaces=parsed.spaces.map(s=>{const opaque=`space-${ids.size+1}`;ids.set(opaque,s.sourceSpaceId);return {id:opaque,name:s.name??`Space ${++unnamed}`,tabCount:s.tabs.length,pinnedCount:s.tabs.filter(t=>t.section==='pinned'&&t.folderKey===null).length,todayCount:s.tabs.filter(t=>t.section==='today'&&t.folderKey===null).length,folderCount:s.folders.length,separateProfile:s.arcProfile==='custom'};});
+  const ids=new Map(),id=uuid(),name=untitled(args[3]);let unnamed=0;
+  const spaces=parsed.spaces.map(s=>{const opaque=`space-${ids.size+1}`;ids.set(opaque,s.sourceSpaceId);return {id:opaque,name:s.name??name(++unnamed),tabCount:s.tabs.length,pinnedCount:s.tabs.filter(t=>t.section==='pinned'&&t.folderKey===null).length,todayCount:s.tabs.filter(t=>t.section==='today'&&t.folderKey===null).length,folderCount:s.folders.length,separateProfile:s.arcProfile==='custom'};});
   arcs.set(owner,{id,parsed,ids,at:Date.now()});
   return {sessionId:id,source:args[1]==='file'?'file':'arc',spaces,favoritesCount:parsed.favorites.length,skippedCount:parsed.skippedCount,remainingSlots:args[2]??0};
  }
@@ -266,7 +269,7 @@ module.exports=function(owner,command,args=[]){
   if(ids.some(id=>!current.ids.has(id)))return {error:'invalid-selection'};
   const favorites=request.favorites===true?current.parsed.favorites:[];
   if(!ids.length&&!favorites.length)return {error:'nothing-selected'};
-  const planned=planArcSpacesImport({spaces:current.parsed.spaces,selectedSpaceIds:ids.map(id=>current.ids.get(id)),existingWorkspaceNames:args[2]??[],remainingSlots:args[3]??0,untitledName:n=>`Space ${n}`,randomId:uuid});
+  const planned=planArcSpacesImport({spaces:current.parsed.spaces,selectedSpaceIds:ids.map(id=>current.ids.get(id)),existingWorkspaceNames:args[2]??[],remainingSlots:args[3]??0,untitledName:untitled(args[4]),randomId:uuid});
   if(planned.error)return planned;
   if(planned.noRoom.length)return {error:'no-room',remainingSlots:args[3]??0};
   return {spaces:planned.planned.map(({name,capture})=>({name,capture})),favorites,emptyCount:planned.empty.length,droppedCount:planned.planned.reduce((n,s)=>n+s.droppedCount,0)};

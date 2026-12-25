@@ -59,3 +59,15 @@ test('isolated import bundle is generated from the pin and cannot dispatch Sync'
  let answer;device.context.__call('sync.enable','[]',(ok,text)=>answer={ok,text});
  assert.deepEqual(answer,{ok:false,text:'forbidden'});assert.deepEqual(device.calls,[]);
 });
+test('a Space Arc left unnamed is named in the words native code passes, in English when it passes none',()=>{
+ const sidebar=JSON.stringify({sidebar:{containers:[{spaces:['s1',{id:'s1',newContainerIDs:[{pinned:{}},'p1',{unpinned:{}},'u1']}],
+  items:['p1',{id:'p1',childrenIds:['t1']},'u1',{id:'u1',childrenIds:[]},
+   't1',{id:'t1',parentID:'p1',data:{tab:{savedURL:'https://example.com/',savedTitle:'Example'}}}]}]}});
+ for(const [words,name] of [['Espace {n}','Espace 1'],[undefined,'Space 1'],['Espace','Space 1'],[7,'Space 1'],['x'.repeat(121)+'{n}','Space 1']]){
+  const a=importer(),opened=a.call('window','arcOpen',sidebar,'file',5,words);
+  assert.equal(opened.error,undefined,JSON.stringify(opened));
+  assert.deepEqual(opened.spaces.map(s=>s.name),[name]);
+  const planned=a.call('window','arcPlan',opened.sessionId,{spaceIds:[opened.spaces[0].id]},[],5,words);
+  assert.deepEqual(planned.spaces?.map(s=>s.name),[name],JSON.stringify(planned));
+ }
+});

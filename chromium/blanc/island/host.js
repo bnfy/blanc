@@ -2408,7 +2408,13 @@
         return result;
       },
       arcDetect: () => call('importArcDetect'),
-      arcRead: source => call('importArcRead', [String(source)]),
+      // Native code has no catalog: the file dialog's title and the name
+      // for a Space Arc left unnamed go with the request, in shipping's words.
+      arcRead: source => {
+        const t = strip.contentWindow?.blancI18n?.t;
+        const words = t ? { title: t('arcImport.chooseFile.title'), untitled: t('arcImport.untitledSpace', { n: '{n}' }) } : {};
+        return call('importArcRead', [String(source), words]);
+      },
       arcApply: async (id, request) => {
         const result = await call('importArcApply', [String(id), request]);
         if (result?.ok) await announceSpaces();
