@@ -218,9 +218,9 @@ struct BrowserInfo {
   // read these too, since each keeps the same files in a folder of its own.
   const char* variant = "";
   // Opera keeps a profile's files in "Default", as Chromium does, in its
-  // current versions, and in this folder itself in older ones and in Opera
-  // GX: when the folder holds no profile folder to read, it is read as the
-  // one profile.
+  // current versions (Opera, Beta, Developer and GX alike, checked on Windows
+  // and the Mac on December 25, 2026), and in this folder itself in older ones: when the
+  // folder holds no profile folder to read, it is read as the one profile.
   bool own_profile = false;
   // Windows: under the roaming application data folder, where Opera keeps
   // its data; every other browser here uses the local one.
@@ -290,8 +290,12 @@ constexpr BrowserInfo kBrowsers[] = {
     {"opera", "Opera", ".config/opera", "", true},
     {"opera", "Opera Beta", ".config/opera-beta", "Beta", true},
     {"opera", "Opera Developer", ".config/opera-developer", "Developer", true},
+    {"opera", "Opera GX", ".config/opera-gx", "GX", true},
     {"opera", "Opera (Flatpak)", ".var/app/com.opera.Opera/config/opera", "Flatpak", true},
+    {"opera", "Opera GX (Flatpak)", ".var/app/com.opera.opera-gx/config/opera-gx", "GX, Flatpak", true},
     {"opera", "Opera (Snap)", "snap/opera/current/.config/opera", "Snap", true},
+    {"opera", "Opera Developer (Snap)", "snap/opera-developer/current/.config/opera-developer", "Developer, Snap", true},
+    {"opera", "Opera GX (Snap)", "snap/opera-gx/current/.config/opera-gx", "GX, Snap", true},
     {"chromium", "Chromium", ".config/chromium"},
     {"chromium", "Chromium (Flatpak)", ".var/app/org.chromium.Chromium/config/chromium", "Flatpak"},
     {"chromium", "Chromium (Snap)", "snap/chromium/common/chromium", "Snap"},

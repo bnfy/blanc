@@ -580,8 +580,14 @@ void DesktopSyncService::Status(bool ok, const std::string& json) {
     if (!account || account->empty()) { self->Finish(); return; }
     if (*account != *self->state_.FindString("account")) {
       auto fresh = ClearedState(self->state_, *account);
+      // A switch goes straight from one account to another, never through off:
+      // the old one's upload question goes, and an account another device
+      // started isn't one this computer did. Joining from off keeps the mark.
+      const bool asked = !self->pending_uploads_.empty();
+      if (!self->state_.FindString("account")->empty()) self->started_account_ = false;
       self->pending_uploads_.clear(); self->confirmation_.reset(); self->recovered_incoming_.clear(); self->applied_settings_.clear();
       self->offered_settings_.clear();
+      if (asked) self->Notify("first-upload", "{\"count\":0}");
       self->Commit(std::move(fresh), base::BindOnce(&DesktopSyncService::Favorites, self));
     } else self->Favorites();
   }, weak_factory_.GetWeakPtr()));

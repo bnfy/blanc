@@ -21,9 +21,28 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-25 — Settings → Sync moves this computer to another sync with a code; unreleased.**
+  Moving took turning Sync off and joining again. More options now has
+  shipping's row, **Connect to a different sync with a code** (patch 0165;
+  `sync.switchWithCode`, which the runner already had). The code is resolved
+  first, so a wrong one changes nothing. The form has a field of its own, since
+  the page empties the others at every sync event, and shipping's box for
+  erasing the old server copy is left out, as on the phones: Turn off has it,
+  and the bridge takes the code alone. The runner goes from one account to the
+  next without the service seeing Sync off, so `Status()` drops the old
+  account's upload question and start mark itself, and the call may wait past
+  30 s for the runner's request window. As after turn off and join, Favorites
+  synced before go to the new account without a question. Patch totals: 156
+  desktop patches touching 503 files (842 file diffs, 1,526 hunks), counted
+  with `patches/baseline/`. Checked on the Mac Studio's Prototype:
+  `native-sync-switch-account` (6 checks, two accounts on a local server, a
+  switch back that waited 73 s showing no error), `native-sync-page-faults` (5)
+  and `sync-layout`, with the form pictured in light and dark at 640 and 1280.
+  Not checked: Windows and Linux builds, the form in another language on
+  screen, the production server, and a computer that shares Spaces.
 - **2026-12-25 — Both imports read Opera, and the browser cards draw their logos; unreleased.**
   Bring Your Tabs and the Favorites import now read Opera, Opera Beta, Opera
-  Developer and Opera GX, and on Linux Opera's Flatpak and Snap folders
+  Developer and Opera GX, and on Linux their Flatpak and Snap folders
   (`first_run.inc`, `kBrowsers`). A folder without a `Default` profile is read
   as its own one profile (`own_profile`), and on Windows Opera's folders are
   under the roaming data folder (`roaming`). The Favorites import brings
@@ -44,9 +63,30 @@ hardware stays pending.
   import acceptance cases, none retried; the page looked at in light and dark.
   The changed C++ compiled alone with the flags of seven Windows and Linux
   outputs and the Mac beta's, a planted error in the Windows branch failing
-  first. Not checked: any of this in a running Windows or Linux browser, and
-  the folder names of Opera on Windows, of its Beta, Developer and GX editions,
-  and of its Flatpak and Snap, which come from public descriptions.
+  first. The four Windows folder names were confirmed the same day in the
+  Windows 11 VM by running Opera 142, Opera Beta 126, Opera Developer 144 and
+  Opera GX 142 unpacked, each with its own default folder: all are under the
+  roaming data folder with a `Default` profile, and hold a `lockfile` only
+  while they run. The Mac names of Beta, Developer and GX were confirmed the
+  same day, running the same versions on the Mac Studio with temporary homes:
+  each has a `Default` profile, and `SingletonLock` only while it runs. On
+  Linux, Opera Beta 126 and Opera Developer 144 (x64, on the build server)
+  keep theirs in `~/.config/opera-beta` and `~/.config/opera-developer`, also
+  with a `Default` profile, and the test in `LinuxSourceRunning` told each
+  apart open and closed, a lock left by a killed browser included. Every
+  Opera Snap and Flatpak was then installed and run on a throwaway GitHub
+  runner (run 51855651016): the Snaps of Opera 143, Opera Developer 144 and
+  Opera GX 142 and the Flatpaks of Opera 142 and Opera GX 142. The two folders
+  already listed were right, and four packages the imports missed are added:
+  Opera GX (`~/.config/opera-gx`), its Flatpak and Snap, and the Opera
+  Developer Snap. Opera publishes no Beta Snap or Flatpak. The ordinary Opera
+  GX package itself wasn't run; its folder follows its Snap and Flatpak, which
+  both write `opera-gx` in their config folder. The new rows compiled alone
+  with the flags of four Linux outputs, a planted error failing first, and
+  `native-tab-import-sources` now seeds all four. A Flatpak that was killed
+  leaves its lock behind, so it counts as running until it is opened and
+  closed again, as `LinuxSourceRunning` notes. Not checked: any of this in a
+  running Windows or Linux browser. Opera GX's side profiles aren't read.
 - **2026-12-25 — Bring Your Tabs offers the first 500 tabs of a browser that has more; unreleased.**
   Shipping's parser stops at the 501st tab, and the page said "This profile has
   more than 500 open tabs. Nothing was changed.", so a person with 503 tabs
@@ -221,7 +261,8 @@ hardware stays pending.
   turn-off (3); Windows and Linux were not built; `tests/desktop-sync.mjs` was
   not rerun. Left open (Favorites one address per pass is fixed in the entry
   above): the page is
-  English only; `sync.switchWithCode` is not offered; folder order and empty
+  English only; `sync.switchWithCode` is not offered (it is since December
+  25); folder order and empty
   folders (`favoritesLayout`) need a newer runner than v1.46.0.
 - **2026-12-24 — The open-tabs switch shows no error after a change that worked; unreleased.**
   Turning **Open tabs: From this device** on or off always ended with "Could

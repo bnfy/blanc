@@ -124,7 +124,7 @@ test('Turn on Sync and Turn off may wait for the runner\'s request window, like 
 using blanc::sync_merge::MayWaitForRunnerWindow;
 int main() {
  for (const char* method : {"sync.startNew", "sync.disable", "sync.syncNow", "sync.enable",
-      "sync.joinWithCode", "desktop.spaces.preview", "desktop.spaces.apply"})
+      "sync.joinWithCode", "sync.switchWithCode", "desktop.spaces.preview", "desktop.spaces.apply"})
   assert(MayWaitForRunnerWindow(method));
  for (const char* method : {"sync.status", "sync.setSyncTabs", "sync.beginPairing",
       "settings.setSettings", "bookmarks.exportForSync", "runner.flush", "", "sync.startNewer"})

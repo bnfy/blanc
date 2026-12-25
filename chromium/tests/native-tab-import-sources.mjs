@@ -41,6 +41,10 @@ const INSTALLS={
   ['chrome','Google Chrome (Flatpak)','.var/app/com.google.Chrome/config/google-chrome','Flatpak',''],
   ['edge','Microsoft Edge Dev','.config/microsoft-edge-dev','Dev',''],
   ['brave','Brave Nightly','.config/BraveSoftware/Brave-Browser-Nightly','Nightly',''],
+  ['opera','Opera GX','.config/opera-gx','GX',''],
+  ['opera','Opera GX (Flatpak)','.var/app/com.opera.opera-gx/config/opera-gx','GX, Flatpak',''],
+  ['opera','Opera Developer (Snap)','snap/opera-developer/current/.config/opera-developer','Developer, Snap',''],
+  ['opera','Opera GX (Snap)','snap/opera-gx/current/.config/opera-gx','GX, Snap',''],
   ['chromium','Chromium (Snap)','snap/chromium/common/chromium','Snap',''],
   ['vivaldi','Vivaldi Snapshot','.config/vivaldi-snapshot','Snapshot','']],
 }[process.platform];
@@ -79,7 +83,7 @@ try{
  // 2. One card per browser; Chrome's lists every install of it, named.
  const cards=await w.waitFor(()=>page(`return [...document.querySelectorAll('.tab-import-browser-btn')].map(card=>card.querySelector('.tab-import-browser-name')?.textContent);`),
   names=>names.length>0,'the browser cards',10000);
- const families={chrome:'Google Chrome',edge:'Microsoft Edge',brave:'Brave',chromium:'Chromium',vivaldi:'Vivaldi'};
+ const families={chrome:'Google Chrome',edge:'Microsoft Edge',brave:'Brave',chromium:'Chromium',opera:'Opera',vivaldi:'Vivaldi'};
  assert.deepEqual([...cards].sort(),[...new Set(INSTALLS.map(([id])=>families[id]))].sort());
  await page(`[...document.querySelectorAll('.tab-import-browser-btn')].find(card=>card.querySelector('.tab-import-browser-name')?.textContent==='Google Chrome').click();`);
  const chrome=INSTALLS.filter(([id])=>id==='chrome');

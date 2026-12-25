@@ -291,9 +291,10 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     ResolveJavascriptCallback(callback, base::Value(std::move(state)));
   }
   static bool ValidSyncCall(std::string_view method, const base::ListValue& args) {
-    // No general runner gateway: no sharedContext, stores, or keys;
-    // account switching or raw tab/Space snapshots. Explicit server erasure
-    // accepts only a boolean alongside the normal disable operation. The sharing
+    // No general runner gateway: no sharedContext, stores, keys or raw
+    // tab/Space snapshots. Explicit server erasure accepts only a boolean
+    // alongside the normal disable operation; a switch to another account
+    // takes the code alone, so it can't erase the one it leaves. The sharing
     // switch accepts only a boolean; native code supplies the tab inventory.
     if (method == "sync.status" || method == "sync.syncNow" ||
         method == "sync.beginPairing" ||
@@ -324,7 +325,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
         args[0].GetString().size() <= 320 && base::UTF8ToUTF16(args[0].GetString()).size() <= 80;
     if (method == "sync.setSyncTabs") return args.size() == 1 && args[0].is_bool();
     if (method == "sync.setPairingWatch") return args.size() == 1 && args[0].is_bool();
-    if (method == "sync.joinWithCode")
+    if (method == "sync.joinWithCode" || method == "sync.switchWithCode")
       return args.size() == 1 && args[0].is_string() &&
              args[0].GetString().size() <= 8192;
     if (method != "sync.startNew" && method != "sync.preflight" &&

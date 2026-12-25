@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 433> kStrings_en = {{
+inline constexpr std::array<String, 438> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -250,6 +250,11 @@ inline constexpr std::array<String, 433> kStrings_en = {{
     {"blancSyncNotFound", u"Nothing was found under that name and passphrase. Check for typos, including capital letters, then try again."},
     {"blancSyncNow", u"Sync now"},
     {"blancSyncDisable", u"Turn off"},
+    {"blancSyncSwitchOpen", u"Connect to a different sync with a code"},
+    {"blancSyncSwitchHint", u"Moves this device to another sync, using a code from one of that sync’s devices."},
+    {"blancSyncSwitchEnterCode", u"Enter code"},
+    {"blancSyncSwitchTitle", u"This device will leave its current sync, “{name}”."},
+    {"blancSyncSwitchBody", u"Your favorites and settings stay on this device. Other devices on “{name}” are not affected."},
     {"blancSyncTurnOffTitle", u"Turn off sync"},
     {"blancSyncTurnOffHint", u"This device stops syncing. Its favorites and settings stay as they are."},
     {"blancSyncWipe", u"Also delete synced data"},
@@ -449,7 +454,7 @@ inline constexpr std::array<String, 433> kStrings_en = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 433> kStrings_de = {{
+inline constexpr std::array<String, 438> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -685,6 +690,11 @@ inline constexpr std::array<String, 433> kStrings_de = {{
     {"blancSyncNotFound", u"Unter diesem Namen und dieser Passphrase wurde nichts gefunden. Prüfe auf Tippfehler, auch bei Groß- und Kleinschreibung, und versuche es erneut."},
     {"blancSyncNow", u"Jetzt synchronisieren"},
     {"blancSyncDisable", u"Ausschalten"},
+    {"blancSyncSwitchOpen", u"Mit einer anderen Synchronisierung per Code verbinden"},
+    {"blancSyncSwitchHint", u"Verschiebt dieses Gerät in eine andere Synchronisierung, mit einem Code von einem ihrer Geräte."},
+    {"blancSyncSwitchEnterCode", u"Code eingeben"},
+    {"blancSyncSwitchTitle", u"Dieses Gerät verlässt seine aktuelle Synchronisierung „{name}“."},
+    {"blancSyncSwitchBody", u"Deine Favoriten und Einstellungen bleiben auf diesem Gerät. Andere Geräte in „{name}“ sind nicht betroffen."},
     {"blancSyncTurnOffTitle", u"Synchronisierung ausschalten"},
     {"blancSyncTurnOffHint", u"Dieses Gerät synchronisiert nicht mehr. Seine Favoriten und Einstellungen bleiben, wie sie sind."},
     {"blancSyncWipe", u"Auch synchronisierte Daten löschen"},
@@ -884,7 +894,7 @@ inline constexpr std::array<String, 433> kStrings_de = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 433> kStrings_es = {{
+inline constexpr std::array<String, 438> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -1120,6 +1130,11 @@ inline constexpr std::array<String, 433> kStrings_es = {{
     {"blancSyncNotFound", u"No se encontró nada con ese nombre y esa frase de contraseña. Revisa si hay errores, incluidas las mayúsculas, e inténtalo de nuevo."},
     {"blancSyncNow", u"Sincronizar ahora"},
     {"blancSyncDisable", u"Desactivar"},
+    {"blancSyncSwitchOpen", u"Conectar con otra sincronización mediante un código"},
+    {"blancSyncSwitchHint", u"Mueve este dispositivo a otra sincronización con un código de uno de sus dispositivos."},
+    {"blancSyncSwitchEnterCode", u"Escribir código"},
+    {"blancSyncSwitchTitle", u"Este dispositivo dejará su sincronización actual, «{name}»."},
+    {"blancSyncSwitchBody", u"Tus favoritos y ajustes se quedan en este dispositivo. Los demás dispositivos de «{name}» no se ven afectados."},
     {"blancSyncTurnOffTitle", u"Desactivar la sincronización"},
     {"blancSyncTurnOffHint", u"Este dispositivo deja de sincronizarse. Sus favoritos y ajustes se quedan como están."},
     {"blancSyncWipe", u"Borrar también los datos sincronizados"},
@@ -1319,7 +1334,7 @@ inline constexpr std::array<String, 433> kStrings_es = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 433> kStrings_fr = {{
+inline constexpr std::array<String, 438> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -1555,6 +1570,11 @@ inline constexpr std::array<String, 433> kStrings_fr = {{
     {"blancSyncNotFound", u"Rien n’a été trouvé avec ce nom et cette phrase secrète. Vérifiez les fautes de frappe, majuscules comprises, puis réessayez."},
     {"blancSyncNow", u"Synchroniser maintenant"},
     {"blancSyncDisable", u"Désactiver"},
+    {"blancSyncSwitchOpen", u"Se connecter à une autre synchronisation avec un code"},
+    {"blancSyncSwitchHint", u"Déplace cet appareil vers une autre synchronisation, avec un code provenant de l’un de ses appareils."},
+    {"blancSyncSwitchEnterCode", u"Saisir un code"},
+    {"blancSyncSwitchTitle", u"Cet appareil va quitter sa synchronisation actuelle, « {name} »."},
+    {"blancSyncSwitchBody", u"Vos favoris et réglages restent sur cet appareil. Les autres appareils de « {name} » ne sont pas concernés."},
     {"blancSyncTurnOffTitle", u"Désactiver la synchronisation"},
     {"blancSyncTurnOffHint", u"Cet appareil cesse de se synchroniser. Ses favoris et réglages restent tels quels."},
     {"blancSyncWipe", u"Supprimer aussi les données synchronisées"},
@@ -1754,7 +1774,7 @@ inline constexpr std::array<String, 433> kStrings_fr = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 433> kStrings_it = {{
+inline constexpr std::array<String, 438> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -1990,6 +2010,11 @@ inline constexpr std::array<String, 433> kStrings_it = {{
     {"blancSyncNotFound", u"Non è stato trovato nulla con quel nome e quella passphrase. Controlla eventuali errori di battitura, maiuscole comprese, poi riprova."},
     {"blancSyncNow", u"Sincronizza ora"},
     {"blancSyncDisable", u"Disattiva"},
+    {"blancSyncSwitchOpen", u"Collegati a un’altra sincronizzazione con un codice"},
+    {"blancSyncSwitchHint", u"Sposta questo dispositivo in un’altra sincronizzazione, con un codice da uno dei suoi dispositivi."},
+    {"blancSyncSwitchEnterCode", u"Inserisci codice"},
+    {"blancSyncSwitchTitle", u"Questo dispositivo lascerà la sincronizzazione attuale, “{name}”."},
+    {"blancSyncSwitchBody", u"Preferiti e impostazioni restano su questo dispositivo. Gli altri dispositivi di “{name}” non sono coinvolti."},
     {"blancSyncTurnOffTitle", u"Disattiva la sincronizzazione"},
     {"blancSyncTurnOffHint", u"Questo dispositivo smette di sincronizzarsi. I suoi preferiti e le sue impostazioni restano come sono."},
     {"blancSyncWipe", u"Elimina anche i dati sincronizzati"},
@@ -2189,7 +2214,7 @@ inline constexpr std::array<String, 433> kStrings_it = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 433> kStrings_pt_BR = {{
+inline constexpr std::array<String, 438> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -2425,6 +2450,11 @@ inline constexpr std::array<String, 433> kStrings_pt_BR = {{
     {"blancSyncNotFound", u"Nada foi encontrado com esse nome e essa frase secreta. Confira se há erros de digitação, inclusive maiúsculas, e tente de novo."},
     {"blancSyncNow", u"Sincronizar agora"},
     {"blancSyncDisable", u"Desativar"},
+    {"blancSyncSwitchOpen", u"Conectar a outra sincronização com um código"},
+    {"blancSyncSwitchHint", u"Move este dispositivo para outra sincronização, usando um código de um dos dispositivos dela."},
+    {"blancSyncSwitchEnterCode", u"Digitar código"},
+    {"blancSyncSwitchTitle", u"Este dispositivo vai sair da sincronização atual, “{name}”."},
+    {"blancSyncSwitchBody", u"Seus favoritos e ajustes ficam neste dispositivo. Os outros dispositivos em “{name}” não são afetados."},
     {"blancSyncTurnOffTitle", u"Desativar a sincronização"},
     {"blancSyncTurnOffHint", u"Este dispositivo para de sincronizar. Os favoritos e configurações dele continuam como estão."},
     {"blancSyncWipe", u"Apagar também os dados sincronizados"},
