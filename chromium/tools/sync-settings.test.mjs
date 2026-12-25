@@ -65,7 +65,7 @@ function harness(){
    {getCss:()=>'',getHtml:()=>''},
  };
  vm.runInNewContext(code,context);
- const el=new Element();el.$=Object.fromEntries(['syncCode','syncHandle','syncPassphrase'].map(id=>[id,{value:'',focus(){}}]));
+ const el=new Element();el.$=Object.fromEntries(['syncCode','syncHandle','syncPassphrase','syncSwitchCode'].map(id=>[id,{value:'',focus(){}}]));
  el.state_=state;
  return {el,api,calls,state,off};
 }
@@ -74,12 +74,14 @@ const settle=async el=>{for(let n=0;n<100&&el.busy_;n++)await new Promise(resolv
 test('native bridge rejects arbitrary runner exports and malformed argument shapes',()=>{
  const validator=native.slice(native.indexOf('static bool ValidSyncCall'),native.indexOf('void HandleSyncCall'));
  const methods=[...new Set([...validator.matchAll(/method [!=]= "([^"]+)"/g)].map(m=>m[1]))].sort();
- assert.deepEqual(methods,['desktop.spaces.acknowledge','desktop.spaces.apply','desktop.spaces.armPairing','desktop.spaces.preview','desktop.spaces.status','sync.beginPairing','sync.cancelPairing','sync.copyRecoveryCode','sync.disable','sync.dismissRecoveryPrompt','sync.enable','sync.joinWithCode','sync.pairingState','sync.preflight','sync.setPairingWatch','sync.setSyncTabs','sync.setThisDeviceName','sync.startNew','sync.status','sync.syncNow']);
+ assert.deepEqual(methods,['desktop.spaces.acknowledge','desktop.spaces.apply','desktop.spaces.armPairing','desktop.spaces.preview','desktop.spaces.status','sync.beginPairing','sync.cancelPairing','sync.copyRecoveryCode','sync.disable','sync.dismissRecoveryPrompt','sync.enable','sync.joinWithCode','sync.pairingState','sync.preflight','sync.setPairingWatch','sync.setSyncTabs','sync.setThisDeviceName','sync.startNew','sync.status','sync.switchWithCode','sync.syncNow']);
  assert.match(validator,/value\.size\(\) == 2/);
  assert.match(validator,/selections->size\(\) > 25/);
  assert.match(validator,/\*mode != "copy" && \*mode != "rejoin"/);
  assert.ok(!methods.some(method=>/push|rowDone|hold|sharedContext/.test(method)));
  assert.match(validator,/sync\.pairingState"\) return args\.empty\(\)/);
+ // A switch takes the code alone: the page can't ask for the old account to be erased with it.
+ assert.match(validator,/method == "sync\.joinWithCode" \|\| method == "sync\.switchWithCode"\)\s*return args\.size\(\) == 1 && args\[0\]\.is_string\(\)/);
  assert.match(validator,/method == "sync\.disable" \? "wipeRemote" : "local"/);
  assert.match(validator,/args\.size\(\) == 1 && args\[0\]\.is_dict\(\) && args\[0\]\.GetDict\(\)\.size\(\) == 1/);
  assert.match(validator,/FindBool\(key\)\.has_value\(\)/);
@@ -491,4 +493,69 @@ test('the page says how many favorites are not syncing, in the singular for one'
  assert.equal(el.state_.unsyncedFavorites,2);
  el.onSyncChanged_({event:'status',value:on,pendingFirstUpload:0,unsyncedFavorites:0});
  assert.equal(el.state_.unsyncedFavorites,0);
+});
+
+// Moving to another sync took turning Sync off, then joining. The runner does both as one step,
+// after it has the new account's key, so a wrong code leaves this computer where it was.
+const joinedPage=()=>{
+ const h=harness();
+ const mine={...h.off,enabled:true,handle:'Mine',lastSyncedAt:5};
+ h.el.state_={...h.state,status:mine};h.api.state=async()=>h.el.state_;
+ return {...h,mine};
+};
+const type=(el,code)=>{el.$.syncSwitchCode.value=code;el.onSwitchCodeInput_();};
+const submit=el=>el.onSwitchSubmit_({preventDefault(){}});
+
+test('a code moves this computer to another sync, once, and says which',{skip:!ts},async()=>{
+ const {el,calls,api,mine}=joinedPage();
+ api.call=async(method,args=[])=>{calls.push({method,args});
+  return method==='desktop.spaces.status'?{enabled:false}:{ok:true,status:{...mine,handle:'Studio'}};};
+ el.spaces_={enabled:true};
+ el.onSwitchOpenClick_();assert.equal(el.switching_,true);
+ type(el,'k7mr-4px2');assert.equal(el.switchValid_,true);
+ submit(el);submit(el);await settle(el);
+ assert.deepEqual(calls.map(c=>[c.method,JSON.stringify(c.args)]),
+  [['sync.switchWithCode','["k7mr-4px2"]'],['desktop.spaces.status','[]']]);
+ assert.equal(el.state_.status.handle,'Studio');
+ assert.equal(el.joined_,strings.get('blancSyncConnectedTo').replace('{name}','Studio'));
+ assert.equal(el.notice_,'');assert.equal(el.switching_,false);assert.equal(el.$.syncSwitchCode.value,'');
+ assert.equal(el.spaces_.enabled,false,'Spaces sync belongs to the sync that was left');
+});
+
+test('a code that is refused leaves the form open and this computer in its sync',{skip:!ts},async()=>{
+ const {el,api,mine}=joinedPage();
+ api.call=async()=>({ok:false,error:'pair-not-found',status:mine});
+ el.onSwitchOpenClick_();
+ type(el,'K7MR');submit(el);assert.equal(el.busy_,false,'half a code asks nothing');
+ assert.equal(el.notice_,strings.get('blancSyncPairInvalid'));
+ type(el,'K7MR-4PX2');submit(el);await settle(el);
+ assert.equal(el.notice_,strings.get('blancSyncPairNotFound'));
+ assert.equal(el.joined_,'');assert.equal(el.switching_,true);assert.equal(el.state_.status.handle,'Mine');
+});
+
+test('a switch whose first sync fails has still moved, so the form closes and the error shows',{skip:!ts},async()=>{
+ const {el,api,mine}=joinedPage();
+ api.call=async()=>({ok:false,error:'offline',status:{...mine,handle:'Studio',lastSyncedAt:0}});
+ el.onSwitchOpenClick_();type(el,'K7MR-4PX2');submit(el);await settle(el);
+ assert.equal(el.switching_,false);assert.equal(el.notice_,strings.get('blancSyncOffline'));
+});
+
+// Every sync event empties the page's other fields while Sync is on.
+test('a sync that runs while the code is typed leaves the code alone; Cancel empties it',{skip:!ts},()=>{
+ const {el,mine}=joinedPage();
+ el.onSwitchOpenClick_();type(el,'K7MR-4PX2');
+ el.onSyncChanged_({event:'status',value:{...mine,lastSyncedAt:6},pendingFirstUpload:0});
+ assert.equal(el.$.syncSwitchCode.value,'K7MR-4PX2');assert.equal(el.switchValid_,true);assert.equal(el.switching_,true);
+ el.onSwitchCancelClick_();
+ assert.equal(el.$.syncSwitchCode.value,'');assert.equal(el.switchValid_,false);assert.equal(el.switching_,false);
+});
+
+test('More options offers the switch in shipping\'s words, without the erase box',()=>{
+ const html=read(path.join(web,'blanc_sync_page/blanc_sync_page.html'));
+ const more=html.slice(html.indexOf('id="syncMore"'),html.indexOf('id="syncTurnOffLabel"'));
+ for(const id of ['syncSwitchOpen','syncSwitchForm','syncSwitchCode','syncSwitchConnect','syncSwitchCancel'])assert.match(more,new RegExp(`id="${id}"`),id);
+ assert.equal(strings.get('blancSyncSwitchOpen'),'Connect to a different sync with a code');
+ assert.equal(strings.get('blancSyncSwitchTitle'),'This device will leave its current sync, “{name}”.');
+ assert.equal(strings.get('blancSyncSwitchBody'),'Your favorites and settings stay on this device. Other devices on “{name}” are not affected.');
+ assert.doesNotMatch(more,/checkbox/);
 });

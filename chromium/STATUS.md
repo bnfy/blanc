@@ -21,6 +21,25 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-25 — Settings → Sync moves this computer to another sync with a code; unreleased.**
+  Moving took turning Sync off and joining again. More options now has
+  shipping's row, **Connect to a different sync with a code** (patch 0165;
+  `sync.switchWithCode`, which the runner already had). The code is resolved
+  first, so a wrong one changes nothing. The form has a field of its own, since
+  the page empties the others at every sync event, and shipping's box for
+  erasing the old server copy is left out, as on the phones: Turn off has it,
+  and the bridge takes the code alone. The runner goes from one account to the
+  next without the service seeing Sync off, so `Status()` drops the old
+  account's upload question and start mark itself, and the call may wait past
+  30 s for the runner's request window. As after turn off and join, Favorites
+  synced before go to the new account without a question. Patch totals: 156
+  desktop patches touching 503 files (842 file diffs, 1,526 hunks), counted
+  with `patches/baseline/`. Checked on the Mac Studio's Prototype:
+  `native-sync-switch-account` (6 checks, two accounts on a local server, a
+  switch back that waited 73 s showing no error), `native-sync-page-faults` (5)
+  and `sync-layout`, with the form pictured in light and dark at 640 and 1280.
+  Not checked: Windows and Linux builds, the form in another language on
+  screen, the production server, and a computer that shares Spaces.
 - **2026-12-25 — Both imports read Opera, and the browser cards draw their logos; unreleased.**
   Bring Your Tabs and the Favorites import now read Opera, Opera Beta, Opera
   Developer and Opera GX, and on Linux their Flatpak and Snap folders
@@ -242,7 +261,8 @@ hardware stays pending.
   turn-off (3); Windows and Linux were not built; `tests/desktop-sync.mjs` was
   not rerun. Left open (Favorites one address per pass is fixed in the entry
   above): the page is
-  English only; `sync.switchWithCode` is not offered; folder order and empty
+  English only; `sync.switchWithCode` is not offered (it is since December
+  25); folder order and empty
   folders (`favoritesLayout`) need a newer runner than v1.46.0.
 - **2026-12-24 — The open-tabs switch shows no error after a change that worked; unreleased.**
   Turning **Open tabs: From this device** on or off always ended with "Could

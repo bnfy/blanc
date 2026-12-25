@@ -284,3 +284,17 @@ test('the upload journal holds a pass of addresses, and one written before batch
   const plan = cc.slice(cc.indexOf('void DesktopSyncService::PlanFavorites('), cc.indexOf('void DesktopSyncService::ApplyFavorites('));
   assert.match(plan, /publish_entries\.size\(\) == 1/);
 });
+
+// A switch goes from one account to another without the service ever seeing Sync off.
+test('moving straight to another account drops the old one\'s upload question and start mark', () => {
+  const service = fs.readFileSync(new URL('../blanc/browser/sync/desktop_sync_service.cc', import.meta.url), 'utf8');
+  const status = service.slice(service.indexOf('void DesktopSyncService::Status('), service.indexOf('base::DictValue DesktopSyncService::LocalFavorites('));
+  const moved = status.slice(status.indexOf('if (*account != *self->state_.FindString("account"))'), status.indexOf('} else self->Favorites();'));
+  // Joining from off keeps the mark startNew left; leaving a known account ends it.
+  assert.match(moved, /if \(!self->state_\.FindString\("account"\)->empty\(\)\) self->started_account_ = false;/);
+  // The page shows PendingFirstUploadCount(), so the question is forgotten before it is told.
+  const told = moved.indexOf('if (asked) self->Notify("first-upload", "{\\"count\\":0}");');
+  assert.ok(told > 0, 'the page is told the old question is gone');
+  assert.ok(moved.indexOf('const bool asked = !self->pending_uploads_.empty();') < moved.indexOf('self->pending_uploads_.clear()'));
+  assert.ok(told > moved.indexOf('self->pending_uploads_.clear()'), 'after it is forgotten');
+});

@@ -261,6 +261,12 @@ export const STRINGS = [
   ['blancSyncNotFound', 'settings.sync.nothingWasFoundUnder'],
   ['blancSyncNow', 'settings.sync.syncNow'],
   ['blancSyncDisable', 'settings.sync.syncDisable'],
+  // Moving this computer to another sync (More options).
+  ['blancSyncSwitchOpen', 'settings.sync.switch.open'],
+  ['blancSyncSwitchHint', 'settings.sync.switch.hint'],
+  ['blancSyncSwitchEnterCode', 'settings.sync.switch.enterCode'],
+  ['blancSyncSwitchTitle', 'settings.sync.switch.title'],
+  ['blancSyncSwitchBody', 'settings.sync.switch.body'],
   ['blancSyncTurnOffTitle', 'settings.sync.turnOff.title'],
   ['blancSyncTurnOffHint', 'settings.sync.turnOff.hint'],
   ['blancSyncWipe', 'settings.sync.syncWipe'],

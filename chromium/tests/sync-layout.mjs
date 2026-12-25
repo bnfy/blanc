@@ -81,6 +81,21 @@ try{
    const lowerState=await audit();result.captures.push({file:lower,section:'turn-off',...lowerState});
    if(!before){const row=lowerState.checks.find(c=>c.id==='syncWipe');assert.ok(row.input.y>=0&&row.text.bottom<=lowerState.viewport.height&&lowerState.off.bottom<=lowerState.viewport.height,'turn-off capture includes checkbox, label and button');}
    if(!before){
+    // Connect to a different sync with a code, open.
+    assert.equal(await w.call('settingsSyncPairingAct','switch-open'),true);
+    await w.waitFor(()=>w.call('settingsSyncPairingDom'),v=>v?.switchFormVisible,'the switch form');
+    const form=await readSettings(w,(_a,d)=>{const root=d.find('settings-blanc-sync-page').shadowRoot,e=root.getElementById('syncSwitchForm');e.scrollIntoView({block:'center',behavior:'instant'});
+     const box=id=>{const r=root.getElementById(id).getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};};
+     return Object.fromEntries(['syncSwitchForm','syncSwitchTitle','syncSwitchBody','syncSwitchCode','syncSwitchCodeHint','syncSwitchConnect','syncSwitchCancel'].map(id=>[id,box(id)]));});
+    const picture=`${size}-${theme}-switch.png`;
+    const view=await page.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});fs.writeFileSync(path.join(out,picture),Buffer.from(view.data,'base64'));
+    result.captures.push({file:picture,form});
+    for(const [id,b] of Object.entries(form))assert.ok(b.x>=0&&b.right<=state.viewport.width,`${id} fits the page`);
+    assert.ok(form.syncSwitchCode.y>form.syncSwitchBody.bottom&&form.syncSwitchConnect.y>form.syncSwitchCode.bottom,'nothing overlaps');
+    assert.equal(await w.call('settingsSyncPairingAct','switch-cancel'),true);
+    result.checks.push({name:`${size} ${theme}: the form for another sync fits`,result:'pass'});
+   }
+   if(!before){
     for(const row of state.checks){
      assert.ok(row.input.width<=20&&row.input.width>=10,JSON.stringify(row));
      assert.ok(row.input.x-row.label.x<=2,JSON.stringify(row));

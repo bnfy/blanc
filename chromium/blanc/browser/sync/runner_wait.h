@@ -14,7 +14,7 @@ namespace blanc::sync_merge {
 // right after it was turned off, the window is still spent.
 inline bool MayWaitForRunnerWindow(std::string_view method) {
   for (std::string_view allowed : {"sync.syncNow", "sync.startNew",
-       "sync.enable", "sync.joinWithCode", "sync.disable",
+       "sync.enable", "sync.joinWithCode", "sync.switchWithCode", "sync.disable",
        "desktop.spaces.preview", "desktop.spaces.apply"})
     if (method == allowed) return true;
   return false;
