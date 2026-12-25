@@ -10399,6 +10399,10 @@
     "message": "Dalla Z alla A",
     "source": "sha256:cc7099db81a0b1e39f229d8a7a4a8f48f3ac433b256c90119fe239d354432718"
   },
+  "android.favorites.sort.yours": {
+    "message": "Il tuo ordine",
+    "source": "sha256:5100b0bed78917c7792bdb9e3b15d562ff00345d4101a0dfe9fb0873307ffef8"
+  },
   "android.favorites.searchClose": {
     "message": "Chiudi ricerca",
     "source": "sha256:1f91ca16912cd253dc4c39f7acf81b6185c3a68046a578956141863996723053"

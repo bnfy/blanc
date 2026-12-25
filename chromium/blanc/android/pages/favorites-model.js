@@ -4,7 +4,7 @@
 // the open folder in the address. No DOM; bookmarks.js draws from these.
 (function () {
   const SEPARATOR = ' › ';
-  const SORTS = Object.freeze(['newest', 'oldest', 'az', 'za']);
+  const SORTS = Object.freeze(['newest', 'oldest', 'az', 'za', 'yours']);
   const SORT_KEY = 'blanc.favorites.sort';
 
   // Search folds in the device's language; a folder's name matches as desktop and Chromium's folder
@@ -69,6 +69,22 @@
     return [...favorites].sort(order);
   }
 
+  // What a folder shows, in order: {folder} and {favorite} rows. "Your order" is the order inside
+  // the folder itself, which Sync keeps as the one chosen on a computer, folders and favorites
+  // mixed. Every other sort puts folders first. Chromium's own folders (Bookmarks bar) come after
+  // the person's; they have no place (`at`) of their own.
+  const fixedRoot = folder => folder.fixed && !folder.path.includes(SEPARATOR);
+  function rows(folder, sort, locale) {
+    const roots = folder.folders.filter(fixedRoot).map(each => ({folder: each}));
+    const own = folder.folders.filter(each => !fixedRoot(each));
+    if (sort === 'yours') {
+      return [...own.map(each => ({folder: each, at: each.at})), ...folder.favorites.map(each => ({favorite: each, at: each.at}))]
+        .sort((a, b) => a.at - b.at).concat(roots);
+    }
+    return [...sortFolders(own, locale).map(each => ({folder: each})), ...roots,
+      ...sortFavorites(folder.favorites, sort, locale).map(each => ({favorite: each}))];
+  }
+
   function crumbs(path) {
     const names = parts(path);
     return [{name: '', path: ''}, ...names.map((name, i) => ({name, path: names.slice(0, i + 1).join(SEPARATOR)}))];
@@ -79,13 +95,14 @@
     if (!wanted) return [];
     const hits = [];
     (function walk(folder) {
-      for (const favorite of folder.favorites) {
-        if (fold(favorite.title).includes(wanted) || fold(favorite.url).includes(wanted)) {
+      for (const {folder: inner, favorite} of rows(folder, 'yours')) {
+        if (inner) walk(inner);
+        else if (fold(favorite.title).includes(wanted) || fold(favorite.url).includes(wanted)) {
           hits.push({favorite, path: folder.path});
         }
       }
-      for (const each of folder.folders) walk(each);
     })(tree);
+    if (sort === 'yours') return hits;
     const hitOf = new Map(hits.map(hit => [hit.favorite, hit]));
     return sortFavorites(hits.map(hit => hit.favorite), sort, locale).map(favorite => hitOf.get(favorite));
   }
@@ -138,7 +155,7 @@
   }
 
   globalThis.BlancFavoritesModel = Object.freeze({
-    SEPARATOR, SORTS, readSort, writeSort, findFolder, nearestFolder, sortFolders, movedPathsFit,
+    SEPARATOR, SORTS, readSort, writeSort, findFolder, nearestFolder, sortFolders, rows, fixedRoot, movedPathsFit,
     sortFavorites, crumbs, search, moveTargets, hashFor, pathFromHash,
   });
 })();
