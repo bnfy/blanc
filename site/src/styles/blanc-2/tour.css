@@ -166,8 +166,10 @@
 .legacy-demos > summary {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
+  width: min(89.8%, 660px);
+  margin-inline: auto;
+  text-wrap: balance;
+  gap: clamp(10px, 2vw, 18px);
   cursor: pointer;
   font-size: clamp(18px, 1.65vw, 24px);
   font-weight: 650;
@@ -175,7 +177,14 @@
   list-style: none;
 }
 .legacy-demos > summary::-webkit-details-marker { display: none; }
-.legacy-demos > summary::after { content: '+'; font-size: 1.4em; }
+.legacy-demos > summary svg { flex: none; }
+.legacy-demos > summary::after {
+  content: '+'; display: grid; place-items: center; margin-left: auto;
+  width: 36px; height: 36px; flex: none; border-radius: 50%;
+  color: var(--ink); background: var(--gold); font-size: 26px; line-height: 1;
+}
+.legacy-demos > summary:hover::after { background: var(--ink); color: var(--paper); }
+.legacy-demos > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .legacy-demos[open] > summary::after { content: '−'; }
 .legacy-demos[open] { padding-bottom: 72px; }
 .legacy-demos .feature-close { background: var(--gold); border: 0; border-radius: 32px; }

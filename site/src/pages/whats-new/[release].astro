@@ -34,7 +34,6 @@ const cover = entries.find(({ current, highlight: h }) => current && !h.platform
   robots={upcoming ? 'noindex,nofollow' : undefined}
   header="minimal"
   analytics={false}
-  newsletterPrompt={false}
 >
   <Blanc2Header slot="header" page="whats-new">
     <a class="wn-changelog" href={anchor ? `/changelog#${anchor}` : '/changelog'}>Full changelog <span aria-hidden="true">↗</span></a>

@@ -19,7 +19,8 @@ export function indexPage(html, path) {
   if (/<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html)) return [];
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
   if (!main) return [];
-  const title = plainText(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? path).replace(/\s*[—|]\s*Blanc.*$/, '');
+  const pageTitle = plainText(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? path).replace(/\s*[—|]\s*Blanc.*$/, '');
+  const title = path === '/blanc-1' ? pageTitle.replace(/^Blanc\b/, 'Blanc 1') : pageTitle;
   const category = path.startsWith('/features') ? 'Features' : path.startsWith('/mail') ? 'Mail' : path.startsWith('/whats-new') || path === '/changelog' ? 'Release notes' : path === '/support' ? 'Support' : 'Website';
   const documents = [];
   // The bang directory already has its own dedicated search. Thousands of
@@ -37,6 +38,11 @@ export function indexPage(html, path) {
     documents.push({ url: `${path}#${id}`, title: plainText(heading), category, text: plainText(block) });
     return ' ';
   });
+  // Guide titles already identify the feature. Start the snippet with its
+  // explanation, leaving out the back link and decorative heading punctuation.
+  if (path.startsWith('/features/') && body.includes('</h1>')) {
+    body = body.slice(body.indexOf('</h1>') + 5);
+  }
   documents.unshift({ url: path, title, category, text: plainText(body) });
   return documents;
 }

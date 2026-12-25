@@ -44,26 +44,25 @@ const social = [
 test('legacy footer groups, legal links and privacy choices work', async () => {
   const page = await openPage(1440, null);
   try {
-    for (const path of ['/blanc-1', '/android-beta']) {
-      await page.goto(`${baseURL}${path}`);
-      const footer = page.locator('#site-footer');
-      assert.deepEqual(await footer.locator('h2').allTextContents(), ['Explore', 'Resources', 'Blanc'], path);
-      for (const [label, links] of Object.entries(groups)) {
-        const found = await footer.locator(`nav[aria-label="${label}"] a`).evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
-        assert.deepEqual(found, links, `${path}: ${label}`);
-      }
-      assert.deepEqual(await footer.locator('nav[aria-label="Legal"] a').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')])), [['Privacy Policy', '/privacy'], ['Terms', '/terms']], path);
-      assert.deepEqual(await footer.locator('nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => a.getAttribute('href'))), social, path);
-      assert.equal(await footer.locator('a[href="https://bnfy.me"]').textContent(), 'Bananify', path);
-      assert.equal(await footer.locator('a[aria-label="Blanc home"]').getAttribute('href'), '/#opening', path);
-      // The tagline was retired on December 12, 2026 (owner).
-      assert.equal(await footer.locator('.website-footer-identity p').count(), 0, `${path}: no tagline`);
-      assert.equal(await footer.getByRole('button', { name: 'Privacy choices' }).count(), 1, path);
-      await footer.getByRole('button', { name: 'Privacy choices' }).click();
-      await page.getByRole('dialog', { name: 'Privacy choices' }).waitFor({ state: 'visible' });
-      await page.getByRole('button', { name: 'Turn off', exact: true }).click();
-      await page.locator('#consent').waitFor({ state: 'hidden' });
+    const path = '/blanc-1';
+    await page.goto(`${baseURL}${path}`);
+    const footer = page.locator('#site-footer');
+    assert.deepEqual(await footer.locator('h2').allTextContents(), ['Explore', 'Resources', 'Blanc'], path);
+    for (const [label, links] of Object.entries(groups)) {
+      const found = await footer.locator(`nav[aria-label="${label}"] a`).evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
+      assert.deepEqual(found, links, `${path}: ${label}`);
     }
+    assert.deepEqual(await footer.locator('nav[aria-label="Legal"] a').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')])), [['Privacy Policy', '/privacy'], ['Terms', '/terms']], path);
+    assert.deepEqual(await footer.locator('nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => a.getAttribute('href'))), social, path);
+    assert.equal(await footer.locator('a[href="https://bnfy.me"]').textContent(), 'Bananify', path);
+    assert.equal(await footer.locator('a[aria-label="Blanc home"]').getAttribute('href'), '/#opening', path);
+    // The tagline was retired on December 12, 2026 (owner).
+    assert.equal(await footer.locator('.website-footer-identity p').count(), 0, `${path}: no tagline`);
+    assert.equal(await footer.getByRole('button', { name: 'Privacy choices' }).count(), 1, path);
+    await footer.getByRole('button', { name: 'Privacy choices' }).click();
+    await page.getByRole('dialog', { name: 'Privacy choices' }).waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: 'Turn off', exact: true }).click();
+    await page.locator('#consent').waitFor({ state: 'hidden' });
   } finally { await page.close(); }
 });
 
@@ -94,7 +93,7 @@ test('footer fits every page and width with its controls inside the viewport', {
   try {
     for (const width of [320, 390, 768, 900, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ['/blanc-1', '/features', '/android-beta', '/ublock-origin-after-chrome', '/404', '/bangs', '/media', '/privacy', '/terms']) {
+      for (const path of ['/blanc-1', '/features', '/download', '/ublock-origin-after-chrome', '/404', '/bangs', '/media', '/privacy', '/terms']) {
         await page.goto(`${baseURL}${path}`);
         await page.evaluate(() => document.fonts.ready);
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -124,7 +123,7 @@ test('a gold horizon rule marks the footer seam on every page profile without ov
   try {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ['/blanc-1', '/android-beta', '/mail/privacy', '/mail']) {
+      for (const path of ['/blanc-1', '/mail/privacy', '/mail']) {
         await page.goto(`${baseURL}${path}`);
         const seam = await page.locator('#site-footer').evaluate(footer => {
           const glow = getComputedStyle(footer, '::before');
@@ -163,7 +162,7 @@ test('footer text meets AA contrast on its band, including the light homepage', 
       // Blanc's footers draw the H3 lockup inline (BlancLockup.astro); its
       // lettering takes the wordmark ink, including the homepage.
       ['/blanc-1', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
-      ['/android-beta', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
+      ['/download', 'rgb(21, 20, 17)', '/blanc-2/Blanc-2-light.svg'],
       ['/privacy', 'rgb(21, 20, 17)', '/blanc-2/Blanc-2-light.svg'],
       ['/terms', 'rgb(21, 20, 17)', '/blanc-2/Blanc-2-light.svg'],
       // The Mail pages pair the Blancmail lettering with the Champagne canvas.
@@ -217,7 +216,7 @@ test('footer column links sit closer with a mouse and keep their rows on touch s
   const rowHeights = async page => {
     await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin
       ? route.continue() : route.abort());
-    await page.goto(`${baseURL}/android-beta`);
+    await page.goto(`${baseURL}/blanc-1`);
     await page.evaluate(() => document.fonts.ready);
     return page.locator('.website-footer-grid nav a').evaluateAll(links => links.map(a => a.getBoundingClientRect().height));
   };
@@ -237,18 +236,17 @@ test('footer column links sit closer with a mouse and keep their rows on touch s
 test('social links are named icons with room to tap', async () => {
   const page = await openPage(1440, null);
   try {
-    for (const path of ['/blanc-1', '/android-beta']) {
-      await page.goto(`${baseURL}${path}`);
-      const links = await page.locator('#site-footer nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => {
-        const box = a.getBoundingClientRect();
-        return { label: a.getAttribute('aria-label'), text: a.textContent.trim(), glyph: !!a.querySelector('svg[aria-hidden="true"] path'), width: box.width, height: box.height };
-      }));
-      assert.deepEqual(links.map(link => link.label), ['Substack', 'X', 'Instagram', 'Threads', 'Facebook', 'TikTok', 'Reddit'].map(name => `Blanc on ${name}`), path);
-      for (const link of links) {
-        assert.equal(link.text, '', `${path}: ${link.label} shows no text`);
-        assert.equal(link.glyph, true, `${path}: ${link.label} glyph`);
-        assert.ok(link.width >= 36 && link.height >= 44, `${path}: ${link.label} target ${link.width}×${link.height}`);
-      }
+    const path = '/blanc-1';
+    await page.goto(`${baseURL}${path}`);
+    const links = await page.locator('#site-footer nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => {
+      const box = a.getBoundingClientRect();
+      return { label: a.getAttribute('aria-label'), text: a.textContent.trim(), glyph: !!a.querySelector('svg[aria-hidden="true"] path'), width: box.width, height: box.height };
+    }));
+    assert.deepEqual(links.map(link => link.label), ['Substack', 'X', 'Instagram', 'Threads', 'Facebook', 'TikTok', 'Reddit'].map(name => `Blanc on ${name}`), path);
+    for (const link of links) {
+      assert.equal(link.text, '', `${path}: ${link.label} shows no text`);
+      assert.equal(link.glyph, true, `${path}: ${link.label} glyph`);
+      assert.ok(link.width >= 36 && link.height >= 44, `${path}: ${link.label} target ${link.width}×${link.height}`);
     }
   } finally { await page.close(); }
 });

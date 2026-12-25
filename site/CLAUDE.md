@@ -230,21 +230,7 @@ runbook in its README). `website` is a honeypot; the Worker keeps a filled one
 off the list but quarantines the address (`hp:`, 30-day TTL, visible in the
 export) since autofill is the one way a human trips it — see the README.
 The endpoint constant lives in the component, so a Worker URL change
-means a site redeploy. The Worker stores only email + signup timestamp in KV;
-no double opt-in yet and unsubscribe is manual (token-gated DELETE) until a
-sending provider is chosen. The privacy page's "Newsletter (optional)" section
-describes exactly this contract — change them together or not at all.
-`components/NewsletterPrompt.astro` is the discreet signup card BaseLayout
-adds to measured, non-legal pages (not `/mail*`, `/ambassadors`, `/patron`):
-bottom corner, shown once per visit only after 8 s on the page and a quarter of it read,
-never while the footer form is on screen, no focus stealing. "Not now" snoozes
-it 60 days and a request from either form stops it for good, through one
-`localStorage` entry (`blanc-newsletter-prompt-v1`) that the privacy page
-discloses. It submits through NewsletterForm's script
-(`form[data-newsletter-prompt]`, `blanc:newsletter-requested` event), so the
-Worker contract stays in one place; `test/site/newsletter-prompt.test.mjs`.
-Add `?newsletter-card` to a page's URL to show it at once for checking; that
-ignores and never writes the memory.
+means a site redeploy. The address joins the list after email confirmation. The footer form is the only signup surface. The last page using the timed signup card, `/android-beta`, now redirects to the Android tab on Download. The older local dismissal entry may still be present on returning devices.
 
 **Blanc Patron (`/patron`):** the footer and the homepage’s studio links
 point here (the header dropped its Patron link on November 23, 2026). It

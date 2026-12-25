@@ -78,7 +78,12 @@ test('Profiles keeps old anchors, the download CTA and the new social card', asy
   assert.equal(await page.locator('.guide-end .guide-button').getAttribute('href'), '/download#betas');
   await page.getByRole('radio', {name: 'Studio'}).click();
   assert.equal(await page.locator('#preview-Studio .sample-inbox').evaluate(el => getComputedStyle(el).animationName), 'profile-swap');
-  await page.locator('a[href="/support#profiles"]').click();
+  const support = page.locator('a[href="/support#profiles"]');
+  await support.scrollIntoViewIfNeeded();
+  await support.click();
+  await page.waitForURL(url => url.pathname === '/support' && url.hash === '#profiles');
+  await page.locator('#profiles[open]').waitFor();
+  assert.ok(await page.locator('#support-product-desktop').isChecked());
   await page.locator('#profiles a[href="/features/profiles"]').click();
   await page.waitForURL(base + '/features/profiles');
 });
