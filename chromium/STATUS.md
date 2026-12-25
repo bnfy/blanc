@@ -134,11 +134,20 @@ hardware stays pending.
   installer files compiled alone with the flags of every Windows and Linux
   output, stable ones included, a planted error failing first. Not checked: any
   of this in a running Windows or Linux browser. `native-tab-handoff-launch.mjs`
-  (Windows and Linux only) is written and hasn't run; the Flatpak, Snap and
-  `XDG_CONFIG_HOME` folders were never read on a real Linux system; the Windows
+  (Windows and Linux only) is written and hasn't run; the
+  `XDG_CONFIG_HOME` folder was never read on a real Linux system; the Windows
   registration needs a stable Windows build installed and uninstalled beside
   the Electron Blanc. A browser with more than 500 tabs was still refused
-  whole; the entry above changes that.
+  whole; the entry above changes that. Later that day every Flatpak and
+  Snap of these browsers was installed and run on throwaway GitHub runners
+  (runs 51864048802 and 51864535654): the seven folders listed were right, and
+  three packages the imports missed are added, the Chrome Dev and Edge Dev
+  Flatpaks and the Vivaldi Snap. All ten keep a `Default` profile there. The
+  new rows compiled alone with the flags of four Linux outputs, a planted error
+  failing first, and `native-tab-import-sources` seeds all three; Blanc itself
+  hasn't yet imported from an installed Flatpak or Snap. A Flatpak browser that
+  was killed leaves its lock behind and so counts as running, as
+  `LinuxSourceRunning` notes.
 - **2026-12-25 — Vertical tab text size follows the interface language; unreleased.**
   The setting's name and hint in Settings → Appearance were the last two Blanc
   strings written in English in `settings_ui.cc`. They now use shipping's own

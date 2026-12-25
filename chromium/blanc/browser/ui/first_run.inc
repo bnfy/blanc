@@ -278,10 +278,12 @@ constexpr BrowserInfo kBrowsers[] = {
     {"chrome", "Google Chrome Dev", ".config/google-chrome-unstable", "Dev"},
     {"chrome", "Google Chrome Canary", ".config/google-chrome-canary", "Canary"},
     {"chrome", "Google Chrome (Flatpak)", ".var/app/com.google.Chrome/config/google-chrome", "Flatpak"},
+    {"chrome", "Google Chrome Dev (Flatpak)", ".var/app/com.google.ChromeDev/config/google-chrome-unstable", "Dev, Flatpak"},
     {"edge", "Microsoft Edge", ".config/microsoft-edge"},
     {"edge", "Microsoft Edge Beta", ".config/microsoft-edge-beta", "Beta"},
     {"edge", "Microsoft Edge Dev", ".config/microsoft-edge-dev", "Dev"},
     {"edge", "Microsoft Edge (Flatpak)", ".var/app/com.microsoft.Edge/config/microsoft-edge", "Flatpak"},
+    {"edge", "Microsoft Edge Dev (Flatpak)", ".var/app/com.microsoft.EdgeDev/config/microsoft-edge-dev", "Dev, Flatpak"},
     {"brave", "Brave", ".config/BraveSoftware/Brave-Browser"},
     {"brave", "Brave Beta", ".config/BraveSoftware/Brave-Browser-Beta", "Beta"},
     {"brave", "Brave Nightly", ".config/BraveSoftware/Brave-Browser-Nightly", "Nightly"},
@@ -302,6 +304,7 @@ constexpr BrowserInfo kBrowsers[] = {
     {"vivaldi", "Vivaldi", ".config/vivaldi"},
     {"vivaldi", "Vivaldi Snapshot", ".config/vivaldi-snapshot", "Snapshot"},
     {"vivaldi", "Vivaldi (Flatpak)", ".var/app/com.vivaldi.Vivaldi/config/vivaldi", "Flatpak"},
+    {"vivaldi", "Vivaldi (Snap)", "snap/vivaldi/current/.config/vivaldi", "Snap"},
 };
 #endif
 
