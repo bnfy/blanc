@@ -998,7 +998,8 @@ const MAX_ORDERS = 4;
 
 // {account, saved: {url: folder key}, left: [folder key], created: [folder key], applied: run, token,
 //  keys: {uuid: order key} of the favorites in ordered folders, folders: {uuid: row}}. A row: {path, order: [uuid], stamp, ordered, run, confirmed, had, and
-//  when they apply: orders, quiet, waiting, gone}. Losing the file publishes nothing.
+//  when they apply: orders, quiet, waiting, gone}. removed: {uuid: {key, run, gone}} of the folders this
+// asked to remove, until a later run has seen them absent. Losing the file publishes nothing.
 let state;
 function load() {
   if (state === undefined) { try { state = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { state = null; } }
@@ -1102,6 +1103,14 @@ function mirror(native) {
   }
   let layout = store().getLayout();
 
+  // Folders removed here for Sync. One that is back in a later run lost its removal with Chromium's
+  // unsaved bookmark file; one that is back in the same run was put back by a person.
+  const removed = new Map(Object.entries(state.removed ?? {}));
+  for (const [id, was] of removed) {
+    if (nodes.has(id) ? was.gone && was.run === run : was.run !== run) removed.delete(id);
+    else if (!nodes.has(id)) was.gone = true;
+  }
+
   // What other devices changed since the last pass, read before this one writes anything. An entry
   // older than the one agreed means the layout's own save was lost, not that anybody changed it.
   const changed = new Set(), behind = new Set();
@@ -1165,7 +1174,8 @@ function mirror(native) {
     if (entry && !entry.gone) continue;
     if (first || (row?.quiet && !moved.has(node.id))) continue;
     // Gone elsewhere, or emptied by Sync and kept by nobody. Everything else is a person's folder.
-    const dropped = row ? !left.has(node.key) && !moved.has(node.id) && (entry?.gone || row.had) : state.created.includes(node.key);
+    const dropped = row ? !left.has(node.key) && !moved.has(node.id) && (entry?.gone || row.had)
+      : state.created.includes(node.key) || removed.get(node.id)?.key === node.key;
     if (dropped) removing.add(node.id);
     else layout = ensureFolder(layout, node.path, clock);
   }
@@ -1181,6 +1191,8 @@ function mirror(native) {
   }
   // Innermost first: native removes only empty folders.
   answer.remove = [...removing];
+  for (const id of removed.keys()) if (nodes.has(id)) removed.delete(id);
+  for (const id of removing) removed.set(id, {key: nodes.get(id).key, run, gone: false});
 
   // Whether a person put this folder's child here on this device.
   const savedHere = (node, child) => {
@@ -1282,7 +1294,7 @@ function mirror(native) {
   }
   const orderKeys = Object.fromEntries([...agreedKeys].filter(([id]) => next[id].ordered).flatMap(([, keys]) => [...keys]).filter(([, key]) => key.startsWith('u:')));
   if (answer.create.length || answer.remove.length || answer.order.length) answer.token = ++state.token;
-  Object.assign(state, {folders: next, keys: orderKeys, saved: {}, left: [], created: create, run, applied: null});
+  Object.assign(state, {folders: next, keys: orderKeys, saved: {}, left: [], created: create, removed: Object.fromEntries(removed), run, applied: null});
   save();
   return answer;
 }

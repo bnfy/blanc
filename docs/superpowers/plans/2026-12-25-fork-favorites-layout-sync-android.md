@@ -26,6 +26,8 @@
 - **The page isn't changed.** It sorts folders A–Z and favorites by its own menu, by the owner's choice, so an order from elsewhere is kept and not shown.
 - **Two fixes in the shared rules come along** from the desktop step, which found them: a folder Sync was never told about stays unnamed when it is emptied, and an empty folder renamed to a name Sync can't use counts as deleting the old name.
 
+- **What both sides hold is remembered at once** (found by check 1). It was written down only about 10 seconds after a favorite arrived, and at the pass after one was saved here. A folder renamed in between was put back, and with this step its empty copy would have gone to every device.
+
 ## Review Focus
 
 - A favorite under Bookmarks bar shares a folder's name: its place survives, and the folder isn't taken away while it is there. (Task 1, Node; Task 2.)
@@ -57,8 +59,9 @@
 
 1. An order and an empty folder arrive; an empty folder goes; removals go both ways; a rename keeps its order; a favorite saved here stays last; one under Bookmarks bar does no harm; at rest nothing is published.
 2. An order survives Blanc ending before Chromium saved it.
+3. A folder deleted elsewhere stays deleted when Blanc ends before Chromium saved it.
 
-- [ ] Run both on the same build with the step skipped and see them fail (the control).
+- [ ] Run them on the same build with the step skipped and see them fail (the control).
 - [ ] Run all Sync, Spaces and Shared Spaces checks and Robolectric on the new build.
 
 ### Task 3: Land it

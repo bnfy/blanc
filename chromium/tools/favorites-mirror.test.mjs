@@ -358,6 +358,57 @@ test('an order lost with an unsaved bookmark file is applied again, not publishe
   assert.equal(desktop.clock(), clock);
 });
 
+// Chromium saves its bookmarks a couple of seconds after a change, so a folder Sync just took out
+// can be back at the next launch.
+for (const [passes, when] of [[0, 'at once'], [2, 'after more passes']]) {
+  test(`a folder removed elsewhere stays removed when its removal here was lost ${when}`, async t => {
+    const {fork, desktop, settle} = await pair(t, ['a']);
+    desktop.makeFolder('Later');
+    desktop.makeFolder('Trips › Rome');
+    await settle(passes ? 3 : 2);
+    const before = fork.saved();
+    desktop.dropFolder('Later');
+    desktop.dropFolder('Trips › Rome');
+    desktop.dropFolder('Trips');
+    await desktop.pass();
+    await fork.pass();
+    for (let pass = 0; pass < passes; pass++) await fork.pass();
+    assert.deepEqual(fork.names(), ['Work']);
+    fork.restart({model: before});
+    assert.deepEqual([...fork.names()].sort(), ['Later', 'Trips', 'Work'], 'back, as Chromium last saved them');
+    await settle(3);
+    assert.deepEqual(fork.names(), ['Work']);
+    assert.deepEqual(desktop.names(), ['Work']);
+    // And again: the second removal is no safer than the first.
+    fork.restart({model: before});
+    await settle(3);
+    assert.deepEqual([fork.names(), desktop.names()], [['Work'], ['Work']]);
+  });
+}
+
+test('a removed folder that a person puts back is theirs, in the same run or a later one', async t => {
+  const {fork, desktop, settle} = await pair(t, ['a']);
+  desktop.makeFolder('Later');
+  await settle(3);
+  const folder = fork.folder('Later');
+  desktop.dropFolder('Later');
+  await desktop.pass();
+  await fork.pass();
+  await fork.pass();
+  assert.equal(fork.folder('Later'), null);
+  fork.root.children.push(folder); // Undo puts back the same folder
+  await settle();
+  assert.deepEqual([fork.names('Later'), desktop.names('Later')], [[], []]);
+  desktop.dropFolder('Later');
+  await desktop.pass();
+  await fork.pass();
+  fork.restart(); // this time the removal was saved
+  await fork.pass();
+  fork.root.children.push(folder);
+  await settle();
+  assert.deepEqual([fork.names('Later'), desktop.names('Later')], [[], []]);
+});
+
 test('an answer the browser never applied is given again', async t => {
   const {fork, desktop} = await pair(t, ['a', 'b', 'c']);
   desktop.arrange('Work', 'c', 'b', 'a');

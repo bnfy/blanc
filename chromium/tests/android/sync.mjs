@@ -307,6 +307,34 @@ async function main(argv) {
       return lost ? [] : ['no round ended Blanc before Chromium saved, so nothing was proven'];
     });
 
+    await check('a folder deleted elsewhere stays deleted when Blanc ends before Chromium saved it', async () => {
+      const {other, here, exchange} = await foldersPhone();
+      const saved = () => adb('shell', 'run-as', PACKAGE, 'sh', '-c', `'md5sum app_chrome/Default/*ookmarks*'`);
+      let lost = false;
+      for (const name of ['One', 'Two', 'Three', 'Four']) {
+        other.makeFolder(name);
+        await exchange();
+        await until(async () => (await here(name)) !== null, `${name} on the phone`);
+        sleep(4);
+        const before = saved();
+        other.dropFolder(name);
+        await worker.quiet();
+        await other.pass();
+        await worker.quiet();
+        await value('sync.resetRequestWindowForTest');
+        await value('sync.syncNow', [], 120);
+        await until(async () => (await here(name)) === null, `${name} gone from the phone`);
+        adb('shell', 'am', 'force-stop', PACKAGE);
+        lost = saved() === before;
+        await d.launch();
+        for (let i = 0; i < 3; i++) await exchange();
+        const after = [await here(name), other.names(name)];
+        if (after.some(each => each !== null)) return [`${name} came back: ${JSON.stringify(after)}`];
+        if (lost) break;
+      }
+      return lost ? [] : ['no round ended Blanc before Chromium saved, so nothing was proven'];
+    });
+
     await check('a setting a newer desktop added survives a phone edit and a restart', async () => {
       const device = await startedPeer('Newer');
       const settings = device.module('settings');

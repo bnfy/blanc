@@ -280,6 +280,10 @@ nothing (rule 1 below).
    *Refined in the desktop step:* renaming a folder to something Sync can't
    name (a sibling's name, or a path over 100 characters) counts as deleting
    the old name.
+   *Refined in the Android step:* a folder removed here for Sync is
+   remembered until a later run has seen it gone. If Blanc ends before
+   Chromium saves the removal, the folder is back at the next launch; it is
+   removed again, not published as a new one.
 
 7. **Renamed or moved here** (same id, new path). The layout's entries for
    the folder and everything under it follow to the new path

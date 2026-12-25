@@ -90,6 +90,11 @@ final class ProfileSync {
     private final Host mHost;
     private @Nullable Boolean mScheduled;
     private final Map<String, Long> mFresh = new HashMap<>();
+    // The folder and name both sides last held for each address, as in AGREED_FOLDERS and
+    // AGREED_TITLES but from the moment it is true. Those wait for `seen`, and a favorite moved or
+    // renamed here meanwhile would read as the runner's difference and be put back.
+    private final Map<String, String> mHeldFolders = new HashMap<>();
+    private final Map<String, String> mHeldTitles = new HashMap<>();
     private final List<Runnable> mDone = new ArrayList<>();
     private boolean mRunning;
     /** Whether the runner has finished a pass with the account since Sync was turned on. */
@@ -129,6 +134,8 @@ final class ProfileSync {
                 mHost.prefs().edit().remove(SEEN_FAVORITES).remove(AGREED_FOLDERS).remove(AGREED_TITLES).remove(LAST_PASS).apply();
                 // With Sync off the phone's favorites are the phone's, wherever they came from.
                 mFresh.clear();
+                mHeldFolders.clear();
+                mHeldTitles.clear();
                 schedule(false);
                 finish();
             } else {
@@ -225,12 +232,17 @@ final class ProfileSync {
             long changedAt = Math.max(item.optLong("addedAt"), item.optLong("restoredAt"));
             mine.add(new Entry(url, item.optString("title", url), folder(item), item.optBoolean("blocked"), changedAt));
         }
+        Map<String, String> agreedFolders = agreed(AGREED_FOLDERS);
+        Map<String, String> agreedTitles = agreed(AGREED_TITLES);
+        agreedFolders.putAll(mHeldFolders);
+        agreedTitles.putAll(mHeldTitles);
         SyncedFavorites.Plan plan = SyncedFavorites.plan(mine, theirs,
-                mHost.prefs().getStringSet(SEEN_FAVORITES, new HashSet<>()), agreed(AGREED_FOLDERS),
-                agreed(AGREED_TITLES), mHost.prefs().getLong(LAST_PASS, 0), mFresh.keySet());
+                mHost.prefs().getStringSet(SEEN_FAVORITES, new HashSet<>()), agreedFolders,
+                agreedTitles, mHost.prefs().getLong(LAST_PASS, 0), mFresh.keySet());
         long now = mHost.now();
         mFresh.values().removeIf(at -> now - at >= SETTLE_MILLIS);
         for (Entry entry : plan.addToModel) mFresh.put(entry.url, now);
+        hold(plan.addToModel);
         plan.seen.removeAll(mFresh.keySet());
         if (!plan.addToModel.isEmpty()) mHost.later(this::reconcile, SETTLE_MILLIS + 1000);
         if (!plan.addToModel.isEmpty() || !plan.removeFromModel.isEmpty() || !plan.retitleModel.isEmpty()) {
@@ -278,6 +290,11 @@ final class ProfileSync {
                 finish();
                 return;
             }
+            mHeldFolders.keySet().retainAll(mFresh.keySet());
+            mHeldTitles.keySet().retainAll(mFresh.keySet());
+            mHeldFolders.putAll(plan.agreed);
+            mHeldTitles.putAll(plan.agreedTitles);
+            hold(plan.addToRunner);
             plan.agreed.keySet().retainAll(plan.seen);
             plan.agreedTitles.keySet().retainAll(plan.seen);
             // Written after this pass's changes reached the model, so a favorite it added there isn't
@@ -314,6 +331,13 @@ final class ProfileSync {
             }
             mHost.call("favorites.mirrored", "[" + answer.optInt("token") + "]", confirmed -> settings());
         });
+    }
+
+    private void hold(List<Entry> entries) {
+        for (Entry entry : entries) {
+            mHeldFolders.put(entry.url, entry.folder == null ? "" : entry.folder);
+            mHeldTitles.put(entry.url, entry.title);
+        }
     }
 
     private Map<String, String> agreed(String key) {

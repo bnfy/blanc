@@ -588,6 +588,55 @@ public class ProfileSyncTest implements ProfileSync.Host {
         assertEquals("work", new JSONObject(agreed()).getString("a"));
     }
 
+    // A folder renamed within seconds of its favorites arriving was put back, name and all.
+    @Test
+    public void aMoveHereSecondsAfterAFavoriteArrivedIsPublished() {
+        ProfileSync sync = new ProfileSync(this);
+        mNow = 1000;
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a", "Reading") + "]}");
+        sync.reconcile();
+        assertEquals(1, mApplied.size());
+        mModel = "[" + favorite("a", "Articles") + "]";
+        mNow = 3000;
+        sync.reconcile();
+        assertEquals("[\"a\",\"Articles\"]", mArgs.get("phone.moveFavorite"));
+        assertEquals(mApplied.toString(), 1, mApplied.size());
+        // The runner took it, and it moves again before the first agreement is written down.
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a", "Articles") + "]}");
+        mModel = "[" + favorite("a", "Papers") + "]";
+        mNow = 5000;
+        sync.reconcile();
+        assertEquals("[\"a\",\"Papers\"]", mArgs.get("phone.moveFavorite"));
+        assertEquals(mApplied.toString(), 1, mApplied.size());
+    }
+
+    @Test
+    public void aMoveElsewhereSecondsAfterAFavoriteArrivedComesHere() {
+        ProfileSync sync = new ProfileSync(this);
+        mNow = 1000;
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a", "Reading") + "]}");
+        sync.reconcile();
+        mModel = "[" + favorite("a", "Reading") + "]";
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a", "Articles") + "]}");
+        mNow = 3000;
+        sync.reconcile();
+        assertFalse(mCalls.contains("phone.moveFavorite"));
+        assertEquals(2, mApplied.size());
+        assertTrue(mApplied.get(1), mApplied.get(1).contains("Articles"));
+    }
+
+    @Test
+    public void aMoveHereRightAfterSavingIsPublished() {
+        ProfileSync sync = new ProfileSync(this);
+        mModel = "[" + favorite("a", "Reading") + "]";
+        sync.reconcile();
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a", "Reading") + "]}");
+        mModel = "[" + favorite("a", "Articles") + "]";
+        sync.reconcile();
+        assertEquals("[\"a\",\"Articles\"]", mArgs.get("phone.moveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
     @Test
     public void aRefusedMoveKeepsTheOldAgreement() throws JSONException {
         seen("a");
