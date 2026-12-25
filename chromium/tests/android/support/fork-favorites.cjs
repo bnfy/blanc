@@ -18,7 +18,7 @@ function pass(device, worker) { quietMinute(worker); return device.pass(); }
 
 class Fork {
   constructor(name, worker, options = {}) {
-    Object.assign(this, {name, worker, options, run: `run-${++ids}`, seen: new Map(), root: {id: 'root', children: []}, unsent: new Set()});
+    Object.assign(this, {name, worker, options, run: `run-${++ids}`, seen: new Map(), root: {id: 'root', children: []}, unsent: new Set(), aside: new Set()});
     this.device = peer(name, worker.url, options);
   }
   sync() { return pass(this.device, this.worker); }
@@ -49,6 +49,7 @@ class Fork {
   arrange(path, ...names) { const at = this.folder(path); at.children = names.map(name => at.children.find(child => (child.title ?? child.name) === name)); }
 
   // The Favorites step: what changed here goes to the runner, then what the runner has comes here.
+  // `aside`: addresses this fork keeps under another of Chromium's top folders, outside the ones described.
   async favorites() {
     const here = new Map();
     this.walk((node, parent, path) => { if (node.url && !this.unsent.has(node.url)) here.set(new URL(node.url).href, {node, path}); });
@@ -58,14 +59,14 @@ class Fork {
       if (!this.seen.has(url) && !there.has(url)) await this.call('phone.saveFavorite', node.url, node.title, path);
       else if (this.seen.has(url) && this.seen.get(url) !== path && there.has(url)) await this.call('phone.moveFavorite', there.get(url).url, path);
     }
-    for (const url of this.seen.keys()) if (!here.has(url) && there.has(url)) await this.call('phone.removeFavorite', there.get(url).url);
+    for (const url of this.seen.keys()) if (!here.has(url) && !this.aside.has(url) && there.has(url)) await this.call('phone.removeFavorite', there.get(url).url);
     there = await list();
     for (const [url, {node, path}] of here) {
       const item = there.get(url);
       if (!item) this.remove(node);
       else if ((item.folder ?? null) !== path) { this.remove(node); this.folder(item.folder, true).children.push(node); }
     }
-    for (const [url, item] of there) if (!here.has(url)) this.folder(item.folder, true).children.push({id: `favorite-${++ids}`, url: item.url, title: item.title});
+    for (const [url, item] of there) if (!here.has(url) && !this.aside.has(url)) this.folder(item.folder, true).children.push({id: `favorite-${++ids}`, url: item.url, title: item.title});
     this.seen = new Map([...there].map(([url, item]) => [url, item.folder ?? null]));
   }
 

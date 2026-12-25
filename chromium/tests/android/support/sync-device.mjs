@@ -44,6 +44,8 @@ export async function startWorker() {
   const port = new URL(url).port;
   adb('reverse', `tcp:${port}`, `tcp:${port}`);
   return {url, switches: `--blanc-sync-test --blanc-sync-endpoint=http://127.0.0.1:${port}`,
+    // The Worker allows an account 30 reads a minute; this stands in for waiting one out.
+    quiet: () => new Promise(done => { thread.once('message', done); thread.postMessage('quiet'); }),
     stop() { thread.terminate(); adb('reverse', '--remove', `tcp:${port}`); }};
 }
 

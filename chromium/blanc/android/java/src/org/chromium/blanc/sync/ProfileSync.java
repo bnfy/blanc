@@ -38,6 +38,12 @@ final class ProfileSync {
 
         void favoritesApply(String planJson);
 
+        /** The folders under Favorites and what is in them, or null until Chromium has them. */
+        @Nullable String foldersDescribe();
+
+        /** Carries out the runner's answer about them. Whether all of it was done. */
+        boolean foldersApply(String describedJson, String answerJson);
+
         /** Chromium's form of each address, or "" where it can't hold one. */
         String canonicalUrls(String urlsJson);
 
@@ -84,6 +90,11 @@ final class ProfileSync {
     private final Host mHost;
     private @Nullable Boolean mScheduled;
     private final Map<String, Long> mFresh = new HashMap<>();
+    // The folder and name both sides last held for each address, as in AGREED_FOLDERS and
+    // AGREED_TITLES but from the moment it is true. Those wait for `seen`, and a favorite moved or
+    // renamed here meanwhile would read as the runner's difference and be put back.
+    private final Map<String, String> mHeldFolders = new HashMap<>();
+    private final Map<String, String> mHeldTitles = new HashMap<>();
     private final List<Runnable> mDone = new ArrayList<>();
     private boolean mRunning;
     /** Whether the runner has finished a pass with the account since Sync was turned on. */
@@ -123,6 +134,8 @@ final class ProfileSync {
                 mHost.prefs().edit().remove(SEEN_FAVORITES).remove(AGREED_FOLDERS).remove(AGREED_TITLES).remove(LAST_PASS).apply();
                 // With Sync off the phone's favorites are the phone's, wherever they came from.
                 mFresh.clear();
+                mHeldFolders.clear();
+                mHeldTitles.clear();
                 schedule(false);
                 finish();
             } else {
@@ -219,12 +232,17 @@ final class ProfileSync {
             long changedAt = Math.max(item.optLong("addedAt"), item.optLong("restoredAt"));
             mine.add(new Entry(url, item.optString("title", url), folder(item), item.optBoolean("blocked"), changedAt));
         }
+        Map<String, String> agreedFolders = agreed(AGREED_FOLDERS);
+        Map<String, String> agreedTitles = agreed(AGREED_TITLES);
+        agreedFolders.putAll(mHeldFolders);
+        agreedTitles.putAll(mHeldTitles);
         SyncedFavorites.Plan plan = SyncedFavorites.plan(mine, theirs,
-                mHost.prefs().getStringSet(SEEN_FAVORITES, new HashSet<>()), agreed(AGREED_FOLDERS),
-                agreed(AGREED_TITLES), mHost.prefs().getLong(LAST_PASS, 0), mFresh.keySet());
+                mHost.prefs().getStringSet(SEEN_FAVORITES, new HashSet<>()), agreedFolders,
+                agreedTitles, mHost.prefs().getLong(LAST_PASS, 0), mFresh.keySet());
         long now = mHost.now();
         mFresh.values().removeIf(at -> now - at >= SETTLE_MILLIS);
         for (Entry entry : plan.addToModel) mFresh.put(entry.url, now);
+        hold(plan.addToModel);
         plan.seen.removeAll(mFresh.keySet());
         if (!plan.addToModel.isEmpty()) mHost.later(this::reconcile, SETTLE_MILLIS + 1000);
         if (!plan.addToModel.isEmpty() || !plan.removeFromModel.isEmpty() || !plan.retitleModel.isEmpty()) {
@@ -272,6 +290,11 @@ final class ProfileSync {
                 finish();
                 return;
             }
+            mHeldFolders.keySet().retainAll(mFresh.keySet());
+            mHeldTitles.keySet().retainAll(mFresh.keySet());
+            mHeldFolders.putAll(plan.agreed);
+            mHeldTitles.putAll(plan.agreedTitles);
+            hold(plan.addToRunner);
             plan.agreed.keySet().retainAll(plan.seen);
             plan.agreedTitles.keySet().retainAll(plan.seen);
             // Written after this pass's changes reached the model, so a favorite it added there isn't
@@ -282,8 +305,39 @@ final class ProfileSync {
                     .putLong(LAST_PASS, mHost.wallClock()).apply();
             // A merge isn't a change the runner uploads by itself, so a rename goes out now.
             if (renamed.length() > 0) mHost.call("sync.syncNow", "[[\"bookmarks\"]]", reply -> {});
-            settings();
+            folders();
         });
+    }
+
+    /**
+     * The order inside each folder, and the folders that hold nothing: the runner compares the two
+     * sides and says what to change here (shims/favorites-mirror.js). Only once both hold the same
+     * favorites, and only after the account's own folders have come down once. Whatever goes wrong
+     * here is tried again by a later pass and never holds the settings up.
+     */
+    private void folders() {
+        String described = mSynced ? mHost.foldersDescribe() : null;
+        if (described == null) {
+            settings();
+            return;
+        }
+        mHost.call("favorites.mirror", "[" + described + "]", reply -> {
+            JSONObject outer = parse(reply);
+            JSONObject answer = outer != null && outer.optBoolean("ok") ? outer.optJSONObject("value") : null;
+            // No token: nothing to change. Not all of it done: a later pass asks again.
+            if (answer == null || answer.isNull("token") || !mHost.foldersApply(described, answer.toString())) {
+                settings();
+                return;
+            }
+            mHost.call("favorites.mirrored", "[" + answer.optInt("token") + "]", confirmed -> settings());
+        });
+    }
+
+    private void hold(List<Entry> entries) {
+        for (Entry entry : entries) {
+            mHeldFolders.put(entry.url, entry.folder == null ? "" : entry.folder);
+            mHeldTitles.put(entry.url, entry.title);
+        }
     }
 
     private Map<String, String> agreed(String key) {

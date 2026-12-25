@@ -22,10 +22,12 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/time/time.h"
+#include "base/uuid.h"
 #include "base/values.h"
 #include "blanc/android/browser/favorite_folder.h"
 #include "blanc/android/browser/sync_start_data.h"
 #include "blanc/android/sync_jni/SyncBridge_jni.h"
+#include "blanc/browser/sync/favorites_mirror.h"
 #include "blanc/services/blocker/blocker_proxy.h"
 #include "blanc/services/sync_runner/sync_endpoint.h"
 #include "blanc/services/sync_runner/sync_runner_proxy.h"
@@ -216,6 +218,35 @@ static void JNI_SyncBridge_FavoritesApply(JNIEnv* env, const jni_zero::JavaRef<j
     const auto* parent = ::blanc::android::FavoriteFolder(model, path);
     if (node->parent() != parent) model->Move(node, parent, parent->children().size());
   });
+}
+
+// Whether Sync carries this favorite: what FavoritesList doesn't call blocked.
+static bool CarriesFavorite(bookmarks::BookmarkModel* model, const bookmarks::BookmarkNode* favorite) {
+  return ::blanc::favorites::FavoriteFolderPath(favorite) && model->GetNodesByURL(favorite->url()).size() == 1;
+}
+
+// The folders under Mobile bookmarks, where Android files every favorite. A favorite under Bookmarks
+// bar or Other bookmarks syncs by its folder's name; the runner keeps its place in an order.
+static jni_zero::ScopedJavaLocalRef<jstring> JNI_SyncBridge_FoldersDescribe(JNIEnv* env) {
+  // Names this run of the app to the runner, which tells an order a person chose from one Chromium
+  // never saved.
+  static const base::NoDestructor<std::string> run(base::Uuid::GenerateRandomV4().AsLowercaseString());
+  auto* model = Bookmarks();
+  if (!model || !model->loaded()) return nullptr;
+  ::blanc::android::RepairFavoritesOnce(model);
+  const auto described = ::blanc::favorites::DescribeFolders(model, model->mobile_node(), *run,
+      [&](const bookmarks::BookmarkNode* favorite) { return CarriesFavorite(model, favorite); });
+  return base::android::ConvertUTF8ToJavaString(env, base::WriteJson(described).value_or("null"));
+}
+
+static jboolean JNI_SyncBridge_FoldersApply(JNIEnv* env, const jni_zero::JavaRef<jstring>& described_json,
+                                            const jni_zero::JavaRef<jstring>& answer_json) {
+  auto* model = Bookmarks();
+  const auto described = base::JSONReader::ReadDict(base::android::ConvertJavaStringToUTF8(env, described_json), base::JSON_PARSE_RFC);
+  const auto answer = base::JSONReader::ReadDict(base::android::ConvertJavaStringToUTF8(env, answer_json), base::JSON_PARSE_RFC);
+  if (!model || !model->loaded() || !described || !answer) return false;
+  return ::blanc::favorites::ApplyMirror(model, model->mobile_node(), *described, *answer,
+      [&](const bookmarks::BookmarkNode* favorite) { return CarriesFavorite(model, favorite); });
 }
 
 // For the emulator checks only (test.favoritesSeed; a build without test hooks does nothing):

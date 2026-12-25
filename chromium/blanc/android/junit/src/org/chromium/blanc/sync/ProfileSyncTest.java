@@ -39,6 +39,9 @@ public class ProfileSyncTest implements ProfileSync.Host {
     private final Map<String, Runnable> mDuring = new HashMap<>();
     private boolean mBlocking = true;
     private String mModel = "[]";
+    private static final String FOLDERS = "{\"run\":\"run\",\"root\":\"root\",\"folders\":[]}";
+    private final List<String> mFoldersApplied = new ArrayList<>();
+    private boolean mFoldersDone = true;
     private final List<Boolean> mSchedules = new ArrayList<>();
     private final List<Runnable> mLater = new ArrayList<>();
     private long mNow;
@@ -72,6 +75,13 @@ public class ProfileSyncTest implements ProfileSync.Host {
 
     @Override public String favoritesList() { return mModel; }
     @Override public void favoritesApply(String plan) { mApplied.add(plan); }
+    @Override public String foldersDescribe() { return FOLDERS; }
+    @Override
+    public boolean foldersApply(String described, String answer) {
+        assertEquals(FOLDERS, described);
+        mFoldersApplied.add(answer);
+        return mFoldersDone;
+    }
     @Override public boolean blockingEnabled() { return mBlocking; }
     @Override public void setBlockingEnabled(boolean on) { mBlocking = on; }
     @Override public SharedPreferences prefs() { return mPrefs; }
@@ -194,6 +204,64 @@ public class ProfileSyncTest implements ProfileSync.Host {
         mCalls.clear();
         reconcile();
         assertTrue(mCalls.contains("settings.setSettings"));
+    }
+
+    private static final String FOLDER_ANSWER =
+            "{\"ok\":true,\"value\":{\"token\":7,\"create\":[\"Later\"],\"remove\":[],\"order\":[]}}";
+
+    @Test
+    public void foldersAreComparedOnceBothSidesHoldTheSameFavorites() {
+        mModel = "[" + favorite("a") + "]";
+        mReplies.put("favorites.mirror", FOLDER_ANSWER);
+        reconcile();
+        assertEquals("[" + FOLDERS + "]", mArgs.get("favorites.mirror"));
+        assertTrue(mCalls.toString(), mCalls.indexOf("phone.saveFavorite") < mCalls.indexOf("favorites.mirror"));
+        assertEquals(1, mFoldersApplied.size());
+        assertTrue(mFoldersApplied.get(0), mFoldersApplied.get(0).contains("Later"));
+        assertEquals("[7]", mArgs.get("favorites.mirrored"));
+        assertTrue(mCalls.toString(), mCalls.indexOf("favorites.mirrored") < mCalls.indexOf("settings.exportForSync"));
+    }
+
+    @Test
+    public void nothingToChangeInTheFoldersIsNotReported() {
+        mReplies.put("favorites.mirror", "{\"ok\":true,\"value\":{\"token\":null,\"create\":[],\"remove\":[],\"order\":[]}}");
+        reconcile();
+        assertTrue(mFoldersApplied.isEmpty());
+        assertFalse(mCalls.contains("favorites.mirrored"));
+        assertTrue(mCalls.contains("settings.exportForSync"));
+    }
+
+    @Test
+    public void anAnswerNotCarriedOutInFullIsNotReported() {
+        mReplies.put("favorites.mirror", FOLDER_ANSWER);
+        mFoldersDone = false;
+        reconcile();
+        assertFalse(mCalls.contains("favorites.mirrored"));
+        assertTrue(mCalls.contains("settings.exportForSync"));
+    }
+
+    @Test
+    public void foldersTheRunnerCantCompareDontHoldTheSettingsUp() {
+        mReplies.put("favorites.mirror", "{\"ok\":false,\"error\":\"ended\"}");
+        reconcile();
+        assertTrue(mFoldersApplied.isEmpty());
+        assertTrue(mCalls.contains("settings.exportForSync"));
+    }
+
+    // Until the account's folders have come down once, this phone's would read as the newer word.
+    @Test
+    public void foldersWaitForTheFirstSync() {
+        mReplies.put("sync.status", "{\"ok\":true,\"value\":{\"enabled\":true,\"lastSyncedAt\":0}}");
+        reconcile();
+        assertFalse(mCalls.contains("favorites.mirror"));
+    }
+
+    @Test
+    public void favoritesTheRunnerRefusedLeaveTheFoldersForLater() {
+        mModel = "[" + favorite("a") + "]";
+        mReplies.put("phone.saveFavorite", "{\"ok\":false,\"error\":\"ended\"}");
+        reconcile();
+        assertFalse(mCalls.contains("favorites.mirror"));
     }
 
     private void engineOnTheRunner(String engine) {
@@ -518,6 +586,55 @@ public class ProfileSyncTest implements ProfileSync.Host {
         assertEquals("[\"a\",\"work\"]", mArgs.get("phone.moveFavorite"));
         assertTrue(mApplied.toString(), mApplied.isEmpty());
         assertEquals("work", new JSONObject(agreed()).getString("a"));
+    }
+
+    // A folder renamed within seconds of its favorites arriving was put back, name and all.
+    @Test
+    public void aMoveHereSecondsAfterAFavoriteArrivedIsPublished() {
+        ProfileSync sync = new ProfileSync(this);
+        mNow = 1000;
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a", "Reading") + "]}");
+        sync.reconcile();
+        assertEquals(1, mApplied.size());
+        mModel = "[" + favorite("a", "Articles") + "]";
+        mNow = 3000;
+        sync.reconcile();
+        assertEquals("[\"a\",\"Articles\"]", mArgs.get("phone.moveFavorite"));
+        assertEquals(mApplied.toString(), 1, mApplied.size());
+        // The runner took it, and it moves again before the first agreement is written down.
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a", "Articles") + "]}");
+        mModel = "[" + favorite("a", "Papers") + "]";
+        mNow = 5000;
+        sync.reconcile();
+        assertEquals("[\"a\",\"Papers\"]", mArgs.get("phone.moveFavorite"));
+        assertEquals(mApplied.toString(), 1, mApplied.size());
+    }
+
+    @Test
+    public void aMoveElsewhereSecondsAfterAFavoriteArrivedComesHere() {
+        ProfileSync sync = new ProfileSync(this);
+        mNow = 1000;
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a", "Reading") + "]}");
+        sync.reconcile();
+        mModel = "[" + favorite("a", "Reading") + "]";
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a", "Articles") + "]}");
+        mNow = 3000;
+        sync.reconcile();
+        assertFalse(mCalls.contains("phone.moveFavorite"));
+        assertEquals(2, mApplied.size());
+        assertTrue(mApplied.get(1), mApplied.get(1).contains("Articles"));
+    }
+
+    @Test
+    public void aMoveHereRightAfterSavingIsPublished() {
+        ProfileSync sync = new ProfileSync(this);
+        mModel = "[" + favorite("a", "Reading") + "]";
+        sync.reconcile();
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a", "Reading") + "]}");
+        mModel = "[" + favorite("a", "Articles") + "]";
+        sync.reconcile();
+        assertEquals("[\"a\",\"Articles\"]", mArgs.get("phone.moveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
     }
 
     @Test
