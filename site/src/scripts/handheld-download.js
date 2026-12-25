@@ -8,7 +8,7 @@
 // ([data-android-store]) the same way.
 import { SITE_ORIGIN } from '../lib/site-origin.mjs';
 
-const DOWNLOAD_URL = `${SITE_ORIGIN}/download`;
+const DOWNLOAD_URL = `${SITE_ORIGIN}/download#legacy`;
 
 export function isHandheld(nav) {
   const ua = String(nav?.userAgent || '');
