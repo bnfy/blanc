@@ -191,6 +191,9 @@
     <string name="blanc_sync_error_erasure_pending">A cópia no servidor ainda está sendo apagada. Tente novamente para concluir ou desative a sincronização sem apagar os dados.</string>
     <string name="blanc_settings_sync_sheet_not_ready">A sincronização está ativada, mas ainda não deu para alcançar o servidor. O Blanc vai continuar tentando.</string>
     <string name="blanc_settings_sync_pairing_expired">Esse código expirou. Crie um novo quando quiser.</string>
+    <string name="blanc_settings_sync_sheet_joined">%1$s entrou.</string>
+    <string name="blanc_settings_sync_sheet_your_iphone">Seu iPhone</string>
+    <string name="blanc_settings_sync_sheet_your_device">Seu novo dispositivo</string>
     <string name="blanc_shared_spaces_title">Escolher Spaces para sincronizar</string>
     <string name="blanc_shared_spaces_explanation">Compartilhe estes Spaces entre os dispositivos desta conta. Abas abertas, nomes, grupos e abas fixadas serão sincronizados.</string>
     <string name="blanc_shared_spaces_confirm">Ativar</string>

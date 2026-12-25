@@ -41,6 +41,12 @@ public final class SyncSheetModel {
      */
     static final long CODE_CHECK_MILLIS = 30_000;
 
+    /**
+     * How often the sheet asks the runner whether another device has used the shown code. The question
+     * stays on the phone: the runner itself reads the account every 20 seconds while a code is shown.
+     */
+    static final long JOIN_CHECK_MILLIS = 3_000;
+
     /** When a code shown at `now` stops working: the runner's time, or its ten minutes if it gave none. */
     static long codeExpiry(long expiresAt, long now) {
         return expiresAt > 0 ? expiresAt : now + CODE_LIFE_MILLIS;
