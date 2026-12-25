@@ -21,6 +21,19 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-25 — Vertical tab text size follows the interface language; unreleased.**
+  The setting's name and hint in Settings → Appearance were the last two Blanc
+  strings written in English in `settings_ui.cc`. They now use shipping's own
+  translations at the pin (patch 0163), so the English hint says "vertical tab
+  sidebar", not "rail", as shipping does. A new case in
+  `tools/settings-strings.test.mjs` fails if a Blanc string is written there in
+  English again. `tools/browser-actions.test.mjs` had failed since `455441a0b`:
+  it read only the first 900 characters of `CreateIsland`, and now reads the
+  whole function. Patch totals: 154 desktop patches touching 501 files (837 file
+  diffs, 1,511 hunks), counted with `patches/baseline/`. Checked: the unit suite
+  (none failing), and `settings_ui.cc` compiled alone with the Mac Prototype's
+  flags. Not checked: the setting on screen, because rebuilding the Prototype
+  would have replaced the one the December 25 night's Mac candidate needs.
 - **2026-12-24 — Settings → Sync follows the interface language; unreleased.**
   The page was English in every language: its strings were 75 English
   `AddString` lines in `settings_ui.cc` and about 50 literals in the page
@@ -48,8 +61,8 @@ hardware stays pending.
   and fails on the English page held to the German table. Not checked: a
   Windows or Linux build (their wording without "this Mac" is checked by the
   unit tests only), and notices that need a failing Worker or a second device.
-  Found beside it, still open: `blancVerticalTabsTextSize` and its hint in
-  Settings → Appearance are English in every language.
+  Found beside it: `blancVerticalTabsTextSize` and its hint in Settings →
+  Appearance were English in every language (fixed on December 25, above).
 - **2026-12-24 — Turning Sync on keeps this computer's settings; unreleased.**
   In every beta so far, turning Sync on put shipping's defaults over the
   theme, the blocker switch, allowed sites, the search engine and bangs: with
