@@ -18,6 +18,7 @@ class HandoffRunner final : public blanc::mojom::SyncHost {
   void Fetch(const std::string&, const std::string&, const std::string&,
              const std::optional<std::vector<uint8_t>>&, FetchCallback reply) override;
   void WriteStore(const std::string&, const std::vector<uint8_t>&) override;
+  void FlushStores(FlushStoresCallback reply) override;
   void PersistDesktopStore(const std::string&, const std::vector<uint8_t>&, PersistDesktopStoreCallback reply) override;
   void Protect(const std::vector<uint8_t>&, ProtectCallback reply) override;
   void Unprotect(const std::vector<uint8_t>&, UnprotectCallback reply) override;
@@ -82,6 +83,7 @@ void HandoffRunner::Fail(const char* why) {
 void HandoffRunner::Fetch(const std::string&, const std::string&, const std::string&,
     const std::optional<std::vector<uint8_t>>&, FetchCallback reply) { std::move(reply).Run("forbidden", 0, "{}", {}); }
 void HandoffRunner::WriteStore(const std::string&, const std::vector<uint8_t>&) {}
+void HandoffRunner::FlushStores(FlushStoresCallback reply) { std::move(reply).Run(false); }
 void HandoffRunner::PersistDesktopStore(const std::string&, const std::vector<uint8_t>&, PersistDesktopStoreCallback reply) { std::move(reply).Run(false); }
 void HandoffRunner::Protect(const std::vector<uint8_t>&, ProtectCallback reply) { std::move(reply).Run(std::nullopt); }
 void HandoffRunner::Unprotect(const std::vector<uint8_t>&, UnprotectCallback reply) { std::move(reply).Run(std::nullopt); }

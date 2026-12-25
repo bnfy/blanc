@@ -8,6 +8,9 @@ interface SyncHost {
   Fetch(string url, string method, string headers_json, array<uint8>? body)
       => (string error, int32 status, string headers_json, array<uint8> body);
   WriteStore(string name, array<uint8> data);
+  // True once every store handed to WriteStore so far is on disk; a write that failed is tried
+  // again first. The runner's flush waits for it before the phone records what the two agreed.
+  [Sync] FlushStores() => (bool saved);
   // Desktop receipts cannot acknowledge a native mutation before disk accepts it.
   // Separate from WriteStore so the phone's existing asynchronous contract stays intact.
   [Sync] PersistDesktopStore(string name, array<uint8> data) => (bool saved);
