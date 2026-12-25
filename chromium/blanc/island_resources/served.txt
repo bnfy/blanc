@@ -69,6 +69,13 @@ pages/icon-sunrise-gold.png
 pages/icon-sunrise-spectrum-dark.png
 pages/icon-sunrise-spectrum.png
 pages/icon-sunrise.png
+pages/import-browser-brave.png
+pages/import-browser-chrome.png
+pages/import-browser-chromium.png
+pages/import-browser-edge.png
+pages/import-browser-opera.png
+pages/import-browser-vivaldi.png
+pages/import-chevron-right.svg
 pages/installed-theme.js
 pages/jetbrains-mono-latin.woff2
 pages/kickturn-sun.svg

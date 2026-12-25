@@ -6,6 +6,9 @@ constexpr int64_t kArcLimit = 32 * 1024 * 1024;
 struct Source {
   std::string id, browser_id, browser, profile;
   base::FilePath path;
+  // The folder the browser marks while it runs: the one above the profile,
+  // or the profile itself where the browser's folder is its one profile.
+  base::FilePath user_data;
   // The browser's channel or packaging (BrowserInfo::variant): shown beside
   // the profile, since one browser's card lists all of its installs.
   std::string variant;
@@ -37,12 +40,19 @@ Discovery Discover() {
     // default a folder it may not open reads as an empty one.
     base::FileEnumerator dirs(root, false, base::FileEnumerator::DIRECTORIES, base::FilePath::StringType(),
         base::FileEnumerator::FolderSearchPolicy::MATCH_ONLY, base::FileEnumerator::ErrorPolicy::STOP_ENUMERATION);
+    bool found_profile = false;
     for (auto path = dirs.Next(); !path.empty() && result.size() < 100; path = dirs.Next()) {
       const auto directory = path.BaseName().AsUTF8Unsafe();
       if (directory != "Default" && !base::StartsWith(directory, "Profile ")) continue;
       if (!base::DirectoryExists(path.AppendASCII("Sessions"))) continue;
+      found_profile = true;
       result.push_back({base::Uuid::GenerateRandomV4().AsLowercaseString(), browser.id, browser.name,
-          browser_import::ProfileName(state, directory), path, browser.variant});
+          browser_import::ProfileName(state, directory), path, root, browser.variant});
+    }
+    if (browser.own_profile && !found_profile && result.size() < 100 &&
+        dirs.GetError() == base::File::FILE_OK && base::DirectoryExists(root.AppendASCII("Sessions"))) {
+      result.push_back({base::Uuid::GenerateRandomV4().AsLowercaseString(), browser.id, browser.name,
+          browser_import::kOwnProfileName, root, root, browser.variant});
     }
     if (dirs.GetError() == base::File::FILE_ERROR_ACCESS_DENIED && browser_import::FirstBlocked(blocked_seen, browser)) {
       found.blocked.push_back({browser.id, browser.name});
@@ -164,7 +174,7 @@ bool LinuxSourceRunning(const base::FilePath& lock) {
   return false;
 }
 #endif
-SourceRead ReadSource(const base::FilePath& profile, bool after_quit) {
+SourceRead ReadSource(const base::FilePath& profile, const base::FilePath& user_data, bool after_quit) {
   SourceRead result;
   bool denied = false;
   const auto files = SessionFiles(profile, &denied);
@@ -177,12 +187,12 @@ SourceRead ReadSource(const base::FilePath& profile, bool after_quit) {
   // A running browser marks its user data folder: on Windows with the
   // lockfile it holds open, elsewhere with a SingletonLock symlink.
 #if BUILDFLAG(IS_WIN)
-  result.running = base::PathExists(profile.DirName().AppendASCII("lockfile"));
+  result.running = base::PathExists(user_data.AppendASCII("lockfile"));
 #elif BUILDFLAG(IS_LINUX)
   result.running = !after_quit && files.size() > 1 &&
-                   LinuxSourceRunning(profile.DirName().AppendASCII("SingletonLock"));
+                   LinuxSourceRunning(user_data.AppendASCII("SingletonLock"));
 #else
-  const auto lock = profile.DirName().AppendASCII("SingletonLock");
+  const auto lock = user_data.AppendASCII("SingletonLock");
   result.running = base::PathExists(lock) || base::IsLink(lock);
 #endif
   if (!after_quit && result.running && files.size() > 1) result.older = ReadStable(files[1], kSessionLimit);

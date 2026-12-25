@@ -86,7 +86,7 @@ class TabImporter : public ui::SelectFileDialog::Listener {
       const bool after = args[1].GetDict().FindBool("afterQuit").value_or(false);
       const auto generation = generation_; const auto label = source->browser + " — " + source->profile;
       ++reads_;
-      base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()}, base::BindOnce(&tab_import::ReadSource, source->path, after),
+      base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()}, base::BindOnce(&tab_import::ReadSource, source->path, source->user_data, after),
           base::BindOnce(&TabImporter::SourceRead, weak_.GetWeakPtr(), generation, label, after, std::move(reply))); return;
     }
     const std::map<std::string, std::string> commands = {{"importProject", "project"}, {"importSelection", "select"},
