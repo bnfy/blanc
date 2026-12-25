@@ -54,6 +54,14 @@ for (const width of [320, 390, 640, 641, 701, 761, 768, 820, 960, 1440]) {
     assert.ok(await visible('.bar [data-site-search]'));
     assert.equal(await visible('.bar [data-site-search] span'), width >= 820);
     assert.ok(await page.locator('.bar .button').evaluate(el => el.offsetHeight < 56), 'beta action stays on one line');
+    const icons = await page.locator('.bar :is(.mail-link, [data-site-search]) svg').evaluateAll(svgs =>
+      svgs.map(svg => {
+        const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+        return [svg.getBBox().width * scale, parseFloat(getComputedStyle(svg).strokeWidth) * scale];
+      }),
+    );
+    assert.equal(icons.length, 2);
+    assert.deepEqual(icons[1], icons[0], 'Search matches the envelope’s drawn width and stroke');
     const nav = page.getByRole('navigation', { name: 'Primary navigation' });
     for (const [name, href] of [['Features', '/features'], ['Support', '/support']]) {
       const link = nav.getByRole('link', { name, exact: true });
