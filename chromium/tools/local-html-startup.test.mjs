@@ -53,3 +53,93 @@ test('OpenExternalLink still sends every local file to the grant path', () => {
   const body = ui.slice(ui.indexOf('\nbool OpenExternalLink(const GURL& url, bool startup_complete, bool trusted) {'), ui.indexOf('\nbase::DictValue RouteActiveSite('));
   assert.match(body, /if \(url\.SchemeIsFile\(\) && IsEnabled\(\)\) \{ OpenLocalHtmlFile\(url\); return true; \}/);
 });
+
+// Tab handoff (N20) on Windows and Linux: the blanc-import: link arrives as a
+// launch argument. Chromium's own command-line tabs drop it (it is not a web
+// address), so the same patch hands it to OpenExternalLink.
+test('a blanc-import: launch argument is handed to Blanc, on Windows and Linux only', () => {
+  const helper = between('bool HandOffTabLinks(const base::CommandLine& command_line,', '}  // namespace');
+  assert.match(helper, /for \(const auto& arg : command_line\.GetArgs\(\)\)/);
+  assert.match(helper, /url\.is_valid\(\) && url\.SchemeIs\("blanc-import"\) &&\s*blanc_prototype::OpenExternalLink\(url, startup_complete\)/);
+  // Windows passes arguments as wide strings.
+  assert.match(helper, /#if BUILDFLAG\(IS_WIN\)\s*const GURL url\(base::WideToUTF8\(arg\)\);\s*#else\s*const GURL url\(arg\);/);
+  assert.match(source, /#include "base\/strings\/utf_string_conversions\.h"/);
+  const guard = source.lastIndexOf('#if !BUILDFLAG(IS_MAC)', source.indexOf('bool HandOffTabLinks('));
+  const closed = source.indexOf('#endif', source.indexOf('}  // namespace', source.indexOf('bool HandOffTabLinks(')));
+  assert.ok(guard > 0 && closed > guard && !source.slice(guard, source.indexOf('bool HandOffTabLinks(')).includes('\n#endif\n#if'), 'inside the non-Mac block');
+  assert.match(ui, /if \(IsEnabled\(\) && TabHandoff::Get\(\)->Queue\(url, startup_complete\)\) return true;/);
+});
+
+test('a handoff link that starts Blanc waits for its window; into a running Blanc it opens no other window', () => {
+  const body = between('void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(', 'auto result = DetermineStartupTabs(');
+  assert.match(body, /const bool already_running =\s*process_startup == chrome::startup::IsProcessStartup::kNo;/);
+  assert.match(body, /if \(HandOffTabLinks\(\*command_line_, already_running\) && already_running &&\s*StartupTabProviderImpl\(\)\s*\.GetCommandLineTabs\(\*command_line_, cur_dir_, profile_\)\s*\.empty\(\)\) \{\s*return;/);
+  assert.ok(body.indexOf('HandOffTabLinks(') < body.indexOf('HandOffLocalFiles(given)'), 'before the local files');
+});
+
+test('only the stable Linux package registers the link type (decision D1)', () => {
+  const entry = fs.readFileSync(path.join(root, 'chromium/blanc/branding/linux/stable/desktop.template'), 'utf8');
+  assert.match(entry, /^MimeType=.*x-scheme-handler\/https;x-scheme-handler\/blanc-import;@@uri_scheme$/m);
+  assert.match(entry, /^Exec=@@desktop_exec %U$/m);
+  // The preview and beta packages use Chromium's own template, which the
+  // installer patch leaves without the link type.
+  const others = fs.readdirSync(path.join(root, 'chromium/blanc/branding/linux'), {withFileTypes: true})
+    .filter(item => item.isDirectory()).map(item => item.name);
+  assert.deepEqual(others, ['stable']);
+  for (const patch of lane.patches) {
+    const added = fs.readFileSync(path.join(root, 'chromium', patch), 'utf8').split('\n').filter(line => line.startsWith('+'));
+    assert.ok(!added.some(line => line.includes('x-scheme-handler/blanc-import')), patch);
+  }
+});
+
+// The Windows half of the registration (patch 0164): the stable installer
+// writes the link type the way Chromium writes its direct launch scheme, and
+// removes it only while it still starts this install.
+const staged = file => fs.readFileSync(path.join(staging, file), 'utf8');
+
+test('only the stable Windows build names the link type, and nothing shared changes for it', () => {
+  // Only the release channel names its update channel (the beta and the preview don't).
+  const gn = staged('chrome/install_static/BUILD.gn');
+  assert.equal(gn.split('BLANC_WIN_UPDATE_CHANNEL').length - 1, 1);
+  const release = gn.indexOf('} else if (blanc_channel == "release") {');
+  const at = gn.indexOf('BLANC_WIN_UPDATE_CHANNEL');
+  assert.ok(release > 0 && at > release && at < gn.indexOf('} else {', release), 'inside the release channel\'s names');
+  const define = '#if defined(BLANC_WIN_UPDATE_CHANNEL)\n#define BLANC_WIN_TAB_HANDOFF_SCHEME L"blanc-import"\n#endif\n';
+  for (const file of ['chrome/installer/util/shell_util.cc', 'chrome/installer/setup/uninstall.cc']) {
+    const source = staged(file);
+    assert.equal(source.split(define).length - 1, 1, `${file} names the link type once, for the stable channel`);
+    assert.ok(source.indexOf(define) < source.indexOf('BLANC_WIN_TAB_HANDOFF_SCHEME', source.indexOf(define) + define.length), 'before its first use');
+  }
+  // A build file changed on chromium/next stops the Mac night until its outputs are
+  // regenerated, and a widely included header would rebuild most of the Windows browser.
+  const patch = fs.readFileSync(path.join(root, 'chromium/patches/0164-blanc-windows-tab-handoff-link.patch'), 'utf8');
+  const touched = [...patch.matchAll(/^\+\+\+ b\/(.*)$/gm)].map(m => m[1]);
+  assert.deepEqual(touched, ['chrome/installer/setup/uninstall.cc', 'chrome/installer/util/shell_util.cc']);
+});
+
+test('the stable Windows installer registers the link type to start Blanc with the link', () => {
+  const shell = staged('chrome/installer/util/shell_util.cc');
+  const start = shell.indexOf('void GetBlancTabHandoffEntries(');
+  assert.ok(start > 0, 'missing GetBlancTabHandoffEntries');
+  const body = shell.slice(start, shell.indexOf('#endif', start));
+  assert.match(body, /url_key, base::StrCat\(\{L"URL:", scheme\}\)/);
+  assert.match(body, /url_key, ShellUtil::kRegUrlProtocol, std::wstring\(\)/);
+  assert.match(body, /url_key \+ ShellUtil::kRegShellOpen,\s+ShellUtil::GetChromeShellOpenCmd\(chrome_exe\)/);
+  const guard = shell.lastIndexOf('#if', start);
+  assert.equal(shell.slice(guard, shell.indexOf('\n', guard)), '#if defined(BLANC_WIN_TAB_HANDOFF_SCHEME)');
+  // Written when Blanc registers itself, and counted when it asks whether it is registered.
+  const calls = [...shell.matchAll(/#if defined\(BLANC_WIN_TAB_HANDOFF_SCHEME\)\n\s+GetBlancTabHandoffEntries\(chrome_exe, &(\w+)\);\n#endif/g)].map(m => m[1]);
+  assert.deepEqual(calls, ['entries', 'shell_entries']);
+  assert.match(shell, /std::wstring\(BLANC_WIN_TAB_HANDOFF_SCHEME\), html_prog_id\)\);\n#endif/, 'listed with the browser\'s other link types');
+});
+
+test('uninstalling removes the link type only while it still starts this install', () => {
+  const uninstall = staged('chrome/installer/setup/uninstall.cc');
+  const start = uninstall.indexOf('const std::wstring handoff_scheme = BLANC_WIN_TAB_HANDOFF_SCHEME;');
+  assert.ok(start > 0, 'missing the removal');
+  const body = uninstall.slice(start, uninstall.indexOf('#endif', start));
+  const same = body.indexOf('base::FilePath::CompareEqualIgnoreCase(\n            command, ShellUtil::GetChromeShellOpenCmd(chrome_exe))');
+  const remove = body.indexOf('DeleteSoftwareClassesSubkey(root, handoff_scheme);');
+  assert.ok(same > 0 && remove > same, 'the key is deleted only inside the same-command check');
+  assert.equal(body.split('DeleteSoftwareClassesSubkey(').length - 1, 1);
+});
