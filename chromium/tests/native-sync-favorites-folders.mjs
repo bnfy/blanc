@@ -6,6 +6,7 @@
 // Local Worker and an independent bundle peer; no production endpoint. The
 // peer joins with the recovery code, which goes to the test launch's
 // in-memory clipboard and is never written to the result or a log.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -64,11 +65,12 @@ async function drag(name,...order){
  assert.deepEqual(await call('reorder',name,order.map(each=>children.find(c=>nameOf(c)===each).key)),{ok:true});
  assert.deepEqual(await here(name),order,'the drag itself');
 }
-// What Chromium has saved, which is all a killed browser leaves.
-function savedOrder(name){
- const file=path.join(fixture.profile,'Default','Bookmarks');
- const folder=JSON.parse(fs.readFileSync(file)).roots.other.children.find(c=>c.type==='folder'&&c.name===name);
- return folder?.children.map(c=>c.name)??null;
+// What Chromium has saved, which is all a killed browser leaves. It is encrypted since 161, so
+// this says only whether it was written again. One of the two must be there.
+function savedBookmarks(){
+ const files=['Bookmarks','EncryptedBookmarks2'].map(name=>path.join(fixture.profile,'Default',name)).filter(file=>fs.existsSync(file));
+ assert.ok(files.length,'Chromium has saved its bookmarks somewhere known');
+ return files.map(file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')).join();
 }
 // Each check runs even when an earlier one failed, so one run says all that is wrong.
 async function check(name,run){
@@ -141,7 +143,7 @@ try{
   const orders=[['a','c','b','d'],['d','a','c','b'],['c','d','b','a']];let lost=false;
   for(const order of orders){
    await sleep(4000);
-   const before=savedOrder('Articles');
+   const before=savedBookmarks();
    other.arrange('Articles',...order);await other.pass();
    const clock=other.clock();
    quietMinute(worker);await rpc('sync.resetRequestWindowForTest');await rpc('sync.syncNow');
@@ -149,7 +151,7 @@ try{
    // The runner's own files are written off its thread; give them the moment they take.
    await sleep(400);
    await fixture.stop({crash:true});
-   lost=JSON.stringify(savedOrder('Articles'))===JSON.stringify(before);
+   lost=savedBookmarks()===before;
    result.crash={...result.crash,rounds:(result.crash?.rounds??0)+1,lost};
    await fixture.start(fixture.base+'/initial');await installDriver(fixture.host);w=createWorld(fixture);
    await openFavorites();
@@ -160,14 +162,16 @@ try{
   }
   assert.equal(lost,true,'no round killed the browser before Chromium saved');
  });
- await check('devices at rest write nothing',async()=>{
+ // Folder order travels with the settings. Shipping's Sync sends Favorites on every pass, changed
+ // or not, so their store says nothing here.
+ await check('devices at rest upload no folder order',async()=>{
   for(let i=0;i<3;i++){await exchange();await sleep(500);}
   const from=worker.requests.length,clocks=[other.clock()];
   for(let i=0;i<4;i++){await exchange();await sleep(700);}
   clocks.push(other.clock());
-  const written=worker.requests.slice(from).filter(r=>['PUT','DELETE'].includes(r.method)&&['settings','bookmarks'].includes(r.store));
+  const written=worker.requests.slice(from).filter(r=>['PUT','DELETE'].includes(r.method)&&r.store==='settings');
   assert.deepEqual(written.map(r=>r.store),[]);assert.equal(clocks[0],clocks[1]);
-  assert.ok(worker.requests.length>from,'the passes did reach the Worker');
+  assert.ok(worker.requests.slice(from).some(r=>r.store==='bookmarks'),'the passes did reach the Worker');
  });
  await openSync();assert.equal((await dom()).error??'','','no error on the Sync page');
  result.result=result.failed.length?'fail':'pass';if(result.failed.length)process.exitCode=1;
