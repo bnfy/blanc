@@ -30,3 +30,22 @@ test('unknown routes return the branded noindex page with a real 404 status', as
   assert.match(html, /href="\/features"/);
   assert.match(html, /src="\/blanc-2\/lost\.webp"/);
 });
+
+test('Blanc 2 uses the orange 2 favicon, while Blanc 1 and Blancmail keep their own mark', async () => {
+  const sitemap = await (await fetch(baseURL + '/sitemap.xml')).text();
+  const paths = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => new URL(match[1]).pathname);
+  assert.ok(paths.includes('/') && paths.includes('/blanc-1') && paths.includes('/mail'));
+  const mark = await fetch(baseURL + '/blanc-2/Paint-2.svg');
+  assert.equal(mark.status, 200);
+  assert.match(mark.headers.get('content-type'), /image\/svg\+xml/);
+  for (const path of [...paths, '/404', '/pair', '/import-tabs', '/player', '/mail/keep', '/mail/keep/done', '/mail/reserve/release', '/mail/survey']) {
+    const html = await (await fetch(baseURL + path)).text();
+    const icons = Array.from(html.matchAll(/<link [^>]*rel="icon"[^>]*href="([^"]+)"/g), match => match[1]);
+    if (path === '/blanc-1' || path.startsWith('/mail')) {
+      assert.ok(icons.includes('/favicon.svg?v=sunrise-gold'), path);
+      assert.ok(!icons.includes('/blanc-2/Paint-2.svg'), path);
+    } else {
+      assert.deepEqual(icons, ['/blanc-2/Paint-2.svg'], path);
+    }
+  }
+});

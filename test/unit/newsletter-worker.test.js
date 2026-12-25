@@ -147,6 +147,38 @@ test('subscribe rejects non-site origins and quarantines honeypot addresses', as
   assert.equal(await env.SUBSCRIBERS.get('sub:victim@example.com'), null);
 });
 
+async function checkNewsletterPage(response, headline, path, token) {
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('Content-Type'), /^text\/html/);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+  assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  const html = await response.text();
+  assert.ok(html.includes(headline));
+  assert.ok(html.includes('https://blanc.day/blanc-2/Blanc-2.svg'));
+  assert.ok(html.includes(`class="action${path === '/' ? ' home' : ''}" href="https://blanc.day${path}"`));
+  assert.ok(!html.includes(token));
+  assert.doesNotMatch(html, /person@example\.com|<script|<form|[?&]token=/i);
+  const csp = response.headers.get('Content-Security-Policy');
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const hash = require('node:crypto').createHash('sha256').update(css).digest('base64');
+  assert.ok(csp.includes(`style-src 'sha256-${hash}'`));
+  assert.match(csp, /default-src 'none'/);
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+  assert.match(css, /prefers-reduced-motion:no-preference/);
+}
+
+test('unusable newsletter links offer recovery without revealing a token or changing subscriptions', async () => {
+  const env = environment();
+  for (const token of ['not-a-token', 'b'.repeat(43)]) {
+    const get = path => worker.fetch(new Request(`https://newsletter.test/${path}?token=${token}`), env);
+    await checkNewsletterPage(await get('confirm'), 'invalid or expired', '/#newsletter', token);
+    await checkNewsletterPage(await get('unsubscribe'), 'This link is inactive', '/support#contact', token);
+  }
+  assert.equal(env.SUBSCRIBERS.deletes, 0);
+  assert.equal(env.SUBSCRIBERS.values.size, 0);
+});
+
 test('an address enters the list only after confirmation and can self-unsubscribe', async (t) => {
   const env = environment();
   const originalFetch = globalThis.fetch;
@@ -169,15 +201,17 @@ test('an address enters the list only after confirmation and can self-unsubscrib
   assert.match(mail.html, /background-color:#F5EFE1/, 'HTML sits on Champagne');
 
   const confirmed = await worker.fetch(new Request(confirmationUrl), env);
-  assert.equal(confirmed.status, 200);
+  await checkNewsletterPage(confirmed, 'You’re in', '/changelog', new URL(confirmationUrl).searchParams.get('token'));
   const record = await env.SUBSCRIBERS.get('sub:person@example.com', { type: 'json' });
   assert.match(record.unsubscribeToken, /^[A-Za-z0-9_-]{43}$/);
 
   const removed = await worker.fetch(new Request(
     `https://newsletter.test/unsubscribe?token=${record.unsubscribeToken}`
   ), env);
-  assert.equal(removed.status, 200);
+  await checkNewsletterPage(removed, 'You’re off the list', '/', record.unsubscribeToken);
   assert.equal(await env.SUBSCRIBERS.get('sub:person@example.com'), null);
+  const repeat = await worker.fetch(new Request(`https://newsletter.test/unsubscribe?token=${record.unsubscribeToken}`), env);
+  await checkNewsletterPage(repeat, 'This link is inactive', '/support#contact', record.unsubscribeToken);
 });
 
 test('misconfigured confirmation delivery fails closed without enrollment', async () => {

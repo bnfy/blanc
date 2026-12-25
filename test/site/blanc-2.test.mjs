@@ -45,12 +45,26 @@ async function home(
   return page;
 }
 
-for (const width of [320, 390, 640, 641, 768, 960, 1440]) {
+for (const width of [320, 390, 640, 641, 701, 761, 768, 820, 960, 1440]) {
   test('Blanc 2 homepage, navigation and Mail artwork at ' + width, async (t) => {
     const page = await home(t, width);
     const visible = (selector) => page.locator(selector).isVisible();
     assert.ok(await visible('.bar a[href="/mail"]'));
     assert.ok(await visible('.bar a[href="#download"]'));
+    assert.ok(await visible('.bar [data-site-search]'));
+    const search = page.getByRole('button', { name: 'Search Blanc', exact: true });
+    const target = await search.boundingBox();
+    assert.equal(target.width, 44);
+    assert.equal(target.height, 44);
+    assert.ok(await page.locator('.bar .button').evaluate(el => el.offsetHeight < 56), 'beta action stays on one line');
+    const icons = await page.locator('.bar :is(.mail-link, [data-site-search]) svg').evaluateAll(svgs =>
+      svgs.map(svg => {
+        const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+        return [svg.getBBox().width * scale, parseFloat(getComputedStyle(svg).strokeWidth) * scale];
+      }),
+    );
+    assert.equal(icons.length, 2);
+    assert.deepEqual(icons[1], icons[0], 'Search matches the envelope’s drawn width and stroke');
     const nav = page.getByRole('navigation', { name: 'Primary navigation' });
     for (const [name, href] of [['Features', '/features'], ['Support', '/support']]) {
       const link = nav.getByRole('link', { name, exact: true });
@@ -72,7 +86,7 @@ for (const width of [320, 390, 640, 641, 768, 960, 1440]) {
       await page.evaluate(
         () =>
           document.documentElement.scrollWidth <= innerWidth &&
-          [...document.querySelectorAll('.bar a')].every(
+          [...document.querySelectorAll('.bar a, .bar button')].every(
             (a) => a.getBoundingClientRect().right <= innerWidth,
           ),
       ),

@@ -3,7 +3,7 @@
 // Blanc for Android opened as a beta on Google Play on December 9, 2026, and
 // 1.0.0 reached the production track on December 10, 2026
 // (docs/website-android-1.0-2026-12-10-claims.json). The signup form at
-// blanc.day/android-beta is gone; the page now links the store listing. The
+// blanc.day/android-beta is gone; old links open the Android download tab. The
 // beta list itself stays until the beta ends (the newsletter Worker's
 // /android-beta route, test/unit/newsletter-worker.test.js), so the privacy
 // page still describes it.
@@ -15,18 +15,17 @@ const root = new URL('../../', import.meta.url);
 const read = (file) => readFile(new URL(file, root), 'utf8');
 const STORE = 'https://play.google.com/store/apps/details?id=me.bnfy.blanc';
 
-test('/android-beta is a noindex page that links only to the Google Play listing', async () => {
+test('/android-beta has a noindex fallback to the Android tab on Download', async () => {
   await assert.rejects(access(new URL('site/src/components/AndroidBetaForm.astro', root)), 'the signup form is gone');
   const html = await read('site/dist/android-beta.html');
   assert.match(html, /<meta[^>]+name="robots"[^>]+content="noindex,follow"/i);
-  assert.match(html, /<link[^>]+rel="canonical"[^>]+href="https:\/\/blanc\.day\/android-beta"/i);
-  assert.match(html, /Blanc for Android is on Google Play\./);
-  assert.doesNotMatch(html, /open beta/);
-  assert.ok(html.includes(`<a class="cta" href="${STORE}">Get it on Google Play</a>`));
-  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
-  assert.doesNotMatch(main, /<form|isn’t released/);
-  assert.doesNotMatch(html, /android-beta-form/);
-  assert.equal([...main.matchAll(/href="/g)].length, 1, 'the page links only to the store listing');
+  assert.match(html, /<link[^>]+rel="canonical"[^>]+href="https:\/\/blanc\.day\/download"/i);
+  assert.ok(html.includes('content="0;url=/download#android"'));
+  assert.ok(html.includes('href="/download#android"'));
+  assert.doesNotMatch(html, /<form|android-beta-form/);
+  const index = JSON.parse(await read('site/dist/search-index.json'));
+  assert.ok(index.some(doc => doc.url === '/download'));
+  assert.ok(!index.some(doc => doc.url === '/android-beta'));
   const sitemap = await read('site/dist/sitemap.xml');
   assert.doesNotMatch(sitemap, /\/android-beta</);
 });

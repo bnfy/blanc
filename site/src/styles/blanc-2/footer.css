@@ -311,6 +311,7 @@
   cursor: wait;
   opacity: 0.6;
 }
+.end .foot-news-status::first-letter { text-transform: uppercase; }
 .end .foot-news-status:not(:empty) {
   display: block;
   font-size: 0.94em;
