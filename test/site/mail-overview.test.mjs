@@ -66,6 +66,27 @@ test('the film fills the first screen and both choices stay clear of its control
   } finally { await context.close(); }
 });
 
+test('device previews settle once and the FAQ works with or without motion', async () => {
+  const {page, context} = await openPage('/mail', 1280, {reducedMotion:'no-preference'});
+  try {
+    const device = page.locator('#mac .mail-device');
+    await device.scrollIntoViewIfNeeded();
+    await page.waitForSelector('#mac [data-arrived]');
+    assert.equal(await device.evaluate(el => getComputedStyle(el).animationName), 'mail-device-in');
+    const summary = page.locator('#support summary').first();
+    await summary.press('Enter');
+    const answer = page.locator('#support details[open] p').first();
+    assert.ok(await answer.isVisible());
+    assert.equal(await answer.evaluate(el => getComputedStyle(el).animationName), 'mail-unfold');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    for (const el of [device, answer]) {
+      assert.equal(await el.evaluate(node => getComputedStyle(node).animationName), 'none');
+    }
+    await summary.press('Enter');
+    assert.equal(await answer.count(), 0);
+  } finally { await context.close(); }
+});
+
 test('reduced motion starts on the poster and leaves playback to the visitor', async () => {
   const {page,context} = await openPage('/mail', 390);
   try {
@@ -166,9 +187,10 @@ test('Vacation Mode appears once beside Ghost Mode, with its native screen and n
 async function assertOrangeButton(link) {
   const colors = await link.evaluate(el => {
     const style = getComputedStyle(el);
-    return [style.color, style.backgroundColor];
+    return [style.color, style.backgroundColor, Number(style.fontWeight), parseFloat(style.fontSize)];
   });
-  assert.deepEqual(colors, ['rgb(255, 255, 255)', 'rgb(207, 64, 0)']);
+  assert.deepEqual(colors.slice(0, 2), ['rgb(255, 255, 255)', 'rgb(240, 74, 10)']);
+  assert.ok(colors[2] >= 700 && colors[3] >= 18.67, 'white-on-orange actions use large bold text');
 }
 
 test('the closing section pairs each download with its requirements', async () => {

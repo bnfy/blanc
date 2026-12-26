@@ -24,10 +24,10 @@
    Product replicas use the separate, release-backed neutral palette below. */
 :root {
   color-scheme: light;
-  /* White labels need a deeper orange than the decorative accents. */
-  --button-orange: #cf4000;
-  --button-orange-hover: #b83700;
-  --button-orange-active: #a13000;
+  /* Bright orange actions use bold, large white type. */
+  --button-orange: #f04a0a;
+  --button-orange-hover: #fb540e;
+  --button-orange-active: var(--button-orange);
   --button-on-orange: #fff;
   --font-ui: "Inter Variable", "Inter", "Inter Fallback", -apple-system, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   /* The website's own type is Allo; --font-ui stays Inter for the replicas'

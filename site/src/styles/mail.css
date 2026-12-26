@@ -352,3 +352,20 @@ body:has(.mail-bar){background:var(--mail-canvas);color:var(--mail-ink)}
 
 .mail-reserve .mail-preview-note,.mail-doc .mail-preview-note{font-size:.9rem;line-height:1.4;color:var(--mail-pine);padding:.75rem 1rem;background:#ecf1e6;border-radius:.5rem}
 .mail-reserve .mail-preview-note{margin:0 0 1rem}
+
+/* Give the button a short press without changing the surrounding layout. */
+@media (prefers-reduced-motion:no-preference){
+  :is(.mail-access,.rate-option) a,.film-toggle,.name-actions button,.mail-actions a:not(.mail-sign-in){
+    transition:scale .22s var(--mail-spring),background-color .16s ease,box-shadow .16s ease;
+  }
+  :is(.mail-access,.rate-option) a:active,.film-toggle:active,.name-actions button:enabled:active,
+  .mail-actions a:not(.mail-sign-in):active{scale:.96;transition-duration:80ms}
+  .film-toggle[aria-label="Play film"] .play,.film-toggle[aria-label="Pause film"] .pause{
+    transform-origin:center;animation:mail-control-in .25s var(--mail-spring);
+  }
+  .mc-expanded:not([hidden]) td>*,.name-actions a:not([hidden]){animation:mail-unfold .28s var(--mail-spring)}
+  .name-field{transition:box-shadow .2s ease}
+  .name-field:focus-within{box-shadow:0 0 0 6px color-mix(in srgb,var(--mail-orange) 12%,transparent)}
+}
+@keyframes mail-unfold{from{opacity:.45;transform:translateY(-6px)}}
+@keyframes mail-control-in{from{opacity:.6;scale:.75}}

@@ -88,7 +88,7 @@ const savings = Math.floor((twelveMonths - productFor('annual').amount) * 100 / 
   .rate-option a {
     display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;
     padding:.5rem 1.1rem;border-radius:99rem;background:var(--button-orange);color:var(--button-on-orange);box-shadow:none;
-    font-size:clamp(.9rem,2.8cqw,1.05rem);font-weight:600;text-decoration:none;
+    font-size:1.1875rem;font-weight:700;text-decoration:none;
   }
   .rate-option a[data-plan=monthly]{background:transparent;color:var(--mail-ink);box-shadow:inset 0 0 0 1px var(--mail-line-strong)}
   .rate-option a:hover { background:var(--button-orange-hover);color:var(--button-on-orange);box-shadow:none }
@@ -115,9 +115,9 @@ const savings = Math.floor((twelveMonths - productFor('annual').amount) * 100 / 
     .plan-copy li { gap:.7rem }
     .plan-notes { grid-template-columns:1fr;gap:1.15rem;margin-top:2.1rem;padding-top:1.5rem }
   }
-  @container (max-width:23rem) {
+  @container (max-width:26rem) {
     .rate-option p { flex-direction:column;gap:.25rem }
-    .rate-option a { padding-inline:.85rem }
+    .rate-option a { padding-inline:.75rem }
     .rate-option a span { display:none }
     .rate { padding-block:1.15rem }
   }

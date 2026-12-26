@@ -56,7 +56,7 @@ test('the default compares Blancmail and Proton with three short answers, four t
       h1Weight: getComputedStyle(document.querySelector('h1')).fontWeight,
     }));
     assert.equal(look.bg, 'rgb(255, 255, 255)');
-    assert.equal(look.buttonBg, 'rgb(207, 64, 0)');
+    assert.equal(look.buttonBg, 'rgb(240, 74, 10)');
     assert.equal(look.buttonColor, 'rgb(255, 255, 255)');
     assert.equal(look.h1Font.replaceAll('"', ''), 'Allo Display');
     assert.match(await page.locator('.mc-offers').innerText(), /five accounts in total/);
