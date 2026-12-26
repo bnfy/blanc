@@ -21,6 +21,20 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-26 — The handoff link and import checks pass in a running Windows browser and on arm64 Linux; no code change.**
+  Run on GitHub's hosted runners with the nights' prototypes, each check passing
+  on its first try. Linux: night `20261225-2305`, from `6236cab01`,
+  `linux-x64-4b5227f9b15da6f1` (run 51955539806) and
+  `linux-arm64-d6e8c8e9005016e1` (run 51955542676). Windows: night
+  `20261226-0400`, from `b091e4bb3`, `windows-x64-40239781e1b94b68` (run
+  51955545317, Windows Server 2025); that night's Linux half was skipped because
+  a build was running on the server. On all three, `native-tab-handoff-launch`
+  (3 checks: a link given to a second launch, a link beside a web address, and a
+  link that starts Blanc), `native-import-opera` (5; the edition whose folder is
+  its own profile is Opera GX on Windows and Opera Beta on Linux) and
+  `native-tab-import-sources` (4; Flatpaks and Snaps on Linux only). On both
+  Linux builds, `native-import-config-home` (3). The browsers' folders were
+  seeded, not installed browsers.
 - **2026-12-26 — Open fault, Mac only: a link that starts a closed Blanc is lost once the profile has been used.**
   Found by the last step of `native-tab-handoff-restart`, which fails on the Mac
   until this is fixed. With Blanc closed, `open -a` with a web link starts it, the
@@ -123,9 +137,10 @@ hardware stays pending.
   `native-tab-import-sources` now seeds all four. A Flatpak that was killed
   leaves its lock behind, so it counts as running until it is opened and
   closed again, as `LinuxSourceRunning` notes. The x64 Linux
-  Prototype built at `cf9bb0dab` passes `native-import-opera` (5 checks). Not
-  checked: any of this in a running Windows browser or on arm64 Linux. Opera
-  GX's side profiles aren't read.
+  Prototype built at `cf9bb0dab` passes `native-import-opera` (5 checks), and
+  on December 26 so did nights' prototypes on Windows and on x64 and arm64 Linux
+  (the December 26 entry on the import checks). Opera GX's side profiles aren't
+  read.
 - **2026-12-25 — Bring Your Tabs offers the first 500 tabs of a browser that has more; unreleased.**
   Shipping's parser stops at the 501st tab, and the page said "This profile has
   more than 500 open tabs. Nothing was changed.", so a person with 503 tabs
@@ -215,8 +230,11 @@ hardware stays pending.
   Flatpak and a Snap are still read from the home folder; run without the
   setting it fails, reading `~/.config`. Real browsers follow the setting too:
   each Flatpak below keeps its data in the `XDG_CONFIG_HOME` that Flatpak sets.
-  Not checked: any of this in a running Windows browser or on arm64 Linux, but
-  for the link type: an unsigned `BlancWinRelease` built at `30ba14d63` was
+  On December 26 `native-tab-handoff-launch` and `native-tab-import-sources`
+  passed on nights' prototypes on Windows and on x64 and arm64 Linux, and
+  `native-import-config-home` on both Linux ones (the December 26 entry on the
+  import checks). Not checked there: the 13th group's refusal. The link type was
+  checked on December 25: an unsigned `BlancWinRelease` built at `30ba14d63` was
   installed and uninstalled beside Blanc 1.56.1 on a Windows Server 2025 runner
   (run 51873255378, the new `windows-handoff-registration.mjs`). Installing it
   points `blanc-import:` at its own `chrome.exe`; Windows opens a link in it,
