@@ -1037,7 +1037,7 @@
     },
     {
       "file": "src/main/sync.js",
-      "sha256": "701360021ca261490e7e31dbfef12106a25b5d1d94500ac567058927d19e6d7d",
+      "sha256": "6196222a82b43936514322bcd50996661acd506c648784ed47a8c346ff18fac6",
       "literalChannels": [
         "before-quit"
       ],
