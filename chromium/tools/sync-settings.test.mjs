@@ -32,7 +32,7 @@ const strings=new Map([...tables.get('en')].filter(([name])=>name.startsWith('bl
 const source=process.env.BLANC_CHROMIUM_SRC??path.resolve(root,'../src');
 const compiler=path.join(source,'third_party/node/node_modules/typescript/lib/typescript.js');
 const ts=fs.existsSync(compiler)?require(compiler):null;
-function harness(){
+function harness(readText=async()=>{throw Error('Clipboard unavailable');}){
  const calls=[];
  const off={enabled:false,handle:'',lastSyncedAt:0,lastError:null,origin:'',recoveryPromptDismissed:false};
  const state={available:true,status:off,pendingFirstUpload:0};
@@ -57,6 +57,7 @@ function harness(){
  };
  const code=ts.transpileModule(ui,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
  const context={exports:{},document:{visibilityState:'visible',removeEventListener(){}},
+  navigator:{clipboard:{readText}},InputEvent:class {constructor(type,data){this.type=type;Object.assign(this,data);}},
   window:{clearInterval(){}},customElements:{define:(_name,ctor)=>{Element=ctor;}},
   require:id=>id.includes('lit.rollup')?{CrLitElement:Lit}:
    id.endsWith('blanc_settings_proxy.js')?{blancSync:api,blancString:text}:
@@ -65,7 +66,11 @@ function harness(){
    {getCss:()=>'',getHtml:()=>''},
  };
  vm.runInNewContext(code,context);
- const el=new Element();el.$=Object.fromEntries(['syncCode','syncHandle','syncPassphrase','syncSwitchCode'].map(id=>[id,{value:'',focus(){}}]));
+ const el=new Element();el.$=Object.fromEntries(['syncCode','syncHandle','syncPassphrase','syncSwitchCode'].map(id=>[id,{
+  value:'',maxLength:8192,focus(){},select(){},getClientRects(){return [{}];},
+  toggleAttribute(key,on){this[key]=on;},setSelectionRange(start,end){this.selectionStart=start;this.selectionEnd=end;},
+  dispatchEvent(e){if(id==='syncCode')el.onCodeInput_(e);else if(id==='syncSwitchCode')el.onSwitchCodeInput_(e);},
+ }]));
  el.state_=state;
  return {el,api,calls,state,off};
 }
@@ -117,6 +122,56 @@ test('invalid code blocks submission and reports shipping copy; valid code clear
  const {el}=harness();el.$.syncCode.value='K7MR-4PX';el.onCodeInput_();
  assert.equal(el.codeValid_,false);assert.equal(el.notice_,'That doesn’t look like a code. Check it and try again.');
  el.$.syncCode.value='K7MR-4PX2';el.onCodeInput_();assert.equal(el.codeValid_,true);assert.equal(el.notice_,'');
+});
+
+test('typing a code groups it without reporting an incomplete edit or moving the caret to the end',{skip:!ts},()=>{
+ const {el,calls}=harness(),field=el.$.syncCode;
+ el.path_='code';
+ const edit=(value,pos=value.length,inputType='insertText')=>{
+  field.value=value;field.selectionStart=pos;el.onCodeInput_({inputType});
+ };
+ for(const c of 'k7mr4px'){
+  edit(field.value+c);assert.equal(el.codeValid_,false);assert.equal(el.notice_,'');
+ }
+ assert.equal(field.value,'k7mr-4px');assert.equal(field.selectionStart,8);
+ el.onCodeBlur_({target:field});assert.equal(el.notice_,strings.get('blancSyncPairInvalid'));
+ edit(field.value+'2');assert.equal(el.codeValid_,true);assert.equal(el.notice_,'');
+ edit('k7m4px2',3,'deleteContentBackward');assert.equal(field.selectionStart,3);
+ edit('k7mr4-px2',4);assert.equal(field.value,'k7mr-4px2');assert.equal(field.selectionStart,4);
+ edit('k7mr-4px29');assert.equal(el.codeValid_,false);assert.equal(field.value,'k7mr-4px29');
+ assert.equal(calls.length,0);
+});
+
+test('both paste paths replace partial codes without auto-connecting or modifying recovery payloads',{skip:!ts},async()=>{
+ const recovery='blanc-sync:AbC-9_xYz',reads=[];
+ const {el,calls}=harness(async()=>{reads.push(1);return recovery;});
+ el.path_='code';const field=el.$.syncCode;field.value='K7';field.selectionStart=2;
+ const paste=value=>{
+  let stopped=false;
+  el.onCodePaste_({target:field,clipboardData:{getData:()=>value},preventDefault(){stopped=true;}});
+  return stopped;
+ };
+ assert.equal(paste('mr'),false);
+ assert.equal(paste(' k7mr 4px2 '),true);assert.equal(field.value,'k7mr-4px2');
+ assert.equal(el.codeValid_,true);assert.equal(reads.length,0);
+ el.onBackClick_();el.onSwitchOpenClick_();await el.onPasteClick_();
+ assert.equal(reads.length,1);assert.equal(el.$.syncSwitchCode.value,recovery);
+ assert.equal(el.$.syncSwitchCode['data-recovery'],true);assert.equal(el.switchValid_,true);
+ assert.equal(calls.length,0);
+});
+
+test('denied, unrelated and late clipboard results never replace manual input',{skip:!ts},async()=>{
+ for(const read of [async()=>{throw Error('denied');},async()=>'not a pairing code']){
+  const {el}=harness(read);el.path_='code';el.$.syncCode.value='K7';
+  await el.onPasteClick_();assert.equal(el.$.syncCode.value,'K7');
+  assert.equal(el.notice_,strings.get('blancSyncPasteHint'));
+ }
+ let resolve;
+ const {el}=harness(()=>new Promise(done=>{resolve=done;}));el.path_='code';
+ const pending=el.onPasteClick_();
+ el.$.syncCode.value='XP';el.onCodeInput_({inputType:'insertText'});
+ resolve('K7MR-4PX2');await pending;
+ assert.equal(el.$.syncCode.value,'XP');assert.equal(el.codeValid_,false);
 });
 
 test('Turn on Sync submits only the default name and no passphrase, once',{skip:!ts},async()=>{

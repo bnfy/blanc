@@ -360,6 +360,14 @@
     }
   },
   "sync": {
+    "blancSyncCodePattern": {
+      "en": "••••-••••",
+      "de": "••••-••••",
+      "es": "••••-••••",
+      "fr": "••••-••••",
+      "it": "••••-••••",
+      "pt-BR": "••••-••••"
+    },
     "blancSyncPaste": {
       "en": "Paste",
       "de": "Einfügen",

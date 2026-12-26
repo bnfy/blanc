@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 441> kStrings_en = {{
+inline constexpr std::array<String, 442> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -424,6 +424,7 @@ inline constexpr std::array<String, 441> kStrings_en = {{
     {"blancModeNoBattery", u"No battery detected"},
     {"blancModeIdle", u"Eligible idle tabs reload when you return."},
     {"blancModeNeedsExtended", u"To use this setup again, select Extended preloading in Advanced first."},
+    {"blancSyncCodePattern", u"••••-••••"},
     {"blancSyncPaste", u"Paste"},
     {"blancSyncEntryHint", u"Type or paste the 8-character code within ten minutes. You can also paste a recovery code."},
     {"blancSyncPasteHint", u"Couldn’t paste a code. Copy the full code and paste it directly into the field."},
@@ -457,7 +458,7 @@ inline constexpr std::array<String, 441> kStrings_en = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 441> kStrings_de = {{
+inline constexpr std::array<String, 442> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -867,6 +868,7 @@ inline constexpr std::array<String, 441> kStrings_de = {{
     {"blancModeNoBattery", u"Kein Akku erkannt"},
     {"blancModeIdle", u"Ruhende Tabs werden beim Öffnen neu geladen."},
     {"blancModeNeedsExtended", u"Wähle zuerst unter „Erweitert“ das erweiterte Vorabladen aus, um diese Einstellungen wieder zu verwenden."},
+    {"blancSyncCodePattern", u"••••-••••"},
     {"blancSyncPaste", u"Einfügen"},
     {"blancSyncEntryHint", u"Gib den 8-stelligen Code innerhalb von zehn Minuten ein oder füge ihn ein. Du kannst auch einen Wiederherstellungscode einfügen."},
     {"blancSyncPasteHint", u"Der Code ließ sich nicht einfügen. Kopiere den vollständigen Code und füge ihn direkt in das Feld ein."},
@@ -900,7 +902,7 @@ inline constexpr std::array<String, 441> kStrings_de = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 441> kStrings_es = {{
+inline constexpr std::array<String, 442> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -1310,6 +1312,7 @@ inline constexpr std::array<String, 441> kStrings_es = {{
     {"blancModeNoBattery", u"No se detecta batería"},
     {"blancModeIdle", u"Las pestañas en reposo se recargan al volver."},
     {"blancModeNeedsExtended", u"Para recuperar estos ajustes, selecciona primero la precarga ampliada en Avanzado."},
+    {"blancSyncCodePattern", u"••••-••••"},
     {"blancSyncPaste", u"Pegar"},
     {"blancSyncEntryHint", u"Escribe o pega el código de 8 caracteres en diez minutos. También puedes pegar un código de recuperación."},
     {"blancSyncPasteHint", u"No se pudo pegar el código. Copia el código completo y pégalo directamente en el campo."},
@@ -1343,7 +1346,7 @@ inline constexpr std::array<String, 441> kStrings_es = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 441> kStrings_fr = {{
+inline constexpr std::array<String, 442> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -1753,6 +1756,7 @@ inline constexpr std::array<String, 441> kStrings_fr = {{
     {"blancModeNoBattery", u"Aucune batterie détectée"},
     {"blancModeIdle", u"Les onglets en veille se rechargent à votre retour."},
     {"blancModeNeedsExtended", u"Pour rétablir ces réglages, activez d’abord le préchargement étendu dans les paramètres avancés."},
+    {"blancSyncCodePattern", u"••••-••••"},
     {"blancSyncPaste", u"Coller"},
     {"blancSyncEntryHint", u"Saisissez ou collez le code à 8 caractères dans les dix minutes. Vous pouvez aussi coller un code de récupération."},
     {"blancSyncPasteHint", u"Impossible de coller le code. Copiez le code complet et collez-le directement dans le champ."},
@@ -1786,7 +1790,7 @@ inline constexpr std::array<String, 441> kStrings_fr = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 441> kStrings_it = {{
+inline constexpr std::array<String, 442> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -2196,6 +2200,7 @@ inline constexpr std::array<String, 441> kStrings_it = {{
     {"blancModeNoBattery", u"Nessuna batteria rilevata"},
     {"blancModeIdle", u"Le schede in pausa si ricaricano quando torni."},
     {"blancModeNeedsExtended", u"Per riutilizzare queste impostazioni, attiva prima il precaricamento esteso in Avanzate."},
+    {"blancSyncCodePattern", u"••••-••••"},
     {"blancSyncPaste", u"Incolla"},
     {"blancSyncEntryHint", u"Digita o incolla il codice di 8 caratteri entro dieci minuti. Puoi anche incollare un codice di recupero."},
     {"blancSyncPasteHint", u"Non è stato possibile incollare il codice. Copia il codice completo e incollalo direttamente nel campo."},
@@ -2229,7 +2234,7 @@ inline constexpr std::array<String, 441> kStrings_it = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 441> kStrings_pt_BR = {{
+inline constexpr std::array<String, 442> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -2639,6 +2644,7 @@ inline constexpr std::array<String, 441> kStrings_pt_BR = {{
     {"blancModeNoBattery", u"Nenhuma bateria detectada"},
     {"blancModeIdle", u"Guias em repouso recarregam quando você volta."},
     {"blancModeNeedsExtended", u"Para usar essa configuração novamente, selecione o pré-carregamento estendido em Avançado."},
+    {"blancSyncCodePattern", u"••••-••••"},
     {"blancSyncPaste", u"Colar"},
     {"blancSyncEntryHint", u"Digite ou cole o código de 8 caracteres em até dez minutos. Você também pode colar um código de recuperação."},
     {"blancSyncPasteHint", u"Não foi possível colar o código. Copie o código completo e cole diretamente no campo."},

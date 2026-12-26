@@ -552,7 +552,7 @@ index d57d79e01..87bc8d831 100644
    summary::before {
      transition: none;
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-index 6de2c9852..5e0f5aea2 100644
+index 6de2c9852..42f95fdee 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 @@ -1,21 +1,68 @@
@@ -639,7 +639,7 @@ index 6de2c9852..5e0f5aea2 100644
 -          <p id="syncCodeHint" class="secondary">$i18n{blancSyncCodeHint}</p>
 +          <div class="code-entry" ?data-ready="${this.codeValid_}">
 +            <input id="syncCode" type="text" autocomplete="off" spellcheck="false"
-+                autocapitalize="off" autocorrect="off" dir="ltr" placeholder="••••-••••"
++                autocapitalize="off" autocorrect="off" dir="ltr" placeholder="$i18n{blancSyncCodePattern}"
 +                maxlength="8192" aria-describedby="syncCodeHint syncError"
 +                ?disabled="${this.busy_}" @input="${this.onCodeInput_}"
 +                @paste="${this.onCodePaste_}" @blur="${this.onCodeBlur_}">
@@ -709,7 +709,7 @@ index 6de2c9852..5e0f5aea2 100644
 -                ?disabled="${this.busy_}" @input="${this.onSwitchCodeInput_}">
 +            <div class="code-entry" ?data-ready="${this.switchValid_}">
 +              <input id="syncSwitchCode" type="text" autocomplete="off" spellcheck="false"
-+                  autocapitalize="off" autocorrect="off" dir="ltr" placeholder="••••-••••"
++                  autocapitalize="off" autocorrect="off" dir="ltr" placeholder="$i18n{blancSyncCodePattern}"
 +                  maxlength="8192" aria-describedby="syncSwitchCodeHint syncError"
 +                  ?disabled="${this.busy_}" @input="${this.onSwitchCodeInput_}"
 +                  @paste="${this.onCodePaste_}" @blur="${this.onCodeBlur_}">
