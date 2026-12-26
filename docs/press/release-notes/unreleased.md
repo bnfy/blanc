@@ -10,6 +10,13 @@ since then are below as they're recorded.
   bookmarks file (HTML) that other browsers can import. Icons aren't
   included.
 
+## Fixed
+
+- **Sync no longer uploads Favorites that didn't change.** With two devices
+  on, each upload made the other download them and upload in turn, about
+  every 15 seconds. That used up requests the rest of Sync was waiting for,
+  so shared Spaces and settings took longer to arrive.
+
 ## Still open
 
 - **Importing the exported file into Chrome, Safari and Firefox** by hand,

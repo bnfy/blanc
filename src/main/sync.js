@@ -3,6 +3,7 @@ const { app, net, safeStorage, dialog, clipboard } = require('electron');
 const { JsonStore } = require('./store');
 const settings = require('./settings');
 const bookmarks = require('./bookmarks');
+const { favoritesUpToDate } = require('./bookmark-data');
 const startPagePins = require('./start-page-pins');
 const favoritesLayout = require('./favorites-layout');
 const { withFavoritesLayout, settingsEqualsWithLayout } = require('./favorites-layout-model');
@@ -115,7 +116,7 @@ function tabSyncContext() {
 
 // Order doesn't matter; each store syncs independently.
 const STORES = [
-  { name: 'bookmarks', export: bookmarks.exportForSync, merge: bookmarks.mergeFromSync },
+  { name: 'bookmarks', export: bookmarks.exportForSync, merge: bookmarks.mergeFromSync, equals: favoritesUpToDate },
   {
     // Start Page pins ride in the settings payload as one more clocked value
     // (startPagePins), so the Worker needs no new store. A Blanc that predates
