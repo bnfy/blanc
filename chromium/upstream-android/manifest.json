@@ -51,6 +51,7 @@
     "chrome/browser/ui/autofill/autofill_client_provider.cc": "2c128e9d51a645a1ab21113895bc6a431779c2abce30dcea92dda05d83c72ab5",
     "chrome/browser/ui/autofill/autofill_client_provider_unittest.cc": "83e1b8726aa3a32a36cd2c44ebb5c9a5333fe8aa81cf43790af7a17e8aeb14f9",
     "chrome/browser/ui/webui/BUILD.gn": "06e569b7517de12f8ea4a24c6f264413f04f8daf811753dae937ce5b4b915d78",
+    "chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc": "ff37f4c6aea0031db527246f086a82019bdb35008f338b48cb3a0e447b2dea0b",
     "chrome/browser/ui/webui/chrome_web_ui_configs.cc": "7ddac5f7ff19d69ac5879fd5e5e81e31f47b81f041bd620b6fc391cbbca09829",
     "chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlConstantResolverFactory.java": "28ff58a5f3ebd8d34afbfbc5c1dde68c1c762d66845fae817bb40afe08c608dc",
     "chrome/browser/usb/android/java/src/org/chromium/chrome/browser/usb/UsbNotificationManager.java": "95918a1ff4dd5a7e7df22629feac609e951d2ddbd775e7eb903e4c7bd9dae299",

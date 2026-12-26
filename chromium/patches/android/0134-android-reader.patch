@@ -9,6 +9,37 @@ diff -ruN a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      "//blanc/android:top_color_bridge",
      "//blanc/android:sync_bridge",
      "//blanc/android:launch_ping_bridge",  # Blanc (patch 0115)
+diff -ruN a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
+--- a/chrome/browser/ui/webui/BUILD.gn
++++ b/chrome/browser/ui/webui/BUILD.gn
+@@ -178,6 +178,7 @@
+     # page's folder rules shared with desktop.
+     sources += blanc_android_browser_sources
+     deps += [
++      "//blanc/android:reader",  # patch 0134
+       "//blanc/android/pages_resources",
+       "//blanc/browser/sync:favorite_helpers",
+     ]
+diff -ruN a/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
+--- a/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
++++ b/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
+@@ -41,6 +41,7 @@
+ #endif  // !BUILDFLAG(IS_ANDROID)
+ 
+ #if BUILDFLAG(IS_ANDROID)
++#include "blanc/android/browser/reader_ui.h"  // Blanc (patch 0134)
+ #include "chrome/browser/ui/android/lens/lens_overlay_untrusted_ui_android.h"
+ #endif  // BUILDFLAG(IS_ANDROID)
+ 
+@@ -97,6 +98,8 @@
+ #if BUILDFLAG(IS_ANDROID)
+   map.AddUntrustedWebUIConfig(
+       std::make_unique<lens::LensOverlayUntrustedUIAndroidConfig>());
++  map.AddUntrustedWebUIConfig(
++      std::make_unique<blanc::android::ReaderUIConfig>());  // Blanc (patch 0134)
+ #else
+   map.AddUntrustedWebUIConfig(
+       std::make_unique<DrivePickerUntrustedHostUIConfig>());
 diff -ruN a/chrome/common/chrome_isolated_world_ids.h b/chrome/common/chrome_isolated_world_ids.h
 --- a/chrome/common/chrome_isolated_world_ids.h
 +++ b/chrome/common/chrome_isolated_world_ids.h

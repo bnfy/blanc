@@ -43,7 +43,10 @@
     "notices/LICENSE.txt",
     "notices/THIRD-PARTY-NOTICES.txt",
     "pages.css",
-    "reader/extract.generated.js"
+    "reader/extract.generated.js",
+    "reader/reader-adapter.js",
+    "reader/reader.css",
+    "reader/reader.html"
   ],
   "start": {
     "from": "blanc/island/pages",
@@ -102,7 +105,11 @@
   "reader": {
     "from": "../src/renderer/pages",
     "files": [
-      "reader-probe.generated.js"
+      "reader-content.js",
+      "reader-probe.generated.js",
+      "reader-purify.generated.js",
+      "reader.js",
+      "source-serif-4-regular.woff2"
     ]
   },
   "brandFiles": [
