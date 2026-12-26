@@ -77,6 +77,10 @@ entitlement on 2026-11-04).
 
 **Marketing URL:** https://blanc.day
 
+**What's New in 2.0** (release notes approved by the owner)
+
+> Reader Mode now shows article dates in a format that matches your language.
+
 **What's New in 1.3** (release notes approved by the owner)
 
 > The Start Page has a new look with the Kickturn wallpaper, a bolder clock and compact shortcut tiles. The orange 2 now appears in the Island. You can still choose your own wallpaper and clock style.

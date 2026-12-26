@@ -1,6 +1,6 @@
 'use strict';
 
-// Blanc 2 is the primary icon. The original Sunrise remains selectable.
+// Sunrise 2 keeps the primary icon's stable blanc-2 identifier. The original Sunrise remains selectable.
 // Sunrise Amber Glass is authored in Icon Composer and kept as made.
 // This catalog generates the other packages.
 //
@@ -12,6 +12,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');
+const { sunriseMark, sunriseBackground } = require('./mobile-sunrise');
 const { createIconDocument, iconComposerColor } = require('./after-pack-app-icons');
 const APP_ICON_ASSETS = require('../src/main/app-icon-assets');
 const { appIcons: SCHEMA_ICONS } = require('../settings-schema/schema.json');
@@ -22,7 +23,7 @@ const SCHEMA_LABELS = new Map(SCHEMA_ICONS.map((icon) => [icon.id, icon.label]))
 
 // The primary icon comes first. Shared icons take their labels from the settings schema.
 const IOS_APP_ICONS = Object.freeze([
-  ['blanc-2', 'AppIcon', 'Blanc 2'],
+  ['blanc-2', 'AppIcon', 'Sunrise 2'],
   ['sunrise', 'Sunrise'],
   ['sunrise-amber-glass', 'SunriseAmberGlass', 'Sunrise Amber Glass'],
   ['sunrise-bronze', 'SunriseBronze', 'Sunrise Bronze'],
@@ -259,17 +260,14 @@ function macPackage(definition) {
 // Every package but the authored Amber Glass, which is retained verbatim.
 async function iosAppIconFiles() {
   const parts = await classicParts();
-  // Match the desktop Blanc2 stack in chromium/blanc/branding/beta/build-catalog.mjs.
-  const mark = await sharp(path.join(ROOT, 'chromium/blanc/island/icons/blanc-2.svg'))
-    .resize(864, 864).extend({ top: 80, bottom: 80, left: 80, right: 80, background: '#00000000' })
-    .png(PNG).toBuffer();
+  const mark = await sharp(sunriseMark).png(PNG).toBuffer();
   const packages = {
     AppIcon: {
       doc: createIconDocument({
-        background: '#2F271F', darkBackground: '#1D1814',
-        imageName: 'blanc-2.png', layerName: 'Blanc 2', glass: true, specular: true,
+        background: sunriseBackground, darkBackground: '#1D1814',
+        imageName: 'sunrise-2.png', layerName: 'Sunrise 2', glass: true, specular: true,
       }),
-      images: { 'blanc-2.png': mark },
+      images: { 'sunrise-2.png': mark },
     },
     Sunrise: macPackage(APP_ICON_ASSETS.sunrise),
     SunriseBronze: await bronzePackage(parts),
