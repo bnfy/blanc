@@ -33,6 +33,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     if (!Begin(args, 0)) return;
     if (ReplacementImportEnabled() && ReadImportLaunchState() == ImportLaunchState::kPending)
       SetImportLaunchState("declined");
+    TabHandoff::Get()->ImportSettled();
     ResolveJavascriptCallback(args[0], base::Value(true));
   }
   void HandleProfileImport(const base::ListValue& args) {
@@ -51,6 +52,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     // A restart that was put off: asked for again, and nothing read twice.
     if (auto summary = WaitingImportSummary()) {
       ResolveJavascriptCallback(args[0], base::Value(std::move(*summary)));
+      TabHandoff::Get()->CarryThroughRestart();
       if (!blanc::BlancTestLaunch()) chrome::AttemptRestart(chrome::RestartReason::kConfigurationChanged);
       return;
     }
@@ -81,6 +83,8 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
                 if (self && self->IsJavascriptAllowed()) {
                   self->ResolveJavascriptCallback(callback, base::Value(std::move(summary)));
                 }
+                if (restart) TabHandoff::Get()->CarryThroughRestart();
+                else TabHandoff::Get()->ImportSettled();
                 // Only a first profile nobody has used asks for this, so
                 // there is nothing open to lose. A test restarts by itself.
                 if (restart && !blanc::BlancTestLaunch()) chrome::AttemptRestart(chrome::RestartReason::kConfigurationChanged);
@@ -617,6 +621,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
   void HandleRelaunch(const base::ListValue& args) {
     if (!Begin(args, 0)) return;
     ResolveJavascriptCallback(args[0], base::Value(true));
+    TabHandoff::Get()->CarryThroughRestart();
     chrome::AttemptRestart(chrome::RestartReason::kConfigurationChanged);
   }
 

@@ -50,6 +50,14 @@ const texts=id=>powershell(`Add-Type -AssemblyName UIAutomationClient,UIAutomati
  $c=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty,[int]$env:ID)
  foreach($w in [System.Windows.Automation.AutomationElement]::RootElement.FindAll('Children',$c)){ 'WINDOW '+$w.Current.Name
   foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name){$e.Current.Name} } }`,{ID:String(id)}).stdout.split(/\r?\n/).filter(Boolean);
+// Closes the Settings sheet the way its close button does. The button is found
+// by its id: a window's own caption button is named Close too.
+const closeSettings=id=>powershell(`Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+ $A=[System.Windows.Automation.AutomationElement]
+ $c=New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty,[int]$env:ID)
+ $b=New-Object System.Windows.Automation.PropertyCondition($A::AutomationIdProperty,'settingsSheetClose')
+ foreach($w in $A::RootElement.FindAll('Children',$c)){ $e=$w.FindFirst('Descendants',$b)
+  if($e){ $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); 'closed' } }`,{ID:String(id)}).stdout.includes('closed');
 const until=async(read,what,seconds=45)=>{const end=Date.now()+seconds*1000;let last;while(Date.now()<end){last=await read();if(last)return last;await pause(1000);}throw Error('Timeout waiting for '+what);};
 const killAll=image=>spawnSync('taskkill.exe',['/F','/T','/IM',image],{stdio:'ignore'});
 const closeAll=async()=>{killAll('chrome.exe');killAll('Blanc.exe');await pause(2000);};
@@ -70,13 +78,15 @@ async function uninstallStable(){
  await until(()=>!fs.existsSync(stableExe),'the stable build to be uninstalled');
 }
 // Opens a link as Windows does for any app: by its type, naming no program.
-async function openLink(name){
+// During a first launch, |onSeen| gets the browsers and their words each time round.
+async function openLink(name,onSeen=()=>{}){
  const {link}=makeHandoff();
  const r=powershell('Start-Process -FilePath $env:LINK',{LINK:link});assert.equal(r.status,0,r.stderr);
  let seen=[];
  try{return await until(async()=>{const main=browsers();if(!main.length)return null;
   seen=main.flatMap(b=>texts(b.id));result.observed[name]={link:link.replace(/&key=.*/,'&key=…'),browsers:main.map(b=>b.line.replace(/key=[\w-]+/,'key=…')),texts:seen.slice(0,80)};
-  return seen.some(t=>/handoff/i.test(t))&&main;},'the handoff sheet for a link opened '+name,60);}
+  if(seen.some(t=>/handoff/i.test(t)))return main;
+  await onSeen(main,seen);return null;},'the handoff sheet for a link opened '+name,90);}
  finally{try{desktopCapture(path.join(resultsFolder,name.replaceAll(' ','-')+'.png'));}catch{}}
 }
 try{
@@ -98,9 +108,25 @@ try{
  result.checks.push('installing the stable build beside Blanc 1.56.1 points blanc-import: at its chrome.exe, and lists it with its other link types');
 
  // 3. Windows opens a link in it, whether or not it is running.
- // The first launch ever imports the Electron Blanc's data and restarts; the link has to survive that.
- try{await openLink('at the first launch');result.checks.push('a link that starts the stable build for the first time is shown after its import');}
- catch(error){faults.push('a link that starts the stable build for the first time is lost: '+error.message);}
+ // The first launch ever imports the Electron Blanc's data and may restart to
+ // finish. The link waits for that, goes along through the restart, and shows
+ // once the person closes the import's result in Settings.
+ try{
+  const importing=[];let finished=null;
+  await openLink('at the first launch',async(main,seen)=>{
+   for(const b of main)if(!importing.some(i=>i.id===b.id))importing.push({id:b.id,line:b.line.replace(/key=[\w-]+/,'key=…')});
+   // The browser that is about to restart says so for a moment too.
+   if(!finished&&seen.some(t=>t.includes('Your data is here'))){
+    await pause(5000);if(JSON.stringify(browsers().map(b=>b.id))!==JSON.stringify(main.map(b=>b.id)))return;
+    finished=seen.slice(0,80);
+    try{desktopCapture(path.join(resultsFolder,'first-launch-import-result.png'));}catch{}
+    result.observed.settingsClosed=main.map(b=>closeSettings(b.id));}
+  });
+  result.observed.firstLaunch={browsers:importing,finished};
+  assert.ok(finished,'expected the import to show its result before the link');
+  assert.ok(importing.length>1&&importing.at(-1).line.includes('--blanc-handoff-link='),'expected a restart that carried the link');
+  result.checks.push('a link that starts the stable build for the first time waits for the import, survives its restart, and is shown once the result is closed');
+ }catch(error){faults.push('a link that starts the stable build for the first time: '+error.message);}
  await closeAll();
  const [first]=await openLink('with Blanc closed');
  assert.ok(!first.line.toLowerCase().includes('blanc.exe'));

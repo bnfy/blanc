@@ -5,6 +5,14 @@
 // relay's reply and cleans the list; this file makes the one claim request,
 // holds the list in memory until the person chooses, and opens the tabs.
 constexpr char kTabHandoffScheme[] = "blanc-import";
+// Carries an unclaimed link through the restart that ends a first-launch
+// import. The relaunched process takes it off its command line at once, so
+// no later restart repeats it. The link is never written to disk, and it can
+// be claimed only once.
+constexpr char kTabHandoffSwitch[] = "blanc-handoff-link";
+// profile_import.inc: whether an import running, waiting or about to be
+// offered in this process can still restart Blanc.
+bool ImportMayRestart();
 // It keeps the old name on purpose: shipped browsers refuse redirects on it.
 constexpr char kTabHandoffRelay[] = "https://tabs.blancbrowser.com";
 
@@ -106,6 +114,16 @@ class TabHandoff final {
   // The handoff's window is gone: its list goes with it, as shipping drops a
   // pending handoff when its window closes.
   void WindowClosed(int session_id);
+  // The first launch's import shows its progress and result in the Settings
+  // sheet of |session_id|'s window. A handoff there stays out of sight until
+  // that sheet closes, so neither replaces the other.
+  void ImportSheetShown(int session_id) { import_sheet_ = session_id; }
+  bool ImportSheetIn(int session_id) const { return import_sheet_ == session_id; }
+  void ImportSheetClosed(int session_id);
+  // An import can no longer restart Blanc: a link it kept waiting begins.
+  void ImportSettled();
+  // Blanc is about to restart: a link still waiting goes along.
+  void CarryThroughRestart();
   void SetRelayForTesting(std::string origin) { relay_ = std::move(origin); }
 
  private:
@@ -127,6 +145,7 @@ class TabHandoff final {
   SessionID window_ = SessionID::InvalidValue();
   base::DictValue payload_;
   int skipped_ = 0;
+  std::optional<int> import_sheet_;
   std::unique_ptr<HandoffRunner> runner_;
   std::unique_ptr<network::SimpleURLLoader> loader_;
   base::WeakPtrFactory<TabHandoff> weak_{this};
@@ -135,7 +154,12 @@ TabHandoff* TabHandoff::Get() {
   static base::NoDestructor<TabHandoff> handoff;
   return handoff.get();
 }
-TabHandoff::TabHandoff() = default;
+TabHandoff::TabHandoff() {
+  auto* command_line = base::CommandLine::ForCurrentProcess();
+  const std::string carried = command_line->GetSwitchValueASCII(kTabHandoffSwitch);
+  command_line->RemoveSwitch(kTabHandoffSwitch);
+  if (GURL(carried).SchemeIs(kTabHandoffScheme)) pending_link_ = carried;
+}
 TabHandoff::~TabHandoff() = default;
 
 BrowserWindowInterface* TabHandoff::Window() const {
@@ -151,6 +175,7 @@ BrowserWindowInterface* TabHandoff::Window() const {
 void TabHandoff::Sheet(const char* action) {
   auto* browser = Window();
   if (!browser) return;
+  if (import_sheet_ == window_.id() && std::string_view(action) == "show") return;  // ImportSheetClosed shows it.
   for (auto* owner : Owner::Live()) {
     if (owner->browser != browser || !owner->view) continue;
     auto* host = owner->view->GetWebContents();
@@ -192,9 +217,34 @@ bool TabHandoff::Queue(const GURL& url, bool startup_complete) {
   if (state_ == State::kError) { Sheet("hide"); Reset(); }
   // A link kept while no window was open keeps its place: a later one never
   // replaces it (shipping's queueTabHandoff).
+  if (ImportMayRestart()) {
+    // A claim works once, so it waits until no restart can throw it away.
+    if (pending_link_.empty()) pending_link_ = url.possibly_invalid_spec();
+    if (ImportWaitsForRestart()) CarryThroughRestart();
+    return true;
+  }
   const std::string link = pending_link_.empty() ? url.possibly_invalid_spec() : std::exchange(pending_link_, std::string());
   Start(link, browser);
   return true;
+}
+
+void TabHandoff::ImportSettled() {
+  if (state_ != State::kNone || pending_link_.empty() || ImportMayRestart()) return;
+  auto* browser = RouteWindow();
+  if (browser) Start(std::exchange(pending_link_, std::string()), browser);
+}
+
+void TabHandoff::ImportSheetClosed(int session_id) {
+  if (import_sheet_ != session_id) return;
+  import_sheet_.reset();
+  if (state_ == State::kNone) ImportSettled();
+  else if (window_.id() == session_id) Sheet("show");
+}
+
+void TabHandoff::CarryThroughRestart() {
+  // Chromium relaunches with this process's own switches (GetRelaunchCommandLine).
+  if (!pending_link_.empty())
+    base::CommandLine::ForCurrentProcess()->AppendSwitchASCII(kTabHandoffSwitch, pending_link_);
 }
 
 void TabHandoff::OpenWindowForPending() {
@@ -312,12 +362,13 @@ void TabHandoff::Opened(uint64_t generation, bool ok, const std::string& text) {
 
 // What the page may see: titles and host names, never an address.
 base::DictValue TabHandoff::Projection(BrowserWindowInterface* browser) {
-  if (state_ == State::kNone && !pending_link_.empty() && browser && browser == RouteWindow()) {
+  if (state_ == State::kNone && !pending_link_.empty() && browser && browser == RouteWindow() && !ImportMayRestart()) {
     const std::string link = std::move(pending_link_);
     pending_link_.clear();
     Start(link, browser);
   }
-  if (state_ == State::kNone || !browser || browser->GetSessionID() != window_) return base::DictValue().Set("state", "empty");
+  if (state_ == State::kNone || !browser || browser->GetSessionID() != window_ || import_sheet_ == window_.id())
+    return base::DictValue().Set("state", "empty");
   if (state_ == State::kLoading) return base::DictValue().Set("state", "loading");
   if (state_ == State::kError) return base::DictValue().Set("state", "error").Set("error", error_);
   base::ListValue rows;

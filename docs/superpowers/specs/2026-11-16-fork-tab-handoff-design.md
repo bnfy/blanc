@@ -58,6 +58,10 @@ Concretely:
 
 Consequence: beta testers cannot use the extension to send tabs to the beta. They still have Bring Your Tabs from a browser's files.
 
+### 3.2a A link during the first launch (December 25, 2026)
+
+The replacement build's first launch imports the Electron Blanc's data and may restart to finish. A claim works once, so while that restart is still possible (`ImportMayRestart` in `profile_import.inc`) the link waits unclaimed. When the import can no longer restart Blanc, the link is claimed. The import's result keeps the Settings sheet until the person closes it; the handoff sheet shows then. If the import does restart Blanc, the waiting link goes along (section 4).
+
 ### 3.3 Other builds
 
 Shipping refuses the relay in a renamed build. The fork does the same check where it already decides whether a build is Blanc's own (the telemetry and Sync code make the same distinction); a build that is not gets shipping's "official builds only" message and makes no request.
@@ -74,7 +78,7 @@ What an attacker controls: the link (any app or web page can ask macOS to open o
 | The list carries `javascript:`, `file:`, `chrome:` or credentialed addresses | Only http and https without user or password survive cleaning; the rest are skipped and counted |
 | A huge or malformed response | Size limits on the response and the ciphertext, a 100-tab ceiling that fails instead of trimming, and all parsing in the sandbox |
 | A replayed or stale link | The relay deletes on first claim; the expiry is authenticated by the cipher and must be within 10 minutes |
-| The key or the list leaks | The key is passed to the service and never logged, stored or shown; the list lives in memory until the choice and is dropped on Cancel, Esc, sheet close and quit. The page never receives full addresses |
+| The key or the list leaks | The key is passed to the service and never logged, stored or shown; the list lives in memory until the choice and is dropped on Cancel, Esc, sheet close and quit. The page never receives full addresses. One restart is an exception to "in memory": when the first launch's import restarts Blanc, a link not yet claimed goes to the new process on its command line (`--blanc-handoff-link`), as Windows and Linux pass a link anyway. The new process removes it as it reads it, nothing is written to disk, and the link works once and for at most 10 minutes |
 | Repeated links used to nag or flood | One handoff at a time; a second link only refocuses the open sheet; one queued replacement at most |
 | A private window | The tabs open as ordinary tabs in an ordinary window's profile, as shipping; the sheet never opens over a Mini Window |
 

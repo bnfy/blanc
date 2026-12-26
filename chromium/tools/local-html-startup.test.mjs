@@ -143,3 +143,14 @@ test('uninstalling removes the link type only while it still starts this install
   assert.ok(same > 0 && remove > same, 'the key is deleted only inside the same-command check');
   assert.equal(body.split('DeleteSoftwareClassesSubkey(').length - 1, 1);
 });
+
+test('uninstalling the stable build leaves the Electron app\'s own registration alone', () => {
+  // Without a suffix the stable build's name is "Blanc", the Electron app's:
+  // Chromium's sweep of unsuffixed leftovers took that app out of Default apps.
+  const uninstall = staged('chrome/installer/setup/uninstall.cc');
+  const sweeps = [...uninstall.matchAll(/DeleteChromeRegistrationKeys\(installer_state, HKEY_CURRENT_USER,\s+std::wstring\(\), &ret\);/g)];
+  assert.equal(sweeps.length, 1);
+  const before = uninstall.slice(0, sweeps[0].index);
+  assert.equal(before.slice(before.lastIndexOf('\n#')).trim().split('\n')[0], '#if !defined(BLANC_WIN_TAB_HANDOFF_SCHEME)');
+  assert.ok(uninstall.slice(sweeps[0].index + sweeps[0][0].length).startsWith('\n#endif\n'));
+});

@@ -1777,6 +1777,7 @@ void ForgetMiniWindow(BrowserWindowInterface* browser);
 // the window that asked (below PendingSpaceOpens).
 void AbandonPendingSpaceOpen(int session_id);
 void TabHandoffWindowClosed(int session_id);
+void FirstLaunchSheetClosed(int session_id);
 void MiniWindowFocusChanged(BrowserWindowInterface* browser);
 
 // Favorites is a page in a tab of its own (F63; owner, November 18, 2026),
@@ -2005,6 +2006,7 @@ class Owner : public base::SupportsUserData::Data,
     ForgetMiniWindow(browser);
     AbandonPendingSpaceOpen(session_id);
     TabHandoffWindowClosed(session_id);
+    FirstLaunchSheetClosed(session_id);
     Live().erase(this);
     CancelInstallIfLastWindow(nullptr);
 #if !BUILDFLAG(IS_MAC)
@@ -12243,6 +12245,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         checked = true;
         ResumeImportAfterRestart();
         PendingImportAction() = blanc::browser_api::ImportLaunchAction::kStart;
+        FirstLaunchImportOver() = true;
+        TabHandoff::Get()->ImportSheetShown(browser->GetSessionID().id());
         reply(true, base::Value(true));
         return;
       }
@@ -12253,7 +12257,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         return;
       }
       checked = true;
-      ProbeImportSource(base::BindOnce([](base::WeakPtr<Handler> self, std::string id,
+      ProbeImportSource(base::BindOnce([](base::WeakPtr<Handler> self, std::string id, int session_id,
                                           ImportSourceState source) {
         using Action = blanc::browser_api::ImportLaunchAction;
         auto action = blanc::browser_api::DecideFirstLaunchImport(
@@ -12264,8 +12268,16 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           SetImportLaunchState("pending");
           PendingImportAction() = action;
         }
+        // A link that arrived meanwhile waits for the sheet to close, or
+        // begins now if there is none.
+        if (show && self) {
+          TabHandoff::Get()->ImportSheetShown(session_id);
+        } else {
+          FirstLaunchImportOver() = true;
+          TabHandoff::Get()->ImportSettled();
+        }
         if (self) self->Reply(id, true, base::Value(show));
-      }, weak_factory_.GetWeakPtr(), id));
+      }, weak_factory_.GetWeakPtr(), id, browser->GetSessionID().id()));
       return;
     }
     if (base::StartsWith(method, "import")) {
@@ -14124,6 +14136,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       };
       if (op == "hide" && args.size() == 1) {
         HideSettingsSheet(owner);
+        FirstLaunchSheetClosed(owner->session_id);
         reply(true, base::Value());
         return;
       }
