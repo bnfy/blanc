@@ -9,7 +9,6 @@ import iphoneBeta from '../data/mail-iphone-beta.json';
 import macRelease from '../data/mail-mac-release.json';
 import compareData from '../data/mail-compare.json';
 import MailFilm from '../components/MailFilm.astro';
-import MailPostage from '../components/MailPostage.astro';
 import MailSignoff from '../components/MailSignoff.astro';
 import MailPricing from '../components/MailPricing.astro';
 import { mailQuestions as questions } from '../data/mail-questions.mjs';
@@ -22,7 +21,7 @@ import '../styles/mail-home.css';
 const chapters = [
   { id: 'mac', label: 'The Mac app', title: 'Up to five accounts',
     text: 'See all your mail in All Inboxes, or give work and home their own Spaces. Connect up to five accounts in total, including your Blancmail mailbox.',
-    shot: { device: 'mac', width: 2200, height: 1270, sizes: '(max-width: 800px) 92vw, 57vw', name: 'mac-hero-light', alt: 'All Inboxes in the Blanc theme on Mac, with the compact Mailboxes rail and four stamp proofs from Field Editions.' } },
+    shot: { device: 'mac', width: 2200, height: 1270, sizes: '(max-width: 800px) 92vw, 57vw', name: 'mac-hero-light', alt: 'All Inboxes in the Blanc theme on Mac, with the compact Mailboxes rail and a studio photograph from Field Editions.' } },
   { id: 'address', label: 'Private mail', title: 'Your own encrypted mailbox',
     text: 'Pick a name like mira@inbox.day. Blancmail hosts your mail and encrypts stored message bodies and attachments with a key made on your device.',
     shot: { device: 'iphone', width: 1206, height: 2622, sizes: '246px', name: 'iphone-spaces-light', alt: 'Mira’s inbox.day address with a choice of Studio and Personal Spaces.' } },
@@ -108,7 +107,6 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
               {id !== 'mac' && <img class="mail-person" alt="" loading="lazy"
                 src={id === 'address' ? '/blanc-2/profiles.webp' : '/blanc-2/photographer.webp'} />}
               <MailShot shots={[shot]} />
-              <MailPostage name={id === 'mac' ? 'airmail' : id === 'address' ? 'poppy' : 'pear'} />
             </div>
           </div>
         </section>

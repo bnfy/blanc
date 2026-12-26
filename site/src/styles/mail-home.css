@@ -1,7 +1,7 @@
 .mail-home{
   overflow:clip;
   --section-space:clamp(4rem,7vw,8rem);
-  background:var(--mail-ivory);
+  background:var(--mail-canvas);
   color:var(--mail-ink);
   line-height:1.5;
   font-size:clamp(1.02rem,1.32vw,1.35rem);
@@ -14,27 +14,25 @@
 .mail-home :is(.mail-fine,small){font-size:clamp(.9rem,1.04vw,1.125rem);line-height:1.45}
 
 .mail-measure{width:min(90%,87rem);margin-inline:auto}
-/* A full first frame. The normal ivory bar returns as soon as the page scrolls. */
+/* A full first frame. The white bar returns as soon as the page scrolls. */
 .mail-bar[data-film]{margin-bottom:calc(-1 * var(--mail-bar-h))}
 .mail-bar[data-film]:not([data-scrolled]){
   background:transparent;
-  .mail-bar-inner{--mail-ink:var(--champagne-surface);--mail-ivory:var(--champagne-ink)}
-  .mail-bar-mark{content:url('/mail/wordmark/ping-dark.png')}
-  .mail-bar-wordmark{filter:brightness(0) invert(1)}
+  .mail-bar-inner{--mail-ink:var(--blanc-surface);--mail-canvas:var(--blanc-ink);--mail-muted:var(--blanc-dark-accent)}
+  --mail-logo-lightness:100%;
   .mail-actions img{filter:none}
-  .mail-bar-sections,.mail-bar-links a:hover{color:var(--mail-ink)}
+  .mail-bar-sections{color:var(--mail-ink)}
   @media(prefers-reduced-transparency:reduce){
-    background:var(--mail-ivory);
-    .mail-bar-inner{--mail-ink:inherit;--mail-ivory:inherit}
-    .mail-bar-mark{content:normal}
-    .mail-bar-wordmark{filter:none}
+    background:var(--mail-canvas);
+    .mail-bar-inner{--mail-ink:inherit;--mail-canvas:inherit;--mail-muted:inherit}
+    --mail-logo-lightness:13%;
     .mail-actions img{filter:invert(1) brightness(1.3)}
   }
 }
 .mail-hero{
   position:relative;isolation:isolate;display:grid;align-items:center;box-sizing:border-box;
   min-height:100vh;min-height:100svh;padding-block:calc(var(--mail-bar-h) + 2rem) 5rem;
-  color:var(--champagne-surface);background:var(--mail-coal);
+  color:var(--blanc-surface);background:var(--mail-coal);
 }
 .mail-hero h1{font-size:min(7.05vw,12svh,7.5rem);line-height:.96;margin-left:-.03em;text-wrap:initial}
 .mail-hero-copy>p{max-width:21em;margin-block:1.1em .86em;font-weight:500;font-size:clamp(1.125rem,1.78vw,1.75rem);line-height:1.3}
@@ -59,9 +57,9 @@
 .mail-tour nav{font-size:clamp(.98rem,1.15vw,1.2rem);font-weight:600;gap:.8rem 1.75rem}
 .mail-tour nav a{display:inline-flex;align-items:center;min-height:44px}
 .mail-spread{display:grid;grid-template-columns:40% minmax(0,1fr);gap:5%;align-items:center;padding-block:var(--section-space)}
-#mac{background:var(--champagne-message-list)}
+#mac{background:var(--blanc-message-list)}
 #mac .mail-spread{grid-template-columns:33% minmax(0,1fr)}
-#address{background:#ffcf88}
+#address{background:var(--blanc-message-list)}
 #address .mail-spread{grid-template-columns:minmax(0,1fr) 40%}
 #address .mail-tour-photo{grid-area:1/1}
 .mail-kicker{display:block;font-size:1rem;font-weight:650;margin-bottom:1.2rem}
@@ -78,19 +76,19 @@
 .mail-tour-photo .mail-device-iphone{width:min(100%,16rem);border-radius:19% / 9%;padding:7px}
 .mail-tour-photo .mail-device-iphone img{border-radius:17% / 8%}
 .mail-tour-photo figcaption{margin-top:1.2rem;font-size:.8rem}
-.mail-modes{background:var(--mail-coal);color:var(--mail-ivory);padding-block:var(--section-space)}
+.mail-modes{background:var(--mail-coal);color:var(--mail-canvas);padding-block:var(--section-space)}
 .mail-modes .mail-measure{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8%}
 .mail-modes h2{font-size:clamp(2.1rem,3.7vw,4.2rem)}
 .mail-modes p{max-width:40ch;margin:1rem 0 2rem;text-wrap:pretty}
 .mail-modes section{display:flex;flex-direction:column;scroll-margin-top:6rem}
 .mail-modes .mail-tour-photo{margin-top:auto}
 .mail-modes figcaption{color:var(--mail-band-muted)}
-.mail-modes .mail-device-iphone{max-width:13.25rem;box-shadow:0 0 0 1px #645740}
+.mail-modes .mail-device-iphone{max-width:13.25rem;box-shadow:0 0 0 1px #605648}
 .mail-modes .mail-shot{margin-left:auto}
 .mail-modes .mail-person{left:0}
 .mail-home details{border-top:1px solid var(--mail-line-strong)}
 .mail-home summary{cursor:pointer;font-weight:600;padding-block:1.35rem;list-style-position:inside}
-.mail-home summary::marker{font-size:.75em;color:var(--mail-gold)}
+.mail-home summary::marker{font-size:.75em;color:var(--mail-accent)}
 .mail-index{margin-top:3rem;border-bottom:1px solid var(--mail-line-strong)}
 .mail-index summary,.mail-compare-links h3{font-size:clamp(1.4rem,2vw,2.1rem);font-weight:750}
 .mail-index ul{padding:1.2rem 0 3rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:2rem 3rem;list-style:none}
@@ -98,7 +96,7 @@
 .mail-index svg{width:1.55rem;height:1.55rem;fill:currentColor;flex:none}
 .mail-index li h3{font-size:1.2rem;line-height:1.25}
 .mail-index li p{color:var(--mail-muted);font-size:1rem;margin-top:.35rem}
-.mail-index small{font-weight:550;color:var(--mail-gold)}
+.mail-index small{font-weight:550;color:var(--mail-accent)}
 .mail-compare-links{padding-top:1.85rem}
 .mail-pair{display:grid;grid-template-columns:42% 50%;gap:8%;padding-block:var(--section-space);align-items:start}
 .mail-pair>div:first-child p{max-width:36ch;margin-top:1.75rem}

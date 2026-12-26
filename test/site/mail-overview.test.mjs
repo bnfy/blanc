@@ -75,7 +75,7 @@ test('reduced motion starts on the poster and leaves playback to the visitor', a
     assert.equal(await bar.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
     await page.evaluate(() => scrollTo({top:120,behavior:'instant'}));
     await page.waitForFunction(() => document.querySelector('.mail-bar').hasAttribute('data-scrolled'));
-    assert.equal(await bar.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(245, 239, 225)');
+    assert.equal(await bar.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
     assert.equal(await movie.getAttribute('src'), null);
     assert.ok(await movie.evaluate(el => el.paused && el.muted && el.loop && el.playsInline));
     const button = page.getByRole('button', { name: 'Play film' });
@@ -85,23 +85,15 @@ test('reduced motion starts on the poster and leaves playback to the visitor', a
   } finally { await context.close(); }
 });
 
-test('the three prints follow scroll where supported and hold still with Reduce Motion', async () => {
-  const {page,context} = await openPage('/mail');
+test('the overview, address and comparison pages use the Blanc canvas without decorative postage', async () => {
+  const {page,context} = await openPage('/mail', 951);
   try {
-    const stamps = page.locator('.mail-home .stamp');
-    assert.equal(await stamps.count(),3);
-    const styles = () => stamps.evaluateAll(all => all.map(el => getComputedStyle(el).rotate));
-    const initial = await styles();
-    await stamps.first().evaluate(el => el.scrollIntoView({block:"center",behavior:"instant"}));
-    assert.deepEqual(await styles(), initial);
-    if (await page.evaluate(() => CSS.supports('animation-timeline:view()'))) {
-      await page.emulateMedia({reducedMotion:'no-preference'});
-      await page.waitForFunction(() => document.querySelector('.stamp').getAnimations().length);
-      const moved = await styles();
-      await page.evaluate(() => scrollTo(0,0));
-      await page.waitForFunction(rotate => getComputedStyle(document.querySelector('.stamp')).rotate !== rotate, moved[0]);
-      await page.emulateMedia({reducedMotion:'reduce'});
-      assert.deepEqual(await styles(), initial);
+    for (const path of ['/mail','/mail/address','/mail/compare']) {
+      await page.goto(baseURL + path);
+      assert.equal(await page.locator('[src*="/mail/postage/"],.stamp,.postmark').count(), 0);
+      assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor),'rgb(255, 255, 255)');
+      const downloads = page.locator('#download');
+      if (await downloads.count()) assert.equal(await downloads.evaluate(el=>getComputedStyle(el).backgroundImage),'none');
     }
   } finally { await context.close(); }
 });
@@ -171,27 +163,28 @@ test('Vacation Mode appears once beside Ghost Mode, with its native screen and n
   }
 });
 
-test('the closing envelope loads beside the download links or above them on phones', async () => {
-  for (const width of [951,390]) {
+test('the closing section pairs each download with its requirements', async () => {
+  for (const width of [1440,951,900,701,390,320]) {
     const {page,context} = await openPage('/mail#download',width);
     try {
-      const envelope = page.locator('#download .letter img');
-      await envelope.scrollIntoViewIfNeeded();
-      await envelope.evaluate(img => img.decode());
-      const stamp = page.locator('#download .letter image');
-      assert.equal(await stamp.getAttribute('href'), '/mail/postage/airmail-small.webp');
-      assert.ok(await stamp.isVisible());
-      const image = await envelope.boundingBox();
-      const copy = await page.locator('#download > div').boundingBox();
-      assert.ok(image.width > 0 && image.height > 0);
-      if (width <= 800) assert.ok(image.y + image.height <= copy.y + 1);
-      else assert.ok(image.x + image.width <= copy.x + 1);
-      if (qa) await page.locator('#download').screenshot({path:qa+'/closing-'+width+'.png'});
+      const section = page.locator('#download');
+      await section.evaluate(el => el.scrollIntoView({block:'center'}));
+      await page.waitForFunction(() => [...document.querySelectorAll('#download img')].every(img => img.naturalWidth > 0));
+      assert.ok(await section.getByRole('heading',{name:'Get Blancmail.'}).isVisible());
+      const mac = section.locator('.mail-mac-link');
+      const phone = section.locator('.mail-phone-link');
+      assert.match(await section.locator('#mac-trial').innerText(), /macOS .*14 days free/s);
+      assert.match(await section.locator('#iphone-trial').innerText(), /iOS .*TestFlight/s);
+      const a = await mac.boundingBox(), b = await phone.boundingBox();
+      if (width <= 700) assert.ok(b.y + b.height < a.y);
+      else assert.ok(a.x + a.width < b.x && Math.abs(a.y - b.y) < 1);
+      assert.ok(await fitsWidth(page));
+      if (qa) await section.screenshot({path:qa+'/closing-'+width+'.png'});
     } finally { await context.close(); }
   }
 });
 
-test('pricing stamps show both rates and link to the matching billing period without scripting', async () => {
+test('pricing rows show both rates and link to the matching billing period without scripting', async () => {
   const { checkoutHrefFor, priceFor, reserverFirstYearPrice } = await import('../../site/src/data/mail-commerce.mjs');
   for (const width of [320, 390, 768, 901, 1440]) {
     const {page, context} = await openPage('/mail#pricing', width, {javaScriptEnabled:false});

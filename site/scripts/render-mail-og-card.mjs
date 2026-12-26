@@ -6,7 +6,7 @@
  *   node scripts/render-mail-og-card.mjs
  *
  * The card pairs the Blancmail wordmark and headline with the current iPhone
- * inbox on warm paper. Allo Black matches the headings on /mail.
+ * inbox on white. Allo Black matches the headings on /mail.
  * All fonts and images are embedded for offline rendering.
  */
 import fs from 'node:fs';
@@ -29,13 +29,13 @@ const inbox = dataUrl('mail/screens/iphone-inbox-light-640.webp', 'image/webp');
 const html = `<!doctype html><html><head><style>
 @font-face{font-family:'Allo';src:url(${allo}) format('woff2');font-weight:400 900}
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;position:relative;overflow:hidden;font-family:'Allo';font-variation-settings:'ROND' 50;font-feature-settings:'clig' 0,'calt' 0;color:#24211f;
-  background:radial-gradient(ellipse 70% 80% at 30% 0,#fff 0%,#fff0 100%),#fbf8f2}
+body{width:1200px;height:630px;position:relative;overflow:hidden;font-family:'Allo';font-variation-settings:'ROND' 50;font-feature-settings:'clig' 0,'calt' 0;color:#231c11;
+  background:#fff}
 .wordmark{position:absolute;left:72px;top:64px;width:250px;height:auto}
-.eyebrow{position:absolute;left:74px;top:179px;font-size:22px;font-weight:700;color:#805d28}
+.eyebrow{position:absolute;left:74px;top:179px;font-size:22px;font-weight:700;color:#b93600}
 h1{position:absolute;left:70px;top:223px;width:650px;font-size:80px;font-weight:900;line-height:1.02;letter-spacing:-.02em;
   font-variation-settings:'ROND' 10;font-feature-settings:'ss01','ss05','clig' 0,'calt' 0;text-wrap:balance}
-.address{position:absolute;left:74px;bottom:64px;font-size:24px;font-weight:600;color:#645c51}
+.address{position:absolute;left:74px;bottom:64px;font-size:24px;font-weight:600;color:#605648}
 .phone{position:absolute;right:114px;top:50%;transform:translateY(-50%);width:264px;padding:9px;border-radius:48px;background:#1c1a16;
   box-shadow:inset 0 0 0 1.5px #3b342d,0 40px 60px -20px #24211f59,0 12px 24px -12px #24211f40}
 .phone img{display:block;width:100%;height:auto;border-radius:39px}

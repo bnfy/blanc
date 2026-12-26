@@ -4,14 +4,38 @@ import macRelease from '../data/mail-mac-release.json';
 import iphoneBeta from '../data/mail-iphone-beta.json';
 ---
 <div class="mail-access">
-  <a class="mail-mac-link" href={macRelease.downloadUrl}>
-    <PlatformLogo platform="apple" />Download Mac beta
-  </a>
-  <a class="mail-phone-link" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">
-    Join the iPhone beta <span aria-hidden="true">↗</span>
-  </a>
-  <small>
-    <span class="mail-desktop-note">Try the Mac beta free for 14 days. No credit card required.</span>
-    <span class="mail-phone-note">Free on TestFlight for {iphoneBeta.minimumOS} or later.</span>
-  </small>
+  <div class="mac">
+    <a class="mail-mac-link" href={macRelease.downloadUrl} aria-describedby="mac-trial">
+      <PlatformLogo platform="apple" />Download Mac beta
+    </a>
+    <small id="mac-trial">{macRelease.minimumOS} or later<br />14 days free. No credit card required.</small>
+  </div>
+  <div class="phone">
+    <a class="mail-phone-link" href={iphoneBeta.joinUrl} target="_blank" rel="noopener" aria-describedby="iphone-trial">
+      Join the iPhone beta <span aria-hidden="true">↗</span>
+    </a>
+    <small id="iphone-trial">{iphoneBeta.minimumOS} or later<br />Free through TestFlight.</small>
+  </div>
 </div>
+<style>
+.mail-access{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;align-items:start}
+.mail-access a{
+  display:inline-flex;align-items:center;justify-content:center;gap:.4em;box-sizing:border-box;
+  min-height:46px;padding:.65em 1.35em;border-radius:99rem;font-size:1rem;
+  font-weight:600;line-height:1.25;text-decoration:none;color:var(--mail-ink);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mail-ink) 38%,transparent);
+}
+.mail-access :global(.platform-logo){width:1em;height:1.22em;fill:currentColor}
+.mail-access small{display:block;margin-top:.85rem;font-size:.875rem;line-height:1.5;color:var(--mail-muted);text-wrap:balance}
+.mail-access a:focus-visible{outline-color:var(--mail-accent)}
+@media(width > 700px){
+  .mac a{background:var(--mail-orange);color:var(--mail-coal);box-shadow:none}
+}
+@media(max-width:700px){
+  .mail-access{grid-template-columns:1fr;gap:1.25rem;reading-flow:grid-rows}
+  .phone{grid-row:1}
+  .phone a{background:var(--mail-orange);color:var(--mail-coal);box-shadow:none}
+  .mail-access small{margin-top:.55rem}
+}
+@media(hover:hover){.mail-access a:hover{box-shadow:inset 0 0 0 2px var(--mail-ink);text-decoration:underline}}
+</style>

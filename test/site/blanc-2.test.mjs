@@ -141,10 +141,9 @@ for (const width of [320, 390, 640, 641, 701, 761, 768, 820, 960, 1440]) {
       await page.evaluate(() => {
         const post = document.querySelector('#blanc-mail');
         return (
-          getComputedStyle(post).backgroundColor ===
-            getComputedStyle(document.documentElement).backgroundColor &&
+          getComputedStyle(post).backgroundColor === 'rgb(255, 255, 255)' &&
           getComputedStyle(post).backgroundImage === 'none' &&
-          getComputedStyle(post.querySelector('.post-inner')).getPropertyValue('--travel') === '0'
+          !post.querySelector('[src*="/mail/postage/"]')
         );
       }),
     );
@@ -224,31 +223,6 @@ test('the five homepage questions link to the beta disclosures without loading a
   assert.deepEqual(tags, []);
   assert.equal(await page.locator('script[src*="cloudflareinsights.com"]').count(), 0);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-});
-
-test('Blancmail stamps drift with scrolling and respect motion changes', async (t) => {
-  const page = await home(t, 1280, { motion: 'no-preference' });
-  // Avoid fractional anchor rounding and wait for scroll-driven rendering at each position.
-  await page.locator('#blanc-mail').evaluate((el) => {
-    window.scrollBy({ top: el.getBoundingClientRect().top - 20, behavior: 'instant' });
-  });
-  const stamps = () =>
-    page.locator('.post-stamp').evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().x));
-  const settled = () =>
-    page.waitForFunction(
-      () => document.querySelector('.post-inner').style.getPropertyValue('--travel') === '0',
-    );
-  await settled();
-  const [left, right] = await stamps();
-  await page.evaluate(() => window.scrollBy({ top: 155, behavior: 'instant' }));
-  await page.waitForFunction(
-    () => Number(document.querySelector('.post-inner').style.getPropertyValue('--travel')) > 0.1,
-  );
-  const [outLeft, outRight] = await stamps();
-  assert.ok(outLeft < left && outRight > right);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await settled();
-  assert.deepEqual(await stamps(), [left, right]);
 });
 
 test('Inline Subscribe validates, closes with Escape, retries and confirms without navigating', async (t) => {

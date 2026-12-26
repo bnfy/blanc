@@ -85,7 +85,7 @@ test('Sign in, the address tour and the footer open hosted webmail', async () =>
   }
 });
 
-test('the bar is ivory, with a hairline only once the page scrolls under it', async () => {
+test('the bar is white, with a hairline only once the page scrolls under it', async () => {
   for (const width of [1440, 390]) {
     const { page, context } = await openPage('/mail/privacy', width);
     try {
@@ -94,21 +94,27 @@ test('the bar is ivory, with a hairline only once the page scrolls under it', as
         return {
           bar: css('.mail-bar').backgroundColor,
           blur: css('.mail-bar').backdropFilter,
+          logo: [...document.querySelectorAll('.mail-bar-title img')].map(image => getComputedStyle(image).filter),
+          weight: css('.mail-bar-links a').fontWeight,
           edge: css('.mail-bar').boxShadow,
           signIn: css('.mail-actions .mail-sign-in').color,
           links: document.querySelector('.mail-bar-links a') && [css('.mail-bar-links a').fontSize, css('.mail-bar-links a').color],
         };
       });
       const top = await look();
-      assert.equal(top.bar, 'rgb(245, 239, 225)', `${width}px: ivory`);
+      assert.equal(top.bar, 'rgb(255, 255, 255)', `${width}px: white`);
       assert.equal(top.blur, 'none', `${width}px: no glass`);
       assert.match(top.edge, /^(?:rgba\(0, 0, 0, 0\)|transparent|none)/, `${width}px: no edge at the top`);
       assert.deepEqual(top.signIn, 'rgb(35, 28, 17)', `${width}px: Sign in is ink`);
-      assert.ok(parseFloat(top.links[0]) >= 16);
+      assert.equal(top.links[0], width > 700 ? '13px' : '16px');
+      assert.equal(top.weight, width > 700 ? '400' : '500');
+      assert.equal(top.logo.length, 2);
+      assert.equal(top.logo[0], top.logo[1]);
+      assert.match(top.logo[0], /brightness\(0\) invert\(0\.13\)/);
       assert.equal(top.links[1], 'rgb(35, 28, 17)');
       await page.evaluate(() => scrollTo(0, 600));
       await page.waitForFunction(() => document.querySelector('.mail-bar').hasAttribute('data-scrolled'));
-      assert.match((await look()).edge, /rgb\(234, 227, 211\)/, `${width}px: a hairline once scrolled`);
+      assert.match((await look()).edge, /rgb\(213, 215, 219\)/, `${width}px: a hairline once scrolled`);
     } finally { await context.close(); }
   }
 });
@@ -157,9 +163,9 @@ test('at 320px the bar fits whichever font draws it', async () => {
   }
 });
 
-test('the five links move to the menu at 1024px', async () => {
+test('the five links fit in a narrow desktop pane and move to the menu below 900px', async () => {
   for (const font of [null, 'Verdana, "DejaVu Sans", sans-serif']) {
-    for (const width of [1920, 1440, 1025, 1024, 961, 901, 900, 701, 600, 390, 320]) {
+    for (const width of [1920, 1440, 1025, 1024, 951, 900, 899, 701, 600, 390, 320]) {
       const { page, context } = await openPage('/mail', width);
       try {
         if (font) await page.addStyleTag({ content: `.mail-bar { font-family: ${font} !important; }` });
@@ -180,17 +186,38 @@ test('the five links move to the menu at 1024px', async () => {
           };
         });
         const state = `${width}px${font ? ' in a wide stand-in font' : ''}`;
-        assert.equal(bar.inline, width > 1024, `${state}: links in the bar`);
-        assert.equal(bar.menu, width <= 1024, `${state}: the ≡ menu`);
+        assert.equal(bar.inline, width >= 900, `${state}: links in the bar`);
+        assert.equal(bar.menu, width < 900, `${state}: the ≡ menu`);
         if (bar.inline) {
           assert.ok(Math.min(bar.leadingGap, bar.trailingGap) >= 15, `${state}: space on both sides of the links`);
           if (width >= 1440) assert.ok(Math.abs(bar.centerOffset) <= 1, `${state}: navigation centered on the page`);
         }
         assert.ok(bar.signInInside, `${state}: Sign in stays inside the bar`);
-        assert.equal(bar.height, Math.round(Math.min(100, Math.max(68, width * .0855))), `${state}: the bar keeps one row`);
+        assert.equal(bar.height, Math.round(Math.min(80, Math.max(68, width * .06))), `${state}: the bar keeps one row`);
       } finally { await context.close(); }
     }
   }
+});
+
+test('desktop navigation uses colour on hover and keeps a visible focus ring', async () => {
+  const { page, context } = await openPage('/mail', 951);
+  try {
+    for (const path of ['/mail','/mail/address']) {
+      await page.goto(baseURL + path);
+      for (const selector of ['.mail-bar-links a','.mail-sign-in']) {
+        const link = page.locator(selector).first();
+        const normal = await link.evaluate(el => getComputedStyle(el).color);
+        await link.hover();
+        const hover = await link.evaluate(el => getComputedStyle(el).textDecorationLine);
+        assert.equal(hover, 'none');
+        assert.notEqual(await link.evaluate(el => getComputedStyle(el).color), normal);
+      }
+      await page.keyboard.press('Tab');
+      await page.locator('.mail-bar-links a').first().focus();
+      assert.equal(await page.locator('.mail-bar-links a:focus-visible').count(), 1);
+      assert.ok(await page.locator('.mail-bar-links a:focus-visible').evaluate(el => parseFloat(getComputedStyle(el).outlineWidth) > 0));
+    }
+  } finally { await context.close(); }
 });
 
 test('the ≡ menu lists the links, and choosing one closes it and lands the heading under the bars', async () => {
@@ -312,7 +339,7 @@ test('reduced transparency makes the bar solid',
         const bar = getComputedStyle(document.querySelector('.mail-bar'));
         return { background: bar.backgroundColor, blur: bar.backdropFilter };
       });
-      assert.equal(style.background, 'rgb(245, 239, 225)');
+      assert.equal(style.background, 'rgb(255, 255, 255)');
       assert.equal(style.blur, 'none');
     } finally { await context.close(); }
   });

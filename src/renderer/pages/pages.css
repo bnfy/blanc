@@ -6637,24 +6637,16 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
   box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.4);
 }
 
-/* The Blancmail card (owner, 2026-12-04), in the Blancmail brand of
-   blanc.day/mail (site/src/styles/mail-brand.css): warm paper, the wordmark,
-   Allo (headings Black at ROND 10 with ss01 and ss05, text at ROND 50) and the
-   ink pill button. It rises out of the lower-left corner above the footer's
-   first items, settles without overshoot and leaves the way it came.
-   Minimized, it becomes a small paper capsule in the footer's left group
-   (the fork's follows its Mahjong pill there), the Sunrise before the
-   Blancmail lettering, which opens it again (it can't
-   be closed, owner 2026-12-04); newtab.js publishes the card's height as
-   --start-promo-h so the left widget column ends above it. Dark mode uses the dark wordmark on warm graphite. */
+/* Blancmail uses its own palette, independent of the Browser wallpaper.
+   newtab.js measures the card so that the widgets stop above it. */
 .blancmail-promo {
-  --bm-paper: #fbf8f2;
-  --bm-ink-0: #24211f;
-  --bm-ink-1: #645c51;
-  --bm-rule: #e3dcd1;
-  --bm-button: #24211f;
-  --bm-button-hover: #3a3530;
-  --bm-button-ink: #fbf8f2;
+  --bm-paper: #fff;
+  --bm-ink-0: #231c11;
+  --bm-ink-1: #605648;
+  --bm-rule: #d5d7db;
+  --bm-button: #f04a0a;
+  --bm-button-hover: #ff662e;
+  --bm-button-ink: #151411;
   position: fixed;
   z-index: 13;
   left: var(--start-edge);
@@ -6681,13 +6673,10 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 }
 @media (prefers-color-scheme: dark) {
   .blancmail-promo {
-    --bm-paper: #24211f;
-    --bm-ink-0: #f4efe6;
-    --bm-ink-1: #c9bfb2;
-    --bm-rule: rgb(244 239 230 / 0.12);
-    --bm-button: #fbf8f2;
-    --bm-button-hover: #ffffff;
-    --bm-button-ink: #24211f;
+    --bm-paper: #151411;
+    --bm-ink-0: #f5efe1;
+    --bm-ink-1: #c9bead;
+    --bm-rule: #433f38;
     box-shadow: 0 24px 56px -24px rgb(0 0 0 / 0.7), 0 2px 8px -4px rgb(0 0 0 / 0.4);
   }
 }
