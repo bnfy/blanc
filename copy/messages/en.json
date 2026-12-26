@@ -5274,11 +5274,7 @@
   },
   "settings.sync.addThisDeviceHint": {
     "message": "Get a code from a device that already syncs: Settings → Sync → Add another device.",
-    "note": "Settings → Sync: hint under the Add this device to my sync button and intro of the code step."
-  },
-  "settings.sync.addThisDevice": {
-    "message": "Add this device to my sync",
-    "note": "Settings → Sync → Set up Sync: first path button (join with a code from another device)."
+    "note": "Settings → Sync: hint under the Add this device with a code button and intro of the code step."
   },
   "settings.sync.startOnlyFirstDevice": {
     "message": "Only for your first device. If you already sync elsewhere, add this device from there instead.",
@@ -5369,7 +5365,7 @@
     "note": "Settings → Sync (on): under More options; lists what it reveals."
   },
   "settings.sync.pairing.instruction": {
-    "message": "On your other device, open Settings → Sync, choose Add this device to my sync, and enter this code.",
+    "message": "On your other device, open Settings → Sync and enter this code.",
     "note": "Settings → Sync → Add another device: instruction above the code."
   },
   "settings.sync.pairing.expiresIn": {
@@ -10111,7 +10107,7 @@
     "note": "iOS walkthrough: a What arrived row; the count of shared Spaces is beside it."
   },
   "ios.welcome.spacesLater": {
-    "message": "To bring your Spaces too, turn on Keep Spaces and groups in sync in Settings → Sync on your computer.",
+    "message": "To bring your Spaces too, turn on Spaces and groups in Settings → Sync on your computer.",
     "note": "iOS walkthrough: shown on What arrived when the computer doesn't share its Spaces."
   },
   "ios.welcome.arriving": {

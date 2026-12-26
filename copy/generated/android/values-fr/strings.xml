@@ -1418,7 +1418,6 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="settings_sync_setup_code_title">Saisissez le code de votre autre appareil</string>
     <string name="settings_sync_setup_code_hint">Il est valable dix minutes.</string>
     <string name="settings_sync_add_this_device_hint">Obtenez un code sur un appareil qui synchronise déjà : Réglages → Synchronisation → Ajouter un autre appareil.</string>
-    <string name="settings_sync_add_this_device">Ajouter cet appareil à ma synchronisation</string>
     <string name="settings_sync_start_only_first_device">Seulement pour votre premier appareil. Si vous synchronisez déjà ailleurs, ajoutez cet appareil depuis là-bas.</string>
     <string name="settings_sync_setup_code_finish_hint">Vos favoris et réglages arrivent juste après. Les onglets ouverts restent privés sur cet appareil tant que vous ne choisissez pas de les partager.</string>
     <string name="settings_sync_setup_use_passphrase">Utiliser plutôt mon nom de synchronisation et ma phrase secrète</string>
@@ -1441,7 +1440,7 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="settings_sync_devices_missing">Un appareil manque ? Mettez Blanc à jour dessus ou activez-y « Onglets ouverts ».</string>
     <string name="settings_sync_more_title">Plus d’options</string>
     <string name="settings_sync_more_hint">Code de récupération, rejoindre une autre synchronisation et désactiver la synchronisation</string>
-    <string name="settings_sync_pairing_instruction">Sur votre autre appareil, ouvrez Réglages → Synchronisation, choisissez « Ajouter cet appareil à ma synchronisation » et saisissez ce code.</string>
+    <string name="settings_sync_pairing_instruction">Sur votre autre appareil, ouvrez Réglages → Synchronisation et saisissez ce code.</string>
     <string name="settings_sync_pairing_expires_in">Expire dans %1$s</string>
     <string name="settings_sync_pairing_copy">Copier</string>
     <string name="settings_sync_pairing_cancel">Annuler</string>
@@ -2609,7 +2608,7 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="ios_settings_save_failed">Impossible d’enregistrer cette modification. Réessayez.</string>
     <string name="ios_settings_glass_help">Verre utilise l’effet natif à partir d’iOS 26. Les versions antérieures et Réduire la transparence utilisent le rendu web de remplacement.</string>
     <string name="ios_settings_sync_help">Synchronisez les favoris et les réglages compatibles avec un chiffrement de bout en bout. L’historique, les onglets privés et les photos d’arrière-plan restent sur cet appareil.</string>
-    <string name="ios_settings_pairing_help">Sur un appareil déjà synchronisé, ouvrez Réglages → Sync → Ajouter un autre appareil. Saisissez son code ici ou collez votre code de récupération.</string>
+    <string name="ios_settings_pairing_help">Sur un appareil déjà synchronisé, ouvrez Réglages → Synchronisation → Ajouter un autre appareil. Saisissez son code ici ou collez votre code de récupération.</string>
     <string name="ios_settings_sync_off_title">Synchroniser avec votre Blanc</string>
     <string name="ios_settings_sync_off_body">Récupérez vos favoris, réglages et onglets ouverts depuis votre ordinateur.</string>
     <string name="ios_settings_pair_with_blanc">Jumeler avec votre Blanc</string>
@@ -2796,7 +2795,7 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="ios_welcome_tabs_on">Onglets ouverts sur %1$s</string>
     <string name="ios_welcome_settings">Vos réglages</string>
     <string name="ios_welcome_spaces">Spaces</string>
-    <string name="ios_welcome_spaces_later">Pour récupérer aussi vos Spaces, activez Synchroniser les Spaces et groupes dans Réglages → Synchronisation sur votre ordinateur.</string>
+    <string name="ios_welcome_spaces_later">Pour récupérer aussi vos Spaces, activez « Spaces et groupes » dans Réglages → Synchronisation sur votre ordinateur.</string>
     <string name="ios_welcome_arriving">Récupération en cours…</string>
     <string name="ios_welcome_continue">Continuer</string>
     <string name="ios_welcome_share_title">Partager depuis cet iPhone</string>

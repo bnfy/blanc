@@ -156,7 +156,7 @@
     <string name="blanc_ios_settings_disconnect">Disconnetti</string>
     <string name="blanc_ios_settings_working">In corso</string>
     <string name="blanc_ios_settings_sync_help">Sincronizza i preferiti e le impostazioni supportate con crittografia end-to-end. Cronologia, schede private e foto di sfondo restano su questo dispositivo.</string>
-    <string name="blanc_ios_settings_pairing_help">Su un dispositivo già sincronizzato, apri Impostazioni → Sync → Aggiungi un altro dispositivo. Inserisci qui il suo codice o incolla il codice di recupero.</string>
+    <string name="blanc_ios_settings_pairing_help">Su un dispositivo già sincronizzato, apri Impostazioni → Sincronizzazione → Aggiungi un altro dispositivo. Inserisci qui il suo codice o incolla il codice di recupero.</string>
     <string name="blanc_ios_settings_sync_off_title">Sincronizza con il tuo Blanc</string>
     <string name="blanc_ios_settings_sync_off_body">Porta qui preferiti, impostazioni e schede aperte dal computer.</string>
     <string name="blanc_ios_settings_pair_with_blanc">Abbina al tuo Blanc</string>
@@ -174,7 +174,7 @@
     <string name="blanc_settings_sync_recovery_copy">Copia il codice di recupero</string>
     <string name="blanc_settings_sync_recovery_dialog_message">Copiare il codice di recupero della sincronizzazione?</string>
     <string name="blanc_settings_sync_create_on_computer">Avvia la sincronizzazione sul computer, poi aggiungi questo telefono con un codice.</string>
-    <string name="blanc_settings_sync_pairing_instruction">Sull’altro dispositivo apri Impostazioni → Sincronizzazione, scegli “Aggiungi questo dispositivo alla mia sincronizzazione” e inserisci questo codice.</string>
+    <string name="blanc_settings_sync_pairing_instruction">Sull’altro dispositivo apri Impostazioni → Sincronizzazione e inserisci questo codice.</string>
     <string name="blanc_shield_done">Fine</string>
     <string name="blanc_sync_error_bad_passphrase">La passphrase non corrisponde a questo account di sincronizzazione.</string>
     <string name="blanc_sync_error_pair_not_found">Quel codice non è più valido. Creane uno nuovo sull’altro dispositivo.</string>
@@ -291,7 +291,7 @@
     <string name="blanc_ios_welcome_tabs_on">Schede aperte su %1$s</string>
     <string name="blanc_ios_welcome_settings">Le tue impostazioni</string>
     <string name="blanc_ios_welcome_spaces">Spaces</string>
-    <string name="blanc_ios_welcome_spaces_later">Per portare anche i tuoi Spaces, attiva Mantieni Spaces e gruppi sincronizzati in Impostazioni → Sincronizzazione sul tuo computer.</string>
+    <string name="blanc_ios_welcome_spaces_later">Per portare anche i tuoi Spaces, attiva “Spaces e gruppi” in Impostazioni → Sincronizzazione sul tuo computer.</string>
     <string name="blanc_ios_welcome_arriving">Trasferimento in corso…</string>
     <string name="blanc_ios_welcome_continue">Continua</string>
     <string name="blanc_ios_welcome_share_body">Restano disattivati finché non li attivi. Puoi cambiarli in seguito in Impostazioni → Sincronizzazione.</string>

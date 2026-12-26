@@ -5125,11 +5125,7 @@
   },
   "settings.sync.addThisDeviceHint": {
     "message": "Obtenez un code sur un appareil qui synchronise déjà : Réglages → Synchronisation → Ajouter un autre appareil.",
-    "source": "sha256:cf7e3c2e193baf5c9c61cbb45e3d5d8709b6a398e370a7b9cf96f541499ef187"
-  },
-  "settings.sync.addThisDevice": {
-    "message": "Ajouter cet appareil à ma synchronisation",
-    "source": "sha256:c503267ab92393f448d6cc24ca5b08e270a08a0b7bd3e23305fd6ed2c156b257"
+    "source": "sha256:f468e65d1ec79d14a39d082af8ec09beb0c302d570d777cc227ddd3cf8367dd5"
   },
   "settings.sync.startOnlyFirstDevice": {
     "message": "Seulement pour votre premier appareil. Si vous synchronisez déjà ailleurs, ajoutez cet appareil depuis là-bas.",
@@ -5220,8 +5216,8 @@
     "source": "sha256:79795525f1825fc2d47ca0908364b950b2bc5e3ff665a3754878627604cb5254"
   },
   "settings.sync.pairing.instruction": {
-    "message": "Sur votre autre appareil, ouvrez Réglages → Synchronisation, choisissez « Ajouter cet appareil à ma synchronisation » et saisissez ce code.",
-    "source": "sha256:716bde0e975f43357a82fffdcc9dbf9300d21f048b22f253074cd951b9de43e9"
+    "message": "Sur votre autre appareil, ouvrez Réglages → Synchronisation et saisissez ce code.",
+    "source": "sha256:789aab1ca253ed3e117a7087c16576bceabb36c8d4e23a39d46c91d35b167f5c"
   },
   "settings.sync.pairing.expiresIn": {
     "message": "Expire dans {time}",
@@ -9124,7 +9120,7 @@
     "source": "sha256:d5cc2e2129cff8899ddbc4ee394c452ae9060498f0de8a277a3bcc4695702a1b"
   },
   "ios.settings.pairingHelp": {
-    "message": "Sur un appareil déjà synchronisé, ouvrez Réglages → Sync → Ajouter un autre appareil. Saisissez son code ici ou collez votre code de récupération.",
+    "message": "Sur un appareil déjà synchronisé, ouvrez Réglages → Synchronisation → Ajouter un autre appareil. Saisissez son code ici ou collez votre code de récupération.",
     "source": "sha256:d432e4a3c44c6419df05bb640405f1c5bd48d3ee06af09fa36d7b4b61e9fc824"
   },
   "ios.settings.syncOffTitle": {
@@ -9810,8 +9806,8 @@
     "source": "sha256:e4cbd9f668f63fdcbb9761cc02e98e23c5f1ad1cf77b54bb546deac1b213f5b4"
   },
   "ios.welcome.spacesLater": {
-    "message": "Pour récupérer aussi vos Spaces, activez Synchroniser les Spaces et groupes dans Réglages → Synchronisation sur votre ordinateur.",
-    "source": "sha256:1f0fda47015de4858ea41c5fb4111088252b9d6c0965458c021eb5e5d56d4684"
+    "message": "Pour récupérer aussi vos Spaces, activez « Spaces et groupes » dans Réglages → Synchronisation sur votre ordinateur.",
+    "source": "sha256:a8de41faf0615a633def3ecc8fcb5d12a47cc666c51903620074cd324217e079"
   },
   "ios.welcome.arriving": {
     "message": "Récupération en cours…",

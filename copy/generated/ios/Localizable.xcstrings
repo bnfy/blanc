@@ -56666,7 +56666,7 @@
       }
     },
     "settings.sync.addThisDeviceHint": {
-      "comment": "Settings → Sync: hint under the Add this device to my sync button and intro of the code step.",
+      "comment": "Settings → Sync: hint under the Add this device with a code button and intro of the code step.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -56684,7 +56684,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Consigue un código en un dispositivo que ya sincroniza: Ajustes → Sincronización → Añadir otro dispositivo."
+            "value": "Consigue un código en un dispositivo que ya sincroniza: Configuración → Sincronización → Añadir otro dispositivo."
           }
         },
         "fr": {
@@ -56703,48 +56703,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pegue um código em um dispositivo que já sincroniza: Configurações → Sincronização → Adicionar outro dispositivo."
-          }
-        }
-      }
-    },
-    "settings.sync.addThisDevice": {
-      "comment": "Settings → Sync → Set up Sync: first path button (join with a code from another device).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add this device to my sync"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieses Gerät zu meiner Synchronisierung hinzufügen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añadir este dispositivo a mi sincronización"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter cet appareil à ma synchronisation"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aggiungi questo dispositivo alla mia sincronizzazione"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adicionar este dispositivo à minha sincronização"
           }
         }
       }
@@ -57680,37 +57638,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On your other device, open Settings → Sync, choose Add this device to my sync, and enter this code."
+            "value": "On your other device, open Settings → Sync and enter this code."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne auf deinem anderen Gerät Einstellungen → Synchronisierung, wähle „Dieses Gerät zu meiner Synchronisierung hinzufügen“ und gib diesen Code ein."
+            "value": "Öffne auf deinem anderen Gerät Einstellungen → Synchronisierung und gib diesen Code ein."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En tu otro dispositivo, abre Ajustes → Sincronización, elige «Añadir este dispositivo a mi sincronización» y escribe este código."
+            "value": "En tu otro dispositivo, abre Configuración → Sincronización y escribe este código."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur votre autre appareil, ouvrez Réglages → Synchronisation, choisissez « Ajouter cet appareil à ma synchronisation » et saisissez ce code."
+            "value": "Sur votre autre appareil, ouvrez Réglages → Synchronisation et saisissez ce code."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sull’altro dispositivo apri Impostazioni → Sincronizzazione, scegli “Aggiungi questo dispositivo alla mia sincronizzazione” e inserisci questo codice."
+            "value": "Sull’altro dispositivo apri Impostazioni → Sincronizzazione e inserisci questo codice."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No seu outro dispositivo, abra Configurações → Sincronização, escolha “Adicionar este dispositivo à minha sincronização” e digite este código."
+            "value": "No seu outro dispositivo, abra Configurações → Sincronização e digite este código."
           }
         }
       }
@@ -58700,7 +58658,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "O escríbelo en Ajustes → Sincronización:"
+            "value": "O escríbelo en Configuración → Sincronización:"
           }
         },
         "fr": {
@@ -103286,25 +103244,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne auf einem bereits synchronisierten Gerät Einstellungen → Sync → Weiteres Gerät hinzufügen. Gib den Code hier ein oder füge deinen Wiederherstellungscode ein."
+            "value": "Öffne auf einem bereits synchronisierten Gerät Einstellungen → Synchronisierung → Weiteres Gerät hinzufügen. Gib den Code hier ein oder füge deinen Wiederherstellungscode ein."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En un dispositivo que ya se sincroniza, abre Ajustes → Sync → Añadir otro dispositivo. Introduce su código aquí o pega tu código de recuperación."
+            "value": "En un dispositivo que ya se sincroniza, abre Configuración → Sincronización → Añadir otro dispositivo. Introduce su código aquí o pega tu código de recuperación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur un appareil déjà synchronisé, ouvrez Réglages → Sync → Ajouter un autre appareil. Saisissez son code ici ou collez votre code de récupération."
+            "value": "Sur un appareil déjà synchronisé, ouvrez Réglages → Synchronisation → Ajouter un autre appareil. Saisissez son code ici ou collez votre code de récupération."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Su un dispositivo già sincronizzato, apri Impostazioni → Sync → Aggiungi un altro dispositivo. Inserisci qui il suo codice o incolla il codice di recupero."
+            "value": "Su un dispositivo già sincronizzato, apri Impostazioni → Sincronizzazione → Aggiungi un altro dispositivo. Inserisci qui il suo codice o incolla il codice di recupero."
           }
         },
         "pt-BR": {
@@ -110846,37 +110804,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To bring your Spaces too, turn on Keep Spaces and groups in sync in Settings → Sync on your computer."
+            "value": "To bring your Spaces too, turn on Spaces and groups in Settings → Sync on your computer."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um auch deine Spaces mitzunehmen, schalte auf deinem Computer unter Einstellungen → Sync „Spaces und Gruppen synchron halten“ ein."
+            "value": "Um auch deine Spaces mitzunehmen, schalte auf deinem Computer unter Einstellungen → Synchronisierung „Spaces und Gruppen“ ein."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para traer también tus Spaces, activa Mantener Spaces y grupos sincronizados en Ajustes → Sincronización en tu ordenador."
+            "value": "Para traer también tus Spaces, activa «Spaces y grupos» en Configuración → Sincronización en tu ordenador."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour récupérer aussi vos Spaces, activez Synchroniser les Spaces et groupes dans Réglages → Synchronisation sur votre ordinateur."
+            "value": "Pour récupérer aussi vos Spaces, activez « Spaces et groupes » dans Réglages → Synchronisation sur votre ordinateur."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per portare anche i tuoi Spaces, attiva Mantieni Spaces e gruppi sincronizzati in Impostazioni → Sincronizzazione sul tuo computer."
+            "value": "Per portare anche i tuoi Spaces, attiva “Spaces e gruppi” in Impostazioni → Sincronizzazione sul tuo computer."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para trazer também seus Spaces, ative Manter Spaces e grupos sincronizados em Configurações → Sincronização no seu computador."
+            "value": "Para trazer também seus Spaces, ative “Spaces e grupos” em Configurações → Sincronização no seu computador."
           }
         }
       }
@@ -111230,13 +111188,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beides bleibt aus, bis du es einschaltest. Du kannst es später unter Einstellungen → Sync ändern."
+            "value": "Beides bleibt aus, bis du es einschaltest. Du kannst es später unter Einstellungen → Synchronisierung ändern."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ambos siguen desactivados hasta que los actives. Puedes cambiarlos después en Ajustes → Sincronización."
+            "value": "Ambos siguen desactivados hasta que los actives. Puedes cambiarlos después en Configuración → Sincronización."
           }
         },
         "fr": {

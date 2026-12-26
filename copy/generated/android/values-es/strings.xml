@@ -1417,8 +1417,7 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="settings_sync_setup_intro">Sincroniza entre tus dispositivos tus favoritos, tus ajustes y sus nombres y, si quieres, también las pestañas abiertas. Todo está cifrado de extremo a extremo.</string>
     <string name="settings_sync_setup_code_title">Escribe el código de tu otro dispositivo</string>
     <string name="settings_sync_setup_code_hint">Es válido durante diez minutos.</string>
-    <string name="settings_sync_add_this_device_hint">Consigue un código en un dispositivo que ya sincroniza: Ajustes → Sincronización → Añadir otro dispositivo.</string>
-    <string name="settings_sync_add_this_device">Añadir este dispositivo a mi sincronización</string>
+    <string name="settings_sync_add_this_device_hint">Consigue un código en un dispositivo que ya sincroniza: Configuración → Sincronización → Añadir otro dispositivo.</string>
     <string name="settings_sync_start_only_first_device">Solo para tu primer dispositivo. Si ya sincronizas en otro, añade este dispositivo desde allí.</string>
     <string name="settings_sync_setup_code_finish_hint">Tus favoritos y ajustes llegan justo después. Las pestañas abiertas siguen siendo privadas en este dispositivo hasta que decidas compartirlas.</string>
     <string name="settings_sync_setup_use_passphrase">Usar mi nombre de sincronización y mi frase de contraseña</string>
@@ -1441,7 +1440,7 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="settings_sync_devices_missing">¿Falta algún dispositivo? Actualiza Blanc en él o activa allí «Pestañas abiertas».</string>
     <string name="settings_sync_more_title">Más opciones</string>
     <string name="settings_sync_more_hint">Código de recuperación, unirse a otra sincronización y desactivar la sincronización</string>
-    <string name="settings_sync_pairing_instruction">En tu otro dispositivo, abre Ajustes → Sincronización, elige «Añadir este dispositivo a mi sincronización» y escribe este código.</string>
+    <string name="settings_sync_pairing_instruction">En tu otro dispositivo, abre Configuración → Sincronización y escribe este código.</string>
     <string name="settings_sync_pairing_expires_in">Caduca en %1$s</string>
     <string name="settings_sync_pairing_copy">Copiar</string>
     <string name="settings_sync_pairing_cancel">Cancelar</string>
@@ -1465,7 +1464,7 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="settings_sync_sheet_done">Listo</string>
     <string name="settings_sync_connect_iphone">Conectar tu iPhone</string>
     <string name="settings_sync_sheet_scan_iphone">En tu iPhone, abre Blanc y elige «Vincular con tu Blanc». Apunta a este código.</string>
-    <string name="settings_sync_sheet_or_type">O escríbelo en Ajustes → Sincronización:</string>
+    <string name="settings_sync_sheet_or_type">O escríbelo en Configuración → Sincronización:</string>
     <string name="settings_sync_sheet_start_body">Esto activa la sincronización en este Mac. No necesitarás nombre ni frase de contraseña.</string>
     <string name="settings_sync_sheet_start_body_generic">Esto activa la sincronización en este ordenador. No necesitarás nombre ni frase de contraseña.</string>
     <string name="settings_sync_sheet_continue">Continuar</string>
@@ -2609,7 +2608,7 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="ios_settings_save_failed">No se pudo guardar el cambio. Inténtalo de nuevo.</string>
     <string name="ios_settings_glass_help">Vidrio usa el efecto nativo en iOS 26 y posteriores. Las versiones anteriores y Reducir transparencia usan la alternativa web.</string>
     <string name="ios_settings_sync_help">Sincroniza Favoritos y los ajustes compatibles con cifrado de extremo a extremo. El historial, las pestañas privadas y las fotos de fondo permanecen en este dispositivo.</string>
-    <string name="ios_settings_pairing_help">En un dispositivo que ya se sincroniza, abre Ajustes → Sync → Añadir otro dispositivo. Introduce su código aquí o pega tu código de recuperación.</string>
+    <string name="ios_settings_pairing_help">En un dispositivo que ya se sincroniza, abre Configuración → Sincronización → Añadir otro dispositivo. Introduce su código aquí o pega tu código de recuperación.</string>
     <string name="ios_settings_sync_off_title">Sincronizar con tu Blanc</string>
     <string name="ios_settings_sync_off_body">Trae tus favoritos, ajustes y pestañas abiertas desde tu ordenador.</string>
     <string name="ios_settings_pair_with_blanc">Vincular con tu Blanc</string>
@@ -2796,7 +2795,7 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="ios_welcome_tabs_on">Pestañas abiertas en %1$s</string>
     <string name="ios_welcome_settings">Tus ajustes</string>
     <string name="ios_welcome_spaces">Spaces</string>
-    <string name="ios_welcome_spaces_later">Para traer también tus Spaces, activa Mantener Spaces y grupos sincronizados en Ajustes → Sincronización en tu ordenador.</string>
+    <string name="ios_welcome_spaces_later">Para traer también tus Spaces, activa «Spaces y grupos» en Configuración → Sincronización en tu ordenador.</string>
     <string name="ios_welcome_arriving">Trayéndolos…</string>
     <string name="ios_welcome_continue">Continuar</string>
     <string name="ios_welcome_share_title">Compartir desde este iPhone</string>
@@ -2805,7 +2804,7 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="ios_menu_request_desktop_site">Solicitar sitio web de escritorio</string>
     <string name="menu_focus_next_pane">Panel siguiente</string>
     <string name="menu_focus_previous_pane">Panel anterior</string>
-    <string name="ios_welcome_share_body">Ambos siguen desactivados hasta que los actives. Puedes cambiarlos después en Ajustes → Sincronización.</string>
+    <string name="ios_welcome_share_body">Ambos siguen desactivados hasta que los actives. Puedes cambiarlos después en Configuración → Sincronización.</string>
     <string name="ios_welcome_privacy_title">Tu privacidad</string>
     <string name="ios_welcome_measure_usage">Medir el uso</string>
     <string name="ios_welcome_measure_usage_help">Cada vez que abres Blanc, envía un recuento anónimo: un ID aleatorio para esta instalación, la versión de la app y la versión de iOS. Nunca lo que navegas. Consulta blanc.day/privacy.</string>

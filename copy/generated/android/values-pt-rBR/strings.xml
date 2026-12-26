@@ -1418,7 +1418,6 @@ Você pode tentar de novo com “%2$s” ou reinstalar a partir de blanc.day.</s
     <string name="settings_sync_setup_code_title">Digite o código do seu outro dispositivo</string>
     <string name="settings_sync_setup_code_hint">Ele vale por dez minutos.</string>
     <string name="settings_sync_add_this_device_hint">Pegue um código em um dispositivo que já sincroniza: Configurações → Sincronização → Adicionar outro dispositivo.</string>
-    <string name="settings_sync_add_this_device">Adicionar este dispositivo à minha sincronização</string>
     <string name="settings_sync_start_only_first_device">Só para o seu primeiro dispositivo. Se você já sincroniza em outro, adicione este dispositivo a partir de lá.</string>
     <string name="settings_sync_setup_code_finish_hint">Seus favoritos e configurações chegam logo em seguida. As abas abertas continuam privadas neste dispositivo até você escolher compartilhá-las.</string>
     <string name="settings_sync_setup_use_passphrase">Usar meu nome de sincronização e minha frase secreta</string>
@@ -1441,7 +1440,7 @@ Você pode tentar de novo com “%2$s” ou reinstalar a partir de blanc.day.</s
     <string name="settings_sync_devices_missing">Não vê um dispositivo? Atualize o Blanc nele ou ative “Abas abertas” lá.</string>
     <string name="settings_sync_more_title">Mais opções</string>
     <string name="settings_sync_more_hint">Código de recuperação, entrar em outra sincronização e desativar a sincronização</string>
-    <string name="settings_sync_pairing_instruction">No seu outro dispositivo, abra Configurações → Sincronização, escolha “Adicionar este dispositivo à minha sincronização” e digite este código.</string>
+    <string name="settings_sync_pairing_instruction">No seu outro dispositivo, abra Configurações → Sincronização e digite este código.</string>
     <string name="settings_sync_pairing_expires_in">Expira em %1$s</string>
     <string name="settings_sync_pairing_copy">Copiar</string>
     <string name="settings_sync_pairing_cancel">Cancelar</string>
@@ -2796,7 +2795,7 @@ Você pode tentar de novo com “%2$s” ou reinstalar a partir de blanc.day.</s
     <string name="ios_welcome_tabs_on">Abas abertas em %1$s</string>
     <string name="ios_welcome_settings">Seus ajustes</string>
     <string name="ios_welcome_spaces">Spaces</string>
-    <string name="ios_welcome_spaces_later">Para trazer também seus Spaces, ative Manter Spaces e grupos sincronizados em Configurações → Sincronização no seu computador.</string>
+    <string name="ios_welcome_spaces_later">Para trazer também seus Spaces, ative “Spaces e grupos” em Configurações → Sincronização no seu computador.</string>
     <string name="ios_welcome_arriving">Trazendo…</string>
     <string name="ios_welcome_continue">Continuar</string>
     <string name="ios_welcome_share_title">Compartilhar deste iPhone</string>

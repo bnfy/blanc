@@ -1386,7 +1386,6 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="settings_sync_setup_code_title">Gib den Code von deinem anderen Gerät ein</string>
     <string name="settings_sync_setup_code_hint">Er gilt zehn Minuten lang.</string>
     <string name="settings_sync_add_this_device_hint">Hol dir einen Code von einem Gerät, das bereits synchronisiert: Einstellungen → Synchronisierung → Weiteres Gerät hinzufügen.</string>
-    <string name="settings_sync_add_this_device">Dieses Gerät zu meiner Synchronisierung hinzufügen</string>
     <string name="settings_sync_start_only_first_device">Nur für dein erstes Gerät. Wenn du schon woanders synchronisierst, füge dieses Gerät von dort aus hinzu.</string>
     <string name="settings_sync_setup_code_finish_hint">Deine Favoriten und Einstellungen kommen gleich danach an. Offene Tabs bleiben auf diesem Gerät privat, bis du sie teilen möchtest.</string>
     <string name="settings_sync_setup_use_passphrase">Stattdessen Synchronisierungsname und Passphrase verwenden</string>
@@ -1409,7 +1408,7 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="settings_sync_devices_missing">Ein Gerät fehlt? Aktualisiere Blanc darauf oder schalte dort „Offene Tabs“ ein.</string>
     <string name="settings_sync_more_title">Weitere Optionen</string>
     <string name="settings_sync_more_hint">Wiederherstellungscode, einer anderen Synchronisierung beitreten und Synchronisierung ausschalten</string>
-    <string name="settings_sync_pairing_instruction">Öffne auf deinem anderen Gerät Einstellungen → Synchronisierung, wähle „Dieses Gerät zu meiner Synchronisierung hinzufügen“ und gib diesen Code ein.</string>
+    <string name="settings_sync_pairing_instruction">Öffne auf deinem anderen Gerät Einstellungen → Synchronisierung und gib diesen Code ein.</string>
     <string name="settings_sync_pairing_expires_in">Läuft ab in %1$s</string>
     <string name="settings_sync_pairing_copy">Kopieren</string>
     <string name="settings_sync_pairing_cancel">Abbrechen</string>
@@ -2529,7 +2528,7 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="ios_settings_save_failed">Diese Änderung konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="ios_settings_glass_help">Glas nutzt den nativen Effekt ab iOS 26. Frühere Versionen und „Transparenz reduzieren“ verwenden die Web-Alternative.</string>
     <string name="ios_settings_sync_help">Synchronisiere Favoriten und unterstützte Einstellungen Ende-zu-Ende-verschlüsselt. Verlauf, private Tabs und Hintergrundfotos bleiben auf diesem Gerät.</string>
-    <string name="ios_settings_pairing_help">Öffne auf einem bereits synchronisierten Gerät Einstellungen → Sync → Weiteres Gerät hinzufügen. Gib den Code hier ein oder füge deinen Wiederherstellungscode ein.</string>
+    <string name="ios_settings_pairing_help">Öffne auf einem bereits synchronisierten Gerät Einstellungen → Synchronisierung → Weiteres Gerät hinzufügen. Gib den Code hier ein oder füge deinen Wiederherstellungscode ein.</string>
     <string name="ios_settings_sync_off_title">Mit deinem Blanc synchronisieren</string>
     <string name="ios_settings_sync_off_body">Hol dir deine Favoriten, Einstellungen und offenen Tabs von deinem Computer.</string>
     <string name="ios_settings_pair_with_blanc">Mit deinem Blanc koppeln</string>
@@ -2712,7 +2711,7 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="ios_welcome_tabs_on">Offene Tabs auf %1$s</string>
     <string name="ios_welcome_settings">Deine Einstellungen</string>
     <string name="ios_welcome_spaces">Spaces</string>
-    <string name="ios_welcome_spaces_later">Um auch deine Spaces mitzunehmen, schalte auf deinem Computer unter Einstellungen → Sync „Spaces und Gruppen synchron halten“ ein.</string>
+    <string name="ios_welcome_spaces_later">Um auch deine Spaces mitzunehmen, schalte auf deinem Computer unter Einstellungen → Synchronisierung „Spaces und Gruppen“ ein.</string>
     <string name="ios_welcome_arriving">Wird übertragen …</string>
     <string name="ios_welcome_continue">Weiter</string>
     <string name="ios_welcome_share_title">Von diesem iPhone teilen</string>
@@ -2721,7 +2720,7 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="ios_menu_request_desktop_site">Desktop-Website anfordern</string>
     <string name="menu_focus_next_pane">Nächster Bereich</string>
     <string name="menu_focus_previous_pane">Vorheriger Bereich</string>
-    <string name="ios_welcome_share_body">Beides bleibt aus, bis du es einschaltest. Du kannst es später unter Einstellungen → Sync ändern.</string>
+    <string name="ios_welcome_share_body">Beides bleibt aus, bis du es einschaltest. Du kannst es später unter Einstellungen → Synchronisierung ändern.</string>
     <string name="ios_welcome_privacy_title">Deine Privatsphäre</string>
     <string name="ios_welcome_measure_usage">Nutzung messen</string>
     <string name="ios_welcome_measure_usage_help">Bei jedem Öffnen sendet Blanc einen anonymen Zähler: eine zufällige ID für diese Installation, die App-Version und die iOS-Version. Nie, was du ansiehst. Siehe blanc.day/privacy.</string>
