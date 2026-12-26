@@ -11,7 +11,7 @@
 #include "base/task/single_thread_task_runner.h"
 
 // On the Mac, Blanc restores the last session once the app has launched
-// (patch 0003): the restore runs a nested loop, which must not be AppKit's
+// (baseline patch): its restore runs a nested loop, which must not be AppKit's
 // first. Being the next task is not enough. Chromium's message pump runs
 // tasks before AppKit launches the app (kMacPumpTasksBeforeFinishLaunching),
 // and a link the system delivered to the restore's loop then found no handler

@@ -40,8 +40,8 @@ hardware stays pending.
   a `blanc-import:` link that started it never showed there. An earlier entry here
   said the link's tab was lost during the restore; that was wrong. macOS handed
   the link to the default browser, so with another browser as the default the page
-  opened there. Traced in the running build with the system calls recorded: patch
-  0003 made the session restore the next task after startup, and Chromium 161's
+  opened there. Traced in the running build with the system calls recorded: the
+  baseline patch made the session restore the next task after startup, and Chromium 161's
   message pump runs tasks before AppKit launches the app
   (`MacPumpTasksBeforeFinishLaunching`, off in the source but turned on by the
   field trial testing config, which Blanc's Mac builds, beta and release included,

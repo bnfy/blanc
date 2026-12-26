@@ -717,7 +717,7 @@
     "blanc/common/release_version.cc": "d6a349b9b1b26374108d22965402ae0280ac23faa16fe9e4d3ae0861fcfd325b",
     "blanc/common/release_version.h": "0936afe30611d8909a711d457ddfe33091292c7aa0d187f72ec48600bae2cdd3",
     "blanc/common/settings_strings.h": "dd7f882c5d6dbadc7dea49262c98078bd760fb14da8f43773e77e181eb934a20",
-    "blanc/common/startup_restore.h": "ce1ba3409b8a75bb861d480e955e89cce3337f6384c60114e684bb69efb0a5bb",
+    "blanc/common/startup_restore.h": "e77f53993114ed4feda6e5c7dbff37f256a6cebdf290ff3d3eb4e399ef7e08b8",
     "blanc/common/test_launch.h": "d6298adebe05a601ee26fb6b62e5c227cd742f42b25c7896563251396720e2dc",
     "blanc/common/visual_theme.h": "f2204bcf80d3c4d41a9fa087ff1e6957b0aa9927573a5e78459325f4e86158c1",
     "blanc/config.gni": "8e0c904947293fa2d35ef1947ae492c7292d91ccdbdcd22f2ddc2c5d1833a731",
