@@ -11,7 +11,7 @@ let browser;
 after(() => browser?.close());
 
 async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacIntel',
-    firstRun, launchSunrise = false, motion = 'reduce', beforeLoad} = {}) {
+    firstRun, release = false, launchSunrise = false, motion = 'reduce', beforeLoad} = {}) {
   browser ??= await chromium.launch({chromiumSandbox: true, ...(fs.existsSync(chromium.executablePath())
     ? {executablePath: chromium.executablePath()} : {channel: 'chrome'})});
   const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: 'light', reducedMotion: motion});
@@ -21,6 +21,7 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
     const url = new URL(route.request().url());
     if (url.origin === origin && url.pathname === '/ui-language.js')
       return route.fulfill({contentType: 'text/javascript', body: "document.documentElement.dataset.visualTheme='champagne'" +
+        (release ? ";document.documentElement.dataset.defaultKickturn='carve'" : '') +
         (platform ? `;document.documentElement.dataset.platform='${platform}'` : '')});
     // The native SurfaceStylesheet appends the desktop-only tour styles.
     if (url.origin === origin && url.pathname === '/pages/pages.css' && !platform) {
@@ -689,8 +690,67 @@ test('the same marker follows the saved state in both Islands without covering t
   assert.equal((await glyph(openHeart))[1], '50% 0%');
 });
 
-test('Kickturn fades night over day on both the page and the glass band, including a quick reversal', async t => {
-  const page = await open(t, '/pages/newtab.html');
+test('stable starts with Carve and remembers the chosen 4K design across modes and sources', async t => {
+  const ui = fs.readFileSync(new URL('../blanc/browser/ui/blanc_prototype_ui.cc', import.meta.url), 'utf8');
+  assert.match(ui, /#if BUILDFLAG\(BLANC_RELEASE_CHANNEL\)\s+script \+= "document.documentElement.dataset.defaultKickturn='carve'/);
+  const page = await open(t, '/pages/newtab.html', {release: true,
+    beforeLoad: p => p.clock.setFixedTime(new Date(2027, 0, 28, 12))});
+  const check = async (art, night = false) => {
+    const name = 'start-page-kickturn' + (art === 'carve' ? '-carve' : '') + (night ? '-night' : '') + '.webp';
+    const layer = page.locator('.start-wallpaper-layer.is-visible[data-wallpaper-image="' + name + '"]');
+    await layer.waitFor();
+    assert.equal(await page.locator('[data-kickturn-art="' + art + '"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await layer.evaluate(el => getComputedStyle(el, '::after').content === 'none'), art === 'carve');
+    assert.deepEqual(await layer.evaluate(async el => {
+      const img = new Image();
+      img.src = el.dataset.wallpaperImage;
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight];
+    }), [3840, 2160]);
+  };
+  await check('carve');
+  await page.click('#customizeButton');
+  await page.click('[data-kickturn-mode="dark"]');
+  await check('carve', true);
+  await page.click('[data-kickturn-art="original"]');
+  await check('original', true);
+  await page.reload();
+  await check('original', true);
+  await page.setViewportSize({width: 600, height: 900});
+  assert.deepEqual(await page.locator('.start-wallpaper-layer.is-visible').evaluate(el =>
+    [getComputedStyle(el).backgroundColor, getComputedStyle(el, '::after').backgroundColor]),
+    ['rgb(9, 4, 5)', 'rgb(255, 191, 86)']);
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.click('#customizeButton');
+  await page.click('[data-kickturn-mode="light"]');
+  await check('original');
+  await page.click('[data-kickturn-art="carve"]');
+  await check('carve');
+  await page.click('#sunriseWallpaperPick');
+  await page.reload();
+  await page.click('#customizeButton');
+  assert.equal(await page.locator('#kickturnArtwork').isVisible(), false);
+  assert.equal(await page.locator('#customWallpaperCover').isVisible(), true);
+  await page.click('#kickturnWallpaperPick');
+  await check('carve');
+});
+
+test('stable preserves a saved Kickturn from before the artwork picker', async t => {
+  const page = await open(t, '/pages/newtab.html', {release: true, beforeLoad: p => p.addInitScript(() => {
+    localStorage.setItem('blanc.prototype.start.preferences.v1', JSON.stringify({
+      wallpaper: {source: 'kickturn', kickturnMode: 'dark', shortcuts: false},
+    }));
+  })});
+  await page.waitForSelector('body[data-hide-shortcuts] .is-visible[data-wallpaper-image="start-page-kickturn-night.webp"]');
+  await page.click('#customizeButton');
+  await page.click('#sunriseWallpaperPick');
+  await page.click('#kickturnWallpaperPick');
+  assert.equal(await page.locator('[data-kickturn-art="original"]').getAttribute('aria-pressed'), 'true');
+});
+
+for (const release of [false, true]) test((release ? 'Carve' : 'Kickturn') +
+    ' fades night over day on both the page and the glass band, including a quick reversal', async t => {
+  const page = await open(t, '/pages/newtab.html', {release});
   await page.waitForSelector('[data-kickturn] #bbFavorites .bb-fav');
   await page.evaluate(() => window.bowserPages.start.setKickturnMode('light'));
   const settled = 'body[data-wallpaper-phase="kickturn"]:not([data-kickturn-swap])';
@@ -718,8 +778,9 @@ test('Kickturn fades night over day on both the page and the glass band, includi
   assert.equal(phase, 'kickturn');
   assert.equal(top, '-1');
   assert.equal(spec.layers.filter(layer => layer.fade).length, 1);
-  assert.match(spec.layers.find(layer => layer.fade).image, /start-page-kickturn-night\.png/);
-  assert.equal(spec.layers.find(layer => layer.image.includes('start-page-kickturn.png')).opacity, 1);
+  const prefix = release ? 'start-page-kickturn-carve' : 'start-page-kickturn';
+  assert.ok(spec.layers.find(layer => layer.fade).image.includes(prefix + '-night.webp'));
+  assert.equal(spec.layers.find(layer => layer.image.includes(prefix + '.webp')).opacity, 1);
   await page.locator('#kickturnSwap').evaluate(button => button.click());
   await page.waitForSelector(settled);
   assert.equal(await page.locator('.start-wallpaper-layer.is-visible').count(), 1);

@@ -208,8 +208,14 @@ pages/shortcuts.js
 pages/space-identity.js
 pages/start-page-day.jpg
 pages/start-page-dusk.jpg
-pages/start-page-kickturn-night.png
-pages/start-page-kickturn.png
+pages/start-page-kickturn-carve-night-thumb.webp
+pages/start-page-kickturn-carve-night.webp
+pages/start-page-kickturn-carve-thumb.webp
+pages/start-page-kickturn-carve.webp
+pages/start-page-kickturn-night-thumb.webp
+pages/start-page-kickturn-night.webp
+pages/start-page-kickturn-thumb.webp
+pages/start-page-kickturn.webp
 pages/start-page-night.jpg
 pages/start-page-paint.js
 pages/start-page-sunrise.jpg

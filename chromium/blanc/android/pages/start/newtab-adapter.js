@@ -73,6 +73,13 @@
   let installedTheme = {};
   const usesStoreTheme = saved => !!installedTheme.id &&
     !(saved.storeThemeWallpaper?.id === installedTheme.id && saved.storeThemeWallpaper.enabled === false);
+  function kickturnArt(value) {
+    // A saved Kickturn from before the picker always means the rider.
+    if (value.kickturnArt === 'carve') return 'carve';
+    if (value.kickturnArt === undefined && value.source !== 'kickturn' &&
+        document.documentElement.dataset.defaultKickturn === 'carve') return 'carve';
+    return 'original';
+  }
   function wallpaper(saved) {
     const value = saved.wallpaper || {};
     const image = !isPrivatePage && value.imageKey === imageKey && imageUrl ? imageUrl
@@ -89,6 +96,7 @@
     return { source: source === 'custom' && !image ? (saved.dynamicWallpaperEnabled ? 'time-of-day' : 'sunrise') : source, image, hasImage: !!image,
       hour24: typeof value.hour24 === 'boolean' ? value.hour24 : undefined,
       shortcuts: value.shortcuts !== false, strokes: value.strokes !== false,
+      kickturnArt: kickturnArt(value),
       kickturnMode: ['light', 'dark'].includes(value.kickturnMode) ? value.kickturnMode : 'auto',
       style: ['auto', 'light', 'dark', 'spotlight'].includes(value.style) ? value.style : 'auto',
       wash: Number.isInteger(value.wash) && value.wash >= 0 && value.wash <= 100 ? value.wash : 100,
@@ -97,7 +105,8 @@
   }
   function saveWallpaper(patch, otherPreferences = {}) {
     const current = read().wallpaper || {};
-    return save({ ...otherPreferences, wallpaper: { ...current, ...patch } }).wallpaper;
+    // Remember the design even when the first edit is a mode or source change.
+    return save({ ...otherPreferences, wallpaper: { ...current, kickturnArt: kickturnArt(current), ...patch } }).wallpaper;
   }
   // The wallpaper choices the Electron profile importer left for this
   // profile's Start Page (blanc/browser/ui/start_page_import.inc). The page
@@ -575,6 +584,10 @@
         if (!['hour24', 'shortcuts', 'strokes'].includes(key) || typeof value !== 'boolean')
           throw new Error('Unknown Kickturn option');
         return saveWallpaper({ source: 'kickturn', [key]: value });
+      },
+      setKickturnArt: async kickturnArt => {
+        if (!['carve', 'original'].includes(kickturnArt)) throw new Error('Unknown Kickturn artwork');
+        return saveWallpaper({ source: 'kickturn', kickturnArt });
       },
       setKickturnMode: async kickturnMode => {
         if (!['auto', 'light', 'dark'].includes(kickturnMode)) throw new Error('Unknown Kickturn mode');

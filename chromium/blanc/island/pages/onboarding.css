@@ -149,8 +149,10 @@
 .ob-theme-card.selected .ob-theme-caption { color: var(--accent); }
 .ob-status:empty { display: none; }
 .ob-theme-preview { height: 98px; background-size: cover; background-position: center; }
-.ob-theme-preview-light { background-image: url("start-page-kickturn.png"); }
-.ob-theme-preview-dark { background-image: url("start-page-kickturn-night.png"); }
+.ob-theme-preview-light { background-image: var(--kickturn-light); }
+.ob-theme-preview-dark { background-image: var(--kickturn-dark); }
+:root[data-default-kickturn="carve"] .ob-theme-preview-light { background-image: var(--carve-light); }
+:root[data-default-kickturn="carve"] .ob-theme-preview-dark { background-image: var(--carve-dark); }
 .ob-theme-preview span {
   background-image: url("../icons/blanc-2.svg");
   background-size: 8px;
