@@ -1432,7 +1432,6 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="settings_sync_what_spaces">Spaces et groupes</string>
     <string name="settings_sync_what_spaces_hint">Sur cet appareil</string>
     <string name="settings_sync_devices_title">Appareils</string>
-    <string name="settings_sync_devices_add">Ajouter un appareil</string>
     <string name="settings_sync_devices_this_device">Cet appareil</string>
     <string name="settings_sync_devices_platform_darwin">Mac</string>
     <string name="settings_sync_devices_platform_win32">Windows</string>

@@ -57295,48 +57295,6 @@
         }
       }
     },
-    "settings.sync.devices.add": {
-      "comment": "Settings → Sync (on) → Devices: button that shows a code to add another device.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add device"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gerät hinzufügen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añadir dispositivo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter un appareil"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aggiungi dispositivo"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adicionar dispositivo"
-          }
-        }
-      }
-    },
     "settings.sync.devices.thisDevice": {
       "comment": "Settings → Sync (on) → Devices: badge on the device you are using.",
       "extractionState": "manual",

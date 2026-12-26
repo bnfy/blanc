@@ -5183,10 +5183,6 @@
     "message": "Dispositivos",
     "source": "sha256:af960101069f8a17a7208c35d2598ee7ecd4929d0ad62db3fdebd823e166dc4f"
   },
-  "settings.sync.devices.add": {
-    "message": "Adicionar dispositivo",
-    "source": "sha256:6fa6276903dfb8d3aa2bb634a0d4725b19a016901c5b90bed83293dc7612b5d2"
-  },
   "settings.sync.devices.thisDevice": {
     "message": "Este dispositivo",
     "source": "sha256:b3aef50482ad194b133fec2a0ee2d24aab57a23c42f8a1400a4db5b37e2e4091"

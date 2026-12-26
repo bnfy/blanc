@@ -5332,11 +5332,6 @@
     "message": "Devices",
     "note": "Settings → Sync (on): heading of the list of this sync's devices."
   },
-  "settings.sync.devices.add": {
-    "message": "Add device",
-    "note": "Settings → Sync (on) → Devices: button that shows a code to add another device.",
-    "maxLength": 24
-  },
   "settings.sync.devices.thisDevice": {
     "message": "This device",
     "note": "Settings → Sync (on) → Devices: badge on the device you are using."
