@@ -352,6 +352,79 @@ test('Blanc 2 Spaces keeps native glass, profile grouping and profile-specific s
   assert.deepEqual(await page.evaluate(() => window.spaceActions), [['p2', 'home']]);
 });
 
+async function openVerticalTabs(t, {desktop = 'MacIntel', width = 248, language = 'en'} = {}) {
+  const page = await open(t, '/host.html', {desktop, beforeLoad: p => p.addInitScript(({width, language}) => {
+    window.__blancUiLanguage = language;
+    localStorage.setItem('blanc.prototype.tabLayout', 'vertical');
+    window.spaceReplies = {rail: width};
+    const icon = document.createElement('canvas');
+    icon.width = icon.height = 16;
+    const ctx = icon.getContext('2d');
+    const pins = ['1', '2', '3', '4', '5'].map(id => {
+      ctx.fillStyle = id === '1' || id === '4' ? '#111' : '#f60';
+      ctx.fillRect(2, 2, 12, 12);
+      return {id, title: 'Pin ' + id, url: 'https://' + id + '.example/', pinned: true, favicon: icon.toDataURL()};
+    });
+    window.desktopFixture = {
+      tabLayout: 'vertical', verticalTabsWidth: width, verticalTabsTextSize: width === 200 ? 'extra-large' : 'default',
+      activeTabId: '1', groups: [{id: 'g', name: 'A group with a very long title', color: '#6757a3'}],
+      tabs: [...pins, {id: '6', url: 'blanc://newtab/', title: 'Start Page', groupId: 'g'},
+        {id: '7', url: 'https://example.org/', title: 'Private', private: true}],
+    };
+  }, {width, language})});
+  const strip = page.frameLocator('#strip');
+  const rail = strip.locator('#verticalTabsRail');
+  await rail.locator('[data-tiles] .active .favicon.monochrome').waitFor();
+  return {page, strip, rail};
+}
+
+test('Vertical Tabs share Island pins, keep keyboard actions and stay solid under Mac glass', async t => {
+  const {page, strip, rail} = await openVerticalTabs(t);
+  const pins = rail.locator('[data-tiles] .vertical-tab-row');
+  const boxes = await pins.evaluateAll(rows => rows.map(row => row.getBoundingClientRect().toJSON()));
+  assert.equal(boxes.length, 5);
+  assert.ok(boxes.every(({height}, i) => height === 48 && (i < 4 ? boxes[0].y === boxes[i].y : boxes[i].y > boxes[0].y)));
+  assert.equal(await rail.locator('.vertical-tabs-group-count').textContent(), '1');
+  assert.equal(await rail.locator('.vertical-tab-private').textContent(), 'Private');
+  assert.match(await rail.locator('.favicon.start-page').evaluate(e => getComputedStyle(e).backgroundImage), /blanc-2\.svg/);
+  const pin = pins.first().locator('.vertical-tab-primary');
+  await pin.press('ArrowRight');
+  await pins.first().locator('.vertical-tab-close:focus-visible').waitFor();
+  await page.emulateMedia({colorScheme: 'dark'});
+  const icon = pins.first().locator('.favicon');
+  assert.equal(await icon.evaluate(e => getComputedStyle(e).filter), 'invert(1)');
+  assert.equal(await pins.nth(1).locator('.favicon').evaluate(e => getComputedStyle(e).filter), 'none');
+  await pins.nth(3).locator('.vertical-tab-primary').hover();
+  const preview = page.locator('.rail-card-picture.shown .rail-card-placeholder img.monochrome');
+  await preview.waitFor();
+  assert.equal(await preview.evaluate(e => getComputedStyle(e).filter), 'invert(1)');
+  await page.mouse.move(600, 500);
+  await preview.waitFor({state: 'hidden'});
+  const canvas = await rail.evaluate(e => getComputedStyle(e).backgroundColor);
+  assert.match(canvas, /^rgb\(/);
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', true));
+  await strip.locator('#islandPill[data-native-glass="on"]').waitFor();
+  assert.equal(await rail.evaluate(e => getComputedStyle(e).backgroundColor), canvas);
+  await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
+  const panel = page.frameLocator('#overlay').locator('#islandPanel');
+  await panel.locator('[data-tiles] .active .monochrome').waitFor();
+  await expectGlassBounds(page, panel);
+  assert.equal(await panel.evaluate(e => getComputedStyle(e).backgroundColor), 'rgba(0, 0, 0, 0)');
+  assert.deepEqual(await panel.locator('[data-tiles] .active .monochrome').evaluate(e =>
+    [e.offsetWidth, getComputedStyle(e).filter]), await icon.evaluate(e => [e.offsetWidth, getComputedStyle(e).filter]));
+});
+
+test('narrow Vertical Tabs leave space for translated actions, counts and the group menu', async t => {
+  const {rail} = await openVerticalTabs(t, {desktop: 'Win32', width: 200, language: 'de'});
+  assert.equal(await rail.locator('#verticalTabsNewShortcut').isVisible(), false);
+  assert.equal(await rail.locator('#verticalTabsNew span').evaluate(e => e.scrollWidth <= e.clientWidth), true);
+  for (const selector of ['.vertical-tabs-toolbar', '.vertical-tabs-group-row', '.vertical-tabs-footer']) {
+    assert.ok(await rail.locator(selector).evaluate(e => e.scrollWidth <= e.clientWidth), selector);
+  }
+  await rail.locator('.vertical-tabs-group-header').press('ArrowDown');
+  await rail.locator('.vertical-tabs-group .vertical-tab-primary:focus-visible').waitFor();
+});
+
 test('the Island footer anchors Spaces and resizes the Mac glass surface for the editor', async t => {
   const {page, menu} = await openSpaces(t);
   await menu.locator('.ws-row-main.on').press('Escape');

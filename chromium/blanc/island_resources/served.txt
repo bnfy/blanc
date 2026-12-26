@@ -8,6 +8,7 @@ clean-link.js
 extensions-rider.webp
 extensions.css
 extensions.js
+favicon-contrast.js
 glance-card-drag.js
 glance-card.js
 glass-band.html

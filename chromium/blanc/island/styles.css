@@ -523,11 +523,38 @@ html { --stage-w: 100vw; }
   min-width: 0;
   max-width: none;
   height: 28px;
-  font-size: 12px;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: var(--radius-full);
 }
 .vertical-tabs-toolbar #pillSpace .space-mark-symbol { flex: none; }
 .vertical-tabs-toolbar #pillSpace .space-mark-name { max-width: none; }
-.vertical-tabs-toolbar #pillSpace:is([data-state="neutral"], [data-state="none"]),
+/* When no Space is bound, show the localized action alongside its glyph.
+   The actual Space name stays empty until there's a named Space. */
+.vertical-tabs-toolbar #pillSpace:is([data-state="neutral"], [data-state="none"]) {
+  width: auto;
+  padding: 0 8px;
+}
+.vertical-tabs-toolbar #pillSpace:is([data-state="neutral"], [data-state="none"])::before {
+  content: attr(aria-label);
+  order: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vertical-tabs-toolbar #pillSpace::after {
+  content: '';
+  order: 2;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  background: currentColor;
+  opacity: .7;
+  mask: url("icons/chevron-left.svg") center / contain no-repeat;
+  transform: rotate(-90deg);
+}
+:root[data-space-tint="island"] .vertical-tabs-toolbar #pillSpace[data-state="space"]::after { display: none; }
 :root[data-space-tint="island"] .vertical-tabs-toolbar #pillSpace[data-state="space"] { width: 28px; flex: none; }
 .vertical-tabs-toolbar #pillSpace:focus-visible {
   outline: 2px solid var(--accent);
@@ -575,13 +602,14 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 }
 
 .vertical-tabs-layout-button {
+  flex: none;
   width: 28px;
   height: 28px;
   display: grid;
   place-items: center;
-  align-items: center;
   padding: 0;
-  border-radius: var(--radius);
+  border-radius: 50%;
+  background: var(--muted-surface);
   color: var(--glyph);
 }
 
@@ -662,9 +690,10 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 /* Groups are tinted blocks, as in the island (.island-group-band), so runs of
    ungrouped tabs between them need no heading (owner, 2026-10-17). */
 .vertical-tabs-group {
-  background: var(--muted-surface);
-  border-radius: 10px;
-  padding: 2px 0 4px;
+  background: color-mix(in srgb, var(--muted-surface) 78%, transparent);
+  border-radius: 16px;
+  padding: 4px;
+  gap: 2px;
 }
 /* Keep the group tint visible behind its header and between rows. */
 .vertical-tabs-group .vertical-tabs-group-header:hover,
@@ -674,15 +703,16 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 
 .vertical-tabs-group-header {
   width: 100%;
-  height: calc(var(--vertical-tab-font-size) + 15.5px);
+  height: calc(var(--vertical-tab-font-size) + 16.5px);
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 7px;
-  border-radius: var(--radius);
-  color: var(--text-dim);
+  padding: 0 6px;
+  border-radius: 11px;
+  color: var(--text);
   font-family: var(--font-text);
-  font-size: calc(var(--vertical-tab-font-size) - 2px);
+  font-size: calc(var(--vertical-tab-font-size) - 1px);
+  font-weight: 650;
   text-align: left;
 }
 
@@ -712,7 +742,7 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 }
 
 .vertical-tabs-group-name {
-  max-width: 108px;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -720,10 +750,9 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 }
 
 .vertical-tabs-group-count {
+  flex: none;
   font-family: var(--font-ui);
-  opacity: 0.65;
-  flex: 0 0 auto;
-  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
 }
 
 .vertical-tabs-group-active {
@@ -739,10 +768,10 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
   min-width: 0;
   min-height: calc(var(--vertical-tab-font-size) + 23.5px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 28px;
+  grid-template-columns: minmax(0, 1fr) 30px;
   align-items: center;
   gap: 1px;
-  border-radius: var(--radius-sm);
+  border-radius: 11px;
 }
 
 .vertical-tab-row:hover {
@@ -750,12 +779,10 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 }
 .vertical-tab-row:focus-within { background: var(--row-hover); }
 
-/* The rail stands on --canvas, and every theme's --selected is drawn for
-   rows on --surface: on the canvas the two differ by a step or two, so an
-   active row would show only by its bold title. Raise it onto --surface,
-   as the active pinned tile above it is, still a fill and never a border. */
-.vertical-tab-row.active {
-  background: var(--surface);
+/* The raised current tab stays distinct from a multi-selection. */
+.vertical-tab-row.active:not(.selected) {
+  background: var(--island-paper);
+  box-shadow: var(--island-lift);
 }
 
 .vertical-tab-primary {
@@ -787,7 +814,7 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
   outline-offset: -1px;
 }
 
-.vertical-tab-favicon {
+.favicon.vertical-tab-favicon {
   width: 16px;
   height: 16px;
 }
@@ -803,7 +830,7 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
   line-height: 1.38;
 }
 
-.vertical-tab-row.active .vertical-tab-title { font-weight: 600; }
+.vertical-tab-row.active .vertical-tab-title { font-weight: 660; }
 
 .vertical-tab-title-text {
   display: block;
@@ -989,36 +1016,40 @@ body > .tab-drag-ghost[aria-hidden="true"] {
 }
 
 .vertical-tabs-footer {
-  padding: 8px;
+  container: rail-footer / inline-size;
+  margin: 0 10px;
+  padding: 10px 0 12px;
   border-top: 1px solid var(--hairline);
-  flex: 0 0 auto;
+  flex: none;
   display: flex;
-  gap: 4px;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Beside New tab: starts a new group from the current tab, the tab menu's
    Move to Group → New Group…, so groups are findable from the rail itself. */
 .vertical-tabs-new-group {
   flex: none;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   padding: 0;
-  border-radius: var(--radius);
-  color: var(--text-dim);
+  border-radius: var(--radius-full);
+  color: var(--text);
+  background: var(--island-paper);
+  box-shadow: var(--island-lift);
 }
 .vertical-tabs-new-group:not([aria-disabled="true"]):hover {
-  background: var(--row-hover);
-  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 10%, var(--island-paper));
 }
 .vertical-tabs-new-group[aria-disabled="true"] {
   opacity: 0.45;
   cursor: default;
 }
 .vertical-tabs-new-group svg {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.4;
@@ -1028,21 +1059,22 @@ body > .tab-drag-ghost[aria-hidden="true"] {
 .vertical-tabs-new {
   flex: 1;
   min-width: 0;
-  height: 34px;
+  height: 36px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-  border-radius: var(--radius);
-  color: var(--text-dim);
+  gap: 6px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--radius-full);
+  color: var(--surface-raised);
+  background: var(--text);
   font-family: var(--font-text);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 650;
   text-align: left;
 }
 
 .vertical-tabs-new:hover {
-  background: var(--row-hover);
-  color: var(--text);
+  background: color-mix(in srgb, var(--text) 87%, var(--surface-raised));
 }
 
 .vertical-tabs-new svg {
@@ -1063,11 +1095,17 @@ body > .tab-drag-ghost[aria-hidden="true"] {
 
 .vertical-tabs-new kbd {
   margin-left: auto;
-  color: var(--text-dim);
+  color: inherit;
   font-family: var(--font-ui);
-  font-size: 9.5px;
-  font-weight: 400;
-  opacity: 0.65;
+  font-size: 11px;
+  font-weight: 550;
+  opacity: .8;
+}
+
+/* Keep translated labels readable at the narrow end of the rail. */
+@container rail-footer (width < 210px) {
+  .vertical-tabs-new { justify-content: center; }
+  .vertical-tabs-new kbd { display: none; }
 }
 
 .sr-only {
@@ -2040,13 +2078,16 @@ body[data-mode="palette"] #backdrop {
    reading as a separate floating window instead of the same control opening;
    only the scrim now distinguishes it. */
 
-#islandPanel {
-  /* Keep the native material visible between the individual controls. */
+/* Paper and elevation are shared by individual controls only. The rail
+   stays on solid canvas and the floating panel keeps its native material. */
+#islandPanel, .vertical-tabs-rail {
   --island-paper: light-dark(
     color-mix(in srgb, var(--surface-raised) 88%, var(--muted-surface)),
     color-mix(in srgb, var(--text) 8%, var(--surface-raised)));
   --island-edge: color-mix(in srgb, var(--text) 10%, transparent);
   --island-lift: inset 0 0 0 1px var(--island-edge), 0 2px 4px rgb(0 0 0 / 6%);
+}
+#islandPanel {
   pointer-events: auto;
   position: relative;
   width: 620px;
@@ -2584,7 +2625,8 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.island-group-band .ghead-n {
+.island-group-band .ghead-n,
+.vertical-tabs-group-count {
   background: color-mix(in srgb, var(--text) 7%, transparent);
   color: var(--text-dim);
   font-size: 11px;

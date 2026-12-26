@@ -160,16 +160,19 @@ html, body { background: transparent; }
   border: 1px solid transparent;
   border-radius: var(--radius-md);
 }
-/* Billboard's raised shortcuts, fitted to the panel's eight drag columns.
-   Leave the rail, the glass behind the tiles and the drag hit boxes alone. */
+/* Same raised shortcuts on the docked rail and floating panel. Only the
+   tiles share the treatment. Keep their four and eight drag columns. */
+[data-tiles] > .vertical-tab-row,
 .island-drag-section[data-tiles] > .island-row.tab-row {
   background: var(--island-paper);
   border-radius: 14px;
   box-shadow: var(--island-lift);
 }
+[data-tiles] > .vertical-tab-row:hover,
 .island-drag-section[data-tiles] > .island-row.tab-row:hover {
   background: color-mix(in srgb, var(--accent) 10%, var(--island-paper));
 }
+[data-tiles] > .vertical-tab-row .vertical-tab-favicon,
 .island-drag-section[data-tiles] > .tab-row .row-favicon-wrap > .favicon {
   width: 23px;
   height: 23px;
@@ -177,21 +180,10 @@ html, body { background: transparent; }
   font-size: 14px;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .island-drag-section[data-tiles] .favicon.monochrome { filter: invert(1); }
+  :root:not([data-theme]) :is([data-tiles], .vertical-tabs-list, .tab-drag-ghost) .favicon.monochrome { filter: invert(1); }
 }
-:root:is([data-theme="dark"], [data-theme="private"]) .island-drag-section[data-tiles] .favicon.monochrome { filter: invert(1); }
-/* Only the docked rail sits directly on canvas. */
-[data-tiles] > .vertical-tab-row {
-  background: light-dark(
-    color-mix(in srgb, var(--surface) 64%, var(--muted-surface)),
-    color-mix(in srgb, var(--surface) 78%, var(--muted-surface)));
-}
-[data-tiles] > .vertical-tab-row:hover { background: var(--row-hover); }
-[data-tiles] > .vertical-tab-row.active {
-  background: var(--surface);
-  border-color: var(--raised-edge);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
-}
+:root:is([data-theme="dark"], [data-theme="private"]) :is([data-tiles], .vertical-tabs-list, .tab-drag-ghost) .favicon.monochrome { filter: invert(1); }
+[data-tiles] > .vertical-tab-row.active,
 .island-drag-section[data-tiles] > .island-row.tab-row.active {
   background: var(--island-paper);
   box-shadow: inset 0 0 0 1.5px var(--accent), var(--island-lift);
@@ -217,12 +209,11 @@ html, body { background: transparent; }
   gap: 0;
   justify-content: center;
 }
-[data-tiles] > .vertical-tab-row .vertical-tab-favicon,
 .tab-drag-ghost.tab-drag-tile .vertical-tab-favicon,
 .tab-drag-ghost.tab-drag-tile .row-favicon-wrap > :first-child {
-  width: 20px;
-  height: 20px;
-  background-size: 20px 20px;
+  width: 23px;
+  height: 23px;
+  background-size: contain;
 }
 [data-tiles] > .vertical-tab-row :is(.vertical-tab-title, .vertical-tab-pin, .vertical-tab-private),
 [data-tiles] > .island-row.tab-row :is(.row-title, .row-private, .row-pin, .row-glance, .row-close, .row-mute-badge, .sync-not-synced),
