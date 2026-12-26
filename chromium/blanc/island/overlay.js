@@ -228,6 +228,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   const bangIconObserver = new IntersectionObserver((entries) => bangIconVisibility(entries));
   // What Enter acts on — rebuilt on every list render.
   let visibleCommands = [];
+  let selectedCommand = null;
   let visibleResults = [];
   // Result text for a command that deliberately leaves the panel open. A
   // generation prevents a late IPC result from repainting a newer query or a
@@ -546,12 +547,47 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     }
   }
 
+  // A black cutout can vanish on a dark pin. Sample only the local PNG
+  // already on the tab. Share work between renders without retaining closed
+  // tabs, and leave the normal icon untouched on decode failure.
+  const pinContrast = new WeakMap();
+  function checkPinContrast(el, tab) {
+    const src = tab.favicon;
+    if (!src.startsWith('data:image/png;base64,')) return;
+    let check = pinContrast.get(tab);
+    if (check?.src !== src) {
+      const image = new Image();
+      image.src = src;
+      const dark = image.decode().then(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 12;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(image, 0, 0, 12, 12);
+        const { data } = ctx.getImageData(0, 0, 12, 12);
+        let ink = 0, visible = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 32) continue;
+          const high = Math.max(data[i], data[i + 1], data[i + 2]);
+          if (high - Math.min(data[i], data[i + 1], data[i + 2]) > 24) return false;
+          if (high < 100) ink++;
+          visible++;
+        }
+        return visible < data.length / 4 && ink > visible / 3;
+      }).catch(() => false);
+      check = { src, dark };
+      pinContrast.set(tab, check);
+    }
+    check.dark.then(dark => { if (dark) el.classList.add('monochrome'); });
+  }
+
   function setFavicon(el, tab, base = 'favicon') {
     el.className = base + (tab?.isLoading ? ' loading' : '');
     el.style.backgroundImage = '';
     el.textContent = '';
     if (!tab || tab.isLoading) return;
-    if (tab.url.startsWith('blanc://')) {
+    if (tab.url === 'blanc://newtab/') {
+      el.classList.add('start-page');
+    } else if (tab.url.startsWith('blanc://')) {
       // CSS supplies the reviewed internal-page artwork consistently across
       // the resting pill, glance picker, overlay rows, and dot peeks.
       el.classList.add('internal');
@@ -820,6 +856,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     faviconWrap.className = 'row-favicon-wrap';
     const favicon = document.createElement('span');
     setFavicon(favicon, tab);
+    if (tab.pinned && !tab.groupId && !tab.isLoading && tab.favicon) checkPinContrast(favicon, tab);
     faviconWrap.append(favicon);
     if (tab.muted) {
       const muteBadge = document.createElement('span');
@@ -1297,6 +1334,15 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // From ⌘L the menu hangs from the panel's bottom edge (spec D18); keep it
   // there as the panel reshapes under it (typing, results, a folded group).
   new ResizeObserver(() => { if (workspaceSwitcherOpen) layoutWorkspaceSwitcher(); }).observe(islandPanel);
+
+  // Keep the full command hint as the accessible name at compact widths.
+  addressInput.setAttribute('aria-label', blancI18n.t('panel.addressPlaceholder'));
+  new ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width;
+    if (!width) return;
+    const hint = blancI18n.t(width < 320 ? 'pill.placeholder' : 'panel.addressPlaceholder');
+    if (addressInput.placeholder !== hint) addressInput.placeholder = hint;
+  }).observe(addressInput);
   function paintWorkspaceSwitcher() { workspaceUI.render(); }
   function openWorkspaceSwitcher() { workspaceUI.open(); }
   function toggleWorkspaceSwitcher() { workspaceUI.toggle(); }
@@ -1652,9 +1698,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     }
   }
 
-  function commandRow(command, isTop) {
+  function commandRow(command, isActive) {
     const row = document.createElement('div');
-    row.className = 'island-row' + (isTop ? ' active' : '');
+    row.className = 'island-row command-row' + (isActive ? ' active' : '');
 
     const name = document.createElement('span');
     name.className = 'row-cmd';
@@ -1665,7 +1711,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     hint.textContent = command.hint;
 
     row.append(name, hint);
-    if (isTop) row.append(enterGlyph());
+    if (isActive) row.append(enterGlyph());
     row.addEventListener('click', () => runCommand(command));
     return row;
   }
@@ -2136,6 +2182,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   function resultRow(result, isActive, isEnterTarget) {
     const row = document.createElement('div');
     row.className = 'island-row' + (isActive ? ' active' : '');
+    row.dataset.resultKind = result.kind;
 
     // Groups lead with the same caret as section headers (no mini-dot cluster);
     // search completions use a magnifier; every page-like result keeps the
@@ -2707,11 +2754,14 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       visibleCommands = COMMANDS.filter((c) =>
         c.available !== false && (slashWord === '/'
           || [c.cmd, ...(c.aliases ?? [])].some((name) => name.startsWith(slashWord))));
+      // Keep the choice across a background tab update, never across edits.
+      if (!visibleCommands.includes(selectedCommand)) selectedCommand = visibleCommands[0] ?? null;
       islandList.replaceChildren(
         ...(visibleCommands.length
-          ? visibleCommands.map((c, i) => commandRow(c, i === 0))
+          ? visibleCommands.map(c => commandRow(c, c === selectedCommand))
           : [emptyRow(blancI18n.t('list.noCommand'))])
       );
+      islandList.querySelector('.command-row.active')?.scrollIntoView({ block: 'nearest' });
     } else if (inputTouched && value.trim()) {
       const query = value.trim();
       // When the input is itself an address, Enter navigates (see the keydown
@@ -2745,6 +2795,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
         const notice = emptyRow(elsewhereNotice);
         notice.classList.add('command-notice');
         islandList.prepend(notice);
+      }
+      if (selectedResultIndex >= 0) {
+        islandList.querySelector('.island-row.active')?.scrollIntoView({ block: 'nearest' });
       }
     } else {
       selectedResultIndex = -1;
@@ -3537,7 +3590,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
    * when the overlay is starved of frames for a moment (100–550 ms has been
    * measured mid-expand) the panel froze and then jumped most of the way at
    * once. Capping how far one frame may advance turns a stall into a pause. */
-  const MORPH_MS = 300;          // the contents' 60 ms delay + 160 ms fade in styles.css finish inside this
+  const MORPH_MS = 300;
   const MORPH_MAX_STEP_MS = 50;  // a longer gap between frames is a stall, not time to make up
   const RETRACT_MS = 200; // keep in step with OVERLAY_RETRACT_MS in main.js
   const SPACES_EXIT_MS = 340; // the Spaces menu's display transition in styles.css
@@ -3571,7 +3624,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   /** The contents' opacity when the height is at p: they appear as the
    * width starts to grow, so the address row widens with the island. */
   function morphContentOpacity(p) {
-    return Math.min(1, Math.max(0, (p - 0.3) / 0.4));
+    const x = Math.min(1, Math.max(0, (p - 0.3) / 0.4));
+    return x * x * (3 - 2 * x);
   }
 
   function morphEase(x) {
@@ -3869,6 +3923,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     namePrompt = null;
     clearWorkspacePopoverEditors();
     closeWorkspaceSwitcher();
+    selectedCommand = null;
     selectedResultIndex = -1;
     resetSearchSuggestions();
   });
@@ -4024,6 +4079,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   });
   addressInput.addEventListener('input', (e) => {
     elsewhereNotice = '';
+    selectedCommand = null;
     // Typing switches the list out of its resting mode: end any drag first.
     islandDrag.cancel();
     siteInfoOpen = false;
@@ -4090,6 +4146,14 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       return;
     }
     const unmodifiedArrow = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+    if (unmodifiedArrow && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && visibleCommands.length) {
+      e.preventDefault();
+      const delta = e.key === 'ArrowDown' ? 1 : -1;
+      const count = visibleCommands.length;
+      selectedCommand = visibleCommands[(visibleCommands.indexOf(selectedCommand) + delta + count) % count];
+      renderList();
+      return;
+    }
     if (
       unmodifiedArrow
       && (e.key === 'ArrowDown' || e.key === 'ArrowUp')
@@ -4108,8 +4172,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       return;
     }
     if (e.key !== 'Enter' || e.isComposing) return;
-    if (visibleCommands.length) {
-      runCommand(visibleCommands[0]);
+    if (visibleCommands.length && selectedCommand) {
+      runCommand(selectedCommand);
     } else if (selectedResultIndex >= 0 && visibleResults[selectedResultIndex]) {
       // Arrow navigation is an explicit choice, so it may select a completion,
       // weak local match, or local result while address-shaped text is typed.

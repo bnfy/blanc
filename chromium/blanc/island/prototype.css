@@ -136,7 +136,7 @@ html, body { background: transparent; }
   padding-bottom: 10px;
   border-bottom: 1px solid var(--hairline);
 }
-.island-drag-section[data-tiles] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.island-drag-section[data-tiles] { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; padding: 2px 0 7px; }
 [data-tiles] > .vertical-tabs-section-heading,
 [data-tiles] > .island-ghead {
   position: absolute;
@@ -160,30 +160,48 @@ html, body { background: transparent; }
   border: 1px solid transparent;
   border-radius: var(--radius-md);
 }
+/* Billboard's raised shortcuts, fitted to the panel's eight drag columns.
+   Leave the rail, the glass behind the tiles and the drag hit boxes alone. */
+.island-drag-section[data-tiles] > .island-row.tab-row {
+  background: var(--island-paper);
+  border-radius: 14px;
+  box-shadow: var(--island-lift);
+}
+.island-drag-section[data-tiles] > .island-row.tab-row:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--island-paper));
+}
+.island-drag-section[data-tiles] > .tab-row .row-favicon-wrap > .favicon {
+  width: 23px;
+  height: 23px;
+  background-size: contain;
+  font-size: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .island-drag-section[data-tiles] .favicon.monochrome { filter: invert(1); }
+}
+:root:is([data-theme="dark"], [data-theme="private"]) .island-drag-section[data-tiles] .favicon.monochrome { filter: invert(1); }
 /* Only the docked rail sits directly on canvas. */
 [data-tiles] > .vertical-tab-row {
   background: light-dark(
     color-mix(in srgb, var(--surface) 64%, var(--muted-surface)),
     color-mix(in srgb, var(--surface) 78%, var(--muted-surface)));
 }
-[data-tiles] > .vertical-tab-row:hover,
-[data-tiles] > .island-row.tab-row:hover { background: var(--row-hover); }
+[data-tiles] > .vertical-tab-row:hover { background: var(--row-hover); }
 [data-tiles] > .vertical-tab-row.active {
   background: var(--surface);
   border-color: var(--raised-edge);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
 }
-[data-tiles] > .island-row.tab-row.active {
-  background: var(--surface-raised);
-  border-color: var(--border);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+.island-drag-section[data-tiles] > .island-row.tab-row.active {
+  background: var(--island-paper);
+  box-shadow: inset 0 0 0 1.5px var(--accent), var(--island-lift);
 }
 /* Selection keeps its row's fill (styles.css), and a private tab its outline,
    so a selected private tile shows both. The panel marks privacy with its
    .row-private label, which a tile hides. */
 [data-tiles] > .vertical-tab-row.selected,
-[data-tiles] > .island-row.tab-row.selected,
-[data-tiles] > .island-row.tab-row.selected:hover { background: var(--row-selected); color: var(--text); }
+.island-drag-section[data-tiles] > .island-row.tab-row.selected,
+.island-drag-section[data-tiles] > .island-row.tab-row.selected:hover { background: var(--row-selected); color: var(--text); }
 [data-tiles] > .vertical-tab-row.private,
 [data-tiles] > .island-row.tab-row:has(.row-private) { border: 1px dashed var(--raised-edge); }
 
@@ -200,7 +218,6 @@ html, body { background: transparent; }
   justify-content: center;
 }
 [data-tiles] > .vertical-tab-row .vertical-tab-favicon,
-[data-tiles] > .island-row.tab-row .row-favicon-wrap > :first-child,
 .tab-drag-ghost.tab-drag-tile .vertical-tab-favicon,
 .tab-drag-ghost.tab-drag-tile .row-favicon-wrap > :first-child {
   width: 20px;

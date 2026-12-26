@@ -2041,6 +2041,12 @@ body[data-mode="palette"] #backdrop {
    only the scrim now distinguishes it. */
 
 #islandPanel {
+  /* Keep the native material visible between the individual controls. */
+  --island-paper: light-dark(
+    color-mix(in srgb, var(--surface-raised) 88%, var(--muted-surface)),
+    color-mix(in srgb, var(--text) 8%, var(--surface-raised)));
+  --island-edge: color-mix(in srgb, var(--text) 10%, transparent);
+  --island-lift: inset 0 0 0 1px var(--island-edge), 0 2px 4px rgb(0 0 0 / 6%);
   pointer-events: auto;
   position: relative;
   width: 620px;
@@ -2092,6 +2098,14 @@ body[data-mode="palette"] #backdrop {
 /* Contents come in early now — nothing squashes them any more, they are simply
    uncovered as the box grows. */
 #islandPanel.morph-run > * { opacity: var(--morph-content, 1); }
+/* Reveal from the address row down. Stay on the native frame clock so
+   an interrupted opening leaves no child animation running. */
+#islandPanel.morph-run:not(.retracting) #islandList {
+  opacity: clamp(0, var(--morph-content, 1) * 1.25 - .25, 1);
+}
+#islandPanel.morph-run:not(.retracting) #islandFooter {
+  opacity: clamp(0, var(--morph-content, 1) * 2 - 1, 1);
+}
 
 /* Closing: the same movement in reverse, quicker — exits that match their
    entrance in length feel slow. The panel stops taking clicks the moment it
@@ -2105,7 +2119,7 @@ body[data-mode="palette"] #backdrop {
     border-radius 200ms cubic-bezier(0.4, 0, 1, 1),
     corner-shape 200ms cubic-bezier(0.4, 0, 1, 1),
     transform 200ms cubic-bezier(0.4, 0, 1, 1),
-    opacity 200ms ease 60ms;
+    opacity 140ms ease 60ms;
 }
 #islandPanel.retracting { opacity: 0; }
 #islandPanel.retracting > * { opacity: 0; transition: opacity 90ms ease; }
@@ -2287,17 +2301,18 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
 #addressInput {
   flex: 1 1 auto;
   min-width: 0;
-  height: 36px;
-  padding: 0 12px;
+  height: 38px;
+  padding: 0 14px;
   font-family: var(--font-text);
   font-size: 14px;
   font-weight: 500;
-  background: var(--muted-surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  background: var(--island-paper);
+  border: 1px solid var(--island-edge);
+  border-radius: var(--radius-full);
   color: var(--text);
 }
 #addressInput::placeholder { color: var(--text-dim); }
+#addressInput::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
 /* No focus border change: the panel only opens with this input already
    focused and its text selected, so an accent ring restates what the
    selection already says. */
@@ -2349,7 +2364,7 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
 #islandList {
   display: flex;
   flex-direction: column;
-  margin-top: 6px;
+  margin-top: 8px;
   /* The one part of the panel that gives when the cap above bites. min-height
      is required for a flex child to shrink below its content and scroll at all;
      the default flex basis keeps a short list exactly as it was. */
@@ -2406,7 +2421,16 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
 .island-row:hover { background: var(--row-hover); }
 .island-row.active { background: var(--selected); }
 .island-row.active .row-title,
-.island-row.active .row-cmd { font-weight: 600; }
+.island-row.active .row-cmd { font-weight: 660; }
+/* The current tab is distinct from multi-selection and from hover. */
+.island-drag-section:not([data-tiles]) > .tab-row.active:not(.selected),
+.island-group-band > .tab-row.active:not(.selected),
+.island-row:is([data-result-kind], .command-row).active {
+  background: var(--island-paper);
+  box-shadow: var(--island-lift);
+  border-radius: 11px;
+}
+.island-row.tab-row.active:not(.selected) .row-title { color: var(--accent); }
 
 /* The real primary button keeps the switch action accessible while pin, mute,
    group, and close remain sibling controls in the labelled row. */
@@ -2543,19 +2567,45 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
 }
 
 .island-group-band {
-  background: var(--muted-surface);
-  border-radius: 10px;
-  padding: 2px 0 4px;
+  background: color-mix(in srgb, var(--muted-surface) 78%, transparent);
+  border-radius: 16px;
+  padding: 4px;
   margin: 4px 0;
 }
-.island-group-band .island-ghead { padding-top: 6px; padding-left: 10px; padding-right: 10px; }
-.island-group-band .island-row { border-radius: 0; }
+.island-group-band .island-ghead {
+  padding: 5px 8px;
+  min-height: 28px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text);
+}
+.island-group-band .island-row { border-radius: 11px; }
+.island-group-band .ghead-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.island-group-band .ghead-n {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  opacity: 1;
+  line-height: 17px;
+  min-width: 17px;
+  padding-inline: 4px;
+  border-radius: var(--radius-full);
+  text-align: center;
+}
+.island-group-band .ghead-kbd { font-weight: 500; font-size: 11px; }
+.closed-band .ghead-toggle { color: var(--text-dim); }
+.closed-band .island-ghead:hover .ghead-toggle { color: var(--text); }
 .island-furniture {
   margin-top: 6px;
 }
 
 /* Open group membership — indent under the group header inside the band. */
-.island-row.in-group { padding-left: 28px; }
+.island-row.in-group { padding-left: 26px; }
 .island-ghead svg.caret {
   width: 10px;
   height: 10px;
@@ -2879,7 +2929,14 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   white-space: nowrap;
 }
 .island-row.active .row-cmd {
-  background: color-mix(in srgb, var(--text) 12%, transparent);
+  background: var(--text);
+  color: var(--surface-raised);
+}
+.command-row .row-cmd {
+  min-width: min(108px, 33%);
+  font-weight: 640;
+  line-height: 23px;
+  border-radius: 8px;
 }
 .island-row .row-hint {
   font-size: 12.5px;
@@ -2899,6 +2956,30 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 }
 
 /* Quick Switcher source tag ("tab" / "favorite" / "history") */
+.island-row[data-result-kind] {
+  min-height: 38px;
+  border-radius: 11px;
+}
+.island-row[data-result-kind] .row-sub {
+  max-width: 35%;
+}
+.island-row[data-result-kind] .row-tag {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 1;
+  max-width: 32%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.island-row:is([data-result-kind="tab"], [data-result-kind="elsewhere"]) .row-tag {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
 .island-row .row-tag {
   font-family: var(--font-text);
   font-size: 10px;
@@ -2960,10 +3041,13 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 }
 
 .row-enter {
-  font-family: var(--font-text);
-  font-size: 10.5px;
-  color: var(--text-dim);
-  opacity: 0.7;
+  font-size: 14px;
+  color: var(--text);
+  border: 1px solid var(--island-edge);
+  border-radius: 6px;
+  line-height: 18px;
+  width: 24px;
+  text-align: center;
   flex: 0 0 auto;
 }
 
@@ -3043,7 +3127,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  margin-top: 6px;
+  margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--hairline);
 }
@@ -3055,31 +3139,34 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   min-width: 0;
   flex-wrap: wrap;
 }
-.footer-tools { flex: 1 1 208px; min-width: 208px; justify-content: flex-end; gap: 8px; }
+.footer-tools {
+  margin-left: auto;
+  gap: 5px;
+  padding: 2px;
+  background: color-mix(in srgb, var(--muted-surface) 72%, transparent);
+  border-radius: var(--radius-full);
+}
 
-/* "new tab" is the panel's one primary action, so it's the one solid accent
-   pill in the chrome. Everything else in the footer is quiet by comparison. */
+/* Match the primary ink button on the other Blanc 2 surfaces. */
 .footer-new {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
+  height: 34px;
   padding: 0 13px 0 10px;
   border-radius: var(--radius-full);
   border: 1px solid transparent;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--text);
+  color: var(--surface-raised);
   font-family: var(--font-text);
   font-size: 12.5px;
-  font-weight: 550;
+  font-weight: 650;
   white-space: nowrap;
   flex: 0 0 auto;
   cursor: pointer;
   transition: background-color 120ms ease;
 }
-/* Hover deepens the fill one step (lighter ink in light, darker in dark)
-   instead of fading the whole pill. */
-.footer-new:hover { background: color-mix(in srgb, var(--accent) 86%, var(--surface-raised)); }
+.footer-new:hover { background: color-mix(in srgb, var(--text) 87%, var(--surface-raised)); }
 .footer-new svg { width: 13px; height: 13px; }
 
 /* Private: the soft secondary pill (System v2). Dashes stay reserved for
@@ -3157,9 +3244,9 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 }
 
 .footer-act {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3194,7 +3281,14 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 }
 .footer-new:focus-visible {
   outline: none;
-  background: color-mix(in srgb, var(--accent) 86%, var(--surface-raised));
+  background: color-mix(in srgb, var(--text) 80%, var(--surface-raised));
+}
+@media (forced-colors: active) {
+  #islandList .island-row.active, #islandList .island-row.selected,
+  #islandFooter button:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 .footer-new.private:focus-visible {
   background: color-mix(in srgb, var(--text) 13%, transparent);
