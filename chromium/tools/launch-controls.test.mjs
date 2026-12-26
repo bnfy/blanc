@@ -10,10 +10,11 @@ const origin = 'https://island.test';
 let browser;
 after(() => browser?.close());
 
-async function open(t, path, clockRead = {}, platform = null, desktop = 'MacIntel') {
+async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacIntel',
+    firstRun, launchSunrise = false, motion = 'reduce'} = {}) {
   browser ??= await chromium.launch({chromiumSandbox: true, ...(fs.existsSync(chromium.executablePath())
     ? {executablePath: chromium.executablePath()} : {channel: 'chrome'})});
-  const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: 'light', reducedMotion: 'reduce'});
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: 'light', reducedMotion: motion});
   t.after(() => page.close());
   page.setDefaultTimeout(5000);
   await page.route('**/*', route => {
@@ -21,11 +22,16 @@ async function open(t, path, clockRead = {}, platform = null, desktop = 'MacInte
     if (url.origin === origin && url.pathname === '/ui-language.js')
       return route.fulfill({contentType: 'text/javascript', body: "document.documentElement.dataset.visualTheme='champagne'" +
         (platform ? `;document.documentElement.dataset.platform='${platform}'` : '')});
+    // The native SurfaceStylesheet appends the desktop-only tour styles.
+    if (url.origin === origin && url.pathname === '/pages/pages.css' && !platform) {
+      const css = ['pages/pages.css', 'pages/onboarding.css'].map(f => fs.readFileSync(new URL(f, assets), 'utf8'));
+      return route.fulfill({contentType: 'text/css', body: css.join('\n')});
+    }
     const file = new URL(url.pathname.slice(1), assets);
     return url.origin === origin && file.href.startsWith(assets.href) && fs.existsSync(file)
       ? route.fulfill({path: fileURLToPath(file)}) : route.abort();
   });
-  await page.addInitScript(({clockRead, desktop}) => {
+  await page.addInitScript(({clockRead, desktop, firstRun, launchSunrise}) => {
     Object.defineProperty(navigator, 'platform', {value: desktop});
     window.chrome ??= {};
     const tab = {id: '1', url: 'https://example.test/', title: 'Example', bookmarked: false};
@@ -38,7 +44,8 @@ async function open(t, path, clockRead = {}, platform = null, desktop = 'MacInte
     window.chrome.send = (kind, [id, method]) => {
       if (kind === 'blancNewTab') {
         (window.startRequests ??= []).push(method);
-        const values = {pinsList: {pins: sites.slice(0, 3), max: 12}, bookmarks: [],
+        const values = {firstRun, launchSunrise, defaultBrowser: {canSet: true}, completePrivacy: {completed: !window.failSave},
+          pinsList: {pins: sites.slice(0, 3), max: 12}, bookmarks: [],
           groupsRead: [{id: 'g1', name: 'Projects', color: '#6757a3', count: 5}],
           topSites: sites, layoutRead: 'billboard', widgetsRead: {shortcutCount: 12}, clockRead,
           sentItems: [], remoteDevices: []};
@@ -53,7 +60,7 @@ async function open(t, path, clockRead = {}, platform = null, desktop = 'MacInte
     if (['/index.html', '/overlay.html', '/permission.html'].includes(location.pathname))
       window.browserAPI = parent.BlancPrototypeHost.apiForDocument(document);
     window.BlancBrowserApi = {invoke: async () => null};
-  }, {clockRead, desktop});
+  }, {clockRead, desktop, firstRun, launchSunrise});
   await page.goto(origin + path);
   return page;
 }
@@ -62,7 +69,7 @@ async function open(t, path, clockRead = {}, platform = null, desktop = 'MacInte
 // all desktop platform paths, with no saved clock or wallpaper preferences.
 test('Blanc 2 starts with the Kickturn clock and matching controls on desktop', async t => {
   for (const desktop of ['MacIntel', 'Win32', 'Linux x86_64']) {
-    const page = await open(t, '/pages/newtab.html', {}, null, desktop);
+    const page = await open(t, '/pages/newtab.html', {desktop});
     await page.waitForSelector('[data-kickturn] #bbClock[data-font="allo"][data-style="solid"] .bb-colon');
     const defaults = await page.evaluate(async () => {
       const $ = s => document.querySelector(s);
@@ -330,7 +337,7 @@ test('Extras keeps both real destinations and dismisses by keyboard and outside 
 // The iPhone and iPad app serves this page too, and marks it as its own before
 // the page's scripts run (ios-start.js), as Android's page does.
 for (const platform of ['android', 'ios']) test(`the ${platform} Start Page keeps the phone design`, async t => {
-  const page = await open(t, '/pages/newtab.html', {}, platform);
+  const page = await open(t, '/pages/newtab.html', {platform});
   await page.waitForSelector('#bbFavorites .bb-site:nth-child(12)');
   assert.deepEqual(await page.evaluate(() => ({
     kickturn: document.body.hasAttribute('data-kickturn'),
@@ -395,7 +402,7 @@ test('Finish setup and What’s new are Extras rows, marked by a dot until they 
 });
 
 test('a saved Mac Glass clock still sends unmodified localized text and weight after a wallpaper swap', async t => {
-  const page = await open(t, '/pages/newtab.html', {newtabClockStyle: 'glass', newtabClockWeight: 625});
+  const page = await open(t, '/pages/newtab.html', {clockRead: {newtabClockStyle: 'glass', newtabClockWeight: 625}});
   await page.waitForSelector('#bbClock[data-style="glass"]');
   await page.evaluate(() => {
     window.blancNativeClock = {render: data => { window.lastGlass = data; return !!data; }};
@@ -415,7 +422,7 @@ test('a saved Mac Glass clock still sends unmodified localized text and weight a
 // work, so a saved clock must not keep the page awake.
 test('a saved clock and wash leave every Start Page control at its default', async t => {
   for (const clockRead of [{}, {newtabClockWeight: 320, newtabClockTone: 20, newtabClockColor: 'blue'}]) {
-    const page = await open(t, '/pages/newtab.html', clockRead);
+    const page = await open(t, '/pages/newtab.html', {clockRead});
     await page.waitForSelector('[data-kickturn] #bbFavorites .bb-fav');
     await page.waitForFunction(weight => document.getElementById('clockWeight').value === weight,
       String(clockRead.newtabClockWeight ?? 870));
@@ -445,4 +452,80 @@ test('Kickturn changes at 19:00 and 05:00, then leaves the private Start Page al
   assert.equal(await page.locator('[data-kickturn]').count(), 0);
   assert.equal(await page.locator('#kickturnWallpaperPick').isVisible(), false);
   assert.equal(await page.locator('#blancmailPromoPill').isVisible(), false);
+});
+
+const freshProfile = {
+  privacy: {required: true, searchSuggestions: true, usagePing: true},
+  onboarding: {adblockEnabled: true, theme: 'system'},
+};
+
+test('the six-step desktop tour fits, keeps choices reachable and closes only after saving', async t => {
+  const page = await open(t, '/pages/newtab.html', {firstRun: freshProfile, launchSunrise: true});
+  const dialog = page.locator('#onboardDialog');
+  await dialog.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('#launchSunrise').waitFor({state: 'detached'});
+  assert.match(await dialog.locator('.welcome-signature').evaluate(el => getComputedStyle(el).backgroundImage), /icons\/blanc-2.svg/);
+  const photos = new Set();
+  for (let i = 0; i < 6; i++) {
+    await page.locator('#onboardDialog[data-step="' + i + '"]').waitFor();
+    const photo = await dialog.locator('.ob-poster').evaluate(el => getComputedStyle(el, '::after').backgroundImage);
+    assert.match(photo, /welcome-.*\.png/);
+    photos.add(photo);
+    assert.equal(await page.locator('#obContent').evaluate(el => el.scrollHeight > el.clientHeight + 1), false, 'scroll at step ' + i);
+    if (i === 2) {
+      assert.equal(await page.locator('#obIslandShortcut').textContent(), '⌘L');
+      assert.equal(await page.locator('#obArchive').getAttribute('aria-checked'), 'true');
+    }
+    if (i === 4) {
+      await page.setViewportSize({width: 390, height: 470});
+      const box = await page.locator('#obNext').boundingBox();
+      await page.locator('#obPing').click();
+      assert.equal(await page.locator('#obPing').getAttribute('aria-checked'), 'false');
+      assert.deepEqual(await page.locator('#obNext').boundingBox(), box);
+    }
+    if (i === 5) {
+      assert.equal(await page.locator('#obContent').evaluate(el => el.scrollTop), 0);
+      await page.evaluate(() => { window.failSave = true; });
+    }
+    assert.equal(await page.evaluate(() => window.startRequests.includes('completePrivacy')), false);
+    await page.locator('#obNext').click();
+  }
+  assert.equal(photos.size, 6);
+  const error = page.locator('#obPrivacyError');
+  await error.waitFor();
+  assert.equal(await dialog.getAttribute('data-step'), '4');
+  assert.equal(await page.locator('#obPing').getAttribute('aria-checked'), 'false');
+  assert.ok(await error.evaluate(el => el.getBoundingClientRect().bottom <=
+    document.getElementById('obContent').getBoundingClientRect().bottom + 1));
+  await page.evaluate(() => { window.failSave = false; });
+  await page.locator('#obSkip').click();
+  await dialog.waitFor({state: 'hidden'});
+  assert.equal(await page.evaluate(() => window.startRequests.filter(x => x === 'completePrivacy').length), 2);
+});
+
+test('launch yields to input, honors private tabs and leaves the Mac glass band transparent', async t => {
+  const options = {launchSunrise: true, motion: 'no-preference'};
+  const page = await open(t, '/pages/newtab.html', options);
+  await page.locator('#launchSunrise .welcome-signature').waitFor();
+  await page.mouse.click(8, 8);
+  await page.locator('#launchSunrise').waitFor({state: 'detached'});
+  assert.equal(await page.locator('body').getAttribute('data-launch-sunrise-at'), null);
+  await page.goto(origin + '/pages/newtab.html?private=1');
+  await page.locator('body.layout-ready').waitFor();
+  assert.equal(await page.evaluate(() => window.startRequests.includes('launchSunrise')), false);
+  await page.goto(origin + '/glass-band.html');
+  const band = await page.evaluate(() => {
+    const paint = window.BlancBandBackdrop.paint;
+    paint({layers: [], sunriseAt: Date.now() - 300});
+    const sky = document.getElementById('bandSunrise');
+    const delay = parseFloat(getComputedStyle(sky).animationDelay);
+    const names = sky.getAnimations().map(a => a.animationName);
+    paint({layers: []});
+    return {delay, names, hidden: sky.hidden, background: getComputedStyle(sky.parentElement).backgroundColor};
+  });
+  assert.ok(band.delay <= -.3);
+  assert.deepEqual(band.names, ['band-sunrise-sky', 'band-sunrise-out']);
+  assert.equal(band.hidden, true);
+  assert.equal(band.background, 'rgba(0, 0, 0, 0)');
 });

@@ -230,6 +230,15 @@ pages/type-to-open.js
 pages/typography.css
 pages/utility-sheets.css
 pages/visual-themes.css
+pages/welcome-dancer-680.png
+pages/welcome-goalkeeper.png
+pages/welcome-listener.png
+pages/welcome-private-reader.png
+pages/welcome-signature.svg
+pages/welcome-skater-680.png
+pages/welcome-stroke.svg
+pages/welcome-sync-flight.png
+pages/welcome-type.svg
 panel-left.svg
 permission.html
 permission.js
