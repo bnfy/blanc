@@ -12,13 +12,17 @@
 </head>
 <body class="permission-surface">
   <div id="permissionBar" class="no-drag" role="group" aria-label="Site permission request" data-i18n-aria-label="permission.label" aria-describedby="permissionText" hidden>
-    <span id="permissionGlyphs" aria-hidden="true" hidden>
+    <span id="permissionGlyphs" aria-hidden="true">
       <svg data-hl="16" id="permGlyphMic" viewBox="0 0 16 16" hidden><path d="M8.25 1.6 L8.25 1.6 A2.56 2.56 0 0 1 10.75 4.16 L10.75 6.29 A2.56 2.56 0 0 1 8.25 8.85 L8.25 8.85 A2.56 2.56 0 0 1 5.25 6.29 L5.25 4.16 A2.56 2.56 0 0 1 8.25 1.6 Z"/><path d="M2.69 7.14 A5.12 5.12 0 0 0 13.31 7.14 M8.25 12.26 L8.25 14.4"/></svg>
       <svg data-hl="16" id="permGlyphCam" viewBox="0 0 16 16" hidden><path d="M5.87 3.75 L6.68 3.75 C10.17 3.75 10.75 4.35 10.75 8 L10.75 8 C10.75 11.64 10.17 12.25 6.68 12.25 L5.87 12.25 C2.38 12.25 1.81 11.64 1.81 8 L1.81 8 C1.81 4.35 2.38 3.75 5.87 3.75 Z"/><path d="M11.2 6.69 L12.89 5.79 A1.21 1.21 0 0 1 14.75 6.92 L14.75 9.07 A1.21 1.21 0 0 1 12.89 10.20 L11.2 9.30 A0.81 0.81 0 0 1 10.75 8.54 L10.75 7.45 A0.81 0.81 0 0 1 11.2 6.69 Z"/></svg>
+      <svg data-hl="16" id="permGlyphLocation" viewBox="0 0 16 16" hidden><path d="M8.69 13.86 C8.28 14.23 7.71 14.23 7.30 13.86 C5.21 11.97 2.87 9.31 2.87 6.56 A5.12 5.12 0 0 1 13.12 6.56 C13.12 9.31 10.79 11.97 8.69 13.86 Z"/><circle cx="8" cy="6.56" r="1.84"/></svg>
+      <svg data-hl="20" id="permGlyphNotifications" viewBox="0 0 20 20" hidden><path d="M10 2.92 C13.07 2.92 15 5.39 15 8.60 L15 10.82 C15 12.12 15.60 13.13 16.40 13.93 C17.31 14.79 16.76 16 15.55 16 L4.44 16 C3.24 16 2.68 14.79 3.59 13.93 C4.39 13.13 5 12.12 5 10.82 L5 8.60 C5 5.39 6.92 2.92 10 2.92 Z"/><path d="M8.31 17.76 A1.91 1.91 0 0 0 11.68 17.76"/></svg>
     </span>
-    <span id="permissionText"></span>
-    <button id="permAllowBtn" data-i18n="permission.allow">Allow</button>
-    <button id="permBlockBtn" data-i18n="permission.block">Block</button>
+    <span id="permissionText" role="status" aria-atomic="true"></span>
+    <div class="permission-actions">
+      <button id="permAllowBtn" data-i18n="permission.allow">Allow</button>
+      <button id="permBlockBtn" data-i18n="permission.block">Block</button>
+    </div>
   </div>
   <script src="permission.js"></script>
 </body>

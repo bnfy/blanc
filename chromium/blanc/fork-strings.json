@@ -4030,5 +4030,53 @@
     "fr": "Choisir un profil {browser}",
     "it": "Scegli un profilo di {browser}",
     "pt-BR": "Escolha um perfil do {browser}"
+  },
+  "capture.controls": {
+    "en": "Sharing controls",
+    "de": "Freigaben verwalten",
+    "es": "Controles de uso compartido",
+    "fr": "Commandes de partage",
+    "it": "Controlli di condivisione",
+    "pt-BR": "Controles de compartilhamento"
+  },
+  "capture.devicesBoth": {
+    "en": "Camera & microphone",
+    "de": "Kamera und Mikrofon",
+    "es": "Cámara y micrófono",
+    "fr": "Caméra et micro",
+    "it": "Fotocamera e microfono",
+    "pt-BR": "Câmera e microfone"
+  },
+  "share.surface.tab": {
+    "en": "Sharing a tab",
+    "de": "Tab wird geteilt",
+    "es": "Compartiendo una pestaña",
+    "fr": "Partage d’un onglet",
+    "it": "Condivisione di una scheda",
+    "pt-BR": "Compartilhando uma guia"
+  },
+  "share.surface.window": {
+    "en": "Sharing a window",
+    "de": "Fenster wird geteilt",
+    "es": "Compartiendo una ventana",
+    "fr": "Partage d’une fenêtre",
+    "it": "Condivisione di una finestra",
+    "pt-BR": "Compartilhando uma janela"
+  },
+  "share.surface.screen": {
+    "en": "Sharing a screen",
+    "de": "Bildschirm wird geteilt",
+    "es": "Compartiendo una pantalla",
+    "fr": "Partage d’un écran",
+    "it": "Condivisione di uno schermo",
+    "pt-BR": "Compartilhando uma tela"
+  },
+  "share.row.goToTab": {
+    "en": "{origin} — {title}. Go to tab",
+    "de": "{origin} — {title}. Zum Tab wechseln",
+    "es": "{origin} — {title}. Ir a la pestaña",
+    "fr": "{origin} — {title}. Accéder à l’onglet",
+    "it": "{origin} — {title}. Vai alla scheda",
+    "pt-BR": "{origin} — {title}. Ir para a guia"
   }
 }

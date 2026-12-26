@@ -1409,6 +1409,12 @@
       const enabled = snapshot.adblockEnabled;
       const health = snapshot.blockerHealth;
       const t = (key, values) => strip.contentWindow?.blancI18n?.t(key, values) ?? key;
+      // Chromium reports the kind, not the title of the shared surface.
+      // The Island chip and the controls must describe the same thing.
+      for (const share of snapshot.displayShares ?? []) {
+        if (!share.surfaceLabel && ['tab', 'window', 'screen'].includes(share.surfaceKind))
+          share.description = t('share.surface.' + share.surfaceKind);
+      }
       // Shipping's wording for each state (src/main/shield-model.js), so the
       // status reads in the interface language.
       const provider = 'Blanc Blocker';
@@ -1566,11 +1572,17 @@
       }
       return;
     }
-    // The capture popover hangs under whichever of its two chips shows.
-    const captureChip = strip.contentDocument?.getElementById('pillCapture');
-    const trigger = overlayMode === 'capture' && captureChip?.hidden
-      ? strip.contentDocument.getElementById('pillDisplayShare')
-      : strip.contentDocument?.getElementById(overlayMode === 'capture' ? 'pillCapture' : shieldTrigger === 'insecure' ? 'pillInsecure' : 'pillShield');
+    // Both chips can be visible. Anchor to the one that opened the controls,
+    // falling back to the other if that session has just ended.
+    const stripDoc = strip.contentDocument;
+    let trigger;
+    if (overlayMode === 'capture') {
+      const devices = stripDoc?.getElementById('pillCapture');
+      const display = stripDoc?.getElementById('pillDisplayShare');
+      trigger = devices?.hidden || (overlayPurpose?.display && !display?.hidden) ? display : devices;
+    } else {
+      trigger = stripDoc?.getElementById(shieldTrigger === 'insecure' ? 'pillInsecure' : 'pillShield');
+    }
     const rect = trigger?.getBoundingClientRect();
     const stripRect = strip.getBoundingClientRect();
     const width = Math.min(404, Math.max(0, innerWidth - 24));
@@ -2024,10 +2036,25 @@
     const room = innerHeight >= stripH() + 84;
     permissionFrame.hidden = !room;
     if (!room) return;
-    const width = Math.min(560, Math.max(0, innerWidth - 24));
+    const width = Math.min(600, Math.max(0, innerWidth - 24));
+    permissionFrame.style.width = width + 'px';
+    // A narrow window stacks the actions. Keep the entire translated request
+    // readable without letting its hit region extend over the Island.
+    const bar = permissionFrame.contentDocument?.getElementById('permissionBar');
+    const wanted = Math.ceil(bar?.getBoundingClientRect().height ?? 0) + 24;
+    const height = Math.min(innerHeight - stripH(), Math.max(84, wanted));
     Object.assign(permissionFrame.style, { left: `${Math.round((innerWidth - width) / 2)}px`,
-      top: `${Math.max(0, innerHeight - 84)}px`, width: `${width}px`, height: '84px' });
+      top: `${innerHeight - height}px`, height: `${height}px` });
   }
+  // The document can be replaced when another tab's request is withdrawn.
+  const permissionSize = new ResizeObserver(() => {
+    if (prompts.size) { placePermission(); reportGeometry(); }
+  });
+  permissionFrame.addEventListener('load', () => {
+    permissionSize.disconnect();
+    const bar = permissionFrame.contentDocument?.getElementById('permissionBar');
+    if (bar) permissionSize.observe(bar);
+  });
   // The Island's resting height: the strip, or, while a prompt is pending,
   // the window, so the prompt can draw over the page.
   function restHeight() {
@@ -2517,11 +2544,12 @@
     toggleStartPin: (id, expectedUrl) => request('toggleStartPin', [nativeId(id), expectedUrl]),
     toggleAdblock: async () => { const tab = snapshot?.tabs.find(t => t.id === snapshot.activeTabId); const value = await request('toggleAdblock', [tab?.committedUrl ?? '']); await refresh(); return value; },
     allowAdsOnActiveSite: async () => { const tab = snapshot?.tabs.find(t => t.id === snapshot.activeTabId); const value = await request('allowAdsOnActiveSite', [tab?.committedUrl ?? '']); await refresh(); return value; },
-    openCapturePopover: async () => {
+    openCapturePopover: async anchor => {
       if (opened && overlayMode === 'capture') return close(false);
       await refresh();
       if (!snapshot?.capturePopover?.rows.length && !snapshot?.displayShares?.length) return false;
-      await show(undefined, 'capture', 'capture');
+      const display = anchor?.trigger === 'display' || !snapshot.capturePopover?.rows.length;
+      await show(undefined, 'capture', 'capture', { display });
       return true;
     },
     // Stop in a share's popover row ends that tab's screen, window or tab share.
@@ -3129,6 +3157,8 @@
     // Cancelling the Change picker hands focus back to its control on the card.
     closeOverlay: async reason => {
       if (reason === 'escape' && overlayDragging) return false;
+      if (overlayMode === 'capture' && reason === 'escape')
+        return close(false, overlayPurpose?.display ? 'display' : 'capture');
       if (overlayMode === 'spaces' && (reason === 'escape' || reason === 'cancel'))
         return close(false, 'spaces');
       if (overlayMode === 'glance' && reason !== 'selected') {

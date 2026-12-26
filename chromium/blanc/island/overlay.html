@@ -236,8 +236,12 @@
       <div class="shield-pop-actions"><button id="shieldPopApply" class="shield-pop-primary" data-i18n="shield.done">Done</button></div>
     </div>
   </section>
-  <section id="capturePop" class="capture-pop" hidden>
-    <header id="capturePopHead" class="capture-pop-head" data-i18n="capture.pop.inUse">in use</header>
+  <section id="capturePop" class="capture-pop" role="dialog" aria-labelledby="capturePopHead" hidden>
+    <header class="capture-pop-head">
+      <img src="icons/blanc-2.svg" width="36" height="36" alt="" />
+      <h2 id="capturePopHead" data-i18n="capture.controls">Sharing controls</h2>
+      <button id="capturePopClose" class="capture-pop-close" aria-label="Close" data-i18n-aria-label="sheet.close"><svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg></button>
+    </header>
     <ul id="capturePopRows" class="capture-pop-rows"></ul>
   </section>
   <!-- Ctrl+Tab by most recent use (spec 2026-10-24-mru-tab-switcher-design.md

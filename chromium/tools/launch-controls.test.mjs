@@ -42,7 +42,9 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
       key: i + '.test', title: 'Site ' + i, url: 'https://' + i + '.test/', favicon: i ? null : icon.toDataURL(),
     }));
     window.chrome.send = (kind, [id, method, args]) => {
-      if (window.protectionFixture && (method === 'toggleAdblock' || method === 'allowAdsOnActiveSite' ||
+      if (window.sharingActions && ['respondPermission', 'captureStop', 'stopDisplayShare', 'switchTab'].includes(method))
+        window.sharingActions.push([method, ...args]);
+      if (window.desktopFixture && (method === 'toggleAdblock' || method === 'allowAdsOnActiveSite' ||
           (method === 'settingsSheet' && args[0] === 'show')))
         (window.protectionActions ??= []).push([method, ...args.slice(0, 2)]);
       if (kind === 'blancNewTab') {
@@ -57,7 +59,7 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
       }
       if (method === 'toggleBookmark') tab.bookmarked = !tab.bookmarked;
       const values = {snapshot: {activeTabId: tab.id, groups: [], splits: [], closed: [], extensionsWidth: 0,
-        tabs: [{...tab}], ...window.protectionFixture},
+        tabs: [{...tab}], ...structuredClone(window.desktopFixture)},
         syncSurface: [], toggleBookmark: true, spaceMeta: {meta: {}, elsewhere: [], held: []}};
       queueMicrotask(() => window.blancPrototypeReply(id, true, values[method] ?? null));
     };
@@ -148,10 +150,116 @@ test('closed Island has round ends at each size with or without native glass', a
   }
 });
 
+async function openSharing(t, state = {}, locale = 'en') {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(({state, locale}) => {
+    window.__blancUiLanguage = locale;
+    window.desktopFixture = state;
+    window.sharingActions = [];
+  }, {state, locale})});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', true));
+  return page;
+}
+
+test('Site permissions keep the domain, queue, explicit decisions and Mac Island glass', async t => {
+  const page = await openSharing(t, {}, 'de');
+  const frame = page.frameLocator('#permission');
+  const prompt = frame.locator('#permissionBar');
+  const request = (id, permission, mediaTypes = [], origin = 'https://studio.example.test') =>
+    page.evaluate(data => window.BlancPrototypeHost.permissionPrompt(data), {id, permission, mediaTypes, origin});
+  const host = 'accounts.example.com.very.long.subdomain.test:8080';
+  await page.setViewportSize({width: 360, height: 540});
+  await request(1, 'media', ['audio', 'video'], 'https://' + host);
+  await request(1, 'media', ['audio', 'video']);
+  await request(2, 'geolocation');
+  await request(3, 'notifications');
+  await prompt.waitFor();
+  assert.equal(await prompt.locator('.permission-host').getAttribute('title'), host);
+  assert.ok((await prompt.locator('.permission-host').textContent()).endsWith('subdomain.test:8080'));
+  assert.equal(await prompt.locator('#permissionGlyphs svg:visible').count(), 2);
+  await page.waitForFunction(() => {
+    const doc = document.getElementById('permission').contentDocument;
+    const bar = doc.getElementById('permissionBar');
+    return bar.getBoundingClientRect().top >= 0 && bar.scrollWidth <= bar.clientWidth &&
+      doc.documentElement.scrollHeight <= doc.documentElement.clientHeight;
+  });
+  assert.equal(await page.evaluate(() => document.activeElement.id === 'permission'), false);
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), []);
+  await prompt.locator('#permBlockBtn').click();
+  await prompt.locator('#permGlyphLocation').waitFor();
+  assert.equal(await prompt.locator('#permissionGlyphs svg:visible').count(), 1);
+  await page.setViewportSize({width: 900, height: 700});
+  await prompt.locator('#permAllowBtn').click();
+  await prompt.locator('#permGlyphNotifications').waitFor();
+  await page.evaluate(() => window.BlancPrototypeHost.permissionGone(3));
+  await page.locator('#permission').waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), [
+    ['respondPermission', 1, false], ['respondPermission', 2, true],
+  ]);
+  assert.equal(await page.frameLocator('#strip').locator('#islandPill').getAttribute('data-native-glass'), 'on');
+});
+
+test('Sharing controls distinguish the receiving site, tab, window and screen and stop only the selected session', async t => {
+  const share = {origin: 'https://meet.example.test:8443', shareId: '2', tabId: '2', surfaceKind: 'tab',
+    surfaceLabel: null, computerAudio: false};
+  const page = await openSharing(t, {captureChip: {audio: true, video: true}, displayShares: [share],
+    capturePopover: {rows: [{surfaceId: '1', audio: true, video: true, host: 'studio.example.test'}]}});
+  const strip = page.frameLocator('#strip');
+  const pop = page.frameLocator('#overlay').locator('#capturePop');
+  const update = state => page.evaluate(async data => {
+    Object.assign(window.desktopFixture, data);
+    await window.BlancPrototypeHost.refresh();
+  }, state);
+  const display = strip.locator('#pillDisplayShare');
+  await display.click();
+  await pop.waitFor();
+  assert.equal(await pop.locator('.display-share-go .host').textContent(), 'meet.example.test:8443');
+  assert.equal(await pop.locator('.capture-pop-title').textContent(), 'Camera & microphone');
+  assert.equal(await pop.locator('.display-share-title').textContent(), 'Sharing a tab');
+  assert.doesNotMatch(await pop.innerText(), /Computer audio/);
+  assert.equal(await pop.locator('.display-share-stop:focus').count(), 1);
+  for (const surfaceKind of ['window', 'screen']) {
+    await update({displayShares: [{...share, surfaceKind}]});
+    assert.equal(await pop.locator('.display-share-title').textContent(), 'Sharing a ' + surfaceKind);
+    assert.match(await display.getAttribute('aria-label'), new RegExp(surfaceKind));
+    assert.equal(await pop.locator('.display-share-stop:focus').count(), 1);
+  }
+  await page.keyboard.press('Escape');
+  await pop.waitFor({state: 'hidden'});
+  await strip.locator('#pillDisplayShare:focus').waitFor();
+  await strip.locator('#pillCapture').click();
+  await pop.locator('.capture-pop-stop:focus').waitFor();
+  await pop.locator('.capture-pop-stop').click();
+  await update({captureChip: {audio: false, video: false}, capturePopover: {rows: []}});
+  assert.equal(await pop.locator('.capture-pop-row').count(), 0);
+  assert.equal(await pop.locator('.display-share-row').count(), 1);
+  await pop.locator('.display-share-stop').click();
+  await update({displayShares: []});
+  await pop.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), [['captureStop', 1], ['stopDisplayShare', 2]]);
+});
+
+test('A narrow sharing panel scrolls long lists and can return to the sharing tab without stopping it', async t => {
+  const page = await openSharing(t, {displayShares: Array.from({length: 7}, (_, i) => ({
+    shareId: String(i + 2), tabId: String(i + 2), origin: 'https://studio.example.test', surfaceKind: 'window',
+  }))}, 'fr');
+  await page.setViewportSize({width: 350, height: 480});
+  await page.frameLocator('#strip').locator('#pillDisplayShare').click();
+  const pop = page.frameLocator('#overlay').locator('#capturePop');
+  await pop.waitFor();
+  assert.equal(await pop.locator('.display-share-title').first().textContent(), 'Partage d’une fenêtre');
+  assert.equal(await pop.locator('#capturePopRows').evaluate(el =>
+    el.scrollHeight > el.clientHeight && el.scrollWidth <= el.clientWidth), true);
+  await pop.locator('.display-share-go').last().click();
+  await pop.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), [['switchTab', 8]]);
+});
+
 async function openProtection(t, snapshot = {}) {
   const url = 'https://example.test/';
   const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(state => {
-    window.protectionFixture = state;
+    window.desktopFixture = state;
   }, {adblockEnabled: true, blockerHealth: 'ready', linkRoute: {scope: 'space', on: false},
     tabs: [{id: '1', url, committedUrl: url, title: 'Example', blockedCount: 24}], ...snapshot})});
   await page.frameLocator('#strip').locator('#islandPill').waitFor();
@@ -159,8 +267,8 @@ async function openProtection(t, snapshot = {}) {
   const pop = page.frameLocator('#overlay').locator('#shieldPop');
   await pop.waitFor();
   const update = (state, tab = {}) => page.evaluate(async ({state, tab}) => {
-    Object.assign(window.protectionFixture, state);
-    Object.assign(window.protectionFixture.tabs[0], tab);
+    Object.assign(window.desktopFixture, state);
+    Object.assign(window.desktopFixture.tabs[0], tab);
     await window.BlancPrototypeHost.refresh();
   }, {state, tab});
   return {page, pop, update};
