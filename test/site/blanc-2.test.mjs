@@ -16,9 +16,10 @@ after(async () => {
 async function home(
   t,
   width,
-  { motion = 'reduce', fragment = '', subscribe, consent = 'denied', tags } = {},
+  { motion = 'reduce', fragment = '', subscribe, consent = 'denied', tags, userAgent, touch } = {},
 ) {
-  const page = await browser.newPage({ viewport: { width, height: 840 }, reducedMotion: motion });
+  const page = await browser.newPage({ viewport: { width, height: 840 }, reducedMotion: motion, userAgent });
+  if (touch) await page.addInitScript(points => Object.defineProperty(navigator, 'maxTouchPoints', { value: points }), touch);
   t.after(() => page.close());
   page.setDefaultTimeout(6000);
   await page.addInitScript((value) => localStorage.setItem('measurement-consent-v2', value), consent);
@@ -43,6 +44,39 @@ async function home(
   await page.goto(base + '/' + fragment);
   await page.evaluate(() => document.fonts.ready);
   return page;
+}
+
+for (const [device, userAgent, touch] of [
+  ['iphone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X)', 1],
+  ['ipad', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15', 5],
+  ['android', 'Mozilla/5.0 (Linux; Android 15; Pixel 9)', 1],
+]) {
+  test('Blanc on mobile selects ' + device + ' and links each device to its store', async (t) => {
+    const page = await home(t, device === 'ipad' ? 820 : 360, { userAgent, touch, fragment: '#mobile' });
+    const preview = page.locator('#mobile');
+    assert.ok(await page.locator('#mobile-' + device).isChecked());
+    assert.equal(await page.locator('.bar .button').getAttribute('href'), '#mobile');
+    await preview.scrollIntoViewIfNeeded();
+    await preview.locator('.mobile-frame > img').evaluateAll(images => Promise.all(images.map(i => i.decode())));
+    const height = (await preview.boundingBox()).height;
+    for (const id of ['iphone', 'ipad', 'android']) {
+      const name = { iphone: 'iPhone', ipad: 'iPad', android: 'Android' }[id];
+      await preview.getByRole('radio', { name, exact: true }).check();
+      const link = preview.getByRole('link');
+      assert.equal(await link.count(), 1);
+      assert.equal(await link.getAttribute('href'), id === 'android'
+        ? 'https://play.google.com/store/apps/details?id=me.bnfy.blanc'
+        : 'https://apps.apple.com/app/id6828027794');
+      assert.equal((await preview.boundingBox()).height, height);
+      const frame = await preview.locator('.mobile-frame.' + id).boundingBox();
+      assert.ok(frame.x >= 0 && frame.x + frame.width <= page.viewportSize().width);
+    }
+    await page.locator('#mobile-android').focus();
+    await page.keyboard.press('ArrowLeft');
+    assert.ok(await page.locator('#mobile-ipad').isChecked());
+    assert.ok(await preview.getByText(/Split View/).isVisible());
+    assert.ok(await preview.getByText(/design preview/).isVisible());
+  });
 }
 
 for (const width of [320, 390, 640, 641, 701, 761, 768, 820, 960, 1440]) {

@@ -33,6 +33,7 @@ const { home = false, legacy = false, measurementControls = true } = Astro.props
         <nav class="end-explore" aria-label="Explore Blanc">
           <h2>Explore</h2>
           <a id="features" href="/features">Feature guides</a>
+          <a href={home ? "#mobile" : "/#mobile"}>Blanc on mobile</a>
           <a href="/download" data-track="download_click" data-cta-position={home ? "home-close" : "footer-download"}>All downloads</a>
           <a href="/changelog">What’s new</a>
           <a href="/roadmap">Feature roadmap</a>

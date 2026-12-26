@@ -181,7 +181,7 @@
       "verdict": "verified"
     },
     {
-      "exactWording": "Yes. Click the puzzle piece in the Island and choose Discover to browse the Chrome Web Store. Under Installed , you can review site access or turn an extension off. See the demo.",
+      "exactWording": "On desktop, yes. Click the puzzle piece in the Island and choose Discover to browse the Chrome Web Store. Under Installed , you can review site access or turn an extension off. See the demo.",
       "subject": "Blanc 2 desktop beta",
       "evidence": [
         "chromium-beta-2.0.0-beta.29:chromium/blanc/island/host.html",

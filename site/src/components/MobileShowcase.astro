@@ -1,0 +1,80 @@
+---
+import ios from '../data/ios-availability.json';
+import '../styles/blanc-2/mobile.css';
+
+// The screens preview the new look. These gestures and controls are already
+// in the store apps (IslandSwipe.swift, SplitModel.swift and Android CardSwipe).
+const devices = [
+  {
+    id: 'iphone', name: 'iPhone', store: ios.storeUrl,
+    copy: 'Swipe across the Island to switch tabs. Swipe up to see them all.',
+  },
+  {
+    id: 'ipad', name: 'iPad', store: ios.storeUrl,
+    copy: 'Open two tabs side by side in Split View. Drag the divider to give one more room.',
+  },
+  {
+    id: 'android', name: 'Android', store: 'https://play.google.com/store/apps/details?id=me.bnfy.blanc',
+    copy: 'Choose a spot for the Island, top or bottom. Swipe left on a tab in the grid to close it.',
+  },
+];
+---
+<section id="mobile" class="mobile-showcase" aria-labelledby="mobile-title">
+  <div class="wrap mobile-layout">
+    <h2 id="mobile-title">Blanc to <span>go.<svg viewBox="0 0 200 34" aria-hidden="true">
+      <path d="M3 23Q68 2 185 2C203 3 200 11 185 12Q79 16 9 31Q-1 33 3 23ZM49 30Q103 17 158 18Q167 19 158 23Q96 27 52 34Z"/>
+    </svg></span></h2>
+    <div class="mobile-switch" role="radiogroup" aria-label="Preview Blanc on your device">
+      {devices.map(({ id, name }) => (
+        <label><input type="radio" name="mobile-device" id={'mobile-' + id} value={id} aria-label={name} checked={id === 'iphone'} aria-controls={'mobile-info-' + id} />{name}</label>
+      ))}
+    </div>
+    <div class="mobile-art" aria-hidden="true">
+      <svg viewBox="0 0 130 90" fill="currentColor">
+        <path d="M123 68Q75 52 14 58C-4 60 0 76 13 76Q61 69 123 73Z M125 54Q67 20 38 21C24 21 26 33 34 36L125 59Z M128 44Q101 6 85 3C74 2 74 13 80 17L127 48Z"/>
+      </svg>
+      {devices.map(({ id }) => (
+        <label class={'mobile-frame ' + id} for={'mobile-' + id}>
+          <img loading="lazy" decoding="async" alt="" src={'/devices/blanc-2-' + id + '.webp'} />
+          {/* Android's WebUI capture ends at the native chrome. Match IslandView's
+              Start Page affordances without adding controls to the screenshot. */}
+          {id === 'android' && <span class="android-island" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><path d="M13 3L6 10l7 7"/></svg>
+            <img alt="" src="/blanc-2/Paint-2.svg" />
+            Search or type URL
+            <svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16"/></svg>
+          </span>}
+        </label>
+      ))}
+    </div>
+    <div class="mobile-details" aria-live="polite">
+      {devices.map(({ id, store, copy }) => (
+        <div class={id} id={'mobile-info-' + id}>
+          <p>{copy}</p>
+          <a class="button" href={store} data-track="feature_cta_click" data-feature={'blanc-' + id} data-cta-position={'home-mobile-' + id}>
+            {id === 'android' ? 'Get it on Google Play' : 'Get it on the App Store'}
+            <img alt="" src="/blanc-2/arrow-up-right.svg" />
+          </a>
+        </div>
+      ))}
+    </div>
+    <p class="mobile-note">Blanc 2 design preview. The current apps look different.</p>
+  </div>
+</section>
+<script>
+  import { detectSystem } from '../scripts/download-switcher.js';
+  const { userAgent, maxTouchPoints } = navigator;
+  const system = detectSystem(userAgent, maxTouchPoints);
+  if (system === 'iphone' || system === 'android') {
+    const tablet = system === 'iphone' && /iPad|Macintosh/i.test(userAgent);
+    const choice = document.querySelector<HTMLInputElement>(tablet ? '#mobile-ipad' : '#mobile-' + system);
+    if (choice) choice.checked = true;
+    const link = document.querySelector<HTMLAnchorElement>('.bar a[href="#download"]');
+    if (link) {
+      link.href = '#mobile';
+      link.dataset.feature = 'mobile';
+      link.dataset.ctaPosition = 'home-mobile-header';
+      link.querySelector('span')!.textContent = 'Get Blanc';
+    }
+  }
+</script>
