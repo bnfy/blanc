@@ -157,7 +157,7 @@ body.fav-page, body.sheet:has(.history-views, #clearFinished) {
 body.fav-page .fav-top:not(.selecting) h1,
 body.sheet:has(.history-views, #clearFinished) .page h1 {
   display: flex; align-items: center; gap: 8px; margin: 0;
-  font: 800 28px/1.15 var(--font-text); letter-spacing: -.035em;
+  font: 800 28px/1.15 var(--font-text); letter-spacing: var(--text-tracking);
   &::before {
     content: ""; flex: none; width: 36px; height: 36px;
     background: url("../icons/blanc-2.svg") center / contain no-repeat;
@@ -197,14 +197,14 @@ body.fav-page {
     background: url("../icons/favorite-marker.svg") center top / 100% 200% no-repeat;
   }
   .fav-tree-row.current .fav-glyph-heart { background-position: center bottom; }
-  .fav-heading { font-size: 21px; font-weight: 750; letter-spacing: -.025em; }
+  .fav-heading { font-size: 21px; font-weight: 750; letter-spacing: var(--text-tracking); }
   .fav-list:not(:has(> .fav-empty)) { padding: 7px; }
   .fav-row { min-height: 46px; padding-right: 8px; }
   .fav-row.selected, .fav-row.selected:hover {
     background: color-mix(in srgb, var(--library-highlight) 32%, var(--surface-raised));
   }
   .fav-group + .fav-group { border-color: var(--hairline); }
-  :is(.fav-edit-dialog, .import-dialog) h2 { font-size: 21px; font-weight: 750; letter-spacing: -.025em; }
+  :is(.fav-edit-dialog, .import-dialog) h2 { font-size: 21px; font-weight: 750; letter-spacing: var(--text-tracking); }
   :is(.fav-edit-buttons, .import-buttons) button {
     min-height: 36px; border-radius: var(--radius-full); font-weight: 650;
   }
@@ -383,7 +383,7 @@ body.sheet .tab-import-page {
     margin: 0 10%;
     color: inherit;
     line-height: 1.02;
-    letter-spacing: -.035em;
+    letter-spacing: var(--text-tracking);
     font-size: clamp(36px, 4.3cqw, 46px);
     font-weight: 900;
     text-wrap: balance;
@@ -447,11 +447,11 @@ body.sheet .tab-import-page {
     margin-block: 4px 18px;
     font-size: 29px;
     font-weight: 850;
-    letter-spacing: -.025em;
+    letter-spacing: var(--text-tracking);
     text-transform: none;
     line-height: 1.12;
   }
-  .tab-import-profile-title { font-size: 18px; font-weight: 730; letter-spacing: -.015em; }
+  .tab-import-profile-title { font-size: 18px; font-weight: 730; letter-spacing: var(--text-tracking); }
   .tab-import-profile-section, .arc-import-entry { border-color: var(--hairline); }
   .tab-import-browser-list {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));

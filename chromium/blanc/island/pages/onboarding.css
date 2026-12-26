@@ -34,7 +34,7 @@
   --surface: var(--paper);
   --text: var(--ink);
   --text-dim: var(--secondary);
-  --gutter: clamp(22px, 4vw, 44px);
+  --gutter: clamp(22px, 4vw, 32px);
   color: var(--ink);
   background: var(--surface);
   border: var(--panel-edge);
@@ -120,7 +120,7 @@
   font-size: clamp(32px, 4.2vw, 46px);
   font-weight: 900;
   font-variation-settings: "ROND" 10, "opsz" 14;
-  letter-spacing: -.035em;
+  letter-spacing: var(--text-tracking);
   line-height: 1.02;
   margin: 0;
 }
@@ -274,7 +274,7 @@
     font-size: clamp(20px, 9vw - 8px, 26px);
     font-weight: 900;
     font-variation-settings: "ROND" 10, "opsz" 14;
-    letter-spacing: -.035em;
+    letter-spacing: var(--text-tracking);
     line-height: 1.02;
     text-wrap: balance;
   }

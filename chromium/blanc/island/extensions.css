@@ -34,7 +34,7 @@
 .extensions-heading { display: flex; flex: none; align-items: center; gap: 12px; padding: 18px 0; }
 .extensions-heading h1 {
   display: flex; align-items: center; gap: 7px; margin: 0 auto 0 0;
-  font-size: 24px; font-weight: 800; line-height: 1.15; letter-spacing: -.035em;
+  font-size: 24px; font-weight: 800; line-height: 1.15; letter-spacing: var(--text-tracking);
 }
 .extensions-heading h1::before {
   content: ""; flex: none; width: 34px; height: 34px;
@@ -131,7 +131,7 @@
   transform: scale(1.08);
 }
 #extensionEmpty h2 {
-  margin: 0; font-size: clamp(28px, 4.4vw, 43px); font-weight: 820; letter-spacing: -.045em;
+  margin: 0; font-size: clamp(28px, 4.4vw, 43px); font-weight: 820; letter-spacing: var(--text-tracking);
   line-height: 1.05; text-wrap: balance;
 }
 #extensionEmpty p { max-width: 390px; font-size: 16px; margin: 0; }
@@ -158,7 +158,7 @@
 }
 .extension-title { flex: 1; min-width: 0; }
 .extension-title:has([data-control="store"]) { flex-direction: column; align-items: start; }
-.extension-title h2 { margin: 0; font-size: 24px; line-height: 1.12; font-weight: 800; letter-spacing: -.03em; }
+.extension-title h2 { margin: 0; font-size: 24px; line-height: 1.12; font-weight: 800; letter-spacing: var(--text-tracking); }
 .extension-title .extension-status { display: inline-block; margin-top: 5px; font-weight: 550; }
 #extensionsPanel .extension-primary, #extensionsPanel #extensionEmpty .extension-link {
   background: var(--ink); color: var(--surface); font-weight: 650; padding: 9px 18px;

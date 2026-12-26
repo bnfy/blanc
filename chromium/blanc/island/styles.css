@@ -3380,7 +3380,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   line-height: 1.1;
   font-weight: 850;
   font-variation-settings: "ROND" 10, "opsz" 14;
-  letter-spacing: -.02em;
+  letter-spacing: var(--text-tracking);
   overflow-wrap: anywhere;
 }
 #shieldPopHost {
@@ -3455,7 +3455,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   font-size: 19px;
   line-height: 1.16;
   font-weight: 800;
-  letter-spacing: -.02em;
+  letter-spacing: var(--text-tracking);
   text-wrap: pretty;
 }
 .shield-pop-summary:has(> :not([hidden])) { margin-top: 16px; }
@@ -3674,7 +3674,7 @@ body.permission-surface {
   line-height: 1.1;
   font-weight: 850;
   font-variation-settings: "ROND" 10, "opsz" 14;
-  letter-spacing: -.02em;
+  letter-spacing: var(--text-tracking);
   overflow-wrap: anywhere;
 }
 .capture-pop-close {
@@ -3928,7 +3928,7 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 @keyframes ws-fade { from { opacity: 0; } }
 .ws-heading { display: flex; gap: 8px; align-items: center; padding: 5px 6px 8px; }
 .ws-heading img { width: 32px; height: 32px; }
-.ws-heading h2 { margin: 0; font: 800 22px/1.15 var(--font-text); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.ws-heading h2 { margin: 0; font: 800 22px/1.15 var(--font-text); letter-spacing: var(--text-tracking); overflow-wrap: anywhere; }
 .ws-commands { display: flex; flex-direction: column; gap: 2px; flex: none; padding-top: 9px; }
 .ws-commands .ws-cmd { justify-content: center; border-radius: var(--radius-full); font-weight: 650; }
 .ws-commands .ws-cmd[data-focus-key="new"], .ws-pill.primary {
@@ -4063,7 +4063,7 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 
 .ws-editor, .ws-decision, .ws-recovery { display: flex; flex-direction: column; padding: 8px 8px 6px; }
 .ws-editor-head { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
-.ws-editor-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; color: var(--text); }
+.ws-editor-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: var(--text-tracking); line-height: 1.2; color: var(--text); }
 .ws-icon-button { width: 24px; height: 24px; display: grid; place-items: center; margin-left: -4px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--glyph); cursor: pointer; }
 .ws-icon-button:hover, .ws-icon-button:focus-visible { background: var(--row-hover); color: var(--text); outline: none; }
 .ws-editor-ident { display: flex; align-items: center; gap: 10px; }

@@ -66,7 +66,7 @@ index 71c1edf..c6c1802 100644
    display: flex;
    font-size: 100%;
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
-index 81effe1849..1b0da89d0e 100644
+index 81effe1849..c430a13ba0 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
 +++ b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
 @@ -186,3 +186,94 @@
@@ -105,7 +105,7 @@ index 81effe1849..1b0da89d0e 100644
 +  .title {
 +    font-size: clamp(28px, 4vw, 40px);
 +    font-weight: 800;
-+    letter-spacing: -.035em;
++    letter-spacing: normal;
 +    line-height: 1.1;
 +    margin-block: 12px 0;
 +    text-wrap: balance;
@@ -201,7 +201,7 @@ index b3d1d1d..0a8ace1 100644
      <div class="subtitle" .innerHTML="${this.getSubtitle_()}"></div>
    </div>
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_switch.css b/chrome/browser/resources/signin/profile_picker/profile_switch.css
-index 6ebe81a..c8d3dcc 100644
+index 6ebe81a..72cb88a 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_switch.css
 +++ b/chrome/browser/resources/signin/profile_picker/profile_switch.css
 @@ -9,22 +9,30 @@
@@ -251,7 +251,7 @@ index 6ebe81a..c8d3dcc 100644
 -  margin-block-start: 0;
 +  font-size: clamp(24px, 4vw, 34px);
 +  font-weight: 800;
-+  letter-spacing: -.03em;
++  letter-spacing: normal;
 +  margin-block: 0 10px;
  }
  
