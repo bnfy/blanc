@@ -1,10 +1,10 @@
 {
-  "reviewed": "2026-12-24",
+  "reviewed": "2026-12-26",
   "releases": {
     "mac": {
-      "publicRelease": "chromium-beta-2.0.0-beta.32",
-      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
-      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+      "publicRelease": "chromium-beta-2.0.0-beta.33",
+      "sourceSha": "edede574ea131e8cd74cf2b4a4d7688eebe43d11",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.33-claims.json"
     },
     "windows": {
       "publicRelease": "chromium-beta-windows-161.0.8219.977",
@@ -282,7 +282,7 @@
     {
       "id": "guide-15",
       "source": "site/src/pages/features/tab-groups.astro",
-      "exactWording": "With the Island closed, Mac beta 32 and Linux build 982 show grouped pins with their group. Windows build 977 still shows them alongside the other pins.",
+      "exactWording": "With the Island closed, Mac beta 33 and Linux build 982 show grouped pins with their group. Windows build 977 still shows them alongside the other pins.",
       "subject": "Blanc 2 desktop",
       "evidenceGroups": [
         "pins"

@@ -270,24 +270,10 @@
     row-gap: 0.6em;
   }
 }
-/* The perforations reveal the gold above. Let the stamp shadows run into the FAQ. */
-.post {
-  --bleed: clamp(56px, 9vw, 158px);
-  position: relative;
-  overflow: hidden;
-  margin-block: -14px calc(-1 * var(--bleed));
-  padding-bottom: var(--bleed);
-  background: var(--paper);
-  mask: radial-gradient(circle at 50% 0, transparent 6px, #000 7px) center top / 22px 100% repeat-x;
-}
-.faq {
-  position: relative;
-}
+.post { background:#fff; }
 .post-inner {
-  position: relative;
-  text-align: center;
-  isolation: isolate;
-  padding-block: clamp(85px, 7.4vw, 138px) clamp(98px, 8.6vw, 155px);
+  text-align:center;
+  padding-block:clamp(72px,7.4vw,130px);
 }
 .post h2 {
   display: flex;
@@ -296,101 +282,24 @@
   margin: auto;
   width: clamp(276px, 37vw, 580px);
 }
-.post h2 img,
-.post .print {
+.post h2 img {
   height: auto;
 }
 .post-mark {
-  width: 22%;
+  width: 18.64%;
+  margin-right: 4.81%;
 }
 .post-lettering {
-  width: 78%;
+  width: 76.55%;
 }
 .post p {
-  max-width: min(34ch, 47vw);
+  max-width: min(38ch, 90vw);
   margin: 1.3em auto;
   font-size: clamp(18px, 1.6vw, 27px);
   font-weight: 470;
   letter-spacing: -0.015em;
 }
-.post-stamp {
-  position: absolute;
-  height: auto;
-  pointer-events: none;
-  z-index: -1;
-  width: 30%;
-  top: 50%;
-  transform: translate(
-      calc(var(--travel, 0) * var(--drift)),
-      calc(var(--offset) + var(--travel, 0) * var(--rise))
-    )
-    rotate(calc(var(--angle) + var(--travel, 0) * var(--turn)));
-}
-.post .bird,
-.post .print {
-  filter: drop-shadow(0 4px 3px #56250439) drop-shadow(0 15px 12px #56250442);
-}
-.post .bird {
-  left: -7%;
-  --offset: -55%;
-  --angle: -13deg;
-  --drift: -68%;
-  --rise: 0%;
-  --turn: -9deg;
-}
-.post .air-mail {
-  right: -7%;
-  --offset: -45%;
-  --angle: 11deg;
-  --drift: 59%;
-  --rise: -16%;
-  --turn: 9deg;
-}
-.post .print {
-  width: 100%;
-}
-.post-seal {
-  position: absolute;
-  width: 70%;
-  height: auto;
-  left: -11%;
-  top: 55%;
-  transform: rotate(-21deg);
-  mix-blend-mode: multiply;
-}
 @media (max-width: 760px) {
-  .post {
-    --bleed: 100px;
-  }
-  .post-inner {
-    padding-block: clamp(110px, 25vw, 155px) 132px;
-  }
-  .post p {
-    max-width: min(29ch, 75vw);
-  }
-  .post h2 {
-    width: min(75vw, 370px);
-  }
-  .post-stamp {
-    width: min(34%, 185px);
-  }
-  .post .bird {
-    left: max(-15%, -80px);
-    top: 0;
-    --offset: -22%;
-    --angle: -16deg;
-    --rise: -14%;
-  }
-  .post .air-mail {
-    right: max(-8%, -46px);
-    top: auto;
-    bottom: 0;
-    --offset: 22%;
-    --angle: 12deg;
-  }
-  .post-seal {
-    left: -36%;
-    top: 53%;
-    width: 76%;
-  }
+  .post p { max-width:min(29ch,82vw); }
+  .post h2 { width:min(75vw,370px); }
 }

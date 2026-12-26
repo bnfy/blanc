@@ -83,20 +83,24 @@
       "kind": "label"
     },
     {
-      "text": "Not in this beta yet",
+      "text": "What to know",
       "kind": "label"
     },
     {
-      "text": "Protected video, such as Netflix or Spotify.",
-      "evidence": "The Windows beta is built without Widevine (enable_widevine = false in chromium/windows/args/beta-x64.gn); the approved release notes say protected video doesn't play."
+      "text": "Use a separate app for Netflix or Spotify.",
+      "evidence": "The Windows beta is built without Widevine (enable_widevine = false in chromium/windows/args/beta-x64.gn); the approved release notes say protected video doesn't play. The separate player and supported platforms are listed in site/src/data/blanc-player.json."
     },
     {
-      "text": "Some Blanc features still behave differently on Windows.",
-      "evidence": "The fork's suite on Windows does not pass every case (W2: 625 of 667, chromium/reports/w2-windows-triage.md on chromium/next); the approved release notes say the same."
+      "text": "Grouped pins appear with other pins when the Island is closed.",
+      "evidence": "The closed Island on Windows 977 still lists pins together. See docs/website-blanc-2-tab-groups-claims.json."
     },
     {
       "text": "Release notes",
       "kind": "label"
+    },
+    {
+      "text": "Sync is still in testing. Check your settings before pairing.",
+      "evidence": "See docs/website-blanc-2-sync-claims.json for the first setup issue on Windows 977."
     }
   ]
 }

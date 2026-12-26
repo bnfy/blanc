@@ -1,0 +1,162 @@
+/* Copyright 2026 Bananify Creative. MIT; see LICENSE.
+   The reading page on a phone. Colors and corners are pages.css's: Light is its neutral set with
+   the warm accent, Sepia and Dark its Sunrise ones. */
+@font-face { font-family: "Allo"; src: url("allo.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Source Serif 4"; src: url("serif.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("mono.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --raised: #f7f7f7;
+  --ink: #0e0e0e;
+  --muted: #6b6b6b;
+  --line: #dedede;
+  --accent: #805d28;
+
+  --ui: "Allo", system-ui, sans-serif;
+  --reading: "Source Serif 4", Georgia, serif;
+  --size: 20px;
+  --column: 720px;
+  /* reader-adapter.js: the room the Island takes on the edge it sits. */
+  --island-top: 0px;
+  --island-bottom: 0px;
+}
+:root[data-theme='sepia'] {
+  --paper: #f2eade;
+  --raised: #f8f2e8;
+  --ink: #12100b;
+  --muted: #665d52;
+  --line: #d6cab8;
+  --accent: #765421;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #17130f;
+  --raised: #2d251d;
+  --ink: #f7f0e5;
+  --muted: #b8aa98;
+  --line: #4a3e31;
+  --accent: #d4ad66;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    color-scheme: dark;
+    --paper: #17130f;
+    --raised: #2d251d;
+    --ink: #f7f0e5;
+    --muted: #b8aa98;
+    --line: #4a3e31;
+    --accent: #d4ad66;
+  }
+}
+:root[data-font='sans'], .font-preview[data-font='sans'] { --reading: "Allo", system-ui, sans-serif; }
+:root[data-font='mono'], .font-preview[data-font='mono'] { --reading: "JetBrains Mono", ui-monospace, monospace; }
+.font-preview[data-font='serif'] { --reading: "Source Serif 4", Georgia, serif; }
+:root[data-width='narrow'] { --column: 560px; }
+:root[data-width='wide'] { --column: 880px; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+
+/* The toolbar */
+.toolbar {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  padding: calc(var(--island-top) + 8px) 12px 8px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.toolbar, button, select, output {
+  font-family: var(--ui); font-size: 15px; font-weight: 500;
+  font-variation-settings: "ROND" 50; font-feature-settings: "clig" 0, "calt" 0;
+}
+button, select {
+  min-height: 44px; padding: 8px 16px;
+  color: var(--ink); background: var(--raised);
+  border: 1px solid var(--line); border-radius: 999px;
+}
+button:active, select:active { border-color: var(--accent); }
+:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 2px; }
+main:focus { outline: none; }
+
+/* Appearance. reader.js sizes the popover to the window; the Island needs its room too. */
+#appearance {
+  position: absolute; inset-inline-end: 12px; top: calc(100% + 8px);
+  width: min(340px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--island-top) - var(--island-bottom) - 85px) !important;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: 0 8px 32px #0003;
+}
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.row + .row { margin-top: 10px; }
+.row > span { flex: 0 1 auto; }
+.row select, .font-picker { width: 192px; flex: none; }
+select, #fontToggle {
+  appearance: none; text-align: start; padding-inline-end: 36px;
+  text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+}
+#fontToggle { width: 100%; }
+label:has(select), .font-picker { position: relative; }
+label:has(select)::after, .font-picker::after {
+  content: ''; position: absolute; inset-inline-end: 16px; top: 50%; width: 7px; height: 7px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg); pointer-events: none;
+}
+@media (forced-colors: active) {
+  select { appearance: auto; padding-inline-end: 12px; }
+  label:has(select)::after { display: none; }
+}
+.font-options {
+  position: fixed; z-index: 2; overflow-y: auto; overscroll-behavior: contain;
+  max-width: calc(100vw - 16px); padding: 6px;
+  /* Held above the Island on a short screen, where it scrolls. */
+  max-height: max(100px, calc(100dvh - var(--island-top) - var(--island-bottom) - 200px)) !important;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 8px 24px #0003;
+}
+.font-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border-radius: 8px; white-space: nowrap; }
+.font-option + .font-option { margin-top: 2px; }
+.font-option:has(:checked) { background: color-mix(in srgb, var(--accent) 14%, var(--paper)); }
+.font-option input { width: 18px; height: 18px; margin: 0; flex: none; }
+.font-preview { font-family: var(--reading); }
+input { accent-color: var(--accent); }
+#size { flex: 1 1 60px; min-width: 60px; height: 44px; margin: 0; }
+output { min-width: 2ch; text-align: end; font-variant-numeric: tabular-nums; }
+
+/* The article */
+main {
+  width: min(var(--column), calc(100% - 40px));
+  margin: 28px auto 0; padding-bottom: calc(var(--island-bottom) + 72px);
+  overflow-wrap: anywhere;
+  font-family: var(--reading); font-size: var(--size); line-height: 1.6;
+}
+.source, .metadata { color: var(--muted); font-family: var(--ui); font-size: 15px; margin: 0; }
+.source a { display: inline-flex; align-items: center; min-height: 44px; }
+h1 { font-size: 1.6em; line-height: 1.2; margin: .3em 0 .5em; text-wrap: balance; }
+h2, h3, h4, h5, h6 { line-height: 1.3; margin: 1.6em 0 .6em; }
+h2 { font-size: 1.3em; }
+h3 { font-size: 1.15em; }
+h4, h5, h6 { font-size: 1em; }
+.metadata + article, h1 + article { margin-top: 1.4em; }
+a { color: var(--accent); text-underline-offset: .15em; }
+article img { display: block; max-width: 100%; height: auto; margin: 1.2em auto; border-radius: 8px; }
+figure { margin: 1.5em 0; }
+figcaption, .missing-image { color: var(--muted); font-size: .85em; }
+.missing-image { font-style: italic; }
+blockquote { margin: 1.4em 0; padding: .2em 1em; background: var(--raised); border-radius: 14px; }
+ul, ol { padding-inline-start: 1.4em; }
+hr { border: 0; height: 1px; background: var(--line); margin: 2em 0; }
+code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .85em; }
+pre, table { display: block; max-width: 100%; overflow-x: auto; }
+pre, table { overflow-wrap: normal; }
+pre { padding: 14px; background: var(--raised); border-radius: 14px; }
+pre code { font-size: 1em; }
+th, td { padding: .5em .75em; text-align: start; border: 1px solid var(--line); }
+table { border-collapse: collapse; font-size: .9em; }
+article [id] { scroll-margin-top: calc(var(--island-top) + 80px); }

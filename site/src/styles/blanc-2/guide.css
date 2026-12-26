@@ -32,7 +32,7 @@
   background: var(--ink);
   color: var(--paper);
 }
-.blanc-guide .guide-button:hover { background: var(--orange); color: var(--coal); }
+.blanc-guide .guide-button:is(:hover,:active) { background: var(--coal); color: white; box-shadow:inset 0 0 0 2px var(--orange); }
 .guide-steps { background: var(--gold); }
 .guide-split { padding-block: clamp(68px, 8.5vw, 140px); align-items: start; }
 .blanc-guide h2 { font-size: min(5.35vw, 85px); margin-left: -.035em; }

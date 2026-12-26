@@ -126,6 +126,7 @@
 .dl-beta-facts { min-width: 0; color: rgb(248 242 232 / 0.66); font-size: 14px; }
 .dl-beta-facts > p:not([class]) { margin: 12px 0 0; line-height: 1.5; }
 .dl-beta-sub { margin: 20px 0 0; color: var(--site-gold-on-dark); font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.dl-beta-facts li a { color: var(--paper); text-underline-offset: .18em; }
 .dl-beta-facts ul { display: grid; gap: 4px; margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; }
 .dl-beta-notes { display: inline-block; margin-top: 12px; color: #F8F2E8; font-size: 13.5px; text-decoration-color: var(--site-gold-on-dark); text-underline-offset: 3px; }
 /* The beta's number and its Chromium as large figures, each over a caption and

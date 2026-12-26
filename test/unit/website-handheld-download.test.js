@@ -14,7 +14,7 @@ function fixture({ userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac
   const desktopOnly = { hidden: false };
   const classes = new Set();
   const link = {
-    href: 'https://blanc.day/download', textContent: 'Download Blanc', events: {}, classList: { add: name => classes.add(name), contains: name => classes.has(name) },
+    href: 'https://blanc.day/download#legacy', textContent: 'Download Blanc', events: {}, classList: { add: name => classes.add(name), contains: name => classes.has(name) },
     dataset: { handheldShare: 'share-status', handheldLabel: 'Send to my computer', handheldText: 'Blanc is a desktop browser for macOS, Windows and Linux.', track: 'download_click' },
     addEventListener(type, handler) { this.events[type] = handler; },
   };
@@ -97,7 +97,7 @@ test('on a phone the link offers the share sheet and is not counted as a downloa
   assert.equal(f.note.hidden, false);
   await f.click();
   assert.equal(f.prevented(), 1);
-  assert.deepEqual(f.calls.share, [{ title: 'Blanc Browser', text: 'Blanc is a desktop browser for macOS, Windows and Linux.', url: 'https://blanc.day/download' }]);
+  assert.deepEqual(f.calls.share, [{ title: 'Blanc Browser', text: 'Blanc is a desktop browser for macOS, Windows and Linux.', url: 'https://blanc.day/download#legacy' }]);
   assert.deepEqual(f.calls.copy, []);
   assert.deepEqual(f.calls.assign, []);
 });
@@ -118,7 +118,7 @@ test('a failed or missing share sheet copies the link and says so', async () => 
     const f = fixture({ share });
     initHandheldDownload(f);
     await f.click();
-    assert.deepEqual(f.calls.copy, ['https://blanc.day/download']);
+    assert.deepEqual(f.calls.copy, ['https://blanc.day/download#legacy']);
     assert.equal(f.status.textContent, 'Link copied');
     assert.deepEqual(f.calls.assign, []);
   }
@@ -129,7 +129,7 @@ test('when copying also fails the visitor still reaches the download page', asyn
   const f = fixture({ clipboard: 'fail' });
   initHandheldDownload(f);
   await f.click();
-  assert.deepEqual(f.calls.assign, ['https://blanc.day/download']);
+  assert.deepEqual(f.calls.assign, ['https://blanc.day/download#legacy']);
   assert.equal(f.status.textContent, '');
 });
 
@@ -137,9 +137,9 @@ const fs = require('node:fs');
 const read = file => fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8');
 
 test('the homepage hero carries the phone markup and loads the module; /download needs neither', () => {
-  const home = read('site/src/pages/blanc-1.astro');
+  const home = read('site/src/pages/blanc-1/tour.astro');
   const hero = home.match(/<a class="planned-action"[^>]*data-cta-position="hero"[^>]*>/)[0];
-  assert.match(hero, /href="\/download"/);
+  assert.match(hero, /href="\/download#legacy"/);
   assert.match(hero, /data-handheld-share="hero-share-status"/);
   assert.match(hero, /data-handheld-label="Send to my computer"/);
   assert.match(home, /<p class="handheld-note" data-handheld-note hidden>/);

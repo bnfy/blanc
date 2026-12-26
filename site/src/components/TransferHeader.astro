@@ -1,0 +1,14 @@
+---
+// Pairing and tab handoff links contain private fragments. Keep this header
+// and the footer static, including the logo and help links.
+import '../styles/blanc-2/header.css';
+import '../styles/blanc-2/transfer.css';
+
+interface Props { guide: 'pair' | 'import-tabs' }
+const pair = Astro.props.guide === 'pair';
+---
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="dl-header transfer-header">
+  <a class="dl-brand" href="/" aria-label="Blanc 2 home"><img src="/blanc-2/Blanc-2.svg" width="600" height="240" alt="Blanc 2" /></a>
+  <a href={pair ? '/features/sync' : '/support'}>{pair ? 'Sync guide' : 'Support'} <span aria-hidden="true">↗</span></a>
+</header>

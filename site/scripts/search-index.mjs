@@ -37,6 +37,11 @@ export function indexPage(html, path) {
     documents.push({ url: `${path}#${id}`, title: plainText(heading), category, text: plainText(block) });
     return ' ';
   });
+  // Guide titles already identify the feature. Start the snippet with its
+  // explanation, leaving out the back link and decorative heading punctuation.
+  if (path.startsWith('/features/') && body.includes('</h1>')) {
+    body = body.slice(body.indexOf('</h1>') + 5);
+  }
   documents.unshift({ url: path, title, category, text: plainText(body) });
   return documents;
 }

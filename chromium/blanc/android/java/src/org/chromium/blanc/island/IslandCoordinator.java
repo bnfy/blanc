@@ -70,6 +70,19 @@ public final class IslandCoordinator {
         /** The view the page draws in, which follows the finger during the Island's swipe. */
         @Nullable View pageView();
 
+        /** The open Reader Mode page over this tab's own, or null. */
+        default @Nullable WebContents readerPage(@Nullable Tab tab) {
+            return null;
+        }
+
+        /** What that page is drawn on, for the status bar above it, or {@link TopColor#NONE}. */
+        default int readerColor(@Nullable Tab tab) {
+            return TopColor.NONE;
+        }
+
+        /** Leaves Reader Mode; the tab's page is where it was. */
+        default void exitReader(Tab tab) {}
+
         /** The shown tab's {@link #topColor} changed: the status bar redraws. */
         default void onTopColorChanged() {}
     }
@@ -200,7 +213,7 @@ public final class IslandCoordinator {
 
                 @Override
                 public void onContentChanged(Tab tab) {
-                    attachGestures(tab.getWebContents());
+                    attachGestures(page(tab));
                     pointTopColor(tab);
                     mTopColor.schedule(100);
                     refresh();
@@ -222,20 +235,20 @@ public final class IslandCoordinator {
                 @Override
                 public void onFlingEndGesture(int offset, int extent) {
                     mScrollingByPerson = false;
-                    mTopColor.schedule(0);
+                    topMoved(0);
                 }
 
                 @Override
                 public void onScrollEnded(int offset, int extent) {
                     mScrollingByPerson = false;
-                    mTopColor.schedule(0);
+                    topMoved(0);
                 }
 
                 @Override
                 public void onScrollOffsetOrExtentChanged(int offset, int extent) {
                     scrolled(offset, extent);
                     // What's at the top changes as the page moves; read it once it rests.
-                    mTopColor.schedule(150);
+                    topMoved(150);
                 }
             };
 
@@ -302,7 +315,12 @@ public final class IslandCoordinator {
                 .setOnClickListener(
                         v -> {
                             Tab tab = mTab;
-                            if (tab != null && tab.canGoBack()) tab.goBack();
+                            if (tab == null) return;
+                            if (mCallbacks.readerPage(tab) != null) {
+                                mCallbacks.exitReader(tab);
+                            } else if (tab.canGoBack()) {
+                                tab.goBack();
+                            }
                         });
         mView.forwardButton()
                 .setOnClickListener(
@@ -370,12 +388,36 @@ public final class IslandCoordinator {
         return mView;
     }
 
+    /** Reader Mode opened over the shown tab's page or closed: the Island follows what's on show. */
+    public void pageChanged() {
+        Tab tab = mTab;
+        if (mWebContents != page(tab)) {
+            mTopColor.pageChanged();
+            mTuck.show();
+        }
+        attachGestures(page(tab));
+        pointTopColor(tab);
+        mTopColor.schedule(150);
+        mCallbacks.onTopColorChanged();
+        refresh();
+    }
+
+    /** What the person sees in this tab: the reading page while Reader Mode is open. */
+    private @Nullable WebContents page(@Nullable Tab tab) {
+        if (tab == null) return null;
+        WebContents reader = mCallbacks.readerPage(tab);
+        return reader == null ? tab.getWebContents() : reader;
+    }
+
     /**
      * The color drawn at the top of this tab's page, for the status bar behind it, or {@link
      * TopColor#NONE} for Chrome's own (private tabs, or a page not read yet).
      */
     public int topColor(@Nullable Tab tab) {
-        return tab == null ? TopColor.NONE : mTopColor.colorFor(tab.getId());
+        if (tab == null) return TopColor.NONE;
+        // Reader Mode's color is known; the tab's own page keeps the one read from it.
+        int reader = tab.isIncognito() ? TopColor.NONE : mCallbacks.readerColor(tab);
+        return reader == TopColor.NONE ? mTopColor.colorFor(tab.getId()) : reader;
     }
 
     public void destroy() {
@@ -397,16 +439,27 @@ public final class IslandCoordinator {
         if (mTab != null) mTab.removeObserver(mTabObserver);
         mTab = tab;
         if (tab != null) tab.addObserver(mTabObserver);
-        attachGestures(tab == null ? null : tab.getWebContents());
+        attachGestures(page(tab));
         pointTopColor(tab);
         mTopColor.schedule(150);
         mTuck.show();
         refresh();
     }
 
-    /** Points the status bar's sampler at the shown tab's page. */
+    /** The shown page scrolled, which changes what's at its top. */
+    private void topMoved(long delayMs) {
+        WebContents contents = mWebContents;
+        if (contents == null) return;
+        RenderCoordinates page = RenderCoordinates.fromWebContents(contents);
+        mTopColor.scrolled(delayMs, page.getScrollYPixInt(), page.getMaxVerticalScrollPixInt());
+    }
+
+    /** Points the status bar's sampler at the shown tab's own page; Reader Mode's isn't read. */
     private void pointTopColor(@Nullable Tab tab) {
-        WebContents contents = tab == null || tab.isNativePage() ? null : tab.getWebContents();
+        WebContents contents =
+                tab == null || tab.isNativePage() || mCallbacks.readerPage(tab) != null
+                        ? null
+                        : tab.getWebContents();
         mTopColor.setPage(
                 tab == null ? -1 : tab.getId(),
                 contents == null ? null : row -> TopColorBridge.read(contents, row),
@@ -461,7 +514,12 @@ public final class IslandCoordinator {
             model.setIndex(target, TabSelectionType.FROM_USER);
             if (page != null) {
                 float width = page.getWidth();
-                page.setTranslationX(outcome == IslandSwipe.Outcome.NEXT ? width * 0.3f : -width * 0.3f);
+                // Reader Mode has its own view: the page left goes back to its place, off the screen.
+                page.setTranslationX(0);
+                page = mCallbacks.pageView();
+                if (page != null) {
+                    page.setTranslationX(outcome == IslandSwipe.Outcome.NEXT ? width * 0.3f : -width * 0.3f);
+                }
             }
         }
         if (page != null) {
@@ -497,7 +555,7 @@ public final class IslandCoordinator {
         state.startPage = onStartPage();
         state.blancPage = onBlancPage(tab);
         state.favicon = icon(tab);
-        state.canGoBack = tab != null && tab.canGoBack();
+        state.canGoBack = tab != null && (tab.canGoBack() || mCallbacks.readerPage(tab) != null);
         state.canGoForward = tab != null && tab.canGoForward();
         state.tabCount = mSelector.getTotalTabCount();
         TabModel model = mSelector.getCurrentModel();
@@ -547,7 +605,7 @@ public final class IslandCoordinator {
                 TabLaunchType.FROM_CHROME_UI, null, false);
     }
 
-    /** One of Blanc's own pages, which the page menu marks with the Sunrise. */
+    /** One of Blanc's own pages, which the page menu marks with the Blanc 2 mark. */
     private static boolean onBlancPage(@Nullable Tab tab) {
         if (tab == null) return true;
         GURL url = tab.getUrl();

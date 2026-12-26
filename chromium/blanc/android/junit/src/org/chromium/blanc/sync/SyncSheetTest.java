@@ -24,6 +24,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
 
@@ -31,6 +32,7 @@ import org.chromium.base.Callback;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.blanc.island.R;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -41,8 +43,12 @@ import java.util.Map;
 public class SyncSheetTest {
     private final Map<String, String> mReplies = new HashMap<>();
     private final List<String> mCalls = new ArrayList<>();
+    private ActivityController<Activity> mController;
     private Activity mActivity;
     private String mScanned;
+    /** A method whose answer waits in mHeld. */
+    private String mHold;
+    private Callback<String> mHeld;
 
     private void reply(String method, String value) {
         mReplies.put(method, "{\"ok\":true,\"value\":" + value + "}");
@@ -50,12 +56,17 @@ public class SyncSheetTest {
 
     private void call(String method, String args, Callback<String> done) {
         mCalls.add(method + " " + args);
+        if (method.equals(mHold)) {
+            mHeld = done;
+            return;
+        }
         done.onResult(mReplies.getOrDefault(method, "{\"ok\":true,\"value\":{\"ok\":true}}"));
     }
 
     @Before
     public void setUp() {
-        mActivity = Robolectric.buildActivity(Activity.class).setup().get();
+        mController = Robolectric.buildActivity(Activity.class).setup();
+        mActivity = mController.get();
         reply("sync.status", "{\"enabled\":false}");
     }
 
@@ -272,6 +283,98 @@ public class SyncSheetTest {
         ShadowDialog.getLatestDialog().dismiss();
         shadowOf(Looper.getMainLooper()).idle();
         assertFalse(mCalls.toString(), mCalls.toString().contains("sync.cancelPairing"));
+    }
+
+    private void showCode() {
+        connected();
+        reply("sync.beginPairing", "{\"ok\":true,\"code\":\"K7MR4PX2\",\"expiresAt\":"
+                + (System.currentTimeMillis() + 600_000) + "}");
+        reply("sync.pairingState", "{\"active\":true,\"code\":\"K7MR4PX2\",\"joined\":null}");
+        open();
+        action(R.string.blanc_settings_sync_add_another_device).performClick();
+    }
+
+    private void lookAgain() {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SyncSheetModel.JOIN_CHECK_MILLIS));
+    }
+
+    // A code works once. Used by another device, it stayed on the sheet until its ten minutes ran out.
+    @Test
+    public void aCodeAnotherDeviceUsedIsTakenDownAndTheSheetNamesTheDevice() {
+        showCode();
+        assertTrue(mCalls.toString(), mCalls.contains("sync.setPairingWatch [true]"));
+        lookAgain();
+        assertTrue(showsText("K7MR-4PX2"));
+        reply("sync.pairingState", "{\"active\":false,\"joined\":{\"name\":\"Studio\",\"platform\":\"darwin\"}}");
+        lookAgain();
+        assertFalse(showsText("K7MR-4PX2"));
+        assertTrue(showsText(mActivity.getString(R.string.blanc_settings_sync_sheet_joined, "Studio")));
+        // The runner has let the code go, so nothing asks about it or cancels it any more.
+        mCalls.clear();
+        lookAgain();
+        ShadowDialog.getLatestDialog().dismiss();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("[]", mCalls.toString());
+    }
+
+    @Test
+    public void aDeviceThatGaveNoNameIsCalledByItsKind() {
+        showCode();
+        reply("sync.pairingState", "{\"active\":false,\"joined\":{\"name\":\"unknown device\",\"platform\":\"ios\"}}");
+        lookAgain();
+        assertTrue(showsText(mActivity.getString(R.string.blanc_settings_sync_sheet_joined,
+                mActivity.getString(R.string.blanc_settings_sync_sheet_your_iphone))));
+    }
+
+    // Android ends the runner in normal use, and a new one knows of no code. The server still does.
+    @Test
+    public void aRunnerThatNoLongerKnowsTheCodeLeavesItUp() {
+        showCode();
+        reply("sync.pairingState", "{\"active\":false,\"joined\":null}");
+        lookAgain();
+        mReplies.put("sync.pairingState", "{\"ok\":false,\"error\":\"ended\"}");
+        lookAgain();
+        assertTrue(showsText("K7MR-4PX2"));
+        assertFalse(shows(R.string.blanc_sync_error_server));
+    }
+
+    @Test
+    public void closingTheSheetStopsAskingAboutTheCode() {
+        showCode();
+        ShadowDialog.getLatestDialog().dismiss();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(mCalls.toString(), mCalls.contains("sync.cancelPairing []"));
+        mCalls.clear();
+        lookAgain();
+        assertEquals("[]", mCalls.toString());
+    }
+
+    // The account is read only while the code can be seen.
+    @Test
+    public void nothingAsksAboutTheCodeWhileBlancIsInTheBackground() {
+        showCode();
+        mController.pause().stop();
+        mCalls.clear();
+        lookAgain();
+        lookAgain();
+        assertEquals("[sync.setPairingWatch [false]]", mCalls.toString());
+        mController.restart().start().resume();
+        mCalls.clear();
+        lookAgain();
+        assertEquals("[sync.setPairingWatch [true], sync.pairingState []]", mCalls.toString());
+    }
+
+    // Nobody would see that code, or take it back, for its ten minutes.
+    @Test
+    public void aCodeThatArrivesAfterTheSheetClosedIsTakenBack() {
+        mHold = "sync.beginPairing";
+        showCode();
+        ShadowDialog.getLatestDialog().dismiss();
+        shadowOf(Looper.getMainLooper()).idle();
+        mCalls.clear();
+        mHeld.onResult(mReplies.get("sync.beginPairing"));
+        lookAgain();
+        assertEquals("[sync.cancelPairing []]", mCalls.toString());
     }
 
     private View backArrow() {

@@ -17,9 +17,9 @@ import {fileURLToPath} from 'node:url';
 const PACKAGE = 'me.bnfy.blanc.dev';
 const PAGE = 'https://www.iana.org/help/example-domains';
 const ENTRIES = ['Save to Favorites', 'Remove from Favorites', 'Share', 'Copy Link', 'Find in Page', 'Page Zoom',
-  'Request Desktop Website', 'New Private Tab'];
-// What a web page's menu offers between Share and New Private Tab (#1445).
-const PAGE_ENTRIES = ['Share', 'Copy Link', 'Find in Page', 'Page Zoom', 'Request Desktop Website', 'New Private Tab'];
+  'Enter Reader Mode', 'Exit Reader Mode', 'Request Desktop Website', 'New Private Tab'];
+// What an article's menu offers between Share and New Private Tab (#1445).
+const PAGE_ENTRIES = ['Share', 'Copy Link', 'Find in Page', 'Enter Reader Mode', 'Page Zoom', 'Request Desktop Website', 'New Private Tab'];
 
 const center = b => [Math.round((b.left + b.right) / 2), Math.round((b.top + b.bottom) / 2)];
 

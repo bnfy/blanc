@@ -125,6 +125,39 @@ test('deleting a Space takes it off the other phone and frees the account', with
   assert.equal((await b.call('spaces.status')).spaces, 0);
 }));
 
+// Forget on a tab this phone closed took it off the phone only: shipping's hide() hides other
+// devices' rows, so the phone's own row stayed in its synced entry, and on every other device,
+// until it expired a day later. Only Clear all took it back.
+test('forgetting a tab this phone closed takes it off the other phone too', withWorker(async worker => {
+  const {a, b} = await shared(worker);
+  const row = id => ({id, url: `https://example.org/${id}`, title: id, closedAt: Date.now(), spaceId: null});
+  assert.equal(await a.call('closed.add', row('kept')), true);
+  assert.equal(await a.call('closed.add', row('gone')), true);
+  // A page closed in a shared Space has one id on every device.
+  assert.equal(await a.call('closed.add', row('both')), true);
+  assert.equal(await b.call('closed.add', row('both')), true);
+  await a.pass(); await b.pass(); await a.pass();
+  const ids = async phone => (await phone.call('closed.inbox')).map(item => item.id).sort();
+  assert.deepEqual(await ids(b), ['gone', 'kept'], 'the other phone lists what this one closed');
+  assert.deepEqual(await ids(a), [], 'a phone lists its own closes itself');
+
+  assert.equal(await a.call('closed.remove', 'gone'), true);
+  assert.equal(await a.call('closed.remove', 'both'), true);
+  assert.equal(await a.call('closed.remove', 'never'), false, 'a row that is not this phone\'s');
+  assert.deepEqual(await ids(a), [], 'the other phone\'s copy of a forgotten row does not take its place');
+  await a.pass(); await b.pass();
+  assert.deepEqual(await ids(b), ['kept'], 'the forgotten row is gone from the other phone');
+  // A pass that brings the account's older copy back does not bring the row back.
+  await a.pass();
+  const ctx = a.device.sync.sharedContext();
+  const own = a.device.module('synced-closed').rebind(ctx.accountId).data.devices[ctx.deviceId];
+  assert.deepEqual([...own.items].map(item => item.id), ['kept']);
+  // The last row goes too: an entry with nothing in it still replaces the account's copy.
+  assert.equal(await a.call('closed.remove', 'kept'), true);
+  await a.pass(); await b.pass();
+  assert.deepEqual(await ids(b), []);
+}));
+
 test('turning the switch off keeps the Space here, dormant, and the other phone unchanged', withWorker(async worker => {
   const {a, b} = await shared(worker);
   const closedEvents = a.closedEvents;

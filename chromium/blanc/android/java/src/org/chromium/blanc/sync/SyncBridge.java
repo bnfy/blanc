@@ -57,6 +57,16 @@ public final class SyncBridge {
         }
 
         @Override
+        public @Nullable String foldersDescribe() {
+            return SyncBridge.foldersDescribe();
+        }
+
+        @Override
+        public boolean foldersApply(String describedJson, String answerJson) {
+            return SyncBridgeJni.get().foldersApply(describedJson, answerJson);
+        }
+
+        @Override
         public String canonicalUrls(String urlsJson) {
             return SyncBridgeJni.get().canonicalUrls(urlsJson);
         }
@@ -83,7 +93,7 @@ public final class SyncBridge {
 
         @Override
         public long now() {
-            return SystemClock.elapsedRealtime();
+            return SystemClock.uptimeMillis();
         }
 
         @Override
@@ -146,13 +156,16 @@ public final class SyncBridge {
         SyncedClosed.refresh();
     }
 
-    /** This phone's tabs for other devices, once its tab model has them. */
+    /** This phone's tabs for other devices, once its tab model has them. Each goes with its icon. */
     public static void setTabs(String argsJson) {
         sTabs = argsJson;
-        if (on()) {
-            call("phone.setTabs", argsJson, result -> {});
+        if (!on()) return;
+        SyncBridgeJni.get().withTabIcons(argsJson, withIcons -> {
+            // Tabs reported while the icons were read go out by themselves, with their own.
+            if (!argsJson.equals(sTabs)) return;
+            call("phone.setTabs", withIcons, result -> {});
             SyncedSpaces.push();
-        }
+        });
     }
 
     static void setStartData(String devicesJson, String sentJson) {
@@ -172,6 +185,11 @@ public final class SyncBridge {
     /** Chromium's Favorites as JSON, or null until they've loaded. */
     static @Nullable String favoritesList() {
         return SyncBridgeJni.get().favoritesList();
+    }
+
+    /** The folders under Favorites as JSON (favorites_mirror.h), or null until they've loaded. */
+    static @Nullable String foldersDescribe() {
+        return SyncBridgeJni.get().foldersDescribe();
     }
 
     @CalledByNative
@@ -236,9 +254,16 @@ public final class SyncBridge {
     interface Natives {
         void call(String method, String argsJson, Callback<String> done);
 
+        /** phone.setTabs' arguments with each tab's icon, from this phone's own icon database. */
+        void withTabIcons(String argsJson, Callback<String> done);
+
         @Nullable String favoritesList();
 
         void favoritesApply(String planJson);
+
+        @Nullable String foldersDescribe();
+
+        boolean foldersApply(String describedJson, String answerJson);
 
         boolean favoritesSeed(String seedJson);
 

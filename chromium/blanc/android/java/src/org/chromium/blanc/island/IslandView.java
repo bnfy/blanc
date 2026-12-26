@@ -35,7 +35,7 @@ import org.chromium.build.annotations.Nullable;
 
 /**
  * Blanc for iPhone's Island as an Android view (ContentView.addressPill, #1682): Back, Forward while
- * there's somewhere to go, the page menu (the site's icon, or the Sunrise on Blanc's pages), the
+ * there's somewhere to go, the page menu (the site's icon, or the Blanc 2 mark on Blanc's pages), the
  * site, and New tab, which Stop replaces while a page loads. A 44 tall rounded rectangle with 17
  * corners on the theme's raised surface with a hairline and soft shadow, only as wide as what it
  * holds and at most 600 inside 16 of padding. It only draws {@link State}; IslandCoordinator wires
@@ -71,7 +71,7 @@ public class IslandView extends FrameLayout {
         /** The site's own icon for the page menu, or null for a globe. */
         public @Nullable Bitmap favicon;
 
-        /** One of Blanc's own pages: the page menu shows the Sunrise. */
+        /** One of Blanc's own pages: the page menu shows the Blanc 2 mark. */
         public boolean blancPage;
     }
 
@@ -245,8 +245,7 @@ public class IslandView extends FrameLayout {
     }
 
     /**
-     * The page menu's glyph: the Sunrise in its own gold on Blanc's pages (the owner's call of
-     * November 11, 2026), the site's icon at 16 with 4 corners, or a globe in the Island's ink
+     * The page menu's glyph: the orange 2 on Blanc's pages, the site's icon at 16 with 4 corners, or a globe in the Island's ink
      * until the site's icon is known. A private tab's menu tells TalkBack it's private.
      */
     private void bindMenu(State state) {
@@ -271,7 +270,7 @@ public class IslandView extends FrameLayout {
         mMenu.setContentDescription(state.privateTab ? mPageActions + ", " + mPrivateLabel : mPageActions);
     }
 
-    /** Only the globe takes the Island's ink; the Sunrise and a site's icon keep their colors. */
+    /** Only the globe takes the Island's ink; the Blanc 2 mark and a site's icon keep their colors. */
     private void tintMenu() {
         mMenu.setImageTintList(mGlobe && mInk != 0 ? ColorStateList.valueOf(mInk) : null);
     }

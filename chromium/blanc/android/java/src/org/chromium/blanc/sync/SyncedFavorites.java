@@ -27,8 +27,9 @@ import java.util.Set;
  * one to one (an address saved twice, a path too long to store) is `blocked` and left alone on
  * both sides, as desktop leaves it. One removed elsewhere but saved here again since the last pass
  * (or put back by Undo) is published again instead of removed here. `arrived` is every address
- * this phone took from the runner that isn't in `seen` yet: if the runner drops one of those, it is
- * removed here like a seen one, where any other address only this phone holds is a new Favorite.
+ * this phone took from the runner that isn't in `seen` yet, and every one the last run of the app
+ * removed without knowing that Chromium saved it: if the runner lacks one of those, it is removed
+ * here like a seen one, where any other address only this phone holds is a new Favorite.
  */
 @NullMarked
 public final class SyncedFavorites {
@@ -92,8 +93,12 @@ public final class SyncedFavorites {
         return title.replaceAll("\\s+", " ").trim();
     }
 
+    static boolean sameTitle(String a, String b) {
+        return tidy(a).equals(tidy(b));
+    }
+
     // The same folder however its names are capitalized, as desktop matches them.
-    private static boolean sameFolder(String a, String b) {
+    static boolean sameFolder(String a, String b) {
         return a.toLowerCase(Locale.ROOT).equals(b.toLowerCase(Locale.ROOT));
     }
 
@@ -101,7 +106,7 @@ public final class SyncedFavorites {
         return folder.isEmpty() ? null : folder;
     }
 
-    private static String folderKey(@Nullable String folder) {
+    static String folderKey(@Nullable String folder) {
         return folder == null ? "" : folder;
     }
 
@@ -120,7 +125,10 @@ public final class SyncedFavorites {
         return plan(modelEntries, runnerEntries, seen, agreed, agreedTitles, lastPass, Set.of());
     }
 
-    /** `arrived` is every address this phone took from the runner and hasn't yet written into `seen`. */
+    /**
+     * `arrived` is every address this phone took from the runner and hasn't yet written into `seen`,
+     * and every one whose removal Chromium may have lost.
+     */
     public static Plan plan(List<Entry> modelEntries, List<Entry> runnerEntries, Set<String> seen,
             Map<String, String> agreed, Map<String, String> agreedTitles, long lastPass, Set<String> arrived) {
         Map<String, Entry> model = byUrl(modelEntries);
@@ -146,21 +154,21 @@ public final class SyncedFavorites {
                 String theirs = folderKey(other.folder);
                 boolean movedHere = wasFolder != null && sameFolder(theirs, wasFolder) && !sameFolder(mine, wasFolder);
                 String wasTitle = agreedTitles.get(entry.url);
-                boolean renamedHere = wasTitle != null && tidy(other.title).equals(tidy(wasTitle))
-                        && !tidy(entry.title).equals(tidy(wasTitle));
+                boolean renamedHere = wasTitle != null && sameTitle(other.title, wasTitle)
+                        && !sameTitle(entry.title, wasTitle);
                 String folder = movedHere ? mine : theirs;
                 String title = renamedHere ? entry.title : other.title;
                 if (movedHere) plan.moveInRunner.add(entry);
                 if (renamedHere) plan.renameInRunner.add(new Entry(entry.url, entry.title, nullable(folder)));
-                if (!sameFolder(mine, folder) || !tidy(entry.title).equals(tidy(title))) {
+                if (!sameFolder(mine, folder) || !sameTitle(entry.title, title)) {
                     plan.retitleModel.add(new Entry(entry.url, title, nullable(folder)));
                 }
                 plan.agreed.put(entry.url, folder);
                 plan.agreedTitles.put(entry.url, title);
             } else if ((seen.contains(entry.url) || arrived.contains(entry.url))
                     && !(lastPass > 0 && entry.changedAt > lastPass)) {
-                // Removed elsewhere. One that only arrived was the runner's, never this phone's to
-                // publish, and it stays out of `seen`: it was never written down as held by both.
+                // Removed elsewhere, or removed before and back because Chromium lost that. One that
+                // isn't in `seen` stays out of it: it isn't written down as held by both.
                 plan.removeFromModel.add(entry);
                 if (seen.contains(entry.url)) plan.seen.add(entry.url);
             } else {

@@ -33,19 +33,11 @@ const ending = reservations.endings[0];
   .mail-reserve-banner {
     position: relative;
     display: block;
-    background: radial-gradient(ellipse 50% 160% at 50% 0%, #e0c0841c, #e0c08400 70%), #0a0907;
-    color: #f2f2f0;
+    background: #ffffff;
+    color: #231c11;
+    box-shadow: inset 0 -1px #d5d7db;
     font: 400 13.5px/1.3 var(--font-brand-text);
     text-decoration: none;
-  }
-  /* The horizon rule's gold hairline, fading out at both ends. */
-  .mail-reserve-banner::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 1px;
-    background: linear-gradient(90deg, #e0c08400, #e0c08499 30%, #f6e7bd 50%, #e0c08499 70%, #e0c08400);
-    opacity: 0.55;
   }
   .mail-reserve-banner-inner {
     max-width: 1040px;
@@ -62,14 +54,11 @@ const ending = reservations.endings[0];
     min-width: 0;
   }
   .mail-reserve-banner-lead {
-    color: #a8a39b;
+    color: #605648;
     margin-right: 0.3em;
   }
   .mail-reserve-banner-ending {
-    background: linear-gradient(100deg, #e0c084 0%, #f6e7bd 28%, #d4a35a 52%, #f6e7bd 76%, #e0c084 100%) 0 0 / 250% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: inherit;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -81,44 +70,37 @@ const ending = reservations.endings[0];
     height: 26px;
     padding: 0 10px 0 13px;
     border-radius: 999px;
-    background: linear-gradient(180deg, #f6e7bd 0%, #e0c084 38%, #b48c4a 64%, #d9bb7d 86%, #f0dca6 100%);
-    color: #1b1306;
+    background: #151411;
+    color: var(--button-on-orange);
     font-size: 12.5px;
     font-weight: 600;
-    box-shadow: inset 0 1px 0 #fff8e2b3, inset 0 -1px 0 #7a5a2699;
-    transition: filter 160ms ease, transform 100ms ease-out;
+    transition: background-color 160ms ease, transform 100ms ease-out;
   }
   .mail-reserve-banner-action svg {
     width: 14px;
     height: 14px;
     fill: none;
-    stroke: currentColor;
+    stroke: var(--button-orange-hover);
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
     transition: transform 160ms ease;
   }
   .mail-reserve-banner:hover .mail-reserve-banner-action {
-    filter: brightness(1.07);
+    background: #302d27;
   }
   .mail-reserve-banner:hover .mail-reserve-banner-action svg {
     transform: translateX(2px);
   }
   .mail-reserve-banner:active .mail-reserve-banner-action {
+    background: #151411;
     transform: scale(0.97);
   }
   .mail-reserve-banner:focus-visible {
-    outline: 2px solid #e0c084;
+    outline: 2px solid #151411;
     outline-offset: -4px;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .mail-reserve-banner-ending {
-      animation: mail-reserve-banner-shine 6s ease-in-out infinite alternate;
-    }
-  }
-  @keyframes mail-reserve-banner-shine {
-    to { background-position: 100% 0; }
-  }
+
   /* Phones show only the short ask and the Reserve button (owner, November 23, 2026). */
   .mail-reserve-banner-short {
     display: none;

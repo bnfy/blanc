@@ -74,6 +74,11 @@
     <string name="blanc_tab_menu_unpin">Détacher l’onglet</string>
     <string name="blanc_tabs_closed_toast">Onglet fermé</string>
     <string name="blanc_ws_editor_done">Terminé</string>
+    <string name="blanc_reader_enter">Activer le mode lecture</string>
+    <string name="blanc_reader_exit">Quitter le mode lecture</string>
+    <string name="blanc_reader_title">Mode lecture</string>
+    <string name="blanc_reader_unavailable">Le mode lecture n’a trouvé aucun article sur cette page.</string>
+    <string name="blanc_slash_reader_hint">Lire cet article avec un texte réglable et moins de distractions</string>
     <string name="blanc_find_next">Occurrence suivante</string>
     <string name="blanc_find_placeholder">Rechercher dans la page</string>
     <string name="blanc_find_prev">Occurrence précédente</string>
@@ -156,7 +161,7 @@
     <string name="blanc_ios_settings_disconnect">Déconnecter</string>
     <string name="blanc_ios_settings_working">En cours</string>
     <string name="blanc_ios_settings_sync_help">Synchronisez les favoris et les réglages compatibles avec un chiffrement de bout en bout. L’historique, les onglets privés et les photos d’arrière-plan restent sur cet appareil.</string>
-    <string name="blanc_ios_settings_pairing_help">Sur un appareil déjà synchronisé, ouvrez Réglages → Sync → Ajouter un autre appareil. Saisissez son code ici ou collez votre code de récupération.</string>
+    <string name="blanc_ios_settings_pairing_help">Sur un appareil déjà synchronisé, ouvrez Réglages → Synchronisation → Ajouter un autre appareil. Saisissez son code ici ou collez votre code de récupération.</string>
     <string name="blanc_ios_settings_sync_off_title">Synchroniser avec votre Blanc</string>
     <string name="blanc_ios_settings_sync_off_body">Récupérez vos favoris, réglages et onglets ouverts depuis votre ordinateur.</string>
     <string name="blanc_ios_settings_pair_with_blanc">Jumeler avec votre Blanc</string>
@@ -174,7 +179,7 @@
     <string name="blanc_settings_sync_recovery_copy">Copier le code de récupération</string>
     <string name="blanc_settings_sync_recovery_dialog_message">Copier le code de récupération de la synchronisation ?</string>
     <string name="blanc_settings_sync_create_on_computer">Configurez la synchronisation sur votre ordinateur, puis ajoutez ce téléphone avec un code.</string>
-    <string name="blanc_settings_sync_pairing_instruction">Sur votre autre appareil, ouvrez Réglages → Synchronisation, choisissez « Ajouter cet appareil à ma synchronisation » et saisissez ce code.</string>
+    <string name="blanc_settings_sync_pairing_instruction">Sur votre autre appareil, ouvrez Réglages → Synchronisation et saisissez ce code.</string>
     <string name="blanc_shield_done">Terminé</string>
     <string name="blanc_sync_error_bad_passphrase">La phrase secrète ne correspond pas à ce compte de synchronisation.</string>
     <string name="blanc_sync_error_pair_not_found">Ce code n’est plus valide. Créez-en un nouveau sur votre autre appareil.</string>
@@ -191,6 +196,9 @@
     <string name="blanc_sync_error_erasure_pending">La copie sur le serveur est toujours en cours de suppression. Réessayez pour terminer la suppression, ou désactivez la synchronisation sans effacer les données.</string>
     <string name="blanc_settings_sync_sheet_not_ready">La synchronisation est activée, mais le serveur n’a pas encore pu être joint. Blanc continuera d’essayer.</string>
     <string name="blanc_settings_sync_pairing_expired">Ce code a expiré. Créez-en un nouveau quand vous serez prêt.</string>
+    <string name="blanc_settings_sync_sheet_joined">%1$s a rejoint la synchronisation.</string>
+    <string name="blanc_settings_sync_sheet_your_iphone">Votre iPhone</string>
+    <string name="blanc_settings_sync_sheet_your_device">Votre nouvel appareil</string>
     <string name="blanc_shared_spaces_title">Choisir les Spaces à synchroniser</string>
     <string name="blanc_shared_spaces_explanation">Partagez ces Spaces entre les appareils de ce compte. Les onglets ouverts, leurs noms, les groupes et les onglets épinglés seront synchronisés.</string>
     <string name="blanc_shared_spaces_confirm">Activer</string>
@@ -288,7 +296,7 @@
     <string name="blanc_ios_welcome_tabs_on">Onglets ouverts sur %1$s</string>
     <string name="blanc_ios_welcome_settings">Vos réglages</string>
     <string name="blanc_ios_welcome_spaces">Spaces</string>
-    <string name="blanc_ios_welcome_spaces_later">Pour récupérer aussi vos Spaces, activez Synchroniser les Spaces et groupes dans Réglages → Synchronisation sur votre ordinateur.</string>
+    <string name="blanc_ios_welcome_spaces_later">Pour récupérer aussi vos Spaces, activez « Spaces et groupes » dans Réglages → Synchronisation sur votre ordinateur.</string>
     <string name="blanc_ios_welcome_arriving">Récupération en cours…</string>
     <string name="blanc_ios_welcome_continue">Continuer</string>
     <string name="blanc_ios_welcome_share_body">Les deux restent désactivés jusqu’à ce que vous les activiez. Vous pourrez les modifier dans Réglages → Synchronisation.</string>

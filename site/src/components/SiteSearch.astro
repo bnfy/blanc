@@ -1,25 +1,38 @@
 ---
 import '../styles/search.css';
+const { blanc2 = false } = Astro.props;
+const shortcuts = [
+  { label: 'The Island', href: '/features/island', icon: 'M8 5h16a6 6 0 0 1 0 12H8A6 6 0 0 1 8 5ZM8 11h.1M13 11h.1M22 11h2M9 23h14M12 27h8' },
+  { label: 'Shortcuts', href: '/features/command-palette', icon: 'M11 11V7a4 4 0 1 0-4 4h18a4 4 0 1 0-4-4v18a4 4 0 1 0 4-4H7a4 4 0 1 0 4 4Z' },
+  { label: 'Sync', href: '/features/sync', icon: 'M27 13a11 11 0 0 0-19-5l-3 4m0-7v7h7m-7 7a11 11 0 0 0 19 5l3-4m0 7v-7h-7' },
+  { label: 'Download', href: '/download', icon: 'M16 3v17m-7-7 7 7 7-7M5 21v4a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3v-4' },
+];
 ---
-<dialog class="site-search" id="site-search" aria-labelledby="site-search-title">
+<dialog class:list={["site-search", { "search-island": blanc2 }]} id="site-search" aria-labelledby="site-search-title">
   <div class="site-search-top">
-    <h2 id="site-search-title">Search Blanc</h2>
+    <h2 id="site-search-title">Search Blanc{blanc2 && <img src="/blanc-2/Paint-2.svg" width="32" height="32" alt="" />}</h2>
     <button type="button" class="site-search-close" aria-label="Close search">Esc <span aria-hidden="true">×</span></button>
   </div>
   <div class="site-search-field">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
     <label class="search-sr-only" for="site-search-input">Search the Blanc website</label>
-    <input id="site-search-input" type="search" placeholder="What would you like to find?" autocomplete="off" spellcheck="false" maxlength="160" aria-controls="site-search-results" />
+    <input id="site-search-input" type="search" placeholder={blanc2 ? "Find features or help" : "What would you like to find?"} autocomplete="off" spellcheck="false" maxlength="160" aria-controls="site-search-results" />
   </div>
   <div class="site-search-body">
     <p class="site-search-status" role="status" aria-live="polite"></p>
     <div class="site-search-suggestions">
-      <p>Start here</p>
-      <div>{['Start Page', 'Tab groups', 'Glance', 'Keyboard shortcuts', 'Mail'].map(query => <button type="button" data-search-query={query}>{query}</button>)}</div>
+      {blanc2 ? <nav aria-label="Quick links">
+        {shortcuts.map(({ label, href, icon }) => (
+          <a href={href}><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d={icon}/></svg>{label}</a>
+        ))}
+      </nav> : <>
+        <p>Start here</p>
+        <div>{['Start Page', 'Tab groups', 'Glance', 'Keyboard shortcuts', 'Mail'].map(query => <button type="button" data-search-query={query}>{query}</button>)}</div>
+      </>}
     </div>
     <ul id="site-search-results" class="site-search-results" aria-label="Search results"></ul>
     <div class="site-search-recovery" hidden><button type="button" data-search-retry>Try again</button><a href="/support">Browse Support</a></div>
   </div>
-  <div class="site-search-bottom"><span>Features, answers & updates</span><span>Searches stay in your browser</span></div>
+  <div class="site-search-bottom"><span>{blanc2 ? "↑ ↓ Navigate · ↵ Open" : "Features, answers & updates"}</span><span>Searches stay in your browser</span></div>
 </dialog>
 <script src="../scripts/search.js"></script>

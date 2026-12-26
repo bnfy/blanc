@@ -53,6 +53,10 @@ fix patched, and builds on it.
 
 1. **Sorting is a sort menu only:** Newest, Oldest, A–Z, Z–A. It changes how
    this phone shows the list and is never synced. No manual (drag) order.
+   *Amended December 25, 2026 (owner):* a fifth choice, **Your order**, shows
+   a folder in the order arranged on a computer, folders and favorites mixed,
+   which Sync now keeps on the phone. The phone still can't rearrange it, and
+   Newest stays the default.
 2. **Layout A, "Chrome for Android"** (of three rendered mockups): one folder
    at a time with a back arrow and the folder's name as the title; search,
    sort and ⋮ in the top bar; a quiet line under the title with the path and
@@ -274,7 +278,7 @@ inline styles.
 - The path line's earlier parts can be tapped to jump up.
 - Tapping a folder opens it; tapping a favorite opens it in the current tab
   (as today's title link does).
-- Folders are always above favorites, A–Z, whatever the sort.
+- Folders are always above favorites, A–Z, except in Your order.
 - Android's system Back goes up one folder before it leaves the page: each
   folder is a history entry (`#path` in the address, `pushState`), so Back,
   reload and a link from elsewhere all land in the right folder.

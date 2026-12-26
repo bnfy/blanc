@@ -127,6 +127,8 @@ in the lane file in its place. Numbering starts at 0101.
   The remaining private tab and Open in Blanc titles use Blanc's string
   resources and fall back to English. Regional Chromium overlays still supply
   the Safety Hub summary where Android prefers a regional translation.
+  The page menu and the text selection menu don't offer **Open in reading
+  mode** (0133).
 
 - `0125-android-autofill-platform.patch` keeps the person's choice in Blanc's
   Android profile pref, `blanc.autofill.platform_requested`. It defaults to on
@@ -189,6 +191,25 @@ in the lane file in its place. Numbering starts at 0101.
   the page, its end leaves the same room. With the Island at the top the room
   stays, unused. `tests/android/a6-small.mjs` checks that Advanced is clear of
   the Island and opens the details when tapped at its center.
+- `0133-android-no-distiller-fonts.patch`: Chromium's reader page
+  (`chrome-distiller://`) links no web fonts, and its content policy allows
+  none. It asked `fonts.googleapis.com` for two style sheets every time it
+  opened. Blanc doesn't offer that reader: 0102 passes
+  `disable-reader-mode-bottom-bar`, so `ReaderModeManager` is never created
+  and its Custom Tab prompt never appears; `ReaderModeActionProvider`, which
+  puts the reader's button in a Custom Tab's toolbar without asking the
+  manager, answers no here while the reader is off; and 0124 takes it out of
+  both menus. The page can still open in a tab restored from an older version,
+  which is why its links go too. `tests/android/reader-off.mjs` checks all of
+  it. Upstream's `web_distiller_viewer_source_unittest.cc` still expects the
+  old policy, and its `ReaderModeActionProviderTest.java` a button; Blanc
+  doesn't build those tests.
+- `0134-android-reader.patch`: Blanc's own Reader Mode. It registers the reading page
+  (`//blanc/android:reader`, `chrome-untrusted://blanc-reader`) and its isolated world, adds
+  `//blanc/android:reader_ui_java` to the app, and hooks `TabbedRootUiCoordinator` (after 0104, 0110,
+  0112 and 0114) to the reader for the Island, its menu, the panel and Find. `TabImpl` and its
+  `createTabContextMenuPopulatorFactory` are public here, so a held link in an article gets the tab's
+  own link menu. `tests/android/reader.mjs` checks it on an emulator.
 
 
 A Chromium file dropped from the lane keeps its applied edits in an existing

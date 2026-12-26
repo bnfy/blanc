@@ -68,7 +68,7 @@ test('the masthead is one sticky bar that stays put while the homepage scenes sc
 });
 
 test('the family heading names both apps, and the studio credit uses the Sunrise', () => {
-  const homepage = source('site/src/pages/blanc-1.astro');
+  const homepage = source('site/src/pages/blanc-1/tour.astro');
   assert.match(homepage, /<h1 class="sr-only">Blanc Browser and Blancmail<\/h1>/);
   assert.match(homepage, /class="family-home studio"[\s\S]*class="sun-mark"[\s\S]*src="\/lockup\/sunrise-mark-256\.webp"/);
   assert.match(homepage, /data-cta-position="hero"[^>]*>Download Blanc Browser<\/a>/);
@@ -88,7 +88,7 @@ test('optional measurement uses the selected upper-right toast and stays reopena
 
   assert.match(footer, /data-consent-open/);
   assert.match(layout, /<Footer measurementControls=\{analytics\}[ >]/);
-  assert.match(layout, /\{analytics && <Consent \/>\}/);
+  assert.match(layout, /\{analytics && <Consent blanc2=\{blanc2\} \/>\}/);
   assert.match(layout, /\{analytics && <script src="\.\.\/scripts\/site\.js"><\/script>\}/);
   assert.match(siteScript, /querySelectorAll\('\[data-consent-open\]'\)/);
   assert.match(siteScript, /showChoice\(button\)/);

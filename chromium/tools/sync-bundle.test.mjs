@@ -8,6 +8,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {bundle, hashHeader, sha256} from './build-sync-bundle.mjs';
+import {iconData} from '../tests/lib/icon-fixture.mjs';
 
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -60,6 +61,40 @@ test('two devices pair and sync a Favorite both ways', async () => {
     assert.deepEqual(urls(first), ['https://example.org/first', 'https://example.org/second']);
     assert.ok(first.stores['sync.json'], 'stores reach the host');
     assert.ok(!Buffer.from(first.stores['sync.json']).toString().includes(pairing.code));
+  } finally {
+    await worker.close();
+  }
+});
+
+// A tab's icon goes out in a store of its own, and only for a tab the runner was asked to look at.
+test('the icon of a tab opened after Sync was on reaches the other device', async () => {
+  const worker = await createSyncFixture();
+  try {
+    const phone = peer('Phone', worker.url, {platform: 'android'}), other = peer('Other', worker.url);
+    assert.equal((await phone.sync.startNew({handle: 'tester'})).ok, true);
+    phone.sync.setSyncTabs(true);
+    const setTabs = tabs => new Promise((resolve, reject) => phone.context.__call('phone.setTabs', JSON.stringify([tabs, []]),
+      (ok, value) => ok ? resolve() : reject(Error(value))));
+    await setTabs([]);
+    await phone.pass();
+    phone.sync.resetRequestWindowForTest();
+    const pairing = await phone.sync.beginPairing();
+    assert.equal((await other.sync.joinWithCode(pairing.code)).ok, true);
+    const seen = async () => {
+      // Only the stores this is about: full passes would meet the Worker's request limit.
+      for (const device of [phone, other]) {
+        device.sync.resetRequestWindowForTest();
+        assert.equal((await device.sync.syncNow(['session', 'icons'])).ok, true);
+      }
+      return [...other.sync.listRemoteDevices()].flatMap(device => [...device.tabs].map(tab => [tab.url, tab.favicon]));
+    };
+    await setTabs([{url: 'https://icon.example/', title: 'Icon', favicon: iconData}, {url: 'https://bare.example/', title: 'Bare', favicon: null}]);
+    assert.deepEqual(await seen(), [['https://icon.example/', iconData], ['https://bare.example/', null]]);
+    // The same page twice, once without its icon (still loading, or past the icon limit).
+    await setTabs([{url: 'https://icon.example/', title: 'Icon', favicon: iconData}, {url: 'https://icon.example/', title: 'Icon', favicon: null}]);
+    assert.deepEqual(await seen(), [['https://icon.example/', iconData], ['https://icon.example/', iconData]]);
+    await setTabs([{url: 'https://icon.example/', title: 'Icon', favicon: null}]);
+    assert.deepEqual(await seen(), [['https://icon.example/', null]], 'an icon that went is not kept');
   } finally {
     await worker.close();
   }
@@ -285,6 +320,13 @@ test('Recently closed is only there with the Spaces switch on', async () => {
     const own = device.module('synced-closed').rebind(device.sync.sharedContext().accountId).data.devices;
     assert.deepEqual(Object.values(own).flatMap(entry => [...entry.items]).map(row => row.id), ['row-1']);
     // Clear all needs only Sync on, as on the iPhone: this phone's entry empties with the switch off.
+    device.sync.setSyncSpaces(false);
+    // So does Forget on a tab this phone closed: what it already shared must be able to go.
+    assert.equal((await call('closed.add', [{...item, id: 'row-2'}])).value, false);
+    assert.equal((await call('closed.remove', ['row-1'])).value, true);
+    assert.equal((await call('closed.remove', ['row-1'])).value, false, 'a row that is gone');
+    device.sync.setSyncSpaces(true);
+    assert.equal((await call('closed.add', [item])).value, true);
     device.sync.setSyncSpaces(false);
     await call('closed.clear');
     const cleared = device.module('synced-closed').rebind(device.sync.sharedContext().accountId).data.devices;

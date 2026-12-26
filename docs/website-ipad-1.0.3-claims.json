@@ -98,36 +98,27 @@
    "replaces": "iphone10-001"
   },
   {
-   "id": "ipad103-009",
+   "id": "ipad103-009r",
    "source": "site/src/pages/pair.astro",
-   "exactWording": "Open Blanc on your iPhone or iPad, choose Pair with your Blanc in Settings → Sync, and point it at the code on your computer.",
+   "exactWording": "Open Settings → Sync in the Blanc app on your phone or tablet. Tap Pair with your Blanc and scan the QR code on your computer.",
    "subject": "Blanc",
    "evidenceGroups": [
     "ipadAppStore",
     "iphonePairing"
    ],
-   "verdict": "verified"
+   "verdict": "verified",
+   "replaces": "ipad103-009"
   },
   {
-   "id": "ipad103-010",
+   "id": "ipad103-011r",
    "source": "site/src/pages/pair.astro",
-   "exactWording": "Don’t have Blanc for iPhone and iPad yet? It’s free on the App Store.",
+   "exactWording": "iOS 18.4+ · iPadOS 18.4+",
    "subject": "Blanc",
    "evidenceGroups": [
     "ipadAppStore"
    ],
    "verdict": "verified",
-   "replaces": "iphone10-004"
-  },
-  {
-   "id": "ipad103-011",
-   "source": "site/src/pages/pair.astro",
-   "exactWording": "Needs iOS or iPadOS 18.4 or later.",
-   "subject": "Blanc",
-   "evidenceGroups": [
-    "ipadAppStore"
-   ],
-   "verdict": "verified"
+   "replaces": "ipad103-011"
   },
   {
    "id": "ipad103-012r",
@@ -361,6 +352,41 @@
    ],
    "verdict": "verified",
    "reason": "The legal pages now enumerate the complete launch payload and exclude background-only launches. Both conditions were present in LaunchPing.swift at 1.0.3."
+  },
+  {
+   "id": "ipad103-009",
+   "source": "site/src/pages/pair.astro",
+   "exactWording": "Open Blanc on your iPhone or iPad, choose Pair with your Blanc in Settings → Sync, and point it at the code on your computer.",
+   "subject": "Blanc",
+   "evidenceGroups": [
+    "ipadAppStore",
+    "iphonePairing"
+   ],
+   "verdict": "verified",
+   "reason": "The Blanc 2 Pair page now covers Android alongside iPhone and iPad. See docs/website-blanc-2-handoff-claims.json for the current scanner, store links and setup instructions."
+  },
+  {
+   "id": "ipad103-010",
+   "source": "site/src/pages/pair.astro",
+   "exactWording": "Don’t have Blanc for iPhone and iPad yet? It’s free on the App Store.",
+   "subject": "Blanc",
+   "evidenceGroups": [
+    "ipadAppStore"
+   ],
+   "verdict": "verified",
+   "replaces": "iphone10-004",
+   "reason": "The Blanc 2 Pair page now covers Android alongside iPhone and iPad. See docs/website-blanc-2-handoff-claims.json for the current scanner, store links and setup instructions."
+  },
+  {
+   "id": "ipad103-011",
+   "source": "site/src/pages/pair.astro",
+   "exactWording": "Needs iOS or iPadOS 18.4 or later.",
+   "subject": "Blanc",
+   "evidenceGroups": [
+    "ipadAppStore"
+   ],
+   "verdict": "verified",
+   "reason": "The Blanc 2 Pair page now covers Android alongside iPhone and iPad. See docs/website-blanc-2-handoff-claims.json for the current scanner, store links and setup instructions."
   }
  ]
 }

@@ -1877,12 +1877,12 @@ offered as `knownWorkspaceIds` in `shared-spaces.json`, as desktop does; a
 phone switched on by an older build counts the Spaces it holds as already
 offered, so the update shares nothing on its own.
 
-## F58 — Reader Mode (desktop and iOS candidate)
+## F58 — Reader Mode
 
 Free, manually activated article reading, implemented on the candidate branch;
 not shipped in public v1.43.1. `/reader` always permits a manual attempt. A
 suitability hint offers Enter Reader Mode in the expanded Island (desktop) or
-palette (iOS); the active reader has Exit Reader Mode and appearance controls.
+palette (iOS), or both the Island's menu and the panel (Android); the active reader has Exit Reader Mode and appearance controls.
 
 - Extract the already-loaded main-frame article locally, retaining its source
   view for return without reloading. No pre-load transformation or speed claim.
@@ -1897,6 +1897,10 @@ palette (iOS); the active reader has Exit Reader Mode and appearance controls.
 - Desktop uses a sandboxed companion, blocker-checked cookie-free image broker,
   and reader-aware Find/Print/zoom/focus/Glance/Split View. iOS uses a separate
   nonpersistent WKWebView and already-loaded, canvas-readable images (D31).
+- Android puts a separate reading page over the tab's own, takes images through
+  the article's frame so the blocker decides (D31), offers three fonts, and lists
+  no Page Zoom while reading. A page that may carry its opener's sandbox has no
+  reader.
 - See `docs/reader-mode.md`, `browser-api/reader.json`, and F58 acceptance tests.
   Automatic activation, speech, AI, annotations, offline saving, and pre-load
   simplification are outside this version.

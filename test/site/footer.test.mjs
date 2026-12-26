@@ -14,7 +14,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
-async function openPage(width = 1440, path = '/blanc-1', scale = 1) {
+async function openPage(width = 1440, path = '/blanc-1/tour', scale = 1) {
   const page = await browser.newPage({ viewport: { width, height: 900 / scale }, deviceScaleFactor: scale, reducedMotion: 'reduce' });
   // No subscriptions, analytics, or other remote requests leave these tests.
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin
@@ -44,26 +44,25 @@ const social = [
 test('legacy footer groups, legal links and privacy choices work', async () => {
   const page = await openPage(1440, null);
   try {
-    for (const path of ['/blanc-1', '/android-beta']) {
-      await page.goto(`${baseURL}${path}`);
-      const footer = page.locator('#site-footer');
-      assert.deepEqual(await footer.locator('h2').allTextContents(), ['Explore', 'Resources', 'Blanc'], path);
-      for (const [label, links] of Object.entries(groups)) {
-        const found = await footer.locator(`nav[aria-label="${label}"] a`).evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
-        assert.deepEqual(found, links, `${path}: ${label}`);
-      }
-      assert.deepEqual(await footer.locator('nav[aria-label="Legal"] a').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')])), [['Privacy Policy', '/privacy'], ['Terms', '/terms']], path);
-      assert.deepEqual(await footer.locator('nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => a.getAttribute('href'))), social, path);
-      assert.equal(await footer.locator('a[href="https://bnfy.me"]').textContent(), 'Bananify', path);
-      assert.equal(await footer.locator('a[aria-label="Blanc home"]').getAttribute('href'), '/#opening', path);
-      // The tagline was retired on December 12, 2026 (owner).
-      assert.equal(await footer.locator('.website-footer-identity p').count(), 0, `${path}: no tagline`);
-      assert.equal(await footer.getByRole('button', { name: 'Privacy choices' }).count(), 1, path);
-      await footer.getByRole('button', { name: 'Privacy choices' }).click();
-      await page.getByRole('dialog', { name: 'Privacy choices' }).waitFor({ state: 'visible' });
-      await page.getByRole('button', { name: 'Turn off', exact: true }).click();
-      await page.locator('#consent').waitFor({ state: 'hidden' });
+    const path = '/blanc-1/tour';
+    await page.goto(`${baseURL}${path}`);
+    const footer = page.locator('#site-footer');
+    assert.deepEqual(await footer.locator('h2').allTextContents(), ['Explore', 'Resources', 'Blanc'], path);
+    for (const [label, links] of Object.entries(groups)) {
+      const found = await footer.locator(`nav[aria-label="${label}"] a`).evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
+      assert.deepEqual(found, links, `${path}: ${label}`);
     }
+    assert.deepEqual(await footer.locator('nav[aria-label="Legal"] a').evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')])), [['Privacy Policy', '/privacy'], ['Terms', '/terms']], path);
+    assert.deepEqual(await footer.locator('nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => a.getAttribute('href'))), social, path);
+    assert.equal(await footer.locator('a[href="https://bnfy.me"]').textContent(), 'Bananify', path);
+    assert.equal(await footer.locator('a[aria-label="Blanc home"]').getAttribute('href'), '/#opening', path);
+    // The tagline was retired on December 12, 2026 (owner).
+    assert.equal(await footer.locator('.website-footer-identity p').count(), 0, `${path}: no tagline`);
+    assert.equal(await footer.getByRole('button', { name: 'Privacy choices' }).count(), 1, path);
+    await footer.getByRole('button', { name: 'Privacy choices' }).click();
+    await page.getByRole('dialog', { name: 'Privacy choices' }).waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: 'Turn off', exact: true }).click();
+    await page.locator('#consent').waitFor({ state: 'hidden' });
   } finally { await page.close(); }
 });
 
@@ -74,6 +73,7 @@ for (const path of ['/media', '/privacy', '/terms']) {
       const footer = page.locator('#site-footer');
       await footer.getByRole('button', { name: 'More from Blanc' }).click();
       assert.equal(await footer.locator('.end-about a[href="/media"]').isVisible(), true);
+      assert.equal(await footer.evaluate(el => el.getAnimations({ subtree: true }).length), 0, 'reduced motion also covers the expanded footer');
       assert.equal(await footer.locator('a[href="https://bnfy.me"]').textContent(), 'Bananify');
       for (const [label, links] of Object.entries(groups)) {
         const column = footer.locator(`nav[aria-label="${label}"]`);
@@ -94,7 +94,7 @@ test('footer fits every page and width with its controls inside the viewport', {
   try {
     for (const width of [320, 390, 768, 900, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ['/blanc-1', '/features', '/android-beta', '/ublock-origin-after-chrome', '/404', '/bangs', '/media', '/privacy', '/terms']) {
+      for (const path of ['/blanc-1/tour', '/features', '/download', '/ublock-origin-after-chrome', '/404', '/bangs', '/media', '/privacy', '/terms']) {
         await page.goto(`${baseURL}${path}`);
         await page.evaluate(() => document.fonts.ready);
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -119,12 +119,12 @@ test('footer fits every page and width with its controls inside the viewport', {
 
 // docs/brand-usage.md → Horizon rule: a 1px gold hairline at the seam and a
 // soft glow rising into the page above, in place of a neutral top border.
-test('a gold horizon rule marks the footer seam on every page profile without overflow', async () => {
+test('Mail uses a neutral hairline and the Browser keeps the gold horizon without overflow', async () => {
   const page = await openPage(1440, null);
   try {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ['/blanc-1', '/android-beta', '/mail/privacy', '/mail']) {
+      for (const path of ['/blanc-1/tour', '/mail/privacy', '/mail']) {
         await page.goto(`${baseURL}${path}`);
         const seam = await page.locator('#site-footer').evaluate(footer => {
           const glow = getComputedStyle(footer, '::before');
@@ -133,6 +133,8 @@ test('a gold horizon rule marks the footer seam on every page profile without ov
             position: getComputedStyle(footer).position,
             border: getComputedStyle(footer).borderTopWidth,
             glow: glow.backgroundImage,
+            glowContent: glow.content,
+            ruleColor: line.backgroundColor,
             // bottom: 100% resolves to the footer's height: the glow ends at the seam.
             glowEndsAtSeam: Math.abs(parseFloat(glow.bottom) - footer.clientHeight) < 1,
             glowHeight: parseFloat(glow.height),
@@ -144,10 +146,16 @@ test('a gold horizon rule marks the footer seam on every page profile without ov
         const message = `${width}px ${path}`;
         assert.equal(seam.position, 'relative', `${message}: the footer anchors its seam`);
         assert.equal(seam.border, '0px', `${message}: the rule replaces the neutral top border`);
-        assert.match(seam.glow, /radial-gradient/, `${message}: glow`);
-        assert.equal(seam.glowEndsAtSeam, true, `${message}: the glow rises above the seam`);
-        assert.ok(seam.glowHeight >= 96, `${message}: glow height ${seam.glowHeight}`);
-        assert.match(seam.line, /linear-gradient\(90deg, .*rgb\(229, 197, 123\) 30%/, `${message}: gold line`);
+        if (path.startsWith('/mail')) {
+          assert.equal(seam.glowContent, 'none', `${message}: no glow`);
+          assert.equal(seam.line, 'none', `${message}: no gradient`);
+          assert.match(seam.ruleColor, /rgba\(96, 86, 72, 0\.14\)/, `${message}: neutral hairline`);
+        } else {
+          assert.match(seam.glow, /radial-gradient/, `${message}: glow`);
+          assert.equal(seam.glowEndsAtSeam, true, `${message}: the glow rises above the seam`);
+          assert.ok(seam.glowHeight >= 96, `${message}: glow height ${seam.glowHeight}`);
+          assert.match(seam.line, /linear-gradient\(90deg, .*rgb\(229, 197, 123\) 30%/, `${message}: gold line`);
+        }
         assert.equal(seam.lineHeight, '1px', `${message}: the line is a hairline`);
         assert.equal(seam.overflow, false, `${message}: no sideways scroll`);
       }
@@ -162,12 +170,12 @@ test('footer text meets AA contrast on its band, including the light homepage', 
     for (const [path, band, word] of [
       // Blanc's footers draw the H3 lockup inline (BlancLockup.astro); its
       // lettering takes the wordmark ink, including the homepage.
-      ['/blanc-1', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
-      ['/android-beta', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
+      ['/blanc-1/tour', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
+      ['/download', 'rgb(21, 20, 17)', '/blanc-2/Blanc-2-light.svg'],
       ['/privacy', 'rgb(21, 20, 17)', '/blanc-2/Blanc-2-light.svg'],
       ['/terms', 'rgb(21, 20, 17)', '/blanc-2/Blanc-2-light.svg'],
-      // The Mail pages pair the Blancmail lettering with the Champagne canvas.
-      ['/mail', 'rgb(245, 239, 225)', '/mail/wordmark/blancmail-lettering-light.svg'],
+      // The Blancmail footer sits on the white Blanc surface.
+      ['/mail', 'rgb(255, 255, 255)', '/mail/wordmark/blancmail-lettering-light.svg'],
     ]) {
       await page.goto(`${baseURL}${path}`);
       const toggle = page.locator('#end-toggle');
@@ -217,7 +225,7 @@ test('footer column links sit closer with a mouse and keep their rows on touch s
   const rowHeights = async page => {
     await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin
       ? route.continue() : route.abort());
-    await page.goto(`${baseURL}/android-beta`);
+    await page.goto(`${baseURL}/blanc-1/tour`);
     await page.evaluate(() => document.fonts.ready);
     return page.locator('.website-footer-grid nav a').evaluateAll(links => links.map(a => a.getBoundingClientRect().height));
   };
@@ -237,18 +245,17 @@ test('footer column links sit closer with a mouse and keep their rows on touch s
 test('social links are named icons with room to tap', async () => {
   const page = await openPage(1440, null);
   try {
-    for (const path of ['/blanc-1', '/android-beta']) {
-      await page.goto(`${baseURL}${path}`);
-      const links = await page.locator('#site-footer nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => {
-        const box = a.getBoundingClientRect();
-        return { label: a.getAttribute('aria-label'), text: a.textContent.trim(), glyph: !!a.querySelector('svg[aria-hidden="true"] path'), width: box.width, height: box.height };
-      }));
-      assert.deepEqual(links.map(link => link.label), ['Substack', 'X', 'Instagram', 'Threads', 'Facebook', 'TikTok', 'Reddit'].map(name => `Blanc on ${name}`), path);
-      for (const link of links) {
-        assert.equal(link.text, '', `${path}: ${link.label} shows no text`);
-        assert.equal(link.glyph, true, `${path}: ${link.label} glyph`);
-        assert.ok(link.width >= 36 && link.height >= 44, `${path}: ${link.label} target ${link.width}×${link.height}`);
-      }
+    const path = '/blanc-1/tour';
+    await page.goto(`${baseURL}${path}`);
+    const links = await page.locator('#site-footer nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => {
+      const box = a.getBoundingClientRect();
+      return { label: a.getAttribute('aria-label'), text: a.textContent.trim(), glyph: !!a.querySelector('svg[aria-hidden="true"] path'), width: box.width, height: box.height };
+    }));
+    assert.deepEqual(links.map(link => link.label), ['Substack', 'X', 'Instagram', 'Threads', 'Facebook', 'TikTok', 'Reddit'].map(name => `Blanc on ${name}`), path);
+    for (const link of links) {
+      assert.equal(link.text, '', `${path}: ${link.label} shows no text`);
+      assert.equal(link.glyph, true, `${path}: ${link.label} glyph`);
+      assert.ok(link.width >= 36 && link.height >= 44, `${path}: ${link.label} target ${link.width}×${link.height}`);
     }
   } finally { await page.close(); }
 });
@@ -273,7 +280,7 @@ test('footer links take keyboard focus with a visible ring and the footer surviv
       assert.notEqual(await link.evaluate(el => getComputedStyle(el).outlineStyle), 'none', `link ${index} shows a focus ring`);
     }
     // Recreate 200% browser zoom: 1440 physical pixels become a 720px CSS viewport.
-    const zoomed = await openPage(720, '/blanc-1', 2);
+    const zoomed = await openPage(720, '/blanc-1/tour', 2);
     try {
       await zoomed.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       assert.equal(await zoomed.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

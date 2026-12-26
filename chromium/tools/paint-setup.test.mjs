@@ -39,7 +39,8 @@ test('every image a Blanc page stylesheet names is a served file', () => {
     const css = fs.readFileSync(path.join(PAGES, name), 'utf8').replace(/\/\*[^]*?\*\//g, '');
     for (const [, ref] of css.matchAll(/url\(\s*["']?([^"')]+?)["']?\s*\)/g)) {
       if (/^(data:|https?:|chrome:|#|var\()/.test(ref)) continue;
-      const file = path.posix.normalize(path.posix.join('pages', ref));
+      // A fragment selects a view inside an SVG. Only the file is served.
+      const file = path.posix.normalize(path.posix.join('pages', ref.split('#')[0]));
       if (!fs.existsSync(path.join(ROOT, 'blanc/island', file)) || !served.has(file)) missing.push(`${name} → ${ref}`);
     }
   }

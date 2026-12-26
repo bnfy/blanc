@@ -1,5 +1,5 @@
 // Random edits on two forks and shipping desktop, some made while others are, with quits and
-// crashes; then everything must settle: the same folders and orders, every favorite, one clock,
+// crashes (Chromium losing its last changes); then everything must settle: the same folders and orders, every favorite, one clock,
 // and no upload. `storm(seed)` answers what went wrong, or null.
 const {Fork, Desktop} = require('./fork-favorites.cjs');
 const {createSyncFixture} = require('../../../../test/desktop/support/sync-fixture.js');
@@ -7,7 +7,7 @@ const SEP = ' \u203a ';
 
 const parentOf = (fork, node) => { let found; fork.walk((each, parent) => { if (each === node) found = parent; }); return found; };
 
-async function storm(seed, {steps = 14, crashes = true, log = () => {}, source} = {}) {
+async function storm(seed, {steps = 14, crashes = true, phone = false, log = () => {}, source} = {}) {
   let state = seed * 2654435761 >>> 0;
   const random = n => { state ^= state << 13; state >>>= 0; state ^= state >>> 17; state ^= state << 5; state >>>= 0; return state % n; };
   const pick = list => list[random(list.length)];
@@ -54,8 +54,9 @@ async function storm(seed, {steps = 14, crashes = true, log = () => {}, source} 
         } else if (what === 8 && crashes) {
           const lost = random(2) === 0;
           log(`${who} ${lost ? 'crash' : 'quit'}`);
-          // A crash loses at most what came after the last pass of the run before.
-          fork.restart(lost ? {model: files.get(fork)} : {});
+          // A crash loses at most what came after the last pass of the run before. `phone`: the
+          // favorites step knows it, as Android's does.
+          fork.restart(lost ? {model: files.get(fork), lost: phone} : {});
         }
       }
       if (random(3) === 0) {

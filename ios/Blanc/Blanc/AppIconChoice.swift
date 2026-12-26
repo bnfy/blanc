@@ -2,9 +2,10 @@ import Combine
 import SwiftUI
 import UIKit
 
-/// iOS icons in picker order. AppIcon.icon holds the primary Sunrise; the
+/// iOS icons in picker order. AppIcon.icon holds the primary Blanc 2 mark; the
 /// alternates use their Icon Composer package names.
 enum AppIconChoice: String, CaseIterable, Identifiable {
+    case blancTwo = "blanc-2"
     case sunrise
     case sunriseAmberGlass = "sunrise-amber-glass"
     case sunriseBronze = "sunrise-bronze"
@@ -19,7 +20,8 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     /// The name `setAlternateIconName` takes; nil for the primary icon.
     var alternateIconName: String? {
         switch self {
-        case .sunrise: return nil
+        case .blancTwo: return nil
+        case .sunrise: return "Sunrise"
         case .sunriseAmberGlass: return "SunriseAmberGlass"
         case .sunriseBronze: return "SunriseBronze"
         case .sunriseGold: return "SunriseGold"
@@ -34,6 +36,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     /// settings schema, the iPhone-only ones are here.
     var label: String {
         switch self {
+        case .blancTwo: return "Blanc 2"
         case .sunriseAmberGlass: return "Sunrise Amber Glass"
         case .sunriseDawn: return "Sunrise Dawn"
         case .sunriseBronze: return "Sunrise Bronze"
@@ -44,10 +47,9 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     /// Icon Composer's own render of the icon (npm run ios:icon-previews).
     var previewImageName: String { "AppIconPreview-\(alternateIconName ?? "AppIcon")" }
 
-    /// iOS reports nil for the primary icon. An unknown name falls back to it,
-    /// including 1.1.1's "Sunrise" alternate, now the primary.
+    /// iOS reports nil for the primary icon. An unknown name falls back to it.
     static func current(alternateIconName name: String?) -> AppIconChoice {
-        allCases.first { $0.alternateIconName == name } ?? .sunrise
+        allCases.first { $0.alternateIconName == name } ?? .blancTwo
     }
 }
 

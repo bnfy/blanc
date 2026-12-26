@@ -550,8 +550,8 @@ async function buildSiteAssets(sunrise) {
   await emit('site/public/blanc-email-signature.png', await signatureAt(96, 86));
   await emit('site/public/blanc-email-signature-48.png', await signatureAt(48, 43));
 
-  // The Arc welcome page shows the light macOS Spectrum tile edge to edge.
-  const spectrumDock = path.join(ROOT, 'chromium/blanc/branding/beta/dock/SunriseSpectrum-light.png');
+  // Keep the historic Arc asset reproducible after Spectrum retired from the Mac icon picker.
+  const spectrumDock = path.join(ROOT, 'assets/icon-studies/SunriseSpectrum-light.png');
   const spectrumTile = await sharp(spectrumDock).extract({ left: 100, top: 100, width: 824, height: 824 })
     .resize(520, 520).webp({ quality: 95, alphaQuality: 100, effort: 6 }).toBuffer();
   await emit('site/public/arc/sunrise-spectrum-icon.webp', spectrumTile);
@@ -708,7 +708,7 @@ async function main() {
   }
 
   // Blanc for Android's launcher icon, in the fork's canonical source.
-  for (const [file, contents] of Object.entries(await androidAppIconFiles(master, sunrise.inkMotif))) {
+  for (const [file, contents] of Object.entries(await androidAppIconFiles())) {
     await emit(file, contents);
   }
 

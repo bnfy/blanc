@@ -59,5 +59,5 @@ test('edits on two devices end on one value and one clock', async t => {
 });
 
 for (const seeds of [[1, 2, 3, 4], [5, 6, 7, 8]]) test(`random edits on three devices settle (${seeds.join(', ')})`, async () => {
-  for (const seed of seeds) assert.equal(await storm(seed), null, `seed ${seed}`);
+  for (const seed of seeds) for (const phone of [false, true]) assert.equal(await storm(seed, {phone}), null, `seed ${seed}${phone ? ', as on a phone' : ''}`);
 });

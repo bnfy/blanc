@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The A5c gate on the emulator: the first-minute walkthrough and the rest of Settings, A5b's Start Page
-# checks, then the A5a
+# The A5c gate on the emulator: the first-minute walkthrough and the rest of Settings, Reader Mode, A5b's
+# Start Page checks, then the A5a
 # gate (Settings, patches, Robolectric and the A4 gate, which runs A1 to A3), with evidence in
 # ~/blanc-evidence/android/a5c-gate/. Run on the build server from ~/chromium-android/src, with
 # test/ and cloudflare/sync-worker/src beside chromium/ in the tree.
@@ -21,6 +21,9 @@ run launch-ping node "$TREE/chromium/tests/android/launch-ping.mjs" --apk "$APK"
 run a6-small node "$TREE/chromium/tests/android/a6-small.mjs" --apk "$APK" --evidence "$EVIDENCE/a6-small"
 # MP4, H.264 and AAC are built in (args/*.gn).
 run codecs node "$TREE/chromium/tests/android/codecs.mjs" --apk "$APK" --evidence "$EVIDENCE/codecs"
+# Reader Mode (F58): Blanc's own reader (patch 0134), and Chromium's staying out (0124 and 0133).
+run reader node "$TREE/chromium/tests/android/reader.mjs" --apk "$APK" --evidence "$EVIDENCE/reader"
+run reader-off node "$TREE/chromium/tests/android/reader-off.mjs" --apk "$APK" --evidence "$EVIDENCE/reader-off"
 # A5b's Start Page checks, which the A5a gate predates.
 run pages-phone node "$TREE/chromium/tests/android/pages-phone.mjs" --apk "$APK" --evidence "$EVIDENCE/pages-phone"
 run start-shortcuts node "$TREE/chromium/tests/android/start-shortcuts.mjs" --apk "$APK" --evidence "$EVIDENCE/start-shortcuts"

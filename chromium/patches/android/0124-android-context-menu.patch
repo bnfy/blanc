@@ -79,7 +79,15 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
  import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
  import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
  import org.chromium.chrome.browser.profiles.Profile;
-@@ -139,8 +134,6 @@
+@@ -107,7 +102,6 @@
+ import org.chromium.components.search_engines.TemplateUrlService;
+ import org.chromium.components.ukm.UkmRecorder;
+ import org.chromium.components.url_formatter.UrlFormatter;
+-import org.chromium.components.web_distiller.core.WebDistillerUrlUtils;
+ import org.chromium.content_public.browser.BrowserStartupController;
+ import org.chromium.content_public.browser.ContentFeatureMap;
+ import org.chromium.content_public.browser.WebContents;
+@@ -139,8 +133,6 @@
              1512; // Random id to avoid possible collisions.
      private static final int MAX_CUSTOM_MENU_ITEMS = 4;
      private static final String TAG = "CCMenuPopulator";
@@ -88,7 +96,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
      private static final String UMA_CONTEXTUAL_CUSTOM_ACTION_TYPE_DISPLAYED =
              "CustomTabs.ContextMenu.DisplayedContextualCustomActionType";
      private static final String UMA_CONTEXTUAL_CUSTOM_ACTION_TYPE_SELECTED =
-@@ -480,8 +473,8 @@
+@@ -480,8 +472,8 @@
      }
  
      private boolean areMandatoryFlowsCompleted(Profile profile) {
@@ -99,7 +107,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
      }
  
      @VisibleForTesting
-@@ -584,13 +577,6 @@
+@@ -584,13 +576,6 @@
              }
              groupedItems.add(pageNavigationGroup);
  
@@ -113,7 +121,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
              if (mMode != ContextMenuMode.THIN_WEB_VIEW) {
                  ModelList pageGroup = new ModelList();
                  pageGroup.add(
-@@ -608,20 +594,6 @@
+@@ -608,30 +593,6 @@
                  if (enableShareFromContextMenu()) {
                      pageGroup.add(createShareListItem(Item.SHARE_PAGE, Item.DIRECT_SHARE_LINK));
                  }
@@ -131,10 +139,20 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
 -                        getTab(), ChromeFeatureList.sContextualTasksEntryPointsPageContextMenu)) {
 -                    pageGroup.add(createListItem(Item.ASK_GOOGLE_ABOUT_PAGE));
 -                }
-                 boolean isChromeOrNativePage =
-                         UrlUtilities.isChromeScheme(mParams.getPageUrl())
-                                 || (getTab() != null && getTab().isNativePage());
-@@ -664,36 +636,32 @@
+-                boolean isChromeOrNativePage =
+-                        UrlUtilities.isChromeScheme(mParams.getPageUrl())
+-                                || (getTab() != null && getTab().isNativePage());
+-                pageGroup.add(
+-                        createListItem(
+-                                Item.READING_MODE,
+-                                /* showInProductHelp= */ false,
+-                                !isChromeOrNativePage
+-                                        && !WebDistillerUrlUtils.isDistilledPage(
+-                                                mParams.getPageUrl())));
+                 groupedItems.add(pageGroup);
+ 
+                 ModelList shareGroup = new ModelList();
+@@ -664,36 +625,32 @@
              if (areMandatoryFlowsCompleted(getProfile())
                      && !isEmptyUrl(mParams.getUrl())
                      && UrlUtilities.isAcceptedScheme(mParams.getUrl())) {
@@ -183,7 +201,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
                          linkGroup.add(createListItem(Item.OPEN_IN_NEW_TAB_IN_GROUP));
                      }
                      if (!mItemDelegate.isIncognito()
-@@ -702,16 +670,6 @@
+@@ -702,16 +659,6 @@
                              && mItemDelegate.supportsOpenInNewIncognitoTab()) {
                          linkGroup.add(createListItem(Item.OPEN_IN_INCOGNITO_TAB));
                      }
@@ -200,7 +218,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
                  }
                  if (mParams.getOpenedFromInterestFor()) {
                      // This is a context menu for a link with `interestfor`. Add a context menu
-@@ -735,10 +693,6 @@
+@@ -735,10 +682,6 @@
                          linkGroup.add(createListItem(Item.OPEN_IN_EPHEMERAL_TAB));
                      }
                  }
@@ -211,7 +229,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
              }
              if (!MailTo.isMailTo(mParams.getLinkUrl().getSpec())
                      && !UrlUtilities.isTelScheme(mParams.getLinkUrl())) {
-@@ -776,12 +730,6 @@
+@@ -776,12 +719,6 @@
                                  ContextualCustomActionType.COUNT);
                      }
                  }
@@ -224,7 +242,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
                  if (enableShareFromContextMenu()) {
                      linkGroup.add(createShareListItem(Item.SHARE_LINK, Item.DIRECT_SHARE_LINK));
                  }
-@@ -860,52 +808,10 @@
+@@ -860,52 +797,10 @@
                  }
              }
  
@@ -277,7 +295,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
              groupedItems.add(imageGroup);
          }
  
-@@ -981,18 +887,15 @@
+@@ -981,18 +876,15 @@
                                              : groupedItems.size() - 1);
              if (UrlUtilities.isAcceptedScheme(mParams.getUrl())) {
                  if (mMode == ContextMenuMode.WEB_APP) {
@@ -305,7 +323,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
                      }
                  }
              }
-@@ -1026,6 +929,16 @@
+@@ -1026,6 +918,16 @@
          return groupedItems;
      }
  
@@ -322,7 +340,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
      @Override
      public boolean isIncognito() {
          return mItemDelegate.isIncognito();
-@@ -1883,11 +1796,6 @@
+@@ -1883,11 +1785,6 @@
          return title;
      }
  
@@ -334,7 +352,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
      /**
       * Record a boolean UKM if the lens feature is enabled.
       *
-@@ -1909,21 +1817,6 @@
+@@ -1909,21 +1806,6 @@
              return mItemDelegate.supportsSaveImage();
          }
          return true;
@@ -356,3 +374,77 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/Chro
      }
  
      /** Returns the profile of the current tab via the item delegate. */
+diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/selection/TextSelectionActionMenuDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/selection/TextSelectionActionMenuDelegate.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/selection/TextSelectionActionMenuDelegate.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/selection/TextSelectionActionMenuDelegate.java
+@@ -26,7 +26,6 @@
+ import org.chromium.chrome.browser.glic.GlicKeyedServiceHandler;
+ import org.chromium.chrome.browser.glic.GlicMetrics;
+ import org.chromium.chrome.browser.profiles.Profile;
+-import org.chromium.chrome.browser.reader_mode.ReaderModeManager;
+ import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
+ import org.chromium.chrome.browser.share.link_to_text.LinkToTextCoordinator;
+ import org.chromium.chrome.browser.tab.Tab;
+@@ -34,7 +33,6 @@
+ import org.chromium.components.embedder_support.util.UrlUtilities;
+ import org.chromium.components.search_engines.TemplateUrl;
+ import org.chromium.components.search_engines.TemplateUrlService;
+-import org.chromium.components.web_distiller.core.WebDistillerUrlUtils;
+ import org.chromium.content_public.browser.RenderFrameHost;
+ import org.chromium.content_public.browser.SelectionMenuItem;
+ import org.chromium.content_public.browser.SelectionMenuItem.ItemGroupOffset;
+@@ -67,19 +65,7 @@
+             String selectedText) {
+         mSelectedText = selectedText;
+         List<SelectionMenuItem> items = new ArrayList<>();
+-        if (shouldShowReadingMode(menuType, isSelectionReadOnly)) {
+-            items.add(
+-                    new SelectionMenuItem.Builder(R.string.contextmenu_open_in_reading_mode)
+-                            .setId(R.id.contextmenu_open_in_reading_mode)
+-                            .setGroupId(R.id.select_action_menu_delegate_items)
+-                            .setOrderAndCategory(
+-                                    SelectionMenuItem.ItemOrder.OPEN_IN_READING_MODE,
+-                                    SelectionMenuItem.ItemGroupOffset.DEFAULT_ITEMS)
+-                            .setShowAsActionFlags(
+-                                    MenuItem.SHOW_AS_ACTION_NEVER
+-                                            | MenuItem.SHOW_AS_ACTION_WITH_TEXT)
+-                            .build());
+-        }
++        // Blanc (patch 0124): no "Open in reading mode"; that reader asks Google for fonts.
+         if (shouldShowAskGeminiForSelection(isSelectionPassword, selectedText)) {
+             SelectionMenuItem.Builder builder =
+                     new SelectionMenuItem.Builder(R.string.glic_button_entrypoint_ask_gemini_label)
+@@ -168,14 +154,7 @@
+     public boolean handleMenuItemClick(
+             SelectionMenuItem item, WebContents webContents, @Nullable View containerView) {
+         if (!item.isEnabled) return false;
+-        if (item.id == R.id.contextmenu_open_in_reading_mode) {
+-            ReaderModeManager readerModeManager =
+-                    mTab.getUserDataHost().getUserData(ReaderModeManager.class);
+-            if (readerModeManager != null) {
+-                readerModeManager.activateReaderMode(ReaderModeManager.EntryPoint.CONTEXT_MENU);
+-            }
+-            return true;
+-        } else if (item.id == R.id.contextmenu_copy_link_to_highlight) {
++        if (item.id == R.id.contextmenu_copy_link_to_highlight) {
+             RenderFrameHost rfh = webContents.getFocusedFrame();
+             if (rfh != null) {
+                 LinkToTextCoordinator.copyLinkToText(mTab, rfh);
+@@ -305,17 +284,5 @@
+             builder.setOrderAndCategory(
+                     SelectionMenuItem.ItemOrder.ASK_GEMINI, ItemGroupOffset.DEFAULT_ITEMS);
+         }
+-    }
+-
+-    private boolean shouldShowReadingMode(@MenuType int menuType, boolean isSelectionReadOnly) {
+-        if (mTab.isDestroyed() || !isSelectionReadOnly) return false;
+-
+-        GURL pageUrl = mTab.getUrl();
+-        if (pageUrl == null || !pageUrl.isValid()) return false;
+-
+-        boolean isChromeOrNativePage = UrlUtilities.isChromeScheme(pageUrl) || mTab.isNativePage();
+-        return !isChromeOrNativePage
+-                && !WebDistillerUrlUtils.isDistilledPage(pageUrl)
+-                && menuType == MenuType.DROPDOWN;
+     }
+ }

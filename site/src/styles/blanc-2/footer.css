@@ -311,6 +311,7 @@
   cursor: wait;
   opacity: 0.6;
 }
+.end .foot-news-status::first-letter { text-transform: uppercase; }
 .end .foot-news-status:not(:empty) {
   display: block;
   font-size: 0.94em;
@@ -477,5 +478,13 @@
   .end-legal {
     column-gap: 10px;
     font-size: 13px;
+  }
+}
+
+/* The shared footer also runs on pages without the homepage motion controls. */
+@media (prefers-reduced-motion: reduce) {
+  .end *, .end *::before, .end *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

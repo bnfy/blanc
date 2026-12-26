@@ -53,15 +53,31 @@ test('the monochrome layer is one ink color', async () => {
   }
 });
 
-test('the Island mark is the ink silhouette at 22dp, as the iPhone draws it', async () => {
+test('the Island uses the orange Blanc 2 mark at 22dp across Android densities', async () => {
   const expected = { mdpi: 22, hdpi: 33, xhdpi: 44, xxhdpi: 66, xxxhdpi: 88 };
   for (const [density, size] of Object.entries(expected)) {
-    const { width, height } = await sharp(path.join(ROOT, ISLAND_RES_DIR, `drawable-${density}`, 'blanc_island_mark.png')).metadata();
+    const mark = sharp(path.join(ROOT, ISLAND_RES_DIR, `drawable-${density}`, 'blanc_island_mark.png'));
+    const { width, height } = await mark.metadata();
+    const pixels = await mark.ensureAlpha().raw().toBuffer();
+    assert.ok(pixels.some((alpha, i) => i % 4 === 3 && alpha === 255 &&
+      pixels[i - 3] === 240 && pixels[i - 2] === 74 && pixels[i - 1] === 10), density);
     assert.deepEqual([width, height], [size, size], density);
   }
 });
 
-test('the background layer is the Sunrise field, edge to edge', async () => {
+test('the background layer is the Blanc 2 ink field, edge to edge', async () => {
   const { data, info } = await sharp(res('mipmap-mdpi', 'layered_app_icon_background.png')).raw().toBuffer({ resolveWithObject: true });
-  for (let i = 0; i < data.length; i += info.channels) assert.deepEqual([data[i], data[i + 1], data[i + 2]], [0xf7, 0xf0, 0xe5]);
+  for (let i = 0; i < data.length; i += info.channels) assert.deepEqual([data[i], data[i + 1], data[i + 2]], [0x2f, 0x27, 0x1f]);
+});
+
+test('Android launchers and themed icons use the same Blanc 2 silhouette', async () => {
+  for (const [density] of DENSITIES) {
+    const icon = sharp(res('mipmap-' + density, 'layered_app_icon.png'));
+    const themed = sharp(res('drawable-' + density, 'themed_app_icon.png'));
+    const alpha = image => image.clone().extractChannel('alpha').raw().toBuffer();
+    assert.deepEqual(await alpha(themed), await alpha(icon), density);
+    const pixels = await icon.raw().toBuffer();
+    assert.ok(pixels.some((v, i) => i % 4 === 3 && v === 255 &&
+      pixels[i - 3] === 240 && pixels[i - 2] === 74 && pixels[i - 1] === 10), density);
+  }
 });

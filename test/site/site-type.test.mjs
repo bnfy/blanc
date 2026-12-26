@@ -2,8 +2,8 @@
 //
 // Blanc 2.0's website type (December 2026): every heading is Allo Display,
 // Black (its one weight) at 0 tracking, and text is Allo Text, both committed
-// and built by site/scripts/build-site-fonts.py. Blancmail's pages keep their
-// own Allo file. Product replicas keep the released app's faces. This replaced
+// and built by site/scripts/build-site-fonts.py. Blancmail uses the same display cut
+// with its own fallback stack. Product replicas keep the released app's faces. This replaced
 // the Blubird checks of October 15, 2026.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
@@ -16,7 +16,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
-async function openPage(path = '/blanc-1', width = 1440) {
+async function openPage(path = '/blanc-1/tour', width = 1440) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
   // No analytics or other remote requests leave these tests.
@@ -35,7 +35,7 @@ const allo = /^"?Allo"?,/;
 const text = /^"?Allo Text"?, "?Allo Fallback/;
 
 test('the homepage names both apps and uses the site’s Allo Display and Text stacks', async () => {
-  const { page, context } = await openPage('/blanc-1');
+  const { page, context } = await openPage('/blanc-1/tour');
   try {
     const type = await page.evaluate(() => {
       const font = selector => getComputedStyle(document.querySelector(selector));
@@ -72,7 +72,7 @@ test('the homepage names both apps and uses the site’s Allo Display and Text s
 const legalRoutes = ['/privacy', '/terms'];
 // /mail is set in Allo, the Blancmail apps' typeface (owner, December 4,
 // 2026); its own test is test/site/mail-overview.test.mjs.
-const routes = ['/features', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles', '/features/sync', '/features/security', '/bangs', '/ublock-origin-after-chrome', '/features/ad-blocking', '/features/private-tabs', '/download', '/changelog', '/about', '/faq', '/media', '/ambassadors', '/roadmap', '/compare', '/support', '/patron', '/teams', '/privacy', '/terms'];
+const routes = ['/blanc-1', '/features', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles', '/features/sync', '/features/security', '/bangs', '/ublock-origin-after-chrome', '/features/ad-blocking', '/features/private-tabs', '/download', '/changelog', '/about', '/faq', '/media', '/ambassadors', '/roadmap', '/compare', '/support', '/patron', '/privacy', '/terms'];
 
 test('every page headline and section heading is Allo Display at 0 tracking, text is Allo Text, and nothing overflows', { timeout: 180000 }, async () => {
   const { page, context } = await openPage(null);
@@ -111,15 +111,14 @@ test('every page headline and section heading is Allo Display at 0 tracking, tex
   } finally { await context.close(); }
 });
 
-// Blancmail never uses Blubird (owner, December 4, 2026): its pages and the
-// homepage's Mail tab set their headings in Allo, the Mail apps' typeface.
-test('no Blancmail surface uses Blubird, and its headings are Allo', { timeout: 120000 }, async () => {
+// Blancmail uses Blanc 2's display cut. The earlier tour retains its own Allo face.
+test('Blancmail headings use Allo Display, the original tour uses Allo and neither uses Blubird', { timeout: 120000 }, async () => {
   const { page, context } = await openPage(null);
   try {
-    for (const route of ['/blanc-1', '/mail', '/mail/compare', '/mail/reserve', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/mail/privacy', '/mail/terms', '/mail/survey']) {
+    for (const route of ['/blanc-1/tour', '/mail', '/mail/address', '/mail/compare', '/mail/reserve', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/mail/privacy', '/mail/terms', '/mail/survey']) {
       const response = await page.goto(`${baseURL}${route}`);
       assert.equal(response.status(), 200, route);
-      const scope = route === '/blanc-1' ? '#blanc-mail' : 'main';
+      const scope = route === '/blanc-1/tour' ? '#blanc-mail' : 'main';
       const type = await page.evaluate((scope) => {
         const root = document.querySelector(scope);
         if (!root) return null;
@@ -131,14 +130,15 @@ test('no Blancmail surface uses Blubird, and its headings are Allo', { timeout: 
       }, scope);
       assert.ok(type, `${route} has a ${scope}`);
       assert.ok(type.headings.length > 0, route);
-      for (const [title, family] of type.headings) assert.match(family, allo, `${route}: ${title}`);
+      const headingFont = route === '/blanc-1/tour' ? allo : /^"?Allo Display"?, "?Allo"?,/;
+      for (const [title, family] of type.headings) assert.match(family, headingFont, `${route}: ${title}`);
       assert.deepEqual(type.blubird, [], `${route} uses no Blubird`);
     }
   } finally { await context.close(); }
 });
 
 test('no page declares Newsreader or Blubird any more', async () => {
-  for (const route of ['/', '/blanc-1', '/features', '/media', '/mail']) {
+  for (const route of ['/', '/blanc-1/tour', '/features', '/media', '/mail']) {
     const { page, context } = await openPage(route);
     try {
       const declared = await page.evaluate(() => [...document.fonts].filter(f => /Newsreader|Blubird/.test(f.family)).map(f => f.family));
@@ -147,7 +147,7 @@ test('no page declares Newsreader or Blubird any more', async () => {
   }
 });
 
-test('the Patron page and the newsletter card set every heading in Allo Display and their copy in Allo Text', async () => {
+test('the Patron page and the inline newsletter form set every heading in Allo Display and their copy in Allo Text', async () => {
   const { page, context } = await openPage('/patron');
   try {
     const patron = await page.evaluate(() => ({
@@ -161,9 +161,9 @@ test('the Patron page and the newsletter card set every heading in Allo Display 
     for (const [snippet, family] of patron.copy) {
       if (!/^US\$\d/.test(snippet)) assert.match(family, text, snippet);
     }
-    await page.goto(`${baseURL}/android-beta`);
+    await page.goto(`${baseURL}/download`);
     const card = await page.evaluate(() => {
-      const el = document.getElementById('newsletter-prompt');
+      const el = document.querySelector('.end-news');
       return {
         title: getComputedStyle(el.querySelector('h2')).fontFamily,
         weight: getComputedStyle(el.querySelector('h2')).fontWeight,

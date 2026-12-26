@@ -5610,7 +5610,8 @@ body.sheet .sync-more { padding: 0 24px; }
 .sync-row-status:empty { display: none; }
 
 /* Devices: this device first (its name is the field), then every other. */
-.sync-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* A mini window is narrower than the heading and a translated button side by side. */
+.sync-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .sync-card-head .sync-section-label { margin: 0; }
 body.sheet button.sync-add {
   min-height: 32px;
@@ -6636,24 +6637,16 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
   box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.4);
 }
 
-/* The Blancmail card (owner, 2026-12-04), in the Blancmail brand of
-   blanc.day/mail (site/src/styles/mail-brand.css): warm paper, the wordmark,
-   Allo (headings Black at ROND 10 with ss01 and ss05, text at ROND 50) and the
-   ink pill button. It rises out of the lower-left corner above the footer's
-   first items, settles without overshoot and leaves the way it came.
-   Minimized, it becomes a small paper capsule in the footer's left group
-   (the fork's follows its Mahjong pill there), the Sunrise before the
-   Blancmail lettering, which opens it again (it can't
-   be closed, owner 2026-12-04); newtab.js publishes the card's height as
-   --start-promo-h so the left widget column ends above it. Dark mode uses the dark wordmark on warm graphite. */
+/* Blancmail uses its own palette, independent of the Browser wallpaper.
+   newtab.js measures the card so that the widgets stop above it. */
 .blancmail-promo {
-  --bm-paper: #fbf8f2;
-  --bm-ink-0: #24211f;
-  --bm-ink-1: #645c51;
-  --bm-rule: #e3dcd1;
-  --bm-button: #24211f;
-  --bm-button-hover: #3a3530;
-  --bm-button-ink: #fbf8f2;
+  --bm-paper: #fff;
+  --bm-ink-0: #231c11;
+  --bm-ink-1: #605648;
+  --bm-rule: #d5d7db;
+  --bm-button: #f04a0a;
+  --bm-button-hover: #ff662e;
+  --bm-button-ink: #151411;
   position: fixed;
   z-index: 13;
   left: var(--start-edge);
@@ -6680,13 +6673,10 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 }
 @media (prefers-color-scheme: dark) {
   .blancmail-promo {
-    --bm-paper: #24211f;
-    --bm-ink-0: #f4efe6;
-    --bm-ink-1: #c9bfb2;
-    --bm-rule: rgb(244 239 230 / 0.12);
-    --bm-button: #fbf8f2;
-    --bm-button-hover: #ffffff;
-    --bm-button-ink: #24211f;
+    --bm-paper: #151411;
+    --bm-ink-0: #f5efe1;
+    --bm-ink-1: #c9bead;
+    --bm-rule: #433f38;
     box-shadow: 0 24px 56px -24px rgb(0 0 0 / 0.7), 0 2px 8px -4px rgb(0 0 0 / 0.4);
   }
 }
@@ -6731,7 +6721,8 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
   align-self: center;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  --letter-height: 12px;
+  gap: calc(.39 * var(--letter-height));
   width: auto;
   min-height: 28px;
   padding: 0 10px 0 7px;
@@ -6754,9 +6745,10 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .blancmail-promo-pill:hover { color: var(--bm-ink-0); background: color-mix(in srgb, var(--bm-paper) 94%, var(--bm-ink-0)); border-color: var(--bm-rule); }
 .blancmail-promo-pill:active { transform: scale(0.97); transition-duration: 0ms; }
 .blancmail-promo-pill:focus-visible { outline: 1px solid var(--bm-ink-1); outline-offset: 2px; }
-.blancmail-promo-pill-sunrise { display: block; width: 16px; height: 16px; flex: none; object-fit: contain; }
+.blancmail-promo-pill-ping,
+.blancmail-promo-pill-ping img { display: block; width: calc(1.51 * var(--letter-height)); height: calc(1.068 * var(--letter-height)); }
 .blancmail-promo-pill-mark,
-.blancmail-promo-pill-mark img { display: block; width: auto; height: 12px; }
+.blancmail-promo-pill-mark img { display: block; width: auto; height: var(--letter-height); }
 .blancmail-promo-title {
   justify-self: stretch;
   margin: 0;

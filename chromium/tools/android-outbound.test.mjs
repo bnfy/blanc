@@ -13,8 +13,8 @@ const netlog = (...extra) => ({
   constants: {logEventTypes: {URL_REQUEST_START_JOB: START, HOST_RESOLVER_MANAGER_REQUEST: RESOLVE, SOCKET_POOL_CONNECT_JOB: CONNECT}},
   events: [...SESSION_PAGES.map(url => ({type: START, params: {url, method: 'GET'}})), ...extra],
 });
-const verdict = (log, {allowlist = [], actions = []} = {}) =>
-  judge({...netLogHosts(log), pages: SESSION_PAGES, denylist, allowlist, actions});
+const verdict = (log, {allowlist = [], actions = [], reader = true} = {}) =>
+  judge({...netLogHosts(log), pages: SESSION_PAGES, denylist, allowlist, actions, reader});
 
 test('a clean session passes', () => {
   const result = verdict(netlog({type: RESOLVE, params: {host: 'example.com:443'}}, {type: CONNECT, params: {group_id: 'ssl/duckduckgo.com:443'}}));
@@ -51,6 +51,10 @@ test('an empty session fails as not-run', () => {
   const partial = netlog(); partial.events.pop();
   assert.equal(verdict(partial).verdict, 'not-run');
   assert.throws(() => netLogHosts({constants: {}}), /no events/);
+});
+
+test('a session that never opened Reader Mode is not-run', () => {
+  assert.equal(verdict(netlog(), {reader: false}).verdict, 'not-run');
 });
 
 test('the A0 allowlist is empty', () => {

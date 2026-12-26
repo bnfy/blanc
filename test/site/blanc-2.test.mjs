@@ -16,9 +16,10 @@ after(async () => {
 async function home(
   t,
   width,
-  { motion = 'reduce', fragment = '', subscribe, consent = 'denied', tags } = {},
+  { motion = 'reduce', fragment = '', subscribe, consent = 'denied', tags, userAgent, touch } = {},
 ) {
-  const page = await browser.newPage({ viewport: { width, height: 840 }, reducedMotion: motion });
+  const page = await browser.newPage({ viewport: { width, height: 840 }, reducedMotion: motion, userAgent });
+  if (touch) await page.addInitScript(points => Object.defineProperty(navigator, 'maxTouchPoints', { value: points }), touch);
   t.after(() => page.close());
   page.setDefaultTimeout(6000);
   await page.addInitScript((value) => localStorage.setItem('measurement-consent-v2', value), consent);
@@ -45,12 +46,59 @@ async function home(
   return page;
 }
 
-for (const width of [320, 390, 640, 641, 768, 960, 1440]) {
+for (const [device, userAgent, touch] of [
+  ['iphone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X)', 1],
+  ['ipad', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15', 5],
+  ['android', 'Mozilla/5.0 (Linux; Android 15; Pixel 9)', 1],
+]) {
+  test('Blanc on mobile selects ' + device + ' and links each device to its store', async (t) => {
+    const page = await home(t, device === 'ipad' ? 820 : 360, { userAgent, touch, fragment: '#mobile' });
+    const preview = page.locator('#mobile');
+    assert.ok(await page.locator('#mobile-' + device).isChecked());
+    assert.equal(await page.locator('.bar .button').getAttribute('href'), '#mobile');
+    await preview.scrollIntoViewIfNeeded();
+    await preview.locator('.mobile-frame > img').evaluateAll(images => Promise.all(images.map(i => i.decode())));
+    const height = (await preview.boundingBox()).height;
+    for (const id of ['iphone', 'ipad', 'android']) {
+      const name = { iphone: 'iPhone', ipad: 'iPad', android: 'Android' }[id];
+      await preview.getByRole('radio', { name, exact: true }).check();
+      const link = preview.getByRole('link');
+      assert.equal(await link.count(), 1);
+      assert.equal(await link.getAttribute('href'), id === 'android'
+        ? 'https://play.google.com/store/apps/details?id=me.bnfy.blanc'
+        : 'https://apps.apple.com/app/id6828027794');
+      assert.equal((await preview.boundingBox()).height, height);
+      const frame = await preview.locator('.mobile-frame.' + id).boundingBox();
+      assert.ok(frame.x >= 0 && frame.x + frame.width <= page.viewportSize().width);
+    }
+    await page.locator('#mobile-android').focus();
+    await page.keyboard.press('ArrowLeft');
+    assert.ok(await page.locator('#mobile-ipad').isChecked());
+    assert.ok(await preview.getByText(/Split View/).isVisible());
+    assert.ok(await preview.getByText(/design preview/).isVisible());
+  });
+}
+
+for (const width of [320, 390, 640, 641, 701, 761, 768, 820, 960, 1440]) {
   test('Blanc 2 homepage, navigation and Mail artwork at ' + width, async (t) => {
     const page = await home(t, width);
     const visible = (selector) => page.locator(selector).isVisible();
     assert.ok(await visible('.bar a[href="/mail"]'));
     assert.ok(await visible('.bar a[href="#download"]'));
+    assert.ok(await visible('.bar [data-site-search]'));
+    const search = page.getByRole('button', { name: 'Search Blanc', exact: true });
+    const target = await search.boundingBox();
+    assert.equal(target.width, 44);
+    assert.equal(target.height, 44);
+    assert.ok(await page.locator('.bar .button').evaluate(el => el.offsetHeight < 56), 'beta action stays on one line');
+    const icons = await page.locator('.bar :is(.mail-link, [data-site-search]) svg').evaluateAll(svgs =>
+      svgs.map(svg => {
+        const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+        return [svg.getBBox().width * scale, parseFloat(getComputedStyle(svg).strokeWidth) * scale];
+      }),
+    );
+    assert.equal(icons.length, 2);
+    assert.deepEqual(icons[1], icons[0], 'Search matches the envelope’s drawn width and stroke');
     const nav = page.getByRole('navigation', { name: 'Primary navigation' });
     for (const [name, href] of [['Features', '/features'], ['Support', '/support']]) {
       const link = nav.getByRole('link', { name, exact: true });
@@ -72,7 +120,7 @@ for (const width of [320, 390, 640, 641, 768, 960, 1440]) {
       await page.evaluate(
         () =>
           document.documentElement.scrollWidth <= innerWidth &&
-          [...document.querySelectorAll('.bar a')].every(
+          [...document.querySelectorAll('.bar a, .bar button')].every(
             (a) => a.getBoundingClientRect().right <= innerWidth,
           ),
       ),
@@ -93,10 +141,9 @@ for (const width of [320, 390, 640, 641, 768, 960, 1440]) {
       await page.evaluate(() => {
         const post = document.querySelector('#blanc-mail');
         return (
-          getComputedStyle(post).backgroundColor ===
-            getComputedStyle(document.documentElement).backgroundColor &&
+          getComputedStyle(post).backgroundColor === 'rgb(255, 255, 255)' &&
           getComputedStyle(post).backgroundImage === 'none' &&
-          getComputedStyle(post.querySelector('.post-inner')).getPropertyValue('--travel') === '0'
+          !post.querySelector('[src*="/mail/postage/"]')
         );
       }),
     );
@@ -178,31 +225,6 @@ test('the five homepage questions link to the beta disclosures without loading a
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 
-test('Blancmail stamps drift with scrolling and respect motion changes', async (t) => {
-  const page = await home(t, 1280, { motion: 'no-preference' });
-  // Avoid fractional anchor rounding and wait for scroll-driven rendering at each position.
-  await page.locator('#blanc-mail').evaluate((el) => {
-    window.scrollBy({ top: el.getBoundingClientRect().top - 20, behavior: 'instant' });
-  });
-  const stamps = () =>
-    page.locator('.post-stamp').evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().x));
-  const settled = () =>
-    page.waitForFunction(
-      () => document.querySelector('.post-inner').style.getPropertyValue('--travel') === '0',
-    );
-  await settled();
-  const [left, right] = await stamps();
-  await page.evaluate(() => window.scrollBy({ top: 155, behavior: 'instant' }));
-  await page.waitForFunction(
-    () => Number(document.querySelector('.post-inner').style.getPropertyValue('--travel')) > 0.1,
-  );
-  const [outLeft, outRight] = await stamps();
-  assert.ok(outLeft < left && outRight > right);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await settled();
-  assert.deepEqual(await stamps(), [left, right]);
-});
-
 test('Inline Subscribe validates, closes with Escape, retries and confirms without navigating', async (t) => {
   const sent = [];
   const page = await home(t, 390, {
@@ -232,11 +254,53 @@ test('Inline Subscribe validates, closes with Escape, retries and confirms witho
   assert.equal(page.url(), url);
 });
 
+test('Blanc 1 keeps its gold mark and routes downloads to the desktop legacy chooser', async (t) => {
+  const page = await home(t, 1280);
+  await page.locator('.legacy summary').click();
+  await page.locator('a[href="/blanc-1"]').click();
+  await page.waitForURL(base + '/blanc-1');
+  assert.equal(await page.locator('h1').innerText(), 'Blanc 1');
+  assert.equal(await page.locator('.blanc-lockup-mark[href*="sunrise-mark"]').count(), 2);
+  assert.equal(await page.locator('.sunrise-lake image').getAttribute('href'), '/lockup/sunrise-mark-2048.webp');
+  assert.equal(await page.locator('.sunrise-lake').evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  assert.equal(await page.locator('.original-actions a').last().getAttribute('href'), '/download#betas');
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 820 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const sun = await page.locator('.lake-sun').boundingBox();
+    assert.ok(Math.abs(sun.x + sun.width / 2 - width / 2) < 1);
+    assert.ok((await page.locator('.original-actions').boundingBox()).y < sun.y);
+  }
+  await page.waitForFunction(() => {
+    const images = [...document.querySelectorAll('.original-demo img')];
+    return images.length === 2 && images.every(img => img.complete && img.naturalWidth > 0);
+  });
+  const toggle = page.getByRole('switch', { name: 'Expanded Island' });
+  await page.locator('label[for="original-toggle"]').click();
+  assert.ok(await toggle.isChecked());
+  await toggle.press('Space');
+  assert.ok(!await toggle.isChecked());
+  await page.locator('.original-actions a[href="/download#legacy"]').click();
+  await page.locator('#legacy[open] .dl-installer:visible').first().waitFor();
+  assert.equal(page.url(), base + '/download#legacy');
+});
+
+test('old Blanc 1 bookmarks reach the unlisted original tour without losing their query', async (t) => {
+  const page = await home(t, 390);
+  await page.goto(base + '/blanc-1?ref=old#compare');
+  await page.waitForURL(base + '/blanc-1/tour?ref=old#compare');
+  await page.locator('#compare[open]').waitFor();
+  assert.match(await page.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
+  const index = await (await page.request.get(base + '/search-index.json')).json();
+  assert.ok(index.find(entry => entry.url === '/blanc-1').title.startsWith('Blanc 1 —'));
+  assert.ok(!index.some(entry => entry.url.startsWith('/blanc-1/tour')));
+});
+
 test('Newsletter links open the field and legacy links retain their target', async (t) => {
   const page = await home(t, 1280, { fragment: '#newsletter' });
   await page.locator('#newsletterEmail:focus').waitFor();
   await page.goto(base + '/?from=test#switch');
-  await page.waitForURL('**/blanc-1?from=test#switch');
+  await page.waitForURL('**/blanc-1/tour?from=test#switch');
   await page.locator('#switch').waitFor({ state: 'attached' });
 });
 

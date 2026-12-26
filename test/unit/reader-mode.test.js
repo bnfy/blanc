@@ -112,3 +112,34 @@ test('both provider choices receive the original image context and proxy routes 
     assert.equal(calls.length, before);
   }
 });
+
+test("an article's date reads as a date, on the day its publisher means", () => {
+  const sandbox = { Intl, Date };
+  sandbox.self = sandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../src/renderer/pages/reader-content.js'), 'utf8'), sandbox);
+  const { publishedDate } = sandbox.blancReaderContent;
+  const zone = process.env.TZ;
+  process.env.TZ = 'America/New_York';
+  try {
+    for (const [text, shown] of [
+      ['2026-12-25T21:14:34.173Z', 'December 25, 2026'],
+      ['2026-12-26T02:30:00+00:00', 'December 25, 2026'],  // still the 25th in New York
+      ['2026-12-26T05:00:00-05:00', 'December 26, 2026'],
+      ['2026-12-24T13:00:41+0000', 'December 24, 2026'],
+      ['2026-12-25 09:00:00', 'December 25, 2026'],
+      // A day with no time, however it is written, is that day everywhere.
+      ['2026-12-25', 'December 25, 2026'],
+      ['2026-12-25T00:00:00Z', 'December 25, 2026'],
+      ['2026-12-25T00:00:00.000+00:00', 'December 25, 2026'],
+      // Anything else is the publisher's own words.
+      ['3 hours ago', '3 hours ago'], ['Dec. 25, 2026', 'Dec. 25, 2026'],
+      ['2026-13-45T00:00:00Z', '2026-13-45T00:00:00Z'], ['', ''], [null, ''], [undefined, ''],
+    ]) assert.equal(publishedDate(text, 'en-US'), shown, String(text));
+    assert.equal(publishedDate('2026-12-25', 'de'), '25. Dezember 2026');
+  } finally {
+    if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone;
+  }
+  for (const file of ['src/renderer/pages/reader.js', 'chromium/blanc/android/pages/reader/reader.js']) {
+    assert.match(fs.readFileSync(path.join(__dirname, '../..', file), 'utf8'), /publishedDate\(content\.publishedTime, blancI18n\.formatLocale\(\)\)/, file);
+  }
+});

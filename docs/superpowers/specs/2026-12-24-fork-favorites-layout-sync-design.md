@@ -357,8 +357,8 @@ does the same, because it is the same code.
 - **Android's page doesn't show the order.** (Corrected in the Android step:
   this said it would show the folders in their order, then the favorites in
   theirs.) The page sorts what it lists. Chromium's bookmark model holds the
-  synced order, so nothing done on the phone disturbs it, and the page can
-  offer it as a sort whenever the owner wants that.
+  synced order, so nothing done on the phone disturbs it. The owner then
+  added it as a sort, **Your order** (December 25, 2026).
 - **The shared plan lives in the runner**, not in each fork.
 - **Shipping's manager switch stays off** in the bundle.
 - **Renames and moves are in scope** (goal 3), using Chromium's node ids.

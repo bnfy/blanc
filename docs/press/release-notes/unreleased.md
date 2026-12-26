@@ -10,6 +10,17 @@ since then are below as they're recorded.
   bookmarks file (HTML) that other browsers can import. Icons aren't
   included.
 
+## Fixed
+
+- **Sync no longer uploads Favorites that didn't change.** With two devices
+  on, each upload made the other download them and upload in turn, about
+  every 15 seconds. That used up requests the rest of Sync was waiting for,
+  so shared Spaces and settings took longer to arrive.
+
+- **Reader Mode shows a readable date.** The line under an article's headline
+  could read `2026-12-25T21:14:34.173Z`. It now reads December 25, 2026, in
+  your own format.
+
 ## Still open
 
 - **Importing the exported file into Chrome, Safari and Firefox** by hand,

@@ -5,7 +5,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const site = path.resolve(__dirname, '../../site');
-const home = fs.readFileSync(path.join(site, 'src/pages/blanc-1.astro'), 'utf8');
+const home = fs.readFileSync(path.join(site, 'src/pages/blanc-1/tour.astro'), 'utf8');
 const load = () => import(pathToFileURL(path.join(site, 'src/scripts/home.js')));
 
 // Just enough of an element for the switchers: attributes, dataset, hidden,

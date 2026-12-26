@@ -40,11 +40,16 @@ test('desktop icon bridge accepts bounded native PNGs and excludes protected sou
  assert.equal(d.context.__require('shim:electron').nativeImage.createFromBuffer(iconPng).isEmpty(),true,'stale native snapshot bytes refused');
  assert.equal(d.module('tabicons').exportForSync({...ctx,syncTabs:false}).devices[ctx.deviceId].retracted,true);
 });
-test('phone tab snapshot keeps the original empty icon provider and nativeImage behavior',async()=>{
- const d=peer('Phone unchanged','http://127.0.0.1:9');
+test('the phone\'s snapshot takes its own 32px PNGs and nothing else',async()=>{
+ const d=peer('Phone icons','http://127.0.0.1:9');
  const ctx={accountId:'icons',deviceId:'b'.repeat(32),syncTabs:true};
- await setTabs(d,'phone.setTabs',[{id:'phone',url:'https://phone.example/',favicon:iconData}]);
+ await setTabs(d,'phone.setTabs',[{url:'https://phone.example/',favicon:iconData},
+  {url:'https://bare.example/',title:'No icon'},
+  {url:'https://remote.example/',favicon:'https://untrusted.example/icon.png'},
+  {url:'https://private.example/',favicon:iconData,private:true}]);
  await d.module('tabicons').refreshCurrent(ctx);
- assert.equal(d.context.__require('shim:electron').nativeImage.createFromBuffer(iconPng).isEmpty(),true);
- assert.equal(d.module('tabicons').exportForSync(ctx).devices[ctx.deviceId]?.icons?.length??0,0);
+ assert.deepEqual(JSON.parse(JSON.stringify(d.module('tabicons').exportForSync(ctx))).devices[ctx.deviceId].icons,
+  [{url:'https://phone.example/',data:iconData}]);
+ await setTabs(d,'phone.setTabs',[]);
+ assert.equal(d.context.__require('shim:electron').nativeImage.createFromBuffer(iconPng).isEmpty(),true,'an icon of a closed tab is no longer accepted');
 });

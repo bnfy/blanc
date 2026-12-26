@@ -80,8 +80,10 @@ hardware stays pending.
   every other open device download them, so two devices with nothing to say went
   on in turn and used up requests the rest of Sync was waiting for. The rule
   from bnfy/blanc#2185 is appended to the pinned `sync.js`
-  (`shims/favorites-quiet.js`); the bundle leaves it out for a tag that has it.
-  `tests/native-sync-quiet-favorites.mjs` counts the uploads in the browser.
+  (`shims/favorites-quiet.js`), for Android and the desktop betas alike; the
+  bundle leaves it out for a tag that has it. `tests/android/sync.mjs` counts
+  the uploads on an emulator. `tests/native-sync-quiet-favorites.mjs` counts
+  them in the browser.
 - **2026-12-25 — A long Sync pass is no longer given up; unreleased.** The
   service gave each runner call four minutes, and gave it up on the spot if a
   request was out at the moment it looked. Sync sends about five requests a
@@ -7108,6 +7110,26 @@ with its launch ping and the Start Page's top Island merged in. The nine accepta
 case failed on main as well: the A5b Start Page (#1506) shows the week's blocked count, not an On/Off state,
 and both still read the On/Off field it dropped. #1535 changed the tests; the reruns above are from that change
 on the same APK. Shared Spaces passed 6 of 6 with #1531, after failing on November 11 (A5a, above).
+
+### Reader Mode (F58)
+
+Plan: `docs/superpowers/plans/2026-12-25-android-reader-mode.md`; design beside it in `specs/`.
+Implemented December 26, 2026 (patch 0134), in no release yet. How it works: `docs/reader-mode.md`.
+
+- **Chromium's reader is out first** (its own PR, patches 0124 and 0133; `tests/android/reader-off.mjs`).
+- **On the emulator:** `tests/android/reader.mjs` opens and leaves the reader every way a person can, by touch,
+  and checks links, Find, tabs, private tabs, the look, the Island at the top, hostile markup, blocked
+  pictures and the picture limits. It and `reader-off.mjs` run in the A5c gate. F58-1 to F58-3 are in `RUNNABLE`, so they block a release.
+- **Privacy:** `outbound-gate.mjs` reads a page in the reader with each font, and a session that never opens
+  the reader is not-run.
+- **Emulator note:** this image counts a press as held only after about a second.
+- **On a Pixel 10 Pro (Android 17 beta), December 26, 2026:** all of `reader.mjs`, and an article each from
+  BBC, NPR, The Guardian, AP and Ars Technica, with no late frames while scrolling. Two faults found there are
+  fixed: the byline showed a machine-written date, and the status bar took a header button's color at a page's
+  end, on ordinary pages too, because it was read while Android stretched the page (patch 0112's sampler).
+- **Known:** Wikipedia's phone site folds its sections, and the reader leaves folded text out on purpose
+  (`src/main/reader-extract.js`), so only the introduction shows.
+- **Not checked:** TalkBack by ear, split screen, a release-signed build.
 
 ### Shield count across a page's commit
 

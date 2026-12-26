@@ -6,7 +6,7 @@ const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
-async function open(path = '/blanc-1', width = 1440) {
+async function open(path = '/blanc-1/tour', width = 1440) {
   const context = await browser.newContext({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const requests = [];
@@ -74,7 +74,7 @@ test('failure offers a retry; zero matches and markup queries are safe', async (
 
 test('dialog fits narrow phones and keeps keyboard focus inside', async () => {
   for (const width of [320, 390, 768, 1440]) {
-    const { page, context } = await open('/blanc-1', width);
+    const { page, context } = await open('/blanc-1/tour', width);
     try {
       await page.locator('[data-site-search]').click();
       await page.locator('#site-search-input').fill('tabs');
@@ -92,7 +92,7 @@ test('dialog fits narrow phones and keeps keyboard focus inside', async () => {
 
 test('short screens keep the entire result scroller and footer inside the dialog', async () => {
   for (const [width, height] of [[390, 320], [844, 390]]) {
-    const { page, context } = await open('/blanc-1', width);
+    const { page, context } = await open('/blanc-1/tour', width);
     try {
       await page.locator('[data-site-search]').click();
       await page.locator('#site-search-input').fill('tabs');
@@ -130,6 +130,16 @@ test('published index excludes utility pages and every destination and anchor ex
   const response = await fetch(baseURL + '/search-index.json');
   const docs = await response.json();
   assert.ok(docs.length > 100);
+  const { prepareIndex, search } = await import('../../site/src/lib/search.mjs');
+  const index = prepareIndex(docs);
+  for (const [term, path] of [
+    ['shortcuts', '/features/command-palette'], ['download', '/download'],
+    ['legacy', '/download#legacy'], ['extensions', '/support#beta-extensions'], ['Blanc 2', '/'], ['Blanc 1', '/blanc-1'],
+  ]) {
+    assert.equal(search(index, term, 1)[0].url, path, term);
+  }
+  assert.ok(index.filter(doc => doc.url.startsWith('/features/')).every(doc => !doc.text.startsWith('← All guides')));
+  assert.ok(index.some(doc => doc.url === '/mail/address' && doc.text.includes('inbox.day')), 'private mail is searchable');
   // The bang directory's rows (about 1.6 MB of HTML) have their own search
   // and must stay out; the /bangs entry keeps only the page's prose.
   const bangs = docs.filter(doc => doc.url.split('#')[0] === '/bangs');
@@ -147,5 +157,67 @@ test('published index excludes utility pages and every destination and anchor ex
       pages.set(path, await result.text());
     }
     if (hash) assert.ok(pages.get(path).includes(`id="${hash}"`), doc.url);
+  }
+});
+
+test('Blanc 2 desktop Search is icon-only and one Escape dismisses a typed query', async () => {
+  for (const path of ['/', '/features']) {
+    const { page, context } = await open(path);
+    try {
+      const trigger = page.locator('nav [data-site-search]');
+      assert.ok(await trigger.isVisible(), path);
+      assert.equal(await trigger.getAttribute('aria-label'), 'Search Blanc');
+      assert.match(await trigger.getAttribute('title'), /⌘K.*Ctrl\+K/);
+      assert.equal((await trigger.innerText()).trim(), '');
+      assert.equal((await trigger.boundingBox()).width, 44);
+      await trigger.click();
+      const input = page.locator('#site-search-input');
+      await input.fill('extensions');
+      await input.press('Escape');
+      await page.locator('#site-search').waitFor({ state: 'hidden', timeout: 2000 });
+      await page.locator('[data-site-search][aria-expanded="false"]').waitFor();
+    } finally { await context.close(); }
+  }
+});
+
+test('Blanc 2 quick links are keyboard accessible and open the selected guide', async () => {
+  const { page, context, requests } = await open('/');
+  try {
+    assert.ok(!requests.some(url => url.endsWith('search-index.json')));
+    await page.keyboard.press('Control+k');
+    const links = page.locator('#site-search nav a');
+    assert.deepEqual(await links.evaluateAll(items => items.map(a => a.getAttribute('href'))),
+      ['/features/island', '/features/command-palette', '/features/sync', '/download']);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await links.nth(1).evaluate(el => document.activeElement === el), true);
+    await page.keyboard.press('Enter');
+    await page.waitForURL(baseURL + '/features/command-palette');
+  } finally { await context.close(); }
+});
+
+test('Blanc 2 search fits small screens and recovers from a query with no results', async () => {
+  for (const [path, width, height] of [['/', 320, 650], ['/support', 390, 844], ['/download', 844, 390]]) {
+    const { page, context } = await open(path, width);
+    try {
+      await page.setViewportSize({ width, height });
+      await page.locator('[data-site-search]').click();
+      const input = page.locator('#site-search-input');
+      assert.equal(await input.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+      await input.fill('nomatchzzzzzzzz');
+      await page.getByText(/No results\. Try/).waitFor({ timeout: 5000 });
+      assert.equal(await page.locator('#site-search nav a:visible').count(), 4);
+      await input.fill('Glance');
+      await waitForResults(page);
+      await page.keyboard.press('ArrowDown');
+      assert.equal(await page.locator('#site-search-results a:focus').getAttribute('href'), '/features/glance');
+      assert.ok(await page.locator('#site-search').evaluate(dialog => {
+        const r = dialog.getBoundingClientRect();
+        return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
+          dialog.scrollWidth <= dialog.clientWidth && document.documentElement.scrollWidth <= innerWidth;
+      }), path);
+      await page.keyboard.press('Escape');
+      await page.locator('#site-search').waitFor({state: 'hidden'});
+    } finally { await context.close(); }
   }
 });

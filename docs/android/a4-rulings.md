@@ -25,7 +25,7 @@ The decisions made while building A4 (sync), each with what it costs if wrong. P
 
 - Background sync uses Chromium's own `BackgroundTaskScheduler`, not WorkManager. It's the same Android job underneath, already knows how to start Chromium with no window, and needs no new library. Cost if wrong: one job class to move.
 - Synced Recently closed moves to A4c, because the iPhone shows those rows only with the Spaces switch on. Cost if wrong: none until A4c.
-- This phone's tab icons aren't published yet, so other devices show their default icon. Cost if wrong: plainer rows elsewhere.
+- This phone's open tabs go out with their icons (since December 25, 2026): the 32px PNG Chromium's own icon database holds for the page, never fetched for Sync, for at most 256 tabs as on desktop. A page whose icon isn't there shows the default one. Cost if wrong: plainer rows elsewhere.
 - Other-device pages in the Quick Switcher open as a Favorite does. Cost if wrong: a small difference from the iPhone.
 - Tabs reach the runner at launch, when the app leaves the screen, and on the 30-second sweep. Cost if wrong: a shared tab can take that long to go out, on top of shipping's own delay.
 
@@ -93,6 +93,7 @@ Rulings:
 - **The band belongs to the palette, on or off Sync.** This phone's closes are kept in `blanc_closed.json` for 24 hours, 25 rows, as `RecentlyClosedStore.swift` keeps them. Other devices' rows and this phone's synced entry need the Spaces switch, because shipping's `closed` store is one a person agrees to. Cost if wrong: none; desktop and the iPhone do the same.
 - **A row is written when the tab closes, and Undo takes it off this phone only**, as on the iPhone. A peer that already synced keeps the row until it expires. Cost if wrong: a page shows as closed on another device for up to a day.
 - **Forget is a close button on the row, not a swipe.** The sent rows beside it already work this way. Cost if wrong: one gesture differs from the iPhone.
+- **Forget on a tab this phone closed takes the row out of the account** (owner, December 25, 2026), unlike the iPhone and desktop, where it leaves that device only and a peer keeps the row until it expires. The runner's `closed.remove` rewrites this phone's own entry without the row and hides another device's copy of the same id; opening a row from the band forgets it the same way. Undo is unchanged. Cost if wrong: none; the person asked for the row to go.
 - **A reopened row is an ordinary tab, even from a private tab**, as `reopenClosed` is on the iPhone: the band only holds ordinary pages, and a private reopen would lose the page for good. Cost if wrong: none.
 - **Clear all needs only Sync on, not the Spaces switch**, as `clearClosed` on the iPhone: what this phone already shared can always go. Desktop gates it on the switch. Cost if wrong: one more small write with the switch off.
 - **`/reopen` stays on its in-memory list of ten**, separate from the band, as on the iPhone.

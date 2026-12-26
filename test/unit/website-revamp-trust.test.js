@@ -113,7 +113,7 @@ test("release evidence, audit status and known Sync findings stay visible outsid
   );
 });
 test("home keeps product limits and links to detailed ownership, licensing and audit disclosures", () => {
-  const home = read("site/src/pages/blanc-1.astro").replace(/\s+/g, " ");
+  const home = read("site/src/pages/blanc-1/tour.astro").replace(/\s+/g, " ");
   for (const phrase of [
     "Chromium + Electron",
     "How they fit together",

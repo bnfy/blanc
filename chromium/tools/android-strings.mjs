@@ -39,7 +39,8 @@ export const ANDROID_KEYS = [
   'spaces.color.slate', 'tabGroups.closedToast', 'tabMenu.duplicate', 'tabMenu.moveToGroup', 'tabMenu.mute',
   'tabMenu.newGroup', 'tabMenu.pin', 'tabMenu.removeFromGroup', 'tabMenu.unmute', 'tabMenu.unpin', 'tabs.closedToast',
   'ws.editor.done',
-  // Find in page (A2 Task 6).
+  // Reader Mode and Find in page (A2 Task 6).
+  'reader.enter', 'reader.exit', 'reader.title', 'reader.unavailable', 'slash.reader.hint',
   'find.next', 'find.placeholder', 'find.prev', 'menu.findInPage',
   // Blocking (A3 Task 5), the iPhone's and desktop's words.
   'newtab.startup.failed', 'newtab.startup.retry', 'shield.adBlocking', 'shield.count.globalOff', 'shield.count.none',
@@ -67,7 +68,8 @@ export const ANDROID_KEYS = [
   'sync.error.pairNotFound', 'sync.error.pairUnavailable', 'sync.error.pairInvalid', 'sync.error.rateLimited',
   'sync.error.offline', 'sync.error.server', 'sync.error.serverError', 'sync.error.syncOn',
   'sync.error.nameTooShort', 'sync.error.weakPassphrase', 'sync.error.conflict', 'sync.error.erasurePending',
-  'settings.sync.sheet.notReady', 'settings.sync.pairing.expired',
+  'settings.sync.sheet.notReady', 'settings.sync.pairing.expired', 'settings.sync.sheet.joined',
+  'settings.sync.sheet.yourIphone', 'settings.sync.sheet.yourDevice',
   'sharedSpaces.title', 'sharedSpaces.explanation', 'sharedSpaces.confirm', 'sharedSpaces.count', 'sharedSpaces.tabs',
   'sharedSpaces.rejoin', 'sharedSpaces.copy', 'sharedSpaces.full', 'sharedSpaces.accountFull', 'sharedSpaces.unavailable',
   'sharedSpaces.shared', 'sharedSpaces.unsyncedTab', 'sharedSpaces.waiting', 'sharedSpaces.notSynced', 'sharedSpaces.fullState',

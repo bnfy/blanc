@@ -17,7 +17,8 @@ const common = {
   format: ['progress', ...(process.env.BLANC_ANDROID_REPORT ? [['json', process.env.BLANC_ANDROID_REPORT]] : [])],
 };
 
-// The @all scenarios of F2–F8, F12 and F18 that Android has built, and the phone-only F31 and F56.
+// The @all scenarios of F2–F8, F12 and F18 that Android has built, the phone-only F31 and F56, and
+// Reader Mode (F58).
 // Left out: F3-2 (the Island's dots, A3), F4-4 (session isolation, no observable on a phone),
 // F5-2/F5-4/F5-5/F5-9–F5-11 (search engines and suggestions, A5), F7-2 (/downloads, A5), and
 // F12-8 (site controls reporting HTTPS: no Android surface yet).
@@ -33,6 +34,7 @@ export const RUNNABLE = [
   '@F18-1',
   '@F31-11',
   '@F56-1', '@F56-2', '@F56-3',
+  '@F58-1', '@F58-2', '@F58-3',
 ];
 
 const tags = RUNNABLE.join(' or ');

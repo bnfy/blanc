@@ -154,6 +154,13 @@ async function main(argv) {
       await d.waitForUrl(PAGE);
       await expect('A to Z survives a relaunch', {sort: 'az', rows: ['Recipes', 'Work', 'Mail', 'News', 'Weather']});
 
+      await tap(byId('favSort'));
+      await tap(sheetItem('Your order'));
+      await expect('Your order is the order inside the folder', {sort: 'yours', sheet: false, rows: ['Work', 'Recipes', 'News', 'Weather', 'Mail']});
+      await tap(byId('favSort'));
+      await tap(sheetItem('A to Z'));
+      await expect('back to A to Z', {sort: 'az', rows: ['Recipes', 'Work', 'Mail', 'News', 'Weather']});
+
       await tap(moreOf('News'));
       await expect('a favorite\'s menu', {sheet: true});
       await tap(sheetItem('Move to…'));
@@ -240,6 +247,9 @@ async function main(argv) {
       // The page asks where the Island sits rather than trusting what a Start Page last saw.
       if (theme === 'light') {
         await d.page(`localStorage.setItem('blanc.android.island', 'bottom')`);
+        // setPref force-stops the app, and a tab stopped as its page opens comes back as the page
+        // before it (nearly every time when measured, and never after 6 s): let it be saved first.
+        sleep(6);
         await d.setPref('<string name="blanc.island_position">top</string>', 'blanc.island_position');
         await d.waitForUrl(PAGE);
         let island = null;

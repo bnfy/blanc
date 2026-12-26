@@ -16,7 +16,7 @@
     if (hour >= 17 && hour < 19) return 'dusk';
     return 'night';
   }
-  function createController({ now = () => new Date(), isVisible, loadImage, render,
+  function createController({ mobile = false, now = () => new Date(), isVisible, loadImage, render,
     reducedMotion = () => false, schedule = setTimeout, cancel = clearTimeout }) {
     let dynamic = false, custom = null, timer = null, generation = 0, applied = null;
     let kickturn = null, carve = false;
@@ -45,7 +45,8 @@
         if (kickturn) {
           const night = kickturn === 'dark' || (kickturn === 'auto' && phaseForTime(date) === 'night');
           phase = night ? 'kickturn-night' : 'kickturn';
-          image = 'start-page-kickturn' + (carve ? '-carve' : '') + (night ? '-night' : '') + '.webp';
+          image = mobile ? 'start-page-' + phase + '.png'
+            : 'start-page-kickturn' + (carve ? '-carve' : '') + (night ? '-night' : '') + '.webp';
         } else {
           phase = phaseForTime(date);
           image = ARTWORK[phase];
@@ -162,6 +163,7 @@
       swapFrame = win.requestAnimationFrame(sync);
     }
     const controller = createController({
+      mobile: ['android', 'ios'].includes(doc.documentElement.dataset.platform),
       isVisible: () => viewVisible && !doc.hidden,
       reducedMotion: () => motion.matches,
       schedule: (fn, delay) => win.setTimeout(fn, delay),

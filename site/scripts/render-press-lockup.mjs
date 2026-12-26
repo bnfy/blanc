@@ -23,23 +23,19 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const sharp = createRequire(path.join(ROOT, 'package.json'))('sharp');
 const OUT = path.join(ROOT, 'site/public/press');
 // Each master's own box, which the clear space is measured from.
-// The homepage uses 22% for the square Sunrise and 78% for the lettering.
-// Use the full-size embedded Sunrise from Blanc's horizontal master so the
-// 3000px press PNG stays sharp. Keep the original light and dark letter paths.
-const mailMark = 179.25;
+// Keep the published press dimensions and center Ping and the original lettering.
+const mailBox = [814.75, 179.25];
 const LOGOS = [
   {
     name: 'blanc-lockup',
     box: [531.34, 138], boxText: 'viewBox="0 0 531.34 138.00" width="531.34" height="138.00"',
     masters: { ink: 'docs/design-system/wordmark/blanc-wordmark-horizontal-light.svg', white: 'docs/design-system/wordmark/blanc-wordmark-horizontal-dark.svg' },
   },
-  // Blancmail's own emails (bnfy/blanc-mail) still draw the earlier 480 × 93
-  // blanc-mail-lockup-*-480.png at 220 × 43, so this logo makes no email PNG
-  // until they move to the wordmark.
+  // Older mail clients use a fixed 480 × 93 slot.
   {
     name: 'blanc-mail-lockup',
-    email: false,
-    box: [mailMark + 635.5, mailMark], boxText: 'viewBox="0 0 649.80 205" width="649.80" height="205"',
+    emailHeight: 93,
+    box: mailBox, boxText: 'viewBox="-30.1 -26 710 224" width="649.80" height="205"',
     masters: { ink: 'site/public/mail/wordmark/blancmail-wordmark-light.svg', white: 'site/public/mail/wordmark/blancmail-wordmark-dark.svg' },
   },
 ];
@@ -59,10 +55,16 @@ function compose(logo, color, viewBox) {
   const master = fs.readFileSync(path.join(ROOT, file), 'utf8');
   if (!master.includes(logo.boxText)) throw new Error(`${file}: unexpected box; expected ${logo.boxText}`);
   if (logo.name === 'blanc-mail-lockup') {
-    const sunrise = fs.readFileSync(path.join(ROOT, LOGOS[0].masters.ink), 'utf8').match(/<image .*?href="(data:image\/png;base64,[^"]+)"/)?.[1];
+    const tone = color === 'ink' ? 'light' : 'dark';
+    const ping = fs.readFileSync(path.join(ROOT, 'site/public/mail/wordmark', `ping-${tone}.png`)).toString('base64');
     const letters = master.match(/<g fill="#[0-9A-F]+" transform="translate\(7.15 94\)">.*<\/g>/)?.[0];
-    if (!sunrise || !letters) throw new Error('Unexpected Sunrise or Blancmail lettering master');
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox.join(' ')}" width="${viewBox[2]}" height="${viewBox[3]}" role="img" aria-labelledby="name description"><title id="name">Blancmail</title><desc id="description">Gold Sunrise beside the Blancmail lettering.</desc><image width="${mailMark}" height="${mailMark}" href="${sunrise}"/><g transform="translate(${mailMark - 7.15} ${(mailMark - 102.5) / 2 - 93.5})">${letters}</g></svg>\n`;
+    if (!letters) throw new Error('Unexpected Blancmail lettering master');
+    const width = 102.5 * 1.51;
+    const height = width * 561 / 793;
+    const offset = width + 102.5 * 0.39;
+    const x = (mailBox[0] - offset - 635.5) / 2;
+    const cy = mailBox[1] / 2;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox.join(' ')}" width="${viewBox[2]}" height="${viewBox[3]}" role="img" aria-labelledby="name description"><title id="name">Blancmail</title><desc id="description">Ping beside the Blancmail lettering.</desc><image x="${x}" y="${cy - height / 2}" width="${width}" height="${height}" href="data:image/png;base64,${ping}"/><g transform="translate(${x + offset - 7.15} ${cy - 144.75})">${letters}</g></svg>\n`;
   }
   return master.replace(logo.boxText, `viewBox="${viewBox.join(' ')}" width="${viewBox[2]}" height="${viewBox[3]}"`);
 }
@@ -77,26 +79,29 @@ const files = (name, color) => ({
 });
 
 for (const logo of LOGOS) for (const color of Object.keys(logo.masters)) {
+  if (process.argv.includes('--mail') && logo.name !== 'blanc-mail-lockup') continue;
   const viewBox = paddedBox(logo.box);
   const height = (width) => Math.round(width * viewBox[3] / viewBox[2]);
   const f = files(logo.name, color);
   const svg = compose(logo, color, viewBox);
   if (check) {
     if (!fs.existsSync(f.svg) || fs.readFileSync(f.svg, 'utf8') !== svg) problems.push(`${rel(f.svg)} no longer matches its master`);
-    const rasters = [[f.png, PNG_WIDTH], ...(logo.email === false ? [] : [[f.email, EMAIL_PNG_WIDTH]]), ...f.previews.map(([w, p]) => [p, w])];
+    const rasters = [[f.png, PNG_WIDTH], [f.email, EMAIL_PNG_WIDTH], ...f.previews.map(([w, p]) => [p, w])];
     for (const [file, width] of rasters) {
       if (!fs.existsSync(file)) { problems.push(`${rel(file)} is missing`); continue; }
       const meta = await sharp(file).metadata();
-      if (meta.width !== width || Math.abs(meta.height - height(width)) > 1) problems.push(`${rel(file)} is ${meta.width} × ${meta.height}, expected ${width} × ${height(width)}`);
+      const expectedHeight = file === f.email && logo.emailHeight ? logo.emailHeight : height(width);
+      if (meta.width !== width || Math.abs(meta.height - expectedHeight) > 1) problems.push(`${rel(file)} is ${meta.width} × ${meta.height}, expected ${width} × ${expectedHeight}`);
     }
     continue;
   }
   fs.writeFileSync(f.svg, svg);
   const density = (width) => 72 * width / viewBox[2];
   await sharp(Buffer.from(svg), { density: density(PNG_WIDTH) }).resize({ width: PNG_WIDTH }).png({ compressionLevel: 9 }).toFile(f.png);
-  if (logo.email !== false) {
-    await sharp(Buffer.from(svg), { density: density(EMAIL_PNG_WIDTH) * 2 }).resize({ width: EMAIL_PNG_WIDTH }).png({ compressionLevel: 9 }).toFile(f.email);
-  }
+  const email = sharp(Buffer.from(svg), { density: density(EMAIL_PNG_WIDTH) * 2 });
+  if (logo.emailHeight) email.resize(EMAIL_PNG_WIDTH, logo.emailHeight, { fit: 'cover' });
+  else email.resize({ width: EMAIL_PNG_WIDTH });
+  await email.png({ compressionLevel: 9 }).toFile(f.email);
   for (const [width, file] of f.previews) {
     await sharp(Buffer.from(svg), { density: density(width) * 2 }).resize({ width }).webp({ quality: 90, alphaQuality: 100 }).toFile(file);
   }

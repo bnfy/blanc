@@ -91,7 +91,7 @@ measurement stays off until the visitor turns it on there. Anything needing a **
 `shots/**` (the Island figures' page captures) — lives in `public/`; never hash or
 rename these.
 
-**Blanc 2.0 website rebrand (owner decisions, December 11–12, 2026; PR #1934; readiness plan G9 Phase 5):** every `blanc.day` page, share card (`render-og-cards.mjs`, `render-press-card.mjs`) and media-kit logo is on **Allo**, **Champagne** surfaces (`--site-*` in `site.css`, repeated in `revamp.css` and `home.css`; `test/unit/site-cream.test.js`) and the custom sculpted `B-l-a-n-c` wordmark masters in `docs/design-system/wordmark/` (**H3** horizontal, **S2** stacked, **H4** lettering-only). There is **no tagline** for Blanc or Blancmail: “A little less browser.” was retired on December 12, 2026 (`docs/website-tagline-retirement-2026-12-12.json`). Product replicas keep the released app's faces and look until Blanc 2.0 ships. Blanc's emails (`cloudflare/newsletter-worker/src/email.js`) use Allo, Champagne and the H3 lockup's 480px PNG; Blancmail's emails, in bnfy/blanc-mail, still show the earlier `blanc-mail-lockup-*-480.png`, which `render-press-lockup.mjs` leaves alone.
+**Blanc 2.0 website rebrand (owner decisions, December 11–12, 2026; PR #1934; readiness plan G9 Phase 5):** every `blanc.day` page, share card (`render-og-cards.mjs`, `render-press-card.mjs`) and media-kit logo is on **Allo**, **Champagne** surfaces (`--site-*` in `site.css`, repeated in `revamp.css` and `home.css`; `test/unit/site-cream.test.js`) and the custom sculpted `B-l-a-n-c` wordmark masters in `docs/design-system/wordmark/` (**H3** horizontal, **S2** stacked, **H4** lettering-only). There is **no tagline** for Blanc or Blancmail: “A little less browser.” was retired on December 12, 2026 (`docs/website-tagline-retirement-2026-12-12.json`). Product replicas keep the released app's faces and look until Blanc 2.0 ships. Blanc's emails (`cloudflare/newsletter-worker/src/email.js`) use Allo, Champagne and the H3 lockup's 480px PNG; Blancmail uses the Ping lockup for its email PNGs, including earlier 480px links.
 
 **The lockup:** `components/BlancLockup.astro` draws the wordmark inline at
 the masters' exact geometry: `horizontal` (H3; the 52px masthead's small size
@@ -230,21 +230,7 @@ runbook in its README). `website` is a honeypot; the Worker keeps a filled one
 off the list but quarantines the address (`hp:`, 30-day TTL, visible in the
 export) since autofill is the one way a human trips it — see the README.
 The endpoint constant lives in the component, so a Worker URL change
-means a site redeploy. The Worker stores only email + signup timestamp in KV;
-no double opt-in yet and unsubscribe is manual (token-gated DELETE) until a
-sending provider is chosen. The privacy page's "Newsletter (optional)" section
-describes exactly this contract — change them together or not at all.
-`components/NewsletterPrompt.astro` is the discreet signup card BaseLayout
-adds to measured, non-legal pages (not `/mail*`, `/ambassadors`, `/patron`, `/teams`):
-bottom corner, shown once per visit only after 8 s on the page and a quarter of it read,
-never while the footer form is on screen, no focus stealing. "Not now" snoozes
-it 60 days and a request from either form stops it for good, through one
-`localStorage` entry (`blanc-newsletter-prompt-v1`) that the privacy page
-discloses. It submits through NewsletterForm's script
-(`form[data-newsletter-prompt]`, `blanc:newsletter-requested` event), so the
-Worker contract stays in one place; `test/site/newsletter-prompt.test.mjs`.
-Add `?newsletter-card` to a page's URL to show it at once for checking; that
-ignores and never writes the memory.
+means a site redeploy. The address joins the list after email confirmation. The footer form is the only signup surface. The last page using the timed signup card, `/android-beta`, now redirects to the Android tab on Download. The older local dismissal entry may still be present on returning devices.
 
 **Blanc Patron (`/patron`):** the footer and the homepage’s studio links
 point here (the header dropped its Patron link on November 23, 2026). It
@@ -258,25 +244,12 @@ law needs), and offers Patrons priority feature requests: requests emailed to
 support@blanc.day from the checkout address are read and answered first.
 Patron still unlocks no browser features.
 
-**Mail page (`/mail`, owner, December 4, 2026):** rebuilt in the Blancmail
-brand as an Apple-style product page on warm paper (Direction A, chosen from
-three mockups). It is soft and light: no gold envelope, no dark gold stage, and
-gold only in the wordmark's Sunrise and small text ("we're softening up to
-target a wider demo"). The order is the hero (the Blancmail wordmark, "A better
-place for your mail.", one primary action: Join the beta on TestFlight
-(`mail-iphone-beta.json`, owner, December 7, 2026), with Reserve your address
-while `mail-reservations.json` says `open` and the waitlist as quiet links; then the Mac capture with the iPhone
-standing at its right edge), the Blanc address (the lead feature), one chapter
-per feature (`chapters` in `mail.astro`: a Mac | iPhone radio switch where both
-apps have it, one device otherwise), "And the details" as a two-column list,
-pricing, questions and a light closing with the waitlist. `/mail` is set in
+**Mail page (December 26, 2026).** The Blanc 2 overview gives the app and hosted encrypted mail equal billing. /mail/address checks availability on request. Vacation Mode pairs photography with a bold return date. Use the approved Ping envelope with the existing lettering throughout Blancmail, including the Browser promotion. Keep the separate Blanc Browser identity intact. The Mail pages use
 **Allo**, the Mail apps' typeface, not Blubird and Instrument Sans: Allo
 Variable 1.2.3 (OFL) cut to Latin and to the weights and roundness the page
 uses by `scripts/build-mail-brand.py`, which also writes the web copies of the
 approved wordmark into `public/mail/wordmark/` (their `?v=` is the SVG's SHA-256
-prefix), plus `blancmail-lettering-light.svg`, the lettering alone: the Mail bar
-shows no Sunrise (owner, December 4, 2026), only the `/mail` hero shows the whole
-wordmark. `styles/mail-brand.css` holds the face and the paper tokens; the Mail
+prefix), plus `blancmail-lettering-light.svg`, the lettering alone. The Mail bar pairs the lettering with Ping. `styles/mail-brand.css` holds the face and the paper tokens; the Mail
 bar loads it, so every `/mail/*` page gets the paper bar too. **Blubird is never
 used with Blancmail** (owner, December 4, 2026): every `/mail/*` page's `<main>`
 carries `.mail-type`, so its headings are Allo Black (the reserve page keeps its
@@ -319,22 +292,13 @@ heading, title, meta description, FAQ answer and alt text says Blancmail, never
 and survey Workers' emails still say "Blanc Mail" until they are changed and
 deployed on their own.
 
-**Blanc for Teams (`/teams`):** a pilot interest page for branded builds,
-from the draft in the "Blanc for Teams pilot" doc (October 18, 2026). It is not in
-the sitemap, the header or the footer, search engines are told not to index it, shows no price, and its one call
-to action is an email to support@blanc.day; the name and the contact link are
-constants at the top of `pages/teams.astro`. Every sentence, meta copy
-included, is recorded in `docs/website-teams-claims-v1.37.json`, and
-`test/unit/website-feature-evidence.test.js` fails on unrecorded copy or on the
-draft wording it corrected. Name no third-party providers there.
+The former Blanc for Teams page at `/teams` redirects to `/support#contact`.
+Its pilot copy is archived in `docs/website-teams-claims-v1.37.json`.
 
-**Blancmail waitlist:** `components/MailWaitlistForm.astro` (on `/mail`, twice,
-and in the Mail bar) posts `{email, website}` to the same Worker's
-`/mail-waitlist` route. It is a separate double opt-in list under its own
-`mailwait*` KV prefixes, never joins the newsletter, and is purged after the
-Mail launch announcement (runbook in the Worker README). The form copy, the
-Worker contract and the privacy page's `#mail-waitlist` section must change
-together.
+**Retired lists:** The newsletter Worker retains the original removal links
+for Blancmail and the Android beta. Old confirmation links show download
+options. See the Worker README and the privacy page's `#mail-waitlist` and
+`#android-beta` sections. Address reservations are separate.
 
 **Blancmail survey:** `pages/mail/survey.astro` and
 `components/MailSurveyForm.astro` post anonymous answers to the separate

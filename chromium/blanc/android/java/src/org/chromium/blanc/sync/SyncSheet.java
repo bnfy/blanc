@@ -22,6 +22,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import org.chromium.base.ActivityState;
+import org.chromium.base.ApplicationStatus;
 import org.chromium.base.Callback;
 import org.chromium.blanc.island.R;
 import org.chromium.blanc.sync.SyncSheetModel.Row;
@@ -104,6 +106,8 @@ public final class SyncSheet {
     private @Nullable String mPairingCode;
     private long mPairingExpiresAt;
     private final Runnable mCodeCheck = this::checkPairingCode;
+    private boolean mWatching;
+    private final Runnable mJoinCheck = this::checkJoined;
     private @Nullable Runnable mOnClosed;
     private @Nullable LinearLayout mCard;
     private final List<View> mNotes = new ArrayList<>();
@@ -126,7 +130,9 @@ public final class SyncSheet {
         }
         mDialog.setOnDismissListener(d -> {
             mList.removeCallbacks(mCodeCheck);
+            mList.removeCallbacks(mJoinCheck);
             if (mPairingCode != null) mRunner.call("sync.cancelPairing", "[]", r -> {});
+            mPairingCode = null;
             mCode = "";
             mPassphrase = "";
             if (mOnClosed != null) mOnClosed.run();
@@ -429,12 +435,22 @@ public final class SyncSheet {
     private void beginPairing() {
         mRunner.call("sync.beginPairing", "[]", reply -> {
             JSONObject value = value(reply);
+            if (!mDialog.isShowing()) {
+                // Nobody will see this code: take it back instead of leaving it good for ten minutes.
+                if (value != null && value.optBoolean("ok")) {
+                    mRunner.call("sync.cancelPairing", "[]", r -> {});
+                }
+                return;
+            }
             if (value != null && value.optBoolean("ok")) {
                 mPairingCode = value.optString("code");
                 mPairingExpiresAt = SyncSheetModel.codeExpiry(
                         value.optLong("expiresAt"), System.currentTimeMillis());
                 mScrollToPairing = true;
-                codeExpired();
+                // Told for every code: the runner may be a new one that has heard nothing yet.
+                mWatching = false;
+                watch(true);
+                if (!codeExpired()) checkJoinedLater();
             } else if (value != null) {
                 mError = errorText(value.optString("error"));
             }
@@ -462,6 +478,67 @@ public final class SyncSheet {
 
     private void checkPairingCode() {
         if (codeExpired()) render();
+    }
+
+    /** The runner reads the account for the device that takes the code only while the code can be seen. */
+    private void watch(boolean seen) {
+        if (mWatching == seen) return;
+        mWatching = seen;
+        mRunner.call("sync.setPairingWatch", "[" + seen + "]", r -> {});
+    }
+
+    private void checkJoinedLater() {
+        mList.removeCallbacks(mJoinCheck);
+        mList.postDelayed(mJoinCheck, SyncSheetModel.JOIN_CHECK_MILLIS);
+    }
+
+    /**
+     * A code works once. When another device has used the shown one it comes off the sheet, which
+     * names the device. A runner that no longer knows of a code (Android ends it in normal use)
+     * says nothing about this one, so it stays up for its ten minutes.
+     */
+    private void checkJoined() {
+        String shown = mPairingCode;
+        if (shown == null) return;
+        boolean seen = ApplicationStatus.getStateForActivity(mActivity) != ActivityState.STOPPED;
+        watch(seen);
+        if (!seen) {
+            checkJoinedLater();
+            return;
+        }
+        mRunner.call("sync.pairingState", "[]", reply -> {
+            // Closed, expired or replaced meanwhile: a newer code has a check of its own.
+            if (!shown.equals(mPairingCode)) return;
+            JSONObject joined = joined(reply);
+            if (joined == null) {
+                checkJoinedLater();
+                return;
+            }
+            mList.removeCallbacks(mCodeCheck);
+            mPairingCode = null;
+            mError = null;
+            mNotice = mActivity.getString(R.string.blanc_settings_sync_sheet_joined, deviceName(joined));
+            render();
+        });
+    }
+
+    /** The device that used the code, or null: nobody asked for this, so a failure shows nothing. */
+    private static @Nullable JSONObject joined(String reply) {
+        try {
+            JSONObject state = new JSONObject(reply).optJSONObject("value");
+            return state == null ? null : state.optJSONObject("joined");
+        } catch (JSONException e) {
+            return null;
+        }
+    }
+
+    /** A joining device by its name, or by its kind if it gave none, as Blanc on a computer has it. */
+    private String deviceName(JSONObject device) {
+        String name = device.optString("name");
+        if (!name.isEmpty() && !name.equals("unknown device")) return name;
+        return text("ios".equals(device.optString("platform"))
+                ? R.string.blanc_settings_sync_sheet_your_iphone
+                : R.string.blanc_settings_sync_sheet_your_device);
     }
 
     private void pairing() {

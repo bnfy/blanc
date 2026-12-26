@@ -40,7 +40,8 @@ test('desktop and phone show one alternative alongside Blanc, with or without sc
       for (const { url } of data.sources) assert.ok(links.includes(url));
       const checked = await page.locator('main time').allInnerTexts();
       const date = new Date(data.checked + 'T00:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
-      assert.deepEqual(checked, [date, date]);
+      const sourceDate = new Date(data.sourcesChecked + 'T00:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+      assert.deepEqual(checked, [date, date, sourceDate]);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     } finally { await page.close(); }
   }

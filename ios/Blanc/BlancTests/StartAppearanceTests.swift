@@ -12,8 +12,17 @@ final class StartAppearanceTests: XCTestCase {
         let clock = StartAppearanceStore(directory: directory()).clock
         XCTAssertEqual(clock["newtabClockFont"] as? String, "allo")
         XCTAssertEqual(clock["newtabClockHeight"] as? Int, 100)
+        XCTAssertEqual(clock["newtabClockWeight"] as? Int, 870)
+        XCTAssertEqual(clock["newtabClockStyle"] as? String, "solid")
+    }
+
+    func testExistingClockOverridesRetainTheOldGlassDefaults() throws {
+        let dir = directory()
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: ["newtabClockColor": "sage"])
+            .write(to: dir.appendingPathComponent("start-appearance.json"))
+        let clock = StartAppearanceStore(directory: dir).clock
         XCTAssertEqual(clock["newtabClockWeight"] as? Int, 450)
-        // The iPhone keeps Liquid Glass (owner, 2026-11-15); Android is solid only.
         XCTAssertEqual(clock["newtabClockStyle"] as? String, "glass")
     }
 

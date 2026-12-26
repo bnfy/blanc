@@ -38,6 +38,28 @@ public class IslandMenuTest {
                 IslandMenu.items(web()));
     }
 
+    // An article offers Reader Mode after Find in Page; while reading, the way out of it. Page Zoom
+    // would change the page underneath, and the reader has its own text size.
+    @Test
+    public void anArticleOffersTheReaderAndReadingOffersTheWayOut() {
+        IslandMenu.Context c = web();
+        c.readerAvailable = true;
+        assertEquals(List.of(Item.of(Kind.FIND), Item.reader(false), Item.of(Kind.PAGE_ZOOM), Item.desktopSite(false)),
+                IslandMenu.items(c).subList(5, 9));
+        c.readerActive = true;
+        assertEquals(List.of(Item.of(Kind.FIND), Item.reader(true), Item.desktopSite(false), Item.of(Kind.NEW_PRIVATE_TAB)),
+                IslandMenu.items(c).subList(5, 9));
+        assertEquals("READER(true)", Item.reader(true).toString());
+    }
+
+    @Test
+    public void theStartPageNeverOffersTheReader() {
+        IslandMenu.Context c = new IslandMenu.Context();
+        c.startPage = true;
+        c.readerAvailable = true;
+        assertFalse(IslandMenu.items(c).contains(Item.reader(false)));
+    }
+
     // #1445: Request Desktop Website, or Request Mobile Website once the tab asked for it.
     @Test
     public void theSiteRequestFollowsTheTab() {

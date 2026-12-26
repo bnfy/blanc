@@ -112,14 +112,16 @@ test('the card is an overlay: it opens unless minimized, whatever the page holds
 });
 
 // Minimized, the card is a capsule in the footer's left group, right after
-// the Mahjong pill, the Sunrise before the Blancmail lettering (shipping #1876).
-test('the minimized card is a footer capsule after Mahjong: the Sunrise, then the lettering', () => {
+// the Mahjong pill, Ping before the Blancmail lettering (shipping #1876).
+test('the minimized card is a footer capsule after Mahjong: Ping, then the lettering', () => {
   const html = read('pages/newtab.html');
   assert.match(html, /<span id="mahjongPill"[\s\S]*?<\/span>\s*<button id="blancmailPromoPill"[\s\S]*?<\/button>\s*<span id="whatsNew"/);
   const pill = /<button id="blancmailPromoPill"[\s\S]*?<\/button>/.exec(html)[0];
-  assert.deepEqual([...pill.matchAll(/<img [^>]*src="([^"]+)"/g)].map(m => m[1]), ['sunrise-mark.png', 'blancmail-lettering-light.svg']);
+  assert.deepEqual([...pill.matchAll(/<img [^>]*src="([^"]+)"/g)].map(m => m[1]), ['blancmail-wordmark-light.svg#ping', 'blancmail-lettering-light.svg']);
+  assert.match(pill, /srcset="blancmail-wordmark-dark\.svg#ping"/);
   for (const tone of ['light', 'dark']) {
     const wordmark = read(`pages/blancmail-wordmark-${tone}.svg`);
+    assert.match(wordmark, /<view id="ping" viewBox=/);
     const lettering = read(`pages/blancmail-lettering-${tone}.svg`);
     assert.doesNotMatch(lettering, /<image/);
     assert.equal(/<g [\s\S]*<\/g>/.exec(lettering)[0], /<g [\s\S]*<\/g>/.exec(wordmark)[0]);

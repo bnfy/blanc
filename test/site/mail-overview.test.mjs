@@ -38,98 +38,97 @@ const snapshot = async (page, name, fullPage = false) => {
   if (qa) await page.screenshot({ path: qa + '/' + name + '.png', fullPage });
 };
 
-test('postage frames the headline, with the device action first and no overflow', async () => {
-  for (const [width, height] of [[1536,1024],[390,844],[320,640],[360,720],[375,667],[430,932],[520,880],[700,990],[701,800],[768,1024],[901,720],[951,779],[1366,768],[1440,900],[1920,1080]]) {
-    const { page, context, pageErrors } = await openPage('/mail', width, {viewport:{ width, height }});
-    try {
-      const hero = page.locator('.mail-hero');
-      await snapshot(page, 'hero-'+width);
-      if ([390,1536].includes(width)) await snapshot(page, 'overview-'+width, true);
-      assert.deepEqual(pageErrors, []);
+test('the film fills the first screen and both choices stay clear of its controls', async () => {
+  const {page,context} = await openPage('/mail');
+  try {
+    const title = page.locator('#mail-hero-title');
+    assert.equal(await title.textContent(), 'Private email for Mac and iPhone.');
+    assert.equal(await page.title(), 'Blancmail — Private email for Mac and iPhone');
+    assert.equal(await page.locator('.mail-footer .website-footer-identity p').textContent(), await title.textContent());
+    for (const width of [320,360,375,390,430,520,700,701,768,800,801,901,951,1025,1100,1366,1440,1536,1920]) {
+      await page.setViewportSize({width,height:844});
       assert.ok(await fitsWidth(page), width+'px');
-      assert.equal((await hero.locator('h1').innerText()).replace(/\s+/g, ' '), 'Look forward to the mail.');
-      assert.equal(await hero.locator('.print').count(), 4);
-      assert.equal(await hero.locator('.stamp img').evaluateAll(images => images.every(i => i.naturalWidth > 0)), true);
-      assert.equal(await hero.locator('.mail-phone-link').getAttribute('href'), iphoneBeta.joinUrl);
-      const downloads = page.locator('a[href="' + macRelease.downloadUrl + '"]');
-      assert.equal(await downloads.count(), 3);
-      assert.deepEqual((await downloads.allTextContents()).map(text => text.trim()), Array(3).fill('Download Mac beta'));
-      assert.match(await page.locator('#mac small').innerText(), /Mac beta/);
-      if (width > 700) assert.match(await hero.locator('.mail-access small').innerText(), /Mac beta free for 14 days/);
-      assert.match(await page.locator('#pricing').innerText(), /Mac beta free for 14 days/);
-      if (width > 900) {
-        const note = await hero.locator('.mail-access small').boundingBox();
-        assert.ok(note.y + note.height <= height, width + 'px: the trial terms fit in the first viewport');
+      const hero = page.locator('.mail-hero');
+      assert.match(await hero.innerText(), /up to five accounts on Mac/);
+      assert.match(await hero.innerText(), /encrypted inbox.day mailbox/);
+      assert.deepEqual(await hero.locator('a').evaluateAll(links => links.map(a => a.getAttribute('href'))), ['#features','/mail/address']);
+      const frame = await hero.locator('.mail-film').boundingBox();
+      assert.equal(frame.y, 0, width+'px');
+      assert.equal(frame.width, width);
+      assert.ok(frame.height >= 843, width+'px');
+      const toggle = await hero.locator('.film-toggle').boundingBox();
+      for (const link of await hero.locator('a').all()) {
+        const box = await link.boundingBox();
+        assert.ok(box.x+box.width <= width && box.height >= 44, width+'px');
+        assert.ok(box.x+box.width <= toggle.x || box.y+box.height <= toggle.y || toggle.y+toggle.height <= box.y, width+'px');
       }
-      const primary = width <= 700 ? '.mail-phone-link' : '.mail-mac-link';
-      assert.equal(await hero.locator(primary).evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(35, 28, 17)');
-      const signIn = page.locator('.mail-bar .mail-sign-in');
-      assert.ok(await signIn.isVisible());
-      assert.equal(await signIn.getAttribute('href'), 'https://mail.inbox.day/');
-      assert.equal(await hero.locator('h1').evaluate(el => Math.round(el.clientHeight/parseFloat(getComputedStyle(el).lineHeight))), 2, width+'px');
-    } finally { await context.close(); }
-  }
+    }
+  } finally { await context.close(); }
 });
 
-test('four different stamps move with scroll, reverse, and hold still with Reduce Motion', async () => {
-  for (const width of [390,701,768,951,1440]) {
-    const {page, context} = await openPage('/mail',width, {reducedMotion:'no-preference'});
-    try {
-      const transforms = () => page.locator('.stamp').evaluateAll(stamps => stamps.map(s => getComputedStyle(s).transform));
-      const rest = await transforms();
-      const scroll = async y => page.evaluate(y => window.scrollTo({top:y,behavior:'instant'}),y);
-      await scroll(245);
-      await page.waitForFunction(() => Number(document.querySelector('.postage').style.getPropertyValue('--travel')) > .15);
-      await snapshot(page, 'scroll-'+width);
-      const hero = await page.locator('.mail-hero').boundingBox();
-      await scroll(hero.height * .58);
-      await page.waitForFunction(() => Number(document.querySelector('.postage').style.getPropertyValue('--travel')) > .6);
-      await snapshot(page, 'edge-'+width);
-      const moved = await transforms();
-      assert.ok(moved.every((t,i) => t !== rest[i]));
-      assert.equal(new Set(moved).size,4);
-      await scroll(0);
-      await page.waitForFunction(() => document.querySelector('.postage').style.getPropertyValue('--travel') === '0');
-      assert.deepEqual(await transforms(),rest);
-      await page.emulateMedia({ reducedMotion:'reduce' });
-      await scroll(260);
-      await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-      assert.deepEqual(await transforms(),rest);
-    } finally { await context.close(); }
-  }
+test('device previews settle once and the FAQ works with or without motion', async () => {
+  const {page, context} = await openPage('/mail', 1280, {reducedMotion:'no-preference'});
+  try {
+    const lines = page.locator('#mail-hero-title > span');
+    const delays = await lines.evaluateAll(nodes => nodes.map(el => parseFloat(getComputedStyle(el).animationDelay)));
+    assert.equal(delays.length, 3);
+    assert.ok(delays[0] < delays[1] && delays[1] < delays[2]);
+    const device = page.locator('#mac .mail-device');
+    await device.scrollIntoViewIfNeeded();
+    await page.waitForSelector('#mac .mail-tour-photo[data-arrived]');
+    assert.equal(await device.evaluate(el => getComputedStyle(el).animationName), 'mail-device-in');
+    const portrait = page.locator('#address .mail-person');
+    await portrait.scrollIntoViewIfNeeded();
+    await page.waitForSelector('#address .mail-tour-photo[data-arrived]');
+    assert.match(await portrait.evaluate(el => getComputedStyle(el).animationName), /mail-portrait-in/);
+    const summary = page.locator('#support summary').first();
+    await summary.press('Enter');
+    const answer = page.locator('#support details[open] p').first();
+    await answer.waitFor({ state: 'visible', timeout: 2000 });
+    assert.equal(await answer.evaluate(el => getComputedStyle(el).animationName), 'mail-unfold');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    for (const el of [lines.first(), device, portrait, answer]) {
+      assert.equal(await el.evaluate(node => getComputedStyle(node).animationName), 'none');
+    }
+    await summary.press('Enter');
+    assert.equal(await answer.count(), 0);
+  } finally { await context.close(); }
 });
 
+test('reduced motion starts on the poster and leaves playback to the visitor', async () => {
+  const {page,context} = await openPage('/mail', 390);
+  try {
+    const movie = page.locator('.mail-film video');
+    await page.locator('.mail-film img').evaluate(img => img.decode());
+    const bar = page.locator('.mail-bar');
+    assert.equal(await bar.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+    await page.evaluate(() => scrollTo({top:120,behavior:'instant'}));
+    await page.waitForFunction(() => document.querySelector('.mail-bar').hasAttribute('data-scrolled'));
+    assert.equal(await bar.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
+    assert.equal(await movie.getAttribute('src'), null);
+    assert.ok(await movie.evaluate(el => el.paused && el.muted && el.loop && el.playsInline));
+    const button = page.getByRole('button', { name: 'Play film' });
+    await page.evaluate(() => scrollTo({top:0,behavior:'instant'}));
+    await button.click();
+    assert.equal(await movie.getAttribute('src'), await movie.getAttribute('data-src'));
+  } finally { await context.close(); }
+});
 
-test('the paper ends in perforations and the lower pair clears the tour in both motion settings', async () => {
-  for (const width of [320,390,700,701,951,1536]) {
-    const {page, context} = await openPage('/mail',width);
-    try {
-      for (const reducedMotion of ['reduce','no-preference']) {
-        await page.emulateMedia({reducedMotion});
-        await page.evaluate(() => window.scrollTo({top:document.querySelector('.mail-hero').offsetHeight * .51,behavior:'instant'}));
-        if (reducedMotion === 'no-preference') {
-          await page.waitForFunction(() => Number(document.querySelector('.postage').style.getPropertyValue('--travel')) > .5);
-        }
-        const result = await page.evaluate(() => {
-          const paper = document.querySelector('.postage .paper');
-          const edge = paper.getBoundingClientRect().bottom;
-          const next = document.querySelector('#tour-title').getBoundingClientRect().top;
-          return {
-            perforated: getComputedStyle(paper,'::before').maskImage.includes('radial-gradient'),
-            overhang: ['.poppy','.pear'].map(name => {
-              const stamp = document.querySelector('.postage '+name).getBoundingClientRect();
-              return stamp.top < edge && stamp.bottom > edge && stamp.bottom < next;
-            }),
-          };
-        });
-        assert.deepEqual(result,{perforated:true,overhang:[true,true]},width+'px '+reducedMotion);
-      }
-    } finally { await context.close(); }
-  }
+test('the overview, address and comparison pages use the Blanc canvas without decorative postage', async () => {
+  const {page,context} = await openPage('/mail', 951);
+  try {
+    for (const path of ['/mail','/mail/address','/mail/compare']) {
+      await page.goto(baseURL + path);
+      assert.equal(await page.locator('[src*="/mail/postage/"],.stamp,.postmark').count(), 0);
+      assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor),'rgb(255, 255, 255)');
+      const downloads = page.locator('#download');
+      if (await downloads.count()) assert.equal(await downloads.evaluate(el=>getComputedStyle(el).backgroundImage),'none');
+    }
+  } finally { await context.close(); }
 });
 
 test('each Mail screenshot URL changes with its image, including responsive sizes and the share card', async () => {
-  for (const path of ['/blanc-1', '/mail']) {
+  for (const path of ['/blanc-1/tour', '/mail']) {
     const { page, context } = await openPage(path);
     try {
       const shots = page.locator('.mail-shot img');
@@ -138,7 +137,11 @@ test('each Mail screenshot URL changes with its image, including responsive size
         img.src,
         ...img.srcset.split(',').filter(Boolean).map(candidate => candidate.trim().split(' ')[0]),
       ]));
-      if (path === '/mail') urls.push(await page.locator('meta[property="og:image"]').getAttribute('content'));
+      if (path === '/mail') {
+        urls.push(await page.locator('meta[property="og:image"]').getAttribute('content'),
+          await page.locator('.mail-film img').getAttribute('src'),
+          await page.locator('.mail-film video').getAttribute('data-src'));
+      }
       for (const href of new Set(urls)) {
         const url = new URL(href, baseURL);
         const bytes = readFileSync(new URL('../../site/public' + url.pathname, import.meta.url));
@@ -149,89 +152,78 @@ test('each Mail screenshot URL changes with its image, including responsive size
   }
 });
 
-test('the tour selects each real device capture and links to the gated reservation form', async () => {
+test('both offerings and real device captures are visible without changing tabs', async () => {
   const {page,context} = await openPage('/mail#features');
   try {
     for (const id of ['iphone','address','mac']) {
-      await page.locator('.mail-tour header a[href="#'+id+'"]').click();
+      await page.locator('#'+id).scrollIntoViewIfNeeded();
       assert.ok(await page.locator('#'+id+' .mail-shot img').first().isVisible());
-      assert.equal(await page.locator('.mail-chapter:visible').count(),1);
-      // WebKit can switch responsive sources as a hidden chapter opens.
+      assert.equal(await page.locator('.mail-chapter:visible').count(),3);
+
       await page.waitForFunction(id => {
         const image = document.querySelector('#'+id+' .mail-shot img');
         return image.complete && image.naturalWidth > 0;
       }, id, {timeout:5000});
       await snapshot(page, id);
     }
-    assert.equal(await page.locator('#address a[href="/mail/reserve"]').count(), Number(reservations.open));
+    assert.equal(await page.locator('#address a[href="/mail/address"]').count(), 1);
+    assert.equal(await page.locator('.mail-modes .mail-shot:visible').count(),2);
+    assert.match(await page.locator('#mac').innerText(), /five accounts in total/);
+    assert.match(await page.locator('#pricing').innerText(), /five accounts/);
     await page.locator('#everything summary').press('Enter');
     assert.equal(await page.locator('#everything li:visible').count(),20);
     assert.equal(await page.locator('.mail-compare-links a').count(),4);
   } finally { await context.close(); }
 });
 
-test('Vacation Mode previews a reply, a local peek and the return in place', async () => {
+test('Vacation Mode appears once beside Ghost Mode, with its native screen and no demo', async () => {
   for (const width of [320, 390, 1440]) {
-    const { page, context, pageErrors } = await openPage('/mail#vacation-mode', width);
+    const { page, context } = await openPage('/mail#vacation-mode', width, { javaScriptEnabled: false });
     try {
-      const trip = page.locator('#vacation-mode');
-      const example = trip.locator('#vacation-example');
-      const away = trip.getByRole('radio', { name: 'While away' });
-      assert.ok(await away.isChecked());
-      assert.equal(await trip.getByRole('heading').innerText(), 'Vacation Mode');
-      assert.ok(await trip.getByText('Jan 6').isVisible());
+      const mode = page.locator('.mail-modes #vacation-mode');
+      assert.equal(await page.getByRole('heading', { name: /Vacation Mode/ }).count(), 1);
+      assert.equal(await mode.getByRole('heading').innerText(), 'Vacation Mode.');
+      assert.ok(await page.locator('.mail-modes #ghost-mode').isVisible());
+      assert.ok(await mode.locator('img[src*="/iphone-vacation."]').isVisible());
+      assert.equal(await page.locator('[name="vacation-stage"], #vacation-example').count(), 0);
       assert.ok(await fitsWidth(page));
       await snapshot(page, 'vacation-' + width);
-      await trip.getByRole('button', { name: 'Peek at Work' }).press('Enter');
-      assert.ok(await example.getByText('January print run', { exact: true }).isVisible());
-      await page.keyboard.press('Escape');
-      assert.ok(await example.getByText('January print run', { exact: true }).isHidden());
-      await away.press('ArrowLeft');
-      await trip.getByRole('button', { name: 'See an automatic reply' }).click();
-      assert.ok(await example.getByText(/until January 6/).isVisible());
-      await trip.getByText('Back home').click();
-      assert.ok(await example.getByText(/until January 6/).isHidden());
-      await trip.getByRole('button', { name: 'See what you missed' }).click();
-      assert.deepEqual(await example.locator('b:visible').allTextContents(), ['From people', 'Everything else']);
-      assert.equal(await trip.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
-      await trip.getByRole('button', { name: 'Close postcard' }).click();
-      assert.ok(await trip.getByRole('img', { name: /bundle of mail/ }).isVisible());
-      assert.deepEqual(pageErrors, []);
     } finally { await context.close(); }
   }
 });
 
-test('Vacation Mode still changes scenes without scripting', async () => {
-  const { page, context } = await openPage('/mail#vacation-mode', 390, { javaScriptEnabled: false });
-  try {
-    const trip = page.locator('#vacation-mode');
-    await trip.getByText('Before you go').click();
-    assert.ok(await trip.getByText(/Choose accounts or a whole Space/).isVisible());
-    assert.equal(await trip.getByRole('button').count(), 0);
-  } finally { await context.close(); }
-});
+async function assertOrangeButton(link) {
+  const colors = await link.evaluate(el => {
+    const style = getComputedStyle(el);
+    return [style.color, style.backgroundColor, Number(style.fontWeight), parseFloat(style.fontSize)];
+  });
+  assert.deepEqual(colors.slice(0, 2), ['rgb(255, 255, 255)', 'rgb(240, 74, 10)']);
+  assert.ok(colors[2] >= 700 && colors[3] >= 18.67, 'white-on-orange actions use large bold text');
+}
 
-test('the closing envelope loads beside the download links or above them on phones', async () => {
-  for (const width of [951,390]) {
+test('the closing section pairs each download with its requirements', async () => {
+  for (const width of [1440,951,900,701,390,320]) {
     const {page,context} = await openPage('/mail#download',width);
     try {
-      const envelope = page.locator('#download .letter img');
-      await envelope.scrollIntoViewIfNeeded();
-      await envelope.evaluate(img => img.decode());
-      const stamp = page.locator('#download .letter image');
-      assert.equal(await stamp.getAttribute('href'), '/mail/postage/airmail-small.webp');
-      assert.ok(await stamp.isVisible());
-      const image = await envelope.boundingBox();
-      const copy = await page.locator('#download > div').boundingBox();
-      assert.ok(image.width > 0 && image.height > 0);
-      if (width <= 800) assert.ok(image.y + image.height <= copy.y + 1);
-      else assert.ok(image.x + image.width <= copy.x + 1);
-      if (qa) await page.locator('#download').screenshot({path:qa+'/closing-'+width+'.png'});
+      const section = page.locator('#download');
+      await section.evaluate(el => el.scrollIntoView({block:'center'}));
+      await page.waitForFunction(() => [...document.querySelectorAll('#download img')].every(img => img.naturalWidth > 0));
+      assert.ok(await section.getByRole('heading',{name:'Get Blancmail.'}).isVisible());
+      const mac = section.locator('.mail-mac-link');
+      const phone = section.locator('.mail-phone-link');
+      assert.match(await section.locator('#mac-trial').innerText(), /macOS .*14 days free/s);
+      assert.match(await section.locator('#iphone-trial').innerText(), /iOS .*TestFlight/s);
+      await assertOrangeButton(width <= 700 ? phone : mac);
+      const a = await mac.boundingBox(), b = await phone.boundingBox();
+      if (width <= 700) assert.ok(b.y + b.height < a.y);
+      else assert.ok(a.x + a.width < b.x && Math.abs(a.y - b.y) < 1);
+      assert.ok(await fitsWidth(page));
+      if (qa) await section.screenshot({path:qa+'/closing-'+width+'.png'});
     } finally { await context.close(); }
   }
 });
 
-test('pricing stamps show both rates and link to the matching billing period without scripting', async () => {
+test('pricing rows show both rates and link to the matching billing period without scripting', async () => {
   const { checkoutHrefFor, priceFor, reserverFirstYearPrice } = await import('../../site/src/data/mail-commerce.mjs');
   for (const width of [320, 390, 768, 901, 1440]) {
     const {page, context} = await openPage('/mail#pricing', width, {javaScriptEnabled:false});
@@ -243,6 +235,7 @@ test('pricing stamps show both rates and link to the matching billing period wit
       const heights = [];
       for (const [plan, period] of [['annual','year'], ['monthly','month']]) {
         const link = section.locator('[data-plan="' + plan + '"]');
+        if (plan === 'annual') await assertOrangeButton(link);
         const price = section.locator('#rate-' + plan);
         assert.equal((await price.innerText()).replace(/\s+/g, ' '), priceFor(plan) + ' per ' + period);
         assert.equal(await link.getAttribute('href'), process.env.MAIL_LOCAL_PREVIEW ? '#preview-' + plan : checkoutHrefFor(plan));
@@ -261,7 +254,7 @@ test('pricing, disclosures and sign-off are reachable without scripting', async 
   try {
     assert.equal(await page.locator('.mail-chapter:visible').count(),3);
     assert.match(await page.locator('#pricing').innerText(),/15 GB/);
-    assert.equal(await page.locator('#support details').count(),6);
+    assert.equal(await page.locator('#support details').count(),7);
     await page.locator('#support summary').first().press('Enter');
     assert.ok(await page.locator('#support details p').first().isVisible());
     assert.equal(await page.locator('#download .mail-phone-link').getAttribute('href'),iphoneBeta.joinUrl);
@@ -270,7 +263,7 @@ test('pricing, disclosures and sign-off are reachable without scripting', async 
 });
 
 test('Mail pages keep their actions on screen', async () => {
-  for(const path of ['compare','reserve','keep','keep/done','reserve/release','privacy','terms','survey']) {
+  for(const path of ['address','compare','reserve','keep','keep/done','reserve/release','privacy','terms','survey']) {
     for(const width of [390,1440]) {
       const {page,context}=await openPage('/mail/'+path,width);
       try {
@@ -291,6 +284,14 @@ test('the offline preview never sends reservation or checkout requests', {skip: 
     if (r.method() === 'POST' || r.url().includes('polar.sh')) requests.push(r.url());
   });
   try {
+    if (reservations.open) {
+      await page.goto(baseURL+'/mail/address');
+      await page.fill('#mailName','sample');
+      await page.press('#mailName','Enter');
+      await page.click('.name-check a');
+      await page.waitForURL(baseURL+'/mail/reserve');
+      assert.equal(await page.inputValue('[name="localPart"]'),'sample');
+    }
     assert.match(await page.locator('.mail-preview-note').innerText(), /Local preview/);
     await page.fill('[name="localPart"]','sample');
     await page.fill('[name="email"]','reader@example.com');
@@ -312,7 +313,7 @@ test('the offline preview never sends reservation or checkout requests', {skip: 
     await snapshot(page,'keep-preview');
     await page.click('.mail-keep-button');
     await page.waitForURL(baseURL+'/mail/keep/done',{timeout:4000});
-    await page.goto(baseURL+'/mail/pricing');
+    await page.goto(baseURL+'/mail#pricing');
     for (const plan of ['annual','monthly']) {
       const link = page.locator('[data-plan="'+plan+'"]');
       assert.equal(await link.getAttribute('href'),'#preview-'+plan);

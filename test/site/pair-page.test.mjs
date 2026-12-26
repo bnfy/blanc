@@ -24,7 +24,15 @@ test('the built /pair page runs nothing: no scripts, analytics or chat', async (
   assert.match(html, /Settings → Sync/);
   assert.match(html, /href="https:\/\/apps\.apple\.com\/app\/id6828027794"/, 'links the App Store listing');
   assert.doesNotMatch(html, /TestFlight/, 'Blanc for iPhone and iPad is on the App Store, not only a beta');
-  assert.match(html, /Pair your iPhone or iPad with Blanc/);
+  assert.match(html, /Pair your phone or tablet with Blanc/);
+  assert.match(html, /iPhone, iPad or Android/);
+  assert.match(html, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=me\.bnfy\.blanc"/);
+  assert.match(html, /iOS 18\.4\+ · iPadOS 18\.4\+ · Android 10\+/);
+  assert.match(html, /Other ways to join/);
+  assert.match(html, /eight-character code/);
+  assert.match(html, /Codes last ten minutes/);
+  assert.match(html, /Add device/);
+  assert.match(html, /href="\/download#legacy"/);
 });
 
 test('_headers forbids scripts, connections and frames on /pair', async () => {

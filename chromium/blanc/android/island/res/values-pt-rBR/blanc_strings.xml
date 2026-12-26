@@ -74,6 +74,11 @@
     <string name="blanc_tab_menu_unpin">Desafixar aba</string>
     <string name="blanc_tabs_closed_toast">Aba fechada</string>
     <string name="blanc_ws_editor_done">Concluído</string>
+    <string name="blanc_reader_enter">Entrar no modo de leitura</string>
+    <string name="blanc_reader_exit">Sair do modo de leitura</string>
+    <string name="blanc_reader_title">Modo de leitura</string>
+    <string name="blanc_reader_unavailable">O modo de leitura não encontrou um artigo nesta página.</string>
+    <string name="blanc_slash_reader_hint">Leia este artigo com texto ajustável e menos distrações</string>
     <string name="blanc_find_next">Próxima ocorrência</string>
     <string name="blanc_find_placeholder">Localizar na página</string>
     <string name="blanc_find_prev">Ocorrência anterior</string>
@@ -156,7 +161,7 @@
     <string name="blanc_ios_settings_disconnect">Desconectar</string>
     <string name="blanc_ios_settings_working">Em andamento</string>
     <string name="blanc_ios_settings_sync_help">Sincronize Favoritos e ajustes compatíveis com criptografia de ponta a ponta. Histórico, abas privadas e fotos de fundo ficam neste dispositivo.</string>
-    <string name="blanc_ios_settings_pairing_help">Em um dispositivo já sincronizado, abra Ajustes → Sync → Adicionar outro dispositivo. Digite o código aqui ou cole seu código de recuperação.</string>
+    <string name="blanc_ios_settings_pairing_help">Em um dispositivo já sincronizado, abra Configurações → Sincronização → Adicionar outro dispositivo. Digite o código aqui ou cole seu código de recuperação.</string>
     <string name="blanc_ios_settings_sync_off_title">Sincronizar com seu Blanc</string>
     <string name="blanc_ios_settings_sync_off_body">Traga seus favoritos, ajustes e abas abertas do seu computador.</string>
     <string name="blanc_ios_settings_pair_with_blanc">Parear com seu Blanc</string>
@@ -174,7 +179,7 @@
     <string name="blanc_settings_sync_recovery_copy">Copiar código de recuperação</string>
     <string name="blanc_settings_sync_recovery_dialog_message">Copiar o código de recuperação da sincronização?</string>
     <string name="blanc_settings_sync_create_on_computer">Inicie a sincronização no seu computador e adicione este telefone com um código.</string>
-    <string name="blanc_settings_sync_pairing_instruction">No seu outro dispositivo, abra Ajustes → Sincronização, escolha “Adicionar este dispositivo à minha sincronização” e digite este código.</string>
+    <string name="blanc_settings_sync_pairing_instruction">No seu outro dispositivo, abra Configurações → Sincronização e digite este código.</string>
     <string name="blanc_shield_done">Concluído</string>
     <string name="blanc_sync_error_bad_passphrase">A frase secreta não corresponde a esta conta de sincronização.</string>
     <string name="blanc_sync_error_pair_not_found">Esse código não é mais válido. Crie um novo no seu outro dispositivo.</string>
@@ -191,6 +196,9 @@
     <string name="blanc_sync_error_erasure_pending">A cópia no servidor ainda está sendo apagada. Tente novamente para concluir ou desative a sincronização sem apagar os dados.</string>
     <string name="blanc_settings_sync_sheet_not_ready">A sincronização está ativada, mas ainda não deu para alcançar o servidor. O Blanc vai continuar tentando.</string>
     <string name="blanc_settings_sync_pairing_expired">Esse código expirou. Crie um novo quando quiser.</string>
+    <string name="blanc_settings_sync_sheet_joined">%1$s entrou.</string>
+    <string name="blanc_settings_sync_sheet_your_iphone">Seu iPhone</string>
+    <string name="blanc_settings_sync_sheet_your_device">Seu novo dispositivo</string>
     <string name="blanc_shared_spaces_title">Escolher Spaces para sincronizar</string>
     <string name="blanc_shared_spaces_explanation">Compartilhe estes Spaces entre os dispositivos desta conta. Abas abertas, nomes, grupos e abas fixadas serão sincronizados.</string>
     <string name="blanc_shared_spaces_confirm">Ativar</string>
@@ -288,10 +296,10 @@
     <string name="blanc_ios_welcome_tabs_on">Abas abertas em %1$s</string>
     <string name="blanc_ios_welcome_settings">Seus ajustes</string>
     <string name="blanc_ios_welcome_spaces">Spaces</string>
-    <string name="blanc_ios_welcome_spaces_later">Para trazer também seus Spaces, ative Manter Spaces e grupos sincronizados em Ajustes → Sincronização no seu computador.</string>
+    <string name="blanc_ios_welcome_spaces_later">Para trazer também seus Spaces, ative “Spaces e grupos” em Configurações → Sincronização no seu computador.</string>
     <string name="blanc_ios_welcome_arriving">Trazendo…</string>
     <string name="blanc_ios_welcome_continue">Continuar</string>
-    <string name="blanc_ios_welcome_share_body">Os dois ficam desativados até você ativá-los. Você pode mudá-los depois em Ajustes → Sincronização.</string>
+    <string name="blanc_ios_welcome_share_body">Os dois ficam desativados até você ativá-los. Você pode mudá-los depois em Configurações → Sincronização.</string>
     <string name="blanc_ios_welcome_privacy_title">Sua privacidade</string>
     <string name="blanc_ios_welcome_measure_usage">Medir o uso</string>
     <string name="blanc_ios_welcome_show_again">Mostrar as boas-vindas de novo</string>

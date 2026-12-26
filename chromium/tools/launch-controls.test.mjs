@@ -28,6 +28,10 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
       const css = ['pages/pages.css', 'pages/onboarding.css'].map(f => fs.readFileSync(new URL(f, assets), 'utf8'));
       return route.fulfill({contentType: 'text/css', body: css.join('\n')});
     }
+    if (platform && url.origin === origin && /^\/pages\/start-page-kickturn(-night)?\.png$/.test(url.pathname)) {
+      const image = new URL('../blanc/android/pages/start/' + url.pathname.split('/').pop(), import.meta.url);
+      return route.fulfill({path: fileURLToPath(image)});
+    }
     const file = new URL(url.pathname.slice(1), assets);
     return url.origin === origin && file.href.startsWith(assets.href) && fs.existsSync(file)
       ? route.fulfill({path: fileURLToPath(file)}) : route.abort();
@@ -1009,9 +1013,12 @@ test('Extras keeps both real destinations and dismisses by keyboard and outside 
     assert.equal(await link.getAttribute('target'), '_blank');
   }
   assert.equal(await page.locator('#startExtras #blancmailPromoPill').count(), 0);
-  const sunrise = page.locator('#blancmailPromoPill .blancmail-promo-pill-sunrise');
-  assert.equal(await sunrise.getAttribute('src'), 'sunrise-mark.png');
-  assert.equal(await sunrise.evaluate(el => getComputedStyle(el).content), 'normal');
+  const ping = page.locator('#blancmailPromoPill .blancmail-promo-pill-ping img');
+  assert.equal(await ping.getAttribute('src'), 'blancmail-wordmark-light.svg#ping');
+  for (const theme of ['dark', 'light']) {
+    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+    assert.ok((await ping.evaluate(el => getComputedStyle(el).content)).includes(`blancmail-wordmark-${theme}.svg#ping`));
+  }
   await toggle.click();
   await page.waitForSelector('#paintLink .extra-detail');
   await page.keyboard.press('Tab');
@@ -1026,7 +1033,7 @@ test('Extras keeps both real destinations and dismisses by keyboard and outside 
 
 // The iPhone and iPad app serves this page too, and marks it as its own before
 // the page's scripts run (ios-start.js), as Android's page does.
-for (const platform of ['android', 'ios']) test(`the ${platform} Start Page keeps the phone design`, async t => {
+for (const platform of ['android', 'ios']) test(`the ${platform} Start Page offers Kickturn without desktop Extras`, async t => {
   const page = await open(t, '/pages/newtab.html', {platform});
   await page.waitForSelector('#bbFavorites .bb-site:nth-child(12)');
   assert.deepEqual(await page.evaluate(() => ({
@@ -1035,7 +1042,16 @@ for (const platform of ['android', 'ios']) test(`the ${platform} Start Page keep
     extras: document.getElementById('extrasToggle').hidden,
     setup: document.getElementById('startExtras').contains(document.getElementById('migrationChecklistShell')),
     label: getComputedStyle(document.querySelector('.bb-fav .label')).display !== 'none',
-  })), {kickturn: false, pick: true, extras: true, setup: false, label: true});
+  })), {kickturn: true, pick: false, extras: true, setup: false, label: false});
+  assert.ok(await page.locator('#bbFavorites .bb-fav').first().getAttribute('aria-label'));
+  await page.waitForSelector('.is-visible[data-wallpaper-image^="start-page-kickturn"][data-wallpaper-image$=".png"]');
+  await page.click('#customizeButton');
+  assert.equal(await page.locator('#kickturnArtwork').isVisible(), false);
+  await page.click('#sunriseWallpaperPick');
+  await page.waitForSelector('body:not([data-kickturn]) .bb-fav .label');
+  await page.reload();
+  await page.waitForSelector('body:not([data-kickturn]) .bb-fav .label');
+  assert.ok(await page.locator('#kickturnSwap').isHidden());
 });
 
 // Owner, 2026-12-23: 2.0's Start Page doesn't list tab groups; they stay in the

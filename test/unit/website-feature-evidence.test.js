@@ -9,7 +9,7 @@ const { runInNewContext } = require('node:vm');
 const root = path.resolve(__dirname, '../..');
 // Pre-2.0 evidence records name the family and Spaces pages at their original paths.
 // Resolve those references against the same page at its new address.
-const familySource = 'site/src/pages/blanc-1.astro';
+const familySource = 'site/src/pages/blanc-1/tour.astro';
 const movedPages = new Map([['site/src/pages/index.astro', familySource]]);
 const read = file => fs.readFileSync(path.join(root, movedPages.get(file) ?? file), 'utf8');
 const ledger = JSON.parse(read('docs/website-revamp-claims-v1.27.json'));
@@ -50,7 +50,7 @@ const about2Ledger = JSON.parse(read('docs/website-blanc-2-about-claims.json'));
 const trust2Ledger = JSON.parse(read('docs/website-blanc-2-trust-claims.json'));
 const policyLedger = JSON.parse(read('docs/website-blanc-2-privacy-claims.json'));
 const arcWelcomeLedger = JSON.parse(read('docs/website-arc-welcome-claims.json'));
-const compareLedger = JSON.parse(read('docs/website-compare-claims-2.0.0-beta.31.json'));
+const compareLedger = JSON.parse(read('docs/website-compare-claims-2.0.0-beta.32.json'));
 const iphoneLedger = JSON.parse(read('docs/website-iphone-1.0-claims.json'));
 const spacesButtonLedger = JSON.parse(read('docs/website-spaces-button-claims.json'));
 const ipadLedger = JSON.parse(read('docs/website-ipad-1.0.3-claims.json'));
@@ -121,6 +121,29 @@ test('release evidence rejects missing files within a batch and checks each revi
   assert.throws(() => assertEvidenceFiles(ref, ['package.json', missing]), /no-such-evidence-file\.md missing/);
   assertEvidenceFiles(ref, ['package.json', 'package.json']);
   assert.throws(() => assertEvidenceFiles('no-such-release', ['package.json']), /no-such-release:package\.json missing/);
+});
+
+test('the Blanc 1 landing page distinguishes published features from the separate desktop beta', () => {
+  const record = JSON.parse(read('docs/website-blanc-1-claims.json'));
+  const page = normalize(read(record.source));
+  assert.equal(execFileSync('git', ['rev-parse', record.publicRelease + '^{commit}'], { cwd: root, encoding: 'utf8' }).trim(), record.sourceSha);
+  assert.ok(read(record.releaseRecord).includes(record.sourceSha));
+  for (const claim of record.claims) {
+    assert.ok(page.includes(claim.exactWording), claim.exactWording);
+    assert.ok(claim.qualification && claim.evidence.length);
+    if (claim.subject === 'Blanc 2 desktop beta') {
+      assert.equal(claim.verdict, 'qualified');
+      for (const file of claim.evidence) assert.ok(read(file).length, file);
+    } else {
+      assert.equal(claim.verdict, 'verified');
+      assertEvidenceFiles(record.publicRelease, claim.evidence);
+    }
+  }
+  const captures = read('docs/website-captures-v1.35.0.json');
+  for (const state of ['resting', 'expanded']) {
+    const file = 'site/public/press/blanc-island-' + state + '-v1.35.0-1280.webp';
+    assert.ok(captures.includes(file) && fs.existsSync(path.join(root, file)), file);
+  }
 });
 
 test('the public-release claim ledger resolves to verified v1.27.0, including blocking providers', () => {
@@ -381,7 +404,13 @@ test('the Sync guide uses desktop setup labels and distinguishes the two sharing
       assert.ok(layout.includes('>' + label + '<') && guide.includes(label), publicRelease + ' ' + label);
     }
     assert.ok(setup.includes('good for ten minutes') && guide.includes('ten minutes'));
-    assert.ok(layout.includes('blancSyncRecoveryUnavailable') && guide.includes('can’t export a recovery code'));
+    if (publicRelease === sync2Ledger.releases.mac.publicRelease) {
+      const recovery = source('patches/0160-blanc-sync-recovery-code.patch');
+      assert.ok(recovery.includes('sync.copyRecoveryCode') && recovery.includes('u"Copy recovery code"'));
+      assert.ok(guide.includes('Copy recovery code') && guide.includes('without a passphrase'));
+    } else {
+      assert.ok(layout.includes('blancSyncRecoveryUnavailable') && guide.includes('can’t export a recovery code'));
+    }
     const island = source('blanc/island/overlay.js');
     assert.ok(island.includes("cmd: '/sync'") && island.includes('renderDevicesDrawer') && guide.includes('/sync'));
     assert.ok(island.includes("cmd: '/send'") && island.includes('sendActiveTabTo') && guide.includes('/send Laptop'));
@@ -714,7 +743,7 @@ test('the comparison resolves to all three desktop betas and linked first-party 
   const recorded = new Map(record.externalSources.map(source => [source.url, source]));
   for (const source of recorded.values()) assert.ok(source.publisher && source.accessedAt && source.supports, source.url);
   const pageFile = 'site/src/pages/compare.astro';
-  for (const source of data.sources) assert.equal(recorded.get(source.url)?.accessedAt, data.checked);
+  for (const source of data.sources) assert.equal(recorded.get(source.url)?.accessedAt, data.sourcesChecked);
   const wording = file => new Set(record.claims.filter(claim => claim.source === file).map(claim => claim.exactWording));
   // The page's own copy: every heading and paragraph written in the page.
   // Elements that print data ({…}) are covered by the data file below.
@@ -1754,49 +1783,10 @@ test('v1.51.0 Start Page copy resolves to the tagged release, and its retired la
   }
 });
 
-// The Blanc for Teams pilot page: every sentence, the meta copy included, is
-// recorded against public v1.37.0, and the draft wording it corrected stays off.
-test('every sentence on the Teams pilot page is recorded against public v1.37.0', () => {
-  const file = 'site/src/pages/teams.astro';
-  const source = read(file);
-  const teams = JSON.parse(read('docs/website-teams-claims-v1.37.json'));
-  assert.equal(teams.publicRelease, 'v1.37.0');
-  assert.equal(execFileSync('git', ['rev-parse', `${teams.publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), teams.sourceSha);
-  assert.ok(read(teams.releaseEvidence).includes(teams.sourceSha));
-  for (const claim of teams.claims) {
-    assert.equal(claim.source, file, claim.id);
-    assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
-    assert.ok(normalize(source).includes(claim.exactWording) || source.replace(/\s+/g, ' ').includes(claim.exactWording), `${claim.id}: exact wording drifted`);
-    for (const key of claim.evidenceGroups) {
-      const group = teams.evidenceGroups[key];
-      assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${teams.publicRelease}:${evidence}`], { cwd: root });
-    }
-  }
-  const recorded = new Set(teams.claims.map(claim => claim.exactWording));
-  const name = source.match(/const NAME = '([^']+)'/)[1];
-  // Markup text, with the page name filled in; the offer cards come from data.
-  const markup = source.slice(source.indexOf('<main'), source.indexOf('</main>'));
-  const units = [...markup.matchAll(/<(h[1-6]|p|li|a)\b[^>]*>([\s\S]*?)<\/\1>/g)]
-    .map(match => normalize(match[2]).replaceAll('{NAME}', name))
-    .filter(unit => unit && !unit.includes('{'));
-  const offers = source.slice(source.indexOf('const offers'), source.indexOf('];', source.indexOf('const offers')));
-  units.push(...[...offers.matchAll(/'([^']+)'/g)].map(match => match[1]));
-  for (const meta of ['description', 'ogDescription']) units.push(source.match(new RegExp(`\\b${meta}="([^"]+)"`))[1]);
-  assert.ok(units.length > 15, 'the page copy was found');
-  for (const unit of units) {
-    if (unit === `${name} · Pilot` || unit === 'support@blanc.day') continue;
-    assert.ok(recorded.has(unit), `teams page copy is not recorded: “${unit}”`);
-  }
-  const text = normalize(source);
-  for (const retired of teams.prohibitedClaims) assert.ok(!text.includes(retired), `${file}: still says “${retired}”`);
-});
-
-// The owner chose on October 22, 2026 to keep the Teams pilot page out of search
-// until the pilot calls: it is shared by link only.
-test('the Teams pilot page stays out of search and the sitemap', () => {
-  assert.match(read('site/src/pages/teams.astro'), /\brobots="noindex,follow"/);
-  const sitemap = read('site/src/pages/sitemap.xml.js');
-  assert.doesNotMatch(sitemap.match(/const MANIFEST = \[[^\n]*\]/)[0], /'\/teams'/);
-  assert.match(sitemap.match(/const UNLISTED = new Set\(\[[^\n]*\]\)/)[0], /'\/teams'/);
+test('the retired Teams pilot routes to Support and stays off the Roadmap', () => {
+  const routes = JSON.parse(read('site/src/data/legacy-routes.json'));
+  assert.equal(routes['/teams'], '/support#contact');
+  assert.ok(!fs.existsSync(path.join(root, 'site/src/pages/teams.astro')));
+  assert.match(read('site/src/pages/support.astro'), /id="contact"/);
+  assert.doesNotMatch(read('site/src/pages/roadmap.astro'), /blanc-for-teams|Blanc for Teams|Blanc%20for%20Teams|pilot teams/i);
 });

@@ -1,5 +1,185 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.33",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.33",
+    "name": "Blanc Beta 2.0.0-beta.33",
+    "publishedAt": "2026-12-26T22:27:48.000Z",
+    "humanDate": "December 26, 2026",
+    "machineDate": "2026-12-26",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.33",
+    "anchor": "beta-mac-2-0-0-beta-33",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new look for Blanc on Mac."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Meet the redesigned Island, Vertical Tabs, Settings and setup screens. Type "
+                  },
+                  {
+                    "type": "code",
+                    "value": "/"
+                  },
+                  {
+                    "type": "text",
+                    "value": " in the Island and use the arrow keys and Return to run a command."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A quieter private Start Page."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A new dark background, the Blanc 2 clock and a short explanation of private browsing replace the old sunrise layout."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Make Blanc yours."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Upload a photo in Settings → Profiles, try the Sunrise 2 app icon in light or dark mode, or pick a 4K Kickturn wallpaper for your Start Page."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Bring more with you."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Bring Your Tabs now finds more browsers, including Opera GX. If you have more than 500 tabs open, you can bring over the first 500."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Easier Sync setup."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Paste a pairing code or type it without the hyphen. You can also use a code to switch this Mac to another Sync account. Favorites now keep empty folders and the order of the items inside each folder across supported devices."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Links that launch Blanc on Mac now open after your session is restored."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Sync keeps this Mac’s settings when you turn it on and responds more reliably when saving takes longer than usual."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The clock and date stay hidden until the launch animation is ready to reveal them."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Counts and badges in Vertical Tabs now sit at the right edge until a control needs the space."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play in Blanc Beta. A notice offers to install Blanc Player, a small companion app, and opens the page there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.32",
     "product": "beta",
     "platform": "mac",

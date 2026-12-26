@@ -211,11 +211,6 @@ function exportForSync() {
   return { items, tombstones };
 }
 
-/** An item's effective clock for LWW/tombstone comparisons. Falls back to
- * addedAt so legacy items (persisted before `updatedAt` existed) get a real
- * timestamp instead of 0 — which would let any tombstone delete them. */
-const itemClock = (it) => (Number.isFinite(it.updatedAt) ? it.updatedAt : (Number.isFinite(it.addedAt) ? it.addedAt : 0));
-
 /** Validate a remote item the same way local writes are validated — a blob
  * from a buggy/older client must not inject an unvalidated favicon or a
  * non-string title, since favorites are served straight to internal pages. */
@@ -244,7 +239,7 @@ function mergeFromSync(remote) {
       const it = sanitizeRemoteItem(raw);
       if (!it) continue;
       const cur = byUrl.get(it.url);
-      if (!cur || it.updatedAt > itemClock(cur)) byUrl.set(it.url, it);
+      if (!cur || it.updatedAt > data.favoriteClock(cur)) byUrl.set(it.url, it);
     }
     const tomb = new Map();
     for (const t of [...d.tombstones, ...(remote.tombstones ?? [])]) {
@@ -254,7 +249,7 @@ function mergeFromSync(remote) {
     }
     for (const [url, t] of tomb) {
       const it = byUrl.get(url);
-      if (it && itemClock(it) <= t.deletedAt) byUrl.delete(url);
+      if (it && data.favoriteClock(it) <= t.deletedAt) byUrl.delete(url);
     }
     // Oldest-first: listBookmarks() consumers (favoritesMenuItems' slice(-20)
     // .reverse(), the start page) rely on insertion (oldest-first) order.
@@ -268,7 +263,7 @@ function mergeFromSync(remote) {
     const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
     d.tombstones = [...tomb.values()].filter((t) => {
       const it = byUrl.get(t.url);
-      if (it && itemClock(it) > t.deletedAt) return false; // re-added after this delete
+      if (it && data.favoriteClock(it) > t.deletedAt) return false; // re-added after this delete
       return t.deletedAt >= cutoff;
     });
   });

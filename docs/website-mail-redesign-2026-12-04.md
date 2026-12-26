@@ -747,20 +747,114 @@ makes no availability claim for the downloads or the webmail.
 | --- | --- |
 | **Vacation Mode** · Put work mail away and keep your boarding pass within reach. | Illustrative scenario. The booking is in a personal account outside the selected work accounts. See `docs/VACATION_MODE.md`. |
 | Before you go. Choose accounts or a whole Space. Set one schedule for Mac and iPhone, with optional automatic replies for Gmail and Blancmail. | Qualified preview. `native/SharedUI/VacationMode.swift` copies current Space members and offers replies. `native/EverythingMailCore/Services/MailVacation.swift` coordinates schedules for supported accounts. Each device must have the account connected. Provider permissions and successful saves are required. |
-| While away. Work mail stays hidden, with no alerts or badges. You can peek on one device. The suitcase closes when you leave the app. | Qualified preview. The selected accounts quiet down for the confirmed interval. Peek is local. See `native/MailMVPTests/MailVacationTests.swift`, `native/iPhoneTests/PhoneVacationTests.swift` and the rollout notes in `docs/VACATION_MODE.md`. |
+| While away. Work mail stays hidden, with no alerts or badges. You can peek on one device. The peek ends when you leave the app. | Qualified preview. The selected accounts quiet down for the confirmed interval. Peek is local. See `native/MailMVPTests/MailVacationTests.swift`, `native/iPhoneTests/PhoneVacationTests.swift` and the rollout notes in `docs/VACATION_MODE.md`. |
 | Back home. Before your inbox opens, see what arrived while you were away. Unread conversations from people come first, with the rest below. | Qualified preview. `VacationCatchUp` in `native/SharedUI/VacationMode.swift` groups Inbox conversations. Sender classification is approximate. |
 
 “Explore Vacation Mode”, “See an automatic reply”, “Peek at Work”, “See what you missed”,
-“Close suitcase” and “Close postcard” operate only on the illustration.
-The Menton postcard, return date, automatic reply and work messages are
-fictional examples. The five WebPs come from `docs/mockups/vacation-mode/art/`
-in bnfy/blanc-mail. The sample correspondents and subjects come from
+“Close Peek” and “Close example” operate only on the preview.
+The return date, automatic reply and work messages are fictional examples.
+The December 26 revision uses the shared Blanc 2 photographs from
+`/blanc-2/` and the return date in the trip’s time zone. The sample correspondents and subjects come from
 `docs/mockups/vacation-mode/trip.js`. No account or mail service is contacted.
 
-> Menton, Côte d’Azur · Back Jan 6
+> Vacation Mode · Dec 26 – Jan 6 · Back Jan 6 · 9:00 AM EST · Welcome back · 2 unread
 >
 > Automatic reply · Thanks for writing! I’m away from the studio until January 6. I’ll get back to you when I return. · Mira
 >
 > Priya Shah · January print run · Would 500 copies work for the first edition? We can keep the existing paper stock if we confirm this week.
 >
 > While you were away · From people · Priya Shah · January print run · Jenny Park · A new studio in Lisbon · Everything else · Paperline · Order confirmation
+
+## Blanc 2 and private mail · December 26, 2026
+
+The overview pairs the current Mac All Inboxes, iPhone Spaces and Stories
+captures with the Blanc 2 photography. The sample account count is three.
+The five-account limit is for customer builds, including a connected
+Blancmail mailbox. The web signs in to one hosted address at a time.
+The free iPhone beta uses Blanc addresses while enrollment is open.
+
+Reviewed against bnfy/blancmail at d7d0e1ea, AGENTS.md (November 20 and
+November 23), native/EverythingMailCore/Services/MailStore.swift,
+native/EverythingMailCore/Models/MailEndToEndWording.swift,
+services/mail-worker/src/reservations-api.js and docs/BETA_END.md.
+See also the plan and release data under site/src/data/mail-*.
+Availability checks are explicit and confer no hold. The server checks
+again when starting a request, then confirms the emailed code. The
+address examples illustrate one mailbox. Storage protection applies to
+bodies and attachments. External delivery depends on the recipient key.
+
+### Overview and pricing
+
+- Private email for Mac and iPhone.
+- Connect up to five accounts on Mac.
+- Get your own encrypted inbox.day mailbox with web access.
+- Explore the app
+- Explore private mail
+- Up to five accounts.
+- See all your mail in All Inboxes, or give work and home their own Spaces. Connect up to five accounts in total, including your Blancmail mailbox.
+- Your own encrypted mailbox.
+- Pick a name like mira@inbox.day. Blancmail hosts your mail and encrypts stored message bodies and attachments with a key made on your device.
+- Mail between Blanc addresses is encrypted end to end. Standard email can be read by mail servers during delivery.
+- Try your own address
+- A little time to read.
+- Automatic between Blanc addresses, including the subject when everyone uses Blanc. Mail sent from aliases uses standard delivery.
+- An encrypted inbox.day address on Mac, iPhone and the web.
+- One 15 GB mailbox hosted by Blancmail
+- Up to five accounts in total on Mac, including your Blancmail mailbox
+
+### /mail/address
+
+- Get a private, encrypted mailbox from Blancmail. Read and send mail on Mac, iPhone and the web.
+- Ready to start? Try the free iPhone beta
+- Your name works at all three. Give friends the short version and put the long one on your business card. Every message arrives in the same mailbox.
+- What stays private.
+- In your mailbox
+- Blancmail encrypts stored message bodies and attachments with a key made on your device.
+- Messages are encrypted end to end. When everyone uses a Blanc address, that includes the subject line.
+- With other providers
+- An outside recipient with a verified key can receive an encrypted copy. If anyone is outside Blanc, the subject stays visible on every copy. Mail servers can read standard email during delivery.
+- Senders, recipients and dates stay visible. Read the Privacy Policy.
+- The paid plan
+- Connect it alongside four other accounts in the Mac app. Aliases and addresses at your own domain go to the same inbox.
+- Up to 10 hide-my-email aliases
+- Give each shop a different address. Turn an alias off when you’re done. Messages sent from an alias use standard email.
+- Use up to 10 addresses at your own domain. You can read mail to hello@yourstudio.example and orders@yourstudio.example together.
+- Start on iPhone.
+- While enrollment is open, join the free beta on iOS 26 or later. Choose Create an Address in the app for a 1 GB mailbox.
+- A reservation holds your name. To claim it in the beta, use the email you reserved with as your backup email.
+- Join on TestFlight
+
+### Current captures and mark · December 26
+
+The Mac screen is from the signed website-inbox-light demo at 2200 × 1270, with the Blanc palette from bnfy/blancmail #1060 and the reply contrast fix in #1061. The stamp proof uses the Ping master. Keep the screenshot intact, with no replacement art over the reader.
+
+The iPhone 17 simulator used the website fixture, Blanc, Ink, 9:41 and local sample accounts. PhoneWebsiteCaptures exports the Inbox, Stories, Spaces, Mailboxes and welcome. The new three-tab Ink bar runs across the screen wherever tabs are visible. The share card uses the light Inbox. Both appearances of the lockup take Ping directly from IconPing.icon and preserve the December 3 lettering. The Browser promotion uses the same stacked SVGs and the #ping view of each for its minimized state.
+
+### Ghost Mode and Vacation Mode
+
+The Ghost Mode image is from the Real Life native campaign in bnfy/blanc-mail,
+docs/app-store/launch/real-life/captures/party.png, based on 997e48c6.
+Vacation Mode was captured on December 26 with the native iPhone 17 simulator
+using --fixture-vacation and the new Blanc 2 return date. Both screenshots
+are lossless WebP conversions of local sample mail. The overview opens with a silent film of an exchange between a ferry passenger
+and a printmaker. HeyGen generated the scenes. The phone and Mac use native
+captures with sample mail. The poster stands alone with reduced motion or
+data saving until the visitor chooses Play.
+The heading, page title, footer and share card now describe the product
+and platforms in place of the December 19 tagline.
+
+- Planning a surprise? Hide the conversation until you’re ready to bring it back.
+- Put work mail on hold. Peek at it on one device without bringing back alerts.
+
+The December 18 interactive demo was removed on December 26. The dark pairing is the only Vacation Mode feature on the page. The original #vacation-mode link leads here.
+
+### Address lookup and availability
+
+- About the free iPhone beta
+- One 15 GB mailbox.
+- Up to 10 aliases to hide your address
+- The free iPhone beta is full. Existing testers can keep using their mailbox.
+- New iPhone beta signups are paused. Existing testers can keep using their mailbox.
+
+The enrollment labels reflect the separate status endpoint in
+services/mail-worker/src/ios-beta.js. It accepts no name or contact data.

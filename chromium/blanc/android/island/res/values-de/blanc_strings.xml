@@ -74,6 +74,11 @@
     <string name="blanc_tab_menu_unpin">Tab lösen</string>
     <string name="blanc_tabs_closed_toast">Tab geschlossen</string>
     <string name="blanc_ws_editor_done">Fertig</string>
+    <string name="blanc_reader_enter">Lesemodus öffnen</string>
+    <string name="blanc_reader_exit">Lesemodus verlassen</string>
+    <string name="blanc_reader_title">Lesemodus</string>
+    <string name="blanc_reader_unavailable">Der Lesemodus konnte auf dieser Seite keinen Artikel finden.</string>
+    <string name="blanc_slash_reader_hint">Diesen Artikel mit anpassbarem Text und weniger Ablenkungen lesen</string>
     <string name="blanc_find_next">Nächster Treffer</string>
     <string name="blanc_find_placeholder">Auf der Seite suchen</string>
     <string name="blanc_find_prev">Vorheriger Treffer</string>
@@ -156,7 +161,7 @@
     <string name="blanc_ios_settings_disconnect">Trennen</string>
     <string name="blanc_ios_settings_working">Wird ausgeführt</string>
     <string name="blanc_ios_settings_sync_help">Synchronisiere Favoriten und unterstützte Einstellungen Ende-zu-Ende-verschlüsselt. Verlauf, private Tabs und Hintergrundfotos bleiben auf diesem Gerät.</string>
-    <string name="blanc_ios_settings_pairing_help">Öffne auf einem bereits synchronisierten Gerät Einstellungen → Sync → Weiteres Gerät hinzufügen. Gib den Code hier ein oder füge deinen Wiederherstellungscode ein.</string>
+    <string name="blanc_ios_settings_pairing_help">Öffne auf einem bereits synchronisierten Gerät Einstellungen → Synchronisierung → Weiteres Gerät hinzufügen. Gib den Code hier ein oder füge deinen Wiederherstellungscode ein.</string>
     <string name="blanc_ios_settings_sync_off_title">Mit deinem Blanc synchronisieren</string>
     <string name="blanc_ios_settings_sync_off_body">Hol dir deine Favoriten, Einstellungen und offenen Tabs von deinem Computer.</string>
     <string name="blanc_ios_settings_pair_with_blanc">Mit deinem Blanc koppeln</string>
@@ -174,7 +179,7 @@
     <string name="blanc_settings_sync_recovery_copy">Wiederherstellungscode kopieren</string>
     <string name="blanc_settings_sync_recovery_dialog_message">Wiederherstellungscode für die Synchronisierung kopieren?</string>
     <string name="blanc_settings_sync_create_on_computer">Starte die Synchronisierung auf deinem Computer und füge dann dieses Telefon mit einem Code hinzu.</string>
-    <string name="blanc_settings_sync_pairing_instruction">Öffne auf deinem anderen Gerät Einstellungen → Synchronisierung, wähle „Dieses Gerät zu meiner Synchronisierung hinzufügen“ und gib diesen Code ein.</string>
+    <string name="blanc_settings_sync_pairing_instruction">Öffne auf deinem anderen Gerät Einstellungen → Synchronisierung und gib diesen Code ein.</string>
     <string name="blanc_shield_done">Fertig</string>
     <string name="blanc_sync_error_bad_passphrase">Die Passphrase passt nicht zu diesem Synchronisierungskonto.</string>
     <string name="blanc_sync_error_pair_not_found">Dieser Code ist nicht mehr gültig. Erzeuge auf deinem anderen Gerät einen neuen.</string>
@@ -191,6 +196,9 @@
     <string name="blanc_sync_error_erasure_pending">Die Kopie auf dem Server wird noch gelöscht. Versuche es erneut, um den Vorgang abzuschließen, oder deaktiviere die Synchronisierung ohne Löschen.</string>
     <string name="blanc_settings_sync_sheet_not_ready">Die Synchronisierung ist aktiv, aber der Server war noch nicht erreichbar. Blanc versucht es weiter.</string>
     <string name="blanc_settings_sync_pairing_expired">Der Code ist abgelaufen. Erzeuge einen neuen, wenn du so weit bist.</string>
+    <string name="blanc_settings_sync_sheet_joined">%1$s ist dabei.</string>
+    <string name="blanc_settings_sync_sheet_your_iphone">Dein iPhone</string>
+    <string name="blanc_settings_sync_sheet_your_device">Dein neues Gerät</string>
     <string name="blanc_shared_spaces_title">Spaces zum Synchronisieren auswählen</string>
     <string name="blanc_shared_spaces_explanation">Teile diese Spaces mit Geräten in diesem Synchronisierungskonto. Offene Tabs, Tabnamen, Gruppen und angeheftete Tabs werden synchronisiert.</string>
     <string name="blanc_shared_spaces_confirm">Aktivieren</string>
@@ -288,10 +296,10 @@
     <string name="blanc_ios_welcome_tabs_on">Offene Tabs auf %1$s</string>
     <string name="blanc_ios_welcome_settings">Deine Einstellungen</string>
     <string name="blanc_ios_welcome_spaces">Spaces</string>
-    <string name="blanc_ios_welcome_spaces_later">Um auch deine Spaces mitzunehmen, schalte auf deinem Computer unter Einstellungen → Sync „Spaces und Gruppen synchron halten“ ein.</string>
+    <string name="blanc_ios_welcome_spaces_later">Um auch deine Spaces mitzunehmen, schalte auf deinem Computer unter Einstellungen → Synchronisierung „Spaces und Gruppen“ ein.</string>
     <string name="blanc_ios_welcome_arriving">Wird übertragen …</string>
     <string name="blanc_ios_welcome_continue">Weiter</string>
-    <string name="blanc_ios_welcome_share_body">Beides bleibt aus, bis du es einschaltest. Du kannst es später unter Einstellungen → Sync ändern.</string>
+    <string name="blanc_ios_welcome_share_body">Beides bleibt aus, bis du es einschaltest. Du kannst es später unter Einstellungen → Synchronisierung ändern.</string>
     <string name="blanc_ios_welcome_privacy_title">Deine Privatsphäre</string>
     <string name="blanc_ios_welcome_measure_usage">Nutzung messen</string>
     <string name="blanc_ios_welcome_show_again">Willkommen erneut zeigen</string>

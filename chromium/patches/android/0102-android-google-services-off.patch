@@ -19,7 +19,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompat
  import java.util.function.Supplier;
  
  /**
-@@ -67,6 +71,24 @@
+@@ -67,6 +71,28 @@
      public static final String ON_DEMAND_SPLIT_NAME = "on_demand";
      private static final String TAG = "SplitCompatApp";
      private static final String COMMAND_LINE_FILE = "chrome-command-line";
@@ -29,7 +29,11 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompat
 +    // this a superset of desktop's.
 +    // disable-fre: Chromium's first run (Google sign-in, Google's terms and usage reporting)
 +    // never shows; usage and crash reporting stays off, its default until someone opts in.
-+    private static final String[] BLANC_SWITCHES = {"disable-component-update", "disable-fre"};
++    // disable-reader-mode-bottom-bar: no tab gets Chromium's reader, its Custom Tab prompt or its
++    // toolbar button; the reader's page asks Google for fonts.
++    private static final String[] BLANC_SWITCHES = {
++        "disable-component-update", "disable-fre", "disable-reader-mode-bottom-bar"
++    };
 +    private static final String[] BLANC_DISABLED_FEATURES = {
 +        "NetworkTimeServiceQuerying",
 +        "AutofillServerCommunication",
@@ -44,7 +48,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompat
      private static final String ATTACH_BASE_CONTEXT_EVENT = "ChromeApplication.attachBaseContext";
      // Public to allow use in ChromeBackupAgent
      public static final String PRIVATE_DATA_DIRECTORY_SUFFIX = "chrome";
-@@ -224,6 +246,7 @@
+@@ -224,6 +250,7 @@
              // (see ChildProcessService.java).
              CommandLineInitUtil.initCommandLine(
                      COMMAND_LINE_FILE, SplitCompatApplication::shouldUseDebugFlags);
@@ -52,10 +56,11 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompat
              PathUtils.setPrivateDataDirectorySuffix(PRIVATE_DATA_DIRECTORY_SUFFIX);
              // Register for activity lifecycle callbacks. Must be done before any activities are
              // created and is needed only by processes that use the ApplicationStatus api (which
-@@ -386,4 +409,17 @@
+@@ -385,5 +412,18 @@
+         if (ContextUtils.getApplicationContext().getAssets() == null) {
              throw new RuntimeException("App out of date, getResources() null, closing app.");
          }
-     }
++    }
 +
 +    // Set before native code or the feature list reads the command line; added to any
 +    // --disable-features already given.
@@ -68,7 +73,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompat
 +            if (!features.contains(feature)) features.add(feature);
 +        }
 +        commandLine.appendSwitchWithValue("disable-features", String.join(",", features));
-+    }
+     }
  }
 diff -ruN a/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc b/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc
 --- a/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc

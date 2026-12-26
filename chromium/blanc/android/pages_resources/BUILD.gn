@@ -28,6 +28,12 @@ action("generate") {
     inputs += [ "//blanc/android/pages/" + file ]
     args += [ "--generated", file + "=" + rebase_path("//blanc/android/pages/" + file, root_build_dir) ]
   }
+  # The reader's shared files (Android's own reader files are in `local`).
+  reader = pinned.reader
+  foreach(file, reader.files) {
+    inputs += [ "//blanc/android/pages/reader/" + file ]
+    args += [ "--generated", "reader/" + file + "=" + rebase_path("//blanc/android/pages/reader/" + file, root_build_dir) ]
+  }
   start = pinned.start
   foreach(file, start.files) {
     inputs += [ "//blanc/android/pages/start/" + file ]

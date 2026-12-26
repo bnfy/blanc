@@ -7,7 +7,7 @@ import UIKit
 /// The menu is rebuilt each time it opens, so it always shows the page's
 /// current state.
 struct IslandMarkButton: UIViewRepresentable {
-    enum Glyph: Equatable { case sunrise, favicon(UIImage), globe }
+    enum Glyph: Equatable { case blanc, favicon(UIImage), globe }
 
     let glyph: Glyph
     let tint: Color
@@ -97,14 +97,10 @@ struct IslandMarkButton: UIViewRepresentable {
         init(menu: @escaping () -> [UIMenuElement]) { self.menu = menu }
     }
 
-    private static let sunriseMark = Bundle.main
-        .path(forResource: "sunrise-mark", ofType: "png", inDirectory: "pages")
-        .flatMap(UIImage.init(contentsOfFile:))
-
     private static func image(for glyph: Glyph) -> UIImage? {
         switch glyph {
-        case .sunrise:
-            return sunriseMark.map { draw($0, side: 20, radius: 0) }
+        case .blanc:
+            return UIImage(named: "BlancTwo").map { draw($0, side: 20, radius: 0) }
         case .favicon(let image):
             return draw(image, side: 16, radius: 4)
         case .globe:

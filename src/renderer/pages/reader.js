@@ -145,7 +145,8 @@
     reading.dir = content.dir === 'rtl' ? 'rtl' : 'ltr';
     if (/^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$/.test(content.lang)) reading.lang = content.lang;
     const metadata = document.getElementById('metadata');
-    metadata.textContent = [content.byline, content.publishedTime].filter(Boolean).join(' · ');
+    const published = blancReaderContent.publishedDate(content.publishedTime, blancI18n.formatLocale());
+    metadata.textContent = [content.byline, published].filter(Boolean).join(' · ');
     metadata.hidden = !metadata.textContent;
     const clean = blancReaderContent.sanitizeArticle(document, DOMPurify, content.content, sourceUrl, content.images);
     // The shared sanitizer returns only allowed HTML and reader image indexes.

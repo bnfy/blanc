@@ -30,7 +30,7 @@ test('the pages UI reads disk off the UI thread and falls back to the embedded c
   const ui = read('blanc/android/browser/blanc_pages_ui.cc');
   assert.match(ui, /pages_resources::DiskRoot\(\)/);
   assert.match(ui, /base::ThreadPool::PostTaskAndReplyWithResult\([\s\S]{0,200}base::MayBlock\(\)/);
-  assert.match(ui, /pages_resources::ReadFromDisk\(root, key\)[\s\S]{0,120}pages_resources::Find\(key\)/);
+  assert.match(ui, /pages_resources::ReadFromDisk\(root, name\)[\s\S]{0,120}pages_resources::Find\(name\)/);
 });
 
 test('the push plan lays files out as the build embeds them', () => {

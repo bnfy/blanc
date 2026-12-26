@@ -1,10 +1,10 @@
 {
-  "reviewed": "2026-12-24",
+  "reviewed": "2026-12-26",
   "releases": {
     "mac": {
-      "publicRelease": "chromium-beta-2.0.0-beta.32",
-      "sourceSha": "a13899d78b8fbfcb625ec3ed77cb5b1c18c215ae",
-      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.32-claims.json"
+      "publicRelease": "chromium-beta-2.0.0-beta.33",
+      "sourceSha": "edede574ea131e8cd74cf2b4a4d7688eebe43d11",
+      "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.33-claims.json"
     },
     "windows": {
       "publicRelease": "chromium-beta-windows-161.0.8219.977",
@@ -19,15 +19,17 @@
   },
   "nextReview": {
     "branch": "chromium/next",
-    "sourceSha": "9f31b091f5fffaa4ad3b242677f5360d0dfd8e6c",
+    "sourceSha": "c6e428361362737847a4782ad0843780beb3c446",
     "evidence": [
       "chromium/STATUS.md",
       "chromium/blanc/browser/sync/sync_merge.cc",
       "chromium/blanc/browser/sync/desktop_sync_service.cc",
       "chromium/patches/0044-blanc-sync-tabs.patch",
-      "chromium/patches/0060-blanc-sync-layout.patch"
+      "chromium/patches/0060-blanc-sync-layout.patch",
+      "chromium/patches/0160-blanc-sync-recovery-code.patch",
+      "chromium/tests/native-sync-page-faults.mjs"
     ],
-    "qualification": "The current betas can apply untouched defaults at first setup and report a false error after changing Open tabs. The development branch now distinguishes chosen settings and wraps the Open tabs response. Recheck both warnings when these changes reach public builds. A quick off/on cycle can still report failure. Recovery export remains unavailable."
+    "qualification": "Mac beta 33 shipped the settings and Open tabs fixes, batched Favorites and recovery code copying. Windows 977 and Linux 982 still need the warnings."
   },
   "evidenceGroups": {
     "desktop": {
@@ -51,7 +53,7 @@
         "chromium/patches/0060-blanc-sync-layout.patch",
         "chromium/tests/fork-steps/sync.mjs"
       ],
-      "qualification": "English desktop labels. Add device generates a temporary pairing code. The recovery reminder does not offer export in the Chromium builds. A separate name and passphrase setup is available under Other ways."
+      "qualification": "English desktop labels. Add device generates a temporary pairing code. Only Mac beta 33 offers export among these builds. A separate name and passphrase setup is available under Other ways."
     },
     "tabs": {
       "evidence": [
@@ -90,7 +92,7 @@
         "chromium/patches/0044-blanc-sync-tabs.patch",
         "chromium/patches/0060-blanc-sync-layout.patch"
       ],
-      "qualification": "Published builds can apply default settings at first sync and treat a successful bare status as an error. See nextReview for the unreleased fixes. No claim of an immediate update or of all preferences syncing."
+      "qualification": "Windows 977 and Linux 982 can apply defaults at first sync and show an incorrect Open tabs error. Mac beta 33 fixes both. No claim of an immediate update or of all preferences syncing."
     },
     "privacy": {
       "evidence": [
@@ -103,6 +105,15 @@
         "site/src/pages/trust.astro"
       ],
       "qualification": "Sync excludes private tabs, history and site sessions. On-device encryption does not prevent simultaneous edits from overwriting each other. Link to the existing assessment and its limitations."
+    },
+    "recoveryPreview": {
+      "evidence": [
+        "chromium/blanc/browser/sync/desktop_sync_service.cc"
+      ],
+      "references": [
+        "docs/website-blanc-2-roadmap-claims.json"
+      ],
+      "qualification": "Mac beta 33 (patch 0160, checked against the Mac tag) includes Copy recovery code for accounts created without a passphrase."
     }
   },
   "retiredFrom": "site/src/pages/features/sync.astro",
@@ -204,7 +215,7 @@
     {
       "id": "guide-7",
       "source": "site/src/pages/features/sync.astro",
-      "exactWording": "Sync is off by default. The current desktop beta can reset your theme, search engine, blocker settings and bangs when you turn it on. Make a note of those choices first.",
+      "exactWording": "Sync is off by default. Mac beta 33 keeps your local settings when you first turn it on. Windows build 977 and Linux build 982 can reset your theme, search engine, blocker settings and bangs when you turn it on. Make a note of those choices first.",
       "subject": "Blanc 2 desktop",
       "evidenceGroups": [
         "desktop",
@@ -298,7 +309,7 @@
     {
       "id": "guide-16",
       "source": "site/src/pages/features/sync.astro",
-      "exactWording": "In the current beta, changing Open tabs can show “Could not check sync. Try again.” even when the change worked. Check the list on your other computer before trying again.",
+      "exactWording": "On Windows build 977 and Linux build 982, changing Open tabs can show “Could not check sync. Try again.” even when the change worked. Check the list on your other computer before trying again.",
       "subject": "Blanc 2 desktop",
       "evidenceGroups": [
         "tabs",
@@ -309,10 +320,20 @@
     {
       "id": "guide-17",
       "source": "site/src/pages/features/sync.astro",
-      "exactWording": "The desktop beta can’t export a recovery code. To use a passphrase, choose Other ways → Start with a name and passphrase when you first set up Sync.",
+      "exactWording": "Windows build 977 and Linux build 982 can’t export a recovery code. To use a passphrase, choose Other ways → Start with a name and passphrase when you first set up Sync.",
       "subject": "Blanc 2 desktop",
       "evidenceGroups": [
         "setup"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "recovery-preview",
+      "source": "site/src/pages/features/sync.astro",
+      "exactWording": "On Mac beta 33, open Settings → Sync and choose Copy recovery code if you set up Sync without a passphrase. Keep the code private.",
+      "subject": "Mac beta 33",
+      "evidenceGroups": [
+        "recoveryPreview"
       ],
       "verdict": "qualified"
     },

@@ -50,7 +50,7 @@ export function pageProblems(page, locale, report) {
 export function clockProblems(report) {
   if (!report || !report.clock) return ['no clock data'];
   const {clock, glassDrawn} = report;
-  const want = {font: 'allo', style: 'solid', height: 100, weight: 500};
+  const want = {font: 'allo', style: 'solid', height: 100, weight: 870};
   const problems = Object.entries(want).filter(([key, value]) => clock[key] !== value)
     .map(([key, value]) => `${key} is ${JSON.stringify(clock[key])}, not ${JSON.stringify(value)}`);
   if (glassDrawn) problems.push('the glass is drawn');

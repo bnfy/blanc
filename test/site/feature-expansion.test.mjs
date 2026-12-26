@@ -150,7 +150,7 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
         else assert.equal(entry, undefined);
         if (href.endsWith('.svg')) {
           assert.match(bytes.toString('utf8', 0, 200), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, href);
-          if (group === 'mail') assert.match(bytes.toString('utf8', 0, 380), /Sunrise beside the Blancmail lettering/);
+          if (group === 'mail') assert.match(bytes.toString('utf8', 0, 380), /Ping beside the Blancmail lettering/);
         } else {
           assert.equal(bytes.subarray(1, 4).toString(), 'PNG', href);
           const size = Array.isArray(dimensions) ? dimensions[png++] : dimensions;

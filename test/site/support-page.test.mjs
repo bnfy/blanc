@@ -36,6 +36,7 @@ test('the Blanc 2 tab shows first and each tab switches its panel, without scrip
 test('deep links open the right tab and answer', async () => {
   for (const [path, id, product] of [
     ['/support#beta-player', 'beta-player', 'beta'],
+    ['/support#beta-import', 'beta-import', 'beta'],
     ['/support#android-get', 'android-get', 'iphone'],
     ['/support#extensions', 'extensions', 'desktop'],
     ['/support#updates', 'updates', 'desktop'],

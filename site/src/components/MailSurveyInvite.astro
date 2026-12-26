@@ -33,10 +33,8 @@ const accounts = [
   const storage = browserStorage();
   if (card && shouldShow(readState(storage), Date.now())) {
     card.hidden = false;
-    // The card never covers a waitlist form (owner's choice for phones,
-    // 2026-11-12): it waits, out of sight, while one is behind it, and appears
-    // once the form scrolls clear.
-    const forms = [...document.querySelectorAll<HTMLFormElement>('main form[data-mail-waitlist]')];
+    // Leave the newsletter signup and other forms accessible on phones.
+    const forms = [...document.querySelectorAll<HTMLFormElement>('form')];
     let queued = false;
     const place = () => {
       queued = false;

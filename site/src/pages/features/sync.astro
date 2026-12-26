@@ -20,7 +20,6 @@ const controls = '/blanc-2/island-controls.svg#';
   description="Set up Sync on two computers in the Blanc 2 desktop beta. Find a tab in Other devices, choose which Spaces to share and see what stays on each computer."
   path="/features/sync"
   page="feature-sync"
-  newsletterPrompt={false}
   social="rich"
   ogImage="/feature-sync.png?blanc-2"
   ogImageAlt="Blanc 2 Sync. A woman in orange launches a paper plane above the Island’s Other devices control."
@@ -95,7 +94,7 @@ const controls = '/blanc-2/island-controls.svg#';
     <section class="guide-split sync-setup" id="set-up-sync" aria-labelledby="sync-behavior-title">
       <div>
         <h2 id="sync-behavior-title">Pair two<br /> computers<span>.</span></h2>
-        <p>Sync is off by default. The current desktop beta can reset your theme, search engine, blocker settings and bangs when you turn it on. Make a note of those choices first.</p>
+        <p>Sync is off by default. Mac beta 33 keeps your local settings when you first turn it on. Windows build 977 and Linux build 982 can reset your theme, search engine, blocker settings and bangs when you turn it on. Make a note of those choices first.</p>
         <p>We’re still testing Sync in Blanc 2. If you rely on iPhone or iPad pairing, use Blanc 1 on your computer for now.</p>
       </div>
       <ol>
@@ -130,11 +129,12 @@ const controls = '/blanc-2/island-controls.svg#';
           <details>
             <summary>Why can’t I see my other computer?</summary>
             <p>Check that you paired the two computers. On the missing computer, turn on <b>Open tabs</b> and open a regular web page. The Island hides Other devices when there’s nothing to show.</p>
-            <p>In the current beta, changing <b>Open tabs</b> can show “Could not check sync. Try again.” even when the change worked. Check the list on your other computer before trying again.</p>
+            <p>On Windows build 977 and Linux build 982, changing <b>Open tabs</b> can show “Could not check sync. Try again.” even when the change worked. Check the list on your other computer before trying again.</p>
           </details>
           <details>
             <summary>Can I save a recovery code?</summary>
-            <p>The desktop beta can’t export a recovery code. To use a passphrase, choose <b>Other ways</b> → <b>Start with a name and passphrase</b> when you first set up Sync.</p>
+            <p>Windows build 977 and Linux build 982 can’t export a recovery code. To use a passphrase, choose <b>Other ways</b> → <b>Start with a name and passphrase</b> when you first set up Sync.</p>
+            <p>On Mac beta 33, open <b>Settings → Sync</b> and choose <b>Copy recovery code</b> if you set up Sync without a passphrase. Keep the code private.</p>
           </details>
           <details>
             <summary>How does Blanc protect my data?</summary>

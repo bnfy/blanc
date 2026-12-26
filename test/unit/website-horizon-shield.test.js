@@ -229,7 +229,7 @@ for (const [variant, modelFile, factory] of [
 test('provider copy resolves to the verified public release with bronze display artwork and native monochrome Island icon', async () => {
   const ledger = JSON.parse(read('docs/website-blocking-launch.json'));
   // The verified Blanc 1 page moved. Keep the original source key for retired claims.
-  const familyPage = 'site/src/pages/blanc-1.astro';
+  const familyPage = 'site/src/pages/blanc-1/tour.astro';
   const home = read(familyPage).replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ');
   assert.equal(ledger.status, 'release-verified');
   assert.equal(ledger.publicRelease, 'v1.27.0');
