@@ -2608,7 +2608,7 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="ios_settings_save_failed">Impossibile salvare la modifica. Riprova.</string>
     <string name="ios_settings_glass_help">Vetro usa l’effetto nativo da iOS 26 in poi. Le versioni precedenti e Riduci trasparenza usano l’alternativa web.</string>
     <string name="ios_settings_sync_help">Sincronizza i preferiti e le impostazioni supportate con crittografia end-to-end. Cronologia, schede private e foto di sfondo restano su questo dispositivo.</string>
-    <string name="ios_settings_pairing_help">Su un dispositivo già sincronizzato, apri Impostazioni → Sync → Aggiungi un altro dispositivo. Inserisci qui il suo codice o incolla il codice di recupero.</string>
+    <string name="ios_settings_pairing_help">Su un dispositivo già sincronizzato, apri Impostazioni → Sincronizzazione → Aggiungi un altro dispositivo. Inserisci qui il suo codice o incolla il codice di recupero.</string>
     <string name="ios_settings_sync_off_title">Sincronizza con il tuo Blanc</string>
     <string name="ios_settings_sync_off_body">Porta qui preferiti, impostazioni e schede aperte dal computer.</string>
     <string name="ios_settings_pair_with_blanc">Abbina al tuo Blanc</string>
@@ -2795,7 +2795,7 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="ios_welcome_tabs_on">Schede aperte su %1$s</string>
     <string name="ios_welcome_settings">Le tue impostazioni</string>
     <string name="ios_welcome_spaces">Spaces</string>
-    <string name="ios_welcome_spaces_later">Per portare anche i tuoi Spaces, attiva Mantieni Spaces e gruppi sincronizzati in Impostazioni → Sincronizzazione sul tuo computer.</string>
+    <string name="ios_welcome_spaces_later">Per portare anche i tuoi Spaces, attiva “Spaces e gruppi” in Impostazioni → Sincronizzazione sul tuo computer.</string>
     <string name="ios_welcome_arriving">Trasferimento in corso…</string>
     <string name="ios_welcome_continue">Continua</string>
     <string name="ios_welcome_share_title">Condividi da questo iPhone</string>

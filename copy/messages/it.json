@@ -9120,7 +9120,7 @@
     "source": "sha256:d5cc2e2129cff8899ddbc4ee394c452ae9060498f0de8a277a3bcc4695702a1b"
   },
   "ios.settings.pairingHelp": {
-    "message": "Su un dispositivo già sincronizzato, apri Impostazioni → Sync → Aggiungi un altro dispositivo. Inserisci qui il suo codice o incolla il codice di recupero.",
+    "message": "Su un dispositivo già sincronizzato, apri Impostazioni → Sincronizzazione → Aggiungi un altro dispositivo. Inserisci qui il suo codice o incolla il codice di recupero.",
     "source": "sha256:d432e4a3c44c6419df05bb640405f1c5bd48d3ee06af09fa36d7b4b61e9fc824"
   },
   "ios.settings.syncOffTitle": {
@@ -9806,8 +9806,8 @@
     "source": "sha256:e4cbd9f668f63fdcbb9761cc02e98e23c5f1ad1cf77b54bb546deac1b213f5b4"
   },
   "ios.welcome.spacesLater": {
-    "message": "Per portare anche i tuoi Spaces, attiva Mantieni Spaces e gruppi sincronizzati in Impostazioni → Sincronizzazione sul tuo computer.",
-    "source": "sha256:1f0fda47015de4858ea41c5fb4111088252b9d6c0965458c021eb5e5d56d4684"
+    "message": "Per portare anche i tuoi Spaces, attiva “Spaces e gruppi” in Impostazioni → Sincronizzazione sul tuo computer.",
+    "source": "sha256:a8de41faf0615a633def3ecc8fcb5d12a47cc666c51903620074cd324217e079"
   },
   "ios.welcome.arriving": {
     "message": "Trasferimento in corso…",

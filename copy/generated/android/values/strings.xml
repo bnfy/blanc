@@ -2711,7 +2711,7 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="ios_welcome_tabs_on">Open tabs on %1$s</string>
     <string name="ios_welcome_settings">Your settings</string>
     <string name="ios_welcome_spaces">Spaces</string>
-    <string name="ios_welcome_spaces_later">To bring your Spaces too, turn on Keep Spaces and groups in sync in Settings → Sync on your computer.</string>
+    <string name="ios_welcome_spaces_later">To bring your Spaces too, turn on Spaces and groups in Settings → Sync on your computer.</string>
     <string name="ios_welcome_arriving">Bringing them over…</string>
     <string name="ios_welcome_continue">Continue</string>
     <string name="ios_welcome_share_title">Share from this iPhone</string>

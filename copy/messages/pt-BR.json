@@ -9806,8 +9806,8 @@
     "source": "sha256:e4cbd9f668f63fdcbb9761cc02e98e23c5f1ad1cf77b54bb546deac1b213f5b4"
   },
   "ios.welcome.spacesLater": {
-    "message": "Para trazer também seus Spaces, ative Manter Spaces e grupos sincronizados em Configurações → Sincronização no seu computador.",
-    "source": "sha256:1f0fda47015de4858ea41c5fb4111088252b9d6c0965458c021eb5e5d56d4684"
+    "message": "Para trazer também seus Spaces, ative “Spaces e grupos” em Configurações → Sincronização no seu computador.",
+    "source": "sha256:a8de41faf0615a633def3ecc8fcb5d12a47cc666c51903620074cd324217e079"
   },
   "ios.welcome.arriving": {
     "message": "Trazendo…",

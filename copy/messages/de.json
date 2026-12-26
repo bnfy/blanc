@@ -9120,7 +9120,7 @@
     "source": "sha256:d5cc2e2129cff8899ddbc4ee394c452ae9060498f0de8a277a3bcc4695702a1b"
   },
   "ios.settings.pairingHelp": {
-    "message": "Öffne auf einem bereits synchronisierten Gerät Einstellungen → Sync → Weiteres Gerät hinzufügen. Gib den Code hier ein oder füge deinen Wiederherstellungscode ein.",
+    "message": "Öffne auf einem bereits synchronisierten Gerät Einstellungen → Synchronisierung → Weiteres Gerät hinzufügen. Gib den Code hier ein oder füge deinen Wiederherstellungscode ein.",
     "source": "sha256:d432e4a3c44c6419df05bb640405f1c5bd48d3ee06af09fa36d7b4b61e9fc824"
   },
   "ios.settings.syncOffTitle": {
@@ -9806,8 +9806,8 @@
     "source": "sha256:e4cbd9f668f63fdcbb9761cc02e98e23c5f1ad1cf77b54bb546deac1b213f5b4"
   },
   "ios.welcome.spacesLater": {
-    "message": "Um auch deine Spaces mitzunehmen, schalte auf deinem Computer unter Einstellungen → Sync „Spaces und Gruppen synchron halten“ ein.",
-    "source": "sha256:1f0fda47015de4858ea41c5fb4111088252b9d6c0965458c021eb5e5d56d4684"
+    "message": "Um auch deine Spaces mitzunehmen, schalte auf deinem Computer unter Einstellungen → Synchronisierung „Spaces und Gruppen“ ein.",
+    "source": "sha256:a8de41faf0615a633def3ecc8fcb5d12a47cc666c51903620074cd324217e079"
   },
   "ios.welcome.arriving": {
     "message": "Wird übertragen …",
@@ -9842,7 +9842,7 @@
     "source": "sha256:de933dbf93f18b308af517f1758b7f69d31394e277488b353280f907c6b8288e"
   },
   "ios.welcome.shareBody": {
-    "message": "Beides bleibt aus, bis du es einschaltest. Du kannst es später unter Einstellungen → Sync ändern.",
+    "message": "Beides bleibt aus, bis du es einschaltest. Du kannst es später unter Einstellungen → Synchronisierung ändern.",
     "source": "sha256:8a81a001677bb25429863d7754431e93c3916de0846173acf9df6399edac60fc"
   },
   "ios.welcome.privacyTitle": {

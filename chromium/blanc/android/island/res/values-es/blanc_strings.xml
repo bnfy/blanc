@@ -156,7 +156,7 @@
     <string name="blanc_ios_settings_disconnect">Desconectar</string>
     <string name="blanc_ios_settings_working">En curso</string>
     <string name="blanc_ios_settings_sync_help">Sincroniza Favoritos y los ajustes compatibles con cifrado de extremo a extremo. El historial, las pestañas privadas y las fotos de fondo permanecen en este dispositivo.</string>
-    <string name="blanc_ios_settings_pairing_help">En un dispositivo que ya se sincroniza, abre Ajustes → Sync → Añadir otro dispositivo. Introduce su código aquí o pega tu código de recuperación.</string>
+    <string name="blanc_ios_settings_pairing_help">En un dispositivo que ya se sincroniza, abre Configuración → Sincronización → Añadir otro dispositivo. Introduce su código aquí o pega tu código de recuperación.</string>
     <string name="blanc_ios_settings_sync_off_title">Sincronizar con tu Blanc</string>
     <string name="blanc_ios_settings_sync_off_body">Trae tus favoritos, ajustes y pestañas abiertas desde tu ordenador.</string>
     <string name="blanc_ios_settings_pair_with_blanc">Vincular con tu Blanc</string>
@@ -291,10 +291,10 @@
     <string name="blanc_ios_welcome_tabs_on">Pestañas abiertas en %1$s</string>
     <string name="blanc_ios_welcome_settings">Tus ajustes</string>
     <string name="blanc_ios_welcome_spaces">Spaces</string>
-    <string name="blanc_ios_welcome_spaces_later">Para traer también tus Spaces, activa Mantener Spaces y grupos sincronizados en Ajustes → Sincronización en tu ordenador.</string>
+    <string name="blanc_ios_welcome_spaces_later">Para traer también tus Spaces, activa «Spaces y grupos» en Configuración → Sincronización en tu ordenador.</string>
     <string name="blanc_ios_welcome_arriving">Trayéndolos…</string>
     <string name="blanc_ios_welcome_continue">Continuar</string>
-    <string name="blanc_ios_welcome_share_body">Ambos siguen desactivados hasta que los actives. Puedes cambiarlos después en Ajustes → Sincronización.</string>
+    <string name="blanc_ios_welcome_share_body">Ambos siguen desactivados hasta que los actives. Puedes cambiarlos después en Configuración → Sincronización.</string>
     <string name="blanc_ios_welcome_privacy_title">Tu privacidad</string>
     <string name="blanc_ios_welcome_measure_usage">Medir el uso</string>
     <string name="blanc_ios_welcome_show_again">Volver a mostrar la bienvenida</string>
