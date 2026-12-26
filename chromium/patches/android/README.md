@@ -196,11 +196,14 @@ in the lane file in its place. Numbering starts at 0101.
   none. It asked `fonts.googleapis.com` for two style sheets every time it
   opened. Blanc doesn't offer that reader: 0102 passes
   `disable-reader-mode-bottom-bar`, so `ReaderModeManager` is never created
-  and neither its Custom Tab prompt nor its toolbar button appears, and 0124
-  takes it out of both menus. The page can still open in a tab restored from an
-  older version, which is why its links go too. `tests/android/reader-off.mjs`
-  checks all of it. Upstream's `web_distiller_viewer_source_unittest.cc` still
-  expects the old policy; Blanc doesn't build that test.
+  and its Custom Tab prompt never appears; `ReaderModeActionProvider`, which
+  puts the reader's button in a Custom Tab's toolbar without asking the
+  manager, answers no here while the reader is off; and 0124 takes it out of
+  both menus. The page can still open in a tab restored from an older version,
+  which is why its links go too. `tests/android/reader-off.mjs` checks all of
+  it. Upstream's `web_distiller_viewer_source_unittest.cc` still expects the
+  old policy, and its `ReaderModeActionProviderTest.java` a button; Blanc
+  doesn't build those tests.
 
 
 A Chromium file dropped from the lane keeps its applied edits in an existing

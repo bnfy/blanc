@@ -160,6 +160,15 @@ test("neither menu offers Chromium's reader", () => {
 });
 
 // A tab restored from an earlier version can still open the page, so it must not ask Google itself.
+// The toolbar button gets its signal here, not from ReaderModeManager, so turning the manager off (0102)
+// isn't enough: with the reader off, the provider says so before it looks at the page.
+test("the toolbar never gets Chromium's reader button", () => {
+  const provider = patchedChromiumFile(
+    'chrome/android/java/src/org/chromium/chrome/browser/segmentation_platform/ReaderModeActionProvider.java');
+  const getAction = provider.slice(provider.indexOf('public void getAction('), provider.indexOf('public void onActionShown('));
+  assert.match(getAction, /if \(tab == null\) return;\s*(?:\/\/[^\n]*\n\s*)*if \(!ReaderModeManager\.isEnabled\(\)\) \{\s*signalAccumulator\.setSignal\(AdaptiveToolbarButtonVariant\.READER_MODE, false\);\s*return;\s*\}/);
+});
+
 test("Chromium's reader page names no web host, so it asks Google for no fonts", () => {
   // The source parses the page's query with a placeholder address it never asks for.
   const named = {'core/html/web_distiller_viewer.html': [], 'content/browser/web_distiller_viewer_source.cc': ['https://host/']};

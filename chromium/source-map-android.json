@@ -25,6 +25,7 @@
     "chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoNotificationPresenceController.java": "76f348d445df13c7e8a993853bef3149cef6b889978d8b7959c9aa9f54be33c8",
     "chrome/android/java/src/org/chromium/chrome/browser/media/MediaCaptureNotificationServiceImpl.java": "25aedf892561e6af6c6706fe79296d8ea4e0490f22c2aa6a03d406c05a6e0830",
     "chrome/android/java/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenter.java": "94fbfdee19b41af67ee5c8db7fc13986b77b3d73205f4342b32f415fae2dbc8f",
+    "chrome/android/java/src/org/chromium/chrome/browser/segmentation_platform/ReaderModeActionProvider.java": "8fc114fe15f3fb5249ca7366126f02f67762e2e98ffc0d0c9b91d76a7d1cded3",
     "chrome/android/java/src/org/chromium/chrome/browser/selection/TextSelectionActionMenuDelegate.java": "9389d5cda4c9a822dc206414be0fec20e3d6d2e53f207f0153210e75ed5f30e9",
     "chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java": "27021509db8c7d1eb574093827a583d8c0b20ce1a609245fc3ae404fca1a635e",
     "chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java": "b2ac3758ecd3d0a603dfa5949379eb8ce313f26f81d45430e185f8b4fd1eefb5",
