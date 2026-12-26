@@ -79,6 +79,8 @@ try{
  assert.equal(long?.count,'2 tabs');assert.equal(long.whole,true);assert.ok(long.forget.includes('2 tabs'));
  assert.equal(one?.count,null);
  result.checks.push('the panel shows the page title, and a long one never hides the count');
+ // The panel grows open; picture it once its height has stopped changing.
+ let height=-1;await w.waitFor(async()=>{const box=await w.call('overlayPanelRect'),h=box?box.bottom-box.top:0,same=h>0&&h===height;height=h;if(!same)await new Promise(r=>setTimeout(r,250));return same;},Boolean,'the panel to finish opening');
  const shot=await f.host.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'panel.png'),Buffer.from(shot.data,'base64'));
 
  await w.relaunch();await visible();
