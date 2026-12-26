@@ -187,6 +187,26 @@ test('runner.flush answers saved only once the browser has every store on disk',
   assert.deepEqual(await flush(peer('Throws', 'http://127.0.0.1:1', {flushStores: () => { throw new Error('pipe closed'); }})), {ok: false, value: 'not saved'});
 });
 
+// Waiting for the disk is not a reason to stop: a runner that stood still while a slow disk caught up
+// answered nothing, and the browser gives a question like sync.status up after five seconds.
+test('runner.flush keeps answering other calls while the disk is slow', async () => {
+  let written;
+  const disk = new Promise(done => { written = done; });
+  const device = peer('Slow', 'http://127.0.0.1:1', {flushStores: () => disk}), order = [];
+  const call = method => new Promise(done => device.context.__call(method, '[]', ok => { order.push(method); done(ok); }));
+  const flushed = call('runner.flush');
+  assert.equal(await call('sync.status'), true);
+  assert.deepEqual(order, ['sync.status']);
+  written(true);
+  assert.equal(await flushed, true);
+});
+test('the runner never waits for a flush on its own thread', () => {
+  const service = fs.readFileSync(new URL('../blanc/services/sync_runner/sync_runner_service.cc', import.meta.url), 'utf8');
+  const mojom = fs.readFileSync(new URL('../blanc/services/sync_runner/sync_runner.mojom', import.meta.url), 'utf8');
+  assert.match(mojom, /^  FlushStores\(\) => \(bool saved\);$/m);
+  assert.match(service, /host_->FlushStores\(base::BindOnce\(&SyncRunnerService::FlushDone, weak_\.GetWeakPtr\(\), id\)\);/);
+});
+
 test('a call is saved before it answers', async () => {
   const device = peer('Saved', 'http://127.0.0.1:1');
   const answer = await new Promise(done => device.context.__call('bookmarks.saveFavorite', '["https://example.org/kept","Kept"]', (ok, value) => done({ok, value})));

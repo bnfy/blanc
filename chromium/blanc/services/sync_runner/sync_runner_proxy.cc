@@ -265,12 +265,15 @@ class Runner : public mojom::SyncHost {
       data = StoreSaves::Take(*save);
     }
     const bool written = WriteFile(path, data);
-    // Everything Sync agrees on waits for these, so a disk this slow is worth a line.
+    // Everything Sync agrees on waits for these, so a disk this slow is worth a line,
+    // one each time it falls behind.
     const base::TimeTicks ended = base::TimeTicks::Now();
-    if (ended - asked > base::Seconds(3)) {
+    const bool slow = ended - asked > base::Seconds(3);
+    if (slow && !slow_) {
       LOG(ERROR) << "sync: " << path.BaseName() << " waited " << (began - asked).InMilliseconds()
                  << " ms and took " << (ended - began).InMilliseconds() << " ms to write";
     }
+    slow_ = slow;
     if (written) { unsaved_.erase(path); return; }
     LOG(ERROR) << "sync: could not write " << path.BaseName();
     unsaved_[path] = std::move(data);
@@ -356,6 +359,7 @@ class Runner : public mojom::SyncHost {
   StoreSaves saves_ GUARDED_BY(saves_lock_);
   std::map<base::FilePath, std::string> unsaved_;
   bool refused_ = false;
+  bool slow_ = false;
   scoped_refptr<base::SequencedTaskRunner> writer_ = base::ThreadPool::CreateSequencedTaskRunner(
       {base::MayBlock(), base::TaskShutdownBehavior::BLOCK_SHUTDOWN});
 };
