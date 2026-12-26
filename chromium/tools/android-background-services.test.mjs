@@ -30,3 +30,10 @@ test('android sets them right after the command line is read', () => {
   assert.match(added, /disableBlancBackgroundServices\(CommandLine\.getInstance\(\)\);/);
   assert.match(patch, / {13}CommandLineInitUtil\.initCommandLine\(\n {21}COMMAND_LINE_FILE, SplitCompatApplication::shouldUseDebugFlags\);\n\+ {12}disableBlancBackgroundServices/);
 });
+
+// ChromeSwitches.DISABLE_READER_MODE_BOTTOM_BAR: with it, ReaderModeManager.isEnabled() is false, so no
+// tab gets Chromium's reader, its Custom Tab prompt or its toolbar button. Its page asks Google for fonts.
+test("android turns off Chromium's own reader", () => {
+  const switches = [...added.match(/BLANC_SWITCHES = \{([^}]*)\}/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
+  assert.ok(switches.includes('disable-reader-mode-bottom-bar'));
+});
