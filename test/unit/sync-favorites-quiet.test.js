@@ -74,6 +74,17 @@ test('an edit, a delete and a new icon each go up once, from the device that mad
   assert.equal(await e.uploads(round),0);
 });
 
+test('a favorite deleted over 90 days before the next sync stays deleted',async t=>{
+  const e=await environment(t),a=e.device('A');
+  a.bookmarks.saveFavorite('https://one.example/','One');a.bookmarks.saveFavorite('https://two.example/','Two');
+  await e.pass(a);await e.later(1000);
+  a.bookmarks.removeBookmark(a.books().items.find(x=>x.url==='https://two.example/').id);
+  await e.later(91*24*60*60*1000);
+  // The merge drops the expired delete along with the favorite, so the account must lose it now.
+  assert.equal(await e.uploads(async()=>{await e.pass(a);await e.pass(a);await e.pass(a);}),1);
+  assert.deepEqual(a.books().items.map(x=>x.url),['https://one.example/']);
+});
+
 test('only what another device would take is worth an upload',()=>{
   const one=item('https://one.example/',100),two=item('https://two.example/',200),gone={url:'https://gone.example/',deletedAt:150};
   const same=(local,remote)=>favoritesUpToDate({items:[],tombstones:[],...local},{items:[],tombstones:[],...remote});
@@ -82,6 +93,7 @@ test('only what another device would take is worth an upload',()=>{
   assert.equal(same({items:[one,two]},{items:[one]}),false,'a favorite the account lacks');
   assert.equal(same({items:[{...one,title:'New',updatedAt:101}]},{items:[one]}),false,'a newer edit');
   assert.equal(same({tombstones:[gone]},{}),false,'a delete the account lacks');
+  assert.equal(same({items:[one]},{items:[one,two]}),false,'a favorite the merge removed');
   assert.equal(same({tombstones:[gone]},{tombstones:[{...gone,deletedAt:149}]}),false,'a newer delete');
   assert.equal(same({items:[{...one,favicon:icon}]},{items:[one]}),false,'an icon the account lacks');
   // What a merge never takes from equal clocks would go back and forth forever.
