@@ -1,0 +1,111 @@
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+index d24d6d5..26be2ea 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+@@ -105,6 +105,9 @@ export class BlancSyncPageElement extends CrLitElement implements
+   private listener_: WebUiListener|null = null;
+   private lifetime_: number = 0;
+   private revision_: number = 0;
++  // The last check of Sync that failed: what the page said, and when Sync had
++  // last finished by then, null while that is unknown.
++  private failedCheck_: {text: string, since: number|null}|null = null;
+ 
+   override connectedCallback() {
+     super.connectedCallback();
+@@ -389,13 +392,43 @@ export class BlancSyncPageElement extends CrLitElement implements
+     this.credentialsValid_ = false;
+   }
+ 
++  private checkFailed_(error: string) {
++    this.notice_ = this.errorText_(error);
++    this.failedCheck_ = {
++      text: this.notice_,
++      since: this.state_?.status?.lastSyncedAt ?? null,
++    };
++  }
++
++  // Sync has finished again since, or is off: what the check said is over.
++  private forgetFailedCheck_(status: BlancSyncStatus) {
++    const failed = this.failedCheck_;
++    if (!failed || (status.enabled && failed.since !== null &&
++                    status.lastSyncedAt <= failed.since)) {
++      return;
++    }
++    this.failedCheck_ = null;
++    if (this.notice_ === failed.text) this.notice_ = '';
++  }
++
++  // Only a check that got no answer is over once Sync works. Any other error
++  // is this computer's own, and stays.
++  private onSyncError_(error: string) {
++    if (error === 'runner-timeout') {
++      this.checkFailed_(error);
++      return;
++    }
++    this.failedCheck_ = null;
++    this.notice_ = this.errorText_(error);
++  }
++
+   private onSyncChanged_(event: BlancSyncEvent) {
+     ++this.revision_;
+     if (event.event !== 'status' && !this.state_?.status) {
+       // An error or inventory event carries no status. Read it rather than
+       // show a status this page never knew as unknown.
+       if (event.event === 'desktop-error') {
+-        this.notice_ = this.errorText_(String(event.value));
++        this.onSyncError_(String(event.value));
+       }
+       this.confirming_ = false;
+       void this.refresh_();
+@@ -410,9 +443,10 @@ export class BlancSyncPageElement extends CrLitElement implements
+       this.confirming_ = false;
+     }
+     if (event.event === 'desktop-error') {
+-      this.notice_ = this.errorText_(String(event.value));
++      this.onSyncError_(String(event.value));
+       this.confirming_ = false;
+     }
++    if (event.event === 'status' && status) this.forgetFailedCheck_(status);
+     if (status?.enabled === false) {
+       this.pairEvent_({type: 'dismiss'});
+       this.closeSwitch_();
+@@ -443,11 +477,13 @@ export class BlancSyncPageElement extends CrLitElement implements
+       }
+       this.toggleAttribute('blanc-ready', true);
+       if (state.error) {
+-        this.notice_ = this.errorText_(state.error);
++        this.checkFailed_(state.error);
++      } else if (this.failedCheck_?.since === null && state.status) {
++        this.failedCheck_.since = state.status.lastSyncedAt;
+       }
+     } catch {
+       if (this.isConnected && lifetime === this.lifetime_) {
+-        this.notice_ = blancString('blancSyncCheckFailed');
++        this.checkFailed_('check-failed');
+       }
+     }
+   }
+@@ -654,6 +690,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+         this.state_ = {...this.state_, status: result.status};
+       }
+       if (!result.ok) {
++        this.failedCheck_ = null;
+         this.notice_ = result.outcome === 'notFound' ?
+             blancString('blancSyncNotFound') :
+             this.errorText_(result.error ?? 'unknown');
+@@ -667,6 +704,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+       await this.refresh_();
+     } catch (error) {
+       if (this.isConnected && lifetime === this.lifetime_) {
++        this.failedCheck_ = null;
+         this.notice_ = this.errorText_(
+             error instanceof Error ? error.message : 'unknown');
+       }
+@@ -772,6 +810,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+     } catch (error) {
+       if (this.isConnected && lifetime === this.lifetime_) {
+         this.confirming_ = false;
++        this.failedCheck_ = null;
+         this.notice_ = this.errorText_(
+             error instanceof Error ? error.message : 'unknown');
+       }

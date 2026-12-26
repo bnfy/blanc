@@ -162,6 +162,7 @@
     "patches/0162-blanc-sync-page-languages.patch",
     "patches/0163-blanc-vertical-tabs-text-size-language.patch",
     "patches/0164-blanc-windows-tab-handoff-link.patch",
-    "patches/0165-blanc-sync-switch-account.patch"
+    "patches/0165-blanc-sync-switch-account.patch",
+    "patches/0166-blanc-sync-page-error-clears.patch"
   ]
 }
