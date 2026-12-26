@@ -17463,14 +17463,21 @@ std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar) {
   auto* view = static_cast<views::WebView*>(IslandViewIn(browser_view));
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   if (!owner || !owner->band_color) return std::nullopt;
-  const SkColor background = *owner->band_color;
   const auto* colors = infobar->GetColorProvider();
-  // The Island band may be site-tinted, unlike a standard info bar.
+  const SkColor background = colors->GetColor(ui::kColorSysSurface);
+  // A floating notice is safe over the Start Page wallpaper. Never obscure
+  // website controls, a split pane or another page during navigation.
+  auto* active = owner->browser->GetTabStripModel()->GetActiveWebContents();
+  const bool over_wallpaper = active && !HasSplitPresentation(active) &&
+      IsBandStartPage(active->GetPrimaryMainFrame()->GetLastCommittedURL()) &&
+      (active->GetVisibleURL() == GURL("chrome://newtab/") ||
+       IsBandStartPage(active->GetVisibleURL()));
   const auto readable = [colors, background](ui::ColorId id) {
     return color_utils::BlendForMinContrast(colors->GetColor(id), background).color;
   };
   return InfoBarStyle{background, readable(kColorInfoBarForeground),
-                      readable(ui::kColorLinkForeground)};
+                      readable(ui::kColorLinkForeground), *owner->band_color,
+                      over_wallpaper};
 }
 
 std::optional<SkColor> WindowButtonBand(views::View* browser_view) {
@@ -17564,7 +17571,7 @@ ui::ImageModel InfoBarMark() {
         ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(IDR_PRODUCT_LOGO_32);
     if (!logo || logo->isNull()) return gfx::ImageSkia();
     return gfx::ImageSkiaOperations::CreateResizedImage(*logo,
-        skia::ImageOperations::RESIZE_BEST, gfx::Size(16, 16));
+        skia::ImageOperations::RESIZE_BEST, gfx::Size(24, 24));
   }());
   return mark->isNull() ? ui::ImageModel() : ui::ImageModel::FromImageSkia(*mark);
 }

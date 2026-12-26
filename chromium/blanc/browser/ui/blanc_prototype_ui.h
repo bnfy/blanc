@@ -227,10 +227,15 @@ void LinuxWindowButtonsChanged(views::View* parent);
 int LinuxWindowButtonAt(views::View* parent, int x, int y);
 #endif
 void RestoreExtensions(views::View* parent);
-// Chromium's infobars in an Island window are part of the Island's band
-// (owner, 2026-11-14): its current color, with ink and a link color that read
-// on it. nullopt outside Island windows, where Chromium's own colors stay.
-struct InfoBarStyle { SkColor background; SkColor foreground; SkColor link; };
+// Native notices keep their own readable surface over the Island band.
+// Outside Island windows, leave Chromium's layout and colors alone.
+struct InfoBarStyle {
+  SkColor background;
+  SkColor foreground;
+  SkColor link;
+  SkColor band;
+  bool over_wallpaper;
+};
 std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar);
 // The Island band behind |browser_view|'s own minimize, maximize and close
 // buttons, which Windows' and Linux's frames draw in ink chosen to read on it.
