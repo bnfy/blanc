@@ -12,7 +12,15 @@ import {iconPng} from '../../../lib/icon-fixture.mjs';
 // button that counts its clicks in document.title's data-clicks. "/icon" is the one page with an icon.
 const text = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+const paragraph = 'A lighthouse keeper writes a long letter about the weather, the ships that passed, and the slow work of keeping one lamp lit. ';
+
+// "/article": an article for Reader Mode (F58), with hidden words and scripts that must stay behind.
+const articlePage = () => `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Letters from a lighthouse</title>
+<article><h1>Letters from a lighthouse</h1>${`<p>${paragraph.repeat(3)}</p>`.repeat(4)}<p style="display:none">HIDDEN WORDS ${paragraph}</p>
+<p onclick="window.ran=1">${paragraph}<img src="/none.png" alt="" onerror="window.ran=1"></p><script>window.ran=1</script>${`<p>${paragraph.repeat(3)}</p>`.repeat(10)}</article></html>`;
+
 export function fixturePage(url) {
+  if (url.pathname === '/article') return articlePage();
   const title = text(decodeURIComponent(pageTitle(url.hostname, url.pathname)));
   const word = text(url.searchParams.get('w') ?? '');
   const words = word ? Array.from({length: Number(url.searchParams.get('n'))}, (_, i) => `<p>${word} number ${i + 1}</p>`).join('') : '';
