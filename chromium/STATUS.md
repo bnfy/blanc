@@ -28,6 +28,15 @@ hardware stays pending.
   from bnfy/blanc#2185 is appended to the pinned `sync.js`
   (`shims/favorites-quiet.js`); the bundle leaves it out for a tag that has it.
   `tests/native-sync-quiet-favorites.mjs` counts the uploads in the browser.
+- **2026-12-25 — A long Sync pass is no longer given up; unreleased.** The
+  service gave each runner call four minutes, and gave it up on the spot if a
+  request was out at the moment it looked. Sync sends about five requests a
+  minute, so with five shared Spaces a healthy pass outlasted that, and Settings
+  said "Could not check sync". A call now goes on for up to 20 minutes while its
+  runner answers and gets on: any one request may take about a minute, and one
+  that never returns still ends in the error (`runner_wait.h`,
+  `RunnerQueueWait`). `tests/native-sync-long-pass.mjs` checks a 42-second
+  request, one that never returns, and a pass of more than four minutes.
 - **2026-12-25 — Settings → Sync moves this computer to another sync with a code; unreleased.**
   Moving took turning Sync off and joining again. More options now has
   shipping's row, **Connect to a different sync with a code** (patch 0165;
