@@ -89,8 +89,9 @@ img {
   padding-inline: var(--margin);
   margin: auto;
 }
+/* Keep the logo level with the other pages' header (.dl-header in header.css). */
 .bar {
-  height: clamp(90px, 8vw, 124px);
+  height: clamp(74px, 6.6vw, 106px);
   display: flex;
   align-items: center;
   gap: clamp(26px, 3.3vw, 72px);
@@ -869,9 +870,6 @@ h1 {
   .lead {
     padding-bottom: 0;
   }
-  .bar {
-    height: max(76px, 6.55vw);
-  }
 }
 @media (min-width: 761px) and (max-width: 1000px) {
   .trick {
@@ -1107,8 +1105,6 @@ h1 {
   .bar {
     gap: 20px;
     font-size: 15px;
-    height: 76px;
-    padding-top: 5px;
   }
   .bar .button {
     font-size: 15px;
@@ -1214,7 +1210,7 @@ h1 {
 @media (max-width: 700px) {
   .bar {
     height: auto;
-    padding-top: 16px;
+    padding-top: 15px;
     flex-wrap: wrap;
     row-gap: 6px;
   }
@@ -1223,6 +1219,11 @@ h1 {
     flex-basis: 100%;
     justify-content: space-between;
     gap: 10px;
+  }
+}
+@media (max-width: 580px) {
+  .bar {
+    padding-top: 12px;
   }
 }
 @media (max-width: 365px) {
