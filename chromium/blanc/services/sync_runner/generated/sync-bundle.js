@@ -15124,9 +15124,9 @@ globalThis.__call = (method, argsJson, done) => {
   // no when one could not be. A host that can't say has not said yes.
   if (method === 'runner.flush') {
     try { __require('shim:electron').__flush(); } catch (error) { done(false, failure(error)); return; }
-    let saved = false;
-    try { saved = __host.flushStores() === true; } catch (error) { saved = false; }
-    if (saved) done(true, 'null'); else done(false, 'not saved');
+    // The answer comes later: a runner that stood still for a slow disk could answer nothing else.
+    try { __host.flushStores(saved => { if (saved === true) done(true, 'null'); else done(false, 'not saved'); }); }
+    catch (error) { done(false, 'not saved'); }
     return;
   }
   // The phone's tabs, once its tab model has them. Until then the session store stays a no-op, so
