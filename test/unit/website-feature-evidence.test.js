@@ -404,7 +404,13 @@ test('the Sync guide uses desktop setup labels and distinguishes the two sharing
       assert.ok(layout.includes('>' + label + '<') && guide.includes(label), publicRelease + ' ' + label);
     }
     assert.ok(setup.includes('good for ten minutes') && guide.includes('ten minutes'));
-    assert.ok(layout.includes('blancSyncRecoveryUnavailable') && guide.includes('can’t export a recovery code'));
+    if (publicRelease === sync2Ledger.releases.mac.publicRelease) {
+      const recovery = source('patches/0160-blanc-sync-recovery-code.patch');
+      assert.ok(recovery.includes('sync.copyRecoveryCode') && recovery.includes('u"Copy recovery code"'));
+      assert.ok(guide.includes('Copy recovery code') && guide.includes('without a passphrase'));
+    } else {
+      assert.ok(layout.includes('blancSyncRecoveryUnavailable') && guide.includes('can’t export a recovery code'));
+    }
     const island = source('blanc/island/overlay.js');
     assert.ok(island.includes("cmd: '/sync'") && island.includes('renderDevicesDrawer') && guide.includes('/sync'));
     assert.ok(island.includes("cmd: '/send'") && island.includes('sendActiveTabTo') && guide.includes('/send Laptop'));
