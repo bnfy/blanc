@@ -127,6 +127,9 @@ void LoadStores(const Args& args) {
 void WriteStore(const Args& args) {
   g_service->host()->WriteStore(ToString(args.GetIsolate(), args[0]), Bytes(args[1]));
 }
+void FlushStores(const Args& args) {
+  g_service->FlushStores(args[0].As<v8::Function>());
+}
 void PersistDesktopStore(const Args& args) {
   bool saved = false;
   g_service->host()->PersistDesktopStore(ToString(args.GetIsolate(), args[0]), Bytes(args[1]), &saved);
@@ -242,6 +245,7 @@ SyncRunnerService::~SyncRunnerService() {
   g_service = nullptr;
   if (task_runner_) task_runner_->Cancel();
   fetches_.clear();
+  flushes_.clear();
   context_.Reset();
   isolate_.reset();
 }
@@ -310,6 +314,7 @@ void SyncRunnerService::Start(const std::string& script,
   add("parseUrl", ParseUrl);
   add("loadStores", LoadStores);
   add("writeStore", blanc::WriteStore);
+  add("flushStores", blanc::FlushStores);
   add("persistDesktopStore", blanc::PersistDesktopStore);
   add("randomBytes", RandomBytes);
   add("digest", Digest);
@@ -401,5 +406,23 @@ void SyncRunnerService::FetchDone(int id, const std::string& error, int32_t stat
     std::ignore = fn->Call(context, context->Global(), 4, args).ToLocal(&ignored);
   });
   fetches_.erase(id);
+}
+
+void SyncRunnerService::FlushStores(v8::Local<v8::Function> callback) {
+  const int id = next_id_++;
+  flushes_[id].Reset(isolate_->isolate(), callback);
+  host_->FlushStores(base::BindOnce(&SyncRunnerService::FlushDone, weak_.GetWeakPtr(), id));
+}
+
+void SyncRunnerService::FlushDone(int id, bool saved) {
+  auto found = flushes_.find(id);
+  if (found == flushes_.end()) return;
+  Enter([&](v8::Isolate* isolate, v8::Local<v8::Context> context) {
+    auto fn = found->second.Get(isolate);
+    v8::Local<v8::Value> args[] = {v8::Boolean::New(isolate, saved)};
+    v8::Local<v8::Value> ignored;
+    std::ignore = fn->Call(context, context->Global(), 1, args).ToLocal(&ignored);
+  });
+  flushes_.erase(id);
 }
 }  // namespace blanc

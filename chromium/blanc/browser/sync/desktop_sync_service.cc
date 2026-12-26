@@ -417,6 +417,10 @@ void DesktopSyncService::Call(std::string method, std::string args_json, SyncCal
 }
 void DesktopSyncService::Pump() {
   if (!ready_ || running_ || failed_ || !profile_ || timed_out_) return;
+  while (!requests_.empty() && sync_merge::WaitsOutsideLane(requests_.front().method)) {
+    auto request = std::move(requests_.front()); requests_.pop_front();
+    RunOutsideLane(std::move(request));
+  }
   if (requests_.empty()) { Reconcile(); return; }
   running_ = true;
   auto request = std::move(requests_.front()); requests_.pop_front();
@@ -429,6 +433,22 @@ void DesktopSyncService::Pump() {
         std::move(callback).Run(ok, value);
         self->Finish(true);
       }, weak_factory_.GetWeakPtr(), std::move(request.callback), started), false);
+}
+void DesktopSyncService::RunOutsideLane(Request request) {
+  SetSyncPlatform(platform_.get());
+  auto reply = std::make_shared<SyncCallback>(std::move(request.callback));
+  std::erase_if(outside_replies_, [](const auto& each) { return !*each; });
+  outside_replies_.push_back(reply);
+  const auto deadline = base::TimeTicks::Now() + base::Milliseconds(sync_merge::kRunnerCallLimitMs);
+  SyncCall(std::move(request.method), std::move(request.args), base::BindOnce(
+      [](base::WeakPtr<DesktopSyncService> self, std::shared_ptr<SyncCallback> reply, bool ok, const std::string& value) {
+        if (*reply) std::move(*reply).Run(ok, value);
+        // What it fetched is compared with this computer's now, not at the next look.
+        if (self) self->Reconcile();
+      }, weak_factory_.GetWeakPtr(), reply));
+  base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(FROM_HERE,
+      base::BindOnce(&DesktopSyncService::CheckRunTimeout, weak_factory_.GetWeakPtr(),
+          reply, deadline, true, sync_merge::RunnerBusy()), base::Seconds(30));
 }
 void DesktopSyncService::Run(std::string method, std::string args, SyncCallback callback, bool guard_account) {
   SetSyncPlatform(platform_.get());
@@ -453,6 +473,12 @@ void DesktopSyncService::Run(std::string method, std::string args, SyncCallback 
 }
 void DesktopSyncService::ExpireRun(std::shared_ptr<SyncCallback> reply) {
   if (!*reply) return;
+  // One that waited beside the lane holds nothing up: only its caller is told.
+  if (reply != active_reply_) {
+    Notify("desktop-error", "\"runner-timeout\"");
+    std::move(*reply).Run(false, "runner-timeout");
+    return;
+  }
   timed_out_ = true;
   // The late reply normally frees the lane. A call the runner never answers
   // would otherwise hold it until Blanc quits, with Sync still running behind
@@ -890,19 +916,30 @@ void DesktopSyncService::ApplyFolders(uint64_t epoch, base::DictValue described,
   if (timed_out_ || epoch != account_epoch_) { Finish(); return; }
   // Folders the runner can't compare leave folders alone, not settings too.
   LOG_IF(WARNING, !ok) << "Sync could not compare the Favorites folders";
-  const auto answer = ok ? base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC) : std::nullopt;
-  const auto token = answer ? answer->FindInt("token") : std::nullopt;
-  if (!token || !bookmarks_ || !bookmarks_->loaded() || !favorites::CanEditFavorites(profile_)) { Settings(); return; }
+  auto answer = ok ? base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC) : std::nullopt;
+  if (!answer || !answer->FindInt("token")) { Settings(); return; }
+  // First the runner's own record of what is about to change. If this browser
+  // ended with a new folder saved and that record not, the next one would take
+  // the folder for a person's and send it to every device.
+  Run("runner.flush", "[]", base::BindOnce(&DesktopSyncService::CarryOutFolders, weak_factory_.GetWeakPtr(),
+      epoch, std::move(described), std::move(*answer)));
+}
+void DesktopSyncService::CarryOutFolders(uint64_t epoch, base::DictValue described, base::DictValue answer,
+                                         bool saved, const std::string&) {
+  if (timed_out_ || epoch != account_epoch_) { Finish(); return; }
+  // Not saved: nothing changes here, and a later pass gets the answer again.
+  if (!saved || !bookmarks_ || !bookmarks_->loaded() || !favorites::CanEditFavorites(profile_)) { Settings(); return; }
+  const int token = *answer.FindInt("token");
   // These are Sync's own changes and touch no Favorite. Watching them would
   // list every Favorite again for each folder.
   bookmark_observation_.Reset();
-  const bool done = favorites::ApplyMirror(bookmarks_, bookmarks_->other_node(), described, *answer,
+  const bool done = favorites::ApplyMirror(bookmarks_, bookmarks_->other_node(), described, answer,
       [this](const bookmarks::BookmarkNode* favorite) { return Carries(favorite); });
   bookmark_observation_.Observe(bookmarks_);
   // Not all of it could be done: say nothing, and a later pass asks again. A
   // person who changed the folders meanwhile has already started that pass.
   if (!done) { Settings(); return; }
-  Run("favorites.mirrored", Args(base::Value(*token)), base::BindOnce(
+  Run("favorites.mirrored", Args(base::Value(token)), base::BindOnce(
       [](base::WeakPtr<DesktopSyncService> self, bool ok, const std::string&) {
         if (!self) return;
         if (ok) self->Settings(); else self->Finish();
@@ -1204,6 +1241,8 @@ void DesktopSyncService::OnProfileWillBeDestroyed(Profile*) {
   profile_ = nullptr; bookmarks_ = nullptr;
   weak_factory_.InvalidateWeakPtrs();
   if (active_reply_ && *active_reply_) std::move(*active_reply_).Run(false, "profile-closed");
+  for (auto& reply : std::exchange(outside_replies_, {}))
+    if (*reply) std::move(*reply).Run(false, "profile-closed");
   auto requests = std::move(requests_);
   for (auto& request : requests) std::move(request.callback).Run(false, "profile-closed");
 }

@@ -18,6 +18,10 @@ using blanc::sync_merge::RunnerQueueWait;
 int main() {
  const auto wait=[](int waiting,int running,double frees,double now,double remaining,double busy=0){
   return RunnerQueueWait(waiting,running,frees,now,remaining,{busy,waiting}).ms;};
+ // Only Sync now waits beside the lane: the others change the account or its Spaces.
+ assert(blanc::sync_merge::WaitsOutsideLane("sync.syncNow"));
+ for(const char* held:{"sync.startNew","sync.enable","sync.joinWithCode","sync.switchWithCode","sync.disable","desktop.spaces.apply","sync.status"})
+  assert(!blanc::sync_merge::WaitsOutsideLane(held));
  // Waiting for the request window: until it frees, and five seconds more.
  assert(wait(7,0,61000,1000,90000)==65000);
  assert(wait(1,0,31000,1000,5000)==5000);

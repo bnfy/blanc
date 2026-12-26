@@ -1010,8 +1010,9 @@ const MAX_ORDERS = 4;
 
 // {account, saved: {url: folder key}, left: [folder key], created: [folder key], applied: run, token,
 //  keys: {uuid: order key} of the favorites in ordered folders, folders: {uuid: row}}. A row: {path, order: [uuid], stamp, ordered, run, confirmed, had, and
-//  when they apply: orders, quiet, waiting, gone}. removed: {uuid: {key, run, gone}} of the folders this
-// asked to remove, until a later run has seen them absent. Losing the file publishes nothing.
+//  when they apply: orders, quiet, waiting, gone, was: [folder key it had before a rename in this run]}.
+// removed: {uuid: {key, run, gone}} of the folders removed here, by Sync or a person, until a later run
+// has seen them absent. Losing the file publishes nothing.
 let state;
 function load() {
   if (state === undefined) { try { state = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { state = null; } }
@@ -1115,8 +1116,8 @@ function mirror(native) {
   }
   let layout = store().getLayout();
 
-  // Folders removed here for Sync. One that is back in a later run lost its removal with Chromium's
-  // unsaved bookmark file; one that is back in the same run was put back by a person.
+  // Folders removed here. One that is back in a later run lost its removal with Chromium's unsaved
+  // bookmark file; one that is back in the same run was put back by a person.
   const removed = new Map(Object.entries(state.removed ?? {}));
   for (const [id, was] of removed) {
     if (nodes.has(id) ? was.gone && was.run === run : was.run !== run) removed.delete(id);
@@ -1130,6 +1131,19 @@ function mirror(native) {
     const stamp = stampOf(layoutEntry(layout, row.path));
     if (stamp === row.stamp) continue;
     (clockOf(stamp) < clockOf(row.stamp) ? behind : changed).add(id);
+  }
+
+  // Back at a place it had before a rename or move in the last run: Chromium lost that. With its own
+  // favorites at the new place already, this folder and those in it are leftovers, whatever else has
+  // taken the old name since. If they are back in it too, it is a rename like any other.
+  const holdsOwn = node => node.children.some(child => (child.folder ? holdsOwn(nodes.get(child.id)) : !!rows[node.id]?.order.includes(child.id)));
+  const before = new Map(Object.entries(rows).map(([id, row]) => [id, pathKey(row.path)]));
+  const leftovers = [...nodes.values()].filter(node => rows[node.id] && rows[node.id].run !== run && before.get(node.id) !== node.key &&
+    rows[node.id].was?.includes(node.key) && !holdsOwn(node));
+  for (const {id, key} of nodes.values()) {
+    if (!rows[id] || !leftovers.some(each => isWithin(key, each.key))) continue;
+    removed.set(id, {key, run: rows[id].run, gone: true});
+    delete rows[id];
   }
 
   // Renamed or moved here, outermost first: what is inside follows its folder. A folder whose new
@@ -1166,6 +1180,7 @@ function mirror(native) {
       const entry = layoutEntry(layout, row.path);
       if (entry && !entry.gone) layout = removeFolderEntry(layout, row.path, clock);
       leave(tree().parentPath(pathKey(row.path)));
+      removed.set(id, {key: pathKey(row.path), run, gone: true});
     }
     delete rows[id];
   }
@@ -1288,6 +1303,9 @@ function mirror(native) {
     next[node.id] = {path: node.path, order, run, confirmed: !!row?.confirmed || newRun, had: !!there?.children.length};
     agreedKeys.set(node.id, keys);
     if (leaving) next[node.id].gone = leaving;
+    const was = new Set(newRun ? [] : row?.was);
+    if (moved.has(node.id)) was.add(before.get(node.id));
+    if (was.size) next[node.id].was = [...was];
     if (orders.length > 1) next[node.id].orders = orders.length > MAX_ORDERS ? [orders[0], ...orders.slice(1 - MAX_ORDERS)] : orders;
     if (apply) next[node.id].waiting = true;
     // Sync holds nothing by this folder's name, so emptying it isn't a reason to send the name.
@@ -15080,9 +15098,14 @@ const BOTH = {'favorites.mirror': mirror('mirror'), 'favorites.mirrored': mirror
 const failure = error => String(error && error.message || error);
 globalThis.__call = (method, argsJson, done) => {
   // Saves every store's pending change now, so what the phone writes down as agreed is on disk.
+  // A store goes to the browser as a message and is written there later, on another thread, so
+  // this asks the browser once more: it answers when every store it was handed is written, and
+  // no when one could not be. A host that can't say has not said yes.
   if (method === 'runner.flush') {
     try { __require('shim:electron').__flush(); } catch (error) { done(false, failure(error)); return; }
-    done(true, 'null');
+    // The answer comes later: a runner that stood still for a slow disk could answer nothing else.
+    try { __host.flushStores(saved => { if (saved === true) done(true, 'null'); else done(false, 'not saved'); }); }
+    catch (error) { done(false, 'not saved'); }
     return;
   }
   // The phone's tabs, once its tab model has them. Until then the session store stays a no-op, so

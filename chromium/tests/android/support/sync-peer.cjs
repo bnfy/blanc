@@ -26,7 +26,7 @@ function hostFetch(url, method, headers, body, done, tries = TRIES) {
   });
 }
 
-function peer(name, endpoint, {stores = {}, platform = 'linux', emit, source} = {}) {
+function peer(name, endpoint, {stores = {}, platform = 'linux', emit, source, flushStores = () => true} = {}) {
   let context;
   const host = {
     platform, version: '1.0.0', testEndpoint: endpoint, deviceName: name, keyStore: true,
@@ -43,6 +43,9 @@ function peer(name, endpoint, {stores = {}, platform = 'linux', emit, source} = 
     },
     loadStores: () => ({...stores}),
     writeStore(file, data) { stores[file] = u8(data); },
+    // The browser's answer, given later, once every store it was handed is on disk; null stands for a
+    // host without one. A test may return a promise, for a disk that takes its time.
+    ...(flushStores ? {flushStores(done) { const saved = flushStores(); Promise.resolve(saved).then(done); }} : {}),
     persistDesktopStore(file, data) { stores[file] = u8(data); return true; },
     randomBytes: size => u8(crypto.randomBytes(size)),
     digest: (algorithm, data) => u8(crypto.createHash(algorithm).update(data).digest()),
