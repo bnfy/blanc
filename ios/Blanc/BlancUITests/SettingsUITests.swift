@@ -241,22 +241,30 @@ final class SettingsUITests: XCTestCase {
         XCTAssertGreaterThan(toggle.saturation(inRightFraction: 0.2), 0.12, "a switch that's on isn't white on white")
     }
     func testAppIconPicker() {
-        let ids = ["sunrise", "sunrise-amber-glass", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark", "sunrise-spectrum",
+        let ids = ["blanc-2", "sunrise", "sunrise-amber-glass", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark", "sunrise-spectrum",
                    "sunrise-amber"]
         open()
         tap("settings.appIcon")
-        for id in ids { XCTAssertTrue(appIcon(id).waitForExistence(timeout: 5), id) }
-        XCTAssertEqual(ids.filter { appIcon($0).isSelected }, ["sunrise"])
+        XCTAssertTrue(appIcon("blanc-2").waitForExistence(timeout: 5))
         capture("Native Settings — App icon")
+        // Settings loads rows lazily below the fold on smaller iPhones.
+        var selected: [String] = []
+        for id in ids {
+            let icon = appIcon(id)
+            XCTAssertTrue(app.reveal(icon), id)
+            if icon.isSelected { selected.append(id) }
+        }
+        XCTAssertEqual(selected, ["blanc-2"])
+        XCTAssertTrue(app.reveal(appIcon("sunrise-amber-glass")))
         appIcon("sunrise-amber-glass").tap()
         dismissIconChangedNotice("sunrise-amber-glass")
         XCTAssertTrue(appIcon("sunrise-amber-glass").waitForSelection(timeout: 15))
         app.terminate(); launch(reset: false)
         open(); tap("settings.appIcon")
         XCTAssertTrue(appIcon("sunrise-amber-glass").waitForSelection(), "the choice survives a relaunch")
-        appIcon("sunrise").tap()
-        dismissIconChangedNotice("sunrise")
-        XCTAssertTrue(appIcon("sunrise").waitForSelection(timeout: 15))
+        appIcon("blanc-2").tap()
+        dismissIconChangedNotice("blanc-2")
+        XCTAssertTrue(appIcon("blanc-2").waitForSelection(timeout: 15))
         XCTAssertFalse(appIcon("sunrise-amber-glass").isSelected)
     }
 }

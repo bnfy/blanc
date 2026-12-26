@@ -742,7 +742,7 @@ function decorateTile(tile, item, { mode = 'local' } = {}) {
     tile.textContent = '';
     tile.classList.add('has-icon');
     tile.style.backgroundImage = `url("${item.favicon.replace(/["\\]/g, '\\$&')}")`;
-    if (mode === 'shortcut' && desktopStart && shortcutNeedsContrast(probe)) tile.classList.add('monochrome');
+    if (mode === 'shortcut' && shortcutNeedsContrast(probe)) tile.classList.add('monochrome');
   };
   // A failed decode does NOT clear the stored icon. Stored favicons are already
   // validated PNG data URLs, so a failure here means corrupt bytes, not a dead
@@ -1268,7 +1268,7 @@ function updateClock() {
   // Keep the localized text intact for accessibility, optical centering
   // and the Mac glass renderer. Only a literal colon gets a painted shape.
   const colon = time.indexOf(':');
-  if (colon !== -1 && desktopStart) {
+  if (colon !== -1) {
     const separator = document.createElement('span');
     separator.className = 'bb-colon';
     separator.textContent = ':';
@@ -2450,7 +2450,7 @@ const kickturnModes = document.getElementById('kickturnModes');
 const kickturnSwap = document.getElementById('kickturnSwap');
 const kickturnOptions = document.getElementById('kickturnOptions');
 const optionButtons = kickturnOptions.querySelectorAll('button');
-kickturnWallpaperPick.hidden = !desktopStart || isPrivate;
+kickturnWallpaperPick.hidden = isPrivate;
 const sunriseWallpaperPick = document.getElementById('sunriseWallpaperPick');
 const customWallpaperRow = document.getElementById('customWallpaperRow');
 const customWallpaperCover = document.getElementById('customWallpaperCover');
@@ -2565,7 +2565,7 @@ new MutationObserver(() => {
 }).observe(document.body, { attributes: true, attributeFilter: ['data-wallpaper-phase'] });
 
 function renderKickturnControls(kickturn) {
-  if (!desktopStart || isPrivate) return;
+  if (isPrivate) return;
   if (document.body.hasAttribute('data-kickturn') !== kickturn) {
     document.body.toggleAttribute('data-kickturn', kickturn);
     const blocked = document.getElementById('bbBlocked');

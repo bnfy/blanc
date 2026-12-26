@@ -8,6 +8,7 @@
 //   node chromium/tests/android/start-island-top.mjs --apk <path> --evidence <dir>   (adb on PATH)
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {hostPort} from './support/host-ports.mjs';
 
 const PACKAGE = 'me.bnfy.blanc.dev';
@@ -64,9 +65,13 @@ async function inPage(method, params) {
 }
 const evaluate = async expression => (await inPage('Runtime.evaluate', {expression, returnByValue: true})).result?.result?.value;
 
-// The page's mark, the date's text (found on screen by it) and when the page was loaded.
+// The clock's text can span several accessibility nodes. Measure its rendered box
+// in screen pixels so it can be compared to the date reported by UI Automator.
 const pageState = () => evaluate(`({island: document.documentElement.dataset.island,
   date: document.querySelector('.start-brand-date')?.textContent.trim(),
+  wallpaper: document.body.hasAttribute('data-kickturn') ? 'kickturn'
+    : document.getElementById('sunriseWallpaperPick')?.getAttribute('aria-pressed') === 'true' ? 'sunrise' : null,
+  clockBottom: (screen.height - innerHeight + document.getElementById('bbClock')?.getBoundingClientRect().bottom) * devicePixelRatio,
   kept: (() => { try { return localStorage.getItem('blanc.android.island'); } catch { return null; } })(),
   loadedAt: performance.timeOrigin})`);
 
@@ -85,14 +90,22 @@ async function layout() {
   }
 }
 
-// The layout for the Island on `side`: the date and Customize clear of it, on the side it left.
-function problemsFor(side, {state, pill, date, customize, height}) {
+// A fresh install must show Kickturn. Also exercise the original header layout on Sunrise.
+export function problemsFor(side, {state, pill, date, customize, height}, wallpaper = 'kickturn') {
   const problems = [];
   if (state?.island !== side) problems.push(`page marked ${state?.island}, not ${side}`);
+  if (state?.wallpaper !== wallpaper) problems.push(`expected ${wallpaper} wallpaper`);
   if (!pill) problems.push('no Island on screen');
   if (!date) problems.push('no date on screen');
   if (!customize) problems.push('no Customize on screen');
   if (problems.length) return problems;
+  if (date.bottom >= customize.top) problems.push('date runs into the footer');
+  if (wallpaper === 'kickturn') {
+    const gap = date.top - state.clockBottom;
+    if (!Number.isFinite(state.clockBottom) || state.clockBottom < height / 2 || gap < 0 || gap > date.bottom - date.top) {
+      problems.push(`date must sit just below the clock (clock bottom ${state.clockBottom}, date ${date.top}–${date.bottom})`);
+    }
+  }
   if (side === 'top') {
     if (pill.top > height / 4) problems.push(`the Island isn't at the top (${pill.top})`);
     if (date.top < pill.bottom) problems.push(`the date (top ${date.top}) is under the Island (bottom ${pill.bottom})`);
@@ -100,7 +113,7 @@ function problemsFor(side, {state, pill, date, customize, height}) {
   } else {
     if (pill.bottom < height * 0.75) problems.push(`the Island isn't at the bottom (${pill.bottom})`);
     if (customize.bottom > pill.top) problems.push(`Customize (bottom ${customize.bottom}) is under the Island (top ${pill.top})`);
-    if (date.top > height / 4) problems.push(`the date isn't at the top (${date.top})`);
+    if (wallpaper === 'sunrise' && date.top > height / 4) problems.push(`the date isn't at the top (${date.top})`);
   }
   return problems;
 }
@@ -139,7 +152,7 @@ async function main(argv) {
   adb('shell', 'chmod', '644', '/data/local/tmp/blanc-walkthrough-off');
   try {
     launch();
-    await run('with the Island at the bottom, Customize sits above it and the date at the top', async () => {
+    await run('with the Island at the bottom, Customize clears it and the date sits below the clock', async () => {
       const seen = await layout();
       screenshot(`${evidence}/bottom.png`);
       return problemsFor('bottom', seen);
@@ -205,6 +218,26 @@ async function main(argv) {
       screenshot(`${evidence}/bottom-again.png`);
       return problemsFor('bottom', seen);
     });
+    await run('switching to Sunrise puts the date back at the top', async () => {
+      await evaluate(`document.getElementById('sunriseWallpaperPick').click()`);
+      for (let i = 0; i < 10 && (await pageState())?.wallpaper !== 'sunrise'; i++) sleep(0.5);
+      const seen = await layout();
+      screenshot(`${evidence}/sunrise.png`);
+      return problemsFor('bottom', seen, 'sunrise');
+    });
+    // Match pages-phone.mjs: background Blanc to flush the wallpaper preference
+    // before setPositionFile force-stops the process to change the native setting.
+    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
+    sleep(5);
+    for (const side of ['top', 'bottom']) {
+      await run(`Sunrise stays clear of the Island after moving it to the ${side}`, async () => {
+        setPositionFile(side);
+        launch();
+        const seen = await layout();
+        screenshot(`${evidence}/sunrise-${side}.png`);
+        return problemsFor(side, seen, 'sunrise');
+      });
+    }
   } finally {
     try { adb('forward', '--remove', `tcp:${PORT}`); } catch { /* not forwarded */ }
   }
@@ -214,4 +247,6 @@ async function main(argv) {
   if (results.some(r => r.problems.length)) process.exitCode = 1;
 }
 
-main(process.argv.slice(2)).catch(error => { console.error(`start-island-top: ${error.message}`); process.exitCode = 1; });
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).catch(error => { console.error(`start-island-top: ${error.message}`); process.exitCode = 1; });
+}

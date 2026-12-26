@@ -29,7 +29,7 @@ test('the error and Mahjong pages have no phone stylesheet to check', () => {
 });
 
 test('a fresh install\'s clock is the default Allo clock, solid as on every Android', () => {
-  const firstRun = {clock: {font: 'allo', style: 'solid', height: 100, weight: 500}, glassDrawn: false};
+  const firstRun = {clock: {font: 'allo', style: 'solid', height: 100, weight: 870}, glassDrawn: false};
   assert.deepEqual(clockProblems(firstRun), []);
   assert.deepEqual(clockProblems({...firstRun, clock: {...firstRun.clock, font: 'instrument', style: 'glass'}}),
     ['font is "instrument", not "allo"', 'style is "glass", not "solid"']);
