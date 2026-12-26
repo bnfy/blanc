@@ -12,6 +12,7 @@ import {findCount} from '../../find.mjs';
 import {renderers} from '../../quiet-tabs.mjs';
 import {devtoolsSocket, gridState, paletteRows, rawPixel, withPref} from './parse.mjs';
 import {hostPort} from '../../support/host-ports.mjs';
+import {prepareEmulator} from '../../support/prepare-emulator.mjs';
 import {androidPackage} from '../../release-gate.mjs';
 
 export const PACKAGE = androidPackage();
@@ -58,6 +59,7 @@ export function startFixtures() {
   // Root first, which a reboot drops: it restarts adbd, so it can't come after adb reverse.
   adb('root');
   adb('wait-for-device');
+  prepareEmulator(adb);
   // Shared with the server's thread: this thread reads it even while the server is busy.
   requestLog = new SharedArrayBuffer(1024 * 1024);
   const worker = new Worker(new URL('./fixture-server.mjs', import.meta.url), {workerData: {dir, port: FIXTURE_HOST_PORT, requestLog}});
