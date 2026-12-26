@@ -22,8 +22,9 @@ test('Allo ships as the built Latin subset with its OFL licence', () => {
   const script = read('site/scripts/build-mail-brand.py');
   assert.match(script, /SOURCE_SHA256 = "6a83a31e89f416bf843ec00ca03c54c85747409e2a4ec8c763313ae0feb75df2"/);
   const css = read('site/src/styles/mail-brand.css');
-  assert.match(css, /font-family: "Allo";\s*src: url\("\/fonts\/allo\/allo-variable-latin\.woff2"\) format\("woff2"\);/);
-  // Headings as the apps set them; text with contextual alternates off.
+  assert.match(css, /font-family: "Allo";\s*src: url\("\/fonts\/allo\/allo-text-latin\.woff2"\) format\("woff2"\);/);
+  assert.match(css, /font-family: "Allo Display";\s*src: url\("\/fonts\/allo\/allo-display-latin\.woff2"\)/);
+  // The display and text cuts are shared with the Blanc 2 homepage.
   assert.match(css, /"ROND" 10;\s*font-feature-settings: "ss01", "ss05", "clig" 0, "calt" 0;/);
   assert.match(css, /font-variation-settings: "ROND" 50;\s*font-feature-settings: "clig" 0, "calt" 0;/);
 });
@@ -58,7 +59,7 @@ test('/mail retires the gold envelope and the dark stage', () => {
 });
 
 test('every sentence /mail shows is in the redesign ledger or an earlier Mail ledger', () => {
-  const page = ['site/src/pages/mail.astro', 'site/src/components/MailVacation.astro']
+  const page = ['site/src/pages/mail.astro', 'site/src/pages/mail/address.astro', 'site/src/components/MailPricing.astro', 'site/src/components/MailVacation.astro']
     .map(read).join('\n');
   const ledger = [
     'docs/website-mail-redesign-2026-12-04.md', 'docs/website-mail-claims-2026-11-12.md',

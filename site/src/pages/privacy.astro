@@ -21,7 +21,7 @@ import Blanc2Legal from '../layouts/Blanc2Legal.astro';
     ['contact', 'Contact'],
   ]}
 >
-  <span slot="updated">Last updated December 25, 2026</span>
+  <span slot="updated">Last updated December 26, 2026</span>
   <h2 id="overview">At a glance</h2>
   <p><strong>On desktop.</strong> Blanc keeps your browsing history on your device. Sites you visit receive your requests. <a href="#sync">Sync and tab handoff</a> can share eligible data when you choose to use them.</p>
   <p><strong>Desktop setup.</strong> Search suggestions can send part of what you type to your search provider. “Help improve Blanc” controls usage measurement. During setup, both choices are presented on the privacy screen and enabled by default. You can turn either off there or later in Settings.</p>
@@ -208,6 +208,7 @@ import Blanc2Legal from '../layouts/Blanc2Legal.astro';
   <p>We collected email addresses for early invitations and the launch announcement. If your record is still on the list, use the removal link in a waitlist email or contact <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off-->. Removing it leaves your newsletter subscription and address reservations alone.</p>
 
   <h3 id="mail-reservations">Blancmail address reservations (optional)</h3>
+  <p>On the <a href="/mail/address">private mail page</a>, your name stays on your device as you type. When you select Check availability or press Enter, Blancmail checks the name you entered. That check doesn’t hold the name. If you continue, we use temporary storage in this tab to fill in the reservation form. We remove the name on arrival and ignore it after a minute. We keep it out of URLs and analytics.</p>
   <p>The reservation form on the Blancmail reservation page (blanc.day/mail/reserve) holds a Blancmail address name, such as <strong>mira</strong>, for you until addresses open. It is run by the Blancmail Worker on Cloudflare. To stop automated sign-ups, the form uses Cloudflare Turnstile once you start filling it in; it checks your browser and receives your IP address under <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">Cloudflare’s Turnstile privacy addendum</a>.</p>
   <p>When you ask for a code, the Worker records the name and the email you entered as an unconfirmed request and asks Resend to send a 6-digit code to that email; it keeps only a hash of the code, which expires after 10 minutes. If that email already holds a reservation, no code is sent and no new request is recorded: Resend instead sends that email a note naming the address it holds, with a link to release it if it hasn’t been claimed, and the Worker updates only its count of reservation emails sent there in the last 10 minutes, which limits them. The page answers the same way in both cases, so it never shows whether an email holds a reservation.</p>
   <p>If the code is never entered, a daily clean-up deletes the request and the code within about a day. Short-lived rate-limit keys for your IP address and email expire after about a minute and are not stored with the reservation.</p>

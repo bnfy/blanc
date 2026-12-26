@@ -5,14 +5,12 @@ import MailBar from '../components/MailBar.astro';
 import MailShot from '../components/MailShot.astro';
 import MailSurveyInvite from '../components/MailSurveyInvite.astro';
 import survey from '../data/mail-survey.json';
-import reservations from '../data/mail-reservations.json';
 import iphoneBeta from '../data/mail-iphone-beta.json';
 import macRelease from '../data/mail-mac-release.json';
 import compareData from '../data/mail-compare.json';
 import MailVacation from '../components/MailVacation.astro';
 import MailPostage from '../components/MailPostage.astro';
 import MailSignoff from '../components/MailSignoff.astro';
-import MailAccess from '../components/MailAccess.astro';
 import MailPricing from '../components/MailPricing.astro';
 import { mailQuestions as questions } from '../data/mail-questions.mjs';
 import { hairline, HAIRLINE_VIEWBOX } from '../data/hairline-icons.mjs';
@@ -21,17 +19,25 @@ import '../styles/mail-brand.css';
 import '../styles/mail-overview.css';
 import '../styles/mail-home.css';
 
-const { open: reservationsOpen } = reservations;
 const chapters = [
-  { id: 'mac', label: 'On your Mac', title: 'An inbox that fits your day.',
-    text: 'Keep work in one Space and home in another. Switch between them, or bring your accounts together to file a flight and a hotel booking in the same Trip Collection.',
+  { id: 'mac', label: 'The Mac app', title: 'Up to five accounts',
+    text: 'See all your mail in All Inboxes, or give work and home their own Spaces. Connect up to five accounts in total, including your Blancmail mailbox.',
     shot: { device: 'mac', width: 2200, height: 1271, sizes: '(max-width: 800px) 92vw, 57vw', name: 'mac-hero-light', alt: 'All Inboxes on Mac with the compact Mailboxes rail and a letter from Field Editions showing four Blancmail stamps.' } },
-  { id: 'iphone', label: 'On your iPhone', title: 'Something worth opening.',
+  { id: 'address', label: 'Private mail', title: 'Your own encrypted mailbox',
+    text: 'Pick a name like mira@inbox.day. Blancmail hosts your mail and encrypts stored message bodies and attachments with a key made on your device.',
+    shot: { device: 'iphone', width: 1206, height: 2622, sizes: '246px', name: 'iphone-spaces-light', alt: 'Mira’s inbox.day address with a choice of Studio and Personal Spaces.' } },
+  { id: 'iphone', label: 'The iPhone app', title: 'A little time to read',
     text: 'Pick a cover above your inbox to read a newsletter as a Story. When you’re in a hurry, copy a sign-in code or open a PDF right from the message list.',
     shot: { device: 'iphone', width: 640, height: 1392, sizes: '246px', name: 'shelf', alt: 'The iPhone inbox with newsletter Stories, a sign-in code and a PDF for Saturday’s print proofs.' } },
-  { id: 'address', label: 'Your address', title: 'An address of your own.',
-    text: 'Choose a name at inbox.day and read your mail on Mac, iPhone or the web. Share a different alias with each shop and turn it off when you’re done.',
-    shot: { device: 'iphone', width: 1206, height: 2622, sizes: '246px', name: 'iphone-spaces-light', alt: 'Mira’s inbox.day address with a choice of Studio and Personal Spaces.' } },
+] as const;
+
+const modes = [
+  { title: 'Ghost Mode', person: 'private-reader',
+    text: 'Planning a surprise? Hide the conversation until you’re ready to bring it back.',
+    shot: { device: 'iphone', width: 1320, height: 2868, sizes: '212px', name: 'iphone-party', alt: 'The Ghost command for a selected conversation about Sam’s surprise party.' } },
+  { title: 'Vacation Mode', person: 'listener',
+    text: 'Put work mail on hold. Peek at it on one device without bringing back alerts.',
+    shot: { device: 'iphone', width: 1320, height: 2868, sizes: '212px', name: 'iphone-vacation', alt: 'Vacation Mode on iPhone with the return date and the option to peek at Work.' } },
 ] as const;
 
 const everything = [
@@ -41,8 +47,8 @@ const everything = [
   { icon: 'key', title: 'Sign-in codes, ready to copy', text: 'One tap away in your Inbox and the reader.' },
   { icon: 'alarm-clock', title: 'Snooze', text: 'Mail comes back on time, even while your iPhone is off.' },
   { icon: 'undo', title: 'Undo Send', text: 'Take a message back in the moment after you send it.' },
-  { icon: 'lock', title: 'End-to-end encryption', text: 'Automatic between Blanc addresses and to anyone who publishes a key. The subject line too, when everyone on the message uses Blanc.' },
-  { icon: 'at-sign', title: 'Hide-my-email aliases', text: 'Up to 10 addresses that keep your real one private, each on or off.' },
+  { icon: 'lock', title: 'End-to-end encryption', text: 'Automatic between Blanc addresses, including the subject when everyone uses Blanc. Mail sent from aliases uses standard delivery.' },
+  { icon: 'at-sign', plan: true, title: 'Hide-my-email aliases', text: 'Up to 10 addresses that keep your real one private, each on or off.' },
   { icon: 'file-lock', title: 'Encrypted mailbox storage', text: 'A key made on your device protects stored message bodies and attachments.' },
   { icon: 'code', title: 'Read with scripts blocked', text: 'Opening a message can’t run the sender’s JavaScript.' },
   { icon: 'eye-off', title: 'Blanc adds no tracking', text: 'No tracking pixels, counted links or read-receipt requests on the mail you send.' },
@@ -57,52 +63,75 @@ const everything = [
   { icon: 'signature', title: 'Templates and Send Later', text: 'Save the replies you send often, add a signature, and write now to send later.', mac: true },
 ];
 
-const faqIds = ['mail-beta', 'mail-new-address', 'mail-encryption', 'mail-trial', 'mail-reserve', 'mail-proton-switch'];
+const faqIds = ['mail-limit', 'mail-beta', 'mail-new-address', 'mail-encryption', 'mail-trial', 'mail-reserve', 'mail-proton-switch'];
 const faq = faqIds.map((id) => questions.find((question) => question.id === id)!);
 ---
-<BaseLayout title="Blancmail — Private email for Mac and iPhone" description="Get an inbox.day address, organize your inbox with Spaces and read newsletters as Stories. Try the Mac beta for 14 days or join the free iPhone beta." path="/mail" header="solid">
+<BaseLayout title="Blancmail — Private email for Mac and iPhone" description="Connect up to five accounts on Mac and get your own encrypted inbox.day mailbox on Mac, iPhone and the web." path="/mail" header="solid">
   <MailBar />
   <main id="main-content" class="mail-home mail-type">
-    <section class="mail-hero" aria-labelledby="mail-hero-title">
-      <MailPostage />
+    <section class="mail-measure mail-hero" aria-labelledby="mail-hero-title">
       <div class="mail-hero-copy">
-        <h1 id="mail-hero-title">Look forward<br /> to the mail.</h1>
-        <p>Beautiful email for Mac and iPhone. A private address<br class="mail-break" /> of your own, and a little more room for the messages that matter.</p>
-        <MailAccess />
+        <h1 id="mail-hero-title">A little less<br />inbox<span class="mail-dot">.</span></h1>
+        <p>Connect up to five accounts on Mac.<br />Get your own encrypted inbox.day mailbox on Mac, iPhone and the web.</p>
+        <nav class="mail-paths" aria-label="Explore Blancmail">
+          <a href="#features">Explore the app <img src="/blanc-2/arrow-down.svg" alt="" /></a>
+          <a href="/mail/address">Explore private mail <img src="/blanc-2/arrow-up-right.svg" alt="" /></a>
+        </nav>
+      </div>
+      <div class="mail-flight">
+        <img src="/blanc-2/sync-flight.webp" fetchpriority="high" alt="" />
+        <MailPostage name="swallow" />
       </div>
     </section>
-    <section class="mail-measure mail-tour" id="features" aria-labelledby="tour-title">
-      <header>
-        <h2 id="tour-title">Meet Blancmail.</h2>
-        <nav aria-label="Explore Blancmail">
-          {chapters.map(({id, label}) => <a href={`#${id}`}>{label}</a>)}
-        </nav>
-      </header>
-      {chapters.map(({id, title, text, shot}, index) => (
-        <article class="mail-chapter" id={id}>
-          <div class="mail-chapter-copy">
-            <span class="mail-kicker">{chapters[index].label}</span>
-            <h3>{title}</h3>
-            <p>{text}</p>
-            {id === 'mac' && <>
-              <p class="mail-fine">Connect Gmail or try the Proton Mail preview with Proton Mail Bridge on a paid Proton plan.</p>
-              <a href={macRelease.downloadUrl}>Download Mac beta</a>
-              <small>Mac beta {macRelease.version} · {macRelease.minimumOS} or later</small>
-            </>}
-            {id === 'iphone' && <>
-              <p class="mail-fine">The iPhone beta uses your Blanc address. It’s free on {iphoneBeta.minimumOS} or later.</p>
-              <a href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight</a>
-              <small>Already in the beta? <a href="/mail/beta-survey">Take the two-minute survey</a>.</small>
-            </>}
-            {id === 'address' && <>
-              <p class="mail-fine">Mail between Blanc addresses is end-to-end encrypted. Messages sent from an alias use standard email.</p>
-              {reservationsOpen && <a href="/mail/reserve">Reserve your address</a>}
-              <small><a href={webmail}>Open webmail at mail.inbox.day</a></small>
-            </>}
+    <div id="features">
+      {chapters.map(({id, label, title, text, shot}) => (
+        <section class="mail-chapter" id={id}>
+          <div class="mail-measure mail-spread">
+            <div class="mail-chapter-copy">
+              <span class="mail-kicker">{label}</span>
+              <h2>{title}<span class="mail-dot">.</span></h2>
+              <p><!--email_off-->{text}<!--/email_off--></p>
+              {id === 'mac' && <>
+                <p class="mail-fine">Connect Gmail or try the Proton Mail preview with Proton Mail Bridge on a paid Proton plan.</p>
+                <a href={macRelease.downloadUrl}>Download Mac beta</a>
+                <small>Mac beta {macRelease.version} · {macRelease.minimumOS} or later · 14 days free</small>
+              </>}
+              {id === 'address' && <>
+                <p class="mail-fine">Mail between Blanc addresses is encrypted end to end. Standard email can be read by mail servers during delivery.</p>
+                <a href="/mail/address">Try your own address</a>
+                <small><a href={webmail}>Open webmail at mail.inbox.day</a></small>
+              </>}
+              {id === 'iphone' && <>
+                <p class="mail-fine">The iPhone beta uses your Blanc address. It’s free on {iphoneBeta.minimumOS} or later.</p>
+                <a href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight</a>
+                <small>Already in the beta? <a href="/mail/beta-survey">Take the two-minute survey</a>.</small>
+              </>}
+            </div>
+            <div class="mail-tour-photo">
+              {id !== 'mac' && <img class="mail-person" alt="" loading="lazy"
+                src={id === 'address' ? '/blanc-2/profiles.webp' : '/blanc-2/photographer.webp'} />}
+              <MailShot shots={[shot]} />
+              <MailPostage name={id === 'mac' ? 'airmail' : id === 'address' ? 'poppy' : 'pear'} />
+            </div>
           </div>
-          <div class="mail-tour-photo"><MailShot shots={[shot]} /></div>
-        </article>
+        </section>
       ))}
+    </div>
+    <div class="mail-modes">
+      <div class="mail-measure">
+        {modes.map(({title, person, text, shot}) => (
+          <section>
+            <h2>{title}<span class="mail-dot">.</span></h2>
+            <p>{text}</p>
+            <div class="mail-tour-photo">
+              <img class="mail-person" src={`/blanc-2/${person}.webp`} alt="" loading="lazy" />
+              <MailShot shots={[shot]} />
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+    <div class="mail-measure mail-tour">
       <MailVacation />
       <details class="mail-index" id="everything">
         <summary>Everything in Blancmail</summary>
@@ -122,12 +151,12 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
           <a href="/mail/compare?vs=all#full-comparison">See all eight</a>
         </nav>
       </section>
-    </section>
+    </div>
 
     <MailPricing />
 
     <section class="mail-measure mail-pair" id="support" aria-labelledby="faq-title">
-      <div><h2 id="faq-title">Questions,<br />answered.</h2><p><a href="/support?product=mail">Visit Support</a> or <!--email_off--><a href="mailto:support@blanc.day">email us</a><!--/email_off-->.</p></div>
+      <div><h2 id="faq-title">Questions,<br />answered<span class="mail-dot">.</span></h2><p><a href="/support?product=mail">Visit Support</a> or <!--email_off--><a href="mailto:support@blanc.day">email us</a><!--/email_off-->.</p></div>
       <div class="mail-faq-list">
         {faq.map(({ title, answer }) => <details><summary>{title}</summary><p>{answer}</p></details>)}
       </div>
@@ -140,29 +169,9 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
   {survey.open && <MailSurveyInvite />}
 </BaseLayout>
 <script>
-  // All chapters are present without JS and on phones. Existing deep links
-  // select the right chapter before the browser scrolls to it.
-  const tour = document.querySelector<HTMLElement>('.mail-tour')!;
-  const pages = [...tour.querySelectorAll<HTMLElement>('.mail-chapter')];
-  const choices = [...tour.querySelectorAll<HTMLAnchorElement>('header a')];
-  const small = matchMedia('(max-width: 800px)');
-  function selectChapter() {
-    const current = choices.find(link => link.hash === location.hash)
-      ?? choices.find(link => link.hasAttribute('aria-current')) ?? choices[0];
-    for (const [index, link] of choices.entries()) {
-      pages[index].hidden = !small.matches && link !== current;
-      if (link === current) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    }
-    if (location.hash === '#everything') tour.querySelector('details')!.open = true;
+  function revealIndex() {
+    if (location.hash === '#everything') document.querySelector<HTMLDetailsElement>('#everything')!.open = true;
   }
-  choices.forEach(link => link.addEventListener('click', event => {
-    if (small.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    history.replaceState(null, '', link.hash);
-    selectChapter();
-  }));
-  addEventListener('hashchange', selectChapter);
-  small.addEventListener('change', selectChapter);
-  selectChapter();
+  addEventListener('hashchange', revealIndex);
+  revealIndex();
 </script>

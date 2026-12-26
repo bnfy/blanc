@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MailBar from '../../components/MailBar.astro';
+import MailNameCheck from '../../components/MailNameCheck.astro';
+import MailPostage from '../../components/MailPostage.astro';
+import reservations from '../../data/mail-reservations.json';
+import iphoneBeta from '../../data/mail-iphone-beta.json';
+import { webmail } from '../../data/mail-webmail.mjs';
+import '../../styles/mail.css';
+import '../../styles/mail-home.css';
+---
+<BaseLayout title="Private email at inbox.day — Blancmail" path="/mail/address" header="solid" analytics={false}
+  description="Try a name at inbox.day. Get an encrypted Blancmail mailbox on Mac, iPhone and the web, with aliases and support for your own domain.">
+  <MailBar />
+  <main id="main-content" class="mail-home mail-type private-mail">
+    <section class="mail-measure mail-spread address-intro">
+      <div>
+        <h1>Your own<br />address<span class="mail-dot">.</span></h1>
+        <p>Get a private, encrypted mailbox from Blancmail. Read and send mail on Mac, iPhone and the web.</p>
+        <MailNameCheck />
+        <p class="mail-fine"><a href="#beta">About the free iPhone beta</a></p>
+      </div>
+      <div class="portrait">
+        <img src="/blanc-2/creator-phone.webp" fetchpriority="high" alt="" />
+        <MailPostage name="pear" />
+      </div>
+    </section>
+    <section class="endings">
+      <div class="mail-measure mail-spread">
+        <div>
+          <h2>One inbox<span class="mail-dot">.</span><br />Three endings<span class="mail-dot">.</span></h2>
+          <p>Your name works at all three. Give friends the short version and put the long one on your business card. Every message arrives in the same mailbox.</p>
+        </div>
+        <ul aria-label="Example addresses for Mira">
+          {reservations.endings.map(domain => <li>mira<span>@</span>{domain}</li>)}
+        </ul>
+      </div>
+    </section>
+    <section class="mail-measure protection" id="encryption">
+      <div>
+        <h2>What stays private<span class="mail-dot">.</span></h2>
+        <img src="/blanc-2/security-inspector.webp" alt="" loading="lazy" />
+      </div>
+      <div>
+        <h3>In your mailbox</h3>
+        <p>Blancmail encrypts stored message bodies and attachments with a key made on your device.</p>
+        <h3>Between Blanc addresses</h3>
+        <p>Messages are encrypted end to end. When everyone uses a Blanc address, that includes the subject line.</p>
+        <h3>With other providers</h3>
+        <p>An outside recipient with a verified key can receive an encrypted copy. If anyone is outside Blanc, the subject stays visible on every copy. Mail servers can read standard email during delivery.</p>
+        <p>Senders, recipients and dates stay visible. <a href="/mail/privacy#blancmail-addresses">Read the Privacy Policy</a>.</p>
+      </div>
+    </section>
+    <section class="address-plan">
+      <div class="mail-measure mail-spread">
+        <div>
+          <span class="mail-kicker">The paid plan</span>
+          <h2>One <span class="capacity">15 GB</span> mailbox<span class="mail-dot">.</span></h2>
+          <p>Connect it alongside four other accounts in the <a href="/mail#mac">Mac app</a>. Aliases and addresses at your own domain go to the same inbox.</p>
+          <p><a href="/mail#pricing">See pricing</a></p>
+        </div>
+        <div>
+          <h3>Up to 10 hide-my-email aliases</h3>
+          <p>Give each shop a different address. Turn an alias off when you’re done. Messages sent from an alias use standard email.</p>
+          <h3>One custom domain</h3>
+          <p>Use up to 10 addresses at your own domain. You can read mail to <!--email_off-->hello@yourstudio.example and orders@yourstudio.example<!--/email_off--> together.</p>
+        </div>
+      </div>
+    </section>
+    <section class="mail-measure mail-spread" id="beta">
+      <div>
+        <h2>Start on iPhone<span class="mail-dot">.</span></h2>
+        <p id="beta-enrollment">While enrollment is open, join the free beta on {iphoneBeta.minimumOS} or later. Choose Create an Address in the app for a 1 GB mailbox.</p>
+        <p class="mail-fine" id="beta-claim">A reservation holds your name. To claim it in the beta, use the email you reserved with as your backup email.</p>
+        <nav class="mail-paths" aria-label="Get started">
+          <a id="join-beta" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join on TestFlight <img alt="" src="/blanc-2/arrow-up-right.svg" /></a>
+          <a href={webmail}>Open webmail <img alt="" src="/blanc-2/arrow-up-right.svg" /></a>
+        </nav>
+      </div>
+      <img src="/blanc-2/stride.webp" loading="lazy" alt="" />
+    </section>
+  </main>
+</BaseLayout>
+<script>
+  // Check enrollment separately. This request contains no proposed name.
+  const api = import.meta.env.PUBLIC_MAIL_API_BASE ?? '';
+  if (import.meta.env.PROD || api) {
+    fetch(api + '/mail/api/v1/mailbox/ios-beta/status', { cache: 'no-store' })
+      .then(response => response.ok ? response.json() : null)
+      .then(info => {
+        if (!['paused', 'full'].includes(info?.status)) return;
+        document.querySelector('#beta-enrollment')!.textContent = info.status === 'full'
+          ? 'The free iPhone beta is full. Existing testers can keep using their mailbox.'
+          : 'New iPhone beta signups are paused. Existing testers can keep using their mailbox.';
+        document.querySelector('#beta-claim')!.remove();
+        document.querySelector('#join-beta')!.remove();
+      })
+      .catch(() => { /* Keep the conditional wording if status is unavailable. */ });
+  }
+</script>
+<style>
+  .capacity { white-space:nowrap; }
+  .private-mail p { margin-top:1.15em; max-width:46ch; text-wrap:pretty; overflow-wrap:anywhere; }
+  .private-mail h1 { font-size:clamp(3.5rem,7.4vw,7.4rem); line-height:.95; }
+  .private-mail h3 { font-size:clamp(1.5rem,2.25vw,2.25rem); margin-top:1.65em; }
+  .private-mail h3:first-child { margin-top:0; }
+  .private-mail h3+p { margin-top:.55em; }
+  .private-mail img:not(.mail-paths img) { display:block; width:100%; }
+  .private-mail .mail-spread { grid-template-columns:45% 48%; gap:7%; }
+  .private-mail .address-intro { padding-block:clamp(1rem,3vw,3rem) 0; }
+  .address-intro>div:first-child { padding-bottom:clamp(2rem,5vw,5rem); }
+  .portrait { position:relative; align-self:end; width:100%; }
+  .endings { background:var(--mail-coal); color:var(--mail-ivory); }
+  .endings ul { list-style:none; padding:0; font-family:var(--mail-display); font-weight:900; font-size:min(4.15vw,4rem); line-height:1.16; }
+  .endings li span { color:#ffbd56; }
+  .protection { display:grid; grid-template-columns:43% 50%; gap:7%; align-items:center; padding-block:var(--section-space); }
+  .protection img { margin:2rem auto 0; max-width:25rem; }
+  .address-plan { background:#ffcf88; }
+  #beta .mail-paths { margin-top:1.25rem; font-size:1em; }
+  @media(max-width:800px){
+    .private-mail .mail-spread,.protection { display:flex; flex-direction:column; align-items:stretch; gap:2rem; }
+    .private-mail .address-intro { gap:0; }
+    .private-mail h1 { font-size:min(16vw,6.5rem); }
+    .portrait,#beta>img { max-width:22rem; margin:auto; }
+    .endings ul { font-size:min(8.5vw,3.5rem); }
+    .protection img { max-width:13rem; }
+  }
+</style>

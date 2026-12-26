@@ -9,8 +9,8 @@
   --mail-paper:var(--champagne-message-list);--mail-line:var(--champagne-separator);--mail-line-strong:color-mix(in srgb,var(--champagne-secondary) 30%,var(--champagne-message-list));
   --mail-band-text:var(--champagne-dark-ink);--mail-band-muted:var(--champagne-dark-secondary);--mail-band-gold:var(--champagne-dark-accent);
   --mail-arrive:cubic-bezier(.16,1,.3,1);
-  --mail-margin:clamp(1.25rem,3.1vw,5rem);--mail-ivory:#fcf5e9;--mail-pine:#19382d;
-  --mail-bar-h:clamp(4.25rem,5vw,4.75rem);
+  --mail-ivory:var(--champagne-canvas);--mail-pine:var(--champagne-glyph);
+  --mail-bar-h:clamp(4.25rem,8.55vw,6.25rem);
 }
 
 /* ---------- Page base ---------- */
@@ -40,15 +40,15 @@
    focusing one must not scroll the page. */
 .mail-bar :is(a,button){scroll-margin-top:calc(-1 * (var(--mail-bar-h) + 20px))}
 
-/* Sunrise and lettering on the hero paper, then a solid sticky bar. */
+/* The Sunrise and lettering stay on the same warm canvas as the opening. */
 .mail-bar{position:sticky;top:0;z-index:29;background:var(--mail-ivory);box-shadow:0 1px 0 transparent;font-family:var(--mail-font);font-variation-settings:"ROND" 50;font-feature-settings:"clig" 0,"calt" 0;transition:box-shadow 160ms ease}
 .mail-bar[data-scrolled]{box-shadow:0 1px 0 var(--champagne-separator)}
-.mail-bar-inner{display:flex;align-items:center;gap:clamp(1.5rem,2.25vw,2.25rem);height:var(--mail-bar-h);padding-inline:var(--mail-margin);box-sizing:border-box}
-.mail-bar-title{display:flex;align-items:center;flex:none;margin-right:auto;text-decoration:none}
-.mail-bar-mark{display:block;width:auto;height:clamp(2.3rem,4.5vw,3.125rem)}
-.mail-bar-wordmark{display:block;width:auto;height:clamp(1.45rem,2.45vw,1.6875rem)}
+.mail-bar-inner{display:flex;align-items:center;gap:clamp(1rem,1.75vw,2rem);height:var(--mail-bar-h);width:min(90%,87rem);margin:auto;box-sizing:border-box}
+.mail-bar-title{display:flex;align-items:center;flex:none;gap:.6rem;margin-right:auto;text-decoration:none}
+.mail-bar-mark{display:block;width:auto;height:1.75rem}
+.mail-bar-wordmark{display:block;width:auto;height:1.45rem}
 .mail-bar :is(a,button):focus-visible{outline:2px solid var(--mail-ink);outline-offset:4px}
-.mail-bar-links{display:flex;align-items:center;gap:clamp(1.25rem,2.25vw,2.25rem);min-width:0;margin:0;padding:0;list-style:none}
+.mail-bar-links{display:flex;align-items:center;gap:clamp(1rem,1.75vw,2rem);min-width:0;margin:0;padding:0;list-style:none}
 .mail-bar-links a{display:flex;align-items:center;min-height:44px;color:var(--mail-ink);font-weight:600;font-size:clamp(1rem,1.15vw,1.0625rem);white-space:nowrap;text-decoration:none;text-underline-offset:8px;text-decoration-thickness:1.5px;transition:color 160ms ease}
 .mail-bar-links a[aria-current]{text-decoration-line:underline}
 @media(hover:hover){.mail-bar-links a:hover{color:var(--mail-muted)}}
@@ -74,7 +74,7 @@
 /* Reservation stationery */
 .mail-stage{
   padding:clamp(48px,7vh,80px) 24px clamp(56px,8vh,96px);color:var(--mail-ink);
-  background:var(--mail-ivory) url('/mail/postage/paper.webp') center/cover;
+  background:var(--mail-ivory);
 }
 .mail-stage .mail-eyebrow{margin:0;color:var(--mail-pine);font-size:14px;font-weight:600}
 .mail-stage h1{margin:18px 0 0;font-size:clamp(44px,7vw,96px);line-height:1.02;text-wrap:balance}
@@ -86,11 +86,10 @@
 .mail-contents{position:sticky;top:calc(var(--mail-bar-h) + 28px)}
 .mail-page .mail-contents-title{margin:0 0 10px;color:var(--mail-muted);font-size:13px;font-weight:600;letter-spacing:.005em}
 .mail-contents ol,.mail-contents-compact ol{margin:0;padding:0;list-style:none}
-.mail-contents ol{border-left:1px solid var(--mail-line)}
 .mail-page .mail-contents li,.mail-page .mail-contents-compact li{font-size:14px;line-height:1.35}
-.mail-page .mail-contents a{display:block;margin-left:-1px;padding:6px 0 6px 14px;border-left:2px solid transparent;color:var(--mail-muted);text-decoration:none;transition:color 160ms ease,border-color 160ms ease}
+.mail-page .mail-contents a{display:block;padding:6px 0;color:var(--mail-muted);text-decoration:none;transition:color 160ms ease,border-color 160ms ease}
 @media(hover:hover){.mail-page .mail-contents a:hover{color:var(--mail-ink)}}
-.mail-page .mail-contents a[aria-current=location]{border-left-color:var(--mail-gold);color:var(--mail-ink);font-weight:600}
+.mail-page .mail-contents a[aria-current=location]{text-decoration:underline;text-underline-offset:3px;color:var(--mail-ink);font-weight:600}
 .mail-contents-compact{display:none}
 .mail-page .mail-doc-body h2{font-size:32px;margin:52px 0 12px}
 .mail-page .mail-doc-body h2:first-child{margin-top:0}
@@ -164,6 +163,7 @@
 .mail-reserve-aside{max-width:44ch;margin:16px auto 0;color:var(--mail-text);font-size:16px;line-height:1.55}
 .mail-reserve{box-sizing:border-box;max-width:584px;margin:40px auto 0;padding:clamp(20px,3vw,48px);border-radius:12px;background:var(--mail-paper);box-shadow:0 2px 4px #54370e14,0 20px 48px -18px #54370e45;text-align:left}
 .mail-reserve-facts{max-width:520px;margin:48px auto 0;padding:24px 0 0;border-top:1px solid color-mix(in srgb,var(--mail-ink) 10%,transparent);list-style:none;text-align:left;display:grid;gap:12px}
+.mail-reserve-facts a{color:inherit}
 .mail-reserve-facts li{color:var(--mail-text);font-size:14.5px;line-height:1.6}
 /* While reservations are open the page is two columns on wide screens, the
    introduction on the left and the form on the right, so Reserve sits on the
@@ -195,8 +195,6 @@
 .mail-reserve input::placeholder{color:var(--mail-muted)}
 .mail-reserve-ending{flex:none;padding-right:14px;color:var(--mail-pine);font-weight:500}
 .mail-reserve-code{letter-spacing:.3em;font-variant-numeric:tabular-nums}
-.mail-reserve-availability{min-height:1.4em;margin:0;color:var(--mail-text);font-size:14px}
-.mail-reserve-availability.is-available{color:var(--mail-pine)}
 .mail-reserve-turnstile:empty{display:none}
 /* Turnstile stays invisible unless it needs the visitor. Once it loads, Reserve gives back the extra grid gap, so loading it never moves the button. */
 .mail-reserve-turnstile:not(:empty)+.mail-reserve-button{margin-top:4px}
@@ -256,28 +254,33 @@
 .mail-page .mail-keep .mail-keep-status{font-weight:600}
 .mail-keep-status:empty{display:none}
 
-/* Sign in stays in the masthead. The hero and closing actions lead to the apps. */
+/* The app download follows the device. Sign in moves into the menu on small screens. */
 body:has(.mail-bar){background:var(--mail-ivory);color:var(--mail-ink)}
 .mail-access{display:flex;align-items:center;flex-wrap:wrap;gap:1.3rem clamp(1.5rem,2.45vw,2.8rem);font-size:clamp(1.05rem,1.72vw,2rem);font-weight:650;line-height:1.2}
 .mail-access a{display:inline-flex;align-items:center;justify-content:center;gap:.36em;color:inherit;min-height:44px;white-space:nowrap;text-underline-offset:.15em;transition:transform .18s ease,background-color .18s,color .18s}
 .mail-access .platform-logo{width:1em;height:1.22em;fill:currentColor}
-.mail-access .mail-mac-link,.mail-access .mail-sign-in{padding:.8em 1.35em;border-radius:99rem;background:var(--mail-ink);color:var(--mail-paper);text-decoration:none}
+.mail-access .mail-mac-link{padding:.8em 1.35em;border-radius:99rem;background:var(--mail-ink);color:var(--mail-paper);text-decoration:none}
 .mail-access .mail-phone-link{text-decoration:none}
 .mail-access small{flex-basis:100%;font-size:max(.875rem,.84em);font-weight:450}
-.mail-access--bar{justify-self:end;font-size:clamp(.93rem,1.1vw,1rem)}
+.mail-actions{display:flex;align-items:center;gap:clamp(1rem,2.6vw,2.75rem);font-weight:600;font-size:clamp(1rem,1.15vw,1.0625rem)}
+.mail-actions a{display:inline-flex;align-items:center;gap:.5em;min-height:44px;text-decoration:none;white-space:nowrap;color:var(--mail-ink)}
+.mail-actions a:hover{text-decoration:underline;text-underline-offset:.3em}
+.mail-actions a:not(.mail-sign-in){border-radius:99rem;background:var(--mail-ink);color:var(--mail-ivory);padding:.78em 1.3em}
+.mail-actions img{filter:invert(1) brightness(1.3)}
+.mail-actions .mail-testflight,.menu-sign-in{display:none}
 .mail-phone-note{display:none}
 .mail-access a:hover{transform:translateY(-2px)}
-.mail-access .mail-mac-link:hover,.mail-access .mail-sign-in:hover{color:var(--mail-paper);background:var(--mail-pine)}
+.mail-access .mail-mac-link:hover{color:var(--mail-paper);background:var(--mail-pine)}
 .mail-access a:active{transform:scale(.98)}
 .mail-type :is(a,button,summary):focus-visible,.mail-footer a:focus-visible{outline:3px solid currentColor;outline-offset:5px}
 .mail-type .mail-access a:focus-visible{outline-color:var(--mail-gold)}
-@media(max-width:900px){
+@media(max-width:64rem){
   .mail-bar-inner{display:flex;gap:10px}
   .mail-bar-links{display:none}
   .mail-bar-sections{display:flex;width:44px;height:44px;order:3}
 }
 @media(max-width:700px){
-  .mail-bar-inner{padding-inline:4.4vw 2vw;gap:4px}
+  .mail-bar-inner{width:100%;padding-inline:4.4vw 2vw;gap:4px}
   .mail-bar-title{gap:5px}
   .mail-bar-wordmark{height:clamp(1rem,4.9vw,1.4rem)}
   .mail-bar-mark{height:clamp(1.7rem,7.4vw,2.2rem)}
@@ -286,33 +289,42 @@ body:has(.mail-bar){background:var(--mail-ivory);color:var(--mail-ink)}
   .mail-access .mail-mac-link:hover{background:none;color:var(--mail-pine)}
   .mail-access .mail-mac-link svg,.mail-desktop-note{display:none}
   .mail-access .mail-phone-link{display:inline-flex;background:var(--mail-ink);color:var(--mail-paper);border-radius:99rem;padding:.9em 1.2em}
-  .mail-access--bar .mail-sign-in{padding:.6em 1.25em;font-size:.9375rem}
   .mail-access small{order:2}
   .mail-phone-note{display:inline}
+  .mail-actions .mail-download{display:none}
+  .mail-actions .mail-testflight{display:inline-flex;font-size:.9rem}
+}
+@media(max-width:32rem){
+  .mail-actions .mail-sign-in{display:none}
+  .menu-sign-in{display:block}
+  .mail-actions a.mail-testflight{padding:.65em .9em}
+}
+@media(max-width:23rem){
+  .mail-actions .mail-testflight img{display:none}
+  .mail-bar-wordmark{height:4.35vw}
 }
 @media(prefers-reduced-motion:reduce){.mail-access a{transition:none;transform:none!important}}
 
 
-/* A quiet reading column with the stamp in the outside margin. */
+/* A quiet reading column with the illustration in the outside margin. */
 .mail-doc{position:relative}
-.mail-doc .mail-page-head{position:relative;max-width:none;padding:0 18% 2.5rem 0;border-bottom:1px solid var(--mail-line-strong)}
+.mail-doc .mail-page-head{position:relative;max-width:none;padding:0 25% 2.5rem 0;border-bottom:1px solid var(--mail-line-strong)}
 .mail-doc .mail-page-head::after{
-  content:"";position:absolute;right:2%;top:0;width:clamp(4rem,13%,9rem);aspect-ratio:4/5;
-  background:url('/mail/postage/airmail-small.webp') center/contain no-repeat;
-  transform:rotate(11deg);filter:drop-shadow(0 7px 5px #6e411e36);
+  content:"";position:absolute;right:0;bottom:0;width:24%;aspect-ratio:3/2;
+  background:url('/blanc-2/private-reader.webp') center bottom/contain no-repeat;
 }
+.mail-doc:has(#iphone-beta) .mail-page-head::after{background-image:url('/blanc-2/security-inspector.webp')}
 .mail-doc .mail-doc-body h2:not(:first-child){border-top:1px solid var(--mail-line);padding-top:1.25rem}
 .mail-doc .mail-doc-body h2{font-size:clamp(1.75rem,2.5vw,2.35rem)}
 .mail-doc .mail-doc-body p{font-size:clamp(1.0625rem,1.25vw,1.18rem);line-height:1.65}
 .mail-contents{max-height:calc(100svh - var(--mail-bar-h) - 4rem);overflow:auto}
-.mail-page .mail-contents a[aria-current=location]{color:var(--mail-pine);border-color:var(--mail-pine)}
 .mail-doc:not(:has(.mail-doc-grid)){max-width:52rem;min-height:60vh}
 .mail-doc:not(:has(.mail-doc-grid)) h1{font-size:clamp(2.3rem,5.5vw,4.5rem)}
-.mail-doc:not(:has(.mail-doc-grid)) .mail-page-head::after{background-image:url('/mail/postage/swallow-small.webp')}
+.mail-doc:not(:has(.mail-doc-grid)) .mail-page-head::after{background-image:url('/mail/postage/swallow-small.webp');bottom:1rem}
 @media(max-width:640px){
   .mail-doc .mail-page-head{padding-right:0;padding-bottom:1.5rem}
-  .mail-doc .mail-page-head::after{width:3rem;right:0;top:-1rem}
-  .mail-doc .mail-page-head h1{max-width:83%}
+  .mail-doc .mail-page-head::after{width:24%;right:0;top:0;bottom:auto}
+  .mail-doc .mail-page-head h1{max-width:76%}
   .mail-page .mail-contents-compact a{padding-block:.8rem}
 }
 .website-footer.mail-footer{background:var(--champagne-canvas);color:var(--mail-ink);font-family:var(--mail-font)}

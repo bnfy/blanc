@@ -35,10 +35,12 @@ test('only /mail shows native app previews, every one a real capture or a labell
       assert.equal(shots.length, 0, file);
       continue;
     }
-    // One capture in each tour chapter, in reading order.
-    assert.deepEqual(shots, ['<MailShot shots={[shot]} />']);
+    // One capture per chapter or mode, in reading order.
+    assert.deepEqual(shots, ['<MailShot shots={[shot]} />', '<MailShot shots={[shot]} />']);
     const rows = read(file).split('\n').filter(line => line.trim().startsWith('shot: {'));
-    assert.deepEqual(rows.map(row => /device: '(mac|iphone)'/.exec(row)?.[1]), ['mac', 'iphone', 'iphone']);
+    assert.deepEqual(rows.map(row => /device: '(mac|iphone)'/.exec(row)?.[1]), ['mac', 'iphone', 'iphone', 'iphone', 'iphone']);
+    assert.deepEqual(rows.map(row => /name: '([a-z-]+)'/.exec(row)?.[1]),
+      ['mac-hero-light', 'iphone-spaces-light', 'shelf', 'iphone-party', 'iphone-vacation']);
     for (const body of rows) {
       assert.ok(/pending: '[^']{8,}'/.test(body) || (/name: '[a-z-]+'/.test(body) && /alt: '[^']{20,}'/.test(body)), body);
     }

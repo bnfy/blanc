@@ -266,6 +266,20 @@
     "height": 1391
   },
   {
+    "source": "mail/screens/iphone-party.webp",
+    "sourceSha256": "1cadea4d852cff99b45d6da6f6dca1e6162243ab91810f3d355f05530bc38bd8",
+    "output": "mail/screens/iphone-party-640.webp",
+    "width": 640,
+    "height": 1391
+  },
+  {
+    "source": "mail/screens/iphone-vacation.webp",
+    "sourceSha256": "46e4380d5252e3ee5cd92e42236917be715274caa08d257e46c138a1ca87e422",
+    "output": "mail/screens/iphone-vacation-640.webp",
+    "width": 640,
+    "height": 1391
+  },
+  {
     "source": "mail/teasers/address-offer.webp",
     "sourceSha256": "f479caa4b690060faed24b27213a2ac04f91270232e33fb7ff39483693921b04",
     "output": "mail/teasers/address-offer-512.webp",

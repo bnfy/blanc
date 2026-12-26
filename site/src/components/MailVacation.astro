@@ -19,7 +19,7 @@ const stages = [
 <section id="vacation-mode" aria-labelledby="vacation-title">
   <div class="intro">
     <span class="mail-kicker">Feature preview · Mac and iPhone</span>
-    <h2 id="vacation-title">Vacation Mode</h2>
+    <h2 id="vacation-title">Try Vacation Mode<span class="mail-dot">.</span></h2>
     <p>Put work mail away and keep your boarding pass within reach.</p>
   </div>
   <div class="trip">
@@ -128,7 +128,7 @@ const stages = [
     position:relative;isolation:isolate;
     display:grid;grid-template-columns:41% 54%;column-gap:5%;
     grid-template-areas:"intro art" "trip art";
-    margin-block:var(--section-space) 0;
+    margin-block:0;
     padding-block:clamp(4rem,6vw,7.5rem);
   }
   #vacation-mode::before {

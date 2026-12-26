@@ -275,6 +275,9 @@
             "mail": "mail-proton-privacy"
           },
           {
+            "mail": "mail-limit"
+          },
+          {
             "mail": "mail-new-address"
           },
           {

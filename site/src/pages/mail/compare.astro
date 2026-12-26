@@ -46,7 +46,6 @@ const checkedBlancDate = formatIsoDate(data.checkedBlancmail);
   <MailBar />
   <main id="main-content" class="mail-compare mail-type">
     <section class="mc-hero" id="chart-title" aria-labelledby="mc-title">
-      <div class="mc-paper" aria-hidden="true"></div>
       <div class="mc-inner">
         <div class="mc-pair" data-mc-pair data-peer={initial.id}>
           <h1 id="mc-title">
@@ -70,6 +69,11 @@ const checkedBlancDate = formatIsoDate(data.checkedBlancmail);
           <p class="mc-lead" aria-live="polite">
             {competitors.map(({id,intro}) => <span data-service={id} hidden={id!==initial.id}>{intro}</span>)}
           </p>
+        </div>
+        <div class="mc-offers">
+          <img alt="" src="/blanc-2/profiles.webp" />
+          <p><a href="/mail#mac">The Mac app</a> connects up to five accounts in total. A connected Blancmail mailbox counts as one.</p>
+          <p><a href="/mail/address">Private mail</a> includes one 15 GB encrypted mailbox on the paid plan. The free iPhone beta includes 1 GB.</p>
         </div>
         <div class="mc-topics" role="group" aria-label="Comparison topics">
           {topics.map(({id,label,stamp},index) => (
@@ -181,10 +185,10 @@ const checkedBlancDate = formatIsoDate(data.checkedBlancmail);
         <div class="mc-know">
           <ul>
             <li>
-              <p><strong>Platforms and beta stage.</strong> Blancmail is in beta on Mac and iPhone. The Mac beta includes a 14-day free trial on macOS 15 or later. The iPhone beta is free on TestFlight for iOS 26 or later. Webmail is available at inbox.day. There is no Windows, Linux, Android or iPad app.</p>
+              <p><strong>Platforms and beta stage.</strong> Blancmail is in beta on Mac and iPhone. The Mac beta includes a 14-day free trial on macOS 15 or later. The iPhone beta is free on TestFlight for iOS 26 or later. Webmail at mail.inbox.day is for Blanc addresses. There is no Windows, Linux, Android or iPad app.</p>
             </li>
             <li>
-              <p><strong>End-to-end encryption.</strong> Blancmail encrypts mail between Blanc addresses, including the subject. For other recipients, including Proton users, Blancmail can encrypt the message with a verified public key. The subject stays visible. Blanc’s server can read mail without end-to-end encryption during delivery. Senders, recipients and dates remain visible.</p>
+              <p><strong>End-to-end encryption.</strong> Blancmail encrypts mail between Blanc addresses, including the subject when everyone uses Blanc. For other recipients, including Proton users, Blancmail can encrypt a copy with a verified public key. If anyone is outside Blanc, the subject stays visible on every copy. Blanc’s server can read mail without end-to-end encryption during delivery. Senders, recipients and dates remain visible.</p>
             </li>
             <li>
               <p><strong>Gmail and Proton accounts.</strong> On Mac, read Gmail alongside your Blanc address or copy messages with Move from Proton. Proton accounts are a preview and require Proton Mail Bridge on a paid Proton plan. The iPhone beta uses a Blanc address only.</p>

@@ -1,5 +1,4 @@
-/* A comparison postcard. The four stamps select a topic and overlap the
-   perforated edge of the paper. The full reference chart is optional. */
+/* The four stamps select a topic. The full reference chart is optional. */
 .mail-compare {
   color-scheme:light;
   color:var(--mail-ink);
@@ -18,37 +17,29 @@
 .mc-picker,.mc-versus,.mc-lead,.mc-topics,.mc-summary,.mc-ready .mc-fallback { display:none }
 .mc-ready :is(.mc-versus,.mc-lead,.mc-summary) { display:block }
 
-/* The masthead sits on the same sheet as the pair selector. */
-body:has(.mc-hero) .mail-bar:not([data-scrolled]) { background:transparent }
 .mc-hero {
   --stamp:clamp(5.5rem,8.65vw,9rem);
-  position:relative;
-  isolation:isolate;
-  margin-top:calc(-1 * var(--mail-bar-h));
-  padding:calc(var(--mail-bar-h) + clamp(2rem,3.7vw,5rem)) 0 3rem;
+  padding:clamp(1.5rem,3.2vw,4rem) 0 2rem;
   text-align:center;
+  background:var(--mail-ivory);
 }
-.mc-ready .mc-hero { padding-bottom:0 }
-.mc-paper {
-  position:absolute;inset:0;z-index:-1;
-  filter:drop-shadow(0 5px 5px rgb(109 65 26 / .12));
+.mc-offers {
+  width:min(90%,58rem); margin:2rem auto 0;
+  display:grid; grid-template-columns:20% 1fr 1fr; align-items:center; gap:4%;
+  text-align:left; font-size:clamp(1rem,1.25vw,1.125rem); line-height:1.4;
 }
-.mc-ready .mc-paper { bottom:calc(var(--stamp) * .56 + 3rem) }
-.mc-paper::after {
-  content:'';display:block;height:100%;
-  background:var(--mail-ivory) url('/mail/postage/paper.webp') center / cover;
-  mask:radial-gradient(circle at 50% 100%,transparent 6px,#000 6.8px) center bottom / 21px 100% repeat-x;
-}
+.mc-offers img { display:block; width:100%; }
+.mc-offers a { font-weight:700; }
 .mc-hero .mc-inner { width:96%;max-width:90rem }
 .mc-hero h1 {
   display:flex;justify-content:center;align-items:baseline;gap:.22em;
   font-size:clamp(2.5rem,6.7vw,7rem);line-height:1.1;
 }
-.mc-vs { font-size:.61em;font-weight:550;letter-spacing:-.04em }
+.mc-vs { color:var(--mail-orange);font-size:.61em;font-weight:900;letter-spacing:-.04em }
 .mc-ready .mc-picker { display:inline-flex;position:relative;z-index:3 }
 .mc-choose {
   padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;
-  display:inline-flex;align-items:center;gap:.14em;
+  display:inline-flex;align-items:center;gap:max(8px,.14em);
   position:relative;color:var(--mail-pine);cursor:pointer;
 }
 .mc-choose svg {
@@ -303,13 +294,14 @@ body:has(.mc-hero) .mail-bar:not([data-scrolled]) { background:transparent }
   font-size:.75rem;color:var(--mail-muted);font-variant-numeric:tabular-nums;
 }
 @media(max-width:700px) {
-  .mc-hero { --stamp:min(16.5vw,5rem);padding-top:calc(var(--mail-bar-h) + 1.55rem) }
+  .mc-hero { --stamp:min(16.5vw,5rem);padding-top:1.55rem }
   .mc-hero h1,.mc-pair[data-peer=apple] h1 { flex-direction:column;align-items:center;font-size:clamp(2rem,11.2vw,3.5rem);gap:0 }
   .mc-pair[data-peer=apple] .mc-choose { font-size:78% }
   .mc-hero .mc-lead { margin-top:1rem;max-width:38ch;font-size:1rem;line-height:1.4 }
   .mc-ready .mc-topics { width:100%;margin-top:2rem }
   .mc-topics button { font-size:clamp(.8rem,3.7vw,1rem);gap:.75rem }
-  .mc-ready .mc-paper { bottom:calc(var(--stamp) * .53 + 2.45rem) }
+  .mc-offers { grid-template-columns:24% 1fr; gap:1rem; margin-top:1.4rem; font-size:.95rem; }
+  .mc-offers img { grid-row:1 / 3; }
   .mc-cancel { left:-30%;width:103% }
   .mc-summary { padding-block:2rem 1.1rem }
   .mc-glance,.mc-glance thead,.mc-glance tbody { display:block }

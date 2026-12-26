@@ -764,3 +764,84 @@ in bnfy/blanc-mail. The sample correspondents and subjects come from
 > Priya Shah · January print run · Would 500 copies work for the first edition? We can keep the existing paper stock if we confirm this week.
 >
 > While you were away · From people · Priya Shah · January print run · Jenny Park · A new studio in Lisbon · Everything else · Paperline · Order confirmation
+
+## Blanc 2 and private mail · December 26, 2026
+
+The overview pairs the current Mac All Inboxes, iPhone Spaces and Stories
+captures with the Blanc 2 photography. The sample account count is three.
+The five-account limit is for customer builds, including a connected
+Blancmail mailbox. The web signs in to one hosted address at a time.
+The free iPhone beta uses Blanc addresses while enrollment is open.
+
+Reviewed against bnfy/blancmail at d7d0e1ea, AGENTS.md (November 20 and
+November 23), native/EverythingMailCore/Services/MailStore.swift,
+native/EverythingMailCore/Models/MailEndToEndWording.swift,
+services/mail-worker/src/reservations-api.js and docs/BETA_END.md.
+See also the plan and release data under site/src/data/mail-*.
+Availability checks are explicit and confer no hold. The server checks
+again when starting a request, then confirms the emailed code. The
+address examples illustrate one mailbox. Storage protection applies to
+bodies and attachments. External delivery depends on the recipient key.
+
+### Overview and pricing
+
+- A little less inbox.
+- Connect up to five accounts on Mac.
+- Get your own encrypted inbox.day mailbox on Mac, iPhone and the web.
+- Explore the app
+- Explore private mail
+- Up to five accounts.
+- See all your mail in All Inboxes, or give work and home their own Spaces. Connect up to five accounts in total, including your Blancmail mailbox.
+- Your own encrypted mailbox.
+- Pick a name like mira@inbox.day. Blancmail hosts your mail and encrypts stored message bodies and attachments with a key made on your device.
+- Mail between Blanc addresses is encrypted end to end. Standard email can be read by mail servers during delivery.
+- Try your own address
+- A little time to read.
+- Automatic between Blanc addresses, including the subject when everyone uses Blanc. Mail sent from aliases uses standard delivery.
+- An encrypted inbox.day address on Mac, iPhone and the web.
+- One 15 GB mailbox hosted by Blancmail
+- Up to five accounts in total on Mac, including your Blancmail mailbox
+
+### /mail/address
+
+- Get a private, encrypted mailbox from Blancmail. Read and send mail on Mac, iPhone and the web.
+- Ready to start? Try the free iPhone beta
+- Your name works at all three. Give friends the short version and put the long one on your business card. Every message arrives in the same mailbox.
+- What stays private.
+- In your mailbox
+- Blancmail encrypts stored message bodies and attachments with a key made on your device.
+- Messages are encrypted end to end. When everyone uses a Blanc address, that includes the subject line.
+- With other providers
+- An outside recipient with a verified key can receive an encrypted copy. If anyone is outside Blanc, the subject stays visible on every copy. Mail servers can read standard email during delivery.
+- Senders, recipients and dates stay visible. Read the Privacy Policy.
+- The paid plan
+- Connect it alongside four other accounts in the Mac app. Aliases and addresses at your own domain go to the same inbox.
+- Up to 10 hide-my-email aliases
+- Give each shop a different address. Turn an alias off when you’re done. Messages sent from an alias use standard email.
+- Use up to 10 addresses at your own domain. You can read mail to hello@yourstudio.example and orders@yourstudio.example together.
+- Start on iPhone.
+- While enrollment is open, join the free beta on iOS 26 or later. Choose Create an Address in the app for a 1 GB mailbox.
+- A reservation holds your name. To claim it in the beta, use the email you reserved with as your backup email.
+- Join on TestFlight
+
+### Ghost Mode and Vacation Mode
+
+Both images come from the Real Life native campaign in bnfy/blancmail,
+docs/app-store/launch/real-life/captures, based on 997e48c6. The
+iphone-party and iphone-vacation files are lossless WebP conversions
+of party.png and vacation.png. They contain local sample mail.
+
+- Planning a surprise? Hide the conversation until you’re ready to bring it back.
+- Put work mail on hold. Peek at it on one device without bringing back alerts.
+- Try Vacation Mode.
+
+### Address lookup and availability
+
+- About the free iPhone beta
+- One 15 GB mailbox.
+- Up to 10 aliases to hide your address
+- The free iPhone beta is full. Existing testers can keep using their mailbox.
+- New iPhone beta signups are paused. Existing testers can keep using their mailbox.
+
+The enrollment labels reflect the separate status endpoint in
+services/mail-worker/src/ios-beta.js. It accepts no name or contact data.

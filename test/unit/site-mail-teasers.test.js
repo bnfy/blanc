@@ -53,6 +53,7 @@ test('public Mail artwork contains only the address dialogs and the approved cap
     'iphone-inbox-640.webp', 'iphone-inbox.webp', 'iphone-welcome-640.webp', 'iphone-welcome.webp',
     'iphone-inbox-light-640.webp', 'iphone-inbox-light.webp', 'iphone-mailboxes-dark-640.webp', 'iphone-mailboxes-dark.webp',
     'iphone-spaces-light-640.webp', 'iphone-spaces-light.webp', 'iphone-welcome-dark-640.webp', 'iphone-welcome-dark.webp',
+    'iphone-party-640.webp', 'iphone-party.webp', 'iphone-vacation-640.webp', 'iphone-vacation.webp',
     'rule-editor-1100.webp', 'rule-editor.webp',
   ].sort());
 });

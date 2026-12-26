@@ -58,7 +58,9 @@ test('the default compares Blancmail and Proton with three short answers, four s
     assert.equal(look.bg, 'rgb(248, 244, 233)');
     assert.equal(look.buttonBg, 'rgb(35, 28, 17)');
     assert.equal(look.buttonColor, 'rgb(253, 252, 249)');
-    assert.equal(look.h1Font, 'Allo');
+    assert.equal(look.h1Font.replaceAll('"', ''), 'Allo Display');
+    assert.match(await page.locator('.mc-offers').innerText(), /five accounts in total/);
+    assert.equal(await page.locator('.mc-offers a').last().getAttribute('href'), '/mail/address');
     assert.equal(look.h1Weight, '900');
     await page.locator('#sources summary').click();
     assert.equal(await page.locator('.mc-source-group a:visible').count(), data.sources.length);

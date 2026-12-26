@@ -1,19 +1,21 @@
-/* The Blancmail brand on the web (owner, December 4, 2026): Allo, the Mail
-   apps' one typeface, and the apps' Champagne colours. Loaded by the Mail
-   pages only. Allo Variable 1.2.3 (SIL OFL 1.1) is built by
-   scripts/build-mail-brand.py, cut to the weights and roundness the page uses.
-   Headings set Allo Black at ROND 10 with the single-storey a (ss01) and
-   round dots (ss05), as the apps' headlines do; text sets ROND 50 with
-   contextual alternates off, as the apps do. */
+/* Share the Blanc 2 display and text cuts with the homepage. */
+@font-face {
+  font-family: "Allo Display";
+  src: url("/fonts/allo/allo-display-latin.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
 @font-face {
   font-family: "Allo";
-  src: url("/fonts/allo/allo-variable-latin.woff2") format("woff2");
-  font-weight: 400 900;
-  font-style: normal;
+  src: url("/fonts/allo/allo-text-latin.woff2") format("woff2");
+  font-weight: 400 700;
   font-display: swap;
 }
 
 :root {
+  --mail-orange: #f04a0a;
+  --mail-coal: #151411;
+  --mail-display: "Allo Display", var(--mail-font);
   --mail-font: "Allo", var(--font-app), system-ui, sans-serif;
   /* Champagne, the apps' default theme (owner, December 9, 2026: "use champagne
      theme tokens from the app on website"). Copied from champagnePalette in
@@ -64,7 +66,7 @@
   letter-spacing: 0;
 }
 .mail-type :is(h1, h2, h3, h4) {
-  font-family: var(--mail-font);
+  font-family: var(--mail-display);
   font-weight: 900;
   font-optical-sizing: auto;
   font-variation-settings: "ROND" 10;
@@ -73,3 +75,5 @@
 }
 .mail-type :is(input, button, select, textarea) { font-family: inherit; font-feature-settings: inherit; font-variation-settings: inherit; }
 .mail-type .mail-num { font-variant-numeric: tabular-nums; }
+
+.mail-dot { color: var(--mail-orange); }

@@ -2,7 +2,7 @@
 // Reserve a Blancmail address (Blancmail repo spec
 // docs/superpowers/specs/2026-11-18-address-reservations-design.md). Talks to the Mail
 // Worker's /mail/api/v1/reservations/* routes on blanc.day (same origin). Steps: a name
-// with a live availability line, then an email and Cloudflare Turnstile, then a step that
+// and an email, a Cloudflare Turnstile check, then a step that
 // says to check the inbox and takes the 6-digit code that confirms it. Every email gets that
 // same step, so the page never says whether an email already holds an address: one that does
 // is emailed which one instead of a code. It lives on /mail/reserve (owner: its own page, not
@@ -27,18 +27,17 @@ const ending = endings[0];
     <div class="mail-reserve-step" data-step="name">
       <label class="mail-reserve-label" for="mailReserveName">The address you want</label>
       <span class="mail-reserve-field">
-        <input id="mailReserveName" name="localPart" type="text" required minlength="3" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="mira" aria-describedby="mailReserveEndings mailReserveAvailability">
+        <input id="mailReserveName" name="localPart" type="text" required minlength="3" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="mira" aria-describedby="mailReserveEndings">
         <span class="mail-reserve-ending" aria-hidden="true">@{ending}</span>
       </span>
-      <p class="mail-reserve-hint" id="mailReserveEndings">Reserving holds this name on every ending: {endings.map((e, i) => <>{i === 0 ? '' : i === endings.length - 1 ? ' and ' : ', '}<span class="mail-ending">{e}</span></>)}. You’ll choose one when you claim it.</p>
-      <p class="mail-reserve-availability" id="mailReserveAvailability" role="status" aria-live="polite"></p>
+      <p class="mail-reserve-hint" id="mailReserveEndings">The same name at {endings.map((e, i) => <>{i === 0 ? '' : i === endings.length - 1 ? ' and ' : ', '}<span class="mail-ending">@{e}</span></>)} delivers to one inbox.</p>
 
       <label class="mail-reserve-label" for="mailReserveEmail">Your current email</label>
       <p class="mail-reserve-hint" id="mailReserveEmailHint">We’ll email you here to confirm it’s you. You’ll need this inbox again to claim your address.</p>
       <input class="mail-reserve-input" id="mailReserveEmail" name="email" type="email" required maxlength="254" placeholder="you@example.com" autocomplete="email" aria-describedby="mailReserveEmailHint">
       <div class="mail-reserve-turnstile" data-turnstile></div>
       <button class="mail-reserve-button" type="submit" aria-describedby="mailReservePricing" disabled>Reserve</button>
-      <p class="mail-reserve-hint mail-reserve-pricing" id="mailReservePricing"><strong>Free to reserve.</strong> Claiming requires Blancmail at <span class="mail-reserve-plan">{priceFor('annual')}/year</span> or <span class="mail-reserve-plan">{priceFor('monthly')}/month</span>. Reservers pay <span class="mail-reserve-plan">{reserverFirstYearPrice()}</span> for their first year. <a href="/mail#pricing">See pricing</a></p>
+      <p class="mail-reserve-hint mail-reserve-pricing" id="mailReservePricing"><strong>Free to reserve.</strong> The paid plan is <span class="mail-reserve-plan">{priceFor('annual')}/year</span> or <span class="mail-reserve-plan">{priceFor('monthly')}/month</span>. Reservers pay <span class="mail-reserve-plan">{reserverFirstYearPrice()}</span> for their first year. <a href="/mail#pricing">See pricing</a></p>
     </div>
 
     <div class="mail-reserve-step" data-step="code" hidden>
@@ -55,7 +54,7 @@ const ending = endings[0];
     </div>
 
     <div class="mail-reserve-step" data-step="closed" hidden>
-      <p>Blancmail addresses are open: <a href="/mail#pricing">choose a plan</a> to get yours.</p>
+      <p>Reservations are closed. <a href="/mail#pricing">See pricing</a>.</p>
     </div>
 
     <p class="mail-reserve-status" role="status" aria-live="polite"></p>
@@ -64,12 +63,13 @@ const ending = endings[0];
   </form>
 )}
 <script>
+  import { validName, nameHint, takeName } from '../lib/mail-reservation';
   // The Worker's refusal codes, in the app's words where they match
   // (Mail repo BlancAccountMessages.refusal).
   const MESSAGES: Record<string, string> = {
     taken: 'That name is taken.',
     reserved: 'That address isn’t available.',
-    format: 'Use 3 to 32 letters, numbers, dots, hyphens or underscores, without a dot at either end.',
+    format: nameHint,
     backup_email: 'Use an email that isn’t a Blancmail address.',
     turnstile: 'We couldn’t check that you’re not a bot. Please try again.',
     code: 'That code isn’t right, or it has expired.',
@@ -84,27 +84,24 @@ const ending = endings[0];
     const name = form.elements.namedItem('localPart') as HTMLInputElement;
     const email = form.elements.namedItem('email') as HTMLInputElement;
     const code = form.elements.namedItem('code') as HTMLInputElement;
-    const reserve = form.querySelector<HTMLButtonElement>('[data-step="name"] button')!;
+    const nameStep = form.querySelector<HTMLElement>('[data-step="name"]')!;
+    const reserve = nameStep.querySelector<HTMLButtonElement>('button')!;
     const confirm = form.querySelector<HTMLButtonElement>('[data-confirm]')!;
-    const availability = form.querySelector('.mail-reserve-availability')!;
+    name.value = takeName() || name.value;
     const status = form.querySelector('.mail-reserve-status')!;
     const show = (step: string) => form.querySelectorAll<HTMLElement>('[data-step]').forEach((el) => { el.hidden = el.dataset.step !== step; });
     const preview = import.meta.env.DEV && !form.dataset.api;
-    const post = async (path: string, body: object) => {
+    const post = async (path: 'start' | 'confirm', body: object) => {
       if (preview) {
         const local = name.value.trim().toLowerCase();
-        if (path === 'availability') {
-          const valid = /^[a-z0-9_-][a-z0-9_.-]{1,30}[a-z0-9_-]$/.test(local);
-          return Response.json({available:valid, reason:'format'});
-        }
         if (path === 'confirm' && code.value !== '123456') return Response.json({error:'code'}, {status:400});
         return Response.json({address: local + '@' + form.dataset.ending});
       }
-      return fetch(`${api}/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      return fetch(`${api}/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
     };
     const errorOf = async (res: Response) => { try { return (await res.json()).error as string; } catch { return ''; } };
     let token = preview ? 'preview' : '';
-    let available = false;
+    let sending = false;
 
     // Turnstile loads only once someone starts on the form, not for every visit.
     const widget = form.querySelector<HTMLElement>('[data-turnstile]')!;
@@ -112,6 +109,7 @@ const ending = endings[0];
       const script = document.createElement('script');
       script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
       script.async = true;
+      script.onerror = () => { status.textContent = 'Couldn’t load verification. Reload the page and try again.'; };
       script.onload = () => (window as any).turnstile.render(widget, {
         sitekey: form.dataset.sitekey,
         // The Worker accepts only tokens for this action (services/mail-worker/src/turnstile.js).
@@ -127,69 +125,66 @@ const ending = endings[0];
     };
     if (!preview) form.addEventListener('focusin', loadTurnstile, { once: true });
 
-    // Once addresses are on sale the page shows the plans straight away.
+    // A direct visit also respects the reservation deadline.
     if (!preview) fetch(`${api}/status`).then((res) => res.json()).then((status) => { if (status.open === false) show('closed'); }).catch(() => {});
 
-    const update = () => { reserve.disabled = !(available && token && email.value.trim()); };
+    // /start rechecks the name and lets a pending request resume with
+    // the same email. Neither field sends anything as the visitor types.
+    const update = () => { reserve.disabled = sending || !(token && name.value.trim() && email.value.trim()); };
+    for (const field of [name, email]) {
+      field.addEventListener('input', () => { status.textContent = ''; update(); });
+    }
+    update();
 
-    // The email goes with the check, so a name this email already asked for reads as
-    // available to them (coming back after a typo or a spent code).
-    let timer: number | undefined;
-    const check = () => {
-      available = false; update();
-      availability.textContent = '';
-      window.clearTimeout(timer);
-      const asked = name.value.trim().toLowerCase();
-      const from = email.value.trim();
-      if (asked.length < 3) return;
-      timer = window.setTimeout(async () => {
-        try {
-          const res = await post('availability', from ? { localPart: asked, email: from } : { localPart: asked });
-          if (asked !== name.value.trim().toLowerCase() || from !== email.value.trim()) return;
-          const answer = await res.json();
-          available = res.ok && answer.available === true;
-          availability.textContent = available ? `${asked}@${form.dataset.ending} is available` : (MESSAGES[answer.reason ?? answer.error] ?? fallback);
-          availability.classList.toggle('is-available', available);
-          update();
-        } catch { availability.textContent = ''; }
-      }, 400);
-    };
-    name.addEventListener('input', check);
-    email.addEventListener('input', check);
-
-    form.querySelector('[data-back]')!.addEventListener('click', () => {
+    function resetChallenge() {
+      token = '';
+      (window as any).turnstile?.reset(widget);
+    }
+    const back = form.querySelector<HTMLButtonElement>('[data-back]')!;
+    back.addEventListener('click', () => {
       status.textContent = '';
       code.value = '';
-      // The first send spent the Turnstile token; a new code needs a new one.
-      if (!preview) { (window as any).turnstile?.reset(widget); token = ''; }
+      if (!preview) resetChallenge();
       show('name');
       email.focus();
-      check();
+      update();
     });
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!code.closest<HTMLElement>('[data-step]')!.hidden) { confirm.click(); return; }
-      if (reserve.disabled || !email.reportValidity()) return;
+      if (nameStep.hidden || reserve.disabled || !email.reportValidity()) return;
       status.textContent = '';
-      reserve.disabled = true;
+      if (!validName(name.value.trim().toLowerCase())) {
+        status.textContent = nameHint;
+        name.focus();
+        return;
+      }
+      sending = name.readOnly = email.readOnly = true;
+      update();
       try {
         const res = await post('start', { localPart: name.value.trim(), email: email.value.trim(), turnstileToken: token });
-        if (res.ok) { show('code'); code.focus(); return; }
+        if (res.ok && res.headers.get('content-type')?.includes('application/json')) { show('code'); code.focus(); return; }
         const error = await errorOf(res);
         if (error === 'reservations_closed') { show('closed'); return; }
         status.textContent = MESSAGES[error] ?? fallback;
       } catch { status.textContent = fallback; }
-      if (!preview) { (window as any).turnstile?.reset(widget); token = ''; } update();
+      finally {
+        sending = name.readOnly = email.readOnly = false;
+        if (!preview && !nameStep.hidden) resetChallenge();
+        update();
+      }
     });
 
     confirm.addEventListener('click', async () => {
       status.textContent = '';
-      confirm.disabled = true;
+      confirm.disabled = back.disabled = code.readOnly = true;
       try {
         const res = await post('confirm', { localPart: name.value.trim(), email: email.value.trim(), code: code.value.trim() });
         if (res.ok) {
-          form.querySelector('[data-address]')!.textContent = (await res.json()).address;
+          const { address } = await res.json();
+          if (typeof address !== 'string' || !address) throw new Error();
+          form.querySelector('[data-address]')!.textContent = address;
           show('done');
           return;
         }
@@ -197,7 +192,7 @@ const ending = endings[0];
         if (error === 'reservations_closed') { show('closed'); return; }
         status.textContent = MESSAGES[error] ?? fallback;
       } catch { status.textContent = fallback; }
-      finally { confirm.disabled = false; }
+      finally { confirm.disabled = back.disabled = code.readOnly = false; }
     });
   });
 </script>
