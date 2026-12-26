@@ -41,8 +41,8 @@ hardware stays pending.
   said the link's tab was lost during the restore; that was wrong. macOS handed
   the link to the default browser, so with another browser as the default the page
   opened there. Traced in the running build with the system calls recorded: the
-  baseline patch made the session restore the next task after startup, and Chromium 161's
-  message pump runs tasks before AppKit launches the app
+  baseline patch made the session restore the next task after startup, and
+  Chromium 161's message pump runs tasks before AppKit launches the app
   (`MacPumpTasksBeforeFinishLaunching`, off in the source but turned on by the
   field trial testing config, which Blanc's Mac builds, beta and release included,
   compile in). The restore's own loop then took the link before Blanc had a
@@ -54,10 +54,20 @@ hardware stays pending.
   open in either order, as on a new profile. The new `native-mac-startup-link` (4
   checks) fails on the build before the change. Patch totals: 158 desktop patches
   touching 503 files (845 file diffs, 1,543 hunks), counted with `patches/baseline/`.
-  RESULTS
-  Public Blanc Beta 2.0.0-beta.32 was not tested, but its source has the same
-  order. Windows and Linux take links from the command line and don't use that
-  code.
+  Checked on the Mac Studio's prototype `macos-db3622cb3f63b307`, built from
+  these source files on `22560c47c`: `native-tab-handoff-restart` (4; its last
+  step failed before), `native-tab-handoff-first-launch` (5), `native-tab-handoff`
+  (12), `native-profile-import-first-launch` (9), `native-window-size-relaunch`
+  (3), `native-dock-menu` (3), and the 81 acceptance cases that quit, relaunch or
+  restore: 80 pass and one is excluded on the Mac. `F41-named-workspaces:51` passed
+  on its second try (two tabs where one was expected) and then on every repeat, 14
+  on this build and 4 on the one before; a night before this change
+  (`20261223-2056`) also needed a second try. **Public Blanc Beta 2.0.0-beta.32 has the fault:** the
+  published app, given a link of a type only a test app owns, passed it to that app
+  when it had a session to bring back and kept it on a new profile; the prototype
+  before the change did the same, and the fixed one kept it both times. Not
+  checked: a signed build with the fix, and Blanc as the default browser. Windows
+  and Linux take links from the command line and don't use that code.
 - **2026-12-25 — Settings → Sync clears "Could not check sync" once Sync works again; unreleased.**
   The page kept that line until it was opened again, long after the runner had
   answered (found by `native-sync-long-pass`). It now goes when Sync finishes a
