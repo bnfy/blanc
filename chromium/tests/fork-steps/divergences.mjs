@@ -624,12 +624,24 @@ export const DIVERGENCES = new Map([
     assert.ok(frame.kind === 'own' || frame.kind === 'refused', `the strip holds neither Blanc's page nor Chromium's refusal page: ${JSON.stringify(frame)}`);
     if (frame.kind === 'refused') assert.equal(frame.text, '', 'the refusal page shows no content');
   }}],
+  // The inactive rail row gives its trailing space to badges until hover.
+  // Enter the row first, then use the real close button and hit testing.
+  ['I use the row close action on another tab', {divergence: 'V35', async run() {
+    this.pointerClosed = this.pointerTabs.find(id => id !== this.pointerActivated);
+    const row = `.vertical-tab-row[data-tab-id="${this.pointerClosed}"]`;
+    await this.railPage.locator(row + ' .vertical-tab-primary').hover();
+    await this.railPage.waitForFunction(selector => {
+      const close = document.querySelector(selector + ' .vertical-tab-close');
+      return close && getComputedStyle(close).opacity === '1';
+    }, row);
+    await this.railPage.locator(row + ' .vertical-tab-close').click();
+  }}],
   // V35 (owner, 2026-12-10, #1915 direction A; fork only): the rail's
   // standalone Pinned section is a grid of site tiles, and a tile shows no
   // title (it names its tab in a tooltip and to screen readers). Shipping's
   // F28-18 step measures the rail's first title, which is now a tile's hidden
   // one. Same promise: every title takes the chosen size, the first title
-  // drawn in a row isn't clipped, and group headers are 2px smaller.
+  // drawn in a row isn't clipped, and Blanc 2 group headers are 1px smaller.
   ['vertical tab titles use {float} pixel text without clipping', {divergence: 'V35', async run(size) {
     // The default Allo row is 13.5px. Large and Extra large keep their sizes.
     if (size === 12.5) size = 13.5;
@@ -665,13 +677,13 @@ export const DIVERGENCES = new Map([
       const icon = getComputedStyle(pin.querySelector('.vertical-tab-favicon'));
       return [style.height, style.borderRadius, icon.width, icon.height];
     });
-    assert.deepEqual(tile, ['48px', '10px', '20px', '20px']);
+    assert.deepEqual(tile, ['48px', '14px', '23px', '23px']);
     assert.ok(metrics.top >= 0 && metrics.bottom >= 0 && metrics.height >= metrics.lineHeight - 1, JSON.stringify(metrics));
     // One pass, as shipping reads them: the rail re-renders on each tab update.
     const headerSizes = await strip.evaluate(() => [...document.querySelectorAll('.vertical-tabs-group-header')]
       .map((el) => parseFloat(getComputedStyle(el).fontSize)));
     assert.ok(headerSizes.length > 0, 'the rail shows group headers');
-    for (const fontSize of headerSizes) assert.equal(fontSize, size - 2);
+    for (const fontSize of headerSizes) assert.equal(fontSize, size - 1);
   }}],
   ['the island shows {int} direct tab dots', {divergence: 'V41', async run(count) {
     const away = await groupedPinsAway(this);
