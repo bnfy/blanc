@@ -268,7 +268,13 @@ test('browser matrix covers all files exactly once, including new suites', async
   const { splitSuites } = await import('../site/browser-shards.mjs');
   const { build, browsers } = jobs(workflow('site.yml'));
   assert.match(build, /actions\/upload-artifact@/);
-  assert.match(browsers, /needs: build/);
+  assert.doesNotMatch(browsers, /needs:/);
+  assert.match(browsers, /mcr\.microsoft\.com\/playwright@sha256:[a-f0-9]{64}/);
+  assert.match(build, /build-transfer\.mjs pack/);
+  const steps = ['npm ci', 'wait-for-build.mjs', 'actions/download-artifact@', 'build-transfer.mjs restore', 'browser-shards.mjs'];
+  for (let i = 0; i < steps.length; i++) {
+    assert.ok(browsers.indexOf(steps[i]) > (i ? browsers.indexOf(steps[i - 1]) : -1), steps[i]);
+  }
   assert.match(browsers, /actions\/download-artifact@/);
   assert.match(browsers, /fail-fast: false/);
   assert.doesNotMatch(browsers, /continue-on-error|npm run build/);
@@ -301,4 +307,76 @@ test('a failed browser test or invalid shard fails its job', t => {
   fs.writeFileSync(path.join(dir, 'sample.test.mjs'), 'import test from "node:test"; test("ok", () => {});');
   assert.equal(run(0).status, 0);
   assert.equal(run(1).status, 1);
+});
+
+test('sparse classification includes both scripts and still detects shared workflow changes', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-ci-scope-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.org',
+    '-c', 'commit.gpgsign=false', ...args], {cwd: dir, encoding: 'utf8'}).trim();
+  const run = before => execFileSync('bash', [classifier, '--event'], {
+    cwd: dir, encoding: 'utf8', env: {...process.env, GITHUB_EVENT_NAME: 'push', BEFORE: before},
+  });
+  git('init', '-q', '-b', 'main');
+  const workflows = path.join(dir, '.github/workflows');
+  fs.mkdirSync(workflows, {recursive: true});
+  const files = ['unit-tests.yml', 'parity-guards.yml'];
+  for (const file of files) {
+    const scope = jobs(workflow(file)).changes;
+    assert.match(scope, /fetch-depth: 2/);
+    const sparse = scope.match(/          sparse-checkout-cone-mode: false\n          sparse-checkout: \|\n            \/scripts\/ci-website-paths.sh\n            \/scripts\/ci-fork-only-push.sh\n/);
+    assert.ok(sparse, file);
+    fs.writeFileSync(path.join(workflows, file), workflow(file).replace(sparse[0], '')
+      .replace('  site:\n    permissions:\n      contents: read\n      actions: read\n', '  site:\n'));
+  }
+  git('add', '.');
+  git('commit', '-qm', 'before sparse checkouts');
+  const base = git('rev-parse', 'HEAD');
+  for (const file of files) fs.writeFileSync(path.join(workflows, file), workflow(file));
+  git('commit', '-qam', 'website runner setup');
+  assert.match(run(base), /website_only=true\napp=false/);
+  for (const file of files) {
+    const before = git('rev-parse', 'HEAD');
+    fs.appendFileSync(path.join(workflows, file), '\n  additional-job:\n    runs-on: ubuntu-latest\n');
+    git('commit', '-qam', 'changed shared job');
+    assert.match(run(before), /website_only=false\napp=true/);
+  }
+});
+
+test('the website transfer includes overrides and hidden files and rejects stale public assets', async t => {
+  const { pack, restore } = await import('../site/build-transfer.mjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-output-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const bundle = path.join(dir, 'bundle');
+  const runner = path.join(dir, 'runner');
+  for (const base of ['dist', 'public', 'runner/public']) {
+    fs.mkdirSync(path.join(dir, base, '.well-known'), {recursive: true});
+    fs.writeFileSync(path.join(dir, base, 'shared.png'), 'same');
+    fs.writeFileSync(path.join(dir, base, 'index.html'), base);
+  }
+  fs.writeFileSync(path.join(dir, 'dist/.well-known/security.txt'), 'generated');
+  fs.writeFileSync(path.join(dir, 'public/unused'), 'excluded');
+  pack(dir, bundle);
+  assert.equal(fs.existsSync(path.join(bundle, 'generated/shared.png')), false);
+  restore(runner, bundle);
+  assert.equal(fs.readFileSync(path.join(runner, 'dist/index.html'), 'utf8'), 'dist');
+  assert.equal(fs.readFileSync(path.join(runner, 'dist/.well-known/security.txt'), 'utf8'), 'generated');
+  assert.equal(fs.readFileSync(path.join(runner, 'dist/shared.png'), 'utf8'), 'same');
+  assert.equal(fs.existsSync(path.join(runner, 'dist/unused')), false);
+  fs.rmSync(path.join(runner, 'dist'), {recursive: true});
+  fs.writeFileSync(path.join(runner, 'public/shared.png'), 'changed');
+  assert.throws(() => restore(runner, bundle), /Build mismatch/);
+});
+
+test('browser workers only proceed when their own build artifact is ready', async () => {
+  const { waitForBuild } = await import('../site/wait-for-build.mjs');
+  const env = {GITHUB_API_URL: 'https://api.github.com', GITHUB_REPOSITORY: 'bnfy/blanc', GITHUB_RUN_ID: '123'};
+  let tries = 0;
+  await waitForBuild(env, async url => {
+    assert.equal(url, 'https://api.github.com/repos/bnfy/blanc/actions/runs/123/artifacts?name=site-dist');
+    tries++;
+    return {ok: true, json: async () => ({artifacts: [{name: 'other'}, {name: 'site-dist', expired: tries < 2}]})};
+  }, async () => {});
+  assert.equal(tries, 2);
+  await assert.rejects(waitForBuild(env, async () => ({status: 403})), /403/);
 });
