@@ -92,6 +92,7 @@ class DesktopSyncService final : public ProfileObserver,
   // The order inside each folder, and the empty ones (favorites_mirror.h).
   void Folders();
   void ApplyFolders(uint64_t epoch, base::DictValue described, bool ok, const std::string& json);
+  void CarryOutFolders(uint64_t epoch, base::DictValue described, base::DictValue answer, bool saved, const std::string& error);
   bool Carries(const bookmarks::BookmarkNode* favorite) const;
   void Settings();
   void PlanSettings(bool ok, const std::string& json);

@@ -312,7 +312,8 @@ test('an answer about folders is reported only when all of it was carried out, a
   assert.ok(refused > apply.indexOf('ApplyMirror(') && apply.indexOf('"favorites.mirrored"') > refused);
   // A call that timed out still holds the lane, and another account's answer is not this one's.
   assert.match(apply, /if \(timed_out_ \|\| epoch != account_epoch_\) \{ Finish\(\); return; \}/);
-  assert.match(apply, /if \(!token \|\|[^\n]*\{ Settings\(\); return; \}/);
+  assert.match(apply, /if \(!answer \|\| !answer->FindInt\("token"\)\) \{ Settings\(\); return; \}/);
+  assert.match(apply, /if \(!saved \|\|[^\n]*\{ Settings\(\); return; \}/);
   // Its own folder changes are not watched: each would list every Favorite again.
   assert.ok(apply.indexOf('bookmark_observation_.Reset();') < apply.indexOf('ApplyMirror('));
   assert.ok(apply.indexOf('bookmark_observation_.Observe(bookmarks_);') > apply.indexOf('ApplyMirror('));

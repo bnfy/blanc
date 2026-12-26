@@ -916,19 +916,30 @@ void DesktopSyncService::ApplyFolders(uint64_t epoch, base::DictValue described,
   if (timed_out_ || epoch != account_epoch_) { Finish(); return; }
   // Folders the runner can't compare leave folders alone, not settings too.
   LOG_IF(WARNING, !ok) << "Sync could not compare the Favorites folders";
-  const auto answer = ok ? base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC) : std::nullopt;
-  const auto token = answer ? answer->FindInt("token") : std::nullopt;
-  if (!token || !bookmarks_ || !bookmarks_->loaded() || !favorites::CanEditFavorites(profile_)) { Settings(); return; }
+  auto answer = ok ? base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC) : std::nullopt;
+  if (!answer || !answer->FindInt("token")) { Settings(); return; }
+  // First the runner's own record of what is about to change. If this browser
+  // ended with a new folder saved and that record not, the next one would take
+  // the folder for a person's and send it to every device.
+  Run("runner.flush", "[]", base::BindOnce(&DesktopSyncService::CarryOutFolders, weak_factory_.GetWeakPtr(),
+      epoch, std::move(described), std::move(*answer)));
+}
+void DesktopSyncService::CarryOutFolders(uint64_t epoch, base::DictValue described, base::DictValue answer,
+                                         bool saved, const std::string&) {
+  if (timed_out_ || epoch != account_epoch_) { Finish(); return; }
+  // Not saved: nothing changes here, and a later pass gets the answer again.
+  if (!saved || !bookmarks_ || !bookmarks_->loaded() || !favorites::CanEditFavorites(profile_)) { Settings(); return; }
+  const int token = *answer.FindInt("token");
   // These are Sync's own changes and touch no Favorite. Watching them would
   // list every Favorite again for each folder.
   bookmark_observation_.Reset();
-  const bool done = favorites::ApplyMirror(bookmarks_, bookmarks_->other_node(), described, *answer,
+  const bool done = favorites::ApplyMirror(bookmarks_, bookmarks_->other_node(), described, answer,
       [this](const bookmarks::BookmarkNode* favorite) { return Carries(favorite); });
   bookmark_observation_.Observe(bookmarks_);
   // Not all of it could be done: say nothing, and a later pass asks again. A
   // person who changed the folders meanwhile has already started that pass.
   if (!done) { Settings(); return; }
-  Run("favorites.mirrored", Args(base::Value(*token)), base::BindOnce(
+  Run("favorites.mirrored", Args(base::Value(token)), base::BindOnce(
       [](base::WeakPtr<DesktopSyncService> self, bool ok, const std::string&) {
         if (!self) return;
         if (ok) self->Settings(); else self->Finish();

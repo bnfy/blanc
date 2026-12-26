@@ -127,6 +127,11 @@ void LoadStores(const Args& args) {
 void WriteStore(const Args& args) {
   g_service->host()->WriteStore(ToString(args.GetIsolate(), args[0]), Bytes(args[1]));
 }
+void FlushStores(const Args& args) {
+  bool saved = false;
+  g_service->host()->FlushStores(&saved);
+  args.GetReturnValue().Set(saved);
+}
 void PersistDesktopStore(const Args& args) {
   bool saved = false;
   g_service->host()->PersistDesktopStore(ToString(args.GetIsolate(), args[0]), Bytes(args[1]), &saved);
@@ -310,6 +315,7 @@ void SyncRunnerService::Start(const std::string& script,
   add("parseUrl", ParseUrl);
   add("loadStores", LoadStores);
   add("writeStore", blanc::WriteStore);
+  add("flushStores", blanc::FlushStores);
   add("persistDesktopStore", blanc::PersistDesktopStore);
   add("randomBytes", RandomBytes);
   add("digest", Digest);

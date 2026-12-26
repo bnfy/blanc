@@ -25,6 +25,7 @@ function peer(name, endpoint, {stores = {}, platform = 'darwin', emit, clock, re
     },
     loadStores: () => ({...stores}),
     writeStore(file, data) { stores[file] = u8(data); writeStore?.(file, data); },
+    flushStores: () => true,
     persistDesktopStore(file, data) { stores[file] = u8(data); writeStore?.(file, data); return true; },
     randomBytes: size => u8(crypto.randomBytes(size)),
     digest: (algorithm, data) => u8(crypto.createHash(algorithm).update(data).digest()),
