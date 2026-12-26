@@ -775,6 +775,12 @@
         "size": 20,
         "color": "#FF000000"
       },
+      "blanc_palette_reader": {
+        "what": "Palette: Reader Mode; tinted by the palette",
+        "icon": "book-open",
+        "size": 20,
+        "color": "#FF000000"
+      },
       "blanc_palette_search": {
         "what": "Palette: search; tinted by the palette",
         "icon": "search",

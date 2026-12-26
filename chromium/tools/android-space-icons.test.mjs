@@ -17,7 +17,7 @@ const NOT_ICONS = ['blanc_sync_card', 'blanc_sync_divider', 'blanc_walkthrough_c
 
 test('every icon drawable is generated and current', () => {
   const generated = Object.keys(files()).sort();
-  assert.equal(generated.length, 42);
+  assert.equal(generated.length, 43);
   const onDisk = fs.readdirSync(drawables).filter(f => f.endsWith('.xml')).map(f => f.slice(0, -4));
   assert.deepEqual(onDisk.filter(name => !NOT_ICONS.includes(name)).sort(), generated);
   const result = spawnSync(process.execPath, [path.join(tools, 'android-space-icons.mjs'), '--check'], {encoding: 'utf8'});

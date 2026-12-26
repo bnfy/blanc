@@ -76,6 +76,11 @@ public class IslandMenuPopupTest {
                 }
 
                 @Override
+                public void toggleReader() {
+                    mRan.add("reader");
+                }
+
+                @Override
                 public void send() {
                     mRan.add("send");
                 }
@@ -138,6 +143,18 @@ public class IslandMenuPopupTest {
                 List.of("Ad & tracker blocking", "Nothing blocked on this page yet", "Save to Favorites", "Send to Device", "Reload", "Share",
                         "Copy Link", "Find in Page", "Page Zoom", "Request Desktop Website", "New Private Tab", "Settings"),
                 titles(IslandMenuPopup.show(mAnchor, page(false, false), mActions)));
+    }
+
+    @Test
+    public void theReadersEntryReadsForWhatItDoes() {
+        IslandMenu.Context article = page(false, false);
+        article.readerAvailable = true;
+        PopupMenu popup = IslandMenuPopup.show(mAnchor, article, mActions);
+        assertEquals("Enter Reader Mode", titles(popup).get(8));
+        popup.getMenu().performIdentifierAction(popup.getMenu().getItem(8).getItemId(), 0);
+        assertEquals(List.of("reader"), mRan);
+        article.readerActive = true;
+        assertEquals("Exit Reader Mode", titles(IslandMenuPopup.show(mAnchor, article, mActions)).get(8));
     }
 
     @Test

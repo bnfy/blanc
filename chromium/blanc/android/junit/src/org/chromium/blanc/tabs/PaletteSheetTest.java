@@ -51,6 +51,8 @@ public class PaletteSheetTest {
     private String mB;
     private String mC;
 
+    private boolean mReaderAvailable;
+    private boolean mReaderActive;
     private final PaletteSheet.Callbacks mCallbacks =
             new PaletteSheet.Callbacks() {
                 @Override
@@ -76,6 +78,21 @@ public class PaletteSheetTest {
                 @Override
                 public void find() {
                     mThemes.add("find");
+                }
+
+                @Override
+                public void reader() {
+                    mThemes.add("reader");
+                }
+
+                @Override
+                public boolean readerAvailable() {
+                    return mReaderAvailable;
+                }
+
+                @Override
+                public boolean readerActive() {
+                    return mReaderActive;
                 }
 
                 @Override
@@ -149,6 +166,32 @@ public class PaletteSheetTest {
     }
 
     @Test
+    public void theReadersButtonIsThereForAnArticleOnly() {
+        assertEquals(View.GONE, show().readerButton().getVisibility());
+        mReaderAvailable = true;
+        PaletteSheet sheet = show();
+        assertEquals(View.VISIBLE, sheet.readerButton().getVisibility());
+        assertEquals("Enter Reader Mode", sheet.readerButton().getContentDescription());
+        sheet.readerButton().performClick();
+        assertEquals(List.of("reader"), mThemes);
+        assertFalse(sheet.isShowing());
+        mReaderAvailable = false;
+        mReaderActive = true;
+        sheet = show();
+        assertEquals(View.VISIBLE, sheet.readerButton().getVisibility());
+        assertEquals("Exit Reader Mode", sheet.readerButton().getContentDescription());
+    }
+
+    @Test
+    public void slashReaderTogglesTheReader() {
+        PaletteSheet sheet = show();
+        type(sheet, "/reader");
+        go(sheet);
+        assertEquals(List.of("reader"), mThemes);
+        assertFalse(sheet.isShowing());
+    }
+
+    @Test
     public void atRestItListsTheTabsByGroupWithTheActiveTabSelected() {
         PaletteSheet sheet = show();
         assertEquals(PaletteSheet.Mode.TABS, sheet.mode());
@@ -202,7 +245,7 @@ public class PaletteSheetTest {
         type(sheet, "/");
         assertEquals(PaletteSheet.Mode.SLASH, sheet.mode());
         assertEquals(List.of("/favorites", "/history", "/settings", "/sync", "/new", "/private", "/close", "/reopen", "/group",
-                "/ungroup", "/close-group", "/send", "/find", "/block-ads", "/allow-ads", "/theme", "/space"), titles(sheet, PaletteSheet.RowKind.COMMAND));
+                "/ungroup", "/close-group", "/send", "/reader", "/find", "/block-ads", "/allow-ads", "/theme", "/space"), titles(sheet, PaletteSheet.RowKind.COMMAND));
         assertEquals("Close this tab", row(sheet, "/close").subtitle);
         type(sheet, "/cl");
         assertEquals(List.of("/close", "/close-group"), titles(sheet, PaletteSheet.RowKind.COMMAND));

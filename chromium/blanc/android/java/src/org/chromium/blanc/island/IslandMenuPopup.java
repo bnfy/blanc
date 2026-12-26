@@ -46,6 +46,9 @@ public final class IslandMenuPopup {
         /** Request Desktop Website, or back to the mobile site. */
         void toggleDesktopSite();
 
+        /** Opens the reader, or leaves it. */
+        void toggleReader();
+
         void send();
 
         void newPrivateTab();
@@ -75,7 +78,7 @@ public final class IslandMenuPopup {
     static final Set<IslandMenu.Kind> BUILT =
             EnumSet.of(IslandMenu.Kind.CLOSE_PRIVATE_TAB, IslandMenu.Kind.NEW_TAB, IslandMenu.Kind.CUSTOMIZE_START_PAGE, IslandMenu.Kind.BLOCKING, IslandMenu.Kind.BLOCKING_SETTINGS, IslandMenu.Kind.BLOCKING_UNAVAILABLE,
                     IslandMenu.Kind.FAVORITE, IslandMenu.Kind.SEND, IslandMenu.Kind.SHARE, IslandMenu.Kind.COPY_LINK,
-                    IslandMenu.Kind.FIND, IslandMenu.Kind.PAGE_ZOOM, IslandMenu.Kind.DESKTOP_SITE,
+                    IslandMenu.Kind.FIND, IslandMenu.Kind.READER, IslandMenu.Kind.PAGE_ZOOM, IslandMenu.Kind.DESKTOP_SITE,
                     IslandMenu.Kind.NEW_PRIVATE_TAB, IslandMenu.Kind.RELOAD, IslandMenu.Kind.SETTINGS);
 
     private IslandMenuPopup() {}
@@ -130,6 +133,10 @@ public final class IslandMenuPopup {
                 case FIND:
                     title = R.string.blanc_menu_find_in_page;
                     run = actions::find;
+                    break;
+                case READER:
+                    title = item.on ? R.string.blanc_reader_exit : R.string.blanc_reader_enter;
+                    run = actions::toggleReader;
                     break;
                 case PAGE_ZOOM:
                     title = R.string.blanc_ios_island_page_zoom;

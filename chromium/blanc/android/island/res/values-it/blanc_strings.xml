@@ -74,6 +74,11 @@
     <string name="blanc_tab_menu_unpin">Rilascia la scheda</string>
     <string name="blanc_tabs_closed_toast">Scheda chiusa</string>
     <string name="blanc_ws_editor_done">Fine</string>
+    <string name="blanc_reader_enter">Attiva modalità lettura</string>
+    <string name="blanc_reader_exit">Esci dalla modalità lettura</string>
+    <string name="blanc_reader_title">Modalità lettura</string>
+    <string name="blanc_reader_unavailable">La modalità lettura non ha trovato un articolo in questa pagina.</string>
+    <string name="blanc_slash_reader_hint">Leggi questo articolo con testo regolabile e meno distrazioni</string>
     <string name="blanc_find_next">Risultato successivo</string>
     <string name="blanc_find_placeholder">Trova nella pagina</string>
     <string name="blanc_find_prev">Risultato precedente</string>
