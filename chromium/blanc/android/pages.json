@@ -42,7 +42,8 @@
     "notices/CHROMIUM-FORK-NOTICES.txt",
     "notices/LICENSE.txt",
     "notices/THIRD-PARTY-NOTICES.txt",
-    "pages.css"
+    "pages.css",
+    "reader/extract.generated.js"
   ],
   "start": {
     "from": "blanc/island/pages",
