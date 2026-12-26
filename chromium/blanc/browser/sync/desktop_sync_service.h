@@ -75,6 +75,7 @@ class DesktopSyncService final : public ProfileObserver,
   void Loaded(std::optional<base::DictValue> state);
   void InitializePlatform(std::string name, scoped_refptr<os_crypt_async::Encryptor> encryptor);
   void Pump();
+  void RunOutsideLane(Request request);
   void Run(std::string method, std::string args, SyncCallback callback, bool guard_account = true);
   void CheckRunTimeout(std::shared_ptr<SyncCallback> reply, base::TimeTicks deadline,
                        bool may_wait_for_budget, sync_merge::RunnerBusy busy);
@@ -136,6 +137,8 @@ class DesktopSyncService final : public ProfileObserver,
   int store_lag_checks_ = 0;
   std::deque<Request> requests_;
   std::shared_ptr<SyncCallback> active_reply_;
+  // Calls waiting beside the lane (runner_wait.h WaitsOutsideLane).
+  std::vector<std::shared_ptr<SyncCallback>> outside_replies_;
   std::optional<bool> confirmation_;
   std::set<std::string> pending_uploads_;
   size_t unsynced_favorites_ = 0;

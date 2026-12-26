@@ -417,6 +417,10 @@ void DesktopSyncService::Call(std::string method, std::string args_json, SyncCal
 }
 void DesktopSyncService::Pump() {
   if (!ready_ || running_ || failed_ || !profile_ || timed_out_) return;
+  while (!requests_.empty() && sync_merge::WaitsOutsideLane(requests_.front().method)) {
+    auto request = std::move(requests_.front()); requests_.pop_front();
+    RunOutsideLane(std::move(request));
+  }
   if (requests_.empty()) { Reconcile(); return; }
   running_ = true;
   auto request = std::move(requests_.front()); requests_.pop_front();
@@ -429,6 +433,22 @@ void DesktopSyncService::Pump() {
         std::move(callback).Run(ok, value);
         self->Finish(true);
       }, weak_factory_.GetWeakPtr(), std::move(request.callback), started), false);
+}
+void DesktopSyncService::RunOutsideLane(Request request) {
+  SetSyncPlatform(platform_.get());
+  auto reply = std::make_shared<SyncCallback>(std::move(request.callback));
+  std::erase_if(outside_replies_, [](const auto& each) { return !*each; });
+  outside_replies_.push_back(reply);
+  const auto deadline = base::TimeTicks::Now() + base::Milliseconds(sync_merge::kRunnerCallLimitMs);
+  SyncCall(std::move(request.method), std::move(request.args), base::BindOnce(
+      [](base::WeakPtr<DesktopSyncService> self, std::shared_ptr<SyncCallback> reply, bool ok, const std::string& value) {
+        if (*reply) std::move(*reply).Run(ok, value);
+        // What it fetched is compared with this computer's now, not at the next look.
+        if (self) self->Reconcile();
+      }, weak_factory_.GetWeakPtr(), reply));
+  base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(FROM_HERE,
+      base::BindOnce(&DesktopSyncService::CheckRunTimeout, weak_factory_.GetWeakPtr(),
+          reply, deadline, true, sync_merge::RunnerBusy()), base::Seconds(30));
 }
 void DesktopSyncService::Run(std::string method, std::string args, SyncCallback callback, bool guard_account) {
   SetSyncPlatform(platform_.get());
@@ -453,6 +473,12 @@ void DesktopSyncService::Run(std::string method, std::string args, SyncCallback 
 }
 void DesktopSyncService::ExpireRun(std::shared_ptr<SyncCallback> reply) {
   if (!*reply) return;
+  // One that waited beside the lane holds nothing up: only its caller is told.
+  if (reply != active_reply_) {
+    Notify("desktop-error", "\"runner-timeout\"");
+    std::move(*reply).Run(false, "runner-timeout");
+    return;
+  }
   timed_out_ = true;
   // The late reply normally frees the lane. A call the runner never answers
   // would otherwise hold it until Blanc quits, with Sync still running behind
@@ -1204,6 +1230,8 @@ void DesktopSyncService::OnProfileWillBeDestroyed(Profile*) {
   profile_ = nullptr; bookmarks_ = nullptr;
   weak_factory_.InvalidateWeakPtrs();
   if (active_reply_ && *active_reply_) std::move(*active_reply_).Run(false, "profile-closed");
+  for (auto& reply : std::exchange(outside_replies_, {}))
+    if (*reply) std::move(*reply).Run(false, "profile-closed");
   auto requests = std::move(requests_);
   for (auto& request : requests) std::move(request.callback).Run(false, "profile-closed");
 }

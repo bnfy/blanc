@@ -19,6 +19,12 @@ inline bool MayWaitForRunnerWindow(std::string_view method) {
     if (method == allowed) return true;
   return false;
 }
+// Sync now only sends and fetches, and most of its time is that wait. It takes
+// its turn, then waits beside the lane: holding it, it kept Favorites, folders
+// and settings from being compared for a minute or more at a time.
+inline bool WaitsOutsideLane(std::string_view method) {
+  return method == "sync.syncNow";
+}
 // How many Favorites one pass publishes, and how many it takes in. One at a
 // time, a first upload of a few hundred took as many passes, each a dozen
 // runner calls. A pass still holds the lane for one bookmark write per
