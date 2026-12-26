@@ -60,7 +60,10 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
       if (method === 'toggleBookmark') tab.bookmarked = !tab.bookmarked;
       const values = {snapshot: {activeTabId: tab.id, groups: [], splits: [], closed: [], extensionsWidth: 0,
         tabs: [{...tab}], ...structuredClone(window.desktopFixture)},
-        syncSurface: [], toggleBookmark: true, spaceMeta: {meta: {}, elsewhere: [], held: []}};
+        syncSurface: [], toggleBookmark: true, spaceMeta: {meta: {}, elsewhere: [], held: []},
+        ...structuredClone(window.spaceReplies)};
+      if (window.spaceActions && method === 'spaceOpenInProfile') window.spaceActions.push(args);
+      if (window.spaceActions && method === 'glassSurfaces') window.spaceGlass = args[0];
       queueMicrotask(() => window.blancPrototypeReply(id, true, values[method] ?? null));
     };
     if (['/index.html', '/overlay.html', '/permission.html'].includes(location.pathname))
@@ -71,6 +74,111 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
   await page.goto(origin + path);
   return page;
 }
+
+async function openSpaces(t, {single = false, width = 1000, height = 760, mode = 'light', glass = true} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: page => page.addInitScript(single => {
+    window.desktopFixture = {spaceName: 'home'};
+    window.spaceActions = [];
+    window.spaceReplies = {
+      spaceMeta: {meta: {order: ['home', 'reading', 'music'], items: {
+        home: {name: 'Home', tabCount: 2, color: '#426c4c', symbol: 'house'},
+        reading: {name: 'Reading list', tabCount: 12, color: '#376694', symbol: 'book'},
+        music: {name: 'Playlists', tabCount: 4, color: '#9b4761', symbol: 'music'},
+      }}, elsewhere: [], held: []},
+      spaceOtherProfiles: single ? {} : {profileId: 'p1', profileName: 'Personal', others: [
+        {id: 'p2', name: 'Studio', status: 'saved', items: [
+          {id: 'home', name: 'Projects', tabCount: 7, color: '#6757a3', symbol: 'briefcase'},
+          {id: 'code', name: 'Development', tabCount: 3, color: '#3a3a3a', symbol: 'code'},
+        ]},
+      ]},
+      spaceOpenInProfile: {ok: true, action: 'focus'},
+    };
+  }, single)});
+  await page.setViewportSize({width, height});
+  await page.emulateMedia({colorScheme: mode});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(glass => {
+    window.blancPrototypeEvent('nativeGlass', glass);
+    window.BlancPrototypeHost.api.openSpacesMenu();
+  }, glass);
+  const menu = page.frameLocator('#overlay').locator('#workspaceSwitcher');
+  await menu.locator('.ws-row-main.on').waitFor();
+  return {page, menu};
+}
+
+async function expectSpaceGlass(page, menu) {
+  const bounds = await menu.boundingBox();
+  await page.waitForFunction(rect => window.spaceGlass?.some(surface =>
+    surface.radius > 0 && ['x', 'y', 'width', 'height'].every(key => Math.abs(surface[key] - rect[key]) < 1)), bounds);
+}
+
+test('Blanc 2 Spaces keeps native glass, profile grouping and profile-specific switching', async t => {
+  const {page, menu} = await openSpaces(t, {mode: 'dark'});
+  await expectSpaceGlass(page, menu);
+  await menu.locator('.ws-heading img').evaluate(img => img.decode());
+  assert.equal(await menu.locator('.ws-heading h2').textContent(), 'Spaces');
+  assert.deepEqual(await menu.locator('.ws-profile-heading').allTextContents(), ['Personal', 'Studio']);
+  assert.deepEqual(await menu.locator('.ws-profile-badge[aria-hidden="true"]').allTextContents(), ['P', 'S']);
+  assert.equal(await menu.locator('.ws-row-elsewhere .ws-row-more').count(), 0);
+  for (const glass of [true, false]) {
+    await page.evaluate(on => window.blancPrototypeEvent('nativeGlass', on), glass);
+    assert.equal(await menu.evaluate(el => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)'), glass);
+  }
+  const current = menu.locator('[data-current="true"]');
+  assert.equal(await current.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 193, 89)');
+  // The other profile has the same Space id. The heading must not take focus
+  // or let the action fall back to opening the current profile's Space.
+  await menu.locator('[data-focus-key="edit:music"]').press('ArrowDown');
+  const next = menu.locator('.ws-row-elsewhere .ws-row-main').first();
+  assert.equal(await next.evaluate(el => el === el.ownerDocument.activeElement), true);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.spaceActions.length > 0);
+  assert.deepEqual(await page.evaluate(() => window.spaceActions), [['p2', 'home']]);
+});
+
+test('the Island footer anchors Spaces and resizes the Mac glass surface for the editor', async t => {
+  const {page, menu} = await openSpaces(t);
+  await menu.locator('.ws-row-main.on').press('Escape');
+  await menu.waitFor({state: 'hidden'});
+  await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
+  const panel = page.frameLocator('#overlay').locator('#islandPanel');
+  await panel.locator('#footerWorkspace').click();
+  await menu.locator('.ws-profile-group').first().waitFor();
+  await expectSpaceGlass(page, menu);
+  const rect = await menu.boundingBox();
+  const anchor = await panel.boundingBox();
+  assert.ok(rect.y >= anchor.y + anchor.height || rect.y + rect.height <= anchor.y);
+  await menu.locator('[data-focus-key="new"]').click();
+  await menu.locator('#workspaceName').waitFor();
+  await expectSpaceGlass(page, menu);
+});
+
+test('Spaces keeps the profile destination, editor and pinned command usable in a narrow window', async t => {
+  const {page, menu} = await openSpaces(t, {width: 320, height: 400});
+  const bounds = await menu.boundingBox();
+  assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 320 && bounds.y + bounds.height <= 400);
+  const list = menu.locator('#workspaceSwitcherList');
+  assert.equal(await list.evaluate(el => el.scrollHeight > el.clientHeight), true);
+  const add = menu.locator('[data-focus-key="new"]');
+  const y = (await add.boundingBox()).y;
+  await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  assert.equal((await add.boundingBox()).y, y);
+  await add.click();
+  await menu.locator('#workspaceProfile').selectOption('p2');
+  assert.equal(await menu.locator('#workspaceProfile').inputValue(), 'p2');
+  assert.equal(await list.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  await menu.locator('#workspaceName').press('Escape');
+  await add.waitFor();
+  assert.deepEqual(await page.evaluate(() => window.spaceActions), []);
+});
+
+test('Spaces omits the profile chrome when only one profile is present', async t => {
+  const {menu} = await openSpaces(t, {single: true, glass: false});
+  assert.equal(await menu.locator('.ws-profile-group').count(), 0);
+  await menu.locator('[data-focus-key="new"]').click();
+  await menu.locator('#workspaceName').waitFor();
+  assert.equal(await menu.locator('#workspaceProfile').count(), 0);
+});
 
 // First visit, before anyone opens Customize. Exercise the same renderer on
 // all desktop platform paths, with no saved clock or wallpaper preferences.
