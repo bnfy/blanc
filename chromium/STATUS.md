@@ -21,6 +21,14 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-25 — Favorites that did not change are not uploaded; unreleased.**
+  Shipping's Sync uploaded Favorites after every download, and an upload makes
+  every other open device download them, so two devices with nothing to say went
+  on in turn and used up requests the rest of Sync was waiting for. The rule
+  from bnfy/blanc#2185 is appended to the pinned `sync.js`
+  (`shims/favorites-quiet.js`), for Android and the desktop betas alike; the
+  bundle leaves it out for a tag that has it. `tests/android/sync.mjs` counts
+  the uploads on an emulator.
 - **2026-12-24 — A pin in a group is no tile on the closed Island (V41, owner).**
   Only ungrouped pins are the larger tiles there, as in the rail and the ⌘L
   panel. A group's pins lead that group's icons and show while it is active;
