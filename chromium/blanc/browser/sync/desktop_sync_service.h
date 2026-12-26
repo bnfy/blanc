@@ -22,6 +22,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/timer/timer.h"
 #include "base/values.h"
+#include "blanc/browser/sync/runner_wait.h"
 #include "blanc/services/sync_runner/sync_runner_proxy.h"
 #include "chrome/browser/profiles/keep_alive/scoped_profile_keep_alive.h"
 #include "chrome/browser/profiles/profile_observer.h"
@@ -75,7 +76,8 @@ class DesktopSyncService final : public ProfileObserver,
   void InitializePlatform(std::string name, scoped_refptr<os_crypt_async::Encryptor> encryptor);
   void Pump();
   void Run(std::string method, std::string args, SyncCallback callback, bool guard_account = true);
-  void CheckRunTimeout(std::shared_ptr<SyncCallback> reply, base::TimeTicks deadline, bool may_wait_for_budget);
+  void CheckRunTimeout(std::shared_ptr<SyncCallback> reply, base::TimeTicks deadline,
+                       bool may_wait_for_budget, sync_merge::RunnerBusy busy);
   void ExpireRun(std::shared_ptr<SyncCallback> reply);
   void ProbeLane();
   void Status(bool ok, const std::string& json);

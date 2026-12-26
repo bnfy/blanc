@@ -1016,6 +1016,12 @@ blanc::browser_api::ImportLaunchAction& PendingImportAction() {
   return action;
 }
 
+// Set once this launch offers no import, or the sheet that offered it closed.
+bool& FirstLaunchImportOver() {
+  static bool over = false;
+  return over;
+}
+
 // What Settings shows of a finished import: counts and codes, no content.
 base::DictValue ImportSummary(const base::Value& result) {
   const auto* dict = result.GetIfDict();
@@ -1135,6 +1141,7 @@ class ProfileImport final {
   ProfileImport();
   ~ProfileImport();
   void Start(base::FilePath source, Profile* personal, Done done);
+  bool Busy() const { return !done_.is_null(); }
 
  private:
   struct Job {
@@ -1207,6 +1214,20 @@ ProfileImport::~ProfileImport() = default;
 ProfileImport* ProfileImport::Get() {
   static base::NoDestructor<ProfileImport> instance;
   return instance.get();
+}
+bool ImportMayRestart() {
+  if (ImportWaitsForRestart() || ProfileImport::Get()->Busy()) return true;
+  return !FirstLaunchImportOver() &&
+         blanc::browser_api::ShouldProbeImportSource(ReplacementImportEnabled(), ReadImportLaunchState());
+}
+// The sheet of the first launch's import is gone, by any way out of it. Told
+// a moment later, once the page has finished putting its sheet away.
+void FirstLaunchSheetClosed(int session_id) {
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE, base::BindOnce([](int session_id) {
+    if (!TabHandoff::Get()->ImportSheetIn(session_id)) return;
+    FirstLaunchImportOver() = true;
+    TabHandoff::Get()->ImportSheetClosed(session_id);
+  }, session_id));
 }
 void ProfileImport::Start(base::FilePath source, Profile* personal, Done done) {
   if (done_) { std::move(done).Run(base::Value(base::DictValue().Set("ok", false).Set("error", "import-busy"))); return; }

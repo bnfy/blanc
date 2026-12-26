@@ -10,7 +10,7 @@ namespace blanc::sync_merge {
 // The calls that run a pass with the account, or take this device out of it,
 // spend the runner's requests, which shipping limits per minute. They may
 // outlast the service's 30-second limit while the runner's queue reports a
-// wait for that window (RunnerQueueWaitMs). Turning Sync on is one of them:
+// wait for that window (RunnerQueueWait). Turning Sync on is one of them:
 // right after it was turned off, the window is still spent.
 inline bool MayWaitForRunnerWindow(std::string_view method) {
   for (std::string_view allowed : {"sync.syncNow", "sync.startNew",
@@ -24,16 +24,53 @@ inline bool MayWaitForRunnerWindow(std::string_view method) {
 // runner calls. A pass still holds the lane for one bookmark write per
 // address, so it is not the whole list.
 inline constexpr std::size_t kFavoritesPerPass = 100;
-// Only a responsive runner reporting a real scheduler wait gets more time.
-// The shipping request window is one minute; never trust an arbitrary date
-// from the utility process or extend the caller's monotonic hard deadline.
-inline double RunnerQueueWaitMs(int waiting, int running, double frees_at,
-                                double now, double remaining) {
+// How long one call may take while its runner keeps answering. Sync sends about
+// five requests a minute in front, three when the account is busy, and a full
+// pass with 25 shared Spaces needs some 40: five Spaces already outlasted the
+// four minutes this once was.
+inline constexpr double kRunnerCallLimitMs = 20 * 60000;
+// A request normally takes well under a second. If one is out at every look for
+// this long and none has finished, it is stuck. A full minute, because a slow
+// one counts from the first look that finds it, wherever in the pass it goes
+// out: at half a minute, a 42-second download late in a pass was given up.
+inline constexpr double kRunnerBusyLimitMs = 60000;
+inline constexpr double kRunnerLookAgainMs = 5000;
+// How long every look has found a request out with none finished, the fewest
+// left to send so far, and whether the last look found nothing at all.
+struct RunnerBusy {
+  double ms = 0;
+  int waiting = -1;
+  bool idle = false;
+};
+struct RunnerWait {
+  double ms = 0;  // Look again after this long; 0 gives the call up.
+  RunnerBusy busy;
+};
+// Only a responsive runner that is waiting for its request window, or sending,
+// gets more time. The shipping window is one minute; never trust an arbitrary
+// date from the utility process or extend the caller's monotonic hard limit.
+// |busy| is what the look before this one returned.
+inline RunnerWait RunnerQueueWait(int waiting, int running, double frees_at,
+                                  double now, double remaining, RunnerBusy busy) {
   const double delay = frees_at - now;
-  if (waiting <= 0 || running != 0 || !std::isfinite(delay) ||
-      !std::isfinite(remaining) || delay <= 0 || delay > 60000 || remaining <= 0)
-    return 0;
-  return std::min(delay + 5000, remaining);
+  if (waiting < 0 || running < 0 || running > 1 || !std::isfinite(remaining) ||
+      remaining <= 0)
+    return {};
+  if (waiting > 0 && running == 0) {
+    if (!std::isfinite(delay) || delay > 60000) return {};
+    if (delay > 0) return {std::min(delay + 5000, remaining), {}};
+  }
+  const double again = std::min(kRunnerLookAgainMs, remaining);
+  // One look with nothing to send can be the gap between two requests of one
+  // pass, while the browser applies a Space's tabs; two in a row are not.
+  if (waiting + running == 0) {
+    if (busy.idle) return {};
+    return {again, {0, -1, true}};
+  }
+  // On the wire, or about to be: the window has just freed.
+  if (busy.waiting < 0 || waiting < busy.waiting) busy = {0, waiting};
+  if (!(busy.ms < kRunnerBusyLimitMs)) return {};
+  return {again, {busy.ms + again, busy.waiting}};
 }
 // A serialized call that timed out holds the lane until its late reply. A
 // call that never answers must not hold it for the life of the process, so
@@ -44,8 +81,8 @@ inline bool RunnerQueueIdle(int waiting, int running, bool backoff) {
 }
 // Only for a runner that answered the probe. One idle answer can be the gap
 // between two requests of one pass; two in a row, ten seconds apart, leave
-// nothing of the abandoned call in flight. A busy runner keeps the lane until
-// no call can still be running: the longest one is allowed four minutes.
+// nothing of the abandoned call in flight. A runner that stays busy, as with a
+// request that never returns, gets five minutes.
 inline bool ReleaseTimedOutLane(int idle_probes, double held_ms) {
   if (!std::isfinite(held_ms) || held_ms < 0) return false;
   return idle_probes >= 2 || held_ms >= 300000;

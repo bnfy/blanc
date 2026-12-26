@@ -28,6 +28,15 @@ hardware stays pending.
   from bnfy/blanc#2185 is appended to the pinned `sync.js`
   (`shims/favorites-quiet.js`); the bundle leaves it out for a tag that has it.
   `tests/native-sync-quiet-favorites.mjs` counts the uploads in the browser.
+- **2026-12-25 — A long Sync pass is no longer given up; unreleased.** The
+  service gave each runner call four minutes, and gave it up on the spot if a
+  request was out at the moment it looked. Sync sends about five requests a
+  minute, so with five shared Spaces a healthy pass outlasted that, and Settings
+  said "Could not check sync". A call now goes on for up to 20 minutes while its
+  runner answers and gets on: any one request may take about a minute, and one
+  that never returns still ends in the error (`runner_wait.h`,
+  `RunnerQueueWait`). `tests/native-sync-long-pass.mjs` checks a 42-second
+  request, one that never returns, and a pass of more than four minutes.
 - **2026-12-25 — Settings → Sync moves this computer to another sync with a code; unreleased.**
   Moving took turning Sync off and joining again. More options now has
   shipping's row, **Connect to a different sync with a code** (patch 0165;
@@ -114,6 +123,32 @@ hardware stays pending.
   none retried; the notice looked at in light and dark. Not checked: Windows
   and Linux in a browser (no C++ changed but the bundle's hash), and the notice
   on screen in the other five languages.
+- **2026-12-25 — Handoff links and the stable Windows build: first launch and uninstall; unreleased.**
+  Two faults the stable installer's check found are fixed. **(1)** A
+  `blanc-import:` link that started the replacement build for the very first
+  time was lost, because that launch imports the Electron profile and restarts,
+  and a claim works once. The link now waits unclaimed while the import can
+  still restart Blanc (`ImportMayRestart`, `profile_import.inc`), goes to the
+  relaunched process on its command line (`--blanc-handoff-link`, taken off as
+  it is read, nothing on disk) and shows when the import's Settings sheet
+  closes, so the import's result is seen first (`tab_handoff.inc`; design
+  section 3.2a). **(2)** Uninstalling the stable Windows build deleted the
+  Electron Blanc's `RegisteredApplications` value `Blanc`, which took that app
+  out of Default apps: Chromium also sweeps leftovers under the name without
+  the per-user suffix. The stable build never registers without one, so patch
+  0164 leaves that sweep out of it. Patch totals: 156 desktop patches touching
+  503 files (842 file diffs, 1,527 hunks), counted with `patches/baseline/`.
+  Checked on builds made at `3ae3dbc58`: `windows-handoff-registration.mjs` with
+  an unsigned `BlancWinRelease` beside Blanc 1.56.1 on Windows Server 2025
+  (run 51880399041: a real import, a real restart, the link after it, and every
+  Electron entry unchanged through install and uninstall; on the builds before
+  the fixes it failed on both faults); on the x64 Linux prototype the new
+  `native-tab-handoff-first-launch` (6 checks), `native-tab-handoff-launch` (3),
+  `native-tab-handoff` (11) and `native-profile-import-first-launch` (9),
+  `-settings` (7) and `-start` (3). Not checked: Windows 11, a signed stable
+  installer, a handoff with real tabs across the restart (the Windows links
+  name handoffs that don't exist), the Mac, where the link comes from the
+  system and the same switch carries it, and arm64 Linux.
 - **2026-12-25 — Bring Your Tabs: more browsers, the group limit, and the handoff link on Windows and Linux; unreleased.**
   Both imports also look in the Beta, Dev, Canary, Nightly and Snapshot folders
   of Chrome, Edge, Brave and Vivaldi, and on Linux in Flatpak and Snap folders
@@ -157,13 +192,7 @@ hardware stays pending.
   points `blanc-import:` at its own `chrome.exe`; Windows opens a link in it,
   closed or running; its uninstall leaves the link where the Electron Blanc has
   taken it back, and removes it whole where it is still its own. The check
-  fails on two faults, both open and both before any stable Windows release:
-  **(1)** a link that starts the stable build for the very first time is lost,
-  because that launch imports the Electron profile and restarts
-  (`profile_import.inc`), and **(2)** uninstalling the stable build deletes the
-  Electron Blanc's `RegisteredApplications` value `Blanc`, so Windows no longer
-  lists it in Default apps: `uninstall.cc` also cleans up under the name
-  without the per-user suffix, which here is the other app's. A browser with more than 500 tabs was still refused
+  found two faults, both fixed the same evening (the entry above). A browser with more than 500 tabs was still refused
   whole; the entry above changes that. Later that day every Flatpak and
   Snap of these browsers was installed and run on throwaway GitHub runners
   (runs 51864048802 and 51864535654): the seven folders listed were right, and

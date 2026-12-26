@@ -4396,8 +4396,12 @@
     await request('spacePendingDone', [!!result.ok, result.detail ?? result.error ?? '', extra]);
     if (!result.ok) await request('previewPageCommand', ['closeWindow']);
   }
-  request('firstLaunchImport').then(show => {
-    if (show) return showSheet('settings', 'help');
+  request('firstLaunchImport').then(async show => {
+    if (!show) return;
+    try { await showSheet('settings', 'help'); }
+    // A handoff link waits for this sheet to close. If another one took its
+    // place before it showed, nothing else says it is gone.
+    finally { if (sheet.page !== 'settings') await request('settingsSheet', ['hide']); }
   }).catch(error => notice(error.message));
   openPendingSpace().catch(error => notice(error.message));
   // A handoff link that arrived before this window's host was up (N20).

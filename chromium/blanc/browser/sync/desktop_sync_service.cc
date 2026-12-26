@@ -436,10 +436,10 @@ void DesktopSyncService::Run(std::string method, std::string args, SyncCallback 
   active_reply_ = reply;
   const auto epoch = account_epoch_;
   const bool may_wait_for_budget = sync_merge::MayWaitForRunnerWindow(method);
-  // A full pass can span several 60 s windows (including a full persisted
+  // A full pass spans several 60 s windows (including a full persisted
   // startup window and the requests reserved for foreground change checks).
-  // This ceiling is never granted without a fresh responsive queue probe.
-  const auto deadline = base::TimeTicks::Now() + base::Minutes(4);
+  // This limit is never granted without a fresh responsive queue probe.
+  const auto deadline = base::TimeTicks::Now() + base::Milliseconds(sync_merge::kRunnerCallLimitMs);
   SyncCall(std::move(method), std::move(args), base::BindOnce(
       [](base::WeakPtr<DesktopSyncService> self, uint64_t epoch, bool guard_account,
          std::shared_ptr<SyncCallback> reply, bool ok, const std::string& value) {
@@ -449,7 +449,7 @@ void DesktopSyncService::Run(std::string method, std::string args, SyncCallback 
       }, weak_factory_.GetWeakPtr(), epoch, guard_account, reply));
   base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(FROM_HERE,
       base::BindOnce(&DesktopSyncService::CheckRunTimeout, weak_factory_.GetWeakPtr(),
-          reply, deadline, may_wait_for_budget), base::Seconds(30));
+          reply, deadline, may_wait_for_budget, sync_merge::RunnerBusy()), base::Seconds(30));
 }
 void DesktopSyncService::ExpireRun(std::shared_ptr<SyncCallback> reply) {
   if (!*reply) return;
@@ -489,7 +489,7 @@ void DesktopSyncService::ProbeLane() {
       }, weak_factory_.GetWeakPtr(), ++lane_probe_id_));
 }
 void DesktopSyncService::CheckRunTimeout(std::shared_ptr<SyncCallback> reply,
-    base::TimeTicks deadline, bool may_wait_for_budget) {
+    base::TimeTicks deadline, bool may_wait_for_budget, sync_merge::RunnerBusy busy) {
   if (!*reply) return;
   if (!may_wait_for_budget || base::TimeTicks::Now() >= deadline) {
     ExpireRun(reply); return;
@@ -500,21 +500,22 @@ void DesktopSyncService::CheckRunTimeout(std::shared_ptr<SyncCallback> reply,
   auto answered = std::make_shared<bool>(false);
   SyncCall("sync.sharedStatus", "[]", base::BindOnce(
       [](base::WeakPtr<DesktopSyncService> self, std::shared_ptr<SyncCallback> reply,
-         base::TimeTicks deadline, std::shared_ptr<bool> answered,
+         base::TimeTicks deadline, sync_merge::RunnerBusy busy, std::shared_ptr<bool> answered,
          bool ok, const std::string& json) {
         if (!self || !*reply || *answered) return;
         *answered = true;
         auto state = ok ? base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC) : std::nullopt;
-        const double delay = state ? sync_merge::RunnerQueueWaitMs(
-            state->FindInt("waiting").value_or(0), state->FindInt("running").value_or(-1),
+        const auto wait = state ? sync_merge::RunnerQueueWait(
+            state->FindInt("waiting").value_or(-1), state->FindInt("running").value_or(-1),
             state->FindDouble("windowFreesAt").value_or(0),
             base::Time::Now().InMillisecondsFSinceUnixEpoch(),
-            (deadline - base::TimeTicks::Now()).InMillisecondsF()) : 0;
-        if (delay <= 0) { self->ExpireRun(reply); return; }
+            (deadline - base::TimeTicks::Now()).InMillisecondsF(), busy)
+            : sync_merge::RunnerWait();
+        if (wait.ms <= 0) { self->ExpireRun(reply); return; }
         base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(FROM_HERE,
-            base::BindOnce(&DesktopSyncService::CheckRunTimeout, self, reply, deadline, true),
-            base::Milliseconds(static_cast<int64_t>(std::ceil(delay))));
-      }, weak_factory_.GetWeakPtr(), reply, deadline, answered));
+            base::BindOnce(&DesktopSyncService::CheckRunTimeout, self, reply, deadline, true, wait.busy),
+            base::Milliseconds(static_cast<int64_t>(std::ceil(wait.ms))));
+      }, weak_factory_.GetWeakPtr(), reply, deadline, busy, answered));
   base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(FROM_HERE,
       base::BindOnce([](base::WeakPtr<DesktopSyncService> self,
           std::shared_ptr<SyncCallback> reply, std::shared_ptr<bool> answered) {
