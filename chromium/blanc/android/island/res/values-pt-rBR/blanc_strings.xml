@@ -185,6 +185,12 @@
     <string name="blanc_sync_error_server">A sincronização enviou uma resposta inesperada — tente de novo mais tarde.</string>
     <string name="blanc_sync_error_server_error">Erro no servidor de sincronização — tente de novo mais tarde.</string>
     <string name="blanc_sync_error_sync_on">A sincronização já está ativada. Para mover este dispositivo para outra sincronização, use “Conectar a outra sincronização”.</string>
+    <string name="blanc_sync_error_name_too_short">Escolha um nome de sincronização (pelo menos 2 caracteres).</string>
+    <string name="blanc_sync_error_weak_passphrase">Use uma frase secreta mais longa — 16 caracteres ou mais, ou 10 ou mais com caracteres variados.</string>
+    <string name="blanc_sync_error_conflict">A sincronização foi interrompida várias vezes — tente de novo daqui a pouco.</string>
+    <string name="blanc_sync_error_erasure_pending">A cópia no servidor ainda está sendo apagada. Tente novamente para concluir ou desative a sincronização sem apagar os dados.</string>
+    <string name="blanc_settings_sync_sheet_not_ready">A sincronização está ativada, mas ainda não deu para alcançar o servidor. O Blanc vai continuar tentando.</string>
+    <string name="blanc_settings_sync_pairing_expired">Esse código expirou. Crie um novo quando quiser.</string>
     <string name="blanc_shared_spaces_title">Escolher Spaces para sincronizar</string>
     <string name="blanc_shared_spaces_explanation">Compartilhe estes Spaces entre os dispositivos desta conta. Abas abertas, nomes, grupos e abas fixadas serão sincronizados.</string>
     <string name="blanc_shared_spaces_confirm">Ativar</string>

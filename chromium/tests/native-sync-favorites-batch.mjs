@@ -19,6 +19,7 @@ import {inSettings} from './adapters/commands.mjs';
 const require=createRequire(import.meta.url);
 const {createSyncFixture}=require('../../test/desktop/support/sync-fixture.js');
 const {peer}=require('./android/support/sync-peer.cjs');
+const {quietMinute}=require('./android/support/fork-favorites.cjs');
 const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
 assertNodeRuntime();assert.equal(fs.existsSync(out),false);fs.mkdirSync(out,{recursive:true});
 // More than one pass holds (kFavoritesPerPass is 100), so the second pass is
@@ -40,8 +41,10 @@ const mac=()=>w.api('listFavorites');
 const books=()=>device.module('bookmarks');
 const url=i=>`https://batch-${String(i).padStart(3,'0')}.example/`;
 const all=Array.from({length:COUNT},(_,i)=>url(i));
-const peerPass=async()=>{await device.sync.resetRequestWindowForTest();await device.sync.syncNow(['bookmarks','settings']);};
-const macPass=async()=>{await rpc('sync.resetRequestWindowForTest');await rpc('sync.syncNow');};
+// The Worker allows a device so many requests a minute, and waiting for a change here spends them:
+// the peer's next upload was refused, and what it said never left it.
+const peerPass=async()=>{quietMinute(worker);await device.sync.resetRequestWindowForTest();await device.sync.syncNow(['bookmarks','settings']);};
+const macPass=async()=>{quietMinute(worker);await rpc('sync.resetRequestWindowForTest');await rpc('sync.syncNow');};
 // How long the Mac takes to hold `accepts`, from the moment its pull returns.
 const timed=async(name,read,accepts)=>{
  const started=Date.now();
@@ -120,6 +123,7 @@ try{
 }
 finally{
  try{await device?.sync.disable();}catch{}
+ result.refused=worker?.requests.filter(r=>r.status===429).length;
  const exit=fixture?await fixture.close():null;if(exit&&exit.code!==0){result.exit=exit;}
  if(fixture?.directory&&fs.existsSync(path.join(fixture.directory,'browser.log')))fs.copyFileSync(path.join(fixture.directory,'browser.log'),path.join(out,'browser.log'));
  try{await worker?.close?.();}catch{}

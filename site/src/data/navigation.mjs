@@ -15,7 +15,7 @@ export const browserMenu = {
   ],
   features: [
     { href: '/features/island', label: 'The Island' },
-    { href: '/features/workspaces', label: 'Blanc Spaces' },
+    { href: '/features/spaces', label: 'Blanc Spaces' },
     { href: '/features/tab-groups', label: 'Tab groups' },
     { href: '/features/ad-blocking', label: 'Ad and tracker blocking' },
     { href: '/features/private-tabs', label: 'Private tabs' },

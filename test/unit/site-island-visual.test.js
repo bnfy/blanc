@@ -39,12 +39,15 @@ test('website Island figures keep the released command-bar geometry', () => {
 test('resting website figures show the quiet Plus shortcut in horizontal layouts', () => {
   // A site tab's resting Island carries renderer.js's Plus (#pillNewTab);
   // vertical tabs hide it with the app's own rule, the rail having New tab.
-  const island = source('site/src/pages/features/security.astro');
-  assert.match(island, /<NativeWindowFigure[\s\S]*?tab=\{\{ url: 'https:\/\/github\.com\/'/);
+  const island = source('site/src/pages/features/island.astro');
+  assert.match(island, /<IslandGuideDemo\b/);
+  assert.match(source('site/src/components/IslandGuideDemo.astro'), /src="\/blanc-2\/Rest\.svg"/);
   const art = source('site/src/lib/native-island-art.mjs');
   assert.match(art, /<button id="pillNewTab" class="pill-btn pill-shortcut">/);
   assert.match(art, /scoped\(':root\[data-tab-layout="vertical"\] #pillNewTab'\)/);
-  assert.match(source('site/src/pages/features/vertical-tabs.astro'), /<NativeWindowFigure[\s\S]*?rail=\{\{/);
+  const vertical = source('site/src/pages/features/vertical-tabs.astro');
+  assert.match(vertical, /class="vt-rail"[\s\S]*?New tab/);
+  assert.doesNotMatch(vertical, /pillNewTab/);
 });
 
 test('the masthead is one sticky bar that stays put while the homepage scenes scroll beneath it', () => {

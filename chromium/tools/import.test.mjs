@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import {sessionBytes} from '../tests/lib/import-fixture.mjs';
 import {importBundle} from './build-import-bundle.mjs';
 const plain=value=>JSON.parse(JSON.stringify(value));
-const bundle=importBundle('v1.46.0');
+const tracker=JSON.parse(fs.readFileSync(new URL('../tracker.json',import.meta.url),'utf8'));
+const bundle=importBundle(tracker.bundleTag??tracker.shippingTag);
 function importer(){
  const calls=[];
  const denied=name=>(...args)=>{calls.push(name);throw Error('Forbidden host call: '+name);};

@@ -94,7 +94,7 @@
 .key-examples div { padding-block: 1.15em; border-top: 1px solid var(--site-border); }
 .key-examples div:last-child { border-bottom: 1px solid var(--site-border); }
 .key-examples > div > :is(code, .bang-chip) { display: inline-block; border: none; margin-bottom: .45em; font-size: 1.14em; background: var(--ink); padding: .2em .6em; border-radius: .5em; }
-.keys-guide .guide-steps a { display: inline-block; margin-top: 1em; }
+.keys-guide .guide-steps .guide-split > div > a { display: inline-block; margin-top: 1em; }
 @media (max-width: 800px) {
   .keys-guide .guide-intro { grid-template-columns: 100%; gap: 1em; }
   .keys-guide h1 { font-size: min(14vw, 92px); }

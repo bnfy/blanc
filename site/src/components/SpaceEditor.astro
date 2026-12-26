@@ -1,0 +1,43 @@
+---
+import { colors, symbols } from '../data/space-identity.json';
+import SpaceSymbol from './SpaceSymbol.astro';
+const icons = Object.keys(symbols) as (keyof typeof symbols)[];
+---
+<div class="space-editor" role="group" aria-label="Preview a Space">
+  <noscript><small>Turn on JavaScript to try colors and symbols.</small></noscript>
+  <div class="space-identity">
+    <span class="space-tile" style={{background: colors[4].hex}}><SpaceSymbol name="plane" /></span>
+    <input aria-label="Space name" type="text" maxlength="60" autocomplete="off" placeholder="Name" value="Lisbon trip" />
+  </div>
+  <fieldset disabled>
+    <legend>Color</legend>
+    {colors.map(color => <label>
+      <input type="radio" name="space-color" aria-label={color.id} value={color.hex} checked={color.id === 'clay'} />
+      <span style={{background: color.hex}}></span>
+    </label>)}
+  </fieldset>
+  <fieldset disabled>
+    <legend>Symbol</legend>
+    {icons.map(icon => <label>
+      <input type="radio" name="space-symbol" aria-label={icon} value={icon} checked={icon === 'plane'} />
+      <SpaceSymbol name={icon} />
+    </label>)}
+  </fieldset>
+</div>
+<script>
+  const editor = document.querySelector<HTMLElement>('.space-editor');
+  if (editor) {
+    const tile = editor.querySelector<HTMLElement>('.space-tile')!;
+    const update = () => {
+      const color = editor.querySelector<HTMLInputElement>('[name="space-color"]:checked')!;
+      const icon = editor.querySelector('[name="space-symbol"]:checked + svg')!;
+      editor.style.setProperty('--chosen', color.value);
+      tile.style.background = color.value;
+      tile.replaceChildren(icon.cloneNode(true));
+    };
+    editor.querySelectorAll('fieldset').forEach(group => { group.disabled = false; });
+    editor.addEventListener('change', update);
+    window.addEventListener('pageshow', update);
+    update();
+  }
+</script>

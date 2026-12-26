@@ -12,6 +12,7 @@ on:
     paths:
       - 'site/**'
       - 'test/site/**'
+      - 'test/unit/ci-website-only-gate.test.js'
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/generate-site-changelog.mjs'
@@ -50,10 +51,6 @@ jobs:
       - run: npm ci
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      # Chromium's system libraries come through apt, so point apt off
-      # the runner's default mirror first (scripts/ci-apt-mirror.sh): that
-      # mirror stopped resolving on November 11, 2026.
-      - run: bash scripts/ci-apt-mirror.sh && npx playwright install --with-deps chromium
       - run: npm ci
         working-directory: site
       # The header and footer lockups are generated from the committed wordmark
@@ -64,9 +61,61 @@ jobs:
       # tests with the same type as production.
       - run: npm run build
         working-directory: site
+      # Preserve the whole output, including .well-known. Most of the
+      # payload is compressed media, so avoid recompressing it on the runner.
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: site-dist
+          path: site/dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+          overwrite: true
+
+  browsers:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Include browser fixtures and the preview server's imports. The
+          # build still runs against a full checkout, including brand assets.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package*.json
+            /.npmrc
+            /site/
+            /test/site/
+            /scripts/ci-apt-mirror.sh
+            /cloudflare/ping-worker/
+            /docs/website-*.json
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+      # Browser workers need Playwright and sharp, but no app lifecycle scripts.
+      - run: npm ci --ignore-scripts
+      - run: npm ci
+        working-directory: site
+      # Chromium's system libraries come through apt, so point apt off
+      # the runner's default mirror first (scripts/ci-apt-mirror.sh): that
+      # mirror stopped resolving on November 11, 2026.
+      - run: bash scripts/ci-apt-mirror.sh && npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-dist
+          path: site/dist
       - name: Run the site browser suites
         working-directory: site
         run: |
           npm run preview -- --background --host 127.0.0.1 --port 4322
           trap 'npm run preview -- stop' EXIT
-          BLANC_SITE_URL=http://127.0.0.1:4322 node --test ../test/site/*.test.mjs
+          BLANC_SITE_URL=http://127.0.0.1:4322 node ../test/site/browser-shards.mjs ${{ matrix.shard }} ${{ strategy.job-total }}

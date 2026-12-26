@@ -19,6 +19,7 @@ const CARDS = [
   'feature-command-palette.png',
   'feature-private-tabs.png',
   'feature-tab-groups.png',
+  'feature-vertical-tabs.png',
   'feature-start-page.png',
   'feature-glance.png',
   'feature-workspaces.png',
@@ -28,6 +29,7 @@ const CARDS = [
   'feature-security.png',
   'feature-sync.png',
   'feature-bangs.png',
+  'feature-ublock-origin.png',
 ];
 
 function png(relativePath) {

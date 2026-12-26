@@ -1,62 +1,75 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Legal from '../layouts/Blanc2Legal.astro';
 ---
-<BaseLayout
-  title="Terms of Service — Blanc Browser"
-  description="Plain-English terms for using Blanc, the minimal desktop browser, and blanc.day."
-  path="/terms"
-  header="legal"
-  analytics={false}
-  social="none"
-  robots="index,follow"
+<Blanc2Legal
+  page="terms"
+  description="Terms for using Blanc 2 beta, Blanc 1, Blanc on iPhone, iPad and Android, and blanc.day. Read about licensing, Blanc Patron, updates and support."
+  sections={[
+    ['agreement', 'What’s covered'],
+    ['license', 'License and use'],
+    ['patron', 'Blanc Patron'],
+    ['acceptable-use', 'Acceptable use'],
+    ['services', 'Sites and extensions'],
+    ['updates', 'Software updates'],
+    ['warranty', 'Warranty and liability'],
+    ['ending', 'Ending the agreement'],
+    ['law', 'Governing law'],
+    ['changes', 'Changes'],
+    ['contact', 'Contact'],
+  ]}
 >
-<main id="main-content" class="legal-doc">
-  <h1>Terms of Service</h1>
-  <p class="legal-updated">Last updated: December 7, 2026</p>
-  <p class="legal-lead">Plain-English terms for using Blanc and this website. If anything here is unclear, email us — we're glad to explain.</p>
+  <span slot="updated">Last updated December 24, 2026</span>
+  <h2 id="agreement">What these terms cover</h2>
+  <p>These terms are an agreement between you and Bananify, the studio behind Blanc. They cover the Blanc 2 desktop beta and Blanc 1 for macOS, Windows and Linux, Blanc for iPhone and iPad, Blanc for Android, and blanc.day (formerly blancbrowser.com).</p>
+  <p>By downloading, installing or using Blanc, or by using this website, you agree to these terms. If you don’t agree, please don’t use Blanc or this website.</p>
+  <p>If you get Blanc through the <a href="https://www.apple.com/legal/internet-services/itunes/">App Store</a> or <a href="https://play.google.com/about/play-terms/">Google Play</a>, the store’s terms also apply to your use of that store. The <a href="/privacy">Privacy Policy</a> explains what each app stores and what it sends.</p>
 
-  <h2>Agreeing to these terms</h2>
-  <p>These terms are an agreement between you and Bananify, the studio behind Blanc, covering your use of the Blanc desktop browser and this website. By downloading, installing, or using Blanc, or by using blanc.day (formerly blancbrowser.com), you agree to them. If you don't agree, please don't use Blanc.</p>
-  <p>They cover the desktop version of Blanc for macOS, Windows, and Linux. A mobile version is in development and isn't covered yet; we'll update these terms when it launches.</p>
+  <h2 id="license">License and use</h2>
+  <p>Blanc is free for personal and business use. Features vary by platform and release. The <a href="/download">download page</a> lists the available versions.</p>
+  <p>Our original open-source code is available under the <a href="https://github.com/bnfy/blanc/blob/main/LICENSE">MIT License</a>. It gives you the right to use, copy, modify, publish and redistribute that code. Nothing here limits, conditions or revokes those rights. If these terms conflict with the MIT License, the license governs that code.</p>
+  <ul>
+    <li><strong>Third-party software.</strong> Chromium and other third-party components have their own licenses. See the notices included with your build and the <a href="https://github.com/bnfy/blanc/blob/main/THIRD-PARTY-NOTICES.md">third-party notices</a>.</li>
+    <li><strong>Filter lists.</strong> Blanc redistributes EasyList, EasyPrivacy and the filter data derived from them under CC BY-SA 3.0 or later. Attribution and share-alike obligations apply.</li>
+    <li><strong>Brand and artwork.</strong> A copyright license does not grant rights to the Blanc and Bananify Creative trademarks. You may publish your own build, but you may not present it as Blanc. See the <a href="https://github.com/bnfy/blanc/blob/main/ASSET-LICENSE.md">asset license</a>.</li>
+  </ul>
 
-  <h2>Using Blanc</h2>
-  <p>Blanc is provided free of charge, for personal or business use.</p>
-  <p>Blanc's source code is open source, released under the MIT License. Your rights to use, copy, modify, publish, and redistribute the software come from that licence — not from these terms. Nothing here limits, conditions, or revokes them, and if these terms and the MIT License ever disagree about the software, the MIT License governs.</p>
-  <p>Two things sit outside that grant, and they apply to any build you publish. The bundled EasyList and EasyPrivacy filter lists are licensed by their authors, and Blanc redistributes the lists and its derived filter data under CC BY-SA 3.0 or later, which carries its own attribution and share-alike obligations. Separately, the Blanc and Bananify Creative names and logos are trademarks that a copyright licence does not convey: you may publish your own build, but not present it as Blanc. The full record is in the repository's <code>LICENSE</code>, <code>THIRD-PARTY-NOTICES.md</code>, and <code>ASSET-LICENSE.md</code>.</p>
+  <h2 id="patron">Blanc Patron</h2>
+  <p><a href="/patron">Blanc Patron</a> is an optional monthly or yearly subscription that supports development. It does not unlock any feature. Browser features including ad and tracker blocking, encrypted Sync, private tabs, tab groups, Quiet Tabs, passkeys and Blanc Spaces stay free wherever available. Nothing free today moves behind Patron.</p>
+  <p><a href="https://polar.sh/legal/checkout-buyer-terms">Polar</a> is the merchant of record. It handles payment, applicable tax, recurring billing, cancellation and refunds under its terms. Your subscription renews automatically until you cancel. You can cancel anytime through Polar and keep your benefits through the end of the paid period. Supporters who made the earlier one-time purchase keep their benefits permanently at no further cost.</p>
+  <p>License activation is available in Blanc 1. The Blanc 2 desktop beta has no license entry field. You can send priority requests from the email address you used at checkout.</p>
+  <p>Blancmail has its own <a href="/mail/terms">terms and subscription</a>. A Patron subscription or founding license doesn’t unlock Blancmail. Existing Blanc Bundle subscriptions keep their Patron benefits on supported browser platforms.</p>
 
-  <h2>Blanc Patron</h2>
-  <p>Blanc is free to download and use. Everything in it — ad and tracker blocking, encrypted sync, private tabs, tab groups, quiet tabs, passkeys, and Blanc Spaces — is free and stays free. Blanc Patron is an optional subscription, billed monthly or yearly, that supports Blanc's development. It does not unlock any feature, and nothing that is free today is moved behind Patron.</p>
-  <p>Blanc Patron is sold through <a href="https://polar.sh" target="_blank" rel="noopener">Polar</a>, which acts as the merchant of record and handles payment, any applicable tax, recurring billing, cancellation, and refunds under <a href="https://polar.sh/legal/terms" target="_blank" rel="noopener">their terms</a>. Your subscription renews automatically until you cancel; you can cancel anytime through Polar, and your Patron benefits continue until the end of the period you have paid for. Supporters who made the earlier one-time purchase keep their benefits permanently, at no further cost.</p>
-  <p>Blancmail is a separate subscription. A current Patron or founding license remains a Browser benefit; it does not unlock Mail. An existing Blanc Bundle subscription keeps its Patron benefits on Browser's supported platforms. See the <a href="/mail/terms">pre-release Mail terms</a> for the planned offer.</p>
+  <h2 id="acceptable-use">Acceptable use</h2>
+  <p>Use Blanc lawfully. Don’t infringe other people’s rights or interfere with or attempt to disrupt the apps, this website or the services they rely on.</p>
 
-  <h2>Acceptable use</h2>
-  <p>Please use Blanc lawfully. Don't use it to break the law or infringe others' rights, and don't interfere with or attempt to disrupt the app, this website, or the services they rely on.</p>
+  <h2 id="services">Websites, extensions and services</h2>
+  <p>We don’t control, endorse or take responsibility for the websites you visit or the content you access through Blanc. Ad and tracker blocking works on a best-effort basis. We can’t guarantee that it will catch everything.</p>
+  <p><strong>Extensions.</strong> The Blanc 2 desktop beta supports extensions from the Chrome Web Store. Check the permissions before you install one. An extension can read or change pages it has permission to access. Its provider’s terms and privacy policy apply.</p>
+  <p><strong>Protected media.</strong> For protected playback with the Blanc 2 beta, use the <a href="/support#beta-player">separate streaming app</a> on Apple silicon Macs and Windows x64. You sign in to each streaming service there. Each service’s terms and subscription requirements still apply.</p>
 
-  <h2>The websites you visit</h2>
-  <p>Blanc is a tool for reaching the web. We don't control, endorse, or take responsibility for the third-party sites you visit or the content you access through Blanc — that's between you and those sites. Blanc's ad and tracker blocking is provided on a best-effort basis and isn't guaranteed to block every ad or tracker.</p>
+  <h3 id="onepassword">Optional 1Password integration in Blanc 1</h3>
+  <p>Blanc 1 can ask your installed 1Password desktop app to fill a matching login when you explicitly request it. You need your own 1Password app and account, governed by your separate agreement with 1Password. In the Blanc 2 desktop beta, you can install a password manager extension instead.</p>
+  <p>1Password is not a party to these terms, and Blanc is not affiliated with, endorsed by, or certified by 1Password. Neither Bananify nor 1Password guarantees that this integration will always be available or work with every website. You may not use Blanc to reverse-engineer or circumvent the 1Password SDK or services.</p>
 
-  <h2>Optional 1Password integration</h2>
-  <p>Blanc can optionally ask your installed 1Password desktop app to fill a matching login when you explicitly invoke the feature. It requires your own 1Password app and account, which remain governed by your separate agreement with 1Password. 1Password is not a party to these terms, and Blanc is not affiliated with, endorsed by, or certified by 1Password. Neither Bananify nor 1Password guarantees that this integration will always be available or work with every website. You may not use Blanc to reverse-engineer or circumvent the 1Password SDK or services.</p>
+  <h2 id="updates">Software updates</h2>
+  <p>Installed copies of Blanc may check for and install updates automatically. We may add, change or discontinue features as Blanc evolves.</p>
+  <p>The Blanc 2 beta checks blanc.day for signed updates on Mac. On Windows it uses Blanc’s updater. On Linux, apt or dnf checks Blanc’s signed repository. Blanc 1 checks GitHub. On iPhone and iPad, updates come through the App Store. On Android, they come through Google Play.</p>
 
-  <h2>Software updates</h2>
-  <p>Installed copies of Blanc may check for and install updates automatically, so you stay on a current and secure version. We may add, change, or discontinue features as Blanc evolves.</p>
-
-  <h2>No warranty</h2>
+  <h2 id="warranty">No warranty</h2>
   <p>Blanc and this website are provided "as is" and "as available," without warranties of any kind, whether express or implied, to the fullest extent the law allows. We don't warrant that Blanc will be uninterrupted or error-free, or that its blocking will catch everything.</p>
 
-  <h2>Limits on liability</h2>
+  <h2 id="liability">Limits on liability</h2>
   <p>To the fullest extent permitted by law, Bananify will not be liable for any indirect, incidental, special, or consequential damages, or for any loss of data or profits, arising out of or relating to your use of Blanc or this website. Because Blanc is provided free of charge, our total liability for any claim relating to it is limited to the amount you actually paid us, if any — for example, a Patron subscription or supporter purchase — in the twelve months before the claim.</p>
 
-  <h2>Ending the agreement</h2>
-  <p>You can stop using Blanc and uninstall it at any time. These terms govern your relationship with us around the app and this website; they are not the software licence. Ending these terms — for any reason, including a breach of them — does not terminate or modify the rights granted under the MIT License. Sections that by their nature should continue, such as the disclaimers and liability limits, survive after the agreement ends.</p>
+  <h2 id="ending">Ending the agreement</h2>
+  <p>You can stop using Blanc and uninstall it at any time. These terms govern your relationship with us around the app and this website. The software license is separate. Ending these terms — for any reason, including a breach of them — does not terminate or modify the rights granted under the MIT License. Sections that by their nature should continue, such as the disclaimers and liability limits, survive after the agreement ends.</p>
 
-  <h2>Governing law</h2>
+  <h2 id="law">Governing law</h2>
   <p>These terms are governed by the laws of the State of New York, USA, without regard to its conflict-of-laws rules. Any dispute relating to Blanc or these terms will be handled in the state or federal courts located in New York, and you agree to that venue.</p>
 
-  <h2>Changes to these terms</h2>
+  <h2 id="changes">Changes to these terms</h2>
   <p>We may update these terms from time to time. When we do, we'll change the date at the top, and continuing to use Blanc after a change means you accept the updated terms.</p>
 
-  <h2>Contact</h2>
-  <p>Bananify — <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off--></p>
-</main>
-</BaseLayout>
+  <h2 id="contact">Contact</h2>
+  <p>Bananify · <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off--></p>
+</Blanc2Legal>

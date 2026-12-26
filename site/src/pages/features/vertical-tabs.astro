@@ -1,49 +1,128 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import NativeWindowFigure from '../../components/NativeWindowFigure.astro';
+import Blanc2Header from '../../components/Blanc2Header.astro';
+import Blanc2Footer from '../../components/Blanc2Footer.astro';
+import VerticalTabsDemo from '../../components/VerticalTabsDemo.astro';
+import '../../styles/blanc-2/guide.css';
+import '../../styles/blanc-2/vertical-tabs.css';
+
+const tabs = [
+  { title: 'BMX finals', site: 'youtube.com', image: 'rider', background: 'var(--gold)' },
+  { title: 'Night skate', site: 'reddit.com', image: 'skater', background: '#c4b5fd' },
+  { title: 'Dance battle', site: 'threads.net', image: 'dancer', background: '#b7df9c' },
+];
 ---
 <BaseLayout
-  title={"Optional Vertical Tabs | Blanc Browser"}
-  description={"Switch Blanc to optional vertical tabs when you want a persistent, resizable list. The island stays your only address bar and command surface."}
+  title="Vertical tabs in Blanc 2 | Switch layouts and preview tabs"
+  description="Move your tabs to the left in Blanc 2. Try a resizable sidebar, preview a tab on hover and learn the shortcuts for Mac, Windows and Linux."
   path="/features/vertical-tabs"
   page="feature-vertical-tabs"
-  current="features"
-  ogDescription={"Move tabs to a resizable left rail without reloading the page or adding a second browser interface."}
+  newsletterPrompt={false}
+  social="rich"
+  ogImage="/feature-vertical-tabs.png?blanc-2"
+  ogImageAlt="Blanc 2 vertical tabs. A BMX rider jumps out of a tab preview beside the sidebar."
 >
   <script type="application/ld+json" is:inline slot="head">
-{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://blanc.day/features"},{"@type":"ListItem","position":3,"name":"Vertical tabs","item":"https://blanc.day/features/vertical-tabs"}]}
-</script>
-
-<main id="main-content" class="feature-page feature-detail-page">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><a href="/features">features</a><span aria-hidden="true">/</span><span aria-current="page">vertical tabs</span></nav>
-  <section class="feature-hero feature-hero--detail feature-hero--text" aria-labelledby="vtabs-title"><h1 id="vtabs-title">A tab rail when you want one. The island either way.</h1><p>Move your tabs to a resizable left rail for a persistent overview — without reloading the page or adding a second browser interface.</p></section>
-  <figure class="product-capture feature-capture">
-    <NativeWindowFigure
-      class="island-figure--rail"
-      label="Blanc's optional vertical tab rail: a slim left column listing open tabs beside the page, with the resting island above."
-      tone="#030442" shot="/shots/desktop/github.jpg"
-      tab={{ url: 'https://github.com/', favicon: '/favicons/github.com.ico', shield: 'quiet' }}
-      dots={{ count: 5, active: 1 }}
-      rail={{ active: 1, tabs: [
-        { title: 'Notion', favicon: '/favicons/notion.so.ico' },
-        { title: 'GitHub', favicon: '/favicons/github.com.ico' },
-        { title: 'Gmail', favicon: '/favicons/gmail.com.ico' },
-        { title: 'The Verge', favicon: '/favicons/theverge.com.ico' },
-        { title: 'Netflix', favicon: '/favicons/netflix.com.ico' },
-      ] }}
-    />
-    <figcaption>The rail lists every open tab by title while the island keeps navigation, search, and commands in one place.</figcaption>
-  </figure>
-  <section class="feature-copy-grid feature-copy-grid--top" aria-labelledby="vtabs-behavior-title">
-    <div><h2 id="vtabs-behavior-title">One switch. No reload. No second address bar.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>Switch layouts instantly.</h3><p>Choose View → Tab Layout → Vertical Tabs, or press Command or Control Alt V. The page you are reading stays exactly where it is — nothing reloads.</p></article>
-      <article><h3>A rail that fits your session.</h3><p>Every open tab becomes a row with its title, so a wide session stays readable instead of shrinking into dots. Drag the rail's edge to the width you want; Blanc remembers it on this device.</p></article>
-      <article><h3>Drag tabs into the order you want.</h3><p>Drag a tab or a group header in the rail to reorder it, move a tab between groups, or move a whole group. On a focused row, Option+Shift+Up or Down on a Mac, or Alt+Shift+Up or Down on Windows and Linux, does the same from the keyboard. The expanded Island uses the same moves.</p></article>
-      <article><h3>Still one island.</h3><p>The rail is an overview, not a second interface. Searching, navigating, and commands stay on the island, so nothing you have learned about Blanc changes.</p></article>
-    </div>
-  </section>
-  <aside class="truth-note" aria-labelledby="vtabs-note-title"><h2 id="vtabs-note-title">The island layout stays the default.</h2><p>Blanc starts in its island layout, and vertical tabs are a choice you make per device — the setting never syncs, so a rail on your desktop does not rearrange your laptop. Switch back the same way you switched in.</p><a class="text-link" href="/features/quiet-tabs" data-track="feature_cta_click" data-feature="vertical-tabs" data-cta-position="related-feature">See how Quiet Tabs save memory <span aria-hidden="true">↗</span></a></aside>
-  <section class="feature-close" aria-labelledby="vtabs-close-title"><h2 id="vtabs-close-title">Keep the overview. Lose the clutter.</h2><a class="cta" href="/download" data-track="feature_cta_click" data-feature="vertical-tabs" data-cta-position="feature-close">Download Blanc</a></section>
-</main>
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://blanc.day/" },
+        { "@type": "ListItem", "position": 2, "name": "Features", "item": "https://blanc.day/features" },
+        { "@type": "ListItem", "position": 3, "name": "Vertical tabs", "item": "https://blanc.day/features/vertical-tabs" }
+      ]
+    }
+  </script>
+  <Blanc2Header slot="header" page="feature-vertical-tabs" />
+  <Blanc2Footer slot="footer" />
+  <main id="main-content" class="blanc-guide vt-guide">
+    <section class="guide-intro" aria-labelledby="vtabs-title">
+      <div>
+        <a class="guide-back" href="/features#guides">← All guides</a>
+        <h1 id="vtabs-title">Vertical<br /> tabs<span>.</span></h1>
+        <p>Keep your tabs in sight on the left. Hover over a title to peek at the page, and keep using <a href="/features/island" data-track="feature_cta_click" data-feature="vertical-tabs" data-cta-position="related-feature">the Island</a> for search and commands.</p>
+        <div class="guide-actions">
+          <a href="#vtabs-behavior-title" class="guide-button">Try it <span aria-hidden="true">↓</span></a>
+          <a href="#vtabs-note-title">How it works</a>
+        </div>
+      </div>
+      <div class="vertical-art" aria-hidden="true">
+        <div class="vt-rail">
+          <div>
+            <span class="vt-lights"></span>
+            <svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14"/></svg>
+          </div>
+          <div class="vt-pins">
+            {['notion.so.png', 'github.com.png', 'nytimes.com.png', 'Paint-2.svg'].map(icon =>
+              <img src={`/blanc-2/${icon}`} alt="" />
+            )}
+          </div>
+          <div class="vt-group"><i></i>Highlights <small>3</small></div>
+          {tabs.map(({title, site}, index) =>
+            <div class:list={['vt-item', {'vt-highlight': index === 0}]}>
+              <img src={`/blanc-2/${site}.png`} alt="" />{title}
+              {index === 0 && <svg viewBox="0 0 24 28"><path stroke-linejoin="round" d="M2 2 21 15 13 16 17 24 13 26 9 18 3 24Z"/></svg>}
+            </div>
+          )}
+          <div class="vt-group"><i></i>Inspiration <small>5</small></div>
+          <footer>＋ New tab <svg viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="4"/><path d="M6 10h8M10 6v8"/></svg></footer>
+        </div>
+        <div class="vt-card">
+          <div class="vt-track"></div>
+          <img src="/blanc-2/rider-1400.webp" srcset="/blanc-2/rider-680.webp 680w, /blanc-2/rider-1400.webp 1400w" sizes="(max-width:800px) 56vw, 30vw" alt="" fetchpriority="high" />
+          <span>BMX finals</span>
+        </div>
+        <svg viewBox="0 0 640 520">
+          <path d="M441 81Q387 31 395 24Q405 15 441 81M457 73Q441 6 454 8Q465 8 457 73M472 74Q488 19 500 25Q509 31 472 74"/>
+          <path transform="translate(0 35)" d="M520 450Q554 498 542 501Q531 503 520 450M535 441Q595 477 584 486Q577 494 535 441M548 429Q608 438 605 449Q602 458 548 429"/>
+        </svg>
+      </div>
+    </section>
+    <section class="vt-demo" id="vtabs-behavior-title" aria-labelledby="vtabs-demo-title">
+      <div class="guide-split">
+        <div>
+          <h2 id="vtabs-demo-title">Make room<span>.</span></h2>
+          <p id="vt-resize-help">Drag the divider to give longer titles more space. Double-click it to reset, or focus it and use the arrow keys to resize.</p>
+          <p>Try hovering over another tab in this demo to see a preview. Click or tap to switch.</p>
+        </div>
+        <VerticalTabsDemo tabs={tabs} />
+      </div>
+    </section>
+    <section class="guide-steps" id="vtabs-note-title" aria-labelledby="vtabs-steps-title">
+      <div class="guide-split">
+        <div>
+          <h2 id="vtabs-steps-title">Switch<br /> layouts<span>.</span></h2>
+          <p>Press <kbd>⌥ ⌘ V</kbd> on Mac or <kbd>Ctrl Alt V</kbd> on Windows and Linux to switch between the Island layout and vertical tabs. Your page stays open.</p>
+        </div>
+        <div class="guide-answers">
+          <details open>
+            <summary>How do I turn on vertical tabs?</summary>
+            <p>Click the address in the Island. Choose <strong>Turn vertical tabs on</strong> between Downloads and Settings at the bottom. To switch back, click <strong>Turn vertical tabs off</strong> at the top of the sidebar.</p>
+            <p>The tab dots leave the Island, and <strong>New tab</strong> moves to the bottom of the sidebar.</p>
+          </details>
+          <details>
+            <summary>What can I preview?</summary>
+            <p>Rest your pointer on a tab for half a second. Move to the next tab to see its preview right away. Hover over a folded group to see its tabs, then move over a title in the list to preview it.</p>
+            <p>Private tabs keep their page contents out of previews. You won’t see a live preview of a sleeping tab or a page already in view.</p>
+          </details>
+          <details>
+            <summary>Where do pins and groups go?</summary>
+            <p>Ungrouped pins sit at the top. Pins in a <a href="/features/tab-groups">tab group</a> come first inside that group. Click the group name to fold or unfold it. A split view takes up one row.</p>
+            <p>To start a group, click the boxed plus beside <strong>New tab</strong>. Name the group in the Island to add the current tab or your selection.</p>
+            <p>Drag a tab or a group header to move it. With the row focused, hold <kbd>Option Shift</kbd> on Mac or <kbd>Alt Shift</kbd> on Windows and Linux and press <kbd>↑</kbd> or <kbd>↓</kbd>.</p>
+          </details>
+          <details>
+            <summary>Will Blanc remember the width?</summary>
+            <p>Yes. Blanc saves your layout and sidebar width locally. The sidebar starts at 248 pixels. You can set it from 200 to 360 pixels, though a narrow window may leave less room.</p>
+            <p>Focus the divider and press <kbd>←</kbd> or <kbd>→</kbd> to adjust by 8 pixels. Hold <kbd>Shift</kbd> for 24. Press <kbd>Home</kbd> for the minimum, <kbd>End</kbd> for the maximum or <kbd>Enter</kbd> to reset.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="guide-end" aria-labelledby="vtabs-close-title">
+      <h2 id="vtabs-close-title">Try it in Blanc 2<span>.</span></h2>
+      <a class="guide-button" href="/download#betas" data-track="feature_cta_click" data-feature="vertical-tabs" data-cta-position="feature-close">Download the beta <span aria-hidden="true">↓</span></a>
+      <p>Using Blanc 1? <a href="/support#vertical-tabs">Read the original guide</a>.</p>
+    </section>
+  </main>
 </BaseLayout>

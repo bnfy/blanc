@@ -1,0 +1,114 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import '../styles/blanc-2/legal.css';
+
+interface Props {
+  page: 'privacy' | 'terms';
+  description: string;
+  sections: [string, string][];
+}
+const { page, description, sections } = Astro.props;
+const privacy = page === 'privacy';
+const title = privacy ? 'Privacy Policy' : 'Terms of Service';
+---
+<BaseLayout
+  title={title + ' — Blanc Browser'}
+  description={description}
+  path={'/' + page}
+  page={page}
+  header="legal"
+  analytics={false}
+  newsletterPrompt={false}
+  social="none"
+  robots="index,follow"
+>
+  <Blanc2Header slot="header" page={page} />
+  <Blanc2Footer slot="footer" measurementControls={false} />
+
+  <main class="legal-reader" id="main-content">
+    <header class="legal-title">
+      <div>
+        <h1>{title}<span aria-hidden="true">.</span></h1>
+        <div class="legal-meta">
+          <slot name="updated" />
+          <a href={privacy ? '/terms' : '/privacy'}>{privacy ? 'Terms of Service' : 'Privacy Policy'} <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      {privacy ? (
+        <svg viewBox="0 0 200 146" class="legal-ink" aria-hidden="true" fill="currentColor">
+          <path d="M6 84Q43 28 99 36Q153 41 194 84Q161 139 100 138Q33 137 6 84M13 85Q51 126 99 129Q152 130 186 85Q140 48 96 47Q51 46 13 85" fill-rule="evenodd"/>
+          <path d="M61 90C59 67 74 44 97 41C124 37 141 61 139 85C137 108 118 132 94 130C74 129 62 110 61 90M81 74C80 87 103 85 104 70C105 55 82 60 81 74" fill-rule="evenodd"/>
+          <path d="M32 53L14 37M59 39L47 15M91 31L89 5M124 35L134 11M155 48L176 31" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+      ) : (
+        <svg viewBox="0 0 205 146" class="legal-ink" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
+          <path d="M7 117C62 85 125 4 97 9C69 14 3 181 105 75C93 98 98 108 130 74C114 104 156 74 195 82" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M29 129Q101 107 185 107Q135 111 88 129" stroke-width="5"/>
+        </svg>
+      )}
+    </header>
+
+    <div class="legal-columns">
+      <nav aria-label="On this page" class="legal-index">
+        <button hidden type="button" aria-controls="legal-links" aria-expanded="false">On this page <span aria-hidden="true"></span></button>
+        <div id="legal-links">
+          {sections.map(([id, label]) => <a href={'#' + id}>{label}</a>)}
+        </div>
+      </nav>
+      <article aria-label={title} class="legal-copy">
+        <slot />
+        <a class="legal-top" href="#main-content">Back to top <span aria-hidden="true">↑</span></a>
+      </article>
+    </div>
+  </main>
+</BaseLayout>
+<script>
+  const nav = document.querySelector<HTMLElement>('.legal-index')!;
+  const button = nav.querySelector('button')!;
+  const links = Array.from(nav.querySelectorAll('a'));
+  const targets = links.map(link => document.getElementById(link.hash.slice(1))!);
+  const compact = matchMedia('(max-width: 800px)');
+  function close() {
+    button.setAttribute('aria-expanded', 'false');
+  }
+  function resize() {
+    button.hidden = !compact.matches;
+    close();
+  }
+  resize();
+  compact.addEventListener('change', resize);
+  button.addEventListener('click', () => {
+    button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+  });
+  nav.addEventListener('click', event => {
+    if ((event.target as Element).closest('a')) close();
+  });
+  nav.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+      close();
+      button.focus();
+    }
+  });
+  nav.addEventListener('focusout', event => {
+    if (!nav.contains(event.relatedTarget as Node | null)) close();
+  });
+
+  // Find the last indexed heading above the reading line, even on a deep link.
+  function markSection() {
+    let current = 0;
+    for (let i = 1; i < targets.length; i++) {
+      if (targets[i].getBoundingClientRect().top > Math.max(90, innerHeight * .22)) break;
+      current = i;
+    }
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) current = links.length - 1;
+    if (links[current].hasAttribute('aria-current')) return;
+    nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    links[current].setAttribute('aria-current', 'location');
+  }
+  markSection();
+  window.addEventListener('scroll', markSection, { passive: true });
+  window.addEventListener('resize', markSection);
+  window.addEventListener('pageshow', markSection);
+</script>

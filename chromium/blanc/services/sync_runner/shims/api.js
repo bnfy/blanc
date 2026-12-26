@@ -13,7 +13,31 @@ const spaces = name => (...args) => __require('shim:spaces')[name](...args);
 const DESKTOP = Object.fromEntries(['push', 'hold', 'rowDone', 'preview', 'apply', 'metadata', 'reorder', 'armPairing', 'acknowledge', 'status', 'snapshotForTest', 'coldRestore'].map(name => [`desktop.spaces.${name}`, (...args) => __require('shim:desktop-spaces')[name](...args)]));
 Object.assign(DESKTOP, {'desktop.closed.inbox': closed('inbox', []),
   'desktop.closed.hide': closed('hide', null), 'desktop.closed.clear': closed('clear', null, true)});
+// A favorite saved on the phone, in the folder it has there. saveFavorite's own folder is what a
+// person types for /save: it finds a folder of that name anywhere, and reads `>` as a separator.
+// A folder that can't be stored saves nothing, never a favorite at the top instead.
+const saveFavorite = (url, title, folder) => {
+  const bookmarks = __require('src/main/bookmarks.js');
+  if (folder != null && __require('src/main/bookmark-validate.js').validFolder(folder) === null) return false;
+  bookmarks.saveFavorite(url, title);
+  if (folder != null) byAddress('setBookmarkFolder')(url, folder);
+  return true;
+};
+// Shipping removes and moves favorites by id, every one with that id. Two devices that edit one
+// favorite's address leave two favorites with one id, so the phone names the address, and the
+// favorite it means gets an id of its own first.
+const byAddress = name => (url, ...args) => {
+  const bookmarks = __require('src/main/bookmarks.js'), items = bookmarks.listBookmarks();
+  const item = items.find(each => each.url === url);
+  if (!item) return false;
+  if (items.some(each => each !== item && each.id === item.id)) item.id = __require('shim:crypto').randomUUID();
+  bookmarks[name](item.id, ...args);
+  return true;
+};
+const mirror = name => (...args) => __require('shim:favorites-mirror')[name](...args);
 const PHONE = {
+  'phone.saveFavorite': saveFavorite,
+  'phone.moveFavorite': byAddress('setBookmarkFolder'), 'phone.removeFavorite': byAddress('removeBookmark'),
   'spaces.push': spaces('push'), 'spaces.prepare': spaces('prepare'), 'spaces.hold': spaces('hold'), 'spaces.rowDone': spaces('rowDone'),
   'spaces.preview': spaces('preview'), 'spaces.apply': spaces('apply'), 'spaces.metadata': spaces('metadata'),
   'spaces.reorder': spaces('reorder'), 'spaces.status': spaces('status'), 'spaces.remote': spaces('remote'),
@@ -25,6 +49,7 @@ const PHONE = {
 };
 // Every call answers exactly once. The browser holds its whole Sync lane until it does, so a
 // failure after the method returned (saving, or a result JSON can't carry) is a failed reply.
+const BOTH = {'favorites.mirror': mirror('mirror'), 'favorites.mirrored': mirror('mirrored')};
 const failure = error => String(error && error.message || error);
 globalThis.__call = (method, argsJson, done) => {
   // Saves every store's pending change now, so what the phone writes down as agreed is on disk.
@@ -46,9 +71,12 @@ globalThis.__call = (method, argsJson, done) => {
   const [mod, fn] = String(method).split('.');
   const file = MODULES[mod];
   Promise.resolve().then(() => {
-    const target = (method === 'desktop.setTabs' ? __require('shim:desktop-tabs') : null) ?? DESKTOP[method] ?? PHONE[method] ?? (file && __require(`src/main/${file}.js`)[fn]);
+    const target = (method === 'desktop.setTabs' ? __require('shim:desktop-tabs') : null) ?? BOTH[method] ?? DESKTOP[method] ?? PHONE[method] ?? (file && __require(`src/main/${file}.js`)[fn]);
     if (typeof target !== 'function') throw new Error(`no method ${method}`);
-    return target(...JSON.parse(argsJson || '[]'));
+    const {watch, note} = __require('shim:favorites-mirror'), before = watch(method);
+    const value = target(...JSON.parse(argsJson || '[]'));
+    note(before);
+    return value;
   }).then(value => {
     // Android can end Blanc at any moment: what a call changed is saved before it answers.
     __require('shim:electron').__flush();
@@ -79,6 +107,8 @@ globalThis.__listen = () => {
 // A setting a newer device added stays in the blob, as on the iPhone. Shipping's settings module
 // keeps only the keys it knows, so unknown ones ride beside it: newest clock wins, nothing here
 // reads their values, and they're never applied.
+// Settings merged entry by entry rather than replaced by the newest clock.
+const OWN_STORES = ['deviceNames', 'startPagePins', 'favoritesLayout'];
 globalThis.__keepUnknownSettings = known => {
   const settings = __require('src/main/settings.js');
   const fs = __require('shim:fs');
@@ -100,7 +130,7 @@ globalThis.__keepUnknownSettings = known => {
     const after = exportForSync();
     for (const key of known) {
       const at = remote.meta?.[key], value = remote.values?.[key];
-      if (key === 'deviceNames' || key === 'startPagePins' || value === undefined || !Number.isFinite(at)) continue;
+      if (OWN_STORES.includes(key) || value === undefined || !Number.isFinite(at)) continue;
       if (after.meta[key] !== at || JSON.stringify(after.values[key]) === JSON.stringify(value)) continue;
       kept[key] = {at, value, tie: remote.tieBreakers?.[key]};
       changed = true;
@@ -108,10 +138,20 @@ globalThis.__keepUnknownSettings = known => {
     if (changed) fs.writeFileSync(FILE, JSON.stringify(kept));
     return result;
   };
+  // A runner from before the Favorites layout had its store kept the value here whole. It moves to
+  // that store, and leaves here in the first run that loads it from there: a store's write can fail
+  // without the runner hearing of it.
+  globalThis.__adoptKeptLayout = () => {
+    const {favoritesLayout: entry} = kept, layout = __require('src/main/favorites-layout.js');
+    if (!entry) return;
+    if ((layout.exportForSync()?.at ?? 0) < entry.at) { layout.mergeFromSync(entry); return; }
+    delete kept.favoritesLayout;
+    fs.writeFileSync(FILE, JSON.stringify(kept));
+  };
   settings.exportForSync = () => {
     const out = exportForSync();
     for (const [key, entry] of Object.entries(kept)) {
-      if (known.includes(key) && out.meta[key] !== entry.at) continue;
+      if (known.includes(key) && (OWN_STORES.includes(key) || out.meta[key] !== entry.at)) continue;
       out.values[key] = entry.value;
       out.meta[key] = entry.at;
       if (entry.tie) out.tieBreakers[key] = entry.tie;

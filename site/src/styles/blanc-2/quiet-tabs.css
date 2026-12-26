@@ -1,0 +1,164 @@
+.qt-guide .guide-intro { padding-block: clamp(38px, 3.5vw, 64px) clamp(64px, 5.4vw, 90px); }
+.qt-guide h1 { font-size: min(10.7vw, 167px); line-height: .88; margin-block: .16em .22em; }
+.qt-guide .guide-split { align-items: center; }
+.qt-guide .guide-steps .guide-split { align-items: start; }
+.qt-guide .guide-split p + p { margin-top: .85em; }
+.qt-guide .guide-split > div:first-child p { max-width: 34ch; text-wrap: pretty; }
+.qt-guide :is(h2, summary) { scroll-margin-top: 2em; }
+
+/* The same Custom rider used by the Mac Performance pane. */
+.quiet-art { position: relative; container-type: inline-size; aspect-ratio: 640/530; user-select: none; }
+.qt-night {
+  position: absolute;
+  left: 12%;
+  top: 2%;
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 45% 82%, #45220d, #18140f 50%, #100f0d 75%);
+  box-shadow: inset .3cqw .4cqw .5cqw #ffdc9a35;
+}
+.qt-night img {
+  position: absolute;
+  width: 140%;
+  max-width: none;
+  height: auto;
+  right: -11%;
+  bottom: 18%;
+  mix-blend-mode: screen;
+}
+.qt-night svg, .qt-sparks { position: absolute; inset: 0; width: 100%; fill: var(--gold); }
+.qt-sparks { fill: var(--orange); }
+.qt-command {
+  position: absolute;
+  width: 82%;
+  bottom: 5.5%;
+  left: 9%;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  padding: .42em .5em .42em .73em;
+  border-radius: 6cqw;
+  rotate: -6deg;
+  color: var(--paper);
+  background: linear-gradient(171deg, #3d3933, #211f1b 76%, #292721);
+  box-shadow: inset 0 .25cqw .4cqw #fff5, inset 0 -.12cqw .25cqw #fff3, 0 .45cqw 1cqw #2e190c50, 0 3cqw 4cqw -1cqw #3b1f0f61;
+  font: 550 6.9cqw/1 var(--font-brand-text);
+}
+.qt-command img { width: 1.18em; }
+.qt-command span { width: .055em; background: var(--gold); height: 1.06em; margin-left: -.46em; }
+.qt-command svg { margin-left: auto; width: 1.55em; height: 1.16em; padding: .26em; border-radius: .4em; background: var(--gold); fill: none; stroke: var(--ink); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .qt-command { animation: qt-rise .58s cubic-bezier(.16,.82,.25,1.14) backwards; }
+  .qt-sparks { animation: qt-spark .5s .28s ease-out backwards; }
+  .qt-command span { animation: qt-caret 1s .65s step-end 3; }
+  @keyframes qt-rise { from { transform: translateY(.65em); opacity: 0; } }
+  @keyframes qt-spark { from { scale: .88; opacity: 0; } }
+  @keyframes qt-caret { 50% { opacity: 0; } }
+}
+
+.qt-play { background: var(--coal); color: var(--paper); }
+.qt-play kbd { background: #fff1; border-color: #fff4; }
+.qt-play p a:hover { color: var(--gold); }
+.qt-play :focus-visible { outline-color: var(--gold); }
+.qt-example, .qt-modes { container-type: inline-size; }
+.qt-example [hidden] { display: none; }
+.qt-guide button { color: inherit; font: inherit; cursor: pointer; background: transparent; border: none; padding: 0; }
+.qt-guide button:disabled { cursor: default; }
+.qt-island {
+  padding: 2cqw;
+  border-radius: 4.6cqw;
+  font: 540 max(15px, 3.22cqw)/1.3 var(--font-brand-text);
+  color: #f8f2e6;
+  background: linear-gradient(160deg, #33312d, #24211e);
+  box-shadow: inset 0 1px 2px #fff3, 0 1.2em 2.25em -1em #000a;
+}
+.qt-island svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.qt-address { display: flex; align-items: center; gap: .74em; margin-bottom: .5em; color: #dfd7c6; padding-right: .45em; }
+.qt-address span { flex: 1; border: 1px solid #fff2; border-radius: .8em; padding: .55em .73em; background: #fff1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qt-address svg:nth-of-type(2) { opacity: .45; }
+.qt-island .qt-row { display: flex; align-items: center; width: 100%; min-height: max(44px, 2.6em); gap: .76em; padding: .45em .82em; border-radius: .72em; text-align: left; }
+.qt-row img { width: 1.15em; height: 1.15em; object-fit: contain; border-radius: .22em; }
+.qt-row[data-site="nytimes.com"] img { filter: invert(1); }
+.qt-row svg { margin-left: auto; }
+.qt-row:hover { background: #ffffff0e; }
+.qt-island [aria-pressed="true"] { background: #ffffff23; }
+.qt-island :focus-visible { outline-offset: -2px; }
+.qt-quiet:not(:hover, :focus-within) { opacity: .5; }
+.qt-actions { display: flex; gap: 1.45em; align-items: center; justify-content: center; margin-top: 1.65em; font-size: .95em; }
+.qt-actions button { min-height: 44px; font-weight: 670; border-radius: 2em; }
+.qt-actions .qt-sleep { padding: .65em 1.24em; background: var(--gold); color: var(--ink); }
+.qt-sleep span { margin-left: .6em; }
+.qt-actions .qt-sleep:hover { background: var(--paper); }
+.qt-actions .qt-reset:hover { color: var(--gold); }
+.qt-notice { color: #d8cfbf; font-size: .86em; text-align: center; text-wrap: balance; margin-top: 1em; min-height: 2.9em; }
+
+.qt-performance .guide-split { grid-template-columns: 52% 41%; }
+.qt-performance .qt-modes { order: -1; }
+.qt-modes { --stop: 66.6667%; background: #0b0a09; color: var(--paper); border-radius: clamp(18px, 2vw, 35px); overflow: hidden; box-shadow: 0 1em 1.8em -.9em #40200359; }
+.qt-riders { position: relative; width: 100%; aspect-ratio: 1440/631; isolation: isolate; }
+.qt-riders img { position: absolute; inset: 0; width: 100%; height: auto; opacity: 0; mix-blend-mode: screen; }
+.qt-riders .qt-visible { opacity: 1; }
+.qt-riders strong { position: absolute; top: 13%; left: 5%; font: 900 4.8cqw/1 var(--site-font-display); }
+.qt-riders strong svg { position: absolute; width: .82em; right: -.78em; top: -.48em; fill: #ff6017; }
+.qt-tuning { padding: 1.5% 4% 4%; }
+.qt-slider { position: relative; height: 44px; margin-inline: 12.5%; }
+.qt-slider input { position: absolute; inset: 0 -22px; width: calc(100% + 44px); height: 44px; margin: 0; opacity: 0; cursor: grab; }
+.qt-slider input:active { cursor: grabbing; }
+.qt-track {
+  position: absolute;
+  inset: 21px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(to right, #ff6017 var(--stop), #fff5 var(--stop));
+}
+.qt-track i { width: 8px; height: 8px; margin-inline: -4px; border-radius: 50%; background: var(--paper); }
+.qt-track::after {
+  content: '';
+  position: absolute;
+  left: var(--stop);
+  transform: translateX(-50%);
+  width: 44px;
+  height: 25px;
+  background: #ff6017;
+  border-radius: 25px;
+  box-shadow: inset 0 1px 3px #ffad51;
+}
+.qt-slider:has(input:focus-visible) .qt-track::after { outline: 2px solid var(--paper); outline-offset: 3px; }
+.qt-presets { display: grid; grid-template-columns: repeat(4, 1fr); }
+.qt-presets button { min-height: 44px; font-size: max(12px, 2.9cqw); font-weight: 650; letter-spacing: -.02em; }
+.qt-presets button:is([aria-pressed="true"], :hover) { color: #ff803f; }
+@media (forced-colors: active) {
+  .qt-slider input { opacity: 1; }
+  .qt-track { display: none; }
+}
+.qt-delay { display: flex; align-items: center; gap: .6em; font-size: max(15px, 3.4cqw); border-top: 1px solid #fff3; padding: .95em 0 .2em; margin-top: .6em; }
+.qt-delay svg { width: 1.12em; height: 1.12em; fill: var(--gold); }
+.qt-delay b { margin-left: auto; font-weight: 610; }
+.qt-modes :focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; border-radius: .25em; }
+@media (prefers-reduced-motion: no-preference) {
+  .qt-row { transition: opacity 120ms ease; }
+  .qt-riders img { transition: opacity .16s ease-out; }
+  .qt-track::after { transition: left .18s ease-out; }
+}
+@container (max-width: 450px) {
+  .qt-address { gap: .48em; }
+  .qt-address svg:nth-of-type(-n+2) { display: none; }
+}
+@container (max-width: 340px) {
+  .qt-address svg:nth-of-type(-n+4) { display: none; }
+}
+@media (max-width: 800px) {
+  .qt-guide .guide-intro { gap: 2em; padding-bottom: 50px; }
+  .qt-guide h1 { font-size: min(14.25vw, 93px); }
+  .qt-guide .guide-split > div:first-child p { max-width: 48ch; }
+  .qt-performance .guide-split { grid-template-columns: 100%; }
+  .qt-performance .qt-modes { order: 0; }
+  .qt-play .guide-split { padding-bottom: 44px; }
+}
+@media (scripting: none) {
+  .qt-play .qt-invite, .qt-guide .guide-actions .guide-button, .qt-demo-invite { display: none; }
+}

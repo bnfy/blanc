@@ -385,37 +385,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
 .product-capture.released-capture img { background: transparent; }
 .product-capture figcaption { padding: 11px 5px 2px; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; color: var(--site-text-dim); }
 
-/* ---------- not found ---------- */
-.not-found-page {
-  display: flex;
-  min-height: calc(100svh - 64px);
-  width: min(760px, 100%);
-  margin: 0 auto;
-  padding: clamp(86px, 13vw, 154px) 24px 112px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-}
-.not-found-page h1 {
-  max-width: 12ch;
-  margin: 0;
-  font-family: var(--site-font-display);
-  font-size: clamp(48px, 7.2vw, 86px);
-  font-weight: 900;
-  letter-spacing: 0;
-  line-height: 1;
-  text-wrap: balance;
-}
-.not-found-page > p:not(.section-kicker) {
-  max-width: 46ch;
-  margin: 24px 0 0;
-  color: var(--site-text-dim);
-  font-size: 16px;
-  line-height: 1.68;
-}
-.not-found-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px; margin-top: 32px; }
-.not-found-actions .text-link { margin-top: 0; }
-
 /* ---------- download ---------- */
 .tab-handoff-landing {
   min-height: calc(100vh - 180px);

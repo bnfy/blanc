@@ -137,6 +137,32 @@ test('a value this version cannot hold for a known setting is published as it ca
   assert.equal(settings.exportForSync().values.theme, 'dark', 'a change here wins with its newer clock');
 });
 
+// Shipping reads its package.json to tell Blanc from Blanc Player, which has no Sync at all.
+test('the runner is Blanc, never Blanc Player', () => {
+  const device = peer('Flavor', 'http://127.0.0.1:1');
+  assert.equal(device.context.__require('src/main/flavor.js').FLAVOR, 'blanc');
+  assert.equal(device.module('bananify-services').bananifyServiceAllowed('https://sync.bnfy.me/v1/x'), true);
+});
+
+test('a Favorites layout an older runner kept whole moves to its own store once', () => {
+  const layout = {version: 1, folders: {work: {path: 'Work', order: [], at: 4, tie: 'a'}}};
+  const old = peer('Old', 'http://127.0.0.1:1', {source: bundle('v1.46.0')});
+  old.module('settings').mergeFromSync({values: {favoritesLayout: layout, futureSetting: 'kept'}, meta: {favoritesLayout: 5, futureSetting: 6}, tieBreakers: {favoritesLayout: 'z'}});
+  const kept = device => JSON.parse(Buffer.from(device.stores['settings-unknown.json']).toString());
+  assert.equal(kept(old).favoritesLayout.at, 5, 'the older runner kept it');
+  const updated = peer('Old', 'http://127.0.0.1:1', {stores: old.stores});
+  const adopted = device => JSON.parse(JSON.stringify(device.module('favorites-layout').exportForSync()));
+  assert.deepEqual(adopted(updated), {value: layout, at: 5, tie: 'z'});
+  updated.context.__require('shim:electron').__flush();
+  assert.equal(kept(updated).favoritesLayout.at, 5, 'kept until a run loads it from its own store');
+  const lost = {...updated.stores};
+  delete lost['favorites-layout.json'];
+  assert.deepEqual(adopted(peer('Old', 'http://127.0.0.1:1', {stores: lost})), {value: layout, at: 5, tie: 'z'}, 'a failed write loses nothing');
+  const again = peer('Old', 'http://127.0.0.1:1', {stores: updated.stores});
+  assert.deepEqual(adopted(again), {value: layout, at: 5, tie: 'z'});
+  assert.deepEqual(Object.keys(kept(again)), ['futureSetting'], 'one copy, and only this value moved');
+});
+
 test('runner.flush saves a pending store now', async () => {
   const device = peer('Flush', 'http://127.0.0.1:1');
   device.module('bookmarks').saveFavorite('https://example.org/flushed', 'Flushed');
@@ -151,6 +177,38 @@ test('a call is saved before it answers', async () => {
   assert.equal(answer.ok, true);
   const saved = JSON.parse(Buffer.from(device.stores['bookmarks.json']).toString());
   assert.deepEqual(saved.items.map(item => item.url), ['https://example.org/kept']);
+});
+
+// A folder the phone names is one that exists there, not text a person typed for /save, which
+// shipping reads as a search for a folder of that name anywhere (and `>` as a separator).
+test('a favorite the phone adds keeps the folder it was given', async () => {
+  const device = peer('Folders', 'http://127.0.0.1:1');
+  const call = (method, args) => new Promise(done => device.context.__call(method, JSON.stringify(args), (ok, value) => done({ok, value: JSON.parse(value)})));
+  const folderOf = url => [...device.module('bookmarks').listBookmarks()].find(item => item.url === url)?.folder;
+  const add = (name, folder) => call('phone.saveFavorite', [`https://example.org/${name}`, name, folder]);
+  assert.deepEqual(await add('inside', 'Work \u203a Clients'), {ok: true, value: true});
+  assert.equal(folderOf('https://example.org/inside'), 'Work \u203a Clients');
+  assert.deepEqual(await add('top-level', 'Clients'), {ok: true, value: true});
+  assert.equal(folderOf('https://example.org/top-level'), 'Clients');
+  await add('one-name', 'C++ > Rust');
+  assert.equal(folderOf('https://example.org/one-name'), 'C++ > Rust');
+  await add('no-folder', null);
+  assert.equal(folderOf('https://example.org/no-folder'), null);
+  assert.deepEqual(await add('too-long', 'x'.repeat(101)), {ok: true, value: false});
+  assert.equal(folderOf('https://example.org/too-long'), undefined, 'never saved at the top instead');
+});
+
+// Two devices that edit one favorite's address leave two with one id, and shipping's calls by id
+// take both.
+test('the phone removes or moves the one favorite it names, even when two share an id', async () => {
+  for (const [method, args, left] of [['phone.removeFavorite', [], [['right', 'Work']]], ['phone.moveFavorite', ['Elsewhere'], [['left', 'Elsewhere'], ['right', 'Work']]]]) {
+    const device = peer('Twins', 'http://127.0.0.1:1'), bookmarks = device.module('bookmarks'), at = Date.now() - 1000;
+    bookmarks.mergeFromSync({items: ['left', 'right'].map(title => ({id: 'one', url: `https://example.org/${title}`, title, folder: 'Work', addedAt: at, updatedAt: at})), tombstones: []});
+    const reply = await new Promise(done => device.context.__call(method, JSON.stringify(['https://example.org/left', ...args]), (ok, value) => done([ok, value])));
+    assert.deepEqual(reply, [true, 'true']);
+    assert.deepEqual(Array.from(bookmarks.listBookmarks(), item => [item.title, item.folder]).sort(), left);
+    assert.deepEqual(Array.from(bookmarks.exportForSync().tombstones, each => each.url), method === 'phone.removeFavorite' ? ['https://example.org/left'] : []);
+  }
 });
 
 // The browser holds its whole Sync lane until a call answers, so every call answers: a failure

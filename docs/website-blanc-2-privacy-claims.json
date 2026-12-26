@@ -1,7 +1,7 @@
 {
   "reviewed": "2026-12-24",
   "source": "site/src/pages/privacy.astro",
-  "scope": "The desktop privacy policy and related website measurement disclosures. Beta groups refer to the three exact releases and source paths in website-blanc-2-trust-claims.json. The FAQ copy is in website-blanc-2-preview-claims.json.",
+  "scope": "Blanc browser privacy policy and product statements in the Terms. Desktop groups use the exact public releases in website-blanc-2-trust-claims.json. The 2026-12-24 chromium/next comparison (455441a0b) includes newer Sync changes, including recovery code export, that the public beta tags do not have. Mobile disclosures are for the App Store and production Google Play apps. The old Android invitation list is separate.",
   "retiredFromV127": [
     "trust-125-297",
     "trust-125-298",
@@ -13,6 +13,11 @@
     "trust-125-309",
     "trust-125-310",
     "trust-125-312",
+    "trust-125-318",
+    "trust-125-319",
+    "trust-125-323",
+    "trust-125-326",
+    "trust-125-328",
     "trust-125-340",
     "trust-125-343"
   ],
@@ -38,7 +43,10 @@
         "src/main/whats-new.js",
         "src/main/drm-startup.js",
         "src/main/adblock.js",
-        "src/main/history.js"
+        "src/main/history.js",
+        "src/main/sync.js",
+        "src/main/patron.js",
+        "src/main/tab-import-handoff.js"
       ],
       "qualification": "Desktop Blanc 1 data handling is scoped separately from the native Chromium betas."
     },
@@ -49,7 +57,8 @@
         "cloudflare/ping-worker/src/dl.js",
         "cloudflare/ping-worker/src/index.js",
         "site/src/pages/download.astro",
-        "site/src/components/Blanc2Footer.astro"
+        "site/src/components/Blanc2Footer.astro",
+        "site/src/layouts/Blanc2Legal.astro"
       ],
       "qualification": "Regional web measurement, the counted /dl redirects and the four installer routes eligible for the Google download event are distinct. A beta launch never triggers that conversion."
     },
@@ -62,13 +71,106 @@
         "chromium/blanc/browser/ui/chromium_settings_handler.inc"
       ],
       "qualification": "Search engines, paste and drop suppression, the separate extension flow and resetting the local installation ID."
+    },
+    "ios": {
+      "release": "4452b2d08428b8686c512edfdcf4497977c78aa8",
+      "version": "1.2.1",
+      "store": "https://apps.apple.com/us/app/blanc-web-browser/id6828027794",
+      "files": [
+        "ios/Blanc/Blanc.xcodeproj/project.pbxproj",
+        "ios/Blanc/BlancSettings.swift",
+        "ios/Blanc/Blanc/SettingsStore.swift",
+        "ios/Blanc/Blanc/SettingsSheet.swift",
+        "ios/Blanc/Blanc/WalkthroughFlow.swift",
+        "ios/Blanc/Blanc/TabHistoryStore.swift",
+        "ios/Blanc/Blanc/TabsManager.swift",
+        "ios/Blanc/Blanc/SearchSuggestions.swift",
+        "ios/Blanc/Blanc/LaunchPing.swift",
+        "ios/Blanc/Blanc/SyncSettingsView.swift",
+        "ios/Blanc/Blanc/BrowserServices.swift",
+        "ios/Blanc/Blanc/PairScanner.swift",
+        "ios/Blanc/Blanc/BackgroundRefresh.swift",
+        "ios/Blanc/Blanc/ContentBlocker.swift"
+      ],
+      "qualification": "App Store version history lists 1.2.1 and describes the address field fix in this source revision. The checked-in website changelog still ends at 1.1.1. This is a source comparison, not a binary attestation. Suggestions and launch reports require saved choices. Closing setup saves the switches shown. Apple developer analytics are a separate OS choice (https://www.apple.com/legal/privacy/data/en/app-analytics/)."
+    },
+    "android": {
+      "release": "android-v1.1.0-13",
+      "version": "1.1.0",
+      "store": "https://play.google.com/store/apps/details?id=me.bnfy.blanc",
+      "files": [
+        "chromium/patches/android/0102-android-google-services-off.patch",
+        "chromium/blanc/android/browser/blocker_bridge.cc",
+        "chromium/blanc/android/java/src/org/chromium/blanc/firstrun/LaunchPing.java",
+        "chromium/blanc/android/java/src/org/chromium/blanc/firstrun/LaunchPingSender.java",
+        "chromium/blanc/android/java/src/org/chromium/blanc/firstrun/WalkthroughFlow.java",
+        "chromium/blanc/android/java/src/org/chromium/blanc/firstrun/WalkthroughSheet.java",
+        "chromium/blanc/android/java/src/org/chromium/blanc/settings/SettingsStore.java",
+        "chromium/blanc/android/java/src/org/chromium/blanc/settings/SearchEngines.java",
+        "chromium/blanc/android/java/src/org/chromium/blanc/sync/BlancKeyStore.java",
+        "chromium/blanc/android/java/src/org/chromium/blanc/sync/SyncSheet.java",
+        "chromium/blanc/android/java/src/org/chromium/blanc/sync/SyncSchedule.java",
+        "chromium/blanc/android/java/src/org/chromium/blanc/sync/PairScanner.java"
+      ],
+      "qualification": "Google Play production track completed for version code 13 (chromium/android/release/ledger.json). No provider autocomplete. Play diagnostics depend on device settings (https://support.google.com/googleplay/android-developer/answer/9844486). No reliance on post-release pairing changes."
+    },
+    "desktopSync": {
+      "release": "desktop",
+      "files": [
+        "chromium/patches/0042-blanc-sync-settings.patch",
+        "chromium/patches/0043-blanc-sync-pairing.patch",
+        "chromium/patches/0060-blanc-sync-layout.patch",
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc",
+        "chromium/blanc/browser/sync/desktop_sync_service.cc",
+        "chromium/blanc/browser/sync/desktop_sync_platform.cc",
+        "chromium/blanc/browser/sync/sync_merge.h"
+      ],
+      "qualification": "Published beta setup, local key encryption, mapped settings and explicit sendTabToDevice payload. Open tabs and selected Spaces are separate choices. Recovery export and fixes to applying defaults on initial setup in development are not promises for the tagged releases."
+    },
+    "companion": {
+      "release": "player-v1.0.1",
+      "files": [
+        "src/main/player-recent-sites.js",
+        "src/main/player-surface.js",
+        "src/main/update-flavor.js",
+        "src/main/telemetry.js"
+      ],
+      "qualification": "Apple silicon Mac and Windows x64 only. The separate app has its own sign-ins, recent sites and updates. See website-blanc-player-1.0.1-claims.json, bp-12 through bp-15."
+    },
+    "patron": {
+      "release": "desktop",
+      "files": [
+        "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
+      ],
+      "qualification": "The retained Patron record in the desktop releases is distinct from the key entry and periodic checks in Blanc 1."
+    },
+    "agreements": {
+      "files": [
+        "LICENSE",
+        "THIRD-PARTY-NOTICES.md",
+        "ASSET-LICENSE.md",
+        "docs/website-blanc-2-patron-claims.json",
+        "site/src/pages/mail/terms.astro",
+        "docs/website-android-1.0-2026-12-10-claims.json",
+        "site/src/data/ios-availability.json"
+      ],
+      "qualification": "Existing licensing and billing boundaries, Polar’s buyer terms (https://polar.sh/legal/checkout-buyer-terms), App Store and Google Play distribution. Store terms concern the store. The new scope of the agreement is an editorial proposal, not a software behavior."
+    },
+    "desktopHandoff": {
+      "release": "desktop",
+      "files": [
+        "chromium/blanc/browser/ui/tab_handoff.inc",
+        "chromium/blanc/browser/ui/player_handoff.h",
+        "chromium/blanc/branding/beta/metadata.py"
+      ],
+      "qualification": "A receiving desktop build can process a tab handoff. Registration for the external scheme varies, so this does not promise the beta is the default handler. The streaming app gets the HTTP(S) address for protected playback."
     }
   },
   "claims": [
     {"exactWording": "On desktop. Blanc keeps your browsing history on your device. Sites you visit receive your requests. Sync and tab handoff can share eligible data when you choose to use them.", "evidenceGroups": ["private", "sync"]},
-    {"exactWording": "Two choices in setup. Search suggestions can send part of what you type to your search provider. “Help improve Blanc” controls usage measurement. During setup, both choices are presented on the privacy screen and enabled by default. You can turn either off there or later in Settings.", "evidenceGroups": ["search", "launch"]},
-    {"exactWording": "Blanc 2 beta. Mac beta 32, Windows build 977 and Linux build 982 can report launches if you leave measurement on. These builds don’t report feature use. Compare the builds and see what we keep.", "evidenceGroups": ["launch", "collector"]},
-    {"exactWording": "On blanc.day. Website measurement is separate from the app. Non-legal pages use Cloudflare’s cookieless page counts. The footer’s Privacy choices control lets you turn off Google Analytics and ad measurement.", "evidenceGroups": ["website"]},
+    {"exactWording": "Desktop setup. Search suggestions can send part of what you type to your search provider. “Help improve Blanc” controls usage measurement. During setup, both choices are presented on the privacy screen and enabled by default. You can turn either off there or later in Settings.", "evidenceGroups": ["search", "launch"]},
+    {"exactWording": "Blanc 2 beta. Mac beta 32, Windows build 977 and Linux build 982 can report launches if you leave measurement on. These builds don’t report feature use. See what a launch report contains.", "evidenceGroups": ["launch", "collector"]},
+    {"exactWording": "On blanc.day. Website measurement is separate from the app. This page and the Terms of Service load no measurement code. See how to change your website choices.", "evidenceGroups": ["website"]},
     {"exactWording": "This policy covers the Blanc 2 desktop beta (Blanc Beta) and Blanc 1 for macOS, Windows and Linux, Blanc for iPhone and iPad, Blanc for Android, and its website, blanc.day (formerly blancbrowser.com). The data controller is Bananify, an independent software studio in Rochester, New York, United States. Contact support@blanc.day for privacy questions or requests.", "evidenceGroups": ["website"]},
     {"exactWording": "Blanc 2 uses a separate profile and its own passkeys. Installing the beta leaves your Blanc 1 profile in place. Open Settings → About in the beta to find your build and review your privacy choices on this device.", "evidenceGroups": ["profiles", "receipt"]},
     {"exactWording": "Blanc 1. The Billboard start page derives its frequent-site row on the device from that local history. It can reuse a bounded cache of sanitized favicon pixels that Blanc already captured during normal visits; drawing the row makes no new request to the site or a favicon service, and clearing history clears that artwork. Hiding a tile stores only the dismissed hostname in the local blanc://newtab page storage. The row is never synced or reported as telemetry, and private tabs receive no history-derived row.", "evidenceGroups": ["legacy"]},
@@ -103,13 +205,63 @@
     {"exactWording": "Blocking. Blanc Blocker starts on. In Blanc 2 you can allow a site using the shield in the Island. A site exception also applies to private tabs in that profile. Reviewed, hash-pinned EasyList and EasyPrivacy snapshots ship inside each Blanc release. The desktop blocker does not download changing filter resources at startup. Network rules, cosmetic CSS, and bundled blocker scriptlets update only with a new signed Blanc release; scriptlet declarations are isolated from one another before injection. Blocking reduces known ads and trackers but cannot guarantee that every tracker is stopped.", "evidenceGroups": ["legacy", "blocker"]},
     {"exactWording": "Favicons. Sites may deliver icons as part of normal page loading. When Blanc 1 needs to retain an icon for chrome, a favorite, or optional tab sharing, its main process may fetch the site-provided icon separately without cookies or a referrer. It follows at most five redirects, checking each one by the same rules, refuses private/local network destinations, limits the response, and rasterizes the result to a fixed PNG. Only that PNG—not the source URL—is persisted or synced. The icon host, and any host it redirects to, still sees the network request and source IP.", "evidenceGroups": ["legacy"]},
     {"exactWording": "Updates. Blanc 1 checks GitHub for app updates. The Blanc 2 Mac beta checks blanc.day for signed updates. Windows uses Blanc’s updater, which checks update signatures before installation. On Linux, installing the beta adds Blanc’s signed repository, and apt or dnf checks for updates. Update servers receive ordinary request details such as your IP address. These checks are separate from usage measurement.", "evidenceGroups": ["legacy", "releases"]},
-    {"exactWording": "Protected media (Widevine). For protected playback with the Blanc 2 beta, use a separate app on Apple silicon Macs and Windows x64. You sign in to the streaming provider there. In Blanc 1, starting with version 1.43.0, the browser downloads Google’s Widevine component to play protected video and music. Blanc itself, not a website, asks Google’s component update service for it the first time it starts with a profile that doesn’t have the component, downloads it from Google’s servers, and later checks there for updates to it. These requests carry no cookies. Google receives ordinary request details, such as your IP address and the browser’s user agent, under Google’s privacy policy. When you play protected media, the site’s player requests a license from the license server that site chooses, as part of visiting that site.", "evidenceGroups": ["legacy", "player"]},
+    {"exactWording": "Protected media (Widevine). For protected playback with the Blanc 2 beta, use a separate app on Apple silicon Macs and Windows x64. Opening a page there passes its web address to the app. The app stores its own sign-ins and up to 20 recent sites locally, checks GitHub for updates and doesn’t use Sync or send usage reports.", "evidenceGroups": ["legacy", "player", "desktopHandoff", "companion"]},
     {"exactWording": "What’s New. After an update that adds features, Blanc 1 asks blanc.day whether that release’s What’s New page exists, at most once per launch for up to seven days, and opens it once in a new tab. The request sends no cookies, and the page runs no analytics.", "evidenceGroups": ["legacy"]},
     {"exactWording": "Use Privacy choices in the homepage footer to control optional website measurement. This choice is separate from “Help improve Blanc” in the browser. Changing one does not change the other.", "evidenceGroups": ["website"]},
-    {"exactWording": "Google website and ad measurement. Google Analytics requires opt-in in the EEA, UK and Switzerland and is on by default elsewhere on non-legal pages. It measures the current page view, a landing_page_view for the page where measurement starts, download_page_view for visits to the download page, download_page_click for download-page navigation, and feature_cta_click for feature links. Events may include the website page, button position, fixed feature name, and installer platform. Only the four Blanc 1 installer links on blanc.day (Apple silicon Mac, Intel Mac, Windows and Linux) emit download_click, which Google Ads may attribute to an ad interaction. This event measures a request. It does not confirm that a download or installation finished. The Blanc 2 beta installer links do not emit this Google event. Google Analytics may process page URLs, referrers, analytics cookies, and ordinary request metadata under Google’s privacy policy. These website events contain no browser-app history, searches, private-tab activity, or page contents. Because this Google Analytics property is linked to Google Ads, Google’s tag may also send its measurement requests to Google’s advertising domain, stats.g.doubleclick.net. You can turn this measurement off in Measurement choices at the end of the download page or footer Privacy choices.", "evidenceGroups": ["website"]},
+    {"exactWording": "Google website and ad measurement. Google Analytics requires opt-in in the EEA, UK and Switzerland and is on by default elsewhere on pages that use measurement. It measures the current page view, a landing_page_view for the page where measurement starts, download_page_view for visits to the download page, download_page_click for download-page navigation, and feature_cta_click for feature links. Events may include the website page, button position, fixed feature name, and installer platform. Only the four Blanc 1 installer links on blanc.day (Apple silicon Mac, Intel Mac, Windows and Linux) emit download_click, which Google Ads may attribute to an ad interaction. This event measures a request. It does not confirm that a download or installation finished. The Blanc 2 beta installer links do not emit this Google event. Google Analytics may process page URLs, referrers, analytics cookies, and ordinary request metadata under Google’s privacy policy. These website events contain no browser-app history, searches, private-tab activity, or page contents. Because this Google Analytics property is linked to Google Ads, Google’s tag may also send its measurement requests to Google’s advertising domain, stats.g.doubleclick.net. You can turn this measurement off in Measurement choices at the end of the download page or footer Privacy choices.", "evidenceGroups": ["website"]},
     {"exactWording": "Downloads. Some pages check GitHub’s public API for available releases. A request to a /dl/ link for Blanc 1 or the Blanc 2 beta goes through Blanc’s Cloudflare download Worker, which increments one aggregate counter for that UTC day and platform target and redirects to the matching GitHub release file. Blanc stores no download cookie, IP address, user agent, or per-user identifier in that counter. When the ChatGPT-ad reference described above is present, the same Worker also sends the limited conversion event to OpenAI. Cloudflare and GitHub still receive ordinary request data such as IP address and user agent under their own policies.", "evidenceGroups": ["website"]},
     {"exactWording": "Cloudflare hosts the site and Blanc-owned Workers, including the encrypted tab-handoff relay, and receives cookieless page-view counts where described; GitHub hosts source code and releases; Resend delivers confirmation, newsletter, Blancmail waitlist, Blanc for Android beta, and ambassador-application messages; Polar handles Patron and supporter purchases; 1Password handles account interactions when you enable and invoke the Blanc 1 integration. In Blanc 2, extensions you install may contact their providers. OpenAI receives the limited ChatGPT-ad conversion event described above when website measurement is allowed and an eligible reference is present. It separately processes selected tab metadata when you request a ChatGPT handoff. Google receives site analytics under the regional settings and choices described in This website. The optional app analytics mirror receives only Blanc 1 desktop launch and feature events, and only when usage measurement is on and the mirror is configured. Google also receives searches and eligible suggestion prefixes when selected as the app’s search provider. Google Play receives the addresses of confirmed Android beta testers we invite through Play Console. These providers process data under their own terms and may process it in the United States or other countries using their applicable transfer safeguards. Resend also delivers Blancmail address reservation messages, and Cloudflare Turnstile checks the Blancmail reservation form for automated use. Google also serves the Widevine component for Blanc 1 starting with version 1.43.0, as described above.", "evidenceGroups": ["website", "legacy", "collector", "extensions"]},
     {"exactWording": "The collector keeps the installation hash and first-seen date without automatic expiration. See Usage measurement for retention periods and the effect of resetting your ID.", "evidenceGroups": ["collector"]},
-    {"exactWording": "You can turn search suggestions and usage measurement off before completing first run or later in Settings, disable extensions in Blanc 2, leave 1Password login fill off or disable it to end Blanc 1’s cached SDK session, reset the installation ID, leave Sync off or erase its server copy, avoid creating a tab handoff or cancel it at Blanc's review sheet, clear local browsing records, decline full site analytics and ad-conversion measurement, and unsubscribe from email or leave the Blancmail waitlist. Depending on where you live, you may also have rights to access, correct, delete, restrict, object to, or receive a portable copy of personal information, withdraw consent, and appeal or complain to a data-protection authority. Blanc does not sell personal information or share it for cross-context behavioral advertising.", "evidenceGroups": ["launch", "legacy", "extensions", "sync", "website"]}
+    {"exactWording": "On desktop, you can turn off search suggestions and usage measurement during setup or later in Settings. You can reset the installation ID, clear local browsing records, disable extensions in Blanc 2 or turn off 1Password login fill in Blanc 1 to end its cached SDK session.", "evidenceGroups": ["launch", "legacy", "extensions", "sync", "website"]},
+    {"exactWording": "When a desktop build receives a handoff, it decrypts and checks the data locally. Blanc 1 does this in the main process. Blanc 2 uses a separate sandboxed process. You can review the source, profile and list of tabs before opening them. Canceling drops the list from memory. If you cancel or the import fails after the handoff is claimed, you need to start again in the source browser.", "evidenceGroups": ["legacy", "desktopHandoff"]},
+    {"exactWording": "The open-tab handoff copies only the selected tabs’ URLs, titles, order and active-tab status. It excludes private or incognito tabs, browser-internal pages, cookies, logins, page contents, form state, browsing history, back stacks, groups, pins, and favicons. Source tabs remain untouched.", "evidenceGroups": ["legacy", "desktopHandoff"]},
+    {"exactWording": "In Blanc 1, starting with version 1.43.0, the browser downloads Google’s Widevine component to play protected video and music. Blanc itself, not a website, asks Google’s component update service for it the first time it starts with a profile that doesn’t have the component, downloads it from Google’s servers, and later checks there for updates to it. These requests carry no cookies. Google receives ordinary request details, such as your IP address and the browser’s user agent, under Google’s privacy policy. When you play protected media, the site’s player requests a license from the license server that site chooses, as part of visiting that site.", "evidenceGroups": ["legacy"]},
+    {"exactWording": "For a recurring subscription, Blanc also revalidates about once a day — sending only the license key, activation ID, and organization ID, never any browsing data — so a cancelled or lapsed subscription can quietly step down. Once activated, a founding or one-time license works offline without revalidation. Bananify does not receive full payment-card details.", "evidenceGroups": ["legacy", "agreements"]},
+    {"exactWording": "For mobile controls, see iPhone and iPad or Android. You can leave Sync off or erase its server copy from a connected computer. You can also cancel a tab handoff at the review step, turn off optional website measurement, unsubscribe from email or leave the Blancmail waitlist.", "evidenceGroups": ["ios", "android", "desktopSync", "legacy", "website"]},
+    {"exactWording": "Depending on where you live, you may also have rights to access, correct, delete, restrict, object to, or receive a portable copy of personal information, withdraw consent, and appeal or complain to a data-protection authority. Blanc does not sell personal information or share it for cross-context behavioral advertising.", "evidenceGroups": ["website", "legacy"]},
+    {"exactWording": "On mobile. You can change Measure usage in Settings → Privacy on iPhone and iPad and Android. On iPhone and iPad, you can also turn off search suggestions there.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["ios", "android"]},
+    {"exactWording": "Blanc for iPhone and iPad is available on Apple's App Store. It keeps history, Favorites, settings, open tabs and website data on the device. Private tabs stay out of history and Sync.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["ios"]},
+    {"exactWording": "Back and Forward. Blanc saves navigation history for regular tabs so you can go back after a restart. This can include page details such as text you entered in a form. Blanc keeps these records out of Sync and device backups. Clearing history or website data deletes them.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["ios"]},
+    {"exactWording": "Two privacy controls. Search suggestions and Measure usage start switched on in setup. Completing or dismissing setup saves the choices shown. Change either one in Settings → Privacy.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["ios"]},
+    {"exactWording": "Search suggestions. When enabled, Blanc can send eligible text to your selected search provider as you type. It omits cookies, skips private tabs and tries to filter out addresses, pasted text and sensitive information. Filters can miss things. A custom search engine receives no suggestion requests. Your provider still receives searches you submit.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["ios"]},
+    {"exactWording": "Measure usage. With this setting saved on, Blanc can send one launch report per app session. It includes random installation and session IDs, the app version, the major OS version, processor architecture and whether you use an iPhone or iPad. It excludes browsing activity and background-only launches. The collector replaces the installation ID with a keyed hash and keeps mobile reports out of Google Analytics.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["ios", "collector"]},
+    {"exactWording": "Sync. You can join a Sync account started on a computer. Blanc protects its key in Keychain. Sharing open tabs and sharing Spaces are separate choices. If you scan a pairing code, the camera image stays on your device. With Sync on, Background App Refresh can fetch changes.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["ios"]},
+    {"exactWording": "Blocking. Blanc uses bundled EasyList and EasyPrivacy rules through Apple’s content-blocking system.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["ios"]},
+    {"exactWording": "Apple diagnostics. If you enable sharing with developers in your device settings, Apple may share crash reports and usage statistics with Bananify. For TestFlight builds, Apple may also share device information, crash reports and feedback or screenshots you submit. Apple’s terms apply.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["ios", "collector"]},
+    {"exactWording": "Blanc for Android is available on Google Play. It keeps history, Favorites, settings, open tabs and website data on the device. Private tabs stay out of history and Sync and close when Blanc restarts.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["android"]},
+    {"exactWording": "Measure usage. The switch starts on in setup. You can turn it off there or in Settings → Privacy. Reporting starts only after you save an enabled choice. Blanc can send one launch report per app session, excluding background-only launches. This includes random installation and session IDs, the app version, major Android version, processor type and whether you use a phone or tablet. It excludes browsing activity.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["android", "collector"]},
+    {"exactWording": "The collector replaces the installation ID with a keyed hash and keeps Android reports out of Google Analytics. Android doesn’t back up the installation ID. Reinstalling Blanc creates a new one.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["android", "collector"]},
+    {"exactWording": "Search. Blanc for Android doesn’t request search suggestions as you type. Searches you submit go to your chosen engine, DuckDuckGo by default.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["android"]},
+    {"exactWording": "Sync. You can join a Sync account started on a computer. Android Keystore protects its key. Sharing open tabs and sharing Spaces are separate choices. With Sync on, Android can fetch changes in the background, at most about every 15 minutes. If you scan a pairing code, the camera image stays on your device.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["android"]},
+    {"exactWording": "Blocking. The blocker uses the same bundled EasyList and EasyPrivacy rules and doesn’t download filter lists.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["android"]},
+    {"exactWording": "Google services. Blanc for Android turns off Chromium’s Google sign-in, usage and crash reporting, component updater, network time queries and autofill server predictions. Blanc has no separate crash reporter on Android. If you share usage and diagnostics with Google, Google Play may give Bananify crash and performance reports under Google’s terms.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["android", "collector"]},
+    {"exactWording": "When you turn on Sync, Blanc can synchronize Favorites, device names and eligible settings. In Blanc 2 these settings include your theme, search engine, blocker preferences and site exceptions, and bangs. Turning on Sync in the desktop beta can reset some of those settings. Read the Sync guide before you pair.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["desktopSync", "sync", "legacy"]},
+    {"exactWording": "Each device has a separate off-by-default choice to publish a bounded, read-only snapshot of its open HTTP(S) tabs. Blanc 2 also lets you send an individual page to a paired device. This shares the address and page title or the name you gave the tab. Sharing Spaces is another separate choice.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["desktopSync", "sync", "legacy"]},
+    {"exactWording": "Sync excludes your browsing history, downloads, permissions, cookies, site data, private tabs, Patron and supporter status, app icon choice, search suggestion choice and usage measurement choice.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["desktopSync", "sync", "legacy"]},
+    {"exactWording": "Blanc encrypts Sync content on your device. On desktop, Blanc 2 uses Chromium’s local encryption service to protect the saved key. The server stores encrypted data under an opaque account identifier. It cannot read, index or merge the content. If you set up Sync with a name and passphrase, Blanc derives the key and identifier on your device, then discards the passphrase. Blanc never sends or stores that passphrase.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["desktopSync", "sync", "legacy"]},
+    {"exactWording": "You can also start Sync on a computer with a randomly generated key and identifier. A connected device can give you an eight-character pairing code that works for ten minutes. The server holds your Sync name, identifier and key encrypted with a key derived from that code. The server never sees the code. The pairing entry expires after ten minutes or is deleted sooner when collected or canceled.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["desktopSync", "sync", "legacy"]},
+    {"exactWording": "Recovery codes. For a Sync account created without a passphrase, Blanc 1 lets you copy a recovery code to the clipboard. It contains your Sync name, identifier and key. Anyone with it can read and change your synced data. Keep it somewhere safe. Mac beta 32, Windows build 977 and Linux build 982 cannot export a recovery code.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["desktopSync", "sync", "legacy"]},
+    {"exactWording": "If you lose every connected device and your passphrase or recovery code, Bananify cannot recover the data. See what happens when you erase your server copy.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["desktopSync", "sync", "legacy"]},
+    {"exactWording": "Shared Spaces (off by default). You can choose which Spaces to share in Settings → Sync on each participating device. On desktop, use your original profile. When it is on, the same end-to-end encryption covers the following information.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["desktopSync", "sync", "legacy"]},
+    {"exactWording": "License activation is available in Blanc 1. The Blanc 2 desktop beta has no license entry field. Read the Patron terms.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["legacy", "patron", "agreements"]},
+    {"exactWording": "Blanc Patron is handled by Polar, the merchant of record. Polar processes payment and contact details under its privacy policy. In Blanc 1, activation sends the license key, Blanc's public organization ID, and the generic label “Blanc” to Polar, and Blanc stores the activation locally.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["legacy", "patron", "agreements"]}
+  ],
+  "termsSource": "site/src/pages/terms.astro",
+  "termsClaims": [
+    {"exactWording": "These terms are an agreement between you and Bananify, the studio behind Blanc. They cover the Blanc 2 desktop beta and Blanc 1 for macOS, Windows and Linux, Blanc for iPhone and iPad, Blanc for Android, and blanc.day (formerly blancbrowser.com).", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["releases", "ios", "android", "legacy"]},
+    {"exactWording": "If you get Blanc through the App Store or Google Play, the store’s terms also apply to your use of that store. The Privacy Policy explains what each app stores and what it sends.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["agreements", "ios", "android"]},
+    {"exactWording": "Blanc is free for personal and business use. Features vary by platform and release. The download page lists the available versions.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["agreements"]},
+    {"exactWording": "Our original open-source code is available under the MIT License. It gives you the right to use, copy, modify, publish and redistribute that code. Nothing here limits, conditions or revokes those rights. If these terms conflict with the MIT License, the license governs that code.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["agreements"]},
+    {"exactWording": "Third-party software. Chromium and other third-party components have their own licenses. See the notices included with your build and the third-party notices.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["agreements"]},
+    {"exactWording": "Filter lists. Blanc redistributes EasyList, EasyPrivacy and the filter data derived from them under CC BY-SA 3.0 or later. Attribution and share-alike obligations apply.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["agreements"]},
+    {"exactWording": "Brand and artwork. A copyright license does not grant rights to the Blanc and Bananify Creative trademarks. You may publish your own build, but you may not present it as Blanc. See the asset license.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["agreements"]},
+    {"exactWording": "Blanc Patron is an optional monthly or yearly subscription that supports development. It does not unlock any feature. Browser features including ad and tracker blocking, encrypted Sync, private tabs, tab groups, Quiet Tabs, passkeys and Blanc Spaces stay free wherever available. Nothing free today moves behind Patron.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["patron", "agreements"]},
+    {"exactWording": "Polar is the merchant of record. It handles payment, applicable tax, recurring billing, cancellation and refunds under its terms. Your subscription renews automatically until you cancel. You can cancel anytime through Polar and keep your benefits through the end of the paid period. Supporters who made the earlier one-time purchase keep their benefits permanently at no further cost.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["agreements"]},
+    {"exactWording": "License activation is available in Blanc 1. The Blanc 2 desktop beta has no license entry field. You can send priority requests from the email address you used at checkout.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["patron", "agreements", "legacy"]},
+    {"exactWording": "Blancmail has its own terms and subscription. A Patron subscription or founding license doesn’t unlock Blancmail. Existing Blanc Bundle subscriptions keep their Patron benefits on supported browser platforms.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["agreements"]},
+    {"exactWording": "Extensions. The Blanc 2 desktop beta supports extensions from the Chrome Web Store. Check the permissions before you install one. An extension can read or change pages it has permission to access. Its provider’s terms and privacy policy apply.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["extensions"]},
+    {"exactWording": "Protected media. For protected playback with the Blanc 2 beta, use the separate streaming app on Apple silicon Macs and Windows x64. You sign in to each streaming service there. Each service’s terms and subscription requirements still apply.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["player", "companion"]},
+    {"exactWording": "Blanc 1 can ask your installed 1Password desktop app to fill a matching login when you explicitly request it. You need your own 1Password app and account, governed by your separate agreement with 1Password. In the Blanc 2 desktop beta, you can install a password manager extension instead.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["extensions", "legacy"]},
+    {"exactWording": "The Blanc 2 beta checks blanc.day for signed updates on Mac. On Windows it uses Blanc’s updater. On Linux, apt or dnf checks Blanc’s signed repository. Blanc 1 checks GitHub. On iPhone and iPad, updates come through the App Store. On Android, they come through Google Play.", "subject": "Blanc", "verdict": "qualified", "evidenceGroups": ["network", "ios", "android", "legacy"]}
   ]
 }

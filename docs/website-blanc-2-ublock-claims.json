@@ -1,0 +1,236 @@
+{
+  "reviewed": "2026-12-24",
+  "desktopEvidence": "docs/website-blanc-2-ad-blocking-claims.json",
+  "nextReview": {
+    "branch": "chromium/next",
+    "sourceSha": "455441a0b610e323e83aadad78a1eae9d3df77ba",
+    "qualification": "The Island host sets the provider to Blanc, hides the picker and disables uBlock controls in all three published desktop betas and on this branch. The separate uBO probe is for testing. This guide makes no promises about installing third-party extensions."
+  },
+  "legacy": {
+    "publicRelease": "v1.56.1",
+    "sourceSha": "0cdc2309e8dfb263d3796ba3e753d244a806af36",
+    "releaseEvidence": "docs/release-incidents/2026-12-18-v1.56.1.md",
+    "evidence": [
+      "src/main/ublock-platforms.json",
+      "src/main/blocking-providers.js",
+      "src/main/shield-model.js",
+      "src/renderer/overlay.html",
+      "src/renderer/overlay.js",
+      "copy/messages/en.json",
+      "ublock/upstream/manifest.json"
+    ],
+    "qualification": "The bundled Manifest V2 provider is optional for regular tabs on the listed native builds. Rosetta is excluded. The private session uses the built-in provider. Switching the provider requires a restart."
+  },
+  "retiredFrom": "site/src/pages/ublock-origin-after-chrome.astro",
+  "retiredWording": [
+    "Chrome stopped running full uBlock Origin. Blanc still includes it.",
+    "Since Chrome 138 in July 2025, Chrome has disabled Manifest V2 extensions for every user, and on August 31, 2026 Google removed the remaining ones from the Chrome Web Store. The full uBlock Origin is a Manifest V2 extension. Blanc, a desktop browser built on Chromium, includes it as an optional blocker.",
+    "The full uBlock Origin, not a Lite version.",
+    "The tools you used.",
+    "Blanc includes uBlock Origin 1.75.0 with its popup, dashboard, logger, element picker, custom filters and filter-list subscriptions.",
+    "Filter lists still update.",
+    "Filter lists can update on their own. uBlock Origin itself updates only with reviewed Blanc releases.",
+    "Not uBO Lite.",
+    "uBlock Origin Lite is a separate extension its developers built on Chrome’s newer Manifest V3 API, and it filters declaratively. Blanc includes the original uBlock Origin.",
+    "Three steps to switch.",
+    "1. Download Blanc.",
+    "Blanc is free for macOS, Windows and Linux. Download it here.",
+    "2. Choose uBlock Origin from the shield.",
+    "Click the shield on the island, choose uBlock Origin, then restart Blanc to apply it. Blanc Blocker stays the default until you switch.",
+    "3. Bring your settings, if you saved them.",
+    "uBlock Origin’s backup and restore work in Blanc, so a backup file from another browser can be restored in its dashboard. Advanced settings that point to custom resource URLs stay blocked.",
+    "Where it runs, and its limits.",
+    "uBlock Origin is available for regular tabs on Apple Silicon and Intel Macs, Windows x64 and Linux x64. Private tabs always use Blanc Blocker, and so does the Intel build when it runs under Rosetta on an Apple Silicon Mac. Each profile keeps its own uBlock Origin settings, and they are not synced.",
+    "uBlock Origin is the one extension Blanc includes; Blanc does not install other browser extensions. Blanc can offer it only while its Electron runtime can load Manifest V2 extensions. If a later build cannot, Blanc switches to Blanc Blocker with a notice and keeps your uBlock Origin settings.",
+    "uBlock Origin is an independent open-source project under the GPLv3 license. Blanc ships it with its source, license notices and Blanc’s adaptation patches, and is not affiliated with the uBlock Origin project.",
+    "Full uBlock Origin, in a calmer browser."
+  ],
+  "claims": [
+    {
+      "id": "ublock-1",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "uBlock Origin after Chrome | Ad blocking in Blanc 2 and Blanc 1",
+      "subject": "Blanc 2 and Blanc 1",
+      "evidenceGroups": [
+        "provider",
+        "legacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-2",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "The Blanc 2 desktop beta uses Blanc Blocker. Learn how to control ads and trackers per site, or turn on full uBlock Origin in supported Blanc 1 builds.",
+      "subject": "Blanc 2 and Blanc 1",
+      "evidenceGroups": [
+        "provider",
+        "controls",
+        "legacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-3",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "uBlock Origin.",
+      "subject": "Blanc 1",
+      "evidenceGroups": [
+        "legacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-4",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "The Blanc 2 desktop beta uses Blanc Blocker for ads and trackers. Only Blanc 1 lets you switch to full uBlock Origin from the Island’s shield.",
+      "subject": "Blanc 2 and Blanc 1",
+      "evidenceGroups": [
+        "provider",
+        "legacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-5",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "Still on Blanc 1?",
+      "subject": "Blanc 1",
+      "evidenceGroups": [
+        "legacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-6",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "Blanc 1.56.1 includes uBlock Origin 1.75.0 as an option for regular tabs on supported computers. Private tabs always use Blanc Blocker.",
+      "subject": "Blanc 1",
+      "evidenceGroups": [
+        "legacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-7",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "How do I turn on uBlock Origin?",
+      "subject": "Blanc 1",
+      "evidenceGroups": [
+        "legacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-8",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "Open a website in a regular tab and click the shield in the Island.",
+      "subject": "Blanc 1",
+      "evidenceGroups": [
+        "legacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-9",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "Next to Current blocker, click Change and choose uBlock Origin.",
+      "subject": "Blanc 1",
+      "evidenceGroups": [
+        "legacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-10",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "Choose Restart Blanc. Once it’s running again, click the shield and choose Open controls.",
+      "subject": "Blanc 1",
+      "evidenceGroups": [
+        "legacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-11",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "Which computers support it?",
+      "subject": "Blanc 1",
+      "evidenceGroups": [
+        "legacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-12",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "Use the Blanc 1 build for your Mac’s chip (Apple silicon or Intel) or the x64 build for Windows or Linux. The Intel build running under Rosetta on Apple silicon uses Blanc Blocker.",
+      "subject": "Blanc 1",
+      "evidenceGroups": [
+        "legacy"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-13",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "What happened to uBlock Origin in Chrome?",
+      "subject": "Chrome and uBlock Origin",
+      "evidenceGroups": [
+        "legacy"
+      ],
+      "externalSources": [
+        "https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-14",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "Full uBlock Origin relies on Manifest V2. Chrome ended support for those extensions with Chrome 139. See Google’s timeline.",
+      "subject": "Chrome and uBlock Origin",
+      "evidenceGroups": [
+        "legacy"
+      ],
+      "externalSources": [
+        "https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-15",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "uBlock Origin Lite is a separate extension built for Manifest V3. Blanc 1 bundles the original uBlock Origin, an independent open-source project.",
+      "subject": "Chrome and uBlock Origin",
+      "evidenceGroups": [
+        "legacy"
+      ],
+      "externalSources": [
+        "https://github.com/uBlockOrigin/uBOL-home",
+        "https://github.com/gorhill/uBlock"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-16",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "Blocking in Blanc 2.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults",
+        "controls"
+      ],
+      "verdict": "qualified"
+    },
+    {
+      "id": "ublock-17",
+      "source": "site/src/pages/ublock-origin-after-chrome.astro",
+      "exactWording": "Blanc Blocker is on by default. Click the shield in the Island to allow ads on one site or turn blocking back on.",
+      "subject": "Blanc 2 desktop",
+      "evidenceGroups": [
+        "defaults",
+        "controls"
+      ],
+      "verdict": "qualified"
+    }
+  ]
+}

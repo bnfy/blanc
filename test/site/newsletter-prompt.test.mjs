@@ -12,7 +12,7 @@ let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
 
-async function openPage(path = '/features/vertical-tabs', { width = 1440, state } = {}) {
+async function openPage(path = '/android-beta', { width = 1440, state } = {}) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin
     ? route.continue() : route.abort());
@@ -21,7 +21,12 @@ async function openPage(path = '/features/vertical-tabs', { width = 1440, state 
     localStorage.setItem('measurement-consent-v2', 'denied');
     if (value) localStorage.setItem(key, value);
   }, [KEY, state ? JSON.stringify(state) : null]);
-  await page.goto(`${baseURL}${path}`);
+  if (path) {
+    await page.goto(`${baseURL}${path}`);
+    // This short store page is the last page with the legacy prompt. Provide
+    // enough scroll distance to test reading time independently of the footer.
+    await page.addStyleTag({ content: 'main.reference-page { min-height: 320vh }' });
+  }
   return page;
 }
 
@@ -47,7 +52,7 @@ test('the card waits for both reading time and scroll depth, and never takes foc
 
 test('?newsletter-card shows it at once, even after Not now, and remembers nothing', async () => {
   const state = { dismissedAt: Date.now() };
-  const page = await openPage('/features/vertical-tabs?newsletter-card', { state });
+  const page = await openPage('/android-beta?newsletter-card', { state });
   try {
     await card(page).waitFor({ state: 'visible' });
     await card(page).getByRole('button', { name: 'Not now' }).click();
@@ -84,7 +89,7 @@ test('Not now hides it and keeps it away on later pages for 60 days', async () =
 test('an expired snooze invites again; a past request never does', async () => {
   const old = Date.now() - 61 * 24 * 60 * 60 * 1000;
   for (const [state, shows] of [[{ dismissedAt: old }, true], [{ requested: old }, false]]) {
-    const page = await openPage('/features/vertical-tabs', { state });
+    const page = await openPage('/android-beta', { state });
     try {
       await scrollTo(page, 0.5);
       await page.clock.fastForward(DWELL_MS);
@@ -95,9 +100,9 @@ test('an expired snooze invites again; a past request never does', async () => {
 });
 
 test('the homepage, legal, Mail, ambassador, Patron and Teams pages carry no card', async () => {
-  const page = await openPage('/privacy');
+  const page = await openPage(null);
   try {
-    for (const path of ['/', '/privacy', '/terms', '/mail', '/ambassadors', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/patron', '/teams', '/media']) {
+    for (const path of ['/', '/privacy', '/terms', '/mail', '/ambassadors', '/features/island', '/features/command-palette', '/features/mouse-gestures', '/features/glance', '/features/reopen-closed-tabs', '/features/tab-groups', '/features/vertical-tabs', '/features/quiet-tabs', '/features/start-page', '/features/spaces', '/features/profiles', '/features/sync', '/features/ad-blocking', '/features/private-tabs', '/features/security', '/bangs', '/ublock-origin-after-chrome', '/404', '/patron', '/teams', '/media']) {
       await page.goto(`${baseURL}${path}`);
       assert.equal(await card(page).count(), 0, path);
     }
@@ -106,7 +111,7 @@ test('the homepage, legal, Mail, ambassador, Patron and Teams pages carry no car
 
 for (const width of [390, 1440]) {
   test(`subscribing from the card at ${width}px confirms, offers Patron and stops future invitations`, async () => {
-    const page = await openPage('/features/vertical-tabs', { width });
+    const page = await openPage('/android-beta', { width });
     let body;
     await page.route(endpoint, route => { body = route.request().postDataJSON(); route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }); });
     try {

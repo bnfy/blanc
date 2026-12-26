@@ -203,7 +203,8 @@ test('only website paths skip the native unit matrix', () => {
     [['site/public/voice clip\nold name.mp3'], true, true],
     [['src/main/main.js', 'site/src/pages/index.astro'], true, false],
     [['package-lock.json'], true, false],
-    [['.github/workflows/site.yml'], true, false],
+    [['.github/workflows/site.yml'], true, true],
+    [['.github/workflows/unit-tests.yml'], true, false],
     [['docs/website-notes.md'], false, false],
     [['site-old/index.html'], false, false],
     [[], false, false],
@@ -242,4 +243,56 @@ test('the required merge gate only succeeds when the selected suites pass', () =
     const result = spawnSync('bash', ['-e', '-c', script], { env, encoding: 'utf8' });
     assert.equal(result.status, expected, values.join(':') + '\n' + result.stderr);
   }
+});
+
+test('site browser scheduling stays website-only for PRs and pushes', () => {
+  const paths = ['.github/workflows/site.yml', 'scripts/ci-website-paths.sh',
+    'test/unit/ci-website-only-gate.test.js', 'test/site/browser-shards.mjs', 'test/site/header.test.mjs'];
+  for (const event of ['pull_request', 'push']) {
+    for (const file of paths) {
+      assert.deepEqual(classify([file], event), {website: 'true', website_only: 'true', app: 'false'});
+    }
+    for (const file of ['package-lock.json', '.github/workflows/unit-tests.yml', 'src/main/main.js']) {
+      assert.deepEqual(classify([...paths, file], event), {website: 'true', website_only: 'false', app: 'true'});
+    }
+  }
+});
+
+test('browser matrix covers all files exactly once, including new suites', async () => {
+  const { splitSuites } = await import('../site/browser-shards.mjs');
+  const { build, browsers } = jobs(workflow('site.yml'));
+  assert.match(build, /actions\/upload-artifact@/);
+  assert.match(browsers, /needs: build/);
+  assert.match(browsers, /actions\/download-artifact@/);
+  assert.match(browsers, /fail-fast: false/);
+  assert.doesNotMatch(browsers, /continue-on-error|npm run build/);
+  assert.ok(browsers.includes('browser-shards.mjs ${{ matrix.shard }} ${{ strategy.job-total }}'));
+  const indices = JSON.parse(browsers.match(/shard: (\[.*\])/)[1]);
+  const files = fs.readdirSync(path.join(ROOT, 'test/site')).filter(f => f.endsWith('.test.mjs'));
+  assert.ok(indices.length > 1);
+  for (const input of [files, [...files, 'future-page.test.mjs']]) {
+    const shards = splitSuites(input, indices.length);
+    assert.deepEqual(shards, splitSuites([...input].reverse(), indices.length));
+    assert.deepEqual(indices.flatMap(i => shards[i].files).sort(), [...input].sort());
+    assert.ok(shards.every(s => s.files.length > 0));
+  }
+  assert.throws(() => splitSuites(files, 0));
+  assert.throws(() => splitSuites([], indices.length));
+});
+
+test('a failed browser test or invalid shard fails its job', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-shard-'));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const runner = path.join(dir, 'browser-shards.mjs');
+  fs.copyFileSync(path.join(ROOT, 'test/site/browser-shards.mjs'), runner);
+  const env = {...process.env};
+  delete env.NODE_TEST_CONTEXT;
+  const run = index => spawnSync(process.execPath, [runner, String(index), '1'], {env, encoding: 'utf8'});
+  fs.writeFileSync(path.join(dir, 'sample.test.mjs'), 'throw Error("fixture failure")');
+  const failure = run(0);
+  assert.match(failure.stdout + failure.stderr, /fixture failure/);
+  assert.equal(failure.status, 1);
+  fs.writeFileSync(path.join(dir, 'sample.test.mjs'), 'import test from "node:test"; test("ok", () => {});');
+  assert.equal(run(0).status, 0);
+  assert.equal(run(1).status, 1);
 });

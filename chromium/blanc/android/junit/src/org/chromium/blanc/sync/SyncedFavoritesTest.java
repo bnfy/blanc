@@ -237,6 +237,36 @@ public class SyncedFavoritesTest {
         assertEquals("no pass recorded yet: removed elsewhere", List.of("a"), urls(unknown.removeFromModel));
     }
 
+    // `arrived`: addresses this phone took from the runner and hasn't yet written down as held by both.
+
+    @Test
+    public void anArrivalTheRunnerNoLongerHasIsRemovedNotPublished() {
+        Plan plan = SyncedFavorites.plan(List.of(saved("a", 500)), List.of(), seen(), Map.of(), Map.of(), 1000, Set.of("a"));
+        assertEquals(List.of("a"), urls(plan.removeFromModel));
+        assertTrue(plan.addToRunner.isEmpty());
+        assertTrue("never written down as held by both", plan.seen.isEmpty());
+    }
+
+    @Test
+    public void anArrivalSavedAgainHereSinceTheLastPassIsPublished() {
+        Plan plan = SyncedFavorites.plan(List.of(saved("a", 2000)), List.of(), seen(), Map.of(), Map.of(), 1000, Set.of("a"));
+        assertEquals(List.of("a"), urls(plan.addToRunner));
+        assertTrue(plan.removeFromModel.isEmpty());
+    }
+
+    @Test
+    public void anArrivalChangesNothingElse() {
+        Plan both = SyncedFavorites.plan(List.of(entry("a")), List.of(entry("a")), seen(), Map.of(), Map.of(), 1000, Set.of("a"));
+        assertTrue(both.isEmpty());
+        assertEquals(seen("a"), both.seen);
+        // Not in Chromium yet (or it never took it): it is added again, never removed from the runner.
+        Plan missing = SyncedFavorites.plan(List.of(), List.of(entry("a")), seen(), Map.of(), Map.of(), 1000, Set.of("a"));
+        assertEquals(List.of("a"), urls(missing.addToModel));
+        assertTrue(missing.removeFromRunner.isEmpty());
+        Plan other = SyncedFavorites.plan(List.of(entry("b")), List.of(), seen(), Map.of(), Map.of(), 1000, Set.of("a"));
+        assertEquals("a favorite saved here still goes out", List.of("b"), urls(other.addToRunner));
+    }
+
     @Test
     public void aSecondPassWritesNothing() {
         List<Entry> mine = List.of(new Entry("a", "Mine", "Work"), entry("b"));

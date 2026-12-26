@@ -237,6 +237,43 @@ public class SyncSheetTest {
         assertTrue(shows(R.string.blanc_sync_error_offline));
     }
 
+    // A full account used to read as "Sync sent an unexpected response".
+    @Test
+    public void aFullAccountSaysSo() {
+        reply("sync.status", "{\"enabled\":true,\"handle\":\"tester\",\"lastError\":\"account-quota\"}");
+        open();
+        assertTrue(shows(R.string.blanc_shared_spaces_account_full));
+        assertFalse(shows(R.string.blanc_sync_error_server));
+    }
+
+    // The code works for ten minutes; the sheet used to show it for as long as it stayed open.
+    @Test
+    public void aCodeThatStillWorksIsShown() {
+        connected();
+        reply("sync.beginPairing", "{\"ok\":true,\"code\":\"K7MR4PX2\",\"expiresAt\":"
+                + (System.currentTimeMillis() + 600_000) + "}");
+        open();
+        action(R.string.blanc_settings_sync_add_another_device).performClick();
+        assertTrue(showsText("K7MR-4PX2"));
+        assertFalse(shows(R.string.blanc_settings_sync_pairing_expired));
+    }
+
+    @Test
+    public void aCodeThatHasStoppedWorkingIsTakenDownAndTheSheetSaysSo() {
+        connected();
+        reply("sync.beginPairing", "{\"ok\":true,\"code\":\"K7MR4PX2\",\"expiresAt\":"
+                + (System.currentTimeMillis() - 1) + "}");
+        open();
+        action(R.string.blanc_settings_sync_add_another_device).performClick();
+        assertFalse(showsText("K7MR-4PX2"));
+        assertTrue(shows(R.string.blanc_settings_sync_pairing_expired));
+        assertNotNull(action(R.string.blanc_settings_sync_add_another_device));
+        // Nothing is left to cancel when the sheet closes.
+        ShadowDialog.getLatestDialog().dismiss();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertFalse(mCalls.toString(), mCalls.toString().contains("sync.cancelPairing"));
+    }
+
     private View backArrow() {
         String back = mActivity.getString(R.string.blanc_pill_back);
         for (View view : views()) {

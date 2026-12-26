@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 const runner = path.resolve(here, '../blanc/services/sync_runner');
-const SHIMS = ['crypto', 'fs', 'path', 'os', 'child_process', 'async_hooks', 'url', 'electron', 'spaces', 'desktop-spaces', 'desktop-tabs'];
+const SHIMS = ['crypto', 'fs', 'path', 'os', 'child_process', 'async_hooks', 'url', 'electron', 'spaces', 'desktop-spaces', 'desktop-tabs', 'favorites-mirror'];
 const EXTERNAL = {crypto: 'crypto', 'node:crypto': 'crypto', fs: 'fs', 'node:fs': 'fs', path: 'path', 'node:path': 'path',
   os: 'os', child_process: 'child_process', 'node:async_hooks': 'async_hooks', 'node:url': 'url', electron: 'electron'};
 
@@ -21,11 +21,31 @@ export const MANAGER_OFF = "__require('src/main/bookmarks.js').setManagerLive(fa
 // A value as JavaScript source, safe wherever the bundle is read.
 const literal = value => JSON.stringify(value).replace(/[<>\u2028\u2029]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 
+// Every script and JSON file of a tag's src/, and its package.json, in two git calls: a call for
+// each module a bundle takes would be a couple of hundred.
+const sources = new Map();
+function sourcesAt(tag) {
+  if (sources.has(tag)) return sources.get(tag);
+  const git = (args, input) => execFileSync('git', ['-C', root, ...args], {input, maxBuffer: 1e9, stdio: ['pipe', 'pipe', 'ignore']});
+  const files = git(['ls-tree', '-r', '-z', '--name-only', tag, 'src', 'package.json']).toString()
+    .split('\0').filter(file => /\.(js|json)$/.test(file) && !file.includes('\n'));
+  const out = git(['cat-file', '--batch'], files.map(file => `${tag}:${file}\n`).join(''));
+  const found = new Map();
+  let at = 0;
+  for (const file of files) {
+    const end = out.indexOf(10, at);
+    const size = Number(/ blob (\d+)$/.exec(out.toString('utf8', at, end))?.[1]);
+    if (!Number.isInteger(size)) throw Error(`cannot read ${tag}:${file}`);
+    found.set(file, out.toString('utf8', end + 1, end + 1 + size));
+    at = end + 1 + size + 1;
+  }
+  sources.set(tag, found);
+  return found;
+}
+
 export function bundle(tag) {
-  const show = file => {
-    try { return execFileSync('git', ['-C', root, 'show', `${tag}:${file}`], {encoding: 'utf8', maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore']}); }
-    catch { return null; }
-  };
+  const files = sourcesAt(tag);
+  const show = file => files.get(file) ?? null;
   const modules = new Map(), maps = new Map();
   const visit = target => {
     const id = [target, `${target}.js`, `${target}.json`].find(file => modules.has(file) || show(file) != null);
@@ -50,8 +70,10 @@ export function bundle(tag) {
   visit('src/main/document-policy.js');
   const synced = /const SYNCED_KEYS = (\[[^\]]*\]);/.exec(modules.get('src/main/settings.js'));
   if (!synced) throw Error('SYNCED_KEYS not found in settings.js');
-  // startPagePins rides in the settings payload but isn't one of settings.js's own keys.
-  const known = literal([...JSON.parse(synced[1].replace(/'/g, '"')), 'startPagePins']);
+  // startPagePins and, from v1.50.0, favoritesLayout ride in the settings payload but aren't
+  // settings.js's own keys: sync.js gives them to their own stores.
+  const hasLayout = modules.has('src/main/favorites-layout.js');
+  const known = literal([...JSON.parse(synced[1].replace(/'/g, '"')), 'startPagePins', ...(hasLayout ? ['favoritesLayout'] : [])]);
   // The Favorites manager's two behaviors (bnfy/blanc#1590) leave results only its folder tree
   // shows; the fork's Favorites pages are the flat list until it adopts the tree (D40), so a
   // tag that has the switch turns them off before Sync can merge or import anything.
@@ -85,9 +107,9 @@ if (desktopVisualThemes) knownSettings.push('visualTheme');
 __keepUnknownSettings(knownSettings);
 __require('src/main/sync.js');
 ${managerOff}__require('shim:electron').__sealFlush();
-__require('src/main/sync.js').init();
+${hasLayout ? '__adoptKeptLayout();\n' : ''}__require('src/main/sync.js').init();
 __listen();
-`;
+${hasLayout ? "// Another device's folders and order reach the browser as a change to Favorites.\n__require('src/main/favorites-layout.js').onMerged(() => __host.emit('favorites', ''));\n" : ''}`;
 }
 
 export const sha256 = text => crypto.createHash('sha256').update(text).digest('hex');

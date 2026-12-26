@@ -1,46 +1,79 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Blanc2Header from '../components/Blanc2Header.astro';
+import Blanc2Footer from '../components/Blanc2Footer.astro';
+import '../styles/blanc-2/guide.css';
+import '../styles/blanc-2/ublock.css';
 ---
 <BaseLayout
-  title={"Full uBlock Origin After Chrome Disabled Manifest V2 | Blanc"}
-  description={"Full uBlock Origin 1.75.0 (Manifest V2), included in Blanc. Optional for regular tabs on supported builds; private tabs use Blanc Blocker."}
+  title="uBlock Origin after Chrome | Ad blocking in Blanc 2 and Blanc 1"
+  description="The Blanc 2 desktop beta uses Blanc Blocker. Learn how to control ads and trackers per site, or turn on full uBlock Origin in supported Blanc 1 builds."
   path="/ublock-origin-after-chrome"
   page="ublock-origin-after-chrome"
-  current="features"
-  ogDescription={"Chrome no longer runs full uBlock Origin. Blanc includes it as an optional blocker for regular tabs on supported builds."}
+  newsletterPrompt={false}
+  social="rich"
+  ogImage="/feature-ublock-origin.png"
+  ogImageAlt="uBlock Origin in Blanc. A boxer in orange gloves punches toward the camera."
 >
   <script type="application/ld+json" is:inline slot="head">
-{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"uBlock Origin after Chrome","item":"https://blanc.day/ublock-origin-after-chrome"}]}
-</script>
+    {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Ad blocking","item":"https://blanc.day/features/ad-blocking"},{"@type":"ListItem","position":3,"name":"uBlock Origin after Chrome","item":"https://blanc.day/ublock-origin-after-chrome"}]}
+  </script>
+  <Blanc2Header slot="header" page="ublock-origin-after-chrome" />
+  <Blanc2Footer slot="footer" />
 
-<main id="main-content" class="feature-page feature-detail-page">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">home</a><span aria-hidden="true">/</span><span aria-current="page">ublock origin after chrome</span></nav>
-  <section class="feature-hero feature-hero--detail feature-hero--text" aria-labelledby="ubo-chrome-title">
-    <h1 id="ubo-chrome-title">Chrome stopped running full uBlock Origin. Blanc still includes it.</h1>
-    <p>Since Chrome 138 in July 2025, Chrome has disabled Manifest V2 extensions for every user, and on August 31, 2026 Google removed the remaining ones from the Chrome Web Store. The full uBlock Origin is a Manifest V2 extension. Blanc, a desktop browser built on Chromium, includes it as an optional blocker.</p>
-    <a class="text-link" href="https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline">Read Google’s Manifest V2 timeline <span aria-hidden="true">↗</span></a>
-  </section>
+  <main id="main-content" class="blanc-guide ubo-guide">
+    <section class="guide-intro" aria-labelledby="ubo-chrome-title">
+      <div>
+        <a class="guide-back" href="/features/ad-blocking">← Ad blocking</a>
+        <h1 id="ubo-chrome-title">uBlock<br /> Origin<span>.</span></h1>
+        <p>The Blanc 2 desktop beta uses <b>Blanc Blocker</b> for ads and trackers. Only <b>Blanc 1</b> lets you switch to full uBlock Origin from the Island’s shield.</p>
+        <div class="guide-actions">
+          <a class="guide-button" href="/features/ad-blocking#try-blocking">Try Blanc Blocker <span aria-hidden="true">↗</span></a>
+          <a href="#blanc-1">Blanc 1 setup <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="ubo-art" aria-hidden="true">
+        <img src="/blanc-2/boxer.webp" width="1254" height="1254" alt="" fetchpriority="high" />
+        <svg viewBox="0 0 120 120" fill="currentColor">
+          <path d="M73 91C54 84 3 55 7 44S54 69 73 91M90 77C65 61 32 16 42 10S84 57 90 77M108 71C100 49 87 1 101 3S113 50 108 71M66 109C46 107 0 99 2 89S52 100 66 109"/>
+        </svg>
+      </div>
+    </section>
 
-  <section class="feature-copy-grid feature-copy-grid--top" aria-labelledby="ubo-chrome-what-title">
-    <div><h2 id="ubo-chrome-what-title">The full uBlock Origin, not a Lite version.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>The tools you used.</h3><p>Blanc includes uBlock Origin 1.75.0 with its popup, dashboard, logger, element picker, custom filters and filter-list subscriptions.</p></article>
-      <article><h3>Filter lists still update.</h3><p>Filter lists can update on their own. uBlock Origin itself updates only with reviewed Blanc releases.</p></article>
-      <article><h3>Not uBO Lite.</h3><p>uBlock Origin Lite is a separate extension its developers built on Chrome’s newer Manifest V3 API, and it filters declaratively. Blanc includes the original uBlock Origin.</p><a class="text-link" href="https://github.com/uBlockOrigin/uBOL-home">About uBlock Origin Lite <span aria-hidden="true">↗</span></a></article>
-    </div>
-  </section>
+    <section class="guide-steps" id="blanc-1" aria-labelledby="ubo-chrome-switch-title">
+      <div class="guide-split">
+        <div>
+          <h2 id="ubo-chrome-switch-title">Still on<br /> Blanc 1<span>?</span></h2>
+          <p>Blanc 1.56.1 includes uBlock Origin 1.75.0 as an option for regular tabs on supported computers. Private tabs always use Blanc Blocker.</p>
+          <a class="ubo-legacy" href="/download#legacy" data-track="feature_cta_click" data-feature="ublock-origin-after-chrome" data-cta-position="legacy">Download Blanc 1 <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="guide-answers">
+          <details open>
+            <summary>How do I turn on uBlock Origin?</summary>
+            <ol>
+              <li>Open a website in a regular tab and click the shield in the Island.</li>
+              <li>Next to <b>Current blocker</b>, click <b>Change</b> and choose <b>uBlock Origin</b>.</li>
+              <li>Choose <b>Restart Blanc</b>. Once it’s running again, click the shield and choose <b>Open controls</b>.</li>
+            </ol>
+          </details>
+          <details>
+            <summary>Which computers support it?</summary>
+            <p>Use the Blanc 1 build for your Mac’s chip (Apple silicon or Intel) or the x64 build for Windows or Linux. The Intel build running under Rosetta on Apple silicon uses Blanc Blocker.</p>
+          </details>
+          <details>
+            <summary>What happened to uBlock Origin in Chrome?</summary>
+            <p>Full uBlock Origin relies on Manifest V2. Chrome ended support for those extensions with Chrome 139. See <a href="https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline">Google’s timeline</a>.</p>
+            <p><a href="https://github.com/uBlockOrigin/uBOL-home">uBlock Origin Lite</a> is a separate extension built for Manifest V3. Blanc 1 bundles the <a href="https://github.com/gorhill/uBlock">original uBlock Origin</a>, an independent open-source project.</p>
+          </details>
+        </div>
+      </div>
+    </section>
 
-  <section class="feature-copy-grid" aria-labelledby="ubo-chrome-switch-title">
-    <div><h2 id="ubo-chrome-switch-title">Three steps to switch.</h2></div>
-    <div class="feature-copy-list">
-      <article><h3>1. Download Blanc.</h3><p>Blanc is free for macOS, Windows and Linux. <a href="/download">Download it here</a>.</p></article>
-      <article><h3>2. Choose uBlock Origin from the shield.</h3><p>Click the shield on the island, choose uBlock Origin, then restart Blanc to apply it. Blanc Blocker stays the default until you switch.</p></article>
-      <article><h3>3. Bring your settings, if you saved them.</h3><p>uBlock Origin’s backup and restore work in Blanc, so a backup file from another browser can be restored in its dashboard. Advanced settings that point to custom resource URLs stay blocked.</p></article>
-    </div>
-  </section>
-
-  <aside class="truth-note" aria-labelledby="ubo-chrome-note-title"><h2 id="ubo-chrome-note-title">Where it runs, and its limits.</h2><p>uBlock Origin is available for regular tabs on Apple Silicon and Intel Macs, Windows x64 and Linux x64. Private tabs always use Blanc Blocker, and so does the Intel build when it runs under Rosetta on an Apple Silicon Mac. Each profile keeps its own uBlock Origin settings, and they are not synced.</p><p>uBlock Origin is the one extension Blanc includes; Blanc does not install other browser extensions. Blanc can offer it only while its Electron runtime can load Manifest V2 extensions. If a later build cannot, Blanc switches to Blanc Blocker with a notice and keeps your uBlock Origin settings.</p><p>uBlock Origin is an independent open-source project under the GPLv3 license. Blanc ships it with its source, license notices and Blanc’s adaptation patches, and is not affiliated with the uBlock Origin project.</p><a class="text-link" href="https://github.com/gorhill/uBlock">uBlock Origin on GitHub <span aria-hidden="true">↗</span></a></aside>
-
-  <section class="feature-close" aria-labelledby="ubo-chrome-close-title"><h2 id="ubo-chrome-close-title">Full uBlock Origin, in a calmer browser.</h2><a class="cta" href="/download" data-track="feature_cta_click" data-feature="ublock-origin-after-chrome" data-cta-position="feature-close">Download Blanc</a></section>
-</main>
+    <section class="guide-end" aria-labelledby="ubo-chrome-close-title">
+      <img src="/blocker-shield-bronze.webp" width="960" height="960" loading="lazy" alt="" />
+      <h2 id="ubo-chrome-close-title">Blocking in Blanc 2<span>.</span></h2>
+      <p>Blanc Blocker is on by default. Click the shield in the Island to allow ads on one site or turn blocking back on.</p>
+      <a class="guide-button" href="/download#betas" data-track="feature_cta_click" data-feature="ublock-origin-after-chrome" data-cta-position="feature-close">Download the beta <span aria-hidden="true">↓</span></a>
+    </section>
+  </main>
 </BaseLayout>

@@ -1,0 +1,23 @@
+---
+const icons = ['Paint-2.svg', 'youtube.com.png', 'notion.so.png', 'reddit.com.png', 'github.com.png', 'netflix.com.png'];
+---
+<div class="kick-preview" role="group" aria-label="Kickturn preview">
+  <div class="kick-screen" aria-hidden="true">
+    <img class="kick-night" src="/blanc-2/start-page-kickturn-night.webp" alt="" width="1672" height="941" loading="lazy" />
+    <img class="kick-day" src="/blanc-2/start-page-kickturn.webp" alt="" width="1672" height="941" loading="lazy" />
+    <svg viewBox="0 0 1672 941">
+      <path d="M1465 616Q1432 625 1401 625C1392 625 1393 619 1400 618Q1429 618 1465 614ZM1472 621Q1434 641 1420 640C1411 639 1413 634 1419 633Q1443 628 1472 619ZM1476 627Q1464 639 1449 646C1440 649 1441 642 1445 640Q1459 635 1476 625Z"/>
+    </svg>
+    <div class="kick-clock"><span>7</span><span>19</span><i>:</i>29</div>
+    <span class="kick-date">Wednesday, December 23</span>
+    <div class="kick-sites">
+      {icons.map(name => <span><img src={'/blanc-2/' + name} alt="" /></span>)}
+    </div>
+  </div>
+  <div class="kick-controls">
+    <label><input type="checkbox" role="switch" name="night" />Dark</label>
+    <label><input type="checkbox" role="switch" name="hour24" />24-hour clock</label>
+    <label><input type="checkbox" role="switch" name="shortcuts" checked />Shortcuts</label>
+    <label><input type="checkbox" role="switch" name="strokes" checked />Brush strokes</label>
+  </div>
+</div>
