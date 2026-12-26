@@ -6,8 +6,14 @@ const {createSyncFixture} = require(path.resolve(__dirname, '../../../../test/de
 const {quietMinute} = require('./fork-favorites.cjs');
 
 createSyncFixture().then(fixture => {
-  // 'quiet' clears the per-minute counters, as a quiet minute would.
-  parentPort.on('message', () => {
+  // 'quiet' clears the per-minute counters, as a quiet minute would; 'uploads' counts what every
+  // device has uploaded to one store so far.
+  parentPort.on('message', message => {
+    if (message.uploads) {
+      const uploads = fixture.requests.filter(r => r.method === 'PUT' && r.store === message.uploads).length;
+      parentPort.postMessage({uploads});
+      return;
+    }
     quietMinute(fixture);
     parentPort.postMessage({quiet: true});
   });

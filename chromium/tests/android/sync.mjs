@@ -238,6 +238,40 @@ async function main(argv) {
       return new Set(kept).has('https://saved.example/') ? [] : [kept.join()];
     });
 
+    // Every upload makes the account's other open devices download the store, and they used to upload
+    // in turn, for as long as two were on (bnfy/blanc#2185).
+    await check('Favorites that did not change are not uploaded', async () => {
+      const device = await startedPeer('Quiet');
+      const {code} = await device.sync.beginPairing();
+      await value('sync.joinWithCode', [code]);
+      await until(async () => holds(await value('test.favorites'), FIRST), 'the Favorite in Chromium');
+      const books = device.module('bookmarks');
+      // What two passes on each device upload.
+      const round = async () => {
+        const before = await worker.uploads('bookmarks');
+        for (let n = 0; n < 2; n++) {
+          await worker.quiet();
+          await value('sync.resetRequestWindowForTest');
+          await value('sync.syncNow', [], 120);
+          device.sync.resetRequestWindowForTest();
+          await device.sync.syncNow(['bookmarks']);
+        }
+        return (await worker.uploads('bookmarks')) - before;
+      };
+      await round();
+      const quiet = [await round(), await round()];
+      await value('bookmarks.saveFavorite', [PHONE, 'Phone']);
+      const saved = await round();
+      const arrived = holds(books.listBookmarks(), PHONE);
+      books.removeBookmark([...books.listBookmarks()].find(item => item.url === FIRST).id);
+      const removed = await round();
+      await until(async () => !holds(await value('test.favorites'), FIRST), 'the delete in Chromium');
+      const kept = holds(await value('test.favorites'), PHONE);
+      return [...(quiet.some(Boolean) ? [`uploads with nothing changed: ${quiet.join(', ')}`] : []),
+        ...(saved === 1 ? [] : [`uploads for one new Favorite: ${saved}`]), ...(arrived ? [] : ['the new Favorite did not arrive']),
+        ...(removed === 1 ? [] : [`uploads for one delete: ${removed}`]), ...(kept ? [] : ['the phone lost its own Favorite'])];
+    });
+
     // Folder paths travel whole (" › " inside one folder string), so the peer here, on the shared bundle
     // that predates nested folders, stands in for an older desktop too.
     await check('nested folders and renames cross both ways', async () => {

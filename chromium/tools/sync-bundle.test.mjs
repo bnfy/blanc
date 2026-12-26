@@ -100,6 +100,53 @@ test('the icon of a tab opened after Sync was on reaches the other device', asyn
   }
 });
 
+// Shipping up to v1.56.1 uploaded Favorites after every download. An upload makes every other
+// open device download them, so two devices with nothing to say went on in turn (bnfy/blanc#2185).
+test('Favorites that did not change are not uploaded', async () => {
+  const worker = await createSyncFixture();
+  try {
+    const first = peer('First', await worker.clientEndpoint('first')), second = peer('Second', await worker.clientEndpoint('second'));
+    assert.equal((await first.sync.startNew({handle: 'tester'})).ok, true);
+    const saved = device => device.module('bookmarks');
+    saved(first).saveFavorite('https://example.org/one', 'One');
+    saved(first).saveFavorite('https://example.org/two', 'Two');
+    await first.pass();
+    first.sync.resetRequestWindowForTest();
+    assert.equal((await second.sync.joinWithCode((await first.sync.beginPairing()).code)).ok, true);
+    const round = async () => {
+      const from = worker.requests.length;
+      for (let n = 0; n < 2; n++) for (const device of [first, second]) {
+        device.sync.resetRequestWindowForTest();
+        await device.sync.syncNow(['bookmarks']);
+      }
+      return worker.requests.slice(from).filter(r => r.method === 'PUT' && r.store === 'bookmarks').length;
+    };
+    await round();
+    assert.equal(await round(), 0, 'nothing new');
+    saved(second).saveFavorite('https://example.org/three', 'Three');
+    assert.equal(await round(), 1, 'a new favorite goes up once');
+    assert.deepEqual(urls(first), ['https://example.org/one', 'https://example.org/three', 'https://example.org/two']);
+    saved(first).removeBookmark([...saved(first).listBookmarks()].find(b => b.url.endsWith('/two')).id);
+    assert.equal(await round(), 1, 'so does a delete');
+    assert.deepEqual(urls(second), ['https://example.org/one', 'https://example.org/three']);
+    assert.equal(await round(), 0);
+  } finally {
+    await worker.close();
+  }
+});
+
+// The rule is shipping's, carried until the pinned tag has it.
+test('the added Favorites rule is shipping\'s own, and a tag that has it gets no second one', () => {
+  const builder = fs.readFileSync(path.join(here, 'build-sync-bundle.mjs'), 'utf8');
+  assert.match(builder, /id === 'src\/main\/sync\.js' && !\/\\bfavoritesUpToDate\\b\/\.test\(source\)/);
+  const shipping = fs.readFileSync(path.resolve(here, '../../src/main/bookmark-data.js'), 'utf8');
+  const rule = text => /function favoritesUpToDate[\s\S]*?\n *\}\n/.exec(text)?.[0].split('\n').map(line => line.trim()).join('\n');
+  const added = rule(fs.readFileSync(path.join(runner, 'shims/favorites-quiet.js'), 'utf8'));
+  assert.ok(added);
+  // This branch gets shipping's copy with the next merge of main.
+  if (shipping.includes('function favoritesUpToDate')) assert.equal(added, rule(shipping));
+});
+
 test('a setting this bundle does not know survives a merge and is published again', async () => {
   const device = peer('Keeps', 'http://127.0.0.1:1');
   const settings = device.module('settings');
