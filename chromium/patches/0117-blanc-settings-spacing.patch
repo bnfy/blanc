@@ -110,14 +110,13 @@ index ac11f43..fd3f34b 100644
                aria-roledescription="$i18n{subpageArrowRoleDescription}">
            </cr-icon-button>
 diff --git a/chrome/browser/resources/settings/settings_shared_lit.css b/chrome/browser/resources/settings/settings_shared_lit.css
-index e3fa333..6fb83c0 100644
+index e3fa333..720b527 100644
 --- a/chrome/browser/resources/settings/settings_shared_lit.css
 +++ b/chrome/browser/resources/settings/settings_shared_lit.css
-@@ -557,3 +557,66 @@ cr-button:active {
-   min-height: 0;
-   padding-block-end: 14px;
+@@ -553,7 +553,66 @@ cr-button:active {
+   padding-block: 0 8px;
  }
-+
+ 
 +/* Blanc (polish, 2026-11-25): a row's text never runs up to the switch,
 + * menu or button beside it. Chromium's own switch rows keep about 20px;
 + * rows built from a text block and a control now keep the same. */
@@ -128,7 +127,7 @@ index e3fa333..6fb83c0 100644
 +
 +/* Blanc Blocker. The status carries the live, localized health message.
 + * Keep the shield neutral even when blocking is off or still starting. */
-+#blancBlockingStatus {
+ #blancBlockingStatus {
 +  background: var(--blanc-accent-ring);
 +  border: 0;
 +  border-radius: 14px;
@@ -136,6 +135,8 @@ index e3fa333..6fb83c0 100644
 +  font-weight: 650;
 +  gap: 9px;
 +  margin: 0 var(--cr-section-padding) 12px;
+   min-height: 0;
+-  padding-block-end: 14px;
 +  overflow-wrap: anywhere;
 +  padding: 10px 12px;
 +}
@@ -179,7 +180,7 @@ index e3fa333..6fb83c0 100644
 +#blancExceptionAdd {
 +  border-radius: 20px;
 +  font-weight: 650;
-+}
+ }
 diff --git a/chrome/browser/resources/settings/system_page/system_page.css b/chrome/browser/resources/settings/system_page/system_page.css
 index 83e6dfb..0d2f484 100644
 --- a/chrome/browser/resources/settings/system_page/system_page.css

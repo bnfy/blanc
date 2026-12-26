@@ -1367,7 +1367,7 @@
     "chrome/browser/resources/settings/settings_menu/settings_menu.ts": "f332751a9b4a20cc2f5fbd57d0ab82a0a021688a1a40b46bf60c7f8d530baed2",
     "chrome/browser/resources/settings/settings_page/settings_section.css": "8fc3260d479f93a7522af64d4796eb3b9eb19a503bc79f3bd1c24d44bcd82408",
     "chrome/browser/resources/settings/settings_page/settings_subpage.css": "be73d4eacb88e989ec80db4d2d9c5562c00b18410718c392ec934d6cf2b1fd7d",
-    "chrome/browser/resources/settings/settings_shared_lit.css": "9087cb64d45c60f7eea634b3637b04bb412bc26f1844531fc1b3ba520fbc68b2",
+    "chrome/browser/resources/settings/settings_shared_lit.css": "fe7a5f272131f540950f9c107bb0cdb556294946757d2489a26519e5ba9abed0",
     "chrome/browser/resources/settings/settings_ui/settings_ui.css": "9e59bf2e95b63e9298e8385105b99130154c8c25fe9c023068e762edbab7443b",
     "chrome/browser/resources/settings/settings_ui/settings_ui.html.ts": "f695944717f97ee67c4ee702411749ff25b48acead5b331d8228d798f99b5606",
     "chrome/browser/resources/settings/settings_ui/settings_ui.ts": "0053ab0ae818db6d55c1954080602d21e178fe1902acc3720474fea0d0e5012a",
