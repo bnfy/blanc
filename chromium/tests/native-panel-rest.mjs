@@ -66,6 +66,29 @@ try{
  assert.ok(result.rest.spacesUnchanged,'the Spaces list did not change during the rest');
  assert.equal(log.announced,0,`an unchanged Spaces list was announced ${log.announced} times`);
  result.checks.push('an unchanged Spaces list was not announced');
+ // After resting on a tab, typing must hand selection back to the keyboard.
+ // Exercise the real overlay and scroll port, including a wrap past the fold.
+ const input=w.frame('overlay').locator('#addressInput');
+ await input.evaluate(e=>{e.focus();e.select();});
+ await f.host.send('Input.insertText',{text:'/'});
+ const selection=()=>w.hostEval(`(()=>{const d=${OV},list=d.getElementById('islandList');
+  const rows=[...list.querySelectorAll('.command-row')],active=rows.find(r=>r.classList.contains('active'));
+  if(!active)return null;
+  const r=active.getBoundingClientRect(),port=list.getBoundingClientRect();
+  return {index:rows.indexOf(active),count:rows.length,visible:r.top>=port.top-1&&r.bottom<=port.bottom+1,
+    target:list.querySelectorAll('.row-enter').length===1&&!!active.querySelector('.row-enter'),
+    focused:d.activeElement.id==='addressInput'};})()`);
+ const chosen=async index=>w.waitFor(selection,s=>s&&s.index===(index<0?s.count-1:index)&&s.visible&&s.target&&s.focused,
+   'command '+index+' visible with the Enter indicator and address focus',3000);
+ await chosen(0);
+ const widths=await w.frame('overlay').locator('.command-row .row-cmd').evaluateAll(
+   pills=>pills.map(pill=>pill.getBoundingClientRect().width));
+ assert.ok(new Set(widths).size>2,'command pills fit their individual labels');
+ await input.press('ArrowUp');await chosen(-1);
+ await input.press('ArrowDown');await chosen(0);
+ await input.press('ArrowDown');await chosen(1);
+ await f.host.send('Input.insertText',{text:'s'});await chosen(0);
+ result.checks.push('commands wrap, scroll into view and reset on edits without moving focus');
  result.result='pass';
 }catch(error){result.result=error.code==='BLANC_ENVIRONMENT_STOP'?'blocked-environment':'fail';result.error=String(error.stack);process.exitCode=1;}
 finally{

@@ -227,6 +227,12 @@ try{
   await tabPump();console.log('tabs: peer published; checking consent-off');
   assert.equal(device.sync.listRemoteDevices().length,0,'Mac published no tabs before consent');
   await openSync();await act('share-tabs-on');console.log('tabs: sharing requested');
+  // The switch's own reply: a change that worked says nothing went wrong. The box is checked on
+  // the click; the page's notice comes only once the runner has answered, so wait for that.
+  await until(()=>rpc('sync.status'),s=>s?.syncTabs===true,'the runner shares tabs');await sleep(2000);
+  const switched=await w.call('settingsSyncPairingDom');
+  assert.equal(switched.shareTabs,true,'the switch is on');
+  assert.equal(switched.error,'','no error after turning the switch on');
   await until(async()=>{await tabPump();return {peer:device.sync.listRemoteDevices(),mac:await w.api('listRemoteTabs')};},v=>v.peer.some(d=>d.tabs.some(t=>t.url===macUrl))&&v.mac.some(d=>d.tabs.some(t=>t.url===peerUrl)),'tabs both ways');
   console.log('tabs: both inventories converged');
   await until(async()=>{await tabPump();return device.sync.listRemoteDevices();},rows=>rows.some(d=>d.tabs.some(t=>t.url===macUrl&&device.module('tabicons-model').validIconData(t.favicon))),'real native icon on peer');
@@ -303,10 +309,19 @@ try{
  await check('native title edit, folder move and folder rename from Mac merge on peer',async()=>{
   const row=(await nativeFavorites()).find(x=>x.url===later);
   await w.native('desktopSyncRenameFavorite',[later,'Mac renamed title']);
-  await w.call('openFavoritesSheet');
-  await until(()=>w.hostEval(`document.querySelector('#sheet')?.contentWindow?.bowserPages?.bookmarks !== undefined`),Boolean,'Favorites sheet bridge');
-  await w.hostEval(`document.querySelector('#sheet').contentWindow.bowserPages.bookmarks.setFolder(${JSON.stringify(row.id)},'Mac folder')`);
-  await w.hostEval(`document.querySelector('#sheet').contentWindow.bowserPages.bookmarks.renameFolder('Mac folder','Mac renamed')`);
+  // Favorites is a page in a tab of its own (it was a sheet until November 2026).
+  const from=String((await w.snapshot()).activeTabId);
+  assert.equal(await w.native('previewPageCommand',['bookmarks']),true);
+  const opened=await w.waitForState(x=>x.tabs.find(t=>t.id===x.activeTabId)?.url==='blanc://bookmarks/',{timeout:10000});
+  const favoritesTab=String(opened.activeTabId);
+  await until(()=>w.call('favoritesPageReady'),Boolean,'Favorites page');
+  const favorites=await tabPage(w,favoritesTab);
+  // The page moves a Favorite only into a folder that exists.
+  const bridge=call=>favorites.evalExpression(`window.bowserPages.bookmarks.${call}`);
+  assert.equal((await bridge(`createFolder(null,'Mac folder')`)).ok,true,'folder made');
+  assert.equal((await bridge(`setFolder(${JSON.stringify(row.id)},'Mac folder')`)).ok,true,'Favorite moved');
+  assert.equal((await bridge(`renameFolder('Mac folder','Mac renamed')`)).ok,true,'folder renamed');
+  await w.call('activateTab',from);await w.call('closeTab',favoritesTab);
   await until(async()=>{await pump();return peerFavorites();},l=>l.some(x=>x.url===later&&x.folder==='Mac renamed'&&x.title==='Mac renamed title'),'Mac folder edit');
  });
  await check('peer title rename and folder move merge on Mac',async()=>{

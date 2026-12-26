@@ -10,9 +10,11 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <vector>
 
 #include "blanc/buildflags.h"
 #include "base/files/file_path.h"
+#include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/observer_list.h"
@@ -20,6 +22,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/timer/timer.h"
 #include "base/values.h"
+#include "blanc/browser/sync/runner_wait.h"
 #include "blanc/services/sync_runner/sync_runner_proxy.h"
 #include "chrome/browser/profiles/keep_alive/scoped_profile_keep_alive.h"
 #include "chrome/browser/profiles/profile_observer.h"
@@ -27,7 +30,7 @@
 #include "components/prefs/pref_change_registrar.h"
 
 class Profile;
-namespace bookmarks { class BookmarkModel; }
+namespace bookmarks { class BookmarkModel; class BookmarkNode; }
 namespace os_crypt_async { class Encryptor; }
 namespace blanc {
 class DesktopSyncPlatform;
@@ -44,6 +47,11 @@ class DesktopSyncService final : public ProfileObserver,
     virtual void OnSyncEvent(const std::string& event, const std::string& json) = 0;
   };
   static DesktopSyncService* ForProfile(Profile* profile);
+  // Where the recovery code goes in place of the clipboard. Set only by a test
+  // launch, whose clipboard is an in-memory board: the Mac's own pasteboard is
+  // shared with every app, the owner's included.
+  using RecoveryCodeSink = base::RepeatingCallback<void(const std::u16string&)>;
+  static void SetRecoveryCodeSinkForTesting(RecoveryCodeSink sink);
   ~DesktopSyncService() override;
   DesktopSyncService(const DesktopSyncService&) = delete;
   DesktopSyncService& operator=(const DesktopSyncService&) = delete;
@@ -57,6 +65,8 @@ class DesktopSyncService final : public ProfileObserver,
   const std::string& AcceptedTabsForTesting() const { return tabs_sent_; }
 #endif
   size_t PendingFirstUploadCount() const;
+  // Favorites the last pass left out of Sync (see PlanFavorites).
+  size_t UnsyncedFavoriteCount() const;
   void ConfirmFirstUpload(bool accept);
 
  private:
@@ -65,19 +75,30 @@ class DesktopSyncService final : public ProfileObserver,
   void Loaded(std::optional<base::DictValue> state);
   void InitializePlatform(std::string name, scoped_refptr<os_crypt_async::Encryptor> encryptor);
   void Pump();
+  void RunOutsideLane(Request request);
   void Run(std::string method, std::string args, SyncCallback callback, bool guard_account = true);
-  void CheckRunTimeout(std::shared_ptr<SyncCallback> reply, base::TimeTicks deadline, bool may_wait_for_budget);
+  void CheckRunTimeout(std::shared_ptr<SyncCallback> reply, base::TimeTicks deadline,
+                       bool may_wait_for_budget, sync_merge::RunnerBusy busy);
   void ExpireRun(std::shared_ptr<SyncCallback> reply);
   void ProbeLane();
   void Status(bool ok, const std::string& json);
   void Favorites();
   void PlanFavorites(bool ok, const std::string& json);
+  // One Favorite the account changed: what this computer held when the pass
+  // was planned, and what it is to hold.
+  struct FavoriteWrite { std::string url; base::Value before, after; };
+  void ApplyFavorites(std::vector<FavoriteWrite> writes);
   void ReplayOutgoing();
+  // The order inside each folder, and the empty ones (favorites_mirror.h).
+  void Folders();
+  void ApplyFolders(uint64_t epoch, base::DictValue described, bool ok, const std::string& json);
+  void CarryOutFolders(uint64_t epoch, base::DictValue described, base::DictValue answer, bool saved, const std::string& error);
+  bool Carries(const bookmarks::BookmarkNode* favorite) const;
   void Settings();
   void PlanSettings(bool ok, const std::string& json);
   void Finish(bool retry = false);
   void Commit(base::DictValue next, base::OnceClosure done);
-  void VerifyRunnerFile(std::string name, base::DictValue expected, base::OnceClosure done);
+  void VerifyRunnerFile(std::string name, base::DictValue expected, base::OnceClosure done, int attempt = 0);
   void OnEvent(const std::string& event, const std::string& json);
   void NoteDevicesForChecklist();
   void Notify(const std::string& event, const std::string& json);
@@ -117,11 +138,26 @@ class DesktopSyncService final : public ProfileObserver,
   int store_lag_checks_ = 0;
   std::deque<Request> requests_;
   std::shared_ptr<SyncCallback> active_reply_;
+  // Calls waiting beside the lane (runner_wait.h WaitsOutsideLane).
+  std::vector<std::shared_ptr<SyncCallback>> outside_replies_;
   std::optional<bool> confirmation_;
   std::set<std::string> pending_uploads_;
+  size_t unsynced_favorites_ = 0;
+  // The addresses the last pass left out of Sync: blocked or declined.
+  std::set<std::string> left_out_;
+  // Names this browser process to the runner, which tells an order a person
+  // chose from one Chromium never saved (shims/favorites-mirror.js).
+  const std::string run_;
   // Only pre-existing journals can be retired by a freshly loaded model.
   std::set<std::string> recovered_incoming_;
   std::set<std::string> applied_settings_;
+  // How often this device offered each setting in place of a runner default
+  // nobody chose (sync_merge::MayOfferSetting).
+  std::map<std::string, int> offered_settings_;
+  // "Turn on Sync" started an account no other device is in. Until its first
+  // settings pass settles, whatever the runner holds is this computer's own
+  // from an earlier Sync session, and older than its settings now.
+  bool started_account_ = false;
   std::set<std::string> confirmed_urls_;
   std::map<std::string, double> local_changes_;
   base::DictValue last_local_;

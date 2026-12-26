@@ -17,9 +17,18 @@ const out = path.join(here, '../release');
 const work = await fs.mkdtemp(path.join(os.tmpdir(), 'blanc-icons-'));
 const hash = async file => crypto.createHash('sha256').update(await fs.readFile(file)).digest('hex');
 // Each colorway's compiled name: the default takes BlancDK.
-const STACKS = {ink: 'BlancDK', 'blanc-2': 'Blanc2', 'blanc-2-cream': 'Blanc2Cream', 'sunrise': 'Icon', 'sunrise-dark': 'SunriseDark', 'sunrise-gold': 'SunriseGold', 'sunrise-spectrum': 'SunriseSpectrum', 'sunrise-amber': 'SunriseAmber'};
+// 'ink' is the persisted preference for Sunrise 2.
+const STACKS = {ink: 'BlancDK', 'blanc-2': 'Blanc2', 'blanc-2-cream': 'Blanc2Cream',
+  sunrise: 'Icon', 'sunrise-dark': 'SunriseDark'};
 try {
-  const packages = await icons.writeMacIconPackages(work);
+  const packages = (await icons.writeMacIconPackages(work))
+    .filter(pkg => Object.values(STACKS).includes(path.basename(pkg, '.icon')));
+  // Override the original Sunrise light tile in the fork's copy only.
+  const white = '#FFFFFF';
+  const file = path.join(work, STACKS.sunrise + '.icon', 'icon.json');
+  const doc = JSON.parse(await fs.readFile(file, 'utf8'));
+  doc.fill = {solid: icons.iconComposerColor(white)};
+  await fs.writeFile(file, JSON.stringify(doc, null, 2));
   const ink = path.join(work, 'BlancDK.icon');
   await fs.mkdir(path.join(ink, 'Assets'), { recursive: true });
   // Icon Composer supplies the tile and rim. Keep the paint on its own
@@ -28,8 +37,8 @@ try {
   const mark = svg.replace(/<g id="tile">.*<\/g>/, '');
   await sharp(Buffer.from(mark)).png().toFile(path.join(ink, 'Assets', 'ink.png'));
   const document = icons.createIconDocument({
-    background: '#2F271F', darkBackground: '#1D1814',
-    imageName: 'ink.png', layerName: 'Ink', glass: true, specular: true,
+    background: white, darkBackground: '#1D1814',
+    imageName: 'ink.png', layerName: 'Sunrise 2', glass: true, specular: true,
   });
   await fs.writeFile(path.join(ink, 'icon.json'), JSON.stringify(document, null, 2));
   packages.push(ink);
@@ -38,7 +47,8 @@ try {
   // the same glass tile as Ink without changing the bundle's primary icon.
   const versions = [
     {id: 'blanc-2', background: '#2F271F', darkBackground: '#1D1814'},
-    {id: 'blanc-2-cream', background: '#F5EFE1', darkBackground: '#1D1814'},
+    // Keep the stored preference and catalog name for existing selections.
+    {id: 'blanc-2-cream', background: white, darkBackground: '#1D1814'},
   ];
   const two = await sharp(path.join(here, '../../island/icons/blanc-2.svg'))
     .resize(864, 864).extend({ top: 80, bottom: 80, left: 80, right: 80, background: '#00000000' })
@@ -60,7 +70,7 @@ try {
     '--target-device', 'mac', '--minimum-deployment-target', '13.0', '--platform', 'macosx'], { stdio: 'inherit' });
   const manifestFile = path.join(out, 'icon-manifest.json');
   const manifest = await fs.readFile(manifestFile).then(JSON.parse, () => ({}));
-  manifest.note = 'Compiled from this checkout’s Mac Icon Composer packages by branding/beta/build-catalog.mjs, for Blanc Beta and Blanc 2.0. BlancDK is Ink. Icon is the original Sunrise.';
+  manifest.note = 'Compiled from this checkout’s Mac Icon Composer packages by branding/beta/build-catalog.mjs, for Blanc Beta and Blanc 2.0. BlancDK is Sunrise 2. Icon is the original Sunrise.';
   manifest.colorway = 'ink';
   manifest.minimumDeploymentTarget = '13.0';
   manifest.iconJson = {};
@@ -75,9 +85,12 @@ try {
   await fs.writeFile(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
   execFileSync(process.execPath, [path.join(here, 'render-dock-icons.mjs'), work], { stdio: 'inherit' });
   // Unpackaged builds use the embedded PNG instead of the bundle's Dock images.
-  for (const {id} of versions) {
-    await sharp(path.join(here, 'dock', STACKS[id] + '-light.png')).resize(256, 256)
-      .png().toFile(path.join(here, '../../island/pages', 'icon-' + id + '.png'));
+  // Sunrise's original page icon is also the Android Start Page favicon.
+  const fallback = {ink: 'ink-light', 'blanc-2': 'blanc-2', 'blanc-2-cream': 'blanc-2-cream',
+    sunrise: 'sunrise-white'};
+  for (const [id, name] of Object.entries(fallback)) {
+    await sharp(path.join(here, 'dock', (id === 'ink' ? 'Ink' : STACKS[id]) + '-light.png')).resize(256, 256)
+      .png().toFile(path.join(here, '../../island/pages', 'icon-' + name + '.png'));
   }
 } finally {
   await fs.rm(work, { recursive: true, force: true });

@@ -3,19 +3,24 @@
 
 const STEPS = /** @type {const} */ (['source', 'tabs', 'organize', 'review']);
 const MAX_GROUP_NAME_LENGTH = 40;
+// The import accepts this many Named Groups (tab-import-session.js's
+// MAX_SESSION_GROUPS); the page refuses one more when it is made, so the
+// last step never fails for it.
+const MAX_GROUPS = 12;
 const GENERIC_GROUP_NAMES = new Set([
   'misc', 'stuff', 'other', 'other 2', 'imported tabs', 'imported', 'tabs',
   'bookmarks', 'untitled', 'group', 'folder',
 ]);
 const UNGROUPED_LANE = '__ungrouped__';
 const EXCLUDED_LANE = '__excluded__';
-const BROWSER_ORDER = ['brave', 'chrome', 'edge', 'vivaldi', 'chromium'];
-// Named in the empty state. Must match BROWSERS in src/main/browser-data-import.js (unit-tested).
-const SUPPORTED_BROWSER_NAMES = ['Google Chrome', 'Microsoft Edge', 'Brave', 'Chromium', 'Vivaldi'];
+const BROWSER_ORDER = ['brave', 'chrome', 'edge', 'opera', 'vivaldi', 'chromium'];
+// Named in the empty state: the browser families first_run.inc's kBrowsers reads.
+const SUPPORTED_BROWSER_NAMES = ['Google Chrome', 'Microsoft Edge', 'Brave', 'Opera', 'Chromium', 'Vivaldi'];
 const BROWSER_META = Object.freeze({
   brave: { name: 'Brave', image: 'import-browser-brave.png' },
   chrome: { name: 'Google Chrome', image: 'import-browser-chrome.png' },
   edge: { name: 'Microsoft Edge', image: 'import-browser-edge.png' },
+  opera: { name: 'Opera', image: 'import-browser-opera.png' },
   vivaldi: { name: 'Vivaldi', image: 'import-browser-vivaldi.png' },
   chromium: { name: 'Chromium', image: 'import-browser-chromium.png' },
 });
@@ -23,6 +28,7 @@ const BROWSER_NAME_KEYS = new Map(Object.entries({
   Brave: 'brave',
   'Google Chrome': 'chrome',
   'Microsoft Edge': 'edge',
+  Opera: 'opera',
   Vivaldi: 'vivaldi',
   Chromium: 'chromium',
 }));
@@ -57,6 +63,8 @@ let generation = null;
 let candidates = [];
 let sourceWindowCount = 0;
 let unsupportedCount = 0;
+// Tabs beyond the 500 one import holds, when the browser has more.
+let leftOutCount = 0;
 let proposal = null;
 let originalProposal = null;
 let selectionSync = 0;
@@ -139,6 +147,7 @@ function reviewProposalIssue(reviewProposal, reviewCandidates) {
   const expectedSet = new Set(expected);
   const seen = new Set();
   const names = new Set();
+  if ((reviewProposal.groups ?? []).length > MAX_GROUPS) return t('tabImport.groupName.limit', { max: MAX_GROUPS });
   for (const group of reviewProposal.groups ?? []) {
     const issue = reviewGroupNameError(group.name, reviewProposal, group.suggestionId);
     if (issue) return issue;
@@ -193,7 +202,9 @@ function setStep(next) {
   if (!STEPS.includes(next)) return;
   const changed = step !== next;
   step = next;
-  if (stepProgressEl) stepProgressEl.textContent = t('tabImport.step', { step: STEPS.indexOf(step) + 1, total: STEPS.length });
+  const number = STEPS.indexOf(step) + 1;
+  stepProgressEl.textContent = t('tabImport.step', { step: number, total: STEPS.length });
+  stepProgressEl.style.setProperty('--progress', `${100 * number / STEPS.length}%`);
   for (const panel of document.querySelectorAll('[data-step-panel]')) {
     panel.hidden = panel.dataset.stepPanel !== step;
   }
@@ -235,6 +246,7 @@ function clearImport() {
   candidates = [];
   sourceWindowCount = 0;
   unsupportedCount = 0;
+  leftOutCount = 0;
   proposal = null;
   originalProposal = null;
   pendingApplyPhase = null;
@@ -288,7 +300,7 @@ function renderProfiles() {
   const unavailable = !group.sources.length && group.unavailable;
   profileTitleEl.textContent = unavailable
     ? t('tabImport.source.needsAccess', { browser: name })
-    : t('tabImport.source.chooseProfile', { browser: name });
+    : t('tabImport.source.chooseProfileFrom', { browser: name });
   if (unavailable) {
     const row = document.createElement('div');
     row.className = 'tab-import-source-unavailable';
@@ -312,7 +324,10 @@ function renderProfiles() {
     copy.className = 'tab-import-source-copy';
     const profile = document.createElement('span');
     profile.className = 'tab-import-source-name';
-    profile.textContent = source.profile;
+    // One browser's card lists every install of it: a channel or packaging
+    // (Beta, Canary, Flatpak…) is named beside the profile.
+    profile.textContent = typeof source.variant === 'string' && source.variant
+      ? `${source.profile} (${source.variant})` : source.profile;
     profile.dataset.i18nIgnore = ''; // the profile's own name
     copy.append(profile);
     const arrow = document.createElement('img');
@@ -331,6 +346,18 @@ function renderProfiles() {
   }
 }
 
+function selectBrowser(key) {
+  clearRecovery();
+  selectedSourceBrowserKey = key;
+  for (const card of browserListEl.querySelectorAll('[role="radio"]')) {
+    const selected = card.dataset.browser === key;
+    card.tabIndex = selected ? 0 : -1;
+    card.classList.toggle('selected', selected);
+    card.setAttribute('aria-checked', String(selected));
+  }
+  renderProfiles();
+}
+
 function renderBrowserCards() {
   browserListEl.replaceChildren();
   for (const group of sourceBrowserGroups) {
@@ -338,10 +365,9 @@ function renderBrowserCards() {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'tab-import-browser-btn';
-    card.classList.toggle('selected', group.key === selectedSourceBrowserKey);
+    card.dataset.browser = group.key;
     card.classList.toggle('unavailable', !group.sources.length);
     card.setAttribute('role', 'radio');
-    card.setAttribute('aria-checked', group.key === selectedSourceBrowserKey ? 'true' : 'false');
     const logo = document.createElement('img');
     logo.className = 'tab-import-browser-logo';
     logo.src = meta.image;
@@ -356,15 +382,25 @@ function renderBrowserCards() {
       ? t('tabImport.source.profiles', { count: group.sources.length })
       : t('tabImport.source.permissionNeeded');
     card.append(logo, name, count);
-    card.addEventListener('click', () => {
-      clearRecovery();
-      selectedSourceBrowserKey = group.key;
-      renderBrowserCards();
-      renderProfiles();
-    });
+    card.addEventListener('click', () => selectBrowser(group.key));
     browserListEl.append(card);
   }
 }
+
+// Roving focus keeps the next Tab on the selected browser's profiles.
+browserListEl.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const keys = {ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1};
+  const delta = keys[event.key];
+  if (!delta) return;
+  const cards = [...browserListEl.querySelectorAll('[role="radio"]')];
+  const index = cards.indexOf(event.target);
+  if (index < 0) return;
+  event.preventDefault();
+  const next = cards[(index + delta + cards.length) % cards.length];
+  next.focus();
+  next.click();
+});
 
 async function loadSources() {
   if (!api) return;
@@ -382,10 +418,8 @@ async function loadSources() {
       loading.textContent = t('tabImport.source.none', { browsers });
       return;
     }
-    selectedSourceBrowserKey = (sourceBrowserGroups.find((group) => group.sources.length)
-      ?? sourceBrowserGroups[0]).key;
     renderBrowserCards();
-    renderProfiles();
+    selectBrowser((sourceBrowserGroups.find(group => group.sources.length) ?? sourceBrowserGroups[0]).key);
   } catch {
     loading.textContent = t('tabImport.source.loadFailed');
   }
@@ -419,6 +453,7 @@ function showQuitGate(id, label, result, browserName = label) {
     browserName,
   }));
   sourceRecoveryEl.append(title, copy, note, retry);
+  retry.focus();
   setStatus();
 }
 
@@ -458,6 +493,7 @@ async function openSource(id, label, { afterQuit = false, browserName = label } 
     candidates = result.candidates ?? [];
     sourceWindowCount = Number(result.windowCount) || 0;
     unsupportedCount = Number(result.excludedCount) || 0;
+    leftOutCount = Number(result.leftOutCount) || 0;
     proposal = null;
     originalProposal = null;
     renderTabs();
@@ -527,6 +563,7 @@ function candidateRow(candidate, selectable = true) {
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.className = 'tab-import-row-check';
+    checkbox.dataset.candidate = candidate.candidateId;
     checkbox.checked = candidate.selected && !candidate.excluded;
     checkbox.setAttribute('aria-label', t('tabImport.tab.bring', { title: candidate.title || candidate.hostname || t('tabImport.tab.untitled') }));
     checkbox.addEventListener('change', async () => {
@@ -554,7 +591,17 @@ function candidateRow(candidate, selectable = true) {
 }
 
 function renderTabs() {
+  // Selection sync can replace the candidates. Keep keyboard focus on the
+  // current row without pulling the sheet away from the user's scroll point.
+  const focusedId = document.activeElement?.dataset.candidate;
   tabsListEl.replaceChildren();
+  if (leftOutCount) {
+    // Said first: with 500 rows below, a note under them would never be read.
+    const note = document.createElement('p');
+    note.className = 'section-hint tab-import-over-limit-note';
+    note.textContent = t('tabImport.tabs.overLimit', { total: candidates.length + leftOutCount, limit: candidates.length });
+    tabsListEl.append(note);
+  }
   const windows = new Map();
   const ordered = [...candidates].sort((a, b) =>
     a.sourceWindow - b.sourceWindow || a.sourceTabOrder - b.sourceTabOrder);
@@ -586,6 +633,9 @@ function renderTabs() {
   }
   const count = selectedCount();
   selectedCountEl.textContent = t('tabImport.tabs.selected', { selected: count, total: candidates.length });
+  if (focusedId) {
+    tabsListEl.querySelector(`[data-candidate="${CSS.escape(focusedId)}"]`)?.focus({ preventScroll: true });
+  }
   const focused = document.activeElement;
   selectAllBtn.disabled = count === candidates.length;
   selectNoneBtn.disabled = count === 0;
@@ -822,7 +872,9 @@ function renderOrganize() {
 
 function createGroup(name) {
   const normalized = normalizeReviewGroupName(name);
-  const issue = groupNameError(normalized, '__new__');
+  const issue = proposal.groups.length >= MAX_GROUPS
+    ? t('tabImport.groupName.limit', { max: MAX_GROUPS })
+    : groupNameError(normalized, '__new__');
   if (issue) {
     setStatus(issue);
     newGroupNameEl.focus();

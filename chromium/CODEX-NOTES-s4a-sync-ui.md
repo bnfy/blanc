@@ -88,7 +88,8 @@ The entire allowlist (case-sensitive, exact names):
 JSON text is bounded to 16,384 bytes; code to 8,192 bytes; handle to 256 bytes;
 passphrase to 4,096 bytes. Extra object fields, wrong types/arity, non-array
 JSON and all other methods are rejected before forwarding. In particular,
-`switchWithCode`, `sharedContext`, store exports/mutations, pairing creation,
+`switchWithCode` (accepted with the code alone since December 25, 2026),
+`sharedContext`, store exports/mutations, pairing creation,
 recovery-key export, device operations, tab operations, and Spaces operations
 are not callable through this bridge. A malformed message envelope without the
 expected callback ID/arity is ignored, like the existing handler. Credentials
@@ -268,9 +269,9 @@ Spaces feature or adapter was added.
 6. **Inherited core limitation remains:** the unchanged runner retains its own
    bookmarks cache across disable/account changes. A later enable/join can
    synchronize that cache before native reconciliation; the native consent
-   gate covers Favorites not already in that cache. `switchWithCode` is not
-   exposed and enabled-account passphrase enable is checked, but this does
-   not prove cache isolation after turn-off/rejoin or atomic account exclusion
+   gate covers Favorites not already in that cache. The same holds for
+   `switchWithCode`, exposed since December 25, 2026. Enabled-account
+   passphrase enable is checked, but this does not prove cache isolation after turn-off/rejoin or atomic account exclusion
    across simultaneous Settings windows. Do not claim that release gate passed.
 7. Recovery-code export/copy/dismiss is outside this bridge allowlist and is
    explicitly unavailable in the UI. Non-English Sync translations and the

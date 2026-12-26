@@ -31,7 +31,8 @@
   const backBtn = document.getElementById('obBack');
   const nextBtn = document.getElementById('obNext');
   const dots = document.querySelectorAll('#obDots span');
-  const sections = document.querySelectorAll('#obContent [data-step]');
+  const content = document.getElementById('obContent');
+  const sections = content.querySelectorAll('[data-step]');
   const setDefaultBtn = document.getElementById('obSetDefault');
   const lookBtn = document.getElementById('obLook');
   const sourceList = document.getElementById('obSources');
@@ -79,7 +80,10 @@
   }
 
   function sync() {
-    dialog.dataset.step = String(state.step);
+    if (dialog.dataset.step !== String(state.step)) {
+      content.scrollTop = 0;
+      dialog.dataset.step = String(state.step);
+    }
     nextBtn.disabled = state.busy;
     backBtn.disabled = state.busy;
     skipBtn.disabled = state.busy;
@@ -169,7 +173,7 @@
 
   dialog.addEventListener('keydown', (event) => {
     if (event.key !== 'Tab') return;
-    const controls = [...dialog.querySelectorAll('button:not([disabled])')]
+    const controls = [...dialog.querySelectorAll('button:not([disabled]), a[href]')]
       .filter((button) => button.getClientRects().length);
     if (!controls.length) return;
     const first = controls[0];
@@ -302,6 +306,7 @@
       state.step = PRIVACY_STEP;
       sync();
       privacyError.textContent = t('onboarding.privacy.saveFailed');
+      privacyError.scrollIntoView({ block: 'nearest' });
       return;
     }
     state.done = true;

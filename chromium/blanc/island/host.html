@@ -28,6 +28,7 @@
   <script src="tab-switcher.js" defer></script>
   <script src="shortcuts-table.js" defer></script>
   <script src="rail-hover.js" defer></script>
+  <script src="favicon-contrast.js" defer></script>
   <script src="rail-hover-card.js" defer></script>
   <script src="band-backdrop.js" defer></script>
   <script src="host.js" defer></script>
@@ -76,7 +77,12 @@
     <div id="extensionBody" role="tabpanel" aria-labelledby="extensionsInstalled">
       <div class="extension-catalog">
         <div id="extensionList" role="listbox" aria-labelledby="extensionsInstalled"></div>
-        <div id="extensionEmpty" hidden></div>
+        <div id="extensionPlaceholder" hidden>
+          <div class="extension-intro">
+            <div id="extensionEmpty" aria-live="polite" hidden></div>
+            <button id="extensionStart" type="button" class="extension-primary" data-i18n="extensions.discover" hidden></button>
+          </div>
+        </div>
       </div>
       <section id="extensionDetail" role="region" aria-labelledby="extensionName" hidden>
         <div id="extensionContent"></div>

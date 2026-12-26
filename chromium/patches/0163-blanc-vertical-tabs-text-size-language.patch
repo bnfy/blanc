@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+index 6bddb3a..f794fda 100644
+--- a/chrome/browser/ui/webui/settings/settings_ui.cc
++++ b/chrome/browser/ui/webui/settings/settings_ui.cc
+@@ -289,8 +289,6 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+ #else
+   html_source->AddBoolean("blancProfileImportAvailable", !blanc_prototype::IsBetaBuild());
+ #endif
+-  html_source->AddString("blancVerticalTabsTextSize", u"Vertical tab text size");
+-  html_source->AddString("blancVerticalTabsTextSizeHint", u"Make tab titles and group names easier to read in the vertical tab rail.");
+ 
+   AddSettingsPageUIHandler(std::make_unique<AppearanceHandler>(web_ui));
+   // Blanc's lists and interface language (S1.7).

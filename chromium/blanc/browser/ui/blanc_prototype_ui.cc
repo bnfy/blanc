@@ -111,6 +111,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "chrome/browser/ui/browser_actions.h"
 #include "ui/actions/actions.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/file_select_helper.h"
 #include "chrome/browser/net/secure_dns_config.h"
 #include "chrome/browser/net/stub_resolver_config_reader.h"
 #include "chrome/browser/net/system_network_context_manager.h"
@@ -366,6 +367,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "components/security_interstitials/content/stateful_ssl_host_state_delegate.h"
 #include "net/base/net_errors.h"
 #include "net/cert/cert_status_flags.h"
+#include "content/public/browser/file_select_listener.h"
 #include "content/public/browser/web_contents_delegate.h"
 #include "third_party/icu/source/common/unicode/ustring.h"
 #include "third_party/blink/public/mojom/frame/find_in_page.mojom.h"
@@ -892,9 +894,12 @@ void FollowDevicePageZoom(Profile* profile) {
 void NormalizeAppIcon(Profile* profile) {
   auto* prefs = profile->GetOriginalProfile()->GetPrefs();
   const auto& icon = prefs->GetString(kAppIconPref);
-  if (icon != "ink" && icon != "blanc-2" && icon != "blanc-2-cream" &&
-      icon != "sunrise" && icon != "sunrise-dark" && icon != "sunrise-gold" &&
-      icon != "sunrise-spectrum" && icon != "sunrise-amber") {
+  // Preserve the original mark when importing a retired Sunrise color.
+  if (icon == "sunrise-gold" || icon == "sunrise-spectrum" || icon == "sunrise-amber") {
+    prefs->SetString(kAppIconPref, "sunrise");
+    prefs->CommitPendingWrite();
+  } else if (icon != "ink" && icon != "blanc-2" && icon != "blanc-2-cream" &&
+             icon != "sunrise" && icon != "sunrise-dark") {
     prefs->ClearPref(kAppIconPref); prefs->CommitPendingWrite();
   }
 }
@@ -1776,6 +1781,8 @@ void ForgetMiniWindow(BrowserWindowInterface* browser);
 // A window that closes before its Island answered spacePendingOpen tells
 // the window that asked (below PendingSpaceOpens).
 void AbandonPendingSpaceOpen(int session_id);
+void TabHandoffWindowClosed(int session_id);
+void FirstLaunchSheetClosed(int session_id);
 void MiniWindowFocusChanged(BrowserWindowInterface* browser);
 
 // Favorites is a page in a tab of its own (F63; owner, November 18, 2026),
@@ -2003,6 +2010,8 @@ class Owner : public base::SupportsUserData::Data,
   ~Owner() override {
     ForgetMiniWindow(browser);
     AbandonPendingSpaceOpen(session_id);
+    TabHandoffWindowClosed(session_id);
+    FirstLaunchSheetClosed(session_id);
     Live().erase(this);
     CancelInstallIfLastWindow(nullptr);
 #if !BUILDFLAG(IS_MAC)
@@ -4078,6 +4087,23 @@ void OpenFromSettingsSheet(Owner* owner, const GURL& url) {
 }
 class SettingsSheetDelegate : public content::WebContentsDelegate {
  public:
+  // The embedded Settings sheet has no tab delegate. Let the profile editor
+  // open the platform image chooser and keep other requests cancelled.
+  void RunFileChooser(content::RenderFrameHost* frame,
+                      scoped_refptr<content::FileSelectListener> listener,
+                      const blink::mojom::FileChooserParams& params) override {
+    auto* contents = content::WebContents::FromRenderFrameHost(frame);
+    if (!contents || frame != contents->GetPrimaryMainFrame() ||
+        !SettingsSheetOwner(contents) ||
+        !InSettingsSheet(frame->GetLastCommittedURL()) ||
+        frame->GetLastCommittedURL().path() != "/manageProfile" ||
+        params.mode != blink::mojom::FileChooserParams::Mode::kOpen) {
+      listener->FileSelectionCanceled();
+      return;
+    }
+    FileSelectHelper::RunFileChooser(frame, std::move(listener), params);
+  }
+
   bool HandleKeyboardEvent(content::WebContents* source,
                            const input::NativeWebKeyboardEvent& event) override {
     auto* owner = SettingsSheetOwner(source);
@@ -4380,6 +4406,24 @@ std::string ClosedTabTitle(const sessions::tab_restore::Tab& tab) {
   return nav.title().empty() ? nav.virtual_url().spec() : base::UTF16ToUTF8(nav.title());
 }
 
+// A closed window is called by the name the person gave it, or by the page it
+// showed. An unused Start Page says nothing about a window, so another tab's
+// page is used where there is one. Private tabs are never recorded (D1).
+std::string ClosedWindowTitle(const sessions::tab_restore::Window& window) {
+  if (!window.user_title.empty()) return window.user_title;
+  const auto start_page = [](const sessions::tab_restore::Tab& tab) {
+    if (tab.navigations.empty()) return true;
+    const auto& url = tab.navigations[tab.normalized_navigation_index()].virtual_url();
+    return url == GURL("chrome://newtab/") || IsBandStartPage(url);
+  };
+  if (window.tabs.empty()) return "";
+  const int selected = std::clamp(window.selected_tab_index, 0, static_cast<int>(window.tabs.size()) - 1);
+  const auto* named = window.tabs[selected].get();
+  if (start_page(*named))
+    for (const auto& tab : window.tabs) if (!start_page(*tab)) { named = tab.get(); break; }
+  return ClosedTabTitle(*named);
+}
+
 std::vector<const sessions::tab_restore::Tab*> ClosedEntryTabs(const sessions::tab_restore::Entry& entry) {
   using namespace sessions::tab_restore;
   if (entry.type == TAB) return {static_cast<const sessions::tab_restore::Tab*>(&entry)};
@@ -4446,8 +4490,10 @@ base::ListValue ClosedEntries(Profile* profile) {
       count = group.tabs.size();
       if (title.empty()) title = "Tab group";
     } else if (entry.type == WINDOW) {
-      count = static_cast<const Window&>(entry).tabs.size();
-      title = "Window";
+      const auto& window = static_cast<const Window&>(entry);
+      count = window.tabs.size();
+      title = ClosedWindowTitle(window);
+      if (title.empty()) title = "Window";
     } else {
       const auto& split = static_cast<const Split&>(entry);
       count = split.tabs.size();
@@ -4469,6 +4515,7 @@ base::ListValue ClosedEntries(Profile* profile) {
     }
     result.Append(base::DictValue().Set("id", base::NumberToString(entry.id.id()))
         .Set("title", title).Set("url", url).Set("tabCount", count).Set("sharedTabId", shared_tab_id)
+        .Set("window", entry.type == sessions::tab_restore::WINDOW)
         .Set("closedAt", entry.timestamp.InMillisecondsFSinceUnixEpoch())
         .Set("held", SpaceHold::Get(profile) && SpaceHold::Get(profile)->HasClosed(entry.id.id())));
   }
@@ -12241,6 +12288,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         checked = true;
         ResumeImportAfterRestart();
         PendingImportAction() = blanc::browser_api::ImportLaunchAction::kStart;
+        FirstLaunchImportOver() = true;
+        TabHandoff::Get()->ImportSheetShown(browser->GetSessionID().id());
         reply(true, base::Value(true));
         return;
       }
@@ -12251,7 +12300,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         return;
       }
       checked = true;
-      ProbeImportSource(base::BindOnce([](base::WeakPtr<Handler> self, std::string id,
+      ProbeImportSource(base::BindOnce([](base::WeakPtr<Handler> self, std::string id, int session_id,
                                           ImportSourceState source) {
         using Action = blanc::browser_api::ImportLaunchAction;
         auto action = blanc::browser_api::DecideFirstLaunchImport(
@@ -12262,8 +12311,16 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           SetImportLaunchState("pending");
           PendingImportAction() = action;
         }
+        // A link that arrived meanwhile waits for the sheet to close, or
+        // begins now if there is none.
+        if (show && self) {
+          TabHandoff::Get()->ImportSheetShown(session_id);
+        } else {
+          FirstLaunchImportOver() = true;
+          TabHandoff::Get()->ImportSettled();
+        }
         if (self) self->Reply(id, true, base::Value(show));
-      }, weak_factory_.GetWeakPtr(), id));
+      }, weak_factory_.GetWeakPtr(), id, browser->GetSessionID().id()));
       return;
     }
     if (base::StartsWith(method, "import")) {
@@ -12414,10 +12471,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           : icon == "blanc-2" ? "Blanc2"
           : icon == "blanc-2-cream" ? "Blanc2Cream"
           : icon == "sunrise" ? "Icon"
-          : icon == "sunrise-dark" ? "SunriseDark"
-          : icon == "sunrise-gold" ? "SunriseGold"
-          : icon == "sunrise-spectrum" ? "SunriseSpectrum"
-          : icon == "sunrise-amber" ? "SunriseAmber" : nullptr;
+          : icon == "sunrise-dark" ? "SunriseDark" : nullptr;
       if (stack && blanc::SetDockIconFromBundle(std::string(stack) + (dark ? "-dark" : "-light"))) {
         replaced = true;
         reply(true, base::Value());
@@ -12425,14 +12479,11 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       }
 #endif
       std::string file;
-      if (icon == "ink") file = "pages/icon-ink.png";
+      if (icon == "ink") file = dark ? "pages/icon-ink.png" : "pages/icon-ink-light.png";
       else if (icon == "blanc-2") file = "pages/icon-blanc-2.png";
       else if (icon == "blanc-2-cream") file = dark ? "pages/icon-blanc-2.png" : "pages/icon-blanc-2-cream.png";
-      else if (icon == "sunrise") file = dark ? "pages/icon-sunrise-dark.png" : "pages/icon-sunrise.png";
+      else if (icon == "sunrise") file = dark ? "pages/icon-sunrise-dark.png" : "pages/icon-sunrise-white.png";
       else if (icon == "sunrise-dark") file = "pages/icon-sunrise-dark.png";
-      else if (icon == "sunrise-gold") file = dark ? "pages/icon-sunrise-gold-dark.png" : "pages/icon-sunrise-gold.png";
-      else if (icon == "sunrise-spectrum") file = dark ? "pages/icon-sunrise-spectrum-dark.png" : "pages/icon-sunrise-spectrum.png";
-      else if (icon == "sunrise-amber") file = dark ? "pages/icon-sunrise-amber-dark.png" : "pages/icon-sunrise-amber.png";
       const auto bytes = file.empty() ? nullptr : blanc::island_resources::Find(file);
       if (bytes) {
         blanc::SetDockIcon(base::span(*bytes));
@@ -14122,6 +14173,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       };
       if (op == "hide" && args.size() == 1) {
         HideSettingsSheet(owner);
+        FirstLaunchSheetClosed(owner->session_id);
         reply(true, base::Value());
         return;
       }
@@ -15756,7 +15808,7 @@ void OpenMiniWindow() { CreateMiniWindow(); }
 
 bool OpenExternalLink(const GURL& url, bool startup_complete, bool trusted) {
   // A blanc-import: link is a tab handoff (N20), never a page to load.
-  if (IsEnabled() && TabHandoff::Get()->Queue(url)) return true;
+  if (IsEnabled() && TabHandoff::Get()->Queue(url, startup_complete)) return true;
   // A local file never reaches Chromium's own startup tabs: Blanc opens a
   // supported HTML document itself and drops everything else (N15).
   if (url.SchemeIsFile() && IsEnabled()) { OpenLocalHtmlFile(url); return true; }
@@ -16224,6 +16276,14 @@ void SetWindowSharedGroup(BrowserWindowInterface* browser, const std::string& lo
   if (auto* service = SessionServiceFactory::GetForProfile(browser->GetProfile()))
     service->AddWindowExtraData(browser->GetSessionID(), kWindowSharedGroupsKey, WindowSharedGroups(browser));
 }
+void ClearWindowSharedGroups(BrowserWindowInterface* browser) {
+  if (WindowIdentity(browser).empty()) return;
+  auto& groups = WindowIdentities().at(browser).groups;
+  if (groups.empty()) return;
+  groups.clear();
+  if (auto* service = SessionServiceFactory::GetForProfile(browser->GetProfile()))
+    service->AddWindowExtraData(browser->GetSessionID(), kWindowSharedGroupsKey, WindowSharedGroups(browser));
+}
 void RemapWindowSharedGroup(BrowserWindowInterface* browser, const std::string& previous, const std::string& current) {
   const auto shared = WindowSharedGroup(browser, previous);
   if (shared.empty()) return;
@@ -16536,10 +16596,13 @@ UI::UI(content::WebUI* web_ui) : ui::MojoWebUIController(web_ui, /*enable_chrome
               const auto& pin = LaunchUiLanguage();
               const auto theme = blanc::GetVisualTheme(
                   profile ? profile->GetOriginalProfile()->GetPrefs() : nullptr);
-              const std::string script = "window.__blancUiLanguage=" +
+              std::string script = "window.__blancUiLanguage=" +
                   (pin ? "\"" + *pin + "\"" : std::string("null")) + ";\n" +
                   "document.documentElement.dataset.visualTheme='" +
                   std::string(blanc::VisualThemeId(theme)) + "';\n";
+#if BUILDFLAG(BLANC_RELEASE_CHANNEL)
+              script += "document.documentElement.dataset.defaultKickturn='carve';\n";
+#endif
               std::move(callback).Run(base::MakeRefCounted<base::RefCountedString>(script));
               return;
             }
@@ -16716,6 +16779,13 @@ std::unique_ptr<views::WebView> CreateIsland(
   // Settings is never opened. ForProfile is idempotent and rejects OTR,
   // guest and secondary profiles; never substitute GetOriginalProfile().
   blanc::DesktopSyncService::ForProfile(browser->GetProfile());
+  // The recovery code Sync copies goes to the test board too, never to the
+  // pasteboard of the Mac a test runs on.
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+  if (UsesTestClipboard())
+    blanc::DesktopSyncService::SetRecoveryCodeSinkForTesting(base::BindRepeating(
+        [](const std::u16string& code) { TestClipboard() = code; }));
+#endif
   LaunchUiLanguage();  // Frozen with the first window.
   InterceptBrowserActions(browser);
   auto view = std::make_unique<IslandView>(browser->GetProfile());
@@ -17305,14 +17375,6 @@ void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int*
     *band = owner->strip_height;
     *rail = RailWidth(parent);
   }
-  auto* host = view->GetWebContents();
-  auto* frame = host ? host->GetPrimaryMainFrame() : nullptr;
-  // As FindEvent: never inject into an error document or a frame without
-  // WebUI bindings that happens to keep the host's address.
-  if (!frame || !frame->IsRenderFrameLive() || frame->IsErrorDocument() ||
-      frame->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
-      !content::ChildProcessSecurityPolicy::GetInstance()->HasWebUIBindings(
-          frame->GetProcess()->GetID())) return;
   // The host lays the band out with the same numbers the page was given.
   std::string json = "null";
   if (continues && spec) {
@@ -17336,6 +17398,14 @@ void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int*
     if (tab == model->GetActiveWebContents()) parent->InvalidateLayout();
   }
 #endif
+  // The Mac underlay can start before the separate Island host commits.
+  // Only execute script in a live, trusted host with WebUI bindings.
+  auto* host = view->GetWebContents();
+  auto* frame = host ? host->GetPrimaryMainFrame() : nullptr;
+  if (!frame || !frame->IsRenderFrameLive() || frame->IsErrorDocument() ||
+      frame->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
+      !content::ChildProcessSecurityPolicy::GetInstance()->HasWebUIBindings(
+          frame->GetProcess()->GetID())) return;
   frame->ExecuteJavaScript(
       base::UTF8ToUTF16(base::StringPrintf("window.BlancPrototypeHost?.pageBackdrop(%d, %s)",
           sessions::SessionTabHelper::IdForTab(tab).id(), json.c_str())), base::NullCallback());
@@ -17415,14 +17485,21 @@ std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar) {
   auto* view = static_cast<views::WebView*>(IslandViewIn(browser_view));
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   if (!owner || !owner->band_color) return std::nullopt;
-  const SkColor background = *owner->band_color;
   const auto* colors = infobar->GetColorProvider();
-  // The Island band may be site-tinted, unlike a standard info bar.
+  const SkColor background = colors->GetColor(ui::kColorSysSurface);
+  // A floating notice is safe over the Start Page wallpaper. Never obscure
+  // website controls, a split pane or another page during navigation.
+  auto* active = owner->browser->GetTabStripModel()->GetActiveWebContents();
+  const bool over_wallpaper = active && !HasSplitPresentation(active) &&
+      IsBandStartPage(active->GetPrimaryMainFrame()->GetLastCommittedURL()) &&
+      (active->GetVisibleURL() == GURL("chrome://newtab/") ||
+       IsBandStartPage(active->GetVisibleURL()));
   const auto readable = [colors, background](ui::ColorId id) {
     return color_utils::BlendForMinContrast(colors->GetColor(id), background).color;
   };
   return InfoBarStyle{background, readable(kColorInfoBarForeground),
-                      readable(ui::kColorLinkForeground)};
+                      readable(ui::kColorLinkForeground), *owner->band_color,
+                      over_wallpaper};
 }
 
 std::optional<SkColor> WindowButtonBand(views::View* browser_view) {
@@ -17511,11 +17588,12 @@ void KeepWindowButtonReadable(views::Button* button, SkColor band) {
 
 ui::ImageModel InfoBarMark() {
   static const base::NoDestructor<gfx::ImageSkia> mark([] {
-    auto bytes = blanc::island_resources::Find("pages/sunrise-mark.png");
-    if (!bytes) return gfx::ImageSkia();
-    const gfx::Image image = gfx::Image::CreateFrom1xPNGBytes(*bytes);
-    return gfx::ImageSkiaOperations::CreateResizedImage(image.AsImageSkia(),
-        skia::ImageOperations::RESIZE_BEST, gfx::Size(16, 16));
+    // Share the default profile's Sunrise 2 artwork at both device scales.
+    const gfx::ImageSkia* logo =
+        ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(IDR_PRODUCT_LOGO_32);
+    if (!logo || logo->isNull()) return gfx::ImageSkia();
+    return gfx::ImageSkiaOperations::CreateResizedImage(*logo,
+        skia::ImageOperations::RESIZE_BEST, gfx::Size(24, 24));
   }());
   return mark->isNull() ? ui::ImageModel() : ui::ImageModel::FromImageSkia(*mark);
 }

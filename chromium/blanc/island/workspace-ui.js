@@ -16,6 +16,7 @@
   const Picker = root.SpacePicker || require('./space-picker.js');
   const t = i18n.t;
   const number = new Intl.NumberFormat(i18n.formatLocale());
+  const graphemes = new Intl.Segmenter(i18n.formatLocale());
   const relativeDay = new Intl.RelativeTimeFormat(i18n.formatLocale(), { numeric: 'auto' });
   /** Whole local calendar days from `ms` to now ("today" is 0), never
    * negative; null when `ms` is not a usable time (NaN, or a finite number
@@ -514,19 +515,36 @@
     }
     function renderList() {
       const nodes = [];
+      if (!moveMode) {
+        // Scroll the heading away with the list when the Island has little room.
+        const header = el('div', 'ws-heading');
+        const mark = el('img'); mark.src = 'icons/blanc-2.svg'; mark.alt = '';
+        header.append(mark, el('h2', '', t('footer.workspaces')));
+        nodes.push(header);
+      }
       if(data.sharedSync){nodes.push(el('p','ws-sync-status',t('sharedSpaces.count',data.sharedSync)));if(data.sharedSync.busy)nodes.push(el('p','ws-sync-status',t('sharedSpaces.busy')));else if(data.sharedSync.slowed)nodes.push(el('p','ws-sync-status',t('sharedSpaces.slowed')));}
       if(data.recoveryNotice){nodes.push(el('p','ws-sync-status',t('sharedSpaces.recoveryNote')));nodes.push(button(t('sharedSpaces.cancel'),'dismiss-recovery',()=>run(()=>api.updateWorkspace('',{ackRecovery:true}),()=>{})));}
       // Other profiles with something to show: Spaces, or a file that can't be read.
       // Tabs can't change profile, so moving lists only this profile's Spaces.
       const others = moveMode ? [] : (data.otherProfiles ?? []).filter((profile) => profile.items?.length || UNREADABLE.includes(profile.status));
-      // Headings only when two groups show; one profile looks exactly as before.
-      const heading = (name) => nodes.push(dataEl('p', 'ws-profile-heading', name));
+      // Keep the profile name intact for assistive technology. The monogram
+      // is decorative and never enters the keyboard or drag order.
+      const heading = (name) => {
+        const group = el('div', 'ws-profile-group');
+        const initial = graphemes.segment(name.trim()).containing(0)?.segment;
+        const badge = dataEl('span', 'ws-profile-badge', initial);
+        badge.setAttribute('aria-hidden', 'true');
+        const label = dataEl('p', 'ws-profile-heading', name);
+        label.title = name;
+        group.append(badge, label);
+        nodes.push(group);
+      };
       if (moveMode) nodes.push(el('p', 'ws-profile-heading', t('ws.moveMode.header')));
       if (others.length) heading(data.profileName ?? '');
       if (!data.items.length) nodes.push(el('p', 'ws-empty', t('ws.list.emptyHint')));
       data.items.forEach((workspace, index) => nodes.push(spaceRow(workspace, index)));
       for (const profile of others) {
-        heading(profile.name);
+        heading(profile.name ?? '');
         if (UNREADABLE.includes(profile.status)) nodes.push(el('p', 'ws-empty', t('ws.profile.unreadable')));
         else for (const workspace of profile.items) nodes.push(otherProfileRow(workspace, profile));
       }

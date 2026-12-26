@@ -104,6 +104,7 @@ source_set(target_name) {
     "//chrome/app/theme:chrome_unscaled_resources",
     "//chrome/app/theme:theme_resources",
     "//chrome/browser:browser_process",
+    "//chrome/browser:file_select_helper",
     "//chrome/browser/lifetime:termination_notification",
     "//chrome/browser/net",
     "//net",

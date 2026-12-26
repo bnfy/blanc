@@ -35,8 +35,14 @@ int main() {
       std::cin >> a >> b >> c >> x;
       std::cout << RecoverFavoriteWrite(favorite(a), favorite(b), favorite(c), x) << '\\n';
     } else if (mode == "setting") {
-      std::cin >> a >> b >> c >> x;
-      std::cout << static_cast<int>(SettingDirection(a, b, c == "-" ? std::nullopt : std::optional<std::string>(c), x)) << '\\n';
+      std::cin >> a >> b >> c >> x >> y;
+      std::cout << static_cast<int>(SettingDirection(a, b, c == "-" ? std::nullopt : std::optional<std::string>(c), x, y)) << '\\n';
+    } else if (mode == "chosen") {
+      double at; std::cin >> at;
+      std::cout << RunnerSettingChosen(at) << '\\n';
+    } else if (mode == "offer") {
+      int offers; std::cin >> offers;
+      std::cout << MayOfferSetting(offers) << '\\n';
     } else if (mode == "clock") {
       double local, remote, tomb; std::cin >> local >> remote >> tomb;
       std::cout << LocalItemWins(local, remote, tomb) << '\\n';
@@ -97,13 +103,76 @@ test('a refused or interrupted native write retries, while a subsequent user edi
 
 test('settings retain remote-first simultaneous edits and suppress unsupported values', () => {
   assert.deepEqual(run([
-    'setting dark light light 1',
-    'setting light dark light 1',
-    'setting dark system light 1',
-    'setting dark system - 1',
-    'setting dark future dark 0',
-    'setting dark dark - 1',
+    'setting dark light light 1 1',
+    'setting light dark light 1 1',
+    'setting dark system light 1 1',
+    'setting dark system - 1 1',
+    'setting dark future dark 0 1',
+    'setting dark dark - 1 1',
   ]).map(Number), [PUBLISH, APPLY, APPLY, APPLY, NONE, NONE]);
+});
+
+// Turning Sync on: the runner starts with its own defaults, which no device chose. With nothing
+// agreed yet, only a value some device set (it carries a clock) may replace this computer's.
+test('with nothing agreed, a runner default nobody chose never replaces a local setting', () => {
+  assert.deepEqual(run([
+    'setting dark system - 1 0',
+    'setting dark system - 1 1',
+    'setting system system - 1 0',
+    'setting dark system - 0 0',
+    'setting dark light light 1 0',
+    'setting light dark light 1 0',
+    'setting dark system light 1 0',
+  ]).map(Number), [PUBLISH, APPLY, NONE, NONE, PUBLISH, APPLY, APPLY]);
+});
+
+test('a runner setting counts as chosen only when it has a clock', () => {
+  assert.deepEqual(run(['chosen 0', 'chosen 1797000000000', 'chosen -5']).map(Number), [0, 1, 0]);
+});
+
+// A publish can fail (the runner is busy) or be refused. Neither makes the runner's default
+// a choice: this computer's setting is offered a few times, then left as it is, never replaced.
+test('a default the runner keeps is offered three times, then left alone', () => {
+  assert.deepEqual(run(['offer 0', 'offer 2', 'offer 3', 'offer 9']).map(Number), [1, 1, 0, 0]);
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const plan = cc.slice(cc.indexOf('void DesktopSyncService::PlanSettings('), cc.indexOf('void DesktopSyncService::Commit('));
+  assert.match(plan, /if \(!agreed && !chosen && !sync_merge::MayOfferSetting\(offered_settings_\[key\]\)\) continue;/);
+  assert.match(plan, /\+\+offered_settings_\[key\];/);
+  assert.doesNotMatch(plan, /offered_settings_\.(contains|insert)\(/);
+});
+
+// Blanc Beta, December 2026: turning Sync on put the runner's defaults over this computer's
+// theme, search engine, blocker switch, allowed sites and custom bangs. The runner's settings
+// store also outlives turning Sync off and switching accounts, so what the two last agreed on
+// has to outlive them too, or a setting changed while Sync was off is undone at the next turn-on.
+test('the Sync service reads the runner\'s clocks and keeps the settings baseline when Sync is off', () => {
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const plan = cc.slice(cc.indexOf('void DesktopSyncService::PlanSettings('), cc.indexOf('void DesktopSyncService::Commit('));
+  assert.match(plan, /snapshot->FindDict\("meta"\)/);
+  assert.match(plan, /sync_merge::RunnerSettingChosen\(/);
+  assert.match(plan, /sync_merge::SettingDirection\([^;]*chosen\)/);
+  const cleared = cc.slice(cc.indexOf('base::DictValue ClearedState('));
+  assert.match(cleared.slice(0, cleared.indexOf('\n}')), /cleared\.Set\("settingsSeen", seen->Clone\(\)\)/);
+  assert.doesNotMatch(cc, /Commit\(EmptyState\(\)/);
+  assert.doesNotMatch(cc, /auto fresh = EmptyState\(\)/);
+  assert.equal(cc.match(/ClearedState\(/g).length, 3, 'defined once, used when Sync is off and when the account changes');
+  assert.equal(cc.match(/offered_settings_\.clear\(\)/g).length, 2);
+});
+
+// "Turn on Sync" starts an account no other device is in. Whatever the runner holds, clocks
+// included, is this computer's own from an earlier Sync session, and older than its settings now.
+test('in an account this computer just started, its own settings win until the first pass settles', () => {
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const h = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.h'), 'utf8');
+  assert.match(h, /bool started_account_ = false;/);
+  const pump = cc.slice(cc.indexOf('void DesktopSyncService::Pump('), cc.indexOf('void DesktopSyncService::Run('));
+  assert.match(pump, /if \(ok && started\) self->started_account_ = true;/);
+  assert.match(pump, /const bool started = request\.method == "sync\.startNew";/);
+  const plan = cc.slice(cc.indexOf('void DesktopSyncService::PlanSettings('), cc.indexOf('void DesktopSyncService::Commit('));
+  assert.match(plan, /started_account_ \? 0 : clocks/);
+  assert.match(plan, /if \(apply\.empty\(\) && publish\.empty\(\)\) started_account_ = false;/);
+  const status = cc.slice(cc.indexOf('void DesktopSyncService::Status('));
+  assert.match(status.slice(0, status.indexOf('ClearedState(state_, "")')), /started_account_ = false;/);
 });
 
 test('only the seven requested desktop settings map to the inventory', () => {
@@ -174,4 +243,92 @@ test('the Sync service keeps its profile loaded while Blanc runs', () => {
   const destroyed = cc.slice(cc.indexOf('void DesktopSyncService::OnProfileWillBeDestroyed('));
   assert.match(destroyed.slice(0, destroyed.indexOf('\n}')), /profile_keep_alive_\.reset\(\);/);
   assert.match(gn, /"\/\/chrome\/browser\/profiles\/keep_alive",/);
+});
+
+// Favorites went up, and came in, one address per pass: each pass is a dozen runner calls and
+// a wait, so a first upload of a few hundred Favorites took as many passes. The service is
+// Chromium code and runs only in a build (tests/native-sync-favorites-batch.mjs times it
+// there), so these read its shape.
+test('a pass publishes and applies every Favorite it can, not the first one it meets', () => {
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const h = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.h'), 'utf8');
+  const plan = cc.slice(cc.indexOf('void DesktopSyncService::PlanFavorites('), cc.indexOf('void DesktopSyncService::ApplyFavorites('));
+  assert.ok(plan.length > 0, 'PlanFavorites is followed by ApplyFavorites');
+  const loop = plan.slice(plan.indexOf('  for (const auto& url : urls) {'), plan.indexOf('  if (!applies.empty()) {'));
+  assert.ok(loop.length > 0, 'the planning loop ends before the writes start');
+  assert.doesNotMatch(loop, /\breturn;/, 'no address ends the loop for the ones after it');
+  assert.match(loop, /if \(publish_entries\.size\(\) >= sync_merge::kFavoritesPerPass\) continue;/);
+  assert.match(loop, /if \(applies\.size\(\) >= sync_merge::kFavoritesPerPass\) continue;/);
+  // Changes from the account are written first; what this computer publishes waits a pass.
+  const after = plan.slice(plan.indexOf('  if (!applies.empty()) {'));
+  assert.ok(after.indexOf('ApplyFavorites') < after.indexOf('"outgoing"'));
+  assert.match(h, /void ApplyFavorites\(std::vector<FavoriteWrite> writes\);/);
+  // One the person changed since the plan is skipped, not written over; its journal stays.
+  const apply = cc.slice(cc.indexOf('void DesktopSyncService::ApplyFavorites('), cc.indexOf('void DesktopSyncService::ReplayOutgoing('));
+  assert.match(apply, /Favorite\(now\.Find\(write\.url\)\) != Favorite\(&write\.before\)\) continue;/);
+  assert.match(apply, /Finish\(true\);/);
+});
+
+test('the upload journal holds a pass of addresses, and one written before batching still replays', () => {
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const entries = cc.slice(cc.indexOf('std::optional<base::ListValue> OutgoingEntries('), cc.indexOf('bool ValidOutgoing('));
+  assert.match(entries, /journal\.FindList\("entries"\)/);
+  assert.match(entries, /journal\.FindString\("url"\)/, 'the one-address journal of earlier builds');
+  // Every journaled address is checked against its own row of the payload, whatever the count.
+  const valid = cc.slice(cc.indexOf('bool ValidOutgoing('), cc.indexOf('bool ValidStateRecords('));
+  assert.match(valid, /items->size\(\) != kept \|\| tombstones->size\(\) != removed/);
+  assert.match(valid, /sync_merge::kFavoritesPerPass/);
+  const replay = cc.slice(cc.indexOf('void DesktopSyncService::ReplayOutgoing('), cc.indexOf('void DesktopSyncService::Settings('));
+  assert.match(replay, /OutgoingEntries\(/);
+  assert.doesNotMatch(replay, /journal->FindString\("url"\)/);
+  // A pass of one keeps the shape earlier builds read.
+  const plan = cc.slice(cc.indexOf('void DesktopSyncService::PlanFavorites('), cc.indexOf('void DesktopSyncService::ApplyFavorites('));
+  assert.match(plan, /publish_entries\.size\(\) == 1/);
+});
+
+// The order inside a folder and the empty folders. Every rule is the runner's
+// (favorites-mirror.test.mjs); the service decides when to ask and what Sync carries, and
+// tests/native-sync-favorites-folders.mjs checks it in a build.
+test('folders are compared once every Favorite is settled, and never before the first upload is answered', () => {
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const part = (from, to) => { const at = cc.indexOf(from), end = cc.indexOf(to, at); assert.ok(at >= 0 && end > at, `${from} … ${to}`); return cc.slice(at, end); };
+  const plan = part('void DesktopSyncService::PlanFavorites(', 'void DesktopSyncService::ApplyFavorites(');
+  assert.match(plan, /\? base::BindOnce\(&DesktopSyncService::ReplayOutgoing[^:]*\n\s*: base::BindOnce\(&DesktopSyncService::Folders,/);
+  assert.doesNotMatch(plan, /&DesktopSyncService::Settings/, 'a settled pass goes by way of the folders');
+  // A name must not leave this computer before the person agreed to upload.
+  const step = part('void DesktopSyncService::Folders(', 'void DesktopSyncService::ApplyFolders(');
+  const asked = step.indexOf('"favorites.mirror"'), waits = step.search(/if \(\*state_\.FindString\("consent"\) == "pending"[^\n]*Settings\(\); return; \}/);
+  assert.ok(waits >= 0 && asked > waits);
+  // What was left out of Sync, declined or blocked, is listed by id alone.
+  assert.match(plan, /left_out_ = blocked;\n\s*for \(auto \[url, value\] : \*excluded\) left_out_\.insert\(url\);/);
+  assert.match(part('bool DesktopSyncService::Carries(', 'void DesktopSyncService::Folders('), /SchemeIsHTTPOrHTTPS\(\) && !left_out_\.contains\(/);
+});
+
+test('an answer about folders is reported only when all of it was carried out, and never holds up settings', () => {
+  const cc = fs.readFileSync(path.join(root, 'blanc/browser/sync/desktop_sync_service.cc'), 'utf8');
+  const apply = cc.slice(cc.indexOf('void DesktopSyncService::ApplyFolders('), cc.indexOf('void DesktopSyncService::Settings('));
+  assert.match(apply, /const bool done = favorites::ApplyMirror\(/);
+  const refused = apply.indexOf('if (!done) { Settings(); return; }');
+  assert.ok(refused > apply.indexOf('ApplyMirror(') && apply.indexOf('"favorites.mirrored"') > refused);
+  // A call that timed out still holds the lane, and another account's answer is not this one's.
+  assert.match(apply, /if \(timed_out_ \|\| epoch != account_epoch_\) \{ Finish\(\); return; \}/);
+  assert.match(apply, /if \(!answer \|\| !answer->FindInt\("token"\)\) \{ Settings\(\); return; \}/);
+  assert.match(apply, /if \(!saved \|\|[^\n]*\{ Settings\(\); return; \}/);
+  // Its own folder changes are not watched: each would list every Favorite again.
+  assert.ok(apply.indexOf('bookmark_observation_.Reset();') < apply.indexOf('ApplyMirror('));
+  assert.ok(apply.indexOf('bookmark_observation_.Observe(bookmarks_);') > apply.indexOf('ApplyMirror('));
+});
+
+// A switch goes from one account to another without the service ever seeing Sync off.
+test('moving straight to another account drops the old one\'s upload question and start mark', () => {
+  const service = fs.readFileSync(new URL('../blanc/browser/sync/desktop_sync_service.cc', import.meta.url), 'utf8');
+  const status = service.slice(service.indexOf('void DesktopSyncService::Status('), service.indexOf('base::DictValue DesktopSyncService::LocalFavorites('));
+  const moved = status.slice(status.indexOf('if (*account != *self->state_.FindString("account"))'), status.indexOf('} else self->Favorites();'));
+  // Joining from off keeps the mark startNew left; leaving a known account ends it.
+  assert.match(moved, /if \(!self->state_\.FindString\("account"\)->empty\(\)\) self->started_account_ = false;/);
+  // The page shows PendingFirstUploadCount(), so the question is forgotten before it is told.
+  const told = moved.indexOf('if (asked) self->Notify("first-upload", "{\\"count\\":0}");');
+  assert.ok(told > 0, 'the page is told the old question is gone');
+  assert.ok(moved.indexOf('const bool asked = !self->pending_uploads_.empty();') < moved.indexOf('self->pending_uploads_.clear()'));
+  assert.ok(told > moved.indexOf('self->pending_uploads_.clear()'), 'after it is forgotten');
 });

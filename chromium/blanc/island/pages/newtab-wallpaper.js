@@ -16,13 +16,14 @@
     if (hour >= 17 && hour < 19) return 'dusk';
     return 'night';
   }
-  function createController({ now = () => new Date(), isVisible, loadImage, render,
+  function createController({ mobile = false, now = () => new Date(), isVisible, loadImage, render,
     reducedMotion = () => false, schedule = setTimeout, cancel = clearTimeout }) {
     let dynamic = false, custom = null, timer = null, generation = 0, applied = null;
-    let kickturn = null;
+    let kickturn = null, carve = false;
     let receivedPreference = false, animateEnable = false;
     const active = () => custom !== null || kickturn !== null || dynamic;
-    const sourceKey = () => kickturn || (custom !== null ? `custom:${custom}` : dynamic ? 'time-of-day' : 'sunrise');
+    const sourceKey = () => kickturn ? `kickturn:${carve}:${kickturn}`
+      : custom !== null ? `custom:${custom}` : dynamic ? 'time-of-day' : 'sunrise';
     function stop() {
       if (timer !== null) cancel(timer);
       timer = null;
@@ -44,19 +45,19 @@
         if (kickturn) {
           const night = kickturn === 'dark' || (kickturn === 'auto' && phaseForTime(date) === 'night');
           phase = night ? 'kickturn-night' : 'kickturn';
-          image = 'start-page-' + phase + '.png';
+          image = mobile ? 'start-page-' + phase + '.png'
+            : 'start-page-kickturn' + (carve ? '-carve' : '') + (night ? '-night' : '') + '.webp';
         } else {
           phase = phaseForTime(date);
           image = ARTWORK[phase];
         }
       }
-      const key = phase === 'custom' ? `custom:${image}` : phase;
-      if (key === applied) return;
+      if (image === applied) return;
       const token = generation;
       Promise.resolve().then(() => loadImage(image)).then(() => {
         if (token !== generation || !active() || !isVisible()) return;
         render({ phase, image, animate: (applied !== null || animateEnable) && !reducedMotion() });
-        applied = key;
+        applied = image;
         animateEnable = false;
       }).catch(() => {
         if (token !== generation) return;
@@ -67,6 +68,7 @@
     function configure(next) {
       const before = sourceKey();
       kickturn = next.kickturn || null;
+      carve = next.kickturnArt === 'carve';
       dynamic = next.dynamic === true;
       custom = typeof next.custom === 'string' && next.custom ? next.custom : null;
       const changed = sourceKey() !== before;
@@ -91,6 +93,7 @@
         const source = wallpaper?.source;
         configure({
           kickturn: source === 'kickturn' ? wallpaper.kickturnMode || 'auto' : null,
+          kickturnArt: wallpaper?.kickturnArt,
           dynamic: source === 'time-of-day',
           custom: source === 'custom' ? wallpaper.image : null,
         });
@@ -160,6 +163,7 @@
       swapFrame = win.requestAnimationFrame(sync);
     }
     const controller = createController({
+      mobile: ['android', 'ios'].includes(doc.documentElement.dataset.platform),
       isVisible: () => viewVisible && !doc.hidden,
       reducedMotion: () => motion.matches,
       schedule: (fn, delay) => win.setTimeout(fn, delay),
@@ -180,7 +184,7 @@
       render(frame, { animate = false } = {}) {
         if (fadeTimer !== null) win.clearTimeout(fadeTimer);
         fadeTimer = null;
-        if (frame?.animate && active !== null &&
+        if (frame?.animate && active !== null && frame.phase !== layers[active].dataset.wallpaperPhase &&
             [frame.phase, layers[active].dataset.wallpaperPhase].every(phase => phase === 'kickturn' || phase === 'kickturn-night')) {
           swapKickturn(frame);
           return;

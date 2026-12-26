@@ -209,40 +209,113 @@ constexpr int kMaxDepth = 64;
 constexpr int64_t kChromiumEpochOffsetMs = 11644473600000;
 
 struct BrowserInfo {
-  const char* id;
-  const char* name;
+  const char* id;    // The browser family; the import page's cards go by it.
+  const char* name;  // As shown, with its channel or packaging.
   const char* root;  // Under the platform's application data folder.
+  // What sets this folder apart from the family's ordinary install: a release
+  // channel (Beta, Canary…) or a packaging (Flatpak, Snap). Empty for the
+  // ordinary install. Shipping reads only the ordinary installs; the forks
+  // read these too, since each keeps the same files in a folder of its own.
+  const char* variant = "";
+  // Opera keeps a profile's files in "Default", as Chromium does, in its
+  // current versions (Opera, Beta, Developer and GX alike, checked on Windows
+  // and the Mac on December 25, 2026), and in this folder itself in older ones: when the
+  // folder holds no profile folder to read, it is read as the one profile.
+  bool own_profile = false;
+  // Windows: under the roaming application data folder, where Opera keeps
+  // its data; every other browser here uses the local one.
+  bool roaming = false;
 };
 #if BUILDFLAG(IS_MAC)
 constexpr BrowserInfo kBrowsers[] = {
     {"chrome", "Google Chrome", "Library/Application Support/Google/Chrome"},
+    {"chrome", "Google Chrome Beta", "Library/Application Support/Google/Chrome Beta", "Beta"},
+    {"chrome", "Google Chrome Dev", "Library/Application Support/Google/Chrome Dev", "Dev"},
+    {"chrome", "Google Chrome Canary", "Library/Application Support/Google/Chrome Canary", "Canary"},
     {"edge", "Microsoft Edge", "Library/Application Support/Microsoft Edge"},
+    {"edge", "Microsoft Edge Beta", "Library/Application Support/Microsoft Edge Beta", "Beta"},
+    {"edge", "Microsoft Edge Dev", "Library/Application Support/Microsoft Edge Dev", "Dev"},
+    {"edge", "Microsoft Edge Canary", "Library/Application Support/Microsoft Edge Canary", "Canary"},
     {"brave", "Brave", "Library/Application Support/BraveSoftware/Brave-Browser"},
+    {"brave", "Brave Beta", "Library/Application Support/BraveSoftware/Brave-Browser-Beta", "Beta"},
+    {"brave", "Brave Nightly", "Library/Application Support/BraveSoftware/Brave-Browser-Nightly", "Nightly"},
+    {"opera", "Opera", "Library/Application Support/com.operasoftware.Opera", "", true},
+    {"opera", "Opera Beta", "Library/Application Support/com.operasoftware.OperaNext", "Beta", true},
+    {"opera", "Opera Developer", "Library/Application Support/com.operasoftware.OperaDeveloper", "Developer", true},
+    {"opera", "Opera GX", "Library/Application Support/com.operasoftware.OperaGX", "GX", true},
     {"chromium", "Chromium", "Library/Application Support/Chromium"},
     {"vivaldi", "Vivaldi", "Library/Application Support/Vivaldi"},
+    {"vivaldi", "Vivaldi Snapshot", "Library/Application Support/Vivaldi Snapshot", "Snapshot"},
 };
 #elif BUILDFLAG(IS_WIN)
+// Chrome's and Edge's Canary builds install side by side, as "SxS". Opera's
+// beta channel is "Opera Next".
 constexpr BrowserInfo kBrowsers[] = {
     {"chrome", "Google Chrome", "Google/Chrome/User Data"},
+    {"chrome", "Google Chrome Beta", "Google/Chrome Beta/User Data", "Beta"},
+    {"chrome", "Google Chrome Dev", "Google/Chrome Dev/User Data", "Dev"},
+    {"chrome", "Google Chrome Canary", "Google/Chrome SxS/User Data", "Canary"},
     {"edge", "Microsoft Edge", "Microsoft/Edge/User Data"},
+    {"edge", "Microsoft Edge Beta", "Microsoft/Edge Beta/User Data", "Beta"},
+    {"edge", "Microsoft Edge Dev", "Microsoft/Edge Dev/User Data", "Dev"},
+    {"edge", "Microsoft Edge Canary", "Microsoft/Edge SxS/User Data", "Canary"},
     {"brave", "Brave", "BraveSoftware/Brave-Browser/User Data"},
+    {"brave", "Brave Beta", "BraveSoftware/Brave-Browser-Beta/User Data", "Beta"},
+    {"brave", "Brave Nightly", "BraveSoftware/Brave-Browser-Nightly/User Data", "Nightly"},
+    {"opera", "Opera", "Opera Software/Opera Stable", "", true, true},
+    {"opera", "Opera Beta", "Opera Software/Opera Next", "Beta", true, true},
+    {"opera", "Opera Developer", "Opera Software/Opera Developer", "Developer", true, true},
+    {"opera", "Opera GX", "Opera Software/Opera GX Stable", "GX", true, true},
     {"chromium", "Chromium", "Chromium/User Data"},
     {"vivaldi", "Vivaldi", "Vivaldi/User Data"},
 };
 #else
+// A root under ".config/" follows XDG_CONFIG_HOME (BrowserRoot). A Flatpak
+// keeps its config under ~/.var/app/<app id>/config, a Snap under ~/snap.
 constexpr BrowserInfo kBrowsers[] = {
     {"chrome", "Google Chrome", ".config/google-chrome"},
+    {"chrome", "Google Chrome Beta", ".config/google-chrome-beta", "Beta"},
+    {"chrome", "Google Chrome Dev", ".config/google-chrome-unstable", "Dev"},
+    {"chrome", "Google Chrome Canary", ".config/google-chrome-canary", "Canary"},
+    {"chrome", "Google Chrome (Flatpak)", ".var/app/com.google.Chrome/config/google-chrome", "Flatpak"},
+    {"chrome", "Google Chrome Dev (Flatpak)", ".var/app/com.google.ChromeDev/config/google-chrome-unstable", "Dev, Flatpak"},
     {"edge", "Microsoft Edge", ".config/microsoft-edge"},
+    {"edge", "Microsoft Edge Beta", ".config/microsoft-edge-beta", "Beta"},
+    {"edge", "Microsoft Edge Dev", ".config/microsoft-edge-dev", "Dev"},
+    {"edge", "Microsoft Edge (Flatpak)", ".var/app/com.microsoft.Edge/config/microsoft-edge", "Flatpak"},
+    {"edge", "Microsoft Edge Dev (Flatpak)", ".var/app/com.microsoft.EdgeDev/config/microsoft-edge-dev", "Dev, Flatpak"},
     {"brave", "Brave", ".config/BraveSoftware/Brave-Browser"},
+    {"brave", "Brave Beta", ".config/BraveSoftware/Brave-Browser-Beta", "Beta"},
+    {"brave", "Brave Nightly", ".config/BraveSoftware/Brave-Browser-Nightly", "Nightly"},
+    {"brave", "Brave (Flatpak)", ".var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser", "Flatpak"},
+    {"brave", "Brave (Snap)", "snap/brave/current/.config/BraveSoftware/Brave-Browser", "Snap"},
+    {"opera", "Opera", ".config/opera", "", true},
+    {"opera", "Opera Beta", ".config/opera-beta", "Beta", true},
+    {"opera", "Opera Developer", ".config/opera-developer", "Developer", true},
+    {"opera", "Opera GX", ".config/opera-gx", "GX", true},
+    {"opera", "Opera (Flatpak)", ".var/app/com.opera.Opera/config/opera", "Flatpak", true},
+    {"opera", "Opera GX (Flatpak)", ".var/app/com.opera.opera-gx/config/opera-gx", "GX, Flatpak", true},
+    {"opera", "Opera (Snap)", "snap/opera/current/.config/opera", "Snap", true},
+    {"opera", "Opera Developer (Snap)", "snap/opera-developer/current/.config/opera-developer", "Developer, Snap", true},
+    {"opera", "Opera GX (Snap)", "snap/opera-gx/current/.config/opera-gx", "GX, Snap", true},
     {"chromium", "Chromium", ".config/chromium"},
+    {"chromium", "Chromium (Flatpak)", ".var/app/org.chromium.Chromium/config/chromium", "Flatpak"},
+    {"chromium", "Chromium (Snap)", "snap/chromium/common/chromium", "Snap"},
     {"vivaldi", "Vivaldi", ".config/vivaldi"},
+    {"vivaldi", "Vivaldi Snapshot", ".config/vivaldi-snapshot", "Snapshot"},
+    {"vivaldi", "Vivaldi (Flatpak)", ".var/app/com.vivaldi.Vivaldi/config/vivaldi", "Flatpak"},
+    {"vivaldi", "Vivaldi (Snap)", "snap/vivaldi/current/.config/vivaldi", "Snap"},
 };
 #endif
 
+// A test's stand-in for the home folder (--blanc-test-browser-home).
+bool StandInHome() {
+  return blanc::BlancTestLaunch() &&
+         base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test-browser-home");
+}
 base::FilePath DataHome() {
-  const auto* command_line = base::CommandLine::ForCurrentProcess();
-  if (blanc::BlancTestLaunch() && command_line->HasSwitch("blanc-test-browser-home"))
-    return command_line->GetSwitchValuePath("blanc-test-browser-home");
+  if (StandInHome())
+    return base::CommandLine::ForCurrentProcess()->GetSwitchValuePath("blanc-test-browser-home");
 #if BUILDFLAG(IS_WIN)
   base::FilePath local;
   base::PathService::Get(base::DIR_LOCAL_APP_DATA, &local);
@@ -250,6 +323,29 @@ base::FilePath DataHome() {
 #else
   return base::GetHomeDir();
 #endif
+}
+// Where a browser keeps its data. On Linux a root under ".config/" follows
+// XDG_CONFIG_HOME when the person has set it, as the browsers themselves do;
+// on Windows Opera's is under the roaming folder; a test's stand-in home is
+// used as given.
+base::FilePath BrowserRoot(const base::FilePath& home, const BrowserInfo& browser) {
+#if BUILDFLAG(IS_WIN)
+  if (browser.roaming && !StandInHome()) {
+    base::FilePath roaming;
+    if (base::PathService::Get(base::DIR_ROAMING_APP_DATA, &roaming))
+      return roaming.AppendASCII(browser.root);
+  }
+#endif
+#if BUILDFLAG(IS_LINUX)
+  constexpr std::string_view kDotConfig = ".config/";
+  const std::string_view root(browser.root);
+  if (root.starts_with(kDotConfig) && !StandInHome()) {
+    const auto config = base::Environment::Create()->GetVar("XDG_CONFIG_HOME");
+    if (config && base::FilePath(*config).IsAbsolute())
+      return base::FilePath(*config).AppendASCII(root.substr(kDotConfig.size()));
+  }
+#endif
+  return home.AppendASCII(browser.root);
 }
 
 struct Source {
@@ -276,8 +372,16 @@ struct Read {
   std::string label;
 };
 
-std::string SourceId(const std::string& browser, const std::string& directory) {
-  const auto digest = crypto::hash::Sha256(browser + std::string(1, '\0') + directory);
+// The name shown for a browser folder read as its own one profile
+// (BrowserInfo::own_profile): what Chromium calls a browser's first profile.
+constexpr char kOwnProfileName[] = "Default";
+
+// An ordinary install keeps the id it always had; a channel or packaging of
+// the same family adds its own name, so "Default" in each is a source apart.
+std::string SourceId(const BrowserInfo& browser, const std::string& directory) {
+  const std::string variant(browser.variant);
+  const auto digest = crypto::hash::Sha256(browser.id + std::string(1, '\0') +
+      (variant.empty() ? std::string() : variant + std::string(1, '\0')) + directory);
   return base::Base64UrlEncode(digest, base::Base64UrlEncodePolicy::OMIT_PADDING)
       .substr(0, 24);
 }
@@ -327,17 +431,41 @@ std::string ProfileName(const std::optional<base::Value>& local_state, const std
   return directory.substr(0, 120);
 }
 
+// One notice for each browser, however many of its channels sit behind the
+// folder the system won't open: with "BraveSoftware" closed, Brave, Brave Beta
+// and Brave Nightly all fail the same way, and Blanc can't tell which of them
+// are installed.
+bool FirstBlocked(std::set<std::string_view>& seen, const BrowserInfo& browser) {
+  return seen.insert(browser.id).second;
+}
+
 Discovery Discover() {
   Discovery result;
+  std::set<std::string_view> blocked_seen;
   const base::FilePath home = DataHome();
   for (const auto& browser : kBrowsers) {
-    const base::FilePath root = home.AppendASCII(browser.root);
-    if (!base::DirectoryExists(root)) continue;
+    const base::FilePath root = BrowserRoot(home, browser);
+    // A folder the system won't let Blanc look at or list is a blocked
+    // browser, shown with advice (shipping's discover), not one that isn't
+    // installed.
+    base::File::Info root_info;
+    if (!base::GetFileInfo(root, &root_info)) {
+      if (base::File::GetLastFileError() == base::File::FILE_ERROR_ACCESS_DENIED && FirstBlocked(blocked_seen, browser)) {
+        result.blocked.push_back(browser.name);
+      }
+      continue;
+    }
+    if (!root_info.is_directory) continue;
     bool blocked = false;
+    bool found = false;
     const auto local_text = ReadSmall(root.AppendASCII("Local State"), kMaxLocalStateBytes, nullptr);
     const auto local_state = local_text ? base::JSONReader::Read(*local_text, base::JSON_PARSE_RFC)
                                         : std::nullopt;
-    base::FileEnumerator directories(root, false, base::FileEnumerator::DIRECTORIES);
+    // The enumerator reports why it stopped only under this policy; by
+    // default a folder it may not open read as an empty one, and the check
+    // after the loop never fired.
+    base::FileEnumerator directories(root, false, base::FileEnumerator::DIRECTORIES, base::FilePath::StringType(),
+        base::FileEnumerator::FolderSearchPolicy::MATCH_ONLY, base::FileEnumerator::ErrorPolicy::STOP_ENUMERATION);
     for (auto path = directories.Next(); !path.empty(); path = directories.Next()) {
       const std::string name = path.BaseName().AsUTF8Unsafe();
       if (name != "Default" && !base::StartsWith(name, "Profile ")) continue;
@@ -353,13 +481,22 @@ Discovery Discover() {
         continue;
       }
       if (local != FileState::kFile && account != FileState::kFile) continue;
-      result.sources.push_back({SourceId(browser.id, name), browser.name,
+      found = true;
+      result.sources.push_back({SourceId(browser, name), browser.name,
                                 ProfileName(local_state, name),
                                 local == FileState::kFile ? local_path : base::FilePath(),
                                 account == FileState::kFile ? account_path : base::FilePath()});
     }
     if (directories.GetError() == base::File::FILE_ERROR_ACCESS_DENIED) blocked = true;
-    if (blocked) result.blocked.push_back(browser.name);
+    if (browser.own_profile && !found && !blocked) {
+      const base::FilePath own_path = root.AppendASCII("Bookmarks");
+      const FileState own = Check(own_path);
+      if (own == FileState::kBlocked) blocked = true;
+      if (own == FileState::kFile)
+        result.sources.push_back({SourceId(browser, std::string()), browser.name, kOwnProfileName,
+                                  own_path, base::FilePath()});
+    }
+    if (blocked && FirstBlocked(blocked_seen, browser)) result.blocked.push_back(browser.name);
   }
   std::sort(result.sources.begin(), result.sources.end(), [](const Source& a, const Source& b) {
     return std::tie(a.browser, a.profile) < std::tie(b.browser, b.profile);
@@ -414,17 +551,53 @@ std::string ReadFile(const base::FilePath& path, const Strings& strings, std::ve
   if (!roots) return "unreadable";
   const double now = base::Time::Now().InMillisecondsFSinceUnixEpoch();
   int visited = 0;
+  // A root's own children, each under the root's name (or `fallback` when it
+  // has none it can keep).
+  const auto read_root = [&](const base::DictValue* root, const std::string& fallback) {
+    const auto* children = root ? root->FindList("children") : nullptr;
+    if (!children) return true;
+    const auto* name = root->FindString("name");
+    const std::string root_name = name && ValidFolderName(*name) ? *name : fallback;
+    for (const auto& child : *children) {
+      if (child.is_dict() && !Visit(child.GetDict(), root_name, 1, now, visited, out)) return false;
+    }
+    return true;
+  };
   const std::pair<const char*, const std::string*> keys[] = {
       {"bookmark_bar", &strings.bar}, {"other", &strings.other}, {"synced", &strings.mobile}};
   for (const auto& [key, fallback] : keys) {
-    const auto* root = roots->FindDict(key);
-    const auto* children = root ? root->FindList("children") : nullptr;
-    if (!children) continue;
-    const auto* name = root->FindString("name");
-    const std::string root_name = name && ValidFolderName(*name) ? *name : *fallback;
-    for (const auto& child : *children) {
-      if (child.is_dict() && !Visit(child.GetDict(), root_name, 1, now, visited, out))
-        return "unreadable";
+    if (!read_root(roots->FindDict(key), *fallback)) return "unreadable";
+  }
+  // Opera keeps more roots under "custom_root" (read from Opera 142's own
+  // file): its "Other bookmarks" (userRoot; Chromium's "other" is Opera's
+  // "Imported bookmarks"), "Unsorted bookmarks" and the Speed Dials. Its
+  // Trash and its pinboards are not favorites and stay out.
+  if (const auto* custom = roots->FindDict("custom_root")) {
+    constexpr const char* kOperaRoots[] = {"userRoot", "unsorted"};
+    for (const char* key : kOperaRoots) {
+      if (!read_root(custom->FindDict(key), strings.other)) return "unreadable";
+    }
+    // The Speed Dials' first level is a folder per device, named after the
+    // device: its tiles are filed under "Speed Dials", and a folder of tiles
+    // keeps its own name.
+    const auto* dials = custom->FindDict("speedDial");
+    const auto* devices = dials ? dials->FindList("children") : nullptr;
+    if (devices) {
+      const auto* name = dials->FindString("name");
+      const std::string dials_name = name && ValidFolderName(*name) ? *name : strings.other;
+      for (const auto& device : *devices) {
+        if (!device.is_dict()) continue;
+        const auto* meta = device.GetDict().FindDict("meta_info");
+        const auto* tiles = meta && meta->FindString("speed_dial_root_folder_guid")
+                                ? device.GetDict().FindList("children") : nullptr;
+        if (!tiles) {
+          if (!Visit(device.GetDict(), dials_name, 1, now, visited, out)) return "unreadable";
+          continue;
+        }
+        for (const auto& tile : *tiles) {
+          if (tile.is_dict() && !Visit(tile.GetDict(), dials_name, 2, now, visited, out)) return "unreadable";
+        }
+      }
     }
   }
   return std::string();

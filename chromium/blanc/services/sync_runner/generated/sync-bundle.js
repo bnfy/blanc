@@ -651,6 +651,17 @@ const workspaces = {
   },
 };
 const receiptKey = (win, sid) => `desktop:${win.id}:${sid}`;
+// A window that closed leaves its receipt: a restart may bring that window back, and the
+// receipt says what it had shown. Once its Space is shown in another window the old receipt
+// has no reader left, and each one is a copy of the whole Space. An open window's receipt is
+// never dropped here.
+function dropClosedReceipts(data, win, sid) {
+  const suffix = `:${sid}`, kept = receiptKey(win, sid);
+  for (const key of Object.keys(data.windows)) {
+    if (key === kept || !key.startsWith('desktop:') || !key.endsWith(suffix)) continue;
+    if (!windows.has(key.slice(8, -suffix.length))) {delete data.windows[key]; coldPlans.delete(key);}
+  }
+}
 function context(win) {
   if (!rows || win.holding || !win.capture || !sync().status().enabled) return null;
   const workspace = rows.find(row => row.id === win.workspaceId);
@@ -796,9 +807,10 @@ function start() {
     read: context, capture: win => structuredClone(win.capture), ids,
     saveWindow(win, saved) {
       const current = context(win); if (!current) return false;
-      // Never discard another window's receipt, even for the same Space.
+      // Never discard another open window's receipt, even for the same Space.
       current.store.update(data => {
         const key = receiptKey(win, saved.spaceId);
+        dropClosedReceipts(data, win, saved.spaceId);
         const journal = data.windows[key]?.desktopColdNavigation;
         data.windows[key] = {...saved, ...(journal ? {desktopColdNavigation: journal} : {}),
           ...(win.capture.nativeGroupBindings ? {desktopNativeGroups: structuredClone(win.capture.nativeGroupBindings)} : {})};
@@ -857,7 +869,7 @@ function start() {
       const ctx = sync().sharedContext(), store = state().rebind(ctx.accountId);
       for (const win of windows.values()) if (win.workspaceId === item.workspaceId && !win.holding && win.capture) {
         bindings(win, item);
-        store.update(data => {data.windows[receiptKey(win, item.spaceId)] = {
+        store.update(data => {dropClosedReceipts(data, win, item.spaceId); data.windows[receiptKey(win, item.spaceId)] = {
           spaceId: item.spaceId, displayed: item.blob, accepted: [], groupBindings: item.groupBindings ?? {},
           ...(win.capture.nativeGroupBindings ? {desktopNativeGroups: structuredClone(win.capture.nativeGroupBindings)} : {})};});
       }

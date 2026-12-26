@@ -5,7 +5,7 @@
   "upstream": "3dacba2955826493d51e29f0f3ef29a9812225af",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 490,
+  "fileCount": 502,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -156,6 +156,17 @@
     "patches/0156-blanc-app-icon-picker.patch",
     "patches/0157-blanc-app-icon-previews.patch",
     "patches/0158-blanc-energy-saver-promotion.patch",
-    "patches/0159-blanc-performance-modes.patch"
+    "patches/0159-blanc-performance-modes.patch",
+    "patches/0160-blanc-sync-recovery-code.patch",
+    "patches/0161-blanc-sync-unsynced-favorites.patch",
+    "patches/0162-blanc-sync-page-languages.patch",
+    "patches/0163-blanc-vertical-tabs-text-size-language.patch",
+    "patches/0164-blanc-windows-tab-handoff-link.patch",
+    "patches/0165-blanc-sync-switch-account.patch",
+    "patches/0166-blanc-sync-page-error-clears.patch",
+    "patches/0167-blanc-mac-startup-links.patch",
+    "patches/0168-blanc-profile-picker.patch",
+    "patches/0169-blanc-sync-design.patch",
+    "patches/0170-blanc-local-profile-photo.patch"
   ]
 }

@@ -7,7 +7,10 @@ import {UndefinedNativeAdapterError} from '../lib/adapters.mjs';
 // Shipping's Arc steps write Arc's file in the Mac layout under the synthetic
 // browser home. On Windows the browser reads Arc's own Store folder
 // (tab_import.inc ArcPath), so that folder is a junction to the Mac one.
-export const ARC_WINDOWS_FOLDER=['Packages','TheBrowserCompany.Arc_ttt1ap7aakyb4','LocalCache','Local','Arc'];
+// Arc's Store folder ends in its publisher's hash; tab_import.inc finds it by
+// this prefix and takes it only when it is the one such package.
+export const ARC_WINDOWS_PACKAGE_PREFIX='TheBrowserCompany.Arc_';
+export const ARC_WINDOWS_FOLDER=['Packages',ARC_WINDOWS_PACKAGE_PREFIX+'ttt1ap7aakyb4','LocalCache','Local','Arc'];
 export function linkArcFolder(home,platform=process.platform,fsApi=fs){
  if(platform!=='win32')return false;
  const mac=path.join(home,'Library','Application Support','Arc'),windows=path.join(home,...ARC_WINDOWS_FOLDER);
@@ -23,7 +26,10 @@ async function command(tool,...args) {
 export async function chooseLinuxArcFile(file,pid,run=command) {
  if (!path.isAbsolute(file) || !fs.statSync(file).isFile()) throw Error('Expected a copied sidebar file');
  const xdotool = (...args) => run('xdotool',...args);
- const match=['--onlyvisible','--name','^Choose StorableSidebar\\.json$'];
+ // The dialog's title in the interface language (shipping's
+ // arcImport.chooseFile.title: "Choose Arc’s StorableSidebar.json"), or the
+ // title older builds drew. ".*" stands for the apostrophe in any locale.
+ const match=['--onlyvisible','--name','^Choose (Arc.* )?StorableSidebar\\.json$'];
  const dialog=(await xdotool('search','--sync',...match)).trim();
  const mapped=performance.now();
  if (!/^[1-9][0-9]*$/.test(dialog)) throw Error('Expected one visible Arc file dialog for the fixture process');
@@ -96,6 +102,15 @@ export const imports={
    const store=await w.native('importDebug',['records']);
    if(store.error)throw Error(store.error);
    const meta=(await w.api('listWorkspaces')).items;
+   // An Arc import that saved Spaces is the moving-in checklist's Bring
+   // your tabs and its first space, as shipping's applyArcImport records.
+   // Only for Spaces imported just now: an earlier scenario's may remain
+   // after a later one resets the checklist.
+   if(Object.values(store.records).some(record=>record.importName&&Date.now()-record.importSequence<120000)){
+    const checklist=await w.native('checklistProgress',[]);
+    if(checklist&&(checklist.tabsComplete!==true||checklist.spaceComplete!==true))
+     throw Error('the Arc import left the moving-in checklist unticked: '+JSON.stringify({tabs:checklist.tabsComplete,space:checklist.spaceComplete}));
+   }
    // A listed space with no saved record is left out, as before; the log
    // names both sides for diagnosis.
    const missing=meta.filter(row=>!store.records[row.id]);

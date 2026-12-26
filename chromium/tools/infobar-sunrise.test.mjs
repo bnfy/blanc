@@ -2,7 +2,7 @@
 // Chromium's logo in dark mode and a blue button. Patch 0085's Island bar
 // styling now swaps every Chromium product icon the bars use for the Sunrise,
 // including dark mode's omnibox::kChromeProductIcon, and adapts the
-// selected theme to the current band; patch 0098 names the Windows channel in
+// selected theme to the notice surface; patch 0098 names the Windows channel in
 // the pin bar ("Pin Blanc Beta to your taskbar …").
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,24 +21,60 @@ function added(patchName, name) {
 
 test('Island bars swap every Chromium product icon for the Sunrise, dark mode\'s too', () => {
   const view = added('0085-blanc-infobar-band.patch', 'chrome/browser/ui/views/infobars/infobar_view.cc');
+  assert.match(view, /blanc_prototype::InfoBarMark\(\)/);
   for (const icon of ['kProductRefreshIcon', 'kProductChromeRefreshOldIcon', 'kChromeProductIcon'])
     assert.ok(view.includes(`"${icon}"`), icon);
 });
 
-test('Island bars adapt the provider colors to a site-tinted band', () => {
+test('native banners share the default profile artwork without replacing custom avatars', () => {
+  const ui = fs.readFileSync(file('blanc/browser/ui/blanc_prototype_ui.cc'), 'utf8');
+  const mark = ui.slice(ui.indexOf('ui::ImageModel InfoBarMark()'), ui.indexOf('void RestoreExtensions('));
+  assert.match(mark, /GetImageSkiaNamed\(IDR_PRODUCT_LOGO_32\)/);
+  assert.doesNotMatch(mark, /sunrise-mark\.png/);
+  const profile = added('0038-blanc-settings-design.patch', 'chrome/browser/ui/webui/settings/profile_info_handler.cc');
+  assert.match(profile, /if \(entry->IsUsingDefaultAvatar\(\)\) \{\s*icon_url = "chrome:\/\/theme\/current-channel-logo";/);
+});
+
+test('Island notices keep their own readable theme over a site-tinted band', () => {
   const view = added('0085-blanc-infobar-band.patch', 'chrome/browser/ui/views/infobars/infobar_view.cc');
   const ui = fs.readFileSync(file('blanc/browser/ui/blanc_prototype_ui.cc'), 'utf8');
   const style = ui.slice(ui.indexOf('std::optional<InfoBarStyle> InfoBarStyleFor('), ui.indexOf('std::optional<SkColor> WindowButtonBand('));
   assert.doesNotMatch(style + view, /SkColorSetRGB|gfx::kGoogle|0x[0-9a-f]+/i);
-  assert.match(style, /background = \*owner->band_color/);
+  assert.match(style, /background = colors->GetColor\(ui::kColorSysSurface\)/);
+  assert.match(style, /\*owner->band_color/);
   assert.match(style, /BlendForMinContrast\(colors->GetColor\(id\), background\)/);
   assert.match(style, /readable\(kColorInfoBarForeground\)/);
   assert.match(style, /readable\(ui::kColorLinkForeground\)/);
   const branch = view.split('ui::ButtonStyle::kProminent')[1].split('continue;')[0];
-  assert.match(branch, /BlendForMinContrast\(\s*colors->GetColor\(ui::kColorButtonBackgroundProminent\),\s*style->background, std::nullopt, 3\.0f\)/);
+  assert.match(branch, /BlendForMinContrast\(\s*style->foreground,\s*style->background, std::nullopt, 3\.0f\)/);
   assert.match(branch, /SetBgColorOverride\(fill\)/);
-  assert.match(branch, /SetEnabledTextColors\(color_utils::BlendForMinContrast\(\s*colors->GetColor\(ui::kColorButtonForegroundProminent\), fill\)/);
+  assert.match(branch, /SetEnabledTextColors\(color_utils::BlendForMinContrast\(\s*style->background, fill\)/);
+  assert.match(branch, /SetTextColor\(\s*views::Button::STATE_DISABLED,\s*color_utils::BlendForMinContrast\(\s*GetColorProvider\(\)->GetColor\(ui::kColorLabelForegroundDisabled\),\s*fill\)/);
   assert.doesNotMatch(branch, /AsViewClass<views::Label>/, 'stop the walk before the button label');
+});
+
+test('the shared notice sizes to its content and keeps dismissal beside the actions', () => {
+  const patch = '0085-blanc-infobar-band.patch';
+  const view = added(patch, 'chrome/browser/ui/views/infobars/infobar_view.cc');
+  const container = added(patch, 'chrome/browser/ui/views/infobars/infobar_container_view.cc');
+  assert.match(view, /SetFillsBoundsOpaquely\(false\)/);
+  assert.match(view, /DrawRoundRect\(rect, rect.height\(\) \/ 2/);
+  assert.match(view, /left_balancer_->SetVisible\(false\)/);
+  assert.match(view, /close_button_->SetPreferredSize\(gfx::Size\(28, 28\)\)/);
+  assert.match(container, /content_shadow_->SetVisible\(!style\)/);
+  assert.match(container, /std::min\(span,\s*child->GetLayoutManager\(\)->GetPreferredSize\(child\).width\(\)\)/);
+  assert.match(container, /SetBounds\(\(width\(\) - span\) \/ 2/);
+});
+
+test('only a committed Start Page can have a floating notice over the content', () => {
+  const layout = added('0085-blanc-infobar-band.patch',
+    'chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc');
+  const ui = fs.readFileSync(file('blanc/browser/ui/blanc_prototype_ui.cc'), 'utf8');
+  const style = ui.slice(ui.indexOf('std::optional<InfoBarStyle> InfoBarStyleFor('), ui.indexOf('std::optional<SkColor> WindowButtonBand('));
+  assert.match(style, /!HasSplitPresentation\(active\)/);
+  assert.match(style, /IsBandStartPage\(active->GetPrimaryMainFrame\(\)->GetLastCommittedURL\(\)\)/);
+  assert.match(style, /IsBandStartPage\(active->GetVisibleURL\(\)\)/);
+  assert.match(layout, /style && style->over_wallpaper[\s\S]+ClampToCenteredSize[\s\S]+else \{\s*params.SetTop\(params.visual_client_area.y\(\) \+ infobar_height\)/);
 });
 
 test('the Windows pin bar names the channel', () => {

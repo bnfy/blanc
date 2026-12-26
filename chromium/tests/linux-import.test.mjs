@@ -31,7 +31,11 @@ test('the Linux chooser waits for the owned GTK location entry and accepts the e
     }
     return '';
   });
-  assert.deepEqual(calls[0], ['xdotool','search','--sync','--onlyvisible','--name','^Choose StorableSidebar\\.json$']);
+  assert.deepEqual(calls[0], ['xdotool','search','--sync','--onlyvisible','--name','^Choose (Arc.* )?StorableSidebar\\.json$']);
+  // The matcher takes the title this build draws and the one older builds drew, nothing looser.
+  const title=new RegExp(calls[0].at(-1),'i');
+  for(const t of ['Choose Arc’s StorableSidebar.json','Choose StorableSidebar.json'])assert.ok(title.test(t),t);
+  for(const t of ['Choose a file','Choose StorableSidebar.json to share','Open StorableSidebar.json'])assert.ok(!title.test(t),t);
   assert.equal(accepts,2,'an ignored response leaves the original dialog visible');
   assert.equal(calls.at(-1)[1],'search');
   await assert.rejects(chooseLinuxArcFile(path.join(home,'missing'), 701), /ENOENT/);

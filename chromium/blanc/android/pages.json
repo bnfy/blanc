@@ -46,7 +46,9 @@
     "reader/extract.generated.js",
     "reader/reader-adapter.js",
     "reader/reader.css",
-    "reader/reader.html"
+    "reader/reader.html",
+    "start/start-page-kickturn-night.png",
+    "start/start-page-kickturn.png"
   ],
   "start": {
     "from": "blanc/island/pages",
@@ -84,8 +86,6 @@
       "space-identity.js",
       "start-page-day.jpg",
       "start-page-dusk.jpg",
-      "start-page-kickturn-night.png",
-      "start-page-kickturn.png",
       "start-page-night.jpg",
       "start-page-paint.js",
       "start-page-sunrise.jpg",

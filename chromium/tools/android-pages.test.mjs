@@ -51,7 +51,9 @@ test('nothing outside the lists sits in the folders', () => {
   const {files, start, local} = pinned();
   assert.deepEqual(fs.readdirSync(PAGES_DIR).sort(), [...new Set([...files, ...local.map(f => f.split('/')[0]), ...start.alongside.map(a => a.file), 'start'])].sort());
   assert.deepEqual(fs.readdirSync(path.join(PAGES_DIR, 'notices')).sort(), local.filter(f => f.startsWith('notices/')).map(f => f.slice(8)).sort());
-  assert.deepEqual(fs.readdirSync(START_DIR).sort(), start.files);
+  const artwork = local.filter(f => f.startsWith('start/')).map(f => f.slice(6));
+  assert.deepEqual(artwork, ['start-page-kickturn-night.png', 'start-page-kickturn.png']);
+  assert.deepEqual(fs.readdirSync(START_DIR).sort(), [...start.files, ...artwork].sort());
 });
 
 // Every file the fork's Start Page names (scripts, stylesheets, images, fonts), in its own folder,
@@ -66,8 +68,9 @@ test('the Start Page list holds every file the fork\'s page names', () => {
   // Named in comments or by desktop code paths Android never takes
   // (pages.css's Favorites manager rules name the desktop page's scripts).
   for (const unused of ['mahjong.css', 'pages-neutral.css', 'sheet.js', 'favorites-manager.js', 'bookmarks.js']) named.delete(unused);
-  // The mobile Start Page shares both plates but keeps its own footer and app icons.
-  for (const file of ['extras-brush.svg',
+  // Phones ship their own Kickturn PNGs and leave the desktop thumbnails and Extras out.
+  for (const file of ['start-page-kickturn-thumb.webp', 'start-page-kickturn-night-thumb.webp',
+    'start-page-kickturn-carve-thumb.webp', 'start-page-kickturn-carve-night-thumb.webp', 'extras-brush.svg',
     'mahjong-exact-porcelain-dragonRed.png', 'kickturn-sun.svg', 'icon-blanc-2-cream.png', 'icon-blanc-2.png', 'icon-ink.png']) named.delete(file);
   assert.deepEqual([...named].filter(f => !start.files.includes(f)), []);
 });

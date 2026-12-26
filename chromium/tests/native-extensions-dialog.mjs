@@ -281,7 +281,8 @@ async function cancelRemoval() {
 async function captureLayouts(theme) {
   await capture(theme + '-installed');
   await click('#extensionsDiscover');
-  await check(`${query('#extensionEmpty')}.textContent.startsWith(${translated('store.search')}) &&
+  await check(`${query('#extensionSearch')}.placeholder === ${translated('store.search')} &&
+    ${query('#extensionEmpty h2')}?.textContent === ${translated('store.welcome')} &&
     ${query('#extensionEmpty .extension-link')}?.textContent === ${translated('store.browse')} &&
     !${query('#extensionSearch')}.value`, 'Discover without a query');
   await capture(theme + '-discover-empty');

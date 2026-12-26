@@ -8,7 +8,8 @@
 (() => {
   const permissionBar = document.getElementById('permissionBar');
   const permissionText = document.getElementById('permissionText');
-  const permissionGlyphs = document.getElementById('permissionGlyphs');
+  const permGlyphLocation = document.getElementById('permGlyphLocation');
+  const permGlyphNotifications = document.getElementById('permGlyphNotifications');
   const permGlyphMic = document.getElementById('permGlyphMic');
   const permGlyphCam = document.getElementById('permGlyphCam');
   const permAllowBtn = document.getElementById('permAllowBtn');
@@ -20,7 +21,6 @@
   // A long host is shortened from the START so its registrable domain stays
   // visible: cutting the end could turn accounts.google.com.evil.example into
   // a reassuring "accounts.google.com.ev…". The full host is the tooltip.
-  // Capping the host also keeps the whole request within the bar's two lines.
   function elideHost(host) {
     const max = 32;
     return host.length <= max ? host : `…${host.slice(host.length - (max - 1))}`;
@@ -47,8 +47,13 @@
       if (part.tag === undefined) return document.createTextNode(part.text);
       const hostEl = document.createElement('span');
       hostEl.className = 'permission-host';
-      hostEl.textContent = part.text;
+      // Prefer a line break between labels over splitting the final suffix.
+      for (const label of part.text.split(/(?<=\.)/)) {
+        if (hostEl.firstChild) hostEl.append(document.createElement('wbr'));
+        hostEl.append(label);
+      }
       hostEl.title = host;
+      hostEl.dir = 'ltr';
       hostEl.dataset.i18nIgnore = 'title'; // the full host is page data
       return hostEl;
     }));
@@ -59,11 +64,13 @@
     permissionBar.hidden = !activePermissionPrompt;
     if (activePermissionPrompt) {
       renderPrompt(activePermissionPrompt);
-      const isMedia = activePermissionPrompt.permission === 'media';
-      permissionGlyphs.hidden = !isMedia;
+      const { permission, mediaTypes } = activePermissionPrompt;
+      const isMedia = permission === 'media';
       // toggleAttribute — SVGElement has no hidden IDL property.
-      permGlyphMic.toggleAttribute('hidden', !(isMedia && activePermissionPrompt.mediaTypes.includes('audio')));
-      permGlyphCam.toggleAttribute('hidden', !(isMedia && activePermissionPrompt.mediaTypes.includes('video')));
+      permGlyphLocation.toggleAttribute('hidden', permission !== 'geolocation');
+      permGlyphNotifications.toggleAttribute('hidden', permission !== 'notifications');
+      permGlyphMic.toggleAttribute('hidden', !(isMedia && mediaTypes.includes('audio')));
+      permGlyphCam.toggleAttribute('hidden', !(isMedia && mediaTypes.includes('video')));
     }
   }
 

@@ -200,15 +200,29 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-vertical-tabs", {c
     }
   }
 
+  // Large sessions should only sample icons as their rows enter the rail.
+  const iconTabs = new WeakMap();
+  const visibleIcons = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      visibleIcons.unobserve(target);
+      if (target.isConnected) window.checkFaviconContrast(target, iconTabs.get(target));
+    }
+  }, {root: list});
+
   function faviconFor(tab) {
     const favicon = document.createElement('span');
     favicon.className = `favicon vertical-tab-favicon${tab.isLoading ? ' loading' : ''}`;
     favicon.setAttribute('aria-hidden', 'true');
     if (tab.isLoading) return favicon;
-    if ((tab.url || '').startsWith('blanc://')) {
+    if (tab.url === 'blanc://newtab/') {
+      favicon.classList.add('start-page');
+    } else if ((tab.url || '').startsWith('blanc://')) {
       favicon.classList.add('internal');
     } else if (tab.favicon) {
       favicon.classList.add('has-icon');
+      iconTabs.set(favicon, tab);
+      visibleIcons.observe(favicon);
       favicon.style.backgroundImage = `url("${tab.favicon.replace(/[\\"]/g, '\\$&')}")`;
     } else {
       favicon.classList.add('fallback');
@@ -733,6 +747,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-vertical-tabs", {c
       placeMainMenuButton('island');
       placeSpaceMark('island');
       rail.hidden = true;
+      visibleIcons.disconnect();
       lastSignature = null;
       return;
     }
@@ -744,6 +759,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-vertical-tabs", {c
     rail.hidden = layout !== 'vertical';
     rail.dataset.activeTabId = payload.activeTabId || '';
     if (layout !== 'vertical') {
+      visibleIcons.disconnect();
       lastSignature = null;
       return;
     }
@@ -751,6 +767,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-vertical-tabs", {c
     const signature = railSignature(payload);
     if (signature === lastSignature) return;
     lastSignature = signature;
+    visibleIcons.disconnect();
 
     // A blurred chrome document retains its last activeElement. Never treat
     // that stale element as a restoration request: a later title/favicon/

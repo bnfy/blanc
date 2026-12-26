@@ -74,12 +74,14 @@
     if (text != null) node.textContent = text;
     return node;
   }
-  function favicon(doc, src, className) {
+  function favicon(doc, item, className) {
+    const src = item.favicon;
     const icon = el(doc, 'span', className);
     if (typeof src === 'string' && src) {
       const img = doc.createElement('img');
       img.alt = '';
       img.src = src;
+      root.checkFaviconContrast(img, item);
       icon.append(img);
     }
     return icon;
@@ -93,7 +95,7 @@
       img.src = model.image;
       area.append(img);
     } else {
-      area.append(favicon(doc, model.favicon, 'rail-card-placeholder'));
+      area.append(favicon(doc, model, 'rail-card-placeholder'));
     }
     return area;
   }
@@ -116,7 +118,7 @@
       for (const row of model.rows) {
         const line = el(doc, 'div', 'rail-card-row');
         line.dataset.tabId = String(row.tabId);
-        line.append(favicon(doc, row.favicon, 'rail-card-favicon'), el(doc, 'span', 'rail-card-row-title', row.title));
+        line.append(favicon(doc, row, 'rail-card-favicon'), el(doc, 'span', 'rail-card-row-title', row.title));
         rows.append(line);
       }
       node.append(head, rows);

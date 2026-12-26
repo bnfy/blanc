@@ -35,10 +35,13 @@ export const TYPOGRAPHY_STEPS = new Map([
           for (const step of result.steps) {
             const context = `${theme} onboarding step ${step.step} at ${size.width}x${size.height}`;
             assert.match(step.font, /^"?Allo"?,/, context);
-            assert.equal(step.size, '26px', context);
+            // Import and privacy have fixed titles. The other four scale
+            // up for the full-size desktop tour.
+            const heading = [1, 4].includes(step.step) ? 32 : size.width === 640 ? 30 : 46;
+            assert.equal(step.size, heading + 'px', context);
             assert.equal(step.weight, '900', context);
-            assert.equal(step.lineHeight, '29.64px', context);
-            assert.ok(Math.abs(parseFloat(step.tracking) + 0.52) < 0.001, `${context}: tracking ${step.tracking}`);
+            assert.equal(step.lineHeight, heading * 1.02 + 'px', context);
+            assert.equal(step.tracking, 'normal', context);
             assert.equal(step.opticalSizing, 'auto', context);
             assert.equal(step.insideContent, true, context);
             assert.equal(step.horizontalOverflow, false, context);
