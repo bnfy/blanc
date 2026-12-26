@@ -312,9 +312,12 @@ test('Extras keeps both real destinations and dismisses by keyboard and outside 
     assert.equal(await link.getAttribute('target'), '_blank');
   }
   assert.equal(await page.locator('#startExtras #blancmailPromoPill').count(), 0);
-  const sunrise = page.locator('#blancmailPromoPill .blancmail-promo-pill-sunrise');
-  assert.equal(await sunrise.getAttribute('src'), 'sunrise-mark.png');
-  assert.equal(await sunrise.evaluate(el => getComputedStyle(el).content), 'normal');
+  const ping = page.locator('#blancmailPromoPill .blancmail-promo-pill-ping img');
+  assert.equal(await ping.getAttribute('src'), 'blancmail-wordmark-light.svg#ping');
+  for (const theme of ['dark', 'light']) {
+    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+    assert.ok((await ping.evaluate(el => getComputedStyle(el).content)).includes(`blancmail-wordmark-${theme}.svg#ping`));
+  }
   await toggle.click();
   await page.waitForSelector('#paintLink .extra-detail');
   await page.keyboard.press('Tab');

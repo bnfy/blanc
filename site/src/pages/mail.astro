@@ -8,7 +8,6 @@ import survey from '../data/mail-survey.json';
 import iphoneBeta from '../data/mail-iphone-beta.json';
 import macRelease from '../data/mail-mac-release.json';
 import compareData from '../data/mail-compare.json';
-import MailVacation from '../components/MailVacation.astro';
 import MailPostage from '../components/MailPostage.astro';
 import MailSignoff from '../components/MailSignoff.astro';
 import MailPricing from '../components/MailPricing.astro';
@@ -22,22 +21,22 @@ import '../styles/mail-home.css';
 const chapters = [
   { id: 'mac', label: 'The Mac app', title: 'Up to five accounts',
     text: 'See all your mail in All Inboxes, or give work and home their own Spaces. Connect up to five accounts in total, including your Blancmail mailbox.',
-    shot: { device: 'mac', width: 2200, height: 1271, sizes: '(max-width: 800px) 92vw, 57vw', name: 'mac-hero-light', alt: 'All Inboxes on Mac with the compact Mailboxes rail and a letter from Field Editions showing four Blancmail stamps.' } },
+    shot: { device: 'mac', width: 2200, height: 1270, sizes: '(max-width: 800px) 92vw, 57vw', name: 'mac-hero-light', alt: 'All Inboxes in the Blanc theme on Mac, with the compact Mailboxes rail and four stamp proofs from Field Editions.' } },
   { id: 'address', label: 'Private mail', title: 'Your own encrypted mailbox',
     text: 'Pick a name like mira@inbox.day. Blancmail hosts your mail and encrypts stored message bodies and attachments with a key made on your device.',
     shot: { device: 'iphone', width: 1206, height: 2622, sizes: '246px', name: 'iphone-spaces-light', alt: 'Mira’s inbox.day address with a choice of Studio and Personal Spaces.' } },
   { id: 'iphone', label: 'The iPhone app', title: 'A little time to read',
     text: 'Pick a cover above your inbox to read a newsletter as a Story. When you’re in a hurry, copy a sign-in code or open a PDF right from the message list.',
-    shot: { device: 'iphone', width: 640, height: 1392, sizes: '246px', name: 'shelf', alt: 'The iPhone inbox with newsletter Stories, a sign-in code and a PDF for Saturday’s print proofs.' } },
+    shot: { device: 'iphone', width: 640, height: 1391, sizes: '246px', name: 'shelf', alt: 'The iPhone inbox with newsletter Stories above the Ink tab bar.' } },
 ] as const;
 
 const modes = [
-  { title: 'Ghost Mode', person: 'private-reader',
+  { id: 'ghost-mode', title: 'Ghost Mode', person: 'private-reader',
     text: 'Planning a surprise? Hide the conversation until you’re ready to bring it back.',
     shot: { device: 'iphone', width: 1320, height: 2868, sizes: '212px', name: 'iphone-party', alt: 'The Ghost command for a selected conversation about Sam’s surprise party.' } },
-  { title: 'Vacation Mode', person: 'listener',
+  { id: 'vacation-mode', title: 'Vacation Mode', person: 'roller-skater',
     text: 'Put work mail on hold. Peek at it on one device without bringing back alerts.',
-    shot: { device: 'iphone', width: 1320, height: 2868, sizes: '212px', name: 'iphone-vacation', alt: 'Vacation Mode on iPhone with the return date and the option to peek at Work.' } },
+    shot: { device: 'iphone', width: 1206, height: 2622, sizes: '212px', name: 'iphone-vacation', alt: 'Vacation Mode on iPhone with the return date and the option to peek at Work.' } },
 ] as const;
 
 const everything = [
@@ -71,7 +70,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
   <main id="main-content" class="mail-home mail-type">
     <section class="mail-measure mail-hero" aria-labelledby="mail-hero-title">
       <div class="mail-hero-copy">
-        <h1 id="mail-hero-title">A little less<br />inbox<span class="mail-dot">.</span></h1>
+        <h1 id="mail-hero-title">Look forward<br /> to the mail<span class="mail-dot">.</span></h1>
         <p>Connect up to five accounts on Mac.<br />Get your own encrypted inbox.day mailbox on Mac, iPhone and the web.</p>
         <nav class="mail-paths" aria-label="Explore Blancmail">
           <a href="#features">Explore the app <img src="/blanc-2/arrow-down.svg" alt="" /></a>
@@ -79,7 +78,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
         </nav>
       </div>
       <div class="mail-flight">
-        <img src="/blanc-2/sync-flight.webp" fetchpriority="high" alt="" />
+        <img src="/mail/illustrations/special-delivery.webp" width="1448" height="1086" fetchpriority="high" alt="" />
         <MailPostage name="swallow" />
       </div>
     </section>
@@ -119,8 +118,8 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
     </div>
     <div class="mail-modes">
       <div class="mail-measure">
-        {modes.map(({title, person, text, shot}) => (
-          <section>
+        {modes.map(({id, title, person, text, shot}) => (
+          <section id={id}>
             <h2>{title}<span class="mail-dot">.</span></h2>
             <p>{text}</p>
             <div class="mail-tour-photo">
@@ -132,7 +131,6 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
       </div>
     </div>
     <div class="mail-measure mail-tour">
-      <MailVacation />
       <details class="mail-index" id="everything">
         <summary>Everything in Blancmail</summary>
         <ul>

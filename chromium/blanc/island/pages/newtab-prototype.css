@@ -871,8 +871,7 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
     transform: none;
     padding: 0 16px 0 13px;
     &:hover { background: var(--row-hover); }
-    .blancmail-promo-pill-mark img, .blancmail-promo-pill-mark { height: 14px; }
-    .blancmail-promo-pill-sunrise { width: 20px; height: 20px; }
+    --letter-height: 14px;
     svg { display: none; }
   }
   #startExtras {

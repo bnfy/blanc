@@ -40,13 +40,13 @@
    focusing one must not scroll the page. */
 .mail-bar :is(a,button){scroll-margin-top:calc(-1 * (var(--mail-bar-h) + 20px))}
 
-/* The Sunrise and lettering stay on the same warm canvas as the opening. */
+/* The Ping and lettering stay on the same warm canvas as the opening. */
 .mail-bar{position:sticky;top:0;z-index:29;background:var(--mail-ivory);box-shadow:0 1px 0 transparent;font-family:var(--mail-font);font-variation-settings:"ROND" 50;font-feature-settings:"clig" 0,"calt" 0;transition:box-shadow 160ms ease}
 .mail-bar[data-scrolled]{box-shadow:0 1px 0 var(--champagne-separator)}
 .mail-bar-inner{display:flex;align-items:center;gap:clamp(1rem,1.75vw,2rem);height:var(--mail-bar-h);width:min(90%,87rem);margin:auto;box-sizing:border-box}
-.mail-bar-title{display:flex;align-items:center;flex:none;gap:.6rem;margin-right:auto;text-decoration:none}
-.mail-bar-mark{display:block;width:auto;height:1.75rem}
-.mail-bar-wordmark{display:block;width:auto;height:1.45rem}
+.mail-bar-title{--letter-height:1.45rem;display:flex;align-items:center;flex:none;gap:calc(.39 * var(--letter-height));margin-right:auto;text-decoration:none}
+.mail-bar-mark,.mail-footer-mark{display:block;width:calc(1.51 * var(--letter-height));height:auto}
+.mail-bar-wordmark,.mail-footer-wordmark{display:block;width:auto;height:var(--letter-height)}
 .mail-bar :is(a,button):focus-visible{outline:2px solid var(--mail-ink);outline-offset:4px}
 .mail-bar-links{display:flex;align-items:center;gap:clamp(1rem,1.75vw,2rem);min-width:0;margin:0;padding:0;list-style:none}
 .mail-bar-links a{display:flex;align-items:center;min-height:44px;color:var(--mail-ink);font-weight:600;font-size:clamp(1rem,1.15vw,1.0625rem);white-space:nowrap;text-decoration:none;text-underline-offset:8px;text-decoration-thickness:1.5px;transition:color 160ms ease}
@@ -228,10 +228,8 @@
 .mail-release-status:empty{display:none}
 
 /* ---------- Blancmail footer (MailFooter.astro) ----------
-   The site footer's grid and band, with the bar's Sunrise and lettering. */
-.mail-footer-brand{display:inline-flex;align-items:center;gap:10px}
-.mail-footer-mark{display:block;width:auto;height:30px}
-.mail-footer-wordmark{display:block;width:auto;height:24px}
+   The site footer's grid and band, with the bar's Ping and lettering. */
+.mail-footer-brand{--letter-height:24px;display:inline-flex;align-items:center;gap:calc(.39 * var(--letter-height))}
 
 /* /mail/keep: the early opt-in for beta testers. Two plan cards on the page's
    paper, annual first; the one action is the Champagne dark-ink button. */
@@ -281,9 +279,7 @@ body:has(.mail-bar){background:var(--mail-ivory);color:var(--mail-ink)}
 }
 @media(max-width:700px){
   .mail-bar-inner{width:100%;padding-inline:4.4vw 2vw;gap:4px}
-  .mail-bar-title{gap:5px}
-  .mail-bar-wordmark{height:clamp(1rem,4.9vw,1.4rem)}
-  .mail-bar-mark{height:clamp(1.7rem,7.4vw,2.2rem)}
+  .mail-bar-title{--letter-height:clamp(1rem,4.9vw,1.4rem)}
   .mail-access{gap:.75rem 1.15rem;font-size:1rem}
   .mail-access .mail-mac-link{background:none;color:inherit;padding:0;text-decoration:underline;order:1}
   .mail-access .mail-mac-link:hover{background:none;color:var(--mail-pine)}
@@ -301,7 +297,7 @@ body:has(.mail-bar){background:var(--mail-ivory);color:var(--mail-ink)}
 }
 @media(max-width:23rem){
   .mail-actions .mail-testflight img{display:none}
-  .mail-bar-wordmark{height:4.35vw}
+  .mail-bar-title{--letter-height:4.35vw}
 }
 @media(prefers-reduced-motion:reduce){.mail-access a{transition:none;transform:none!important}}
 

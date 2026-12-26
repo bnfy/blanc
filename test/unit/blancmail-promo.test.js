@@ -102,18 +102,20 @@ test('the card is an overlay: it opens unless minimized, whatever the page holds
 });
 
 // Minimized, the card is a capsule in the footer's left group, after the
-// Patron slot (both never show together), the Sunrise before the Blancmail
+// Patron slot (both never show together), Ping before the Blancmail
 // lettering (owner, 2026-12-04).
-test('the minimized card is a footer capsule: the Sunrise, then the lettering, in the left group', () => {
+test('the minimized card is a footer capsule: Ping, then the lettering, in the left group', () => {
   const html = read('src/renderer/pages/newtab.html');
   const left = html.slice(html.indexOf('<span class="footer-left">'), html.indexOf('<span class="footer-appearance">'));
   assert.match(left, /<span id="patronCallout"[\s\S]*?<\/span>\s*<button id="blancmailPromoPill"[\s\S]*?<\/button>\s*<span id="whatsNew"/);
   const pill = /<button id="blancmailPromoPill"[\s\S]*?<\/button>/.exec(left)[0];
-  assert.deepEqual([...pill.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]), ['sunrise-mark.png', 'blancmail-lettering-light.svg']);
+  assert.deepEqual([...pill.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]), ['blancmail-wordmark-light.svg#ping', 'blancmail-lettering-light.svg']);
   assert.match(pill, /<source srcset="blancmail-lettering-dark\.svg" media="\(prefers-color-scheme: dark\)"/);
-  // The lettering is the wordmark's own lettering, cropped, without the Sunrise above it.
+  // The lettering is the wordmark's own lettering, cropped, without Ping above it.
+  assert.match(pill, /srcset="blancmail-wordmark-dark\.svg#ping"/);
   for (const tone of ['light', 'dark']) {
     const wordmark = read(`src/renderer/pages/blancmail-wordmark-${tone}.svg`);
+    assert.match(wordmark, /<view id="ping" viewBox=/);
     const lettering = read(`src/renderer/pages/blancmail-lettering-${tone}.svg`);
     assert.doesNotMatch(lettering, /<image/);
     assert.equal(/<g [\s\S]*<\/g>/.exec(lettering)[0], /<g [\s\S]*<\/g>/.exec(wordmark)[0]);

@@ -7,8 +7,8 @@ import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright';
 import { createHash } from 'node:crypto';
 import { readFileSync as readWord } from 'node:fs';
-// The bar's lettering (the wordmark without its Sunrise) carries its own content hash, so a changed SVG reaches every browser.
-// The site's Sunrise mark stands before it (owner, December 9, 2026).
+// The bar's lettering (the wordmark without Ping) carries its own content hash, so a changed SVG reaches every browser.
+// The app icon’s Ping mark stands before it.
 const WORD_VERSION = createHash('sha256').update(readWord(new URL('../../site/public/mail/wordmark/blancmail-lettering-light.svg', import.meta.url))).digest('hex').slice(0, 8);
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';

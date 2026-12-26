@@ -36,9 +36,9 @@ body{width:1200px;height:630px;position:relative;overflow:hidden;font-family:'Al
 h1{position:absolute;left:70px;top:252px;width:640px;font-size:84px;font-weight:900;line-height:1.02;letter-spacing:-.02em;
   font-variation-settings:'ROND' 10;font-feature-settings:'ss01','ss05','clig' 0,'calt' 0;text-wrap:balance}
 .address{position:absolute;left:74px;bottom:64px;font-size:24px;font-weight:600;color:#645c51}
-.phone{position:absolute;right:96px;top:60px;width:300px;padding:10px;border-radius:54px;background:#1c1a16;
+.phone{position:absolute;right:114px;top:50%;transform:translateY(-50%);width:264px;padding:9px;border-radius:48px;background:#1c1a16;
   box-shadow:inset 0 0 0 1.5px #3b342d,0 40px 60px -20px #24211f59,0 12px 24px -12px #24211f40}
-.phone img{display:block;width:100%;height:auto;border-radius:44px}
+.phone img{display:block;width:100%;height:auto;border-radius:39px}
 </style></head><body>
 <img class="wordmark" src="${wordmark}" alt="">
 <p class="eyebrow">${EYEBROW}</p>
@@ -52,6 +52,8 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, dev
 await page.setContent(html);
 await page.evaluate(() => document.fonts.ready);
 await page.waitForFunction(() => [...document.images].every(image => image.complete && image.naturalWidth));
+const phone = await page.locator('.phone').boundingBox();
+if (!phone || phone.y < 0 || phone.y + phone.height > 630) throw new Error('Keep the entire Ink tab bar in the share card');
 await page.screenshot({ path: OUT });
 await browser.close();
 console.log(`Wrote ${path.relative(SITE_ROOT, OUT)} (1200x630): ${TAGLINE}`);

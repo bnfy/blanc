@@ -41,7 +41,9 @@ test('Blanc 2 uses the orange 2 favicon, while Blanc 1 and Blancmail keep their 
   for (const path of [...paths, '/404', '/pair', '/import-tabs', '/player', '/mail/keep', '/mail/keep/done', '/mail/reserve/release', '/mail/survey']) {
     const html = await (await fetch(baseURL + path)).text();
     const icons = Array.from(html.matchAll(/<link [^>]*rel="icon"[^>]*href="([^"]+)"/g), match => match[1]);
-    if (path === '/blanc-1' || path.startsWith('/mail')) {
+    if (path.startsWith('/mail')) {
+      assert.deepEqual(icons, ['/mail/wordmark/icon.png?v=ping'], path);
+    } else if (path === '/blanc-1') {
       assert.ok(icons.includes('/favicon.svg?v=sunrise-gold'), path);
       assert.ok(!icons.includes('/blanc-2/Paint-2.svg'), path);
     } else {

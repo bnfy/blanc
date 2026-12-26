@@ -747,17 +747,17 @@ makes no availability claim for the downloads or the webmail.
 | --- | --- |
 | **Vacation Mode** · Put work mail away and keep your boarding pass within reach. | Illustrative scenario. The booking is in a personal account outside the selected work accounts. See `docs/VACATION_MODE.md`. |
 | Before you go. Choose accounts or a whole Space. Set one schedule for Mac and iPhone, with optional automatic replies for Gmail and Blancmail. | Qualified preview. `native/SharedUI/VacationMode.swift` copies current Space members and offers replies. `native/EverythingMailCore/Services/MailVacation.swift` coordinates schedules for supported accounts. Each device must have the account connected. Provider permissions and successful saves are required. |
-| While away. Work mail stays hidden, with no alerts or badges. You can peek on one device. The suitcase closes when you leave the app. | Qualified preview. The selected accounts quiet down for the confirmed interval. Peek is local. See `native/MailMVPTests/MailVacationTests.swift`, `native/iPhoneTests/PhoneVacationTests.swift` and the rollout notes in `docs/VACATION_MODE.md`. |
+| While away. Work mail stays hidden, with no alerts or badges. You can peek on one device. The peek ends when you leave the app. | Qualified preview. The selected accounts quiet down for the confirmed interval. Peek is local. See `native/MailMVPTests/MailVacationTests.swift`, `native/iPhoneTests/PhoneVacationTests.swift` and the rollout notes in `docs/VACATION_MODE.md`. |
 | Back home. Before your inbox opens, see what arrived while you were away. Unread conversations from people come first, with the rest below. | Qualified preview. `VacationCatchUp` in `native/SharedUI/VacationMode.swift` groups Inbox conversations. Sender classification is approximate. |
 
 “Explore Vacation Mode”, “See an automatic reply”, “Peek at Work”, “See what you missed”,
-“Close suitcase” and “Close postcard” operate only on the illustration.
-The Menton postcard, return date, automatic reply and work messages are
-fictional examples. The five WebPs come from `docs/mockups/vacation-mode/art/`
-in bnfy/blanc-mail. The sample correspondents and subjects come from
+“Close Peek” and “Close example” operate only on the preview.
+The return date, automatic reply and work messages are fictional examples.
+The December 26 revision uses the shared Blanc 2 photographs from
+`/blanc-2/` and the return date in the trip’s time zone. The sample correspondents and subjects come from
 `docs/mockups/vacation-mode/trip.js`. No account or mail service is contacted.
 
-> Menton, Côte d’Azur · Back Jan 6
+> Vacation Mode · Dec 26 – Jan 6 · Back Jan 6 · 9:00 AM EST · Welcome back · 2 unread
 >
 > Automatic reply · Thanks for writing! I’m away from the studio until January 6. I’ll get back to you when I return. · Mira
 >
@@ -785,7 +785,7 @@ bodies and attachments. External delivery depends on the recipient key.
 
 ### Overview and pricing
 
-- A little less inbox.
+- Look forward to the mail.
 - Connect up to five accounts on Mac.
 - Get your own encrypted inbox.day mailbox on Mac, iPhone and the web.
 - Explore the app
@@ -824,16 +824,25 @@ bodies and attachments. External delivery depends on the recipient key.
 - A reservation holds your name. To claim it in the beta, use the email you reserved with as your backup email.
 - Join on TestFlight
 
+### Current captures and mark · December 26
+
+The Mac screen is from the signed website-inbox-light demo at 2200 × 1270, with the Blanc palette from bnfy/blancmail #1060 and the reply contrast fix in #1061. The stamp proof uses the Ping master. Keep the screenshot intact, with no replacement art over the reader.
+
+The iPhone 17 simulator used the website fixture, Blanc, Ink, 9:41 and local sample accounts. PhoneWebsiteCaptures exports the Inbox, Stories, Spaces, Mailboxes and welcome. The new three-tab Ink bar runs across the screen wherever tabs are visible. The share card uses the light Inbox. Both appearances of the lockup take Ping directly from IconPing.icon and preserve the December 3 lettering. The Browser promotion uses the same stacked SVGs and the #ping view of each for its minimized state.
+
 ### Ghost Mode and Vacation Mode
 
-Both images come from the Real Life native campaign in bnfy/blancmail,
-docs/app-store/launch/real-life/captures, based on 997e48c6. The
-iphone-party and iphone-vacation files are lossless WebP conversions
-of party.png and vacation.png. They contain local sample mail.
+The Ghost Mode image is from the Real Life native campaign in bnfy/blanc-mail,
+docs/app-store/launch/real-life/captures/party.png, based on 997e48c6.
+Vacation Mode was captured on December 26 with the native iPhone 17 simulator
+using --fixture-vacation and the new Blanc 2 return date. Both screenshots
+are lossless WebP conversions of local sample mail. The separate homepage
+hero is original generated artwork with the approved Swallow stamp overlaid.
 
 - Planning a surprise? Hide the conversation until you’re ready to bring it back.
 - Put work mail on hold. Peek at it on one device without bringing back alerts.
-- Try Vacation Mode.
+
+The December 18 interactive demo was removed on December 26. The dark pairing is the only Vacation Mode feature on the page. The original #vacation-mode link leads here.
 
 ### Address lookup and availability
 

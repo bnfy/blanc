@@ -6732,7 +6732,8 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
   align-self: center;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  --letter-height: 12px;
+  gap: calc(.39 * var(--letter-height));
   width: auto;
   min-height: 28px;
   padding: 0 10px 0 7px;
@@ -6755,9 +6756,10 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .blancmail-promo-pill:hover { color: var(--bm-ink-0); background: color-mix(in srgb, var(--bm-paper) 94%, var(--bm-ink-0)); border-color: var(--bm-rule); }
 .blancmail-promo-pill:active { transform: scale(0.97); transition-duration: 0ms; }
 .blancmail-promo-pill:focus-visible { outline: 1px solid var(--bm-ink-1); outline-offset: 2px; }
-.blancmail-promo-pill-sunrise { display: block; width: 16px; height: 16px; flex: none; object-fit: contain; }
+.blancmail-promo-pill-ping,
+.blancmail-promo-pill-ping img { display: block; width: calc(1.51 * var(--letter-height)); height: calc(1.068 * var(--letter-height)); }
 .blancmail-promo-pill-mark,
-.blancmail-promo-pill-mark img { display: block; width: auto; height: 12px; }
+.blancmail-promo-pill-mark img { display: block; width: auto; height: var(--letter-height); }
 .blancmail-promo-title {
   justify-self: stretch;
   margin: 0;

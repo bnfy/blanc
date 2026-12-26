@@ -9,6 +9,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const sharp = require('sharp');
 
 const SITE = path.resolve(__dirname, '../../site');
 const read = (file) => fs.readFileSync(path.join(SITE, file), 'utf8');
@@ -53,4 +54,19 @@ test('a deploy refuses /mail while a capture is still pending', () => {
   const scripts = JSON.parse(fs.readFileSync(path.join(SITE, '../package.json'), 'utf8')).scripts;
   assert.match(scripts['site:deploy'], /npm run site:build && .*node site\/scripts\/check-mail-captures\.mjs && npx wrangler pages deploy/);
   assert.match(read('scripts/check-mail-captures.mjs'), /aria-label="Screenshot to come: /);
+});
+
+test('the iPhone inbox, Spaces, Stories and Ghost previews use the full-width Ink tab bar', async () => {
+  // The welcome screen has no tabs. Mailboxes and Vacation cover them with a sheet.
+  const screens = ['iphone-inbox', 'iphone-inbox-light', 'iphone-spaces-light', 'iphone-party'];
+  const files = screens.flatMap(name => [`screens/${name}.webp`, `screens/${name}-640.webp`]);
+  for (const file of [...files, 'stories/shelf.webp']) {
+    const data = await sharp(path.join(SITE, 'public/mail', file))
+      .resize(90, 180, { fit: 'fill' }).removeAlpha().raw().toBuffer();
+    // Sample both outer edges and the spaces between the three tab labels.
+    for (const x of [1, 30, 60, 88]) {
+      const pixel = (174 * 90 + x) * 3;
+      assert.ok(data.subarray(pixel, pixel + 3).every(value => Math.abs(value - 15) < 6), file);
+    }
+  }
 });

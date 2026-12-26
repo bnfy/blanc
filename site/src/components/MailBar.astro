@@ -16,13 +16,9 @@ const navItems = [
 ---
 <div class="mail-bar" data-mail-bar>
   <nav class="mail-bar-inner" aria-label="Blancmail">
-    <!-- The site's Sunrise mark in front of the Blancmail lettering (owner,
-         December 9, 2026: "The header needs sunrise mark in front of
-         wordmark"; the lettering alone from December 4). The lettering's ?v=
-         is the first 8 hex digits of the SVG's SHA-256, so browsers that
-         cached an older file fetch the new one; mail-bar.test.mjs checks it. -->
+    <!-- The lettering’s version is the first eight digits of its SHA-256. -->
     <a class="mail-bar-title" href="/mail"><img class="mail-bar-mark"
-      src="/lockup/sunrise-mark-256.webp" width="256" height="256" alt="" /><img class="mail-bar-wordmark"
+      src="/mail/wordmark/ping-light.png" width="793" height="561" alt="" /><img class="mail-bar-wordmark"
       src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" /></a>
     <ul class="mail-bar-links">
       {navItems.map((item) => (

@@ -35,11 +35,10 @@ test('the wordmark files are versioned by their own content', () => {
     assert.match(read(file), /<title id="name">Blancmail<\/title>/);
     assert.ok(fs.statSync(path.join(ROOT, file)).size < 64 * 1024, `${file} stays light`);
   }
-  // The lettering has no Sunrise of its own: the bar sets the site's Sunrise
-  // mark before it (owner, December 9, 2026), and /mail signs off with it.
+  // The bar places Ping beside the separate lettering.
   const lettering = read('site/public/mail/wordmark/blancmail-lettering-light.svg');
   assert.match(lettering, /<title id="name">Blancmail<\/title>/);
-  assert.doesNotMatch(lettering, /<image/, 'the lettering carries no Sunrise');
+  assert.doesNotMatch(lettering, /<image/, 'the lettering carries no Ping');
   for (const [file, svg] of [['site/src/components/MailSignoff.astro', 'blancmail-lettering-light'], ['site/src/components/MailBar.astro', 'blancmail-lettering-light']]) {
     const version = sha256(`site/public/mail/wordmark/${svg}.svg`).slice(0, 8);
     const uses = [...read(file).matchAll(new RegExp(`${svg}\\.svg\\?v=([0-9a-f]{8})`, 'g'))].map((match) => match[1]);
@@ -48,7 +47,7 @@ test('the wordmark files are versioned by their own content', () => {
   }
   const bar = read('site/src/components/MailBar.astro');
   assert.doesNotMatch(bar, /blancmail-wordmark-/, 'the bar sets the mark and the lettering, not the wordmark');
-  assert.match(bar, /<img class="mail-bar-mark"\s+src="\/lockup\/sunrise-mark-256\.webp"[^>]*alt="" \/><img class="mail-bar-wordmark"/, 'the Sunrise stands before the lettering');
+  assert.match(bar, /<img class="mail-bar-mark"\s+src="\/mail\/wordmark\/ping-light\.png"[^>]*alt="" \/><img class="mail-bar-wordmark"/, 'Ping stands before the lettering');
 });
 
 test('/mail retires the gold envelope and the dark stage', () => {
@@ -59,7 +58,7 @@ test('/mail retires the gold envelope and the dark stage', () => {
 });
 
 test('every sentence /mail shows is in the redesign ledger or an earlier Mail ledger', () => {
-  const page = ['site/src/pages/mail.astro', 'site/src/pages/mail/address.astro', 'site/src/components/MailPricing.astro', 'site/src/components/MailVacation.astro']
+  const page = ['site/src/pages/mail.astro', 'site/src/pages/mail/address.astro', 'site/src/components/MailPricing.astro']
     .map(read).join('\n');
   const ledger = [
     'docs/website-mail-redesign-2026-12-04.md', 'docs/website-mail-claims-2026-11-12.md',

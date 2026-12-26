@@ -41,6 +41,9 @@ const snapshot = async (page, name, fullPage = false) => {
 test('the flight and stamp stay clear of both choices at every width', async () => {
   const {page,context} = await openPage('/mail');
   try {
+    const title = page.locator('#mail-hero-title');
+    assert.equal(await title.textContent(), 'Look forward to the mail.');
+    assert.equal(await page.locator('.mail-footer .website-footer-identity p').textContent(), await title.textContent());
     for (const width of [320,360,375,390,430,520,700,701,768,800,801,901,951,1025,1100,1366,1440,1536,1920]) {
       await page.setViewportSize({width,height:844});
       assert.ok(await fitsWidth(page), width+'px');
@@ -126,45 +129,20 @@ test('both offerings and real device captures are visible without changing tabs'
   } finally { await context.close(); }
 });
 
-test('Vacation Mode previews a reply, a local peek and the return in place', async () => {
+test('Vacation Mode appears once beside Ghost Mode, with its native screen and no demo', async () => {
   for (const width of [320, 390, 1440]) {
-    const { page, context, pageErrors } = await openPage('/mail#vacation-mode', width);
+    const { page, context } = await openPage('/mail#vacation-mode', width, { javaScriptEnabled: false });
     try {
-      const trip = page.locator('#vacation-mode');
-      const example = trip.locator('#vacation-example');
-      const away = trip.getByRole('radio', { name: 'While away' });
-      assert.ok(await away.isChecked());
-      assert.equal(await trip.getByRole('heading').innerText(), 'Try Vacation Mode.');
-      assert.ok(await trip.getByText('Jan 6').isVisible());
+      const mode = page.locator('.mail-modes #vacation-mode');
+      assert.equal(await page.getByRole('heading', { name: /Vacation Mode/ }).count(), 1);
+      assert.equal(await mode.getByRole('heading').innerText(), 'Vacation Mode.');
+      assert.ok(await page.locator('.mail-modes #ghost-mode').isVisible());
+      assert.ok(await mode.locator('img[src*="/iphone-vacation."]').isVisible());
+      assert.equal(await page.locator('[name="vacation-stage"], #vacation-example').count(), 0);
       assert.ok(await fitsWidth(page));
       await snapshot(page, 'vacation-' + width);
-      await trip.getByRole('button', { name: 'Peek at Work' }).press('Enter');
-      assert.ok(await example.getByText('January print run', { exact: true }).isVisible());
-      await page.keyboard.press('Escape');
-      assert.ok(await example.getByText('January print run', { exact: true }).isHidden());
-      await away.press('ArrowLeft');
-      await trip.getByRole('button', { name: 'See an automatic reply' }).click();
-      assert.ok(await example.getByText(/until January 6/).isVisible());
-      await trip.getByText('Back home').click();
-      assert.ok(await example.getByText(/until January 6/).isHidden());
-      await trip.getByRole('button', { name: 'See what you missed' }).click();
-      assert.deepEqual(await example.locator('b:visible').allTextContents(), ['From people', 'Everything else']);
-      assert.equal(await trip.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
-      await trip.getByRole('button', { name: 'Close postcard' }).click();
-      assert.ok(await trip.getByRole('img', { name: /bundle of mail/ }).isVisible());
-      assert.deepEqual(pageErrors, []);
     } finally { await context.close(); }
   }
-});
-
-test('Vacation Mode still changes scenes without scripting', async () => {
-  const { page, context } = await openPage('/mail#vacation-mode', 390, { javaScriptEnabled: false });
-  try {
-    const trip = page.locator('#vacation-mode');
-    await trip.getByText('Before you go').click();
-    assert.ok(await trip.getByText(/Choose accounts or a whole Space/).isVisible());
-    assert.equal(await trip.getByRole('button').count(), 0);
-  } finally { await context.close(); }
 });
 
 test('the closing envelope loads beside the download links or above them on phones', async () => {

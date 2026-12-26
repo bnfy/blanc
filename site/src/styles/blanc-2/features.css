@@ -301,10 +301,11 @@
   height: auto;
 }
 .post-mark {
-  width: 22%;
+  width: 18.64%;
+  margin-right: 4.81%;
 }
 .post-lettering {
-  width: 78%;
+  width: 76.55%;
 }
 .post p {
   max-width: min(34ch, 47vw);
