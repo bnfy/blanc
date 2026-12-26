@@ -56666,7 +56666,7 @@
       }
     },
     "settings.sync.addThisDeviceHint": {
-      "comment": "Settings → Sync: hint under the Add this device to my sync button and intro of the code step.",
+      "comment": "Settings → Sync: hint under the Add this device with a code button and intro of the code step.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -56703,48 +56703,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pegue um código em um dispositivo que já sincroniza: Configurações → Sincronização → Adicionar outro dispositivo."
-          }
-        }
-      }
-    },
-    "settings.sync.addThisDevice": {
-      "comment": "Settings → Sync → Set up Sync: first path button (join with a code from another device).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add this device to my sync"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieses Gerät zu meiner Synchronisierung hinzufügen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añadir este dispositivo a mi sincronización"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter cet appareil à ma synchronisation"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aggiungi questo dispositivo alla mia sincronizzazione"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adicionar este dispositivo à minha sincronização"
           }
         }
       }
@@ -57680,37 +57638,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On your other device, open Settings → Sync, choose Add this device to my sync, and enter this code."
+            "value": "On your other device, open Settings → Sync and enter this code."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne auf deinem anderen Gerät Einstellungen → Synchronisierung, wähle „Dieses Gerät zu meiner Synchronisierung hinzufügen“ und gib diesen Code ein."
+            "value": "Öffne auf deinem anderen Gerät Einstellungen → Synchronisierung und gib diesen Code ein."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En tu otro dispositivo, abre Ajustes → Sincronización, elige «Añadir este dispositivo a mi sincronización» y escribe este código."
+            "value": "En tu otro dispositivo, abre Configuración → Sincronización y escribe este código."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur votre autre appareil, ouvrez Réglages → Synchronisation, choisissez « Ajouter cet appareil à ma synchronisation » et saisissez ce code."
+            "value": "Sur votre autre appareil, ouvrez Réglages → Synchronisation et saisissez ce code."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sull’altro dispositivo apri Impostazioni → Sincronizzazione, scegli “Aggiungi questo dispositivo alla mia sincronizzazione” e inserisci questo codice."
+            "value": "Sull’altro dispositivo apri Impostazioni → Sincronizzazione e inserisci questo codice."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No seu outro dispositivo, abra Configurações → Sincronização, escolha “Adicionar este dispositivo à minha sincronização” e digite este código."
+            "value": "No seu outro dispositivo, abra Configurações → Sincronização e digite este código."
           }
         }
       }

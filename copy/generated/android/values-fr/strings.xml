@@ -1418,7 +1418,6 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="settings_sync_setup_code_title">Saisissez le code de votre autre appareil</string>
     <string name="settings_sync_setup_code_hint">Il est valable dix minutes.</string>
     <string name="settings_sync_add_this_device_hint">Obtenez un code sur un appareil qui synchronise déjà : Réglages → Synchronisation → Ajouter un autre appareil.</string>
-    <string name="settings_sync_add_this_device">Ajouter cet appareil à ma synchronisation</string>
     <string name="settings_sync_start_only_first_device">Seulement pour votre premier appareil. Si vous synchronisez déjà ailleurs, ajoutez cet appareil depuis là-bas.</string>
     <string name="settings_sync_setup_code_finish_hint">Vos favoris et réglages arrivent juste après. Les onglets ouverts restent privés sur cet appareil tant que vous ne choisissez pas de les partager.</string>
     <string name="settings_sync_setup_use_passphrase">Utiliser plutôt mon nom de synchronisation et ma phrase secrète</string>
@@ -1441,7 +1440,7 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="settings_sync_devices_missing">Un appareil manque ? Mettez Blanc à jour dessus ou activez-y « Onglets ouverts ».</string>
     <string name="settings_sync_more_title">Plus d’options</string>
     <string name="settings_sync_more_hint">Code de récupération, rejoindre une autre synchronisation et désactiver la synchronisation</string>
-    <string name="settings_sync_pairing_instruction">Sur votre autre appareil, ouvrez Réglages → Synchronisation, choisissez « Ajouter cet appareil à ma synchronisation » et saisissez ce code.</string>
+    <string name="settings_sync_pairing_instruction">Sur votre autre appareil, ouvrez Réglages → Synchronisation et saisissez ce code.</string>
     <string name="settings_sync_pairing_expires_in">Expire dans %1$s</string>
     <string name="settings_sync_pairing_copy">Copier</string>
     <string name="settings_sync_pairing_cancel">Annuler</string>

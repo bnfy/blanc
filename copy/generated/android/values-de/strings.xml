@@ -1386,7 +1386,6 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="settings_sync_setup_code_title">Gib den Code von deinem anderen Gerät ein</string>
     <string name="settings_sync_setup_code_hint">Er gilt zehn Minuten lang.</string>
     <string name="settings_sync_add_this_device_hint">Hol dir einen Code von einem Gerät, das bereits synchronisiert: Einstellungen → Synchronisierung → Weiteres Gerät hinzufügen.</string>
-    <string name="settings_sync_add_this_device">Dieses Gerät zu meiner Synchronisierung hinzufügen</string>
     <string name="settings_sync_start_only_first_device">Nur für dein erstes Gerät. Wenn du schon woanders synchronisierst, füge dieses Gerät von dort aus hinzu.</string>
     <string name="settings_sync_setup_code_finish_hint">Deine Favoriten und Einstellungen kommen gleich danach an. Offene Tabs bleiben auf diesem Gerät privat, bis du sie teilen möchtest.</string>
     <string name="settings_sync_setup_use_passphrase">Stattdessen Synchronisierungsname und Passphrase verwenden</string>
@@ -1409,7 +1408,7 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="settings_sync_devices_missing">Ein Gerät fehlt? Aktualisiere Blanc darauf oder schalte dort „Offene Tabs“ ein.</string>
     <string name="settings_sync_more_title">Weitere Optionen</string>
     <string name="settings_sync_more_hint">Wiederherstellungscode, einer anderen Synchronisierung beitreten und Synchronisierung ausschalten</string>
-    <string name="settings_sync_pairing_instruction">Öffne auf deinem anderen Gerät Einstellungen → Synchronisierung, wähle „Dieses Gerät zu meiner Synchronisierung hinzufügen“ und gib diesen Code ein.</string>
+    <string name="settings_sync_pairing_instruction">Öffne auf deinem anderen Gerät Einstellungen → Synchronisierung und gib diesen Code ein.</string>
     <string name="settings_sync_pairing_expires_in">Läuft ab in %1$s</string>
     <string name="settings_sync_pairing_copy">Kopieren</string>
     <string name="settings_sync_pairing_cancel">Abbrechen</string>

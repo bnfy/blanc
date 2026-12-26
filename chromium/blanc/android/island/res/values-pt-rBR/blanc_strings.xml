@@ -174,7 +174,7 @@
     <string name="blanc_settings_sync_recovery_copy">Copiar código de recuperação</string>
     <string name="blanc_settings_sync_recovery_dialog_message">Copiar o código de recuperação da sincronização?</string>
     <string name="blanc_settings_sync_create_on_computer">Inicie a sincronização no seu computador e adicione este telefone com um código.</string>
-    <string name="blanc_settings_sync_pairing_instruction">No seu outro dispositivo, abra Configurações → Sincronização, escolha “Adicionar este dispositivo à minha sincronização” e digite este código.</string>
+    <string name="blanc_settings_sync_pairing_instruction">No seu outro dispositivo, abra Configurações → Sincronização e digite este código.</string>
     <string name="blanc_shield_done">Concluído</string>
     <string name="blanc_sync_error_bad_passphrase">A frase secreta não corresponde a esta conta de sincronização.</string>
     <string name="blanc_sync_error_pair_not_found">Esse código não é mais válido. Crie um novo no seu outro dispositivo.</string>

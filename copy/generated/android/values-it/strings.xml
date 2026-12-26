@@ -1418,7 +1418,6 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="settings_sync_setup_code_title">Inserisci il codice dell’altro dispositivo</string>
     <string name="settings_sync_setup_code_hint">Vale per dieci minuti.</string>
     <string name="settings_sync_add_this_device_hint">Ottieni un codice da un dispositivo che sincronizza già: Impostazioni → Sincronizzazione → Aggiungi un altro dispositivo.</string>
-    <string name="settings_sync_add_this_device">Aggiungi questo dispositivo alla mia sincronizzazione</string>
     <string name="settings_sync_start_only_first_device">Solo per il tuo primo dispositivo. Se sincronizzi già altrove, aggiungi questo dispositivo da lì.</string>
     <string name="settings_sync_setup_code_finish_hint">Preferiti e impostazioni arrivano subito dopo. Le schede aperte restano private su questo dispositivo finché non scegli di condividerle.</string>
     <string name="settings_sync_setup_use_passphrase">Usa invece il nome della sincronizzazione e la passphrase</string>
@@ -1441,7 +1440,7 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="settings_sync_devices_missing">Manca un dispositivo? Aggiorna Blanc su quel dispositivo o attiva lì “Schede aperte”.</string>
     <string name="settings_sync_more_title">Altre opzioni</string>
     <string name="settings_sync_more_hint">Codice di recupero, unirsi a un’altra sincronizzazione e disattivare la sincronizzazione</string>
-    <string name="settings_sync_pairing_instruction">Sull’altro dispositivo apri Impostazioni → Sincronizzazione, scegli “Aggiungi questo dispositivo alla mia sincronizzazione” e inserisci questo codice.</string>
+    <string name="settings_sync_pairing_instruction">Sull’altro dispositivo apri Impostazioni → Sincronizzazione e inserisci questo codice.</string>
     <string name="settings_sync_pairing_expires_in">Scade tra %1$s</string>
     <string name="settings_sync_pairing_copy">Copia</string>
     <string name="settings_sync_pairing_cancel">Annulla</string>

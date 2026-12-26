@@ -1386,7 +1386,6 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="settings_sync_setup_code_title">Enter the code from your other device</string>
     <string name="settings_sync_setup_code_hint">It’s good for ten minutes.</string>
     <string name="settings_sync_add_this_device_hint">Get a code from a device that already syncs: Settings → Sync → Add another device.</string>
-    <string name="settings_sync_add_this_device">Add this device to my sync</string>
     <string name="settings_sync_start_only_first_device">Only for your first device. If you already sync elsewhere, add this device from there instead.</string>
     <string name="settings_sync_setup_code_finish_hint">Your favorites and settings arrive right after. Open tabs stay private to this device until you choose to share them.</string>
     <string name="settings_sync_setup_use_passphrase">Use my sync name and passphrase instead</string>
@@ -1409,7 +1408,7 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="settings_sync_devices_missing">Don’t see a device? Update Blanc on it, or turn on Open tabs there.</string>
     <string name="settings_sync_more_title">More options</string>
     <string name="settings_sync_more_hint">Recovery code, joining another sync, and turning sync off</string>
-    <string name="settings_sync_pairing_instruction">On your other device, open Settings → Sync, choose Add this device to my sync, and enter this code.</string>
+    <string name="settings_sync_pairing_instruction">On your other device, open Settings → Sync and enter this code.</string>
     <string name="settings_sync_pairing_expires_in">Expires in %1$s</string>
     <string name="settings_sync_pairing_copy">Copy</string>
     <string name="settings_sync_pairing_cancel">Cancel</string>

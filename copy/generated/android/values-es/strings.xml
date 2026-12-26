@@ -1418,7 +1418,6 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="settings_sync_setup_code_title">Escribe el código de tu otro dispositivo</string>
     <string name="settings_sync_setup_code_hint">Es válido durante diez minutos.</string>
     <string name="settings_sync_add_this_device_hint">Consigue un código en un dispositivo que ya sincroniza: Ajustes → Sincronización → Añadir otro dispositivo.</string>
-    <string name="settings_sync_add_this_device">Añadir este dispositivo a mi sincronización</string>
     <string name="settings_sync_start_only_first_device">Solo para tu primer dispositivo. Si ya sincronizas en otro, añade este dispositivo desde allí.</string>
     <string name="settings_sync_setup_code_finish_hint">Tus favoritos y ajustes llegan justo después. Las pestañas abiertas siguen siendo privadas en este dispositivo hasta que decidas compartirlas.</string>
     <string name="settings_sync_setup_use_passphrase">Usar mi nombre de sincronización y mi frase de contraseña</string>
@@ -1441,7 +1440,7 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="settings_sync_devices_missing">¿Falta algún dispositivo? Actualiza Blanc en él o activa allí «Pestañas abiertas».</string>
     <string name="settings_sync_more_title">Más opciones</string>
     <string name="settings_sync_more_hint">Código de recuperación, unirse a otra sincronización y desactivar la sincronización</string>
-    <string name="settings_sync_pairing_instruction">En tu otro dispositivo, abre Ajustes → Sincronización, elige «Añadir este dispositivo a mi sincronización» y escribe este código.</string>
+    <string name="settings_sync_pairing_instruction">En tu otro dispositivo, abre Configuración → Sincronización y escribe este código.</string>
     <string name="settings_sync_pairing_expires_in">Caduca en %1$s</string>
     <string name="settings_sync_pairing_copy">Copiar</string>
     <string name="settings_sync_pairing_cancel">Cancelar</string>

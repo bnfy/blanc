@@ -149,3 +149,15 @@ test('the button that adds a device has the name the directions give it, in ever
       assert.ok(text(directions).includes(`→ ${text(button[1])}`), `${locale} ${directions}: ${text(directions)}`);
   }
 });
+
+// It shows on the computer, the iPhone and Android, and points at any of the three. Each opens the
+// code field its own way, so the instruction names the two pages, by their titles, and no button.
+test('the instruction above a pairing code is true on every device, in every language', () => {
+  for (const locale of ['en', 'de', 'es', 'fr', 'it', 'pt-BR']) {
+    const file = JSON.parse(fs.readFileSync(path.join(__dirname, `../../copy/messages/${locale}.json`), 'utf8'));
+    const text = (key) => (file.messages ?? file)[key].message;
+    const said = text('settings.sync.pairing.instruction');
+    assert.ok(said.includes(`${text('settings.page.title')} → ${text('settings.nav.sync')}`), `${locale}: ${said}`);
+    assert.doesNotMatch(said, /[“„«]|choose/, `${locale}: ${said}`);
+  }
+});
