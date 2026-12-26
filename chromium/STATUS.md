@@ -21,6 +21,20 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-26 — Open fault, Mac only: a link that starts a closed Blanc is lost once the profile has been used.**
+  Found by the last step of `native-tab-handoff-restart`, which fails on the Mac
+  until this is fixed. With Blanc closed, `open -a` with a web link starts it, the
+  page is requested, and then its tab is gone and only the last session shows
+  (with two saved tabs, both came back and the link didn't, twice out of twice). A
+  `blanc-import:` link is lost the same way, its claim possibly spent. A new
+  profile keeps both, a link opened while Blanc runs works, and Google Chrome keeps
+  the link in the same test. Cause, from the code: patch 0003 puts the Mac's
+  session restore in a task that runs after startup ("Do not start AppKit's first
+  application loop inside session restore"), while `applicationDidFinishLaunching`
+  opens the system's links (`openStartupUrls`) before it. What removes the link's
+  tab during the restore is not traced yet. The patch is also in public Blanc Beta
+  2.0.0-beta.32, which was not tested. Windows and Linux take links from the
+  command line and don't use that code. Seen on `macos-8b9e6be3b9490675`.
 - **2026-12-25 — Settings → Sync clears "Could not check sync" once Sync works again; unreleased.**
   The page kept that line until it was opened again, long after the runner had
   answered (found by `native-sync-long-pass`). It now goes when Sync finishes a
@@ -152,10 +166,19 @@ hardware stays pending.
   the fixes it failed on both faults); on the x64 Linux prototype the new
   `native-tab-handoff-first-launch` (6 checks), `native-tab-handoff-launch` (3),
   `native-tab-handoff` (11) and `native-profile-import-first-launch` (9),
-  `-settings` (7) and `-start` (3). Not checked: Windows 11, a signed stable
-  installer, a handoff with real tabs across the restart (the Windows links
-  name handoffs that don't exist), the Mac, where the link comes from the
-  system and the same switch carries it, and arm64 Linux.
+  `-settings` (7) and `-start` (3). A real restart of Blanc with a link waiting
+  (`native-tab-handoff-restart`) passed on the x64 Linux prototype of
+  `d3eb55aab` (3 checks) and, on December 26, on the Mac night's prototype
+  `macos-8b9e6be3b9490675` (`20261226-0402`, from `6236cab01`): the relaunched
+  process gets the link, shows it once Settings closes, and doesn't repeat it at
+  the next restart. On that Mac prototype a link macOS opens a new profile with
+  also waits for the import and then shows, and `native-tab-handoff-first-launch`
+  (5; its sixth is not for the Mac), `native-tab-handoff` (12) and
+  `native-profile-import-first-launch` (9) pass. The Mac runs used the prototype
+  with test flags, not a stable build whose own import restarts it. Not checked:
+  that stable Mac build, Windows 11, a signed stable installer, a handoff with
+  real tabs across the restart (the Windows links name handoffs that don't
+  exist), and arm64 Linux.
 - **2026-12-25 — Bring Your Tabs: more browsers, the group limit, and the handoff link on Windows and Linux; unreleased.**
   Both imports also look in the Beta, Dev, Canary, Nightly and Snapshot folders
   of Chrome, Edge, Brave and Vivaldi, and on Linux in Flatpak and Snap folders
