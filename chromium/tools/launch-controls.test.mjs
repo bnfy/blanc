@@ -64,6 +64,13 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
         ...structuredClone(window.spaceReplies)};
       if (window.spaceActions && method === 'spaceOpenInProfile') window.spaceActions.push(args);
       if (method === 'glassSurfaces') window.glassRects = args[0];
+      if (window.libraryFixture) {
+        const {visits, archive, downloads, calls} = window.libraryFixture;
+        if (method === 'sheetHistory') values[method] = visits;
+        if (method === 'archiveList') values[method] = archive;
+        if (method === 'sheetDownloads') values[method] = downloads;
+        if (['archiveRestore', 'sheetDownload', 'sheetDownloadsClear'].includes(method)) calls.push([method, ...args]);
+      }
       if (window.extensionFixture) {
         const fixture = window.extensionFixture;
         if (method === 'extensionsList') values[method] = {tabId: tab.id, navigation: 'first', items: fixture.items};
@@ -82,6 +89,124 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
   await page.goto(origin + path);
   return page;
 }
+
+async function openLibrary(t, name, {width = 1024, height = 740, mode = 'light', language = 'en',
+    visits = [], archive = [], downloads = [], children = []} = {}) {
+  const favorites = name === 'bookmarks';
+  const page = await open(t, favorites ? '/pages/bookmarks.html' : '/host.html', {
+    beforeLoad: page => page.addInitScript(({language, children, fixture}) => {
+      window.__blancUiLanguage = language;
+      if (location.pathname === '/pages/bookmarks.html') {
+        window.bowserPages = {
+          bookmarks: {
+            capabilities: async () => ({tree: true, editable: true, export: true}),
+            tree: async () => ({path: null, children}),
+          },
+          pins: {list: async () => ({pins: [], max: 12}), onChanged() {}},
+        };
+      } else if (window === top) window.libraryFixture = fixture;
+    }, {language, children, fixture: {visits, archive, downloads, calls: []}}),
+  });
+  await page.setViewportSize({width, height});
+  await page.emulateMedia({colorScheme: mode});
+  if (!favorites) {
+    await page.frameLocator('#strip').locator('#islandPill').waitFor();
+    await page.evaluate(async name => {
+      window.blancPrototypeEvent('nativeGlass', true);
+      await window.BlancPrototypeHost.openSheet(name);
+    }, name);
+  }
+  const panel = (favorites ? page : page.frameLocator('#sheet')).locator('.page');
+  await panel.locator(favorites ? '.fav-list > *' : '#list > *').first().waitFor();
+  return {page, panel};
+}
+
+async function checkLibraryGlass(page, panel) {
+  const strip = page.frameLocator('#strip').locator('#islandPill[data-native-glass="on"]');
+  assert.equal(await strip.evaluate(el => getComputedStyle(el, '::after').backgroundColor), 'rgba(0, 0, 0, 0)');
+  const {y} = await panel.boundingBox();
+  await page.waitForFunction(top => window.glassRects?.length &&
+    window.glassRects.every(rect => rect.y + rect.height <= top), y);
+  assert.match(await panel.locator('h1').evaluate(el => getComputedStyle(el, '::before').backgroundImage),
+    /icons\/blanc-2\.svg/);
+}
+
+test('Favorites keeps folder navigation, selection and live search in its own tab', async t => {
+  const item = {id: 7, key: 'b:7', title: 'Studio notes', url: 'https://example.test/notes'};
+  const child = {kind: 'favorite', key: item.key, item};
+  const folder = {name: 'Work', path: 'Work', children: [child]};
+  const {page, panel} = await openLibrary(t, 'bookmarks', {children: [{kind: 'folder', key: 'f:work', folder}]});
+  const current = panel.locator('.fav-tree-row.current');
+  const heart = current.locator('.fav-glyph-heart');
+  assert.match(await heart.evaluate(el => getComputedStyle(el).backgroundImage), /favorite-marker\.svg/);
+  await panel.locator('.fav-tree-row[data-path="Work"]').click();
+  assert.equal(await current.getAttribute('data-path'), 'Work');
+  await panel.locator('.fav-row').click();
+  assert.equal(await panel.locator('.fav-top h1').isVisible(), false);
+  await panel.locator('.fav-selection-clear').click();
+  await panel.locator('.fav-top h1').waitFor();
+  await page.setViewportSize({width: 640, height: 480});
+  await panel.locator('.fav-folder-select').waitFor();
+  assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await panel.locator('.fav-search').fill('absent');
+  const empty = panel.locator('.fav-empty');
+  assert.equal(await empty.evaluate(el => getComputedStyle(el, '::before').content), 'none');
+  await panel.locator('.fav-search').fill('notes');
+  assert.equal(await panel.locator('.fav-row .title').textContent(), item.title);
+});
+
+test('History filters visits, keeps navigation visible and restores archived tabs below the glass', async t => {
+  const visit = {url: 'https://example.test/', title: 'A saved article', visitedAt: Date.now()};
+  const {page, panel} = await openLibrary(t, 'history', {mode: 'dark', width: 640, height: 480,
+    visits: Array.from({length: 20}, (_, i) => ({...visit, visitedAt: visit.visitedAt - i * 1000})),
+    archive: [{...visit, archivedAt: visit.visitedAt, id: '37', spaceName: 'Work'.repeat(40)}]});
+  await checkLibraryGlass(page, panel);
+  assert.ok(await panel.evaluate(el => {
+    const nav = el.querySelector('.page-nav');
+    const before = nav.getBoundingClientRect().top;
+    el.scrollTop = el.scrollHeight;
+    return el.scrollTop > 0 && nav.getBoundingClientRect().top === before;
+  }));
+  await panel.locator('#search').fill('absent');
+  const empty = panel.locator('#list .empty');
+  await empty.waitFor();
+  assert.equal(await empty.evaluate(el => getComputedStyle(el, '::before').content), 'none');
+  await panel.locator('#search').fill('');
+  await panel.locator('#list .row').first().waitFor();
+  await panel.locator('#viewArchived').click();
+  const restore = panel.locator('.archived-restore');
+  await restore.focus();
+  assert.equal(await panel.locator('#viewArchived').getAttribute('aria-pressed'), 'true');
+  assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await restore.press('Enter');
+  assert.deepEqual(await page.evaluate(() => window.libraryFixture.calls), [['archiveRestore', '37']]);
+});
+
+test('Downloads keeps progress, filename suffix, keyboard focus and file actions at compact widths', async t => {
+  const download = {id: '8', url: 'https://example.test/file', state: 'progressing',
+    filename: 'Portfolio'.repeat(22) + '.pdf', receivedBytes: 13, totalBytes: 100};
+  const {page, panel} = await openLibrary(t, 'downloads', {width: 640, height: 480, language: 'fr',
+    downloads: [download, {...download, id: '9', state: 'completed', filename: 'README'}]});
+  await checkLibraryGlass(page, panel);
+  const first = panel.locator('.row').first();
+  assert.equal(await first.locator('.file-type').textContent(), 'PDF');
+  assert.equal(await first.locator('.ext').textContent(), '.pdf');
+  assert.ok(await first.locator('.ext').evaluate(el =>
+    el.getBoundingClientRect().right <= el.parentNode.getBoundingClientRect().right + 1));
+  assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+  const show = panel.locator('[data-action-key="9:show"]');
+  await show.focus();
+  await page.evaluate(() => { window.libraryFixture.downloads[0].receivedBytes = 64; });
+  await first.locator('[role="progressbar"][aria-valuenow="64"]').waitFor();
+  assert.ok(await show.evaluate(el => el === document.activeElement));
+  await show.press('Enter');
+  assert.deepEqual(await page.evaluate(() => window.libraryFixture.calls), [['sheetDownload', '9', 'show']]);
+  await page.evaluate(() => { window.libraryFixture.downloads = []; });
+  const empty = panel.locator('#list .empty');
+  await empty.waitFor();
+  assert.match(await empty.evaluate(el => getComputedStyle(el, '::before').backgroundImage), /welcome-sync-flight/);
+  assert.ok(await panel.locator('#clearFinished').evaluate(el => el === document.activeElement));
+});
 
 async function openExtensions(t, {empty = false, glass = true, width = 1200, height = 760,
     mode = 'light', language = 'en', theme = 'champagne', fixture} = {}) {

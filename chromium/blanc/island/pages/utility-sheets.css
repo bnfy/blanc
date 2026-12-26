@@ -139,6 +139,205 @@ body.sheet .row .meta, body.sheet .day-heading, .shortcut-row kbd,
   font-variant-numeric: tabular-nums;
 }
 
+/* Blanc 2 library. Favorites lives in a tab. History and Downloads share
+   the utility sheet, leaving the strip and its native glass with the host. */
+body.fav-page, body.sheet:has(.history-views, #clearFinished) {
+  --radius-list-card: 24px;
+  --library-highlight: color-mix(in srgb, var(--accent) 18%, var(--surface-raised));
+  --library-on-highlight: var(--ink);
+  --library-progress: var(--accent);
+  --library-danger: color-mix(in srgb, var(--danger) 65%, var(--ink));
+}
+:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
+  :is(body.fav-page, body.sheet:has(.history-views, #clearFinished)) {
+  --library-highlight: #ffc159;
+  --library-on-highlight: #231c11;
+  --library-progress: #f04a0a;
+}
+body.fav-page .fav-top:not(.selecting) h1,
+body.sheet:has(.history-views, #clearFinished) .page h1 {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font: 800 28px/1.15 var(--font-text); letter-spacing: -.035em;
+  &::before {
+    content: ""; flex: none; width: 36px; height: 36px;
+    background: url("../icons/blanc-2.svg") center / contain no-repeat;
+  }
+}
+body.fav-page .fav-search-box, body.sheet .toolbar-row:has(#clearAll) #search {
+  height: 40px; border: 1px solid var(--hairline); border-radius: var(--radius-full);
+  background: var(--surface-raised); font-size: 14px;
+  &:focus-within { border-color: var(--accent); }
+}
+body.fav-page .fav-search, body.sheet .toolbar-row:has(#clearAll) #search {
+  &::placeholder { color: var(--secondary); }
+}
+body.fav-page .fav-main .title, body.fav-page .fav-folder-open,
+body.sheet:has(.history-views, #clearFinished) .row .title { font-size: 14px; font-weight: 650; }
+body.fav-page .fav-row, body.sheet:has(.history-views, #clearFinished) .row { border-radius: 14px; }
+
+/* Align the folder tree and search field with the two columns below. */
+body.fav-page {
+  .fav-top :is(.fav-new-folder, .import-trigger, .fav-bar-button) {
+    min-height: 38px; border-radius: var(--radius-full); font-weight: 650;
+  }
+  .fav-top .fav-new-folder, :is(.fav-edit-dialog, .import-dialog) :is(.fav-edit-save, .import-go) {
+    color: var(--surface-raised); background: var(--ink); border-color: transparent;
+    &:enabled:hover { background: color-mix(in srgb, var(--ink) 85%, var(--surface-raised)); }
+  }
+  .fav-selection { background: var(--surface-raised); border-radius: 22px; }
+  .fav-selection .danger:not(:hover) { color: var(--library-danger); }
+  .fav-tree-row { min-height: 38px; font-weight: 550; }
+  .fav-tree-row.current {
+    background: var(--library-highlight); color: var(--library-on-highlight); font-weight: 700;
+    .fav-count { color: inherit; }
+    .fav-glyph-folder { background-color: currentColor; }
+  }
+  .fav-tree-row .fav-glyph-heart {
+    width: 18px; height: 18px; mask: none;
+    background: url("../icons/favorite-marker.svg") center top / 100% 200% no-repeat;
+  }
+  .fav-tree-row.current .fav-glyph-heart { background-position: center bottom; }
+  .fav-heading { font-size: 21px; font-weight: 750; letter-spacing: -.025em; }
+  .fav-list:not(:has(> .fav-empty)) { padding: 7px; }
+  .fav-row { min-height: 46px; padding-right: 8px; }
+  .fav-row.selected, .fav-row.selected:hover {
+    background: color-mix(in srgb, var(--library-highlight) 32%, var(--surface-raised));
+  }
+  .fav-group + .fav-group { border-color: var(--hairline); }
+  :is(.fav-edit-dialog, .import-dialog) h2 { font-size: 21px; font-weight: 750; letter-spacing: -.025em; }
+  :is(.fav-edit-buttons, .import-buttons) button {
+    min-height: 36px; border-radius: var(--radius-full); font-weight: 650;
+  }
+}
+@media (min-width: 1080px) {
+  body.fav-page .fav-top { gap: 32px; }
+}
+@media (max-width: 1079px) {
+  body.fav-page .fav-top {
+    min-height: 112px; gap: 10px; padding-block: 12px;
+    &:not(.selecting) {
+      display: grid; grid-template-columns: auto minmax(0, 1fr);
+      h1 { width: auto; }
+      .fav-tools { display: contents; }
+      .fav-search-box { margin: 0; max-width: none; }
+      .fav-new-folder { justify-self: start; }
+      .import-actions { justify-self: end; }
+    }
+    .fav-selection { flex-wrap: wrap; padding-block: 4px; }
+  }
+  body.fav-page .fav-tree {
+    top: calc(var(--fav-head-now, 112px) + 14px);
+    max-height: calc(100vh - var(--fav-head-now, 112px) - 28px);
+  }
+}
+@media (max-width: 560px) {
+  body.fav-page .fav-top:not(.selecting) {
+    display: flex; flex-wrap: wrap;
+    .fav-search-box { flex-basis: 150px; }
+  }
+}
+
+/* Match the segmented switch and actions in Extensions. */
+body.sheet:has(.history-views, #clearFinished) {
+  .page { padding-bottom: clamp(18px, 3vw, 32px); }
+  .page-head { margin-bottom: 18px; }
+  .page-nav a.current, .history-views > button[aria-pressed="true"],
+  .row .actions button:is(.archived-restore, [data-action-key$=":resume"], [data-action-key$=":retry"]) {
+    color: var(--surface-raised); background: var(--ink); box-shadow: none;
+  }
+  .history-views { margin: 0; padding: 3px; gap: 3px; }
+  .history-views > button[type="button"] {
+    min-height: 32px; font-size: 13px; font-weight: 650; padding-inline: 14px;
+  }
+  .toolbar-row { position: relative; gap: 10px; }
+  .toolbar-row::before {
+    content: ""; position: absolute; top: 12px; left: 15px; width: 16px; height: 16px;
+    background: var(--secondary); mask: url("../icons/search.svg") center / contain no-repeat;
+    pointer-events: none;
+  }
+  #search { padding-left: 40px; }
+  :is(#clearFinished, #clearAll, #clearArchive), .row .actions button {
+    min-height: 36px; border-radius: var(--radius-full); padding: 0 14px;
+    font-size: 13px; font-weight: 650;
+  }
+  button.danger:not(:hover), .row .meta[data-state="interrupted"] { color: var(--library-danger); }
+  .row .actions button { min-height: 30px; padding-inline: 12px; font-size: 12.5px; }
+  .row .actions button:is([data-action-key$=":open"], [data-action-key$=":show"], [data-action-key$=":cancel"]):not(:hover) {
+    border-color: var(--hairline); background-color: var(--subtle-fill);
+  }
+  .row .actions button:hover { box-shadow: inset 0 0 0 1px currentColor; }
+  .row .meta { font-weight: 550; }
+  .day-heading {
+    margin: 12px 12px 4px; color: var(--ink); font-size: 14px; font-weight: 750;
+    &:first-child { margin-top: 8px; }
+  }
+  .row-list.with-icons .meta {
+    max-width: min(26vw, 240px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+}
+body.sheet .page:has(> .history-views) {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: max-content;
+  > :is(.page-nav, .toolbar-row, #list) { grid-column: 1 / -1; }
+  > .toolbar-row { margin-top: 18px; }
+}
+@media (max-width: 560px) {
+  body.sheet .page:has(> .history-views) {
+    grid-template-columns: minmax(0, 1fr);
+    .history-views { justify-self: start; margin-top: 12px; }
+  }
+}
+
+/* Downloads retain an aligned filename, size and action column, including
+   while progress updates. At narrow widths the filename gets a full line. */
+body.sheet:has(#clearFinished) {
+  #list { grid-template-columns: 56px minmax(0, 1fr) max-content max-content; }
+  .file-type {
+    display: grid; place-items: center; width: 42px; height: 38px; border-radius: 12px;
+    font-size: 11px; font-weight: 750; background: var(--muted-surface); color: var(--secondary);
+  }
+  .file-type:empty::before { content: "↓"; font-size: 18px; }
+  .row[data-state="progressing"] .file-type {
+    background: var(--library-highlight); color: var(--library-on-highlight);
+  }
+  .progress { height: 5px; border-radius: 99px; background: var(--hairline); }
+  .progress .bar { background: var(--library-progress); border-radius: inherit; }
+  .row .actions { opacity: 1; justify-content: end; }
+}
+@media (max-width: 800px) {
+  body.sheet:has(#clearFinished) {
+    #list { grid-template-columns: 56px minmax(0, 1fr) auto; }
+    #list .row { row-gap: 6px; }
+    .row .main { grid-column: 2 / -1; }
+    .row .meta { grid-column: 2; text-align: left; }
+    .row .actions { grid-column: 3; flex-wrap: wrap; }
+    .row .actions:empty { display: none; }
+  }
+}
+@media (max-width: 540px) {
+  body.sheet:has(#clearFinished) {
+    #list { grid-template-columns: 56px minmax(0, 1fr); }
+    .row .actions { grid-column: 2; justify-content: start; }
+  }
+}
+
+/* Use the welcome artwork only when there is nothing saved yet. Search
+   feedback stays quiet, with no new illustration on every keystroke. */
+body.fav-page .fav-empty, body.sheet:has(.history-views, #clearFinished) .page > #list > .empty {
+  display: grid; justify-items: center; align-content: center; gap: 20px;
+  padding: clamp(22px, 6vh, 52px) 22px; border: 0; background: var(--surface-raised);
+  border-radius: var(--radius-list-card); color: var(--ink);
+  font-size: 18px; font-weight: 700; line-height: 1.35; text-wrap: balance;
+}
+body.fav-page { --library-art: url("welcome-listener.png"); }
+body.sheet:has(.history-views) { --library-art: url("welcome-dancer-680.png"); }
+body.sheet:has(#clearFinished) { --library-art: url("welcome-sync-flight.png"); }
+body.fav-page:not(:has(.fav-search:not(:placeholder-shown))) .fav-empty::before,
+body.sheet:has(.history-views, #clearFinished):not(:has(#search:not(:placeholder-shown))) .empty::before {
+  content: ""; width: clamp(110px, 29vh, 200px); aspect-ratio: 1; border-radius: 16%;
+  background: var(--library-art) center / contain no-repeat,
+              var(--library-highlight) url("welcome-stroke.svg") center / cover no-repeat;
+}
+
 /* Bring Your Tabs continues the desktop welcome tour. The page remains
    the only scrollport, including when the tab list reaches 500 rows. */
 body.sheet:has(.tab-import-page) {
