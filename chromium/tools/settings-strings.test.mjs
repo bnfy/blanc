@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
-import {generate, STRINGS, FORK_STRINGS} from './settings-strings.mjs';
+import {generate, STRINGS, FORK_STRINGS, withWording} from './settings-strings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -74,4 +74,36 @@ test('no Blanc string in Settings is an English literal in settings_ui.cc', () =
     for (const name of ['blancVerticalTabsTextSize', 'blancVerticalTabsTextSizeHint'])
       assert.match(block, new RegExp(`\\{"${name}", u"[^"]+"\\}`), `${language} ${name}`);
   }
+});
+
+// Shipping's catalogs name one thing two ways on this page: Portuguese "ajustes" beside
+// "configurações", and Italian « » beside “ ” around the sync's name.
+test('the Sync page names settings and syncs one way in Portuguese, Italian and Spanish', () => {
+  const header = fs.readFileSync(new URL('../blanc/common/settings_strings.h', import.meta.url), 'utf8');
+  const sync = code => [...header.split(`kStrings_${code} = {{`)[1].split('}};')[0]
+      .matchAll(/\{"(blancSync\w+)", u("(?:[^"\\\n]|\\.)*")\}/g)].map(m => [m[1], JSON.parse(m[2])]);
+  // Blanc's own Settings is "Configurações" on the phone too.
+  assert.deepEqual(sync('pt_BR').filter(([, text]) => /\bajustes\b/i.test(text)), []);
+  // Spanish keeps "ajustes" for what syncs; its Settings page is "Configuración".
+  assert.deepEqual(sync('es').filter(([, text]) => /Ajustes →/.test(text)), []);
+  assert.deepEqual(sync('it').filter(([, text]) => /[«»]/.test(text)), []);
+  assert.equal(new Map(sync('pt_BR')).get('blancSyncSwitchBody'),
+      'Seus favoritos e configurações ficam neste dispositivo. Os outros dispositivos em “{name}” não são afetados.');
+  assert.equal(new Map(sync('it')).get('blancSyncConnectedTo'),
+      'Connesso a “{name}”. Download di preferiti e impostazioni in corso.');
+});
+
+test('a wording correction stops when the text it corrects has changed', () => {
+  const rows = [{code: 'it', values: ['uno', 'due']}], names = ['a', 'b'];
+  assert.deepEqual(withWording(rows, names, {it: {b: {from: 'due', to: 'tre'}}}), [{code: 'it', values: ['uno', 'tre']}]);
+  assert.throws(() => withWording(rows, names, {it: {b: {from: 'altro', to: 'tre'}}}), /it: b no longer reads/);
+  assert.throws(() => withWording(rows, names, {it: {c: {from: 'x', to: 'y'}}}), /it: no string c/);
+  assert.throws(() => withWording(rows, names, {fr: {a: {from: 'uno', to: 'y'}}}), /no language fr/);
+});
+
+test('the button that adds a device has the name the sheet and other devices’ directions use', () => {
+  const header = fs.readFileSync(new URL('../blanc/common/settings_strings.h', import.meta.url), 'utf8');
+  const named = name => [...header.matchAll(new RegExp(`\\{"${name}", u("[^\\n]*")\\}`, 'g'))].map(m => JSON.parse(m[1]));
+  assert.equal(named('blancSyncDevicesAdd')[0], 'Add another device');
+  assert.deepEqual(named('blancSyncDevicesAdd'), named('blancSyncAddAnotherDevice'));
 });
