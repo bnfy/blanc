@@ -68,6 +68,49 @@ android_library("reader_model_java") {
   deps = [ "//build/android:build_java" ]
 }
 
+generate_jni("reader_jni") {
+  sources = [ "java/src/org/chromium/blanc/reader/ReaderBridge.java" ]
+}
+
+# Taking an article out of a page, and the page of Blanc's that shows it. //chrome/browser depends on
+# this (patch 0134).
+source_set("reader") {
+  sources = [
+    "browser/reader_bridge.cc",
+    "browser/reader_images.cc",
+    "browser/reader_images.h",
+    "browser/reader_session.cc",
+    "browser/reader_session.h",
+  ]
+  deps = [
+    ":reader_jni",
+    "//base",
+    "//blanc/android/pages_resources",
+    "//chrome/common",
+    "//content/public/browser",
+    "//services/network/public/mojom:mojom",
+    "//skia",
+    "//third_party/blink/public/mojom:mojom_platform",
+    "//ui/base",
+    "//ui/gfx/codec",
+    "//ui/gfx/geometry",
+    "//url",
+  ]
+}
+
+android_library("reader_java") {
+  srcjar_deps = [ ":reader_jni" ]
+  sources = [ "java/src/org/chromium/blanc/reader/ReaderBridge.java" ]
+  deps = [
+    ":reader_model_java",
+    "//base:base_java",
+    "//base:callback_java",
+    "//build/android:build_java",
+    "//content/public/android:content_java",
+    "//third_party/jni_zero:jni_zero_java",
+  ]
+}
+
 # Blanc's step over Chromium's Settings root (A5a). //chrome/android:chrome_java depends on this
 # (patch 0110), so it can't depend on chrome_java: it works on AndroidX preferences, plus the
 # component's TextMessagePreference for a group's explanation (chrome_java depends on that too).
@@ -505,6 +548,7 @@ android_library("island_ui_java") {
     ":island_java",
     ":settings_model_java",
     ":island_view_java",
+    ":reader_java",
     ":tabs_java",
     "//base:base_java",
     "//base:callback_java",

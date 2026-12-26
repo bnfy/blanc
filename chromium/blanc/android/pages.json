@@ -99,6 +99,12 @@
       }
     ]
   },
+  "reader": {
+    "from": "../src/renderer/pages",
+    "files": [
+      "reader-probe.generated.js"
+    ]
+  },
   "brandFiles": [
     "icon-sunrise-dark.png",
     "icon-sunrise.png",

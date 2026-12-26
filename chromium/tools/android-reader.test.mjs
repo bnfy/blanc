@@ -40,3 +40,13 @@ test('--check passes on the committed file and fails after one byte changes', ()
     fs.rmSync(path.dirname(copy), {recursive: true, force: true});
   }
 });
+
+test('the shared reader files are the ones in src/renderer/pages, byte for byte', () => {
+  const list = JSON.parse(fs.readFileSync(new URL('../blanc/android/pages.json', import.meta.url), 'utf8')).reader;
+  assert.equal(list.from, '../src/renderer/pages');
+  assert.ok(list.files.includes('reader-probe.generated.js'));
+  for (const file of list.files) {
+    assert.deepEqual(fs.readFileSync(new URL(`../blanc/android/pages/reader/${file}`, import.meta.url)),
+      fs.readFileSync(new URL(`../../src/renderer/pages/${file}`, import.meta.url)), file);
+  }
+});

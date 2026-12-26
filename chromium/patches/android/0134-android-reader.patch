@@ -1,0 +1,22 @@
+diff -ruN a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1086,6 +1086,7 @@
+     ":universal_web_contents_observers",
+     "//blanc/android:blocker_bridge",
+     "//blanc/android:page_pinch_bridge",
++    "//blanc/android:reader",
+     "//blanc/android:top_color_bridge",
+     "//blanc/android:sync_bridge",
+     "//blanc/android:launch_ping_bridge",  # Blanc (patch 0115)
+diff -ruN a/chrome/common/chrome_isolated_world_ids.h b/chrome/common/chrome_isolated_world_ids.h
+--- a/chrome/common/chrome_isolated_world_ids.h
++++ b/chrome/common/chrome_isolated_world_ids.h
+@@ -34,6 +34,7 @@
+   // extensions/renderer/script_injection.cc, and are are greater than or equal
+   // to this number.
+   ISOLATED_WORLD_ID_BLANC_COSMETICS,
++  ISOLATED_WORLD_ID_BLANC_READER,
+   ISOLATED_WORLD_ID_EXTENSIONS
+ };
+ // LINT.ThenChange(//chrome/android/java/src/org/chromium/chrome/browser/common/ChromeIsolatedWorldIds.java)
