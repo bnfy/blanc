@@ -14081,6 +14081,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (method == "geometry" && (args.size() == 8 || args.size() == 10 || args.size() == 11) &&
         std::ranges::all_of(args, [](const auto& v) { return v.is_int(); })) {
       if (args.size() == 11) owner->geometry_width = args[10].GetInt();
+      const auto previous_corner_widths = owner->split_corner_widths;
       if (args.size() >= 10) {
         for (int i = 0; i < 2; ++i)
           owner->split_corner_widths[i] = std::clamp(args[8 + i].GetInt(), 36, 240);
@@ -14089,7 +14090,13 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           std::max(0, args[2].GetInt()), std::max(0, args[3].GetInt()));
       owner->interactive_bounds = gfx::Rect(args[4].GetInt(), args[5].GetInt(),
           std::max(0, args[6].GetInt()), std::max(0, args[7].GetInt()));
-      if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
+      if (auto* browser_view = BrowserViewFor(owner)) {
+        // BrowserView can reuse the same page bounds. Refresh the corner
+        // labels and hit regions even when the divider hasn't moved.
+        if (previous_corner_widths != owner->split_corner_widths)
+          browser_view->multi_contents_view()->InvalidateLayout();
+        browser_view->InvalidateLayout();
+      }
       reply(true, base::Value());
       return;
     }

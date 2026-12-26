@@ -597,6 +597,125 @@ async function openDesktop(t, state = {}, locale = 'en') {
   return page;
 }
 
+// Match the two native pane layouts, including the 7px non-interactive
+// fillets around the 30 × 29 focused corner and the measured site corner.
+function splitFixture(stacked = false) {
+  const frame = (x, y, width, height) => ({x, y, width, height});
+  const frames = stacked ? [frame(8, 76, 504, 222), frame(8, 306, 504, 222)] :
+    [frame(8, 76, 708, 816), frame(724, 76, 708, 816)];
+  return {
+    tabs: [{id: '1', title: 'Notes', url: 'https://notes.test/', splitId: 's', pinned: stacked},
+      {id: '2', title: 'Studio', url: 'https://studio.test/', splitId: 's', pinned: stacked}],
+    activeTabId: '1', focusedTabId: '1',
+    splits: [{id: 's', tabIds: ['1', '2'], layout: {widths: [.5, .5]}, focusedIndex: 0}],
+    splitGeometry: {frames, mode: stacked ? 'rows' : 'columns', originX: 8, usableWidth: 1416,
+      divider: stacked ? frame(8, 298, 504, 8) : frame(716, 76, 8, 816),
+      headers: frames.map(({x, y, width, height}, i) => {
+        const w = i ? 156 : 37;
+        return frame(x + width - w, y + height - 36, w, 36);
+      })},
+  };
+}
+
+test('Split View keeps native corners and glass, and targets the correct pane and pair', async t => {
+  const page = await openDesktop(t, splitFixture());
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.splitActions = [];
+    window.spaceReplies = {resizeSplit: true};
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (['togglePinned', 'switchTab', 'removeFromSplit', 'resizeSplit'].includes(method))
+        window.splitActions.push([method, ...args]);
+      send(kind, [id, method, args]);
+    };
+  });
+  const current = page.locator('.split-pane-header[data-active="true"]');
+  assert.equal(await current.locator('.split-pane-title').isVisible(), false);
+  assert.deepEqual(await current.locator('.split-corner-tab').boundingBox(), {x: 686, y: 863, width: 30, height: 29});
+  const title = page.locator('.split-pane-title:visible');
+  assert.equal(await title.textContent(), 'studio.test');
+  const divider = page.locator('#splitDivider');
+  await divider.press('ArrowRight');
+  await divider.press('Enter');
+  await title.click({button: 'right'});
+  const menu = page.locator('#splitPaneMenu');
+  await menu.waitFor();
+  assert.equal(await menu.locator('.split-site').textContent(), 'studio.test');
+  const box = await menu.boundingBox();
+  assert.ok(box.y + box.height <= (await title.boundingBox()).y - 8);
+  await menu.getByRole('menuitem', {name: 'Pin Split'}).click();
+  await menu.waitFor({state: 'hidden'});
+  await title.click();
+  await current.locator('.split-corner-close').click();
+  assert.deepEqual(await page.evaluate(() => window.splitActions), [
+    ['resizeSplit', 1, 2, .52], ['resizeSplit', 1, 2, .5], ['togglePinned', 2], ['switchTab', 2], ['removeFromSplit', 1],
+  ]);
+  await page.frameLocator('#strip').locator('#islandPill[data-native-glass="on"]').waitFor();
+  await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
+  const panel = page.frameLocator('#overlay').locator('#islandPanel');
+  const row = panel.locator('.split-row');
+  await row.waitFor();
+  const icons = await row.locator('.split-row-icons .favicon').evaluateAll(els => els.map(e => e.getBoundingClientRect()));
+  assert.equal(icons.length, 2);
+  assert.ok(icons[0].right < icons[1].left);
+  await row.locator('.split-row-disclosure').click();
+  await panel.locator('.in-split').last().waitFor();
+  assert.equal(await panel.locator('.in-split').count(), 2);
+});
+
+test('Split View measures both sites before focus moves and caps long labels', async t => {
+  const page = await openDesktop(t, splitFixture());
+  const sizes = await page.evaluate(async () => {
+    const send = window.chrome.send;
+    let measured;
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (method === 'geometry') measured = args.slice(8, 10);
+      send(kind, [id, method, args]);
+    };
+    const s = window.desktopFixture;
+    s.tabs[0].url = 'https://skate.test/';
+    s.tabs[1].url = 'https://a-very-long-site-address-that-must-be-truncated.test/';
+    await window.BlancPrototypeHost.refresh();
+    return measured;
+  });
+  assert.ok(sizes[0] > 37 && sizes[0] < 240);
+  assert.equal(sizes[1], 240);
+  await page.evaluate(async widths => {
+    const s = window.desktopFixture;
+    s.focusedTabId = s.activeTabId = '2';
+    s.splits[0].focusedIndex = 1;
+    s.splitGeometry.headers.forEach((rect, i) => {
+      const width = i ? 37 : widths[i];
+      rect.x += rect.width - width;
+      rect.width = width;
+    });
+    await window.BlancPrototypeHost.refresh();
+  }, sizes);
+  const label = page.locator('.split-pane-title:visible span');
+  assert.equal(await label.textContent(), 'skate.test');
+  assert.equal(await label.evaluate(e => e.scrollWidth <= e.clientWidth), true);
+});
+
+test('Stacked Split View fits translated actions and returns keyboard focus to the corner', async t => {
+  const page = await openDesktop(t, splitFixture(true), 'de');
+  await page.setViewportSize({width: 520, height: 536});
+  await page.emulateMedia({colorScheme: 'dark'});
+  assert.equal(await page.locator('#splitDivider').isVisible(), false);
+  const trigger = page.locator('.split-pane-header[data-active="true"] .split-corner-close');
+  await trigger.press('Shift+F10');
+  const menu = page.locator('#splitPaneMenu');
+  await menu.waitFor();
+  const box = await menu.boundingBox();
+  const corner = await trigger.boundingBox();
+  assert.ok(box.y > corner.y + corner.height && box.y + box.height <= 528);
+  assert.equal(await menu.evaluate(m => m.scrollWidth <= m.clientWidth), true);
+  await menu.getByRole('menuitem', {name: 'Geteilte Ansicht lösen'}).waitFor();
+  await page.keyboard.press('End');
+  assert.equal(await menu.locator('button:last-child:focus').count(), 1);
+  await page.keyboard.press('Escape');
+  await page.locator('.split-corner-close:focus').waitFor();
+});
+
 test('Glance follows the Change control, keeps keyboard focus and leaves Island glass intact', async t => {
   const page = await openDesktop(t, {
     tabs: [

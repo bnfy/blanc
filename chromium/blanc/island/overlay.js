@@ -469,6 +469,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     for (const tab of tabs.slice(0, 4)) {
       const favicon = document.createElement('span');
       setFavicon(favicon, tab);
+      if (favicon.classList.contains('has-icon')) window.checkFaviconContrast(favicon, tab);
       icons.append(favicon);
     }
     const title = document.createElement('span');

@@ -335,28 +335,39 @@ html { --stage-w: 100vw; }
 /* The child page views deliberately leave this narrow gap uncovered, so the
    trusted BrowserWindow renderer below them owns pointer + keyboard resizing
    without another privileged WebContentsView. */
-/* Split View (F53): a split is one row in the ⌘L panel and the rail, its
-   tabs' favicons overlapped; the panel's disclosure lists them below it. */
-.split-row-icons,
-.vertical-split-icons { display: inline-flex; flex: 0 0 auto; }
-.split-row-icons > .favicon + .favicon,
-.vertical-split-icons > .favicon + .favicon { margin-left: -5px; box-shadow: 0 0 0 1.5px var(--surface-raised); }
+/* Each split reads as one item with two sites. Keep both icons whole,
+   including on a narrow rail and over the Island's native glass. */
+.split-row-icons, .vertical-split-icons {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: linear-gradient(var(--hairline) 0 0) center / 1px 14px no-repeat, var(--subtle-fill);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+:is(.split-row-icons, .vertical-split-icons) .favicon { width: 14px; height: 14px; }
+
 .split-row-disclosure {
-  flex: 0 0 auto;
+  flex: none;
   width: 26px;
-  height: 22px;
+  height: 26px;
   display: grid;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: var(--radius);
-  background: transparent;
+  border-radius: 50%;
+  background: var(--subtle-fill);
   color: var(--text-dim);
 }
-.split-row-disclosure svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform 140ms ease; }
+.split-row-disclosure svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform 140ms ease; }
 .split-row-disclosure.open svg { transform: rotate(90deg); }
-.split-row-disclosure:hover { background: var(--accent-dim); color: var(--text); }
-.island-row.tab-row.in-split { padding-left: 22px; }
+.split-row-disclosure:is(.open, :hover, :focus-visible) { background: var(--text); color: var(--surface); }
+.island-row.tab-row.in-split { padding-left: 28px; }
+@media (prefers-reduced-motion: reduce) {
+  .split-row-disclosure svg { transition: none; }
+}
 
 /* Split View (F53, spec D9): Chromium-style pane cards. Each page view sits
    inside its card's 1 px border; this document draws the borders and the
@@ -1982,10 +1993,10 @@ button.insecure-badge {
 }
 .dot-icon:not(.loading) { border-radius: 3.5px; }
 .island-dot:is(:hover, :focus-visible) .dot-peek { scale: 1.2; }
-/* Internal Glance pages share the Start Page mark. Clear the legacy mask
+/* Internal Glance and Split View pages share the Start Page mark. Clear the legacy mask
    and keep the rays and brush strokes clear of the rounded favicon crop. */
 .favicon.start-page,
-:is(.glance-picker, .glance-tab-identity) .favicon.internal {
+:is(.glance-picker, .glance-tab-identity, .split-row, .vertical-split-row) .favicon.internal {
   background: transparent url("icons/blanc-2.svg") center / contain no-repeat;
   mask: none;
   border-radius: 0;
@@ -2529,6 +2540,7 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.97
 /* The current tab is distinct from multi-selection and from hover. */
 .island-drag-section:not([data-tiles]) > .tab-row.active:not(.selected),
 .island-group-band > .tab-row.active:not(.selected),
+.island-row.split-row.active:not(.selected),
 .island-row:is([data-result-kind], .command-row).active {
   background: var(--island-paper);
   box-shadow: var(--island-lift);

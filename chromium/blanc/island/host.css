@@ -65,43 +65,160 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 /* Find is a small capsule below the strip, not a page-covering scrim. */
 #overlay[data-mode="find"] { top: var(--strip-h, 68px); height: 160px; }
 
-/* Shipping 1.42.1 card/corner-tab contract. One outline, no header bars. */
-#splitHeaders { z-index:1; position:absolute; inset:0; height:100%; pointer-events:none; --split-bg:var(--canvas); --split-line:var(--separator); --split-ink:var(--secondary); }
-.split-card-surround { position:absolute; box-sizing:border-box; border:8px solid var(--split-bg); pointer-events:none; }
-.split-card-gap { position:absolute; background:var(--split-bg); pointer-events:none; }
-.split-pane-frame, .split-pane-header { position:absolute; box-sizing:border-box; --split-edge:var(--split-line); }
-.split-pane-frame[data-active="true"], .split-pane-header[data-active="true"] { --split-edge:var(--split-ink); }
-.split-pane-frame { border:1px solid var(--split-edge); border-radius:8px; box-shadow:0 0 0 8px var(--split-bg); pointer-events:none; transition:border-color 120ms ease; }
-.split-pane-header { color:var(--split-ink); pointer-events:none; font-size: 12px; }
-.split-corner-tab { position:absolute; left:7px; top:7px; right:0; bottom:0; box-sizing:border-box; display:flex; align-items:center; gap:6px; padding:0 3px 0 10px; border:1px solid var(--split-edge); border-radius:8px 0 8px 0; background:var(--split-bg); pointer-events:auto; }
-.split-pane-header[data-active="true"] .split-corner-tab { padding-left:3px; }
-.split-pane-header.measuring .split-corner-tab { right:auto; width:max-content; }
-.split-pane-header button { border:0; background:transparent; color:inherit; font:inherit; padding:0; cursor:default; }
-.split-pane-header button:focus-visible { outline:2px solid var(--accent,#ad8241); outline-offset:-2px; border-radius:4px; }
-.split-pane-title { display:flex; align-items:center; gap:6px; min-width:0; }
-.split-pane-title span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.split-pane-title img, .split-pane-title svg { width:16px; height:16px; flex-shrink:0; }
-.split-pane-title svg, .split-corner-close svg { fill:none; stroke:currentColor; stroke-width:1.2; }
-.split-corner-close svg { width:14px; height:14px; stroke-width:1.4; }
-.split-corner-close { width:22px; height:22px; flex:0 0 auto; display:grid; place-items:center; border-radius:4px; font-size:18px!important; line-height:1; }
-.split-corner-close:hover { background:var(--accent-dim,#0000000a); }
-.split-corner-fillet { position:absolute; z-index:1; width:8px; height:8px; background:radial-gradient(circle at 0 0,transparent 7px,var(--split-edge) 7px,var(--split-edge) 8px,var(--split-bg) 8px); }
-.split-corner-fillet.top { right:0; top:0; box-shadow:inset -1px 0 var(--split-edge); }
-.split-corner-fillet.left { left:0; bottom:0; box-shadow:inset 0 -1px var(--split-edge); }
-#splitDivider { position:absolute; z-index:2; display:grid; place-items:center; cursor:col-resize; touch-action:none; }
-#splitDivider span { width:4px; height:32px; border-radius:999px; background:var(--text-dim,#6b6b6b); opacity:0; transition:opacity 120ms ease; }
-#splitDivider:hover span, #splitDivider:active span, #splitDivider:focus-visible span { opacity:1; }
-#splitDivider:focus-visible { outline:2px solid var(--accent,#ad8241); outline-offset:-2px; border-radius:4px; }
-#splitPaneMenu { position:absolute; top:98px; width:240px; z-index:20; background:var(--surface); color:var(--ink); border:var(--private-edge, 1px solid var(--raised-edge)); border-radius:8px; padding:4px; box-shadow:var(--shadow-popover); }
-#splitPaneMenu button { display:block; width:100%; border:0; background:transparent; color:inherit; text-align:left; padding:9px; border-radius:4px; font-size: 13.5px; }
-#splitPaneMenu button:hover, #splitPaneMenu button:focus { background:var(--row-hover); outline:2px solid var(--accent); outline-offset:-2px; }
+/* Native Split View fixes the page inset (1px), gap and radius (8px).
+   Keep each corner's hit area exactly 7px inside its header. */
+#splitHeaders {
+  z-index: 1;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --split-bg: var(--canvas);
+  --split-line: color-mix(in srgb, var(--text) 15%, var(--split-bg));
+  --split-ink: color-mix(in srgb, var(--text) 76%, var(--split-bg));
+}
+.split-card-surround { position: absolute; box-sizing: border-box; border: 8px solid var(--split-bg); }
+.split-card-gap { position: absolute; background: var(--split-bg); }
+.split-pane-frame, .split-pane-header { position: absolute; box-sizing: border-box; --split-edge: var(--split-line); }
+.split-pane-frame[data-active="true"], .split-pane-header[data-active="true"] { --split-edge: var(--split-ink); }
+.split-pane-frame {
+  border: 1px solid var(--split-edge);
+  border-radius: 8px;
+  box-shadow: 0 0 0 8px var(--split-bg);
+}
+.split-pane-header { color: var(--text); font-size: 12px; }
+.split-corner-tab {
+  position: absolute;
+  inset: 7px 0 0 7px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding-right: 2px;
+  border: 1px solid var(--split-edge);
+  border-radius: 14px 0 8px 0;
+  background: var(--split-bg);
+  pointer-events: auto;
+}
+.split-pane-header[data-active="true"] .split-corner-tab { padding: 0; justify-content: center; }
+.split-pane-header.measuring .split-corner-tab { right: auto; width: max-content; }
+.split-pane-header button { border: 0; color: inherit; font: inherit; padding: 0; background: transparent; }
+.split-pane-header button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.split-site {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.split-pane-header .split-pane-title {
+  flex: auto;
+  height: 100%;
+  padding: 0 8px 0 10px;
+  border-radius: 14px 6px 6px 0;
+  font-weight: 600;
+}
+.split-pane-title:hover { background: var(--subtle-fill); }
+.split-site span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.split-site img, .split-site svg, #splitPaneMenu button svg { width: 15px; height: 15px; flex: none; }
+.split-site svg, .split-corner-close svg, #splitPaneMenu button svg { fill: none; stroke: currentColor; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .split-site .monochrome { filter: invert(1); }
+}
+:is(:root[data-theme="dark"], :root[data-theme="private"], [data-private="true"]) .split-site .monochrome { filter: invert(1); }
+.split-corner-close svg { width: 14px; height: 14px; }
+.split-pane-header .split-corner-close {
+  width: 23px;
+  height: 23px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-dim);
+  background: var(--subtle-fill);
+}
+.split-pane-header[data-active="true"] .split-corner-close, .split-pane-header .split-corner-close:hover {
+  background: var(--text);
+  color: var(--surface);
+  outline-color: var(--surface);
+  outline-offset: -4px;
+}
+.split-pane-header[data-active="true"] .split-corner-close:hover {
+  background: color-mix(in srgb, var(--text) 80%, var(--surface));
+}
+.split-corner-fillet { position: absolute; z-index: 1; width: 8px; height: 8px; background: radial-gradient(circle at 0 0, transparent 7px, var(--split-edge) 7px, var(--split-edge) 8px, var(--split-bg) 8px); }
+.split-corner-fillet.top { right: 0; top: 0; box-shadow: inset -1px 0 var(--split-edge); }
+.split-corner-fillet.left { left: 0; bottom: 0; box-shadow: inset 0 -1px var(--split-edge); }
+
+#splitDivider { position: absolute; z-index: 2; display: grid; place-items: center; cursor: col-resize; touch-action: none; }
+#splitDivider span {
+  width: 4px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleY(.6);
+  transition: opacity 120ms ease, transform 180ms ease;
+}
+:root[data-visual-theme="champagne"]:not([data-store-theme]) #splitDivider span { background: light-dark(#ef4b0a, #ff641f); }
+#splitDivider:is(:hover, :active, :focus-visible) span { opacity: 1; transform: none; }
+#splitDivider:active span { transform: scaleY(1.35); }
+#splitDivider:focus-visible { outline: none; }
+#splitDivider:focus-visible span { outline: 1px solid var(--text); outline-offset: 1px; }
+
+#splitPaneMenu {
+  position: absolute;
+  z-index: 20;
+  box-sizing: border-box;
+  width: min(248px, 100vw - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--canvas) 76%, var(--surface));
+  color: var(--text);
+  border: var(--panel-edge);
+  border-radius: 20px;
+  padding: 7px;
+  box-shadow: var(--shadow-popover);
+}
+#splitPaneMenu .split-site {
+  margin: 0 6px 5px;
+  padding: 6px 6px 10px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 13px;
+  font-weight: 650;
+  gap: 10px;
+}
+#splitPaneMenu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+}
+#splitPaneMenu button svg { color: var(--glyph); }
+#splitPaneMenu button:hover, #splitPaneMenu button:focus-visible {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--card-border), 0 2px 4px rgb(0 0 0 / 5%);
+}
+#splitPaneMenu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#splitPaneMenu [role="separator"] { margin: 5px 12px; border-top: 1px solid var(--hairline); }
+@media (prefers-reduced-motion: reduce) { #splitDivider span { transition: none; } }
+@media (forced-colors: active) {
+  #splitDivider span { background: Highlight; }
+  .split-pane-frame[data-active="true"], .split-pane-header[data-active="true"] { --split-edge: Highlight; }
+}
 
 :root[data-store-theme] #extensionsPanel { background:var(--surface); color:var(--text); --extension-muted:var(--text-dim); --extension-border:var(--border); }
 :root[data-store-theme] .extension-row[aria-selected="true"] { background:var(--accent-dim); }
 :root[data-store-theme] .extensions-footer button { color:var(--text); }
 :root[data-store-theme] #splitHeaders:not([data-private="true"]) { --split-bg:var(--surface); --split-line:var(--border); --split-ink:var(--text-dim); }
 :root[data-store-theme] #splitPaneMenu { background:var(--surface); color:var(--text); }
-@media (prefers-reduced-motion:reduce) { .split-pane-frame, #splitDivider span { transition:none; } }
 
 /* Settings (S1.7): shipping's utility sheet card around Chromium's
    chrome://settings, which native places over #settingsSheetBody. */
