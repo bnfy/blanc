@@ -71,7 +71,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
     <section class="mail-hero" aria-labelledby="mail-hero-title">
       <MailFilm />
       <div class="mail-measure mail-hero-copy">
-        <h1 id="mail-hero-title">Private email<br /> for Mac<br /> and iPhone<span class="mail-dot">.</span></h1>
+        <h1 id="mail-hero-title"><span>Private email</span><br /> <span>for Mac</span><br /> <span>and iPhone<span class="mail-dot">.</span></span></h1>
         <p>Connect up to five accounts on Mac.<br />Get your own encrypted inbox.day mailbox with web access.</p>
         <nav class="mail-paths" aria-label="Explore Blancmail">
           <a href="#features">Explore the app <img src="/blanc-2/arrow-down.svg" alt="" /></a>
@@ -169,16 +169,15 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
   addEventListener('hashchange', revealIndex);
   revealIndex();
 
-  // Only animate previews as they enter. Deep links and restored scroll positions
-  // can start halfway through a chapter and should already look settled.
+  // Each entrance plays once. Leave restored and deep-linked content in place.
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const previews = new IntersectionObserver(entries => {
+    const entrances = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        previews.unobserve(entry.target);
+        entrances.unobserve(entry.target);
         if (entry.boundingClientRect.top > 0) entry.target.setAttribute('data-arrived', '');
       }
-    }, { rootMargin: '0px 0px -48px' });
-    document.querySelectorAll('.mail-tour-photo').forEach(photo => previews.observe(photo));
+    });
+    document.querySelectorAll('.mail-home :is(.mail-tour-photo, h2)').forEach(el => entrances.observe(el));
   }
 </script>

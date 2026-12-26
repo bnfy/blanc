@@ -69,17 +69,25 @@ test('the film fills the first screen and both choices stay clear of its control
 test('device previews settle once and the FAQ works with or without motion', async () => {
   const {page, context} = await openPage('/mail', 1280, {reducedMotion:'no-preference'});
   try {
+    const lines = page.locator('#mail-hero-title > span');
+    const delays = await lines.evaluateAll(nodes => nodes.map(el => parseFloat(getComputedStyle(el).animationDelay)));
+    assert.equal(delays.length, 3);
+    assert.ok(delays[0] < delays[1] && delays[1] < delays[2]);
     const device = page.locator('#mac .mail-device');
     await device.scrollIntoViewIfNeeded();
-    await page.waitForSelector('#mac [data-arrived]');
+    await page.waitForSelector('#mac .mail-tour-photo[data-arrived]');
     assert.equal(await device.evaluate(el => getComputedStyle(el).animationName), 'mail-device-in');
+    const portrait = page.locator('#address .mail-person');
+    await portrait.scrollIntoViewIfNeeded();
+    await page.waitForSelector('#address .mail-tour-photo[data-arrived]');
+    assert.match(await portrait.evaluate(el => getComputedStyle(el).animationName), /mail-portrait-in/);
     const summary = page.locator('#support summary').first();
     await summary.press('Enter');
     const answer = page.locator('#support details[open] p').first();
-    assert.ok(await answer.isVisible());
+    await answer.waitFor({ state: 'visible', timeout: 2000 });
     assert.equal(await answer.evaluate(el => getComputedStyle(el).animationName), 'mail-unfold');
     await page.emulateMedia({reducedMotion:'reduce'});
-    for (const el of [device, answer]) {
+    for (const el of [lines.first(), device, portrait, answer]) {
       assert.equal(await el.evaluate(node => getComputedStyle(node).animationName), 'none');
     }
     await summary.press('Enter');
