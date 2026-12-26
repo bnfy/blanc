@@ -50,16 +50,21 @@ class Fork {
 
   // The Favorites step: what changed here goes to the runner, then what the runner has comes here.
   // `aside`: addresses this fork keeps under another of Chromium's top folders, outside the ones described.
+  // After restart({lost: true}) it knows Chromium opened without its last changes, as the phone's
+  // ProfileSync does: the runner's side stands, and nothing old goes out.
   async favorites() {
+    const lost = this.lost;
+    this.lost = false;
     const here = new Map();
     this.walk((node, parent, path) => { if (node.url && !this.unsent.has(node.url)) here.set(new URL(node.url).href, {node, path}); });
     const list = async () => new Map((await this.call('bookmarks.listBookmarks')).map(item => [new URL(item.url).href, item]));
     let there = await list();
     for (const [url, {node, path}] of here) {
+      if (lost) break;
       if (!this.seen.has(url) && !there.has(url)) await this.call('phone.saveFavorite', node.url, node.title, path);
       else if (this.seen.has(url) && this.seen.get(url) !== path && there.has(url)) await this.call('phone.moveFavorite', there.get(url).url, path);
     }
-    for (const url of this.seen.keys()) if (!here.has(url) && !this.aside.has(url) && there.has(url)) await this.call('phone.removeFavorite', there.get(url).url);
+    for (const url of lost ? [] : this.seen.keys()) if (!here.has(url) && !this.aside.has(url) && there.has(url)) await this.call('phone.removeFavorite', there.get(url).url);
     there = await list();
     for (const [url, {node, path}] of here) {
       const item = there.get(url);
@@ -111,7 +116,8 @@ class Fork {
     return answer;
   }
   // Blanc quits (or crashes) and opens again. `model` is the bookmark file it opens with.
-  restart({model = this.root, stores = this.device.stores} = {}) {
+  restart({model = this.root, stores = this.device.stores, lost = false} = {}) {
+    this.lost = lost;
     this.run = `run-${++ids}`;
     this.root = JSON.parse(JSON.stringify(model));
     this.device = peer(this.name, this.worker.url, {...this.options, stores: {...stores}});

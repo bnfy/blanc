@@ -145,6 +145,19 @@ try{
   for(let i=0;i<3;i++){await exchange();await sleep(500);}
   assert.deepEqual([await here('Passing'),there('Passing')],[null,null]);
  });
+ // Chromium saves a couple of seconds late, so the rename may be lost. Which name stands is not
+ // the point: both devices must agree, with one folder in its order.
+ await check('a folder renamed just before the browser is killed ends the same on both devices',async()=>{
+  const from=(await here('Articles'))?'Articles':'Reading',order=await here(from);assert.equal(order?.length,4);
+  assert.equal((await call('renameFolder',from,'Papers')).ok,true);
+  await w.waitFor(()=>recorded('Papers'),r=>r?.order===4&&!r.gone,'the new name in the runner',10000);
+  await fixture.stop({crash:true});
+  await fixture.start(fixture.base+'/initial');await installDriver(fixture.host);w=createWorld(fixture);await openFavorites();
+  for(let i=0;i<4;i++){await exchange();await sleep(700);}
+  const names=['Papers',from],mac=[];for(const name of names)mac.push(await here(name));
+  const peer=names.map(name=>there(name));result.renameKill={mac,peer};
+  assert.deepEqual(mac,peer);assert.deepEqual(mac.filter(Boolean),[order]);
+ });
  await check('Sync now still answers, and leaves no error',async()=>{assert.equal((await rpc('sync.syncNow')).ok,true);});
  await openSync();assert.equal((await dom()).error??'','','no error on the Sync page');
  result.result=result.failed.length?'fail':'pass';if(result.failed.length)process.exitCode=1;
