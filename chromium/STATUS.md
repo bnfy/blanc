@@ -143,9 +143,20 @@ hardware stays pending.
   Flatpak and a Snap are still read from the home folder; run without the
   setting it fails, reading `~/.config`. Real browsers follow the setting too:
   each Flatpak below keeps its data in the `XDG_CONFIG_HOME` that Flatpak sets.
-  Not checked: any of this in a running Windows browser or on arm64 Linux; the
-  Windows registration needs a stable Windows build installed and uninstalled beside
-  the Electron Blanc. A browser with more than 500 tabs was still refused
+  Not checked: any of this in a running Windows browser or on arm64 Linux, but
+  for the link type: an unsigned `BlancWinRelease` built at `30ba14d63` was
+  installed and uninstalled beside Blanc 1.56.1 on a Windows Server 2025 runner
+  (run 51873255378, the new `windows-handoff-registration.mjs`). Installing it
+  points `blanc-import:` at its own `chrome.exe`; Windows opens a link in it,
+  closed or running; its uninstall leaves the link where the Electron Blanc has
+  taken it back, and removes it whole where it is still its own. The check
+  fails on two faults, both open and both before any stable Windows release:
+  **(1)** a link that starts the stable build for the very first time is lost,
+  because that launch imports the Electron profile and restarts
+  (`profile_import.inc`), and **(2)** uninstalling the stable build deletes the
+  Electron Blanc's `RegisteredApplications` value `Blanc`, so Windows no longer
+  lists it in Default apps: `uninstall.cc` also cleans up under the name
+  without the per-user suffix, which here is the other app's. A browser with more than 500 tabs was still refused
   whole; the entry above changes that. Later that day every Flatpak and
   Snap of these browsers was installed and run on throwaway GitHub runners
   (runs 51864048802 and 51864535654): the seven folders listed were right, and
