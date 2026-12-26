@@ -1,0 +1,573 @@
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css
+index d57d79e01..dd5b8bc5e 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css
+@@ -13,35 +13,113 @@
+ }
+ 
+ .sync-content {
+-  padding: var(--cr-section-padding);
++  container-type: inline-size;
++  line-height: 1.45;
++  overflow-wrap: anywhere;
++  padding: 0 var(--cr-section-padding) 12px;
+ }
+ 
+ .secondary {
+   color: var(--cr-secondary-text-color);
+ }
+ 
+-h2 {
+-  font-size: 1em;
+-  font-weight: 500;
++p {
++  margin: 6px 0 14px;
++}
++
++h2,
++label:not(:has(input)) {
++  font-size: 16px;
++  font-weight: 700;
++  letter-spacing: normal;
++  line-height: 1.25;
++  margin: 0 0 12px;
++}
++
++.sync-intro {
++  align-items: center;
++  display: grid;
++  gap: 12px;
++  grid-template-columns: 1fr 26%;
++  padding-block: 22px;
++}
++
++.sync-art {
++  display: block;
++  width: 100%;
++}
++
++#syncStatus {
++  align-items: center;
++  display: flex;
++  font-weight: 600;
++  gap: 8px;
++  margin: 0;
++}
++
++#syncStatus::before {
++  background: var(--cr-secondary-text-color);
++  border-radius: 50%;
++  content: '';
++  flex: 0 0 8px;
++  height: 8px;
++}
++
++.sync-content:has(#syncOn:not([hidden])) #syncStatus::before {
++  background: var(--cr-checked-color);
+ }
+ 
++.sync-intro h2 {
++  display: none;
++  font-size: clamp(26px, 6cqi, 36px);
++  font-weight: 850;
++  line-height: 1.07;
++  margin: 10px 0 8px;
++  text-wrap: balance;
++}
++
++.sync-intro .secondary {
++  margin-bottom: 0;
++  text-wrap: pretty;
++}
++
++.sync-content:has(#syncOff:not([hidden]) #syncPaths:not([hidden])) {
++  .sync-intro {
++    grid-template-columns: 1fr 39%;
++    padding-block: 24px 16px;
++  }
++
++  .sync-intro h2 {
++    display: block;
++  }
++}
++
++#syncPaths > h2,
+ form,
+- section,
+- details {
++section,
++details {
+   border-top: var(--cr-separator-line);
+-  margin-top: 20px;
+-  padding-top: 16px;
++  margin-top: 14px;
++  padding-top: 18px;
++}
++
++#syncOff form {
++  margin-top: 0;
+ }
+ 
+-/* Other ways opens with the chevron every other Settings row uses, not
+- * the system's filled triangle (polish, 2026-11-25). */
+ summary {
+   align-items: center;
+   cursor: pointer;
+   display: inline-flex;
++  font-weight: 650;
+   gap: 6px;
+   list-style: none;
+-  margin-bottom: 12px;
++  margin-bottom: 8px;
++}
++
++details[open] > summary {
++  display: flex;
++  margin-bottom: 16px;
+ }
+ 
+ label {
+@@ -52,24 +130,21 @@ label {
+ input:not([type='checkbox']) {
+   background: var(--color-textfield-filled-background);
+   border: var(--cr-separator-line);
+-  border-radius: 8px;
++  border-radius: 12px;
+   box-sizing: border-box;
+   color: var(--cr-primary-text-color);
+   font: inherit;
+   max-width: 420px;
+-  padding: 10px;
++  padding: 10px 12px;
+   width: 100%;
+ }
+ 
+ button {
+   background: var(--color-button-background-prominent);
+   border: 1px solid transparent;
+-  border-radius: 8px;
+   color: var(--color-button-foreground-prominent);
+   cursor: pointer;
+   font: inherit;
+-  min-height: 36px;
+-  padding: 8px 16px;
+ }
+ 
+ button:disabled {
+@@ -78,30 +153,67 @@ button:disabled {
+ }
+ 
+ input:focus-visible,
+- button:focus-visible,
+- summary:focus-visible {
++button:focus-visible,
++summary:focus-visible {
+   outline: 2px solid var(--cr-focus-outline-color);
+   outline-offset: 2px;
+ }
+ 
+ cr-button,
+- button {
++button {
++  border-radius: 24px;
++  box-sizing: border-box;
++  font-weight: 650;
++  height: auto;
++  line-height: 20px;
+   margin-bottom: 8px;
+   margin-inline-end: 8px;
++  max-width: 100%;
++  min-height: 38px;
++  min-width: 0;
++  padding: 8px 16px;
++  text-align: center;
++  white-space: normal;
++}
++
++#syncTurnOn,
++#syncConnectIphone {
++  font-size: 15px;
++  min-height: 44px;
++  padding-inline: 20px;
++}
++
++#syncTurnOn:not([disabled]) {
++  background: var(--cr-primary-text-color);
++  color: var(--cr-card-background-color);
+ }
+ 
+ #syncError,
+- #syncLastError {
++#syncLastError,
++#syncUnsynced,
++#syncJoined,
++#syncRecoveryNote,
++#syncPairingNotice:not(:empty) {
++  background: var(--blanc-accent-ring);
++  border-radius: 12px;
+   color: var(--cr-primary-text-color);
+-  overflow-wrap: anywhere;
++  font-weight: 550;
++  padding: 12px 16px;
++}
++
++#syncPairingNotice:empty,
++dialog p:empty {
++  margin: 0;
+ }
+ 
+ dialog {
+   background: var(--cr-card-background-color);
+   border: var(--cr-separator-line);
+-  border-radius: 16px;
++  border-radius: 24px;
++  box-sizing: border-box;
+   color: var(--cr-primary-text-color);
+-  max-width: 420px;
++  max-height: calc(100% - 24px);
++  max-width: min(448px, 100% - 24px);
+   padding: 24px;
+ }
+ 
+@@ -109,71 +221,132 @@ dialog::backdrop {
+   background: #0006;
+ }
+ 
++dialog h2 {
++  font-size: 23px;
++  font-weight: 800;
++}
++
++#syncPairingDialog {
++  text-align: center;
++}
++
++#syncPairing {
++  margin-bottom: 4px;
++}
++
++/* Protect the white quiet zone and the dark modules in every palette. */
+ #syncPairingQr {
+   background: white;
++  border: var(--cr-separator-line);
++  border-radius: 16px;
++  display: block;
+   fill: black;
+-  height: 192px;
++  forced-color-adjust: none;
++  height: auto;
++  margin: 0 auto 12px;
++  max-width: 100%;
+   width: 192px;
+ }
+ 
++#syncPairing .secondary {
++  margin: 0;
++}
++
+ #syncPairingCode {
+-  font-size: 24px;
+-  letter-spacing: .15em;
++  font-size: 25px;
++  font-variant-numeric: tabular-nums slashed-zero;
++  font-weight: 750;
++  letter-spacing: .1em;
++  margin: 2px 0;
++  user-select: text;
++}
++
++#syncPairingRemaining {
++  color: var(--cr-secondary-text-color);
++  font-variant-numeric: tabular-nums;
++  margin-top: 0;
+ }
+ 
+-/* Checkboxes never inherit text-field width or padding. */
+ label:has(input[type='checkbox']) {
+-  display: flex;
+   align-items: center;
++  display: flex;
+   gap: 8px;
+   line-height: 20px;
+ }
+ 
+ input[type='checkbox'] {
++  accent-color: var(--cr-checked-color);
+   flex: 0 0 16px;
+-  width: 16px;
+   height: 16px;
+-  padding: 0;
+   margin: 0;
++  padding: 0;
++  width: 16px;
+ }
+ 
+ .sync-heading {
+-  display: flex;
+   align-items: center;
++  display: flex;
++  gap: 12px;
+   justify-content: space-between;
+-  gap: 16px;
++  margin-bottom: 12px;
+ }
+ 
+-.sync-heading > div { min-width: 0; }
++.sync-heading > div {
++  min-width: 0;
++}
+ 
+-.sync-heading cr-button { flex-shrink: 0;
+- margin: 0; }
++.sync-heading cr-button {
++  flex-shrink: 0;
++  margin: 0;
++  max-width: 48%;
++}
+ 
+-.sync-heading h2 { margin: 0 0 4px; }
++.sync-heading h2 {
++  margin: 0 0 4px;
++}
+ 
+-.sync-always { display: flex;
+- flex-wrap: wrap;
+- gap: 8px 24px;
+- margin: 12px 0 16px; }
++.sync-heading p {
++  margin-bottom: 0;
++}
+ 
+-#syncDeviceNameHint,
+- #syncTurnOffHint { margin: 8px 0 12px; }
++#syncAccount {
++  font-size: 22px;
++  font-weight: 800;
++  margin: 2px 0 0;
++}
+ 
+-#syncMore { margin-bottom: 8px; }
+-@media (max-width: 650px) {
+-  .sync-content { padding-inline: 12px; }
+-  .sync-turn-off { align-items: flex-start;
+- flex-direction: column; }
++.sync-always {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 6px;
++  margin: 12px 0 16px;
++}
++
++.sync-always span {
++  background: var(--cr-hover-background-color);
++  border-radius: 10px;
++  font-weight: 550;
++  padding: 6px 10px;
+ }
+ 
+-/* Polish (2026-11-25): each question sits a step above its buttons, and
+- * the next one starts clear of the buttons before it. */
+-#syncPaths > h2 {
+-  margin: 0 0 10px;
++#syncFirstUpload,
++#syncRecoveryPrompt {
++  background: var(--blanc-accent-ring);
++  border: none;
++  border-radius: 16px;
++  margin-block: 4px 18px;
++  padding: 16px 16px 8px;
+ }
+ 
+-#syncPaths > p {
+-  margin: 12px 0 10px;
++#syncDeviceNameHint,
++#syncTurnOffHint {
++  margin: 8px 0 12px;
++}
++
++#syncMore .sync-heading:not(:first-of-type) {
++  border-top: var(--cr-separator-line);
++  margin-top: 16px;
++  padding-top: 16px;
+ }
+ 
+ summary::-webkit-details-marker {
+@@ -198,6 +371,31 @@ details[open] > summary::before {
+   transform: none;
+ }
+ 
++@container (max-width: 440px) {
++  .sync-intro {
++    display: block;
++  }
++
++  .sync-art {
++    display: none;
++  }
++
++  .sync-heading {
++    align-items: flex-start;
++    flex-direction: column;
++  }
++
++  .sync-heading cr-button {
++    max-width: 100%;
++  }
++}
++
++@media (max-width: 650px) {
++  .sync-content {
++    padding-inline: 12px;
++  }
++}
++
+ @media (prefers-reduced-motion: reduce) {
+   summary::before {
+     transition: none;
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+index 6de2c9852..15f2c7c1e 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
+@@ -1,21 +1,64 @@
+ <settings-section page-title="$i18n{blancSyncTitle}" section="blancSync">
+   <div class="cr-centered-card">
+     <div class="sync-content" aria-busy="${this.busy_ ? 'true' : 'false'}">
+-      <p id="syncStatus" role="status">${this.statusText_()}</p>
+-      <p class="secondary">$i18n{blancSyncScope}</p>
++      <header class="sync-intro">
++        <div>
++          <p id="syncStatus" role="status">${this.statusText_()}</p>
++          <h2>$i18n{blancSyncOffTitle}</h2>
++          <p class="secondary">$i18n{blancSyncScope}</p>
++        </div>
++        <svg class="sync-art" viewBox="0 0 236 162" aria-hidden="true"
++            focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
++          <g transform="rotate(-9 104 84)">
++            <rect x="23" y="28" width="162" height="101" rx="10" fill="#231c11"/>
++            <rect x="28" y="33" width="152" height="91" rx="6" fill="#ffc159"/>
++            <path d="M28 111Q71 111 116 74T180 45V118Q180 124 174 124H34Q28 124 28 118Z"
++                fill="#fff4db"/>
++            <path d="M15 129H193Q192 137 181 137H28Q17 137 15 129Z" fill="#231c11"/>
++            <path d="M86 130H120" stroke="#fff4db" stroke-width="2"/>
++            <g transform="translate(75 48) scale(.061)">
++              <g stroke="#F04A0A" stroke-width="12" stroke-linejoin="round">
++                <g transform="translate(508 500) scale(.965) rotate(-8.1) translate(-500 -492)" fill="#F04A0A">
++                  <path d="M187 440 C171 417 182 389 212 355 C290 272 463 203 614 209 C724 218 775 270 753 353 C722 475 530 595 390 657 C560 629 748 595 887 620 C921 626 939 663 914 671 Q876 675 796 690 C628 718 409 764 193 797 C150 803 105 749 107 711 C108 702 115 691 132 681 C282 593 609 406 608 326 C541 308 407 378 314 452 Q268 492 243 483 Q205 470 187 440Z"/>
++                  <path d="M259 827 Q551 764 767 744 Q805 748 766 761 Q551 814 292 866 Q265 864 259 827Z"/>
++                  <path d="M316 890 Q547 831 654 829 Q677 839 653 846 Q495 882 361 922 Q334 928 316 890Z"/>
++                  <path d="M416 939 Q460 920 564 899 Q585 910 559 923 Q520 942 443 968 Q425 965 416 939Z"/>
++                  <path d="M209 319 Q137 299 79 265 Q54 250 84 217 Q114 194 223 300 Q235 313 209 319Z"/>
++                  <path d="M294 263 Q240 224 185 139 Q174 110 225 109 Q246 115 310 249 Q310 267 294 263Z"/>
++                  <path d="M396 208 Q334 95 345 52 Q359 24 401 54 L419 194 Q418 211 396 208Z"/>
++                  <path d="M505 169 Q511 58 542 25 Q573 9 596 39 Q560 120 525 176 Q513 184 505 169Z"/>
++                  <path d="M642 161 Q703 70 766 60 Q792 79 767 103 Q707 139 654 174 Q640 181 642 161Z"/>
++                  <path d="M761 200 Q837 146 890 158 Q909 184 891 195 Q834 205 766 214 Q754 212 761 200Z"/>
++                </g>
++              </g>
++            </g>
++          </g>
++          <g transform="rotate(12 182 95)">
++            <rect x="151" y="43" width="62" height="106" rx="13"
++                fill="#231c11" stroke="var(--cr-card-background-color)" stroke-width="3"/>
++            <rect x="157" y="49" width="50" height="94" rx="8" fill="#fff4db"/>
++            <path d="M176 54H188M175 138H189" stroke="#231c11" stroke-width="3"/>
++            <path d="M181 113C173 106 163 99 166 90C168 82 176 81 181 89C185 80 197 79 198 89C199 97 188 108 181 113Z"
++                fill="#f04a0a"/>
++            <path d="M167 96L178 89L169 101L195 86L173 105L196 93L178 108L188 103"
++                stroke="#bb3105" stroke-width="1.5"/>
++          </g>
++          <path d="M19 37L7 28M28 29L23 14M40 25L44 12M215 41L226 32M219 52L231 51"
++              stroke="#f04a0a" stroke-width="4"/>
++        </svg>
++      </header>
+       <cr-button id="syncRetry" ?hidden="${!!this.state_?.status || this.state_?.available === false}"
+           @click="${this.onRetryClick_}">$i18n{blancSyncTryAgain}</cr-button>
+ 
+       <div id="syncOff" ?hidden="${!this.state_?.available || !this.state_?.status || this.state_.status.enabled}">
+         <div id="syncPaths" ?hidden="${this.path_ !== ''}">
+-          <h2>$i18n{blancSyncOffTitle}</h2>
+           <cr-button id="syncTurnOn" class="action-button"
+               ?disabled="${this.busy_}" @click="${this.onTurnOnClick_}">
+             $i18n{blancSyncTurnOn}
+           </cr-button>
+           <cr-button id="syncConnectIphone" ?disabled="${this.busy_}"
+               @click="${this.onIphoneClick_}">$i18n{blancSyncConnectIphone}</cr-button>
+-          <p>$i18n{blancSyncHaveCode}</p>
++          <h2>$i18n{blancSyncHaveCode}</h2>
+           <cr-button id="syncPathCode" ?disabled="${this.busy_}"
+               @click="${this.onChooseCodeClick_}">$i18n{blancSyncAddCode}</cr-button>
+           <details id="syncOtherWays">
+@@ -73,6 +116,20 @@
+         </cr-button>
+       </div>
+ 
++      <section id="syncFirstUpload" aria-labelledby="syncFirstUploadTitle"
++          ?hidden="${!this.state_?.status?.enabled || !this.state_?.pendingFirstUpload}">
++        <h2 id="syncFirstUploadTitle">${this.platformText_('blancSyncFirstUploadTitle')}</h2>
++        <p id="syncFirstUploadCount" role="status">${this.firstUploadText_()}</p>
++        <cr-button id="syncFirstUploadContinue" class="action-button"
++            ?disabled="${this.busy_ || this.confirming_}" @click="${this.onAcceptUploadClick_}">
++          $i18n{blancSyncContinue}
++        </cr-button>
++        <cr-button id="syncFirstUploadNotNow"
++            ?disabled="${this.busy_ || this.confirming_}" @click="${this.onDeclineUploadClick_}">
++          $i18n{blancSyncNotNow}
++        </cr-button>
++      </section>
++
+       <div id="syncOn" ?hidden="${!this.state_?.status?.enabled}">
+         <div class="sync-heading">
+           <div><span class="secondary">$i18n{blancSyncName}</span><h2 id="syncAccount">${this.state_?.status?.handle ?? ''}</h2></div>
+@@ -91,7 +148,7 @@
+         </section>
+         <section aria-labelledby="syncDevicesTitle">
+           <div class="sync-heading"><h2 id="syncDevicesTitle">$i18n{blancSyncDevicesTitle}</h2>
+-            <cr-button id="syncAddDevice" ?disabled="${this.busy_}" @click="${this.onAddDeviceClick_}">$i18n{blancSyncDevicesAdd}</cr-button></div>
++            <cr-button id="syncAddDevice" class="action-button" ?disabled="${this.busy_}" @click="${this.onAddDeviceClick_}">$i18n{blancSyncDevicesAdd}</cr-button></div>
+           <label for="syncDeviceName">$i18n{blancSyncThisDevice}</label>
+           <input id="syncDeviceName" type="text" maxlength="80" autocomplete="off" spellcheck="false"
+               aria-label="$i18n{blancSyncDeviceName}" aria-describedby="syncDeviceNameHint"
+@@ -149,7 +206,7 @@
+         <div id="syncPairingStart" ?hidden="${!this.pairView_().startShown && !this.pairView_().notReadyShown}">
+           <p ?hidden="${this.pairView_().notReadyShown}">${this.platformText_('blancSyncPairingTurnsOnHere')}</p>
+           <p ?hidden="${!this.pairView_().notReadyShown}">$i18n{blancSyncNotReady}</p>
+-          <cr-button id="syncPairingContinue" ?hidden="${this.pairView_().notReadyShown}"
++          <cr-button id="syncPairingContinue" class="action-button" ?hidden="${this.pairView_().notReadyShown}"
+               ?disabled="${this.pairView_().startBusy}" @click="${this.onPairContinueClick_}">$i18n{blancSyncContinue}</cr-button>
+           <cr-button id="syncPairingRetry" ?hidden="${!this.pairView_().notReadyShown}" @click="${this.onPairRetryClick_}">$i18n{blancSyncTryAgain}</cr-button>
+           <cr-button id="syncPairingAddThisFirst" ?hidden="${this.pairView_().notReadyShown}" @click="${this.onAddThisFirstClick_}">${this.platformText_('blancSyncPairingAddThisFirst')}</cr-button>
+@@ -158,10 +215,10 @@
+         <div id="syncPairing" ?hidden="${!this.pairView_().showing}">
+           <p>$i18n{blancSyncScanIphone}</p>
+           <svg id="syncPairingQr" viewBox="${this.qrBox_()}" aria-label="$i18n{blancSyncQrLabel}"><path d="${this.qrPath_()}"></path></svg>
+-          <p>$i18n{blancSyncOrType}</p>
++          <p class="secondary">$i18n{blancSyncOrType}</p>
+           <p id="syncPairingCode">${this.pairView_().codeText}</p>
+           <p id="syncPairingRemaining">${this.text_('blancSyncExpiresIn', {time: this.pairView_().remainingText})}</p>
+-          <cr-button id="syncPairingCopy" @click="${this.onPairCopyClick_}">$i18n{blancSyncCopyCode}</cr-button>
++          <cr-button id="syncPairingCopy" class="action-button" @click="${this.onPairCopyClick_}">$i18n{blancSyncCopyCode}</cr-button>
+         </div>
+         <p id="syncPairingJoined" ?hidden="${!this.pairView_().joined}">${this.joinedText_()}</p>
+         <section id="syncSpacesQuestion" ?hidden="${!this.pairView_().joined || !this.spaces_.question}">
+@@ -193,21 +250,6 @@
+       <p id="syncPairingNotice" role="status" ?hidden="${!!this.pairView_().sheetOpen}">${this.pairView_().expired ? this.text_('blancSyncPairExpired') : this.pairView_().noticeText}</p>
+       <p id="syncUnsynced" role="status"
+           ?hidden="${!this.state_?.status?.enabled || !this.state_?.unsyncedFavorites}">${this.unsyncedText_()}</p>
+-      <section id="syncFirstUpload" aria-labelledby="syncFirstUploadTitle"
+-          ?hidden="${!this.state_?.status?.enabled || !this.state_?.pendingFirstUpload}">
+-        <h2 id="syncFirstUploadTitle">${this.platformText_('blancSyncFirstUploadTitle')}</h2>
+-        <p id="syncFirstUploadCount" role="status">${this.firstUploadText_()}</p>
+-        <cr-button id="syncFirstUploadContinue" class="action-button"
+-            ?disabled="${this.busy_ || this.confirming_}" @click="${this.onAcceptUploadClick_}">
+-          $i18n{blancSyncContinue}
+-        </cr-button>
+-        <cr-button id="syncFirstUploadNotNow"
+-            ?disabled="${this.busy_ || this.confirming_}" @click="${this.onDeclineUploadClick_}">
+-          $i18n{blancSyncNotNow}
+-        </cr-button>
+-      </section>
+-
+-
+       <p id="syncBusy" role="status" ?hidden="${!this.busy_}">
+         ${this.text_(this.state_?.status?.enabled ? 'blancSyncSyncing' : 'blancSyncChecking')}
+       </p>

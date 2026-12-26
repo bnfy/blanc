@@ -165,6 +165,7 @@
     "patches/0165-blanc-sync-switch-account.patch",
     "patches/0166-blanc-sync-page-error-clears.patch",
     "patches/0167-blanc-mac-startup-links.patch",
-    "patches/0168-blanc-profile-picker.patch"
+    "patches/0168-blanc-profile-picker.patch",
+    "patches/0169-blanc-sync-design.patch"
   ]
 }
