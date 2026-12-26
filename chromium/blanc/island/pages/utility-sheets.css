@@ -133,7 +133,482 @@ body.sheet .row .meta, body.sheet .day-heading, .shortcut-row kbd,
 .fav-count, .fav-selection-count, .fav-meta, #importStatus, .import-note,
 .tab-import-header p, .tab-import-browser-count, .tab-import-status,
 .tab-import-badge, .tab-import-window-heading, .tab-import-unsupported-note,
+.tab-import-over-limit-note,
 .tab-import-lane-count, .tab-import-final-summary, .arc-import-space-meta,
 .arc-import-message, .tab-handoff-summary, .tab-handoff-page #skipped {
   font-variant-numeric: tabular-nums;
+}
+
+/* Blanc 2 library. Favorites lives in a tab. History and Downloads share
+   the utility sheet, leaving the strip and its native glass with the host. */
+body.fav-page, body.sheet:has(.history-views, #clearFinished) {
+  --radius-list-card: 24px;
+  --library-highlight: color-mix(in srgb, var(--accent) 18%, var(--surface-raised));
+  --library-on-highlight: var(--ink);
+  --library-progress: var(--accent);
+  --library-danger: color-mix(in srgb, var(--danger) 65%, var(--ink));
+}
+:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
+  :is(body.fav-page, body.sheet:has(.history-views, #clearFinished)) {
+  --library-highlight: #ffc159;
+  --library-on-highlight: #231c11;
+  --library-progress: #f04a0a;
+}
+body.fav-page .fav-top:not(.selecting) h1,
+body.sheet:has(.history-views, #clearFinished) .page h1 {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font: 800 28px/1.15 var(--font-text); letter-spacing: var(--text-tracking);
+  &::before {
+    content: ""; flex: none; width: 36px; height: 36px;
+    background: url("../icons/blanc-2.svg") center / contain no-repeat;
+  }
+}
+body.fav-page .fav-search-box, body.sheet .toolbar-row:has(#clearAll) #search {
+  height: 40px; border: 1px solid var(--hairline); border-radius: var(--radius-full);
+  background: var(--surface-raised); font-size: 14px;
+  &:focus-within { border-color: var(--accent); }
+}
+body.fav-page .fav-search, body.sheet .toolbar-row:has(#clearAll) #search {
+  &::placeholder { color: var(--secondary); }
+}
+body.fav-page .fav-main .title, body.fav-page .fav-folder-open,
+body.sheet:has(.history-views, #clearFinished) .row .title { font-size: 14px; font-weight: 650; }
+body.fav-page .fav-row, body.sheet:has(.history-views, #clearFinished) .row { border-radius: 14px; }
+
+/* Align the folder tree and search field with the two columns below. */
+body.fav-page {
+  .fav-top :is(.fav-new-folder, .import-trigger, .fav-bar-button) {
+    min-height: 38px; border-radius: var(--radius-full); font-weight: 650;
+  }
+  .fav-top .fav-new-folder, :is(.fav-edit-dialog, .import-dialog) :is(.fav-edit-save, .import-go) {
+    color: var(--surface-raised); background: var(--ink); border-color: transparent;
+    &:enabled:hover { background: color-mix(in srgb, var(--ink) 85%, var(--surface-raised)); }
+  }
+  .fav-selection { background: var(--surface-raised); border-radius: 22px; }
+  .fav-selection .danger:not(:hover) { color: var(--library-danger); }
+  .fav-tree-row { min-height: 38px; font-weight: 550; }
+  .fav-tree-row.current {
+    background: var(--library-highlight); color: var(--library-on-highlight); font-weight: 700;
+    .fav-count { color: inherit; }
+    .fav-glyph-folder { background-color: currentColor; }
+  }
+  .fav-tree-row .fav-glyph-heart {
+    width: 18px; height: 18px; mask: none;
+    background: url("../icons/favorite-marker.svg") center top / 100% 200% no-repeat;
+  }
+  .fav-tree-row.current .fav-glyph-heart { background-position: center bottom; }
+  .fav-heading { font-size: 21px; font-weight: 750; letter-spacing: var(--text-tracking); }
+  .fav-list:not(:has(> .fav-empty)) { padding: 7px; }
+  .fav-row { min-height: 46px; padding-right: 8px; }
+  .fav-row.selected, .fav-row.selected:hover {
+    background: color-mix(in srgb, var(--library-highlight) 32%, var(--surface-raised));
+  }
+  .fav-group + .fav-group { border-color: var(--hairline); }
+  :is(.fav-edit-dialog, .import-dialog) h2 { font-size: 21px; font-weight: 750; letter-spacing: var(--text-tracking); }
+  :is(.fav-edit-buttons, .import-buttons) button {
+    min-height: 36px; border-radius: var(--radius-full); font-weight: 650;
+  }
+}
+@media (min-width: 1080px) {
+  body.fav-page .fav-top { gap: 32px; }
+}
+@media (max-width: 1079px) {
+  body.fav-page .fav-top {
+    min-height: 112px; gap: 10px; padding-block: 12px;
+    &:not(.selecting) {
+      display: grid; grid-template-columns: auto minmax(0, 1fr);
+      h1 { width: auto; }
+      .fav-tools { display: contents; }
+      .fav-search-box { margin: 0; max-width: none; }
+      .fav-new-folder { justify-self: start; }
+      .import-actions { justify-self: end; }
+    }
+    .fav-selection { flex-wrap: wrap; padding-block: 4px; }
+  }
+  body.fav-page .fav-tree {
+    top: calc(var(--fav-head-now, 112px) + 14px);
+    max-height: calc(100vh - var(--fav-head-now, 112px) - 28px);
+  }
+}
+@media (max-width: 560px) {
+  body.fav-page .fav-top:not(.selecting) {
+    display: flex; flex-wrap: wrap;
+    .fav-search-box { flex-basis: 150px; }
+  }
+}
+
+/* Match the segmented switch and actions in Extensions. */
+body.sheet:has(.history-views, #clearFinished) {
+  .page { padding-bottom: clamp(18px, 3vw, 32px); }
+  .page-head { margin-bottom: 18px; }
+  .page-nav a.current, .history-views > button[aria-pressed="true"],
+  .row .actions button:is(.archived-restore, [data-action-key$=":resume"], [data-action-key$=":retry"]) {
+    color: var(--surface-raised); background: var(--ink); box-shadow: none;
+  }
+  .history-views { margin: 0; padding: 3px; gap: 3px; }
+  .history-views > button[type="button"] {
+    min-height: 32px; font-size: 13px; font-weight: 650; padding-inline: 14px;
+  }
+  .toolbar-row { position: relative; gap: 10px; }
+  .toolbar-row::before {
+    content: ""; position: absolute; top: 12px; left: 15px; width: 16px; height: 16px;
+    background: var(--secondary); mask: url("../icons/search.svg") center / contain no-repeat;
+    pointer-events: none;
+  }
+  #search { padding-left: 40px; }
+  :is(#clearFinished, #clearAll, #clearArchive), .row .actions button {
+    min-height: 36px; border-radius: var(--radius-full); padding: 0 14px;
+    font-size: 13px; font-weight: 650;
+  }
+  button.danger:not(:hover), .row .meta[data-state="interrupted"] { color: var(--library-danger); }
+  .row .actions button { min-height: 30px; padding-inline: 12px; font-size: 12.5px; }
+  .row .actions button:is([data-action-key$=":open"], [data-action-key$=":show"], [data-action-key$=":cancel"]):not(:hover) {
+    border-color: var(--hairline); background-color: var(--subtle-fill);
+  }
+  .row .actions button:hover { box-shadow: inset 0 0 0 1px currentColor; }
+  .row .meta { font-weight: 550; }
+  .day-heading {
+    margin: 12px 12px 4px; color: var(--ink); font-size: 14px; font-weight: 750;
+    &:first-child { margin-top: 8px; }
+  }
+  .row-list.with-icons .meta {
+    max-width: min(26vw, 240px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+}
+body.sheet .page:has(> .history-views) {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: max-content;
+  > :is(.page-nav, .toolbar-row, #list) { grid-column: 1 / -1; }
+  > .toolbar-row { margin-top: 18px; }
+}
+@media (max-width: 560px) {
+  body.sheet .page:has(> .history-views) {
+    grid-template-columns: minmax(0, 1fr);
+    .history-views { justify-self: start; margin-top: 12px; }
+  }
+}
+
+/* Downloads retain an aligned filename, size and action column, including
+   while progress updates. At narrow widths the filename gets a full line. */
+body.sheet:has(#clearFinished) {
+  #list { grid-template-columns: 56px minmax(0, 1fr) max-content max-content; }
+  .file-type {
+    display: grid; place-items: center; width: 42px; height: 38px; border-radius: 12px;
+    font-size: 11px; font-weight: 750; background: var(--muted-surface); color: var(--secondary);
+  }
+  .file-type:empty::before { content: "↓"; font-size: 18px; }
+  .row[data-state="progressing"] .file-type {
+    background: var(--library-highlight); color: var(--library-on-highlight);
+  }
+  .progress { height: 5px; border-radius: 99px; background: var(--hairline); }
+  .progress .bar { background: var(--library-progress); border-radius: inherit; }
+  .row .actions { opacity: 1; justify-content: end; }
+}
+@media (max-width: 800px) {
+  body.sheet:has(#clearFinished) {
+    #list { grid-template-columns: 56px minmax(0, 1fr) auto; }
+    #list .row { row-gap: 6px; }
+    .row .main { grid-column: 2 / -1; }
+    .row .meta { grid-column: 2; text-align: left; }
+    .row .actions { grid-column: 3; flex-wrap: wrap; }
+    .row .actions:empty { display: none; }
+  }
+}
+@media (max-width: 540px) {
+  body.sheet:has(#clearFinished) {
+    #list { grid-template-columns: 56px minmax(0, 1fr); }
+    .row .actions { grid-column: 2; justify-content: start; }
+  }
+}
+
+/* Use the welcome artwork only when there is nothing saved yet. Search
+   feedback stays quiet, with no new illustration on every keystroke. */
+body.fav-page .fav-empty, body.sheet:has(.history-views, #clearFinished) .page > #list > .empty {
+  display: grid; justify-items: center; align-content: center; gap: 20px;
+  padding: clamp(22px, 6vh, 52px) 22px; border: 0; background: var(--surface-raised);
+  border-radius: var(--radius-list-card); color: var(--ink);
+  font-size: 18px; font-weight: 700; line-height: 1.35; text-wrap: balance;
+}
+body.fav-page { --library-art: url("welcome-listener.png"); }
+body.sheet:has(.history-views) { --library-art: url("welcome-dancer-680.png"); }
+body.sheet:has(#clearFinished) { --library-art: url("welcome-sync-flight.png"); }
+body.fav-page:not(:has(.fav-search:not(:placeholder-shown))) .fav-empty::before,
+body.sheet:has(.history-views, #clearFinished):not(:has(#search:not(:placeholder-shown))) .empty::before {
+  content: ""; width: clamp(110px, 29vh, 200px); aspect-ratio: 1; border-radius: 16%;
+  background: var(--library-art) center / contain no-repeat,
+              var(--library-highlight) url("welcome-stroke.svg") center / cover no-repeat;
+}
+
+/* Bring Your Tabs continues the desktop welcome tour. The page remains
+   the only scrollport, including when the tab list reaches 500 rows. */
+body.sheet:has(.tab-import-page) {
+  container-type: size;
+  align-items: center;
+  padding: clamp(10px, 2%, 24px);
+}
+body.sheet .tab-import-page {
+  --gutter: 30px;
+  --height: min(100cqh, 660px);
+  display: grid;
+  grid-template-columns: 31% minmax(0, 1fr);
+  max-width: 984px;
+  height: var(--height);
+  padding: 0;
+  border-radius: 38px;
+  background: var(--paper);
+  scrollbar-width: thin;
+  scrollbar-color: var(--secondary) transparent;
+  scroll-padding-block: 88px 98px;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  font-variation-settings: "ROND" 10, "opsz" 14;
+
+  .tab-import-header {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: calc(var(--height) - 2px);
+    margin: 0;
+    display: grid;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 34px 0 0;
+    background: #ffc159;
+    color: #221c13;
+    overflow: hidden;
+  }
+  .welcome-brand { width: 46%; margin: 0 10% 10px; }
+  h1 {
+    margin: 0 10%;
+    color: inherit;
+    line-height: 1.02;
+    letter-spacing: var(--text-tracking);
+    font-size: clamp(36px, 4.3cqw, 46px);
+    font-weight: 900;
+    text-wrap: balance;
+  }
+  #tabImportStepProgress {
+    margin: 0 10%;
+    color: inherit;
+    font-weight: 650;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: normal;
+  }
+  &:not(:has([data-arc-panel]:not([hidden]))) #tabImportStepProgress::after {
+    content: "";
+    flex: 1;
+    height: 5px;
+    border-radius: 8px;
+    background: linear-gradient(currentColor 0 0) left / var(--progress) 100% no-repeat #221c1329;
+  }
+  .tab-import-art {
+    width: 100%;
+    height: 100%;
+    background: url("welcome-stroke.svg") center / 100% 100% no-repeat;
+  }
+  .tab-import-art::after {
+    content: "";
+    display: block;
+    height: 100%;
+    background: url("welcome-sync-flight.png") center / contain no-repeat;
+    margin-inline: 3%;
+  }
+  &:has([data-step-panel="tabs"]:not([hidden])) .tab-import-art::after {
+    background-image: url("welcome-goalkeeper.png");
+  }
+  &:has(:is([data-step-panel="organize"], [data-arc-panel="preview"]):not([hidden])) .tab-import-art::after {
+    background-image: url("welcome-dancer-680.png");
+  }
+  &:has(:is([data-step-panel="review"], [data-arc-panel="result"]):not([hidden])) .tab-import-art::after {
+    background-image: url("welcome-listener.png");
+  }
+  .tab-import-flow {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-inline: var(--gutter);
+  }
+  .page-nav {
+    padding: 20px 0;
+    margin-bottom: 6px;
+    background: var(--paper);
+    border: 0;
+  }
+  .page-nav a { padding: 7px 12px; }
+  .page-nav .sheet-close { background: var(--subtle-fill); color: var(--ink); }
+  .page-nav .sheet-close:hover { background: var(--row-hover); }
+  .tab-import-panel { display: flex; flex: 1 0 auto; flex-direction: column; }
+  .tab-import-panel-title {
+    color: var(--ink);
+    margin-block: 4px 18px;
+    font-size: 29px;
+    font-weight: 850;
+    letter-spacing: var(--text-tracking);
+    text-transform: none;
+    line-height: 1.12;
+  }
+  .tab-import-profile-title { font-size: 18px; font-weight: 730; letter-spacing: var(--text-tracking); }
+  .tab-import-profile-section, .arc-import-entry { border-color: var(--hairline); }
+  .tab-import-browser-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 10px;
+    margin-bottom: 21px;
+  }
+  .tab-import-browser-btn {
+    border-radius: 20px;
+    min-height: 108px;
+    padding: 12px 8px;
+    gap: 3px;
+  }
+  .tab-import-browser-logo { width: 40px; height: 40px; margin-bottom: 5px; }
+  .tab-import-browser-name, .tab-import-source-name, .arc-import-space-name {
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.22;
+  }
+  .tab-import-browser-btn.selected {
+    color: var(--ink);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+    background: var(--muted-surface);
+  }
+  .tab-import-browser-btn:only-child {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    text-align: start;
+    min-height: 0;
+    padding: 13px;
+    column-gap: 13px;
+  }
+  .tab-import-browser-btn:only-child img { grid-row: span 2; margin: 0; }
+  .tab-import-source-btn { min-height: 49px; padding: 11px 15px; }
+  .tab-import-source-arrow { opacity: .7; }
+  :root:is([data-theme="dark"], [data-theme="private"]) & .tab-import-source-arrow { filter: invert(1); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) & .tab-import-source-arrow { filter: invert(1); }
+  }
+  .tab-import-source-btn:hover, .tab-import-browser-btn:not(.selected):hover,
+  .arc-import-space:hover { background: var(--row-hover); }
+  .tab-import-status, .tab-import-source-recovery { background: var(--muted-surface); }
+  [data-arc-panel="result"] {
+    justify-content: center;
+    padding-bottom: 45px;
+    .tab-import-panel-actions { margin-top: 6px; }
+    .section-hint { margin: 4px 0; }
+    &::before {
+      content: "";
+      width: 58px;
+      height: 58px;
+      margin-bottom: 14px;
+      background: url("../icons/blanc-2.svg") center / contain no-repeat;
+    }
+  }
+  .tab-import-badge { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .tab-import-row-check, .arc-import-space input { width: 17px; height: 17px; accent-color: var(--ink); }
+  .tab-import-review-heading { flex-wrap: wrap; }
+  .tab-import-review-actions { max-width: 55%; }
+  .tab-import-move-select { min-width: 0; text-overflow: ellipsis; }
+  .tab-import-restore-btn, .tab-import-confidence { white-space: normal; }
+  .tab-import-new-group-form input { min-width: 0; flex-basis: 160px; }
+  .tab-import-summary-metrics strong { font-size: 36px; font-weight: 850; color: var(--ink); }
+  .tab-import-final-note, .section-hint { font-size: 14px; line-height: 1.45; }
+  .tab-import-panel-actions {
+    margin-top: auto;
+    padding: 18px 0 22px;
+    background: var(--paper);
+    border: 0;
+    gap: 10px;
+  }
+  .tab-import-primary, :is(.tab-import-panel-actions, .arc-import-entry-actions, .tab-import-new-group-form) .tab-import-secondary {
+    min-height: 40px;
+    border-radius: var(--radius-full);
+    padding: 9px 17px;
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 650;
+    color: var(--ink);
+    background: var(--subtle-fill);
+    border: 0;
+    white-space: normal;
+  }
+  .tab-import-primary { color: var(--paper); background: var(--ink); }
+  .tab-import-primary:hover:enabled { filter: brightness(1.24); }
+  :is(.tab-import-panel-actions, .arc-import-entry-actions, .tab-import-new-group-form) .tab-import-secondary:hover:enabled { background: var(--row-hover); }
+  :is(button, a, select, input):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .page-nav a:focus-visible { outline-offset: -2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    #tabImportStepProgress::after { transition: background-size .3s ease; }
+    .tab-import-panel:not([hidden]) { animation: ob-enter 220ms ease-out; }
+    .tab-import-art::after { animation: ob-lift 400ms cubic-bezier(.2,.8,.3,1) both; }
+    &:has(:is([data-step-panel="tabs"], [data-step-panel="review"], [data-arc-panel="result"]):not([hidden])) .tab-import-art::after {
+      animation-name: ob-settle;
+    }
+  }
+}
+
+/* The host can zoom the sheet independently of the browser. Size the
+   compact arrangement from its available space after that zoom. */
+@container (width < 812px) or (height < 475px) {
+  body.sheet .tab-import-page {
+    --gutter: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    border-radius: 25px;
+
+    .tab-import-header {
+      position: static;
+      height: auto;
+      grid-template-rows: auto auto;
+      grid-template-columns: minmax(0, 1fr) 118px;
+      gap: 9px;
+      padding: 16px var(--gutter);
+      overflow: visible;
+    }
+    h1 { font-size: 28px; margin: 0; }
+    .welcome-brand { display: none; }
+    #tabImportStepProgress { margin: 0; max-width: 230px; font-size: 13px; }
+    .tab-import-art { grid-area: 1 / 2 / 3; margin-block: -14px; height: calc(100% + 28px); }
+    .page-nav { padding-block: 11px; }
+    .tab-import-panel-title { font-size: 24px; margin-block: 0 13px; }
+    .tab-import-panel-actions { padding-block: 12px; }
+    .tab-import-browser-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); }
+    .tab-import-review-actions { max-width: 100%; }
+  }
+}
+@container (width < 500px) {
+  body.sheet .tab-import-page {
+    --gutter: 14px;
+    .tab-import-header { grid-template-columns: minmax(0, 1fr); }
+    .tab-import-art { display: none; }
+    .page-nav a { font-size: 12px; padding-inline: 8px; }
+    .tab-import-panel-actions { flex-direction: column-reverse; align-items: stretch; }
+    .tab-import-review-row { flex-direction: column; align-items: stretch; }
+    .tab-import-summary-metrics > div { padding: 14px 6px; }
+    .tab-import-summary-metrics strong { font-size: 25px; }
+    .tab-import-summary-metrics span { white-space: normal; }
+    .tab-import-panel-actions button { padding-block: 6px; min-height: 34px; }
+  }
+}
+
+@container (height < 360px) {
+  body.sheet .tab-import-page {
+    scroll-padding-block: 60px 12px;
+    .tab-import-header { display: flex; flex-wrap: wrap; padding-block: 11px; }
+    .tab-import-art { display: none; }
+    h1 { font-size: 22px; }
+    #tabImportStepProgress { flex: none; }
+    .tab-import-panel-actions { position: static; }
+  }
+}
+@media (forced-colors: active) {
+  body.sheet .tab-import-page {
+    .welcome-brand, .tab-import-art { visibility: hidden; }
+    .tab-import-browser-btn.selected { outline: 2px solid Highlight; outline-offset: -4px; }
+    .tab-import-primary, .tab-import-secondary { border: 1px solid ButtonText; }
+  }
 }

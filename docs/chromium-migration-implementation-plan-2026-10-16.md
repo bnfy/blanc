@@ -4,6 +4,10 @@ The owner explicitly approved the measured operating plan, F12/Decision 2 and L1
 
 > Current L12 review: [Chromium 158 final packet](../experiments/chromium-extension-spike/evidence/l12-chromium158-closeout-20261028/README.md). Native available-load median p99 passes at 4.544ms regular / 3.367ms private; corrected, authenticated reference passes 112 browser checks, four ownership checks and its full corpus. Genuine 158 rebase and signed qualification are complete; owner confirms no outside hands-on work or new infrastructure charge. **11/12 accepted; L12 awaits the exact-artifact owner decision.** No publish/merge approval. Broad Electron builds remain paused; Google baseline stays separate.
 
+## Desktop profile picker — December 26, 2026
+
+Patch 0168 styles the profile picker and switch confirmation on Chromium 161.0.8219.4. The desktop lane now has 159 patches touching 511 paths in 1,547 hunks, up four paths and four hunks. The upstream snapshot has 496 inputs and 515 reconstructed files. Spaces uses the existing Island overlay and native Mac glass bridge. Patch reconstruction and browser fixtures cover the source changes. The next guarded Mac build still needs a visual check of the native material and profile picker.
+
 ## Current Chromium158 rebase result — October 28, 2026
 
 The owner-approved158.0.8127.2 rebase is built, Developer ID–signed, notarized and manifest-authenticated. Source [0353d3e3](https://github.com/bnfy/blanc/commit/0353d3e33443fc54fbc75dea0bbe0bd1d009e374) preserves the exact pinned source bundle. Archive SHA256: `08e34d602a46a6c381421850eb09ed5c05e73b1ac5221f8cc69054677b717f8e`.

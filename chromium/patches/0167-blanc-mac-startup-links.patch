@@ -1,0 +1,110 @@
+diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
+index 4984441..73206a3 100644
+--- a/chrome/browser/app_controller_mac.mm
++++ b/chrome/browser/app_controller_mac.mm
+@@ -161,6 +161,7 @@
+ #include "blanc/browser/ui/blanc_prototype_ui.h"
+ #include "blanc/common/island_mode.h"
+ #include "blanc/common/menu_strings.h"
++#include "blanc/common/startup_restore.h"
+ 
+ namespace {
+ 
+@@ -1295,6 +1296,14 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+ 
+ - (void)openStartupUrls {
+   CHECK(_startupComplete);
++  // Blanc restores the last session after this launch notification: links wait
++  // for it (startup_restore.h).
++  if (blanc::StartupRestorePending()) {
++    blanc::AfterStartupRestore(base::BindOnce(^{
++      [self openStartupUrls];
++    }));
++    return;
++  }
+   // Blanc: a link from another app that arrived before any window could take
+   // it still meets its link rule or the mini window setting (#1734 part 3).
+   std::erase_if(_startupTabs, [](const auto& tab) {
+@@ -1316,6 +1325,13 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+     return;
+   }
+ 
++  // A page handed over by another device, while the restore is still to come.
++  if (blanc::StartupRestorePending()) {
++    blanc::AfterStartupRestore(
++        base::BindOnce(&OpenStartupTabsInBrowser, std::move(tabs)));
++    return;
++  }
++
+   OpenStartupTabsInBrowser(std::move(tabs));
+ }
+ 
+@@ -1343,6 +1359,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+ // It is safe to access the default profile here.
+ - (void)applicationDidFinishLaunching:(NSNotification*)notify {
+   if (_isShuttingDown) {
++    blanc::AppLaunched();
+     return;
+   }
+ 
+@@ -1410,6 +1427,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+     _lastActiveBrowser = browser->GetWeakPtr();
+   }
+   [self updateHandoffManager:activeWebContents];
++  blanc::AppLaunched();
+   [self openStartupUrls];
+ 
+   PrefService* localState = g_browser_process->local_state();
+@@ -2164,6 +2182,15 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+ }
+ 
+ - (void)application:(NSApplication*)sender openURLs:(NSArray<NSURL*>*)urls {
++  // Blanc: the last session is still to be restored. The link is opened again
++  // after it, as one that arrives while Blanc is running.
++  if (blanc::StartupRestorePending()) {
++    blanc::AfterStartupRestore(base::BindOnce(^{
++      [self application:sender openURLs:urls];
++    }));
++    return;
++  }
++
+   StartupTabs startupTabs;
+   for (NSURL* url in urls) {
+     // Handle the google-chrome:// scheme (and chromium://).
+diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
+index 545587d..ae0a293 100644
+--- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
++++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
+@@ -88,6 +88,8 @@
+ #if BUILDFLAG(IS_MAC)
+ #include "base/mac/mac_util.h"
+ #include "chrome/browser/app_controller_mac.h"
++#include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
++#include "blanc/common/startup_restore.h"
+ #endif  // BUILDFLAG(IS_MAC)
+ 
+ #if BUILDFLAG(ENABLE_RLZ)
+@@ -699,10 +701,10 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
+       process_startup == chrome::startup::IsProcessStartup::kYes &&
+       behavior == BrowserOpenBehavior::SYNCHRONOUS_RESTORE) {
+     // Do not start AppKit's first application loop inside session restore.
+-    // A non-nestable task lets startup unwind into the normal main loop first.
++    // The restore waits until the app has launched, and links the system opens
++    // meanwhile wait for the restore (startup_restore.h).
+     // Retain only value inputs and keep-alives; this creator is stack-owned.
+-    base::SingleThreadTaskRunner::GetCurrentDefault()->PostNonNestableTask(
+-        FROM_HERE, base::BindOnce(
++    blanc::RestoreAfterLaunch(base::BindOnce(
+             [](base::WeakPtr<Profile> profile, base::FilePath cur_dir,
+                base::CommandLine command_line,
+                chrome::startup::IsFirstRun first_run, StartupTabs tabs,
+@@ -710,6 +712,9 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
+                std::unique_ptr<ScopedKeepAlive> process_keep_alive,
+                std::unique_ptr<ScopedProfileKeepAlive> profile_keep_alive,
+                base::OnceCallback<void(BrowserWindowInterface*)> ready) {
++              const absl::Cleanup ended = [] {
++                blanc::EndStartupRestore(!browser_shutdown::IsTryingToQuit());
++              };
+               if (!profile || browser_shutdown::IsTryingToQuit() ||
+                   GetBrowserWindowCreationStatusForProfile(*profile) !=
+                       BrowserWindowInterface::CreationStatus::kOk) return;

@@ -14,6 +14,7 @@
 #include "base/functional/bind.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
+#include "base/logging.h"
 #include "base/no_destructor.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/strings/string_util.h"
@@ -24,6 +25,7 @@
 #include "blanc/browser/sync/desktop_sync_platform.h"
 #include "blanc/browser/sync/desktop_sync_settings.h"
 #include "blanc/browser/sync/favorite_helpers.h"
+#include "blanc/browser/sync/favorites_mirror.h"
 #include "blanc/browser/sync/sync_merge.h"
 #include "blanc/browser/sync/runner_wait.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
@@ -38,6 +40,8 @@
 #include "components/prefs/pref_service.h"
 #include "components/sync_device_info/local_device_info_util.h"
 #include "content/public/browser/browser_thread.h"
+#include "ui/base/clipboard/clipboard_buffer.h"
+#include "ui/base/clipboard/scoped_clipboard_writer.h"
 #include "url/gurl.h"
 #include "build/build_config.h"
 #if BUILDFLAG(IS_MAC)
@@ -70,6 +74,16 @@ base::DictValue EmptyState() {
       .Set("consent", "pending").Set("seen", base::DictValue())
       .Set("incoming", base::DictValue()).Set("excluded", base::DictValue())
       .Set("settingsSeen", base::DictValue()).Set("settingsIncoming", base::DictValue());
+}
+// Sync off, or another account: nothing agreed about Favorites carries over.
+// What this computer and the runner last agreed about settings does. The
+// runner keeps its settings store through both, so a setting changed here
+// meanwhile is this computer's newer word, not a difference to undo.
+base::DictValue ClearedState(const base::DictValue& state, const std::string& account) {
+  auto cleared = EmptyState();
+  cleared.Set("account", account);
+  if (const auto* seen = state.FindDict("settingsSeen")) cleared.Set("settingsSeen", seen->Clone());
+  return cleared;
 }
 std::string Json(const base::Value& value) { return base::WriteJson(value).value_or("null"); }
 std::string Json(const base::DictValue& value) { return base::WriteJson(value).value_or("{}"); }
@@ -113,6 +127,49 @@ bool ValidStoredUrl(const std::string& url) {
   const GURL address(url);
   return address.is_valid() && address.SchemeIsHTTPOrHTTPS() && address.spec() == url;
 }
+// The addresses one pass is publishing, as {url, local} rows. A build before
+// batching journaled one address at the top level; a pass of one still does,
+// so that build reads it too.
+std::optional<base::ListValue> OutgoingEntries(const base::DictValue& journal) {
+  base::ListValue entries;
+  if (const auto* list = journal.FindList("entries")) {
+    entries = list->Clone();
+  } else if (const auto* url = journal.FindString("url"); url && journal.Find("local")) {
+    entries.Append(base::DictValue().Set("url", *url).Set("local", journal.Find("local")->Clone()));
+  }
+  if (entries.empty()) return std::nullopt;
+  for (const auto& entry : entries)
+    if (!entry.is_dict() || !entry.GetDict().FindString("url") || !entry.GetDict().Find("local")) return std::nullopt;
+  return entries;
+}
+bool ValidOutgoing(const base::DictValue& journal) {
+  const auto entries = OutgoingEntries(journal);
+  const auto* payload = journal.FindDict("payload");
+  const auto* items = payload ? payload->FindList("items") : nullptr;
+  const auto* tombstones = payload ? payload->FindList("tombstones") : nullptr;
+  if (!entries || !items || !tombstones || entries->size() > sync_merge::kFavoritesPerPass) return false;
+  // Each journaled address has its own row in the payload, and nothing else is in it.
+  size_t kept = 0, removed = 0;
+  std::set<std::string> urls;
+  for (const auto& row : *entries) {
+    const auto& url = *row.GetDict().FindString("url");
+    const auto& local = *row.GetDict().Find("local");
+    if (!ValidStoredUrl(url) || !ValidStoredFavorite(local) || !urls.insert(url).second) return false;
+    ++(local.is_none() ? removed : kept);
+    bool found = false;
+    for (const auto& entry : local.is_none() ? *tombstones : *items) {
+      if (!entry.is_dict()) return false;
+      const auto* wire = entry.GetDict().FindString("url");
+      if (!wire || GURL(*wire).spec() != url) continue;
+      const auto at = entry.GetDict().FindDouble(local.is_none() ? "deletedAt" : "updatedAt");
+      if (!at || !std::isfinite(*at) || *at <= 0 || (!local.is_none() && Favorite(&entry) != Favorite(&local))) return false;
+      found = true;
+    }
+    if (!found) return false;
+  }
+  if (items->size() != kept || tombstones->size() != removed) return false;
+  return true;
+}
 bool ValidStateRecords(const base::DictValue& state) {
   for (auto [url, value] : *state.FindDict("seen"))
     if (!ValidStoredUrl(url) || value.is_none() || !ValidStoredFavorite(value)) return false;
@@ -140,22 +197,7 @@ bool ValidStateRecords(const base::DictValue& state) {
   }
   const auto* pending = state.Find("outgoing");
   if (!pending) return true;
-  if (!pending->is_dict()) return false;
-  const auto& journal = pending->GetDict();
-  const auto* url = journal.FindString("url");
-  const auto* local = journal.Find("local");
-  const auto* payload = journal.FindDict("payload");
-  if (!url || !ValidStoredUrl(*url) || !local || !ValidStoredFavorite(*local) || !payload) return false;
-  const auto* items = payload->FindList("items");
-  const auto* tombstones = payload->FindList("tombstones");
-  if (!items || !tombstones || items->size() != (local->is_none() ? 0u : 1u) ||
-      tombstones->size() != (local->is_none() ? 1u : 0u)) return false;
-  const auto& entry = local->is_none() ? (*tombstones)[0] : (*items)[0];
-  if (!entry.is_dict()) return false;
-  const auto* wire = entry.GetDict().FindString("url");
-  const auto at = entry.GetDict().FindDouble(local->is_none() ? "deletedAt" : "updatedAt");
-  return wire && GURL(*wire).spec() == *url && at && std::isfinite(*at) && *at > 0 &&
-         (local->is_none() || Favorite(&entry) == Favorite(local));
+  return pending->is_dict() && ValidOutgoing(pending->GetDict());
 }
 // The Electron profile importer stages Sync's stores beside the profile
 // (blanc/browser/ui/profile_import.inc). They are taken up here, before the
@@ -260,7 +302,8 @@ DesktopSyncService* DesktopSyncService::ForProfile(Profile* profile) {
 DesktopSyncService::DesktopSyncService(Profile* profile)
     : profile_(profile),
       state_path_(profile->GetPath().AppendASCII("BlancSyncDesktop").AppendASCII("state.json")),
-      io_(base::ThreadPool::CreateSequencedTaskRunner({base::MayBlock(), base::TaskShutdownBehavior::BLOCK_SHUTDOWN})) {
+      io_(base::ThreadPool::CreateSequencedTaskRunner({base::MayBlock(), base::TaskShutdownBehavior::BLOCK_SHUTDOWN})),
+      run_(base::Uuid::GenerateRandomV4().AsLowercaseString()) {
   profile_observation_.Observe(profile);
   profile_keep_alive_ = std::make_unique<ScopedProfileKeepAlive>(
       profile, ProfileKeepAliveOrigin::kBackgroundMode);
@@ -374,28 +417,49 @@ void DesktopSyncService::Call(std::string method, std::string args_json, SyncCal
 }
 void DesktopSyncService::Pump() {
   if (!ready_ || running_ || failed_ || !profile_ || timed_out_) return;
+  while (!requests_.empty() && sync_merge::WaitsOutsideLane(requests_.front().method)) {
+    auto request = std::move(requests_.front()); requests_.pop_front();
+    RunOutsideLane(std::move(request));
+  }
   if (requests_.empty()) { Reconcile(); return; }
   running_ = true;
   auto request = std::move(requests_.front()); requests_.pop_front();
+  const bool started = request.method == "sync.startNew";
   Run(std::move(request.method), std::move(request.args), base::BindOnce(
-      [](base::WeakPtr<DesktopSyncService> self, SyncCallback callback, bool ok, const std::string& value) {
+      [](base::WeakPtr<DesktopSyncService> self, SyncCallback callback, bool started, bool ok, const std::string& value) {
         if (!self) { std::move(callback).Run(false, "profile-closed"); return; }
+        // A refused start leaves Sync off, and Status() clears this again.
+        if (ok && started) self->started_account_ = true;
         std::move(callback).Run(ok, value);
         self->Finish(true);
-      }, weak_factory_.GetWeakPtr(), std::move(request.callback)), false);
+      }, weak_factory_.GetWeakPtr(), std::move(request.callback), started), false);
+}
+void DesktopSyncService::RunOutsideLane(Request request) {
+  SetSyncPlatform(platform_.get());
+  auto reply = std::make_shared<SyncCallback>(std::move(request.callback));
+  std::erase_if(outside_replies_, [](const auto& each) { return !*each; });
+  outside_replies_.push_back(reply);
+  const auto deadline = base::TimeTicks::Now() + base::Milliseconds(sync_merge::kRunnerCallLimitMs);
+  SyncCall(std::move(request.method), std::move(request.args), base::BindOnce(
+      [](base::WeakPtr<DesktopSyncService> self, std::shared_ptr<SyncCallback> reply, bool ok, const std::string& value) {
+        if (*reply) std::move(*reply).Run(ok, value);
+        // What it fetched is compared with this computer's now, not at the next look.
+        if (self) self->Reconcile();
+      }, weak_factory_.GetWeakPtr(), reply));
+  base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(FROM_HERE,
+      base::BindOnce(&DesktopSyncService::CheckRunTimeout, weak_factory_.GetWeakPtr(),
+          reply, deadline, true, sync_merge::RunnerBusy()), base::Seconds(30));
 }
 void DesktopSyncService::Run(std::string method, std::string args, SyncCallback callback, bool guard_account) {
   SetSyncPlatform(platform_.get());
   auto reply = std::make_shared<SyncCallback>(std::move(callback));
   active_reply_ = reply;
   const auto epoch = account_epoch_;
-  const bool may_wait_for_budget = method == "sync.syncNow" ||
-      method == "sync.enable" || method == "sync.joinWithCode" ||
-      method == "desktop.spaces.preview" || method == "desktop.spaces.apply";
-  // A full pass can span several 60 s windows (including a full persisted
+  const bool may_wait_for_budget = sync_merge::MayWaitForRunnerWindow(method);
+  // A full pass spans several 60 s windows (including a full persisted
   // startup window and the requests reserved for foreground change checks).
-  // This ceiling is never granted without a fresh responsive queue probe.
-  const auto deadline = base::TimeTicks::Now() + base::Minutes(4);
+  // This limit is never granted without a fresh responsive queue probe.
+  const auto deadline = base::TimeTicks::Now() + base::Milliseconds(sync_merge::kRunnerCallLimitMs);
   SyncCall(std::move(method), std::move(args), base::BindOnce(
       [](base::WeakPtr<DesktopSyncService> self, uint64_t epoch, bool guard_account,
          std::shared_ptr<SyncCallback> reply, bool ok, const std::string& value) {
@@ -405,10 +469,16 @@ void DesktopSyncService::Run(std::string method, std::string args, SyncCallback 
       }, weak_factory_.GetWeakPtr(), epoch, guard_account, reply));
   base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(FROM_HERE,
       base::BindOnce(&DesktopSyncService::CheckRunTimeout, weak_factory_.GetWeakPtr(),
-          reply, deadline, may_wait_for_budget), base::Seconds(30));
+          reply, deadline, may_wait_for_budget, sync_merge::RunnerBusy()), base::Seconds(30));
 }
 void DesktopSyncService::ExpireRun(std::shared_ptr<SyncCallback> reply) {
   if (!*reply) return;
+  // One that waited beside the lane holds nothing up: only its caller is told.
+  if (reply != active_reply_) {
+    Notify("desktop-error", "\"runner-timeout\"");
+    std::move(*reply).Run(false, "runner-timeout");
+    return;
+  }
   timed_out_ = true;
   // The late reply normally frees the lane. A call the runner never answers
   // would otherwise hold it until Blanc quits, with Sync still running behind
@@ -445,7 +515,7 @@ void DesktopSyncService::ProbeLane() {
       }, weak_factory_.GetWeakPtr(), ++lane_probe_id_));
 }
 void DesktopSyncService::CheckRunTimeout(std::shared_ptr<SyncCallback> reply,
-    base::TimeTicks deadline, bool may_wait_for_budget) {
+    base::TimeTicks deadline, bool may_wait_for_budget, sync_merge::RunnerBusy busy) {
   if (!*reply) return;
   if (!may_wait_for_budget || base::TimeTicks::Now() >= deadline) {
     ExpireRun(reply); return;
@@ -456,21 +526,22 @@ void DesktopSyncService::CheckRunTimeout(std::shared_ptr<SyncCallback> reply,
   auto answered = std::make_shared<bool>(false);
   SyncCall("sync.sharedStatus", "[]", base::BindOnce(
       [](base::WeakPtr<DesktopSyncService> self, std::shared_ptr<SyncCallback> reply,
-         base::TimeTicks deadline, std::shared_ptr<bool> answered,
+         base::TimeTicks deadline, sync_merge::RunnerBusy busy, std::shared_ptr<bool> answered,
          bool ok, const std::string& json) {
         if (!self || !*reply || *answered) return;
         *answered = true;
         auto state = ok ? base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC) : std::nullopt;
-        const double delay = state ? sync_merge::RunnerQueueWaitMs(
-            state->FindInt("waiting").value_or(0), state->FindInt("running").value_or(-1),
+        const auto wait = state ? sync_merge::RunnerQueueWait(
+            state->FindInt("waiting").value_or(-1), state->FindInt("running").value_or(-1),
             state->FindDouble("windowFreesAt").value_or(0),
             base::Time::Now().InMillisecondsFSinceUnixEpoch(),
-            (deadline - base::TimeTicks::Now()).InMillisecondsF()) : 0;
-        if (delay <= 0) { self->ExpireRun(reply); return; }
+            (deadline - base::TimeTicks::Now()).InMillisecondsF(), busy)
+            : sync_merge::RunnerWait();
+        if (wait.ms <= 0) { self->ExpireRun(reply); return; }
         base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(FROM_HERE,
-            base::BindOnce(&DesktopSyncService::CheckRunTimeout, self, reply, deadline, true),
-            base::Milliseconds(static_cast<int64_t>(std::ceil(delay))));
-      }, weak_factory_.GetWeakPtr(), reply, deadline, answered));
+            base::BindOnce(&DesktopSyncService::CheckRunTimeout, self, reply, deadline, true, wait.busy),
+            base::Milliseconds(static_cast<int64_t>(std::ceil(wait.ms))));
+      }, weak_factory_.GetWeakPtr(), reply, deadline, busy, answered));
   base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(FROM_HERE,
       base::BindOnce([](base::WeakPtr<DesktopSyncService> self,
           std::shared_ptr<SyncCallback> reply, std::shared_ptr<bool> answered) {
@@ -483,6 +554,7 @@ void DesktopSyncService::CheckRunTimeout(std::shared_ptr<SyncCallback> reply,
 void DesktopSyncService::AddObserver(Observer* observer) { observers_.AddObserver(observer); }
 void DesktopSyncService::RemoveObserver(Observer* observer) { observers_.RemoveObserver(observer); }
 size_t DesktopSyncService::PendingFirstUploadCount() const { return pending_uploads_.size(); }
+size_t DesktopSyncService::UnsyncedFavoriteCount() const { return unsynced_favorites_; }
 void DesktopSyncService::ConfirmFirstUpload(bool accept) {
   if (!ready_ || pending_uploads_.empty() || *state_.FindString("consent") != "pending") return;
   confirmation_ = accept;
@@ -517,8 +589,11 @@ void DesktopSyncService::Status(bool ok, const std::string& json) {
   }
   if (!*status->FindBool("enabled")) {
     if (!pending_uploads_.empty()) Notify("first-upload", "{\"count\":0}");
-    pending_uploads_.clear(); confirmation_.reset();
-    if (state_ != EmptyState()) Commit(EmptyState(), base::BindOnce(&DesktopSyncService::Finish, weak_factory_.GetWeakPtr(), false));
+    pending_uploads_.clear(); confirmation_.reset(); offered_settings_.clear();
+    started_account_ = false;
+    unsynced_favorites_ = 0;
+    auto off = ClearedState(state_, "");
+    if (state_ != off) Commit(std::move(off), base::BindOnce(&DesktopSyncService::Finish, weak_factory_.GetWeakPtr(), false));
     else Finish();
     return;
   }
@@ -531,8 +606,15 @@ void DesktopSyncService::Status(bool ok, const std::string& json) {
     const auto* account = context ? context->FindString("accountId") : nullptr;
     if (!account || account->empty()) { self->Finish(); return; }
     if (*account != *self->state_.FindString("account")) {
-      auto fresh = EmptyState(); fresh.Set("account", *account);
+      auto fresh = ClearedState(self->state_, *account);
+      // A switch goes straight from one account to another, never through off:
+      // the old one's upload question goes, and an account another device
+      // started isn't one this computer did. Joining from off keeps the mark.
+      const bool asked = !self->pending_uploads_.empty();
+      if (!self->state_.FindString("account")->empty()) self->started_account_ = false;
       self->pending_uploads_.clear(); self->confirmation_.reset(); self->recovered_incoming_.clear(); self->applied_settings_.clear();
+      self->offered_settings_.clear();
+      if (asked) self->Notify("first-upload", "{\"count\":0}");
       self->Commit(std::move(fresh), base::BindOnce(&DesktopSyncService::Favorites, self));
     } else self->Favorites();
   }, weak_factory_.GetWeakPtr()));
@@ -609,6 +691,13 @@ void DesktopSyncService::PlanFavorites(bool ok, const std::string& json) {
     raw.Set(key, item.Clone());
     if (!local.contains(key) && !bookmarks_->GetNodesByURL(address).empty()) blocked.insert(key);
   }
+  // Favorites left out of Sync, both ways: an address bookmarked more than
+  // once, a managed bookmark, a folder path Sync cannot store. Nothing else
+  // would tell the person, so the Sync page says how many.
+  if (blocked.size() != unsynced_favorites_) {
+    unsynced_favorites_ = blocked.size();
+    Notify("unsynced", Json(base::DictValue().Set("count", static_cast<int>(unsynced_favorites_))));
+  }
   auto next = state_.Clone();
   auto* seen = next.FindDict("seen");
   auto* incoming = next.FindDict("incoming");
@@ -648,6 +737,16 @@ void DesktopSyncService::PlanFavorites(bool ok, const std::string& json) {
   // included in the refreshed count before an answer is consumed.
   if (*next.FindString("consent") == "pending" && pending_uploads_.empty()) next.Set("consent", "accepted");
 
+  left_out_ = blocked;
+  for (auto [url, value] : *excluded) left_out_.insert(url);
+
+  // Every address goes in this pass, up to kFavoritesPerPass each way, where
+  // the first one that needed anything used to end it. What the account
+  // changed is written first; what this computer publishes waits for the next
+  // pass, 100 ms later.
+  base::ListValue publish_entries;
+  auto publish = base::DictValue().Set("items", base::ListValue()).Set("tombstones", base::ListValue());
+  std::vector<FavoriteWrite> applies;
   for (const auto& url : urls) {
     if (blocked.contains(url) || excluded->contains(url)) continue;
     auto mine = ValueAt(local, url), other = ValueAt(theirs, url);
@@ -668,12 +767,12 @@ void DesktopSyncService::PlanFavorites(bool ok, const std::string& json) {
         *next.FindString("consent") != "pending");
     if (direction == sync_merge::Direction::kAskFirstUpload) continue;
     if (direction == sync_merge::Direction::kPublishLocal) {
+      if (publish_entries.size() >= sync_merge::kFavoritesPerPass) continue;
       const double now = local_changes_.contains(url) ? local_changes_.at(url) : base::Time::Now().InMillisecondsFSinceUnixEpoch();
-      auto payload = base::DictValue().Set("items", base::ListValue()).Set("tombstones", base::ListValue());
       const auto* original = raw.FindDict(url);
       const auto* wire_url = original ? original->FindString("url") : nullptr;
       if (mine.is_none()) {
-        payload.FindList("tombstones")->Append(base::DictValue().Set("url", wire_url ? *wire_url : url).Set("deletedAt", now));
+        publish.FindList("tombstones")->Append(base::DictValue().Set("url", wire_url ? *wire_url : url).Set("deletedAt", now));
       } else {
         auto item = original ? original->Clone() : base::DictValue()
             .Set("url", url).Set("id", base::Uuid::GenerateRandomV4().AsLowercaseString())
@@ -681,36 +780,17 @@ void DesktopSyncService::PlanFavorites(bool ok, const std::string& json) {
         item.Set("title", mine.GetDict().Find("title")->Clone());
         item.Set("folder", mine.GetDict().Find("folder")->Clone());
         item.Set("updatedAt", now);
-        payload.FindList("items")->Append(std::move(item));
+        publish.FindList("items")->Append(std::move(item));
       }
-      next.Set("outgoing", base::DictValue().Set("url", url).Set("local", std::move(mine)).Set("payload", std::move(payload)));
-      // Persist the original proposal and clock before calling the runner.
-      Commit(std::move(next), base::BindOnce(&DesktopSyncService::ReplayOutgoing, weak_factory_.GetWeakPtr()));
-      return;
+      publish_entries.Append(base::DictValue().Set("url", url).Set("local", std::move(mine)));
+      continue;
     }
     if (direction == sync_merge::Direction::kApplyRemote) {
+      if (applies.size() >= sync_merge::kFavoritesPerPass) continue;
       incoming->Set(url, base::DictValue().Set("before", mine.Clone()).Set("after", other.Clone()));
       if (other.is_none()) seen->Remove(url); else seen->Set(url, other.Clone());
-      // Verify the remote store on disk before installing a baseline that
-      // could otherwise turn a failed runner save into a remote deletion.
-      VerifyRunnerFile("bookmarks.json", remote->Clone(), base::BindOnce(
-          [](base::WeakPtr<DesktopSyncService> self, base::DictValue next, std::string url,
-             base::Value before, base::Value after) {
-            if (!self) return;
-            self->Commit(std::move(next), base::BindOnce(
-                [](base::WeakPtr<DesktopSyncService> self, std::string url, base::Value before, base::Value after) {
-                  if (!self) return;
-                  std::set<std::string> blocked;
-                  const auto now = self->LocalFavorites(&blocked);
-                  if (blocked.contains(url) || Favorite(now.Find(url)) != Favorite(&before)) { self->Finish(true); return; }
-                  self->local_changes_.erase(url);
-                  if (!self->ApplyFavorite(url, after)) {
-                    self->Notify("desktop-error", "\"favorite-write-refused\""); self->Finish(); return;
-                  }
-                  self->Finish(true);
-                }, self, std::move(url), std::move(before), std::move(after)));
-          }, weak_factory_.GetWeakPtr(), std::move(next), url, std::move(mine), std::move(other)));
-      return;
+      applies.push_back({url, std::move(mine), std::move(other)});
+      continue;
     }
     if (mine.is_none() && other.is_none()) {
       seen->Remove(url);
@@ -722,20 +802,55 @@ void DesktopSyncService::PlanFavorites(bool ok, const std::string& json) {
       incoming->Set(url, base::DictValue().Set("before", base::Value()).Set("after", mine.Clone()));
     }
   }
+  if (!applies.empty()) {
+    // Verify the remote store on disk before installing a baseline that
+    // could otherwise turn a failed runner save into a remote deletion.
+    VerifyRunnerFile("bookmarks.json", remote->Clone(), base::BindOnce(
+        [](base::WeakPtr<DesktopSyncService> self, base::DictValue next, std::vector<FavoriteWrite> writes) {
+          if (self) self->Commit(std::move(next), base::BindOnce(&DesktopSyncService::ApplyFavorites, self, std::move(writes)));
+        }, weak_factory_.GetWeakPtr(), std::move(next), std::move(applies)));
+    return;
+  }
+  // Persist the original proposals and their clocks before calling the runner.
+  if (publish_entries.size() == 1) {
+    auto& only = publish_entries[0].GetDict();
+    next.Set("outgoing", base::DictValue().Set("url", *only.FindString("url"))
+        .Set("local", only.Find("local")->Clone()).Set("payload", std::move(publish)));
+  } else if (!publish_entries.empty()) {
+    next.Set("outgoing", base::DictValue().Set("entries", std::move(publish_entries)).Set("payload", std::move(publish)));
+  }
+  auto then = next.FindDict("outgoing")
+      ? base::BindOnce(&DesktopSyncService::ReplayOutgoing, weak_factory_.GetWeakPtr())
+      : base::BindOnce(&DesktopSyncService::Folders, weak_factory_.GetWeakPtr());
   if (next != state_ && *next.FindDict("seen") == *state_.FindDict("seen") &&
       *next.FindDict("incoming") == *state_.FindDict("incoming")) {
-    Commit(std::move(next), base::BindOnce(&DesktopSyncService::Settings, weak_factory_.GetWeakPtr()));
+    Commit(std::move(next), std::move(then));
   } else if (next != state_) {
     VerifyRunnerFile("bookmarks.json", remote->Clone(), base::BindOnce(
-        [](base::WeakPtr<DesktopSyncService> self, base::DictValue next) {
-          if (self) self->Commit(std::move(next), base::BindOnce(&DesktopSyncService::Settings, self));
-        }, weak_factory_.GetWeakPtr(), std::move(next)));
-  } else Settings();
+        [](base::WeakPtr<DesktopSyncService> self, base::DictValue next, base::OnceClosure then) {
+          if (self) self->Commit(std::move(next), std::move(then));
+        }, weak_factory_.GetWeakPtr(), std::move(next), std::move(then)));
+  } else std::move(then).Run();
+}
+void DesktopSyncService::ApplyFavorites(std::vector<FavoriteWrite> writes) {
+  std::set<std::string> blocked;
+  const auto now = LocalFavorites(&blocked);
+  for (auto& write : writes) {
+    // Changed on this computer since the pass was planned: its journal stays,
+    // and the next pass decides between the two.
+    if (blocked.contains(write.url) || Favorite(now.Find(write.url)) != Favorite(&write.before)) continue;
+    local_changes_.erase(write.url);
+    if (!ApplyFavorite(write.url, write.after)) {
+      // The ones after it keep their journals and are written by a later pass.
+      Notify("desktop-error", "\"favorite-write-refused\""); Finish(); return;
+    }
+  }
+  Finish(true);
 }
 
 void DesktopSyncService::ReplayOutgoing() {
   const auto* journal = state_.FindDict("outgoing");
-  if (!journal || !journal->FindString("url") || !journal->FindDict("payload") || !journal->Find("local")) {
+  if (!journal || !journal->FindDict("payload") || !OutgoingEntries(*journal)) {
     Fail("invalid-favorite-journal"); return;
   }
   Run("bookmarks.mergeFromSync", Args(base::Value(journal->FindDict("payload")->Clone())), base::BindOnce(
@@ -752,13 +867,16 @@ void DesktopSyncService::ReplayOutgoing() {
             self->VerifyRunnerFile("bookmarks.json", std::move(*snapshot), base::BindOnce([](base::WeakPtr<DesktopSyncService> self) {
               if (!self) return;
               auto next = self->state_.Clone();
-              const auto* journal = next.FindDict("outgoing");
-              const std::string url = *journal->FindString("url");
-              const auto& proposed = *journal->Find("local");
-              if (proposed.is_none()) next.FindDict("seen")->Remove(url);
-              else {
-                next.FindDict("seen")->Set(url, proposed.Clone());
-                next.FindDict("incoming")->Set(url, base::DictValue().Set("before", base::Value()).Set("after", proposed.Clone()));
+              const auto entries = OutgoingEntries(*next.FindDict("outgoing"));
+              if (!entries) { self->Fail("invalid-favorite-journal"); return; }
+              for (const auto& entry : *entries) {
+                const std::string url = *entry.GetDict().FindString("url");
+                const auto& proposed = *entry.GetDict().Find("local");
+                if (proposed.is_none()) next.FindDict("seen")->Remove(url);
+                else {
+                  next.FindDict("seen")->Set(url, proposed.Clone());
+                  next.FindDict("incoming")->Set(url, base::DictValue().Set("before", base::Value()).Set("after", proposed.Clone()));
+                }
               }
               next.Remove("outgoing");
               // Record the submitted local version, then re-read shipping's
@@ -777,6 +895,54 @@ void DesktopSyncService::ReplayOutgoing() {
             }, self));
           }, self));
         }, self));
+      }, weak_factory_.GetWeakPtr()));
+}
+
+bool DesktopSyncService::Carries(const bookmarks::BookmarkNode* favorite) const {
+  return favorite->url().SchemeIsHTTPOrHTTPS() && !left_out_.contains(favorite->url().spec());
+}
+// Reached with every Favorite settled, so the runner and Chromium hold the same
+// ones and only their folders are left to compare. Not before the person has
+// answered the first upload: a folder's name is theirs to send as well.
+void DesktopSyncService::Folders() {
+  if (*state_.FindString("consent") == "pending" || !bookmarks_ || !bookmarks_->loaded()) { Settings(); return; }
+  auto described = favorites::DescribeFolders(bookmarks_, bookmarks_->other_node(), run_,
+      [this](const bookmarks::BookmarkNode* favorite) { return Carries(favorite); });
+  auto args = Args(base::Value(described.Clone()));
+  Run("favorites.mirror", std::move(args),
+      base::BindOnce(&DesktopSyncService::ApplyFolders, weak_factory_.GetWeakPtr(), account_epoch_, std::move(described)));
+}
+void DesktopSyncService::ApplyFolders(uint64_t epoch, base::DictValue described, bool ok, const std::string& json) {
+  if (timed_out_ || epoch != account_epoch_) { Finish(); return; }
+  // Folders the runner can't compare leave folders alone, not settings too.
+  LOG_IF(WARNING, !ok) << "Sync could not compare the Favorites folders";
+  auto answer = ok ? base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC) : std::nullopt;
+  if (!answer || !answer->FindInt("token")) { Settings(); return; }
+  // First the runner's own record of what is about to change. If this browser
+  // ended with a new folder saved and that record not, the next one would take
+  // the folder for a person's and send it to every device.
+  Run("runner.flush", "[]", base::BindOnce(&DesktopSyncService::CarryOutFolders, weak_factory_.GetWeakPtr(),
+      epoch, std::move(described), std::move(*answer)));
+}
+void DesktopSyncService::CarryOutFolders(uint64_t epoch, base::DictValue described, base::DictValue answer,
+                                         bool saved, const std::string&) {
+  if (timed_out_ || epoch != account_epoch_) { Finish(); return; }
+  // Not saved: nothing changes here, and a later pass gets the answer again.
+  if (!saved || !bookmarks_ || !bookmarks_->loaded() || !favorites::CanEditFavorites(profile_)) { Settings(); return; }
+  const int token = *answer.FindInt("token");
+  // These are Sync's own changes and touch no Favorite. Watching them would
+  // list every Favorite again for each folder.
+  bookmark_observation_.Reset();
+  const bool done = favorites::ApplyMirror(bookmarks_, bookmarks_->other_node(), described, answer,
+      [this](const bookmarks::BookmarkNode* favorite) { return Carries(favorite); });
+  bookmark_observation_.Observe(bookmarks_);
+  // Not all of it could be done: say nothing, and a later pass asks again. A
+  // person who changed the folders meanwhile has already started that pass.
+  if (!done) { Settings(); return; }
+  Run("favorites.mirrored", Args(base::Value(token)), base::BindOnce(
+      [](base::WeakPtr<DesktopSyncService> self, bool ok, const std::string&) {
+        if (!self) return;
+        if (ok) self->Settings(); else self->Finish();
       }, weak_factory_.GetWeakPtr()));
 }
 
@@ -813,6 +979,10 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
     return;
   }
   const auto local = ReadDesktopSyncSettings(profile_);
+  // The runner starts with shipping's defaults, which carry no clock: nobody
+  // chose them. Only a value some device set may replace this computer's
+  // while nothing is agreed yet (see SettingDirection).
+  const auto* clocks = snapshot->FindDict("meta");
   auto next = state_.Clone();
   base::DictValue apply, publish, disk;
   auto* seen = next.FindDict("settingsSeen");
@@ -829,8 +999,13 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
       continue;
     }
     if (!mine || !theirs || !SupportedDesktopSyncSetting(key, *theirs)) continue;
+    const bool chosen = sync_merge::RunnerSettingChosen(
+        started_account_ ? 0 : clocks ? clocks->FindDouble(key).value_or(0) : 0);
+    const auto* agreed = seen->Find(key);
+    // Offered already, and the runner still holds its default: leave both.
+    if (!agreed && !chosen && !sync_merge::MayOfferSetting(offered_settings_[key])) continue;
     auto direction = sync_merge::SettingDirection(Json(*mine), Json(*theirs),
-        seen->Find(key) ? std::optional<std::string>(Json(*seen->Find(key))) : std::nullopt, true);
+        agreed ? std::optional<std::string>(Json(*agreed)) : std::nullopt, true, chosen);
     if (const auto* journal = incoming->FindDict(key);
         journal && !applied_settings_.contains(key) && Equal(mine, journal->Find("before")) &&
         !Equal(mine, journal->Find("after"))) direction = sync_merge::Direction::kApplyRemote;
@@ -871,6 +1046,7 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
       seen->Set(key, value.Clone());
     }
   }
+  if (apply.empty() && publish.empty()) started_account_ = false;
   if (!apply.empty()) {
     VerifyRunnerFile("settings.json", std::move(disk), base::BindOnce(
         [](base::WeakPtr<DesktopSyncService> self, base::DictValue next, base::DictValue before, base::DictValue patch) {
@@ -901,6 +1077,8 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
   if (!publish.empty()) {
     // Persist ownership of the proposal before it can emit a settings event.
     // File verification and its baseline commit happen in PlanSettings above.
+    for (auto [key, value] : publish)
+      if (!state_.FindDict("settingsSeen")->Find(key)) ++offered_settings_[key];
     auto journal = state_.Clone();
     journal.Set("settingsOutgoing", publish.Clone());
     Commit(std::move(journal), base::BindOnce(
@@ -939,14 +1117,27 @@ void DesktopSyncService::Commit(base::DictValue next, base::OnceClosure done) {
         std::move(done).Run();
       }, weak_factory_.GetWeakPtr(), epoch, std::move(next), std::move(done)));
 }
-void DesktopSyncService::VerifyRunnerFile(std::string name, base::DictValue expected, base::OnceClosure done) {
+void DesktopSyncService::VerifyRunnerFile(std::string name, base::DictValue expected, base::OnceClosure done, int attempt) {
   const auto epoch = account_epoch_;
+  auto path = platform_->StoreDir().AppendASCII(name);
+  auto wanted = expected.Clone();
   io_->PostTaskAndReplyWithResult(FROM_HERE,
-      base::BindOnce(RunnerFileMatches, platform_->StoreDir().AppendASCII(name), std::move(expected)),
-      base::BindOnce([](base::WeakPtr<DesktopSyncService> self, uint64_t epoch, base::OnceClosure done, bool ok) {
+      base::BindOnce(RunnerFileMatches, std::move(path), std::move(wanted)),
+      base::BindOnce([](base::WeakPtr<DesktopSyncService> self, uint64_t epoch, std::string name,
+                       base::DictValue expected, base::OnceClosure done, int attempt, bool ok) {
         if (!self) return;
         if (epoch != self->account_epoch_) { self->Finish(true); return; }
         if (!ok) {
+          // The first look is often a moment early (see StoreLagRecheckMs).
+          // Look again shortly: giving the pass up costs 30 seconds, and
+          // Favorites go up one per pass.
+          if (const int wait = sync_merge::StoreLagRecheckMs(attempt)) {
+            base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(FROM_HERE,
+                base::BindOnce(&DesktopSyncService::VerifyRunnerFile, self, std::move(name),
+                    std::move(expected), std::move(done), attempt + 1),
+                base::Milliseconds(wait));
+            return;
+          }
           // Usually the host writer lagging: keep every journal and retry;
           // no missing file or refused write can install a deletion baseline.
           // Settings shows any error code as "Could not check sync", so a
@@ -957,7 +1148,7 @@ void DesktopSyncService::VerifyRunnerFile(std::string name, base::DictValue expe
         }
         self->store_lag_checks_ = 0;
         std::move(done).Run();
-      }, weak_factory_.GetWeakPtr(), epoch, std::move(done)));
+      }, weak_factory_.GetWeakPtr(), epoch, std::move(name), std::move(expected), std::move(done), attempt));
 }
 void DesktopSyncService::Finish(bool retry) {
   running_ = false;
@@ -989,7 +1180,27 @@ void DesktopSyncService::NoteDevicesForChecklist() {
     }
   }, weak_factory_.GetWeakPtr()));
 }
+namespace {
+DesktopSyncService::RecoveryCodeSink& RecoveryCodeSinkForTesting() {
+  static base::NoDestructor<DesktopSyncService::RecoveryCodeSink> sink;
+  return *sink;
+}
+}  // namespace
+void DesktopSyncService::SetRecoveryCodeSinkForTesting(RecoveryCodeSink sink) {
+  RecoveryCodeSinkForTesting() = std::move(sink);
+}
 void DesktopSyncService::OnEvent(const std::string& event, const std::string& json) {
+  // The recovery code (sync.copyRecoveryCode) arrives as this event's text. It
+  // opens the whole account, so it goes to the clipboard, marked so clipboard
+  // history leaves it out, and to nothing else: no observer, no page.
+  if (event == "clipboard") {
+    const std::u16string code = base::UTF8ToUTF16(json);
+    if (RecoveryCodeSinkForTesting()) { RecoveryCodeSinkForTesting().Run(code); return; }
+    ui::ScopedClipboardWriter writer(ui::ClipboardBuffer::kCopyPaste);
+    writer.WriteText(code);
+    writer.MarkAsConfidential();
+    return;
+  }
   if (event == "account") ++account_epoch_;
   if (event == "remote") NoteDevicesForChecklist();
   Notify(event, json);
@@ -1030,6 +1241,8 @@ void DesktopSyncService::OnProfileWillBeDestroyed(Profile*) {
   profile_ = nullptr; bookmarks_ = nullptr;
   weak_factory_.InvalidateWeakPtrs();
   if (active_reply_ && *active_reply_) std::move(*active_reply_).Run(false, "profile-closed");
+  for (auto& reply : std::exchange(outside_replies_, {}))
+    if (*reply) std::move(*reply).Run(false, "profile-closed");
   auto requests = std::move(requests_);
   for (auto& request : requests) std::move(request.callback).Run(false, "profile-closed");
 }

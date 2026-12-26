@@ -1370,7 +1370,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     const shareTitle = shares.length !== 1 ? blancI18n.t('share.count', { count: shares.length })
       : shares[0].pending ? blancI18n.t('share.choosing')
         : shares[0].surfaceLabel ? blancI18n.t('share.sharing', { surface: shares[0].surfaceLabel })
-          : blancI18n.t('share.sharingScreen');
+          : shares[0].description ? shares[0].description + ' — ' + blancI18n.t('capture.controls')
+            : blancI18n.t('share.sharingScreen');
     pillDisplayShare.dataset.tooltip = shareTitle;
     pillDisplayShare.setAttribute('aria-label', shareTitle);
 
@@ -1454,7 +1455,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   pillDisplayShare.addEventListener('click', (e) => {
     e.stopPropagation();
     const r = stageRect(pillDisplayShare);
-    window.browserAPI.openCapturePopover({ right: r.right });
+    window.browserAPI.openCapturePopover({ right: r.right, trigger: 'display' });
   });
 
   glanceBack.addEventListener('click', (event) => {
@@ -1733,9 +1734,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     pillCapture.setAttribute('aria-expanded', String(mode === 'capture'));
     pillDisplayShare.setAttribute('aria-expanded', String(mode === 'capture'));
     glanceChange.setAttribute('aria-expanded', String(mode === 'glance'));
-    if (restoreTrigger === 'capture') {
-      if (!pillCapture.hidden) pillCapture.focus();
-      else pillDisplayShare.focus();
+    if (restoreTrigger === 'capture' || restoreTrigger === 'display') {
+      const display = pillCapture.hidden || (restoreTrigger === 'display' && !pillDisplayShare.hidden);
+      (display ? pillDisplayShare : pillCapture).focus();
     }
     if (restoreTrigger === 'glance-change') glanceChange.focus();
     // Escape dismissal: main has already focused this webContents, so a DOM

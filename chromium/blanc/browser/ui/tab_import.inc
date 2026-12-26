@@ -6,38 +6,98 @@ constexpr int64_t kArcLimit = 32 * 1024 * 1024;
 struct Source {
   std::string id, browser_id, browser, profile;
   base::FilePath path;
+  // The folder the browser marks while it runs: the one above the profile,
+  // or the profile itself where the browser's folder is its one profile.
+  base::FilePath user_data;
+  // The browser's channel or packaging (BrowserInfo::variant): shown beside
+  // the profile, since one browser's card lists all of its installs.
+  std::string variant;
 };
-std::vector<Source> Discover() {
-  std::vector<Source> result;
+// A browser whose folder the system won't let Blanc look into is listed with
+// advice, as shipping's discover() does, never left out as if not installed.
+struct Blocked { std::string browser_id, browser; };
+struct Discovery {
+  std::vector<Source> sources;
+  std::vector<Blocked> blocked;
+};
+bool AccessDenied() { return base::File::GetLastFileError() == base::File::FILE_ERROR_ACCESS_DENIED; }
+Discovery Discover() {
+  Discovery found;
+  auto& result = found.sources;
+  std::set<std::string_view> blocked_seen;
   const auto home = browser_import::DataHome();
   for (const auto& browser : browser_import::kBrowsers) {
-    const auto root = home.AppendASCII(browser.root);
-    if (!base::DirectoryExists(root)) continue;
+    const auto root = browser_import::BrowserRoot(home, browser);
+    base::File::Info info;
+    if (!base::GetFileInfo(root, &info)) {
+      if (AccessDenied() && browser_import::FirstBlocked(blocked_seen, browser)) found.blocked.push_back({browser.id, browser.name});
+      continue;
+    }
+    if (!info.is_directory) continue;
     const auto text = browser_import::ReadSmall(root.AppendASCII("Local State"), browser_import::kMaxLocalStateBytes, nullptr);
     const auto state = text ? base::JSONReader::Read(*text, base::JSON_PARSE_RFC) : std::nullopt;
-    base::FileEnumerator dirs(root, false, base::FileEnumerator::DIRECTORIES);
+    // The enumerator reports why it stopped only under this policy; by
+    // default a folder it may not open reads as an empty one.
+    base::FileEnumerator dirs(root, false, base::FileEnumerator::DIRECTORIES, base::FilePath::StringType(),
+        base::FileEnumerator::FolderSearchPolicy::MATCH_ONLY, base::FileEnumerator::ErrorPolicy::STOP_ENUMERATION);
+    bool found_profile = false;
     for (auto path = dirs.Next(); !path.empty() && result.size() < 100; path = dirs.Next()) {
       const auto directory = path.BaseName().AsUTF8Unsafe();
       if (directory != "Default" && !base::StartsWith(directory, "Profile ")) continue;
       if (!base::DirectoryExists(path.AppendASCII("Sessions"))) continue;
+      found_profile = true;
       result.push_back({base::Uuid::GenerateRandomV4().AsLowercaseString(), browser.id, browser.name,
-          browser_import::ProfileName(state, directory), path});
+          browser_import::ProfileName(state, directory), path, root, browser.variant});
+    }
+    if (browser.own_profile && !found_profile && result.size() < 100 &&
+        dirs.GetError() == base::File::FILE_OK && base::DirectoryExists(root.AppendASCII("Sessions"))) {
+      result.push_back({base::Uuid::GenerateRandomV4().AsLowercaseString(), browser.id, browser.name,
+          browser_import::kOwnProfileName, root, root, browser.variant});
+    }
+    if (dirs.GetError() == base::File::FILE_ERROR_ACCESS_DENIED && browser_import::FirstBlocked(blocked_seen, browser)) {
+      found.blocked.push_back({browser.id, browser.name});
     }
   }
-  return result;
+  return found;
 }
+// Whether this platform has a place Arc keeps its sidebar (Arc shipped on
+// macOS and Windows); elsewhere the person chooses the file.
+constexpr bool kArcHasHome = BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN);
+// Arc's sidebar file, or nothing when it has no single place here. Reads the
+// disk on Windows, so it runs on a worker.
 base::FilePath ArcPath() {
 #if BUILDFLAG(IS_MAC)
   return browser_import::DataHome().AppendASCII("Library/Application Support/Arc/StorableSidebar.json");
 #elif BUILDFLAG(IS_WIN)
-  return browser_import::DataHome().AppendASCII("Packages/TheBrowserCompany.Arc_ttt1ap7aakyb4/LocalCache/Local/Arc/StorableSidebar.json");
+  // A Store install's folder ends in its publisher's hash: match by prefix
+  // and take only an unambiguous single package (shipping's
+  // arcSidebarCandidates), never one fixed name.
+  base::FilePath package;
+  base::FileEnumerator packages(browser_import::DataHome().AppendASCII("Packages"), false,
+      base::FileEnumerator::DIRECTORIES, FILE_PATH_LITERAL("TheBrowserCompany.Arc_*"));
+  for (auto path = packages.Next(); !path.empty(); path = packages.Next()) {
+    if (!package.empty()) return {};
+    package = path;
+  }
+  return package.empty() ? base::FilePath() : package.AppendASCII("LocalCache/Local/Arc/StorableSidebar.json");
 #else
   return {};
 #endif
 }
-std::vector<base::FilePath> SessionFiles(const base::FilePath& profile) {
+// Whether Arc's file appears to be here, without reading it (shipping's
+// detectArcSidebar): found, missing, permission or unsupported.
+const char* ArcState() {
+  if (!kArcHasHome) return "unsupported";
+  const auto path = ArcPath();
+  if (path.empty()) return "missing";
+  base::File::Info info;
+  if (base::GetFileInfo(path, &info)) return info.is_directory ? "missing" : "found";
+  return AccessDenied() ? "permission" : "missing";
+}
+std::vector<base::FilePath> SessionFiles(const base::FilePath& profile, bool* denied = nullptr) {
   std::vector<base::FilePath> result;
-  base::FileEnumerator files(profile.AppendASCII("Sessions"), false, base::FileEnumerator::FILES, FILE_PATH_LITERAL("Session_*"));
+  base::FileEnumerator files(profile.AppendASCII("Sessions"), false, base::FileEnumerator::FILES, FILE_PATH_LITERAL("Session_*"),
+      base::FileEnumerator::FolderSearchPolicy::MATCH_ONLY, base::FileEnumerator::ErrorPolicy::STOP_ENUMERATION);
   for (auto path = files.Next(); !path.empty(); path = files.Next()) {
     if (result.size() >= 1000) return {};
     const std::string name = path.BaseName().AsUTF8Unsafe().substr(8);
@@ -51,6 +111,7 @@ std::vector<base::FilePath> SessionFiles(const base::FilePath& profile) {
     base::StringToUint64(b.BaseName().AsUTF8Unsafe().substr(8), &bv);
     return av > bv;
   });
+  if (denied) *denied = files.GetError() == base::File::FILE_ERROR_ACCESS_DENIED;
   return result;
 }
 struct ReadResult { std::string bytes, error; };
@@ -81,6 +142,10 @@ bool LinuxSourceRunning(const base::FilePath& lock) {
   if (!ParseProcessSingletonLock(lock, &hostname, &pid) || hostname.empty() || pid <= 0)
     return false;
   if (hostname != net::GetHostName()) return true;  // A shared profile on another host.
+  // A Flatpak browser's lock names a process id inside its sandbox, which
+  // /proc here cannot answer for: its lock counts as running, as a lock does
+  // on the Mac. The cost of a stale one is being asked to quit that browser.
+  if (lock.value().find("/.var/app/") != std::string::npos) return true;
 
   // Chromium binds a private listening socket and links SingletonSocket to it.
   // Match its kernel inode to an open fd in the lock owner. A zombie has no
@@ -109,10 +174,12 @@ bool LinuxSourceRunning(const base::FilePath& lock) {
   return false;
 }
 #endif
-SourceRead ReadSource(const base::FilePath& profile, bool after_quit) {
+SourceRead ReadSource(const base::FilePath& profile, const base::FilePath& user_data, bool after_quit) {
   SourceRead result;
-  const auto files = SessionFiles(profile);
-  if (files.empty()) { result.newest.error = "empty"; return result; }
+  bool denied = false;
+  const auto files = SessionFiles(profile, &denied);
+  // A folder Blanc may not list is blocked, not empty.
+  if (files.empty()) { result.newest.error = denied ? "permission" : "empty"; return result; }
   // Select the current newest file, including a new checkpoint produced by
   // normal quit, and bind this entire read to it. Never fall back after quit.
   result.exact = files.front();
@@ -120,12 +187,12 @@ SourceRead ReadSource(const base::FilePath& profile, bool after_quit) {
   // A running browser marks its user data folder: on Windows with the
   // lockfile it holds open, elsewhere with a SingletonLock symlink.
 #if BUILDFLAG(IS_WIN)
-  result.running = base::PathExists(profile.DirName().AppendASCII("lockfile"));
+  result.running = base::PathExists(user_data.AppendASCII("lockfile"));
 #elif BUILDFLAG(IS_LINUX)
   result.running = !after_quit && files.size() > 1 &&
-                   LinuxSourceRunning(profile.DirName().AppendASCII("SingletonLock"));
+                   LinuxSourceRunning(user_data.AppendASCII("SingletonLock"));
 #else
-  const auto lock = profile.DirName().AppendASCII("SingletonLock");
+  const auto lock = user_data.AppendASCII("SingletonLock");
   result.running = base::PathExists(lock) || base::IsLink(lock);
 #endif
   if (!after_quit && result.running && files.size() > 1) result.older = ReadStable(files[1], kSessionLimit);

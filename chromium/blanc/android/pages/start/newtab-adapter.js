@@ -72,6 +72,13 @@
   let installedTheme = {};
   const usesStoreTheme = saved => !!installedTheme.id &&
     !(saved.storeThemeWallpaper?.id === installedTheme.id && saved.storeThemeWallpaper.enabled === false);
+  function kickturnArt(value) {
+    // A saved Kickturn from before the picker always means the rider.
+    if (value.kickturnArt === 'carve') return 'carve';
+    if (value.kickturnArt === undefined && value.source !== 'kickturn' &&
+        document.documentElement.dataset.defaultKickturn === 'carve') return 'carve';
+    return 'original';
+  }
   function wallpaper(saved) {
     const value = saved.wallpaper || {};
     const image = !isPrivatePage && value.imageKey === imageKey && imageUrl ? imageUrl
@@ -88,6 +95,7 @@
     return { source: source === 'custom' && !image ? (saved.dynamicWallpaperEnabled ? 'time-of-day' : 'sunrise') : source, image, hasImage: !!image,
       hour24: typeof value.hour24 === 'boolean' ? value.hour24 : undefined,
       shortcuts: value.shortcuts !== false, strokes: value.strokes !== false,
+      kickturnArt: kickturnArt(value),
       kickturnMode: ['light', 'dark'].includes(value.kickturnMode) ? value.kickturnMode : 'auto',
       style: ['auto', 'light', 'dark', 'spotlight'].includes(value.style) ? value.style : 'auto',
       wash: Number.isInteger(value.wash) && value.wash >= 0 && value.wash <= 100 ? value.wash : 100,
@@ -96,7 +104,8 @@
   }
   function saveWallpaper(patch, otherPreferences = {}) {
     const current = read().wallpaper || {};
-    return save({ ...otherPreferences, wallpaper: { ...current, ...patch } }).wallpaper;
+    // Remember the design even when the first edit is a mode or source change.
+    return save({ ...otherPreferences, wallpaper: { ...current, kickturnArt: kickturnArt(current), ...patch } }).wallpaper;
   }
   // The wallpaper choices the Electron profile importer left for this
   // profile's Start Page (blanc/browser/ui/start_page_import.inc). The page
@@ -251,7 +260,8 @@
       const settings = await request('clockRead');
       // Only the solid Allo face gets the new default. Keep explicit
       // weights and the Glass and Flex defaults, including on style changes.
-      if (!settings || isPrivatePage || settings.newtabClockStyle === 'glass' ||
+      if (!settings || (isPrivatePage && ['ios', 'android'].includes(document.documentElement.dataset.platform)) ||
+          settings.newtabClockStyle === 'glass' ||
           settings.newtabClockFont === 'flex') return settings;
       return { newtabClockWeight: 870, ...settings };
     },
@@ -575,6 +585,10 @@
           throw new Error('Unknown Kickturn option');
         return saveWallpaper({ source: 'kickturn', [key]: value });
       },
+      setKickturnArt: async kickturnArt => {
+        if (!['carve', 'original'].includes(kickturnArt)) throw new Error('Unknown Kickturn artwork');
+        return saveWallpaper({ source: 'kickturn', kickturnArt });
+      },
       setKickturnMode: async kickturnMode => {
         if (!['auto', 'light', 'dark'].includes(kickturnMode)) throw new Error('Unknown Kickturn mode');
         return saveWallpaper({ source: 'kickturn', kickturnMode });
@@ -828,22 +842,25 @@
         // Native unavailable: the band keeps its sampled color.
       } finally {
         busy = false;
-        if (again) { again = false; const force = forceNext; forceNext = false; schedule(force); }
+        // A queued publish has already waited. Flush the newest state on reply.
+        if (again) { again = false; schedule(false, true); }
       }
     }
-    function schedule(force = false) {
+    function schedule(force = false, immediate = false) {
       forceNext ||= force;
       clearTimeout(timer);
       const flush = () => { const now = forceNext; forceNext = false; publish(now); };
       // The band starts its own compositor transition. Send the target
       // before this frame paints instead of debouncing it like a resize.
-      if (document.body?.hasAttribute('data-kickturn-swap')) flush();
+      if (immediate || document.body?.hasAttribute('data-kickturn-swap')) flush();
       else timer = setTimeout(flush, 40);
     }
     // Native calls this when Match site colors changes.
     window.blancIslandBackdropRefresh = () => schedule(true);
     const start = () => {
-      const observer = new MutationObserver(() => schedule());
+      // Start and cancellation must both reach the band in the same frame.
+      const observer = new MutationObserver(records =>
+        schedule(false, records.some(record => record.attributeName === 'data-launch-sunrise-at')));
       const watchLayers = () => {
         for (const layer of document.querySelectorAll('.start-wallpaper-layer'))
           observer.observe(layer, { attributes: true, attributeFilter: ['class', 'style', 'data-wallpaper-phase'] });

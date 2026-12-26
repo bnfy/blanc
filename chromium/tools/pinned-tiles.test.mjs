@@ -106,11 +106,11 @@ test('the docked rail keeps its solid ground, spaced rows and raised 48px pins',
   assert.doesNotMatch(styles, /\.vertical-tabs-rail \{[^}]*background-image:/);
   assert.match(styles, /\.vertical-tabs-rail::after \{[^}]*inset: 0 0 0 auto;\s*width: 1px;[^}]*background: var\(--hairline\);/);
   assert.match(styles, /\.vertical-tabs-section \{[^}]*gap: 4px;/);
-  assert.doesNotMatch(styles, /\.vertical-tab-row(?:\.active)? \{[^}]*\b(?:border|box-shadow):/);
-  assert.match(styles, /\.vertical-tab-row\.active \{\s*background: var\(--surface\);/);
+  assert.doesNotMatch(styles, /\.vertical-tab-row \{[^}]*\b(?:border|box-shadow):/);
+  assert.match(styles, /\.vertical-tab-row\.active:not\(\.selected\) \{\s*background: var\(--island-paper\);\s*box-shadow: var\(--island-lift\);/);
   const tiles = read('prototype.css');
-  assert.match(styles, /--radius-md: 10px;/);
-  assert.match(tiles, /\[data-tiles\] > \.vertical-tab-row,[^}]*height: 48px;[^}]*border-radius: var\(--radius-md\);/);
-  assert.match(tiles, /\[data-tiles\] > \.vertical-tab-row \.vertical-tab-favicon,[^}]*width: 20px;\s*height: 20px;/);
-  assert.match(tiles, /\[data-tiles\] > \.vertical-tab-row\.active \{\s*background: var\(--surface\);\s*border-color: var\(--raised-edge\);\s*box-shadow:/);
+  assert.match(tiles, /\[data-tiles\] > \.vertical-tab-row,[^}]*height: 48px;/);
+  assert.match(tiles, /\[data-tiles\] > \.vertical-tab-row,\s*\.island-drag-section[^{}]+\{[^}]*border-radius: 14px;\s*box-shadow: var\(--island-lift\);/);
+  assert.match(tiles, /\[data-tiles\] > \.vertical-tab-row \.vertical-tab-favicon,[^}]*width: 23px;\s*height: 23px;/);
+  assert.match(tiles, /\[data-tiles\] > \.vertical-tab-row\.active,[^}]*background: var\(--island-paper\);\s*box-shadow: inset 0 0 0 1\.5px var\(--accent\), var\(--island-lift\);/);
 });

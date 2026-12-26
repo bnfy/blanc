@@ -62,7 +62,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   let shieldSaving = false;
   let shieldSaveGeneration = 0;
   const capturePop = document.getElementById('capturePop');
-  const capturePopHead = document.getElementById('capturePopHead');
+  const capturePopClose = document.getElementById('capturePopClose');
   const capturePopRows = document.getElementById('capturePopRows');
   const switcherCard = document.getElementById('switcherCard');
   const switcherTiles = document.getElementById('switcherTiles');
@@ -228,6 +228,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   const bangIconObserver = new IntersectionObserver((entries) => bangIconVisibility(entries));
   // What Enter acts on — rebuilt on every list render.
   let visibleCommands = [];
+  let selectedCommand = null;
   let visibleResults = [];
   // Result text for a command that deliberately leaves the panel open. A
   // generation prevents a late IPC result from repainting a newer query or a
@@ -551,7 +552,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     el.style.backgroundImage = '';
     el.textContent = '';
     if (!tab || tab.isLoading) return;
-    if (tab.url.startsWith('blanc://')) {
+    if (tab.url === 'blanc://newtab/') {
+      el.classList.add('start-page');
+    } else if (tab.url.startsWith('blanc://')) {
       // CSS supplies the reviewed internal-page artwork consistently across
       // the resting pill, glance picker, overlay rows, and dot peeks.
       el.classList.add('internal');
@@ -820,6 +823,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     faviconWrap.className = 'row-favicon-wrap';
     const favicon = document.createElement('span');
     setFavicon(favicon, tab);
+    if (tab.pinned && !tab.groupId && !tab.isLoading && tab.favicon) window.checkFaviconContrast(favicon, tab);
     faviconWrap.append(favicon);
     if (tab.muted) {
       const muteBadge = document.createElement('span');
@@ -1297,6 +1301,15 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // From ⌘L the menu hangs from the panel's bottom edge (spec D18); keep it
   // there as the panel reshapes under it (typing, results, a folded group).
   new ResizeObserver(() => { if (workspaceSwitcherOpen) layoutWorkspaceSwitcher(); }).observe(islandPanel);
+
+  // Keep the full command hint as the accessible name at compact widths.
+  addressInput.setAttribute('aria-label', blancI18n.t('panel.addressPlaceholder'));
+  new ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width;
+    if (!width) return;
+    const hint = blancI18n.t(width < 320 ? 'pill.placeholder' : 'panel.addressPlaceholder');
+    if (addressInput.placeholder !== hint) addressInput.placeholder = hint;
+  }).observe(addressInput);
   function paintWorkspaceSwitcher() { workspaceUI.render(); }
   function openWorkspaceSwitcher() { workspaceUI.open(); }
   function toggleWorkspaceSwitcher() { workspaceUI.toggle(); }
@@ -1652,9 +1665,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     }
   }
 
-  function commandRow(command, isTop) {
+  function commandRow(command, isActive) {
     const row = document.createElement('div');
-    row.className = 'island-row' + (isTop ? ' active' : '');
+    row.className = 'island-row command-row' + (isActive ? ' active' : '');
 
     const name = document.createElement('span');
     name.className = 'row-cmd';
@@ -1665,7 +1678,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     hint.textContent = command.hint;
 
     row.append(name, hint);
-    if (isTop) row.append(enterGlyph());
+    if (isActive) row.append(enterGlyph());
     row.addEventListener('click', () => runCommand(command));
     return row;
   }
@@ -1765,23 +1778,34 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     glyph.innerHTML = __blancMarkup.createHTML(ICONS.reopen);
     const title = document.createElement('span');
     title.className = 'row-title';
-    title.textContent = entry.tabCount > 1
+    const counted = entry.tabCount > 1
       ? blancI18n.t('closed.groupTitle', { title: entry.title, count: entry.tabCount })
       : entry.title;
+    // A closed window is named after the page it showed. Its tab count stands
+    // apart, so a long title fading out never hides that it is a whole window.
+    const windowOfTabs = entry.window && entry.tabCount > 1;
+    title.textContent = windowOfTabs ? entry.title : counted;
     if(entry.fromName)title.textContent+=' · '+blancI18n.t('sharedSpaces.closedOn',{device:entry.fromName});
     title.dataset.i18nIgnore = ''; // a closed page or group title is data
     const forget = document.createElement('button');
     forget.type = 'button';
     forget.className = 'row-close closed-forget';
     forget.dataset.tooltip = blancI18n.t('closed.forget');
-    forget.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: forget.dataset.tooltip, title: title.textContent }));
+    forget.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: forget.dataset.tooltip, title: windowOfTabs ? counted : title.textContent }));
     forget.dataset.i18nIgnore = 'aria-label'; // carries the closed page title
     forget.innerHTML = __blancMarkup.createHTML(ICONS.close);
     forget.addEventListener('click', (event) => {
       event.stopPropagation();
       window.browserAPI.forgetClosedEntry(entry.id);
     });
-    row.append(glyph, title, forget);
+    row.append(glyph, title);
+    if (windowOfTabs) {
+      const count = document.createElement('span');
+      count.className = 'row-sub closed-count';
+      count.textContent = blancI18n.t('result.groupCount', { count: entry.tabCount });
+      row.append(count);
+    }
+    row.append(forget);
     const reopen = () => {
       window.browserAPI.closeOverlay();
       window.browserAPI.reopenClosedEntry(entry.id);
@@ -2125,6 +2149,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   function resultRow(result, isActive, isEnterTarget) {
     const row = document.createElement('div');
     row.className = 'island-row' + (isActive ? ' active' : '');
+    row.dataset.resultKind = result.kind;
 
     // Groups lead with the same caret as section headers (no mini-dot cluster);
     // search completions use a magnifier; every page-like result keeps the
@@ -2696,11 +2721,14 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       visibleCommands = COMMANDS.filter((c) =>
         c.available !== false && (slashWord === '/'
           || [c.cmd, ...(c.aliases ?? [])].some((name) => name.startsWith(slashWord))));
+      // Keep the choice across a background tab update, never across edits.
+      if (!visibleCommands.includes(selectedCommand)) selectedCommand = visibleCommands[0] ?? null;
       islandList.replaceChildren(
         ...(visibleCommands.length
-          ? visibleCommands.map((c, i) => commandRow(c, i === 0))
+          ? visibleCommands.map(c => commandRow(c, c === selectedCommand))
           : [emptyRow(blancI18n.t('list.noCommand'))])
       );
+      islandList.querySelector('.command-row.active')?.scrollIntoView({ block: 'nearest' });
     } else if (inputTouched && value.trim()) {
       const query = value.trim();
       // When the input is itself an address, Enter navigates (see the keydown
@@ -2734,6 +2762,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
         const notice = emptyRow(elsewhereNotice);
         notice.classList.add('command-notice');
         islandList.prepend(notice);
+      }
+      if (selectedResultIndex >= 0) {
+        islandList.querySelector('.island-row.active')?.scrollIntoView({ block: 'nearest' });
       }
     } else {
       selectedResultIndex = -1;
@@ -3152,7 +3183,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       renderDisplayShare(purpose);
     } else if (next === 'capture') {
       renderCapturePop();
-      capturePopRows.querySelector('.capture-pop-stop, .display-share-stop')?.focus();
+      const stop = capturePopRows.querySelector(purpose?.display ? '.display-share-stop' : '.capture-pop-stop');
+      (stop || capturePopClose).focus();
     } else if (next === 'switcher') {
       const previousPick = switcherModel ? switcherModel.tabIds[switcherModel.pick] : undefined;
       switcherModel = purpose?.switcher ?? null;
@@ -3219,6 +3251,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     ['path', { d: 'M5.87 3.75 L6.68 3.75 C10.17 3.75 10.75 4.35 10.75 8 L10.75 8 C10.75 11.64 10.17 12.25 6.68 12.25 L5.87 12.25 C2.38 12.25 1.81 11.64 1.81 8 L1.81 8 C1.81 4.35 2.38 3.75 5.87 3.75 Z' }],
     ['path', { d: 'M11.2 6.69 L12.89 5.79 A1.21 1.21 0 0 1 14.75 6.92 L14.75 9.07 A1.21 1.21 0 0 1 12.89 10.20 L11.2 9.30 A0.81 0.81 0 0 1 10.75 8.54 L10.75 7.45 A0.81 0.81 0 0 1 11.2 6.69 Z' }],
   ];
+  const MONITOR_SHAPES = [['path', { d: 'M5.52 2.25 L10.76 2.25 C13.75 2.25 14.25 2.78 14.25 6.01 L14.25 6.98 C14.25 10.21 13.75 10.75 10.76 10.75 L5.52 10.75 C2.28 10.75 1.75 10.21 1.75 6.98 L1.75 6.01 C1.75 2.78 2.28 2.25 5.52 2.25 Z' }], ['path', { d: 'M8.25 10.75 L8.25 13.25 M5.40 13.25 L10.87 13.25' }]];
   function captureGlyph(shapes) {
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', '0 0 16 16');
@@ -3232,83 +3265,100 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return svg;
   }
 
-  // Renders from the last tabs:updated broadcast, exactly like the shield —
-  // rows appear/disappear live while the popover is open (main closes it
-  // itself when the list empties).
+  capturePopClose.addEventListener('click', () => window.browserAPI.closeOverlay('escape'));
+
+  // A real pair of sibling buttons. Jumping to a tab must never stop it.
+  function captureRow({ kind, id, host, detail, icons, label, stopLabel, onGo, onStop }) {
+    const li = document.createElement('li');
+    li.className = kind + '-row';
+    li.dataset.session = kind + ':' + id;
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.className = kind + '-go';
+    go.setAttribute('aria-label', label);
+    go.dataset.i18nIgnore = 'aria-label';
+    const glyphs = document.createElement('span');
+    glyphs.className = 'capture-pop-glyphs';
+    for (const icon of icons) glyphs.append(captureGlyph(icon));
+    const text = document.createElement('span');
+    text.className = 'capture-pop-text';
+    if (host) {
+      const name = document.createElement('bdi');
+      name.className = 'host';
+      for (const part of host.split(/(?<=\.)/)) {
+        if (name.firstChild) name.append(document.createElement('wbr'));
+        name.append(part);
+      }
+      name.dataset.i18nIgnore = '';
+      text.append(name);
+    }
+    const description = document.createElement('span');
+    description.className = kind + '-title';
+    description.textContent = detail;
+    text.append(description);
+    go.append(glyphs, text);
+    go.addEventListener('click', onGo);
+    const stop = document.createElement('button');
+    stop.type = 'button';
+    stop.className = kind + '-stop';
+    stop.textContent = blancI18n.t(kind === 'display-share' ? 'share.stop' : 'capture.stop');
+    stop.setAttribute('aria-label', stopLabel);
+    stop.dataset.i18nIgnore = 'aria-label';
+    stop.addEventListener('click', onStop);
+    li.append(go, stop);
+    return li;
+  }
+
+  let captureRowKey;
   function renderCapturePop() {
+    if (activeTab()?.private) document.documentElement.dataset.theme = 'private';
+    else delete document.documentElement.dataset.theme;
     const rows = state.capturePopover?.rows ?? [];
     const shares = state.displayShares ?? [];
-    capturePopHead.textContent = rows.length === 0 && shares.length > 0
-      ? blancI18n.t('capture.pop.sharing')
-      : blancI18n.t('capture.pop.inUse');
-    const micItems = rows.map((row) => {
-      // Two REAL sibling buttons in a plain list item — a role=button row
-      // wrapping the Stop button would be an invalid accessibility tree
-      // (no interactive content inside a button), and native buttons get
-      // Enter/Space handling for free.
-      const li = document.createElement('li');
-      li.className = 'capture-pop-row';
-      const hostLabel = row.host || blancI18n.t('capture.popupWindow');
-      const go = document.createElement('button');
-      go.className = 'capture-pop-go';
-      go.setAttribute('aria-label', row.audio && row.video ? blancI18n.t('capture.row.goBoth', { host: hostLabel })
-        : row.video ? blancI18n.t('capture.row.goCamera', { host: hostLabel })
-          : blancI18n.t('capture.row.goMicrophone', { host: hostLabel }));
-      go.dataset.i18nIgnore = 'aria-label'; // carries the host
-      const glyphs = document.createElement('span');
-      glyphs.className = 'capture-pop-glyphs';
-      if (row.audio) glyphs.append(captureGlyph(MIC_SHAPES));
-      if (row.video) glyphs.append(captureGlyph(CAM_SHAPES));
-      const host = document.createElement('span');
-      host.className = 'host';
-      host.textContent = hostLabel;
-      if (row.host) host.dataset.i18nIgnore = ''; // a host name
-      go.append(glyphs, host);
-      go.addEventListener('click', () => window.browserAPI.captureFocus(row.surfaceId));
-      const stop = document.createElement('button');
-      stop.className = 'capture-pop-stop';
-      stop.textContent = blancI18n.t('capture.stop');
-      stop.setAttribute('aria-label', row.audio && row.video ? blancI18n.t('capture.row.stopBoth', { host: hostLabel })
-        : row.video ? blancI18n.t('capture.row.stopCamera', { host: hostLabel })
-          : blancI18n.t('capture.row.stopMicrophone', { host: hostLabel }));
-      stop.dataset.i18nIgnore = 'aria-label'; // carries the host
-      stop.addEventListener('click', () => window.browserAPI.captureStop(row.surfaceId));
-      li.append(go, stop);
-      return li;
-    });
-    const shareItems = shares.map((row) => {
-      const li = document.createElement('li');
-      li.className = 'display-share-row';
-      const titleText = row.pending ? blancI18n.t('share.row.pending')
-        : row.surfaceLabel ? blancI18n.t('share.row.sharing', { surface: row.surfaceLabel })
-          : blancI18n.t('share.row.sharingScreen');
-      const audioText = row.computerAudio ? blancI18n.t('share.audioOn') : blancI18n.t('share.audioOff');
-      const go = document.createElement('button');
-      go.type = 'button';
-      go.className = 'display-share-go';
-      go.setAttribute('aria-label', blancI18n.t('share.row.label', { title: titleText, audio: audioText }));
-      const title = document.createElement('span');
-      title.className = 'display-share-title';
-      title.textContent = titleText;
-      const audio = document.createElement('span');
-      audio.className = 'display-share-audio';
-      audio.textContent = audioText;
-      go.append(title, audio);
-      go.addEventListener('click', () => {
-        if (row.tabId) window.browserAPI.switchTab(row.tabId);
+    // Background tab updates shouldn't replace the button under the pointer
+    // or steal keyboard focus. Keep the same target through session changes.
+    const key = JSON.stringify([rows, shares]);
+    if (key === captureRowKey) return;
+    captureRowKey = key;
+    const focused = document.activeElement;
+    const session = capturePopRows.contains(focused) && focused.closest('li')?.dataset.session;
+    const devices = rows.map(row => {
+      const host = row.host || blancI18n.t('capture.popupWindow');
+      const both = row.audio && row.video;
+      const icons = [];
+      if (row.audio) icons.push(MIC_SHAPES);
+      if (row.video) icons.push(CAM_SHAPES);
+      return captureRow({
+        kind: 'capture-pop', id: row.surfaceId, host, icons,
+        detail: blancI18n.t(both ? 'capture.devicesBoth' : row.video ? 'settings.permissions.video' : 'settings.permissions.audio'),
+        label: blancI18n.t(both ? 'capture.row.goBoth' : row.video ? 'capture.row.goCamera' : 'capture.row.goMicrophone', { host }),
+        stopLabel: blancI18n.t(both ? 'capture.row.stopBoth' : row.video ? 'capture.row.stopCamera' : 'capture.row.stopMicrophone', { host }),
+        onGo: () => window.browserAPI.captureFocus(row.surfaceId),
+        onStop: () => window.browserAPI.captureStop(row.surfaceId),
       });
-      const stop = document.createElement('button');
-      stop.type = 'button';
-      stop.className = 'display-share-stop';
-      stop.textContent = blancI18n.t('share.stop');
-      stop.setAttribute('aria-label', row.surfaceLabel
-        ? blancI18n.t('share.stopLabel', { surface: row.surfaceLabel })
-        : blancI18n.t('share.stopLabelScreen'));
-      stop.addEventListener('click', () => window.browserAPI.stopDisplayShare(row.shareId));
-      li.append(go, stop);
-      return li;
     });
-    capturePopRows.replaceChildren(...micItems, ...shareItems);
+    const displays = shares.map(row => {
+      // The native indicator knows the requesting origin and surface kind.
+      // Its computerAudio placeholder is not evidence that audio is off.
+      const host = URL.parse(row.origin)?.host || '';
+      const title = row.pending ? blancI18n.t('share.row.pending')
+        : row.surfaceLabel ? blancI18n.t('share.row.sharing', { surface: row.surfaceLabel })
+          : row.description || blancI18n.t('share.row.sharingScreen');
+      return captureRow({
+        kind: 'display-share', id: row.shareId, host, detail: title, icons: [MONITOR_SHAPES],
+        label: host ? blancI18n.t('share.row.goToTab', { origin: host, title }) : title,
+        stopLabel: [blancI18n.t('share.stop'), host, title].filter(Boolean).join(' — '),
+        onGo: () => { if (row.tabId) window.browserAPI.captureFocus(row.tabId); },
+        onStop: () => window.browserAPI.stopDisplayShare(row.shareId),
+      });
+    });
+    const items = [...devices, ...displays];
+    capturePopRows.replaceChildren(...items);
+    if (session) {
+      const row = items.find(item => item.dataset.session === session);
+      const target = row && [...row.children].find(button => button.className === focused.className);
+      (target || capturePopClose).focus();
+    }
   }
 
   // Renders from the last tabs:updated broadcast — main recomputes
@@ -3326,11 +3376,16 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     shieldPopChooser.hidden = !shieldChoosing;
     shieldPopBack.hidden = !shieldChoosing;
     shieldPop.dataset.step = shieldChoosing ? 'chooser' : 'summary';
-    document.getElementById('shieldPopSiteControl').hidden = v.variant === 'ublock';
+    document.getElementById('shieldPopSiteControl').hidden = v.variant !== 'site';
     shieldPopLabel.textContent = blancI18n.t('shield.adBlocking');
     shieldPopOnOff.textContent = v.variant === 'ublock' ? '' : v.on ? blancI18n.t('shield.on') : blancI18n.t('shield.off');
     const controls = v.controls;
     shieldPop.dataset.restartPending = String(controls.restartPending);
+    shieldPop.dataset.blocking = String(v.variant === 'site' && v.on);
+    shieldPop.querySelector('.shield-pop-art').hidden = controls.active !== 'blanc';
+    shieldPop.querySelector('.shield-pop-eyebrow').hidden = controls.hidden === true;
+    // The startup and failure messages already name the provider.
+    shieldPop.querySelector('.shield-pop-provider-row').hidden = controls.hidden && v.variant === 'recovery';
     for (const input of shieldPopProvider.querySelectorAll('input')) input.checked = input.value === (shieldChoosing ? shieldDraft : controls.choice);
     shieldPopProvider.disabled = controls.disabled || shieldSaving;
     shieldPopChangeProvider.hidden = controls.hidden === true;
@@ -3349,6 +3404,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       ? blancI18n.t('shield.restartNeeded') : blancI18n.t('shield.restartNote');
     shieldPopProvider.querySelector('[value="ublock-origin"]').disabled = !controls.ublockAvailable;
     if (shieldPopProviderStatus.textContent !== controls.detail) shieldPopProviderStatus.textContent = controls.detail;
+    shieldPopProviderStatus.hidden = !controls.detail;
     shieldPopProviderScope.textContent = controls.scope;
     shieldPopProviderScope.hidden = !controls.scope;
     shieldPopAvailability.textContent = controls.availability;
@@ -3365,7 +3421,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     document.getElementById('shieldPopConnectionValue').textContent = connectionLabel ?? '';
     shieldPopConnection.hidden = !connectionLabel;
     shieldPopConnection.classList.toggle('insecure', v.connection === 'http');
-    shieldPopCount.textContent = v.countLine;
+    if (shieldPopCount.textContent !== v.countLine) shieldPopCount.textContent = v.countLine;
     shieldPopNote.hidden = v.variant !== 'site';
     // Dark websites (F42): the same flip as /dark-site. `on` describes the
     // site while Blanc is dark, so the switch keeps meaning while it's light.
@@ -3455,9 +3511,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       shieldPopChooserError.hidden = false;
     }
   });
-  shieldPop.addEventListener('keydown', event => {
+  for (const pop of [shieldPop, capturePop]) pop.addEventListener('keydown', event => {
     if (event.key !== 'Tab') return;
-    const controls = [...shieldPop.querySelectorAll('button:not(:disabled), input:not(:disabled)')].filter(item => item.getClientRects().length);
+    const controls = [...pop.querySelectorAll('button:not(:disabled), input:not(:disabled)')].filter(item => item.getClientRects().length);
     const first = controls[0], last = controls.at(-1);
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
@@ -3501,7 +3557,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
    * when the overlay is starved of frames for a moment (100–550 ms has been
    * measured mid-expand) the panel froze and then jumped most of the way at
    * once. Capping how far one frame may advance turns a stall into a pause. */
-  const MORPH_MS = 300;          // the contents' 60 ms delay + 160 ms fade in styles.css finish inside this
+  const MORPH_MS = 300;
   const MORPH_MAX_STEP_MS = 50;  // a longer gap between frames is a stall, not time to make up
   const RETRACT_MS = 200; // keep in step with OVERLAY_RETRACT_MS in main.js
   const SPACES_EXIT_MS = 340; // the Spaces menu's display transition in styles.css
@@ -3535,7 +3591,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   /** The contents' opacity when the height is at p: they appear as the
    * width starts to grow, so the address row widens with the island. */
   function morphContentOpacity(p) {
-    return Math.min(1, Math.max(0, (p - 0.3) / 0.4));
+    const x = Math.min(1, Math.max(0, (p - 0.3) / 0.4));
+    return x * x * (3 - 2 * x);
   }
 
   function morphEase(x) {
@@ -3833,6 +3890,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     namePrompt = null;
     clearWorkspacePopoverEditors();
     closeWorkspaceSwitcher();
+    selectedCommand = null;
     selectedResultIndex = -1;
     resetSearchSuggestions();
   });
@@ -3988,6 +4046,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   });
   addressInput.addEventListener('input', (e) => {
     elsewhereNotice = '';
+    selectedCommand = null;
     // Typing switches the list out of its resting mode: end any drag first.
     islandDrag.cancel();
     siteInfoOpen = false;
@@ -4054,6 +4113,14 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       return;
     }
     const unmodifiedArrow = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+    if (unmodifiedArrow && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && visibleCommands.length) {
+      e.preventDefault();
+      const delta = e.key === 'ArrowDown' ? 1 : -1;
+      const count = visibleCommands.length;
+      selectedCommand = visibleCommands[(visibleCommands.indexOf(selectedCommand) + delta + count) % count];
+      renderList();
+      return;
+    }
     if (
       unmodifiedArrow
       && (e.key === 'ArrowDown' || e.key === 'ArrowUp')
@@ -4072,8 +4139,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       return;
     }
     if (e.key !== 'Enter' || e.isComposing) return;
-    if (visibleCommands.length) {
-      runCommand(visibleCommands[0]);
+    if (visibleCommands.length && selectedCommand) {
+      runCommand(selectedCommand);
     } else if (selectedResultIndex >= 0 && visibleResults[selectedResultIndex]) {
       // Arrow navigation is an explicit choice, so it may select a completion,
       // weak local match, or local result while address-shaped text is typed.

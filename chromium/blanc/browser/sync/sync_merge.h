@@ -53,8 +53,20 @@ inline constexpr std::array<SettingMapping, 7> kSettings = {{
 // Values are canonical JSON. Unknown/unsupported values never get republished.
 // As SyncedSettings does, a remote setting wins simultaneous edits; a purely
 // local edit goes through settings.setSettings and shipping's Lamport clocks.
+// `remote_chosen`: some device set the runner's value, so it carries a clock.
+// The runner starts with shipping's defaults, which nobody chose. With
+// nothing agreed yet (Sync was just turned on), such a default never replaces
+// this device's setting; the device's own is published instead.
 Direction SettingDirection(std::string_view local, std::string_view remote,
                            const std::optional<std::string>& seen,
-                           bool supported);
+                           bool supported, bool remote_chosen);
+// Whether some device chose the runner's value: shipping stamps a clock on
+// every setting a device sets and none on its defaults.
+bool RunnerSettingChosen(double clock);
+// Whether this device may offer its own value for a default once more. A
+// publish can fail or be refused, and the default stays without a clock: the
+// device's value is offered a few times and then left as it is. It is never
+// replaced by a default.
+bool MayOfferSetting(int offers);
 }  // namespace blanc::sync_merge
 #endif

@@ -1,0 +1,200 @@
+{
+   "checksum": "1076fcf39c282d6d9d8ecf8580bda076",
+   "roots": {
+      "bookmark_bar": {
+         "children": [ {
+            "date_added": "13442704072328247",
+            "date_last_used": "0",
+            "guid": "d74cfaed-7717-40c0-849a-936690bc738a",
+            "id": "11",
+            "name": "Bar item",
+            "type": "url",
+            "url": "https://bar.example/"
+         }, {
+            "children": [ {
+               "date_added": "13442704072336398",
+               "date_last_used": "0",
+               "guid": "bb0a5146-f055-4eef-b5e2-ce87f07a6720",
+               "id": "13",
+               "name": "In a folder",
+               "type": "url",
+               "url": "https://folder.example/"
+            }, {
+               "children": [ {
+                  "date_added": "13442704072353456",
+                  "date_last_used": "0",
+                  "guid": "445dce8c-86cf-4d78-8e66-4d53cb854d1b",
+                  "id": "15",
+                  "name": "Two folders down",
+                  "type": "url",
+                  "url": "https://deeper.example/"
+               } ],
+               "date_added": "13442704072351641",
+               "date_last_used": "0",
+               "date_modified": "13442704072353456",
+               "guid": "27e67913-0a5c-4ca2-85ff-c478718c0959",
+               "id": "14",
+               "name": "Deeper",
+               "type": "folder"
+            } ],
+            "date_added": "13442704072332595",
+            "date_last_used": "0",
+            "date_modified": "13442704072353041",
+            "guid": "4ea19e88-0d13-43f2-9c08-2da36f11c66c",
+            "id": "12",
+            "name": "Reading",
+            "type": "folder"
+         } ],
+         "date_added": "13442703902371526",
+         "date_last_used": "0",
+         "date_modified": "13442704072332851",
+         "guid": "0bc5d13f-2cba-5d74-951f-3f233fe6c908",
+         "id": "1",
+         "name": "Bookmarks bar",
+         "type": "folder"
+      },
+      "custom_root": {
+         "pinboard": {
+            "children": [ {
+               "date_added": "13442704072362929",
+               "date_last_used": "0",
+               "guid": "3ae0ef40-ecbb-4faf-9aac-2735bd96d0c5",
+               "id": "20",
+               "name": "Pinboard item",
+               "type": "url",
+               "url": "https://pinboard.example/"
+            } ],
+            "date_added": "13442703902371621",
+            "date_last_used": "0",
+            "date_modified": "13442704072362929",
+            "guid": "00000000-0000-4000-a000-000000000907",
+            "id": "7",
+            "name": "Pinboard",
+            "type": "folder"
+         },
+         "speedDial": {
+            "children": [ {
+               "children": [ {
+                  "date_added": "13442704072357257",
+                  "date_last_used": "0",
+                  "guid": "b85dc671-7b56-4704-97da-044079ca27b2",
+                  "id": "19",
+                  "name": "Speed dial item",
+                  "type": "url",
+                  "url": "https://speeddial.example/"
+               } ],
+               "date_added": "13442703902396590",
+               "date_last_used": "0",
+               "date_modified": "13442704072357257",
+               "guid": "60e9b6ab-4a97-4dce-b98a-e455bdfd0eca",
+               "id": "10",
+               "meta_info": {
+                  "speed_dial_root_folder_guid": "1a8dcd84-4bd5-4ac2-accc-33f8154b9fac"
+               },
+               "name": "blanc-android-build",
+               "type": "folder"
+            } ],
+            "date_added": "13442703902371613",
+            "date_last_used": "0",
+            "date_modified": "0",
+            "guid": "00000000-0000-4000-a000-000000000904",
+            "id": "6",
+            "name": "Speed Dials",
+            "type": "folder"
+         },
+         "trash": {
+            "children": [ {
+               "date_added": "13442704072363579",
+               "date_last_used": "0",
+               "guid": "d2bff2a0-8614-40d9-aab2-ac08b3b7c414",
+               "id": "21",
+               "name": "Deleted item",
+               "type": "url",
+               "url": "https://deleted.example/"
+            } ],
+            "date_added": "13442703902371636",
+            "date_last_used": "0",
+            "date_modified": "13442704072363579",
+            "guid": "00000000-0000-4000-a000-000000000905",
+            "id": "9",
+            "name": "Trash",
+            "type": "folder"
+         },
+         "unsorted": {
+            "children": [ {
+               "date_added": "13442704072355829",
+               "date_last_used": "0",
+               "guid": "a1a45490-ff0e-4759-bc55-34e1dab21f1d",
+               "id": "17",
+               "name": "Unsorted item",
+               "type": "url",
+               "url": "https://unsorted.example/"
+            } ],
+            "date_added": "13442703902371597",
+            "date_last_used": "0",
+            "date_modified": "13442704072363365",
+            "guid": "00000000-0000-4000-a000-000000000901",
+            "id": "4",
+            "name": "Unsorted bookmarks",
+            "type": "folder"
+         },
+         "unsyncedPinboard": {
+            "children": [  ],
+            "date_added": "13442703902371629",
+            "date_last_used": "0",
+            "date_modified": "0",
+            "guid": "00000000-0000-4000-a000-000000000908",
+            "id": "8",
+            "name": "Unsynchronized Pinboard",
+            "type": "folder"
+         },
+         "userRoot": {
+            "children": [ {
+               "date_added": "13442704072353774",
+               "date_last_used": "0",
+               "guid": "7920569f-43f7-48fe-8f84-78351064929d",
+               "id": "16",
+               "name": "Other item",
+               "type": "url",
+               "url": "https://other.example/"
+            } ],
+            "date_added": "13442703902371606",
+            "date_last_used": "0",
+            "date_modified": "13442704072353774",
+            "guid": "00000000-0000-4000-a000-000000000902",
+            "id": "5",
+            "name": "Other bookmarks",
+            "type": "folder"
+         }
+      },
+      "other": {
+         "children": [ {
+            "date_added": "13442704072356783",
+            "date_last_used": "0",
+            "guid": "094be1a3-962a-4aa2-84a5-db916aafa3bb",
+            "id": "18",
+            "name": "Imported item",
+            "type": "url",
+            "url": "https://imported.example/"
+         } ],
+         "date_added": "13442703902371526",
+         "date_last_used": "0",
+         "date_modified": "13442704072356783",
+         "guid": "82b081ec-3dd3-529c-8475-ab6c344590dd",
+         "id": "2",
+         "name": "Imported bookmarks",
+         "type": "folder"
+      },
+      "synced": {
+         "children": [  ],
+         "date_added": "13442703902371526",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "4cf2e351-0e85-532b-bb37-df045d8f8d0f",
+         "id": "3",
+         "name": "Mobile bookmarks",
+         "type": "folder"
+      }
+   },
+   "version": 1
+}

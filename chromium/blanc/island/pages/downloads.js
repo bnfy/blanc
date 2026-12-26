@@ -55,6 +55,12 @@
       title.className = 'title file-name';
       title.title = d.filename;
       const { stem, ext } = window.blancDownloadsRow.splitFileName(d.filename);
+      // A visual index only. Keep the complete filename (including its real
+      // suffix) in the title, even for unfamiliar or very long extensions.
+      const type = document.createElement('span');
+      type.className = 'file-type';
+      type.setAttribute('aria-hidden', 'true');
+      if (/^\.[a-z0-9]{1,4}$/i.test(ext)) type.textContent = ext.slice(1).toUpperCase();
       const stemEl = document.createElement('span');
       stemEl.className = 'stem';
       stemEl.textContent = stem;
@@ -116,7 +122,7 @@
         show: () => mkBtn(t('downloads.show'), t('downloads.showLabel', file), () => api.show(d.id), 'show'),
       };
       for (const action of window.blancDownloadsRow.rowActions(d)) actions.append(ACTIONS[action]());
-      row.append(main, meta, actions);
+      row.append(type, main, meta, actions);
       list.append(row);
     }
     if (focusedAction) {

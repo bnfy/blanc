@@ -10,22 +10,33 @@ const origin = 'https://island.test';
 let browser;
 after(() => browser?.close());
 
-async function open(t, path, clockRead = {}, platform = null, desktop = 'MacIntel') {
+async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacIntel',
+    firstRun, release = false, launchSunrise = false, motion = 'reduce', beforeLoad} = {}) {
   browser ??= await chromium.launch({chromiumSandbox: true, ...(fs.existsSync(chromium.executablePath())
     ? {executablePath: chromium.executablePath()} : {channel: 'chrome'})});
-  const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: 'light', reducedMotion: 'reduce'});
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: 'light', reducedMotion: motion});
   t.after(() => page.close());
   page.setDefaultTimeout(5000);
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin === origin && url.pathname === '/ui-language.js')
       return route.fulfill({contentType: 'text/javascript', body: "document.documentElement.dataset.visualTheme='champagne'" +
+        (release ? ";document.documentElement.dataset.defaultKickturn='carve'" : '') +
         (platform ? `;document.documentElement.dataset.platform='${platform}'` : '')});
+    // The native SurfaceStylesheet appends the desktop-only tour styles.
+    if (url.origin === origin && url.pathname === '/pages/pages.css' && !platform) {
+      const css = ['pages/pages.css', 'pages/onboarding.css'].map(f => fs.readFileSync(new URL(f, assets), 'utf8'));
+      return route.fulfill({contentType: 'text/css', body: css.join('\n')});
+    }
+    if (platform && url.origin === origin && /^\/pages\/start-page-kickturn(-night)?\.png$/.test(url.pathname)) {
+      const image = new URL('../blanc/android/pages/start/' + url.pathname.split('/').pop(), import.meta.url);
+      return route.fulfill({path: fileURLToPath(image)});
+    }
     const file = new URL(url.pathname.slice(1), assets);
     return url.origin === origin && file.href.startsWith(assets.href) && fs.existsSync(file)
       ? route.fulfill({path: fileURLToPath(file)}) : route.abort();
   });
-  await page.addInitScript(({clockRead, desktop}) => {
+  await page.addInitScript(({clockRead, desktop, firstRun, launchSunrise}) => {
     Object.defineProperty(navigator, 'platform', {value: desktop});
     window.chrome ??= {};
     const tab = {id: '1', url: 'https://example.test/', title: 'Example', bookmarked: false};
@@ -35,10 +46,17 @@ async function open(t, path, clockRead = {}, platform = null, desktop = 'MacInte
     const sites = Array.from({length: 12}, (_, i) => ({
       key: i + '.test', title: 'Site ' + i, url: 'https://' + i + '.test/', favicon: i ? null : icon.toDataURL(),
     }));
-    window.chrome.send = (kind, [id, method]) => {
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (window.sharingActions && ['respondPermission', 'captureStop', 'stopDisplayShare', 'switchTab'].includes(method))
+        window.sharingActions.push([method, ...args]);
+      if (window.desktopFixture && (method === 'toggleAdblock' || method === 'allowAdsOnActiveSite' ||
+          (method === 'settingsSheet' && args[0] === 'show')))
+        (window.protectionActions ??= []).push([method, ...args.slice(0, 2)]);
       if (kind === 'blancNewTab') {
         (window.startRequests ??= []).push(method);
-        const values = {pinsList: {pins: sites.slice(0, 3), max: 12}, bookmarks: [],
+        if (method === 'clockWrite') Object.assign(clockRead, args[0]);
+        const values = {firstRun, launchSunrise, defaultBrowser: {canSet: true}, completePrivacy: {completed: !window.failSave},
+          pinsList: {pins: sites.slice(0, 3), max: 12}, bookmarks: [],
           groupsRead: [{id: 'g1', name: 'Projects', color: '#6757a3', count: 5}],
           topSites: sites, layoutRead: 'billboard', widgetsRead: {shortcutCount: 12}, clockRead,
           sentItems: [], remoteDevices: []};
@@ -46,23 +64,455 @@ async function open(t, path, clockRead = {}, platform = null, desktop = 'MacInte
         return;
       }
       if (method === 'toggleBookmark') tab.bookmarked = !tab.bookmarked;
-      const values = {snapshot: {activeTabId: tab.id, groups: [], splits: [], closed: [], extensionsWidth: 0, tabs: [{...tab}]},
-        syncSurface: [], toggleBookmark: true, spaceMeta: {meta: {}, elsewhere: [], held: []}};
+      const values = {snapshot: {activeTabId: tab.id, groups: [], splits: [], closed: [], extensionsWidth: 0,
+        tabs: [{...tab}], ...structuredClone(window.desktopFixture)},
+        syncSurface: [], toggleBookmark: true, spaceMeta: {meta: {}, elsewhere: [], held: []},
+        ...structuredClone(window.spaceReplies)};
+      if (window.spaceActions && method === 'spaceOpenInProfile') window.spaceActions.push(args);
+      if (method === 'glassSurfaces') window.glassRects = args[0];
+      if (window.libraryFixture) {
+        const {visits, archive, downloads, calls} = window.libraryFixture;
+        if (method === 'sheetHistory') values[method] = visits;
+        if (method === 'archiveList') values[method] = archive;
+        if (method === 'sheetDownloads') values[method] = downloads;
+        if (['archiveRestore', 'sheetDownload', 'sheetDownloadsClear'].includes(method)) calls.push([method, ...args]);
+      }
+      if (window.extensionFixture) {
+        const fixture = window.extensionFixture;
+        if (method === 'extensionsList') values[method] = {tabId: tab.id, navigation: 'first', items: fixture.items};
+        if (method === 'extensionDetail') values[method] = fixture.details[args[0]];
+        if (method === 'storeSearch') values[method] = {items: fixture.results};
+        if (method === 'storeIcon') values[method] = fixture.icons[args[0]];
+        if (['storeSearch', 'createTab', 'setExtensionSiteAccess'].includes(method)) fixture.calls.push([method, ...args]);
+      }
       queueMicrotask(() => window.blancPrototypeReply(id, true, values[method] ?? null));
     };
     if (['/index.html', '/overlay.html', '/permission.html'].includes(location.pathname))
       window.browserAPI = parent.BlancPrototypeHost.apiForDocument(document);
     window.BlancBrowserApi = {invoke: async () => null};
-  }, {clockRead, desktop});
+  }, {clockRead, desktop, firstRun, launchSunrise});
+  await beforeLoad?.(page);
   await page.goto(origin + path);
   return page;
 }
+
+async function openLibrary(t, name, {width = 1024, height = 740, mode = 'light', language = 'en',
+    visits = [], archive = [], downloads = [], children = []} = {}) {
+  const favorites = name === 'bookmarks';
+  const page = await open(t, favorites ? '/pages/bookmarks.html' : '/host.html', {
+    beforeLoad: page => page.addInitScript(({language, children, fixture}) => {
+      window.__blancUiLanguage = language;
+      if (location.pathname === '/pages/bookmarks.html') {
+        window.bowserPages = {
+          bookmarks: {
+            capabilities: async () => ({tree: true, editable: true, export: true}),
+            tree: async () => ({path: null, children}),
+          },
+          pins: {list: async () => ({pins: [], max: 12}), onChanged() {}},
+        };
+      } else if (window === top) window.libraryFixture = fixture;
+    }, {language, children, fixture: {visits, archive, downloads, calls: []}}),
+  });
+  await page.setViewportSize({width, height});
+  await page.emulateMedia({colorScheme: mode});
+  if (!favorites) {
+    await page.frameLocator('#strip').locator('#islandPill').waitFor();
+    await page.evaluate(async name => {
+      window.blancPrototypeEvent('nativeGlass', true);
+      await window.BlancPrototypeHost.openSheet(name);
+    }, name);
+  }
+  const panel = (favorites ? page : page.frameLocator('#sheet')).locator('.page');
+  await panel.locator(favorites ? '.fav-list > *' : '#list > *').first().waitFor();
+  return {page, panel};
+}
+
+async function checkLibraryGlass(page, panel) {
+  const strip = page.frameLocator('#strip').locator('#islandPill[data-native-glass="on"]');
+  assert.equal(await strip.evaluate(el => getComputedStyle(el, '::after').backgroundColor), 'rgba(0, 0, 0, 0)');
+  const {y} = await panel.boundingBox();
+  await page.waitForFunction(top => window.glassRects?.length &&
+    window.glassRects.every(rect => rect.y + rect.height <= top), y);
+  assert.match(await panel.locator('h1').evaluate(el => getComputedStyle(el, '::before').backgroundImage),
+    /icons\/blanc-2\.svg/);
+}
+
+test('Favorites keeps folder navigation, selection and live search in its own tab', async t => {
+  const item = {id: 7, key: 'b:7', title: 'Studio notes', url: 'https://example.test/notes'};
+  const child = {kind: 'favorite', key: item.key, item};
+  const folder = {name: 'Work', path: 'Work', children: [child]};
+  const {page, panel} = await openLibrary(t, 'bookmarks', {children: [{kind: 'folder', key: 'f:work', folder}]});
+  const current = panel.locator('.fav-tree-row.current');
+  const heart = current.locator('.fav-glyph-heart');
+  assert.match(await heart.evaluate(el => getComputedStyle(el).backgroundImage), /favorite-marker\.svg/);
+  await panel.locator('.fav-tree-row[data-path="Work"]').click();
+  assert.equal(await current.getAttribute('data-path'), 'Work');
+  await panel.locator('.fav-row').click();
+  assert.equal(await panel.locator('.fav-top h1').isVisible(), false);
+  await panel.locator('.fav-selection-clear').click();
+  await panel.locator('.fav-top h1').waitFor();
+  await page.setViewportSize({width: 640, height: 480});
+  await panel.locator('.fav-folder-select').waitFor();
+  assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await panel.locator('.fav-search').fill('absent');
+  const empty = panel.locator('.fav-empty');
+  assert.equal(await empty.evaluate(el => getComputedStyle(el, '::before').content), 'none');
+  await panel.locator('.fav-search').fill('notes');
+  assert.equal(await panel.locator('.fav-row .title').textContent(), item.title);
+});
+
+test('History filters visits, keeps navigation visible and restores archived tabs below the glass', async t => {
+  const visit = {url: 'https://example.test/', title: 'A saved article', visitedAt: Date.now()};
+  const {page, panel} = await openLibrary(t, 'history', {mode: 'dark', width: 640, height: 480,
+    visits: Array.from({length: 20}, (_, i) => ({...visit, visitedAt: visit.visitedAt - i * 1000})),
+    archive: [{...visit, archivedAt: visit.visitedAt, id: '37', spaceName: 'Work'.repeat(40)}]});
+  await checkLibraryGlass(page, panel);
+  assert.ok(await panel.evaluate(el => {
+    const nav = el.querySelector('.page-nav');
+    const before = nav.getBoundingClientRect().top;
+    el.scrollTop = el.scrollHeight;
+    return el.scrollTop > 0 && nav.getBoundingClientRect().top === before;
+  }));
+  await panel.locator('#search').fill('absent');
+  const empty = panel.locator('#list .empty');
+  await empty.waitFor();
+  assert.equal(await empty.evaluate(el => getComputedStyle(el, '::before').content), 'none');
+  await panel.locator('#search').fill('');
+  await panel.locator('#list .row').first().waitFor();
+  await panel.locator('#viewArchived').click();
+  const restore = panel.locator('.archived-restore');
+  await restore.focus();
+  assert.equal(await panel.locator('#viewArchived').getAttribute('aria-pressed'), 'true');
+  assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await restore.press('Enter');
+  assert.deepEqual(await page.evaluate(() => window.libraryFixture.calls), [['archiveRestore', '37']]);
+});
+
+test('Downloads keeps progress, filename suffix, keyboard focus and file actions at compact widths', async t => {
+  const download = {id: '8', url: 'https://example.test/file', state: 'progressing',
+    filename: 'Portfolio'.repeat(22) + '.pdf', receivedBytes: 13, totalBytes: 100};
+  const {page, panel} = await openLibrary(t, 'downloads', {width: 640, height: 480, language: 'fr',
+    downloads: [download, {...download, id: '9', state: 'completed', filename: 'README'}]});
+  await checkLibraryGlass(page, panel);
+  const first = panel.locator('.row').first();
+  assert.equal(await first.locator('.file-type').textContent(), 'PDF');
+  assert.equal(await first.locator('.ext').textContent(), '.pdf');
+  assert.ok(await first.locator('.ext').evaluate(el =>
+    el.getBoundingClientRect().right <= el.parentNode.getBoundingClientRect().right + 1));
+  assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+  const show = panel.locator('[data-action-key="9:show"]');
+  await show.focus();
+  await page.evaluate(() => { window.libraryFixture.downloads[0].receivedBytes = 64; });
+  await first.locator('[role="progressbar"][aria-valuenow="64"]').waitFor();
+  assert.ok(await show.evaluate(el => el === document.activeElement));
+  await show.press('Enter');
+  assert.deepEqual(await page.evaluate(() => window.libraryFixture.calls), [['sheetDownload', '9', 'show']]);
+  await page.evaluate(() => { window.libraryFixture.downloads = []; });
+  const empty = panel.locator('#list .empty');
+  await empty.waitFor();
+  assert.match(await empty.evaluate(el => getComputedStyle(el, '::before').backgroundImage), /welcome-sync-flight/);
+  assert.ok(await panel.locator('#clearFinished').evaluate(el => el === document.activeElement));
+});
+
+async function openExtensions(t, {empty = false, glass = true, width = 1200, height = 760,
+    mode = 'light', language = 'en', theme = 'champagne', fixture} = {}) {
+  const capabilities = {canToggle: true, canRemove: true, canAllowPrivate: true, canChangeSiteAccess: true};
+  const item = {id: 'a'.repeat(32), name: 'Reading List', source: 'store', status: 'on', on: true, runnable: true};
+  const detail = {version: '1.0', description: 'Save pages to read later.', warnings: [], capabilities,
+    siteAccess: {current: 'click', options: ['click', 'site', 'all'], site: 'example.test', origin: 'https://example.test'}};
+  const page = await open(t, '/host.html', {beforeLoad: page => page.addInitScript(({fixture, theme, language}) => {
+    window.desktopFixture = {visualTheme: theme};
+    window.__blancUiLanguage = language;
+    window.extensionFixture = fixture;
+  }, {theme, language, fixture: {items: empty ? [] : [item], details: {[item.id]: detail},
+    results: [{id: 'b'.repeat(32), name: 'Color Picker', description: 'Pick a color.'}], icons: {}, calls: [], ...fixture}})});
+  await page.setViewportSize({width, height});
+  await page.emulateMedia({colorScheme: mode});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(async glass => {
+    window.blancPrototypeEvent('nativeGlass', glass);
+    await window.BlancPrototypeHost.extensions();
+  }, glass);
+  const panel = page.locator('#extensionsPanel');
+  await panel.waitFor();
+  return {page, panel};
+}
+
+async function openSpaces(t, {single = false, width = 1000, height = 760, mode = 'light', glass = true} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: page => page.addInitScript(single => {
+    window.desktopFixture = {spaceName: 'home'};
+    window.spaceActions = [];
+    window.spaceReplies = {
+      spaceMeta: {meta: {order: ['home', 'reading', 'music'], items: {
+        home: {name: 'Home', tabCount: 2, color: '#426c4c', symbol: 'house'},
+        reading: {name: 'Reading list', tabCount: 12, color: '#376694', symbol: 'book'},
+        music: {name: 'Playlists', tabCount: 4, color: '#9b4761', symbol: 'music'},
+      }}, elsewhere: [], held: []},
+      spaceOtherProfiles: single ? {} : {profileId: 'p1', profileName: 'Personal', others: [
+        {id: 'p2', name: 'Studio', status: 'saved', items: [
+          {id: 'home', name: 'Projects', tabCount: 7, color: '#6757a3', symbol: 'briefcase'},
+          {id: 'code', name: 'Development', tabCount: 3, color: '#3a3a3a', symbol: 'code'},
+        ]},
+      ]},
+      spaceOpenInProfile: {ok: true, action: 'focus'},
+    };
+  }, single)});
+  await page.setViewportSize({width, height});
+  await page.emulateMedia({colorScheme: mode});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(glass => {
+    window.blancPrototypeEvent('nativeGlass', glass);
+    window.BlancPrototypeHost.api.openSpacesMenu();
+  }, glass);
+  const menu = page.frameLocator('#overlay').locator('#workspaceSwitcher');
+  await menu.locator('.ws-row-main.on').waitFor();
+  return {page, menu};
+}
+
+async function expectGlassBounds(page, surface) {
+  const bounds = await surface.boundingBox();
+  await page.waitForFunction(rect => window.glassRects?.some(surface =>
+    surface.radius > 0 && ['x', 'y', 'width', 'height'].every(key => Math.abs(surface[key] - rect[key]) < 1)), bounds);
+}
+
+test('Extensions fits the Mac glass surface, including after a resize, and respects Reduce Transparency', async t => {
+  const {page, panel} = await openExtensions(t, {mode: 'dark'});
+  const search = panel.locator('#extensionSearch');
+  await expectGlassBounds(page, panel);
+  assert.equal(await panel.locator('.extension-hero h2').textContent(), 'Reading List');
+  assert.equal(await panel.locator('.extension-cover').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 193, 89)');
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  await search.fill('no match');
+  assert.equal(await panel.locator('#extensionEmpty').textContent(), 'No matching extensions');
+  assert.equal(await panel.locator('#extensionStart').isVisible(), false);
+  assert.deepEqual(await page.evaluate(() => window.extensionFixture.calls), []);
+  await search.fill('');
+  await page.setViewportSize({width: 375, height: 540});
+  // The native window buttons move the panel below them on the resize frame.
+  await page.locator('#extensionsPanel.below-controls').waitFor();
+  await expectGlassBounds(page, panel);
+  await search.press('Tab');
+  const open = panel.locator('[data-control="open"]');
+  assert.equal(await open.evaluate(el => document.activeElement === el), true);
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', false));
+  assert.notEqual(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  const site = panel.locator('.extension-access');
+  await site.selectOption('site');
+  assert.deepEqual(await page.evaluate(() => window.extensionFixture.calls),
+    [['setExtensionSiteAccess', 'a'.repeat(32), 'site', '1', 'https://example.test']]);
+  await panel.locator('[data-control="remove"]').focus();
+  assert.ok(await panel.locator('[data-control="remove"]').evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  }));
+  await page.keyboard.press('Escape');
+  assert.equal(await panel.locator('.extension-catalog').isVisible(), true);
+  await page.keyboard.press('Escape');
+  await panel.waitFor({state: 'hidden'});
+});
+
+test('empty Installed opens localized Discover and leaves store search and installation to explicit actions', async t => {
+  const {page, panel} = await openExtensions(t, {empty: true, language: 'fr', width: 365, height: 524, glass: false});
+  const search = panel.locator('#extensionSearch');
+  await panel.locator('#extensionStart').click();
+  assert.equal(await panel.locator('#extensionEmpty h2').textContent(), 'Blanc à votre image.');
+  assert.equal(await search.evaluate(el => document.activeElement === el), true);
+  assert.equal(await panel.locator('.extension-catalog').evaluate(el =>
+    el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight), true);
+  assert.equal(await panel.locator('#extensionEmpty .extension-link').isVisible(), true);
+  assert.deepEqual(await page.evaluate(() => window.extensionFixture.calls), []);
+  await search.fill('color');
+  await panel.locator('.extension-row').click();
+  assert.equal(await panel.locator('#extensionName').textContent(), 'Color Picker');
+  assert.equal(await panel.locator('.extension-setting').count(), 0);
+  assert.deepEqual(await page.evaluate(() => window.extensionFixture.calls), [['storeSearch', 'color']]);
+  await panel.locator('[data-control="store"]').click();
+  await page.waitForFunction(() => window.extensionFixture.calls.length === 2);
+  assert.deepEqual(await page.evaluate(() => window.extensionFixture.calls[1]),
+    ['createTab', 'https://chromewebstore.google.com/detail/' + 'b'.repeat(32)]);
+});
+
+test('Blanc 2 Spaces keeps native glass, profile grouping and profile-specific switching', async t => {
+  const {page, menu} = await openSpaces(t, {mode: 'dark'});
+  await expectGlassBounds(page, menu);
+  await menu.locator('.ws-heading img').evaluate(img => img.decode());
+  assert.equal(await menu.locator('.ws-heading h2').textContent(), 'Spaces');
+  assert.deepEqual(await menu.locator('.ws-profile-heading').allTextContents(), ['Personal', 'Studio']);
+  assert.deepEqual(await menu.locator('.ws-profile-badge[aria-hidden="true"]').allTextContents(), ['P', 'S']);
+  assert.equal(await menu.locator('.ws-row-elsewhere .ws-row-more').count(), 0);
+  for (const glass of [true, false]) {
+    await page.evaluate(on => window.blancPrototypeEvent('nativeGlass', on), glass);
+    assert.equal(await menu.evaluate(el => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)'), glass);
+  }
+  const current = menu.locator('[data-current="true"]');
+  assert.equal(await current.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 193, 89)');
+  // The other profile has the same Space id. The heading must not take focus
+  // or let the action fall back to opening the current profile's Space.
+  await menu.locator('[data-focus-key="edit:music"]').press('ArrowDown');
+  const next = menu.locator('.ws-row-elsewhere .ws-row-main').first();
+  assert.equal(await next.evaluate(el => el === el.ownerDocument.activeElement), true);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.spaceActions.length > 0);
+  assert.deepEqual(await page.evaluate(() => window.spaceActions), [['p2', 'home']]);
+});
+
+async function openVerticalTabs(t, {desktop = 'MacIntel', width = 248, language = 'en'} = {}) {
+  const page = await open(t, '/host.html', {desktop, beforeLoad: p => p.addInitScript(({width, language}) => {
+    window.__blancUiLanguage = language;
+    localStorage.setItem('blanc.prototype.tabLayout', 'vertical');
+    window.spaceReplies = {rail: width};
+    const icon = document.createElement('canvas');
+    icon.width = icon.height = 16;
+    const ctx = icon.getContext('2d');
+    const pins = ['1', '2', '3', '4', '5'].map(id => {
+      ctx.fillStyle = id === '1' || id === '4' ? '#111' : '#f60';
+      ctx.fillRect(2, 2, 12, 12);
+      return {id, title: 'Pin ' + id, url: 'https://' + id + '.example/', pinned: true, favicon: icon.toDataURL()};
+    });
+    window.desktopFixture = {
+      tabLayout: 'vertical', verticalTabsWidth: width, verticalTabsTextSize: width === 200 ? 'extra-large' : 'default',
+      activeTabId: '1', groups: [{id: 'g', name: 'A group with a very long title', color: '#6757a3'}],
+      tabs: [...pins, {id: '6', url: 'blanc://newtab/', title: 'Start Page', groupId: 'g', audible: true},
+        {id: '7', url: 'https://example.org/', title: 'Private', private: true}],
+    };
+  }, {width, language})});
+  const strip = page.frameLocator('#strip');
+  const rail = strip.locator('#verticalTabsRail');
+  await rail.locator('[data-tiles] .active .favicon.monochrome').waitFor();
+  return {page, strip, rail};
+}
+
+test('Vertical Tabs share Island pins, keep keyboard actions and stay solid under Mac glass', async t => {
+  const {page, strip, rail} = await openVerticalTabs(t);
+  const pins = rail.locator('[data-tiles] .vertical-tab-row');
+  const boxes = await pins.evaluateAll(rows => rows.map(row => row.getBoundingClientRect().toJSON()));
+  assert.equal(boxes.length, 5);
+  assert.ok(boxes.every(({height}, i) => height === 48 && (i < 4 ? boxes[0].y === boxes[i].y : boxes[i].y > boxes[0].y)));
+  assert.equal(await rail.locator('.vertical-tabs-group-count').textContent(), '1');
+  assert.equal(await rail.locator('.vertical-tab-private').textContent(), 'Private');
+  assert.match(await rail.locator('.favicon.start-page').evaluate(e => getComputedStyle(e).backgroundImage), /blanc-2\.svg/);
+  const pin = pins.first().locator('.vertical-tab-primary');
+  await pin.press('ArrowRight');
+  await pins.first().locator('.vertical-tab-close:focus-visible').waitFor();
+  await page.emulateMedia({colorScheme: 'dark'});
+  const icon = pins.first().locator('.favicon');
+  assert.equal(await icon.evaluate(e => getComputedStyle(e).filter), 'invert(1)');
+  assert.equal(await pins.nth(1).locator('.favicon').evaluate(e => getComputedStyle(e).filter), 'none');
+  await pins.nth(3).locator('.vertical-tab-primary').hover();
+  const preview = page.locator('.rail-card-picture.shown .rail-card-placeholder img.monochrome');
+  await preview.waitFor();
+  assert.equal(await preview.evaluate(e => getComputedStyle(e).filter), 'invert(1)');
+  await page.mouse.move(600, 500);
+  await preview.waitFor({state: 'hidden'});
+  const canvas = await rail.evaluate(e => getComputedStyle(e).backgroundColor);
+  assert.match(canvas, /^rgb\(/);
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', true));
+  await strip.locator('#islandPill[data-native-glass="on"]').waitFor();
+  assert.equal(await rail.evaluate(e => getComputedStyle(e).backgroundColor), canvas);
+  await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
+  const panel = page.frameLocator('#overlay').locator('#islandPanel');
+  await panel.locator('[data-tiles] .active .monochrome').waitFor();
+  await expectGlassBounds(page, panel);
+  assert.equal(await panel.evaluate(e => getComputedStyle(e).backgroundColor), 'rgba(0, 0, 0, 0)');
+  assert.deepEqual(await panel.locator('[data-tiles] .active .monochrome').evaluate(e =>
+    [e.offsetWidth, getComputedStyle(e).filter]), await icon.evaluate(e => [e.offsetWidth, getComputedStyle(e).filter]));
+});
+
+test('Vertical Tabs badges give up the trailing edge only to visible actions', async t => {
+  const {page, rail} = await openVerticalTabs(t);
+  const away = () => page.mouse.move(640, 550);
+  await away();
+  for (const badge of ['.vertical-tabs-group-count', '.vertical-tab-audio', '.vertical-tab-private']) {
+    const marker = rail.locator(badge);
+    const row = marker.locator('xpath=../..');
+    const action = row.locator('.vertical-tabs-group-more, .vertical-tab-close');
+    const inset = () => marker.evaluate(el =>
+      el.parentElement.parentElement.getBoundingClientRect().right - el.getBoundingClientRect().right);
+    const opacity = () => action.evaluate(el => getComputedStyle(el).opacity);
+    const resting = await inset();
+    assert.ok(resting >= 6 && resting <= 10, badge + ' inset ' + resting);
+    assert.equal(await opacity(), '0');
+    await row.hover();
+    assert.equal(await opacity(), '1');
+    assert.ok(await inset() >= resting + 20);
+    await away();
+    assert.equal(await inset(), resting);
+    await action.focus();
+    assert.equal(await opacity(), '1');
+    assert.ok(await inset() >= resting + 20);
+    await action.blur();
+    assert.equal(await inset(), resting);
+  }
+  const group = rail.locator('.vertical-tabs-group-row');
+  await group.hover();
+  await group.locator('.vertical-tabs-group-more').click();
+  await away();
+  assert.ok(await group.evaluate(el => el.classList.contains('menu-open')));
+  assert.ok(await group.evaluate(el =>
+    el.querySelector('.vertical-tabs-group-count').getBoundingClientRect().right <
+    el.querySelector('.vertical-tabs-group-more').getBoundingClientRect().left));
+});
+
+test('narrow Vertical Tabs leave space for translated actions, counts and the group menu', async t => {
+  const {rail} = await openVerticalTabs(t, {desktop: 'Win32', width: 200, language: 'de'});
+  assert.equal(await rail.locator('#verticalTabsNewShortcut').isVisible(), false);
+  assert.equal(await rail.locator('#verticalTabsNew span').evaluate(e => e.scrollWidth <= e.clientWidth), true);
+  for (const selector of ['.vertical-tabs-toolbar', '.vertical-tabs-group-row', '.vertical-tabs-footer']) {
+    assert.ok(await rail.locator(selector).evaluate(e => e.scrollWidth <= e.clientWidth), selector);
+  }
+  await rail.locator('.vertical-tabs-group-header').press('ArrowDown');
+  await rail.locator('.vertical-tabs-group .vertical-tab-primary:focus-visible').waitFor();
+});
+
+test('the Island footer anchors Spaces and resizes the Mac glass surface for the editor', async t => {
+  const {page, menu} = await openSpaces(t);
+  await menu.locator('.ws-row-main.on').press('Escape');
+  await menu.waitFor({state: 'hidden'});
+  await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
+  const panel = page.frameLocator('#overlay').locator('#islandPanel');
+  await panel.locator('#footerWorkspace').click();
+  await menu.locator('.ws-profile-group').first().waitFor();
+  await expectGlassBounds(page, menu);
+  const rect = await menu.boundingBox();
+  const anchor = await panel.boundingBox();
+  assert.ok(rect.y >= anchor.y + anchor.height || rect.y + rect.height <= anchor.y);
+  await menu.locator('[data-focus-key="new"]').click();
+  await menu.locator('#workspaceName').waitFor();
+  await expectGlassBounds(page, menu);
+});
+
+test('Spaces keeps the profile destination, editor and pinned command usable in a narrow window', async t => {
+  const {page, menu} = await openSpaces(t, {width: 320, height: 400});
+  const bounds = await menu.boundingBox();
+  assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 320 && bounds.y + bounds.height <= 400);
+  const list = menu.locator('#workspaceSwitcherList');
+  assert.equal(await list.evaluate(el => el.scrollHeight > el.clientHeight), true);
+  const add = menu.locator('[data-focus-key="new"]');
+  const y = (await add.boundingBox()).y;
+  await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  assert.equal((await add.boundingBox()).y, y);
+  await add.click();
+  await menu.locator('#workspaceProfile').selectOption('p2');
+  assert.equal(await menu.locator('#workspaceProfile').inputValue(), 'p2');
+  assert.equal(await list.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  await menu.locator('#workspaceName').press('Escape');
+  await add.waitFor();
+  assert.deepEqual(await page.evaluate(() => window.spaceActions), []);
+});
+
+test('Spaces omits the profile chrome when only one profile is present', async t => {
+  const {menu} = await openSpaces(t, {single: true, glass: false});
+  assert.equal(await menu.locator('.ws-profile-group').count(), 0);
+  await menu.locator('[data-focus-key="new"]').click();
+  await menu.locator('#workspaceName').waitFor();
+  assert.equal(await menu.locator('#workspaceProfile').count(), 0);
+});
 
 // First visit, before anyone opens Customize. Exercise the same renderer on
 // all desktop platform paths, with no saved clock or wallpaper preferences.
 test('Blanc 2 starts with the Kickturn clock and matching controls on desktop', async t => {
   for (const desktop of ['MacIntel', 'Win32', 'Linux x86_64']) {
-    const page = await open(t, '/pages/newtab.html', {}, null, desktop);
+    const page = await open(t, '/pages/newtab.html', {desktop});
     await page.waitForSelector('[data-kickturn] #bbClock[data-font="allo"][data-style="solid"] .bb-colon');
     const defaults = await page.evaluate(async () => {
       const $ = s => document.querySelector(s);
@@ -136,6 +586,197 @@ test('closed Island has round ends at each size with or without native glass', a
   }
 });
 
+async function openSharing(t, state = {}, locale = 'en') {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(({state, locale}) => {
+    window.__blancUiLanguage = locale;
+    window.desktopFixture = state;
+    window.sharingActions = [];
+  }, {state, locale})});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', true));
+  return page;
+}
+
+test('Site permissions keep the domain, queue, explicit decisions and Mac Island glass', async t => {
+  const page = await openSharing(t, {}, 'de');
+  const frame = page.frameLocator('#permission');
+  const prompt = frame.locator('#permissionBar');
+  const request = (id, permission, mediaTypes = [], origin = 'https://studio.example.test') =>
+    page.evaluate(data => window.BlancPrototypeHost.permissionPrompt(data), {id, permission, mediaTypes, origin});
+  const host = 'accounts.example.com.very.long.subdomain.test:8080';
+  await page.setViewportSize({width: 360, height: 540});
+  await request(1, 'media', ['audio', 'video'], 'https://' + host);
+  await request(1, 'media', ['audio', 'video']);
+  await request(2, 'geolocation');
+  await request(3, 'notifications');
+  await prompt.waitFor();
+  assert.equal(await prompt.locator('.permission-host').getAttribute('title'), host);
+  assert.ok((await prompt.locator('.permission-host').textContent()).endsWith('subdomain.test:8080'));
+  assert.equal(await prompt.locator('#permissionGlyphs svg:visible').count(), 2);
+  await page.waitForFunction(() => {
+    const doc = document.getElementById('permission').contentDocument;
+    const bar = doc.getElementById('permissionBar');
+    return bar.getBoundingClientRect().top >= 0 && bar.scrollWidth <= bar.clientWidth &&
+      doc.documentElement.scrollHeight <= doc.documentElement.clientHeight;
+  });
+  assert.equal(await page.evaluate(() => document.activeElement.id === 'permission'), false);
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), []);
+  await prompt.locator('#permBlockBtn').click();
+  await prompt.locator('#permGlyphLocation').waitFor();
+  assert.equal(await prompt.locator('#permissionGlyphs svg:visible').count(), 1);
+  await page.setViewportSize({width: 900, height: 700});
+  await prompt.locator('#permAllowBtn').click();
+  await prompt.locator('#permGlyphNotifications').waitFor();
+  await page.evaluate(() => window.BlancPrototypeHost.permissionGone(3));
+  await page.locator('#permission').waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), [
+    ['respondPermission', 1, false], ['respondPermission', 2, true],
+  ]);
+  assert.equal(await page.frameLocator('#strip').locator('#islandPill').getAttribute('data-native-glass'), 'on');
+});
+
+test('Sharing controls distinguish the receiving site, tab, window and screen and stop only the selected session', async t => {
+  const share = {origin: 'https://meet.example.test:8443', shareId: '2', tabId: '2', surfaceKind: 'tab',
+    surfaceLabel: null, computerAudio: false};
+  const page = await openSharing(t, {captureChip: {audio: true, video: true}, displayShares: [share],
+    capturePopover: {rows: [{surfaceId: '1', audio: true, video: true, host: 'studio.example.test'}]}});
+  const strip = page.frameLocator('#strip');
+  const pop = page.frameLocator('#overlay').locator('#capturePop');
+  const update = state => page.evaluate(async data => {
+    Object.assign(window.desktopFixture, data);
+    await window.BlancPrototypeHost.refresh();
+  }, state);
+  const display = strip.locator('#pillDisplayShare');
+  await display.click();
+  await pop.waitFor();
+  assert.equal(await pop.locator('.display-share-go .host').textContent(), 'meet.example.test:8443');
+  assert.equal(await pop.locator('.capture-pop-title').textContent(), 'Camera & microphone');
+  assert.equal(await pop.locator('.display-share-title').textContent(), 'Sharing a tab');
+  assert.doesNotMatch(await pop.innerText(), /Computer audio/);
+  assert.equal(await pop.locator('.display-share-stop:focus').count(), 1);
+  for (const surfaceKind of ['window', 'screen']) {
+    await update({displayShares: [{...share, surfaceKind}]});
+    assert.equal(await pop.locator('.display-share-title').textContent(), 'Sharing a ' + surfaceKind);
+    assert.match(await display.getAttribute('aria-label'), new RegExp(surfaceKind));
+    assert.equal(await pop.locator('.display-share-stop:focus').count(), 1);
+  }
+  await page.keyboard.press('Escape');
+  await pop.waitFor({state: 'hidden'});
+  await strip.locator('#pillDisplayShare:focus').waitFor();
+  await strip.locator('#pillCapture').click();
+  await pop.locator('.capture-pop-stop:focus').waitFor();
+  await pop.locator('.capture-pop-stop').click();
+  await update({captureChip: {audio: false, video: false}, capturePopover: {rows: []}});
+  assert.equal(await pop.locator('.capture-pop-row').count(), 0);
+  assert.equal(await pop.locator('.display-share-row').count(), 1);
+  await pop.locator('.display-share-stop').click();
+  await update({displayShares: []});
+  await pop.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), [['captureStop', 1], ['stopDisplayShare', 2]]);
+});
+
+test('A narrow sharing panel scrolls long lists and can return to the sharing tab without stopping it', async t => {
+  const page = await openSharing(t, {displayShares: Array.from({length: 7}, (_, i) => ({
+    shareId: String(i + 2), tabId: String(i + 2), origin: 'https://studio.example.test', surfaceKind: 'window',
+  }))}, 'fr');
+  await page.setViewportSize({width: 350, height: 480});
+  await page.frameLocator('#strip').locator('#pillDisplayShare').click();
+  const pop = page.frameLocator('#overlay').locator('#capturePop');
+  await pop.waitFor();
+  assert.equal(await pop.locator('.display-share-title').first().textContent(), 'Partage d’une fenêtre');
+  assert.equal(await pop.locator('#capturePopRows').evaluate(el =>
+    el.scrollHeight > el.clientHeight && el.scrollWidth <= el.clientWidth), true);
+  await pop.locator('.display-share-go').last().click();
+  await pop.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), [['switchTab', 8]]);
+});
+
+async function openProtection(t, snapshot = {}) {
+  const url = 'https://example.test/';
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(state => {
+    window.desktopFixture = state;
+  }, {adblockEnabled: true, blockerHealth: 'ready', linkRoute: {scope: 'space', on: false},
+    tabs: [{id: '1', url, committedUrl: url, title: 'Example', blockedCount: 24}], ...snapshot})});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(() => window.BlancPrototypeHost.api.openShieldPopover({trigger: 'shield'}));
+  const pop = page.frameLocator('#overlay').locator('#shieldPop');
+  await pop.waitFor();
+  const update = (state, tab = {}) => page.evaluate(async ({state, tab}) => {
+    Object.assign(window.desktopFixture, state);
+    Object.assign(window.desktopFixture.tabs[0], tab);
+    await window.BlancPrototypeHost.refresh();
+  }, {state, tab});
+  return {page, pop, update};
+}
+
+test('Site protection keeps the Mac glass rim, solid fallback and per-site controls', async t => {
+  const {page, pop, update} = await openProtection(t);
+  const toggle = pop.locator('#shieldPopToggle');
+  assert.equal(await pop.locator('#shieldPopHost').textContent(), 'example.test');
+  assert.equal(await pop.locator('#shieldPopCount').textContent(), '24 ads & trackers blocked on this page');
+  assert.equal(await pop.locator('#shieldPopConnectionValue').textContent(), 'Uses HTTPS');
+  assert.equal(await pop.locator('#shieldPopRoute').isVisible(), true);
+  await pop.locator('.shield-pop-art').evaluate(img => img.decode());
+  for (const glass of [true, false]) {
+    await page.evaluate(on => window.blancPrototypeEvent('nativeGlass', on), glass);
+    const panel = await pop.evaluate(el => ({
+      transparent: getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)',
+      scrolls: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+    }));
+    assert.deepEqual(panel, {transparent: glass, scrolls: false});
+  }
+  assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+  await toggle.click();
+  await update({}, {adblockExcepted: true, private: true});
+  assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+  assert.equal(await pop.locator('#shieldPopCount').textContent(), 'Ads allowed on this site');
+  assert.equal(await pop.locator('#shieldPopProviderStatus').isVisible(), false);
+  await toggle.click();
+  await update({}, {adblockExcepted: false, blockedCount: 1});
+  assert.equal(await pop.locator('#shieldPopCount').textContent(), '1 ad or tracker blocked on this page');
+  assert.match(await pop.locator('#shieldPopProviderStatus').textContent(), /protects this private tab/);
+  assert.deepEqual(await page.evaluate(() => window.protectionActions), [
+    ['allowAdsOnActiveSite', 'https://example.test/'], ['toggleAdblock', 'https://example.test/'],
+  ]);
+  await pop.locator('#shieldPopSettings').click();
+  await page.waitForFunction(() => window.protectionActions.some(([name]) => name === 'settingsSheet'));
+  assert.deepEqual(await page.evaluate(() => window.protectionActions.at(-1)), ['settingsSheet', 'show', 'blocking']);
+});
+
+test('Site protection reports startup, failure and global off without a site switch or stale counts', async t => {
+  const {page, pop, update} = await openProtection(t, {linkRoute: null});
+  for (const [state, message] of [
+    [{blockerHealth: 'starting'}, /starting/i],
+    [{blockerHealth: 'unavailable'}, /unavailable/i],
+    [{adblockEnabled: false}, /off everywhere/],
+  ]) {
+    await update(state);
+    assert.equal(await pop.getAttribute('data-blocking'), 'false');
+    assert.equal(await pop.locator('#shieldPopToggle').isVisible(), false);
+    assert.equal(await pop.locator('#shieldPopProviderStatus').isVisible(), false);
+    assert.match(await pop.locator('#shieldPopCount').textContent(), message);
+  }
+  // A saved exception is still editable while blocking is off everywhere.
+  await update({}, {adblockExcepted: true});
+  assert.equal(await pop.locator('#shieldPopToggle').getAttribute('aria-checked'), 'false');
+  assert.equal(await pop.locator('#shieldPopCount').textContent(), 'Ads allowed on this site');
+  assert.equal(await pop.locator('#shieldPopProviderStatus').isVisible(), true);
+  const url = 'http://next.test/';
+  await update({adblockEnabled: true, blockerHealth: 'ready'}, {isLoading: true, url, adblockExcepted: false});
+  assert.equal(await pop.locator('#shieldPopCount').textContent(), 'Loading…');
+  assert.equal(await pop.locator('#shieldPopConnection').isVisible(), false);
+  assert.equal(await pop.locator('#shieldPopToggle').isVisible(), false);
+  await page.setViewportSize({width: 360, height: 600});
+  await update({}, {committedUrl: url, blockedCount: 0, isLoading: false});
+  assert.equal(await pop.locator('#shieldPopCount').textContent(), 'Nothing blocked on this page yet');
+  assert.equal(await pop.locator('#shieldPopConnection.insecure').isVisible(), true);
+  assert.equal(await pop.locator('#shieldPopToggle').isVisible(), true);
+  assert.equal(await pop.evaluate(el => el.scrollWidth > el.clientWidth), false);
+  await page.keyboard.press('Escape');
+  await pop.waitFor({state: 'hidden'});
+});
+
 test('the same marker follows the saved state in both Islands without covering the Mac glass', async t => {
   const page = await open(t, '/host.html');
   const strip = page.frameLocator('#strip'), panel = page.frameLocator('#overlay');
@@ -162,8 +803,67 @@ test('the same marker follows the saved state in both Islands without covering t
   assert.equal((await glyph(openHeart))[1], '50% 0%');
 });
 
-test('Kickturn fades night over day on both the page and the glass band, including a quick reversal', async t => {
-  const page = await open(t, '/pages/newtab.html');
+test('stable starts with Carve and remembers the chosen 4K design across modes and sources', async t => {
+  const ui = fs.readFileSync(new URL('../blanc/browser/ui/blanc_prototype_ui.cc', import.meta.url), 'utf8');
+  assert.match(ui, /#if BUILDFLAG\(BLANC_RELEASE_CHANNEL\)\s+script \+= "document.documentElement.dataset.defaultKickturn='carve'/);
+  const page = await open(t, '/pages/newtab.html', {release: true,
+    beforeLoad: p => p.clock.setFixedTime(new Date(2027, 0, 28, 12))});
+  const check = async (art, night = false) => {
+    const name = 'start-page-kickturn' + (art === 'carve' ? '-carve' : '') + (night ? '-night' : '') + '.webp';
+    const layer = page.locator('.start-wallpaper-layer.is-visible[data-wallpaper-image="' + name + '"]');
+    await layer.waitFor();
+    assert.equal(await page.locator('[data-kickturn-art="' + art + '"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await layer.evaluate(el => getComputedStyle(el, '::after').content === 'none'), art === 'carve');
+    assert.deepEqual(await layer.evaluate(async el => {
+      const img = new Image();
+      img.src = el.dataset.wallpaperImage;
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight];
+    }), [3840, 2160]);
+  };
+  await check('carve');
+  await page.click('#customizeButton');
+  await page.click('[data-kickturn-mode="dark"]');
+  await check('carve', true);
+  await page.click('[data-kickturn-art="original"]');
+  await check('original', true);
+  await page.reload();
+  await check('original', true);
+  await page.setViewportSize({width: 600, height: 900});
+  assert.deepEqual(await page.locator('.start-wallpaper-layer.is-visible').evaluate(el =>
+    [getComputedStyle(el).backgroundColor, getComputedStyle(el, '::after').backgroundColor]),
+    ['rgb(9, 4, 5)', 'rgb(255, 191, 86)']);
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.click('#customizeButton');
+  await page.click('[data-kickturn-mode="light"]');
+  await check('original');
+  await page.click('[data-kickturn-art="carve"]');
+  await check('carve');
+  await page.click('#sunriseWallpaperPick');
+  await page.reload();
+  await page.click('#customizeButton');
+  assert.equal(await page.locator('#kickturnArtwork').isVisible(), false);
+  assert.equal(await page.locator('#customWallpaperCover').isVisible(), true);
+  await page.click('#kickturnWallpaperPick');
+  await check('carve');
+});
+
+test('stable preserves a saved Kickturn from before the artwork picker', async t => {
+  const page = await open(t, '/pages/newtab.html', {release: true, beforeLoad: p => p.addInitScript(() => {
+    localStorage.setItem('blanc.prototype.start.preferences.v1', JSON.stringify({
+      wallpaper: {source: 'kickturn', kickturnMode: 'dark', shortcuts: false},
+    }));
+  })});
+  await page.waitForSelector('body[data-hide-shortcuts] .is-visible[data-wallpaper-image="start-page-kickturn-night.webp"]');
+  await page.click('#customizeButton');
+  await page.click('#sunriseWallpaperPick');
+  await page.click('#kickturnWallpaperPick');
+  assert.equal(await page.locator('[data-kickturn-art="original"]').getAttribute('aria-pressed'), 'true');
+});
+
+for (const release of [false, true]) test((release ? 'Carve' : 'Kickturn') +
+    ' fades night over day on both the page and the glass band, including a quick reversal', async t => {
+  const page = await open(t, '/pages/newtab.html', {release});
   await page.waitForSelector('[data-kickturn] #bbFavorites .bb-fav');
   await page.evaluate(() => window.bowserPages.start.setKickturnMode('light'));
   const settled = 'body[data-wallpaper-phase="kickturn"]:not([data-kickturn-swap])';
@@ -191,8 +891,9 @@ test('Kickturn fades night over day on both the page and the glass band, includi
   assert.equal(phase, 'kickturn');
   assert.equal(top, '-1');
   assert.equal(spec.layers.filter(layer => layer.fade).length, 1);
-  assert.match(spec.layers.find(layer => layer.fade).image, /start-page-kickturn-night\.png/);
-  assert.equal(spec.layers.find(layer => layer.image.includes('start-page-kickturn.png')).opacity, 1);
+  const prefix = release ? 'start-page-kickturn-carve' : 'start-page-kickturn';
+  assert.ok(spec.layers.find(layer => layer.fade).image.includes(prefix + '-night.webp'));
+  assert.equal(spec.layers.find(layer => layer.image.includes(prefix + '.webp')).opacity, 1);
   await page.locator('#kickturnSwap').evaluate(button => button.click());
   await page.waitForSelector(settled);
   assert.equal(await page.locator('.start-wallpaper-layer.is-visible').count(), 1);
@@ -333,7 +1034,7 @@ test('Extras keeps both real destinations and dismisses by keyboard and outside 
 // The iPhone and iPad app serves this page too, and marks it as its own before
 // the page's scripts run (ios-start.js), as Android's page does.
 for (const platform of ['android', 'ios']) test(`the ${platform} Start Page offers Kickturn without desktop Extras`, async t => {
-  const page = await open(t, '/pages/newtab.html', {}, platform);
+  const page = await open(t, '/pages/newtab.html', {platform});
   await page.waitForSelector('#bbFavorites .bb-site:nth-child(12)');
   assert.deepEqual(await page.evaluate(() => ({
     kickturn: document.body.hasAttribute('data-kickturn'),
@@ -343,7 +1044,9 @@ for (const platform of ['android', 'ios']) test(`the ${platform} Start Page offe
     label: getComputedStyle(document.querySelector('.bb-fav .label')).display !== 'none',
   })), {kickturn: true, pick: false, extras: true, setup: false, label: false});
   assert.ok(await page.locator('#bbFavorites .bb-fav').first().getAttribute('aria-label'));
+  await page.waitForSelector('.is-visible[data-wallpaper-image^="start-page-kickturn"][data-wallpaper-image$=".png"]');
   await page.click('#customizeButton');
+  assert.equal(await page.locator('#kickturnArtwork').isVisible(), false);
   await page.click('#sunriseWallpaperPick');
   await page.waitForSelector('body:not([data-kickturn]) .bb-fav .label');
   await page.reload();
@@ -404,8 +1107,103 @@ test('Finish setup and What’s new are Extras rows, marked by a dot until they 
   assert.equal(await dot(), false);
 });
 
+test('Finish setup shows native progress, fits all five actions and keeps keyboard focus on dismissal', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  const toggle = page.locator('#extrasToggle');
+  const list = page.locator('#migrationChecklist');
+  await page.evaluate(() => renderMigrationChecklist({visible: true, completedCount: 2, taskCount: 5,
+    defaultAvailable: true, iphoneAvailable: true, tabsComplete: true, syncComplete: true, spaceComplete: false}));
+  await toggle.click();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await list.waitFor();
+  assert.equal(await list.locator('.welcome-brand').isVisible(), true);
+  assert.equal(await list.locator('.migration-task:visible').count(), 5);
+  assert.equal(await list.locator('.is-complete:visible').count(), 2);
+  assert.equal(await list.locator('#setupProgress').textContent(), '2/5');
+  const ratio = () => list.locator('.js-migration-progress').evaluate(el =>
+    parseFloat(getComputedStyle(el, '::after').width) / parseFloat(getComputedStyle(el, '::before').width));
+  assert.ok(Math.abs(await ratio() - .4) < .01);
+  await page.setViewportSize({width: 320, height: 400});
+  assert.ok(await list.evaluate(el => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth));
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'migrationDefaultAction');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.activeElement.id === 'extrasToggle');
+  await toggle.click();
+  await page.click('#migrationChecklistHide');
+  assert.ok(await page.evaluate(() => window.startRequests.includes('checklistDismiss')));
+});
+
+test('Finish setup confirms the last task once without opening Extras or a second popover', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  const list = page.locator('#migrationChecklist');
+  const confirmation = page.locator('.setup-confirmation');
+  const progress = complete => page.evaluate(done => renderMigrationChecklist({
+    visible: !done, completedCount: done ? 4 : 3, taskCount: 4, iphoneAvailable: true,
+    iphoneComplete: true, tabsComplete: true, syncComplete: true, spaceComplete: done,
+  }), complete);
+  await progress(false);
+  await page.click('#extrasToggle');
+  assert.equal(await page.locator('#migrationChecklistCompact .extra-progress').textContent(), '3/4');
+  await page.click('#migrationChecklistCompact');
+  await list.waitFor();
+  assert.equal(await list.locator('.migration-task:visible').count(), 4);
+  await progress(true);
+  assert.equal(await list.locator('#setupProgress').textContent(), '4/4');
+  assert.equal(await confirmation.isVisible(), false);
+  assert.equal(await list.evaluate(el => getComputedStyle(el).animationName), 'none');
+  await page.keyboard.press('Escape');
+  await confirmation.waitFor();
+  assert.equal(await confirmation.textContent(), 'All moved in');
+  assert.equal(await page.locator('#extrasToggle').getAttribute('aria-expanded'), 'false');
+  await confirmation.waitFor({state: 'hidden'});
+  assert.equal(await page.locator('#extrasToggle').getAttribute('aria-description'), '');
+});
+
+test('Font & color holds its position, labels and saved settings across fonts and colors', async t => {
+  const page = await open(t, '/pages/newtab.html', {clockRead: {newtabClockHeight: 300, newtabClockTone: 65}});
+  await page.waitForSelector('#bbClock[data-font="allo"]');
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('#clockStyleOpen').evaluate(button => button.click());
+  const panel = page.locator('#clockPopover');
+  await panel.waitFor();
+  const height = panel.getByRole('slider', {name: 'Height'});
+  const tone = panel.getByRole('slider', {name: 'Tone'});
+  for (const label of ['Weight', 'Height', 'Tone']) {
+    const bounds = await panel.getByText(label, {exact: true}).boundingBox();
+    assert.ok(bounds?.width > 20 && bounds.height > 10, label);
+  }
+  for (const viewport of [{width: 1230, height: 755}, {width: 760, height: 580}]) {
+    await page.setViewportSize(viewport);
+    const bounds = await panel.boundingBox();
+    assert.ok(await height.isDisabled());
+    assert.ok(await tone.isDisabled());
+    await panel.getByRole('button', {name: 'Roboto Flex'}).click();
+    await page.waitForSelector('#clockHeight:enabled');
+    assert.equal(await height.inputValue(), '300');
+    await page.waitForFunction(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      return rect('.bb-clock-row').top >= 0 && rect('#startDate').bottom < rect('#clockPopover').top;
+    });
+    assert.deepEqual(await panel.boundingBox(), bounds);
+    await panel.locator('[data-clock-color-pick="sky"]').click();
+    await page.waitForSelector('#clockTone:enabled');
+    assert.equal(await tone.inputValue(), '65');
+    assert.deepEqual(await panel.boundingBox(), bounds);
+    await panel.getByRole('button', {name: 'Allo'}).click();
+    await page.waitForSelector('#clockHeight:disabled');
+    await panel.locator('[data-clock-color-pick="auto"]').click();
+    await page.waitForSelector('#clockTone:disabled');
+    assert.deepEqual(await panel.boundingBox(), bounds);
+  }
+  await page.keyboard.press('Escape');
+  await panel.waitFor({state: 'hidden'});
+  assert.equal(await page.locator('.bb-clock-row').evaluate(el => getComputedStyle(el).translate), 'none');
+});
+
 test('a saved Mac Glass clock still sends unmodified localized text and weight after a wallpaper swap', async t => {
-  const page = await open(t, '/pages/newtab.html', {newtabClockStyle: 'glass', newtabClockWeight: 625});
+  const page = await open(t, '/pages/newtab.html', {clockRead: {newtabClockStyle: 'glass', newtabClockWeight: 625}});
   await page.waitForSelector('#bbClock[data-style="glass"]');
   await page.evaluate(() => {
     window.blancNativeClock = {render: data => { window.lastGlass = data; return !!data; }};
@@ -425,7 +1223,7 @@ test('a saved Mac Glass clock still sends unmodified localized text and weight a
 // work, so a saved clock must not keep the page awake.
 test('a saved clock and wash leave every Start Page control at its default', async t => {
   for (const clockRead of [{}, {newtabClockWeight: 320, newtabClockTone: 20, newtabClockColor: 'blue'}]) {
-    const page = await open(t, '/pages/newtab.html', clockRead);
+    const page = await open(t, '/pages/newtab.html', {clockRead});
     await page.waitForSelector('[data-kickturn] #bbFavorites .bb-fav');
     await page.waitForFunction(weight => document.getElementById('clockWeight').value === weight,
       String(clockRead.newtabClockWeight ?? 870));
@@ -433,6 +1231,48 @@ test('a saved clock and wash leave every Start Page control at its default', asy
       .filter(el => el.value !== el.defaultValue || el.checked !== el.defaultChecked).map(el => el.id));
     assert.deepEqual(changed, []);
   }
+});
+
+test('private desktop gets the Blanc 2 clock and controls without regular Start Page content', async t => {
+  const page = await open(t, '/pages/newtab.html?private=1', {beforeLoad: p => p.addInitScript(() => {
+    localStorage.setItem('blanc.prototype.start.preferences.v1', JSON.stringify({
+      wallpaper: {source: 'custom', image: 'data:image/jpeg;base64,AA=='},
+    }));
+  })});
+  await page.waitForSelector('[data-private-start] #bbBlocked #startDate');
+  await page.evaluate(() => document.fonts.ready);
+  const clock = page.locator('#bbClock');
+  assert.equal(await clock.evaluate(el => getComputedStyle(el).fontWeight), '870');
+  assert.notEqual(await clock.evaluate(el => getComputedStyle(el, '::after').maskImage), 'none');
+  assert.notEqual(await clock.locator('.bb-colon').evaluate(el => getComputedStyle(el).maskImage), 'none');
+  assert.doesNotMatch(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundImage), /url\(/);
+  assert.match(await page.locator('#bbBlocked #footerLeft').innerText(), /Quit Blanc/);
+  for (const selector of ['.start-brand-mark', '#kickturnSwap', '#bbFavorites', '#blancmailPromoPill',
+                          '.start-wallpaper-layer.is-visible']) {
+    assert.equal(await page.locator(selector).first().isVisible(), false, selector);
+  }
+  const customize = page.locator('#customizeButton');
+  assert.equal((await customize.boundingBox()).width, 42);
+  await page.setViewportSize({width: 380, height: 590});
+  await customize.click();
+  await page.waitForSelector('#customizePopover:popover-open');
+  await page.waitForFunction(() => document.querySelector('#bbBlocked').getBoundingClientRect().bottom <
+      document.querySelector('#customizePopover').getBoundingClientRect().top);
+  assert.equal(await page.locator('#wallpaperSourcePicker').isVisible(), false);
+});
+
+test('private Mac Start Page honors the selected Glass clock and weight', async t => {
+  const page = await open(t, '/pages/newtab.html?private=1', {
+    clockRead: {newtabClockStyle: 'glass', newtabClockWeight: 625},
+  });
+  await page.waitForSelector('#bbClock[data-style="glass"]');
+  await page.evaluate(() => {
+    window.blancNativeClock = {render: data => { window.lastGlass = data; return !!data; }};
+    window.dispatchEvent(new Event('resize'));
+  });
+  await page.waitForFunction(() => window.lastGlass?.weight === 625);
+  assert.equal(await page.evaluate(() => window.lastGlass.text), await page.locator('#bbClock').textContent());
+  assert.equal(await page.locator('#bbClock').evaluate(el => getComputedStyle(el, '::after').content), 'none');
 });
 
 test('Kickturn changes at 19:00 and 05:00, then leaves the private Start Page alone', async t => {
@@ -455,4 +1295,248 @@ test('Kickturn changes at 19:00 and 05:00, then leaves the private Start Page al
   assert.equal(await page.locator('[data-kickturn]').count(), 0);
   assert.equal(await page.locator('#kickturnWallpaperPick').isVisible(), false);
   assert.equal(await page.locator('#blancmailPromoPill').isVisible(), false);
+});
+
+const freshProfile = {
+  privacy: {required: true, searchSuggestions: true, usagePing: true},
+  onboarding: {adblockEnabled: true, theme: 'system'},
+};
+
+test('the six-step desktop tour fits, keeps choices reachable and closes only after saving', async t => {
+  const page = await open(t, '/pages/newtab.html', {firstRun: freshProfile, launchSunrise: true});
+  const dialog = page.locator('#onboardDialog');
+  await dialog.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('#launchSunrise').waitFor({state: 'detached'});
+  assert.match(await dialog.locator('.welcome-signature').evaluate(el => getComputedStyle(el).backgroundImage), /icons\/blanc-2.svg/);
+  const photos = new Set();
+  for (let i = 0; i < 6; i++) {
+    await page.locator('#onboardDialog[data-step="' + i + '"]').waitFor();
+    const photo = await dialog.locator('.ob-poster').evaluate(el => getComputedStyle(el, '::after').backgroundImage);
+    assert.match(photo, /welcome-.*\.png/);
+    photos.add(photo);
+    assert.equal(await page.locator('#obContent').evaluate(el => el.scrollHeight > el.clientHeight + 1), false, 'scroll at step ' + i);
+    if (i === 2) {
+      assert.equal(await page.locator('#obIslandShortcut').textContent(), '⌘L');
+      assert.equal(await page.locator('#obArchive').getAttribute('aria-checked'), 'true');
+    }
+    if (i === 4) {
+      await page.setViewportSize({width: 390, height: 470});
+      const box = await page.locator('#obNext').boundingBox();
+      await page.locator('#obPing').click();
+      assert.equal(await page.locator('#obPing').getAttribute('aria-checked'), 'false');
+      assert.deepEqual(await page.locator('#obNext').boundingBox(), box);
+    }
+    if (i === 5) {
+      assert.equal(await page.locator('#obContent').evaluate(el => el.scrollTop), 0);
+      await page.evaluate(() => { window.failSave = true; });
+    }
+    assert.equal(await page.evaluate(() => window.startRequests.includes('completePrivacy')), false);
+    await page.locator('#obNext').click();
+  }
+  assert.equal(photos.size, 6);
+  const error = page.locator('#obPrivacyError');
+  await error.waitFor();
+  assert.equal(await dialog.getAttribute('data-step'), '4');
+  assert.equal(await page.locator('#obPing').getAttribute('aria-checked'), 'false');
+  assert.ok(await error.evaluate(el => el.getBoundingClientRect().bottom <=
+    document.getElementById('obContent').getBoundingClientRect().bottom + 1));
+  await page.evaluate(() => { window.failSave = false; });
+  await page.locator('#obSkip').click();
+  await dialog.waitFor({state: 'hidden'});
+  assert.equal(await page.evaluate(() => window.startRequests.filter(x => x === 'completePrivacy').length), 2);
+});
+
+test('Kickturn hides the relocated date and clock rays until the first layout is ready', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  await page.locator('body.layout-ready[data-kickturn] .start-content #startDate').waitFor();
+  const states = await page.evaluate(() => {
+    const clock = document.getElementById('bbClock');
+    const date = document.getElementById('startDate');
+    const read = () => [getComputedStyle(date).visibility, getComputedStyle(clock, '::after').visibility];
+    document.body.classList.remove('layout-ready');
+    const before = read();
+    document.body.classList.add('layout-ready');
+    return [before, read()];
+  });
+  assert.deepEqual(states, [['hidden', 'hidden'], ['visible', 'visible']]);
+});
+
+test('the launch wash reaches the band before paint, including dismissal during a pending reply', async t => {
+  const page = await open(t, '/pages/newtab.html', {motion: 'no-preference'});
+  await page.locator('body.layout-ready').waitFor();
+  const result = await page.evaluate(async () => {
+    const send = window.chrome.send;
+    const frames = [];
+    let pending;
+    window.chrome.send = (kind, args) => {
+      if (kind !== 'blancNewTab' || args[1] !== 'islandBackdrop') return send(kind, args);
+      frames.push(args[2][0].sunriseAt ?? null);
+      if (frames.length === 1) pending = args;
+      else send(kind, args);
+    };
+    const start = Date.now();
+    document.body.dataset.launchSunriseAt = String(start);
+    await Promise.resolve(); // MutationObserver, no timers or animation frames.
+    const immediate = frames[0] === start;
+    delete document.body.dataset.launchSunriseAt;
+    await Promise.resolve();
+    const inFlight = frames.length;
+    if (pending) send('blancNewTab', pending);
+    await Promise.resolve(); // Reply from the bridge.
+    await Promise.resolve(); // The queued publish.
+    return {immediate, inFlight, cleared: frames.length === 2 && frames[1] === null};
+  });
+  assert.deepEqual(result, {immediate: true, inFlight: 1, cleared: true});
+});
+
+test('launch yields to input, honors private tabs and leaves the Mac glass band transparent', async t => {
+  const options = {launchSunrise: true, motion: 'no-preference'};
+  const page = await open(t, '/pages/newtab.html', options);
+  await page.locator('#launchSunrise .welcome-signature').waitFor();
+  await page.mouse.click(8, 8);
+  await page.locator('#launchSunrise').waitFor({state: 'detached'});
+  assert.equal(await page.locator('body').getAttribute('data-launch-sunrise-at'), null);
+  await page.goto(origin + '/pages/newtab.html?private=1');
+  await page.locator('body.layout-ready').waitFor();
+  assert.equal(await page.evaluate(() => window.startRequests.includes('launchSunrise')), false);
+  await page.goto(origin + '/glass-band.html');
+  const band = await page.evaluate(() => {
+    const paint = window.BlancBandBackdrop.paint;
+    const sunriseAt = Date.now() - 300;
+    paint({layers: [], sunriseAt});
+    const sky = document.getElementById('bandSunrise');
+    const starts = sky.getAnimations().map(a => Math.round(a.startTime + performance.timeOrigin));
+    const names = sky.getAnimations().map(a => a.animationName);
+    paint({layers: []});
+    return {starts, sunriseAt, names, hidden: sky.hidden, background: getComputedStyle(sky.parentElement).backgroundColor};
+  });
+  assert.deepEqual(band.starts, [band.sunriseAt, band.sunriseAt]);
+  assert.deepEqual(band.names, ['band-sunrise-sky', 'band-sunrise-out']);
+  assert.equal(band.hidden, true);
+  assert.equal(band.background, 'rgba(0, 0, 0, 0)');
+});
+
+// Use the real Bring Your Tabs sheet. Substitute only the native import
+// session and the host, so this never reads a local browser profile.
+function openImport(t, options = {}) {
+  return open(t, '/pages/tab-import.html', {beforeLoad: page => page.addInitScript(config => {
+    window.__blancUiLanguage = config.language || 'en';
+    const sources = (config.browsers || ['Google Chrome', 'Microsoft Edge', 'Brave']).map((browser, i) =>
+      ({browser, id: String(i), profile: 'Personal', label: browser + ' · Personal'}));
+    if (sources.length) sources.push({...sources[0], id: 'work', profile: 'Work', label: sources[0].browser + ' · Work'});
+    const candidates = Array.from({length: config.count || 6}, (_, i) => ({
+      candidateId: 't' + i, selected: true, sourceWindow: 1, sourceTabOrder: i, hostname: 'site.test', title: 'Tab ' + i,
+    }));
+    let ids = candidates.map(c => c.candidateId);
+    window.bowserPages = {surface: {close() { window.closedSheet = true; }}, tabImport: {
+      sources: async () => ({sources, unavailable: config.unavailable}),
+      openSource: async (id, {afterQuit}) => config.locked && !afterQuit
+        ? {error: 'source-locked', recoverable: true, recoverableTabCount: ids.length}
+        : {sessionId: 'session', generation: 1, candidates, windowCount: 1, leftOutCount: config.leftOut},
+      setSelection: async (id, selection) => { ids = selection.selectedIds; return {generation: 2}; },
+      suggestSourceGroups: async () => ({proposal: {version: 1,
+        groups: [{name: 'Design', confidence: 'high', suggestionId: 'g1', candidateIds: ids.slice(0, 2)}],
+        ungroupedCandidateIds: ids.slice(2)}}),
+      apply: async (id, request) => { window.applied = request; return {ok: true}; },
+      cancel: async () => {},
+      arcDetect: async () => ({state: 'found'}),
+      arcRead: async () => ({sessionId: 'arc', remainingSlots: 4, favoritesCount: 2,
+        spaces: [{id: '1', name: 'Studio', tabCount: 8, folderCount: 2}, {id: '2', name: 'Travel', tabCount: 4}]}),
+      arcCancel: async () => {},
+      arcApply: async (id, request) => { window.arcRequest = request; return {ok: true, created: ['Studio']}; },
+    }};
+  }, options)});
+}
+
+test('Bring Your Tabs keeps the selection, progress and focus through review and back', async t => {
+  const page = await openImport(t);
+  const progress = page.locator('#tabImportStepProgress');
+  const art = () => page.locator('.tab-import-art').evaluate(el => getComputedStyle(el, '::after').backgroundImage);
+  assert.equal(await page.locator('.page').getAttribute('role'), 'dialog');
+  assert.match(await art(), /welcome-sync-flight/);
+  assert.equal(await progress.textContent(), 'Step 1 of 4');
+  const first = page.getByRole('radio', {checked: true});
+  await first.press('ArrowRight');
+  assert.match(await first.textContent(), /Google Chrome/);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.sourceId), '0');
+  await page.keyboard.press('Enter');
+  const checks = page.locator('.tab-import-row-check');
+  await checks.first().waitFor();
+  assert.match(await art(), /welcome-goalkeeper/);
+  // The new step's heading takes focus a frame after its rows appear; a key pressed before then would
+  // lose its row to it.
+  await page.waitForFunction(() => document.activeElement.matches('[data-step-panel="tabs"] h2'));
+  await checks.last().press('Space');
+  await page.waitForFunction(() => document.querySelector('#tabImportSelectedCount').textContent.includes('5 of 6'));
+  assert.ok(await checks.last().evaluate(el => document.activeElement === el));
+  await page.click('#tabImportContinueToOrganize');
+  assert.match(await art(), /welcome-dancer/);
+  await page.click('#tabImportContinueToReview');
+  assert.match(await art(), /welcome-listener/);
+  assert.equal(await progress.textContent(), 'Step 4 of 4');
+  await page.click('#tabImportBackToOrganize');
+  assert.equal(await progress.textContent(), 'Step 3 of 4');
+  await page.click('#tabImportContinueToReview');
+  await page.click('#tabImportApplyBtn');
+  assert.deepEqual(await page.evaluate(() => window.applied), {
+    generation: 2, groups: [{name: 'Design', candidateIds: ['t0', 't1']}], ungroupedCandidateIds: ['t2', 't3', 't4'],
+  });
+});
+
+test('Bring Your Tabs keeps recovery reachable and the poster and actions in view over 500 tabs', async t => {
+  const page = await openImport(t, {count: 500, leftOut: 12, locked: true, language: 'fr', browsers: ['Google Chrome']});
+  await page.emulateMedia({colorScheme: 'dark'});
+  await page.setViewportSize({width: 880, height: 540});
+  await page.locator('.tab-import-source-btn').first().click();
+  const retry = page.locator('#tabImportSourceRecovery button');
+  assert.ok(await retry.evaluate(el => document.activeElement === el));
+  await retry.press('Enter');
+  await page.locator('.tab-import-over-limit-note').waitFor();
+  assert.equal(await page.locator('.tab-import-preview-row').count(), 500);
+  const sheet = page.locator('.tab-import-page');
+  const poster = page.locator('.tab-import-header');
+  const before = await poster.boundingBox();
+  await sheet.evaluate(el => el.scrollTop = el.scrollHeight);
+  assert.deepEqual(await poster.boundingBox(), before);
+  const actions = await page.locator('.tab-import-panel-actions:visible').boundingBox();
+  assert.ok(actions.y + actions.height <= before.y + before.height + 1);
+  await page.click('#tabImportContinueToOrganize');
+  await page.waitForFunction(() => document.activeElement.id === 'tabImportOrganizeTitle');
+  assert.equal(await sheet.evaluate(el => el.scrollTop), 0);
+  await page.click('#tabImportContinueToReview');
+  await page.setViewportSize({width: 640, height: 480});
+  await page.evaluate(() => {
+    // Equivalent to the host's UnzoomViewportUnits at 150% page zoom.
+    document.documentElement.style.zoom = 1.5;
+    document.body.style.height = 'calc(100vh / 1.5)';
+  });
+  assert.ok(await sheet.evaluate(el => el.scrollWidth <= el.clientWidth));
+  assert.ok((await page.locator('#tabImportReviewSummary').boundingBox()).y < 350);
+  assert.equal(await page.locator('.tab-import-panel-actions:visible').evaluate(el => getComputedStyle(el).position), 'static');
+});
+
+test('Arc preview, return and completion use the compact sheet without a misleading step number', async t => {
+  const page = await openImport(t, {language: 'de', unavailable: [{browser: 'Opera', guidance: 'Details'}]});
+  await page.setViewportSize({width: 640, height: 480});
+  await page.getByRole('radio', {name: /Opera/}).click();
+  assert.equal(await page.locator('.tab-import-source-unavailable-hint').textContent(), 'Details');
+  const read = page.locator('#arcImportEntry .tab-import-primary');
+  const step = page.locator('#tabImportStepProgress');
+  const source = await step.textContent();
+  await read.click();
+  assert.notEqual(await step.textContent(), source);
+  assert.equal(await step.evaluate(el => getComputedStyle(el, '::after').content), 'none');
+  await page.click('[data-arc-panel="preview"] .tab-import-secondary');
+  await page.waitForFunction(() => document.activeElement.id === 'tabImportSourceTitle');
+  assert.equal(await page.locator('.page').evaluate(el => el.scrollTop), 0);
+  assert.equal(await step.textContent(), source);
+  await read.click();
+  await page.locator('.arc-import-space input').nth(1).uncheck();
+  await page.click('[data-arc-panel="preview"] .tab-import-primary');
+  await page.locator('[data-arc-panel="result"] h2').waitFor();
+  assert.deepEqual(await page.evaluate(() => window.arcRequest), {spaceIds: ['1'], favorites: true});
+  await page.click('[data-arc-panel="result"] button');
+  assert.equal(await page.evaluate(() => window.closedSheet), true);
 });

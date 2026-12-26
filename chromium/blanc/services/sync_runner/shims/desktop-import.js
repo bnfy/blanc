@@ -13,12 +13,24 @@ const tabs=createTabImportSessionStore(), arcs=new Map();
 setInterval(()=>{tabs.expireIdleSessions();for(const [key,value] of arcs)if(Date.now()-value.at>15*60*1000)arcs.delete(key);},60000).unref();
 const ownerOf=key=>({runtimeId:key,profileId:'native-owner'});
 function valid(owner,id){return tabs.ownSession(id,ownerOf(owner));}
+// A Space Arc left unnamed, in the interface language: native code passes
+// the catalog's "Space {n}" (shipping's arcImport.untitledSpace).
+const untitled=words=>n=>(typeof words==='string'&&words.length<=120&&words.includes('{n}')?words:'Space {n}').replace('{n}',String(n));
 function projection(owner,id){const owned=valid(owner,id);return owned.error?owned:{sessionId:id,generation:owned.generation,...tabs.projectCandidates(id,ownerOf(owner))};}
+// What one import holds (shipping's MAX_SESSION_CANDIDATES in
+// tab-import-session.js, and the page's own selection and apply limits).
+const MAX_OFFERED=500;
 function parse(bytes){
  if(typeof bytes!=='string'||bytes.length>Math.ceil(64*1024*1024/3)*4)return {error:'session-too-large'};
- const result=parseChromiumSession(Bytes.from(bytes,'base64'));
+ // A browser with more open tabs than one import holds is read whole (its
+ // file is already bounded above) and its first tabs are offered: the front
+ // window first, each window's tabs in the order shown. Shipping's parser
+ // stops at the 501st and refuses the browser (owner, December 25, 2026).
+ const result=parseChromiumSession(Bytes.from(bytes,'base64'),{maxCandidates:Infinity});
  // A changing/incomplete tail is not a verified newest snapshot.
- return result.partialTail?{error:'incomplete-session'}:result;
+ if(result.partialTail)return {error:'incomplete-session'};
+ if(result.error||result.candidates.length<=MAX_OFFERED)return result;
+ return {...result,candidates:result.candidates.slice(0,MAX_OFFERED),leftOutCount:result.candidates.length-MAX_OFFERED};
 }
 function arc(owner,id){const current=arcs.get(owner);if(!current||current.id!==id||Date.now()-current.at>15*60*1000){arcs.delete(owner);return null;}current.at=Date.now();return current;}
 module.exports=function(owner,command,args=[]){
@@ -33,7 +45,7 @@ module.exports=function(owner,command,args=[]){
   const candidates=parsed.candidates.map(c=>({...c,title:(!c.title||c.title===c.url?new URL(c.url).hostname:c.title).slice(0,240)}));
   const assigned=tabs.assignCandidates(made.sessionId,candidates,ownerOf(owner));
   if(assigned.error){tabs.destroyForRuntime(owner);return assigned;}
-  return {...projection(owner,made.sessionId),windowCount:parsed.windowCount,excludedCount:parsed.excludedCount};
+  return {...projection(owner,made.sessionId),windowCount:parsed.windowCount,excludedCount:parsed.excludedCount,...(parsed.leftOutCount?{leftOutCount:parsed.leftOutCount}:{})};
  }
  if(command==='project')return projection(owner,args[0]);
  if(command==='select'){
@@ -58,8 +70,8 @@ module.exports=function(owner,command,args=[]){
  if(command==='arcOpen'){
   arcs.delete(owner);const parsed=parseArcSidebar(args[0]);if(parsed.error)return parsed;
   if(!parsed.spaces.some(s=>s.tabs.length)&&!parsed.favorites.length)return {error:'empty'};
-  const ids=new Map(),id=uuid();let unnamed=0;
-  const spaces=parsed.spaces.map(s=>{const opaque=`space-${ids.size+1}`;ids.set(opaque,s.sourceSpaceId);return {id:opaque,name:s.name??`Space ${++unnamed}`,tabCount:s.tabs.length,pinnedCount:s.tabs.filter(t=>t.section==='pinned'&&t.folderKey===null).length,todayCount:s.tabs.filter(t=>t.section==='today'&&t.folderKey===null).length,folderCount:s.folders.length,separateProfile:s.arcProfile==='custom'};});
+  const ids=new Map(),id=uuid(),name=untitled(args[3]);let unnamed=0;
+  const spaces=parsed.spaces.map(s=>{const opaque=`space-${ids.size+1}`;ids.set(opaque,s.sourceSpaceId);return {id:opaque,name:s.name??name(++unnamed),tabCount:s.tabs.length,pinnedCount:s.tabs.filter(t=>t.section==='pinned'&&t.folderKey===null).length,todayCount:s.tabs.filter(t=>t.section==='today'&&t.folderKey===null).length,folderCount:s.folders.length,separateProfile:s.arcProfile==='custom'};});
   arcs.set(owner,{id,parsed,ids,at:Date.now()});
   return {sessionId:id,source:args[1]==='file'?'file':'arc',spaces,favoritesCount:parsed.favorites.length,skippedCount:parsed.skippedCount,remainingSlots:args[2]??0};
  }
@@ -69,7 +81,7 @@ module.exports=function(owner,command,args=[]){
   if(ids.some(id=>!current.ids.has(id)))return {error:'invalid-selection'};
   const favorites=request.favorites===true?current.parsed.favorites:[];
   if(!ids.length&&!favorites.length)return {error:'nothing-selected'};
-  const planned=planArcSpacesImport({spaces:current.parsed.spaces,selectedSpaceIds:ids.map(id=>current.ids.get(id)),existingWorkspaceNames:args[2]??[],remainingSlots:args[3]??0,untitledName:n=>`Space ${n}`,randomId:uuid});
+  const planned=planArcSpacesImport({spaces:current.parsed.spaces,selectedSpaceIds:ids.map(id=>current.ids.get(id)),existingWorkspaceNames:args[2]??[],remainingSlots:args[3]??0,untitledName:untitled(args[4]),randomId:uuid});
   if(planned.error)return planned;
   if(planned.noRoom.length)return {error:'no-room',remainingSlots:args[3]??0};
   return {spaces:planned.planned.map(({name,capture})=>({name,capture})),favorites,emptyCount:planned.empty.length,droppedCount:planned.planned.reduce((n,s)=>n+s.droppedCount,0)};

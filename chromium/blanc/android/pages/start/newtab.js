@@ -1,6 +1,8 @@
 const isPrivate = new URLSearchParams(location.search).has('private');
 // The phones (Android's page, and the iPhone and iPad app's) keep their own footer and art.
 const desktopStart = !['android', 'ios'].includes(document.documentElement.dataset.platform);
+const privateStart = desktopStart && isPrivate;
+if (privateStart) document.body.setAttribute('data-private-start', '');
 if (desktopStart) document.querySelector('link[rel=icon]').href = 'icon-ink.png';
 const isMac = navigator.platform.startsWith('Mac');
 const { t } = blancI18n;
@@ -133,11 +135,9 @@ document.getElementById('obIslandHint').replaceChildren(
     return key;
   }));
 
-// Short enough for one line beside the version at a 1200px window. Passkeys
-// made here aren't deleted at quit, they stop working (webauthn.js), hence
-// "ends" rather than "cleared".
 if (isPrivate) {
-  document.getElementById('footerLeft').textContent = t('newtab.private.footer');
+  document.getElementById('footerLeft').textContent = privateStart
+    ? t('start.private.disclosure') : t('newtab.private.footer');
 }
 
 const startupCard = document.getElementById('startupCard');
@@ -275,8 +275,18 @@ if (desktopStart) {
   const progress = document.createElement('span');
   progress.className = 'extra-progress js-migration-progress';
   setupButton.append(progress, describe(setupLabel, t('newtab.checklist.title')));
+  const heading = setupList.querySelector('.migration-checklist-heading');
+  heading.prepend(document.querySelector('.ob-poster .welcome-brand').cloneNode(true));
+  const count = heading.querySelector('.migration-progress-ring');
+  count.removeAttribute('aria-hidden');
+  count.id = 'setupProgress';
+  setupList.setAttribute('aria-describedby', count.id);
   // The list opens where the menu was, so it can't live inside the menu.
-  extras.after(setupList);
+  // The final task usually finishes in another surface, with Extras closed.
+  const confirmation = document.createElement('output');
+  confirmation.className = 'setup-confirmation';
+  confirmation.textContent = t('newtab.checklist.doneLabel');
+  extras.after(setupList, confirmation);
   toggle.after(setup, whatsNewEl);
   // A dot on the closed launcher stands for the pills it replaced.
   const announce = () => {
@@ -286,6 +296,7 @@ if (desktopStart) {
   };
   const rows = new MutationObserver(announce);
   for (const row of [setup, whatsNewEl]) rows.observe(row, { attributes: true, attributeFilter: ['hidden'] });
+  rows.observe(setupLabel, { childList: true });
   announce();
   const expanded = () => extras.classList.contains('is-open');
   const setExpanded = open => {
@@ -313,7 +324,9 @@ if (desktopStart) {
   window.addEventListener('blur', () => setExpanded(false));
   // Its button is inside the closed menu by then, so focus returns here.
   setupList.addEventListener('toggle', event => {
-    if (event.newState === 'closed' && document.activeElement === document.body) toggle.focus();
+    // During the exit transition a task can still own keyboard focus.
+    if (event.newState === 'closed' &&
+        (document.activeElement === document.body || setupList.contains(document.activeElement))) toggle.focus();
   });
 }
 
@@ -475,7 +488,7 @@ patronCalloutHide.addEventListener('click', () => {
 
 // Main owns durable checklist progress; this renderer only reflects that
 // projection. The one local exception is the 1.5 s final confirmation, which
-// lets an already-open page show 2/2 on the footer pill before the
+// lets an already-open page confirm the last task before the
 // now-complete checklist retires. The full list lives in the pill's popover.
 const migrationChecklistShell = document.getElementById('migrationChecklistShell');
 const migrationChecklistTitle = document.getElementById('migrationChecklistTitle');
@@ -512,8 +525,10 @@ function setMigrationTask(task, action, complete, label) {
 // Blanc can ask the OS); the projection always carries that count.
 const migrationTaskCount = (checklist) => checklist?.taskCount ?? 3;
 function paintMigrationChecklist(checklist, { completing = false } = {}) {
+  const total = migrationTaskCount(checklist);
   for (const el of document.querySelectorAll('.js-migration-progress')) {
-    el.textContent = `${checklist.completedCount}/${migrationTaskCount(checklist)}`;
+    el.textContent = `${checklist.completedCount}/${total}`;
+    if (desktopStart) el.style.setProperty('--setup-progress', `${100 * checklist.completedCount / total}%`);
   }
   migrationChecklistTitle.textContent = completing ? t('newtab.checklist.doneTitle') : t('newtab.checklist.title');
   migrationChecklistLabel.textContent = completing ? t('newtab.checklist.doneLabel') : t('newtab.checklist.label');
@@ -549,8 +564,7 @@ function presentPendingMigrationChecklistCompletion() {
   migrationChecklistPendingCompletion = null;
   paintMigrationChecklist(checklist, { completing: true });
   migrationChecklistShell.hidden = false;
-  // The pill confirms 2/2 itself and fades with its popover if that happens
-  // to be open; completion never opens the popover on its own.
+  // Confirm in place. Completion never opens the popover on its own.
   migrationChecklistShell.classList.add('is-completing');
   clearTimeout(migrationChecklistRetireTimer);
   migrationChecklistRetireTimer = setTimeout(hideMigrationChecklist, 1500);
@@ -1045,11 +1059,17 @@ const todayIndex = () => (new Date().getDay() + 6) % 7;
 
 function renderBillboard() {
   updateClock();
-  document.getElementById('bbBlocked').hidden = !isPrivate && !state.blockerStatisticsAvailable;
-  document.getElementById('bbBlocked').textContent = isPrivate
-    ? t('newtab.billboard.private')
-    // The count alone (owner, 2026-11-13; fork string).
-    : t('start.billboard.blocked', { count: state.blockedThisWeek });
+  const caption = document.getElementById('bbBlocked');
+  caption.hidden = !isPrivate && !state.blockerStatisticsAvailable;
+  if (privateStart) {
+    // Keep the date and the localized privacy disclosure together when
+    // Customize measures and lifts the clock. No second slogan or stats.
+    caption.replaceChildren(startDate, document.getElementById('footerLeft'));
+  } else {
+    caption.textContent = isPrivate
+      ? t('newtab.billboard.private')
+      : t('start.billboard.blocked', { count: state.blockedThisWeek });
+  }
 
   // Empty sections disappear entirely — an empty flex row would still hold
   // its margin, leaving a silent gap where a section pretends to be.
@@ -1274,7 +1294,7 @@ function updateClock() {
     separator.textContent = ':';
     clock.replaceChildren(time.slice(0, colon), separator, time.slice(colon + 1));
   } else clock.textContent = time;
-  if (minuteChanged && document.body.hasAttribute('data-kickturn')) {
+  if (minuteChanged && (privateStart || document.body.hasAttribute('data-kickturn'))) {
     clock.classList.remove('strike');
     requestAnimationFrame(() => clock.classList.add('strike'));
   }
@@ -1313,7 +1333,6 @@ const clockTone = document.getElementById('clockTone');
 const clockToneLine = document.getElementById('clockToneLine');
 const clockColors = document.getElementById('clockColors');
 const clockHeight = document.getElementById('clockHeight');
-const clockHeightLine = document.getElementById('clockHeightLine');
 const clockRow = clockElement.parentElement;
 const clockArt = document.getElementById('bbClockArt');
 const clockLens = document.getElementById('bbClockLens');
@@ -1605,10 +1624,12 @@ function applyClock(clock) {
   for (const button of clockFontPicks) button.setAttribute('aria-pressed', String(button.dataset.clockFontPick === clock.font));
   for (const button of clockStylePicks) button.setAttribute('aria-pressed', String(button.dataset.clockStylePick === clock.style));
   for (const button of clockColors.children) button.setAttribute('aria-pressed', String(button.dataset.clockColorPick === clock.color));
-  clockToneLine.hidden = !clock.base;
+  // Fixed rows keep the sheet steady. Native disabled ranges are skipped
+  // during keyboard navigation and never write over a saved height or tone.
+  clockTone.disabled = !clock.base;
   // Only a face with room on its width axis can stand taller.
   const tallest = clock.heightRange?.max ?? 100;
-  clockHeightLine.hidden = tallest <= 100;
+  clockHeight.disabled = tallest <= 100;
   // Tone's track shows the color from its deepest to its lightest.
   if (clock.base) {
     const { toneInk } = globalThis.blancClockInk;
@@ -1701,20 +1722,38 @@ for (const [slider, key] of [[clockWeight, 'weight'], [clockTone, 'tone'], [cloc
   });
   for (const type of ['pointerup', 'pointercancel', 'keyup', 'blur']) slider.addEventListener(type, release);
 }
+// Keep the controls under the pointer. Lift the clock and its caption only
+// as far as needed, fitting a very tall preview without changing saved type.
+// The sheet animates on entry, so measure its layout top, not its transform.
+function fitClockPreview() {
+  if (!desktopStart || !clockPopover.matches(':popover-open')) return;
+  const style = clockRow.style;
+  const caption = document.body.hasAttribute('data-kickturn') ? startDate : document.getElementById('bbBlocked');
+  const priorShift = parseFloat(style.getPropertyValue('--editor-shift')) || 0;
+  const top = clockRow.getBoundingClientRect().top - priorShift;
+  const height = clockRow.offsetHeight;
+  const tail = caption.offsetHeight + (parseFloat(getComputedStyle(caption).marginTop) || 0);
+  const limit = clockPopover.offsetTop - 16 - tail;
+  const scale = Math.min(1, Math.max(0, limit - 12) / Math.max(1, height));
+  const shift = Math.min(0, limit - height * scale - top);
+  style.setProperty('--editor-shift', `${shift}px`);
+  style.setProperty('--editor-scale', String(scale));
+  document.body.style.setProperty('--editor-caption-shift', `${shift - height * (1 - scale)}px`);
+}
 // Customize closes and the clock's own popover opens under the clock, so the
 // clock stays in view while it changes.
 // Opened from the keyboard (a click with no pointer behind it), focus lands
 // on the chosen font, ringed; opened with the pointer, it lands on the sheet
 // itself, so no ring shows until Tab moves into it.
 function openClockSheet(fromKeyboard) {
-  // Customize closes without its fade, and the clock is full size before the
-  // sheet opens beside it (fitCustomizeBelowClock).
+  // Clear Customize’s preview scale before measuring for the new sheet.
   const customize = document.getElementById('customizePopover');
   customize.classList.add('closing-now');
   customize.hidePopover();
   returnCustomizeClock({ now: true });
   requestAnimationFrame(() => customize.classList.remove('closing-now'));
   clockPopover.showPopover();
+  fitClockPreview();
   if (fromKeyboard) clockFontPicks.find((button) => button.getAttribute('aria-pressed') === 'true')?.focus();
   else clockPopover.focus();
 }
@@ -1762,6 +1801,9 @@ document.getElementById('clockPopoverBack').addEventListener('click', (event) =>
 });
 clockPopover.addEventListener('toggle', (event) => {
   if (event.newState !== 'closed') return;
+  clockRow.style.removeProperty('--editor-shift');
+  clockRow.style.removeProperty('--editor-scale');
+  document.body.style.removeProperty('--editor-caption-shift');
   if (clockGoingBack) {
     clockGoingBack = false;
     return;
@@ -2242,7 +2284,7 @@ document.getElementById('shortcutStepper')?.addEventListener('keydown', (event) 
 // from its top, and the line under it moves up with it, just enough for
 // Customize to show everything; Customize scrolls only when even the smallest
 // clock leaves too little room. The clock's own settings open in the Font &
-// color sheet, which closes Customize and shows the clock full size.
+// color sheet, which fits its own preview after Customize closes.
 const CUSTOMIZE_CLOCK_MIN_SCALE = 0.5;
 let customizeClockScale = 1;
 let customizeClockLift = 0;
@@ -2311,6 +2353,7 @@ document.getElementById('customizeCols')?.addEventListener('scroll', customizeFa
 // the fit never re-enters the same observation (no ResizeObserver loop).
 const customizeFitObserver = new ResizeObserver(() => requestAnimationFrame(() => {
   if (document.getElementById('customizePopover')?.matches(':popover-open')) fitCustomizeBelowClock();
+  else fitClockPreview();
 }));
 customizeFitObserver.observe(document.getElementById('layoutBillboard'));
 customizeFitObserver.observe(document.getElementById('bbWidgets'));
@@ -2346,6 +2389,7 @@ document.getElementById('customizePopover')?.addEventListener('beforetoggle', (e
 });
 window.addEventListener('resize', () => {
   if (document.getElementById('customizePopover')?.matches(':popover-open')) fitCustomizeBelowClock();
+  else fitClockPreview();
 });
 // The tiles wrap into centered rows of at most six, and never reach under the
 // widget columns beside the Start Page (owner, 2026-11-13): a row holds what
@@ -2446,6 +2490,7 @@ const wallpaper = window.blancNewtabWallpaper.mount(document, window);
 const wallpaperToggle = document.getElementById('dynamicWallpaperToggle');
 const customWallpaperToggle = document.getElementById('customWallpaperToggle');
 const kickturnWallpaperPick = document.getElementById('kickturnWallpaperPick');
+const kickturnArtwork = document.getElementById('kickturnArtwork');
 const kickturnModes = document.getElementById('kickturnModes');
 const kickturnSwap = document.getElementById('kickturnSwap');
 const kickturnOptions = document.getElementById('kickturnOptions');
@@ -2593,6 +2638,12 @@ function renderKickturnControls(kickturn) {
     button.disabled = wallpaperUpdatePending;
   }
   kickturnWallpaperPick.setAttribute('aria-pressed', String(kickturn));
+  customWallpaperCover.hidden = kickturn;
+  kickturnArtwork.hidden = !desktopStart || !kickturn;
+  for (const button of kickturnArtwork.children) {
+    button.setAttribute('aria-pressed', String(button.dataset.kickturnArt === wallpaperState.kickturnArt));
+    button.disabled = wallpaperUpdatePending;
+  }
   kickturnModes.hidden = !kickturn;
   for (const button of kickturnModes.children) {
     button.setAttribute('aria-pressed', String(button.dataset.kickturnMode === wallpaperState.kickturnMode));
@@ -2702,6 +2753,10 @@ for (const button of optionButtons) {
     applyWallpaper(await window.bowserPages.start.setKickturnOption(button.dataset.kickturnOption, next));
   }));
 }
+for (const button of kickturnArtwork.children) {
+  button.addEventListener('click', () => updateWallpaper(async () =>
+    applyWallpaper(await window.bowserPages.start.setKickturnArt(button.dataset.kickturnArt))));
+}
 for (const button of kickturnModes.children) {
   button.addEventListener('click', () => updateWallpaper(async () =>
     applyWallpaper(await window.bowserPages.start.setKickturnMode(button.dataset.kickturnMode))));
@@ -2772,10 +2827,16 @@ function playLaunchSunrise() {
   };
   addEventListener('keydown', end, true);
   addEventListener('pointerdown', end, true);
-  scene.addEventListener('animationend', (event) => { if (event.target === scene) end(); });
+  for (const type of ['animationend', 'animationcancel']) {
+    scene.addEventListener(type, event => { if (event.target === scene) end(); });
+  }
   scene.hidden = false;
-  // The Island's band plays the same sky from this moment (newtab-adapter.js).
-  document.body.dataset.launchSunriseAt = String(Date.now());
+  // Both renderers use one start instant. Their first compositor frames
+  // can be several frames apart on a cold launch.
+  const at = Math.round(performance.timeOrigin + performance.now());
+  for (const animation of scene.getAnimations({ subtree: true }))
+    animation.startTime = at - performance.timeOrigin;
+  document.body.dataset.launchSunriseAt = String(at);
 }
 
 function applyStartData(data) {

@@ -21,6 +21,60 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-26 — The handoff link and import checks pass in a running Windows browser and on arm64 Linux; no code change.**
+  Run on GitHub's hosted runners with the nights' prototypes, each check passing
+  on its first try. Linux: night `20261225-2305`, from `6236cab01`,
+  `linux-x64-4b5227f9b15da6f1` (run 51955539806) and
+  `linux-arm64-d6e8c8e9005016e1` (run 51955542676). Windows: night
+  `20261226-0400`, from `b091e4bb3`, `windows-x64-40239781e1b94b68` (run
+  51955545317, Windows Server 2025); that night's Linux half was skipped because
+  a build was running on the server. On all three, `native-tab-handoff-launch`
+  (3 checks: a link given to a second launch, a link beside a web address, and a
+  link that starts Blanc), `native-import-opera` (5; the edition whose folder is
+  its own profile is Opera GX on Windows and Opera Beta on Linux) and
+  `native-tab-import-sources` (4; Flatpaks and Snaps on Linux only). On both
+  Linux builds, `native-import-config-home` (3). The browsers' folders were
+  seeded, not installed browsers.
+- **2026-12-26 — Mac: a link that starts a closed Blanc opens in Blanc again; unreleased.**
+  With Blanc closed and a session to bring back, a web link, a local HTML file or
+  a `blanc-import:` link that started it never showed there. An earlier entry here
+  said the link's tab was lost during the restore; that was wrong. macOS handed
+  the link to the default browser, so with another browser as the default the page
+  opened there. Traced in the running build with the system calls recorded: the
+  baseline patch made the session restore the next task after startup, and
+  Chromium 161's message pump runs tasks before AppKit launches the app
+  (`MacPumpTasksBeforeFinishLaunching`, off in the source but turned on by the
+  field trial testing config, which Blanc's Mac builds, beta and release included,
+  compile in). The restore's own loop then took the link before Blanc had a
+  handler for it, and the system's default handler opened it again. A new profile
+  has nothing to restore, so its links worked. Patch 0167 and
+  `blanc/common/startup_restore.h`: the restore waits until the app has launched,
+  and what the system asks for meanwhile (links, files, tab handoffs, a page from
+  another device) waits for the restore. Several links given to a closed Blanc can
+  open in either order, as on a new profile. The new `native-mac-startup-link` (4
+  checks) fails on the build before the change. Patch totals: 158 desktop patches
+  touching 503 files (845 file diffs, 1,543 hunks), counted with `patches/baseline/`.
+  Checked on the Mac Studio's prototype `macos-db3622cb3f63b307`, built from
+  these source files on `22560c47c`: `native-tab-handoff-restart` (4; its last
+  step failed before), `native-tab-handoff-first-launch` (5), `native-tab-handoff`
+  (12), `native-profile-import-first-launch` (9), `native-window-size-relaunch`
+  (3), `native-dock-menu` (3), and the 81 acceptance cases that quit, relaunch or
+  restore: 80 pass and one is excluded on the Mac. `F41-named-workspaces:51` passed
+  on its second try (two tabs where one was expected) and then on every repeat, 14
+  on this build and 4 on the one before; a night before this change
+  (`20261223-2056`) also needed a second try. **Public Blanc Beta 2.0.0-beta.32 has the fault:** the
+  published app, given a link of a type only a test app owns, passed it to that app
+  when it had a session to bring back and kept it on a new profile; the prototype
+  before the change did the same, and the fixed one kept it both times. Not
+  checked: a signed build with the fix, and Blanc as the default browser. Windows
+  and Linux take links from the command line and don't use that code.
+- **2026-12-25 — Settings → Sync clears "Could not check sync" once Sync works again; unreleased.**
+  The page kept that line until it was opened again, long after the runner had
+  answered (found by `native-sync-long-pass`). It now goes when Sync finishes a
+  pass or is turned off (patch 0166). An answer to something the person did, and
+  an error this computer raises itself, stay as before. Patch totals: 157
+  desktop patches touching 503 files (843 file diffs, 1,534 hunks), counted
+  with `patches/baseline/`. `sync-settings.test.mjs` runs the page's own code.
 - **2026-12-25 — Favorites that did not change are not uploaded; unreleased.**
   Shipping's Sync uploaded Favorites after every download, and an upload makes
   every other open device download them, so two devices with nothing to say went
@@ -28,7 +82,340 @@ hardware stays pending.
   from bnfy/blanc#2185 is appended to the pinned `sync.js`
   (`shims/favorites-quiet.js`), for Android and the desktop betas alike; the
   bundle leaves it out for a tag that has it. `tests/android/sync.mjs` counts
-  the uploads on an emulator.
+  the uploads on an emulator. `tests/native-sync-quiet-favorites.mjs` counts
+  them in the browser.
+- **2026-12-25 — A long Sync pass is no longer given up; unreleased.** The
+  service gave each runner call four minutes, and gave it up on the spot if a
+  request was out at the moment it looked. Sync sends about five requests a
+  minute, so with five shared Spaces a healthy pass outlasted that, and Settings
+  said "Could not check sync". A call now goes on for up to 20 minutes while its
+  runner answers and gets on: any one request may take about a minute, and one
+  that never returns still ends in the error (`runner_wait.h`,
+  `RunnerQueueWait`). `tests/native-sync-long-pass.mjs` checks a 42-second
+  request, one that never returns, and a pass of more than four minutes.
+- **2026-12-25 — Settings → Sync moves this computer to another sync with a code; unreleased.**
+  Moving took turning Sync off and joining again. More options now has
+  shipping's row, **Connect to a different sync with a code** (patch 0165;
+  `sync.switchWithCode`, which the runner already had). The code is resolved
+  first, so a wrong one changes nothing. The form has a field of its own, since
+  the page empties the others at every sync event, and shipping's box for
+  erasing the old server copy is left out, as on the phones: Turn off has it,
+  and the bridge takes the code alone. The runner goes from one account to the
+  next without the service seeing Sync off, so `Status()` drops the old
+  account's upload question and start mark itself, and the call may wait past
+  30 s for the runner's request window. As after turn off and join, Favorites
+  synced before go to the new account without a question. Patch totals: 156
+  desktop patches touching 503 files (842 file diffs, 1,526 hunks), counted
+  with `patches/baseline/`. Checked on the Mac Studio's Prototype:
+  `native-sync-switch-account` (6 checks, two accounts on a local server, a
+  switch back that waited 73 s showing no error), `native-sync-page-faults` (5)
+  and `sync-layout`, with the form pictured in light and dark at 640 and 1280.
+  Not checked: Windows and Linux builds, the form in another language on
+  screen, the production server, and a computer that shares Spaces.
+- **2026-12-25 — Both imports read Opera, and the browser cards draw their logos; unreleased.**
+  Bring Your Tabs and the Favorites import now read Opera, Opera Beta, Opera
+  Developer and Opera GX, and on Linux their Flatpak and Snap folders
+  (`first_run.inc`, `kBrowsers`). A folder without a `Default` profile is read
+  as its own one profile (`own_profile`), and on Windows Opera's folders are
+  under the roaming data folder (`roaming`). The Favorites import brings
+  Opera's Bookmarks bar, Imported, Other and Unsorted bookmarks and its Speed
+  Dials, filed under "Speed Dials", and leaves its Trash and pinboards. The
+  formats were read from Opera 142.0.6098.63 itself, run on Linux and the Mac
+  with throwaway home folders; its Linux files are the fixtures in
+  `tests/fixtures/opera-142`. Opera leaves most page titles out of its session
+  file, so those tabs are listed by site name, and tabs from every Opera
+  workspace come in one list. Three faults on the same page are fixed: the fork
+  never shipped the five browser logos or the profile rows' arrow, so each drew
+  a broken image (`served.txt` now lists them, and
+  `tools/import-browsers.test.mjs` ties the browser table to the cards and
+  their files); and the heading "Choose a Opera profile" now reads "Choose a
+  profile from Opera" (`tabImport.source.chooseProfileFrom`, six languages).
+  Checked on the Mac Studio's Prototype: `native-import-opera` (5 checks; the
+  build without the change lists no Opera), the six other import checks and 35
+  import acceptance cases, none retried; the page looked at in light and dark.
+  The changed C++ compiled alone with the flags of seven Windows and Linux
+  outputs and the Mac beta's, a planted error in the Windows branch failing
+  first. The four Windows folder names were confirmed the same day in the
+  Windows 11 VM by running Opera 142, Opera Beta 126, Opera Developer 144 and
+  Opera GX 142 unpacked, each with its own default folder: all are under the
+  roaming data folder with a `Default` profile, and hold a `lockfile` only
+  while they run. The Mac names of Beta, Developer and GX were confirmed the
+  same day, running the same versions on the Mac Studio with temporary homes:
+  each has a `Default` profile, and `SingletonLock` only while it runs. On
+  Linux, Opera Beta 126 and Opera Developer 144 (x64, on the build server)
+  keep theirs in `~/.config/opera-beta` and `~/.config/opera-developer`, also
+  with a `Default` profile, and the test in `LinuxSourceRunning` told each
+  apart open and closed, a lock left by a killed browser included. Every
+  Opera Snap and Flatpak was then installed and run on a throwaway GitHub
+  runner (run 51855651016): the Snaps of Opera 143, Opera Developer 144 and
+  Opera GX 142 and the Flatpaks of Opera 142 and Opera GX 142. The two folders
+  already listed were right, and four packages the imports missed are added:
+  Opera GX (`~/.config/opera-gx`), its Flatpak and Snap, and the Opera
+  Developer Snap. Opera publishes no Beta Snap or Flatpak. The ordinary Opera
+  GX package (142.0.6098.68, run on the build server) keeps its data in
+  `~/.config/opera-gx`, with a `Default` profile, as its Snap and Flatpak do. The new rows compiled alone
+  with the flags of four Linux outputs, a planted error failing first, and
+  `native-tab-import-sources` now seeds all four. A Flatpak that was killed
+  leaves its lock behind, so it counts as running until it is opened and
+  closed again, as `LinuxSourceRunning` notes. The x64 Linux
+  Prototype built at `cf9bb0dab` passes `native-import-opera` (5 checks), and
+  on December 26 so did nights' prototypes on Windows and on x64 and arm64 Linux
+  (the December 26 entry on the import checks). Opera GX's side profiles aren't
+  read.
+- **2026-12-25 — Bring Your Tabs offers the first 500 tabs of a browser that has more; unreleased.**
+  Shipping's parser stops at the 501st tab, and the page said "This profile has
+  more than 500 open tabs. Nothing was changed.", so a person with 503 tabs
+  could bring none. The fork's import shim
+  (`services/sync_runner/shims/desktop-import.js`) now reads the session whole,
+  offers its first 500 (the front window first, each window's tabs in the order
+  shown) and says how many were left out; the tabs step says so above the list
+  (`tabImport.tabs.overLimit`, six languages). One import still holds 500 tabs
+  (owner, December 25, 2026: "Offer the first 500"). This is the fork's own
+  behavior: shipping's modules are unchanged at their pin, and the Electron
+  Blanc still refuses. Checked: `tools/import.test.mjs` (503 tabs give 500 in
+  order and can be planned; exactly 500 give no notice);
+  `native-tab-import-over-limit` on the Mac Studio's Prototype (3 checks, with
+  three of the listed tabs brought into the window; the build without the
+  change refuses); the five other import checks and 35 import acceptance cases,
+  none retried; the notice looked at in light and dark. Not checked: Windows
+  and Linux in a browser (no C++ changed but the bundle's hash), and the notice
+  on screen in the other five languages.
+- **2026-12-25 — Handoff links and the stable Windows build: first launch and uninstall; unreleased.**
+  Two faults the stable installer's check found are fixed. **(1)** A
+  `blanc-import:` link that started the replacement build for the very first
+  time was lost, because that launch imports the Electron profile and restarts,
+  and a claim works once. The link now waits unclaimed while the import can
+  still restart Blanc (`ImportMayRestart`, `profile_import.inc`), goes to the
+  relaunched process on its command line (`--blanc-handoff-link`, taken off as
+  it is read, nothing on disk) and shows when the import's Settings sheet
+  closes, so the import's result is seen first (`tab_handoff.inc`; design
+  section 3.2a). **(2)** Uninstalling the stable Windows build deleted the
+  Electron Blanc's `RegisteredApplications` value `Blanc`, which took that app
+  out of Default apps: Chromium also sweeps leftovers under the name without
+  the per-user suffix. The stable build never registers without one, so patch
+  0164 leaves that sweep out of it. Patch totals: 156 desktop patches touching
+  503 files (842 file diffs, 1,527 hunks), counted with `patches/baseline/`.
+  Checked on builds made at `3ae3dbc58`: `windows-handoff-registration.mjs` with
+  an unsigned `BlancWinRelease` beside Blanc 1.56.1 on Windows Server 2025
+  (run 51880399041: a real import, a real restart, the link after it, and every
+  Electron entry unchanged through install and uninstall; on the builds before
+  the fixes it failed on both faults); on the x64 Linux prototype the new
+  `native-tab-handoff-first-launch` (6 checks), `native-tab-handoff-launch` (3),
+  `native-tab-handoff` (11) and `native-profile-import-first-launch` (9),
+  `-settings` (7) and `-start` (3). A real restart of Blanc with a link waiting
+  (`native-tab-handoff-restart`) passed on the x64 Linux prototype of
+  `d3eb55aab` (3 checks) and, on December 26, on the Mac night's prototype
+  `macos-8b9e6be3b9490675` (`20261226-0402`, from `6236cab01`): the relaunched
+  process gets the link, shows it once Settings closes, and doesn't repeat it at
+  the next restart. On that Mac prototype a link macOS opens a new profile with
+  also waits for the import and then shows, and `native-tab-handoff-first-launch`
+  (5; its sixth is not for the Mac), `native-tab-handoff` (12) and
+  `native-profile-import-first-launch` (9) pass. The Mac runs used the prototype
+  with test flags, not a stable build whose own import restarts it. Not checked:
+  that stable Mac build, Windows 11, a signed stable installer, a handoff with
+  real tabs across the restart (the Windows links name handoffs that don't
+  exist), and arm64 Linux.
+- **2026-12-25 — Bring Your Tabs: more browsers, the group limit, and the handoff link on Windows and Linux; unreleased.**
+  Both imports also look in the Beta, Dev, Canary, Nightly and Snapshot folders
+  of Chrome, Edge, Brave and Vivaldi, and on Linux in Flatpak and Snap folders
+  and under `XDG_CONFIG_HOME` (`first_run.inc`: `kBrowsers`, `BrowserRoot`). A
+  channel or packaging is named beside its profile, and a folder the system
+  won't open is reported once for its browser, not once for each channel behind
+  it. Opera came later that day, in its own entry. The organize
+  step refuses a 13th group where it is made (`tabImport.groupName.limit`, six
+  languages); the import used to fail at its last step with a general message.
+  A `blanc-import:` link on the command line reaches the handoff sheet on
+  Windows and Linux (patch 0120, `HandOffTabLinks`): Chromium's startup dropped
+  it as not a web address, so only the Mac received one. The stable Linux
+  package registers the link type (`branding/linux/stable/desktop.template`),
+  and the stable Windows installer does too (new patch 0164: `shell_util.cc`
+  writes `Software\Classes\blanc-import` the way it writes the direct launch
+  scheme, and `uninstall.cc` removes it only while it still starts this
+  install, because the Electron app registers the same link type). The preview
+  and the betas register nothing (decision D1 of
+  `docs/superpowers/specs/2026-11-16-fork-tab-handoff-design.md`). Patch
+  totals: 155 desktop patches touching 503 files (839 file diffs, 1,518 hunks),
+  counted with `patches/baseline/`; the lane pins 492 upstream files. Checked on
+  the Mac Studio's Prototype: `native-tab-import-sources` (4 checks) and
+  `native-tab-import-group-limit` (3), both failing first on the build without
+  the change; `native-tab-import-access`, `native-favorites-import-access` and
+  `native-tab-handoff`; 35 acceptance cases (tab-migration, browser-migration,
+  onboarding, arc-spaces-import), none retried. The changed C++ and both
+  installer files compiled alone with the flags of every Windows and Linux
+  output, stable ones included, a planted error failing first. That
+  evening `BlancLinuxPrototype` (x64) was built at `cf9bb0dab` on the build
+  server (138 steps) and run there: `native-tab-handoff-launch` (3 checks, its
+  first run anywhere), `native-tab-import-sources` (4), and the new
+  `native-import-config-home` (3), where Chrome and Opera GX are read from a
+  custom `XDG_CONFIG_HOME` and not from copies left in `~/.config`, while a
+  Flatpak and a Snap are still read from the home folder; run without the
+  setting it fails, reading `~/.config`. Real browsers follow the setting too:
+  each Flatpak below keeps its data in the `XDG_CONFIG_HOME` that Flatpak sets.
+  On December 26 `native-tab-handoff-launch` and `native-tab-import-sources`
+  passed on nights' prototypes on Windows and on x64 and arm64 Linux, and
+  `native-import-config-home` on both Linux ones (the December 26 entry on the
+  import checks). Not checked there: the 13th group's refusal. The link type was
+  checked on December 25: an unsigned `BlancWinRelease` built at `30ba14d63` was
+  installed and uninstalled beside Blanc 1.56.1 on a Windows Server 2025 runner
+  (run 51873255378, the new `windows-handoff-registration.mjs`). Installing it
+  points `blanc-import:` at its own `chrome.exe`; Windows opens a link in it,
+  closed or running; its uninstall leaves the link where the Electron Blanc has
+  taken it back, and removes it whole where it is still its own. The check
+  found two faults, both fixed the same evening (the entry above). A browser with more than 500 tabs was still refused
+  whole; the entry above changes that. Later that day every Flatpak and
+  Snap of these browsers was installed and run on throwaway GitHub runners
+  (runs 51864048802 and 51864535654): the seven folders listed were right, and
+  three packages the imports missed are added, the Chrome Dev and Edge Dev
+  Flatpaks and the Vivaldi Snap. All ten keep a `Default` profile there. The
+  new rows compiled alone with the flags of four Linux outputs, a planted error
+  failing first, and `native-tab-import-sources` seeds all three; That
+  evening `native-import-installed` passed on GitHub runners beside the x64
+  Prototype package of `cf9bb0dab` (run 51870506318): the Chrome and Opera
+  Flatpaks and the Chromium and Brave Snaps were installed and run, and Blanc
+  read their tabs while they were open, after a kill and after a normal quit,
+  and their bookmarks. An open browser has often not saved its page titles yet,
+  so its tabs are listed by site until it quits. The test uses the account's
+  own HOME, so it runs only on a disposable machine and in no workflow. A Flatpak browser that
+  was killed leaves its lock behind and so counts as running, as
+  `LinuxSourceRunning` notes.
+- **2026-12-25 — Vertical tab text size follows the interface language; unreleased.**
+  The setting's name and hint in Settings → Appearance were the last two Blanc
+  strings written in English in `settings_ui.cc`. They now use shipping's own
+  translations at the pin (patch 0163), so the English hint says "vertical tab
+  sidebar", not "rail", as shipping does. A new case in
+  `tools/settings-strings.test.mjs` fails if a Blanc string is written there in
+  English again. `tools/browser-actions.test.mjs` had failed since `455441a0b`:
+  it read only the first 900 characters of `CreateIsland`, and now reads the
+  whole function. Patch totals: 154 desktop patches touching 501 files (837 file
+  diffs, 1,511 hunks), counted with `patches/baseline/`. Checked: the unit suite
+  (none failing), and `settings_ui.cc` compiled alone with the Mac Prototype's
+  flags. Not checked: the setting on screen, because rebuilding the Prototype
+  would have replaced the one the December 25 night's Mac candidate needs.
+- **2026-12-24 — Settings → Sync follows the interface language; unreleased.**
+  The page was English in every language: its strings were 75 English
+  `AddString` lines in `settings_ui.cc` and about 50 literals in the page
+  itself. Now every one comes from `blanc/common/settings_strings.h`, the
+  route the other Settings strings already take (patch 0162,
+  `tools/settings-strings.mjs`): 100 names are shipping's own translations at
+  the pin, and 21 are in a new `sync` section of `blanc/settings-strings.json`,
+  one of them (`blancSyncHaveCode`) shipping's current translation. The other
+  20 were written for the fork, and **no fluent reader has checked them in
+  German, Spanish, French, Italian or Brazilian Portuguese.** Wording that says
+  "this Mac" is a second name ending in `Mac`, which the page picks on a Mac.
+  One notice changes in English: a device that joins without a name reads
+  "Your iPhone joined." or "Your new device joined.", as in shipping. The
+  default sync name is now in the interface language too ("Mein Blanc"), as in
+  shipping.
+  A new case in `tools/sync-settings.test.mjs` fails if a string or a literal
+  on the page has no entry in all six tables. Patch totals: 153 desktop patches
+  touching 501 files (836 file diffs, 1,510 hunks), counted with
+  `patches/baseline/`. Checked on a Mac Studio Prototype
+  (`macos-c3f94e9ee7262d0d`, built from `455441a0b` and this change, without the
+  Favorites batch of `97b4874c3`, which touches no file of the page): `tests/native-sync-page-languages.mjs` opens the page
+  in German, French, Spanish, Italian and Brazilian Portuguese and finds only
+  that language's entries at eight stops (Sync off, the code and passphrase
+  forms, Sync on, More options, the recovery question, pairing, Choose Spaces),
+  and fails on the English page held to the German table. Not checked: a
+  Windows or Linux build (their wording without "this Mac" is checked by the
+  unit tests only), and notices that need a failing Worker or a second device.
+  Found beside it: `blancVerticalTabsTextSize` and its hint in Settings →
+  Appearance were English in every language (fixed on December 25, above).
+- **2026-12-24 — Turning Sync on keeps this computer's settings; unreleased.**
+  In every beta so far, turning Sync on put shipping's defaults over the
+  theme, the blocker switch, allowed sites, the search engine and bangs: with
+  nothing agreed yet the runner's value won, and a new runner holds only
+  defaults. Now the runner's value wins at that point only when some device
+  set it (the export's clock), the settings baseline is kept through Sync
+  being off and an account change, and in an account this computer has just
+  started its own settings win until the first pass settles (`0f9b5c9d3`). A
+  publish that fails or is refused never makes the runner's default a choice:
+  the setting is offered three times, then left as it is (`cc7e155dd`, from
+  the code review). `tests/native-sync-turn-on-settings.mjs` on the Mac Studio
+  passes its four checks on Prototypes built from both commits
+  (`macos-8bd139ef2c7c3ebd`, then the review fix) and fails at the first on
+  chromium/next's build before them (`macos-ec356fa626b18473`: all seven
+  settings back at their defaults). Not checked: a Windows or Linux build (the
+  same C++), or a beta build. The Android twin is its own PR to `main`. Found
+  beside it, still open: turning Sync off and on again within a minute can
+  show a failure though Sync turns on (`sync.startNew` waits for the runner's
+  request window, and isn't among the calls allowed to wait).
+- **2026-12-24 — Desktop Favorites sync a pass at a time, not an address at a time; unreleased.**
+  `DesktopSyncService::PlanFavorites` ended at the first address that needed
+  anything, so each Favorite cost a whole pass either way. A pass now takes in
+  up to 100 changes from the account (`ApplyFavorites`), and the next pass
+  publishes up to 100 of this computer's (`kFavoritesPerPass` in
+  `sync/runner_wait.h`); changes from the account are written first. The
+  upload journal (`outgoing`) holds a pass of addresses under `entries`; a
+  pass of one keeps the earlier shape, and a journal an earlier build wrote
+  still replays (`OutgoingEntries`). Every journaled address is still checked
+  against its own row of the payload when the state is read. A publish that
+  also changes what the pass has recorded as seen now waits for the runner's
+  store check, as a pass without a publish always did. Measured on Mac Studio
+  Prototypes with `tests/native-sync-favorites-batch.mjs` (150 Favorites and a
+  second device): taking them in went from 16.7 s to 0.5 s, publishing 150
+  renames from 32.9 s to 0.6 s, and 75 removals from 8.6 s to 0.5 s; both
+  devices end with the same Favorites and no error (`macos-f53de1c9fcce547a`;
+  the build before it fails the check's 8 s limit three times). The desktop
+  Sync gate, `tests/desktop-sync.mjs`, passes all 22 checks on that build,
+  among them a stalled runner, a refused state write and a killed runner. Its
+  Favorites step had been stale since Favorites became a page in a tab (it
+  looked for the sheet) and now uses the page, making the folder before moving
+  a Favorite into it. One earlier run of the gate stopped once at "Mac Send
+  received by peer", a tabs check, and passed that check on the next two runs.
+  Not checked: Windows and Linux (the same C++, not built), and a profile with
+  thousands of Favorites.
+- **2026-12-24 — Nine more Sync faults from the December 24 audit; unreleased.**
+  (1) Turning Sync off and on again within a minute no longer shows a failure
+  while Sync turns on: `sync.startNew` and `sync.disable` may wait for the
+  runner's request window like the other account calls
+  (`MayWaitForRunnerWindow` in `sync/runner_wait.h`; the runner alone took
+  60.0 s). (2) The Sync page copies the recovery code and dismisses its card
+  (patch 0160, shipping's wording and its ask-first dialog). The code goes from
+  the runner to the clipboard in `DesktopSyncService::OnEvent`, marked
+  confidential, and reaches no observer or page; a test launch sends it to the
+  in-memory test board, never the Mac's pasteboard. (3) Turn off Spaces sync
+  says so when it fails and puts the switch back (0160). (4) One Space this
+  build cannot hold no longer stops the Spaces pass; its row goes back to the
+  runner as it came with each push, so the runner does not add it again every
+  pass. (5) A row sent to a window that has closed is refused at once, where
+  the runner waited 15 s for each. (6) The Spaces menu sends a name, color or
+  symbol only in the save that changed it, and again (three times, 5 s apart)
+  if the runner did not take it; it had resent every Space's fields, which put
+  back a name another device had just changed. (7) A closed window's Spaces
+  receipt is dropped once its Space is shown in another window
+  (`shims/desktop-spaces.js`; the runner bundle is rebuilt, and Android shares
+  it). (8) A store check that is a moment early looks again four times within
+  two seconds before the pass gives up for 30 s (`StoreLagRecheckMs`).
+  (9) The Sync page says how many favorites are left out of Sync and why
+  (patch 0161). Patch totals: 152 desktop patches touching 501 files (833 file
+  diffs, 1,497 hunks), counted with `patches/baseline/`. Checked on a Mac
+  Studio Prototype (`macos-308ba2f51e4b201a`): `tests/native-sync-page-faults.mjs`
+  (5 checks: Copy asks first, Cancel copies nothing, the copied code lets a
+  second device join, the page never holds the code, Not now, and Sync off and
+  on twice with waits of 57 and 60 s and no error), `native-sync-turn-on-settings`
+  (4) and `native-space-record` (2); each new case in `tools/sync-settings`,
+  `runner-wait`, `desktop-spaces` and `desktop-spaces-native` failed before its
+  change. Not checked on a build: (4) to (7), which are read by shape or run
+  against the runner bundle only, the unsynced count (9), and a failed Spaces
+  turn-off (3); Windows and Linux were not built; `tests/desktop-sync.mjs` was
+  not rerun. Left open (Favorites one address per pass is fixed in the entry
+  above): the page is
+  English only; `sync.switchWithCode` is not offered (it is since December
+  25); folder order and empty
+  folders (`favoritesLayout`) need a newer runner than v1.46.0.
+- **2026-12-24 — The open-tabs switch shows no error after a change that worked; unreleased.**
+  Turning **Open tabs: From this device** on or off always ended with "Could
+  not check sync. Try again.", which stayed until the next action: the runner
+  answers `sync.setSyncTabs` with the status itself and the page read `ok` on
+  it. The call is wrapped as the device name's was (patches 0044 and 0060,
+  `eece24619`). On the Mac Studio the two new cases in
+  `tools/sync-settings.test.mjs` fail before the change and all 19 pass with
+  it, and a Prototype built from it (`macos-6f5f455ed18c7041`) shows no error
+  after the switch is turned on, where the build before showed it and still
+  showed it 40 seconds later. `tests/desktop-sync.mjs` now reads the page's
+  error after the switch; that gate was not rerun. Not checked: turning the
+  switch off, Windows or Linux.
+
 - **2026-12-24 — A pin in a group is no tile on the closed Island (V41, owner).**
   Only ungrouped pins are the larger tiles there, as in the rail and the ⌘L
   panel. A group's pins lead that group's icons and show while it is active;
@@ -5485,6 +5872,22 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Nineteenth Windows beta public (2026-12-24):** Blanc Beta 161.0.8219.977, GitHub
+pre-release `chromium-beta-windows-161.0.8219.977` at `00e16b9b6` (never latest;
+v1.56.1 stayed latest), published 07:17 UTC (2:17 a.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261223-2320` passed 636 suite cases with none rerun, signing run 51528680345
+(owner-approved), owner-signed package `75d0fd6f…`, staging gate 51532851859 (a clean
+install from the staging update server), Sigstore-signed `SHA256SUMS`, verify-public
+51534462073. Candidate `windows-x64-6492f71ff20cdc03`. Website #2129 (Production `40dce2b7`,
+blanc-ping `b18ada09`). After publishing, a real update passed on a clean runner: a build of
+160.0.8195.948 took 977 from blanc.day and opened (run 51536407539). It carries Mac
+beta.29 to beta.31's changes, and it is the first Windows beta that offers Blanc Player.
+Native checks on the same build passed before the draft (runs 51497094789, 51498624256,
+51500455401, 51503692727): blocker pages, Mouse gestures, Appearance, protected media, a real
+Player install, the Favorites manager and export, wallpaper, clock and Start Page cards.
+Launch counting was read in the code, not run on Windows. V41 (grouped pins) is not in it.
+
 **Eighteenth Windows beta public (2026-12-21):** Blanc Beta 161.0.8219.970, GitHub
 pre-release `chromium-beta-windows-161.0.8219.970` at `5668c6516` (never latest;
 v1.56.1 stayed latest), published 15:09 UTC (10:09 a.m. EST) through
@@ -5947,6 +6350,20 @@ Blanc's ink under GTK (`chromium/linux/hand-checks-l3.md`); verify-public 503133
 six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. Website #2037.
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
+
+**Blanc Beta for Linux 161.0.8219.982 is public (December 24, 2026)**, published at 16:24 UTC from
+`f787ecbd5` with 981 as its proof-only N-1, from night `20261224-0400` (637 suite cases on x64 and on
+arm64, `newtab-layouts.feature:21` passing on arm64 only on its rerun). It brings the Kickturn Start Page
+and Extras menu, Favorites export, the Ink icon, launch counting and `6d4d4e03a`'s memory fix to Linux,
+and is the first beta where a pinned tab in a group stays with its group (V41). The Performance modes are
+Mac only, and Linux doesn't offer Blanc Player. Update proof 51610883425 and repository lifecycle
+51611398239 passed on all six legs (the first lifecycle run, 51609907224, lost Fedora x64 to a mirror
+timeout). The VM hand check moved the public 976 to 982 through Restart to update and, with a network log,
+saw nothing sent before setup finished and one launch report after it (`chromium/linux/hand-checks-l3.md`);
+verify-public 51624168905 passed on all six legs. The first production upload stalled near its end while
+Cloudflare reported Workers degraded; stopping it, deleting its `publisher.lock` and running the stage again
+published the same signed tree. Production pkg.blanc.day is on generation 982; latest stayed v1.56.1.
+Website #2137. Ledger: `chromium/release/linux-ledger.json`.
 
 **Blanc Beta for Linux 161.0.8219.976 is public (December 23, 2026)**, published at 13:56 UTC from
 `02ddec76a` with 975 as its proof-only N-1, from night `20261223-0400` (637 suite cases on x64 and on

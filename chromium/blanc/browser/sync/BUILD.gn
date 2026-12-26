@@ -64,6 +64,7 @@ source_set("sync") {
     "//content/public/browser",
     "//services/network/public/cpp",
     "//third_party/icu",
+    "//ui/base/clipboard",
     "//url",
   ]
   # PublishedDeviceName reads the Mac's computer name, as shipping does.

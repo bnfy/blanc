@@ -271,3 +271,24 @@ test('a new index queues missing desktop Space blobs before an unrelated full pa
     assert.equal(!!store.data.blobs[missing], false, 'no invented blob or visible Space');
   } finally {finish?.({ok: false}); device.sync.syncNow = original;}
 }));
+
+// Each window that ever showed a shared Space left its receipt (a copy of the whole Space)
+// in the store for good, and every launch read them all back. Shipping keeps one receipt for
+// a Space. A window that is still open keeps its own, whatever Space it shows.
+test('a Space reopened in a new window drops the receipt of the window that closed', () => setup(async ({device, windows}) => {
+  const receipts = () => Object.keys(state(device).data.windows).sort();
+  const first = await call(device, 'push', {revision: 0, rows: [], windows: []});
+  const rows = first.rows, spaceA = rows.find(row => row.id === 'a').sharedId, spaceB = rows.find(row => row.id === 'b').sharedId;
+  assert.deepEqual(receipts(), [`desktop:window-a:${spaceA}`, `desktop:window-b:${spaceB}`].sort());
+  // Window A closes; its Space stays saved. The receipt stays for now: a restart may bring
+  // that window back, and its receipt says what it had shown.
+  const shown = row => ({...capture(row.urls), tabIds: row.tabIds});
+  const closed = await call(device, 'push', {revision: first.revision, rows,
+    windows: [{id: 'window-b', workspaceId: 'b', capture: shown(rows.find(row => row.id === 'b'))}]});
+  assert.deepEqual(receipts(), [`desktop:window-a:${spaceA}`, `desktop:window-b:${spaceB}`].sort());
+  // The Space opens again, in a new window.
+  await call(device, 'push', {revision: closed.revision, rows: closed.rows, windows: [
+    {id: 'window-b', workspaceId: 'b', capture: shown(closed.rows.find(row => row.id === 'b'))},
+    {id: 'window-c', workspaceId: 'a', capture: shown(closed.rows.find(row => row.id === 'a'))}]});
+  assert.deepEqual(receipts(), [`desktop:window-b:${spaceB}`, `desktop:window-c:${spaceA}`].sort());
+}));

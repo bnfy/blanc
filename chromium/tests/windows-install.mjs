@@ -136,6 +136,8 @@ try{
  record.checks.registeredAsBrowser=ours.length===1&&clients.length===1&&assoc?.http?.startsWith(names.progId)&&assoc?.https===assoc?.http&&
   !!regValues(`${HKCU}\\Software\\Classes\\${assoc.http}\\shell\\open\\command`);
  record.checks.electronUntouchedByInstall=JSON.stringify(electronState())===JSON.stringify(before);
+ // Recorded, not required: the tab handoff link type (blanc-import:) belongs to the Electron Blanc and the stable build (patch 0164), never to the preview or the beta.
+ record.details.handoffLink=regValues(`${HKCU}\\Software\\Classes\\blanc-import\\shell\\open\\command`);
 
  // 4. The installed copy launches, with no sandbox grant of the runner's: the
  // preview through its test hooks (windows-smoke.mjs). A beta has none, so it

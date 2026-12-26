@@ -33,6 +33,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     if (!Begin(args, 0)) return;
     if (ReplacementImportEnabled() && ReadImportLaunchState() == ImportLaunchState::kPending)
       SetImportLaunchState("declined");
+    TabHandoff::Get()->ImportSettled();
     ResolveJavascriptCallback(args[0], base::Value(true));
   }
   void HandleProfileImport(const base::ListValue& args) {
@@ -51,6 +52,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     // A restart that was put off: asked for again, and nothing read twice.
     if (auto summary = WaitingImportSummary()) {
       ResolveJavascriptCallback(args[0], base::Value(std::move(*summary)));
+      TabHandoff::Get()->CarryThroughRestart();
       if (!blanc::BlancTestLaunch()) chrome::AttemptRestart(chrome::RestartReason::kConfigurationChanged);
       return;
     }
@@ -81,6 +83,8 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
                 if (self && self->IsJavascriptAllowed()) {
                   self->ResolveJavascriptCallback(callback, base::Value(std::move(summary)));
                 }
+                if (restart) TabHandoff::Get()->CarryThroughRestart();
+                else TabHandoff::Get()->ImportSettled();
                 // Only a first profile nobody has used asks for this, so
                 // there is nothing open to lose. A test restarts by itself.
                 if (restart && !blanc::BlancTestLaunch()) chrome::AttemptRestart(chrome::RestartReason::kConfigurationChanged);
@@ -265,7 +269,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     if (!sync_) {
       ResolveJavascriptCallback(args[0], base::Value(base::DictValue()
           .Set("available", false).Set("status", base::Value())
-          .Set("pendingFirstUpload", 0)));
+          .Set("pendingFirstUpload", 0).Set("unsyncedFavorites", 0)));
       return;
     }
     sync_->Call("sync.status", "[]", base::BindOnce(
@@ -279,6 +283,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     base::DictValue state;
     state.Set("available", true);
     state.Set("pendingFirstUpload", static_cast<double>(sync_->PendingFirstUploadCount()));
+    state.Set("unsyncedFavorites", static_cast<double>(sync_->UnsyncedFavoriteCount()));
     if (value && value->is_dict()) {
       if (value->GetDict().FindBool("enabled").value_or(false)) NoteChecklistTask(SyncProfile(), "sync");
       state.Set("status", std::move(*value));
@@ -290,14 +295,17 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     ResolveJavascriptCallback(callback, base::Value(std::move(state)));
   }
   static bool ValidSyncCall(std::string_view method, const base::ListValue& args) {
-    // No general runner gateway: no sharedContext, stores, or keys;
-    // account switching or raw tab/Space snapshots. Explicit server erasure
-    // accepts only a boolean alongside the normal disable operation. The sharing
+    // No general runner gateway: no sharedContext, stores, keys or raw
+    // tab/Space snapshots. Explicit server erasure accepts only a boolean
+    // alongside the normal disable operation; a switch to another account
+    // takes the code alone, so it can't erase the one it leaves. The sharing
     // switch accepts only a boolean; native code supplies the tab inventory.
     if (method == "sync.status" || method == "sync.syncNow" ||
         method == "sync.beginPairing" ||
         method == "sync.cancelPairing" || method == "sync.pairingState") return args.empty();
     if (method == "desktop.spaces.status" || method == "desktop.spaces.armPairing") return args.empty();
+    // The code itself never comes back here: the service puts it on the clipboard.
+    if (method == "sync.copyRecoveryCode" || method == "sync.dismissRecoveryPrompt") return args.empty();
     if (method == "desktop.spaces.acknowledge") return args.size() == 1 && args[0].is_string() && args[0].GetString().size() <= 128;
     if (method == "sync.disable" || method == "desktop.spaces.preview") {
       if (args.empty()) return true;
@@ -321,7 +329,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
         args[0].GetString().size() <= 320 && base::UTF8ToUTF16(args[0].GetString()).size() <= 80;
     if (method == "sync.setSyncTabs") return args.size() == 1 && args[0].is_bool();
     if (method == "sync.setPairingWatch") return args.size() == 1 && args[0].is_bool();
-    if (method == "sync.joinWithCode")
+    if (method == "sync.joinWithCode" || method == "sync.switchWithCode")
       return args.size() == 1 && args[0].is_string() &&
              args[0].GetString().size() <= 8192;
     if (method != "sync.startNew" && method != "sync.preflight" &&
@@ -613,6 +621,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
   void HandleRelaunch(const base::ListValue& args) {
     if (!Begin(args, 0)) return;
     ResolveJavascriptCallback(args[0], base::Value(true));
+    TabHandoff::Get()->CarryThroughRestart();
     chrome::AttemptRestart(chrome::RestartReason::kConfigurationChanged);
   }
 
@@ -729,10 +738,11 @@ ChromiumSettingsHandler::ChromiumSettingsHandler(Profile* profile)
 ChromiumSettingsHandler::~ChromiumSettingsHandler() { StopSyncObservation(); }
 void ChromiumSettingsHandler::OnSyncEvent(const std::string& event, const std::string& json) {
     if (!IsJavascriptAllowed() || !sync_ ||
-        (event != "status" && event != "first-upload" && event != "desktop-error")) return;
+        (event != "status" && event != "first-upload" && event != "unsynced" && event != "desktop-error")) return;
     auto value = base::JSONReader::Read(json, base::JSON_PARSE_RFC);
     if (!value) return;
     FireWebUIListener("blanc-sync-changed", base::Value(base::DictValue()
         .Set("event", event).Set("value", std::move(*value))
-        .Set("pendingFirstUpload", static_cast<double>(sync_->PendingFirstUploadCount()))));
+        .Set("pendingFirstUpload", static_cast<double>(sync_->PendingFirstUploadCount()))
+        .Set("unsyncedFavorites", static_cast<double>(sync_->UnsyncedFavoriteCount()))));
   }

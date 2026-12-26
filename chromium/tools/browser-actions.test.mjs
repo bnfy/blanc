@@ -23,8 +23,10 @@ test('each overridden command is intercepted through its action', () => {
 test('a declining handler falls back to Chromium\'s callback, installed once per Island', () => {
   assert.match(ui, /if \(handler\(browser\)\) return;\n\s*if \(chromium\) chromium\.Run\(item, std::move\(context\)\);/);
   assert.match(ui, /item->GetInvokeActionCallback\(\)\)\);/);
-  const create = ui.slice(ui.indexOf('std::unique_ptr<views::WebView> CreateIsland('));
-  assert.match(create.slice(0, 900), /InterceptBrowserActions\(browser\);/);
+  // The whole function, however long it grows: up to its closing brace.
+  const create = ui.slice(ui.indexOf('std::unique_ptr<views::WebView> CreateIsland(')).split('\n}\n')[0];
+  assert.match(create, /return view;$/);
+  assert.equal(create.match(/InterceptBrowserActions\(browser\);/g)?.length, 1);
   const patch = fs.readFileSync(file('patches/0012-utility-sheet-commands.patch'), 'utf8');
   assert.deepEqual([...patch.matchAll(/^\+\+\+ b\/(.+)$/gm)].map(m => m[1]), ['ui/actions/actions.h']);
   assert.match(patch, /\+  const InvokeActionCallback& GetInvokeActionCallback\(\) const \{\n\+    return callback_;/);

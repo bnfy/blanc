@@ -99,6 +99,18 @@ export const sync = {
    connectDisabled:el('syncCodeConnect').disabled,
    syncOn:visible('syncOn'),handle:el('syncAccount').textContent.trim(),
    recoveryPromptVisible:visible('syncRecoveryPrompt'),
+   recoveryDialogOpen:el('syncRecoveryDialog')?.open===true,
+   recoveryNote:visible('syncRecoveryNote')?el('syncRecoveryNote').textContent.trim():'',
+   busy:visible('syncBusy'),
+   switchOpenVisible:visible('syncSwitchOpen'),switchFormVisible:visible('syncSwitchForm'),
+   switchTitle:visible('syncSwitchTitle')?el('syncSwitchTitle').textContent.trim():'',
+   switchConnectDisabled:el('syncSwitchConnect')?.disabled,
+   // Whether a code is typed, never which.
+   switchCodeLength:el('syncSwitchCode')?.value.length??0,
+   connectedNote:visible('syncJoined')?el('syncJoined').textContent.trim():'',
+   unsynced:visible('syncUnsynced')?el('syncUnsynced').textContent.trim():'',
+   // Everything the page shows or holds as text, for "the code is nowhere in it".
+   pageText:root.textContent+' '+[...root.querySelectorAll('input,textarea')].map(e=>e.value).join(' '),
    error:visible('syncError')?el('syncError').textContent.trim():'',
    pendingFirstUpload:visible('syncFirstUpload')?el('syncFirstUploadCount').textContent.trim():null,
   };
@@ -111,14 +123,17 @@ export const sync = {
    'add-device':'syncAddDevice','connect-iphone':'syncConnectIphone',
    'continue':'syncPairingContinue','add-this-first':'syncPairingAddThisFirst','pair-cancel':'syncPairingCancel',
    'spaces-not-now':'syncSpacesNotNow','spaces-choose':'syncSpacesChoose','spaces-share':'syncSpacesShare','spaces-off':'syncSpacesOff',
-   'turn-off':'syncDisable','upload-continue':'syncFirstUploadContinue','upload-not-now':'syncFirstUploadNotNow'};
+   'turn-off':'syncDisable','upload-continue':'syncFirstUploadContinue','upload-not-now':'syncFirstUploadNotNow',
+   'recovery-copy':'syncRecoveryCopy','recovery-not-now':'syncRecoveryNotNow','recovery-confirm':'syncRecoveryConfirm',
+   'recovery-cancel':'syncRecoveryCancel','recovery-row-copy':'syncRecoveryRowCopy',
+   'switch-open':'syncSwitchOpen','switch-connect':'syncSwitchConnect','switch-cancel':'syncSwitchCancel'};
   if(a.action==='share-tabs-on'||a.action==='share-tabs-off'){
    const field=root.getElementById('syncTabsShare');
    if(!field||field.disabled||!field.getBoundingClientRect().width)return false;
    if(field.checked!==(a.action==='share-tabs-on'))field.click();return true;
   }
-  if(a.action==='type-code'){
-   const field=root.getElementById('syncCode');
+  if(a.action==='type-code'||a.action==='type-switch-code'){
+   const field=root.getElementById(a.action==='type-code'?'syncCode':'syncSwitchCode');
    if(field.disabled||!field.getBoundingClientRect().width)return false;
    field.value=a.text;field.dispatchEvent(new Event('input',{bubbles:true,composed:true}));return true;
   }

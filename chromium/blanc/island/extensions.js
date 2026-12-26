@@ -9,7 +9,9 @@ window.BlancExtensions = class {
     this.panel = document.getElementById('extensionsPanel');
     this.search = document.getElementById('extensionSearch');
     this.list = document.getElementById('extensionList');
+    this.placeholder = document.getElementById('extensionPlaceholder');
     this.empty = document.getElementById('extensionEmpty');
+    this.start = document.getElementById('extensionStart');
     this.detail = document.getElementById('extensionDetail');
     this.content = document.getElementById('extensionContent');
     this.message = document.getElementById('extensionMessage');
@@ -35,6 +37,7 @@ window.BlancExtensions = class {
       event.target.scrollIntoView({block: 'nearest', inline: 'nearest', container: 'nearest'});
     });
     this.tabs.forEach(tab => tab.addEventListener('click', () => this.switchTab(tab)));
+    this.start.addEventListener('click', () => this.switchTab(this.tabs[0]));
     this.list.addEventListener('click', event => {
       const row = event.target.closest('[data-extension-id]');
       if (!row || this.busy || this.reloadPromptOpen) return;
@@ -247,7 +250,7 @@ window.BlancExtensions = class {
     this.cancelStore();
     const generation = this.searchGeneration;
     const query = this.search.value.trim();
-    this.storeMessageKey = !query ? 'store.search' : query.length < 2
+    this.storeMessageKey = !query ? 'store.welcome' : query.length < 2
       ? 'store.minimum' : 'store.searching';
     this.filter();
     if (query.length < 2) return;
@@ -277,7 +280,7 @@ window.BlancExtensions = class {
         const search = query.length >= 2;
         const url = 'https://chromewebstore.google.com/' + (search
           ? 'search/' + encodeURIComponent(query) : 'category/extensions');
-        this.empty.append(this.node('br', ''), this.button(search ? this.t('store.more')
+        this.empty.append(this.button(search ? this.t('store.more')
           : this.t('store.browse'), 'extension-link', 'browse', () => this.openPage(url)));
       }
       return;
@@ -289,8 +292,14 @@ window.BlancExtensions = class {
   renderList(items, empty) {
     this.visible = items;
     this.list.replaceChildren();
-    this.empty.hidden = items.length > 0;
-    this.empty.textContent = items.length ? '' : empty;
+    // Never show the first-install invitation while the native list is loading.
+    const waiting = !this.discover && this.serialized === null;
+    const welcome = this.discover ? !this.search.value.trim() : !this.items.length;
+    this.placeholder.hidden = this.empty.hidden = waiting || items.length > 0;
+    this.placeholder.classList.toggle('extension-welcome', welcome);
+    this.start.hidden = this.discover || !welcome || this.placeholder.hidden;
+    this.empty.replaceChildren();
+    if (!this.empty.hidden) this.empty.append(this.node(welcome ? 'h2' : 'p', '', empty));
     let section = -1;
     for (const item of items) {
       if (!this.discover && section !== this.section(item)) {
@@ -355,7 +364,7 @@ window.BlancExtensions = class {
       const title = this.node('div', 'extension-title');
       title.append(name, this.button(this.t('store.open'), 'extension-primary', 'store',
         () => this.activate(item.id)));
-      this.content.replaceChildren(this.hero(item, item), title);
+      this.content.replaceChildren(this.hero(item, item, title));
       if (item.description) this.content.append(this.node('p', 'extension-card', item.description));
       this.content.append(this.node('p', 'extension-footnote', this.t('store.permission')));
       return;
@@ -376,12 +385,12 @@ window.BlancExtensions = class {
       this.message.textContent = this.nativeMessage(error.message);
     }
   }
-  hero(item, detail) {
+  hero(item, detail, title) {
     const hero = this.node('div', 'extension-hero');
-    const sunrise = this.node('img', 'extension-sunrise');
-    sunrise.alt = '';
-    sunrise.src = 'pages/icon-sunrise-gold.png';
-    hero.append(sunrise, this.icon(item, detail.icon128 || item.icon));
+    const cover = this.node('div', 'extension-cover');
+    cover.setAttribute('aria-hidden', 'true');
+    cover.append(this.icon(item, detail.icon128 || item.icon));
+    hero.append(cover, title);
     return hero;
   }
   renderDetail(item, detail) {
@@ -396,7 +405,7 @@ window.BlancExtensions = class {
           item.active || !caps.canToggle, this.nativeMessage(caps.canToggleReason))
       : this.button(this.t('open'), 'extension-primary', 'open', () => this.activate(item.id),
           !item.runnable, item.runnable ? '' : this.t('unavailable')));
-    this.content.replaceChildren(this.hero(item, detail), title);
+    this.content.replaceChildren(this.hero(item, detail, title));
     if (item.status === 'attention') this.content.append(this.banner(item, caps));
     if (!item.theme) {
       this.content.append(this.settings(item, detail));

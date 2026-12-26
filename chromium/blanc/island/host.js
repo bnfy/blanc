@@ -1409,6 +1409,12 @@
       const enabled = snapshot.adblockEnabled;
       const health = snapshot.blockerHealth;
       const t = (key, values) => strip.contentWindow?.blancI18n?.t(key, values) ?? key;
+      // Chromium reports the kind, not the title of the shared surface.
+      // The Island chip and the controls must describe the same thing.
+      for (const share of snapshot.displayShares ?? []) {
+        if (!share.surfaceLabel && ['tab', 'window', 'screen'].includes(share.surfaceKind))
+          share.description = t('share.surface.' + share.surfaceKind);
+      }
       // Shipping's wording for each state (src/main/shield-model.js), so the
       // status reads in the interface language.
       const provider = 'Blanc Blocker';
@@ -1443,20 +1449,27 @@
         url: shieldTab.url, blockedCount: shieldTab.blockedCount, excepted: shieldTab.adblockExcepted === true,
         adblockEnabled: enabled, connection: shieldTab.connection, t,
       }) : null;
+      const navigating = shieldTab?.isLoading && shieldTab.url !== shieldTab.committedUrl;
+      const unhealthy = enabled && health !== 'ready';
+      const recovering = navigating || unhealthy;
+      const protectedHere = shippingShield?.on && !recovering;
       snapshot.shieldPopover = shippingShield ? {
         ...shippingShield, route: snapshot.linkRoute,
         // Keep the shipping site/global distinction; unhealthy protection, or
         // a navigation still on its way to another page, has recovery
         // semantics rather than an apparently active site switch. A page
         // loading its own resources keeps its switch, as in shipping.
-        variant: (shieldTab.isLoading && shieldTab.url !== shieldTab.committedUrl) || (enabled && health !== 'ready')
-          ? 'recovery' : shippingShield.variant,
-        on: shippingShield.on && health === 'ready', connection: shippingShield.connection,
-        countLine: enabled && health !== 'ready' ? blockerStatus : shippingShield.countLine,
+        variant: recovering ? 'recovery' : shippingShield.variant,
+        on: protectedHere,
+        // Never attribute the previous page's numbers to the pending host.
+        countLine: unhealthy ? blockerStatus
+          : navigating ? t('tab.loading') : shippingShield.countLine,
         controls: { active: 'blanc', choice: 'blanc', disabled: true, hidden: true,
           restartPending: false, ublockAvailable: false, canOpenUblock: false,
           activeLabel: t('shield.active'), availability: '', scope: '',
-          detail: shieldTab.private && enabled && health === 'ready' ? t('shield.provider.privateProtects') : blockerStatus },
+          // An existing exception can still be removed while blocking is off.
+          detail: !enabled && shippingShield.variant === 'site' && !navigating ? blockerStatus
+            : !protectedHere ? '' : shieldTab.private ? t('shield.provider.privateProtects') : blockerStatus },
       } : null;
       tabSelection = BlancTabSelection.pruneSelection(tabSelection, selectionTabs());
       snapshot.selectedTabIds = [...tabSelection.selectedTabIds];
@@ -1517,7 +1530,7 @@
     }
   }
 
-  // Shipping's calculateSpacesBounds: the 300px menu's left edge under the
+  // Keep the Spaces menu's left edge under the
   // mark, kept in the window, in a view reaching 44px past its sides and 16px
   // above it for its shadow. CSS places the menu at (44, 16) in that view.
   // It never hangs below the strip, except with vertical tabs (shipping's
@@ -1526,14 +1539,15 @@
   function positionSpaces() {
     const rect = strip.contentDocument?.getElementById('pillSpace')?.getBoundingClientRect();
     const stripRect = strip.getBoundingClientRect();
-    const wanted = rect ? stripRect.x + rect.x : (innerWidth - 300) / 2;
+    const width = Math.max(0, Math.min(344, innerWidth - 16));
+    const wanted = rect ? stripRect.x + rect.x : (innerWidth - width) / 2;
     const pill = strip.contentDocument?.getElementById('islandPill')?.getBoundingClientRect();
     const bottom = stripRect.y + Math.max(rect?.bottom ?? 0, pill?.bottom ?? 0);
     const below = rect ? Math.min(bottom, layout === 'vertical' ? innerHeight : stripH()) : stripH();
-    const x = Math.round(Math.max(0, Math.min(wanted, innerWidth - 300))) - 44;
+    const x = Math.round(Math.max(8, Math.min(wanted, innerWidth - width - 8))) - 44;
     const y = Math.max(0, Math.round(below + 6 - 16));
     Object.assign(overlay.style, {left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto',
-      width: '388px', height: Math.max(0, Math.min(640, innerHeight - y)) + 'px'});
+      width: (width + 88) + 'px', height: Math.max(0, Math.min(640, innerHeight - y)) + 'px'});
   }
 
   // Shipping chrome-layout.js: 404px view, 380px card, centered on the
@@ -1559,11 +1573,17 @@
       }
       return;
     }
-    // The capture popover hangs under whichever of its two chips shows.
-    const captureChip = strip.contentDocument?.getElementById('pillCapture');
-    const trigger = overlayMode === 'capture' && captureChip?.hidden
-      ? strip.contentDocument.getElementById('pillDisplayShare')
-      : strip.contentDocument?.getElementById(overlayMode === 'capture' ? 'pillCapture' : shieldTrigger === 'insecure' ? 'pillInsecure' : 'pillShield');
+    // Both chips can be visible. Anchor to the one that opened the controls,
+    // falling back to the other if that session has just ended.
+    const stripDoc = strip.contentDocument;
+    let trigger;
+    if (overlayMode === 'capture') {
+      const devices = stripDoc?.getElementById('pillCapture');
+      const display = stripDoc?.getElementById('pillDisplayShare');
+      trigger = devices?.hidden || (overlayPurpose?.display && !display?.hidden) ? display : devices;
+    } else {
+      trigger = stripDoc?.getElementById(shieldTrigger === 'insecure' ? 'pillInsecure' : 'pillShield');
+    }
     const rect = trigger?.getBoundingClientRect();
     const stripRect = strip.getBoundingClientRect();
     const width = Math.min(404, Math.max(0, innerWidth - 24));
@@ -2017,10 +2037,25 @@
     const room = innerHeight >= stripH() + 84;
     permissionFrame.hidden = !room;
     if (!room) return;
-    const width = Math.min(560, Math.max(0, innerWidth - 24));
+    const width = Math.min(600, Math.max(0, innerWidth - 24));
+    permissionFrame.style.width = width + 'px';
+    // A narrow window stacks the actions. Keep the entire translated request
+    // readable without letting its hit region extend over the Island.
+    const bar = permissionFrame.contentDocument?.getElementById('permissionBar');
+    const wanted = Math.ceil(bar?.getBoundingClientRect().height ?? 0) + 24;
+    const height = Math.min(innerHeight - stripH(), Math.max(84, wanted));
     Object.assign(permissionFrame.style, { left: `${Math.round((innerWidth - width) / 2)}px`,
-      top: `${Math.max(0, innerHeight - 84)}px`, width: `${width}px`, height: '84px' });
+      top: `${innerHeight - height}px`, height: `${height}px` });
   }
+  // The document can be replaced when another tab's request is withdrawn.
+  const permissionSize = new ResizeObserver(() => {
+    if (prompts.size) { placePermission(); reportGeometry(); }
+  });
+  permissionFrame.addEventListener('load', () => {
+    permissionSize.disconnect();
+    const bar = permissionFrame.contentDocument?.getElementById('permissionBar');
+    if (bar) permissionSize.observe(bar);
+  });
   // The Island's resting height: the strip, or, while a prompt is pending,
   // the window, so the prompt can draw over the page.
   function restHeight() {
@@ -2168,6 +2203,14 @@
     const timer = setTimeout(done, 1000);
     window.addEventListener('resize', grown);
   });
+  // A sheet that replaces another closes it: the import session or the
+  // handoff list goes with the page it belonged to, as hideSheet drops them.
+  // Without this the list stayed held with no sheet showing, and the next
+  // handoff link brought the old list back instead of being claimed.
+  async function leftSheet(page) {
+    if (page === 'tab-import') await request('importDiscard').catch(() => {});
+    if (page === 'tab-handoff' && !handoffKeeps) await request('tabHandoffCancel').catch(() => {});
+  }
   async function showSettingsSheet(section) {
     railDismiss('surface');
     // Re-invoking Settings closes it, as shipping's showUtilityPage toggles.
@@ -2177,9 +2220,12 @@
     if (epoch !== sheet.epoch) return;
     hoverStepWith({ type: 'ineligible' });
     if (sheet.frame) { sheet.frame.hidden = true; sheet.frame.src = 'about:blank'; }
+    const left = sheet.page;
     sheet.page = 'settings';
     sheet.escapeArmed = false;
     sheet.escapeListeners.clear();
+    await leftSheet(left);
+    if (epoch !== sheet.epoch) return;
     const label = strip.contentWindow?.blancI18n?.t;
     if (label) {
       settingsSheet.querySelector('[role="dialog"]').setAttribute('aria-label', label('settings.page.heading'));
@@ -2249,9 +2295,12 @@
     if (epoch !== sheet.epoch) return;
     hoverStepWith({ type: 'ineligible' });
     sheet.frame ??= createSheetFrame();
+    const left = sheet.page === name ? null : sheet.page;
     sheet.page = name;
     sheet.escapeArmed = false;
     sheet.escapeListeners.clear();
+    await leftSheet(left);
+    if (epoch !== sheet.epoch) return;
     if (!settingsSheet.hidden) {
       settingsSheet.hidden = true;
       await request('settingsSheet', ['hide']).catch(() => {});
@@ -2394,7 +2443,13 @@
         return result;
       },
       arcDetect: () => call('importArcDetect'),
-      arcRead: source => call('importArcRead', [String(source)]),
+      // Native code has no catalog: the file dialog's title and the name
+      // for a Space Arc left unnamed go with the request, in shipping's words.
+      arcRead: source => {
+        const t = strip.contentWindow?.blancI18n?.t;
+        const words = t ? { title: t('arcImport.chooseFile.title'), untitled: t('arcImport.untitledSpace', { n: '{n}' }) } : {};
+        return call('importArcRead', [String(source), words]);
+      },
       arcApply: async (id, request) => {
         const result = await call('importArcApply', [String(id), request]);
         if (result?.ok) await announceSpaces();
@@ -2490,11 +2545,12 @@
     toggleStartPin: (id, expectedUrl) => request('toggleStartPin', [nativeId(id), expectedUrl]),
     toggleAdblock: async () => { const tab = snapshot?.tabs.find(t => t.id === snapshot.activeTabId); const value = await request('toggleAdblock', [tab?.committedUrl ?? '']); await refresh(); return value; },
     allowAdsOnActiveSite: async () => { const tab = snapshot?.tabs.find(t => t.id === snapshot.activeTabId); const value = await request('allowAdsOnActiveSite', [tab?.committedUrl ?? '']); await refresh(); return value; },
-    openCapturePopover: async () => {
+    openCapturePopover: async anchor => {
       if (opened && overlayMode === 'capture') return close(false);
       await refresh();
       if (!snapshot?.capturePopover?.rows.length && !snapshot?.displayShares?.length) return false;
-      await show(undefined, 'capture', 'capture');
+      const display = anchor?.trigger === 'display' || !snapshot.capturePopover?.rows.length;
+      await show(undefined, 'capture', 'capture', { display });
       return true;
     },
     // Stop in a share's popover row ends that tab's screen, window or tab share.
@@ -3102,6 +3158,8 @@
     // Cancelling the Change picker hands focus back to its control on the card.
     closeOverlay: async reason => {
       if (reason === 'escape' && overlayDragging) return false;
+      if (overlayMode === 'capture' && reason === 'escape')
+        return close(false, overlayPurpose?.display ? 'display' : 'capture');
       if (overlayMode === 'spaces' && (reason === 'escape' || reason === 'cancel'))
         return close(false, 'spaces');
       if (overlayMode === 'glance' && reason !== 'selected') {
@@ -4376,8 +4434,12 @@
     await request('spacePendingDone', [!!result.ok, result.detail ?? result.error ?? '', extra]);
     if (!result.ok) await request('previewPageCommand', ['closeWindow']);
   }
-  request('firstLaunchImport').then(show => {
-    if (show) return showSheet('settings', 'help');
+  request('firstLaunchImport').then(async show => {
+    if (!show) return;
+    try { await showSheet('settings', 'help'); }
+    // A handoff link waits for this sheet to close. If another one took its
+    // place before it showed, nothing else says it is gone.
+    finally { if (sheet.page !== 'settings') await request('settingsSheet', ['hide']); }
   }).catch(error => notice(error.message));
   openPendingSpace().catch(error => notice(error.message));
   // A handoff link that arrived before this window's host was up (N20).

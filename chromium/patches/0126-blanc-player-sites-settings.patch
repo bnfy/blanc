@@ -13,12 +13,12 @@ index 5a2b457..902a7f3 100644
    miniLinks: (on: boolean|null = null) => sendWithPromise<boolean>('blancMiniWindowLinks', on === null ? '' : on ? 'on' : 'off'),
    // <if expr="is_win">
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-index 8069b59..c2f8622 100644
+index d72eb0d..799d30d 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 @@ -71,6 +71,30 @@ export function getHtml(this: SettingsPrivacyPageElement) {
-       </cr-button>
-     </div>
+         .menuOptions="${this.blancCallAudioOptions_}">
+     </settings-dropdown-menu>
    </div>
 +  <!-- Sites that open in Blanc Player: the protected-video notice's Always
 +       (protected_media.inc). Shown only when there are any. -->

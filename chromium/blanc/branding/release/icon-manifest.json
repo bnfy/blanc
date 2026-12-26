@@ -1,30 +1,24 @@
 {
-  "note": "Compiled from this checkout’s Mac Icon Composer packages by branding/beta/build-catalog.mjs, for Blanc Beta and Blanc 2.0. BlancDK is Ink. Icon is the original Sunrise.",
+  "note": "Compiled from this checkout’s Mac Icon Composer packages by branding/beta/build-catalog.mjs, for Blanc Beta and Blanc 2.0. BlancDK is Sunrise 2. Icon is the original Sunrise.",
   "colorway": "ink",
   "minimumDeploymentTarget": "13.0",
   "iconJson": {
-    "Icon": "d3c9e7a31f10ac15d34cbdbee9c7b91302f00b2317504db4f59aecbc54988b89",
+    "Icon": "b7b50b2160253d89cd68a68e07eaa526abc66a56a8ffc0f0174b53e262f333e1",
     "SunriseDark": "d427ad36e976d070f5c01ca45cc91e0779cd723f5e4e0daea850a358dc77b4dc",
-    "SunriseGold": "5ae35ee65292285c68b46171af26a6449f9297eba2db60858c8928444243b324",
-    "SunriseSpectrum": "b24f1675fc2c84c85bfa0761b852215387957fda422843781c83e6c17b474477",
-    "SunriseAmber": "bc81b1ac0edfc5542c5301ee61e5e506d873bf76c471afb9d4f8db6960e6a039",
-    "BlancDK": "0a54bf37c9ec2cf70d4b4473f763ad90ade5d906b1f0ea096abba9ab432c0baf",
+    "BlancDK": "068ac25befc6e15731dacece79a827c047dfd421d4975449d0edb07a8655e7bc",
     "Blanc2": "937f745826945fa814fc2d84d53646efd8ac25d1ca9c695f007922f69e53d289",
-    "Blanc2Cream": "122ec33b37f125a301da93831fc0564e01b3ac41d5a055236421537e57009621"
+    "Blanc2Cream": "c3ee6312c5b3f0216aa9711ad10740e04bce32e0cc191b37c71858a0bf2cce64"
   },
   "outputs": {
-    "Assets.car": "0f6bc3f0dd0ab17dbed3445d67ec9fe170ea7a615c5b9ec4d1e1ecaf1978d906",
-    "app.icns": "1d06ccf257d9ac7b9c60ee4d768bff06617e29e2635e99553248f29faa1ba2f5"
+    "Assets.car": "466f82b861ab9731fbfd51f9f916d71f8d8996dff3bfd4d7518045325854be3e",
+    "app.icns": "6fbc2f7e94b63e803188647911de42ef8ee8297426b98b6950d830d6fe07db32"
   },
   "stacks": {
     "ink": "BlancDK",
     "blanc-2": "Blanc2",
     "blanc-2-cream": "Blanc2Cream",
     "sunrise": "Icon",
-    "sunrise-dark": "SunriseDark",
-    "sunrise-gold": "SunriseGold",
-    "sunrise-spectrum": "SunriseSpectrum",
-    "sunrise-amber": "SunriseAmber"
+    "sunrise-dark": "SunriseDark"
   },
   "actool": "27.3"
 }

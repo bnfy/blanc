@@ -23,11 +23,14 @@
 #include "base/no_destructor.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
+#include "base/synchronization/lock.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool.h"
+#include "base/thread_annotations.h"
 #include "base/time/time.h"
 #include "base/values.h"
 #include "blanc/services/sync_runner/bundle_hash.h"
+#include "blanc/services/sync_runner/store_saves.h"
 #include "blanc/services/sync_runner/sync_runner.mojom.h"
 #include "build/build_config.h"
 #include "content/public/browser/service_process_host.h"
@@ -169,11 +172,18 @@ class Runner : public mojom::SyncHost {
       writer_->PostTask(FROM_HERE, base::BindOnce(&Runner::RefuseOnWriter, base::Unretained(this)));
       return;
     }
+    std::shared_ptr<StoreSaves::Save> save;
+    {
+      base::AutoLock lock(saves_lock_);
+      save = saves_.Add(name, std::string(data.begin(), data.end()));
+    }
+    if (!save) return;
     writer_->PostTask(FROM_HERE, base::BindOnce(&Runner::WriteOnWriter, base::Unretained(this),
-        g_platform->StoreDir().AppendASCII(name), std::string(data.begin(), data.end())));
+        g_platform->StoreDir().AppendASCII(name), std::move(save), base::TimeTicks::Now()));
   }
   // The writer runs in order, so this answers after every write posted before it.
   void FlushStores(FlushStoresCallback callback) override {
+    SealSaves();
     writer_->PostTaskAndReplyWithResult(FROM_HERE,
         base::BindOnce(&Runner::FlushOnWriter, base::Unretained(this)),
         mojo::WrapCallbackWithDefaultInvokeIfNotRun(std::move(callback), false));
@@ -183,6 +193,7 @@ class Runner : public mojom::SyncHost {
     if ((name != "shared-spaces.json" && name != "desktop-spaces-visible.json") || data.size() > kMaxBody) {
       std::move(callback).Run(false); return;
     }
+    SealSaves();
     writer_->PostTaskAndReplyWithResult(FROM_HERE,
         base::BindOnce(&Runner::PersistOnWriter, base::Unretained(this),
             g_platform->StoreDir().AppendASCII(name), std::string(data.begin(), data.end())),
@@ -237,12 +248,33 @@ class Runner : public mojom::SyncHost {
                             std::vector<uint8_t>(text.begin(), text.end()));
   }
 
+  void SealSaves() {
+    base::AutoLock lock(saves_lock_);
+    saves_.Seal();
+  }
+
   // The writer's sequence only, as unsaved_ and refused_ are. The runner is never destroyed.
   static bool WriteFile(const base::FilePath& path, const std::string& data) {
     return base::CreateDirectory(path.DirName()) && base::ImportantFileWriter::WriteFileAtomically(path, data);
   }
-  void WriteOnWriter(base::FilePath path, std::string data) {
-    if (WriteFile(path, data)) { unsaved_.erase(path); return; }
+  void WriteOnWriter(base::FilePath path, std::shared_ptr<StoreSaves::Save> save, base::TimeTicks asked) {
+    const base::TimeTicks began = base::TimeTicks::Now();
+    std::string data;
+    {
+      base::AutoLock lock(saves_lock_);
+      data = StoreSaves::Take(*save);
+    }
+    const bool written = WriteFile(path, data);
+    // Everything Sync agrees on waits for these, so a disk this slow is worth a line,
+    // one each time it falls behind.
+    const base::TimeTicks ended = base::TimeTicks::Now();
+    const bool slow = ended - asked > base::Seconds(3);
+    if (slow && !slow_) {
+      LOG(ERROR) << "sync: " << path.BaseName() << " waited " << (began - asked).InMilliseconds()
+                 << " ms and took " << (ended - began).InMilliseconds() << " ms to write";
+    }
+    slow_ = slow;
+    if (written) { unsaved_.erase(path); return; }
     LOG(ERROR) << "sync: could not write " << path.BaseName();
     unsaved_[path] = std::move(data);
   }
@@ -270,6 +302,7 @@ class Runner : public mojom::SyncHost {
   void Start() {
     CHECK(g_platform);
     starting_ = true;
+    SealSaves();
     // On the writer's sequence: a restart reads what the last runner wrote, not what it had.
     writer_->PostTaskAndReplyWithResult(FROM_HERE,
         base::BindOnce(&Runner::LoadOnWriter, base::Unretained(this), g_platform->StoreDir()),
@@ -322,8 +355,11 @@ class Runner : public mojom::SyncHost {
   std::vector<base::TimeTicks> crashes_;
   std::list<Waiting> waiting_;
   Loaders loaders_;
+  base::Lock saves_lock_;
+  StoreSaves saves_ GUARDED_BY(saves_lock_);
   std::map<base::FilePath, std::string> unsaved_;
   bool refused_ = false;
+  bool slow_ = false;
   scoped_refptr<base::SequencedTaskRunner> writer_ = base::ThreadPool::CreateSequencedTaskRunner(
       {base::MayBlock(), base::TaskShutdownBehavior::BLOCK_SHUTDOWN});
 };

@@ -3204,6 +3204,9 @@ body.sheet .tab-import-window .tab-import-preview-row { padding: 11px 14px; }
    behind is the one that recedes, rather than tinting the whole list. */
 .tab-import-window .tab-import-preview-row:has(.tab-import-row-check:not(:checked)) .main { opacity: 0.5; }
 .tab-import-window .row .title { font-size: 13.5px; font-weight: 500; }
+/* Above the list when a browser has more open tabs than one import holds;
+   the list's own gap spaces it. */
+.tab-import-over-limit-note { margin: 0; }
 .tab-import-unsupported-note {
   margin: 0;
   padding-left: 10px;
@@ -4734,46 +4737,6 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
 .ob-content p { font-size: 13px; color: var(--text-dim); margin: 10px 0 0; line-height: 1.55; }
 .ob-kbd { font-family: var(--font-ui); }
 
-/* Step vignettes */
-.ob-vignette { display: flex; justify-content: center; align-items: center; }
-.ob-vignette svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; display: block; }
-.ob-vignette-apps { gap: 14px; padding: 18px 0 6px; }
-.ob-tile {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-dim);
-}
-.ob-tile-sm { width: 40px; height: 40px; }
-/* Use the shipped Sunrise artwork, including its own tile. Its transparent
-   inset sits in the vignette gap so the visible tile keeps its original size. */
-.ob-app-icon {
-  display: block;
-  width: 64px;
-  height: 64px;
-  margin: -6px;
-  flex-shrink: 0;
-}
-.ob-app-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.ob-app-icon-sm { width: 60px; height: 60px; }
-.ob-vignette-import { gap: 16px; padding: 14px 0 2px; color: var(--text-dim); }
-.ob-arrow { flex: 0 0 auto; }
-.ob-vignette-shield { gap: 18px; padding: 14px 0 2px; }
-.ob-shield { color: var(--accent); }
-.ob-shield svg { stroke-width: 1.4; }
-.ob-dots-in, .ob-dots-out { display: inline-flex; gap: 7px; align-items: center; }
-.ob-dots-in span { width: 7px; height: 7px; border-radius: 50%; border: 1px dashed var(--text-dim); }
-.ob-dots-in span:nth-child(1) { opacity: 0.35; }
-.ob-dots-in span:nth-child(2) { opacity: 0.55; }
-.ob-dots-in span:nth-child(3) { opacity: 0.8; }
-.ob-dots-out span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-.ob-dots-out span:nth-child(2) { opacity: 0.65; }
-.ob-dots-out span:nth-child(3) { opacity: 0.35; }
-
 /* Step CTAs and controls */
 .ob-cta-row { margin-top: 24px; display: flex; gap: 8px; }
 .ob-btn-primary, .ob-btn-secondary, .ob-btn-default {
@@ -5818,10 +5781,8 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 }
 
 /* The Font & color sheet, after the Lock Screen's: one generous card, big
-   samples, unlabelled capsule sliders, large swatches and a full-size
-   segmented control, with room between the groups. It hangs under the clock
-   so the clock stays in view, and grows out of it; where there is no room
-   below or above, it sits beside the clock instead, never over it. */
+   samples, labeled capsule sliders, large swatches and a full-size
+   segmented control, with room between the groups. */
 .clock-popover {
   --clock-sheet-pad: 24px;
   position: fixed;
@@ -5832,7 +5793,7 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
   margin: 16px;
   width: 380px;
   max-width: calc(100vw - 32px);
-  padding: 18px var(--clock-sheet-pad) var(--clock-sheet-pad);
+  padding: 18px var(--clock-sheet-pad) 20px;
   border: var(--panel-edge);
   border-radius: 28px;
   background: var(--start-float-fill);
@@ -5840,6 +5801,25 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
   box-shadow: var(--start-shadow-float);
   color: var(--text);
   font-family: var(--font-text);
+}
+/* Keep the desktop sheet still as the clock's glyphs change size. Short
+   windows scroll inside the panel and leave room for the live preview. */
+:root:not([data-platform="android"], [data-platform="ios"]) .clock-popover {
+  position-anchor: auto;
+  position-area: none;
+  position-try-fallbacks: none;
+  inset: auto 0 max(16px, calc(50dvh - 360px));
+  margin: 0 auto;
+  max-height: calc(65dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:root:not([data-platform="android"], [data-platform="ios"]) body:has(#clockPopover:popover-open) .bb-clock-row {
+  translate: 0 var(--editor-shift, 0px);
+  scale: var(--editor-scale, 1);
+}
+:root:not([data-platform="android"], [data-platform="ios"]) body:has(#clockPopover:popover-open) #layoutBillboard > :is(#startDate, #bbBlocked) {
+  translate: 0 var(--editor-caption-shift, 0px);
 }
 .clock-popover:focus { outline: none; }
 .clock-popover-head {
@@ -5897,17 +5877,29 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 /* Focused and chosen: one ring, never two. */
 .clock-font[aria-pressed="true"]:focus-visible { border-color: var(--text-dim); outline: none; }
 
-/* Slider rows: one full-width track each, nothing else. */
+/* Use a common label column so the tapered rail and the other tracks align. */
 .clock-slider-row {
   --thumb-w: 30px;
   --slider-fill: var(--text);
   --slider-rest: color-mix(in srgb, var(--text) 12%, transparent);
-  position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  column-gap: 12px;
   align-items: center;
   min-height: 32px;
+  font-size: 13px;
 }
-.clock-fonts + .clock-slider-row { margin-top: 14px; }
+.clock-slider-row > label {
+  color: var(--text-dim);
+  font-weight: 520;
+  line-height: 1.25;
+}
+.clock-slider-row:has(:disabled) > label { opacity: .7; }
+.clock-slider-row > :is(.clock-rail, .clock-slider) {
+  grid-area: 1 / 2;
+  min-width: 0;
+}
+.clock-fonts + .clock-slider-row { margin-top: 10px; }
 .clock-slider-row + .clock-slider-row { margin-top: 2px; }
 /* A thin capsule track, filled up to the thumb, and a white pill thumb. */
 .clock-slider {
@@ -5955,17 +5947,24 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
    behind the slider (the thumb lives inside the slider's own track, so that
    track can't be clipped). newtab.js cuts it to the rail's exact width. */
 .clock-rail {
-  position: absolute;
-  inset: 50% 0 auto;
   height: 10px;
-  transform: translateY(-50%);
   background: linear-gradient(to right,
     var(--slider-fill) calc(var(--thumb-w) / 2 + (100% - var(--thumb-w)) * var(--fill, 0)),
     var(--slider-rest) 0);
   pointer-events: none;
 }
 .clock-slider-tapered::-webkit-slider-runnable-track { background: transparent; }
-.clock-divider { margin: 16px 0; }
+.clock-slider:disabled { cursor: default; }
+.clock-slider:disabled::-webkit-slider-runnable-track {
+  background: var(--slider-rest);
+  box-shadow: none;
+}
+.clock-slider:disabled::-webkit-slider-thumb {
+  background: color-mix(in srgb, var(--text) 18%, var(--surface-raised));
+  box-shadow: none;
+  border: none;
+}
+.clock-divider { margin: 12px 0 16px; }
 .clock-swatches {
   display: flex;
   justify-content: space-between;
@@ -5990,8 +5989,8 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 .clock-swatch[data-clock-color-pick="auto"] {
   background: linear-gradient(135deg, var(--text) 0 50%, var(--bg) 50% 100%);
 }
-.clock-swatches + .clock-slider-row { margin-top: 14px; }
-.clock-styles { margin-top: 16px; padding: 3px; }
+.clock-swatches + .clock-slider-row { margin-top: 10px; }
+.clock-styles { margin-top: 10px; padding: 3px; }
 .clock-styles > button { min-height: 34px; font-size: 13px; font-weight: 500; line-height: 1.2; }
 
 /* Press feedback on pointer-down; release eases back. */
