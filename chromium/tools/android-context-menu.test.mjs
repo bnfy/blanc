@@ -160,8 +160,13 @@ test("neither menu offers Chromium's reader", () => {
 });
 
 // A tab restored from an earlier version can still open the page, so it must not ask Google itself.
-test("Chromium's reader page asks Google for no fonts", () => {
-  for (const file of ['core/html/web_distiller_viewer.html', 'content/browser/web_distiller_viewer_source.cc']) {
-    assert.doesNotMatch(patchedChromiumFile(`components/web_distiller/${file}`), /fonts\.(?:googleapis|gstatic)\.com/, file);
+test("Chromium's reader page names no web host, so it asks Google for no fonts", () => {
+  // The source parses the page's query with a placeholder address it never asks for.
+  const named = {'core/html/web_distiller_viewer.html': [], 'content/browser/web_distiller_viewer_source.cc': ['https://host/']};
+  for (const [file, expected] of Object.entries(named)) {
+    // Every web address the file names, in markup or in the page's content policy; comments don't count.
+    const source = patchedChromiumFile(`components/web_distiller/${file}`).replace(/^\s*\/\/.*$/gm, '');
+    const addresses = source.match(/https?:\/\/[^\s"'<>;)]+/g) ?? [];
+    assert.deepEqual(addresses, expected, file);
   }
 });

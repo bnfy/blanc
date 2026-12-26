@@ -87,8 +87,11 @@ async function main(argv) {
     let id = 0;
     ws.onmessage = event => {
       const message = JSON.parse(event.data);
-      if (message.id) { waiting.get(message.id)?.(message.result ?? message); waiting.delete(message.id); }
-      else if (message.method === 'Network.requestWillBeSent') requested.push(message.params.request.url);
+      if (message.id) {
+        const done = waiting.get(message.id);
+        waiting.delete(message.id);
+        if (typeof done === 'function') done(message.result ?? message);
+      } else if (message.method === 'Network.requestWillBeSent') requested.push(message.params.request.url);
     };
     const send = (method, params = {}) => new Promise((resolve, reject) => {
       const n = ++id;
@@ -132,7 +135,7 @@ async function main(argv) {
     const hosts = otherHosts(page.requested);
     fs.writeFileSync(path.join(evidence, 'reader-page-requests.json'), JSON.stringify(page.requested, null, 2) + '\n');
     check("the reader's page asks no other host for anything", expected
-      ? (hosts.includes('fonts.googleapis.com') ? [] : [`asked ${hosts.join(', ') || 'no one'} on a build that should ask for fonts`])
+      ? (hosts.some(host => host === 'fonts.googleapis.com') ? [] : [`asked ${hosts.join(', ') || 'no one'} on a build that should ask for fonts`])
       : hosts.length ? [`asked ${hosts.join(', ')}`] : text ? [] : ['the page never showed the article']);
     page.close();
 
