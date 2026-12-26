@@ -528,5 +528,29 @@
       "it": "Impossibile cancellare la copia sul server. La sincronizzazione resta attiva, così puoi riprovare.",
       "pt-BR": "Não foi possível apagar a cópia do servidor. A sincronização continua ativada para você tentar de novo."
     }
+  },
+  "wording": {
+    "pt-BR": {
+      "blancSyncSwitchBody": {
+        "from": "Seus favoritos e ajustes ficam neste dispositivo. Os outros dispositivos em “{name}” não são afetados.",
+        "to": "Seus favoritos e configurações ficam neste dispositivo. Os outros dispositivos em “{name}” não são afetados."
+      },
+      "blancSyncOrType": {
+        "from": "Ou digite em Ajustes → Sincronização:",
+        "to": "Ou digite em Configurações → Sincronização:"
+      }
+    },
+    "it": {
+      "blancSyncConnectedTo": {
+        "from": "Connesso a «{name}». Download di preferiti e impostazioni in corso.",
+        "to": "Connesso a “{name}”. Download di preferiti e impostazioni in corso."
+      }
+    },
+    "es": {
+      "blancSyncOrType": {
+        "from": "O escríbelo en Ajustes → Sincronización:",
+        "to": "O escríbelo en Configuración → Sincronización:"
+      }
+    }
   }
 }
