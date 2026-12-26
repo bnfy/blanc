@@ -11,7 +11,7 @@ let browser;
 after(() => browser?.close());
 
 async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacIntel',
-    firstRun, launchSunrise = false, motion = 'reduce'} = {}) {
+    firstRun, launchSunrise = false, motion = 'reduce', beforeLoad} = {}) {
   browser ??= await chromium.launch({chromiumSandbox: true, ...(fs.existsSync(chromium.executablePath())
     ? {executablePath: chromium.executablePath()} : {channel: 'chrome'})});
   const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: 'light', reducedMotion: motion});
@@ -61,6 +61,7 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
       window.browserAPI = parent.BlancPrototypeHost.apiForDocument(document);
     window.BlancBrowserApi = {invoke: async () => null};
   }, {clockRead, desktop, firstRun, launchSunrise});
+  await beforeLoad?.(page);
   await page.goto(origin + path);
   return page;
 }
@@ -626,4 +627,125 @@ test('launch yields to input, honors private tabs and leaves the Mac glass band 
   assert.deepEqual(band.names, ['band-sunrise-sky', 'band-sunrise-out']);
   assert.equal(band.hidden, true);
   assert.equal(band.background, 'rgba(0, 0, 0, 0)');
+});
+
+// Use the real Bring Your Tabs sheet. Substitute only the native import
+// session and the host, so this never reads a local browser profile.
+function openImport(t, options = {}) {
+  return open(t, '/pages/tab-import.html', {beforeLoad: page => page.addInitScript(config => {
+    window.__blancUiLanguage = config.language || 'en';
+    const sources = (config.browsers || ['Google Chrome', 'Microsoft Edge', 'Brave']).map((browser, i) =>
+      ({browser, id: String(i), profile: 'Personal', label: browser + ' · Personal'}));
+    if (sources.length) sources.push({...sources[0], id: 'work', profile: 'Work', label: sources[0].browser + ' · Work'});
+    const candidates = Array.from({length: config.count || 6}, (_, i) => ({
+      candidateId: 't' + i, selected: true, sourceWindow: 1, sourceTabOrder: i, hostname: 'site.test', title: 'Tab ' + i,
+    }));
+    let ids = candidates.map(c => c.candidateId);
+    window.bowserPages = {surface: {close() { window.closedSheet = true; }}, tabImport: {
+      sources: async () => ({sources, unavailable: config.unavailable}),
+      openSource: async (id, {afterQuit}) => config.locked && !afterQuit
+        ? {error: 'source-locked', recoverable: true, recoverableTabCount: ids.length}
+        : {sessionId: 'session', generation: 1, candidates, windowCount: 1, leftOutCount: config.leftOut},
+      setSelection: async (id, selection) => { ids = selection.selectedIds; return {generation: 2}; },
+      suggestSourceGroups: async () => ({proposal: {version: 1,
+        groups: [{name: 'Design', confidence: 'high', suggestionId: 'g1', candidateIds: ids.slice(0, 2)}],
+        ungroupedCandidateIds: ids.slice(2)}}),
+      apply: async (id, request) => { window.applied = request; return {ok: true}; },
+      cancel: async () => {},
+      arcDetect: async () => ({state: 'found'}),
+      arcRead: async () => ({sessionId: 'arc', remainingSlots: 4, favoritesCount: 2,
+        spaces: [{id: '1', name: 'Studio', tabCount: 8, folderCount: 2}, {id: '2', name: 'Travel', tabCount: 4}]}),
+      arcCancel: async () => {},
+      arcApply: async (id, request) => { window.arcRequest = request; return {ok: true, created: ['Studio']}; },
+    }};
+  }, options)});
+}
+
+test('Bring Your Tabs keeps the selection, progress and focus through review and back', async t => {
+  const page = await openImport(t);
+  const progress = page.locator('#tabImportStepProgress');
+  const art = () => page.locator('.tab-import-art').evaluate(el => getComputedStyle(el, '::after').backgroundImage);
+  assert.equal(await page.locator('.page').getAttribute('role'), 'dialog');
+  assert.match(await art(), /welcome-sync-flight/);
+  assert.equal(await progress.textContent(), 'Step 1 of 4');
+  const first = page.getByRole('radio', {checked: true});
+  await first.press('ArrowRight');
+  assert.match(await first.textContent(), /Google Chrome/);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.sourceId), '0');
+  await page.keyboard.press('Enter');
+  const checks = page.locator('.tab-import-row-check');
+  await checks.first().waitFor();
+  assert.match(await art(), /welcome-goalkeeper/);
+  await checks.last().press('Space');
+  await page.waitForFunction(() => document.querySelector('#tabImportSelectedCount').textContent.includes('5 of 6'));
+  assert.ok(await checks.last().evaluate(el => document.activeElement === el));
+  await page.click('#tabImportContinueToOrganize');
+  assert.match(await art(), /welcome-dancer/);
+  await page.click('#tabImportContinueToReview');
+  assert.match(await art(), /welcome-listener/);
+  assert.equal(await progress.textContent(), 'Step 4 of 4');
+  await page.click('#tabImportBackToOrganize');
+  assert.equal(await progress.textContent(), 'Step 3 of 4');
+  await page.click('#tabImportContinueToReview');
+  await page.click('#tabImportApplyBtn');
+  assert.deepEqual(await page.evaluate(() => window.applied), {
+    generation: 2, groups: [{name: 'Design', candidateIds: ['t0', 't1']}], ungroupedCandidateIds: ['t2', 't3', 't4'],
+  });
+});
+
+test('Bring Your Tabs keeps recovery reachable and the poster and actions in view over 500 tabs', async t => {
+  const page = await openImport(t, {count: 500, leftOut: 12, locked: true, language: 'fr', browsers: ['Google Chrome']});
+  await page.emulateMedia({colorScheme: 'dark'});
+  await page.setViewportSize({width: 880, height: 540});
+  await page.locator('.tab-import-source-btn').first().click();
+  const retry = page.locator('#tabImportSourceRecovery button');
+  assert.ok(await retry.evaluate(el => document.activeElement === el));
+  await retry.press('Enter');
+  await page.locator('.tab-import-over-limit-note').waitFor();
+  assert.equal(await page.locator('.tab-import-preview-row').count(), 500);
+  const sheet = page.locator('.tab-import-page');
+  const poster = page.locator('.tab-import-header');
+  const before = await poster.boundingBox();
+  await sheet.evaluate(el => el.scrollTop = el.scrollHeight);
+  assert.deepEqual(await poster.boundingBox(), before);
+  const actions = await page.locator('.tab-import-panel-actions:visible').boundingBox();
+  assert.ok(actions.y + actions.height <= before.y + before.height + 1);
+  await page.click('#tabImportContinueToOrganize');
+  await page.waitForFunction(() => document.activeElement.id === 'tabImportOrganizeTitle');
+  assert.equal(await sheet.evaluate(el => el.scrollTop), 0);
+  await page.click('#tabImportContinueToReview');
+  await page.setViewportSize({width: 640, height: 480});
+  await page.evaluate(() => {
+    // Equivalent to the host's UnzoomViewportUnits at 150% page zoom.
+    document.documentElement.style.zoom = 1.5;
+    document.body.style.height = 'calc(100vh / 1.5)';
+  });
+  assert.ok(await sheet.evaluate(el => el.scrollWidth <= el.clientWidth));
+  assert.ok((await page.locator('#tabImportReviewSummary').boundingBox()).y < 350);
+  assert.equal(await page.locator('.tab-import-panel-actions:visible').evaluate(el => getComputedStyle(el).position), 'static');
+});
+
+test('Arc preview, return and completion use the compact sheet without a misleading step number', async t => {
+  const page = await openImport(t, {language: 'de', unavailable: [{browser: 'Opera', guidance: 'Details'}]});
+  await page.setViewportSize({width: 640, height: 480});
+  await page.getByRole('radio', {name: /Opera/}).click();
+  assert.equal(await page.locator('.tab-import-source-unavailable-hint').textContent(), 'Details');
+  const read = page.locator('#arcImportEntry .tab-import-primary');
+  const step = page.locator('#tabImportStepProgress');
+  const source = await step.textContent();
+  await read.click();
+  assert.notEqual(await step.textContent(), source);
+  assert.equal(await step.evaluate(el => getComputedStyle(el, '::after').content), 'none');
+  await page.click('[data-arc-panel="preview"] .tab-import-secondary');
+  await page.waitForFunction(() => document.activeElement.id === 'tabImportSourceTitle');
+  assert.equal(await page.locator('.page').evaluate(el => el.scrollTop), 0);
+  assert.equal(await step.textContent(), source);
+  await read.click();
+  await page.locator('.arc-import-space input').nth(1).uncheck();
+  await page.click('[data-arc-panel="preview"] .tab-import-primary');
+  await page.locator('[data-arc-panel="result"] h2').waitFor();
+  assert.deepEqual(await page.evaluate(() => window.arcRequest), {spaceIds: ['1'], favorites: true});
+  await page.click('[data-arc-panel="result"] button');
+  assert.equal(await page.evaluate(() => window.closedSheet), true);
 });

@@ -60,6 +60,13 @@
 
   function setStatus(text = '') { statusEl.textContent = text; }
 
+  function focusPanel(panel) {
+    panel.closest('.tab-import-page').scrollTop = 0;
+    const title = panel.querySelector('h2');
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }
+
   // The Bring Your Tabs steps use [data-step-panel]; the Arc panels sit
   // beside them and take over the sheet while shown.
   function showArc(panel) {
@@ -68,14 +75,17 @@
     resultEl.hidden = panel !== 'result';
     if (savedProgress === null) savedProgress = progressEl.textContent;
     progressEl.textContent = t('arcImport.progress');
-    (panel === 'preview' ? previewEl : resultEl).querySelector('h2')?.focus();
+    focusPanel(panel === 'preview' ? previewEl : resultEl);
   }
 
   function leaveArc() {
     previewEl.hidden = true;
     resultEl.hidden = true;
     const source = document.querySelector('[data-step-panel="source"]');
-    if (source) source.hidden = false;
+    if (source) {
+      source.hidden = false;
+      focusPanel(source);
+    }
     if (savedProgress !== null) progressEl.textContent = savedProgress;
     savedProgress = null;
     preview = null;
@@ -143,7 +153,6 @@
   function renderPreview(message = '') {
     const title = make('h2', 'section-title tab-import-panel-title', t('arcImport.title'));
     title.id = 'arcImportTitle';
-    title.tabIndex = -1;
     const nodes = [
       title,
       make('p', 'section-hint', t('arcImport.mode.spaces')),
@@ -218,7 +227,6 @@
   function renderResult(result) {
     preview = null;
     const title = make('h2', 'section-title tab-import-panel-title', t('arcImport.done.title'));
-    title.tabIndex = -1;
     const lines = [];
     if (result.created.length) {
       const names = new Intl.ListFormat(window.blancI18n.formatLocale(), { style: 'long', type: 'conjunction' })

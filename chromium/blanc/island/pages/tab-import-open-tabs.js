@@ -202,7 +202,9 @@ function setStep(next) {
   if (!STEPS.includes(next)) return;
   const changed = step !== next;
   step = next;
-  if (stepProgressEl) stepProgressEl.textContent = t('tabImport.step', { step: STEPS.indexOf(step) + 1, total: STEPS.length });
+  const number = STEPS.indexOf(step) + 1;
+  stepProgressEl.textContent = t('tabImport.step', { step: number, total: STEPS.length });
+  stepProgressEl.style.setProperty('--progress', `${100 * number / STEPS.length}%`);
   for (const panel of document.querySelectorAll('[data-step-panel]')) {
     panel.hidden = panel.dataset.stepPanel !== step;
   }
@@ -344,6 +346,18 @@ function renderProfiles() {
   }
 }
 
+function selectBrowser(key) {
+  clearRecovery();
+  selectedSourceBrowserKey = key;
+  for (const card of browserListEl.querySelectorAll('[role="radio"]')) {
+    const selected = card.dataset.browser === key;
+    card.tabIndex = selected ? 0 : -1;
+    card.classList.toggle('selected', selected);
+    card.setAttribute('aria-checked', String(selected));
+  }
+  renderProfiles();
+}
+
 function renderBrowserCards() {
   browserListEl.replaceChildren();
   for (const group of sourceBrowserGroups) {
@@ -351,10 +365,9 @@ function renderBrowserCards() {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'tab-import-browser-btn';
-    card.classList.toggle('selected', group.key === selectedSourceBrowserKey);
+    card.dataset.browser = group.key;
     card.classList.toggle('unavailable', !group.sources.length);
     card.setAttribute('role', 'radio');
-    card.setAttribute('aria-checked', group.key === selectedSourceBrowserKey ? 'true' : 'false');
     const logo = document.createElement('img');
     logo.className = 'tab-import-browser-logo';
     logo.src = meta.image;
@@ -369,15 +382,25 @@ function renderBrowserCards() {
       ? t('tabImport.source.profiles', { count: group.sources.length })
       : t('tabImport.source.permissionNeeded');
     card.append(logo, name, count);
-    card.addEventListener('click', () => {
-      clearRecovery();
-      selectedSourceBrowserKey = group.key;
-      renderBrowserCards();
-      renderProfiles();
-    });
+    card.addEventListener('click', () => selectBrowser(group.key));
     browserListEl.append(card);
   }
 }
+
+// Roving focus keeps the next Tab on the selected browser's profiles.
+browserListEl.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const keys = {ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1};
+  const delta = keys[event.key];
+  if (!delta) return;
+  const cards = [...browserListEl.querySelectorAll('[role="radio"]')];
+  const index = cards.indexOf(event.target);
+  if (index < 0) return;
+  event.preventDefault();
+  const next = cards[(index + delta + cards.length) % cards.length];
+  next.focus();
+  next.click();
+});
 
 async function loadSources() {
   if (!api) return;
@@ -395,10 +418,8 @@ async function loadSources() {
       loading.textContent = t('tabImport.source.none', { browsers });
       return;
     }
-    selectedSourceBrowserKey = (sourceBrowserGroups.find((group) => group.sources.length)
-      ?? sourceBrowserGroups[0]).key;
     renderBrowserCards();
-    renderProfiles();
+    selectBrowser((sourceBrowserGroups.find(group => group.sources.length) ?? sourceBrowserGroups[0]).key);
   } catch {
     loading.textContent = t('tabImport.source.loadFailed');
   }
@@ -432,6 +453,7 @@ function showQuitGate(id, label, result, browserName = label) {
     browserName,
   }));
   sourceRecoveryEl.append(title, copy, note, retry);
+  retry.focus();
   setStatus();
 }
 
@@ -541,6 +563,7 @@ function candidateRow(candidate, selectable = true) {
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.className = 'tab-import-row-check';
+    checkbox.dataset.candidate = candidate.candidateId;
     checkbox.checked = candidate.selected && !candidate.excluded;
     checkbox.setAttribute('aria-label', t('tabImport.tab.bring', { title: candidate.title || candidate.hostname || t('tabImport.tab.untitled') }));
     checkbox.addEventListener('change', async () => {
@@ -568,6 +591,9 @@ function candidateRow(candidate, selectable = true) {
 }
 
 function renderTabs() {
+  // Selection sync can replace the candidates. Keep keyboard focus on the
+  // current row without pulling the sheet away from the user's scroll point.
+  const focusedId = document.activeElement?.dataset.candidate;
   tabsListEl.replaceChildren();
   if (leftOutCount) {
     // Said first: with 500 rows below, a note under them would never be read.
@@ -607,6 +633,9 @@ function renderTabs() {
   }
   const count = selectedCount();
   selectedCountEl.textContent = t('tabImport.tabs.selected', { selected: count, total: candidates.length });
+  if (focusedId) {
+    tabsListEl.querySelector(`[data-candidate="${CSS.escape(focusedId)}"]`)?.focus({ preventScroll: true });
+  }
   const focused = document.activeElement;
   selectAllBtn.disabled = count === candidates.length;
   selectNoneBtn.disabled = count === 0;
