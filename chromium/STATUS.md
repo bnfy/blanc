@@ -35,20 +35,29 @@ hardware stays pending.
   `native-tab-import-sources` (4; Flatpaks and Snaps on Linux only). On both
   Linux builds, `native-import-config-home` (3). The browsers' folders were
   seeded, not installed browsers.
-- **2026-12-26 — Open fault, Mac only: a link that starts a closed Blanc is lost once the profile has been used.**
-  Found by the last step of `native-tab-handoff-restart`, which fails on the Mac
-  until this is fixed. With Blanc closed, `open -a` with a web link starts it, the
-  page is requested, and then its tab is gone and only the last session shows
-  (with two saved tabs, both came back and the link didn't, twice out of twice). A
-  `blanc-import:` link is lost the same way, its claim possibly spent. A new
-  profile keeps both, a link opened while Blanc runs works, and Google Chrome keeps
-  the link in the same test. Cause, from the code: patch 0003 puts the Mac's
-  session restore in a task that runs after startup ("Do not start AppKit's first
-  application loop inside session restore"), while `applicationDidFinishLaunching`
-  opens the system's links (`openStartupUrls`) before it. What removes the link's
-  tab during the restore is not traced yet. The patch is also in public Blanc Beta
-  2.0.0-beta.32, which was not tested. Windows and Linux take links from the
-  command line and don't use that code. Seen on `macos-8b9e6be3b9490675`.
+- **2026-12-26 — Mac: a link that starts a closed Blanc opens in Blanc again; unreleased.**
+  With Blanc closed and a session to bring back, a web link, a local HTML file or
+  a `blanc-import:` link that started it never showed there. An earlier entry here
+  said the link's tab was lost during the restore; that was wrong. macOS handed
+  the link to the default browser, so with another browser as the default the page
+  opened there. Traced in the running build with the system calls recorded: patch
+  0003 made the session restore the next task after startup, and Chromium 161's
+  message pump runs tasks before AppKit launches the app
+  (`MacPumpTasksBeforeFinishLaunching`, off in the source but turned on by the
+  field trial testing config, which Blanc's Mac builds, beta and release included,
+  compile in). The restore's own loop then took the link before Blanc had a
+  handler for it, and the system's default handler opened it again. A new profile
+  has nothing to restore, so its links worked. Patch 0167 and
+  `blanc/common/startup_restore.h`: the restore waits until the app has launched,
+  and what the system asks for meanwhile (links, files, tab handoffs, a page from
+  another device) waits for the restore. Several links given to a closed Blanc can
+  open in either order, as on a new profile. The new `native-mac-startup-link` (4
+  checks) fails on the build before the change. Patch totals: 158 desktop patches
+  touching 503 files (845 file diffs, 1,543 hunks), counted with `patches/baseline/`.
+  RESULTS
+  Public Blanc Beta 2.0.0-beta.32 was not tested, but its source has the same
+  order. Windows and Linux take links from the command line and don't use that
+  code.
 - **2026-12-25 — Settings → Sync clears "Could not check sync" once Sync works again; unreleased.**
   The page kept that line until it was opened again, long after the runner had
   answered (found by `native-sync-long-pass`). It now goes when Sync finishes a
