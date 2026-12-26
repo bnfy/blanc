@@ -1196,6 +1196,9 @@ test('Bring Your Tabs keeps the selection, progress and focus through review and
   const checks = page.locator('.tab-import-row-check');
   await checks.first().waitFor();
   assert.match(await art(), /welcome-goalkeeper/);
+  // The new step's heading takes focus a frame after its rows appear; a key pressed before then would
+  // lose its row to it.
+  await page.waitForFunction(() => document.activeElement.matches('[data-step-panel="tabs"] h2'));
   await checks.last().press('Space');
   await page.waitForFunction(() => document.querySelector('#tabImportSelectedCount').textContent.includes('5 of 6'));
   assert.ok(await checks.last().evaluate(el => document.activeElement === el));
