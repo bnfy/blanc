@@ -49,6 +49,7 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
         (window.protectionActions ??= []).push([method, ...args.slice(0, 2)]);
       if (kind === 'blancNewTab') {
         (window.startRequests ??= []).push(method);
+        if (method === 'clockWrite') Object.assign(clockRead, args[0]);
         const values = {firstRun, launchSunrise, defaultBrowser: {canSet: true}, completePrivacy: {completed: !window.failSave},
           pinsList: {pins: sites.slice(0, 3), max: 12}, bookmarks: [],
           groupsRead: [{id: 'g1', name: 'Projects', color: '#6757a3', count: 5}],
@@ -973,6 +974,47 @@ test('Finish setup confirms the last task once without opening Extras or a secon
   assert.equal(await page.locator('#extrasToggle').getAttribute('aria-expanded'), 'false');
   await confirmation.waitFor({state: 'hidden'});
   assert.equal(await page.locator('#extrasToggle').getAttribute('aria-description'), '');
+});
+
+test('Font & color holds its position, labels and saved settings across fonts and colors', async t => {
+  const page = await open(t, '/pages/newtab.html', {clockRead: {newtabClockHeight: 300, newtabClockTone: 65}});
+  await page.waitForSelector('#bbClock[data-font="allo"]');
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('#clockStyleOpen').evaluate(button => button.click());
+  const panel = page.locator('#clockPopover');
+  await panel.waitFor();
+  const height = panel.getByRole('slider', {name: 'Height'});
+  const tone = panel.getByRole('slider', {name: 'Tone'});
+  for (const label of ['Weight', 'Height', 'Tone']) {
+    const bounds = await panel.getByText(label, {exact: true}).boundingBox();
+    assert.ok(bounds?.width > 20 && bounds.height > 10, label);
+  }
+  for (const viewport of [{width: 1230, height: 755}, {width: 760, height: 580}]) {
+    await page.setViewportSize(viewport);
+    const bounds = await panel.boundingBox();
+    assert.ok(await height.isDisabled());
+    assert.ok(await tone.isDisabled());
+    await panel.getByRole('button', {name: 'Roboto Flex'}).click();
+    await page.waitForSelector('#clockHeight:enabled');
+    assert.equal(await height.inputValue(), '300');
+    await page.waitForFunction(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      return rect('.bb-clock-row').top >= 0 && rect('#startDate').bottom < rect('#clockPopover').top;
+    });
+    assert.deepEqual(await panel.boundingBox(), bounds);
+    await panel.locator('[data-clock-color-pick="sky"]').click();
+    await page.waitForSelector('#clockTone:enabled');
+    assert.equal(await tone.inputValue(), '65');
+    assert.deepEqual(await panel.boundingBox(), bounds);
+    await panel.getByRole('button', {name: 'Allo'}).click();
+    await page.waitForSelector('#clockHeight:disabled');
+    await panel.locator('[data-clock-color-pick="auto"]').click();
+    await page.waitForSelector('#clockTone:disabled');
+    assert.deepEqual(await panel.boundingBox(), bounds);
+  }
+  await page.keyboard.press('Escape');
+  await panel.waitFor({state: 'hidden'});
+  assert.equal(await page.locator('.bb-clock-row').evaluate(el => getComputedStyle(el).translate), 'none');
 });
 
 test('a saved Mac Glass clock still sends unmodified localized text and weight after a wallpaper swap', async t => {

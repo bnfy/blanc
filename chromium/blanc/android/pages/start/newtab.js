@@ -1327,7 +1327,6 @@ const clockTone = document.getElementById('clockTone');
 const clockToneLine = document.getElementById('clockToneLine');
 const clockColors = document.getElementById('clockColors');
 const clockHeight = document.getElementById('clockHeight');
-const clockHeightLine = document.getElementById('clockHeightLine');
 const clockRow = clockElement.parentElement;
 const clockArt = document.getElementById('bbClockArt');
 const clockLens = document.getElementById('bbClockLens');
@@ -1619,10 +1618,12 @@ function applyClock(clock) {
   for (const button of clockFontPicks) button.setAttribute('aria-pressed', String(button.dataset.clockFontPick === clock.font));
   for (const button of clockStylePicks) button.setAttribute('aria-pressed', String(button.dataset.clockStylePick === clock.style));
   for (const button of clockColors.children) button.setAttribute('aria-pressed', String(button.dataset.clockColorPick === clock.color));
-  clockToneLine.hidden = !clock.base;
+  // Fixed rows keep the sheet steady. Native disabled ranges are skipped
+  // during keyboard navigation and never write over a saved height or tone.
+  clockTone.disabled = !clock.base;
   // Only a face with room on its width axis can stand taller.
   const tallest = clock.heightRange?.max ?? 100;
-  clockHeightLine.hidden = tallest <= 100;
+  clockHeight.disabled = tallest <= 100;
   // Tone's track shows the color from its deepest to its lightest.
   if (clock.base) {
     const { toneInk } = globalThis.blancClockInk;
@@ -1715,20 +1716,38 @@ for (const [slider, key] of [[clockWeight, 'weight'], [clockTone, 'tone'], [cloc
   });
   for (const type of ['pointerup', 'pointercancel', 'keyup', 'blur']) slider.addEventListener(type, release);
 }
+// Keep the controls under the pointer. Lift the clock and its caption only
+// as far as needed, fitting a very tall preview without changing saved type.
+// The sheet animates on entry, so measure its layout top, not its transform.
+function fitClockPreview() {
+  if (!desktopStart || !clockPopover.matches(':popover-open')) return;
+  const style = clockRow.style;
+  const caption = document.body.hasAttribute('data-kickturn') ? startDate : document.getElementById('bbBlocked');
+  const priorShift = parseFloat(style.getPropertyValue('--editor-shift')) || 0;
+  const top = clockRow.getBoundingClientRect().top - priorShift;
+  const height = clockRow.offsetHeight;
+  const tail = caption.offsetHeight + (parseFloat(getComputedStyle(caption).marginTop) || 0);
+  const limit = clockPopover.offsetTop - 16 - tail;
+  const scale = Math.min(1, Math.max(0, limit - 12) / Math.max(1, height));
+  const shift = Math.min(0, limit - height * scale - top);
+  style.setProperty('--editor-shift', `${shift}px`);
+  style.setProperty('--editor-scale', String(scale));
+  document.body.style.setProperty('--editor-caption-shift', `${shift - height * (1 - scale)}px`);
+}
 // Customize closes and the clock's own popover opens under the clock, so the
 // clock stays in view while it changes.
 // Opened from the keyboard (a click with no pointer behind it), focus lands
 // on the chosen font, ringed; opened with the pointer, it lands on the sheet
 // itself, so no ring shows until Tab moves into it.
 function openClockSheet(fromKeyboard) {
-  // Customize closes without its fade, and the clock is full size before the
-  // sheet opens beside it (fitCustomizeBelowClock).
+  // Clear Customize’s preview scale before measuring for the new sheet.
   const customize = document.getElementById('customizePopover');
   customize.classList.add('closing-now');
   customize.hidePopover();
   returnCustomizeClock({ now: true });
   requestAnimationFrame(() => customize.classList.remove('closing-now'));
   clockPopover.showPopover();
+  fitClockPreview();
   if (fromKeyboard) clockFontPicks.find((button) => button.getAttribute('aria-pressed') === 'true')?.focus();
   else clockPopover.focus();
 }
@@ -1776,6 +1795,9 @@ document.getElementById('clockPopoverBack').addEventListener('click', (event) =>
 });
 clockPopover.addEventListener('toggle', (event) => {
   if (event.newState !== 'closed') return;
+  clockRow.style.removeProperty('--editor-shift');
+  clockRow.style.removeProperty('--editor-scale');
+  document.body.style.removeProperty('--editor-caption-shift');
   if (clockGoingBack) {
     clockGoingBack = false;
     return;
@@ -2256,7 +2278,7 @@ document.getElementById('shortcutStepper')?.addEventListener('keydown', (event) 
 // from its top, and the line under it moves up with it, just enough for
 // Customize to show everything; Customize scrolls only when even the smallest
 // clock leaves too little room. The clock's own settings open in the Font &
-// color sheet, which closes Customize and shows the clock full size.
+// color sheet, which fits its own preview after Customize closes.
 const CUSTOMIZE_CLOCK_MIN_SCALE = 0.5;
 let customizeClockScale = 1;
 let customizeClockLift = 0;
@@ -2325,6 +2347,7 @@ document.getElementById('customizeCols')?.addEventListener('scroll', customizeFa
 // the fit never re-enters the same observation (no ResizeObserver loop).
 const customizeFitObserver = new ResizeObserver(() => requestAnimationFrame(() => {
   if (document.getElementById('customizePopover')?.matches(':popover-open')) fitCustomizeBelowClock();
+  else fitClockPreview();
 }));
 customizeFitObserver.observe(document.getElementById('layoutBillboard'));
 customizeFitObserver.observe(document.getElementById('bbWidgets'));
@@ -2360,6 +2383,7 @@ document.getElementById('customizePopover')?.addEventListener('beforetoggle', (e
 });
 window.addEventListener('resize', () => {
   if (document.getElementById('customizePopover')?.matches(':popover-open')) fitCustomizeBelowClock();
+  else fitClockPreview();
 });
 // The tiles wrap into centered rows of at most six, and never reach under the
 // widget columns beside the Start Page (owner, 2026-11-13): a row holds what
