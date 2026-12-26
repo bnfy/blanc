@@ -45,12 +45,14 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
          if (mBlancIsland != null) {
              mBlancIsland.destroy();
              mBlancIsland = null;
-@@ -1390,7 +1394,25 @@
-                                 showBlancFind();
-                             }
- 
-+                            // Reader Mode (patch 0134).
+@@ -1388,6 +1392,24 @@
                              @Override
+                             public void find() {
+                                 showBlancFind();
++                            }
++
++                            // Reader Mode (patch 0134).
++                            @Override
 +                            public void reader() {
 +                                toggleBlancReader();
 +                            }
@@ -65,12 +67,9 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
 +                            public boolean readerActive() {
 +                                return mBlancReader != null
 +                                        && mBlancReader.active(mActivityTabProvider.get());
-+                            }
-+
-+                            @Override
-                             public void notice(String text) {
-                                 android.widget.Toast.makeText(mActivity, text, android.widget.Toast.LENGTH_LONG).show();
                              }
+ 
+                             @Override
 @@ -1554,6 +1576,11 @@
          org.chromium.content_public.browser.WebContents contents =
                  tab == null ? null : tab.getWebContents();
@@ -83,11 +82,10 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
          org.chromium.components.find_in_page.FindInPageBridge bridge =
                  new org.chromium.components.find_in_page.FindInPageBridge(contents);
          org.chromium.blanc.find.FindCapsule capsule =
-@@ -1595,9 +1622,113 @@
-                 d -> {
+@@ -1596,6 +1623,110 @@
                      tab.removeObserver(results);
                      bridge.destroy();
-+                });
+                 });
 +    }
 +
 +    private void findInBlancReader(org.chromium.blanc.reader.ReaderCoordinator reader, Tab tab) {
@@ -117,10 +115,10 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
 +                    public void onClosed() {
 +                        capsule.dismiss();
 +                    }
-                 });
++                });
 +        capsule.setOnDismissListener(d -> reader.setFindListener(null));
-     }
- 
++    }
++
 +    // Reader Mode (patch 0134): the reading page over the tab's own and under the Island.
 +    private org.chromium.blanc.reader.@Nullable ReaderCoordinator mBlancReader;
 +
@@ -192,11 +190,9 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
 +                                island.pageChanged();
 +                            }
 +                        });
-+    }
-+
+     }
+ 
      // The Sunrise menu (A1 Task 7): Favorites, Share and New Private Tab, as on the iPhone.
-     private void showBlancMenu(View anchor, Tab tab) {
-         GURL url = tab.getUrl();
 @@ -1617,6 +1748,8 @@
          context.canFavorite = bookmarks.isBookmarkModelLoaded();
          context.favorite = context.canFavorite && bookmarks.isBookmarked(url);
@@ -206,19 +202,19 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
          org.chromium.content_public.browser.WebContents contents = tab.getWebContents();
          context.desktopSite =
                  contents != null && contents.getNavigationController().getUseDesktopUserAgent();
-@@ -1681,6 +1814,11 @@
-                         ((org.chromium.chrome.browser.app.ChromeActivity) mActivity)
-                                 .onMenuOrKeyboardAction(
-                                         R.id.request_desktop_site_id, /* fromMenu= */ true, null, null);
-+                    }
-+
-+                    @Override
-+                    public void toggleReader() {
-+                        toggleBlancReader();
+@@ -1684,6 +1817,11 @@
                      }
  
                      @Override
-@@ -1858,9 +1996,25 @@
++                    public void toggleReader() {
++                        toggleBlancReader();
++                    }
++
++                    @Override
+                     public void send() {
+                         blancSendActive();
+                     }
+@@ -1858,9 +1996,30 @@
  
                              @Override
                              public @Nullable View pageView() {
@@ -238,6 +234,11 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
 +                            }
 +
 +                            @Override
++                            public int readerColor(@Nullable Tab tab) {
++                                return mBlancReader == null ? 0 : mBlancReader.color(tab);
++                            }
++
++                            @Override
 +                            public void exitReader(Tab tab) {
 +                                if (mBlancReader != null) mBlancReader.exit(tab);
 +                            }
@@ -245,7 +246,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
                              // Blanc (patch 0112): the color at the page's top changed.
                              @Override
                              public void onTopColorChanged() {
-@@ -1869,6 +2023,7 @@
+@@ -1869,6 +2028,7 @@
                                  }
                              }
                          });

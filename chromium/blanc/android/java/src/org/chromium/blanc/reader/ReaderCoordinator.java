@@ -106,7 +106,7 @@ public final class ReaderCoordinator {
             ReaderAppearance appearance = ReaderAppearance.parse(json);
             if (appearance == null) return null;
             mPreferences.set(appearance, tab.isIncognito());
-            // The status bar takes the page's new color.
+            // The status bar takes the page's new color at once.
             if (tab == mShown) mCallbacks.changed();
             return appearance.toJson();
         }
@@ -254,6 +254,11 @@ public final class ReaderCoordinator {
     public @Nullable WebContents contents(@Nullable Tab tab) {
         Reader reader = tab == null ? null : mReaders.get(tab.getId());
         return reader == null || reader.bridge == null ? null : reader.bridge.contents();
+    }
+
+    /** The paper the tab's open reading page is drawn on, or 0. */
+    public int color(@Nullable Tab tab) {
+        return tab == null || !active(tab) ? 0 : paper(mPreferences.get(tab.isIncognito()));
     }
 
     /** The view the tab's reading page draws in. */

@@ -150,6 +150,31 @@ public class TopColorSamplerTest {
         assertEquals(1, mChanges);
     }
 
+    // At a page's end Android stretches it for a moment, so its top row isn't what stays there.
+    @Test
+    public void aPageScrolledToItsEndIsReadOnceTheStretchIsOver() {
+        mSampler.setPage(7, reader(), false);
+        mSampler.scrolled(0, 5000, 5000);
+        idle(TopColorSampler.STRETCH_MS - 1);
+        assertTrue(mReads.isEmpty());
+        idle(1);
+        assertEquals(1, mReads.size());
+        // A pixel or so short of the end, as fractions leave it, is the end.
+        mSampler.scrolled(150, 4999, 5000);
+        idle(150);
+        assertEquals(1, mReads.size());
+        idle(TopColorSampler.STRETCH_MS - 150);
+        assertEquals(2, mReads.size());
+    }
+
+    @Test
+    public void aPageScrolledPartWayIsReadAtOnce() {
+        mSampler.setPage(7, reader(), false);
+        mSampler.scrolled(0, 2000, 5000);
+        idle(0);
+        assertEquals(1, mReads.size());
+    }
+
     // A read of the page a tab just left never colors the page it went to.
     @Test
     public void aReadOfThePreviousPageIsDropped() {

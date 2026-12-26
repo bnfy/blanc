@@ -2,6 +2,9 @@
 // leaves it, what an article may and may not bring along, and its pictures.
 //
 //   node chromium/tests/android/reader.mjs --apk <ChromePublic.apk> --evidence <dir> [--only '<words>|<words>']
+//
+// It clears the app before every check. On a person's phone, build it under a name of its own
+// (chrome_public_manifest_package) and pass that as --package, so it never touches a Blanc in use.
 import fs from 'node:fs';
 import {randomBytes} from 'node:crypto';
 import http from 'node:http';
@@ -10,13 +13,12 @@ import zlib from 'node:zlib';
 import {execFile, execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
-import {rawPixel} from './acceptance/support/parse.mjs';
+import {devtoolsSocket, rawPixel} from './acceptance/support/parse.mjs';
 import {findCount} from './find.mjs';
 import {nodeBounds} from './island-menu.mjs';
 import {jsLiteral} from '../lib/js-literal.mjs';
 import {hostPort} from './support/host-ports.mjs';
 
-const PACKAGE = 'me.bnfy.blanc.dev';
 const PORT = 8960;  // on the device
 const SITE = `http://localhost:${PORT}`;
 const BLOCKED = 'http://ad.doubleclick.net/ad/reader-blocked.png';
@@ -67,7 +69,13 @@ const pictures = (title, src) => page(title, `<article><h1>${title}</h1>${paragr
   `<p>${sentence}</p><img loading="lazy" src="${src}?${i}" alt="Picture ${i}" width="400" height="300">`).join('')}</article>`);
 const PAGES = {
   '/article': article,
+  '/dated': page('A dated letter', `<article><h1>A dated letter</h1>${paragraphs(12)}</article>`)
+    .replace('</head>', '<meta property="article:published_time" content="2026-12-25T18:00:00.173Z"></head>'),
   '/second': page('The second letter', `<article><h1>The second letter</h1>${paragraphs(12)}</article>`),
+  // A header that stays at the top, with a button wide enough to be mistaken for the page's color.
+  '/header': page('A page with a header', `<style>body { margin: 0 } header { position: sticky; top: 0; background: #fff; padding: 8px }
+    header b { display: block; width: 80%; height: 44px; background: #c8d8f0 }</style><header><b></b></header><main>${paragraphs(9)}</main>`)
+    .replace('</head>', '<meta name="theme-color" content="#052962"></head>'),
   '/slow': page('A slow picture', `<article><h1>A slow picture</h1>${paragraphs(3)}<img src="/hang.png?reader" alt="Never comes" width="600" height="300">${paragraphs(6)}</article>`),
   '/many': pictures('Forty pictures', '/big.png'),
   '/heavy': pictures('Forty heavy pictures', '/noise.png'),
@@ -78,6 +86,7 @@ const PAGES = {
 
 async function main(argv) {
   const option = name => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
+  const PACKAGE = option('--package') ?? 'me.bnfy.blanc.dev';
   const apk = option('--apk'), evidence = option('--evidence'), only = option('--only');
   if (!apk || !evidence) throw Error('Usage: reader.mjs --apk <path> --evidence <dir> [--only <words>]');
   fs.mkdirSync(evidence, {recursive: true});
@@ -92,7 +101,8 @@ async function main(argv) {
     }
     return null;
   };
-  const dump = async () => { await adb('shell', 'uiautomator', 'dump', '/sdcard/blanc-ui.xml'); return adb('shell', 'cat', '/sdcard/blanc-ui.xml'); };
+  // Every window: from Android 17 a menu over the page is left out otherwise.
+  const dump = async () => { await adb('shell', 'uiautomator', 'dump', '--windows', '/sdcard/blanc-ui.xml'); return adb('shell', 'cat', '/sdcard/blanc-ui.xml'); };
   const shot = name => fs.writeFileSync(path.join(evidence, `${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], {maxBuffer: 64 * 1024 * 1024}));
   const tapAt = (x, y) => adb('shell', 'input', 'tap', String(Math.round(x)), String(Math.round(y)));
   const key = name => adb('shell', 'input', 'keyevent', name);
@@ -121,7 +131,19 @@ async function main(argv) {
   });
   await new Promise((resolve, reject) => { server.on('error', reject); server.listen(pages, '127.0.0.1', resolve); });
 
-  const targets = async () => (await (await fetch(`http://127.0.0.1:${tools}/json`, {signal: AbortSignal.timeout(2000)})).json());
+  const devtools = async what => (await fetch(`http://127.0.0.1:${tools}/json${what}`, {signal: AbortSignal.timeout(2000)})).json();
+  // Chrome and other Blancs on a phone have DevTools too, so only ever read this app's.
+  let bound = '';
+  const targets = async () => {
+    const pid = (await adb('shell', `pidof ${PACKAGE} || true`)).trim().split(' ')[0];
+    if (!pid) return [];
+    if (pid !== bound) {
+      await adb('forward', `tcp:${tools}`, `localabstract:${devtoolsSocket(pid, await adb('shell', 'cat', '/proc/net/unix'))}`);
+      if ((await devtools('/version'))['Android-Package'] !== PACKAGE) return [];
+      bound = pid;
+    }
+    return devtools('');
+  };
   const connections = [];
   // DevTools on the page whose address starts with `start`, or null.
   const connect = async (start, ms = 12000) => {
@@ -227,7 +249,6 @@ async function main(argv) {
     await adb('push', flags, FLAGS);
     await adb('shell', 'chmod', '644', FLAGS);
     await adb('reverse', `tcp:${PORT}`, `tcp:${pages}`);
-    await adb('forward', `tcp:${tools}`, 'localabstract:chrome_devtools_remote');
     await adb('logcat', '-c');
 
     await check('the menu opens an article, with nothing of the page that could run', async () => {
@@ -444,6 +465,13 @@ async function main(argv) {
       must((await reader.evaluate("document.getElementById('article').textContent")).includes('ships that passed'), 'the article is missing');
     });
 
+    await check('the date under the headline reads as a date', async () => {
+      await open('/dated');
+      await command('/reader');
+      const line = await (await reading('A dated letter')).evaluate("document.getElementById('metadata').textContent");
+      must(line === 'December 25, 2026', `it says "${line}"`);
+    });
+
     await check('the reader goes when the page under it crashes', async () => {
       const site = await open('/article');
       await command('/reader');
@@ -486,6 +514,32 @@ async function main(argv) {
       shot('6-turned');
       await adb('shell', 'settings', 'put', 'system', 'user_rotation', '0');
       await until(async () => await reader.evaluate('innerWidth < innerHeight'));
+    });
+
+    await check("the status bar keeps the page's color when it's scrolled to its end", async () => {
+      const [width, height] = /(\d+)x(\d+)/.exec(await adb('shell', 'wm', 'size')).slice(1).map(Number);
+      const bar = async () => rawPixel((await run('adb', ['exec-out', 'screencap'], {encoding: 'buffer', maxBuffer: 64 * 1024 * 1024})).stdout, Math.round(width * 0.55), 4);
+      // By touch: Android stretches a page that is flung against its end.
+      const toTheEnd = async (contents, name) => {
+        for (let i = 0; i < 12 && !await contents.evaluate('Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2'); i++) {
+          await adb('shell', 'input', 'swipe', ...[width / 2, height * 0.8, width / 2, height * 0.2].map(n => String(Math.round(n))), '120');
+          await nap(400);
+        }
+        for (let i = 0; i < 2; i++) {
+          await adb('shell', 'input', 'swipe', ...[width / 2, height * 0.8, width / 2, height * 0.2].map(n => String(Math.round(n))), '120');
+          await nap(2000);
+          const color = await bar();
+          must(color.every(c => c > 250), `at the end of ${name} the status bar is ${color}, not the white at its top`);
+        }
+      };
+      await toTheEnd(await open('/header'), 'an ordinary page');
+      await open('/article');
+      await command('/reader');
+      const reader = await reading();
+      await reader.evaluate("(() => { const c = document.getElementById('theme'); c.value = 'light'; c.dispatchEvent(new Event('change')); })()");
+      await nap(500);
+      await toTheEnd(reader, 'an article');
+      shot('6-end-by-touch');
     });
 
     await check('with the Island at the top, nothing is under it', async () => {

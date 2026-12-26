@@ -6706,7 +6706,13 @@ Implemented December 26, 2026 (patch 0134), in no release yet. How it works: `do
 - **Privacy:** `outbound-gate.mjs` reads a page in the reader with each font, and a session that never opens
   the reader is not-run.
 - **Emulator note:** this image counts a press as held only after about a second.
-- **Not checked:** a real phone (scrolling, TalkBack by ear, live publishers' articles).
+- **On a Pixel 10 Pro (Android 17 beta), December 26, 2026:** all of `reader.mjs`, and an article each from
+  BBC, NPR, The Guardian, AP and Ars Technica, with no late frames while scrolling. Two faults found there are
+  fixed: the byline showed a machine-written date, and the status bar took a header button's color at a page's
+  end, on ordinary pages too, because it was read while Android stretched the page (patch 0112's sampler).
+- **Known:** Wikipedia's phone site folds its sections, and the reader leaves folded text out on purpose
+  (`src/main/reader-extract.js`), so only the introduction shows.
+- **Not checked:** TalkBack by ear, split screen, a release-signed build.
 
 ### Shield count across a page's commit
 
