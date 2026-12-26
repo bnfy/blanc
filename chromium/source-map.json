@@ -1418,7 +1418,7 @@
     "chrome/browser/ui/views/frame/browser_frame_view_win.cc": "ddef146716a0ec06746a473b4c3d44f187f0d18ffc8c8f763651d37acf5eebed",
     "chrome/browser/ui/views/frame/browser_native_widget_mac.mm": "6d5cf0f195f1f51fb1500d9482326ab7b83da0556151486134cb890b71cda624",
     "chrome/browser/ui/views/frame/browser_view.cc": "7cb2a12f2e403c15332538322c4c7abb9dc12ff3eb6b21edd5ed4707c3d61dd6",
-    "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc": "c9d0fe76f47a3b705142b203bf7b60d1057b15909853956e8e5c28fd23859194",
+    "chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc": "fb6d5d5d922817e109d6828d5337e3091c2ec65d31525d9b015946d1362f2a7a",
     "chrome/browser/ui/views/frame/multi_contents_view.cc": "609ff88a986010cdc1f7d9a5420e967126381030edfc03bd24413af50ae1a0d7",
     "chrome/browser/ui/views/frame/opaque_browser_frame_view.cc": "94723c828c806d11b75deeca93f8f569608be827a9c008f6b07734d509811e46",
     "chrome/browser/ui/views/frame/windows_caption_button.cc": "9ba3b8e0bae7ffba2d5bdf61988cfc8af08af6300c04d63dd56ede88748b0746",
