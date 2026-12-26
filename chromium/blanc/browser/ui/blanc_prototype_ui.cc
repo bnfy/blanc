@@ -17308,8 +17308,10 @@ bool UsesIslandWindow();
 // fill needs only the solid view that already backs the window buttons.
 constexpr char kGlassBandSpecKey[] = "blanc.glass.band";
 struct GlassBandSpec : base::SupportsUserData::Data {
-  explicit GlassBandSpec(const std::string& json) : json(json) {}
+  GlassBandSpec(const std::string& json, std::optional<double> sunrise_at)
+      : json(json), sunrise_at(sunrise_at) {}
   std::string json;
+  std::optional<double> sunrise_at;
 };
 }  // namespace
 #endif
@@ -17335,14 +17337,6 @@ void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int*
     *band = owner->strip_height;
     *rail = RailWidth(parent);
   }
-  auto* host = view->GetWebContents();
-  auto* frame = host ? host->GetPrimaryMainFrame() : nullptr;
-  // As FindEvent: never inject into an error document or a frame without
-  // WebUI bindings that happens to keep the host's address.
-  if (!frame || !frame->IsRenderFrameLive() || frame->IsErrorDocument() ||
-      frame->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
-      !content::ChildProcessSecurityPolicy::GetInstance()->HasWebUIBindings(
-          frame->GetProcess()->GetID())) return;
   // The host lays the band out with the same numbers the page was given.
   std::string json = "null";
   if (continues && spec) {
@@ -17360,12 +17354,21 @@ void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int*
       return image && *image != "none";
     });
     if (json != "null" && (has_image || spec->contains("sunriseAt")))
-      page.SetUserData(kGlassBandSpecKey, std::make_unique<GlassBandSpec>(json));
+      page.SetUserData(kGlassBandSpecKey,
+                       std::make_unique<GlassBandSpec>(json, spec->FindDouble("sunriseAt")));
     else
       page.RemoveUserData(kGlassBandSpecKey);
     if (tab == model->GetActiveWebContents()) parent->InvalidateLayout();
   }
 #endif
+  // The Mac underlay can start before the separate Island host commits.
+  // Only execute script in a live, trusted host with WebUI bindings.
+  auto* host = view->GetWebContents();
+  auto* frame = host ? host->GetPrimaryMainFrame() : nullptr;
+  if (!frame || !frame->IsRenderFrameLive() || frame->IsErrorDocument() ||
+      frame->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
+      !content::ChildProcessSecurityPolicy::GetInstance()->HasWebUIBindings(
+          frame->GetProcess()->GetID())) return;
   frame->ExecuteJavaScript(
       base::UTF8ToUTF16(base::StringPrintf("window.BlancPrototypeHost?.pageBackdrop(%d, %s)",
           sessions::SessionTabHelper::IdForTab(tab).id(), json.c_str())), base::NullCallback());
@@ -17844,14 +17847,31 @@ class GlassBandWallpaper final : public views::WebView {
 
   FocusBehavior GetFocusBehavior() const override { return FocusBehavior::NEVER; }
 
-  void SetBackdrop(const std::string& json) {
-    if (json_ == json) return;
-    json_ = json;
+  void SetBackdrop(const GlassBandSpec& spec) {
+    if (json_ == spec.json) return;
+    json_ = spec.json;
+    // The transparent wallpaper renderer can take a few frames to start.
+    // Paint the opening sky underneath it immediately, below AppKit glass.
+    // Release it before the fade, even if the page never sends its end.
+    if (launch_fill_.IsRunning()) ClearLaunchFill();
+    if (spec.sunrise_at) {
+      const double elapsed = base::Time::Now().InMillisecondsFSinceUnixEpoch() - *spec.sunrise_at;
+      if (elapsed >= 0 && elapsed < 1000) {
+        SetBackground(views::CreateSolidBackground(SkColorSetRGB(0x21, 0x1b, 0x12)));
+        launch_fill_.Start(FROM_HERE, base::Milliseconds(1000 - elapsed),
+                           this, &GlassBandWallpaper::ClearLaunchFill);
+      }
+    }
     if (GetWebContents()->IsDocumentOnLoadCompletedInPrimaryMainFrame())
       PaintBackdrop();
   }
 
  private:
+  void ClearLaunchFill() {
+    launch_fill_.Stop();
+    SetBackground(nullptr);
+  }
+
   void DocumentOnLoadCompletedInPrimaryMainFrame() override { PaintBackdrop(); }
 
   void PaintBackdrop() {
@@ -17864,6 +17884,7 @@ class GlassBandWallpaper final : public views::WebView {
                              base::NullCallback());
   }
 
+  base::OneShotTimer launch_fill_;
   std::string json_;
 };
 
@@ -18141,7 +18162,7 @@ void LayoutIsland(views::View* parent, int top) {
         owner->band_wallpaper.SetView(wallpaper);
       }
       wallpaper->SetBoundsRect(band->GetLocalBounds());
-      wallpaper->SetBackdrop(backdrop->json);
+      wallpaper->SetBackdrop(*backdrop);
     }
     if (wallpaper) wallpaper->SetVisible(backdrop != nullptr);
   }

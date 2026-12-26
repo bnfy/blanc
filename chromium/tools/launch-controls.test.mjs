@@ -504,6 +504,34 @@ test('the six-step desktop tour fits, keeps choices reachable and closes only af
   assert.equal(await page.evaluate(() => window.startRequests.filter(x => x === 'completePrivacy').length), 2);
 });
 
+test('the launch wash reaches the band before paint, including dismissal during a pending reply', async t => {
+  const page = await open(t, '/pages/newtab.html', {motion: 'no-preference'});
+  await page.locator('body.layout-ready').waitFor();
+  const result = await page.evaluate(async () => {
+    const send = window.chrome.send;
+    const frames = [];
+    let pending;
+    window.chrome.send = (kind, args) => {
+      if (kind !== 'blancNewTab' || args[1] !== 'islandBackdrop') return send(kind, args);
+      frames.push(args[2][0].sunriseAt ?? null);
+      if (frames.length === 1) pending = args;
+      else send(kind, args);
+    };
+    const start = Date.now();
+    document.body.dataset.launchSunriseAt = String(start);
+    await Promise.resolve(); // MutationObserver, no timers or animation frames.
+    const immediate = frames[0] === start;
+    delete document.body.dataset.launchSunriseAt;
+    await Promise.resolve();
+    const inFlight = frames.length;
+    if (pending) send('blancNewTab', pending);
+    await Promise.resolve(); // Reply from the bridge.
+    await Promise.resolve(); // The queued publish.
+    return {immediate, inFlight, cleared: frames.length === 2 && frames[1] === null};
+  });
+  assert.deepEqual(result, {immediate: true, inFlight: 1, cleared: true});
+});
+
 test('launch yields to input, honors private tabs and leaves the Mac glass band transparent', async t => {
   const options = {launchSunrise: true, motion: 'no-preference'};
   const page = await open(t, '/pages/newtab.html', options);
