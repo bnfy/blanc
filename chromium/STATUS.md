@@ -6694,6 +6694,20 @@ case failed on main as well: the A5b Start Page (#1506) shows the week's blocked
 and both still read the On/Off field it dropped. #1535 changed the tests; the reruns above are from that change
 on the same APK. Shared Spaces passed 6 of 6 with #1531, after failing on November 11 (A5a, above).
 
+### Reader Mode (F58)
+
+Plan: `docs/superpowers/plans/2026-12-25-android-reader-mode.md`; design beside it in `specs/`.
+Implemented December 26, 2026 (patch 0134), in no release yet. How it works: `docs/reader-mode.md`.
+
+- **Chromium's reader is out first** (its own PR, patches 0124 and 0133; `tests/android/reader-off.mjs`).
+- **On the emulator:** `tests/android/reader.mjs` opens and leaves the reader every way a person can, by touch,
+  and checks links, Find, tabs, private tabs, the look, the Island at the top, hostile markup, blocked
+  pictures and forty 4000 x 3000 pictures. F58-1 to F58-3 are in `RUNNABLE`, so they block a release.
+- **Privacy:** `outbound-gate.mjs` reads a page in the reader with each font, and a session that never opens
+  the reader is not-run.
+- **Emulator note:** this image counts a press as held only after about a second.
+- **Not checked:** a real phone (scrolling, TalkBack by ear, live publishers' articles).
+
 ### Shield count across a page's commit
 
 The count is fixed in the blocker code desktop shares. A page's first request can

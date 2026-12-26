@@ -10,7 +10,7 @@ source page stays alive and can continue executing scripts and loading resources
 
 ## Shared reading experience
 
-Desktop and iOS use Mozilla Readability 0.6.0, DOMPurify 3.4.17, the same HTML
+Desktop and iOS use Mozilla Readability 0.6.0, DOMPurify 3.5.1, the same HTML
 allowlist, and the same bundled reader document. Controls select System, Light,
 Dark, or Sepia; Source Serif 4, Instrument Sans, Inter, or JetBrains Mono; 16–28px text in 2px steps;
 and 560/720/880px maximum widths. Defaults are System, Serif, 20px, Comfortable.
@@ -95,6 +95,31 @@ Cross-origin images lacking canvas permission, unloaded images, and oversized
 rasters retain their alt text/captions. This is recorded as D31; it does not
 weaken content blocking to improve image coverage. Native Find/Print browser
 controls remain subject to their existing iOS feature status.
+
+## Android implementation
+
+Implemented December 26, 2026; not in a public release yet. It is the iPhone's reader on Chromium
+(design `docs/superpowers/specs/2026-12-25-android-reader-mode-design.md`). A reading page at
+`chrome-untrusted://blanc-reader/<token>/` lies over the tab's own page and under the Island, so
+leaving it changes nothing underneath. The Island's menu, the panel's book button and `/reader`
+open it; Back in every form, Exit Reader Mode, a new address, Reload and Request Desktop Website
+leave it. Chromium's own reader is out of the app (patches 0124 and 0133).
+
+`ReaderSession` extracts with the shared scripts in an isolated world of its own, never in a page
+that may carry its opener's sandbox or has an opaque origin. The article stays in native code and is
+handed to the reading page once. That page is served only while its token is live, from an exact list
+of bundled files, under a policy without network access, and only its own document is answered.
+Links leave it as HTTP(S) addresses the browser opens.
+
+Images come through the article's own frame (`DownloadImageInFrame`), so Blanc's blocker decides about
+each with the page's own cookies and referrer. The limits are the desktop's: 30 images, 5 MB each,
+20 MB in all, 8 seconds, three at once (the rest wait). One that is refused, missing or late leaves
+its alt text. Fonts are Source Serif 4, Allo and JetBrains Mono. Page Zoom isn't offered while
+reading, because the reader has its own text size. Custom Tabs have no reader. A look chosen in a
+private tab is forgotten with the last private tab.
+
+`chromium/tests/android/reader.mjs` checks this on an emulator, the acceptance scenarios F58-1 to
+F58-3 are part of the release gate, and the outbound gate reads a page in the reader with each font.
 
 ## Maintenance and acceptance
 

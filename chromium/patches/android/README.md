@@ -204,6 +204,12 @@ in the lane file in its place. Numbering starts at 0101.
   it. Upstream's `web_distiller_viewer_source_unittest.cc` still expects the
   old policy, and its `ReaderModeActionProviderTest.java` a button; Blanc
   doesn't build those tests.
+- `0134-android-reader.patch`: Blanc's own Reader Mode. It registers the reading page
+  (`//blanc/android:reader`, `chrome-untrusted://blanc-reader`) and its isolated world, adds
+  `//blanc/android:reader_ui_java` to the app, and hooks `TabbedRootUiCoordinator` (after 0104, 0110,
+  0112 and 0114) to the reader for the Island, its menu, the panel and Find. `TabImpl` and its
+  `createTabContextMenuPopulatorFactory` are public here, so a held link in an article gets the tab's
+  own link menu. `tests/android/reader.mjs` checks it on an emulator.
 
 
 A Chromium file dropped from the lane keeps its applied edits in an existing
