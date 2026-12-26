@@ -46,8 +46,7 @@ import { ride } from './skater.js';
     back = one('.back'),
     t0 = one('.t0'),
     t2 = one('.t2');
-  const dancer = one('.bounce'),
-    postage = one('.post-inner');
+  const dancer = one('.bounce');
   const stage = one('.stage'),
     shell = one('.island-shell'),
     panel = one('#example');
@@ -74,12 +73,6 @@ import { ride } from './skater.js';
     const scale = r.width / Math.max(1, slot.offsetWidth);
     const exit = paused ? 0 : smooth(clamp(raw * 2.65));
     const d = dancer.getBoundingClientRect();
-    // Bring the stamps in from the edges, then follow the /mail exit as the section scrolls away.
-    const post = postage.getBoundingClientRect();
-    const center = Math.max(0, (view - post.height) / 2);
-    const travel = paused
-      ? 0
-      : clamp(Math.max((post.top - center) / (view - center), -post.top / (post.height * 0.85)));
     const fan = paused ? 0 : smooth(clamp((d.top + d.height * 0.8 - view * 0.78) / (0.42 * view)));
     // The bar and panel travel together, including when scrolling back
     // through an in-progress expansion. Pivot around the closed rail.
@@ -96,8 +89,6 @@ import { ride } from './skater.js';
     rest.classList.toggle('hide', open || !arrived);
     a.style.translate = exit * 9 + '% ' + -exit * 12 + '%';
     for (const part of [a, back, front]) part.style.opacity = 1 - exit;
-    if (postage.style.getPropertyValue('--travel') !== String(travel))
-      postage.style.setProperty('--travel', travel);
     t0.style.translate = fan * 85 + '% ' + -fan * 38 + '%';
     t2.style.translate = -fan * 85 + '% ' + -fan * 25 + '%';
   }

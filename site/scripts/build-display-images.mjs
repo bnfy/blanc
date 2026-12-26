@@ -55,8 +55,7 @@ const jobs = [
   // capture-public-shots.sh (scene rule-editor, bnfy/blanc-mail#147): a 1100px
   // copy for MailShot's srcset; the 1400px capture stays as taken.
   { source: 'mail/screens/rule-editor.webp', output: 'mail/screens/rule-editor-1100.webp', width: 1100 },
-  // The light and dark Mac demos with the compact rail, and the iPhone
-  // Inbox and welcome screen that MailShot crossfades between.
+  // The Mac demos in Blanc and the iPhone Inbox and welcome screens.
   { source: 'mail/screens/hero-light.webp', output: 'mail/screens/hero-light-1100.webp', width: 1100 },
   { source: 'mail/screens/hero-dark.webp', output: 'mail/screens/hero-dark-1100.webp', width: 1100 },
   // The /mail Mac tour with the full rail in view, from
@@ -64,10 +63,8 @@ const jobs = [
   { source: 'mail/screens/mac-hero-light.webp', output: 'mail/screens/mac-hero-light-1100.webp', width: 1100 },
   { source: 'mail/screens/iphone-inbox.webp', output: 'mail/screens/iphone-inbox-640.webp', width: 640 },
   { source: 'mail/screens/iphone-welcome.webp', output: 'mail/screens/iphone-welcome-640.webp', width: 640 },
-  // The iPhone shots /mail shows (December 4, 2026): mira@inbox.day's sample
-  // mailbox, varied between light and dark and the Ink and Floating tab bars,
-  // and the dark welcome screen the hero crossfades to.
-  ...['iphone-inbox-light', 'iphone-welcome-dark', 'iphone-mailboxes-dark', 'iphone-spaces-light'].map(name => ({
+  // Keep the full-width Ink bar on iPhone. The Mailboxes and Vacation sheets cover it.
+  ...['iphone-inbox-light', 'iphone-welcome-dark', 'iphone-mailboxes-dark', 'iphone-spaces-light', 'iphone-party', 'iphone-vacation'].map(name => ({
     source: `mail/screens/${name}.webp`,
     output: `mail/screens/${name}-640.webp`,
     width: 640,

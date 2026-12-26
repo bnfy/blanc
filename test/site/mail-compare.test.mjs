@@ -36,7 +36,7 @@ async function pick(page, id) {
 }
 const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
-test('the default compares Blancmail and Proton with three short answers, four stamp topics and optional detail', async () => {
+test('the default compares Blancmail and Proton with three short answers, four topic buttons and optional detail', async () => {
   const { page, context } = await openPage('/mail/compare');
   try {
     assert.equal(await selected(page), 'proton');
@@ -45,9 +45,9 @@ test('the default compares Blancmail and Proton with three short answers, four s
     assert.equal(await page.locator('.mc-glance tbody:visible tr').count(), 3);
     assert.equal(await page.locator('.mc-glance tbody:visible td:visible').count(), 6);
     assert.equal(await page.locator('.mc-chart').isVisible(), false);
-    assert.equal(await page.locator('.mc-print').evaluateAll(images => images.length === 4 && images.every(i => i.naturalWidth > 0)), true);
+    assert.equal(await page.locator('.mc-topics [data-topic]').count(), 4);
     assert.equal(await page.locator('#download .mail-mac-link').innerText(), 'Download Mac beta');
-    assert.match(await page.locator('#download .mail-desktop-note').innerText(), /Mac beta/);
+    assert.match(await page.locator('#download #mac-trial').innerText(), /14 days free/);
     const look = await page.evaluate(() => ({
       bg: getComputedStyle(document.querySelector('.mail-compare')).backgroundColor,
       buttonBg: getComputedStyle(document.querySelector('#download .mail-mac-link')).backgroundColor,
@@ -55,10 +55,12 @@ test('the default compares Blancmail and Proton with three short answers, four s
       h1Font: getComputedStyle(document.querySelector('h1')).fontFamily.split(',')[0],
       h1Weight: getComputedStyle(document.querySelector('h1')).fontWeight,
     }));
-    assert.equal(look.bg, 'rgb(248, 244, 233)');
-    assert.equal(look.buttonBg, 'rgb(35, 28, 17)');
-    assert.equal(look.buttonColor, 'rgb(253, 252, 249)');
-    assert.equal(look.h1Font, 'Allo');
+    assert.equal(look.bg, 'rgb(255, 255, 255)');
+    assert.equal(look.buttonBg, 'rgb(207, 64, 0)');
+    assert.equal(look.buttonColor, 'rgb(255, 255, 255)');
+    assert.equal(look.h1Font.replaceAll('"', ''), 'Allo Display');
+    assert.match(await page.locator('.mc-offers').innerText(), /five accounts in total/);
+    assert.equal(await page.locator('.mc-offers a').last().getAttribute('href'), '/mail/address');
     assert.equal(look.h1Weight, '900');
     await page.locator('#sources summary').click();
     assert.equal(await page.locator('.mc-source-group a:visible').count(), data.sources.length);
@@ -95,7 +97,7 @@ test('the picker supports keyboard navigation, dismissal and a visible selection
   } finally { await context.close(); }
 });
 
-test('the service picker, direct URLs, detail switch and stamps work on phone and desktop', async () => {
+test('the service picker, direct URLs, detail switch and topics work on phone and desktop', async () => {
   for (const width of [320, 1440]) {
     const { page, context } = await openPage('/mail/compare?vs=gmail#chart-title', width);
     try {

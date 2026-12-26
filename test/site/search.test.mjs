@@ -139,6 +139,7 @@ test('published index excludes utility pages and every destination and anchor ex
     assert.equal(search(index, term, 1)[0].url, path, term);
   }
   assert.ok(index.filter(doc => doc.url.startsWith('/features/')).every(doc => !doc.text.startsWith('← All guides')));
+  assert.ok(index.some(doc => doc.url === '/mail/address' && doc.text.includes('inbox.day')), 'private mail is searchable');
   // The bang directory's rows (about 1.6 MB of HTML) have their own search
   // and must stay out; the /bangs entry keeps only the page's prose.
   const bangs = docs.filter(doc => doc.url.split('#')[0] === '/bangs');

@@ -2,8 +2,8 @@
 //
 // Blanc 2.0's website type (December 2026): every heading is Allo Display,
 // Black (its one weight) at 0 tracking, and text is Allo Text, both committed
-// and built by site/scripts/build-site-fonts.py. Blancmail's pages keep their
-// own Allo file. Product replicas keep the released app's faces. This replaced
+// and built by site/scripts/build-site-fonts.py. Blancmail uses the same display cut
+// with its own fallback stack. Product replicas keep the released app's faces. This replaced
 // the Blubird checks of October 15, 2026.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
@@ -111,12 +111,11 @@ test('every page headline and section heading is Allo Display at 0 tracking, tex
   } finally { await context.close(); }
 });
 
-// Blancmail never uses Blubird (owner, December 4, 2026): its pages and the
-// homepage's Mail tab set their headings in Allo, the Mail apps' typeface.
-test('no Blancmail surface uses Blubird, and its headings are Allo', { timeout: 120000 }, async () => {
+// Blancmail uses Blanc 2's display cut. The earlier tour retains its own Allo face.
+test('Blancmail headings use Allo Display, the original tour uses Allo and neither uses Blubird', { timeout: 120000 }, async () => {
   const { page, context } = await openPage(null);
   try {
-    for (const route of ['/blanc-1/tour', '/mail', '/mail/compare', '/mail/reserve', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/mail/privacy', '/mail/terms', '/mail/survey']) {
+    for (const route of ['/blanc-1/tour', '/mail', '/mail/address', '/mail/compare', '/mail/reserve', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/mail/privacy', '/mail/terms', '/mail/survey']) {
       const response = await page.goto(`${baseURL}${route}`);
       assert.equal(response.status(), 200, route);
       const scope = route === '/blanc-1/tour' ? '#blanc-mail' : 'main';
@@ -131,7 +130,8 @@ test('no Blancmail surface uses Blubird, and its headings are Allo', { timeout: 
       }, scope);
       assert.ok(type, `${route} has a ${scope}`);
       assert.ok(type.headings.length > 0, route);
-      for (const [title, family] of type.headings) assert.match(family, allo, `${route}: ${title}`);
+      const headingFont = route === '/blanc-1/tour' ? allo : /^"?Allo Display"?, "?Allo"?,/;
+      for (const [title, family] of type.headings) assert.match(family, headingFont, `${route}: ${title}`);
       assert.deepEqual(type.blubird, [], `${route} uses no Blubird`);
     }
   } finally { await context.close(); }

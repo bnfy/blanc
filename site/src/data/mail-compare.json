@@ -226,8 +226,8 @@
       "shortLabel": "Mailbox",
       "cells": {
         "blancmail": {
-          "short": "15 GB with a subscription",
-          "text": "The plan includes a 15 GB mailbox at @inbox.day, @blnc.day or @blancmail.me. The Mac app supports up to five accounts, including Gmail and a Proton Mail preview via Bridge on a paid Proton Mail plan.",
+          "short": "One 15 GB mailbox · Up to five accounts on Mac",
+          "text": "The paid plan includes one 15 GB mailbox. The same name at @inbox.day, @blnc.day and @blancmail.me reaches that inbox. On Mac, connect up to five accounts in total, including your Blancmail mailbox, Gmail and a Proton Mail preview via Bridge on a paid Proton Mail plan. The free iPhone beta uses a Blanc address with 1 GB.",
           "sources": []
         },
         "proton": {
@@ -274,7 +274,7 @@
       "cells": {
         "blancmail": {
           "short": "End-to-end with a verified key",
-          "text": "End-to-end encryption between Blanc addresses and for other recipients with a verified public key. It covers the subject when everyone uses Blanc. Stored bodies and attachments use a key made on your device. Other mail can be read by the server during delivery. Senders, recipients and dates stay visible.",
+          "text": "End-to-end encryption between Blanc addresses and for other recipients with a verified public key. The subject is encrypted only when everyone uses Blanc. Hide-my-email aliases send standard mail. Stored bodies and attachments use a key made on your device. Other mail can be read by the server during delivery. Senders, recipients and dates stay visible.",
           "sources": []
         },
         "proton": {

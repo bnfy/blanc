@@ -1,58 +1,55 @@
-/* The Blancmail brand on the web (owner, December 4, 2026): Allo, the Mail
-   apps' one typeface, and the apps' Champagne colours. Loaded by the Mail
-   pages only. Allo Variable 1.2.3 (SIL OFL 1.1) is built by
-   scripts/build-mail-brand.py, cut to the weights and roundness the page uses.
-   Headings set Allo Black at ROND 10 with the single-storey a (ss01) and
-   round dots (ss05), as the apps' headlines do; text sets ROND 50 with
-   contextual alternates off, as the apps do. */
+/* Share the Blanc 2 display and text cuts with the homepage. */
+@font-face {
+  font-family: "Allo Display";
+  src: url("/fonts/allo/allo-display-latin.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
 @font-face {
   font-family: "Allo";
-  src: url("/fonts/allo/allo-variable-latin.woff2") format("woff2");
-  font-weight: 400 900;
-  font-style: normal;
+  src: url("/fonts/allo/allo-text-latin.woff2") format("woff2");
+  font-weight: 400 700;
   font-display: swap;
 }
 
 :root {
+  --mail-orange: #f04a0a;
+  --mail-coal: #151411;
+  --mail-display: "Allo Display", var(--mail-font);
   --mail-font: "Allo", var(--font-app), system-ui, sans-serif;
-  /* Champagne, the apps' default theme (owner, December 9, 2026: "use champagne
-     theme tokens from the app on website"). Copied from champagnePalette in
-     Blancmail's native/EverythingMailCore/Models/MailThemeTokens.swift, which
-     the inbox.day webmail mirrors in apps/inbox-day/src/tokens.css; change
-     them there first. Light for the page, dark for its one dark band. */
-  --champagne-canvas: #f5efe1;
-  --champagne-message-list: #fdfcf9;
-  --champagne-surface: #ffffff;
-  --champagne-muted-surface: #f8f4e9;
-  --champagne-selected: #f6efe0;
-  --champagne-glyph: #463c2a;
-  --champagne-secondary: #645740;
-  --champagne-separator: #eae3d3;
-  --champagne-hairline: rgb(100 87 64 / 0.14);
-  --champagne-accent: #825e16;
-  --champagne-accent-pressed: #684a10;
-  --champagne-on-accent: #ffffff;
-  --champagne-ink: #231c11;
-  --champagne-dark-canvas: #120e08;
-  --champagne-dark-message-list: #15110a;
-  --champagne-dark-surface: #221c11;
-  --champagne-dark-muted-surface: #2c2416;
-  --champagne-dark-secondary: #c1b49c;
-  --champagne-dark-separator: #3a2f1c;
-  --champagne-dark-hairline: rgb(193 180 156 / 0.14);
-  --champagne-dark-accent: #e5c57b;
-  --champagne-dark-on-accent: #181208;
-  --champagne-dark-ink: #f8f3e8;
+  /* Blanc from MailThemeTokens.swift. Keep ink for small text and orange for accents. */
+  --blanc-canvas: #ffffff;
+  --blanc-message-list: #fcfcfb;
+  --blanc-surface: #ffffff;
+  --blanc-muted-surface: #eceef0;
+  --blanc-selected: #e0e3e7;
+  --blanc-glyph: #433b30;
+  --blanc-secondary: #605648;
+  --blanc-separator: #d5d7db;
+  --blanc-hairline: rgb(96 86 72 / 0.14);
+  --blanc-accent: #231c11;
+  --blanc-accent-pressed: #151411;
+  --blanc-on-accent: #ffffff;
+  --blanc-ink: #231c11;
+  --blanc-dark-canvas: #151411;
+  --blanc-dark-message-list: #151411;
+  --blanc-dark-surface: #26241f;
+  --blanc-dark-muted-surface: #302d27;
+  --blanc-dark-secondary: #c9bead;
+  --blanc-dark-separator: #433f38;
+  --blanc-dark-hairline: rgb(201 190 173 / 0.14);
+  --blanc-dark-accent: #ffbd56;
+  --blanc-dark-on-accent: #151411;
+  --blanc-dark-ink: #f5efe1;
 
-  --mail-paper-0: var(--champagne-muted-surface);
-  --mail-paper-1: var(--champagne-message-list);
-  --mail-paper-2: var(--champagne-canvas);
-  --mail-ink-0: var(--champagne-ink);
-  --mail-ink-1: var(--champagne-secondary);
-  --mail-ink-2: var(--champagne-secondary);
-  --mail-rule: var(--champagne-separator);
-  --mail-gold-ink: var(--champagne-accent);
-  --mail-sunrise: var(--champagne-accent);
+  --mail-paper-0: var(--blanc-muted-surface);
+  --mail-paper-1: var(--blanc-message-list);
+  --mail-paper-2: var(--blanc-canvas);
+  --mail-ink-0: var(--blanc-ink);
+  --mail-ink-1: var(--blanc-secondary);
+  --mail-ink-2: var(--blanc-secondary);
+  --mail-rule: var(--blanc-separator);
+  --mail-accent-ink: var(--blanc-accent);
   --mail-spring: cubic-bezier(.16, 1, .3, 1);
 }
 
@@ -64,7 +61,7 @@
   letter-spacing: 0;
 }
 .mail-type :is(h1, h2, h3, h4) {
-  font-family: var(--mail-font);
+  font-family: var(--mail-display);
   font-weight: 900;
   font-optical-sizing: auto;
   font-variation-settings: "ROND" 10;
@@ -73,3 +70,5 @@
 }
 .mail-type :is(input, button, select, textarea) { font-family: inherit; font-feature-settings: inherit; font-variation-settings: inherit; }
 .mail-type .mail-num { font-variant-numeric: tabular-nums; }
+
+.mail-dot { color: var(--mail-orange); }

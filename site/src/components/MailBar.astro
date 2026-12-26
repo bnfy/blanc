@@ -1,26 +1,24 @@
 ---
 import { webmail } from '../data/mail-webmail.mjs';
+import macRelease from '../data/mail-mac-release.json';
+import iphoneBeta from '../data/mail-iphone-beta.json';
 import '../styles/mail-brand.css';
 
-// In navigation order. Section links jump into /mail; Compare opens its own
-// side-by-side page (/mail/compare).
+// Section links jump into /mail. Private mail and Compare have their own pages.
 const pathname = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const navItems = [
-  { id: 'features', label: 'Features', href: '/mail#features', section: true },
+  { id: 'features', label: 'The app', href: '/mail#features', section: true },
+  { id: 'address', label: 'Private mail', href: '/mail/address', section: false },
   { id: 'compare', label: 'Compare', href: '/mail/compare', section: false },
   { id: 'pricing', label: 'Pricing', href: '/mail#pricing', section: true },
   { id: 'support', label: 'FAQ', href: '/mail#support', section: true },
 ];
 ---
-<div class="mail-bar" data-mail-bar>
+<div class="mail-bar" data-mail-bar data-film={pathname === '/mail' || undefined}>
   <nav class="mail-bar-inner" aria-label="Blancmail">
-    <!-- The site's Sunrise mark in front of the Blancmail lettering (owner,
-         December 9, 2026: "The header needs sunrise mark in front of
-         wordmark"; the lettering alone from December 4). The lettering's ?v=
-         is the first 8 hex digits of the SVG's SHA-256, so browsers that
-         cached an older file fetch the new one; mail-bar.test.mjs checks it. -->
+    <!-- The lettering’s version is the first eight digits of its SHA-256. -->
     <a class="mail-bar-title" href="/mail"><img class="mail-bar-mark"
-      src="/lockup/sunrise-mark-256.webp" width="256" height="256" alt="" /><img class="mail-bar-wordmark"
+      src="/mail/wordmark/ping-light.png" width="793" height="561" alt="" /><img class="mail-bar-wordmark"
       src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" /></a>
     <ul class="mail-bar-links">
       {navItems.map((item) => (
@@ -36,8 +34,10 @@ const navItems = [
     <button class="mail-bar-sections" type="button" popovertarget="mail-bar-menu" aria-label="Sections">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
     </button>
-    <div class="mail-access mail-access--bar">
+    <div class="mail-actions">
       <a class="mail-sign-in" href={webmail}>Sign in</a>
+      <a class="mail-download" href={macRelease.downloadUrl}>Download Mac beta</a>
+      <a class="mail-testflight" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">iPhone beta <img alt="" width="18" height="18" src="/blanc-2/arrow-up-right.svg" /></a>
     </div>
   </nav>
   <div class="mail-bar-pop mail-bar-menu" id="mail-bar-menu" popover data-align="end">
@@ -51,6 +51,7 @@ const navItems = [
           >{item.label}</a>
         </li>
       ))}
+      <li class="menu-sign-in"><a href={webmail}>Sign in</a></li>
     </ul>
   </div>
 </div>

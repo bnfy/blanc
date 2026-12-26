@@ -6,8 +6,8 @@
    and its roundness axis to 10-50, the two settings the page uses (headings
    at ROND 10, text at ROND 50, as in the Mail apps).
 2. site/public/mail/wordmark/blancmail-wordmark-{light,dark}.svg: the approved
-   Blancmail wordmark (Blancmail repository, docs/brand/wordmark, December 3,
-   2026) with its embedded Sunrise PNG redrawn at 192 px, enough for a 700 px
+   Blancmail wordmark (Blancmail repository, docs/brand/wordmark, December 26,
+   2026) with its embedded Ping PNG resized at 192 px, enough for a 700 px
    wide wordmark on a 2x screen, so each file is a few kilobytes rather than
    a third of a megabyte. The lettering paths are copied unchanged.
 
@@ -36,14 +36,13 @@ RELEASE_URL = f"https://github.com/joshpuckett/allo/releases/download/v1.2.3/{RE
 SOURCE_SHA256 = "6a83a31e89f416bf843ec00ca03c54c85747409e2a4ec8c763313ae0feb75df2"
 FONT_TIMESTAMP = 2_082_844_800  # 1970-01-01 in the OpenType epoch.
 
-# Wordmark sources as approved on December 3, 2026 (Blancmail main, 4769d82).
+# Wordmark sources as approved on December 26, 2026.
 WORDMARKS = {
-    "light": "8a7defab72f0c64524108c3d0ee1c609c50620ce766045743a7db919b27f2c49",
-    "dark": "6f0fb4e0e948fca9771b56fe6f3883b6646b5de4c74b47bef914a80898320924",
+    "light": "30a7b798e4ee65d7894b1c57ac383450a75ad339b926c520f93a8334362c25b2",
+    "dark": "2fdccbe1b68679c1187b6f90dff5125a0b42725555978fc63f46b8d1e22cee1a",
 }
-SUNRISE_PX = 192
-# The Mail bar shows the lettering alone, without the Sunrise (owner, December
-# 4, 2026). Its box in the pinned light wordmark's units: the lettering group's
+PING_PX = 192
+# The Mail bar pairs Ping with the original lettering. The lettering group’s
 # bounds (getBBox x 0, y -0.5, 635.5 by 102.5) moved by its translate(7.15 94).
 LETTERING_BOX = "7.15 93.5 635.5 102.5"
 
@@ -102,15 +101,17 @@ def build_wordmark(svg):
     if not match:
         raise SystemExit("wordmark has no embedded PNG")
     image = Image.open(BytesIO(base64.b64decode(match.group(1)))).convert("RGBA")
-    image = image.resize((SUNRISE_PX, SUNRISE_PX), Image.LANCZOS)
+    image = image.resize((PING_PX, PING_PX), Image.LANCZOS)
     png = BytesIO()
     image.save(png, format="PNG", optimize=True)
     encoded = base64.b64encode(png.getvalue()).decode("ascii")
-    return svg[: match.start(1)] + encoded + svg[match.end(1):]
+    compact = svg[: match.start(1)] + encoded + svg[match.end(1):]
+    # The minimized Browser promotion uses just the painted envelope via #ping.
+    return compact.replace('<image ', '<view id="ping" viewBox="266.9875 -21.24 115.825 81.94"/><image ')
 
 
 def build_lettering(svg):
-    """The light wordmark without its Sunrise, cropped to the lettering."""
+    """The light wordmark without Ping, cropped to the lettering."""
     svg, images = re.subn(r'<image [^>]*/>', '', svg)
     svg, boxes = re.subn(r'viewBox="[^"]+" width="[^"]+" height="[^"]+"',
                          'viewBox="{}" width="{}" height="{}"'.format(LETTERING_BOX, *LETTERING_BOX.split()[2:]), svg)

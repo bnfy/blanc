@@ -97,15 +97,17 @@
       "verdict": "qualified"
     },
     {
-      "exactWording": "Private email for Mac and iPhone. Keep work and personal mail in separate Spaces, and read newsletters as Stories.",
+      "exactWording": "Connect up to five accounts on Mac. Get your own encrypted inbox.day mailbox on Mac, iPhone and the web.",
       "subject": "Blancmail",
       "evidence": [
         "docs/website-family-homepage-claims.json",
         "site/src/data/mail-mac-release.json",
         "site/src/data/mail-iphone-beta.json",
-        "site/src/pages/mail.astro"
+        "site/src/pages/mail.astro",
+        "site/src/pages/mail/address.astro",
+        "docs/website-mail-redesign-2026-12-04.md"
       ],
-      "qualification": "Blancmail has a separate product page with Mac availability and iPhone TestFlight details.",
+      "qualification": "The Mac limit includes a connected Blancmail mailbox. The iPhone beta uses Blanc addresses. Hosted storage and message delivery are explained separately on /mail/address.",
       "verdict": "qualified"
     },
     {

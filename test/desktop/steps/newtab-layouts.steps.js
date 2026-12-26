@@ -1282,7 +1282,7 @@ Then('the Blancmail card is a pill in the footer\'s left group', async function 
   );
   assert.equal(promo.pillExpanded, 'false');
   assert.equal(promo.pillInFooterLeft, true, 'the pill is one of the footer\'s left items');
-  assert.deepEqual(promo.pillMarks, ['sunrise-mark.png', 'blancmail-lettering-light.svg']);
+  assert.deepEqual(promo.pillMarks, ['blancmail-wordmark-light.svg#ping', 'blancmail-lettering-light.svg']);
   assert.ok(promo.pill.top >= promo.footer.top - 1 && promo.pill.bottom <= promo.footer.bottom + 1,
     `the pill ${JSON.stringify(promo.pill)} sits within the footer ${JSON.stringify(promo.footer)}`);
   const middle = (r) => (r.top + r.bottom) / 2;

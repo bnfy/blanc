@@ -11,19 +11,21 @@ import reservations from '../../data/mail-reservations.json';
 const open = reservations.open;
 const endings = reservations.endings;
 ---
-<BaseLayout title="Reserve your Blancmail address" description="Reserve the Blancmail address you want, like mira@inbox.day. Reserving is free. It’s held until addresses open, then 30 days while you claim it with a paid plan." path="/mail/reserve" header="solid">
+<BaseLayout title="Reserve your Blancmail address" description="Reserve the Blancmail address you want, like mira@inbox.day. Reserving is free. It’s held until addresses open, then 30 days while you claim it with a paid plan." path="/mail/reserve" header="solid" analytics={false}>
   <MailBar />
   <main id="main-content" class="mail-stage mail-type">
     <section class:list={['mail-reserve-page', { 'is-open': open }]} aria-labelledby="mail-reserve-title">
       <div class="mail-reserve-intro">
         <p class="mail-eyebrow">Blancmail · Your address</p>
-        <h1 id="mail-reserve-title">Reserve your address.</h1>
+        <h1 id="mail-reserve-title">Reserve your address<span class="mail-dot">.</span></h1>
         <p class="mail-reserve-lead">Pick a name, then confirm it with a 6-digit code we email you. Reserving is free. We’ll hold your name until addresses open, and for 30 days after that while you claim it.</p>
         <p class="mail-reserve-aside">Blancmail with your address and a 15 GB mailbox is {priceFor('annual')}/year or {priceFor('monthly')}/month. If you reserved a name, your first year is {reserverFirstYearPrice()}.</p>
       </div>
-      {open ? <MailReserveAddress endings={endings} /> : <p class="mail-reserve-lead mail-reserve-soon">Reservations open soon. <a href="/mail#address">Read about Blancmail addresses</a></p>}
+      {open ? <MailReserveAddress endings={endings} /> : <p class="mail-reserve-lead mail-reserve-soon">Reservations open soon. <a href="/mail/address">Read about Blancmail addresses</a></p>}
       <ul class="mail-reserve-facts">
+        <li>While enrollment is open, <a href="/mail/address#beta">try the free iPhone beta</a> with a 1 GB mailbox.</li>
         <li>Dots, hyphens and underscores don’t make a different name: <span class="mail-ending">mira.b</span> and <span class="mail-ending">mirab</span> are the same name, so nobody else can take a lookalike of yours.</li>
+        <li aria-hidden="true"><img alt="" src="/blanc-2/photographer.webp" width="200" /></li>
       </ul>
     </section>
   </main>
