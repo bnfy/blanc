@@ -721,10 +721,6 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
   --carve-light: url("start-page-kickturn-carve-thumb.webp");
   --carve-dark: url("start-page-kickturn-carve-night-thumb.webp");
 }
-html:is([data-platform="android"], [data-platform="ios"]) {
-  --kickturn-light: url("start-page-kickturn.png");
-  --kickturn-dark: url("start-page-kickturn-night.png");
-}
 #kickturnArtwork:not([hidden]) {
   display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 13px 0 4px;
 }
