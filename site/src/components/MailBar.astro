@@ -14,7 +14,7 @@ const navItems = [
   { id: 'support', label: 'FAQ', href: '/mail#support', section: true },
 ];
 ---
-<div class="mail-bar" data-mail-bar>
+<div class="mail-bar" data-mail-bar data-film={pathname === '/mail' || undefined}>
   <nav class="mail-bar-inner" aria-label="Blancmail">
     <!-- The lettering’s version is the first eight digits of its SHA-256. -->
     <a class="mail-bar-title" href="/mail"><img class="mail-bar-mark"

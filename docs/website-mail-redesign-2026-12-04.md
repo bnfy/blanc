@@ -785,9 +785,9 @@ bodies and attachments. External delivery depends on the recipient key.
 
 ### Overview and pricing
 
-- Look forward to the mail.
+- Private email for Mac and iPhone.
 - Connect up to five accounts on Mac.
-- Get your own encrypted inbox.day mailbox on Mac, iPhone and the web.
+- Get your own encrypted inbox.day mailbox with web access.
 - Explore the app
 - Explore private mail
 - Up to five accounts.
@@ -836,8 +836,12 @@ The Ghost Mode image is from the Real Life native campaign in bnfy/blanc-mail,
 docs/app-store/launch/real-life/captures/party.png, based on 997e48c6.
 Vacation Mode was captured on December 26 with the native iPhone 17 simulator
 using --fixture-vacation and the new Blanc 2 return date. Both screenshots
-are lossless WebP conversions of local sample mail. The separate homepage
-hero is original generated artwork with the approved Swallow stamp overlaid.
+are lossless WebP conversions of local sample mail. The overview opens with a silent film of an exchange between a ferry passenger
+and a printmaker. HeyGen generated the scenes. The phone and Mac use native
+captures with sample mail. The poster stands alone with reduced motion or
+data saving until the visitor chooses Play.
+The heading, page title, footer and share card now describe the product
+and platforms in place of the December 19 tagline.
 
 - Planning a surprise? Hide the conversation until you’re ready to bring it back.
 - Put work mail on hold. Peek at it on one device without bringing back alerts.

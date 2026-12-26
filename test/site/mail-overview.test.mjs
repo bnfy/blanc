@@ -38,11 +38,12 @@ const snapshot = async (page, name, fullPage = false) => {
   if (qa) await page.screenshot({ path: qa + '/' + name + '.png', fullPage });
 };
 
-test('the flight and stamp stay clear of both choices at every width', async () => {
+test('the film fills the first screen and both choices stay clear of its controls', async () => {
   const {page,context} = await openPage('/mail');
   try {
     const title = page.locator('#mail-hero-title');
-    assert.equal(await title.textContent(), 'Look forward to the mail.');
+    assert.equal(await title.textContent(), 'Private email for Mac and iPhone.');
+    assert.equal(await page.title(), 'Blancmail — Private email for Mac and iPhone');
     assert.equal(await page.locator('.mail-footer .website-footer-identity p').textContent(), await title.textContent());
     for (const width of [320,360,375,390,430,520,700,701,768,800,801,901,951,1025,1100,1366,1440,1536,1920]) {
       await page.setViewportSize({width,height:844});
@@ -51,26 +52,47 @@ test('the flight and stamp stay clear of both choices at every width', async () 
       assert.match(await hero.innerText(), /up to five accounts on Mac/);
       assert.match(await hero.innerText(), /encrypted inbox.day mailbox/);
       assert.deepEqual(await hero.locator('a').evaluateAll(links => links.map(a => a.getAttribute('href'))), ['#features','/mail/address']);
-      const flight = await hero.locator('.mail-flight > img').boundingBox();
-      assert.ok(flight.width > 0 && flight.height > 0);
-      const stamp = await hero.locator('.stamp').boundingBox();
+      const frame = await hero.locator('.mail-film').boundingBox();
+      assert.equal(frame.y, 0, width+'px');
+      assert.equal(frame.width, width);
+      assert.ok(frame.height >= 843, width+'px');
+      const toggle = await hero.locator('.film-toggle').boundingBox();
       for (const link of await hero.locator('a').all()) {
         const box = await link.boundingBox();
         assert.ok(box.x+box.width <= width && box.height >= 44, width+'px');
-        for (const img of [flight,stamp]) assert.ok(box.y+box.height <= img.y || box.x+box.width <= img.x, width+'px');
+        assert.ok(box.x+box.width <= toggle.x || box.y+box.height <= toggle.y || toggle.y+toggle.height <= box.y, width+'px');
       }
     }
   } finally { await context.close(); }
 });
 
-test('the four prints follow scroll where supported and hold still with Reduce Motion', async () => {
+test('reduced motion starts on the poster and leaves playback to the visitor', async () => {
+  const {page,context} = await openPage('/mail', 390);
+  try {
+    const movie = page.locator('.mail-film video');
+    await page.locator('.mail-film img').evaluate(img => img.decode());
+    const bar = page.locator('.mail-bar');
+    assert.equal(await bar.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+    await page.evaluate(() => scrollTo({top:120,behavior:'instant'}));
+    await page.waitForFunction(() => document.querySelector('.mail-bar').hasAttribute('data-scrolled'));
+    assert.equal(await bar.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(245, 239, 225)');
+    assert.equal(await movie.getAttribute('src'), null);
+    assert.ok(await movie.evaluate(el => el.paused && el.muted && el.loop && el.playsInline));
+    const button = page.getByRole('button', { name: 'Play film' });
+    await page.evaluate(() => scrollTo({top:0,behavior:'instant'}));
+    await button.click();
+    assert.equal(await movie.getAttribute('src'), await movie.getAttribute('data-src'));
+  } finally { await context.close(); }
+});
+
+test('the three prints follow scroll where supported and hold still with Reduce Motion', async () => {
   const {page,context} = await openPage('/mail');
   try {
     const stamps = page.locator('.mail-home .stamp');
-    assert.equal(await stamps.count(),4);
+    assert.equal(await stamps.count(),3);
     const styles = () => stamps.evaluateAll(all => all.map(el => getComputedStyle(el).rotate));
     const initial = await styles();
-    await page.evaluate(() => scrollTo(0,300));
+    await stamps.first().evaluate(el => el.scrollIntoView({block:"center",behavior:"instant"}));
     assert.deepEqual(await styles(), initial);
     if (await page.evaluate(() => CSS.supports('animation-timeline:view()'))) {
       await page.emulateMedia({reducedMotion:'no-preference'});
@@ -94,7 +116,11 @@ test('each Mail screenshot URL changes with its image, including responsive size
         img.src,
         ...img.srcset.split(',').filter(Boolean).map(candidate => candidate.trim().split(' ')[0]),
       ]));
-      if (path === '/mail') urls.push(await page.locator('meta[property="og:image"]').getAttribute('content'));
+      if (path === '/mail') {
+        urls.push(await page.locator('meta[property="og:image"]').getAttribute('content'),
+          await page.locator('.mail-film img').getAttribute('src'),
+          await page.locator('.mail-film video').getAttribute('data-src'));
+      }
       for (const href of new Set(urls)) {
         const url = new URL(href, baseURL);
         const bytes = readFileSync(new URL('../../site/public' + url.pathname, import.meta.url));

@@ -1,15 +1,13 @@
 ---
-interface Props { name: 'swallow' | 'airmail' | 'poppy' | 'pear' }
+interface Props { name: 'airmail' | 'poppy' | 'pear' }
 const { name } = Astro.props;
 ---
 <span class:list={['stamp', name]} aria-hidden="true">
   <img class="print" alt="" width="380" height="475"
-    src={`/mail/postage/${name}-small.webp`} loading={name === 'swallow' ? 'eager' : 'lazy'} />
-  {name === 'swallow' && <img class="postmark" alt="" width="380" height="190" src="/mail/postage/postmark-small.webp" />}
+    src={`/mail/postage/${name}-small.webp`} loading="lazy" />
 </span>
 <style>
   .stamp { position:absolute; width:19%; pointer-events:none; rotate:var(--tilt); }
-  .swallow { left:63%; top:31%; width:11%; --tilt:-16deg; }
   .airmail { right:-3%; bottom:0; width:14%; --tilt:11deg; }
   .poppy { left:14%; top:5%; --tilt:10deg; }
   .pear { right:7%; top:3%; --tilt:-12deg; }
@@ -18,7 +16,6 @@ const { name } = Astro.props;
     display:block; width:100%; height:auto;
     filter:drop-shadow(0 2px 2px #42250236) drop-shadow(1px 9px 8px #6d451b20);
   }
-  .postmark { position:absolute; width:165%; max-width:none; height:auto; left:48%; top:37%; opacity:.9; }
   @media (prefers-reduced-motion:no-preference) {
     @supports (animation-timeline:view()) {
       .stamp { animation:float-stamp linear both; animation-timeline:view(); }

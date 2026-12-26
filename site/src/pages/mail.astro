@@ -8,6 +8,7 @@ import survey from '../data/mail-survey.json';
 import iphoneBeta from '../data/mail-iphone-beta.json';
 import macRelease from '../data/mail-mac-release.json';
 import compareData from '../data/mail-compare.json';
+import MailFilm from '../components/MailFilm.astro';
 import MailPostage from '../components/MailPostage.astro';
 import MailSignoff from '../components/MailSignoff.astro';
 import MailPricing from '../components/MailPricing.astro';
@@ -68,18 +69,15 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id)!
 <BaseLayout title="Blancmail — Private email for Mac and iPhone" description="Connect up to five accounts on Mac and get your own encrypted inbox.day mailbox on Mac, iPhone and the web." path="/mail" header="solid">
   <MailBar />
   <main id="main-content" class="mail-home mail-type">
-    <section class="mail-measure mail-hero" aria-labelledby="mail-hero-title">
-      <div class="mail-hero-copy">
-        <h1 id="mail-hero-title">Look forward<br /> to the mail<span class="mail-dot">.</span></h1>
-        <p>Connect up to five accounts on Mac.<br />Get your own encrypted inbox.day mailbox on Mac, iPhone and the web.</p>
+    <section class="mail-hero" aria-labelledby="mail-hero-title">
+      <MailFilm />
+      <div class="mail-measure mail-hero-copy">
+        <h1 id="mail-hero-title">Private email<br /> for Mac<br /> and iPhone<span class="mail-dot">.</span></h1>
+        <p>Connect up to five accounts on Mac.<br />Get your own encrypted inbox.day mailbox with web access.</p>
         <nav class="mail-paths" aria-label="Explore Blancmail">
           <a href="#features">Explore the app <img src="/blanc-2/arrow-down.svg" alt="" /></a>
           <a href="/mail/address">Explore private mail <img src="/blanc-2/arrow-up-right.svg" alt="" /></a>
         </nav>
-      </div>
-      <div class="mail-flight">
-        <img src="/mail/illustrations/special-delivery.webp" width="1448" height="1086" fetchpriority="high" alt="" />
-        <MailPostage name="swallow" />
       </div>
     </section>
     <div id="features">

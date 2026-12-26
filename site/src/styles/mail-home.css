@@ -14,23 +14,47 @@
 .mail-home :is(.mail-fine,small){font-size:clamp(.9rem,1.04vw,1.125rem);line-height:1.45}
 
 .mail-measure{width:min(90%,87rem);margin-inline:auto}
-.mail-hero{display:grid;grid-template-columns:50% 50%;align-items:center;padding-block:min(1.5vw,1.5rem) min(5vw,5rem)}
-.mail-hero-copy{padding-block:1.8rem}
-.mail-hero h1{font-size:min(7vw,6.75rem);line-height:.96;margin-left:-.03em;text-wrap:initial}
-.mail-hero-copy>p{max-width:89%;margin-block:1.15em .82em;font-weight:500;font-size:clamp(1.12rem,2vw,1.94rem);line-height:1.28}
-.mail-flight{position:relative;width:104%;margin-left:-.6%;aspect-ratio:4/3}
-.mail-flight>img{display:block;width:100%;height:auto}
-.mail-paths{display:flex;gap:.25rem 1.45em;flex-wrap:wrap;font-size:clamp(1rem,1.64vw,1.55rem);font-weight:700}
-/* Keep the links clear of the trailing shoe, even with a wider fallback font. */
-@media(min-width:801px){
-  .mail-hero .mail-paths{padding-inline-end:7%}
+/* A full first frame. The normal ivory bar returns as soon as the page scrolls. */
+.mail-bar[data-film]{margin-bottom:calc(-1 * var(--mail-bar-h))}
+.mail-bar[data-film]:not([data-scrolled]){
+  background:transparent;
+  .mail-bar-inner{--mail-ink:var(--champagne-surface);--mail-ivory:var(--champagne-ink)}
+  .mail-bar-mark{content:url('/mail/wordmark/ping-dark.png')}
+  .mail-bar-wordmark{filter:brightness(0) invert(1)}
+  .mail-actions img{filter:none}
+  .mail-bar-sections,.mail-bar-links a:hover{color:var(--mail-ink)}
+  .mail-bar-links a:hover{text-decoration:underline}
+  @media(prefers-reduced-transparency:reduce){
+    background:var(--mail-ivory);
+    .mail-bar-inner{--mail-ink:inherit;--mail-ivory:inherit}
+    .mail-bar-mark{content:normal}
+    .mail-bar-wordmark{filter:none}
+    .mail-actions img{filter:invert(1) brightness(1.3)}
+  }
 }
-@media(min-width:801px) and (max-width:900px){
-  .mail-hero .mail-paths{font-size:.95rem;column-gap:1em}
+.mail-hero{
+  position:relative;isolation:isolate;display:grid;align-items:center;box-sizing:border-box;
+  min-height:100vh;min-height:100svh;padding-block:calc(var(--mail-bar-h) + 2rem) 5rem;
+  color:var(--champagne-surface);background:var(--mail-coal);
 }
+.mail-hero h1{font-size:min(7.05vw,12svh,7.5rem);line-height:.96;margin-left:-.03em;text-wrap:initial}
+.mail-hero-copy>p{max-width:21em;margin-block:1.1em .86em;font-weight:500;font-size:clamp(1.125rem,1.78vw,1.75rem);line-height:1.3}
+.mail-paths{display:flex;gap:.2rem 1.35em;flex-wrap:wrap;font-size:clamp(1rem,1.5vw,1.45rem);font-weight:700}
 .mail-paths a{display:inline-flex;min-height:44px;align-items:center;gap:.25em;text-decoration:none}
 .mail-paths a:hover{text-decoration:underline}
-.mail-paths img{width:1.3em}
+.mail-paths img{width:1.3em;filter:brightness(0) invert(1)}
+.mail-home .mail-hero :is(a,button):focus-visible{outline-color:currentColor}
+@media(max-aspect-ratio:1/1){
+  .mail-hero{align-items:end;padding-block:max(38svh,9rem) max(2.4rem,6svh)}
+  .mail-hero h1{font-size:min(13.6vw,7.2svh,6.5rem)}
+  .mail-hero-copy>p{font-size:clamp(1rem,4.65vw,1.5rem);margin-block:1em .65em;text-wrap:pretty}
+  .mail-paths{font-size:clamp(.93rem,4vw,1.15rem);gap:0 1em}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .mail-hero{padding-block:calc(var(--mail-bar-h) + 1rem) 1.5rem}
+  .mail-hero h1{font-size:min(7.5vw,10svh)}
+  .mail-hero-copy>p{font-size:1rem;margin-block:.65em .35em}
+}
 .mail-tour{padding-bottom:calc(.7 * var(--section-space))}
 .mail-compare-links,.mail-tour nav{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;flex-wrap:wrap}
 .mail-tour nav{font-size:clamp(.98rem,1.15vw,1.2rem);font-weight:600;gap:.8rem 1.75rem}
@@ -83,12 +107,6 @@
 .mail-faq-list p{padding-bottom:1.75rem;color:var(--mail-text);font-size:1rem;max-width:64ch}
 
 @media(max-width:800px){
-  .mail-hero{display:flex;flex-direction:column;align-items:start;padding:1.5rem 0 2.5rem}
-  .mail-hero-copy{padding:0}
-  .mail-hero h1{font-size:min(13.8vw,6.5rem)}
-  .mail-hero-copy>p{max-width:21em;font-size:clamp(1rem,4.8vw,1.5rem);margin-block:1em .65em}
-  .mail-paths{font-size:clamp(.9rem,4vw,1.15rem);gap:0 1em}
-  .mail-flight{margin:.5rem auto 0;width:min(98%,28rem)}
   .mail-spread,.mail-pair{display:flex;flex-direction:column;gap:2rem;align-items:stretch}
   .mail-modes .mail-measure{grid-template-columns:1fr;gap:4rem}
   .mail-tour nav{gap:.35rem 1.15rem;justify-content:start}
