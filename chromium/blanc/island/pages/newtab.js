@@ -2772,7 +2772,9 @@ function playLaunchSunrise() {
   };
   addEventListener('keydown', end, true);
   addEventListener('pointerdown', end, true);
-  scene.addEventListener('animationend', (event) => { if (event.target === scene) end(); });
+  for (const type of ['animationend', 'animationcancel']) {
+    scene.addEventListener(type, event => { if (event.target === scene) end(); });
+  }
   scene.hidden = false;
   // The Island's band plays the same sky from this moment (newtab-adapter.js).
   document.body.dataset.launchSunriseAt = String(Date.now());

@@ -20,10 +20,10 @@ test('the band plays the page\'s own Sunrise keyframes, with its timing', () => 
   assert.ok(frames(page, 'launch-sunrise-sky'));
   assert.equal(frames(host, 'band-sunrise-sky'), frames(page, 'launch-sunrise-sky'));
   assert.equal(frames(host, 'band-sunrise-out'), frames(page, 'launch-sunrise-out'));
-  // 2.6s after 0.15s, with the same curve; the host sets the delay itself.
-  assert.match(page, /animation-duration: 2\.6s;\s*animation-delay: 0\.15s;\s*animation-timing-function: cubic-bezier\(0\.33, 0, 0\.2, 1\);/);
-  assert.match(host, /#bandSunrise \{[^}]*animation-duration: 2\.6s;[^}]*animation-timing-function: cubic-bezier\(0\.33, 0, 0\.2, 1\);/);
-  assert.match(read('band-backdrop.js'), /const SUNRISE_DELAY_MS = 150, SUNRISE_MS = 2600;/);
+  // No additional hold before the signature. Both layers use the same timeline.
+  assert.match(page, /\.launch-sunrise, \.launch-sunrise-sky \{\s*animation-duration: 1\.5s;\s*animation-timing-function: linear;/);
+  assert.match(host, /#bandSunrise \{[^}]*animation-duration: 1\.5s;\s*animation-timing-function: linear;/);
+  assert.match(read('band-backdrop.js'), /const SUNRISE_MS = 1500;/);
 });
 
 test('the page marks the Sunrise\'s start and end, and the adapter reports it', () => {

@@ -62,7 +62,7 @@ test('the walkthrough uses the refreshed Island picture at its own size', () => 
   assert.notEqual(createHash('sha256').update(png).digest('hex'), oldPicture);
 });
 
-test('the desktop tour serves the approved stacked artwork in both appearances', () => {
+test('the desktop tour and launch share Blanc 2 artwork without changing the legacy lockups', () => {
   const read = file => fs.readFileSync(path.join(island, file), 'utf8');
   const served = read('../island_resources/served.txt').split('\n');
   const css = read('pages/onboarding.css');
@@ -71,8 +71,16 @@ test('the desktop tour serves the approved stacked artwork in both appearances',
     const file = 'blanc-wordmark-stacked-' + mode + '.svg';
     assert.ok(served.includes('pages/' + file));
     assert.equal(read('pages/' + file), read('../../../docs/design-system/wordmark/' + file));
-    assert.ok(css.includes('.ob-vignette-apps img { content: url("' + file + '"); }'));
   }
+  const html = read('pages/newtab.html');
+  assert.equal(html.match(/class="[^"]*welcome-brand"/g).length, 2);
+  assert.doesNotMatch(html.slice(html.indexOf('id="onboardDialog"')), /sunrise-mark.png|icon-sunrise/);
+  for (const file of ['welcome-type.svg', 'welcome-signature.svg', 'welcome-stroke.svg']) {
+    assert.ok(served.includes('pages/' + file));
+    assert.ok(css.includes(file));
+  }
+  const contours = svg => svg.match(/<path d="[^"]+"/g);
+  assert.deepEqual(contours(read('pages/welcome-signature.svg')).slice(1), contours(read('icons/blanc-2.svg')));
   assert.match(css, /\.ob-dialog \{[^}]*background: var\(--surface\);[^}]*corner-shape: squircle;/);
   assert.match(css, /\.ob-content h1 \{[^}]*font-weight: 900;\s*font-variation-settings: "ROND" 10/);
   const server = read('../browser/ui/blanc_prototype_ui.cc');

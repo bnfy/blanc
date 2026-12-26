@@ -1,92 +1,231 @@
-/* Desktop first run and tour. The wallpaper can override the Start Page's
-   text and surface aliases, but the stationery card uses the palette. */
+/* Don't flash the fallback Sunrise and its header before the Start Page
+   knows the saved wallpaper. Leave startup and recovery prompts accessible. */
+.ledger-body:not(.layout-ready):not([data-wallpaper-style]) {
+  background-image: none;
+}
+.ledger-body:not(.layout-ready) :is(.start-header, .ledger-footer) { visibility: hidden; }
+
+/* Desktop only. The launch screen and setup poster share the same lockup.
+   The lettering takes ink from its background. The marker keeps its orange. */
+.welcome-brand {
+  display: flex;
+  align-items: center;
+  aspect-ratio: 551 / 184;
+}
+.welcome-type {
+  width: 66.6%;
+  aspect-ratio: 374.5 / 110;
+  background: currentColor;
+  mask: url("welcome-type.svg") center / contain no-repeat;
+}
+.welcome-signature {
+  width: 33.4%;
+  aspect-ratio: 1;
+  background: url("welcome-signature.svg") center / contain no-repeat;
+}
+
+/* Keep the controls on the chosen browser palette, even over a custom photo.
+   Only the content scrolls. The navigation stays put between steps. */
+.ob-scrim { background: rgb(16 11 6 / .42); backdrop-filter: blur(12px); }
 .ob-dialog {
-  --surface: var(--surface-raised);
+  --surface: var(--paper);
   --text: var(--ink);
   --text-dim: var(--secondary);
+  --gutter: clamp(22px, 4vw, 44px);
   color: var(--ink);
   background: var(--surface);
   border: var(--panel-edge);
-  border-radius: 22px;
+  border-radius: 38px;
   corner-shape: squircle;
-  box-shadow: var(--shadow-popover);
+  box-shadow: var(--shadow-popover), 0 24px 80px rgb(22 13 3 / .22);
+  width: 902px;
+  height: 586px;
+  container-type: inline-size;
+  overflow: hidden;
+  grid-template: auto minmax(0, 1fr) auto / 40% minmax(0, 1fr);
 }
-.ob-head, .ob-foot { gap: 12px; }
+.ob-dialog:not([hidden]) { display: grid; }
+.ob-poster {
+  grid-row: 1 / -1;
+  position: relative;
+  overflow: hidden;
+  color: #221c13;
+  background: #ffc159;
+}
+.ob-poster .welcome-brand {
+  position: absolute;
+  top: 11%;
+  left: 17%;
+  width: 66%;
+}
+.ob-poster::before, .ob-poster::after {
+  content: "";
+  position: absolute;
+  inset: 29% 0 0;
+}
+.ob-poster::before {
+  background: url("welcome-stroke.svg") center / 100% 100% no-repeat;
+}
+.ob-poster::after {
+  background: center 47% / contain no-repeat;
+  margin-inline: 3%;
+}
+.ob-dialog[data-step="0"] .ob-poster::after { background-image: url("welcome-skater-680.png"); }
+.ob-dialog[data-step="1"] .ob-poster::after { background-image: url("welcome-sync-flight.png"); }
+.ob-dialog[data-step="2"] .ob-poster::after { background-image: url("welcome-dancer-680.png"); }
+.ob-dialog[data-step="3"] .ob-poster::after { background-image: url("welcome-goalkeeper.png"); }
+.ob-dialog[data-step="4"] .ob-poster::after {
+  background-image: url("welcome-private-reader.png");
+  margin-inline: 0;
+  background-size: auto 89%;
+  background-position: center bottom;
+}
+.ob-dialog[data-step="5"] .ob-poster::after { background-image: url("welcome-listener.png"); }
+
+.ob-head, .ob-foot {
+  gap: 12px;
+  padding: 22px var(--gutter);
+  margin: 0;
+}
 .ob-step-label, .ob-status, .ob-error, .ob-theme-caption {
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 .ob-skip, .ob-privacy-details a {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--raised-edge);
 }
+.ob-skip:hover, .ob-privacy-details a:hover { text-decoration-color: currentColor; }
+.ob-content {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: var(--secondary) transparent;
+  padding: 8px var(--gutter) 10px;
+}
+.ob-content section { margin-block: auto; }
 .ob-content h1 {
-  font-size: var(--type-page-title-size);
+  font-size: clamp(32px, 4.2vw, 46px);
   font-weight: 900;
   font-variation-settings: "ROND" 10, "opsz" 14;
-  letter-spacing: -0.02em;
-  line-height: 1.14;
-}
-.ob-content p { margin-top: 6px; line-height: 1.48; }
-
-/* Replace only the welcome picture, keeping its accessible name. The
-   smaller app icon still identifies the destination on the import step. */
-.ob-vignette-apps .ob-tile { display: none; }
-.ob-vignette-apps .ob-app-icon {
-  width: 132px;
-  height: auto;
-  aspect-ratio: 394.5 / 228;
+  letter-spacing: -.035em;
+  line-height: 1.02;
   margin: 0;
 }
-.ob-vignette-apps img { content: url("blanc-wordmark-stacked-light.svg"); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .ob-vignette-apps img { content: url("blanc-wordmark-stacked-dark.svg"); }
-}
-:root:is([data-theme="dark"], [data-theme="private"]) .ob-vignette-apps img {
-  content: url("blanc-wordmark-stacked-dark.svg");
-}
+.ob-content p { margin-top: 14px; font-size: 16px; line-height: 1.45; text-wrap: pretty; }
+.ob-content section:is([data-step="1"], [data-step="4"]) h1 { font-size: 32px; }
+.ob-content section:is([data-step="1"], [data-step="4"]) p { margin-top: 8px; font-size: 14px; }
+.ob-content .ob-island-hint { margin-top: 6px; font-size: 13px; }
+.ob-island-example { padding-top: 18px; }
+:root[data-theme="light"] .ob-quiet-island { content: url("onboarding-island-light.png"); }
+:root[data-theme="dark"] .ob-quiet-island { content: url("onboarding-island-dark.png"); }
 
-.ob-control-row, .ob-srclist, .ob-tile, .ob-theme-card {
+.ob-control-row, .ob-srclist, .ob-theme-card {
   background: var(--muted-surface);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-md);
+  border-radius: 18px;
   corner-shape: squircle;
 }
 .ob-control-row, .ob-src-row {
-  font-size: 13.5px;
-  font-weight: 500;
-  line-height: 1.38;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
 }
-.ob-control-row span small { font-size: 12px; font-weight: 400; }
-.ob-src-row + .ob-src-row, .ob-foot { border-top-color: var(--hairline); }
+.ob-control-row span small { font-size: 12.5px; font-weight: 400; }
+.ob-src-row + .ob-src-row { border-top-color: var(--hairline); }
 .ob-src-row.selected .ob-radio, .ob-theme-card.selected { border-color: var(--accent); }
 .ob-theme-card.selected .ob-theme-caption { color: var(--accent); }
-.ob-dots { flex: none; }
+.ob-status:empty { display: none; }
+.ob-theme-preview { height: 98px; background-size: cover; background-position: center; }
+.ob-theme-preview-light { background-image: url("start-page-kickturn.png"); }
+.ob-theme-preview-dark { background-image: url("start-page-kickturn-night.png"); }
+.ob-theme-preview span {
+  background-image: url("../icons/blanc-2.svg");
+  background-size: 8px;
+  background-repeat: no-repeat;
+  background-position: 5px center;
+}
+.ob-foot { display: grid; grid-template-columns: 1fr auto 1fr; border-top: 0; }
+#obBack { justify-self: start; }
+#obNext { justify-self: end; }
+.ob-dots { align-items: center; }
 .ob-dots span:not(.on) { background: var(--raised-edge); }
+.ob-dots span.on { background: #f04a0a; width: 20px; border-radius: 10px; }
 .ob-btn-primary, .ob-btn-secondary, .ob-btn-default {
   border-radius: var(--radius-full);
-  padding: 8px 16px;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.ob-btn-primary, .ob-btn-primary:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
 }
 .ob-btn-secondary, .ob-btn-default:disabled {
   background: transparent;
-  border-color: var(--hairline);
+  border-color: var(--raised-edge);
 }
 .ob-btn-secondary:hover { background: var(--subtle-fill); }
 .ob-btn-default:enabled { color: var(--on-accent); }
-/* The dialog opens with Continue focused, so its ring is on screen from the
-   first frame: keep it a hairline, as the app's other quiet surfaces do. */
-.ob-dialog :focus-visible {
-  outline: 1px solid var(--text-dim);
-  outline-offset: 0;
-}
-.ob-dialog .ob-src-row:focus-visible { outline-offset: -1px; }
+.ob-dialog :focus-visible { outline: 1px solid var(--text-dim); outline-offset: 1px; }
+.ob-dialog .ob-src-row:focus-visible { outline-offset: -2px; }
 @media (prefers-contrast: more) {
   .ob-dialog, .ob-control-row, .ob-srclist, .ob-theme-card, .ob-btn-secondary {
     border: 1.5px solid var(--ink);
   }
-  .ob-dialog :focus-visible { outline-color: var(--ink); }
+  .ob-dialog :focus-visible { outline: 2px solid var(--ink); }
 }
+@media (max-width: 780px) {
+  .ob-dialog { width: 520px; height: 640px; grid-template: min(18vh, 132px) auto minmax(0, 1fr) auto / 100%; }
+  .ob-poster { grid-row: 1; }
+  .ob-poster .welcome-brand { width: 40%; left: 7%; top: 50%; transform: translateY(-50%); }
+  .ob-poster::before { inset: 0 0 0 50%; }
+  .ob-poster::after { inset: 5% 0 5% 50%; }
+  .ob-dialog[data-step="4"] .ob-poster::after { bottom: 0; }
+  .ob-head, .ob-foot { padding-block: 16px; }
+}
+@media (max-width: 440px), (max-height: 480px) {
+  .ob-dialog { --gutter: 16px; }
+  .ob-head, .ob-foot { padding-block: 12px; }
+  .ob-content h1 { font-size: 30px; }
+  .ob-btn-primary, .ob-btn-secondary, .ob-btn-default { padding: 9px 13px; }
+}
+@media (max-height: 420px) and (max-width: 780px) {
+  .ob-poster { display: none; }
+  .ob-dialog { grid-template-rows: auto minmax(0, 1fr) auto; }
+}
+/* Page zoom can reduce the available space without changing media queries. */
+@container (width < 700px) {
+  .ob-head, .ob-content, .ob-foot { grid-column: 1 / -1; }
+  @media (width > 780px) {
+    .ob-poster { display: none; }
+  }
+}
+@container (width < 500px) {
+  .ob-foot { display: flex; }
+  .ob-dots { display: none; }
+  .ob-head, .ob-content, .ob-foot { padding-inline: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-signature { background-image: url("../icons/blanc-2.svg"); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ob-content section:not([hidden]) { animation: ob-enter 260ms ease-out; }
+  .ob-poster::after { animation: ob-lift 420ms cubic-bezier(.2,.8,.3,1) both; }
+  .ob-poster .welcome-type { animation: ob-enter 320ms ease-out; }
+  .ob-dialog:is([data-step="1"], [data-step="3"], [data-step="5"]) .ob-poster::after { animation-name: ob-settle; }
+  .ob-dots span { transition: width 200ms ease; }
+}
+@keyframes ob-enter { from { opacity: 0; transform: translateY(7px); } }
+@keyframes ob-lift { from { opacity: 0; transform: translate(-10%, 7%) rotate(-4deg); } }
+@keyframes ob-settle { from { opacity: 0; transform: translate(6%, -3%) rotate(3deg); } }

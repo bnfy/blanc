@@ -9,25 +9,24 @@
   bandBackdrop.hidden = true;
   document.getElementById('headerBackdrop')?.append(bandBackdrop);
   const bandLayers = [0, 1, 2, 3].map(() => bandBackdrop.appendChild(document.createElement('div')));
-  // The launch Sunrise's sky (newtab-prototype.css): 2.6s after a 0.15s
-  // delay, over the band (not the page-sized, zoomed layers above).
+  // Continue the launch wash from the Start Page clock, even on a late first paint.
   const bandSunrise = document.createElement('div');
   bandSunrise.id = 'bandSunrise';
   bandSunrise.hidden = true;
   document.getElementById('headerBackdrop')?.append(bandSunrise);
-  const SUNRISE_DELAY_MS = 150, SUNRISE_MS = 2600;
+  const SUNRISE_MS = 1500;
   let bandSunriseAt = null;
   function paintBandSunrise(at) {
     if (at === bandSunriseAt) return;
     bandSunriseAt = at;
     const elapsed = Number.isFinite(at) ? Date.now() - at : Infinity;
-    if (elapsed >= SUNRISE_DELAY_MS + SUNRISE_MS || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (elapsed >= SUNRISE_MS || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       bandSunrise.hidden = true;
       return;
     }
     // Start the same animation where the page's is now.
     bandSunrise.hidden = true;
-    bandSunrise.style.animationDelay = `${(SUNRISE_DELAY_MS - elapsed) / 1000}s`;
+    bandSunrise.style.animationDelay = `${-elapsed}ms`;
     void bandSunrise.offsetWidth;
     bandSunrise.hidden = false;
   }

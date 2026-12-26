@@ -43,20 +43,18 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 #bandBackdrop > div.fade { transition: opacity 2s ease; }
 #bandBackdrop > div.kickturn-fade { z-index: 1; transition: var(--kickturn-fade); }
 @media (prefers-reduced-motion: reduce) { #bandBackdrop > div.fade { transition: none; } }
-/* The launch Sunrise's sky over the band, in step with the page's
-   (newtab-prototype.css .launch-sunrise-sky and .launch-sunrise; the same
-   keyframes, so keep them equal). The delay starts when the page
-   began it. */
+/* Match the page wash in both the Island host and the Mac glass underlay. */
 #bandSunrise {
   position: absolute;
   inset: 0;
   animation-name: band-sunrise-sky, band-sunrise-out;
-  animation-duration: 2.6s;
-  animation-timing-function: cubic-bezier(0.33, 0, 0.2, 1);
+  animation-duration: 1.5s;
+  animation-timing-function: linear;
   animation-fill-mode: both;
 }
-@keyframes band-sunrise-sky { 0% { background-color: rgb(11 10 9 / 0); } 10%, 20% { background-color: #0b0a09; } 48% { background-color: #3a2a17; } 76% { background-color: #a9814f; } 100% { background-color: rgb(248 242 232 / 0); } }
-@keyframes band-sunrise-out { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes band-sunrise-sky { 0% { background-color: #211b12; } 38%, 100% { background-color: #151310; } }
+@keyframes band-sunrise-out { 0%, 76% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #bandSunrise { display: none; } }
 
 #prototypeTooltip { position:fixed; z-index:1000; max-width:240px; padding:4px 8px;
   border-radius:6px; background:var(--ink); color:var(--paper); font-size: 12px; line-height: 16px;
