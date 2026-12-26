@@ -39,13 +39,16 @@ const INSTALLS={
   ['chrome','Google Chrome','.config/google-chrome','',''],
   ['chrome','Google Chrome Beta','.config/google-chrome-beta','Beta','Work'],
   ['chrome','Google Chrome (Flatpak)','.var/app/com.google.Chrome/config/google-chrome','Flatpak',''],
+  ['chrome','Google Chrome Dev (Flatpak)','.var/app/com.google.ChromeDev/config/google-chrome-unstable','Dev, Flatpak',''],
   ['edge','Microsoft Edge Dev','.config/microsoft-edge-dev','Dev',''],
+  ['edge','Microsoft Edge Dev (Flatpak)','.var/app/com.microsoft.EdgeDev/config/microsoft-edge-dev','Dev, Flatpak',''],
   ['brave','Brave Nightly','.config/BraveSoftware/Brave-Browser-Nightly','Nightly',''],
   ['opera','Opera GX','.config/opera-gx','GX',''],
   ['opera','Opera GX (Flatpak)','.var/app/com.opera.opera-gx/config/opera-gx','GX, Flatpak',''],
   ['opera','Opera Developer (Snap)','snap/opera-developer/current/.config/opera-developer','Developer, Snap',''],
   ['opera','Opera GX (Snap)','snap/opera-gx/current/.config/opera-gx','GX, Snap',''],
   ['chromium','Chromium (Snap)','snap/chromium/common/chromium','Snap',''],
+  ['vivaldi','Vivaldi (Snap)','snap/vivaldi/current/.config/vivaldi','Snap',''],
   ['vivaldi','Vivaldi Snapshot','.config/vivaldi-snapshot','Snapshot','']],
 }[process.platform];
 const slug=name=>name.toLowerCase().replace(/[^a-z]+/g,'-');

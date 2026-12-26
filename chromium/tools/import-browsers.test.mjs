@@ -36,6 +36,15 @@ test('on Linux every Opera package that exists is listed, where running each sho
   'Opera (Snap)':'snap/opera/current/.config/opera','Opera Developer (Snap)':'snap/opera-developer/current/.config/opera-developer',
   'Opera GX (Snap)':'snap/opera-gx/current/.config/opera-gx'});
 });
+test('the other browsers\' Flatpaks and Snaps are listed where running each showed its data',()=>{
+ // Every one on Flathub and the Snap Store on December 25, 2026, installed and run once.
+ assert.deepEqual(Object.fromEntries(platforms.linux.filter(b=>b.id!=='opera'&&/Flatpak|Snap$/.test(b.variant)).map(b=>[b.name,b.root])),{
+  'Google Chrome (Flatpak)':'.var/app/com.google.Chrome/config/google-chrome','Google Chrome Dev (Flatpak)':'.var/app/com.google.ChromeDev/config/google-chrome-unstable',
+  'Microsoft Edge (Flatpak)':'.var/app/com.microsoft.Edge/config/microsoft-edge','Microsoft Edge Dev (Flatpak)':'.var/app/com.microsoft.EdgeDev/config/microsoft-edge-dev',
+  'Brave (Flatpak)':'.var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser','Brave (Snap)':'snap/brave/current/.config/BraveSoftware/Brave-Browser',
+  'Chromium (Flatpak)':'.var/app/org.chromium.Chromium/config/chromium','Chromium (Snap)':'snap/chromium/common/chromium',
+  'Vivaldi (Flatpak)':'.var/app/com.vivaldi.Vivaldi/config/vivaldi','Vivaldi (Snap)':'snap/vivaldi/current/.config/vivaldi'});
+});
 test('every browser family has a card, a name and a logo the build serves',()=>{
  const families=new Map();
  for(const list of Object.values(platforms))for(const b of list)if(!b.variant)families.set(b.id,b.name);

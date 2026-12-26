@@ -61,7 +61,7 @@ function browserHome(fixture){
  return home;
 }
 export class NativeFixture {
-  async launch(config, directory, {testHooks=false, privateMode=false, pages=null, diskAssets=true, direct=null, installedHome=null, resolverMap=true} = {}) {
+  async launch(config, directory, {testHooks=false, privateMode=false, pages=null, diskAssets=true, direct=null, installedHome=null, personHome=null, resolverMap=true} = {}) {
     this.directory=directory; this.connections=[]; this.sockets=new Set();
     if(fs.existsSync(directory))throw Error('Refusing to overwrite fixture');
     if(candidateIdentityFiles(config).some(([file,sha256])=>digest(file)!==sha256))throw Error('Candidate identity mismatch');
@@ -78,6 +78,14 @@ export class NativeFixture {
       for(const key of ['CHROME_CONFIG_HOME','CHROME_USER_DATA_DIR','CHROME_DESKTOP'])delete this.launchEnv[key];
     }else{
       this.profile=path.join(directory,'profile');fs.mkdirSync(this.profile,{mode:0o700});
+      // `personHome` ({home, config}): a disposable HOME and XDG_CONFIG_HOME in
+      // place of the stand-in home, for the imports' own choice of folder.
+      if(personHome){
+        if(process.platform!=='linux')throw Error('A person\'s config home requires Linux');
+        if(![personHome.home,personHome.config].every(p=>path.isAbsolute(p)))throw Error('Expected absolute disposable folders');
+        this.launchEnv={...process.env,HOME:personHome.home,XDG_CONFIG_HOME:personHome.config};
+        for(const key of ['CHROME_CONFIG_HOME','CHROME_USER_DATA_DIR'])delete this.launchEnv[key];
+      }
     }
     const track=s=>{this.sockets.add(s);s.once('close',()=>this.sockets.delete(s));};
     // `pages` is an already-listening loopback page server ({base, close});
@@ -136,7 +144,7 @@ export class NativeFixture {
       ...initialWindowFlags(),
       ...(process.platform==='linux'&&config.deviceScaleFactor?['--force-device-scale-factor='+config.deviceScaleFactor]:[]),
       '--disable-background-networking','--no-first-run','--no-default-browser-check',...(installedHome?[]:['--use-mock-keychain']),
-      ...(testHooks?['--blanc-test',...(installedHome?[]:[`--blanc-test-browser-home=${browserHome(this)}`])]:[]),...(privateMode?['--incognito']:[])];
+      ...(testHooks?['--blanc-test',...(installedHome||personHome?[]:[`--blanc-test-browser-home=${browserHome(this)}`])]:[]),...(privateMode?['--incognito']:[])];
     await this.start(this.base+'/initial');
     this.page=await connect((await this.targets()).find(t=>t.url===this.base+'/initial'));this.connections.push(this.page);
     await waitFor(this.snapshot,s=>s.tabs.some(t=>t.url===this.base+'/initial'&&!t.isLoading),'local page');

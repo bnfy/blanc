@@ -13,7 +13,7 @@ import {catalogs} from './menu-strings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const header = path.join(root, 'blanc/common/settings_strings.h');
-const {ref, commit, appearance, performance: performanceStrings, sync: syncStrings, themeNames} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
+const {ref, commit, appearance, performance: performanceStrings, sync: syncStrings, themeNames, wording} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
 // loadTimeData name, shipping message key.
 export const STRINGS = [
   // The import's result list: shipping's own names for what came across.
@@ -289,7 +289,7 @@ export const STRINGS = [
   ['blancSyncWhatTabs', 'settings.sync.what.tabs'],
   ['blancSyncWhatTabsHint', 'settings.sync.what.tabsHint'],
   ['blancSyncDevicesTitle', 'settings.sync.devices.title'],
-  ['blancSyncDevicesAdd', 'settings.sync.devices.add'],
+  ['blancSyncDevicesAdd', 'settings.sync.addAnotherDevice'],
   ['blancSyncThisDevice', 'settings.sync.devices.thisDevice'],
   ['blancSyncDeviceName', 'settings.sync.deviceName'],
   ['blancSyncDeviceNameHint', 'settings.sync.deviceNameHint'],
@@ -424,7 +424,22 @@ export function withForkStrings(rows) {
     return value;
   })]}));
 }
-export function generate(rows = withForkStrings(catalogs(STRINGS, ref))) {
+// The fork's own corrections to a published translation, each with the text it
+// corrects, so a catalog that has since changed stops the build instead.
+export function withWording(rows, names, fixes) {
+  for (const code of Object.keys(fixes)) if (!rows.some(row => row.code === code)) throw Error(`no language ${code}`);
+  return rows.map(({code, values}) => {
+    const next = [...values];
+    for (const [name, {from, to}] of Object.entries(fixes[code] ?? {})) {
+      const at = names.indexOf(name);
+      if (at < 0) throw Error(`${code}: no string ${name}`);
+      if (next[at] !== from) throw Error(`${code}: ${name} no longer reads "${from}"; review its wording in settings-strings.json`);
+      next[at] = to;
+    }
+    return {code, values: next};
+  });
+}
+export function generate(rows = withWording(withForkStrings(catalogs(STRINGS, ref)), ALL.map(([name]) => name), wording)) {
   const id = code => code.replace('-', '_');
   const fallback = rows.filter(({code}) => code !== 'en').map(({code}) =>
     `  if (primary == "${code.split('-')[0]}") return kStrings_${id(code)};`).join('\n');

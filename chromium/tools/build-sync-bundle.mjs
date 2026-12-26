@@ -84,6 +84,7 @@ export function bundle(tag) {
   for (const id of [...modules.keys()].sort()) {
     let source = modules.get(id);
     if (id === 'src/main/settings.js') source += '\n' + shim('desktop-settings');
+    if (id === 'src/main/sync.js' && !/\bfavoritesUpToDate\b/.test(source)) source += '\n' + shim('favorites-quiet');
     if (id === 'package.json') {
       const {productName, version} = JSON.parse(source);
       entries.push(`${literal(id)}:[function(module){module.exports=${literal({productName, version})}},{}]`);

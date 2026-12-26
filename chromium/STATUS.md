@@ -21,6 +21,13 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-25 — Favorites that did not change are not uploaded; unreleased.**
+  Shipping's Sync uploaded Favorites after every download, and an upload makes
+  every other open device download them, so two devices with nothing to say went
+  on in turn and used up requests the rest of Sync was waiting for. The rule
+  from bnfy/blanc#2185 is appended to the pinned `sync.js`
+  (`shims/favorites-quiet.js`); the bundle leaves it out for a tag that has it.
+  `tests/native-sync-quiet-favorites.mjs` counts the uploads in the browser.
 - **2026-12-25 — Settings → Sync moves this computer to another sync with a code; unreleased.**
   Moving took turning Sync off and joining again. More options now has
   shipping's row, **Connect to a different sync with a code** (patch 0165;
@@ -80,13 +87,15 @@ hardware stays pending.
   already listed were right, and four packages the imports missed are added:
   Opera GX (`~/.config/opera-gx`), its Flatpak and Snap, and the Opera
   Developer Snap. Opera publishes no Beta Snap or Flatpak. The ordinary Opera
-  GX package itself wasn't run; its folder follows its Snap and Flatpak, which
-  both write `opera-gx` in their config folder. The new rows compiled alone
+  GX package (142.0.6098.68, run on the build server) keeps its data in
+  `~/.config/opera-gx`, with a `Default` profile, as its Snap and Flatpak do. The new rows compiled alone
   with the flags of four Linux outputs, a planted error failing first, and
   `native-tab-import-sources` now seeds all four. A Flatpak that was killed
   leaves its lock behind, so it counts as running until it is opened and
-  closed again, as `LinuxSourceRunning` notes. Not checked: any of this in a
-  running Windows or Linux browser. Opera GX's side profiles aren't read.
+  closed again, as `LinuxSourceRunning` notes. The x64 Linux
+  Prototype built at `cf9bb0dab` passes `native-import-opera` (5 checks). Not
+  checked: any of this in a running Windows browser or on arm64 Linux. Opera
+  GX's side profiles aren't read.
 - **2026-12-25 — Bring Your Tabs offers the first 500 tabs of a browser that has more; unreleased.**
   Shipping's parser stops at the 501st tab, and the page said "This profile has
   more than 500 open tabs. Nothing was changed.", so a person with 503 tabs
@@ -132,13 +141,45 @@ hardware stays pending.
   `native-tab-handoff`; 35 acceptance cases (tab-migration, browser-migration,
   onboarding, arc-spaces-import), none retried. The changed C++ and both
   installer files compiled alone with the flags of every Windows and Linux
-  output, stable ones included, a planted error failing first. Not checked: any
-  of this in a running Windows or Linux browser. `native-tab-handoff-launch.mjs`
-  (Windows and Linux only) is written and hasn't run; the Flatpak, Snap and
-  `XDG_CONFIG_HOME` folders were never read on a real Linux system; the Windows
-  registration needs a stable Windows build installed and uninstalled beside
-  the Electron Blanc. A browser with more than 500 tabs was still refused
-  whole; the entry above changes that.
+  output, stable ones included, a planted error failing first. That
+  evening `BlancLinuxPrototype` (x64) was built at `cf9bb0dab` on the build
+  server (138 steps) and run there: `native-tab-handoff-launch` (3 checks, its
+  first run anywhere), `native-tab-import-sources` (4), and the new
+  `native-import-config-home` (3), where Chrome and Opera GX are read from a
+  custom `XDG_CONFIG_HOME` and not from copies left in `~/.config`, while a
+  Flatpak and a Snap are still read from the home folder; run without the
+  setting it fails, reading `~/.config`. Real browsers follow the setting too:
+  each Flatpak below keeps its data in the `XDG_CONFIG_HOME` that Flatpak sets.
+  Not checked: any of this in a running Windows browser or on arm64 Linux, but
+  for the link type: an unsigned `BlancWinRelease` built at `30ba14d63` was
+  installed and uninstalled beside Blanc 1.56.1 on a Windows Server 2025 runner
+  (run 51873255378, the new `windows-handoff-registration.mjs`). Installing it
+  points `blanc-import:` at its own `chrome.exe`; Windows opens a link in it,
+  closed or running; its uninstall leaves the link where the Electron Blanc has
+  taken it back, and removes it whole where it is still its own. The check
+  fails on two faults, both open and both before any stable Windows release:
+  **(1)** a link that starts the stable build for the very first time is lost,
+  because that launch imports the Electron profile and restarts
+  (`profile_import.inc`), and **(2)** uninstalling the stable build deletes the
+  Electron Blanc's `RegisteredApplications` value `Blanc`, so Windows no longer
+  lists it in Default apps: `uninstall.cc` also cleans up under the name
+  without the per-user suffix, which here is the other app's. A browser with more than 500 tabs was still refused
+  whole; the entry above changes that. Later that day every Flatpak and
+  Snap of these browsers was installed and run on throwaway GitHub runners
+  (runs 51864048802 and 51864535654): the seven folders listed were right, and
+  three packages the imports missed are added, the Chrome Dev and Edge Dev
+  Flatpaks and the Vivaldi Snap. All ten keep a `Default` profile there. The
+  new rows compiled alone with the flags of four Linux outputs, a planted error
+  failing first, and `native-tab-import-sources` seeds all three; That
+  evening `native-import-installed` passed on GitHub runners beside the x64
+  Prototype package of `cf9bb0dab` (run 51870506318): the Chrome and Opera
+  Flatpaks and the Chromium and Brave Snaps were installed and run, and Blanc
+  read their tabs while they were open, after a kill and after a normal quit,
+  and their bookmarks. An open browser has often not saved its page titles yet,
+  so its tabs are listed by site until it quits. The test uses the account's
+  own HOME, so it runs only on a disposable machine and in no workflow. A Flatpak browser that
+  was killed leaves its lock behind and so counts as running, as
+  `LinuxSourceRunning` notes.
 - **2026-12-25 — Vertical tab text size follows the interface language; unreleased.**
   The setting's name and hint in Settings → Appearance were the last two Blanc
   strings written in English in `settings_ui.cc`. They now use shipping's own
