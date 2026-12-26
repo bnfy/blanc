@@ -193,6 +193,38 @@ test('an error before any status reads the status instead of showing it unknown'
  assert.equal(el.state_?.status?.enabled,true,'status read after the error event');
  assert.equal(el.notice_,strings.get('blancSyncCheckFailed'));
 });
+// "Could not check sync" stayed on the page until it was reopened, long after Sync worked again.
+test('a check that failed is forgotten once Sync works again',{skip:!ts},async()=>{
+ const failed=strings.get('blancSyncCheckFailed'),on={enabled:true,handle:'My Blanc',lastSyncedAt:100,lastError:null,origin:'',recoveryPromptDismissed:true};
+ const event=(el,name,value)=>el.onSyncChanged_({event:name,value,pendingFirstUpload:0,unsyncedFavorites:0});
+ const {el,state}=harness();el.state_={...state,status:on};
+ event(el,'desktop-error','runner-timeout');assert.equal(el.notice_,failed);
+ event(el,'status',{...on,handle:'Renamed'});event(el,'first-upload',{count:0});
+ assert.equal(el.notice_,failed,'nothing has synced since');
+ event(el,'status',{...on,lastSyncedAt:200});assert.equal(el.notice_,'');
+ // The next failure shows again, and turning Sync off ends it too.
+ event(el,'desktop-error','runner-timeout');assert.equal(el.notice_,failed);
+ event(el,'status',{...on,enabled:false,lastSyncedAt:0});assert.equal(el.notice_,'');
+});
+test('a page opened while Sync cannot be read forgets that with the first status',{skip:!ts},async()=>{
+ const {el,api}=harness();el.state_=null;
+ api.state=async()=>({available:true,status:null,pendingFirstUpload:0,error:'desktop-sync-unavailable'});
+ await el.refresh_();assert.notEqual(el.notice_,'');
+ el.onSyncChanged_({event:'status',value:{enabled:true,handle:'My Blanc',lastSyncedAt:100,lastError:null},pendingFirstUpload:0});
+ assert.equal(el.notice_,'');
+});
+test('any other error stays when Sync goes on working',{skip:!ts},async()=>{
+ const on={enabled:true,handle:'My Blanc',lastSyncedAt:100,lastError:null,origin:'',recoveryPromptDismissed:true};
+ const worked=el=>el.onSyncChanged_({event:'status',value:{...on,lastSyncedAt:200},pendingFirstUpload:0});
+ // One this computer raised itself: it comes back with every pass until it is over.
+ const own=harness();own.el.state_={...own.state,status:on};
+ for(const value of ['runner-timeout','favorite-write-refused'])own.el.onSyncChanged_({event:'desktop-error',value,pendingFirstUpload:0});
+ const shown=own.el.notice_;assert.notEqual(shown,'');worked(own.el);assert.equal(own.el.notice_,shown);
+ // The answer to something the person did, even with the same words.
+ const did=harness();did.state.status=on;
+ await did.el.act_(async()=>{did.el.onSyncChanged_({event:'desktop-error',value:'runner-timeout',pendingFirstUpload:0});return {ok:false,error:'runner-timeout'};});
+ const answer=did.el.notice_;assert.notEqual(answer,'');worked(did.el);assert.equal(did.el.notice_,answer);
+});
 // beta.3's real-iPhone pass: after joining with a code nothing said what happened. Shipping
 // says "Connected to “{name}”. Pulling your favorites and settings now." (settings.sync.connectedTo).
 test('joining with a code says which sync it connected to, as shipping does',{skip:!ts},async()=>{

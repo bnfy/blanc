@@ -1321,7 +1321,7 @@
     "chrome/browser/resources/settings/blanc_settings_proxy.ts": "f47032e3d67ff4f1981d6fa98ca20c8e5268d6f4404b4ef57404cb07b1f176a5",
     "chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css": "8de2ee8b8fc310eadd3a4b44870012d40e5bb0b22217e938522549dbc8f90c24",
     "chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html": "0c1dab58fd93827c6643455c10e538603364f231804590d353ca9a0c3ef702a8",
-    "chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts": "4a7f10c8979a262cbdb90dfbbbae045227cffdf92c384f366a32f0901a71bacb",
+    "chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts": "12e999a2a130ebcb5cb74aa0308c5822484b995bc779a1e596e649e8b3c578ee",
     "chrome/browser/resources/settings/blanc_sync_page/pairing_model.ts": "d2b61b6b273eecf9f9e9a0a25c89ea0aa5c3bc16abe8a20b1b5d1aad256aff56",
     "chrome/browser/resources/settings/blanc_sync_page/qr_code.ts": "72829fb9c034cbdab5910d91c3768d9864228103b7e5625ac69701a2051c98da",
     "chrome/browser/resources/settings/languages_page/languages_page.html.ts": "360422813440304796b92cc87c0d66893c91328c21bff558ae8f2af22169ddff",

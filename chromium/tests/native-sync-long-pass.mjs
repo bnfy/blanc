@@ -2,7 +2,7 @@
 // every pass four minutes, and none at all when a request was out at the
 // moment it looked: with five shared Spaces, Settings said "Could not check
 // sync" about a pass that was only waiting its turn (2026-12-25).
-//   node chromium/tests/native-sync-long-pass.mjs CONFIG OUT
+//   node chromium/tests/native-sync-long-pass.mjs CONFIG OUT [--stuck-only]
 // Local Worker; no production endpoint. About ten minutes: the last part
 // waits out the runner's real request window.
 import fs from 'node:fs';
@@ -17,7 +17,7 @@ import {createWorld} from './world.mjs';
 import {inSettings} from './adapters/commands.mjs';
 const require=createRequire(import.meta.url);
 const {createSyncFixture}=require('../../test/desktop/support/sync-fixture.js');
-const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
+const [configFile,out,mode]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
 assertNodeRuntime();assert.equal(fs.existsSync(out),false);fs.mkdirSync(out,{recursive:true});
 const result={candidate:config.candidate,checks:[]};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -72,36 +72,40 @@ try{
  // pass wait for another reason.
  await sleep(65000);await free();
 
+ if(mode!=='--stuck-only'){
  // 1. A slow request, wherever in the pass it goes out.
  await page();const late=hold('settings',42000);
  const slow=await pass();result.slow=slow;assert.ok(late.out,'the slow request was sent');
  assert.equal(slow.error,undefined,'a slow request is not a stopped Sync');assert.ok(slow.seconds>=40);
  assert.deepEqual(slow.errors,[]);
  result.checks.push('a pass with a slow request in it is waited for, and the page shows no error');
+ }
 
  // 2. One that does not come back is given up, and Sync works again after it.
  await free();const lost=hold('settings',150000);
  const stuck=await pass();stuck.afterRequest=Math.round((Date.now()-lost.out)/1000);result.stuck=stuck;assert.ok(lost.out,'the stuck request was sent');
  assert.equal(stuck.error,'runner-timeout','a stuck request is reported');
  assert.ok(stuck.afterRequest>=55&&stuck.afterRequest<=100,`a minute or so after it went out, not ${stuck.afterRequest} s`);
+ // The page says so, and stops saying it once Sync has finished a pass again.
+ await until(dom,s=>s?.error==='Could not check sync. Try again.','the error on the page',30000);
  // Until the lost request is over, Sync turns every call away.
  await until(async()=>{await free().catch(()=>{});return pass();},v=>!v.error,'Sync working again',240000,5000);
- result.checks.push('a request that never returns ends in the error within two minutes, and Sync recovers');
+ await until(dom,s=>s&&!s.error,'the error gone from the page',30000);
+ result.checks.push('a request that never returns ends in the error within two minutes, and the error goes once Sync recovers');
 
+ if(mode!=='--stuck-only'){
  // 3. A pass longer than four minutes: a slow connection, 22 seconds for every
  // download, and the runner's real limit of a few requests a minute.
  await free();
  for(const store of ['bookmarks','settings','session','icons','sends','spaces','closed','shared'])hold(store,22000);
  for(const id of Object.keys((await state()).shared.index.spaces))hold('space-'+id,22000);
- // Opened afresh: the page keeps the last error on screen after Sync recovers,
- // so only what this pass shows is counted.
- await w.call('closeUtilitySurface');await until(()=>w.native('settingsSheetState',[]),s=>!s?.attached,'the sheet closed',15000);
- await page();assert.equal((await dom()).error,'','a fresh page shows no error');
+ await page();assert.equal((await dom()).error,'','no error to begin with');
  const long=await pass();result.long=long;
  assert.equal(long.error,undefined,'a pass that waits its turn and gets on is not given up');assert.deepEqual(long.errors,[]);
  assert.equal(long.value?.ok,true,JSON.stringify(long.value));
  assert.ok(long.seconds>245,`long enough to outlast the old limit: ${long.seconds} s`);
  result.checks.push('a pass of more than four minutes ends well, and the page shows no error');
+ }
  result.result='pass';
 }catch(error){result.result=error.code==='BLANC_ENVIRONMENT_STOP'?'blocked-environment':'fail';result.error=String(error.stack);process.exitCode=1;
  try{result.dom=shown(await dom());}catch(e){result.dom='unreadable: '+e.message;}

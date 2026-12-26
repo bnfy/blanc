@@ -21,6 +21,13 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-25 — Settings → Sync clears "Could not check sync" once Sync works again; unreleased.**
+  The page kept that line until it was opened again, long after the runner had
+  answered (found by `native-sync-long-pass`). It now goes when Sync finishes a
+  pass or is turned off (patch 0166). An answer to something the person did, and
+  an error this computer raises itself, stay as before. Patch totals: 157
+  desktop patches touching 503 files (843 file diffs, 1,534 hunks), counted
+  with `patches/baseline/`. `sync-settings.test.mjs` runs the page's own code.
 - **2026-12-25 — Favorites that did not change are not uploaded; unreleased.**
   Shipping's Sync uploaded Favorites after every download, and an upload makes
   every other open device download them, so two devices with nothing to say went
