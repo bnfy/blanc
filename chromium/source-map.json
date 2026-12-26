@@ -1423,7 +1423,7 @@
     "chrome/browser/ui/views/frame/opaque_browser_frame_view.cc": "94723c828c806d11b75deeca93f8f569608be827a9c008f6b07734d509811e46",
     "chrome/browser/ui/views/frame/windows_caption_button.cc": "9ba3b8e0bae7ffba2d5bdf61988cfc8af08af6300c04d63dd56ede88748b0746",
     "chrome/browser/ui/views/infobars/infobar_container_view.cc": "2a2116cc0d3ddd63dca088e0d5141876f74a492e9faf87f2f3568b7102c91e19",
-    "chrome/browser/ui/views/infobars/infobar_view.cc": "4a27e0beadb862b5722911b4209a3f5cfde68db247aa25bbd93ccd50d3762f01",
+    "chrome/browser/ui/views/infobars/infobar_view.cc": "379830fd9d9f17cc1d81a2269a429a7a751f03cb6bdf49201e9586f72a41778c",
     "chrome/browser/ui/views/permissions/permission_prompt_factory.cc": "8995c30d2d8ce2e97c4aca906166d98710aceb73ac0a70ed2517956dec7fdb1f",
     "chrome/browser/ui/views/toolbar/app_menu.cc": "0c6e351c4d9aa77717d1205fe7139bcf80532b7235969d15b394173dba6d26c4",
     "chrome/browser/ui/views/toolbar/app_menu.h": "e2acbbe3eb1adac48422cb3b74c61302883aba0a2a63cd36956c2958056d9a25",

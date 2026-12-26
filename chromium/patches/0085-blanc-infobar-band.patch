@@ -82,7 +82,7 @@ index c0466be..9ff53cf 100644
    };
    CHECK_EQ(content_shadow_, children().back(), base::NotFatalUntil::M162);
 diff --git a/chrome/browser/ui/views/infobars/infobar_view.cc b/chrome/browser/ui/views/infobars/infobar_view.cc
-index c9c1ef5..6e5b957 100644
+index c9c1ef5..a280012 100644
 --- a/chrome/browser/ui/views/infobars/infobar_view.cc
 +++ b/chrome/browser/ui/views/infobars/infobar_view.cc
 @@ -48,6 +48,50 @@
@@ -136,7 +136,7 @@ index c9c1ef5..6e5b957 100644
  template <typename T>
  void InfoBarView::AssignLabelDetails(T* view) const {
    view->SizeToPreferredSize();
-@@ -296,6 +340,68 @@ void InfoBarView::OnThemeChanged() {
+@@ -296,6 +340,75 @@ void InfoBarView::OnThemeChanged() {
    if (icon_) {
      icon_->SetImage(delegate()->GetIcon());
    }
@@ -165,6 +165,13 @@ index c9c1ef5..6e5b957 100644
 +          button->SetBgColorOverride(fill);
 +          button->SetEnabledTextColors(color_utils::BlendForMinContrast(
 +              style->background, fill).color);
++          // On Mac a background window also uses the disabled text color.
++          // The overridden fill stays in place, so check that pairing too.
++          button->SetTextColor(
++              views::Button::STATE_DISABLED,
++              color_utils::BlendForMinContrast(
++                  GetColorProvider()->GetColor(ui::kColorLabelForegroundDisabled),
++                  fill).color);
 +        }
 +        continue;
 +      }
