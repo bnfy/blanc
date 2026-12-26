@@ -1217,6 +1217,48 @@ test('a saved clock and wash leave every Start Page control at its default', asy
   }
 });
 
+test('private desktop gets the Blanc 2 clock and controls without regular Start Page content', async t => {
+  const page = await open(t, '/pages/newtab.html?private=1', {beforeLoad: p => p.addInitScript(() => {
+    localStorage.setItem('blanc.prototype.start.preferences.v1', JSON.stringify({
+      wallpaper: {source: 'custom', image: 'data:image/jpeg;base64,AA=='},
+    }));
+  })});
+  await page.waitForSelector('[data-private-start] #bbBlocked #startDate');
+  await page.evaluate(() => document.fonts.ready);
+  const clock = page.locator('#bbClock');
+  assert.equal(await clock.evaluate(el => getComputedStyle(el).fontWeight), '870');
+  assert.notEqual(await clock.evaluate(el => getComputedStyle(el, '::after').maskImage), 'none');
+  assert.notEqual(await clock.locator('.bb-colon').evaluate(el => getComputedStyle(el).maskImage), 'none');
+  assert.doesNotMatch(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundImage), /url\(/);
+  assert.match(await page.locator('#bbBlocked #footerLeft').innerText(), /Quit Blanc/);
+  for (const selector of ['.start-brand-mark', '#kickturnSwap', '#bbFavorites', '#blancmailPromoPill',
+                          '.start-wallpaper-layer.is-visible']) {
+    assert.equal(await page.locator(selector).first().isVisible(), false, selector);
+  }
+  const customize = page.locator('#customizeButton');
+  assert.equal((await customize.boundingBox()).width, 42);
+  await page.setViewportSize({width: 380, height: 590});
+  await customize.click();
+  await page.waitForSelector('#customizePopover:popover-open');
+  await page.waitForFunction(() => document.querySelector('#bbBlocked').getBoundingClientRect().bottom <
+      document.querySelector('#customizePopover').getBoundingClientRect().top);
+  assert.equal(await page.locator('#wallpaperSourcePicker').isVisible(), false);
+});
+
+test('private Mac Start Page honors the selected Glass clock and weight', async t => {
+  const page = await open(t, '/pages/newtab.html?private=1', {
+    clockRead: {newtabClockStyle: 'glass', newtabClockWeight: 625},
+  });
+  await page.waitForSelector('#bbClock[data-style="glass"]');
+  await page.evaluate(() => {
+    window.blancNativeClock = {render: data => { window.lastGlass = data; return !!data; }};
+    window.dispatchEvent(new Event('resize'));
+  });
+  await page.waitForFunction(() => window.lastGlass?.weight === 625);
+  assert.equal(await page.evaluate(() => window.lastGlass.text), await page.locator('#bbClock').textContent());
+  assert.equal(await page.locator('#bbClock').evaluate(el => getComputedStyle(el, '::after').content), 'none');
+});
+
 test('Kickturn changes at 19:00 and 05:00, then leaves the private Start Page alone', async t => {
   const page = await open(t, '/pages/newtab.html');
   const phase = name => page.waitForSelector('body[data-wallpaper-phase="' + name + '"]');

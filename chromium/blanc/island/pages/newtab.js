@@ -1,6 +1,8 @@
 const isPrivate = new URLSearchParams(location.search).has('private');
 // The phones (Android's page, and the iPhone and iPad app's) keep their own footer and art.
 const desktopStart = !['android', 'ios'].includes(document.documentElement.dataset.platform);
+const privateStart = desktopStart && isPrivate;
+if (privateStart) document.body.setAttribute('data-private-start', '');
 if (desktopStart) document.querySelector('link[rel=icon]').href = 'icon-ink.png';
 const isMac = navigator.platform.startsWith('Mac');
 const { t } = blancI18n;
@@ -133,11 +135,9 @@ document.getElementById('obIslandHint').replaceChildren(
     return key;
   }));
 
-// Short enough for one line beside the version at a 1200px window. Passkeys
-// made here aren't deleted at quit, they stop working (webauthn.js), hence
-// "ends" rather than "cleared".
 if (isPrivate) {
-  document.getElementById('footerLeft').textContent = t('newtab.private.footer');
+  document.getElementById('footerLeft').textContent = privateStart
+    ? t('start.private.disclosure') : t('newtab.private.footer');
 }
 
 const startupCard = document.getElementById('startupCard');
@@ -1059,11 +1059,17 @@ const todayIndex = () => (new Date().getDay() + 6) % 7;
 
 function renderBillboard() {
   updateClock();
-  document.getElementById('bbBlocked').hidden = !isPrivate && !state.blockerStatisticsAvailable;
-  document.getElementById('bbBlocked').textContent = isPrivate
-    ? t('newtab.billboard.private')
-    // The count alone (owner, 2026-11-13; fork string).
-    : t('start.billboard.blocked', { count: state.blockedThisWeek });
+  const caption = document.getElementById('bbBlocked');
+  caption.hidden = !isPrivate && !state.blockerStatisticsAvailable;
+  if (privateStart) {
+    // Keep the date and the localized privacy disclosure together when
+    // Customize measures and lifts the clock. No second slogan or stats.
+    caption.replaceChildren(startDate, document.getElementById('footerLeft'));
+  } else {
+    caption.textContent = isPrivate
+      ? t('newtab.billboard.private')
+      : t('start.billboard.blocked', { count: state.blockedThisWeek });
+  }
 
   // Empty sections disappear entirely — an empty flex row would still hold
   // its margin, leaving a silent gap where a section pretends to be.
@@ -1288,7 +1294,7 @@ function updateClock() {
     separator.textContent = ':';
     clock.replaceChildren(time.slice(0, colon), separator, time.slice(colon + 1));
   } else clock.textContent = time;
-  if (minuteChanged && document.body.hasAttribute('data-kickturn')) {
+  if (minuteChanged && (privateStart || document.body.hasAttribute('data-kickturn'))) {
     clock.classList.remove('strike');
     requestAnimationFrame(() => clock.classList.add('strike'));
   }

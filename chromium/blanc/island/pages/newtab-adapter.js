@@ -261,7 +261,7 @@
       const settings = await request('clockRead');
       // Only the solid Allo face gets the new default. Keep explicit
       // weights and the Glass and Flex defaults, including on style changes.
-      if (!isDesktop || !settings || isPrivatePage || settings.newtabClockStyle === 'glass' ||
+      if (!isDesktop || !settings || settings.newtabClockStyle === 'glass' ||
           settings.newtabClockFont === 'flex') return settings;
       return { newtabClockWeight: 870, ...settings };
     },
