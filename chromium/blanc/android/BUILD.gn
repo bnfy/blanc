@@ -57,6 +57,17 @@ android_library("settings_model_java") {
   ]
 }
 
+# Reader Mode's rules, ported from Blanc for iPhone (ReaderMode.swift): how an article looks, where
+# that is kept, and one tab's reader. Plain Java with no views.
+android_library("reader_model_java") {
+  sources = [
+    "java/src/org/chromium/blanc/reader/ReaderAppearance.java",
+    "java/src/org/chromium/blanc/reader/ReaderPreferences.java",
+    "java/src/org/chromium/blanc/reader/ReaderState.java",
+  ]
+  deps = [ "//build/android:build_java" ]
+}
+
 # Blanc's step over Chromium's Settings root (A5a). //chrome/android:chrome_java depends on this
 # (patch 0110), so it can't depend on chrome_java: it works on AndroidX preferences, plus the
 # component's TextMessagePreference for a group's explanation (chrome_java depends on that too).
@@ -534,6 +545,9 @@ robolectric_binary("blanc_android_junit_tests") {
     "junit/src/org/chromium/blanc/palette/PanelDragTest.java",
     "junit/src/org/chromium/blanc/palette/SheetPlacementTest.java",
     "junit/src/org/chromium/blanc/island/IslandMenuTest.java",
+    "junit/src/org/chromium/blanc/reader/ReaderAppearanceTest.java",
+    "junit/src/org/chromium/blanc/reader/ReaderPreferencesTest.java",
+    "junit/src/org/chromium/blanc/reader/ReaderStateTest.java",
     "junit/src/org/chromium/blanc/spaces/BlancSpacesTest.java",
     "junit/src/org/chromium/blanc/sync/BlancKeyStoreTest.java",
     "junit/src/org/chromium/blanc/sync/OtherDevicesTest.java",
@@ -584,6 +598,7 @@ robolectric_binary("blanc_android_junit_tests") {
   deps = [
     ":island_java",
     ":island_view_java",
+    ":reader_model_java",
     ":settings_chromium_java",
     ":settings_java",
     ":settings_model_java",
