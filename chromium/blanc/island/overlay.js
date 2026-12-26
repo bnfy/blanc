@@ -1765,23 +1765,34 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     glyph.innerHTML = __blancMarkup.createHTML(ICONS.reopen);
     const title = document.createElement('span');
     title.className = 'row-title';
-    title.textContent = entry.tabCount > 1
+    const counted = entry.tabCount > 1
       ? blancI18n.t('closed.groupTitle', { title: entry.title, count: entry.tabCount })
       : entry.title;
+    // A closed window is named after the page it showed. Its tab count stands
+    // apart, so a long title fading out never hides that it is a whole window.
+    const windowOfTabs = entry.window && entry.tabCount > 1;
+    title.textContent = windowOfTabs ? entry.title : counted;
     if(entry.fromName)title.textContent+=' · '+blancI18n.t('sharedSpaces.closedOn',{device:entry.fromName});
     title.dataset.i18nIgnore = ''; // a closed page or group title is data
     const forget = document.createElement('button');
     forget.type = 'button';
     forget.className = 'row-close closed-forget';
     forget.dataset.tooltip = blancI18n.t('closed.forget');
-    forget.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: forget.dataset.tooltip, title: title.textContent }));
+    forget.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: forget.dataset.tooltip, title: windowOfTabs ? counted : title.textContent }));
     forget.dataset.i18nIgnore = 'aria-label'; // carries the closed page title
     forget.innerHTML = __blancMarkup.createHTML(ICONS.close);
     forget.addEventListener('click', (event) => {
       event.stopPropagation();
       window.browserAPI.forgetClosedEntry(entry.id);
     });
-    row.append(glyph, title, forget);
+    row.append(glyph, title);
+    if (windowOfTabs) {
+      const count = document.createElement('span');
+      count.className = 'row-sub closed-count';
+      count.textContent = blancI18n.t('result.groupCount', { count: entry.tabCount });
+      row.append(count);
+    }
+    row.append(forget);
     const reopen = () => {
       window.browserAPI.closeOverlay();
       window.browserAPI.reopenClosedEntry(entry.id);

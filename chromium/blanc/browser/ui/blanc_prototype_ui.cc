@@ -4384,6 +4384,24 @@ std::string ClosedTabTitle(const sessions::tab_restore::Tab& tab) {
   return nav.title().empty() ? nav.virtual_url().spec() : base::UTF16ToUTF8(nav.title());
 }
 
+// A closed window is called by the name the person gave it, or by the page it
+// showed. An unused Start Page says nothing about a window, so another tab's
+// page is used where there is one. Private tabs are never recorded (D1).
+std::string ClosedWindowTitle(const sessions::tab_restore::Window& window) {
+  if (!window.user_title.empty()) return window.user_title;
+  const auto start_page = [](const sessions::tab_restore::Tab& tab) {
+    if (tab.navigations.empty()) return true;
+    const auto& url = tab.navigations[tab.normalized_navigation_index()].virtual_url();
+    return url == GURL("chrome://newtab/") || IsBandStartPage(url);
+  };
+  if (window.tabs.empty()) return "";
+  const int selected = std::clamp(window.selected_tab_index, 0, static_cast<int>(window.tabs.size()) - 1);
+  const auto* named = window.tabs[selected].get();
+  if (start_page(*named))
+    for (const auto& tab : window.tabs) if (!start_page(*tab)) { named = tab.get(); break; }
+  return ClosedTabTitle(*named);
+}
+
 std::vector<const sessions::tab_restore::Tab*> ClosedEntryTabs(const sessions::tab_restore::Entry& entry) {
   using namespace sessions::tab_restore;
   if (entry.type == TAB) return {static_cast<const sessions::tab_restore::Tab*>(&entry)};
@@ -4450,8 +4468,10 @@ base::ListValue ClosedEntries(Profile* profile) {
       count = group.tabs.size();
       if (title.empty()) title = "Tab group";
     } else if (entry.type == WINDOW) {
-      count = static_cast<const Window&>(entry).tabs.size();
-      title = "Window";
+      const auto& window = static_cast<const Window&>(entry);
+      count = window.tabs.size();
+      title = ClosedWindowTitle(window);
+      if (title.empty()) title = "Window";
     } else {
       const auto& split = static_cast<const Split&>(entry);
       count = split.tabs.size();
@@ -4473,6 +4493,7 @@ base::ListValue ClosedEntries(Profile* profile) {
     }
     result.Append(base::DictValue().Set("id", base::NumberToString(entry.id.id()))
         .Set("title", title).Set("url", url).Set("tabCount", count).Set("sharedTabId", shared_tab_id)
+        .Set("window", entry.type == sessions::tab_restore::WINDOW)
         .Set("closedAt", entry.timestamp.InMillisecondsFSinceUnixEpoch())
         .Set("held", SpaceHold::Get(profile) && SpaceHold::Get(profile)->HasClosed(entry.id.id())));
   }
