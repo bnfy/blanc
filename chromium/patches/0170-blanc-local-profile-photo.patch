@@ -1,0 +1,586 @@
+diff --git a/chrome/browser/profiles/profile_attributes_entry.cc b/chrome/browser/profiles/profile_attributes_entry.cc
+index d943045bf..4abd77cbc 100644
+--- a/chrome/browser/profiles/profile_attributes_entry.cc
++++ b/chrome/browser/profiles/profile_attributes_entry.cc
+@@ -15,6 +15,7 @@
+ #include "build/build_config.h"
+ #include "build/chromeos_buildflags.h"
+ #include "chrome/browser/browser_process.h"
++#include "chrome/browser/profiles/blanc_profile_photo.h"
+ #include "chrome/browser/profiles/profile_attributes_storage.h"
+ #include "chrome/browser/profiles/profiles_state.h"
+ #include "chrome/browser/signin/signin_util.h"
+@@ -31,6 +32,9 @@
+ #include "components/signin/public/identity_manager/signin_constants.h"
+ #include "components/signin/public/identity_manager/tribool.h"
+ #include "google_apis/gaia/gaia_id.h"
++#include "third_party/skia/include/core/SkBitmap.h"
++#include "third_party/skia/include/core/SkImageInfo.h"
++#include "third_party/skia/include/core/SkPixmap.h"
+ #include "ui/base/resource/resource_bundle.h"
+ #include "ui/gfx/canvas.h"
+ #include "ui/gfx/color_utils.h"
+@@ -380,6 +384,21 @@ ProfileAttributesEntry::GetAvatarIconWithType(
+   // TODO(crbug.com/40138086): After launch, remove the treatment of placeholder
+   // avatars from GetHighResAvatar() and from any other places.
+   if (GetAvatarIconIndex() == profiles::GetPlaceholderAvatarIndex()) {
++    // Read the same thumbnail in Settings and the desktop profile picker,
++    // including for profiles that haven't been loaded in this session.
++    if (auto pixels = profiles::BlancPhotoPixels(
++            GetString(profiles::kBlancPhotoKey))) {
++      constexpr int kSide = profiles::kBlancPhotoSize;
++      const auto info = SkImageInfo::Make(kSide, kSide, kRGBA_8888_SkColorType,
++                                          kUnpremul_SkAlphaType);
++      SkBitmap bitmap;
++      if (bitmap.tryAllocN32Pixels(kSide, kSide) &&
++          bitmap.writePixels(SkPixmap(info, pixels->data(), kSide * 4))) {
++        bitmap.setImmutable();
++        return {gfx::Image::CreateFrom1xBitmap(bitmap),
++                AvatarIconType::kNonPlaceholder};
++      }
++    }
+     return {GetPlaceholderAvatarIcon(size_for_placeholder_avatar, icon_params),
+             AvatarIconType::kPlaceholder};
+   }
+diff --git a/chrome/browser/profiles/BUILD.gn b/chrome/browser/profiles/BUILD.gn
+index 04845ffd3..c1b97f283 100644
+--- a/chrome/browser/profiles/BUILD.gn
++++ b/chrome/browser/profiles/BUILD.gn
+@@ -609,6 +609,7 @@ source_set("profile_util") {
+   sources = [
+     "nuke_profile_directory_utils.h",
+     "pref_service_builder_utils.h",
++    "blanc_profile_photo.h",
+     "profile_attributes_entry.h",
+     "profile_attributes_init_params.h",
+     "profile_attributes_storage.h",
+diff --git a/chrome/browser/ui/webui/settings/settings_manage_profile_handler.cc b/chrome/browser/ui/webui/settings/settings_manage_profile_handler.cc
+index 20a4cc2d0..2bb680b94 100644
+--- a/chrome/browser/ui/webui/settings/settings_manage_profile_handler.cc
++++ b/chrome/browser/ui/webui/settings/settings_manage_profile_handler.cc
+@@ -14,6 +14,7 @@
+ #include "base/strings/utf_string_conversions.h"
+ #include "base/values.h"
+ #include "chrome/browser/browser_process.h"
++#include "chrome/browser/profiles/blanc_profile_photo.h"
+ #include "chrome/browser/profiles/gaia_info_update_service.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/profiles/profile_attributes_entry.h"
+@@ -25,6 +26,7 @@
+ #include "chrome/browser/ui/profiles/profile_colors_util.h"
+ #include "chrome/browser/ui/webui/settings/settings_utils.h"
+ #include "chrome/browser/ui/webui/theme_source.h"
++#include "chrome/common/pref_names.h"
+ #include "chrome/common/url_constants.h"
+ #include "components/prefs/scoped_user_pref_update.h"
+ #include "content/public/browser/browser_thread.h"
+@@ -42,6 +44,72 @@ const char kProfileShortcutSettingHidden[] = "profileShortcutSettingHidden";
+ const char kProfileShortcutFound[] = "profileShortcutFound";
+ const char kProfileShortcutNotFound[] = "profileShortcutNotFound";
+ 
++base::ListValue AvailableIcons(Profile* profile) {
++  auto icons = profiles::GetIconsAndLabelsForProfileAvatarSelector(
++      profile->GetPath());
++  auto* entry = g_browser_process->profile_manager()
++                    ->GetProfileAttributesStorage()
++                    .GetProfileAttributesWithPath(profile->GetPath());
++  if (!entry || profile->IsOffTheRecord()) {
++    return icons;
++  }
++  // Keep the stock indices and keyboard navigation. Only the local default
++  // carries the upload slot. A GAIA picture must never become that slot.
++  for (auto& item : icons) {
++    auto& icon = item.GetDict();
++    if (icon.FindInt("index") !=
++        static_cast<int>(profiles::GetPlaceholderAvatarIndex())) {
++      continue;
++    }
++    icon.Set("url", "chrome://theme/current-channel-logo");
++    std::string photo;
++    if (icon.FindBool("selected").value_or(false)) {
++      auto [avatar, type] = entry->GetAvatarIconWithType();
++      if (type == AvatarIconType::kNonPlaceholder) {
++        photo = webui::GetBitmapDataUrl(avatar.AsBitmap());
++        icon.Set("selected", false);
++      }
++    }
++    icon.Set("blancPhoto", std::move(photo));
++    break;
++  }
++  return icons;
++}
++
++// Never accept a profile path from the renderer. Keeping the thumbnail in
++// the existing profile entry also removes it when that profile is deleted.
++bool UpdateBlancPhoto(Profile* profile, const std::string& photo) {
++  auto& storage = g_browser_process->profile_manager()
++                      ->GetProfileAttributesStorage();
++  auto* entry = storage.GetProfileAttributesWithPath(profile->GetPath());
++  if (profile->IsOffTheRecord() || !entry ||
++      entry->GetSigninState() != SigninState::kNotSignedIn) {
++    return false;
++  }
++  {
++    ScopedDictPrefUpdate update(g_browser_process->local_state(),
++                                prefs::kProfileAttributes);
++    auto* record = update->FindDict(
++        storage.StorageKeyFromProfilePath(profile->GetPath()));
++    if (!record) {
++      return false;
++    }
++    if (photo.empty()) {
++      if (!record->Remove(profiles::kBlancPhotoKey)) {
++        return true;
++      }
++    } else {
++      record->Set(profiles::kBlancPhotoKey, photo);
++    }
++  }
++  if (!photo.empty()) {
++    profiles::SetDefaultProfileAvatarIndex(
++        profile, profiles::GetPlaceholderAvatarIndex());
++  }
++  storage.NotifyOnProfileAvatarChanged(profile->GetPath());
++  return true;
++}
++
+ }  // namespace
+ 
+ ManageProfileHandler::ManageProfileHandler(Profile* profile)
+@@ -50,6 +118,10 @@ ManageProfileHandler::ManageProfileHandler(Profile* profile)
+ ManageProfileHandler::~ManageProfileHandler() = default;
+ 
+ void ManageProfileHandler::RegisterMessages() {
++  web_ui()->RegisterMessageCallback(
++      "setBlancProfilePhoto",
++      base::BindRepeating(&ManageProfileHandler::HandleSetBlancPhoto,
++                          base::Unretained(this)));
+   web_ui()->RegisterMessageCallback(
+       "getAvailableIcons",
+       base::BindRepeating(&ManageProfileHandler::HandleGetAvailableIcons,
+@@ -103,7 +175,7 @@ void ManageProfileHandler::OnProfileHighResAvatarLoaded(
+   // GAIA image is loaded asynchronously.
+   FireWebUIListener(
+       "available-icons-changed",
+-      profiles::GetIconsAndLabelsForProfileAvatarSelector(profile_->GetPath()));
++      AvailableIcons(profile_));
+ }
+ 
+ void ManageProfileHandler::OnProfileAvatarChanged(
+@@ -115,7 +187,7 @@ void ManageProfileHandler::OnProfileAvatarChanged(
+   // This is necessary to send the potentially updated GAIA photo.
+   FireWebUIListener(
+       "available-icons-changed",
+-      profiles::GetIconsAndLabelsForProfileAvatarSelector(profile_->GetPath()));
++      AvailableIcons(profile_));
+ }
+ 
+ void ManageProfileHandler::OnProfileThemeColorsChanged(
+@@ -135,7 +207,19 @@ void ManageProfileHandler::HandleGetAvailableIcons(
+ 
+   ResolveJavascriptCallback(
+       callback_id,
+-      profiles::GetIconsAndLabelsForProfileAvatarSelector(profile_->GetPath()));
++      AvailableIcons(profile_));
++}
++
++void ManageProfileHandler::HandleSetBlancPhoto(const base::ListValue& args) {
++  AllowJavascript();
++  if (args.empty() || !args[0].is_string()) {
++    return;
++  }
++  const auto* photo = args.size() == 2 ? args[1].GetIfString() : nullptr;
++  const bool saved = photo &&
++      (photo->empty() || profiles::BlancPhotoPixels(*photo).has_value()) &&
++      UpdateBlancPhoto(profile_, *photo);
++  ResolveJavascriptCallback(args[0], base::Value(saved));
+ }
+ 
+ void ManageProfileHandler::HandleSetProfileIconToGaiaAvatar(
+@@ -150,6 +234,7 @@ void ManageProfileHandler::HandleSetProfileIconToDefaultAvatar(
+   CHECK_EQ(1u, args.size());
+   CHECK(args[0].is_int());
+ 
++  UpdateBlancPhoto(profile_, std::string());
+   profiles::SetDefaultProfileAvatarIndex(
+       profile_, profiles::GetSanitizedAvatarIndex(args[0].GetInt()));
+ }
+diff --git a/chrome/browser/ui/webui/settings/settings_manage_profile_handler.h b/chrome/browser/ui/webui/settings/settings_manage_profile_handler.h
+index 22aa8988a..53de2df6a 100644
+--- a/chrome/browser/ui/webui/settings/settings_manage_profile_handler.h
++++ b/chrome/browser/ui/webui/settings/settings_manage_profile_handler.h
+@@ -62,6 +62,7 @@ class ManageProfileHandler : public settings::SettingsPageUIHandler,
+   // Callback for the "getAvailableIcons" message.
+   // Sends the array of default profile icon URLs and profile names to WebUI.
+   void HandleGetAvailableIcons(const base::ListValue& args);
++  void HandleSetBlancPhoto(const base::ListValue& args);
+ 
+   // Callback for the "setProfileIconToGaiaAvatar" message.
+   void HandleSetProfileIconToGaiaAvatar(const base::ListValue& args);
+diff --git a/chrome/browser/ui/webui/settings/profile_info_handler.cc b/chrome/browser/ui/webui/settings/profile_info_handler.cc
+index 7c7cbed24..327320fcf 100644
+--- a/chrome/browser/ui/webui/settings/profile_info_handler.cc
++++ b/chrome/browser/ui/webui/settings/profile_info_handler.cc
+@@ -180,13 +180,13 @@ base::DictValue ProfileInfoHandler::GetAccountNameAndIcon() {
+     // and update theme_source.cc to get high res avatar icons. This does less
+     // work here, sends less over IPC, and is more stable with returned results.
+     int kAvatarIconSize = 40.f * web_ui()->GetDeviceScaleFactor();
+-    gfx::Image icon = profiles::GetSizedAvatarIcon(
+-        entry->GetAvatarIcon(), kAvatarIconSize, kAvatarIconSize);
+-    icon_url = webui::GetBitmapDataUrl(icon.AsBitmap());
+-    // Blanc (S3, owner): a profile without a chosen picture wears the
+-    // Sunrise, not Chromium's blue placeholder.
+-    if (entry->IsUsingDefaultAvatar()) {
++    auto [avatar, type] = entry->GetAvatarIconWithType();
++    if (type == AvatarIconType::kPlaceholder) {
+       icon_url = "chrome://theme/current-channel-logo";
++    } else {
++      gfx::Image icon = profiles::GetSizedAvatarIcon(
++          avatar, kAvatarIconSize, kAvatarIconSize);
++      icon_url = webui::GetBitmapDataUrl(icon.AsBitmap());
+     }
+   }
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+diff --git a/chrome/browser/resources/settings/people_page/manage_profile.css b/chrome/browser/resources/settings/people_page/manage_profile.css
+index 81442c665..00009244d 100644
+--- a/chrome/browser/resources/settings/people_page/manage_profile.css
++++ b/chrome/browser/resources/settings/people_page/manage_profile.css
+@@ -62,10 +62,43 @@ cr-theme-color-picker {
+   display: inline-block;
+ }
+ 
++.photo-row {
++  align-items: center;
++  display: flex;
++  gap: 16px;
++  padding-bottom: 16px;
++}
++
++.photo {
++  background: var(--cr-card-background-color);
++  border: 1px solid var(--cr-separator-color);
++  border-radius: 50%;
++  box-sizing: border-box;
++  height: 72px;
++  margin-inline-start: 4px;
++  object-fit: cover;
++  width: 72px;
++}
++
++.photo-body {
++  min-width: 0;
++}
++
++.photo-actions {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 8px;
++  margin-bottom: 6px;
++}
++
++.photo-row [role='alert'] {
++  color: var(--cr-error-color);
++}
++
+ #profileAvatarSelector {
+   --avatar-size: var(--icon-size);
+   --avatar-spacing: var(--icon-grid-gap);
+-  padding: 4px;
++  padding: 6px;
+ }
+ 
+ #outerRow {
+diff --git a/chrome/browser/resources/settings/people_page/manage_profile.ts b/chrome/browser/resources/settings/people_page/manage_profile.ts
+index fe116570f..cd90f9b53 100644
+--- a/chrome/browser/resources/settings/people_page/manage_profile.ts
++++ b/chrome/browser/resources/settings/people_page/manage_profile.ts
+@@ -8,6 +8,7 @@
+  * edit a profile's name, icon, and desktop shortcut.
+  */
+ import 'chrome://resources/cr_components/theme_color_picker/theme_color_picker.js';
++import 'chrome://resources/cr_elements/cr_button/cr_button.js';
+ import 'chrome://resources/cr_elements/cr_icon/cr_icon.js';
+ import 'chrome://resources/cr_elements/cr_input/cr_input.js';
+ import 'chrome://resources/cr_elements/cr_profile_avatar_selector/cr_profile_avatar_selector.js';
+@@ -20,6 +21,7 @@ import {ProfileInfoBrowserProxyImpl} from '/shared/settings/people_page/profile_
+ import type {CrInputElement} from 'chrome://resources/cr_elements/cr_input/cr_input.js';
+ import type {AvatarIcon} from 'chrome://resources/cr_elements/cr_profile_avatar_selector/cr_profile_avatar_selector.js';
+ import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
++import {sendWithPromise} from 'chrome://resources/js/cr.js';
+ import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ 
+@@ -40,6 +42,8 @@ const SettingsManageProfileElementBase =
+ export interface SettingsManageProfileElement {
+   $: {
+     nameInput: CrInputElement,
++    photoInput: HTMLInputElement,
++    photoAction: HTMLElement,
+   };
+ }
+ 
+@@ -80,6 +84,10 @@ export class SettingsManageProfileElement extends
+        * The available icons for selection.
+        */
+       availableIcons: {type: Array},
++      photo_: {type: String},
++      preview_: {type: String},
++      photoError_: {type: String},
++      photoBusy_: {type: Boolean},
+ 
+       /**
+        * True if the profile shortcuts feature is enabled.
+@@ -100,6 +108,12 @@ export class SettingsManageProfileElement extends
+   protected accessor profileName_: string = '';
+   protected accessor hasProfileShortcut_: boolean = false;
+   accessor availableIcons: AvatarIcon[] = [];
++  protected accessor photo_: string|undefined;
++  protected accessor preview_: string = '';
++  protected accessor photoError_: string = '';
++  protected accessor photoBusy_: boolean = false;
++  private pixels_: string = '';
++  private photoRequest_: number = 0;
+   protected accessor isProfileShortcutSettingVisible_: boolean = false;
+   protected readonly hasEnterpriseLabel_: boolean =
+       loadTimeData.getBoolean('hasEnterpriseLabel');
+@@ -111,6 +125,10 @@ export class SettingsManageProfileElement extends
+     super.connectedCallback();
+ 
+     const setIcons = (icons: AvatarIcon[]) => {
++      const local = icons.find(icon => 'blancPhoto' in icon) as
++          (AvatarIcon&{blancPhoto: string}) | undefined;
++      this.photo_ = local?.blancPhoto;
++      this.profileAvatar_ = null;
+       this.availableIcons = icons;
+     };
+ 
+@@ -156,6 +174,106 @@ export class SettingsManageProfileElement extends
+     }
+   }
+ 
++  override disconnectedCallback() {
++    this.clearPhotoPreview_();
++    super.disconnectedCallback();
++  }
++
++  private clearPhotoPreview_() {
++    ++this.photoRequest_;
++    this.pixels_ = '';
++    this.preview_ = '';
++    this.photoError_ = '';
++    this.photoBusy_ = false;
++  }
++
++  protected onPhotoAction_() {
++    if (this.preview_) {
++      this.savePhoto_(this.pixels_);
++    } else {
++      this.$.photoInput.click();
++    }
++  }
++
++  protected onPhotoSecondary_() {
++    if (this.preview_) {
++      this.clearPhotoPreview_();
++      this.$.photoAction.focus();
++    } else {
++      this.savePhoto_('');
++    }
++  }
++
++  protected async onChoosePhoto_() {
++    const file = this.$.photoInput.files?.[0];
++    this.$.photoInput.value = '';
++    if (!file) {
++      return;
++    }
++
++    this.clearPhotoPreview_();
++    const request = this.photoRequest_;
++    this.photoBusy_ = true;
++    let bitmap: ImageBitmap|undefined;
++    try {
++      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
++          file.size > 12 * 1024 * 1024) {
++        throw new Error('Invalid image');
++      }
++      bitmap = await createImageBitmap(file);
++      if (request !== this.photoRequest_) {
++        return;
++      }
++
++      // Crop in the sandbox. Never forward a file, path or its metadata.
++      const side = 144;
++      const canvas = document.createElement('canvas');
++      canvas.width = canvas.height = side;
++      const ctx = canvas.getContext('2d')!;
++      const size = Math.min(bitmap.width, bitmap.height);
++      ctx.imageSmoothingQuality = 'high';
++      ctx.drawImage(
++          bitmap, (bitmap.width - size) / 2, (bitmap.height - size) / 2, size,
++          size, 0, 0, side, side);
++      const bytes = ctx.getImageData(0, 0, side, side).data;
++      let raw = '';
++      for (let i = 0; i < bytes.length; i += 4096) {
++        raw += String.fromCharCode(...bytes.subarray(i, i + 4096));
++      }
++      this.pixels_ = btoa(raw);
++      this.preview_ = canvas.toDataURL();
++    } catch {
++      if (request === this.photoRequest_) {
++        this.photoError_ = loadTimeData.getString('blancPhotoInvalid');
++      }
++    } finally {
++      bitmap?.close();
++      if (request === this.photoRequest_) {
++        this.photoBusy_ = false;
++        await this.updateComplete;
++        this.$.photoAction.focus();
++      }
++    }
++  }
++
++  private async savePhoto_(pixels: string) {
++    this.photoBusy_ = true;
++    const request = this.photoRequest_;
++    const saved = await sendWithPromise<boolean>('setBlancProfilePhoto', pixels)
++                      .catch(() => false);
++    if (request !== this.photoRequest_) {
++      return;
++    }
++    if (saved) {
++      this.clearPhotoPreview_();
++    } else {
++      this.photoBusy_ = false;
++      this.photoError_ = loadTimeData.getString('blancPhotoFailed');
++    }
++    await this.updateComplete;
++    this.$.photoAction.focus();
++  }
++
+   private onProfileInfoChanged_(info: ProfileInfo) {
+     this.profileName_ = info.name;
+   }
+@@ -200,6 +318,9 @@ export class SettingsManageProfileElement extends
+   }
+ 
+   protected onSelectedAvatarChanged_(e: CustomEvent<{value: AvatarIcon}>) {
++    if (e.detail.value) {
++      this.clearPhotoPreview_();
++    }
+     this.profileAvatar_ = e.detail.value;
+   }
+ 
+diff --git a/chrome/browser/resources/settings/people_page/manage_profile.html.ts b/chrome/browser/resources/settings/people_page/manage_profile.html.ts
+index 37c7ddec9..b864b8fa4 100644
+--- a/chrome/browser/resources/settings/people_page/manage_profile.html.ts
++++ b/chrome/browser/resources/settings/people_page/manage_profile.html.ts
+@@ -34,6 +34,34 @@ export function getHtml(this: SettingsManageProfileElement) {
+   </div>
+   <div class="cr-row manage-profile-section">
+     <h1 class="cr-title-text">$i18n{pickAvatar}</h1>
++    <div class="content photo-row" ?hidden="${this.photo_ === undefined}">
++      <input type="file" id="photoInput" hidden
++          accept="image/jpeg,image/png,image/webp"
++          @change="${this.onChoosePhoto_}">
++      <img class="photo" alt="$i18n{blancPhotoPreview}"
++          src="${this.preview_ || this.photo_ ||
++              this.availableIcons.find(icon => icon.selected)?.url ||
++              'chrome://theme/current-channel-logo'}">
++      <div class="photo-body">
++        <div class="photo-actions">
++          <cr-button id="photoAction" class="action-button"
++              ?disabled="${this.photoBusy_}" aria-describedby="photoHint"
++              @click="${this.onPhotoAction_}">
++            ${this.preview_ ? html`$i18n{blancPhotoSave}` : this.photo_ ?
++                html`$i18n{blancPhotoChange}` : html`$i18n{blancPhotoUpload}`}
++          </cr-button>
++          <cr-button id="photoSecondary" ?disabled="${this.photoBusy_}"
++              ?hidden="${!this.preview_ && !this.photo_}"
++              @click="${this.onPhotoSecondary_}">
++            ${this.preview_ ? html`$i18n{cancel}` : html`$i18n{blancPhotoRemove}`}
++          </cr-button>
++        </div>
++        <div id="photoHint" class="secondary">$i18n{blancPhotoHint}</div>
++        <div role="alert" ?hidden="${!this.photoError_}">
++          ${this.photoError_}
++        </div>
++      </div>
++    </div>
+     <div class="content grid-container">
+       <cr-profile-avatar-selector id="profileAvatarSelector"
+           .avatars="${this.availableIcons}"
+diff --git a/ui/webui/resources/cr_elements/cr_profile_avatar_selector/cr_profile_avatar_selector.css b/ui/webui/resources/cr_elements/cr_profile_avatar_selector/cr_profile_avatar_selector.css
+index 46ba506e1..ec207ebd5 100644
+--- a/ui/webui/resources/cr_elements/cr_profile_avatar_selector/cr_profile_avatar_selector.css
++++ b/ui/webui/resources/cr_elements/cr_profile_avatar_selector/cr_profile_avatar_selector.css
+@@ -39,6 +39,7 @@
+ 
+   background-position: center;
+   background-repeat: no-repeat;
++  background-size: cover;
+   border: 1px solid var(--google-grey-300);
+   border-radius: 100%;
+   display: flex;
+@@ -57,7 +58,8 @@
+ 
+ .checkmark {
+   --checkmark-size: 21px;
+-  --iron-icon-fill-color: var(--color-sys-on-primary, white);
++  --iron-icon-fill-color: currentcolor;
++  color: var(--color-sys-on-primary, white);
+   background-color: var(--cr-checked-color, var(--google-blue-600));
+   border-radius: 100%;
+   height: var(--checkmark-size);
+@@ -80,8 +82,7 @@
+   }
+ 
+   .checkmark {
+-    --iron-icon-fill-color: var(--color-sys-on-primary,
+-        var(--google-grey-900));
++    color: var(--color-sys-on-primary, var(--google-grey-900));
+     background-color: var(--cr-checked-color, var(--google-blue-300));
+   }
+ }
+diff --git a/chrome/browser/profiles/blanc_profile_photo.h b/chrome/browser/profiles/blanc_profile_photo.h
+new file mode 100644
+index 000000000..765e3c20a
+--- /dev/null
++++ b/chrome/browser/profiles/blanc_profile_photo.h
+@@ -0,0 +1,36 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef CHROME_BROWSER_PROFILES_BLANC_PROFILE_PHOTO_H_
++#define CHROME_BROWSER_PROFILES_BLANC_PROFILE_PHOTO_H_
++
++#include <optional>
++#include <string_view>
++#include <vector>
++
++#include "base/base64.h"
++
++namespace profiles {
++
++// One local thumbnail per profile. Only accept fixed-size pixels from WebUI.
++// Neither file names nor compressed images cross into the browser process.
++inline constexpr char kBlancPhotoKey[] = "blanc_avatar_rgba_144";
++inline constexpr int kBlancPhotoSize = 144;
++
++inline std::optional<std::vector<uint8_t>> BlancPhotoPixels(
++    std::string_view value) {
++  constexpr size_t kBytes = kBlancPhotoSize * kBlancPhotoSize * 4;
++  if (value.size() != (kBytes + 2) / 3 * 4) {
++    return std::nullopt;
++  }
++  auto pixels = base::Base64Decode(value);
++  if (!pixels || pixels->size() != kBytes) {
++    return std::nullopt;
++  }
++  return pixels;
++}
++
++}  // namespace profiles
++
++#endif  // CHROME_BROWSER_PROFILES_BLANC_PROFILE_PHOTO_H_

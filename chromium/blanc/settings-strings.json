@@ -33,6 +33,70 @@
       "fr": "Sombre",
       "it": "Scuro",
       "pt-BR": "Escuro"
+    },
+    "blancPhotoUpload": {
+      "en": "Upload photo",
+      "de": "Foto hochladen",
+      "es": "Subir foto",
+      "fr": "Importer une photo",
+      "it": "Carica foto",
+      "pt-BR": "Enviar foto"
+    },
+    "blancPhotoChange": {
+      "en": "Change photo",
+      "de": "Foto ändern",
+      "es": "Cambiar foto",
+      "fr": "Changer de photo",
+      "it": "Cambia foto",
+      "pt-BR": "Alterar foto"
+    },
+    "blancPhotoRemove": {
+      "en": "Remove photo",
+      "de": "Foto entfernen",
+      "es": "Quitar foto",
+      "fr": "Supprimer la photo",
+      "it": "Rimuovi foto",
+      "pt-BR": "Remover foto"
+    },
+    "blancPhotoSave": {
+      "en": "Use photo",
+      "de": "Foto verwenden",
+      "es": "Usar foto",
+      "fr": "Utiliser la photo",
+      "it": "Usa foto",
+      "pt-BR": "Usar foto"
+    },
+    "blancPhotoHint": {
+      "en": "Saved only on this device.",
+      "de": "Nur auf diesem Gerät gespeichert.",
+      "es": "Solo se guarda en este dispositivo.",
+      "fr": "Enregistrée uniquement sur cet appareil.",
+      "it": "Salvata solo su questo dispositivo.",
+      "pt-BR": "Salva apenas neste dispositivo."
+    },
+    "blancPhotoInvalid": {
+      "en": "Choose a JPG, PNG or WebP image up to 12 MB.",
+      "de": "Wähle ein JPG-, PNG- oder WebP-Bild mit bis zu 12 MB.",
+      "es": "Elige una imagen JPG, PNG o WebP de hasta 12 MB.",
+      "fr": "Choisissez une image JPG, PNG ou WebP de 12 Mo maximum.",
+      "it": "Scegli un’immagine JPG, PNG o WebP fino a 12 MB.",
+      "pt-BR": "Escolha uma imagem JPG, PNG ou WebP de até 12 MB."
+    },
+    "blancPhotoFailed": {
+      "en": "Couldn’t save your photo. Try again.",
+      "de": "Foto konnte nicht gespeichert werden. Versuche es erneut.",
+      "es": "No se pudo guardar la foto. Inténtalo de nuevo.",
+      "fr": "Impossible d’enregistrer votre photo. Réessayez.",
+      "it": "Impossibile salvare la foto. Riprova.",
+      "pt-BR": "Não foi possível salvar a foto. Tente novamente."
+    },
+    "blancPhotoPreview": {
+      "en": "Profile photo preview",
+      "de": "Vorschau des Profilfotos",
+      "es": "Vista previa de la foto de perfil",
+      "fr": "Aperçu de la photo de profil",
+      "it": "Anteprima della foto del profilo",
+      "pt-BR": "Prévia da foto do perfil"
     }
   },
   "themeNames": {

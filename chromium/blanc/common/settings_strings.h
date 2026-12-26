@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 442> kStrings_en = {{
+inline constexpr std::array<String, 450> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -385,6 +385,14 @@ inline constexpr std::array<String, 442> kStrings_en = {{
     {"blancLight", u"Light"},
     {"blancSystem", u"System"},
     {"blancDark", u"Dark"},
+    {"blancPhotoUpload", u"Upload photo"},
+    {"blancPhotoChange", u"Change photo"},
+    {"blancPhotoRemove", u"Remove photo"},
+    {"blancPhotoSave", u"Use photo"},
+    {"blancPhotoHint", u"Saved only on this device."},
+    {"blancPhotoInvalid", u"Choose a JPG, PNG or WebP image up to 12 MB."},
+    {"blancPhotoFailed", u"Couldn’t save your photo. Try again."},
+    {"blancPhotoPreview", u"Profile photo preview"},
     {"blancEnergySaverProMotion", u"With the frame limit on, Energy Saver limits scrolling and animations to 30 fps on ProMotion displays."},
     {"blancModeTitle", u"Performance"},
     {"blancModeTip0", u"Stretch your battery with a 30 fps limit when unplugged."},
@@ -458,7 +466,7 @@ inline constexpr std::array<String, 442> kStrings_en = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 442> kStrings_de = {{
+inline constexpr std::array<String, 450> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -829,6 +837,14 @@ inline constexpr std::array<String, 442> kStrings_de = {{
     {"blancLight", u"Hell"},
     {"blancSystem", u"System"},
     {"blancDark", u"Dunkel"},
+    {"blancPhotoUpload", u"Foto hochladen"},
+    {"blancPhotoChange", u"Foto ändern"},
+    {"blancPhotoRemove", u"Foto entfernen"},
+    {"blancPhotoSave", u"Foto verwenden"},
+    {"blancPhotoHint", u"Nur auf diesem Gerät gespeichert."},
+    {"blancPhotoInvalid", u"Wähle ein JPG-, PNG- oder WebP-Bild mit bis zu 12 MB."},
+    {"blancPhotoFailed", u"Foto konnte nicht gespeichert werden. Versuche es erneut."},
+    {"blancPhotoPreview", u"Vorschau des Profilfotos"},
     {"blancEnergySaverProMotion", u"Mit aktivierter Bildratenbegrenzung sind Scrollen und Animationen im Energiesparmodus auf ProMotion-Displays auf 30 Bilder pro Sekunde begrenzt."},
     {"blancModeTitle", u"Leistung"},
     {"blancModeTip0", u"Im Akkubetrieb mit 30 Bildern pro Sekunde länger durchhalten."},
@@ -902,7 +918,7 @@ inline constexpr std::array<String, 442> kStrings_de = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 442> kStrings_es = {{
+inline constexpr std::array<String, 450> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -1273,6 +1289,14 @@ inline constexpr std::array<String, 442> kStrings_es = {{
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},
     {"blancDark", u"Oscuro"},
+    {"blancPhotoUpload", u"Subir foto"},
+    {"blancPhotoChange", u"Cambiar foto"},
+    {"blancPhotoRemove", u"Quitar foto"},
+    {"blancPhotoSave", u"Usar foto"},
+    {"blancPhotoHint", u"Solo se guarda en este dispositivo."},
+    {"blancPhotoInvalid", u"Elige una imagen JPG, PNG o WebP de hasta 12 MB."},
+    {"blancPhotoFailed", u"No se pudo guardar la foto. Inténtalo de nuevo."},
+    {"blancPhotoPreview", u"Vista previa de la foto de perfil"},
     {"blancEnergySaverProMotion", u"Con el límite activado, el ahorro de energía limita el desplazamiento y las animaciones a 30 fps en pantallas ProMotion."},
     {"blancModeTitle", u"Rendimiento"},
     {"blancModeTip0", u"Alarga la batería con un límite de 30 fps al desconectar el cargador."},
@@ -1346,7 +1370,7 @@ inline constexpr std::array<String, 442> kStrings_es = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 442> kStrings_fr = {{
+inline constexpr std::array<String, 450> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -1717,6 +1741,14 @@ inline constexpr std::array<String, 442> kStrings_fr = {{
     {"blancLight", u"Clair"},
     {"blancSystem", u"Système"},
     {"blancDark", u"Sombre"},
+    {"blancPhotoUpload", u"Importer une photo"},
+    {"blancPhotoChange", u"Changer de photo"},
+    {"blancPhotoRemove", u"Supprimer la photo"},
+    {"blancPhotoSave", u"Utiliser la photo"},
+    {"blancPhotoHint", u"Enregistrée uniquement sur cet appareil."},
+    {"blancPhotoInvalid", u"Choisissez une image JPG, PNG ou WebP de 12 Mo maximum."},
+    {"blancPhotoFailed", u"Impossible d’enregistrer votre photo. Réessayez."},
+    {"blancPhotoPreview", u"Aperçu de la photo de profil"},
     {"blancEnergySaverProMotion", u"Si la limite est activée, l’économiseur d’énergie limite le défilement et les animations à 30 i/s sur les écrans ProMotion."},
     {"blancModeTitle", u"Performances"},
     {"blancModeTip0", u"Sur batterie, limitez l’affichage à 30 i/s pour gagner en autonomie."},
@@ -1790,7 +1822,7 @@ inline constexpr std::array<String, 442> kStrings_fr = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 442> kStrings_it = {{
+inline constexpr std::array<String, 450> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -2161,6 +2193,14 @@ inline constexpr std::array<String, 442> kStrings_it = {{
     {"blancLight", u"Chiaro"},
     {"blancSystem", u"Sistema"},
     {"blancDark", u"Scuro"},
+    {"blancPhotoUpload", u"Carica foto"},
+    {"blancPhotoChange", u"Cambia foto"},
+    {"blancPhotoRemove", u"Rimuovi foto"},
+    {"blancPhotoSave", u"Usa foto"},
+    {"blancPhotoHint", u"Salvata solo su questo dispositivo."},
+    {"blancPhotoInvalid", u"Scegli un’immagine JPG, PNG o WebP fino a 12 MB."},
+    {"blancPhotoFailed", u"Impossibile salvare la foto. Riprova."},
+    {"blancPhotoPreview", u"Anteprima della foto del profilo"},
     {"blancEnergySaverProMotion", u"Con il limite attivo, il risparmio energetico limita lo scorrimento e le animazioni a 30 fps sugli schermi ProMotion."},
     {"blancModeTitle", u"Prestazioni"},
     {"blancModeTip0", u"Risparmia batteria con un limite di 30 fps quando scolleghi il cavo."},
@@ -2234,7 +2274,7 @@ inline constexpr std::array<String, 442> kStrings_it = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 442> kStrings_pt_BR = {{
+inline constexpr std::array<String, 450> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -2605,6 +2645,14 @@ inline constexpr std::array<String, 442> kStrings_pt_BR = {{
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},
     {"blancDark", u"Escuro"},
+    {"blancPhotoUpload", u"Enviar foto"},
+    {"blancPhotoChange", u"Alterar foto"},
+    {"blancPhotoRemove", u"Remover foto"},
+    {"blancPhotoSave", u"Usar foto"},
+    {"blancPhotoHint", u"Salva apenas neste dispositivo."},
+    {"blancPhotoInvalid", u"Escolha uma imagem JPG, PNG ou WebP de até 12 MB."},
+    {"blancPhotoFailed", u"Não foi possível salvar a foto. Tente novamente."},
+    {"blancPhotoPreview", u"Prévia da foto do perfil"},
     {"blancEnergySaverProMotion", u"Com o limite ativado, a economia de energia limita a rolagem e as animações a 30 fps nas telas ProMotion."},
     {"blancModeTitle", u"Desempenho"},
     {"blancModeTip0", u"Prolongue a bateria com um limite de 30 fps fora da tomada."},
