@@ -119,29 +119,71 @@
   .mail-tour-photo .mail-device-iphone{padding:5px}
 }
 
-@media (prefers-reduced-motion:no-preference){
-  .mail-hero h1 .mail-dot{position:relative}
-  .mail-hero h1 .mail-dot::after{
+@media screen and (prefers-reduced-motion:no-preference){
+  /* Each line rises into place before the orange dot pulses. */
+  .mail-hero h1>span{display:inline-block;animation:mail-line-in .88s cubic-bezier(.22,.75,.22,1) backwards}
+  .mail-hero h1>span:nth-of-type(2){animation-delay:.12s}
+  .mail-hero h1>span:last-child{animation-delay:.24s}
+  .mail-hero-copy>p,.mail-paths{animation:mail-rise .8s .4s var(--mail-spring) backwards}
+  .mail-paths{animation-delay:.52s}
+  .mail-paths:focus-within{animation-delay:-1s}
+
+  :where(.mail-hero h1,#download-title[data-arrived]) .mail-dot{position:relative}
+  :where(.mail-hero h1,#download-title[data-arrived]) .mail-dot::after{
     content:"";position:absolute;left:50%;bottom:.245em;width:.2em;aspect-ratio:1;box-sizing:border-box;
     border:max(1px,.02em) solid currentColor;border-radius:50%;pointer-events:none;
-    translate:-50% 0;transform-origin:center;opacity:0;animation:mail-ping .85s .35s ease-out;
+    translate:-50% 0;opacity:0;animation:mail-ping 1s .55s ease-out;
   }
-  .mail-tour-photo[data-arrived] .mail-person{animation:mail-portrait-in .7s var(--mail-spring) backwards}
-  .mail-tour-photo[data-arrived] .mail-device{animation:mail-device-in .74s var(--mail-spring) backwards}
-  .mail-tour-photo[data-arrived] .mail-device-iphone{animation-delay:80ms}
-  .mail-home summary::after{transition:transform .25s var(--mail-spring)}
-  .mail-home details[open]>:is(ul,p){animation:mail-unfold .28s var(--mail-spring)}
-  .mail-paths img{transition:transform .32s var(--mail-spring)}
-  .mail-paths a:is(:hover,:focus-visible) img{transform:translate(.14em,-.14em)}
-  .mail-paths a[href="#features"]:is(:hover,:focus-visible) img{transform:translateY(.22em)}
+  .mail-hero h1 .mail-dot::after{animation-delay:.88s}
+  .mail-home h2[data-arrived]{animation:mail-rise .85s var(--mail-spring) backwards}
+  .mail-tour-photo[data-arrived] figcaption{animation:mail-rise .6s .48s var(--mail-spring) backwards}
+  .mail-tour-photo[data-arrived] .mail-person{animation:mail-portrait-in 1s var(--mail-spring) backwards}
+  .mail-tour-photo[data-arrived] .mail-device{animation:mail-device-in 1.05s .08s cubic-bezier(.2,.8,.2,1) backwards}
+  #iphone .mail-person{--portrait-offset:12%}
+  #iphone .mail-device-iphone{--tilt:-4deg}
+  .mail-device-iphone{--tilt:4deg}
+
+  /* The portrait trails the phone on scroll. The shot itself stays level for reading. */
+  @supports (animation-timeline:view()){
+    .mail-tour-photo{view-timeline-name:--mail-photo}
+    .mail-tour-photo[data-arrived] .mail-person{
+      --drift:clamp(12px,2.6vw,40px);
+      animation:mail-portrait-in 1s var(--mail-spring) backwards,mail-drift auto linear both;
+      animation-timeline:auto,--mail-photo;
+    }
+  }
+  @supports (interpolate-size:allow-keywords) and selector(details::details-content){
+    .mail-faq-list details::details-content{
+      interpolate-size:allow-keywords;overflow:clip;height:0;
+      transition:height .38s var(--mail-spring),content-visibility .38s allow-discrete;
+    }
+    .mail-faq-list details[open]::details-content{height:auto}
+  }
+  .mail-home summary::after{transition:transform .32s var(--mail-spring)}
+  .mail-home details[open]>:is(ul,p){animation:mail-unfold .32s var(--mail-spring)}
+  .mail-paths img,.mail-home .mail-access :is(.platform-logo,span){transition:transform .35s var(--mail-spring)}
+  .mail-home .mail-mac-link:is(:hover,:focus-visible) .platform-logo{transform:translateY(-.15em)}
+  .mail-paths a:is(:hover,:focus-visible) img,.mail-home .mail-phone-link:is(:hover,:focus-visible) span{transform:translate(.22em,-.22em)}
+  .mail-paths a[href="#features"]:is(:hover,:focus-visible) img{transform:translateY(.32em)}
+}
+@keyframes mail-line-in{
+  from{transform:translateY(.88em);clip-path:inset(-.15em -.2em 115%)}
+  to{transform:none;clip-path:inset(-.15em -.2em -.18em)}
+}
+@keyframes mail-rise{
+  from{opacity:0;transform:translateY(1.15rem)}
 }
 @keyframes mail-ping{
-  from{opacity:.85;scale:.8}
-  to{opacity:0;scale:2.8}
+  from{opacity:1;scale:.8}
+  to{opacity:0;scale:3.5}
 }
 @keyframes mail-portrait-in{
-  from{opacity:.7;transform:translateY(12px) scale(.97)}
+  from{opacity:0;transform:translateX(var(--portrait-offset,-12%)) scale(.92)}
+}
+@keyframes mail-drift{
+  from{translate:0 calc(-1 * var(--drift))}
+  to{translate:0 var(--drift)}
 }
 @keyframes mail-device-in{
-  from{opacity:.78;transform:translateY(clamp(18px,3vw,40px)) scale(.975)}
+  from{opacity:0;transform:translateY(clamp(48px,8vw,108px)) rotate(var(--tilt,0deg)) scale(.9)}
 }
