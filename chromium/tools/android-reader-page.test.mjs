@@ -79,7 +79,8 @@ test('no file names a remote address, an inline style or a font Blanc 2.0 droppe
   for (const file of ['reader.html', 'reader.css', 'reader-adapter.js']) {
     assert.doesNotMatch(read(file), /https?:|url\(\s*['"]?\/\//, file);
   }
-  assert.doesNotMatch(read('reader.html'), /<style| style=|<script>/);
+  const html = read('reader.html').toLowerCase();
+  for (const inline of ['<style', ' style=', '<script>']) assert.ok(!html.includes(inline), inline);
   for (const font of ['Allo', 'Source Serif 4', 'JetBrains Mono']) assert.ok(css().includes(font), font);
   assert.doesNotMatch(css(), /Instrument Sans|\bInter\b/);
 });
@@ -89,7 +90,8 @@ test('every English word on the page comes from the catalog', () => {
   for (const [, key, text] of read('reader.html').matchAll(/data-i18n="([\w.]+)">([^<]+)</g)) {
     assert.equal(text, catalog[key].message, key);
   }
-  const bare = read('reader.html').replace(/<[^>]*data-i18n="[^"]*"[^>]*>[^<]*/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+  // The text after every tag that names no catalog entry.
+  const bare = [...read('reader.html').matchAll(/<([^>]*)>([^<]*)/g)].filter(([, tag]) => !tag.includes('data-i18n=')).map(([, , text]) => text.trim()).join('');
   assert.equal(bare, '20', 'only the size readout');
 });
 
