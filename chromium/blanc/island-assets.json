@@ -3,7 +3,7 @@
   "manifest": {
     "adapter.js": "460bc52feb67ded74f592e045f12658d3fc7bd959af0834af4aad892c266a4b6",
     "address-input.js": "7d6e1c7c9294cc135379e6ad69794e120dfb58002c20ce16d548b1f7e65ad609",
-    "band-backdrop.js": "d0788b37723b717768df6c175db14e35e311dab784b33c5682f4604ecd16e1a1",
+    "band-backdrop.js": "4b26d15f8f57eb731d11030949e8e1e3f20ad403c79102ae225d4a7fdf4472c7",
     "browser-api-codec.js": "15572bd3727d982cb95ff1069c07dc65e75f595d4b0b2b524ab885b5df6238e8",
     "browser-api.js": "80598d001be4cdd5f48183c37c2ccfdc2fa7e05a815a6ca8ddc9989e2b7fc1f3",
     "clean-link.js": "9ffcbd0feb36e6978db4f2e6380658ed4c1a94901352c53afe21a3bfa369e416",
@@ -186,7 +186,7 @@
     "pages/newtab-shared-spaces.js": "2db5af963383cc37c0046be8c565f252ad6edc8c40c24c97959d52c641a86896",
     "pages/newtab-wallpaper.js": "99b8ec8e15622855a9ec51535416c878b9e8ce3b196777b9c0224d91cf5ed2f2",
     "pages/newtab.html": "30ae26c9c9f4b1ac4228b9ba3ee5e2428a01ccf54129dffd29c28e5fd97f0f10",
-    "pages/newtab.js": "cc8f058ac1230e024a91c4646becfe94fdb8f054c040f70ed948a35eeb13e28e",
+    "pages/newtab.js": "69c2c5c568594885519860aafe9d955a0132575dd9554f92f1c022f382093175",
     "pages/onboarding-guard.js": "1fc049bbf420dff38fa0f8bf87a08f76c123a120b6076ecce9fbbbb85bd3a3b9",
     "pages/onboarding-island-dark.png": "84b77362615be5fa80d57e97f08e770bc13ef0e0cd65a2f717e311aa8a8516d8",
     "pages/onboarding-island-light.png": "4028419d3983a84ce2d279f39c608746f70ce4500ec729f44d756af56af25fe5",

@@ -560,14 +560,15 @@ test('launch yields to input, honors private tabs and leaves the Mac glass band 
   await page.goto(origin + '/glass-band.html');
   const band = await page.evaluate(() => {
     const paint = window.BlancBandBackdrop.paint;
-    paint({layers: [], sunriseAt: Date.now() - 300});
+    const sunriseAt = Date.now() - 300;
+    paint({layers: [], sunriseAt});
     const sky = document.getElementById('bandSunrise');
-    const delay = parseFloat(getComputedStyle(sky).animationDelay);
+    const starts = sky.getAnimations().map(a => Math.round(a.startTime + performance.timeOrigin));
     const names = sky.getAnimations().map(a => a.animationName);
     paint({layers: []});
-    return {delay, names, hidden: sky.hidden, background: getComputedStyle(sky.parentElement).backgroundColor};
+    return {starts, sunriseAt, names, hidden: sky.hidden, background: getComputedStyle(sky.parentElement).backgroundColor};
   });
-  assert.ok(band.delay <= -.3);
+  assert.deepEqual(band.starts, [band.sunriseAt, band.sunriseAt]);
   assert.deepEqual(band.names, ['band-sunrise-sky', 'band-sunrise-out']);
   assert.equal(band.hidden, true);
   assert.equal(band.background, 'rgba(0, 0, 0, 0)');

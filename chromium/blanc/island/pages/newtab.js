@@ -2776,8 +2776,12 @@ function playLaunchSunrise() {
     scene.addEventListener(type, event => { if (event.target === scene) end(); });
   }
   scene.hidden = false;
-  // The Island's band plays the same sky from this moment (newtab-adapter.js).
-  document.body.dataset.launchSunriseAt = String(Date.now());
+  // Both renderers use one start instant. Their first compositor frames
+  // can be several frames apart on a cold launch.
+  const at = Math.round(performance.timeOrigin + performance.now());
+  for (const animation of scene.getAnimations({ subtree: true }))
+    animation.startTime = at - performance.timeOrigin;
+  document.body.dataset.launchSunriseAt = String(at);
 }
 
 function applyStartData(data) {

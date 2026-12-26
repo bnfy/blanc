@@ -24,11 +24,11 @@
       bandSunrise.hidden = true;
       return;
     }
-    // Start the same animation where the page's is now.
-    bandSunrise.hidden = true;
-    bandSunrise.style.animationDelay = `${-elapsed}ms`;
-    void bandSunrise.offsetWidth;
+    // A negative delay measures only until this script runs. Use the page's
+    // actual start instant so the first paint catches up even on a busy Mac.
     bandSunrise.hidden = false;
+    for (const animation of bandSunrise.getAnimations())
+      animation.startTime = at - performance.timeOrigin;
   }
   const PHOTO = /^blanc-wallpaper:([0-9a-f-]{36})$/;
   const PAGE_IMAGE = /^chrome:\/\/blanc-prototype\/pages\/[\w.-]+$/;

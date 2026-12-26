@@ -29,7 +29,9 @@ test('the band plays the page\'s own Sunrise keyframes, with its timing', () => 
 test('the page marks the Sunrise\'s start and end, and the adapter reports it', () => {
   const page = read('pages/newtab.js');
   const body = /function playLaunchSunrise\(\) \{([\s\S]*?)\n\}/.exec(page)?.[1] ?? '';
-  assert.match(body, /document\.body\.dataset\.launchSunriseAt = String\(Date\.now\(\)\);\s*$/);
+  assert.match(body, /document\.body\.dataset\.launchSunriseAt = String\(at\);\s*$/);
+  for (const source of [body, read('band-backdrop.js')])
+    assert.match(source, /animation\.startTime = at - performance\.timeOrigin;/);
   assert.match(body, /const end = \(\) => \{[^}]*delete document\.body\.dataset\.launchSunriseAt;/);
   const adapter = read('pages/newtab-adapter.js');
   assert.match(adapter, /Number\(document\.body\.dataset\.launchSunriseAt\)/);
