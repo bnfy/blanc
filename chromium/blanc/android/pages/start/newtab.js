@@ -2484,6 +2484,7 @@ const wallpaper = window.blancNewtabWallpaper.mount(document, window);
 const wallpaperToggle = document.getElementById('dynamicWallpaperToggle');
 const customWallpaperToggle = document.getElementById('customWallpaperToggle');
 const kickturnWallpaperPick = document.getElementById('kickturnWallpaperPick');
+const kickturnArtwork = document.getElementById('kickturnArtwork');
 const kickturnModes = document.getElementById('kickturnModes');
 const kickturnSwap = document.getElementById('kickturnSwap');
 const kickturnOptions = document.getElementById('kickturnOptions');
@@ -2631,6 +2632,12 @@ function renderKickturnControls(kickturn) {
     button.disabled = wallpaperUpdatePending;
   }
   kickturnWallpaperPick.setAttribute('aria-pressed', String(kickturn));
+  customWallpaperCover.hidden = kickturn;
+  kickturnArtwork.hidden = !kickturn;
+  for (const button of kickturnArtwork.children) {
+    button.setAttribute('aria-pressed', String(button.dataset.kickturnArt === wallpaperState.kickturnArt));
+    button.disabled = wallpaperUpdatePending;
+  }
   kickturnModes.hidden = !kickturn;
   for (const button of kickturnModes.children) {
     button.setAttribute('aria-pressed', String(button.dataset.kickturnMode === wallpaperState.kickturnMode));
@@ -2739,6 +2746,10 @@ for (const button of optionButtons) {
     const next = button.getAttribute('aria-pressed') !== 'true';
     applyWallpaper(await window.bowserPages.start.setKickturnOption(button.dataset.kickturnOption, next));
   }));
+}
+for (const button of kickturnArtwork.children) {
+  button.addEventListener('click', () => updateWallpaper(async () =>
+    applyWallpaper(await window.bowserPages.start.setKickturnArt(button.dataset.kickturnArt))));
 }
 for (const button of kickturnModes.children) {
   button.addEventListener('click', () => updateWallpaper(async () =>
