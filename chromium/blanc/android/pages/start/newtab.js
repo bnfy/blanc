@@ -275,8 +275,18 @@ if (desktopStart) {
   const progress = document.createElement('span');
   progress.className = 'extra-progress js-migration-progress';
   setupButton.append(progress, describe(setupLabel, t('newtab.checklist.title')));
+  const heading = setupList.querySelector('.migration-checklist-heading');
+  heading.prepend(document.querySelector('.ob-poster .welcome-brand').cloneNode(true));
+  const count = heading.querySelector('.migration-progress-ring');
+  count.removeAttribute('aria-hidden');
+  count.id = 'setupProgress';
+  setupList.setAttribute('aria-describedby', count.id);
   // The list opens where the menu was, so it can't live inside the menu.
-  extras.after(setupList);
+  // The final task usually finishes in another surface, with Extras closed.
+  const confirmation = document.createElement('output');
+  confirmation.className = 'setup-confirmation';
+  confirmation.textContent = t('newtab.checklist.doneLabel');
+  extras.after(setupList, confirmation);
   toggle.after(setup, whatsNewEl);
   // A dot on the closed launcher stands for the pills it replaced.
   const announce = () => {
@@ -286,6 +296,7 @@ if (desktopStart) {
   };
   const rows = new MutationObserver(announce);
   for (const row of [setup, whatsNewEl]) rows.observe(row, { attributes: true, attributeFilter: ['hidden'] });
+  rows.observe(setupLabel, { childList: true });
   announce();
   const expanded = () => extras.classList.contains('is-open');
   const setExpanded = open => {
@@ -313,7 +324,9 @@ if (desktopStart) {
   window.addEventListener('blur', () => setExpanded(false));
   // Its button is inside the closed menu by then, so focus returns here.
   setupList.addEventListener('toggle', event => {
-    if (event.newState === 'closed' && document.activeElement === document.body) toggle.focus();
+    // During the exit transition a task can still own keyboard focus.
+    if (event.newState === 'closed' &&
+        (document.activeElement === document.body || setupList.contains(document.activeElement))) toggle.focus();
   });
 }
 
@@ -475,7 +488,7 @@ patronCalloutHide.addEventListener('click', () => {
 
 // Main owns durable checklist progress; this renderer only reflects that
 // projection. The one local exception is the 1.5 s final confirmation, which
-// lets an already-open page show 2/2 on the footer pill before the
+// lets an already-open page confirm the last task before the
 // now-complete checklist retires. The full list lives in the pill's popover.
 const migrationChecklistShell = document.getElementById('migrationChecklistShell');
 const migrationChecklistTitle = document.getElementById('migrationChecklistTitle');
@@ -512,8 +525,10 @@ function setMigrationTask(task, action, complete, label) {
 // Blanc can ask the OS); the projection always carries that count.
 const migrationTaskCount = (checklist) => checklist?.taskCount ?? 3;
 function paintMigrationChecklist(checklist, { completing = false } = {}) {
+  const total = migrationTaskCount(checklist);
   for (const el of document.querySelectorAll('.js-migration-progress')) {
-    el.textContent = `${checklist.completedCount}/${migrationTaskCount(checklist)}`;
+    el.textContent = `${checklist.completedCount}/${total}`;
+    if (desktopStart) el.style.setProperty('--setup-progress', `${100 * checklist.completedCount / total}%`);
   }
   migrationChecklistTitle.textContent = completing ? t('newtab.checklist.doneTitle') : t('newtab.checklist.title');
   migrationChecklistLabel.textContent = completing ? t('newtab.checklist.doneLabel') : t('newtab.checklist.label');
@@ -549,8 +564,7 @@ function presentPendingMigrationChecklistCompletion() {
   migrationChecklistPendingCompletion = null;
   paintMigrationChecklist(checklist, { completing: true });
   migrationChecklistShell.hidden = false;
-  // The pill confirms 2/2 itself and fades with its popover if that happens
-  // to be open; completion never opens the popover on its own.
+  // Confirm in place. Completion never opens the popover on its own.
   migrationChecklistShell.classList.add('is-completing');
   clearTimeout(migrationChecklistRetireTimer);
   migrationChecklistRetireTimer = setTimeout(hideMigrationChecklist, 1500);

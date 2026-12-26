@@ -401,6 +401,60 @@ test('Finish setup and What’s new are Extras rows, marked by a dot until they 
   assert.equal(await dot(), false);
 });
 
+test('Finish setup shows native progress, fits all five actions and keeps keyboard focus on dismissal', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  const toggle = page.locator('#extrasToggle');
+  const list = page.locator('#migrationChecklist');
+  await page.evaluate(() => renderMigrationChecklist({visible: true, completedCount: 2, taskCount: 5,
+    defaultAvailable: true, iphoneAvailable: true, tabsComplete: true, syncComplete: true, spaceComplete: false}));
+  await toggle.click();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await list.waitFor();
+  assert.equal(await list.locator('.welcome-brand').isVisible(), true);
+  assert.equal(await list.locator('.migration-task:visible').count(), 5);
+  assert.equal(await list.locator('.is-complete:visible').count(), 2);
+  assert.equal(await list.locator('#setupProgress').textContent(), '2/5');
+  const ratio = () => list.locator('.js-migration-progress').evaluate(el =>
+    parseFloat(getComputedStyle(el, '::after').width) / parseFloat(getComputedStyle(el, '::before').width));
+  assert.ok(Math.abs(await ratio() - .4) < .01);
+  await page.setViewportSize({width: 320, height: 400});
+  assert.ok(await list.evaluate(el => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth));
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'migrationDefaultAction');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.activeElement.id === 'extrasToggle');
+  await toggle.click();
+  await page.click('#migrationChecklistHide');
+  assert.ok(await page.evaluate(() => window.startRequests.includes('checklistDismiss')));
+});
+
+test('Finish setup confirms the last task once without opening Extras or a second popover', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  const list = page.locator('#migrationChecklist');
+  const confirmation = page.locator('.setup-confirmation');
+  const progress = complete => page.evaluate(done => renderMigrationChecklist({
+    visible: !done, completedCount: done ? 4 : 3, taskCount: 4, iphoneAvailable: true,
+    iphoneComplete: true, tabsComplete: true, syncComplete: true, spaceComplete: done,
+  }), complete);
+  await progress(false);
+  await page.click('#extrasToggle');
+  assert.equal(await page.locator('#migrationChecklistCompact .extra-progress').textContent(), '3/4');
+  await page.click('#migrationChecklistCompact');
+  await list.waitFor();
+  assert.equal(await list.locator('.migration-task:visible').count(), 4);
+  await progress(true);
+  assert.equal(await list.locator('#setupProgress').textContent(), '4/4');
+  assert.equal(await confirmation.isVisible(), false);
+  assert.equal(await list.evaluate(el => getComputedStyle(el).animationName), 'none');
+  await page.keyboard.press('Escape');
+  await confirmation.waitFor();
+  assert.equal(await confirmation.textContent(), 'All moved in');
+  assert.equal(await page.locator('#extrasToggle').getAttribute('aria-expanded'), 'false');
+  await confirmation.waitFor({state: 'hidden'});
+  assert.equal(await page.locator('#extrasToggle').getAttribute('aria-description'), '');
+});
+
 test('a saved Mac Glass clock still sends unmodified localized text and weight after a wallpaper swap', async t => {
   const page = await open(t, '/pages/newtab.html', {clockRead: {newtabClockStyle: 'glass', newtabClockWeight: 625}});
   await page.waitForSelector('#bbClock[data-style="glass"]');

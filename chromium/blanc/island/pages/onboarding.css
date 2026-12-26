@@ -232,3 +232,188 @@
 @keyframes ob-enter { from { opacity: 0; transform: translateY(7px); } }
 @keyframes ob-lift { from { opacity: 0; transform: translate(-10%, 7%) rotate(-4deg); } }
 @keyframes ob-settle { from { opacity: 0; transform: translate(6%, -3%) rotate(3deg); } }
+
+/* Finish setup lives above Extras, outside the first-run dialog. Keep the
+   popover anchor, native dismissal and the user's chosen surface colors. */
+#migrationChecklist {
+  width: 340px;
+  min-width: 0;
+  max-height: calc(100dvh - 108px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0;
+  color: var(--ink);
+  border-radius: 30px;
+  corner-shape: squircle;
+  overflow-wrap: anywhere;
+
+  .migration-checklist-heading {
+    display: grid;
+    justify-content: stretch;
+    gap: 10px;
+    padding: 16px 49% 18px 20px;
+    color: #221c13;
+    background: #ffc159;
+    position: relative;
+    min-height: 148px;
+  }
+  .migration-checklist-heading::before, .migration-checklist-heading::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 51%;
+    background: url("welcome-sync-flight.png") left center / 97% auto no-repeat;
+  }
+  .migration-checklist-heading::before {
+    background: url("welcome-stroke.svg") right -16px center / 102% 100% no-repeat;
+    mask: linear-gradient(to right, transparent 8%, black 34%);
+  }
+  .welcome-brand { width: 84px; }
+  h2 {
+    color: inherit;
+    font-size: clamp(20px, 9vw - 8px, 26px);
+    font-weight: 900;
+    font-variation-settings: "ROND" 10, "opsz" 14;
+    letter-spacing: -.035em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .migration-progress-ring {
+    display: block;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .js-migration-progress {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 10px;
+  }
+  .js-migration-progress::before, .js-migration-progress::after {
+    content: "";
+    grid-area: 1 / 1;
+    height: 5px;
+    border-radius: 5px;
+    background: currentColor;
+  }
+  .js-migration-progress::before { opacity: .18; }
+  .js-migration-progress::after { width: var(--setup-progress); }
+
+  .migration-checklist-tasks { margin: 0; padding: 9px; gap: 1px; }
+  .migration-task {
+    grid-template-columns: 20px minmax(0, 1fr) 12px;
+    min-height: 44px;
+    padding: 9px 13px;
+    gap: 12px;
+    color: var(--ink);
+    border-radius: 14px;
+    text-align: start;
+  }
+  .migration-task-label { font-size: 15px; font-weight: 610; }
+  .migration-task:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  .migration-task-check {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--secondary);
+  }
+  li:not(.is-complete) .migration-task::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-block-start: 2px solid var(--secondary);
+    border-inline-end: 2px solid var(--secondary);
+    rotate: 45deg;
+  }
+  .is-complete .migration-task-label { opacity: 1; color: var(--secondary); }
+  .is-complete .migration-task-check {
+    border: none;
+    background: var(--ink);
+    color: var(--extras-paper);
+  }
+  .is-complete .migration-task-check::after {
+    box-sizing: border-box;
+    left: 7px;
+    top: 4px;
+    width: 6px;
+    height: 10px;
+    border-width: 0 2px 2px 0;
+  }
+}
+
+#startExtras #migrationChecklistCompact .extra-progress {
+  border: 0;
+  position: relative;
+}
+#migrationChecklistCompact .extra-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--kickturn-paint) var(--setup-progress), var(--hairline) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), black calc(100% - 2px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #migrationChecklist .js-migration-progress::after { transition: width .32s var(--start-ease); }
+  @starting-style {
+    #migrationChecklist:popover-open .js-migration-progress::after { width: 0; }
+  }
+}
+
+/* A short window should still fit every action. Leave scrolling available
+   for larger text, long translations and very small windows. */
+@media (max-height: 510px), (max-width: 310px) {
+  #migrationChecklist {
+    .migration-checklist-heading {
+      padding: 13px 18px;
+      min-height: 0;
+      gap: 7px;
+    }
+    h2 { font-size: 21px; }
+    .welcome-brand, .migration-checklist-heading::before, .migration-checklist-heading::after { display: none; }
+    .migration-task { min-height: 38px; padding-block: 7px; }
+  }
+}
+@media (forced-colors: active) {
+  #migrationChecklist {
+    border: 1px solid CanvasText;
+    .welcome-brand, .migration-checklist-heading::before, .migration-checklist-heading::after { display: none; }
+    .is-complete .migration-task-check { border: 1px solid CanvasText; }
+  }
+}
+
+/* Confirm the last task in just one place, even after returning from Settings. */
+#startExtras .is-completing #migrationChecklistCompact small { display: none; }
+.setup-confirmation { display: none; }
+#startExtras:not(.is-open):has(> .is-completing) + #migrationChecklist:not(:popover-open) + .setup-confirmation {
+  display: flex;
+  position: absolute;
+  bottom: calc(100% + 9px);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  background: var(--extras-paper);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 20px;
+  box-shadow: var(--shadow-popover);
+  pointer-events: none;
+
+  &::before {
+    content: "";
+    width: 23px;
+    height: 23px;
+    background: url("../icons/blanc-2.svg") center / contain no-repeat;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: extras-in .2s var(--start-ease), migration-checklist-retire .2s 1.3s ease forwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #startExtras:has(> .is-completing) ~ #migrationChecklist { animation: none; }
+}
