@@ -81,6 +81,9 @@ try{
  const chosen=async index=>w.waitFor(selection,s=>s&&s.index===(index<0?s.count-1:index)&&s.visible&&s.target&&s.focused,
    'command '+index+' visible with the Enter indicator and address focus',3000);
  await chosen(0);
+ const widths=await w.frame('overlay').locator('.command-row .row-cmd').evaluateAll(
+   pills=>pills.map(pill=>pill.getBoundingClientRect().width));
+ assert.ok(new Set(widths).size>2,'command pills fit their individual labels');
  await input.press('ArrowUp');await chosen(-1);
  await input.press('ArrowDown');await chosen(0);
  await input.press('ArrowDown');await chosen(1);

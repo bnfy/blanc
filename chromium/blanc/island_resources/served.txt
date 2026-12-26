@@ -70,6 +70,7 @@ pages/icon-sunrise-gold-dark.png
 pages/icon-sunrise-gold.png
 pages/icon-sunrise-spectrum-dark.png
 pages/icon-sunrise-spectrum.png
+pages/icon-sunrise-white.png
 pages/icon-sunrise.png
 pages/import-browser-brave.png
 pages/import-browser-chrome.png

@@ -84,7 +84,7 @@ test('Ink remains the default alongside Blanc 2 and all saved Sunrise choices', 
   assert.equal(catalog.stacks['blanc-2'], 'Blanc2');
   assert.equal(catalog.stacks['blanc-2-cream'], 'Blanc2Cream');
   assert.match(read('patches/0029-blanc-patron-icons.patch'), /value: 'blanc-2', name: 'Blanc 2'/);
-  assert.match(read('patches/0029-blanc-patron-icons.patch'), /value: 'blanc-2-cream', name: 'Blanc 2 Cream'/);
+  assert.match(read('patches/0029-blanc-patron-icons.patch'), /value: 'blanc-2-cream', name: 'Blanc 2 White'/);
   assert.ok(ui.includes('icon != "blanc-2-cream"'));
   assert.ok(ui.includes('icon == "blanc-2-cream") file = dark ? "pages/icon-blanc-2.png" : "pages/icon-blanc-2-cream.png"'));
   assert.ok(ui.includes('icon != "blanc-2"'));
@@ -92,7 +92,7 @@ test('Ink remains the default alongside Blanc 2 and all saved Sunrise choices', 
   assert.equal(catalog.stacks.sunrise, 'Icon');
   // Every colorway the Dock can be handed has its Light and Dark image, built in.
   const {dock: renders} = JSON.parse(read('blanc/branding/beta/icon-manifest.json'));
-  // Cream is a Light appearance. In Dark both marks use the dark tile.
+  // White is a Light appearance. In Dark both marks use the dark tile.
   assert.notEqual(renders['Blanc2Cream-light.png'], renders['Blanc2-light.png']);
   assert.notEqual(renders['Blanc2Cream-light.png'], renders['Blanc2Cream-dark.png']);
   assert.equal(renders['Blanc2Cream-dark.png'], renders['Blanc2-dark.png']);

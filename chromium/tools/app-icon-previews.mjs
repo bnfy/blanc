@@ -20,6 +20,12 @@ for (const [id, stack] of Object.entries(stacks)) {
     const file = (id === 'ink' ? 'Ink' : stack) + '-' + mode + '.png';
     const png = fs.readFileSync(path.join(root, 'blanc/branding/beta/dock', file));
     if (sha(png) !== dock[file]) throw Error('Unexpected Dock image ' + file);
+    // Sample clear tile space above the mark, away from the glass rim.
+    if (['blanc-2-cream', 'sunrise', 'sunrise-amber'].includes(id)) {
+      const pixel = await sharp(png).extract({left: 232, top: 232, width: 1, height: 1}).raw().toBuffer();
+      if (pixel[3] !== 255 || !pixel.subarray(0, 3).every(c => mode === 'light' ? c >= 250 : c < 80))
+        throw Error('Expected a white light tile and a dark alternative for ' + file);
+    }
     const image = await sharp(png).resize(160, 160).webp({quality: 94, effort: 6}).toBuffer();
     const data = 'data:image/webp;base64,' + image.toString('base64');
     if (!unique.has(data)) unique.set(data, 'icon' + unique.size);

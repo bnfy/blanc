@@ -20,6 +20,15 @@ const hash = async file => crypto.createHash('sha256').update(await fs.readFile(
 const STACKS = {ink: 'BlancDK', 'blanc-2': 'Blanc2', 'blanc-2-cream': 'Blanc2Cream', 'sunrise': 'Icon', 'sunrise-dark': 'SunriseDark', 'sunrise-gold': 'SunriseGold', 'sunrise-spectrum': 'SunriseSpectrum', 'sunrise-amber': 'SunriseAmber'};
 try {
   const packages = await icons.writeMacIconPackages(work);
+  // Only override the light tile in the fork's copies. Keep the original
+  // dark fills and Icon Composer layers, including the Sunrise Amber rim.
+  const white = '#FFFFFF';
+  for (const id of ['sunrise', 'sunrise-amber']) {
+    const file = path.join(work, STACKS[id] + '.icon', 'icon.json');
+    const doc = JSON.parse(await fs.readFile(file, 'utf8'));
+    doc.fill = {solid: icons.iconComposerColor(white)};
+    await fs.writeFile(file, JSON.stringify(doc, null, 2));
+  }
   const ink = path.join(work, 'BlancDK.icon');
   await fs.mkdir(path.join(ink, 'Assets'), { recursive: true });
   // Icon Composer supplies the tile and rim. Keep the paint on its own
@@ -38,7 +47,8 @@ try {
   // the same glass tile as Ink without changing the bundle's primary icon.
   const versions = [
     {id: 'blanc-2', background: '#2F271F', darkBackground: '#1D1814'},
-    {id: 'blanc-2-cream', background: '#F5EFE1', darkBackground: '#1D1814'},
+    // Keep the stored preference and catalog name for existing selections.
+    {id: 'blanc-2-cream', background: white, darkBackground: '#1D1814'},
   ];
   const two = await sharp(path.join(here, '../../island/icons/blanc-2.svg'))
     .resize(864, 864).extend({ top: 80, bottom: 80, left: 80, right: 80, background: '#00000000' })
@@ -75,9 +85,12 @@ try {
   await fs.writeFile(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
   execFileSync(process.execPath, [path.join(here, 'render-dock-icons.mjs'), work], { stdio: 'inherit' });
   // Unpackaged builds use the embedded PNG instead of the bundle's Dock images.
-  for (const {id} of versions) {
+  // Sunrise's original page icon is also the Android Start Page favicon.
+  const fallback = {'blanc-2': 'blanc-2', 'blanc-2-cream': 'blanc-2-cream',
+    sunrise: 'sunrise-white', 'sunrise-amber': 'sunrise-amber'};
+  for (const [id, name] of Object.entries(fallback)) {
     await sharp(path.join(here, 'dock', STACKS[id] + '-light.png')).resize(256, 256)
-      .png().toFile(path.join(here, '../../island/pages', 'icon-' + id + '.png'));
+      .png().toFile(path.join(here, '../../island/pages', 'icon-' + name + '.png'));
   }
 } finally {
   await fs.rm(work, { recursive: true, force: true });

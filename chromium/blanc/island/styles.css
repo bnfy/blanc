@@ -2933,7 +2933,6 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   color: var(--surface-raised);
 }
 .command-row .row-cmd {
-  min-width: min(108px, 33%);
   font-weight: 640;
   line-height: 23px;
   border-radius: 8px;
