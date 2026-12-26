@@ -21,6 +21,13 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-25 — Favorites that did not change are not uploaded; unreleased.**
+  Shipping's Sync uploaded Favorites after every download, and an upload makes
+  every other open device download them, so two devices with nothing to say went
+  on in turn and used up requests the rest of Sync was waiting for. The rule
+  from bnfy/blanc#2185 is appended to the pinned `sync.js`
+  (`shims/favorites-quiet.js`); the bundle leaves it out for a tag that has it.
+  `tests/native-sync-quiet-favorites.mjs` counts the uploads in the browser.
 - **2026-12-25 — Settings → Sync moves this computer to another sync with a code; unreleased.**
   Moving took turning Sync off and joining again. More options now has
   shipping's row, **Connect to a different sync with a code** (patch 0165;
