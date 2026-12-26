@@ -64,6 +64,11 @@ over a host port another run is using. A check that adds a host port takes it th
 The outbound check runs on its run's emulator, not merely the first of that AVD. Both emulators run
 the APK from the same `out/AndroidDebugX64`, so don't rebuild while either is running a check.
 
+A fresh emulator can start more than 20 seconds slow, and shows the welcome card. A slow clock makes
+Sync drop edits made on the phone as the older ones, so checks fail with the old data. Every check
+that uses `startFixtures()` sets the clock to the server's and keeps the card away first
+(`chromium/tests/android/support/prepare-emulator.mjs`), on emulators only, never on a phone.
+
 ### Splitting a gate across both
 
 `bash chromium/tests/android/split-gate.sh a5a-gate.sh [evidence dir]` runs a whole gate on both
