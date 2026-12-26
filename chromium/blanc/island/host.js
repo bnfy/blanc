@@ -1443,20 +1443,27 @@
         url: shieldTab.url, blockedCount: shieldTab.blockedCount, excepted: shieldTab.adblockExcepted === true,
         adblockEnabled: enabled, connection: shieldTab.connection, t,
       }) : null;
+      const navigating = shieldTab?.isLoading && shieldTab.url !== shieldTab.committedUrl;
+      const unhealthy = enabled && health !== 'ready';
+      const recovering = navigating || unhealthy;
+      const protectedHere = shippingShield?.on && !recovering;
       snapshot.shieldPopover = shippingShield ? {
         ...shippingShield, route: snapshot.linkRoute,
         // Keep the shipping site/global distinction; unhealthy protection, or
         // a navigation still on its way to another page, has recovery
         // semantics rather than an apparently active site switch. A page
         // loading its own resources keeps its switch, as in shipping.
-        variant: (shieldTab.isLoading && shieldTab.url !== shieldTab.committedUrl) || (enabled && health !== 'ready')
-          ? 'recovery' : shippingShield.variant,
-        on: shippingShield.on && health === 'ready', connection: shippingShield.connection,
-        countLine: enabled && health !== 'ready' ? blockerStatus : shippingShield.countLine,
+        variant: recovering ? 'recovery' : shippingShield.variant,
+        on: protectedHere,
+        // Never attribute the previous page's numbers to the pending host.
+        countLine: unhealthy ? blockerStatus
+          : navigating ? t('tab.loading') : shippingShield.countLine,
         controls: { active: 'blanc', choice: 'blanc', disabled: true, hidden: true,
           restartPending: false, ublockAvailable: false, canOpenUblock: false,
           activeLabel: t('shield.active'), availability: '', scope: '',
-          detail: shieldTab.private && enabled && health === 'ready' ? t('shield.provider.privateProtects') : blockerStatus },
+          // An existing exception can still be removed while blocking is off.
+          detail: !enabled && shippingShield.variant === 'site' && !navigating ? blockerStatus
+            : !protectedHere ? '' : shieldTab.private ? t('shield.provider.privateProtects') : blockerStatus },
       } : null;
       tabSelection = BlancTabSelection.pruneSelection(tabSelection, selectionTabs());
       snapshot.selectedTabIds = [...tabSelection.selectedTabIds];

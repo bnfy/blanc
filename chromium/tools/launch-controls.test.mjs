@@ -41,7 +41,10 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
     const sites = Array.from({length: 12}, (_, i) => ({
       key: i + '.test', title: 'Site ' + i, url: 'https://' + i + '.test/', favicon: i ? null : icon.toDataURL(),
     }));
-    window.chrome.send = (kind, [id, method]) => {
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (window.protectionFixture && (method === 'toggleAdblock' || method === 'allowAdsOnActiveSite' ||
+          (method === 'settingsSheet' && args[0] === 'show')))
+        (window.protectionActions ??= []).push([method, ...args.slice(0, 2)]);
       if (kind === 'blancNewTab') {
         (window.startRequests ??= []).push(method);
         const values = {firstRun, launchSunrise, defaultBrowser: {canSet: true}, completePrivacy: {completed: !window.failSave},
@@ -53,7 +56,8 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
         return;
       }
       if (method === 'toggleBookmark') tab.bookmarked = !tab.bookmarked;
-      const values = {snapshot: {activeTabId: tab.id, groups: [], splits: [], closed: [], extensionsWidth: 0, tabs: [{...tab}]},
+      const values = {snapshot: {activeTabId: tab.id, groups: [], splits: [], closed: [], extensionsWidth: 0,
+        tabs: [{...tab}], ...window.protectionFixture},
         syncSurface: [], toggleBookmark: true, spaceMeta: {meta: {}, elsewhere: [], held: []}};
       queueMicrotask(() => window.blancPrototypeReply(id, true, values[method] ?? null));
     };
@@ -142,6 +146,91 @@ test('closed Island has round ends at each size with or without native glass', a
       assert.equal(result.face, result.shape);
     }
   }
+});
+
+async function openProtection(t, snapshot = {}) {
+  const url = 'https://example.test/';
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(state => {
+    window.protectionFixture = state;
+  }, {adblockEnabled: true, blockerHealth: 'ready', linkRoute: {scope: 'space', on: false},
+    tabs: [{id: '1', url, committedUrl: url, title: 'Example', blockedCount: 24}], ...snapshot})});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(() => window.BlancPrototypeHost.api.openShieldPopover({trigger: 'shield'}));
+  const pop = page.frameLocator('#overlay').locator('#shieldPop');
+  await pop.waitFor();
+  const update = (state, tab = {}) => page.evaluate(async ({state, tab}) => {
+    Object.assign(window.protectionFixture, state);
+    Object.assign(window.protectionFixture.tabs[0], tab);
+    await window.BlancPrototypeHost.refresh();
+  }, {state, tab});
+  return {page, pop, update};
+}
+
+test('Site protection keeps the Mac glass rim, solid fallback and per-site controls', async t => {
+  const {page, pop, update} = await openProtection(t);
+  const toggle = pop.locator('#shieldPopToggle');
+  assert.equal(await pop.locator('#shieldPopHost').textContent(), 'example.test');
+  assert.equal(await pop.locator('#shieldPopCount').textContent(), '24 ads & trackers blocked on this page');
+  assert.equal(await pop.locator('#shieldPopConnectionValue').textContent(), 'Uses HTTPS');
+  assert.equal(await pop.locator('#shieldPopRoute').isVisible(), true);
+  await pop.locator('.shield-pop-art').evaluate(img => img.decode());
+  for (const glass of [true, false]) {
+    await page.evaluate(on => window.blancPrototypeEvent('nativeGlass', on), glass);
+    const panel = await pop.evaluate(el => ({
+      transparent: getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)',
+      scrolls: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+    }));
+    assert.deepEqual(panel, {transparent: glass, scrolls: false});
+  }
+  assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+  await toggle.click();
+  await update({}, {adblockExcepted: true, private: true});
+  assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+  assert.equal(await pop.locator('#shieldPopCount').textContent(), 'Ads allowed on this site');
+  assert.equal(await pop.locator('#shieldPopProviderStatus').isVisible(), false);
+  await toggle.click();
+  await update({}, {adblockExcepted: false, blockedCount: 1});
+  assert.equal(await pop.locator('#shieldPopCount').textContent(), '1 ad or tracker blocked on this page');
+  assert.match(await pop.locator('#shieldPopProviderStatus').textContent(), /protects this private tab/);
+  assert.deepEqual(await page.evaluate(() => window.protectionActions), [
+    ['allowAdsOnActiveSite', 'https://example.test/'], ['toggleAdblock', 'https://example.test/'],
+  ]);
+  await pop.locator('#shieldPopSettings').click();
+  await page.waitForFunction(() => window.protectionActions.some(([name]) => name === 'settingsSheet'));
+  assert.deepEqual(await page.evaluate(() => window.protectionActions.at(-1)), ['settingsSheet', 'show', 'blocking']);
+});
+
+test('Site protection reports startup, failure and global off without a site switch or stale counts', async t => {
+  const {page, pop, update} = await openProtection(t, {linkRoute: null});
+  for (const [state, message] of [
+    [{blockerHealth: 'starting'}, /starting/i],
+    [{blockerHealth: 'unavailable'}, /unavailable/i],
+    [{adblockEnabled: false}, /off everywhere/],
+  ]) {
+    await update(state);
+    assert.equal(await pop.getAttribute('data-blocking'), 'false');
+    assert.equal(await pop.locator('#shieldPopToggle').isVisible(), false);
+    assert.equal(await pop.locator('#shieldPopProviderStatus').isVisible(), false);
+    assert.match(await pop.locator('#shieldPopCount').textContent(), message);
+  }
+  // A saved exception is still editable while blocking is off everywhere.
+  await update({}, {adblockExcepted: true});
+  assert.equal(await pop.locator('#shieldPopToggle').getAttribute('aria-checked'), 'false');
+  assert.equal(await pop.locator('#shieldPopCount').textContent(), 'Ads allowed on this site');
+  assert.equal(await pop.locator('#shieldPopProviderStatus').isVisible(), true);
+  const url = 'http://next.test/';
+  await update({adblockEnabled: true, blockerHealth: 'ready'}, {isLoading: true, url, adblockExcepted: false});
+  assert.equal(await pop.locator('#shieldPopCount').textContent(), 'Loading…');
+  assert.equal(await pop.locator('#shieldPopConnection').isVisible(), false);
+  assert.equal(await pop.locator('#shieldPopToggle').isVisible(), false);
+  await page.setViewportSize({width: 360, height: 600});
+  await update({}, {committedUrl: url, blockedCount: 0, isLoading: false});
+  assert.equal(await pop.locator('#shieldPopCount').textContent(), 'Nothing blocked on this page yet');
+  assert.equal(await pop.locator('#shieldPopConnection.insecure').isVisible(), true);
+  assert.equal(await pop.locator('#shieldPopToggle').isVisible(), true);
+  assert.equal(await pop.evaluate(el => el.scrollWidth > el.clientWidth), false);
+  await page.keyboard.press('Escape');
+  await pop.waitFor({state: 'hidden'});
 });
 
 test('the same marker follows the saved state in both Islands without covering the Mac glass', async t => {

@@ -110,10 +110,10 @@ index ac11f43..fd3f34b 100644
                aria-roledescription="$i18n{subpageArrowRoleDescription}">
            </cr-icon-button>
 diff --git a/chrome/browser/resources/settings/settings_shared_lit.css b/chrome/browser/resources/settings/settings_shared_lit.css
-index e3fa333..fded584 100644
+index e3fa333..6fb83c0 100644
 --- a/chrome/browser/resources/settings/settings_shared_lit.css
 +++ b/chrome/browser/resources/settings/settings_shared_lit.css
-@@ -557,3 +557,11 @@ cr-button:active {
+@@ -557,3 +557,66 @@ cr-button:active {
    min-height: 0;
    padding-block-end: 14px;
  }
@@ -124,6 +124,61 @@ index e3fa333..fded584 100644
 +.cr-row > .flex.cr-padded-text:not(:last-child),
 +.settings-box > .flex.cr-padded-text:not(:last-child) {
 +  margin-inline-end: 20px;
++}
++
++/* Blanc Blocker. The status carries the live, localized health message.
++ * Keep the shield neutral even when blocking is off or still starting. */
++#blancBlockingStatus {
++  background: var(--blanc-accent-ring);
++  border: 0;
++  border-radius: 14px;
++  color: var(--cr-primary-text-color);
++  font-weight: 650;
++  gap: 9px;
++  margin: 0 var(--cr-section-padding) 12px;
++  overflow-wrap: anywhere;
++  padding: 10px 12px;
++}
++
++#blancBlockingStatus::before {
++  background: linear-gradient(44deg, currentColor 47%, transparent 47% 54%, currentColor 54%);
++  clip-path: polygon(50% 0, 95% 17%, 95% 51%, 88% 70%, 73% 87%, 50% 100%,
++                     27% 87%, 12% 70%, 5% 51%, 5% 17%);
++  content: '';
++  color: var(--cr-checked-color);
++  flex: 0 0 17px;
++  height: 19px;
++}
++
++#blancExceptions .cr-padded-text {
++  padding-block: 0;
++}
++
++#blancExceptionList .blanc-exception {
++  background-color: color-mix(in srgb, var(--cr-primary-text-color) 5%, transparent);
++  border-radius: 12px;
++  margin-bottom: 4px;
++  padding-inline: 12px 4px;
++}
++
++#blancExceptionList .blanc-exception .start {
++  min-width: 0;
++  overflow-wrap: anywhere;
++}
++
++#blancExceptionList #blancExceptionAddRow {
++  flex-wrap: wrap;
++  padding-top: 6px;
++}
++
++#blancExceptionInput {
++  flex: 1 1 160px;
++  min-width: 0;
++}
++
++#blancExceptionAdd {
++  border-radius: 20px;
++  font-weight: 650;
 +}
 diff --git a/chrome/browser/resources/settings/system_page/system_page.css b/chrome/browser/resources/settings/system_page/system_page.css
 index 83e6dfb..0d2f484 100644

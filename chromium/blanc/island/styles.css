@@ -3362,49 +3362,127 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   color: var(--text);
 }
 #shieldPop[hidden], #shieldPop [hidden] { display: none; }
-.shield-pop-header { position: relative; text-align: center; }
-.shield-pop-mark { display: block; width: 28px; height: 28px; object-fit: contain; margin: 3px auto 9px; }
-#shieldPopTitle { margin: 0; font-size: 18px; line-height: 22px; }
-#shieldPopHost { margin: 3px 0 0; color: var(--text-dim); font-size: 13px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.shield-pop-nav {
-  position: absolute; top: 0; display: grid; place-items: center; width: 28px; height: 28px;
-  padding: 0; border: 0; border-radius: 6px;
-  background: transparent; color: var(--text-dim); cursor: pointer;
+/* Keep the AppKit material on the panel and pointer. The small Blocker
+   poster is the only painted layer between the rim and the controls. */
+.shield-pop-header {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 30px;
+  align-items: center;
+  column-gap: 10px;
 }
-.shield-pop-back { left: -6px; }
-.shield-pop-close { right: -6px; }
+.shield-pop-mark { grid-row: 1 / 3; }
+#shieldPopTitle {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 850;
+  font-variation-settings: "ROND" 10, "opsz" 14;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+#shieldPopHost {
+  grid-column: 2;
+  margin: 2px 0 0;
+  color: var(--text-dim);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shield-pop-nav {
+  display: grid; place-items: center; width: 30px; height: 30px;
+  padding: 0; border: 0; border-radius: 50%;
+  background: var(--subtle-fill); color: var(--text-dim); cursor: pointer;
+}
+.shield-pop-close { grid-column: 3; grid-row: 1 / 3; }
 .shield-pop-nav:hover { background: var(--accent-dim); color: var(--text); }
 .shield-pop-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.shield-pop-provider-summary { margin-top: 14px; }
+.shield-pop-provider-summary {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  align-content: center;
+  margin: 16px 0 0;
+  padding: 15px;
+  border-radius: 17px;
+  background: var(--muted-surface);
+  overflow-wrap: anywhere;
+}
+.shield-pop-provider-summary:has(.shield-pop-art:not([hidden])) {
+  min-height: 110px;
+  padding-inline-end: 32%;
+}
+#shieldPop[data-blocking="true"] .shield-pop-provider-summary {
+  color: #221c13;
+  background: #ffc159 url("pages/welcome-stroke.svg") right top / 33% 123% no-repeat;
+}
+.shield-pop-art {
+  position: absolute;
+  inset-inline-end: 2%;
+  width: 29%;
+  height: 83%;
+  max-height: 106px;
+  object-fit: contain;
+  pointer-events: none;
+}
+#shieldPop[data-blocking="false"] .shield-pop-art { filter: grayscale(1); opacity: .55; }
 .shield-pop-provider-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .shield-pop-provider-row > div { min-width: 0; }
-.shield-pop-eyebrow { margin: 0 0 4px; color: var(--text-dim); }
-#shieldPopCurrentProvider { display: block; font-weight: 600; overflow-wrap: anywhere; }
-.shield-pop-summary { margin-top: 14px; }
-.shield-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.shield-pop-state { font-weight: 500; }
-#shieldPopOnOff { font-weight: 600; }
-.shield-pop-metadata { margin-top: 8px; padding-top: 2px; border-top: 1px solid var(--border); }
-#shieldPopConnection { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; color: var(--text-dim); padding: 5px 0; }
-#shieldPopConnectionValue { text-align: right; }
-#shieldPopConnection.insecure { color: var(--danger); }
+.shield-pop-eyebrow { margin: 0 0 4px; }
+#shieldPopCurrentProvider { display: block; font-weight: 750; }
+#shieldPopProviderStatus {
+  margin: 0;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  font-size: 12px;
+  font-weight: 650;
+}
+#shieldPop[data-blocking="true"] #shieldPopProviderStatus { background: rgb(255 255 255 / .4); }
+:root[data-theme="private"] #shieldPop #shieldPopProviderStatus {
+  order: 1;
+  background: none;
+  padding: 0;
+  font-weight: 550;
+}
 #shieldPopCount {
-  font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
-.shield-pop-head:not([hidden]) + #shieldPopCount { margin-top: 12px; }
-.shield-pop-note { color: var(--text-dim); font-size: 12px; margin-top: 5px; }
+  flex-basis: 100%;
+  font-size: 19px;
+  line-height: 1.16;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  text-wrap: pretty;
+}
+.shield-pop-summary:has(> :not([hidden])) { margin-top: 16px; }
+.shield-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.shield-pop-state { font-weight: 650; overflow-wrap: anywhere; }
+#shieldPopOnOff, #shieldPopDarkOnOff { font-weight: 650; color: var(--text-dim); }
+.shield-pop-metadata { margin-top: 13px; padding-top: 6px; border-top: 1px solid var(--hairline); }
+#shieldPopConnection { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; color: var(--text-dim); padding: 6px 0; font-size: 13px; }
+#shieldPopConnectionValue { text-align: end; font-weight: 650; }
+#shieldPopConnection.insecure { color: color-mix(in srgb, var(--danger) 60%, var(--text)); }
+.shield-pop-note { color: var(--text-dim); font-size: 12px; margin: 3px 0 0; overflow-wrap: anywhere; }
 #shieldPopToggle, #shieldPopDarkToggle, #shieldPopRouteToggle {
-  appearance: none; width: 34px; height: 20px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--muted-surface);
+  appearance: none; width: 40px; height: 24px; border-radius: 999px;
+  border: 1px solid var(--raised-edge); background: var(--muted-surface);
   position: relative; flex: 0 0 auto; cursor: pointer; padding: 0;
 }
-#shieldPopToggle .knob, #shieldPopDarkToggle .knob, #shieldPopRouteToggle .knob {
-  position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
-  border-radius: 50%; background: var(--text-dim); transition: left 120ms ease, background 120ms ease;
+#shieldPop .knob {
+  position: absolute; top: 2px; inset-inline-start: 2px; width: 18px; height: 18px;
+  border-radius: 50%; background: var(--text-dim);
 }
-#shieldPopToggle.on, #shieldPopDarkToggle.on, #shieldPopRouteToggle.on { background: var(--toggle-on); border-color: var(--toggle-on); }
-#shieldPopToggle.on .knob, #shieldPopDarkToggle.on .knob, #shieldPopRouteToggle.on .knob { left: 16px; background: var(--bg); }
-.shield-pop-dark { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-#shieldPopDarkOnOff { font-weight: 600; }
+#shieldPop [role="switch"].on { background: var(--toggle-on); border-color: var(--toggle-on); }
+#shieldPop .on .knob { inset-inline-start: 18px; background: var(--bg); }
+@media (prefers-reduced-motion: no-preference) {
+  #shieldPop .knob { transition: inset-inline-start 140ms ease, background-color 140ms ease; }
+}
+@media (forced-colors: active) {
+  .shield-pop-provider-summary, #shieldPop .knob { border: 1px solid ButtonText; }
+  #shieldPop [role="switch"].on { border-color: Highlight; }
+}
+.shield-pop-dark { margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--hairline); }
 #shieldPop[data-step="chooser"] .shield-pop-header {
   display: grid; grid-template-columns: 24px 28px minmax(0, 1fr) 24px;
   column-gap: 10px; text-align: left; align-items: center;
@@ -3448,7 +3526,6 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 }
 .shield-pop-change:hover:enabled { color: var(--accent); }
 .shield-pop-change:disabled { cursor: default; opacity: 0.45; }
-#shieldPopProviderStatus { margin: 3px 0 0; font-size: 13px; color: var(--text-dim); }
 #shieldPop[data-restart-pending="true"] #shieldPopProviderStatus { border-left: 2px solid var(--accent); padding-left: 9px; color: var(--text); }
 .shield-pop-ubo {
   display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;
@@ -3459,13 +3536,13 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 .shield-pop-ubo:hover { color: var(--accent); }
 .shield-pop-footer {
   appearance: none; display: flex; align-items: center; justify-content: space-between;
-  width: 100%; text-align: left; background: none; border: none;
-  border-radius: 6px; color: var(--text-dim); font: inherit;
-  margin: 0; padding: 5px 0; cursor: pointer;
+  width: 100%; text-align: start; border: none;
+  border-radius: 12px; color: var(--text); background: var(--subtle-fill);
+  font: inherit; font-weight: 650;
+  margin: 7px 0 0; padding: 10px 12px; cursor: pointer;
 }
-.shield-pop-footer:hover { color: var(--text); }
-/* Standard Lucide external-link and chevron-right paths, under the existing
-   third-party icon notice; the Sunrise brand artwork remains the real asset. */
+.shield-pop-footer:hover { background: var(--accent-dim); }
+/* Standard Lucide paths under the existing third-party icon notice. */
 .shield-pop-change svg, .shield-pop-ubo svg, .shield-pop-footer svg {
   width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor;
   stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;

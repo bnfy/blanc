@@ -3326,11 +3326,16 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     shieldPopChooser.hidden = !shieldChoosing;
     shieldPopBack.hidden = !shieldChoosing;
     shieldPop.dataset.step = shieldChoosing ? 'chooser' : 'summary';
-    document.getElementById('shieldPopSiteControl').hidden = v.variant === 'ublock';
+    document.getElementById('shieldPopSiteControl').hidden = v.variant !== 'site';
     shieldPopLabel.textContent = blancI18n.t('shield.adBlocking');
     shieldPopOnOff.textContent = v.variant === 'ublock' ? '' : v.on ? blancI18n.t('shield.on') : blancI18n.t('shield.off');
     const controls = v.controls;
     shieldPop.dataset.restartPending = String(controls.restartPending);
+    shieldPop.dataset.blocking = String(v.variant === 'site' && v.on);
+    shieldPop.querySelector('.shield-pop-art').hidden = controls.active !== 'blanc';
+    shieldPop.querySelector('.shield-pop-eyebrow').hidden = controls.hidden === true;
+    // The startup and failure messages already name the provider.
+    shieldPop.querySelector('.shield-pop-provider-row').hidden = controls.hidden && v.variant === 'recovery';
     for (const input of shieldPopProvider.querySelectorAll('input')) input.checked = input.value === (shieldChoosing ? shieldDraft : controls.choice);
     shieldPopProvider.disabled = controls.disabled || shieldSaving;
     shieldPopChangeProvider.hidden = controls.hidden === true;
@@ -3349,6 +3354,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       ? blancI18n.t('shield.restartNeeded') : blancI18n.t('shield.restartNote');
     shieldPopProvider.querySelector('[value="ublock-origin"]').disabled = !controls.ublockAvailable;
     if (shieldPopProviderStatus.textContent !== controls.detail) shieldPopProviderStatus.textContent = controls.detail;
+    shieldPopProviderStatus.hidden = !controls.detail;
     shieldPopProviderScope.textContent = controls.scope;
     shieldPopProviderScope.hidden = !controls.scope;
     shieldPopAvailability.textContent = controls.availability;
@@ -3365,7 +3371,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     document.getElementById('shieldPopConnectionValue').textContent = connectionLabel ?? '';
     shieldPopConnection.hidden = !connectionLabel;
     shieldPopConnection.classList.toggle('insecure', v.connection === 'http');
-    shieldPopCount.textContent = v.countLine;
+    if (shieldPopCount.textContent !== v.countLine) shieldPopCount.textContent = v.countLine;
     shieldPopNote.hidden = v.variant !== 'site';
     // Dark websites (F42): the same flip as /dark-site. `on` describes the
     // site while Blanc is dark, so the switch keeps meaning while it's light.

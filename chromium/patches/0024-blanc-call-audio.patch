@@ -45,13 +45,13 @@ index b2f347c..98a516d 100644
        profile, pref_service->GetString(language::prefs::kAcceptLanguages));
  #if !BUILDFLAG(IS_MAC)
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-index 0c2e3f2..7cb5b26 100644
+index 0c2e3f2..27476df 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-@@ -31,6 +31,18 @@ export function getHtml(this: SettingsPrivacyPageElement) {
-     <div id="blancBlockingStatus" class="cr-row continuation secondary"
-         role="status">${this.blancBlockingStatus_}</div>
-   ` : ''}
+@@ -59,6 +59,18 @@ export function getHtml(this: SettingsPrivacyPageElement) {
+       </cr-button>
+     </div>
+   </div>
 +  <!-- Blanc's Call audio (S1.7). -->
 +  <div id="blancCallAudioRow" class="cr-row">
 +    <div class="flex cr-padded-text" aria-hidden="true">
@@ -64,9 +64,9 @@ index 0c2e3f2..7cb5b26 100644
 +        .menuOptions="${this.blancCallAudioOptions_}">
 +    </settings-dropdown-menu>
 +  </div>
-   <div id="blancExceptions" class="cr-row continuation">
-     <div class="flex cr-padded-text secondary">$i18n{blancExceptions}</div>
-   </div>
+   <cr-link-row id="clearBrowsingData" class="hr"
+       start-icon="${routes.CLEAR_BROWSER_DATA.getIcon()}"
+       label="$i18n{clearBrowsingData}"
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 index a390b40..8878ef6 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts

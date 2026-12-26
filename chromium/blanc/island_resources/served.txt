@@ -1,6 +1,7 @@
 adapter.js
 address-input.js
 band-backdrop.js
+blocker-shield-bronze.webp
 browser-api-codec.js
 browser-api.js
 clean-link.js
