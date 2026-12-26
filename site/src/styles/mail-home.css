@@ -23,7 +23,6 @@
   .mail-bar-wordmark{filter:brightness(0) invert(1)}
   .mail-actions img{filter:none}
   .mail-bar-sections,.mail-bar-links a:hover{color:var(--mail-ink)}
-  .mail-bar-links a:hover{text-decoration:underline}
   @media(prefers-reduced-transparency:reduce){
     background:var(--mail-ivory);
     .mail-bar-inner{--mail-ink:inherit;--mail-ivory:inherit}

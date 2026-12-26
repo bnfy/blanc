@@ -40,17 +40,16 @@
    focusing one must not scroll the page. */
 .mail-bar :is(a,button){scroll-margin-top:calc(-1 * (var(--mail-bar-h) + 20px))}
 
-/* The Ping and lettering stay on the same warm canvas as the opening. */
+/* The film reverses the masthead colours at the top of /mail. */
 .mail-bar{position:sticky;top:0;z-index:29;background:var(--mail-ivory);box-shadow:0 1px 0 transparent;font-family:var(--mail-font);font-variation-settings:"ROND" 50;font-feature-settings:"clig" 0,"calt" 0;transition:box-shadow 160ms ease}
 .mail-bar[data-scrolled]{box-shadow:0 1px 0 var(--champagne-separator)}
-.mail-bar-inner{display:flex;align-items:center;gap:clamp(1rem,1.75vw,2rem);height:var(--mail-bar-h);width:min(90%,87rem);margin:auto;box-sizing:border-box}
+.mail-bar-inner{align-items:center;height:var(--mail-bar-h);width:min(90%,87rem);margin:auto;box-sizing:border-box}
 .mail-bar-title{--letter-height:1.45rem;display:flex;align-items:center;flex:none;gap:calc(.39 * var(--letter-height));margin-right:auto;text-decoration:none}
 .mail-bar-mark,.mail-footer-mark{display:block;width:calc(1.51 * var(--letter-height));height:auto}
 .mail-bar-wordmark,.mail-footer-wordmark{display:block;width:auto;height:var(--letter-height)}
 .mail-bar :is(a,button):focus-visible{outline:2px solid var(--mail-ink);outline-offset:4px}
-.mail-bar-links{display:flex;align-items:center;gap:clamp(1rem,1.75vw,2rem);min-width:0;margin:0;padding:0;list-style:none}
-.mail-bar-links a{display:flex;align-items:center;min-height:44px;color:var(--mail-ink);font-weight:600;font-size:clamp(1rem,1.15vw,1.0625rem);white-space:nowrap;text-decoration:none;text-underline-offset:8px;text-decoration-thickness:1.5px;transition:color 160ms ease}
-.mail-bar-links a[aria-current]{text-decoration-line:underline}
+.mail-bar-links{display:flex;align-items:center;gap:clamp(1rem,calc(5vw - 2.2rem),2.5rem);margin:0;padding:0;list-style:none}
+.mail-bar-links a{position:relative;display:flex;align-items:center;min-height:44px;color:var(--mail-ink);font-weight:500;font-size:clamp(1rem,1.15vw,1.0625rem);white-space:nowrap;text-decoration:none;transition:color 160ms ease}
 @media(hover:hover){.mail-bar-links a:hover{color:var(--mail-muted)}}
 .mail-bar-sections{display:none;flex:none;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--champagne-ink);cursor:pointer;transition:background-color 160ms ease,transform 100ms ease-out}
 .mail-bar-sections svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
@@ -272,6 +271,43 @@ body:has(.mail-bar){background:var(--mail-ivory);color:var(--mail-ink)}
 .mail-access a:active{transform:scale(.98)}
 .mail-type :is(a,button,summary):focus-visible,.mail-footer a:focus-visible{outline:3px solid currentColor;outline-offset:5px}
 .mail-type .mail-access a:focus-visible{outline-color:var(--mail-gold)}
+/* Keep navigation on the page axis. The side tracks can give way to the
+   download's intrinsic width on smaller laptops and with fallback fonts. */
+@media(width > 64rem){
+  .mail-bar-inner{
+    display:grid;grid-template-columns:1fr max-content 1fr;gap:clamp(1rem,2.2vw,2.75rem);
+    color:var(--mail-ink);
+  }
+  .mail-bar:not([data-scrolled]) .mail-bar-inner{box-shadow:inset 0 -1px color-mix(in srgb,currentColor 14%,transparent)}
+  .mail-bar-title{--letter-height:clamp(1.24rem,1.77vw,1.6rem)}
+  .mail-sign-in{font-weight:500}
+  .mail-bar-links a::after{
+    content:"";position:absolute;bottom:0;left:calc(50% - 3px);
+    width:6px;height:6px;border-radius:50%;background:var(--mail-orange);transform:scale(0);
+  }
+  .mail-bar-links a:is([aria-current],:focus-visible)::after{transform:scale(1)}
+  .mail-actions{justify-self:end;gap:clamp(1rem,2vw,2.15rem)}
+  .mail-actions a.mail-download{
+    gap:.9em;padding:.375rem .375rem .375rem 1.25rem;
+    font-size:1rem;line-height:1.2;text-decoration:none;
+  }
+  .mail-download img{
+    box-sizing:border-box;width:2.125rem;height:2.125rem;padding:.46rem;
+    background:color-mix(in srgb,var(--champagne-ink) 8%,transparent);border-radius:50%;
+  }
+  @media(hover:hover){
+    .mail-bar-links a:hover::after{transform:scale(1)}
+    .mail-download:hover img{background:color-mix(in srgb,var(--champagne-ink) 16%,transparent)}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .mail-bar[data-film]{transition:background-color 160ms ease,box-shadow 160ms ease}
+    .mail-bar-links a::after{transition:transform .2s var(--mail-spring)}
+    .mail-download img{transition:background .2s ease}
+    .mail-actions a.mail-download{transition:transform .2s var(--mail-spring)}
+    .mail-download:active{transform:scale(.98)}
+  }
+  @media(forced-colors:active){.mail-bar-links a[aria-current]{text-decoration:underline}}
+}
 @media(max-width:64rem){
   .mail-bar-inner{display:flex;gap:10px}
   .mail-bar-links{display:none}

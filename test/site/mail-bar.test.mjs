@@ -159,7 +159,7 @@ test('at 320px the bar fits whichever font draws it', async () => {
 
 test('the five links move to the menu at 1024px', async () => {
   for (const font of [null, 'Verdana, "DejaVu Sans", sans-serif']) {
-    for (const width of [1920, 1440, 961, 901, 900, 701, 600, 390, 320]) {
+    for (const width of [1920, 1440, 1025, 1024, 961, 901, 900, 701, 600, 390, 320]) {
       const { page, context } = await openPage('/mail', width);
       try {
         if (font) await page.addStyleTag({ content: `.mail-bar { font-family: ${font} !important; }` });
@@ -167,18 +167,25 @@ test('the five links move to the menu at 1024px', async () => {
           const inner = document.querySelector('.mail-bar-inner');
           const end = inner.getBoundingClientRect().right - parseFloat(getComputedStyle(inner).paddingRight);
           const links = document.querySelector('.mail-bar-links');
+          const rect = links.getBoundingClientRect();
+          const actions = document.querySelector('.mail-actions').getBoundingClientRect();
           return {
             inline: getComputedStyle(links).display !== 'none',
             menu: getComputedStyle(document.querySelector('.mail-bar-sections')).display !== 'none',
-            linksBeforeSignIn: links.getBoundingClientRect().right <= document.querySelector('.mail-actions').getBoundingClientRect().left,
-            signInInside: document.querySelector('.mail-actions').getBoundingClientRect().right <= end + 0.5,
+            leadingGap: rect.left - document.querySelector('.mail-bar-title').getBoundingClientRect().right,
+            trailingGap: actions.left - rect.right,
+            centerOffset: (rect.left + rect.right - document.documentElement.clientWidth) / 2,
+            signInInside: actions.right <= end + 0.5,
             height: document.querySelector('.mail-bar').offsetHeight,
           };
         });
         const state = `${width}px${font ? ' in a wide stand-in font' : ''}`;
         assert.equal(bar.inline, width > 1024, `${state}: links in the bar`);
         assert.equal(bar.menu, width <= 1024, `${state}: the ≡ menu`);
-        if (bar.inline) assert.ok(bar.linksBeforeSignIn, `${state}: the links end before Sign in`);
+        if (bar.inline) {
+          assert.ok(Math.min(bar.leadingGap, bar.trailingGap) >= 15, `${state}: space on both sides of the links`);
+          if (width >= 1440) assert.ok(Math.abs(bar.centerOffset) <= 1, `${state}: navigation centered on the page`);
+        }
         assert.ok(bar.signInInside, `${state}: Sign in stays inside the bar`);
         assert.equal(bar.height, Math.round(Math.min(100, Math.max(68, width * .0855))), `${state}: the bar keeps one row`);
       } finally { await context.close(); }
