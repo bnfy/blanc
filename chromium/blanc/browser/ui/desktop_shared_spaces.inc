@@ -108,6 +108,10 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
     base::DictValue native_bindings;
     auto* model = owner ? owner->browser->GetTabStripModel() : nullptr;
     const auto* old = record.FindDict("sharedCapture");
+    // What a saved capture may name: nothing while the Space is still linked
+    // on disk to an account Sync has left (Unlink).
+    const bool left = Left(old);
+    const auto* named = left ? nullptr : old;
     const auto* native_groups = record.FindList("groups");
     const auto native_order = model ? GroupsInOrder(model) : std::vector<tab_groups::TabGroupId>();
     for (size_t i = 0; native_groups && i < native_groups->size(); ++i) {
@@ -122,7 +126,7 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
         native_bindings.Set(local, id);
         if (id != local) SetWindowSharedGroup(owner->browser, local, id);
       }
-      if (!model) {
+      if (!model && !left) {
         if (const auto* saved = g.FindString("sharedId")) id = *saved;
         else if (old) if (const auto* previous = At(*old, "groups", i); previous && previous->is_dict())
           if (const auto* prior_id = previous->GetDict().FindString("id")) id = *prior_id;
@@ -142,9 +146,9 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
           .Set("color", color ? base::Value(*color) : base::Value())
           .Set("collapsed", fields ? group.FindBoolByDottedPath("collapsed.v").value_or(false) : group.FindBool("collapsed").value_or(false)));
     };
-    if (old && old->FindList("groups")) for (const auto& value : *old->FindList("groups")) {
+    if (named && named->FindList("groups")) for (const auto& value : *named->FindList("groups")) {
       const auto* id = value.GetDict().FindString("id");
-      const auto* members = old->FindList("groupIds");
+      const auto* members = named->FindList("groupIds");
       if (id && (!members || !std::ranges::any_of(*members, [&](const auto& v) {return v.is_string() && v.GetString() == *id;})))
         append_empty(*id, value.GetDict(), false);
     }
@@ -160,15 +164,17 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
       std::string local = page ? TabIdentity(page) : "";
       if (local.empty() && old) if (const auto* v = At(*old, "localIds", i); v && v->is_string()) local = v->GetString();
       std::string shared;
-      if (!local.empty() && bindings_.contains(local)) shared = bindings_.at(local);
-      if (shared.empty() && page) shared = SharedTabId(page);
-      if (shared.empty() && !page) if (const auto* id = tab.FindString("sharedId")) shared = *id;
-      if (shared.empty() && old) {
-        const auto* locals = old->FindList("localIds");
+      if (!left) {
+        if (!local.empty() && bindings_.contains(local)) shared = bindings_.at(local);
+        if (shared.empty() && page) shared = SharedTabId(page);
+        if (shared.empty() && !page) if (const auto* id = tab.FindString("sharedId")) shared = *id;
+      }
+      if (shared.empty() && named) {
+        const auto* locals = named->FindList("localIds");
         for (size_t j = 0; locals && j < locals->size(); ++j)
           if ((*locals)[j].is_string() && (*locals)[j].GetString() == local)
-            if (const auto* v = At(*old, "tabIds", j); v && v->is_string()) shared = v->GetString();
-        if (!page) if (const auto* v = At(*old, "tabIds", i); v && v->is_string()) shared = v->GetString();
+            if (const auto* v = At(*named, "tabIds", j); v && v->is_string()) shared = v->GetString();
+        if (!page) if (const auto* v = At(*named, "tabIds", i); v && v->is_string()) shared = v->GetString();
       }
       if (!local.empty() && !shared.empty()) bindings_[local] = shared;
       if (page && owner) SetSharedTabId(owner->browser, page, shared);
@@ -192,10 +198,53 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
     for (const char* key : {"splits", "splitIds"}) if (const auto* value = record.Find(key)) out.Set(key, value->Clone());
     return out;
   }
+  // Sync left its account. A shared identity means something only there, so
+  // none may name a tab or a group in the next one: not this table's, an open
+  // page's, nor a kept page's. The runner unlinks its rows at the same moment;
+  // the saved records follow with its next answer, and until they have, no
+  // pass reads an identity from them or calls those Spaces linked. Named one by
+  // one, so a Space shared in the next account meanwhile is not held back.
+  void Unlink() {
+    left_.clear();
+    const auto leave = [&](const base::DictValue* from) {
+      if (const auto* id = from ? from->FindString("sharedId") : nullptr) left_.insert(*id);
+    };
+    if (const auto* items = profile_->GetPrefs()->GetDict(kSpacesMetaPref).FindDict("items"))
+      for (auto [id, item] : *items) leave(item.GetIfDict());
+    for (auto [id, record] : disk_) if (record.is_dict()) leave(record.GetDict().FindDict("sharedCapture"));
+    bindings_.clear(); group_bindings_.clear(); group_records_.clear();
+    for (auto* owner : Owner::Live()) if (owner->browser->GetProfile() == profile_) {
+      auto* model = owner->browser->GetTabStripModel();
+      for (int i = 0; i < model->count(); ++i) SetSharedTabId(owner->browser, model->GetWebContentsAt(i), "");
+      ClearWindowSharedGroups(owner->browser);
+    }
+    if (auto* hold = SpaceHold::Get(profile_)) for (auto& space : hold->spaces())
+      for (auto& tab : space.tabs) if (auto* page = hold->Contents(tab)) SetSharedTabId(hold->window(), page, "");
+    refreshed_ = base::TimeTicks(); Refresh();
+  }
+  // Whether this row or saved capture is linked to an account Sync has left.
+  bool Left(const base::DictValue* row) const {
+    const auto* id = row && !left_.empty() ? row->FindString("sharedId") : nullptr;
+    return id && left_.contains(*id);
+  }
+  // Whether a listed Space still is, on disk or in the menu.
+  bool AnyLeft(const base::DictValue& records) const {
+    const auto& metadata = profile_->GetPrefs()->GetDict(kSpacesMetaPref);
+    const auto* items = metadata.FindDict("items");
+    const auto* order = metadata.FindList("order");
+    if (items && order) for (const auto& id : *order) {
+      const auto* item = id.is_string() ? items->FindDict(id.GetString()) : nullptr;
+      const auto* record = item ? records.FindDict(id.GetString()) : nullptr;
+      if (!record || unheld_.contains(id.GetString())) continue;
+      if (Left(item) || Left(record->FindDict("sharedCapture"))) return true;
+    }
+    return false;
+  }
   void Loaded(base::DictValue result) {
     const auto* records = result.FindDict("records");
     if (!records) {pending_ = false; return;}
     disk_ = records->Clone();
+    if (!left_.empty() && !AnyLeft(*records)) left_.clear();
     std::erase_if(group_records_, [&](const auto& entry) {
       for (auto* owner : Owner::Live()) if (owner->browser->GetProfile() == profile_ &&
           entry.first == WindowIdentity(owner->browser) + ":" + owner->space_name) return false;
@@ -217,6 +266,7 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
       if (const auto* shared = record->FindDict("sharedCapture"))
         for (const char* key : {"sharedId", "sharedLink", "recoveredFrom"})
           if (const auto* value = shared->Find(key)) row.Set(key, value->Clone());
+      if (Left(&row)) for (const char* key : {"sharedId", "sharedLink"}) row.Remove(key);
       for (auto* owner : Owner::Live()) if (owner->browser->GetProfile() == profile_ && owner->space_name == id.GetString()) {
         auto capture = CaptureNativeSpace(owner->browser);
         base::DictValue win;
@@ -287,6 +337,7 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
       if (auto* hold = SpaceHold::Get(profile_); hold && hold->Find(*id)) open = true;
       auto record = open && disk_.FindDict(*id) ? disk_.FindDict(*id)->Clone() : ToRecord(row, disk_.FindDict(*id));
       if (!ValidSpace(record)) { unheld.Set(*id, row.Clone()); continue; }
+      if (open && !row.contains("sharedId") && !row.contains("recoveredFrom")) ForgetIdentities(record);
       record.Set("sharedCapture", row.Clone());
       auto replacement = base::DictValue().Set("after", std::move(record));
       if (const auto* before = disk_.Find(*id)) replacement.Set("before", before->Clone());
@@ -342,6 +393,13 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
           for (auto* owner : Owner::Live()) if (owner->browser->GetProfile() == self->profile_ && owner->view)
             owner->view->GetWebContents()->GetPrimaryMainFrame()->ExecuteJavaScript(u"window.BlancPrototypeHost?.spacesChanged()", base::NullCallback());
         }, weak_.GetWeakPtr(), profile_->GetPrefs()->GetDict(kSpacesMetaPref).Clone(), std::move(meta), revision, value.FindList("restored") ? value.FindList("restored")->Clone() : base::ListValue()));
+  }
+  // A Space that is linked to nothing. An open one's record otherwise stays as
+  // it is, and showing one set aside puts its identities back on the pages.
+  static void ForgetIdentities(base::DictValue& record) {
+    for (const char* key : {"tabs", "groups"})
+      if (auto* entries = record.FindList(key))
+        for (auto& entry : *entries) if (entry.is_dict()) entry.GetDict().Remove("sharedId");
   }
   static base::DictValue ToRecord(const base::DictValue& row, const base::DictValue* prior) {
     base::ListValue tabs, groups;
@@ -637,6 +695,8 @@ class DesktopSpaces final : public base::SupportsUserData::Data,
   // Rows of the runner's list this build could not hold, by Space id.
   base::DictValue unheld_;
   bool pending_ = false;
+  // Shared Spaces of an account Sync has left that are still linked on disk.
+  std::set<std::string> left_;
   std::set<std::string> restoring_;
   base::TimeTicks refreshed_;
   base::WeakPtrFactory<DesktopSpaces> weak_{this};
@@ -646,6 +706,7 @@ DesktopSpaces::DesktopSpaces(Profile* profile, blanc::DesktopSyncService* servic
     : profile_(profile), service_(service) {service_->AddObserver(this);}
 DesktopSpaces::~DesktopSpaces() {service_->RemoveObserver(this);}
 void DesktopSpaces::OnSyncEvent(const std::string& event, const std::string& json) {
+    if (event == "account") {Unlink(); return;}
     if (!base::StartsWith(event, "desktop-spaces-")) return;
     auto value = base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC);
     if (!value) return;
