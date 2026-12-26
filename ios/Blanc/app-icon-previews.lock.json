@@ -1,6 +1,11 @@
 {
   "icons": {
     "AppIcon": {
+      "package": "2f880f091b65644801f136b01f91a23047630415c642311efada7bdbd2395ed0",
+      "light": "f97dcaa699a62aa83faaef7a106f280c26794b37c5aa85844c6d5740efe0392e",
+      "dark": "573d70641c4ce7a4061dd58c4b61e220cec5cccf22ec2e1b3845b136ab3a37c9"
+    },
+    "Sunrise": {
       "package": "768dcac39b87aac1dac2d40c53a34cd2abebf2b10dcb31fae3ef3b2298c419ed",
       "light": "1c619663b59f72c2f62cf3c7b8928dc633219e2cf7c51f3f8ba244f6c67297af",
       "dark": "d99f6096021c17eac161c1fe0c415137c117b95ec5a1b3d69a304cc16f54631b"

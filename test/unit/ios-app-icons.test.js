@@ -11,17 +11,18 @@ const packageDir = (icon) => path.join(ROOT, IOS_APP_ICON_DIR, `${icon.nativeNam
 const iconDocument = (icon) => JSON.parse(fs.readFileSync(path.join(packageDir(icon), 'icon.json'), 'utf8'));
 const byName = (name) => IOS_APP_ICONS.find((icon) => icon.nativeName === name);
 
-const IPHONE_ONLY = ['sunrise-amber-glass', 'sunrise-bronze', 'sunrise-dawn'];
+const IPHONE_ONLY = ['blanc-2', 'sunrise-amber-glass', 'sunrise-bronze', 'sunrise-dawn'];
 const AUTHORED = 'SunriseAmberGlass';
 
-test('Sunrise is the primary iOS icon and Sunrise Amber Glass is a named alternate', () => {
+test('Blanc 2 is the primary iOS icon and the Sunrise family remains available', () => {
   assert.deepEqual(IOS_APP_ICONS.map((icon) => icon.id), [
-    'sunrise', 'sunrise-amber-glass', 'sunrise-bronze', 'sunrise-gold', 'sunrise-dawn', 'sunrise-dark', 'sunrise-spectrum', 'sunrise-amber',
+    'blanc-2', 'sunrise', 'sunrise-amber-glass', 'sunrise-bronze', 'sunrise-gold', 'sunrise-dawn', 'sunrise-dark', 'sunrise-spectrum', 'sunrise-amber',
   ]);
   assert.deepEqual(IOS_APP_ICONS.map((icon) => icon.nativeName), [
-    'AppIcon', 'SunriseAmberGlass', 'SunriseBronze', 'SunriseGold', 'SunriseDawn', 'SunriseDark', 'SunriseSpectrum', 'SunriseAmber',
+    'AppIcon', 'Sunrise', 'SunriseAmberGlass', 'SunriseBronze', 'SunriseGold', 'SunriseDawn', 'SunriseDark', 'SunriseSpectrum', 'SunriseAmber',
   ]);
-  assert.equal(byName('AppIcon').label, 'Sunrise');
+  assert.equal(byName('AppIcon').label, 'Blanc 2');
+  assert.equal(byName('Sunrise').label, 'Sunrise');
   assert.equal(byName('SunriseAmberGlass').label, 'Sunrise Amber Glass');
   assert.equal(byName('SunriseBronze').label, 'Sunrise Bronze');
   assert.equal(byName('SunriseDawn').label, 'Sunrise Dawn');
@@ -111,7 +112,7 @@ test('the previews lock matches every package', () => {
 test('reused packages match their Mac layers byte for byte', () => {
   const same = (packaged, source) => assert.deepEqual(
     fs.readFileSync(packaged), fs.readFileSync(path.join(ROOT, source)), path.relative(ROOT, packaged));
-  for (const name of ['AppIcon', 'SunriseDark']) {
+  for (const name of ['Sunrise', 'SunriseDark']) {
     same(path.join(packageDir(byName(name)), 'Assets/sunrise-mark.png'), 'build/app-icons/Icon.icon/Assets/sunrise-mark.png');
   }
   for (const name of ['SunriseSpectrum', 'SunriseAmber']) {
@@ -167,4 +168,19 @@ test('package digests ignore dotfiles such as Finder\'s .DS_Store', () => {
   } finally {
     fs.rmSync(copy, { recursive: true, force: true });
   }
+});
+
+test('the primary iOS icon uses the orange Island mark on light and dark ink', async () => {
+  const sharp = require('sharp');
+  const icon = byName('AppIcon');
+  const doc = iconDocument(icon);
+  const layer = doc.groups[0].layers[0];
+  assert.equal(layer['image-name'], 'blanc-2.png');
+  assert.equal(layer.glass, true);
+  const dark = doc['fill-specializations'].find(s => s.appearance === 'dark');
+  assert.notDeepEqual(dark.value, doc.fill);
+  const mark = await sharp(path.join(ROOT, 'chromium/blanc/island/icons/blanc-2.svg'))
+    .resize(864, 864).extend({top: 80, bottom: 80, left: 80, right: 80, background: '#00000000'}).raw().toBuffer();
+  const art = await sharp(path.join(packageDir(icon), 'Assets', layer['image-name'])).raw().toBuffer();
+  assert.ok(art.equals(mark), 'primary icon artwork matches the Island');
 });
