@@ -1,0 +1,308 @@
+diff -ruN a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
+--- a/chrome/android/BUILD.gn
++++ b/chrome/android/BUILD.gn
+@@ -517,6 +517,7 @@
+       "//blanc/android:island_java",  # Blanc (patch 0104)
+       "//blanc/android:island_ui_java",
+       "//blanc/android:island_view_java",
++      "//blanc/android:reader_ui_java",  # patch 0134
+       "//blanc/android:settings_chromium_java",
+       "//blanc/android:settings_java",
+       "//blanc/android:settings_model_java",
+diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
+@@ -148,7 +148,7 @@
+  * class is not intended to be extended.
+  */
+ @NullMarked
+-class TabImpl implements Tab {
++public class TabImpl implements Tab {  // Blanc (patch 0134): public
+     /** Used for logging. */
+     private static final String TAG = "Tab";
+ 
+@@ -2684,7 +2684,8 @@
+         mWebContentsDelegate = new TabWebContentsDelegateAndroidImpl(this, delegate);
+     }
+ 
+-    private TabContextMenuPopulatorFactory createTabContextMenuPopulatorFactory() {
++    // Blanc (patch 0134): public, for the reading page over the tab.
++    public TabContextMenuPopulatorFactory createTabContextMenuPopulatorFactory() {
+         assumeNonNull(mDelegateFactory);
+         ContextMenuPopulatorFactory contextMenuPopulatorFactory =
+                 mDelegateFactory.createContextMenuPopulatorFactory(this);
+diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
+@@ -906,6 +906,10 @@
+     public void onDestroy() {
+         destroyInAppUpdate();
+ 
++        if (mBlancReader != null) {
++            mBlancReader.destroy();
++            mBlancReader = null;
++        }
+         if (mBlancIsland != null) {
+             mBlancIsland.destroy();
+             mBlancIsland = null;
+@@ -1390,7 +1394,25 @@
+                                 showBlancFind();
+                             }
+ 
++                            // Reader Mode (patch 0134).
+                             @Override
++                            public void reader() {
++                                toggleBlancReader();
++                            }
++
++                            @Override
++                            public boolean readerAvailable() {
++                                return mBlancReader != null
++                                        && mBlancReader.available(mActivityTabProvider.get());
++                            }
++
++                            @Override
++                            public boolean readerActive() {
++                                return mBlancReader != null
++                                        && mBlancReader.active(mActivityTabProvider.get());
++                            }
++
++                            @Override
+                             public void notice(String text) {
+                                 android.widget.Toast.makeText(mActivity, text, android.widget.Toast.LENGTH_LONG).show();
+                             }
+@@ -1554,6 +1576,11 @@
+         org.chromium.content_public.browser.WebContents contents =
+                 tab == null ? null : tab.getWebContents();
+         if (tab == null || contents == null) return;
++        // While reading, Find searches the article (patch 0134).
++        if (mBlancReader != null && mBlancReader.active(tab)) {
++            findInBlancReader(mBlancReader, tab);
++            return;
++        }
+         org.chromium.components.find_in_page.FindInPageBridge bridge =
+                 new org.chromium.components.find_in_page.FindInPageBridge(contents);
+         org.chromium.blanc.find.FindCapsule capsule =
+@@ -1595,9 +1622,113 @@
+                 d -> {
+                     tab.removeObserver(results);
+                     bridge.destroy();
++                });
++    }
++
++    private void findInBlancReader(org.chromium.blanc.reader.ReaderCoordinator reader, Tab tab) {
++        org.chromium.blanc.find.FindCapsule capsule =
++                org.chromium.blanc.find.FindCapsule.show(
++                        mActivity,
++                        new org.chromium.blanc.find.FindCapsule.Finder() {
++                            @Override
++                            public void find(String text, boolean forward) {
++                                reader.find(tab, text, forward);
++                            }
++
++                            @Override
++                            public void stop() {
++                                reader.stopFind(tab);
++                            }
++                        },
++                        tab.isIncognito());
++        reader.setFindListener(
++                new org.chromium.blanc.reader.ReaderCoordinator.FindListener() {
++                    @Override
++                    public void onResult(int active, int total) {
++                        capsule.setResult(active, total);
++                    }
++
++                    @Override
++                    public void onClosed() {
++                        capsule.dismiss();
++                    }
+                 });
++        capsule.setOnDismissListener(d -> reader.setFindListener(null));
+     }
+ 
++    // Reader Mode (patch 0134): the reading page over the tab's own and under the Island.
++    private org.chromium.blanc.reader.@Nullable ReaderCoordinator mBlancReader;
++
++    private void toggleBlancReader() {
++        Tab tab = mActivityTabProvider.get();
++        if (mBlancReader != null && tab != null) mBlancReader.toggle(tab);
++    }
++
++    // A link chosen in an article counts as the article's, as one tapped on its page does.
++    private static org.chromium.content_public.browser.LoadUrlParams blancArticleLink(Tab tab, String url) {
++        org.chromium.content_public.browser.LoadUrlParams params =
++                new org.chromium.content_public.browser.LoadUrlParams(
++                        url, org.chromium.ui.base.PageTransition.LINK);
++        org.chromium.content_public.browser.WebContents page = tab.getWebContents();
++        org.chromium.content_public.browser.RenderFrameHost frame =
++                page == null ? null : page.getMainFrame();
++        if (frame != null) params.setInitiatorOrigin(frame.getLastCommittedOrigin());
++        return params;
++    }
++
++    private void createBlancReader(TabModelSelector selector, IslandCoordinator island) {
++        mBlancReader =
++                new org.chromium.blanc.reader.ReaderCoordinator(
++                        mActivity,
++                        mCompositorViewHolderSupplier.asNonNull().get(),
++                        mTabObscuringHandlerSupplier.get(),
++                        mActivityTabProvider.asObservable(),
++                        selector,
++                        mWindowAndroid.getInsetObserver(),
++                        new org.chromium.blanc.reader.ReaderCoordinator.Callbacks() {
++                            @Override
++                            public void notAnArticle() {
++                                android.widget.Toast.makeText(
++                                                mActivity,
++                                                org.chromium.blanc.island.R.string.blanc_reader_unavailable,
++                                                android.widget.Toast.LENGTH_LONG)
++                                        .show();
++                            }
++
++                            @Override
++                            public void load(Tab tab, String url) {
++                                tab.loadUrl(blancArticleLink(tab, url));
++                            }
++
++                            @Override
++                            public void openTab(Tab tab, String url, boolean background) {
++                                mTabCreatorManagerSupplier
++                                        .asNonNull()
++                                        .get()
++                                        .getTabCreator(tab.isIncognito())
++                                        .createNewTab(
++                                                blancArticleLink(tab, url),
++                                                background
++                                                        ? TabLaunchType.FROM_LONGPRESS_BACKGROUND
++                                                        : TabLaunchType.FROM_LINK,
++                                                tab);
++                            }
++
++                            @Override
++                            public org.chromium.components.embedder_support.contextmenu
++                                            .ContextMenuPopulatorFactory
++                                    linkMenu(Tab tab) {
++                                return ((org.chromium.chrome.browser.tab.TabImpl) tab)
++                                        .createTabContextMenuPopulatorFactory();
++                            }
++
++                            @Override
++                            public void changed() {
++                                island.pageChanged();
++                            }
++                        });
++    }
++
+     // The Sunrise menu (A1 Task 7): Favorites, Share and New Private Tab, as on the iPhone.
+     private void showBlancMenu(View anchor, Tab tab) {
+         GURL url = tab.getUrl();
+@@ -1617,6 +1748,8 @@
+         context.canFavorite = bookmarks.isBookmarkModelLoaded();
+         context.favorite = context.canFavorite && bookmarks.isBookmarked(url);
+         context.loading = tab.isLoading();
++        context.readerAvailable = mBlancReader != null && mBlancReader.available(tab);
++        context.readerActive = mBlancReader != null && mBlancReader.active(tab);
+         org.chromium.content_public.browser.WebContents contents = tab.getWebContents();
+         context.desktopSite =
+                 contents != null && contents.getNavigationController().getUseDesktopUserAgent();
+@@ -1681,6 +1814,11 @@
+                         ((org.chromium.chrome.browser.app.ChromeActivity) mActivity)
+                                 .onMenuOrKeyboardAction(
+                                         R.id.request_desktop_site_id, /* fromMenu= */ true, null, null);
++                    }
++
++                    @Override
++                    public void toggleReader() {
++                        toggleBlancReader();
+                     }
+ 
+                     @Override
+@@ -1858,9 +1996,25 @@
+ 
+                             @Override
+                             public @Nullable View pageView() {
+-                                return mCompositorViewHolderSupplier.get();
++                                View reader =
++                                        mBlancReader == null
++                                                ? null
++                                                : mBlancReader.view(mActivityTabProvider.get());
++                                return reader == null ? mCompositorViewHolderSupplier.get() : reader;
+                             }
+ 
++                            // Reader Mode (patch 0134).
++                            @Override
++                            public org.chromium.content_public.browser.@Nullable WebContents readerPage(
++                                    @Nullable Tab tab) {
++                                return mBlancReader == null ? null : mBlancReader.contents(tab);
++                            }
++
++                            @Override
++                            public void exitReader(Tab tab) {
++                                if (mBlancReader != null) mBlancReader.exit(tab);
++                            }
++
+                             // Blanc (patch 0112): the color at the page's top changed.
+                             @Override
+                             public void onTopColorChanged() {
+@@ -1869,6 +2023,7 @@
+                                 }
+                             }
+                         });
++        createBlancReader(selector, mBlancIsland);
+         // Blanc (patch 0114): the first-minute walkthrough over the Start Page (A5c).
+         org.chromium.blanc.firstrun.FirstMinute.start(
+                 mActivity,
+diff -ruN a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1086,6 +1086,7 @@
+     ":universal_web_contents_observers",
+     "//blanc/android:blocker_bridge",
+     "//blanc/android:page_pinch_bridge",
++    "//blanc/android:reader",
+     "//blanc/android:top_color_bridge",
+     "//blanc/android:sync_bridge",
+     "//blanc/android:launch_ping_bridge",  # Blanc (patch 0115)
+diff -ruN a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
+--- a/chrome/browser/ui/webui/BUILD.gn
++++ b/chrome/browser/ui/webui/BUILD.gn
+@@ -178,6 +178,7 @@
+     # page's folder rules shared with desktop.
+     sources += blanc_android_browser_sources
+     deps += [
++      "//blanc/android:reader",  # patch 0134
+       "//blanc/android/pages_resources",
+       "//blanc/browser/sync:favorite_helpers",
+     ]
+diff -ruN a/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
+--- a/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
++++ b/chrome/browser/ui/webui/chrome_untrusted_web_ui_configs.cc
+@@ -41,6 +41,7 @@
+ #endif  // !BUILDFLAG(IS_ANDROID)
+ 
+ #if BUILDFLAG(IS_ANDROID)
++#include "blanc/android/browser/reader_ui.h"  // Blanc (patch 0134)
+ #include "chrome/browser/ui/android/lens/lens_overlay_untrusted_ui_android.h"
+ #endif  // BUILDFLAG(IS_ANDROID)
+ 
+@@ -97,6 +98,8 @@
+ #if BUILDFLAG(IS_ANDROID)
+   map.AddUntrustedWebUIConfig(
+       std::make_unique<lens::LensOverlayUntrustedUIAndroidConfig>());
++  map.AddUntrustedWebUIConfig(
++      std::make_unique<blanc::android::ReaderUIConfig>());  // Blanc (patch 0134)
+ #else
+   map.AddUntrustedWebUIConfig(
+       std::make_unique<DrivePickerUntrustedHostUIConfig>());
+diff -ruN a/chrome/common/chrome_isolated_world_ids.h b/chrome/common/chrome_isolated_world_ids.h
+--- a/chrome/common/chrome_isolated_world_ids.h
++++ b/chrome/common/chrome_isolated_world_ids.h
+@@ -34,6 +34,7 @@
+   // extensions/renderer/script_injection.cc, and are are greater than or equal
+   // to this number.
+   ISOLATED_WORLD_ID_BLANC_COSMETICS,
++  ISOLATED_WORLD_ID_BLANC_READER,
+   ISOLATED_WORLD_ID_EXTENSIONS
+ };
+ // LINT.ThenChange(//chrome/android/java/src/org/chromium/chrome/browser/common/ChromeIsolatedWorldIds.java)

@@ -39,7 +39,8 @@ export const ANDROID_KEYS = [
   'spaces.color.slate', 'tabGroups.closedToast', 'tabMenu.duplicate', 'tabMenu.moveToGroup', 'tabMenu.mute',
   'tabMenu.newGroup', 'tabMenu.pin', 'tabMenu.removeFromGroup', 'tabMenu.unmute', 'tabMenu.unpin', 'tabs.closedToast',
   'ws.editor.done',
-  // Find in page (A2 Task 6).
+  // Reader Mode and Find in page (A2 Task 6).
+  'reader.enter', 'reader.exit', 'reader.title', 'reader.unavailable', 'slash.reader.hint',
   'find.next', 'find.placeholder', 'find.prev', 'menu.findInPage',
   // Blocking (A3 Task 5), the iPhone's and desktop's words.
   'newtab.startup.failed', 'newtab.startup.retry', 'shield.adBlocking', 'shield.count.globalOff', 'shield.count.none',

@@ -207,9 +207,10 @@ export class Device {
     await this.waitForUrl(url);
   }
 
-  async targets() {
+  // The tabs' pages; `type` null gives everything DevTools lists.
+  async targets(type = 'page') {
     try {
-      return (await (await fetch(`http://localhost:${DEVTOOLS_PORT}/json`, devtoolsRequest(5000))).json()).filter(t => t.type === 'page');
+      return (await (await fetch(`http://localhost:${DEVTOOLS_PORT}/json`, devtoolsRequest(5000))).json()).filter(t => !type || t.type === type);
     } catch {
       return [];
     }
@@ -223,6 +224,13 @@ export class Device {
     return null;
   }
   visibleUrl() { return this.page('location.href'); }
+
+  // `expression` in the open Reader Mode page, or null. It isn't a tab, so DevTools doesn't list it
+  // as a page, and the article's own page stays open under it.
+  async reader(expression = 'location.href') {
+    const target = (await this.targets(null)).find(t => t.url.startsWith('chrome-untrusted://blanc-reader/'));
+    return target ? evaluate(target, expression) : null;
+  }
 
   // `what` names the wait in its timeout error. Pass a function when the error should report a value
   // the condition reads, because a plain string is built before the first read.

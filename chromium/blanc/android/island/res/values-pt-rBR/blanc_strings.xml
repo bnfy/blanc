@@ -74,6 +74,11 @@
     <string name="blanc_tab_menu_unpin">Desafixar aba</string>
     <string name="blanc_tabs_closed_toast">Aba fechada</string>
     <string name="blanc_ws_editor_done">Concluído</string>
+    <string name="blanc_reader_enter">Entrar no modo de leitura</string>
+    <string name="blanc_reader_exit">Sair do modo de leitura</string>
+    <string name="blanc_reader_title">Modo de leitura</string>
+    <string name="blanc_reader_unavailable">O modo de leitura não encontrou um artigo nesta página.</string>
+    <string name="blanc_slash_reader_hint">Leia este artigo com texto ajustável e menos distrações</string>
     <string name="blanc_find_next">Próxima ocorrência</string>
     <string name="blanc_find_placeholder">Localizar na página</string>
     <string name="blanc_find_prev">Ocorrência anterior</string>

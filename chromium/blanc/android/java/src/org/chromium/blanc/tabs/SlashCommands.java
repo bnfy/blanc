@@ -13,9 +13,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * The palette's slash commands, in Blanc for iPhone's order (SlashCommand.swift). Commands whose
- * feature Android doesn't have yet are left out of {@link #available()} until their milestone:
- * /reader (after A2).
+ * The palette's slash commands, in Blanc for iPhone's order (SlashCommand.swift). A command whose
+ * feature Android doesn't have yet is left out of {@link #available()}.
  */
 @NullMarked
 public final class SlashCommands {
@@ -37,7 +36,7 @@ public final class SlashCommands {
 
     private static final Set<Kind> BUILT =
             EnumSet.of(Kind.FAVORITES, Kind.HISTORY, Kind.SETTINGS, Kind.SYNC, Kind.NEW, Kind.PRIVATE, Kind.CLOSE, Kind.REOPEN,
-                    Kind.GROUP, Kind.UNGROUP, Kind.CLOSE_GROUP, Kind.SEND, Kind.FIND, Kind.BLOCK_ADS, Kind.ALLOW_ADS, Kind.THEME, Kind.SPACE);
+                    Kind.GROUP, Kind.UNGROUP, Kind.CLOSE_GROUP, Kind.SEND, Kind.READER, Kind.FIND, Kind.BLOCK_ADS, Kind.ALLOW_ADS, Kind.THEME, Kind.SPACE);
 
     private SlashCommands() {}
 

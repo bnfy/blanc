@@ -83,9 +83,14 @@ test('outbound release session launches release package and reads release NetLog
     fs.writeFileSync(`${dir}/sleep`, '#!/bin/sh\nexit 0\n', {mode: 0o755});
     fs.writeFileSync(`${dir}/netlog`, JSON.stringify(netlog));
     const r = spawnSync(process.execPath, [fileURLToPath(new URL('../tests/android/outbound-gate.mjs', import.meta.url)), '--apk', `${dir}/fixture.apk`, '--avd', 'fixture', '--package', 'me.bnfy.blanc', '--evidence', `${dir}/evidence`], {encoding: 'utf8', env: {...process.env, PATH: `${dir}:${process.env.PATH}`, TRACE: `${dir}/trace`, NETLOG: `${dir}/netlog`}});
-    assert.equal(r.status, 0, r.stderr);
-    const trace = fs.readFileSync(`${dir}/trace`, 'utf8'); assert.match(trace, /pm clear me\.bnfy\.blanc\n/); assert.match(trace, /\/data\/data\/me\.bnfy\.blanc\/cache\/blanc-netlog.json/); assert.doesNotMatch(trace, /me\.bnfy\.blanc\.dev/);
-    assert.equal(JSON.parse(fs.readFileSync(`${dir}/evidence/outbound-android.json`)).package, 'me.bnfy.blanc');
+    // This adb has no screen, so Reader Mode never opens, and the gate says so rather than pass.
+    assert.equal(r.status, 1, r.stderr);
+    const trace = fs.readFileSync(`${dir}/trace`, 'utf8'); assert.match(trace, /pidof me\.bnfy\.blanc\n/); assert.match(trace, /pm clear me\.bnfy\.blanc\n/); assert.match(trace, /\/data\/data\/me\.bnfy\.blanc\/cache\/blanc-netlog.json/); assert.doesNotMatch(trace, /me\.bnfy\.blanc\.dev/);
+    const report = JSON.parse(fs.readFileSync(`${dir}/evidence/outbound-android.json`));
+    assert.equal(report.package, 'me.bnfy.blanc');
+    assert.equal(report.verdict, 'not-run');
+    assert.deepEqual(report.problems, ['the session never opened Reader Mode']);
+    assert.equal(report.hosts['example.org'], 1);
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });
 for (const pkg of ['me.bnfy.blanc', 'me.bnfy.blanc.dev']) test(`acceptance ${pkg} preferences and renderer counts target selected package`, () => {

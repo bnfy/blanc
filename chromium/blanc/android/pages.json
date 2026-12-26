@@ -42,7 +42,11 @@
     "notices/CHROMIUM-FORK-NOTICES.txt",
     "notices/LICENSE.txt",
     "notices/THIRD-PARTY-NOTICES.txt",
-    "pages.css"
+    "pages.css",
+    "reader/extract.generated.js",
+    "reader/reader-adapter.js",
+    "reader/reader.css",
+    "reader/reader.html"
   ],
   "start": {
     "from": "blanc/island/pages",
@@ -98,6 +102,16 @@
         "file": "whats-new.js",
         "from": "blanc/island/whats-new.js"
       }
+    ]
+  },
+  "reader": {
+    "from": "../src/renderer/pages",
+    "files": [
+      "reader-content.js",
+      "reader-probe.generated.js",
+      "reader-purify.generated.js",
+      "reader.js",
+      "source-serif-4-regular.woff2"
     ]
   },
   "brandFiles": [

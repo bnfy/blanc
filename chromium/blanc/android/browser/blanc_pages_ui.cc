@@ -925,6 +925,20 @@ void ServePage(const std::string& file, bool start_page, content::WebUIDataSourc
 
 }  // namespace
 
+void LoadPageFile(const std::string& name, content::WebUIDataSource::GotDataCallback callback) {
+  const base::FilePath root = pages_resources::DiskRoot();
+  if (root.empty()) return std::move(callback).Run(pages_resources::Find(name));
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_BLOCKING},
+      base::BindOnce([](base::FilePath root, std::string name) {
+        auto bytes = pages_resources::ReadFromDisk(root, name);
+        return bytes ? bytes : pages_resources::Find(name);
+      }, root, name),
+      std::move(callback));
+}
+
+std::string PagesStringsFile() { return StringsFile(); }
+
 PagesUIConfig::PagesUIConfig() : DefaultWebUIConfig("chrome", kPagesHost) {}
 
 PagesUI::PagesUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
@@ -946,19 +960,12 @@ PagesUI::PagesUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
         }
         // The fork's Start Page is served only as the Start Page, at newtab.html.
         if (file.starts_with("start/") && file.ends_with(".html")) return std::move(callback).Run(nullptr);
+        // The reading page's files are reader_ui.cc's.
+        if (file.starts_with("reader/")) return std::move(callback).Run(nullptr);
         const bool start_page = file == "newtab.html";
         const std::string key = file == "strings.js" ? StringsFile() : start_page ? "start/newtab.html" : file;
         auto serve = base::BindOnce(&ServePage, file, start_page, std::move(callback));
-        // A preview build started with --blanc-pages-dir reads the folder first (pages_disk.h).
-        const base::FilePath root = pages_resources::DiskRoot();
-        if (root.empty()) return std::move(serve).Run(pages_resources::Find(key));
-        base::ThreadPool::PostTaskAndReplyWithResult(
-            FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_BLOCKING},
-            base::BindOnce([](base::FilePath root, std::string key) {
-              auto bytes = pages_resources::ReadFromDisk(root, key);
-              return bytes ? bytes : pages_resources::Find(key);
-            }, root, key),
-            std::move(serve));
+        LoadPageFile(key, std::move(serve));
       }));
   web_ui->AddMessageHandler(std::make_unique<PagesHandler>());
 }

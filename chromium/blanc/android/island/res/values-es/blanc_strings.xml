@@ -74,6 +74,11 @@
     <string name="blanc_tab_menu_unpin">Soltar pestaña</string>
     <string name="blanc_tabs_closed_toast">Pestaña cerrada</string>
     <string name="blanc_ws_editor_done">Listo</string>
+    <string name="blanc_reader_enter">Entrar en modo de lectura</string>
+    <string name="blanc_reader_exit">Salir del modo de lectura</string>
+    <string name="blanc_reader_title">Modo de lectura</string>
+    <string name="blanc_reader_unavailable">El modo de lectura no encontró ningún artículo en esta página.</string>
+    <string name="blanc_slash_reader_hint">Lee este artículo con texto ajustable y menos distracciones</string>
     <string name="blanc_find_next">Coincidencia siguiente</string>
     <string name="blanc_find_placeholder">Buscar en la página</string>
     <string name="blanc_find_prev">Coincidencia anterior</string>

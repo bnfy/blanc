@@ -31,6 +31,8 @@ public final class IslandMenu {
         /** The page's whole address, which the Island shows only the site of (#1445). */
         COPY_LINK,
         FIND,
+        /** Enter Reader Mode on an article, or Exit Reader Mode while reading. */
+        READER,
         /** Page Zoom ▸: Zoom In, Zoom Out and Actual Size (#1445). */
         PAGE_ZOOM,
         /** Request Desktop Website, or Request Mobile Website once it was asked for (#1445). */
@@ -42,7 +44,7 @@ public final class IslandMenu {
         SETTINGS
     }
 
-    /** One entry; BLOCKING, FAVORITE and DESKTOP_SITE carry their state. */
+    /** One entry; BLOCKING, FAVORITE, READER and DESKTOP_SITE carry their state. */
     public static final class Item {
         public final Kind kind;
         public final boolean on;
@@ -64,6 +66,10 @@ public final class IslandMenu {
             return new Item(Kind.FAVORITE, saved);
         }
 
+        public static Item reader(boolean on) {
+            return new Item(Kind.READER, on);
+        }
+
         public static Item desktopSite(boolean on) {
             return new Item(Kind.DESKTOP_SITE, on);
         }
@@ -80,7 +86,7 @@ public final class IslandMenu {
 
         @Override
         public String toString() {
-            boolean stateful = kind == Kind.BLOCKING || kind == Kind.FAVORITE || kind == Kind.DESKTOP_SITE;
+            boolean stateful = kind == Kind.BLOCKING || kind == Kind.FAVORITE || kind == Kind.READER || kind == Kind.DESKTOP_SITE;
             return kind + (stateful ? "(" + on + ")" : "");
         }
     }
@@ -108,6 +114,12 @@ public final class IslandMenu {
         /** The page is loading, so Reload reads Stop. */
         public boolean loading;
 
+        /** The page looks like an article. */
+        public boolean readerAvailable;
+
+        /** The reader is open over the page. */
+        public boolean readerActive;
+
         /** The tab asks sites for their desktop layout. */
         public boolean desktopSite;
     }
@@ -130,7 +142,8 @@ public final class IslandMenu {
             items.add(Item.of(Kind.SHARE));
             items.add(Item.of(Kind.COPY_LINK));
             items.add(Item.of(Kind.FIND));
-            items.add(Item.of(Kind.PAGE_ZOOM));
+            if (c.readerActive || c.readerAvailable) items.add(Item.reader(c.readerActive));
+            if (!c.readerActive) items.add(Item.of(Kind.PAGE_ZOOM));
             items.add(Item.desktopSite(c.desktopSite));
         }
         if (c.loading) items.add(Item.of(Kind.NEW_TAB));
