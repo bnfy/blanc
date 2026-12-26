@@ -17308,10 +17308,8 @@ bool UsesIslandWindow();
 // fill needs only the solid view that already backs the window buttons.
 constexpr char kGlassBandSpecKey[] = "blanc.glass.band";
 struct GlassBandSpec : base::SupportsUserData::Data {
-  GlassBandSpec(const std::string& json, std::optional<double> sunrise_at)
-      : json(json), sunrise_at(sunrise_at) {}
+  explicit GlassBandSpec(const std::string& json) : json(json) {}
   std::string json;
-  std::optional<double> sunrise_at;
 };
 }  // namespace
 #endif
@@ -17354,8 +17352,7 @@ void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int*
       return image && *image != "none";
     });
     if (json != "null" && (has_image || spec->contains("sunriseAt")))
-      page.SetUserData(kGlassBandSpecKey,
-                       std::make_unique<GlassBandSpec>(json, spec->FindDouble("sunriseAt")));
+      page.SetUserData(kGlassBandSpecKey, std::make_unique<GlassBandSpec>(json));
     else
       page.RemoveUserData(kGlassBandSpecKey);
     if (tab == model->GetActiveWebContents()) parent->InvalidateLayout();
@@ -17847,31 +17844,14 @@ class GlassBandWallpaper final : public views::WebView {
 
   FocusBehavior GetFocusBehavior() const override { return FocusBehavior::NEVER; }
 
-  void SetBackdrop(const GlassBandSpec& spec) {
-    if (json_ == spec.json) return;
-    json_ = spec.json;
-    // The transparent wallpaper renderer can take a few frames to start.
-    // Paint the opening sky underneath it immediately, below AppKit glass.
-    // Release it before the fade, even if the page never sends its end.
-    if (launch_fill_.IsRunning()) ClearLaunchFill();
-    if (spec.sunrise_at) {
-      const double elapsed = base::Time::Now().InMillisecondsFSinceUnixEpoch() - *spec.sunrise_at;
-      if (elapsed >= 0 && elapsed < 1000) {
-        SetBackground(views::CreateSolidBackground(SkColorSetRGB(0x21, 0x1b, 0x12)));
-        launch_fill_.Start(FROM_HERE, base::Milliseconds(1000 - elapsed),
-                           this, &GlassBandWallpaper::ClearLaunchFill);
-      }
-    }
+  void SetBackdrop(const std::string& json) {
+    if (json_ == json) return;
+    json_ = json;
     if (GetWebContents()->IsDocumentOnLoadCompletedInPrimaryMainFrame())
       PaintBackdrop();
   }
 
  private:
-  void ClearLaunchFill() {
-    launch_fill_.Stop();
-    SetBackground(nullptr);
-  }
-
   void DocumentOnLoadCompletedInPrimaryMainFrame() override { PaintBackdrop(); }
 
   void PaintBackdrop() {
@@ -17884,7 +17864,6 @@ class GlassBandWallpaper final : public views::WebView {
                              base::NullCallback());
   }
 
-  base::OneShotTimer launch_fill_;
   std::string json_;
 };
 
@@ -18162,7 +18141,7 @@ void LayoutIsland(views::View* parent, int top) {
         owner->band_wallpaper.SetView(wallpaper);
       }
       wallpaper->SetBoundsRect(band->GetLocalBounds());
-      wallpaper->SetBackdrop(*backdrop);
+      wallpaper->SetBackdrop(backdrop->json);
     }
     if (wallpaper) wallpaper->SetVisible(backdrop != nullptr);
   }

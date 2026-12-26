@@ -1,9 +1,12 @@
-/* Don't flash the fallback Sunrise and its header before the Start Page
-   knows the saved wallpaper. Leave startup and recovery prompts accessible. */
+/* Kickturn moves the date from the header into the clock before the first
+   layout. Keep both locations measurable but invisible until the launch
+   decision. Recovery and browser protection controls stay accessible. */
 .ledger-body:not(.layout-ready):not([data-wallpaper-style]) {
   background-image: none;
 }
-.ledger-body:not(.layout-ready) :is(.start-header, .ledger-footer) { visibility: hidden; }
+.ledger-body:not(.layout-ready) :is(.start-header, .start-content, .ledger-footer, .start-wallpaper-layer) {
+  visibility: hidden;
+}
 
 /* Desktop only. The launch screen and setup poster share the same lockup.
    The lettering takes ink from its background. The marker keeps its orange. */

@@ -504,6 +504,21 @@ test('the six-step desktop tour fits, keeps choices reachable and closes only af
   assert.equal(await page.evaluate(() => window.startRequests.filter(x => x === 'completePrivacy').length), 2);
 });
 
+test('Kickturn hides the relocated date and clock rays until the first layout is ready', async t => {
+  const page = await open(t, '/pages/newtab.html');
+  await page.locator('body.layout-ready[data-kickturn] .start-content #startDate').waitFor();
+  const states = await page.evaluate(() => {
+    const clock = document.getElementById('bbClock');
+    const date = document.getElementById('startDate');
+    const read = () => [getComputedStyle(date).visibility, getComputedStyle(clock, '::after').visibility];
+    document.body.classList.remove('layout-ready');
+    const before = read();
+    document.body.classList.add('layout-ready');
+    return [before, read()];
+  });
+  assert.deepEqual(states, [['hidden', 'hidden'], ['visible', 'visible']]);
+});
+
 test('the launch wash reaches the band before paint, including dismissal during a pending reply', async t => {
   const page = await open(t, '/pages/newtab.html', {motion: 'no-preference'});
   await page.locator('body.layout-ready').waitFor();

@@ -3,18 +3,18 @@
 <!-- Reveal the original marker contours with a moving brush, then fan out the rays. -->
 <style>
   @media (prefers-reduced-motion: no-preference) {
-    #brush path { animation: write 520ms 130ms cubic-bezier(.45,0,.45,1) backwards; }
+    #brush path { animation: write 395ms 315ms cubic-bezier(.45,0,.45,1) backwards; }
     .hatch path { animation: hatch 115ms ease-out backwards; }
-    .hatch path:nth-child(1) { animation-delay: 595ms; }
-    .hatch path:nth-child(2) { animation-delay: 650ms; }
-    .hatch path:nth-child(3) { animation-delay: 705ms; }
+    .hatch path:nth-child(1) { animation-delay: 655ms; }
+    .hatch path:nth-child(2) { animation-delay: 710ms; }
+    .hatch path:nth-child(3) { animation-delay: 765ms; }
     .rays path { transform-box: fill-box; transform-origin: bottom; animation: flick 180ms ease-out backwards; }
-    .rays path:nth-child(1) { animation-delay: 635ms; }
-    .rays path:nth-child(2) { animation-delay: 670ms; }
-    .rays path:nth-child(3) { animation-delay: 705ms; }
-    .rays path:nth-child(4) { animation-delay: 740ms; }
-    .rays path:nth-child(5) { animation-delay: 775ms; }
-    .rays path:nth-child(6) { animation-delay: 810ms; }
+    .rays path:nth-child(1) { animation-delay: 695ms; }
+    .rays path:nth-child(2) { animation-delay: 730ms; }
+    .rays path:nth-child(3) { animation-delay: 765ms; }
+    .rays path:nth-child(4) { animation-delay: 800ms; }
+    .rays path:nth-child(5) { animation-delay: 835ms; }
+    .rays path:nth-child(6) { animation-delay: 870ms; }
   }
   @keyframes write { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes hatch { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }

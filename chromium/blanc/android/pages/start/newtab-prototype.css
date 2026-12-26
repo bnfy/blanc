@@ -77,13 +77,13 @@ html[data-store-theme] .start-wallpaper-layer { display:none !important; }
   position: absolute;
   inset: 0;
 }
-/* Keep the launch preference and the native band's shared animation clock.
-   Only the mark moves independently of the edge-to-edge ink wash. */
+/* Both surfaces begin on the browser canvas while the glass underlay
+   starts. The shared wash reaches ink before the signature writes on. */
 .launch-sunrise-mark {
   position: relative;
   width: min(64vw, 66vh, 410px);
   color: #f5efe1;
-  animation: signature-out 180ms 1s ease-in both;
+  animation: signature-out 140ms 1.05s ease-in both;
 }
 @keyframes signature-out { to { opacity: 0; transform: scale(1.025); } }
 .launch-sunrise, .launch-sunrise-sky {
@@ -93,11 +93,11 @@ html[data-store-theme] .start-wallpaper-layer { display:none !important; }
 }
 .launch-sunrise { animation-name: launch-sunrise-out; }
 .launch-sunrise-sky { animation-name: launch-sunrise-sky; }
-.launch-sunrise-horizon { animation: launch-sunrise-horizon 360ms 60ms cubic-bezier(.2,.8,.3,1) both; }
-.launch-sunrise-disc { animation: launch-sunrise-disc 140ms 100ms ease-out both; }
+.launch-sunrise-horizon { animation: launch-sunrise-horizon 250ms 275ms cubic-bezier(.2,.8,.3,1) both; }
+.launch-sunrise-disc { animation: launch-sunrise-disc 125ms 300ms ease-out both; }
 @keyframes launch-sunrise-horizon { from { opacity: 0; transform: translateY(12%); } }
 @keyframes launch-sunrise-disc { from { opacity: 0; } }
-@keyframes launch-sunrise-sky { 0% { background-color: #211b12; } 38%, 100% { background-color: #151310; } }
+@keyframes launch-sunrise-sky { 0%, 12% { background-color: var(--canvas); } 24% { background-color: #211b12; } 38%, 100% { background-color: #151310; } }
 @keyframes launch-sunrise-out { 0%, 76% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .launch-sunrise { display: none; }

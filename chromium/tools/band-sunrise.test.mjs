@@ -20,7 +20,7 @@ test('the band plays the page\'s own Sunrise keyframes, with its timing', () => 
   assert.ok(frames(page, 'launch-sunrise-sky'));
   assert.equal(frames(host, 'band-sunrise-sky'), frames(page, 'launch-sunrise-sky'));
   assert.equal(frames(host, 'band-sunrise-out'), frames(page, 'launch-sunrise-out'));
-  // No additional hold before the signature. Both layers use the same timeline.
+  assert.ok(frames(page, 'launch-sunrise-sky').trimStart().startsWith('0%, 12% { background-color: var(--canvas); }'));
   assert.match(page, /\.launch-sunrise, \.launch-sunrise-sky \{\s*animation-duration: 1\.5s;\s*animation-timing-function: linear;/);
   assert.match(host, /#bandSunrise \{[^}]*animation-duration: 1\.5s;\s*animation-timing-function: linear;/);
   assert.match(read('band-backdrop.js'), /const SUNRISE_MS = 1500;/);
@@ -45,17 +45,12 @@ test('native passes only a recent whole start through, without refusing the wall
   assert.ok(handler.indexOf('spec = base::DictValue()') < handler.indexOf('"sunriseAt"'));
 });
 
-test('the Mac underlay can paint the opening sky while its renderer and the Island start', () => {
+test('the Mac underlay can receive the clock before the Island host commits', () => {
   const cc = read('../browser/ui/blanc_prototype_ui.cc');
   const band = /\nvoid IslandBackdrop\([^;{]*\) \{[\s\S]*?\n\}/.exec(cc)[0];
+  assert.ok(band.includes('page.SetUserData(kGlassBandSpecKey'));
   assert.ok(band.indexOf('page.SetUserData(kGlassBandSpecKey') < band.indexOf('IsRenderFrameLive()'));
   assert.match(band, /HasWebUIBindings\([\s\S]*?return;[\s\S]*?frame->ExecuteJavaScript/);
-  const wallpaper = /class GlassBandWallpaper[\s\S]*?\n};/.exec(cc)[0];
-  const sky = frames(read('host.css'), 'band-sunrise-sky').match(/#([0-9a-f]{6})/)[1];
-  const rgb = sky.match(/../g).map(byte => '0x' + byte).join(', ');
-  assert.ok(wallpaper.includes('SkColorSetRGB(' + rgb + ')'));
-  assert.match(wallpaper, /if \(spec.sunrise_at\)[\s\S]*?launch_fill_\.Start\([\s\S]*?IsDocumentOnLoadCompleted/);
-  assert.match(wallpaper, /void ClearLaunchFill\(\) \{\s*launch_fill_\.Stop\(\);\s*SetBackground\(nullptr\);/);
 });
 
 test('the band continues each timed layer with the wash and crop computed by the page', () => {
