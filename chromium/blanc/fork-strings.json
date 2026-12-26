@@ -3599,6 +3599,14 @@
     "it": "Modifiche salvate.",
     "pt-BR": "Alterações salvas."
   },
+  "extensions.store.welcome": {
+    "en": "Make Blanc yours.",
+    "de": "Blanc, wie du es magst.",
+    "es": "Blanc a tu manera.",
+    "fr": "Blanc à votre image.",
+    "it": "Blanc a modo tuo.",
+    "pt-BR": "Blanc do seu jeito."
+  },
   "extensions.store.search": {
     "en": "Search the Chrome Web Store",
     "de": "Im Chrome Web Store suchen",

@@ -63,7 +63,15 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
         syncSurface: [], toggleBookmark: true, spaceMeta: {meta: {}, elsewhere: [], held: []},
         ...structuredClone(window.spaceReplies)};
       if (window.spaceActions && method === 'spaceOpenInProfile') window.spaceActions.push(args);
-      if (window.spaceActions && method === 'glassSurfaces') window.spaceGlass = args[0];
+      if (method === 'glassSurfaces') window.glassRects = args[0];
+      if (window.extensionFixture) {
+        const fixture = window.extensionFixture;
+        if (method === 'extensionsList') values[method] = {tabId: tab.id, navigation: 'first', items: fixture.items};
+        if (method === 'extensionDetail') values[method] = fixture.details[args[0]];
+        if (method === 'storeSearch') values[method] = {items: fixture.results};
+        if (method === 'storeIcon') values[method] = fixture.icons[args[0]];
+        if (['storeSearch', 'createTab', 'setExtensionSiteAccess'].includes(method)) fixture.calls.push([method, ...args]);
+      }
       queueMicrotask(() => window.blancPrototypeReply(id, true, values[method] ?? null));
     };
     if (['/index.html', '/overlay.html', '/permission.html'].includes(location.pathname))
@@ -73,6 +81,30 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
   await beforeLoad?.(page);
   await page.goto(origin + path);
   return page;
+}
+
+async function openExtensions(t, {empty = false, glass = true, width = 1200, height = 760,
+    mode = 'light', language = 'en', theme = 'champagne', fixture} = {}) {
+  const capabilities = {canToggle: true, canRemove: true, canAllowPrivate: true, canChangeSiteAccess: true};
+  const item = {id: 'a'.repeat(32), name: 'Reading List', source: 'store', status: 'on', on: true, runnable: true};
+  const detail = {version: '1.0', description: 'Save pages to read later.', warnings: [], capabilities,
+    siteAccess: {current: 'click', options: ['click', 'site', 'all'], site: 'example.test', origin: 'https://example.test'}};
+  const page = await open(t, '/host.html', {beforeLoad: page => page.addInitScript(({fixture, theme, language}) => {
+    window.desktopFixture = {visualTheme: theme};
+    window.__blancUiLanguage = language;
+    window.extensionFixture = fixture;
+  }, {theme, language, fixture: {items: empty ? [] : [item], details: {[item.id]: detail},
+    results: [{id: 'b'.repeat(32), name: 'Color Picker', description: 'Pick a color.'}], icons: {}, calls: [], ...fixture}})});
+  await page.setViewportSize({width, height});
+  await page.emulateMedia({colorScheme: mode});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(async glass => {
+    window.blancPrototypeEvent('nativeGlass', glass);
+    await window.BlancPrototypeHost.extensions();
+  }, glass);
+  const panel = page.locator('#extensionsPanel');
+  await panel.waitFor();
+  return {page, panel};
 }
 
 async function openSpaces(t, {single = false, width = 1000, height = 760, mode = 'light', glass = true} = {}) {
@@ -106,15 +138,72 @@ async function openSpaces(t, {single = false, width = 1000, height = 760, mode =
   return {page, menu};
 }
 
-async function expectSpaceGlass(page, menu) {
-  const bounds = await menu.boundingBox();
-  await page.waitForFunction(rect => window.spaceGlass?.some(surface =>
+async function expectGlassBounds(page, surface) {
+  const bounds = await surface.boundingBox();
+  await page.waitForFunction(rect => window.glassRects?.some(surface =>
     surface.radius > 0 && ['x', 'y', 'width', 'height'].every(key => Math.abs(surface[key] - rect[key]) < 1)), bounds);
 }
 
+test('Extensions fits the Mac glass surface, including after a resize, and respects Reduce Transparency', async t => {
+  const {page, panel} = await openExtensions(t, {mode: 'dark'});
+  const search = panel.locator('#extensionSearch');
+  await expectGlassBounds(page, panel);
+  assert.equal(await panel.locator('.extension-hero h2').textContent(), 'Reading List');
+  assert.equal(await panel.locator('.extension-cover').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 193, 89)');
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  await search.fill('no match');
+  assert.equal(await panel.locator('#extensionEmpty').textContent(), 'No matching extensions');
+  assert.equal(await panel.locator('#extensionStart').isVisible(), false);
+  assert.deepEqual(await page.evaluate(() => window.extensionFixture.calls), []);
+  await search.fill('');
+  await page.setViewportSize({width: 375, height: 540});
+  // The native window buttons move the panel below them on the resize frame.
+  await page.locator('#extensionsPanel.below-controls').waitFor();
+  await expectGlassBounds(page, panel);
+  await search.press('Tab');
+  const open = panel.locator('[data-control="open"]');
+  assert.equal(await open.evaluate(el => document.activeElement === el), true);
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', false));
+  assert.notEqual(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  const site = panel.locator('.extension-access');
+  await site.selectOption('site');
+  assert.deepEqual(await page.evaluate(() => window.extensionFixture.calls),
+    [['setExtensionSiteAccess', 'a'.repeat(32), 'site', '1', 'https://example.test']]);
+  await panel.locator('[data-control="remove"]').focus();
+  assert.ok(await panel.locator('[data-control="remove"]').evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  }));
+  await page.keyboard.press('Escape');
+  assert.equal(await panel.locator('.extension-catalog').isVisible(), true);
+  await page.keyboard.press('Escape');
+  await panel.waitFor({state: 'hidden'});
+});
+
+test('empty Installed opens localized Discover and leaves store search and installation to explicit actions', async t => {
+  const {page, panel} = await openExtensions(t, {empty: true, language: 'fr', width: 365, height: 524, glass: false});
+  const search = panel.locator('#extensionSearch');
+  await panel.locator('#extensionStart').click();
+  assert.equal(await panel.locator('#extensionEmpty h2').textContent(), 'Blanc à votre image.');
+  assert.equal(await search.evaluate(el => document.activeElement === el), true);
+  assert.equal(await panel.locator('.extension-catalog').evaluate(el =>
+    el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight), true);
+  assert.equal(await panel.locator('#extensionEmpty .extension-link').isVisible(), true);
+  assert.deepEqual(await page.evaluate(() => window.extensionFixture.calls), []);
+  await search.fill('color');
+  await panel.locator('.extension-row').click();
+  assert.equal(await panel.locator('#extensionName').textContent(), 'Color Picker');
+  assert.equal(await panel.locator('.extension-setting').count(), 0);
+  assert.deepEqual(await page.evaluate(() => window.extensionFixture.calls), [['storeSearch', 'color']]);
+  await panel.locator('[data-control="store"]').click();
+  await page.waitForFunction(() => window.extensionFixture.calls.length === 2);
+  assert.deepEqual(await page.evaluate(() => window.extensionFixture.calls[1]),
+    ['createTab', 'https://chromewebstore.google.com/detail/' + 'b'.repeat(32)]);
+});
+
 test('Blanc 2 Spaces keeps native glass, profile grouping and profile-specific switching', async t => {
   const {page, menu} = await openSpaces(t, {mode: 'dark'});
-  await expectSpaceGlass(page, menu);
+  await expectGlassBounds(page, menu);
   await menu.locator('.ws-heading img').evaluate(img => img.decode());
   assert.equal(await menu.locator('.ws-heading h2').textContent(), 'Spaces');
   assert.deepEqual(await menu.locator('.ws-profile-heading').allTextContents(), ['Personal', 'Studio']);
@@ -144,13 +233,13 @@ test('the Island footer anchors Spaces and resizes the Mac glass surface for the
   const panel = page.frameLocator('#overlay').locator('#islandPanel');
   await panel.locator('#footerWorkspace').click();
   await menu.locator('.ws-profile-group').first().waitFor();
-  await expectSpaceGlass(page, menu);
+  await expectGlassBounds(page, menu);
   const rect = await menu.boundingBox();
   const anchor = await panel.boundingBox();
   assert.ok(rect.y >= anchor.y + anchor.height || rect.y + rect.height <= anchor.y);
   await menu.locator('[data-focus-key="new"]').click();
   await menu.locator('#workspaceName').waitFor();
-  await expectSpaceGlass(page, menu);
+  await expectGlassBounds(page, menu);
 });
 
 test('Spaces keeps the profile destination, editor and pinned command usable in a narrow window', async t => {
