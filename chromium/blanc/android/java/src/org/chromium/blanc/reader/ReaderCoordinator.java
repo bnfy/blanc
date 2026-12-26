@@ -106,6 +106,8 @@ public final class ReaderCoordinator {
             ReaderAppearance appearance = ReaderAppearance.parse(json);
             if (appearance == null) return null;
             mPreferences.set(appearance, tab.isIncognito());
+            // The status bar takes the page's new color.
+            if (tab == mShown) mCallbacks.changed();
             return appearance.toJson();
         }
 

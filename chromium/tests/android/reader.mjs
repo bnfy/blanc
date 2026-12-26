@@ -10,8 +10,10 @@ import zlib from 'node:zlib';
 import {execFile, execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
+import {rawPixel} from './acceptance/support/parse.mjs';
 import {findCount} from './find.mjs';
 import {nodeBounds} from './island-menu.mjs';
+import {jsLiteral} from '../lib/js-literal.mjs';
 import {hostPort} from './support/host-ports.mjs';
 
 const PACKAGE = 'me.bnfy.blanc.dev';
@@ -131,7 +133,8 @@ async function main(argv) {
     let id = 0;
     ws.onmessage = event => {
       const message = JSON.parse(event.data);
-      waiting.get(message.id)?.(message.result ?? message);
+      const done = waiting.get(message.id);
+      if (typeof done === 'function') done(message.result ?? message);
       waiting.delete(message.id);
     };
     const evaluate = expression => new Promise((resolve, reject) => {
@@ -150,7 +153,7 @@ async function main(argv) {
     await adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', SITE + name, '-p', PACKAGE);
     const site = must(await connect(SITE + name), `${name} never opened`);
     // A new tab is an empty page for a moment, and that is complete too.
-    must(await until(async () => await site.evaluate(`document.readyState === '${loaded}' && location.href === ${JSON.stringify(SITE + name)}`)), `${name} never loaded`);
+    must(await until(async () => await site.evaluate(`document.readyState === '${loaded}' && location.href === ${jsLiteral(SITE + name)}`)), `${name} never loaded`);
     return site;
   };
   // One of Blanc's files on the phone. In one string: adb hands separate words to the phone's shell.
@@ -183,7 +186,7 @@ async function main(argv) {
   const statusBar = async () => Number(/statusBars[^\n]*?frame=\[0,0\]\[\d+,(\d+)\]/.exec(await adb('shell', 'dumpsys', 'window', 'displays'))?.[1] ?? 0);
   // Where an element of the reading page is on the screen.
   const onScreen = async (reader, selector) => {
-    const r = await reader.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({block: 'center'});
+    const r = await reader.evaluate(`(() => { const e = document.querySelector(${jsLiteral(selector)}); e.scrollIntoView({block: 'center'});
       const b = e.getBoundingClientRect(); return {x: b.x + Math.min(b.width / 2, 60), y: b.y + b.height / 2, d: devicePixelRatio}; })()`);
     await nap(400);
     return {x: r.x * r.d, y: r.y * r.d + await statusBar()};
@@ -247,7 +250,7 @@ async function main(argv) {
         return p.missing.includes('The refused picture') && p.shown.some(([alt, width]) => alt === 'The lamp' && width > 0) && p;
       }), 'the pictures never settled');
       must(!pictures.shown.some(([alt]) => alt === 'The refused picture'), 'the blocked picture shows');
-      must(!served.some(s => s.startsWith('ad.doubleclick.net')), 'the blocked picture was asked for');
+      must(!served.some(s => s.split('/')[0] === new URL(BLOCKED).host), 'the blocked picture was asked for');
       await reader.evaluate('scrollTo(0, 0)');
       await nap(300);
       shot('1-reading');
@@ -454,7 +457,13 @@ async function main(argv) {
       await command('/reader');
       let reader = await reading();
       const set = (id, value) => reader.evaluate(`(() => { const c = document.getElementById('${id}'); c.value = '${value}'; c.dispatchEvent(new Event('change')); })()`);
-      for (const theme of ['light', 'dark', 'sepia']) { await set('theme', theme); await nap(500); shot(`6-${theme}`); }
+      for (const theme of ['light', 'dark', 'sepia']) {
+        await set('theme', theme);
+        await nap(1500);
+        shot(`6-${theme}`);
+        const [bar, paper] = [4, 200].map(y => rawPixel(execFileSync('adb', ['exec-out', 'screencap'], {maxBuffer: 64 * 1024 * 1024}), 600, y));
+        must(bar.every((c, i) => Math.abs(c - paper[i]) < 12), `in ${theme} the status bar is ${bar} over a page of ${paper}`);
+      }
       await set('size', 24);
       await set('font', 'sans');
       await nap(300);

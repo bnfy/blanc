@@ -275,7 +275,7 @@
     "blanc/android/java/src/org/chromium/blanc/palette/SwipeToCloseRow.java": "4b31ff77eb94438e3eb75f870e1fc586ef8b0519127c3e89d400ec9817a74e91",
     "blanc/android/java/src/org/chromium/blanc/reader/ReaderAppearance.java": "2db0e2b28f075a50d443152e8a6d82f6f6f3b4a1cf37a6b2aa448e11ea31e4d9",
     "blanc/android/java/src/org/chromium/blanc/reader/ReaderBridge.java": "cfd64d7cf341783d6b40fb063bc33543033fc26026b741e1a9157ba573b8dc45",
-    "blanc/android/java/src/org/chromium/blanc/reader/ReaderCoordinator.java": "6f9e917a113f298e86cf52a616b65faa7685c5f50ab231e0c4bc773c29520143",
+    "blanc/android/java/src/org/chromium/blanc/reader/ReaderCoordinator.java": "2cbd85e988ba9912485b22866bb878fe38f5bce42e8eab5520687460c1672197",
     "blanc/android/java/src/org/chromium/blanc/reader/ReaderLinkMenu.java": "7540b865c45ddc8725c2c141fcb5cfc13fadd172b21e959880733fd23c895227",
     "blanc/android/java/src/org/chromium/blanc/reader/ReaderPreferences.java": "a26eb45460564ce347141a4f62198b90de621148b1e60871aa62ee8f01eaf125",
     "blanc/android/java/src/org/chromium/blanc/reader/ReaderState.java": "e7578ddf014314774dd0ee8c20637c2cf67c1011a2e8669bd6a185fe72af40dc",
