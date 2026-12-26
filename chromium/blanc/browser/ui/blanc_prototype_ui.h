@@ -99,6 +99,7 @@ inline constexpr char kWindowSharedGroupsKey[] = "blanc.window.shared-groups.v1"
 std::string WindowSharedGroups(BrowserWindowInterface* browser);
 std::string WindowSharedGroup(BrowserWindowInterface* browser, const std::string& local);
 void SetWindowSharedGroup(BrowserWindowInterface* browser, const std::string& local, const std::string& shared);
+void ClearWindowSharedGroups(BrowserWindowInterface* browser);
 void RemapWindowSharedGroup(BrowserWindowInterface* browser, const std::string& previous, const std::string& current);
 void RestoreWindowIdentity(BrowserWindowInterface* browser,
     const std::map<std::string, std::string>& extra_data);
