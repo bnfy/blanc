@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-test('native watchdog extends only a bounded, idle scheduler wait',()=>{
+test('a call is given up only when its runner has stopped, not while a pass waits or works',()=>{
  const root=fileURLToPath(new URL('../',import.meta.url));
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-runner-wait-'));
  try {
@@ -14,23 +14,58 @@ test('native watchdog extends only a bounded, idle scheduler wait',()=>{
 #include "blanc/browser/sync/runner_wait.h"
 #include <cassert>
 #include <limits>
-using blanc::sync_merge::RunnerQueueWaitMs;
+using blanc::sync_merge::RunnerQueueWait;
 int main() {
- assert(RunnerQueueWaitMs(7,0,61000,1000,90000)==65000);
+ const auto wait=[](int waiting,int running,double frees,double now,double remaining,double busy=0){
+  return RunnerQueueWait(waiting,running,frees,now,remaining,{busy,waiting}).ms;};
+ // Waiting for the request window: until it frees, and five seconds more.
+ assert(wait(7,0,61000,1000,90000)==65000);
+ assert(wait(1,0,31000,1000,5000)==5000);
+ assert(RunnerQueueWait(7,0,61000,1000,90000,{25000,7}).busy.ms==0);
  // A pass of Favorites: far more than one, small enough to write in one go.
  assert(blanc::sync_merge::kFavoritesPerPass>=50&&blanc::sync_merge::kFavoritesPerPass<=200);
- assert(RunnerQueueWaitMs(1,0,31000,1000,5000)==5000);
- assert(RunnerQueueWaitMs(0,0,61000,1000,90000)==0);
- assert(RunnerQueueWaitMs(7,1,61000,1000,90000)==0);
- assert(RunnerQueueWaitMs(7,-1,61000,1000,90000)==0);
- assert(RunnerQueueWaitMs(7,0,1000,1000,90000)==0);
- assert(RunnerQueueWaitMs(7,0,999,1000,90000)==0);
- assert(RunnerQueueWaitMs(7,0,61001,1000,90000)==0);
- assert(RunnerQueueWaitMs(7,0,61000,1000,0)==0);
- assert(RunnerQueueWaitMs(7,0,61000,1000,-1)==0);
- assert(RunnerQueueWaitMs(7,0,std::numeric_limits<double>::infinity(),1000,90000)==0);
- assert(RunnerQueueWaitMs(7,0,std::numeric_limits<double>::quiet_NaN(),1000,90000)==0);
- assert(RunnerQueueWaitMs(7,0,61000,1000,std::numeric_limits<double>::infinity())==0);
+ // A request on the wire, or a window that has just freed, is a pass at work
+ // (2026-12-25: asked at such a moment, it was given up). Looked at again
+ // shortly, for half a minute in all: a request can also hang.
+ for(double frees:{61000.0,1000.0,999.0}){
+  assert(wait(7,1,frees,1000,90000)==5000);
+  assert(wait(0,1,frees,1000,90000,25000)==5000);
+  assert(RunnerQueueWait(7,1,frees,1000,90000,{10000,7}).busy.ms==15000);
+  assert(wait(7,1,frees,1000,90000,30000)==0);
+ }
+ assert(wait(7,0,1000,1000,90000)==5000);
+ assert(wait(7,0,999,1000,90000)==5000);
+ assert(RunnerQueueWait(7,0,999,1000,90000,{}).busy.ms==5000);
+ // A slow connection: a request out at every look, but fewer left each time.
+ // Only the time since the last one finished counts; more to do is no progress.
+ assert(RunnerQueueWait(6,1,999,1000,90000,{30000,7}).ms==5000);
+ assert(RunnerQueueWait(6,1,999,1000,90000,{30000,7}).busy.ms==5000);
+ assert(RunnerQueueWait(6,1,999,1000,90000,{30000,7}).busy.waiting==6);
+ assert(RunnerQueueWait(8,1,999,1000,90000,{30000,7}).ms==0);
+ assert(RunnerQueueWait(8,1,999,1000,90000,{10000,7}).busy.waiting==7);
+ assert(wait(7,0,999,1000,90000,30000)==0);
+ assert(wait(7,1,999,1000,2000)==2000);
+ // Waiting for the window again after a busy spell starts afresh.
+ assert(wait(7,0,61000,1000,90000,30000)==65000);
+ // Nothing queued and nothing sent: the call is not waiting for the runner.
+ assert(wait(0,0,61000,1000,90000)==0);
+ // Never an answer that makes no sense, nor past the caller's limit.
+ assert(wait(7,-1,61000,1000,90000)==0);
+ assert(wait(-1,1,61000,1000,90000)==0);
+ assert(wait(7,2,61000,1000,90000)==0);
+ assert(wait(7,0,61001,1000,90000)==0);
+ assert(wait(7,0,61000,1000,0)==0);
+ assert(wait(7,0,61000,1000,-1)==0);
+ assert(wait(7,1,61000,1000,-1)==0);
+ assert(wait(7,0,std::numeric_limits<double>::infinity(),1000,90000)==0);
+ assert(wait(7,0,std::numeric_limits<double>::quiet_NaN(),1000,90000)==0);
+ assert(wait(7,0,61000,1000,std::numeric_limits<double>::infinity())==0);
+ assert(wait(7,1,61000,1000,90000,std::numeric_limits<double>::quiet_NaN())==0);
+ // The longest healthy pass: every fixed store, the list of Spaces twice, all
+ // 25 Spaces and five read again, at the three requests a minute a busy
+ // account leaves it.
+ assert(blanc::sync_merge::kRunnerCallLimitMs>=(7+2+25+5)/3.0*60000);
+ assert(blanc::sync_merge::kRunnerCallLimitMs<=30*60000);
 }
 `);
   const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-Wunsafe-buffer-usage','-I',root,source,'-o',binary],{encoding:'utf8'});
