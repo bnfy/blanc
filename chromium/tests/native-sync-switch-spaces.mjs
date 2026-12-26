@@ -118,8 +118,10 @@ try{
  assert.deepEqual([urls(three,'Open work'),urls(three,'Closed work'),urls(three,'Gone work')],[OPEN,CLOSED,GONE]);
  const oldIds=new Set(Object.values(three.blobs).flatMap(entry=>[...Object.keys(entry.blob.tabs),...Object.keys(entry.blob.groups)]));
  const oldSpaces=new Set(Object.keys(three.index.spaces));
- await w.call('closeWindowRuntime',closed.id);await w.call('closeWindowRuntime',gone.id);
- await until(async()=>(await state()).windows.length,n=>n===3,'the two windows closed');
+ // Windows are named by their place, so the last one closes first.
+ const openWindows=(await state()).windows.length;
+ await w.call('closeWindowRuntime',gone.id);await w.call('closeWindowRuntime',closed.id);
+ await until(async()=>(await state()).windows.length,n=>n===openWindows-2,'the two windows closed');
 
  // The other account, with a Space of its own.
  studio=peer('Studio peer',await worker.clientEndpoint('studio'));
