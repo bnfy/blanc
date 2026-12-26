@@ -892,9 +892,12 @@ void FollowDevicePageZoom(Profile* profile) {
 void NormalizeAppIcon(Profile* profile) {
   auto* prefs = profile->GetOriginalProfile()->GetPrefs();
   const auto& icon = prefs->GetString(kAppIconPref);
-  if (icon != "ink" && icon != "blanc-2" && icon != "blanc-2-cream" &&
-      icon != "sunrise" && icon != "sunrise-dark" && icon != "sunrise-gold" &&
-      icon != "sunrise-spectrum" && icon != "sunrise-amber") {
+  // Preserve the original mark when importing a retired Sunrise color.
+  if (icon == "sunrise-gold" || icon == "sunrise-spectrum" || icon == "sunrise-amber") {
+    prefs->SetString(kAppIconPref, "sunrise");
+    prefs->CommitPendingWrite();
+  } else if (icon != "ink" && icon != "blanc-2" && icon != "blanc-2-cream" &&
+             icon != "sunrise" && icon != "sunrise-dark") {
     prefs->ClearPref(kAppIconPref); prefs->CommitPendingWrite();
   }
 }
@@ -12449,10 +12452,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           : icon == "blanc-2" ? "Blanc2"
           : icon == "blanc-2-cream" ? "Blanc2Cream"
           : icon == "sunrise" ? "Icon"
-          : icon == "sunrise-dark" ? "SunriseDark"
-          : icon == "sunrise-gold" ? "SunriseGold"
-          : icon == "sunrise-spectrum" ? "SunriseSpectrum"
-          : icon == "sunrise-amber" ? "SunriseAmber" : nullptr;
+          : icon == "sunrise-dark" ? "SunriseDark" : nullptr;
       if (stack && blanc::SetDockIconFromBundle(std::string(stack) + (dark ? "-dark" : "-light"))) {
         replaced = true;
         reply(true, base::Value());
@@ -12460,14 +12460,11 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       }
 #endif
       std::string file;
-      if (icon == "ink") file = "pages/icon-ink.png";
+      if (icon == "ink") file = dark ? "pages/icon-ink.png" : "pages/icon-ink-light.png";
       else if (icon == "blanc-2") file = "pages/icon-blanc-2.png";
       else if (icon == "blanc-2-cream") file = dark ? "pages/icon-blanc-2.png" : "pages/icon-blanc-2-cream.png";
       else if (icon == "sunrise") file = dark ? "pages/icon-sunrise-dark.png" : "pages/icon-sunrise-white.png";
       else if (icon == "sunrise-dark") file = "pages/icon-sunrise-dark.png";
-      else if (icon == "sunrise-gold") file = dark ? "pages/icon-sunrise-gold-dark.png" : "pages/icon-sunrise-gold.png";
-      else if (icon == "sunrise-spectrum") file = dark ? "pages/icon-sunrise-spectrum-dark.png" : "pages/icon-sunrise-spectrum.png";
-      else if (icon == "sunrise-amber") file = dark ? "pages/icon-sunrise-amber-dark.png" : "pages/icon-sunrise-amber.png";
       const auto bytes = file.empty() ? nullptr : blanc::island_resources::Find(file);
       if (bytes) {
         blanc::SetDockIcon(base::span(*bytes));

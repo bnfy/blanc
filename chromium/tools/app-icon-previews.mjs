@@ -21,7 +21,7 @@ for (const [id, stack] of Object.entries(stacks)) {
     const png = fs.readFileSync(path.join(root, 'blanc/branding/beta/dock', file));
     if (sha(png) !== dock[file]) throw Error('Unexpected Dock image ' + file);
     // Sample clear tile space above the mark, away from the glass rim.
-    if (['blanc-2-cream', 'sunrise', 'sunrise-amber'].includes(id)) {
+    if (['ink', 'blanc-2-cream', 'sunrise'].includes(id)) {
       const pixel = await sharp(png).extract({left: 232, top: 232, width: 1, height: 1}).raw().toBuffer();
       if (pixel[3] !== 255 || !pixel.subarray(0, 3).every(c => mode === 'light' ? c >= 250 : c < 80))
         throw Error('Expected a white light tile and a dark alternative for ' + file);

@@ -153,6 +153,19 @@ test('the pad works from the keyboard and says what it did', () => {
   assert.ok(!dialog.includes('style="'), 'styles stay in the stylesheet');
 });
 
+test('Appearance keeps platform comments out of Lit styles and preserves the card inset', () => {
+  const source = page('appearance_page.ts');
+  // Chromium strips <if> tags but leaves any preceding // inside the CSS,
+  // invalidating the next selector. Test the actual literal boundaries.
+  for (const [, body] of source.matchAll(/css\x60([^\x60]*)\x60/g))
+    assert.doesNotMatch(body, /^\s*\/\//m);
+  for (const platform of ['mac', 'win', 'linux']) {
+    const styles = forPlatform(source, platform);
+    assert.match(styles, /#blancAppearance \{[^}]*container-type: inline-size;[^}]*padding: [1-9]/);
+    assert.equal(styles.includes('#blancAppIconLabel {'), platform === 'mac');
+  }
+});
+
 test('Mac App icon choices include both Dock appearances for every catalog entry', async () => {
   const mac = forPlatform(template, 'mac');
   assert.match(mac, /id="blancAppIcon" role="radiogroup"/);
@@ -162,6 +175,10 @@ test('Mac App icon choices include both Dock appearances for every catalog entry
       Buffer.from(stripTypeScriptTypes(page('blanc_app_icon_previews.ts'))).toString('base64'));
   const {stacks} = JSON.parse(read('blanc/branding/release/icon-manifest.json'));
   assert.deepEqual(Object.keys(blancIconPreviews), Object.keys(stacks));
+  const options = page('appearance_page.ts').split('readonly blancAppIconOptions_ = [')[1].split('];')[0];
+  const items = [...options.matchAll(/value: '([^']+)', name: '([^']+)'/g)];
+  assert.deepEqual(items.map(m => m[1]), Object.keys(stacks));
+  assert.deepEqual(items.map(m => m[2]), ['Sunrise 2', 'Blanc 2', 'Blanc 2 White', 'Sunrise', 'Sunrise Dark']);
   for (const {light, dark} of Object.values(blancIconPreviews)) {
     for (const data of [light, dark]) {
       assert.match(data, /^data:image\/webp;base64,UklGR/);
