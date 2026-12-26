@@ -17559,10 +17559,11 @@ void KeepWindowButtonReadable(views::Button* button, SkColor band) {
 
 ui::ImageModel InfoBarMark() {
   static const base::NoDestructor<gfx::ImageSkia> mark([] {
-    auto bytes = blanc::island_resources::Find("pages/sunrise-mark.png");
-    if (!bytes) return gfx::ImageSkia();
-    const gfx::Image image = gfx::Image::CreateFrom1xPNGBytes(*bytes);
-    return gfx::ImageSkiaOperations::CreateResizedImage(image.AsImageSkia(),
+    // Share the default profile's Sunrise 2 artwork at both device scales.
+    const gfx::ImageSkia* logo =
+        ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(IDR_PRODUCT_LOGO_32);
+    if (!logo || logo->isNull()) return gfx::ImageSkia();
+    return gfx::ImageSkiaOperations::CreateResizedImage(*logo,
         skia::ImageOperations::RESIZE_BEST, gfx::Size(16, 16));
   }());
   return mark->isNull() ? ui::ImageModel() : ui::ImageModel::FromImageSkia(*mark);

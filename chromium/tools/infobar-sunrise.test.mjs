@@ -21,8 +21,18 @@ function added(patchName, name) {
 
 test('Island bars swap every Chromium product icon for the Sunrise, dark mode\'s too', () => {
   const view = added('0085-blanc-infobar-band.patch', 'chrome/browser/ui/views/infobars/infobar_view.cc');
+  assert.match(view, /blanc_prototype::InfoBarMark\(\)/);
   for (const icon of ['kProductRefreshIcon', 'kProductChromeRefreshOldIcon', 'kChromeProductIcon'])
     assert.ok(view.includes(`"${icon}"`), icon);
+});
+
+test('native banners share the default profile artwork without replacing custom avatars', () => {
+  const ui = fs.readFileSync(file('blanc/browser/ui/blanc_prototype_ui.cc'), 'utf8');
+  const mark = ui.slice(ui.indexOf('ui::ImageModel InfoBarMark()'), ui.indexOf('void RestoreExtensions('));
+  assert.match(mark, /GetImageSkiaNamed\(IDR_PRODUCT_LOGO_32\)/);
+  assert.doesNotMatch(mark, /sunrise-mark\.png/);
+  const profile = added('0038-blanc-settings-design.patch', 'chrome/browser/ui/webui/settings/profile_info_handler.cc');
+  assert.match(profile, /if \(entry->IsUsingDefaultAvatar\(\)\) \{\s*icon_url = "chrome:\/\/theme\/current-channel-logo";/);
 });
 
 test('Island bars adapt the provider colors to a site-tinted band', () => {
