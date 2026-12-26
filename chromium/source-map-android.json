@@ -32,7 +32,7 @@
     "chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsMenuHelper.java": "00cd4b37cfee635fd464ced1293328ca1550f7fab3d8825dbcde196dfab42dda",
     "chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java": "5168859f464e3d2209266fa088d19d7960a15d291c8d781a44bdeb4fb9ef66a6",
     "chrome/android/java/src/org/chromium/chrome/browser/tab/TabWebContentsObserver.java": "df2945e2afa94410634061fcea987db0123353822642a1c888e58f32e1d46cea",
-    "chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java": "dc47af4e5d04cadd55b46d4b681c0b3ab3b578d4481fcf48d3abd80a01829247",
+    "chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java": "1c470b4b18762159414c56bf976d3a3560ae5fcdf31f5f26fa6e45b0c41feae4",
     "chrome/android/java/src/org/chromium/chrome/browser/tasks/ReturnToChromeUtil.java": "2d0d720e9785ebc886c1c05b0e9df7235d144d313c5c93900a6632a914f0e4ad",
     "chrome/android/javatests/src/org/chromium/chrome/browser/AutofillOptionsLauncherTest.java": "577edc315a2ce40bccb616a932dd897af7c643e489bb4335ef11ef69e17d88ab",
     "chrome/browser/BUILD.gn": "4f486ba1c7ebc646603e625f1ea182d06778cd0e8e12ead69d0aa55aa6f0053e",

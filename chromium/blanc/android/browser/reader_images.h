@@ -31,7 +31,7 @@ namespace blanc {
 
 // One article's pictures, fetched through the frame of the page it came from, as the page's own
 // pictures are: Blanc Blocker decides about each and the page's cache is used. The reading page
-// asks by number and never sees an address it could fetch itself.
+// asks by number, and its policy keeps it from fetching an address itself.
 class ReaderImages {
  public:
   // Null when the picture is refused, blocked, broken or too slow.

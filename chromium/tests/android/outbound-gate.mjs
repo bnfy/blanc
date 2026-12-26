@@ -142,8 +142,12 @@ async function readInReader(serial, act, packageName) {
     pause(3);
     adb(serial, 'shell', 'input', 'text', '/reader');
     act('open Reader Mode', 'shell', 'input', 'keyevent', 'KEYCODE_ENTER');
-    pause(5);
-    const target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.url.startsWith('chrome-untrusted://blanc-reader/'));
+    let target;
+    for (let i = 0; i < 20 && !target; i++) {
+      pause(1);
+      const open = await fetch(`http://127.0.0.1:${port}/json`).then(answer => answer.json()).catch(() => []);
+      target = open.find(t => t.url.startsWith('chrome-untrusted://blanc-reader/'));
+    }
     if (!target) return false;
     const ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });

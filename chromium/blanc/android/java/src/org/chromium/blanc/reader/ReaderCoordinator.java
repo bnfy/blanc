@@ -9,11 +9,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
-import androidx.core.graphics.Insets;
 import androidx.core.view.WindowInsetsCompat;
 
 import org.chromium.base.Callback;
@@ -25,6 +23,7 @@ import org.chromium.blanc.settings.SettingsStore;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.tab.Tab;
+import org.chromium.chrome.browser.tab.TabObscuringHandler;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.tabmodel.TabModelSelectorTabObserver;
 import org.chromium.components.embedder_support.contextmenu.ContextMenuPopulatorFactory;
@@ -46,8 +45,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Reader Mode in a browser window: which tabs show an article, and the reading page over the tab's
- * own page and under the Island. The page underneath stays as it was, so leaving the reader is
+ * Reader Mode in a browser window: which tabs show an article, and the reading page right over the
+ * tab's own page, under Chromium's sheets and messages and the Island. The page underneath stays as it was, so leaving the reader is
  * instant; anything that takes the tab to another page closes it.
  */
 @NullMarked
@@ -92,8 +91,6 @@ public final class ReaderCoordinator {
         final ReaderState state = new ReaderState();
         @Nullable ReaderBridge bridge;
         @Nullable ThinWebView view;
-        @Nullable View hiddenPage;
-        int hiddenPageAccessibility;
 
         Reader(Tab tab) {
             this.tab = tab;
@@ -134,7 +131,8 @@ public final class ReaderCoordinator {
     }
 
     private final Activity mActivity;
-    private final View mIsland;
+    private final View mPages;
+    private final TabObscuringHandler mObscuring;
     private final NullableObservableSupplier<Tab> mActiveTab;
     private final TabModelSelector mSelector;
     private final @Nullable InsetObserver mInsets;
@@ -164,18 +162,21 @@ public final class ReaderCoordinator {
             };
     private @Nullable Tab mShown;
     private @Nullable FindListener mFind;
+    private TabObscuringHandler.@Nullable Token mCover;
     private boolean mDestroyed;
 
-    /** `island` is the Island's view: the reading page goes right below it. */
+    /** `pages` is the view tabs show their pages in: the reading page goes right above it. */
     public ReaderCoordinator(
             ComponentActivity activity,
-            View island,
+            View pages,
+            TabObscuringHandler obscuring,
             NullableObservableSupplier<Tab> activeTab,
             TabModelSelector selector,
             @Nullable InsetObserver insets,
             Callbacks callbacks) {
         mActivity = activity;
-        mIsland = island;
+        mPages = pages;
+        mObscuring = obscuring;
         mActiveTab = activeTab;
         mSelector = selector;
         mInsets = insets;
@@ -210,9 +211,19 @@ public final class ReaderCoordinator {
                     }
 
                     @Override
+                    public void onCrash(Tab tab) {
+                        navigated(tab);
+                    }
+
+                    // Another window may take the tab without destroying it.
+                    @Override
+                    protected void onTabUnregistered(Tab tab) {
+                        removed(tab);
+                    }
+
+                    @Override
                     public void onDestroyed(Tab tab) {
-                        Reader reader = mReaders.remove(tab.getId());
-                        if (reader != null) close(reader);
+                        removed(tab);
                         if (tab.isIncognito() && mSelector.getModel(true).getCount() == 0) {
                             mPreferences.privateTabsClosed();
                         }
@@ -308,6 +319,7 @@ public final class ReaderCoordinator {
                 .unregisterOnSharedPreferenceChangeListener(mPositionChanged);
         for (Reader reader : mReaders.values()) close(reader);
         mReaders.clear();
+        cover(false);
     }
 
     private Reader reader(Tab tab) {
@@ -317,6 +329,13 @@ public final class ReaderCoordinator {
             mReaders.put(tab.getId(), reader);
         }
         return reader;
+    }
+
+    private void removed(Tab tab) {
+        Reader reader = mReaders.remove(tab.getId());
+        if (reader == null) return;
+        close(reader);
+        if (tab == mShown) update();
     }
 
     private void navigated(Tab tab) {
@@ -373,7 +392,7 @@ public final class ReaderCoordinator {
         Tab tab = reader.tab;
         WindowAndroid window = tab.getWindowAndroid();
         IntentRequestTracker tracker = window == null ? null : window.getIntentRequestTracker();
-        ViewGroup parent = (ViewGroup) mIsland.getParent();
+        ViewGroup parent = (ViewGroup) mPages.getParent();
         if (tracker == null || parent == null) {
             bridge.destroy();
             reader.state.exit();
@@ -396,7 +415,8 @@ public final class ReaderCoordinator {
                 contents,
                 content,
                 new ThinWebViewAttachParams.Builder()
-                        .setContextMenuPopulatorFactory(mCallbacks.linkMenu(tab))
+                        .setContextMenuPopulatorFactory(
+                                new ReaderLinkMenu(mCallbacks.linkMenu(tab)))
                         .setSupportTheming(true)
                         .setEnableBrowserAutofill(false)
                         .build());
@@ -404,8 +424,8 @@ public final class ReaderCoordinator {
         reader.view = view;
         parent.addView(
                 view.getView(),
-                parent.indexOfChild(mIsland),
-                new FrameLayout.LayoutParams(
+                parent.indexOfChild(mPages) + 1,
+                new ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         place(reader);
         setShown(reader, tab == mShown);
@@ -432,34 +452,27 @@ public final class ReaderCoordinator {
         update();
     }
 
-    /** Puts one tab's reading page on or off the screen; TalkBack reads it instead of the page. */
+    /** Puts one tab's reading page on or off the screen. */
     private void setShown(Reader reader, boolean shown) {
         if (reader.view == null || reader.bridge == null) return;
         reader.view.getView().setVisibility(shown ? View.VISIBLE : View.GONE);
         reader.bridge
                 .contents()
                 .updateWebContentsVisibility(shown ? Visibility.VISIBLE : Visibility.HIDDEN);
-        if (!shown) {
-            uncoverPage(reader);
-            return;
-        }
-        View page = reader.tab.getContentView();
-        if (page != null && reader.hiddenPage == null) {
-            reader.hiddenPage = page;
-            reader.hiddenPageAccessibility = page.getImportantForAccessibility();
-            page.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        }
-        reader.view.getView().requestFocus();
+        if (shown) reader.view.getView().requestFocus();
     }
 
-    private static void uncoverPage(Reader reader) {
-        if (reader.hiddenPage == null) return;
-        reader.hiddenPage.setImportantForAccessibility(reader.hiddenPageAccessibility);
-        reader.hiddenPage = null;
+    /** While reading, TalkBack reads the article and not the page underneath. */
+    private void cover(boolean reading) {
+        if (reading && mCover == null) {
+            mCover = mObscuring.obscure(TabObscuringHandler.Target.TAB_CONTENT);
+        } else if (!reading && mCover != null) {
+            mObscuring.unobscure(mCover);
+            mCover = null;
+        }
     }
 
     private void close(Reader reader) {
-        uncoverPage(reader);
         ThinWebView view = reader.view;
         reader.view = null;
         if (view != null) {
@@ -476,6 +489,7 @@ public final class ReaderCoordinator {
     private void update() {
         boolean reading = active(mShown);
         mBack.setEnabled(reading);
+        cover(reading);
         FindListener find = mFind;
         if (!reading && find != null) {
             mFind = null;
@@ -488,26 +502,26 @@ public final class ReaderCoordinator {
         for (Reader reader : mReaders.values()) place(reader);
     }
 
-    /** Beside the system bars, down to the screen's edge, and clear of the Island on its edge. */
+    /**
+     * Keeps the reading page's last line and toolbar clear of the Island. The view fills the same
+     * space as the pages, which is below the status bar, beside any other bar and above the keyboard.
+     */
     private void place(Reader reader) {
-        if (reader.view == null || reader.bridge == null) return;
+        if (reader.bridge == null) return;
         WindowInsetsCompat raw = mInsets == null ? null : mInsets.getLastRawWindowInsets();
-        Insets bars =
+        int bar =
                 raw == null
-                        ? Insets.NONE
+                        ? 0
                         : raw.getInsets(
-                                WindowInsetsCompat.Type.systemBars()
-                                        | WindowInsetsCompat.Type.displayCutout());
-        View view = reader.view.getView();
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) view.getLayoutParams();
-        lp.setMargins(bars.left, bars.top, bars.right, 0);
-        view.setLayoutParams(lp);
+                                        WindowInsetsCompat.Type.systemBars()
+                                                | WindowInsetsCompat.Type.displayCutout())
+                                .bottom;
         boolean top =
                 IslandPosition.fromSetting(
                                 ContextUtils.getAppSharedPreferences()
                                         .getString(SettingsStore.POSITION_KEY, null))
                         == IslandPosition.TOP;
         float density = mActivity.getResources().getDisplayMetrics().density;
-        reader.bridge.setIsland(top, ISLAND_DP + (top ? 0 : Math.round(bars.bottom / density)));
+        reader.bridge.setIsland(top, ISLAND_DP + (top ? 0 : Math.round(bar / density)));
     }
 }

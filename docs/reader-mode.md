@@ -114,7 +114,8 @@ Links leave it as HTTP(S) addresses the browser opens.
 Images come through the article's own frame (`DownloadImageInFrame`), so Blanc's blocker decides about
 each with the page's own cookies and referrer. The limits are the desktop's: 30 images, 5 MB each,
 20 MB in all, 8 seconds, three at once (the rest wait). One that is refused, missing or late leaves
-its alt text. Fonts are Source Serif 4, Allo and JetBrains Mono. Page Zoom isn't offered while
+its alt text. A held link opens the tab's own link menu; a held picture opens none, because its address is
+the reader's. Fonts are Source Serif 4, Allo and JetBrains Mono. Page Zoom isn't offered while
 reading, because the reader has its own text size. Custom Tabs have no reader. A look chosen in a
 private tab is forgotten with the last private tab.
 

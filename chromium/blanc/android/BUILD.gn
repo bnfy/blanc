@@ -113,7 +113,10 @@ android_library("reader_java") {
 
 # The reading page over a tab (patch 0134).
 android_library("reader_ui_java") {
-  sources = [ "java/src/org/chromium/blanc/reader/ReaderCoordinator.java" ]
+  sources = [
+    "java/src/org/chromium/blanc/reader/ReaderCoordinator.java",
+    "java/src/org/chromium/blanc/reader/ReaderLinkMenu.java",
+  ]
   deps = [
     ":island_java",
     ":reader_java",

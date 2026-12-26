@@ -6702,7 +6702,7 @@ Implemented December 26, 2026 (patch 0134), in no release yet. How it works: `do
 - **Chromium's reader is out first** (its own PR, patches 0124 and 0133; `tests/android/reader-off.mjs`).
 - **On the emulator:** `tests/android/reader.mjs` opens and leaves the reader every way a person can, by touch,
   and checks links, Find, tabs, private tabs, the look, the Island at the top, hostile markup, blocked
-  pictures and forty 4000 x 3000 pictures. F58-1 to F58-3 are in `RUNNABLE`, so they block a release.
+  pictures and the picture limits. It and `reader-off.mjs` run in the A5c gate. F58-1 to F58-3 are in `RUNNABLE`, so they block a release.
 - **Privacy:** `outbound-gate.mjs` reads a page in the reader with each font, and a session that never opens
   the reader is not-run.
 - **Emulator note:** this image counts a press as held only after about a second.

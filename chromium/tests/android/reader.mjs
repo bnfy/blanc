@@ -1,8 +1,9 @@
 // Blanc for Android's Reader Mode (F58), on the emulator, by touch: its three ways in, everything that
 // leaves it, what an article may and may not bring along, and its pictures.
 //
-//   node chromium/tests/android/reader.mjs --apk <ChromePublic.apk> --evidence <dir> [--only <words>]
+//   node chromium/tests/android/reader.mjs --apk <ChromePublic.apk> --evidence <dir> [--only '<words>|<words>']
 import fs from 'node:fs';
+import {randomBytes} from 'node:crypto';
 import http from 'node:http';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -20,9 +21,9 @@ const BLOCKED = 'http://ad.doubleclick.net/ad/reader-blocked.png';
 const READER = 'chrome-untrusted://blanc-reader/';
 const FLAGS = '/data/local/tmp/chrome-command-line';
 
-// A plain picture of any size, in few bytes.
-export function png(width, height, [r, g, b] = [128, 93, 40]) {
-  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, Buffer.from([r, g, b]))]);
+// A plain picture of any size, in few bytes; without a color, noise that no format can make small.
+export function png(width, height, color = [128, 93, 40]) {
+  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, Buffer.from(color ?? [0]))]);
   const chunk = (type, data) => {
     const body = Buffer.concat([Buffer.from(type), data]);
     const out = Buffer.alloc(body.length + 8);
@@ -36,8 +37,15 @@ export function png(width, height, [r, g, b] = [128, 93, 40]) {
   head.writeUInt32BE(height, 4);
   head.set([8, 2, 0, 0, 0], 8);
   return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', head),
-    chunk('IDAT', zlib.deflateSync(Buffer.alloc(row.length * height, row))), chunk('IEND', Buffer.alloc(0))]);
+    chunk('IDAT', zlib.deflateSync(color ? Buffer.alloc(row.length * height, row) : noise(width, height))), chunk('IEND', Buffer.alloc(0))]);
 }
+
+// Rows of random pixels, each after its filter byte (0: none).
+const noise = (width, height) => {
+  const rows = randomBytes((width * 3 + 1) * height);
+  for (let y = 0; y < height; y++) rows[y * (width * 3 + 1)] = 0;
+  return rows;
+};
 
 const sentence = 'A lighthouse keeper writes a long letter about the weather, the ships that passed, and the '
   + 'slow work of keeping one lamp lit through a winter when nobody came to visit the island at all. ';
@@ -53,12 +61,15 @@ const article = page('Letters from a lighthouse', `<article><h1>Letters from a l
 <form action="/form"><input name="card"><button>Send</button></form><iframe src="/frame"></iframe>
 <p onclick="window.ran=1">${sentence}<img src="/none.png" alt="Broken" onerror="window.ran=1"></p>
 <script>window.ran = 1</script>${paragraphs(8)}</article>`);
+const pictures = (title, src) => page(title, `<article><h1>${title}</h1>${paragraphs(3)}${Array.from({length: 40}, (_, i) =>
+  `<p>${sentence}</p><img loading="lazy" src="${src}?${i}" alt="Picture ${i}" width="400" height="300">`).join('')}</article>`);
 const PAGES = {
   '/article': article,
   '/second': page('The second letter', `<article><h1>The second letter</h1>${paragraphs(12)}</article>`),
   '/slow': page('A slow picture', `<article><h1>A slow picture</h1>${paragraphs(3)}<img src="/hang.png?reader" alt="Never comes" width="600" height="300">${paragraphs(6)}</article>`),
-  '/many': page('Forty pictures', `<article><h1>Forty pictures</h1>${paragraphs(3)}${Array.from({length: 40}, (_, i) =>
-    `<p>${sentence}</p><img loading="lazy" src="/big.png?${i}" alt="Picture ${i}" width="400" height="300">`).join('')}</article>`),
+  '/many': pictures('Forty pictures', '/big.png'),
+  '/heavy': pictures('Forty heavy pictures', '/noise.png'),
+  '/strict': page('A strict page', `<article><h1>A strict page</h1>${paragraphs(4)}<noscript><img src="/lamp.png"></noscript>${paragraphs(8)}</article>`),
   '/login': page('Sign in', '<h1>Sign in</h1><form><input name="user"><input type="password"><button>Go</button></form>'),
   '/sandboxed': page('Boxed in', `<article><h1>Boxed in</h1>${paragraphs(12)}</article>`),
 };
@@ -92,15 +103,16 @@ async function main(argv) {
 
   const pages = hostPort(PORT), tools = hostPort(9336);
   const served = [];
-  const lamp = png(600, 300), big = png(4000, 3000);
+  const lamp = png(600, 300), big = png(4000, 3000), noisy = png(1200, 900, null);
   const server = http.createServer((request, response) => {
     served.push(`${request.headers.host}${request.url}`);
     const name = request.url.split('?')[0];
     if (name === '/hang.png') return;  // never answers
-    const picture = {'/lamp.png': lamp, '/big.png': big, '/ad/reader-blocked.png': lamp}[name];
+    const picture = {'/lamp.png': lamp, '/big.png': big, '/noise.png': noisy, '/ad/reader-blocked.png': lamp}[name];
     const html = PAGES[name];
     response.writeHead(picture || html ? 200 : 404, {
       'content-type': picture ? 'image/png' : 'text/html; charset=utf-8',
+      ...(name === '/strict' && {'content-security-policy': "require-trusted-types-for 'script'"}),
       ...(name === '/sandboxed' && {'content-security-policy': 'sandbox allow-scripts allow-same-origin'}),
     });
     response.end(picture ?? html ?? '');
@@ -129,7 +141,8 @@ async function main(argv) {
       ws.send(JSON.stringify({id: n, method: 'Runtime.evaluate', params: {expression, returnByValue: true, awaitPromise: true}}));
     });
     connections.push(ws);
-    return {evaluate, close: () => ws.close()};
+    const crash = () => ws.send(JSON.stringify({id: ++id, method: 'Page.crash'}));
+    return {evaluate, crash, close: () => ws.close()};
   };
   const readerOpen = async () => (await targets()).some(t => t.url.startsWith(READER));
   const left = async (ms = 8000) => !!await until(async () => !await readerOpen(), ms);
@@ -167,13 +180,13 @@ async function main(argv) {
     await adb('shell', 'input', 'text', text);
     await key('KEYCODE_ENTER');
   };
+  const statusBar = async () => Number(/statusBars[^\n]*?frame=\[0,0\]\[\d+,(\d+)\]/.exec(await adb('shell', 'dumpsys', 'window', 'displays'))?.[1] ?? 0);
   // Where an element of the reading page is on the screen.
   const onScreen = async (reader, selector) => {
     const r = await reader.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({block: 'center'});
       const b = e.getBoundingClientRect(); return {x: b.x + Math.min(b.width / 2, 60), y: b.y + b.height / 2, d: devicePixelRatio}; })()`);
     await nap(400);
-    const bar = Number(/statusBars[^\n]*?frame=\[0,0\]\[\d+,(\d+)\]/.exec(await adb('shell', 'dumpsys', 'window', 'displays'))?.[1] ?? 0);
-    return {x: r.x * r.d, y: r.y * r.d + bar};
+    return {x: r.x * r.d, y: r.y * r.d + await statusBar()};
   };
 
   // An app nobody has used, past its first-run card.
@@ -190,9 +203,12 @@ async function main(argv) {
     }, 20000), 'the first-run card never went away');
   };
 
+  // Long enough for an emulator that takes a second to call it a hold.
+  const hold = ({x, y}) => adb('shell', 'input', 'swipe', ...[x, y, x, y].map(n => String(Math.round(n))), '2500');
+
   const results = [];
   const check = async (name, body) => {
-    if (only && !name.toLowerCase().includes(only.toLowerCase())) return;
+    if (only && !only.toLowerCase().split('|').some(words => name.toLowerCase().includes(words))) return;
     let problem = null;
     // Every check starts in an app nobody has used.
     for (const ws of connections.splice(0)) ws.close();
@@ -311,7 +327,21 @@ async function main(argv) {
       const count = must(await until(async () => findCount(await dump())), 'the find bar shows no count');
       shot('3-find');
       must(count[0] === 1 && count[1] === words, `the bar says ${count}, the page has ${words}`);
-      await key('KEYCODE_BACK');
+      for (let i = 2; i < 9; i++) {
+        const next = /content-desc="Next match"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(await dump());
+        await tapAt((+next[1] + +next[3]) / 2, (+next[2] + +next[4]) / 2);
+        must(await until(async () => findCount(await dump())?.[0] === i), `it never reached match ${i}`);
+      }
+      const bar = nodeBounds(await dump(), {text: 'Done'});
+      const scrolled = await reader.evaluate('scrollY');
+      const covers = await reader.evaluate('innerHeight * devicePixelRatio') + await statusBar();
+      shot('3-find-next');
+      await tap({text: 'Done'});  // which leaves the match selected
+      const match = must(await until(() => reader.evaluate(`(() => { const s = getSelection(); if (!s.toString()) return null;
+        const b = s.getRangeAt(0).getBoundingClientRect(); return {bottom: b.bottom + scrollY, d: devicePixelRatio}; })()`)), 'the match is not selected');
+      const bottom = (match.bottom - scrolled) * match.d + await statusBar();
+      must(covers >= bar.bottom, `the article ends at ${Math.round(covers)} and shows the page under it above the find bar at ${bar.top}`);
+      must(bottom < bar.top, `match 8 ends at ${Math.round(bottom)}, under the find bar at ${bar.top}`);
     });
 
     await check('a link opens in the same tab, and by touch and hold in another', async () => {
@@ -319,7 +349,7 @@ async function main(argv) {
       await command('/reader');
       let reader = await reading();
       let at = await onScreen(reader, '#article a[href$="/second"]');
-      await adb('shell', 'input', 'swipe', ...[at.x, at.y, at.x, at.y].map(n => String(Math.round(n))), '2500');
+      await hold(at);
       const entries = must(await until(async () => { const x = await dump(); return /Open in new tab/i.test(x) && x; }), 'touch and hold shows no link menu');
       shot('4-link-menu');
       await tap({text: /text="(Open in new tab[^"]*)"/i.exec(entries)[1]});
@@ -330,6 +360,31 @@ async function main(argv) {
       await tapAt(at.x, at.y);
       must(await left(), 'the reader stayed over the link\'s page');
       must(await until(async () => !(await targets()).some(t => t.url === `${SITE}/article`)), 'the link opened somewhere else');
+    });
+
+    await check('a held picture offers nothing of the reader\'s own, and a preview opens over the article', async () => {
+      await open('/article');
+      await command('/reader');
+      const reader = await reading();
+      must(await until(() => reader.evaluate("document.querySelector('#article img[alt=\"The lamp\"]')?.naturalWidth")), 'the picture never came');
+      let at = await onScreen(reader, '#article img[alt="The lamp"]');
+      await hold(at);
+      await nap(1200);
+      const offered = [...(await dump()).matchAll(/text="([^"]*image[^"]*)"/gi)].map(m => m[1]);
+      shot('4-picture-held');
+      must(!offered.length, `it offers ${offered.join(', ')}`);
+      at = await onScreen(reader, '#article a[href$="/second"]');
+      await hold(at);
+      await tap({text: 'Preview page'});
+      await nap(2500);
+      shot('4-preview');
+      // The article is behind the sheet: a swipe over it doesn't move the article.
+      const place = await reader.evaluate('Math.round(scrollY)');
+      const [, width, height] = /(\d+)x(\d+)/.exec(await adb('shell', 'wm', 'size')).map(Number);
+      const across = [width / 2, height * 0.6, width / 2, height * 0.45].map(n => String(Math.round(n)));
+      await adb('shell', 'input', 'swipe', ...across, '300');
+      await nap(800);
+      must(await reader.evaluate('Math.round(scrollY)') === place, 'the preview is behind the article');
     });
 
     await check('switching tabs and back keeps it', async () => {
@@ -377,6 +432,21 @@ async function main(argv) {
         must(await until(async () => /Toast/.test(await adb('shell', 'dumpsys', 'window', 'windows')), 6000), `${name} shows no notice`);
         must(!await readerOpen(), `${name} opened the reader`);
       }
+    });
+
+    await check('a page with strict rules for scripts can be read', async () => {
+      await open('/strict');
+      await command('/reader');
+      const reader = await reading('A strict page');
+      must((await reader.evaluate("document.getElementById('article').textContent")).includes('ships that passed'), 'the article is missing');
+    });
+
+    await check('the reader goes when the page under it crashes', async () => {
+      const site = await open('/article');
+      await command('/reader');
+      await reading();
+      site.crash();
+      must(await left(), 'the reader stayed over a crashed page');
     });
 
     await check('the look is kept, in every theme, upright and turned', async () => {
@@ -445,8 +515,19 @@ async function main(argv) {
         return c.shown + c.missing === 40 && c;
       }, 60000), 'the pictures never settled');
       must(counts.shown > 0 && counts.shown <= 30 && counts.widest <= 2048, JSON.stringify(counts));
-      must((await adb('shell', 'pidof', PACKAGE)).trim() === before, 'the app restarted');
       shot('7-many');
+      await key('KEYCODE_BACK');
+      await left();
+      await open('/heavy');
+      await command('/reader');
+      reader = await reading('Forty heavy pictures');
+      const heavy = must(await until(async () => {
+        const c = await reader.evaluate("({shown: [...document.querySelectorAll('#article img')].filter(i => i.naturalWidth).length, missing: document.querySelectorAll('.missing-image').length})");
+        return c.shown + c.missing === 40 && c;
+      }, 90000), 'the heavy pictures never settled');
+      must(heavy.shown > 0 && heavy.shown < 30, `${heavy.shown} heavy pictures shown: 20 MB in all should stop it sooner`);
+      console.log(`     heavy pictures: ${JSON.stringify(heavy)}`);
+      must((await adb('shell', 'pidof', PACKAGE)).trim() === before, 'the app restarted');
     });
 
     await check('a private article leaves nothing behind', async () => {
@@ -469,6 +550,14 @@ async function main(argv) {
       must(!visits.includes(`${SITE}/article`), 'history has the private article');
       await menu('Close Private Tab');
       must(await left(), 'the reader outlived its tab');
+      await menu('New Private Tab');
+      must(await until(async () => /content-desc="Page actions, Private tab"/.test(await dump())), 'no second private tab');
+      await command(`${SITE}/article`);
+      must(await until(async () => (await targets()).some(t => t.url === `${SITE}/article`)), 'the second private article never opened');
+      await nap(1500);
+      await command('/reader');
+      const theme = await (await reading()).evaluate('document.documentElement.dataset.theme');
+      must(theme === 'system', `the closed private tab's ${theme} look came back`);
     });
 
     await check('restarting brings back the page, not the reader, and history has no reader address', async () => {
