@@ -184,7 +184,7 @@ function pagesFixture(t, local) {
   t.after(() => fs.rmSync(fixture, {recursive: true, force: true}));
   const files = {
     'chromium/tools/android-pages.mjs': read('chromium/tools/android-pages.mjs'),
-    'chromium/blanc/android/pages.json': JSON.stringify({files: [], local, start: {files: []}}),
+    'chromium/blanc/android/pages.json': JSON.stringify({files: [], local, start: {files: []}, reader: {files: []}}),
     'chromium/blanc/android/pages-adapter/android-pages-adapter.template.js': '',
     'chromium/blanc/android/pages-adapter/android-pages-adapter.js': '',
     'browser-api/bridges.json': JSON.stringify({bowserPages: {members: []}}),

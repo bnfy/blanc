@@ -57,6 +57,92 @@ android_library("settings_model_java") {
   ]
 }
 
+# Reader Mode's rules, ported from Blanc for iPhone (ReaderMode.swift): how an article looks, where
+# that is kept, and one tab's reader. Plain Java with no views.
+android_library("reader_model_java") {
+  sources = [
+    "java/src/org/chromium/blanc/reader/ReaderAppearance.java",
+    "java/src/org/chromium/blanc/reader/ReaderPreferences.java",
+    "java/src/org/chromium/blanc/reader/ReaderState.java",
+  ]
+  deps = [ "//build/android:build_java" ]
+}
+
+generate_jni("reader_jni") {
+  sources = [ "java/src/org/chromium/blanc/reader/ReaderBridge.java" ]
+}
+
+# Taking an article out of a page, and the page of Blanc's that shows it. //chrome/browser depends on
+# this (patch 0134).
+source_set("reader") {
+  sources = [
+    "browser/reader_bridge.cc",
+    "browser/reader_images.cc",
+    "browser/reader_images.h",
+    "browser/reader_session.cc",
+    "browser/reader_session.h",
+  ]
+  deps = [
+    ":reader_jni",
+    "//base",
+    "//blanc/android/pages_resources",
+    "//chrome/common",
+    "//content/public/browser",
+    "//services/network/public/mojom:mojom",
+    "//skia",
+    "//third_party/blink/public/mojom:mojom_platform",
+    "//ui/base",
+    "//ui/gfx/codec",
+    "//ui/gfx/geometry",
+    "//url",
+  ]
+}
+
+android_library("reader_java") {
+  srcjar_deps = [ ":reader_jni" ]
+  sources = [ "java/src/org/chromium/blanc/reader/ReaderBridge.java" ]
+  deps = [
+    ":reader_model_java",
+    "//base:base_java",
+    "//base:callback_java",
+    "//build/android:build_java",
+    "//content/public/android:content_java",
+    "//third_party/jni_zero:jni_zero_java",
+  ]
+}
+
+# The reading page over a tab (patch 0134).
+android_library("reader_ui_java") {
+  sources = [
+    "java/src/org/chromium/blanc/reader/ReaderCoordinator.java",
+    "java/src/org/chromium/blanc/reader/ReaderLinkMenu.java",
+  ]
+  deps = [
+    ":island_java",
+    ":reader_java",
+    ":reader_model_java",
+    ":settings_model_java",
+    "//base:base_java",
+    "//base:callback_java",
+    "//base:supplier_java",
+    "//base/version_info/android:version_constants_java",
+    "//build/android:build_java",
+    "//chrome/browser/profiles/android:java",
+    "//chrome/browser/tab:java",
+    "//chrome/browser/tabmodel:java",
+    "//components/embedder_support/android:content_view_java",
+    "//components/embedder_support/android:context_menu_java",
+    "//components/embedder_support/android:web_contents_delegate_java",
+    "//components/thin_webview:factory_java",
+    "//components/thin_webview:java",
+    "//content/public/android:content_java",
+    "//third_party/androidx:androidx_activity_activity_java",
+    "//third_party/androidx:androidx_core_core_java",
+    "//ui/android:ui_no_recycler_view_java",
+    "//url:gurl_java",
+  ]
+}
+
 # Blanc's step over Chromium's Settings root (A5a). //chrome/android:chrome_java depends on this
 # (patch 0110), so it can't depend on chrome_java: it works on AndroidX preferences, plus the
 # component's TextMessagePreference for a group's explanation (chrome_java depends on that too).
@@ -378,6 +464,7 @@ android_resources("island_view_resources") {
     "island/res/drawable/blanc_palette_command.xml",
     "island/res/drawable/blanc_palette_globe.xml",
     "island/res/drawable/blanc_palette_history.xml",
+    "island/res/drawable/blanc_palette_reader.xml",
     "island/res/drawable/blanc_palette_search.xml",
     "island/res/drawable/blanc_palette_sent.xml",
     "island/res/drawable/blanc_palette_settings.xml",
@@ -534,6 +621,9 @@ robolectric_binary("blanc_android_junit_tests") {
     "junit/src/org/chromium/blanc/palette/PanelDragTest.java",
     "junit/src/org/chromium/blanc/palette/SheetPlacementTest.java",
     "junit/src/org/chromium/blanc/island/IslandMenuTest.java",
+    "junit/src/org/chromium/blanc/reader/ReaderAppearanceTest.java",
+    "junit/src/org/chromium/blanc/reader/ReaderPreferencesTest.java",
+    "junit/src/org/chromium/blanc/reader/ReaderStateTest.java",
     "junit/src/org/chromium/blanc/spaces/BlancSpacesTest.java",
     "junit/src/org/chromium/blanc/sync/BlancKeyStoreTest.java",
     "junit/src/org/chromium/blanc/sync/OtherDevicesTest.java",
@@ -584,6 +674,7 @@ robolectric_binary("blanc_android_junit_tests") {
   deps = [
     ":island_java",
     ":island_view_java",
+    ":reader_model_java",
     ":settings_chromium_java",
     ":settings_java",
     ":settings_model_java",

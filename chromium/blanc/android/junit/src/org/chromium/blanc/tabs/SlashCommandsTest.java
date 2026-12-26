@@ -19,7 +19,7 @@ public class SlashCommandsTest {
     public void offersSeventeenInTheIphonesOrder() {
         assertEquals(List.of(SlashCommands.Kind.FAVORITES, SlashCommands.Kind.HISTORY, SlashCommands.Kind.SETTINGS, SlashCommands.Kind.SYNC, SlashCommands.Kind.NEW,
                 SlashCommands.Kind.PRIVATE, SlashCommands.Kind.CLOSE, SlashCommands.Kind.REOPEN, SlashCommands.Kind.GROUP,
-                SlashCommands.Kind.UNGROUP, SlashCommands.Kind.CLOSE_GROUP, SlashCommands.Kind.SEND, SlashCommands.Kind.FIND,
+                SlashCommands.Kind.UNGROUP, SlashCommands.Kind.CLOSE_GROUP, SlashCommands.Kind.SEND, SlashCommands.Kind.READER, SlashCommands.Kind.FIND,
                 SlashCommands.Kind.BLOCK_ADS, SlashCommands.Kind.ALLOW_ADS, SlashCommands.Kind.THEME, SlashCommands.Kind.SPACE),
                 SlashCommands.available());
     }
@@ -40,12 +40,14 @@ public class SlashCommandsTest {
         assertEquals(SlashCommands.Kind.CLOSE, SlashCommands.parse("/cl").kind);
         assertEquals("", SlashCommands.parse("/new").argument);
         assertEquals(SlashCommands.Kind.SETTINGS, SlashCommands.parse("/settings").kind);
-        assertNull(SlashCommands.parse("/reader"));
+        assertNull(SlashCommands.parse("/nonsense"));
         assertNull(SlashCommands.parse("/nothing here"));
     }
 
     @Test
     public void commandsAndHintsUseDesktopsNames() {
+        assertEquals("/reader", SlashCommands.command(SlashCommands.Kind.READER));
+        assertEquals("slash.reader.hint", SlashCommands.hintKey(SlashCommands.Kind.READER));
         assertEquals("/close-group", SlashCommands.command(SlashCommands.Kind.CLOSE_GROUP));
         assertEquals("slash.closeGroup.hint", SlashCommands.hintKey(SlashCommands.Kind.CLOSE_GROUP));
         assertEquals("slash.favorites.hint", SlashCommands.hintKey(SlashCommands.Kind.FAVORITES));

@@ -852,7 +852,7 @@ unreleased; fold avoidance and multiple windows are not built.
 
 ---
 
-## D31 — Reader Mode images in Electron and WebKit
+## D31 — Reader Mode images in Electron, WebKit and Chromium for Android
 
 **Feature:** F58. **Status:** Implemented candidate, acceptance/release pending.
 
@@ -861,9 +861,16 @@ cookie-free fetch. WKContentRuleList has no equivalent per-request decision API.
 iOS Reader Mode therefore reuses only images the source WKWebView already loaded
 and can copy through an origin-clean canvas. It makes no extra image requests;
 unloaded and cross-origin images without canvas permission are omitted, keeping
-alt text and captions. Both platforms share extraction, sanitization, fonts,
-appearance defaults, manual activation, and original-page return. Broader iOS
-image coverage requires a reviewed blocker-equivalent path first.
+alt text and captions. Broader iOS image coverage requires a reviewed
+blocker-equivalent path first.
+
+Android asks for images through the article's own frame, so the blocker decides
+about each one as it does for the page, with the page's own cookies and referrer.
+The desktop's limits apply. It has three fonts (Source Serif 4, Allo and JetBrains
+Mono), as the Android app carries no Inter or Instrument Sans.
+
+All platforms share extraction, sanitization, appearance defaults, manual
+activation, and original-page return.
 
 ---
 

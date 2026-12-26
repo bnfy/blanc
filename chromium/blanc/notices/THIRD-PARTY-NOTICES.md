@@ -10,7 +10,7 @@ repository-level version of the same record.
 
 ## Reader Mode — Mozilla Readability, DOMPurify, and Source Serif 4
 
-Mozilla Readability 0.6.0 is redistributed under Apache-2.0. DOMPurify 3.4.17
+Mozilla Readability 0.6.0 is redistributed under Apache-2.0. DOMPurify 3.5.1
 is dual-licensed under MPL-2.0 or Apache-2.0; Blanc uses the Apache-2.0 option.
 The desktop runtime license records are generated in the packaged compliance
 notices. Full upstream texts also ship in `src/renderer/pages/reader-*-LICENSE.txt`

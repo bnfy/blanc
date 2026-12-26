@@ -107,6 +107,14 @@ public final class PaletteSheet extends Dialog {
         /** /find: the find bar. */
         void find();
 
+        /** /reader and the footer's button: opens Reader Mode, or leaves it. */
+        void reader();
+
+        /** The page looks like an article. */
+        boolean readerAvailable();
+
+        boolean readerActive();
+
         /** /sync: the Sync sheet. */
         void sync();
 
@@ -181,6 +189,7 @@ public final class PaletteSheet extends Dialog {
     private final View mNewTab;
     private final ImageButton mFavorites;
     private final ImageButton mHistory;
+    private final ImageButton mReader;
     private final ImageButton mSettings;
     private final ImageButton mSpace;
     private final List<Row> mRows = new ArrayList<>();
@@ -314,6 +323,15 @@ public final class PaletteSheet extends Dialog {
         // The current Space's mark. The closed Island has no room for it, so it lives here.
         mSpace = button(R.drawable.blanc_spaces_glyph, R.string.blanc_spaces_menu_label, v -> {});
         actions.addView(mSpace, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        // Reader Mode, on an article and while reading.
+        boolean reading = callbacks.readerActive();
+        mReader = button(R.drawable.blanc_palette_reader,
+                reading ? R.string.blanc_reader_exit : R.string.blanc_reader_enter, v -> {
+            dismiss();
+            mCallbacks.reader();
+        });
+        mReader.setVisibility(reading || callbacks.readerAvailable() ? View.VISIBLE : View.GONE);
+        actions.addView(mReader, new LinearLayout.LayoutParams(dp(44), dp(44)));
         mFavorites = button(R.drawable.blanc_palette_bookmark, R.string.blanc_pages_nav_bookmarks,
                 v -> openTab(PAGES + "bookmarks.html"));
         actions.addView(mFavorites, new LinearLayout.LayoutParams(dp(44), dp(44)));
@@ -499,6 +517,10 @@ public final class PaletteSheet extends Dialog {
 
     public View favoritesButton() {
         return mFavorites;
+    }
+
+    public View readerButton() {
+        return mReader;
     }
 
     public View historyButton() {
@@ -1268,6 +1290,7 @@ public final class PaletteSheet extends Dialog {
                 if (group != null) mTabs.closeGroup(group);
             }
             case THEME -> mCallbacks.setTheme(argument.toLowerCase(Locale.ROOT));
+            case READER -> mCallbacks.reader();
             case FIND -> mCallbacks.find();
             case BLOCK_ADS -> mCallbacks.blockAds();
             case ALLOW_ADS -> mCallbacks.allowAds();
@@ -1299,6 +1322,7 @@ public final class PaletteSheet extends Dialog {
             case GROUP -> R.string.blanc_slash_group_hint;
             case UNGROUP -> R.string.blanc_slash_ungroup_hint;
             case CLOSE_GROUP -> R.string.blanc_slash_close_group_hint;
+            case READER -> R.string.blanc_slash_reader_hint;
             case FIND -> R.string.blanc_slash_find_hint;
             case BLOCK_ADS -> R.string.blanc_slash_block_ads_hint;
             case ALLOW_ADS -> R.string.blanc_slash_allow_ads_hint;
