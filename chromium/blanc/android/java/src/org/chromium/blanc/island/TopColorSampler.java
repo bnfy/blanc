@@ -28,6 +28,9 @@ public final class TopColorSampler {
     /** Tabs whose color is remembered, so switching back shows it at once. */
     private static final int REMEMBERED = 32;
 
+    /** How long Android's stretch at a page's end takes to let go, once the finger has. */
+    static final long STRETCH_MS = 800;
+
     private final Runnable mOnChanged;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mRead = this::read;
@@ -70,6 +73,14 @@ public final class TopColorSampler {
         if (mDestroyed) return;
         mHandler.removeCallbacks(mRead);
         mHandler.postDelayed(mRead, delayMs);
+    }
+
+    /**
+     * As {@link #schedule}, for a page scrolled to `offset` of `max`. At its end Android stretches
+     * the page for a moment, header and all, so what's at the top then isn't what stays there.
+     */
+    public void scrolled(long delayMs, int offset, int max) {
+        schedule(offset >= max - 2 ? Math.max(delayMs, STRETCH_MS) : delayMs);
     }
 
     /** The color behind the status icons for this tab, or {@link TopColor#NONE}. */

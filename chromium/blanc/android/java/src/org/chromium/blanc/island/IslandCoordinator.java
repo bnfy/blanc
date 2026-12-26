@@ -75,6 +75,11 @@ public final class IslandCoordinator {
             return null;
         }
 
+        /** What that page is drawn on, for the status bar above it, or {@link TopColor#NONE}. */
+        default int readerColor(@Nullable Tab tab) {
+            return TopColor.NONE;
+        }
+
         /** Leaves Reader Mode; the tab's page is where it was. */
         default void exitReader(Tab tab) {}
 
@@ -230,20 +235,20 @@ public final class IslandCoordinator {
                 @Override
                 public void onFlingEndGesture(int offset, int extent) {
                     mScrollingByPerson = false;
-                    mTopColor.schedule(0);
+                    topMoved(0);
                 }
 
                 @Override
                 public void onScrollEnded(int offset, int extent) {
                     mScrollingByPerson = false;
-                    mTopColor.schedule(0);
+                    topMoved(0);
                 }
 
                 @Override
                 public void onScrollOffsetOrExtentChanged(int offset, int extent) {
                     scrolled(offset, extent);
                     // What's at the top changes as the page moves; read it once it rests.
-                    mTopColor.schedule(150);
+                    topMoved(150);
                 }
             };
 
@@ -393,6 +398,7 @@ public final class IslandCoordinator {
         attachGestures(page(tab));
         pointTopColor(tab);
         mTopColor.schedule(150);
+        mCallbacks.onTopColorChanged();
         refresh();
     }
 
@@ -408,7 +414,10 @@ public final class IslandCoordinator {
      * TopColor#NONE} for Chrome's own (private tabs, or a page not read yet).
      */
     public int topColor(@Nullable Tab tab) {
-        return tab == null ? TopColor.NONE : mTopColor.colorFor(tab.getId());
+        if (tab == null) return TopColor.NONE;
+        // Reader Mode's color is known; the tab's own page keeps the one read from it.
+        int reader = tab.isIncognito() ? TopColor.NONE : mCallbacks.readerColor(tab);
+        return reader == TopColor.NONE ? mTopColor.colorFor(tab.getId()) : reader;
     }
 
     public void destroy() {
@@ -437,9 +446,20 @@ public final class IslandCoordinator {
         refresh();
     }
 
-    /** Points the status bar's sampler at the shown tab's page. */
+    /** The shown page scrolled, which changes what's at its top. */
+    private void topMoved(long delayMs) {
+        WebContents contents = mWebContents;
+        if (contents == null) return;
+        RenderCoordinates page = RenderCoordinates.fromWebContents(contents);
+        mTopColor.scrolled(delayMs, page.getScrollYPixInt(), page.getMaxVerticalScrollPixInt());
+    }
+
+    /** Points the status bar's sampler at the shown tab's own page; Reader Mode's isn't read. */
     private void pointTopColor(@Nullable Tab tab) {
-        WebContents contents = tab == null || tab.isNativePage() ? null : page(tab);
+        WebContents contents =
+                tab == null || tab.isNativePage() || mCallbacks.readerPage(tab) != null
+                        ? null
+                        : tab.getWebContents();
         mTopColor.setPage(
                 tab == null ? -1 : tab.getId(),
                 contents == null ? null : row -> TopColorBridge.read(contents, row),

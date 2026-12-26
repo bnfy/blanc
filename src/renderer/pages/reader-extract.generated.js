@@ -5491,7 +5491,19 @@ if (typeof module === "object") {
     holder.append(fragment);
     return { content: holder.innerHTML, images };
   }
-  root.blancReaderContent = { sanitizeArticle };
+  // A publisher's machine-written date as a date to read; anything else is left in its own words.
+  // A day with no time (or midnight UTC, how many sites write one) is that day everywhere.
+  function publishedDate(value, locale) {
+    const text = typeof value === 'string' ? value : '';
+    const [, day, time] = /^(\d{4}-\d{2}-\d{2})(?:[T ](.*))?$/.exec(text) || [];
+    if (!day) return text;
+    const wholeDay = !time || /^00:00(?::00(?:\.0+)?)?(?:Z|[+-]00:?00)$/i.test(time);
+    const date = new Date(wholeDay ? `${day}T00:00:00Z` : text.replace(/([+-]\d{2})(\d{2})$/, '$1:$2').replace(' ', 'T'));
+    if (Number.isNaN(date.getTime())) return text;
+    return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric',
+      ...(wholeDay && { timeZone: 'UTC' }) }).format(date);
+  }
+  root.blancReaderContent = { sanitizeArticle, publishedDate };
 })(typeof self === 'object' ? self : globalThis);
 
 
