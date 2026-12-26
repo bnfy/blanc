@@ -1,24 +1,13 @@
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_app.css b/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
-index 71c1edf585..c31b07ebd1 100644
+index 71c1edf..c6c1802 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
 +++ b/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
-@@ -48,50 +48,23 @@
+@@ -48,51 +48,24 @@
    }
  }
  
 -:host([app-mode_='regular']) {
-+:host([app-mode_='regular']),
-+:host([app-mode_='regular-refreshed']) {
-+  --blanc-ink: light-dark(#231c11, #f8f3e8);
-+  --blanc-secondary: light-dark(#645740, #c1b49c);
-+  --blanc-card: light-dark(#fff, #231c12);
-+  --blanc-edge: light-dark(#e5dcc9, #443823);
-+  --blanc-focus: light-dark(#825e16, #ffc159);
-+  --blanc-radius: 24px;
-+  background: light-dark(#f5efe1, #120e08);
-+  color: var(--blanc-ink);
-+  font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
- 
+-
 -  #banner-right,
 -  #banner-left {
 -    max-width: 320px;
@@ -46,7 +35,18 @@ index 71c1edf585..c31b07ebd1 100644
 -  }
 -}
 -
--:host([app-mode_='regular-refreshed']) {
++:host([app-mode_='regular']),
+ :host([app-mode_='regular-refreshed']) {
++  --blanc-ink: light-dark(#231c11, #f8f3e8);
++  --blanc-secondary: light-dark(#645740, #c1b49c);
++  --blanc-card: light-dark(#fff, #231c12);
++  --blanc-edge: light-dark(#e5dcc9, #443823);
++  --blanc-focus: light-dark(#825e16, #ffc159);
++  --blanc-radius: 24px;
++  background: light-dark(#f5efe1, #120e08);
++  color: var(--blanc-ink);
++  font-family: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
++
    #banner-right,
    #banner-left {
      display: none;
@@ -60,10 +60,11 @@ index 71c1edf585..c31b07ebd1 100644
 -    background-image: url(shared_gradient_dark_background.svg);
 -  }
  }
--
  
+-
  cr-view-manager {
    display: flex;
+   font-size: 100%;
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
 index 81effe1849..1b0da89d0e 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
@@ -164,20 +165,20 @@ index 81effe1849..1b0da89d0e 100644
 +  }
 +}
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts
-index b3d1d1d174..b93fd07bd3 100644
+index b3d1d1d..0a8ace1 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts
 +++ b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts
-@@ -14,8 +14,29 @@
+@@ -14,8 +14,29 @@ ${isGlicVersion() ? html`
  ` : ''}
  <div class="flex-container">
    <div class="title-container">
 -    <img id="pickerLogo" @click="${this.onProductLogoClick_}"
 -        src="picker_logo.svg" role="presentation">
-+    ${isGlicVersion() ? html`
-+      <img id="pickerLogo" @click="${this.onProductLogoClick_}"
-+          src="picker_logo.svg" role="presentation">
-+    ` : html`
-+      <div id="pickerLogo" @click="${this.onProductLogoClick_}" role="presentation">
++    <div id="pickerLogo" @click="${this.onProductLogoClick_}"
++        role="presentation">
++      ${isGlicVersion() ? html`
++        <img src="picker_logo.svg" height="100%" role="presentation">
++      ` : html`
 +        <svg viewBox="0 0 1000 1000" width="100%" height="100%" aria-hidden="true">
 +          <g stroke="#F04A0A" stroke-width="12" stroke-linejoin="round">
 +          <g transform="translate(508 500) scale(.965) rotate(-8.1) translate(-500 -492)" fill="#F04A0A">
@@ -194,64 +195,89 @@ index b3d1d1d174..b93fd07bd3 100644
 +          </g>
 +          </g>
 +        </svg>
-+      </div>
-+    `}
++      `}
++    </div>
      <h1 class="title" .innerHTML="${this.getTitle_()}"></h1>
      <div class="subtitle" .innerHTML="${this.getSubtitle_()}"></div>
    </div>
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_switch.css b/chrome/browser/resources/signin/profile_picker/profile_switch.css
-index 6ebe81a1be..e56361a437 100644
+index 6ebe81a..c8d3dcc 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_switch.css
 +++ b/chrome/browser/resources/signin/profile_picker/profile_switch.css
-@@ -93,3 +93,59 @@
-     --iron-icon-fill-color: var(--google-grey-500);
-   }
- }
-+
+@@ -9,22 +9,30 @@
+  * #include=profile-picker-shared
+  * #css_wrapper_metadata_end */
+ 
 +:host {
 +  --cr-primary-text-color: var(--blanc-ink);
 +  --cr-secondary-text-color: var(--blanc-secondary);
 +}
 +
-+#outerContainer {
+ #outerContainer {
+   display: flex;
+   flex-flow: column;
+   height: 100%;
 +  overflow: auto;
-+}
-+
-+#profileCardContainer {
+ }
+ 
+ #profileCardContainer {
+   align-items: center;
+   align-self: center;
+-  border: 1px solid var(--google-grey-300);
+-  border-radius: 8px;
 +  background: var(--blanc-card);
-+  border-color: var(--blanc-edge);
++  border: 1px solid var(--blanc-edge);
 +  border-radius: var(--blanc-radius);
+   display: flex;
+   flex-direction: column;
 +  flex-shrink: 0;
+   height: var(--profile-item-height);
+   justify-content: center;
+-  margin: 200px 0 37px;
 +  margin: clamp(24px, 15vh, 160px) auto 24px;
-+}
-+
-+#titleContainer {
+   position: relative;
+   width: var(--profile-item-width);
+ }
+@@ -68,19 +76,32 @@ cr-icon {
+ }
+ 
+ #titleContainer {
 +  padding-inline: 24px;
+   text-align: center;
 +  text-wrap: balance;
-+}
-+
-+.title {
+ }
+ 
+ .title {
+-  margin-block-start: 0;
 +  font-size: clamp(24px, 4vw, 34px);
 +  font-weight: 800;
 +  letter-spacing: -.03em;
-+  margin-block-end: 10px;
-+}
-+
-+#actionContainer {
++  margin-block: 0 10px;
+ }
+ 
+ #actionContainer {
+-  margin: auto 40px 40px auto;
 +  display: flex;
 +  flex-wrap: wrap;
 +  gap: 8px;
 +  justify-content: end;
 +  margin: auto 24px 24px;
 +  padding-block-start: 12px;
-+}
-+
-+cr-button {
+ }
+ 
+ cr-button {
+-  margin-inline-start: 8px;
 +  border-radius: 100px;
 +  font-weight: 650;
 +  margin-inline-start: 0;
 +  min-height: 38px;
-+}
+   min-width: 111px;
+ }
+ 
+@@ -93,3 +114,14 @@ cr-button {
+     --iron-icon-fill-color: var(--google-grey-500);
+   }
+ }
 +
 +#switchButton:not([disabled]) {
 +  background: var(--blanc-ink);

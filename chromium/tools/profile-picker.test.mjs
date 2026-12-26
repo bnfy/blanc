@@ -27,7 +27,7 @@ test('the Blanc 2 profile picker keeps native profile controls and the separate 
   stripTypeScriptTypes(template);
   const controls = html => html.slice(html.indexOf('<h1 class="title"'));
   assert.equal(controls(template), controls(original));
-  assert.match(template, /isGlicVersion\(\) \? html[^?]*src="picker_logo.svg"[^?]*<div id="pickerLogo"/);
+  assert.match(template, /<div id="pickerLogo"[^?]*isGlicVersion\(\) \? html[^?]*src="picker_logo.svg"[^?]*<svg/);
   const mark = fs.readFileSync(path.join(root, 'blanc/island/icons/blanc-2.svg'), 'utf8');
   const shapes = svg => svg.match(/<(?:g |path )[^>]+>/g);
   assert.deepEqual(shapes(template), shapes(mark));
