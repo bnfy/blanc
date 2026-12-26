@@ -136,6 +136,7 @@ test('typing a code groups it without reporting an incomplete edit or moving the
  assert.equal(field.value,'k7mr-4px');assert.equal(field.selectionStart,8);
  el.onCodeBlur_({target:field});assert.equal(el.notice_,strings.get('blancSyncPairInvalid'));
  edit(field.value+'2');assert.equal(el.codeValid_,true);assert.equal(el.notice_,'');
+ assert.equal(field.value,'k7mr-4px2','typing all eight characters adds the hyphen');
  edit('k7m4px2',3,'deleteContentBackward');assert.equal(field.selectionStart,3);
  edit('k7mr4-px2',4);assert.equal(field.value,'k7mr-4px2');assert.equal(field.selectionStart,4);
  edit('k7mr-4px29');assert.equal(el.codeValid_,false);assert.equal(field.value,'k7mr-4px29');
@@ -152,6 +153,7 @@ test('both paste paths replace partial codes without auto-connecting or modifyin
   return stopped;
  };
  assert.equal(paste('mr'),false);
+ assert.equal(paste('K7MR4PX2'),true);assert.equal(field.value,'K7MR-4PX2');
  assert.equal(paste(' k7mr 4px2 '),true);assert.equal(field.value,'k7mr-4px2');
  assert.equal(el.codeValid_,true);assert.equal(reads.length,0);
  el.onBackClick_();el.onSwitchOpenClick_();await el.onPasteClick_();

@@ -136,10 +136,16 @@ try {
   // 2. Add this device with a code, and a code that isn't one.
   await click('syncPathCode');
   await until(`return visible('syncCodeForm')`, 'the code form');
-  await run(`const f=el('syncCode');f.value='K7MR-4PX';f.dispatchEvent(new Event('input',{bubbles:true,composed:true}));`);
+  await until(`return root.activeElement===el('syncCode')`, 'focus in the code field', 10000);
+  await run(`const f=el('syncCode');f.value='k7mr4px';f.dispatchEvent(new InputEvent('input',{inputType:'insertText',bubbles:true,composed:true}));await host.updateComplete;`);
+  assert.ok(await run(`return el('syncCode').value==='k7mr-4px'&&el('syncCodeConnect').disabled&&!visible('syncError')`), 'group a partial code without warning while typing');
+  await run(`el('syncCode').blur()`);
   await until(`return visible('syncError')`, 'the notice for a bad code', 10000);
   assert.equal(await run(`return el('syncError').textContent.trim()`), words.get('blancSyncPairInvalid'), 'a notice the page writes itself');
   await stop('2-code');
+  await run(`const data=new DataTransfer();data.setData('text/plain',' k7mr 4px2 ');
+    el('syncCode').dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));await host.updateComplete;`);
+  assert.ok(await run(`return el('syncCode').value==='k7mr-4px2'&&!el('syncCodeConnect').disabled&&!visible('syncError')`), 'a full paste replaces a partial code without submitting');
   await click('syncBack');
 
   // 3. A sync name and passphrase.
@@ -214,7 +220,8 @@ try {
 
   // 7. Add device: the pairing sheet with its code.
   await click('syncAddDevice');
-  await until(`return visible('syncPairing')`, 'the pairing code', 60000);
+  // The wrapper uses display: contents so Copy and Cancel can share a row.
+  await until(`return !el('syncPairing').hidden && ['syncPairingQr','syncPairingCode','syncPairingRemaining','syncPairingCopy','syncPairingCancel'].every(visible)`, 'the pairing code and actions', 60000);
   await stop('7-pairing');
   assert.ok((await run(`return el('syncPairingRemaining').textContent.trim()`)).startsWith(words.get('blancSyncExpiresIn').split('{')[0].trim()), 'the countdown is in the language');
   await click('syncPairingCancel');

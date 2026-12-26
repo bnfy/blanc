@@ -1333,7 +1333,7 @@
     "chrome/browser/resources/settings/appearance_page/blanc_mouse_gestures.ts": "9e7264ab373ccd069c85e127f79f0513745106e059970b65615d2a9368bcd2f0",
     "chrome/browser/resources/settings/autofill_page/autofill_page.html.ts": "ea6dca26d5acbe4fdf26c6d32d8ba4b7ee8702ebdd5682b3dd5f4f3679eeb14e",
     "chrome/browser/resources/settings/blanc_settings_proxy.ts": "f47032e3d67ff4f1981d6fa98ca20c8e5268d6f4404b4ef57404cb07b1f176a5",
-    "chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css": "a936d08094e114ccfdf2b81776c3cb45482c16c7d9e151f41f3acb10c0144427",
+    "chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css": "a26af70361410ca3d535cb216a7ecf4da6141d973834466624b828afe86911c8",
     "chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html": "1dc49e3a9edd6e94dd54fb538e6db71df97132424388c7c5af8085b8d46e8cd4",
     "chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts": "a577f46e9adab263b9fa72e210a2bff2047a1f94896df95c3633116d3c6a00ef",
     "chrome/browser/resources/settings/blanc_sync_page/pairing_model.ts": "d2b61b6b273eecf9f9e9a0a25c89ea0aa5c3bc16abe8a20b1b5d1aad256aff56",

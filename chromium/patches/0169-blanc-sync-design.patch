@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css
-index d57d79e01..87bc8d831 100644
+index d57d79e01..11a28ade4 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css
 @@ -13,35 +13,116 @@
@@ -285,8 +285,8 @@ index d57d79e01..87bc8d831 100644
 -  font-size: 24px;
 -  letter-spacing: .15em;
 +  font-size: 25px;
-+  font-variant-numeric: tabular-nums slashed-zero;
-+  font-weight: 750;
++  font-variant-numeric: tabular-nums;
++  font-weight: 700;
 +  letter-spacing: .1em;
 +  margin: 2px 0;
 +  user-select: text;
@@ -457,10 +457,10 @@ index d57d79e01..87bc8d831 100644
 +  background: transparent;
 +  border: 0;
 +  flex: 1;
-+  font-family: ui-monospace, monospace;
-+  font-size: clamp(18px, 4.4cqi, 26px);
-+  font-weight: 650;
-+  letter-spacing: .08em;
++  font-size: clamp(18px, 4.4cqi, 25px);
++  font-variant-numeric: tabular-nums;
++  font-weight: 700;
++  letter-spacing: .1em;
 +  max-width: none;
 +  min-width: 0;
 +  outline: none;
