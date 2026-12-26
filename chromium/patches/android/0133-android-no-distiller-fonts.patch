@@ -1,0 +1,38 @@
+diff -ruN a/components/web_distiller/content/browser/web_distiller_viewer_source.cc b/components/web_distiller/content/browser/web_distiller_viewer_source.cc
+--- a/components/web_distiller/content/browser/web_distiller_viewer_source.cc
++++ b/components/web_distiller/content/browser/web_distiller_viewer_source.cc
+@@ -323,13 +323,13 @@
+     case network::mojom::CSPDirectiveName::MediaSrc:
+       return "media-src http: https:;";
+     case network::mojom::CSPDirectiveName::FontSrc:
+-      return "font-src https://fonts.gstatic.com;";
++      return "font-src 'none';";
+     case network::mojom::CSPDirectiveName::FormAction:
+       return "form-action 'none';";
+     case network::mojom::CSPDirectiveName::BaseURI:
+       return "base-uri 'none';";
+     case network::mojom::CSPDirectiveName::StyleSrc:
+-      return "style-src 'self' https://fonts.googleapis.com;";
++      return "style-src 'self';";
+     case network::mojom::CSPDirectiveName::ChildSrc:
+       return "child-src *;";
+     case network::mojom::CSPDirectiveName::RequireTrustedTypesFor:
+diff -ruN a/components/web_distiller/core/html/web_distiller_viewer.html b/components/web_distiller/core/html/web_distiller_viewer.html
+--- a/components/web_distiller/core/html/web_distiller_viewer.html
++++ b/components/web_distiller/core/html/web_distiller_viewer.html
+@@ -17,14 +17,7 @@
+   <!-- Placeholder for CSP. -->
+   $1
+   <title>$i18n{title}</title>
+-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+-      rel="stylesheet">
+-  <!-- Import web fonts. -->
+-  <!-- On iOS, the web fonts block the rendering until the resources are fetched,
+-    which can take a long time on slow networks. In Blink, it times out after 3
+-    seconds and uses fallback fonts. See crbug.com/711650 -->
+-  <link href="https://fonts.googleapis.com/css2?family=Lexend&family=Roboto&display=block"
+-      rel="stylesheet" type="text/css">
++  <!-- Blanc (patch 0133): no web fonts, so this page asks Google for nothing. -->
+   <!-- Placeholder for CSS. -->
+   $2
+ </head>

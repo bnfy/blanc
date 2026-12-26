@@ -149,3 +149,19 @@ test('regional Chromium overrides match the base language for every string', () 
   }
   assert.ok(!fs.existsSync(new URL('../blanc/android/res_chromium_strings/values-en-rXA', import.meta.url)));
 });
+
+test("neither menu offers Chromium's reader", () => {
+  assert.equal(itemNames.includes('READING_MODE'), false, 'the page menu');
+  const selection = patchedChromiumFile(
+    'chrome/android/java/src/org/chromium/chrome/browser/selection/TextSelectionActionMenuDelegate.java');
+  const items = selection.match(/getAdditionalMenuItems\([\s\S]*?\n    \}/)[0];
+  assert.match(items, /shouldShowAskGeminiForSelection/, 'the method was found');
+  assert.doesNotMatch(items, /reading_mode|shouldShowReadingMode/i, 'the text selection menu');
+});
+
+// A tab restored from an earlier version can still open the page, so it must not ask Google itself.
+test("Chromium's reader page asks Google for no fonts", () => {
+  for (const file of ['core/html/web_distiller_viewer.html', 'content/browser/web_distiller_viewer_source.cc']) {
+    assert.doesNotMatch(patchedChromiumFile(`components/web_distiller/${file}`), /fonts\.(?:googleapis|gstatic)\.com/, file);
+  }
+});
