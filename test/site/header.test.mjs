@@ -107,12 +107,13 @@ test('the shared Blanc 2 header and footer logos match Home at each responsive s
     const logo = page.locator('header [aria-label="Blanc 2 home"] img');
     const footerLogo = page.locator('#site-footer .word img');
     const left = mark => mark.evaluate(img => Math.round(img.getBoundingClientRect().left));
+    const top = mark => mark.evaluate(img => Math.round(img.getBoundingClientRect().top + scrollY));
     const sizes = async () => {
       const result = [];
-      for (const width of [320, 390, 700, 760, 761, 1024, 1440, 1920, 2200]) {
+      for (const width of [320, 390, 580, 581, 700, 760, 761, 1024, 1440, 1920, 2200]) {
         await page.setViewportSize({ width, height: 900 });
         const size = await logo.evaluate(img => [img.offsetWidth, img.offsetHeight]);
-        result.push([width, ...size, await left(logo), await left(footerLogo)]);
+        result.push([width, ...size, await left(logo), await top(logo), await left(footerLogo)]);
       }
       return result;
     };
