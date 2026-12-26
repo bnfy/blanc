@@ -119,7 +119,7 @@ test('footer fits every page and width with its controls inside the viewport', {
 
 // docs/brand-usage.md → Horizon rule: a 1px gold hairline at the seam and a
 // soft glow rising into the page above, in place of a neutral top border.
-test('a gold horizon rule marks the footer seam on every page profile without overflow', async () => {
+test('Mail uses a neutral hairline and the Browser keeps the gold horizon without overflow', async () => {
   const page = await openPage(1440, null);
   try {
     for (const width of [390, 1440]) {
@@ -133,6 +133,8 @@ test('a gold horizon rule marks the footer seam on every page profile without ov
             position: getComputedStyle(footer).position,
             border: getComputedStyle(footer).borderTopWidth,
             glow: glow.backgroundImage,
+            glowContent: glow.content,
+            ruleColor: line.backgroundColor,
             // bottom: 100% resolves to the footer's height: the glow ends at the seam.
             glowEndsAtSeam: Math.abs(parseFloat(glow.bottom) - footer.clientHeight) < 1,
             glowHeight: parseFloat(glow.height),
@@ -144,10 +146,16 @@ test('a gold horizon rule marks the footer seam on every page profile without ov
         const message = `${width}px ${path}`;
         assert.equal(seam.position, 'relative', `${message}: the footer anchors its seam`);
         assert.equal(seam.border, '0px', `${message}: the rule replaces the neutral top border`);
-        assert.match(seam.glow, /radial-gradient/, `${message}: glow`);
-        assert.equal(seam.glowEndsAtSeam, true, `${message}: the glow rises above the seam`);
-        assert.ok(seam.glowHeight >= 96, `${message}: glow height ${seam.glowHeight}`);
-        assert.match(seam.line, /linear-gradient\(90deg, .*rgb\(229, 197, 123\) 30%/, `${message}: gold line`);
+        if (path.startsWith('/mail')) {
+          assert.equal(seam.glowContent, 'none', `${message}: no glow`);
+          assert.equal(seam.line, 'none', `${message}: no gradient`);
+          assert.match(seam.ruleColor, /rgba\(96, 86, 72, 0\.14\)/, `${message}: neutral hairline`);
+        } else {
+          assert.match(seam.glow, /radial-gradient/, `${message}: glow`);
+          assert.equal(seam.glowEndsAtSeam, true, `${message}: the glow rises above the seam`);
+          assert.ok(seam.glowHeight >= 96, `${message}: glow height ${seam.glowHeight}`);
+          assert.match(seam.line, /linear-gradient\(90deg, .*rgb\(229, 197, 123\) 30%/, `${message}: gold line`);
+        }
         assert.equal(seam.lineHeight, '1px', `${message}: the line is a hairline`);
         assert.equal(seam.overflow, false, `${message}: no sideways scroll`);
       }
@@ -166,8 +174,8 @@ test('footer text meets AA contrast on its band, including the light homepage', 
       ['/download', 'rgb(21, 20, 17)', '/blanc-2/Blanc-2-light.svg'],
       ['/privacy', 'rgb(21, 20, 17)', '/blanc-2/Blanc-2-light.svg'],
       ['/terms', 'rgb(21, 20, 17)', '/blanc-2/Blanc-2-light.svg'],
-      // The Mail pages pair the Blancmail lettering with the Champagne canvas.
-      ['/mail', 'rgb(245, 239, 225)', '/mail/wordmark/blancmail-lettering-light.svg'],
+      // The Blancmail footer sits on the white Blanc surface.
+      ['/mail', 'rgb(255, 255, 255)', '/mail/wordmark/blancmail-lettering-light.svg'],
     ]) {
       await page.goto(`${baseURL}${path}`);
       const toggle = page.locator('#end-toggle');
