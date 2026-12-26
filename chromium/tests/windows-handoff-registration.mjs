@@ -124,7 +124,10 @@ try{
   });
   result.observed.firstLaunch={browsers:importing,finished};
   assert.ok(finished,'expected the import to show its result before the link');
-  assert.ok(importing.length>1&&importing.at(-1).line.includes('--blanc-handoff-link='),'expected a restart that carried the link');
+  // Windows gives the link as a plain argument, so only the restart writes this
+  // switch. The browser before it can be gone too soon to be listed here.
+  const last=importing.at(-1).line;
+  assert.ok(last.includes(' --restart')&&last.includes('--blanc-handoff-link='),'expected a restart that carried the link: '+last);
   result.checks.push('a link that starts the stable build for the first time waits for the import, survives its restart, and is shown once the result is closed');
  }catch(error){faults.push('a link that starts the stable build for the first time: '+error.message);}
  await closeAll();
