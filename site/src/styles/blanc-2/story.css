@@ -101,7 +101,6 @@ img {
 }
 .word {
   width: clamp(123px, 11.2vw, 179px);
-  margin-left: -0.4vw;
   margin-right: auto;
 }
 .bar .button {
@@ -1118,7 +1117,8 @@ h1 {
   }
   .word {
     width: 111px;
-    margin-left: -4px;
+    /* The other pages' header margin is 5.1vw at every width (header.css). */
+    margin-left: calc(5.1vw - var(--margin));
   }
   .hero,
   .pair,
