@@ -32,6 +32,13 @@ final class MobileStartPageTests: XCTestCase {
         XCTAssertEqual(StartAppearanceStore.defaults["newtabClockHeight"] as? Int, 100)
     }
 
+    func testMobileLaunchArtworkIsBundled() {
+        XCTAssertNotNil(UIImage(named: "BlancTwo"))
+        for name in ["start-page-kickturn", "start-page-kickturn-night"] {
+            XCTAssertNotNil(Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "start"))
+        }
+    }
+
     func testAppStoreWallpaperIsBundled() {
         XCTAssertNotNil(Bundle.main.url(forResource: "start-page-sunrise", withExtension: "jpg", subdirectory: "start"))
     }
@@ -195,8 +202,10 @@ final class MobileStartPageTests: XCTestCase {
         // by committing an empty page in place of the Start Page.
         let failing = URL(string: "http://127.0.0.1:\(try closedPort())/")!
         webView.load(URLRequest(url: failing))
-        try await Task.sleep(nanoseconds: 200_000_000)
-        for _ in 0..<100 where webView.isLoading {
+        // isLoading can turn false before WebKit delivers the provisional
+        // navigation failure to the tab, especially on a busy simulator.
+        for _ in 0..<100 {
+            if manager.activeTab?.loadFailure?.url == failing && !webView.isLoading { break }
             try await Task.sleep(nanoseconds: 50_000_000)
         }
         XCTAssertEqual(webView.url?.host, "newtab")

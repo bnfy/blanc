@@ -329,7 +329,7 @@ test('Extras keeps both real destinations and dismisses by keyboard and outside 
 
 // The iPhone and iPad app serves this page too, and marks it as its own before
 // the page's scripts run (ios-start.js), as Android's page does.
-for (const platform of ['android', 'ios']) test(`the ${platform} Start Page keeps the phone design`, async t => {
+for (const platform of ['android', 'ios']) test(`the ${platform} Start Page offers Kickturn without desktop Extras`, async t => {
   const page = await open(t, '/pages/newtab.html', {}, platform);
   await page.waitForSelector('#bbFavorites .bb-site:nth-child(12)');
   assert.deepEqual(await page.evaluate(() => ({
@@ -338,7 +338,14 @@ for (const platform of ['android', 'ios']) test(`the ${platform} Start Page keep
     extras: document.getElementById('extrasToggle').hidden,
     setup: document.getElementById('startExtras').contains(document.getElementById('migrationChecklistShell')),
     label: getComputedStyle(document.querySelector('.bb-fav .label')).display !== 'none',
-  })), {kickturn: false, pick: true, extras: true, setup: false, label: true});
+  })), {kickturn: true, pick: false, extras: true, setup: false, label: false});
+  assert.ok(await page.locator('#bbFavorites .bb-fav').first().getAttribute('aria-label'));
+  await page.click('#customizeButton');
+  await page.click('#sunriseWallpaperPick');
+  await page.waitForSelector('body:not([data-kickturn]) .bb-fav .label');
+  await page.reload();
+  await page.waitForSelector('body:not([data-kickturn]) .bb-fav .label');
+  assert.ok(await page.locator('#kickturnSwap').isHidden());
 });
 
 // Owner, 2026-12-23: 2.0's Start Page doesn't list tab groups; they stay in the

@@ -708,7 +708,7 @@ async function main() {
   }
 
   // Blanc for Android's launcher icon, in the fork's canonical source.
-  for (const [file, contents] of Object.entries(await androidAppIconFiles(master, sunrise.inkMotif))) {
+  for (const [file, contents] of Object.entries(await androidAppIconFiles())) {
     await emit(file, contents);
   }
 

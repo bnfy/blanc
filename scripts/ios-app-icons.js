@@ -1,8 +1,8 @@
 'use strict';
 
-// Sunrise is the iOS primary (AppIcon.icon, owner, 2026-12-12; Sunrise Amber
-// Glass was in 1.1.1). Sunrise Amber Glass is authored in Icon Composer and
-// kept as made (SunriseAmberGlass.icon); this catalog generates the rest.
+// Blanc 2 is the primary icon. The original Sunrise remains selectable.
+// Sunrise Amber Glass is authored in Icon Composer and kept as made.
+// This catalog generates the other packages.
 //
 // Bronze, Dawn and Gold use the Classic Icon Composer sun, ray and water masks, each a
 // flat-painted glass layer that Icon Composer lights. Sunrise, Sunrise Dark,
@@ -22,7 +22,8 @@ const SCHEMA_LABELS = new Map(SCHEMA_ICONS.map((icon) => [icon.id, icon.label]))
 
 // The primary icon comes first. Shared icons take their labels from the settings schema.
 const IOS_APP_ICONS = Object.freeze([
-  ['sunrise', 'AppIcon'],
+  ['blanc-2', 'AppIcon', 'Blanc 2'],
+  ['sunrise', 'Sunrise'],
   ['sunrise-amber-glass', 'SunriseAmberGlass', 'Sunrise Amber Glass'],
   ['sunrise-bronze', 'SunriseBronze', 'Sunrise Bronze'],
   ['sunrise-gold', 'SunriseGold'],
@@ -258,8 +259,19 @@ function macPackage(definition) {
 // Every package but the authored Amber Glass, which is retained verbatim.
 async function iosAppIconFiles() {
   const parts = await classicParts();
+  // Match the desktop Blanc2 stack in chromium/blanc/branding/beta/build-catalog.mjs.
+  const mark = await sharp(path.join(ROOT, 'chromium/blanc/island/icons/blanc-2.svg'))
+    .resize(864, 864).extend({ top: 80, bottom: 80, left: 80, right: 80, background: '#00000000' })
+    .png(PNG).toBuffer();
   const packages = {
-    AppIcon: macPackage(APP_ICON_ASSETS.sunrise),
+    AppIcon: {
+      doc: createIconDocument({
+        background: '#2F271F', darkBackground: '#1D1814',
+        imageName: 'blanc-2.png', layerName: 'Blanc 2', glass: true, specular: true,
+      }),
+      images: { 'blanc-2.png': mark },
+    },
+    Sunrise: macPackage(APP_ICON_ASSETS.sunrise),
     SunriseBronze: await bronzePackage(parts),
     SunriseGold: await goldPackage(parts),
     SunriseDawn: await dawnPackage(parts),

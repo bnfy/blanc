@@ -1076,3 +1076,51 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
   from { transform: skewX(5deg) scale(.36) rotate(-11deg); opacity: .25; }
   67% { transform: skewX(5deg) scale(1.1) rotate(2deg); }
 }
+
+/* Both mobile apps serve this sheet. Their native Island can be on either
+   edge, and the clock's actual height includes the user's stretch setting. */
+html:is([data-platform="android"], [data-platform="ios"]) .ledger-body[data-kickturn] {
+  --extras-paper: var(--surface);
+  --kickturn-paint: var(--accent);
+  --mobile-clock-top: var(--ios-clock-top, var(--android-clock-top));
+  --mobile-clock-height: var(--ios-clock-height, var(--android-clock-height, 100px));
+  --mobile-clock-fit: var(--ios-clock-fit, var(--android-clock-fit, 1));
+  --mobile-tile: clamp(48px, 13vw, 64px);
+  &:not(:has(#clockPopover:popover-open)) #startDate {
+    position: absolute;
+    inset: calc(var(--mobile-clock-top) + var(--mobile-clock-height) * var(--mobile-clock-fit) / 2 + 10px) 16px auto;
+    margin: 0;
+    text-align: center;
+  }
+  &:has(#clockPopover:popover-open) #startDate { display: none; }
+  .bb-clock[data-font="allo"][data-style="solid"] {
+    font-size: min(26vw, 19dvh, 176px);
+    &.wide-time { font-size: min(24vw, 19dvh, 162px); }
+  }
+  #bbFavorites:not(:has(.empty)) {
+    grid-template-columns: repeat(4, var(--mobile-tile));
+    justify-content: center;
+    gap: 14px clamp(10px, 3.8vw, 22px);
+    @media (min-width: 620px) { grid-template-columns: repeat(auto-fit, var(--mobile-tile)); }
+  }
+  .bb-fav .tile {
+    width: var(--mobile-tile);
+    height: var(--mobile-tile);
+    border-radius: 30%;
+    border: none;
+    background-color: var(--extras-paper);
+    background-size: 50%;
+    box-shadow: 0 5px 12px #3019081c, inset 0 0 0 1px var(--card-border);
+  }
+  .bb-fav .label { display: none; }
+  .bb-fav .monochrome { background-color: #fffcf5; }
+  #layoutFooter { padding: 10px 16px; justify-content: center; }
+  .footer-appearance { margin-inline: 0; }
+  #kickturnSwap, #customizeButton { width: 44px; height: 44px; }
+  #customizePopover:popover-open { position-area: none; justify-self: auto; }
+  #kickturnOptions #bbBlocked { position: static; text-align: start; }
+}
+html:is([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"]) .ledger-body[data-kickturn] {
+  --kickturn-paint: light-dark(#f04a0a, #ff641f);
+  --extras-paper: light-dark(#fff9ee, #2f2720);
+}

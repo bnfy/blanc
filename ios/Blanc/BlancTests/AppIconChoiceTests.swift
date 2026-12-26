@@ -5,15 +5,17 @@ import UIKit
 final class AppIconChoiceTests: XCTestCase {
     func testCatalogOrderMatchesBrandBuild() {
         XCTAssertEqual(AppIconChoice.allCases.map(\.rawValue),
-                       ["sunrise", "sunrise-amber-glass", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark",
+                       ["blanc-2", "sunrise", "sunrise-amber-glass", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark",
                         "sunrise-spectrum", "sunrise-amber"])
     }
 
-    func testSunriseIsPrimary() {
-        XCTAssertNil(AppIconChoice.sunrise.alternateIconName)
+    func testBlancTwoIsPrimary() {
+        XCTAssertNil(AppIconChoice.blancTwo.alternateIconName)
+        XCTAssertEqual(AppIconChoice.blancTwo.label, "Blanc 2")
+        XCTAssertEqual(AppIconChoice.sunrise.alternateIconName, "Sunrise")
         XCTAssertEqual(AppIconChoice.sunrise.label, "Sunrise")
         XCTAssertEqual(AppIconChoice.sunriseAmberGlass.alternateIconName, "SunriseAmberGlass")
-        XCTAssertEqual(AppIconChoice.current(alternateIconName: nil), .sunrise)
+        XCTAssertEqual(AppIconChoice.current(alternateIconName: nil), .blancTwo)
         XCTAssertEqual(AppIconChoice.sunriseAmberGlass.label, "Sunrise Amber Glass")
         XCTAssertEqual(AppIconChoice.sunriseGold.alternateIconName, "SunriseGold")
         XCTAssertEqual(AppIconChoice.sunriseBronze.alternateIconName, "SunriseBronze")
@@ -22,7 +24,7 @@ final class AppIconChoiceTests: XCTestCase {
     }
 
     func testAlternateNamesRoundTrip() {
-        for choice in AppIconChoice.allCases where choice != .sunrise {
+        for choice in AppIconChoice.allCases where choice != .blancTwo {
             XCTAssertNotNil(choice.alternateIconName, choice.rawValue)
             XCTAssertEqual(AppIconChoice.current(alternateIconName: choice.alternateIconName), choice)
             if ![.sunriseAmberGlass, .sunriseDawn, .sunriseBronze].contains(choice) {
@@ -32,9 +34,8 @@ final class AppIconChoiceTests: XCTestCase {
     }
 
     func testUnknownNameFallsBackToPrimary() {
-        XCTAssertEqual(AppIconChoice.current(alternateIconName: "Ember"), .sunrise)
-        // 1.1.1 offered Sunrise as an alternate; a phone that chose it still
-        // reports that name, and it now shows as the primary Sunrise.
+        XCTAssertEqual(AppIconChoice.current(alternateIconName: "Ember"), .blancTwo)
+        // The original named alternate remains a valid choice.
         XCTAssertEqual(AppIconChoice.current(alternateIconName: "Sunrise"), .sunrise)
     }
 
@@ -60,7 +61,7 @@ final class AppIconChoiceTests: XCTestCase {
     func testChooseSwitches() async {
         let switcher = FakeIconSwitcher()
         let model = AppIconModel(switcher: switcher)
-        XCTAssertEqual(model.current, .sunrise)
+        XCTAssertEqual(model.current, .blancTwo)
         await model.choose(.sunriseDawn)
         XCTAssertEqual(switcher.requested, ["SunriseDawn"])
         XCTAssertEqual(model.current, .sunriseDawn)
@@ -71,9 +72,9 @@ final class AppIconChoiceTests: XCTestCase {
         switcher.alternateIconName = "SunriseAmber"
         let model = AppIconModel(switcher: switcher)
         XCTAssertEqual(model.current, .sunriseAmber)
-        await model.choose(.sunrise)
+        await model.choose(.blancTwo)
         XCTAssertEqual(switcher.requested, [nil])
-        XCTAssertEqual(model.current, .sunrise)
+        XCTAssertEqual(model.current, .blancTwo)
     }
 
     func testFailedSwitchKeepsCurrent() async {
@@ -87,10 +88,10 @@ final class AppIconChoiceTests: XCTestCase {
 
     func testChoosingPrimaryClearsAStaleName() async {
         let switcher = FakeIconSwitcher()
-        switcher.alternateIconName = "Sunrise"
+        switcher.alternateIconName = "RetiredIcon"
         let model = AppIconModel(switcher: switcher)
-        XCTAssertEqual(model.current, .sunrise)
-        await model.choose(.sunrise)
+        XCTAssertEqual(model.current, .blancTwo)
+        await model.choose(.blancTwo)
         XCTAssertEqual(switcher.requested, [nil])
         XCTAssertNil(switcher.alternateIconName)
     }
