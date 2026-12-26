@@ -400,6 +400,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     // glyph (the tab-layout toggle), whose divider sits off-centre.
     glance: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M6.24 2.25 L9.84 2.25 C13.69 2.25 14.25 2.95 14.25 7.22 L14.25 8.93 C14.25 12.98 13.69 13.75 9.84 13.75 L6.24 13.75 C2.38 13.75 1.75 12.98 1.75 8.93 L1.75 7.22 C1.75 2.95 2.38 2.25 6.24 2.25 Z"/><path d="M8.74 7.75 L11.26 7.75 A0.93 0.93 0 0 1 12.25 8.57 L12.25 9.92 A0.93 0.93 0 0 1 11.26 10.75 L8.74 10.75 A0.93 0.93 0 0 1 7.75 9.92 L7.75 8.57 A0.93 0.93 0 0 1 8.74 7.75 Z" fill="currentColor" stroke="none"/></svg>',
   };
+  glancePickerEl.querySelector('.glance-picker-mark').innerHTML = __blancMarkup.createHTML(ICONS.glance);
   reloadBtn.innerHTML = __blancMarkup.createHTML(ICONS.reload);
 
   function activeTab() {
@@ -655,6 +656,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
 
       const favicon = document.createElement('span');
       setFavicon(favicon, tab);
+      if (favicon.classList.contains('has-icon')) window.checkFaviconContrast(favicon, tab);
       favicon.setAttribute('aria-hidden', 'true');
 
       const copy = document.createElement('span');

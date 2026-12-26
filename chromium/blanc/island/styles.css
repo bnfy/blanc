@@ -171,51 +171,55 @@ html { --stage-w: 100vw; }
 :root[data-platform="darwin"] { --window-controls-w: 0px; }
 :root:not([data-platform="darwin"]) { --window-controls-w: 114px; }
 
+/* Glance shares the Island palette. Keep the card aligned with its native
+   page at every size, including while dragging. */
+.glance-card, .glance-picker {
+  --glance-surface: color-mix(in srgb, var(--canvas) 76%, var(--surface));
+  --glance-mark: var(--accent);
+}
+:root[data-visual-theme="champagne"]:not([data-store-theme]) :is(.glance-card, .glance-picker) {
+  --glance-mark: light-dark(#f04a0a, #ff641f);
+}
 .glance-header {
-  position: fixed;
-  z-index: 4;
   min-width: 0;
-  padding: 0 12px 0 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: var(--surface-raised);
-  border-left: 1px solid var(--border);
-  border-bottom: 1px solid var(--hairline);
+  gap: 10px;
   color: var(--text-dim);
-  container-type: inline-size;
+  cursor: grab;
 }
-
-/* The header moves with its card: the floating Glance card fades in as a
-   whole (the glance surface block near the end of this file). */
 .glance-header[hidden] { display: none; }
-/* The reference holds keyboard focus, so ⌘R, ⌘W, ⌘F … act on it. Quieter
-   than an outline: the eyebrow and the bottom hairline brighten. (The title
-   is already --text.) */
-.glance-header.focused { border-bottom-color: var(--text-dim); }
-.glance-header.focused .glance-eyebrow { color: var(--text); }
+.glance-header:active { cursor: grabbing; }
 .glance-copy {
   min-width: 0;
   flex: 1 1 auto;
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+}
+.glance-brand {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+}
+.glance-brand svg, .glance-picker-mark svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
 }
 .glance-eyebrow {
-  height: 20px;
-  padding-right: 14px;
-  display: inline-flex;
-  align-items: center;
-  border-right: 1px solid var(--border);
-  font-family: var(--font-text);
-  font-size: 10px;
-  line-height: 1;
-  letter-spacing: 0.12em;
-  color: var(--text-dim);
-  flex: 0 0 auto;
+  font-size: 14px;
+  font-weight: 750;
+  text-transform: lowercase;
 }
+.glance-eyebrow::first-letter { text-transform: uppercase; }
+/* Only the name and mark brighten when the preview has keyboard focus. */
+.glance-header.focused { border-bottom-color: var(--text-dim); }
+.glance-header.focused .glance-eyebrow { color: var(--text); }
+.glance-header.focused .glance-brand svg, .glance-picker-mark { color: var(--glance-mark); }
 .glance-tab-identity {
   min-width: 0;
   display: flex;
@@ -228,7 +232,6 @@ html { --stage-w: 100vw; }
 }
 .glance-tab-identity.swapping { opacity: 0; transition: none; }
 .glance-tab-identity .favicon { flex: 0 0 auto; }
-.glance-tab-identity .row-private { margin-left: 6px; }
 /* The chip's own display rule would otherwise outrank the hidden attribute. */
 .glance-tab-identity .row-private[hidden] { display: none; }
 #glanceTitle {
@@ -240,32 +243,54 @@ html { --stage-w: 100vw; }
   font-size: 13px;
   font-weight: 600;
 }
-.glance-actions {
-  flex: 0 0 auto;
+.glance-actions, .glance-nav {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 3px;
+}
+.glance-nav {
+  gap: 0;
+  background: var(--subtle-fill);
+  border-radius: var(--radius-full);
 }
 .glance-header button {
   min-height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius);
-  color: var(--text-dim);
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  color: var(--glyph);
+  white-space: nowrap;
 }
-.glance-action { gap: 5px; padding: 0 8px; font-size: 11.5px; }
+.glance-action { gap: 5px; padding: 0 10px; font-size: 12px; }
 .glance-header button[hidden] { display: none; }
-.glance-action svg,
-.glance-move svg { width: 14px; height: 14px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.glance-close { width: 30px; padding: 0; }
+.glance-action svg, .glance-move svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+}
+.glance-header .glance-open-tab {
+  color: var(--surface);
+  background: var(--text);
+}
+.glance-header .glance-open-tab:is(:hover, :focus-visible) {
+  color: var(--surface);
+  background: color-mix(in srgb, var(--text) 86%, var(--surface));
+  outline-color: var(--surface);
+  outline-offset: -4px;
+}
+.glance-close { width: 30px; padding: 0; background: var(--surface); }
 /* The keyboard's Move or resize control; the pointer drags the whole header. */
 .glance-move {
   width: 30px;
   height: 30px;
   display: inline-grid;
   place-items: center;
-  border-radius: var(--radius);
+  border-radius: 50%;
   color: var(--text-dim);
   cursor: move;
 }
@@ -281,14 +306,8 @@ html { --stage-w: 100vw; }
    private chip never hide. */
 .glance-header.compact-actions .glance-action-label { display: none; }
 .glance-header.compact-actions .glance-action { width: 30px; padding: 0; }
-.glance-header.no-eyebrow #glanceEyebrow { display: none; }
+.glance-header.no-eyebrow .glance-brand { display: none; }
 .glance-header.no-host #glanceTitle { display: none; }
-.glance-nav {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
 .glance-header .glance-nav-btn { width: 30px; padding: 0; }
 /* The pill's glyph size and stroke, so the two read as one control family. */
 .glance-nav-btn svg { width: 14px; height: 14px; stroke-width: 1.4; }
@@ -307,19 +326,10 @@ html { --stage-w: 100vw; }
   background: var(--row-hover);
   color: var(--text);
 }
-#glanceChange { position: relative; }
-#glanceChange[aria-expanded="true"]::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -7px;
-  width: 0;
-  height: 0;
-  transform: translateX(-50%);
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-top: 7px solid var(--surface-raised);
-  filter: drop-shadow(0 1px 0 var(--border));
+#glanceChange[aria-expanded="true"] {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 
 /* The child page views deliberately leave this narrow gap uncovered, so the
@@ -1972,10 +1982,12 @@ button.insecure-badge {
 }
 .dot-icon:not(.loading) { border-radius: 3.5px; }
 .island-dot:is(:hover, :focus-visible) .dot-peek { scale: 1.2; }
-/* The Start Page uses the same artwork in the tab row and standalone slot.
-   Keep the rays and brush strokes clear of the rounded favicon crop. */
-.favicon.start-page {
+/* Internal Glance pages share the Start Page mark. Clear the legacy mask
+   and keep the rays and brush strokes clear of the rounded favicon crop. */
+.favicon.start-page,
+:is(.glance-picker, .glance-tab-identity) .favicon.internal {
   background: transparent url("icons/blanc-2.svg") center / contain no-repeat;
+  mask: none;
   border-radius: 0;
 }
 .dot-icon.start-page {
@@ -2187,115 +2199,146 @@ body[data-mode=""] #backdrop, #backdrop[hidden] { animation: none; }
    #islandPanel: this surface filters only tabs in the current runtime and has
    no address, history, Favorite, command, remote-tab, or search path. */
 .glance-picker {
+  --picker-width: min(432px, 100vw - 24px);
+  --picker-offset: min(68px, 14vh);
   position: fixed;
   z-index: 2;
-  top: 54px;
+  top: var(--picker-offset);
   left: 50%;
-  width: min(420px, calc(100vw - 24px));
-  max-height: calc(100vh - 66px);
+  width: var(--picker-width);
+  max-height: calc(100vh - var(--picker-offset) - 12px);
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  padding: 16px;
-  background: var(--surface-raised);
+  padding: 12px;
+  background: var(--glance-surface);
   border: var(--panel-edge);
   border-radius: var(--island-panel-radius);
   box-shadow: var(--shadow-popover);
-  /* The Spaces menu's enter and exit, growing out of the top centre; the
-     Change picker grows out of the Change caret instead (below). While
-     closing (body[data-closing="glance"], main still holding the view) it
-     keeps its placement and shrinks back the same way. */
   transform-origin: 50% 0;
-  transition: opacity 140ms ease, transform 340ms cubic-bezier(.2, .9, .25, 1), display 340ms allow-discrete;
+  transition: opacity 120ms ease, transform 220ms cubic-bezier(.2, .9, .25, 1), display 220ms allow-discrete;
 }
-.glance-picker[hidden] { display: none; opacity: 0; transform: translateX(-50%) scale(.92) translateY(6px); pointer-events: none; }
+.glance-picker[hidden] { display: none; opacity: 0; transform: translateX(-50%) scale(.97); pointer-events: none; }
 @starting-style {
-  .glance-picker:not([hidden]) { opacity: 0; transform: translateX(-50%) scale(.92) translateY(6px); }
+  .glance-picker:not([hidden]) { opacity: 0; transform: translateX(-50%) scale(.97); }
 }
+/* The Change menu grows from its control, even on a moved card. */
 body[data-glance-purpose="change"] .glance-picker {
-  top: 54px;
-  right: 24px;
-  left: auto;
-  width: min(420px, calc(100vw - 48px));
+  --picker-left: clamp(12px, var(--change-x, 50vw) - var(--picker-width) / 2, 100vw - var(--picker-width) - 12px);
+  --picker-offset: var(--change-offset, 12px);
+  left: var(--picker-left);
   transform: none;
-  transform-origin: calc(100% - 44px) 0;
+  transform-origin: calc(var(--change-x, 50vw) - var(--picker-left)) 0;
 }
-body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92) translateY(6px); }
+body[data-glance-purpose="change"] .glance-picker.above {
+  top: auto;
+  bottom: var(--picker-offset);
+  transform-origin: calc(var(--change-x) - var(--picker-left)) 100%;
+}
+body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.97); }
 @starting-style {
-  body[data-glance-purpose="change"] .glance-picker:not([hidden]) { transform: scale(.92) translateY(6px); }
+  body[data-glance-purpose="change"] .glance-picker:not([hidden]) { transform: scale(.97); }
 }
 .glance-picker-head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 11px;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px 12px 5px;
 }
+.glance-picker-mark svg { width: 22px; height: 22px; }
 .glance-picker h2 {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.3;
-  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 700;
   color: var(--text);
 }
 .glance-picker-close {
-  width: 28px;
-  height: 28px;
-  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  flex: none;
   display: grid;
   place-items: center;
-  margin: -5px -5px 0 0;
+  margin-left: auto;
   padding: 0;
-  border-radius: var(--radius);
+  border-radius: 50%;
+  background: var(--subtle-fill);
   color: var(--text-dim);
 }
-.glance-picker-close:hover { background: var(--row-hover); color: var(--text); }
+.glance-picker-close:hover { background: var(--surface); color: var(--text); }
+.glance-picker-search { position: relative; }
+.glance-picker-search::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  background: var(--text-dim);
+  mask: url("icons/search.svg") center / contain no-repeat;
+  pointer-events: none;
+}
 .glance-picker-input {
   width: 100%;
-  height: 38px;
-  flex: 0 0 auto;
-  padding: 0 12px;
+  height: 40px;
+  padding: 0 14px 0 39px;
   font-family: var(--font-text);
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text);
-  background: var(--muted-surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--raised-edge);
+  border-radius: var(--radius-full);
 }
 .glance-picker-input::placeholder { color: var(--text-dim); }
 .glance-picker-input:focus {
-  outline: 1.5px solid var(--text-dim);
-  outline-offset: 1px;
+  outline: 1.5px solid var(--accent);
+  outline-offset: -1px;
 }
 .glance-picker-list {
   min-height: 0;
-  max-height: 322px;
+  max-height: 334px;
   margin-top: 8px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .glance-picker-option {
   width: 100%;
   min-height: 52px;
-  flex: 0 0 auto;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
+  gap: 13px;
+  padding: 6px 12px 6px 15px;
   text-align: left;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   color: var(--text);
 }
 .glance-picker-option .favicon {
   width: 20px;
   height: 20px;
 }
-.glance-picker-option[aria-selected="true"] { background: var(--selected); }
-.glance-picker-option[aria-selected="true"] .glance-picker-option-title { font-weight: 600; }
-.glance-picker-option.quiet { opacity: .5; transition: opacity 120ms ease; }
+.glance-picker-option .favicon.fallback { font-size: 12px; border-radius: 6px; }
+.glance-picker-option[aria-selected="true"] {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--card-border), 0 2px 4px rgb(0 0 0 / 5%);
+}
+.glance-picker-option[aria-selected="true"]:enabled::after {
+  content: "↵" / "";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 14px;
+}
+.glance-picker-option[aria-selected="true"] .glance-picker-option-title { font-weight: 650; }
+.glance-picker-option.quiet { opacity: .65; transition: opacity 120ms ease; }
 .glance-picker-option.quiet:hover,
 .glance-picker-option.quiet[aria-selected="true"] { opacity: 1; }
 .glance-picker-option:disabled { opacity: 0.55; cursor: wait; }
@@ -2319,35 +2362,38 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.glance-picker-option-title { min-width: 0; font-size: 13px; color: var(--text); }
+.glance-picker-option-title { min-width: 0; font-size: 14px; font-weight: 550; color: var(--text); }
 .glance-picker-option-sub {
-  font-family: var(--font-text);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
 }
 .glance-picker-state {
-  padding: 22px 10px 18px;
+  padding: 20px 10px;
+  overflow: auto;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-dim);
 }
 .glance-picker-state[hidden] { display: none; }
 .glance-picker-state.error { color: var(--danger); }
 .glance-picker-hint {
   display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 9px;
-  padding-top: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  margin: 8px 4px 0;
+  padding-top: 10px;
   border-top: 1px solid var(--hairline);
-  font-family: var(--font-text);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
 }
-@media (max-width: 560px) {
-  body[data-glance-purpose="change"] .glance-picker { right: 12px; width: min(420px, calc(100vw - 24px)); }
-  .glance-picker { padding: 12px; }
-  .glance-picker-hint { flex-wrap: wrap; }
+@media (max-height: 360px) {
+  .glance-picker { padding: 8px; }
+  .glance-picker-head { margin-bottom: 6px; }
+  .glance-picker-hint { display: none; }
+}
+@media (forced-colors: active) {
+  .glance-picker-option[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
 .panel-row {
@@ -4574,7 +4620,7 @@ html[data-surface="glance"] .glance-card {
      the header, resize edges and page inset are measured inside it. */
   border: 1px solid transparent;
   border-radius: var(--glance-card-radius);
-  background: var(--surface-raised);
+  background: var(--glance-surface);
   /* Kept inside the ring: a view clips what it draws past its edge. */
   box-shadow: var(--shadow-glance-card);
   /* The card's chrome fades in at its full size: the Glance page is a view
@@ -4623,7 +4669,7 @@ html[data-surface="glance"] .glance-header {
   position: relative;
   z-index: 2;
   height: 39px;
-  padding: 0 8px 0 12px;
+  padding: 0 5px 0 11px;
   border-left: 0;
   border-bottom: 0;
   border-radius: calc(var(--glance-card-radius) - 1px) calc(var(--glance-card-radius) - 1px) 0 0;

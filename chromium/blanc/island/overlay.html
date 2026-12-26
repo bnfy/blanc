@@ -132,25 +132,28 @@
   <div id="groupMenu" class="group-menu" role="dialog" hidden></div>
   <div id="glancePicker" class="glance-picker" role="dialog" aria-labelledby="glancePickerTitle" hidden>
     <header class="glance-picker-head">
+      <span class="glance-picker-mark" aria-hidden="true"></span>
       <h2 id="glancePickerTitle" data-i18n="glance.picker.title">Choose a tab for Glance</h2>
       <button id="glancePickerClose" class="glance-picker-close" type="button" data-tooltip="Cancel" aria-label="Cancel choosing a Glance tab" data-i18n-tooltip="common.cancel" data-i18n-aria-label="glance.picker.cancelLabel">
         <svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg>
       </button>
     </header>
     <label class="sr-only" for="glancePickerInput" data-i18n="glance.picker.filter">Filter open tabs</label>
-    <input
-      id="glancePickerInput"
-      class="glance-picker-input"
-      type="text"
-      spellcheck="false"
-      autocomplete="off"
-      placeholder="Filter open tabs"
-      data-i18n-placeholder="glance.picker.filter"
-      role="combobox"
-      aria-autocomplete="list"
-      aria-controls="glancePickerList"
-      aria-expanded="true"
-    />
+    <div class="glance-picker-search">
+      <input
+        id="glancePickerInput"
+        class="glance-picker-input"
+        type="text"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder="Filter open tabs"
+        data-i18n-placeholder="glance.picker.filter"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-controls="glancePickerList"
+        aria-expanded="true"
+      />
+    </div>
     <div id="glancePickerList" class="glance-picker-list" role="listbox" aria-label="Open tabs" data-i18n-aria-label="rail.list"></div>
     <div id="glancePickerState" class="glance-picker-state" hidden></div>
     <footer class="glance-picker-hint" aria-hidden="true">

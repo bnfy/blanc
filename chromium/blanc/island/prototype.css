@@ -180,9 +180,9 @@ html, body { background: transparent; }
   font-size: 14px;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) :is([data-tiles], .vertical-tabs-list, .tab-drag-ghost) .favicon.monochrome { filter: invert(1); }
+  :root:not([data-theme]) :is([data-tiles], .vertical-tabs-list, .tab-drag-ghost, .glance-picker, .glance-tab-identity) .favicon.monochrome { filter: invert(1); }
 }
-:root:is([data-theme="dark"], [data-theme="private"]) :is([data-tiles], .vertical-tabs-list, .tab-drag-ghost) .favicon.monochrome { filter: invert(1); }
+:root:is([data-theme="dark"], [data-theme="private"]) :is([data-tiles], .vertical-tabs-list, .tab-drag-ghost, .glance-picker, .glance-tab-identity) .favicon.monochrome { filter: invert(1); }
 [data-tiles] > .vertical-tab-row.active,
 .island-drag-section[data-tiles] > .island-row.tab-row.active {
   background: var(--island-paper);

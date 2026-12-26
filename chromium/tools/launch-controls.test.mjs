@@ -586,7 +586,7 @@ test('closed Island has round ends at each size with or without native glass', a
   }
 });
 
-async function openSharing(t, state = {}, locale = 'en') {
+async function openDesktop(t, state = {}, locale = 'en') {
   const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(({state, locale}) => {
     window.__blancUiLanguage = locale;
     window.desktopFixture = state;
@@ -597,8 +597,74 @@ async function openSharing(t, state = {}, locale = 'en') {
   return page;
 }
 
+test('Glance follows the Change control, keeps keyboard focus and leaves Island glass intact', async t => {
+  const page = await openDesktop(t, {
+    tabs: [
+      {id: '1', title: 'Main', url: 'https://main.test/'},
+      {id: '2', title: 'Reference', url: 'https://reference.test/'},
+      {id: '3', title: 'Notes', url: 'https://notes.test/', private: true},
+      {id: '4', title: 'Favorites', url: 'blanc://bookmarks/'},
+    ],
+    glanceTabId: '2', focusedTabId: '2', glanceArea: {x: 0, y: 68, width: 1440, height: 832},
+  });
+  const card = page.frameLocator('#glanceCardFrame');
+  const change = card.locator('#glanceChange');
+  const overlay = page.frameLocator('#overlay');
+  const picker = overlay.locator('#glancePicker');
+  const input = picker.locator('#glancePickerInput');
+  const glass = page.frameLocator('#strip').locator('#islandPill[data-native-glass="on"]');
+  await glass.waitFor();
+  await change.click();
+  await picker.waitFor();
+  const button = await change.boundingBox();
+  const menu = await picker.boundingBox();
+  assert.ok(Math.abs(menu.y - button.y - button.height - 10) < 1);
+  assert.ok(Math.abs(menu.x + menu.width / 2 - button.x - button.width / 2) < 1);
+  assert.equal(await input.getAttribute('aria-activedescendant'), 'glance-picker-option-3');
+  await input.press('ArrowDown');
+  assert.equal(await input.getAttribute('aria-activedescendant'), 'glance-picker-option-4');
+  const internal = picker.locator('[aria-selected="true"] .favicon.internal');
+  assert.match(await internal.evaluate(e => getComputedStyle(e).backgroundImage), /blanc-2\.svg/);
+  assert.equal(await internal.evaluate(e => getComputedStyle(e).maskImage), 'none');
+  await input.fill('absent');
+  await picker.locator('#glancePickerState').waitFor();
+  assert.equal(await input.getAttribute('aria-activedescendant'), null);
+  await input.fill('notes');
+  await picker.locator('[aria-selected="true"] .row-private').waitFor();
+  await input.press('Escape');
+  await picker.waitFor({state: 'hidden'});
+  await card.locator('#glanceChange:focus').waitFor();
+
+  // Move a minimum-width private card against the bottom and right edges.
+  await page.emulateMedia({colorScheme: 'dark'});
+  await page.evaluate(async () => {
+    const icon = document.createElement('canvas');
+    icon.width = icon.height = 16;
+    icon.getContext('2d').fillRect(2, 2, 12, 12);
+    for (const tab of window.desktopFixture.tabs) tab.favicon = icon.toDataURL();
+    Object.assign(window.desktopFixture, {glanceTabId: '3', focusedTabId: '3',
+      glanceFrame: {x: .75, y: .65, width: .25, height: .35}});
+    await window.BlancPrototypeHost.refresh();
+  });
+  await card.locator('#glanceHeader.compact-actions #glancePrivate').waitFor();
+  const ink = e => getComputedStyle(e).filter;
+  assert.equal(await card.locator('#glanceFavicon.monochrome').evaluate(ink), 'invert(1)');
+  const badge = await card.locator('#glancePrivate').boundingBox();
+  const moved = await change.boundingBox();
+  assert.ok(badge.x + badge.width < moved.x);
+  await change.click();
+  await picker.waitFor();
+  const above = await picker.boundingBox();
+  assert.ok(Math.abs(moved.y - above.y - above.height - 10) < 1);
+  assert.ok(above.x + above.width <= page.viewportSize().width - 12);
+  assert.equal(await picker.locator('.favicon.monochrome').first().evaluate(ink), 'invert(1)');
+  await picker.locator('#glancePickerClose').click();
+  await card.locator('#glanceChange:focus').waitFor();
+  await glass.waitFor();
+});
+
 test('Site permissions keep the domain, queue, explicit decisions and Mac Island glass', async t => {
-  const page = await openSharing(t, {}, 'de');
+  const page = await openDesktop(t, {}, 'de');
   const frame = page.frameLocator('#permission');
   const prompt = frame.locator('#permissionBar');
   const request = (id, permission, mediaTypes = [], origin = 'https://studio.example.test') =>
@@ -639,7 +705,7 @@ test('Site permissions keep the domain, queue, explicit decisions and Mac Island
 test('Sharing controls distinguish the receiving site, tab, window and screen and stop only the selected session', async t => {
   const share = {origin: 'https://meet.example.test:8443', shareId: '2', tabId: '2', surfaceKind: 'tab',
     surfaceLabel: null, computerAudio: false};
-  const page = await openSharing(t, {captureChip: {audio: true, video: true}, displayShares: [share],
+  const page = await openDesktop(t, {captureChip: {audio: true, video: true}, displayShares: [share],
     capturePopover: {rows: [{surfaceId: '1', audio: true, video: true, host: 'studio.example.test'}]}});
   const strip = page.frameLocator('#strip');
   const pop = page.frameLocator('#overlay').locator('#capturePop');
@@ -677,7 +743,7 @@ test('Sharing controls distinguish the receiving site, tab, window and screen an
 });
 
 test('A narrow sharing panel scrolls long lists and can return to the sharing tab without stopping it', async t => {
-  const page = await openSharing(t, {displayShares: Array.from({length: 7}, (_, i) => ({
+  const page = await openDesktop(t, {displayShares: Array.from({length: 7}, (_, i) => ({
     shareId: String(i + 2), tabId: String(i + 2), origin: 'https://studio.example.test', surfaceKind: 'window',
   }))}, 'fr');
   await page.setViewportSize({width: 350, height: 480});

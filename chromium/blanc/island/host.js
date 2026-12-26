@@ -1602,8 +1602,29 @@
     return Math.max(12, hostPlatform === 'darwin' ? 92 - rail : 0);
   }
 
+  // Change belongs to the movable card. Measure both frames so the rail
+  // and the card's transparent resize ring don't offset the picker.
+  function positionGlancePicker() {
+    const picker = overlay.contentDocument?.getElementById('glancePicker');
+    const button = glanceCardFrame.contentDocument?.getElementById('glanceChange')?.getBoundingClientRect();
+    if (!picker || !button?.width) return;
+    const frame = glanceCardFrame.getBoundingClientRect();
+    const bounds = overlay.getBoundingClientRect();
+    const x = frame.left + button.left + button.width / 2 - bounds.left;
+    const top = frame.top + button.top - bounds.top;
+    const bottom = top + button.height;
+    const above = top > bounds.height - bottom;
+    // In a short window prefer a usable list to covering the filter or
+    // leaving only a sliver of the first result.
+    const offset = (above ? bounds.height - top : bottom) + 10;
+    picker.classList.toggle('above', above);
+    picker.style.setProperty('--change-x', Math.round(x) + 'px');
+    picker.style.setProperty('--change-offset', Math.max(12, Math.min(offset, bounds.height - 248)) + 'px');
+  }
+
   function positionOverlay() {
     positionShield();
+    if (opened && overlayMode === 'glance' && overlayPurpose === 'change') positionGlancePicker();
     if (extensionsOpened) {
       const panel = extensionsPanel.panel;
       // The entire strip (including a vertical rail) is hidden for this surface.
@@ -1639,7 +1660,8 @@
       : !opened && !sheet.page && prompts.size ? permissionFrame
       : !opened && !sheet.page && protectedKey ? protectedFrame
       : opened ? overlay.contentDocument?.getElementById(overlayMode === 'find' ? 'findBar' : overlayMode === 'shield' ? 'shieldPop' : overlayMode === 'capture' ? 'capturePop'
-        : overlayMode === 'group-menu' ? 'groupMenu' : overlayMode === 'spaces' ? 'workspaceSwitcher' : 'islandPanel')
+        : overlayMode === 'group-menu' ? 'groupMenu' : overlayMode === 'spaces' ? 'workspaceSwitcher'
+        : overlayMode === 'glance' ? 'glancePicker' : 'islandPanel')
       : strip.contentDocument?.getElementById('islandPill'));
     if (!slot || !panel) return;
     const pill = strip.contentDocument.getElementById('islandPill');
@@ -1759,7 +1781,7 @@
     await new Promise(resolve => requestAnimationFrame(() => {
       if (epoch !== findShowEpoch || !opened || overlayMode !== mode) { resolve(); return; }
       // The renderer measures its morph target synchronously in onOverlayShow.
-      if (windowButtons && (mode === 'panel' || mode === 'palette')) positionOverlay();
+      if (mode === 'glance' || (windowButtons && (mode === 'panel' || mode === 'palette'))) positionOverlay();
       // Search priority results (S1.7) is read where the panel opens, as
       // shipping's overlay:show carries it.
       emit('onOverlayShow', { mode, prefill, pillRect, ...(purpose ? { purpose } : {}),
@@ -2008,6 +2030,16 @@
         if (type === 'pointerdown' && event.button === 2) return;
         overlayMenuOpen = false;
       }, true);
+    }
+    // Filtering changes the picker's native hit area, including its top
+    // edge when it opens upward. Measure again when the entry scale settles.
+    const picker = win.document.getElementById('glancePicker');
+    if (picker) {
+      const measurePicker = () => {
+        if (opened && overlayMode === 'glance') reportGeometry();
+      };
+      new win.ResizeObserver(measurePicker).observe(picker);
+      picker.addEventListener('transitionend', measurePicker);
     }
     // The tab menu opening, closing, moving or changing its list re-reports
     // what the Island takes clicks on (reportGeometry adds the menu's area).
