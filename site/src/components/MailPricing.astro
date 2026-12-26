@@ -87,11 +87,12 @@ const savings = Math.floor((twelveMonths - productFor('annual').amount) * 100 / 
   .rate-option p span,.savings { font-size:clamp(.875rem,2.55cqw,1.05rem);color:var(--mail-muted) }
   .rate-option a {
     display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;
-    padding:.5rem 1.1rem;border-radius:99rem;background:var(--mail-orange);color:var(--mail-coal);box-shadow:none;
+    padding:.5rem 1.1rem;border-radius:99rem;background:var(--button-orange);color:var(--button-on-orange);box-shadow:none;
     font-size:clamp(.9rem,2.8cqw,1.05rem);font-weight:600;text-decoration:none;
   }
   .rate-option a[data-plan=monthly]{background:transparent;color:var(--mail-ink);box-shadow:inset 0 0 0 1px var(--mail-line-strong)}
-  .rate-option a:hover { background:var(--mail-orange);color:var(--mail-coal);box-shadow:none }
+  .rate-option a:hover { background:var(--button-orange-hover);color:var(--button-on-orange);box-shadow:none }
+  .rate-option a:active { background:var(--button-orange-active);color:var(--button-on-orange);box-shadow:none }
   .savings { display:inline-flex;align-items:center;gap:.28em;margin-top:.6rem;font-weight:600;color:var(--mail-ink) }
   .savings::before { content:"";width:.55em;height:.55em;border-radius:50%;background:var(--mail-orange);margin-right:.2em }
   .plan-notes {

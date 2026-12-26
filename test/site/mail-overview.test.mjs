@@ -163,6 +163,14 @@ test('Vacation Mode appears once beside Ghost Mode, with its native screen and n
   }
 });
 
+async function assertOrangeButton(link) {
+  const colors = await link.evaluate(el => {
+    const style = getComputedStyle(el);
+    return [style.color, style.backgroundColor];
+  });
+  assert.deepEqual(colors, ['rgb(255, 255, 255)', 'rgb(207, 64, 0)']);
+}
+
 test('the closing section pairs each download with its requirements', async () => {
   for (const width of [1440,951,900,701,390,320]) {
     const {page,context} = await openPage('/mail#download',width);
@@ -175,6 +183,7 @@ test('the closing section pairs each download with its requirements', async () =
       const phone = section.locator('.mail-phone-link');
       assert.match(await section.locator('#mac-trial').innerText(), /macOS .*14 days free/s);
       assert.match(await section.locator('#iphone-trial').innerText(), /iOS .*TestFlight/s);
+      await assertOrangeButton(width <= 700 ? phone : mac);
       const a = await mac.boundingBox(), b = await phone.boundingBox();
       if (width <= 700) assert.ok(b.y + b.height < a.y);
       else assert.ok(a.x + a.width < b.x && Math.abs(a.y - b.y) < 1);
@@ -196,6 +205,7 @@ test('pricing rows show both rates and link to the matching billing period witho
       const heights = [];
       for (const [plan, period] of [['annual','year'], ['monthly','month']]) {
         const link = section.locator('[data-plan="' + plan + '"]');
+        if (plan === 'annual') await assertOrangeButton(link);
         const price = section.locator('#rate-' + plan);
         assert.equal((await price.innerText()).replace(/\s+/g, ' '), priceFor(plan) + ' per ' + period);
         assert.equal(await link.getAttribute('href'), process.env.MAIL_LOCAL_PREVIEW ? '#preview-' + plan : checkoutHrefFor(plan));
