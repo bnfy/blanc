@@ -581,7 +581,7 @@
     "blanc/browser/sync/desktop_sync_settings.cc": "c2e99d76be306c042478f8ac63d56b85f9262c7f3610901d760319589d594b70",
     "blanc/browser/sync/desktop_sync_settings.h": "66eded4ab1d26422fefa67a19bd3ed5690c3c6bd73c42b1984a8f1f20075aeaf",
     "blanc/browser/sync/favorite_helpers.h": "de05582f65a6039cdfa473cac6214eb34b43b8e39a0a3a3c7765f5bc38f6827a",
-    "blanc/browser/sync/runner_wait.h": "0029b9bb0a90ad3640af0285913f28329eea496ed553e341128e5b72913718a8",
+    "blanc/browser/sync/runner_wait.h": "a407ab1457666bc78bbe24d72109f367e6883c94ec392c6be2cf4d456ad6be3a",
     "blanc/browser/sync/sync_merge.cc": "2015a52d2af0967b112e96dad0abce3790b78431570efeb4ecf1e2e9a10ff52a",
     "blanc/browser/sync/sync_merge.h": "6feb289c6a3049c8141a902b3dde1275fb163ba3bbfc440394c360b5f5d03472",
     "blanc/browser/ui/app_menus_mac.h": "d291b100e02e030e81371ed36b26b783e9a4fc55c70d4ea1ec39c302963a97d9",

@@ -53,8 +53,17 @@ int main() {
  assert(wait(7,1,999,1000,2000)==2000);
  // Waiting for the window again after a busy spell starts afresh.
  assert(wait(7,0,61000,1000,90000,60000)==65000);
- // Nothing queued and nothing sent: the call is not waiting for the runner.
- assert(wait(0,0,61000,1000,90000)==0);
+ // Nothing queued and nothing sent can be the gap between two requests of one
+ // pass; twice in a row, the call is not waiting for the runner.
+ {
+  const auto gap=RunnerQueueWait(0,0,61000,1000,90000,{10000,3});
+  assert(gap.ms==5000&&gap.busy.idle);
+  assert(RunnerQueueWait(0,0,61000,1000,90000,gap.busy).ms==0);
+  const auto on=RunnerQueueWait(2,1,999,1000,90000,gap.busy);
+  assert(on.ms==5000&&!on.busy.idle);
+  assert(RunnerQueueWait(0,0,61000,1000,90000,on.busy).ms==5000);
+  assert(RunnerQueueWait(0,0,61000,1000,2000,{}).ms==2000);
+ }
  // Never an answer that makes no sense, nor past the caller's limit.
  assert(wait(7,-1,61000,1000,90000)==0);
  assert(wait(-1,1,61000,1000,90000)==0);

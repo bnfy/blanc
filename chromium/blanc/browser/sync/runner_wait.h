@@ -35,11 +35,12 @@ inline constexpr double kRunnerCallLimitMs = 20 * 60000;
 // out: at half a minute, a 42-second download late in a pass was given up.
 inline constexpr double kRunnerBusyLimitMs = 60000;
 inline constexpr double kRunnerLookAgainMs = 5000;
-// How long every look has found a request out with none finished, and the
-// fewest left to send so far.
+// How long every look has found a request out with none finished, the fewest
+// left to send so far, and whether the last look found nothing at all.
 struct RunnerBusy {
   double ms = 0;
   int waiting = -1;
+  bool idle = false;
 };
 struct RunnerWait {
   double ms = 0;  // Look again after this long; 0 gives the call up.
@@ -59,11 +60,16 @@ inline RunnerWait RunnerQueueWait(int waiting, int running, double frees_at,
     if (!std::isfinite(delay) || delay > 60000) return {};
     if (delay > 0) return {std::min(delay + 5000, remaining), {}};
   }
+  const double again = std::min(kRunnerLookAgainMs, remaining);
+  // One look with nothing to send can be the gap between two requests of one
+  // pass, while the browser applies a Space's tabs; two in a row are not.
+  if (waiting + running == 0) {
+    if (busy.idle) return {};
+    return {again, {0, -1, true}};
+  }
   // On the wire, or about to be: the window has just freed.
-  if (waiting + running == 0) return {};
   if (busy.waiting < 0 || waiting < busy.waiting) busy = {0, waiting};
   if (!(busy.ms < kRunnerBusyLimitMs)) return {};
-  const double again = std::min(kRunnerLookAgainMs, remaining);
   return {again, {busy.ms + again, busy.waiting}};
 }
 // A serialized call that timed out holds the lane until its late reply. A
