@@ -152,8 +152,14 @@ hardware stays pending.
   three packages the imports missed are added, the Chrome Dev and Edge Dev
   Flatpaks and the Vivaldi Snap. All ten keep a `Default` profile there. The
   new rows compiled alone with the flags of four Linux outputs, a planted error
-  failing first, and `native-tab-import-sources` seeds all three; Blanc itself
-  hasn't yet imported from an installed Flatpak or Snap. A Flatpak browser that
+  failing first, and `native-tab-import-sources` seeds all three; That
+  evening `native-import-installed` passed on GitHub runners beside the x64
+  Prototype package of `cf9bb0dab` (run 51870506318): the Chrome and Opera
+  Flatpaks and the Chromium and Brave Snaps were installed and run, and Blanc
+  read their tabs while they were open, after a kill and after a normal quit,
+  and their bookmarks. An open browser has often not saved its page titles yet,
+  so its tabs are listed by site until it quits. The test uses the account's
+  own HOME, so it runs only on a disposable machine and in no workflow. A Flatpak browser that
   was killed leaves its lock behind and so counts as running, as
   `LinuxSourceRunning` notes.
 - **2026-12-25 — Vertical tab text size follows the interface language; unreleased.**
