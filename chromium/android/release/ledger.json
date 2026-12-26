@@ -181,6 +181,24 @@
           "editId": "02081805279080251697"
         }
       ]
+    },
+    {
+      "versionCode": 14,
+      "versionName": "1.2.0",
+      "tag": "android-v1.2.0-14",
+      "commit": "7e5e22d65a338861b8419be551c7837da68592c5",
+      "state": "uploaded",
+      "date": "2026-12-26T05:17:06.745Z",
+      "note": "Signed bundle, licenses and network review verified. Android 16 emulator coverage, including Start Page and Sync retests. No physical phone test.",
+      "published": [
+        {
+          "track": "production",
+          "status": "inProgress",
+          "fraction": 0.2,
+          "date": "2026-12-26T14:14:52.390Z",
+          "editId": "01635298259532176294"
+        }
+      ]
     }
   ]
 }
