@@ -2,8 +2,8 @@
 // The page was English in every language (the December 24, 2026 audit): its
 // strings were English AddString lines and literals in the page. This opens
 // the page in LANGUAGE (de by default), walks it through Sync off, the code
-// and passphrase forms, Sync on, More options, the recovery-code question,
-// the pairing sheet and Choose Spaces, and at each stop requires every piece
+// and passphrase forms, Sync on, More options, the recovery-code question, the
+// pairing sheet, Choose Spaces and a move to another sync, and at each stop requires every piece
 // of text in the page, shown or not, to be made of that language's entries in
 // blanc/common/settings_strings.h. It saves a picture of each stop.
 //   node chromium/tests/native-sync-page-languages.mjs CONFIG OUT [LANGUAGE]
@@ -26,6 +26,7 @@ import {createWorld} from './world.mjs';
 
 const require = createRequire(import.meta.url);
 const {createSyncFixture} = require('../../test/desktop/support/sync-fixture.js');
+const {peer} = require('./android/support/sync-peer.cjs');
 const [configFile, out, asked = 'de'] = process.argv.slice(2);
 const config = JSON.parse(fs.readFileSync(configFile));
 assertNodeRuntime();
@@ -70,7 +71,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const deep = `const all=(s,r=document)=>[...r.querySelectorAll('*')].flatMap(e=>[...(e.matches(s)?[e]:[]),...(e.shadowRoot?all(s,e.shadowRoot):[])]);
  const host=all('settings-blanc-sync-page')[0],root=host?.shadowRoot,el=id=>root.getElementById(id);
  const visible=id=>{const e=el(id);return !!e&&!e.hidden&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;};`;
-let fixture, worker, page;
+let fixture, worker, page, other;
 const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-sync-language-'));
 const run = (code) => page.eval(`(async()=>{${deep}${code}})()`);
 const until = (code, label, timeout = 120000) => waitFor(() => run(code), Boolean, label, timeout);
@@ -160,6 +161,51 @@ try {
   await run(`el('syncMore').open=true;el('syncMore').scrollIntoView({block:'center'});`);
   await stop('5-more');
 
+  // 5b. Connect to a different sync with a code: the form, wide and narrow, a
+  // code that isn't one, and one nobody holds.
+  const filled = (key, name) => words.get(key).replace('{name}', name);
+  const typed = (code) => run(`const f=el('syncSwitchCode');f.value=${JSON.stringify(code)};f.dispatchEvent(new Event('input',{bubbles:true,composed:true}));`);
+  const text = (id) => run(`return el(${JSON.stringify(id)}).textContent.trim()`);
+  const unknown = async () => {
+    await typed('ABCD-EFGH');
+    await nativeCall(fixture.host, 'desktopSyncCall', ['sync.resetRequestWindowForTest'], null, 270000);
+    await click('syncSwitchConnect');
+    await until(`return visible('syncError')&&!visible('syncBusy')`, 'the refusal', 60000);
+  };
+  const mine = words.get('blancSyncDefaultName');
+  assert.equal(await text('syncSwitchLabel'), words.get('blancSyncSwitchOpen'));
+  assert.equal(await text('syncSwitchOpen'), words.get('blancSyncSwitchEnterCode'));
+  await click('syncSwitchOpen');
+  await until(`return visible('syncSwitchForm')`, 'the form for another sync', 10000);
+  assert.equal(await text('syncSwitchTitle'), filled('blancSyncSwitchTitle', mine), 'the sync that would be left');
+  assert.equal(await text('syncSwitchBody'), words.get('blancSyncSwitchBody').replaceAll('{name}', mine));
+  assert.equal(await text('syncSwitchConnect'), words.get('blancSyncConnect'));
+  assert.equal(await text('syncSwitchCancel'), words.get('blancSyncCancel'));
+  await typed('K7MR-4PX');
+  assert.equal(await text('syncError'), words.get('blancSyncPairInvalid'), 'a code that is not one');
+  for (const [size, width] of [['wide', 1280], ['narrow', 640]]) {
+    await w.call('setWindowContentSize', width, 900);
+    await until(`el('syncSwitchForm').scrollIntoView({block:'center'});return Math.abs(outerWidth-${width})<40`, `the ${size} window`, 10000);
+    await sleep(300);
+    // Every line and button of the row and the form inside the page, none over another; and the
+    // Devices row, whose button is long in most languages.
+    const layout = await run(`const ids=['syncDevicesTitle','syncAddDevice','syncSwitchLabel','syncSwitchHint','syncSwitchTitle','syncSwitchBody','syncSwitchCode','syncSwitchCodeHint','syncSwitchConnect','syncSwitchCancel'];
+      const boxes=ids.map(id=>{const e=el(id),r=e.getBoundingClientRect();return {id,x:r.x,y:r.y,right:r.right,bottom:r.bottom,cut:e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'};});
+      const right=root.querySelector('.sync-content').getBoundingClientRect().right,wrong=[];
+      for(const b of boxes){if(b.x<0||b.right>right+1)wrong.push(b.id+' leaves the page');if(b.cut)wrong.push(b.id+' is cut off');}
+      for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];if(a.x<b.right-1&&b.x<a.right-1&&a.y<b.bottom-1&&b.y<a.bottom-1)wrong.push(a.id+' over '+b.id);}
+      return wrong;`);
+    if (layout.length) result.layout = {...result.layout, [size]: layout};
+    await stop(`5b-switch-${size}`);
+  }
+  await w.call('setWindowContentSize', 1280, 900);
+  assert.equal(result.layout, undefined, JSON.stringify(result.layout));
+  await unknown();
+  assert.equal(await text('syncError'), words.get('blancSyncPairNotFound'), 'a code nobody holds');
+  await stop('5b-switch-refused');
+  await click('syncSwitchCancel');
+  await until(`return !visible('syncSwitchForm')`, 'the form closed', 10000);
+
   // 6. The question before the recovery code is copied.
   await click('syncRecoveryRowCopy');
   await until(`return el('syncRecoveryDialog').open`, 'the recovery question', 10000);
@@ -183,6 +229,23 @@ try {
   await stop('8-spaces', spaces.names);
   if (spaces.open) await run(`[...el('syncSpacesDialog').querySelectorAll('cr-button')].at(-1).click();`);
 
+  // 9. A real move, and the sentence that names the sync it joined.
+  other = peer('Studio peer', worker.url);
+  assert.equal((await other.sync.startNew({handle: 'Studio'})).ok, true);
+  const {code} = await other.sync.beginPairing();
+  assert.ok(code, 'the other sync shows a code');
+  await until(`return !el('syncSpacesDialog').open`, 'the sheet closed', 10000);
+  await nativeCall(fixture.host, 'desktopSyncCall', ['sync.resetRequestWindowForTest'], null, 270000);
+  await click('syncSwitchOpen');
+  await until(`return visible('syncSwitchForm')`, 'the form again', 10000);
+  await typed(code);
+  await click('syncSwitchConnect');
+  await until(`return el('syncAccount').textContent.trim()==='Studio'&&!visible('syncBusy')`, 'the other sync', 270000);
+  assert.equal(await text('syncJoined'), filled('blancSyncConnectedTo', 'Studio'), 'the sentence that names it');
+  assert.equal(await run(`return visible('syncError')`), false, 'no error');
+  await run(`el('syncJoined').scrollIntoView({block:'center'});`);
+  await stop('9-switched', ['Studio', ...spaces.names]);
+
   assert.deepEqual(result.foreign, {}, `text that is not in the ${language} table`);
   result.checks.push(`the Sync page's text is all from the ${language} table at ${Object.keys(result.stops).length} stops (${Object.values(result.stops).reduce((a, b) => a + b, 0)} pieces of text)`);
   result.result = 'pass';
@@ -192,6 +255,7 @@ try {
   process.exitCode = 1;
   try { await shoot('failed'); } catch {}
 } finally {
+  try { await other?.sync.disable(); } catch {}
   const exit = fixture ? await fixture.close().catch(() => null) : null;
   if (exit && exit.code !== 0) result.exit = exit;
   try { await worker?.close?.(); } catch {}
