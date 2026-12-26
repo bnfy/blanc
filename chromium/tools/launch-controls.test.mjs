@@ -368,7 +368,7 @@ async function openVerticalTabs(t, {desktop = 'MacIntel', width = 248, language 
     window.desktopFixture = {
       tabLayout: 'vertical', verticalTabsWidth: width, verticalTabsTextSize: width === 200 ? 'extra-large' : 'default',
       activeTabId: '1', groups: [{id: 'g', name: 'A group with a very long title', color: '#6757a3'}],
-      tabs: [...pins, {id: '6', url: 'blanc://newtab/', title: 'Start Page', groupId: 'g'},
+      tabs: [...pins, {id: '6', url: 'blanc://newtab/', title: 'Start Page', groupId: 'g', audible: true},
         {id: '7', url: 'https://example.org/', title: 'Private', private: true}],
     };
   }, {width, language})});
@@ -412,6 +412,41 @@ test('Vertical Tabs share Island pins, keep keyboard actions and stay solid unde
   assert.equal(await panel.evaluate(e => getComputedStyle(e).backgroundColor), 'rgba(0, 0, 0, 0)');
   assert.deepEqual(await panel.locator('[data-tiles] .active .monochrome').evaluate(e =>
     [e.offsetWidth, getComputedStyle(e).filter]), await icon.evaluate(e => [e.offsetWidth, getComputedStyle(e).filter]));
+});
+
+test('Vertical Tabs badges give up the trailing edge only to visible actions', async t => {
+  const {page, rail} = await openVerticalTabs(t);
+  const away = () => page.mouse.move(640, 550);
+  await away();
+  for (const badge of ['.vertical-tabs-group-count', '.vertical-tab-audio', '.vertical-tab-private']) {
+    const marker = rail.locator(badge);
+    const row = marker.locator('xpath=../..');
+    const action = row.locator('.vertical-tabs-group-more, .vertical-tab-close');
+    const inset = () => marker.evaluate(el =>
+      el.parentElement.parentElement.getBoundingClientRect().right - el.getBoundingClientRect().right);
+    const opacity = () => action.evaluate(el => getComputedStyle(el).opacity);
+    const resting = await inset();
+    assert.ok(resting >= 6 && resting <= 10, badge + ' inset ' + resting);
+    assert.equal(await opacity(), '0');
+    await row.hover();
+    assert.equal(await opacity(), '1');
+    assert.ok(await inset() >= resting + 20);
+    await away();
+    assert.equal(await inset(), resting);
+    await action.focus();
+    assert.equal(await opacity(), '1');
+    assert.ok(await inset() >= resting + 20);
+    await action.blur();
+    assert.equal(await inset(), resting);
+  }
+  const group = rail.locator('.vertical-tabs-group-row');
+  await group.hover();
+  await group.locator('.vertical-tabs-group-more').click();
+  await away();
+  assert.ok(await group.evaluate(el => el.classList.contains('menu-open')));
+  assert.ok(await group.evaluate(el =>
+    el.querySelector('.vertical-tabs-group-count').getBoundingClientRect().right <
+    el.querySelector('.vertical-tabs-group-more').getBoundingClientRect().left));
 });
 
 test('narrow Vertical Tabs leave space for translated actions, counts and the group menu', async t => {

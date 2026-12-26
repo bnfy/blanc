@@ -105,3 +105,17 @@ test('a personal photo stays in preview until confirmation, and only the center 
     [0, 255, 0, 255], [0, 255, 0, 255], '', '']);
   assert.deepEqual(results.remove, ['setBlancProfilePhoto', '']);
 });
+
+// Intercepting a file input in a renderer test bypasses WebContentsDelegate.
+// The inherited delegate silently cancels choosers on embedded sheets.
+test('only the top-level profile editor can open the Settings sheet file chooser', () => {
+  const source = fs.readFileSync(path.join(root, 'blanc/browser/ui/blanc_prototype_ui.cc'), 'utf8');
+  const sheet = source.split('class SettingsSheetDelegate : public content::WebContentsDelegate {')[1].split('\n};')[0];
+  const handler = sheet.split('void RunFileChooser(')[1].split('\n  }')[0];
+  for (const condition of ['frame != contents->GetPrimaryMainFrame()', '!SettingsSheetOwner(contents)',
+    '!InSettingsSheet(frame->GetLastCommittedURL())', 'path() != "/manageProfile"',
+    'params.mode != blink::mojom::FileChooserParams::Mode::kOpen']) {
+    assert.ok(handler.includes(condition), condition);
+  }
+  assert.match(handler, /listener->FileSelectionCanceled\(\);\s*return;\s*}\s*FileSelectHelper::RunFileChooser\(/);
+});
