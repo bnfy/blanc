@@ -65,7 +65,10 @@ try{
  const reply=await rpc('desktop.spaces.apply',[{enabled:true,selections:(await state()).rows.map(row=>({id:row.id,mode:'copy'}))}]);
  assert.equal(reply.ok,true,JSON.stringify(reply));
  await until(async()=>{await free();return state();},s=>Object.keys(s.shared.index.spaces).length===5,'five shared Spaces');
- await free();await pass();await free();
+ // The setup's own pass doesn't wait for the window.
+ let ready=false;const freeing=(async()=>{while(!ready){await free().catch(()=>{});await sleep(250);}})();
+ try{await pass();}finally{ready=true;await freeing;}
+ await free();
 
  // 1. A slow request that is out when the browser looks, 30 seconds in.
  await page();hold('settings',42000);
