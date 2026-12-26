@@ -29,7 +29,7 @@ try{
  await f.launch(config,path.join(parent,'fixture'),{diskAssets:false});await visible();
  const page=await openStartPage(f,{firstRun:true});
  await waitFor(()=>page.eval(`document.querySelector('.start-wallpaper-layer.is-visible')?.dataset.wallpaperImage`),
-  image=>/^start-page-kickturn(-night)?[.]png$/.test(image),'Kickturn artwork painted');
+  image=>/^start-page-kickturn(-carve)?(-night)?[.]webp$/.test(image),'Kickturn artwork painted');
  const fresh=await page.eval(`(()=>{
   const pressed=selector=>document.querySelector(selector)?.getAttribute('aria-pressed')==='true';
   return {source:wallpaperState.source,selected:pressed('#kickturnWallpaperPick'),auto:pressed('[data-kickturn-mode="auto"]'),

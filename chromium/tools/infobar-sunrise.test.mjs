@@ -49,6 +49,7 @@ test('Island notices keep their own readable theme over a site-tinted band', () 
   assert.match(branch, /BlendForMinContrast\(\s*style->foreground,\s*style->background, std::nullopt, 3\.0f\)/);
   assert.match(branch, /SetBgColorOverride\(fill\)/);
   assert.match(branch, /SetEnabledTextColors\(color_utils::BlendForMinContrast\(\s*style->background, fill\)/);
+  assert.match(branch, /SetTextColor\(\s*views::Button::STATE_DISABLED,\s*color_utils::BlendForMinContrast\(\s*GetColorProvider\(\)->GetColor\(ui::kColorLabelForegroundDisabled\),\s*fill\)/);
   assert.doesNotMatch(branch, /AsViewClass<views::Label>/, 'stop the walk before the button label');
 });
 

@@ -16577,10 +16577,13 @@ UI::UI(content::WebUI* web_ui) : ui::MojoWebUIController(web_ui, /*enable_chrome
               const auto& pin = LaunchUiLanguage();
               const auto theme = blanc::GetVisualTheme(
                   profile ? profile->GetOriginalProfile()->GetPrefs() : nullptr);
-              const std::string script = "window.__blancUiLanguage=" +
+              std::string script = "window.__blancUiLanguage=" +
                   (pin ? "\"" + *pin + "\"" : std::string("null")) + ";\n" +
                   "document.documentElement.dataset.visualTheme='" +
                   std::string(blanc::VisualThemeId(theme)) + "';\n";
+#if BUILDFLAG(BLANC_RELEASE_CHANNEL)
+              script += "document.documentElement.dataset.defaultKickturn='carve';\n";
+#endif
               std::move(callback).Run(base::MakeRefCounted<base::RefCountedString>(script));
               return;
             }
