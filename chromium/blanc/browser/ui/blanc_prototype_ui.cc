@@ -16226,6 +16226,14 @@ void SetWindowSharedGroup(BrowserWindowInterface* browser, const std::string& lo
   if (auto* service = SessionServiceFactory::GetForProfile(browser->GetProfile()))
     service->AddWindowExtraData(browser->GetSessionID(), kWindowSharedGroupsKey, WindowSharedGroups(browser));
 }
+void ClearWindowSharedGroups(BrowserWindowInterface* browser) {
+  if (WindowIdentity(browser).empty()) return;
+  auto& groups = WindowIdentities().at(browser).groups;
+  if (groups.empty()) return;
+  groups.clear();
+  if (auto* service = SessionServiceFactory::GetForProfile(browser->GetProfile()))
+    service->AddWindowExtraData(browser->GetSessionID(), kWindowSharedGroupsKey, WindowSharedGroups(browser));
+}
 void RemapWindowSharedGroup(BrowserWindowInterface* browser, const std::string& previous, const std::string& current) {
   const auto shared = WindowSharedGroup(browser, previous);
   if (shared.empty()) return;

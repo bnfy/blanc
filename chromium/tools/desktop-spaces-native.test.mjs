@@ -63,3 +63,42 @@ test('a Space change the runner did not take is sent again', () => {
   assert.match(send, /&DesktopSpaces::SendMetadata, self, std::move\(args\), attempt \+ 1\)/);
   assert.doesNotMatch(between('  void Metadata(const base::DictValue& next) {', ' private:'), /Call\("metadata"/);
 });
+
+// Shared identities belong to one Sync account. The runner unlinks every row when the account
+// changes, but this half kept its own table of them, the open pages', the kept pages' and the
+// saved records', and handed them back with the next push.
+test('leaving a Sync account forgets every shared identity this half keeps', () => {
+  assert.match(between('void DesktopSpaces::OnSyncEvent(', '    auto value = '),
+      /if \(event == "account"\) \{Unlink\(\); return;\}/);
+  const unlink = between('  void Unlink() {', '  void Loaded(');
+  assert.match(unlink, /bindings_\.clear\(\); group_bindings_\.clear\(\); group_records_\.clear\(\);/);
+  assert.match(unlink, /SetSharedTabId\(owner->browser, model->GetWebContentsAt\(i\), ""\);/);
+  assert.match(unlink, /ClearWindowSharedGroups\(owner->browser\);/);
+  // Pages of a Space kept without a window.
+  assert.match(unlink, /SpaceHold::Get\(profile_\)[\s\S]*SetSharedTabId\(hold->window\(\), page, ""\);/);
+  // By name, so a Space shared in the next account meanwhile still links.
+  assert.match(unlink, /left_\.clear\(\);/);
+  assert.match(unlink, /left_\.insert\(\*id\);/);
+});
+
+test('until the saved Spaces are unlinked too, no pass reads an identity from them', () => {
+  const capture = between('  base::DictValue Capture(', '  void Unlink() {');
+  // One pointer for what a saved capture names, null while it is still linked to the old one.
+  assert.match(capture, /const bool left = Left\(old\);\s*const auto\* named = left \? nullptr : old;/);
+  assert.match(capture, /if \(!model && !left\) \{/);
+  assert.match(capture, /if \(!left\) \{\s*if \(!local\.empty\(\) && bindings_\.contains\(local\)\) shared = bindings_\.at\(local\);/);
+  const loaded = between('  void Loaded(', '    Call("push",');
+  assert.match(loaded, /if \(Left\(&row\)\) for \(const char\* key : \{"sharedId", "sharedLink"\}\) row\.Remove\(key\);/);
+  // It ends by itself, once nothing listed is linked on disk or in the menu.
+  assert.match(loaded, /if \(!left_\.empty\(\) && !AnyLeft\(\*records\)\) left_\.clear\(\);/);
+});
+
+// An open Space's record, or one set aside in a window, is kept as it is on disk through a pass.
+// Showing the one set aside puts its record's identities on the pages, so they go with the link.
+test('an open or set-aside Space that is no longer linked keeps no shared identity on disk', () => {
+  const library = between('  void Library(const base::DictValue& value) {', '    unheld_ = std::move(unheld);');
+  assert.match(library, /if \(open && !row\.contains\("sharedId"\) && !row\.contains\("recoveredFrom"\)\) ForgetIdentities\(record\);/);
+  assert.ok(library.indexOf('ForgetIdentities(record)') < library.indexOf('record.Set("sharedCapture"'));
+  assert.match(between('  static void ForgetIdentities(base::DictValue& record) {', '  static base::DictValue ToRecord('),
+      /for \(const char\* key : \{"tabs", "groups"\}\)[\s\S]*entry\.GetDict\(\)\.Remove\("sharedId"\);/);
+});
