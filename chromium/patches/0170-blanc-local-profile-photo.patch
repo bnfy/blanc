@@ -291,7 +291,7 @@ index 81442c665..00009244d 100644
  
  #outerRow {
 diff --git a/chrome/browser/resources/settings/people_page/manage_profile.ts b/chrome/browser/resources/settings/people_page/manage_profile.ts
-index fe116570f..cd90f9b53 100644
+index fe116570f..6e7dc1800 100644
 --- a/chrome/browser/resources/settings/people_page/manage_profile.ts
 +++ b/chrome/browser/resources/settings/people_page/manage_profile.ts
 @@ -8,6 +8,7 @@
@@ -354,7 +354,7 @@ index fe116570f..cd90f9b53 100644
        this.availableIcons = icons;
      };
  
-@@ -156,6 +174,106 @@ export class SettingsManageProfileElement extends
+@@ -146,6 +164,11 @@ export class SettingsManageProfileElement extends
      }
    }
  
@@ -363,6 +363,13 @@ index fe116570f..cd90f9b53 100644
 +    super.disconnectedCallback();
 +  }
 +
+   override willUpdate(changedProperties: PropertyValues<this>) {
+     super.willUpdate(changedProperties);
+ 
+@@ -156,6 +179,109 @@ export class SettingsManageProfileElement extends
+     }
+   }
+ 
 +  private clearPhotoPreview_() {
 +    ++this.photoRequest_;
 +    this.pixels_ = '';
@@ -371,7 +378,15 @@ index fe116570f..cd90f9b53 100644
 +    this.photoBusy_ = false;
 +  }
 +
-+  protected onPhotoAction_() {
++  protected photoActionLabel_(): string {
++    if (this.preview_) {
++      return loadTimeData.getString('blancPhotoSave');
++    }
++    return loadTimeData.getString(this.photo_ ? 'blancPhotoChange' :
++                                               'blancPhotoUpload');
++  }
++
++  protected onPhotoActionClick_() {
 +    if (this.preview_) {
 +      this.savePhoto_(this.pixels_);
 +    } else {
@@ -379,7 +394,7 @@ index fe116570f..cd90f9b53 100644
 +    }
 +  }
 +
-+  protected onPhotoSecondary_() {
++  protected onPhotoSecondaryClick_() {
 +    if (this.preview_) {
 +      this.clearPhotoPreview_();
 +      this.$.photoAction.focus();
@@ -388,7 +403,7 @@ index fe116570f..cd90f9b53 100644
 +    }
 +  }
 +
-+  protected async onChoosePhoto_() {
++  protected async onPhotoInputChange_() {
 +    const file = this.$.photoInput.files?.[0];
 +    this.$.photoInput.value = '';
 +    if (!file) {
@@ -461,7 +476,7 @@ index fe116570f..cd90f9b53 100644
    private onProfileInfoChanged_(info: ProfileInfo) {
      this.profileName_ = info.name;
    }
-@@ -200,6 +318,9 @@ export class SettingsManageProfileElement extends
+@@ -200,6 +326,9 @@ export class SettingsManageProfileElement extends
    }
  
    protected onSelectedAvatarChanged_(e: CustomEvent<{value: AvatarIcon}>) {
@@ -472,17 +487,17 @@ index fe116570f..cd90f9b53 100644
    }
  
 diff --git a/chrome/browser/resources/settings/people_page/manage_profile.html.ts b/chrome/browser/resources/settings/people_page/manage_profile.html.ts
-index 37c7ddec9..b864b8fa4 100644
+index 37c7ddec9..b4c5260a7 100644
 --- a/chrome/browser/resources/settings/people_page/manage_profile.html.ts
 +++ b/chrome/browser/resources/settings/people_page/manage_profile.html.ts
-@@ -34,6 +34,34 @@ export function getHtml(this: SettingsManageProfileElement) {
+@@ -34,6 +34,33 @@ export function getHtml(this: SettingsManageProfileElement) {
    </div>
    <div class="cr-row manage-profile-section">
      <h1 class="cr-title-text">$i18n{pickAvatar}</h1>
 +    <div class="content photo-row" ?hidden="${this.photo_ === undefined}">
 +      <input type="file" id="photoInput" hidden
 +          accept="image/jpeg,image/png,image/webp"
-+          @change="${this.onChoosePhoto_}">
++          @change="${this.onPhotoInputChange_}">
 +      <img class="photo" alt="$i18n{blancPhotoPreview}"
 +          src="${this.preview_ || this.photo_ ||
 +              this.availableIcons.find(icon => icon.selected)?.url ||
@@ -491,13 +506,12 @@ index 37c7ddec9..b864b8fa4 100644
 +        <div class="photo-actions">
 +          <cr-button id="photoAction" class="action-button"
 +              ?disabled="${this.photoBusy_}" aria-describedby="photoHint"
-+              @click="${this.onPhotoAction_}">
-+            ${this.preview_ ? html`$i18n{blancPhotoSave}` : this.photo_ ?
-+                html`$i18n{blancPhotoChange}` : html`$i18n{blancPhotoUpload}`}
++              @click="${this.onPhotoActionClick_}">
++            ${this.photoActionLabel_()}
 +          </cr-button>
 +          <cr-button id="photoSecondary" ?disabled="${this.photoBusy_}"
 +              ?hidden="${!this.preview_ && !this.photo_}"
-+              @click="${this.onPhotoSecondary_}">
++              @click="${this.onPhotoSecondaryClick_}">
 +            ${this.preview_ ? html`$i18n{cancel}` : html`$i18n{blancPhotoRemove}`}
 +          </cr-button>
 +        </div>
