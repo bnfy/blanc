@@ -45,6 +45,19 @@ test('native passes only a recent whole start through, without refusing the wall
   assert.ok(handler.indexOf('spec = base::DictValue()') < handler.indexOf('"sunriseAt"'));
 });
 
+test('the Mac underlay can paint the opening sky while its renderer and the Island start', () => {
+  const cc = read('../browser/ui/blanc_prototype_ui.cc');
+  const band = /\nvoid IslandBackdrop\([^;{]*\) \{[\s\S]*?\n\}/.exec(cc)[0];
+  assert.ok(band.indexOf('page.SetUserData(kGlassBandSpecKey') < band.indexOf('IsRenderFrameLive()'));
+  assert.match(band, /HasWebUIBindings\([\s\S]*?return;[\s\S]*?frame->ExecuteJavaScript/);
+  const wallpaper = /class GlassBandWallpaper[\s\S]*?\n};/.exec(cc)[0];
+  const sky = frames(read('host.css'), 'band-sunrise-sky').match(/#([0-9a-f]{6})/)[1];
+  const rgb = sky.match(/../g).map(byte => '0x' + byte).join(', ');
+  assert.ok(wallpaper.includes('SkColorSetRGB(' + rgb + ')'));
+  assert.match(wallpaper, /if \(spec.sunrise_at\)[\s\S]*?launch_fill_\.Start\([\s\S]*?IsDocumentOnLoadCompleted/);
+  assert.match(wallpaper, /void ClearLaunchFill\(\) \{\s*launch_fill_\.Stop\(\);\s*SetBackground\(nullptr\);/);
+});
+
 test('the band continues each timed layer with the wash and crop computed by the page', () => {
   const css = read('pages/pages.css');
   assert.match(css, /\.start-wallpaper-layer \{[^}]*background-image: var\(--start-wallpaper-scrim-image\), var\(--start-wallpaper-overlay\), var\(--wallpaper-image\);/);

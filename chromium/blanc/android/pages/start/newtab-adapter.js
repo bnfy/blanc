@@ -829,22 +829,25 @@
         // Native unavailable: the band keeps its sampled color.
       } finally {
         busy = false;
-        if (again) { again = false; const force = forceNext; forceNext = false; schedule(force); }
+        // A queued publish has already waited. Flush the newest state on reply.
+        if (again) { again = false; schedule(false, true); }
       }
     }
-    function schedule(force = false) {
+    function schedule(force = false, immediate = false) {
       forceNext ||= force;
       clearTimeout(timer);
       const flush = () => { const now = forceNext; forceNext = false; publish(now); };
       // The band starts its own compositor transition. Send the target
       // before this frame paints instead of debouncing it like a resize.
-      if (document.body?.hasAttribute('data-kickturn-swap')) flush();
+      if (immediate || document.body?.hasAttribute('data-kickturn-swap')) flush();
       else timer = setTimeout(flush, 40);
     }
     // Native calls this when Match site colors changes.
     window.blancIslandBackdropRefresh = () => schedule(true);
     const start = () => {
-      const observer = new MutationObserver(() => schedule());
+      // Start and cancellation must both reach the band in the same frame.
+      const observer = new MutationObserver(records =>
+        schedule(false, records.some(record => record.attributeName === 'data-launch-sunrise-at')));
       const watchLayers = () => {
         for (const layer of document.querySelectorAll('.start-wallpaper-layer'))
           observer.observe(layer, { attributes: true, attributeFilter: ['class', 'style', 'data-wallpaper-phase'] });
