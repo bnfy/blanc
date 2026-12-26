@@ -360,6 +360,30 @@
     }
   },
   "sync": {
+    "blancSyncPaste": {
+      "en": "Paste",
+      "de": "Einfügen",
+      "es": "Pegar",
+      "fr": "Coller",
+      "it": "Incolla",
+      "pt-BR": "Colar"
+    },
+    "blancSyncEntryHint": {
+      "en": "Type or paste the 8-character code within ten minutes. You can also paste a recovery code.",
+      "de": "Gib den 8-stelligen Code innerhalb von zehn Minuten ein oder füge ihn ein. Du kannst auch einen Wiederherstellungscode einfügen.",
+      "es": "Escribe o pega el código de 8 caracteres en diez minutos. También puedes pegar un código de recuperación.",
+      "fr": "Saisissez ou collez le code à 8 caractères dans les dix minutes. Vous pouvez aussi coller un code de récupération.",
+      "it": "Digita o incolla il codice di 8 caratteri entro dieci minuti. Puoi anche incollare un codice di recupero.",
+      "pt-BR": "Digite ou cole o código de 8 caracteres em até dez minutos. Você também pode colar um código de recuperação."
+    },
+    "blancSyncPasteHint": {
+      "en": "Couldn’t paste a code. Copy the full code and paste it directly into the field.",
+      "de": "Der Code ließ sich nicht einfügen. Kopiere den vollständigen Code und füge ihn direkt in das Feld ein.",
+      "es": "No se pudo pegar el código. Copia el código completo y pégalo directamente en el campo.",
+      "fr": "Impossible de coller le code. Copiez le code complet et collez-le directement dans le champ.",
+      "it": "Non è stato possibile incollare il codice. Copia il codice completo e incollalo direttamente nel campo.",
+      "pt-BR": "Não foi possível colar o código. Copie o código completo e cole diretamente no campo."
+    },
     "blancSyncHaveCode": {
       "en": "Already syncing on another device?",
       "de": "Synchronisierst du schon auf einem anderen Gerät?",

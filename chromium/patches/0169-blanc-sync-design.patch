@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css
-index d57d79e01..dd5b8bc5e 100644
+index d57d79e01..87bc8d831 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css
-@@ -13,35 +13,113 @@
+@@ -13,35 +13,116 @@
  }
  
  .sync-content {
@@ -26,6 +26,9 @@ index d57d79e01..dd5b8bc5e 100644
 +
 +h2,
 +label:not(:has(input)) {
++  color: var(--cr-primary-text-color);
++  display: block;
++  padding-top: 0;
 +  font-size: 16px;
 +  font-weight: 700;
 +  letter-spacing: normal;
@@ -37,8 +40,8 @@ index d57d79e01..dd5b8bc5e 100644
 +  align-items: center;
 +  display: grid;
 +  gap: 12px;
-+  grid-template-columns: 1fr 26%;
-+  padding-block: 22px;
++  grid-template-columns: 1fr 22%;
++  padding-block: 16px;
 +}
 +
 +.sync-art {
@@ -60,12 +63,12 @@ index d57d79e01..dd5b8bc5e 100644
 +  content: '';
 +  flex: 0 0 8px;
 +  height: 8px;
-+}
-+
-+.sync-content:has(#syncOn:not([hidden])) #syncStatus::before {
-+  background: var(--cr-checked-color);
  }
  
++.sync-content:has(#syncOn:not([hidden])) #syncStatus::before {
++  background: var(--cr-checked-color);
++}
++
 +.sync-intro h2 {
 +  display: none;
 +  font-size: clamp(26px, 6cqi, 36px);
@@ -77,13 +80,13 @@ index d57d79e01..dd5b8bc5e 100644
 +
 +.sync-intro .secondary {
 +  margin-bottom: 0;
-+  text-wrap: pretty;
++  text-wrap: balance;
 +}
 +
 +.sync-content:has(#syncOff:not([hidden]) #syncPaths:not([hidden])) {
 +  .sync-intro {
 +    grid-template-columns: 1fr 39%;
-+    padding-block: 24px 16px;
++    padding-block: 18px 12px;
 +  }
 +
 +  .sync-intro h2 {
@@ -127,7 +130,7 @@ index d57d79e01..dd5b8bc5e 100644
  }
  
  label {
-@@ -52,24 +130,21 @@ label {
+@@ -52,24 +133,21 @@ label {
  input:not([type='checkbox']) {
    background: var(--color-textfield-filled-background);
    border: var(--cr-separator-line);
@@ -154,7 +157,7 @@ index d57d79e01..dd5b8bc5e 100644
  }
  
  button:disabled {
-@@ -78,30 +153,67 @@ button:disabled {
+@@ -78,30 +156,67 @@ button:disabled {
  }
  
  input:focus-visible,
@@ -229,21 +232,34 @@ index d57d79e01..dd5b8bc5e 100644
    padding: 24px;
  }
  
-@@ -109,71 +221,132 @@ dialog::backdrop {
+@@ -109,71 +224,145 @@ dialog::backdrop {
    background: #0006;
  }
  
 +dialog h2 {
 +  font-size: 23px;
 +  font-weight: 800;
++  text-wrap: balance;
 +}
 +
 +#syncPairingDialog {
 +  text-align: center;
 +}
 +
-+#syncPairing {
-+  margin-bottom: 4px;
++#syncPairingDialog cr-button {
++  margin-inline: 4px;
++  max-width: calc(100% - 8px);
++}
++
++#syncPairingStart cr-button {
++  margin-inline: 0;
++  max-width: 100%;
++  width: 100%;
++}
++
++/* Put the two code actions side by side, preserving DOM and tab order. */
++#syncPairing:not([hidden]) {
++  display: contents;
 +}
 +
 +/* Protect the white quiet zone and the dark modules in every palette. */
@@ -392,11 +408,122 @@ index d57d79e01..dd5b8bc5e 100644
  }
  
  summary::-webkit-details-marker {
-@@ -198,6 +371,31 @@ details[open] > summary::before {
+@@ -198,6 +387,142 @@ details[open] > summary::before {
    transform: none;
  }
  
++/* A single selectable input handles both keyboard editing and full-code
++ * paste. The recovery payload is case sensitive and stays obscured. */
++.sync-content:has(#syncCodeForm:not([hidden])) .sync-scope {
++  display: none;
++}
++
++.code-intro label {
++  font-size: clamp(22px, 4.6cqi, 28px);
++  font-weight: 800;
++  line-height: 1.12;
++  margin: 12px 0 8px;
++  text-wrap: balance;
++}
++
++#syncCodeForm {
++  align-items: center;
++  display: flex;
++  flex-wrap: wrap;
++  gap: 12px;
++  margin-bottom: 14px;
++}
++
++.code-entry {
++  align-items: center;
++  background: var(--color-textfield-filled-background);
++  border: var(--cr-separator-line);
++  border-radius: 18px;
++  box-sizing: border-box;
++  display: flex;
++  flex: 1 1 300px;
++  gap: 6px;
++  min-width: 0;
++  padding: 7px;
++}
++
++.code-entry:focus-within {
++  box-shadow: 0 0 0 4px var(--blanc-accent-ring);
++  outline: 2px solid var(--cr-focus-outline-color);
++  outline-offset: 0;
++}
++
++.code-entry input[type='text'] {
++  background: transparent;
++  border: 0;
++  flex: 1;
++  font-family: ui-monospace, monospace;
++  font-size: clamp(18px, 4.4cqi, 26px);
++  font-weight: 650;
++  letter-spacing: .08em;
++  max-width: none;
++  min-width: 0;
++  outline: none;
++  padding: 5px 8px;
++  text-transform: uppercase;
++}
++
++.code-entry input[data-recovery]:not(:placeholder-shown) {
++  font-size: 16px;
++  text-transform: none;
++  -webkit-text-security: disc;
++}
++
++.code-entry[data-ready] input:not([data-recovery]) {
++  color: var(--cr-checked-color);
++}
++
++.code-entry input::placeholder {
++  color: var(--cr-secondary-text-color);
++  opacity: .55;
++}
++
++.code-entry cr-button {
++  background: var(--cr-card-background-color);
++  flex: none;
++  gap: 6px;
++  margin: 0;
++  padding-inline: 13px;
++}
++
++.code-entry svg {
++  height: 18px;
++  width: 18px;
++}
++
++#syncCodeConnect {
++  font-size: 16px;
++  margin: 0;
++  min-height: 48px;
++  padding-inline: 24px;
++}
++
++#syncCodeConnect:enabled,
++#syncSwitchConnect:enabled {
++  background: var(--cr-primary-text-color);
++  color: var(--cr-card-background-color);
++}
++
++#syncUsePassphrase {
++  border-color: transparent;
++  text-decoration: underline;
++  text-underline-offset: 3px;
++}
++
 +@container (max-width: 440px) {
++  #syncCodeConnect {
++    width: 100%;
++  }
++
++  .code-entry svg {
++    display: none;
++  }
++
 +  .sync-intro {
 +    display: block;
 +  }
@@ -425,10 +552,10 @@ index d57d79e01..dd5b8bc5e 100644
    summary::before {
      transition: none;
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-index 6de2c9852..15f2c7c1e 100644
+index 6de2c9852..5e0f5aea2 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-@@ -1,21 +1,64 @@
+@@ -1,21 +1,68 @@
  <settings-section page-title="$i18n{blancSyncTitle}" section="blancSync">
    <div class="cr-centered-card">
      <div class="sync-content" aria-busy="${this.busy_ ? 'true' : 'false'}">
@@ -438,7 +565,11 @@ index 6de2c9852..15f2c7c1e 100644
 +        <div>
 +          <p id="syncStatus" role="status">${this.statusText_()}</p>
 +          <h2>$i18n{blancSyncOffTitle}</h2>
-+          <p class="secondary">$i18n{blancSyncScope}</p>
++          <p class="sync-scope secondary">$i18n{blancSyncScope}</p>
++          <div class="code-intro" ?hidden="${this.path_ !== 'code'}">
++            <label for="syncCode">$i18n{blancSyncCodeTitle}</label>
++            <p id="syncCodeHint" class="secondary">$i18n{blancSyncEntryHint}</p>
++          </div>
 +        </div>
 +        <svg class="sync-art" viewBox="0 0 236 162" aria-hidden="true"
 +            focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -497,8 +628,50 @@ index 6de2c9852..15f2c7c1e 100644
            <cr-button id="syncPathCode" ?disabled="${this.busy_}"
                @click="${this.onChooseCodeClick_}">$i18n{blancSyncAddCode}</cr-button>
            <details id="syncOtherWays">
-@@ -73,6 +116,20 @@
+@@ -34,19 +81,26 @@
+ 
+         <form id="syncCodeForm" ?hidden="${this.path_ !== 'code'}"
+             @submit="${this.onSetupSubmit_}">
+-          <label for="syncCode">$i18n{blancSyncCodeTitle}</label>
+-          <input id="syncCode" type="text" autocomplete="off" spellcheck="false"
+-              maxlength="8192" aria-describedby="syncCodeHint syncError"
+-              ?disabled="${this.busy_}" @input="${this.onCodeInput_}">
+-          <p id="syncCodeHint" class="secondary">$i18n{blancSyncCodeHint}</p>
++          <div class="code-entry" ?data-ready="${this.codeValid_}">
++            <input id="syncCode" type="text" autocomplete="off" spellcheck="false"
++                autocapitalize="off" autocorrect="off" dir="ltr" placeholder="••••-••••"
++                maxlength="8192" aria-describedby="syncCodeHint syncError"
++                ?disabled="${this.busy_}" @input="${this.onCodeInput_}"
++                @paste="${this.onCodePaste_}" @blur="${this.onCodeBlur_}">
++            <cr-button ?disabled="${this.busy_}" @click="${this.onPasteClick_}">
++              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"
++                  fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
++                <path d="M7 4H5Q3 4 3 6V16Q3 18 5 18H15Q17 18 17 16V6Q17 4 15 4H13"/>
++                <rect x="7" y="2" width="6" height="4" rx="1.5"/>
++                <path d="M7 10H13M7 13H12"/>
++              </svg>
++              $i18n{blancSyncPaste}
++            </cr-button>
++          </div>
+           <button id="syncCodeConnect" type="submit"
+               ?disabled="${this.busy_ || !this.codeValid_}">
+             $i18n{blancSyncConnect}
+           </button>
+-          <cr-button id="syncUsePassphrase" ?disabled="${this.busy_}"
+-              @click="${this.onChoosePassphraseClick_}">
+-            $i18n{blancSyncUsePassphraseInstead}
+-          </cr-button>
+         </form>
+ 
+         <form id="syncNameForm" ?hidden="${this.path_ !== 'passphrase' && this.path_ !== 'start'}"
+@@ -71,8 +125,26 @@
+             ?disabled="${this.busy_}" @click="${this.onBackClick_}">
+           $i18n{blancSyncBack}
          </cr-button>
++        <cr-button id="syncUsePassphrase" ?hidden="${this.path_ !== 'code'}"
++            ?disabled="${this.busy_}" @click="${this.onChoosePassphraseClick_}">
++          $i18n{blancSyncUsePassphraseInstead}
++        </cr-button>
        </div>
  
 +      <section id="syncFirstUpload" aria-labelledby="syncFirstUploadTitle"
@@ -518,7 +691,7 @@ index 6de2c9852..15f2c7c1e 100644
        <div id="syncOn" ?hidden="${!this.state_?.status?.enabled}">
          <div class="sync-heading">
            <div><span class="secondary">$i18n{blancSyncName}</span><h2 id="syncAccount">${this.state_?.status?.handle ?? ''}</h2></div>
-@@ -91,7 +148,7 @@
+@@ -91,7 +163,7 @@
          </section>
          <section aria-labelledby="syncDevicesTitle">
            <div class="sync-heading"><h2 id="syncDevicesTitle">$i18n{blancSyncDevicesTitle}</h2>
@@ -527,7 +700,33 @@ index 6de2c9852..15f2c7c1e 100644
            <label for="syncDeviceName">$i18n{blancSyncThisDevice}</label>
            <input id="syncDeviceName" type="text" maxlength="80" autocomplete="off" spellcheck="false"
                aria-label="$i18n{blancSyncDeviceName}" aria-describedby="syncDeviceNameHint"
-@@ -149,7 +206,7 @@
+@@ -125,9 +197,22 @@
+             <h2 id="syncSwitchTitle">${this.text_('blancSyncSwitchTitle', {name: this.state_?.status?.handle ?? ''})}</h2>
+             <p id="syncSwitchBody" class="secondary">${this.text_('blancSyncSwitchBody', {name: this.state_?.status?.handle ?? ''})}</p>
+             <label for="syncSwitchCode">$i18n{blancSyncCodeTitle}</label>
+-            <input id="syncSwitchCode" type="text" autocomplete="off" spellcheck="false"
+-                maxlength="8192" aria-describedby="syncSwitchCodeHint syncError"
+-                ?disabled="${this.busy_}" @input="${this.onSwitchCodeInput_}">
++            <div class="code-entry" ?data-ready="${this.switchValid_}">
++              <input id="syncSwitchCode" type="text" autocomplete="off" spellcheck="false"
++                  autocapitalize="off" autocorrect="off" dir="ltr" placeholder="••••-••••"
++                  maxlength="8192" aria-describedby="syncSwitchCodeHint syncError"
++                  ?disabled="${this.busy_}" @input="${this.onSwitchCodeInput_}"
++                  @paste="${this.onCodePaste_}" @blur="${this.onCodeBlur_}">
++              <cr-button ?disabled="${this.busy_}" @click="${this.onPasteClick_}">
++                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"
++                    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
++                  <path d="M7 4H5Q3 4 3 6V16Q3 18 5 18H15Q17 18 17 16V6Q17 4 15 4H13"/>
++                  <rect x="7" y="2" width="6" height="4" rx="1.5"/>
++                  <path d="M7 10H13M7 13H12"/>
++                </svg>
++                $i18n{blancSyncPaste}
++              </cr-button>
++            </div>
+             <p id="syncSwitchCodeHint" class="secondary">$i18n{blancSyncCodeHint}</p>
+             <button id="syncSwitchConnect" type="submit"
+                 ?disabled="${this.busy_ || !this.switchValid_}">$i18n{blancSyncConnect}</button>
+@@ -149,7 +234,7 @@
          <div id="syncPairingStart" ?hidden="${!this.pairView_().startShown && !this.pairView_().notReadyShown}">
            <p ?hidden="${this.pairView_().notReadyShown}">${this.platformText_('blancSyncPairingTurnsOnHere')}</p>
            <p ?hidden="${!this.pairView_().notReadyShown}">$i18n{blancSyncNotReady}</p>
@@ -536,7 +735,7 @@ index 6de2c9852..15f2c7c1e 100644
                ?disabled="${this.pairView_().startBusy}" @click="${this.onPairContinueClick_}">$i18n{blancSyncContinue}</cr-button>
            <cr-button id="syncPairingRetry" ?hidden="${!this.pairView_().notReadyShown}" @click="${this.onPairRetryClick_}">$i18n{blancSyncTryAgain}</cr-button>
            <cr-button id="syncPairingAddThisFirst" ?hidden="${this.pairView_().notReadyShown}" @click="${this.onAddThisFirstClick_}">${this.platformText_('blancSyncPairingAddThisFirst')}</cr-button>
-@@ -158,10 +215,10 @@
+@@ -158,10 +243,10 @@
          <div id="syncPairing" ?hidden="${!this.pairView_().showing}">
            <p>$i18n{blancSyncScanIphone}</p>
            <svg id="syncPairingQr" viewBox="${this.qrBox_()}" aria-label="$i18n{blancSyncQrLabel}"><path d="${this.qrPath_()}"></path></svg>
@@ -549,7 +748,7 @@ index 6de2c9852..15f2c7c1e 100644
          </div>
          <p id="syncPairingJoined" ?hidden="${!this.pairView_().joined}">${this.joinedText_()}</p>
          <section id="syncSpacesQuestion" ?hidden="${!this.pairView_().joined || !this.spaces_.question}">
-@@ -193,21 +250,6 @@
+@@ -193,21 +278,6 @@
        <p id="syncPairingNotice" role="status" ?hidden="${!!this.pairView_().sheetOpen}">${this.pairView_().expired ? this.text_('blancSyncPairExpired') : this.pairView_().noticeText}</p>
        <p id="syncUnsynced" role="status"
            ?hidden="${!this.state_?.status?.enabled || !this.state_?.unsyncedFavorites}">${this.unsyncedText_()}</p>
@@ -571,3 +770,164 @@ index 6de2c9852..15f2c7c1e 100644
        <p id="syncBusy" role="status" ?hidden="${!this.busy_}">
          ${this.text_(this.state_?.status?.enabled ? 'blancSyncSyncing' : 'blancSyncChecking')}
        </p>
+diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+index 26be2eaf1..a63add035 100644
+--- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
++++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
+@@ -97,6 +97,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+   protected accessor eraseFailed_: boolean = false;
+   private spacesSheet_ = 0;
+   private spacesCheck_: Promise<{ok: boolean; changed: boolean}>|null = null;
++  private pasteRequest_ = 0;
+   private pairTimer_: number|null = null;
+   private pairReading_ = false;
+   private pairRevision_ = 0;
+@@ -383,6 +384,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+   }
+ 
+   private clearCredentials_() {
++    if (!this.switching_) ++this.pasteRequest_;
+     // These fields are always stamped, including when their form is hidden.
+     if (this.hasUpdated) {
+       this.$.syncCode.value = '';
+@@ -594,20 +596,112 @@ export class BlancSyncPageElement extends CrLitElement implements
+     });
+   }
+ 
+-  protected onCodeInput_() {
+-    this.codeValid_ = this.checkCode_(this.$.syncCode.value);
++  protected onCodeInput_(event: InputEvent) {
++    this.codeValid_ = this.editCode_(this.$.syncCode, event);
+   }
+ 
+-  // Whether this reads as a pairing or recovery code; says so when it doesn't.
+-  private checkCode_(value: string): boolean {
+-    const raw = value.trim();
+-    const normalized = raw.toUpperCase().replace(/[-\s]/g, '');
+-    const valid = /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{8}$/.test(normalized) ||
+-        raw.startsWith('blanc-sync:');
+-    this.notice_ = raw && !valid ? blancString('blancSyncPairInvalid') : '';
++  protected onSwitchCodeInput_(event: InputEvent) {
++    this.switchValid_ = this.editCode_(this.$.syncSwitchCode, event);
++  }
++
++  // The two forms share one input convention. Never normalize a recovery
++  // payload or silently truncate a longer string to a valid pairing code.
++  private pairingText_(value: string): string {
++    return value.replace(/[-\s]/g, '');
++  }
++
++  private isPairingCode_(value: string): boolean {
++    return /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{8}$/i.test(this.pairingText_(value));
++  }
++
++  private editCode_(field: HTMLInputElement, event?: InputEvent): boolean {
++    ++this.pasteRequest_;
++    if (event?.isComposing) {
++      return false;
++    }
++    const raw = field.value.trim();
++    const recovery = raw.startsWith('blanc-sync:');
++    field.toggleAttribute('data-recovery', recovery);
++    const short = this.pairingText_(raw);
++    const partial = /^[ABCDEFGHJKMNPQRSTVWXYZ23456789]{1,7}$/i.test(short) ||
++        'blanc-sync:'.startsWith(raw);
++    const valid = this.isPairingCode_(raw) || recovery;
++    // Group after the fifth character. Avoid trapping Backspace at the
++    // separator, and keep the insertion point when editing in the middle.
++    if (!recovery && (valid || partial) && !'blanc-sync:'.startsWith(raw)) {
++      const formatted = short.length > 4 ?
++          short.slice(0, 4) + '-' + short.slice(4) : short;
++      const pos = field.selectionStart;
++      if (formatted !== field.value && typeof pos === 'number') {
++        const left = this.pairingText_(field.value.slice(0, pos)).length;
++        field.value = formatted;
++        const caret = left > 4 ? left + 1 : left;
++        field.setSelectionRange(caret, caret);
++      }
++    }
++    const editing = event?.inputType && partial &&
++        event.inputType !== 'insertFromPaste';
++    this.notice_ = raw && !valid && !editing ? blancString('blancSyncPairInvalid') : '';
+     return valid;
+   }
+ 
++  protected onCodeBlur_(event: FocusEvent) {
++    const field = event.target as HTMLInputElement;
++    if (field.value && !this.busy_ && !this.notice_) {
++      this.editCode_(field);
++    }
++  }
++
++  private acceptPaste_(field: HTMLInputElement, text: string): boolean {
++    const value = text.trim();
++    if (value.length > field.maxLength ||
++        !(this.isPairingCode_(value) || value.startsWith('blanc-sync:'))) {
++      return false;
++    }
++    field.value = value;
++    field.dispatchEvent(new InputEvent('input', {
++      bubbles: true,
++      inputType: 'insertFromPaste',
++    }));
++    field.focus();
++    return true;
++  }
++
++  protected onCodePaste_(event: ClipboardEvent) {
++    // A complete code replaces a partially filled field. Let the browser
++    // handle ordinary selection replacement and pasting smaller fragments.
++    if (this.acceptPaste_(event.target as HTMLInputElement,
++                          event.clipboardData?.getData('text/plain') ?? '')) {
++      event.preventDefault();
++    }
++  }
++
++  protected async onPasteClick_() {
++    const switching = this.switching_;
++    const field = switching ? this.$.syncSwitchCode : this.$.syncCode;
++    if (this.busy_ || (!switching && this.path_ !== 'code')) {
++      return;
++    }
++    // Only this explicit action reads the clipboard. A late response must
++    // never overwrite a new edit or populate a different setup flow.
++    const request = ++this.pasteRequest_;
++    let text: string;
++    try {
++      text = await navigator.clipboard.readText();
++    } catch {
++      text = '';
++    }
++    if (!this.isConnected || request !== this.pasteRequest_ || this.busy_ ||
++        field.disabled || !field.getClientRects().length) {
++      return;
++    }
++    if (!this.acceptPaste_(field, text)) {
++      field.focus();
++      field.select();
++      this.notice_ = blancString('blancSyncPasteHint');
++    }
++  }
++
+   // Moving to another sync (More options). Its code has a field of its own:
+   // the page empties the others at every sync event while Sync is on.
+   protected onSwitchOpenClick_() {
+@@ -623,10 +717,6 @@ export class BlancSyncPageElement extends CrLitElement implements
+     this.notice_ = '';
+   }
+ 
+-  protected onSwitchCodeInput_() {
+-    this.switchValid_ = this.checkCode_(this.$.syncSwitchCode.value);
+-  }
+-
+   protected onSwitchSubmit_(event: Event) {
+     event.preventDefault();
+     if (this.busy_ || !this.switchValid_) return;
+@@ -651,6 +741,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+   }
+ 
+   private clearSwitchCode_() {
++    ++this.pasteRequest_;
+     if (this.hasUpdated) this.$.syncSwitchCode.value = '';
+     this.switchValid_ = false;
+   }
