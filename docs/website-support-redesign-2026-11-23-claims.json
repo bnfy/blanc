@@ -772,7 +772,7 @@
     {
       "id": "support-1223-026",
       "source": "site/src/data/support-questions.json",
-      "exactWording": "Sync is still being tested, so don’t rely on it yet. Turning it on can reset your theme, search engine, blocker settings and bangs. Make a note of your choices first.",
+      "exactWording": "Sync is still being tested, so don’t rely on it yet. On Windows build 977 and Linux build 982, turning it on can reset your theme, search engine, blocker settings and bangs. Make a note of your choices first.",
       "evidenceGroups": [
         "desktopSync"
       ],

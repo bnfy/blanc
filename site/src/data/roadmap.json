@@ -50,14 +50,14 @@
       "stage": "next",
       "product": "Blanc Browser",
       "title": "Sync recovery codes",
-      "line": "We’re testing a way to copy a recovery code when you set up Sync without a passphrase. It lets you reconnect if you lose your devices."
+      "line": "Mac beta 33 lets you copy a recovery code for Sync accounts without a passphrase. We’re testing this on Windows and Linux."
     },
     {
       "id": "browser-import",
       "stage": "next",
       "product": "Blanc Browser",
       "title": "More browser imports",
-      "line": "We’re testing imports from Opera and more versions of Chrome, Edge and Brave. For large sessions, you’ll be able to choose from the first 500 tabs."
+      "line": "Mac beta 33 can import tabs from Opera and more versions of Chrome, Edge and Brave. We’re testing these imports on Windows and Linux."
     },
     {
       "id": "crash-reports",
