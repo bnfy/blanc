@@ -70,7 +70,7 @@ const ending = reservations.endings[0];
     height: 26px;
     padding: 0 10px 0 13px;
     border-radius: 999px;
-    background: var(--button-orange);
+    background: #151411;
     color: var(--button-on-orange);
     font-size: 12.5px;
     font-weight: 600;
@@ -80,20 +80,20 @@ const ending = reservations.endings[0];
     width: 14px;
     height: 14px;
     fill: none;
-    stroke: currentColor;
+    stroke: var(--button-orange-hover);
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
     transition: transform 160ms ease;
   }
   .mail-reserve-banner:hover .mail-reserve-banner-action {
-    background: var(--button-orange-hover);
+    background: #302d27;
   }
   .mail-reserve-banner:hover .mail-reserve-banner-action svg {
     transform: translateX(2px);
   }
   .mail-reserve-banner:active .mail-reserve-banner-action {
-    background: var(--button-orange-active);
+    background: #151411;
     transform: scale(0.97);
   }
   .mail-reserve-banner:focus-visible {

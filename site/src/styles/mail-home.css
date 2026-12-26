@@ -38,7 +38,6 @@
 .mail-hero-copy>p{max-width:21em;margin-block:1.1em .86em;font-weight:500;font-size:clamp(1.125rem,1.78vw,1.75rem);line-height:1.3}
 .mail-paths{display:flex;gap:.2rem 1.35em;flex-wrap:wrap;font-size:clamp(1rem,1.5vw,1.45rem);font-weight:700}
 .mail-paths a{display:inline-flex;min-height:44px;align-items:center;gap:.25em;text-decoration:none}
-.mail-paths a:hover{text-decoration:underline}
 .mail-paths img{width:1.3em;filter:brightness(0) invert(1)}
 .mail-home .mail-hero :is(a,button):focus-visible{outline-color:currentColor}
 @media(max-aspect-ratio:1/1){
@@ -87,8 +86,14 @@
 .mail-modes .mail-shot{margin-left:auto}
 .mail-modes .mail-person{left:0}
 .mail-home details{border-top:1px solid var(--mail-line-strong)}
-.mail-home summary{cursor:pointer;font-weight:600;padding-block:1.35rem;list-style-position:inside}
-.mail-home summary::marker{font-size:.75em;color:var(--mail-accent)}
+.mail-home summary{position:relative;cursor:pointer;font-weight:600;padding:1.35rem 2.5rem 1.35rem 0;list-style:none}
+.mail-home summary::-webkit-details-marker{display:none}
+.mail-home summary::before,.mail-home summary::after{
+  content:"";position:absolute;right:.25rem;top:calc(50% - 1px);width:1rem;
+  border-top:2px solid var(--button-orange);
+}
+.mail-home summary::after{transform:rotate(90deg)}
+.mail-home details[open]>summary::after{transform:rotate(0deg)}
 .mail-index{margin-top:3rem;border-bottom:1px solid var(--mail-line-strong)}
 .mail-index summary,.mail-compare-links h3{font-size:clamp(1.4rem,2vw,2.1rem);font-weight:750}
 .mail-index ul{padding:1.2rem 0 3rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:2rem 3rem;list-style:none}
@@ -112,4 +117,31 @@
   .mail-tour-photo:has(.mail-person) .mail-shot{width:49%}
   .mail-person{width:51%;bottom:12%}
   .mail-tour-photo .mail-device-iphone{padding:5px}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  .mail-hero h1 .mail-dot{position:relative}
+  .mail-hero h1 .mail-dot::after{
+    content:"";position:absolute;left:50%;bottom:.245em;width:.2em;aspect-ratio:1;box-sizing:border-box;
+    border:max(1px,.02em) solid currentColor;border-radius:50%;pointer-events:none;
+    translate:-50% 0;transform-origin:center;opacity:0;animation:mail-ping .85s .35s ease-out;
+  }
+  .mail-tour-photo[data-arrived] .mail-person{animation:mail-portrait-in .7s var(--mail-spring) backwards}
+  .mail-tour-photo[data-arrived] .mail-device{animation:mail-device-in .74s var(--mail-spring) backwards}
+  .mail-tour-photo[data-arrived] .mail-device-iphone{animation-delay:80ms}
+  .mail-home summary::after{transition:transform .25s var(--mail-spring)}
+  .mail-home details[open]>:is(ul,p){animation:mail-unfold .28s var(--mail-spring)}
+  .mail-paths img{transition:transform .32s var(--mail-spring)}
+  .mail-paths a:is(:hover,:focus-visible) img{transform:translate(.14em,-.14em)}
+  .mail-paths a[href="#features"]:is(:hover,:focus-visible) img{transform:translateY(.22em)}
+}
+@keyframes mail-ping{
+  from{opacity:.85;scale:.8}
+  to{opacity:0;scale:2.8}
+}
+@keyframes mail-portrait-in{
+  from{opacity:.7;transform:translateY(12px) scale(.97)}
+}
+@keyframes mail-device-in{
+  from{opacity:.78;transform:translateY(clamp(18px,3vw,40px)) scale(.975)}
 }
