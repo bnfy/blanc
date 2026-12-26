@@ -43,8 +43,9 @@ function peer(name, endpoint, {stores = {}, platform = 'linux', emit, source, fl
     },
     loadStores: () => ({...stores}),
     writeStore(file, data) { stores[file] = u8(data); },
-    // The browser's answer once every store it was handed is on disk; null stands for a host without one.
-    ...(flushStores ? {flushStores: () => flushStores()} : {}),
+    // The browser's answer, given later, once every store it was handed is on disk; null stands for a
+    // host without one. A test may return a promise, for a disk that takes its time.
+    ...(flushStores ? {flushStores(done) { const saved = flushStores(); Promise.resolve(saved).then(done); }} : {}),
     persistDesktopStore(file, data) { stores[file] = u8(data); return true; },
     randomBytes: size => u8(crypto.randomBytes(size)),
     digest: (algorithm, data) => u8(crypto.createHash(algorithm).update(data).digest()),

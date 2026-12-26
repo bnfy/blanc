@@ -37,6 +37,7 @@ class SyncRunnerService : public mojom::SyncRunner {
   void SetTimer(int id, int64_t delay_ms);
   void Fetch(const std::string& url, const std::string& method, const std::string& headers,
              std::optional<std::vector<uint8_t>> body, v8::Local<v8::Function> callback);
+  void FlushStores(v8::Local<v8::Function> callback);
   void FinishCall(int id, bool ok, const std::string& result);
 
  private:
@@ -44,6 +45,7 @@ class SyncRunnerService : public mojom::SyncRunner {
   void FireTimer(int id);
   void FetchDone(int id, const std::string& error, int32_t status, const std::string& headers,
                  const std::vector<uint8_t>& body);
+  void FlushDone(int id, bool saved);
 
   mojo::Receiver<mojom::SyncRunner> receiver_;
   mojo::Remote<mojom::SyncHost> host_;
@@ -52,6 +54,7 @@ class SyncRunnerService : public mojom::SyncRunner {
   std::unique_ptr<gin::IsolateHolder> isolate_;
   v8::Global<v8::Context> context_;
   std::map<int, v8::Global<v8::Function>> fetches_;
+  std::map<int, v8::Global<v8::Function>> flushes_;
   std::map<int, CallCallback> calls_;
   int next_id_ = 1;
   base::WeakPtrFactory<SyncRunnerService> weak_{this};
