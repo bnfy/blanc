@@ -26,27 +26,33 @@ int main() {
  assert(blanc::sync_merge::kFavoritesPerPass>=50&&blanc::sync_merge::kFavoritesPerPass<=200);
  // A request on the wire, or a window that has just freed, is a pass at work
  // (2026-12-25: asked at such a moment, it was given up). Looked at again
- // shortly, for half a minute in all: a request can also hang.
+ // shortly, for a minute in all: a request can also hang.
  for(double frees:{61000.0,1000.0,999.0}){
   assert(wait(7,1,frees,1000,90000)==5000);
-  assert(wait(0,1,frees,1000,90000,25000)==5000);
+  assert(wait(0,1,frees,1000,90000,55000)==5000);
   assert(RunnerQueueWait(7,1,frees,1000,90000,{10000,7}).busy.ms==15000);
-  assert(wait(7,1,frees,1000,90000,30000)==0);
+  assert(wait(7,1,frees,1000,90000,60000)==0);
  }
  assert(wait(7,0,1000,1000,90000)==5000);
  assert(wait(7,0,999,1000,90000)==5000);
  assert(RunnerQueueWait(7,0,999,1000,90000,{}).busy.ms==5000);
+ // One slow request late in a pass gets as long as one at its start.
+ {
+  blanc::sync_merge::RunnerBusy busy;double waited=0;
+  while(waited<200000){const auto next=RunnerQueueWait(3,1,999,1000,900000,busy);if(next.ms<=0)break;busy=next.busy;waited+=next.ms;}
+  assert(waited>=45000&&waited<=60000);
+ }
  // A slow connection: a request out at every look, but fewer left each time.
  // Only the time since the last one finished counts; more to do is no progress.
- assert(RunnerQueueWait(6,1,999,1000,90000,{30000,7}).ms==5000);
- assert(RunnerQueueWait(6,1,999,1000,90000,{30000,7}).busy.ms==5000);
- assert(RunnerQueueWait(6,1,999,1000,90000,{30000,7}).busy.waiting==6);
- assert(RunnerQueueWait(8,1,999,1000,90000,{30000,7}).ms==0);
+ assert(RunnerQueueWait(6,1,999,1000,90000,{60000,7}).ms==5000);
+ assert(RunnerQueueWait(6,1,999,1000,90000,{60000,7}).busy.ms==5000);
+ assert(RunnerQueueWait(6,1,999,1000,90000,{60000,7}).busy.waiting==6);
+ assert(RunnerQueueWait(8,1,999,1000,90000,{60000,7}).ms==0);
  assert(RunnerQueueWait(8,1,999,1000,90000,{10000,7}).busy.waiting==7);
- assert(wait(7,0,999,1000,90000,30000)==0);
+ assert(wait(7,0,999,1000,90000,60000)==0);
  assert(wait(7,1,999,1000,2000)==2000);
  // Waiting for the window again after a busy spell starts afresh.
- assert(wait(7,0,61000,1000,90000,30000)==65000);
+ assert(wait(7,0,61000,1000,90000,60000)==65000);
  // Nothing queued and nothing sent: the call is not waiting for the runner.
  assert(wait(0,0,61000,1000,90000)==0);
  // Never an answer that makes no sense, nor past the caller's limit.

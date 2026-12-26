@@ -30,8 +30,10 @@ inline constexpr std::size_t kFavoritesPerPass = 100;
 // four minutes this once was.
 inline constexpr double kRunnerCallLimitMs = 20 * 60000;
 // A request normally takes well under a second. If one is out at every look for
-// this long and none has finished, it is stuck.
-inline constexpr double kRunnerBusyLimitMs = 30000;
+// this long and none has finished, it is stuck. A full minute, because a slow
+// one counts from the first look that finds it, wherever in the pass it goes
+// out: at half a minute, a 42-second download late in a pass was given up.
+inline constexpr double kRunnerBusyLimitMs = 60000;
 inline constexpr double kRunnerLookAgainMs = 5000;
 // How long every look has found a request out with none finished, and the
 // fewest left to send so far.

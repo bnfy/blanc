@@ -41,8 +41,8 @@ const pass=async()=>{
  return {...await call,seconds:Math.round((Date.now()-started)/1000),errors:[...errors]};
 };
 const free=()=>rpc('sync.resetRequestWindowForTest');
-// The next download of |store| is answered only after |ms|.
-const hold=(store,ms)=>worker.inject({type:'hook',method:'GET',store,before:()=>sleep(ms)});
+// The next download of |store| is answered only after |ms|; |out| is when it was asked for.
+const hold=(store,ms)=>{const held={out:0};worker.inject({type:'hook',method:'GET',store,before:()=>{held.out=Date.now();return sleep(ms);}});return held;};
 try{
  worker=await createSyncFixture();assert.equal(new URL(worker.url).hostname,'127.0.0.1');
  fixture=new NativeFixture();fixture.extraArgs=[`--blanc-sync-endpoint=${worker.url}`];
@@ -68,20 +68,22 @@ try{
  // The setup's own pass doesn't wait for the window.
  let ready=false;const freeing=(async()=>{while(!ready){await free().catch(()=>{});await sleep(250);}})();
  try{await pass();}finally{ready=true;await freeing;}
- await free();
+ // Setup used up what the server takes in a minute; its refusals would make a
+ // pass wait for another reason.
+ await sleep(65000);await free();
 
- // 1. A slow request that is out when the browser looks, 30 seconds in.
- await page();hold('settings',42000);
- const slow=await pass();result.slow=slow;
+ // 1. A slow request, wherever in the pass it goes out.
+ await page();const late=hold('settings',42000);
+ const slow=await pass();result.slow=slow;assert.ok(late.out,'the slow request was sent');
  assert.equal(slow.error,undefined,'a slow request is not a stopped Sync');assert.ok(slow.seconds>=40);
  assert.deepEqual(slow.errors,[]);
  result.checks.push('a pass with a slow request in it is waited for, and the page shows no error');
 
  // 2. One that does not come back is given up, and Sync works again after it.
- await free();hold('settings',150000);
- const stuck=await pass();result.stuck=stuck;
+ await free();const lost=hold('settings',150000);
+ const stuck=await pass();stuck.afterRequest=Math.round((Date.now()-lost.out)/1000);result.stuck=stuck;assert.ok(lost.out,'the stuck request was sent');
  assert.equal(stuck.error,'runner-timeout','a stuck request is reported');
- assert.ok(stuck.seconds>=55&&stuck.seconds<=100,`after a minute or so, not ${stuck.seconds} s`);
+ assert.ok(stuck.afterRequest>=55&&stuck.afterRequest<=100,`a minute or so after it went out, not ${stuck.afterRequest} s`);
  await until(async()=>{await free();return pass();},v=>!v.error,'Sync working again',240000,5000);
  result.checks.push('a request that never returns ends in the error within two minutes, and Sync recovers');
 
