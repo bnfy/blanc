@@ -111,6 +111,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "chrome/browser/ui/browser_actions.h"
 #include "ui/actions/actions.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/file_select_helper.h"
 #include "chrome/browser/net/secure_dns_config.h"
 #include "chrome/browser/net/stub_resolver_config_reader.h"
 #include "chrome/browser/net/system_network_context_manager.h"
@@ -366,6 +367,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "components/security_interstitials/content/stateful_ssl_host_state_delegate.h"
 #include "net/base/net_errors.h"
 #include "net/cert/cert_status_flags.h"
+#include "content/public/browser/file_select_listener.h"
 #include "content/public/browser/web_contents_delegate.h"
 #include "third_party/icu/source/common/unicode/ustring.h"
 #include "third_party/blink/public/mojom/frame/find_in_page.mojom.h"
@@ -4085,6 +4087,23 @@ void OpenFromSettingsSheet(Owner* owner, const GURL& url) {
 }
 class SettingsSheetDelegate : public content::WebContentsDelegate {
  public:
+  // The embedded Settings sheet has no tab delegate. Let the profile editor
+  // open the platform image chooser and keep other requests cancelled.
+  void RunFileChooser(content::RenderFrameHost* frame,
+                      scoped_refptr<content::FileSelectListener> listener,
+                      const blink::mojom::FileChooserParams& params) override {
+    auto* contents = content::WebContents::FromRenderFrameHost(frame);
+    if (!contents || frame != contents->GetPrimaryMainFrame() ||
+        !SettingsSheetOwner(contents) ||
+        !InSettingsSheet(frame->GetLastCommittedURL()) ||
+        frame->GetLastCommittedURL().path() != "/manageProfile" ||
+        params.mode != blink::mojom::FileChooserParams::Mode::kOpen) {
+      listener->FileSelectionCanceled();
+      return;
+    }
+    FileSelectHelper::RunFileChooser(frame, std::move(listener), params);
+  }
+
   bool HandleKeyboardEvent(content::WebContents* source,
                            const input::NativeWebKeyboardEvent& event) override {
     auto* owner = SettingsSheetOwner(source);

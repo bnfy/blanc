@@ -774,6 +774,23 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
   border-radius: 11px;
 }
 
+/* Align the last marker with the close button at rest. Retain the actual
+   button for keyboard focus, including ArrowRight from the tab. The pinned
+   grid has its own absolutely positioned controls. */
+:not([data-tiles]) > .vertical-tab-row:not(:is(.active, :hover, :focus-within)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:not([data-tiles]) > .vertical-tab-row:not(:is(.active, :hover, :focus-within)) > .vertical-tab-primary {
+  padding-inline-end: 9px;
+}
+
+:not([data-tiles]) > .vertical-tab-row:not(:is(.active, :hover, :focus-within)) > .vertical-tab-close {
+  position: absolute;
+  inset-inline-end: 4px;
+  pointer-events: none;
+}
+
 .vertical-tab-row:hover {
   background: var(--row-hover);
 }
@@ -4451,7 +4468,15 @@ body[data-mode="group-menu"] { background: transparent; }
 .vertical-tabs-group-more:focus-visible { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); outline: none; }
 
 .island-ghead .ghead-more + .ghead-kbd { margin-left: 4px; }
-.vertical-tabs-group-row { display: flex; align-items: center; gap: 2px; }
+.vertical-tabs-group-row { position: relative; display: flex; align-items: center; gap: 2px; }
+.vertical-tabs-group-row:not(:is(:hover, :focus-within, .menu-open)) .vertical-tabs-group-more {
+  position: absolute;
+  inset-inline-end: 0;
+  pointer-events: none;
+}
+.vertical-tabs-group-row:not(:is(:hover, :focus-within, .menu-open)) .vertical-tabs-group-header {
+  padding-inline-end: 9px;
+}
 .vertical-tabs-group-row .vertical-tabs-group-header { flex: 1 1 auto; min-width: 0; }
 .vertical-tabs-group-more { margin: 0 4px 0 0; flex: 0 0 auto; }
 
