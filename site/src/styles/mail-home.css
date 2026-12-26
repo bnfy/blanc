@@ -21,6 +21,13 @@
 .mail-flight{position:relative;width:104%;margin-left:-.6%;aspect-ratio:1.29}
 .mail-flight>img{display:block;width:100%;height:auto}
 .mail-paths{display:flex;gap:.25rem 1.45em;flex-wrap:wrap;font-size:clamp(1rem,1.64vw,1.55rem);font-weight:700}
+/* Reserve room for the rotated stamp even with a wider fallback font. */
+@media(min-width:801px){
+  .mail-hero .mail-paths{padding-inline-end:7%}
+}
+@media(min-width:801px) and (max-width:900px){
+  .mail-hero .mail-paths{font-size:.95rem;column-gap:1em}
+}
 .mail-paths a{display:inline-flex;min-height:44px;align-items:center;gap:.25em;text-decoration:none}
 .mail-paths a:hover{text-decoration:underline}
 .mail-paths img{width:1.3em}
