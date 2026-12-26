@@ -9,7 +9,6 @@
     } catch { return {}; }
   };
   const paint = window.BlancStartPaint;
-  const isDesktop = !['android', 'ios'].includes(document.documentElement.dataset.platform);
   const isPrivatePage = new URLSearchParams(location.search).has('private');
   // Keep the user's re-encoded photo in profile-local Chromium storage, not
   // in the small settings value. Each page receives its own opaque blob URL.
@@ -81,7 +80,7 @@
     // persisted dynamic switch is authoritative for both, including reloads.
     // Absence is different from an explicit static Sunrise preference.
     const fresh = !saved.wallpaper && saved.dynamicWallpaperEnabled === undefined;
-    const source = isDesktop && !isPrivatePage && (fresh || value.source === 'kickturn') ? 'kickturn'
+    const source = !isPrivatePage && (fresh || value.source === 'kickturn') ? 'kickturn'
       : value.source === 'custom' || value.source === 'color' ? value.source
       : saved.dynamicWallpaperEnabled ? 'time-of-day' : 'sunrise';
     const preset = paint.normalizePreset(value.color?.preset) || paint.DEFAULT_PRESET;
@@ -252,7 +251,7 @@
       const settings = await request('clockRead');
       // Only the solid Allo face gets the new default. Keep explicit
       // weights and the Glass and Flex defaults, including on style changes.
-      if (!isDesktop || !settings || isPrivatePage || settings.newtabClockStyle === 'glass' ||
+      if (!settings || isPrivatePage || settings.newtabClockStyle === 'glass' ||
           settings.newtabClockFont === 'flex') return settings;
       return { newtabClockWeight: 870, ...settings };
     },

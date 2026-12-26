@@ -138,14 +138,17 @@
       // With shortcuts on show, the clock moves up as far as they need to sit above Customize, but
       // never under the date; if that isn't enough, it also shrinks until every row fits.
       const shortcuts = document.getElementById('bbFavorites');
-      const blocked = document.getElementById('bbBlocked');
+      // Kickturn puts the date below the clock and the weekly count in Customize.
+      const kickturn = document.body.dataset.kickturn !== undefined;
+      const caption = kickturn
+        ? document.getElementById('startDate') : document.getElementById('bbBlocked');
       const footer = document.querySelector('.ledger-footer');
       const header = document.querySelector('.start-header');
       const billboard = shortcuts?.closest('.billboard');
       if (billboard) root.style.setProperty('--ios-billboard-top', (billboard.getBoundingClientRect().top + scrollY) + 'px');
       const shown = element => element && !element.hidden && element.getClientRects().length > 0;
       const below = shown(shortcuts) && shortcuts.childElementCount ? shortcuts
-        : shown(blocked) && blocked.textContent.trim() ? blocked : null;
+        : shown(caption) && caption.textContent.trim() ? caption : null;
       if (below && footer) {
         const row = clock.closest('.bb-clock-row') || clock;
         const height = row.offsetHeight;
@@ -153,7 +156,12 @@
         const rows = below.getBoundingClientRect();
         const gap = rows.top - drawn.bottom;
         const top = (header ? header.getBoundingClientRect().bottom + scrollY : 0) + 8;
-        const bottom = footer.getBoundingClientRect().top - 16 - rows.height - gap;
+        // The rider enters the lower 36% of the portrait crop. Keep the
+        // shortcut rows in the clear sky above it, even after rotation.
+        const limit = kickturn && innerWidth <= innerHeight
+          ? Math.min(footer.getBoundingClientRect().top, innerHeight * 0.63)
+          : footer.getBoundingClientRect().top;
+        const bottom = limit - 16 - rows.height - gap;
         fit = Math.max(0.35, Math.min(1, (bottom - top) / height));
         const half = height * fit / 2;
         nudge = Math.min(nudge, Math.max(top + half, bottom - half) - innerHeight / 2);
@@ -167,7 +175,7 @@
     new MutationObserver(place).observe(clock, {attributes: true, characterData: true, childList: true, subtree: true});
     new ResizeObserver(place).observe(clock);
     editing?.addEventListener('toggle', () => requestAnimationFrame(() => { place(); redrawGlass(); }));
-    for (const id of ['bbFavorites', 'bbBlocked']) {
+    for (const id of ['bbFavorites', 'bbBlocked', 'startDate']) {
       const element = document.getElementById(id);
       if (!element) continue;
       new MutationObserver(place).observe(element, {attributes: true, attributeFilter: ['hidden'], childList: true, characterData: true, subtree: true});

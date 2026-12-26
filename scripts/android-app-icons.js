@@ -20,8 +20,8 @@ const DENSITIES = Object.freeze([['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxh
 const ADAPTIVE_DP = 108;
 const SAFE_ZONE_DP = 66;
 const LEGACY_DP = 48;
-// The Sunrise mark on the Island, drawn at 22 as the iPhone draws it
-// (IslandMarkButton.swift); the view tints it with the Island's text color.
+// The in-app mark keeps its orange ink independent of the launcher assets.
+const ISLAND_MARK = require.resolve('../chromium/blanc/island/icons/blanc-2.svg');
 const ISLAND_MARK_DP = 22;
 // The mark's trimmed box fits inside this share of the safe-zone circle's
 // diameter, measured on its corners, so no launcher shape clips a ray.
@@ -74,9 +74,9 @@ async function legacy(mark, size) {
 // The adaptive background: the field, edge to edge.
 const background = (size) => sharp({ create: { width: size, height: size, channels: 3, background: FIELD } }).png(PNG).toBuffer();
 
-// The ink silhouette fitted into a square, for tinting.
-async function islandMark(ink, size) {
-  const fitted = await sharp(ink).resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 }).png().toBuffer();
+// Rasterize the shared version mark at each Android density.
+async function islandMark(size) {
+  const fitted = await sharp(ISLAND_MARK).resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 }).png().toBuffer();
   return sharp(fitted).png(PNG).toBuffer();
 }
 
@@ -92,7 +92,7 @@ async function androidAppIconFiles(master, inkMotif) {
     files[`${dir}/layered_app_icon.png`] = await foreground(mark, px(ADAPTIVE_DP, scale));
     files[`${dir}/layered_app_icon_background.png`] = await background(px(ADAPTIVE_DP, scale));
     files[`${ANDROID_RES_DIR}/drawable-${density}/themed_app_icon.png`] = await foreground(ink, px(ADAPTIVE_DP, scale), INK);
-    files[`${ISLAND_RES_DIR}/drawable-${density}/blanc_island_mark.png`] = await islandMark(ink, px(ISLAND_MARK_DP, scale));
+    files[`${ISLAND_RES_DIR}/drawable-${density}/blanc_island_mark.png`] = await islandMark(px(ISLAND_MARK_DP, scale));
   }
   return files;
 }

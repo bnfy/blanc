@@ -547,7 +547,7 @@ public final class IslandCoordinator {
                 TabLaunchType.FROM_CHROME_UI, null, false);
     }
 
-    /** One of Blanc's own pages, which the page menu marks with the Sunrise. */
+    /** One of Blanc's own pages, which the page menu marks with the Blanc 2 mark. */
     private static boolean onBlancPage(@Nullable Tab tab) {
         if (tab == null) return true;
         GURL url = tab.getUrl();

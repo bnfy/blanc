@@ -997,7 +997,7 @@ struct ContentView: View {
     /// The site's own icon on the page menu, the Sunrise on Blanc's pages, and
     /// a globe until a site's icon is known.
     private var menuGlyph: IslandMarkButton.Glyph {
-        guard let url = manager.activeTab?.currentURL, url.scheme != "blanc" else { return .sunrise }
+        guard let url = manager.activeTab?.currentURL, url.scheme != "blanc" else { return .blanc }
         if let image = manager.services.siteIcons.image(for: url) { return .favicon(image) }
         return .globe
     }

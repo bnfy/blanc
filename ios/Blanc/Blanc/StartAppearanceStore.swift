@@ -10,10 +10,10 @@ final class StartAppearanceStore {
     /// What the phone draws: the saved choices over `defaults`.
     var values: [String: Any] { Self.defaults.merging(saved) { $1 } }
     /// The first-run clock, as the fork's Start Page has it (Allo at its normal
-    /// height, in Liquid Glass), kept out of the file so a person who never
+    /// height, with Kickturn’s solid face), stored only on edit so a person who never
     /// changed it follows any later default. This store never syncs.
     static let defaults: [String: Any] = ["newtabClockFont": "allo", "newtabClockHeight": 100,
-                                          "newtabClockStyle": "glass", "newtabClockWeight": 450]
+                                          "newtabClockStyle": "solid", "newtabClockWeight": 870]
     private var saved: [String: Any] = [:]
     /// The photo chosen before the fork's page, until it's carried over.
     let imageURL: URL
@@ -28,6 +28,12 @@ final class StartAppearanceStore {
         if let data = try? Data(contentsOf: fileURL),
            let saved = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             self.saved = saved
+            // Earlier builds stored only overrides. Keep the implicit Glass face
+            // and weight of an existing custom clock across the change in defaults.
+            if saved.keys.contains(where: { $0.hasPrefix("newtabClock") }) {
+                self.saved["newtabClockStyle"] = saved["newtabClockStyle"] ?? "glass"
+                self.saved["newtabClockWeight"] = saved["newtabClockWeight"] ?? 450
+            }
             // A clock face saved before the fork's page (Instrument Sans, Inter) reads as Allo.
             if let font = saved["newtabClockFont"] as? String,
                !font.isEmpty {
@@ -70,7 +76,7 @@ final class StartAppearanceStore {
     @discardableResult
     func writeClock(_ update: [String: Any]) throws -> [String: Any] {
         let clean = Self.sanitizeClock(update)
-        if !clean.isEmpty { try save(saved.merging(clean) { $1 }) }
+        if !clean.isEmpty { try save(values.merging(clean) { $1 }) }
         return clock
     }
 

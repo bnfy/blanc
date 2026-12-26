@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The Sunrise mark's menu on the Island, ported from Blanc for iPhone's IslandMenu.swift. Entries
+ * The Blanc 2 mark's menu on the Island, ported from Blanc for iPhone's IslandMenu.swift. Entries
  * that don't apply to the page (Blanc's own pages, a private tab) are left out rather than
  * disabled. Glance entries are left out: Android 1.0 has no wide layout.
  */
