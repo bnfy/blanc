@@ -71,7 +71,7 @@ test('the Start Page list holds every file the fork\'s page names', () => {
   // Phones ship their own Kickturn PNGs and leave the desktop thumbnails and Extras out.
   for (const file of ['start-page-kickturn-thumb.webp', 'start-page-kickturn-night-thumb.webp',
     'start-page-kickturn-carve-thumb.webp', 'start-page-kickturn-carve-night-thumb.webp', 'extras-brush.svg',
-    'mahjong-exact-porcelain-dragonRed.png', 'kickturn-sun.svg', 'icon-blanc-2-cream.png', 'icon-blanc-2.png', 'icon-ink.png']) named.delete(file);
+    'mahjong-exact-porcelain-dragonRed.png', 'icon-blanc-2-cream.png', 'icon-blanc-2.png', 'icon-ink.png']) named.delete(file);
   assert.deepEqual([...named].filter(f => !start.files.includes(f)), []);
 });
 

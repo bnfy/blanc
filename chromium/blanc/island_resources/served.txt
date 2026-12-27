@@ -69,7 +69,6 @@ pages/icon-ink-light.png
 pages/icon-ink.png
 pages/icon-sunrise-dark.png
 pages/icon-sunrise-white.png
-pages/icon-sunrise.png
 pages/import-browser-brave.png
 pages/import-browser-chrome.png
 pages/import-browser-chromium.png
@@ -225,8 +224,6 @@ pages/start-page-sunrise.jpg
 pages/start-pins.js
 pages/start-site-name.js
 pages/strings.js
-pages/sunrise-favicon-mark.png
-pages/sunrise-mark.png
 pages/tab-handoff.css
 pages/tab-handoff.html
 pages/tab-handoff.js
@@ -265,7 +262,6 @@ space-identity.js
 space-picker.js
 strings.js
 styles.css
-sunrise-hero-mark.png
 tab-drag.js
 tab-sections.js
 tab-selection.js

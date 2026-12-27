@@ -21,7 +21,7 @@ assert.equal(process.platform, 'darwin');
 assert.equal(fs.existsSync(out), false, 'expected a new results folder');
 fs.mkdirSync(out, {recursive: true});
 const extension = fileURLToPath(new URL('./fixtures/extensions-dialog/', import.meta.url));
-const artwork = new URL('../blanc/island/pages/icon-sunrise-gold.png', import.meta.url);
+const artwork = new URL('../blanc/island/pages/icon-ink.png', import.meta.url);
 const attentionNotices = Object.values(JSON.parse(fs.readFileSync(
   new URL('../blanc/fork-strings.json', import.meta.url)))['extensions.buttonAttention']);
 const manifest = JSON.parse(fs.readFileSync(path.join(extension, 'manifest.json')));

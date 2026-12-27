@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {islandFiles} from './assets.mjs';
+import {islandFiles,served} from './assets.mjs';
 const spec=JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'../blanc/island-assets.json')));
 test('canonical island assets reproduce the recorded manifest exactly',()=>{
  const {files,problems}=islandFiles(spec);
@@ -25,6 +25,18 @@ test('the manifest catches changed, missing and unlisted Island files',()=>{
 test('shared artwork must match its source even with the correct manifest hash',()=>{
  const brandFiles={...spec.brandFiles,'pages/icon-sunrise.png':spec.brandFiles['pages/icon-sunrise-dark.png']};
  assert.deepEqual(islandFiles({...spec,brandFiles}).problems,['brand copy differs pages/icon-sunrise.png']);
+});
+
+test('desktop page favicons use Blanc 2 and retired marks stay out of the embedded bundle',()=>{
+ const resources=served();
+ for(const name of ['icons/blanc-2.svg','pages/kickturn-sun.svg'])assert.ok(resources.includes(name));
+ for(const file of resources){
+  assert.doesNotMatch(file,/(?:^|\/)(?:icon-sunrise|sunrise-(?:hero-|favicon-)?mark)\.png$/);
+  if(/^pages\/.*\.html$/.test(file)&&file!=='pages/newtab.html'){
+   const html=fs.readFileSync(new URL('../blanc/island/'+file,import.meta.url),'utf8');
+   assert.match(html,/<link rel="icon" type="image\/svg\+xml" href="\.\.\/icons\/blanc-2\.svg"/,file);
+  }
+ }
 });
 
 test('--out assembles the checked files without Git',()=>{

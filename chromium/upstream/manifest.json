@@ -457,6 +457,7 @@
     "components/vector_icons/volume_off.icon": "231d2ec2d5240dfe31ceb5f36d7a0f33c41d2c1cb264a02c2eb295d4e5298069",
     "components/vector_icons/volume_up.icon": "bc1e3ef8b23f23ac81d306e1b840b40b77a43108b42ab12532967c724b6ff685",
     "components/vector_icons/warning_filled.icon": "edc096aee2adea298f646e06d1bd884680f88613258fa4e820628ddefefe4bd9",
+    "components/webui/version/resources/about_version.html": "fa17a0e833186729c3aff7031929e1c0dcd54b412ca990289627e262d9a847e9",
     "content/app_shim_remote_cocoa/web_contents_view_cocoa.mm": "c5f9945e3976e0623e4316f7fa2554215d8a1ead3b35a1bbfd3dfbc43309b699",
     "content/browser/devtools/devtools_url_loader_interceptor.cc": "c37b382fd4b5afe835aefe0320ae44be89e529c68e3a3629e046c4be742e78cc",
     "content/browser/host_zoom_map_impl.cc": "e41c9298544fc15924d81d9bfae2162acd81bd23181ad3a168dd0e790163425c",

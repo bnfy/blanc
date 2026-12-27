@@ -1012,6 +1012,24 @@ async function openVerticalTabs(t, {desktop = 'MacIntel', width = 248, language 
   return {page, strip, rail};
 }
 
+test('internal pages share the orange 2 in Vertical Tabs, with no legacy mask', async t => {
+  const {page, rail} = await openVerticalTabs(t);
+  await page.evaluate(async () => {
+    window.desktopFixture.tabs.push({id: '8', url: 'blanc://shortcuts/', title: 'Shortcuts'});
+    await window.BlancPrototypeHost.refresh();
+  });
+  const icon = rail.locator('.favicon.internal');
+  await icon.waitFor();
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({colorScheme});
+    const paint = await icon.evaluate(el => {
+      const s = getComputedStyle(el);
+      return [s.backgroundImage, s.maskImage, s.borderRadius];
+    });
+    assert.deepEqual(paint, ['url("' + origin + '/icons/blanc-2.svg")', 'none', '0px']);
+  }
+});
+
 test('Vertical Tabs share Island pins, keep keyboard actions and stay solid under Mac glass', async t => {
   const {page, strip, rail} = await openVerticalTabs(t);
   const pins = rail.locator('[data-tiles] .vertical-tab-row');
@@ -2306,6 +2324,11 @@ test('Kickturn controls survive reload, switch back to Sunrise and keep the orig
   await page.click('#customizeButton');
   await page.click('#sunriseWallpaperPick');
   await page.reload();
+  assert.equal(await page.locator('link[rel=icon]').getAttribute('href'), '../icons/blanc-2.svg');
+  assert.ok(await page.locator('.start-brand-mark').evaluate(async el => {
+    await el.decode();
+    return el.src.endsWith('/kickturn-sun.svg') && el.naturalWidth > 0;
+  }));
   await page.waitForSelector('.start-brand #startDate');
   assert.equal(await page.locator('#kickturnSwap').isVisible(), false);
   await page.waitForSelector('.bb-fav');

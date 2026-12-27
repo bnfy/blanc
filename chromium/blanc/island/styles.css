@@ -1957,12 +1957,6 @@ button.insecure-badge {
   background-position: center;
   background-repeat: no-repeat;
 }
-/* Internal-page rows use the monochrome Sunrise silhouette. */
-.favicon.internal {
-  background: var(--text);
-  -webkit-mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
-  mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
-}
 .favicon.loading {
   background: transparent;
   border: 1.5px solid var(--border);
@@ -1999,12 +1993,10 @@ button.insecure-badge {
 }
 .dot-icon:not(.loading) { border-radius: 3.5px; }
 .island-dot:is(:hover, :focus-visible) .dot-peek { scale: 1.2; }
-/* Internal Glance and Split View pages share the Start Page mark. Clear the legacy mask
-   and keep the rays and brush strokes clear of the rounded favicon crop. */
+/* Every internal row uses the same uncropped mark, including pinned and vertical tabs. */
 .favicon.start-page,
-:is(.glance-picker, .glance-tab-identity, .split-row, .vertical-split-row, .switcher-tiles, .closed-row) .favicon.internal {
+.favicon.internal {
   background: transparent url("icons/blanc-2.svg") center / contain no-repeat;
-  mask: none;
   border-radius: 0;
 }
 .dot-icon.start-page {
@@ -2017,8 +2009,6 @@ button.insecure-badge {
   height: 10px;
   border-radius: 3px;
   background: var(--border);
-  -webkit-mask: none;
-  mask: none;
 }
 
 @keyframes favicon-spin {

@@ -1309,3 +1309,7 @@ October28 03:35 UTC: recovery UI cached resume succeeded11steps/55.03s; normal p
 ### December 26, 2026 · Blanc 2 documents and updates
 
 Desktop patch 0172 changes nine WebUI files in 26 hunks for PDF, Print Preview and About. Two newly pinned Print Preview stylesheets bring the desktop lane to 512 upstream files and the combined reconstruction to 532. Across the 163 desktop patches, there are 525 distinct destination paths and 1,657 hunks, including new files. Consolidate the presentation rules with their earlier theme patches on the next refresh. Keep installer artwork outside the signed app and verify the native update prompts in the next guarded build.
+
+### December 26, 2026 · Desktop branding
+
+Patch 0109 shares the transparent Sunrise 2 artwork with the Start Page. Patch 0152 replaces the desktop version page logo with the Blanc 2 lockup and keeps the Chromium credits and version fields. Pinning the version template brings the desktop lane to 515 upstream files and the reconstruction to 535 files. The 164 desktop patches cover 532 distinct destination paths in 1,663 hunks. Both changes extend existing patches.

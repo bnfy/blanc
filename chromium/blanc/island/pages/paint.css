@@ -66,7 +66,7 @@
 
 .pt-brand-mark {
   width: 24px; height: 24px; flex: none; display: block;
-  background: url("sunrise-mark.png") center / contain no-repeat;
+  background: url("../icons/blanc-2.svg") center / contain no-repeat;
 }
 
 .pt-private-chip {
