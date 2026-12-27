@@ -21,6 +21,15 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-27 — The Start Page cases wait for the page to be on show on Windows and Linux too; tests only.**
+  Night `20261227-0400` failed newtab-layouts:85 on Windows and both Linux architectures, not on
+  the Mac: the favorite was pinned and led the card, but focus wasn't on its pin. Since `27a972cb0`
+  the page is `visibility: hidden` until its first layout, and the case pressed the pin before
+  that (on Linux arm64 the rows were in place 0.1 s before the page showed). `4d9653079` made
+  Customize wait; `whenLaidOut` in `tests/adapters/pages.mjs` now does it for the pin and hide
+  buttons, and for the frame and blocked-count reads, which counted a hidden page's empty
+  Favorites hint as missing (newtab-layouts:188, passing on its rerun). Nothing in Blanc changed.
+
 - **2026-12-27 — A page that can't load no longer asks Google anything (owner, 2026-12-27); unreleased.**
   Chromium's alternate error pages setting is on by default, and Blanc had never changed it. With
   it, an address that couldn't be found made the browser look up google.com twice, once straight at
