@@ -155,6 +155,9 @@ import WebKit
         let manager = manager()
         manager.activeTab!.currentURL = URL(string: "https://example.com/")!
         let count = manager.tabs.count
+        // The row is in the open Settings, which closes.
+        manager.showSettings()
+        XCTAssertEqual(manager.settingsDestination, .root)
         manager.showSettings(.startPage)
         XCTAssertNil(manager.settingsDestination)
         XCTAssertEqual(manager.tabs.count, count + 1)
@@ -250,8 +253,26 @@ import WebKit
         XCTAssertNil(SettingsSiteInput.normalize(""))
     }
 
-    func testAllNativeLabelsHaveTranslations() {
-        XCTAssertFalse(SettingsCopy.text("title").hasPrefix("ios.settings."))
+    /// Every label Settings draws, in every language Blanc offers. A key a
+    /// language lacks falls back to English, so this reads the language's own
+    /// messages.
+    func testAllNativeLabelsHaveTranslations() throws {
+        func catalog(_ locale: String) throws -> [String: String] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "strings.\(locale)", withExtension: "js", subdirectory: "pages"), locale)
+            return SyncCopy.catalog(try String(contentsOf: url, encoding: .utf8)).own
+        }
+        let english = try catalog("en")
+        let native = english.keys.filter { $0.hasPrefix("ios.settings.") }
+        XCTAssertGreaterThan(native.count, 40)
+        let keys = Set(native).union(SettingsCopy.aliases.values)
+        for key in keys { XCTAssertNotNil(english[key], "en: \(key)") }
+        let titles = ["de": "Einstellungen", "es": "Ajustes", "fr": "Réglages", "it": "Impostazioni", "pt-BR": "Configurações"]
+        for (locale, title) in titles {
+            XCTAssertEqual(BlancPageResolver.resolvedLocale(preferred: [locale]), locale)
+            let messages = try catalog(locale)
+            XCTAssertEqual(messages["footer.settings"], title)
+            for key in keys { XCTAssertFalse((messages[key] ?? "").isEmpty, "\(locale): \(key)") }
+        }
         XCTAssertFalse(SettingsCopy.searchEngines.contains(.custom))
     }
 }

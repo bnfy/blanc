@@ -5,14 +5,16 @@ import XCTest
 /// the longest wait in CI. Keep a class under about two minutes.
 class SettingsUITestCase: XCTestCase {
     fileprivate var app: XCUIApplication!
+    /// Extra launch arguments, for a class that needs a page to be open.
+    fileprivate var seed: [String] { [] }
     override func setUp() {
         continueAfterFailure = false
         launch(reset: true)
     }
-    fileprivate func launch(reset: Bool, extra: [String] = []) {
+    fileprivate func launch(reset: Bool, language: String = "en", locale: String = "en_US", extra: [String] = []) {
         app = XCUIApplication()
-        app.launchArguments = ["-BlancUITestSettings", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-            + (reset ? ["-BlancUITestSettingsReset"] : []) + extra
+        app.launchArguments = ["-BlancUITestSettings", "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
+            + (reset ? ["-BlancUITestSettingsReset"] : []) + seed + extra
         app.launch()
     }
     fileprivate func open(_ command: String = "/settings") {
@@ -45,7 +47,7 @@ class SettingsUITestCase: XCTestCase {
 
 /// Opening Settings, and choices that outlive a relaunch.
 final class SettingsUITests: SettingsUITestCase {
-    func testPaletteAndTypedURLDoNotCreateTab() {
+    func testPaletteOpensSettingsAndChoicesPersist() {
         let pill = app.buttons["pill.palette"]
         XCTAssertTrue(pill.appears(within: 15))
         let initialLabel = pill.label
@@ -54,26 +56,11 @@ final class SettingsUITests: SettingsUITestCase {
         XCTAssertTrue(shortcut.appears(within: 5)); shortcut.tap()
         XCTAssertTrue(app.navigationBars["Settings"].appears(within: 5))
         capture("Native Settings — root")
-        tap("settings.done")
-        XCTAssertEqual(pill.label, initialLabel)
-        open("blanc://settings/")
-        tap("settings.done")
-        XCTAssertEqual(pill.label, initialLabel)
-    }
-    /// The Sunrise menu's last entry opens Settings.
-    func testSunriseMenuOpensSettings() {
-        app.openIslandMenu()
-        let item = app.buttons["Settings"]
-        XCTAssertTrue(item.appears(within: 5))
-        item.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].appears(within: 5))
-    }
-    func testSearchAndThemePersist() {
-        open()
         tap("settings.searchEngine"); app.buttons["Kagi"].tap()
         chooseAppearance("Dark")
         capture("Native Settings — dark")
         tap("settings.done")
+        XCTAssertEqual(pill.label, initialLabel, "Settings isn't a tab")
         app.terminate(); launch(reset: false)
         open()
         XCTAssertTrue(app.staticTexts["Kagi"].exists)
@@ -81,29 +68,14 @@ final class SettingsUITests: SettingsUITestCase {
         XCTAssertTrue(app.reveal(control))
         XCTAssertTrue(control.buttons["Dark"].isSelected)
     }
-    /// The Start Page's choices live in its Customize, as on Android: the
-    /// Settings row closes Settings and opens Customize on a Start Page.
-    func testStartPageRowOpensCustomize() {
-        open(); tap("settings.startPage")
-        XCTAssertTrue(app.webViews.staticTexts["Widgets"].appears(within: 10), "Customize opened")
-        XCTAssertFalse(app.buttons["settings.done"].exists, "Settings closed")
-        capture("Start Page Customize from Settings")
-    }
 }
 
 /// Settings → Privacy, and the Island's way back to it.
 final class SettingsPrivacyUITests: SettingsUITestCase {
-    func testBlockingExceptions() {
-        open(); tap("settings.privacy")
-        let input = app.textFields["settings.site"]
-        input.tap(); input.typeText("https://www.example.com/path")
-        tap("settings.addSite")
-        XCTAssertTrue(app.staticTexts["example.com"].exists)
-        capture("Native Settings — allowed site")
-        app.buttons["Remove site: example.com"].tap()
-        XCTAssertFalse(app.buttons["Remove site: example.com"].exists)
-    }
-    func testClearSiteDataAsksFirst() {
+    /// A web page, so the Sunrise menu has a site to talk about.
+    fileprivate override var seed: [String] { ["-BlancUITestFavorites"] }
+
+    func testClearingDataAllowedSitesAndTheWayBackFromTheIsland() {
         open(); tap("settings.privacy")
         tap("settings.clearSiteData")
         let alert = app.alerts.firstMatch
@@ -121,20 +93,21 @@ final class SettingsPrivacyUITests: SettingsUITestCase {
         XCTAssertTrue(alert.appears(within: 5))
         alert.buttons["Cancel"].tap()
         XCTAssertFalse(app.staticTexts["settings.clearSiteData.done"].exists)
-    }
-    func testBlockingPopoverOpensNativePrivacySheet() {
-        open(); tap("settings.privacy")
+
+        tap("settings.site")
+        app.textFields["settings.site"].typeText("https://www.example.net/path")
+        tap("settings.addSite")
+        XCTAssertTrue(app.staticTexts["example.net"].appears(within: 5))
+        capture("Native Settings — allowed site")
+        app.buttons["Remove site: example.net"].tap()
+        XCTAssertTrue(app.buttons["Remove site: example.net"].waitForNonExistence(timeout: 5))
+
         let blocker = app.switches["settings.blocker"]
-        if blocker.value as? String == "1" {
-            blocker.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        }
+        XCTAssertTrue(app.reveal(blocker))
+        XCTAssertEqual(blocker.value as? String, "1", "on by default")
+        blocker.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         XCTAssertEqual(blocker.value as? String, "0")
         tap("settings.done")
-        let pill = app.buttons["pill.palette"]
-        pill.tap()
-        let input = app.textFields["island.address"]
-        XCTAssertTrue(input.appears(within: 5))
-        input.tap(); input.typeText("https://example.com/\n")
         // With blocking off everywhere, the Sunrise menu offers the way back.
         app.openIslandMenu()
         capture("Native Settings — Sunrise menu, blocking off")
@@ -149,32 +122,37 @@ final class SettingsPrivacyUITests: SettingsUITestCase {
 /// Settings → Sync.
 final class SettingsSyncUITests: SettingsUITestCase {
     /// Pair with your Blanc leads (design 2026-10-28 §7.1); a simulator has no
-    /// camera to scan with, so it lands on the code field with a hint.
-    func testPairWithBlancLeadsAndFallsBackToTheCodeField() {
+    /// camera to scan with, so it lands on the code field with a hint. A code
+    /// that fails leaves the form ready for another try.
+    func testPairingRetriesAFailedCodeThenConnectsAndDisconnects() {
         open("/sync")
         let pair = app.buttons["settings.pairWithBlanc"]
         XCTAssertTrue(pair.appears(within: 5))
-        XCTAssertFalse(app.descendants(matching: .any)["settings.syncCode"].exists, "other ways wait one level deeper")
+        let field = app.descendants(matching: .any)["settings.syncCode"]
+        XCTAssertFalse(field.exists, "other ways wait one level deeper")
         XCTAssertFalse(app.descendants(matching: .any)["settings.deviceName"].exists, "nothing of the connected state while Sync is off")
         XCTAssertFalse(app.buttons["settings.syncNow"].exists)
         capture("Native Settings — Sync off, Pair with your Blanc")
         pair.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].appears(within: 5))
+        XCTAssertTrue(field.appears(within: 5))
         XCTAssertTrue(app.staticTexts["Type the code shown on your computer."].exists)
         // Further down the list; on a shorter screen it isn't built yet.
-        let handle = app.descendants(matching: .any)["settings.syncHandle"]
-        XCTAssertTrue(app.reveal(handle), "the passphrase path is there too")
-    }
-    func testSyncPairingAndDisconnectConfirmation() {
-        open("/sync")
-        tap("settings.otherWays")
-        // The code field is built after "Other ways" opens; wait before asking what kind it is.
-        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].appears(within: 5))
-        let code = app.textViews["settings.syncCode"]
+        XCTAssertTrue(app.reveal(app.descendants(matching: .any)["settings.syncHandle"]), "the passphrase path is there too")
+
         // TextField(axis: .vertical) is exposed as a text view on current iOS.
+        XCTAssertTrue(app.reveal(field))
+        let code = app.textViews["settings.syncCode"]
         let input = code.exists ? code : app.textFields["settings.syncCode"]
-        input.tap(); input.typeText("K7MR-4PX2")
+        // The test service knows one code, K7MR-4PX2.
+        input.tap(); input.typeText("K7MR-4PX3")
         XCTAssertTrue(app.buttons["settings.connect"].isEnabled)
+        tap("settings.connect")
+        XCTAssertTrue(app.reveal(app.staticTexts["settings.syncError"], timeout: 15), "it says what went wrong")
+        capture("Native Settings — Sync error")
+        XCTAssertTrue(app.reveal(app.buttons["settings.connect"]))
+        XCTAssertTrue(app.buttons["settings.connect"].isEnabled, "the code stays, to try again")
+        XCTAssertEqual(input.value as? String, "K7MR-4PX3")
+        input.clearAndType("K7MR-4PX2")
         tap("settings.connect")
         // Connecting rebuilds the list; on a short sheet the name row can end up
         // above the part that's shown.
@@ -188,62 +166,83 @@ final class SettingsSyncUITests: SettingsUITestCase {
         tap("settings.disconnect"); app.alerts.buttons["Disconnect"].tap()
         XCTAssertTrue(app.buttons["settings.pairWithBlanc"].appears(within: 10))
     }
-
-    func testSyncFailureRemainsRetryable() {
-        app.terminate(); launch(reset: true, extra: ["-BlancUITestSettingsOffline"])
-        open("/sync")
-        tap("settings.otherWays")
-        // The code field is built after "Other ways" opens; wait before asking what kind it is.
-        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].appears(within: 5))
-        let code = app.textViews["settings.syncCode"]
-        let input = code.exists ? code : app.textFields["settings.syncCode"]
-        input.tap(); input.typeText("K7MR-4PX2")
-        XCTAssertTrue(app.buttons["settings.connect"].isEnabled)
-        tap("settings.connect")
-        XCTAssertTrue(app.reveal(app.staticTexts["settings.syncError"], timeout: 15))
-        XCTAssertTrue(app.buttons["settings.connect"].isEnabled)
-        capture("Native Settings — Sync error")
-    }
 }
 
-/// Settings in every language, at the largest text size.
+/// Settings in another language, at the largest text size. German is likely
+/// the longest, so pull requests look at that one; the nightly run looks at the
+/// rest (`SettingsNightlyUITests`).
 final class SettingsLanguageUITests: SettingsUITestCase {
-    func testLanguagesAndLargeText() {
-        let titles = [("de", "Einstellungen"), ("es", "Ajustes"), ("fr", "Réglages"), ("it", "Impostazioni"), ("pt-BR", "Configurações")]
-        for (locale, _) in titles {
-            app.terminate()
-            app.launchArguments = ["-BlancUITestSettings", "-BlancUITestSettingsReset", "-AppleLanguages", "(\(locale))", "-AppleLocale", locale,
-                                   "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-            app.launch()
-            let pill = app.buttons["pill.palette"]
-            XCTAssertTrue(pill.appears(within: 15)); pill.tap()
-            let input = app.textFields["island.address"]
-            XCTAssertTrue(input.appears(within: 5))
-            input.tap(); input.typeText("/settings\n")
-            XCTAssertTrue(app.buttons["settings.done"].appears(within: 5))
-            XCTAssertTrue(app.buttons["settings.done"].isHittable)
-            XCTAssertTrue(app.descendants(matching: .any)["settings.searchEngine"].exists)
-            capture("Native Settings — \(locale), accessibility text")
-        }
+    override func setUp() { continueAfterFailure = false }
+    func testGermanAtTheLargestTextSize() { checkLargeText("de", title: "Einstellungen") }
+}
+
+private extension SettingsUITestCase {
+    func checkLargeText(_ language: String, title: String) {
+        launch(reset: true, language: language, locale: language,
+               extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        let pill = app.buttons["pill.palette"]
+        XCTAssertTrue(pill.appears(within: 15), language); pill.tap()
+        let input = app.textFields["island.address"]
+        XCTAssertTrue(input.appears(within: 5), language)
+        input.tap(); input.typeText("/settings\n")
+        XCTAssertTrue(app.buttons["settings.done"].appears(within: 5), language)
+        XCTAssertTrue(app.buttons["settings.done"].isHittable, language)
+        XCTAssertTrue(app.navigationBars[title].exists, "\(language): \(title)")
+        XCTAssertTrue(app.descendants(matching: .any)["settings.searchEngine"].exists, language)
+        capture("Native Settings — \(language), accessibility text")
     }
 }
 
-/// Settings → Appearance: controls after a theme change, and the app icon.
+/// Settings → Appearance: Light, System or Dark, and the eight-theme grid.
 final class SettingsAppearanceUITests: SettingsUITestCase {
-    /// A dropdown's value and a switch stay readable when the theme changes with
-    /// Settings open. Dark then Light: one of them differs from the system's.
-    func testControlsStayReadableAfterAThemeChange() {
+    func testThemesApplyAndControlsStayReadable() {
         open()
-        for theme in ["Dark", "Light"] {
+        // A dropdown's value and a switch stay readable when the theme changes with
+        // Settings open. Dark then Light: one of them differs from the system's.
+        for theme in ["Dark", "Light", "Dark"] {
             chooseAppearance(theme)
             sleep(2)
             let value = app.descendants(matching: .any)["settings.searchEngine"].screenshot().image
             XCTAssertGreaterThan(value.contrast(inRightFraction: 0.45), 0.35, "\(theme): the search engine's value")
         }
-        chooseAppearance("Dark")
-        sleep(2)
         let toggle = app.descendants(matching: .any)["settings.islandTuck"].screenshot().image
         XCTAssertGreaterThan(toggle.saturation(inRightFraction: 0.2), 0.12, "a switch that's on isn't white on white")
+
+        // Every theme has a tile named for it.
+        let names = ["champagne": "Champagne", "golden": "Golden", "monochrome": "Monochrome", "midnight": "Midnight",
+                     "sage": "Sage", "terracotta": "Terracotta", "obsidian": "Obsidian", "muted-blues": "Muted Blues"]
+        for (id, name) in names {
+            let tile = app.buttons["settings.visualTheme.\(id)"]
+            XCTAssertTrue(app.reveal(tile, timeout: 10), id)
+            XCTAssertEqual(tile.label, name)
+        }
+        let sage = app.buttons["settings.visualTheme.sage"]
+        XCTAssertTrue(app.reveal(sage))
+        XCTAssertFalse(sage.isSelected)
+        sage.tap()
+        XCTAssertTrue(sage.isSelected)
+        XCTAssertFalse(app.buttons["settings.visualTheme.champagne"].isSelected)
+        tap("settings.done")
+        let probe = app.descendants(matching: .any).matching(identifier: "debug.visualTheme").firstMatch
+        XCTAssertTrue(probe.appears(within: 5))
+        XCTAssertEqual(probe.value as? String, "sage")
+    }
+}
+
+/// Slow looks that unit tests mostly cover: a real icon change, which iOS
+/// confirms with its own alert, and Settings in the other languages. ios.yml
+/// sets BLANC_NIGHTLY_UI for the scheduled run and for one started by hand.
+final class SettingsNightlyUITests: SettingsUITestCase {
+    override func setUpWithError() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["BLANC_NIGHTLY_UI"] == "1", "runs nightly")
+    }
+    override func setUp() { continueAfterFailure = false }
+
+    func testOtherLanguagesAtTheLargestTextSize() {
+        for (language, title) in [("es", "Ajustes"), ("fr", "Réglages"), ("it", "Impostazioni"), ("pt-BR", "Configurações")] {
+            checkLargeText(language, title: title)
+            app.terminate()
+        }
     }
     /// iOS confirms every icon change with its own alert, shown by SpringBoard.
     private func dismissIconChangedNotice(_ id: String) {
@@ -272,6 +271,7 @@ final class SettingsAppearanceUITests: SettingsUITestCase {
     func testAppIconPicker() {
         let ids = ["blanc-2", "sunrise", "sunrise-amber-glass", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark", "sunrise-spectrum",
                    "sunrise-amber"]
+        launch(reset: true)
         open()
         tap("settings.appIcon")
         XCTAssertTrue(appIcon("blanc-2").appears(within: 5))

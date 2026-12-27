@@ -24,6 +24,7 @@ final class SpacesUITests: XCTestCase {
 
   func testFoldRenameAndCloseGroup() {
     let app = launch()
+    XCTAssertEqual(app.buttons["pill.palette"].value as? String, "4 tabs", "the Island tells VoiceOver the count")
     openGrid(app)
     let cards = app.buttons.matching(identifier: "tab.card")
     waitCount(cards, 4, "two loose tabs and two in Research")
@@ -52,17 +53,12 @@ final class SpacesUITests: XCTestCase {
     XCTAssertTrue(undo.appears(within: 5))
     undo.tap()
     waitCount(cards, 4, "Undo brings the whole group back")
-  }
+    XCTAssertTrue(undo.waitForNonExistence(timeout: 5))
 
-  func testAFoldedGroupKeepsTheCurrentTab() {
-    let app = launch()
-    openGrid(app)
-    let cards = app.buttons.matching(identifier: "tab.card")
-    waitCount(cards, 4, "two loose tabs and two in Research")
+    // With one of its tabs current, a folded group keeps that card.
     cards.element(boundBy: 2).tap()
     XCTAssertTrue(app.buttons["pill.palette"].appears(within: 5))
     openGrid(app)
-
     app.buttons["group.fold"].tap()
     waitCount(cards, 3, "the current tab's card stays, as the way back to it")
     cards.element(boundBy: 2).tap()
@@ -83,30 +79,15 @@ final class SpacesUITests: XCTestCase {
     XCTAssertTrue(app.descendants(matching: .any)["group.header.Later"].appears(within: 5))
   }
 
-  /// The Island tells VoiceOver the count, and a swipe up opens the grid.
-  func testASwipeUpOnTheIslandOpensTheGrid() {
-    let app = launch()
-    let island = app.buttons["pill.palette"]
-    XCTAssertTrue(island.appears(within: 5))
-    XCTAssertEqual(island.value as? String, "4 tabs")
-    app.openTabGrid()
-    XCTAssertTrue(app.buttons.matching(identifier: "tab.card").firstMatch.appears(within: 5))
-  }
-
   /// The palette's tab rows offer the grid's menu on a press and hold (owner, 2026-10-29).
-  private func pressPaletteRow(_ app: XCUIApplication, _ index: Int) -> XCUIElementQuery {
+  func testAPaletteRowMovesItsTabToANewGroupAndToASpace() {
+    let app = launch()
     app.buttons["pill.palette"].tap()
     let rows = app.buttons.matching(identifier: "palette.tab")
     // Keep the predicate wait before holdForMenu disables animation waits.
     // The row count alone can already be four as the palette opens.
     waitCount(rows, 4, "This iPhone's four tabs")
-    app.holdForMenu(rows.element(boundBy: index))
-    return rows
-  }
-
-  func testMoveATabToANewGroupFromItsPaletteRow() {
-    let app = launch()
-    _ = pressPaletteRow(app, 1)
+    app.holdForMenu(rows.element(boundBy: 1))
     app.tapMenuItem("Move to Group", opensSubmenu: true)
     app.tapMenuItem("New Group…")
     let field = app.textFields["group.nameField"]
@@ -114,11 +95,9 @@ final class SpacesUITests: XCTestCase {
     field.typeText("Later")
     app.buttons["group.nameSave"].tap()
     XCTAssertTrue(app.buttons["Later"].appears(within: 5), "the palette shows the tab under its new group")
-  }
 
-  func testMoveATabToASpaceFromItsPaletteRow() {
-    let app = launch()
-    let rows = pressPaletteRow(app, 1)
+    waitCount(rows, 4, "still on This iPhone")
+    app.holdForMenu(rows.element(boundBy: 1))
     app.tapMenuItem("Move to Space", opensSubmenu: true)
     app.tapMenuItem("Work")
     waitCount(rows, 3, "the tab left This iPhone for Work")

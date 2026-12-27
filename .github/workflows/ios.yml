@@ -162,6 +162,11 @@ jobs:
       # one Simulator.
       - name: Test
         working-directory: ios/Blanc
+        env:
+          # xcodebuild hands TEST_RUNNER_* to the tests without the prefix. The
+          # slow Settings looks (a real icon change, four more languages) wait
+          # for the nightly run or one started by hand.
+          TEST_RUNNER_BLANC_NIGHTLY_UI: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '1' || '0' }}
         run: |
           bash ../../scripts/ci-ios-test.sh iPhone "${{ steps.sim.outputs.udid }}" ${{ steps.scope.outputs.only }}
       - name: List tests that failed at first
@@ -196,8 +201,8 @@ jobs:
         if: ${{ always() && runner.environment == 'self-hosted' }}
         run: python3 scripts/ci-own-simulator.py --clear-clones "iPhone"
 
-  # The same app on an iPad: the unit tests, and a smoke of what only the wide
-  # layout and iPad windows show. The iPhone job above runs the full UI suite.
+  # The same app on an iPad: the unit tests, and the screen tests that need the
+  # wide layout or iPad windows, which the iPhone job skips.
   xctest-ipad:
     runs-on: ${{ (vars.MAC_RUNNER_LABELS != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.MAC_RUNNER_LABELS) || 'macos-26' }}
     timeout-minutes: 45
@@ -225,9 +230,20 @@ jobs:
               | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; ios=[(r,x) for r,v in d.items() if "iOS" in r for x in v if x["name"].startswith("iPad Pro 11")]; ios.sort(key=lambda p: [int(n) for n in p[0].rsplit("iOS-",1)[1].split("-")]); print(ios[-1][1]["udid"])')
           fi
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      # The slowest unit tests never touch the screen or the device, and the
+      # iPhone job runs them on every change, so here they wait for the nightly.
       - name: Build and test
         working-directory: ios/Blanc
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
+          skip=()
+          if [ "$EVENT" != schedule ]; then
+            for suite in ContentBlockerTests SharedSpacesModelTests SharedSpacesPlanTests SharedSpacesSyncTests \
+                SharedSpacesWiringTests SyncCryptoTests SyncEngineTests SyncPairingTests TabHistoryStoreTests; do
+              skip+=("-skip-testing:BlancTests/$suite")
+            done
+          fi
           bash ../../scripts/ci-ios-test.sh iPad test \
             -project Blanc.xcodeproj \
             -scheme Blanc \
@@ -236,6 +252,9 @@ jobs:
             -only-testing:BlancUITests/IPadWindowUITests \
             -only-testing:BlancUITests/MultipleWindowsUITests \
             -only-testing:BlancUITests/DuoUITests \
+            -only-testing:BlancUITests/SplitViewUITests \
+            -only-testing:BlancUITests/GlanceUITests/testKeepAsSplitPutsItBesideThePage \
+            ${skip[@]+"${skip[@]}"} \
             CODE_SIGNING_ALLOWED=NO
       - name: Print app crash reports
         if: failure()

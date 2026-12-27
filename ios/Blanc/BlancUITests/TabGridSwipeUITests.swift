@@ -102,7 +102,7 @@ final class TabGridSwipeUITests: XCTestCase {
     XCTAssertTrue(site.waitForExistence(timeout: 5))
   }
 
-  func testSwipeCardClosesTheTabWithUndo() {
+  func testSwipeCardClosesTheTabWithUndoAndATapSwitches() {
     continueAfterFailure = false
     let app = XCUIApplication()
     app.launchArguments = ["-BlancUITestTwoTabs"]
@@ -121,18 +121,7 @@ final class TabGridSwipeUITests: XCTestCase {
     undo.tap()
     let two = XCTNSPredicateExpectation(predicate: NSPredicate(format: "count == 2"), object: cards)
     XCTAssertEqual(XCTWaiter().wait(for: [two], timeout: 5), .completed, "Undo brings the card back")
-  }
-
-  func testTapCardSwitches() {
-    continueAfterFailure = false
-    let app = XCUIApplication()
-    app.launchArguments = ["-BlancUITestTwoTabs"]
-    app.launch()
-    let site = app.buttons["pill.palette"]
-    XCTAssertTrue(site.waitForExistence(timeout: 15))
-    openGrid(site)
-    let cards = app.buttons.matching(identifier: "tab.card")
-    XCTAssertTrue(cards.element(boundBy: 1).waitForExistence(timeout: 5))
+    XCTAssertTrue(undo.waitForNonExistence(timeout: 5))
     cards.element(boundBy: 1).tap()
     let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "example.org"), object: site)
     XCTAssertEqual(XCTWaiter().wait(for: [shown], timeout: 5), .completed, site.label)

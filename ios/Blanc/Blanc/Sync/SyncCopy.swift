@@ -24,6 +24,12 @@ enum SyncCopy {
   /// `fallback` (keys the language lacks or whose translation is stale) filled
   /// in, so a missing translation reads as English, never as its key.
   static func messages(fromCatalog source: String) -> [String: String] {
+    let (own, fallback) = catalog(source)
+    return fallback.merging(own) { _, translated in translated }
+  }
+  /// The two parts of a generated catalog: the language's own messages, and
+  /// the English standing in for the rest.
+  static func catalog(_ source: String) -> (own: [String: String], fallback: [String: String]) {
     guard
       let start = source.range(of: "{\"locale\":"),
       // The file ends `…"fallback":{}});`: the object closes on the `}` before
@@ -31,10 +37,8 @@ enum SyncCopy {
       let end = source.range(of: ");", options: .backwards),
       let data = source[start.lowerBound..<end.lowerBound].data(using: .utf8),
       let catalog = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-    else { return [:] }
-    let own = catalog["messages"] as? [String: String] ?? [:]
-    let fallback = catalog["fallback"] as? [String: String] ?? [:]
-    return fallback.merging(own) { _, translated in translated }
+    else { return ([:], [:]) }
+    return (catalog["messages"] as? [String: String] ?? [:], catalog["fallback"] as? [String: String] ?? [:])
   }
   static func text(_ key: String) -> String { message(key, in: messages, onPad: ThisDevice.isPad) }
   /// A key's message: on an iPad, its `<key>.ipad` wording where it has one.

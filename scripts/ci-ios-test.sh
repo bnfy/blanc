@@ -36,42 +36,17 @@ fi
 
 phone=$1
 shift
-bundle="$RUNNER_TEMP/Blanc.xcresult"
-args=(test-without-building -project Blanc.xcodeproj -scheme Blanc
-      -destination "id=$phone" -derivedDataPath "$RUNNER_TEMP/ios-build"
-      -retry-tests-on-failure -test-iterations 2)
-# Hosted or a shared-input-only PR. Keep the existing test selection.
-if [[ "$RUNNER_ENVIRONMENT" != self-hosted || "${1:-}" == -only-testing:BlancTests ]]; then
-  exec xcodebuild "${args[@]}" "$@" "${parallel[@]}" -resultBundlePath "$bundle"
-fi
-
-# These two sequences fail intermittently on a reused Simulator. Give each
-# its own boot. The same list partitions the suite in both directions, so
-# every test runs. Keep going after a failure to collect all three results.
-shortcuts=(
-  BlancUITests/KeyboardShortcutsUITests/testNewCloseAndReopenTabs
-  BlancUITests/KeyboardShortcutsUITests/testCommandNumberAndShiftBracketsSwitchTabs
+# These need a wide screen, and on a phone each opens Blanc only to skip. The
+# iPad job in ios.yml runs them (test/unit/ios-ci-scripts.test.js checks that).
+wide=(
+  BlancUITests/DuoUITests
+  BlancUITests/GlanceUITests/testKeepAsSplitPutsItBesideThePage
+  BlancUITests/IPadWindowUITests
+  BlancUITests/MultipleWindowsUITests
+  BlancUITests/SplitViewUITests
 )
-parts="$RUNNER_TEMP/iphone-results"
-mkdir -p "$parts"
-status=0
-xcodebuild "${args[@]}" "${parallel[@]}" "${shortcuts[@]/#/-skip-testing:}" \
-  -resultBundlePath "$parts/suite.xcresult" || status=$?
-for test in "${shortcuts[@]}"; do
-  # Xcode usually shuts down the destination itself when it exits.
-  xcrun simctl shutdown "$phone" 2>/dev/null || true
-  part="$parts/${test##*/}.xcresult"
-  if xcodebuild "${args[@]}" -parallel-testing-enabled NO "-only-testing:$test" \
-      -resultBundlePath "$part"; then
-    # Xcode can succeed with an empty selection after a test is renamed.
-    if ! xcrun xcresulttool get test-results summary --path "$part" |
-        python3 -c 'import json,sys; sys.exit(json.load(sys.stdin)["passedTests"] != 1)'; then
-      echo "::error::Expected one passing test for $test"
-      status=1
-    fi
-  else
-    status=$?
-  fi
-done
-xcrun xcresulttool merge --output-path "$bundle" "$parts"/*.xcresult
-exit "$status"
+exec xcodebuild test-without-building -project Blanc.xcodeproj -scheme Blanc \
+  -destination "id=$phone" -derivedDataPath "$RUNNER_TEMP/ios-build" \
+  -retry-tests-on-failure -test-iterations 2 \
+  "$@" "${wide[@]/#/-skip-testing:}" "${parallel[@]}" \
+  -resultBundlePath "$RUNNER_TEMP/Blanc.xcresult"

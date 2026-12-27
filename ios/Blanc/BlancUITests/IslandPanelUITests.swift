@@ -26,29 +26,32 @@ final class IslandPanelUITests: XCTestCase {
         XCTAssertTrue(field.appears(within: 5))
     }
 
-    func testTappingTheSiteOpensThePanelWithSearchFocused() {
+    /// A tap opens it with search focused above the keyboard; a tap outside or
+    /// a drag back toward the Island closes it.
+    func testThePanelOpensFocusedAndCloses() {
         openPanel()
         let focus = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == YES"), object: field)
         XCTAssertEqual(XCTWaiter.wait(for: [focus], timeout: 5), .completed)
         let keyboard = app.keyboards.firstMatch
         XCTAssertTrue(keyboard.appears(within: 5))
-        XCTAssertLessThanOrEqual(field.frame.maxY, keyboard.frame.minY)
-    }
-
-    /// Two tabs make a short panel: it hugs its rows instead of keeping its
-    /// full height with a gap above the search field.
-    func testThePanelHugsAShortList() {
-        openPanel()
-        let keyboard = app.keyboards.firstMatch
-        XCTAssertTrue(keyboard.appears(within: 5))
         sleep(1)
+        XCTAssertLessThanOrEqual(field.frame.maxY, keyboard.frame.minY)
+        // Two tabs make a short panel: it hugs its rows instead of keeping its
+        // full height with a gap above the search field.
         let rows = app.buttons.matching(identifier: "palette.tab")
         XCTAssertEqual(rows.count, 2)
         let lastRow = rows.element(boundBy: 1).frame
         XCTAssertLessThan(field.frame.minY - lastRow.maxY, 80, "no gap between the rows and search: \(lastRow) \(field.frame)")
-        XCTAssertLessThanOrEqual(field.frame.maxY, keyboard.frame.minY)
-    }
 
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5), "a tap outside closes it")
+        XCTAssertTrue(site.isHittable)
+
+        openPanel()
+        let start = field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 150)))
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5), "a drag toward the Island closes it")
+    }
 
     /// The page's whole address is a pill at the start of the search row
     /// (no search glass, no copy button): typing sets it aside, a tap puts it
@@ -90,20 +93,6 @@ final class IslandPanelUITests: XCTestCase {
         copy.tap()
         XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["send.banner"].appears(within: 3), "Link copied")
-    }
-
-    func testTappingOutsideCloses() {
-        openPanel()
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
-        XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(site.isHittable)
-    }
-
-    func testDraggingTowardTheIslandCloses() {
-        openPanel()
-        let start = field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 150)))
-        XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
     }
 
     func testRotatingHandsThePanelToTheSheetWithTheText() {
