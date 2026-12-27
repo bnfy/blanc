@@ -1,4 +1,15 @@
 'use strict';
+// Shared by the Island drawer, /send and the tab context menu. Older
+// snapshots may only have a user-supplied device name.
+function blancDeviceTile({platform, name}) {
+  const mobile = /iphone|ipad|ios|android|phone|pixel|galaxy/i.test(platform || name);
+  const tile = document.createElement('span');
+  tile.className = 'device-glyph';
+  const icons = document.getElementById('tabMenuIcons').content;
+  tile.append(icons.querySelector(mobile ? '[data-icon="smartphone"]' : '[data-icon="laptop"]').cloneNode(true));
+  return tile;
+}
+
 if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
   window.browserAPI = parent.BlancPrototypeHost.apiForDocument(document);
   // The prototype's auxiliary WebView does not receive macOS's native
@@ -284,9 +295,10 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
     if (batch) { await batchMenu(state, event, requestEpoch); return; }
     // Read native state for the targeted tab before mounting any actions.
     // Native also rechecks the committed URL when toggling a Start Page pin.
+    const canSend = tab.canSend === true && !tab.private;
     const [groupRules, targets, startPin, spaces] = await Promise.all([
       window.browserAPI.selectedTabsMenuState([id]),
-      tab.canSend === true ? window.browserAPI.listSendTargets().catch(() => []) : [],
+      canSend ? window.browserAPI.listSendTargets().catch(() => []) : [],
       window.browserAPI.startPinMenuState(id).catch(() => null),
       tab.private ? null : window.browserAPI.listWorkspaces().catch(() => null),
     ]);
@@ -392,16 +404,18 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
           {disabled: !canCreate, id: 'space-new'});
       }, {disabled: !(canMove && (reachable || canCreate)), list: true});
     }
-    if (tab.canSend === true) {
+    if (canSend) {
       item('send', localized('tabMenu.sendToDevice', 'Send to Device'), () => {
+        heading(site, siteIcon(tab));
         if (!targets.length) item('monitor-smartphone', localized('sends.none', 'No other devices available'), () => {}, {disabled: true});
         for (const target of targets) {
-          item('monitor-smartphone', target.name, async () => {
+          const choice = item(blancDeviceTile(target), target.name, async () => {
             const result = await window.browserAPI.sendTabToDevice(id, target.id);
             parent.BlancPrototypeHost.notice(result.status === 'sent'
               ? localized('sends.sent', `Sent to ${target.name}`, {device: target.name})
               : localized(result.status === 'unavailable' ? 'sends.unavailable' : 'sends.failed', 'Could not send this tab.'));
           });
+          choice.append(glyph('send'));
         }
       }, {list: true});
     }

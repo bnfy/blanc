@@ -193,6 +193,220 @@ test('History filters visits, keeps navigation visible and restores archived tab
   assert.deepEqual(await page.evaluate(() => window.libraryFixture.calls), [['archiveRestore', '37']]);
 });
 
+async function openDevices(t, {privateTab = false, glass = true} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(privateTab => {
+    if (window !== top) return;
+    const now = Date.now();
+    window.desktopFixture = {tabs: [
+      {id: '1', title: 'Blanc Browser', url: 'https://blanc.day/features', canSend: !privateTab, private: privateTab},
+      {id: '2', title: 'Design systems for small teams', url: 'https://linear.app/'},
+      {id: '3', title: 'Type specimens', url: 'https://fonts.google.com/'},
+    ]};
+    const phone = {name: 'iPhone 16 Pro', platform: 'ios'};
+    const mac = {name: 'MacBook Air', platform: 'darwin'};
+    window.deviceFixture = {
+      calls: [],
+      devices: [
+        {...phone, deviceId: 'phone', updatedAt: now - 300000, groups: [{id: 'g', name: 'Travel'}],
+          tabs: [{title: 'Weekend in Montréal', url: 'https://lonelyplanet.com/', groupId: 'g'},
+            {title: 'Old Port of Montréal', url: 'https://maps.apple.com/', groupId: 'g', pinned: true}]},
+        {...mac, deviceId: 'mac', updatedAt: now - 7200000, groups: [],
+          tabs: [{title: 'Photos', url: 'https://photos.google.com/'}]},
+      ],
+      inbox: [{id: 's1', title: 'A field guide to typography', url: 'https://typography.com/',
+        fromName: mac.name, sentAt: now - 480000}],
+      targets: [{...phone, id: 'phone'}, {...mac, id: 'mac'}, {name: 'Pixel 9', id: 'pixel', platform: 'android'}],
+    };
+    window.spaceReplies = {listFavorites: [], listHistory: []};
+    window.BlancBrowserApi.invoke = async method => method === 'bangs' ? {enabled: false} : null;
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      const [, method, args] = payload;
+      const f = window.deviceFixture;
+      if (method === 'syncSurface') {
+        const [op, values] = args;
+        window.spaceReplies.syncSurface = {listRemoteDevices: f.devices, listSentToThisDevice: f.inbox,
+          listSendTargets: f.targets}[op] ?? [];
+        if (op === 'hideSentItem') {
+          f.calls.push([op, ...values]);
+          window.spaceReplies.syncSurface = f.inbox.find(item => item.id === values[0]);
+          f.inbox = f.inbox.filter(item => item.id !== values[0]);
+        }
+      }
+      if (method === 'sendTabToDevice') window.spaceReplies.sendTabToDevice = {status: 'sent'};
+      if (['sendTabToDevice', 'createTab'].includes(method)) f.calls.push([method, ...args]);
+      send(kind, payload);
+    };
+  }, privateTab)});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(glass => {
+    if (glass) window.blancPrototypeEvent('nativeGlass', true);
+    return window.BlancPrototypeHost.api.openIsland();
+  }, glass);
+  const panel = page.frameLocator('#overlay').locator('#islandPanel');
+  await panel.locator('#footerDevices').click();
+  await panel.locator('.sent-row').waitFor();
+  return {page, panel};
+}
+
+test('Other devices keeps glass, inbox actions, grouped pins and keyboard focus at narrow widths', async t => {
+  const {page, panel} = await openDevices(t);
+  const count = panel.locator('#footerDevicesCount');
+  assert.equal(await count.innerText(), '1');
+  assert.match(await panel.locator('.sent-row .row-sub').innerText(), /^From MacBook Air · /);
+  await panel.locator('.sent-dismiss').press('Enter');
+  await panel.locator('.sent-row').waitFor({state: 'detached'});
+  assert.ok(await panel.locator('#footerDevices').evaluate(el => el === document.activeElement));
+  assert.equal(await count.innerText(), '2');
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls), [['hideSentItem', 's1']]);
+  const header = panel.locator('[data-device-id="phone"]');
+  await header.press('Space');
+  assert.equal(await header.getAttribute('aria-expanded'), 'true');
+  assert.ok(await header.evaluate(el => el === document.activeElement));
+  assert.equal(await header.locator('[data-icon="smartphone"]').count(), 1);
+  assert.equal(await panel.locator('[data-device-id="mac"] [data-icon="laptop"]').count(), 1);
+  const first = panel.locator('.remote-row').first();
+  assert.equal(await first.locator('.row-tag').innerText(), 'Travel');
+  assert.equal(await first.locator('.row-remote-pin').count(), 1);
+  await page.setViewportSize({width: 1024, height: 384});
+  assert.ok(await panel.evaluate(el => el.querySelector('#islandList').clientHeight >= 64 &&
+    el.querySelector('#islandFooter').getBoundingClientRect().bottom <= innerHeight));
+  await page.setViewportSize({width: 420, height: 680});
+  assert.ok(await panel.evaluate(el => document.documentElement.dataset.nativeGlass === 'on' &&
+    getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+    [el, el.querySelector('#islandDrawer')].every(node => node.scrollWidth <= node.clientWidth)));
+  await first.press('Enter');
+  await page.waitForFunction(() => window.deviceFixture.calls.length === 2);
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls[1].slice(0, 2)),
+    ['createTab', 'https://maps.apple.com/']);
+});
+
+test('Other devices opens an incoming page once without triggering dismissal twice', async t => {
+  const {page, panel} = await openDevices(t);
+  await panel.locator('.sent-row .row-primary').press('Enter');
+  await page.waitForFunction(() => window.deviceFixture.calls.length === 2);
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls),
+    [['hideSentItem', 's1'], ['createTab', 'https://typography.com/']]);
+});
+
+test('Send Tab includes send-only devices, requires a choice and keeps the exact name shortcut', async t => {
+  const {page, panel} = await openDevices(t);
+  const input = panel.locator('#addressInput');
+  await panel.locator('.send-tab').click();
+  await panel.locator('.send-target').first().waitFor();
+  assert.equal(await panel.locator('.send-target').count(), 3);
+  assert.equal(await panel.locator('.send-site').innerText(), 'blanc.day');
+  await input.fill('/send pix');
+  await input.press('Enter');
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls), []);
+  await input.press('ArrowDown');
+  assert.equal(await panel.locator('.send-target.active').innerText(), 'Pixel 9');
+  await input.press('Enter');
+  await panel.getByText('Sent to Pixel 9.', {exact: true}).waitFor();
+  await input.fill('/send macbook AIR');
+  await input.press('Enter');
+  await panel.getByText('Sent to MacBook Air.', {exact: true}).waitFor();
+  await input.fill('/send');
+  await input.press('Enter');
+  await panel.locator('.send-target').first().click();
+  await panel.getByText('Sent to iPhone 16 Pro.', {exact: true}).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls),
+    [['sendTabToDevice', 1, 'pixel'], ['sendTabToDevice', 1, 'mac'], ['sendTabToDevice', 1, 'phone']]);
+});
+
+test('Send Tab never guesses between same-name devices or exposes private tabs', async t => {
+  const {page, panel} = await openDevices(t);
+  const input = panel.locator('#addressInput');
+  await page.evaluate(() => { window.deviceFixture.targets[2].name = 'MacBook Air'; });
+  await input.fill('/send MacBook Air');
+  await panel.locator('.send-target').last().waitFor();
+  await input.press('Enter');
+  assert.equal(await panel.locator('.send-target').count(), 2);
+  await panel.locator('.send-back').click();
+  await panel.locator('.send-tab').waitFor();
+  await input.fill('/send ');
+  await panel.locator('.send-target').first().waitFor();
+  await input.press('Escape');
+  await panel.locator('.send-tab').waitFor();
+  await page.evaluate(() => { window.deviceFixture.targets = []; });
+  await input.fill('/send ');
+  await panel.getByText('No other devices', {exact: true}).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls), []);
+  const {panel: privatePanel} = await openDevices(t, {privateTab: true});
+  assert.equal(await privatePanel.locator('.send-tab').count(), 0);
+  await privatePanel.locator('#addressInput').fill('/send ');
+  assert.equal(await privatePanel.locator('.send-picker, .command-row').count(), 0);
+});
+
+test('Send Tab ignores late replies when the user changes their query', async t => {
+  const {page, panel} = await openDevices(t);
+  const input = panel.locator('#addressInput');
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      if (payload[1] === 'syncSurface' && payload[2][0] === 'listSendTargets') {
+        window.finishTargets = () => send(kind, payload);
+      } else send(kind, payload);
+    };
+  });
+  await input.fill('/send Pixel 9');
+  await input.press('Enter');
+  await input.fill('/history');
+  await page.evaluate(() => window.finishTargets());
+  await panel.locator('.command-row.active').waitFor();
+  assert.equal(await input.inputValue(), '/history');
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls), []);
+});
+
+test('Other devices and incoming pages fit the Start Page cards with long names', async t => {
+  const page = await open(t, '/pages/newtab.html', {beforeLoad: p => p.addInitScript(() => {
+    const name = 'Studio MacBook Pro '.repeat(6);
+    const tab = {title: 'Notes on typography '.repeat(12), url: 'https://fonts.google.com/'};
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      const [id, method] = payload;
+      const overrides = {
+        widgetsRead: {devices: true},
+        sentItems: [{id: 'page', ...tab, fromName: name, sentAt: Date.now()}],
+        remoteDevices: [{deviceId: 'book', name, tabs: [tab]}],
+      };
+      if (kind === 'blancNewTab' && method in overrides)
+        return queueMicrotask(() => window.blancNewTabReply(id, true, overrides[method]));
+      send(kind, payload);
+    };
+  })});
+  for (const row of ['.sent-item', '.remote-device']) {
+    const card = page.locator(row);
+    await card.waitFor();
+    assert.ok(await card.evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+  assert.equal(await page.locator('.sent-dismiss').evaluate(el => getComputedStyle(el).opacity), '1');
+  assert.equal(await page.locator('.remote-device-glyph').evaluate(el => el.getBoundingClientRect().width), 26);
+});
+
+test('Send Tab from the tab menu uses the clicked page and the recipient ID', async t => {
+  const {page, row, menu} = await openTabActions(t);
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      const [, method, args] = payload;
+      if (method === 'syncSurface') window.spaceReplies.syncSurface = args[0] === 'listSendTargets'
+        ? [{id: 'phone', name: 'Travel phone', platform: 'ios'}] : [];
+      if (method === 'sendTabToDevice') {
+        window.sentTab = args;
+        window.spaceReplies.sendTabToDevice = {status: 'sent'};
+      }
+      send(kind, payload);
+    };
+  });
+  await row.click({button: 'right'});
+  await menu.getByText('Send to Device').click();
+  assert.equal(await menu.locator('.prototype-tab-menu-header').innerText(), 'studio.test');
+  await menu.locator('button:has([data-icon="smartphone"])').press('Enter');
+  await page.waitForFunction(() => window.sentTab);
+  assert.deepEqual(await page.evaluate(() => window.sentTab), [2, 'phone']);
+});
+
 async function openRecovery(t, {privateTab = false} = {}) {
   const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(privateTab => {
     if (window !== top) return;
