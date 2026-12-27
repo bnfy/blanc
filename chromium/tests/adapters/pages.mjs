@@ -193,7 +193,10 @@ export const pages={
    if(isSet())continue;button.click();
    for(let i=0;i<100&&(button.hasAttribute('aria-disabled')||!isSet());i++)await new Promise(r=>setTimeout(r,50));}
    return true;})();})()`),
- openStartCustomize:onStart(false,`(()=>{const popover=document.getElementById('customizePopover');const opener=document.getElementById('customizeButton');
+ // The page is hidden until its first layout (onboarding.css), and a hidden
+ // button takes no focus, so a press before then is one nobody could make.
+ openStartCustomize:onStart(false,`(async()=>{for(let i=0;i<100&&!document.body.classList.contains('layout-ready');i++)await new Promise(r=>setTimeout(r,50));
+  const popover=document.getElementById('customizePopover');const opener=document.getElementById('customizeButton');
   if(!popover||!opener)return false;if(!popover.matches(':popover-open')){opener.focus();opener.click();}return popover.matches(':popover-open');})()`),
  readStartCustomize:onStart(null,`(()=>({open:document.getElementById('customizePopover')?.matches(':popover-open')??false,
   expanded:document.getElementById('customizeButton')?.getAttribute('aria-expanded')??null,focusedId:document.activeElement?.id??null,
