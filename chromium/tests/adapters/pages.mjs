@@ -94,7 +94,11 @@ const onFavorites=async(w,expression)=>{
  return page.evalExpression(`(async()=>{const location=document.location;return await (${expression});})()`);
 };
 const noState=(hook,what)=>()=>{throw new UndefinedNativeAdapterError(`${hook}: the fork stores no ${what}`);};
-const toggleIn=(list,cls,attr)=>key=>`(()=>{const item=[...document.querySelectorAll(${jsLiteral(list)})].find(c=>${attr}===${jsLiteral(String(key))});
+// The Start Page is hidden until its first layout (onboarding.css), and a
+// hidden button takes no focus, so a press before then is one nobody could
+// make. Helpers that focus a button on it wait here first.
+const whenLaidOut=`for(let i=0;i<100&&!document.body.classList.contains('layout-ready');i++)await new Promise(r=>setTimeout(r,50));`;
+const toggleIn=(list,cls,attr)=>key=>`(async()=>{${whenLaidOut}const item=[...document.querySelectorAll(${jsLiteral(list)})].find(c=>${attr}===${jsLiteral(String(key))});
  const button=item?.querySelector(${jsLiteral(cls)});if(!button)return false;button.focus();button.click();return true;})()`;
 // V24 (owner, 2026-11-13): Billboard is the one layout, and the Favorites
 // widget is Ledger's list (six favorites, pins first), whatever layout a
@@ -193,9 +197,7 @@ export const pages={
    if(isSet())continue;button.click();
    for(let i=0;i<100&&(button.hasAttribute('aria-disabled')||!isSet());i++)await new Promise(r=>setTimeout(r,50));}
    return true;})();})()`),
- // The page is hidden until its first layout (onboarding.css), and a hidden
- // button takes no focus, so a press before then is one nobody could make.
- openStartCustomize:onStart(false,`(async()=>{for(let i=0;i<100&&!document.body.classList.contains('layout-ready');i++)await new Promise(r=>setTimeout(r,50));
+ openStartCustomize:onStart(false,`(async()=>{${whenLaidOut}
   const popover=document.getElementById('customizePopover');const opener=document.getElementById('customizeButton');
   if(!popover||!opener)return false;if(!popover.matches(':popover-open')){opener.focus();opener.click();}return popover.matches(':popover-open');})()`),
  readStartCustomize:onStart(null,`(()=>({open:document.getElementById('customizePopover')?.matches(':popover-open')??false,
@@ -217,7 +219,7 @@ export const pages={
    pinShown:(()=>{const pin=item.querySelector('.fav-pin');return !!pin&&getComputedStyle(pin).opacity==='1';})()})),
    status:document.getElementById('favoritesPinStatus')?.textContent??'',
    focusedPinOf:document.activeElement?.classList.contains('fav-pin')?document.activeElement.closest('[data-favorite-url]')?.dataset.favoriteUrl??null:null};})()`),
- toggleFavoritePin:onStart(false,title=>`(()=>{const list=${favoriteList};
+ toggleFavoritePin:onStart(false,title=>`(async()=>{${whenLaidOut}const list=${favoriteList};
   const item=list&&[...document.getElementById(list).querySelectorAll('[data-favorite-url]')].find(c=>c.querySelector('.name')?.textContent===${jsLiteral(String(title))});
   const button=item?.querySelector('.fav-pin');if(!button)return false;button.focus();button.click();return true;})()`),
  readBillboardSites:onStart(null,`(()=>({sites:[...document.querySelectorAll('#bbFavorites .bb-site')].map(item=>({key:item.dataset.siteKey,
