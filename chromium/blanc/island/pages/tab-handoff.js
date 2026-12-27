@@ -2,6 +2,7 @@
 
 const { t } = blancI18n;
 const api = window.bowserPages?.tabHandoff;
+const page = document.querySelector('.tab-handoff-page');
 const summary = document.getElementById('summary');
 const error = document.getElementById('error');
 const list = document.getElementById('list');
@@ -33,13 +34,21 @@ const SOURCE_LABELS = {
 };
 
 function showError(message) {
+  readyData = null;
+  page.dataset.state = 'unavailable';
+  const heading = page.querySelector('h1');
+  heading.dataset.i18n = 'tabHandoff.nav';
+  heading.textContent = t('tabHandoff.nav');
   summary.textContent = t('tabHandoff.unavailable');
   error.textContent = message || t('tabHandoff.createNew');
   error.hidden = false;
   list.hidden = true;
+  list.replaceChildren();
   skipped.hidden = true;
   accept.disabled = true;
   newWindow.disabled = true;
+  cancel.textContent = t('sheet.close');
+  cancel.dataset.i18n = 'sheet.close';
 }
 
 function render(data) {
@@ -56,22 +65,34 @@ function render(data) {
     return;
   }
   readyData = data;
+  page.dataset.state = 'ready';
   updateDestination();
   list.replaceChildren();
   for (const tab of data.tabs) {
     const row = document.createElement('div');
     row.className = 'row tab-handoff-row';
+    row.setAttribute('role', 'listitem');
+
+    // Never contact a site for a favicon while reviewing a handoff.
+    const monogram = document.createElement('span');
+    monogram.className = 'handoff-icon';
+    monogram.setAttribute('aria-hidden', 'true');
+    monogram.dataset.i18nIgnore = '';
+    monogram.textContent = Array.from((tab.domain || '').replace(/^www\./i, ''))[0] || '–';
+    row.append(monogram);
 
     const main = document.createElement('div');
     main.className = 'main';
     const title = document.createElement('span');
     title.className = 'title';
+    title.dir = 'auto';
     title.textContent = tab.title || tab.domain || t('tabHandoff.untitled');
     // The tab's own title and domain.
     if (tab.title || tab.domain) main.dataset.i18nIgnore = '';
     const domain = document.createElement('span');
     domain.className = 'url';
     domain.textContent = tab.domain || '';
+    domain.hidden = !tab.title || !tab.domain;
     main.append(title, domain);
     row.append(main);
 
@@ -108,13 +129,15 @@ accept.addEventListener('click', async () => {
         error.hidden = false;
         accept.disabled = false;
         newWindow.disabled = false;
+        updateDestination();
+        error.scrollIntoView({block: 'nearest'});
+        accept.focus({preventScroll: true});
       } else showError(t('tabHandoff.gone'));
     }
   } catch {
     showError(t('tabHandoff.openThrew'));
   } finally {
     cancel.disabled = false;
-    updateDestination();
   }
 });
 

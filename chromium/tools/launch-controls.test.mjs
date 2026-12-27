@@ -171,6 +171,113 @@ async function playerNotice(t, state, {width = 900, height = 640, language = 'en
   return {page, panel, frame, show};
 }
 
+async function openHandoff(t, data, {width = 1040, height = 760, mode = 'light', language = 'en'} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(language => {
+    window.__blancUiLanguage = language;
+  }, language)});
+  await page.setViewportSize({width, height});
+  await page.emulateMedia({colorScheme: mode});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(async data => {
+    window.blancPrototypeEvent('nativeGlass', true);
+    window.spaceReplies = {tabHandoffGet: data, tabHandoffAccept: {ok: true}};
+    window.handoffActions = [];
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      const [, method, args] = payload;
+      if (['tabHandoffAccept', 'tabHandoffCancel'].includes(method)) window.handoffActions.push([method, ...args]);
+      send(kind, payload);
+    };
+    await window.BlancPrototypeHost.handoffSheet('show');
+  }, data);
+  const panel = page.frameLocator('#sheet').locator('.tab-handoff-page');
+  await panel.waitFor();
+  return {page, panel};
+}
+
+test('Tab Handoff keeps glass and previews local text only until the user confirms a destination', async t => {
+  const {page, panel} = await openHandoff(t, {
+    state: 'ready', profileName: 'Work', sourceBrowser: 'firefox', skippedCount: 1,
+    tabs: [{title: '<img src=x>', domain: 'www.example.test'}, {domain: 'docs.test', active: true}],
+  });
+  await panel.locator('#list').waitFor();
+  await checkGlassAbove(page, panel);
+  assert.match(await panel.locator('#summary').textContent(), /2 tabs from Firefox.*this Work window/);
+  assert.equal(await panel.locator('.title').first().textContent(), '<img src=x>');
+  assert.equal(await panel.locator('#list img').count(), 0);
+  assert.equal(await panel.locator('.tab-handoff-row:has(.tab-handoff-active) .title').textContent(), 'docs.test');
+  assert.match(await panel.locator('#skipped').textContent(), /1 unsupported/);
+  await panel.locator('#newWindow').press('Space');
+  assert.match(await panel.locator('#summary').textContent(), /a new Work window/);
+  assert.equal(await panel.locator('#accept').textContent(), 'Open in new window');
+  assert.deepEqual(await page.evaluate(() => window.handoffActions), []);
+  await panel.locator('#accept').click();
+  await panel.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.handoffActions), [['tabHandoffAccept', 'new-window']]);
+});
+
+test('Tab Handoff keeps retries usable and clears the preview and destination after a terminal error', async t => {
+  const {page, panel} = await openHandoff(t, {state: 'ready', tabs: [{domain: 'news.test'}]});
+  await page.evaluate(() => { window.spaceReplies.tabHandoffAccept = {ok: false, retryable: true}; });
+  await panel.locator('#accept').click();
+  await panel.locator('#error').waitFor();
+  assert.match(await panel.locator('#error').textContent(), /Try again/);
+  assert.ok(await panel.locator('#newWindow').isEnabled());
+  assert.ok(await panel.locator('#list').isVisible());
+  await page.evaluate(() => { window.spaceReplies.tabHandoffAccept = {ok: false}; });
+  await panel.locator('#accept').click();
+  await panel.locator('#list').waitFor({state: 'hidden'});
+  assert.equal(await panel.locator('#summary').textContent(), 'The tab handoff is unavailable.');
+  assert.ok(await panel.locator('#accept').isDisabled());
+  assert.equal(await panel.locator('.tab-handoff-row').count(), 0);
+  await panel.locator('#cancel').click();
+  await panel.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.handoffActions), [
+    ['tabHandoffAccept', 'current-window'], ['tabHandoffAccept', 'current-window'], ['tabHandoffCancel'],
+  ]);
+});
+
+test('Tab Handoff explains an expired link and Escape discards it without opening tabs', async t => {
+  const {page, panel} = await openHandoff(t, {state: 'error', error: 'invalid-expiry'});
+  await panel.locator('#error').waitFor();
+  assert.match(await panel.locator('#error').textContent(), /expired/);
+  assert.ok(await panel.locator('#accept').isHidden());
+  assert.equal(await panel.locator('#cancel').textContent(), 'Close');
+  await panel.locator('#cancel').press('Escape');
+  await panel.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.handoffActions), [['tabHandoffCancel']]);
+});
+
+test('Tab Handoff handles loading and a long translated list at narrow widths without losing dismissal', async t => {
+  const {page, panel} = await openHandoff(t, {state: 'loading'},
+    {width: 480, height: 540, mode: 'dark', language: 'de'});
+  assert.ok(await panel.locator('#accept').isDisabled());
+  assert.ok(await panel.locator('#newWindow').isHidden());
+  await page.evaluate(async () => {
+    window.spaceReplies.tabHandoffGet = {state: 'ready', tabs: Array.from({length: 100}, (_, i) => ({
+      title: 'X'.repeat(400), domain: i + '.test', active: i === 99,
+    }))};
+    await window.BlancPrototypeHost.handoffSheet('show');
+  });
+  await panel.locator('.tab-handoff-active').scrollIntoViewIfNeeded();
+  assert.equal(await panel.locator('.tab-handoff-row').count(), 100);
+  assert.notEqual(await panel.locator('#accept').textContent(), 'Open in this window');
+  assert.ok(await panel.locator('#list').evaluate(el => el.scrollTop > 0 && el.scrollWidth === el.clientWidth));
+  assert.ok(await panel.evaluate(el => el.scrollWidth === el.clientWidth));
+  await page.setViewportSize({width: 640, height: 480});
+  await panel.evaluate(el => { el.scrollTop = 0; });
+  for (const control of ['#newWindow', '#accept']) {
+    assert.ok(await panel.locator(control).evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return el.ownerDocument.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === el;
+    }), control);
+  }
+  await panel.locator('#newWindow').click();
+  await panel.locator('.sheet-close').click();
+  await panel.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.handoffActions), [['tabHandoffCancel']]);
+});
+
 test('Player notice sits under native glass without taking focus and keeps the installed actions distinct', async t => {
   const {page, panel, frame, show} = await playerNotice(t, {
     playerInstalled: true, alwaysOffered: true, site: 'netflix.com',
