@@ -4,7 +4,7 @@
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:insetLeft="@dimen/blanc_sync_row_padding_horizontal">
     <shape android:shape="rectangle">
-        <solid android:color="@color/blanc_sunrise_border" />
+        <solid android:color="?attr/colorOutlineVariant" />
         <size android:height="1dp" />
     </shape>
 </inset>

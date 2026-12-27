@@ -148,7 +148,7 @@ body.fav-page, body.sheet:is(.shortcuts-page, :has(.history-views, #clearFinishe
   --library-progress: var(--accent);
   --library-danger: color-mix(in srgb, var(--danger) 65%, var(--ink));
 }
-:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
+:root:is([data-visual-theme="golden"], [data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
   :is(body.fav-page, body.sheet:is(.shortcuts-page, :has(.history-views, #clearFinished))) {
   --library-highlight: #ffc159;
   --library-on-highlight: #231c11;

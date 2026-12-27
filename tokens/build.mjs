@@ -10,6 +10,7 @@
 // headless build); the mobile Swift/Kotlin files ARE generated, so the palette
 // never has to be hand-copied into two more languages.
 
+import { androidThemes } from './android.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -312,6 +313,9 @@ function genKotlin() {
 }
 
 const ARTIFACTS = { 'Tokens.swift': genSwift(), 'Tokens.kt': genKotlin(), 'tokens.css': genCss(), 'visual-themes.css': genVisualCss() };
+for (const [file, content] of Object.entries(androidThemes(spec))) {
+  ARTIFACTS['../../chromium/blanc/android/' + file] = content;
+}
 const islandThemes = path.join(ROOT, 'chromium/blanc/island/pages/visual-themes.css');
 const pageThemes = path.join(ROOT, 'chromium/blanc/error_pages/visual-themes.css');
 const PAGE_THEMES_CSS = genPageThemesCss();
@@ -321,7 +325,7 @@ function build() {
   fs.mkdirSync(OUT, { recursive: true });
   for (const [name, content] of Object.entries(ARTIFACTS)) {
     fs.writeFileSync(path.join(OUT, name), content);
-    console.log(`wrote tokens/generated/${name}`);
+    console.log(`wrote ${path.relative(ROOT, path.join(OUT, name))}`);
   }
   fs.writeFileSync(islandThemes, ARTIFACTS['visual-themes.css']);
   fs.writeFileSync(pageThemes, PAGE_THEMES_CSS);
@@ -350,7 +354,7 @@ function check() {
     const onDisk = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null;
     if (onDisk !== content) {
       failed = true;
-      console.error(`STALE: tokens/generated/${name} — run \`npm run tokens:build\``);
+      console.error(`STALE: ${path.relative(ROOT, path.join(OUT, name))} — run \`npm run tokens:build\``);
     }
   }
 

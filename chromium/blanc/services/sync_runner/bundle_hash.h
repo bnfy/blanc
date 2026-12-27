@@ -2,6 +2,6 @@
 #ifndef BLANC_SERVICES_SYNC_RUNNER_BUNDLE_HASH_H_
 #define BLANC_SERVICES_SYNC_RUNNER_BUNDLE_HASH_H_
 namespace blanc {
-inline constexpr char kBlancSyncBundleSha256[] = "92cbce68837e8a2483db730efd1c8562ce145ad738c9c73dfd6b3aad97d5e65c";
+inline constexpr char kBlancSyncBundleSha256[] = "45ca83bf83d2907ced6fe531b239f4b5b6b9a31077e1ff8471f78bf2fa3529c9";
 }  // namespace blanc
 #endif  // BLANC_SERVICES_SYNC_RUNNER_BUNDLE_HASH_H_

@@ -2,9 +2,12 @@
 
 package org.chromium.blanc.settings.chromium;
 
+import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
+
+import android.app.Activity;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -18,6 +21,18 @@ import org.chromium.components.prefs.PrefService;
 @Config(manifest = Config.NONE)
 public class ChromiumSettingsHostTest {
     private final PrefService mPrefs = mock(PrefService.class);
+
+    @Test
+    public void colorSchemeIsIndependentOfNightMode() {
+        Activity activity = mock(Activity.class);
+        ChromiumSettingsHost host = new ChromiumSettingsHost(activity, () -> null, () -> {}, false, () -> {});
+        host.setTheme("dark");
+        host.setVisualTheme("sage");
+        assertEquals("dark", host.theme());
+        assertEquals("sage", host.visualTheme());
+        host.setVisualTheme("unknown");
+        assertEquals("sage", host.visualTheme());
+    }
 
     @Test
     public void turningOnOnlySavesTheRequest() {

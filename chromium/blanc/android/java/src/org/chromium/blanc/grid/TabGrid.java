@@ -36,6 +36,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.chromium.blanc.island.IslandStyle;
+import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.IslandSwipe;
 import org.chromium.blanc.island.R;
 import org.chromium.blanc.spaces.BlancSpaces;
@@ -94,9 +95,8 @@ public final class TabGrid extends Dialog {
     private final Activity mActivity;
     private final BlancTabs mTabs;
     private final Thumbnails mThumbnails;
-    private final IslandStyle mStyle;
+    private IslandStyle mStyle;
     private final float mDensity;
-    private final int mSurface;
     private final FrameLayout mSpaceTile;
     private final TextView mTitle;
     private final TextView mCount;
@@ -124,11 +124,10 @@ public final class TabGrid extends Dialog {
         mDensity = res.getDisplayMetrics().density;
         boolean dark = (res.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        mStyle = IslandStyle.forTab(tabs.privateSelected(), dark);
-        mSurface = mStyle.dark ? 0xFF161616 : 0xFFF4F4F2;
+        mStyle = IslandTheme.forTab(tabs.privateSelected(), dark);
 
         FrameLayout frame = new FrameLayout(activity);
-        frame.setBackgroundColor(mSurface);
+        frame.setBackgroundColor(mStyle.canvas);
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
         frame.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -200,9 +199,24 @@ public final class TabGrid extends Dialog {
 
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(frame);
+        IslandTheme.observe(frame, () -> {
+            mStyle = IslandTheme.forTab(mTabs.privateSelected(), dark);
+            Window current = getWindow();
+            if (current != null) current.setBackgroundDrawable(new ColorDrawable(mStyle.canvas));
+            frame.setBackgroundColor(mStyle.canvas);
+            mTitle.setTextColor(mStyle.text);
+            mCount.setTextColor(secondary());
+            mDone.setTextColor(mStyle.text);
+            mNewTab.setTextColor(mStyle.text);
+            mNewTab.setBackground(rounded(mStyle.raised, 16, mStyle.border, 1));
+            mBanner.setBackground(rounded(mStyle.text, 22, 0, 0));
+            mBannerText.setTextColor(mStyle.raised);
+            mUndo.setTextColor(mStyle.raised);
+            render();
+        });
         Window window = getWindow();
         if (window != null) {
-            window.setBackgroundDrawable(new ColorDrawable(mSurface));
+            window.setBackgroundDrawable(new ColorDrawable(mStyle.canvas));
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         }
         // A tab moved to a Space, here or from the card, leaves the grid at once.

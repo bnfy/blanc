@@ -48,6 +48,6 @@
         android:padding="@dimen/blanc_walkthrough_close_padding"
         android:scaleType="fitCenter"
         android:src="@drawable/blanc_palette_close"
-        android:tint="@color/blanc_sunrise_text_dim"
+        android:tint="?attr/colorOnSurfaceVariant"
         android:visibility="gone" />
 </FrameLayout>

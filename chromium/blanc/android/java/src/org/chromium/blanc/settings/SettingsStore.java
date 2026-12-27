@@ -18,6 +18,7 @@ import java.util.List;
  */
 @NullMarked
 public final class SettingsStore {
+    public static final String VISUAL_THEME_KEY = "blanc.visual_theme";
     public static final String THEME_KEY = "ui_theme_setting";
     public static final String SEARCH_ENGINE_KEY = "blanc.search_engine";
     public static final String POSITION_KEY = "blanc.island_position";
@@ -35,6 +36,16 @@ public final class SettingsStore {
 
     public SettingsStore(SharedPreferences prefs) {
         mPrefs = prefs;
+    }
+
+    /** Android had no scheme preference before Blanc. A saved Champagne is deliberate. */
+    public String visualTheme() {
+        String id = mPrefs.getString(VISUAL_THEME_KEY, null);
+        return id != null && VisualThemes.IDS.contains(id) ? id : VisualThemes.DEFAULT;
+    }
+
+    public void setVisualTheme(String id) {
+        if (VisualThemes.IDS.contains(id)) mPrefs.edit().putString(VISUAL_THEME_KEY, id).apply();
     }
 
     /** system, light or dark; a stored index out of range reads as the nearest. */

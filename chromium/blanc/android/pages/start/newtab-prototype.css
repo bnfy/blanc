@@ -799,11 +799,13 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
   --kickturn-paint: var(--accent);
   --extras-paper: var(--paper);
 }
-:root:not([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"]):not([data-store-theme]) {
+:root:not([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="golden"], [data-visual-theme="champagne"]):not([data-store-theme]) {
   --kickturn-paint: light-dark(#f04a0a, #ff641f);
+}
+:root[data-visual-theme="champagne"]:not([data-store-theme], [data-platform="android"], [data-platform="ios"]) {
   --extras-paper: light-dark(#fff9ee, #1d1814);
 }
-:root:is([data-store-theme], [data-visual-theme]:not([data-visual-theme="sunrise"], [data-visual-theme="champagne"])):not([data-platform="android"], [data-platform="ios"]) #bbFavorites {
+:root:is([data-store-theme], :not([data-visual-theme="champagne"])):not([data-platform="android"], [data-platform="ios"]) #bbFavorites {
   --shortcut-paper: var(--surface);
   --shortcut-edge: var(--card-border);
   --shortcut-ink: var(--ink);
@@ -1193,7 +1195,9 @@ html:is([data-platform="android"], [data-platform="ios"]) .ledger-body[data-kick
   #customizePopover:popover-open { position-area: none; justify-self: auto; }
   #kickturnOptions #bbBlocked { position: static; text-align: start; }
 }
-html:is([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"]) .ledger-body[data-kickturn] {
+html:is([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="golden"], [data-visual-theme="champagne"]) .ledger-body[data-kickturn] {
   --kickturn-paint: light-dark(#f04a0a, #ff641f);
+}
+html:is([data-platform="android"], [data-platform="ios"])[data-visual-theme="champagne"] .ledger-body[data-kickturn] {
   --extras-paper: light-dark(#fff9ee, #2f2720);
 }

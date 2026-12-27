@@ -29,6 +29,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.chromium.blanc.island.IslandStyle;
+import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
 import org.chromium.build.annotations.NullMarked;
 
@@ -59,7 +60,7 @@ public final class FindCapsule extends Dialog {
         float d = activity.getResources().getDisplayMetrics().density;
         boolean dark = (activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        IslandStyle style = IslandStyle.forTab(privateTab, dark);
+        IslandStyle style = IslandTheme.forTab(privateTab, dark);
         int secondary = (style.text & 0x00FFFFFF) | 0x99000000;
 
         LinearLayout bar = new LinearLayout(activity);
@@ -148,6 +149,18 @@ public final class FindCapsule extends Dialog {
         });
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(frame);
+        IslandTheme.observe(frame, () -> {
+            IslandStyle next = IslandTheme.forTab(privateTab, dark);
+            int dim = (next.text & 0x00FFFFFF) | 0x99000000;
+            capsule.setColor(next.raised);
+            capsule.setStroke(Math.max(1, Math.round(0.5f * d)), next.border);
+            mField.setTextColor(next.text);
+            mField.setHintTextColor(dim);
+            mCount.setTextColor(dim);
+            mPrevious.setImageTintList(ColorStateList.valueOf(next.text));
+            mNext.setImageTintList(ColorStateList.valueOf(next.text));
+            mDone.setTextColor(next.text);
+        });
         Window window = getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));

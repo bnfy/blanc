@@ -30,6 +30,18 @@ public class SettingsStoreTest {
     }
 
     @Test
+    public void allSchemesSurviveRestartWithoutChangingMode() {
+        assertEquals("golden", mStore.visualTheme());
+        mStore.setTheme("dark");
+        for (String id : VisualThemes.IDS) {
+            mStore.setVisualTheme(id);
+            mStore.setVisualTheme("unknown");
+            assertEquals(id, new SettingsStore(mPrefs).visualTheme());
+            assertEquals("dark", mStore.theme());
+        }
+    }
+
+    @Test
     public void themeWritesTheValueTheSlashCommandAndSyncUse() {
         assertEquals("system", mStore.theme());
         mStore.setTheme("dark");

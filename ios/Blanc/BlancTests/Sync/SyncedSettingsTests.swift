@@ -3,6 +3,21 @@ import XCTest
 @testable import Blanc
 
 final class SyncedSettingsTests: XCTestCase {
+  func testChampagneRevisionSurvivesAStaggeredUpgrade() {
+    let legacy = SyncedSettings(payload: .object([
+      ("values", .object([("visualTheme", .string("champagne"))])),
+      ("meta", .object([("visualTheme", .number(5))])),
+    ]))
+    var mac = legacy
+    XCTAssertEqual(mac.resolvedVisualTheme, "golden")
+    mac.stampLocal(key: "visualTheme", value: .string("champagne"), now: 6, tie: "new")
+    var phone = legacy
+    phone.merge(remote: SyncedSettings(payload: mac.payload()))
+    phone.merge(remote: legacy)
+    XCTAssertEqual(phone.resolvedVisualTheme, "champagne")
+    XCTAssertEqual(phone.tieBreakers["visualTheme"], "v2:new")
+  }
+
   func testMergeMatchesDesktopVectors() throws {
     for v in try SyncVectors.load()["settingsMerge"]!.array {
       var local = SyncedSettings(payload: v["input"]!["local"]!)

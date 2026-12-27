@@ -157,7 +157,7 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
   transform: scaleY(.6);
   transition: opacity 120ms ease, transform 180ms ease;
 }
-:root[data-visual-theme="champagne"]:not([data-store-theme]) #splitDivider span { background: light-dark(#ef4b0a, #ff641f); }
+:root:is([data-visual-theme="golden"], [data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme]) #splitDivider span { background: light-dark(#ef4b0a, #ff641f); }
 #splitDivider:is(:hover, :active, :focus-visible) span { opacity: 1; transform: none; }
 #splitDivider:active span { transform: scaleY(1.35); }
 #splitDivider:focus-visible { outline: none; }

@@ -177,7 +177,7 @@ html { --stage-w: 100vw; }
   --glance-surface: color-mix(in srgb, var(--canvas) 76%, var(--surface));
   --glance-mark: var(--accent);
 }
-:root[data-visual-theme="champagne"]:not([data-store-theme]) :is(.glance-card, .glance-picker) {
+:root:is([data-visual-theme="golden"], [data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme]) :is(.glance-card, .glance-picker) {
   --glance-mark: light-dark(#f04a0a, #ff641f);
 }
 .glance-header {
@@ -4031,7 +4031,7 @@ body.permission-surface {
   background: var(--selected);
   color: var(--accent);
 }
-:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
+:root:is([data-visual-theme="golden"], [data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
   :is(#permissionGlyphs, .capture-pop-glyphs) {
   color: #231c11;
   background: #ffc159;
@@ -4318,7 +4318,7 @@ body.fill-status-surface { background: transparent; }
   transform-origin: var(--ws-origin, 85% 100%);
   transition: opacity 140ms ease, transform 340ms cubic-bezier(.2, .9, .25, 1), display 340ms allow-discrete;
 }
-:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
+:root:is([data-visual-theme="golden"], [data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
   #workspaceSwitcher.ws-switcher {
   --ws-active: #ffc159;
   --ws-ink: #231c11;

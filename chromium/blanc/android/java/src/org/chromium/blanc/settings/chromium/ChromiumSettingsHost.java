@@ -104,6 +104,16 @@ final class ChromiumSettingsHost implements BlancSettingsScreen.Host {
     }
 
     @Override
+    public String visualTheme() {
+        return mStore.visualTheme();
+    }
+
+    @Override
+    public void setVisualTheme(String value) {
+        mStore.setVisualTheme(value);
+    }
+
+    @Override
     public String theme() {
         return mStore.theme();
     }

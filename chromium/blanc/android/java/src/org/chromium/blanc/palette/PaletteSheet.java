@@ -49,6 +49,7 @@ import org.chromium.base.ContextUtils;
 import org.chromium.blanc.address.AddressInput;
 import org.chromium.blanc.island.IslandPosition;
 import org.chromium.blanc.island.IslandStyle;
+import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
 import org.chromium.blanc.settings.SearchEngines;
 import org.chromium.blanc.settings.SettingsDestination;
@@ -208,7 +209,7 @@ public final class PaletteSheet extends Dialog {
         mDensity = res.getDisplayMetrics().density;
         boolean dark = (res.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        mStyle = IslandStyle.forTab(tabs.privateSelected(), dark);
+        mStyle = IslandTheme.forTab(tabs.privateSelected(), dark);
 
         mAtTop = IslandPosition.fromSetting(
                         ContextUtils.getAppSharedPreferences().getString(SettingsStore.POSITION_KEY, null))

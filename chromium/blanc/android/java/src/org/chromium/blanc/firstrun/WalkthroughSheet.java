@@ -25,6 +25,7 @@ import org.json.JSONObject;
 
 import org.chromium.base.Callback;
 import org.chromium.blanc.firstrun.WalkthroughFlow.Step;
+import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
 import org.chromium.blanc.settings.SettingsStore;
 import org.chromium.build.annotations.NullMarked;
@@ -100,7 +101,8 @@ public final class WalkthroughSheet {
         mFlow.defaultBrowserChanged(host.isDefaultBrowser());
         mDialog = new Dialog(activity);
         mDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        mRoot = LayoutInflater.from(activity).inflate(R.layout.blanc_walkthrough, null);
+        mDialog.getContext().getTheme().applyStyle(IslandTheme.overlay(), true);
+        mRoot = LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_walkthrough, null);
         mScroll = mRoot.findViewById(R.id.blanc_walkthrough_scroll);
         mContent = mRoot.findViewById(R.id.blanc_walkthrough_content);
         mActions = mRoot.findViewById(R.id.blanc_walkthrough_actions);
@@ -381,11 +383,11 @@ public final class WalkthroughSheet {
     }
 
     private void mark() {
-        mContent.addView(LayoutInflater.from(mActivity).inflate(R.layout.blanc_walkthrough_mark, mContent, false));
+        mContent.addView(LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_walkthrough_mark, mContent, false));
     }
 
     private void title(int id, boolean centered) {
-        TextView view = (TextView) LayoutInflater.from(mActivity).inflate(R.layout.blanc_walkthrough_title, mContent, false);
+        TextView view = (TextView) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_walkthrough_title, mContent, false);
         view.setText(id);
         view.setGravity(centered ? Gravity.CENTER_HORIZONTAL : Gravity.START);
         view.setAccessibilityHeading(true);
@@ -393,7 +395,7 @@ public final class WalkthroughSheet {
     }
 
     private TextView body(String value, boolean centered) {
-        TextView view = (TextView) LayoutInflater.from(mActivity).inflate(R.layout.blanc_walkthrough_body, mContent, false);
+        TextView view = (TextView) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_walkthrough_body, mContent, false);
         view.setText(value);
         view.setGravity(centered ? Gravity.CENTER_HORIZONTAL : Gravity.START);
         mContent.addView(view);
@@ -404,7 +406,7 @@ public final class WalkthroughSheet {
         LinearLayout card = mCard;
         if (card == null) {
             flushNotes();
-            card = (LinearLayout) LayoutInflater.from(mActivity).inflate(R.layout.blanc_sync_card, mContent, false);
+            card = (LinearLayout) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_card, mContent, false);
             mContent.addView(card);
             mCard = card;
         }
@@ -412,7 +414,7 @@ public final class WalkthroughSheet {
     }
 
     private View row(String title, @Nullable String value) {
-        View row = LayoutInflater.from(mActivity).inflate(R.layout.blanc_sync_row, card(), false);
+        View row = LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_row, card(), false);
         ((TextView) row.findViewById(R.id.blanc_sync_row_title)).setText(title);
         if (value != null) {
             TextView shown = row.findViewById(R.id.blanc_sync_row_value);
@@ -439,7 +441,7 @@ public final class WalkthroughSheet {
 
     /** Help under the current card; added once the card is. */
     private void note(String value) {
-        TextView view = (TextView) LayoutInflater.from(mActivity).inflate(R.layout.blanc_sync_note, mContent, false);
+        TextView view = (TextView) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_note, mContent, false);
         view.setText(value);
         mNotes.add(view);
     }
@@ -451,7 +453,7 @@ public final class WalkthroughSheet {
     }
 
     private void primary(int label, String tag, Runnable action) {
-        TextView view = (TextView) LayoutInflater.from(mActivity).inflate(R.layout.blanc_walkthrough_primary, mActions, false);
+        TextView view = (TextView) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_walkthrough_primary, mActions, false);
         view.setText(label);
         view.setTag(tag);
         view.setOnClickListener(v -> action.run());
@@ -459,7 +461,7 @@ public final class WalkthroughSheet {
     }
 
     private void quiet(int label, String tag, Runnable action) {
-        TextView view = (TextView) LayoutInflater.from(mActivity).inflate(R.layout.blanc_walkthrough_quiet, mActions, false);
+        TextView view = (TextView) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_walkthrough_quiet, mActions, false);
         view.setText(label);
         view.setTag(tag);
         view.setOnClickListener(v -> action.run());

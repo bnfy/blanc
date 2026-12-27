@@ -30,9 +30,28 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(store.adblockEnabled, false)
     }
 
-    func testVisualThemeDefaultsToChampagne() {
-        XCTAssertEqual(SettingsStore(directory: tmpDir()).visualTheme, .champagne)
-        XCTAssertEqual(BlancSettingsDefaults.visualTheme, .champagne)
+    func testVisualThemeDefaultsToBlanc() {
+        XCTAssertEqual(SettingsStore(directory: tmpDir()).visualTheme, .golden)
+        XCTAssertEqual(BlancSettingsDefaults.visualTheme, .golden)
+    }
+
+    func testChampagneUpgradesOnceIncludingTheLaunchFrame() throws {
+        let dir = tmpDir()
+        writeJSON(["visualTheme": "champagne", "theme": "dark"], to: dir)
+        XCTAssertEqual(SettingsStore.savedAppearance(directory: dir).visualTheme, .golden)
+        let store = SettingsStore(directory: dir)
+        XCTAssertEqual(store.visualTheme, .golden)
+        let saved = try Data(contentsOf: store.testFileURL)
+        let dict = try XCTUnwrap(JSONSerialization.jsonObject(with: saved) as? [String: Any])
+        XCTAssertEqual(dict["visualTheme"] as? String, "golden")
+        XCTAssertEqual(dict["blancThemeMigrated"] as? Bool, true)
+        XCTAssertEqual(dict.count, 3)
+        XCTAssertEqual(SettingsStore(directory: dir).visualTheme, .golden)
+        store.update(visualTheme: .champagne)
+        store.flush()
+        XCTAssertEqual(SettingsStore.savedAppearance(directory: dir).visualTheme, .champagne)
+        XCTAssertEqual(SettingsStore(directory: dir).visualTheme, .champagne)
+        XCTAssertEqual(SettingsStore(directory: dir).theme, .dark)
     }
 
     func testVisualThemeSurvivesRelaunch() throws {
@@ -52,7 +71,7 @@ final class SettingsStoreTests: XCTestCase {
         let dir = tmpDir()
         writeJSON(["visualTheme": "aurora"], to: dir)
         let store = SettingsStore(directory: dir)
-        XCTAssertEqual(store.visualTheme, .champagne)
+        XCTAssertEqual(store.visualTheme, .golden)
         store.update(adblockEnabled: false)
         store.flush()
         let data = try Data(contentsOf: store.testFileURL)
