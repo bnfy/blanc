@@ -402,8 +402,15 @@ Given('the next Spaces index fetch is held',function(){
  let release;this.heldIndex=new Promise(resolve=>{release=resolve;});this.releaseIndex=release;
  this.sharedFixture.inject({type:'hook',method:'GET',store:'spaces',before:()=>this.heldIndex});
 });
+// Main refuses to leave a Space while any of its pages is still loading, the
+// window's first tab included; that passes, so wait it out (as split-view does).
+async function createSpace(world,name){
+ const made=await waitForValue(()=>world.call('workspaceAction','create',name),
+  result=>result.ok||result.reason!=='active-page',`the ${name} Space to be created`,15000);
+ assert.equal(made.ok,true,JSON.stringify(made));
+}
 Given('a Shared Spaces fixture with local Work and Private Spaces',{timeout:180000},async function(){
- await setup(this,false);const made=await this.call('workspaceAction','create','Private');assert.equal(made.ok,true);
+ await setup(this,false);await createSpace(this,'Private');
 });
 When('I turn on Spaces and groups',{timeout:180000},async function(){
  this.sharedPage??=await settingsPage(this);const page=this.sharedPage;
@@ -444,7 +451,7 @@ Then('the Turn on button waits for the check and sharing is still off',async fun
  assert.equal((await this.call('sharedSpacesTest','state')).shared.enabled,false);
 });
 When('I make a new Space {string}',{timeout:60000},async function(name){
- const made=await this.call('workspaceAction','create',name);assert.equal(made.ok,true);
+ await createSpace(this,name);
 });
 async function sharedOnce(world,name){
  const state=await world.call('sharedSpacesTest','state');if(!state.shared.enabled)return false;
