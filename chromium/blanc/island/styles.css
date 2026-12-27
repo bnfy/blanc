@@ -1996,7 +1996,7 @@ button.insecure-badge {
 /* Internal Glance and Split View pages share the Start Page mark. Clear the legacy mask
    and keep the rays and brush strokes clear of the rounded favicon crop. */
 .favicon.start-page,
-:is(.glance-picker, .glance-tab-identity, .split-row, .vertical-split-row) .favicon.internal {
+:is(.glance-picker, .glance-tab-identity, .split-row, .vertical-split-row, .switcher-tiles) .favicon.internal {
   background: transparent url("icons/blanc-2.svg") center / contain no-repeat;
   mask: none;
   border-radius: 0;
@@ -2120,7 +2120,7 @@ body[data-mode="palette"] #backdrop {
 
 /* Paper and elevation are shared by individual controls only. The rail
    stays on solid canvas and the floating panel keeps its native material. */
-#islandPanel, .vertical-tabs-rail {
+#islandPanel, .vertical-tabs-rail, .switcher-card {
   --island-paper: light-dark(
     color-mix(in srgb, var(--surface-raised) 88%, var(--muted-surface)),
     color-mix(in srgb, var(--text) 8%, var(--surface-raised)));
@@ -4770,10 +4770,16 @@ html[data-surface="glance"] .glance-header {
   left: 24px;
   right: 24px;
   box-sizing: border-box;
-  padding: 12px 12px 10px;
+  /* Fit the row, with room for a four-tile caption even for two tabs.
+     The native glass surface follows this box, including its radius. */
+  width: fit-content;
+  min-width: min(272px, 100% - 48px);
+  max-width: calc(100% - 48px);
+  margin-inline: auto;
+  padding: 7px 8px 10px;
   background: var(--surface-raised);
   border: var(--panel-edge);
-  border-radius: 14px;
+  border-radius: 22px;
   box-shadow: var(--shadow-popover);
   color: var(--text);
   animation: switcher-in 120ms ease-out;
@@ -4782,61 +4788,96 @@ html[data-surface="glance"] .glance-header {
 .switcher-tiles {
   list-style: none;
   margin: 0;
-  padding: 4px 0;
+  padding: 5px 3px 6px;
   display: flex;
-  /* Fewer than eight tiles sit centred; more scroll from the start. */
   justify-content: safe center;
   gap: 8px;
   overflow: hidden;
+  scroll-padding-inline: 3px;
   scroll-behavior: auto;
 }
 .switcher-tile {
+  position: relative;
   flex: 0 0 56px;
   height: 56px;
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  background: var(--accent-dim);
+  border-radius: 14px;
+  background: var(--island-paper);
+  box-shadow: var(--island-lift);
   cursor: pointer;
-  transition: transform 120ms ease-out;
+  transition: transform 100ms ease-out;
+}
+.switcher-tile:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--island-paper));
 }
 .switcher-tile .favicon {
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
+  width: 26px;
+  height: 26px;
 }
-.switcher-tile .favicon.fallback { font-size: 12px; }
+.switcher-tile .favicon.has-icon { border-radius: 5px; }
+.switcher-tile .favicon.fallback {
+  background: transparent;
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 700;
+}
 .switcher-tile[aria-selected="true"] {
   transform: translateY(-2px);
-  background: var(--muted-surface);
-  outline: 2px solid var(--accent);
-  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px var(--accent), var(--island-lift);
+}
+.switcher-tile[aria-selected="true"]::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  width: 12px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--accent);
 }
 .switcher-caption {
+  /* The title never resizes the card as the user cycles through tabs. */
+  contain: inline-size;
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  margin: 4px 7px 0;
+}
+.switcher-copy {
+  flex: 1;
   min-width: 0;
-  margin-top: 8px;
-  font-size: 13px;
+}
+.switcher-title, .switcher-host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .switcher-title {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 650;
 }
 .switcher-host {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--text-dim);
   font-size: 12px;
+  line-height: 16px;
+}
+.switcher-count {
+  flex: none;
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: var(--muted-surface);
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.switcher-count:empty { display: none; }
+@media (forced-colors: active) {
+  .switcher-tile[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .switcher-card { animation: none; }

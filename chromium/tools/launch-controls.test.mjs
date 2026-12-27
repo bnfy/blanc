@@ -597,6 +597,93 @@ async function openDesktop(t, state = {}, locale = 'en') {
   return page;
 }
 
+test('Ctrl+Tab keeps the active tile in view and preserves the Mac glass surface', async t => {
+  const tabs = Array.from({length: 12}, (_, i) => ({
+    id: String(i + 1), title: i ? 'Long title '.repeat(20) + i : 'Start Page',
+    url: i ? 'https://www.site' + i + '.test/article' : 'blanc://newtab/',
+  }));
+  const page = await openDesktop(t, {tabs});
+  await page.evaluate(() => { window.spaceReplies = {tabActivationOrder: [1, 3, 2]}; });
+  const switchTab = (action, direction = 1) =>
+    page.evaluate(([action, direction]) => window.BlancPrototypeHost.tabSwitch(action, direction), [action, direction]);
+  const card = page.frameLocator('#overlay').locator('#switcherCard');
+  const tiles = card.getByRole('option');
+  const selected = card.getByRole('option', {selected: true});
+  const count = card.locator('#switcherCount');
+  await switchTab('step');
+  await card.waitFor();
+  await expectGlassBounds(page, card);
+  const full = await card.boundingBox();
+  assert.equal(full.width, 528);
+  assert.equal(full.height, 124);
+  assert.equal(await card.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  assert.equal(await tiles.count(), 12);
+  assert.equal(await count.textContent(), '2 / 12');
+  assert.equal(await card.locator('#switcherHost').textContent(), 'site2.test');
+  assert.equal(await card.locator('#switcherTitle').evaluate(el => el.scrollWidth > el.clientWidth), true);
+  assert.equal(await tiles.first().locator('.favicon.start-page').count(), 1);
+  const original = await tiles.first().elementHandle();
+  await switchTab('step', -1);
+  assert.equal(await original.getAttribute('aria-selected'), 'true');
+  assert.equal(await count.textContent(), '1 / 12');
+  await switchTab('step', -1);
+  assert.equal(await count.textContent(), '12 / 12');
+  assert.equal(await selected.getAttribute('id'), await card.getByRole('listbox').getAttribute('aria-activedescendant'));
+  const inView = () => selected.evaluate(el => {
+    const tile = el.getBoundingClientRect(), row = el.parentElement.getBoundingClientRect();
+    return tile.left >= row.left && tile.right <= row.right;
+  });
+  assert.ok(await inView());
+  await page.setViewportSize({width: 380, height: 480});
+  await expectGlassBounds(page, card);
+  assert.ok(await inView());
+  await switchTab('step');
+  assert.ok(await inView());
+  assert.equal(await selected.getAttribute('aria-label'), 'Start Page');
+  await switchTab('cancel');
+  await card.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), []);
+
+  await page.evaluate(() => {
+    window.desktopFixture.tabs.length = 3;
+    window.blancPrototypeEvent('nativeGlass', false);
+  });
+  await switchTab('step');
+  await card.waitFor();
+  const compact = await card.boundingBox();
+  assert.equal(compact.width, 272);
+  assert.equal(compact.x + compact.width / 2, 190);
+  assert.notEqual(await card.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  await tiles.last().click();
+  await card.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), [['switchTab', 2]]);
+});
+
+test('Ctrl+Tab follows dark glass over a dark Start Page even in light mode', async t => {
+  const page = await openDesktop(t, {tabs: [
+    {id: '1', title: 'Start Page', url: 'blanc://newtab/'},
+    {id: '2', title: 'Notes', url: 'https://notes.test/'},
+  ]});
+  await page.evaluate(async () => {
+    const icon = document.createElement('canvas');
+    icon.width = icon.height = 16;
+    icon.getContext('2d').fillRect(2, 2, 12, 12);
+    window.desktopFixture.tabs[1].favicon = icon.toDataURL();
+    window.spaceReplies = {tabActivationOrder: []};
+    await window.BlancPrototypeHost.tabSwitch('step');
+  });
+  const overlay = page.frameLocator('#overlay');
+  const icon = overlay.locator('#switcherCard .favicon.monochrome');
+  await icon.waitFor();
+  assert.equal(await icon.evaluate(el => getComputedStyle(el).filter), 'none');
+  await page.evaluate(() => window.BlancPrototypeHost.pageBackdrop(1, {layers: [{color: 'rgb(18, 14, 8)'}]}));
+  await overlay.locator('#switcherCard[data-glass-dark]').waitFor();
+  assert.equal(await icon.evaluate(el => getComputedStyle(el).filter), 'invert(1)');
+  await page.evaluate(() => window.BlancPrototypeHost.tabSwitch('release'));
+  await overlay.locator('#switcherCard').waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), [['switchTab', 2]]);
+});
+
 async function openGroupEditor(t, {rail = false, mode = 'light', locale = 'en', width = 1060, height = 620, spaces = true} = {}) {
   const page = await open(t, '/host.html', {beforeLoad: async page => {
     await page.emulateMedia({colorScheme: mode});

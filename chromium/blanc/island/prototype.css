@@ -268,9 +268,11 @@ html, body { background: transparent; }
   font-size: 14px;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) :is([data-tiles], .vertical-tabs-list, .tab-drag-ghost, .glance-picker, .glance-tab-identity, .split-row) .favicon.monochrome { filter: invert(1); }
+  :root:not([data-theme]) :is([data-tiles], .vertical-tabs-list, .tab-drag-ghost, .glance-picker, .glance-tab-identity, .split-row, .switcher-tiles) .favicon.monochrome { filter: invert(1); }
 }
-:root:is([data-theme="dark"], [data-theme="private"]) :is([data-tiles], .vertical-tabs-list, .tab-drag-ghost, .glance-picker, .glance-tab-identity, .split-row) .favicon.monochrome { filter: invert(1); }
+/* A dark page can also put a light-mode Mac's switcher on dark glass. */
+.switcher-card[data-glass-dark] .favicon.monochrome,
+:root:is([data-theme="dark"], [data-theme="private"]) :is([data-tiles], .vertical-tabs-list, .tab-drag-ghost, .glance-picker, .glance-tab-identity, .split-row, .switcher-tiles) .favicon.monochrome { filter: invert(1); }
 [data-tiles] > .vertical-tab-row.active,
 .island-drag-section[data-tiles] > .island-row.tab-row.active {
   background: var(--island-paper);

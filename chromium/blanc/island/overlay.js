@@ -68,6 +68,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   const switcherTiles = document.getElementById('switcherTiles');
   const switcherTitle = document.getElementById('switcherTitle');
   const switcherHost = document.getElementById('switcherHost');
+  const switcherCount = document.getElementById('switcherCount');
   const switcherStatus = document.getElementById('switcherStatus');
   /** The Ctrl+Tab card's last payload from main: `{ tabIds, pick }`. */
   let switcherModel = null;
@@ -3290,38 +3291,56 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // The Ctrl+Tab card draws main's order and pick as they are; it keeps no
   // order of its own and never takes focus (main reads the keys). A click on a
   // tile is the one thing it sends back.
+  function switcherTile(tab, index) {
+    const li = document.createElement('li');
+    li.className = 'switcher-tile';
+    li.id = `switcher-tile-${index}`;
+    li.dataset.switcherId = tab.id;
+    li.setAttribute('role', 'option');
+    li.setAttribute('aria-selected', 'false');
+    li.setAttribute('aria-label', tab.title || blancI18n.t('tab.untitled'));
+    li.dataset.i18nIgnore = 'aria-label'; // a page title
+    const icon = document.createElement('span');
+    setFavicon(icon, tab);
+    if (icon.classList.contains('has-icon')) window.checkFaviconContrast(icon, tab);
+    icon.setAttribute('aria-hidden', 'true');
+    li.append(icon);
+    li.addEventListener('mousedown', (event) => {
+      event.preventDefault();
+      window.browserAPI.switcherPick(tab.id);
+    });
+    return li;
+  }
+
+  function revealSwitcherPick() {
+    switcherTiles.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  new ResizeObserver(revealSwitcherPick).observe(switcherTiles);
+
   function renderSwitcher({ announce = null, previousPick } = {}) {
     const model = switcherModel;
-    const entries = (model?.tabIds ?? [])
-      .map((id) => state.tabs.find((tab) => tab.id === id))
-      .filter(Boolean);
+    const byId = new Map(state.tabs.map(tab => [tab.id, tab]));
+    const entries = (model?.tabIds ?? []).map(id => byId.get(id)).filter(Boolean);
     const pickId = model?.tabIds[model.pick];
-    const tiles = entries.map((tab, index) => {
-      const li = document.createElement('li');
-      li.className = 'switcher-tile';
-      li.id = `switcher-tile-${index}`;
-      li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', String(tab.id === pickId));
-      li.setAttribute('aria-label', tab.title || blancI18n.t('tab.untitled'));
-      li.dataset.i18nIgnore = 'aria-label'; // a page title
-      const icon = document.createElement('span');
-      setFavicon(icon, tab);
-      li.append(icon);
-      li.addEventListener('mousedown', (event) => {
-        event.preventDefault();
-        window.browserAPI.switcherPick(tab.id);
-      });
-      return li;
-    });
-    switcherTiles.replaceChildren(...tiles);
-    const picked = entries.find((tab) => tab.id === pickId);
+    const picked = byId.get(pickId);
     const pickIndex = entries.indexOf(picked);
+    // A held shortcut should move the selection without remounting icons or
+    // losing the scroll position. Rebuild on a fresh snapshot or changed order.
+    const tiles = switcherTiles.children;
+    if (announce !== 'step' || tiles.length !== entries.length ||
+        entries.some((tab, i) => tiles[i].dataset.switcherId !== String(tab.id))) {
+      switcherTiles.replaceChildren(...entries.map(switcherTile));
+    }
+    switcherTiles.querySelector('[aria-selected="true"]')?.setAttribute('aria-selected', 'false');
     if (pickIndex >= 0) {
-      switcherTiles.setAttribute('aria-activedescendant', `switcher-tile-${pickIndex}`);
-      tiles[pickIndex].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const tile = tiles[pickIndex];
+      tile.setAttribute('aria-selected', 'true');
+      switcherTiles.setAttribute('aria-activedescendant', tile.id);
+      revealSwitcherPick();
     } else {
       switcherTiles.removeAttribute('aria-activedescendant');
     }
+    switcherCount.textContent = picked ? `${pickIndex + 1} / ${entries.length}` : '';
     switcherTitle.textContent = picked ? picked.title || blancI18n.t('tab.untitled') : '';
     switcherTitle.dataset.i18nIgnore = '';
     switcherHost.textContent = picked ? tabDomain(picked) : '';
