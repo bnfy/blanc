@@ -4432,7 +4432,8 @@
       return { visible: !protectedFrame.hidden, host: want?.host ?? null, mode: want?.mode ?? null,
         blancInstalled: want?.blancInstalled === true, playerInstalled: want?.playerInstalled === true,
         installOffered: want?.installOffered === true, install: want?.install ? { ...want.install } : null,
-        site: want?.site ?? null, alwaysOffered: want?.alwaysOffered === true, privateTab: want?.privateTab === true };
+        site: want?.site ?? null, alwaysOffered: want?.alwaysOffered === true, privateTab: want?.privateTab === true,
+        song: want?.song === true };
     },
     openSheet: (name, section) => showSheet(name, section),
     closeSheet: () => hideSheet(),

@@ -61,15 +61,30 @@ inline std::set<std::string>& TestVideoServices() {
   return *hosts;
 }
 
-// Sites that are only a video or music service. One that asks for protected
+// Services that play only music, whose notice says song instead of video.
+inline std::set<std::string>& TestMusicServices() {
+  static base::NoDestructor<std::set<std::string>> hosts;
+  return *hosts;
+}
+inline bool IsMusicService(const GURL& url) {
+  const std::string domain = SiteKeyFor(url);
+  return url.host() == "music.apple.com" || domain == "spotify.com" || domain == "tidal.com" ||
+         TestMusicServices().contains(domain);
+}
+
+// Sites that are only a video or music service, tv.apple.com and
+// music.apple.com by their own host. One that asks for protected
 // playback is about to play some, so its notice does not wait for a media
 // element: some may give up before making one, and they can't be checked
 // without an account. Never a site that also sells or searches.
-inline bool IsVideoService(std::string_view domain) {
-  if (TestVideoServices().contains(std::string(domain))) return true;
+inline bool IsVideoService(const GURL& url) {
+  const std::string domain = SiteKeyFor(url);
+  if (domain.empty()) return false;
+  if (url.host() == "tv.apple.com" || IsMusicService(url)) return true;
+  if (TestVideoServices().contains(domain)) return true;
   static constexpr std::string_view kServices[] = {
       "netflix.com", "disneyplus.com", "hulu.com", "hbomax.com", "max.com", "primevideo.com",
-      "peacocktv.com", "paramountplus.com", "spotify.com", "tidal.com"};
+      "peacocktv.com", "paramountplus.com"};
   for (std::string_view service : kServices) {
     if (domain == service) return true;
   }

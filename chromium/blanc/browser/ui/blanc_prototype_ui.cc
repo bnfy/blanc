@@ -436,11 +436,11 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle.h"
 #include "content/public/browser/navigation_throttle_registry.h"
-#include "content/public/browser/global_routing_id.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_process_host.h"
 #include "content/public/browser/child_process_security_policy.h"
 #include "content/public/browser/restore_type.h"
+#include "content/public/browser/weak_document_ptr.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/render_widget_host_view.h"
@@ -9154,7 +9154,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       Reply(id, true, base::Value(TestProtectedHandoffs().Clone())); return;
     }
     if (quiet_method == "resetProtectedMedia" && quiet_args.empty()) {
-      ProtectedMediaDismissed().clear(); TestProtectedHandoffs().clear(); Reply(id, true, base::Value(true)); return;
+      ProtectedMediaDismissed().clear(); TestProtectedHandoffs().clear();
+      blanc::player::TestVideoServices().clear(); blanc::player::TestMusicServices().clear();
+      Reply(id, true, base::Value(true)); return;
     }
     // The Blanc Player handoff's pure rules (player_handoff_rules.h).
     if (quiet_method == "playerSiteFor" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
@@ -9194,6 +9196,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     }
     if (quiet_method == "addSharedVideoSiteForTest" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
       blanc::player::TestSharedVideoSites().insert(quiet_args[0].GetString()); Reply(id, true, base::Value(true)); return;
+    }
+    if (quiet_method == "addMusicServiceForTest" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      blanc::player::TestMusicServices().insert(quiet_args[0].GetString()); Reply(id, true, base::Value(true)); return;
     }
     if (quiet_method == "addVideoServiceForTest" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
       blanc::player::TestVideoServices().insert(quiet_args[0].GetString()); Reply(id, true, base::Value(true)); return;

@@ -7,7 +7,8 @@
 // Player (mode "beta") keeps the released-Blanc notice, whose words name the
 // beta and the released app apart. The host (host.js) shows this document
 // under the Island and acts on its buttons; nothing here reads the page or
-// takes focus.
+// takes focus. It says song, not video, when only sound was blocked
+// (protected_media.inc decides).
 'use strict';
 (() => {
   const host = window.parent?.BlancPrototypeHost;
@@ -24,18 +25,19 @@
   const later = document.getElementById('protectedLater');
   const card = document.getElementById('protectedNotice');
   let laterAction = 'later', openAction = 'open';
+  const words = 'protectedMedia.' + (state.mode === 'player' ? 'player.' : '') + (state.song ? 'song.' : '');
   if (state.mode === 'player') {
     // Private tabs never offer the companion app. The older beta fallback
     // opens Blanc 1, so neither should display Player artwork.
     if (!state.privateTab) card.classList.add('player-notice');
     const stage = state.install?.stage;
-    const titleKey = state.privateTab ? 'protectedMedia.player.title'
+    const titleKey = state.privateTab ? words + 'title'
       : stage === 'working' ? 'protectedMedia.player.installing'
-      : stage === 'failed' ? 'protectedMedia.player.failed' : 'protectedMedia.player.title';
+      : stage === 'failed' ? 'protectedMedia.player.failed' : words + 'title';
     label(title, titleKey);
     document.title = title.textContent;
     if (state.privateTab) {
-      label(body, 'protectedMedia.player.privateBody');
+      label(body, words + 'privateBody');
       open.remove();
     } else if (stage === 'working') {
       open.remove();
@@ -70,7 +72,7 @@
       open.classList.remove('protected-notice-primary');
       label(open, 'protectedMedia.player.website');
     } else {
-      label(body, 'protectedMedia.player.body');
+      label(body, words + 'body');
       if (state.installOffered) {
         label(open, 'protectedMedia.player.install');
         openAction = 'install';
@@ -86,8 +88,11 @@
         always.addEventListener('click', () => host?.protectedNotice('always'));
       }
     }
-  } else if (state.blancInstalled !== true) {
-    label(open, 'protectedMedia.getBlanc');
+  } else {
+    label(title, words + 'title');
+    document.title = title.textContent;
+    label(body, words + 'body');
+    if (state.blancInstalled !== true) label(open, 'protectedMedia.getBlanc');
   }
   if (always.hidden) always.remove();
   later.addEventListener('click', () => host?.protectedNotice(laterAction));

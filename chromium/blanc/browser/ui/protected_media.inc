@@ -8,12 +8,22 @@
 //
 // The signal is two of Blink's own use counters in one frame, read through a
 // page-load observer, so no renderer code changes: requestMediaKeySystemAccess
-// (WebFeature::kEncryptedMediaSecureOrigin) and a video or audio element,
-// counted when it is made, in the page or not (kHTMLMediaElement). Asking alone
-// is not enough: bot checks list the key systems a browser has on pages with no
-// video (apple.com's store, 2026-12-26). A dedicated video service needs only to
-// ask (IsVideoService). The counter does not name the key system: a player
-// asking only for Clear Key, which the beta can play, is noticed too.
+// (WebFeature::kEncryptedMediaSecureOrigin) and a video or audio element put into
+// the page (kHTMLMediaElementInDocument). Asking alone is not enough: bot checks
+// list the key systems a browser has on pages with no video (apple.com's store,
+// 2026-12-26), and SoundCloud asks while its player stays out of the page. Nor
+// are both: ordinary players ask too (CNN). So the frame's media is looked at
+// (kMediaVerdictProbe): media that works, or an ordinary file waiting to be
+// played, gets no notice, and media that starts working later loses it. A frame of
+// a dedicated video service needs only to ask (IsVideoService) and keeps its
+// notice. The counter does not name the key system: a player asking only for
+// Clear Key, which the beta can play, is noticed too.
+//
+// A player kept out of the page can't be looked at, only heard asking. SoundCloud
+// says nothing about a locked track: it asks, is refused, and asks again for the
+// next in the queue until one plays. Patch 0173 has Blink report every burst of
+// asks, and every ask that repeats one of its burst, so two reports after a
+// click and before anything starts mean the track was refused.
 //
 // Included by blanc_prototype_ui.cc inside its unnamed namespace.
 
@@ -21,6 +31,8 @@ constexpr char kProtectedMediaKey = 0;
 struct ProtectedMediaData : public base::SupportsUserData::Data {
   std::string host;
   bool install_pending = false;
+  bool song = false;      // Only sound was blocked: the notice says song, not video.
+  bool unneeded = false;  // Nothing blocked is left; only the install keeps it.
 };
 
 // Sites the person said Not now to, or handed off, until Blanc quits.
@@ -119,12 +131,28 @@ void RefreshOwnersOf(content::WebContents* contents) {
   }
 }
 
-void NoteProtectedMedia(content::WebContents* contents) {
+// Whether the notice in this tab still waits for an install.
+bool InstallPending(content::WebContents* contents) {
+  auto* data = static_cast<ProtectedMediaData*>(contents->GetUserData(&kProtectedMediaKey));
+  return data && data->install_pending;
+}
+
+void NoteProtectedMedia(content::WebContents* contents, bool song) {
   if (!contents) return;
   const GURL url = contents->GetLastCommittedURL();
   if (!url.SchemeIsHTTPOrHTTPS()) return;
+  // Another frame of the page may have asked first: its install goes on.
+  auto* noted = static_cast<ProtectedMediaData*>(contents->GetUserData(&kProtectedMediaKey));
+  if (noted && noted->host == url.host()) {
+    noted->unneeded = false;
+    if (noted->song == song) return;
+    noted->song = song;
+    RefreshOwnersOf(contents);
+    return;
+  }
   auto data = std::make_unique<ProtectedMediaData>();
   data->host = std::string(url.host());
+  data->song = song;
   contents->SetUserData(&kProtectedMediaKey, std::move(data));
   RefreshOwnersOf(contents);
 }
@@ -163,6 +191,7 @@ base::Value ProtectedMediaFor(BrowserWindowInterface* browser) {
   notice.Set("site", site ? base::Value(*site) : base::Value());
   notice.Set("alwaysOffered", installed && site && !private_tab);
   notice.Set("privateTab", private_tab);
+  notice.Set("song", data->song);
   notice.Set("installOffered", offered);
   if (offered && status.stage != blanc::player::InstallStage::kIdle) {
     notice.Set("install", base::DictValue().Set("stage", working ? "working" : "failed")
@@ -296,6 +325,11 @@ void PlayerInstalledForTab(base::WeakPtr<content::WebContents> page, std::string
   if (!page) return;
   auto* data = static_cast<ProtectedMediaData*>(page->GetUserData(&kProtectedMediaKey));
   if (data) data->install_pending = false;
+  if (data && !installed && data->unneeded) {
+    page->RemoveUserData(&kProtectedMediaKey);
+    RefreshOwnersOf(page.get());
+    return;
+  }
   if (!installed || page->GetBrowserContext()->IsOffTheRecord() ||
       !GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(page.get())) return;
   const GURL url = page->GetLastCommittedURL();
@@ -452,6 +486,82 @@ void MaybeAddPlayerSiteThrottle(content::NavigationThrottleRegistry& registry) {
   registry.AddThrottle(std::make_unique<PlayerSiteThrottle>(registry));
 }
 
+// A frame that asked is first looked at this long after media is in its page, so
+// an ordinary player can load, then a few times more. Media that starts, or a
+// click (a player's Play button), begins the looks again.
+constexpr base::TimeDelta kFirstMediaLook = base::Seconds(3);
+constexpr base::TimeDelta kNextMediaLook = base::Milliseconds(1500);
+constexpr int kMediaLooks = 7;
+// SoundCloud's Next starts the track before once more, and asks about the next one
+// up to 0.8 s after the click. A start counts once this has passed without a refusal.
+constexpr base::TimeDelta kStartSettles = base::Milliseconds(1500);
+// How long after a click an ask still answers it: later ones have another cause.
+constexpr base::TimeDelta kClickAnswered = base::Seconds(10);
+
+// What the frame's own media says, the first that applies:
+//   waiting       has its data and still can't play: it waits for a key
+//   works         media that loaded
+//   loading       media on its way (loading-file: only ordinary files are)
+//   empty         an element with nothing in it, as a refused player leaves, or
+//                 one the page has taken away again
+//   file          only ordinary files not loaded yet, lazy ones included
+// Ordinary media with data ahead of it is ready to play, except for a moment while
+// it decodes (0.7 s at most in the 2026-12-26 measurements), so `waiting` counts
+// only when two looks in a row see it. A data: address is a test for autoplay or a
+// codec, not the page's media. Media in a closed shadow root is not seen.
+constexpr char16_t kMediaVerdictProbe[] = uR"js((() => {
+  const media = [];
+  const visit = root => {
+    for (const e of root.querySelectorAll('*')) {
+      if (e instanceof HTMLMediaElement) media.push(e);
+      if (e.shadowRoot) visit(e.shadowRoot);
+    }
+  };
+  visit(document);
+  const plain = /\.(mp4|m4v|mov|webm|ogv|ogg|mp3|m4a|wav)([?#]|$)/i;
+  const file = m => {
+    const address = m.currentSrc || m.src || m.querySelector('source')?.src || '';
+    if (address) return /^https?:/i.test(address) && !/\.(m3u8|mpd)([?#]|$)/i.test(address);
+    return [m, ...m.querySelectorAll('source')].some(e => Object.values(e.dataset).some(v => plain.test(v)));
+  };
+  const waiting = m => {
+    if (m.mediaKeys || m.error || m.seeking || m.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return false;
+    for (let i = 0; i < m.buffered.length; i++) {
+      if (m.buffered.start(i) <= m.currentTime + 0.1 && m.buffered.end(i) > m.currentTime + 0.5) return true;
+    }
+    return false;
+  };
+  // Sound alone: an audio player, or a file whose data holds no picture.
+  const sound = m => m instanceof HTMLAudioElement ||
+      (m.readyState >= HTMLMediaElement.HAVE_METADATA && !m.videoWidth);
+  // Media still waiting since the look before is locked; two clips that each
+  // stopped for a moment are not. The isolated world keeps what waited.
+  const before = globalThis.blancWaiting ?? new WeakMap(), now = globalThis.blancWaiting = new WeakMap();
+  const own = media.filter(m => !/^data:/i.test(m.currentSrc || m.src));
+  // A test sound the page has taken away again leaves no player behind.
+  if (media.length ? !own.length : globalThis.blancOnlyTests) {
+    globalThis.blancOnlyTests = true;
+    return 'test';
+  }
+  globalThis.blancOnlyTests = false;
+  const verdicts = own.map(m => {
+    if (waiting(m)) {
+      now.set(m, m.currentSrc);
+      return before.get(m) === m.currentSrc ? 'blocked' : 'waiting';
+    }
+    if (m.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return 'works';
+    if (m.readyState === HTMLMediaElement.HAVE_METADATA) return m.paused && !m.mediaKeys ? 'works' : 'loading';
+    if (m.networkState === HTMLMediaElement.NETWORK_LOADING) return file(m) ? 'loading-file' : 'loading';
+    return file(m) && !m.error ? 'file' : 'empty';
+  });
+  const found = new Set(verdicts);
+  // A file that never arrives doesn't speak for an empty player beside it.
+  if (found.has('loading-file') && found.has('empty')) found.add('loading');
+  const verdict = ['blocked', 'waiting', 'works', 'loading', 'loading-file', 'empty', 'file'].find(v => found.has(v)) ?? 'empty';
+  const players = own.filter((_, i) => verdicts[i] === verdict);
+  return players.length && players.every(sound) ? verdict + ' sound' : verdict;
+})())js";
+
 class ProtectedMediaObserver : public page_load_metrics::PageLoadMetricsObserver {
  public:
   ProtectedMediaObserver();
@@ -461,12 +571,60 @@ class ProtectedMediaObserver : public page_load_metrics::PageLoadMetricsObserver
   ObservePolicy OnCommit(content::NavigationHandle* navigation_handle) override;
   void OnFeaturesUsageObserved(content::RenderFrameHost* rfh,
                                const std::vector<blink::UseCounterFeature>& features) override;
+  void MediaStartedPlaying(const content::WebContentsObserver::MediaPlayerInfo& video_type,
+                           content::RenderFrameHost* rfh) override;
+  void FrameReceivedUserActivation(content::RenderFrameHost* rfh) override;
+  void OnDidFinishSubFrameNavigation(content::NavigationHandle* navigation_handle) override;
+  void OnRenderFrameDeleted(content::RenderFrameHost* rfh) override;
 
  private:
-  // The page's frames that asked for protected playback, and those that made a
-  // video or audio element. Each arrives once per document, in either order.
-  std::set<content::GlobalRenderFrameHostId> asked_;
-  std::set<content::GlobalRenderFrameHostId> has_media_;
+  // One document of the page, the main frame's or a subframe's. A frame that
+  // navigates starts over, even where Chromium keeps its host.
+  struct Document {
+    content::WeakDocumentPtr document;
+    bool asked = false;      // It called requestMediaKeySystemAccess.
+    bool made_media = false;  // It made a video or audio element,
+    bool has_media = false;   // and put one into the page.
+    bool service = false;    // A dedicated video service: asking was enough.
+    bool noted = false;      // The notice is for it,
+    bool song = false;       // and only its sound was blocked.
+    bool only_tests = false; // Its page holds only data: sounds, tried to test autoplay.
+    int attempt = 0;         // What it asked to play, to tell late looks apart.
+    bool works = false;      // Judged to play; only media waiting for a key changes that.
+    bool look_due = false;
+    int looks = 0;
+    // Since the last click, until something starts:
+    bool clicked = false;
+    int clicks = 0;  // Every click, to tell them apart.
+    base::TimeTicks clicked_at;
+    bool replacing = false;  // It hasn't asked since that click.
+    int asks = 0;
+    bool refused = false;  // It asked again with nothing started.
+    bool skipped = false;  // The notice is for that, until a choice plays.
+  };
+  Document* Find(content::RenderFrameHost* rfh);
+  Document& FindOrAdd(content::RenderFrameHost* rfh);
+  void LookAgain(content::RenderFrameHost* rfh, base::TimeDelta delay);
+  void LookLater(Document& document, base::TimeDelta delay);
+  void Look(content::WeakDocumentPtr document, int attempt);
+  void Looked(content::WeakDocumentPtr document, int attempt, base::Value verdict);
+  void Judge(Document& document, const std::string& found);
+  // Whether its player is in the page, where it can be looked at.
+  static bool InPage(const Document& document) { return document.has_media && !document.only_tests; }
+  void Note(Document& document, bool song);
+  void NoteIfRefused(Document& document);
+  // One blocked picture is enough to call it a video.
+  bool OnlySound() const;
+  // After Not now nothing is shown on that site, so nothing is looked at.
+  bool Dismissed();
+  void StartSettled(content::WeakDocumentPtr document, int click);
+  // Forgets documents that are gone, and their notice with them. `frame` is any
+  // frame of the page; `deleted` names one that keeps its document after a crash.
+  void ForgetGoneDocuments(content::RenderFrameHost* frame, content::RenderFrameHost* deleted);
+  void DropNoticeIfUnneeded();
+
+  std::vector<Document> documents_;
+  base::WeakPtrFactory<ProtectedMediaObserver> weak_factory_{this};
 };
 
 ProtectedMediaObserver::ProtectedMediaObserver() = default;
@@ -489,25 +647,219 @@ page_load_metrics::PageLoadMetricsObserver::ObservePolicy ProtectedMediaObserver
   return STOP_OBSERVING;
 }
 
+ProtectedMediaObserver::Document* ProtectedMediaObserver::Find(content::RenderFrameHost* rfh) {
+  if (!rfh) return nullptr;
+  for (Document& document : documents_) {
+    if (document.document.AsRenderFrameHostIfValid() == rfh) return &document;
+  }
+  return nullptr;
+}
+
+ProtectedMediaObserver::Document& ProtectedMediaObserver::FindOrAdd(content::RenderFrameHost* rfh) {
+  if (Document* found = Find(rfh)) return *found;
+  Document& added = documents_.emplace_back();
+  added.document = rfh->GetWeakDocumentPtr();
+  return added;
+}
+
 void ProtectedMediaObserver::OnFeaturesUsageObserved(content::RenderFrameHost* rfh,
                                                      const std::vector<blink::UseCounterFeature>& features) {
-  if (!rfh) return;
-  const content::GlobalRenderFrameHostId frame = rfh->GetGlobalId();
-  bool news = false;
-  for (const auto& feature : features) {
-    if (feature.type() != blink::mojom::UseCounterFeatureType::kWebFeature) continue;
-    if (feature.value() == static_cast<blink::UseCounterFeature::EnumValue>(
-                               blink::mojom::WebFeature::kEncryptedMediaSecureOrigin)) {
-      news |= asked_.insert(frame).second;
-    } else if (feature.value() == static_cast<blink::UseCounterFeature::EnumValue>(
-                                      blink::mojom::WebFeature::kHTMLMediaElement)) {
-      news |= has_media_.insert(frame).second;
+  const auto reports = [&features](blink::mojom::WebFeature wanted) {
+    return static_cast<int>(std::ranges::count_if(features, [wanted](const blink::UseCounterFeature& feature) {
+      return feature.type() == blink::mojom::UseCounterFeatureType::kWebFeature &&
+             feature.value() == static_cast<blink::UseCounterFeature::EnumValue>(wanted);
+    }));
+  };
+  const int asks = reports(blink::mojom::WebFeature::kEncryptedMediaSecureOrigin);
+  const bool made_media = reports(blink::mojom::WebFeature::kHTMLMediaElement) > 0;
+  const bool in_page = reports(blink::mojom::WebFeature::kHTMLMediaElementInDocument) > 0;
+  if (!rfh || (!asks && !made_media && !in_page)) return;
+  Document& document = FindOrAdd(rfh);
+  const bool both = document.asked && document.has_media;
+  document.asked |= asks > 0;
+  document.made_media |= made_media;
+  document.has_media |= in_page;
+  if (!document.asked || document.service) return;
+  // The frame that asked decides, not the page around it: a player embedded in
+  // another site counts, and another site's frame in a service's page does not.
+  if (blanc::player::IsVideoService(rfh->GetLastCommittedURL())) {
+    document.service = true;
+    Note(document, blanc::player::IsMusicService(rfh->GetLastCommittedURL()));
+    return;
+  }
+  const bool answers = document.clicked && base::TimeTicks::Now() - document.clicked_at < kClickAnswered;
+  if (answers) document.asks += asks;
+  if (document.has_media) {
+    // A player that asks after a click is starting something else, which what
+    // worked before doesn't speak for, nor a look already on its way.
+    if (both && asks && answers && document.replacing && !document.only_tests) {
+      document.works = document.replacing = document.look_due = false;
+      ++document.attempt;
     }
+    if (!both || asks) LookAgain(rfh, kFirstMediaLook);
+    if (!document.only_tests) return;
   }
-  if (!news || !asked_.contains(frame)) return;
+  NoteIfRefused(document);
+}
+
+// A player outside the page that asked again before anything started.
+void ProtectedMediaObserver::NoteIfRefused(Document& document) {
+  if (!document.clicked || !document.made_media || document.asks < 2 || document.refused) return;
+  document.refused = document.skipped = true;
+  // Nobody can watch a player that isn't in the page: it plays sound.
+  Note(document, /*song=*/true);
+}
+
+void ProtectedMediaObserver::Note(Document& document, bool song) {
+  document.noted = true;
+  document.song = song;
+  NoteProtectedMedia(GetDelegate().GetWebContents(), OnlySound());
+}
+
+bool ProtectedMediaObserver::OnlySound() const {
+  return std::ranges::none_of(documents_, [](const Document& document) { return document.noted && !document.song; });
+}
+
+void ProtectedMediaObserver::MediaStartedPlaying(const content::WebContentsObserver::MediaPlayerInfo& video_type,
+                                                 content::RenderFrameHost* rfh) {
+  LookAgain(rfh, kNextMediaLook);
+  Document* document = Find(rfh);
+  if (!document || InPage(*document) || document->service || !document->clicked) return;
+  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+      FROM_HERE,
+      base::BindOnce(&ProtectedMediaObserver::StartSettled, weak_factory_.GetWeakPtr(), document->document,
+                     document->clicks),
+      kStartSettles);
+}
+
+// Outside the page, what the person chose has started. After a refusal it is
+// another track, and the notice stays for the one they chose.
+void ProtectedMediaObserver::StartSettled(content::WeakDocumentPtr document, int click) {
+  auto* rfh = document.AsRenderFrameHostIfValid();
+  Document* found = Find(rfh);
+  if (!found || !rfh->IsActive() || found->clicks != click || found->refused) return;
+  if (InPage(*found) || found->service) return;
+  found->clicked = found->noted = found->skipped = false;
+  found->asks = 0;
+  DropNoticeIfUnneeded();
+}
+
+void ProtectedMediaObserver::FrameReceivedUserActivation(content::RenderFrameHost* rfh) {
+  if (!rfh) return;
+  Document& document = FindOrAdd(rfh);
+  document.clicked = document.replacing = true;
+  document.clicked_at = base::TimeTicks::Now();
+  ++document.clicks;
+  document.asks = 0;
+  document.refused = false;
+  LookAgain(rfh, kFirstMediaLook);
+}
+
+void ProtectedMediaObserver::OnDidFinishSubFrameNavigation(content::NavigationHandle* navigation_handle) {
+  ForgetGoneDocuments(navigation_handle->GetParentFrameOrOuterDocument(), nullptr);
+}
+
+void ProtectedMediaObserver::OnRenderFrameDeleted(content::RenderFrameHost* rfh) {
+  ForgetGoneDocuments(rfh, rfh);
+}
+
+void ProtectedMediaObserver::LookAgain(content::RenderFrameHost* rfh, base::TimeDelta delay) {
+  Document* document = Find(rfh);
+  if (!document || !document->asked || !document->has_media || document->service) return;
+  document->looks = 0;
+  LookLater(*document, delay);
+}
+
+bool ProtectedMediaObserver::Dismissed() {
   auto* contents = GetDelegate().GetWebContents();
-  if (has_media_.contains(frame) ||
-      (contents && blanc::player::IsVideoService(blanc::player::SiteKeyFor(contents->GetLastCommittedURL())))) {
-    NoteProtectedMedia(contents);
+  return !contents || (!InstallPending(contents) && ProtectedMediaDismissed().contains(
+                                                        std::string(contents->GetLastCommittedURL().host())));
+}
+
+void ProtectedMediaObserver::LookLater(Document& document, base::TimeDelta delay) {
+  if (document.look_due || Dismissed()) return;
+  document.look_due = true;
+  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+      FROM_HERE,
+      base::BindOnce(&ProtectedMediaObserver::Look, weak_factory_.GetWeakPtr(), document.document, document.attempt),
+      delay);
+}
+
+void ProtectedMediaObserver::Look(content::WeakDocumentPtr document, int attempt) {
+  auto* rfh = document.AsRenderFrameHostIfValid();
+  Document* found = Find(rfh);
+  if (!found || found->attempt != attempt) return;
+  found->look_due = false;
+  // Not while the page waits in the back/forward cache behind another one.
+  if (!rfh->IsRenderFrameLive() || !rfh->IsActive() || Dismissed()) return;
+  rfh->ExecuteJavaScriptInIsolatedWorld(
+      kMediaVerdictProbe, base::BindOnce(&ProtectedMediaObserver::Looked, weak_factory_.GetWeakPtr(), document, attempt),
+      ISOLATED_WORLD_ID_CHROME_INTERNAL);
+}
+
+void ProtectedMediaObserver::Looked(content::WeakDocumentPtr document, int attempt, base::Value verdict) {
+  auto* rfh = document.AsRenderFrameHostIfValid();
+  Document* found = Find(rfh);
+  if (found && found->attempt == attempt && rfh->IsActive() && verdict.is_string()) {
+    Judge(*found, verdict.GetString());
   }
+}
+
+void ProtectedMediaObserver::Judge(Document& document, const std::string& found) {
+  constexpr std::string_view kSound = " sound";
+  const bool sound = found.ends_with(kSound);
+  const std::string verdict = found.substr(0, found.size() - (sound ? kSound.size() : 0));
+  document.only_tests = verdict == "test";
+  auto* contents = GetDelegate().GetWebContents();
+  if (!contents) return;
+  const bool last = ++document.looks >= kMediaLooks;
+  const bool waiting = verdict == "waiting";
+  const bool blocked = verdict == "blocked";
+  // The second look at waiting media always comes, though not without end.
+  if (!last || (waiting && document.looks < 2 * kMediaLooks)) LookLater(document, kNextMediaLook);
+  if (waiting) return;
+  if (!last && (verdict == "loading" || verdict == "loading-file")) return;
+  if (verdict == "works" || verdict == "file" || verdict == "loading-file" || verdict == "test") {
+    // Beside test sounds alone the player is elsewhere: what it was refused stands.
+    document.works = !document.only_tests;
+    if (document.only_tests) NoteIfRefused(document);
+    if (document.only_tests && document.skipped) return;
+    document.noted = false;
+    DropNoticeIfUnneeded();
+    return;
+  }
+  // An ordinary player is empty between two clips.
+  if (document.noted ? !blocked || document.song == sound : document.works && !blocked) return;
+  document.works = document.skipped = false;
+  Note(document, sound);
+}
+
+void ProtectedMediaObserver::ForgetGoneDocuments(content::RenderFrameHost* frame, content::RenderFrameHost* deleted) {
+  // The tab's notice is the page's on screen, not one's in the back/forward cache.
+  if (!frame || !frame->GetOutermostMainFrame()->IsActive()) return;
+  bool noted = false;
+  std::erase_if(documents_, [&noted, deleted](const Document& d) {
+    auto* rfh = d.document.AsRenderFrameHostIfValid();
+    const bool gone = !rfh || rfh == deleted || !rfh->IsActive();
+    noted |= gone && d.noted;
+    return gone;
+  });
+  if (noted) DropNoticeIfUnneeded();
+}
+
+void ProtectedMediaObserver::DropNoticeIfUnneeded() {
+  auto* contents = GetDelegate().GetWebContents();
+  if (!contents) return;
+  if (std::ranges::any_of(documents_, &Document::noted)) {
+    // What is left may be a video where a song was, or the other way round.
+    if (contents->GetUserData(&kProtectedMediaKey)) NoteProtectedMedia(contents, OnlySound());
+    return;
+  }
+  // An install the person started from this notice keeps it.
+  auto* data = static_cast<ProtectedMediaData*>(contents->GetUserData(&kProtectedMediaKey));
+  if (!data) return;
+  data->unneeded = true;
+  if (data->install_pending) return;
+  contents->RemoveUserData(&kProtectedMediaKey);
+  RefreshOwnersOf(contents);
 }

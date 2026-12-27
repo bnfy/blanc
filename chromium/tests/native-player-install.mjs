@@ -43,7 +43,7 @@ const serve = (req, res) => {
     return;
   }
   res.writeHead(200, {'Content-Type': 'text/html'});
-  res.end(req.url.startsWith('/protected') ? `<title>Protected</title><video></video><script>
+  res.end(req.url.startsWith('/framed') ? '<title>Framed</title><iframe src="/protected?frame"></iframe>' : req.url.startsWith('/protected') ? `<title>Protected</title><video></video><script>
     navigator.requestMediaKeySystemAccess('com.widevine.alpha', [{initDataTypes:['cenc'],
     videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}]}]).catch(()=>{});
     </script>` : '<title>Plain</title>');
@@ -144,6 +144,26 @@ async function noticeChecks() {
   await shown(offer);
   assert.deepEqual(await handoffs(), []);
   result.checks.push('Cancel restores the offer without dismissing the site');
+  if (process.platform !== 'linux') {
+    // The player goes while Player installs: the progress stays, and Cancel has nothing left to offer.
+    await configure();
+    const framed = await w.call('openTab', f.base + '/framed');
+    await shown(offer);
+    await press('protectedOpen');
+    await halfway();
+    await working();
+    const page = await f.connectTarget((await f.targets()).find(t => t.type === 'page' && t.url === f.base + '/framed'));
+    await page.eval("document.querySelector('iframe').remove(); true");
+    page.close();
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    await working();
+    await press('protectedLater');
+    await w.waitFor(() => read(f.host), n => n === null, 'no offer once the player is gone');
+    await w.call('closeTab', framed);
+    await w.call('activateTab', tab);
+    await shown(offer);
+    result.checks.push('cancelling after the player has gone offers nothing');
+  }
 
   await configure('', 'fails');
   await press('protectedOpen');

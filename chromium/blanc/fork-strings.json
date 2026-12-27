@@ -127,6 +127,46 @@
     "it": "Scarica da blanc.day",
     "pt-BR": "Baixar em blanc.day"
   },
+  "protectedMedia.song.title": {
+    "en": "Blanc Beta can't play this song yet",
+    "de": "Blanc Beta kann diesen Song noch nicht abspielen",
+    "es": "Blanc Beta todavía no puede reproducir esta canción",
+    "fr": "Blanc Beta ne peut pas encore lire cette chanson",
+    "it": "Blanc Beta non può ancora riprodurre questo brano",
+    "pt-BR": "O Blanc Beta ainda não reproduz esta música"
+  },
+  "protectedMedia.song.body": {
+    "en": "Protected music works in the released Blanc app.",
+    "de": "Geschützte Musik läuft in der veröffentlichten Blanc-App.",
+    "es": "La música protegida funciona en la app Blanc publicada.",
+    "fr": "La musique protégée fonctionne dans l'app Blanc publiée.",
+    "it": "La musica protetta funziona nell'app Blanc pubblicata.",
+    "pt-BR": "Música protegida funciona no app Blanc lançado."
+  },
+  "protectedMedia.player.song.title": {
+    "en": "Blanc can't play this song",
+    "de": "Blanc kann diesen Song nicht abspielen",
+    "es": "Blanc no puede reproducir esta canción",
+    "fr": "Blanc ne peut pas lire cette chanson",
+    "it": "Blanc non può riprodurre questo brano",
+    "pt-BR": "O Blanc não consegue reproduzir esta música"
+  },
+  "protectedMedia.player.song.body": {
+    "en": "Protected music plays in Blanc Player, a small companion app.",
+    "de": "Geschützte Musik läuft in Blanc Player, einer kleinen Begleit-App.",
+    "es": "La música protegida se reproduce en Blanc Player, una pequeña app complementaria.",
+    "fr": "La musique protégée se lit dans Blanc Player, une petite app compagnon.",
+    "it": "La musica protetta si riproduce in Blanc Player, una piccola app complementare.",
+    "pt-BR": "Música protegida é reproduzida no Blanc Player, um pequeno app complementar."
+  },
+  "protectedMedia.player.song.privateBody": {
+    "en": "Protected music doesn't play in private tabs.",
+    "de": "Geschützte Musik läuft nicht in privaten Tabs.",
+    "es": "La música protegida no se reproduce en pestañas privadas.",
+    "fr": "La musique protégée ne se lit pas dans les onglets privés.",
+    "it": "La musica protetta non si riproduce nelle schede private.",
+    "pt-BR": "Música protegida não é reproduzida em abas privadas."
+  },
   "settings.profileImport.title": {
     "en": "Bring your data from the released Blanc app",
     "de": "Daten aus der veröffentlichten Blanc-App übernehmen",

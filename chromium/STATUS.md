@@ -21,6 +21,50 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-26 — The protected-video notice shows for what Blanc can't play, SoundCloud's locked tracks included, and not beside media that works; unreleased.**
+  Ordinary players ask about protected playback too, so CNN's front page showed the
+  notice over videos that play, and SoundCloud showed it over a player that works.
+  *Media in the page.* The second signal is now a video or audio element put into
+  the page (`kHTMLMediaElementInDocument`). Such a frame has its media looked at
+  after three seconds and a few times more, and again after a click, a new ask or a
+  start (`kMediaVerdictProbe`, `protected_media.inc`): media that works, or an
+  ordinary file waiting to be played, gets no notice, and a notice already shown goes
+  when its media starts working or its frame goes. Locked media is known by its
+  state: it has its data and still isn't ready to play, in two looks 1.5 seconds
+  apart. Ordinary media looked like that for 0.7 seconds at most, on a 30 KB/s
+  connection, and for 0.3 on eight live sites. The `encrypted` event isn't used: the
+  locked Vimeo video checked never sends one.
+  *Players kept out of the page.* SoundCloud keeps its player to itself and says
+  nothing about a locked track: refused, it asks again for the next in the queue,
+  30 to 750 ms later, until one plays. Chromium reports a use counter once per page,
+  so patch 0173 has Blink report every burst of asks, and every ask that repeats one
+  of its burst. Two reports after a click and before anything starts mean the
+  track was refused. An ordinary track asked at most once per press in every one
+  tried. The notice stays while the substitute plays and goes when the person's next
+  choice does. The frame that asks, not the page around it, decides whether it is one
+  of the ten services.
+  *The words.* The notice says "Blanc can't play this song" and "Protected music
+  plays in Blanc Player" (owner, 2026-12-26), in all six languages, on Spotify, TIDAL
+  and Apple Music, for locked sound in the page and for a player kept out of it;
+  everything else still says video, a TIDAL music video being the exception.
+  Patch totals: 164 desktop patches touching 527
+  files (889 file diffs, 1,662 hunks), counted with `patches/baseline/`. It was reviewed
+  before the push. Declined as rare, or because the fix would bring back
+  notices on ordinary pages: an empty player beside a loaded, paused clip; a player
+  swapped in more than three seconds after the click; asks made in the quarter
+  second before a click; and a player added and removed between two looks on a page
+  that had only a test sound.
+  Checked on the Mac Studio's prototype `macos-cf9913428a4b0d86`:
+  `native-protected-media` 44 and `native-player-install` 21. Live pages, in a
+  launch without test hooks: no notice on Apple's store, CNN, an ordinary Vimeo
+  video, ordinary SoundCloud tracks or Bitmovin's DRM demo, which without protected
+  playback switches to a "No DRM" stream that plays; the notice on open.spotify.com,
+  tv.apple.com, Shaka's Widevine demo, a locked Vimeo video (76979871) and locked
+  SoundCloud tracks. **Known limits:** media in a closed shadow root isn't seen, and
+  another site's player outside its page gets the notice only if it asks again as
+  SoundCloud's does. Not checked: a locked SoundCloud track in Blanc Player,
+  signed-in playback on the ten services, the translations by a native speaker, and
+  Windows and Linux, which share this code.
 - **2026-12-26 — The protected-video notice no longer shows on pages that have no video; unreleased.**
   Apple's store (`/shop/buy-mac/macbook-pro-proled-xdr`) showed "Blanc can't play
   this video" with no video on the page. Its bot check (`/shop/shld/v3/verify.js`)
@@ -38,8 +82,8 @@ hardware stays pending.
   `native-player-install` 20, and the live pages in a launch without test hooks:
   Apple's store shows no notice (it did on `macos-e78b10c32b8682a8`), while
   open.spotify.com, tv.apple.com and Bitmovin's DRM demo still do. Public Blanc
-  Beta 2.0.0-beta.33 has the fault. **Still open:** a page whose own frame has an
-  ordinary video and also runs such a bot check still gets the notice. Not checked:
+  Beta 2.0.0-beta.33 has the fault. A page whose own frame has an ordinary video
+  and also runs such a bot check is the entry above. Not checked:
   signed-in playback on the ten services, and Windows and Linux, which share this
   code.
 - **2026-12-26 — The handoff link and import checks pass in a running Windows browser and on arm64 Linux; no code change.**
