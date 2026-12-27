@@ -4079,6 +4079,22 @@
     "it": "Condivisione di uno schermo",
     "pt-BR": "Compartilhando uma tela"
   },
+  "history.archive.empty": {
+    "en": "No archived tabs yet",
+    "de": "Noch keine archivierten Tabs",
+    "es": "Aún no hay pestañas archivadas",
+    "fr": "Aucun onglet archivé pour le moment",
+    "it": "Nessuna scheda archiviata",
+    "pt-BR": "Nenhuma aba arquivada ainda"
+  },
+  "history.archive.settings": {
+    "en": "Choose when to archive inactive tabs in Settings → Appearance.",
+    "de": "Unter Einstellungen → Darstellung legst du fest, wann inaktive Tabs archiviert werden.",
+    "es": "Elige cuándo archivar las pestañas inactivas en Configuración → Aspecto.",
+    "fr": "Choisissez quand archiver les onglets inactifs dans Réglages → Apparence.",
+    "it": "Scegli quando archiviare le schede inattive in Impostazioni → Aspetto.",
+    "pt-BR": "Escolha quando arquivar abas inativas em Configurações → Aparência."
+  },
   "find.noMatches": {
     "en": "No matches",
     "de": "Keine Treffer",

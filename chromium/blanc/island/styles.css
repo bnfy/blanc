@@ -1996,7 +1996,7 @@ button.insecure-badge {
 /* Internal Glance and Split View pages share the Start Page mark. Clear the legacy mask
    and keep the rays and brush strokes clear of the rounded favicon crop. */
 .favicon.start-page,
-:is(.glance-picker, .glance-tab-identity, .split-row, .vertical-split-row, .switcher-tiles) .favicon.internal {
+:is(.glance-picker, .glance-tab-identity, .split-row, .vertical-split-row, .switcher-tiles, .closed-row) .favicon.internal {
   background: transparent url("icons/blanc-2.svg") center / contain no-repeat;
   mask: none;
   border-radius: 0;
@@ -2715,8 +2715,6 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.97
   text-align: center;
 }
 .island-group-band .ghead-kbd { font-weight: 500; font-size: 11px; }
-.closed-band .ghead-toggle { color: var(--text-dim); }
-.closed-band .island-ghead:hover .ghead-toggle { color: var(--text); }
 .island-furniture {
   margin-top: 6px;
 }
@@ -2972,47 +2970,93 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   stroke-linejoin: round;
 }
 
-/* Recently-closed section: quiet rows that brighten on hover. Recovery tiers
-   stay internal; each row exposes only Reopen and Forget. */
-.closed-row { opacity: 0.7; }
-.closed-row:hover { opacity: 1; }
+/* These are insets inside the Island. Leave its native glass surface clear. */
+.closed-band, .archive-notice { container: recovery / inline-size; }
+.closed-band .ghead-toggle { flex: 1; font-size: 13px; font-weight: 700; }
+.closed-band .ghead-n { margin-inline-start: auto; }
+.closed-band .island-ghead { min-height: 34px; padding-block: 4px; }
+.closed-band .island-ghead:hover .ghead-name { color: var(--accent); }
 .closed-glyph {
-  width: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.8;
-  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
 }
 .closed-glyph svg {
-  width: 13px;
-  height: 13px;
+  width: 16px;
+  height: 16px;
   stroke: currentColor;
-  stroke-width: 1.25;
+  stroke-width: 1.5;
   fill: none;
 }
-.closed-row .closed-count { flex: none; }
-.closed-clear {
-  color: var(--text-dim);
-  font-family: var(--font-text);
-  font-size: 11px;
-  opacity: 0.7;
-  padding: 2px 4px;
+:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme]) .closed-glyph {
+  color: light-dark(#e44508, #ff7942);
+}
+.closed-row .favicon { width: 18px; height: 18px; }
+.closed-row .favicon.fallback {
+  background: var(--island-paper);
+  box-shadow: inset 0 0 0 1px var(--island-edge);
+  border-radius: 6px;
+  font-size: 10px;
+}
+.closed-row .row-primary { gap: 8px; min-height: 21px; border-radius: 6px; }
+.closed-row:is(:hover, :focus-within) { background: var(--island-paper); box-shadow: var(--island-lift); }
+.closed-row .row-sub { flex: none; font-variant-numeric: tabular-nums; }
+.closed-row .closed-count {
+  background: var(--island-edge);
+  color: var(--text);
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+}
+.closed-row .closed-forget, .archive-notice .row-close { opacity: 1; border-radius: var(--radius-full); }
+.closed-clear, .archive-notice-view {
+  background: var(--island-paper);
+  box-shadow: inset 0 0 0 1px var(--island-edge);
+  color: var(--text);
+  border-radius: var(--radius-full);
+  font: 600 12px/1.25 var(--font-text);
+  padding: 5px 11px;
   flex: 0 0 auto;
 }
-.closed-clear:hover,
-.closed-clear:focus-visible { color: var(--text); opacity: 1; }
+.closed-clear:hover, .archive-notice-view:hover { box-shadow: inset 0 0 0 1px currentColor; }
 
 /* F52 spec D6: the one-time "Blanc archived N tabs" band at the top of the
    resting list. Recently closed's band and glyph, but a notice reads at full
    strength and keeps its two actions visible without hover. */
-.archive-notice .island-row { cursor: default; }
+.archive-notice .island-row {
+  cursor: default;
+  padding: 6px 8px;
+  gap: 8px;
+}
 .archive-notice .island-row:hover { background: transparent; }
-.archive-notice .row-title { color: var(--text); }
-.archive-notice .archive-notice-view { margin-left: auto; color: var(--text); opacity: 1; }
-.archive-notice .archive-notice-view:hover,
-.archive-notice .archive-notice-view:focus-visible { text-decoration: underline; }
-.archive-notice .row-close { opacity: 1; }
+.archive-notice .closed-glyph {
+  width: 30px; height: 30px; border-radius: 10px;
+  background: var(--island-paper); box-shadow: var(--island-lift);
+}
+.archive-notice .row-title {
+  font-weight: 650; mask: none; white-space: normal; overflow-wrap: anywhere;
+}
+.archive-notice .archive-notice-view {
+  background: var(--text); color: var(--surface-raised); padding: 7px 13px;
+}
+/* The Mac traffic lights can reduce panel width independently of the window. */
+@container recovery (width < 350px) {
+  .closed-band .island-ghead { flex-wrap: wrap; gap: 4px; }
+  .closed-band .ghead-toggle { flex-basis: 100%; min-height: 26px; }
+  .closed-band .ghead-name { white-space: normal; }
+  .closed-band .closed-row { padding-left: 8px; }
+  .closed-row .row-primary { display: grid; grid-template-columns: 18px minmax(0, 1fr); row-gap: 3px; }
+  .closed-row .row-title { mask: none; text-overflow: ellipsis; }
+  .closed-row .row-sub { grid-column: 2; justify-self: start; }
+  .archive-notice .island-row {
+    display: grid; grid-template-columns: auto 1fr auto;
+  }
+  .archive-notice-view { grid-column: 2; justify-self: start; }
+  .archive-notice-dismiss { grid-area: 1 / 3; }
+}
 
 /* Group results size to their text (flex 0 0 auto), so the overflow fade
    above would wash out every name's tail — exempt them. */
