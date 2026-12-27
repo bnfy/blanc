@@ -17,7 +17,7 @@ const NAME = 'Blanc Player';
 // Player's own version, not Blanc's: Player is released on its own from main
 // (owner, December 22, 2026). scripts/release-player.sh, the native workflow
 // and the packaged app all read it from here; bump it for every Player release.
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 
 build.appId = 'me.bnfy.blanc.player';
 build.productName = NAME;
@@ -35,8 +35,11 @@ delete build.fileAssociations;
 delete build.mac.provisioningProfile;
 const [major, minor, patch] = VERSION.split('.').map(Number);
 build.mac.bundleVersion = String(major * 10000 + minor * 100 + patch);
-// No icon of its own: Player keeps Blanc's Sunrise on every platform (owner,
-// December 22, 2026).
+// Use Blanc 2's Sunrise 2, independently of the legacy Electron browser.
+// Icon Composer supplies the native Light, Dark, Clear and Tinted appearances.
+build.mac.icon = 'build/player-icon/Icon.icon';
+build.win.icon = 'chromium/blanc/branding/win/blanc.ico';
+build.linux.icon = 'chromium/blanc/branding/linux/product_logo_256.png';
 build.mac.entitlements = 'build/entitlements.player.mac.plist';
 // Apple Silicon only: Intel Macs keep Electron Blanc, which plays protected video.
 build.mac.target = [{ target: 'dmg', arch: ['arm64'] }, { target: 'zip', arch: ['arm64'] }];

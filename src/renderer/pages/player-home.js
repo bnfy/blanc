@@ -29,16 +29,23 @@
     const host = document.createElement('span');
     host.className = 'player-home-host';
     host.textContent = site.host;
-    open.append(initial, name, host);
+    const text = document.createElement('span');
+    text.className = 'player-home-text';
+    text.append(name, host);
+    open.append(initial, text);
     open.addEventListener('click', () => { void api.open(site.site); });
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'player-home-remove';
-    remove.textContent = '✕';
-    remove.setAttribute('aria-label', t('player.home.remove', { site: site.site }));
+    remove.title = t('player.home.remove', { site: site.site });
+    remove.setAttribute('aria-label', remove.title);
     remove.addEventListener('click', async () => {
+      const index = Array.from(list.children).indexOf(item);
       await api.remove(site.site);
       await render();
+      const next = list.children[index] ?? list.lastElementChild;
+      if (next) next.querySelector('.player-home-remove').focus();
+      else if (!openBlanc.hidden) openBlanc.focus();
     });
     item.append(open, remove);
     return item;

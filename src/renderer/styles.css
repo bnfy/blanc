@@ -4825,23 +4825,32 @@ html[data-surface="glance"] .glance-header {
   display: none !important;
 }
 
-/* The Island is always dark, whatever the system appearance: a light one was
-   the brightest thing beside a film (owner, December 23, 2026). These are
-   dark mode's own values from the top of this file, scoped to the Island and
-   the line under it; test/unit/player-island-look.test.js keeps them equal. */
+/* Keep the playback Island dark even on a light desktop. Only the strip
+   controls take the Blanc palette, so the site's own tint still shows. */
+@font-face {
+  font-family: "Allo";
+  src: url("pages/allo-variable-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
 :root[data-flavor="player"] :is(#islandPill, .player-notice) {
   color-scheme: dark;
-  --surface: #171717;
-  --surface-raised: #1f1f1f;
-  --island-resting-surface: rgba(31,31,31,.94);
-  --island-resting-edge: rgba(245,245,245,.10);
-  --border: #2e2e2e;
-  --text: #f5f5f5;
-  --text-dim: #9c9c9c;
-  --accent: #f5f5f5;
-  --accent-dim: rgba(245, 245, 245, 0.12);
-  --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5);
+  --font-text: "Allo", system-ui, sans-serif;
+  --surface: #26241F;
+  --surface-raised: #302D27;
+  --island-resting-surface: rgba(38, 36, 31, 0.94);
+  --island-resting-edge: rgb(201 190 173 / 18%);
+  --border: #433F38;
+  --text: #F5EFE1;
+  --text-dim: #C9BEAD;
+  --accent: #FFBD56;
+  --on-accent: #151411;
+  --accent-dim: #3A362F;
+  --shadow-island-resting: inset 0 1px 0 rgb(255 255 255 / 10%), inset 0 -1px 0 rgb(0 0 0 / 20%), 0 5px 18px -12px rgb(0 0 0 / 50%);
   color: var(--text);
+  font-family: var(--font-text);
+  letter-spacing: normal;
+  word-spacing: normal;
 }
 
 /* The Island's sizes are Blanc Beta's (chromium/blanc/island/styles.css at
@@ -4880,25 +4889,27 @@ html[data-surface="glance"] .glance-header {
   width: max-content;
   max-width: min(520px, calc(100vw - 32px));
   margin: 0 auto 8px;
-  padding: 8px 8px 8px 14px;
+  padding: 5px 5px 5px 16px;
   border: 1px solid var(--island-resting-edge);
-  border-radius: 12px;
-  background: var(--surface-raised);
-  color: var(--text);
-  font-size: 12.5px;
-  line-height: 1.4;
+  border-radius: 21px;
+  background: var(--surface);
+  box-shadow: var(--shadow-island-resting);
+  font-size: 13px;
+  line-height: 1.35;
 }
 .player-notice[hidden] { display: none; }
+.player-notice-text { overflow-wrap: anywhere; }
 .player-notice-action {
   flex: 0 0 auto;
-  padding: 5px 10px;
+  max-width: 60%;
+  overflow-wrap: anywhere;
+  padding: 6px 12px;
   border: 0;
-  border-radius: 8px;
-  background: var(--accent-dim);
-  color: var(--text);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--on-accent);
   font: inherit;
-  font-weight: 600;
+  font-weight: 670;
   cursor: pointer;
-  white-space: nowrap;
 }
-.player-notice-action:hover { background: color-mix(in srgb, var(--text) 16%, transparent); }
+.player-notice-action:hover { background: var(--text); }
