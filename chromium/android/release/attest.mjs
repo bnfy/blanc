@@ -69,7 +69,7 @@ export function reviewTemplate(record, run = spawnSync) {
       return {name: a.name, dir: `blanc/blocker/${d.id}`, type: 'data', version: d.version, license: a.license, url: a.homepage, artifactSha256: d.hash, licenseFiles: []};
     }),
   ];
-  const shippedPages = [...pages.files, ...(pages.start?.files || []).map(f => `start/${f}`)];
+  const shippedPages = [...pages.files, ...(pages.local || []), ...(pages.start?.files || []).map(f => `start/${f}`), ...(pages.reader?.files || []).map(f => `reader/${f}`)];
   // Native resources are compiled from BUILD.gn's explicit XML inputs; the
   // Start Page also embeds icon geometry. Every icon Android draws is Hairline
   // Icons' since December 10, 2026 (tools/hairline.mjs, the drawables from
@@ -112,6 +112,21 @@ export function reviewTemplate(record, run = spawnSync) {
       `Android Start Page file differs from the Island's reviewed ${entry.name}: ${name}`);
     additions.push({name: entry.name, dir: `blanc/android/pages/start/${name}`, type: 'file', version: entry.version || null, license: entry.license, url: entry.homepage,
       artifactFile: `blanc/android/pages/start/${name}`, artifactSha256: digest, licenseFiles: [licence(entry.licenseFile)]});
+  }
+  // Reader Mode's generated scripts carry Mozilla Readability and DOMPurify
+  // inside them. Each names its library, which says what to record; refuse a
+  // script that names neither, or a DOMPurify other than the pinned one.
+  const reader = load('reader-pinned.json');
+  const libraries = [
+    {found: text => /Arc90/.test(text), name: 'Mozilla Readability', version: reader.readability, url: 'https://github.com/mozilla/readability', file: 'reader-readability-LICENSE.txt'},
+    {found: text => text.includes(`DOMPurify ${reader.dompurify} `), name: 'DOMPurify', version: reader.dompurify, url: 'https://github.com/cure53/DOMPurify', file: 'reader-dompurify-LICENSE.txt'},
+  ];
+  for (const file of shippedPages.filter(f => /^reader\/.+\.generated\.js$/.test(f))) {
+    const artifact = `blanc/android/pages/${file}`, bytes = source(`chromium/${artifact}`), text = bytes.toString();
+    const inside = libraries.filter(l => l.found(text));
+    check(inside.length && (!/DOMPurify \d/.test(text) || inside.some(l => l.name === 'DOMPurify')), `Reader Mode script has no reviewed provenance: ${artifact}`);
+    for (const l of inside) additions.push({name: l.name, dir: artifact, type: 'file', version: l.version, license: 'Apache-2.0', url: l.url,
+      artifactFile: artifact, artifactSha256: sha256(bytes), licenseFiles: [licence(`src/renderer/pages/${l.file}`)]});
   }
   // A font is third-party work whatever page carries it: refuse one whose
   // provenance nothing above recorded, rather than leave it out of the SBOM.
