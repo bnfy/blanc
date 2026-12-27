@@ -139,20 +139,29 @@ final class SettingsSyncUITests: SettingsUITestCase {
         // Further down the list; on a shorter screen it isn't built yet.
         XCTAssertTrue(app.reveal(app.descendants(matching: .any)["settings.syncHandle"]), "the passphrase path is there too")
 
-        // TextField(axis: .vertical) is exposed as a text view on current iOS.
+        // Up a little, so the keyboard leaves Connect in view.
+        app.collectionViews.firstMatch.swipeUp()
         XCTAssertTrue(app.reveal(field))
+        // TextField(axis: .vertical) is exposed as a text view on current iOS.
         let code = app.textViews["settings.syncCode"]
         let input = code.exists ? code : app.textFields["settings.syncCode"]
-        // The test service knows one code, K7MR-4PX2.
-        input.tap(); input.typeText("K7MR-4PX3")
+        // A broken recovery code fails at once. A wrong pairing code would first
+        // go through the real key derivation, half a minute in a debug build.
+        let broken = "blanc-sync:x"
+        input.tap(); input.typeText(broken)
         XCTAssertTrue(app.buttons["settings.connect"].isEnabled)
         tap("settings.connect")
-        XCTAssertTrue(app.reveal(app.staticTexts["settings.syncError"], timeout: 15), "it says what went wrong")
+        // Connect is off while it asks. The error is the list's last row.
+        XCTAssertTrue(app.buttons["settings.connect"].wait(for: \.isEnabled, toEqual: true, timeout: 15))
+        XCTAssertTrue(app.reveal(app.staticTexts["settings.syncError"], timeout: 1), "it says what went wrong")
         capture("Native Settings — Sync error")
         XCTAssertTrue(app.reveal(app.buttons["settings.connect"]))
         XCTAssertTrue(app.buttons["settings.connect"].isEnabled, "the code stays, to try again")
-        XCTAssertEqual(input.value as? String, "K7MR-4PX3")
-        input.clearAndType("K7MR-4PX2")
+        XCTAssertEqual(input.value as? String, broken)
+        // At the text's end: a tap in the middle can put the cursor before it.
+        input.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        input.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: broken.count) + "K7MR-4PX2")
+        XCTAssertEqual(input.value as? String, "K7MR-4PX2")
         tap("settings.connect")
         // Connecting rebuilds the list; on a short sheet the name row can end up
         // above the part that's shown.
@@ -209,8 +218,9 @@ final class SettingsAppearanceUITests: SettingsUITestCase {
         XCTAssertGreaterThan(toggle.saturation(inRightFraction: 0.2), 0.12, "a switch that's on isn't white on white")
 
         // Every theme has a tile named for it.
-        let names = ["champagne": "Champagne", "golden": "Golden", "monochrome": "Monochrome", "midnight": "Midnight",
-                     "sage": "Sage", "terracotta": "Terracotta", "obsidian": "Obsidian", "muted-blues": "Muted Blues"]
+        let names: KeyValuePairs = [
+            "champagne": "Champagne", "golden": "Golden", "monochrome": "Monochrome", "midnight": "Midnight",
+            "sage": "Sage", "terracotta": "Terracotta", "obsidian": "Obsidian", "muted-blues": "Muted Blues"]
         for (id, name) in names {
             let tile = app.buttons["settings.visualTheme.\(id)"]
             XCTAssertTrue(app.reveal(tile, timeout: 10), id)
@@ -239,7 +249,7 @@ final class SettingsNightlyUITests: SettingsUITestCase {
     override func setUp() { continueAfterFailure = false }
 
     func testOtherLanguagesAtTheLargestTextSize() {
-        for (language, title) in [("es", "Ajustes"), ("fr", "Réglages"), ("it", "Impostazioni"), ("pt-BR", "Configurações")] {
+        for (language, title) in [("es", "Configuración"), ("fr", "Réglages"), ("it", "Impostazioni"), ("pt-BR", "Configurações")] {
             checkLargeText(language, title: title)
             app.terminate()
         }

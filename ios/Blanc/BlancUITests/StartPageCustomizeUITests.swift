@@ -16,7 +16,7 @@ final class StartPageCustomizeUITests: XCTestCase {
 
   /// A tap above the sheet closes it.
   private func closeCustomize() {
-    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.13)).tap()
     XCTAssertTrue(customize.waitForNonExistence(timeout: 5), "Customize closed")
   }
 

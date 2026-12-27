@@ -193,6 +193,7 @@ import WebKit
         XCTAssertEqual(model.error, "Offline")
         XCTAssertFalse(model.busy)
         XCTAssertEqual(model.code, "K7MR-4PX2")
+        XCTAssertTrue(model.canJoin, "Connect stays on for another try")
         await model.run { .object([("ok", .bool(true))]) }
         XCTAssertNil(model.error)
         XCTAssertEqual(model.code, "")
@@ -266,7 +267,7 @@ import WebKit
         XCTAssertGreaterThan(native.count, 40)
         let keys = Set(native).union(SettingsCopy.aliases.values)
         for key in keys { XCTAssertNotNil(english[key], "en: \(key)") }
-        let titles = ["de": "Einstellungen", "es": "Ajustes", "fr": "Réglages", "it": "Impostazioni", "pt-BR": "Configurações"]
+        let titles = ["de": "Einstellungen", "es": "Configuración", "fr": "Réglages", "it": "Impostazioni", "pt-BR": "Configurações"]
         for (locale, title) in titles {
             XCTAssertEqual(BlancPageResolver.resolvedLocale(preferred: [locale]), locale)
             let messages = try catalog(locale)

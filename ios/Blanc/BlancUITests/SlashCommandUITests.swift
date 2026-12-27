@@ -18,7 +18,7 @@ final class SlashCommandUITests: XCTestCase {
     XCTAssertEqual(XCTWaiter().wait(for: [prompt], timeout: 5), .completed, "the palette stays open for a device")
 
     // M11: closing a tab shows "Tab closed · Undo" over the Island.
-    input.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6) + "/close\n")
+    input.clearAndType("/close\n")
     let undo = app.buttons["banner.undo"]
     XCTAssertTrue(undo.waitForExistence(timeout: 5), "the Undo banner shows")
     // Tap at once: the banner lasts five seconds and a slow runner's queries
