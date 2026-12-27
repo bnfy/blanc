@@ -1,10 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
-<!-- A step's title. Centered on Welcome and the default-browser step, leading elsewhere. -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/blanc_walkthrough_gap"
-    android:textColor="?attr/colorOnSurface"
-    android:textSize="@dimen/blanc_walkthrough_title_size"
-    android:textStyle="bold" />
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/blanc_walkthrough_heading"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:fontFamily="sans-serif-black"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="@dimen/blanc_walkthrough_title_size" />
+
+    <ViewStub
+        android:id="@+id/blanc_walkthrough_portrait"
+        android:layout="@layout/blanc_walkthrough_mark"
+        android:layout_width="@dimen/blanc_walkthrough_portrait_width"
+        android:layout_height="@dimen/blanc_walkthrough_portrait_height"
+        android:layout_marginStart="@dimen/blanc_walkthrough_gap" />
+</LinearLayout>

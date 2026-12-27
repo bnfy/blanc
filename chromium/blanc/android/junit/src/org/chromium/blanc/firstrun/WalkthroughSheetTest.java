@@ -14,7 +14,9 @@ import android.content.SharedPreferences;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.CompoundButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import org.junit.Before;
@@ -129,6 +131,35 @@ public class WalkthroughSheetTest {
         assertTrue(texts.contains("Pair with your Blanc"));
         assertTrue(texts.contains("Browse without pairing"));
         assertEquals(View.GONE, root().findViewById(R.id.blanc_walkthrough_close).getVisibility());
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h820dp-port")
+    public void artworkAndActionsFollowTheStep() {
+        show(new WalkthroughFlow(false, 0, null));
+        assertTrue(tagged("welcome.pair") instanceof Button);
+        assertTrue(tagged("welcome.browse") instanceof Button);
+        assertEquals(View.VISIBLE, root().findViewById(R.id.blanc_walkthrough_logo).getVisibility());
+        ImageView subject = root().findViewById(R.id.blanc_walkthrough_subject);
+        assertNotNull(subject.getDrawable());
+        press("welcome.browse");
+        assertTrue(root().findViewById(R.id.blanc_walkthrough_heading).isAccessibilityHeading());
+        press("welcome.continue");
+        assertEquals(View.GONE, root().findViewById(R.id.blanc_walkthrough_logo).getVisibility());
+        assertTrue(tagged("welcome.setDefault") instanceof Button);
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h360dp-land")
+    public void shortWindowsKeepTheChoicesAndOmitThePoster() {
+        show(new WalkthroughFlow(false, 0, null));
+        assertNull(root().findViewById(R.id.blanc_walkthrough_subject));
+        assertTrue(texts().contains("Sync your devices"));
+        press("welcome.browse");
+        press("welcome.continue");
+        assertNull(root().findViewById(R.id.blanc_walkthrough_subject));
+        press("welcome.notNow");
+        assertTrue(mFinished);
     }
 
     @Test
