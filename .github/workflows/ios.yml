@@ -1,7 +1,7 @@
 name: iOS
 
 # Builds the iOS app (ios/Blanc) and runs its XCTest suite on a simulator. It
-# runs only when something the Xcode project builds from changes: ios/ itself,
+# runs for changes to this workflow, its helpers or build inputs: ios/ itself,
 # the desktop's blanc:// pages and the iOS blocklist (bundled folders), the
 # bowserPages contract, and the two generated Swift files ios/Blanc symlinks
 # (settings and tokens). Sources that only feed those generated files, and the
@@ -13,6 +13,9 @@ on:
     branches: [main]
     paths:
       - .github/workflows/ios.yml
+      - scripts/ci-ios-test.sh
+      - scripts/ci-ios-flaky-tests.py
+      - scripts/ci-own-simulator.py
       - ios/**
       - src/renderer/pages/**
       - settings-schema/generated/BlancSettings.swift
@@ -25,6 +28,9 @@ on:
   pull_request:
     paths:
       - .github/workflows/ios.yml
+      - scripts/ci-ios-test.sh
+      - scripts/ci-ios-flaky-tests.py
+      - scripts/ci-own-simulator.py
       - ios/**
       - src/renderer/pages/**
       - settings-schema/generated/BlancSettings.swift
@@ -75,17 +81,16 @@ jobs:
   xctest:
     needs: fork-only
     if: ${{ !cancelled() && needs.fork-only.outputs.skip != 'true' }}
-    # Stays on GitHub's runners: on the Mac Studio's iOS 27 Simulator 11 of
-    # these UI tests failed (December 13, 2026) where iOS 26.5 passes them.
-    # Once they pass on iOS 27, route it like xctest-ipad; the Simulator step
-    # below already handles a self-hosted runner.
-    runs-on: macos-26
-    # The build and full suite took 29 minutes on October 29, 2026, after
-    # M17c and the icon picker added UI tests; 30 cancelled runs mid-suite.
-    # By November 3, after the iPad work's Split View, Glance and keyboard
-    # tests, green runs took 34-38 minutes and a run with failing tests ran
-    # past 45.
-    timeout-minutes: 60
+    # Pull requests and pushes run on the Mac Studio (iOS 27), several
+    # Simulators at a time: GitHub's 3-core runner took 48 to 57 minutes for
+    # the same suite in December 2026, one test after another. The nightly run
+    # stays on GitHub's, whose image runs iOS 26, so both versions are tested.
+    # Forks, and every run while MAC_RUNNER_LABELS is unset, use GitHub's too.
+    # Any Studio runner will do: held to the GUI runner, this job waited for
+    # the iPad job that had taken it while the other two sat idle.
+    runs-on: ${{ (vars.MAC_RUNNER_LABELS != '' && github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.MAC_RUNNER_LABELS) || 'macos-26' }}
+    # For GitHub's runner; the Mac Studio needs a fraction of it.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The pill's Liquid Glass branch needs at least the iOS 26 SDK, so use
@@ -97,7 +102,8 @@ jobs:
         # have no sudo and keep their Xcode as /Applications/Xcode.app.
         run: |
           ls -d /Applications/Xcode*.app
-          xcode=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | sort -V | tail -1)
+          shopt -s nullglob
+          xcode=$(printf '%s\n' /Applications/Xcode_[0-9]*.app | sort -V | tail -1)
           xcode=${xcode:-/Applications/Xcode.app}
           echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
           DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
@@ -113,8 +119,8 @@ jobs:
               | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; ios=[(r,x) for r,v in d.items() if "iOS" in r for x in v if x["name"].startswith("iPhone")]; ios.sort(key=lambda p: [int(n) for n in p[0].rsplit("iOS-",1)[1].split("-")]); print(ios[-1][1]["udid"])')
           fi
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
-      # The UI tests take most of a run's half hour. On a pull request they run
-      # only when the app itself changed (ios/ or this workflow); a pull
+      # The UI tests take most of a run. On a pull request they run
+      # for app, workflow and CI helper changes. A pull
       # request that changes only the shared blanc:// pages, the blocklist, the
       # bridges contract or the generated Swift runs the unit tests. Pushes to
       # main, the nightly run and manual runs always run everything.
@@ -127,45 +133,40 @@ jobs:
           only=""
           if [ "$EVENT" = pull_request ]; then
             git fetch --no-tags --depth=1 origin "$BASE"
-            if ! git diff --name-only "$BASE" HEAD | grep -Eq '^(ios/|\.github/workflows/ios\.yml$)'; then
+            if git diff --quiet "$BASE" HEAD -- ios/ .github/workflows/ios.yml \
+                scripts/ci-ios-test.sh scripts/ci-ios-flaky-tests.py scripts/ci-own-simulator.py; then
               only="-only-testing:BlancTests"
               echo "Only shared inputs changed: unit tests only."
             fi
           fi
           echo "only=$only" >> "$GITHUB_OUTPUT"
-      # A test that fails runs once more before the job fails: most failures in
-      # October and November 2026 were timing flakes on a busy runner, and
-      # rerunning the job costs most of an hour. Tests that needed the second
-      # try are listed in the job summary and as warnings, so they still get
-      # fixed.
-      - name: Build and test
+      - name: Build
         working-directory: ios/Blanc
         run: |
-          set -o pipefail
-          xcodebuild test \
+          xcodebuild build-for-testing \
             -project Blanc.xcodeproj \
             -scheme Blanc \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            ${{ steps.scope.outputs.only }} \
-            -retry-tests-on-failure -test-iterations 2 \
-            -resultBundlePath "$RUNNER_TEMP/Blanc.xcresult" \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
+            -derivedDataPath "$RUNNER_TEMP/ios-build" \
+            COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO
+      # A test that fails runs once more before the job fails: most failures in
+      # October and November 2026 were timing flakes on a busy runner, and
+      # rerunning the job costs far more. Tests that needed the second
+      # try are listed in the job summary and as warnings, so they still get
+      # fixed.
+      #
+      # On the Mac Studio, Xcode clones the Simulator and gives each clone whole
+      # test classes, then deletes the clones. Starting them takes every core
+      # for a minute or two, so the Studio's runners take turns (the lock), and
+      # a run during the Mac nightly, whose tests need a quiet machine, uses
+      # one Simulator.
+      - name: Test
+        working-directory: ios/Blanc
+        run: |
+          bash ../../scripts/ci-ios-test.sh iPhone "${{ steps.sim.outputs.udid }}" ${{ steps.scope.outputs.only }}
       - name: List tests that failed at first
         if: ${{ !cancelled() }}
-        run: |
-          log="$RUNNER_TEMP/xcodebuild.log"
-          [ -f "$log" ] || exit 0
-          failed=$(sed -nE "s/^Test Case '-\[([A-Za-z0-9_]+\.[A-Za-z0-9_]+ [A-Za-z0-9_]+)\]' failed.*/\1/p" "$log" | sort -u)
-          [ -n "$failed" ] || exit 0
-          echo "### iOS tests that failed at least once" >> "$GITHUB_STEP_SUMMARY"
-          while IFS= read -r test; do
-            if grep -qF "Test Case '-[$test]' passed" "$log"; then
-              echo "::warning title=Flaky iOS test::$test failed, then passed on its second try"
-              echo "- \`$test\`: failed, then passed on its second try" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "- \`$test\`: failed both tries" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          done <<< "$failed"
+        run: python3 scripts/ci-ios-flaky-tests.py "$RUNNER_TEMP/Blanc.xcresult"
       # Screenshots, recordings and the UI tree at each failure, for a test
       # that fails only on CI.
       - name: Keep the result bundle
@@ -181,9 +182,19 @@ jobs:
         # app; the simulator writes the report on the host.
         if: failure()
         run: |
-          for f in $(ls -t ~/Library/Logs/DiagnosticReports/Blanc* 2>/dev/null | head -3); do
-            echo "::group::$f"; head -c 60000 "$f"; echo "::endgroup::"
-          done
+          python3 - <<'PY'
+          from pathlib import Path
+          reports = (Path.home() / "Library/Logs/DiagnosticReports").glob("Blanc*")
+          for report in sorted(reports, key=lambda p: p.stat().st_mtime, reverse=True)[:3]:
+              print(f"::group::{report}")
+              with report.open("rb") as f:
+                  print(f.read(60000).decode(errors="replace"))
+              print("::endgroup::")
+          PY
+      # A newer push cancels this job, which can leave its clones running.
+      - name: Clear leftover Simulator clones
+        if: ${{ always() && runner.environment == 'self-hosted' }}
+        run: python3 scripts/ci-own-simulator.py --clear-clones "iPhone"
 
   # The same app on an iPad: the unit tests, and a smoke of what only the wide
   # layout and iPad windows show. The iPhone job above runs the full UI suite.
@@ -197,7 +208,8 @@ jobs:
         # have no sudo and keep their Xcode as /Applications/Xcode.app.
         run: |
           ls -d /Applications/Xcode*.app
-          xcode=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | sort -V | tail -1)
+          shopt -s nullglob
+          xcode=$(printf '%s\n' /Applications/Xcode_[0-9]*.app | sort -V | tail -1)
           xcode=${xcode:-/Applications/Xcode.app}
           echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
           DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
@@ -216,7 +228,7 @@ jobs:
       - name: Build and test
         working-directory: ios/Blanc
         run: |
-          xcodebuild test \
+          bash ../../scripts/ci-ios-test.sh iPad test \
             -project Blanc.xcodeproj \
             -scheme Blanc \
             -destination "id=${{ steps.sim.outputs.udid }}" \
@@ -228,6 +240,12 @@ jobs:
       - name: Print app crash reports
         if: failure()
         run: |
-          for f in $(ls -t ~/Library/Logs/DiagnosticReports/Blanc* 2>/dev/null | head -3); do
-            echo "::group::$f"; head -c 60000 "$f"; echo "::endgroup::"
-          done
+          python3 - <<'PY'
+          from pathlib import Path
+          reports = (Path.home() / "Library/Logs/DiagnosticReports").glob("Blanc*")
+          for report in sorted(reports, key=lambda p: p.stat().st_mtime, reverse=True)[:3]:
+              print(f"::group::{report}")
+              with report.open("rb") as f:
+                  print(f.read(60000).decode(errors="replace"))
+              print("::endgroup::")
+          PY

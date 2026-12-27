@@ -1,51 +1,58 @@
 import XCTest
 
-final class SettingsUITests: XCTestCase {
-    private var app: XCUIApplication!
+/// What every Settings test shares. The tests sit in one class per area because
+/// Xcode runs classes, not single tests, side by side: as one class they were
+/// the longest wait in CI. Keep a class under about two minutes.
+class SettingsUITestCase: XCTestCase {
+    fileprivate var app: XCUIApplication!
     override func setUp() {
         continueAfterFailure = false
         launch(reset: true)
     }
-    private func launch(reset: Bool, extra: [String] = []) {
+    fileprivate func launch(reset: Bool, extra: [String] = []) {
         app = XCUIApplication()
         app.launchArguments = ["-BlancUITestSettings", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
             + (reset ? ["-BlancUITestSettingsReset"] : []) + extra
         app.launch()
     }
-    private func open(_ command: String = "/settings") {
+    fileprivate func open(_ command: String = "/settings") {
         let pill = app.buttons["pill.palette"]
-        XCTAssertTrue(pill.waitForExistence(timeout: 15))
+        XCTAssertTrue(pill.appears(within: 15))
         pill.tap()
         let input = app.textFields["island.address"]
-        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertTrue(input.appears(within: 5))
         input.tap(); input.typeText(command + "\n")
         // 15 s like the launch wait: right after a relaunch, a busy CI
         // simulator has taken over 5 s to show Settings.
-        XCTAssertTrue(app.navigationBars[command == "/sync" ? "Sync" : "Settings"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.navigationBars[command == "/sync" ? "Sync" : "Settings"].appears(within: 15))
     }
-    private func tap(_ id: String) {
+    fileprivate func tap(_ id: String) {
         let element = app.descendants(matching: .any).matching(identifier: id).firstMatch
         XCTAssertTrue(app.reveal(element), id)
         element.tap()
     }
     /// Light, System or Dark, from the segmented Appearance control.
-    private func chooseAppearance(_ name: String) {
+    fileprivate func chooseAppearance(_ name: String) {
         let control = app.segmentedControls["settings.appearanceMode"]
         XCTAssertTrue(app.reveal(control), "settings.appearanceMode")
         control.buttons[name].tap()
     }
-    private func capture(_ name: String) {
+    fileprivate func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
     }
+}
+
+/// Opening Settings, and choices that outlive a relaunch.
+final class SettingsUITests: SettingsUITestCase {
     func testPaletteAndTypedURLDoNotCreateTab() {
         let pill = app.buttons["pill.palette"]
-        XCTAssertTrue(pill.waitForExistence(timeout: 15))
+        XCTAssertTrue(pill.appears(within: 15))
         let initialLabel = pill.label
         pill.tap()
         let shortcut = app.buttons["palette.settings"]
-        XCTAssertTrue(shortcut.waitForExistence(timeout: 5)); shortcut.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(shortcut.appears(within: 5)); shortcut.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].appears(within: 5))
         capture("Native Settings — root")
         tap("settings.done")
         XCTAssertEqual(pill.label, initialLabel)
@@ -57,9 +64,9 @@ final class SettingsUITests: XCTestCase {
     func testSunriseMenuOpensSettings() {
         app.openIslandMenu()
         let item = app.buttons["Settings"]
-        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        XCTAssertTrue(item.appears(within: 5))
         item.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Settings"].appears(within: 5))
     }
     func testSearchAndThemePersist() {
         open()
@@ -78,10 +85,14 @@ final class SettingsUITests: XCTestCase {
     /// Settings row closes Settings and opens Customize on a Start Page.
     func testStartPageRowOpensCustomize() {
         open(); tap("settings.startPage")
-        XCTAssertTrue(app.webViews.staticTexts["Widgets"].waitForExistence(timeout: 10), "Customize opened")
+        XCTAssertTrue(app.webViews.staticTexts["Widgets"].appears(within: 10), "Customize opened")
         XCTAssertFalse(app.buttons["settings.done"].exists, "Settings closed")
         capture("Start Page Customize from Settings")
     }
+}
+
+/// Settings → Privacy, and the Island's way back to it.
+final class SettingsPrivacyUITests: SettingsUITestCase {
     func testBlockingExceptions() {
         open(); tap("settings.privacy")
         let input = app.textFields["settings.site"]
@@ -96,60 +107,20 @@ final class SettingsUITests: XCTestCase {
         open(); tap("settings.privacy")
         tap("settings.clearSiteData")
         let alert = app.alerts.firstMatch
-        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.appears(within: 5))
         alert.buttons["Cancel"].tap()
         XCTAssertFalse(app.staticTexts["settings.clearSiteData.done"].exists)
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Removes cookies, cache, and site data'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Removes cookies, cache, and site data'")).firstMatch.appears(within: 5))
         tap("settings.clearSiteData")
-        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.appears(within: 5))
         capture("Native Settings — clear site data")
         alert.buttons["Clear cookies, cache & site data"].tap()
-        XCTAssertTrue(app.staticTexts["settings.clearSiteData.done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["settings.clearSiteData.done"].appears(within: 5))
         // A second clear starts fresh: the old "Cleared." goes when it is asked for.
         tap("settings.clearSiteData")
-        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.appears(within: 5))
         alert.buttons["Cancel"].tap()
         XCTAssertFalse(app.staticTexts["settings.clearSiteData.done"].exists)
-    }
-    /// Pair with your Blanc leads (design 2026-10-28 §7.1); a simulator has no
-    /// camera to scan with, so it lands on the code field with a hint.
-    func testPairWithBlancLeadsAndFallsBackToTheCodeField() {
-        open("/sync")
-        let pair = app.buttons["settings.pairWithBlanc"]
-        XCTAssertTrue(pair.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.descendants(matching: .any)["settings.syncCode"].exists, "other ways wait one level deeper")
-        XCTAssertFalse(app.descendants(matching: .any)["settings.deviceName"].exists, "nothing of the connected state while Sync is off")
-        XCTAssertFalse(app.buttons["settings.syncNow"].exists)
-        capture("Native Settings — Sync off, Pair with your Blanc")
-        pair.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Type the code shown on your computer."].exists)
-        // Further down the list; on a shorter screen it isn't built yet.
-        let handle = app.descendants(matching: .any)["settings.syncHandle"]
-        XCTAssertTrue(app.reveal(handle), "the passphrase path is there too")
-    }
-    func testSyncPairingAndDisconnectConfirmation() {
-        open("/sync")
-        tap("settings.otherWays")
-        // The code field is built after "Other ways" opens; wait before asking what kind it is.
-        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].waitForExistence(timeout: 5))
-        let code = app.textViews["settings.syncCode"]
-        // TextField(axis: .vertical) is exposed as a text view on current iOS.
-        let input = code.exists ? code : app.textFields["settings.syncCode"]
-        input.tap(); input.typeText("K7MR-4PX2")
-        XCTAssertTrue(app.buttons["settings.connect"].isEnabled)
-        tap("settings.connect")
-        // Connecting rebuilds the list; on a short sheet the name row can end up
-        // above the part that's shown.
-        XCTAssertTrue(app.reveal(app.textFields["settings.deviceName"], timeout: 20), app.debugDescription)
-        capture("Native Settings — Sync connected")
-        app.swipeUp()
-        tap("settings.disconnect")
-        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
-        app.alerts.buttons["Cancel"].tap()
-        XCTAssertTrue(app.switches["settings.shareTabs"].exists)
-        tap("settings.disconnect"); app.alerts.buttons["Disconnect"].tap()
-        XCTAssertTrue(app.buttons["settings.pairWithBlanc"].waitForExistence(timeout: 10))
     }
     func testBlockingPopoverOpensNativePrivacySheet() {
         open(); tap("settings.privacy")
@@ -162,35 +133,60 @@ final class SettingsUITests: XCTestCase {
         let pill = app.buttons["pill.palette"]
         pill.tap()
         let input = app.textFields["island.address"]
-        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertTrue(input.appears(within: 5))
         input.tap(); input.typeText("https://example.com/\n")
         // With blocking off everywhere, the Sunrise menu offers the way back.
         app.openIslandMenu()
         capture("Native Settings — Sunrise menu, blocking off")
         let settings = app.buttons["Blocking settings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 5)); settings.tap()
-        XCTAssertTrue(app.navigationBars["Privacy"].waitForExistence(timeout: 5))
+        XCTAssertTrue(settings.appears(within: 5)); settings.tap()
+        XCTAssertTrue(app.navigationBars["Privacy"].appears(within: 5))
         tap("settings.done")
-        XCTAssertTrue(app.buttons["island.menu"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["island.menu"].appears(within: 5))
     }
+}
 
-    func testLanguagesAndLargeText() {
-        let titles = [("de", "Einstellungen"), ("es", "Ajustes"), ("fr", "Réglages"), ("it", "Impostazioni"), ("pt-BR", "Configurações")]
-        for (locale, _) in titles {
-            app.terminate()
-            app.launchArguments = ["-BlancUITestSettings", "-BlancUITestSettingsReset", "-AppleLanguages", "(\(locale))", "-AppleLocale", locale,
-                                   "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-            app.launch()
-            let pill = app.buttons["pill.palette"]
-            XCTAssertTrue(pill.waitForExistence(timeout: 15)); pill.tap()
-            let input = app.textFields["island.address"]
-            XCTAssertTrue(input.waitForExistence(timeout: 5))
-            input.tap(); input.typeText("/settings\n")
-            XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
-            XCTAssertTrue(app.buttons["settings.done"].isHittable)
-            XCTAssertTrue(app.descendants(matching: .any)["settings.searchEngine"].exists)
-            capture("Native Settings — \(locale), accessibility text")
-        }
+/// Settings → Sync.
+final class SettingsSyncUITests: SettingsUITestCase {
+    /// Pair with your Blanc leads (design 2026-10-28 §7.1); a simulator has no
+    /// camera to scan with, so it lands on the code field with a hint.
+    func testPairWithBlancLeadsAndFallsBackToTheCodeField() {
+        open("/sync")
+        let pair = app.buttons["settings.pairWithBlanc"]
+        XCTAssertTrue(pair.appears(within: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["settings.syncCode"].exists, "other ways wait one level deeper")
+        XCTAssertFalse(app.descendants(matching: .any)["settings.deviceName"].exists, "nothing of the connected state while Sync is off")
+        XCTAssertFalse(app.buttons["settings.syncNow"].exists)
+        capture("Native Settings — Sync off, Pair with your Blanc")
+        pair.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].appears(within: 5))
+        XCTAssertTrue(app.staticTexts["Type the code shown on your computer."].exists)
+        // Further down the list; on a shorter screen it isn't built yet.
+        let handle = app.descendants(matching: .any)["settings.syncHandle"]
+        XCTAssertTrue(app.reveal(handle), "the passphrase path is there too")
+    }
+    func testSyncPairingAndDisconnectConfirmation() {
+        open("/sync")
+        tap("settings.otherWays")
+        // The code field is built after "Other ways" opens; wait before asking what kind it is.
+        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].appears(within: 5))
+        let code = app.textViews["settings.syncCode"]
+        // TextField(axis: .vertical) is exposed as a text view on current iOS.
+        let input = code.exists ? code : app.textFields["settings.syncCode"]
+        input.tap(); input.typeText("K7MR-4PX2")
+        XCTAssertTrue(app.buttons["settings.connect"].isEnabled)
+        tap("settings.connect")
+        // Connecting rebuilds the list; on a short sheet the name row can end up
+        // above the part that's shown.
+        XCTAssertTrue(app.reveal(app.textFields["settings.deviceName"], timeout: 20), app.debugDescription)
+        capture("Native Settings — Sync connected")
+        app.swipeUp()
+        tap("settings.disconnect")
+        XCTAssertTrue(app.alerts.firstMatch.appears(within: 5))
+        app.alerts.buttons["Cancel"].tap()
+        XCTAssertTrue(app.switches["settings.shareTabs"].exists)
+        tap("settings.disconnect"); app.alerts.buttons["Disconnect"].tap()
+        XCTAssertTrue(app.buttons["settings.pairWithBlanc"].appears(within: 10))
     }
 
     func testSyncFailureRemainsRetryable() {
@@ -198,7 +194,7 @@ final class SettingsUITests: XCTestCase {
         open("/sync")
         tap("settings.otherWays")
         // The code field is built after "Other ways" opens; wait before asking what kind it is.
-        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].appears(within: 5))
         let code = app.textViews["settings.syncCode"]
         let input = code.exists ? code : app.textFields["settings.syncCode"]
         input.tap(); input.typeText("K7MR-4PX2")
@@ -208,23 +204,32 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["settings.connect"].isEnabled)
         capture("Native Settings — Sync error")
     }
-    /// iOS confirms every icon change with its own alert, shown by SpringBoard.
-    private func dismissIconChangedNotice(_ id: String) {
-        // It can come from either, and on a busy CI simulator it can take
-        // more than 5 s, so both are watched for one longer window. XCTest
-        // can also dismiss it itself, as an interruption of the tap that
-        // asked for the change (CI, iOS 26.5, 2026-11-03): then the choice
-        // shows with no alert left to dismiss.
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let buttons = [springboard.alerts.buttons["OK"], app.alerts.buttons["OK"]]
-        let deadline = Date().addingTimeInterval(20)
-        while Date() < deadline {
-            for ok in buttons where ok.waitForExistence(timeout: 1) { ok.tap(); return }
-            if appIcon(id).isSelected, !springboard.alerts.firstMatch.exists { return }
+}
+
+/// Settings in every language, at the largest text size.
+final class SettingsLanguageUITests: SettingsUITestCase {
+    func testLanguagesAndLargeText() {
+        let titles = [("de", "Einstellungen"), ("es", "Ajustes"), ("fr", "Réglages"), ("it", "Impostazioni"), ("pt-BR", "Configurações")]
+        for (locale, _) in titles {
+            app.terminate()
+            app.launchArguments = ["-BlancUITestSettings", "-BlancUITestSettingsReset", "-AppleLanguages", "(\(locale))", "-AppleLocale", locale,
+                                   "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+            app.launch()
+            let pill = app.buttons["pill.palette"]
+            XCTAssertTrue(pill.appears(within: 15)); pill.tap()
+            let input = app.textFields["island.address"]
+            XCTAssertTrue(input.appears(within: 5))
+            input.tap(); input.typeText("/settings\n")
+            XCTAssertTrue(app.buttons["settings.done"].appears(within: 5))
+            XCTAssertTrue(app.buttons["settings.done"].isHittable)
+            XCTAssertTrue(app.descendants(matching: .any)["settings.searchEngine"].exists)
+            capture("Native Settings — \(locale), accessibility text")
         }
-        XCTFail("iOS did not confirm the icon change")
     }
-    private func appIcon(_ id: String) -> XCUIElement { app.buttons["appIcon.\(id)"] }
+}
+
+/// Settings → Appearance: controls after a theme change, and the app icon.
+final class SettingsAppearanceUITests: SettingsUITestCase {
     /// A dropdown's value and a switch stay readable when the theme changes with
     /// Settings open. Dark then Light: one of them differs from the system's.
     func testControlsStayReadableAfterAThemeChange() {
@@ -240,12 +245,36 @@ final class SettingsUITests: XCTestCase {
         let toggle = app.descendants(matching: .any)["settings.islandTuck"].screenshot().image
         XCTAssertGreaterThan(toggle.saturation(inRightFraction: 0.2), 0.12, "a switch that's on isn't white on white")
     }
+    /// iOS confirms every icon change with its own alert, shown by SpringBoard.
+    private func dismissIconChangedNotice(_ id: String) {
+        // It can come from either, and on a busy CI simulator it can take
+        // more than 5 s, so both are watched for one longer window. XCTest
+        // can also dismiss it itself, as an interruption of the tap that
+        // asked for the change (CI, iOS 26.5, 2026-11-03): then the choice
+        // shows with no alert left to dismiss.
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let buttons = [springboard.alerts.buttons["OK"], app.alerts.buttons["OK"]]
+        let deadline = Date().addingTimeInterval(20)
+        while Date() < deadline {
+            for ok in buttons where ok.waitForExistence(timeout: 1) && ok.isHittable {
+                ok.tap()
+                // A recorded tap can leave this system alert onscreen. Wait
+                // for dismissal before checking the selection, and only tap
+                // again if the confirmation is still there.
+                if ok.waitForNonExistence(timeout: 2) { return }
+            }
+            if appIcon(id).isSelected, !springboard.alerts.firstMatch.exists,
+               !app.alerts.firstMatch.exists { return }
+        }
+        XCTFail("iOS did not confirm the icon change")
+    }
+    private func appIcon(_ id: String) -> XCUIElement { app.buttons["appIcon.\(id)"] }
     func testAppIconPicker() {
         let ids = ["blanc-2", "sunrise", "sunrise-amber-glass", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark", "sunrise-spectrum",
                    "sunrise-amber"]
         open()
         tap("settings.appIcon")
-        XCTAssertTrue(appIcon("blanc-2").waitForExistence(timeout: 5))
+        XCTAssertTrue(appIcon("blanc-2").appears(within: 5))
         capture("Native Settings — App icon")
         // Settings loads rows lazily below the fold on smaller iPhones.
         var selected: [String] = []

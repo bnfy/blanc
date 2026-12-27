@@ -8,7 +8,7 @@ final class SharedSpacesUITests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = [seed, "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
-    XCTAssertTrue(app.buttons["pill.palette"].waitForExistence(timeout: 15))
+    XCTAssertTrue(app.buttons["pill.palette"].appears(within: 15))
     return app
   }
   private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
@@ -17,10 +17,10 @@ final class SharedSpacesUITests: XCTestCase {
   private func openSync(_ app: XCUIApplication) {
     app.buttons["pill.palette"].tap()
     let input = app.textFields["island.address"]
-    XCTAssertTrue(input.waitForExistence(timeout: 5))
+    XCTAssertTrue(input.appears(within: 5))
     input.tap()
     input.typeText("/sync\n")
-    XCTAssertTrue(app.navigationBars["Sync"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.navigationBars["Sync"].appears(within: 5))
   }
   private func capture(_ app: XCUIApplication, _ name: String) {
     let shot = XCTAttachment(screenshot: app.screenshot())
@@ -36,13 +36,13 @@ final class SharedSpacesUITests: XCTestCase {
     let app = launch("-BlancUITestSharedSpaces")
     openSync(app)
     let toggle = app.switches["sync.spaces"]
-    XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+    XCTAssertTrue(toggle.appears(within: 5))
     app.collectionViews.firstMatch.swipeUp()
     XCTAssertEqual(toggle.value as? String, "0", "off by default")
-    XCTAssertTrue(element(app, "sync.spaces.waiting").waitForExistence(timeout: 10), "the library's Space is waiting")
+    XCTAssertTrue(element(app, "sync.spaces.waiting").appears(within: 10), "the library's Space is waiting")
     toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
     let archive = app.buttons["sharedSpaces.row.Archive"]
-    XCTAssertTrue(archive.waitForExistence(timeout: 5))
+    XCTAssertTrue(archive.appears(within: 5))
     XCTAssertFalse(archive.isEnabled, "too many tabs to share")
     XCTAssertTrue(element(app, "sharedSpaces.reason.Archive").exists)
     let reading = app.buttons["sharedSpaces.row.Reading"]
@@ -51,11 +51,11 @@ final class SharedSpacesUITests: XCTestCase {
     capture(app, "Choose Spaces to sync")
     app.buttons["sharedSpaces.confirm"].tap()
     XCTAssertTrue(archive.waitForNonExistence(timeout: 5))
-    XCTAssertTrue(element(app, "sync.spaces.choose").waitForExistence(timeout: 5), "the switch is on")
+    XCTAssertTrue(element(app, "sync.spaces.choose").appears(within: 5), "the switch is on")
     app.buttons["settings.done"].firstMatch.tap()
 
     app.openSpacesCard()
-    XCTAssertTrue(element(app, "spaces.syncMark.Reading").waitForExistence(timeout: 5), "Reading is shared")
+    XCTAssertTrue(element(app, "spaces.syncMark.Reading").appears(within: 5), "Reading is shared")
     XCTAssertFalse(element(app, "spaces.syncMark.Archive").exists, "Archive stays local")
     capture(app, "Spaces card with shared Spaces")
   }
@@ -64,13 +64,13 @@ final class SharedSpacesUITests: XCTestCase {
   func testBringSpaceCopiesAndShows() {
     let app = launch("-BlancUITestSharedSpaces")
     app.openSpacesCard()
-    XCTAssertTrue(element(app, "spaces.device.MacBook Pro").waitForExistence(timeout: 15), "On MacBook Pro")
+    XCTAssertTrue(element(app, "spaces.device.MacBook Pro").appears(within: 15), "On MacBook Pro")
     let travel = app.buttons["spaces.remote.Travel"]
     XCTAssertTrue(travel.exists)
     travel.tap()
     let bring = app.buttons["bringSpace.bring"]
-    XCTAssertTrue(bring.waitForExistence(timeout: 5))
-    XCTAssertTrue(element(app, "bringSpace.group.Flights").waitForExistence(timeout: 15), "the review lists its groups")
+    XCTAssertTrue(bring.appears(within: 5))
+    XCTAssertTrue(element(app, "bringSpace.group.Flights").appears(within: 15), "the review lists its groups")
     XCTAssertTrue(bring.isEnabled)
     capture(app, "Bring a Space review")
     bring.tap()
@@ -80,7 +80,7 @@ final class SharedSpacesUITests: XCTestCase {
     XCTAssertTrue(app.buttons["palette.spaces"].waitForNonExistence(timeout: 5))
     let start = app.buttons["pill.palette"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -250)))
-    XCTAssertTrue(element(app, "group.header.Flights").waitForExistence(timeout: 5), "the grid shows its group")
+    XCTAssertTrue(element(app, "group.header.Flights").appears(within: 5), "the grid shows its group")
     XCTAssertEqual(app.buttons.matching(identifier: "tab.card").count, 3)
   }
 }
@@ -93,10 +93,10 @@ extension SharedSpacesUITests {
     XCTAssertEqual(app.paletteSpacesButton().label, "Space: Work")
     let row = app.buttons["closed.row." + String(format: "%032x", 0x772)]
     let toggle = app.buttons["closed.toggle"]
-    XCTAssertTrue(toggle.waitForExistence(timeout: 30), "the remote close lands in Recently closed")
+    XCTAssertTrue(toggle.appears(within: 30), "the remote close lands in Recently closed")
     XCTAssertFalse(row.exists, "the band starts folded, as desktop's does")
     toggle.tap()
-    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    XCTAssertTrue(row.appears(within: 5))
     XCTAssertEqual(row.value as? String, "Closed on MacBook Pro")
     capture(app, "Recently closed with a remote close")
   }
