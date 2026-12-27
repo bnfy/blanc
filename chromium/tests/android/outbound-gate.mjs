@@ -24,6 +24,7 @@ import {devtoolsSocket} from './acceptance/support/parse.mjs';
 import {nodeBounds} from './island-menu.mjs';
 import {androidPackage} from './release-gate.mjs';
 import {hostPort} from './support/host-ports.mjs';
+import {finishWelcome} from './support/welcome.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const SESSION_PAGES = ['https://example.com/', 'https://example.org/', 'https://example.net/',
@@ -181,6 +182,8 @@ async function runSession({apk, avd, evidence, flags, packageName}) {
   adb(serial, 'wait-for-device');
   act('install', 'install', '-r', apk);
   act('reset', 'shell', 'pm', 'clear', PACKAGE);
+  // The welcome card would cover the Island, and Reader Mode opens from there.
+  finishWelcome(command => act('finish the welcome', 'shell', command), PACKAGE);
   act('netlog-on', 'shell', `echo '_ --log-net-log=${DEVICE_NETLOG} --net-log-capture-mode=Default ${flags}' > ${COMMAND_LINE}`);
   for (const page of SESSION_PAGES) {
     act(`open ${page}`, 'shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', page, '-p', PACKAGE);
