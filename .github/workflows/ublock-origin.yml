@@ -3,7 +3,7 @@ on:
   # Pull requests run it only when they change what its scripts exercise: the
   # blocking providers, the shield, the inherited document policy, uBO's
   # payload and the helpers these scripts import. Every other change, including
-  # main.js and the shared chrome renderers, is covered by the nightly run on
+  # main.js and the shared chrome renderers, is covered by the weekly run on
   # main below (October 27, 2026: on almost every desktop PR it added up to 20
   # minutes and failed about one completed run in five on flakes).
   # test/unit/ci-ublock-scope.test.js pins this list.
@@ -42,10 +42,11 @@ on:
       - 'package*.json'
       - '.github/workflows/ublock-origin.yml'
   # Pull requests run the Windows and Linux desktop jobs; both Macs (Apple
-  # Silicon and Intel) run nightly on main and on manual runs, so they don't
-  # hold PRs in the macOS queue (October 2026).
+  # Silicon and Intel) run weekly on main and on manual runs, so they don't
+  # hold PRs in the macOS queue. Weekly since December 27, 2026 (nightly before):
+  # uBO retires with the Electron app, and the code it tests rarely changes.
   schedule:
-    - cron: "11 7 * * *"
+    - cron: "11 7 * * 1"
   workflow_dispatch:
     inputs:
       installed_intel:
@@ -115,10 +116,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Pull requests add Apple Silicon only when a self-hosted Mac is set up
-        # (vars.MAC_RUNNER_LABELS); Intel always stays GitHub-hosted, nightly.
-        os: ${{ fromJSON(github.event_name == 'pull_request' && (vars.MAC_RUNNER_LABELS != '' && '["macos-15", "windows-latest", "ubuntu-latest"]' || '["windows-latest", "ubuntu-latest"]') || '["macos-15", "macos-15-intel", "windows-latest", "ubuntu-latest"]') }}
-    runs-on: ${{ (matrix.os == 'macos-15' && vars.MAC_RUNNER_LABELS != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.MAC_GUI_RUNNER_LABELS || vars.MAC_RUNNER_LABELS) || matrix.os }}
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["windows-latest", "ubuntu-latest"]' || '["macos-15", "macos-15-intel", "windows-latest", "ubuntu-latest"]') }}
+    # Always GitHub-hosted, so uBO never holds up other testing on the Mac Studio.
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - name: Preserve verified bytes on Windows
@@ -137,7 +137,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run ublock:check
       # Parity guards (Linux) and Unit tests (Windows, macOS) run these on every
-      # pull request; nightly and manual runs keep them, the only Intel run.
+      # pull request; weekly and manual runs keep them, the only Intel run.
       - if: ${{ github.event_name != 'pull_request' }}
         run: npm run lint
       - if: ${{ github.event_name != 'pull_request' }}
