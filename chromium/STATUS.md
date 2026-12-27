@@ -21,6 +21,19 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-27 — A page that can't load no longer asks Google anything (owner, 2026-12-27); unreleased.**
+  Chromium's alternate error pages setting is on by default, and Blanc had never changed it. With
+  it, an address that couldn't be found made the browser look up google.com twice, once straight at
+  Google's own DNS servers (8.8.8.8), and a certificate error made it ask
+  connectivitycheck.gstatic.com whether a Wi-Fi sign-in page was in the way. Neither carried the
+  address typed. Patch 0174 turns the setting off for every profile (Android: patch 0135). What
+  changes on screen: the error page says the server's address could not be found instead of
+  suggesting a typo, and Blanc no longer notices Wi-Fi sign-in pages itself.
+  Patch totals: 165 desktop patches touching 527 files (890 file diffs, 1,664 hunks), counted with
+  `patches/baseline/`. Checked with the new `native-no-google-probe.mjs` on the build server's
+  Linux x64 prototype, launched without a sandbox: it passes, and both of its parts fail on the
+  December 26 nightly prototype. Not run on macOS or Windows yet.
+
 - **2026-12-26 — The protected-video notice shows for what Blanc can't play, SoundCloud's locked tracks included, and not beside media that works; unreleased.**
   Ordinary players ask about protected playback too, so CNN's front page showed the
   notice over videos that play, and SoundCloud showed it over a player that works.
