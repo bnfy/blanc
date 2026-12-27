@@ -18,7 +18,6 @@ final class SpacesUITests: XCTestCase {
   }
 
   private func waitCount(_ query: XCUIElementQuery, _ count: Int, _ message: String) {
-    if query.count == count { return }
     let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "count == \(count)"), object: query)
     XCTAssertEqual(XCTWaiter().wait(for: [done], timeout: 5), .completed, message)
   }
@@ -98,6 +97,8 @@ final class SpacesUITests: XCTestCase {
   private func pressPaletteRow(_ app: XCUIApplication, _ index: Int) -> XCUIElementQuery {
     app.buttons["pill.palette"].tap()
     let rows = app.buttons.matching(identifier: "palette.tab")
+    // Keep the predicate wait before holdForMenu disables animation waits.
+    // The row count alone can already be four as the palette opens.
     waitCount(rows, 4, "This iPhone's four tabs")
     app.holdForMenu(rows.element(boundBy: index))
     return rows

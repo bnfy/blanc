@@ -109,15 +109,25 @@ final class GlanceUITests: XCTestCase {
     save.tap()
     let saved = app.webViews.buttons["Saved for later"].firstMatch
     XCTAssertTrue(saved.waitForExistence(timeout: 5))
+    let window = app.windows.firstMatch
+    let portrait = window.frame
+    let card = app.otherElements["glance.card"]
+    // In run 52069424903 the card's accessibility frame after rotation
+    // extended offscreen. Save the backdrop point in portrait and tap
+    // relative to the window once it is back at its original size.
+    let backdropY = card.frame.minY - portrait.minY - 24
+    XCTAssertGreaterThan(backdropY, 0)
     addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
     XCUIDevice.shared.orientation = .landscapeLeft
-    XCTAssertTrue(app.buttons["glance.close"].isHittable)
-    XCTAssertTrue(app.buttons["glance.openAsTab"].isHittable)
+    XCTAssertTrue(app.buttons["glance.close"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+    XCTAssertTrue(app.buttons["glance.openAsTab"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+    XCTAssertGreaterThan(window.frame.width, window.frame.height)
     XCTAssertTrue(saved.exists)
     XCUIDevice.shared.orientation = .portrait
-    let card = app.otherElements["glance.card"]
+    XCTAssertTrue(window.wait(for: \.frame, toEqual: portrait, timeout: 5))
     XCTAssertTrue(saved.exists)
-    card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -24)).tap()
+    window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
+      .withOffset(CGVector(dx: 0, dy: backdropY)).tap()
     waitGone(card)
     XCTAssertTrue(app.buttons["pill.palette"].label.contains("example.com"))
   }
