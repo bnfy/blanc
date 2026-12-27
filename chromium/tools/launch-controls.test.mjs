@@ -97,10 +97,11 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
   return page;
 }
 
-async function openLibrary(t, name, {width = 1024, height = 740, mode = 'light', language = 'en',
+async function openLibrary(t, name, {width = 1024, height = 740, mode = 'light', language = 'en', desktop = 'MacIntel',
     visits = [], archive = [], downloads = [], children = []} = {}) {
   const favorites = name === 'bookmarks';
   const page = await open(t, favorites ? '/pages/bookmarks.html' : '/host.html', {
+    desktop,
     beforeLoad: page => page.addInitScript(({language, children, fixture}) => {
       window.__blancUiLanguage = language;
       if (location.pathname === '/pages/bookmarks.html') {
@@ -124,7 +125,8 @@ async function openLibrary(t, name, {width = 1024, height = 740, mode = 'light',
     }, name);
   }
   const panel = (favorites ? page : page.frameLocator('#sheet')).locator('.page');
-  await panel.locator(favorites ? '.fav-list > *' : '#list > *').first().waitFor();
+  const ready = favorites ? '.fav-list > *' : name === 'shortcuts' ? '.shortcut-row' : '#list > *';
+  await panel.locator(ready).first().waitFor();
   return {page, panel};
 }
 
@@ -141,6 +143,88 @@ async function checkLibraryGlass(page, panel) {
   assert.match(await panel.locator('h1').evaluate(el => getComputedStyle(el, '::before').backgroundImage),
     /icons\/blanc-2\.svg/);
 }
+
+test('Shortcuts sheet follows the Mac table, filters keycaps and clears before Escape dismisses', async t => {
+  const {page, panel} = await openLibrary(t, 'shortcuts');
+  await checkLibraryGlass(page, panel);
+  const search = panel.getByRole('searchbox');
+  const visible = panel.locator('.shortcut-row:visible');
+  const bindings = await panel.evaluate(async el =>
+    (await el.ownerDocument.defaultView.bowserPages.shortcuts.list()).rows);
+  assert.deepEqual(await panel.locator('.shortcut-keys').allTextContents(), bindings.map(row => row.keys));
+  assert.equal(await search.evaluate(el => el === el.ownerDocument.activeElement), true);
+  for (const query of ['cmd shift t', '⌘⇧T', 'Command + Shift + T', 'reopen closed']) {
+    await search.fill(query);
+    assert.deepEqual(await visible.locator('.shortcut-key').allTextContents(), ['⇧', '⌘', 'T']);
+  }
+  await search.fill('no-such-shortcut');
+  assert.equal(await visible.count(), 0);
+  assert.equal(await panel.getByRole('status').textContent(), 'No matches in this group');
+  await page.keyboard.press('Escape');
+  assert.equal(await search.inputValue(), '');
+  assert.equal(await panel.locator('.shortcut-keys:visible').count(), bindings.length);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !window.BlancPrototypeHost.sheetState().visible);
+});
+
+test('Shortcuts sheet groups desktop commands, keeps optional arguments and intrinsic pill widths', async t => {
+  const {page, panel} = await openLibrary(t, 'shortcuts', {mode: 'dark'});
+  const filters = panel.locator('.shortcut-filter');
+  await filters.first().press('ArrowDown');
+  const commands = panel.getByRole('button', {name: 'Slash Commands'});
+  assert.equal(await commands.getAttribute('aria-pressed'), 'true');
+  const tokens = panel.locator('.shortcut-token:visible');
+  const overlay = fs.readFileSync(new URL('overlay.js', assets), 'utf8');
+  const available = Array.from(overlay.matchAll(/\bcmd: '(\/[\w-]+)'/g), m => m[1])
+    .filter(key => !['/1password', '/dark-site', '/patron'].includes(key));
+  assert.deepEqual((await tokens.allTextContents()).sort(), available.sort());
+  const widths = await tokens.evaluateAll(nodes => Object.fromEntries(nodes.map(el => [el.textContent, el.offsetWidth])));
+  assert.ok(widths['/pin'] < widths['/downloads']);
+  const search = panel.getByRole('searchbox');
+  for (const [query, syntax] of [['/send', '/send [device]'], ['/glance', '/glance [text]'],
+    ['/workspace', '/space [name]']]) {
+    await search.fill(query);
+    assert.deepEqual(await panel.locator('.shortcut-command:visible').allTextContents(), [syntax]);
+  }
+  await panel.getByRole('button', {name: 'Clear search'}).click();
+  assert.equal(await tokens.count(), available.length);
+  await commands.press('End');
+  assert.deepEqual(await tokens.allTextContents(), ['!code']);
+  await filters.last().press('Home');
+  assert.equal(await filters.first().getAttribute('aria-pressed'), 'true');
+  await checkLibraryGlass(page, panel);
+});
+
+test('Shortcuts sheet keeps Windows and Linux alternatives distinct and fits translated narrow sheets', async t => {
+  for (const [desktop, language] of [['Win32', 'en'], ['Linux x86_64', 'de'], ['Win32', 'fr'],
+    ['Linux x86_64', 'it'], ['Win32', 'es'], ['Linux x86_64', 'pt-BR']]) {
+    const {page, panel} = await openLibrary(t, 'shortcuts', {desktop, language, width: 480, height: 530});
+    assert.equal(await panel.evaluate(el => el.ownerDocument.documentElement.lang), language);
+    const search = panel.getByRole('searchbox');
+    for (const [query, key] of [['Ctrl++', '+'], ['Ctrl+/', '/'], ['F5', 'F5']]) {
+      await search.fill(query);
+      const keys = panel.locator('.shortcut-keys:visible');
+      assert.equal(await keys.count(), 1, language + ' ' + query);
+      assert.equal(await keys.locator('.shortcut-key').last().textContent(), key);
+    }
+    await search.fill('Ctrl+F5');
+    assert.equal(await panel.locator('.shortcut-row:visible').count(), 0);
+    if (language === 'fr') {
+      await search.fill('prive');
+      assert.equal(await panel.locator('.shortcut-token:visible').textContent(), '/private');
+    }
+    await search.fill('');
+    assert.deepEqual(await panel.evaluate(el => [el, ...el.querySelectorAll('#sections, .shortcut-row')]
+      .filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.className)), [], language);
+    await panel.locator('.shortcut-filter').first().press('End');
+    assert.equal(await panel.locator('.shortcut-filter').last().evaluate(el => {
+      const bounds = el.parentElement.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      return rect.left >= bounds.left && rect.right <= bounds.right + 1;
+    }), true);
+    await page.close();
+  }
+});
 
 test('Favorites keeps folder navigation, selection and live search in its own tab', async t => {
   const item = {id: 7, key: 'b:7', title: 'Studio notes', url: 'https://example.test/notes'};

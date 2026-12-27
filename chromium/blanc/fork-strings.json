@@ -4118,5 +4118,93 @@
     "fr": "{origin} — {title}. Accéder à l’onglet",
     "it": "{origin} — {title}. Vai alla scheda",
     "pt-BR": "{origin} — {title}. Ir para a guia"
+  },
+  "shortcuts.search": {
+    "en": "Search shortcuts and commands",
+    "de": "Kürzel und Befehle suchen",
+    "es": "Buscar atajos y comandos",
+    "fr": "Rechercher un raccourci ou une commande",
+    "it": "Cerca scorciatoie e comandi",
+    "pt-BR": "Buscar atalhos e comandos"
+  },
+  "shortcuts.all": {
+    "en": "All shortcuts",
+    "de": "Alle Tastenkürzel",
+    "es": "Todos los atajos",
+    "fr": "Tous les raccourcis",
+    "it": "Tutte le scorciatoie",
+    "pt-BR": "Todos os atalhos"
+  },
+  "shortcuts.noMatches": {
+    "en": "No matches in this group",
+    "de": "Keine Treffer in dieser Gruppe",
+    "es": "Sin resultados en este grupo",
+    "fr": "Aucun résultat dans ce groupe",
+    "it": "Nessun risultato in questo gruppo",
+    "pt-BR": "Nenhum resultado neste grupo"
+  },
+  "shortcuts.results": {
+    "en": "{count, plural, one {# result} other {# results}}",
+    "de": "{count, plural, one {# Treffer} other {# Treffer}}",
+    "es": "{count, plural, one {# resultado} other {# resultados}}",
+    "fr": "{count, plural, one {# résultat} other {# résultats}}",
+    "it": "{count, plural, one {# risultato} other {# risultati}}",
+    "pt-BR": "{count, plural, one {# resultado} other {# resultados}}"
+  },
+  "shortcuts.groups": {
+    "en": "Groups & Spaces",
+    "de": "Gruppen und Spaces",
+    "es": "Grupos y espacios",
+    "fr": "Groupes et espaces",
+    "it": "Gruppi e spazi",
+    "pt-BR": "Grupos e espaços"
+  },
+  "shortcuts.library": {
+    "en": "Library",
+    "de": "Bibliothek",
+    "es": "Biblioteca",
+    "fr": "Bibliothèque",
+    "it": "Libreria",
+    "pt-BR": "Biblioteca"
+  },
+  "shortcuts.page": {
+    "en": "Page actions",
+    "de": "Seitenaktionen",
+    "es": "Acciones de página",
+    "fr": "Actions sur la page",
+    "it": "Azioni sulla pagina",
+    "pt-BR": "Ações da página"
+  },
+  "shortcuts.tools": {
+    "en": "Tools",
+    "de": "Werkzeuge",
+    "es": "Herramientas",
+    "fr": "Outils",
+    "it": "Strumenti",
+    "pt-BR": "Ferramentas"
+  },
+  "shortcuts.commandIntro": {
+    "en": "Type / in the Island to browse commands. Arguments in brackets are optional.",
+    "de": "Gib / in der Island ein, um Befehle zu sehen. Angaben in eckigen Klammern sind optional.",
+    "es": "Escribe / en la Island para ver los comandos. Los argumentos entre corchetes son opcionales.",
+    "fr": "Tapez / dans l’Island pour voir les commandes. Les arguments entre crochets sont facultatifs.",
+    "it": "Digita / nella Island per vedere i comandi. Gli argomenti tra parentesi quadre sono facoltativi.",
+    "pt-BR": "Digite / na Island para ver os comandos. Os argumentos entre colchetes são opcionais."
+  },
+  "shortcuts.glance": {
+    "en": "Open Glance or filter its list of tabs",
+    "de": "Glance öffnen oder die Tabliste filtern",
+    "es": "Abrir Glance o filtrar su lista de pestañas",
+    "fr": "Ouvrir Glance ou filtrer la liste des onglets",
+    "it": "Apri Glance o filtra l’elenco delle schede",
+    "pt-BR": "Abrir o Glance ou filtrar a lista de abas"
+  },
+  "shortcuts.send": {
+    "en": "Send this page to a synced device. Pick one or type its name.",
+    "de": "Diese Seite an ein synchronisiertes Gerät senden. Wähle es aus oder gib seinen Namen ein.",
+    "es": "Envía esta página a un dispositivo sincronizado. Elige uno o escribe su nombre.",
+    "fr": "Envoyez cette page à un appareil synchronisé. Sélectionnez-le ou saisissez son nom.",
+    "it": "Invia la pagina a un dispositivo sincronizzato. Sceglilo o digita il nome.",
+    "pt-BR": "Envie esta página a um dispositivo sincronizado. Escolha um ou digite o nome dele."
   }
 }
