@@ -28,7 +28,9 @@ import {finishWelcome} from './support/welcome.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const SESSION_PAGES = ['https://example.com/', 'https://example.org/', 'https://example.net/',
-  'https://www.iana.org/help/example-domains', 'https://duckduckgo.com/?q=blanc'];
+  'https://www.iana.org/help/example-domains', 'https://duckduckgo.com/?q=blanc',
+  // An address that never exists: Chromium asked Google about it (patch 0135).
+  'https://no-such-site.example/'];
 // The page the session reads in Reader Mode, in each of its fonts: none may ask another host for anything.
 export const READER_PAGE = SESSION_PAGES[3];
 // A debuggable build reads its switches here, on emulators and on a Pixel.

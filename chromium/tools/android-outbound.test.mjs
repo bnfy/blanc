@@ -27,6 +27,14 @@ test('a clean session passes', () => {
   assert.deepEqual(result.problems, []);
 });
 
+// Chromium looked up google.com whenever a page's address couldn't be found (patch 0135 turns that off).
+test('the session opens an address that does not exist, and a lookup of google.com fails the gate', () => {
+  assert.ok(SESSION_PAGES.some(page => new URL(page).hostname === 'no-such-site.example'));
+  const result = verdict(netlog({type: RESOLVE, params: {host: 'google.com:443'}}));
+  assert.equal(result.verdict, 'fail');
+  assert.match(result.problems[0], /google\.com/);
+});
+
 test('a denylisted host fails the gate', () => {
   for (const event of [
     {type: START, params: {url: 'https://clientservices.googleapis.com/chrome-variations/seed'}},
