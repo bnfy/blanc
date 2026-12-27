@@ -5,14 +5,23 @@ package org.chromium.blanc.sync;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.graphics.Bitmap;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.text.format.DateUtils;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
@@ -113,6 +122,8 @@ public final class SyncSheet {
     private @Nullable LinearLayout mCard;
     private final List<View> mNotes = new ArrayList<>();
     private boolean mScrollToPairing;
+    private @Nullable View mConnect;
+    private @Nullable Row mFeedbackAfter;
 
     public SyncSheet(Activity activity, Runner runner, Scanner scanner) {
         mActivity = activity;
@@ -251,6 +262,11 @@ public final class SyncSheet {
     /** Runs a call that answers {ok, error}, shows what happened, and reads the status again. */
     private void run(String method, Object[] args, @Nullable String success) {
         mBusy = true;
+        mFeedbackAfter = switch (method) {
+            case "sync.switchWithCode", "sync.joinWithCode" -> Row.CONNECT;
+            case "sync.enable" -> Row.SIGN_IN;
+            default -> null;
+        };
         mError = null;
         mNotice = null;
         render();
@@ -280,18 +296,34 @@ public final class SyncSheet {
         mState.enabled = mStatus.optBoolean("enabled");
         mState.hasLastSynced = mStatus.optLong("lastSyncedAt") > 0;
         mState.hasError = !mStatus.isNull("lastError") && !mStatus.optString("lastError").isEmpty();
+        mConnect = null;
         mList.removeAllViews();
+        boolean feedbackShown = false;
         for (List<Row> group : SyncSheetModel.groups(mState)) {
             mCard = null;
-            for (Row row : group) add(row);
+            for (Row row : group) {
+                add(row);
+                if (row == mFeedbackAfter) {
+                    feedback();
+                    feedbackShown = true;
+                }
+            }
             flushNotes();
         }
         mCard = null;
         if (mPairingCode != null) pairing();
-        if (mBusy) note(text(R.string.blanc_ios_settings_working));
-        if (mError != null) tagged(danger(note(mError)), "sync.error");
+        if (!feedbackShown) feedback();
         if (mNotice != null) tagged(note(mNotice), "sync.notice");
         flushNotes();
+    }
+
+    private void feedback() {
+        if (mBusy) note(text(R.string.blanc_ios_settings_working));
+        if (mError != null) {
+            TextView error = danger(note(mError));
+            tagged(error, "sync.error");
+            error.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        }
     }
 
     /** Puts the help gathered for the current card under it. */
@@ -302,26 +334,41 @@ public final class SyncSheet {
 
     private void add(Row row) {
         switch (row) {
-            case STATUS -> value(text(R.string.blanc_ios_settings_status),
-                    text(mState.enabled ? R.string.blanc_ios_settings_connected : R.string.blanc_ios_settings_not_connected));
+            case STATUS -> {
+                View status = row(text(R.string.blanc_ios_settings_connected), null, null);
+                TextView title = status.findViewById(R.id.blanc_sync_row_title);
+                title.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+                title.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                        title.getResources().getDimension(R.dimen.blanc_sync_bar_title_size));
+                ImageView check = status.findViewById(R.id.blanc_sync_row_chevron);
+                check.setImageResource(R.drawable.blanc_spaces_check);
+                check.setVisibility(View.VISIBLE);
+            }
             case ACCOUNT -> value(text(R.string.blanc_ios_settings_account), mStatus.optString("handle"));
             case LAST_SYNCED -> value(text(R.string.blanc_ios_settings_last_synced),
                     DateUtils.formatDateTime(mActivity, mStatus.optLong("lastSyncedAt"),
                             DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME));
             case ERROR -> danger(row(errorText(mStatus.optString("lastError")), null, null));
             case HELP -> note(text(R.string.blanc_ios_settings_sync_help));
-            case OFF_INTRO -> {
-                heading(text(R.string.blanc_ios_settings_sync_off_title));
-                note(text(R.string.blanc_ios_settings_sync_off_body));
+            case OFF_INTRO -> intro();
+            case PAIR_WITH_BLANC -> primary(R.string.blanc_ios_settings_pair_with_blanc, v -> scan());
+            case OTHER_WAYS -> {
+                View more = action(text(R.string.blanc_ios_settings_other_ways), v -> {
+                    mState.otherWays = !mState.otherWays;
+                    render();
+                });
+                ImageView arrow = more.findViewById(R.id.blanc_sync_row_chevron);
+                arrow.setImageResource(R.drawable.blanc_palette_chevron_down);
+                arrow.setRotation(mState.otherWays ? 180 : 0);
+                arrow.setVisibility(View.VISIBLE);
             }
-            case PAIR_WITH_BLANC -> accent(action(text(R.string.blanc_ios_settings_pair_with_blanc), v -> scan()));
-            case OTHER_WAYS -> action(text(R.string.blanc_ios_settings_other_ways), v -> {
-                mState.otherWays = !mState.otherWays;
-                render();
-            });
             case CODE_HEADER -> heading(text(mState.switching ? R.string.blanc_ios_settings_switch_account : R.string.blanc_ios_settings_enter_code));
-            case CODE_FIELD -> field(text(R.string.blanc_ios_settings_pairing_code), mCode, false, value -> mCode = value);
-            case CONNECT -> accent(action(text(mState.switching ? R.string.blanc_ios_settings_switch_account : R.string.blanc_settings_sync_switch_connect), v -> join(mCode)));
+            case CODE_FIELD -> codeField();
+            case CONNECT -> {
+                mConnect = primary(mState.switching ? R.string.blanc_ios_settings_switch_account
+                        : R.string.blanc_settings_sync_switch_connect, v -> join(mCode));
+                updateConnect();
+            }
             case TYPE_CODE_HINT -> note(text(R.string.blanc_ios_settings_type_code_shown));
             case PAIRING_HELP -> note(text(R.string.blanc_ios_settings_pairing_help));
             case PASSPHRASE_HEADER -> heading(text(R.string.blanc_ios_settings_use_passphrase));
@@ -343,7 +390,7 @@ public final class SyncSheet {
             case SHARE_HELP -> note(text(R.string.blanc_ios_settings_share_tabs_help));
             case SPACES -> spaces();
             case SYNC_NOW -> action(text(R.string.blanc_settings_sync_sync_now), v -> run("sync.syncNow", new Object[] {}, null));
-            case PAIR_DEVICE -> action(text(R.string.blanc_settings_sync_add_another_device), v -> beginPairing());
+            case PAIR_DEVICE -> primary(R.string.blanc_settings_sync_add_another_device, v -> beginPairing());
             case COPY_RECOVERY -> action(text(R.string.blanc_settings_sync_recovery_copy), v -> confirmRecovery());
             case SWITCH_ACCOUNT -> action(text(R.string.blanc_ios_settings_switch_account), v -> {
                 mState.switching = true;
@@ -445,7 +492,12 @@ public final class SyncSheet {
                 return;
             }
             if (value != null && value.optBoolean("ok")) {
-                mPairingCode = value.optString("code");
+                mPairingCode = SyncCode.normalize(value.optString("code"));
+                if (mPairingCode == null) {
+                    mError = text(R.string.blanc_sync_error_server);
+                    render();
+                    return;
+                }
                 mPairingExpiresAt = SyncSheetModel.codeExpiry(
                         value.optLong("expiresAt"), System.currentTimeMillis());
                 mScrollToPairing = true;
@@ -543,14 +595,127 @@ public final class SyncSheet {
                 : R.string.blanc_settings_sync_sheet_your_device);
     }
 
+    private void intro() {
+        LinearLayout container = card();
+        container.setShowDividers(LinearLayout.SHOW_DIVIDER_NONE);
+        View intro = LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_intro, container, false);
+        View poster = intro.findViewById(R.id.blanc_sync_poster);
+        TextView body = intro.findViewById(R.id.blanc_sync_body);
+        body.setText(R.string.blanc_ios_settings_sync_off_body);
+        body.setGravity(Gravity.CENTER);
+        if (mState.otherWays) body.setVisibility(View.GONE);
+        if (mState.otherWays || poster.getResources().getConfiguration().screenHeightDp < 540
+                || poster.getResources().getConfiguration().fontScale > 1.4f) {
+            poster.setVisibility(View.GONE);
+        } else {
+            GradientDrawable gold = new GradientDrawable();
+            gold.setColor(poster.getContext().getColor(R.color.blanc_walkthrough_gold));
+            gold.setCornerRadius(poster.getResources().getDimension(R.dimen.blanc_walkthrough_art_radius));
+            poster.setBackground(gold);
+            ImageView subject = poster.findViewById(R.id.blanc_walkthrough_subject);
+            subject.setImageResource(R.drawable.blanc_walkthrough_flight);
+        }
+        container.addView(intro);
+    }
+
+    /** Keep the same row semantics, ripple and theme colors as the rest of the sheet. */
+    private View primary(int label, View.OnClickListener click) {
+        TextView action = (TextView) LayoutInflater.from(mDialog.getContext())
+                .inflate(R.layout.blanc_sync_primary, card(), false);
+        action.setText(label);
+        action.setOnClickListener(click);
+        action.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View view, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(view, info);
+                info.setClassName(android.widget.Button.class.getName());
+            }
+        });
+        action.setEnabled(!mBusy);
+        card().addView(action);
+        return action;
+    }
+
+    private void updateConnect() {
+        View action = mConnect;
+        if (action == null) return;
+        String code = mCode.trim();
+        boolean enabled = !mBusy && (code.startsWith("blanc-sync:") || SyncCode.normalize(code) != null);
+        action.setEnabled(enabled);
+        action.setAlpha(enabled ? 1f : 0.48f);
+    }
+
+    private void codeField() {
+        LinearLayout container = card();
+        container.setShowDividers(LinearLayout.SHOW_DIVIDER_NONE);
+        EditText input = field(text(R.string.blanc_ios_settings_pairing_code), mCode, false, value -> {
+            mCode = value;
+            if (mFeedbackAfter == Row.CONNECT && mError != null) {
+                mError = null;
+                View error = mList.findViewWithTag("sync.error");
+                if (error != null) error.setVisibility(View.GONE);
+            }
+            updateConnect();
+        });
+        sizeCodeField(input, mCode);
+        input.addTextChangedListener(new TextWatcher() {
+            private boolean mAdding;
+
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                mAdding = after > count;
+            }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                // Group only complete short codes. Never rewrite a recovery key or fight Backspace.
+                if (mAdding && s.length() == 8 && SyncCode.normalize(s.toString()) != null) {
+                    s.insert(4, "-");
+                } else {
+                    sizeCodeField(input, s);
+                }
+            }
+        });
+        input.setGravity(Gravity.CENTER);
+        input.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        input.setTextDirection(View.TEXT_DIRECTION_LTR);
+        int inset = input.getResources().getDimensionPixelSize(R.dimen.blanc_walkthrough_gap);
+        input.setBackgroundResource(R.drawable.blanc_sync_entry);
+        ((LinearLayout.LayoutParams) input.getLayoutParams()).setMargins(inset, inset, inset, 0);
+    }
+
+    private static void sizeCodeField(EditText input, CharSequence value) {
+        // Leave room for the localized hint and long recovery keys.
+        int size = value.length() > 0 && value.length() <= 9
+                ? R.dimen.blanc_sync_bar_title_size : R.dimen.blanc_sync_row_title_size;
+        input.setTextSize(TypedValue.COMPLEX_UNIT_PX, input.getResources().getDimension(size));
+    }
+
+    /** Same local Blanc link as the iPhone. The short code remains usable without a camera. */
     private void pairing() {
         String code = mPairingCode;
         if (code == null) return;
         heading(text(R.string.blanc_settings_sync_add_another_device));
+        LinearLayout container = card();
+        container.setShowDividers(LinearLayout.SHOW_DIVIDER_NONE);
+        Bitmap bitmap = PairLink.qr(code);
+        if (bitmap != null) {
+            int side = container.getResources().getDimensionPixelSize(R.dimen.blanc_sync_qr_size);
+            ImageView qr = new ImageView(container.getContext());
+            qr.setImageBitmap(bitmap);
+            qr.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, side);
+            params.topMargin = container.getResources().getDimensionPixelSize(R.dimen.blanc_walkthrough_gap);
+            container.addView(qr, params);
+        }
         View shown = row(SyncCode.format(code), null, null);
         TextView digits = shown.findViewById(R.id.blanc_sync_row_title);
         digits.setTextSize(TypedValue.COMPLEX_UNIT_PX,
                 mActivity.getResources().getDimension(R.dimen.blanc_sync_code_size));
+        digits.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        digits.setTextDirection(View.TEXT_DIRECTION_LTR);
+        digits.setGravity(Gravity.CENTER);
+        digits.getLayoutParams().width = LinearLayout.LayoutParams.MATCH_PARENT;
         tagged(digits, "sync.pairingCode");
         note(text(R.string.blanc_settings_sync_pairing_instruction));
         // It's drawn under the last card; brings it on screen once, when it first appears.
@@ -658,20 +823,21 @@ public final class SyncSheet {
         return view;
     }
 
-    private void field(String hint, String value, boolean secret, Callback<String> changed) {
+    private EditText field(String hint, String value, boolean secret, Callback<String> changed) {
         EditText view = (EditText) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_field, card(), false);
         view.setHint(hint);
         view.setText(value);
         view.setInputType(InputType.TYPE_CLASS_TEXT
                 | (secret ? InputType.TYPE_TEXT_VARIATION_PASSWORD : InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS));
-        view.addTextChangedListener(new android.text.TextWatcher() {
+        view.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
-            @Override public void afterTextChanged(android.text.Editable s) {
+            @Override public void afterTextChanged(Editable s) {
                 changed.onResult(s.toString());
             }
         });
         card().addView(view);
+        return view;
     }
 
     private static void tagged(View view, String tag) {

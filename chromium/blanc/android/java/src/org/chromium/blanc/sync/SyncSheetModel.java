@@ -71,14 +71,13 @@ public final class SyncSheetModel {
      */
     public static List<List<Row>> groups(State s) {
         List<List<Row>> groups = new ArrayList<>();
-        List<Row> status = new ArrayList<>(List.of(Row.STATUS));
         if (s.enabled) {
-            status.add(Row.ACCOUNT);
+            List<Row> status = new ArrayList<>(List.of(Row.STATUS, Row.ACCOUNT));
             if (s.hasLastSynced) status.add(Row.LAST_SYNCED);
             if (s.hasError) status.add(Row.ERROR);
+            status.add(Row.HELP);
+            groups.add(status);
         }
-        status.add(Row.HELP);
-        groups.add(status);
         if (!s.enabled && !s.switching) {
             groups.add(List.of(Row.OFF_INTRO, Row.PAIR_WITH_BLANC, Row.OTHER_WAYS));
         }
@@ -97,6 +96,7 @@ public final class SyncSheetModel {
             groups.add(List.of(Row.SPACES));
             groups.add(List.of(Row.PAIR_DEVICE, Row.COPY_RECOVERY, Row.SWITCH_ACCOUNT, Row.DISCONNECT));
         }
+        if (!s.enabled) groups.add(List.of(Row.HELP));
         return groups;
     }
 }

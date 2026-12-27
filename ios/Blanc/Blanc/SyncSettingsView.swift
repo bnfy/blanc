@@ -53,6 +53,7 @@ struct SettingsSyncStatus: Equatable {
             clearSecrets()
         }
     }
+    func clearError() { error = nil }
     func clearSecrets() { code = ""; handle = ""; passphrase = "" }
     func dismiss() {
         generation += 1
@@ -75,11 +76,18 @@ struct SyncSettingsView: View {
     private var status: SettingsSyncStatus { SettingsSyncStatus(engine.status) }
 
     var body: some View {
+        ScrollViewReader { scroll in
+            syncForm(scroll)
+        }
+    }
+
+    private func syncForm(_ scroll: ScrollViewProxy) -> some View {
         @Bindable var form = model
-        SettingsForm {
-            Section {
-                LabeledContent(SettingsCopy.text("status"), value: SettingsCopy.text(status.enabled ? "connected" : "notConnected"))
-                if status.enabled {
+        return SettingsForm {
+            if status.enabled {
+                Section {
+                    Label(SettingsCopy.text("connected"), icon: "checkmark.circle.fill")
+                        .blancDisplay(22, relativeTo: .headline)
                     LabeledContent(SettingsCopy.text("account"), value: status.handle)
                     if let date = status.lastSynced {
                         LabeledContent(SettingsCopy.text("lastSynced")) { Text(date, format: .dateTime.month().day().hour().minute()) }
@@ -90,41 +98,60 @@ struct SyncSettingsView: View {
                         Text(SettingsCopy.text("backgroundRefreshOff")).foregroundStyle(.secondary)
                             .accessibilityIdentifier("settings.backgroundRefreshOff")
                     }
-                }
-            } footer: { SettingsFooter(SettingsCopy.text("syncHelp")) }
+                } footer: { SettingsFooter(SettingsCopy.text("syncHelp")) }
+            }
 
-            PairWithBlancSections(engine: engine, model: model, switching: switching,
+            PairWithBlancSections(engine: engine, model: model, scroll: scroll, switching: switching,
                                   onSwitch: { confirm = .switchAccount },
-                                  onCancelSwitch: { switching = false; model.clearSecrets() })
+                                  onCancelSwitch: { switching = false; model.clearSecrets(); model.clearError() })
+            if !status.enabled {
+                SettingsFooter(SettingsCopy.text("syncHelp"))
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 4, trailing: 16))
+            }
             if status.enabled && !switching {
                 Section {
-                    TextField(SettingsCopy.text("deviceName"), text: $form.deviceName)
-                        .onSubmit(saveName).accessibilityIdentifier("settings.deviceName")
-                    Button(SettingsCopy.text("saveName"), action: saveName)
+                    HStack(spacing: 12) {
+                        Image(icon: "iphone").accessibilityHidden(true)
+                        TextField(SettingsCopy.text("deviceName"), text: $form.deviceName)
+                            .onSubmit(saveName).accessibilityIdentifier("settings.deviceName")
+                    }
+                    if model.deviceName != status.deviceName {
+                        Button(SettingsCopy.text("saveName"), action: saveName)
+                    }
                     Toggle(SettingsCopy.text("shareTabs"), isOn: Binding(get: { status.sharesTabs }, set: { value in
                         Task { await model.run { await engine.setShareTabs(value); return engineReply() } }
                     })).accessibilityIdentifier("settings.shareTabs")
-                    Button(SettingsCopy.text("syncNow")) {
+                    Button {
                         Task { await model.run {
                             await engine.syncNow()
                             return engineReply()
                         } }
+                    } label: {
+                        Label(SettingsCopy.text("syncNow"), icon: "arrow.triangle.2.circlepath")
                     }.accessibilityIdentifier("settings.syncNow")
                 } footer: { SettingsFooter(SettingsCopy.text("shareTabsHelp")) }
                 if let manager { spacesSection(manager) }
                 Section {
-                    Button(SettingsCopy.text("pairDevice")) { showPairing = true }
+                    SyncPrimaryButton(title: SettingsCopy.text("pairDevice"), scan: true) { showPairing = true }
                     Button(SettingsCopy.text("copyRecovery")) { confirm = .recovery }
-                    Button(SettingsCopy.text("switchAccount")) { switching = true }
+                    Button(SettingsCopy.text("switchAccount")) { model.clearError(); switching = true }
                     Button(SettingsCopy.text("disconnect"), role: .destructive) { confirm = .disconnect }
                         .accessibilityIdentifier("settings.disconnect")
                 }
             }
-            if model.busy { ProgressView().accessibilityLabel(SettingsCopy.text("working")) }
-            if let error = model.error { ErrorText(error).accessibilityIdentifier("settings.syncError") }
+            if status.enabled && !switching, let error = model.error {
+                ErrorText(error).accessibilityIdentifier("settings.syncError")
+            }
             if let notice = model.notice { Text(notice).foregroundStyle(.secondary).accessibilityIdentifier("settings.syncNotice") }
         }
         .disabled(model.busy)
+        .overlay {
+            if model.busy {
+                ProgressView().accessibilityLabel(SettingsCopy.text("working"))
+                    .padding().background(.regularMaterial, in: Circle())
+            }
+        }
         .settingsFormStyle().settingsTitle(SettingsCopy.text("sync"))
         .onAppear { model.deviceName = status.deviceName }
         .onChange(of: status.deviceName) { _, name in model.deviceName = name }
@@ -207,18 +234,26 @@ private struct PairDeviceSettingsView: View {
             Section {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     if let pairing = engine.pairing, Double(pairing.expiresAt) / 1000 > context.date.timeIntervalSince1970 {
-                        // The same QR as the desktop's sheet (design 2026-10-28 §7.1).
-                        if let qr = PairQR.image(for: pairing.code) {
-                            Image(uiImage: qr).interpolation(.none).resizable().scaledToFit()
-                                .frame(maxWidth: 200).frame(maxWidth: .infinity).accessibilityHidden(true)
+                        VStack(spacing: 14) {
+                            if let qr = PairQR.image(for: pairing.code) {
+                                Image(uiImage: qr).interpolation(.none).resizable().scaledToFit()
+                                    .frame(maxWidth: 192).padding(16)
+                                    .background(.white, in: RoundedRectangle(cornerRadius: 22))
+                                    .accessibilityHidden(true)
+                            }
+                            Text(SyncPairing.format(pairing.code)).blancDisplay(32)
+                                .lineLimit(1).minimumScaleFactor(0.55)
+                                .textSelection(.enabled).privacySensitive().accessibilityIdentifier("settings.pairCode")
+                            Text(Date(timeIntervalSince1970: Double(pairing.expiresAt) / 1000), style: .timer)
+                                .monospacedDigit().foregroundStyle(.secondary)
+                                .accessibilityLabel(SettingsCopy.text("expires"))
                         }
-                        Text(SyncPairing.format(pairing.code)).font(.system(.largeTitle, design: .monospaced))
-                            .textSelection(.enabled).privacySensitive().accessibilityIdentifier("settings.pairCode")
-                        Text(Date(timeIntervalSince1970: Double(pairing.expiresAt) / 1000), style: .timer)
-                            .accessibilityLabel(SettingsCopy.text("expires"))
-                    } else { Text(SettingsCopy.text("pairExpired")) }
+                        .frame(maxWidth: .infinity).padding(.vertical, 10)
+                    } else if !model.busy && model.error == nil {
+                        Text(SettingsCopy.text("pairExpired"))
+                    }
                 }
-                Button(SettingsCopy.text("newCode")) { begin() }.disabled(model.busy)
+                SyncPrimaryButton(title: SettingsCopy.text("newCode")) { begin() }.disabled(model.busy)
                 if model.busy { ProgressView() }
                 if let error = model.error { ErrorText(error) }
             } footer: { SettingsFooter(SettingsCopy.text("pairDeviceHelp")) }

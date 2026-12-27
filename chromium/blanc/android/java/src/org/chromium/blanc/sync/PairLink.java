@@ -2,6 +2,14 @@
 
 package org.chromium.blanc.sync;
 
+import android.graphics.Bitmap;
+import android.graphics.Color;
+
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.WriterException;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
+
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 
@@ -19,6 +27,27 @@ public final class PairLink {
             Pattern.compile("^(?i:https)://(?i:blanc\\.day)/pair#(.+)$", Pattern.DOTALL);
 
     private PairLink() {}
+
+    /** Encode only a short code, with the standard white quiet zone in both themes. */
+    static @Nullable Bitmap qr(String input) {
+        String code = SyncCode.normalize(input);
+        if (code == null) return null;
+        try {
+            BitMatrix cells = new QRCodeWriter().encode(
+                    "https://blanc.day/pair#" + code, BarcodeFormat.QR_CODE, 0, 0);
+            int side = cells.getWidth();
+            int[] pixels = new int[side * side];
+            for (int y = 0; y < side; y++) {
+                for (int x = 0; x < side; x++) {
+                    pixels[y * side + x] = cells.get(x, y) ? Color.BLACK : Color.WHITE;
+                }
+            }
+            Bitmap modules = Bitmap.createBitmap(pixels, side, side, Bitmap.Config.ARGB_8888);
+            return Bitmap.createScaledBitmap(modules, side * 8, side * 8, false);
+        } catch (WriterException ignored) {
+            return null;
+        }
+    }
 
     public static @Nullable String code(String link) {
         for (int i = 0; i < link.length(); i++) {

@@ -40,7 +40,7 @@ class SettingsUITestCase: XCTestCase {
         control.buttons[name].tap()
     }
     fileprivate func capture(_ name: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
     }
 }
@@ -142,16 +142,14 @@ final class SettingsSyncUITests: SettingsUITestCase {
         // Up a little, so the keyboard leaves Connect in view.
         app.collectionViews.firstMatch.swipeUp()
         XCTAssertTrue(app.reveal(field))
-        // TextField(axis: .vertical) is exposed as a text view on current iOS.
-        let code = app.textViews["settings.syncCode"]
-        let input = code.exists ? code : app.textFields["settings.syncCode"]
+        let input = app.textFields["settings.syncCode"]
         // A broken recovery code fails at once. A wrong pairing code would first
         // go through the real key derivation, half a minute in a debug build.
         let broken = "blanc-sync:x"
         input.tap(); input.typeText(broken)
         XCTAssertTrue(app.buttons["settings.connect"].wait(for: \.isEnabled, toEqual: true, timeout: 5))
         tap("settings.connect")
-        // Connect is off while it asks. The error is the list's last row.
+        // Connect is off while it asks. The error stays next to the retry action.
         XCTAssertTrue(app.buttons["settings.connect"].wait(for: \.isEnabled, toEqual: true, timeout: 15))
         XCTAssertTrue(app.reveal(app.staticTexts["settings.syncError"], timeout: 1), "it says what went wrong")
         capture("Native Settings — Sync error")
@@ -160,8 +158,17 @@ final class SettingsSyncUITests: SettingsUITestCase {
         XCTAssertEqual(input.value as? String, broken)
         // At the text's end: a tap in the middle can put the cursor before it.
         input.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-        input.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: broken.count) + "K7MR-4PX2")
+        input.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: broken.count) + "K7MR4PX")
+        XCTAssertFalse(app.buttons["settings.connect"].isEnabled)
+        input.typeText("2")
         XCTAssertEqual(input.value as? String, "K7MR-4PX2")
+        XCTAssertFalse(app.staticTexts["settings.syncError"].exists)
+        capture("Native Settings — Sync entry")
+        let keyboard = app.keyboards.firstMatch
+        if UIDevice.current.userInterfaceIdiom == .pad && app.frame.width > app.frame.height && keyboard.exists {
+            XCTAssertLessThanOrEqual(app.buttons["settings.connect"].frame.maxY, keyboard.frame.minY - 44,
+                                     "Connect clears the keyboard and iPad input assistant")
+        }
         tap("settings.connect")
         // Connecting rebuilds the list; on a short sheet the name row can end up
         // above the part that's shown.

@@ -173,6 +173,26 @@ public class SyncSheetTest {
     }
 
     @Test
+    public void connectsOnlyWithACompleteCodeAndPreservesRecoveryText() {
+        open();
+        action(R.string.blanc_ios_settings_other_ways).performClick();
+        EditText code = field(R.string.blanc_ios_settings_pairing_code);
+        View connect = action(R.string.blanc_settings_sync_switch_connect);
+        assertFalse(connect.isEnabled());
+        code.setText("K7MR4PX");
+        assertFalse(connect.isEnabled());
+        code.append("2");
+        assertEquals("K7MR-4PX2", code.getText().toString());
+        assertTrue(connect.isEnabled());
+        code.getText().delete(4, 5);
+        assertEquals("K7MR4PX2", code.getText().toString());
+        code.setText("blanc-sync:1:xYz-AB");
+        assertTrue(connect.isEnabled());
+        connect.performClick();
+        assertTrue(mCalls.contains("sync.joinWithCode [\"blanc-sync:1:xYz-AB\"]"));
+    }
+
+    @Test
     public void aRefusedCodeSaysWhyAndKeepsTheField() {
         reply("sync.joinWithCode", "{\"ok\":false,\"error\":\"pair-not-found\"}");
         open();
@@ -180,7 +200,7 @@ public class SyncSheetTest {
         field(R.string.blanc_ios_settings_pairing_code).setText("K7MR4PX2");
         action(R.string.blanc_settings_sync_switch_connect).performClick();
         assertTrue(shows(R.string.blanc_sync_error_pair_not_found));
-        assertEquals("K7MR4PX2", field(R.string.blanc_ios_settings_pairing_code).getText().toString());
+        assertEquals("K7MR-4PX2", field(R.string.blanc_ios_settings_pairing_code).getText().toString());
     }
 
     @Test
@@ -207,7 +227,7 @@ public class SyncSheetTest {
         action(R.string.blanc_ios_settings_switch_account).performClick();
         field(R.string.blanc_ios_settings_pairing_code).setText("K7MR4PX2");
         action(R.string.blanc_ios_settings_switch_account).performClick();
-        assertTrue(mCalls.toString(), mCalls.contains("sync.switchWithCode [\"K7MR4PX2\"]"));
+        assertTrue(mCalls.toString(), mCalls.contains("sync.switchWithCode [\"K7MR-4PX2\"]"));
     }
 
     @Test
