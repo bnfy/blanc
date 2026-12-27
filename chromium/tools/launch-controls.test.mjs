@@ -418,6 +418,94 @@ test('Vertical Tabs share Island pins, keep keyboard actions and stay solid unde
     [e.offsetWidth, getComputedStyle(e).filter]), await icon.evaluate(e => [e.offsetWidth, getComputedStyle(e).filter]));
 });
 
+async function openRailPreviews(t) {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(() => {
+    localStorage.setItem('blanc.prototype.tabLayout', 'vertical');
+    window.spaceReplies = {rail: 248};
+    window.desktopFixture = {
+      tabLayout: 'vertical', verticalTabsWidth: 248, activeTabId: '1',
+      groups: [{id: 'g', name: 'Reading '.repeat(12), color: '#6757a3', collapsed: true}],
+      tabs: [
+        {id: '1', title: 'Current', url: 'https://active.test/'},
+        {id: '2', title: 'Quiet', asleep: true, url: 'https://quiet.test/'},
+        {id: '3', title: 'Private', private: true, url: 'https://private.test/'},
+        {id: '4', title: 'Start Page', url: 'blanc://newtab/'},
+        {id: '5', title: 'Left', splitId: 's', url: 'https://left.test/'},
+        {id: '6', title: 'Right', splitId: 's', url: 'https://right.test/'},
+        ...Array.from({length: 16}, (_, i) => ({
+          id: String(i + 7), groupId: 'g', title: 'Reading ' + i, url: 'https://www.site' + i + '.test/',
+        })),
+      ],
+      splits: [{id: 's', tabIds: ['5', '6'], layout: {widths: [.5, .5]}, focusedIndex: 0}],
+    };
+    const send = window.chrome.send;
+    window.previewCalls = [];
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (['tabThumbnail', 'watchThumbnail', 'switchTab', 'toggleGroupCollapsed'].includes(method))
+        window.previewCalls.push([method, ...args]);
+      send(kind, [id, method, args]);
+    };
+  })});
+  const rail = page.frameLocator('#strip').locator('#verticalTabsRail');
+  await rail.waitFor();
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', true));
+  return {page, rail, list: page.locator('.rail-card-list.shown'), picture: page.locator('.rail-card-picture.shown')};
+}
+
+test('A direct hover on a group row shows its preview, keeps the list usable and activates the tab', async t => {
+  const {page, rail, list, picture} = await openRailPreviews(t);
+  await page.setViewportSize({width: 740, height: 360});
+  await rail.locator('[data-drag-header]').hover();
+  const rows = list.locator('.rail-card-row');
+  assert.equal(await list.locator('.rail-card-count').textContent(), '16');
+  assert.equal(await rows.count(), 16);
+  assert.ok(await list.locator('.rail-card-rows').evaluate(el => el.clientHeight < el.scrollHeight));
+  const box = await list.boundingBox();
+  assert.ok(box.y >= 8 && box.y + box.height <= 352);
+  await rows.first().hover();
+  await picture.getByText('Reading 0', {exact: true}).waitFor();
+  const before = await picture.boundingBox();
+  assert.ok(before.x >= box.x + box.width && before.x + before.width <= 732);
+  assert.equal(await picture.locator('.rail-card-placeholder').getAttribute('data-initial'), 'S');
+  await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 160; canvas.height = 640;
+    window.BlancPrototypeHost.tabThumbnail(7, canvas.toDataURL('image/jpeg'));
+  });
+  await picture.locator('.rail-card-image > img').evaluate(img => img.decode());
+  assert.deepEqual(await picture.boundingBox(), before);
+  await rows.nth(1).hover();
+  await picture.getByText('Reading 1', {exact: true}).waitFor();
+  assert.equal(await picture.locator('.rail-card-image > img').count(), 0);
+  await rows.nth(1).click();
+  await page.waitForFunction(() => window.previewCalls.some(([method]) => method === 'switchTab'));
+  assert.deepEqual(await page.evaluate(() => window.previewCalls.slice(-2)), [['toggleGroupCollapsed', 'g'], ['switchTab', 8]]);
+});
+
+test('Rail previews respect quiet, private and visible tabs and lay out both split panes', async t => {
+  const {page, rail, picture} = await openRailPreviews(t);
+  const hover = id => rail.locator(`.vertical-tab-primary[data-tab-id="${id}"]`).hover();
+  await hover(1);
+  await picture.getByText('Current').waitFor();
+  assert.equal(await picture.locator('.rail-card-image').count(), 0);
+  assert.equal(await picture.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+  await hover(2);
+  await picture.locator('.rail-card-state').waitFor();
+  assert.equal(await picture.locator('.rail-card-host').textContent(), 'quiet.test · quiet');
+  await hover(3);
+  await page.locator('.rail-card-picture[data-private="true"]').waitFor();
+  assert.equal(await picture.locator('.rail-card-host').textContent(), 'private.test · Private');
+  assert.equal(await picture.locator('.rail-card-image, img').count(), 0);
+  await hover(4);
+  await picture.locator('.rail-card-placeholder img[src="icons/blanc-2.svg"]').waitFor();
+  assert.deepEqual(await page.evaluate(() => window.previewCalls), [['tabThumbnail', 2]]);
+  await rail.locator('.vertical-split-row').hover();
+  await picture.locator('.rail-card-panes').waitFor();
+  assert.deepEqual(await picture.locator('.rail-card-image').evaluateAll(items => items.map(el => el.dataset.tabId)), ['5', '6']);
+  await page.mouse.move(900, 600);
+  await picture.waitFor({state: 'hidden'});
+});
+
 test('Vertical Tabs badges give up the trailing edge only to visible actions', async t => {
   const {page, rail} = await openVerticalTabs(t);
   const away = () => page.mouse.move(640, 550);

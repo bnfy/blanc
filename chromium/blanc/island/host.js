@@ -3737,11 +3737,20 @@
       request('hoverCardBounds', [at.x, at.y, at.width, at.height].map(Math.round)).catch(error => notice(error.message));
       return;
     }
+    const besideList = target.inList && !railList.hidden;
+    const left = besideList ? railList.getBoundingClientRect().right : railRight;
+    // Leave the clickable list unobscured. In a very narrow window keep
+    // the list alone rather than watching a picture with no room to show.
+    const room = BlancRailHoverCard.roomBeside(left, innerWidth);
+    if (besideList && room < 160) {
+      hideRailCard('picture');
+      return;
+    }
+    railPicture.style.maxWidth = room >= 160 ? room + 'px' : '';
     const serial = ++railHover.serial;
     railHover.shown.picture = target;
     BlancRailHoverCard.render(railPicture, model, railT);
     railPicture.hidden = false;
-    const left = target.inList && !railList.hidden ? railList.getBoundingClientRect().right : railRight;
     placeRailCard(railPicture, anchor, left, 'center');
     revealRailCard(railPicture);
     for (const tab of model.panes ?? [model]) {
