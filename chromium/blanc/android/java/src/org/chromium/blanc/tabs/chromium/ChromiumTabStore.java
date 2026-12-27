@@ -5,7 +5,6 @@ package org.chromium.blanc.tabs.chromium;
 import android.content.SharedPreferences;
 
 import org.chromium.base.ContextUtils;
-import org.chromium.base.Token;
 import org.chromium.base.TriState;
 import org.chromium.blanc.tabs.TabStore;
 import org.chromium.build.annotations.NullMarked;
@@ -27,6 +26,7 @@ import org.chromium.chrome.browser.tab.TabStateAttributes;
 import org.chromium.chrome.browser.tab.TabStateExtractor;
 import org.chromium.chrome.browser.tabpersistence.TabStateFileManager;
 import org.chromium.components.tab_groups.TabGroupColorId;
+import org.chromium.components.tab_groups.TabGroupId;
 import org.chromium.content_public.browser.LoadUrlParams;
 import org.chromium.content_public.browser.WebContents;
 
@@ -84,8 +84,8 @@ public final class ChromiumTabStore implements TabStore {
         }
     }
 
-    private @Nullable Token token(String groupId) {
-        for (Token token : mSelector.getModel(false).getAllTabGroupIds()) {
+    private @Nullable TabGroupId token(String groupId) {
+        for (TabGroupId token : mSelector.getModel(false).getAllTabGroupIds()) {
             if (token.toString().equals(groupId)) return token;
         }
         return null;
@@ -124,7 +124,7 @@ public final class ChromiumTabStore implements TabStore {
 
     private static Entry entry(Tab tab) {
         WebContents contents = tab.getWebContents();
-        Token group = tab.getTabGroupId();
+        TabGroupId group = tab.getTabGroupId();
         return new Entry(String.valueOf(tab.getId()), tab.getUrl().getSpec(), tab.getTitle(),
                 group == null ? null : group.toString(), isPinned(tab),
                 contents != null && contents.isAudioMuted(), tab.isIncognito());
@@ -179,7 +179,8 @@ public final class ChromiumTabStore implements TabStore {
         state.contentsState = contents;
         state.tabLaunchTypeAtCreation = TabLaunchType.FROM_RESTORE;
         state.timestampMillis = System.currentTimeMillis();
-        Tab tab = mCreators.getTabCreator(false).createFrozenTab(state, Tab.INVALID_TAB_ID, index);
+        Tab tab = mCreators.getTabCreator(false).createFrozenTab(
+                state, Tab.INVALID_TAB_ID, index, TabLaunchType.FROM_RESTORE);
         if (tab == null) return "";
         TabStateAttributes.setDirty(tab);
         return String.valueOf(tab.getId());
@@ -222,7 +223,8 @@ public final class ChromiumTabStore implements TabStore {
                 TabStateFileManager.restoreTabState(
                         directory, id, mCipher, /* isIncognito= */ TriState.FALSE);
         if (state == null) return "";
-        Tab tab = mCreators.getTabCreator(false).createFrozenTab(state, id, index);
+        Tab tab = mCreators.getTabCreator(false).createFrozenTab(
+                state, id, index, TabLaunchType.FROM_RESTORE);
         if (tab == null) return "";
         // Its own state file went when it closed, so it's queued for the next save.
         TabStateAttributes.setDirty(tab);
@@ -308,7 +310,7 @@ public final class ChromiumTabStore implements TabStore {
     public List<Group> groups() {
         TabModel model = mSelector.getModel(false);
         List<Group> out = new ArrayList<>();
-        for (Token token : model.getAllTabGroupIds()) {
+        for (TabGroupId token : model.getAllTabGroupIds()) {
             if (model.getTabsInGroup(token).isEmpty()) continue;
             String id = token.toString();
             String name = model.getTabGroupTitle(token);
@@ -326,7 +328,7 @@ public final class ChromiumTabStore implements TabStore {
         leaveGroup(tab);
         carryPinIntoGroup(tab);
         model.createSingleTabGroup(tab);
-        Token token = tab.getTabGroupId();
+        TabGroupId token = tab.getTabGroupId();
         if (token == null) return "";
         model.setTabGroupTitle(token, name);
         model.setTabGroupColor(token, TabGroupColorId.GREY);
@@ -335,13 +337,13 @@ public final class ChromiumTabStore implements TabStore {
 
     @Override
     public void setGroupName(String groupId, String name) {
-        Token token = token(groupId);
+        TabGroupId token = token(groupId);
         if (token != null) mSelector.getModel(false).setTabGroupTitle(token, name);
     }
 
     @Override
     public void setGroupColor(String groupId, @Nullable String hex) {
-        Token token = token(groupId);
+        TabGroupId token = token(groupId);
         if (token == null) return;
         if (hex == null) {
             prefs().edit().remove(COLOR_PREFIX + groupId).apply();
@@ -354,14 +356,14 @@ public final class ChromiumTabStore implements TabStore {
 
     @Override
     public void setGroupCollapsed(String groupId, boolean collapsed) {
-        Token token = token(groupId);
+        TabGroupId token = token(groupId);
         if (token != null) mSelector.getModel(false).setTabGroupCollapsed(token, collapsed);
     }
 
     @Override
     public void addToGroup(String tabId, String groupId) {
         Tab tab = tab(tabId);
-        Token token = token(groupId);
+        TabGroupId token = token(groupId);
         if (tab == null || token == null || tab.isIncognito()) return;
         TabModel model = mSelector.getModel(false);
         List<Tab> members = model.getTabsInGroup(token);

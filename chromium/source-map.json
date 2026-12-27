@@ -331,7 +331,7 @@
     "blanc/android/java/src/org/chromium/blanc/tabs/chromium/BlancTabKeeper.java": "ef99d21a9f03a763f60d4e14123e1e4adae37454686e8d3460504fc0045aadab",
     "blanc/android/java/src/org/chromium/blanc/tabs/chromium/ChromiumBlocking.java": "250f692a921117d28ce451274a9539fd52b39055bc95a8bc63d8b6dcbb9adc62",
     "blanc/android/java/src/org/chromium/blanc/tabs/chromium/ChromiumSpaces.java": "583101f01084a7e91bc36d0f24643172c5ce4eb2e4099d2b449308e94efc772c",
-    "blanc/android/java/src/org/chromium/blanc/tabs/chromium/ChromiumTabStore.java": "cab10e92a230d54f757c5a072c429adea730090e5b9bcc45afd9912f54eb6742",
+    "blanc/android/java/src/org/chromium/blanc/tabs/chromium/ChromiumTabStore.java": "a8db3e732ec08e2fddbc9c6ea0aa42ac1267ab10a10055a5785cd751df35896b",
     "blanc/android/java/stub/org/chromium/blanc/sync/SyncTestDriver.java": "7243062e164ccf42fe2350901af4cb7ed88f5f5d7890ea1488adaa5a3096e2cc",
     "blanc/android/java/templates/BlancRelease.java.tmpl": "bc84cfe57b3e0879c472b8970c5d81055cfddeb50b7e9f278ec1859106bc7660",
     "blanc/android/junit/src/org/chromium/blanc/address/AddressFixtures.java": "17c9e5ab4e4f48f4ed564b26e9722d40f6e82113fd657285307a9a51df7368bc",

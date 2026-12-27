@@ -93,6 +93,11 @@ test('local worker limit is bounded and cannot inject or duplicate flags', () =>
   assert.throws(() => localJobs(['--local-jobs=8', '--local-jobs=4']));
 });
 
+test('keep going changes only when Siso stops', () => {
+  assert.deepEqual(guard.keepGoing(['--build']), []);
+  assert.deepEqual(guard.keepGoing(['--build', '--keep-going']), ['-k', '0']);
+});
+
 
 test('output is the preview candidate or the release channel, nothing else', () => {
   assert.equal(outputName(['--build']), 'BlancPrototype');

@@ -234,6 +234,11 @@ export function localJobs(options) {
   }
   return ['-local_jobs', values[0].split('=')[1]];
 }
+// After a Chromium move many files can need changes: --keep-going compiles everything that doesn't
+// depend on a failed step, so one build lists every error. The build still fails.
+export function keepGoing(options) {
+  return options.includes('--keep-going') ? ['-k', '0'] : [];
+}
 function run(command, args, { stdoutOnly = false, ...options } = {}) {
   const result = spawnSync(command, args, { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024, ...options });
   if (result.error) throw result.error;
@@ -388,7 +393,7 @@ export function stageLinuxPackageKey(source, destination) {
 
 function main() {
   const [source, ...options] = process.argv.slice(2);
-  const allowed = new Set(['--check', '--build', '--record-environment', '--allow-large-build', '--reject-buildflags', '--linux-packages']);
+  const allowed = new Set(['--check', '--build', '--record-environment', '--allow-large-build', '--reject-buildflags', '--linux-packages', '--keep-going']);
   if (!source || options.some(option => !allowed.has(option) && !option.startsWith('--local-jobs=') && !option.startsWith('--out=') && !option.startsWith('--lane=') && !option.startsWith('--sdk-root=') && !option.startsWith('--max-actions='))) {
     throw new Error(`Usage: node build.mjs CHROMIUM_SRC [--check | --build | --record-environment] [--allow-large-build] [--reject-buildflags] [--linux-packages] [--max-actions=N] [--local-jobs=N] [--lane=desktop|android] [--out=${[...MAC_OUTPUTS, ...WINDOWS_OUTPUTS, ...LINUX_OUTPUTS, ...ANDROID_OUTPUTS].join('|')}] [--sdk-root=ABSOLUTE_PATH]`);
   }
@@ -471,8 +476,8 @@ function main() {
     // An interrupted beta build may already have replaced some of the binaries.
     if (sourceRecord) fs.rmSync(successFile, {force: true});
     const build = process.platform === 'darwin'
-      ? spawnSync('/usr/bin/caffeinate', ['-i', siso, ...args, ...targets], { cwd: src, env, stdio: 'inherit' })
-      : spawnSync(siso, [...args, ...targets], { cwd: src, env, stdio: 'inherit' });
+      ? spawnSync('/usr/bin/caffeinate', ['-i', siso, ...args, ...keepGoing(options), ...targets], { cwd: src, env, stdio: 'inherit' })
+      : spawnSync(siso, [...args, ...keepGoing(options), ...targets], { cwd: src, env, stdio: 'inherit' });
     if (build.error) throw build.error;
     if (build.status !== 0) throw new Error(`Build did not complete successfully (${build.status ?? build.signal}). Cached work was preserved.`);
     if (sourceRecord && !isDeepStrictEqual(sourceRecord, linuxBetaSource(src))) {
