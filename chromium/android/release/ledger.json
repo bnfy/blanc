@@ -199,6 +199,15 @@
           "editId": "01635298259532176294"
         }
       ]
+    },
+    {
+      "versionCode": 15,
+      "versionName": "2.0.0",
+      "tag": "android-v2.0.0-15",
+      "commit": "1261b99c2c3c3100454f588e3eddb008e43fe4ae",
+      "state": "abandoned",
+      "date": "2026-12-27",
+      "note": "Android release lint stopped the build on the unused blanc_reader_title resource. No bundle was uploaded to Play."
     }
   ]
 }

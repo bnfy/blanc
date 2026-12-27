@@ -76,7 +76,6 @@
     <string name="blanc_ws_editor_done">Fertig</string>
     <string name="blanc_reader_enter">Lesemodus öffnen</string>
     <string name="blanc_reader_exit">Lesemodus verlassen</string>
-    <string name="blanc_reader_title">Lesemodus</string>
     <string name="blanc_reader_unavailable">Der Lesemodus konnte auf dieser Seite keinen Artikel finden.</string>
     <string name="blanc_slash_reader_hint">Diesen Artikel mit anpassbarem Text und weniger Ablenkungen lesen</string>
     <string name="blanc_find_next">Nächster Treffer</string>

@@ -76,7 +76,6 @@
     <string name="blanc_ws_editor_done">Terminé</string>
     <string name="blanc_reader_enter">Activer le mode lecture</string>
     <string name="blanc_reader_exit">Quitter le mode lecture</string>
-    <string name="blanc_reader_title">Mode lecture</string>
     <string name="blanc_reader_unavailable">Le mode lecture n’a trouvé aucun article sur cette page.</string>
     <string name="blanc_slash_reader_hint">Lire cet article avec un texte réglable et moins de distractions</string>
     <string name="blanc_find_next">Occurrence suivante</string>
