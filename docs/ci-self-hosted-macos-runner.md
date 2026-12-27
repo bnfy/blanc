@@ -28,7 +28,7 @@ One repository variable, `MAC_RUNNER_LABELS`, switches it on:
 | `xctest` (ios.yml) | GitHub-hosted | **unchanged: GitHub-hosted.** The Mac Studio has only Xcode 27.2, so its iPhone Simulator runs iOS 27, where 11 of these UI tests failed on December 13, 2026; GitHub's image runs iOS 26.5. Route it like `xctest-ipad` once they pass on iOS 27 |
 | `workspace-regressions`, `favorites-import` macOS legs (parity-guards.yml) | GitHub-hosted, nightly and manual runs only | self-hosted, nightly and manual runs only. On every pull request they would queue more jobs per PR |
 | `browser-shortcuts` macOS leg (parity-guards.yml) | GitHub-hosted, nightly and manual runs only | **unchanged: GitHub-hosted** (real key input, below) |
-| `desktop (macos-15)` (ublock-origin.yml) | GitHub-hosted, nightly and manual runs only | self-hosted, matching PRs, plus nightly |
+| `desktop (macos-15)` (ublock-origin.yml) | GitHub-hosted, weekly and manual runs only | **unchanged: GitHub-hosted** since December 27, 2026, so uBO's checks don't hold up other testing on the Studio |
 | `unit (windows-latest)`, `desktop (macos-15-intel)`, nightly desktop acceptance, release and prerelease workflows | GitHub-hosted | **unchanged: GitHub-hosted** |
 
 - Check names stay the same (`desktop (macos-15)` …), so required checks keep matching.
@@ -41,7 +41,7 @@ One repository variable, `MAC_RUNNER_LABELS`, switches it on:
 - **No secrets on it.** No signing identities, no 1Password, no GitHub token beyond the runner's own registration. The CI jobs that use this runner need no secrets.
 - **Always on, never asleep.** In System Settings → Energy, prevent automatic sleep and turn on *Start up automatically after a power failure*. Give it a wired network connection.
 - **macOS updates:** keep it on the same major macOS as `macos-15` jobs, or newer.
-- **Intel can't be covered here.** Rosetta isn't the Intel runner. Intel stays GitHub-hosted, nightly and in the release gate.
+- **Intel can't be covered here.** Rosetta isn't the Intel runner. Intel stays GitHub-hosted, weekly and in the release gate.
 
 ## Mac Studio runners (December 2026)
 
@@ -56,7 +56,7 @@ On December 13, 2026, the owner chose direct runners on the Mac Studio over the 
 The three runners share `blanc-ci`'s one login session, so they share one screen and one keyboard focus. Two Electron test apps running at once take focus from each other. Blanc closes the uBO popup when its window loses focus, as it should, so a popup that opened in one job was closed while its test waited for it. `desktop (macos-15)` failed this way on two overlapping jobs on December 16, 2026 ("timed out waiting for popup for logger", and "… for outside click"). Since December 12, desktop jobs that ran alone on the Studio had passed 9 of 9, and those overlapping another had failed 3 of 6.
 
 - `blanc-studio-1` also carries the label `blanc-gui`, and the repository variable `MAC_GUI_RUNNER_LABELS` (`["self-hosted","macOS","ARM64","blanc-gui"]`) names it.
-- `desktop (macos-15)` (ublock-origin.yml) and the `workspace-regressions` and `favorites-import` macOS legs (parity-guards.yml) run there, so they queue behind each other instead of overlapping. `unit (macos-15)` and `xctest-ipad` open no Blanc window and keep all three runners. `test/unit/ci-self-hosted-mac.test.js` holds this.
+- The `workspace-regressions` and `favorites-import` macOS legs (parity-guards.yml) run there (`desktop (macos-15)` did too until December 27, 2026), so they queue behind each other instead of overlapping. `unit (macos-15)` and `xctest-ipad` open no Blanc window and keep all three runners. `test/unit/ci-self-hosted-mac.test.js` holds this.
 - Delete `MAC_GUI_RUNNER_LABELS` to spread those jobs over all three runners again: their `runs-on` falls back to `MAC_RUNNER_LABELS`.
 - `scripts/ci-studio-runners.sh install` gives `blanc-studio-1` the label when it registers it.
 - Those jobs wait for `blanc-studio-1` alone. If it is offline while the others are up (`scripts/ci-studio-runners.sh status` shows each runner), they queue until it returns: delete `MAC_GUI_RUNNER_LABELS` to let any runner take them.
@@ -93,7 +93,7 @@ Day to day: `status` shows the loop, the VMs and the runners GitHub sees. `rebui
 1. **Confirm the runner is ready.** In GitHub → Settings → Actions → Runners, it should show as *Idle*, labelled `self-hosted, macOS, ARM64, blanc-ci`.
 2. **Approve fork workflows.** In Settings → Actions → General → *Fork pull request workflows from outside collaborators*, choose **Require approval for all outside collaborators**. The workflows already keep forks off the Mac; this stops an unknown contributor's workflow changes from running at all until you've looked.
 3. **Add the variable.** In Settings → Secrets and variables → Actions → *Variables* → **New repository variable**, set the name to `MAC_RUNNER_LABELS` and the value to `["self-hosted","macOS","ARM64","blanc-ci"]`. It must be valid JSON; the workflows read it with `fromJSON`.
-4. **Check a pull request.** Push one that changes a path `ublock-origin.yml` filters on. `desktop (macos-15)` should start within seconds, and its log's *Set up job* should name your runner.
+4. **Check a pull request.** Push one that changes desktop code. `unit (macos-15)` should start within seconds, and its log's *Set up job* should name your runner.
 5. **Measure the queue.** After a day, `npm run ci:queue -- --since=<the day you switched>` shows queue times per runner label. Compare `macos-15` / `macos-latest` with `self-hosted,macOS,ARM64,blanc-ci`.
 
 ## If something goes wrong
