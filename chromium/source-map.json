@@ -1303,7 +1303,7 @@
     "chrome/browser/performance_manager/policies/transient_keep_alive_policy.cc": "d2df40cbc71aaa96aae223e17d1dae56eca994e19e81a4417fdbd3c4fbf88095",
     "chrome/browser/performance_manager/policies/transient_keep_alive_policy.h": "bedc76730a0df37041bae3e0d14be3e9de8ac49a8f23a1f168e8bf824eda237e",
     "chrome/browser/performance_manager/user_tuning/battery_saver_mode_manager.cc": "45eb38848c065609e564b132f2ea27a19c7a0856895698f03af2e346244fd864",
-    "chrome/browser/prefs/browser_prefs.cc": "2296d30feeb5ae2bda78e14c0ccbd35490cf692d2973a8ab138c6bed441a2a3a",
+    "chrome/browser/prefs/browser_prefs.cc": "86ff3270e659a6d1c61e0a87fc7c193685d7453e7e6cb1f7f9ad6d5f7a94f5b3",
     "chrome/browser/prefs/session_startup_pref.cc": "e4d9ad97773ef8554f811112f2741a2b9db47cfe0011008625b760cd549a2020",
     "chrome/browser/profiles/BUILD.gn": "24a22d4183c97b9ea660c290ae6370e4146331054e011e1cf4b69a4fd69035ba",
     "chrome/browser/profiles/blanc_profile_photo.h": "cabf8e612fc2a224f511e49d475a6cf8984f70b1d09e54f4a3f6df81640dd6ed",
