@@ -137,7 +137,7 @@ struct ContentView: View {
             .ignoresSafeArea(edges: pageEdges)
             .offset(x: swipeOffset)
             .opacity(pageHidden ? 0 : 1)
-            .accessibilityHidden(showTabGrid)
+            .accessibilityHidden(showTabGrid || (!layout.showsSplitView && manager.glanceTab != nil))
             // The grid takes the page's touches by covering it. `allowsHitTesting`
             // on the page would put a view around the web view that cuts it off
             // from the safe area, which moves the page and what its picture shows.
@@ -158,7 +158,16 @@ struct ContentView: View {
             // Glance (F34): a tab floating over the current page.
             ZStack {
                 if showsGlance, let glance = manager.glanceTab {
-                    GlanceCard(manager: manager, tab: glance, style: BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: glance.isPrivate))
+                    if !layout.showsSplitView {
+                        // Dim the full page, including the area behind the Island.
+                        (style.scheme == .dark ? style.background : style.text).opacity(0.28)
+                            .ignoresSafeArea(.container)
+                            .onTapGesture { manager.closeGlance() }
+                            .accessibilityHidden(true)
+                    }
+                    GlanceCard(manager: manager, tab: glance,
+                               style: BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: glance.isPrivate),
+                               compact: !layout.showsSplitView, reduceMotion: reduceMotion)
                         .id(glance.id)
                         // Clear of the floating Island, which stays put while it's open.
                         .padding(islandAtTop ? .top : .bottom, islandBand)
@@ -682,7 +691,7 @@ struct ContentView: View {
     private var islandTakesTouches: Bool { !showTabGrid || isLifting || gridPage == .full }
 
     /// Glance stays through a lift, which may still settle back.
-    private var showsGlance: Bool { layout.showsSplitView && shownSplit == nil && (!showTabGrid || isLifting) }
+    private var showsGlance: Bool { shownSplit == nil && (!showTabGrid || isLifting) }
 
     /// Where the page area's panes sit: the whole of it for one page.
     private var paneFrames: [CGRect] {

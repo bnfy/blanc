@@ -16,6 +16,23 @@ enum GlanceGeometry {
     /// A page area smaller than the minimum card: the card fills it less this.
     static let tinyMargin: CGFloat = 8
 
+    enum Release { case stay, dismiss, openAsTab }
+
+    /// Leave room above the handle for an upward swipe. A short window
+    /// (landscape or keyboard up) gives as much space as possible to the page.
+    static func compactTopInset(height: CGFloat) -> CGFloat {
+        min(104, max(tinyMargin, (height - minHeight) * 0.25))
+    }
+
+    /// Only a deliberate vertical drag or flick on the header acts on the tab.
+    static func release(translation: CGSize, predicted: CGSize) -> Release {
+        let y = translation.height
+        guard abs(y) > abs(translation.width), abs(y) >= 18,
+              abs(y) >= 60 || (y.sign == predicted.height.sign && abs(predicted.height) >= 90)
+        else { return .stay }
+        return y < 0 ? .openAsTab : .dismiss
+    }
+
     /// The first-open card: large, centered, clear of the area's edges.
     static func defaultFrame(in area: CGSize) -> CGRect {
         let width = min(maxDefaultWidth, (area.width * defaultWidthShare).rounded())
