@@ -36,8 +36,10 @@ It derives known Android additions from committed provenance: ZXing's version
 and JAR hash in `blanc/android/BUILD.gn`, the blocker manifest and package
 licences, Lucide geometry in native XML resources and the Start Page, and
 byte-identical third-party page assets listed by Android's
-page catalog and the compliance policy. It excludes Sparkle and desktop
-Island assets. Lucide records one component per artifact, with the committed ISC licence
+page catalog and the compliance policy. It also derives
+Reader Mode's Readability, DOMPurify and Source Serif 4 from the shipped files,
+and refuses a generated Reader Mode script it can't identify. It excludes
+Sparkle and desktop Island assets. Lucide records one component per artifact, with the committed ISC licence
 and each artifact's exact source hash; no Lucide version is inferred.
 Known components cannot be removed or have their recorded
 version, licence, artifact path or digest changed.

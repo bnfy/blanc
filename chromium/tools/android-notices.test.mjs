@@ -253,3 +253,44 @@ test('the fork notices Android shows credit Hairline Icons with its license', ()
   assert.ok(notice.includes(license), 'the Hairline MIT text is reproduced in full');
   assert.doesNotMatch(notice, /Lucide/i);
 });
+
+// Spacing differs between a licence file and the notice; the words must not.
+const words = text => text.replace(/\s+/g, ' ').trim();
+const forkNotice = () => words(read('chromium/blanc/android/pages/notices/CHROMIUM-FORK-NOTICES.txt'));
+
+test('the notices Android shows credit every blocker package with its license', () => {
+  const notice = forkNotice(), dir = 'chromium/blanc/third_party/blocker';
+  const bundle = JSON.parse(read(`${dir}/bundle.json`));
+  for (const p of [...bundle.packages, bundle.proceduralRenderer]) {
+    assert.ok(notice.includes(`${p.name} ${p.version} (${p.license}`), `${p.name} ${p.version}`);
+    if (p.source) assert.ok(notice.includes(p.source), `${p.name}: where its source is`);
+    for (const {file} of p.licenseFiles) {
+      // One copy of a license serves every package under it, so its copyright line is looked for apart.
+      const [, copyright = '', license] = /^(Copyright [^\n]+\n)?([\s\S]+)$/.exec(read(`${dir}/${file}`));
+      assert.ok(notice.includes(words(copyright)), `${p.name}: ${copyright}`);
+      assert.ok(notice.includes(words(license)), `${p.name}: the full license`);
+    }
+  }
+  assert.ok(notice.includes(bundle.ghosteryResources.commit), 'the Ghostery resources name their source commit');
+});
+
+test('the notices Android shows reproduce each Reader Mode license in full', () => {
+  const notice = forkNotice(), pinned = JSON.parse(read('reader-pinned.json'));
+  assert.ok(notice.includes(`Mozilla Readability ${pinned.readability} (Apache-2.0`));
+  assert.ok(notice.includes(`DOMPurify ${pinned.dompurify} (Apache-2.0`));
+  assert.ok(notice.includes('(c) Cure53 and other contributors'), 'the copyright line in DOMPurify\'s own header');
+  for (const file of ['reader-readability-LICENSE.txt', 'reader-dompurify-LICENSE.txt', 'source-serif-4-OFL.txt'])
+    assert.ok(notice.includes(words(read(`src/renderer/pages/${file}`))), file);
+});
+
+// Chromium 160 moved libunwindstack into its tree without the top-level README.chromium its credits
+// page is made from, so chrome://credits lists neither it nor the Android libraries built into it.
+test('the notices Android shows credit the unwinding libraries Chromium\'s credits leave out', () => {
+  const notice = forkNotice();
+  for (const name of ['libunwindstack', 'ART libdexfile and libartbase', 'libbase', 'libprocinfo']) assert.ok(notice.includes(name), name);
+  for (const copyright of ['Copyright (C) 2014-2018 The Android Open Source Project All rights reserved.', 'Copyright (C) 2016-2018 The Android Open Source Project All rights reserved.',
+    'Copyright (c) 2005-2013, The Android Open Source Project', 'Copyright 2010 The Chromium Authors. All rights reserved.'])
+    assert.ok(notice.includes(copyright), copyright);
+  assert.ok(notice.includes('Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.'));
+  assert.ok(notice.includes('Neither the name of Google Inc. nor the names of its contributors'), 'libbase\'s own terms');
+});
