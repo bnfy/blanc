@@ -23,7 +23,10 @@ android_library("island_java") {
     "java/src/org/chromium/blanc/island/TopColor.java",
     "java/src/org/chromium/blanc/island/TopColorSampler.java",
   ]
-  deps = [ "//build/android:build_java" ]
+  deps = [
+    ":settings_model_java",
+    "//build/android:build_java",
+  ]
 }
 
 # The version the launch ping reports; an unversioned preview sends no ping.
@@ -49,6 +52,7 @@ android_library("settings_model_java") {
     "java/src/org/chromium/blanc/settings/SettingsStore.java",
     "java/src/org/chromium/blanc/settings/SiteDataClearer.java",
     "java/src/org/chromium/blanc/settings/StartPageCustomize.java",
+    "java/src/org/chromium/blanc/settings/VisualThemes.java",
   ]
   sources += get_target_outputs(":blanc_release")
   deps = [
@@ -537,6 +541,7 @@ android_library("island_view_java") {
     "java/src/org/chromium/blanc/island/IslandMenuPopup.java",
     "java/src/org/chromium/blanc/island/IslandProgress.java",
     "java/src/org/chromium/blanc/island/IslandView.java",
+    "java/src/org/chromium/blanc/island/IslandTheme.java",
     "java/src/org/chromium/blanc/find/FindCapsule.java",
     "java/src/org/chromium/blanc/grid/GroupNameDialog.java",
     "java/src/org/chromium/blanc/grid/TabGrid.java",

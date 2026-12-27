@@ -123,6 +123,25 @@ public class ProfileSyncTest implements ProfileSync.Host {
     }
 
     @Test
+    public void anOldChampagneRevisionDoesNotUndoAReselection() {
+        runnerSettings("{\"theme\":\"system\",\"visualTheme\":\"champagne\"}", "{\"visualTheme\":12}");
+        reconcile();
+        assertEquals("golden", mPrefs.getString("blanc.sync.visualTheme.seen", null));
+        assertFalse(mCalls.contains("settings.setSettings"));
+        mPrefs.edit().putString("blanc.visual_theme", "champagne").commit();
+        reconcile();
+        assertTrue(mArgs.get("settings.setSettings").contains("\"visualTheme\":\"champagne\""));
+        assertEquals("champagne", mPrefs.getString("blanc.sync.visualTheme.seen", null));
+        mReplies.put("settings.exportForSync",
+                "{\"ok\":true,\"value\":{\"values\":{\"theme\":\"system\",\"visualTheme\":\"champagne\"},"
+                + "\"meta\":{\"visualTheme\":13},\"tieBreakers\":{\"visualTheme\":\"v2:new\"}}}");
+        mCalls.clear();
+        reconcile();
+        assertFalse(mCalls.contains("settings.setSettings"));
+        assertEquals("champagne", mPrefs.getString("blanc.visual_theme", null));
+    }
+
+    @Test
     public void aRefusedSaveNeverReadsAsARemoval() {
         mModel = "[" + favorite("a") + "]";
         mReplies.put("phone.saveFavorite", "{\"ok\":false,\"error\":\"ended\"}");

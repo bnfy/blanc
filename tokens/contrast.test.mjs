@@ -27,11 +27,11 @@ function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-test('Champagne default, legacy profile names and Android CSS aliases', () => {
+test('Blanc default, legacy profile names and Android CSS aliases', () => {
   assert.deepEqual(Object.keys(spec.visualThemes).sort(), [...ids].sort());
-  assert.equal(spec.defaultVisualTheme, 'champagne');
-  assert.deepEqual(spec.visualThemeAliases, { neutral: 'monochrome', sunrise: 'champagne' });
-  assert.match(css, /:root:not\(\[data-visual-theme\]\),\s*:root\[data-visual-theme="champagne"\]/);
+  assert.equal(spec.defaultVisualTheme, 'golden');
+  assert.deepEqual(spec.visualThemeAliases, { neutral: 'monochrome', sunrise: 'golden' });
+  assert.match(css, /:root:not\(\[data-visual-theme\]\),\s*:root\[data-visual-theme="golden"\]/);
   for (const [alias, id] of Object.entries(spec.visualThemeAliases)) {
     const selectors = css.split(`:root[data-visual-theme="${alias}"]`)[1].split('{')[0];
     assert.ok(selectors.includes(`[data-visual-theme="${id}"]`));
@@ -101,5 +101,19 @@ test('system dark follows each explicit dark palette and leaves Private intact',
       declarations(css, selector + '[data-theme="dark"]'), id);
     assert.ok(css.includes(selector + ' [data-private="true"],'), id);
   }
-  assert.match(system, /:root:not\(\[data-visual-theme\]\):not\(\[data-theme\]\),\s*:root\[data-visual-theme="champagne"\]:not\(\[data-theme\]\)/);
+  assert.match(system, /:root:not\(\[data-visual-theme\]\):not\(\[data-theme\]\),\s*:root\[data-visual-theme="golden"\]:not\(\[data-theme\]\)/);
+});
+
+// Blancmail MailThemeTokens.swift, blancPalette at 66308e9d. Keep this
+// reference independent of generated browser artifacts.
+test('Blanc matches Mail in both modes, including switches and secondary ink', () => {
+  const roles = ['canvas', 'paper', 'surface', 'mutedSurface', 'selected', 'rowHover',
+    'ink', 'secondary', 'glyph', 'accent', 'onAccent', 'toggleOn', 'separator'];
+  const reference = {
+    light: 'FCFCFB FCFCFB FFFFFF ECEEF0 E0E3E7 E9EBEE 231C11 605648 433B30 231C11 FFFFFF F04A0A D5D7DB',
+    dark: '151411 151411 26241F 302D27 3A362F 2D2A24 F5EFE1 C9BEAD E1D8C8 FFBD56 151411 F04A0A 433F38',
+  };
+  assert.equal(spec.visualThemes.golden.name, 'Blanc');
+  for (const [mode, values] of Object.entries(reference))
+    assert.deepEqual(roles.map(key => spec.visualThemes.golden[mode][key]), values.split(' ').map(v => '#' + v));
 });

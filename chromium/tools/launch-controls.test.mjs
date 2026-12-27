@@ -20,7 +20,7 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin === origin && url.pathname === '/ui-language.js')
-      return route.fulfill({contentType: 'text/javascript', body: "document.documentElement.dataset.visualTheme='champagne'" +
+      return route.fulfill({contentType: 'text/javascript', body: "document.documentElement.dataset.visualTheme='golden'" +
         (release ? ";document.documentElement.dataset.defaultKickturn='carve'" : '') +
         (platform ? `;document.documentElement.dataset.platform='${platform}'` : '')});
     // The native SurfaceStylesheet appends the desktop-only tour styles.
@@ -215,7 +215,7 @@ test('Downloads keeps progress, filename suffix, keyboard focus and file actions
 });
 
 async function openExtensions(t, {empty = false, glass = true, width = 1200, height = 760,
-    mode = 'light', language = 'en', theme = 'champagne', fixture} = {}) {
+    mode = 'light', language = 'en', theme = 'golden', fixture} = {}) {
   const capabilities = {canToggle: true, canRemove: true, canAllowPrivate: true, canChangeSiteAccess: true};
   const item = {id: 'a'.repeat(32), name: 'Reading List', source: 'store', status: 'on', on: true, runnable: true};
   const detail = {version: '1.0', description: 'Save pages to read later.', warnings: [], capabilities,
@@ -648,6 +648,10 @@ test('Billboard keeps two rows of six, accessible titles and pin controls on com
   await link.focus();
   assert.equal(await pin.evaluate(el => getComputedStyle(el).pointerEvents), 'auto');
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  // A focused tile follows Blanc's muted surface. Champagne keeps its original warm fill.
+  assert.equal(await link.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(48, 45, 39)');
+  assert.equal(await link.locator('.tile').evaluate(el => getComputedStyle(el).filter), 'invert(1)');
+  await page.evaluate(() => { document.documentElement.dataset.visualTheme = 'champagne'; });
   assert.equal(await link.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(47, 39, 32)');
   assert.equal(await link.locator('.tile').evaluate(el => getComputedStyle(el).filter), 'invert(1)');
 });
@@ -1556,10 +1560,12 @@ test('Kickturn follows all desktop themes with both skies and leaves the selecte
       assert.equal(colors.button, colors.ink);
       assert.equal(colors.date, colors.ink);
       if (theme !== 'champagne') {
-        assert.equal(colors.paint, colors.accent);
         assert.equal(colors.extras, colors.paper);
         assert.equal(colors.tile, colors.surface);
-      } else assert.equal(colors.paint, mode === 'light' ? 'rgb(240, 74, 10)' : 'rgb(255, 100, 31)');
+      }
+      if (theme === 'champagne' || theme === 'golden') {
+        assert.equal(colors.paint, mode === 'light' ? 'rgb(240, 74, 10)' : 'rgb(255, 100, 31)');
+      } else assert.equal(colors.paint, colors.accent);
     }
   }
 });

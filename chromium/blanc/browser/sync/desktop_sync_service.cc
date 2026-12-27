@@ -83,6 +83,8 @@ base::DictValue ClearedState(const base::DictValue& state, const std::string& ac
   auto cleared = EmptyState();
   cleared.Set("account", account);
   if (const auto* seen = state.FindDict("settingsSeen")) cleared.Set("settingsSeen", seen->Clone());
+  if (state.FindBool("blancThemeMigrated").value_or(false))
+    cleared.Set("blancThemeMigrated", true);
   return cleared;
 }
 std::string Json(const base::Value& value) { return base::WriteJson(value).value_or("null"); }
@@ -987,14 +989,28 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
   base::DictValue apply, publish, disk;
   auto* seen = next.FindDict("settingsSeen");
   auto* incoming = next.FindDict("settingsIncoming");
+  if (!next.FindBool("blancThemeMigrated").value_or(false)) {
+    const auto* previous = seen->FindString("visualTheme");
+    if (previous && *previous == "champagne")
+      seen->Set("visualTheme", "golden");
+    incoming->Remove("visualTheme");
+    next.Set("blancThemeMigrated", true);
+  }
+  // Only a post-upgrade choice is allowed to restore Champagne. The runner
+  // keeps the original bytes for older clients and disk verification.
+  const auto* tie = snapshot->FindStringByDottedPath("tieBreakers.visualTheme");
+  const base::Value blanc_default("golden");
   for (const auto& mapping : kDesktopSettings) {
     const std::string key(mapping.key);
     const auto* mine = local.Find(key);
     const auto* theirs = remote->Find(key);
+    if (key == "visualTheme" && theirs && theirs->is_string() &&
+        theirs->GetString() == "champagne" && (!tie || !tie->starts_with("v2:")))
+      theirs = &blanc_default;
     // The shipping runner has no visualTheme default. An absent key must
     // never overwrite a migrated Neutral profile or stamp a fresh default.
     if (key == "visualTheme" && mine && !theirs &&
-        mine->GetString() != VisualThemeId(VisualTheme::kChampagne)) {
+        mine->GetString() != VisualThemeId(VisualTheme::kGolden)) {
       publish.Set(key, mine->Clone());
       continue;
     }
@@ -1011,14 +1027,14 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
         !Equal(mine, journal->Find("after"))) direction = sync_merge::Direction::kApplyRemote;
     if (direction == sync_merge::Direction::kApplyRemote) {
       apply.Set(key, theirs->Clone());
-      disk.Set(key, theirs->Clone());
+      disk.Set(key, remote->Find(key)->Clone());
       incoming->Set(key, base::DictValue().Set("before", mine->Clone()).Set("after", theirs->Clone()));
       seen->Set(key, theirs->Clone());
     } else if (direction == sync_merge::Direction::kPublishLocal) {
       publish.Set(key, mine->Clone());
     } else if (*mine == *theirs) {
       seen->Set(key, mine->Clone());
-      disk.Set(key, mine->Clone());
+      disk.Set(key, remote->Find(key)->Clone());
       // The initial profile prefs are already loaded when the service starts.
       if (!applied_settings_.contains(key)) incoming->Remove(key);
     }

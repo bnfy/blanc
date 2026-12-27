@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="champagne" data-appearance="light" data-glass="on" data-contrast="normal">
+<html lang="en" data-theme="golden" data-appearance="light" data-glass="on" data-contrast="normal">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
 }
 @font-face {
   font-family: "Instrument Sans Compare";
-  src: url("../../chromium/blanc/island/pages/instrument-sans-latin-wdth-normal.woff2") format("woff2");
+  src: url("../../site/public/fonts/instrument-sans/instrument-sans-latin-wdth-normal.woff2") format("woff2");
   font-weight: 400 700;
   font-stretch: 75% 100%;
   font-style: normal;
@@ -48,7 +48,7 @@
   --space-slate: #576471;
   --space-graphite: #3A3A3A;
 
-  /* Default: Champagne Light */
+  /* Champagne Light */
   --canvas: #F5EFE1;
   --paper: #FDFCF9;
   --surface: #FFFFFF;
@@ -78,13 +78,13 @@
 
 /* Light theme overrides */
 :root[data-theme="golden"] {
-  --canvas: #F2ECE5; --paper: #FCFCFC; --surface: #FFFFFF; --muted-surface: #F7F3EE;
-  --selected: #F4EEE4; --row-hover: #F8F5F0; --ink: #211B14; --secondary: #665A4C;
-  --glyph: #463D33; --accent: #805415; --accent-pressed: #664311; --on-accent: #FFFFFF;
-  --toggle-on: #805415; --glow: #F3E0BD; --separator: #E4E4E4;
-  --subtle-fill: rgb(102 90 76 / 0.055); --hairline: rgb(102 90 76 / 0.14);
-  --card-border: rgb(102 90 76 / 0.09); --raised-edge: rgb(102 90 76 / 0.18);
-  --glass-tint: rgb(255 252 248 / 0.56); --glass-panel-tint: rgb(252 248 242 / 0.74);
+  --canvas: #FCFCFB; --paper: #FCFCFB; --surface: #FFFFFF; --muted-surface: #ECEEF0;
+  --selected: #E0E3E7; --row-hover: #E9EBEE; --ink: #231C11; --secondary: #605648;
+  --glyph: #433B30; --accent: #231C11; --accent-pressed: #151411; --on-accent: #FFFFFF;
+  --toggle-on: #F04A0A; --glow: #F5EFE1; --separator: #D5D7DB;
+  --subtle-fill: rgb(96 86 72 / 0.055); --hairline: rgb(96 86 72 / 0.14);
+  --card-border: rgb(96 86 72 / 0.09); --raised-edge: rgb(96 86 72 / 0.18);
+  --glass-tint: rgb(255 255 255 / 0.56); --glass-panel-tint: rgb(252 252 251 / 0.74);
 }
 :root[data-theme="monochrome"] {
   --canvas: #F1F1F2; --paper: #FCFCFC; --surface: #FFFFFF; --muted-surface: #F5F5F5;
@@ -159,13 +159,13 @@
   --glass-tint: rgb(34 28 17 / 0.58); --glass-panel-tint: rgb(34 28 17 / 0.74);
 }
 :root[data-appearance="dark"][data-theme="golden"] {
-  --canvas: #141210; --paper: #121212; --surface: #1E1E1E; --muted-surface: #262626;
-  --selected: #272522; --row-hover: #1C1B19; --ink: #F5F5F5; --secondary: #B5B5B5;
-  --glyph: #CACACA; --accent: #E8B45A; --accent-pressed: #C9963F; --on-accent: #141210;
-  --toggle-on: #B8862E; --glow: #2B2B2B; --separator: #343434;
-  --subtle-fill: rgb(181 181 181 / 0.07); --hairline: rgb(181 181 181 / 0.14);
-  --card-border: rgb(181 181 181 / 0.14); --raised-edge: rgb(181 181 181 / 0.18);
-  --glass-tint: rgb(30 30 30 / 0.58); --glass-panel-tint: rgb(30 30 30 / 0.74);
+  --canvas: #151411; --paper: #151411; --surface: #26241F; --muted-surface: #302D27;
+  --selected: #3A362F; --row-hover: #2D2A24; --ink: #F5EFE1; --secondary: #C9BEAD;
+  --glyph: #E1D8C8; --accent: #FFBD56; --accent-pressed: #F5EFE1; --on-accent: #151411;
+  --toggle-on: #F04A0A; --glow: #3B3021; --separator: #433F38;
+  --subtle-fill: rgb(201 190 173 / 0.07); --hairline: rgb(201 190 173 / 0.14);
+  --card-border: rgb(201 190 173 / 0.14); --raised-edge: rgb(201 190 173 / 0.18);
+  --glass-tint: rgb(38 36 31 / 0.58); --glass-panel-tint: rgb(38 36 31 / 0.74);
 }
 :root[data-appearance="dark"][data-theme="monochrome"] {
   --canvas: #121212; --paper: #121212; --surface: #1E1E1E; --muted-surface: #262626;
@@ -224,7 +224,7 @@
 
 /* Private mode */
 :root[data-appearance="private"][data-theme="champagne"] {
-  --canvas: #0A0804; --paper: #0D0A06; --surface: #17120B; --muted-surface: #201A10;
+  --canvas: #0B0804; --paper: #0D0A06; --surface: #18130B; --muted-surface: #211A0F;
   --selected: #231C11; --row-hover: #141009; --ink: #F8F3E8; --secondary: #BFAF95;
   --glyph: #D7CDB9; --accent: #E5C57B; --accent-pressed: #D3AE5C; --on-accent: #140F06;
   --toggle-on: #B69140; --glow: #261D0E; --separator: #332918;
@@ -234,11 +234,11 @@
 }
 :root[data-appearance="private"][data-theme="golden"] {
   --canvas: #0B0A08; --paper: #0A0A0A; --surface: #151412; --muted-surface: #1E1C19;
-  --selected: #22201C; --row-hover: #141311; --ink: #F5F5F5; --secondary: #B5B5B5;
-  --glyph: #CACACA; --accent: #E8B45A; --accent-pressed: #C9963F; --on-accent: #0E0E0E;
-  --toggle-on: #B8862E; --glow: #23211E; --separator: #2F2D29;
-  --subtle-fill: rgb(181 181 181 / 0.07); --hairline: rgb(181 181 181 / 0.16);
-  --card-border: rgb(181 181 181 / 0.16); --raised-edge: rgb(245 245 245 / 0.24);
+  --selected: #3A362F; --row-hover: #2D2A24; --ink: #F5EFE1; --secondary: #C9BEAD;
+  --glyph: #E1D8C8; --accent: #FFBD56; --accent-pressed: #F5EFE1; --on-accent: #151411;
+  --toggle-on: #F04A0A; --glow: #3B3021; --separator: #433F38;
+  --subtle-fill: rgb(201 190 173 / 0.07); --hairline: rgb(201 190 173 / 0.16);
+  --card-border: rgb(201 190 173 / 0.16); --raised-edge: rgb(245 245 245 / 0.24);
   --glass-tint: rgb(21 20 18 / 0.66); --glass-panel-tint: rgb(21 20 18 / 0.80);
 }
 :root[data-appearance="private"][data-theme="monochrome"] {
@@ -646,7 +646,7 @@ button, input, select, textarea {
 .wp-h1 { font-size: 34px; font-weight: 800; line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.02em; }
 .wp-photo {
   height: 150px; border-radius: 16px; margin: 18px 0;
-  background: url("../../chromium/blanc/island/pages/start-page-sunrise.jpg") center 55% / cover no-repeat;
+  background: url("../../chromium/blanc/island/pages/start-page-kickturn.webp") center 55% / cover no-repeat;
   border: 1px solid rgb(0 0 0 / 0.08);
 }
 .wp-p { font-size: 15px; line-height: 1.65; opacity: 0.78; margin: 0 0 12px; }
@@ -1001,7 +1001,7 @@ button, input, select, textarea {
   padding: 28px 22px; display: flex; justify-content: center;
   background:
     linear-gradient(135deg, rgb(229 197 123 / 0.45), rgb(139 164 255 / 0.35), rgb(214 140 106 / 0.42)),
-    url("../../chromium/blanc/island/pages/start-page-sunrise.jpg") center / cover no-repeat;
+    url("../../chromium/blanc/island/pages/start-page-kickturn.webp") center / cover no-repeat;
 }
 .glass-demo-pill {
   height: 44px; padding: 0 14px; border-radius: 20px;
@@ -1032,7 +1032,7 @@ button, input, select, textarea {
 }
 .start-bg {
   position: absolute; inset: 0;
-  background: url("../../chromium/blanc/island/pages/start-page-sunrise.jpg") center bottom / cover no-repeat;
+  background: url("../../chromium/blanc/island/pages/start-page-kickturn.webp") center bottom / cover no-repeat;
   opacity: 0.88; transition: opacity 220ms ease;
 }
 .start-frame[data-wp="color"] .start-bg { opacity: 0; }
@@ -1507,7 +1507,7 @@ button, input, select, textarea {
       <p>Aligned with Chromium Beta 2.0 (<code>origin/chromium/next</code>): <strong>Allo 1.2.3</strong> exclusively, <strong>100% Hairline Icons</strong> (<code>shield-ban</code>, <code>orbit</code>, and <code>blocks</code> for Extensions), Blancmail’s exact 8-theme 4-plane color tokens, and native macOS 26 Liquid Glass for floating Island surfaces.</p>
     </div>
     <div class="status-badges">
-      <span class="badge"><span class="dot"></span><span id="activeThemeBadge">Champagne · Light</span></span>
+      <span class="badge"><span class="dot"></span><span id="activeThemeBadge">Blanc · Light</span></span>
       <span class="badge">Allo 1.2.3 Only</span>
       <span class="badge">100% Hairline Icons</span>
     </div>
@@ -1676,7 +1676,7 @@ button, input, select, textarea {
             </div>
             <div class="ip-item">
               <svg class="ic s15" style="color:var(--accent)"><use href="#hl-zap"/></svg>
-              <span><strong>/theme</strong> — Switch between Champagne, Midnight, Sage…</span>
+              <span><strong>/theme</strong> — Switch between Blanc, Midnight, Sage…</span>
               <span class="url">command</span>
             </div>
           </div>
@@ -2060,7 +2060,7 @@ button, input, select, textarea {
             <div class="settings-card" id="themeCardsContainer" data-theme-preview="system" style="overflow:visible">
               <div class="theme-grid" id="settingsThemeGrid"></div>
             </div>
-            <p class="set-foot-note">System shows both Light and Dark sides at a glance. Synced with Blancmail across macOS, Windows, Linux, iOS, and Android.</p>
+            <p class="set-foot-note">System follows your device. Your color scheme stays the same when you switch between light and dark.</p>
 
             <div class="set-group-title">Island &amp; Chrome</div>
             <div class="settings-card">
@@ -2091,10 +2091,10 @@ button, input, select, textarea {
             <div class="settings-card">
               <div class="set-row">
                 <div style="display:flex;align-items:center;gap:12px">
-                  <img src="../../chromium/blanc/island/pages/icon-sunrise-gold.png" style="width:40px;height:40px;border-radius:10px;box-shadow:0 2px 8px rgb(0 0 0 / 0.16)" alt="">
+                  <img src="../../chromium/blanc/island/pages/icon-ink.png" style="width:40px;height:40px;border-radius:10px;box-shadow:0 2px 8px rgb(0 0 0 / 0.16)" alt="">
                   <div class="set-row-label">
-                    <strong>Sunrise Gold (Current Chromium Beta Icon)</strong>
-                    <span>Existing Sunrise icon catalog preserved during this rollout (Decision 6)</span>
+                    <strong>Sunrise 2</strong>
+                    <span>Your app icon stays the same when you change color schemes.</span>
                   </div>
                 </div>
                 <span class="badge" style="font-size:11.5px;padding:4px 12px;white-space:nowrap;flex:none">Unchanged</span>
@@ -2180,7 +2180,7 @@ button, input, select, textarea {
           <span class="t-num" style="font-size:12px;color:var(--secondary)">6 / 6</span>
         </div>
         <h4 class="t-display">Pick your ink.</h4>
-        <p>Start with Champagne warmth or switch to Monochrome, Midnight, Sage, or Obsidian anytime with <code>/theme</code>.</p>
+        <p>Start with Blanc or switch to Monochrome, Midnight, Sage, or Obsidian anytime with <code>/theme</code>.</p>
         <div class="st-rule"></div>
         <div class="st-dock">
           <button class="st-btn" type="button">Back</button>
@@ -2309,12 +2309,12 @@ button, input, select, textarea {
 
 <script>
 const THEMES = [
+  { id: 'golden',     name: 'Blanc',       swatchL: '#231C11', swatchD: '#FFBD56',
+    l: { tray:'#E8EAED', cv:'#FCFCFB', sf:'#FFFFFF', ms:'#ECEEF0', ac:'#231C11', ik:'#231C11', sep:'#D5D7DB' },
+    d: { tray:'#302D27', cv:'#151411', sf:'#26241F', ms:'#302D27', ac:'#FFBD56', ik:'#F5EFE1', sep:'#433F38' } },
   { id: 'champagne',  name: 'Champagne',   swatchL: '#CFA958', swatchD: '#E8CB84',
     l: { tray:'#EAE2D0', cv:'#F5EFE1', sf:'#FFFFFF', ms:'#F2EBDC', ac:'#A47926', ik:'#231C11', sep:'#E5DEC9' },
     d: { tray:'#322A1D', cv:'#120E08', sf:'#221C11', ms:'#2E2618', ac:'#E5C57B', ik:'#F8F3E8', sep:'#3A2F1C' } },
-  { id: 'golden',     name: 'Golden',      swatchL: '#805415', swatchD: '#CC9E54',
-    l: { tray:'#E5DED5', cv:'#F2ECE5', sf:'#FFFFFF', ms:'#EFE9E1', ac:'#9A6922', ik:'#211B14', sep:'#E0D9D0' },
-    d: { tray:'#302D29', cv:'#141210', sf:'#1E1E1E', ms:'#2B2824', ac:'#CC9E54', ik:'#F5F5F5', sep:'#343434' } },
   { id: 'monochrome', name: 'Monochrome',  swatchL: '#7A7A7A', swatchD: '#A8A8A8',
     l: { tray:'#E3E3E5', cv:'#F1F1F2', sf:'#FFFFFF', ms:'#ECECED', ac:'#4A4A4A', ik:'#1B1B1B', sep:'#E0E0E2' },
     d: { tray:'#2E2E2E', cv:'#121212', sf:'#1E1E1E', ms:'#2B2B2B', ac:'#CFCFCF', ik:'#F5F5F5', sep:'#343434' } },
@@ -2394,7 +2394,7 @@ function renderSwatches() {
       </div>
       <div class="tt-caption">
         <span class="tt-radio-row"><span class="tt-radio" aria-hidden="true"></span><span>${t.name}</span></span>
-        ${t.id==='champagne'?'<span class="tt-sub">Default</span>':''}
+        ${t.id==='golden'?'<span class="tt-sub">Default</span>':''}
       </div>
     </button>`;
   }).join('');

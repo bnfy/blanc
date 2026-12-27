@@ -161,7 +161,7 @@
   g.URL = URL; g.URLSearchParams = URLSearchParams;
 })(globalThis);
 
-const desktopVisualThemes = ['darwin', 'win32', 'linux'].includes(__host.platform) ? ["champagne","golden","monochrome","midnight","sage","terracotta","obsidian","muted-blues"] : null;
+const desktopVisualThemes = ['darwin', 'win32', 'linux', 'android'].includes(__host.platform) ? ["golden","champagne","monochrome","midnight","sage","terracotta","obsidian","muted-blues"] : null;
 (function(g){'use strict';const M={"shim:crypto":[function(module,exports,require){
 // Node's crypto, as far as sync uses it. Every primitive is BoringSSL through __host.
 const host = globalThis.__host;
@@ -7440,7 +7440,7 @@ module.exports = {
 };
 
 // Appended inside the pinned settings module. Extend its existing validation
-// and per-key clocks only on desktop. No unclocked default in the payload:
+// and per-key clocks on desktop and Android. No unclocked default in the payload:
 // a new runner must not replace a migrated profile's choice on first sync.
 if (desktopVisualThemes) {
   SYNCED_KEYS.push('visualTheme');
@@ -7449,6 +7449,24 @@ if (desktopVisualThemes) {
     const clean = sanitizeShipping(partial);
     if (desktopVisualThemes.includes(partial.visualTheme)) clean.visualTheme = partial.visualTheme;
     return clean;
+  };
+
+  // Give only deliberate local edits a versioned tie breaker. Old peers
+  // already transport the opaque token beside the winning revision. A new
+  // Champagne choice must be clocked even if the old raw value was identical.
+  module.exports.setSettings = partial => {
+    if (!desktopVisualThemes.includes(partial.visualTheme)) return setSettings(partial);
+    const {visualTheme, ...other} = partial;
+    ensureStore().update(data => {
+      data.visualTheme = visualTheme;
+      data._syncMeta ??= {};
+      data._syncTieBreakers ??= {};
+      data._syncMeta.visualTheme = nextSyncWriteTimestamp(data._syncMeta.visualTheme, Date.now());
+      data._syncTieBreakers.visualTheme = 'v2:' + crypto.randomUUID();
+    });
+    if (Object.keys(other).length) return setSettings(other);
+    for (const fn of listeners) fn(getSettings());
+    return getSettings();
   };
 }
 
@@ -15196,6 +15214,13 @@ globalThis.__keepUnknownSettings = known => {
   const read = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return {}; } };
   const kept = read();
   const merge = settings.mergeFromSync, exportForSync = settings.exportForSync;
+  // Older Android runners kept the palette as an unknown key. Import its
+  // original revision, including a possible post-upgrade Champagne choice.
+  if (known.includes('visualTheme') && kept.visualTheme) {
+    const {at, value, tie} = kept.visualTheme;
+    merge({values: {visualTheme: value}, meta: {visualTheme: at},
+      tieBreakers: {visualTheme: tie}});
+  }
   settings.mergeFromSync = remote => {
     let changed = false;
     for (const key of Object.keys(remote.values ?? {})) {
@@ -15232,6 +15257,8 @@ globalThis.__keepUnknownSettings = known => {
     const out = exportForSync();
     for (const [key, entry] of Object.entries(kept)) {
       if (known.includes(key) && (OWN_STORES.includes(key) || out.meta[key] !== entry.at)) continue;
+      if (key === 'visualTheme' && known.includes(key) &&
+          (out.tieBreakers[key] ?? '') !== (entry.tie ?? '')) continue;
       out.values[key] = entry.value;
       out.meta[key] = entry.at;
       if (entry.tie) out.tieBreakers[key] = entry.tie;

@@ -43,7 +43,9 @@ test('BlancVisualTheme has one case per theme id', () => {
     const re = id.includes('-') ? new RegExp(`case ${c} = "${id}"`) : new RegExp(`case ${c}\\b`);
     assert.match(body, re, id);
   }
-  assert.match(swift, /public static let defaultTheme: BlancVisualTheme = \.champagne/);
+  assert.equal(spec.defaultVisualTheme, 'golden');
+  assert.equal(spec.visualThemes[spec.defaultVisualTheme].name, 'Blanc');
+  assert.match(swift, /public static let defaultTheme: BlancVisualTheme = \.golden\b/);
   assert.match(swift, /init\?\(syncValue: String\)/);
 });
 

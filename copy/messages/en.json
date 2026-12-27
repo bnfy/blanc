@@ -10312,6 +10312,10 @@
     "message": "More",
     "note": "Android Settings: heading of the section holding Chromium’s own pages (Site settings, Accessibility, Notifications, Downloads)."
   },
+  "android.settings.visualTheme": {
+    "message": "Color scheme",
+    "note": "Android Settings. Color palette, independent of System, Light or Dark."
+  },
   "android.settings.islandPosition": {
     "message": "Island position",
     "note": "Android Settings → Appearance: row choosing whether the Island sits at the top or the bottom of the screen."

@@ -679,6 +679,11 @@ public final class IslandCoordinator {
     }
 
     private void onPositionChanged(@Nullable String key) {
+        if (SettingsStore.VISUAL_THEME_KEY.equals(key)) {
+            refresh();
+            IslandPositionBridge.onVisualThemeChanged();
+            return;
+        }
         if (StartPageCustomize.KEY.equals(key)) {
             openCustomize();
             return;

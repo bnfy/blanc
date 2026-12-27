@@ -6,6 +6,7 @@
   'use strict';
   const root = document.documentElement;
   root.dataset.platform = 'android';
+  window.blancAndroidVisualTheme = id => { document.documentElement.dataset.visualTheme = id; };
   // The fork's page is a desktop page: without this a phone lays it out 980 px wide.
   const viewport = document.createElement('meta');
   viewport.name = 'viewport';

@@ -100,8 +100,18 @@ nonisolated struct SyncedSettings: Equatable, Sendable {
     guard now > 0, now < Self.maxClock, (meta[key] ?? 0) < Self.maxClock - 1 else { return }
     values[key] = value
     setMeta(key, max(now, (meta[key] ?? 0) + 1))
-    setTie(key, tie)
+    setTie(key, key == "visualTheme" ? "v2:" + tie : tie)
   }
+
+  // Keep the snapshot untouched for peers that still speak the old format.
+  var resolvedVisualTheme: String? {
+    guard let raw = values["visualTheme"]?.string, meta["visualTheme"] != nil else { return nil }
+    if raw == "champagne" && tieBreakers["visualTheme"]?.hasPrefix("v2:") != true {
+      return "golden"
+    }
+    return raw
+  }
+
   mutating func setDeviceName(id: String, name: String, now: Int64, tie: String) {
     guard Self.validID(id), now > 0, now < Self.maxClock else { return }
     var names = values["deviceNames"] ?? .object([])

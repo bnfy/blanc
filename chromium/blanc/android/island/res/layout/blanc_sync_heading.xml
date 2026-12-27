@@ -7,5 +7,5 @@
     android:paddingStart="@dimen/blanc_sync_row_padding_horizontal"
     android:paddingTop="@dimen/blanc_sync_card_gap"
     android:paddingEnd="@dimen/blanc_sync_row_padding_horizontal"
-    android:textColor="@color/blanc_sunrise_text"
+    android:textColor="?attr/colorOnSurface"
     android:textSize="@dimen/blanc_sync_heading_size" />

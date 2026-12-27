@@ -2,10 +2,10 @@
 <!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
 <!-- The walkthrough's main button: filled with the text color, with the press ripple. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="@color/blanc_sunrise_text_dim">
+    android:color="?attr/colorOnSurfaceVariant">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/blanc_sunrise_text" />
+            <solid android:color="?attr/colorPrimary" />
             <corners android:radius="@dimen/blanc_walkthrough_button_radius" />
         </shape>
     </item>

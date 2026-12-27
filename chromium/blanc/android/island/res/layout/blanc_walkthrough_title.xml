@@ -5,6 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/blanc_walkthrough_gap"
-    android:textColor="@color/blanc_sunrise_text"
+    android:textColor="?attr/colorOnSurface"
     android:textSize="@dimen/blanc_walkthrough_title_size"
     android:textStyle="bold" />

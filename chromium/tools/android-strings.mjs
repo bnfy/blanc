@@ -81,7 +81,7 @@ export const ANDROID_KEYS = [
   'sync.error.off', 'sync.error.credentialsSave', 'sync.error.accountGone', 'slash.sync.hint',
   // Settings (A5a): the iPhone's Settings sheet keys, and Android's own.
   'pagesNav.settings', 'slash.settings.hint',
-  'android.settings.islandPosition', 'android.settings.islandPosition.bottom', 'android.settings.islandPosition.top',
+  'android.settings.visualTheme', 'android.settings.islandPosition', 'android.settings.islandPosition.bottom', 'android.settings.islandPosition.top',
   'android.settings.more', 'android.settings.openSourceLicenses', 'ios.settings.about',
   'android.settings.autofill.title', 'android.settings.autofill.summary',
   'android.settings.autofill.managed', 'android.settings.autofill.choose',

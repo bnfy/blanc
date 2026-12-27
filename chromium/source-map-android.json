@@ -28,7 +28,7 @@
     "chrome/android/java/src/org/chromium/chrome/browser/segmentation_platform/ReaderModeActionProvider.java": "8fc114fe15f3fb5249ca7366126f02f67762e2e98ffc0d0c9b91d76a7d1cded3",
     "chrome/android/java/src/org/chromium/chrome/browser/selection/TextSelectionActionMenuDelegate.java": "9389d5cda4c9a822dc206414be0fec20e3d6d2e53f207f0153210e75ed5f30e9",
     "chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java": "27021509db8c7d1eb574093827a583d8c0b20ce1a609245fc3ae404fca1a635e",
-    "chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java": "b2ac3758ecd3d0a603dfa5949379eb8ce313f26f81d45430e185f8b4fd1eefb5",
+    "chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java": "e375ad173e1e3e12b084ede6818fc5426605a1ab6adc2bbec70d90bce3053072",
     "chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsMenuHelper.java": "00cd4b37cfee635fd464ced1293328ca1550f7fab3d8825dbcde196dfab42dda",
     "chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java": "5168859f464e3d2209266fa088d19d7960a15d291c8d781a44bdeb4fb9ef66a6",
     "chrome/android/java/src/org/chromium/chrome/browser/tab/TabWebContentsObserver.java": "df2945e2afa94410634061fcea987db0123353822642a1c888e58f32e1d46cea",

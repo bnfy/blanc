@@ -23,6 +23,22 @@ public class SyncedSettingsTest {
     private static final Set<String> CHOSEN = Set.of("theme", "adblockEnabled", "searchEngine");
 
     @Test
+    public void schemeAndModeHaveIndependentClocks() {
+        assertEquals("golden", SyncedSettings.resolvedScheme("champagne", "legacy"));
+        assertEquals("champagne", SyncedSettings.resolvedScheme("champagne", "v2:new"));
+        Map<String, String> fresh = Map.of("visualTheme", "golden");
+        assertTrue(SyncedSettings.plan(fresh, Map.of(), Map.of(), Set.of()).publish.isEmpty());
+        Map<String, String> choice = Map.of("visualTheme", "champagne");
+        assertEquals(choice, SyncedSettings.plan(choice, Map.of(), fresh, Set.of()).publish);
+        assertEquals(choice, SyncedSettings.plan(choice, fresh, fresh, Set.of("visualTheme")).publish);
+        assertEquals(choice, SyncedSettings.plan(fresh, choice, fresh, Set.of("visualTheme")).apply);
+        Map<String, String> unknown = Map.of("visualTheme", "future");
+        SyncedSettings.Plan plan = SyncedSettings.plan(fresh, unknown, fresh, Set.of("visualTheme"));
+        assertTrue(plan.apply.isEmpty());
+        assertTrue(plan.publish.isEmpty());
+    }
+
+    @Test
     public void aRemoteChangeApplies() {
         SyncedSettings.Plan plan = SyncedSettings.plan(LIGHT, DARK, LIGHT, CHOSEN);
         assertEquals(Map.of("theme", "dark"), plan.apply);

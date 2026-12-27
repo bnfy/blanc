@@ -417,7 +417,7 @@ final class TabsManagerTests: XCTestCase {
         m.applySettingsPatch(["visualTheme": "neutral"])
         XCTAssertEqual(m.settingsStore.visualTheme, .monochrome)
         m.applySettingsPatch(["visualTheme": "sunrise"])
-        XCTAssertEqual(m.settingsStore.visualTheme, .champagne)
+        XCTAssertEqual(m.settingsStore.visualTheme, .golden)
     }
 
     func testUnknownSyncedThemeIsNotApplied() {

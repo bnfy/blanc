@@ -41,10 +41,13 @@ try {
   const clickToggle = async () => {
     await callTestHook(app, 'openSettings');
     const sheet = await waitForValue(async () => (await app.windows()).find(p => p.url().startsWith('blanc://settings')), Boolean, 'settings sheet');
-    await sheet.waitForSelector('#islandSiteColors', { state: 'attached' });
-    const before = await sheet.$eval('#islandSiteColors', el => el.checked);
+    // The checkbox is attached unchecked before Settings loads the saved value.
+    await sheet.waitForLoadState('domcontentloaded');
+    const before = await sheet.evaluate(async () => (await window.bowserPages.settings.get()).settings.islandSiteColors);
+    const checked = () => sheet.$eval('#islandSiteColors', el => el.checked);
+    await waitForValue(checked, v => v === before, 'saved site color setting');
     await sheet.click('#islandSiteColorsSetting .toggle');
-    await waitForValue(() => sheet.$eval('#islandSiteColors', el => el.checked), v => v === !before, 'toggle flipped');
+    await waitForValue(checked, v => v === !before, 'toggle flipped');
     await sheet.keyboard.press('Escape');
     return !before;
   };

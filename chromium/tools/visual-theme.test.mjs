@@ -40,17 +40,18 @@ test('the C++ table, CSS and Settings have exactly the eight canonical theme IDs
   assert.deepEqual([...selectors], ids);
   assert.deepEqual([...header.matchAll(/\{VisualTheme::k\w+, "([^"]+)"\}/g)].map(m => m[1]), ids);
   assert.deepEqual(themes.map(theme => theme.id), ids);
-  assert.match(header, /ParseVisualTheme\(std::string_view id\)[^]*?if \(entry.id == id\)\s+return entry.theme;\s*}\s*return VisualTheme::kChampagne;/);
-  assert.match(browser('prefs/browser_prefs.cc'), /RegisterStringPref\("blanc.appearance.visual_theme", "champagne"\)/);
+  assert.match(header, /ParseVisualTheme\(std::string_view id\)[^]*?if \(entry.id == id\)\s+return entry.theme;\s*}\s*return VisualTheme::kGolden;/);
+  assert.match(browser('prefs/browser_prefs.cc'), /RegisterStringPref\("blanc.appearance.visual_theme", "golden"\)/);
   assert.match(browser('prefs/browser_prefs.cc'), /RegisterStringPref\("blanc.appearance.surface_style", "sunrise"\)/);
   const prefs = browser('extensions/api/settings_private/prefs_util.cc');
   assert.match(prefs, /\{"blanc\.appearance\.visual_theme", settings_api::PrefType::kString\},/);
   assert.match(prefs, /blanc::SetVisualTheme\(pref_service, blanc::ParseVisualTheme\(string_value\)\)/);
 });
 
-test('migration respects explicit Champagne and mirrors every new choice for old builds', () => {
+test('migration upgrades previous Champagne once and mirrors every new choice for old builds', () => {
+  assert.match(header, /if \(!prefs->GetBoolean\(kBlancThemeMigrated\)\)[^]*?GetString\(\) == "champagne"[^]*?SetString\(kVisualThemePref, "golden"\)/);
   assert.match(header, /if \(!prefs->GetUserPrefValue\(kVisualThemePref\)\)\s+SetVisualTheme\(prefs, ThemeFromSurfaceStyle\(legacy\)\)/);
-  assert.match(header, /return style == "neutral" \? VisualTheme::kMonochrome : VisualTheme::kChampagne;/);
+  assert.match(header, /return style == "neutral" \? VisualTheme::kMonochrome : VisualTheme::kGolden;/);
   assert.match(header, /return theme == VisualTheme::kMonochrome \? "neutral" : "sunrise";/);
   assert.match(header, /SetString\(kSurfaceStylePref, LegacySurfaceStyle\(theme\)\)/);
   assert.match(ui, /MigrateVisualTheme\(browser->GetProfile\(\)->GetOriginalProfile\(\)->GetPrefs\(\)\)/);
@@ -107,7 +108,7 @@ test('Settings follows live profile and system changes with the matching card an
     }
   }
   changed({visualTheme: 'constructor', theme: 'light', pageZoom: 1});
-  assert.equal(root.dataset.visualTheme, 'champagne');
+  assert.equal(root.dataset.visualTheme, 'golden');
 });
 
 // Stringify Lit's tagged templates, including the nested .map calls. Only
@@ -168,7 +169,7 @@ test('every miniature uses the light and dark workbench tokens and cushioned tra
   for (const [index, [, mode, style]] of layers.entries()) {
     const id = ids[Math.floor(index / 2)];
     assert.equal(mode, index % 2 ? 'dark' : 'light');
-    const selector = id === 'champagne' && mode === 'light' ? '/* Default: Champagne Light */' :
+    const selector = id === 'champagne' && mode === 'light' ? '/* Champagne Light */' :
         ':root' + (mode === 'dark' ? '[data-appearance="dark"]' : '') +
         '[data-theme="' + id.replace('muted-blues', 'mutedBlues') + '"] {';
     const table = workbench.split(selector)[1].split('}')[0];
@@ -241,8 +242,53 @@ test('desktop Sync validates, clocks, merges and persists visualTheme independen
   assert.equal(restored.exportForSync().values.visualTheme, 'muted-blues');
   const mobile = device('android');
   mobile.mergeFromSync(first.exportForSync());
-  assert.equal(mobile.getSettings().visualTheme, undefined);
+  assert.equal(mobile.getSettings().visualTheme, 'muted-blues');
+  mobile.setSettings({visualTheme: 'champagne'});
+  const chosen = mobile.exportForSync();
+  assert.match(chosen.tieBreakers.visualTheme, /^v2:/);
+  first.mergeFromSync(chosen);
+  assert.equal(first.getSettings().visualTheme, 'champagne');
+  assert.equal(first.exportForSync().tieBreakers.visualTheme, chosen.tieBreakers.visualTheme);
+  mobile.setSettings({visualTheme: 'muted-blues'});
   assert.equal(mobile.exportForSync().values.visualTheme, 'muted-blues');
   assert.match(read('blanc/browser/sync/desktop_sync_settings.h'), /"visualTheme", kVisualThemePref/);
   assert.match(read('blanc/browser/sync/desktop_sync_settings.cc'), /SetVisualTheme\(prefs, ParseVisualTheme\(value->GetString\(\)\)\)/);
+});
+
+test('reselecting Champagne supersedes the old raw value and survives restart and stale peers', () => {
+  const stores = {};
+  const open = () => peer('android', 'http://127.0.0.1:1', {platform: 'android', stores}).module('settings');
+  const before = {values: {visualTheme: 'champagne'}, meta: {visualTheme: 1700000000000},
+    tieBreakers: {visualTheme: 'legacy'}};
+  const mobile = open();
+  mobile.mergeFromSync(before);
+  const old = mobile.exportForSync();
+  assert.equal(old.tieBreakers.visualTheme, 'legacy');
+  mobile.setSettings({visualTheme: 'champagne'});
+  const choice = mobile.exportForSync();
+  assert.ok(choice.meta.visualTheme > before.meta.visualTheme);
+  assert.match(choice.tieBreakers.visualTheme, /^v2:/);
+  mobile.flushSettings();
+  const restarted = open();
+  restarted.mergeFromSync(before);
+  restarted.setSettings({theme: 'dark'});
+  const after = restarted.exportForSync();
+  assert.equal(after.values.visualTheme, 'champagne');
+  assert.equal(after.meta.visualTheme, choice.meta.visualTheme);
+  assert.equal(after.tieBreakers.visualTheme, choice.tieBreakers.visualTheme);
+});
+
+test('Android adopts a scheme saved by the old pass-through runner without changing its clock', () => {
+  for (const [value, tie] of [['champagne', 'legacy'], ['champagne', 'v2:mac'], ['aurora', 'v2:future']]) {
+    const entry = {value, at: 1700000000000, tie};
+    const stores = {'settings-unknown.json': Buffer.from(JSON.stringify({visualTheme: entry}))};
+    const open = () => peer('android', 'http://127.0.0.1:1', {platform: 'android', stores}).module('settings');
+    const phone = open();
+    phone.setSettings({theme: 'dark'});
+    phone.flushSettings();
+    const after = open().exportForSync();
+    assert.equal(after.values.visualTheme, value);
+    assert.equal(after.meta.visualTheme, entry.at);
+    assert.equal(after.tieBreakers.visualTheme, tie);
+  }
 });

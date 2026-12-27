@@ -41,6 +41,10 @@ public final class BlancSettingsScreen {
 
         String version();
 
+        String visualTheme();
+
+        void setVisualTheme(String value);
+
         String theme();
 
         void setTheme(String value);
@@ -177,6 +181,7 @@ public final class BlancSettingsScreen {
         Preference row;
         switch (key) {
             case "blanc_search_engine":
+            case "blanc_visual_theme":
             case "blanc_theme":
             case "blanc_island_position":
                 row = new ListPreference(context);
@@ -224,6 +229,11 @@ public final class BlancSettingsScreen {
                 }
                 list(engine, R.string.blanc_settings_general_search_engine_label, labels, ids,
                         SearchEngines.shown(host.searchEngine()), host::setSearchEngine);
+                break;
+            case "blanc_visual_theme":
+                list((ListPreference) row, R.string.blanc_android_settings_visual_theme,
+                        VisualThemes.NAMES.toArray(new CharSequence[0]),
+                        VisualThemes.IDS.toArray(new CharSequence[0]), host.visualTheme(), host::setVisualTheme);
                 break;
             case "blanc_theme":
                 list((ListPreference) row, R.string.blanc_settings_general_theme_label,

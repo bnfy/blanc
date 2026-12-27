@@ -2846,6 +2846,7 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="shared_spaces_deleted_everywhere_android">Eliminado en todas partes. Deshacer conserva una copia en este teléfono.</string>
     <string name="bring_space_action_android">Traer a este teléfono</string>
     <string name="android_settings_more">Más</string>
+    <string name="android_settings_visual_theme">Esquema de colores</string>
     <string name="android_settings_island_position">Posición de la Island</string>
     <string name="android_settings_island_position_top">Arriba</string>
     <string name="android_settings_island_position_bottom">Abajo</string>

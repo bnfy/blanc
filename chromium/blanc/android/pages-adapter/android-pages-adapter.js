@@ -12,6 +12,7 @@
   if (location.protocol !== 'chrome:' || location.host !== 'blanc' || !page || PAGES.indexOf(page[1]) === -1) return;
   // The Start Page is the desktop fork's, with its own adapter (android-start.js, start/newtab-adapter.js).
   if (page[1] === 'newtab') return;
+  window.blancAndroidVisualTheme = id => { document.documentElement.dataset.visualTheme = id; };
   const host = page[1];
   const pending = new Map();
   const listeners = new Map();

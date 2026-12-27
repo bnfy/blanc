@@ -62,6 +62,8 @@ public class BlancSettingsScreenTest {
         @Override public boolean syncConnected() { return mConnected; }
         @Override public String appName() { return "Blanc"; }
         @Override public String version() { return "156.0.0.1"; }
+        @Override public String visualTheme() { return VisualThemes.DEFAULT; }
+        @Override public void setVisualTheme(String value) { mCalls.add("scheme " + value); }
         @Override public String theme() { return mTheme; }
         @Override public void setTheme(String value) { mTheme = value; mCalls.add("theme " + value); }
         @Override public String searchEngine() { return mEngine; }
@@ -126,7 +128,7 @@ public class BlancSettingsScreenTest {
         assertEquals(List.of("blanc_header",
                 "blanc_browsing_section", "blanc_search_engine", "blanc_default_browser",
                 "blanc_platform_autofill", "blanc_choose_password_manager", "blanc_autofill_footer",
-                "blanc_appearance_section", "blanc_theme", "blanc_island_position", "blanc_start_page",
+                "blanc_appearance_section", "blanc_theme", "blanc_visual_theme", "blanc_island_position", "blanc_start_page",
                 "blanc_privacy_section", "blanc_blocker", "blanc_blocker_footer", "blanc_allowed_sites",
                 "blanc_clear_site_data", "blanc_measure_usage", "blanc_measure_usage_footer",
                 "blanc_sync_section", "blanc_sync",
@@ -215,10 +217,15 @@ public class BlancSettingsScreenTest {
         ListPreference theme = (ListPreference) row("blanc_theme");
         assertEquals("system", theme.getValue());
         theme.callChangeListener("dark");
+        ListPreference scheme = (ListPreference) row("blanc_visual_theme");
+        assertEquals("golden", scheme.getValue());
+        assertEquals("Blanc", scheme.getEntries()[0]);
+        assertEquals(8, scheme.getEntries().length);
+        scheme.callChangeListener("sage");
         ListPreference position = (ListPreference) row("blanc_island_position");
         assertEquals("bottom", position.getValue());
         position.callChangeListener("top");
-        assertEquals(List.of("engine kagi", "theme dark", "position top"), mCalls);
+        assertEquals(List.of("engine kagi", "theme dark", "scheme sage", "position top"), mCalls);
     }
 
     @Test
@@ -319,7 +326,7 @@ public class BlancSettingsScreenTest {
     @Test
     public void blancRowsNeverWriteToSharedPreferences() {
         BlancSettingsScreen.apply(mScreen, mHost);
-        for (String key : List.of("blanc_search_engine", "blanc_theme", "blanc_island_position", "blanc_blocker",
+        for (String key : List.of("blanc_search_engine", "blanc_theme", "blanc_visual_theme", "blanc_island_position", "blanc_blocker",
                      "blanc_measure_usage", "blanc_platform_autofill")) {
             assertFalse(key, row(key).isPersistent());
         }
