@@ -1,7 +1,7 @@
 {
   "note": "Edit Island assets directly in blanc/island/. manifest records the SHA-256 of every file. brandFiles also follow the shared Browser artwork in this checkout. island_resources/served.txt is the allowlist for disk and embedded serving. Check with tools/assets.mjs.",
   "manifest": {
-    "adapter.js": "460bc52feb67ded74f592e045f12658d3fc7bd959af0834af4aad892c266a4b6",
+    "adapter.js": "983b4133b124a11157071a3c73e6aa20f11706fd62d203822a124fd7d5b9da65",
     "address-input.js": "7d6e1c7c9294cc135379e6ad69794e120dfb58002c20ce16d548b1f7e65ad609",
     "band-backdrop.js": "0780d73a62cc830fa6a68ebc2b6065b7cda37f99f825cca2c515bb2f2bc2e1ef",
     "blocker-shield-bronze.webp": "eca877c4bed2cd88d526fd969ba2f89005fbb80cff29244fd2cbece247cb1878",
@@ -35,7 +35,7 @@
     "mac-icon/Assets.car": "abed2fcef6d646a2801a4d60464c2b1d22b7f3e83fbad3b4c9caababc49ef920",
     "mac-icon/BlancDK.icns": "9e1331786b060c8638a790b2da65d028f2e57072e7ac17d1512d2c7df0066c25",
     "mac-icon/manifest.json": "ba7e77531045ac327ed8b7af5e68ce131ea02dbbedb16771a1041fcedf739961",
-    "overlay.html": "6e5477cc9f3bb1bb6eb5f686c4067259d4ed6c35e75f0c6e3d0c113330f99c88",
+    "overlay.html": "fd6aefc1fce0f615f9427906217182c6c221c5cf71d03ba9f49d20c0e67566d7",
     "overlay.js": "78977fa17991365bb117322ba011f252e040254a50a2d4340e41ee104f0c9118",
     "pages/allo-OFL.txt": "abd0d6f604be7d1471efaa0bf89bca030d4a666437bfb507b85974d127902690",
     "pages/allo-variable-latin.woff2": "597e13db36fca49a48dbe83548b08782a7dea161781ca1eab4166ee3aee6c7e3",
@@ -257,7 +257,7 @@
     "protected-notice.css": "acee8b19c8f306556d7e33491f831f2a296bce9023cc32128ddf97418631a10b",
     "protected-notice.html": "dbc8b169cda8cac9dfa0f2587c643691eac46f8f2799aa4415c0b53f60b6dc5b",
     "protected-notice.js": "7ca944259e72dcce5bbf134b6d35f105c3185bd29d5a6e73e8b206da58fbc230",
-    "prototype.css": "50c5540ab7d451e050c5d652860f9f8c339eb79139af847e130a9dc6a2bc046d",
+    "prototype.css": "4b3e80fe7112d25bc0200d47b966a2aa1ca5bba7ffe8362dbf73979510b28d18",
     "rail-hover-card.js": "732276e6a8073d9d6d28914674cd0fe734cef4ddd8a8d5ac976554be57bfa6bd",
     "rail-hover.js": "88c6aa521010effaffe9090221d2e8bbe6dadb3354319f6aafb7ca30d4b004d8",
     "renderer.js": "758f1647698c16070e0acd1a385bf472ef20ed73a9b7c27c8b3c71dd6d0008f3",

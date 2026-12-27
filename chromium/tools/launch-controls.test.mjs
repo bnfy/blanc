@@ -597,6 +597,115 @@ async function openDesktop(t, state = {}, locale = 'en') {
   return page;
 }
 
+async function openTabActions(t, {locale = 'en', mode = 'light', width = 1120, height = 680, rail = false} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: async page => {
+    await page.emulateMedia({colorScheme: mode});
+    await page.setViewportSize({width, height});
+    // Serve the real adapter in our isolated test origin. Production permits
+    // only the embedded chrome://blanc-prototype documents.
+    const adapter = fs.readFileSync(new URL('adapter.js', assets), 'utf8');
+    await page.route(origin + '/adapter.js', route => route.fulfill({contentType: 'text/javascript',
+      body: adapter.replace("location.origin === 'chrome://blanc-prototype'", "location.origin === '" + origin + "'")}));
+    await page.addInitScript(({locale, rail}) => {
+      window.__blancUiLanguage = locale;
+      if (rail) localStorage.setItem('blanc.prototype.tabLayout', 'vertical');
+      window.desktopFixture = {...(rail && {tabLayout: 'vertical', verticalTabsWidth: 248}), spaceName: 'home', tabs: [
+        {id: '1', title: 'Start Page', url: 'blanc://newtab/'},
+        {id: '2', title: 'Design notes', url: 'https://studio.test/work?private=value', siteMuted: false, canSend: true},
+        {id: '3', title: 'Photography', url: 'https://photos.test/'},
+      ]};
+      window.spaceReplies = {
+        rail: 248,
+        batchTabsMenuState: {canMove: true, canPlace: true, canGroup: true, canCopy: true, canReload: true, canMutate: true, canQuiet: false},
+        startPinMenuState: {enabled: true, url: window.desktopFixture.tabs[1].url},
+        spaceMeta: {meta: {order: ['home', 'reading'], items: {
+          home: {name: 'Home', tabCount: 3}, reading: {name: 'Reading list', tabCount: 7},
+        }}, elsewhere: [], held: []},
+      };
+    }, {locale, rail});
+  }});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', true));
+  if (!rail) await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
+  const overlay = page.frameLocator('#overlay');
+  const row = rail ? page.frameLocator('#strip').locator('.vertical-tab-primary[data-tab-id="2"]')
+    : overlay.locator('#islandList .tab-row[data-tab-id="2"]');
+  const menu = overlay.locator('body > .prototype-tab-menu');
+  await row.waitFor();
+  return {page, overlay, row, menu};
+}
+
+test('Tab menu keeps Island glass, restores its place from submenus and acts on the clicked tab', async t => {
+  const {page, row, overlay, menu} = await openTabActions(t);
+  const panel = overlay.locator('#islandPanel');
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.tabMenuCalls = [];
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (method === 'createSplit') window.tabMenuCalls.push([method, ...args]);
+      send(kind, [id, method, args]);
+    };
+  });
+  await row.click({button: 'right'});
+  await menu.waitFor();
+  await expectGlassBounds(page, panel);
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  assert.equal(await menu.locator('.prototype-tab-menu-header').textContent(), 'studio.test');
+  assert.equal(await menu.locator('button:not(:has(svg[aria-hidden=true]))').count(), 0);
+  const spaces = menu.getByRole('menuitem', {name: 'Move to Space'});
+  await spaces.press('ArrowRight');
+  await menu.getByRole('menuitemradio', {name: 'Home', checked: true}).waitFor();
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await spaces.evaluate(el => el === document.activeElement), true);
+  await menu.getByText('Send to Device').click();
+  await menu.locator('button:disabled').waitFor();
+  await menu.getByRole('menuitem', {name: 'Back'}).click();
+  await menu.locator('button:focus').filter({hasText: 'Send to Device'}).waitFor();
+  await menu.getByRole('menuitem', {name: 'Split with'}).click();
+  await menu.locator('button[data-tab-id="3"]').click();
+  await menu.waitFor({state: 'hidden'});
+  await page.waitForFunction(() => window.tabMenuCalls.length === 1);
+  assert.deepEqual(await page.evaluate(() => window.tabMenuCalls), [['createSplit', 2, 3]]);
+});
+
+test('Tab menu handles a short translated window and keeps the multiple selection on Escape', async t => {
+  const {page, row, menu} = await openTabActions(t, {locale: 'de', mode: 'dark', width: 394, height: 420});
+  await row.click({button: 'right'});
+  await menu.waitFor();
+  const box = await menu.boundingBox();
+  assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= 394 && box.y + box.height <= 420);
+  assert.ok(await menu.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight > el.clientHeight));
+  await page.keyboard.press('End');
+  await menu.locator('button:last-child:focus').waitFor();
+  assert.ok(await menu.evaluate(el => el.scrollTop > 0));
+  await page.keyboard.press('Escape');
+  await menu.waitFor({state: 'hidden'});
+  await page.evaluate(() => window.BlancPrototypeHost.api.selectTab('2', 'toggle'));
+  await row.click({button: 'right'});
+  await menu.locator('[data-action="batch-space"]').click();
+  assert.equal(await menu.locator('[aria-checked="true"]').isDisabled(), true);
+  await page.keyboard.press('Escape');
+  await menu.locator('[data-action="batch-space"]:focus').waitFor();
+  await page.keyboard.press('Escape');
+  await menu.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(async () => (await window.BlancPrototypeHost.api.getAllTabs()).selectedTabIds), ['1', '2']);
+});
+
+test('Tab menu follows the Vertical Tabs target into the overlay', async t => {
+  const {page, row, menu} = await openTabActions(t, {rail: true, height: 900});
+  const box = await row.boundingBox();
+  await row.click({button: 'right', position: {x: 90, y: 12}});
+  await menu.waitFor();
+  assert.equal(await menu.locator('.prototype-tab-menu-header').textContent(), 'studio.test');
+  // The overlay starts at the end of the rail. The menu stays inside
+  // this frame, level with the point where the row was clicked.
+  const overlay = await page.locator('#overlay').boundingBox();
+  const bounds = await menu.boundingBox();
+  assert.equal(bounds.x, overlay.x + 8);
+  assert.ok(Math.abs(bounds.y - (box.y + 12)) < 2);
+  await menu.getByRole('menuitem', {name: 'Open in Glance'}).waitFor();
+});
+
 // Match the two native pane layouts, including the 7px non-interactive
 // fillets around the 30 × 29 focused corner and the measured site corner.
 function splitFixture(stacked = false) {

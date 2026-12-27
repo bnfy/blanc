@@ -14,6 +14,7 @@ test('the Island uses mapped Hairline drawings and grid weights, including in th
   const map = loadMap(), icons = loadIcons();
   const drawings = new Set(map.markup.map(({icon, grid = 16, variant}) =>
     `${grid}:${drawing(icon, {grid, variant, icons})}`));
+  for (const name of map.tabMenu) drawings.add(`16:${drawing(name, {icons})}`);
   // The pill combines the two download paths into one.
   drawings.add(`16:<path d="${pathData('download').join(' ')}"/>`);
   for (const file of ['index.html', 'overlay.html', 'permission.html', 'renderer.js', 'overlay.js', 'vertical-tabs.js']) {
@@ -26,6 +27,14 @@ test('the Island uses mapped Hairline drawings and grid weights, including in th
     }
   }
   assert.ok(island('styles.css').includes(weightCss(map)));
+});
+
+test('the tab menu template maps every named glyph to its exact Hairline drawing', () => {
+  const icons = loadIcons();
+  const template = island('overlay.html').split('<template id="tabMenuIcons">')[1].split('</template>')[0];
+  const glyphs = [...template.matchAll(/<svg data-icon="([^"]+)" data-hl="16"[^>]*>([\s\S]*?)<\/svg>/g)];
+  assert.deepEqual(glyphs.map(([, name]) => name), loadMap().tabMenu);
+  for (const [, name, markup] of glyphs) assert.equal(normalize(markup), drawing(name, {icons}), name);
 });
 
 test('the download, capture and Spaces controls draw the vendored shapes', () => {
