@@ -144,6 +144,106 @@ async function checkLibraryGlass(page, panel) {
     /icons\/blanc-2\.svg/);
 }
 
+async function playerNotice(t, state, {width = 900, height = 640, language = 'en', mode = 'light'} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(language => {
+    window.__blancUiLanguage = language;
+  }, language)});
+  await page.setViewportSize({width, height});
+  await page.emulateMedia({colorScheme: mode});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(() => {
+    window.blancPrototypeEvent('nativeGlass', true);
+    window.playerActions = [];
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      if (payload[1].startsWith('protectedMedia')) window.playerActions.push(payload[1]);
+      send(kind, payload);
+    };
+  });
+  const show = next => page.evaluate(async value => {
+    window.desktopFixture = {protectedMedia: {mode: 'player', ...value}};
+    await window.BlancPrototypeHost.refresh();
+  }, next);
+  await show(state);
+  const frame = page.locator('#protectedNotice');
+  const panel = page.frameLocator('#protectedNotice').locator('#protectedNotice');
+  await panel.locator('#protectedLater').waitFor();
+  return {page, panel, frame, show};
+}
+
+test('Player notice sits under native glass without taking focus and keeps the installed actions distinct', async t => {
+  const {page, panel, frame, show} = await playerNotice(t, {
+    playerInstalled: true, alwaysOffered: true, site: 'netflix.com',
+  });
+  await checkGlassAbove(page, panel);
+  assert.equal(await frame.evaluate(el => document.activeElement === el), false);
+  const actions = panel.locator('button');
+  assert.deepEqual(await actions.allTextContents(), ['Not now', 'Always for netflix.com', 'Open in Blanc Player']);
+  await panel.evaluate(el => el.ownerDocument.fonts.ready);
+  assert.equal(await actions.evaluateAll(nodes => new Set(nodes.map(b => b.offsetTop)).size), 1);
+  assert.match(await panel.locator('.protected-message').evaluate(el =>
+    getComputedStyle(el, '::after').backgroundImage), /player-popcorn\.webp/);
+  await panel.locator('#protectedAlways').click();
+  await panel.locator('#protectedOpen').press('Enter');
+  await show({playerInstalled: true, privateTab: true});
+  await panel.getByText("Protected video doesn't play in private tabs.").waitFor();
+  assert.deepEqual(await actions.allTextContents(), ['Not now']);
+  assert.equal(await panel.evaluate(el => el.classList.contains('player-notice')), false);
+  await panel.locator('#protectedLater').click();
+  assert.deepEqual(await page.evaluate(() => window.playerActions),
+    ['protectedMediaAlways', 'protectedMediaOpen', 'protectedMediaDismiss']);
+  await show({mode: 'beta', blancInstalled: true});
+  await panel.getByText('Open in released Blanc').waitFor();
+  assert.deepEqual(await actions.allTextContents(), ['Not now', 'Open in released Blanc']);
+  assert.equal(await panel.evaluate(el => el.classList.contains('player-notice')), false);
+});
+
+test('Player notice keeps Cancel focused through progress changes and preserves retry and download actions', async t => {
+  const {page, panel, show} = await playerNotice(t, {installOffered: true}, {mode: 'dark'});
+  await panel.getByText('Install Blanc Player').click();
+  const progress = percent => show({installOffered: true, install: {stage: 'working', percent}});
+  await progress(-1);
+  const bar = panel.getByRole('progressbar', {name: 'Installing Blanc Player…'});
+  await bar.waitFor();
+  const cancel = panel.getByText('Cancel');
+  await cancel.focus();
+  for (const percent of [0, 62, -1, 100]) {
+    await progress(percent);
+    assert.equal(await bar.getAttribute('value'), percent < 0 ? null : String(percent));
+    assert.equal(await panel.locator('.protected-progress').textContent(), percent < 0 ? '' : percent + '%');
+    assert.equal(await cancel.evaluate(el => el.ownerDocument.activeElement === el), true);
+  }
+  await cancel.press('Enter');
+  await show({installOffered: true, install: {stage: 'failed'}});
+  await panel.getByText('Try again').click();
+  await panel.getByText('Get it from blanc.day').click();
+  await show({playerInstalled: false});
+  await panel.getByText('Get Blanc Player').click();
+  assert.deepEqual(await page.evaluate(() => window.playerActions), ['protectedMediaInstall',
+    'protectedMediaCancelInstall', 'protectedMediaInstall', 'protectedMediaOpen', 'protectedMediaOpen']);
+});
+
+test('Player notice wraps the full site and keeps actions reachable in short translated windows', async t => {
+  const site = 'streaming.' + 'a'.repeat(60) + '.example.org';
+  const {page, panel, frame} = await playerNotice(t, {playerInstalled: true, alwaysOffered: true, site},
+    {width: 396, height: 244, language: 'de'});
+  assert.ok((await panel.locator('#protectedAlways').textContent()).endsWith(site));
+  assert.equal(await panel.evaluate(el => el.ownerDocument.documentElement.lang), 'de');
+  await panel.evaluate(el => el.ownerDocument.fonts.ready);
+  assert.ok(await frame.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
+  assert.ok(await panel.evaluate(el => [...el.querySelectorAll('button'), el].every(node =>
+    node.scrollWidth <= node.clientWidth + 1)));
+  await panel.locator('#protectedOpen').click();
+  assert.deepEqual(await page.evaluate(() => window.playerActions), ['protectedMediaOpen']);
+  await page.setViewportSize({width: 540, height: 700});
+  await page.waitForFunction(() => {
+    const frame = document.getElementById('protectedNotice');
+    const panel = frame.contentDocument.getElementById('protectedNotice');
+    return panel.offsetWidth === 440 && panel.getBoundingClientRect().bottom <= frame.clientHeight;
+  });
+  await checkGlassAbove(page, panel);
+});
+
 test('Shortcuts sheet follows the Mac table, filters keycaps and clears before Escape dismisses', async t => {
   const {page, panel} = await openLibrary(t, 'shortcuts');
   await checkLibraryGlass(page, panel);

@@ -113,7 +113,7 @@ diff --git a/chrome/browser/resources/settings/settings_shared_lit.css b/chrome/
 index e3fa333..720b527 100644
 --- a/chrome/browser/resources/settings/settings_shared_lit.css
 +++ b/chrome/browser/resources/settings/settings_shared_lit.css
-@@ -553,7 +553,66 @@ cr-button:active {
+@@ -553,7 +553,104 @@ cr-button:active {
    padding-block: 0 8px;
  }
  
@@ -155,6 +155,43 @@ index e3fa333..720b527 100644
 +  padding-block: 0;
 +}
 +
++#blancPlayerSitesTitle {
++  align-items: center;
++  color: var(--cr-primary-text-color);
++  display: flex;
++  font-weight: 700;
++  gap: 10px;
++  overflow-wrap: anywhere;
++}
++
++#blancPlayerSitesTitle::before {
++  background-color: var(--cr-checked-color);
++  clip-path: polygon(15% 5%, 95% 50%, 15% 95%);
++  content: '';
++  flex: 0 0 13px;
++  height: 14px;
++}
++
++#blancPlayerSites .list-frame {
++  padding-block-end: 12px;
++  padding-inline: var(--cr-section-padding);
++}
++
++#blancPlayerSites .blanc-player-site {
++  background-color: color-mix(in srgb, var(--cr-primary-text-color) 5%, transparent);
++  border-radius: 12px;
++  border-top: 0;
++  margin-bottom: 4px;
++  min-height: 42px;
++  padding-inline: 12px 5px;
++}
++
++#blancPlayerSites .blanc-player-site-remove {
++  --cr-icon-button-size: 32px;
++  background-color: var(--cr-card-background-color);
++  margin-inline-start: 8px;
++}
++
 +#blancExceptionList .blanc-exception {
 +  background-color: color-mix(in srgb, var(--cr-primary-text-color) 5%, transparent);
 +  border-radius: 12px;
@@ -162,6 +199,7 @@ index e3fa333..720b527 100644
 +  padding-inline: 12px 4px;
 +}
 +
++#blancPlayerSites .blanc-player-site .start,
 +#blancExceptionList .blanc-exception .start {
 +  min-width: 0;
 +  overflow-wrap: anywhere;

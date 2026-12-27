@@ -2192,8 +2192,10 @@
     // Its height follows the card, which grows when the buttons wrap.
     const wide = snapshot?.protectedMedia?.mode === 'player';
     const width = Math.min(wide ? 476 : 416, Math.max(0, innerWidth - 24));
+    const top = stripH() + 4;
+    const height = Math.min(protectedHeight, innerHeight - top);
     Object.assign(protectedFrame.style, { left: `${Math.round((innerWidth - width) / 2)}px`,
-      top: `${stripH() + 4}px`, width: `${width}px`, height: `${protectedHeight}px` });
+      top: `${top}px`, width: `${width}px`, height: `${height}px` });
   }
   let protectedHeight = 142;
   // The notice document reports its height once laid out (protected-notice.js).
@@ -2202,7 +2204,8 @@
     const next = Math.max(96, Math.min(320, Math.ceil(height)));
     if (next === protectedHeight) return;
     protectedHeight = next;
-    placeProtected();
+    // Keep native hit testing aligned when the artwork or actions reflow.
+    reportGeometry();
   }
   function syncProtected() {
     const want = snapshot?.protectedMedia ?? null;

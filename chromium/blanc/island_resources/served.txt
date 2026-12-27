@@ -247,6 +247,7 @@ pages/welcome-type.svg
 panel-left.svg
 permission.html
 permission.js
+player-popcorn.webp
 protected-notice.css
 protected-notice.html
 protected-notice.js
