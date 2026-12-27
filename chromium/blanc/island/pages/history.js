@@ -50,7 +50,7 @@
 
   function archivedRow(e) {
     const row = document.createElement('div');
-    row.className = 'row';
+    row.className = 'row archived-row';
 
     const main = document.createElement('div');
     main.className = 'main';
@@ -65,9 +65,17 @@
 
     const meta = document.createElement('div');
     meta.className = 'meta';
-    const when = window.blancHistoryGroups.timeLabel(e.archivedAt, blancI18n.formatLocale());
-    meta.textContent = e.spaceName ? `${e.spaceName} · ${when}` : when;
     meta.dataset.i18nIgnore = ''; // a Space name and the locale's own time format
+    if (e.spaceName) {
+      const space = document.createElement('bdi');
+      space.className = 'archive-space';
+      space.textContent = e.spaceName;
+      space.title = e.spaceName;
+      meta.append(space);
+    }
+    const time = document.createElement('span');
+    time.textContent = window.blancHistoryGroups.timeLabel(e.archivedAt, blancI18n.formatLocale());
+    meta.append(time);
 
     const actions = document.createElement('div');
     actions.className = 'actions';
@@ -81,7 +89,7 @@
     });
     const forget = document.createElement('button');
     forget.className = 'danger';
-    forget.textContent = t('history.remove');
+    forget.title = t('history.remove');
     forget.setAttribute('aria-label', t('history.archived.forgetLabel', { title: e.title || e.url }));
     forget.addEventListener('click', async () => {
       await window.bowserPages.archive.forget(e.id);
@@ -99,14 +107,26 @@
     heading.textContent = group.label;
     // Today and Yesterday come from the catalog; other days are locale dates.
     if (!group.relative) heading.dataset.i18nIgnore = '';
+    if (archivedView) {
+      const count = document.createElement('span');
+      count.className = 'archive-count';
+      count.textContent = String(group.entries.length);
+      heading.append(count);
+    }
     return heading;
   }
 
-  function emptyState(message) {
+  function emptyState(message, detail) {
     const empty = document.createElement('div');
     empty.className = 'empty';
     empty.setAttribute('role', 'status');
     empty.textContent = message;
+    if (detail) {
+      const hint = document.createElement('span');
+      hint.className = 'archive-hint';
+      hint.textContent = detail;
+      empty.append(hint);
+    }
     list.append(empty);
   }
 
@@ -114,49 +134,41 @@
     viewVisits.setAttribute('aria-pressed', String(!archivedView));
     viewArchived.setAttribute('aria-pressed', String(archivedView));
     clearAll.hidden = archivedView;
-    clearArchive.hidden = !archivedView;
+    clearArchive.hidden = true;
     const label = t(archivedView ? 'history.archived.search' : 'history.search');
     search.placeholder = label;
     search.setAttribute('aria-label', label);
   }
 
-  async function refreshArchived() {
-    const entries = await window.bowserPages.archive.list({ query: search.value });
+  // A slow History reply must not replace the Archive after switching views.
+  let requestId = 0;
+  async function refresh() {
+    const id = ++requestId;
+    const query = search.value;
+    const entries = archivedView
+      ? await window.bowserPages.archive.list({ query })
+      : await window.bowserPages.history.list({ query, limit: 500 });
+    if (id !== requestId || query !== search.value) return;
     list.replaceChildren();
+    // Clear Archive acts on every entry, even when only a few results match.
+    clearArchive.hidden = !archivedView || !!query || !entries.length;
     if (entries.length === 0) {
-      emptyState(search.value ? t('history.noMatches') : t('history.archived.empty'));
+      if (query) emptyState(t('history.noMatches'));
+      else if (archivedView) emptyState(t('history.archive.empty'), t('history.archive.settings'));
+      else emptyState(t('history.empty'));
       return;
     }
     // Day headings, like the visit list, keyed by when each tab was archived.
-    const dated = entries.map((e) => ({ ...e, visitedAt: e.archivedAt }));
+    const dated = archivedView ? entries.map((e) => ({ ...e, visitedAt: e.archivedAt })) : entries;
     for (const group of window.blancHistoryGroups.groupByDay(dated, new Date(), blancI18n.formatLocale())) {
       list.append(dayHeading(group));
-      for (const e of group.entries) list.append(archivedRow(e));
-    }
-  }
-
-  async function refresh() {
-    if (archivedView) return refreshArchived();
-    const entries = await window.bowserPages.history.list({ query: search.value, limit: 500 });
-    list.replaceChildren();
-
-    if (entries.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'empty';
-      empty.setAttribute('role', 'status');
-      empty.textContent = search.value ? t('history.noMatches') : t('history.empty');
-      list.append(empty);
-      return;
-    }
-
-    for (const group of window.blancHistoryGroups.groupByDay(entries, new Date(), blancI18n.formatLocale())) {
-      list.append(dayHeading(group));
-      for (const e of group.entries) list.append(historyRow(e));
+      for (const e of group.entries) list.append(archivedView ? archivedRow(e) : historyRow(e));
     }
   }
 
   let debounce = null;
   search.addEventListener('input', () => {
+    clearArchive.hidden = true;
     clearTimeout(debounce);
     debounce = setTimeout(refresh, 150);
   });
@@ -172,6 +184,7 @@
   });
 
   function showView(archived) {
+    clearTimeout(debounce);
     archivedView = archived;
     applyView();
     refresh();

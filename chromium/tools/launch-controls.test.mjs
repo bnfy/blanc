@@ -75,7 +75,8 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
         if (method === 'sheetHistory') values[method] = visits;
         if (method === 'archiveList') values[method] = archive;
         if (method === 'sheetDownloads') values[method] = downloads;
-        if (['archiveRestore', 'sheetDownload', 'sheetDownloadsClear'].includes(method)) calls.push([method, ...args]);
+        if (['archiveRestore', 'archiveForget', 'archiveClear', 'sheetDownload', 'sheetDownloadsClear'].includes(method))
+          calls.push([method, ...args]);
       }
       if (window.extensionFixture) {
         const fixture = window.extensionFixture;
@@ -190,6 +191,126 @@ test('History filters visits, keeps navigation visible and restores archived tab
   assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
   await restore.press('Enter');
   assert.deepEqual(await page.evaluate(() => window.libraryFixture.calls), [['archiveRestore', '37']]);
+});
+
+async function openRecovery(t, {privateTab = false} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(privateTab => {
+    if (window !== top) return;
+    const site = {title: 'Field notes', url: 'https://example.test/' + 'notes/'.repeat(40)};
+    window.desktopFixture = {
+      tabs: [{id: '1', title: 'Start Page', url: 'blanc://newtab/', private: privateTab}],
+      closed: [
+        {id: '3', title: 'Reading '.repeat(30), window: true, tabCount: 12, closedAt: Date.now() - 5000},
+        {...site, id: '4', closedAt: Date.now()},
+      ],
+    };
+    window.spaceReplies = {listFavorites: [], listHistory: [], archiveNotice: {count: 2},
+      archiveList: [{...site, id: '8', archivedAt: Date.now()}]};
+    window.BlancBrowserApi.invoke = async method => method === 'bangs' ? {enabled: false} : null;
+    window.recoveryCalls = [];
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      const [, method, args] = payload;
+      if (['archiveNoticeDone', 'archiveRestore', 'forgetClosedEntry', 'reopenClosedEntry', 'clearClosedEntries'].includes(method))
+        window.recoveryCalls.push([method, ...args]);
+      if (method === 'forgetClosedEntry')
+        window.desktopFixture.closed = window.desktopFixture.closed.filter(e => e.id !== args[0]);
+      if (method === 'clearClosedEntries') window.desktopFixture.closed = [];
+      send(kind, payload);
+    };
+  }, privateTab)});
+  await page.setViewportSize({width: 520, height: 680});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(() => {
+    window.blancPrototypeEvent('nativeGlass', true);
+    return window.BlancPrototypeHost.api.openIsland();
+  });
+  const panel = page.frameLocator('#overlay').locator('#islandPanel');
+  await panel.locator('.archive-notice').waitFor();
+  return {page, panel};
+}
+
+test('Recently closed keeps the glass panel, complete counts and separate keyboard actions', async t => {
+  const {page, panel} = await openRecovery(t);
+  const toggle = panel.locator('.closed-band .ghead-toggle');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  await toggle.press('Space');
+  await page.setViewportSize({width: 420, height: 680});
+  const count = panel.locator('.closed-count');
+  assert.equal(await count.innerText(), '12 tabs');
+  assert.ok(await count.evaluate(el => el.scrollWidth <= el.clientWidth));
+  assert.ok(await toggle.locator('.ghead-name').evaluate(el => el.scrollWidth <= el.clientWidth));
+  assert.ok(await panel.evaluate(el => document.documentElement.dataset.nativeGlass === 'on' &&
+    getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' && el.scrollWidth <= el.clientWidth));
+  const row = panel.locator('.closed-row').first();
+  assert.equal(await row.locator('.row-title').innerText(), 'Field notes');
+  assert.equal(await row.getByRole('button').count(), 2);
+  await row.locator('.closed-forget').press('Enter');
+  await panel.locator('.closed-band .ghead-n').getByText('1', {exact: true}).or(
+    panel.locator('.closed-band .ghead-n', {hasText: /^1$/})).first().waitFor();
+  assert.match(await row.locator('.closed-forget').getAttribute('aria-label'), /12 tabs/);
+  await row.locator('.row-primary').press('Enter');
+  await page.waitForFunction(() => window.recoveryCalls.length === 2);
+  assert.deepEqual(await page.evaluate(() => window.recoveryCalls),
+    [['forgetClosedEntry', '4'], ['reopenClosedEntry', '3']]);
+});
+
+test('Clearing closed tabs leaves the archive available through the one-time notice', async t => {
+  const {page, panel} = await openRecovery(t);
+  await panel.locator('.closed-band .ghead-toggle').click();
+  await panel.locator('.closed-clear').click();
+  await panel.locator('.closed-band').waitFor({state: 'detached'});
+  await panel.locator('.archive-notice-view').click();
+  const sheet = page.frameLocator('#sheet').locator('.page');
+  await sheet.locator('#viewArchived[aria-pressed="true"]').waitFor();
+  await sheet.locator('.archived-restore').waitFor();
+  await checkLibraryGlass(page, sheet);
+  assert.deepEqual(await page.evaluate(() => window.recoveryCalls), [['clearClosedEntries'], ['archiveNoticeDone']]);
+});
+
+test('Archived search hits retain their source for long URLs and stay out of private search', async t => {
+  for (const privateTab of [false, true]) {
+    const {page, panel} = await openRecovery(t, {privateTab});
+    await panel.locator('.archive-notice-dismiss').click();
+    await panel.locator('.archive-notice').waitFor({state: 'detached'});
+    await panel.locator('#addressInput').fill('Field notes');
+    const result = panel.locator('[data-result-kind="archived"]');
+    await panel.locator('[data-result-kind]').first().waitFor();
+    if (privateTab) {
+      assert.equal(await result.count(), 0);
+    } else {
+      assert.equal(await result.locator('.row-tag').innerText(), 'Archived');
+      await result.click();
+      await page.waitForFunction(() => window.recoveryCalls.some(([method]) => method === 'archiveRestore'));
+      assert.deepEqual(await page.evaluate(() => window.recoveryCalls), [['archiveNoticeDone'], ['archiveRestore', '8']]);
+    }
+  }
+});
+
+test('Archive keeps Restore and time visible, with no bulk clear on a filtered or empty list', async t => {
+  const entry = {id: '19', title: 'A long title '.repeat(14), url: 'https://example.test/',
+    spaceName: 'Space'.repeat(50), archivedAt: Date.now()};
+  const {page, panel} = await openLibrary(t, 'history', {width: 590, height: 560, archive: [entry]});
+  await panel.locator('#viewArchived').click();
+  const row = panel.locator('.archived-row');
+  assert.equal(await panel.locator('.archive-count').innerText(), '1');
+  assert.ok(await row.evaluate(el => {
+    const actions = el.querySelector('.actions');
+    const time = el.querySelector('.meta > span');
+    return getComputedStyle(actions).opacity === '1' && getComputedStyle(time).visibility === 'visible' &&
+      time.scrollWidth <= time.clientWidth && time.getBoundingClientRect().right < actions.getBoundingClientRect().left &&
+      el.scrollWidth <= el.clientWidth;
+  }));
+  await panel.locator('#search').fill('title');
+  await panel.locator('#clearArchive').waitFor({state: 'hidden'});
+  await row.locator('.danger').click();
+  await panel.locator('#search').fill('');
+  await panel.locator('#clearArchive').waitFor();
+  await page.evaluate(() => { window.libraryFixture.archive = []; });
+  await panel.locator('#clearArchive').click();
+  assert.match(await panel.locator('.archive-hint').innerText(), /Settings → Appearance/);
+  assert.ok(await panel.locator('#clearArchive').isHidden());
+  assert.deepEqual(await page.evaluate(() => window.libraryFixture.calls), [['archiveForget', '19'], ['archiveClear']]);
 });
 
 test('Downloads keeps progress, filename suffix, keyboard focus and file actions at compact widths', async t => {

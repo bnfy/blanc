@@ -972,6 +972,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     elsewhere: blancI18n.t('result.tag.tab'),
     favorite: blancI18n.t('result.tag.favorite'),
     history: blancI18n.t('result.tag.history'),
+    archived: blancI18n.t('result.archived'),
     group: blancI18n.t('result.tag.group'),
     remote: blancI18n.t('result.tag.remote'),
     space: blancI18n.t('result.tag.space'),
@@ -1824,6 +1825,11 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     toggle.className = 'ghead-toggle';
     toggle.innerHTML = __blancMarkup.createHTML(`${CARET}<span class="ghead-name"></span><span class="ghead-n"></span>`);
     toggle.querySelector('.ghead-name').textContent = blancI18n.t('closed.header');
+    const glyph = document.createElement('span');
+    glyph.className = 'closed-glyph';
+    glyph.setAttribute('aria-hidden', 'true');
+    glyph.innerHTML = __blancMarkup.createHTML(ICONS.reopen);
+    toggle.querySelector('.caret').after(glyph);
     toggle.querySelector('.caret').classList.toggle('open', closedSectionOpen);
     toggle.querySelector('.ghead-n').textContent = String(count);
     toggle.tabIndex = 0;
@@ -1860,58 +1866,70 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return row;
   }
 
-  /** One recently-closed entry: ↶ glyph, title (· N tabs for a group), and a
-   *  real Forget action. The live/snapshot recovery tier is deliberately
+  const closedTime = new Intl.DateTimeFormat(blancI18n.formatLocale(), {hour: 'numeric', minute: '2-digit'});
+  const closedDate = new Intl.DateTimeFormat(blancI18n.formatLocale(), {month: 'short', day: 'numeric'});
+
+  /** Reopen and Forget are sibling buttons. The live/snapshot recovery tier is
    *  private implementation detail. Click reopens THIS entry; main re-resolves
    *  either proposed id, so a stale renderer action is a no-op. */
   function closedRow(entry) {
     const row = document.createElement('div');
     row.className = 'island-row closed-row in-group';
-    row.setAttribute('role', 'button');
-    row.tabIndex = 0;
-    row.title = blancI18n.t('closed.reopen');
+    const primary = document.createElement('button');
+    primary.type = 'button';
+    primary.className = 'row-primary';
+    primary.dataset.tooltip = blancI18n.t('closed.reopen');
     const glyph = document.createElement('span');
-    glyph.className = 'closed-glyph';
-    glyph.innerHTML = __blancMarkup.createHTML(ICONS.reopen);
+    glyph.setAttribute('aria-hidden', 'true');
+    // Use just the local site initial. Recovering a page must never fetch its icon.
+    const multiple = entry.tabCount > 1;
+    if (entry.url && !multiple) {
+      setFavicon(glyph, { url: entry.url });
+    } else {
+      glyph.className = 'closed-glyph';
+      glyph.innerHTML = __blancMarkup.createHTML(ICONS.reopen);
+    }
     const title = document.createElement('span');
     title.className = 'row-title';
-    const counted = entry.tabCount > 1
-      ? blancI18n.t('closed.groupTitle', { title: entry.title, count: entry.tabCount })
-      : entry.title;
-    // A closed window is named after the page it showed. Its tab count stands
-    // apart, so a long title fading out never hides that it is a whole window.
-    const windowOfTabs = entry.window && entry.tabCount > 1;
-    title.textContent = windowOfTabs ? entry.title : counted;
-    if(entry.fromName)title.textContent+=' · '+blancI18n.t('sharedSpaces.closedOn',{device:entry.fromName});
+    title.textContent = entry.title || entry.url;
+    if (entry.fromName) title.textContent += ' · ' + blancI18n.t('sharedSpaces.closedOn', {device: entry.fromName});
     title.dataset.i18nIgnore = ''; // a closed page or group title is data
+    // Keep counts outside the fading title, including for groups and splits.
+    const counted = multiple
+      ? blancI18n.t('closed.groupTitle', { title: title.textContent, count: entry.tabCount })
+      : title.textContent;
+    primary.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: primary.dataset.tooltip, title: counted }));
+    primary.dataset.i18nIgnore = 'aria-label';
     const forget = document.createElement('button');
     forget.type = 'button';
     forget.className = 'row-close closed-forget';
     forget.dataset.tooltip = blancI18n.t('closed.forget');
-    forget.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: forget.dataset.tooltip, title: windowOfTabs ? counted : title.textContent }));
+    forget.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: forget.dataset.tooltip, title: counted }));
     forget.dataset.i18nIgnore = 'aria-label'; // carries the closed page title
     forget.innerHTML = __blancMarkup.createHTML(ICONS.close);
     forget.addEventListener('click', (event) => {
       event.stopPropagation();
       window.browserAPI.forgetClosedEntry(entry.id);
     });
-    row.append(glyph, title);
-    if (windowOfTabs) {
+    primary.append(glyph, title);
+    const date = new Date(entry.closedAt);
+    if (multiple) {
       const count = document.createElement('span');
       count.className = 'row-sub closed-count';
       count.textContent = blancI18n.t('result.groupCount', { count: entry.tabCount });
-      row.append(count);
+      primary.append(count);
+    } else if (entry.closedAt > 0 && Number.isFinite(date.getTime())) {
+      const when = document.createElement('span');
+      when.className = 'row-sub';
+      when.dataset.i18nIgnore = '';
+      when.textContent = (date.toDateString() === new Date().toDateString() ? closedTime : closedDate).format(date);
+      primary.setAttribute('aria-description', when.textContent);
+      primary.append(when);
     }
-    row.append(forget);
-    const reopen = () => {
+    row.append(primary, forget);
+    row.addEventListener('click', () => {
       window.browserAPI.closeOverlay();
       window.browserAPI.reopenClosedEntry(entry.id);
-    };
-    row.addEventListener('click', reopen);
-    row.addEventListener('keydown', (event) => {
-      if (event.target !== row || (event.key !== 'Enter' && event.key !== ' ')) return;
-      event.preventDefault();
-      reopen();
     });
     return row;
   }
@@ -1933,7 +1951,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     title.textContent = blancI18n.t('archive.notice.title', { count: notice.count });
     const view = document.createElement('button');
     view.type = 'button';
-    view.className = 'closed-clear archive-notice-view';
+    view.className = 'archive-notice-view';
     view.textContent = blancI18n.t('archive.notice.view');
     view.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -2114,7 +2132,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     if (!activePrivate) {
       for (const a of archivedEntries) {
         const s = matchScore(query, matchableText(a.title, a.url));
-        if (s) results.push({ kind: 'archived', title: a.title || a.url, sub: `${stripUrl(a.url)} · ${blancI18n.t('result.archived')}`, url: a.url, tab: { url: a.url, favicon: a.favicon }, entryId: a.id, score: s + 0.02 });
+        if (s) results.push({ kind: 'archived', title: a.title || a.url, sub: stripUrl(a.url), url: a.url, tab: { url: a.url, favicon: a.favicon }, entryId: a.id, score: s + 0.02 });
       }
     }
     for (const h of historyEntries) {
