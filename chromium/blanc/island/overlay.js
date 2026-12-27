@@ -231,6 +231,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // What Enter acts on — rebuilt on every list render.
   let visibleCommands = [];
   let selectedCommand = null;
+  let sendPicker = null;
   let visibleResults = [];
   // Result text for a command that deliberately leaves the panel open. A
   // generation prevents a late IPC result from repainting a newer query or a
@@ -1132,7 +1133,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   new ResizeObserver(placeGroupMenu).observe(groupMenuEl);
   window.addEventListener('resize', placeGroupMenu);
 
-  function groupGlyph(icon) {
+  function islandGlyph(icon) {
     return document.getElementById('tabMenuIcons').content.querySelector('[data-icon="' + icon + '"]').cloneNode(true);
   }
 
@@ -1140,7 +1141,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'group-menu-action';
-    button.append(groupGlyph(icon), label);
+    button.append(islandGlyph(icon), label);
     button.addEventListener('click', run);
     return button;
   }
@@ -1160,9 +1161,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     done.type = 'button';
     done.className = 'group-menu-done';
     done.setAttribute('aria-label', blancI18n.t('ws.editor.done'));
-    done.append(groupGlyph('check'));
+    done.append(islandGlyph('check'));
     done.addEventListener('click', () => commitGroupName({ close: true }));
-    field.append(groupGlyph('folder'), name, done);
+    field.append(islandGlyph('folder'), name, done);
     const notice = document.createElement('div');
     notice.className = 'group-menu-notice';
     notice.id = 'groupNameError';
@@ -1201,7 +1202,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       button.title = label;
       if (hex) {
         button.style.setProperty('--swatch', hex);
-        button.append(groupGlyph('check'));
+        button.append(islandGlyph('check'));
       }
       button.addEventListener('click', () => {
         selectColor(button);
@@ -1232,7 +1233,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     const moveSpace = groupAction('orbit', blancI18n.t('groupMenu.moveToSpace'), () => {
       showGroupSpaces(group.id, moveSpace, spaces);
     });
-    moveSpace.append(groupGlyph('chevron-right'));
+    moveSpace.append(islandGlyph('chevron-right'));
     // A rail menu can be the first surface opened, before the Island has
     // populated its own Spaces list. Never show another profile's Spaces.
     let spaces = wsWorkspaces;
@@ -1277,7 +1278,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       const button = groupAction('orbit', space.name, () => runGroupAction(() => window.browserAPI.moveGroupToSpace(groupId, space.id)));
       button.dataset.i18nIgnore = '';
       button.disabled = space.active;
-      if (space.active) button.append(groupGlyph('check'));
+      if (space.active) button.append(islandGlyph('check'));
       actions.append(button);
     }
     const create = groupAction('plus', blancI18n.t('tabMenu.newSpace'), () => runGroupAction(() => window.browserAPI.beginNewSpaceForGroup(groupId)));
@@ -1444,20 +1445,21 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return rows;
   }
 
-  /** "MacBook Air · 5 · 2h ago": click folds/unfolds. */
   function remoteHeaderRow(device) {
     const row = document.createElement('div');
     row.className = 'island-ghead';
     const open = unfoldedDevices.has(device.deviceId);
     row.innerHTML = __blancMarkup.createHTML(`${CARET}<span class="ghead-name"></span><span class="ghead-n"></span><span class="ghead-n"></span>`);
     row.querySelector('.caret').classList.toggle('open', open);
-    row.querySelector('.ghead-name').textContent = device.name;
-    row.querySelector('.ghead-name').dataset.i18nIgnore = ''; // a device name
-    const ns = row.querySelectorAll('.ghead-n');
-    ns[0].textContent = String(device.tabs.length);
-    ns[1].textContent = timeAgo(device.updatedAt);
-    ns[1].classList.add('ghead-ago');
-    ns[1].dataset.i18nIgnore = ''; // Intl-formatted in the interface locale, not catalog text
+    const name = row.querySelector('.ghead-name');
+    name.before(blancDeviceTile(device));
+    name.textContent = device.name;
+    name.dataset.i18nIgnore = '';
+    const [ago, count] = row.querySelectorAll('.ghead-n');
+    ago.className = 'ghead-ago';
+    ago.textContent = timeAgo(device.updatedAt);
+    ago.dataset.i18nIgnore = '';
+    count.textContent = String(device.tabs.length);
     row.title = open ? blancI18n.t('device.fold') : blancI18n.t('device.unfold');
     row.dataset.deviceId = device.deviceId;
     row.tabIndex = 0;
@@ -1477,17 +1479,33 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return row;
   }
 
-  /** "Sent to this device · 2": the inbox heading, which doesn't fold. */
+  // Incoming pages and sending are independent. A paired device doesn't
+  // need to publish its tabs to receive a page.
   function sentHeaderRow(count) {
     const row = document.createElement('div');
     row.className = 'island-ghead static sent-head';
-    for (const name of ["ghead-name", "ghead-n"]) {
-      const span = document.createElement("span");
-      span.className = name;
-      row.append(span);
+    const label = document.createElement('span');
+    label.className = 'ghead-name';
+    label.textContent = blancI18n.t(count ? 'sends.section' : 'footer.devices');
+    row.append(label);
+    if (count) {
+      const badge = document.createElement('span');
+      badge.className = 'ghead-n';
+      badge.textContent = String(count);
+      row.append(badge);
     }
-    row.querySelector('.ghead-name').textContent = blancI18n.t('sends.section');
-    row.querySelector('.ghead-n').textContent = String(count);
+    if (canSendActiveTab()) {
+      const send = document.createElement('button');
+      send.type = 'button';
+      send.className = 'footer-new send-tab';
+      send.append(islandGlyph('send'), blancI18n.t('tabMenu.sendToDevice'));
+      send.addEventListener('click', () => {
+        commandResultGeneration += 1;
+        commandNotice = '';
+        promptCommand('/send ');
+      });
+      row.append(send);
+    }
     return row;
   }
 
@@ -1496,10 +1514,12 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   function sentItemRow(item) {
     const row = document.createElement('div');
     row.className = 'island-row sent-row';
-    row.setAttribute('role', 'button');
-    row.tabIndex = 0;
     row.dataset.sentId = item.id;
+    const primary = document.createElement('button');
+    primary.type = 'button';
+    primary.className = 'row-primary';
     const favicon = document.createElement('span');
+    favicon.setAttribute('aria-hidden', 'true');
     setFavicon(favicon, { url: item.url });
     const text = document.createElement('span');
     text.className = 'sent-text';
@@ -1522,30 +1542,30 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       event.stopPropagation();
       window.browserAPI.dismissSentItem(item.id);
     });
-    row.append(favicon, text, dismiss);
-    const open = () => {
+    primary.append(favicon, text);
+    primary.title = item.url;
+    primary.addEventListener('click', () => {
       window.browserAPI.closeOverlay();
       window.browserAPI.openSentItem(item.id);
-    };
-    row.addEventListener('click', open);
-    row.addEventListener('keydown', (event) => {
-      if (event.target !== row || (event.key !== 'Enter' && event.key !== ' ')) return;
-      event.preventDefault();
-      open();
     });
+    row.append(primary, dismiss);
     return row;
   }
 
   /** A remote tab row: opens the url as a plain new local tab (ungrouped —
    * no group reconstruction in v1, spec §2). */
   function remoteTabRow(tab, device) {
-    const row = document.createElement('div');
-    row.className = 'island-row tab-row';
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'island-row tab-row remote-row';
+    row.title = tab.url;
     const favicon = document.createElement('span');
+    favicon.setAttribute('aria-hidden', 'true');
     setFavicon(favicon, tab);
     const title = document.createElement('span');
     title.className = 'row-title';
     title.textContent = tab.title || tab.url;
+    title.dataset.i18nIgnore = '';
     if (tab.title) title.title = tab.title;
     row.append(favicon, title);
     if (tab.pinned) {
@@ -1559,6 +1579,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       const tag = document.createElement('span');
       tag.className = 'row-tag';
       tag.textContent = g.name;
+      tag.dataset.i18nIgnore = '';
       row.append(tag);
     }
     row.addEventListener('click', () => {
@@ -1661,18 +1682,18 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       const groupId = activeTab()?.groupId;
       if (groupId) window.browserAPI.closeGroup(groupId);
     } },
-    // Send to device (M7b): the argument names one of the account's other
-    // devices, matched without regard to case. Never offered in a private tab.
-    { cmd: '/send', hint: blancI18n.t('slash.send.hint'), keepOverlay: true,
-      get available() { return !activeTab()?.private; },
+    { cmd: '/send', hint: blancI18n.t('tabMenu.sendToDevice'), keepOverlay: true,
+      get available() { return canSendActiveTab(); },
       run: (input) => {
         const name = commandArgument(input);
-        if (!name) { promptCommand('/send '); return null; }
-        const tabId = state.activeTabId;
+        const picker = sendPicker;
+        if (!picker && !name) { promptCommand('/send '); return null; }
+        sendPicker = null;
+        const result = sendActiveTabTo(activeTab(), name, picker);
         // The notice shows on the resting list, so the typed command goes.
         addressInput.value = '';
         renderList();
-        return sendActiveTabTo(tabId, name);
+        return result;
       },
       resultNotice: (result) => sendNotice(result) },
     // Copy Link (⌘⇧C / Ctrl+Shift+C); "/copy clean" is Copy Clean Link, which
@@ -1707,14 +1728,112 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     { cmd: '/invite', hint: blancI18n.t('slash.invite.hint'), run: () => window.browserAPI.inviteFriend(), keepOverlay: true, clearInput: true, resultNotice: (result) => result === 'copied' ? blancI18n.t('slash.invite.copied') : '' },
   ];
 
-  async function sendActiveTabTo(tabId, name) {
-    const targets = await window.browserAPI.listSendTargets();
-    if (!targets.length) return { notice: 'none' };
-    const wanted = name.toLocaleLowerCase();
-    const target = targets.find((t) => t.name.toLocaleLowerCase() === wanted);
-    if (!target) return { notice: 'noMatch', name };
-    const { status } = await window.browserAPI.sendTabToDevice(tabId, target.id);
-    return { status, device: target.name };
+  function canSendActiveTab() {
+    const tab = activeTab();
+    return tab?.canSend === true && !tab.private;
+  }
+
+  function exitSendPicker() {
+    if (!sendPicker) return false;
+    // A pointer release can defer the list render by one frame. Discard the
+    // request immediately so a quick return always reloads the device list.
+    sendPicker = null;
+    promptCommand('');
+    return true;
+  }
+
+  function chooseSendTarget(id) {
+    if (!sendPicker || !sendPicker.matches.some(t => t.id === id)) return;
+    sendPicker.selected = id;
+    runCommand(COMMANDS.find(c => c.cmd === '/send'));
+  }
+
+  function renderSendPicker(value) {
+    const tab = activeTab();
+    if (!sendPicker || sendPicker.tabId !== tab.id || sendPicker.url !== tab.url) {
+      // Fetch once per visit, not once per keystroke. Only this picker owns
+      // the reply, including across a quick close and reopen.
+      const picker = {tabId: tab.id, url: tab.url, matches: [], selected: null,
+        request: window.browserAPI.listSendTargets().catch(() => null)};
+      sendPicker = picker;
+      picker.request.then(targets => {
+        if (sendPicker !== picker) return;
+        picker.targets = targets;
+        renderList();
+      });
+    }
+    const picker = sendPicker;
+    const previous = document.activeElement;
+    const focusedId = previous?.closest('.send-target')?.dataset.recipient;
+    const name = commandArgument(value);
+    const query = name.toLocaleLowerCase();
+    picker.matches = (picker.targets || []).filter(t => t.name.toLocaleLowerCase().includes(query));
+    const band = document.createElement('div');
+    band.className = 'island-group-band send-picker';
+    const header = document.createElement('div');
+    header.className = 'island-ghead static';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'send-back';
+    back.setAttribute('aria-label', blancI18n.t('pill.back'));
+    back.append(islandGlyph('chevron-left'));
+    back.addEventListener('click', exitSendPicker);
+    const site = document.createElement('span');
+    site.className = 'send-site';
+    site.dataset.i18nIgnore = '';
+    site.textContent = hostOfUrl(tab.url);
+    header.append(back, blancI18n.t('tabMenu.sendToDevice'), site);
+    band.append(header);
+    if (!picker.matches.length) {
+      const message = picker.targets === undefined ? blancI18n.t('tab.loading')
+        : !picker.targets ? blancI18n.t('sends.failed')
+        : !picker.targets.length ? blancI18n.t('sends.none')
+        : blancI18n.t('sends.noMatch', {name});
+      band.append(commandNoticeRow(message));
+    }
+    for (const target of picker.matches) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'island-row send-target';
+      row.dataset.recipient = target.id;
+      if (picker.selected === target.id) {
+        row.classList.add('active');
+        row.setAttribute('aria-current', 'true');
+      }
+      const title = document.createElement('span');
+      title.className = 'row-title';
+      title.dataset.i18nIgnore = '';
+      title.textContent = target.name;
+      row.append(blancDeviceTile(target), title, islandGlyph('send'));
+      row.addEventListener('click', () => chooseSendTarget(target.id));
+      band.append(row);
+    }
+    islandList.replaceChildren(band);
+    if (focusedId) band.querySelector(`[data-recipient="${CSS.escape(focusedId)}"]`)?.focus();
+    if (previous?.classList.contains('send-back')) back.focus();
+    band.querySelector('.active')?.scrollIntoView({block: 'nearest'});
+  }
+
+  async function sendActiveTabTo(tab, name, picker) {
+    const generation = commandResultGeneration;
+    try {
+      const targets = await (picker?.request ?? window.browserAPI.listSendTargets());
+      if (generation !== commandResultGeneration || !canSendActiveTab() ||
+          (picker && (picker.tabId !== tab.id || picker.url !== tab.url)) ||
+          tab.id !== state.activeTabId || tab.url !== activeTab().url) return {status: 'unavailable'};
+      if (!targets) return {status: 'failed'};
+      if (!targets.length) return {notice: 'none'};
+      // Never guess which device a partial or duplicate name meant.
+      const matches = targets.filter(t => picker?.selected ? t.id === picker.selected
+        : t.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+      if (!matches.length) return {notice: 'noMatch', name};
+      if (matches.length !== 1) return {status: 'failed'};
+      const [target] = matches;
+      const {status} = await window.browserAPI.sendTabToDevice(tab.id, target.id);
+      return {status, device: target.name};
+    } catch {
+      return {status: 'failed'};
+    }
   }
 
   function sendNotice(result) {
@@ -2575,9 +2694,13 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // menu key / VoiceOver open the row menu from the focused row).
   function focusedRowAnchor() {
     const el = document.activeElement;
-    // A synced device's header in the Other devices drawer.
-    const device = el?.closest?.('[data-device-id]');
-    if (device && islandDrawer.contains(device)) return { deviceId: device.dataset.deviceId };
+    if (islandDrawer.contains(el)) {
+      const device = el.closest('.device-band')?.querySelector('[data-device-id]');
+      if (device) return {deviceId: device.dataset.deviceId, url: el.closest('.remote-row')?.title};
+      const sent = el.closest('[data-sent-id]');
+      if (sent) return {sentId: sent.dataset.sentId, dismiss: el.classList.contains('sent-dismiss')};
+      if (el.closest('.send-tab')) return {send: true};
+    }
     const header = el?.closest?.('[data-drag-header]');
     if (header && islandList.contains(header)) return { groupId: header.dataset.groupId };
     const row = el && el.closest && el.closest('.island-row[data-tab-id]');
@@ -2587,7 +2710,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return { tabId: row.dataset.tabId, control };
   }
   function restoreRowFocus(anchor) {
-    if (!anchor) return;
+    if (!anchor || (!anchor.groupId && !anchor.tabId)) return;
     if (anchor.groupId) {
       const header = islandList.querySelector(`[data-drag-header][data-group-id="${CSS.escape(anchor.groupId)}"]`);
       // The Recently closed header's focus target is its inner toggle.
@@ -2783,6 +2906,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       : '';
     visibleCommands = [];
     visibleResults = [];
+    const picking = !siteInfoOpen && !namePrompt && inputTouched && /^\/send\s/.test(value) && canSendActiveTab();
+    if (!picking) sendPicker = null;
     const bang = !siteInfoOpen && inputTouched && !value.startsWith('/') ? bangResults(value) : null;
 
     // A name prompt owns the panel: one line saying what Enter does (or why
@@ -2830,6 +2955,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       // The uncapped picker can outgrow the panel; an arrowed row must be
       // where the person can see it, as the Glance picker already does.
       islandList.querySelector('.island-row.active')?.scrollIntoView({ block: 'nearest' });
+    } else if (picking) {
+      selectedResultIndex = -1;
+      renderSendPicker(value);
     } else if (inputTouched && value.startsWith('/')) {
       selectedResultIndex = -1;
       const slashWord = value.trim().split(/\s+/)[0];
@@ -2974,20 +3102,38 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     islandDrawer.hidden = !show;
     if (!show) {
       islandDrawer.replaceChildren();
+      if (anchor?.sentId || anchor?.deviceId || anchor?.send) addressInput.focus();
       return;
     }
     const rows = [];
-    if (sentItems.length) rows.push(sentHeaderRow(sentItems.length), ...sentItems.map(sentItemRow));
+    if (sentItems.length || canSendActiveTab()) {
+      const inbox = document.createElement('div');
+      inbox.className = 'island-group-band device-inbox';
+      inbox.append(sentHeaderRow(sentItems.length), ...sentItems.map(sentItemRow));
+      rows.push(inbox);
+    }
     for (const device of remoteDevices) {
-      rows.push(remoteHeaderRow(device));
+      const band = document.createElement('div');
+      band.className = 'island-group-band device-band';
+      band.append(remoteHeaderRow(device));
       if (unfoldedDevices.has(device.deviceId)) {
-        rows.push(...clusterRemoteTabs(device).map((t) => remoteTabRow(t, device)));
+        band.append(...clusterRemoteTabs(device).map((t) => remoteTabRow(t, device)));
       }
+      rows.push(band);
     }
     islandDrawer.replaceChildren(...rows);
-    // Unfolding a device, or any re-render while the drawer is open, keeps
-    // keyboard focus on the device header it was on.
-    if (anchor?.deviceId) islandDrawer.querySelector(`[data-device-id="${CSS.escape(anchor.deviceId)}"]`)?.focus();
+    // Live sync can replace the drawer while the keyboard is inside it.
+    if (anchor?.deviceId) {
+      const head = islandDrawer.querySelector(`[data-device-id="${CSS.escape(anchor.deviceId)}"]`);
+      const tab = anchor.url && [...(head?.parentElement.querySelectorAll('.remote-row') ?? [])]
+        .find(row => row.title === anchor.url);
+      (tab || head || footerDevices).focus();
+    } else if (anchor?.sentId) {
+      const sent = islandDrawer.querySelector(`[data-sent-id="${CSS.escape(anchor.sentId)}"]`);
+      (sent?.querySelector(anchor.dismiss ? '.sent-dismiss' : '.row-primary') ?? footerDevices).focus();
+    } else if (anchor?.send) {
+      (islandDrawer.querySelector('.send-tab') ?? footerDevices).focus();
+    }
   }
 
   function renderPanel() {
@@ -3174,6 +3320,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
         addressInputComposing = false;
         suppressProviderSuggestions = false;
         commandResultGeneration += 1;
+        sendPicker = null;
         commandNotice = '';
         pendingPostImportWorkspacePrompt = false;
       }
@@ -3904,6 +4051,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // Main's overlay before-input owns Escape; when the workspace popover is
   // open it forwards here instead of hideOverlay so editors dismiss first.
   window.browserAPI.onOverlayEscape(() => {
+    if (exitSendPicker()) return;
     if (escapeGroupMenu()) return;
     if (state.selectedTabIds?.length && ['panel', 'palette'].includes(mode)) { window.browserAPI.selectTab(null, 'clear'); return; }
     if (mode === 'shield') {
@@ -4008,6 +4156,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     inputTouched = false;
     siteInfoOpen = false;
     commandResultGeneration += 1;
+    sendPicker = null;
     commandNotice = '';
     addressInputComposing = false;
     suppressProviderSuggestions = false;
@@ -4051,7 +4200,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.isComposing) return;
-    if (escapeGroupMenu()) { e.preventDefault(); e.stopPropagation(); return; }
+    if (exitSendPicker() || escapeGroupMenu()) { e.preventDefault(); e.stopPropagation(); return; }
     if (state.selectedTabIds?.length && ['panel', 'palette'].includes(mode)) { e.preventDefault(); e.stopPropagation(); window.browserAPI.selectTab(null, 'clear'); return; }
     // Prefer the IPC path (overlay:escape from main) — main's before-input
     // consumes Escape before this listener would see it. Kept as a fallback
@@ -4181,6 +4330,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     siteInfoOpen = false;
     inputTouched = true;
     commandResultGeneration += 1;
+    if (sendPicker) sendPicker.selected = null;
     commandNotice = '';
     selectedResultIndex = -1;
     // Editing the command away from /group abandons a menu-initiated
@@ -4242,6 +4392,27 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       return;
     }
     const unmodifiedArrow = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+    if (sendPicker && unmodifiedArrow && ['ArrowDown', 'ArrowUp'].includes(e.key) && sendPicker.matches.length) {
+      e.preventDefault();
+      const {matches, selected} = sendPicker;
+      const index = matches.findIndex(t => t.id === selected);
+      const next = e.key === 'ArrowDown' ? index + 1 : index <= 0 ? matches.length - 1 : index - 1;
+      const target = matches[next % matches.length];
+      sendPicker.selected = target.id;
+      announceIsland(target.name);
+      renderList();
+      return;
+    }
+    if (sendPicker && e.key === 'Enter') {
+      e.preventDefault();
+      const name = commandArgument(addressInput.value).toLocaleLowerCase();
+      const {matches, selected, targets} = sendPicker;
+      if (selected) chooseSendTarget(selected);
+      else if (name && (!targets || matches.filter(t => t.name.toLocaleLowerCase() === name).length === 1)) {
+        runCommand(COMMANDS.find(c => c.cmd === '/send'));
+      }
+      return;
+    }
     if (unmodifiedArrow && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && visibleCommands.length) {
       e.preventDefault();
       const delta = e.key === 'ArrowDown' ? 1 : -1;

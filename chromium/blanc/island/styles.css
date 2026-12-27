@@ -2991,7 +2991,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   stroke-width: 1.5;
   fill: none;
 }
-:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme]) .closed-glyph {
+:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme]) :is(.closed-glyph, .device-glyph, .devices.has-sent > svg:first-child) {
   color: light-dark(#e44508, #ff7942);
 }
 .closed-row .favicon { width: 18px; height: 18px; }
@@ -3339,23 +3339,35 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 }
 .footer-new.private:hover { background: color-mix(in srgb, var(--text) 13%, transparent); }
 
-/* Other devices: a plain text toggle, not a pill — dim until hovered,
-   focused or open, never filled. Its chevron points up at the drawer it
-   opens and turns over while the drawer is open. */
+/* Match the launchers without adding width to the full-size footer. */
 .footer-new.devices {
-  margin-left: 4px;
-  padding: 0 6px;
-  border-radius: var(--radius-sm);
+  gap: 5px;
+  padding: 0 8px;
   background: none;
   color: var(--text-dim);
 }
 .footer-new.devices:hover,
 .footer-new.devices:focus-visible,
 .footer-new.devices[aria-expanded="true"] {
-  background: none;
+  background: var(--island-paper);
+  box-shadow: var(--island-lift);
   color: var(--text);
 }
-.footer-new.devices:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 0; }
+.footer-new.devices:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.footer-new.devices > svg:first-child { width: 16px; height: 16px; }
+.footer-new.devices .footer-kbd {
+  min-width: 17px;
+  line-height: 17px;
+  padding-inline: 4px;
+  border-radius: var(--radius-full);
+  font-variant-numeric: tabular-nums;
+  background: var(--row-hover);
+  opacity: 1;
+}
+.footer-new.devices.has-sent .footer-kbd {
+  background: var(--text);
+  color: var(--surface-raised);
+}
 .footer-new.devices .devices-caret {
   width: 10px;
   height: 10px;
@@ -3368,14 +3380,102 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
    at full strength. */
 .footer-new.devices.has-sent { color: var(--text); }
 
-/* A page sent here: title over "From {device} · {time}". */
+/* Only the inset groups are tinted. The native Island remains the material
+   behind the drawer, the picker and the space between groups. */
+.device-inbox { background: transparent; padding-block: 0; }
+.device-inbox:has(.sent-row) { background: var(--accent-dim); padding-block: 4px; }
+.device-inbox .sent-head { padding-block: 3px; flex-wrap: wrap; gap: 5px; }
+.device-inbox .ghead-name { font-weight: 700; }
+.device-inbox .send-tab {
+  margin-inline-start: auto;
+  height: 28px;
+  font-size: 12px;
+  padding-inline: 10px;
+}
+.device-inbox .sent-row { gap: 6px; }
+.device-inbox .sent-dismiss { opacity: 1; border-radius: 50%; }
+.device-inbox .row-primary { border-radius: 6px; }
 .island-row.sent-row .sent-text {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
 }
-.island-row.sent-row .sent-text .row-sub { flex: none; }
+.sent-text .row-title { font-weight: 650; }
+.sent-text .row-sub { flex: none; font-variant-numeric: tabular-nums; }
+.device-inbox .favicon.fallback,
+.device-band .favicon.fallback {
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
+  background: var(--island-paper);
+  box-shadow: inset 0 0 0 1px var(--island-edge);
+}
+.device-band .island-ghead {
+  padding-block: 3px;
+  border-radius: 11px;
+}
+.device-band .island-ghead:hover .ghead-name { color: var(--accent); }
+.device-band .ghead-ago, .send-site {
+  color: var(--text-dim);
+  font-weight: 500;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.device-glyph, .send-back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 26px;
+  width: 26px;
+  padding: 0;
+  border-radius: 9px;
+  color: var(--accent);
+  background: var(--island-paper);
+  box-shadow: inset 0 0 0 1px var(--island-edge);
+}
+.device-glyph svg, .send-target > svg, .send-back svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+}
+.prototype-tab-menu .device-glyph svg { color: inherit; }
+.prototype-tab-menu .device-glyph ~ svg { margin-inline-start: auto; }
+.prototype-tab-menu button:has(.device-glyph) { font-weight: 620; padding-inline: 7px 11px; }
+.remote-row, .send-target {
+  width: 100%;
+  text-align: start;
+  color: var(--text-dim);
+}
+.remote-row { padding-inline-start: 27px; }
+.remote-row:focus-visible, .send-target:focus-visible { outline-offset: -2px; }
+.device-band .remote-row .row-tag {
+  max-width: 32%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--row-hover);
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  opacity: 1;
+}
+.device-band .remote-row .row-remote-pin { opacity: 1; }
+.send-picker .island-ghead { font-size: 13px; }
+.send-back { border-radius: 50%; color: var(--text); }
+.send-back:hover { background: var(--row-hover); }
+.send-site { overflow: hidden; text-overflow: ellipsis; }
+.send-target .row-title { font-weight: 620; }
+.send-target > svg { flex: none; }
+.send-target:is(:hover, :focus-visible, .active),
+#islandDrawer .island-row:is(:hover, :focus-within) {
+  background: var(--island-paper);
+  box-shadow: var(--island-lift);
+}
+.send-target:is(:hover, :focus-visible, .active) > svg { color: var(--accent); }
+.send-picker .command-notice { overflow-wrap: anywhere; }
 
 /* The Other devices drawer, between the tab list and the footer. While the
    panel has room it grows, as unfolding a group does; at the panel's maximum
@@ -3383,18 +3483,30 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
    In a short window the cap shrinks with it (about 290px of panel chrome plus
    two list rows stay clear), never below two rows of its own. */
 #islandDrawer {
+  container: devices / inline-size;
   flex: 0 0 auto;
-  max-height: clamp(76px, calc(100vh - 290px), 204px);
+  max-height: clamp(76px, calc(100vh - 290px), 250px);
   overflow-y: auto;
   overscroll-behavior: contain;
   margin-top: 6px;
   margin-inline: -8px;
-  padding-top: 2px;
+  padding-top: 4px;
   /* The divider, drawn inside the gutters so it stays as wide as the
      footer's border-top (a border would run under the gutters). */
   background: linear-gradient(var(--border), var(--border)) top / 100% 1px no-repeat;
 }
 #islandDrawer[hidden] { display: none; }
+@container devices (width < 345px) {
+  .device-band .island-ghead {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+  .device-band :is(.caret, .device-glyph, .ghead-n) { grid-row: 1 / span 2; }
+  .device-band .ghead-n { grid-column: 4; }
+  .device-band .ghead-ago { grid-column: 3; margin-left: 0; }
+  .remote-row { padding-inline-start: 9px; gap: 6px; }
+}
 
 .footer-kbd {
   font-family: var(--font-ui);
