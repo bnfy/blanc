@@ -208,6 +208,24 @@
       "state": "abandoned",
       "date": "2026-12-27",
       "note": "Android release lint stopped the build on the unused blanc_reader_title resource. No bundle was uploaded to Play."
+    },
+    {
+      "versionCode": 16,
+      "versionName": "2.0.0",
+      "tag": "android-v2.0.0-16",
+      "commit": "9d326332526c92295d318f71af2384192f330112",
+      "state": "uploaded",
+      "date": "2026-12-27T00:37:34.451Z",
+      "note": "Signed bundle and network review verified. All 35 scenarios and the split install check passed on the Android 16 emulator. No physical phone test.",
+      "published": [
+        {
+          "track": "production",
+          "status": "inProgress",
+          "fraction": 0.2,
+          "date": "2026-12-27T01:25:59.839Z",
+          "editId": "09507095865617750417"
+        }
+      ]
     }
   ]
 }
