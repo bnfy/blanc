@@ -86,6 +86,8 @@ Once Blanc 2.0 *is* `me.bnfy.bowser`, that handoff would open the page in
 - Detecting which key system a page asks for. The signal stays Blink's use
   counter for `requestMediaKeySystemAccess`, so, as today, a page asking only
   for Clear Key gets the notice too.
+  (Since December 26, 2026 the same frame must also have made a video or audio
+  element, except on a dedicated video service: bot checks ask too.)
 
 ## Anti-goals: this fails if
 

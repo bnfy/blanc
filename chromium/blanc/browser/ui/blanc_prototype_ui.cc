@@ -436,6 +436,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle.h"
 #include "content/public/browser/navigation_throttle_registry.h"
+#include "content/public/browser/global_routing_id.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_process_host.h"
 #include "content/public/browser/child_process_security_policy.h"
@@ -9193,6 +9194,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     }
     if (quiet_method == "addSharedVideoSiteForTest" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
       blanc::player::TestSharedVideoSites().insert(quiet_args[0].GetString()); Reply(id, true, base::Value(true)); return;
+    }
+    if (quiet_method == "addVideoServiceForTest" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      blanc::player::TestVideoServices().insert(quiet_args[0].GetString()); Reply(id, true, base::Value(true)); return;
     }
     // The Electron profile importer (profile_import.inc): run it on a folder,
     // and read back what it wrote.

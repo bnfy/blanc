@@ -6,10 +6,14 @@
 // 2.0 offers Blanc Player (Open, Always for the site, Install, or Get Blanc Player); a
 // beta without Player offers the released (Electron) Blanc app.
 //
-// The signal is Blink's own use counter for requestMediaKeySystemAccess
-// (WebFeature::kEncryptedMediaSecureOrigin), read through a page-load
-// observer, so no renderer code changes. It does not name the key system: a
-// page asking only for Clear Key, which the beta can play, is noticed too.
+// The signal is two of Blink's own use counters in one frame, read through a
+// page-load observer, so no renderer code changes: requestMediaKeySystemAccess
+// (WebFeature::kEncryptedMediaSecureOrigin) and a video or audio element,
+// counted when it is made, in the page or not (kHTMLMediaElement). Asking alone
+// is not enough: bot checks list the key systems a browser has on pages with no
+// video (apple.com's store, 2026-12-26). A dedicated video service needs only to
+// ask (IsVideoService). The counter does not name the key system: a player
+// asking only for Clear Key, which the beta can play, is noticed too.
 //
 // Included by blanc_prototype_ui.cc inside its unnamed namespace.
 
@@ -450,14 +454,23 @@ void MaybeAddPlayerSiteThrottle(content::NavigationThrottleRegistry& registry) {
 
 class ProtectedMediaObserver : public page_load_metrics::PageLoadMetricsObserver {
  public:
-  ProtectedMediaObserver() = default;
-  ~ProtectedMediaObserver() override = default;
+  ProtectedMediaObserver();
+  ~ProtectedMediaObserver() override;
   ObservePolicy OnPrerenderStart(content::NavigationHandle* navigation_handle,
                                  const GURL& currently_committed_url) override;
   ObservePolicy OnCommit(content::NavigationHandle* navigation_handle) override;
   void OnFeaturesUsageObserved(content::RenderFrameHost* rfh,
                                const std::vector<blink::UseCounterFeature>& features) override;
+
+ private:
+  // The page's frames that asked for protected playback, and those that made a
+  // video or audio element. Each arrives once per document, in either order.
+  std::set<content::GlobalRenderFrameHostId> asked_;
+  std::set<content::GlobalRenderFrameHostId> has_media_;
 };
+
+ProtectedMediaObserver::ProtectedMediaObserver() = default;
+ProtectedMediaObserver::~ProtectedMediaObserver() = default;
 
 // A new page starts without the notice: it belongs to the page that asked,
 // not to everything the tab shows on that site afterwards.
@@ -478,12 +491,23 @@ page_load_metrics::PageLoadMetricsObserver::ObservePolicy ProtectedMediaObserver
 
 void ProtectedMediaObserver::OnFeaturesUsageObserved(content::RenderFrameHost* rfh,
                                                      const std::vector<blink::UseCounterFeature>& features) {
+  if (!rfh) return;
+  const content::GlobalRenderFrameHostId frame = rfh->GetGlobalId();
+  bool news = false;
   for (const auto& feature : features) {
-    if (feature.type() == blink::mojom::UseCounterFeatureType::kWebFeature &&
-        feature.value() == static_cast<blink::UseCounterFeature::EnumValue>(
+    if (feature.type() != blink::mojom::UseCounterFeatureType::kWebFeature) continue;
+    if (feature.value() == static_cast<blink::UseCounterFeature::EnumValue>(
                                blink::mojom::WebFeature::kEncryptedMediaSecureOrigin)) {
-      NoteProtectedMedia(GetDelegate().GetWebContents());
-      return;
+      news |= asked_.insert(frame).second;
+    } else if (feature.value() == static_cast<blink::UseCounterFeature::EnumValue>(
+                                      blink::mojom::WebFeature::kHTMLMediaElement)) {
+      news |= has_media_.insert(frame).second;
     }
+  }
+  if (!news || !asked_.contains(frame)) return;
+  auto* contents = GetDelegate().GetWebContents();
+  if (has_media_.contains(frame) ||
+      (contents && blanc::player::IsVideoService(blanc::player::SiteKeyFor(contents->GetLastCommittedURL())))) {
+    NoteProtectedMedia(contents);
   }
 }

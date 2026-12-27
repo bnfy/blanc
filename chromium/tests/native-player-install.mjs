@@ -43,7 +43,7 @@ const serve = (req, res) => {
     return;
   }
   res.writeHead(200, {'Content-Type': 'text/html'});
-  res.end(req.url.startsWith('/protected') ? `<title>Protected</title><script>
+  res.end(req.url.startsWith('/protected') ? `<title>Protected</title><video></video><script>
     navigator.requestMediaKeySystemAccess('com.widevine.alpha', [{initDataTypes:['cenc'],
     videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}]}]).catch(()=>{});
     </script>` : '<title>Plain</title>');

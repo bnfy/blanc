@@ -21,6 +21,27 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-26 — The protected-video notice no longer shows on pages that have no video; unreleased.**
+  Apple's store (`/shop/buy-mac/macbook-pro-proled-xdr`) showed "Blanc can't play
+  this video" with no video on the page. Its bot check (`/shop/shld/v3/verify.js`)
+  asks about seven protected-video systems to fingerprint the browser, and the
+  notice took any `requestMediaKeySystemAccess` call as its signal. It now needs a
+  second one from the same frame: a video or audio element, which Blink counts when
+  the element is made, in the page or not (`kHTMLMediaElement`). Ten sites that are
+  only a video or music service (`IsVideoService`, `player_handoff_rules.h`) still
+  need only to ask, because some may give up before making one and most can't be
+  checked without an account. No patch changed. The two new cases in
+  `native-protected-media` cover a bot check, alone and beside another frame's
+  ordinary video, and players that make their video after asking or sit in a frame;
+  the bot-check case fails on the build before. Checked on the Mac Studio's
+  prototype `macos-eca5b98568d64d99`: `native-protected-media` 28,
+  `native-player-install` 20, and the live pages in a launch without test hooks:
+  Apple's store shows no notice (it did on `macos-e78b10c32b8682a8`), while
+  open.spotify.com, tv.apple.com and Bitmovin's DRM demo still do. Public Blanc
+  Beta 2.0.0-beta.33 has the fault. **Still open:** a page whose own frame has an
+  ordinary video and also runs such a bot check still gets the notice. Not checked:
+  signed-in playback on the ten services, and Windows and Linux, which share this
+  code.
 - **2026-12-26 — The handoff link and import checks pass in a running Windows browser and on arm64 Linux; no code change.**
   Run on GitHub's hosted runners with the nights' prototypes, each check passing
   on its first try. Linux: night `20261225-2305`, from `6236cab01`,

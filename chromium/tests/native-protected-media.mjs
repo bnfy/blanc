@@ -30,6 +30,15 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // A page that asks for Widevine, as a streaming site does, and one that asks for nothing.
 const serve=(q,r)=>{if(q.url.startsWith('/redirect?to=')){r.writeHead(302,{location:decodeURIComponent(q.url.slice(13))});r.end();return;}
  r.writeHead(200,{'content-type':'text/html'});
+ // Asking alone, as a bot check does (apple.com's store, 2026-12-26): several
+ // systems at once and no media element.
+ const ask=`Promise.allSettled(['com.widevine.alpha','com.microsoft.playready','com.apple.fps','org.w3.clearkey'].map(k=>navigator.requestMediaKeySystemAccess(k,[{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}]}]))).then(()=>{document.title='asked'})`;
+ if(q.url.startsWith('/bot-check')){r.end(`<title>Shop</title><p>No video here</p>${q.url.includes('frame')?'<iframe src="/video-frame"></iframe>':''}<script>${ask}</script>`);return;}
+ if(q.url.startsWith('/video-frame')){r.end('<title>Frame</title><video></video>');return;}
+ // A player that asks first and then makes a video it never adds to the page (Spotify, Apple TV).
+ if(q.url.startsWith('/late-video')){r.end(`<title>Player</title><script>${ask}.then(()=>{setTimeout(()=>{window.player=document.createElement('video')},1500)})</script>`);return;}
+ // A page whose player is in a frame.
+ if(q.url.startsWith('/framed-player')){r.end('<title>Framed</title><iframe src="/protected"></iframe>');return;}
  r.end(q.url.startsWith('/protected')
   ?`<title>Protected</title><video></video><script>navigator.requestMediaKeySystemAccess('com.widevine.alpha',[{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}]}]).then(()=>{document.title='granted'},e=>{document.title='refused '+e.name});</script>`
   :`<title>Plain ${q.url}</title><p>${q.url}</p>`);};
@@ -56,6 +65,27 @@ try{
  const plain=await open(f.base+'/plain');await sleep(2500);
  assert.equal((await notice()).visible,false,'expected no notice on a page that asks for nothing');
  result.checks.push('a page that asks for nothing shows no notice');
+
+ // 1b. Asking about protected playback without a video is not a video that needs
+ // it: no notice, also when another frame of the page has an ordinary video.
+ for(const address of ['/bot-check','/bot-check?frame']){
+  const id=await open(f.base+address);
+  await w.waitForState(s=>s.tabs.some(t=>t.id===id&&t.title==='asked'));await sleep(3000);
+  assert.equal((await notice()).visible,false,'expected no notice on '+address);
+  await w.call('closeTab',id);
+ }
+ result.checks.push('a page that only asks which systems the browser has, with no video of its own, shows no notice');
+
+ // 1c. The players the notice is for: a video made after asking and never added
+ // to the page, and a player in a frame. A dedicated video service needs only to ask.
+ for(const address of ['/late-video','/framed-player']){
+  const id=await open(f.base+address);await shown('on '+address);await w.call('closeTab',id);
+ }
+ result.checks.push('a player that makes its video after asking, or sits in a frame, shows the notice');
+ await w.native('addVideoServiceForTest',['127.0.0.1']);
+ const service=await open(f.base+'/bot-check?service');await shown('on a dedicated video service that only asked');
+ await w.call('closeTab',service);await w.native('resetProtectedMedia');
+ result.checks.push('a dedicated video service shows the notice as soon as it asks');
 
  // Blanc Player is public on the Mac and Windows (1.0.0, December 22, 2026), so
  // a beta there always shows the Player notice. A Linux beta without Player
