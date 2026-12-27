@@ -142,10 +142,7 @@ public final class SyncSheet {
             mDialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         }
         mDialog.setOnDismissListener(d -> {
-            mList.removeCallbacks(mCodeCheck);
-            mList.removeCallbacks(mJoinCheck);
-            if (mPairingCode != null) mRunner.call("sync.cancelPairing", "[]", r -> {});
-            mPairingCode = null;
+            cancelPairing();
             mCode = "";
             mPassphrase = "";
             if (mOnClosed != null) mOnClosed.run();
@@ -217,6 +214,7 @@ public final class SyncSheet {
 
     /** Local only: the account and every other device stay as they are. */
     private void forgetLostKey() {
+        cancelPairing();
         mRunner.call("sync.disable", "[{\"wipeRemote\":false}]", reply -> {
             mState.otherWays = true;
             mState.typeCodeHint = true;
@@ -393,6 +391,7 @@ public final class SyncSheet {
             case PAIR_DEVICE -> primary(R.string.blanc_settings_sync_add_another_device, v -> beginPairing());
             case COPY_RECOVERY -> action(text(R.string.blanc_settings_sync_recovery_copy), v -> confirmRecovery());
             case SWITCH_ACCOUNT -> action(text(R.string.blanc_ios_settings_switch_account), v -> {
+                cancelPairing();
                 mState.switching = true;
                 render();
             });
@@ -481,8 +480,21 @@ public final class SyncSheet {
         }
     }
 
+    /** The QR and its polling belong to the outgoing account, just like the short code. */
+    private void cancelPairing() {
+        mList.removeCallbacks(mCodeCheck);
+        mList.removeCallbacks(mJoinCheck);
+        if (mPairingCode == null) return;
+        mPairingCode = null;
+        mRunner.call("sync.cancelPairing", "[]", r -> {});
+    }
+
     private void beginPairing() {
+        // Don't allow an account change while a code is on its way back.
+        mBusy = true;
+        render();
         mRunner.call("sync.beginPairing", "[]", reply -> {
+            mBusy = false;
             JSONObject value = value(reply);
             if (!mDialog.isShowing()) {
                 // Nobody will see this code: take it back instead of leaving it good for ten minutes.
@@ -737,8 +749,10 @@ public final class SyncSheet {
     private void confirmDisconnect() {
         new AlertDialog.Builder(mActivity)
                 .setMessage(R.string.blanc_ios_settings_disconnect_help)
-                .setPositiveButton(R.string.blanc_ios_settings_disconnect,
-                        (d, w) -> run("sync.disable", new Object[] {}, null))
+                .setPositiveButton(R.string.blanc_ios_settings_disconnect, (d, w) -> {
+                    cancelPairing();
+                    run("sync.disable", new Object[] {}, null);
+                })
                 .setNegativeButton(R.string.blanc_fill_setup_enable_cancel_label, null)
                 .show();
     }

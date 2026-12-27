@@ -5,6 +5,7 @@ package org.chromium.blanc.sync;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -318,6 +319,33 @@ public class SyncSheetTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SyncSheetModel.JOIN_CHECK_MILLIS));
     }
 
+    @Test
+    public void switchingAccountsTakesDownTheOutgoingPairingCardAndStopsPolling() {
+        showCode();
+        assertTrue(showsText("K7MR-4PX2"));
+        action(R.string.blanc_ios_settings_switch_account).performClick();
+        assertNotNull(field(R.string.blanc_ios_settings_pairing_code));
+        assertFalse(showsText("K7MR-4PX2"));
+        assertTrue(mCalls.toString(), mCalls.contains("sync.cancelPairing []"));
+        mCalls.clear();
+        lookAgain();
+        assertTrue(mCalls.toString(), mCalls.isEmpty());
+    }
+
+    @Test
+    public void disconnectDoesNotLeaveThePairingCardOnTheDisabledSheet() {
+        showCode();
+        View sheet = ShadowDialog.getLatestDialog().getWindow().getDecorView();
+        assertNotNull(sheet.findViewWithTag("sync.pairingCode"));
+        action(R.string.blanc_ios_settings_disconnect).performClick();
+        AlertDialog confirm = (AlertDialog) ShadowDialog.getLatestDialog();
+        reply("sync.status", "{\"enabled\":false}");
+        confirm.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(mCalls.toString(), mCalls.contains("sync.disable []"));
+        assertNull(sheet.findViewWithTag("sync.pairingCode"));
+    }
+
     // A code works once. Used by another device, it stayed on the sheet until its ten minutes ran out.
     @Test
     public void aCodeAnotherDeviceUsedIsTakenDownAndTheSheetNamesTheDevice() {
@@ -389,6 +417,8 @@ public class SyncSheetTest {
     public void aCodeThatArrivesAfterTheSheetClosedIsTakenBack() {
         mHold = "sync.beginPairing";
         showCode();
+        assertFalse(action(R.string.blanc_ios_settings_switch_account).isEnabled());
+        assertFalse(action(R.string.blanc_ios_settings_disconnect).isEnabled());
         ShadowDialog.getLatestDialog().dismiss();
         shadowOf(Looper.getMainLooper()).idle();
         mCalls.clear();
