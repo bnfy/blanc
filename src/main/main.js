@@ -14040,8 +14040,8 @@ function openPlayerPageWindow(host, { width, height, resizable }) {
     minHeight: Math.min(height, 360),
     show: false,
     title: app.name,
-    // pages.css --sunrise-bg, so the window doesn't flash before its page draws.
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#17130f' : '#f8f2e8',
+    // Match the Blanc canvas before the Player page paints.
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#151411' : '#FCFCFB',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     autoHideMenuBar: true,
     webPreferences: {
