@@ -51,6 +51,7 @@ test('each desktop link leads to its beta, with a small matching legacy choice',
     await button.waitFor({ state: 'visible' });
     assert.equal(await page.locator('main a[data-download-link]:visible').first().getAttribute('href'), '/dl/' + target);
     assert.equal(await page.locator('#legacy').evaluate(el => el.open), false);
+    assert.equal(await page.locator('.dl-win-note').isVisible(), target === 'beta-win');
     assert.ok(await button.evaluate(el => el.getBoundingClientRect().bottom < innerHeight));
     await page.locator('#legacy > summary').click();
     assert.ok(await page.locator('a[href="/dl/' + old + '"]').isVisible());
