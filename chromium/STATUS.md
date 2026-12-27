@@ -7132,6 +7132,15 @@ Implemented December 26, 2026 (patch 0134), in no release yet. How it works: `do
   (`src/main/reader-extract.js`), so only the introduction shows.
 - **Not checked:** TalkBack by ear, split screen, a release-signed build.
 
+### No Google lookup when a page can't load (2026-12-27)
+
+Patch 0135 turns off Chromium's alternate error pages setting (owner, 2026-12-27), in no release yet. With it
+on, 2.0.0 and earlier look up google.com twice when an address can't be found, once straight at Google's own
+DNS servers (8.8.8.8); the address typed isn't sent. The error page now says the server's address could not be
+found instead of suggesting a typo. `outbound-gate.mjs` opens `https://no-such-site.example/`, so a release
+fails if the lookup returns. On the emulator (Chromium 160, debug x64) the build before the patch fails that
+gate with four entries for google.com, and the build with it passes.
+
 ### Shield count across a page's commit
 
 The count is fixed in the blocker code desktop shares. A page's first request can
