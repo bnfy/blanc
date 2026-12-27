@@ -59,6 +59,9 @@ test('the update button survives transient notices and activates by keyboard wit
   assert.equal(await button.count(), 0);
   await update(page);
   await button.waitFor({timeout: 2500});
+  const mark = await button.evaluate(el => getComputedStyle(el, '::before').backgroundImage);
+  assert.match(mark, /icons\/blanc-2\.svg/);
+  assert.ok(await button.evaluate(el => el.scrollWidth <= el.clientWidth));
   await update(page);
   await page.evaluate(() => window.BlancPrototypeHost.refresh());
   assert.equal(await page.evaluate(() => window.BlancPrototypeHost.api.copyActiveLink(false)), true);

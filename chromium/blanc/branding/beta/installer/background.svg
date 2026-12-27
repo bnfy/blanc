@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="360" viewBox="0 0 620 360">
+  <!-- Finder supplies the app and Applications icons at (150,184) and (470,184). -->
+  <rect width="620" height="360" fill="#f5efe1"/>
+  <g transform="translate(220 30) scale(.35)"><!-- wordmark --></g>
+  <g fill="#f04a0a">
+    <path d="M236 199C270 200 318 191 358 172C350 170 335 168 330 166C325 164 326 160 332 159C351 157 369 159 382 163C386 164 386 167 385 171C380 184 365 203 355 211C352 214 348 213 349 208C350 201 357 192 362 183C324 202 268 213 235 204C227 202 227 199 236 199Z"/>
+    <path transform="translate(-25 -10)" d="M396 149Q396 130 403 132T396 149M402 153Q417 129 422 139T402 153M406 158Q428 147 427 157T406 158"/>
+  </g>
+  <path d="M0 254Q78 308 282 324Q523 321 620 245V360H0Z" fill="#ffc159"/>
+  <path d="M0 272Q141 341 370 326Q537 311 620 263V277Q537 323 369 339Q140 353 0 287Z" fill="#f04a0a"/>
+  <path d="M0 339Q82 356 156 360H0ZM480 360Q575 349 620 326V360Z" fill="#231c11"/>
+</svg>

@@ -1581,6 +1581,12 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   flex: 0 0 auto;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
+:root[data-platform="linux"] #pillRestartToUpdate::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  background: url("icons/blanc-2.svg") center / contain no-repeat;
+}
 #pillMiniOpen svg,
 #pillMiniSpaces svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #pillMiniOpen:hover,

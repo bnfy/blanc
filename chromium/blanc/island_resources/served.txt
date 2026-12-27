@@ -36,6 +36,8 @@ pages/appearance.css
 pages/bangs-catalog.js
 pages/bangs.js
 pages/billboard-clock-adapter.js
+pages/blanc-2-wordmark-dark.svg
+pages/blanc-2-wordmark-light.svg
 pages/blanc-wordmark-horizontal-dark.svg
 pages/blanc-wordmark-horizontal-light.svg
 pages/blanc-wordmark-stacked-dark.svg

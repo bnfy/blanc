@@ -172,9 +172,18 @@ html, body { background: transparent; }
    centered within the page pane, including when the left rail owns the menu. */
 :root[data-platform="linux"] #windowControls { display: none; }
 :root[data-platform="linux"] #pillRestartToUpdate {
-  background: var(--accent-dim);
+  background: var(--text);
+  border-color: transparent;
+  color: var(--surface);
+  font-weight: 650;
 }
-:root[data-platform="linux"] #pillRestartToUpdate:hover { border-color: var(--accent); }
+:root[data-platform="linux"] #pillRestartToUpdate:hover {
+  background-color: color-mix(in srgb, var(--text) 90%, var(--surface));
+}
+:root[data-platform="linux"] #pillRestartToUpdate:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
 :root[data-platform="linux"] {
   --window-controls-leading-w: 0px;
   --window-controls-w: 0px;

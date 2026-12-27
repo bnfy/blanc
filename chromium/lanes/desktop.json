@@ -5,7 +5,7 @@
   "upstream": "3dacba2955826493d51e29f0f3ef29a9812225af",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 510,
+  "fileCount": 512,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -168,6 +168,7 @@
     "patches/0168-blanc-profile-picker.patch",
     "patches/0169-blanc-sync-design.patch",
     "patches/0170-blanc-local-profile-photo.patch",
-    "patches/0171-blanc-default-reader-network.patch"
+    "patches/0171-blanc-default-reader-network.patch",
+    "patches/0172-blanc-documents-and-updates.patch"
   ]
 }
