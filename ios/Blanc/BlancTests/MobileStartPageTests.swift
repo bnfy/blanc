@@ -82,21 +82,17 @@ final class MobileStartPageTests: XCTestCase {
         XCTAssertEqual(selectable, "[]")
     }
 
-    /// Both tests deliberately reload after setting up their fixtures. On a cold
-    /// simulator the blocker also reloads queued tabs when it attaches its rules.
-    /// Let that navigation finish before interacting with a particular document.
-    private func initialStartPage(in manager: TabsManager) async throws -> WKWebView {
-        let webView = try XCTUnwrap(manager.activeTab?.webView)
-        let blocker = manager.services.contentBlocker
+    /// Attaching a cold rule list reloads queued tabs. Prepare it before opening
+    /// the first tab so the document cannot be replaced during these interactions.
+    private func startPageServices(in directory: URL) async throws -> BrowserServices {
+        let services = BrowserServices(settingsDirectory: directory, sessionDirectory: directory)
+        let blocker = services.contentBlocker
         for _ in 0..<200 {
-            if (!blocker.enabled || blocker.isReady), !webView.isLoading,
-               StartPageBridge.isStartPage(webView.url) {
-                return webView
-            }
-            try await Task.sleep(for: .milliseconds(50))
+            if !blocker.enabled || blocker.isReady { return services }
+            try await Task.sleep(for: .milliseconds(100))
         }
-        XCTFail("Initial Start Page did not finish loading with its content rules")
-        return webView
+        XCTFail("Content rules were not ready before opening the Start Page")
+        return services
     }
 
     /// The desktop fork's Start Page, as the iPhone serves it: it loads with
@@ -106,12 +102,12 @@ final class MobileStartPageTests: XCTestCase {
     func testForkStartPageLoadsSavesAndFitsInWebKit() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let manager = TabsManager(settingsDirectory: directory, sessionDirectory: directory)
-        let webView = try await initialStartPage(in: manager)
+        let services = try await startPageServices(in: directory)
+        let manager = TabsManager(services: services)
+        let webView = try XCTUnwrap(manager.activeTab?.webView)
         webView.configuration.userContentController.addUserScript(WKUserScript(
             source: "window.__pageErrors=[]; window.addEventListener('error', e => window.__pageErrors.push(e.message)); window.addEventListener('unhandledrejection', e => window.__pageErrors.push(String(e.reason)));",
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        webView.reload()
         let controller = UIViewController()
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
@@ -121,6 +117,8 @@ final class MobileStartPageTests: XCTestCase {
         window.makeKeyAndVisible()
         defer { window.isHidden = true }
         webView.frame = window.bounds
+        // Load with the diagnostic script even if the first navigation has not committed yet.
+        webView.load(URLRequest(url: TabsManager.newTabURL))
 
         var ready = false
         for _ in 0..<100 {
@@ -292,17 +290,17 @@ final class MobileStartPageTests: XCTestCase {
     func testFavoritesWidgetListsAndFollowsFavorites() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let manager = TabsManager(settingsDirectory: directory, sessionDirectory: directory)
+        let services = try await startPageServices(in: directory)
         func save(_ url: String, _ title: String) {
-            manager.syncEngine.editFavorites {
+            services.syncEngine.editFavorites {
                 SyncedFavorites.toggle($0, url: url, title: title, favicon: nil,
                                        now: Date().timeIntervalSince1970 * 1000, makeId: { UUID().uuidString.lowercased() }).store
             }
         }
         save("https://blanc.day/", "Blanc")
-        try manager.services.startPage.changeWidgets("widgetsWrite", args: ["favorites", true])
-        let webView = try await initialStartPage(in: manager)
-        webView.reload()
+        try services.startPage.changeWidgets("widgetsWrite", args: ["favorites", true])
+        let manager = TabsManager(services: services)
+        let webView = try XCTUnwrap(manager.activeTab?.webView)
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
