@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "scope": "blanc.day/player, Blanc Player's download page, the page Blanc Beta's protected-video notice opens. It is built only once site/src/data/blanc-player.json names a published release of bnfy/blanc-player (or with BLANC_SITE_PLAYER_PREVIEW=1 for review), is noindex, left out of the sitemap, and linked from the Blanc 2 streaming FAQ.",
+  "approvedOn": "2026-12-22",
+  "ownerDecisions": [
+    "Blanc Player may be released on its own from Blanc's current public source, v1.56.0, before Blanc 2.0 (owner, December 13, 2026).",
+    "Nothing about Blanc Player is public until a release backs it (CLAUDE.md, Blanc Player).",
+    "First release for Mac and Windows only, built from the public Blanc v1.56.1; the source release no longer needs to contain the install public key. Linux waits for stable Blanc for Linux (owner, December 22, 2026).",
+    "Blanc Player is released on its own from main with its own version number, without a Blanc release (owner, December 22, 2026). This replaces the v1.56.1 source above.",
+    "Blanc Player has no branding of its own and its Island has no Blanc button (owner, December 22, 2026).",
+    "The page as built for 1.0.0 is approved for blanc.day (owner, December 22, 2026).",
+    "Release Player 1.0.1 with a dark Island, round ends and no first-visit line (owner, December 23, 2026).",
+    "On December 26, 2026 the owner approved Player’s Blanc 2 design and requested the Mac and Windows release. The download page keeps its approved wording."
+  ],
+  "publicBaseline": "Blanc Player 1.0.2 shipped at 2026-12-27T02:10:30Z from player-v1.0.2 (5e1a2bcdc25119f8cafda5a8b79fbffbf0cfac5a). https://github.com/bnfy/blanc-player/releases/tag/v1.0.2. See docs/release-incidents/2026-12-26-player-v1.0.2.md and Windows run 52041249391. The page retains the approved copy and handoff. The earlier evidence is in docs/website-blanc-player-1.0.1-claims.json.",
+  "claims": [
+    {
+      "id": "bp-01",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "Blanc Player is a small companion app for Blanc that plays protected streaming video, one window per site.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). The signed Mac app and Windows run 52041249391 passed the protected playback smoke after a handoff. The desktop acceptance checks cover one window per site."
+    },
+    {
+      "id": "bp-02",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "Blanc Beta doesn’t play protected video. On Mac and Windows, Blanc Beta offers to open a page that needs it in Blanc Player.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). Mac beta 2.0.0-beta.29 and Windows beta 161.0.8219.977 introduced the offer. See the prior release ledger and Windows installation run 51497094789. Both signed Player builds passed protected handoff playback.",
+      "shownOnlyWhen": "handoff is true in site/src/data/blanc-player.json"
+    },
+    {
+      "id": "bp-03",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "Apple Silicon. Open the disk image and drag Blanc Player to Applications.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). The public DMG contains an arm64 app with a valid Developer ID signature and stapled notarization ticket. Gatekeeper accepted it."
+    },
+    {
+      "id": "bp-04",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "x64. Run the installer to install Blanc Player for your Windows account.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). Windows run 52041249391 checked the signed x64 installer alongside Blanc. The published installer matches the Authenticode record and GitHub build provenance."
+    },
+    {
+      "id": "bp-07",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "Intel Macs aren’t supported, and there’s no Linux version yet.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). The public release contains Apple Silicon and Windows x64 builds only."
+    },
+    {
+      "id": "bp-08",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "Each site opens in its own window, with Back, Forward and Reload.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). The Player desktop acceptance tests cover navigation and one window per site."
+    },
+    {
+      "id": "bp-09",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "Blanc Player has no address bar, tabs or Spaces. Links to other sites open in Blanc.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). Player desktop acceptance covers the limited Island controls and sending links to Blanc. The packaged builds passed browser registration checks."
+    },
+    {
+      "id": "bp-11",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "Opened on its own, Blanc Player shows the sites you opened in it recently.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). Player desktop acceptance and the launch window checks cover empty, populated and long recent lists."
+    },
+    {
+      "id": "bp-12",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "Blanc Player keeps its own sign-ins, apart from Blanc’s. Sign in to each video site once in Blanc Player.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). The Mac side-by-side check and the independent Player identity and session settings confirm that Player uses its own data folder."
+    },
+    {
+      "id": "bp-13",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "Blanc Blocker blocks ads and trackers, and is on by default.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). The release gate passed the shared blocking scenarios. Both packaged apps passed blocker payload verification."
+    },
+    {
+      "id": "bp-14",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "Blanc Player doesn’t sync and sends no usage data.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). Player disables Sync and Bananify services in src/main/flavor.js and src/main/bananify-services.js. The unit tests passed on the release commit."
+    },
+    {
+      "id": "bp-15",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "Blanc Player checks its own GitHub releases for updates.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). The public latest-mac.yml and latest.yml passed verify-player-update-metadata.mjs. An upgrade from 1.0.1 was not exercised."
+    },
+    {
+      "id": "bp-16",
+      "source": "site/src/pages/[player].astro",
+      "exactWording": "Each release lists its files’ SHA-256 checksums, signed with Sigstore, on its release page.",
+      "verdict": "verified",
+      "releaseBacked": true,
+      "evidence": "Player 1.0.2 (docs/release-incidents/2026-12-26-player-v1.0.2.md). A fresh unauthenticated download of the public files passed the checksums and the pinned Sigstore signature verification."
+    }
+  ]
+}
