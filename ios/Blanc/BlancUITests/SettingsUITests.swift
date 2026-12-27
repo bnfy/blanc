@@ -1,18 +1,21 @@
 import XCTest
 
-final class SettingsUITests: XCTestCase {
-    private var app: XCUIApplication!
+/// What every Settings test shares. The tests sit in one class per area because
+/// Xcode runs classes, not single tests, side by side: as one class they were
+/// the longest wait in CI. Keep a class under about two minutes.
+class SettingsUITestCase: XCTestCase {
+    fileprivate var app: XCUIApplication!
     override func setUp() {
         continueAfterFailure = false
         launch(reset: true)
     }
-    private func launch(reset: Bool, extra: [String] = []) {
+    fileprivate func launch(reset: Bool, extra: [String] = []) {
         app = XCUIApplication()
         app.launchArguments = ["-BlancUITestSettings", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
             + (reset ? ["-BlancUITestSettingsReset"] : []) + extra
         app.launch()
     }
-    private func open(_ command: String = "/settings") {
+    fileprivate func open(_ command: String = "/settings") {
         let pill = app.buttons["pill.palette"]
         XCTAssertTrue(pill.waitForExistence(timeout: 15))
         pill.tap()
@@ -23,21 +26,25 @@ final class SettingsUITests: XCTestCase {
         // simulator has taken over 5 s to show Settings.
         XCTAssertTrue(app.navigationBars[command == "/sync" ? "Sync" : "Settings"].waitForExistence(timeout: 15))
     }
-    private func tap(_ id: String) {
+    fileprivate func tap(_ id: String) {
         let element = app.descendants(matching: .any).matching(identifier: id).firstMatch
         XCTAssertTrue(app.reveal(element), id)
         element.tap()
     }
     /// Light, System or Dark, from the segmented Appearance control.
-    private func chooseAppearance(_ name: String) {
+    fileprivate func chooseAppearance(_ name: String) {
         let control = app.segmentedControls["settings.appearanceMode"]
         XCTAssertTrue(app.reveal(control), "settings.appearanceMode")
         control.buttons[name].tap()
     }
-    private func capture(_ name: String) {
+    fileprivate func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
     }
+}
+
+/// Opening Settings, and choices that outlive a relaunch.
+final class SettingsUITests: SettingsUITestCase {
     func testPaletteAndTypedURLDoNotCreateTab() {
         let pill = app.buttons["pill.palette"]
         XCTAssertTrue(pill.waitForExistence(timeout: 15))
@@ -82,6 +89,10 @@ final class SettingsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["settings.done"].exists, "Settings closed")
         capture("Start Page Customize from Settings")
     }
+}
+
+/// Settings → Privacy, and the Island's way back to it.
+final class SettingsPrivacyUITests: SettingsUITestCase {
     func testBlockingExceptions() {
         open(); tap("settings.privacy")
         let input = app.textFields["settings.site"]
@@ -111,6 +122,32 @@ final class SettingsUITests: XCTestCase {
         alert.buttons["Cancel"].tap()
         XCTAssertFalse(app.staticTexts["settings.clearSiteData.done"].exists)
     }
+    func testBlockingPopoverOpensNativePrivacySheet() {
+        open(); tap("settings.privacy")
+        let blocker = app.switches["settings.blocker"]
+        if blocker.value as? String == "1" {
+            blocker.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        }
+        XCTAssertEqual(blocker.value as? String, "0")
+        tap("settings.done")
+        let pill = app.buttons["pill.palette"]
+        pill.tap()
+        let input = app.textFields["island.address"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        input.tap(); input.typeText("https://example.com/\n")
+        // With blocking off everywhere, the Sunrise menu offers the way back.
+        app.openIslandMenu()
+        capture("Native Settings — Sunrise menu, blocking off")
+        let settings = app.buttons["Blocking settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 5)); settings.tap()
+        XCTAssertTrue(app.navigationBars["Privacy"].waitForExistence(timeout: 5))
+        tap("settings.done")
+        XCTAssertTrue(app.buttons["island.menu"].waitForExistence(timeout: 5))
+    }
+}
+
+/// Settings → Sync.
+final class SettingsSyncUITests: SettingsUITestCase {
     /// Pair with your Blanc leads (design 2026-10-28 §7.1); a simulator has no
     /// camera to scan with, so it lands on the code field with a hint.
     func testPairWithBlancLeadsAndFallsBackToTheCodeField() {
@@ -151,29 +188,26 @@ final class SettingsUITests: XCTestCase {
         tap("settings.disconnect"); app.alerts.buttons["Disconnect"].tap()
         XCTAssertTrue(app.buttons["settings.pairWithBlanc"].waitForExistence(timeout: 10))
     }
-    func testBlockingPopoverOpensNativePrivacySheet() {
-        open(); tap("settings.privacy")
-        let blocker = app.switches["settings.blocker"]
-        if blocker.value as? String == "1" {
-            blocker.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        }
-        XCTAssertEqual(blocker.value as? String, "0")
-        tap("settings.done")
-        let pill = app.buttons["pill.palette"]
-        pill.tap()
-        let input = app.textFields["island.address"]
-        XCTAssertTrue(input.waitForExistence(timeout: 5))
-        input.tap(); input.typeText("https://example.com/\n")
-        // With blocking off everywhere, the Sunrise menu offers the way back.
-        app.openIslandMenu()
-        capture("Native Settings — Sunrise menu, blocking off")
-        let settings = app.buttons["Blocking settings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 5)); settings.tap()
-        XCTAssertTrue(app.navigationBars["Privacy"].waitForExistence(timeout: 5))
-        tap("settings.done")
-        XCTAssertTrue(app.buttons["island.menu"].waitForExistence(timeout: 5))
-    }
 
+    func testSyncFailureRemainsRetryable() {
+        app.terminate(); launch(reset: true, extra: ["-BlancUITestSettingsOffline"])
+        open("/sync")
+        tap("settings.otherWays")
+        // The code field is built after "Other ways" opens; wait before asking what kind it is.
+        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].waitForExistence(timeout: 5))
+        let code = app.textViews["settings.syncCode"]
+        let input = code.exists ? code : app.textFields["settings.syncCode"]
+        input.tap(); input.typeText("K7MR-4PX2")
+        XCTAssertTrue(app.buttons["settings.connect"].isEnabled)
+        tap("settings.connect")
+        XCTAssertTrue(app.reveal(app.staticTexts["settings.syncError"], timeout: 15))
+        XCTAssertTrue(app.buttons["settings.connect"].isEnabled)
+        capture("Native Settings — Sync error")
+    }
+}
+
+/// Settings in every language, at the largest text size.
+final class SettingsLanguageUITests: SettingsUITestCase {
     func testLanguagesAndLargeText() {
         let titles = [("de", "Einstellungen"), ("es", "Ajustes"), ("fr", "Réglages"), ("it", "Impostazioni"), ("pt-BR", "Configurações")]
         for (locale, _) in titles {
@@ -192,21 +226,24 @@ final class SettingsUITests: XCTestCase {
             capture("Native Settings — \(locale), accessibility text")
         }
     }
+}
 
-    func testSyncFailureRemainsRetryable() {
-        app.terminate(); launch(reset: true, extra: ["-BlancUITestSettingsOffline"])
-        open("/sync")
-        tap("settings.otherWays")
-        // The code field is built after "Other ways" opens; wait before asking what kind it is.
-        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].waitForExistence(timeout: 5))
-        let code = app.textViews["settings.syncCode"]
-        let input = code.exists ? code : app.textFields["settings.syncCode"]
-        input.tap(); input.typeText("K7MR-4PX2")
-        XCTAssertTrue(app.buttons["settings.connect"].isEnabled)
-        tap("settings.connect")
-        XCTAssertTrue(app.reveal(app.staticTexts["settings.syncError"], timeout: 15))
-        XCTAssertTrue(app.buttons["settings.connect"].isEnabled)
-        capture("Native Settings — Sync error")
+/// Settings → Appearance: controls after a theme change, and the app icon.
+final class SettingsAppearanceUITests: SettingsUITestCase {
+    /// A dropdown's value and a switch stay readable when the theme changes with
+    /// Settings open. Dark then Light: one of them differs from the system's.
+    func testControlsStayReadableAfterAThemeChange() {
+        open()
+        for theme in ["Dark", "Light"] {
+            chooseAppearance(theme)
+            sleep(2)
+            let value = app.descendants(matching: .any)["settings.searchEngine"].screenshot().image
+            XCTAssertGreaterThan(value.contrast(inRightFraction: 0.45), 0.35, "\(theme): the search engine's value")
+        }
+        chooseAppearance("Dark")
+        sleep(2)
+        let toggle = app.descendants(matching: .any)["settings.islandTuck"].screenshot().image
+        XCTAssertGreaterThan(toggle.saturation(inRightFraction: 0.2), 0.12, "a switch that's on isn't white on white")
     }
     /// iOS confirms every icon change with its own alert, shown by SpringBoard.
     private func dismissIconChangedNotice(_ id: String) {
@@ -225,21 +262,6 @@ final class SettingsUITests: XCTestCase {
         XCTFail("iOS did not confirm the icon change")
     }
     private func appIcon(_ id: String) -> XCUIElement { app.buttons["appIcon.\(id)"] }
-    /// A dropdown's value and a switch stay readable when the theme changes with
-    /// Settings open. Dark then Light: one of them differs from the system's.
-    func testControlsStayReadableAfterAThemeChange() {
-        open()
-        for theme in ["Dark", "Light"] {
-            chooseAppearance(theme)
-            sleep(2)
-            let value = app.descendants(matching: .any)["settings.searchEngine"].screenshot().image
-            XCTAssertGreaterThan(value.contrast(inRightFraction: 0.45), 0.35, "\(theme): the search engine's value")
-        }
-        chooseAppearance("Dark")
-        sleep(2)
-        let toggle = app.descendants(matching: .any)["settings.islandTuck"].screenshot().image
-        XCTAssertGreaterThan(toggle.saturation(inRightFraction: 0.2), 0.12, "a switch that's on isn't white on white")
-    }
     func testAppIconPicker() {
         let ids = ["blanc-2", "sunrise", "sunrise-amber-glass", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark", "sunrise-spectrum",
                    "sunrise-amber"]
