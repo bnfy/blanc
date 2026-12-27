@@ -149,7 +149,7 @@ final class SettingsSyncUITests: SettingsUITestCase {
         // go through the real key derivation, half a minute in a debug build.
         let broken = "blanc-sync:x"
         input.tap(); input.typeText(broken)
-        XCTAssertTrue(app.buttons["settings.connect"].isEnabled)
+        XCTAssertTrue(app.buttons["settings.connect"].wait(for: \.isEnabled, toEqual: true, timeout: 5))
         tap("settings.connect")
         // Connect is off while it asks. The error is the list's last row.
         XCTAssertTrue(app.buttons["settings.connect"].wait(for: \.isEnabled, toEqual: true, timeout: 15))

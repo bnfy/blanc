@@ -185,6 +185,19 @@ import WebKit
         XCTAssertEqual(status.deviceName, "Phone")
     }
 
+    /// Turning the form off under a field with the keyboard up froze the app.
+    func testRunningASyncActionPutsTheKeyboardAwayFirst() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene), before = scene.keyWindow
+        let root = UIViewController(), field = UITextField(frame: CGRect(x: 0, y: 100, width: 200, height: 40))
+        root.view.addSubview(field); window.rootViewController = root; window.makeKeyAndVisible()
+        defer { window.isHidden = true; before?.makeKey() }
+        XCTAssertTrue(field.becomeFirstResponder())
+        var editing: Bool?
+        await SyncSettingsModel().run { editing = field.isFirstResponder; return .object([("ok", .bool(true))]) }
+        XCTAssertEqual(editing, false)
+    }
+
     func testSyncSuccessClearsSecretsAndFailureKeepsRetryInput() async {
         let model = SyncSettingsModel()
         model.code = "K7MR-4PX2"
