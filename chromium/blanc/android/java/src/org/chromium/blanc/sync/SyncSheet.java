@@ -25,6 +25,7 @@ import org.json.JSONObject;
 import org.chromium.base.ActivityState;
 import org.chromium.base.ApplicationStatus;
 import org.chromium.base.Callback;
+import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
 import org.chromium.blanc.sync.SyncSheetModel.Row;
 import org.chromium.build.annotations.NullMarked;
@@ -120,7 +121,8 @@ public final class SyncSheet {
         mDialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_DayNight);
         // The screen draws its own bar with Back; the theme's empty action bar would sit above it.
         mDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        View screen = LayoutInflater.from(activity).inflate(R.layout.blanc_sync_screen, null);
+        mDialog.getContext().getTheme().applyStyle(IslandTheme.overlay(), true);
+        View screen = LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_screen, null);
         mList = screen.findViewById(R.id.blanc_sync_list);
         screen.findViewById(R.id.blanc_sync_back).setOnClickListener(v -> mDialog.dismiss());
         mDialog.setContentView(screen);
@@ -353,7 +355,7 @@ public final class SyncSheet {
 
     /** This phone's name, in a dialog with Save name, as the iPhone's field and button. */
     private void rename() {
-        View box = LayoutInflater.from(mActivity).inflate(R.layout.blanc_sync_rename, null);
+        View box = LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_rename, null);
         EditText name = box.findViewById(R.id.blanc_sync_rename_field);
         name.setText(mDeviceName);
         name.setSelection(mDeviceName.length());
@@ -578,7 +580,7 @@ public final class SyncSheet {
 
     /** Help under the current card; added once the card is. */
     private TextView note(String value) {
-        TextView view = (TextView) LayoutInflater.from(mActivity).inflate(R.layout.blanc_sync_note, mList, false);
+        TextView view = (TextView) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_note, mList, false);
         view.setText(value);
         mNotes.add(view);
         return view;
@@ -586,7 +588,7 @@ public final class SyncSheet {
 
     /** A heading above the next card. */
     private void heading(String value) {
-        TextView view = (TextView) LayoutInflater.from(mActivity).inflate(R.layout.blanc_sync_heading, mList, false);
+        TextView view = (TextView) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_heading, mList, false);
         view.setText(value);
         mList.addView(view);
     }
@@ -594,7 +596,7 @@ public final class SyncSheet {
     private LinearLayout card() {
         LinearLayout card = mCard;
         if (card == null) {
-            card = (LinearLayout) LayoutInflater.from(mActivity).inflate(R.layout.blanc_sync_card, mList, false);
+            card = (LinearLayout) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_card, mList, false);
             mList.addView(card);
             mCard = card;
         }
@@ -603,7 +605,7 @@ public final class SyncSheet {
 
     /** A row in the current card: a title, an optional value under it, and an optional tap. */
     private View row(String title, @Nullable String value, View.@Nullable OnClickListener click) {
-        View row = LayoutInflater.from(mActivity).inflate(R.layout.blanc_sync_row, card(), false);
+        View row = LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_row, card(), false);
         ((TextView) row.findViewById(R.id.blanc_sync_row_title)).setText(title);
         if (value != null && !value.isEmpty()) {
             TextView shown = row.findViewById(R.id.blanc_sync_row_value);
@@ -646,7 +648,7 @@ public final class SyncSheet {
 
     private View accent(View row) {
         ((TextView) row.findViewById(R.id.blanc_sync_row_title))
-                .setTextColor(mActivity.getColor(R.color.blanc_sunrise_accent));
+                .setTextColor(IslandTheme.accent(row));
         return row;
     }
 
@@ -657,7 +659,7 @@ public final class SyncSheet {
     }
 
     private void field(String hint, String value, boolean secret, Callback<String> changed) {
-        EditText view = (EditText) LayoutInflater.from(mActivity).inflate(R.layout.blanc_sync_field, card(), false);
+        EditText view = (EditText) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_field, card(), false);
         view.setHint(hint);
         view.setText(value);
         view.setInputType(InputType.TYPE_CLASS_TEXT

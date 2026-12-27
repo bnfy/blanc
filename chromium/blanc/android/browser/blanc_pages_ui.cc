@@ -201,6 +201,15 @@ class PagesHandler : public content::WebUIMessageHandler {
     Open().insert(this);
   }
 
+  // Repaint open internal pages without losing edits, scroll position or private state.
+  static void VisualThemeChanged() {
+    const base::Value id(::blanc::AndroidVisualTheme());
+    for (PagesHandler* handler : Open()) {
+      if (handler->IsJavascriptAllowed())
+        handler->CallJavascriptFunction("blancAndroidVisualTheme", id);
+    }
+  }
+
   // Every open Start Page hears when other devices' lists change. Private ones never do.
   static void StartListsChanged() {
     for (PagesHandler* handler : Open()) handler->PushStartLists();
@@ -920,6 +929,19 @@ void ServePage(const std::string& file, bool start_page, content::WebUIDataSourc
   html.insert(head + 6, start_page ? "<base href=\"start/\"><script src=\"/android-start.js\"></script>"
                                      "<link rel=\"stylesheet\" href=\"/android-start.css\">"
                                    : "<script src=\"android-pages-adapter.js\"></script>");
+  // SettingsStore returns only generated IDs. Set the palette before the first stylesheet.
+  const size_t root = html.find("<html");
+  if (root != std::string::npos && root < head) {
+    html.insert(root + 5, " data-visual-theme=\"" + ::blanc::AndroidVisualTheme() + "\"");
+  }
+  const size_t end = html.find("</head>");
+  if (end != std::string::npos) {
+    std::string styles;
+    if (!start_page)
+      styles = "<link rel=\"stylesheet\" href=\"/start/visual-themes.css\">";
+    styles += "<link rel=\"stylesheet\" href=\"/android-blanc.css\">";
+    html.insert(end, styles);
+  }
   std::move(callback).Run(base::MakeRefCounted<base::RefCountedString>(std::move(html)));
 }
 
@@ -981,6 +1003,10 @@ void PushStartLists() {
 }  // namespace blanc::android
 
 namespace blanc {
+void NotifyAndroidVisualThemeChanged() {
+  android::PagesHandler::VisualThemeChanged();
+}
+
 void SyncStartListsChanged() {
   android::PushStartLists();
 }

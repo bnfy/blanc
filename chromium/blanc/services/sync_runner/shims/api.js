@@ -136,6 +136,13 @@ globalThis.__keepUnknownSettings = known => {
   const read = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return {}; } };
   const kept = read();
   const merge = settings.mergeFromSync, exportForSync = settings.exportForSync;
+  // Older Android runners kept the palette as an unknown key. Import its
+  // original revision, including a possible post-upgrade Champagne choice.
+  if (__host.platform === 'android' && known.includes('visualTheme') && kept.visualTheme) {
+    const {at, value, tie} = kept.visualTheme;
+    merge({values: {visualTheme: value}, meta: {visualTheme: at},
+      tieBreakers: {visualTheme: tie}});
+  }
   settings.mergeFromSync = remote => {
     let changed = false;
     for (const key of Object.keys(remote.values ?? {})) {
@@ -172,6 +179,8 @@ globalThis.__keepUnknownSettings = known => {
     const out = exportForSync();
     for (const [key, entry] of Object.entries(kept)) {
       if (known.includes(key) && (OWN_STORES.includes(key) || out.meta[key] !== entry.at)) continue;
+      if (__host.platform === 'android' && key === 'visualTheme' && known.includes(key) &&
+          (out.tieBreakers[key] ?? '') !== (entry.tie ?? '')) continue;
       out.values[key] = entry.value;
       out.meta[key] = entry.at;
       if (entry.tie) out.tieBreakers[key] = entry.tie;

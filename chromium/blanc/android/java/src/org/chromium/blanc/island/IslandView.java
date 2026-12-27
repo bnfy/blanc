@@ -215,7 +215,7 @@ public class IslandView extends FrameLayout {
         boolean systemDark =
                 (res.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                         == Configuration.UI_MODE_NIGHT_YES;
-        applyStyle(IslandStyle.forTab(state.privateTab, systemDark));
+        applyStyle(IslandTheme.forTab(state.privateTab, systemDark));
     }
 
     private void applyStyle(IslandStyle style) {

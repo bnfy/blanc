@@ -2,6 +2,9 @@
 
 package org.chromium.blanc.settings.chromium;
 
+import android.app.Activity;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 
 import androidx.preference.PreferenceFragmentCompat;
@@ -11,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.json.JSONObject;
 
+import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.settings.BlancSettingsScreen;
 import org.chromium.blanc.sync.SyncBridge;
 import org.chromium.build.annotations.NullMarked;
@@ -34,6 +38,18 @@ public final class BlancSettingsHook {
     private static final long SECTION_REQUEST_MS = 15000;
 
     private BlancSettingsHook() {}
+
+    /** Resolve the overlay before inflation. Keep the listener alive only while the decor is attached. */
+    public static int themeOverlay(Activity activity) {
+        // Accessing the decor before applyThemeOverlays returns would inflate an unthemed window.
+        new Handler(Looper.getMainLooper()).post(() -> {
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+            IslandTheme.observe(activity.getWindow().getDecorView(), () -> {
+                if (!activity.isFinishing() && !activity.isDestroyed()) activity.recreate();
+            });
+        });
+        return IslandTheme.overlay();
+    }
 
     /** The next time the root is shown it scrolls to this section (blanc://settings#privacy). */
     public static void requestSection(String sectionKey) {

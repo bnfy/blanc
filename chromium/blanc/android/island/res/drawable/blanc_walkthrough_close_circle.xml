@@ -4,6 +4,6 @@
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:inset="@dimen/blanc_walkthrough_close_inset">
     <shape android:shape="oval">
-        <solid android:color="@color/blanc_sunrise_surface_raised" />
+        <solid android:color="?attr/colorSurfaceBright" />
     </shape>
 </inset>

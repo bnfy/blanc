@@ -13,6 +13,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -35,9 +36,15 @@ import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.widget.TextViewCompat;
+
 import org.chromium.blanc.island.IslandStyle;
+import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.IslandSwipe;
 import org.chromium.blanc.island.R;
+import org.chromium.blanc.island.TabAppearance;
 import org.chromium.blanc.spaces.BlancSpaces;
 import org.chromium.blanc.spaces.SpacesCard;
 import org.chromium.blanc.spaces.SpacesController;
@@ -55,10 +62,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Blanc for iPhone's tab grid (TabGridView.swift): "Open tabs" and the count with Done; the tabs as
- * cards in two columns (three from 600dp), groups under their headers (a folded group is one
+ * The tab overview: "Open tabs" and the count with Done; the tabs as
+ * cards in columns sized to the window, groups under their headers (a folded group is one
  * "tucked away" row), private tabs as their own section; a card's tap switches to it, its × or a
- * swipe left closes it with Undo for five seconds, and New Tab at the bottom.
+ * swipe left closes it with Undo for five seconds, and regular and private tab actions at the bottom.
  */
 @NullMarked
 public final class TabGrid extends Dialog {
@@ -94,15 +101,16 @@ public final class TabGrid extends Dialog {
     private final Activity mActivity;
     private final BlancTabs mTabs;
     private final Thumbnails mThumbnails;
-    private final IslandStyle mStyle;
+    private IslandStyle mStyle;
     private final float mDensity;
-    private final int mSurface;
     private final FrameLayout mSpaceTile;
     private final TextView mTitle;
     private final TextView mCount;
     private final TextView mDone;
     private final LinearLayout mContent;
     private final TextView mNewTab;
+    private final ImageButton mPrivateTab;
+    private int mColumns;
     private final LinearLayout mBanner;
     private final TextView mBannerText;
     private final TextView mUndo;
@@ -124,11 +132,10 @@ public final class TabGrid extends Dialog {
         mDensity = res.getDisplayMetrics().density;
         boolean dark = (res.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        mStyle = IslandStyle.forTab(tabs.privateSelected(), dark);
-        mSurface = mStyle.dark ? 0xFF161616 : 0xFFF4F4F2;
+        mStyle = IslandTheme.forTab(tabs.privateSelected(), dark);
 
         FrameLayout frame = new FrameLayout(activity);
-        frame.setBackgroundColor(mSurface);
+        frame.setBackgroundColor(mStyle.canvas);
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
         frame.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -138,20 +145,25 @@ public final class TabGrid extends Dialog {
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(20), dp(12), dp(20), dp(12));
         mSpaceTile = new FrameLayout(activity);
-        mSpaceTile.setPadding(0, 0, dp(10), 0);
+        mSpaceTile.setPaddingRelative(0, 0, dp(10), 0);
         header.addView(mSpaceTile);
         mTitle = text(activity.getString(R.string.blanc_ios_tabs_open_tabs), 24, mStyle.text);
         mTitle.setTypeface(Typeface.DEFAULT_BOLD);
         mTitle.setMaxLines(1);
-        header.addView(mTitle);
-        mCount = text("", 14, secondary());
-        mCount.setPadding(dp(8), 0, 0, 0);
-        header.addView(mCount, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        mTitle.setAccessibilityHeading(true);
+        mCount = TabAppearance.count(activity, 0, mStyle.text);
+        header.addView(mTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        LinearLayout.LayoutParams countLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        countLp.setMarginStart(dp(8));
+        countLp.setMarginEnd(dp(12));
+        header.addView(mCount, countLp);
         mDone = text(activity.getString(R.string.blanc_ws_editor_done), 16, mStyle.text);
         mDone.setTypeface(Typeface.DEFAULT_BOLD);
         mDone.setGravity(Gravity.CENTER);
-        mDone.setMinWidth(dp(44));
-        mDone.setMinHeight(dp(44));
+        mDone.setMinWidth(dp(48));
+        mDone.setMinHeight(dp(48));
+        mDone.setPadding(dp(16), 0, dp(16), 0);
         mDone.setOnClickListener(v -> dismiss());
         header.addView(mDone);
         root.addView(header);
@@ -160,32 +172,61 @@ public final class TabGrid extends Dialog {
         mContent = new LinearLayout(activity);
         mContent.setOrientation(LinearLayout.VERTICAL);
         mContent.setPadding(dp(20), dp(8), dp(20), dp(20));
+        mColumns = CardSwipe.columns(res.getConfiguration().screenWidthDp);
+        scroll.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            int columns = CardSwipe.columns(Math.round(v.getWidth() / mDensity));
+            if (columns != mColumns) {
+                mColumns = columns;
+                v.post(this::render);
+            }
+        });
         scroll.addView(mContent);
         root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         mNewTab = text(activity.getString(R.string.blanc_tab_new), 16, mStyle.text);
         mNewTab.setTypeface(Typeface.DEFAULT_BOLD);
         mNewTab.setGravity(Gravity.CENTER);
-        mNewTab.setBackground(rounded(mStyle.raised, 16, mStyle.border, 1));
+        mNewTab.setPadding(dp(22), 0, dp(22), 0);
+        mNewTab.setMinHeight(dp(52));
+        mNewTab.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.blanc_island_plus, 0, 0, 0);
+        mNewTab.setCompoundDrawablePadding(dp(8));
         mNewTab.setOnClickListener(v -> {
             mTabs.newTab();
             dismiss();
         });
-        LinearLayout.LayoutParams newTabLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
-        newTabLp.setMargins(dp(20), dp(12), dp(20), dp(12));
-        root.addView(mNewTab, newTabLp);
+        mPrivateTab = new ImageButton(activity);
+        mPrivateTab.setImageResource(R.drawable.blanc_grid_private);
+        mPrivateTab.setContentDescription(activity.getString(R.string.blanc_menu_new_private_tab));
+        mPrivateTab.setTooltipText(mPrivateTab.getContentDescription());
+        mPrivateTab.setOnClickListener(v -> {
+            mTabs.newPrivateTab();
+            dismiss();
+        });
+        LinearLayout actions = new LinearLayout(activity);
+        actions.setPadding(dp(16), dp(10), dp(16), dp(14));
+        actions.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams primary = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        primary.setMarginEnd(dp(12));
+        actions.addView(mNewTab, primary);
+        actions.addView(mPrivateTab, new LinearLayout.LayoutParams(dp(52), dp(52)));
+        LinearLayout.LayoutParams actionRow = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        actionRow.gravity = Gravity.CENTER_HORIZONTAL;
+        root.addView(actions, actionRow);
 
         mBanner = new LinearLayout(activity);
         mBanner.setGravity(Gravity.CENTER_VERTICAL);
         mBanner.setPadding(dp(16), dp(6), dp(6), dp(6));
         mBanner.setBackground(rounded(mStyle.text, 22, 0, 0));
         mBannerText = text("", 13, mStyle.raised);
-        mBanner.addView(mBannerText);
+        mBanner.addView(mBannerText, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         mUndo = text(activity.getString(R.string.blanc_menu_undo), 13, mStyle.raised);
         mUndo.setTypeface(Typeface.DEFAULT_BOLD);
         mUndo.setGravity(Gravity.CENTER);
         mUndo.setPadding(dp(14), 0, dp(14), 0);
-        mUndo.setMinHeight(dp(44));
+        mUndo.setMinHeight(dp(48));
         mUndo.setOnClickListener(v -> {
             mHandler.removeCallbacks(mExpire);
             mTabs.undoClose();
@@ -200,11 +241,24 @@ public final class TabGrid extends Dialog {
 
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(frame);
+        IslandTheme.observe(frame, () -> {
+            mStyle = IslandTheme.forTab(mTabs.privateSelected(), dark);
+            Window current = getWindow();
+            if (current != null) current.setBackgroundDrawable(new ColorDrawable(mStyle.canvas));
+            frame.setBackgroundColor(mStyle.canvas);
+            mTitle.setTextColor(mStyle.text);
+            applyControlColors();
+            mBanner.setBackground(rounded(mStyle.text, 22, 0, 0));
+            mBannerText.setTextColor(mStyle.raised);
+            mUndo.setTextColor(mStyle.raised);
+            render();
+        });
         Window window = getWindow();
         if (window != null) {
-            window.setBackgroundDrawable(new ColorDrawable(mSurface));
+            window.setBackgroundDrawable(new ColorDrawable(mStyle.canvas));
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         }
+        applyControlColors();
         // A tab moved to a Space, here or from the card, leaves the grid at once.
         Runnable spacesChanged = this::render;
         SpacesController spaces = SpacesController.current();
@@ -238,6 +292,10 @@ public final class TabGrid extends Dialog {
 
     public View newTabButton() {
         return mNewTab;
+    }
+
+    public View privateTabButton() {
+        return mPrivateTab;
     }
 
     public View undoButton() {
@@ -303,6 +361,24 @@ public final class TabGrid extends Dialog {
 
     // Drawing.
 
+    private void applyControlColors() {
+        Window window = getWindow();
+        if (window != null) {
+            WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, window.getDecorView());
+            bars.setAppearanceLightStatusBars(!mStyle.dark);
+            bars.setAppearanceLightNavigationBars(!mStyle.dark);
+        }
+        mCount.setTextColor(mStyle.text);
+        mCount.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x15), dp(22)));
+        mDone.setTextColor(mStyle.text);
+        mDone.setBackground(TabAppearance.ripple(mStyle.text, TabAppearance.tint(mStyle.text, 0x0E), dp(24)));
+        mNewTab.setTextColor(mStyle.canvas);
+        TextViewCompat.setCompoundDrawableTintList(mNewTab, ColorStateList.valueOf(mStyle.canvas));
+        mNewTab.setBackground(TabAppearance.ripple(mStyle.canvas, mStyle.text, dp(26)));
+        mPrivateTab.setImageTintList(ColorStateList.valueOf(mStyle.text));
+        mPrivateTab.setBackground(TabAppearance.ripple(mStyle.text, TabAppearance.tint(mStyle.text, 0x14), dp(26)));
+    }
+
     /** The shown Space's tile and name, as the iPhone's grid. */
     private void renderTitle() {
         SpacesController spaces = SpacesController.current();
@@ -361,26 +437,29 @@ public final class TabGrid extends Dialog {
         mGroupNames.add(group.name);
         LinearLayout header = new LinearLayout(mActivity);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setMinimumHeight(dp(44));
+        header.setMinimumHeight(dp(48));
+        int color = group.color == null ? mStyle.text : Color.parseColor(group.color);
+        header.setPaddingRelative(dp(14), 0, 0, 0);
+        header.setBackground(TabAppearance.ripple(mStyle.text,
+                TabAppearance.tint(color, mStyle.dark ? 0x2B : 0x18), dp(18)));
         View dot = new View(mActivity);
-        dot.setBackground(rounded(group.color == null ? secondary() : Color.parseColor(group.color), 5, 0, 0));
+        dot.setBackground(rounded(group.color == null ? secondary() : color, 5, 0, 0));
         LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(10), dp(10));
-        dotLp.setMargins(0, 0, dp(10), 0);
+        dotLp.setMarginEnd(dp(10));
         header.addView(dot, dotLp);
         TextView name = text(group.name, 15, mStyle.text);
         name.setTypeface(Typeface.DEFAULT_BOLD);
-        header.addView(name);
-        TextView tally = text("  " + count, 13, secondary());
-        header.addView(tally, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        header.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        header.addView(TabAppearance.count(mActivity, count, mStyle.text));
         ImageView fold = icon(group.collapsed ? R.drawable.blanc_palette_chevron_right : R.drawable.blanc_palette_chevron_down);
         header.addView(fold, new LinearLayout.LayoutParams(dp(32), dp(44)));
         ImageButton more = new ImageButton(mActivity);
         more.setImageResource(R.drawable.blanc_grid_more);
         more.setImageTintList(ColorStateList.valueOf(mStyle.text));
-        more.setBackground(null);
+        more.setBackground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(24)));
         more.setContentDescription(mActivity.getString(R.string.blanc_group_menu_options));
         more.setOnClickListener(v -> groupMenu(more, group));
-        header.addView(more, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        header.addView(more, new LinearLayout.LayoutParams(dp(48), dp(48)));
         header.setContentDescription(group.name + ", "
                 + mActivity.getResources().getQuantityString(R.plurals.blanc_newtab_groups_count, count, count) + ", "
                 + mActivity.getString(group.collapsed ? R.string.blanc_group_unfold : R.string.blanc_group_fold));
@@ -399,10 +478,10 @@ public final class TabGrid extends Dialog {
         String label = mActivity.getResources().getQuantityString(R.plurals.blanc_tab_groups_tucked, count, count);
         mTucked.add(label);
         TextView row = text(label, 14, secondary());
-        row.setMinHeight(dp(44));
+        row.setMinHeight(dp(48));
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(14), 0, dp(14), 0);
-        row.setBackground(rounded(mStyle.raised, 12, mStyle.border, 1));
+        row.setBackground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(14)));
         row.setOnClickListener(v -> {
             mTabs.setGroupCollapsed(group.id, false);
             render();
@@ -458,16 +537,16 @@ public final class TabGrid extends Dialog {
     }
 
     private void cards(List<TabStore.Entry> tabs) {
-        int columns = CardSwipe.columns(Math.round(mActivity.getResources().getDisplayMetrics().widthPixels / mDensity));
+        int columns = mColumns;
         for (int start = 0; start < tabs.size(); start += columns) {
             LinearLayout row = new LinearLayout(mActivity);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = dp(start == 0 ? 12 : 24);
+            lp.topMargin = dp(12);
             mContent.addView(row, lp);
             for (int i = start; i < start + columns; i++) {
                 LinearLayout.LayoutParams cell = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-                if (i > start) cell.leftMargin = dp(16);
+                if (i > start) cell.setMarginStart(dp(16));
                 // An empty cell keeps the last row's cards their width.
                 row.addView(i < tabs.size() ? card(tabs.get(i)) : new View(mActivity), cell);
             }
@@ -482,43 +561,55 @@ public final class TabGrid extends Dialog {
         column.setOrientation(LinearLayout.VERTICAL);
 
         FrameLayout picture = new SquareFrame(mActivity);
-        picture.setBackground(rounded(mStyle.raised, 18, active ? mStyle.text : mStyle.border, active ? 2 : 1));
+        picture.setBackground(TabAppearance.surface(mStyle.raised, dp(18)));
         picture.setClipToOutline(true);
-        LinearLayout placeholder = new LinearLayout(mActivity);
-        placeholder.setOrientation(LinearLayout.VERTICAL);
-        placeholder.setGravity(Gravity.CENTER);
-        placeholder.setPadding(dp(20), dp(20), dp(20), dp(20));
-        placeholder.addView(icon(blanc ? R.drawable.blanc_island_mark : R.drawable.blanc_palette_globe),
-                new LinearLayout.LayoutParams(dp(30), dp(30)));
-        TextView words = text(title, 14, secondary());
-        words.setMaxLines(2);
-        words.setSingleLine(false);
-        words.setGravity(Gravity.CENTER);
-        words.setPadding(0, dp(12), 0, 0);
-        placeholder.addView(words);
-        picture.addView(placeholder, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // Thumbnails paint over the background. Keep the current tab's ring above them.
+        picture.setForeground(rounded(Color.TRANSPARENT, 18,
+                active ? mStyle.text : mStyle.border, active ? 2 : 1));
+        picture.setElevation(dp(active ? 3 : 1));
+        View placeholder;
+        if (tab.privateTab || blanc) {
+            ImageView symbol = icon(tab.privateTab ? R.drawable.blanc_grid_private : R.drawable.blanc_island_mark);
+            symbol.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            symbol.setPadding(dp(5), dp(5), dp(5), dp(5));
+            placeholder = symbol;
+        } else {
+            // Never fetch a site's icon just to show a sleeping tab.
+            TextView initial = text(title.substring(0, title.offsetByCodePoints(0, 1)), 26, mStyle.text);
+            initial.setTypeface(Typeface.DEFAULT_BOLD);
+            initial.setGravity(Gravity.CENTER);
+            initial.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x0C), dp(16)));
+            placeholder = initial;
+        }
+        picture.addView(placeholder, new FrameLayout.LayoutParams(dp(52), dp(52), Gravity.CENTER));
         ImageView image = new ImageView(mActivity);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         picture.addView(image, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        mThumbnails.get(tab.id, mActivity.getResources().getDisplayMetrics().widthPixels / 2, bitmap -> {
-            if (bitmap != null) image.setImageBitmap(bitmap);
+        mThumbnails.get(tab.id, mActivity.getResources().getDisplayMetrics().widthPixels / mColumns, bitmap -> {
+            if (bitmap != null) {
+                placeholder.setVisibility(View.GONE);
+                image.setImageBitmap(bitmap);
+            }
         });
 
         ImageButton close = new ImageButton(mActivity);
         close.setImageResource(R.drawable.blanc_palette_close);
         close.setImageTintList(ColorStateList.valueOf(mStyle.text));
-        close.setBackground(rounded(mStyle.raised, 14, mStyle.border, 1));
+        // The visible control is 30dp, with a full 48dp touch target.
+        close.setBackground(new InsetDrawable(rounded(mStyle.raised, 15, mStyle.border, 1), dp(9)));
+        close.setForeground(new InsetDrawable(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(15)), dp(9)));
+        close.setPadding(0, 0, 0, 0);
         close.setContentDescription(mActivity.getString(R.string.blanc_ios_tabs_close, title));
         close.setOnClickListener(v -> closeCard(tab.id));
-        FrameLayout.LayoutParams closeLp = new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.TOP | Gravity.END);
-        closeLp.setMargins(0, dp(8), dp(8), 0);
+        FrameLayout.LayoutParams closeLp = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP | Gravity.END);
         picture.addView(close, closeLp);
         if (SpacesController.unsynced().contains(tab.id)) {
             View mark = new View(mActivity);
             mark.setBackground(rounded(secondary(), 4, 0, 0));
             mark.setContentDescription(mActivity.getString(R.string.blanc_shared_spaces_unsynced_tab));
             FrameLayout.LayoutParams markLp = new FrameLayout.LayoutParams(dp(8), dp(8), Gravity.TOP | Gravity.START);
-            markLp.setMargins(dp(12), dp(12), 0, 0);
+            markLp.setMarginStart(dp(12));
+            markLp.topMargin = dp(12);
             picture.addView(mark, markLp);
         }
         column.addView(picture, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -526,8 +617,14 @@ public final class TabGrid extends Dialog {
         TextView name = text(title, 14, mStyle.text);
         name.setTypeface(Typeface.DEFAULT_BOLD);
         name.setPadding(0, dp(8), 0, 0);
+        if (tab.privateTab) {
+            name.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.blanc_grid_private, 0, 0, 0);
+            TextViewCompat.setCompoundDrawableTintList(name, ColorStateList.valueOf(mStyle.text));
+            name.setCompoundDrawablePadding(dp(5));
+        }
         column.addView(name);
-        if (!blanc) column.addView(text(host(tab.url), 12, secondary()));
+        String domain = host(tab.url);
+        if (!blanc && !domain.equals(title)) column.addView(text(domain, 12, secondary()));
 
         picture.setContentDescription(mActivity.getString(R.string.blanc_ios_tabs_switch_to, title));
         picture.setSelected(active);
@@ -729,9 +826,7 @@ public final class TabGrid extends Dialog {
     }
 
     private GradientDrawable rounded(int fill, float radiusDp, int stroke, float strokeDp) {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(fill);
-        shape.setCornerRadius(radiusDp * mDensity);
+        GradientDrawable shape = TabAppearance.surface(fill, radiusDp * mDensity);
         if (strokeDp > 0) shape.setStroke(Math.max(1, Math.round(strokeDp * mDensity)), stroke);
         return shape;
     }

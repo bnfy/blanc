@@ -241,8 +241,53 @@ test('desktop Sync validates, clocks, merges and persists visualTheme independen
   assert.equal(restored.exportForSync().values.visualTheme, 'muted-blues');
   const mobile = device('android');
   mobile.mergeFromSync(first.exportForSync());
-  assert.equal(mobile.getSettings().visualTheme, undefined);
+  assert.equal(mobile.getSettings().visualTheme, 'muted-blues');
+  mobile.setSettings({visualTheme: 'champagne'});
+  const chosen = mobile.exportForSync();
+  assert.match(chosen.tieBreakers.visualTheme, /^v2:/);
+  first.mergeFromSync(chosen);
+  assert.equal(first.getSettings().visualTheme, 'champagne');
+  assert.equal(first.exportForSync().tieBreakers.visualTheme, chosen.tieBreakers.visualTheme);
+  mobile.setSettings({visualTheme: 'muted-blues'});
   assert.equal(mobile.exportForSync().values.visualTheme, 'muted-blues');
   assert.match(read('blanc/browser/sync/desktop_sync_settings.h'), /"visualTheme", kVisualThemePref/);
   assert.match(read('blanc/browser/sync/desktop_sync_settings.cc'), /SetVisualTheme\(prefs, ParseVisualTheme\(value->GetString\(\)\)\)/);
+});
+
+test('reselecting Champagne supersedes the old raw value and survives restart and stale peers', () => {
+  const stores = {};
+  const open = () => peer('android', 'http://127.0.0.1:1', {platform: 'android', stores}).module('settings');
+  const before = {values: {visualTheme: 'champagne'}, meta: {visualTheme: 1700000000000},
+    tieBreakers: {visualTheme: 'legacy'}};
+  const mobile = open();
+  mobile.mergeFromSync(before);
+  const old = mobile.exportForSync();
+  assert.equal(old.tieBreakers.visualTheme, 'legacy');
+  mobile.setSettings({visualTheme: 'champagne'});
+  const choice = mobile.exportForSync();
+  assert.ok(choice.meta.visualTheme > before.meta.visualTheme);
+  assert.match(choice.tieBreakers.visualTheme, /^v2:/);
+  mobile.flushSettings();
+  const restarted = open();
+  restarted.mergeFromSync(before);
+  restarted.setSettings({theme: 'dark'});
+  const after = restarted.exportForSync();
+  assert.equal(after.values.visualTheme, 'champagne');
+  assert.equal(after.meta.visualTheme, choice.meta.visualTheme);
+  assert.equal(after.tieBreakers.visualTheme, choice.tieBreakers.visualTheme);
+});
+
+test('Android adopts a scheme saved by the old pass-through runner without changing its clock', () => {
+  for (const [value, tie] of [['champagne', 'legacy'], ['champagne', 'v2:mac'], ['aurora', 'v2:future']]) {
+    const entry = {value, at: 1700000000000, tie};
+    const stores = {'settings-unknown.json': Buffer.from(JSON.stringify({visualTheme: entry}))};
+    const open = () => peer('android', 'http://127.0.0.1:1', {platform: 'android', stores}).module('settings');
+    const phone = open();
+    phone.setSettings({theme: 'dark'});
+    phone.flushSettings();
+    const after = open().exportForSync();
+    assert.equal(after.values.visualTheme, value);
+    assert.equal(after.meta.visualTheme, entry.at);
+    assert.equal(after.tieBreakers.visualTheme, tie);
+  }
 });

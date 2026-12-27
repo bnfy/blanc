@@ -112939,6 +112939,48 @@
         }
       }
     },
+    "android.settings.visualTheme": {
+      "comment": "Android Settings. Color palette, independent of System, Light or Dark.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color scheme"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbschema"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquema de colores"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palette de couleurs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinazione di colori"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquema de cores"
+          }
+        }
+      }
+    },
     "android.settings.islandPosition": {
       "comment": "Android Settings → Appearance: row choosing whether the Island sits at the top or the bottom of the screen.",
       "extractionState": "manual",

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/blanc_settings_scheme_inset"
+    android:paddingVertical="@dimen/blanc_settings_scheme_gap">
+
+    <TextView
+        android:id="@android:id/title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/blanc_settings_scheme_gap"
+        android:layout_marginBottom="@dimen/blanc_settings_scheme_gap"
+        android:textAppearance="?android:attr/textAppearanceListItem"
+        android:textColor="?attr/colorOnSurface" />
+
+    <GridLayout
+        android:id="@+id/blanc_settings_schemes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+</LinearLayout>

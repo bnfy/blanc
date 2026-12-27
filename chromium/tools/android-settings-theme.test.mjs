@@ -1,36 +1,61 @@
-// Blanc's Settings colors (A5a): the Sunrise theme overlay holds exactly tokens/tokens.json's values.
+// Generated resources, native palette, overlays and picker must agree in both modes.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import {androidSpec} from '../../tokens/android.mjs';
 
-const tokens = JSON.parse(fs.readFileSync(new URL('../../tokens/tokens.json', import.meta.url), 'utf8'));
+const tokens = androidSpec(JSON.parse(fs.readFileSync(new URL('../../tokens/tokens.json', import.meta.url), 'utf8')));
 const read = file => fs.readFileSync(new URL(`../blanc/android/island/res/${file}`, import.meta.url), 'utf8');
-// token name -> Android color name
-const COLORS = {
-  'sunrise-bg': 'blanc_sunrise_bg', 'sunrise-surface': 'blanc_sunrise_surface',
-  'sunrise-surface-raised': 'blanc_sunrise_surface_raised', 'sunrise-border': 'blanc_sunrise_border',
-  'sunrise-text': 'blanc_sunrise_text', 'sunrise-text-dim': 'blanc_sunrise_text_dim', 'sunrise-accent': 'blanc_sunrise_accent',
-};
-const colors = xml => Object.fromEntries([...xml.matchAll(/<color name="([a-z_]+)">(#[0-9A-Fa-f]{6})<\/color>/g)].map(m => [m[1], m[2].toLowerCase()]));
 
-for (const [mode, file] of [['light', 'values/blanc_settings_colors.xml'], ['dark', 'values-night/blanc_settings_colors.xml']]) {
-  test(`the ${mode} Settings colors are the Sunrise tokens`, () => {
-    const found = colors(read(file));
-    for (const [token, name] of Object.entries(COLORS)) {
-      const entry = tokens.tokens.find(t => t.name === token);
-      assert.ok(entry, `token ${token} exists`);
-      assert.equal(found[name], entry.values[mode].toLowerCase(), `${name} (${mode})`);
+const roles = {
+  colorSurface: 'canvas', colorSurfaceContainerHigh: 'paper', colorSurfaceBright: 'surface',
+  colorOnSurface: 'ink', colorOnSurfaceVariant: 'secondary', colorPrimary: 'accent',
+  colorOnPrimary: 'onAccent', colorControlActivated: 'toggleOn', colorOutlineVariant: 'separator',
+};
+const styles = read('values/blanc_settings_theme.xml');
+const hook = read('../../java/src/org/chromium/blanc/island/IslandTheme.java');
+const native = read('../../java/src/org/chromium/blanc/settings/VisualThemes.java');
+
+for (const [mode, dir] of [['light', 'values'], ['dark', 'values-night']]) {
+  test(`all Android Settings overlays and Island colors use the ${mode} browser schemes`, () => {
+    const xml = read(dir + '/blanc_settings_colors.xml');
+    const ids = Object.keys(tokens.visualThemes);
+    assert.equal(ids.length, 8);
+    assert.equal(ids[0], tokens.defaultVisualTheme);
+    assert.ok(native.includes('IDS = List.of(' + ids.map(id => JSON.stringify(id)).join(', ') + ')'));
+    for (const [id, palette] of Object.entries(tokens.visualThemes)) {
+      const name = id.replaceAll('-', '_');
+      const block = styles.split(`<style name="ThemeOverlay.Blanc.Settings.${name}" parent="">`)[1]?.split('</style>')[0];
+      assert.ok(block && hook.includes('R.style.ThemeOverlay_Blanc_Settings_' + name));
+      for (const [attr, role] of Object.entries(roles)) {
+        const res = 'blanc_' + name + '_' + role.toLowerCase();
+        assert.ok(block.includes(`<item name="${attr}">@color/${res}</item>`));
+        assert.ok(xml.includes(`<color name="${res}">${palette[mode][role]}</color>`));
+      }
+      const colors = p => [p.canvas, p.surface, p.ink, p.separator, p.accent]
+        .map(hex => '0xFF' + hex.slice(1)).join(', ');
+      assert.ok(native.includes('new Palette(' + colors(palette[mode]) + ')'));
+      assert.ok(native.includes('new Palette(' + colors({...palette.dark, ...palette.privatePlanes}) + ')'));
+      assert.notEqual(palette.privatePlanes.surface, palette.dark.surface);
     }
   });
 }
 
-test('the overlay sets the attributes Chromium draws Settings with', () => {
-  const style = read('values/blanc_settings_theme.xml');
-  for (const attr of ['colorSurface', 'colorSurfaceContainerHigh', 'colorSurfaceBright', 'colorOnSurface',
-    'colorOnSurfaceVariant', 'colorPrimary', 'colorOnPrimary', 'colorOutlineVariant']) {
-    assert.match(style, new RegExp(`<item name="${attr}">@color/blanc_sunrise_`), attr);
+test('Android internal pages use the native Blanc palette in each appearance', () => {
+  const {defaultVisualTheme: id, visualThemes} = tokens;
+  const {light, dark, privatePlanes} = visualThemes[id];
+  const css = read('../../pages/android-blanc.css');
+  assert.ok(JSON.parse(read('../../pages.json')).local.includes('android-blanc.css'));
+  const root = `:root[data-visual-theme="${id}"]`;
+  for (const [suffix, colors] of [
+    ['', light], ['[data-theme="dark"]', dark], [':not([data-theme])', dark],
+    ['[data-theme="private"]', {...dark, ...privatePlanes}],
+  ]) {
+    const block = css.split(root + suffix + ' {')[1]?.split('}')[0];
+    for (const role of ['canvas', 'surface', 'ink', 'separator', 'accent']) {
+      assert.ok(block?.includes(`--${role}: ${colors[role]};`), suffix + ' ' + role);
+    }
   }
-  assert.match(style, /<style name="ThemeOverlay.Blanc.Settings" parent="">/);
 });
 
 // WCAG relative luminance and contrast, for the switch's knob against its track.
@@ -44,13 +69,11 @@ const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-test("a checked switch's knob is Sunrise's raised surface and stands out from the gold track", () => {
-  // Material 3 draws a checked switch's knob in colorOnPrimary; without it Chromium's own (blue in
-  // dark) showed on the gold track. The desktop Sunrise sheet draws its checked knob the same way.
-  assert.match(read('values/blanc_settings_theme.xml'), /<item name="colorOnPrimary">@color\/blanc_sunrise_surface_raised<\/item>/);
+test('the checked Blanc switch and primary action have contrasting foregrounds', () => {
   for (const mode of ['light', 'dark']) {
-    const value = token => tokens.tokens.find(t => t.name === token).values[mode];
-    const ratio = contrast(value('sunrise-surface-raised'), value('sunrise-accent'));
-    assert.ok(ratio >= 3, `${mode}: knob against track is ${ratio.toFixed(2)}:1, under 3:1`);
+    const colors = tokens.visualThemes.golden[mode];
+    for (const track of [colors.accent, colors.toggleOn]) {
+      assert.ok(contrast(colors.onAccent, track) >= 3, mode);
+    }
   }
 });

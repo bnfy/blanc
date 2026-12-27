@@ -21,25 +21,28 @@ public class IslandStyleTest {
         assertFalse(IslandStyle.forTab(false, false).dark);
         assertTrue(IslandStyle.forTab(false, true).dark);
         assertTrue(IslandStyle.forTab(true, false).dark);
+        assertEquals(0xFF151412, IslandStyle.forTab(true, true).raised);
+        assertEquals(0xFF111811, IslandStyle.forTab(true, false, "sage").raised);
+        assertEquals(0xFF171F17, IslandStyle.forTab(false, true, "sage").raised);
     }
 
     @Test
     public void lightColors() {
         IslandStyle s = IslandStyle.forTab(false, false);
         assertEquals(0xFFFFFFFF, s.raised);
-        assertEquals(0xFF0E0E0E, s.text);
-        assertEquals("border at 70%", 0xB3DEDEDE, s.border);
-        assertEquals("divider: text at 13%", 0x210E0E0E, s.divider);
+        assertEquals(0xFF231C11, s.text);
+        assertEquals("border at 70%", 0xB3D5D7DB, s.border);
+        assertEquals("divider: text at 13%", 0x21231C11, s.divider);
         assertEquals("shadow 10% black", 26, s.shadowAlpha);
     }
 
     @Test
     public void darkColors() {
         IslandStyle s = IslandStyle.forTab(false, true);
-        assertEquals(0xFF1F1F1F, s.raised);
-        assertEquals(0xFFF5F5F5, s.text);
-        assertEquals(0xB32E2E2E, s.border);
-        assertEquals(0x21F5F5F5, s.divider);
+        assertEquals(0xFF26241F, s.raised);
+        assertEquals(0xFFF5EFE1, s.text);
+        assertEquals(0xB3433F38, s.border);
+        assertEquals(0x21F5EFE1, s.divider);
         assertEquals("shadow 25% black", 64, s.shadowAlpha);
     }
 }

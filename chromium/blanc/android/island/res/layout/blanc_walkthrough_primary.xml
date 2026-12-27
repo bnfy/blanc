@@ -8,6 +8,6 @@
     android:focusable="true"
     android:gravity="center"
     android:minHeight="@dimen/blanc_walkthrough_primary_height"
-    android:textColor="@color/blanc_sunrise_bg"
+    android:textColor="?attr/colorOnPrimary"
     android:textSize="@dimen/blanc_walkthrough_button_size"
     android:textStyle="bold" />
