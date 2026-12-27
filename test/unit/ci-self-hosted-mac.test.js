@@ -22,7 +22,7 @@ test('every runs-on that can pick the self-hosted Mac also refuses forks', () =>
       assert.ok(line.includes("vars.MAC_RUNNER_LABELS != ''"), `${name}: falls back to the hosted runner when unset`);
     }
   }
-  assert.equal(uses, 6, 'two parity-guards desktop jobs, the uBO desktop job, both iOS jobs and unit (macos-15)');
+  assert.equal(uses, 5, 'two parity-guards desktop jobs, both iOS jobs and unit (macos-15)');
 });
 
 test('the browser-shortcuts macOS leg stays GitHub-hosted', () => {
@@ -36,13 +36,9 @@ test('the browser-shortcuts macOS leg stays GitHub-hosted', () => {
 });
 
 test('Intel and the release workflows stay on GitHub-hosted runners; only Apple Silicon legs move', () => {
-  for (const name of ['release-windows-linux.yml', 'prerelease-smoke.yml', 'nightly-desktop.yml']) {
+  for (const name of ['release-windows-linux.yml', 'prerelease-smoke.yml', 'nightly-desktop.yml', 'ublock-origin.yml']) {
     assert.ok(!read(name).includes('MAC_RUNNER_LABELS'), name);
   }
-  const ublock = read('ublock-origin.yml');
-  // Only the Apple Silicon leg is ever redirected.
-  assert.match(ublock, /runs-on: \$\{\{ \(matrix\.os == 'macos-15' && vars\.MAC_RUNNER_LABELS/);
-  assert.doesNotMatch(ublock, /matrix\.os == 'macos-15-intel' && vars\.MAC_RUNNER_LABELS/);
   // The unit suite's Windows leg stays hosted; its macOS leg moves to the
   // Mac Studio's direct runners, which have none of the VM slots' queue.
   assert.match(read('unit-tests.yml'), /runs-on: \$\{\{ \(matrix\.os == 'macos-15' && vars\.MAC_RUNNER_LABELS/);
@@ -83,7 +79,7 @@ test('the VM runners keep the direct runner\'s labels and keep the host credenti
 
 test('the parity macOS legs stay nightly even with the self-hosted Mac', () => {
   // On every pull request they queued three more jobs per PR for the Mac's two
-  // VM slots (October 26, 2026); uBO's desktop leg stays.
+  // VM slots (October 26, 2026).
   const matrices = read('parity-guards.yml').split('\n').filter((line) => /^\s*os: \$\{\{ fromJSON\(/.test(line));
   assert.equal(matrices.length, 3);
   for (const line of matrices) {
@@ -104,7 +100,7 @@ test('the jobs that open Blanc windows share one GUI runner on the Mac Studio', 
     assert.ok(block, `${file} ${job}`);
     return block.split('\n').find((line) => /^\s*runs-on:/.test(line));
   };
-  for (const [file, job] of [['ublock-origin.yml', 'desktop'], ['parity-guards.yml', 'workspace-regressions'], ['parity-guards.yml', 'favorites-import']]) {
+  for (const [file, job] of [['parity-guards.yml', 'workspace-regressions'], ['parity-guards.yml', 'favorites-import']]) {
     const line = jobLine(file, job);
     assert.ok(line.includes(GUI), `${file} ${job}: ${line.trim()}`);
     assert.ok(line.includes(FORK_GUARD), `${file} ${job} still refuses forks`);

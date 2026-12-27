@@ -1,8 +1,9 @@
 import XCTest
+import WebKit
 @testable import Blanc
 
 /// Glance (F34): where the card sits.
-final class GlanceGeometryTests: XCTestCase {
+@MainActor final class GlanceGeometryTests: XCTestCase {
     func testTheFirstCardIsLargeAndCentered() {
         let frame = GlanceGeometry.defaultFrame(in: CGSize(width: 1000, height: 800))
         XCTAssertEqual(frame, CGRect(x: 100, y: 16, width: 800, height: 768))
@@ -26,6 +27,26 @@ final class GlanceGeometryTests: XCTestCase {
                        CGRect(x: 200, y: 160, width: 1000, height: 800))
         XCTAssertEqual(GlanceGeometry.frame(remembered: nil, in: CGSize(width: 1000, height: 800)),
                        GlanceGeometry.defaultFrame(in: CGSize(width: 1000, height: 800)))
+    }
+
+    func testCompactHeaderDistinguishesSwipesFromIncidentalMovement() {
+        func release(_ y: CGFloat, x: CGFloat = 0, predicted: CGFloat = 0) -> GlanceGeometry.Release {
+            GlanceGeometry.release(translation: CGSize(width: x, height: y),
+                                   predicted: CGSize(width: x, height: predicted))
+        }
+        XCTAssertEqual(release(-70), .openAsTab)
+        XCTAssertEqual(release(70), .dismiss)
+        XCTAssertEqual(release(-30, predicted: -110), .openAsTab)
+        XCTAssertEqual(release(30, predicted: 110), .dismiss)
+        XCTAssertEqual(release(10, predicted: 110), .stay)
+        XCTAssertEqual(release(-35, predicted: 110), .stay)
+        XCTAssertEqual(release(80, x: 100), .stay)
+        XCTAssertEqual(release(35), .stay)
+    }
+
+    func testCompactHeaderLeavesRoomForThePageAndTheSwipe() {
+        XCTAssertEqual(GlanceGeometry.compactTopInset(height: 220), GlanceGeometry.tinyMargin)
+        XCTAssertEqual(GlanceGeometry.compactTopInset(height: 700), 104)
     }
 
     func testOnlyWebPagesOpenInGlance() {
@@ -65,16 +86,20 @@ final class GlanceGeometryTests: XCTestCase {
         XCTAssertEqual(m.tabs.count, 3)
     }
 
-    func testATabSwitchOrNarrowWindowEndsIt() {
+    func testTabSwitchEndsGlanceButChangingLayoutKeepsTheSamePage() throws {
         let m = manager()
         m.showInGlance(m.tabs[1].id)
         XCTAssertNotNil(m.glanceTab)
         m.setActive(m.tabs[1].id)
         XCTAssertNil(m.glanceTab)
         m.showInGlance(m.tabs[0].id)
+        let view = try XCTUnwrap(m.glanceTab?.webView)
         m.showsWideLayout = false
-        XCTAssertNil(m.glanceTab)
-        XCTAssertFalse(m.canOpenGlance)
+        m.keepGlanceAsSplit()
+        XCTAssertNil(m.activeSplit)
+        XCTAssertTrue(m.glanceTab?.webView === view)
+        m.showsWideLayout = true
+        XCTAssertTrue(m.glanceTab?.webView === view)
     }
 
     func testOpenAsTabAndKeepAsSplit() {
@@ -114,7 +139,47 @@ final class GlanceGeometryTests: XCTestCase {
         XCTAssertFalse(items.contains(.glance))
         XCTAssertTrue(m.glanceCandidates.isEmpty, "the Glance tab and the current tab aren't offered")
         m.showsWideLayout = false
-        XCTAssertFalse(IslandMenu.items(for: current, manager: m).contains { $0 == .glance || $0 == .closeGlance })
+        XCTAssertTrue(IslandMenu.items(for: current, manager: m).contains(.closeGlance))
+        m.closeGlance()
+        XCTAssertTrue(IslandMenu.items(for: current, manager: m).contains(.glance))
+    }
+
+    func testCompactLinkAndChildWindowStayInGlanceUntilPromoted() throws {
+        let m = manager()
+        m.showsWideLayout = false
+        let original = try XCTUnwrap(m.activeTab)
+        original.uiDelegate.onGlance?(URL(string: "mailto:person@example.com")!)
+        XCTAssertNil(m.glanceTab)
+        original.uiDelegate.onGlance?(URL(string: "https://c.test/")!)
+        let reference = try XCTUnwrap(m.glanceTab)
+        let child = try XCTUnwrap(reference.uiDelegate.onOpenChild?(reference.webView.configuration,
+                                                                   URL(string: "https://d.test/")!))
+        XCTAssertTrue(m.glanceTab?.webView === child)
+        XCTAssertTrue(m.activeTab === original)
+        m.openGlanceAsTab()
+        XCTAssertNil(m.glanceTab)
+        XCTAssertTrue(m.activeTab?.webView === child)
+    }
+
+    func testPrivateGlanceStaysPrivateAndAnOldMenuCannotOpenInAnotherTab() throws {
+        let m = manager()
+        m.showsWideLayout = false
+        let ordinary = try XCTUnwrap(m.activeTabId)
+        let privateID = m.createTab(isPrivate: true)
+        let source = try XCTUnwrap(m.activeTab)
+        XCTAssertTrue(m.glanceCandidates.isEmpty)
+        m.showInGlance(ordinary)
+        XCTAssertNil(m.glanceTab)
+        let url = URL(string: "https://private.test/")!
+        source.uiDelegate.onGlance?(url)
+        XCTAssertEqual(m.glanceTab?.isPrivate, true)
+        m.setActive(ordinary)
+        let count = m.tabs.count
+        source.uiDelegate.onGlance?(url)
+        m.showInGlance(privateID)
+        XCTAssertEqual(m.tabs.count, count)
+        XCTAssertNil(m.glanceTab)
+        XCTAssertFalse(m.glanceCandidates.contains(where: { $0.isPrivate }))
     }
 
     func testClosingTheGlanceTabEndsTheGlance() {
