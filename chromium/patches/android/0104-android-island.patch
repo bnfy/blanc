@@ -1,7 +1,8 @@
-diff -ruN a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
+diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
+index 42f070a..814aa1b 100644
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
-@@ -514,6 +514,12 @@
+@@ -520,6 +520,12 @@ if (_is_default_toolchain) {
        "//chrome/browser/sync/android:java",
        "//chrome/browser/sync/android:ui_java",
        "//chrome/browser/sync/synced_set_up/android:java",
@@ -14,10 +15,11 @@ diff -ruN a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
        "//chrome/browser/tab:java",
        "//chrome/browser/tab_group_suggestion:java",
        "//chrome/browser/tab_group_suggestion:toolbar_java",
-diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java b/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java b/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
+index 34746c5..2b4d5d5 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHandler.java
-@@ -303,6 +303,8 @@
+@@ -301,6 +301,8 @@ public class SwipeRefreshHandler extends TabWebContentsUserData
              @OverscrollAction int type, @BackGestureEventSwipeEdge int initiatingEdge) {
          mSwipeType = type;
          if (type == OverscrollAction.PULL_TO_REFRESH) {
@@ -26,10 +28,11 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/SwipeRefreshHand
              if (mSwipeRefreshLayout == null) initSwipeRefreshLayout(mTab.getContext());
              assumeNonNull(mSwipeRefreshLayout);
              attachSwipeRefreshLayoutIfNecessary();
-diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
+index 98ce768..2f711aa 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
-@@ -56,6 +56,7 @@
+@@ -56,6 +56,7 @@ import org.chromium.base.version_info.VersionInfo;
  import org.chromium.build.BuildConfig;
  import org.chromium.build.annotations.EnsuresNonNull;
  import org.chromium.build.annotations.NullMarked;
@@ -37,7 +40,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
  import org.chromium.build.annotations.Nullable;
  import org.chromium.chrome.R;
  import org.chromium.chrome.browser.ActivityTabProvider;
-@@ -774,6 +775,12 @@
+@@ -794,6 +795,12 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
  
          getAppBrowserControlsVisibilityDelegate()
                  .addDelegate(browserControlsManager.getBrowserVisibilityDelegate());
@@ -50,7 +53,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
          mRootUiTabObserver = new RootUiTabObserver(tabProvider);
          mGestureNavLayoutObserver =
                  new LayoutStateProvider.LayoutStateObserver() {
-@@ -899,6 +906,18 @@
+@@ -921,6 +928,18 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
      public void onDestroy() {
          destroyInAppUpdate();
  
@@ -69,7 +72,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
          if (mVerticalTabsPreferenceListener != null) {
              ContextUtils.getAppSharedPreferences()
                      .unregisterOnSharedPreferenceChangeListener(mVerticalTabsPreferenceListener);
-@@ -1322,9 +1341,513 @@
+@@ -1347,9 +1366,513 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
          }
      }
  
@@ -583,7 +586,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
          assert mLayoutManager != null;
  
          if (ChromeFeatureList.isEnabled(ChromeFeatureList.IN_APP_UPDATE_FLOW)) {
-@@ -3112,9 +3635,8 @@
+@@ -3192,9 +3715,8 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
                  new NotificationPermissionController(
                          mWindowAndroid, rationaleUIDelegateSupplier, profile);
          NotificationPermissionController.attach(mWindowAndroid, mNotificationPermissionController);
@@ -595,10 +598,11 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
  
          assert mAdvancedProtectionCoordinator != null;
          if (mAdvancedProtectionCoordinator.showMessageOnStartupIfNeeded()) {
-diff -ruN a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/TabUndoBarController.java b/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/TabUndoBarController.java
+diff --git a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/TabUndoBarController.java b/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/TabUndoBarController.java
+index 9c1cb80..cd0cfc1 100644
 --- a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/TabUndoBarController.java
 +++ b/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/TabUndoBarController.java
-@@ -10,12 +10,9 @@
+@@ -10,12 +10,9 @@ import org.chromium.base.Token;
  import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
  import org.chromium.chrome.browser.flags.ChromeFeatureList;
@@ -611,15 +615,15 @@ diff -ruN a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/t
  import org.chromium.chrome.browser.tabmodel.TabClosingSource;
  import org.chromium.chrome.browser.tabmodel.TabModel;
  import org.chromium.chrome.browser.tabmodel.TabModelObserver;
-@@ -24,7 +21,6 @@
+@@ -24,7 +21,6 @@ import org.chromium.chrome.browser.tabmodel.TabModelUtils;
  import org.chromium.chrome.browser.tabmodel.undo.UndoClosureSnapshot;
  import org.chromium.chrome.browser.tabmodel.undo.UndoClosureSnapshot.ClosedTab;
  import org.chromium.chrome.browser.tabmodel.undo.UndoClosureSnapshot.GroupData;
 -import org.chromium.chrome.browser.tabmodel.undo.UndoClosureSnapshotFactory;
  import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager.SnackbarManageable;
- 
- import java.util.HashSet;
-@@ -121,30 +117,7 @@
+ import org.chromium.components.tab_group_sync.TabGroupUiActionHandler;
+ import org.chromium.components.tab_groups.TabGroupId;
+@@ -128,31 +124,7 @@ public class TabUndoBarController extends UndoBarController {
                              List<Tab> tabs,
                              boolean isAllTabs,
                              @TabClosingSource int closingSource) {
@@ -640,6 +644,7 @@ diff -ruN a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/t
 -                                        tabs,
 -                                        isAllTabs,
 -                                        tabGroupSyncEnabled,
+-                                        /* tabGroupSyncService= */ null,
 -                                        closingSource,
 -                                        /* entryId= */ TabRestoreEntryId
 -                                                .INVALID_TAB_RESTORE_ENTRY_ID,

@@ -1,7 +1,8 @@
-diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenter.java b/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenter.java
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenter.java b/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenter.java
+index f0c0d4f..a53971a 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenter.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/ChromeTabModalPresenter.java
-@@ -179,13 +179,10 @@
+@@ -224,13 +224,10 @@ public class ChromeTabModalPresenter extends TabModalPresenter
      protected void showDialogContainer() {
          maybeUpdateDialogLayout();
  
@@ -19,7 +20,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/Chro
          assert mTabObscuringToken == null;
          mTabObscuringToken =
                  mTabObscuringHandlerSupplier.get().obscure(TabObscuringHandler.Target.TAB_CONTENT);
-@@ -388,7 +385,9 @@
+@@ -441,7 +438,9 @@ public class ChromeTabModalPresenter extends TabModalPresenter
       * @return The container top margin.
       */
      public static int getContainerTopMargin(BrowserControlsStateProvider provider) {
@@ -29,4 +30,4 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/modaldialog/Chro
 +        return 0;
      }
  
-     /**
+     private int getContainerTopMargin() {

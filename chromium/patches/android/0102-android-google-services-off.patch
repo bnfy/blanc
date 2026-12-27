@@ -1,7 +1,8 @@
-diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompatApplication.java b/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompatApplication.java
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompatApplication.java b/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompatApplication.java
+index 30262a9..1632d44 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompatApplication.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompatApplication.java
-@@ -20,6 +20,7 @@
+@@ -22,6 +22,7 @@ import androidx.annotation.VisibleForTesting;
  import org.chromium.base.ApplicationState;
  import org.chromium.base.ApplicationStatus;
  import org.chromium.base.BundleUtils;
@@ -9,17 +10,17 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompat
  import org.chromium.base.CommandLineInitUtil;
  import org.chromium.base.ContextUtils;
  import org.chromium.base.EarlyTraceEvent;
-@@ -51,6 +52,9 @@
- import org.chromium.components.module_installer.util.ModuleUtil;
+@@ -54,6 +55,9 @@ import org.chromium.components.module_installer.util.ModuleUtil;
  import org.chromium.components.policy.PolicyCache;
  
+ import java.nio.charset.StandardCharsets;
 +import java.util.ArrayList;
 +import java.util.Arrays;
 +import java.util.List;
  import java.util.function.Supplier;
  
  /**
-@@ -67,6 +71,28 @@
+@@ -70,6 +74,28 @@ public class SplitCompatApplication extends Application {
      public static final String ON_DEMAND_SPLIT_NAME = "on_demand";
      private static final String TAG = "SplitCompatApp";
      private static final String COMMAND_LINE_FILE = "chrome-command-line";
@@ -48,7 +49,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompat
      private static final String ATTACH_BASE_CONTEXT_EVENT = "ChromeApplication.attachBaseContext";
      // Public to allow use in ChromeBackupAgent
      public static final String PRIVATE_DATA_DIRECTORY_SUFFIX = "chrome";
-@@ -224,6 +250,7 @@
+@@ -227,6 +253,7 @@ public class SplitCompatApplication extends Application {
              // (see ChildProcessService.java).
              CommandLineInitUtil.initCommandLine(
                      COMMAND_LINE_FILE, SplitCompatApplication::shouldUseDebugFlags);
@@ -56,11 +57,10 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompat
              PathUtils.setPrivateDataDirectorySuffix(PRIVATE_DATA_DIRECTORY_SUFFIX);
              // Register for activity lifecycle callbacks. Must be done before any activities are
              // created and is needed only by processes that use the ApplicationStatus api (which
-@@ -385,5 +412,18 @@
-         if (ContextUtils.getApplicationContext().getAssets() == null) {
+@@ -416,4 +443,17 @@ public class SplitCompatApplication extends Application {
              throw new RuntimeException("App out of date, getResources() null, closing app.");
          }
-+    }
+     }
 +
 +    // Set before native code or the feature list reads the command line; added to any
 +    // --disable-features already given.
@@ -73,12 +73,13 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompat
 +            if (!features.contains(feature)) features.add(feature);
 +        }
 +        commandLine.appendSwitchWithValue("disable-features", String.join(",", features));
-     }
++    }
  }
-diff -ruN a/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc b/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc
+diff --git a/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc b/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc
+index 92b4854..4b66818 100644
 --- a/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc
 +++ b/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc
-@@ -527,6 +527,12 @@
+@@ -527,6 +527,12 @@ GaiaCookieManagerService::GetCachedListAccounts() {
  }
  
  void GaiaCookieManagerService::TriggerListAccounts() {
@@ -91,7 +92,7 @@ diff -ruN a/components/signin/internal/identity_manager/gaia_cookie_manager_serv
    // Callers suspect that a check to Gaia needs to be done, don't rely on the
    // in progress request, conditions might have changed while the request is
    // in-flight.
-@@ -542,6 +548,7 @@
+@@ -542,6 +548,7 @@ void GaiaCookieManagerService::TriggerListAccounts() {
          &GaiaCookieManagerService::MaybeStartFetchingListAccounts,
          weak_ptr_factory_.GetWeakPtr()));
    }

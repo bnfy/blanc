@@ -1,7 +1,8 @@
-diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/background_task_scheduler/ChromeBackgroundTaskFactory.java b/chrome/android/java/src/org/chromium/chrome/browser/background_task_scheduler/ChromeBackgroundTaskFactory.java
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/background_task_scheduler/ChromeBackgroundTaskFactory.java b/chrome/android/java/src/org/chromium/chrome/browser/background_task_scheduler/ChromeBackgroundTaskFactory.java
+index d8ebf56..6283ff7 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/background_task_scheduler/ChromeBackgroundTaskFactory.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/background_task_scheduler/ChromeBackgroundTaskFactory.java
-@@ -60,6 +60,8 @@
+@@ -65,6 +65,8 @@ public class ChromeBackgroundTaskFactory implements BackgroundTaskFactory {
  
      private BackgroundTask createBackgroundTaskFromTaskId(int taskId) {
          switch (taskId) {
@@ -9,45 +10,51 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/background_task_
 +                return new org.chromium.blanc.sync.BlancSyncTask();
              case TaskIds.OMAHA_JOB_ID:
                  return new OmahaService();
-             case TaskIds.GCM_BACKGROUND_TASK_JOB_ID:
-diff -ruN a/components/background_task_scheduler/android/java/src/org/chromium/components/background_task_scheduler/BackgroundTaskSchedulerExternalUma.java b/components/background_task_scheduler/android/java/src/org/chromium/components/background_task_scheduler/BackgroundTaskSchedulerExternalUma.java
+             case TaskIds.IN_APP_UPDATE_RESTART_JOB_ID:
+diff --git a/components/background_task_scheduler/android/java/src/org/chromium/components/background_task_scheduler/BackgroundTaskSchedulerExternalUma.java b/components/background_task_scheduler/android/java/src/org/chromium/components/background_task_scheduler/BackgroundTaskSchedulerExternalUma.java
+index e2e3e13..d49772f 100644
 --- a/components/background_task_scheduler/android/java/src/org/chromium/components/background_task_scheduler/BackgroundTaskSchedulerExternalUma.java
 +++ b/components/background_task_scheduler/android/java/src/org/chromium/components/background_task_scheduler/BackgroundTaskSchedulerExternalUma.java
-@@ -56,7 +56,8 @@
-     public static final int BACKGROUND_PUMA_UPLOAD = 38;
+@@ -57,7 +57,8 @@ public abstract class BackgroundTaskSchedulerExternalUma {
      public static final int BACKGROUND_STRUCTURED_METRICS_UPLOAD = 39;
+     public static final int BACKGROUND_IN_APP_UPDATE_RESTART = 40;
      // Keep this one at the end and increment appropriately when adding new tasks.
--    public static final int BACKGROUND_TASK_COUNT = 40;
-+    public static final int BACKGROUND_BLANC_SYNC = 40;
-+    public static final int BACKGROUND_TASK_COUNT = 41;
+-    public static final int BACKGROUND_TASK_COUNT = 41;
++    public static final int BACKGROUND_BLANC_SYNC = 41;
++    public static final int BACKGROUND_TASK_COUNT = 42;
  
      protected BackgroundTaskSchedulerExternalUma() {}
  
-@@ -156,6 +157,8 @@
-                 return BACKGROUND_PUMA_UPLOAD;
-             case TaskIds.STRUCTURED_METRICS_UPLOAD_JOB_ID:
+@@ -159,6 +160,8 @@ public abstract class BackgroundTaskSchedulerExternalUma {
                  return BACKGROUND_STRUCTURED_METRICS_UPLOAD;
+             case TaskIds.IN_APP_UPDATE_RESTART_JOB_ID:
+                 return BACKGROUND_IN_APP_UPDATE_RESTART;
 +            case TaskIds.BLANC_SYNC_JOB_ID:
 +                return BACKGROUND_BLANC_SYNC;
          }
          // Returning a value that is not expected to ever be reported.
          return BACKGROUND_TASK_NOT_FOUND;
-@@ -237,6 +240,8 @@
-                 return "PumaUpload";
-             case TaskIds.STRUCTURED_METRICS_UPLOAD_JOB_ID:
+@@ -242,6 +245,8 @@ public abstract class BackgroundTaskSchedulerExternalUma {
                  return "StructuredMetricsUpload";
+             case TaskIds.IN_APP_UPDATE_RESTART_JOB_ID:
+                 return "InAppUpdateRestart";
 +            case TaskIds.BLANC_SYNC_JOB_ID:
 +                return "BlancSync";
          }
          assert false;
          return null;
-diff -ruN a/components/background_task_scheduler/task_ids.h b/components/background_task_scheduler/task_ids.h
+diff --git a/components/background_task_scheduler/task_ids.h b/components/background_task_scheduler/task_ids.h
+index 825029e..64e89d5 100644
 --- a/components/background_task_scheduler/task_ids.h
 +++ b/components/background_task_scheduler/task_ids.h
-@@ -156,6 +156,8 @@
-   DWA_UPLOAD_JOB_ID = 117,
-   PUMA_UPLOAD_JOB_ID = 118,
-   STRUCTURED_METRICS_UPLOAD_JOB_ID = 119,
+@@ -159,7 +159,11 @@ enum class TaskIds {
+   // component: Internals>Installer
+   // team_email: chrome-counter-abuse-alerts@google.com
+   // owner: anunoy@chromium.org
+-  IN_APP_UPDATE_RESTART_JOB_ID = 120,
++  // Blanc (patch 0108): 120 upstream. Phones that ran Blanc before Chromium 160 have
++  // Blanc's Sync job saved under 120, so Chromium's task takes another number.
++  IN_APP_UPDATE_RESTART_JOB_ID = 1120,
 +  // Blanc Sync while Blanc is out of sight (blanc/android/.../sync/BlancSyncTask.java).
 +  BLANC_SYNC_JOB_ID = 120,
  };

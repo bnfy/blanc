@@ -36,6 +36,27 @@
       "hours": 0.1,
       "patchesConflicted": [],
       "notes": "Same-milestone security move to the newest Chrome stable for Android (chromiumdash, released 2026-12-17), from chromium 31a9f51e to 320e043c, due by 2026-12-22 19:26 UTC (bnfy/blanc#2005). 160 is early stable only until 2027-01-05. The 71 pinned files were fetched from googlesource and refreshed with refresh-upstream.py --upstream. Three changed upstream (chrome/browser/BUILD.gn, chrome_content_browser_client.cc, render_frame_host_impl.cc); every patch applied unchanged."
+    },
+    {
+      "from": "159.0.8154.112",
+      "to": "160.0.8195.60",
+      "startedAt": "2026-12-27T04:13:24Z",
+      "finishedAt": null,
+      "hours": null,
+      "patchesConflicted": [
+        "patches/android/0102-android-google-services-off.patch",
+        "patches/android/0104-android-island.patch",
+        "patches/android/0106-android-blocker.patch",
+        "patches/android/0108-android-background-sync.patch",
+        "patches/android/0110-android-settings.patch",
+        "patches/android/0119-android-notification-ask.patch",
+        "patches/android/0121-android-tab-destroyed-notifications.patch",
+        "patches/android/0124-android-context-menu.patch",
+        "patches/android/0126-android-version-override.patch",
+        "patches/android/0129-android-shared-text.patch",
+        "patches/android/0132-android-x64-bundle-expectations.patch"
+      ],
+      "notes": "Stage 1 for the 160 milestone (docs/chromium-upgrade-schedule.md, due by 2027-01-12), from chromium 320e043c to c63758ea on the side branch chromium/android-rebase-160, with no build tree touched. 160.0.8195.60 is an Early Stable build, so the pin moves to 160's newest stable build on or after 2027-01-05 before anything ships, and the branch stays off main until then so a 159 security update can still ship. The 34 patches were replayed with three-way merges: ten needed a conflict resolved, two more (0105, 0118) were regenerated for context, 21 are unchanged and 0132 is dropped, because 160 checks only arm64's bundle expectations itself. 0108: 160's in-app update restart task took task ID 120, which phones already hold for Blanc's Sync job, so Blanc keeps 120 and Chromium's task takes 1120. Not compiled yet. Record: chromium/reports/rebase-android-160-preflight.md."
     }
   ]
 }

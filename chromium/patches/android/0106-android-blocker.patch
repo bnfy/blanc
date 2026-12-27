@@ -1,7 +1,8 @@
-diff -ruN a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+index 24b6bb0..46f19f5 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1084,6 +1084,8 @@
+@@ -1089,6 +1089,8 @@ source_set("core") {
      ":startup_data",
      ":unexpire_flags",
      ":universal_web_contents_observers",
@@ -10,7 +11,8 @@ diff -ruN a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      "//base/allocator:buildflags",
      "//build/config/linux/dbus:buildflags",
      "//chrome/browser/accessibility",
-diff -ruN a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
+diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
+index 9bf9d52..2fed32b 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
 @@ -3,6 +3,9 @@
@@ -23,7 +25,7 @@ diff -ruN a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chr
  
  #include <algorithm>
  #include <iterator>
-@@ -1565,6 +1568,8 @@
+@@ -1704,6 +1707,8 @@ ChromeContentBrowserClient::GetPopupNavigationDelegateFactoryForTesting() {
  }
  
  ChromeContentBrowserClient::ChromeContentBrowserClient() {
@@ -32,7 +34,7 @@ diff -ruN a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chr
  #if BUILDFLAG(ENABLE_PLUGINS)
    extra_parts_.push_back(
        std::make_unique<ChromeContentBrowserClientPluginsPart>());
-@@ -5724,6 +5729,7 @@
+@@ -5841,6 +5846,7 @@ void ChromeContentBrowserClient::
    // RegisterChromeMojoBinderPoliciesForSameOriginPrerendering() which requires
    // security review.
    RegisterChromeMojoBinderPoliciesForSameOriginPrerendering(policy_map);
@@ -40,7 +42,7 @@ diff -ruN a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chr
  }
  
  void ChromeContentBrowserClient::OpenURL(
-@@ -5794,6 +5800,7 @@
+@@ -5911,6 +5917,7 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
  
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
@@ -48,7 +50,7 @@ diff -ruN a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chr
    CreateAndAddChromeThrottlesForNavigation(registry);
  }
  
-@@ -5807,6 +5814,8 @@
+@@ -5924,6 +5931,8 @@ ChromeContentBrowserClient::CreateCommitDeferringConditionsForNavigation(
      content::NavigationHandle* navigation_handle,
      content::CommitDeferringCondition::NavigationType navigation_type) {
    std::vector<std::unique_ptr<content::CommitDeferringCondition>> conditions;
@@ -57,7 +59,7 @@ diff -ruN a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chr
  
    // TopChromeWebUIProfile only hosts Top Chrome WebUIs, and does not have the
    // keyed services and prefs that the conditions below depend on.
-@@ -7208,6 +7217,8 @@
+@@ -7307,6 +7316,8 @@ void ChromeContentBrowserClient::WillCreateWebTransport(
      mojo::PendingRemote<network::mojom::WebTransportHandshakeClient>
          handshake_client,
      WillCreateWebTransportCallback callback) {
@@ -66,7 +68,8 @@ diff -ruN a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chr
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M163);
    // TODO(crbug.com/40195467): Add a unit test which calls
-diff -ruN a/chrome/browser/chrome_content_browser_client_receiver_bindings.cc b/chrome/browser/chrome_content_browser_client_receiver_bindings.cc
+diff --git a/chrome/browser/chrome_content_browser_client_receiver_bindings.cc b/chrome/browser/chrome_content_browser_client_receiver_bindings.cc
+index 98945fa..076b372 100644
 --- a/chrome/browser/chrome_content_browser_client_receiver_bindings.cc
 +++ b/chrome/browser/chrome_content_browser_client_receiver_bindings.cc
 @@ -13,6 +13,8 @@
@@ -78,7 +81,7 @@ diff -ruN a/chrome/browser/chrome_content_browser_client_receiver_bindings.cc b/
  #include "chrome/browser/chrome_content_browser_client_parts.h"
  #include "chrome/browser/content_settings/content_settings_manager_delegate.h"
  #include "chrome/browser/facilitated_payments/facilitated_payments_driver_binder.h"
-@@ -300,6 +302,7 @@
+@@ -300,6 +302,7 @@ void ChromeContentBrowserClient::BindMediaServiceReceiver(
  void ChromeContentBrowserClient::RegisterBrowserInterfaceBindersForFrame(
      content::RenderFrameHost* render_frame_host,
      mojo::BinderMapWithContext<content::RenderFrameHost*>* map) {
@@ -86,10 +89,11 @@ diff -ruN a/chrome/browser/chrome_content_browser_client_receiver_bindings.cc b/
    chrome::internal::PopulateChromeFrameBinders(map, render_frame_host);
    chrome::internal::PopulateChromeWebUIFrameBinders(map, render_frame_host);
  
-diff -ruN a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index 9a3e612..0d1fe8f 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2110,6 +2110,9 @@
+@@ -2150,6 +2150,9 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
  // Register prefs applicable to all profiles.
  void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
                            const std::string& locale) {
@@ -99,10 +103,11 @@ diff -ruN a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser
    TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");
    // User prefs. Please keep this list alphabetized.
    AccessibilityLabelsService::RegisterProfilePrefs(registry);
-diff -ruN a/chrome/browser/preloading/preloading_prefs.cc b/chrome/browser/preloading/preloading_prefs.cc
+diff --git a/chrome/browser/preloading/preloading_prefs.cc b/chrome/browser/preloading/preloading_prefs.cc
+index e798a3b..e0ddc79 100644
 --- a/chrome/browser/preloading/preloading_prefs.cc
 +++ b/chrome/browser/preloading/preloading_prefs.cc
-@@ -16,7 +16,7 @@
+@@ -16,7 +16,7 @@ void RegisterPredictionOptionsProfilePrefs(
      user_prefs::PrefRegistrySyncable* registry) {
    registry->RegisterIntegerPref(
        prefs::kNetworkPredictionOptions,
@@ -111,10 +116,11 @@ diff -ruN a/chrome/browser/preloading/preloading_prefs.cc b/chrome/browser/prelo
        user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
  }
  
-diff -ruN a/chrome/common/chrome_isolated_world_ids.h b/chrome/common/chrome_isolated_world_ids.h
+diff --git a/chrome/common/chrome_isolated_world_ids.h b/chrome/common/chrome_isolated_world_ids.h
+index d158c41..2831fab 100644
 --- a/chrome/common/chrome_isolated_world_ids.h
 +++ b/chrome/common/chrome_isolated_world_ids.h
-@@ -33,6 +33,7 @@
+@@ -30,6 +30,7 @@ enum ChromeIsolatedWorldIDs {
    // Numbers for isolated worlds for extensions are set in
    // extensions/renderer/script_injection.cc, and are are greater than or equal
    // to this number.
@@ -122,10 +128,11 @@ diff -ruN a/chrome/common/chrome_isolated_world_ids.h b/chrome/common/chrome_iso
    ISOLATED_WORLD_ID_EXTENSIONS
  };
  // LINT.ThenChange(//chrome/android/java/src/org/chromium/chrome/browser/common/ChromeIsolatedWorldIds.java)
-diff -ruN a/chrome/renderer/BUILD.gn b/chrome/renderer/BUILD.gn
+diff --git a/chrome/renderer/BUILD.gn b/chrome/renderer/BUILD.gn
+index 82b19e9..339583c 100644
 --- a/chrome/renderer/BUILD.gn
 +++ b/chrome/renderer/BUILD.gn
-@@ -128,6 +128,7 @@
+@@ -128,6 +128,7 @@ static_library("renderer") {
  
    deps = [
      ":process_state",
@@ -133,7 +140,8 @@ diff -ruN a/chrome/renderer/BUILD.gn b/chrome/renderer/BUILD.gn
      "//base/allocator:buildflags",
      "//build:chromeos_buildflags",
      "//chrome:resources",
-diff -ruN a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/chrome_content_renderer_client.cc
+diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/chrome_content_renderer_client.cc
+index 47833d7..63b932f 100644
 --- a/chrome/renderer/chrome_content_renderer_client.cc
 +++ b/chrome/renderer/chrome_content_renderer_client.cc
 @@ -3,6 +3,10 @@
@@ -147,7 +155,7 @@ diff -ruN a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/
  
  #include <functional>
  #include <memory>
-@@ -1508,8 +1512,11 @@
+@@ -1541,8 +1545,11 @@ ChromeContentRendererClient::CreateSpeechRecognitionClient(
  }
  #endif  // BUILDFLAG(ENABLE_SPEECH_SERVICE)
  
@@ -159,10 +167,11 @@ diff -ruN a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    extensions::ExtensionsRendererClient::Get()->RunScriptsAtDocumentStart(
        render_frame);
-diff -ruN a/chrome/utility/BUILD.gn b/chrome/utility/BUILD.gn
+diff --git a/chrome/utility/BUILD.gn b/chrome/utility/BUILD.gn
+index d319142..4861790 100644
 --- a/chrome/utility/BUILD.gn
 +++ b/chrome/utility/BUILD.gn
-@@ -30,6 +30,7 @@
+@@ -30,6 +30,7 @@ static_library("utility") {
  
    public_deps = []
    deps = [
@@ -170,7 +179,8 @@ diff -ruN a/chrome/utility/BUILD.gn b/chrome/utility/BUILD.gn
      "//base",
      "//build:chromeos_buildflags",
      "//chrome:resources",
-diff -ruN a/chrome/utility/services.cc b/chrome/utility/services.cc
+diff --git a/chrome/utility/services.cc b/chrome/utility/services.cc
+index 648d54c..126da41 100644
 --- a/chrome/utility/services.cc
 +++ b/chrome/utility/services.cc
 @@ -3,6 +3,7 @@
@@ -181,7 +191,7 @@ diff -ruN a/chrome/utility/services.cc b/chrome/utility/services.cc
  
  #include <memory>
  #include <utility>
-@@ -162,6 +163,10 @@
+@@ -162,6 +163,10 @@ static_assert(BUILDFLAG(ENABLE_PRINTING), "ChromeOS Ash must enable Printing");
  
  namespace {
  
@@ -192,7 +202,7 @@ diff -ruN a/chrome/utility/services.cc b/chrome/utility/services.cc
  auto RunFilePatcher(mojo::PendingReceiver<patch::mojom::FilePatcher> receiver) {
    return std::make_unique<patch::FilePatcherImpl>(std::move(receiver));
  }
-@@ -513,6 +518,7 @@
+@@ -513,6 +518,7 @@ void RegisterElevatedMainThreadServices(mojo::ServiceFactory& services) {
  }
  
  void RegisterMainThreadServices(mojo::ServiceFactory& services) {
@@ -200,7 +210,8 @@ diff -ruN a/chrome/utility/services.cc b/chrome/utility/services.cc
    services.Add(RunFilePatcher);
    services.Add(RunUnzipper);
    services.Add(RunCSVPasswordParser);
-diff -ruN a/content/browser/loader/url_loader_factory_utils.cc b/content/browser/loader/url_loader_factory_utils.cc
+diff --git a/content/browser/loader/url_loader_factory_utils.cc b/content/browser/loader/url_loader_factory_utils.cc
+index c578871..d401bd0 100644
 --- a/content/browser/loader/url_loader_factory_utils.cc
 +++ b/content/browser/loader/url_loader_factory_utils.cc
 @@ -3,6 +3,8 @@
@@ -223,7 +234,7 @@ diff -ruN a/content/browser/loader/url_loader_factory_utils.cc b/content/browser
  namespace url_loader_factory {
  
  namespace {
-@@ -182,6 +188,31 @@
+@@ -182,6 +188,31 @@ ContentClientParams& ContentClientParams::operator=(ContentClientParams&&) =
      default;
  ContentClientParams::~ContentClientParams() = default;
  
@@ -255,7 +266,7 @@ diff -ruN a/content/browser/loader/url_loader_factory_utils.cc b/content/browser
  void ContentClientParams::Run(
      network::URLLoaderFactoryBuilder& factory_builder,
      ContentBrowserClient::URLLoaderFactoryType type,
-@@ -302,6 +333,10 @@
+@@ -302,6 +333,10 @@ template <typename OutType, typename... FinishArgs>
              : nullptr);
    }
  
@@ -266,10 +277,11 @@ diff -ruN a/content/browser/loader/url_loader_factory_utils.cc b/content/browser
    if (auto terminal_url_loader_factory =
            terminal_params.TakeURLLoaderFactory()) {
      if (GetTestingInterceptor()) {
-diff -ruN a/content/browser/loader/url_loader_factory_utils.h b/content/browser/loader/url_loader_factory_utils.h
+diff --git a/content/browser/loader/url_loader_factory_utils.h b/content/browser/loader/url_loader_factory_utils.h
+index aff2efb..9160013 100644
 --- a/content/browser/loader/url_loader_factory_utils.h
 +++ b/content/browser/loader/url_loader_factory_utils.h
-@@ -68,6 +68,11 @@
+@@ -68,6 +68,11 @@ class CONTENT_EXPORT ContentClientParams final {
  
    // Invokes `ContentBrowserClient::WillCreateURLLoaderFactory()` with the
    // parameters given to this method and the constructor.
@@ -281,7 +293,8 @@ diff -ruN a/content/browser/loader/url_loader_factory_utils.h b/content/browser/
    void Run(network::URLLoaderFactoryBuilder& factory_builder,
             ContentBrowserClient::URLLoaderFactoryType type,
             mojo::PendingRemote<network::mojom::TrustedURLLoaderHeaderClient>*
-diff -ruN a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
+diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
+index d3b89b6..a48bbe0 100644
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
 @@ -3,6 +3,7 @@
@@ -292,7 +305,7 @@ diff -ruN a/content/browser/renderer_host/render_frame_host_impl.cc b/content/br
  
  #include <algorithm>
  #include <cstdint>
-@@ -408,6 +409,10 @@
+@@ -404,6 +405,10 @@ BASE_FEATURE(kMhtmlDataOnlySchemeSpecificFactories,
  }  // namespace features
  
  namespace content {
@@ -303,7 +316,8 @@ diff -ruN a/content/browser/renderer_host/render_frame_host_impl.cc b/content/br
  
  class RenderFrameHostOrProxy {
   public:
-diff -ruN a/content/browser/websockets/websocket_connector_impl.cc b/content/browser/websockets/websocket_connector_impl.cc
+diff --git a/content/browser/websockets/websocket_connector_impl.cc b/content/browser/websockets/websocket_connector_impl.cc
+index b6c1f5e..443c301 100644
 --- a/content/browser/websockets/websocket_connector_impl.cc
 +++ b/content/browser/websockets/websocket_connector_impl.cc
 @@ -3,6 +3,7 @@
@@ -326,7 +340,7 @@ diff -ruN a/content/browser/websockets/websocket_connector_impl.cc b/content/bro
  namespace {
  
  url::Origin MaybeTreatLocalOriginAsOpaque(const url::Origin& origin) {
-@@ -143,6 +149,12 @@
+@@ -143,6 +149,12 @@ void WebSocketConnectorImpl::Connect(
        options.options, std::move(throttling_profile_id),
        network_restrictions_id_, target_address_space, target_network);
  
@@ -336,13 +350,14 @@ diff -ruN a/content/browser/websockets/websocket_connector_impl.cc b/content/bro
 +        std::move(factory));
 +  }
 +
-   if (GetContentClient()->browser()->WillInterceptWebSocket(frame)) {
+   if (GetContentClient()->browser()->WillInterceptWebSocket(
+           frame, process->GetBrowserContext())) {
      GetContentClient()->browser()->CreateWebSocket(
-         frame, std::move(factory), url, isolation_info_.site_for_cookies(),
-diff -ruN a/content/public/browser/BUILD.gn b/content/public/browser/BUILD.gn
+diff --git a/content/public/browser/BUILD.gn b/content/public/browser/BUILD.gn
+index d4c4e8f..1682be3 100644
 --- a/content/public/browser/BUILD.gn
 +++ b/content/public/browser/BUILD.gn
-@@ -492,6 +492,7 @@
+@@ -492,6 +492,7 @@ source_set("browser_sources") {
      "visibility.h",
      "weak_document_ptr.cc",
      "weak_document_ptr.h",

@@ -1,7 +1,8 @@
-diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/app/notifications/ContextualNotificationPermissionRequesterImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/app/notifications/ContextualNotificationPermissionRequesterImpl.java
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/notifications/ContextualNotificationPermissionRequesterImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/app/notifications/ContextualNotificationPermissionRequesterImpl.java
+index 467046e..315e322 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/app/notifications/ContextualNotificationPermissionRequesterImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/app/notifications/ContextualNotificationPermissionRequesterImpl.java
-@@ -12,7 +12,6 @@
+@@ -12,7 +12,6 @@ import org.chromium.base.ApplicationStatus;
  import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
  import org.chromium.chrome.browser.ChromeTabbedActivity;
@@ -9,7 +10,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/app/notification
  import org.chromium.chrome.browser.notifications.permissions.NotificationPermissionController;
  import org.chromium.ui.permissions.ContextualNotificationPermissionRequester;
  
-@@ -23,9 +22,6 @@
+@@ -23,9 +22,6 @@ import org.chromium.ui.permissions.ContextualNotificationPermissionRequester;
  @NullMarked
  public class ContextualNotificationPermissionRequesterImpl
          extends ContextualNotificationPermissionRequester {
@@ -19,7 +20,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/app/notification
      private static class LazyHolder {
          static final ContextualNotificationPermissionRequesterImpl INSTANCE =
                  new ContextualNotificationPermissionRequesterImpl();
-@@ -38,12 +34,9 @@
+@@ -38,12 +34,9 @@ public class ContextualNotificationPermissionRequesterImpl
  
      @Override
      public void requestPermissionIfNeeded() {
@@ -35,7 +36,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/app/notification
          NotificationPermissionController permissionController =
                  getNotificationPermissionController();
          if (permissionController == null) return;
-@@ -60,7 +53,18 @@
+@@ -60,7 +53,18 @@ public class ContextualNotificationPermissionRequesterImpl
  
      private @Nullable NotificationPermissionController getNotificationPermissionController() {
          Activity activity = ApplicationStatus.getLastTrackedFocusedActivity();
@@ -55,10 +56,11 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/app/notification
  
          // TODO(shaktisahu): Maybe split out the contextual permission logic out of
          // NotificationPermissionController entirely to serve non-chrome activities.
-diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoNotificationPresenceController.java b/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoNotificationPresenceController.java
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoNotificationPresenceController.java b/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoNotificationPresenceController.java
+index 47e8eda..6322fa1 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoNotificationPresenceController.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoNotificationPresenceController.java
-@@ -8,7 +8,6 @@
+@@ -8,7 +8,6 @@ import org.chromium.build.annotations.NullMarked;
  import org.chromium.chrome.browser.tabmodel.IncognitoTabHostUtils;
  import org.chromium.chrome.browser.tabmodel.IncognitoTabModelObserver;
  import org.chromium.chrome.browser.tabmodel.TabModelSelector;
@@ -66,7 +68,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/incognito/Incogn
  
  /**
   * Controls the presence incognito notification through {@link IncognitoNotificationManager}.
-@@ -33,9 +32,8 @@
+@@ -33,9 +32,8 @@ public class IncognitoNotificationPresenceController implements IncognitoTabMode
      @Override
      public void wasFirstTabCreated() {
          IncognitoNotificationManager.showIncognitoNotification();
@@ -78,18 +80,19 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/incognito/Incogn
      }
  
      @Override
-diff -ruN a/chrome/browser/notifications/android/java/src/org/chromium/chrome/browser/notifications/permissions/NotificationPermissionController.java b/chrome/browser/notifications/android/java/src/org/chromium/chrome/browser/notifications/permissions/NotificationPermissionController.java
+diff --git a/chrome/browser/notifications/android/java/src/org/chromium/chrome/browser/notifications/permissions/NotificationPermissionController.java b/chrome/browser/notifications/android/java/src/org/chromium/chrome/browser/notifications/permissions/NotificationPermissionController.java
+index 7737fec..82d8877 100644
 --- a/chrome/browser/notifications/android/java/src/org/chromium/chrome/browser/notifications/permissions/NotificationPermissionController.java
 +++ b/chrome/browser/notifications/android/java/src/org/chromium/chrome/browser/notifications/permissions/NotificationPermissionController.java
-@@ -306,14 +306,10 @@
+@@ -350,14 +350,10 @@ public class NotificationPermissionController {
              return PermissionRequestMode.DO_NOT_REQUEST;
          }
  
 -        // Decide whether to show the rationale or just the system prompt.
--        boolean meetsAndroidRationaleAPI =
--                mAndroidPermissionDelegate.shouldShowRequestPermissionRationale(
--                        Manifest.permission.POST_NOTIFICATIONS);
--        boolean shouldShowRationale = shouldAlwaysShowRationaleFirst() || meetsAndroidRationaleAPI;
+-        boolean shouldShowRationale =
+-                shouldAlwaysShowRationaleFirst()
+-                        || mAndroidPermissionDelegate.shouldShowRequestPermissionRationale(
+-                                Manifest.permission.POST_NOTIFICATIONS);
 -        return shouldShowRationale
 -                ? PermissionRequestMode.REQUEST_PERMISSION_WITH_RATIONALE
 -                : PermissionRequestMode.REQUEST_ANDROID_PERMISSION;
@@ -100,7 +103,7 @@ diff -ruN a/chrome/browser/notifications/android/java/src/org/chromium/chrome/br
      }
  
      /**
-@@ -479,13 +475,6 @@
+@@ -476,13 +472,6 @@ public class NotificationPermissionController {
          return TimeUnit.DAYS.toMillis(delayDays);
      }
  
