@@ -13,16 +13,21 @@ struct WalkthroughSheet: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pairModel = SyncSettingsModel()
     @State private var measureUsage = BlancSettingsDefaults.usagePing
     @State private var searchSuggestions = BlancSettingsDefaults.searchSuggestions
     @State private var showSpacesChooser = false
     @State private var defaultBrowser = DefaultBrowserStatus()
-    @State private var detent: PresentationDetent = .height(360)
+    @State private var detent: PresentationDetent = .height(482)
 
     private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
     private var engine: SyncEngine { manager.syncEngine }
     private var step: WalkthroughStep? { manager.walkthrough.current }
+
+    private var showPoster: Bool { verticalSizeClass != .compact && !dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,7 +37,7 @@ struct WalkthroughSheet: View {
                     .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: step)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: step)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .topTrailing) {
             if step != .welcome { closeButton }
@@ -42,8 +47,7 @@ struct WalkthroughSheet: View {
         .toggleStyle(BrowserSwitchStyle())
         .presentationDetents(Set([detent]), selection: $detent)
         .presentationDragIndicator(.visible)
-        .presentationBackground(style.surface)
-        .modifier(WalkthroughCorners())
+        .modifier(WalkthroughSurface(style: style))
         .onAppear {
             measureUsage = manager.settingsStore.usagePingShown
             searchSuggestions = manager.settingsStore.searchSuggestionsShown
@@ -52,7 +56,11 @@ struct WalkthroughSheet: View {
             defaultBrowser.refresh()
             manager.walkthrough.defaultBrowserChanged(defaultBrowser.isDefault)
         }
-        .onChange(of: step) { _, step in withAnimation { detent = detent(for: step) } }
+        .onChange(of: step) { _, step in
+            withAnimation(reduceMotion ? nil : .default) { detent = detent(for: step) }
+        }
+        .onChange(of: dynamicTypeSize) { detent = detent(for: step) }
+        .onChange(of: horizontalSizeClass) { detent = detent(for: step) }
         // A join from the Pair step, or from a pairing link confirmed meanwhile.
         .onChange(of: SettingsSyncStatus(engine.status).enabled) { _, enabled in
             if enabled { manager.walkthrough.joined() }
@@ -71,16 +79,15 @@ struct WalkthroughSheet: View {
 
     private func detent(for step: WalkthroughStep?) -> PresentationDetent {
         // Fixed heights are sized for ordinary text; large text gets the room.
-        if dynamicTypeSize.isAccessibilitySize { return .large }
+        if dynamicTypeSize >= .xxLarge { return .large }
+        let wide = horizontalSizeClass == .regular
         return switch step {
         case .pair: .large
         case .arrived: .height(430)
-        case .shareBack: .height(490)
-        case .privacy: .height(480)
-        case .defaultBrowser: .height(340)
-        // 40 pt over the old 360 for the stacked wordmark, 96 pt where the 56 pt app icon was;
-        // from xLarge text the title wraps and the line takes three, so the card grows with them.
-        case .welcome, nil: dynamicTypeSize >= .xLarge ? .height(500) : .height(400)
+        case .shareBack: .height(wide ? 500 : 560)
+        case .privacy: .height(wide ? 466 : 540)
+        case .defaultBrowser: .height(498)
+        case .welcome, nil: dynamicTypeSize >= .xLarge ? .height(526) : .height(wide ? 440 : 482)
         }
     }
 
@@ -99,8 +106,11 @@ struct WalkthroughSheet: View {
 
     private var welcome: some View {
         card {
-            Image("WordmarkStacked").resizable().scaledToFit().frame(height: 96)
-                .accessibilityLabel(SyncCopy.text("app.title"))
+            if showPoster {
+                WalkthroughArt(.skater)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(SyncCopy.text("app.title"))
+            }
             heading(SyncCopy.text("ios.welcome.title"), line: SyncCopy.text("ios.welcome.body"))
         } actions: {
             primary(SettingsCopy.text("pairWithBlanc"), id: "welcome.pair") { manager.walkthrough.pairWithBlanc() }
@@ -109,25 +119,33 @@ struct WalkthroughSheet: View {
     }
 
     private var pair: some View {
-        Form { PairWithBlancSections(engine: engine, model: pairModel) }
-            .scrollContentBackground(.hidden)
-            .padding(.top, 28)
-            .disabled(pairModel.busy)
-            .overlay { if pairModel.busy { ProgressView().accessibilityLabel(SettingsCopy.text("working")) } }
-            .safeAreaInset(edge: .bottom) {
-                if let error = pairModel.error {
-                    ErrorText(error).padding().accessibilityIdentifier("welcome.pairError")
-                }
+        Form {
+            if showPoster {
+                WalkthroughArt(.flight)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .accessibilityHidden(true)
             }
+            PairWithBlancSections(engine: engine, model: pairModel)
+        }
+        .scrollContentBackground(.hidden)
+        .padding(.top, 44)
+        .disabled(pairModel.busy)
+        .overlay { if pairModel.busy { ProgressView().accessibilityLabel(SettingsCopy.text("working")) } }
+        .safeAreaInset(edge: .bottom) {
+            if let error = pairModel.error {
+                ErrorText(error).padding().accessibilityIdentifier("welcome.pairError")
+            }
+        }
     }
 
     private var arrived: some View {
         card {
-            VStack(alignment: .leading, spacing: 6) {
+            illustratedTitle(.flight) {
                 Text(SyncCopy.text("ios.welcome.connected", ["name": SettingsSyncStatus(engine.status).handle]))
                     .blancFont(12, semibold: true).foregroundStyle(style.secondary).textCase(.uppercase)
-                Text(SyncCopy.text("ios.welcome.arrived")).blancFont(22, semibold: true)
-            }.frame(maxWidth: .infinity, alignment: .leading)
+                Text(SyncCopy.text("ios.welcome.arrived")).blancDisplay(28)
+            }
             WalkthroughArrived(engine: engine, style: style)
         } actions: {
             primary(SyncCopy.text("ios.welcome.continue"), id: "welcome.continue") { manager.walkthrough.next() }
@@ -136,13 +154,18 @@ struct WalkthroughSheet: View {
 
     private var shareBack: some View {
         card {
-            heading(SyncCopy.text("ios.welcome.shareTitle"), line: SyncCopy.text("ios.welcome.shareBody"), leading: true)
+            illustratedTitle(.flight) {
+                heading(SyncCopy.text("ios.welcome.shareTitle"), line: nil, leading: true)
+            }
+            Text(SyncCopy.text("ios.welcome.shareBody")).blancFont(15).foregroundStyle(style.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .leading, spacing: 14) {
                 Toggle(isOn: Binding(
                     get: { SettingsSyncStatus(engine.status).sharesTabs },
                     set: { value in Task { await engine.setShareTabs(value) } })) { wrapping(SettingsCopy.text("shareTabs")) }
                     .accessibilityIdentifier("welcome.shareTabs")
                 Text(SettingsCopy.text("shareTabsHelp")).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
+                Divider()
                 Toggle(isOn: Binding(
                     get: { engine.spacesEnabled },
                     set: { value in if value { showSpacesChooser = true } else { manager.turnOffSharedSpaces() } })) {
@@ -159,13 +182,15 @@ struct WalkthroughSheet: View {
 
     private var privacy: some View {
         card {
-            heading(SyncCopy.text("ios.welcome.privacyTitle"), line: nil, leading: true)
+            illustratedTitle(.reader) {
+                heading(SyncCopy.text("ios.welcome.privacyTitle"), line: nil, leading: true)
+            }
             VStack(alignment: .leading, spacing: 10) {
                 Toggle(isOn: $searchSuggestions) { wrapping(SyncCopy.text("settings.general.searchSuggestions.label")) }
                     .accessibilityIdentifier("welcome.searchSuggestions")
                 Text(SyncCopy.text("ios.welcome.suggestionsHelp")).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
+                Divider()
                 Toggle(isOn: $measureUsage) { wrapping(SyncCopy.text("ios.welcome.measureUsage")) }
-                    .padding(.top, 4)
                     .accessibilityIdentifier("welcome.measureUsage")
                 Text(SyncCopy.text("ios.welcome.measureUsageHelp")).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
             }
@@ -181,8 +206,7 @@ struct WalkthroughSheet: View {
 
     private var defaultBrowserCard: some View {
         card {
-            Image(icon: defaultBrowser.isDefault == true ? "checkmark.circle" : "safari")
-                .font(.system(size: 40, weight: .light)).accessibilityHidden(true)
+            if showPoster { WalkthroughArt(.dancer).accessibilityHidden(true) }
             heading(SyncCopy.text(defaultBrowser.isDefault == true ? "ios.defaultBrowser.done" : "ios.defaultBrowser.title"),
                     line: defaultBrowser.isDefault == true ? nil : SyncCopy.text("ios.defaultBrowser.body"))
         } actions: {
@@ -212,7 +236,7 @@ struct WalkthroughSheet: View {
     private var closeButton: some View {
         Button { close() } label: {
             Image(icon: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(style.secondary)
-                .frame(width: 28, height: 28).background(style.raised, in: Circle())
+                .frame(width: 30, height: 30).islandSurface(style, in: Circle(), shadow: false)
                 .frame(width: 44, height: 44)
         }
         .padding(.top, 10).padding(.trailing, 10)
@@ -220,19 +244,30 @@ struct WalkthroughSheet: View {
         .accessibilityIdentifier("welcome.close")
     }
 
+    private func illustratedTitle<Title: View>(_ subject: WalkthroughArt.Subject,
+                                                @ViewBuilder title: () -> Title) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) { title() }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if dynamicTypeSize < .xxLarge {
+                WalkthroughArt(subject, compact: true).frame(width: 106).accessibilityHidden(true)
+            }
+        }
+    }
+
     private func card<Body: View, Actions: View>(@ViewBuilder _ body: () -> Body,
                                                   @ViewBuilder actions: () -> Actions) -> some View {
         let content = VStack(spacing: 16) { body() }
-        return VStack(spacing: 16) {
+        return VStack(spacing: 22) {
             // A scroll only when it has to, so the actions always stay on screen.
             ViewThatFits(in: .vertical) {
-                content
+                content.fixedSize(horizontal: false, vertical: true)
                 ScrollView { content }
             }
-            Spacer(minLength: 8)
-            VStack(spacing: 4) { actions() }
+            .frame(maxHeight: .infinity, alignment: .top)
+            VStack(spacing: 4) { actions() }.fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 24).padding(.top, 34).padding(.bottom, 20)
+        .padding(.horizontal, 24).padding(.top, step == .welcome ? 24 : 54).padding(.bottom, 20)
     }
 
     /// A switch's label that wraps rather than truncating (German runs long).
@@ -242,7 +277,7 @@ struct WalkthroughSheet: View {
 
     private func heading(_ title: String, line: String?, leading: Bool = false) -> some View {
         VStack(alignment: leading ? .leading : .center, spacing: 8) {
-            Text(title).blancFont(24, semibold: true)
+            Text(title).blancDisplay(leading ? 28 : 31)
             // Wraps rather than truncates: a fixed-height card cut the welcome line to "…from Blanc on".
             if let line { Text(line).blancFont(15).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true) }
         }
@@ -251,17 +286,25 @@ struct WalkthroughSheet: View {
     }
 
     private func primary(_ title: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).blancFont(16, semibold: true).foregroundStyle(style.background)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .background(style.text, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        let button = Button(action: action) {
+            Text(title).blancFont(17, semibold: true).foregroundStyle(style.background)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain).accessibilityIdentifier(id)
+        return Group {
+            if #available(iOS 26, *) {
+                button.buttonStyle(.glassProminent).controlSize(.large).tint(style.text)
+            } else {
+                button.buttonStyle(.plain).padding(.horizontal, 12).padding(.vertical, 14)
+                    .background(style.text, in: Capsule())
+            }
+        }.accessibilityIdentifier(id)
     }
 
     private func quiet(_ title: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).blancFont(15).frame(maxWidth: .infinity, minHeight: 44)
+            Text(title).blancFont(15, semibold: true).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.plain).accessibilityIdentifier(id)
     }
@@ -313,11 +356,53 @@ struct WalkthroughArrived: View {
     }
 }
 
-/// On iOS 26 a sheet at a partial height floats inside the screen and its
-/// corners follow the display's; a fixed radius left the bottom ones tighter
-/// than the screen's curve, so the display cut them off. Earlier iOS keeps 30.
-private struct WalkthroughCorners: ViewModifier {
+/// Keep the native sheet material and screen-matched corners on iOS 26.
+private struct WalkthroughSurface: ViewModifier {
+    let style: BrowserStyle
+
     func body(content: Content) -> some View {
-        if #available(iOS 26, *) { content } else { content.presentationCornerRadius(30) }
+        if #available(iOS 26, *) {
+            // A light wash inside the glass keeps the Start Page clock behind the copy.
+            content.background(style.surface.opacity(style.scheme == .dark ? 0.68 : 0.53).ignoresSafeArea())
+        } else {
+            content.presentationBackground(style.surface).presentationCornerRadius(30)
+        }
+    }
+}
+
+/// The same cutouts and brush stroke as desktop onboarding. The lockup stays
+/// on gold in every theme, so its dark lettering works in Dark Mode too.
+private struct WalkthroughArt: View {
+    enum Subject: String {
+        case skater = "WelcomeSkater", flight = "WelcomeFlight"
+        case reader = "WelcomeReader", dancer = "WelcomeDancer"
+    }
+
+    let subject: Subject
+    let compact: Bool
+
+    init(_ subject: Subject, compact: Bool = false) {
+        self.subject = subject
+        self.compact = compact
+    }
+
+    var body: some View {
+        GeometryReader { box in
+            ZStack(alignment: .trailing) {
+                Color(red: 1, green: 192 / 255, blue: 89 / 255)
+                Image("WelcomeStroke").resizable()
+                HStack(spacing: 0) {
+                    if subject == .skater {
+                        Image("WelcomeLogo").resizable().scaledToFit()
+                            .frame(width: box.size.width * 0.43)
+                            .padding(.leading, box.size.width * 0.05)
+                    }
+                    Image(subject.rawValue).resizable().scaledToFit()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+        }
+        .frame(height: compact ? 72 : 172)
+        .clipShape(RoundedRectangle(cornerRadius: compact ? 16 : 22, style: .continuous))
     }
 }

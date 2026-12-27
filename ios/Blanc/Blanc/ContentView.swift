@@ -138,6 +138,12 @@ struct ContentView: View {
             .offset(x: swipeOffset)
             .opacity(pageHidden ? 0 : 1)
             .accessibilityHidden(showTabGrid || (!layout.showsSplitView && manager.glanceTab != nil))
+            // Keep the clock and its rays from peeking over a partial welcome sheet.
+            // Leave the page mounted and the Island above the material.
+            if manager.walkthrough.current != nil && isStartPage {
+                Rectangle().fill(.thinMaterial).ignoresSafeArea()
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
             // The grid takes the page's touches by covering it. `allowsHitTesting`
             // on the page would put a view around the web view that cuts it off
             // from the safe area, which moves the page and what its picture shows.

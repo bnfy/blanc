@@ -6,14 +6,17 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewStub;
 import android.view.Window;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
@@ -68,6 +71,9 @@ public final class WalkthroughSheet {
     /** The card never covers more of the screen than this, so the Start Page shows above it. */
     private static final float MAX_HEIGHT = 0.85f;
 
+    // Leave room for the title and explanation above the actions in landscape and split screen.
+    private static final int MIN_POSTER_HEIGHT_DP = 500;
+
     private final Activity mActivity;
     private final Host mHost;
     private final SettingsStore mStore;
@@ -80,7 +86,6 @@ public final class WalkthroughSheet {
     private final ImageButton mClose;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private @Nullable LinearLayout mCard;
-    private final List<View> mNotes = new ArrayList<>();
     private boolean mMeasureUsage;
     private boolean mClosed;
     private int mPolls;
@@ -114,7 +119,9 @@ public final class WalkthroughSheet {
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             window.setGravity(Gravity.BOTTOM);
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            int maxWidth = activity.getResources().getDimensionPixelSize(R.dimen.blanc_walkthrough_max_width);
+            int width = activity.getResources().getDisplayMetrics().widthPixels;
+            window.setLayout(Math.min(width, maxWidth), ViewGroup.LayoutParams.WRAP_CONTENT);
         }
         // Back closes the card as its × does: what was chosen stays chosen.
         mDialog.setOnCancelListener(d -> close());
@@ -179,9 +186,11 @@ public final class WalkthroughSheet {
         }
         mContent.removeAllViews();
         mActions.removeAllViews();
-        mNotes.clear();
         mCard = null;
         mClose.setVisibility(step == Step.WELCOME ? View.GONE : View.VISIBLE);
+        int top = step == Step.WELCOME ? 0
+                : mRoot.getResources().getDimensionPixelSize(R.dimen.blanc_walkthrough_close_clearance);
+        mScroll.setPadding(0, top, 0, 0);
         // Past Welcome a stray tap above the card never closes it.
         mDialog.setCanceledOnTouchOutside(step == Step.WELCOME);
         switch (step) {
@@ -192,15 +201,14 @@ public final class WalkthroughSheet {
             case PRIVACY -> privacy();
             case DEFAULT_BROWSER -> defaultBrowser();
         }
-        flushNotes();
         mScroll.scrollTo(0, 0);
     }
 
     // Steps
 
     private void welcome() {
-        mark();
-        title(R.string.blanc_ios_welcome_title, true);
+        poster(R.drawable.blanc_walkthrough_skater);
+        title(R.string.blanc_ios_welcome_title, 0);
         body(text(R.string.blanc_ios_welcome_body), true);
         primary(R.string.blanc_ios_settings_pair_with_blanc, "welcome.pair", () -> {
             mFlow.pairWithBlanc();
@@ -233,7 +241,7 @@ public final class WalkthroughSheet {
         String handle = mStatus.optString("handle");
         TextView connected = body(mActivity.getString(R.string.blanc_ios_welcome_connected, handle), false);
         connected.setAllCaps(true);
-        title(R.string.blanc_ios_welcome_arrived, false);
+        title(R.string.blanc_ios_welcome_arrived, R.drawable.blanc_walkthrough_flight);
         if (mStatus.optLong("lastSyncedAt") <= 0) {
             row(text(R.string.blanc_ios_welcome_arriving), null).setTag("welcome.arriving");
             pollArrived();
@@ -307,7 +315,7 @@ public final class WalkthroughSheet {
     }
 
     private void shareBack() {
-        title(R.string.blanc_android_welcome_share_title, false);
+        title(R.string.blanc_android_welcome_share_title, R.drawable.blanc_walkthrough_flight);
         body(text(R.string.blanc_ios_welcome_share_body), false);
         toggle(text(R.string.blanc_ios_settings_share_tabs), mStatus.optBoolean("syncTabs"), "welcome.shareTabs",
                 on -> mHost.call("sync.setSyncTabs", "[" + on + "]", reply -> refreshSync(false)));
@@ -346,7 +354,7 @@ public final class WalkthroughSheet {
     }
 
     private void privacy() {
-        title(R.string.blanc_ios_welcome_privacy_title, false);
+        title(R.string.blanc_ios_welcome_privacy_title, R.drawable.blanc_walkthrough_reader);
         toggle(text(R.string.blanc_ios_welcome_measure_usage), mMeasureUsage, "welcome.measureUsage",
                 on -> mMeasureUsage = on);
         note(text(R.string.blanc_android_welcome_measure_usage_help));
@@ -358,13 +366,13 @@ public final class WalkthroughSheet {
     }
 
     private void defaultBrowser() {
-        mark();
+        poster(R.drawable.blanc_walkthrough_dancer);
         boolean isDefault = Boolean.TRUE.equals(mHost.isDefaultBrowser());
         if (isDefault) {
-            title(R.string.blanc_ios_default_browser_done, true);
+            title(R.string.blanc_ios_default_browser_done, 0);
             primary(R.string.blanc_shield_done, "welcome.done", this::finish);
         } else {
-            title(R.string.blanc_ios_default_browser_title, true);
+            title(R.string.blanc_ios_default_browser_title, 0);
             body(text(R.string.blanc_android_default_browser_body), true);
             primary(R.string.blanc_android_default_browser_open, "welcome.setDefault", mHost::requestDefaultBrowser);
             quiet(R.string.blanc_ios_default_browser_not_now, "welcome.notNow", this::finish);
@@ -382,16 +390,39 @@ public final class WalkthroughSheet {
         return mActivity.getString(id);
     }
 
-    private void mark() {
-        mContent.addView(LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_walkthrough_mark, mContent, false));
+    private void poster(int subject) {
+        if (mContent.getResources().getConfiguration().screenHeightDp < MIN_POSTER_HEIGHT_DP) return;
+        View art = LayoutInflater.from(mDialog.getContext())
+                .inflate(R.layout.blanc_walkthrough_mark, mContent, false);
+        setArtwork(art, subject, R.dimen.blanc_walkthrough_art_radius);
+        if (subject == R.drawable.blanc_walkthrough_skater) {
+            art.findViewById(R.id.blanc_walkthrough_logo).setVisibility(View.VISIBLE);
+        }
+        mContent.addView(art);
     }
 
-    private void title(int id, boolean centered) {
-        TextView view = (TextView) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_walkthrough_title, mContent, false);
+    private static void setArtwork(View art, int subject, int radius) {
+        GradientDrawable gold = new GradientDrawable();
+        gold.setColor(art.getContext().getColor(R.color.blanc_walkthrough_gold));
+        gold.setCornerRadius(art.getResources().getDimension(radius));
+        art.setBackground(gold);
+        ImageView cutout = art.findViewById(R.id.blanc_walkthrough_subject);
+        cutout.setImageResource(subject);
+    }
+
+    /** On steps with a full poster the heading sits centered below it. */
+    private void title(int id, int portrait) {
+        View header = LayoutInflater.from(mDialog.getContext())
+                .inflate(R.layout.blanc_walkthrough_title, mContent, false);
+        TextView view = header.findViewById(R.id.blanc_walkthrough_heading);
         view.setText(id);
-        view.setGravity(centered ? Gravity.CENTER_HORIZONTAL : Gravity.START);
+        view.setGravity(portrait == 0 ? Gravity.CENTER_HORIZONTAL : Gravity.START);
         view.setAccessibilityHeading(true);
-        mContent.addView(view);
+        if (portrait != 0 && header.getResources().getConfiguration().fontScale <= 1.2f) {
+            ViewStub stub = header.findViewById(R.id.blanc_walkthrough_portrait);
+            setArtwork(stub.inflate(), portrait, R.dimen.blanc_walkthrough_gap);
+        }
+        mContent.addView(header);
     }
 
     private TextView body(String value, boolean centered) {
@@ -405,7 +436,6 @@ public final class WalkthroughSheet {
     private LinearLayout card() {
         LinearLayout card = mCard;
         if (card == null) {
-            flushNotes();
             card = (LinearLayout) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_card, mContent, false);
             mContent.addView(card);
             mCard = card;
@@ -414,14 +444,14 @@ public final class WalkthroughSheet {
     }
 
     private View row(String title, @Nullable String value) {
-        View row = LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_row, card(), false);
-        ((TextView) row.findViewById(R.id.blanc_sync_row_title)).setText(title);
+        View row = LayoutInflater.from(mDialog.getContext())
+                .inflate(R.layout.blanc_walkthrough_row, card(), false);
+        ((TextView) row.findViewById(R.id.blanc_walkthrough_label)).setText(title);
         if (value != null) {
-            TextView shown = row.findViewById(R.id.blanc_sync_row_value);
+            TextView shown = row.findViewById(R.id.blanc_walkthrough_count);
             shown.setText(value);
             shown.setVisibility(View.VISIBLE);
         }
-        row.setBackground(null);
         card().addView(row);
         return row;
     }
@@ -430,7 +460,7 @@ public final class WalkthroughSheet {
     private void toggle(String label, boolean on, String tag, Callback<Boolean> changed) {
         View row = row(label, null);
         row.setBackgroundResource(android.R.drawable.list_selector_background);
-        Switch control = row.findViewById(R.id.blanc_sync_row_switch);
+        Switch control = row.findViewById(R.id.blanc_walkthrough_switch);
         control.setVisibility(View.VISIBLE);
         control.setContentDescription(label);
         control.setChecked(on);
@@ -439,16 +469,11 @@ public final class WalkthroughSheet {
         row.setOnClickListener(v -> control.toggle());
     }
 
-    /** Help under the current card; added once the card is. */
+    /** Keep each explanation with its own control, before starting another card. */
     private void note(String value) {
         TextView view = (TextView) LayoutInflater.from(mDialog.getContext()).inflate(R.layout.blanc_sync_note, mContent, false);
         view.setText(value);
-        mNotes.add(view);
-    }
-
-    private void flushNotes() {
-        for (View note : mNotes) mContent.addView(note);
-        mNotes.clear();
+        mContent.addView(view);
         mCard = null;
     }
 
@@ -471,10 +496,12 @@ public final class WalkthroughSheet {
     /** A scroll only when it has to, so the actions always stay on screen (the iPhone's ViewThatFits). */
     private void fitHeight() {
         int screen = mActivity.getResources().getDisplayMetrics().heightPixels;
-        int chrome = mRoot.getPaddingTop() + mRoot.getPaddingBottom() + mActions.getHeight()
+        int chrome = mRoot.getPaddingTop() + mRoot.getPaddingBottom() + mActions.getMeasuredHeight()
                 + ((View) mScroll.getParent()).getPaddingTop() + ((View) mScroll.getParent()).getPaddingBottom();
+        chrome += ((ViewGroup.MarginLayoutParams) mActions.getLayoutParams()).topMargin;
         int max = Math.max(0, (int) (screen * MAX_HEIGHT) - chrome);
-        int wanted = mContent.getHeight() > max ? max : ViewGroup.LayoutParams.WRAP_CONTENT;
+        int wanted = mContent.getHeight() + mScroll.getPaddingTop() > max
+                ? max : ViewGroup.LayoutParams.WRAP_CONTENT;
         ViewGroup.LayoutParams params = mScroll.getLayoutParams();
         if (params.height != wanted) {
             params.height = wanted;

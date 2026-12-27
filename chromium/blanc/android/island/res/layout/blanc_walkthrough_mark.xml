@@ -1,9 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
-<!-- The Sunrise mark over Welcome and the default-browser step. -->
-<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="@dimen/blanc_walkthrough_mark_size"
-    android:layout_height="@dimen/blanc_walkthrough_mark_size"
-    android:layout_gravity="center_horizontal"
-    android:importantForAccessibility="no"
-    android:src="@drawable/blanc_island_mark" />
+<!-- Keep the logo and the cutout in their own proportions. Only the brush stroke stretches. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/blanc_walkthrough_art_height"
+    android:clipToOutline="true"
+    android:importantForAccessibility="noHideDescendants"
+    android:layoutDirection="ltr">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/blanc_walkthrough_stroke" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/blanc_walkthrough_logo"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="48"
+            android:paddingStart="@dimen/blanc_walkthrough_gap"
+            android:scaleType="fitCenter"
+            android:src="@drawable/blanc_walkthrough_logo"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/blanc_walkthrough_subject"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="52"
+            android:scaleType="fitCenter" />
+    </LinearLayout>
+</FrameLayout>
