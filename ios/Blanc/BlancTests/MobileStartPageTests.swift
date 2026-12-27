@@ -82,6 +82,23 @@ final class MobileStartPageTests: XCTestCase {
         XCTAssertEqual(selectable, "[]")
     }
 
+    /// Both tests deliberately reload after setting up their fixtures. On a cold
+    /// simulator the blocker also reloads queued tabs when it attaches its rules.
+    /// Let that navigation finish before interacting with a particular document.
+    private func initialStartPage(in manager: TabsManager) async throws -> WKWebView {
+        let webView = try XCTUnwrap(manager.activeTab?.webView)
+        let blocker = manager.services.contentBlocker
+        for _ in 0..<200 {
+            if (!blocker.enabled || blocker.isReady), !webView.isLoading,
+               StartPageBridge.isStartPage(webView.url) {
+                return webView
+            }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        XCTFail("Initial Start Page did not finish loading with its content rules")
+        return webView
+    }
+
     /// The desktop fork's Start Page, as the iPhone serves it: it loads with
     /// the phone layer, its Customize and Font & color save through
     /// `StartPageBridge`, Glass goes to the native Liquid Glass clock, and it
@@ -90,7 +107,7 @@ final class MobileStartPageTests: XCTestCase {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let manager = TabsManager(settingsDirectory: directory, sessionDirectory: directory)
-        let webView = try XCTUnwrap(manager.activeTab?.webView)
+        let webView = try await initialStartPage(in: manager)
         webView.configuration.userContentController.addUserScript(WKUserScript(
             source: "window.__pageErrors=[]; window.addEventListener('error', e => window.__pageErrors.push(e.message)); window.addEventListener('unhandledrejection', e => window.__pageErrors.push(String(e.reason)));",
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -107,7 +124,8 @@ final class MobileStartPageTests: XCTestCase {
 
         var ready = false
         for _ in 0..<100 {
-            if let value = try? await webView.evaluateJavaScript("document.body?.classList.contains('layout-ready') === true && document.documentElement.dataset.platform === 'ios' && typeof chrome.send === 'function'"),
+            if !webView.isLoading,
+               let value = try? await webView.evaluateJavaScript("Array.isArray(window.__pageErrors) && document.body?.classList.contains('layout-ready') === true && document.documentElement.dataset.platform === 'ios' && typeof chrome.send === 'function'"),
                (value as? Bool) == true {
                 ready = true
                 break
@@ -166,7 +184,15 @@ final class MobileStartPageTests: XCTestCase {
             try await Task.sleep(nanoseconds: 300_000_000)
             XCTAssertEqual(manager.startAppearance.values["newtabClockStyle"] as? String, style)
         }
-        let previewClear = try await webView.evaluateJavaScript("document.querySelector('.bb-clock-row').getBoundingClientRect().bottom < document.getElementById('clockPopover').getBoundingClientRect().top") as? Bool
+        // Saving Glass finishes before WebKit necessarily applies the font metrics
+        // and the ResizeObserver's new panel inset. Measure after those frames.
+        let previewClear = try await webView.callAsyncJavaScript("""
+            await document.fonts.ready;
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+            const editor = document.getElementById('clockPopover');
+            return editor.matches(':popover-open') &&
+                document.querySelector('.bb-clock-row').getBoundingClientRect().bottom < editor.getBoundingClientRect().top;
+            """, arguments: [:], in: nil, contentWorld: .page) as? Bool
         XCTAssertEqual(previewClear, true, "Clock preview must stay above the editor")
         _ = try await webView.evaluateJavaScript("document.getElementById('clockPopoverBack').click()")
         _ = try await webView.evaluateJavaScript("document.getElementById('customizePopover').hidePopover()")
@@ -275,7 +301,7 @@ final class MobileStartPageTests: XCTestCase {
         }
         save("https://blanc.day/", "Blanc")
         try manager.services.startPage.changeWidgets("widgetsWrite", args: ["favorites", true])
-        let webView = try XCTUnwrap(manager.activeTab?.webView)
+        let webView = try await initialStartPage(in: manager)
         webView.reload()
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
@@ -291,8 +317,10 @@ final class MobileStartPageTests: XCTestCase {
         func listed(_ expected: String) async throws -> String? {
             var value: String?
             for _ in 0..<100 {
-                value = try? await webView.evaluateJavaScript(names) as? String
-                if value == expected { break }
+                if !webView.isLoading {
+                    value = try? await webView.evaluateJavaScript(names) as? String
+                    if value == expected { break }
+                }
                 try await Task.sleep(nanoseconds: 100_000_000)
             }
             return value
