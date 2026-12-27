@@ -617,7 +617,7 @@
     "blanc/browser/ui/app_menus_mac.mm": "518d3d6b70f042f4e7bdf68ffc011a49ffb9986a54ccb9d0ca78a42f8d5c70a8",
     "blanc/browser/ui/billboard_clock_settings.inc": "466c3b0420553382893310464faa5728c81448815a00c61f69b3ff73e9b99bcf",
     "blanc/browser/ui/blanc_extensions_branding.h": "907e117b40480a8d6d89af30db4782ab09a4bff20eee0acec7093d582f7036db",
-    "blanc/browser/ui/blanc_prototype_ui.cc": "e9fabf648789cc1d0b6080328425f6c588885bdb59ff0edeea789adc7119fded",
+    "blanc/browser/ui/blanc_prototype_ui.cc": "a2a97f9c5ceeb5e47d6b149bac08c9b23f7dd250607196e829c429ca4f6a5394",
     "blanc/browser/ui/blanc_prototype_ui.h": "b783fd7671e72f4cd69aa39ae32bcd8fe25eaba5975744e188e63a40491ee352",
     "blanc/browser/ui/blanc_quiet_media.h": "f7fadb778aef96b28c8fb80dda2104897789b510ad2a34abc5adf9cde8761c5f",
     "blanc/browser/ui/blanc_quiet_probe.h": "47467fe0a2004e804cda235613a0aea6b88d494b84b3608bf6af991a6aa07dfd",

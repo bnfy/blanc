@@ -34,6 +34,23 @@ hardware stays pending.
   Linux x64 prototype, launched without a sandbox: it passes, and both of its parts fail on the
   December 26 nightly prototype. Not run on macOS or Windows yet.
 
+- **2026-12-27 — Split View's corner labels follow the focused pane again, and the suite follows Blanc 2 (V42); unreleased.**
+  Night `20261227-0820` failed six cases after the evening's Blanc 2 refresh.
+  *The bug* (split-view:76). The focused pane's corner holds only its × and the other
+  one names its site, and both sizes come from `AdjustSplitLayout`. Chromium's
+  `SetActiveIndex` moves the active pane without a layout. Until `5bf54b199` the
+  Island reported a new width on every focus change, which asked for one; since it
+  measures both widths ahead, nothing did, so the first pane kept a wide empty corner
+  and the second's name was cut to nothing. The window's tab observer now asks for the
+  layout, and the layout has the Island redraw at once. `tests/native-split-corners.mjs`
+  checks the first pane, the second and the first again.
+  *The tests.* V42: Glance's Change picker opens 10 px from the card's Change button
+  (glance:7 and :45), and the group menu hides Move Group to Space until a Space
+  exists instead of leaving it out (F41:673). The utility sheet's canvas is the shared
+  palette's `#FCFCFB` (internal-pages:72). Customize is opened once the Start Page has
+  its first layout (newtab-layouts:194): the page is `visibility: hidden` until then,
+  and a hidden button takes no focus, so nobody can press it that early either.
+
 - **2026-12-26 — The protected-video notice shows for what Blanc can't play, SoundCloud's locked tracks included, and not beside media that works; unreleased.**
   Ordinary players ask about protected playback too, so CNN's front page showed the
   notice over videos that play, and SoundCloud showed it over a player that works.

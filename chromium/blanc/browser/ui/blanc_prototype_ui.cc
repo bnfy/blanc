@@ -2261,6 +2261,8 @@ class Owner : public base::SupportsUserData::Data,
   base::DictValue split_geometry;
   std::array<int, 2> split_corner_widths = {240, 240};
   std::vector<gfx::Rect> split_hit_regions;
+  // The pane the split was last laid out as active.
+  int split_active_pane = -1;
   std::string page_tint;
 
   // The tab's committed favicon as a data URL, encoded once per distinct
@@ -2642,6 +2644,11 @@ class Owner : public base::SupportsUserData::Data,
     UpdatePersistentSplitFocus(browser);
     SyncActive();
     SyncExtensionsPrivacy(this);
+    // Chromium moves a split's active pane without a layout, but the corner
+    // labels are laid out by which pane that is (AdjustSplitLayout).
+    if (!split_geometry.empty())
+      if (auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser))
+        browser_view->multi_contents_view()->InvalidateLayout();
     auto* host = view ? view->GetWebContents() : nullptr;
     if (host && host->GetLastCommittedURL() ==
         GURL("chrome://blanc-prototype/host.html") &&
@@ -17748,6 +17755,9 @@ void AdjustSplitLayout(const MultiContentsView* view, views::ProposedLayout* lay
   owner->split_geometry = base::DictValue().Set("mode", columns ? "columns" : rows ? "rows" : "focus")
       .Set("headers", std::move(headers)).Set("frames", std::move(frames)).Set("divider", encode(gutter))
       .Set("originX", origin.x() + 8).Set("usableWidth", std::max(1, card_width - 8));
+  // Draw the corners at their new sizes now, not at the next snapshot poll.
+  const int active_pane = view->GetActiveIndex();
+  if (std::exchange(owner->split_active_pane, active_pane) != active_pane) RefreshHostSoon(owner);
 }
 
 void StepExtensionsPillSlide(Owner* owner) {
