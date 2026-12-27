@@ -27,7 +27,7 @@
   if (isPrivate) {
     document.documentElement.dataset.theme = 'private';
     const back = document.getElementById('ptBackLink');
-    if (back) back.href = 'newtab.html?private=1';
+    if (back) back.href = 'blanc://newtab/?private=1';
   }
 
   const prefersReducedMotion = () =>
@@ -434,6 +434,10 @@
       if (show) any = true;
     }
     toolOptionsEl.hidden = !any;
+    // Stamps have their own size and angle. Retain the brush settings for
+    // when the user switches back, even if the rails move in Split View.
+    sizeField.hidden = state.tool === 'stamp';
+    previewPigment();
     if (!split.matches && any) tray.scrollTop = 0;
   }
 
@@ -466,27 +470,57 @@
   function syncSwatches() {
     const activeHex = state.color.toLowerCase();
     customColorInput.value = activeHex;
+    previewPigment();
     colorBtn.style.setProperty('--swatch-color', activeHex);
     for (const btn of swatchesEl.querySelectorAll('.pt-swatch')) {
       btn.setAttribute('aria-checked', btn.dataset.color === activeHex ? 'true' : 'false');
     }
   }
 
-  function renderPatternTile(canvasEl, patternId, color) {
+  function patternFor(ctx, patternId, color) {
     const meta = T.PATTERNS.find((p) => p.id === patternId);
     const tile = T.buildPatternTileData(patternId, color, meta?.tile || 16);
-    const ctx = canvasEl.getContext('2d');
     const off = document.createElement('canvas');
     off.width = tile.width;
     off.height = tile.height;
     off.getContext('2d').putImageData(new ImageData(tile.data, tile.width, tile.height), 0, 0);
+    return ctx.createPattern(off, 'repeat') || color;
+  }
+
+  function renderPatternTile(canvasEl, patternId, color) {
+    const ctx = canvasEl.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
-    const pat = ctx.createPattern(off, 'repeat');
-    if (pat) {
-      ctx.fillStyle = pat;
-      ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
+    ctx.fillStyle = patternFor(ctx, patternId, color);
+    ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
+  }
+
+  // A pigment sample on its own paper. Never draw into the document or its
+  // live stroke layer, which can already be in use by a pen.
+  const sample = document.getElementById('ptStrokeSample');
+  const brushSampleHeight = sample.height;
+  function previewPigment() {
+    // Give the stamp a taller backing store so it stays sharp when rotated.
+    const height = state.tool === 'stamp' ? 144 : brushSampleHeight;
+    if (sample.height !== height) sample.height = height;
+    const ctx = sample.getContext('2d');
+    ctx.clearRect(0, 0, sample.width, sample.height);
+    if (state.tool === 'stamp') {
+      Stamps.renderStamp(ctx, state.activeStamp, sample.width / 2, sample.height / 2, {
+        size: 56 + state.stampSize * .28,
+        rotationDeg: state.stampRotation,
+        color: state.color,
+        opacity: state.opacity,
+      });
+      return;
     }
+    ctx.strokeStyle = state.patternId ? patternFor(ctx, state.patternId, state.color) : state.color;
+    ctx.globalAlpha = state.opacity;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = state.size;
+    ctx.beginPath();
+    ctx.moveTo(26, 50);
+    ctx.bezierCurveTo(94, -24, 125, 104, 214, 26);
+    ctx.stroke();
   }
 
   function syncPatternButtons() {
@@ -521,6 +555,7 @@
   function selectPattern(patternId, { silent = false } = {}) {
     state.patternId = patternId || null;
     syncPatternButtons();
+    previewPigment();
     if (!silent) Sound.play('patternPick');
   }
 
@@ -603,9 +638,10 @@
       const stampName = activeStampCategory === 'custom' ? stamp.name : catalogName('stamp', stamp);
       btn.setAttribute('aria-label', stampName);
       const c = document.createElement('canvas');
-      c.width = 48;
-      c.height = 48;
-      Stamps.renderStamp(c.getContext('2d'), stamp, 24, 24, { size: 36, color: state.color });
+      // Tiles fit within 64 CSS pixels. Render the paths at 3x, including
+      // when a window moves between displays. Custom stamps get 9px per cell.
+      c.width = c.height = 192;
+      Stamps.renderStamp(c.getContext('2d'), stamp, 96, 96, { size: 144, color: state.color });
       btn.appendChild(c);
       btn.addEventListener('click', () => {
         state.activeStamp = stamp;
@@ -662,8 +698,8 @@
     }
 
     const pctx = makerPreview.getContext('2d');
-    pctx.clearRect(0, 0, 64, 64);
-    Stamps.renderStamp(pctx, { kind: 'custom', gridSize: 16, pixels }, 32, 32, { size: 52 });
+    pctx.clearRect(0, 0, makerPreview.width, makerPreview.height);
+    Stamps.renderStamp(pctx, { kind: 'custom', gridSize: 16, pixels }, 96, 96, { size: 160 });
   }
 
   function paintMakerAt(event, eraseOverride = false) {
@@ -1166,10 +1202,12 @@
   stampSizeInput.addEventListener('input', () => {
     state.stampSize = Number(stampSizeInput.value) || 56;
     stampSizeVal.textContent = String(state.stampSize);
+    previewPigment();
   });
   stampRotInput.addEventListener('input', () => {
     state.stampRotation = Number(stampRotInput.value) || 0;
     stampRotVal.textContent = `${state.stampRotation}°`;
+    previewPigment();
   });
 
   selButtons.flipH.addEventListener('click', () => { canvas.transformSelection('flipH'); Sound.play('toggle'); });
@@ -1214,14 +1252,17 @@
   patternSolidBtn.addEventListener('click', () => selectPattern(null));
   patternAllBtn.addEventListener('click', () => togglePopover(patternsPopover));
 
-  sizeInput.addEventListener('input', () => {
+  function syncSize() {
     state.size = Number(sizeInput.value) || 14;
     sizeValue.textContent = String(state.size);
-  });
+    previewPigment();
+  }
+  sizeInput.addEventListener('input', syncSize);
   opacityInput.addEventListener('input', () => {
     const pct = Number(opacityInput.value) || 100;
     state.opacity = Math.max(0.15, Math.min(1, pct / 100));
     opacityValue.textContent = `${pct}%`;
+    previewPigment();
   });
 
   fingerToggleBtn.addEventListener('click', () => {
@@ -1835,11 +1876,13 @@
     if (swatLivesEl.childElementCount !== st.maxLives) {
       swatLivesEl.textContent = '';
       for (let i = 0; i < st.maxLives; i += 1) {
-        const dot = document.createElement('span');
-        dot.className = 'pt-swat-heart';
-        swatLivesEl.appendChild(dot);
+        const heart = document.createElement('span');
+        heart.className = 'pt-swat-heart';
+        swatLivesEl.appendChild(heart);
       }
     }
+    const livesLabel = `${t('paint.swat.lives')} ${st.lives}/${st.maxLives}`;
+    if (swatLivesEl.getAttribute('aria-label') !== livesLabel) swatLivesEl.setAttribute('aria-label', livesLabel);
     [...swatLivesEl.children].forEach((el, i) => el.classList.toggle('lost', i >= st.lives));
 
     swatTitleOverlay.hidden = st.status !== 'title';
@@ -2059,14 +2102,9 @@
       Sound.play('modeSwitch');
     } else if (key === 'f') { setZen(!state.zen); Sound.play('toggle'); }
     else if (key === '0') canvas.fitToStage();
-    else if (key === '[') {
-      state.size = Math.max(2, state.size - 2);
-      sizeInput.value = String(state.size);
-      sizeValue.textContent = String(state.size);
-    } else if (key === ']') {
-      state.size = Math.min(48, state.size + 2);
-      sizeInput.value = String(state.size);
-      sizeValue.textContent = String(state.size);
+    else if (key === '[' || key === ']') {
+      sizeInput.value = String(state.size + (key === '[' ? -2 : 2));
+      syncSize();
     } else if ((key === 'backspace' || key === 'delete') && canvas.hasSelection()) {
       event.preventDefault();
       canvas.transformSelection('delete');

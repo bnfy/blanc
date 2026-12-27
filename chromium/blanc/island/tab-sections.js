@@ -173,9 +173,10 @@
     const source = url.startsWith('view-source:') ? url.slice('view-source:'.length) || null : null;
     try {
       const u = new URL(source ?? failedPageUrl(url) ?? url);
-      // Use the same public address as a shared deal, without the deal or private query.
-      if (u.protocol === 'chrome:' && u.host === 'blanc-prototype' && u.pathname === '/pages/mahjong.html') {
-        return 'blanc://mahjong';
+      // Show the public studio/game address without the deal or private query.
+      if (u.protocol === 'chrome:' && u.host === 'blanc-prototype') {
+        if (u.pathname === '/pages/mahjong.html') return 'blanc://mahjong';
+        if (u.pathname === '/pages/paint.html') return 'blanc://canvas';
       }
       if (u.protocol === 'blanc:') return `blanc://${u.host}`;
       return stripWww ? u.host.replace(/^www\./, '') : u.host;
