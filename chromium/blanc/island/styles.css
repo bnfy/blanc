@@ -4445,54 +4445,102 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 :root[data-space-tint="island"] .space-mark[data-state="space"] .space-mark-name { display: none; }
 :root[data-space-tint="frame"] #strip { background-image: linear-gradient(180deg, var(--space-band-wash, transparent), transparent); }
 
-/* Group menu (tab group colors spec §6): the name, the color row and the
-   group actions, beside the header that opened it. The ⌘L panel hosts it in
-   place; from the side list it is the whole 'group-menu' overlay. */
+/* Group editor. The name and the palette stay together above the commands. */
 .group-menu {
-  position: fixed;
-  z-index: 6;
   left: var(--group-menu-left, 8px);
   top: var(--group-menu-top, 8px);
-  width: 260px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  font-family: var(--font-text);
-  color: var(--text);
-  background: var(--surface-raised);
-  border: var(--panel-edge);
-  border-radius: var(--island-panel-radius);
-  box-shadow: var(--shadow-popover);
   pointer-events: auto;
 }
-.group-menu[hidden] { display: none; }
-.group-menu-name {
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: var(--muted-surface);
-  color: var(--text);
-  font-size: 13.5px; font-weight: 400; line-height: 1;
+.group-menu[hidden],
+.group-menu-action[hidden] { display: none; }
+.group-menu-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 2px;
+  padding: 5px 6px 5px 11px;
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--card-border), 0 2px 3px rgb(0 0 0 / 4%);
 }
-.group-menu-name:focus { outline: none; border-color: var(--text-dim); }
-.group-menu-notice { padding: 0 2px; color: var(--text-dim); font-size: 11.5px; font-weight: 400; line-height: 1.4; }
-.group-menu-notice[hidden] { display: none; }
-.group-menu-colors { display: flex; justify-content: space-between; padding: 2px 4px; }
-.ws-swatch.none { background: var(--muted-surface); box-shadow: inset 0 0 0 1px var(--border); }
+.group-menu-field:focus-within {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--group-color) 62%, var(--surface));
+}
+.group-menu-field > svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  stroke: color-mix(in srgb, var(--group-color) 78%, var(--text));
+  fill: color-mix(in srgb, var(--group-color) 18%, transparent);
+}
+.group-menu-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 650 14px/1.35 var(--font-text);
+}
+.group-menu-name::selection { background: color-mix(in srgb, var(--group-color) 26%, var(--surface)); color: var(--text); }
+.group-menu-name:focus-visible { outline: none; }
+.group-menu-done {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--canvas);
+}
+.group-menu-done:hover { background: color-mix(in srgb, var(--text) 85%, var(--canvas)); }
+.group-menu-notice {
+  margin: 7px 10px;
+  color: color-mix(in srgb, var(--danger) 72%, var(--text));
+  font-size: 12px;
+  font-weight: 550;
+}
+.group-menu-colors {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 12px 8px 11px;
+}
+.group-menu-colors .ws-swatch {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: white;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 15%, transparent);
+}
+.group-menu-colors .ws-swatch[aria-checked="true"]::after { box-shadow: 0 0 0 1.5px var(--text); }
+.group-menu-colors .ws-swatch:not([aria-checked="true"]) svg { display: none; }
+.group-menu-colors .ws-swatch:hover { transform: scale(1.08); }
+.group-menu-colors .ws-swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.ws-swatch.none { background: var(--muted-surface); }
 .ws-swatch.none::before {
   content: '';
   position: absolute;
-  left: 50%;
-  top: 3px;
-  bottom: 3px;
   width: 1.5px;
+  height: 15px;
   background: var(--text-dim);
-  transform: translateX(-50%) rotate(45deg);
+  transform: rotate(45deg);
 }
-.group-menu-actions { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; border-top: 1px solid var(--border); }
-.group-menu-action:disabled { color: var(--text-dim); cursor: default; background: none; }
+.group-menu-actions::before,
+.group-menu-actions hr {
+  content: '';
+  display: block;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  margin: 5px 10px;
+}
+.group-menu > .group-menu-action { font-weight: 650; }
+.group-menu-action [data-icon="chevron-right"],
+.group-menu-action [data-icon="check"] { margin-inline-start: auto; }
 body[data-mode="group-menu"] { background: transparent; }
 
 /* The ⋮ on a group header shows on hover and keyboard focus, and while its
@@ -4525,6 +4573,13 @@ body[data-mode="group-menu"] { background: transparent; }
 .vertical-tabs-group-more:hover,
 .vertical-tabs-group-more:focus-visible { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); outline: none; }
 
+.island-ghead.menu-open .ghead-more,
+.vertical-tabs-group-row.menu-open .vertical-tabs-group-more {
+  color: var(--text);
+  background: var(--surface);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--card-border);
+}
 .island-ghead .ghead-more + .ghead-kbd { margin-left: 4px; }
 .vertical-tabs-group-row { position: relative; display: flex; align-items: center; gap: 2px; }
 .vertical-tabs-group-row:not(:is(:hover, :focus-within, .menu-open)) .vertical-tabs-group-more {

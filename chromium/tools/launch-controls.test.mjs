@@ -597,6 +597,145 @@ async function openDesktop(t, state = {}, locale = 'en') {
   return page;
 }
 
+async function openGroupEditor(t, {rail = false, mode = 'light', locale = 'en', width = 1060, height = 620, spaces = true} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: async page => {
+    await page.emulateMedia({colorScheme: mode});
+    await page.setViewportSize({width, height});
+    await page.addInitScript(({rail, locale, spaces}) => {
+      window.__blancUiLanguage = locale;
+      if (rail) localStorage.setItem('blanc.prototype.tabLayout', 'vertical');
+      window.desktopFixture = {
+        ...(rail && {tabLayout: 'vertical', verticalTabsWidth: 248}), spaceName: spaces ? 'home' : null,
+        groups: [{id: 'g', name: 'Design inspiration', color: '#6757a3'}, {id: 'h', name: 'Weekend', collapsed: true}],
+        tabs: [
+          {id: '1', title: 'Start Page', url: 'blanc://newtab/'},
+          {id: '2', title: 'Design notes', url: 'https://studio.test/', groupId: 'g'},
+          {id: '3', title: 'Photography', url: 'https://photos.test/', groupId: 'g'},
+          {id: '4', title: 'Architecture', url: 'https://architecture.test/', groupId: 'g'},
+          {id: '5', title: 'Weekend plans', url: 'https://weekend.test/', groupId: 'h'},
+        ],
+      };
+      window.spaceReplies = {rail: 248, ...(spaces && {
+        spaceMeta: {meta: {order: ['home', 'reading'], items: {
+          home: {name: 'Home', tabCount: 5}, reading: {name: 'Reading list', tabCount: 7},
+        }}, elsewhere: [], held: []},
+      })};
+    }, {rail, locale, spaces});
+  }});
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.groupCalls = [];
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (method === 'geometry') window.groupBounds = args.slice(4, 8);
+      if (['setGroupColor', 'renameGroup', 'closeGroup', 'spaceMoveTabs', 'ungroupGroup'].includes(method))
+        window.groupCalls.push([method, ...args]);
+      const group = window.desktopFixture.groups[0];
+      if (method === 'setGroupColor') group.color = args[1];
+      if (method === 'renameGroup') {
+        const duplicate = args[1] === 'Weekend';
+        window.spaceReplies.renameGroup = duplicate ? {ok: false, error: 'duplicate'} : {ok: true};
+        if (!duplicate) group.name = args[1];
+      }
+      if (method === 'spaceMoveTabs') window.spaceReplies.spaceMoveTabs = {ok: true, movedCount: 3};
+      send(kind, [id, method, args]);
+    };
+  });
+  const strip = page.frameLocator('#strip');
+  const overlay = page.frameLocator('#overlay');
+  await strip.locator('#islandPill').waitFor();
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', true));
+  if (!rail) await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
+  const trigger = rail ? strip.locator('.vertical-tabs-group[data-group-id="g"] .vertical-tabs-group-more')
+    : overlay.locator('.island-ghead[data-group-id="g"] .ghead-more');
+  const menu = overlay.locator('#groupMenu');
+  await trigger.waitFor();
+  return {page, overlay, trigger, menu};
+}
+
+test('Group editor keeps native Island glass, extends hit bounds and applies color from the keyboard', async t => {
+  const {page, overlay, trigger, menu} = await openGroupEditor(t);
+  const panel = overlay.locator('#islandPanel');
+  const name = menu.getByRole('textbox');
+  await trigger.locator('..').click({button: 'right'});
+  await name.waitFor();
+  await expectGlassBounds(page, panel);
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  const box = await menu.boundingBox();
+  await page.waitForFunction(bottom => window.groupBounds?.[1] + window.groupBounds?.[3] >= bottom - 1, box.y + box.height);
+  assert.equal(await name.inputValue(), 'Design inspiration');
+  assert.equal(await menu.getByRole('radio').count(), 9);
+  await page.keyboard.press('Tab');
+  await menu.getByRole('button', {name: 'Done'}).and(menu.locator(':focus')).waitFor();
+  await page.keyboard.press('Tab');
+  await menu.locator('[aria-checked="true"]:focus').waitFor();
+  await page.keyboard.press('ArrowRight');
+  await menu.getByRole('radio', {name: 'Rose', checked: true}).waitFor();
+  await menu.getByRole('radio', {name: 'No color'}).click();
+  await name.fill('Sketches');
+  await menu.getByRole('button', {name: 'Done'}).click();
+  await menu.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.groupCalls), [
+    ['setGroupColor', 'g', '#9b4761'], ['setGroupColor', 'g', null], ['renameGroup', 'g', 'Sketches'],
+  ]);
+  await trigger.locator('..').filter({hasText: 'Sketches'}).waitFor();
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', false));
+  assert.notEqual(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+});
+
+test('Group editor blocks destructive actions on duplicate names and Escape discards a draft', async t => {
+  const {page, trigger, menu} = await openGroupEditor(t, {spaces: false});
+  await trigger.click();
+  const name = menu.getByRole('textbox');
+  await name.fill('Weekend');
+  await menu.getByText('Close Group', {exact: true}).click();
+  await menu.getByRole('status').waitFor();
+  assert.equal(await name.getAttribute('aria-invalid'), 'true');
+  assert.equal(await menu.getByText('Move Group to Space').isVisible(), false);
+  await name.fill('Unfinished');
+  assert.equal(await menu.getByRole('status').isVisible(), false);
+  await page.keyboard.press('Escape');
+  await menu.waitFor({state: 'hidden'});
+  assert.ok(await trigger.evaluate(el => el === document.activeElement));
+  assert.deepEqual(await page.evaluate(() => window.groupCalls), [['renameGroup', 'g', 'Weekend']]);
+});
+
+test('Group menu on a fresh rail anchors at its edge and moves the whole group to the chosen Space', async t => {
+  const {page, trigger, menu} = await openGroupEditor(t, {rail: true, mode: 'dark'});
+  await trigger.locator('..').hover();
+  await trigger.click();
+  const move = menu.getByText('Move Group to Space', {exact: true});
+  await move.waitFor();
+  const edge = await page.locator('#overlay').boundingBox();
+  assert.equal((await menu.boundingBox()).x, edge.x + 8);
+  await move.click();
+  assert.ok(await menu.getByRole('button', {name: 'Home'}).isDisabled());
+  await page.keyboard.press('Escape');
+  await move.waitFor();
+  await move.click();
+  await menu.getByRole('button', {name: 'Back'}).click();
+  assert.ok(await move.evaluate(el => el === document.activeElement));
+  await move.click();
+  await menu.getByRole('button', {name: 'Reading list'}).click();
+  await page.waitForFunction(() => window.groupCalls.length > 0);
+  assert.deepEqual(await page.evaluate(() => window.groupCalls), [['spaceMoveTabs', [2, 3, 4], 'reading', false, 'g']]);
+});
+
+test('Group editor fits translated commands after resize and opens the group-bound New Space editor', async t => {
+  const {page, overlay, trigger, menu} = await openGroupEditor(t, {locale: 'de', width: 760, height: 490});
+  await trigger.click();
+  await menu.waitFor();
+  await page.setViewportSize({width: 365, height: 232});
+  await page.waitForFunction(() => {
+    const el = document.getElementById('overlay').contentDocument.getElementById('groupMenu');
+    const rect = el.getBoundingClientRect();
+    return rect.x >= 0 && rect.right <= 365 && rect.bottom <= 232 && el.scrollWidth <= el.clientWidth;
+  });
+  await menu.getByText('Gruppe in Space verschieben').click();
+  await menu.getByText('Neuer Space…').click();
+  await overlay.locator('#workspaceName').waitFor();
+  assert.match(await overlay.locator('#workspaceSwitcher').innerText(), /Design inspiration/);
+});
+
 async function openTabActions(t, {locale = 'en', mode = 'light', width = 1120, height = 680, rail = false} = {}) {
   const page = await open(t, '/host.html', {beforeLoad: async page => {
     await page.emulateMedia({colorScheme: mode});

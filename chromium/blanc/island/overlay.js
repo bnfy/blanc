@@ -1085,80 +1085,109 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return row;
   }
 
-  // --- Group menu (tab group colors spec §6) ---
-  // One menu per group: its name, its color and its actions. In the panel it
-  // floats in this document beside the header; from the side list main opens
-  // the 'group-menu' mode, a transparent layer over the window, and this
-  // document shows only the menu at the header main passed.
+  // Both the Island and the rail use this single editor. The rail's overlay
+  // starts at its trailing edge, so its x coordinates are already page-local.
   const groupMenuEl = document.getElementById('groupMenu');
-  /** @type {null | { groupId: string, host: 'panel' | 'mode', cancelled: boolean }} */
   let groupMenu = null;
-  const GROUP_MENU_GAP = 4;
   const GROUP_MENU_MARGIN = 8;
-  const GROUP_MENU_KEBAB = 30; // the ⋮ button and its inset
 
   function toggleGroupMenu(groupId, header) {
     if (groupMenu?.groupId === groupId && groupMenu.host === 'panel') { closeGroupMenu(); return; }
-    const r = header.getBoundingClientRect();
-    openGroupMenu(groupId, { right: r.right, top: r.top, bottom: r.bottom }, 'panel');
+    openGroupMenu(groupId, header.getBoundingClientRect(), 'panel');
   }
 
   function openGroupMenu(groupId, anchor, host) {
     const group = groupById(groupId);
     if (!group) return;
     if (groupMenu) closeGroupMenu();
-    groupMenu = { groupId, host, cancelled: false };
-    // Escape reaches this document while the menu is open in the panel.
+    groupMenu = { groupId, anchor, host, back: null };
     if (host === 'panel') window.browserAPI.setWorkspaceSwitcherOpen(true);
     buildGroupMenu(group);
     groupMenuEl.hidden = false;
-    placeGroupMenu(anchor, host);
+    groupMenuEl.scrollTop = 0;
+    placeGroupMenu();
     document.querySelector(`#islandList .island-ghead[data-group-id="${CSS.escape(groupId)}"]`)?.classList.add('menu-open');
     const input = groupMenuEl.querySelector('.group-menu-name');
-    input.focus();
+    input.focus({preventScroll: true});
     input.select();
   }
 
-  /** Below the header (above it when there is no room). In the panel its
-   * right edge meets the header's; from the side list it starts at the ⋮
-   * and opens toward the page, as Helium's does. */
-  function placeGroupMenu(anchor, host) {
-    const width = groupMenuEl.offsetWidth;
-    const height = groupMenuEl.offsetHeight;
-    const wanted = host === 'mode' ? anchor.right - GROUP_MENU_KEBAB : anchor.right - width;
-    const left = Math.max(GROUP_MENU_MARGIN, Math.min(wanted, window.innerWidth - width - GROUP_MENU_MARGIN));
-    const below = anchor.bottom + GROUP_MENU_GAP;
-    const top = below + height <= window.innerHeight - GROUP_MENU_MARGIN
-      ? below
-      : Math.max(GROUP_MENU_MARGIN, anchor.top - GROUP_MENU_GAP - height);
-    groupMenuEl.style.setProperty('--group-menu-left', `${Math.round(left)}px`);
-    groupMenuEl.style.setProperty('--group-menu-top', `${Math.round(top)}px`);
+  function placeGroupMenu() {
+    if (!groupMenu) return;
+    const {anchor, host, groupId} = groupMenu;
+    const rail = host === 'mode';
+    const row = !rail && document.querySelector(`#islandList .island-ghead[data-group-id="${CSS.escape(groupId)}"]`);
+    const rect = row ? row.getBoundingClientRect() : anchor;
+    const width = groupMenuEl.offsetWidth, height = groupMenuEl.offsetHeight;
+    const clamp = (value, max) => Math.round(Math.max(GROUP_MENU_MARGIN, Math.min(value, max - GROUP_MENU_MARGIN)));
+    const below = rect.bottom + 4, above = rect.top - 4 - height;
+    const useAbove = below + height > innerHeight - GROUP_MENU_MARGIN && above >= GROUP_MENU_MARGIN;
+    const top = rail ? rect.top : (useAbove ? above : below);
+    groupMenuEl.style.setProperty('--group-menu-left', clamp(rail ? 0 : rect.right - width, innerWidth - width) + 'px');
+    groupMenuEl.style.setProperty('--group-menu-top', clamp(top, innerHeight - height) + 'px');
+  }
+  new ResizeObserver(placeGroupMenu).observe(groupMenuEl);
+  window.addEventListener('resize', placeGroupMenu);
+
+  function groupGlyph(icon) {
+    return document.getElementById('tabMenuIcons').content.querySelector('[data-icon="' + icon + '"]').cloneNode(true);
+  }
+
+  function groupAction(icon, label, run) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'group-menu-action';
+    button.append(groupGlyph(icon), label);
+    button.addEventListener('click', run);
+    return button;
   }
 
   function buildGroupMenu(group) {
     groupMenuEl.replaceChildren();
     groupMenuEl.setAttribute('aria-label', blancI18n.t('groupMenu.options'));
+    const field = document.createElement('div');
+    field.className = 'group-menu-field';
     const name = document.createElement('input');
     name.type = 'text';
     name.className = 'group-menu-name';
     name.value = group.name;
     name.spellcheck = false;
     name.setAttribute('aria-label', blancI18n.t('groupMenu.nameLabel'));
-    name.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') {
+    const done = document.createElement('button');
+    done.type = 'button';
+    done.className = 'group-menu-done';
+    done.setAttribute('aria-label', blancI18n.t('ws.editor.done'));
+    done.append(groupGlyph('check'));
+    done.addEventListener('click', () => commitGroupName({ close: true }));
+    field.append(groupGlyph('folder'), name, done);
+    const notice = document.createElement('div');
+    notice.className = 'group-menu-notice';
+    notice.id = 'groupNameError';
+    notice.setAttribute('role', 'status');
+    notice.hidden = true;
+    name.setAttribute('aria-describedby', notice.id);
+    name.addEventListener('input', () => {
+      notice.hidden = true;
+      name.removeAttribute('aria-invalid');
+    });
+    name.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing) {
         event.preventDefault();
         commitGroupName({ close: true });
       }
     });
-    const notice = document.createElement('div');
-    notice.className = 'group-menu-notice';
-    notice.setAttribute('role', 'status');
-    notice.hidden = true;
 
     const colors = document.createElement('div');
     colors.className = 'group-menu-colors';
     colors.setAttribute('role', 'radiogroup');
     colors.setAttribute('aria-label', blancI18n.t('groupMenu.colorLabel'));
+    function selectColor(button) {
+      field.style.setProperty('--group-color', button.dataset.color || 'var(--glyph)');
+      for (const other of colors.children) {
+        other.setAttribute('aria-checked', String(other === button));
+        other.tabIndex = other === button ? 0 : -1;
+      }
+    }
     const swatch = (hex, label) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -1166,75 +1195,137 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       button.dataset.color = hex ?? '';
       button.setAttribute('role', 'radio');
       button.setAttribute('aria-label', label);
-      button.setAttribute('aria-checked', String((group.color ?? null) === hex));
-      if (hex) button.style.setProperty('--swatch', hex);
-      button.addEventListener('click', async () => {
-        for (const other of colors.children) other.setAttribute('aria-checked', String(other === button));
-        await window.browserAPI.setGroupColor(group.id, hex);
+      button.title = label;
+      if (hex) {
+        button.style.setProperty('--swatch', hex);
+        button.append(groupGlyph('check'));
+      }
+      button.addEventListener('click', () => {
+        selectColor(button);
+        window.browserAPI.setGroupColor(group.id, hex);
       });
       return button;
     };
     colors.append(swatch(null, blancI18n.t('groupMenu.colorNone')));
     for (const preset of SpaceIdentity.PRESETS) colors.append(swatch(preset.hex, blancI18n.t(`spaces.color.${preset.id}`)));
-    colors.addEventListener('keydown', (event) => {
+    selectColor([...colors.children].find(item => item.dataset.color === group.color) || colors.firstElementChild);
+    colors.addEventListener('keydown', event => {
       const items = [...colors.children];
       const at = items.indexOf(document.activeElement);
       const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1
         : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
       if (!step || at === -1) return;
       event.preventDefault();
-      items[(at + step + items.length) % items.length].focus();
+      const next = items[(at + step + items.length) % items.length];
+      next.focus();
+      next.click();
     });
 
-    const holdsEveryTab = state.tabs.length > 0 && state.tabs.every((tab) => tab.groupId === group.id);
-    const action = (label, run, { disabled = false } = {}) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'ws-cmd group-menu-action';
-      button.textContent = label;
-      button.disabled = disabled;
-      button.addEventListener('click', async () => {
-        // A refused name keeps the menu open with its notice; nothing runs.
-        if (!(await commitGroupName({ close: false }))) return;
-        const box = button.getBoundingClientRect();
-        closeGroupMenu({ commit: false, closeOverlay: true });
-        run(box);
-      });
-      return button;
+    const actions = document.createElement('div');
+    actions.className = 'group-menu-actions';
+    const action = (icon, key, run) => groupAction(icon, blancI18n.t(key), () => runGroupAction(run));
+    const moveWindow = action('app-window', 'groupMenu.moveToNewWindow', () => window.browserAPI.moveGroupToNewWindow(group.id));
+    moveWindow.disabled = state.tabs.every(tab => tab.groupId === group.id);
+    const moveSpace = groupAction('orbit', blancI18n.t('groupMenu.moveToSpace'), () => {
+      showGroupSpaces(group.id, moveSpace, spaces);
+    });
+    moveSpace.append(groupGlyph('chevron-right'));
+    // A rail menu can be the first surface opened, before the Island has
+    // populated its own Spaces list. Never show another profile's Spaces.
+    let spaces = wsWorkspaces;
+    moveSpace.hidden = !spaces.length;
+    window.browserAPI.listWorkspaces().then(payload => {
+      spaces = payload.items;
+      moveSpace.hidden = !spaces.length;
+    }).catch(() => { moveSpace.hidden = true; });
+    actions.append(
+      action('plus', 'groupMenu.newTab', () => window.browserAPI.newTabInGroup(group.id)),
+      moveWindow, moveSpace,
+      action('minus', 'groupMenu.ungroup', () => window.browserAPI.ungroupGroup(group.id)),
+      document.createElement('hr'),
+      action('x', 'groupMenu.close', () => window.browserAPI.closeGroup(group.id)),
+    );
+    groupMenuEl.append(field, notice, colors, actions);
+  }
+
+  // An invalid name keeps the editor open and must never allow a pending
+  // close, ungroup or move to run against the wrong group.
+  async function runGroupAction(run) {
+    groupMenu.back?.();
+    if (!(await commitGroupName({ close: false }))) return;
+    closeGroupMenu({ commit: false, closeOverlay: true });
+    await run();
+  }
+
+  function showGroupSpaces(groupId, trigger, spaces) {
+    const editor = [...groupMenuEl.children];
+    const scroll = groupMenuEl.scrollTop;
+    const back = groupAction('chevron-left', blancI18n.t('groupMenu.moveToSpace'), () => groupMenu.back());
+    back.setAttribute('aria-label', blancI18n.t('contextMenu.back'));
+    groupMenu.back = () => {
+      groupMenu.back = null;
+      groupMenuEl.replaceChildren(...editor);
+      groupMenuEl.scrollTop = scroll;
+      trigger.focus();
     };
     const actions = document.createElement('div');
     actions.className = 'group-menu-actions';
-    actions.append(
-      action(blancI18n.t('groupMenu.newTab'), () => window.browserAPI.newTabInGroup(group.id)),
-      action(blancI18n.t('groupMenu.moveToNewWindow'), () => window.browserAPI.moveGroupToNewWindow(group.id), { disabled: holdsEveryTab }),
-    );
-    // Move Group to Space ▸ (D8): shown once the profile has a space, like
-    // Move to Space ▸ in the tab menu. Main lists the spaces in a native menu.
-    if (wsWorkspaces.length) {
-      actions.append(action(blancI18n.t('groupMenu.moveToSpace'),
-        (box) => window.browserAPI.openGroupSpaceMenu(group.id, { x: box.left, y: box.bottom })));
+    for (const space of spaces) {
+      const button = groupAction('orbit', space.name, () => runGroupAction(() => window.browserAPI.moveGroupToSpace(groupId, space.id)));
+      button.dataset.i18nIgnore = '';
+      button.disabled = space.active;
+      if (space.active) button.append(groupGlyph('check'));
+      actions.append(button);
     }
-    actions.append(
-      action(blancI18n.t('groupMenu.ungroup'), () => window.browserAPI.ungroupGroup(group.id)),
-      action(blancI18n.t('groupMenu.close'), () => window.browserAPI.closeGroup(group.id)),
-    );
-    groupMenuEl.append(name, notice, colors, actions);
+    const create = groupAction('plus', blancI18n.t('tabMenu.newSpace'), () => runGroupAction(() => window.browserAPI.beginNewSpaceForGroup(groupId)));
+    create.disabled = spaces.length >= 25;
+    actions.append(document.createElement('hr'), create);
+    groupMenuEl.replaceChildren(back, actions);
+    groupMenuEl.scrollTop = 0;
+    (actions.querySelector('button:enabled') || back).focus({preventScroll: true});
   }
+
+  function escapeGroupMenu() {
+    if (!groupMenu) return false;
+    if (groupMenu.back) groupMenu.back();
+    else closeGroupMenu({commit: false, closeOverlay: true, reason: 'escape'});
+    return true;
+  }
+  groupMenuEl.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' && groupMenu?.back) {
+      event.preventDefault();
+      groupMenu.back();
+    } else if (event.key === 'Tab') {
+      const controls = [...groupMenuEl.querySelectorAll('input, button:enabled:not([hidden])')].filter(el => el.tabIndex >= 0);
+      const first = controls[0], last = controls.at(-1);
+      if (event.shiftKey && event.target === first) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && event.target === last) { event.preventDefault(); first.focus(); }
+    }
+  });
 
   /** Save the typed name if it changed. A name another group has keeps the
    * menu open with the refusal; resolves false then. */
   async function commitGroupName({ close }) {
-    if (!groupMenu) return true;
+    if (!groupMenu || groupMenu.saving) return false;
+    const editor = groupMenu;
     const group = groupById(groupMenu.groupId);
     const input = groupMenuEl.querySelector('.group-menu-name');
     const value = input?.value ?? '';
     if (group && value.trim() && value !== group.name) {
-      const result = await window.browserAPI.renameGroup(group.id, value);
+      editor.saving = true;
+      let result;
+      try {
+        result = await window.browserAPI.renameGroup(group.id, value);
+      } finally {
+        editor.saving = false;
+      }
+      if (editor !== groupMenu || input.value !== value) return false;
       if (result && result.ok === false && result.error === 'duplicate') {
         const notice = groupMenuEl.querySelector('.group-menu-notice');
         if (notice && groupMenu) {
           notice.textContent = blancI18n.t('groupMenu.duplicate', { name: value.trim() });
           notice.hidden = false;
+          input.setAttribute('aria-invalid', 'true');
           input.focus();
         }
         return false;
@@ -1249,6 +1340,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   function closeGroupMenu({ commit = true, closeOverlay = false, reason = null } = {}) {
     if (!groupMenu) return;
     const { host, groupId } = groupMenu;
+    if (commit && groupMenu.back) groupMenu.back();
     if (commit) commitGroupName({ close: false });
     groupMenu = null;
     groupMenuEl.hidden = true;
@@ -3774,13 +3866,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // Main's overlay before-input owns Escape; when the workspace popover is
   // open it forwards here instead of hideOverlay so editors dismiss first.
   window.browserAPI.onOverlayEscape(() => {
+    if (escapeGroupMenu()) return;
     if (state.selectedTabIds?.length && ['panel', 'palette'].includes(mode)) { window.browserAPI.selectTab(null, 'clear'); return; }
-    if (groupMenu) {
-      const fromMode = groupMenu.host === 'mode';
-      closeGroupMenu({ commit: false });
-      if (fromMode) window.browserAPI.closeOverlay('escape');
-      return;
-    }
     if (mode === 'shield') {
       if (shieldChoosing) cancelShieldChoice();
       else window.browserAPI.closeOverlay('escape');
@@ -3925,7 +4012,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || e.isComposing) return;
+    if (escapeGroupMenu()) { e.preventDefault(); e.stopPropagation(); return; }
     if (state.selectedTabIds?.length && ['panel', 'palette'].includes(mode)) { e.preventDefault(); e.stopPropagation(); window.browserAPI.selectTab(null, 'clear'); return; }
     // Prefer the IPC path (overlay:escape from main) — main's before-input
     // consumes Escape before this listener would see it. Kept as a fallback

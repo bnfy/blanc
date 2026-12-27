@@ -965,13 +965,15 @@
     return moved.ok ? spaceResult({ workspaceId: id })
       : { ok: false, error: 'saved-not-moved', workspaceId: id, ...(await spacesPayload()) };
   }
-  async function moveTabsToSpace(ids, id) {
+  async function moveTabsToSpace(ids, id, groupId = null) {
     const list = await spaceList();
     if (!list.meta.items[id] || list.meta.deleted.includes(id)) return { ok: false, error: 'not-found', movedCount: 0 };
     const revision = selectionRevision, anchor = tabSelection.selectionAnchorId;
-    const result = await request('spaceMoveTabs', [ids.map(nativeId), id, false]);
+    // A group move carries its identity. Native checks full membership and
+    // order again before transferring anything. It is independent of selection.
+    const result = await request('spaceMoveTabs', [ids.map(nativeId), id, false, ...(groupId ? [groupId] : [])]);
     await refresh();
-    if (selectionRevision === revision) {
+    if (!groupId && selectionRevision === revision) {
       if (result.ok) clearSelection(); else retainSelection(ids, anchor);
     }
     await announceSpaces();
@@ -1739,7 +1741,10 @@
     // A row's or tile's menu (adapter.js) can hang past the panel's edge, and
     // the part outside it must take clicks and hover too (#1915).
     const tabMenu = opened ? overlay.contentDocument?.querySelector('body > .prototype-tab-menu') : null;
-    const menuBox = tabMenu?.getBoundingClientRect();
+    // Group actions can extend below a short Island too. Expand only the
+    // input region here, leaving the native glass tied to the Island panel.
+    const groupMenu = opened ? overlay.contentDocument?.getElementById('groupMenu') : null;
+    const menuBox = (tabMenu ?? groupMenu)?.getBoundingClientRect();
     const b = menuBox?.width ? (() => {
       const x = Math.min(surface.x, menuBox.x), y = Math.min(surface.y, menuBox.y);
       return { x, y, width: Math.max(surface.x + surface.width, menuBox.right) - x,
@@ -2108,6 +2113,11 @@
     }
     // The tab menu opening, closing, moving or changing its list re-reports
     // what the Island takes clicks on (reportGeometry adds the menu's area).
+    const groupMenu = win.document.getElementById('groupMenu');
+    if (groupMenu) {
+      new win.ResizeObserver(reportGeometry).observe(groupMenu);
+      new win.MutationObserver(reportGeometry).observe(groupMenu, {attributes: true, attributeFilter: ['style', 'hidden']});
+    }
     const menuChanges = new win.MutationObserver(() => reportGeometry());
     new win.MutationObserver(() => {
       menuChanges.disconnect();
@@ -3198,6 +3208,11 @@
     createSpaceWithLink,
     createSpaceWithTab: (name, identity, tabId) => createSpaceWithTab(name, identity, tabId),
     createSpaceWithTabs: (name, identity, ids) => createSpaceWithTabs(name, identity, ids),
+    moveGroupToSpace: (groupId, spaceId) => {
+      if (!groupId || !snapshot?.groups.some(group => group.id === groupId) || snapshot.spaceName === spaceId) return false;
+      const ids = snapshot.tabs.filter(tab => tab.groupId === groupId).map(tab => tab.id);
+      return ids.length ? moveTabsToSpace(ids, spaceId, groupId) : false;
+    },
     beginNewSpaceForGroup: groupId => {
       const group = snapshot.groups.find(group => group.id === groupId);
       if (!group) return false;
@@ -3257,6 +3272,8 @@
       if (reason === 'escape' && overlayDragging) return false;
       if (overlayMode === 'capture' && reason === 'escape')
         return close(false, overlayPurpose?.display ? 'display' : 'capture');
+      if (overlayMode === 'group-menu' && (reason === 'escape' || reason === 'cancel'))
+        return close(false, 'group-menu');
       if (overlayMode === 'spaces' && (reason === 'escape' || reason === 'cancel'))
         return close(false, 'spaces');
       if (overlayMode === 'glance' && reason !== 'selected') {
@@ -4385,7 +4402,12 @@
       await close();
       return true;
     },
-    escape: () => extensionsOpened ? extensionsPanel.escape() : !overlayDragging && opened ? close() : undefined,
+    escape: () => {
+      if (extensionsOpened) return extensionsPanel.escape();
+      if (overlayDragging || !opened) return;
+      if (overlay.contentDocument?.querySelector('#groupMenu:not([hidden])')) return emit('onOverlayEscape');
+      return close();
+    },
     // The utility sheet: its pages' bridge and links (pages/sheet-adapter.js),
     // native commands (History, Downloads, Favorites) and its state.
     sheetBridge, sheetLink, sheetEscape,
