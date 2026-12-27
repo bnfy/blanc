@@ -607,14 +607,33 @@ Then('the floating menu button slides in with the pill', async function () {
   assert.equal((await floatState(this, 'pill')).shown, true);
 });
 
+/** Point at the window's top edge, as someone reaching for its buttons does,
+ * and wait for them to rest. The test pointer is a fixed screen point, so once
+ * the window grows or shrinks it is off the edge and the pill rightly hides. */
+async function pointAtFloatControls(world) {
+  await frontForPointer(world);
+  let seen = null;
+  let since = 0;
+  let controls = null;
+  await waitForValue(async () => {
+    const bounds = await world.call('windowContentBounds');
+    await restCursor(world, { x: 400, y: 2 });
+    const view = await floatState(world, 'controls');
+    controls = (await floatControls(world))?.controls ?? [];
+    const ready = view?.shown === true && view.visible === true && controls.length === 3 && controls.every((b) => b.viewY > 0);
+    const now = JSON.stringify([ready, bounds, controls]);
+    if (now !== seen) { seen = now; since = Date.now(); }
+    return { ready, stillFor: Date.now() - since, bounds, view };
+  }, (value) => value.ready && value.stillFor >= 500, 'the floating window buttons to rest under the pointer', 8000);
+  return controls;
+}
+
 When('I click maximise on the floating window controls', async function () {
-  const state = await floatControls(this);
-  await clickInFloatView(this, 'controls', state.controls[1]);
+  await clickInFloatView(this, 'controls', (await pointAtFloatControls(this))[1]);
 });
 
 When('I click minimise on the floating window controls', async function () {
-  const state = await floatControls(this);
-  await clickInFloatView(this, 'controls', state.controls[0]);
+  await clickInFloatView(this, 'controls', (await pointAtFloatControls(this))[0]);
 });
 
 Then('the window is maximised', async function () {
