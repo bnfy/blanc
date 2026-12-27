@@ -407,8 +407,11 @@ function refreshTiles({ recoverFocus = false, keepHint = false } = {}) {
   focusIndex = nextFocus;
   tileButtons.forEach((button, index) => { button.tabIndex = index === focusIndex ? 0 : -1; });
 
-  const left = Math.max(0, positions.length / 2 - clearedPairs());
-  document.getElementById('mjPairs').textContent = t('mahjong.pairsLeft', { count: left });
+  const total = positions.length / 2;
+  const left = Math.max(0, total - clearedPairs());
+  const pairs = document.getElementById('mjPairs');
+  pairs.textContent = t('mahjong.pairsLeft', { count: left });
+  pairs.style.setProperty('--mj-complete', String(total ? 1 - left / total : 0));
   if (game.mode === 'tray') setDisplayedScore(game.score);
   else document.getElementById('mjScore').textContent = '—';
   paintCombo();
