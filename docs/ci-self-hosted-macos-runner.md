@@ -49,15 +49,16 @@ On December 13, 2026, the owner chose direct runners on the Mac Studio over the 
 - The runners start with launchd's PATH plus `/opt/homebrew/bin`. The jobs bring Node through `setup-node`.
 - To fall back to GitHub-hosted runners at once, delete `MAC_RUNNER_LABELS`.
 
-### One runner for desktop windows and the iPhone suite
+### One runner for the jobs that open Blanc windows
 
 The three runners share `blanc-ci`'s one login session, so they share one screen and one keyboard focus. Two Electron test apps running at once take focus from each other. Blanc closes the uBO popup when its window loses focus, as it should, so a popup that opened in one job was closed while its test waited for it. `desktop (macos-15)` failed this way on two overlapping jobs on December 16, 2026 ("timed out waiting for popup for logger", and "… for outside click"). Since December 12, desktop jobs that ran alone on the Studio had passed 9 of 9, and those overlapping another had failed 3 of 6.
 
 - `blanc-studio-1` also carries the label `blanc-gui`, and the repository variable `MAC_GUI_RUNNER_LABELS` (`["self-hosted","macOS","ARM64","blanc-gui"]`) names it.
-- The `workspace-regressions` and `favorites-import` macOS legs (parity-guards.yml) run there, as does the Studio iPhone job. They queue behind each other so the three clones cannot overlap a desktop window test. `xctest-ipad` can use any of the three runners. `test/unit/ci-self-hosted-mac.test.js` holds this.
-- Deleting `MAC_GUI_RUNNER_LABELS` lets those jobs use all three runners through `MAC_RUNNER_LABELS`. That also allows the desktop tests and iPhone suite to overlap.
+- The `workspace-regressions` and `favorites-import` macOS legs (parity-guards.yml) run there, so they queue behind each other instead of overlapping. Both iOS jobs keep all three runners. On December 27, 2026 the iPhone job was briefly held to this one, and in its first CI run it waited for the iPad job that had taken it while the other two sat idle. `test/unit/ci-self-hosted-mac.test.js` holds this.
+- Deleting `MAC_GUI_RUNNER_LABELS` lets those jobs use all three runners through `MAC_RUNNER_LABELS`.
 - `scripts/ci-studio-runners.sh install` gives `blanc-studio-1` the label when it registers it.
 - Those jobs wait for `blanc-studio-1` alone. If it is offline while the others are up (`scripts/ci-studio-runners.sh status` shows each runner), they queue until it returns: delete `MAC_GUI_RUNNER_LABELS` to let any runner take them.
+- The desktop window jobs run on the Studio only nightly and by hand, so an iPhone suite overlaps one only if a push lands then. A scheduled `workspace-regressions` job failed two menu checks beside a full iPhone suite on December 27, 2026; whether the load caused it is unproven.
 - Not yet known: whether the iPad Simulator (`xctest-ipad`, on any runner) can take focus the same way when Simulator comes to the front. No desktop job overlapped one between December 12 and 16, 2026. If a desktop failure ever does, route `xctest-ipad` to `blanc-gui` too.
 
 ### The iPhone suite (December 27, 2026)
@@ -102,7 +103,7 @@ Day to day: `status` shows the loop, the VMs and the runners GitHub sees. `rebui
 1. **Confirm the runner is ready.** In GitHub → Settings → Actions → Runners, it should show as *Idle*, labelled `self-hosted, macOS, ARM64, blanc-ci`.
 2. **Approve fork workflows.** In Settings → Actions → General → *Fork pull request workflows from outside collaborators*, choose **Require approval for all outside collaborators**. The workflows already keep forks off the Mac; this stops an unknown contributor's workflow changes from running at all until you've looked.
 3. **Add the variable.** In Settings → Secrets and variables → Actions → *Variables* → **New repository variable**, set the name to `MAC_RUNNER_LABELS` and the value to `["self-hosted","macOS","ARM64","blanc-ci"]`. It must be valid JSON; the workflows read it with `fromJSON`.
-4. **Check a pull request.** On a same-repository PR changing the iPhone app, the *Set up job* log for `xctest` should name the GUI runner when configured. The desktop unit jobs should show hosted runners.
+4. **Check a pull request.** On a same-repository PR changing the iPhone app, the *Set up job* log for `xctest` should name one of your runners. The desktop unit jobs should show hosted runners.
 5. **Measure the queue.** After a day, `npm run ci:queue -- --since=<the day you switched>` shows queue times per runner label. Compare `macos-15` / `macos-latest` with `self-hosted,macOS,ARM64,blanc-ci`.
 
 ## If something goes wrong

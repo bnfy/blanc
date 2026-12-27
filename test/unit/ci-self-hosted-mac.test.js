@@ -69,7 +69,7 @@ test('the iPhone nightly, forks and unconfigured jobs always use hosted macOS', 
           } };
           const hosted = !shared || event === 'schedule' || (event === 'pull_request' && repo !== github.repository);
           const vars = { MAC_RUNNER_LABELS: shared, MAC_GUI_RUNNER_LABELS: gui };
-          assert.deepEqual(route(vars, github, JSON.parse), hosted ? 'macos-26' : JSON.parse(gui || shared));
+          assert.deepEqual(route(vars, github, JSON.parse), hosted ? 'macos-26' : JSON.parse(shared));
         }
       }
     }
@@ -108,7 +108,7 @@ test('the parity macOS legs stay nightly even with the self-hosted Mac', () => {
   }
 });
 
-test('the iPhone and desktop window jobs share one GUI runner on the Mac Studio', () => {
+test('the jobs that open Blanc windows share one GUI runner on the Mac Studio', () => {
   // The Studio's runners share one login session, so two Electron test apps
   // running at once take focus from each other, and Blanc rightly closes the
   // uBO popup when its window loses focus (December 16, 2026). These jobs go to
@@ -120,14 +120,15 @@ test('the iPhone and desktop window jobs share one GUI runner on the Mac Studio'
     assert.ok(block, `${file} ${job}`);
     return block.split('\n').find((line) => /^\s*runs-on:/.test(line));
   };
-  for (const [file, job] of [['ios.yml', 'xctest'], ['parity-guards.yml', 'workspace-regressions'], ['parity-guards.yml', 'favorites-import']]) {
+  for (const [file, job] of [['parity-guards.yml', 'workspace-regressions'], ['parity-guards.yml', 'favorites-import']]) {
     const line = jobLine(file, job);
     assert.ok(line.includes(GUI), `${file} ${job}: ${line.trim()}`);
     assert.ok(line.includes(FORK_GUARD), `${file} ${job} still refuses forks`);
   }
-  // The iPad smoke can still use any runner.
+  // Jobs that open no Blanc window keep every runner. The iPhone job queued
+  // behind the iPad job when it was held to this one (December 27, 2026).
   assert.ok(!read('unit-tests.yml').includes('MAC_GUI_RUNNER_LABELS'));
-  assert.ok(!jobLine('ios.yml', 'xctest-ipad').includes('MAC_GUI_RUNNER_LABELS'));
+  assert.ok(!read('ios.yml').includes('MAC_GUI_RUNNER_LABELS'));
   const studio = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts', 'ci-studio-runners.sh'), 'utf8');
   const gui = JSON.parse(studio.match(/^GUI_LABELS_JSON='(.+)'$/m)[1]);
   const shared = JSON.parse(studio.match(/^LABELS_JSON='(.+)'$/m)[1]);

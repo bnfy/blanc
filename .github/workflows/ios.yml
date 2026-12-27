@@ -86,9 +86,9 @@ jobs:
     # the same suite in December 2026, one test after another. The nightly run
     # stays on GitHub's, whose image runs iOS 26, so both versions are tested.
     # Forks, and every run while MAC_RUNNER_LABELS is unset, use GitHub's too.
-    # Use the GUI runner when configured so desktop window tests cannot
-    # overlap the three clones in the same login session.
-    runs-on: ${{ (vars.MAC_RUNNER_LABELS != '' && github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.MAC_GUI_RUNNER_LABELS || vars.MAC_RUNNER_LABELS) || 'macos-26' }}
+    # Any Studio runner will do: held to the GUI runner, this job waited for
+    # the iPad job that had taken it while the other two sat idle.
+    runs-on: ${{ (vars.MAC_RUNNER_LABELS != '' && github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.MAC_RUNNER_LABELS) || 'macos-26' }}
     # For GitHub's runner; the Mac Studio needs a fraction of it.
     timeout-minutes: 75
     steps:
