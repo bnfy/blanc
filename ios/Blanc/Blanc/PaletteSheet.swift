@@ -18,7 +18,9 @@ struct PaletteSheet: View {
     var islandAtTop = false
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.blancVisualTheme) private var visualTheme
-    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
+    private var style: BrowserStyle {
+        BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: manager.activeTab?.isPrivate == true)
+    }
     /// Kept by the manager, so the sheet and the panel share it (Duo-1).
     private var input: String {
         get { manager.paletteDraft }
@@ -94,8 +96,9 @@ struct PaletteSheet: View {
         .foregroundStyle(style.text)
         .tint(style.text)
         .buttonStyle(.plain)
-        .background(style.raised)
-        .presentationBackground(style.raised)
+        // ContentView provides the panel's glass. The compact-height sheet
+        // keeps the system's own material and corner treatment.
+        .modifier(PaletteBacking(sheet: placement == .sheet, style: style))
         .presentationCornerRadius(Self.sheetCornerRadius)
         .presentationDragIndicator(.hidden)
         .presentationDetents([.height(420), .large])
@@ -110,6 +113,21 @@ struct PaletteSheet: View {
         }
         .sheet(item: Binding(get: { newSpaceTab.map(SpaceEditorTarget.newWithTab) }, set: { if $0 == nil { newSpaceTab = nil } })) { target in
             SpaceEditor(manager: manager, target: target)
+        }
+    }
+
+    private struct PaletteBacking: ViewModifier {
+        let sheet: Bool
+        let style: BrowserStyle
+
+        @ViewBuilder func body(content: Content) -> some View {
+            if !sheet {
+                content
+            } else if #available(iOS 26, *) {
+                content.background(style.background.opacity(style.isPrivate ? 0.85 : 0.22))
+            } else {
+                content.presentationBackground(style.raised)
+            }
         }
     }
 
@@ -143,21 +161,24 @@ struct PaletteSheet: View {
     }
 
     private var styledList: some View {
-        listContent
+        let edge: CGFloat = placement == .panel ? 12 : 0
+        return listContent
             .listStyle(.plain)
             .environment(\.defaultMinListRowHeight, 44)
             .environment(\.defaultMinListHeaderHeight, 0)
             // Room between the panel's rounded edge and the first heading (or
             // the last row) where the list meets it; none beside the search row.
-            .contentMargins(.top, placement == .panel && !islandAtTop ? 12 : 0, for: .scrollContent)
-            .contentMargins(.bottom, placement == .panel && islandAtTop ? 12 : 0, for: .scrollContent)
+            .contentMargins(.top, islandAtTop ? 0 : edge, for: .scrollContent)
+            .contentMargins(.bottom, islandAtTop ? edge : 0, for: .scrollContent)
             .listSectionSpacing(8)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
+                // The keyboard and rotation change the system insets as the
+                // panel resizes. Feed back only the rows and our own margin.
+                geometry.contentSize.height.rounded(.up)
             } action: { _, height in
-                if height > 0 { listContentHeight = height.rounded(.up) }
+                if placement == .panel, height > 0 { listContentHeight = height + edge }
             }
     }
 
@@ -220,9 +241,13 @@ struct PaletteSheet: View {
         }
         // It starts in line with the list's headings; the collapse caret sits
         // over the rows' trailing buttons and Settings.
-        .padding(.leading, 22)
-        .padding(.trailing, 12)
-        .padding(.vertical, 8)
+        .padding(.leading, showsUrlPill ? 6 : 14)
+        .padding(.trailing, 2)
+        .padding(.vertical, 2)
+        .background(style.raised.opacity(0.82), in: Capsule())
+        .overlay(Capsule().strokeBorder(style.border.opacity(0.75), lineWidth: 0.5))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
         // Capped as Safari caps its address bar: at the largest sizes an address
         // showed a dozen letters and took the room the rows need above the keyboard.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -253,7 +278,7 @@ struct PaletteSheet: View {
                 FadingAddress(address: address, color: style.secondary)
                     .padding(.horizontal, 10)
                     .frame(height: 30)
-                    .background(style.text.opacity(0.06), in: Capsule())
+                    .background(style.selection, in: Capsule())
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                     .pointerHighlight(cornerRadius: 15)
@@ -302,7 +327,11 @@ struct PaletteSheet: View {
                 manager.createTab()
                 close()
             } label: {
-                Image(icon: "plus").font(.system(size: 17)).frame(width: 44, height: 44)
+                Image(icon: "plus").font(.system(size: 17))
+                    .foregroundStyle(style.background)
+                    .frame(width: 36, height: 36)
+                    .background(style.text, in: Circle())
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("tab.new"))
@@ -317,10 +346,12 @@ struct PaletteSheet: View {
                 .accessibilityLabel(ReaderCopy.text(manager.activeTab?.reader != nil ? "reader.exit" : "reader.enter"))
                 .accessibilityIdentifier("palette.reader")
             }
-            pageShortcut(SyncCopy.text("pagesNav.bookmarks"), icon: "bookmark", page: "bookmarks")
-            pageShortcut(SyncCopy.text("pagesNav.history"), icon: "clock.arrow.circlepath", page: "history")
-            // A gear, which reads as Settings even this small (owner, 2026-11-21).
-            pageShortcut(SyncCopy.text("pagesNav.settings"), icon: "gearshape", page: "settings")
+            HStack(spacing: 0) {
+                pageShortcut(SyncCopy.text("pagesNav.bookmarks"), icon: "bookmark", page: "bookmarks")
+                pageShortcut(SyncCopy.text("pagesNav.history"), icon: "clock.arrow.circlepath", page: "history")
+                pageShortcut(SyncCopy.text("pagesNav.settings"), icon: "gearshape", page: "settings")
+            }
+            .background(style.raised.opacity(0.52), in: Capsule())
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
@@ -354,17 +385,24 @@ struct PaletteSheet: View {
             } label: {
                 // The site's own icon where Blanc has one: a column of globes
                 // told the tabs apart only by their titles.
-                row(icon: tab.currentURL.scheme == "blanc" ? "sun.horizon" : "globe",
-                    favicon: siteIcon(tab.currentURL),
-                    title: TabTitle.display(tab),
-                    subtitle: tab.currentURL.scheme == "blanc" ? "Blanc" : tab.currentURL.host ?? tab.currentURL.absoluteString)
+                row(icon: "globe", favicon: siteIcon(tab.currentURL), title: TabTitle.display(tab),
+                    subtitle: tab.currentURL.scheme == "blanc" ? "Blanc" : tab.currentURL.host ?? tab.currentURL.absoluteString,
+                    internalPage: tab.currentURL.scheme == "blanc", active: tab.id == manager.activeTabId,
+                    privateTab: tab.isPrivate)
                     .padding(.trailing, 10)
             }
             .accessibilityAddTraits(tab.id == manager.activeTabId ? .isSelected : [])
             .accessibilityIdentifier("palette.tab")
             .accessibilityAction(named: SyncCopy.text("menu.closeTab")) { manager.closeTab(tab.id) }
             .padding(.leading, 10)
-            .background(tab.id == manager.activeTabId ? style.selection : .clear, in: RoundedRectangle(cornerRadius: 10))
+            .background {
+                if tab.id == manager.activeTabId {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(style.raised)
+                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(style.border, lineWidth: 0.5))
+                        .shadow(color: .black.opacity(0.09), radius: 3, y: 1)
+                }
+            }
             .overlay { keyHighlight(keyIndex).allowsHitTesting(false) }
         }
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 10))
@@ -389,8 +427,8 @@ struct PaletteSheet: View {
         let wash = group.color.flatMap { Color(blancHex: $0) }?.opacity(style.scheme == .dark ? 0.16 : 0.10)
             ?? style.text.opacity(style.scheme == .dark ? 0.07 : 0.035)
         return UnevenRoundedRectangle(
-            topLeadingRadius: top ? 10 : 0, bottomLeadingRadius: bottom ? 10 : 0,
-            bottomTrailingRadius: bottom ? 10 : 0, topTrailingRadius: top ? 10 : 0)
+            topLeadingRadius: top ? 18 : 0, bottomLeadingRadius: bottom ? 18 : 0,
+            bottomTrailingRadius: bottom ? 18 : 0, topTrailingRadius: top ? 18 : 0)
             .fill(wash)
             .padding(.horizontal, 12)
             .padding(.top, top ? 4 : 0)
@@ -402,8 +440,8 @@ struct PaletteSheet: View {
     /// left it almost at the panel's edge.
     private func groupHeading(_ title: String, count: Int? = nil) -> some View {
         HStack(spacing: 6) {
-            Text(title).blancFont(11, semibold: true)
-            if let count { Text("\(count)").blancNumeric(11) }
+            Text(title).blancFont(14, semibold: true, relativeTo: .subheadline).foregroundStyle(style.text)
+            if let count { TabCountBadge(count: count, style: style) }
             Spacer()
         }
         .foregroundStyle(style.secondary)
@@ -416,15 +454,18 @@ struct PaletteSheet: View {
 
     /// The row under the arrow keys, drawn apart from the current tab's.
     private func keyHighlight(_ index: Int?) -> some View {
-        RoundedRectangle(cornerRadius: 10).strokeBorder(style.text.opacity(index != nil && index == keyRow ? 0.4 : 0), lineWidth: 1)
+        RoundedRectangle(cornerRadius: 14).strokeBorder(style.text.opacity(index != nil && index == keyRow ? 0.7 : 0), lineWidth: 1.5)
     }
 
     /// The current tab is shown by its row's highlight (and VoiceOver's
     /// Selected), not a trailing dot, which said the same thing twice.
-    private func row(icon: String, favicon: UIImage? = nil, title: String, subtitle: String) -> some View {
+    private func row(icon: String, favicon: UIImage? = nil, title: String, subtitle: String,
+                     internalPage: Bool = false, active: Bool = false, privateTab: Bool = false) -> some View {
         HStack(spacing: 10) {
             Group {
-                if let favicon {
+                if internalPage {
+                    Image("BlancTwo").resizable().scaledToFit().frame(width: 20, height: 20)
+                } else if let favicon {
                     Image(uiImage: favicon).resizable().scaledToFit()
                         .frame(width: 18, height: 18)
                         .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
@@ -433,17 +474,23 @@ struct PaletteSheet: View {
                         .foregroundStyle(style.secondary)
                 }
             }
-            .frame(width: 24)
+            .frame(width: 30, height: 30)
+            .background(style.text.opacity(0.055), in: RoundedRectangle(cornerRadius: 9))
+            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 // At the accessibility sizes one line held two words: the title
                 // takes two, and the site under it (often the same words) goes,
                 // so the rows above the keyboard still show more than a couple.
-                Text(title).blancFont(15).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                Text(title).blancFont(15, semibold: active).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                 if !typeSize.isAccessibilitySize {
-                    Text(subtitle).blancFont(11).foregroundStyle(style.secondary).lineLimit(1)
+                    Text(subtitle).blancFont(12, relativeTo: .caption).foregroundStyle(style.secondary).lineLimit(1)
                 }
             }
             Spacer(minLength: 4)
+            if privateTab {
+                Image(icon: "eye.slash").font(.system(size: 15))
+                    .accessibilityLabel(SyncCopy.text("tab.privateLabel"))
+            }
         }
         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         .contentShape(Rectangle())
@@ -490,8 +537,8 @@ struct PaletteSheet: View {
                                 // their close column, so the block's contents line up.
                                 GroupDot(color: group.color, style: style).frame(width: 24).padding(.trailing, 2)
                                 Text(group.name).blancFont(13, semibold: true).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-                                Text("\(section.tabs.count)").blancNumeric(12).foregroundStyle(style.secondary)
-                                Spacer()
+                                Spacer(minLength: 2)
+                                TabCountBadge(count: section.tabs.count, style: style)
                                 Image(icon: group.collapsed ? "chevron.right" : "chevron.down")
                                     .font(.system(size: 11, weight: .semibold)).foregroundStyle(style.secondary)
                                     .frame(width: 44)
@@ -595,14 +642,36 @@ struct PaletteSheet: View {
             } else {
                 ForEach(Array(matches.enumerated()), id: \.element.id) { index, cmd in
                     Button { run(cmd) } label: {
-                        row(icon: cmd.icon, title: cmd.command, subtitle: cmd.hint)
+                        commandRow(cmd, highlighted: index == (keyRow ?? 0))
                     }
                     .overlay { keyHighlight(index).allowsHitTesting(false) }
-                    .listRowInsets(EdgeInsets(top: 15, leading: 20, bottom: 15, trailing: 20))
-                    .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
+                    .listRowInsets(EdgeInsets(top: 2, leading: 12, bottom: 2, trailing: 12))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
                 }
             }
         }
+    }
+
+    private func commandRow(_ command: SlashCommand, highlighted: Bool) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
+            Text(command.command)
+                .blancFont(14, semibold: true)
+                .foregroundStyle(highlighted ? style.background : style.text)
+                .padding(.horizontal, 9).padding(.vertical, 5)
+                .background(highlighted ? style.text : style.text.opacity(0.08),
+                            in: RoundedRectangle(cornerRadius: 9))
+                .layoutPriority(1)
+            Text(command.hint).blancFont(14).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 10).padding(.vertical, 5)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .background(highlighted ? style.raised : .clear, in: RoundedRectangle(cornerRadius: 14))
+        .contentShape(Rectangle())
+        .pointerHighlight()
     }
 
     private var switcherResults: [SyncedSwitcherResult] {

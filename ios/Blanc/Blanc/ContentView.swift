@@ -348,7 +348,9 @@ struct ContentView: View {
                 .accessibilityAddTraits(.updatesFrequently)
                 .accessibilityIdentifier("send.banner")
         }
-        UndoBanner(manager: manager, style: islandStyle)
+        // The overview owns Undo while it covers the page. Keeping an
+        // invisible second button here exposes two actions to VoiceOver.
+        if !showTabGrid { UndoBanner(manager: manager, style: islandStyle) }
     }
 
     private var islandPill: some View {
@@ -424,7 +426,7 @@ struct ContentView: View {
     /// and above the keyboard, over the page (not dimmed, as desktop's ⌘L
     /// panel). A tap outside, a drag toward the Island or Escape closes it.
     private var palettePanel: some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
         return ZStack(alignment: islandAtTop ? .top : .bottom) {
             Color.clear
                 .contentShape(Rectangle())
@@ -432,16 +434,22 @@ struct ContentView: View {
                 .onTapGesture { manager.isPalettePresented = false }
                 .accessibilityHidden(true)
             PaletteSheet(manager: manager, placement: .panel, islandAtTop: islandAtTop)
-                .environment(\.colorScheme, islandScheme)
                 .frame(maxWidth: 600)
                 // The shape goes on the panel itself, which hugs its rows,
                 // not on the 520 pt room it may grow into.
                 .clipShape(shape)
-                .overlay(shape.strokeBorder(islandStyle.border.opacity(0.7), lineWidth: 0.5))
-                .shadow(color: .black.opacity(islandScheme == .dark ? 0.25 : 0.10), radius: 10, y: 4)
-                .islandGeometry(in: islandSpace, isSource: isPalettePanelOpen, reduceMotion: reduceMotion)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("palette.panel")
+                // Only the interactive content should determine the panel's
+                // accessibility frame as results appear and disappear.
+                .background {
+                    Color.clear.islandSurface(islandStyle, in: shape)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                }
+                .environment(\.colorScheme, islandScheme)
+                .environment(\.islandGlassTint, isPrivate ? BrowserStyle.privateGlassTint(visualTheme) : nil)
+                .islandGeometry(in: islandSpace, isSource: isPalettePanelOpen, reduceMotion: reduceMotion)
                 .frame(maxHeight: 520, alignment: islandAtTop ? .top : .bottom)
                 .padding(.horizontal, 16)
                 .centeredOnScreen(safeArea)
