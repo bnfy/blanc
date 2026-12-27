@@ -256,8 +256,15 @@ final class SettingsAppearanceUITests: SettingsUITestCase {
         let buttons = [springboard.alerts.buttons["OK"], app.alerts.buttons["OK"]]
         let deadline = Date().addingTimeInterval(20)
         while Date() < deadline {
-            for ok in buttons where ok.waitForExistence(timeout: 1) { ok.tap(); return }
-            if appIcon(id).isSelected, !springboard.alerts.firstMatch.exists { return }
+            for ok in buttons where ok.waitForExistence(timeout: 1) && ok.isHittable {
+                ok.tap()
+                // A recorded tap can leave this system alert onscreen. Wait
+                // for dismissal before checking the selection, and only tap
+                // again if the confirmation is still there.
+                if ok.waitForNonExistence(timeout: 2) { return }
+            }
+            if appIcon(id).isSelected, !springboard.alerts.firstMatch.exists,
+               !app.alerts.firstMatch.exists { return }
         }
         XCTFail("iOS did not confirm the icon change")
     }
