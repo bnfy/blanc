@@ -19,7 +19,7 @@ struct TabMoveMenu: View {
                   offersSplit: IslandLayout(horizontalSizeClass, verticalSizeClass).showsSplitView)
         // Glance (F34): this tab over the current page. The grid or palette
         // it was chosen in closes, so the card shows.
-        if manager.canOpenGlance, manager.glanceCandidates.contains(where: { $0.id == tab.id }) {
+        if manager.glanceCandidates.contains(where: { $0.id == tab.id }) {
             Button(SyncCopy.text("tabMenu.glance")) {
                 close()
                 manager.showInGlance(tab.id)

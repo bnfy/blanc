@@ -346,9 +346,8 @@ mobile is a single full-screen surface with system insets.
 **Parity contract:** the island's *contents and states* (F1) are identical; its
 *placement/windowing* adapts to the platform. Independent native windows (F32)
 are a desktop-only capability unless a future tablet/foldable contract adopts
-them explicitly; the same applies to the Glance multi-pane surface (F34).
-D30 proposes that contract for the iPhone Duo's inner display (Glance and
-two-pane Split View, F53).
+them explicitly. D30 defines how iOS presents Glance (F34) on phones and
+adds two-pane Split View (F53) on a wide display.
 
 **Status:** Accepted.
 
@@ -822,22 +821,23 @@ inner display has room for surfaces D11 keeps desktop-only on phones, and D11
 left that door open for "a future tablet/foldable contract".
 
 - **Desktop:** unchanged.
-- **iOS, compact width** (every iPhone, the Duo's outer display, the inner
-  display in system Split View): the phone contract as before; Glance and
-  Split View are not offered.
-- **iOS, regular width** (the Duo's inner display; an iPad would get the same
-  layout): the Island pill stays bottom-centre with a capped width, and the
+- **iOS, compact width or height** (including iPhone in landscape):
+  Glance shows a live card above the current page. Swipe the header up to
+  open as a tab or down to dismiss. A tap outside the card dismisses it.
+  Split View needs regular width and height.
+- **iOS, regular width and height** (the Duo's inner display and iPad):
+  the Island pill stays bottom-centre with a capped width, and the
   palette opens in place as desktop's panel does. Split View (F53) shows two
   tabs side by side, never three or four; floating Glance (F34) shows one
   reference card over the page. When the phone folds, a split shows its
-  focused pane alone and returns on unfolding, and an open Glance closes.
+  focused pane alone and returns on unfolding. An open Glance adapts in place.
   Folding and unfolding never reload a page. Controls stay off the fold while
   the phone is part-folded. Multiple windows (F32) are a later step.
 - **Android:** foldables follow the same size-class rule when Android is
   built.
 
-**Parity contract:** where a regular-width iOS layout offers Split View or
-Glance, their semantics are desktop's: the focused pane is the active tab and
+**Parity contract:** where an iOS layout offers Split View or
+Glance, their semantics follow desktop. The focused pane is the active tab and
 the Island serves it, a split is one item in the tab list and the session,
 Close Split is one closed entry, private tabs are never saved, and Glance
 never crosses a workspace. Only the number of panes and the presentation
@@ -847,7 +847,8 @@ differ.
 `docs/superpowers/specs/2026-10-21-ios-iphone-duo-design.md`. Duo-1 (the
 unfolded Island and palette panel) is in the TestFlight beta and iOS 1.0;
 two-pane Split View and floating Glance (2026-11-03) are on main and
-unreleased; fold avoidance and multiple windows are not built.
+unreleased. Compact Glance is in development. Fold avoidance and multiple
+windows are not built.
 
 
 ---

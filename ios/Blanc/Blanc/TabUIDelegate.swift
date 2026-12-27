@@ -7,7 +7,7 @@ import WebKit
 final class TabUIDelegate: NSObject, WKUIDelegate {
     var onOpenChild: ((WKWebViewConfiguration, URL?) -> WKWebView?)?
     /// Glance (F34): Open Link in Glance in a link's menu, while the
-    /// manager says the layout allows it.
+    /// source page is eligible.
     var canGlance: (() -> Bool)?
     var onGlance: ((URL) -> Void)?
 

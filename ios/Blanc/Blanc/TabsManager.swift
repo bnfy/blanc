@@ -366,8 +366,21 @@ final class TabsManager {
             savedURLs = [UITestSeed.pageURL]
         }
         defer { if UITestSeed.privateTab { createTab(url: UITestSeed.pageURL, isPrivate: true) } }
-        // Glance needs the layout, which the window reports once it shows.
-        defer { if UITestSeed.glance { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [self] in showInGlance(tabs[1].id) } } }
+        if UITestSeed.glance || UITestSeed.glanceLink {
+            Task { @MainActor [self] in
+                // A cold rule-list attachment reloads pending web views. Let
+                // that finish before substituting the two local test pages.
+                for _ in 0..<100 {
+                    if contentBlocker.isReady || !contentBlocker.enabled { break }
+                    try? await Task.sleep(for: .milliseconds(50))
+                }
+                activeTab?.webView.loadHTMLString(UITestSeed.glanceSourceHTML, baseURL: UITestSeed.pageURL)
+                if UITestSeed.glance, let reference = glanceCandidates.first {
+                    showInGlance(reference.id)
+                    reference.webView.loadHTMLString(UITestSeed.glanceHTML, baseURL: reference.currentURL)
+                }
+            }
+        }
         defer { if UITestSeed.twoTabs { activeTabId = tabs.first?.id } }
         defer {
             if UITestSeed.formPage {
@@ -599,21 +612,21 @@ final class TabsManager {
         }
     }
 
-    /// A tab a page opened: last in the list and current, private when its
-    /// opener is.
+    /// New windows follow their opener. Inside Glance they replace the
+    /// reference, leaving the page underneath current.
     private func openChild(of opener: TabModel, configuration: WKWebViewConfiguration, url: URL?) -> WKWebView {
         let tab = TabModel(
             url: url ?? URL(string: "about:blank")!, configuration: configuration,
             isPrivate: opener.isPrivate, load: false)
         tab.readerAllowed = false // A page-opened child may inherit sandbox policy.
         tab.openedByPage = true
-        add(tab)
+        add(tab, inGlance: opener.id == glanceTabId)
         return tab.webView
     }
 
     @discardableResult
-    private func add(_ tab: TabModel) -> UUID {
-        if !tab.isQuiet { activeTab?.captureThumbnail() }
+    private func add(_ tab: TabModel, inGlance: Bool = false) -> UUID {
+        if !tab.isQuiet && !inGlance { activeTab?.captureThumbnail() }
         let isPrivate = tab.isPrivate
         tab.uiDelegate.onOpenChild = { [weak self, weak tab] configuration, url in
             guard let self, let tab else { return nil }
@@ -644,8 +657,16 @@ final class TabsManager {
             guard let self, let view = tab?.existingWebView else { return }
             AppLinks.ask(url, from: view) { [weak self] in self?.showNotice($0) }
         }
-        tab.uiDelegate.canGlance = { [weak self] in self?.canOpenGlance ?? false }
-        tab.uiDelegate.onGlance = { [weak self] url in self?.openInGlance(url) }
+        // A link menu can outlive its page. Recheck the source on selection
+        // so a private link can never open in a newly active ordinary tab.
+        tab.uiDelegate.canGlance = { [weak self, weak tab] in
+            guard let self, let tab else { return false }
+            return self.canOpenGlance && (tab.id == self.activeTabId || tab.id == self.glanceTabId)
+        }
+        tab.uiDelegate.onGlance = { [weak self, weak tab] url in
+            guard tab?.uiDelegate.canGlance?() == true else { return }
+            self?.openInGlance(url)
+        }
         tab.uiDelegate.onOpenInNewTab = { [weak self, weak tab] url in
             self?.createTab(url: url, isPrivate: tab?.isPrivate ?? false)
         }
@@ -673,7 +694,11 @@ final class TabsManager {
             if let self, let tab { self.applyBlocking(to: tab, for: url) }
         }
         tabs.append(tab)
-        if !tab.isQuiet || (activeTabId == nil && !isRestoringSession) { activeTabId = tab.id }
+        if inGlance {
+            glanceTabId = tab.id
+        } else if !tab.isQuiet || (activeTabId == nil && !isRestoringSession) {
+            activeTabId = tab.id
+        }
         persistSession()
         return tab.id
     }
@@ -971,7 +996,9 @@ final class TabsManager {
         if !splits.isEmpty {
             tabs = SplitModel.normalizeOrder(tabs.map(\.id), splits: splits).compactMap { live[$0] }
         }
-        if let glanceTabId, live[glanceTabId] == nil || split(for: glanceTabId) != nil { self.glanceTabId = nil }
+        if let glanceTabId, live[glanceTabId] == nil || split(for: glanceTabId) != nil || activeSplit != nil {
+            closeGlance()
+        }
     }
 
     // MARK: Windows (multiple windows design, W2b)
@@ -1112,32 +1139,26 @@ final class TabsManager {
     /// ordinary open tab: closing the card leaves it open, as on desktop.
     private(set) var glanceTabId: UUID?
     var glanceTab: TabModel? { glanceTabId.flatMap { id in tabs.first { $0.id == id } } }
-    /// Whether the window is wide enough for Glance and Split View, from the
-    /// layout (`IslandLayout.showsSplitView`). Narrowing it ends a Glance.
-    var showsWideLayout = false {
-        didSet { if !showsWideLayout { glanceTabId = nil } }
-    }
+    /// Only a wide window can turn a Glance into a split. A layout
+    /// change keeps the same live Glance and the wide card's position.
+    var showsWideLayout = false
     /// The card's frame as fractions of the page area, for this run only.
     var glanceFrame: CGRect?
 
-    /// Glance opens over a page that isn't a split's pane, in the wide layout.
-    var canOpenGlance: Bool { showsWideLayout && activeTab != nil && activeSplit == nil }
+    var canOpenGlance: Bool { activeTab != nil && activeSplit == nil }
 
     /// Opens `url` as a new tab shown in the Glance card, private when the
     /// current tab is. A Glance already open stays open as a tab.
     func openInGlance(_ url: URL) {
-        guard canOpenGlance, let current = activeTab else { return }
+        guard TabUIDelegate.glanceable(url), canOpenGlance, let current = activeTab else { return }
         let id = createTab(url: url, isPrivate: current.isPrivate, quiet: true)
-        guard let tab = tabs.first(where: { $0.id == id }) else { return }
-        glanceTabId = id
-        wakePane(tab)
+        showInGlance(id)
         UIAccessibility.post(notification: .announcement, argument: SyncCopy.text("glance.openedUntitled"))
     }
 
     /// Shows an open tab in the Glance card.
     func showInGlance(_ id: UUID) {
-        guard canOpenGlance, id != activeTabId, split(for: id) == nil,
-              let tab = tabs.first(where: { $0.id == id }) else { return }
+        guard let tab = glanceCandidates.first(where: { $0.id == id }) else { return }
         glanceTabId = id
         wakePane(tab)
     }
@@ -1149,11 +1170,14 @@ final class TabsManager {
     func toggleGlance() {
         if glanceTabId != nil { closeGlance() } else if let next = glanceCandidates.first { showInGlance(next.id) }
     }
-    var canToggleGlance: Bool { glanceTabId != nil || (canOpenGlance && !glanceCandidates.isEmpty) }
+    var canToggleGlance: Bool { glanceTabId != nil || !glanceCandidates.isEmpty }
 
     /// The tabs Glance could show over the current one.
     var glanceCandidates: [TabModel] {
-        tabs.filter { $0.id != activeTabId && $0.id != glanceTabId && split(for: $0.id) == nil }
+        guard let current = activeTab, activeSplit == nil else { return [] }
+        return tabs.filter {
+            $0.isPrivate == current.isPrivate && $0.id != current.id && $0.id != glanceTabId && split(for: $0.id) == nil
+        }
     }
 
     /// Ends the Glance and makes its page the current tab.
@@ -1165,7 +1189,7 @@ final class TabsManager {
     /// Ends the Glance with its page beside the current one, the current
     /// page first.
     func keepGlanceAsSplit() {
-        guard let id = glanceTabId, let current = activeTabId else { return }
+        guard showsWideLayout, let id = glanceTabId, let current = activeTabId else { return }
         glanceTabId = nil
         makeSplit(current, with: id)
     }
