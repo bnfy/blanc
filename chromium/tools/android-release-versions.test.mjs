@@ -176,6 +176,14 @@ test('published entries record each track change on an uploaded build', () => {
     { state: 'uploaded', published: {} },
   ]) assert.throws(() => validateLedger(ledger(entry(1, bad))), /published/, JSON.stringify(bad));
 });
+test('a change made in Play Console is recorded by its source, never with an edit ID', () => {
+  const byHand = extra => ({ track: 'production', status: 'completed', date: at, ...extra });
+  const row = published => ledger(entry(1, { versionName: '1.0.0', tag: 'android-v1.0.0-1', state: 'uploaded', published: [pub('production', 'inProgress', { fraction: 0.2 }), published] }));
+  assert.deepEqual(currentProduction(row(byHand({ source: 'play-console' }))), { versionCode: 1, status: 'completed' });
+  for (const extra of [{}, { source: 'console' }, { source: null }, { source: 'play-console', editId: 'edit' }]) {
+    assert.throws(() => validateLedger(row(byHand(extra))), /published/, JSON.stringify(extra));
+  }
+});
 test('currentProduction is the newest build whose production rollout is not halted', () => {
   assert.equal(currentProduction(ledger(entry(1, { state: 'uploaded' }))), null);
   const l = ledger(

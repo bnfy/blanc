@@ -224,6 +224,12 @@
           "fraction": 0.2,
           "date": "2026-12-27T01:25:59.839Z",
           "editId": "09507095865617750417"
+        },
+        {
+          "track": "production",
+          "status": "completed",
+          "date": "2026-12-27T01:41:00.000Z",
+          "source": "play-console"
         }
       ]
     }
