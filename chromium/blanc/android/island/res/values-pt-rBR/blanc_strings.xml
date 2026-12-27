@@ -241,6 +241,7 @@
     <string name="blanc_slash_sync_hint">Configurar ou gerenciar a sincronização</string>
     <string name="blanc_pages_nav_settings">Configurações</string>
     <string name="blanc_slash_settings_hint">Abrir as configurações</string>
+    <string name="blanc_android_settings_visual_theme">Esquema de cores</string>
     <string name="blanc_android_settings_island_position">Posição da Island</string>
     <string name="blanc_android_settings_island_position_bottom">Na parte inferior</string>
     <string name="blanc_android_settings_island_position_top">No topo</string>

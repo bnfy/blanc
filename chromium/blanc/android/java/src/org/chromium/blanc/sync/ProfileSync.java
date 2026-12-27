@@ -90,6 +90,7 @@ final class ProfileSync {
     static final String LAST_PASS = "blanc.sync.favorites.lastPass";
     // What this run of the app changed, as Unsaved.
     static final String UNSAVED_FAVORITES = "blanc.sync.favorites.unsaved";
+    private static final String SEEN_SCHEME = "blanc.sync.visualTheme.seen";
     private static final String SEEN_THEME = "blanc.sync.theme.seen";
     private static final String SEEN_BLOCKING = "blanc.sync.blocking.seen";
     private static final String SEEN_SEARCH_ENGINE = "blanc.sync.searchEngine.seen";
@@ -440,6 +441,7 @@ final class ProfileSync {
         Map<String, String> out = new HashMap<>();
         SettingsStore store = new SettingsStore(mHost.prefs());
         out.put("theme", store.theme());
+        out.put("visualTheme", store.visualTheme());
         out.put("searchEngine", store.searchEngine());
         out.put("adblockEnabled", String.valueOf(mHost.blockingEnabled()));
         return out;
@@ -489,12 +491,19 @@ final class ProfileSync {
                 }
             }
             Map<String, String> theirs = new HashMap<>();
+            if (runner.has("visualTheme")) {
+                JSONObject ties = export.optJSONObject("tieBreakers");
+                theirs.put("visualTheme", SyncedSettings.resolvedScheme(runner.optString("visualTheme"),
+                        ties == null ? "" : ties.optString("visualTheme")));
+            }
             theirs.put("theme", runner.optString("theme"));
             theirs.put("adblockEnabled", String.valueOf(runner.optBoolean("adblockEnabled", true)));
             if (runner.has("searchEngine")) theirs.put("searchEngine", runner.optString("searchEngine"));
             Map<String, String> seen = new HashMap<>();
             String engine = mHost.prefs().getString(SEEN_SEARCH_ENGINE, null);
             if (engine != null) seen.put("searchEngine", engine);
+            String scheme = mHost.prefs().getString(SEEN_SCHEME, null);
+            if (scheme != null) seen.put("visualTheme", scheme);
             String theme = mHost.prefs().getString(SEEN_THEME, null);
             String blocking = mHost.prefs().getString(SEEN_BLOCKING, null);
             if (theme != null) seen.put("theme", theme);
@@ -507,6 +516,8 @@ final class ProfileSync {
             // would read next time as the runner's older value being the new one.
             Map<String, String> agreed = new HashMap<>(mine);
             agreed.putAll(plan.apply);
+            String nextScheme = plan.apply.get("visualTheme");
+            if (nextScheme != null) new SettingsStore(mHost.prefs()).setVisualTheme(nextScheme);
             String nextTheme = plan.apply.get("theme");
             if (nextTheme != null) {
                 new SettingsStore(mHost.prefs()).setTheme(nextTheme);
@@ -526,6 +537,7 @@ final class ProfileSync {
             run(calls, 0, confirmed -> {
                 if (confirmed) {
                     mHost.prefs().edit().putString(SEEN_THEME, agreed.get("theme"))
+                            .putString(SEEN_SCHEME, agreed.get("visualTheme"))
                             .putString(SEEN_BLOCKING, agreed.get("adblockEnabled"))
                             .putString(SEEN_SEARCH_ENGINE, agreed.get("searchEngine")).apply();
                 }
@@ -536,6 +548,8 @@ final class ProfileSync {
 
     private static JSONArray patch(SyncedSettings.Plan plan) throws JSONException {
         JSONObject patch = new JSONObject();
+        String scheme = plan.publish.get("visualTheme");
+        if (scheme != null) patch.put("visualTheme", scheme);
         String theme = plan.publish.get("theme");
         if (theme != null) patch.put("theme", theme);
         String blocking = plan.publish.get("adblockEnabled");

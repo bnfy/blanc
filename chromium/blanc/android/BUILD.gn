@@ -23,7 +23,10 @@ android_library("island_java") {
     "java/src/org/chromium/blanc/island/TopColor.java",
     "java/src/org/chromium/blanc/island/TopColorSampler.java",
   ]
-  deps = [ "//build/android:build_java" ]
+  deps = [
+    ":settings_model_java",
+    "//build/android:build_java",
+  ]
 }
 
 # The version the launch ping reports; an unversioned preview sends no ping.
@@ -49,6 +52,7 @@ android_library("settings_model_java") {
     "java/src/org/chromium/blanc/settings/SettingsStore.java",
     "java/src/org/chromium/blanc/settings/SiteDataClearer.java",
     "java/src/org/chromium/blanc/settings/StartPageCustomize.java",
+    "java/src/org/chromium/blanc/settings/VisualThemes.java",
   ]
   sources += get_target_outputs(":blanc_release")
   deps = [
@@ -151,6 +155,7 @@ android_library("settings_java") {
   sources = [
     "java/src/org/chromium/blanc/settings/AllowedSitesDialog.java",
     "java/src/org/chromium/blanc/settings/BlancSettingsScreen.java",
+    "java/src/org/chromium/blanc/settings/SchemePreference.java",
   ]
   deps = [
     ":island_view_resources",
@@ -455,13 +460,13 @@ android_resources("island_view_resources") {
     "island/res/drawable-xxxhdpi/blanc_island_mark.png",
     "island/res/drawable/blanc_find_chevron_up.xml",
     "island/res/drawable/blanc_grid_more.xml",
+    "island/res/drawable/blanc_grid_private.xml",
     "island/res/drawable/blanc_island_plus.xml",
     "island/res/drawable/blanc_palette_bookmark.xml",
     "island/res/drawable/blanc_palette_chevron_down.xml",
     "island/res/drawable/blanc_palette_chevron_right.xml",
     "island/res/drawable/blanc_palette_close.xml",
     "island/res/drawable/blanc_palette_cloud.xml",
-    "island/res/drawable/blanc_palette_command.xml",
     "island/res/drawable/blanc_palette_globe.xml",
     "island/res/drawable/blanc_palette_history.xml",
     "island/res/drawable/blanc_palette_reader.xml",
@@ -483,6 +488,8 @@ android_resources("island_view_resources") {
     "island/res/layout/blanc_settings_footer.xml",
     "island/res/layout/blanc_settings_header.xml",
     "island/res/layout/blanc_settings_open_elsewhere.xml",
+    "island/res/layout/blanc_settings_position.xml",
+    "island/res/layout/blanc_settings_schemes.xml",
     "island/res/layout/blanc_sync_card.xml",
     "island/res/layout/blanc_sync_field.xml",
     "island/res/layout/blanc_sync_heading.xml",
@@ -537,6 +544,8 @@ android_library("island_view_java") {
     "java/src/org/chromium/blanc/island/IslandMenuPopup.java",
     "java/src/org/chromium/blanc/island/IslandProgress.java",
     "java/src/org/chromium/blanc/island/IslandView.java",
+    "java/src/org/chromium/blanc/island/IslandTheme.java",
+    "java/src/org/chromium/blanc/island/TabAppearance.java",
     "java/src/org/chromium/blanc/find/FindCapsule.java",
     "java/src/org/chromium/blanc/grid/GroupNameDialog.java",
     "java/src/org/chromium/blanc/grid/TabGrid.java",
@@ -562,6 +571,7 @@ android_library("island_view_java") {
     ":tabs_java",
     "//base:base_java",
     "//build/android:build_java",
+    "//third_party/androidx:androidx_core_core_java",
     "//third_party/jni_zero:jni_zero_java",
   ]
 }

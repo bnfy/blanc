@@ -4,7 +4,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/blanc_sunrise_bg"
+    android:background="?attr/colorSurface"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -21,7 +21,7 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/blanc_pill_back"
             android:src="@drawable/blanc_sync_back"
-            android:tint="@color/blanc_sunrise_text" />
+            android:tint="?attr/colorOnSurface" />
 
         <TextView
             android:id="@+id/blanc_sync_title"
@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/blanc_settings_nav_sync"
-            android:textColor="@color/blanc_sunrise_text"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/blanc_sync_bar_title_size" />
     </LinearLayout>
 

@@ -28,6 +28,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import org.chromium.blanc.island.IslandStyle;
+import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
 import org.chromium.blanc.spaces.BlancSpaces.Deleted;
 import org.chromium.blanc.spaces.BlancSpaces.Result;
@@ -97,7 +98,7 @@ public final class SpacesCard {
     private SpacesCard(Activity activity, SpacesController spaces) {
         mActivity = activity;
         mSpaces = spaces;
-        mStyle = IslandStyle.forTab(false, dark(activity));
+        mStyle = IslandTheme.forTab(false, dark(activity));
         mDialog = new Dialog(activity);
         mDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         mDialog.setCanceledOnTouchOutside(true);
@@ -161,7 +162,7 @@ public final class SpacesCard {
         FrameLayout content = activity.findViewById(android.R.id.content);
         View last = content.findViewWithTag(UNDO_TAG);
         if (last != null) content.removeView(last);
-        IslandStyle style = IslandStyle.forTab(false, dark(activity));
+        IslandStyle style = IslandTheme.forTab(false, dark(activity));
         float density = activity.getResources().getDisplayMetrics().density;
         LinearLayout banner = new LinearLayout(activity);
         banner.setTag(UNDO_TAG);
@@ -321,7 +322,7 @@ public final class SpacesCard {
     private View phoneTile() {
         ImageView view = new ImageView(mActivity);
         GradientDrawable fill = new GradientDrawable();
-        fill.setColor(mStyle.dark ? 0xFF161616 : 0xFFF4F4F2);
+        fill.setColor(mStyle.canvas);
         fill.setCornerRadius(dp(9));
         view.setBackground(fill);
         view.setImageResource(R.drawable.blanc_spaces_phone);

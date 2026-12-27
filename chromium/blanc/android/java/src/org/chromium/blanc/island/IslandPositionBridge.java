@@ -4,6 +4,8 @@ package org.chromium.blanc.island;
 
 import org.jni_zero.CalledByNative;
 import org.jni_zero.JNINamespace;
+import org.jni_zero.JniType;
+import org.jni_zero.NativeMethods;
 
 import org.chromium.base.ContextUtils;
 import org.chromium.blanc.settings.SettingsStore;
@@ -17,6 +19,20 @@ import org.chromium.build.annotations.NullMarked;
 @JNINamespace("blanc")
 final class IslandPositionBridge {
     private IslandPositionBridge() {}
+
+    @CalledByNative
+    private static @JniType("std::string") String visualTheme() {
+        return new SettingsStore(ContextUtils.getAppSharedPreferences()).visualTheme();
+    }
+
+    static void onVisualThemeChanged() {
+        IslandPositionBridgeJni.get().onVisualThemeChanged();
+    }
+
+    @NativeMethods
+    interface Natives {
+        void onVisualThemeChanged();
+    }
 
     @CalledByNative
     private static boolean atTop() {

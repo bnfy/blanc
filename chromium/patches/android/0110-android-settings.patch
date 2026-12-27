@@ -78,9 +78,9 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/settings/Setting
      public void applyThemeOverlays() {
          applySingleThemeOverlay(R.style.ThemeOverlay_Chromium_Settings_Containment);
          super.applyThemeOverlays();
-+        // Blanc (patch 0110): the Sunrise colors, in light and dark, over Chromium's overlays
++        // Blanc (patch 0110): the chosen scheme, in light and dark, over Chromium's overlays
 +        // (dynamic color included), so they are the last word.
-+        applySingleThemeOverlay(org.chromium.blanc.island.R.style.ThemeOverlay_Blanc_Settings);
++        applySingleThemeOverlay(org.chromium.blanc.settings.chromium.BlancSettingsHook.themeOverlay(this));
      }
  
      @Override

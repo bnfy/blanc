@@ -23,14 +23,14 @@
             android:id="@+id/blanc_sync_row_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/blanc_sunrise_text"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/blanc_sync_row_title_size" />
 
         <TextView
             android:id="@+id/blanc_sync_row_value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/blanc_sunrise_text_dim"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="@dimen/blanc_sync_row_value_size"
             android:visibility="gone" />
     </LinearLayout>
@@ -47,6 +47,6 @@
         android:layout_height="wrap_content"
         android:importantForAccessibility="no"
         android:src="@drawable/blanc_palette_chevron_right"
-        android:tint="@color/blanc_sunrise_text_dim"
+        android:tint="?attr/colorOnSurfaceVariant"
         android:visibility="gone" />
 </LinearLayout>
