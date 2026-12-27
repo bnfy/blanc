@@ -17,14 +17,14 @@ class SettingsUITestCase: XCTestCase {
     }
     fileprivate func open(_ command: String = "/settings") {
         let pill = app.buttons["pill.palette"]
-        XCTAssertTrue(pill.waitForExistence(timeout: 15))
+        XCTAssertTrue(pill.appears(within: 15))
         pill.tap()
         let input = app.textFields["island.address"]
-        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertTrue(input.appears(within: 5))
         input.tap(); input.typeText(command + "\n")
         // 15 s like the launch wait: right after a relaunch, a busy CI
         // simulator has taken over 5 s to show Settings.
-        XCTAssertTrue(app.navigationBars[command == "/sync" ? "Sync" : "Settings"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.navigationBars[command == "/sync" ? "Sync" : "Settings"].appears(within: 15))
     }
     fileprivate func tap(_ id: String) {
         let element = app.descendants(matching: .any).matching(identifier: id).firstMatch
@@ -47,12 +47,12 @@ class SettingsUITestCase: XCTestCase {
 final class SettingsUITests: SettingsUITestCase {
     func testPaletteAndTypedURLDoNotCreateTab() {
         let pill = app.buttons["pill.palette"]
-        XCTAssertTrue(pill.waitForExistence(timeout: 15))
+        XCTAssertTrue(pill.appears(within: 15))
         let initialLabel = pill.label
         pill.tap()
         let shortcut = app.buttons["palette.settings"]
-        XCTAssertTrue(shortcut.waitForExistence(timeout: 5)); shortcut.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(shortcut.appears(within: 5)); shortcut.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].appears(within: 5))
         capture("Native Settings — root")
         tap("settings.done")
         XCTAssertEqual(pill.label, initialLabel)
@@ -64,9 +64,9 @@ final class SettingsUITests: SettingsUITestCase {
     func testSunriseMenuOpensSettings() {
         app.openIslandMenu()
         let item = app.buttons["Settings"]
-        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        XCTAssertTrue(item.appears(within: 5))
         item.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Settings"].appears(within: 5))
     }
     func testSearchAndThemePersist() {
         open()
@@ -85,7 +85,7 @@ final class SettingsUITests: SettingsUITestCase {
     /// Settings row closes Settings and opens Customize on a Start Page.
     func testStartPageRowOpensCustomize() {
         open(); tap("settings.startPage")
-        XCTAssertTrue(app.webViews.staticTexts["Widgets"].waitForExistence(timeout: 10), "Customize opened")
+        XCTAssertTrue(app.webViews.staticTexts["Widgets"].appears(within: 10), "Customize opened")
         XCTAssertFalse(app.buttons["settings.done"].exists, "Settings closed")
         capture("Start Page Customize from Settings")
     }
@@ -107,18 +107,18 @@ final class SettingsPrivacyUITests: SettingsUITestCase {
         open(); tap("settings.privacy")
         tap("settings.clearSiteData")
         let alert = app.alerts.firstMatch
-        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.appears(within: 5))
         alert.buttons["Cancel"].tap()
         XCTAssertFalse(app.staticTexts["settings.clearSiteData.done"].exists)
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Removes cookies, cache, and site data'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Removes cookies, cache, and site data'")).firstMatch.appears(within: 5))
         tap("settings.clearSiteData")
-        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.appears(within: 5))
         capture("Native Settings — clear site data")
         alert.buttons["Clear cookies, cache & site data"].tap()
-        XCTAssertTrue(app.staticTexts["settings.clearSiteData.done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["settings.clearSiteData.done"].appears(within: 5))
         // A second clear starts fresh: the old "Cleared." goes when it is asked for.
         tap("settings.clearSiteData")
-        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.appears(within: 5))
         alert.buttons["Cancel"].tap()
         XCTAssertFalse(app.staticTexts["settings.clearSiteData.done"].exists)
     }
@@ -133,16 +133,16 @@ final class SettingsPrivacyUITests: SettingsUITestCase {
         let pill = app.buttons["pill.palette"]
         pill.tap()
         let input = app.textFields["island.address"]
-        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        XCTAssertTrue(input.appears(within: 5))
         input.tap(); input.typeText("https://example.com/\n")
         // With blocking off everywhere, the Sunrise menu offers the way back.
         app.openIslandMenu()
         capture("Native Settings — Sunrise menu, blocking off")
         let settings = app.buttons["Blocking settings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 5)); settings.tap()
-        XCTAssertTrue(app.navigationBars["Privacy"].waitForExistence(timeout: 5))
+        XCTAssertTrue(settings.appears(within: 5)); settings.tap()
+        XCTAssertTrue(app.navigationBars["Privacy"].appears(within: 5))
         tap("settings.done")
-        XCTAssertTrue(app.buttons["island.menu"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["island.menu"].appears(within: 5))
     }
 }
 
@@ -153,13 +153,13 @@ final class SettingsSyncUITests: SettingsUITestCase {
     func testPairWithBlancLeadsAndFallsBackToTheCodeField() {
         open("/sync")
         let pair = app.buttons["settings.pairWithBlanc"]
-        XCTAssertTrue(pair.waitForExistence(timeout: 5))
+        XCTAssertTrue(pair.appears(within: 5))
         XCTAssertFalse(app.descendants(matching: .any)["settings.syncCode"].exists, "other ways wait one level deeper")
         XCTAssertFalse(app.descendants(matching: .any)["settings.deviceName"].exists, "nothing of the connected state while Sync is off")
         XCTAssertFalse(app.buttons["settings.syncNow"].exists)
         capture("Native Settings — Sync off, Pair with your Blanc")
         pair.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].appears(within: 5))
         XCTAssertTrue(app.staticTexts["Type the code shown on your computer."].exists)
         // Further down the list; on a shorter screen it isn't built yet.
         let handle = app.descendants(matching: .any)["settings.syncHandle"]
@@ -169,7 +169,7 @@ final class SettingsSyncUITests: SettingsUITestCase {
         open("/sync")
         tap("settings.otherWays")
         // The code field is built after "Other ways" opens; wait before asking what kind it is.
-        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].appears(within: 5))
         let code = app.textViews["settings.syncCode"]
         // TextField(axis: .vertical) is exposed as a text view on current iOS.
         let input = code.exists ? code : app.textFields["settings.syncCode"]
@@ -182,11 +182,11 @@ final class SettingsSyncUITests: SettingsUITestCase {
         capture("Native Settings — Sync connected")
         app.swipeUp()
         tap("settings.disconnect")
-        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alerts.firstMatch.appears(within: 5))
         app.alerts.buttons["Cancel"].tap()
         XCTAssertTrue(app.switches["settings.shareTabs"].exists)
         tap("settings.disconnect"); app.alerts.buttons["Disconnect"].tap()
-        XCTAssertTrue(app.buttons["settings.pairWithBlanc"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["settings.pairWithBlanc"].appears(within: 10))
     }
 
     func testSyncFailureRemainsRetryable() {
@@ -194,7 +194,7 @@ final class SettingsSyncUITests: SettingsUITestCase {
         open("/sync")
         tap("settings.otherWays")
         // The code field is built after "Other ways" opens; wait before asking what kind it is.
-        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].appears(within: 5))
         let code = app.textViews["settings.syncCode"]
         let input = code.exists ? code : app.textFields["settings.syncCode"]
         input.tap(); input.typeText("K7MR-4PX2")
@@ -216,11 +216,11 @@ final class SettingsLanguageUITests: SettingsUITestCase {
                                    "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
             app.launch()
             let pill = app.buttons["pill.palette"]
-            XCTAssertTrue(pill.waitForExistence(timeout: 15)); pill.tap()
+            XCTAssertTrue(pill.appears(within: 15)); pill.tap()
             let input = app.textFields["island.address"]
-            XCTAssertTrue(input.waitForExistence(timeout: 5))
+            XCTAssertTrue(input.appears(within: 5))
             input.tap(); input.typeText("/settings\n")
-            XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["settings.done"].appears(within: 5))
             XCTAssertTrue(app.buttons["settings.done"].isHittable)
             XCTAssertTrue(app.descendants(matching: .any)["settings.searchEngine"].exists)
             capture("Native Settings — \(locale), accessibility text")
@@ -267,7 +267,7 @@ final class SettingsAppearanceUITests: SettingsUITestCase {
                    "sunrise-amber"]
         open()
         tap("settings.appIcon")
-        XCTAssertTrue(appIcon("blanc-2").waitForExistence(timeout: 5))
+        XCTAssertTrue(appIcon("blanc-2").appears(within: 5))
         capture("Native Settings — App icon")
         // Settings loads rows lazily below the fold on smaller iPhones.
         var selected: [String] = []

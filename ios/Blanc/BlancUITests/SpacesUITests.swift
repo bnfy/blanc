@@ -7,17 +7,18 @@ final class SpacesUITests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = ["-BlancUITestGroups"]
     app.launch()
-    XCTAssertTrue(app.buttons["pill.palette"].waitForExistence(timeout: 15))
+    XCTAssertTrue(app.buttons["pill.palette"].appears(within: 15))
     return app
   }
 
   private func openGrid(_ app: XCUIApplication) {
     let start = app.buttons["pill.palette"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -250)))
-    XCTAssertTrue(app.buttons.matching(identifier: "tab.card").firstMatch.waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons.matching(identifier: "tab.card").firstMatch.appears(within: 5))
   }
 
   private func waitCount(_ query: XCUIElementQuery, _ count: Int, _ message: String) {
+    if query.count == count { return }
     let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "count == \(count)"), object: query)
     XCTAssertEqual(XCTWaiter().wait(for: [done], timeout: 5), .completed, message)
   }
@@ -40,16 +41,16 @@ final class SpacesUITests: XCTestCase {
     app.buttons["group.menu"].tap()
     app.buttons["Rename…"].tap()
     let field = app.textFields["group.nameField"]
-    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    XCTAssertTrue(field.appears(within: 5))
     field.clearAndType("Reading")
     app.buttons["group.nameSave"].tap()
-    XCTAssertTrue(app.descendants(matching: .any)["group.header.Reading"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.descendants(matching: .any)["group.header.Reading"].appears(within: 5))
 
     app.buttons["group.menu"].tap()
     app.buttons["Close Group"].tap()
     waitCount(cards, 2, "Close Group closes both tabs")
     let undo = app.buttons["banner.undo"]
-    XCTAssertTrue(undo.waitForExistence(timeout: 5))
+    XCTAssertTrue(undo.appears(within: 5))
     undo.tap()
     waitCount(cards, 4, "Undo brings the whole group back")
   }
@@ -60,13 +61,13 @@ final class SpacesUITests: XCTestCase {
     let cards = app.buttons.matching(identifier: "tab.card")
     waitCount(cards, 4, "two loose tabs and two in Research")
     cards.element(boundBy: 2).tap()
-    XCTAssertTrue(app.buttons["pill.palette"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["pill.palette"].appears(within: 5))
     openGrid(app)
 
     app.buttons["group.fold"].tap()
     waitCount(cards, 3, "the current tab's card stays, as the way back to it")
     cards.element(boundBy: 2).tap()
-    XCTAssertTrue(app.buttons["pill.palette"].waitForExistence(timeout: 5), "the card leaves the grid")
+    XCTAssertTrue(app.buttons["pill.palette"].appears(within: 5), "the card leaves the grid")
   }
 
   func testMoveTabToANewGroupFromItsMenu() {
@@ -77,20 +78,20 @@ final class SpacesUITests: XCTestCase {
     app.tapMenuItem("Move to Group", opensSubmenu: true)
     app.tapMenuItem("New Group…")
     let field = app.textFields["group.nameField"]
-    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    XCTAssertTrue(field.appears(within: 5))
     field.typeText("Later")
     app.buttons["group.nameSave"].tap()
-    XCTAssertTrue(app.descendants(matching: .any)["group.header.Later"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.descendants(matching: .any)["group.header.Later"].appears(within: 5))
   }
 
   /// The Island tells VoiceOver the count, and a swipe up opens the grid.
   func testASwipeUpOnTheIslandOpensTheGrid() {
     let app = launch()
     let island = app.buttons["pill.palette"]
-    XCTAssertTrue(island.waitForExistence(timeout: 5))
+    XCTAssertTrue(island.appears(within: 5))
     XCTAssertEqual(island.value as? String, "4 tabs")
     app.openTabGrid()
-    XCTAssertTrue(app.buttons.matching(identifier: "tab.card").firstMatch.waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons.matching(identifier: "tab.card").firstMatch.appears(within: 5))
   }
 
   /// The palette's tab rows offer the grid's menu on a press and hold (owner, 2026-10-29).
@@ -108,10 +109,10 @@ final class SpacesUITests: XCTestCase {
     app.tapMenuItem("Move to Group", opensSubmenu: true)
     app.tapMenuItem("New Group…")
     let field = app.textFields["group.nameField"]
-    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    XCTAssertTrue(field.appears(within: 5))
     field.typeText("Later")
     app.buttons["group.nameSave"].tap()
-    XCTAssertTrue(app.buttons["Later"].waitForExistence(timeout: 5), "the palette shows the tab under its new group")
+    XCTAssertTrue(app.buttons["Later"].appears(within: 5), "the palette shows the tab under its new group")
   }
 
   func testMoveATabToASpaceFromItsPaletteRow() {
@@ -129,7 +130,7 @@ final class SpacesUITests: XCTestCase {
     XCTAssertEqual(spaces.label, "Spaces", "the quiet glyph shows once a Space exists")
     spaces.tap()
     let work = app.buttons["spaces.row.Work"]
-    XCTAssertTrue(work.waitForExistence(timeout: 5))
+    XCTAssertTrue(work.appears(within: 5))
     work.tap()
     let site = app.buttons["pill.palette"]
     let edu = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "example.edu"), object: site)
@@ -137,10 +138,10 @@ final class SpacesUITests: XCTestCase {
 
     openGrid(app)
     let name = app.descendants(matching: .any)["tabs.spaceName"]
-    XCTAssertTrue(name.waitForExistence(timeout: 5), "the grid says which Space it holds")
+    XCTAssertTrue(name.appears(within: 5), "the grid says which Space it holds")
     XCTAssertEqual(name.label, "Work")
     app.buttons.matching(identifier: "tab.card").firstMatch.tap()
-    XCTAssertTrue(site.waitForExistence(timeout: 5))
+    XCTAssertTrue(site.appears(within: 5))
 
     XCTAssertEqual(app.paletteSpacesButton().label, "Space: Work")
     app.buttons["palette.spaces"].tap()
@@ -156,7 +157,7 @@ final class SpacesUITests: XCTestCase {
     app.openSpacesCard()
     app.buttons["spaces.new"].tap()
     let name = app.textFields["space.name"]
-    XCTAssertTrue(name.waitForExistence(timeout: 5))
+    XCTAssertTrue(name.appears(within: 5))
     name.tap()
     name.typeText("Reading")
     app.buttons["space.save"].tap()
@@ -172,7 +173,7 @@ final class SpacesUITests: XCTestCase {
     XCTAssertTrue(app.reveal(delete), "Delete is at the editor's foot")
     delete.tap()
     let undo = app.buttons["banner.undo"]
-    XCTAssertTrue(undo.waitForExistence(timeout: 5))
+    XCTAssertTrue(undo.appears(within: 5))
     undo.tap()
     XCTAssertTrue(undo.waitForNonExistence(timeout: 5))
     let restored = app.paletteSpacesButton()
