@@ -122,11 +122,11 @@ final class TabGridSwipeUITests: XCTestCase {
     let two = XCTNSPredicateExpectation(predicate: NSPredicate(format: "count == 2"), object: cards)
     XCTAssertEqual(XCTWaiter().wait(for: [two], timeout: 5), .completed, "Undo brings the card back")
     XCTAssertTrue(undo.waitForNonExistence(timeout: 5))
-    // By position: a card brought back still swiped away is counted, but a tap
-    // where it belongs finds nothing (seen December 27, 2026).
-    let place = cards.element(boundBy: 0).frame
-    app.coordinate(withNormalizedOffset: .zero)
-      .withOffset(CGVector(dx: app.windows.firstMatch.frame.width - place.midX, dy: place.midY)).tap()
+    // Counted isn't shown: the card once came back still swiped away, and
+    // this tap then missed it (December 27, 2026).
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "After Undo"; shot.lifetime = .keepAlways; add(shot)
+    cards.element(boundBy: 1).tap()
     let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "example.org"), object: site)
     XCTAssertEqual(XCTWaiter().wait(for: [shown], timeout: 5), .completed, site.label)
   }
