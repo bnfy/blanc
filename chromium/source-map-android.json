@@ -9,6 +9,7 @@
     "build/config/android/rules.gni": "b12d4396d40060a3e47f1797a3d64f8f11461eeed74f2d72c9cf12bcf882cb41",
     "chrome/android/BUILD.gn": "edcb7bad9caa491942c01f01b62344fb108e0e0474d463173ca5066cd79adb0e",
     "chrome/android/chrome_public_apk_tmpl.gni": "52b887a9cbb0138edb03ef1c0c8133c7eeb766a3756846b82ff0bd3ab6fe3930",
+    "chrome/android/expectations/expectations.gni": "863706c97db9c29c3db7688a69927bdc3e26c5669ef97fca1f7cfc3af7979875",
     "chrome/android/java/AndroidManifest.xml": "796de644e30728b30f2d1daac761d9b704b2840222229780fe7bc68de81f5f33",
     "chrome/android/java/res_base/drawable/ic_launcher.xml": "0a7b0fe2ae98d76b45db4c24397a36bf2eff0475882320a8dfd584ae2de9a495",
     "chrome/android/java/res_base/drawable/ic_launcher_round.xml": "0a7b0fe2ae98d76b45db4c24397a36bf2eff0475882320a8dfd584ae2de9a495",

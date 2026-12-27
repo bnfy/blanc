@@ -12,8 +12,8 @@ test('clearing a destroyed tab\'s notifications never passes a missing address',
   const start = source.indexOf('void updateNotificationsForTab() {');
   assert.notEqual(start, -1);
   const body = source.slice(start, source.indexOf('\n        }\n', start));
-  assert.match(body, /GURL url = mLastUrl != null \? mLastUrl : GURL\.emptyGURL\(\);/);
+  assert.match(body, /GURL url = mLastCommittedUrl != null \? mLastCommittedUrl : GURL\.emptyGURL\(\);/);
   // All four callers take the same address, and none takes the nullable field.
   assert.equal(body.match(/\burl\b(?=,|\))/g).length, 4);
-  assert.doesNotMatch(body.replace(/GURL url = [^;]+;/, ''), /mLastUrl/);
+  assert.doesNotMatch(body.replace(/GURL url = [^;]+;/, ''), /mLastCommittedUrl/);
 });

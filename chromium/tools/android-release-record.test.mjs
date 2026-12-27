@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { buildLane } from './build.mjs';
+import { patchedChromiumFile } from './android-patched-file.mjs';
 const moduleURL = new URL('../android/release/record.mjs', import.meta.url);
 const script = new URL('../android/server/release-build.sh', import.meta.url);
 const entry = { tag: 'android-v1.0.0-beta.1-1', commit: 'a'.repeat(40), versionName: '1.0.0-beta.1', versionCode: 1 };
@@ -29,13 +30,14 @@ test('release outputs use bundle for arm64, and the x64 gates output builds its 
     assert.deepEqual(buildLane(['--lane=android', `--out=${out}`]), { lane: 'android', out, target: 'chrome_public_apk', extraTargets: ['chrome_public_bundle'] });
 });
 test('Chromium checks the bundle libraries and assets only on arm64, where it has an expected list', () => {
-  const lane = JSON.parse(fs.readFileSync(new URL('../lanes/android.json', import.meta.url), 'utf8'));
-  const patch = lane.patches.find(name => /expectations/.test(name));
-  assert.ok(patch, 'an Android patch narrows the expectations check');
-  const text = fs.readFileSync(new URL(`../${patch}`, import.meta.url), 'utf8');
-  assert.match(text, /^\+\+\+ b\/chrome\/android\/expectations\/expectations\.gni$/m);
-  assert.match(text, /^-    \(\(target_cpu == "arm64" \|\| target_cpu == "x64"\) &&$/m);
-  assert.match(text, /^\+    \(target_cpu == "arm64" && android_channel == "stable"\)$/m);
+  // Blanc's patch 0132 did this until Chromium 160 did. An x64 bundle, which the release gate
+  // installs the way Google Play does, has nothing to compare against and would fail to build.
+  const text = patchedChromiumFile('chrome/android/expectations/expectations.gni');
+  const start = text.indexOf('enable_libs_and_assets_verification =');
+  assert.notEqual(start, -1);
+  const rule = text.slice(start, text.indexOf('\n\n', start));
+  assert.match(rule, /target_cpu == "arm64"/);
+  assert.doesNotMatch(rule, /x64/);
 });
 test('release shell parses and refuses non-Linux before stdout even in dry run', () => {
   assert.ok(fs.existsSync(script), 'release shell exists');

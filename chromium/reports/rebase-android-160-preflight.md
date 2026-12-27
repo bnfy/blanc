@@ -17,7 +17,7 @@ until then, so an urgent 159 security update can still ship from `main`.
 
 All 77 pinned files still exist at the same paths. The 34 patches were replayed one by one with
 three-way merges. 21 are unchanged, 12 were regenerated and one is gone; the patched files were
-compared with the reviewed merge and are identical (76 files).
+compared with the reviewed merge and are identical.
 
 | Patch | What 160 changed | Result |
 | --- | --- | --- |
@@ -31,13 +31,14 @@ compared with the reviewed merge and are identical (76 files).
 | 0124 | "Ask Gemini" for links is placed in three possible positions; "Copy link to highlight" moved; autofill items for the text menu | All of the Gemini link code is removed; the other two stay. The autofill items come from the phone's own autofill service |
 | 0126 | Dependency handling beside the version name | Both kept |
 | 0129 | A new import beside one Blanc removes | Only the new one kept |
-| 0132 | 160 checks only arm64's bundle expectations itself | **Dropped**, with its pinned file (`expectations.gni`) |
+| 0132 | 160 checks only arm64's bundle expectations itself | **Dropped**. The file stays pinned, so a test sees if a later version undoes it |
 | 0105, 0118 | Nearby lines | Regenerated, same change |
 
 **Task ID 120 (0108).** Blanc's background Sync has been task 120 since it shipped, and Android
 keeps scheduled jobs across app updates. 160 gave 120 to its in-app update restart task, so after an
 update the saved Sync job would have started that task instead. Blanc keeps 120, and Chromium's task
-is 1120. Every later milestone keeps that renumbering. Test it as an update over 2.0.0 with Sync on,
+is 1120. Every later milestone keeps that renumbering, and
+`chromium/tools/android-background-task-ids.test.mjs` fails if two tasks share a number. Test it as an update over 2.0.0 with Sync on,
 not only as a fresh install.
 
 160 also shows a copy, save and share menu on canvas images for a mouse or keyboard right-click.
@@ -45,6 +46,12 @@ Nothing in it goes to Google, so it stays.
 
 Every name 160 removed from a pinned file was searched for in the patches and in `blanc/android`:
 none is still used. That can't see changes in files Blanc doesn't pin; the first build will.
+
+## Tests
+
+The fork unit suite ran on the Mac Studio on this branch and on `main`. Three tests failed only here,
+because they matched 159's text (0119, 0121, 0132); they now check the same behavior in 160's code
+and pass. The other 18 failures are the same on `main` there.
 
 ## Toolchain
 
@@ -56,16 +63,15 @@ none is still used. That can't see changes in files Blanc doesn't pin; the first
 | Siso, GN | `59d84e3b0543`, `4df39f484f1f` | `253ebfc3d644`, `265bd2c1415c` |
 | Android SDK (`sdk.gni`) | | unchanged |
 
-clang and Rust are the versions the desktop used on 160. A toolchain change is still asked for on
-each lane, so **stage 2 needs the owner's approval of these packages**. The downloads, the checkout
-move and the large rebuilds are covered by the standing approval of December 15, 2026.
+clang and Rust are the versions the desktop used on 160. **The owner approved the clang, Rust and
+JDK changes on December 26, 2026.** The downloads, the checkout move and the large rebuilds are
+covered by the standing approval of December 15, 2026.
 
 160 turns Android lint off by default. Blanc's release arguments set `android_static_analysis = "on"`,
 so release lint still runs.
 
 ## Next
 
-1. The owner's approval of the toolchain change.
-2. Build in the second Android tree (`~/chromium-android-dev`), which leaves the release tree on 159.
-3. The gates, plus an update over 2.0.0 with Sync on.
-4. On or after January 5: move the pin to 160's stable build, merge, build the release and upload.
+1. Build in the second Android tree (`~/chromium-android-dev`), which leaves the release tree on 159.
+2. The gates, plus an update over 2.0.0 with Sync on.
+3. On or after January 5: move the pin to 160's stable build, merge, build the release and upload.

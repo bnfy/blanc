@@ -41,9 +41,14 @@ test('opening a private tab does not ask for notification permission', () => {
 test('the notification request is Android\'s own prompt, not Chrome\'s explainer card', () => {
   const source = patchedChromiumFile(
       'chrome/browser/notifications/android/java/src/org/chromium/chrome/browser/notifications/permissions/NotificationPermissionController.java');
-  const start = source.indexOf('int shouldRequestPermission() {');
-  assert.notEqual(start, -1);
-  const body = source.slice(start, source.indexOf('\n    }\n', start));
+  const method = signature => {
+    const start = source.indexOf(signature);
+    assert.notEqual(start, -1, signature);
+    return source.slice(start, source.indexOf('\n    }\n', start));
+  };
+  // Since Chromium 160 both the check and the request itself ask this one method.
+  assert.match(method('int shouldRequestPermission() {'), /return getPermissionRequestMode\(\);/);
+  const body = method('int getPermissionRequestMode() {');
   assert.match(body, /return PermissionRequestMode\.REQUEST_ANDROID_PERMISSION;/);
   assert.doesNotMatch(body, /REQUEST_PERMISSION_WITH_RATIONALE/);
 });
