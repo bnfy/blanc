@@ -317,6 +317,9 @@ private struct SwipeToClose<Content: View>: View {
         content
             .offset(x: reduceMotion ? 0 : dx)
             .opacity(1 - min(abs(dx) / 240, 0.7))
+            // Undo brings the closed card back with this state kept, so it
+            // came back still swiped away: a tab counted but not shown.
+            .onAppear { dx = 0 }
             .onChange(of: isDragging) { _, dragging in
                 // A cancelled drag gets no onEnded: put the card back.
                 guard !dragging, isSwiping else { return }
