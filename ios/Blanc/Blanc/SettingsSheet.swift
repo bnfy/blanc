@@ -18,7 +18,7 @@ enum SettingsDestination: String, Identifiable, Hashable {
 
 /// Shared catalog lookup: native controls use the same translations as pages.
 enum SettingsCopy {
-    private static let aliases: [String: String] = [
+    static let aliases: [String: String] = [
         "time-of-day": "ios.settings.timeOfDay",
         "title": "footer.settings",
         "done": "shield.done",

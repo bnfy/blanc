@@ -80,24 +80,14 @@ function fakeRunner(t) {
     'if [[ "$START_DURING_WAIT" == yes ]]; then export NIGHTLY=beta-nightly.sh; fi',
     'exec "$@"',
   ].join('\n'));
-  stub('xcodebuild', [
-    'echo "locked=$LOCKED $*"',
-    'if [[ -n "$FAIL" && "$*" == *"$FAIL"* ]]; then exit 65; fi',
-  ].join('\n'));
-  stub('xcrun', `case "$1 $2" in
-    "simctl shutdown") echo "shutdown $3" ;;
-    "xcresulttool get") echo "{\\"passedTests\\":$PASSED}" ;;
-    "xcresulttool merge") echo merged ;;
-    *) exit 2 ;;
-  esac`);
-  if (process.platform === 'win32') stub('python3', 'exec python "$@"');
+  stub('xcodebuild', 'echo "locked=$LOCKED $*"\nexit "${STATUS:-0}"');
   fs.copyFileSync(path.join(scripts, 'ci-ios-test.sh'), path.join(dir, 'test.sh'));
   return (family, env = {}, extra = [], status = 0) => {
     const script = 'export HOME="$PWD" RUNNER_TEMP="$PWD" PATH="$PWD:$PATH"; bash test.sh "$@"';
     const result = spawnSync('bash', ['-c', script, '_', family, family === 'iPhone' ? 'device-id' : 'test', ...extra], {
       encoding: 'utf8', cwd: dir, env: {
         ...process.env, TIME_ET: '1200', RUNNER_ENVIRONMENT: 'self-hosted', LOCKED: 'no',
-        NIGHTLY: '', START_DURING_WAIT: '', PASSED: '1', FAIL: '', ...env,
+        NIGHTLY: '', START_DURING_WAIT: '', ...env,
       },
     });
     assert.equal(result.status, status, result.stderr + result.stdout);
@@ -116,31 +106,44 @@ test('only a locked Studio iPhone runs three workers and it checks the nightly a
   const hosted = run('iPhone', { RUNNER_ENVIRONMENT: 'github-hosted' });
   assert.equal(hosted.length, 1);
   assert.match(hosted[0], /^locked=no .* -parallel-testing-enabled NO /);
-  assert.doesNotMatch(hosted[0], /-(only|skip)-testing:/);
   const units = run('iPhone', {}, ['-only-testing:BlancTests']);
   assert.equal(units.length, 1);
   assert.match(units[0], /-only-testing:BlancTests /);
 });
 
-test('every partition runs and any failure or empty shortcut selection fails the suite', t => {
+test('the iPhone skips only the wide-screen tests, which the iPad job runs', t => {
   const run = fakeRunner(t);
-  const expected = ['testNewCloseAndReopenTabs', 'testCommandNumberAndShiftBracketsSwitchTabs']
-    .map(name => `BlancUITests/KeyboardShortcutsUITests/${name}`);
-  const [suite, boot1, first, boot2, second, merged] = run('iPhone');
-  assert.deepEqual(suite.match(/-skip-testing:\S+/g), expected.map(name => `-skip-testing:${name}`));
-  assert.doesNotMatch(suite, /-only-testing:/);
-  assert.deepEqual([boot1, boot2, merged], ['shutdown device-id', 'shutdown device-id', 'merged']);
-  for (const line of [suite, first, second]) {
-    assert.match(line, /^locked=yes test-without-building .* -destination id=device-id /);
-    assert.match(line, /-retry-tests-on-failure -test-iterations 2 /);
+  const ui = path.join(__dirname, '../../ios/Blanc/BlancUITests');
+  const workflow = require('node:fs').readFileSync(path.join(__dirname, '../../.github/workflows/ios.yml'), 'utf8');
+  for (const RUNNER_ENVIRONMENT of ['self-hosted', 'github-hosted']) {
+    const lines = run('iPhone', { RUNNER_ENVIRONMENT });
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], / test-without-building .* -destination id=device-id .* -retry-tests-on-failure -test-iterations 2 /);
+    assert.doesNotMatch(lines[0], /-only-testing:/);
+    const skipped = lines[0].match(/(?<=-skip-testing:)\S+/g);
+    assert.equal(skipped.length, 5);
+    for (const name of skipped) {
+      assert.ok(workflow.includes(`-only-testing:${name} `), `the iPad job runs ${name}`);
+      // Xcode accepts a name that matches nothing, so a renamed test would
+      // quietly run nowhere.
+      const [, suite, method] = name.split('/');
+      const source = require('node:fs').readFileSync(path.join(ui, `${suite}.swift`), 'utf8');
+      assert.ok(source.includes(method ? `func ${method}()` : `class ${suite}`), name);
+    }
   }
-  for (const [i, line] of [first, second].entries()) {
-    assert.ok(line.includes(`-parallel-testing-enabled NO -only-testing:${expected[i]} `));
-  }
-  for (const FAIL of ['suite.xcresult', ...expected.map(name => `-only-testing:${name}`)]) {
-    assert.equal(run('iPhone', { FAIL }, [], 65).pop(), 'merged');
-  }
-  assert.equal(run('iPhone', { PASSED: '0' }, [], 1).pop(), 'merged');
+  run('iPhone', { STATUS: '65' }, [], 65);
+});
+
+test('the unit suites the iPad leaves to the nightly all exist', () => {
+  const fs = require('node:fs');
+  const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/ios.yml'), 'utf8');
+  const suites = workflow.match(/for suite in ([\s\S]*?); do/)[1].split(/[\s\\]+/).filter(Boolean);
+  assert.ok(suites.length > 5);
+  const dir = path.join(__dirname, '../../ios/Blanc/BlancTests');
+  const sources = fs.readdirSync(dir, { recursive: true }).filter((name) => name.endsWith('.swift'))
+    .map((name) => fs.readFileSync(path.join(dir, name), 'utf8')).join('\n');
+  for (const suite of suites) assert.match(sources, new RegExp(`class ${suite}\\b`), suite);
+  assert.match(workflow, /if \[ "\$EVENT" != schedule \]; then/);
 });
 
 test('iPhone selection follows installed standard runtimes and leaves older devices alone', () => {

@@ -3,36 +3,22 @@ import XCTest
 /// The Island's icon buttons answer taps on every supported iOS (on iOS 26 a
 /// bare 20 pt symbol didn't register at all).
 final class PillButtonsUITests: XCTestCase {
-  func testPlusOpensANewTab() {
-    continueAfterFailure = false
-    let app = XCUIApplication()
-    app.launchArguments = ["-BlancUITestFavorites"]
-    app.launch()
-    // The seeded tab is a web page, so it shows the heart; a new tab is the
-    // start page, which can't be a Favorite.
-    let site = app.buttons["pill.palette"]
-    XCTAssertTrue(site.waitForExistence(timeout: 10))
-    XCTAssertTrue(site.label.contains("example.com"), site.label)
-    app.buttons["New tab"].tap()
-    let startPage = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Start Page"), object: site)
-    XCTAssertEqual(XCTWaiter().wait(for: [startPage], timeout: 5), .completed, "+ opened a new tab")
-  }
-
-  /// Back stays put even on a new tab.
+  /// Back stays put even with nowhere to go. From a page on example.com, which
+  /// tells it apart from the start page + opens.
   func testTheIslandHasBackForwardAndNewTab() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    app.launchArguments = ["-BlancUITestSettings", "-BlancUITestSettingsReset", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launchArguments = ["-BlancUITestFavorites", "-BlancUITestSettings", "-BlancUITestSettingsReset", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let pill = app.buttons["pill.palette"]
     XCTAssertTrue(pill.waitForExistence(timeout: 15))
     let back = app.buttons["pill.back"], forward = app.buttons["pill.forward"], plus = app.buttons["New tab"]
     XCTAssertTrue(back.waitForExistence(timeout: 5))
     XCTAssertFalse(forward.exists)
-    // Stop stands in New tab's place while the Start Page loads, which on a
-    // busy runner can take a while.
+    // Stop stands in New tab's place while the page loads, which on a busy
+    // runner can take a while.
     XCTAssertTrue(plus.waitForExistence(timeout: 30), "New tab, once the page has loaded")
-    XCTAssertFalse(back.isEnabled, "a new tab has nowhere to go back to")
+    XCTAssertFalse(back.isEnabled, "the first page has nowhere to go back to")
     XCTAssertLessThanOrEqual(back.frame.maxX, pill.frame.minX)
     XCTAssertGreaterThan(plus.frame.midX, pill.frame.maxX)
     XCTAssertFalse(app.buttons["pill.tabs"].exists, "the Island has no tab count")
@@ -58,7 +44,10 @@ final class PillButtonsUITests: XCTestCase {
     XCTAssertLessThanOrEqual(app.buttons["Reload page"].frame.maxX, pill.frame.minX)
     XCTAssertFalse(back.exists)
     XCTAssertFalse(forward.exists)
-    XCTAssertTrue(plus.exists)
+    XCTAssertTrue(pill.label.contains("example.com"), pill.label)
+    plus.tap()
+    let startPage = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "Start Page"), object: pill)
+    XCTAssertEqual(XCTWaiter().wait(for: [startPage], timeout: 5), .completed, "+ opened a new tab")
   }
 
   /// The palette's tab rows have no × to miss: a swipe to the left closes one.

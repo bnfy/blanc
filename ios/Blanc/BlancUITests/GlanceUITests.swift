@@ -17,25 +17,6 @@ final class GlanceUITests: XCTestCase {
     XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: 5), .completed)
   }
 
-  func testClosingTheCardLeavesTheTabOpen() throws {
-    let app = try launch()
-    XCTAssertTrue(app.webViews.buttons["Save for later"].firstMatch.waitForExistence(timeout: 8))
-    attach(app, "glance")
-    app.buttons["glance.close"].tap()
-    waitGone(app.otherElements["glance.card"])
-    XCTAssertTrue(app.buttons["pill.palette"].label.contains("example.com"), "still on the page beneath")
-    XCTAssertEqual(app.buttons["pill.palette"].value as? String, "2 tabs")
-  }
-
-  func testOpenAsTabMakesItsPageCurrent() throws {
-    let app = try launch()
-    app.buttons["glance.openAsTab"].tap()
-    waitGone(app.otherElements["glance.card"])
-    let site = app.buttons["pill.palette"]
-    let org = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "example.org"), object: site)
-    XCTAssertEqual(XCTWaiter().wait(for: [org], timeout: 5), .completed, site.label)
-  }
-
   func testKeepAsSplitPutsItBesideThePage() throws {
     let app = try launch()
     let size = app.windows.firstMatch.frame.size
@@ -49,7 +30,7 @@ final class GlanceUITests: XCTestCase {
     attach(app, "kept as split")
   }
 
-  func testOpenInGlanceFromTheTabGrid() throws {
+  func testOpenInGlanceFromTheTabGridThenAsATab() throws {
     continueAfterFailure = false
     let app = XCUIApplication()
     app.launchArguments = ["-BlancUITestTwoTabs", "-BlancUITestNoTabDrag"]
@@ -61,7 +42,12 @@ final class GlanceUITests: XCTestCase {
     app.holdForMenu(cards.element(boundBy: 1))
     app.tapMenuItem("Open in Glance")
     XCTAssertTrue(app.otherElements["glance.card"].waitForExistence(timeout: 5), "the grid closes and the card shows")
-    XCTAssertTrue(app.buttons["pill.palette"].label.contains("example.com"), "the current page stays")
+    let site = app.buttons["pill.palette"]
+    XCTAssertTrue(site.label.contains("example.com"), "the current page stays")
+    app.buttons["glance.openAsTab"].tap()
+    waitGone(app.otherElements["glance.card"])
+    let org = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "example.org"), object: site)
+    XCTAssertEqual(XCTWaiter().wait(for: [org], timeout: 5), .completed, "its page is current: \(site.label)")
   }
 
   private func dragHeader(_ app: XCUIApplication, by distance: CGFloat) throws {

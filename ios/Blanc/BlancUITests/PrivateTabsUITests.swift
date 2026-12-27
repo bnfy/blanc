@@ -12,9 +12,17 @@ final class PrivateTabsUITests: XCTestCase {
     app.launch()
   }
 
-  func testThePageMenuSaysPrivateAndClosesTheTab() {
+  func testThePrivateIslandIsDarkAndItsMenuClosesTheTab() throws {
     let menu = app.buttons["island.menu"]
     XCTAssertTrue(menu.waitForExistence(timeout: 10))
+    // Over a light page the private Island is plainly dark, not the mid-gray
+    // that dark glass alone gives. The point is just before the page menu,
+    // between its glyph and the leading button's: the Island's own surface.
+    sleep(1)
+    let point = CGPoint(x: menu.frame.minX - 3, y: menu.frame.midY)
+    let brightness = try XCTUnwrap(Self.brightness(of: XCUIScreen.main.screenshot().image, at: point))
+    XCTAssertLessThan(brightness, 0.35, "the private Island reads dark")
+
     XCTAssertEqual(menu.value as? String, "Private tab")
     XCTAssertFalse(app.buttons["pill.private"].exists)
     app.openIslandMenu()
@@ -31,20 +39,6 @@ final class PrivateTabsUITests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [regular], timeout: 5), .completed)
     app.openIslandMenu()
     XCTAssertTrue(app.buttons["Save to Favorites"].waitForExistence(timeout: 5))
-  }
-
-  /// Over a light page the private Island is plainly dark, not the mid-gray
-  /// that dark glass alone gives.
-  func testThePrivateIslandIsDarkOverALightPage() throws {
-    let menu = app.buttons["island.menu"]
-    XCTAssertTrue(menu.waitForExistence(timeout: 10))
-    sleep(1)
-    let shot = XCUIScreen.main.screenshot().image
-    // Just before the page menu, between its glyph and the leading button's:
-    // the Island's own surface.
-    let point = CGPoint(x: menu.frame.minX - 3, y: menu.frame.midY)
-    let brightness = try XCTUnwrap(Self.brightness(of: shot, at: point))
-    XCTAssertLessThan(brightness, 0.35, "the private Island reads dark")
   }
 
   /// The brightness (0 black, 1 white) of the pixel under `point`, in points.

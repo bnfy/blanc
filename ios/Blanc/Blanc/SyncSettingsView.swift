@@ -38,6 +38,10 @@ struct SettingsSyncStatus: Equatable {
     func run(successMessage: @autoclosure () -> String? = nil, _ operation: () async -> JSONValue) async {
         guard !busy else { return }
         let token = generation
+        // The form is off while this runs. Turning it off under a field that is
+        // still being typed in made the keyboard open and close without end, and
+        // the app froze until the operation finished (December 27, 2026).
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         busy = true; error = nil; notice = nil
         let result = await operation()
         guard token == generation else { return }
