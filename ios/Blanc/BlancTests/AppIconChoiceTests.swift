@@ -11,7 +11,7 @@ final class AppIconChoiceTests: XCTestCase {
 
     func testBlancTwoIsPrimary() {
         XCTAssertNil(AppIconChoice.blancTwo.alternateIconName)
-        XCTAssertEqual(AppIconChoice.blancTwo.label, "Blanc 2")
+        XCTAssertEqual(AppIconChoice.blancTwo.label, "Sunrise 2")
         XCTAssertEqual(AppIconChoice.sunrise.alternateIconName, "Sunrise")
         XCTAssertEqual(AppIconChoice.sunrise.label, "Sunrise")
         XCTAssertEqual(AppIconChoice.sunriseAmberGlass.alternateIconName, "SunriseAmberGlass")

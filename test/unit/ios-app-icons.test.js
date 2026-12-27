@@ -14,14 +14,14 @@ const byName = (name) => IOS_APP_ICONS.find((icon) => icon.nativeName === name);
 const IPHONE_ONLY = ['blanc-2', 'sunrise-amber-glass', 'sunrise-bronze', 'sunrise-dawn'];
 const AUTHORED = 'SunriseAmberGlass';
 
-test('Blanc 2 is the primary iOS icon and the Sunrise family remains available', () => {
+test('Sunrise 2 is the primary iOS icon and the Sunrise family remains available', () => {
   assert.deepEqual(IOS_APP_ICONS.map((icon) => icon.id), [
     'blanc-2', 'sunrise', 'sunrise-amber-glass', 'sunrise-bronze', 'sunrise-gold', 'sunrise-dawn', 'sunrise-dark', 'sunrise-spectrum', 'sunrise-amber',
   ]);
   assert.deepEqual(IOS_APP_ICONS.map((icon) => icon.nativeName), [
     'AppIcon', 'Sunrise', 'SunriseAmberGlass', 'SunriseBronze', 'SunriseGold', 'SunriseDawn', 'SunriseDark', 'SunriseSpectrum', 'SunriseAmber',
   ]);
-  assert.equal(byName('AppIcon').label, 'Blanc 2');
+  assert.equal(byName('AppIcon').label, 'Sunrise 2');
   assert.equal(byName('Sunrise').label, 'Sunrise');
   assert.equal(byName('SunriseAmberGlass').label, 'Sunrise Amber Glass');
   assert.equal(byName('SunriseBronze').label, 'Sunrise Bronze');
@@ -170,17 +170,18 @@ test('package digests ignore dotfiles such as Finder\'s .DS_Store', () => {
   }
 });
 
-test('the primary iOS icon uses the orange Island mark on light and dark ink', async () => {
+test('the primary iOS icon uses the Sunrise 2 on white in light mode and ink in dark mode', async () => {
   const sharp = require('sharp');
   const icon = byName('AppIcon');
   const doc = iconDocument(icon);
   const layer = doc.groups[0].layers[0];
-  assert.equal(layer['image-name'], 'blanc-2.png');
+  assert.equal(layer['image-name'], 'sunrise-2.png');
   assert.equal(layer.glass, true);
   const dark = doc['fill-specializations'].find(s => s.appearance === 'dark');
-  assert.notDeepEqual(dark.value, doc.fill);
-  const mark = await sharp(path.join(ROOT, 'chromium/blanc/island/icons/blanc-2.svg'))
-    .resize(864, 864).extend({top: 80, bottom: 80, left: 80, right: 80, background: '#00000000'}).raw().toBuffer();
+  assert.equal(doc.fill['automatic-gradient'], 'extended-srgb:1.00000,1.00000,1.00000,1.00000');
+  assert.equal(dark.value['automatic-gradient'], 'extended-srgb:0.11373,0.09412,0.07843,1.00000');
+  const { sunriseMark } = require('../../scripts/mobile-sunrise');
+  const mark = await sharp(sunriseMark).raw().toBuffer();
   const art = await sharp(path.join(packageDir(icon), 'Assets', layer['image-name'])).raw().toBuffer();
-  assert.ok(art.equals(mark), 'primary icon artwork matches the Island');
+  assert.ok(art.equals(mark), 'primary icon artwork matches Sunrise 2');
 });

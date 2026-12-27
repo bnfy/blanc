@@ -12,6 +12,13 @@ every two weeks ([`../chromium-upgrade-schedule.md`](../chromium-upgrade-schedul
 beta" below is kept for the record and isn't used; "The stable release, every two weeks" replaces
 the four-week cycle and its beta soak.
 
+## Blanc 2 launch
+
+Use `2.0.0` for Blanc 2 on Android to match iOS 2.0 and the desktop release.
+When cutting the release tag, take the next available code from the ledger with
+`nextRelease(ledger, '2.0.0')`. The tag supplies both the app version and the Android
+package version.
+
 ## The rules
 
 - **One app, several tracks.** `me.bnfy.blanc` is the only package. Betas go to a testing track

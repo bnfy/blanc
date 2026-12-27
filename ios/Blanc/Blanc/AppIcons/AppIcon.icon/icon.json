@@ -1,6 +1,6 @@
 {
   "fill": {
-    "automatic-gradient": "extended-srgb:0.18431,0.15294,0.12157,1.00000"
+    "automatic-gradient": "extended-srgb:1.00000,1.00000,1.00000,1.00000"
   },
   "fill-specializations": [
     {
@@ -15,8 +15,8 @@
       "layers": [
         {
           "glass": true,
-          "image-name": "blanc-2.png",
-          "name": "Blanc 2"
+          "image-name": "sunrise-2.png",
+          "name": "Sunrise 2"
         }
       ],
       "shadow": {
