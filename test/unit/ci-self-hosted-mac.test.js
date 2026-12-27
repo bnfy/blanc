@@ -22,7 +22,7 @@ test('every runs-on that can pick the self-hosted Mac also refuses forks', () =>
       assert.ok(line.includes("vars.MAC_RUNNER_LABELS != ''"), `${name}: falls back to the hosted runner when unset`);
     }
   }
-  assert.equal(uses, 5, 'two parity-guards desktop jobs, both iOS jobs and unit (macos-15)');
+  assert.equal(uses, 4, 'two parity-guards desktop jobs and both iOS jobs');
 });
 
 test('the browser-shortcuts macOS leg stays GitHub-hosted', () => {
@@ -39,9 +39,7 @@ test('Intel and the release workflows stay on GitHub-hosted runners; only Apple 
   for (const name of ['release-windows-linux.yml', 'prerelease-smoke.yml', 'nightly-desktop.yml', 'ublock-origin.yml']) {
     assert.ok(!read(name).includes('MAC_RUNNER_LABELS'), name);
   }
-  // The unit suite's Windows leg stays hosted; its macOS leg moves to the
-  // Mac Studio's direct runners, which have none of the VM slots' queue.
-  assert.match(read('unit-tests.yml'), /runs-on: \$\{\{ \(matrix\.os == 'macos-15' && vars\.MAC_RUNNER_LABELS/);
+  assert.doesNotMatch(read('unit-tests.yml'), /MAC_RUNNER_LABELS/);
   // Both iOS jobs. The iPhone job's nightly run stays hosted, the only one on
   // iOS 26. Each self-hosted runner uses its own Simulator, the iPhone suites
   // take turns, and a cancelled run's clones are cleared.
@@ -51,9 +49,31 @@ test('Intel and the release workflows stay on GitHub-hosted runners; only Apple 
   assert.match(iosRunsOn[0], /github\.event_name != 'schedule'/);
   assert.doesNotMatch(iosRunsOn[1], /schedule/);
   assert.equal((ios.match(/\$\(python3 scripts\/ci-own-simulator\.py/g) || []).length, 2);
-  assert.match(ios, /turn=\(lockf -k /);
+  assert.match(ios, /ci-ios-test\.sh iPhone "\$\{\{ steps\.sim\.outputs\.udid \}\}" \$\{\{ steps\.scope\.outputs\.only \}\}/);
+  assert.match(ios, /ci-ios-test\.sh iPad test /);
+  assert.match(ios, /xcodebuild build-for-testing/);
+  assert.match(ios, /python3 scripts\/ci-ios-flaky-tests\.py/);
   assert.match(ios, /if: \$\{\{ always\(\) && runner\.environment == 'self-hosted' \}\}\n\s+run: python3 scripts\/ci-own-simulator\.py --clear-clones "iPhone"/);
   assert.doesNotMatch(ios, /^\s*sudo xcode-select/m);
+});
+
+test('the iPhone nightly, forks and unconfigured jobs always use hosted macOS', () => {
+  const expression = read('ios.yml').match(/^    runs-on: \$\{\{ (.+) \}\}$/m)[1];
+  const route = new Function('vars', 'github', 'fromJSON', `return (${expression});`);
+  for (const event of ['schedule', 'pull_request', 'push', 'workflow_dispatch']) {
+    for (const repo of ['bnfy/blanc', 'someone/fork']) {
+      for (const shared of ['', '["blanc-ci"]']) {
+        for (const gui of ['', '["blanc-gui"]']) {
+          const github = { event_name: event, repository: 'bnfy/blanc', event: {
+            pull_request: { head: { repo: { full_name: repo } } },
+          } };
+          const hosted = !shared || event === 'schedule' || (event === 'pull_request' && repo !== github.repository);
+          const vars = { MAC_RUNNER_LABELS: shared, MAC_GUI_RUNNER_LABELS: gui };
+          assert.deepEqual(route(vars, github, JSON.parse), hosted ? 'macos-26' : JSON.parse(gui || shared));
+        }
+      }
+    }
+  }
 });
 
 test('the VM runners keep the direct runner\'s labels and keep the host credential out of the VMs', () => {
@@ -88,7 +108,7 @@ test('the parity macOS legs stay nightly even with the self-hosted Mac', () => {
   }
 });
 
-test('the jobs that open Blanc windows share one GUI runner on the Mac Studio', () => {
+test('the iPhone and desktop window jobs share one GUI runner on the Mac Studio', () => {
   // The Studio's runners share one login session, so two Electron test apps
   // running at once take focus from each other, and Blanc rightly closes the
   // uBO popup when its window loses focus (December 16, 2026). These jobs go to
@@ -100,14 +120,14 @@ test('the jobs that open Blanc windows share one GUI runner on the Mac Studio', 
     assert.ok(block, `${file} ${job}`);
     return block.split('\n').find((line) => /^\s*runs-on:/.test(line));
   };
-  for (const [file, job] of [['parity-guards.yml', 'workspace-regressions'], ['parity-guards.yml', 'favorites-import']]) {
+  for (const [file, job] of [['ios.yml', 'xctest'], ['parity-guards.yml', 'workspace-regressions'], ['parity-guards.yml', 'favorites-import']]) {
     const line = jobLine(file, job);
     assert.ok(line.includes(GUI), `${file} ${job}: ${line.trim()}`);
     assert.ok(line.includes(FORK_GUARD), `${file} ${job} still refuses forks`);
   }
-  // Jobs that open no Blanc window keep every runner.
+  // The iPad smoke can still use any runner.
   assert.ok(!read('unit-tests.yml').includes('MAC_GUI_RUNNER_LABELS'));
-  assert.ok(!read('ios.yml').includes('MAC_GUI_RUNNER_LABELS'));
+  assert.ok(!jobLine('ios.yml', 'xctest-ipad').includes('MAC_GUI_RUNNER_LABELS'));
   const studio = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts', 'ci-studio-runners.sh'), 'utf8');
   const gui = JSON.parse(studio.match(/^GUI_LABELS_JSON='(.+)'$/m)[1]);
   const shared = JSON.parse(studio.match(/^LABELS_JSON='(.+)'$/m)[1]);

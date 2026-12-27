@@ -65,3 +65,98 @@ test('a runner clears only the clones of its own Simulator', () => {
   };
   assert.deepEqual(evaluate('ci-own-simulator.py', 'm.clones_of("Blanc CI blanc-studio-1 iPhone", data)', listing), ['mine-1', 'mine-12']);
 });
+
+function fakeRunner(t) {
+  const fs = require('node:fs');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'blanc-ios-ci-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const stub = (name, script) => fs.writeFileSync(path.join(dir, name), `#!/bin/bash\n${script}\n`, { mode: 0o755 });
+  stub('date', 'echo "$TIME_ET"');
+  stub('ps', 'echo "$NIGHTLY"');
+  stub('lockf', [
+    '[[ "$1" == -k && "$2" == "$HOME/.blanc-iphone-suite.lock" ]] || exit 2',
+    'shift 2',
+    'export LOCKED=yes',
+    'if [[ "$START_DURING_WAIT" == yes ]]; then export NIGHTLY=beta-nightly.sh; fi',
+    'exec "$@"',
+  ].join('\n'));
+  stub('xcodebuild', [
+    'echo "locked=$LOCKED $*"',
+    'if [[ -n "$FAIL" && "$*" == *"$FAIL"* ]]; then exit 65; fi',
+  ].join('\n'));
+  stub('xcrun', `case "$1 $2" in
+    "simctl shutdown") echo "shutdown $3" ;;
+    "xcresulttool get") echo "{\\"passedTests\\":$PASSED}" ;;
+    "xcresulttool merge") echo merged ;;
+    *) exit 2 ;;
+  esac`);
+  if (process.platform === 'win32') stub('python3', 'exec python "$@"');
+  fs.copyFileSync(path.join(scripts, 'ci-ios-test.sh'), path.join(dir, 'test.sh'));
+  return (family, env = {}, extra = [], status = 0) => {
+    const script = 'export HOME="$PWD" RUNNER_TEMP="$PWD" PATH="$PWD:$PATH"; bash test.sh "$@"';
+    const result = spawnSync('bash', ['-c', script, '_', family, family === 'iPhone' ? 'device-id' : 'test', ...extra], {
+      encoding: 'utf8', cwd: dir, env: {
+        ...process.env, TIME_ET: '1200', RUNNER_ENVIRONMENT: 'self-hosted', LOCKED: 'no',
+        NIGHTLY: '', START_DURING_WAIT: '', PASSED: '1', FAIL: '', ...env,
+      },
+    });
+    assert.equal(result.status, status, result.stderr + result.stdout);
+    return result.stdout.trim().split(/\r?\n/).slice(1);
+  };
+}
+
+test('only a locked Studio iPhone runs three workers and it checks the nightly after waiting', t => {
+  const run = fakeRunner(t);
+  assert.match(run('iPhone')[0], /^locked=yes .* -parallel-testing-enabled YES -parallel-testing-worker-count 3 /);
+  for (const env of [{ START_DURING_WAIT: 'yes' }, { TIME_ET: '0155' }]) {
+    assert.match(run('iPhone', env)[0], /^locked=yes .* -parallel-testing-enabled NO /);
+  }
+  assert.deepEqual(run('iPad', { NIGHTLY: '/bin/bash beta-nightly.sh' }), ['locked=yes test -parallel-testing-enabled NO']);
+  assert.deepEqual(run('iPad'), ['locked=no test -parallel-testing-enabled NO']);
+  const hosted = run('iPhone', { RUNNER_ENVIRONMENT: 'github-hosted' });
+  assert.equal(hosted.length, 1);
+  assert.match(hosted[0], /^locked=no .* -parallel-testing-enabled NO /);
+  assert.doesNotMatch(hosted[0], /-(only|skip)-testing:/);
+  const units = run('iPhone', {}, ['-only-testing:BlancTests']);
+  assert.equal(units.length, 1);
+  assert.match(units[0], /-only-testing:BlancTests /);
+});
+
+test('every partition runs and any failure or empty shortcut selection fails the suite', t => {
+  const run = fakeRunner(t);
+  const expected = ['testNewCloseAndReopenTabs', 'testCommandNumberAndShiftBracketsSwitchTabs']
+    .map(name => `BlancUITests/KeyboardShortcutsUITests/${name}`);
+  const [suite, boot1, first, boot2, second, merged] = run('iPhone');
+  assert.deepEqual(suite.match(/-skip-testing:\S+/g), expected.map(name => `-skip-testing:${name}`));
+  assert.doesNotMatch(suite, /-only-testing:/);
+  assert.deepEqual([boot1, boot2, merged], ['shutdown device-id', 'shutdown device-id', 'merged']);
+  for (const line of [suite, first, second]) {
+    assert.match(line, /^locked=yes test-without-building .* -destination id=device-id /);
+    assert.match(line, /-retry-tests-on-failure -test-iterations 2 /);
+  }
+  for (const [i, line] of [first, second].entries()) {
+    assert.ok(line.includes(`-parallel-testing-enabled NO -only-testing:${expected[i]} `));
+  }
+  for (const FAIL of ['suite.xcresult', ...expected.map(name => `-only-testing:${name}`)]) {
+    assert.equal(run('iPhone', { FAIL }, [], 65).pop(), 'merged');
+  }
+  assert.equal(run('iPhone', { PASSED: '0' }, [], 1).pop(), 'merged');
+});
+
+test('iPhone selection follows installed standard runtimes and leaves older devices alone', () => {
+  const runtime = (version, model) => ({
+    identifier: 'com.apple.CoreSimulator.SimRuntime.iOS-' + version,
+    supportedDeviceTypes: [{ name: 'iPhone ' + model, identifier: 'phone-' + model }],
+  });
+  const runtimes = [runtime('27-3', '18'), runtime('27-4-iPhone19-4', 'Duo'), runtime('27-2', '17')];
+  assert.deepEqual(evaluate('ci-own-simulator.py', 'm.destination("iPhone", data)', runtimes),
+    [runtimes[0].identifier, 'phone-18']);
+  assert.deepEqual(evaluate('ci-own-simulator.py', 'm.destination("iPhone", data)', [runtimes[2]]),
+    [runtimes[2].identifier, 'phone-17']);
+  const listing = {
+    '27-2': [{ name: 'mine', udid: 'old' }],
+    '27-3': [{ name: 'theirs', udid: 'other' }, { name: 'mine', udid: 'new' }],
+  };
+  assert.deepEqual(evaluate('ci-own-simulator.py', 'm.candidates("mine", "iPhone", "27-3", data)', listing), ['new']);
+  assert.deepEqual(evaluate('ci-own-simulator.py', 'm.candidates("mine", "iPhone", "27-4", data)', listing), []);
+});

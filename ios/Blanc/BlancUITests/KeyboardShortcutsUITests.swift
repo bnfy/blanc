@@ -43,19 +43,10 @@ final class KeyboardShortcutsUITests: XCTestCase {
     }
     app.typeKey("2", modifierFlags: .command)
     on("example.org")
-    // On the iOS 27.2 Simulator, Xcode's test runner often delivers nothing
-    // for ⌘⇧] and ⌘⇧[: Blanc receives neither the modifiers nor the key (its
-    // raw key events were logged on December 27, 2026), more often with each
-    // relaunch in a run, and typing it again or using the address field first
-    // doesn't help. ⌘2 and ⌘⇧T, typed the same way, always arrive, and a
-    // bracket shortcut that arrives switches tabs. So a lost one is recorded
-    // as a known issue; the run's summary lists it.
-    XCTExpectFailure("Xcode's test runner drops ⌘⇧] and ⌘⇧[ on the iOS 27.2 Simulator", strict: false) {
-      app.typeKey("]", modifierFlags: [.command, .shift])
-      on("example.com")
-      app.typeKey("[", modifierFlags: [.command, .shift])
-      on("example.org")
-    }
+    app.typeKey("]", modifierFlags: [.command, .shift])
+    on("example.com")
+    app.typeKey("[", modifierFlags: [.command, .shift])
+    on("example.org")
   }
 
   func testCommandLOpensThePalette() throws {

@@ -6,16 +6,14 @@ shared by every workflow ([Actions limits](https://docs.github.com/en/actions/re
 Larger runners share that cap. Pull requests waited 28–41 minutes for a macOS
 slot (October 26, 2026), so #1151 moved most macOS legs to a nightly
 schedule. A Mac we own adds Apple Silicon capacity outside that cap, at no
-GitHub cost, and brings the uBO macOS leg back to every pull request.
+GitHub cost.
 
-`unit (macos-15)` went back to GitHub-hosted macOS on October 26, 2026. On
-the Mac's first afternoon it waited a median 24 minutes for one of the two VM
-slots (up to 72), against a few seconds for a hosted runner. Once running it
-was no slower: `npm run test:unit` took 3:41 on a VM and 4:15 on hosted macOS
-on nearly the same code, though the VM spent about 25 s longer restoring the
-npm cache and installing, and each VM boots for 30–60 s before its job. It is
-the only macOS job left on every pull request, so it no longer competes for
-the hosted cap.
+The desktop unit matrix now uses hosted runners. It ran directly on the
+Studio from December 13 until the iPhone move. Two desktop recovery tests
+failed during the first three-clone CI run. Whether Simulator startup caused
+those failures is unknown. The recovery tests have since changed to wait
+for the restart in #2212. Moving the iPhone job frees a hosted macOS slot
+for the unit tests and keeps the two workloads apart.
 
 ## What changes when it's on
 
@@ -23,9 +21,9 @@ One repository variable, `MAC_RUNNER_LABELS`, switches it on:
 
 | Job | Variable unset (default) | Variable set |
 |---|---|---|
-| `unit (macos-15)` (unit-tests.yml) | GitHub-hosted, every PR | self-hosted, every PR (since December 13, 2026) |
+| `unit (macos-15)` (unit-tests.yml) | GitHub-hosted on non-website-only changes | GitHub-hosted on the same changes |
 | `xctest-ipad` (ios.yml) | GitHub-hosted | self-hosted (since December 13, 2026). Each runner uses its own Simulator (`scripts/ci-own-simulator.py`), erased at the start of every job since December 14, 2026 (a kept device restored the windows the last job's tests opened, and `xctest-ipad` failed on all three runners), and Xcode is chosen through `DEVELOPER_DIR` because the runners have no sudo |
-| `xctest` (ios.yml) | GitHub-hosted | self-hosted on pull requests and pushes (since December 27, 2026), on iOS 27 with three Simulators side by side; the nightly run stays GitHub-hosted, on iOS 26. See [The iPhone suite](#the-iphone-suite-december-27-2026) |
+| `xctest` (ios.yml) | GitHub-hosted | self-hosted for same-repository pull requests, pushes and manual runs. The scheduled run stays GitHub-hosted. See [The iPhone suite](#the-iphone-suite-december-27-2026) |
 | `workspace-regressions`, `favorites-import` macOS legs (parity-guards.yml) | GitHub-hosted, nightly and manual runs only | self-hosted, nightly and manual runs only. On every pull request they would queue more jobs per PR |
 | `browser-shortcuts` macOS leg (parity-guards.yml) | GitHub-hosted, nightly and manual runs only | **unchanged: GitHub-hosted** (real key input, below) |
 | `desktop (macos-15)` (ublock-origin.yml) | GitHub-hosted, weekly and manual runs only | **unchanged: GitHub-hosted** since December 27, 2026, so uBO's checks don't hold up other testing on the Studio |
@@ -51,26 +49,27 @@ On December 13, 2026, the owner chose direct runners on the Mac Studio over the 
 - The runners start with launchd's PATH plus `/opt/homebrew/bin`. The jobs bring Node through `setup-node`.
 - To fall back to GitHub-hosted runners at once, delete `MAC_RUNNER_LABELS`.
 
-### One runner for the jobs that open Blanc windows (December 16, 2026)
+### One runner for desktop windows and the iPhone suite
 
 The three runners share `blanc-ci`'s one login session, so they share one screen and one keyboard focus. Two Electron test apps running at once take focus from each other. Blanc closes the uBO popup when its window loses focus, as it should, so a popup that opened in one job was closed while its test waited for it. `desktop (macos-15)` failed this way on two overlapping jobs on December 16, 2026 ("timed out waiting for popup for logger", and "… for outside click"). Since December 12, desktop jobs that ran alone on the Studio had passed 9 of 9, and those overlapping another had failed 3 of 6.
 
 - `blanc-studio-1` also carries the label `blanc-gui`, and the repository variable `MAC_GUI_RUNNER_LABELS` (`["self-hosted","macOS","ARM64","blanc-gui"]`) names it.
-- The `workspace-regressions` and `favorites-import` macOS legs (parity-guards.yml) run there (`desktop (macos-15)` did too until December 27, 2026), so they queue behind each other instead of overlapping. `unit (macos-15)` and `xctest-ipad` open no Blanc window and keep all three runners. `test/unit/ci-self-hosted-mac.test.js` holds this.
-- Delete `MAC_GUI_RUNNER_LABELS` to spread those jobs over all three runners again: their `runs-on` falls back to `MAC_RUNNER_LABELS`.
+- The `workspace-regressions` and `favorites-import` macOS legs (parity-guards.yml) run there, as does the Studio iPhone job. They queue behind each other so the three clones cannot overlap a desktop window test. `xctest-ipad` can use any of the three runners. `test/unit/ci-self-hosted-mac.test.js` holds this.
+- Deleting `MAC_GUI_RUNNER_LABELS` lets those jobs use all three runners through `MAC_RUNNER_LABELS`. That also allows the desktop tests and iPhone suite to overlap.
 - `scripts/ci-studio-runners.sh install` gives `blanc-studio-1` the label when it registers it.
 - Those jobs wait for `blanc-studio-1` alone. If it is offline while the others are up (`scripts/ci-studio-runners.sh status` shows each runner), they queue until it returns: delete `MAC_GUI_RUNNER_LABELS` to let any runner take them.
 - Not yet known: whether the iPad Simulator (`xctest-ipad`, on any runner) can take focus the same way when Simulator comes to the front. No desktop job overlapped one between December 12 and 16, 2026. If a desktop failure ever does, route `xctest-ipad` to `blanc-gui` too.
 
 ### The iPhone suite (December 27, 2026)
 
-On GitHub's 3-core runner `xctest` took 48 to 57 minutes: 5 to 7 to build, then about 1,000 tests one after another. On the Mac Studio, Xcode clones the runner's Simulator and tests on three clones at once.
+The full suite took 48 to 57 minutes on the hosted three-core runner in December 2026. A pull request touching the app, the workflow or its Simulator, test or reporting helpers runs the full suite. A shared-input-only PR still runs the iPhone unit tests. Main pushes, scheduled runs and manual runs test everything. The scheduled iPhone run, forks and the hosted fallback use one Simulator on `macos-26` (iOS 26.5 when measured). The keyboard tests already require iOS 27, so they run on the Studio.
 
-- **Xcode hands out whole test classes.** The slowest class sets the shortest possible run, so keep a UI test class under about two minutes; `SettingsUITests.swift` is split by area for this.
-- **Three clones, not more.** Each new clone redoes iOS's first-start work, which takes every core for about two minutes. With four, the machine was still full after three minutes and a Spaces test failed; five were worse.
-- **One suite at a time.** The runners share a lock (`~/.blanc-iphone-suite.lock` in `blanc-ci`'s home), so a second iPhone run waits instead of starting three more clones. While the Mac nightly runs, the suite uses one Simulator.
-- **Leftover clones.** Xcode deletes its clones when it finishes. A cancelled job can leave them running, so each runner clears its own before and after the suite (`scripts/ci-own-simulator.py --clear-clones "iPhone"`).
-- **iOS 26 is tested nightly only.** A failure that happens only on iOS 26 shows up in the nightly run, not on the pull request.
+- **Device selection.** `scripts/ci-own-simulator.py` chooses the newest installed standard iOS runtime (27 or later) before looking up the runner's iPhone. A device on an older runtime stays untouched. The iPad job keeps its existing device. Both jobs start with an erased device.
+- **Three workers.** Xcode builds once, then distributes whole test classes across three clones. Keep UI classes under about two minutes. Settings now has five classes. Four or five workers kept the machine busy for minutes and a Spaces test failed with four.
+- **Two keyboard sequences.** On iOS 27.2 and 27.3, the bracket and close-tab shortcuts sometimes had no effect on repeated launches. The five-round 27.3 probe had five bracket failures and five close-tab failures. The cause is unknown. The same two test methods passed three rounds each on separate 27.3 boots. On a full Studio run, one list in `scripts/ci-ios-test.sh` assigns those methods to separate serial Xcode invocations and all other tests to the main invocation. Each of the two must report one pass, so a renamed, missing or skipped method fails the job. All three invocations use the same build. The script merges their bundles into `Blanc.xcresult` and preserves a failure from any invocation. The methods and their assertions are unchanged from main.
+- **Sharing the Studio.** `scripts/ci-ios-test.sh` serializes iPhone tests with `lockf -k` on `~/.blanc-iphone-suite.lock`, even if the GUI label is unset. It checks for `beta-nightly.sh` after taking the lock. From 01:40 through 02:04 Eastern, while the nightly is visible or if the process check fails, it uses one Simulator. The iPad smoke takes the same lock in that window and otherwise runs independently. This is a launch-time check. It cannot change a test session already in flight.
+- **Cancelled runs.** Xcode normally deletes its clones. The runner also looks for its own exact clone names in the XCTest device set before selecting the phone and at job exit, including cancellation. A hard stop can defer cleanup to that runner's next iPhone job.
+- **Failures.** The job still retries a failing test once. `scripts/ci-ios-flaky-tests.py` reads the result bundle because parallel console output can interleave. Check the job summary for retries and the uploaded bundle for a failing run.
 
 ## Recommended: one throwaway VM per job (Tart)
 
@@ -103,7 +102,7 @@ Day to day: `status` shows the loop, the VMs and the runners GitHub sees. `rebui
 1. **Confirm the runner is ready.** In GitHub → Settings → Actions → Runners, it should show as *Idle*, labelled `self-hosted, macOS, ARM64, blanc-ci`.
 2. **Approve fork workflows.** In Settings → Actions → General → *Fork pull request workflows from outside collaborators*, choose **Require approval for all outside collaborators**. The workflows already keep forks off the Mac; this stops an unknown contributor's workflow changes from running at all until you've looked.
 3. **Add the variable.** In Settings → Secrets and variables → Actions → *Variables* → **New repository variable**, set the name to `MAC_RUNNER_LABELS` and the value to `["self-hosted","macOS","ARM64","blanc-ci"]`. It must be valid JSON; the workflows read it with `fromJSON`.
-4. **Check a pull request.** Push one that changes desktop code. `unit (macos-15)` should start within seconds, and its log's *Set up job* should name your runner.
+4. **Check a pull request.** On a same-repository PR changing the iPhone app, the *Set up job* log for `xctest` should name the GUI runner when configured. The desktop unit jobs should show hosted runners.
 5. **Measure the queue.** After a day, `npm run ci:queue -- --since=<the day you switched>` shows queue times per runner label. Compare `macos-15` / `macos-latest` with `self-hosted,macOS,ARM64,blanc-ci`.
 
 ## If something goes wrong

@@ -1,5 +1,5 @@
 'use strict';
-// The iOS workflow runs only for changes to what the Xcode project builds from.
+// The iOS workflow runs for changes to its own helpers and Xcode inputs.
 // Every input outside ios/ (a project reference or a symlink in ios/Blanc) must
 // be in its path filters, and nothing else may be, so desktop-only changes
 // never start a macOS simulator run.
@@ -13,6 +13,7 @@ const root = path.join(__dirname, '../..');
 // Windows checkouts may use CRLF.
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
 const workflow = read('.github/workflows/ios.yml');
+const helpers = ['scripts/ci-ios-test.sh', 'scripts/ci-ios-flaky-tests.py', 'scripts/ci-own-simulator.py'];
 const project = read('ios/Blanc/Blanc.xcodeproj/project.pbxproj');
 
 function listed(event) {
@@ -49,8 +50,8 @@ function externalInputs() {
   return inputs;
 }
 
-test('the iOS workflow runs for exactly the inputs the Xcode project builds from', () => {
-  const expected = new Set(['.github/workflows/ios.yml', 'ios/**', ...externalInputs()]);
+test('the iOS workflow runs for its helpers and exactly the inputs the Xcode project builds from', () => {
+  const expected = new Set(['.github/workflows/ios.yml', 'ios/**', ...helpers, ...externalInputs()]);
   for (const event of ['push', 'pull_request']) {
     assert.deepEqual(new Set(listed(event)), expected, `${event} paths`);
   }
@@ -65,14 +66,15 @@ test('desktop-only sources and Android outputs do not start an iOS run', () => {
   }
 });
 
-test('pull requests run the iOS UI tests only when the app itself changed', () => {
+test('pull requests run the iOS UI tests for app or CI changes', () => {
   // UI tests take most of the run; shared inputs (pages, blocklist, bridges,
   // generated Swift) get the unit tests on a PR, and main gets everything
   // on every push and nightly.
   assert.match(workflow, /^  schedule:\n    - cron: '[^']+'$/m, 'a nightly full run');
   const step = workflow.split('- name: Choose the tests')[1].split('- name: Build')[0];
   assert.match(step, /if \[ "\$EVENT" = pull_request \]/);
-  assert.ok(step.includes("grep -Eq '^(ios/|\\.github/workflows/ios\\.yml$)'"), 'UI tests follow app changes');
+  assert.ok(step.includes('if git diff --quiet "$BASE" HEAD -- ios/ .github/workflows/ios.yml'));
+  for (const helper of helpers) assert.ok(step.includes(helper), helper);
   assert.match(step, /only="-only-testing:BlancTests"/);
   assert.match(workflow, /\$\{\{ steps\.scope\.outputs\.only \}\}/);
 });
