@@ -966,8 +966,13 @@ From the desktop `DEFAULTS`:
   Glance is open, in either style. Glance never crosses window/profile
   ownership, never survives native-window teardown or session restore, and a
   visible Glance tab is never made quiet (F31).
-- Glance is a desktop window-model capability (D11). Phone ports are N/A unless
-  a future tablet/foldable contract defines a comparable multi-pane surface.
+- On iOS (D30), hold a web link and choose **Open Link in Glance**, or
+  choose **Open in Glance** for another tab in the same window and privacy
+  mode. The Island stays with the original page. In compact layouts, swipe
+  the header up to make the reference current or down to dismiss it. The
+  buttons offer the same actions. Scrolling the page leaves the card in place.
+  Dismissing keeps both tabs open. Wide layouts add moving, resizing and
+  **Keep as split**. Glance is unavailable over a split.
 - **Acceptance:**
   [`acceptance/glance.feature`](./acceptance/glance.feature) opens a specific
   tab through the dedicated picker as a centered card over the whole main page

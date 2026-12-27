@@ -1,7 +1,7 @@
 'use strict';
 // The uBlock Origin workflow runs real blocking on up to four native targets,
 // about 20 minutes each. Pull requests run it only when they change what those
-// scripts exercise; everything else is covered by its nightly run on main.
+// scripts exercise; everything else is covered by its weekly run on main.
 // Lint and the unit suite already run on every pull request in Parity guards
 // (Linux) and Unit tests (Windows, macOS), so its desktop job skips them there.
 const test = require('node:test');
@@ -64,6 +64,15 @@ test('changes to what the uBlock Origin and document-policy scripts exercise sti
     'package-lock.json',
     '.github/workflows/ublock-origin.yml',
   ]) assert.equal(triggers(file), true, file);
+});
+
+test('it runs weekly, never on the Mac Studio, and without a Mac on pull requests', () => {
+  // Owner, December 27, 2026: uBO retires with the Electron app, so its checks
+  // must not hold up other testing.
+  assert.match(workflow, /^ {2}schedule:\n {4}- cron: "\d+ \d+ \* \* [0-6]"$/m);
+  assert.doesNotMatch(workflow, /MAC_(GUI_)?RUNNER_LABELS|self-hosted/);
+  const pullRequest = workflow.match(/github\.event_name == 'pull_request' && '(\[[^']+\])'/)[1];
+  assert.deepEqual(JSON.parse(pullRequest), ['windows-latest', 'ubuntu-latest']);
 });
 
 test('every helper the desktop scripts import starts it when it changes', () => {

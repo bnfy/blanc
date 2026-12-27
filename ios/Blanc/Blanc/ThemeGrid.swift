@@ -1,18 +1,18 @@
 import SwiftUI
 
-/// The eight Blanc 2.0 themes as miniature windows: two columns on a phone,
-/// four on a regular-width iPad (4 × 2). The chosen tile gets a ring in its own
-/// accent. Each tile is drawn from `BlancTokens.palette` for the current Light
-/// or Dark plane, so it shows what that theme looks like right now.
+/// Each miniature shows both appearances of one theme, as in desktop Settings.
 struct ThemeGrid: View {
     let selected: BlancVisualTheme
     let choose: (BlancVisualTheme) -> Void
     @Environment(\.colorScheme) private var scheme
     @Environment(\.blancVisualTheme) private var visualTheme
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var style: BrowserStyle { BrowserStyle(scheme: scheme, visualTheme: visualTheme) }
     private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 12), count: sizeClass == .regular ? 4 : 2)
+        let count = sizeClass == .regular ? 4 : 2
+        return Array(repeating: GridItem(.flexible(), spacing: 12),
+                     count: typeSize.isAccessibilitySize ? count / 2 : count)
     }
 
     var body: some View {
@@ -30,38 +30,58 @@ struct ThemeGrid: View {
     }
 
     private func tile(_ theme: BlancVisualTheme) -> some View {
-        let plane: BlancTheme = scheme == .dark ? .dark : .light
-        let p = BlancTokens.palette(theme, plane)
-        let isSelected = theme == selected
-        let accent = Color(blancHex: p.accent) ?? .clear
-        return VStack(spacing: 6) {
-            ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color(blancHex: p.canvas) ?? .clear)
-                // The window: paper with a title line in ink and a chip in the accent.
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(Color(blancHex: p.paper) ?? .clear)
-                    .overlay(alignment: .topLeading) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Capsule().fill(Color(blancHex: p.ink) ?? .clear).frame(width: 34, height: 4)
-                            Capsule().fill(Color(blancHex: p.secondary) ?? .clear).frame(width: 52, height: 3)
-                            Capsule().fill(accent).frame(width: 22, height: 8)
-                        }.padding(8)
-                    }
-                    .padding(10)
+        let selected = theme == self.selected
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return VStack(spacing: 7) {
+            miniWindow(BrowserStyle(scheme: .light, visualTheme: theme))
+                .overlay {
+                    miniWindow(BrowserStyle(scheme: .dark, visualTheme: theme))
+                        .mask {
+                            GeometryReader { proxy in
+                                Path { path in
+                                    let size = proxy.size
+                                    path.move(to: CGPoint(x: size.width * 0.58, y: 0))
+                                    path.addLine(to: CGPoint(x: size.width, y: 0))
+                                    path.addLine(to: CGPoint(x: size.width, y: size.height))
+                                    path.addLine(to: CGPoint(x: size.width * 0.42, y: size.height))
+                                    path.closeSubpath()
+                                }
+                            }
+                        }
+                }
+                .frame(height: 72)
+                .clipShape(shape)
+                .overlay(shape.strokeBorder(style.border, lineWidth: 0.5))
+                .overlay {
+                    if selected { shape.inset(by: -3).strokeBorder(style.text, lineWidth: 2) }
+                }
+            HStack(spacing: 5) {
+                if selected {
+                    Image(icon: "checkmark.circle.fill").font(.system(size: 13))
+                }
+                Text(theme.name).blancFont(13, semibold: selected, relativeTo: .footnote)
             }
-            .frame(height: 72)
-            // A hairline in the current theme's secondary ink (5.3:1 or more on the
-            // sheet) keeps a pale tile visible; the ring is the tile's own accent
-            // (5.8:1 or more).
-            .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(isSelected ? accent : style.secondary, lineWidth: isSelected ? 3 : 1)
-            }
-            Text(theme.name)
-                .blancFont(13)
-                .foregroundStyle(style.text)
-                .fontWeight(isSelected ? .semibold : .regular)
+            .foregroundStyle(style.text)
         }
         .contentShape(Rectangle())
+    }
+
+    private func miniWindow(_ colors: BrowserStyle) -> some View {
+        ZStack {
+            colors.background
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 4) {
+                    Circle().fill(colors.accent).frame(width: 7, height: 7)
+                    Capsule().fill(colors.secondary).frame(height: 3)
+                    Spacer(minLength: 6)
+                }
+                Capsule().fill(colors.accent).frame(width: 28, height: 8).frame(maxWidth: .infinity, alignment: .trailing)
+                Capsule().fill(colors.selection).frame(height: 7)
+            }
+            .padding(8)
+            .background(colors.raised, in: RoundedRectangle(cornerRadius: 8))
+            .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+            .padding(9)
+        }
     }
 }

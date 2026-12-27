@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { createProviderHarness, until, plain } = require('./support/ublock-provider-harness');
+const { createProviderHarness, manualTimers, until, plain } = require('./support/ublock-provider-harness');
 const { createRecoveryBudget } = require('../../src/main/ublock-recovery');
 
 // Tests that are not about the episode deadline give it far longer than a
@@ -72,7 +72,7 @@ test('after the budget is spent, uBO tries again once the budget allows', async 
   assert.equal(h.provider.status().phase, 'failed');
   assert.equal(h.provider.status().recovery.reason, 'budget');
   clock = 300;
-  await until(() => h.provider.status().phase === 'ready', 3000);
+  await until(() => h.provider.status().phase === 'ready');
   assert.deepEqual(plain(h.provider.status().recovery), { kind: 'recovered', attempt: 1 });
 });
 
@@ -106,7 +106,7 @@ test('an attempt still starting at the episode deadline is cancelled', async t =
   await ready(h);
   h.stall.ready = 'never'; // the restarted uBO never reports ready
   h.crashBackground();
-  await until(() => h.provider.status().phase === 'failed', 1000);
+  await until(() => h.provider.status().phase === 'failed');
   assert.equal(h.provider.status().recovery.reason, 'deadline');
   assert.equal(h.provider.status().error, 'ubo-background-crashed');
   // The cancelled run closes its views as its rejected step unwinds.
@@ -135,27 +135,36 @@ test('the budget-exhaustion hook is refused outside the unpackaged test build', 
 });
 
 test('a later timer armed before a manual Restart cannot outlive an ineligible ending', async t => {
-  // Long enough that a restart under a loaded test run fits inside both.
-  const DEADLINE = 1000, LATER = 2500;
+  // The test fires both timers itself: with real ones, a slow restart outlasted
+  // them (hosted Intel, December 23 to 26, 2026).
+  const DEADLINE = 3600000, LATER = 7200000;
+  const timers = manualTimers(DEADLINE, LATER);
   let clock = 0;
-  const h = createProviderHarness(t, { recovery: { ...fast({ limit: 3, windowMs: 100000, now: () => clock }), deadlineMs: DEADLINE, laterMinMs: LATER } });
+  const h = createProviderHarness(t, { timers, recovery: { ...fast({ limit: 3, windowMs: 100000, now: () => clock }), deadlineMs: DEADLINE, laterMinMs: LATER } });
   await ready(h);
   h.stall.ready = 'never';
-  h.crashBackground(); // episode 1 runs out its deadline and arms the later timer
-  await until(() => h.provider.status().phase === 'failed', 5000);
-  const armedAt = Date.now();
+  h.reached.delete('ready');
+  h.crashBackground();
+  await until(() => h.reached.has('ready'));
+  timers.fire(DEADLINE); // episode 1 runs out its deadline and arms the later timer
+  assert.equal(h.provider.status().phase, 'failed');
   assert.equal(h.provider.status().recovery.reason, 'deadline');
+  assert.equal(timers.pending(LATER), 1, 'the later timer is armed');
+  // Restart is refused until the cancelled run has unwound and closed its views.
+  await until(() => h.created.views.every(view => view.webContents.destroyed));
   h.reached.delete('ready');
   void h.provider.retry().catch(() => {}); // the user's Restart, still waiting on ready
-  await until(() => h.reached.has('ready'), 5000);
+  await until(() => h.reached.has('ready'));
   h.stall.ready = undefined;
   h.setReadyNode(true); // episode 2's start is ineligible
   h.crashBackground();  // a recoverable crash starts episode 2
-  await until(() => h.provider.status().phase === 'failed' && h.provider.status().recovery?.reason === 'ineligible', 5000);
-  assert.ok(Date.now() - armedAt < LATER, 'episode 2 ended before the stale timer was due');
+  await until(() => h.provider.status().phase === 'failed' && h.provider.status().recovery?.reason === 'ineligible');
   const restarts = h.created.extensions.length;
-  await new Promise(resolve => setTimeout(resolve, LATER - (Date.now() - armedAt) + 300));
-  assert.equal(h.created.extensions.length, restarts, 'the stale later timer starts nothing');
+  timers.fire(LATER); // the stale timer's time comes
+  assert.equal(h.provider.status().phase, 'failed', 'the stale later timer starts nothing');
+  assert.equal(h.provider.status().recovery.reason, 'ineligible');
+  assert.equal(timers.pending(LATER), 0, 'nothing is armed after an ineligible ending');
+  assert.equal(h.created.extensions.length, restarts);
 });
 
 test('a manual Restart that fails to start does not end later recovery', async t => {
@@ -178,5 +187,5 @@ test('a manual Restart that fails to start does not end later recovery', async t
   assert.equal(h.provider.status().error, 'ubo-initialization-failed');
   breakInstall = false;
   clock = 300;
-  await until(() => h.provider.status().phase === 'ready', 3000);
+  await until(() => h.provider.status().phase === 'ready');
 });
