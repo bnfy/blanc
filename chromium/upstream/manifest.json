@@ -178,6 +178,8 @@
     "chrome/browser/resources/settings/system_page/system_page.css": "f2ace1416cb503d6120e8b9505454511d7c77ccea166e9027fde7f4bc4dedd56",
     "chrome/browser/resources/settings/system_page/system_page.html.ts": "ce633afbad2662cf84ae9eac0df662734420057d95d3dbd2abb7312238e34d02",
     "chrome/browser/resources/settings/system_page/system_page.ts": "836262ef766a3b659c324f3f12e57ee0324411443279cdaeec5a44751a75e794",
+    "chrome/browser/resources/signin/profile_picker/profile_card.css": "97b4d0c68d375f3e5714343bc108d5826f620f1dc5b22c332da0bfb240426fb1",
+    "chrome/browser/resources/signin/profile_picker/profile_card_menu.css": "4a1a7b97ae427bbdb7d117bc70e97e658b66f1a29d7960bcd681c8a564fe41f4",
     "chrome/browser/resources/signin/profile_picker/profile_picker_app.css": "5bd8f25c8d26c282d430652821b1c63c9bbb1fe44da318e7828a39ce68c1cedb",
     "chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css": "267825d0928eb5d363a9796e1f287c99aa0caeae1b6fe710a50d0b35c639a3a6",
     "chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts": "2e88a28caf5f419f62d3c074b0117c28fd4f7912c8fc6fd8460032bb55e0eb6b",
