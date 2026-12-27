@@ -70,7 +70,7 @@ test('pull requests run the iOS UI tests only when the app itself changed', () =
   // generated Swift) get the unit tests on a PR, and main gets everything
   // on every push and nightly.
   assert.match(workflow, /^  schedule:\n    - cron: '[^']+'$/m, 'a nightly full run');
-  const step = workflow.split('- name: Choose the tests')[1].split('- name: Build and test')[0];
+  const step = workflow.split('- name: Choose the tests')[1].split('- name: Build')[0];
   assert.match(step, /if \[ "\$EVENT" = pull_request \]/);
   assert.ok(step.includes("grep -Eq '^(ios/|\\.github/workflows/ios\\.yml$)'"), 'UI tests follow app changes');
   assert.match(step, /only="-only-testing:BlancTests"/);

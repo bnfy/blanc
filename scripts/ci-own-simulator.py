@@ -9,6 +9,12 @@ start of each job:
 
     python3 scripts/ci-own-simulator.py "iPhone"
     python3 scripts/ci-own-simulator.py "iPad Pro 11"
+
+Tests that run side by side use clones of that device, which xcodebuild makes
+and deletes itself. A cancelled job can leave them running, so they are cleared
+here too, and by ios.yml when its job ends:
+
+    python3 scripts/ci-own-simulator.py --clear-clones "iPhone"
 """
 import json
 import os
@@ -16,6 +22,10 @@ import re
 import subprocess
 import sys
 import time
+
+
+# Where xcodebuild keeps the clones it tests on.
+CLONES = os.path.expanduser("~/Library/Developer/XCTestDevices")
 
 
 def simctl(*args):
@@ -59,14 +69,36 @@ def start_clean(udid):
     return False
 
 
+def clones_of(name, listing):
+    """UDIDs of xcodebuild's clones of the device called `name`, no other's."""
+    clone = re.compile(r"Clone \d+ of " + re.escape(name))
+    return [device["udid"] for devices in listing["devices"].values()
+            for device in devices if clone.fullmatch(device["name"])]
+
+
+def clear_clones(name):
+    if not os.path.isdir(CLONES):
+        return
+    # Best effort: a leftover clone costs CPU and disk, never a job.
+    listed = subprocess.run(["xcrun", "simctl", "--set", CLONES, "list", "devices", "--json"],
+                            capture_output=True, text=True)
+    for udid in clones_of(name, json.loads(listed.stdout)) if listed.returncode == 0 else []:
+        for action in ("shutdown", "delete"):
+            subprocess.run(["xcrun", "simctl", "--set", CLONES, action, udid], capture_output=True)
+        print(f"Cleared a leftover clone of {name}", file=sys.stderr)
+
+
 def numbers(text):
     # A memory variant ("(16GB)") is not a newer model.
     return [int(n) for n in re.findall(r"\d+", re.sub(r"\s*\(\d+GB\)", "", text))]
 
 
 def main():
-    family = sys.argv[1]
+    family = sys.argv[-1]
     name = f"Blanc CI {os.environ.get('RUNNER_NAME', 'local')} {family}"
+    clear_clones(name)
+    if "--clear-clones" in sys.argv:
+        return
 
     for devices in json.loads(simctl("list", "devices", "available", "--json"))["devices"].values():
         for device in devices:

@@ -75,17 +75,14 @@ jobs:
   xctest:
     needs: fork-only
     if: ${{ !cancelled() && needs.fork-only.outputs.skip != 'true' }}
-    # Stays on GitHub's runners: on the Mac Studio's iOS 27 Simulator 11 of
-    # these UI tests failed (December 13, 2026) where iOS 26.5 passes them.
-    # Once they pass on iOS 27, route it like xctest-ipad; the Simulator step
-    # below already handles a self-hosted runner.
-    runs-on: macos-26
-    # The build and full suite took 29 minutes on October 29, 2026, after
-    # M17c and the icon picker added UI tests; 30 cancelled runs mid-suite.
-    # By November 3, after the iPad work's Split View, Glance and keyboard
-    # tests, green runs took 34-38 minutes and a run with failing tests ran
-    # past 45.
-    timeout-minutes: 60
+    # Pull requests and pushes run on the Mac Studio (iOS 27), several
+    # Simulators at a time: GitHub's 3-core runner took 48 to 57 minutes for
+    # the same suite in December 2026, one test after another. The nightly run
+    # stays on GitHub's, whose image runs iOS 26, so both versions are tested.
+    # Forks, and every run while MAC_RUNNER_LABELS is unset, use GitHub's too.
+    runs-on: ${{ (vars.MAC_RUNNER_LABELS != '' && github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.MAC_RUNNER_LABELS) || 'macos-26' }}
+    # For GitHub's runner; the Mac Studio needs a fraction of it.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The pill's Liquid Glass branch needs at least the iOS 26 SDK, so use
@@ -133,39 +130,54 @@ jobs:
             fi
           fi
           echo "only=$only" >> "$GITHUB_OUTPUT"
-      # A test that fails runs once more before the job fails: most failures in
-      # October and November 2026 were timing flakes on a busy runner, and
-      # rerunning the job costs most of an hour. Tests that needed the second
-      # try are listed in the job summary and as warnings, so they still get
-      # fixed.
-      - name: Build and test
+      - name: Build
         working-directory: ios/Blanc
         run: |
-          set -o pipefail
-          xcodebuild test \
+          xcodebuild build-for-testing \
             -project Blanc.xcodeproj \
             -scheme Blanc \
             -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath "$RUNNER_TEMP/ios-build" \
+            COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO
+      # A test that fails runs once more before the job fails: most failures in
+      # October and November 2026 were timing flakes on a busy runner, and
+      # rerunning the job costs far more. Tests that needed the second
+      # try are listed in the job summary and as warnings, so they still get
+      # fixed.
+      #
+      # On the Mac Studio, Xcode clones the Simulator and gives each clone whole
+      # test classes, then deletes the clones. Starting them takes every core
+      # for a minute or two, so the Studio's runners take turns (the lock), and
+      # a run during the Mac nightly, whose tests need a quiet machine, uses
+      # one Simulator.
+      - name: Test
+        working-directory: ios/Blanc
+        run: |
+          turn=()
+          parallel=(-parallel-testing-enabled NO)
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
+            turn=(lockf -k "$HOME/.blanc-iphone-suite.lock")
+            # ps, not pgrep: the nightly runs under another account, whose
+            # command lines pgrep can't read.
+            # shellcheck disable=SC2009
+            if ps -Ao command | grep -q '[b]eta-nightly\.sh'; then
+              echo "The Mac nightly is running: one Simulator."
+            else
+              parallel=(-parallel-testing-enabled YES -parallel-testing-worker-count 3)
+            fi
+          fi
+          ${turn[@]+"${turn[@]}"} xcodebuild test-without-building \
+            -project Blanc.xcodeproj \
+            -scheme Blanc \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath "$RUNNER_TEMP/ios-build" \
             ${{ steps.scope.outputs.only }} \
+            "${parallel[@]}" \
             -retry-tests-on-failure -test-iterations 2 \
-            -resultBundlePath "$RUNNER_TEMP/Blanc.xcresult" \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
+            -resultBundlePath "$RUNNER_TEMP/Blanc.xcresult"
       - name: List tests that failed at first
         if: ${{ !cancelled() }}
-        run: |
-          log="$RUNNER_TEMP/xcodebuild.log"
-          [ -f "$log" ] || exit 0
-          failed=$(sed -nE "s/^Test Case '-\[([A-Za-z0-9_]+\.[A-Za-z0-9_]+ [A-Za-z0-9_]+)\]' failed.*/\1/p" "$log" | sort -u)
-          [ -n "$failed" ] || exit 0
-          echo "### iOS tests that failed at least once" >> "$GITHUB_STEP_SUMMARY"
-          while IFS= read -r test; do
-            if grep -qF "Test Case '-[$test]' passed" "$log"; then
-              echo "::warning title=Flaky iOS test::$test failed, then passed on its second try"
-              echo "- \`$test\`: failed, then passed on its second try" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "- \`$test\`: failed both tries" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          done <<< "$failed"
+        run: python3 scripts/ci-ios-flaky-tests.py "$RUNNER_TEMP/Blanc.xcresult"
       # Screenshots, recordings and the UI tree at each failure, for a test
       # that fails only on CI.
       - name: Keep the result bundle
@@ -184,6 +196,10 @@ jobs:
           for f in $(ls -t ~/Library/Logs/DiagnosticReports/Blanc* 2>/dev/null | head -3); do
             echo "::group::$f"; head -c 60000 "$f"; echo "::endgroup::"
           done
+      # A newer push cancels this job, which can leave its clones running.
+      - name: Clear leftover Simulator clones
+        if: ${{ always() && runner.environment == 'self-hosted' }}
+        run: python3 scripts/ci-own-simulator.py --clear-clones "iPhone"
 
   # The same app on an iPad: the unit tests, and a smoke of what only the wide
   # layout and iPad windows show. The iPhone job above runs the full UI suite.
