@@ -4079,6 +4079,22 @@
     "it": "Condivisione di uno schermo",
     "pt-BR": "Compartilhando uma tela"
   },
+  "find.noMatches": {
+    "en": "No matches",
+    "de": "Keine Treffer",
+    "es": "Sin resultados",
+    "fr": "Aucun résultat",
+    "it": "Nessun risultato",
+    "pt-BR": "Sem resultados"
+  },
+  "find.position": {
+    "en": "Match {current} of {total}",
+    "de": "Treffer {current} von {total}",
+    "es": "Resultado {current} de {total}",
+    "fr": "Résultat {current} sur {total}",
+    "it": "Risultato {current} di {total}",
+    "pt-BR": "Resultado {current} de {total}"
+  },
   "share.row.goToTab": {
     "en": "{origin} — {title}. Go to tab",
     "de": "{origin} — {title}. Zum Tab wechseln",

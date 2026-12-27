@@ -164,15 +164,22 @@
   <!-- Outside the picker on purpose: that section is hidden in every other
        overlay mode, and a live region inside display:none is never spoken. -->
   <div id="islandDragLive" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-  <div id="findBar" hidden>
-    <input id="findInput" spellcheck="false" autocomplete="off" placeholder="Find in page" data-i18n-placeholder="find.placeholder" />
-    <div id="findCount"></div>
-    <button id="findPrevBtn" class="act-btn" aria-label="Previous match" data-tooltip="Previous match" data-i18n-aria-label="find.prev" data-i18n-tooltip="find.prev">
-      <svg data-hl="16" viewBox="0 0 16 16"><path d="M4.25 9.87 L6.82 7.30 C7.47 6.65 8.52 6.65 9.17 7.30 L11.74 9.87"/></svg>
-    </button>
-    <button id="findNextBtn" class="act-btn" aria-label="Next match" data-tooltip="Next match" data-i18n-aria-label="find.next" data-i18n-tooltip="find.next">
-      <svg data-hl="16" viewBox="0 0 16 16"><path d="M4.25 6.12 L6.82 8.69 C7.47 9.34 8.52 9.34 9.17 8.69 L11.74 6.12"/></svg>
-    </button>
+  <div id="findBar" role="search" aria-label="Find in page" data-i18n-aria-label="find.placeholder" hidden>
+    <label class="find-field" for="findInput">
+      <input id="findInput" role="searchbox" dir="auto" spellcheck="false" autocomplete="off"
+        placeholder="Find in page" data-i18n-placeholder="find.placeholder"
+        aria-label="Find in page" data-i18n-aria-label="find.placeholder" aria-describedby="findStatus" />
+      <span id="findCount" aria-hidden="true"></span>
+    </label>
+    <span id="findStatus" class="sr-only" role="status" aria-atomic="true"></span>
+    <div class="find-steps">
+      <button id="findPrevBtn" class="act-btn" disabled aria-label="Previous match" data-tooltip="Previous match" data-i18n-aria-label="find.prev" data-i18n-tooltip="find.prev">
+        <svg data-hl="16" viewBox="0 0 16 16"><path d="M4.25 9.87 L6.82 7.30 C7.47 6.65 8.52 6.65 9.17 7.30 L11.74 9.87"/></svg>
+      </button>
+      <button id="findNextBtn" class="act-btn" disabled aria-label="Next match" data-tooltip="Next match" data-i18n-aria-label="find.next" data-i18n-tooltip="find.next">
+        <svg data-hl="16" viewBox="0 0 16 16"><path d="M4.25 6.12 L6.82 8.69 C7.47 9.34 8.52 9.34 9.17 8.69 L11.74 6.12"/></svg>
+      </button>
+    </div>
     <button id="findCloseBtn" class="act-btn" aria-label="Close" data-tooltip="Close" data-i18n-aria-label="window.close" data-i18n-tooltip="window.close">
       <svg data-hl="16" viewBox="0 0 16 16"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg>
     </button>

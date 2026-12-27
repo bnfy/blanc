@@ -127,12 +127,16 @@ async function openLibrary(t, name, {width = 1024, height = 740, mode = 'light',
   return {page, panel};
 }
 
-async function checkLibraryGlass(page, panel) {
+async function checkGlassAbove(page, panel) {
   const strip = page.frameLocator('#strip').locator('#islandPill[data-native-glass="on"]');
   assert.equal(await strip.evaluate(el => getComputedStyle(el, '::after').backgroundColor), 'rgba(0, 0, 0, 0)');
   const {y} = await panel.boundingBox();
   await page.waitForFunction(top => window.glassRects?.length &&
     window.glassRects.every(rect => rect.y + rect.height <= top), y);
+}
+
+async function checkLibraryGlass(page, panel) {
+  await checkGlassAbove(page, panel);
   assert.match(await panel.locator('h1').evaluate(el => getComputedStyle(el, '::before').backgroundImage),
     /icons\/blanc-2\.svg/);
 }
@@ -416,6 +420,91 @@ test('Vertical Tabs share Island pins, keep keyboard actions and stay solid unde
   assert.equal(await panel.evaluate(e => getComputedStyle(e).backgroundColor), 'rgba(0, 0, 0, 0)');
   assert.deepEqual(await panel.locator('[data-tiles] .active .monochrome').evaluate(e =>
     [e.offsetWidth, getComputedStyle(e).filter]), await icon.evaluate(e => [e.offsetWidth, getComputedStyle(e).filter]));
+});
+
+async function openFind(t, language = 'en') {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(language => {
+    window.__blancUiLanguage = language;
+    const send = window.chrome.send;
+    window.findCalls = [];
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (method === 'find' || method === 'stopFind') window.findCalls.push([method, ...args]);
+      send(kind, [id, method, args]);
+    };
+  }, language)});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(() => {
+    window.blancPrototypeEvent('nativeGlass', true);
+    return window.BlancPrototypeHost.api.openFindBar();
+  });
+  const bar = page.frameLocator('#overlay').locator('#findBar');
+  await bar.waitFor();
+  const result = (...args) => page.evaluate(args => window.BlancPrototypeHost.findResult(1, ...args), args);
+  return {page, bar, result, input: bar.getByRole('searchbox'), count: bar.locator('#findCount'),
+    prev: bar.locator('#findPrevBtn'), next: bar.locator('#findNextBtn'), status: bar.getByRole('status')};
+}
+
+test('Find in Page distinguishes a final miss from a pending search and clears stale feedback', async t => {
+  const {page, bar, input, count, result, prev, next, status} = await openFind(t);
+  assert.ok(await input.evaluate(el => el.matches(':focus')));
+  assert.ok(await next.isDisabled() && await prev.isDisabled());
+  const bounds = await bar.boundingBox();
+  await input.fill('island');
+  await result(0, 0, false);
+  assert.equal(await count.textContent(), '');
+  await result(1, 2, false);
+  assert.equal(await status.textContent(), '');
+  await result(1, 3, true);
+  assert.equal(await count.textContent(), '1/3');
+  assert.equal((await count.boundingBox()).height, 24);
+  assert.equal(await status.textContent(), 'Match 1 of 3');
+  await input.press('Enter');
+  await input.press('Shift+Enter');
+  await next.click();
+  await prev.click();
+  assert.ok(await input.evaluate(el => el.matches(':focus')));
+  await input.press('Tab');
+  assert.ok(await prev.evaluate(el => el.matches(':focus')));
+  assert.deepEqual(await page.evaluate(() => window.findCalls), [
+    ['find', 1, 'island', true, true],
+    ...[true, false, true, false].map(forward => ['find', 1, 'island', forward, false]),
+  ]);
+  await input.fill('islands');
+  assert.equal(await count.textContent(), '');
+  await result(0, 0, true);
+  assert.equal(await count.textContent(), 'No matches');
+  assert.equal(await status.textContent(), 'No matches');
+  assert.ok(await next.isDisabled() && await prev.isDisabled());
+  assert.deepEqual(await bar.boundingBox(), bounds);
+  await input.fill('');
+  await result(1, 2, true);
+  assert.equal(await status.textContent(), '');
+  assert.equal(await count.textContent(), '');
+  assert.deepEqual(await page.evaluate(() => window.findCalls.at(-1)), ['stopFind', 1]);
+  await input.press('Escape');
+  await bar.waitFor({state: 'hidden'});
+});
+
+test('Find in Page fits a narrow window, preserves the glass Island and resets on close', async t => {
+  const {page, bar, input, count, result, next} = await openFind(t, 'it');
+  await page.setViewportSize({width: 320, height: 440});
+  await input.fill('blanc');
+  await result(0, 0, true);
+  assert.equal(await count.textContent(), 'Nessun risultato');
+  assert.ok(await count.evaluate(el => el.scrollWidth <= el.clientWidth));
+  for (const control of [input, next, bar.locator('#findCloseBtn')]) {
+    const box = await control.boundingBox();
+    assert.ok(box.width >= 28 && box.x >= 0 && box.x + box.width <= 320);
+  }
+  await checkGlassAbove(page, bar);
+  assert.notEqual(await bar.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  await bar.locator('#findCloseBtn').click();
+  await bar.waitFor({state: 'hidden'});
+  await page.evaluate(() => window.BlancPrototypeHost.api.openFindBar());
+  await bar.waitFor();
+  assert.equal(await input.inputValue(), '');
+  assert.equal(await count.textContent(), '');
+  assert.ok(await next.isDisabled());
 });
 
 async function openRailPreviews(t) {

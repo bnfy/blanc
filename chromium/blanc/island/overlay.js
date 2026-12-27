@@ -90,6 +90,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   };
   const findInput = document.getElementById('findInput');
   const findCount = document.getElementById('findCount');
+  const findStatus = document.getElementById('findStatus');
   const findPrevBtn = document.getElementById('findPrevBtn');
   const findNextBtn = document.getElementById('findNextBtn');
   const findCloseBtn = document.getElementById('findCloseBtn');
@@ -3643,7 +3644,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
 
   function resetFind() {
     findInput.value = '';
-    findCount.textContent = '';
+    renderFindResult();
     if (findLastQuery && findTabId) window.browserAPI.stopFindInPage(findTabId);
     findLastQuery = null;
   }
@@ -4284,12 +4285,23 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
 
   // --- Find in page ---
 
+  function renderFindResult({ activeMatchOrdinal, matches, finalUpdate = false } = {}) {
+    // Chromium may report zero while other frames are still being searched.
+    // Keep the live region quiet until the final count arrives.
+    const empty = finalUpdate && matches === 0;
+    const found = matches > 0 && activeMatchOrdinal > 0;
+    const message = empty ? blancI18n.t('find.noMatches') : '';
+    findCount.toggleAttribute('data-no-matches', empty);
+    findCount.textContent = found ? `${activeMatchOrdinal}/${matches}` : message;
+    findStatus.textContent = found && finalUpdate
+      ? blancI18n.t('find.position', { current: activeMatchOrdinal, total: matches }) : message;
+    findPrevBtn.disabled = findNextBtn.disabled = !findInput.value || empty;
+  }
+
   function runFind(options) {
     const query = findInput.value;
-    if (!findTabId || !query) {
-      findCount.textContent = '';
-      return;
-    }
+    if (!findTabId || !query) return;
+    if (options.findNext) renderFindResult();
     window.browserAPI.findInPage(findTabId, query, options);
     findLastQuery = query;
   }
@@ -4299,25 +4311,27 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // arrow controls continue that session with false.
   // Search live as the user types; Enter/Shift+Enter step through matches.
   findInput.addEventListener('input', () => {
-    if (!findInput.value) {
-      findCount.textContent = '';
-      findLastQuery = null;
-      if (findTabId) window.browserAPI.stopFindInPage(findTabId);
-      return;
-    }
+    if (!findInput.value) return resetFind();
     runFind({ forward: true, findNext: true });
   });
   findInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !e.isComposing) {
       runFind({ forward: !e.shiftKey, findNext: findInput.value !== findLastQuery });
     }
   });
+  // Let a pointer step through results without moving the caret out of the
+  // query. Tab still moves focus to either button for keyboard activation.
+  for (const button of [findPrevBtn, findNextBtn]) {
+    button.addEventListener('mousedown', (event) => {
+      if (event.button === 0 && document.activeElement === findInput) event.preventDefault();
+    });
+  }
   findPrevBtn.addEventListener('click', () => runFind({ forward: false, findNext: false }));
   findNextBtn.addEventListener('click', () => runFind({ forward: true, findNext: false }));
   findCloseBtn.addEventListener('click', () => window.browserAPI.closeOverlay());
 
-  window.browserAPI.onFindResult(({ activeMatchOrdinal, matches }) => {
-    findCount.textContent = matches > 0 && findInput.value ? `${activeMatchOrdinal}/${matches}` : '';
+  window.browserAPI.onFindResult((result) => {
+    if (mode === 'find' && findInput.value) renderFindResult(result);
   });
 
   // --- State sync ---

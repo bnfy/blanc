@@ -3486,6 +3486,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 /* ---------- Find in page: floating capsule (overlay, tight bounds) ---------- */
 
 #findBar {
+  --find-mark: var(--accent);
   position: fixed;
   /* The find overlay view starts below the strip, and its bounds are kept
      tight so the page stays clickable — so the capsule's shadow has to fit
@@ -3497,42 +3498,109 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  width: 480px;
+  width: 448px;
   max-width: calc(100vw - 24px);
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 8px;
-  background: var(--surface-raised);
+  gap: 6px;
+  padding: 6px;
+  background: color-mix(in srgb, var(--canvas) 76%, var(--surface));
   border: var(--panel-edge);
   border-radius: 999px;
   box-shadow: var(--shadow-popover);
 }
 #findBar[hidden] { display: none; }
+:root[data-visual-theme="champagne"]:not([data-store-theme]) #findBar {
+  --find-mark: light-dark(#f04a0a, #ff641f);
+}
 
-#findInput {
-  flex: 1 1 auto;
+.find-field {
+  display: flex;
+  align-items: center;
+  cursor: text;
+  flex: 1;
   min-width: 0;
-  height: 28px;
-  padding: 0 12px;
+  height: 36px;
+  gap: 8px;
+  padding: 0 6px 0 12px;
   border-radius: 999px;
-  background: var(--muted-surface);
-  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--hairline), 0 1px 2px rgb(0 0 0 / 5%);
+}
+.find-field::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  mask: url("icons/search.svg") center / contain no-repeat;
+  background: var(--find-mark);
+}
+.find-field:focus-within {
+  outline: 1.5px solid color-mix(in srgb, var(--accent) 80%, var(--ink));
+  outline-offset: -1px;
+}
+#findInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
   color: var(--text);
-  font-family: var(--font-text);
-  font-size: 12.5px;
+  font: 500 14px var(--font-text);
 }
 #findInput::placeholder { color: var(--text-dim); }
-#findInput:focus { outline: none; border-color: var(--accent); }
-
+#findCount:empty { display: none; }
 #findCount {
-  min-width: 44px;
-  padding: 0 6px;
-  color: var(--text-dim);
-  font-size: 11px;
-  font-family: var(--font-ui);
-  font-variant-numeric: tabular-nums;
+  flex: none;
+  max-width: 62%;
+  min-width: 38px;
+  padding: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   text-align: center;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 24px;
+}
+#findCount[data-no-matches] {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: color-mix(in srgb, var(--danger) 38%, var(--ink));
+}
+.find-steps {
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: linear-gradient(var(--hairline) 0 0) center / 1px 14px no-repeat, var(--subtle-fill);
+}
+#findBar .act-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+#findBar .act-btn svg { width: 18px; height: 18px; }
+#findBar .act-btn:is(:enabled:hover, :focus-visible) {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+#findBar .act-btn:enabled:active { background: var(--ink); color: var(--surface); }
+@media (max-width: 360px) {
+  #findBar { gap: 3px; }
+  .find-field { gap: 5px; padding-left: 8px; }
+  #findBar .act-btn { width: 28px; height: 28px; }
+  #findCount { padding-inline: 6px; }
+}
+@media (forced-colors: active) {
+  #findBar, .find-field, #findCount { border: 1px solid CanvasText; }
+  .find-field:focus-within { outline-color: Highlight; }
+  .find-field::before { background: CanvasText; forced-color-adjust: none; }
 }
 
 /* ---------- Site-protection popover ('shield' overlay mode) ---------- */
