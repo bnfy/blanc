@@ -49,9 +49,15 @@ final class PrivateTabsUITests: XCTestCase {
 
   /// The brightness (0 black, 1 white) of the pixel under `point`, in points.
   private static func brightness(of image: UIImage, at point: CGPoint) -> CGFloat? {
-    guard let cg = image.cgImage else { return nil }
-    let x = Int(point.x * image.scale), y = Int(point.y * image.scale)
-    guard x >= 0, y >= 0, x < cg.width, y < cg.height, let pixel = cg.cropping(to: CGRect(x: x, y: y, width: 1, height: 1)) else { return nil }
+    // A landscape iPad screenshot can have portrait pixels and a rotation
+    // tag. Draw at the screen coordinate so UIKit applies that orientation.
+    guard CGRect(origin: .zero, size: image.size).contains(point) else { return nil }
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = image.scale
+    let side = 1 / image.scale
+    let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format)
+    let sample = renderer.image { _ in image.draw(at: CGPoint(x: -point.x, y: -point.y)) }
+    guard let pixel = sample.cgImage else { return nil }
     var rgba = [UInt8](repeating: 0, count: 4)
     guard let context = CGContext(data: &rgba, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
                                   space: CGColorSpaceCreateDeviceRGB(),
