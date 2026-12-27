@@ -119,24 +119,15 @@ struct WalkthroughSheet: View {
     }
 
     private var pair: some View {
-        Form {
-            if showPoster {
-                WalkthroughArt(.flight)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                    .accessibilityHidden(true)
+        ScrollViewReader { scroll in
+            SettingsForm {
+                PairWithBlancSections(engine: engine, model: pairModel, scroll: scroll, errorID: "welcome.pairError")
             }
-            PairWithBlancSections(engine: engine, model: pairModel)
         }
         .scrollContentBackground(.hidden)
         .padding(.top, 44)
         .disabled(pairModel.busy)
         .overlay { if pairModel.busy { ProgressView().accessibilityLabel(SettingsCopy.text("working")) } }
-        .safeAreaInset(edge: .bottom) {
-            if let error = pairModel.error {
-                ErrorText(error).padding().accessibilityIdentifier("welcome.pairError")
-            }
-        }
     }
 
     private var arrived: some View {
@@ -372,7 +363,7 @@ private struct WalkthroughSurface: ViewModifier {
 
 /// The same cutouts and brush stroke as desktop onboarding. The lockup stays
 /// on gold in every theme, so its dark lettering works in Dark Mode too.
-private struct WalkthroughArt: View {
+struct WalkthroughArt: View {
     enum Subject: String {
         case skater = "WelcomeSkater", flight = "WelcomeFlight"
         case reader = "WelcomeReader", dancer = "WelcomeDancer"

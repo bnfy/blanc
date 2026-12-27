@@ -8,4 +8,5 @@
     android:paddingTop="@dimen/blanc_sync_card_gap"
     android:paddingEnd="@dimen/blanc_sync_row_padding_horizontal"
     android:textColor="?attr/colorOnSurface"
+    android:fontFamily="sans-serif-black"
     android:textSize="@dimen/blanc_sync_heading_size" />
