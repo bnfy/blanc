@@ -45,6 +45,11 @@ test('the welcome card is kept away', () => {
   const touched = emulator.calls.indexOf('touch /data/local/tmp/blanc-walkthrough-off');
   assert.ok(touched >= 0 && emulator.calls.indexOf('chmod 644 /data/local/tmp/blanc-walkthrough-off') > touched);
 });
+test('an emulator is put online, so the network gate has something to see', () => {
+  const emulator = device();
+  prepareEmulator(emulator.adb);
+  assert.ok(emulator.calls.includes('svc data enable'));
+});
 test('a phone is never changed', () => {
   const phone = device({behind: 20_000, emulator: false});
   prepareEmulator(phone.adb);

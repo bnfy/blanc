@@ -20,6 +20,9 @@ export function prepareEmulator(adb) {
     const left = behind();
     if (!(Math.abs(left) <= 1000)) throw Error(`the emulator's clock is ${(left / 1000).toFixed(1)} s behind and can't be set`);
   }
+  // A fresh emulator starts with mobile data off, its only way out. Pages come from fixtures, so most
+  // checks wouldn't notice, but the network gate would pass with nothing able to leave the emulator.
+  adb('shell', 'svc data enable');
   // A fresh emulator would show the welcome card over whatever a check looks for. walkthrough.mjs
   // and launch-ping.mjs test the card, and take this file away themselves.
   adb('shell', `touch ${SKIP_FILE}`);
