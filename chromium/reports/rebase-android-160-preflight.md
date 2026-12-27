@@ -1,7 +1,7 @@
 # Android lane: Chromium 159 to 160, stage 1
 
 Started December 26, 2026 (Eastern) on the side branch `chromium/android-rebase-160`, from `main`
-at `b195ab96a`. No build tree was touched and nothing here has been compiled.
+at `b195ab96a`. The first build and its checks are under "Build and checks".
 
 | | |
 | --- | --- |
@@ -70,8 +70,34 @@ covered by the standing approval of December 15, 2026.
 160 turns Android lint off by default. Blanc's release arguments set `android_static_analysis = "on"`,
 so release lint still runs.
 
+## Build and checks
+
+Built on December 27, 2026 in the second Android tree (`AndroidDebugX64`, x64 debug, APK SHA-256
+`730260ae97bc3446…`). The release tree stayed on 159. One file needed a change to compile:
+`ChromiumTabStore.java`, for 160's `TabGroupId` type and `createFrozenTab`'s launch type. A group id's
+text is the same as in 159, so saved group colors carry over.
+
+On two emulators of its own, that build passed the full A5c gate:
+
+| Check | Result |
+| --- | --- |
+| Update from 159 with Sync on (`update-sync.mjs`, new) | 11 of 11; task 120 saved by 159 ran Sync in 160 |
+| Sync, Spaces, Shared Spaces | 38, 15 and 6 passed |
+| Blocking | 14 passed |
+| Main scenarios | 35 scenarios, 241 steps |
+| Robolectric | 1,224 passed |
+| Network gate | passed, with real traffic: DuckDuckGo and the pages opened, nothing else |
+| Settings, Favorites, Reader Mode, Start Page, welcome, pages, tabs | all passed |
+
+A first try at the second lane failed only because its emulator had closed; it was rerun in full on the
+same APK. Fresh emulators start with mobile data off, which would have let the network gate pass on
+nothing; `prepare-emulator.mjs` now turns it on.
+
+Not checked: a release (arm64, optimized) build, release lint, the split install, a real phone, and an
+update over the 2.0.0 that Google Play installs, which needs a build signed with the same key.
+
 ## Next
 
-1. Build in the second Android tree (`~/chromium-android-dev`), which leaves the release tree on 159.
-2. The gates, plus an update over 2.0.0 with Sync on.
-3. On or after January 5: move the pin to 160's stable build, merge, build the release and upload.
+1. On or after January 5: move the pin to 160's stable build, rebuild and rerun the checks.
+2. Merge, build the release, and run the release gates, with an update over the real 2.0.0.
+3. Upload by January 12, with the owner's approval to sign and upload.
