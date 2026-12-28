@@ -768,13 +768,15 @@ final class TabsManager {
     /// Sunrise menu's Send and `/send` share it, and so does a load that
     /// failed behind a page that stays on screen.
     private(set) var sendNotice: String?
+    private(set) var noticeIcon: String?
 
     /// Sends `tab`'s page to `target` and shows the result.
     func send(_ tab: TabModel, to target: SendTarget) {
         let url = tab.currentURL.absoluteString, title = tab.pageTitle
         Task {
             let result = await syncEngine.send(url: url, title: title, to: target.id)
-            showNotice(SyncCopy.sendResult(result, device: target.name))
+            showNotice(SyncCopy.sendResult(result, device: target.name),
+                       icon: result == .sent ? "checkmark.circle.fill" : "xmark.circle")
         }
     }
 
@@ -791,7 +793,8 @@ final class TabsManager {
         send(tab, to: target)
     }
 
-    func showNotice(_ message: String) {
+    func showNotice(_ message: String, icon: String? = nil) {
+        noticeIcon = icon
         sendNotice = message
         UIAccessibility.post(notification: .announcement, argument: message)
         Task { [weak self] in
