@@ -32,6 +32,7 @@ struct PaletteSheet: View {
     @State private var newSpaceTab: UUID?
     /// The tab row whose trash button a swipe has left showing.
     @State private var swipedTab: UUID?
+    @State private var expandedDevices: Set<String> = []
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The row the arrow keys are on, by its place in the list.
@@ -141,6 +142,14 @@ struct PaletteSheet: View {
                 .onChange(of: keyRow) { _, row in
                     guard let row, let id = keyRowId(row) else { return }
                     withAnimation(.snappy(duration: 0.15)) { proxy.scrollTo(id) }
+                }
+                // The device can sit right against the address field above
+                // the keyboard. Reveal the first tab if it opened offscreen.
+                .onChange(of: expandedDevices) { previous, current in
+                    guard let id = current.subtracting(previous).first else { return }
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) {
+                        proxy.scrollTo("remote.\(id).0")
+                    }
                 }
                 // The rows moved under it: a stale place would open another tab.
                 .onChange(of: tabRows.map(\.id)) { keyRow = nil }
@@ -519,6 +528,78 @@ struct PaletteSheet: View {
         return formatter
     }
 
+    private func receivedPage(_ item: InboxItem) -> some View {
+        let time = Date(timeIntervalSince1970: Double(item.sentAt) / 1000)
+        return HStack(spacing: 10) {
+            Image(icon: "paperplane")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(style.raised)
+                .frame(width: 32, height: 32)
+                .background(style.text, in: RoundedRectangle(cornerRadius: 11))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.title.isEmpty ? item.url : item.title)
+                    .blancFont(15, semibold: true).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                Text(SyncCopy.text("sends.from", [
+                    "device": item.fromName, "time": sentAgo.localizedString(for: time, relativeTo: Date()),
+                ]))
+                .blancFont(12, relativeTo: .caption)
+                .foregroundStyle(style.secondary)
+                .lineLimit(2)
+            }
+            Spacer(minLength: 0)
+            Image(icon: "arrow.up.right").font(.system(size: 14))
+                .foregroundStyle(style.secondary).accessibilityHidden(true)
+        }
+        .foregroundStyle(style.text)
+        .padding(.horizontal, 10).padding(.vertical, 9)
+        .frame(minHeight: 54)
+        .background(style.text.opacity(0.06), in: RoundedRectangle(cornerRadius: 17))
+        .contentShape(Rectangle())
+        .pointerHighlight(cornerRadius: 17)
+    }
+
+    @ViewBuilder private func remoteDevice(_ device: RemoteDevice) -> some View {
+        let open = expandedDevices.contains(device.id)
+        Button {
+            if open { expandedDevices.remove(device.id) } else { expandedDevices.insert(device.id) }
+        } label: {
+            HStack(spacing: 10) {
+                Image(icon: "cloud").font(.system(size: 18))
+                    .frame(width: 32, height: 32)
+                    .background(style.text.opacity(0.08), in: RoundedRectangle(cornerRadius: 11))
+                Text(device.name).blancFont(15, semibold: true).lineLimit(2)
+                Spacer(minLength: 0)
+                TabCountBadge(count: device.tabs.count, style: style)
+                Image(icon: open ? "chevron.down" : "chevron.right")
+                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(style.secondary)
+            }
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+            .pointerHighlight()
+        }
+        .accessibilityLabel("\(device.name) (\(device.tabs.count))")
+        .accessibilityIdentifier("otherDevice.\(device.id)")
+        .accessibilityHint(SyncCopy.text(open ? "device.fold" : "device.unfold"))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 2, leading: 22, bottom: 2, trailing: 24))
+        if open {
+            ForEach(Array(device.tabs.enumerated()), id: \.offset) { index, tab in
+                Button {
+                    if let url = URL(string: tab.url) { manager.createTab(url: url); close() }
+                } label: {
+                    row(icon: "globe", favicon: URL(string: tab.url).flatMap(siteIcon),
+                        title: tab.title.isEmpty ? tab.url : tab.title, subtitle: tab.url)
+                }
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 2, leading: 46, bottom: 2, trailing: 22))
+                .id("remote.\(device.id).\(index)")
+            }
+        }
+    }
+
     private var tabList: some View {
         let keyIndex = Dictionary(uniqueKeysWithValues: tabRows.enumerated().map { ($1.id, $0) })
         return List {
@@ -574,16 +655,12 @@ struct PaletteSheet: View {
                                 close()
                             }
                         } label: {
-                            row(icon: "arrow.up.right", title: item.title.isEmpty ? item.url : item.title,
-                                subtitle: SyncCopy.text("sends.from", [
-                                    "device": item.fromName,
-                                    "time": sentAgo.localizedString(for: Date(timeIntervalSince1970: Double(item.sentAt) / 1000), relativeTo: Date()),
-                                ]))
+                            receivedPage(item)
                         }
                         .accessibilityIdentifier("sent.\(item.id)")
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 2, leading: 22, bottom: 2, trailing: 22))
+                        .listRowInsets(EdgeInsets(top: 2, leading: 12, bottom: 2, trailing: 12))
                         .swipeActions(edge: .trailing) {
                             Button(SyncCopy.text("sends.dismiss"), role: .destructive) { manager.syncEngine.dismiss(item.id) }
                                 .buttonStyle(.automatic)
@@ -594,35 +671,7 @@ struct PaletteSheet: View {
             if !manager.syncEngine.remoteDevices.isEmpty {
                 Section {
                     ForEach(manager.syncEngine.remoteDevices) { device in
-                        DisclosureGroup {
-                            ForEach(Array(device.tabs.enumerated()), id: \.offset) { _, tab in
-                                Button {
-                                    if let url = URL(string: tab.url) { manager.createTab(url: url); close() }
-                                } label: {
-                                    row(icon: "globe", favicon: URL(string: tab.url).flatMap(siteIcon), title: tab.title.isEmpty ? tab.url : tab.title, subtitle: tab.url)
-                                }
-                                // A disclosure group's rows take the list's
-                                // roomy defaults unless set here, row by row;
-                                // these match the open tabs above.
-                                .listRowSeparator(.hidden)
-                                .listRowBackground(Color.clear)
-                                .listRowInsets(EdgeInsets(top: 2, leading: 22, bottom: 2, trailing: 22))
-                            }
-                        } label: {
-                            // A cloud marks a device's tabs as synced, not open here.
-                            HStack(spacing: 10) {
-                                Image(icon: "cloud").font(.system(size: 16, weight: .regular))
-                                    .foregroundStyle(style.secondary).frame(width: 24)
-                                    .accessibilityHidden(true)
-                                Text("\(device.name) (\(device.tabs.count))")
-                            }
-                        }
-                        .blancFont(13)
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                        // The cloud in the rows' icon column, the disclosure
-                        // arrow under the caret and Copy Link.
-                        .listRowInsets(EdgeInsets(top: 2, leading: 22, bottom: 2, trailing: 30))
+                        remoteDevice(device)
                     }
                 } header: { groupHeading(SyncCopy.text("footer.devices")) }
             }

@@ -118,17 +118,12 @@ enum UITestSeed {
   static var appStoreIPad: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestAppStoreIPad") }
 
   static func seedSends(into directory: URL) {
-    let now = Int64(Date().timeIntervalSince1970 * 1000)
     let state = #"{"enabled":true,"handle":"UI test","accountId":"\#(String(repeating: "c", count: 64))","deviceId":"phone-test","syncTabs":false}"#
-    let sends = """
-      {"devices":{"mac":{"name":"MacBook Pro","platform":"darwin","updatedAt":\(now),"items":[\
-      {"id":"s1","to":"phone-test","url":"https://example.org/one","title":"Sent page one","sentAt":\(now - 240_000)},\
-      {"id":"s2","to":"phone-test","url":"https://example.org/two","title":"Sent page two","sentAt":\(now - 10_800_000)}]}},\
-      "dismissed":{}}
-      """
+    let sends = JSONValue.object([("devices", appStoreSends()), ("dismissed", .object([]))])
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     try? Data(state.utf8).write(to: directory.appendingPathComponent("sync.json"))
-    try? Data(sends.utf8).write(to: directory.appendingPathComponent("sync-sends.json"))
+    try? Data(sends.jsStringify().utf8).write(to: directory.appendingPathComponent("sync-sends.json"))
+    try? Data(appStoreMacSession().jsStringify().utf8).write(to: directory.appendingPathComponent("sync-session.json"))
   }
 
   /// Writes the seeds' sync files, in the order the seeds used to apply them.
