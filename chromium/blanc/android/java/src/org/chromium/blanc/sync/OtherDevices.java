@@ -33,10 +33,12 @@ public final class OtherDevices {
 
     /** Another device and its tabs. */
     public static final class Device {
+        public final String id;
         public final String name;
         public final List<Page> tabs = new ArrayList<>();
 
-        Device(String name) {
+        Device(String id, String name) {
+            this.id = id;
             this.name = name;
         }
     }
@@ -94,7 +96,8 @@ public final class OtherDevices {
         JSONArray list = new JSONArray(json);
         for (int i = 0; i < list.length(); i++) {
             JSONObject item = list.getJSONObject(i);
-            Device device = new Device(item.optString("name"));
+            String name = item.optString("name");
+            Device device = new Device(item.optString("deviceId", name), name);
             JSONArray tabs = item.optJSONArray("tabs");
             for (int t = 0; tabs != null && t < tabs.length(); t++) {
                 JSONObject tab = tabs.getJSONObject(t);

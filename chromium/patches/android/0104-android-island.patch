@@ -69,7 +69,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
          if (mVerticalTabsPreferenceListener != null) {
              ContextUtils.getAppSharedPreferences()
                      .unregisterOnSharedPreferenceChangeListener(mVerticalTabsPreferenceListener);
-@@ -1322,9 +1341,513 @@
+@@ -1322,9 +1341,493 @@
          }
      }
  
@@ -178,34 +178,14 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
 +        }
 +    }
 +
-+    // Favorites for the palette's Quick Switcher: every bookmarked address, from Chromium's model.
 +    private void blancSendActive() {
 +        Tab tab = mActivityTabProvider.get();
-+        if (tab == null) return;
-+        java.util.List<org.chromium.blanc.sync.OtherDevices.Target> targets =
-+                org.chromium.blanc.sync.OtherDevices.targets();
-+        String[] names = new String[targets.size()];
-+        for (int i = 0; i < names.length; i++) names[i] = targets.get(i).name;
-+        String url = tab.getUrl().getSpec();
-+        String title = tab.getTitle();
-+        new android.app.AlertDialog.Builder(mActivity)
-+                .setItems(
-+                        names,
-+                        (dialog, which) ->
-+                                org.chromium.blanc.sync.OtherDevices.send(
-+                                        url,
-+                                        title,
-+                                        targets.get(which),
-+                                        status ->
-+                                                android.widget.Toast.makeText(
-+                                                                mActivity,
-+                                                                org.chromium.blanc.palette.PaletteSheet.sendResult(
-+                                                                        mActivity, status, names[which]),
-+                                                                android.widget.Toast.LENGTH_LONG)
-+                                                        .show()))
-+                .show();
++        if (tab == null || tab.isIncognito() || !UrlUtilities.isHttpOrHttps(tab.getUrl())) return;
++        org.chromium.blanc.palette.SendTabDialog.show(
++                mActivity, tab.getUrl().getSpec(), tab.getTitle());
 +    }
 +
++    // Favorites for the palette's Quick Switcher: every bookmarked address, from Chromium's model.
 +    private java.util.List<org.chromium.blanc.tabs.QuickSwitcher.Page> blancFavorites() {
 +        java.util.List<org.chromium.blanc.tabs.QuickSwitcher.Page> out = new java.util.ArrayList<>();
 +        Tab tab = mActivityTabProvider.get();
@@ -583,7 +563,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
          assert mLayoutManager != null;
  
          if (ChromeFeatureList.isEnabled(ChromeFeatureList.IN_APP_UPDATE_FLOW)) {
-@@ -3112,9 +3635,8 @@
+@@ -3112,9 +3615,8 @@
                  new NotificationPermissionController(
                          mWindowAndroid, rationaleUIDelegateSupplier, profile);
          NotificationPermissionController.attach(mWindowAndroid, mNotificationPermissionController);

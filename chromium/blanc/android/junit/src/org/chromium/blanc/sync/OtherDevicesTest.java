@@ -31,6 +31,15 @@ public class OtherDevicesTest {
     }
 
     @Test
+    public void identicallyNamedDevicesKeepSeparateExpansionKeys() throws JSONException {
+        List<OtherDevices.Device> devices = OtherDevices.parseDevices(
+                "[{\"deviceId\":\"first\",\"name\":\"Mac\",\"tabs\":[{\"url\":\"https://a.example/\"}]},"
+                + "{\"deviceId\":\"second\",\"name\":\"Mac\",\"tabs\":[{\"url\":\"https://b.example/\"}]}]");
+        assertEquals("first", devices.get(0).id);
+        assertEquals("second", devices.get(1).id);
+    }
+
+    @Test
     public void aSentPageThatIsntAWebPageIsLeftOut() throws JSONException {
         List<OtherDevices.Sent> sent = OtherDevices.parseSent(
                 "[{\"id\":\"1\",\"url\":\"https://a.example/\",\"title\":\"A\",\"fromName\":\"Mac\",\"sentAt\":5},"
