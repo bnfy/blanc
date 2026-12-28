@@ -562,10 +562,11 @@ public final class PaletteSheet extends Dialog {
         return mSpace;
     }
 
-    /** Once a Space exists and never on a private tab, as the iPhone's mark. Tapping it opens the Spaces menu. */
+    /** Keep recovery reachable after deleting the last Space, except in private tabs. Tapping it opens the Spaces menu. */
     private void bindSpaceMark() {
         SpacesController spaces = SpacesController.current();
-        if (spaces == null || spaces.library().spaces.isEmpty() || mTabs.privateSelected()) {
+        if (spaces == null || mTabs.privateSelected()
+                || (spaces.library().spaces.isEmpty() && spaces.library().deleted.isEmpty())) {
             mSpace.setVisibility(View.GONE);
             return;
         }

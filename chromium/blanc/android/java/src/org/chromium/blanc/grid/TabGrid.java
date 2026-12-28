@@ -60,6 +60,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * The tab overview: "Open tabs" and the count with Done; the tabs as
@@ -493,20 +494,26 @@ public final class TabGrid extends Dialog {
         PopupMenu popup = new PopupMenu(mActivity, anchor);
         Menu menu = popup.getMenu();
         menu.add(R.string.blanc_group_menu_rename).setOnMenuItemClickListener(item -> {
-            GroupNameDialog.show(mActivity, group.name, name -> renameGroup(group.id, name));
+            GroupNameDialog.show(mActivity, mStyle, group.name,
+                    group.color == null ? secondary() : Color.parseColor(group.color),
+                    name -> renameGroup(group.id, name));
             return true;
         });
         Menu colors = menu.addSubMenu(R.string.blanc_group_menu_color_label);
-        colors.add(R.string.blanc_group_menu_color_none).setOnMenuItemClickListener(item -> {
-            setGroupColor(group.id, null);
-            return true;
-        });
+        colors.add(R.string.blanc_group_menu_color_none).setCheckable(true).setChecked(group.color == null)
+                .setOnMenuItemClickListener(item -> {
+                    setGroupColor(group.id, null);
+                    return true;
+                });
         for (String preset : GroupColors.PRESETS.keySet()) {
-            colors.add(presetName(preset)).setOnMenuItemClickListener(item -> {
-                setGroupColor(group.id, preset);
-                return true;
-            });
+            colors.add(presetName(preset)).setCheckable(true)
+                    .setChecked(Objects.equals(GroupColors.PRESETS.get(preset), group.color))
+                    .setOnMenuItemClickListener(item -> {
+                        setGroupColor(group.id, preset);
+                        return true;
+                    });
         }
+        colors.setGroupCheckable(Menu.NONE, true, true);
         menu.add(R.string.blanc_group_menu_new_tab).setOnMenuItemClickListener(item -> {
             mTabs.newTabInGroup(group.id);
             dismiss();
@@ -678,7 +685,7 @@ public final class TabGrid extends Dialog {
             addMoveToSpace(menu, tab);
             Menu groups = menu.addSubMenu(R.string.blanc_tab_menu_move_to_group);
             groups.add(R.string.blanc_tab_menu_new_group).setOnMenuItemClickListener(item -> {
-                GroupNameDialog.show(mActivity, "", name -> {
+                GroupNameDialog.show(mActivity, mStyle, "", secondary(), name -> {
                     try {
                         mTabs.createGroup(name, tab.id);
                     } catch (BlancTabs.GroupNameException e) {
