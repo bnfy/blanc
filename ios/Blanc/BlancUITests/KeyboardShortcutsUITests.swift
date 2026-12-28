@@ -54,4 +54,50 @@ final class KeyboardShortcutsUITests: XCTestCase {
     let searched = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "duckduckgo"), object: site)
     XCTAssertEqual(XCTWaiter().wait(for: [searched], timeout: 15), .completed, site.label)
   }
+
+  func testQuickSwitcherHighlightsOnlyTheGoDestination() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-BlancUITestAppStore", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let pill = app.buttons["pill.palette"]
+    XCTAssertTrue(pill.waitForExistence(timeout: 10))
+    pill.tap()
+    let input = app.textFields["island.address"]
+    XCTAssertTrue(input.waitForExistence(timeout: 5))
+    input.typeText("exhibitions")
+    let remote = app.buttons["palette.result.remote"].firstMatch
+    XCTAssertTrue(remote.waitForExistence(timeout: 5))
+    XCTAssertTrue(remote.label.contains("MacBook Pro"), remote.label)
+    XCTAssertTrue(remote.isSelected)
+    let search = app.buttons["palette.search"]
+    XCTAssertFalse(search.isSelected)
+    capture(app, "Remote tab")
+
+    app.buttons["Clear search"].tap()
+    input.typeText("blanc.day")
+    XCTAssertFalse(search.exists)
+    XCTAssertTrue(remote.exists)
+    XCTAssertFalse(remote.isSelected)
+    capture(app, "Address")
+    app.buttons["Clear search"].tap()
+    input.typeText("museum hours")
+    XCTAssertTrue(search.waitForExistence(timeout: 5))
+    XCTAssertTrue(search.isSelected)
+    capture(app, "Search")
+
+    app.buttons["Clear search"].tap()
+    input.typeText("museum")
+    let group = app.buttons["palette.result.group"].firstMatch
+    XCTAssertTrue(group.waitForExistence(timeout: 5))
+    XCTAssertTrue(group.isSelected)
+    capture(app, "Quick Switcher")
+  }
+
+  private func capture(_ app: XCUIApplication, _ name: String) {
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = name
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
 }

@@ -52,6 +52,12 @@ import XCTest
                        ["blanc browser", "blanc mont", "blanc day", "blanc de blancs", "blanc noir"])
     }
 
+    func testTheSearchRowDoesNotRepeatAsASuggestion() {
+        let answer = #"["museum hours", ["Museum  hours", "museum hours today", "museum hours tomorrow"]]"#
+        XCTAssertEqual(SearchSuggestions.parse(Data(answer.utf8), excluding: "museum hours"),
+                       ["museum hours today", "museum hours tomorrow"])
+    }
+
     func testAnythingElseIsNoSuggestions() {
         XCTAssertEqual(SearchSuggestions.parse(Data("not json".utf8)), [])
         XCTAssertEqual(SearchSuggestions.parse(Data(#"{"q": ["a"]}"#.utf8)), [])
