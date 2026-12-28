@@ -94,13 +94,13 @@ nonisolated enum SearchSuggestions {
 
     /// The suggestions in a provider's answer, which every provider gives in
     /// the OpenSearch shape `[echoedQuery, [suggestion, …]]`: trimmed, each
-    /// once, and no more than the palette shows.
-    static func parse(_ data: Data) -> [String] {
+    /// once, excluding the query already shown by the palette's Search row.
+    static func parse(_ data: Data, excluding query: String = "") -> [String] {
         guard data.count <= maxResponseBytes,
               let payload = try? JSONSerialization.jsonObject(with: data) as? [Any],
               payload.count > 1, let values = payload[1] as? [Any] else { return [] }
         var suggestions: [String] = []
-        var seen = Set<String>()
+        var seen: Set<String> = [query.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()]
         for case let value as String in values {
             let text = value.split(whereSeparator: \.isWhitespace).joined(separator: " ")
             guard !text.isEmpty, text.count <= maxSuggestionLength, seen.insert(text.lowercased()).inserted else { continue }
@@ -118,7 +118,7 @@ nonisolated enum SearchSuggestions {
         request.setValue("application/json, application/x-suggestions+json;q=0.9, */*;q=0.1", forHTTPHeaderField: "Accept")
         guard let (data, response) = try? await session.data(for: request, delegate: NoRedirects()),
               (response as? HTTPURLResponse)?.statusCode == 200 else { return [] }
-        return parse(data)
+        return parse(data, excluding: query)
     }
 
     /// A session of its own that keeps nothing: no cookies sent or stored, no
