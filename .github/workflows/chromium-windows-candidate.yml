@@ -251,6 +251,7 @@ jobs:
           $channel = (Get-Content "$env:CANDIDATE_DIR\candidate.json" -Raw | ConvertFrom-Json).channel
           if (-not $channel) { $channel = 'preview' }
           if ($channel -notin @('preview', 'beta')) { throw "Unknown candidate channel: $channel" }
+          if ($channel -ne 'beta' -and ('${{ inputs.move_check }}' -eq 'true' -or '${{ inputs.offline_update }}')) { throw 'move_check and offline_update need a beta candidate; they would check nothing here.' }
           "CANDIDATE_CHANNEL=$channel" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "Channel: $channel"
       - name: Use a larger display

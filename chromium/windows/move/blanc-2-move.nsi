@@ -40,6 +40,7 @@ Page instfiles
 
 Var blanc1 ; Blanc 1's folder, or empty when it is gone already
 Var blanc2 ; Blanc 2's program
+Var own    ; a shortcut to Blanc 2, to copy over Blanc 1's
 
 !macro LANGUAGE NAME FILE INSTALLING FAILED
   LoadLanguageFile "${NSISDIR}\Contrib\Language files\${FILE}.nlf"
@@ -140,17 +141,63 @@ Function blanc2Installed
   ${EndIf}
 FunctionEnd
 
+; $4 is what the shortcut $3 opens, or empty.
+Function shortcutTarget
+  StrCpy $4 ""
+  ${If} ${FileExists} "$3"
+    System::Call 'ole32::CoCreateInstance(g "{00021401-0000-0000-C000-000000000046}", p 0, i 1, g "{000214F9-0000-0000-C000-000000000046}", *p .r1) i.r0' ; IShellLinkW
+    ${If} $0 = 0
+      System::Call '$1->0(g "{0000010b-0000-0000-C000-000000000046}", *p .r2) i.r0' ; IPersistFile
+      ${If} $0 = 0
+        System::Call '$2->5(w r3, i 0) i.r0' ; Load
+        ${If} $0 = 0
+          System::Call '$1->3(w .r4, i ${NSIS_MAX_STRLEN}, p 0, i 0) i.r0' ; GetPath
+        ${EndIf}
+        System::Call '$2->2()'
+      ${EndIf}
+      System::Call '$1->2()'
+    ${EndIf}
+  ${EndIf}
+FunctionEnd
+
 ; Blanc 2's own Start menu shortcut, copied over one of Blanc 1's: that brings
 ; its program, icon and app id at once, so a pin and its window are one button.
+; Both apps call theirs Blanc.lnk, so its name doesn't say whose it is: Blanc 1
+; installed after Blanc 2 has written its own there. Then one is made.
+Function findOwn
+  StrCpy $own "$SMPROGRAMS\${APP_NAME}.lnk"
+  StrCpy $3 $own
+  Call shortcutTarget
+  ${If} $4 == $blanc2
+    Return
+  ${EndIf}
+  ; Chromium ends the app id as it ends its browser entry: ".<this person's code>".
+  StrCpy $R3 "${APP_ID}"
+  StrLen $6 "${APP_NAME}."
+  StrCpy $R2 0
+  ${Do}
+    EnumRegKey $5 HKCU "Software\Clients\StartMenuInternet" $R2
+    ${If} $5 == ""
+      ${ExitDo}
+    ${EndIf}
+    StrCpy $7 $5 $6
+    ${If} $7 == "${APP_NAME}."
+      StrCpy $5 $5 "" $6
+      StrCpy $R3 "${APP_ID}.$5"
+      ${ExitDo}
+    ${EndIf}
+    IntOp $R2 $R2 + 1
+  ${Loop}
+  StrCpy $own "$PLUGINSDIR\own.lnk"
+  CreateShortCut "$own" "$blanc2"
+  WinShell::SetLnkAUMI "$own" "$R3"
+FunctionEnd
+
 !macro GiveShortcut FILE
   StrCpy $3 "${FILE}"
   ${If} ${FileExists} "$3"
-  ${AndIf} $3 != "$SMPROGRAMS\${APP_NAME}.lnk"
-    ${If} ${FileExists} "$SMPROGRAMS\${APP_NAME}.lnk"
-      CopyFiles /SILENT "$SMPROGRAMS\${APP_NAME}.lnk" "$3"
-    ${Else}
-      CreateShortCut "$3" "$blanc2"
-    ${EndIf}
+  ${AndIf} $3 != $own
+    CopyFiles /SILENT "$own" "$3"
     System::Call 'shell32::SHChangeNotify(i 0x2000, i 0x1005, w r3, p 0)' ; SHCNE_UPDATEITEM, SHCNF_PATHW | SHCNF_FLUSH
   ${EndIf}
 !macroend
@@ -191,6 +238,16 @@ Section
   ${If} $0 = 1
     ${Log} "Blanc 2 was installed already"
   ${Else}
+    ; A disk that fills up here would stop this program on the spot, with
+    ; Blanc 1 closed and nothing said.
+    ${GetRoot} "$TEMP" $1
+    ClearErrors
+    ${DriveSpace} "$1\" "/D=F /S=M" $1
+    ${IfNot} ${Errors}
+    ${AndIf} $1 < ${MEGABYTES_NEEDED}
+      ${Log} "Too little space: $1 MB"
+      Goto failed
+    ${EndIf}
     SetCompress off
     File "/oname=$PLUGINSDIR\Blanc-Offline-Setup.exe" "${SETUP}"
     SetCompress auto
@@ -226,6 +283,7 @@ Section
     WriteRegStr HKCU "${LINKS}\DefaultIcon" "" "$blanc2,0"
     WriteRegStr HKCU "${LINKS}\Application" "ApplicationIcon" "$blanc2,0"
   ${EndIf}
+  Call findOwn
   !insertmacro GiveShortcut "$SMPROGRAMS\Blanc.lnk"
   !insertmacro GiveShortcut "$DESKTOP\Blanc.lnk"
   !insertmacro GiveShortcut "${PINS}\Blanc.lnk"
@@ -249,13 +307,18 @@ Section
   DeleteRegValue HKCU "Software\Classes\.xht\OpenWithProgids" "BlancHTML"
   DeleteRegValue HKCU "Software\Classes\.xhtm\OpenWithProgids" "BlancHTML"
   DeleteRegValue HKCU "Software\Classes\.xhtml\OpenWithProgids" "BlancHTML"
-  ; Blanc 2 registers the tab handoff link itself (patch 0164).
+  ; Blanc 1 takes the tab handoff link each time it starts. The stable Blanc 2
+  ; owns it too (patch 0164), but registers it only when it is installed.
   ReadRegStr $0 HKCU "Software\Classes\blanc-import\shell\open\command" ""
   StrLen $1 '"$blanc1\'
   StrCpy $2 $0 $1
   ${If} $blanc1 != ""
   ${AndIf} $2 == '"$blanc1\'
-    DeleteRegKey HKCU "Software\Classes\blanc-import"
+    !ifdef TAKES_TAB_HANDOFF
+      WriteRegStr HKCU "Software\Classes\blanc-import\shell\open\command" "" '"$blanc2" --single-argument %1'
+    !else
+      DeleteRegKey HKCU "Software\Classes\blanc-import"
+    !endif
   ${EndIf}
   DeleteRegKey HKCU "Software\${BLANC_1_ID}"
   DeleteRegKey HKCU "${BLANC_1_ENTRY}" ; last: it is how a second run finds Blanc 1

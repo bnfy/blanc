@@ -9,7 +9,9 @@
 # there names. It is the layout chrome/updater/win/signing/sign.py makes.
 #
 # Run the result with `--install=<tag> --silent` (installTag in updater-check.mjs),
-# or tag it once it is signed. It opens nothing when it is done.
+# or tag it once it is signed. It opens nothing when it is done. With
+# `&installdataindex=move` in the tag, the manifest's data of that name keeps the
+# browser's setup from adding a desktop icon or a taskbar pin.
 param(
   [Parameter(Mandatory)] [string]$Setup,
   [Parameter(Mandatory)] [string]$Installer,

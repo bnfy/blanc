@@ -2,6 +2,7 @@
 // (chromium/tests/windows-move.mjs). These are the decisions made before NSIS.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {moveNames, parseListing, removalScript} from '../windows/move/build.mjs';
 
 const listing = [
@@ -36,7 +37,14 @@ test('each channel is moved to under its own names', () => {
   assert.equal(release.folder, 'Blanc Browser');
   assert.equal(release.appName, 'Blanc');
   assert.equal(release.clientKey, 'Software\\Bananify\\Update\\Clients\\{95fdeaa7-2e3d-49d0-ad8b-a7d06b44fdb1}');
-  assert.equal(release.tag, 'appguid={95fdeaa7-2e3d-49d0-ad8b-a7d06b44fdb1}&appname=Blanc&needsadmin=false');
+  assert.equal(release.tag, 'appguid={95fdeaa7-2e3d-49d0-ad8b-a7d06b44fdb1}&appname=Blanc&needsadmin=false&installdataindex=move');
+  assert.equal(release.appId, 'BlancBrowser');
   assert.equal(beta.folder, 'Blanc Beta');
-  assert.match(beta.tag, /^appguid=\{459fd3cf-[^}]+\}&appname=Blanc%20Beta&needsadmin=false$/);
+  assert.match(beta.tag, /^appguid=\{459fd3cf-[^}]+\}&appname=Blanc%20Beta&needsadmin=false&installdataindex=move$/);
+});
+
+test('setup adds no icon or pin of its own: the move hands over the ones Blanc 1 had', () => {
+  const manifest = fs.readFileSync(new URL('../windows/OfflineManifest.gup', import.meta.url), 'utf8');
+  const {distribution} = JSON.parse(/<data index="move">([^<]+)<\/data>/.exec(manifest)[1]);
+  assert.deepEqual(distribution, {do_not_create_desktop_shortcut: true, do_not_create_quick_launch_shortcut: true, do_not_create_taskbar_shortcut: true});
 });

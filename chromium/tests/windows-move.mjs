@@ -23,13 +23,14 @@ const out = path.resolve(resultsFolder);
 if (fs.existsSync(out)) throw Error('Refusing to overwrite earlier results');
 fs.mkdirSync(out, {recursive: true});
 const candidate = JSON.parse(fs.readFileSync(path.join(candidateFolder, 'candidate.json'), 'utf8'));
-const {folder, appName, clientKey, names} = moveNames(candidate.channel);
+const {folder, appName, appId, clientKey, names} = moveNames(candidate.channel);
 const ownLink = {beta: 'blanc-beta', release: 'blanc-browser'}[candidate.channel]; // windows/identity.md
 
 const {APPDATA, LOCALAPPDATA, USERPROFILE} = process.env;
 const HKCU = 'HKEY_CURRENT_USER';
 const UNINSTALL = `${HKCU}\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall`;
 const LINK_COMMAND = `${HKCU}\\Software\\Classes\\BlancURL\\shell\\open\\command`;
+const HANDOFF_COMMAND = `${HKCU}\\Software\\Classes\\blanc-import\\shell\\open\\command`;
 const usualFolder = path.join(LOCALAPPDATA, 'Programs', 'Blanc');
 const profile = path.join(APPDATA, 'Blanc');
 const application = path.join(LOCALAPPDATA, folder, 'Application');
@@ -77,7 +78,9 @@ async function clean() {
     fs.rmSync(where, {recursive: true, force: true, maxRetries: 20, retryDelay: 500});
   }
   for (const file of Object.values(shortcuts)) fs.rmSync(file, {force: true});
-  for (const key of ['Classes\\BlancURL', 'Classes\\BlancHTML', 'Clients\\StartMenuInternet\\Blanc', 'd1c6144d-fb14-5359-a6e8-f36e613cf0f4',
+  for (const file of fs.existsSync(pins) ? tree(pins) : []) if (/^Blanc/.test(path.basename(file))) fs.rmSync(file, {force: true});
+  fs.rmSync(path.join(path.dirname(shortcuts.desktop), `${appName}.lnk`), {force: true});
+  for (const key of ['Classes\\blanc-import', 'Classes\\BlancURL', 'Classes\\BlancHTML', 'Clients\\StartMenuInternet\\Blanc', 'd1c6144d-fb14-5359-a6e8-f36e613cf0f4',
     'Microsoft\\Windows\\CurrentVersion\\Uninstall\\d1c6144d-fb14-5359-a6e8-f36e613cf0f4', clientKey.replace(/^Software\\/, '')]) {
     spawnSync('reg.exe', ['delete', `${HKCU}\\Software\\${key}`, '/f'], {stdio: 'ignore'});
   }
@@ -87,8 +90,10 @@ async function clean() {
 
 // Blanc 1 as people have it: installed, with a profile, pinned, and with the
 // installer its updater keeps. |where| is another folder to install it in.
-async function blanc1(where = usualFolder) {
+// |first| runs on the clean machine, before it is installed.
+async function blanc1(where = usualFolder, first = () => {}) {
   await clean();
+  await first();
   execFileSync(path.resolve(blanc1Installer), ['/S', ...(where === usualFolder ? [] : [`/D=${where}`])], {stdio: 'ignore', timeout: 300000, windowsVerbatimArguments: true});
   if (!await until(() => fs.existsSync(path.join(where, 'Uninstall Blanc.exe')) && registered().entry.length === 1, 60)) throw Error('Blanc 1 did not install');
   fs.mkdirSync(path.join(profile, 'Local Storage'), {recursive: true});
@@ -96,8 +101,12 @@ async function blanc1(where = usualFolder) {
     'session.json': '{"version":2,"windows":[]}', 'Local Storage\\made-up': 'kept'})) fs.writeFileSync(path.join(profile, name), text);
   fs.mkdirSync(pins, {recursive: true});
   fs.copyFileSync(shortcuts.start, shortcuts.pin);
-  return {where, files: tree(where).length, profile: hashes(profile), registered: registered()};
+  // Blanc 1 takes this link type each time it starts.
+  spawnSync('reg.exe', ['add', HANDOFF_COMMAND, '/ve', '/d', `"${path.join(where, 'Blanc.exe')}" "%1"`, '/f'], {stdio: 'ignore'});
+  return {where, files: tree(where).length, profile: hashes(profile), registered: registered(), icons: icons()};
 }
+// Every pin and desktop icon there is.
+const icons = () => [pins, path.dirname(shortcuts.desktop)].flatMap(tree).filter(file => file.endsWith('.lnk'));
 
 const start = (installer = moveInstaller) => {
   fs.rmSync(moveLog, {force: true});
@@ -148,14 +157,17 @@ async function moved(before) {
   const given = Object.fromEntries(Object.entries(shortcuts).map(([name, file]) => [name, readShortcut(file)]));
   const after = hashes(profile);
   return {
-    details: {own, given, listed: listed(), links: regValues(LINK_COMMAND), left: tree(before.where).slice(0, 10)},
+    details: {own, given, icons: icons(), listed: listed(), links: regValues(LINK_COMMAND), left: tree(before.where).slice(0, 10)},
     checks: {
       opened,
       version: regValues(`${HKCU}\\${clientKey}`)?.pv === candidate.version,
       updater: updaterProgram(updater) !== null,
       links: regValues(LINK_COMMAND)?.['(Default)'] === `"${blanc2}" --single-argument %1`,
       linksAsItsOwn: regValues(LINK_COMMAND)?.['(Default)'] === regValues(`${HKCU}\\Software\\Classes\\${ownLink}\\shell\\open\\command`)?.['(Default)'],
-      shortcuts: Boolean(own?.app) && own.target.toLowerCase() === blanc2.toLowerCase() && Object.values(given).every(link => same(link, own)),
+      shortcuts: Boolean(own?.app?.startsWith(`${appId}.`)) && own.target.toLowerCase() === blanc2.toLowerCase()
+        && Object.entries(given).every(([name, link]) => link ? same(link, own) : !before.icons.includes(shortcuts[name])),
+      noNewIcons: same(icons(), before.icons),
+      tabHandoff: (regValues(HANDOFF_COMMAND)?.['(Default)'] ?? null) === (candidate.channel === 'release' ? `"${blanc2}" --single-argument %1` : null),
       oneBlancListed: same(listed(), [appName]),
       appRemoved: !fs.existsSync(path.join(before.where, 'Blanc.exe')) && (before.where === usualFolder ? !fs.existsSync(before.where) : true),
       entriesRemoved: registered().browser === null && registered().html === null && regValues(`${HKCU}\\Software\\Clients\\StartMenuInternet\\Blanc`) === null,
@@ -185,6 +197,29 @@ const cases = {
     return {run, details: {message}, checks: {exit: run.exit === 2, saysSo: message.some(text => /Blanc 2 couldn’t be installed/.test(text)),
       registryAsBefore: same(registered(), before.registered), filesAsBefore: tree(before.where).length === before.files,
       blanc1Runs: await until(() => running(before.where).length > 0, 30), noBlanc2: !fs.existsSync(blanc2)}};
+  },
+  // No icon or pin that wasn't there before.
+  async 'no desktop icon and no pin'() {
+    const before = await blanc1();
+    for (const file of [shortcuts.desktop, shortcuts.pin]) fs.rmSync(file);
+    before.icons = icons();
+    const run = await finish(start());
+    const end = await moved(before);
+    return {run, details: end.details, checks: {exit: run.exit === 0, ...end.checks}};
+  },
+  async 'the disk is almost full'() {
+    const before = await blanc1();
+    const filler = 'C:\\blanc-filler.bin', disk = fs.statfsSync('C:\\');
+    spawnSync('fsutil.exe', ['file', 'createnew', filler, String(disk.bavail * disk.bsize - 600e6)], {stdio: 'ignore'});
+    try {
+      const left = fs.statfsSync('C:\\');
+      const child = start();
+      let message = [];
+      await until(() => (message = answer(child.pid)).length > 0 || child.exitCode !== null, 120);
+      const run = await finish(child, 1);
+      return {run, details: {message}, checks: {filled: left.bavail * left.bsize < 700e6, exit: run.exit === 2, saysSo: message.some(text => /Blanc 2 couldn’t be installed/.test(text)),
+        registryAsBefore: same(registered(), before.registered), blanc1Runs: await until(() => running(before.where).length > 0, 30), noBlanc2: !fs.existsSync(blanc2)}};
+    } finally { fs.rmSync(filler, {force: true}); }
   },
   async 'links can not be handed over'() {
     const before = await blanc1();
@@ -245,11 +280,15 @@ const cases = {
     const end = await moved(before);
     return {run, details: end.details, checks: {exit: run.exit === 0, ...end.checks, onlyMineLeft: same(tree(where).map(file => path.relative(where, file)), ['notes.txt', 'resources\\mine.txt'])}};
   },
+  // Someone who tried Blanc 2 and went back: Blanc 1's own shortcut is the one
+  // in the Start menu, and it has taken the tab handoff link.
   async 'a newer Blanc 2 is there already'() {
-    const before = await blanc1();
-    spawnSync(path.join(candidateFolder, 'mini_installer.exe'), ['--do-not-launch-chrome'], {timeout: 600000});
-    const installed = fs.statSync(blanc2).mtimeMs;
-    spawnSync('reg.exe', ['add', `${HKCU}\\${clientKey}`, '/v', 'pv', '/d', '999.0.0.0', '/f'], {stdio: 'ignore'});
+    let installed;
+    const before = await blanc1(usualFolder, () => {
+      spawnSync(path.join(candidateFolder, 'mini_installer.exe'), ['--do-not-launch-chrome'], {timeout: 600000});
+      installed = fs.statSync(blanc2).mtimeMs;
+      spawnSync('reg.exe', ['add', `${HKCU}\\${clientKey}`, '/v', 'pv', '/d', '999.0.0.0', '/f'], {stdio: 'ignore'});
+    });
     const run = await finish(start());
     const {details, checks: {version, updater: hasUpdater, ...checks}} = await moved(before);
     return {run, details, checks: {exit: run.exit === 0, ...checks, versionKept: regValues(`${HKCU}\\${clientKey}`)?.pv === '999.0.0.0' && fs.statSync(blanc2).mtimeMs === installed}};

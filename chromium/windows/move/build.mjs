@@ -50,12 +50,17 @@ export function removalScript(entries) {
 // The names one channel of Blanc 2 installs under (chromium/windows/identity.md).
 // channelNames() knows only the channels with a candidate; release has none yet.
 const RELEASE = {product: 'Blanc Browser', appName: 'Blanc'};
+const APP_IDS = {preview: 'BlancPrototype', beta: 'BlancBeta', release: 'BlancBrowser'};
+
+// Free space the move needs at its peak, with the setup unpacked beside the
+// installed browser (measured on Windows 11, 2026-12-28).
+const MEGABYTES_NEEDED = 2500;
 export function moveNames(channel) {
   const {product, appName} = channel === 'release' ? RELEASE : channelNames(channel);
   const shared = fs.readFileSync(path.join(branding, 'win-beta/updater.gni'), 'utf8');
   const own = channel === 'release' ? fs.readFileSync(path.join(branding, 'win-release/updater.gni'), 'utf8') : '';
   const names = updaterNames(own + shared);
-  return {folder: product, appName, names, clientKey: clientsKey(names).replace(/^HKEY_CURRENT_USER\\/, ''), tag: installTag(names, appName)};
+  return {folder: product, appName, appId: APP_IDS[channel], names, clientKey: clientsKey(names).replace(/^HKEY_CURRENT_USER\\/, ''), tag: `${installTag(names, appName)}&installdataindex=move`}; // OfflineManifest.gup
 }
 
 async function main() {
@@ -67,7 +72,7 @@ async function main() {
   for (const name of ['channel', 'version', 'setup', 'blanc1', 'output']) if (!options[name]) throw new Error(`--${name} is required`);
   if (!/^\d+(\.\d+){3}$/.test(options.version)) throw new Error('--version is the browser\'s own four-part version');
   if (process.platform !== 'win32') throw new Error('The move installer is built on Windows');
-  const {folder, appName, clientKey, tag} = moveNames(options.channel);
+  const {folder, appName, appId, clientKey, tag} = moveNames(options.channel);
   const sevenZip = path.join(process.env.ProgramFiles, '7-Zip', '7z.exe');
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-2-move-'));
   try {
@@ -80,7 +85,8 @@ async function main() {
     const toolset = createRequire(import.meta.url)('app-builder-lib/out/toolsets/windows.js');
     const {path: makensis, env} = await toolset.getMakeNsisPath(null);
     const defines = {VERSION: options.version, OUTPUT: path.resolve(options.output), SETUP: path.resolve(options.setup),
-      ICON: path.join(branding, 'win/blanc.ico'), BLANC_1_FILES: files, FOLDER: folder, APP_NAME: appName, CLIENT_KEY: clientKey, TAG: tag};
+      ICON: path.join(branding, 'win/blanc.ico'), BLANC_1_FILES: files, FOLDER: folder, APP_NAME: appName, APP_ID: appId, CLIENT_KEY: clientKey, TAG: tag, MEGABYTES_NEEDED,
+      ...(options.channel === 'release' ? {TAKES_TAB_HANDOFF: 1} : {})};
     execFileSync(makensis, ['-V2', '-WX', '-INPUTCHARSET', 'UTF8', ...Object.entries(defines).map(([name, value]) => `-D${name}=${value}`),
       `-X!addplugindir /x86-unicode "${path.join(await toolset.getNsisPluginsPath(null), 'x86-unicode')}"`,
       path.join(here, 'blanc-2-move.nsi')], {stdio: 'inherit', env: {...process.env, ...env}});
