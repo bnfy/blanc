@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <ImageButton
+            android:id="@+id/blanc_allowed_back"
+            android:layout_width="@dimen/blanc_sync_bar_height"
+            android:layout_height="@dimen/blanc_sync_bar_height"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/blanc_pill_back"
+            android:src="@drawable/blanc_sync_back"
+            android:tint="?attr/colorOnSurface" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:fontFamily="sans-serif-black"
+            android:text="@string/blanc_ios_settings_blocker"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="@dimen/blanc_sync_bar_title_size" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/blanc_allowed_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/blanc_sync_page_padding">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:paddingBottom="@dimen/blanc_sync_page_padding">
+
+                <ImageView
+                    android:layout_width="@dimen/blanc_sync_bar_height"
+                    android:layout_height="@dimen/blanc_sync_bar_height"
+                    android:layout_marginEnd="@dimen/blanc_settings_header_gap"
+                    android:importantForAccessibility="no"
+                    android:rotation="-10"
+                    android:src="@drawable/blanc_blocker_shield" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/blanc_allowed_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:fontFamily="sans-serif-black"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="@dimen/blanc_settings_dialog_title_size" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/blanc_settings_dialog_gap"
+                        android:text="@string/blanc_ios_settings_exceptions_help"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/blanc_settings_dialog_body_size" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/blanc_sync_card"
+                android:orientation="vertical"
+                android:padding="@dimen/blanc_sync_row_padding_vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical">
+
+                    <EditText
+                        android:id="@+id/blanc_allowed_field"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/blanc_sync_entry"
+                        android:hint="@string/blanc_ios_settings_site"
+                        android:imeOptions="actionDone"
+                        android:inputType="textUri"
+                        android:minHeight="@dimen/blanc_settings_dialog_touch"
+                        android:paddingHorizontal="@dimen/blanc_sync_row_padding_vertical"
+                        android:singleLine="true"
+                        android:tag="allowed.field"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textColorHint="?attr/colorOnSurfaceVariant"
+                        android:textSize="@dimen/blanc_sync_row_title_size" />
+
+                    <ImageButton
+                        android:id="@+id/blanc_allowed_add"
+                        android:layout_width="@dimen/blanc_settings_dialog_touch"
+                        android:layout_height="@dimen/blanc_settings_dialog_touch"
+                        android:layout_marginStart="@dimen/blanc_settings_header_gap"
+                        android:background="@drawable/blanc_walkthrough_primary"
+                        android:contentDescription="@string/blanc_ios_settings_add_site"
+                        android:src="@drawable/blanc_island_plus"
+                        android:tag="allowed.add"
+                        android:tint="?attr/colorOnPrimary" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/blanc_allowed_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:padding="@dimen/blanc_settings_dialog_gap"
+                    android:tag="allowed.error"
+                    android:textColor="@color/blanc_settings_error"
+                    android:textSize="@dimen/blanc_settings_dialog_body_size"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/blanc_allowed_sites"
+                    android:divider="@drawable/blanc_sync_divider"
+                    android:showDividers="middle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

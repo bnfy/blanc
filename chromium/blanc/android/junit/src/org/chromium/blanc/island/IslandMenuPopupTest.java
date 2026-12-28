@@ -235,6 +235,9 @@ public class IslandMenuPopupTest {
                 titles(popup));
         assertTrue(popup.getMenu().getItem(0).isChecked());
         assertFalse(popup.getMenu().getItem(1).isEnabled());
+        int protectionGroup = popup.getMenu().getItem(0).getGroupId();
+        assertEquals(protectionGroup, popup.getMenu().getItem(1).getGroupId());
+        assertTrue(protectionGroup != popup.getMenu().getItem(2).getGroupId());
     }
 
     @Test

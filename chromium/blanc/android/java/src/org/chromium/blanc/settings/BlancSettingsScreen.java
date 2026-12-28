@@ -245,7 +245,6 @@ public final class BlancSettingsScreen {
                 row = new PositionPreference(context);
                 break;
             case "blanc_search_engine":
-            case "blanc_visual_theme":
             case "blanc_theme":
                 row = new ListPreference(context);
                 break;
@@ -315,6 +314,7 @@ public final class BlancSettingsScreen {
             case "blanc_blocker":
                 SwitchPreferenceCompat blocker = (SwitchPreferenceCompat) row;
                 blocker.setTitle(R.string.blanc_ios_settings_blocker);
+                blocker.setIcon(R.drawable.blanc_blocker_shield);
                 blocker.setChecked(host.blockerEnabled());
                 blocker.setOnPreferenceChangeListener((p, value) -> {
                     host.setBlockerEnabled((Boolean) value);
