@@ -50,14 +50,14 @@
       "stage": "next",
       "product": "Blanc Browser",
       "title": "Sync recovery codes",
-      "line": "Mac beta 34 lets you copy a recovery code for Sync accounts without a passphrase. We’re testing this on Windows and Linux."
+      "line": "Mac beta 34 and Windows build 992 let you copy a recovery code for Sync accounts without a passphrase. We’re testing this on Linux."
     },
     {
       "id": "browser-import",
       "stage": "next",
       "product": "Blanc Browser",
       "title": "More browser imports",
-      "line": "Mac beta 34 can import tabs from Opera and more versions of Chrome, Edge and Brave. We’re testing these imports on Windows and Linux."
+      "line": "Mac beta 34 and Windows build 992 can import tabs from Opera and more versions of Chrome, Edge and Brave. We’re testing these imports on Linux."
     },
     {
       "id": "crash-reports",
