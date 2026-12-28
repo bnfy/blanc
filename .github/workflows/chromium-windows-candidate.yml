@@ -54,6 +54,11 @@ on:
         required: false
         default: ''
         type: string
+      move_check:
+        description: "Check only the move from Blanc 1 (its public installer) to a beta candidate standing in for Blanc 2"
+        required: false
+        default: false
+        type: boolean
       repack:
         description: Also unpack and repack the installer, unsigned, and install the repacked one (W1 Part C dry run)
         required: false
@@ -307,7 +312,7 @@ jobs:
       # ref has neither.
       - name: Install check
         # Not in an update proof: the live update server would move the beta.
-        if: ${{ !cancelled() && inputs.update_expect == '' && inputs.offline_update == '' }}
+        if: ${{ !cancelled() && inputs.update_expect == '' && inputs.offline_update == '' && !inputs.move_check }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPACK: ${{ inputs.repack }}
@@ -345,15 +350,15 @@ jobs:
       - name: Updater check
         # W3 Task B2: the beta registers with Blanc's updater, never Google
         # Update, and the updater takes it into its records.
-        if: ${{ !cancelled() && env.CANDIDATE_CHANNEL == 'beta' && inputs.update_expect == '' && inputs.offline_update == '' }}
+        if: ${{ !cancelled() && env.CANDIDATE_CHANNEL == 'beta' && inputs.update_expect == '' && inputs.offline_update == '' && !inputs.move_check }}
         run: |
           $ErrorActionPreference = 'Stop'
           if (-not (Test-Path chromium/tests/windows-updater.mjs) -or -not (Test-Path "$env:CANDIDATE_DIR\UpdaterSetup.exe")) { 'No updater check for this candidate or ref.'; exit 0 }
           node chromium/tests/windows-updater.mjs "$env:CANDIDATE_DIR" "$env:RESULTS\updater"
-      - name: Offline setup check
+      - name: Make the offline setup
         # The setup inside Blanc 1's move to Blanc 2: one program with the
-        # browser and its updater in it. It needs a runner with neither.
-        if: ${{ env.CANDIDATE_CHANNEL == 'beta' && inputs.offline_update != '' }}
+        # browser and its updater in it.
+        if: ${{ env.CANDIDATE_CHANNEL == 'beta' && (inputs.offline_update != '' || inputs.move_check) }}
         run: |
           $ErrorActionPreference = 'Stop'
           $pin = "$env:RUNNER_TEMP\pywin32-requirements.txt"
@@ -364,8 +369,33 @@ jobs:
           $app = [regex]::Match((Get-Content chromium/blanc/branding/win-beta/updater.gni -Raw), '(?m)^browser_appid = "([^"]+)"').Groups[1].Value
           $setup = "$env:RUNNER_TEMP\Blanc-Offline-Setup.exe"
           ./chromium/windows/offline-setup.ps1 -Setup "$env:CANDIDATE_DIR\UpdaterSetup.exe" -Installer "$env:CANDIDATE_DIR\mini_installer.exe" -AppId $app -Version $version -Output $setup
-          node chromium/tests/windows-offline-setup.mjs "$env:CANDIDATE_DIR" "$env:RESULTS\offline-setup" $setup "--update=$env:OFFLINE_UPDATE"
+          "OFFLINE_SETUP=$setup" >> $env:GITHUB_ENV
+          "CANDIDATE_VERSION=$version" >> $env:GITHUB_ENV
+      - name: Offline setup check
+        # It needs a runner with no beta and no updater.
+        if: ${{ env.OFFLINE_SETUP != '' && inputs.offline_update != '' }}
+        run: |
+          node chromium/tests/windows-offline-setup.mjs "$env:CANDIDATE_DIR" "$env:RESULTS\offline-setup" $env:OFFLINE_SETUP "--update=$env:OFFLINE_UPDATE"
           if ($LASTEXITCODE -ne 0) { throw 'The offline setup check failed.' }
+      - name: Move check
+        if: ${{ !cancelled() && env.OFFLINE_SETUP != '' && inputs.move_check }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $blanc1 = "$env:RUNNER_TEMP\blanc-1"
+          New-Item -ItemType Directory $blanc1 | Out-Null
+          gh release download v1.56.1 --repo $env:GITHUB_REPOSITORY --pattern 'Blanc-Setup-1.56.1.exe' --pattern 'SHA256SUMS' --dir $blanc1
+          if ($LASTEXITCODE -ne 0) { throw 'Could not download Blanc 1.' }
+          $expected = (Get-Content "$blanc1\SHA256SUMS" | Where-Object { $_ -match 'Blanc-Setup-1\.56\.1\.exe$' }) -split '\s+' | Select-Object -First 1
+          if (-not $expected -or (Get-FileHash "$blanc1\Blanc-Setup-1.56.1.exe" -Algorithm SHA256).Hash.ToLower() -ne $expected.ToLower()) { throw 'Blanc 1 does not match its release.' }
+          Remove-Item Env:GH_TOKEN  # the builder, installers and browsers never see it
+          foreach ($build in @{ name = 'Blanc-2-Move'; setup = $env:OFFLINE_SETUP }, @{ name = 'Blanc-2-Move-failing'; setup = "$env:SystemRoot\System32\where.exe" }) {
+            node chromium/windows/move/build.mjs --channel=beta "--version=$env:CANDIDATE_VERSION" "--setup=$($build.setup)" "--blanc1=$blanc1\Blanc-Setup-1.56.1.exe" "--output=$env:RUNNER_TEMP\$($build.name).exe"
+            if ($LASTEXITCODE -ne 0) { throw 'The move installer did not build.' }
+          }
+          node chromium/tests/windows-move.mjs "$env:CANDIDATE_DIR" "$env:RESULTS\move" "$env:RUNNER_TEMP\Blanc-2-Move.exe" "$env:RUNNER_TEMP\Blanc-2-Move-failing.exe" "$blanc1\Blanc-Setup-1.56.1.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'The move check failed.' }
       - name: Repack the updater setup (unsigned dry run)
         # W3 Task E1: the online installer's files come out and go back in
         # unchanged, as the signing job will do with them signed.

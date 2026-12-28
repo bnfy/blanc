@@ -30,4 +30,4 @@ export function registeredApps(prefsText) {
 // app id and name, installed per user (needsadmin: true, false or prefers,
 // as chrome/updater/tag.cc parses it). The signed UpdaterSetup.exe carries it
 // in its certificate table; `UpdaterSetup.exe --install=<tag>` takes the same.
-export const installTag = names => `appguid=${names.browserAppId}&appname=Blanc%20Beta&needsadmin=false`;
+export const installTag = (names, appName = 'Blanc Beta') => `appguid=${names.browserAppId}&appname=${encodeURIComponent(appName)}&needsadmin=false`;
