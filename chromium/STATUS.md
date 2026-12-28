@@ -45,8 +45,13 @@ hardware stays pending.
   (`tests/lib/windows-freeze.mjs`). On hosted Windows Server 2025 x64 it fails on last night's
   prototype `windows-x64-3be48a9057a134c1` ("unavailable" at 31 s, all six pages refused, run
   52379767805) and passes 13 of 13 on `windows-x64-2bff0806553a18e8` from `fb3938893` (ready at 47 s,
-  run 52381272457); the changed check still passes on Linux and has not been rerun on a Mac. Not
-  checked on Windows on Arm, where this was first seen. No patch changed.
+  run 52381272457); the changed check still passes on Linux and has not been rerun on a Mac. In
+  the Windows 11 on Arm VM where this was first seen, the old build fails the same way
+  ("unavailable" at 41 s) and the fixed one passed 13 of 13 three times running, after five tries
+  the slow VM spoiled: four stopped in the harness before the test proper (the old build did that
+  too), and one passed 12 of 13 with a page that stopped answering the test tool. Its general waits
+  were 90 s there, not 20. With nothing frozen, the engine took about 10 to 25 s to start in that VM,
+  so the old 30-second limit was close even on a quiet machine. No patch changed.
 - **2026-12-28 — Moving a Windows PC from Blanc 1 to Blanc 2: the installer, and Blanc 2 knowing it took over; unreleased.**
   Blanc 1.57 (bnfy/blanc#2238) downloads one file and runs it. That file is `windows/move`: it
   closes Blanc 1, installs Blanc 2 with its updater and no network (`windows/offline-setup.ps1`,
