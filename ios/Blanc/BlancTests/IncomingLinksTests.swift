@@ -2,11 +2,92 @@ import XCTest
 import WebKit
 @testable import Blanc
 
-/// Links from other apps (M18 §6): queued until the manager exists, then each
-/// opens in a new, ordinary, current tab.
+/// Web links open in a new tab. The Glance event also waits for onboarding.
 final class IncomingLinksTests: XCTestCase {
     private let wrapper = URL(string: "https://www.elfster.invalid/v1/links/click/?url=https%3A%2F%2Fwww.amazon.invalid%2Fdp%2FEXAMPLE123")!
     private let product = URL(string: "https://www.amazon.invalid/gp/product/EXAMPLE123?tag=test&item=1%2F2#size")!
+
+    private let glanceIntro = URL(string: "blanc-events://glance")!
+
+    func testOnlyTheRegisteredEventDestinationIsAccepted() throws {
+        let types = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]])
+        XCTAssertTrue(types.contains { ($0["CFBundleURLSchemes"] as? [String]) == ["blanc-events"] })
+        XCTAssertTrue(IncomingLinks.accepts(glanceIntro))
+        XCTAssertTrue(IncomingLinks.accepts(URL(string: "BLANC-EVENTS://GLANCE")!))
+        var links = IncomingLinks()
+        for invalid in ["blanc://glance/", "blanc-events://other", "blanc-events://attacker@glance",
+                        "blanc-events://glance/path", "blanc-events://glance:80",
+                        "blanc-events://glance?url=https://example.org", "blanc-events://glance#other"] {
+            links.receive(try XCTUnwrap(URL(string: invalid)), into: nil)
+        }
+        XCTAssertTrue(links.pending.isEmpty)
+    }
+
+    @MainActor func testGlanceIntroWaitsForWindowAndWelcomeThenReusesLiveTab() throws {
+        var links = IncomingLinks()
+        links.receive(glanceIntro, into: nil)
+        XCTAssertEqual(links.pending, [glanceIntro])
+        let m = makeManager()
+        m.walkthrough = .replay(paired: false, isDefaultBrowser: false)
+        let initial = m.tabs.count
+        let current = m.activeTabId
+        links.flush(into: m)
+        XCTAssertTrue(links.pending.isEmpty)
+        XCTAssertNotNil(m.walkthrough.current)
+        XCTAssertEqual(m.tabs.count, initial)
+        XCTAssertNil(m.glanceTab)
+        m.closeWalkthrough(usagePingShown: false, searchSuggestionsShown: false)
+        let intro = try XCTUnwrap(m.glanceTab)
+        XCTAssertEqual(intro.currentURL.absoluteString, "blanc://glance/")
+        XCTAssertFalse(intro.isQuiet)
+        XCTAssertEqual(m.activeTabId, current)
+        links.receive(glanceIntro, into: m)
+        XCTAssertTrue(m.glanceTab === intro)
+        m.closeGlance()
+        links.receive(glanceIntro, into: m)
+        XCTAssertTrue(m.glanceTab === intro)
+        m.openGlanceAsTab()
+        m.showInGlance(try XCTUnwrap(current))
+        XCTAssertEqual(m.glanceTabId, current)
+        links.receive(glanceIntro, into: m)
+        XCTAssertTrue(m.activeTab === intro)
+        XCTAssertNil(m.glanceTab)
+        XCTAssertEqual(m.tabs.count, initial + 1)
+    }
+
+    @MainActor func testNewWebLinkDuringWelcomeSupersedesEvent() {
+        let m = makeManager()
+        m.walkthrough = .replay(paired: false, isDefaultBrowser: false)
+        var links = IncomingLinks()
+        links.receive(glanceIntro, into: m)
+        links.receive(product, into: m)
+        m.closeWalkthrough(usagePingShown: false, searchSuggestionsShown: false)
+        XCTAssertNil(m.glanceTab)
+        XCTAssertEqual(m.activeTab?.currentURL, product)
+    }
+
+    @MainActor func testGlanceIntroRespectsPrivateTabsAndPreservesExistingSplit() throws {
+        let m = makeManager()
+        m.walkthrough = WalkthroughFlow(paired: true, completedVersion: .max, isDefaultBrowser: true)
+        let original = try XCTUnwrap(m.activeTabId)
+        m.openGlanceIntro()
+        let ordinary = try XCTUnwrap(m.glanceTabId)
+        m.closeGlance()
+        let privateID = m.createTab(isPrivate: true)
+        m.openGlanceIntro()
+        XCTAssertEqual(m.activeTabId, privateID)
+        XCTAssertEqual(m.glanceTab?.isPrivate, true)
+        XCTAssertNotEqual(m.glanceTabId, ordinary)
+        m.setActive(original)
+        let other = m.createTab(quiet: true)
+        m.makeSplit(original, with: other)
+        XCTAssertNotNil(m.activeSplit)
+        m.openGlanceIntro()
+        XCTAssertNil(m.activeSplit)
+        XCTAssertNotNil(m.split(for: original))
+        XCTAssertEqual(m.glanceTabId, ordinary)
+        XCTAssertEqual(m.activeTab?.isPrivate, false)
+    }
 
     @MainActor func testIncomingRedirectHandsOffTheProductAndRemovesOnlyTheEmptyTab() throws {
         let manager = makeManager()

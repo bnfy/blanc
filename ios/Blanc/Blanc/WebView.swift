@@ -26,10 +26,14 @@ struct WebView: UIViewRepresentable {
     /// ran under the Dynamic Island in landscape.
     var safeArea = EdgeInsets()
 
+    enum Presentation: String { case compact, wide, tab }
+    var presentation: Presentation = .tab
+
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
         configureInsets(tab.webView, context.environment.layoutDirection)
+        updateGlanceIntro(tab.webView, coordinator: context.coordinator)
         context.coordinator.onTouchDown = onTouchDown
         tab.webView.addGestureRecognizer(context.coordinator.recognizer)
         return tab.webView
@@ -37,7 +41,21 @@ struct WebView: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         configureInsets(webView, context.environment.layoutDirection)
+        updateGlanceIntro(webView, coordinator: context.coordinator)
         context.coordinator.onTouchDown = onTouchDown
+    }
+
+    /// Change only the lesson when the same page moves into a tab or the
+    /// window changes size. Reloading would reset the person's chosen scene.
+    private func updateGlanceIntro(_ view: WKWebView, coordinator: Coordinator) {
+        guard tab.currentURL == TabsManager.glanceIntroURL, tab.hasCommitted, !tab.isLoading else {
+            coordinator.lesson = nil
+            return
+        }
+        guard coordinator.lesson != presentation else { return }
+        coordinator.lesson = presentation
+        let script = "document.documentElement.dataset.presentation = '\(presentation.rawValue)'"
+        view.evaluateJavaScript(PagesBridge.guardedScript(script, host: "glance"))
     }
 
     /// The web view outlives this view (a tab keeps it), so take back the
@@ -81,6 +99,7 @@ struct WebView: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var lesson: Presentation?
         var onTouchDown: (() -> Void)?
         lazy var recognizer: UILongPressGestureRecognizer = {
             let recognizer = UILongPressGestureRecognizer(target: self, action: #selector(touched(_:)))
