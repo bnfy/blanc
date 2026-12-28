@@ -35,14 +35,18 @@ hardware stays pending.
   they could use up all three restarts). After the last start fails, or a fourth quick end, pages
   stop and "Blocking unavailable" shows, as before; an engine that hangs every time takes up to five
   minutes to get there, not 30 seconds. An engine that ends in use now comes back for the next page.
-  `tests/native-blocker-slow-start.mjs` (macOS and Linux) fails on the prototype above and passes on
+  `tests/native-blocker-slow-start.mjs` fails on the prototype above and passes on
   `linux-x64-43b885c54d94f783`, built from this change; `native-blocker-pages.mjs` passes on both.
   It passes on the Mac too (13 of 13), on Blanc Beta 36's prototype `macos-f98c750263c00c21` from
   `dc96898d3`: the second start began at 31 s and was ready at 42.6 s. On Android, whose limits
   change too, `tests/android/blocking.mjs` passes 14 of 14 on emulators, both before and after the
   change (Chromium 160, `a2e93f4e6` alone and with it); it has no start slower than 30 seconds, so
-  that part ran only on Linux and the Mac. The Windows sources compile, but nothing ran there. No
-  patch changed.
+  that part has not run on Android. On Windows the check now suspends the engine through PowerShell
+  (`tests/lib/windows-freeze.mjs`). On hosted Windows Server 2025 x64 it fails on last night's
+  prototype `windows-x64-3be48a9057a134c1` ("unavailable" at 31 s, all six pages refused, run
+  52379767805) and passes 13 of 13 on `windows-x64-2bff0806553a18e8` from `fb3938893` (ready at 47 s,
+  run 52381272457); the changed check still passes on Linux and has not been rerun on a Mac. Not
+  checked on Windows on Arm, where this was first seen. No patch changed.
 - **2026-12-28 — Moving a Windows PC from Blanc 1 to Blanc 2: the installer, and Blanc 2 knowing it took over; unreleased.**
   Blanc 1.57 (bnfy/blanc#2238) downloads one file and runs it. That file is `windows/move`: it
   closes Blanc 1, installs Blanc 2 with its updater and no network (`windows/offline-setup.ps1`,
