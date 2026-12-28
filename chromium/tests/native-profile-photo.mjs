@@ -26,7 +26,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // Settings is nested shadow roots: search them all.
 const deep = `const all=(s,r=document)=>[...r.querySelectorAll('*')].flatMap(e=>[...(e.matches(s)?[e]:[]),...(e.shadowRoot?all(s,e.shadowRoot):[])]);`;
 const openProfile = async () => {
-  await w.api('openPage', ['settings', 'manageProfile']);
+  // Blanc's own links name only Settings' sections; a tab opened at this page moves to the sheet.
+  await f.browser.send('Target.createTarget', {url: 'chrome://settings/manageProfile'});
   const target = await waitFor(async () => (await f.targets()).find((t) => /^(blanc|chrome):\/\/settings\/manageProfile/.test(t.url)), Boolean, 'Settings → Profiles', 15000);
   const page = await f.connectTarget(target);
   const run = (code) => page.eval(`(async()=>{${deep}${code}})()`);
