@@ -9,17 +9,20 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.ClipboardManager;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.EditorInfo;
+import android.widget.GridLayout;
 import android.widget.TextView;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
+import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowLooper;
 
 import org.chromium.base.ContextUtils;
@@ -29,6 +32,7 @@ import org.chromium.blanc.palette.PaletteSheet;
 import org.chromium.blanc.palette.SwipeToCloseRow;
 import org.chromium.blanc.spaces.BlancSpaces;
 import org.chromium.blanc.spaces.SpaceSwitcher;
+import org.chromium.blanc.spaces.SpacesCard;
 import org.chromium.blanc.spaces.SpacesController;
 
 import java.lang.reflect.Proxy;
@@ -437,6 +441,47 @@ public class PaletteSheetTest {
             PaletteSheet sheet = show();
             assertEquals(View.VISIBLE, sheet.spaceButton().getVisibility());
             assertEquals("Spaces", sheet.spaceButton().getContentDescription().toString());
+        });
+    }
+
+    @Test
+    public void deletingTheLastSpaceKeepsRecoveryAvailableOnlyOutsidePrivateTabs() {
+        withSpace(() -> {
+            BlancSpaces library = SpacesController.current().library();
+            library.delete(library.spaces.get(0).id, System.currentTimeMillis());
+            assertTrue(library.spaces.isEmpty());
+            PaletteSheet sheet = show();
+            assertEquals(View.VISIBLE, sheet.spaceButton().getVisibility());
+            sheet.dismiss();
+            mStore.select(mStore.create("https://private.example/", true, null, -1));
+            assertEquals(View.GONE, show().spaceButton().getVisibility());
+        });
+    }
+
+    @Test
+    public void spaceChoicesKeepTheirSelectionWhenTheWindowNarrows() {
+        withSpace(() -> {
+            SpacesCard.create(mActivity, "Travel", null);
+            Dialog dialog = ShadowDialog.getLatestDialog();
+            try {
+                ArrayList<View> matches = new ArrayList<>();
+                dialog.getWindow().getDecorView().findViewsWithText(
+                        matches, "Sage", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+                View sage = matches.get(0);
+                GridLayout grid = (GridLayout) sage.getParent();
+                float density = mActivity.getResources().getDisplayMetrics().density;
+                sage.performClick();
+                for (int columns : new int[] {8, 4, 8}) {
+                    int width = Math.round(columns * 60 * density);
+                    grid.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+                    grid.layout(0, 0, width, grid.getMeasuredHeight());
+                    assertEquals(columns, grid.getColumnCount());
+                    assertTrue(sage.isSelected());
+                }
+            } finally {
+                dialog.dismiss();
+            }
         });
     }
 
