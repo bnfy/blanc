@@ -44,6 +44,8 @@ pages/blanc-wordmark-stacked-dark.svg
 pages/blanc-wordmark-stacked-light.svg
 pages/blancmail-lettering-dark.svg
 pages/blancmail-lettering-light.svg
+pages/blancmail-ping-dark.png
+pages/blancmail-ping-light.png
 pages/blancmail-wordmark-dark.svg
 pages/blancmail-wordmark-light.svg
 pages/bookmark-file.js
