@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'" />
+  <script src="strings.js"></script>
+  <script src="i18n.js"></script>
+  <title data-i18n="ios.glanceIntro.title">Glance</title>
+  <link rel="stylesheet" href="glance.css" />
+</head>
+<body>
+  <main>
+    <header>
+      <p data-i18n="ios.glanceIntro.brand">Blanc 2</p>
+      <h1 data-i18n="ios.glanceIntro.heading">Meet Glance</h1>
+      <div class="scenes">
+        <label><input type="radio" name="scene" checked /><span data-i18n="ios.glanceIntro.day">Day</span></label>
+        <label><input type="radio" name="scene" id="night" /><span data-i18n="ios.glanceIntro.night">Night</span></label>
+      </div>
+    </header>
+    <article>
+      <div class="card">
+        <p data-i18n="ios.glanceIntro.scene">Preview a link without leaving your page. Try switching from day to night.</p>
+        <section>
+          <h2 class="compact" data-i18n="ios.glanceIntro.up">Swipe up on the handle</h2>
+          <h2 class="wide" data-i18n="glance.openAsTab">Open as tab</h2>
+          <p data-i18n="ios.glanceIntro.expand">Open the full tab and keep your scene.</p>
+        </section>
+        <section>
+          <h2 class="compact" data-i18n="ios.glanceIntro.down">Swipe down on the handle</h2>
+          <h2 class="wide" data-i18n="glance.close">Close Glance</h2>
+          <p data-i18n="ios.glanceIntro.dismiss">Return to your page. The Glance tab stays open.</p>
+        </section>
+      </div>
+      <div class="tab">
+        <h2 data-i18n="ios.glanceIntro.tabHeading">Now in a tab</h2>
+        <p data-i18n="ios.glanceIntro.tabBody">Your scene came with you. Glance also remembers where you stopped reading when you open a link as a full tab.</p>
+      </div>
+      <aside data-i18n="ios.glanceIntro.tip">Press and hold a link, then choose “Open Link in Glance”.</aside>
+    </article>
+  </main>
+</body>
+</html>

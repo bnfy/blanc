@@ -410,6 +410,58 @@
     "message": "Privater Tab",
     "source": "sha256:326c3c3c82150c829bded6df1cd2a31d3bf49ed4aead548e373dc32543075ac0"
   },
+  "ios.glanceIntro.brand": {
+    "message": "Blanc 2",
+    "source": "sha256:3596b1e2261f30f25f0145613d7116636afb7900f66aca5473118903f6ee00da"
+  },
+  "ios.glanceIntro.title": {
+    "message": "Glance",
+    "source": "sha256:d93589cff20f059a52126f9eb73c7c6b3f7e027e6f96941c0a6f77067b9a701e"
+  },
+  "ios.glanceIntro.day": {
+    "message": "Tag",
+    "source": "sha256:7fe098be94901e1924a6a4101ff08f02143a4f58c1da5afc80d58f6416d0349e"
+  },
+  "ios.glanceIntro.night": {
+    "message": "Nacht",
+    "source": "sha256:2d45c535dc820d563c9374d6780cfd2e8ef8692f937b2fd84b735ceb5ac45e91"
+  },
+  "ios.glanceIntro.heading": {
+    "message": "Entdecke Glance",
+    "source": "sha256:58f14ac6f94f2a45f2c780026eaf01dee93a42650b0a55df5228ad1995b07c7c"
+  },
+  "ios.glanceIntro.scene": {
+    "message": "Öffne einen Link als Vorschau, ohne deine Seite zu verlassen. Wechsle von Tag zu Nacht.",
+    "source": "sha256:793870b984f044ed5fc14c05d8c56fa85f8e07f02e0439f1db83b8a1f9ddd406"
+  },
+  "ios.glanceIntro.up": {
+    "message": "Am Griff nach oben wischen",
+    "source": "sha256:a6d599534ac2640265da0bab99d999b050a263d8bde51d949c47ff0d750717fc"
+  },
+  "ios.glanceIntro.down": {
+    "message": "Am Griff nach unten wischen",
+    "source": "sha256:6bded3567537dc63744e2633194caaa308b88c8570bfadeb8af140456ecbedf7"
+  },
+  "ios.glanceIntro.expand": {
+    "message": "Öffne den ganzen Tab. Deine Szene bleibt erhalten.",
+    "source": "sha256:dc15ec7318d90b902492e4fb4d20932c934ea75b825947e177e2c162fa4f8a86"
+  },
+  "ios.glanceIntro.dismiss": {
+    "message": "Kehre zu deiner Seite zurück. Der Glance-Tab bleibt geöffnet.",
+    "source": "sha256:b4eaa787cb3d14d1286045f204d85f0f5a0be35b91b821c1377a1cab98289762"
+  },
+  "ios.glanceIntro.tabHeading": {
+    "message": "Jetzt im Tab",
+    "source": "sha256:9b826999e29eb763c723ec3a042e6f7d3203504f5f1b71a69aec99cfcceca0eb"
+  },
+  "ios.glanceIntro.tabBody": {
+    "message": "Deine Szene ist noch da. Wenn du einen Link als ganzen Tab öffnest, merkt sich Glance auch deine Leseposition.",
+    "source": "sha256:4cf7897df262dee9756f06672d8b9fd7b276853a67f21feef898c371be50beaf"
+  },
+  "ios.glanceIntro.tip": {
+    "message": "Halte einen Link gedrückt und wähle „Link in Glance öffnen“.",
+    "source": "sha256:e1f52bf217bcfe26a0b7a64167902a44d363bc2b8a283b24c1ee5d26b48fc9df"
+  },
   "glance.eyebrow": {
     "message": "GLANCE",
     "source": "sha256:fcb19c0f9926b34ef991e7bebad4a2ea5e62f162474ce3ebd734ed7aa0a1fb61"
