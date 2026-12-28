@@ -1,3 +1,4 @@
+import browserIcons from './scripts/browser-icons.mjs';
 import { defineConfig } from 'astro/config';
 import workerResultPreviews from './scripts/worker-result-previews.mjs';
 import mailDevelopmentRoutes from './scripts/mail-preview.mjs';
@@ -24,7 +25,7 @@ export default defineConfig({
   site: SITE_ORIGIN,
   output: 'static',
   devToolbar: { enabled: false },
-  integrations: [mailDevelopmentRoutes(), workerResultPreviews(), searchIndex(), {
+  integrations: [browserIcons(), mailDevelopmentRoutes(), workerResultPreviews(), searchIndex(), {
     name: 'isolated-vite-cache',
     hooks: {
       'astro:config:setup': ({ command, updateConfig }) => {

@@ -12,7 +12,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');
-const { sunriseMark, sunriseBackground } = require('./mobile-sunrise');
+const { sunrisePackage } = require('./sunrise-2');
 const { createIconDocument, iconComposerColor } = require('./after-pack-app-icons');
 const APP_ICON_ASSETS = require('../src/main/app-icon-assets');
 const { appIcons: SCHEMA_ICONS } = require('../settings-schema/schema.json');
@@ -260,15 +260,8 @@ function macPackage(definition) {
 // Every package but the authored Amber Glass, which is retained verbatim.
 async function iosAppIconFiles() {
   const parts = await classicParts();
-  const mark = await sharp(sunriseMark).png(PNG).toBuffer();
   const packages = {
-    AppIcon: {
-      doc: createIconDocument({
-        background: sunriseBackground, darkBackground: '#1D1814',
-        imageName: 'sunrise-2.png', layerName: 'Sunrise 2', glass: true, specular: true,
-      }),
-      images: { 'sunrise-2.png': mark },
-    },
+    AppIcon: await sunrisePackage(),
     Sunrise: macPackage(APP_ICON_ASSETS.sunrise),
     SunriseBronze: await bronzePackage(parts),
     SunriseGold: await goldPackage(parts),

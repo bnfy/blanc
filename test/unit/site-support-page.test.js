@@ -99,7 +99,7 @@ test('the new answers stay inside what the releases back', () => {
   assert.match(beta, /Chrome Web Store/);
   const limitations = newAnswers.find(q => q.id === 'beta-not-yet').a.join(' ');
   assert.match(limitations, /Sync is still being tested/);
-  assert.match(limitations, /can reset your theme/);
+  assert.doesNotMatch(limitations, /can reset your theme/, 'fixed in every current desktop beta');
   const migration = newAnswers.find(q => q.id === 'beta-import');
   assert.match(migration.a.join(' '), /bring-tabs.*Chrome, Edge, Brave, Chromium or Vivaldi/);
   assert.equal(migration.links[0].href, '/arc-alternative');

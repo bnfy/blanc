@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-24",
+  "reviewed": "2026-12-28",
   "scope": "Media kit for the three published desktop betas. The Start Page captures depict the Mac beta. Island artwork and launch posters are promotional illustrations. The legacy captures, original press materials and benchmark remain labeled separately.",
   "releases": {
     "mac": {
@@ -86,7 +86,7 @@
       "evidence": [
         "chromium/blanc/browser/ui/blanc_prototype_ui.cc"
       ],
-      "qualification": "Mac artwork only. The default and alternate choices are verified separately against the Mac patch and exact release images."
+      "qualification": "The original Mac icons and Start Page captures are pinned to the public release below. The current press icons are approved artwork for Blanc 2, not a claim that every published build already includes this revision."
     }
   },
   "macIcons": {
@@ -149,7 +149,7 @@
     {
       "id": "media-2-5",
       "source": "site/src/pages/media.astro",
-      "exactWording": "Ink is the default Mac beta icon. Blanc 2 and Blanc 2 Cream are alternate icons.",
+      "exactWording": "Sunrise 2 is the default Blanc 2 icon. Use the light or dark version to match your background.",
       "verdict": "qualified",
       "evidenceGroups": [
         "mac"
@@ -174,5 +174,11 @@
         "studio"
       ]
     }
-  ]
+  ],
+  "pressIcons": {
+    "sunrise-2-light.png": "c5526906e33eea21ef555cd6db38d070eb4df566a8ebf586bd48bed0cfe76028",
+    "sunrise-2-dark.png": "12e1e4f126839a9b0dae8cf8fcc9577ea7016e39d26cd52f2f8d0be3e0dc8413",
+    "blanc-2-dock.png": "8410f6cf627aa5cfa9c35f4dd5cc2ca203c09a413cb49e77314657ec2400d17a",
+    "blanc-2-white-dock.png": "e3ac850076ff26da4b2407a60ff52ff682897f470ee65ba3406764b70791625e"
+  }
 }

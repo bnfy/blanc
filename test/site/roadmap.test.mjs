@@ -74,7 +74,7 @@ test('Roadmap preserves status, layout and Home logo sizing without scripting or
   const page = await openRoadmap(t, { javaScriptEnabled: false });
   assert.equal(await page.locator('#now #chrome-web-store').count(), 1);
   assert.equal(await page.locator('#now #sync').count(), 1);
-  assert.equal(await page.locator('#next #sync-recovery, #next #browser-import').count(), 2);
+  assert.equal(await page.locator('#now #sync-recovery, #now #browser-import').count(), 2);
   assert.equal(await page.locator('#later header p').innerText(), 'Ideas from the community');
   assert.equal(await page.locator('.roadmap-art').evaluate(el => el.getAnimations({ subtree: true }).length), 0);
   assert.ok(await page.locator('.roadmap-art img').evaluate(img => img.naturalWidth > 0));
