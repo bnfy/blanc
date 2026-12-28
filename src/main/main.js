@@ -18816,9 +18816,9 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     withWindowRuntime(focusedRuntime, flushTabHandoffs);
     maybeSendLaunchPing();
     scheduleDefaultBrowserReminder();
+    maybeOpenWhatsNew().catch(() => {});
     scheduleIntelNotice();
     scheduleBlanc2InstalledNotice();
-    maybeOpenWhatsNew().catch(() => {});
 
     // Patron subscription revalidation — off the critical path, after the
     // navigation gate is released and session restore is done. The model's
