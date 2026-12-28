@@ -63,13 +63,14 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 
 let count = 0;
 let app = null;
-async function start(change) {
+async function start({ place = 0, ...change }) {
   Object.assign(served, { share: 100, bytes: Buffer.from('not an app'), sha512: null, cut: false, onFile: null, requests: [] }, change);
   const home = path.join(root, String(count += 1));
   const copy = path.join(home, 'Blanc.app');
   const profile = path.join(home, 'profile');
   const statusFile = path.join(home, 'status.json');
   fs.mkdirSync(profile, { recursive: true });
+  fs.writeFileSync(path.join(profile, 'blanc-2-move.json'), JSON.stringify({ place, declinedAt: 0 }));
   execFileSync('/usr/bin/ditto', [blanc1, copy]);
   app = await launchPackagedOverCdp({
     executablePath: path.join(copy, 'Contents', 'MacOS', plist(copy, 'CFBundleExecutable')),
@@ -120,6 +121,20 @@ try {
       await stillBlanc1(run);
     });
   }
+  await check('Settings offers it before it is your turn, and its button gets it', { share: 1, place: 99 }, async (run) => {
+    await sleep(2_000);
+    assert.equal(run.asked(FILE), 0, 'it is not this computer\'s turn');
+    const strip = await until(() => app.pages().find((page) => page.url().startsWith('blanc-chrome://index')), 'no Blanc window');
+    await strip.evaluate(() => window.browserAPI.createTab('blanc://settings/'));
+    const settings = await until(() => app.pages().find((page) => page.url().startsWith('blanc://settings')), 'Settings did not open');
+    const button = settings.locator('#updateToBlanc2');
+    await settings.locator('a[data-group="help"]').click();
+    await button.waitFor({ state: 'visible' });
+    assert.equal(await button.textContent(), 'Update to Blanc 2');
+    if (process.env.BLANC_SMOKE_PICTURES) await settings.screenshot({ path: path.join(process.env.BLANC_SMOKE_PICTURES, 'settings.png') });
+    await button.click();
+    await until(() => run.asked(FILE), 'the button got nothing');
+  });
   await check('a pause after the download installs nothing', { onFile: () => { served.share = 0; } }, async (run) => {
     await until(() => run.status().includes('isn’t available right now'), 'the pause was not noticed');
     assert.equal(run.asked('mac.json'), 2, 'the offer is read again');
