@@ -75,6 +75,27 @@ final class SettingsPrivacyUITests: SettingsUITestCase {
     /// A web page, so the Sunrise menu has a site to talk about.
     fileprivate override var seed: [String] { ["-BlancUITestFavorites"] }
 
+    func testSiteProtectionFollowsTheAllowedListAndGlobalSwitch() {
+        open(); tap("settings.privacy")
+        let protection = app.switches["settings.siteProtection"]
+        XCTAssertTrue(protection.appears(within: 5))
+        XCTAssertEqual(protection.value as? String, "1")
+        capture("Site protection — on")
+        protection.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        let remove = app.buttons["Remove site: example.com"]
+        XCTAssertTrue(remove.appears(within: 5))
+        XCTAssertEqual(protection.value as? String, "0")
+        capture("Site protection — allowed")
+        let blocker = app.switches["settings.blocker"]
+        blocker.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertFalse(protection.isEnabled)
+        XCTAssertTrue(remove.exists)
+        blocker.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertEqual(protection.value as? String, "0")
+        remove.tap()
+        XCTAssertEqual(protection.value as? String, "1")
+    }
+
     func testClearingDataAllowedSitesAndTheWayBackFromTheIsland() {
         open(); tap("settings.privacy")
         tap("settings.clearSiteData")
