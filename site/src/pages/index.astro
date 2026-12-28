@@ -1,4 +1,5 @@
 ---
+import BrowserIcons from '../components/BrowserIcons.astro';
 import SearchTrigger from '../components/SearchTrigger.astro';
 import SiteSearch from '../components/SiteSearch.astro';
 import Consent from '../components/Consent.astro';
@@ -30,8 +31,7 @@ const home = SITE_ORIGIN + '/';
   <meta name="theme-color" content="#f5efe1" />
   <meta name="application-name" content="Blanc" />
   <link rel="canonical" href={home} />
-  <link rel="icon" href="/blanc-2/Paint-2.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=sunrise-gold" />
+  <BrowserIcons />
   <link rel="preload" href="/fonts/allo/allo-display-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/allo/allo-text-latin.woff2" as="font" type="font/woff2" crossorigin />
   <meta property="og:site_name" content="Blanc" />
