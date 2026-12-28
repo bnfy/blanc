@@ -934,10 +934,13 @@ void ServePage(const std::string& file, bool start_page, content::WebUIDataSourc
   if (root != std::string::npos && root < head) {
     html.insert(root + 5, " data-visual-theme=\"" + ::blanc::AndroidVisualTheme() + "\"");
   }
-  if (!start_page) {
-    const size_t end = html.find("</head>");
-    if (end != std::string::npos)
-      html.insert(end, "<link rel=\"stylesheet\" href=\"/start/visual-themes.css\">");
+  const size_t end = html.find("</head>");
+  if (end != std::string::npos) {
+    std::string styles;
+    if (!start_page)
+      styles = "<link rel=\"stylesheet\" href=\"/start/visual-themes.css\">";
+    styles += "<link rel=\"stylesheet\" href=\"/android-blanc.css\">";
+    html.insert(end, styles);
   }
   std::move(callback).Run(base::MakeRefCounted<base::RefCountedString>(std::move(html)));
 }

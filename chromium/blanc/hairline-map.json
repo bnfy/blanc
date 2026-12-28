@@ -746,6 +746,12 @@
         "size": 18,
         "color": "#FF000000"
       },
+      "blanc_grid_private": {
+        "what": "Private tabs in the grid and the open Island",
+        "icon": "lock",
+        "size": 20,
+        "color": "#FF000000"
+      },
       "blanc_island_chevron_left": {
         "what": "The Island's Back; tinted by IslandView",
         "icon": "chevron-left",
@@ -802,12 +808,6 @@
       "blanc_palette_cloud": {
         "what": "Palette: another device's tabs; tinted by the palette",
         "icon": "cloud",
-        "size": 18,
-        "color": "#FF000000"
-      },
-      "blanc_palette_command": {
-        "what": "Palette: a slash command; tinted by the palette",
-        "icon": "command",
         "size": 18,
         "color": "#FF000000"
       },
@@ -888,6 +888,12 @@
         "icon": "smartphone",
         "size": 24,
         "color": "#FFFFFFFF"
+      },
+      "blanc_sync_pin": {
+        "what": "Pinned tab in a shared Space preview",
+        "icon": "pin",
+        "size": 20,
+        "color": "#FF000000"
       },
       "blanc_sync_back": {
         "what": "The Sync screen's back arrow; tinted by its view",

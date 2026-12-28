@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import {androidSpec} from '../../tokens/android.mjs';
 
-const tokens = JSON.parse(fs.readFileSync(new URL('../../tokens/tokens.json', import.meta.url), 'utf8'));
+const tokens = androidSpec(JSON.parse(fs.readFileSync(new URL('../../tokens/tokens.json', import.meta.url), 'utf8')));
 const read = file => fs.readFileSync(new URL(`../blanc/android/island/res/${file}`, import.meta.url), 'utf8');
 
 const roles = {
@@ -39,6 +40,23 @@ for (const [mode, dir] of [['light', 'values'], ['dark', 'values-night']]) {
     }
   });
 }
+
+test('Android internal pages use the native Blanc palette in each appearance', () => {
+  const {defaultVisualTheme: id, visualThemes} = tokens;
+  const {light, dark, privatePlanes} = visualThemes[id];
+  const css = read('../../pages/android-blanc.css');
+  assert.ok(JSON.parse(read('../../pages.json')).local.includes('android-blanc.css'));
+  const root = `:root[data-visual-theme="${id}"]`;
+  for (const [suffix, colors] of [
+    ['', light], ['[data-theme="dark"]', dark], [':not([data-theme])', dark],
+    ['[data-theme="private"]', {...dark, ...privatePlanes}],
+  ]) {
+    const block = css.split(root + suffix + ' {')[1]?.split('}')[0];
+    for (const role of ['canvas', 'surface', 'ink', 'separator', 'accent']) {
+      assert.ok(block?.includes(`--${role}: ${colors[role]};`), suffix + ' ' + role);
+    }
+  }
+});
 
 // WCAG relative luminance and contrast, for the switch's knob against its track.
 const luminance = hex => {

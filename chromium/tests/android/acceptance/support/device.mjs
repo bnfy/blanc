@@ -13,12 +13,11 @@ import {renderers} from '../../quiet-tabs.mjs';
 import {devtoolsSocket, gridState, paletteRows, rawPixel, withPref} from './parse.mjs';
 import {hostPort} from '../../support/host-ports.mjs';
 import {prepareEmulator} from '../../support/prepare-emulator.mjs';
+import {WALKTHROUGH_KEY, WELCOME_FINISHED} from '../../support/welcome.mjs';
 import {androidPackage} from '../../release-gate.mjs';
 
 export const PACKAGE = androidPackage();
 const PREFS = `shared_prefs/${PACKAGE}_preferences.xml`;
-// SettingsStore.WALKTHROUGH_KEY: the walkthrough version someone finished.
-const WALKTHROUGH_KEY = 'blanc.walkthrough_completed_version';
 // The fixture server's port on the device, which the switches below map the fixture hosts to, and on
 // this server (support/host-ports.mjs: each emulator's runs have their own), joined by adb reverse.
 const FIXTURE_PORT = 8765;
@@ -154,7 +153,7 @@ export class Device {
       const prefPath = `/data/data/${PACKAGE}/shared_prefs/${PACKAGE}_preferences.xml`;
       await this.waitFor(() => { try { return /<\/map>|<map\s*\/>/.test(adb('shell', 'cat', prefPath)); } catch { return false; } },
         'Blanc to write its preferences', 20);
-      await this.setPref(`<int name="${WALKTHROUGH_KEY}" value="2147483647" />`, WALKTHROUGH_KEY);
+      await this.setPref(WELCOME_FINISHED, WALKTHROUGH_KEY);
     }
   }
 

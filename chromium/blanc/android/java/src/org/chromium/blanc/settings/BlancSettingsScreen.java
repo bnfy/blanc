@@ -3,12 +3,21 @@
 package org.chromium.blanc.settings;
 
 import android.content.Context;
+import android.content.res.Configuration;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.PreferenceViewHolder;
 import androidx.preference.SwitchPreferenceCompat;
 
 import org.chromium.blanc.island.R;
@@ -132,7 +141,7 @@ public final class BlancSettingsScreen {
             if (!section.key.equals(HEADER_SECTION)) {
                 Preference heading = existing(screen, section.key);
                 if (heading == null) {
-                    heading = new PreferenceCategory(host.context());
+                    heading = new SectionTitle(host.context());
                     heading.setKey(section.key);
                     heading.setPersistent(false);
                     heading.setIconSpaceReserved(false);
@@ -160,6 +169,55 @@ public final class BlancSettingsScreen {
         return screen.findPreference(key);
     }
 
+    private static final class SectionTitle extends PreferenceCategory {
+        SectionTitle(Context context) {
+            super(context);
+        }
+
+        @Override
+        public void onBindViewHolder(PreferenceViewHolder holder) {
+            super.onBindViewHolder(holder);
+            if (holder.findViewById(android.R.id.title) instanceof TextView title) {
+                title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+                title.setTypeface(Typeface.DEFAULT_BOLD);
+            }
+        }
+    }
+
+    /** The preview follows the saved preference. The native single-choice dialog owns edits. */
+    private static final class PositionPreference extends ListPreference {
+        private String mScheme = VisualThemes.DEFAULT;
+
+        PositionPreference(Context context) {
+            super(context);
+            setWidgetLayoutResource(R.layout.blanc_settings_position);
+        }
+
+        @Override
+        public void onBindViewHolder(PreferenceViewHolder holder) {
+            super.onBindViewHolder(holder);
+            View phone = holder.findViewById(R.id.blanc_settings_phone);
+            View island = holder.findViewById(R.id.blanc_settings_island);
+            if (phone == null || island == null) return;
+            float dp = phone.getResources().getDisplayMetrics().density;
+            int night = phone.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            VisualThemes.Palette palette = VisualThemes.colors(mScheme, night == Configuration.UI_MODE_NIGHT_YES, false);
+            GradientDrawable screen = new GradientDrawable();
+            screen.setCornerRadius(12 * dp);
+            screen.setColor(palette.canvas);
+            screen.setStroke(Math.round(dp), palette.separator);
+            phone.setBackground(screen);
+            GradientDrawable bar = new GradientDrawable();
+            bar.setCornerRadius(8 * dp);
+            bar.setColor(palette.surface);
+            bar.setStroke(Math.round(dp), palette.separator);
+            island.setBackground(bar);
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) island.getLayoutParams();
+            params.gravity = "top".equals(getValue()) ? Gravity.TOP : Gravity.BOTTOM;
+            island.setLayoutParams(params);
+        }
+    }
+
     private static int sectionTitle(String key) {
         switch (key) {
             case "blanc_browsing_section":
@@ -180,10 +238,15 @@ public final class BlancSettingsScreen {
     private static Preference create(String key, Context context) {
         Preference row;
         switch (key) {
+            case "blanc_visual_theme":
+                row = new SchemePreference(context);
+                break;
+            case "blanc_island_position":
+                row = new PositionPreference(context);
+                break;
             case "blanc_search_engine":
             case "blanc_visual_theme":
             case "blanc_theme":
-            case "blanc_island_position":
                 row = new ListPreference(context);
                 break;
             case "blanc_blocker":
@@ -243,6 +306,7 @@ public final class BlancSettingsScreen {
                         new CharSequence[] {"system", "light", "dark"}, host.theme(), host::setTheme);
                 break;
             case "blanc_island_position":
+                ((PositionPreference) row).mScheme = host.visualTheme();
                 list((ListPreference) row, R.string.blanc_android_settings_island_position,
                         new CharSequence[] {context.getString(R.string.blanc_android_settings_island_position_top),
                                 context.getString(R.string.blanc_android_settings_island_position_bottom)},

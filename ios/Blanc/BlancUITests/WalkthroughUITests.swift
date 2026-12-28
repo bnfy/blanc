@@ -34,16 +34,6 @@ final class WalkthroughUITests: XCTestCase {
     XCTAssertFalse(again.staticTexts[welcomeTitle].waitForExistence(timeout: 4))
   }
 
-  func testPairOpensThePairingChoices() {
-    let app = launch()
-    XCTAssertTrue(app.buttons["welcome.pair"].waitForExistence(timeout: 10))
-    app.buttons["welcome.pair"].tap()
-    XCTAssertTrue(app.buttons["settings.pairWithBlanc"].waitForExistence(timeout: 5))
-    XCTAssertTrue(app.buttons["settings.otherWays"].exists)
-    app.buttons["welcome.close"].tap()
-    XCTAssertTrue(app.buttons["settings.pairWithBlanc"].waitForNonExistence(timeout: 5))
-  }
-
   /// A test that ran with sync on leaves sync.json saying so. The next test's
   /// "sync off" seed must reach the sync engine too, or the walkthrough offers
   /// pairing (it reads the file) while the pairing view, asking the engine,
@@ -58,6 +48,9 @@ final class WalkthroughUITests: XCTestCase {
     XCTAssertTrue(app.buttons["welcome.pair"].waitForExistence(timeout: 10))
     app.buttons["welcome.pair"].tap()
     XCTAssertTrue(app.buttons["settings.pairWithBlanc"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["settings.otherWays"].exists)
+    app.buttons["welcome.close"].tap()
+    XCTAssertTrue(app.buttons["settings.pairWithBlanc"].waitForNonExistence(timeout: 5))
   }
 
   /// Review Focus 1: a link from another app opens behind the card, which stays.

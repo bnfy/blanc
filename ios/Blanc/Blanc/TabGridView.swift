@@ -7,6 +7,7 @@ struct TabGridView: View {
     /// Where each tab's card sits, for its page to land on or grow from.
     let onCardFrame: (UUID, CGRect) -> Void
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.verticalSizeClass) private var heightClass
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.blancVisualTheme) private var visualTheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -22,21 +23,20 @@ struct TabGridView: View {
         }
     }
 
-    /// Two on a phone. Wider, as many as fit, so a big iPad's cards don't grow
-    /// to fill it: three on the Duo or a phone in landscape, up to five on a 13" iPad.
+    /// Two on a portrait phone. Fit more in landscape and in wider iPad windows.
     private var columns: [GridItem] {
-        guard sizeClass == .regular else {
+        guard sizeClass == .regular || heightClass == .compact else {
             return Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top), count: 2)
         }
-        return [GridItem(.adaptive(minimum: 230), spacing: 16, alignment: .top)]
+        return [GridItem(.adaptive(minimum: 212), spacing: 16, alignment: .top)]
     }
 
     var body: some View {
         VStack(spacing: 0) {
+            overviewHeader
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
-                        if let space = manager.shownSpace { spaceName(space) }
                         ForEach(manager.displaySections, id: \.id) { section in
                             if let group = section.group {
                                 VStack(alignment: .leading, spacing: 12) {
@@ -51,35 +51,25 @@ struct TabGridView: View {
                             }
                         }
                     }
-                    .padding(20)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
                 }
                 .clippedBeforeSoftEdge()
                 .onAppear {
                     if let id = manager.activeTabId { proxy.scrollTo(id, anchor: .center) }
                 }
             }
-            Button {
-                manager.createTab()
-                close()
-            } label: {
-                Label(SyncCopy.text("tab.new"), icon: "plus")
-                    .blancFont(16, semibold: true)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(style.raised, in: RoundedRectangle(cornerRadius: 16))
-                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(style.border, lineWidth: 1))
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+            newTabBar
         }
         .overlay(alignment: .bottom) {
             UndoBanner(manager: manager, style: style).padding(.bottom, 76)
         }
         .foregroundStyle(style.text)
-        .background(style.surface.ignoresSafeArea())
+        .background(style.background.ignoresSafeArea())
         .background(TabPreviewRenderer(tabs: manager.tabs).allowsHitTesting(false).accessibilityHidden(true))
         .buttonStyle(.plain)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tabs.grid")
-        // There's no close button: a card leaves the grid, or VoiceOver's escape.
         .accessibilityAction(.escape) { close() }
         .sheet(item: $naming) { current in
             switch current {
@@ -100,11 +90,66 @@ struct TabGridView: View {
         }
     }
 
+    private var overviewHeader: some View {
+        HStack(spacing: 10) {
+            if let space = manager.shownSpace {
+                spaceName(space)
+            } else {
+                Text(SyncCopy.text("ios.tabs.openTabs"))
+                    .blancDisplay(26, relativeTo: .title2)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            TabCountBadge(count: manager.tabs.count, style: style)
+            Spacer(minLength: 0)
+            Button(action: close) {
+                Text(SettingsCopy.text("done"))
+                    .blancFont(16, semibold: true)
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 44)
+                    .islandSurface(style, in: Capsule())
+            }
+            .accessibilityIdentifier("tabs.done")
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
+    }
+
+    private var newTabBar: some View {
+        HStack(spacing: 10) {
+            Button {
+                manager.createTab()
+                close()
+            } label: {
+                Label(SyncCopy.text("tab.new"), icon: "plus")
+                    .blancFont(16, semibold: true)
+                    .foregroundStyle(style.background)
+                    .padding(.horizontal, 24)
+                    .frame(minHeight: 48)
+                    .background(style.text, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .accessibilityIdentifier("tabs.new")
+            Button {
+                manager.createTab(isPrivate: true)
+                close()
+            } label: {
+                Image(icon: "eye.slash").font(.system(size: 20))
+                    .frame(width: 48, height: 48)
+                    .islandSurface(style, in: Circle())
+                    .contentShape(Circle())
+            }
+            .accessibilityLabel(SyncCopy.text("menu.newPrivateTab"))
+            .accessibilityIdentifier("tabs.newPrivate")
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+    }
+
     /// Which Space this is, since the Island is away while the grid is open.
     private func spaceName(_ space: SpaceRecord) -> some View {
         HStack(spacing: 8) {
-            SpaceTile(color: space.color, symbol: space.symbol, size: 22)
-            Text(space.name).blancFont(17, semibold: true).lineLimit(1)
+            SpaceTile(color: space.color, symbol: space.symbol, size: 28)
+            Text(space.name).blancDisplay(24, relativeTo: .title2).lineLimit(1)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -140,13 +185,7 @@ struct TabGridView: View {
                     if let image = tab.thumbnail {
                         Image(uiImage: image).resizable().scaledToFill()
                     } else {
-                        VStack(spacing: 12) {
-                            Image(icon: tab.currentURL.scheme == "blanc" ? "sun.horizon" : "globe")
-                                .font(.system(size: 30, weight: .light))
-                            Text(title(tab)).blancFont(14).lineLimit(2)
-                        }
-                        .foregroundStyle(style.secondary)
-                        .padding(20)
+                        placeholder(tab)
                     }
                 }
                 .aspectRatio(1, contentMode: .fit)
@@ -158,6 +197,7 @@ struct TabGridView: View {
                     manager.activeTabId == tab.id ? style.text : style.border,
                     lineWidth: manager.activeTabId == tab.id ? 2.5 : 1))
             }
+            .shadow(color: .black.opacity(manager.activeTabId == tab.id ? 0.11 : 0.04), radius: 6, y: 3)
             .contentShape(Rectangle())
             .pointerLift(cornerRadius: 18)
             .onTapGesture { select(tab) }
@@ -197,18 +237,52 @@ struct TabGridView: View {
                     Image(icon: "xmark")
                         .font(.system(size: 12, weight: .semibold))
                         .frame(width: 28, height: 28)
-                        .background(style.raised, in: Circle())
-                        .overlay(Circle().strokeBorder(style.border, lineWidth: 0.5))
+                        .islandSurface(style, in: Circle(), shadow: false)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                         .pointerHighlight(cornerRadius: 22)
                 }
                 .accessibilityLabel(SyncCopy.text("ios.tabs.close", ["title": title(tab)]))
             }
-            Text(title(tab)).blancFont(14, semibold: true).lineLimit(1)
-            if let host = tab.currentURL.host, tab.currentURL.scheme != "blanc" {
-                Text(host).blancFont(12).foregroundStyle(style.secondary).lineLimit(1)
+            HStack(spacing: 7) {
+                if tab.isPrivate {
+                    Image(icon: "eye.slash").font(.system(size: 14))
+                        .accessibilityLabel(SyncCopy.text("tab.privateLabel"))
+                } else if tab.currentURL.scheme == "blanc" {
+                    Image("BlancTwo").resizable().scaledToFit().frame(width: 18, height: 18)
+                        .accessibilityHidden(true)
+                } else if let icon = manager.services.siteIcons.image(for: tab.currentURL) {
+                    Image(uiImage: icon).resizable().scaledToFit().frame(width: 16, height: 16)
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title(tab)).blancFont(14, semibold: true).lineLimit(1)
+                    if let host = tab.currentURL.host, tab.currentURL.scheme != "blanc", host != title(tab) {
+                        Text(host).blancFont(12, relativeTo: .caption).foregroundStyle(style.secondary).lineLimit(1)
+                    }
+                }
             }
+            .padding(.horizontal, 3)
+        }
+    }
+
+    /// A quiet tab may have no snapshot. Identify it without waking the page
+    /// or displaying its title twice.
+    @ViewBuilder private func placeholder(_ tab: TabModel) -> some View {
+        if tab.isPrivate {
+            Image(icon: "eye.slash").font(.system(size: 32)).foregroundStyle(style.secondary)
+        } else if tab.currentURL.scheme == "blanc" {
+            Image("BlancTwo").resizable().scaledToFit().frame(width: 48, height: 48)
+        } else if let icon = manager.services.siteIcons.image(for: tab.currentURL) {
+            Image(uiImage: icon).resizable().scaledToFit().frame(width: 36, height: 36)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        } else {
+            Text(String(title(tab).prefix(1)).uppercased())
+                .blancDisplay(34).dynamicTypeSize(.large)
+                .foregroundStyle(style.accent)
+                .frame(width: 68, height: 68)
+                .background(style.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 22))
         }
     }
 
@@ -243,6 +317,9 @@ private struct SwipeToClose<Content: View>: View {
         content
             .offset(x: reduceMotion ? 0 : dx)
             .opacity(1 - min(abs(dx) / 240, 0.7))
+            // Undo brings the closed card back with this state kept, so it
+            // came back still swiped away: a tab counted but not shown.
+            .onAppear { dx = 0 }
             .onChange(of: isDragging) { _, dragging in
                 // A cancelled drag gets no onEnded: put the card back.
                 guard !dragging, isSwiping else { return }

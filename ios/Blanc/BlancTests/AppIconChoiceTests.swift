@@ -11,7 +11,7 @@ final class AppIconChoiceTests: XCTestCase {
 
     func testBlancTwoIsPrimary() {
         XCTAssertNil(AppIconChoice.blancTwo.alternateIconName)
-        XCTAssertEqual(AppIconChoice.blancTwo.label, "Blanc 2")
+        XCTAssertEqual(AppIconChoice.blancTwo.label, "Sunrise 2")
         XCTAssertEqual(AppIconChoice.sunrise.alternateIconName, "Sunrise")
         XCTAssertEqual(AppIconChoice.sunrise.label, "Sunrise")
         XCTAssertEqual(AppIconChoice.sunriseAmberGlass.alternateIconName, "SunriseAmberGlass")
@@ -37,6 +37,14 @@ final class AppIconChoiceTests: XCTestCase {
         XCTAssertEqual(AppIconChoice.current(alternateIconName: "Ember"), .blancTwo)
         // The original named alternate remains a valid choice.
         XCTAssertEqual(AppIconChoice.current(alternateIconName: "Sunrise"), .sunrise)
+    }
+
+    /// iOS refuses an icon the built app doesn't carry, so a package missing
+    /// from the build would leave a dead row in the picker.
+    func testEveryAlternateIconIsInTheBuiltApp() throws {
+        let icons = try XCTUnwrap(Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any])
+        let built = try XCTUnwrap(icons["CFBundleAlternateIcons"] as? [String: Any])
+        XCTAssertEqual(Set(built.keys), Set(AppIconChoice.allCases.compactMap(\.alternateIconName)))
     }
 
     func testPreviewsAreBundled() {

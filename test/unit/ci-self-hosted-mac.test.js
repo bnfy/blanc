@@ -22,7 +22,7 @@ test('every runs-on that can pick the self-hosted Mac also refuses forks', () =>
       assert.ok(line.includes("vars.MAC_RUNNER_LABELS != ''"), `${name}: falls back to the hosted runner when unset`);
     }
   }
-  assert.equal(uses, 5, 'two parity-guards desktop jobs, the uBO desktop job, the iPad iOS job and unit (macos-15)');
+  assert.equal(uses, 4, 'two parity-guards desktop jobs and both iOS jobs');
 });
 
 test('the browser-shortcuts macOS leg stays GitHub-hosted', () => {
@@ -36,22 +36,44 @@ test('the browser-shortcuts macOS leg stays GitHub-hosted', () => {
 });
 
 test('Intel and the release workflows stay on GitHub-hosted runners; only Apple Silicon legs move', () => {
-  for (const name of ['release-windows-linux.yml', 'prerelease-smoke.yml', 'nightly-desktop.yml']) {
+  for (const name of ['release-windows-linux.yml', 'prerelease-smoke.yml', 'nightly-desktop.yml', 'ublock-origin.yml']) {
     assert.ok(!read(name).includes('MAC_RUNNER_LABELS'), name);
   }
-  const ublock = read('ublock-origin.yml');
-  // Only the Apple Silicon leg is ever redirected.
-  assert.match(ublock, /runs-on: \$\{\{ \(matrix\.os == 'macos-15' && vars\.MAC_RUNNER_LABELS/);
-  assert.doesNotMatch(ublock, /matrix\.os == 'macos-15-intel' && vars\.MAC_RUNNER_LABELS/);
-  // The unit suite's Windows leg stays hosted; its macOS leg moves to the
-  // Mac Studio's direct runners, which have none of the VM slots' queue.
-  assert.match(read('unit-tests.yml'), /runs-on: \$\{\{ \(matrix\.os == 'macos-15' && vars\.MAC_RUNNER_LABELS/);
-  // The iPad job; the iPhone job stays hosted until its UI tests pass on
-  // iOS 27. Each self-hosted runner then uses its own Simulator.
+  assert.doesNotMatch(read('unit-tests.yml'), /MAC_RUNNER_LABELS/);
+  // Both iOS jobs. The iPhone job's nightly run stays hosted, the only one on
+  // iOS 26. Each self-hosted runner uses its own Simulator, the iPhone suites
+  // take turns, and a cancelled run's clones are cleared.
   const ios = read('ios.yml');
-  assert.equal(ios.split('\n').filter((line) => /^\s*runs-on:.*MAC_RUNNER_LABELS/.test(line)).length, 1);
-  assert.equal((ios.match(/scripts\/ci-own-simulator\.py/g) || []).length, 2);
+  const iosRunsOn = ios.split('\n').filter((line) => /^\s*runs-on:.*MAC_RUNNER_LABELS/.test(line));
+  assert.equal(iosRunsOn.length, 2);
+  assert.match(iosRunsOn[0], /github\.event_name != 'schedule'/);
+  assert.doesNotMatch(iosRunsOn[1], /schedule/);
+  assert.equal((ios.match(/\$\(python3 scripts\/ci-own-simulator\.py/g) || []).length, 2);
+  assert.match(ios, /ci-ios-test\.sh iPhone "\$\{\{ steps\.sim\.outputs\.udid \}\}" \$\{\{ steps\.scope\.outputs\.only \}\}/);
+  assert.match(ios, /ci-ios-test\.sh iPad test /);
+  assert.match(ios, /xcodebuild build-for-testing/);
+  assert.match(ios, /python3 scripts\/ci-ios-flaky-tests\.py/);
+  assert.match(ios, /if: \$\{\{ always\(\) && runner\.environment == 'self-hosted' \}\}\n\s+run: python3 scripts\/ci-own-simulator\.py --clear-clones "iPhone"/);
   assert.doesNotMatch(ios, /^\s*sudo xcode-select/m);
+});
+
+test('the iPhone nightly, forks and unconfigured jobs always use hosted macOS', () => {
+  const expression = read('ios.yml').match(/^    runs-on: \$\{\{ (.+) \}\}$/m)[1];
+  const route = new Function('vars', 'github', 'fromJSON', `return (${expression});`);
+  for (const event of ['schedule', 'pull_request', 'push', 'workflow_dispatch']) {
+    for (const repo of ['bnfy/blanc', 'someone/fork']) {
+      for (const shared of ['', '["blanc-ci"]']) {
+        for (const gui of ['', '["blanc-gui"]']) {
+          const github = { event_name: event, repository: 'bnfy/blanc', event: {
+            pull_request: { head: { repo: { full_name: repo } } },
+          } };
+          const hosted = !shared || event === 'schedule' || (event === 'pull_request' && repo !== github.repository);
+          const vars = { MAC_RUNNER_LABELS: shared, MAC_GUI_RUNNER_LABELS: gui };
+          assert.deepEqual(route(vars, github, JSON.parse), hosted ? 'macos-26' : JSON.parse(shared));
+        }
+      }
+    }
+  }
 });
 
 test('the VM runners keep the direct runner\'s labels and keep the host credential out of the VMs', () => {
@@ -77,7 +99,7 @@ test('the VM runners keep the direct runner\'s labels and keep the host credenti
 
 test('the parity macOS legs stay nightly even with the self-hosted Mac', () => {
   // On every pull request they queued three more jobs per PR for the Mac's two
-  // VM slots (October 26, 2026); uBO's desktop leg stays.
+  // VM slots (October 26, 2026).
   const matrices = read('parity-guards.yml').split('\n').filter((line) => /^\s*os: \$\{\{ fromJSON\(/.test(line));
   assert.equal(matrices.length, 3);
   for (const line of matrices) {
@@ -98,12 +120,13 @@ test('the jobs that open Blanc windows share one GUI runner on the Mac Studio', 
     assert.ok(block, `${file} ${job}`);
     return block.split('\n').find((line) => /^\s*runs-on:/.test(line));
   };
-  for (const [file, job] of [['ublock-origin.yml', 'desktop'], ['parity-guards.yml', 'workspace-regressions'], ['parity-guards.yml', 'favorites-import']]) {
+  for (const [file, job] of [['parity-guards.yml', 'workspace-regressions'], ['parity-guards.yml', 'favorites-import']]) {
     const line = jobLine(file, job);
     assert.ok(line.includes(GUI), `${file} ${job}: ${line.trim()}`);
     assert.ok(line.includes(FORK_GUARD), `${file} ${job} still refuses forks`);
   }
-  // Jobs that open no Blanc window keep every runner.
+  // Jobs that open no Blanc window keep every runner. The iPhone job queued
+  // behind the iPad job when it was held to this one (December 27, 2026).
   assert.ok(!read('unit-tests.yml').includes('MAC_GUI_RUNNER_LABELS'));
   assert.ok(!read('ios.yml').includes('MAC_GUI_RUNNER_LABELS'));
   const studio = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts', 'ci-studio-runners.sh'), 'utf8');

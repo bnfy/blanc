@@ -4,7 +4,7 @@ extension XCUIApplication {
   /// Opens the Sunrise mark's menu on the Island.
   func openIslandMenu(file: StaticString = #filePath, line: UInt = #line) {
     let mark = buttons["island.menu"]
-    XCTAssertTrue(mark.waitForExistence(timeout: 10), "the Sunrise mark is on the Island", file: file, line: line)
+    XCTAssertTrue(mark.appears(within: 10), "the Sunrise mark is on the Island", file: file, line: line)
     mark.tap()
   }
 
@@ -15,7 +15,7 @@ extension XCUIApplication {
   func paletteSpacesButton(file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
     buttons["pill.palette"].tap()
     let spaces = buttons["palette.spaces"]
-    XCTAssertTrue(spaces.waitForExistence(timeout: 5), "the palette offers Spaces", file: file, line: line)
+    XCTAssertTrue(spaces.appears(within: 5), "the palette offers Spaces", file: file, line: line)
     return spaces
   }
 

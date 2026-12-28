@@ -76,7 +76,6 @@
     <string name="blanc_ws_editor_done">Listo</string>
     <string name="blanc_reader_enter">Entrar en modo de lectura</string>
     <string name="blanc_reader_exit">Salir del modo de lectura</string>
-    <string name="blanc_reader_title">Modo de lectura</string>
     <string name="blanc_reader_unavailable">El modo de lectura no encontró ningún artículo en esta página.</string>
     <string name="blanc_slash_reader_hint">Lee este artículo con texto ajustable y menos distracciones</string>
     <string name="blanc_find_next">Coincidencia siguiente</string>
@@ -229,6 +228,7 @@
     <string name="blanc_bring_space_action_android">Traer a este teléfono</string>
     <string name="blanc_bring_space_copy_note">Esta copia no cambiará cuando el Space cambie en %1$s. Activa la sincronización de Spaces para mantenerlos iguales.</string>
     <string name="blanc_spaces_on_device">En %1$s</string>
+    <string name="blanc_rail_marker_pinned">Fijada</string>
     <string name="blanc_closed_header">Cerradas recientemente</string>
     <string name="blanc_closed_fold">Contraer las cerradas recientemente</string>
     <string name="blanc_closed_unfold">Expandir las cerradas recientemente</string>

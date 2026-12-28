@@ -7182,7 +7182,7 @@ walkthrough and the Settings rows; the launch ping, its native sender and the Wo
   `android.defaultBrowser.body`, `android.defaultBrowser.open`).
 - **Emulator checks skip the card** while `/data/local/tmp/blanc-walkthrough-off` exists, which only a debug
   build reads (`FirstMinute.SKIP_FILE`); every gate script creates it, and `walkthrough.mjs` removes it and
-  puts it back.
+  puts it back. A check of a release build marks the card finished instead (`support/welcome.mjs`).
 - **The launch ping** (F21, its own PR) is the iPhone's, in desktop's shape with `platform: "android"`: once
   per process the person opened, when Measure usage is saved on at launch or as soon as it's saved on. Nothing
   leaves before that, and no install id exists until the first send (`LaunchPing.java`). A build with no Blanc
@@ -7225,7 +7225,8 @@ Implemented December 26, 2026 (patch 0134), in no release yet. How it works: `do
   and checks links, Find, tabs, private tabs, the look, the Island at the top, hostile markup, blocked
   pictures and the picture limits. It and `reader-off.mjs` run in the A5c gate. F58-1 to F58-3 are in `RUNNABLE`, so they block a release.
 - **Privacy:** `outbound-gate.mjs` reads a page in the reader with each font, and a session that never opens
-  the reader is not-run.
+  the reader is not-run. It marks the welcome card finished before Blanc's first launch, because a release
+  build shows the card over the Island the reader opens from.
 - **Emulator note:** this image counts a press as held only after about a second.
 - **On a Pixel 10 Pro (Android 17 beta), December 26, 2026:** all of `reader.mjs`, and an article each from
   BBC, NPR, The Guardian, AP and Ars Technica, with no late frames while scrolling. Two faults found there are

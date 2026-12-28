@@ -229,6 +229,16 @@ public class BlancSettingsScreenTest {
     }
 
     @Test
+    public void previewsFitTheSettingsPaneAndRespectLargeText() {
+        BlancSettingsScreen.apply(mScreen, mHost);
+        assertEquals(R.layout.blanc_settings_schemes, row("blanc_visual_theme").getLayoutResource());
+        assertEquals(R.layout.blanc_settings_position, row("blanc_island_position").getWidgetLayoutResource());
+        assertEquals(4, SchemePreference.columns(1200, 2f, 1f));
+        assertEquals(2, SchemePreference.columns(720, 2f, 1f));
+        assertEquals(1, SchemePreference.columns(720, 2f, 1.6f));
+    }
+
+    @Test
     public void aSyncedEngineThePhoneDoesNotOfferShowsDuckDuckGoAndWritesNothing() {
         mEngine = "custom";
         BlancSettingsScreen.apply(mScreen, mHost);

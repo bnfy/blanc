@@ -179,6 +179,26 @@ public class TabGridTest {
     }
 
     @Test
+    public void selectionCoversTheThumbnailAndCloseHasAFullTouchTarget() {
+        TabGrid.Card active = card(show(), "https://c.example/");
+        assertTrue(active.view.isSelected());
+        assertNotNull(active.view.getForeground());
+        int target = Math.round(48 * mActivity.getResources().getDisplayMetrics().density);
+        assertEquals(target, active.close.getLayoutParams().width);
+        assertEquals(target, active.close.getLayoutParams().height);
+    }
+
+    @Test
+    public void privateShortcutOpensAPrivateTabAndLeavesRegularTabsAlone() {
+        TabGrid grid = show();
+        grid.privateTabButton().performClick();
+        assertTrue(mStore.privateSelected());
+        assertEquals(1, mStore.tabs(true).size());
+        assertEquals(3, mStore.tabs(false).size());
+        assertFalse(grid.isShowing());
+    }
+
+    @Test
     public void newTabOpensATabAndClosesTheGrid() {
         TabGrid grid = show();
         grid.newTabButton().performClick();

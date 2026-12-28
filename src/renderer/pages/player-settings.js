@@ -29,7 +29,7 @@
       const small = document.createElement('span');
       small.className = 'player-settings-row-detail';
       small.textContent = detail;
-      item.append(small);
+      text.append(small);
     }
     const button = document.createElement('button');
     button.type = 'button';

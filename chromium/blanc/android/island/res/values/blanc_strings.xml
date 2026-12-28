@@ -76,7 +76,6 @@
     <string name="blanc_ws_editor_done">Done</string>
     <string name="blanc_reader_enter">Enter Reader Mode</string>
     <string name="blanc_reader_exit">Exit Reader Mode</string>
-    <string name="blanc_reader_title">Reader Mode</string>
     <string name="blanc_reader_unavailable">Reader Mode couldn’t find an article on this page.</string>
     <string name="blanc_slash_reader_hint">Read this article with adjustable text and fewer distractions</string>
     <string name="blanc_find_next">Next match</string>
@@ -229,6 +228,7 @@
     <string name="blanc_bring_space_action_android">Bring to this phone</string>
     <string name="blanc_bring_space_copy_note">This copy won’t change when the Space changes on %1$s. Turn on Spaces sync to keep them together.</string>
     <string name="blanc_spaces_on_device">On %1$s</string>
+    <string name="blanc_rail_marker_pinned">Pinned</string>
     <string name="blanc_closed_header">Recently closed</string>
     <string name="blanc_closed_fold">Fold recently closed</string>
     <string name="blanc_closed_unfold">Unfold recently closed</string>

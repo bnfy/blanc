@@ -1,10 +1,10 @@
 {
-  "reviewed": "2026-12-26",
+  "reviewed": "2026-12-27",
   "source": "site/src/data/roadmap.json",
   "page": "site/src/pages/roadmap.astro",
   "scope": "Desktop source paths refer to the published tags below. Latest releases use the public changelog data, one per desktop beta platform and one per stable channel.",
   "desktopBetaTags": [
-    "chromium-beta-2.0.0-beta.33",
+    "chromium-beta-2.0.0-beta.34",
     "chromium-beta-windows-161.0.8219.977",
     "chromium-beta-linux-161.0.8219.982"
   ],
@@ -87,9 +87,9 @@
       "id": "sync-recovery",
       "stage": "next",
       "title": "Sync recovery codes",
-      "exactWording": "Mac beta 33 lets you copy a recovery code for Sync accounts without a passphrase. We’re testing this on Windows and Linux.",
+      "exactWording": "Mac beta 34 lets you copy a recovery code for Sync accounts without a passphrase. We’re testing this on Windows and Linux.",
       "verdict": "qualified",
-      "qualification": "Mac beta 33 includes recovery code copying. Windows 977 and Linux 982 lack it.",
+      "qualification": "Mac beta 34 includes recovery code copying. Windows 977 and Linux 982 lack it.",
       "evidence": [
         "chromium/patches/0160-blanc-sync-recovery-code.patch",
         "chromium/tests/native-sync-page-faults.mjs"
@@ -99,9 +99,9 @@
       "id": "browser-import",
       "stage": "next",
       "title": "More browser imports",
-      "exactWording": "Mac beta 33 can import tabs from Opera and more versions of Chrome, Edge and Brave. We’re testing these imports on Windows and Linux.",
+      "exactWording": "Mac beta 34 can import tabs from Opera and more versions of Chrome, Edge and Brave. We’re testing these imports on Windows and Linux.",
       "verdict": "qualified",
-      "qualification": "Mac beta 33 adds these sources. Sources vary by platform. Opera GX side profiles are excluded.",
+      "qualification": "Mac beta 33 added these sources. Sources vary by platform. Opera GX side profiles are excluded.",
       "evidence": [
         "chromium/blanc/browser/ui/first_run.inc",
         "chromium/blanc/services/sync_runner/shims/desktop-import.js",

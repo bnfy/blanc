@@ -81,6 +81,15 @@ test('the system switch works without scripting and every download is a counted 
   assert.doesNotMatch(main, /<h[12][^>]*>[^<]*\.<\/h[12]>/, 'no full stops after large headings');
 });
 
+test('the Windows warning note sits between both Windows downloads and shows only for Windows', () => {
+  const note = page.indexOf('<p class="dl-win-note">');
+  assert.ok(note > page.indexOf('href="/dl/beta-win"') && note < page.indexOf('id="legacy"'), 'beside both Windows downloads');
+  assert.match(page.slice(note, page.indexOf('</p>', note)), /the publisher is Bananify Creative/, 'names the publisher to check');
+  const css = read('site/src/styles/blanc-2/download.css');
+  assert.match(css, /\.dl-chooser :is\([^)]*\.dl-win-note\) \{ display: none; \}/, 'hidden by default');
+  assert.deepEqual([...css.matchAll(/#dl-os-(\w+):checked ~ \.dl-win-note/g)].map((m) => m[1]), ['win']);
+});
+
 test('legacy offers direct Mac downloads and keeps Homebrew optional without scripting', () => {
   const legacy = page.slice(page.indexOf('<details class="dl-legacy" id="legacy">'));
   const panel = legacy.slice(0, legacy.indexOf('<div class="dl-panel" data-os="win">'));

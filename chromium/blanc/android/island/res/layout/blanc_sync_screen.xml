@@ -10,7 +10,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/blanc_sync_bar_height"
+        android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -30,6 +30,7 @@
             android:layout_weight="1"
             android:text="@string/blanc_settings_nav_sync"
             android:textColor="?attr/colorOnSurface"
+            android:fontFamily="sans-serif-black"
             android:textSize="@dimen/blanc_sync_bar_title_size" />
     </LinearLayout>
 
@@ -43,6 +44,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/blanc_sync_page_padding" />
+            android:paddingHorizontal="@dimen/blanc_sync_page_padding"
+            android:paddingBottom="@dimen/blanc_sync_page_padding" />
     </ScrollView>
 </LinearLayout>

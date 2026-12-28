@@ -76,7 +76,6 @@
     <string name="blanc_ws_editor_done">Fertig</string>
     <string name="blanc_reader_enter">Lesemodus öffnen</string>
     <string name="blanc_reader_exit">Lesemodus verlassen</string>
-    <string name="blanc_reader_title">Lesemodus</string>
     <string name="blanc_reader_unavailable">Der Lesemodus konnte auf dieser Seite keinen Artikel finden.</string>
     <string name="blanc_slash_reader_hint">Diesen Artikel mit anpassbarem Text und weniger Ablenkungen lesen</string>
     <string name="blanc_find_next">Nächster Treffer</string>
@@ -229,6 +228,7 @@
     <string name="blanc_bring_space_action_android">Auf dieses Telefon holen</string>
     <string name="blanc_bring_space_copy_note">Diese Kopie ändert sich nicht, wenn sich der Space auf %1$s ändert. Schalte die Synchronisierung von Spaces ein, um sie gleich zu halten.</string>
     <string name="blanc_spaces_on_device">Auf %1$s</string>
+    <string name="blanc_rail_marker_pinned">Angeheftet</string>
     <string name="blanc_closed_header">Zuletzt geschlossen</string>
     <string name="blanc_closed_fold">Zuletzt geschlossene einklappen</string>
     <string name="blanc_closed_unfold">Zuletzt geschlossene aufklappen</string>

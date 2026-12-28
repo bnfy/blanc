@@ -43,6 +43,8 @@ import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import androidx.core.widget.TextViewCompat;
+
 import org.json.JSONObject;
 
 import org.chromium.base.ContextUtils;
@@ -51,6 +53,7 @@ import org.chromium.blanc.island.IslandPosition;
 import org.chromium.blanc.island.IslandStyle;
 import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
+import org.chromium.blanc.island.TabAppearance;
 import org.chromium.blanc.settings.SearchEngines;
 import org.chromium.blanc.settings.SettingsDestination;
 import org.chromium.blanc.settings.SettingsStore;
@@ -222,7 +225,10 @@ public final class PaletteSheet extends Dialog {
                 int cap = dp(MAX_HEIGHT_DP) + getPaddingTop() + getPaddingBottom();
                 int size = MeasureSpec.getSize(heightMeasureSpec);
                 int limit = MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED ? cap : Math.min(size, cap);
-                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(limit, MeasureSpec.AT_MOST));
+                // Size against the window, including in split screen.
+                int width = Math.min(dp(620), MeasureSpec.getSize(widthMeasureSpec));
+                super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                        MeasureSpec.makeMeasureSpec(limit, MeasureSpec.AT_MOST));
             }
 
             // A drag from the search or action row back toward the Island closes the sheet.
@@ -240,17 +246,15 @@ public final class PaletteSheet extends Dialog {
         LinearLayout root = mRoot;
         root.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable background = new GradientDrawable();
-        background.setColor(mStyle.raised);
+        background.setColor(mStyle.canvas);
+        background.setStroke(Math.max(1, dp(0.75f)), mStyle.border);
         // All four corners: the sheet floats clear of the screen's edges (SheetPlacement, #1472).
         background.setCornerRadius(SheetPlacement.CORNER * mDensity);
         root.setBackground(background);
 
         LinearLayout addressRow = new LinearLayout(activity);
         addressRow.setGravity(Gravity.CENTER_VERTICAL);
-        // No search glass (owner, 2026-11-21): the row's room goes to the page's address and what's
-        // typed. It starts in line with the list's headings (the field's 2 of padding makes 22); the
-        // caret sits over the rows' trailing buttons.
-        addressRow.setPadding(dp(20), dp(8), dp(12), dp(8));
+        addressRow.setPadding(dp(12), dp(6), dp(8), dp(6));
         mPlaceholder = activity.getString(R.string.blanc_ios_palette_placeholder);
         mUrlPill = buildUrlPill();
         mField = new EditText(activity);
@@ -264,7 +268,7 @@ public final class PaletteSheet extends Dialog {
         mField.setTextColor(mStyle.text);
         mField.setHintTextColor(secondary());
         mField.setBackground(null);
-        mField.setPadding(dp(2), 0, dp(8), 0);
+        mField.setPaddingRelative(dp(12), 0, dp(8), 0);
         mField.setOnEditorActionListener((v, action, event) -> {
             if ((action & EditorInfo.IME_MASK_ACTION) != EditorInfo.IME_ACTION_GO) return false;
             go();
@@ -274,22 +278,25 @@ public final class PaletteSheet extends Dialog {
         LinearLayout entry = new LinearLayout(activity) {
             @Override
             protected void onMeasure(int widthSpec, int heightSpec) {
-                int max = Math.max(0, MeasureSpec.getSize(widthSpec) - dp(10));
+                int max = Math.max(0, MeasureSpec.getSize(widthSpec) - dp(34));
                 if (mUrlPill.getMaxWidth() != max) mUrlPill.setMaxWidth(max);
                 super.onMeasure(widthSpec, heightSpec);
             }
         };
         entry.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable field = TabAppearance.surface(mStyle.raised, dp(24));
+        field.setStroke(Math.max(1, dp(0.75f)), mStyle.border);
+        entry.setBackground(field);
         LinearLayout.LayoutParams pill = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44));
-        pill.setMarginStart(dp(2));
+        pill.setMarginStart(dp(6));
         entry.addView(mUrlPill, pill);
-        entry.addView(mField, new LinearLayout.LayoutParams(0, dp(44), 1));
+        entry.addView(mField, new LinearLayout.LayoutParams(0, dp(48), 1));
         addressRow.addView(entry, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         mClear = button(R.drawable.blanc_palette_close, R.string.blanc_ios_palette_clear, v -> mField.setText(""));
-        addressRow.addView(mClear, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        entry.addView(mClear, new LinearLayout.LayoutParams(dp(48), dp(48)));
         mCollapse = button(mAtTop ? R.drawable.blanc_find_chevron_up : R.drawable.blanc_palette_chevron_down,
                 R.string.blanc_ios_island_collapse, v -> dismiss());
-        addressRow.addView(mCollapse, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        addressRow.addView(mCollapse, new LinearLayout.LayoutParams(dp(48), dp(48)));
 
         ScrollView scroll = new ScrollView(activity);
         mList = new LinearLayout(activity);
@@ -302,7 +309,10 @@ public final class PaletteSheet extends Dialog {
         // Favorites, History and Settings.
         LinearLayout actions = new LinearLayout(activity);
         actions.setGravity(Gravity.CENTER_VERTICAL);
-        actions.setPadding(dp(8), dp(6), dp(12), dp(6));
+        actions.setPaddingRelative(dp(6), dp(6), dp(10), dp(6));
+        // Size the action targets together when Space and Reader are both visible.
+        LinearLayout shortcuts = new LinearLayout(activity);
+        shortcuts.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x0D), dp(26)));
         // The Island's own Back, so both go back the same way. Looked up once: release lint
         // reads a second lookup of the same id as a copy-and-paste slip (CutPasteId).
         View islandBack = mActivity.findViewById(R.id.blanc_island_back);
@@ -313,17 +323,20 @@ public final class PaletteSheet extends Dialog {
         boolean canGoBack = islandBack != null && islandBack.isEnabled();
         mBack.setEnabled(canGoBack);
         mBack.setAlpha(canGoBack ? 1f : 0.35f);
-        actions.addView(mBack, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        actions.addView(mBack, new LinearLayout.LayoutParams(dp(44), dp(48)));
         ImageButton newTab = button(R.drawable.blanc_island_plus, R.string.blanc_tab_new, v -> {
             mTabs.newTab();
             dismiss();
         });
         mNewTab = newTab;
-        actions.addView(newTab, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        newTab.setImageTintList(ColorStateList.valueOf(mStyle.raised));
+        newTab.setBackground(new InsetDrawable(TabAppearance.ripple(mStyle.raised, mStyle.text, dp(22)), dp(4)));
+        newTab.setPadding(0, 0, 0, 0);
+        actions.addView(newTab, new LinearLayout.LayoutParams(dp(44), dp(48)));
         actions.addView(new View(activity), new LinearLayout.LayoutParams(0, 1, 1));
         // The current Space's mark. The closed Island has no room for it, so it lives here.
         mSpace = button(R.drawable.blanc_spaces_glyph, R.string.blanc_spaces_menu_label, v -> {});
-        actions.addView(mSpace, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        actions.addView(mSpace, new LinearLayout.LayoutParams(dp(44), dp(48)));
         // Reader Mode, on an article and while reading.
         boolean reading = callbacks.readerActive();
         mReader = button(R.drawable.blanc_palette_reader,
@@ -332,18 +345,31 @@ public final class PaletteSheet extends Dialog {
             mCallbacks.reader();
         });
         mReader.setVisibility(reading || callbacks.readerAvailable() ? View.VISIBLE : View.GONE);
-        actions.addView(mReader, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        actions.addView(mReader, new LinearLayout.LayoutParams(dp(44), dp(48)));
         mFavorites = button(R.drawable.blanc_palette_bookmark, R.string.blanc_pages_nav_bookmarks,
                 v -> openTab(PAGES + "bookmarks.html"));
-        actions.addView(mFavorites, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        shortcuts.addView(mFavorites, new LinearLayout.LayoutParams(dp(44), dp(48)));
         mHistory = button(R.drawable.blanc_palette_history, R.string.blanc_pages_nav_history,
                 v -> openTab(PAGES + "history.html"));
-        actions.addView(mHistory, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        shortcuts.addView(mHistory, new LinearLayout.LayoutParams(dp(44), dp(48)));
         mSettings = button(R.drawable.blanc_palette_settings, R.string.blanc_pages_nav_settings, v -> {
             dismiss();
             mCallbacks.settings(SettingsDestination.ROOT);
         });
-        actions.addView(mSettings, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        shortcuts.addView(mSettings, new LinearLayout.LayoutParams(dp(44), dp(48)));
+
+        actions.addView(shortcuts);
+        actions.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            int count = 5 + (mSpace.getVisibility() == View.VISIBLE ? 1 : 0)
+                    + (mReader.getVisibility() == View.VISIBLE ? 1 : 0);
+            int size = Math.min(dp(48), (v.getWidth() - v.getPaddingLeft() - v.getPaddingRight()) / count);
+            if (size > 0 && mBack.getLayoutParams().width != size) {
+                for (View button : List.of(mBack, mNewTab, mSpace, mReader, mFavorites, mHistory, mSettings)) {
+                    button.getLayoutParams().width = size;
+                    button.requestLayout();
+                }
+            }
+        });
 
         // The search field sits where the Island was, at the sheet's edge on the Island's side, with
         // the actions along that edge and the list on the far side (#1682).
@@ -379,7 +405,7 @@ public final class PaletteSheet extends Dialog {
         // outside it closes it.
         FrameLayout frame = new FrameLayout(activity);
         frame.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, mAtTop ? Gravity.TOP : Gravity.BOTTOM));
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | (mAtTop ? Gravity.TOP : Gravity.BOTTOM)));
         frame.setOnClickListener(v -> dismiss());
         // Edge to edge, the window isn't resized for the keyboard or the navigation bar, so the
         // sheet places itself clear of them.
@@ -624,10 +650,16 @@ public final class PaletteSheet extends Dialog {
         if (rows.isEmpty()) return;
         LinearLayout head = new LinearLayout(mActivity);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = text(mActivity.getString(R.string.blanc_closed_header) + "  " + rows.size(), 11, secondary());
+        TextView title = text(mActivity.getString(R.string.blanc_closed_header) + "  " + rows.size(), 14, mStyle.text);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setPadding(dp(22), dp(8), dp(22), dp(8));
-        title.setMinHeight(dp(32));
+        title.setMinHeight(dp(48));
+        title.setGravity(Gravity.CENTER_VERTICAL);
+        title.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                mClosedOpen ? R.drawable.blanc_palette_chevron_down : R.drawable.blanc_palette_chevron_right, 0, 0, 0);
+        TextViewCompat.setCompoundDrawableTintList(title, ColorStateList.valueOf(secondary()));
+        title.setCompoundDrawablePadding(dp(10));
+        title.setBackground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(14)));
         title.setContentDescription(mActivity.getString(R.string.blanc_closed_header) + ", " + rows.size() + ", "
                 + mActivity.getString(mClosedOpen ? R.string.blanc_closed_fold : R.string.blanc_closed_unfold));
         title.setOnClickListener(v -> {
@@ -638,6 +670,8 @@ public final class PaletteSheet extends Dialog {
         if (mClosedOpen) {
             TextView clear = text(mActivity.getString(R.string.blanc_closed_clear), 11, secondary());
             clear.setTypeface(Typeface.DEFAULT_BOLD);
+            clear.setMinHeight(dp(48));
+            clear.setGravity(Gravity.CENTER);
             clear.setPadding(dp(12), dp(8), dp(22), dp(8));
             clear.setContentDescription(mActivity.getString(R.string.blanc_closed_clear_all));
             clear.setOnClickListener(v -> {
@@ -700,9 +734,10 @@ public final class PaletteSheet extends Dialog {
         if (devices.isEmpty()) return;
         TextView heading = new TextView(mActivity);
         heading.setText(R.string.blanc_footer_devices);
-        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         heading.setTypeface(Typeface.DEFAULT_BOLD);
-        heading.setTextColor(secondary());
+        heading.setTextColor(mStyle.text);
+        heading.setAccessibilityHeading(true);
         heading.setPadding(dp(22), dp(8), dp(22), dp(6));
         mList.addView(heading);
         for (OtherDevices.Device device : devices) {
@@ -737,8 +772,31 @@ public final class PaletteSheet extends Dialog {
         for (SlashCommands.Kind kind : kinds) {
             String command = SlashCommands.command(kind);
             String hint = mActivity.getString(hint(kind));
-            View view = row(R.drawable.blanc_palette_command, command, hint, false,
-                    v -> run(kind, argumentOf(mField.getText().toString())));
+            // Go runs the first match. Keep the label as wide as the command itself.
+            boolean primary = kind == kinds.get(0);
+            LinearLayout view = new LinearLayout(mActivity);
+            boolean stack = mActivity.getResources().getConfiguration().fontScale >= 1.3f;
+            view.setOrientation(stack ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+            view.setGravity(Gravity.CENTER_VERTICAL);
+            view.setPadding(dp(10), dp(7), dp(10), dp(7));
+            view.setMinimumHeight(dp(48));
+            view.setBackground(TabAppearance.ripple(mStyle.text,
+                    primary ? mStyle.raised : Color.TRANSPARENT, dp(14)));
+            TextView label = text(command, 14, primary ? mStyle.raised : mStyle.text);
+            label.setTypeface(Typeface.DEFAULT_BOLD);
+            label.setTextDirection(View.TEXT_DIRECTION_LTR);
+            label.setPadding(dp(10), dp(5), dp(10), dp(5));
+            label.setBackground(TabAppearance.surface(
+                    primary ? mStyle.text : TabAppearance.tint(mStyle.text, 0x13), dp(10)));
+            view.addView(label, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            TextView detail = text(hint, 14, mStyle.text);
+            detail.setSingleLine(false);
+            detail.setPaddingRelative(stack ? 0 : dp(12), stack ? dp(6) : 0, 0, 0);
+            view.addView(detail);
+            view.setContentDescription(command + ", " + hint);
+            view.setOnClickListener(v -> run(kind, argumentOf(mField.getText().toString())));
+            mList.addView(view);
+            inset(view, 12, 1);
             mRows.add(new Row(RowKind.COMMAND, command, hint, false, view, null));
         }
     }
@@ -864,13 +922,15 @@ public final class PaletteSheet extends Dialog {
     }
 
     private void heading(String title, int count) {
-        TextView view = new TextView(mActivity);
-        view.setText(String.format(Locale.getDefault(), "%s  %d", title, count));
-        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        view.setTypeface(Typeface.DEFAULT_BOLD);
-        view.setTextColor(secondary());
-        // 22 in, as the search glass, with its own room above the first row (#1682).
-        view.setPadding(dp(22), dp(8), dp(22), dp(6));
+        LinearLayout view = new LinearLayout(mActivity);
+        view.setGravity(Gravity.CENTER_VERTICAL);
+        view.setPadding(dp(22), dp(10), dp(22), dp(8));
+        TextView label = text(title, 15, mStyle.text);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        view.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        view.addView(TabAppearance.count(mActivity, count, mStyle.text));
+        view.setAccessibilityHeading(true);
+        view.setContentDescription(String.format(Locale.getDefault(), "%s  %d", title, count));
         mList.addView(view);
         mRows.add(new Row(RowKind.HEADING, title, String.valueOf(count), false, view, null));
     }
@@ -883,8 +943,8 @@ public final class PaletteSheet extends Dialog {
     private void groupRow(TabStore.Group group, int count, boolean closesBlock) {
         LinearLayout view = new LinearLayout(mActivity);
         view.setGravity(Gravity.CENTER_VERTICAL);
-        view.setMinimumHeight(dp(36));
-        view.setPadding(dp(10), dp(2), dp(0), closesBlock ? dp(2) : 0);
+        view.setMinimumHeight(dp(48));
+        view.setPaddingRelative(dp(10), dp(2), 0, closesBlock ? dp(2) : 0);
         view.setBackground(wash(group, true, closesBlock));
         View dot = new View(mActivity);
         GradientDrawable disc = new GradientDrawable();
@@ -892,13 +952,14 @@ public final class PaletteSheet extends Dialog {
         disc.setColor(group.color == null ? secondary() : Color.parseColor(group.color));
         dot.setBackground(disc);
         LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(8), dp(8));
-        dotLp.setMargins(dp(12), 0, dp(18), 0);
+        dotLp.setMarginStart(dp(12));
+        dotLp.setMarginEnd(dp(18));
         view.addView(dot, dotLp);
-        TextView name = text(group.name, 13, mStyle.text);
+        TextView name = text(group.name, 14, mStyle.text);
         name.setTypeface(Typeface.DEFAULT_BOLD);
-        view.addView(name);
-        TextView tally = text("  " + count, 12, secondary());
-        view.addView(tally, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        view.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        view.addView(TabAppearance.count(mActivity, count, mStyle.text));
+        view.setForeground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(16)));
         view.addView(icon(group.collapsed ? R.drawable.blanc_palette_chevron_right : R.drawable.blanc_palette_chevron_down,
                 secondary()), new LinearLayout.LayoutParams(dp(44), dp(20)));
         String action = mActivity.getString(group.collapsed ? R.string.blanc_group_unfold : R.string.blanc_group_fold);
@@ -921,7 +982,9 @@ public final class PaletteSheet extends Dialog {
     private void tuckedRow(TabStore.Group group, int count) {
         String label = mActivity.getResources().getQuantityString(R.plurals.blanc_tab_groups_tucked, count, count);
         TextView view = text(label, 13, secondary());
-        view.setPadding(dp(26), dp(8), dp(10), dp(10));
+        view.setPaddingRelative(dp(26), dp(8), dp(10), dp(10));
+        view.setGravity(Gravity.CENTER_VERTICAL);
+        view.setMinHeight(dp(48));
         view.setOnClickListener(v -> {
             mTabs.setGroupCollapsed(group.id, false);
             render();
@@ -945,15 +1008,15 @@ public final class PaletteSheet extends Dialog {
         String title = tab.title.isEmpty() ? mActivity.getString(R.string.blanc_tab_untitled) : tab.title;
         String subtitle = blanc ? "Blanc" : host(tab.url);
         boolean selected = tab.id.equals(mTabs.activeId()) && tab.privateTab == mTabs.privateSelected();
-        View main = row(blanc ? R.drawable.blanc_island_mark : R.drawable.blanc_palette_globe, title, subtitle, selected, v -> {
+        int icon = tab.privateTab ? R.drawable.blanc_grid_private
+                : blanc ? R.drawable.blanc_island_mark : R.drawable.blanc_palette_globe;
+        View main = row(icon, title, subtitle, selected, v -> {
             mTabs.select(tab.id);
             dismiss();
         });
-        if (selected) {
-            GradientDrawable selection = new GradientDrawable();
-            selection.setColor((mStyle.text & 0x00FFFFFF) | 0x14000000);
-            selection.setCornerRadius(dp(10));
-            main.setBackground(selection);
+        if (tab.privateTab) {
+            main.setContentDescription(mActivity.getString(R.string.blanc_tab_private_label)
+                    + ", " + main.getContentDescription());
         }
         SwipeToCloseRow swipe = swipeable(main, mActivity.getString(R.string.blanc_ios_tabs_close, title), group, last, () -> {
             mTabs.close(tab.id);
@@ -988,7 +1051,9 @@ public final class PaletteSheet extends Dialog {
     /** A row drawn straight into the list, `start` dp from the sheet's edges and `vertical` dp apart. */
     private void inset(View view, int start, int vertical) {
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) view.getLayoutParams();
-        lp.setMargins(dp(start), dp(vertical), dp(12), dp(vertical));
+        lp.setMargins(0, dp(vertical), 0, dp(vertical));
+        lp.setMarginStart(dp(start));
+        lp.setMarginEnd(dp(12));
         view.setLayoutParams(lp);
     }
 
@@ -1089,13 +1154,25 @@ public final class PaletteSheet extends Dialog {
         view.setGravity(Gravity.CENTER_VERTICAL);
         view.setMinimumHeight(dp(48));
         view.setPadding(dp(10), 0, dp(10), 0);
-        view.addView(icon(icon, secondary()), new LinearLayout.LayoutParams(dp(24), dp(24)));
+        ImageView symbol = icon(icon, selected ? mStyle.text : secondary());
+        symbol.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x0E), dp(10)));
+        symbol.setPadding(dp(5), dp(5), dp(5), dp(5));
+        view.addView(symbol, new LinearLayout.LayoutParams(dp(32), dp(32)));
         LinearLayout words = new LinearLayout(mActivity);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.setPadding(dp(10), 0, 0, 0);
-        words.addView(text(title, 15, mStyle.text));
-        if (!subtitle.isEmpty()) words.addView(text(subtitle, 11, secondary()));
+        words.setPaddingRelative(dp(10), dp(6), 0, dp(6));
+        TextView label = text(title, 15, mStyle.text);
+        if (selected) label.setTypeface(Typeface.DEFAULT_BOLD);
+        words.addView(label);
+        if (!subtitle.isEmpty() && !subtitle.equals(title)) words.addView(text(subtitle, 12, secondary()));
         view.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        if (selected) {
+            GradientDrawable selection = TabAppearance.surface(mStyle.raised, dp(14));
+            selection.setStroke(Math.max(1, dp(0.75f)), mStyle.border);
+            view.setBackground(selection);
+            view.setElevation(dp(1));
+        }
+        view.setForeground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(14)));
         view.setSelected(selected);
         view.setOnClickListener(click);
         view.setContentDescription(subtitle.isEmpty() ? title : title + ", " + subtitle);
@@ -1129,7 +1206,7 @@ public final class PaletteSheet extends Dialog {
         ImageButton view = new ImageButton(mActivity);
         view.setImageResource(drawable);
         view.setImageTintList(ColorStateList.valueOf(mStyle.text));
-        view.setBackground(null);
+        view.setBackground(TabAppearance.ripple(mStyle.text, Color.TRANSPARENT, dp(24)));
         if (label != 0) view.setContentDescription(mActivity.getString(label));
         view.setOnClickListener(click);
         return view;
@@ -1153,8 +1230,8 @@ public final class PaletteSheet extends Dialog {
         if (group.color == null) alpha = mStyle.dark ? 0x12 : 0x09;
         wash.setColor((base & 0x00FFFFFF) | (alpha << 24));
         // One block: rounded where it begins and ends, square where its rows meet.
-        float t = top ? dp(10) : 0;
-        float b = bottom ? dp(10) : 0;
+        float t = top ? dp(18) : 0;
+        float b = bottom ? dp(18) : 0;
         wash.setCornerRadii(new float[] {t, t, t, t, b, b, b, b});
         return wash;
     }

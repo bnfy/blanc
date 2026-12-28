@@ -1,9 +1,9 @@
 import XCTest
 
-/// The Sunrise menu's blocking row is worded by its state, like Save to Favorites. No row carries a
-/// checkmark, because a checkmark on one row makes UIKit indent every row (owner, December 13, 2026).
-/// Seeded with `-BlancUITestFavorites`: one tab on example.com.
-final class SiteBlockingMenuUITests: XCTestCase {
+/// The Sunrise menu on a web page. Its blocking and Favorites rows are worded by their state. No row
+/// carries a checkmark, because a checkmark on one row makes UIKit indent every row (owner, December 13, 2026).
+/// Seeded with `-BlancUITestFavorites`: one tab on example.com, sync off, no Favorites.
+final class SunriseMenuUITests: XCTestCase {
   private var app: XCUIApplication!
 
   override func setUp() {
@@ -13,7 +13,7 @@ final class SiteBlockingMenuUITests: XCTestCase {
     app.launch()
   }
 
-  func testBlockingRowSaysWhatItDoesWithoutACheckmark() {
+  func testRowsSayWhatTheyDoAndTheLastOpensSettings() {
     app.openIslandMenu()
     let allow = app.buttons["Allow Ads on example.com"]
     XCTAssertTrue(allow.waitForExistence(timeout: 5), "blocking is on, so the menu offers to allow ads")
@@ -30,5 +30,16 @@ final class SiteBlockingMenuUITests: XCTestCase {
 
     app.openIslandMenu()
     XCTAssertTrue(app.buttons["Allow Ads on example.com"].waitForExistence(timeout: 5))
+    app.buttons["Save to Favorites"].tap()
+
+    app.openIslandMenu()
+    let remove = app.buttons["Remove from Favorites"]
+    XCTAssertTrue(remove.waitForExistence(timeout: 5), "the menu says the page is saved")
+    remove.tap()
+
+    app.openIslandMenu()
+    XCTAssertTrue(app.buttons["Save to Favorites"].waitForExistence(timeout: 5))
+    app.buttons["Settings"].tap()
+    XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
   }
 }

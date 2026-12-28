@@ -21,6 +21,7 @@ on:
       - 'assets/sunrise-mark.svg'
       - '.github/workflows/site.yml'
       - '.github/workflows/unit-tests.yml'
+      - '.github/workflows/parity-guards.yml'
       - 'scripts/ci-website-paths.sh'
   workflow_call:
 
@@ -33,12 +34,26 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package*.json
+            /.npmrc
+            /site/
+            /assets/
+            /cloudflare/ping-worker/
+            /src/renderer/
+            /copy/
+            /docs/design-system/wordmark/
+            /docs/website-*.json
+            /test/site/build-transfer.mjs
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
@@ -46,11 +61,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             site/package-lock.json
-      # Root packages provide Playwright for the browser suites; they never
-      # launch Electron, so skip its binary download.
-      - run: npm ci
-        env:
-          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - run: npm ci --ignore-scripts
       - run: npm ci
         working-directory: site
       # The header and footer lockups are generated from the committed wordmark
@@ -61,30 +72,31 @@ jobs:
       # tests with the same type as production.
       - run: npm run build
         working-directory: site
-      # Preserve the whole output, including .well-known. Most of the
-      # payload is compressed media, so avoid recompressing it on the runner.
+      - run: node test/site/build-transfer.mjs pack site-bundle
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: site-dist
-          path: site/dist/
+          path: site-bundle/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
-          compression-level: 0
+          compression-level: 1
           overwrite: true
 
   browsers:
-    needs: build
+    # Prepare runners while Astro builds. Synchronize only at artifact download.
     runs-on: ubuntu-latest
+    container:
+      # Playwright v1.66.0-noble OCI index, matching package-lock.json.
+      image: mcr.microsoft.com/playwright@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      options: --shm-size=2g
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Include browser fixtures and the preview server's imports. The
-          # build still runs against a full checkout, including brand assets.
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /package*.json
@@ -105,14 +117,22 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm ci
         working-directory: site
-      # Chromium's system libraries come through apt, so point apt off
-      # the runner's default mirror first (scripts/ci-apt-mirror.sh): that
-      # mirror stopped resolving on November 11, 2026.
-      - run: bash scripts/ci-apt-mirror.sh && npx playwright install --with-deps chromium
+      # Use the image's headless shell. Keep the mirror fallback for a
+      # Playwright upgrade that changes the browser revision.
+      - name: Check the preinstalled browser
+        run: |
+          if ! node -e "require('playwright').chromium.launch().then(b => b.close())"; then
+            bash scripts/ci-apt-mirror.sh && npx playwright install --with-deps chromium
+          fi
+      - name: Wait for this run's site build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node test/site/wait-for-build.mjs
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-dist
-          path: site/dist
+          path: site-bundle
+      - run: node test/site/build-transfer.mjs restore site-bundle
       - name: Run the site browser suites
         working-directory: site
         run: |

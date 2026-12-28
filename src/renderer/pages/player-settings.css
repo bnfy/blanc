@@ -1,79 +1,142 @@
-/* Blanc Player's Settings (spec
-   docs/superpowers/specs/2026-11-30-blanc-player-reduced-role-design.md): the
-   recent-sites window's look (player-home.css), as a scrolling page. */
+/* Player's Settings use the same Blanc palette and type as Recent Sites. */
 body.player-settings { -webkit-app-region: no-drag; }
-
 .player-settings-page {
-  max-width: 560px;
+  max-width: 604px;
   margin: 0 auto;
-  padding: 44px 24px 32px;
+  padding: 40px clamp(16px, 5vw, 28px) 28px;
 }
-.player-settings-page h1 { margin: 0 0 18px; font-size: 20px; font-weight: 650; }
+.player-settings-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 3px 20px;
+  -webkit-app-region: drag;
+}
+.player-settings-heading h1 { font-size: 32px; overflow-wrap: anywhere; }
+.player-settings-heading span { font-weight: 650; color: var(--secondary); }
 
 .player-settings-section {
-  padding: 16px 0;
-  border-top: 1px solid var(--border);
+  margin-top: 14px;
+  padding: 17px 19px;
+  border-radius: 18px;
+  border: 1px solid var(--card-border);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
-.player-settings-section[hidden] { display: none; }
-.player-settings-section h2 { margin: 0 0 8px; font-size: 14px; font-weight: 650; }
-.player-settings-section h3 { margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--text-dim); }
-.player-settings-hint { margin: 0 0 10px; font-size: 12.5px; color: var(--text-dim); }
-
-.player-settings-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.player-settings-section h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 740;
+}
+.player-settings-section h3 {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  font-size: 14px;
+  font-weight: 640;
+}
+.player-settings-hint, .player-settings-empty {
+  margin: 4px 0 0;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.player-settings-list { margin: 0; padding: 0; list-style: none; }
 .player-settings-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 8px 8px 12px;
-  border-radius: 10px;
-  background: var(--surface-raised);
-  font-size: 13.5px;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
 }
-.player-settings-row-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.player-settings-row-detail {
+.player-settings-row-text, .player-settings-row-detail {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text-dim);
-  font-size: 12.5px;
 }
-.player-settings-row .player-settings-button { margin-left: auto; }
-.player-settings-empty { font-size: 12.5px; color: var(--text-dim); }
+.player-settings-row-text { font-weight: 630; }
+.player-settings-row-detail { font-size: 12px; font-weight: 500; color: var(--secondary); }
 
-.player-settings-button {
-  flex: 0 0 auto;
-  padding: 5px 10px;
+.player-settings-section .player-settings-button {
+  flex: none;
+  max-width: 54%;
+  padding: 7px 13px;
   border: 0;
-  border-radius: 8px;
-  background: var(--accent-dim);
-  color: var(--text);
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
+  border-radius: 99px;
+  background: var(--muted-surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 620;
+  overflow-wrap: anywhere;
 }
-.player-settings-button:hover { background: var(--player-fill-hover); }
-.player-settings-button:disabled { cursor: default; opacity: 0.7; }
-
+.player-settings-button:hover:not(:disabled) { background: var(--selected); }
+.player-settings-button:disabled { color: var(--secondary); cursor: default; }
+#sectionAbout {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+}
+#version { overflow-wrap: anywhere; }
+#checkForUpdates {
+  grid-area: 1 / 2 / 3 / 3;
+  max-width: 32ch;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+#checkForUpdates:hover { background: color-mix(in srgb, var(--accent) 90%, var(--canvas)); }
 .player-settings-switch, .player-settings-field {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 6px 0;
-  font-size: 13.5px;
+  gap: 14px;
+  margin: 10px 0 0;
 }
-.player-settings-field input, .player-settings-section select {
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-raised);
-  color: var(--text);
+.player-settings-switch { cursor: pointer; }
+.player-settings-switch input {
+  appearance: none;
+  order: 1;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 99px;
+  background: var(--secondary);
+  margin: 0 0 0 auto;
+  padding: 3px;
+  cursor: pointer;
+}
+.player-settings-switch input::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.player-settings-switch input:checked { background: var(--toggle-on); }
+.player-settings-switch input:checked::before { transform: translateX(16px); }
+@media (prefers-reduced-motion: no-preference) {
+  .player-settings-switch input::before { transition: transform .14s ease; }
+}
+@media (forced-colors: active) {
+  .player-settings-switch input { appearance: auto; }
+  .player-settings-switch input::before { display: none; }
+}
+.player-settings-field input[type="text"], .player-settings-section select {
   font: inherit;
-  font-size: 13px;
+  padding: 8px 12px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink);
+  border: 1px solid var(--separator);
+  border-radius: 10px;
+  background-color: var(--paper);
 }
-.player-settings-field input { flex: 1; }
-.player-settings-switch input { accent-color: var(--accent); }
-:is(.player-settings-button, .player-settings-field input, .player-settings-section select, .player-settings-switch input):focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 1px;
+.player-settings-section select { margin: 10px 0 4px; padding-right: 32px; }
+@media (max-width: 480px) {
+  .player-settings-field, #sectionAbout { display: block; }
+  .player-settings-field input, #checkForUpdates { margin-top: 10px; width: 100%; }
 }

@@ -9,6 +9,33 @@ final class TabGridSwipeUITests: XCTestCase {
     start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -250)))
   }
 
+  func testOverviewControlsReturnToThePageAndOpenBothKindsOfTab() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["-BlancUITestTwoTabs", "-BlancUITestSettings", "-BlancUITestSettingsReset"]
+    app.launch()
+    let site = app.buttons["pill.palette"]
+    XCTAssertTrue(site.waitForExistence(timeout: 15))
+    let cards = app.buttons.matching(identifier: "tab.card")
+    let menu = app.buttons["island.menu"]
+
+    func choose(_ id: String, count: Int) {
+      openGrid(site)
+      let button = app.buttons[id]
+      XCTAssertTrue(button.waitForExistence(timeout: 8))
+      XCTAssertEqual(cards.count, count)
+      button.tap()
+      XCTAssertTrue(site.waitForExistence(timeout: 8))
+    }
+    choose("tabs.done", count: 2)
+    XCTAssertTrue(site.label.contains("example.com"))
+    choose("tabs.newPrivate", count: 2)
+    XCTAssertEqual(menu.value as? String, "Private tab")
+    choose("tabs.new", count: 3)
+    XCTAssertNotEqual(menu.value as? String, "Private tab")
+    choose("tabs.done", count: 4)
+  }
+
   /// The two things that once made the page's picture jump as it landed: a
   /// page frame shorter than the page, and a web view losing its safe area.
   func testThePageKeepsItsPlaceUnderTheGrid() {
@@ -75,7 +102,7 @@ final class TabGridSwipeUITests: XCTestCase {
     XCTAssertTrue(site.waitForExistence(timeout: 5))
   }
 
-  func testSwipeCardClosesTheTabWithUndo() {
+  func testSwipeCardClosesTheTabWithUndoAndATapSwitches() {
     continueAfterFailure = false
     let app = XCUIApplication()
     app.launchArguments = ["-BlancUITestTwoTabs"]
@@ -94,18 +121,11 @@ final class TabGridSwipeUITests: XCTestCase {
     undo.tap()
     let two = XCTNSPredicateExpectation(predicate: NSPredicate(format: "count == 2"), object: cards)
     XCTAssertEqual(XCTWaiter().wait(for: [two], timeout: 5), .completed, "Undo brings the card back")
-  }
-
-  func testTapCardSwitches() {
-    continueAfterFailure = false
-    let app = XCUIApplication()
-    app.launchArguments = ["-BlancUITestTwoTabs"]
-    app.launch()
-    let site = app.buttons["pill.palette"]
-    XCTAssertTrue(site.waitForExistence(timeout: 15))
-    openGrid(site)
-    let cards = app.buttons.matching(identifier: "tab.card")
-    XCTAssertTrue(cards.element(boundBy: 1).waitForExistence(timeout: 5))
+    XCTAssertTrue(undo.waitForNonExistence(timeout: 5))
+    // Counted isn't shown: the card once came back still swiped away, and
+    // this tap then missed it (December 27, 2026).
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "After Undo"; shot.lifetime = .keepAlways; add(shot)
     cards.element(boundBy: 1).tap()
     let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "example.org"), object: site)
     XCTAssertEqual(XCTWaiter().wait(for: [shown], timeout: 5), .completed, site.label)

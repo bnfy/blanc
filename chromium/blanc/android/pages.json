@@ -28,6 +28,7 @@
     "sunrise-mark.png"
   ],
   "local": [
+    "android-blanc.css",
     "bookmarks.html",
     "bookmarks.js",
     "favorites-icons.js",

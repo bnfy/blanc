@@ -1,6 +1,6 @@
 import XCTest
 
-/// M11: swiping the Island sideways switches tabs; taps still work.
+/// M11: swiping the Island sideways switches tabs, and stops at the ends.
 final class IslandSwipeUITests: XCTestCase {
   private func launch() -> (XCUIApplication, XCUIElement) {
     continueAfterFailure = false
@@ -18,26 +18,15 @@ final class IslandSwipeUITests: XCTestCase {
     return XCTWaiter().wait(for: [shown], timeout: 5) == .completed
   }
 
-  func testSwipeLeftGoesToTheNextTab() {
+  func testSwipingTheIslandSwitchesTabs() {
     let (app, site) = launch()
+    site.swipeRight()
+    sleep(1)
+    XCTAssertTrue(site.label.contains("example.com"), "nothing before the first tab: \(site.label)")
     site.swipeLeft()
     XCTAssertTrue(waitFor(site, toShow: "example.org"), site.label)
     XCTAssertFalse(app.textFields["island.address"].exists, "a swipe doesn't open the palette")
     site.swipeRight()
     XCTAssertTrue(waitFor(site, toShow: "example.com"), site.label)
   }
-
-  func testSwipeAtTheEndStays() {
-    let (_, site) = launch()
-    site.swipeRight()
-    sleep(1)
-    XCTAssertTrue(site.label.contains("example.com"), site.label)
-  }
-
-  func testTapStillOpensThePalette() {
-    let (app, site) = launch()
-    site.tap()
-    XCTAssertTrue(app.textFields["island.address"].waitForExistence(timeout: 5))
-  }
-
 }

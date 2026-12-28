@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '../../..');
 const source = fs.readFileSync(path.join(root, 'src/main/ublock-provider.js'), 'utf8');
 const realPackage = require('../../../src/main/ublock-package');
 
-function createProviderHarness(t, { install = realPackage.installVerifiedPackageAsync, gates = {}, stall = {}, hooks = {}, recovery } = {}) {
+function createProviderHarness(t, { install = realPackage.installVerifiedPackageAsync, gates = {}, stall = {}, hooks = {}, recovery, timers = { setTimeout, clearTimeout } } = {}) {
   const userData = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ubo-provider-harness-')));
   t.after(() => fs.rmSync(userData, { recursive: true, force: true }));
   const session = {};
@@ -84,7 +84,7 @@ function createProviderHarness(t, { install = realPackage.installVerifiedPackage
   const module = { exports: {} };
   vm.runInNewContext(source, {
     module, __dirname: path.join(root, 'src/main'), Buffer, URL, console, performance,
-    setTimeout, clearTimeout, setImmediate, process: { platform: 'darwin', env: {} },
+    setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout, setImmediate, process: { platform: 'darwin', env: {} },
     require: name => {
       if (name === 'electron') return electron;
       if (name === './ublock-package') return { ...realPackage, installVerifiedPackageAsync: async options => { await pass('install'); return install(options); } };
@@ -109,6 +109,24 @@ function createProviderHarness(t, { install = realPackage.installVerifiedPackage
   };
 }
 
+// Timers with one of these exact delays never run by themselves: the test fires
+// them, so no assertion depends on how long the real package install takes.
+// Every other timer stays real.
+function manualTimers(...delays) {
+  const held = new Set();
+  return {
+    setTimeout(callback, ms, ...args) {
+      if (!delays.includes(ms)) return setTimeout(callback, ms, ...args);
+      const timer = { ms, run: () => callback(...args), unref() { return timer; } };
+      held.add(timer);
+      return timer;
+    },
+    clearTimeout(timer) { if (!held.delete(timer)) clearTimeout(timer); },
+    pending: ms => [...held].filter(timer => timer.ms === ms).length,
+    fire(ms) { for (const timer of [...held].filter(item => item.ms === ms)) { held.delete(timer); timer.run(); } },
+  };
+}
+
 const settle = (promise, ms = 300) => Promise.race([
   promise.then(() => 'resolved', () => 'rejected'),
   new Promise(resolve => setTimeout(() => resolve('pending'), ms)),
@@ -125,4 +143,4 @@ const until = async (predicate, ms = 60000) => {
 // them before structural comparison.
 const plain = value => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
 
-module.exports = { createProviderHarness, settle, until, plain };
+module.exports = { createProviderHarness, manualTimers, settle, until, plain };

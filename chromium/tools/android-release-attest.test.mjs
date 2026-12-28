@@ -244,3 +244,38 @@ test('Android icon provenance records no Lucide and refuses an artifact that sti
     ? {status: 0, stdout: Buffer.from('<!-- Lucide "book" (ISC) -->')} : w.run(command, args, options));
   assert.throws(() => mod.reviewTemplate(w.record, run), /still draws Lucide geometry: blanc\/android\/island\/res\/drawable\/blanc_space_book\.xml/);
 });
+
+test('Android review records Reader Mode\'s libraries and font, and an inventory without them is refused', async t => {
+  const m = await api(), f = fixture(t, m), pinned = JSON.parse(fs.readFileSync(path.join(repo, 'reader-pinned.json')));
+  const reader = f.inputs.additions.filter(a => a.dir.startsWith('blanc/android/pages/reader/'));
+  assert.deepEqual(reader.map(a => [a.name, a.version, a.license, path.basename(a.dir)]).sort(), [
+    ['DOMPurify', pinned.dompurify, 'Apache-2.0', 'extract.generated.js'],
+    ['DOMPurify', pinned.dompurify, 'Apache-2.0', 'reader-purify.generated.js'],
+    ['Mozilla Readability', pinned.readability, 'Apache-2.0', 'extract.generated.js'],
+    ['Mozilla Readability', pinned.readability, 'Apache-2.0', 'reader-probe.generated.js'],
+    ['Source Serif 4 Regular', '4.005', 'OFL-1.1', 'source-serif-4-regular.woff2'],
+  ]);
+  for (const a of reader) assert.equal(a.artifactSha256, sha256(fs.readFileSync(path.join(repo, 'chromium', a.artifactFile))), a.dir);
+  assert.ok(m.androidSbom(f.work, f.run));
+  for (const gone of reader) {
+    fs.writeFileSync(path.join(f.work, 'sbom-inputs.json'), JSON.stringify({...f.inputs, additions: f.inputs.additions.filter(a => a !== gone)}));
+    assert.throws(() => m.androidSbom(f.work, f.run), /missing known Android inventory/, `${gone.name} in ${gone.dir}`);
+  }
+});
+
+test('Android review refuses a generated Reader Mode script whose libraries are not recorded', async t => {
+  const m = await api(), f = fixture(t, m);
+  const run = (command, args, options) => {
+    if (command === 'git' && args.at(-1).endsWith(':chromium/blanc/android/pages.json')) {
+      const pages = JSON.parse(fs.readFileSync(path.join(repo, 'chromium/blanc/android/pages.json')));
+      pages.reader.files.push('mystery.generated.js');
+      return {status: 0, stdout: Buffer.from(JSON.stringify(pages))};
+    }
+    if (command === 'git' && args.at(-1).endsWith('/mystery.generated.js')) return {status: 0, stdout: Buffer.from(script)};
+    return f.run(command, args, options);
+  };
+  let script = '/* a library nobody recorded */';
+  assert.throws(() => m.reviewTemplate(f.record, run), /no reviewed provenance: .*mystery\.generated\.js/);
+  script = '/* Arc90 */ /*! @license DOMPurify 0.0.1 */';
+  assert.throws(() => m.reviewTemplate(f.record, run), /no reviewed provenance: .*mystery\.generated\.js/, 'a DOMPurify other than the pinned one');
+});
