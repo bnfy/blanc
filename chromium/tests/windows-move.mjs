@@ -24,6 +24,7 @@ if (fs.existsSync(out)) throw Error('Refusing to overwrite earlier results');
 fs.mkdirSync(out, {recursive: true});
 const candidate = JSON.parse(fs.readFileSync(path.join(candidateFolder, 'candidate.json'), 'utf8'));
 const {folder, appName, clientKey, names} = moveNames(candidate.channel);
+const ownLink = {beta: 'blanc-beta', release: 'blanc-browser'}[candidate.channel]; // windows/identity.md
 
 const {APPDATA, LOCALAPPDATA, USERPROFILE} = process.env;
 const HKCU = 'HKEY_CURRENT_USER';
@@ -59,12 +60,16 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const registered = () => ({links: regValues(LINK_COMMAND), entry: json(`Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\d1c6144d-fb14-5359-a6e8-f36e613cf0f4' -ErrorAction SilentlyContinue | ForEach-Object { $_.UninstallString }`),
   browser: regValues(`${HKCU}\\Software\\RegisteredApplications`)?.Blanc ?? null, html: regValues(`${HKCU}\\Software\\Classes\\BlancHTML`)});
 
-async function clean() {
-  stop(application); stop(usualFolder);
+function uninstallBlanc2() {
+  stop(application);
   for (const version of fs.existsSync(application) ? fs.readdirSync(application).filter(name => /^\d/.test(name)) : []) {
     const setup = path.join(application, version, 'Installer', 'setup.exe');
     if (fs.existsSync(setup)) spawnSync(setup, ['--uninstall', '--force-uninstall'], {timeout: 300000});
   }
+}
+
+async function clean() {
+  uninstallBlanc2(); stop(usualFolder);
   const updaterExe = updaterProgram(updater);
   if (updaterExe) spawnSync(updaterExe, ['--uninstall'], {timeout: 300000});
   await until(() => !fs.existsSync(blanc2) && !updaterProgram(updater), 60);
@@ -148,7 +153,7 @@ async function moved(before) {
       version: regValues(`${HKCU}\\${clientKey}`)?.pv === candidate.version,
       updater: updaterProgram(updater) !== null,
       links: regValues(LINK_COMMAND)?.['(Default)'] === `"${blanc2}" --single-argument %1`,
-      linksAsItsOwn: regValues(LINK_COMMAND)?.['(Default)'] === regValues(`${HKCU}\\Software\\Classes\\blanc-beta\\shell\\open\\command`)?.['(Default)'],
+      linksAsItsOwn: regValues(LINK_COMMAND)?.['(Default)'] === regValues(`${HKCU}\\Software\\Classes\\${ownLink}\\shell\\open\\command`)?.['(Default)'],
       shortcuts: Boolean(own?.app) && own.target.toLowerCase() === blanc2.toLowerCase() && Object.values(given).every(link => same(link, own)),
       oneBlancListed: same(listed(), [appName]),
       appRemoved: !fs.existsSync(path.join(before.where, 'Blanc.exe')) && (before.where === usualFolder ? !fs.existsSync(before.where) : true),
@@ -163,6 +168,11 @@ const cases = {
     const before = await blanc1();
     const run = await finish(start());
     const end = await moved(before);
+    // Only the stable browser counts BlancURL as its own (patch 0175).
+    if (candidate.channel === 'release') {
+      uninstallBlanc2();
+      end.checks.uninstallRemovesLinks = await until(() => regValues(LINK_COMMAND) === null, 30);
+    }
     return {run, details: end.details, checks: {exit: run.exit === 0, ...end.checks, logNamesNobody: !run.log.some(line => /users|https?:|\\/i.test(line))}};
   },
   async 'setup fails'() {
