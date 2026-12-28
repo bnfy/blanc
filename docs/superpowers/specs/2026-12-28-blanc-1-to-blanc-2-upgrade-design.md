@@ -142,8 +142,11 @@ without another Blanc 1 release.
 and removes Electron files, but not data". That is one signed file,
 `Blanc-2-Move-<version>.exe`, published with 2.0. It holds the whole browser, not
 the betas' small online installer, so the checksum covers everything and the
-update server's own share can't leave it with nothing to install. It keeps
-running after Blanc 1 quits, and in this order:
+update server's own share can't leave it with nothing to install. The browser
+goes in as Chromium's offline updater setup, which also installs Blanc's updater;
+Chromium's plain installer has none, so that copy would never update again (found
+December 28, after approval). It keeps running after Blanc 1 quits, and in this
+order:
 
 1. installs Blanc 2 for this person and checks that it is there;
 2. points Blanc 1's web link type (`BlancURL`) and its taskbar and Start shortcuts
@@ -153,9 +156,14 @@ running after Blanc 1 quits, and in this order:
    Blanc 1's data folder.
 
 If step 1 fails it changes nothing, opens Blanc 1 again and says so. If step 2
-fails, Blanc 1 stays installed. Whether Windows accepts step 2 for a browser
-someone chose as their default is unproven, so it is tried first, before the rest
-is built. If it doesn't, people are asked to choose Blanc again.
+fails, Blanc 1 stays installed.
+
+**The default browser survives step 2 (tested December 28, 2026).** On Windows 11
+25H2 (26220.9757), with Blanc 1 chosen as the default, changing only the
+`BlancURL` command sent links opened by Windows to the new program, Blanc Beta
+standing in for Blanc 2. It still did with Blanc 1's own browser registration
+removed. Windows' record of the choice didn't change. Not tested: a taskbar pin,
+and a restart of Windows afterward.
 
 **Mac.** Blanc 2 has the same identity, so it replaces Blanc in place through the
 update path used today. That path needs a ZIP, so 2.0's Mac release makes one
@@ -175,8 +183,9 @@ the release tool refuses to publish without them.
 
 ## What has to be proven
 
-First, because it can change the design: on Windows 11, a default browser choice
-and a taskbar pin made with Blanc 1 open Blanc 2 after step 2.
+First: a taskbar pin made with Blanc 1 opens Blanc 2 after step 2, and both the
+pin and the default browser choice still work after Windows restarts. If a pin
+can't be carried over, the move leaves it out and says so.
 
 Before 1.57 is public:
 
