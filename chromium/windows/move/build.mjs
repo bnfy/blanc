@@ -52,8 +52,8 @@ export function removalScript(entries) {
 const RELEASE = {product: 'Blanc Browser', appName: 'Blanc'};
 const APP_IDS = {preview: 'BlancPrototype', beta: 'BlancBeta', release: 'BlancBrowser'};
 
-// Free space the move needs at its peak, with the setup unpacked beside the
-// installed browser (measured on Windows 11, 2026-12-28).
+// Free space the move asks for before it starts: an estimate, from the sizes of
+// the setup, its unpacked copies and the installed browser. Not yet measured.
 const MEGABYTES_NEEDED = 2500;
 export function moveNames(channel) {
   const {product, appName} = channel === 'release' ? RELEASE : channelNames(channel);

@@ -31,10 +31,21 @@ hardware stays pending.
   while it starts that install, and remove it on uninstall. The Mac's file is the finished app in a
   ZIP (`release/mac-move-zip.mjs`). Patch totals: 166 desktop patches touching 528 files (893 file
   diffs, 1,669 hunks), counted with `patches/baseline/`. Patch 0175 compiled alone with the flags of
-  the stable and beta Windows outputs, a planted error failing for the stable one only; no stable
-  build has run with it yet. Checked on a hosted Windows runner with the unsigned beta 922: the
-  offline setup installed with the network blocked, where the online one could not, and the browser
-  it left then updated itself from blanc.day (run 52325555170).
+  the stable and beta Windows outputs, a planted error failing for the stable one only, then built
+  into `BlancWinRelease` at `47756a6bc`. Checked on hosted Windows runners: with the unsigned beta 922
+  the offline setup installed with the network blocked, where the online one could not, and the
+  browser it left then updated itself from blanc.day (run 52325555170); with the unsigned stable
+  build all ten cases of `windows-move.mjs` pass, uninstalling included (run 52336427983), and the
+  installer from before the review's fixes failed the three that cover them (run 52331018073).
+  In a Windows 11 on Arm VM, from Blanc 1.54 as the default browser and pinned to the taskbar: the
+  first try was refused, because the offline manifest named only x64; with `x64,arm64` it moved. The
+  pin opened Blanc 2 as one button before and after a restart, no icon was added, and the profile
+  import finished on the second launch (the first ran out of time on an overloaded Mac).
+  Open: Windows asks once which app opens a web link, because the new browser is new to it (its
+  `ApplicationAssociationToasts` list; with Blanc 2 entered there the link opened directly);
+  Blanc 1's download folder was still there minutes after the restart that should remove it; the
+  updater inside the moved browser was not checked there (the VM was offline). Not checked: signed
+  builds, and Blanc 1.57 starting the move itself.
 
 - **2026-12-28 — Windows and Linux: the menu button can be seen on the Start Page's wallpaper in dark mode; unreleased.**
   The button sits on the wallpaper but took its ink from light or dark mode, so in dark
