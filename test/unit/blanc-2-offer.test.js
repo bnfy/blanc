@@ -1,0 +1,104 @@
+'use strict';
+
+// Who is offered Blanc 2 from inside Blanc 1 (spec 2026-12-28): at once for
+// people who ask, by share for everyone else, and never while it is paused.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { parseOffer, decide, offerUrl, ASK_AGAIN_MS } = require('../../src/main/blanc-2-offer');
+
+const SHA = `${'A'.repeat(86)}==`;
+const RELEASE = 'https://github.com/bnfy/blanc/releases/download/v2.0.0/';
+const file = (o = {}) => ({ url: `${RELEASE}Blanc-2.0.0-mac-arm64.zip`, size: 9, sha512: SHA, ...o });
+const mac = (o = {}) => JSON.stringify({ schema: 1, version: '2.0.0', share: 10, signIns: true, passkeys: true, file: file(), ...o });
+const parseMac = (o) => parseOffer(mac(o), { platform: 'darwin' });
+const offer = parseMac();
+const NOW = 1e12;
+const DAY = 24 * 60 * 60 * 1000;
+const ask = (o = {}) => decide({
+  offer, platform: 'darwin', arch: 'arm64', translated: false, asked: false, place: 50, declinedAt: 0, now: NOW, ...o,
+});
+
+test('a good offer is read whole', () => {
+  assert.deepEqual(offer, { version: '2.0.0', share: 10, signIns: true, passkeys: true, file: file(), commands: null });
+});
+
+test('asking gets Blanc 2 whatever the share; waiting takes your turn', () => {
+  assert.deepEqual(ask({ asked: true, place: 99 }), { action: 'download' });
+  assert.deepEqual(ask({ place: 10 }), { action: 'none', reason: 'not-your-turn' });
+  assert.deepEqual(ask({ place: 9 }), { action: 'download' });
+  assert.deepEqual(ask({ offer: parseMac({ share: 100 }), place: 99 }), { action: 'download' });
+});
+
+test('a share of 0 stops everyone, people who ask included', () => {
+  assert.deepEqual(ask({ offer: parseMac({ share: 0 }), asked: true, place: 0 }), { action: 'none', reason: 'paused' });
+});
+
+test('no offer is no offer', () => {
+  assert.deepEqual(ask({ offer: null, asked: true }), { action: 'none', reason: 'no-offer' });
+});
+
+test('Intel Macs are never offered it; an Intel build on Apple silicon is', () => {
+  assert.deepEqual(ask({ arch: 'x64', asked: true }), { action: 'none', reason: 'intel' });
+  assert.deepEqual(ask({ arch: 'x64', translated: true, asked: true }), { action: 'download' });
+  assert.deepEqual(ask({ platform: 'win32', arch: 'x64', asked: true }), { action: 'download' });
+});
+
+test('Not Now lasts a week, and a clock set back does not extend it', () => {
+  assert.equal(ASK_AGAIN_MS, 7 * DAY);
+  assert.deepEqual(ask({ place: 0, declinedAt: NOW - 6 * DAY }), { action: 'none', reason: 'declined' });
+  assert.equal(ask({ place: 0, declinedAt: NOW - 7 * DAY }).action, 'download');
+  assert.equal(ask({ place: 0, declinedAt: NOW + DAY }).action, 'download');
+  assert.equal(ask({ asked: true, declinedAt: NOW }).action, 'download');
+});
+
+test('Linux gets instructions, not a download', () => {
+  const linux = (commands) => parseOffer(JSON.stringify({ schema: 1, version: '2.0.0', share: 100, signIns: false, passkeys: true, commands }), { platform: 'linux' });
+  const good = linux({ deb: 'sudo apt install blanc', rpm: 'sudo dnf install blanc' });
+  assert.equal(good.file, null);
+  assert.deepEqual(good.commands, { deb: 'sudo apt install blanc', rpm: 'sudo dnf install blanc' });
+  assert.deepEqual(ask({ offer: good, platform: 'linux', arch: 'x64', asked: true }), { action: 'instructions' });
+  assert.equal(linux({ deb: 'a\nb', rpm: 'c' }), null, 'one line each');
+  assert.equal(linux({ deb: 'x'.repeat(401), rpm: 'c' }), null);
+  assert.equal(linux({ deb: 'a' }), null);
+  assert.equal(linux(undefined), null);
+});
+
+test('a damaged offer is no offer', () => {
+  const read = (text) => parseOffer(text, { platform: 'darwin' });
+  for (const text of ['', '{', '[]', 'null', '"x"', null, undefined, `${mac()}${' '.repeat(16 * 1024)}`]) assert.equal(read(text), null, String(text).slice(0, 20));
+  const bad = [
+    { schema: 2 }, { version: '1.58.0' }, { version: '2.0' }, { version: 2 }, { share: -1 }, { share: 101 }, { share: 10.5 }, { share: '10' },
+    { signIns: undefined }, { passkeys: 'yes' }, { file: undefined }, { file: file({ size: 0 }) }, { file: file({ size: '9' }) }, { file: file({ sha512: 'AAAA' }) },
+  ];
+  for (const change of bad) assert.equal(parseMac(change), null, JSON.stringify(change));
+});
+
+test('files come only from Blanc\'s own releases, in the kind the platform installs', () => {
+  const at = (url, platform = 'darwin', fileOrigin) => parseOffer(mac({ file: file({ url }) }), { platform, fileOrigin });
+  assert.ok(at(`${RELEASE}Blanc-2-Move-2.0.0.exe`, 'win32'));
+  for (const url of [
+    `${RELEASE}Blanc-2.0.0-mac-arm64.zip`.replace('https:', 'http:'),
+    `${RELEASE}Blanc-2.0.0-mac-arm64.zip`.replace('github.com', 'github.com.evil.test'),
+    `${RELEASE}Blanc-2.0.0-mac-arm64.zip`.replace('//', '//user@'),
+    `${RELEASE}Blanc-2.0.0-mac-arm64.zip`.replace('github.com', 'github.com:8443'),
+    `${RELEASE}Blanc-2.0.0-mac-arm64.zip`.replace('bnfy/blanc', 'someone/blanc'),
+    `${RELEASE}../../../../../someone/blanc/releases/download/v2.0.0/Blanc-2.0.0-mac-arm64.zip`,
+    `${RELEASE}Blanc-2.0.0-mac-arm64.zip?x=1`, `${RELEASE}Blanc-2.0.0-mac-arm64.zip#x`,
+    `${RELEASE}Blanc-2-Move-2.0.0.exe`, `${RELEASE}Blanc-2.0.0-mac.zip`, 'not a url', 7,
+  ]) assert.equal(at(url), null, String(url));
+  assert.equal(at(`${RELEASE}Blanc-2.0.0-mac-arm64.zip`, 'win32'), null, 'Windows takes no ZIP');
+});
+
+test('a rehearsal may name one other origin, and only that one', () => {
+  const at = (url, fileOrigin) => parseOffer(mac({ file: file({ url }) }), { platform: 'darwin', fileOrigin });
+  assert.ok(at('http://127.0.0.1:4810/Blanc-2.0.0-mac-arm64.zip', 'http://127.0.0.1:4810'));
+  assert.equal(at('http://127.0.0.1:4811/Blanc-2.0.0-mac-arm64.zip', 'http://127.0.0.1:4810'), null);
+  assert.equal(at(`${RELEASE}Blanc-2.0.0-mac-arm64.zip`, 'http://127.0.0.1:4810'), null);
+});
+
+test('each platform has its own address', () => {
+  assert.equal(offerUrl('darwin'), 'https://blanc.day/updates/blanc-2/mac.json');
+  assert.equal(offerUrl('win32'), 'https://blanc.day/updates/blanc-2/windows.json');
+  assert.equal(offerUrl('linux'), 'https://blanc.day/updates/blanc-2/linux.json');
+  assert.equal(offerUrl('freebsd'), null);
+});
