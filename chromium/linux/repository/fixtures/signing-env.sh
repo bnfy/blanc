@@ -16,6 +16,8 @@ cat > "$BLANC_OP" <<'OP'
 #!/bin/bash
 set -euo pipefail
 [[ "$OP_BIOMETRIC_UNLOCK_ENABLED" == true ]]
+# Every call can be a Touch ID request, so the fixtures count them.
+[[ -z "${BLANC_TEST_OP_LOG:-}" ]] || echo "$1 $2" >> "$BLANC_TEST_OP_LOG"
 case "$1 $2" in
   'vault get') exit 0 ;;
   'document get') exec gpg --homedir "$BLANC_TEST_KEY_DIR" --batch --pinentry-mode loopback --passphrase-fd 0 --armor --export-secret-keys <<<fixture ;;
