@@ -372,7 +372,9 @@ async function checkForUpdatesManually() {
   try {
     const result = await updateChecks.checkForUpdates();
     if (updateDownloaded) return; // the downloaded handler already prompted
-    if (!result?.updateInfo || result.updateInfo.version === app.getVersion()) {
+    // Not the version numbers: a newer version Blanc may not install (outside
+    // its rollout, or another app's) is on the feed and nothing is downloading.
+    if (result?.isUpdateAvailable !== true) {
       showDialog({
         type: 'info',
         message: t('update.current.message'),
