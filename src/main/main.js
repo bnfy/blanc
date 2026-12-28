@@ -167,7 +167,10 @@ const nativeMediaPermissionOptions = {
   requestNativeMediaAccess: nativeMediaAccess.request,
   nativeMediaAccessState: nativeMediaAccess.state,
 };
-const { setupAutoUpdater, checkForUpdatesManually } = require('./updater');
+const { setupAutoUpdater, checkForUpdatesManually, isBlanc2Offered } = require('./updater');
+const { createBlanc2Move } = require('./blanc-2-move');
+const { createBlanc2Updater } = require('./blanc-2-updater');
+const { createOfferReader } = require('./blanc-2-offer-reader');
 const {
   sendLaunchPing,
   sendMahjongPlay,
@@ -16998,6 +17001,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     // setupPages derives the requesting window before invoking this hook,
     // using the same manual updater flow as the native menu.
     checkForUpdates: checkForUpdatesManually,
+    blanc2Offered: isBlanc2Offered,
     onDataChanged: refreshBookmarkFlags,
     restoreArchived: (id) => restoreArchivedEntry(id),
     // Start Page pins for the Start Page and the Favorites page. A private
@@ -18807,6 +18811,22 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     t: mainI18n.t,
     // Blanc Player: Restart to Update under the front site window's Island.
     notifyReady: isPlayer() ? playerUpdateReady : null,
+    // Blanc Player stays Blanc Player: it never becomes Blanc 2.
+    createBlanc2Move: isPlayer() ? null : ({ offerUrl, onProgress, holdBlanc1, ...deps }) => createBlanc2Move({
+      ...deps,
+      t: mainI18n.t,
+      // Not a persist: partition, so it lives in memory only.
+      readOffer: createOfferReader({ url: offerUrl, getSession: () => session.fromPartition('blanc-2-offer') }),
+      store: new JsonStore('blanc-2-move', { place: null, declinedAt: 0 }),
+      makeUpdater: (offer) => createBlanc2Updater({ offer, logger: deps.logger, onProgress, holdBlanc1 }),
+      translated: app.runningUnderARM64Translation === true,
+      context: () => ({
+        usesUblock: settings.getSettings().adblockProvider === 'ublock-origin',
+        // Electron can't say whether any passkey was saved, only that this Mac
+        // could save them; the text speaks of "passkeys you saved".
+        hasPasskeys: process.platform === 'darwin',
+      }),
+    }),
   });
   // A macOS update restart closes every window before it emits before-quit
   // (Electron's autoUpdater.quitAndInstall, which electron-updater's MacUpdater

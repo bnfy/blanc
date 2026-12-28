@@ -77,6 +77,12 @@ test('Settings update checks invoke the existing hook in the requesting runtime'
   assert.deepEqual(h.checks, ['background', 'foreground']);
 });
 
+test('Settings learns whether Blanc 2 is offered, and nothing else about it', () => {
+  const offered = (hooks) => { const h = harness(hooks); return h.handlers.get('pages:settings:get')(h.event()).blanc2Offered; };
+  assert.equal(offered(), false);
+  assert.equal(offered({ blanc2Offered: () => true }), true);
+});
+
 test('websites, other internal hosts, unowned surfaces and subframes cannot check updates', () => {
   const h = harness(); const check = h.handlers.get('pages:settings:check-for-updates');
   const child = h.event(); child.senderFrame = { url: 'blanc://settings/' };

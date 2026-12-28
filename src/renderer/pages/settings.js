@@ -4,6 +4,7 @@
     searchEngines,
     appIcons,
     appInfo,
+    blanc2Offered,
     capabilities,
     onePasswordAvailable,
     recentTabOrderAvailable,
@@ -156,10 +157,12 @@
     }
     document.getElementById('appAboutCard').hidden = false;
     const check = document.getElementById('checkForUpdates');
+    // Asking for Blanc 2 is a check by hand: both buttons do the same.
+    const moveToBlanc2 = document.getElementById('updateToBlanc2');
     if (typeof window.bowserPages.settings.checkForUpdates === 'function') {
-      check.hidden = false;
-      check.addEventListener('click', async () => {
-        check.disabled = true;
+      const buttons = [check, moveToBlanc2];
+      const checkNow = async () => {
+        for (const button of buttons) button.disabled = true;
         const status = document.getElementById('updateCheckStatus');
         status.textContent = '';
         try {
@@ -167,9 +170,12 @@
         } catch {
           status.textContent = t('settings.help.updateCheckFailed');
         } finally {
-          check.disabled = false;
+          for (const button of buttons) button.disabled = false;
         }
-      });
+      };
+      check.hidden = false;
+      moveToBlanc2.hidden = !blanc2Offered;
+      for (const button of buttons) button.addEventListener('click', checkNow);
     }
   }
 

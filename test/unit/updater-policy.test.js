@@ -99,3 +99,18 @@ test('reads the package marker from the installed resources when available', (t)
   fs.writeFileSync(path.join(dir, 'package-type'), 'rpm\n');
   assert.equal(mode(), 'linux-package');
 });
+
+test('a staging copy may read a rehearsal\'s Blanc 2 offer, under the feed\'s own rules', () => {
+  const at = (offer, more = {}) => resolveUpdaterPolicy({
+    isPackaged: true, platform: 'darwin', packageType: null,
+    env: { BLANC_UPDATE_CHANNEL: 'staging', BLANC_UPDATE_STAGING_URL: 'https://updates.example.test/feed', BLANC_2_OFFER_URL: offer, ...more },
+  });
+  assert.equal(at('https://updates.example.test/mac.json').blanc2OfferUrl, 'https://updates.example.test/mac.json');
+  assert.equal(at('').blanc2OfferUrl, null);
+  assert.equal(at('http://127.0.0.1:4810/mac.json').enabled, false, 'HTTP needs the loopback switch');
+  assert.equal(at('http://127.0.0.1:4810/mac.json', { BLANC_UPDATE_STAGING_ALLOW_HTTP: '1' }).blanc2OfferUrl, 'http://127.0.0.1:4810/mac.json');
+  assert.equal(at('http://example.test/mac.json', { BLANC_UPDATE_STAGING_ALLOW_HTTP: '1' }).enabled, false);
+  assert.match(at('nonsense').reason, /BLANC_2_OFFER_URL/);
+  const production = resolveUpdaterPolicy({ isPackaged: true, platform: 'darwin', packageType: null, env: { BLANC_2_OFFER_URL: 'https://updates.example.test/mac.json' } });
+  assert.equal(production.blanc2OfferUrl, undefined);
+});
