@@ -130,7 +130,11 @@ final class BlancSchemeHandlerTests: XCTestCase {
             .matches(in: html, range: NSRange(html.startIndex..., in: html))
             .map { (html as NSString).substring(with: $0.range(at: 1)) }
         XCTAssertFalse(named.isEmpty)
-        for path in named {
+        // The Blancmail invitation is desktop-only (StartPageBridge answers
+        // "blancmailPromo" with null), so the phone copy leaves its Ping art out,
+        // as chromium/tools/android-pages.test.mjs allows.
+        let desktopOnly: Set<String> = ["blancmail-ping-dark.png", "blancmail-ping-light.png"]
+        for path in named where !desktopOnly.contains(path) {
             let file = try XCTUnwrap(BlancPageResolver.resolvedFilename(host: "newtab", path: "/" + path), path)
             if BlancPageResolver.startGeneratedFiles.contains(file) { continue }
             let folder = BlancPageResolver.subdirectory(host: "newtab", filename: file)

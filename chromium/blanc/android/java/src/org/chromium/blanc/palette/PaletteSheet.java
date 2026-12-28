@@ -820,38 +820,71 @@ public final class PaletteSheet extends Dialog {
         List<QuickSwitcher.Result> results = search(query);
         boolean goesToMatch = QuickSwitcher.goTarget(query, results) != null;
         boolean isSearch = !query.isEmpty() && AddressInput.interpret(query).kind == AddressInput.Kind.SEARCH;
-        if (goesToMatch) resultRows(results);
-        if (isSearch) searchRow(query);
-        if (!goesToMatch) resultRows(results);
+        if (goesToMatch) resultRows(results, true);
+        if (isSearch) searchRow(query, !goesToMatch);
+        if (!goesToMatch) resultRows(results, false);
         if (mRows.isEmpty()) empty(R.string.blanc_ios_palette_no_matches);
     }
 
-    private void resultRows(List<QuickSwitcher.Result> results) {
+    private void resultRows(List<QuickSwitcher.Result> results, boolean highlightFirst) {
         for (QuickSwitcher.Result result : results) {
-            boolean remote = result.id.startsWith("remoteSpace:");
-            boolean group = remote || result.id.startsWith("group:") || result.id.startsWith("set:");
-            String subtitle = remote
-                    ? mActivity.getString(R.string.blanc_spaces_on_device, result.subtitle)
-                    : group ? mActivity.getResources().getQuantityString(R.plurals.blanc_newtab_groups_count, result.count, result.count)
-                    : result.subtitle;
-            View view = row(group ? R.drawable.blanc_palette_chevron_right : R.drawable.blanc_palette_globe,
-                    result.title, subtitle, false, v -> {
-                        open(result);
-                        dismiss();
-                    });
-            mRows.add(new Row(RowKind.RESULT, result.title, subtitle, false, view, null));
+            int icon = switch (result.source) {
+                case TAB -> R.drawable.blanc_palette_globe;
+                case PRIVATE_TAB -> R.drawable.blanc_grid_private;
+                case FAVORITE -> R.drawable.blanc_palette_bookmark;
+                case HISTORY -> R.drawable.blanc_palette_history;
+                case REMOTE -> R.drawable.blanc_palette_cloud;
+                case GROUP -> R.drawable.blanc_palette_chevron_right;
+                case SPACE, REMOTE_SPACE -> R.drawable.blanc_spaces_glyph;
+            };
+            String subtitle = switch (result.source) {
+                case GROUP, SPACE -> mActivity.getResources().getQuantityString(
+                        R.plurals.blanc_newtab_groups_count, result.count, result.count);
+                case REMOTE_SPACE -> mActivity.getString(R.string.blanc_spaces_on_device, result.subtitle);
+                case REMOTE -> result.subtitle;
+                case PRIVATE_TAB -> mActivity.getString(R.string.blanc_tab_private_label) + " · " + result.subtitle;
+                case TAB -> mActivity.getString(R.string.blanc_ios_tabs_open_tabs) + " · " + result.subtitle;
+                case FAVORITE -> mActivity.getString(R.string.blanc_pages_nav_bookmarks) + " · " + result.subtitle;
+                case HISTORY -> mActivity.getString(R.string.blanc_pages_nav_history) + " · " + result.subtitle;
+            };
+            if (result.source == QuickSwitcher.Source.SPACE) {
+                subtitle = mActivity.getString(R.string.blanc_spaces_menu_label) + " · " + subtitle;
+            }
+            switcherRow(RowKind.RESULT, icon, result.title, subtitle, highlightFirst, v -> {
+                open(result);
+                dismiss();
+            });
+            highlightFirst = false;
         }
     }
 
-    private void searchRow(String query) {
+    private void searchRow(String query, boolean highlighted) {
         SettingsStore settings = new SettingsStore(ContextUtils.getAppSharedPreferences());
         String title = mActivity.getString(R.string.blanc_context_menu_search_for, query);
         String engine = SearchEngines.label(settings.searchEngine());
-        View view = row(R.drawable.blanc_palette_search, title, engine, false, v -> {
+        switcherRow(RowKind.SEARCH, R.drawable.blanc_palette_search, title, engine, highlighted, v -> {
             mCallbacks.load(AddressInput.searchUrl(query, settings.searchTemplate()));
             dismiss();
         });
-        mRows.add(new Row(RowKind.SEARCH, title, engine, false, view, null));
+    }
+
+    /** The Return cue belongs only to the action Go will perform, never to a typed URL's suggestions. */
+    private void switcherRow(RowKind kind, int icon, String title, String subtitle, boolean highlighted,
+            View.OnClickListener click) {
+        LinearLayout view = row(icon, title, subtitle, highlighted, click);
+        view.setMinimumHeight(dp(50));
+        inset(view, 12, 2);
+        if (highlighted) {
+            TextView enter = text("\u21b5", 19, mStyle.text);
+            enter.setIncludeFontPadding(false);
+            enter.setGravity(Gravity.CENTER);
+            enter.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            enter.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x11), dp(7)));
+            LinearLayout.LayoutParams key = new LinearLayout.LayoutParams(dp(26), dp(22));
+            key.setMarginStart(dp(8));
+            view.addView(enter, key);
+        }
+        mRows.add(new Row(kind, title, subtitle, highlighted, view, null));
     }
 
     /** /space: bare, the menu; a name, that set, This Phone too; a new name, the editor. */
@@ -898,7 +931,7 @@ public final class PaletteSheet extends Dialog {
         List<QuickSwitcher.Tab> candidates = new ArrayList<>();
         for (boolean privateTabs : new boolean[] {false, true}) {
             for (TabStore.Entry tab : mTabs.entries(privateTabs)) {
-                candidates.add(new QuickSwitcher.Tab(tab.id, tab.title, tab.url, tab.groupId));
+                candidates.add(new QuickSwitcher.Tab(tab.id, tab.title, tab.url, tab.groupId, privateTabs));
             }
         }
         List<QuickSwitcher.Group> groups = new ArrayList<>();
@@ -906,7 +939,9 @@ public final class PaletteSheet extends Dialog {
         // History joins the switcher with Android's history search (after A2).
         List<QuickSwitcher.Page> pages = new ArrayList<>(mCallbacks.favorites());
         for (OtherDevices.Device device : OtherDevices.devices()) {
-            for (OtherDevices.Page tab : device.tabs) pages.add(new QuickSwitcher.Page(tab.url, tab.title, tab.url));
+            for (OtherDevices.Page tab : device.tabs) {
+                pages.add(new QuickSwitcher.Page(tab.url, tab.title, tab.url, device.name));
+            }
         }
         List<QuickSwitcher.RemoteSpace> remote = new ArrayList<>();
         for (JSONObject row : SyncedSpaces.remoteSpaces()) {
@@ -1165,10 +1200,11 @@ public final class PaletteSheet extends Dialog {
         view.setMinimumHeight(dp(48));
         view.setPadding(dp(10), 0, dp(10), 0);
         boolean received = icon == R.drawable.blanc_palette_sent;
-        boolean device = icon == R.drawable.blanc_palette_cloud;
-        ImageView symbol = icon(icon, received ? mStyle.raised : (selected || device ? mStyle.text : secondary()));
+        boolean device = icon == R.drawable.blanc_palette_cloud && subtitle.isEmpty();
+        boolean inverse = received || (selected && mode() == Mode.SWITCHER);
+        ImageView symbol = icon(icon, inverse ? mStyle.raised : (selected || device ? mStyle.text : secondary()));
         symbol.setBackground(TabAppearance.surface(
-                received ? mStyle.text : TabAppearance.tint(mStyle.text, device ? 0x15 : 0x0E), dp(10)));
+                inverse ? mStyle.text : TabAppearance.tint(mStyle.text, device ? 0x15 : 0x0E), dp(10)));
         symbol.setPadding(dp(5), dp(5), dp(5), dp(5));
         view.addView(symbol, new LinearLayout.LayoutParams(dp(32), dp(32)));
         LinearLayout words = new LinearLayout(mActivity);
