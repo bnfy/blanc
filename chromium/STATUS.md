@@ -21,6 +21,17 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-28 — Windows and Linux: the menu button can be seen on the Start Page's wallpaper in dark mode; unreleased.**
+  The button sits on the wallpaper but took its ink from light or dark mode, so in dark
+  mode it was 1.47:1 against the daytime Kickturn picture. The host now gives the strip the
+  band's tone (`data-band-tone`), which already colors the window's own buttons, and the button
+  is 8.72:1 on the day picture and 11.92:1 on the night one, in both modes. Found by looking at
+  build 992's Windows pictures. No patch changed. New checks: `native-menu-button-ink` (fails on
+  the Island before the change), `native-blanc-theme-move` (the one-time move from Champagne to
+  Blanc) and `native-profile-photo`; `native-about` allows the receipt's Runtime row. Measured on
+  the Mac Studio's prototype `macos-5e60333848129bff` with Liquid Glass off. In the side list the
+  button stands on the list's own surface and is unchanged.
+
 - **2026-12-27 — The Start Page cases wait for the page to be on show on Windows and Linux too; tests only.**
   Night `20261227-0400` failed newtab-layouts:85 on Windows and both Linux architectures, not on
   the Mac: the favorite was pinned and led the card, but focus wasn't on its pin. Since `27a972cb0`
