@@ -106,12 +106,12 @@ test('patch 0105 points the Windows beta\'s installer and updater at the Blanc a
   };
   const ui = added('chrome/updater/win/ui/resources/resources_en.rc');
   assert.match(ui, /#if defined\(BLANC_UPDATER_BRANDING\)/);
-  for (const [id, path] of [['IDI_APP', 'blanc/branding/win/blanc.ico'], ['IDB_ERROR_ILLUSTRATION', 'blanc/branding/win-beta/updater/error.bmp'],
+  for (const [id, path] of [['IDI_APP', 'blanc/branding/browser/blanc.ico'], ['IDB_ERROR_ILLUSTRATION', 'blanc/branding/win-beta/updater/error.bmp'],
     ['IDB_ERROR_ILLUSTRATION_DARK', 'blanc/branding/win-beta/updater/error_dark.bmp'], ['IDB_BACKGROUND_LIGHT', 'blanc/branding/win-beta/updater/background_light.bmp'],
     ['IDB_BACKGROUND_DARK', 'blanc/branding/win-beta/updater/background_dark.bmp']])
     assert.match(ui, new RegExp(`^\\+${id}\\s+(ICON|BITMAP)\\s+"${path.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}"$`, 'm'), id);
   const setup = added('chrome/updater/win/installer/installer.rc');
-  assert.match(setup, /IDI_MINI_INSTALLER\s+ICON\s+"blanc\/branding\/win\/blanc\.ico"/);
+  assert.match(setup, /IDI_MINI_INSTALLER\s+ICON\s+"blanc\/branding\/browser\/blanc\.ico"/);
   assert.match(setup, /IDB_LOGO\s+BITMAP\s+"blanc\/branding\/win-beta\/updater\/splash\.bmp"/);
   // The define, for the Windows beta only.
   for (const name of ['chrome/updater/win/ui/resources/BUILD.gn', 'chrome/updater/win/installer/BUILD.gn']) {

@@ -170,6 +170,7 @@
     "patches/0170-blanc-local-profile-photo.patch",
     "patches/0171-blanc-default-reader-network.patch",
     "patches/0172-blanc-documents-and-updates.patch",
-    "patches/0173-blanc-protected-media-asks.patch"
+    "patches/0173-blanc-protected-media-asks.patch",
+    "patches/0174-blanc-no-google-error-probe.patch"
   ]
 }

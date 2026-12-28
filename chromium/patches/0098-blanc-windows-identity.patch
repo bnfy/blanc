@@ -7,8 +7,8 @@ index 0cb780b..d093574 100644
  IDR_MAINFRAME       ICON                        "theme\google_chrome\google_chrome_for_testing\win\chrome.ico"
  #else
 -IDR_MAINFRAME       ICON                        "theme\chromium\win\chromium.ico"
-+// Blanc: the Sunrise icon (chromium/blanc/branding/win/blanc.ico).
-+IDR_MAINFRAME       ICON                        "..\..\blanc\branding\win\blanc.ico"
++// Blanc: the Sunrise 2 icon (chromium/blanc/branding/browser/blanc.ico).
++IDR_MAINFRAME       ICON                        "..\..\blanc\branding\browser\blanc.ico"
  #endif
  
  #endif    // English (U.S.) resources
@@ -21,8 +21,8 @@ index 40e0c27..1517cb1 100644
  IDR_MAINFRAME           ICON       "theme\\google_chrome\\google_chrome_for_testing\\win\\chrome.ico"
  #else
 -IDR_MAINFRAME           ICON       "theme\\chromium\\win\\chromium.ico"
-+// Blanc: the Sunrise icon (chromium/blanc/branding/win/blanc.ico).
-+IDR_MAINFRAME           ICON       "..\\..\\blanc\\branding\\win\\blanc.ico"
++// Blanc: the Sunrise 2 icon (chromium/blanc/branding/browser/blanc.ico).
++IDR_MAINFRAME           ICON       "..\\..\\blanc\\branding\\browser\\blanc.ico"
  #endif
  
  // Start a naming scheme to keep icons in order. A leading X is used to keep
