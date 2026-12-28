@@ -76,6 +76,7 @@ article { padding: var(--edge) var(--edge) 40px; }
 .tab h2 { font-size: 1.55rem; letter-spacing: -.02em; }
 section h2 { font-size: 1.05rem; letter-spacing: -.015em; }
 article p { color: var(--secondary); margin-top: 4px; }
+.swipe-start { margin-top: 14px; color: var(--ink); }
 section {
   margin-top: 14px;
   border-top: 1px solid var(--hairline);
@@ -109,3 +110,27 @@ aside {
 :root:not([data-presentation="tab"]) .tab,
 [data-presentation="tab"] .card { display: none; }
 [data-presentation="wide"] section { padding-left: 0; }
+
+/* The event keeps the same artwork and title when the lesson opens. */
+:root:not([data-teaser]) .teaser,
+[data-teaser] .scenes,
+[data-teaser] .intro { display: none; }
+[data-teaser] header {
+  aspect-ratio: 6 / 5;
+  padding-top: clamp(28px, 9vw, 56px);
+}
+@media (prefers-color-scheme: dark) {
+  [data-teaser] header { color: #fff3dc; }
+  [data-teaser] header::before { opacity: 1; }
+}
+.teaser h2 {
+  font-size: clamp(24px, 7vw, 40px);
+  line-height: 1.14;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.teaser p {
+  max-width: 42ch;
+  margin-top: 10px;
+  text-wrap: pretty;
+}
