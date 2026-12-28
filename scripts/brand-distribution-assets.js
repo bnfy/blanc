@@ -19,14 +19,10 @@ async function distributionAssets(emit, master, classicTile) {
     if (pages.start.files.includes(file)) await emit(`chromium/blanc/android/pages/start/${file}`, bytes);
   }
 
-  // These two browser-owned dialogs cannot fetch a renderer asset.
+  // The default-browser dialog's picture of Settings cannot fetch an asset.
+  // Its own logo and the Extensions page's are Sunrise 2, which this doesn't draw.
   const embedded = [
-    ['chromium/blanc/browser/ui/blanc_extensions_branding.h', [
-      await fs.readFile(path.join(root, 'src/renderer/pages/sunrise-mark.png')),
-    ]],
-    ['chromium/patches/0109-blanc-default-browser-dialog.patch', [
-      await resize(master, 384), await resize(master, 48),
-    ]],
+    ['chromium/patches/0109-blanc-default-browser-dialog.patch', [await resize(master, 48)]],
   ];
   for (const [file, images] of embedded) {
     const source = await fs.readFile(path.join(root, file), 'utf8');

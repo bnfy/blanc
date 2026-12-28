@@ -40,17 +40,18 @@ test('the C++ table, CSS and Settings have exactly the eight canonical theme IDs
   assert.deepEqual([...selectors], ids);
   assert.deepEqual([...header.matchAll(/\{VisualTheme::k\w+, "([^"]+)"\}/g)].map(m => m[1]), ids);
   assert.deepEqual(themes.map(theme => theme.id), ids);
-  assert.match(header, /ParseVisualTheme\(std::string_view id\)[^]*?if \(entry.id == id\)\s+return entry.theme;\s*}\s*return VisualTheme::kChampagne;/);
-  assert.match(browser('prefs/browser_prefs.cc'), /RegisterStringPref\("blanc.appearance.visual_theme", "champagne"\)/);
+  assert.match(header, /ParseVisualTheme\(std::string_view id\)[^]*?if \(entry.id == id\)\s+return entry.theme;\s*}\s*return VisualTheme::kGolden;/);
+  assert.match(browser('prefs/browser_prefs.cc'), /RegisterStringPref\("blanc.appearance.visual_theme", "golden"\)/);
   assert.match(browser('prefs/browser_prefs.cc'), /RegisterStringPref\("blanc.appearance.surface_style", "sunrise"\)/);
   const prefs = browser('extensions/api/settings_private/prefs_util.cc');
   assert.match(prefs, /\{"blanc\.appearance\.visual_theme", settings_api::PrefType::kString\},/);
   assert.match(prefs, /blanc::SetVisualTheme\(pref_service, blanc::ParseVisualTheme\(string_value\)\)/);
 });
 
-test('migration respects explicit Champagne and mirrors every new choice for old builds', () => {
+test('migration upgrades previous Champagne once and mirrors every new choice for old builds', () => {
+  assert.match(header, /if \(!prefs->GetBoolean\(kBlancThemeMigrated\)\)[^]*?GetString\(\) == "champagne"[^]*?SetString\(kVisualThemePref, "golden"\)/);
   assert.match(header, /if \(!prefs->GetUserPrefValue\(kVisualThemePref\)\)\s+SetVisualTheme\(prefs, ThemeFromSurfaceStyle\(legacy\)\)/);
-  assert.match(header, /return style == "neutral" \? VisualTheme::kMonochrome : VisualTheme::kChampagne;/);
+  assert.match(header, /return style == "neutral" \? VisualTheme::kMonochrome : VisualTheme::kGolden;/);
   assert.match(header, /return theme == VisualTheme::kMonochrome \? "neutral" : "sunrise";/);
   assert.match(header, /SetString\(kSurfaceStylePref, LegacySurfaceStyle\(theme\)\)/);
   assert.match(ui, /MigrateVisualTheme\(browser->GetProfile\(\)->GetOriginalProfile\(\)->GetPrefs\(\)\)/);
@@ -107,7 +108,7 @@ test('Settings follows live profile and system changes with the matching card an
     }
   }
   changed({visualTheme: 'constructor', theme: 'light', pageZoom: 1});
-  assert.equal(root.dataset.visualTheme, 'champagne');
+  assert.equal(root.dataset.visualTheme, 'golden');
 });
 
 // Stringify Lit's tagged templates, including the nested .map calls. Only
@@ -168,7 +169,7 @@ test('every miniature uses the light and dark workbench tokens and cushioned tra
   for (const [index, [, mode, style]] of layers.entries()) {
     const id = ids[Math.floor(index / 2)];
     assert.equal(mode, index % 2 ? 'dark' : 'light');
-    const selector = id === 'champagne' && mode === 'light' ? '/* Default: Champagne Light */' :
+    const selector = id === 'champagne' && mode === 'light' ? '/* Champagne Light */' :
         ':root' + (mode === 'dark' ? '[data-appearance="dark"]' : '') +
         '[data-theme="' + id.replace('muted-blues', 'mutedBlues') + '"] {';
     const table = workbench.split(selector)[1].split('}')[0];

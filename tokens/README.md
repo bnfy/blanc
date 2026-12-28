@@ -34,10 +34,10 @@ versa), which is exactly the hand-sync drift the substrate exists to prevent.
 ## Blanc 2.0 visual themes
 
 `visualThemes` is separate from the Electron `tokens` array. The fork stylesheet
-takes `data-visual-theme` (default `champagne`) and the resolved `data-theme`
+takes `data-visual-theme` (default `golden`, displayed as Blanc) and the resolved `data-theme`
 (`light` by default, `dark` or `private`) on the root element. It accepts
-`sunrise` and `neutral` as aliases for Champagne and Monochrome and keeps the
-Android Start Page's old CSS names. No page loads it yet. The mobile files
+`sunrise` and `neutral` as aliases for Blanc and Monochrome and keeps the
+Android Start Page's old CSS names. Blanc mirrors Blancmail’s `blancPalette` at 66308e9d (canvas = messageCanvas). Keep the stored ID `golden` for older clients. Verify the shared colors with `node --test tokens/contrast.test.mjs`. The mobile files
 expose `BlancTokens.visualThemes` keyed by id, appearance and role.
 
 The private plane swatches come from [§3.2](../docs/design-system/DESIGN-SYSTEM.md)

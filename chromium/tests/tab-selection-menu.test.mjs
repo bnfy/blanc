@@ -7,6 +7,10 @@ const source=fs.readFileSync(new URL('../blanc/island/adapter.js',import.meta.ur
 function fixture({selected=['a','b','c'],target='a',pill=false,split=false,rules={}}={}) {
  class Element {
   constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.attrs={};this.listeners={};this.offsetWidth=200;this.offsetHeight=300;}
+  contains(el){return this.children.includes(el);}
+  getBoundingClientRect(){return {top:0,left:0};}
+  getAttribute(key){return this.attrs[key];}
+  prepend(...children){this.children.unshift(...children);}
   setAttribute(key,value){this.attrs[key]=value;}
   addEventListener(name,fn){this.listeners[name]=fn;}
   append(...children){this.children.push(...children);}
@@ -28,16 +32,17 @@ function fixture({selected=['a','b','c'],target='a',pill=false,split=false,rules
  const prepare=vm.runInContext('({'+hostSource.slice(start,hostSource.indexOf('    selectTab:',start))+'}).prepareTabMenu',hostContext);
  vm.runInContext(hostSource.slice(hostSource.indexOf('  function clearSelection('),hostSource.indexOf('  function retainSelection(')),hostContext);
  const endTabMenu=vm.runInContext('({'+hostSource.slice(hostSource.indexOf('    endTabMenu:'),start)+'}).endTabMenu',hostContext);
- const api={getAllTabs:async()=>state,onOverlayHide:()=>{},
+ const api={startPinMenuState:async()=>null,getAllTabs:async()=>state,onOverlayHide:()=>{},
   selectedTabsMenuState:async()=>({canPlace:true,canMove:true,canMutate:true,canGroup:true,canQuiet:false,canReload:true,canCopy:true,...rules}),
   listWorkspaces:async()=>({items:[{id:'one',name:'One',active:true},{id:'reading',name:'Reading'}]}),
   prepareTabMenu:async id=>{calls.push(['prepare',id]);await prepare(id);},endTabMenu:()=>endTabMenu(),
   openIsland:async()=>calls.push(['openIsland']),
   runSelectedTabsAction:async(...args)=>calls.push(args)};
- const document={body,activeElement:null,createElement:tag=>new Element(tag),addEventListener:(name,fn)=>{listeners[name]=fn;}};
+ const document={body,activeElement:null,
+  getElementById:()=>({content:{querySelector:()=>({cloneNode:()=>new Element('svg')})}}),createElement:tag=>new Element(tag),addEventListener:(name,fn)=>{listeners[name]=fn;}};
  const dispatched=[];let overlay, forwarded;
- const parent={document:{getElementById:()=>({contentDocument:{querySelectorAll:()=>[{dataset:{tabId:'c'},dispatchEvent:event=>{dispatched.push(event);forwarded=overlay.open(event);}}]},contentWindow:{MouseEvent:class{constructor(type,options){Object.assign(this,options);}}}})},BlancPrototypeHost:{apiForDocument:()=>api,notice:message=>{throw Error(message);}}};
- const window={addEventListener:()=>{},blancI18n:{t:(key,values)=>key==='tabsMenu.header'?`${values.count} tabs`:key}};
+ const parent={document:{getElementById:()=>({getBoundingClientRect:()=>({left:10,top:8}),contentDocument:{querySelectorAll:()=>[{dataset:{tabId:'c'},dispatchEvent:event=>{dispatched.push(event);forwarded=overlay.open(event);}}]},contentWindow:{MouseEvent:class{constructor(type,options){Object.assign(this,options);}}}})},BlancPrototypeHost:{apiForDocument:()=>api,notice:message=>{throw Error(message);}}};
+ const window={frameElement:new Element('iframe'),addEventListener:()=>{},blancI18n:{t:(key,values)=>key==='tabsMenu.header'?`${values.count} tabs`:key}};
  vm.runInNewContext(source,{window,parent,document,location:{origin:'chrome://blanc-prototype',pathname:pill?'/index.html':'/overlay.html'},innerWidth:1000,innerHeight:800,Promise,setTimeout:fn=>fn()});
  const row={dataset:{tabId:target},closest:selector=>selector.includes('.tab-row')?row:null};
  const event={preventDefault(){},clientX:20,clientY:30,target:{closest:selector=>selector==='[data-tab-id]'?(pill?null:row):selector==='#islandPill'&&pill?{}:null}};
@@ -75,6 +80,7 @@ test('the resting pill always keeps its ordinary one-tab menu',async()=>{
  const f=fixture({pill:true});await f.open();
  assert.deepEqual(f.calls,[['openIsland']]);
  assert.equal(f.dispatched[0].blancSingleTabMenu,true);
+ assert.deepEqual([f.dispatched[0].clientX,f.dispatched[0].clientY],[10,22]);
  assert.ok(f.body.children.at(-1).children.some(b=>b.textContent==='Duplicate'));
 });
 

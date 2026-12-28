@@ -440,6 +440,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "content/public/browser/render_process_host.h"
 #include "content/public/browser/child_process_security_policy.h"
 #include "content/public/browser/restore_type.h"
+#include "content/public/browser/weak_document_ptr.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/render_widget_host_view.h"
@@ -2260,6 +2261,8 @@ class Owner : public base::SupportsUserData::Data,
   base::DictValue split_geometry;
   std::array<int, 2> split_corner_widths = {240, 240};
   std::vector<gfx::Rect> split_hit_regions;
+  // The pane the split was last laid out as active.
+  int split_active_pane = -1;
   std::string page_tint;
 
   // The tab's committed favicon as a data URL, encoded once per distinct
@@ -2641,6 +2644,11 @@ class Owner : public base::SupportsUserData::Data,
     UpdatePersistentSplitFocus(browser);
     SyncActive();
     SyncExtensionsPrivacy(this);
+    // Chromium moves a split's active pane without a layout, but the corner
+    // labels are laid out by which pane that is (AdjustSplitLayout).
+    if (!split_geometry.empty())
+      if (auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser))
+        browser_view->multi_contents_view()->InvalidateLayout();
     auto* host = view ? view->GetWebContents() : nullptr;
     if (host && host->GetLastCommittedURL() ==
         GURL("chrome://blanc-prototype/host.html") &&
@@ -9153,7 +9161,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       Reply(id, true, base::Value(TestProtectedHandoffs().Clone())); return;
     }
     if (quiet_method == "resetProtectedMedia" && quiet_args.empty()) {
-      ProtectedMediaDismissed().clear(); TestProtectedHandoffs().clear(); Reply(id, true, base::Value(true)); return;
+      ProtectedMediaDismissed().clear(); TestProtectedHandoffs().clear();
+      blanc::player::TestVideoServices().clear(); blanc::player::TestMusicServices().clear();
+      Reply(id, true, base::Value(true)); return;
     }
     // The Blanc Player handoff's pure rules (player_handoff_rules.h).
     if (quiet_method == "playerSiteFor" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
@@ -9193,6 +9203,12 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     }
     if (quiet_method == "addSharedVideoSiteForTest" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
       blanc::player::TestSharedVideoSites().insert(quiet_args[0].GetString()); Reply(id, true, base::Value(true)); return;
+    }
+    if (quiet_method == "addMusicServiceForTest" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      blanc::player::TestMusicServices().insert(quiet_args[0].GetString()); Reply(id, true, base::Value(true)); return;
+    }
+    if (quiet_method == "addVideoServiceForTest" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      blanc::player::TestVideoServices().insert(quiet_args[0].GetString()); Reply(id, true, base::Value(true)); return;
     }
     // The Electron profile importer (profile_import.inc): run it on a folder,
     // and read back what it wrote.
@@ -14081,6 +14097,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (method == "geometry" && (args.size() == 8 || args.size() == 10 || args.size() == 11) &&
         std::ranges::all_of(args, [](const auto& v) { return v.is_int(); })) {
       if (args.size() == 11) owner->geometry_width = args[10].GetInt();
+      const auto previous_corner_widths = owner->split_corner_widths;
       if (args.size() >= 10) {
         for (int i = 0; i < 2; ++i)
           owner->split_corner_widths[i] = std::clamp(args[8 + i].GetInt(), 36, 240);
@@ -14089,7 +14106,13 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           std::max(0, args[2].GetInt()), std::max(0, args[3].GetInt()));
       owner->interactive_bounds = gfx::Rect(args[4].GetInt(), args[5].GetInt(),
           std::max(0, args[6].GetInt()), std::max(0, args[7].GetInt()));
-      if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
+      if (auto* browser_view = BrowserViewFor(owner)) {
+        // BrowserView can reuse the same page bounds. Refresh the corner
+        // labels and hit regions even when the divider hasn't moved.
+        if (previous_corner_widths != owner->split_corner_widths)
+          browser_view->multi_contents_view()->InvalidateLayout();
+        browser_view->InvalidateLayout();
+      }
       reply(true, base::Value());
       return;
     }
@@ -17732,6 +17755,9 @@ void AdjustSplitLayout(const MultiContentsView* view, views::ProposedLayout* lay
   owner->split_geometry = base::DictValue().Set("mode", columns ? "columns" : rows ? "rows" : "focus")
       .Set("headers", std::move(headers)).Set("frames", std::move(frames)).Set("divider", encode(gutter))
       .Set("originX", origin.x() + 8).Set("usableWidth", std::max(1, card_width - 8));
+  // Draw the corners at their new sizes now, not at the next snapshot poll.
+  const int active_pane = view->GetActiveIndex();
+  if (std::exchange(owner->split_active_pane, active_pane) != active_pane) RefreshHostSoon(owner);
 }
 
 void StepExtensionsPillSlide(Owner* owner) {

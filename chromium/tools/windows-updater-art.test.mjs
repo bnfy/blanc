@@ -1,5 +1,5 @@
 // The Windows beta's installer and updater use Champagne artwork generated
-// by windows-updater-art.sh from the Sunrise and S2 masters.
+// by windows-updater-art.sh from the Blanc 2 mark and lockup.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -31,15 +31,13 @@ function bmp(bytes) {
   return {width: bytes.readInt32LE(18), height: bytes.readInt32LE(22), bits: bytes.readUInt16LE(28), header: bytes.readUInt32LE(14)};
 }
 
-test('the artwork uses the pinned Sunrise and light S2 masters', () => {
-  const sunrise = readJson('../assets/sunrise-mark.lock.json').master;
-  assert.equal(lock.source, sunrise.sha256);
-  assert.equal(lock.source, sha(fs.readFileSync(file(`../${sunrise.file}`))));
-  const dir = '../docs/design-system/wordmark/';
-  const wordmarks = readJson(dir + 'wordmarks.lock.json');
-  const name = 'blanc-wordmark-stacked-light.svg';
-  assert.equal(lock.wordmark, wordmarks[name]);
-  assert.equal(lock.wordmark, sha(fs.readFileSync(file(dir + name))));
+test('the artwork uses the same pinned 2 and wordmark as the browser', () => {
+  const {manifest} = readJson('blanc/island-assets.json');
+  for (const [pin, name] of [[lock.source, 'icons/blanc-2.svg'],
+      [lock.wordmark, 'pages/blanc-2-wordmark-light.svg']]) {
+    assert.equal(pin, manifest[name]);
+    assert.equal(pin, sha(fs.readFileSync(file('blanc/island/' + name))));
+  }
 });
 
 test('every updater image is pinned and the size Chromium expects', () => {
@@ -96,7 +94,7 @@ test('the Champagne canvas stays flat behind the controls and matches every opaq
 
 // Patch 0105: the Windows beta's updater resources name Blanc's art; every
 // other build keeps Chromium's.
-test('patch 0105 points the Windows beta\'s installer and updater at the Sunrise art', () => {
+test('patch 0105 points the Windows beta\'s installer and updater at the Blanc art', () => {
   const patch = fs.readFileSync(file('patches/0105-blanc-windows-updater-art.patch'), 'utf8');
   const lane = readJson('lanes/desktop.json').patches.map(p => p.split('/').pop());
   assert.equal(lane.indexOf('0105-blanc-windows-updater-art.patch'), lane.indexOf('0104-blanc-skip-chromium-welcome.patch') + 1);

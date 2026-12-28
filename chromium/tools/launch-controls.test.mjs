@@ -20,7 +20,7 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin === origin && url.pathname === '/ui-language.js')
-      return route.fulfill({contentType: 'text/javascript', body: "document.documentElement.dataset.visualTheme='champagne'" +
+      return route.fulfill({contentType: 'text/javascript', body: "document.documentElement.dataset.visualTheme='golden'" +
         (release ? ";document.documentElement.dataset.defaultKickturn='carve'" : '') +
         (platform ? `;document.documentElement.dataset.platform='${platform}'` : '')});
     // The native SurfaceStylesheet appends the desktop-only tour styles.
@@ -75,7 +75,8 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
         if (method === 'sheetHistory') values[method] = visits;
         if (method === 'archiveList') values[method] = archive;
         if (method === 'sheetDownloads') values[method] = downloads;
-        if (['archiveRestore', 'sheetDownload', 'sheetDownloadsClear'].includes(method)) calls.push([method, ...args]);
+        if (['archiveRestore', 'archiveForget', 'archiveClear', 'sheetDownload', 'sheetDownloadsClear'].includes(method))
+          calls.push([method, ...args]);
       }
       if (window.extensionFixture) {
         const fixture = window.extensionFixture;
@@ -96,10 +97,11 @@ async function open(t, path, {clockRead = {}, platform = null, desktop = 'MacInt
   return page;
 }
 
-async function openLibrary(t, name, {width = 1024, height = 740, mode = 'light', language = 'en',
+async function openLibrary(t, name, {width = 1024, height = 740, mode = 'light', language = 'en', desktop = 'MacIntel',
     visits = [], archive = [], downloads = [], children = []} = {}) {
   const favorites = name === 'bookmarks';
   const page = await open(t, favorites ? '/pages/bookmarks.html' : '/host.html', {
+    desktop,
     beforeLoad: page => page.addInitScript(({language, children, fixture}) => {
       window.__blancUiLanguage = language;
       if (location.pathname === '/pages/bookmarks.html') {
@@ -123,19 +125,313 @@ async function openLibrary(t, name, {width = 1024, height = 740, mode = 'light',
     }, name);
   }
   const panel = (favorites ? page : page.frameLocator('#sheet')).locator('.page');
-  await panel.locator(favorites ? '.fav-list > *' : '#list > *').first().waitFor();
+  const ready = favorites ? '.fav-list > *' : name === 'shortcuts' ? '.shortcut-row' : '#list > *';
+  await panel.locator(ready).first().waitFor();
   return {page, panel};
 }
 
-async function checkLibraryGlass(page, panel) {
+async function checkGlassAbove(page, panel) {
   const strip = page.frameLocator('#strip').locator('#islandPill[data-native-glass="on"]');
   assert.equal(await strip.evaluate(el => getComputedStyle(el, '::after').backgroundColor), 'rgba(0, 0, 0, 0)');
   const {y} = await panel.boundingBox();
   await page.waitForFunction(top => window.glassRects?.length &&
     window.glassRects.every(rect => rect.y + rect.height <= top), y);
+}
+
+async function checkLibraryGlass(page, panel) {
+  await checkGlassAbove(page, panel);
   assert.match(await panel.locator('h1').evaluate(el => getComputedStyle(el, '::before').backgroundImage),
     /icons\/blanc-2\.svg/);
 }
+
+async function playerNotice(t, state, {width = 900, height = 640, language = 'en', mode = 'light'} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(language => {
+    window.__blancUiLanguage = language;
+  }, language)});
+  await page.setViewportSize({width, height});
+  await page.emulateMedia({colorScheme: mode});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(() => {
+    window.blancPrototypeEvent('nativeGlass', true);
+    window.playerActions = [];
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      if (payload[1].startsWith('protectedMedia')) window.playerActions.push(payload[1]);
+      send(kind, payload);
+    };
+  });
+  const show = next => page.evaluate(async value => {
+    window.desktopFixture = {protectedMedia: {mode: 'player', ...value}};
+    await window.BlancPrototypeHost.refresh();
+  }, next);
+  await show(state);
+  const frame = page.locator('#protectedNotice');
+  const panel = page.frameLocator('#protectedNotice').locator('#protectedNotice');
+  await panel.locator('#protectedLater').waitFor();
+  return {page, panel, frame, show};
+}
+
+async function openHandoff(t, data, {width = 1040, height = 760, mode = 'light', language = 'en'} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(language => {
+    window.__blancUiLanguage = language;
+  }, language)});
+  await page.setViewportSize({width, height});
+  await page.emulateMedia({colorScheme: mode});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(async data => {
+    window.blancPrototypeEvent('nativeGlass', true);
+    window.spaceReplies = {tabHandoffGet: data, tabHandoffAccept: {ok: true}};
+    window.handoffActions = [];
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      const [, method, args] = payload;
+      if (['tabHandoffAccept', 'tabHandoffCancel'].includes(method)) window.handoffActions.push([method, ...args]);
+      send(kind, payload);
+    };
+    await window.BlancPrototypeHost.handoffSheet('show');
+  }, data);
+  const panel = page.frameLocator('#sheet').locator('.tab-handoff-page');
+  await panel.waitFor();
+  return {page, panel};
+}
+
+test('Tab Handoff keeps glass and previews local text only until the user confirms a destination', async t => {
+  const {page, panel} = await openHandoff(t, {
+    state: 'ready', profileName: 'Work', sourceBrowser: 'firefox', skippedCount: 1,
+    tabs: [{title: '<img src=x>', domain: 'www.example.test'}, {domain: 'docs.test', active: true}],
+  });
+  await panel.locator('#list').waitFor();
+  await checkGlassAbove(page, panel);
+  assert.match(await panel.locator('#summary').textContent(), /2 tabs from Firefox.*this Work window/);
+  assert.equal(await panel.locator('.title').first().textContent(), '<img src=x>');
+  assert.equal(await panel.locator('#list img').count(), 0);
+  assert.equal(await panel.locator('.tab-handoff-row:has(.tab-handoff-active) .title').textContent(), 'docs.test');
+  assert.match(await panel.locator('#skipped').textContent(), /1 unsupported/);
+  await panel.locator('#newWindow').press('Space');
+  assert.match(await panel.locator('#summary').textContent(), /a new Work window/);
+  assert.equal(await panel.locator('#accept').textContent(), 'Open in new window');
+  assert.deepEqual(await page.evaluate(() => window.handoffActions), []);
+  await panel.locator('#accept').click();
+  await panel.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.handoffActions), [['tabHandoffAccept', 'new-window']]);
+});
+
+test('Tab Handoff keeps retries usable and clears the preview and destination after a terminal error', async t => {
+  const {page, panel} = await openHandoff(t, {state: 'ready', tabs: [{domain: 'news.test'}]});
+  await page.evaluate(() => { window.spaceReplies.tabHandoffAccept = {ok: false, retryable: true}; });
+  await panel.locator('#accept').click();
+  await panel.locator('#error').waitFor();
+  assert.match(await panel.locator('#error').textContent(), /Try again/);
+  assert.ok(await panel.locator('#newWindow').isEnabled());
+  assert.ok(await panel.locator('#list').isVisible());
+  await page.evaluate(() => { window.spaceReplies.tabHandoffAccept = {ok: false}; });
+  await panel.locator('#accept').click();
+  await panel.locator('#list').waitFor({state: 'hidden'});
+  assert.equal(await panel.locator('#summary').textContent(), 'The tab handoff is unavailable.');
+  assert.ok(await panel.locator('#accept').isDisabled());
+  assert.equal(await panel.locator('.tab-handoff-row').count(), 0);
+  await panel.locator('#cancel').click();
+  await panel.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.handoffActions), [
+    ['tabHandoffAccept', 'current-window'], ['tabHandoffAccept', 'current-window'], ['tabHandoffCancel'],
+  ]);
+});
+
+test('Tab Handoff explains an expired link and Escape discards it without opening tabs', async t => {
+  const {page, panel} = await openHandoff(t, {state: 'error', error: 'invalid-expiry'});
+  await panel.locator('#error').waitFor();
+  assert.match(await panel.locator('#error').textContent(), /expired/);
+  assert.ok(await panel.locator('#accept').isHidden());
+  assert.equal(await panel.locator('#cancel').textContent(), 'Close');
+  await panel.locator('#cancel').press('Escape');
+  await panel.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.handoffActions), [['tabHandoffCancel']]);
+});
+
+test('Tab Handoff handles loading and a long translated list at narrow widths without losing dismissal', async t => {
+  const {page, panel} = await openHandoff(t, {state: 'loading'},
+    {width: 480, height: 540, mode: 'dark', language: 'de'});
+  assert.ok(await panel.locator('#accept').isDisabled());
+  assert.ok(await panel.locator('#newWindow').isHidden());
+  await page.evaluate(async () => {
+    window.spaceReplies.tabHandoffGet = {state: 'ready', tabs: Array.from({length: 100}, (_, i) => ({
+      title: 'X'.repeat(400), domain: i + '.test', active: i === 99,
+    }))};
+    await window.BlancPrototypeHost.handoffSheet('show');
+  });
+  await panel.locator('.tab-handoff-active').scrollIntoViewIfNeeded();
+  assert.equal(await panel.locator('.tab-handoff-row').count(), 100);
+  assert.notEqual(await panel.locator('#accept').textContent(), 'Open in this window');
+  assert.ok(await panel.locator('#list').evaluate(el => el.scrollTop > 0 && el.scrollWidth === el.clientWidth));
+  assert.ok(await panel.evaluate(el => el.scrollWidth === el.clientWidth));
+  await page.setViewportSize({width: 640, height: 480});
+  await panel.evaluate(el => { el.scrollTop = 0; });
+  for (const control of ['#newWindow', '#accept']) {
+    assert.ok(await panel.locator(control).evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return el.ownerDocument.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === el;
+    }), control);
+  }
+  await panel.locator('#newWindow').click();
+  await panel.locator('.sheet-close').click();
+  await panel.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.handoffActions), [['tabHandoffCancel']]);
+});
+
+test('Player notice sits under native glass without taking focus and keeps the installed actions distinct', async t => {
+  const {page, panel, frame, show} = await playerNotice(t, {
+    playerInstalled: true, alwaysOffered: true, site: 'netflix.com',
+  });
+  await checkGlassAbove(page, panel);
+  assert.equal(await frame.evaluate(el => document.activeElement === el), false);
+  const actions = panel.locator('button');
+  assert.deepEqual(await actions.allTextContents(), ['Not now', 'Always for netflix.com', 'Open in Blanc Player']);
+  await panel.evaluate(el => el.ownerDocument.fonts.ready);
+  assert.equal(await actions.evaluateAll(nodes => new Set(nodes.map(b => b.offsetTop)).size), 1);
+  assert.match(await panel.locator('.protected-message').evaluate(el =>
+    getComputedStyle(el, '::after').backgroundImage), /player-popcorn\.webp/);
+  await panel.locator('#protectedAlways').click();
+  await panel.locator('#protectedOpen').press('Enter');
+  await show({playerInstalled: true, privateTab: true});
+  await panel.getByText("Protected video doesn't play in private tabs.").waitFor();
+  assert.deepEqual(await actions.allTextContents(), ['Not now']);
+  assert.equal(await panel.evaluate(el => el.classList.contains('player-notice')), false);
+  await panel.locator('#protectedLater').click();
+  assert.deepEqual(await page.evaluate(() => window.playerActions),
+    ['protectedMediaAlways', 'protectedMediaOpen', 'protectedMediaDismiss']);
+  await show({mode: 'beta', blancInstalled: true});
+  await panel.getByText('Open in released Blanc').waitFor();
+  assert.deepEqual(await actions.allTextContents(), ['Not now', 'Open in released Blanc']);
+  assert.equal(await panel.evaluate(el => el.classList.contains('player-notice')), false);
+});
+
+test('Player notice keeps Cancel focused through progress changes and preserves retry and download actions', async t => {
+  const {page, panel, show} = await playerNotice(t, {installOffered: true}, {mode: 'dark'});
+  await panel.getByText('Install Blanc Player').click();
+  const progress = percent => show({installOffered: true, install: {stage: 'working', percent}});
+  await progress(-1);
+  const bar = panel.getByRole('progressbar', {name: 'Installing Blanc Player…'});
+  await bar.waitFor();
+  const cancel = panel.getByText('Cancel');
+  await cancel.focus();
+  for (const percent of [0, 62, -1, 100]) {
+    await progress(percent);
+    assert.equal(await bar.getAttribute('value'), percent < 0 ? null : String(percent));
+    assert.equal(await panel.locator('.protected-progress').textContent(), percent < 0 ? '' : percent + '%');
+    assert.equal(await cancel.evaluate(el => el.ownerDocument.activeElement === el), true);
+  }
+  await cancel.press('Enter');
+  await show({installOffered: true, install: {stage: 'failed'}});
+  await panel.getByText('Try again').click();
+  await panel.getByText('Get it from blanc.day').click();
+  await show({playerInstalled: false});
+  await panel.getByText('Get Blanc Player').click();
+  assert.deepEqual(await page.evaluate(() => window.playerActions), ['protectedMediaInstall',
+    'protectedMediaCancelInstall', 'protectedMediaInstall', 'protectedMediaOpen', 'protectedMediaOpen']);
+});
+
+test('Player notice wraps the full site and keeps actions reachable in short translated windows', async t => {
+  const site = 'streaming.' + 'a'.repeat(60) + '.example.org';
+  const {page, panel, frame} = await playerNotice(t, {playerInstalled: true, alwaysOffered: true, site},
+    {width: 396, height: 244, language: 'de'});
+  assert.ok((await panel.locator('#protectedAlways').textContent()).endsWith(site));
+  assert.equal(await panel.evaluate(el => el.ownerDocument.documentElement.lang), 'de');
+  await panel.evaluate(el => el.ownerDocument.fonts.ready);
+  assert.ok(await frame.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
+  assert.ok(await panel.evaluate(el => [...el.querySelectorAll('button'), el].every(node =>
+    node.scrollWidth <= node.clientWidth + 1)));
+  await panel.locator('#protectedOpen').click();
+  assert.deepEqual(await page.evaluate(() => window.playerActions), ['protectedMediaOpen']);
+  await page.setViewportSize({width: 540, height: 700});
+  await page.waitForFunction(() => {
+    const frame = document.getElementById('protectedNotice');
+    const panel = frame.contentDocument.getElementById('protectedNotice');
+    return panel.offsetWidth === 440 && panel.getBoundingClientRect().bottom <= frame.clientHeight;
+  });
+  await checkGlassAbove(page, panel);
+});
+
+test('Shortcuts sheet follows the Mac table, filters keycaps and clears before Escape dismisses', async t => {
+  const {page, panel} = await openLibrary(t, 'shortcuts');
+  await checkLibraryGlass(page, panel);
+  const search = panel.getByRole('searchbox');
+  const visible = panel.locator('.shortcut-row:visible');
+  const bindings = await panel.evaluate(async el =>
+    (await el.ownerDocument.defaultView.bowserPages.shortcuts.list()).rows);
+  assert.deepEqual(await panel.locator('.shortcut-keys').allTextContents(), bindings.map(row => row.keys));
+  assert.equal(await search.evaluate(el => el === el.ownerDocument.activeElement), true);
+  for (const query of ['cmd shift t', '⌘⇧T', 'Command + Shift + T', 'reopen closed']) {
+    await search.fill(query);
+    assert.deepEqual(await visible.locator('.shortcut-key').allTextContents(), ['⇧', '⌘', 'T']);
+  }
+  await search.fill('no-such-shortcut');
+  assert.equal(await visible.count(), 0);
+  assert.equal(await panel.getByRole('status').textContent(), 'No matches in this group');
+  await page.keyboard.press('Escape');
+  assert.equal(await search.inputValue(), '');
+  assert.equal(await panel.locator('.shortcut-keys:visible').count(), bindings.length);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !window.BlancPrototypeHost.sheetState().visible);
+});
+
+test('Shortcuts sheet groups desktop commands, keeps optional arguments and intrinsic pill widths', async t => {
+  const {page, panel} = await openLibrary(t, 'shortcuts', {mode: 'dark'});
+  const filters = panel.locator('.shortcut-filter');
+  await filters.first().press('ArrowDown');
+  const commands = panel.getByRole('button', {name: 'Slash Commands'});
+  assert.equal(await commands.getAttribute('aria-pressed'), 'true');
+  const tokens = panel.locator('.shortcut-token:visible');
+  const overlay = fs.readFileSync(new URL('overlay.js', assets), 'utf8');
+  const available = Array.from(overlay.matchAll(/\bcmd: '(\/[\w-]+)'/g), m => m[1])
+    .filter(key => !['/1password', '/dark-site', '/patron'].includes(key));
+  assert.deepEqual((await tokens.allTextContents()).sort(), available.sort());
+  const widths = await tokens.evaluateAll(nodes => Object.fromEntries(nodes.map(el => [el.textContent, el.offsetWidth])));
+  assert.ok(widths['/pin'] < widths['/downloads']);
+  const search = panel.getByRole('searchbox');
+  for (const [query, syntax] of [['/send', '/send [device]'], ['/glance', '/glance [text]'],
+    ['/workspace', '/space [name]']]) {
+    await search.fill(query);
+    assert.deepEqual(await panel.locator('.shortcut-command:visible').allTextContents(), [syntax]);
+  }
+  await panel.getByRole('button', {name: 'Clear search'}).click();
+  assert.equal(await tokens.count(), available.length);
+  await commands.press('End');
+  assert.deepEqual(await tokens.allTextContents(), ['!code']);
+  await filters.last().press('Home');
+  assert.equal(await filters.first().getAttribute('aria-pressed'), 'true');
+  await checkLibraryGlass(page, panel);
+});
+
+test('Shortcuts sheet keeps Windows and Linux alternatives distinct and fits translated narrow sheets', async t => {
+  for (const [desktop, language] of [['Win32', 'en'], ['Linux x86_64', 'de'], ['Win32', 'fr'],
+    ['Linux x86_64', 'it'], ['Win32', 'es'], ['Linux x86_64', 'pt-BR']]) {
+    const {page, panel} = await openLibrary(t, 'shortcuts', {desktop, language, width: 480, height: 530});
+    assert.equal(await panel.evaluate(el => el.ownerDocument.documentElement.lang), language);
+    const search = panel.getByRole('searchbox');
+    for (const [query, key] of [['Ctrl++', '+'], ['Ctrl+/', '/'], ['F5', 'F5']]) {
+      await search.fill(query);
+      const keys = panel.locator('.shortcut-keys:visible');
+      assert.equal(await keys.count(), 1, language + ' ' + query);
+      assert.equal(await keys.locator('.shortcut-key').last().textContent(), key);
+    }
+    await search.fill('Ctrl+F5');
+    assert.equal(await panel.locator('.shortcut-row:visible').count(), 0);
+    if (language === 'fr') {
+      await search.fill('prive');
+      assert.equal(await panel.locator('.shortcut-token:visible').textContent(), '/private');
+    }
+    await search.fill('');
+    assert.deepEqual(await panel.evaluate(el => [el, ...el.querySelectorAll('#sections, .shortcut-row')]
+      .filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.className)), [], language);
+    await panel.locator('.shortcut-filter').first().press('End');
+    assert.equal(await panel.locator('.shortcut-filter').last().evaluate(el => {
+      const bounds = el.parentElement.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      return rect.left >= bounds.left && rect.right <= bounds.right + 1;
+    }), true);
+    await page.close();
+  }
+});
 
 test('Favorites keeps folder navigation, selection and live search in its own tab', async t => {
   const item = {id: 7, key: 'b:7', title: 'Studio notes', url: 'https://example.test/notes'};
@@ -188,6 +484,340 @@ test('History filters visits, keeps navigation visible and restores archived tab
   assert.deepEqual(await page.evaluate(() => window.libraryFixture.calls), [['archiveRestore', '37']]);
 });
 
+async function openDevices(t, {privateTab = false, glass = true} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(privateTab => {
+    if (window !== top) return;
+    const now = Date.now();
+    window.desktopFixture = {tabs: [
+      {id: '1', title: 'Blanc Browser', url: 'https://blanc.day/features', canSend: !privateTab, private: privateTab},
+      {id: '2', title: 'Design systems for small teams', url: 'https://linear.app/'},
+      {id: '3', title: 'Type specimens', url: 'https://fonts.google.com/'},
+    ]};
+    const phone = {name: 'iPhone 16 Pro', platform: 'ios'};
+    const mac = {name: 'MacBook Air', platform: 'darwin'};
+    window.deviceFixture = {
+      calls: [],
+      devices: [
+        {...phone, deviceId: 'phone', updatedAt: now - 300000, groups: [{id: 'g', name: 'Travel'}],
+          tabs: [{title: 'Weekend in Montréal', url: 'https://lonelyplanet.com/', groupId: 'g'},
+            {title: 'Old Port of Montréal', url: 'https://maps.apple.com/', groupId: 'g', pinned: true}]},
+        {...mac, deviceId: 'mac', updatedAt: now - 7200000, groups: [],
+          tabs: [{title: 'Photos', url: 'https://photos.google.com/'}]},
+      ],
+      inbox: [{id: 's1', title: 'A field guide to typography', url: 'https://typography.com/',
+        fromName: mac.name, sentAt: now - 480000}],
+      targets: [{...phone, id: 'phone'}, {...mac, id: 'mac'}, {name: 'Pixel 9', id: 'pixel', platform: 'android'}],
+    };
+    window.spaceReplies = {listFavorites: [], listHistory: []};
+    window.BlancBrowserApi.invoke = async method => method === 'bangs' ? {enabled: false} : null;
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      const [, method, args] = payload;
+      const f = window.deviceFixture;
+      if (method === 'syncSurface') {
+        const [op, values] = args;
+        window.spaceReplies.syncSurface = {listRemoteDevices: f.devices, listSentToThisDevice: f.inbox,
+          listSendTargets: f.targets}[op] ?? [];
+        if (op === 'hideSentItem') {
+          f.calls.push([op, ...values]);
+          window.spaceReplies.syncSurface = f.inbox.find(item => item.id === values[0]);
+          f.inbox = f.inbox.filter(item => item.id !== values[0]);
+        }
+      }
+      if (method === 'sendTabToDevice') window.spaceReplies.sendTabToDevice = {status: 'sent'};
+      if (['sendTabToDevice', 'createTab'].includes(method)) f.calls.push([method, ...args]);
+      send(kind, payload);
+    };
+  }, privateTab)});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(glass => {
+    if (glass) window.blancPrototypeEvent('nativeGlass', true);
+    return window.BlancPrototypeHost.api.openIsland();
+  }, glass);
+  const panel = page.frameLocator('#overlay').locator('#islandPanel');
+  await panel.locator('#footerDevices').click();
+  await panel.locator('.sent-row').waitFor();
+  return {page, panel};
+}
+
+test('Other devices keeps glass, inbox actions, grouped pins and keyboard focus at narrow widths', async t => {
+  const {page, panel} = await openDevices(t);
+  const count = panel.locator('#footerDevicesCount');
+  assert.equal(await count.innerText(), '1');
+  assert.match(await panel.locator('.sent-row .row-sub').innerText(), /^From MacBook Air · /);
+  await panel.locator('.sent-dismiss').press('Enter');
+  await panel.locator('.sent-row').waitFor({state: 'detached'});
+  assert.ok(await panel.locator('#footerDevices').evaluate(el => el === document.activeElement));
+  assert.equal(await count.innerText(), '2');
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls), [['hideSentItem', 's1']]);
+  const header = panel.locator('[data-device-id="phone"]');
+  await header.press('Space');
+  assert.equal(await header.getAttribute('aria-expanded'), 'true');
+  assert.ok(await header.evaluate(el => el === document.activeElement));
+  assert.equal(await header.locator('[data-icon="smartphone"]').count(), 1);
+  assert.equal(await panel.locator('[data-device-id="mac"] [data-icon="laptop"]').count(), 1);
+  const first = panel.locator('.remote-row').first();
+  assert.equal(await first.locator('.row-tag').innerText(), 'Travel');
+  assert.equal(await first.locator('.row-remote-pin').count(), 1);
+  await page.setViewportSize({width: 1024, height: 384});
+  assert.ok(await panel.evaluate(el => el.querySelector('#islandList').clientHeight >= 64 &&
+    el.querySelector('#islandFooter').getBoundingClientRect().bottom <= innerHeight));
+  await page.setViewportSize({width: 420, height: 680});
+  assert.ok(await panel.evaluate(el => document.documentElement.dataset.nativeGlass === 'on' &&
+    getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+    [el, el.querySelector('#islandDrawer')].every(node => node.scrollWidth <= node.clientWidth)));
+  await first.press('Enter');
+  await page.waitForFunction(() => window.deviceFixture.calls.length === 2);
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls[1].slice(0, 2)),
+    ['createTab', 'https://maps.apple.com/']);
+});
+
+test('Other devices opens an incoming page once without triggering dismissal twice', async t => {
+  const {page, panel} = await openDevices(t);
+  await panel.locator('.sent-row .row-primary').press('Enter');
+  await page.waitForFunction(() => window.deviceFixture.calls.length === 2);
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls),
+    [['hideSentItem', 's1'], ['createTab', 'https://typography.com/']]);
+});
+
+test('Send Tab includes send-only devices, requires a choice and keeps the exact name shortcut', async t => {
+  const {page, panel} = await openDevices(t);
+  const input = panel.locator('#addressInput');
+  await panel.locator('.send-tab').click();
+  await panel.locator('.send-target').first().waitFor();
+  assert.equal(await panel.locator('.send-target').count(), 3);
+  assert.equal(await panel.locator('.send-site').innerText(), 'blanc.day');
+  await input.fill('/send pix');
+  await input.press('Enter');
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls), []);
+  await input.press('ArrowDown');
+  assert.equal(await panel.locator('.send-target.active').innerText(), 'Pixel 9');
+  await input.press('Enter');
+  await panel.getByText('Sent to Pixel 9.', {exact: true}).waitFor();
+  await input.fill('/send macbook AIR');
+  await input.press('Enter');
+  await panel.getByText('Sent to MacBook Air.', {exact: true}).waitFor();
+  await input.fill('/send');
+  await input.press('Enter');
+  await panel.locator('.send-target').first().click();
+  await panel.getByText('Sent to iPhone 16 Pro.', {exact: true}).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls),
+    [['sendTabToDevice', 1, 'pixel'], ['sendTabToDevice', 1, 'mac'], ['sendTabToDevice', 1, 'phone']]);
+});
+
+test('Send Tab never guesses between same-name devices or exposes private tabs', async t => {
+  const {page, panel} = await openDevices(t);
+  const input = panel.locator('#addressInput');
+  await page.evaluate(() => { window.deviceFixture.targets[2].name = 'MacBook Air'; });
+  await input.fill('/send MacBook Air');
+  await panel.locator('.send-target').last().waitFor();
+  await input.press('Enter');
+  assert.equal(await panel.locator('.send-target').count(), 2);
+  await panel.locator('.send-back').click();
+  await panel.locator('.send-tab').waitFor();
+  await input.fill('/send ');
+  await panel.locator('.send-target').first().waitFor();
+  await input.press('Escape');
+  await panel.locator('.send-tab').waitFor();
+  await page.evaluate(() => { window.deviceFixture.targets = []; });
+  await input.fill('/send ');
+  await panel.getByText('No other devices', {exact: true}).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls), []);
+  const {panel: privatePanel} = await openDevices(t, {privateTab: true});
+  assert.equal(await privatePanel.locator('.send-tab').count(), 0);
+  await privatePanel.locator('#addressInput').fill('/send ');
+  assert.equal(await privatePanel.locator('.send-picker, .command-row').count(), 0);
+});
+
+test('Send Tab ignores late replies when the user changes their query', async t => {
+  const {page, panel} = await openDevices(t);
+  const input = panel.locator('#addressInput');
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      if (payload[1] === 'syncSurface' && payload[2][0] === 'listSendTargets') {
+        window.finishTargets = () => send(kind, payload);
+      } else send(kind, payload);
+    };
+  });
+  await input.fill('/send Pixel 9');
+  await input.press('Enter');
+  await input.fill('/history');
+  await page.evaluate(() => window.finishTargets());
+  await panel.locator('.command-row.active').waitFor();
+  assert.equal(await input.inputValue(), '/history');
+  assert.deepEqual(await page.evaluate(() => window.deviceFixture.calls), []);
+});
+
+test('Other devices and incoming pages fit the Start Page cards with long names', async t => {
+  const page = await open(t, '/pages/newtab.html', {beforeLoad: p => p.addInitScript(() => {
+    const name = 'Studio MacBook Pro '.repeat(6);
+    const tab = {title: 'Notes on typography '.repeat(12), url: 'https://fonts.google.com/'};
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      const [id, method] = payload;
+      const overrides = {
+        widgetsRead: {devices: true},
+        sentItems: [{id: 'page', ...tab, fromName: name, sentAt: Date.now()}],
+        remoteDevices: [{deviceId: 'book', name, tabs: [tab]}],
+      };
+      if (kind === 'blancNewTab' && method in overrides)
+        return queueMicrotask(() => window.blancNewTabReply(id, true, overrides[method]));
+      send(kind, payload);
+    };
+  })});
+  for (const row of ['.sent-item', '.remote-device']) {
+    const card = page.locator(row);
+    await card.waitFor();
+    assert.ok(await card.evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+  assert.equal(await page.locator('.sent-dismiss').evaluate(el => getComputedStyle(el).opacity), '1');
+  assert.equal(await page.locator('.remote-device-glyph').evaluate(el => el.getBoundingClientRect().width), 26);
+});
+
+test('Send Tab from the tab menu uses the clicked page and the recipient ID', async t => {
+  const {page, row, menu} = await openTabActions(t);
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      const [, method, args] = payload;
+      if (method === 'syncSurface') window.spaceReplies.syncSurface = args[0] === 'listSendTargets'
+        ? [{id: 'phone', name: 'Travel phone', platform: 'ios'}] : [];
+      if (method === 'sendTabToDevice') {
+        window.sentTab = args;
+        window.spaceReplies.sendTabToDevice = {status: 'sent'};
+      }
+      send(kind, payload);
+    };
+  });
+  await row.click({button: 'right'});
+  await menu.getByText('Send to Device').click();
+  assert.equal(await menu.locator('.prototype-tab-menu-header').innerText(), 'studio.test');
+  await menu.locator('button:has([data-icon="smartphone"])').press('Enter');
+  await page.waitForFunction(() => window.sentTab);
+  assert.deepEqual(await page.evaluate(() => window.sentTab), [2, 'phone']);
+});
+
+async function openRecovery(t, {privateTab = false} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(privateTab => {
+    if (window !== top) return;
+    const site = {title: 'Field notes', url: 'https://example.test/' + 'notes/'.repeat(40)};
+    window.desktopFixture = {
+      tabs: [{id: '1', title: 'Start Page', url: 'blanc://newtab/', private: privateTab}],
+      closed: [
+        {id: '3', title: 'Reading '.repeat(30), window: true, tabCount: 12, closedAt: Date.now() - 5000},
+        {...site, id: '4', closedAt: Date.now()},
+      ],
+    };
+    window.spaceReplies = {listFavorites: [], listHistory: [], archiveNotice: {count: 2},
+      archiveList: [{...site, id: '8', archivedAt: Date.now()}]};
+    window.BlancBrowserApi.invoke = async method => method === 'bangs' ? {enabled: false} : null;
+    window.recoveryCalls = [];
+    const send = window.chrome.send;
+    window.chrome.send = (kind, payload) => {
+      const [, method, args] = payload;
+      if (['archiveNoticeDone', 'archiveRestore', 'forgetClosedEntry', 'reopenClosedEntry', 'clearClosedEntries'].includes(method))
+        window.recoveryCalls.push([method, ...args]);
+      if (method === 'forgetClosedEntry')
+        window.desktopFixture.closed = window.desktopFixture.closed.filter(e => e.id !== args[0]);
+      if (method === 'clearClosedEntries') window.desktopFixture.closed = [];
+      send(kind, payload);
+    };
+  }, privateTab)});
+  await page.setViewportSize({width: 520, height: 680});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(() => {
+    window.blancPrototypeEvent('nativeGlass', true);
+    return window.BlancPrototypeHost.api.openIsland();
+  });
+  const panel = page.frameLocator('#overlay').locator('#islandPanel');
+  await panel.locator('.archive-notice').waitFor();
+  return {page, panel};
+}
+
+test('Recently closed keeps the glass panel, complete counts and separate keyboard actions', async t => {
+  const {page, panel} = await openRecovery(t);
+  const toggle = panel.locator('.closed-band .ghead-toggle');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  await toggle.press('Space');
+  await page.setViewportSize({width: 420, height: 680});
+  const count = panel.locator('.closed-count');
+  assert.equal(await count.innerText(), '12 tabs');
+  assert.ok(await count.evaluate(el => el.scrollWidth <= el.clientWidth));
+  assert.ok(await toggle.locator('.ghead-name').evaluate(el => el.scrollWidth <= el.clientWidth));
+  assert.ok(await panel.evaluate(el => document.documentElement.dataset.nativeGlass === 'on' &&
+    getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' && el.scrollWidth <= el.clientWidth));
+  const row = panel.locator('.closed-row').first();
+  assert.equal(await row.locator('.row-title').innerText(), 'Field notes');
+  assert.equal(await row.getByRole('button').count(), 2);
+  await row.locator('.closed-forget').press('Enter');
+  await panel.locator('.closed-band .ghead-n').getByText('1', {exact: true}).or(
+    panel.locator('.closed-band .ghead-n', {hasText: /^1$/})).first().waitFor();
+  assert.match(await row.locator('.closed-forget').getAttribute('aria-label'), /12 tabs/);
+  await row.locator('.row-primary').press('Enter');
+  await page.waitForFunction(() => window.recoveryCalls.length === 2);
+  assert.deepEqual(await page.evaluate(() => window.recoveryCalls),
+    [['forgetClosedEntry', '4'], ['reopenClosedEntry', '3']]);
+});
+
+test('Clearing closed tabs leaves the archive available through the one-time notice', async t => {
+  const {page, panel} = await openRecovery(t);
+  await panel.locator('.closed-band .ghead-toggle').click();
+  await panel.locator('.closed-clear').click();
+  await panel.locator('.closed-band').waitFor({state: 'detached'});
+  await panel.locator('.archive-notice-view').click();
+  const sheet = page.frameLocator('#sheet').locator('.page');
+  await sheet.locator('#viewArchived[aria-pressed="true"]').waitFor();
+  await sheet.locator('.archived-restore').waitFor();
+  await checkLibraryGlass(page, sheet);
+  assert.deepEqual(await page.evaluate(() => window.recoveryCalls), [['clearClosedEntries'], ['archiveNoticeDone']]);
+});
+
+test('Archived search hits retain their source for long URLs and stay out of private search', async t => {
+  for (const privateTab of [false, true]) {
+    const {page, panel} = await openRecovery(t, {privateTab});
+    await panel.locator('.archive-notice-dismiss').click();
+    await panel.locator('.archive-notice').waitFor({state: 'detached'});
+    await panel.locator('#addressInput').fill('Field notes');
+    const result = panel.locator('[data-result-kind="archived"]');
+    await panel.locator('[data-result-kind]').first().waitFor();
+    if (privateTab) {
+      assert.equal(await result.count(), 0);
+    } else {
+      assert.equal(await result.locator('.row-tag').innerText(), 'Archived');
+      await result.click();
+      await page.waitForFunction(() => window.recoveryCalls.some(([method]) => method === 'archiveRestore'));
+      assert.deepEqual(await page.evaluate(() => window.recoveryCalls), [['archiveNoticeDone'], ['archiveRestore', '8']]);
+    }
+  }
+});
+
+test('Archive keeps Restore and time visible, with no bulk clear on a filtered or empty list', async t => {
+  const entry = {id: '19', title: 'A long title '.repeat(14), url: 'https://example.test/',
+    spaceName: 'Space'.repeat(50), archivedAt: Date.now()};
+  const {page, panel} = await openLibrary(t, 'history', {width: 590, height: 560, archive: [entry]});
+  await panel.locator('#viewArchived').click();
+  const row = panel.locator('.archived-row');
+  assert.equal(await panel.locator('.archive-count').innerText(), '1');
+  assert.ok(await row.evaluate(el => {
+    const actions = el.querySelector('.actions');
+    const time = el.querySelector('.meta > span');
+    return getComputedStyle(actions).opacity === '1' && getComputedStyle(time).visibility === 'visible' &&
+      time.scrollWidth <= time.clientWidth && time.getBoundingClientRect().right < actions.getBoundingClientRect().left &&
+      el.scrollWidth <= el.clientWidth;
+  }));
+  await panel.locator('#search').fill('title');
+  await panel.locator('#clearArchive').waitFor({state: 'hidden'});
+  await row.locator('.danger').click();
+  await panel.locator('#search').fill('');
+  await panel.locator('#clearArchive').waitFor();
+  await page.evaluate(() => { window.libraryFixture.archive = []; });
+  await panel.locator('#clearArchive').click();
+  assert.match(await panel.locator('.archive-hint').innerText(), /Settings → Appearance/);
+  assert.ok(await panel.locator('#clearArchive').isHidden());
+  assert.deepEqual(await page.evaluate(() => window.libraryFixture.calls), [['archiveForget', '19'], ['archiveClear']]);
+});
+
 test('Downloads keeps progress, filename suffix, keyboard focus and file actions at compact widths', async t => {
   const download = {id: '8', url: 'https://example.test/file', state: 'progressing',
     filename: 'Portfolio'.repeat(22) + '.pdf', receivedBytes: 13, totalBytes: 100};
@@ -215,7 +845,7 @@ test('Downloads keeps progress, filename suffix, keyboard focus and file actions
 });
 
 async function openExtensions(t, {empty = false, glass = true, width = 1200, height = 760,
-    mode = 'light', language = 'en', theme = 'champagne', fixture} = {}) {
+    mode = 'light', language = 'en', theme = 'golden', fixture} = {}) {
   const capabilities = {canToggle: true, canRemove: true, canAllowPrivate: true, canChangeSiteAccess: true};
   const item = {id: 'a'.repeat(32), name: 'Reading List', source: 'store', status: 'on', on: true, runnable: true};
   const detail = {version: '1.0', description: 'Save pages to read later.', warnings: [], capabilities,
@@ -382,6 +1012,24 @@ async function openVerticalTabs(t, {desktop = 'MacIntel', width = 248, language 
   return {page, strip, rail};
 }
 
+test('internal pages share the orange 2 in Vertical Tabs, with no legacy mask', async t => {
+  const {page, rail} = await openVerticalTabs(t);
+  await page.evaluate(async () => {
+    window.desktopFixture.tabs.push({id: '8', url: 'blanc://shortcuts/', title: 'Shortcuts'});
+    await window.BlancPrototypeHost.refresh();
+  });
+  const icon = rail.locator('.favicon.internal');
+  await icon.waitFor();
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({colorScheme});
+    const paint = await icon.evaluate(el => {
+      const s = getComputedStyle(el);
+      return [s.backgroundImage, s.maskImage, s.borderRadius];
+    });
+    assert.deepEqual(paint, ['url("' + origin + '/icons/blanc-2.svg")', 'none', '0px']);
+  }
+});
+
 test('Vertical Tabs share Island pins, keep keyboard actions and stay solid under Mac glass', async t => {
   const {page, strip, rail} = await openVerticalTabs(t);
   const pins = rail.locator('[data-tiles] .vertical-tab-row');
@@ -416,6 +1064,179 @@ test('Vertical Tabs share Island pins, keep keyboard actions and stay solid unde
   assert.equal(await panel.evaluate(e => getComputedStyle(e).backgroundColor), 'rgba(0, 0, 0, 0)');
   assert.deepEqual(await panel.locator('[data-tiles] .active .monochrome').evaluate(e =>
     [e.offsetWidth, getComputedStyle(e).filter]), await icon.evaluate(e => [e.offsetWidth, getComputedStyle(e).filter]));
+});
+
+async function openFind(t, language = 'en') {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(language => {
+    window.__blancUiLanguage = language;
+    const send = window.chrome.send;
+    window.findCalls = [];
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (method === 'find' || method === 'stopFind') window.findCalls.push([method, ...args]);
+      send(kind, [id, method, args]);
+    };
+  }, language)});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(() => {
+    window.blancPrototypeEvent('nativeGlass', true);
+    return window.BlancPrototypeHost.api.openFindBar();
+  });
+  const bar = page.frameLocator('#overlay').locator('#findBar');
+  await bar.waitFor();
+  const result = (...args) => page.evaluate(args => window.BlancPrototypeHost.findResult(1, ...args), args);
+  return {page, bar, result, input: bar.getByRole('searchbox'), count: bar.locator('#findCount'),
+    prev: bar.locator('#findPrevBtn'), next: bar.locator('#findNextBtn'), status: bar.getByRole('status')};
+}
+
+test('Find in Page distinguishes a final miss from a pending search and clears stale feedback', async t => {
+  const {page, bar, input, count, result, prev, next, status} = await openFind(t);
+  assert.ok(await input.evaluate(el => el.matches(':focus')));
+  assert.ok(await next.isDisabled() && await prev.isDisabled());
+  const bounds = await bar.boundingBox();
+  await input.fill('island');
+  await result(0, 0, false);
+  assert.equal(await count.textContent(), '');
+  await result(1, 2, false);
+  assert.equal(await status.textContent(), '');
+  await result(1, 3, true);
+  assert.equal(await count.textContent(), '1/3');
+  assert.equal((await count.boundingBox()).height, 24);
+  assert.equal(await status.textContent(), 'Match 1 of 3');
+  await input.press('Enter');
+  await input.press('Shift+Enter');
+  await next.click();
+  await prev.click();
+  assert.ok(await input.evaluate(el => el.matches(':focus')));
+  await input.press('Tab');
+  assert.ok(await prev.evaluate(el => el.matches(':focus')));
+  assert.deepEqual(await page.evaluate(() => window.findCalls), [
+    ['find', 1, 'island', true, true],
+    ...[true, false, true, false].map(forward => ['find', 1, 'island', forward, false]),
+  ]);
+  await input.fill('islands');
+  assert.equal(await count.textContent(), '');
+  await result(0, 0, true);
+  assert.equal(await count.textContent(), 'No matches');
+  assert.equal(await status.textContent(), 'No matches');
+  assert.ok(await next.isDisabled() && await prev.isDisabled());
+  assert.deepEqual(await bar.boundingBox(), bounds);
+  await input.fill('');
+  await result(1, 2, true);
+  assert.equal(await status.textContent(), '');
+  assert.equal(await count.textContent(), '');
+  assert.deepEqual(await page.evaluate(() => window.findCalls.at(-1)), ['stopFind', 1]);
+  await input.press('Escape');
+  await bar.waitFor({state: 'hidden'});
+});
+
+test('Find in Page fits a narrow window, preserves the glass Island and resets on close', async t => {
+  const {page, bar, input, count, result, next} = await openFind(t, 'it');
+  await page.setViewportSize({width: 320, height: 440});
+  await input.fill('blanc');
+  await result(0, 0, true);
+  assert.equal(await count.textContent(), 'Nessun risultato');
+  assert.ok(await count.evaluate(el => el.scrollWidth <= el.clientWidth));
+  for (const control of [input, next, bar.locator('#findCloseBtn')]) {
+    const box = await control.boundingBox();
+    assert.ok(box.width >= 28 && box.x >= 0 && box.x + box.width <= 320);
+  }
+  await checkGlassAbove(page, bar);
+  assert.notEqual(await bar.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  await bar.locator('#findCloseBtn').click();
+  await bar.waitFor({state: 'hidden'});
+  await page.evaluate(() => window.BlancPrototypeHost.api.openFindBar());
+  await bar.waitFor();
+  assert.equal(await input.inputValue(), '');
+  assert.equal(await count.textContent(), '');
+  assert.ok(await next.isDisabled());
+});
+
+async function openRailPreviews(t) {
+  const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(() => {
+    localStorage.setItem('blanc.prototype.tabLayout', 'vertical');
+    window.spaceReplies = {rail: 248};
+    window.desktopFixture = {
+      tabLayout: 'vertical', verticalTabsWidth: 248, activeTabId: '1',
+      groups: [{id: 'g', name: 'Reading '.repeat(12), color: '#6757a3', collapsed: true}],
+      tabs: [
+        {id: '1', title: 'Current', url: 'https://active.test/'},
+        {id: '2', title: 'Quiet', asleep: true, url: 'https://quiet.test/'},
+        {id: '3', title: 'Private', private: true, url: 'https://private.test/'},
+        {id: '4', title: 'Start Page', url: 'blanc://newtab/'},
+        {id: '5', title: 'Left', splitId: 's', url: 'https://left.test/'},
+        {id: '6', title: 'Right', splitId: 's', url: 'https://right.test/'},
+        ...Array.from({length: 16}, (_, i) => ({
+          id: String(i + 7), groupId: 'g', title: 'Reading ' + i, url: 'https://www.site' + i + '.test/',
+        })),
+      ],
+      splits: [{id: 's', tabIds: ['5', '6'], layout: {widths: [.5, .5]}, focusedIndex: 0}],
+    };
+    const send = window.chrome.send;
+    window.previewCalls = [];
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (['tabThumbnail', 'watchThumbnail', 'switchTab', 'toggleGroupCollapsed'].includes(method))
+        window.previewCalls.push([method, ...args]);
+      send(kind, [id, method, args]);
+    };
+  })});
+  const rail = page.frameLocator('#strip').locator('#verticalTabsRail');
+  await rail.waitFor();
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', true));
+  return {page, rail, list: page.locator('.rail-card-list.shown'), picture: page.locator('.rail-card-picture.shown')};
+}
+
+test('A direct hover on a group row shows its preview, keeps the list usable and activates the tab', async t => {
+  const {page, rail, list, picture} = await openRailPreviews(t);
+  await page.setViewportSize({width: 740, height: 360});
+  await rail.locator('[data-drag-header]').hover();
+  const rows = list.locator('.rail-card-row');
+  assert.equal(await list.locator('.rail-card-count').textContent(), '16');
+  assert.equal(await rows.count(), 16);
+  assert.ok(await list.locator('.rail-card-rows').evaluate(el => el.clientHeight < el.scrollHeight));
+  const box = await list.boundingBox();
+  assert.ok(box.y >= 8 && box.y + box.height <= 352);
+  await rows.first().hover();
+  await picture.getByText('Reading 0', {exact: true}).waitFor();
+  const before = await picture.boundingBox();
+  assert.ok(before.x >= box.x + box.width && before.x + before.width <= 732);
+  assert.equal(await picture.locator('.rail-card-placeholder').getAttribute('data-initial'), 'S');
+  await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 160; canvas.height = 640;
+    window.BlancPrototypeHost.tabThumbnail(7, canvas.toDataURL('image/jpeg'));
+  });
+  await picture.locator('.rail-card-image > img').evaluate(img => img.decode());
+  assert.deepEqual(await picture.boundingBox(), before);
+  await rows.nth(1).hover();
+  await picture.getByText('Reading 1', {exact: true}).waitFor();
+  assert.equal(await picture.locator('.rail-card-image > img').count(), 0);
+  await rows.nth(1).click();
+  await page.waitForFunction(() => window.previewCalls.some(([method]) => method === 'switchTab'));
+  assert.deepEqual(await page.evaluate(() => window.previewCalls.slice(-2)), [['toggleGroupCollapsed', 'g'], ['switchTab', 8]]);
+});
+
+test('Rail previews respect quiet, private and visible tabs and lay out both split panes', async t => {
+  const {page, rail, picture} = await openRailPreviews(t);
+  const hover = id => rail.locator(`.vertical-tab-primary[data-tab-id="${id}"]`).hover();
+  await hover(1);
+  await picture.getByText('Current').waitFor();
+  assert.equal(await picture.locator('.rail-card-image').count(), 0);
+  assert.equal(await picture.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+  await hover(2);
+  await picture.locator('.rail-card-state').waitFor();
+  assert.equal(await picture.locator('.rail-card-host').textContent(), 'quiet.test · quiet');
+  await hover(3);
+  await page.locator('.rail-card-picture[data-private="true"]').waitFor();
+  assert.equal(await picture.locator('.rail-card-host').textContent(), 'private.test · Private');
+  assert.equal(await picture.locator('.rail-card-image, img').count(), 0);
+  await hover(4);
+  await picture.locator('.rail-card-placeholder img[src="icons/blanc-2.svg"]').waitFor();
+  assert.deepEqual(await page.evaluate(() => window.previewCalls), [['tabThumbnail', 2]]);
+  await rail.locator('.vertical-split-row').hover();
+  await picture.locator('.rail-card-panes').waitFor();
+  assert.deepEqual(await picture.locator('.rail-card-image').evaluateAll(items => items.map(el => el.dataset.tabId)), ['5', '6']);
+  await page.mouse.move(900, 600);
+  await picture.waitFor({state: 'hidden'});
 });
 
 test('Vertical Tabs badges give up the trailing edge only to visible actions', async t => {
@@ -560,6 +1381,10 @@ test('Billboard keeps two rows of six, accessible titles and pin controls on com
   await link.focus();
   assert.equal(await pin.evaluate(el => getComputedStyle(el).pointerEvents), 'auto');
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  // A focused tile follows Blanc's muted surface. Champagne keeps its original warm fill.
+  assert.equal(await link.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(48, 45, 39)');
+  assert.equal(await link.locator('.tile').evaluate(el => getComputedStyle(el).filter), 'invert(1)');
+  await page.evaluate(() => { document.documentElement.dataset.visualTheme = 'champagne'; });
   assert.equal(await link.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(47, 39, 32)');
   assert.equal(await link.locator('.tile').evaluate(el => getComputedStyle(el).filter), 'invert(1)');
 });
@@ -586,7 +1411,7 @@ test('closed Island has round ends at each size with or without native glass', a
   }
 });
 
-async function openSharing(t, state = {}, locale = 'en') {
+async function openDesktop(t, state = {}, locale = 'en') {
   const page = await open(t, '/host.html', {beforeLoad: p => p.addInitScript(({state, locale}) => {
     window.__blancUiLanguage = locale;
     window.desktopFixture = state;
@@ -597,8 +1422,528 @@ async function openSharing(t, state = {}, locale = 'en') {
   return page;
 }
 
+test('Ctrl+Tab keeps the active tile in view and preserves the Mac glass surface', async t => {
+  const tabs = Array.from({length: 12}, (_, i) => ({
+    id: String(i + 1), title: i ? 'Long title '.repeat(20) + i : 'Start Page',
+    url: i ? 'https://www.site' + i + '.test/article' : 'blanc://newtab/',
+  }));
+  const page = await openDesktop(t, {tabs});
+  await page.evaluate(() => { window.spaceReplies = {tabActivationOrder: [1, 3, 2]}; });
+  const switchTab = (action, direction = 1) =>
+    page.evaluate(([action, direction]) => window.BlancPrototypeHost.tabSwitch(action, direction), [action, direction]);
+  const card = page.frameLocator('#overlay').locator('#switcherCard');
+  const tiles = card.getByRole('option');
+  const selected = card.getByRole('option', {selected: true});
+  const count = card.locator('#switcherCount');
+  await switchTab('step');
+  await card.waitFor();
+  await expectGlassBounds(page, card);
+  const full = await card.boundingBox();
+  assert.equal(full.width, 528);
+  assert.equal(full.height, 124);
+  assert.equal(await card.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  assert.equal(await tiles.count(), 12);
+  assert.equal(await count.textContent(), '2 / 12');
+  assert.equal(await card.locator('#switcherHost').textContent(), 'site2.test');
+  assert.equal(await card.locator('#switcherTitle').evaluate(el => el.scrollWidth > el.clientWidth), true);
+  assert.equal(await tiles.first().locator('.favicon.start-page').count(), 1);
+  const original = await tiles.first().elementHandle();
+  await switchTab('step', -1);
+  assert.equal(await original.getAttribute('aria-selected'), 'true');
+  assert.equal(await count.textContent(), '1 / 12');
+  await switchTab('step', -1);
+  assert.equal(await count.textContent(), '12 / 12');
+  assert.equal(await selected.getAttribute('id'), await card.getByRole('listbox').getAttribute('aria-activedescendant'));
+  const inView = () => selected.evaluate(el => {
+    const tile = el.getBoundingClientRect(), row = el.parentElement.getBoundingClientRect();
+    return tile.left >= row.left && tile.right <= row.right;
+  });
+  assert.ok(await inView());
+  await page.setViewportSize({width: 380, height: 480});
+  await expectGlassBounds(page, card);
+  assert.ok(await inView());
+  await switchTab('step');
+  assert.ok(await inView());
+  assert.equal(await selected.getAttribute('aria-label'), 'Start Page');
+  await switchTab('cancel');
+  await card.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), []);
+
+  await page.evaluate(() => {
+    window.desktopFixture.tabs.length = 3;
+    window.blancPrototypeEvent('nativeGlass', false);
+  });
+  await switchTab('step');
+  await card.waitFor();
+  const compact = await card.boundingBox();
+  assert.equal(compact.width, 272);
+  assert.equal(compact.x + compact.width / 2, 190);
+  assert.notEqual(await card.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  await tiles.last().click();
+  await card.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), [['switchTab', 2]]);
+});
+
+test('Ctrl+Tab follows dark glass over a dark Start Page even in light mode', async t => {
+  const page = await openDesktop(t, {tabs: [
+    {id: '1', title: 'Start Page', url: 'blanc://newtab/'},
+    {id: '2', title: 'Notes', url: 'https://notes.test/'},
+  ]});
+  await page.evaluate(async () => {
+    const icon = document.createElement('canvas');
+    icon.width = icon.height = 16;
+    icon.getContext('2d').fillRect(2, 2, 12, 12);
+    window.desktopFixture.tabs[1].favicon = icon.toDataURL();
+    window.spaceReplies = {tabActivationOrder: []};
+    await window.BlancPrototypeHost.tabSwitch('step');
+  });
+  const overlay = page.frameLocator('#overlay');
+  const icon = overlay.locator('#switcherCard .favicon.monochrome');
+  await icon.waitFor();
+  assert.equal(await icon.evaluate(el => getComputedStyle(el).filter), 'none');
+  await page.evaluate(() => window.BlancPrototypeHost.pageBackdrop(1, {layers: [{color: 'rgb(18, 14, 8)'}]}));
+  await overlay.locator('#switcherCard[data-glass-dark]').waitFor();
+  assert.equal(await icon.evaluate(el => getComputedStyle(el).filter), 'invert(1)');
+  await page.evaluate(() => window.BlancPrototypeHost.tabSwitch('release'));
+  await overlay.locator('#switcherCard').waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.sharingActions), [['switchTab', 2]]);
+});
+
+async function openGroupEditor(t, {rail = false, mode = 'light', locale = 'en', width = 1060, height = 620, spaces = true} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: async page => {
+    await page.emulateMedia({colorScheme: mode});
+    await page.setViewportSize({width, height});
+    await page.addInitScript(({rail, locale, spaces}) => {
+      window.__blancUiLanguage = locale;
+      if (rail) localStorage.setItem('blanc.prototype.tabLayout', 'vertical');
+      window.desktopFixture = {
+        ...(rail && {tabLayout: 'vertical', verticalTabsWidth: 248}), spaceName: spaces ? 'home' : null,
+        groups: [{id: 'g', name: 'Design inspiration', color: '#6757a3'}, {id: 'h', name: 'Weekend', collapsed: true}],
+        tabs: [
+          {id: '1', title: 'Start Page', url: 'blanc://newtab/'},
+          {id: '2', title: 'Design notes', url: 'https://studio.test/', groupId: 'g'},
+          {id: '3', title: 'Photography', url: 'https://photos.test/', groupId: 'g'},
+          {id: '4', title: 'Architecture', url: 'https://architecture.test/', groupId: 'g'},
+          {id: '5', title: 'Weekend plans', url: 'https://weekend.test/', groupId: 'h'},
+        ],
+      };
+      window.spaceReplies = {rail: 248, ...(spaces && {
+        spaceMeta: {meta: {order: ['home', 'reading'], items: {
+          home: {name: 'Home', tabCount: 5}, reading: {name: 'Reading list', tabCount: 7},
+        }}, elsewhere: [], held: []},
+      })};
+    }, {rail, locale, spaces});
+  }});
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.groupCalls = [];
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (method === 'geometry') window.groupBounds = args.slice(4, 8);
+      if (['setGroupColor', 'renameGroup', 'closeGroup', 'spaceMoveTabs', 'ungroupGroup'].includes(method))
+        window.groupCalls.push([method, ...args]);
+      const group = window.desktopFixture.groups[0];
+      if (method === 'setGroupColor') group.color = args[1];
+      if (method === 'renameGroup') {
+        const duplicate = args[1] === 'Weekend';
+        window.spaceReplies.renameGroup = duplicate ? {ok: false, error: 'duplicate'} : {ok: true};
+        if (!duplicate) group.name = args[1];
+      }
+      if (method === 'spaceMoveTabs') window.spaceReplies.spaceMoveTabs = {ok: true, movedCount: 3};
+      send(kind, [id, method, args]);
+    };
+  });
+  const strip = page.frameLocator('#strip');
+  const overlay = page.frameLocator('#overlay');
+  await strip.locator('#islandPill').waitFor();
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', true));
+  if (!rail) await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
+  const trigger = rail ? strip.locator('.vertical-tabs-group[data-group-id="g"] .vertical-tabs-group-more')
+    : overlay.locator('.island-ghead[data-group-id="g"] .ghead-more');
+  const menu = overlay.locator('#groupMenu');
+  await trigger.waitFor();
+  return {page, overlay, trigger, menu};
+}
+
+test('Group editor keeps native Island glass, extends hit bounds and applies color from the keyboard', async t => {
+  const {page, overlay, trigger, menu} = await openGroupEditor(t);
+  const panel = overlay.locator('#islandPanel');
+  const name = menu.getByRole('textbox');
+  await trigger.locator('..').click({button: 'right'});
+  await name.waitFor();
+  await expectGlassBounds(page, panel);
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  const box = await menu.boundingBox();
+  await page.waitForFunction(bottom => window.groupBounds?.[1] + window.groupBounds?.[3] >= bottom - 1, box.y + box.height);
+  assert.equal(await name.inputValue(), 'Design inspiration');
+  assert.equal(await menu.getByRole('radio').count(), 9);
+  await page.keyboard.press('Tab');
+  await menu.getByRole('button', {name: 'Done'}).and(menu.locator(':focus')).waitFor();
+  await page.keyboard.press('Tab');
+  await menu.locator('[aria-checked="true"]:focus').waitFor();
+  await page.keyboard.press('ArrowRight');
+  await menu.getByRole('radio', {name: 'Rose', checked: true}).waitFor();
+  await menu.getByRole('radio', {name: 'No color'}).click();
+  await name.fill('Sketches');
+  await menu.getByRole('button', {name: 'Done'}).click();
+  await menu.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(() => window.groupCalls), [
+    ['setGroupColor', 'g', '#9b4761'], ['setGroupColor', 'g', null], ['renameGroup', 'g', 'Sketches'],
+  ]);
+  await trigger.locator('..').filter({hasText: 'Sketches'}).waitFor();
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', false));
+  assert.notEqual(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+});
+
+test('Group editor blocks destructive actions on duplicate names and Escape discards a draft', async t => {
+  const {page, trigger, menu} = await openGroupEditor(t, {spaces: false});
+  await trigger.click();
+  const name = menu.getByRole('textbox');
+  await name.fill('Weekend');
+  await menu.getByText('Close Group', {exact: true}).click();
+  await menu.getByRole('status').waitFor();
+  assert.equal(await name.getAttribute('aria-invalid'), 'true');
+  assert.equal(await menu.getByText('Move Group to Space').isVisible(), false);
+  await name.fill('Unfinished');
+  assert.equal(await menu.getByRole('status').isVisible(), false);
+  await page.keyboard.press('Escape');
+  await menu.waitFor({state: 'hidden'});
+  assert.ok(await trigger.evaluate(el => el === document.activeElement));
+  assert.deepEqual(await page.evaluate(() => window.groupCalls), [['renameGroup', 'g', 'Weekend']]);
+});
+
+test('Group menu on a fresh rail anchors at its edge and moves the whole group to the chosen Space', async t => {
+  const {page, trigger, menu} = await openGroupEditor(t, {rail: true, mode: 'dark'});
+  await trigger.locator('..').hover();
+  await trigger.click();
+  const move = menu.getByText('Move Group to Space', {exact: true});
+  await move.waitFor();
+  const edge = await page.locator('#overlay').boundingBox();
+  assert.equal((await menu.boundingBox()).x, edge.x + 8);
+  await move.click();
+  assert.ok(await menu.getByRole('button', {name: 'Home'}).isDisabled());
+  await page.keyboard.press('Escape');
+  await move.waitFor();
+  await move.click();
+  await menu.getByRole('button', {name: 'Back'}).click();
+  assert.ok(await move.evaluate(el => el === document.activeElement));
+  await move.click();
+  await menu.getByRole('button', {name: 'Reading list'}).click();
+  await page.waitForFunction(() => window.groupCalls.length > 0);
+  assert.deepEqual(await page.evaluate(() => window.groupCalls), [['spaceMoveTabs', [2, 3, 4], 'reading', false, 'g']]);
+});
+
+test('Group editor fits translated commands after resize and opens the group-bound New Space editor', async t => {
+  const {page, overlay, trigger, menu} = await openGroupEditor(t, {locale: 'de', width: 760, height: 490});
+  await trigger.click();
+  await menu.waitFor();
+  await page.setViewportSize({width: 365, height: 232});
+  await page.waitForFunction(() => {
+    const el = document.getElementById('overlay').contentDocument.getElementById('groupMenu');
+    const rect = el.getBoundingClientRect();
+    return rect.x >= 0 && rect.right <= 365 && rect.bottom <= 232 && el.scrollWidth <= el.clientWidth;
+  });
+  await menu.getByText('Gruppe in Space verschieben').click();
+  await menu.getByText('Neuer Space…').click();
+  await overlay.locator('#workspaceName').waitFor();
+  assert.match(await overlay.locator('#workspaceSwitcher').innerText(), /Design inspiration/);
+});
+
+async function openTabActions(t, {locale = 'en', mode = 'light', width = 1120, height = 680, rail = false} = {}) {
+  const page = await open(t, '/host.html', {beforeLoad: async page => {
+    await page.emulateMedia({colorScheme: mode});
+    await page.setViewportSize({width, height});
+    // Serve the real adapter in our isolated test origin. Production permits
+    // only the embedded chrome://blanc-prototype documents.
+    const adapter = fs.readFileSync(new URL('adapter.js', assets), 'utf8');
+    await page.route(origin + '/adapter.js', route => route.fulfill({contentType: 'text/javascript',
+      body: adapter.replace("location.origin === 'chrome://blanc-prototype'", "location.origin === '" + origin + "'")}));
+    await page.addInitScript(({locale, rail}) => {
+      window.__blancUiLanguage = locale;
+      if (rail) localStorage.setItem('blanc.prototype.tabLayout', 'vertical');
+      window.desktopFixture = {...(rail && {tabLayout: 'vertical', verticalTabsWidth: 248}), spaceName: 'home', tabs: [
+        {id: '1', title: 'Start Page', url: 'blanc://newtab/'},
+        {id: '2', title: 'Design notes', url: 'https://studio.test/work?private=value', siteMuted: false, canSend: true},
+        {id: '3', title: 'Photography', url: 'https://photos.test/'},
+      ]};
+      window.spaceReplies = {
+        rail: 248,
+        batchTabsMenuState: {canMove: true, canPlace: true, canGroup: true, canCopy: true, canReload: true, canMutate: true, canQuiet: false},
+        startPinMenuState: {enabled: true, url: window.desktopFixture.tabs[1].url},
+        spaceMeta: {meta: {order: ['home', 'reading'], items: {
+          home: {name: 'Home', tabCount: 3}, reading: {name: 'Reading list', tabCount: 7},
+        }}, elsewhere: [], held: []},
+      };
+    }, {locale, rail});
+  }});
+  await page.frameLocator('#strip').locator('#islandPill').waitFor();
+  await page.evaluate(() => window.blancPrototypeEvent('nativeGlass', true));
+  if (!rail) await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
+  const overlay = page.frameLocator('#overlay');
+  const row = rail ? page.frameLocator('#strip').locator('.vertical-tab-primary[data-tab-id="2"]')
+    : overlay.locator('#islandList .tab-row[data-tab-id="2"]');
+  const menu = overlay.locator('body > .prototype-tab-menu');
+  await row.waitFor();
+  return {page, overlay, row, menu};
+}
+
+test('Tab menu keeps Island glass, restores its place from submenus and acts on the clicked tab', async t => {
+  const {page, row, overlay, menu} = await openTabActions(t);
+  const panel = overlay.locator('#islandPanel');
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.tabMenuCalls = [];
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (method === 'createSplit') window.tabMenuCalls.push([method, ...args]);
+      send(kind, [id, method, args]);
+    };
+  });
+  await row.click({button: 'right'});
+  await menu.waitFor();
+  await expectGlassBounds(page, panel);
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+  assert.equal(await menu.locator('.prototype-tab-menu-header').textContent(), 'studio.test');
+  assert.equal(await menu.locator('button:not(:has(svg[aria-hidden=true]))').count(), 0);
+  const spaces = menu.getByRole('menuitem', {name: 'Move to Space'});
+  await spaces.press('ArrowRight');
+  await menu.getByRole('menuitemradio', {name: 'Home', checked: true}).waitFor();
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await spaces.evaluate(el => el === document.activeElement), true);
+  await menu.getByText('Send to Device').click();
+  await menu.locator('button:disabled').waitFor();
+  await menu.getByRole('menuitem', {name: 'Back'}).click();
+  await menu.locator('button:focus').filter({hasText: 'Send to Device'}).waitFor();
+  await menu.getByRole('menuitem', {name: 'Split with'}).click();
+  await menu.locator('button[data-tab-id="3"]').click();
+  await menu.waitFor({state: 'hidden'});
+  await page.waitForFunction(() => window.tabMenuCalls.length === 1);
+  assert.deepEqual(await page.evaluate(() => window.tabMenuCalls), [['createSplit', 2, 3]]);
+});
+
+test('Tab menu handles a short translated window and keeps the multiple selection on Escape', async t => {
+  const {page, row, menu} = await openTabActions(t, {locale: 'de', mode: 'dark', width: 394, height: 420});
+  await row.click({button: 'right'});
+  await menu.waitFor();
+  const box = await menu.boundingBox();
+  assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= 394 && box.y + box.height <= 420);
+  assert.ok(await menu.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight > el.clientHeight));
+  await page.keyboard.press('End');
+  await menu.locator('button:last-child:focus').waitFor();
+  assert.ok(await menu.evaluate(el => el.scrollTop > 0));
+  await page.keyboard.press('Escape');
+  await menu.waitFor({state: 'hidden'});
+  await page.evaluate(() => window.BlancPrototypeHost.api.selectTab('2', 'toggle'));
+  await row.click({button: 'right'});
+  await menu.locator('[data-action="batch-space"]').click();
+  assert.equal(await menu.locator('[aria-checked="true"]').isDisabled(), true);
+  await page.keyboard.press('Escape');
+  await menu.locator('[data-action="batch-space"]:focus').waitFor();
+  await page.keyboard.press('Escape');
+  await menu.waitFor({state: 'hidden'});
+  assert.deepEqual(await page.evaluate(async () => (await window.BlancPrototypeHost.api.getAllTabs()).selectedTabIds), ['1', '2']);
+});
+
+test('Tab menu follows the Vertical Tabs target into the overlay', async t => {
+  const {page, row, menu} = await openTabActions(t, {rail: true, height: 900});
+  const box = await row.boundingBox();
+  await row.click({button: 'right', position: {x: 90, y: 12}});
+  await menu.waitFor();
+  assert.equal(await menu.locator('.prototype-tab-menu-header').textContent(), 'studio.test');
+  // The overlay starts at the end of the rail. The menu stays inside
+  // this frame, level with the point where the row was clicked.
+  const overlay = await page.locator('#overlay').boundingBox();
+  const bounds = await menu.boundingBox();
+  assert.equal(bounds.x, overlay.x + 8);
+  assert.ok(Math.abs(bounds.y - (box.y + 12)) < 2);
+  await menu.getByRole('menuitem', {name: 'Open in Glance'}).waitFor();
+});
+
+// Match the two native pane layouts, including the 7px non-interactive
+// fillets around the 30 × 29 focused corner and the measured site corner.
+function splitFixture(stacked = false) {
+  const frame = (x, y, width, height) => ({x, y, width, height});
+  const frames = stacked ? [frame(8, 76, 504, 222), frame(8, 306, 504, 222)] :
+    [frame(8, 76, 708, 816), frame(724, 76, 708, 816)];
+  return {
+    tabs: [{id: '1', title: 'Notes', url: 'https://notes.test/', splitId: 's', pinned: stacked},
+      {id: '2', title: 'Studio', url: 'https://studio.test/', splitId: 's', pinned: stacked}],
+    activeTabId: '1', focusedTabId: '1',
+    splits: [{id: 's', tabIds: ['1', '2'], layout: {widths: [.5, .5]}, focusedIndex: 0}],
+    splitGeometry: {frames, mode: stacked ? 'rows' : 'columns', originX: 8, usableWidth: 1416,
+      divider: stacked ? frame(8, 298, 504, 8) : frame(716, 76, 8, 816),
+      headers: frames.map(({x, y, width, height}, i) => {
+        const w = i ? 156 : 37;
+        return frame(x + width - w, y + height - 36, w, 36);
+      })},
+  };
+}
+
+test('Split View keeps native corners and glass, and targets the correct pane and pair', async t => {
+  const page = await openDesktop(t, splitFixture());
+  await page.evaluate(() => {
+    const send = window.chrome.send;
+    window.splitActions = [];
+    window.spaceReplies = {resizeSplit: true};
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (['togglePinned', 'switchTab', 'removeFromSplit', 'resizeSplit'].includes(method))
+        window.splitActions.push([method, ...args]);
+      send(kind, [id, method, args]);
+    };
+  });
+  const current = page.locator('.split-pane-header[data-active="true"]');
+  assert.equal(await current.locator('.split-pane-title').isVisible(), false);
+  assert.deepEqual(await current.locator('.split-corner-tab').boundingBox(), {x: 686, y: 863, width: 30, height: 29});
+  const title = page.locator('.split-pane-title:visible');
+  assert.equal(await title.textContent(), 'studio.test');
+  const divider = page.locator('#splitDivider');
+  await divider.press('ArrowRight');
+  await divider.press('Enter');
+  await title.click({button: 'right'});
+  const menu = page.locator('#splitPaneMenu');
+  await menu.waitFor();
+  assert.equal(await menu.locator('.split-site').textContent(), 'studio.test');
+  const box = await menu.boundingBox();
+  assert.ok(box.y + box.height <= (await title.boundingBox()).y - 8);
+  await menu.getByRole('menuitem', {name: 'Pin Split'}).click();
+  await menu.waitFor({state: 'hidden'});
+  await title.click();
+  await current.locator('.split-corner-close').click();
+  assert.deepEqual(await page.evaluate(() => window.splitActions), [
+    ['resizeSplit', 1, 2, .52], ['resizeSplit', 1, 2, .5], ['togglePinned', 2], ['switchTab', 2], ['removeFromSplit', 1],
+  ]);
+  await page.frameLocator('#strip').locator('#islandPill[data-native-glass="on"]').waitFor();
+  await page.evaluate(() => window.BlancPrototypeHost.api.openIsland());
+  const panel = page.frameLocator('#overlay').locator('#islandPanel');
+  const row = panel.locator('.split-row');
+  await row.waitFor();
+  const icons = await row.locator('.split-row-icons .favicon').evaluateAll(els => els.map(e => e.getBoundingClientRect()));
+  assert.equal(icons.length, 2);
+  assert.ok(icons[0].right < icons[1].left);
+  await row.locator('.split-row-disclosure').click();
+  await panel.locator('.in-split').last().waitFor();
+  assert.equal(await panel.locator('.in-split').count(), 2);
+});
+
+test('Split View measures both sites before focus moves and caps long labels', async t => {
+  const page = await openDesktop(t, splitFixture());
+  const sizes = await page.evaluate(async () => {
+    const send = window.chrome.send;
+    let measured;
+    window.chrome.send = (kind, [id, method, args]) => {
+      if (method === 'geometry') measured = args.slice(8, 10);
+      send(kind, [id, method, args]);
+    };
+    const s = window.desktopFixture;
+    s.tabs[0].url = 'https://skate.test/';
+    s.tabs[1].url = 'https://a-very-long-site-address-that-must-be-truncated.test/';
+    await window.BlancPrototypeHost.refresh();
+    return measured;
+  });
+  assert.ok(sizes[0] > 37 && sizes[0] < 240);
+  assert.equal(sizes[1], 240);
+  await page.evaluate(async widths => {
+    const s = window.desktopFixture;
+    s.focusedTabId = s.activeTabId = '2';
+    s.splits[0].focusedIndex = 1;
+    s.splitGeometry.headers.forEach((rect, i) => {
+      const width = i ? 37 : widths[i];
+      rect.x += rect.width - width;
+      rect.width = width;
+    });
+    await window.BlancPrototypeHost.refresh();
+  }, sizes);
+  const label = page.locator('.split-pane-title:visible span');
+  assert.equal(await label.textContent(), 'skate.test');
+  assert.equal(await label.evaluate(e => e.scrollWidth <= e.clientWidth), true);
+});
+
+test('Stacked Split View fits translated actions and returns keyboard focus to the corner', async t => {
+  const page = await openDesktop(t, splitFixture(true), 'de');
+  await page.setViewportSize({width: 520, height: 536});
+  await page.emulateMedia({colorScheme: 'dark'});
+  assert.equal(await page.locator('#splitDivider').isVisible(), false);
+  const trigger = page.locator('.split-pane-header[data-active="true"] .split-corner-close');
+  await trigger.press('Shift+F10');
+  const menu = page.locator('#splitPaneMenu');
+  await menu.waitFor();
+  const box = await menu.boundingBox();
+  const corner = await trigger.boundingBox();
+  assert.ok(box.y > corner.y + corner.height && box.y + box.height <= 528);
+  assert.equal(await menu.evaluate(m => m.scrollWidth <= m.clientWidth), true);
+  await menu.getByRole('menuitem', {name: 'Geteilte Ansicht lösen'}).waitFor();
+  await page.keyboard.press('End');
+  assert.equal(await menu.locator('button:last-child:focus').count(), 1);
+  await page.keyboard.press('Escape');
+  await page.locator('.split-corner-close:focus').waitFor();
+});
+
+test('Glance follows the Change control, keeps keyboard focus and leaves Island glass intact', async t => {
+  const page = await openDesktop(t, {
+    tabs: [
+      {id: '1', title: 'Main', url: 'https://main.test/'},
+      {id: '2', title: 'Reference', url: 'https://reference.test/'},
+      {id: '3', title: 'Notes', url: 'https://notes.test/', private: true},
+      {id: '4', title: 'Favorites', url: 'blanc://bookmarks/'},
+    ],
+    glanceTabId: '2', focusedTabId: '2', glanceArea: {x: 0, y: 68, width: 1440, height: 832},
+  });
+  const card = page.frameLocator('#glanceCardFrame');
+  const change = card.locator('#glanceChange');
+  const overlay = page.frameLocator('#overlay');
+  const picker = overlay.locator('#glancePicker');
+  const input = picker.locator('#glancePickerInput');
+  const glass = page.frameLocator('#strip').locator('#islandPill[data-native-glass="on"]');
+  await glass.waitFor();
+  await change.click();
+  await picker.waitFor();
+  const button = await change.boundingBox();
+  const menu = await picker.boundingBox();
+  assert.ok(Math.abs(menu.y - button.y - button.height - 10) < 1);
+  assert.ok(Math.abs(menu.x + menu.width / 2 - button.x - button.width / 2) < 1);
+  assert.equal(await input.getAttribute('aria-activedescendant'), 'glance-picker-option-3');
+  await input.press('ArrowDown');
+  assert.equal(await input.getAttribute('aria-activedescendant'), 'glance-picker-option-4');
+  const internal = picker.locator('[aria-selected="true"] .favicon.internal');
+  assert.match(await internal.evaluate(e => getComputedStyle(e).backgroundImage), /blanc-2\.svg/);
+  assert.equal(await internal.evaluate(e => getComputedStyle(e).maskImage), 'none');
+  await input.fill('absent');
+  await picker.locator('#glancePickerState').waitFor();
+  assert.equal(await input.getAttribute('aria-activedescendant'), null);
+  await input.fill('notes');
+  await picker.locator('[aria-selected="true"] .row-private').waitFor();
+  await input.press('Escape');
+  await picker.waitFor({state: 'hidden'});
+  await card.locator('#glanceChange:focus').waitFor();
+
+  // Move a minimum-width private card against the bottom and right edges.
+  await page.emulateMedia({colorScheme: 'dark'});
+  await page.evaluate(async () => {
+    const icon = document.createElement('canvas');
+    icon.width = icon.height = 16;
+    icon.getContext('2d').fillRect(2, 2, 12, 12);
+    for (const tab of window.desktopFixture.tabs) tab.favicon = icon.toDataURL();
+    Object.assign(window.desktopFixture, {glanceTabId: '3', focusedTabId: '3',
+      glanceFrame: {x: .75, y: .65, width: .25, height: .35}});
+    await window.BlancPrototypeHost.refresh();
+  });
+  await card.locator('#glanceHeader.compact-actions #glancePrivate').waitFor();
+  const ink = e => getComputedStyle(e).filter;
+  assert.equal(await card.locator('#glanceFavicon.monochrome').evaluate(ink), 'invert(1)');
+  const badge = await card.locator('#glancePrivate').boundingBox();
+  const moved = await change.boundingBox();
+  assert.ok(badge.x + badge.width < moved.x);
+  await change.click();
+  await picker.waitFor();
+  const above = await picker.boundingBox();
+  assert.ok(Math.abs(moved.y - above.y - above.height - 10) < 1);
+  assert.ok(above.x + above.width <= page.viewportSize().width - 12);
+  assert.equal(await picker.locator('.favicon.monochrome').first().evaluate(ink), 'invert(1)');
+  await picker.locator('#glancePickerClose').click();
+  await card.locator('#glanceChange:focus').waitFor();
+  await glass.waitFor();
+});
+
 test('Site permissions keep the domain, queue, explicit decisions and Mac Island glass', async t => {
-  const page = await openSharing(t, {}, 'de');
+  const page = await openDesktop(t, {}, 'de');
   const frame = page.frameLocator('#permission');
   const prompt = frame.locator('#permissionBar');
   const request = (id, permission, mediaTypes = [], origin = 'https://studio.example.test') =>
@@ -639,7 +1984,7 @@ test('Site permissions keep the domain, queue, explicit decisions and Mac Island
 test('Sharing controls distinguish the receiving site, tab, window and screen and stop only the selected session', async t => {
   const share = {origin: 'https://meet.example.test:8443', shareId: '2', tabId: '2', surfaceKind: 'tab',
     surfaceLabel: null, computerAudio: false};
-  const page = await openSharing(t, {captureChip: {audio: true, video: true}, displayShares: [share],
+  const page = await openDesktop(t, {captureChip: {audio: true, video: true}, displayShares: [share],
     capturePopover: {rows: [{surfaceId: '1', audio: true, video: true, host: 'studio.example.test'}]}});
   const strip = page.frameLocator('#strip');
   const pop = page.frameLocator('#overlay').locator('#capturePop');
@@ -677,7 +2022,7 @@ test('Sharing controls distinguish the receiving site, tab, window and screen an
 });
 
 test('A narrow sharing panel scrolls long lists and can return to the sharing tab without stopping it', async t => {
-  const page = await openSharing(t, {displayShares: Array.from({length: 7}, (_, i) => ({
+  const page = await openDesktop(t, {displayShares: Array.from({length: 7}, (_, i) => ({
     shareId: String(i + 2), tabId: String(i + 2), origin: 'https://studio.example.test', surfaceKind: 'window',
   }))}, 'fr');
   await page.setViewportSize({width: 350, height: 480});
@@ -948,10 +2293,12 @@ test('Kickturn follows all desktop themes with both skies and leaves the selecte
       assert.equal(colors.button, colors.ink);
       assert.equal(colors.date, colors.ink);
       if (theme !== 'champagne') {
-        assert.equal(colors.paint, colors.accent);
         assert.equal(colors.extras, colors.paper);
         assert.equal(colors.tile, colors.surface);
-      } else assert.equal(colors.paint, mode === 'light' ? 'rgb(240, 74, 10)' : 'rgb(255, 100, 31)');
+      }
+      if (theme === 'champagne' || theme === 'golden') {
+        assert.equal(colors.paint, mode === 'light' ? 'rgb(240, 74, 10)' : 'rgb(255, 100, 31)');
+      } else assert.equal(colors.paint, colors.accent);
     }
   }
 });
@@ -977,6 +2324,11 @@ test('Kickturn controls survive reload, switch back to Sunrise and keep the orig
   await page.click('#customizeButton');
   await page.click('#sunriseWallpaperPick');
   await page.reload();
+  assert.equal(await page.locator('link[rel=icon]').getAttribute('href'), '../icons/blanc-2.svg');
+  assert.ok(await page.locator('.start-brand-mark').evaluate(async el => {
+    await el.decode();
+    return el.src.endsWith('/kickturn-sun.svg') && el.naturalWidth > 0;
+  }));
   await page.waitForSelector('.start-brand #startDate');
   assert.equal(await page.locator('#kickturnSwap').isVisible(), false);
   await page.waitForSelector('.bb-fav');

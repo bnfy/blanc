@@ -36,6 +36,8 @@ pages/appearance.css
 pages/bangs-catalog.js
 pages/bangs.js
 pages/billboard-clock-adapter.js
+pages/blanc-2-wordmark-dark.svg
+pages/blanc-2-wordmark-light.svg
 pages/blanc-wordmark-horizontal-dark.svg
 pages/blanc-wordmark-horizontal-light.svg
 pages/blanc-wordmark-stacked-dark.svg
@@ -67,7 +69,6 @@ pages/icon-ink-light.png
 pages/icon-ink.png
 pages/icon-sunrise-dark.png
 pages/icon-sunrise-white.png
-pages/icon-sunrise.png
 pages/import-browser-brave.png
 pages/import-browser-chrome.png
 pages/import-browser-chromium.png
@@ -223,8 +224,6 @@ pages/start-page-sunrise.jpg
 pages/start-pins.js
 pages/start-site-name.js
 pages/strings.js
-pages/sunrise-favicon-mark.png
-pages/sunrise-mark.png
 pages/tab-handoff.css
 pages/tab-handoff.html
 pages/tab-handoff.js
@@ -247,6 +246,7 @@ pages/welcome-type.svg
 panel-left.svg
 permission.html
 permission.js
+player-popcorn.webp
 protected-notice.css
 protected-notice.html
 protected-notice.js
@@ -262,7 +262,6 @@ space-identity.js
 space-picker.js
 strings.js
 styles.css
-sunrise-hero-mark.png
 tab-drag.js
 tab-sections.js
 tab-selection.js

@@ -105,7 +105,7 @@ for (const [, id, block] of blocks) {
     test(id + ' ' + mode + ' matches tokens and passes native contrast', () => {
       assert.equal(rows.length, 3);
       const source = mode === 'private' ? {...theme.dark, ...theme.privatePlanes} : theme[mode];
-      const expected = {...source, danger: visualThemeDanger[mode === 'private' ? 'dark' : mode]};
+      const expected = {...source, danger: mode === 'light' ? visualThemeDanger.light : theme.darkDanger ?? visualThemeDanger.dark};
       const values = Array.from(rows[index][1].matchAll(/0xFF([\dA-F]{6})\b/g), m => '#' + m[1]);
       assert.equal(values.length, roles.length);
       const colors = Object.fromEntries(roles.map((role, i) => [role, values[i]]));

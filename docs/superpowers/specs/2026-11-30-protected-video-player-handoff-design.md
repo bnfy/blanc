@@ -86,6 +86,12 @@ Once Blanc 2.0 *is* `me.bnfy.bowser`, that handoff would open the page in
 - Detecting which key system a page asks for. The signal stays Blink's use
   counter for `requestMediaKeySystemAccess`, so, as today, a page asking only
   for Clear Key gets the notice too.
+  (Since December 26, 2026 the same frame must also have a video or audio element
+  in its page that doesn't work, except in a dedicated video service's frame: bot
+  checks and ordinary players ask too. A player kept out of the page, like
+  SoundCloud's, gets the notice when it asks again after a click. Where only sound
+  was blocked the notice says "Blanc can't play this song" and "Protected music
+  plays in Blanc Player, a small companion app.")
 
 ## Anti-goals: this fails if
 

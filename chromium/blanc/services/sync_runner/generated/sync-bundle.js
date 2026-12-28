@@ -161,7 +161,7 @@
   g.URL = URL; g.URLSearchParams = URLSearchParams;
 })(globalThis);
 
-const desktopVisualThemes = ['darwin', 'win32', 'linux', 'android'].includes(__host.platform) ? ["champagne","golden","monochrome","midnight","sage","terracotta","obsidian","muted-blues"] : null;
+const desktopVisualThemes = ['darwin', 'win32', 'linux', 'android'].includes(__host.platform) ? ["golden","champagne","monochrome","midnight","sage","terracotta","obsidian","muted-blues"] : null;
 (function(g){'use strict';const M={"shim:crypto":[function(module,exports,require){
 // Node's crypto, as far as sync uses it. Every primitive is BoringSSL through __host.
 const host = globalThis.__host;
@@ -7449,6 +7449,24 @@ if (desktopVisualThemes) {
     const clean = sanitizeShipping(partial);
     if (desktopVisualThemes.includes(partial.visualTheme)) clean.visualTheme = partial.visualTheme;
     return clean;
+  };
+
+  // Give only deliberate local edits a versioned tie breaker. Old peers
+  // already transport the opaque token beside the winning revision. A new
+  // Champagne choice must be clocked even if the old raw value was identical.
+  module.exports.setSettings = partial => {
+    if (!desktopVisualThemes.includes(partial.visualTheme)) return setSettings(partial);
+    const {visualTheme, ...other} = partial;
+    ensureStore().update(data => {
+      data.visualTheme = visualTheme;
+      data._syncMeta ??= {};
+      data._syncTieBreakers ??= {};
+      data._syncMeta.visualTheme = nextSyncWriteTimestamp(data._syncMeta.visualTheme, Date.now());
+      data._syncTieBreakers.visualTheme = 'v2:' + crypto.randomUUID();
+    });
+    if (Object.keys(other).length) return setSettings(other);
+    for (const fn of listeners) fn(getSettings());
+    return getSettings();
   };
 }
 
@@ -15219,7 +15237,7 @@ globalThis.__keepUnknownSettings = known => {
   const merge = settings.mergeFromSync, exportForSync = settings.exportForSync;
   // Older Android runners kept the palette as an unknown key. Import its
   // original revision, including a possible post-upgrade Champagne choice.
-  if (__host.platform === 'android' && known.includes('visualTheme') && kept.visualTheme) {
+  if (known.includes('visualTheme') && kept.visualTheme) {
     const {at, value, tie} = kept.visualTheme;
     merge({values: {visualTheme: value}, meta: {visualTheme: at},
       tieBreakers: {visualTheme: tie}});
@@ -15260,7 +15278,7 @@ globalThis.__keepUnknownSettings = known => {
     const out = exportForSync();
     for (const [key, entry] of Object.entries(kept)) {
       if (known.includes(key) && (OWN_STORES.includes(key) || out.meta[key] !== entry.at)) continue;
-      if (__host.platform === 'android' && key === 'visualTheme' && known.includes(key) &&
+      if (key === 'visualTheme' && known.includes(key) &&
           (out.tieBreakers[key] ?? '') !== (entry.tie ?? '')) continue;
       out.values[key] = entry.value;
       out.meta[key] = entry.at;

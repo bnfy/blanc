@@ -543,6 +543,23 @@
         "production-sync-real-device"
       ],
       "note": "Daily Blanc Beta, published 2026-12-24 as a GitHub pre-release (not latest) through the one release command. Signed with the pinned Developer ID, notarized and stapled; Sigstore-signed checksums; logged-out public verification passed. Waivers under the owner's standing decisions: production-sync-real-device."
+    },
+    {
+      "build": 33,
+      "version": "2.0.0-beta.33",
+      "tag": "chromium-beta-2.0.0-beta.33",
+      "date": "2026-12-26",
+      "arches": [
+        "arm64"
+      ],
+      "archWaiver": "Owner standing decision 2026-11-14: daily betas are Apple Silicon only; Intel is deferred until a separately qualified native build.",
+      "sourceCommit": "edede574ea131e8cd74cf2b4a4d7688eebe43d11",
+      "candidate": "macos-b7b74f5376b7166e",
+      "dmgSHA256": "61d9c2ccf57f79765a4e9fff542244ffc2050968b13be7a29d7c7d908c38e82b",
+      "gateWaivers": [
+        "production-sync-real-device"
+      ],
+      "note": "Daily Blanc Beta, published 2026-12-26 as a GitHub pre-release (not latest) through the one release command. Signed with the pinned Developer ID, notarized and stapled; Sigstore-signed checksums; logged-out public verification passed. Waivers under the owner's standing decisions: production-sync-real-device."
     }
   ]
 }

@@ -31,7 +31,11 @@
       check = { src, dark };
       cache.set(tab, check);
     }
-    check.dark.then(dark => { if (dark) el.classList.add('monochrome'); });
+    // Glance reuses its header icon when changing tabs, even mid-decode.
+    const background = el.style.backgroundImage;
+    check.dark.then(dark => {
+      if (dark && el.style.backgroundImage === background) el.classList.add('monochrome');
+    });
   }
   window.checkFaviconContrast = checkFaviconContrast;
 })();

@@ -4,7 +4,7 @@ import CoreText
 /// The Blanc 2.0 palette the person chose, read by every view that draws chrome.
 /// `WindowRoot` sets it from `SettingsStore.visualTheme`.
 extension EnvironmentValues {
-    @Entry var blancVisualTheme: BlancVisualTheme = .champagne
+    @Entry var blancVisualTheme: BlancVisualTheme = .defaultTheme
 }
 
 /// The native switch in `BrowserStyle.controlFill`, for a sheet whose `.tint` is

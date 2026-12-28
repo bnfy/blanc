@@ -115,7 +115,7 @@ index 7549602..9253443 100644
    string allowed_domains_for_apps;
  
 +  // Blanc: the profile's visual theme id, for network error pages, which
-+  // can't read preferences. Empty means Champagne.
++  // can't read preferences. Empty means Blanc.
 +  string blanc_visual_theme;
 +
    // Request headers produced by the Platform Runtime library. Empty until the
@@ -146,7 +146,7 @@ index c5b4225..73dd934 100644
 +  // these two keys), Private planes in a private window.
 +  const std::string& theme = process_state::BlancVisualTheme();
 +  page_state.strings.Set("blancVisualTheme",
-+                         theme.empty() ? std::string("champagne") : theme);
++                         theme.empty() ? std::string("golden") : theme);
 +  page_state.strings.Set("blancPrivate",
 +                         process_state::IsIncognitoProcess() ? "true" : "false");
    std::string template_html =

@@ -74,7 +74,9 @@
         return result({...state, phase: 'leaving', pending: null},
           [{type: 'cancel-timers'}, {type: 'start-grace', ms: LEAVE_GRACE_MS}]);
       case 'enter-list':
-        if (!state.list || state.phase === 'idle') return result(state);
+        // A pointer landing directly on a row dispatches pointerover before
+        // pointerenter. The row already cancelled the grace and started its wait.
+        if (!state.list || state.phase !== 'leaving') return result(state);
         return result({...state, phase: 'shown'}, [{type: 'cancel-timers'}]);
       case 'enter-row': {
         if (!state.list || !event.target) return result(state);

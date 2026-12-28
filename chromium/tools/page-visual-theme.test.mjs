@@ -60,7 +60,7 @@ test('the browser names the theme wherever these pages are built', () => {
     assert.match(code, /"blancPrivate",[\s\S]*\? "true" : "false"/, file);
   }
   assert.match(added(browser, 'chrome/renderer/net/net_error_helper.cc'),
-      /const std::string& theme = process_state::BlancVisualTheme\(\);\s*page_state\.strings\.Set\("blancVisualTheme",\s*theme\.empty\(\) \? std::string\("champagne"\) : theme\);/);
+      /const std::string& theme = process_state::BlancVisualTheme\(\);\s*page_state\.strings\.Set\("blancVisualTheme",\s*theme\.empty\(\) \? std::string\("golden"\) : theme\);/);
   assert.match(added(browser, 'chrome/renderer/chrome_render_thread_observer.cc'),
       /process_state::SetBlancVisualTheme\(params->blanc_visual_theme\);/);
   assert.match(added(browser, 'chrome/browser/ui/webui/print_preview/print_preview_ui.cc'),

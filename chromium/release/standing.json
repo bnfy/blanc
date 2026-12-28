@@ -75,10 +75,10 @@
         "chromium/patches/*sync*"
       ],
       "lastPass": {
-        "version": "2.0.0-beta.26",
-        "sourceCommit": "f4612d39ce1b10e78fbb27cc87fb18a1b102255b",
-        "evidence": "evidence/foundation/beta26/desktop-sync.json",
-        "sha256": "a574d7892e232f741dee8791577def0baa9c12826fd3d43b78dbc1757676f07e"
+        "version": "2.0.0-beta.33",
+        "sourceCommit": "edede574ea131e8cd74cf2b4a4d7688eebe43d11",
+        "evidence": "evidence/foundation/beta33/desktop-sync.json",
+        "sha256": "e972e8de7e2848319fbdf2a4eab350528b904a5c21716c05d682c64164b1a4db"
       }
     },
     "no-drm-handoff": {

@@ -400,7 +400,7 @@ final class BrowserServices {
                 let values = settings.payload()["values"]
                 var patch: [String: Any] = [:]
                 if let theme = values?["theme"]?.text { patch["theme"] = theme }
-                if let visualTheme = values?["visualTheme"]?.text { patch["visualTheme"] = visualTheme }
+                if let visualTheme = settings.resolvedVisualTheme { patch["visualTheme"] = visualTheme }
                 if let search = values?["searchEngine"]?.text { patch["searchEngine"] = search }
                 if let enabled = values?["adblockEnabled"]?.boolean { patch["adblockEnabled"] = enabled }
                 self.applySettingsPatch(patch)

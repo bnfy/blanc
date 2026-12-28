@@ -186,7 +186,7 @@ test('paint.html enforces offline CSP, inline SVG symbols, script order, touch g
   const pageStrings = fs.readFileSync(path.join(PAGES, 'strings.js'), 'utf8');
 
   assert.match(html, /default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'/);
-  assert.match(html, /<link rel="icon" type="image\/png" href="icon-sunrise\.png" \/>/);
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\.\.\/icons\/blanc-2\.svg" \/>/);
 
   const order = [
     '../ui-language.js',

@@ -38,7 +38,7 @@ export function mapIconNames(map = loadMap()) {
   }
   for (const value of Object.values(map.native?.icons ?? {})) names.push(Array.isArray(value) ? value[0] : value);
   for (const spec of Object.values(map.android?.drawables ?? {})) names.push(spec.icon);
-  names.push(...(map.errorPages ?? []));
+  names.push(...(map.tabMenu ?? []), ...(map.errorPages ?? []));
   for (const set of Object.values(map.webui?.sets ?? {}))
     for (const value of Object.values(set)) names.push(Array.isArray(value) ? value[0] : value);
   return [...new Set(names)].sort();

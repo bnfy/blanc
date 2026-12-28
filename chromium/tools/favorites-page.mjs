@@ -25,6 +25,8 @@ export const EDITS = {
   // window.bowserPages comes from the browser (favorites-adapter.js), and
   // the launch's interface language is pinned before strings.js reads it.
   'bookmarks.html': [
+    ['<link rel="icon" type="image/png" href="icon-sunrise.png" />',
+     '<link rel="icon" type="image/svg+xml" href="../icons/blanc-2.svg" />'],
     // Desktop cards follow the shared page rules, including the pinned manager.
     ['  <link rel="stylesheet" href="pages.css" />\n',
      '  <link rel="stylesheet" href="pages.css" />\n  <link rel="stylesheet" href="utility-sheets.css" />\n'],

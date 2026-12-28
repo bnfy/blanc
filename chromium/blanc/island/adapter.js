@@ -1,4 +1,15 @@
 'use strict';
+// Shared by the Island drawer, /send and the tab context menu. Older
+// snapshots may only have a user-supplied device name.
+function blancDeviceTile({platform, name}) {
+  const mobile = /iphone|ipad|ios|android|phone|pixel|galaxy/i.test(platform || name);
+  const tile = document.createElement('span');
+  tile.className = 'device-glyph';
+  const icons = document.getElementById('tabMenuIcons').content;
+  tile.append(icons.querySelector(mobile ? '[data-icon="smartphone"]' : '[data-icon="laptop"]').cloneNode(true));
+  return tile;
+}
+
 if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
   window.browserAPI = parent.BlancPrototypeHost.apiForDocument(document);
   // The prototype's auxiliary WebView does not receive macOS's native
@@ -32,6 +43,10 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
   let menu = null;
   let menuOrigin = null;
   let menuEpoch = 0;
+  // The Island, resting pill and rail all render this menu in the overlay.
+  // The menu's children are replaced in place so the host can track its hit
+  // area without changing the native glass underneath the Island.
+  let backToActions = null;
   const localized = (key, fallback, values) => {
     try {
       const value = window.blancI18n?.t?.(key, values);
@@ -40,6 +55,7 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
   };
   const dismissMenu = (restoreFocus = false) => {
     ++menuEpoch;
+    backToActions = null;
     menu?.remove(); menu = null;
     // A tab marked only as this menu's target goes back to unmarked; a
     // several-tab selection the person made stays (host.js endTabMenu).
@@ -52,8 +68,18 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
   document.addEventListener('pointerdown', event => { if (!menu?.contains(event.target)) dismissMenu(); });
   document.addEventListener('keydown', event => {
     if (!menu) return;
-    if (event.key === 'Escape') {
-      event.preventDefault(); event.stopImmediatePropagation(); dismissMenu(true);
+    if (event.key === 'Tab') { dismissMenu(true); return; }
+    if (event.key === 'Escape' || (event.key === 'ArrowLeft' && backToActions)) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      if (backToActions) backToActions();
+      else dismissMenu(true);
+      return;
+    }
+    if (event.key === 'ArrowRight' && document.activeElement?.matches('[aria-haspopup="menu"]') &&
+        menu.contains(document.activeElement)) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      document.activeElement.click();
+      return;
     }
     if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
       event.preventDefault();
@@ -67,25 +93,103 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
       buttons[next].focus();
     }
   }, true);
-  function appendActions(actions) {
-    for (const [label, action, disabled = false, opensList = false, actionId = null, checked = null] of actions) {
-      const button = document.createElement('button');
-      button.type = 'button'; button.textContent = label; button.disabled = disabled; button.setAttribute('role', 'menuitem');
-      if (actionId) button.dataset.action = actionId;
-      if (typeof checked === 'boolean') { button.setAttribute('role', 'menuitemradio'); button.setAttribute('aria-checked', String(checked)); }
-      if (opensList) button.setAttribute('aria-haspopup', 'menu');
-      button.addEventListener('click', () => {
-        if (opensList) { action(); return; }
-        dismissMenu(); Promise.resolve(action()).catch(error => parent.BlancPrototypeHost.notice(error.message));
-      });
-      menu.append(button);
-    }
+
+  function glyph(name) {
+    return document.getElementById('tabMenuIcons').content.querySelector('[data-icon="' + name + '"]').cloneNode(true);
   }
+  function siteIcon(tab) {
+    const internal = tab.url?.startsWith('blanc://');
+    if (!internal && !tab.favicon?.startsWith('data:image/')) return glyph('globe');
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = internal ? 'icons/blanc-2.svg' : tab.favicon;
+    if (!internal) window.checkFaviconContrast(img, tab);
+    return img;
+  }
+  function heading(label, icon) {
+    const header = document.createElement('div');
+    header.className = 'prototype-tab-menu-header';
+    header.textContent = label;
+    if (icon) header.prepend(icon);
+    menu.append(header);
+  }
+  function separator() {
+    const line = document.createElement('hr');
+    line.className = 'prototype-tab-menu-separator';
+    menu.append(line);
+  }
+  function item(icon, label, action, {disabled = false, id, checked, list = false} = {}) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.tabIndex = -1;
+    button.disabled = disabled;
+    button.setAttribute('role', 'menuitem');
+    if (id) button.dataset.action = id;
+    button.textContent = label;
+    button.prepend(typeof icon === 'string' ? glyph(icon) : icon);
+    if (typeof checked === 'boolean') {
+      button.setAttribute('role', 'menuitemradio');
+      button.setAttribute('aria-checked', String(checked));
+      if (checked) button.append(glyph('check'));
+    }
+    if (list) {
+      button.setAttribute('aria-haspopup', 'menu');
+      button.append(glyph('chevron-right'));
+    }
+    button.addEventListener('click', () => {
+      if (list) { showChoices(button, label, action); return; }
+      dismissMenu();
+      Promise.resolve(action()).catch(error => parent.BlancPrototypeHost.notice(error.message));
+    });
+    menu.append(button);
+    return button;
+  }
+  function showChoices(trigger, label, populate) {
+    const actions = [...menu.children];
+    const scroll = menu.scrollTop;
+    const top = menu.offsetTop;
+    const rowTop = trigger.getBoundingClientRect().top;
+    const name = menu.getAttribute('aria-label');
+    backToActions = () => {
+      backToActions = null;
+      menu.replaceChildren(...actions);
+      menu.setAttribute('aria-label', name);
+      fitMenu(menu.offsetLeft, top);
+      menu.scrollTop = scroll;
+      trigger.focus();
+    };
+    menu.replaceChildren();
+    menu.setAttribute('aria-label', label);
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.tabIndex = -1;
+    back.setAttribute('role', 'menuitem');
+    back.setAttribute('aria-label', localized('menu.back', 'Back'));
+    back.className = 'prototype-tab-menu-back';
+    back.textContent = label;
+    back.prepend(glyph('chevron-left'));
+    back.addEventListener('click', backToActions);
+    menu.append(back);
+    separator();
+    populate();
+    fitMenu(menu.offsetLeft, rowTop - 8);
+    menu.scrollTop = 0;
+    (menu.querySelector('button:not(:disabled):not(.prototype-tab-menu-back)') || back).focus({preventScroll: true});
+  }
+  function fitMenu(left, top) {
+    menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, left)) + 'px';
+    menu.style.top = Math.max(8, Math.min(innerHeight - menu.offsetHeight - 8, top)) + 'px';
+  }
+  window.addEventListener('resize', () => {
+    if (menu?.isConnected) fitMenu(menu.offsetLeft, menu.offsetTop);
+  });
   function placeMenu(event) {
     document.body.append(menu);
-    menu.style.left = `${Math.max(4, Math.min(innerWidth - menu.offsetWidth - 4, event.clientX))}px`;
-    menu.style.top = `${Math.max(4, Math.min(innerHeight - menu.offsetHeight - 4, event.clientY))}px`;
-    menu.querySelector('button:not(:disabled)')?.focus();
+    // Prefer the side with room to leave the pointer clear of the actions.
+    const width = menu.offsetWidth;
+    const x = event.clientX;
+    fitMenu(x + width + 14 <= innerWidth ? x + 6 : x - width - 6, event.clientY);
+    menu.querySelector('button:not(:disabled)')?.focus({preventScroll: true});
   }
   async function batchMenu(state, event, requestEpoch) {
     const ids = [...state.selectedTabIds];
@@ -95,43 +199,52 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
     ]);
     if (requestEpoch !== menuEpoch || !menu) return;
     const run = (action, options) => () => window.browserAPI.runSelectedTabsAction(`batch-${action}`, { ...options, selectedTabIds: ids });
-    const item = (action, key, fallback, enabled = true) => [localized(key, fallback), run(action), !enabled, false, `batch-${action}`];
-    const pick = entries => () => {
-      menu.replaceChildren(); appendActions(entries); placeMenu(event);
-    };
-    const header = document.createElement('div');
-    header.className = 'prototype-tab-menu-header';
-    header.textContent = localized('tabsMenu.header', `${ids.length} tabs`, { count: ids.length });
-    menu.setAttribute('aria-label', header.textContent); menu.append(header);
-    const actions = [];
-    if (spaces.items.length) actions.push([localized('tabMenu.moveToSpace', 'Move to Space'), pick([
-      ...spaces.items.map(space => [space.name, run('space-move', { workspaceId: space.id }), !rules.canPlace || space.active, false, 'batch-space-move', !!space.active]),
-      item('space-new', 'tabMenu.newSpace', 'New Space…', rules.canPlace && spaces.items.length < 25),
-    ]), !rules.canPlace, true, 'batch-space']);
-    actions.push(item('new-window', 'tabsMenu.newWindow', 'Move Tabs to New Window', rules.canMove));
-    actions.push([localized('tabMenu.moveToGroup', 'Move to Group'), pick([
-      ...(state.groups ?? []).map(group => [group.name, run('group-move', { groupId: group.id }), !rules.canGroup, false, 'batch-group-move', members.every(tab => tab.groupId === group.id)]),
-      ...(members.some(tab => tab.groupId) ? [item('group-none', 'tabMenu.removeFromGroup', 'Remove from Group', rules.canMove)] : []),
-      item('group-new', 'tabMenu.newGroup', 'New Group…', rules.canGroup),
-    ]), !rules.canMove || (!rules.canGroup && !members.some(tab => tab.groupId)), true, 'batch-group']);
+    const batch = (action, icon, key, fallback, enabled) =>
+      item(icon, localized(key, fallback), run(action), {disabled: !enabled, id: 'batch-' + action});
+    const name = localized('tabsMenu.header', `${ids.length} tabs`, {count: ids.length});
+    menu.setAttribute('aria-label', name);
+    heading(name, glyph('copy'));
+    separator();
     const pinned = members.every(tab => tab.pinned), muted = members.every(tab => tab.muted);
-    actions.push(item('pin', pinned ? 'tabsMenu.unpin' : 'tabsMenu.pin', pinned ? 'Unpin Tabs' : 'Pin Tabs', rules.canMutate),
-      item('mute', muted ? 'tabsMenu.unmute' : 'tabsMenu.mute', muted ? 'Unmute Tabs' : 'Mute Tabs', rules.canMutate),
-      item('reload', 'tabsMenu.reload', 'Reload Tabs', rules.canReload),
-      item('quiet', 'tabsMenu.quiet', 'Quiet Tabs', rules.canQuiet),
-      item('copy', 'tabsMenu.copy', 'Copy Links', rules.canCopy),
-      item('close', 'tabsMenu.close', 'Close Tabs', rules.canMutate));
-    appendActions(actions); placeMenu(event);
+    batch('pin', pinned ? 'pin-off' : 'pin', pinned ? 'tabsMenu.unpin' : 'tabsMenu.pin', pinned ? 'Unpin Tabs' : 'Pin Tabs', rules.canMutate);
+    batch('mute', muted ? 'volume' : 'volume-x', muted ? 'tabsMenu.unmute' : 'tabsMenu.mute', muted ? 'Unmute Tabs' : 'Mute Tabs', rules.canMutate);
+    batch('reload', 'refresh', 'tabsMenu.reload', 'Reload Tabs', rules.canReload);
+    batch('quiet', 'leaf', 'tabsMenu.quiet', 'Quiet Tabs', rules.canQuiet);
+    batch('copy', 'link', 'tabsMenu.copy', 'Copy Links', rules.canCopy);
+    separator();
+    if (spaces.items.length) item('orbit', localized('tabMenu.moveToSpace', 'Move to Space'), () => {
+      for (const space of spaces.items) {
+        item('orbit', space.name, run('space-move', {workspaceId: space.id}),
+          {disabled: !rules.canPlace || space.active, checked: !!space.active, id: 'batch-space-move'});
+      }
+      separator();
+      batch('space-new', 'plus', 'tabMenu.newSpace', 'New Space…', rules.canPlace && spaces.items.length < 25);
+    }, {disabled: !rules.canPlace, list: true, id: 'batch-space'});
+    const grouped = members.some(tab => tab.groupId);
+    item('folder', localized('tabMenu.moveToGroup', 'Move to Group'), () => {
+      for (const group of state.groups ?? []) {
+        item('folder', group.name, run('group-move', {groupId: group.id}),
+          {disabled: !rules.canGroup, checked: members.every(tab => tab.groupId === group.id), id: 'batch-group-move'});
+      }
+      if (state.groups?.length) separator();
+      if (grouped) batch('group-none', 'minus', 'tabMenu.removeFromGroup', 'Remove from Group', rules.canMove);
+      batch('group-new', 'folder-plus', 'tabMenu.newGroup', 'New Group…', rules.canGroup);
+    }, {disabled: !rules.canMove || (!rules.canGroup && !grouped), list: true, id: 'batch-group'});
+    batch('new-window', 'app-window', 'tabsMenu.newWindow', 'Move Tabs to New Window', rules.canMove);
+    separator();
+    batch('close', 'x', 'tabsMenu.close', 'Close Tabs', rules.canMutate);
+    placeMenu(event);
   }
   document.addEventListener('contextmenu', async event => {
+    if (menu?.contains(event.target)) { event.preventDefault(); return; }
     const deviceRow = event.target.closest('#islandDrawer [data-device-id]');
     if (deviceRow) {
       event.preventDefault();
       dismissMenu(); menuOrigin = document.activeElement;
       menu = document.createElement('div'); menu.className = 'prototype-tab-menu';
       menu.setAttribute('role', 'menu');
-      appendActions([[localized('deviceMenu.rename', 'Rename Device…'),
-        () => window.browserAPI.beginRenameDevice(deviceRow.dataset.deviceId)]]);
+      item('pencil', localized('deviceMenu.rename', 'Rename Device…'),
+        () => window.browserAPI.beginRenameDevice(deviceRow.dataset.deviceId));
       placeMenu(event); return;
     }
     const row = event.target.closest('[data-tab-id]');
@@ -155,15 +268,22 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
     const selected = (state.selectedTabIds ?? []).includes(id);
     if (split && row?.closest('.vertical-tab-row') && !selected) return;
     const batch = !single && !state.contextMenuSelection && selected && state.selectedTabIds.length > 1;
-    if (!single && !selected) await window.browserAPI.prepareTabMenu(id);
+    if (!single && !selected && await window.browserAPI.prepareTabMenu(id) === false) return;
+    if (requestEpoch !== menuEpoch) return;
     if (location.pathname.endsWith('/index.html')) {
+      const stripRect = window.frameElement.getBoundingClientRect();
+      const x = stripRect.left + event.clientX, y = stripRect.top + event.clientY;
       await window.browserAPI.openIsland();
       if (requestEpoch !== menuEpoch) return;
       setTimeout(() => {
         if (requestEpoch !== menuEpoch) return;
         const frame = parent.document.getElementById('overlay');
         const target = [...frame.contentDocument.querySelectorAll('[data-tab-id]')].find(el => el.dataset.tabId === id);
-        if (target) target.dispatchEvent(Object.assign(new frame.contentWindow.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 100 }), { blancSingleTabMenu: single }));
+        if (!target) return;
+        const overlayRect = frame.getBoundingClientRect();
+        target.dispatchEvent(Object.assign(new frame.contentWindow.MouseEvent('contextmenu', {
+          bubbles: true, cancelable: true, clientX: x - overlayRect.left, clientY: y - overlayRect.top,
+        }), {blancSingleTabMenu: single}));
       }, 100);
       return;
     }
@@ -173,105 +293,72 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', tab.title || tab.url || localized('tab.untitled', 'Tab'));
     if (batch) { await batchMenu(state, event, requestEpoch); return; }
-    const actions = [
-      [localized(tab.bookmarked ? 'tabMenu.removeFavorite' : 'tabMenu.saveFavorite', tab.bookmarked ? 'Remove from Favorites' : 'Save to Favorites'),
-       () => window.browserAPI.toggleBookmark(id), tab.private || !/^https?:\/\//.test(tab.url || '')],
-      [localized('menu.reload', 'Reload'), () => window.browserAPI.reload(id)],
-      [localized('tabMenu.duplicate', 'Duplicate'), () => window.browserAPI.duplicateTab(id)],
-      // Shipping's F46 items: only a renamed tab has a page title to go back to.
-      [localized('tabMenu.rename', 'Rename Tab…'), () => window.browserAPI.beginRenameTab(id)],
-      ...(tab.pageTitle != null ? [[localized('tabMenu.resetTitle', 'Reset Tab Title'), () => window.browserAPI.renameTab(id, '')]] : []),
-      [localized(split ? (tab.pinned ? 'tabMenu.unpinSplit' : 'tabMenu.pinSplit') : (tab.pinned ? 'tabMenu.unpin' : 'tabMenu.pin'), split ? (tab.pinned ? 'Unpin Split' : 'Pin Split') : (tab.pinned ? 'Unpin Tab' : 'Pin Tab')), () => window.browserAPI.toggleTabPinned(id)],
-      ...(tab.pinned ? [
-        [localized('tabMenu.returnPinnedHome', 'Back to Pinned Page'), () => window.browserAPI.returnPinnedHome(id), !tab.pinnedHome?.canReturn],
-        [localized('tabMenu.setPinnedHome', 'Use Current Page as Pinned Home'), () => window.browserAPI.setPinnedHome(id), !tab.pinnedHome?.canSet],
-      ] : []),
-      [localized(tab.muted ? 'tabMenu.unmute' : 'tabMenu.mute', tab.muted ? 'Unmute Tab' : 'Mute Tab'), () => window.browserAPI.toggleTabMuted(id)],
-      [localized('tabMenu.newTabBelow', 'New Tab Below'), () => window.browserAPI.newTabBelow(id)],
-      [localized('tabMenu.closeAbove', 'Close Tabs Above'), () => window.browserAPI.closeAbove(id), !canCloseAbove],
-      [localized('tabMenu.closeBelow', 'Close Tabs Below'), () => window.browserAPI.closeBelow(id), !canCloseBelow],
-      [localized('menu.closeTab', 'Close Tab'), () => window.browserAPI.closeTab(id)],
-    ];
-    if (typeof tab.siteMuted === 'boolean') actions.splice(3, 0, [localized(tab.siteMuted ? 'tabMenu.unmuteSite' : 'tabMenu.muteSite', tab.siteMuted ? 'Unmute Site' : 'Mute Site'), () => window.browserAPI.toggleSiteMute(id)]);
-    const groupRules = await window.browserAPI.selectedTabsMenuState([id]);
+    // Read native state for the targeted tab before mounting any actions.
+    // Native also rechecks the committed URL when toggling a Start Page pin.
+    const canSend = tab.canSend === true && !tab.private;
+    const [groupRules, targets, startPin, spaces] = await Promise.all([
+      window.browserAPI.selectedTabsMenuState([id]),
+      canSend ? window.browserAPI.listSendTargets().catch(() => []) : [],
+      window.browserAPI.startPinMenuState(id).catch(() => null),
+      tab.private ? null : window.browserAPI.listWorkspaces().catch(() => null),
+    ]);
     if (requestEpoch !== menuEpoch || !menu) return;
-    actions.push(
-      [localized('tabMenu.newGroup', 'New Group…'), () => window.browserAPI.beginNewGroupForTab(id), !groupRules.canGroup],
-      [localized('menu.ungroupTab', 'Ungroup Tab'), () => window.browserAPI.setTabGroup(id, null), !tab.groupId || !groupRules.canMove]);
-    if (tab.canSend === true) {
-      const targets = await window.browserAPI.listSendTargets().catch(() => []);
-      if (requestEpoch !== menuEpoch || !menu) return;
-      actions.push([localized('tabMenu.sendToDevice', 'Send to Device'), () => {
-        menu.replaceChildren();
-        appendActions(targets.length ? targets.map(target => [target.name, async () => {
-          const result = await window.browserAPI.sendTabToDevice(id, target.id);
-          parent.BlancPrototypeHost.notice(result.status === 'sent'
-            ? localized('sends.sent', `Sent to ${target.name}`, {device: target.name})
-            : localized(result.status === 'unavailable' ? 'sends.unavailable' : 'sends.failed', 'Could not send this tab.'));
-        }]) : [[localized('sends.none', 'No other devices available'), () => {}, true]]);
-        placeMenu(event);
-      }, false, true]);
+
+    let site = tab.title || localized('tab.untitled', 'Tab');
+    try {
+      const url = new URL(tab.url);
+      if (['http:', 'https:'].includes(url.protocol)) site = url.host;
+    } catch { /* use the title */ }
+    heading(site, siteIcon(tab));
+    separator();
+    item('heart', localized(tab.bookmarked ? 'tabMenu.removeFavorite' : 'tabMenu.saveFavorite',
+      tab.bookmarked ? 'Remove from Favorites' : 'Save to Favorites'), () => window.browserAPI.toggleBookmark(id),
+      {disabled: tab.private || !/^https?:\/\//.test(tab.url || '')});
+    item(tab.pinned ? 'pin-off' : 'pin', split
+      ? localized(tab.pinned ? 'tabMenu.unpinSplit' : 'tabMenu.pinSplit', tab.pinned ? 'Unpin Split' : 'Pin Split')
+      : localized(tab.pinned ? 'tabMenu.unpin' : 'tabMenu.pin', tab.pinned ? 'Unpin Tab' : 'Pin Tab'),
+      () => window.browserAPI.toggleTabPinned(id));
+    if (tab.pinned) {
+      item('arrow-undo', localized('tabMenu.returnPinnedHome', 'Back to Pinned Page'),
+        () => window.browserAPI.returnPinnedHome(id), {disabled: !tab.pinnedHome?.canReturn});
+      item('home', localized('tabMenu.setPinnedHome', 'Use Current Page as Pinned Home'),
+        () => window.browserAPI.setPinnedHome(id), {disabled: !tab.pinnedHome?.canSet});
     }
-    // Query native state for the targeted tab, not the currently active tab.
-    // The native action rechecks the committed URL so a navigated row cannot
-    // apply the stale menu to a different page.
-    let startPin = null;
-    try { startPin = await window.browserAPI.startPinMenuState(id); } catch {}
-    if (requestEpoch !== menuEpoch || !menu) return;
-    actions.splice(3, 0, [startPin?.pinned
-      ? localized('tabMenu.unpinStartPage', 'Unpin from Start Page')
+    item('grid-2x2', startPin?.pinned ? localized('tabMenu.unpinStartPage', 'Unpin from Start Page')
       : localized('tabMenu.pinStartPage', 'Pin to Start Page'), async () => {
       const changed = await window.browserAPI.toggleStartPin(id, startPin.url);
       if (!changed) parent.BlancPrototypeHost.notice('This page could not be changed on the Start Page.');
-    }, !startPin?.enabled]);
-    // Open in Glance: any other tab of this window, over the page or over a
-    // whole visible split (F53-29, shipping v1.47.0).
-    if (id !== state.activeTabId && !split) {
-      actions.push([localized('tabMenu.glance', 'Open in Glance'), () => window.browserAPI.setGlanceTab(id), id === state.glanceTabId]);
+    }, {disabled: !startPin?.enabled});
+
+    separator();
+    item('refresh', localized('menu.reload', 'Reload'), () => window.browserAPI.reload(id));
+    item('copy', localized('tabMenu.duplicate', 'Duplicate'), () => window.browserAPI.duplicateTab(id));
+    item('plus', localized('tabMenu.newTabBelow', 'New Tab Below'), () => window.browserAPI.newTabBelow(id));
+    item('pencil', localized('tabMenu.rename', 'Rename Tab…'), () => window.browserAPI.beginRenameTab(id));
+    if (tab.pageTitle != null) item('undo', localized('tabMenu.resetTitle', 'Reset Tab Title'), () => window.browserAPI.renameTab(id, ''));
+    item(tab.muted ? 'volume' : 'volume-x', localized(tab.muted ? 'tabMenu.unmute' : 'tabMenu.mute',
+      tab.muted ? 'Unmute Tab' : 'Mute Tab'), () => window.browserAPI.toggleTabMuted(id));
+    if (typeof tab.siteMuted === 'boolean') {
+      item('globe', localized(tab.siteMuted ? 'tabMenu.unmuteSite' : 'tabMenu.muteSite',
+        tab.siteMuted ? 'Unmute Site' : 'Mute Site'), () => window.browserAPI.toggleSiteMute(id));
     }
-    // A split pane opens in Glance over the pane that stays.
-    if (split) actions.push([localized('tabMenu.glance', 'Open in Glance'), async () => {
-      const other = split.tabIds.find(tabId => tabId !== id);
-      await window.browserAPI.removeFromSplit(id);
-      await window.browserAPI.switchTab(other);
-      await window.browserAPI.setGlanceTab(id);
-    }]);
-    // Move to Space ▸ (F41): shown once the profile has a Space, never for a
-    // private tab. Every Space is listed, this window's checked; New Space…
-    // makes one holding the tab. Native rechecks the move.
-    let spaces = null;
-    if (!tab.private) { try { spaces = await window.browserAPI.listWorkspaces(); } catch {} }
-    if (requestEpoch !== menuEpoch || !menu) return;
-    if (spaces?.items?.length) {
-      const canMove = state.tabs.length > 1 && !tab.asleep && !tab.audible && !tab.capturing && /^https?:\/\//.test(tab.url || '');
-      const canCreate = spaces.items.length < 25;
-      const reachable = spaces.items.some(space => !space.active);
-      const pickSpace = () => {
-        menu.replaceChildren();
-        for (const space of spaces.items) {
-          const button = document.createElement('button');
-          button.type = 'button'; button.setAttribute('role', 'menuitemradio');
-          button.setAttribute('aria-checked', String(!!space.active));
-          button.dataset.workspaceId = space.id; button.textContent = space.name;
-          button.addEventListener('click', () => { dismissMenu();
-            if (!space.active) window.browserAPI.moveTabToSpace(id, space.id).catch(error => parent.BlancPrototypeHost.notice(error.message)); });
-          menu.append(button);
+
+    separator();
+    // Glance floats over the current page or an existing split. When the
+    // destination is a pane, keep the other page underneath it.
+    if (split || id !== state.activeTabId) {
+      item('picture-in-picture', localized('tabMenu.glance', 'Open in Glance'), async () => {
+        if (split) {
+          const other = split.tabIds.find(tabId => tabId !== id);
+          await window.browserAPI.removeFromSplit(id);
+          await window.browserAPI.switchTab(other);
         }
-        menu.append(Object.assign(document.createElement('hr'), { className: 'prototype-tab-menu-separator' }));
-        const create = document.createElement('button');
-        create.type = 'button'; create.setAttribute('role', 'menuitem'); create.dataset.action = 'space-new';
-        create.textContent = localized('tabMenu.newSpace', 'New Space…'); create.disabled = !canCreate;
-        create.addEventListener('click', () => { dismissMenu();
-          window.browserAPI.beginNewSpaceForTab(id).catch(error => parent.BlancPrototypeHost.notice(error.message)); });
-        menu.append(create);
-        menu.querySelector('button:not(:disabled)')?.focus();
-      };
-      actions.push([localized('tabMenu.moveToSpace', 'Move to Space'), pickSpace, !(canMove && (reachable || canCreate)), true]);
+        await window.browserAPI.setGlanceTab(id);
+      }, {disabled: !split && id === state.glanceTabId});
     }
-    if (split) actions.unshift(
-      [localized('tabMenu.removeFromSplit', 'Remove from Split View'), () => window.browserAPI.removeFromSplit(id)],
-      [localized('tabMenu.closeSplit', 'Close Split View'), () => window.browserAPI.closeSplit(id)]);
-    else {
+    if (split) {
+      item('columns', localized('tabMenu.removeFromSplit', 'Remove from Split View'), () => window.browserAPI.removeFromSplit(id));
+    } else {
       // Shipping's Split with ▸ (F53): this tab's own group first, then each
       // other group under a note saying how the group rule moves the pick.
       const free = state.tabs.filter(t => t.id !== id && !t.private === !tab.private && !t.asleep
@@ -287,28 +374,58 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
       if (ownGroup) sections.push({ tabs: free.filter(t => t.groupId == null),
         header: window.blancI18n.t('split.menuMovesInto', { group: ownGroup.name }) });
       const shown = sections.filter(section => section.tabs.length);
-      const pick = () => {
-        menu.replaceChildren();
+      item('columns', localized('tabMenu.splitWith', 'Split with'), () => {
         for (const section of shown) {
-          if (section.header) {
-            const header = document.createElement('div');
-            header.className = 'prototype-tab-menu-header'; header.textContent = section.header;
-            menu.append(header);
-          }
+          if (section.header) heading(section.header);
           for (const other of section.tabs) {
-            const button = document.createElement('button');
-            button.type = 'button'; button.setAttribute('role', 'menuitem');
-            button.dataset.tabId = other.id; button.textContent = other.title || other.url;
-            button.addEventListener('click', () => { dismissMenu();
-              window.browserAPI.createSplit(id, other.id).catch(error => parent.BlancPrototypeHost.notice(error.message)); });
-            menu.append(button);
+            const button = item(siteIcon(other), other.title || other.url, () => window.browserAPI.createSplit(id, other.id));
+            button.dataset.tabId = other.id;
           }
         }
-        menu.querySelector('button')?.focus();
-      };
-      actions.push([localized('tabMenu.splitWith', 'Split with'), pick, !shown.length, true]);
+      }, {disabled: !shown.length, list: true});
     }
-    appendActions(actions); placeMenu(event);
+    item('folder-plus', localized('tabMenu.newGroup', 'New Group…'), () => window.browserAPI.beginNewGroupForTab(id),
+      {disabled: !groupRules.canGroup});
+    item('minus', localized('menu.ungroupTab', 'Ungroup Tab'), () => window.browserAPI.setTabGroup(id, null),
+      {disabled: !tab.groupId || !groupRules.canMove});
+    if (spaces?.items?.length) {
+      const canMove = state.tabs.length > 1 && !tab.asleep && !tab.audible && !tab.capturing && /^https?:\/\//.test(tab.url || '');
+      const canCreate = spaces.items.length < 25;
+      const reachable = spaces.items.some(space => !space.active);
+      item('orbit', localized('tabMenu.moveToSpace', 'Move to Space'), () => {
+        for (const space of spaces.items) {
+          const button = item('orbit', space.name, () => {
+            if (!space.active) return window.browserAPI.moveTabToSpace(id, space.id);
+          }, {checked: !!space.active});
+          button.dataset.workspaceId = space.id;
+        }
+        separator();
+        item('plus', localized('tabMenu.newSpace', 'New Space…'), () => window.browserAPI.beginNewSpaceForTab(id),
+          {disabled: !canCreate, id: 'space-new'});
+      }, {disabled: !(canMove && (reachable || canCreate)), list: true});
+    }
+    if (canSend) {
+      item('send', localized('tabMenu.sendToDevice', 'Send to Device'), () => {
+        heading(site, siteIcon(tab));
+        if (!targets.length) item('monitor-smartphone', localized('sends.none', 'No other devices available'), () => {}, {disabled: true});
+        for (const target of targets) {
+          const choice = item(blancDeviceTile(target), target.name, async () => {
+            const result = await window.browserAPI.sendTabToDevice(id, target.id);
+            parent.BlancPrototypeHost.notice(result.status === 'sent'
+              ? localized('sends.sent', `Sent to ${target.name}`, {device: target.name})
+              : localized(result.status === 'unavailable' ? 'sends.unavailable' : 'sends.failed', 'Could not send this tab.'));
+          });
+          choice.append(glyph('send'));
+        }
+      }, {list: true});
+    }
+
+    separator();
+    item('arrow-up', localized('tabMenu.closeAbove', 'Close Tabs Above'), () => window.browserAPI.closeAbove(id), {disabled: !canCloseAbove});
+    item('arrow-down', localized('tabMenu.closeBelow', 'Close Tabs Below'), () => window.browserAPI.closeBelow(id), {disabled: !canCloseBelow});
+    item('x', localized('menu.closeTab', 'Close Tab'), () => window.browserAPI.closeTab(id));
+    if (split) item('circle-x', localized('tabMenu.closeSplit', 'Close Split View'), () => window.browserAPI.closeSplit(id));
+    placeMenu(event);
   });
   window.addEventListener('unhandledrejection', (event) => {
     parent.BlancPrototypeHost.notice(event.reason?.message ?? String(event.reason));

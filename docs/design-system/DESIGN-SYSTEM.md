@@ -47,16 +47,16 @@ Blanc Browser adopts **Blancmail’s stationery & correspondence visual language
 
 ## 3. Shared 8-Theme, 4-Plane Color System
 
-Exact hex parity with Blancmail’s `MailThemeTokens.swift` and `apps/inbox-day/src/tokens.css`. **Champagne** is the shipped default; existing Browser `neutral` profiles migrate to **Monochrome** and `sunrise` profiles to **Champagne**.
+Blanc is the default. Its shared roles follow Blancmail’s `blancPalette` (66308e9d), retaining the browser’s `golden` ID. Migrate Champagne and legacy `sunrise` once to Blanc. Preserve later Champagne choices and map legacy `neutral` to Monochrome.
 
 ### 3.1 Light & Dark Palettes
 
 | Theme | Mode | `canvas` | `paper` | `surface` | `mutedSurface` | `selected` | `rowHover` | `ink` | `secondary` | `glyph` | `accent` | `onAccent` | `toggleOn` | `separator` |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Champagne** *(Default)* | Light | `#F5EFE1` | `#FDFCF9` | `#FFFFFF` | `#F8F4E9` | `#F6EFE0` | `#FAF6EC` | `#231C11` | `#645740` | `#463C2A` | `#825E16` | `#FFFFFF` | `#825E16` | `#EAE3D3` |
+| **Champagne** | Light | `#F5EFE1` | `#FDFCF9` | `#FFFFFF` | `#F8F4E9` | `#F6EFE0` | `#FAF6EC` | `#231C11` | `#645740` | `#463C2A` | `#825E16` | `#FFFFFF` | `#825E16` | `#EAE3D3` |
 | **Champagne** | Dark | `#120E08` | `#15110A` | `#221C11` | `#2C2416` | `#2A2215` | `#1C170E` | `#F8F3E8` | `#C1B49C` | `#D7CDB9` | `#E5C57B` | `#181208` | `#B69140` | `#3A2F1C` |
-| **Golden** | Light | `#F2ECE5` | `#FCFCFC` | `#FFFFFF` | `#F7F3EE` | `#F4EEE4` | `#F8F5F0` | `#211B14` | `#665A4C` | `#463D33` | `#805415` | `#FFFFFF` | `#805415` | `#E4E4E4` |
-| **Golden** | Dark | `#141210` | `#121212` | `#1E1E1E` | `#262626` | `#272522` | `#1C1B19` | `#F5F5F5` | `#B5B5B5` | `#CACACA` | `#E8B45A` | `#141210` | `#B8862E` | `#343434` |
+| **Blanc** *(Default)* | Light | `#FCFCFB` | `#FCFCFB` | `#FFFFFF` | `#ECEEF0` | `#E0E3E7` | `#E9EBEE` | `#231C11` | `#605648` | `#433B30` | `#231C11` | `#FFFFFF` | `#F04A0A` | `#D5D7DB` |
+| **Blanc** | Dark | `#151411` | `#151411` | `#26241F` | `#302D27` | `#3A362F` | `#2D2A24` | `#F5EFE1` | `#C9BEAD` | `#E1D8C8` | `#FFBD56` | `#151411` | `#F04A0A` | `#433F38` |
 | **Monochrome** | Light | `#F1F1F2` | `#FCFCFC` | `#FFFFFF` | `#F5F5F5` | `#EFEFEF` | `#F6F6F6` | `#1B1B1B` | `#5D5D5D` | `#3F3F3F` | `#252525` | `#FFFFFF` | `#545454` | `#E4E4E4` |
 | **Monochrome** | Dark | `#121212` | `#121212` | `#1E1E1E` | `#262626` | `#272727` | `#1C1C1C` | `#F5F5F5` | `#B5B5B5` | `#CACACA` | `#EFEFEF` | `#121212` | `#696969` | `#343434` |
 | **Midnight** | Light | `#EAEFF6` | `#FAFCFE` | `#FFFFFF` | `#F3F6FA` | `#EBF0F7` | `#F3F6FB` | `#141E2E` | `#4B586B` | `#2E3C52` | `#1F3A60` | `#FFFFFF` | `#1F3A60` | `#DCE3EE` |
@@ -77,7 +77,7 @@ Private tabs never apply a purple cast. Per theme, Private deepens `canvas`, `pa
 - `subtleFill`: `washBase` at `5.5%` (Light) / `7%` (Dark & Private)
 - `hairline`: `washBase` at `14%`
 - `cardBorder`: `washBase` at `9%` (Light) / `14%` (Dark & Private)
-- `raisedEdge`: `secondary` at `18%` (Champagne, Golden, Midnight, Sage, Terracotta, Obsidian); opaque `separator` in Monochrome; `cardBorder` in Muted Blues
+- `raisedEdge`: `secondary` at `18%` (Champagne, Blanc, Midnight, Sage, Terracotta, Obsidian); opaque `separator` in Monochrome; `cardBorder` in Muted Blues
 - `cardShadow`: `0 4px 12px rgb(0 0 0 / 0.06)` (Light) / `rgb(0 0 0 / 0.22)` (Dark & Private)
 - **Island Shadows (Preserved verbatim from current Beta `tokens/tokens.json`):** Keep the exact Beta resting, floating, and popover shadows — do not broaden or soften the resting pill shadow:
   - `--shadow-island-resting`: Light `inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)` · Dark `inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5)` · Private `inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)`.

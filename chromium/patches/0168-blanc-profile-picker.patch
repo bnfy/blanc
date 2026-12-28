@@ -1,3 +1,54 @@
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_card.css b/chrome/browser/resources/signin/profile_picker/profile_card.css
+index c8cfc59..bb44af7 100644
+--- a/chrome/browser/resources/signin/profile_picker/profile_card.css
++++ b/chrome/browser/resources/signin/profile_picker/profile_card.css
+@@ -82,6 +82,24 @@ div.profile-card-info {
+   font-weight: normal;
+ }
+ 
++/* Leave the same space on both sides of the name so it stays centered
++ * over the avatar without sharing the menu's hit target. */
++#profileNameInputWrapper:has(+ profile-card-menu:not([hidden])) {
++  --name-inset: 32px;
++
++  #nameInput {
++    --cr-input-padding-end: 4px;
++    --cr-input-padding-start: 4px;
++    inset-inline: var(--name-inset);
++    padding-inline: 0;
++    width: auto;
++  }
++
++  #hoverUnderline {
++    max-width: calc(100% - 2 * var(--name-inset));
++  }
++}
++
+ cr-input {
+   --cr-input-background-color: none;
+   --cr-input-hover-background-color: transparent;
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_card_menu.css b/chrome/browser/resources/signin/profile_picker/profile_card_menu.css
+index 616b929..f866a39 100644
+--- a/chrome/browser/resources/signin/profile_picker/profile_card_menu.css
++++ b/chrome/browser/resources/signin/profile_picker/profile_card_menu.css
+@@ -17,14 +17,10 @@
+   --cr-icon-button-margin-end: 0;
+   --cr-icon-button-margin-start: 0;
+   --cr-icon-button-size: 24px;
++  /* Center the 24px button on the editable name's text line. */
++  inset-inline-end: 8px;
+   position: absolute;
+-  right: 4px;
+-  top: 4px;
+-}
+-
+-:host-context([dir='rtl']) #moreActionsButton {
+-  left: 4px;
+-  right: initial;
++  top: 12px;
+ }
+ 
+ cr-action-menu {
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_app.css b/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
 index 71c1edf..c6c1802 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_picker_app.css

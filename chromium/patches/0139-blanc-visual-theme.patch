@@ -35,12 +35,13 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
 index 2ae23b3..ededbfa 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2405,7 +2405,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2405,7 +2405,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    // results (S1.7), with shipping's defaults.
    registry->RegisterBooleanPref("blanc.island.site_colors", true);
    registry->RegisterBooleanPref("blanc.island.search_priority_results", false);
 -  // Blanc's own pages: Sunrise or Neutral (S1.7).
-+  registry->RegisterStringPref("blanc.appearance.visual_theme", "champagne");
++  registry->RegisterStringPref("blanc.appearance.visual_theme", "golden");
++  registry->RegisterBooleanPref("blanc.appearance.blanc_theme_migrated", false);
 +  // Compatibility with pre-2.0 profiles and builds.
    registry->RegisterStringPref("blanc.appearance.surface_style", "sunrise");
    // Shipping's appIcon (F17): the Dock icon, on macOS.
@@ -548,7 +549,7 @@ index 902a7f3..4e72532 100644
 +// Shared by the Settings page and its live previews, in token order.
 +export const blancThemes = [
 +  {
-+    id: 'champagne', label: 'blancThemeChampagne',
++    id: 'golden', label: 'blancThemeGolden',
      light: {
 -      bg: '#f8f2e8',
 -      surface: '#f2eade',
@@ -559,9 +560,9 @@ index 902a7f3..4e72532 100644
 -      accent: '#805d28',
 -      accentDim: 'rgba(128, 93, 40, 0.16)',
 -      onAccent: '#ffffff',
-+      tray: '#EAE2D0', bg: '#F5EFE1', raised: '#FFFFFF', surface: '#F8F4E9',
-+      text: '#231C11', dim: '#645740', border: '#EAE3D3',
-+      accent: '#825E16', onAccent: '#FFFFFF', accentDim: '#F6EFE0',
++      tray: '#E8EAED', bg: '#FCFCFB', raised: '#FFFFFF', surface: '#ECEEF0',
++      text: '#231C11', dim: '#605648', border: '#D5D7DB',
++      accent: '#231C11', onAccent: '#FFFFFF', toggleOn: '#F04A0A', accentDim: '#E0E3E7',
      },
      dark: {
 -      bg: '#17130f',
@@ -573,14 +574,14 @@ index 902a7f3..4e72532 100644
 -      accent: '#d4ad66',
 -      accentDim: 'rgba(212, 173, 102, 0.2)',
 -      onAccent: '#17130f',
-+      tray: '#322A1D', bg: '#120E08', raised: '#221C11', surface: '#2C2416',
-+      text: '#F8F3E8', dim: '#C1B49C', border: '#3A2F1C',
-+      accent: '#E5C57B', onAccent: '#181208', accentDim: '#2A2215',
++      tray: '#302D27', bg: '#151411', raised: '#26241F', surface: '#302D27',
++      text: '#F5EFE1', dim: '#C9BEAD', border: '#433F38',
++      accent: '#FFBD56', onAccent: '#151411', toggleOn: '#F04A0A', accentDim: '#3A362F',
      },
    },
 -  neutral: {
 +  {
-+    id: 'golden', label: 'blancThemeGolden',
++    id: 'champagne', label: 'blancThemeChampagne',
      light: {
 -      bg: '#fbfaf6',
 -      surface: '#f3f1eb',
@@ -591,9 +592,9 @@ index 902a7f3..4e72532 100644
 -      accent: '#1f1e1b',
 -      accentDim: 'rgba(20, 19, 15, 0.08)',
 -      onAccent: '#ffffff',
-+      tray: '#E5DED5', bg: '#F2ECE5', raised: '#FFFFFF', surface: '#F7F3EE',
-+      text: '#211B14', dim: '#665A4C', border: '#E4E4E4',
-+      accent: '#805415', onAccent: '#FFFFFF', accentDim: '#F4EEE4',
++      tray: '#EAE2D0', bg: '#F5EFE1', raised: '#FFFFFF', surface: '#F8F4E9',
++      text: '#231C11', dim: '#645740', border: '#EAE3D3',
++      accent: '#825E16', onAccent: '#FFFFFF', accentDim: '#F6EFE0',
      },
      dark: {
 -      bg: '#1b1b1b',
@@ -605,9 +606,9 @@ index 902a7f3..4e72532 100644
 -      accent: '#f3f1ec',
 -      accentDim: 'rgba(243, 241, 236, 0.14)',
 -      onAccent: '#1b1b1b',
-+      tray: '#302D29', bg: '#141210', raised: '#1E1E1E', surface: '#262626',
-+      text: '#F5F5F5', dim: '#B5B5B5', border: '#343434',
-+      accent: '#E8B45A', onAccent: '#141210', accentDim: '#272522',
++      tray: '#322A1D', bg: '#120E08', raised: '#221C11', surface: '#2C2416',
++      text: '#F8F3E8', dim: '#C1B49C', border: '#3A2F1C',
++      accent: '#E5C57B', onAccent: '#181208', accentDim: '#2A2215',
      },
    },
 -};
@@ -698,7 +699,15 @@ index 902a7f3..4e72532 100644
  
  function blancTokens(p: BlancPalette): Record<string, string> {
    return {
-@@ -223,15 +270,18 @@ function blancTokens(p: BlancPalette): Record<string, string> {
+@@ -217,21 +264,24 @@ function blancTokens(p: BlancPalette): Record<string, string> {
+     '--cr-checked-color': p.accent,
+     '--cr-link-color': p.accent,
+     '--cr-focus-outline-color': p.accent,
+-    '--color-toggle-button-track-on': p.accent,
+-    '--cr-toggle-checked-bar-color': p.accent,
++    '--color-toggle-button-track-on': p.toggleOn ?? p.accent,
++    '--cr-toggle-checked-bar-color': p.toggleOn ?? p.accent,
+     '--color-sys-on-primary': p.onAccent,
      '--color-toggle-button-thumb-on': p.onAccent,
      '--color-sys-tonal-container': p.accentDim,
      '--color-sys-on-tonal-container': p.text,
@@ -733,7 +742,7 @@ index 902a7f3..4e72532 100644
  }
  
 -let blancSurface = 'sunrise';
-+let visualTheme = 'champagne';
++let visualTheme = 'golden';
  let blancTheme = 'system';
  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
  

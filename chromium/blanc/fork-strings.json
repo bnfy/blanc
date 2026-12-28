@@ -127,6 +127,46 @@
     "it": "Scarica da blanc.day",
     "pt-BR": "Baixar em blanc.day"
   },
+  "protectedMedia.song.title": {
+    "en": "Blanc Beta can't play this song yet",
+    "de": "Blanc Beta kann diesen Song noch nicht abspielen",
+    "es": "Blanc Beta todavía no puede reproducir esta canción",
+    "fr": "Blanc Beta ne peut pas encore lire cette chanson",
+    "it": "Blanc Beta non può ancora riprodurre questo brano",
+    "pt-BR": "O Blanc Beta ainda não reproduz esta música"
+  },
+  "protectedMedia.song.body": {
+    "en": "Protected music works in the released Blanc app.",
+    "de": "Geschützte Musik läuft in der veröffentlichten Blanc-App.",
+    "es": "La música protegida funciona en la app Blanc publicada.",
+    "fr": "La musique protégée fonctionne dans l'app Blanc publiée.",
+    "it": "La musica protetta funziona nell'app Blanc pubblicata.",
+    "pt-BR": "Música protegida funciona no app Blanc lançado."
+  },
+  "protectedMedia.player.song.title": {
+    "en": "Blanc can't play this song",
+    "de": "Blanc kann diesen Song nicht abspielen",
+    "es": "Blanc no puede reproducir esta canción",
+    "fr": "Blanc ne peut pas lire cette chanson",
+    "it": "Blanc non può riprodurre questo brano",
+    "pt-BR": "O Blanc não consegue reproduzir esta música"
+  },
+  "protectedMedia.player.song.body": {
+    "en": "Protected music plays in Blanc Player, a small companion app.",
+    "de": "Geschützte Musik läuft in Blanc Player, einer kleinen Begleit-App.",
+    "es": "La música protegida se reproduce en Blanc Player, una pequeña app complementaria.",
+    "fr": "La musique protégée se lit dans Blanc Player, une petite app compagnon.",
+    "it": "La musica protetta si riproduce in Blanc Player, una piccola app complementare.",
+    "pt-BR": "Música protegida é reproduzida no Blanc Player, um pequeno app complementar."
+  },
+  "protectedMedia.player.song.privateBody": {
+    "en": "Protected music doesn't play in private tabs.",
+    "de": "Geschützte Musik läuft nicht in privaten Tabs.",
+    "es": "La música protegida no se reproduce en pestañas privadas.",
+    "fr": "La musique protégée ne se lit pas dans les onglets privés.",
+    "it": "La musica protetta non si riproduce nelle schede private.",
+    "pt-BR": "Música protegida não é reproduzida em abas privadas."
+  },
   "settings.profileImport.title": {
     "en": "Bring your data from the released Blanc app",
     "de": "Daten aus der veröffentlichten Blanc-App übernehmen",
@@ -4079,6 +4119,38 @@
     "it": "Condivisione di uno schermo",
     "pt-BR": "Compartilhando uma tela"
   },
+  "history.archive.empty": {
+    "en": "No archived tabs yet",
+    "de": "Noch keine archivierten Tabs",
+    "es": "Aún no hay pestañas archivadas",
+    "fr": "Aucun onglet archivé pour le moment",
+    "it": "Nessuna scheda archiviata",
+    "pt-BR": "Nenhuma aba arquivada ainda"
+  },
+  "history.archive.settings": {
+    "en": "Choose when to archive inactive tabs in Settings → Appearance.",
+    "de": "Unter Einstellungen → Darstellung legst du fest, wann inaktive Tabs archiviert werden.",
+    "es": "Elige cuándo archivar las pestañas inactivas en Configuración → Aspecto.",
+    "fr": "Choisissez quand archiver les onglets inactifs dans Réglages → Apparence.",
+    "it": "Scegli quando archiviare le schede inattive in Impostazioni → Aspetto.",
+    "pt-BR": "Escolha quando arquivar abas inativas em Configurações → Aparência."
+  },
+  "find.noMatches": {
+    "en": "No matches",
+    "de": "Keine Treffer",
+    "es": "Sin resultados",
+    "fr": "Aucun résultat",
+    "it": "Nessun risultato",
+    "pt-BR": "Sem resultados"
+  },
+  "find.position": {
+    "en": "Match {current} of {total}",
+    "de": "Treffer {current} von {total}",
+    "es": "Resultado {current} de {total}",
+    "fr": "Résultat {current} sur {total}",
+    "it": "Risultato {current} di {total}",
+    "pt-BR": "Resultado {current} de {total}"
+  },
   "share.row.goToTab": {
     "en": "{origin} — {title}. Go to tab",
     "de": "{origin} — {title}. Zum Tab wechseln",
@@ -4086,5 +4158,93 @@
     "fr": "{origin} — {title}. Accéder à l’onglet",
     "it": "{origin} — {title}. Vai alla scheda",
     "pt-BR": "{origin} — {title}. Ir para a guia"
+  },
+  "shortcuts.search": {
+    "en": "Search shortcuts and commands",
+    "de": "Kürzel und Befehle suchen",
+    "es": "Buscar atajos y comandos",
+    "fr": "Rechercher un raccourci ou une commande",
+    "it": "Cerca scorciatoie e comandi",
+    "pt-BR": "Buscar atalhos e comandos"
+  },
+  "shortcuts.all": {
+    "en": "All shortcuts",
+    "de": "Alle Tastenkürzel",
+    "es": "Todos los atajos",
+    "fr": "Tous les raccourcis",
+    "it": "Tutte le scorciatoie",
+    "pt-BR": "Todos os atalhos"
+  },
+  "shortcuts.noMatches": {
+    "en": "No matches in this group",
+    "de": "Keine Treffer in dieser Gruppe",
+    "es": "Sin resultados en este grupo",
+    "fr": "Aucun résultat dans ce groupe",
+    "it": "Nessun risultato in questo gruppo",
+    "pt-BR": "Nenhum resultado neste grupo"
+  },
+  "shortcuts.results": {
+    "en": "{count, plural, one {# result} other {# results}}",
+    "de": "{count, plural, one {# Treffer} other {# Treffer}}",
+    "es": "{count, plural, one {# resultado} other {# resultados}}",
+    "fr": "{count, plural, one {# résultat} other {# résultats}}",
+    "it": "{count, plural, one {# risultato} other {# risultati}}",
+    "pt-BR": "{count, plural, one {# resultado} other {# resultados}}"
+  },
+  "shortcuts.groups": {
+    "en": "Groups & Spaces",
+    "de": "Gruppen und Spaces",
+    "es": "Grupos y espacios",
+    "fr": "Groupes et espaces",
+    "it": "Gruppi e spazi",
+    "pt-BR": "Grupos e espaços"
+  },
+  "shortcuts.library": {
+    "en": "Library",
+    "de": "Bibliothek",
+    "es": "Biblioteca",
+    "fr": "Bibliothèque",
+    "it": "Libreria",
+    "pt-BR": "Biblioteca"
+  },
+  "shortcuts.page": {
+    "en": "Page actions",
+    "de": "Seitenaktionen",
+    "es": "Acciones de página",
+    "fr": "Actions sur la page",
+    "it": "Azioni sulla pagina",
+    "pt-BR": "Ações da página"
+  },
+  "shortcuts.tools": {
+    "en": "Tools",
+    "de": "Werkzeuge",
+    "es": "Herramientas",
+    "fr": "Outils",
+    "it": "Strumenti",
+    "pt-BR": "Ferramentas"
+  },
+  "shortcuts.commandIntro": {
+    "en": "Type / in the Island to browse commands. Arguments in brackets are optional.",
+    "de": "Gib / in der Island ein, um Befehle zu sehen. Angaben in eckigen Klammern sind optional.",
+    "es": "Escribe / en la Island para ver los comandos. Los argumentos entre corchetes son opcionales.",
+    "fr": "Tapez / dans l’Island pour voir les commandes. Les arguments entre crochets sont facultatifs.",
+    "it": "Digita / nella Island per vedere i comandi. Gli argomenti tra parentesi quadre sono facoltativi.",
+    "pt-BR": "Digite / na Island para ver os comandos. Os argumentos entre colchetes são opcionais."
+  },
+  "shortcuts.glance": {
+    "en": "Open Glance or filter its list of tabs",
+    "de": "Glance öffnen oder die Tabliste filtern",
+    "es": "Abrir Glance o filtrar su lista de pestañas",
+    "fr": "Ouvrir Glance ou filtrer la liste des onglets",
+    "it": "Apri Glance o filtra l’elenco delle schede",
+    "pt-BR": "Abrir o Glance ou filtrar a lista de abas"
+  },
+  "shortcuts.send": {
+    "en": "Send this page to a synced device. Pick one or type its name.",
+    "de": "Diese Seite an ein synchronisiertes Gerät senden. Wähle es aus oder gib seinen Namen ein.",
+    "es": "Envía esta página a un dispositivo sincronizado. Elige uno o escribe su nombre.",
+    "fr": "Envoyez cette page à un appareil synchronisé. Sélectionnez-le ou saisissez son nom.",
+    "it": "Invia la pagina a un dispositivo sincronizzato. Sceglilo o digita il nome.",
+    "pt-BR": "Envie esta página a um dispositivo sincronizado. Escolha um ou digite o nome dele."
   }
 }
