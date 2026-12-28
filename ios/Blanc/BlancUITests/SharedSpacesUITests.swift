@@ -49,6 +49,13 @@ final class SharedSpacesUITests: XCTestCase {
     XCTAssertTrue(reading.isEnabled)
     XCTAssertTrue(reading.isSelected, "a Space that fits is ticked")
     capture(app, "Choose Spaces to sync")
+    let room = element(app, "sharedSpaces.room")
+    let initial = room.label
+    reading.tap()
+    XCTAssertFalse(reading.isSelected)
+    XCTAssertNotEqual(room.label, initial)
+    reading.tap()
+    XCTAssertEqual(room.label, initial)
     app.buttons["sharedSpaces.confirm"].tap()
     XCTAssertTrue(archive.waitForNonExistence(timeout: 5))
     XCTAssertTrue(element(app, "sync.spaces.choose").appears(within: 5), "the switch is on")
@@ -59,6 +66,25 @@ final class SharedSpacesUITests: XCTestCase {
     XCTAssertFalse(element(app, "spaces.syncMark.Archive").exists, "Archive stays local")
     capture(app, "Spaces card with shared Spaces")
   }
+  func testSavingDevicePreservesOptOut() {
+    let app = launch("-BlancUITestSharedSpaces")
+    openSync(app)
+    let toggle = app.switches["sync.spaces"]
+    XCTAssertTrue(toggle.appears(within: 5))
+    app.collectionViews.firstMatch.swipeUp()
+    toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+    let reading = app.buttons["sharedSpaces.row.Reading"]
+    XCTAssertTrue(reading.appears(within: 5))
+    reading.tap()
+    let save = app.buttons["sharedSpaces.saveIPhone"]
+    save.tap()
+    XCTAssertTrue(save.waitForNonExistence(timeout: 5))
+    XCTAssertFalse(reading.isSelected)
+    app.buttons["sharedSpaces.cancel"].tap()
+    XCTAssertTrue(reading.waitForNonExistence(timeout: 5))
+    XCTAssertEqual(toggle.value as? String, "0")
+  }
+
   /// With the switch off, the Spaces card lists MacBook Pro's Space; its
   /// review sheet brings it here as a local copy, shown with its group.
   func testBringSpaceCopiesAndShows() {
@@ -71,6 +97,7 @@ final class SharedSpacesUITests: XCTestCase {
     let bring = app.buttons["bringSpace.bring"]
     XCTAssertTrue(bring.appears(within: 5))
     XCTAssertTrue(element(app, "bringSpace.group.Flights").appears(within: 15), "the review lists its groups")
+    XCTAssertEqual(element(app, "bringSpace.count").label, "3 tabs")
     XCTAssertTrue(bring.isEnabled)
     capture(app, "Bring a Space review")
     bring.tap()
