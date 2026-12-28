@@ -13,7 +13,7 @@ import { bmx } from './bmx.js';
     detail = q('#extensionContent'),
     empty = q('#extensionEmpty'),
     search = q('#extensionSearch');
-  const source = '/blanc-2/icon-sunrise-gold.png';
+  const source = '/blanc-2/sunrise-2.svg';
   const settings =
     '<div class="extension-card"><div class="extension-setting">Turned on<button role="switch" aria-checked="true"></button></div><div class="extension-setting">Site access<span class="extension-access-holder"><span class="extension-access">When you click it</span></span></div><div class="extension-setting">Allow in private windows<button role="switch" aria-checked="false"></button></div></div>';
   function showDetail(item, store) {
