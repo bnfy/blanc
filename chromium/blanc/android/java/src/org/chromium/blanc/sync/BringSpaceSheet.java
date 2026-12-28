@@ -3,115 +3,153 @@
 package org.chromium.blanc.sync;
 
 import android.app.Activity;
-import android.app.Dialog;
-import android.view.View;
-import android.widget.Button;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.text.TextUtils;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
 import org.chromium.blanc.spaces.BlancSpaces;
+import org.chromium.blanc.spaces.BlancSpaces.SavedGroup;
+import org.chromium.blanc.spaces.BlancSpaces.SavedSet;
+import org.chromium.blanc.spaces.BlancSpaces.SavedTab;
 import org.chromium.blanc.spaces.SpacesController;
+import org.chromium.blanc.tabs.GroupColors;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 
-/**
- * Bring a Space, with the switch off: another device's Space reviewed and copied here as a local
- * Space. The record is read for this sheet only and goes with it. BringSpaceSheet.swift's rows.
- */
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Review another device's groups and tabs, then bring a one-time copy to this phone. */
 @NullMarked
 public final class BringSpaceSheet {
-    private final Activity mActivity;
     private final JSONObject mRemote;
-    private final Dialog mDialog;
-    private final LinearLayout mList;
-    private @Nullable JSONObject mProjection;
-    private boolean mLoading = true;
+    private final SpaceSyncView mView;
+    private @Nullable SavedSet mPreview;
 
     public BringSpaceSheet(Activity activity, JSONObject remote) {
-        mActivity = activity;
         mRemote = remote;
-        mDialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_DayNight);
-        mList = new LinearLayout(activity);
-        mList.setOrientation(LinearLayout.VERTICAL);
-        int pad = Math.round(20 * activity.getResources().getDisplayMetrics().density);
-        mList.setPadding(pad, pad, pad, pad);
-        ScrollView scroll = new ScrollView(activity);
-        scroll.setFitsSystemWindows(true);
-        scroll.addView(mList);
-        mDialog.setContentView(scroll);
-        mDialog.setOnDismissListener(d -> mProjection = null);
-    }
-
-    public void show() {
-        mDialog.show();
-        render();
-        SyncedSpaces.ask("spaces.previewSpace", new JSONArray().put(mRemote.optString("id")).toString(), value -> {
-            mProjection = value;
-            mLoading = false;
-            render();
+        mView = new SpaceSyncView(activity);
+        mView.dialog.setOnDismissListener(d -> {
+            mPreview = null;
+            mView.list.removeAllViews();
         });
     }
 
-    private TextView line(String text) {
-        TextView view = new TextView(mActivity);
-        view.setText(text);
-        mList.addView(view);
-        return view;
+    public void show() {
+        mView.dialog.show();
+        load();
     }
 
-    private Button button(String label, View.OnClickListener click) {
-        Button view = new Button(mActivity);
-        view.setText(label);
-        view.setAllCaps(false);
-        view.setOnClickListener(click);
-        mList.addView(view);
-        return view;
+    private void load() {
+        mView.loading();
+        SyncedSpaces.ask("spaces.previewSpace", new JSONArray().put(mRemote.optString("id")).toString(), value -> {
+            if (!mView.dialog.isShowing()) return;
+            try {
+                mPreview = value == null ? null : set(value);
+            } catch (JSONException e) {
+                mPreview = null;
+            }
+            render(null);
+        });
     }
 
-    private void render() {
-        mList.removeAllViews();
+    private void render(@Nullable String error) {
+        mView.list.removeAllViews();
         String device = mRemote.optString("device");
-        TextView title = line(mRemote.optString("name"));
-        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 24);
-        line(mActivity.getString(R.string.blanc_spaces_on_device, device));
-        JSONObject projection = mProjection;
-        JSONArray urls = projection == null ? null : projection.optJSONArray("urls");
-        JSONArray meta = projection == null ? null : projection.optJSONArray("meta");
-        if (mLoading) {
-            line(mActivity.getString(R.string.blanc_ios_settings_working));
-        } else if (urls == null) {
-            line(mActivity.getString(R.string.blanc_shared_spaces_unavailable));
-        } else {
-            int count = urls.length();
-            line(mActivity.getResources().getQuantityString(R.plurals.blanc_newtab_groups_count, count, count));
-            for (int i = 0; i < count; i++) {
-                JSONObject info = meta == null ? null : meta.optJSONObject(i);
-                String page = info == null ? "" : info.optString("title");
-                line(page.isEmpty() ? urls.optString(i) : page);
+        SavedSet preview = mPreview;
+        String source = mView.context.getString(R.string.blanc_spaces_on_device, device);
+        if (preview != null) source += "\n" + mView.tabs(preview.tabs.size());
+        LinearLayout header = mView.row(mView.card(), mRemote.optString("name"), source);
+        mView.display(header.findViewById(R.id.blanc_sync_row_title));
+        mView.tile(header, mRemote.optString("color"), mRemote.optString("symbol"), 56);
+        if (preview == null) {
+            mView.unavailable(this::load);
+            return;
+        }
+        sections(preview);
+        SpacesController spaces = SpacesController.current();
+        boolean full = spaces != null && spaces.library().spaces.size() >= BlancSpaces.LIMIT;
+        if (full) mView.error(mView.localLimit());
+        else if (error != null) mView.error(error);
+        mView.note(mView.list, mView.context.getString(R.string.blanc_bring_space_copy_note, device));
+        TextView bring = mView.primary(R.string.blanc_bring_space_action_android, v -> bring());
+        bring.setEnabled(!full && !preview.tabs.isEmpty());
+        bring.setAlpha(bring.isEnabled() ? 1f : 0.45f);
+    }
+
+    /** Keep group order and a separate card for ungrouped tabs. No site or icon requests. */
+    private void sections(SavedSet preview) {
+        Map<String, List<SavedTab>> groups = new HashMap<>();
+        for (SavedGroup group : preview.groups) groups.put(group.id, new ArrayList<>());
+        List<SavedTab> loose = new ArrayList<>();
+        for (SavedTab tab : preview.tabs) {
+            List<SavedTab> group = tab.groupId == null ? null : groups.get(tab.groupId);
+            (group == null ? loose : group).add(tab);
+        }
+        for (SavedGroup group : preview.groups) {
+            List<SavedTab> tabs = groups.get(group.id);
+            if (tabs == null || tabs.isEmpty()) continue;
+            TextView title = mView.heading(mView.list, group.name);
+            String color = GroupColors.sanitize(group.color);
+            GradientDrawable dot = new GradientDrawable();
+            dot.setShape(GradientDrawable.OVAL);
+            dot.setSize(mView.dp(10), mView.dp(10));
+            if (color != null) dot.setColor(Color.parseColor(color));
+            else dot.setStroke(mView.dp(1), title.getCurrentTextColor());
+            title.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null);
+            title.setCompoundDrawablePadding(mView.dp(8));
+            tabs(tabs);
+        }
+        if (!loose.isEmpty()) tabs(loose);
+    }
+
+    private void tabs(List<SavedTab> tabs) {
+        LinearLayout card = mView.card();
+        for (SavedTab tab : tabs) {
+            String title = tab.title.isEmpty() ? tab.url : tab.title;
+            String host = Uri.parse(tab.url).getHost();
+            LinearLayout row = mView.row(card, title, title.equals(host) ? null : host);
+            TextView name = row.findViewById(R.id.blanc_sync_row_title);
+            name.setMaxLines(2);
+            name.setEllipsize(TextUtils.TruncateAt.END);
+            TextView domain = row.findViewById(R.id.blanc_sync_row_value);
+            domain.setMaxLines(1);
+            domain.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+            if (tab.pinned) {
+                mView.icon(row, R.drawable.blanc_sync_pin, IslandTheme.accent(row));
+                name.setContentDescription(title + ", " + mView.context.getString(R.string.blanc_rail_marker_pinned));
+            } else {
+                mView.icon(row, R.drawable.blanc_palette_globe, domain.getCurrentTextColor());
             }
         }
-        Button bring = button(mActivity.getString(R.string.blanc_bring_space_action_android), v -> bring());
-        bring.setEnabled(urls != null && urls.length() > 0);
-        line(mActivity.getString(R.string.blanc_bring_space_copy_note, device));
-        button(mActivity.getString(R.string.blanc_shared_spaces_cancel), v -> mDialog.dismiss());
     }
 
     private void bring() {
         SpacesController spaces = SpacesController.current();
-        JSONObject projection = mProjection;
-        if (spaces == null || projection == null) return;
-        try {
-            spaces.bring(mRemote.optString("name"), mRemote.optString("color"), mRemote.optString("symbol"), set(projection));
-        } catch (JSONException e) {
+        SavedSet preview = mPreview;
+        if (spaces == null || preview == null) {
+            render(mView.context.getString(R.string.blanc_shared_spaces_unavailable));
             return;
         }
-        mDialog.dismiss();
+        BlancSpaces.Result result = spaces.bring(mRemote.optString("name"), mRemote.optString("color"),
+                mRemote.optString("symbol"), preview);
+        if (result == BlancSpaces.Result.OK) {
+            mView.dialog.dismiss();
+        } else {
+            render(mView.context.getString(result == BlancSpaces.Result.DUPLICATE_NAME
+                    ? R.string.blanc_ws_error_duplicate_name : R.string.blanc_shared_spaces_unavailable));
+        }
     }
 
     /** Fresh tabs and no link, so later changes on the other device don't reach this copy. */

@@ -570,6 +570,7 @@ android_library("island_view_java") {
     "java/src/org/chromium/blanc/sync/PairScanner.java",
     "java/src/org/chromium/blanc/sync/SharedSpacesSheet.java",
     "java/src/org/chromium/blanc/sync/SharedSpacesUi.java",
+    "java/src/org/chromium/blanc/sync/SpaceSyncView.java",
     "java/src/org/chromium/blanc/sync/SyncSheet.java",
   ]
   deps = [
@@ -653,6 +654,7 @@ robolectric_binary("blanc_android_junit_tests") {
     "junit/src/org/chromium/blanc/sync/SyncedClosedTest.java",
     "junit/src/org/chromium/blanc/sync/PairScannerTest.java",
     "junit/src/org/chromium/blanc/sync/ProfileSyncTest.java",
+    "junit/src/org/chromium/blanc/sync/SpaceSyncViewTest.java",
     "junit/src/org/chromium/blanc/sync/SyncPairingTest.java",
     "junit/src/org/chromium/blanc/sync/SyncSheetTest.java",
     "junit/src/org/chromium/blanc/sync/SyncedFavoritesTest.java",
