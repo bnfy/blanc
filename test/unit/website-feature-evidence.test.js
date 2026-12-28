@@ -546,7 +546,7 @@ test('Vertical tabs controls, resize steps and preview limits match the publishe
 test('Tab groups menu labels, commands, color choices and pin placement match the published builds', () => {
   const source = read(groups2Ledger.retiredFrom);
   const guide = normalize(source);
-  for (const [platform, { publicRelease: tag }] of Object.entries(groups2Ledger.releases)) {
+  for (const { publicRelease: tag } of Object.values(groups2Ledger.releases)) {
     const island = file => execFileSync('git', ['show', tag + ':chromium/blanc/island/' + file], {cwd: root, encoding: 'utf8'});
     const overlay = island('overlay.js');
     const adapter = island('adapter.js');
@@ -561,11 +561,7 @@ test('Tab groups menu labels, commands, color choices and pin placement match th
     const palette = [...identity.matchAll(/id: '(\w+)', hex: '(#[a-f0-9]{6})'/g)];
     assert.equal(palette.length, 8, tag);
     for (const [, id, hex] of palette) assert.ok(source.toLowerCase().includes("['" + id + "', '" + hex + "']"), tag + ' ' + id);
-    if (platform === 'windows') {
-      assert.ok(renderer.includes('const pins = state.tabs.filter((t) => t.pinned)') && guide.includes('Windows build 977 still shows them alongside the other pins'));
-    } else {
-      assert.ok(renderer.includes('const pins = state.tabs.filter(isTilePin)') && renderer.includes('!!t.pinned && !t.groupId'));
-    }
+    assert.ok(renderer.includes('const pins = state.tabs.filter(isTilePin)') && renderer.includes('!!t.pinned && !t.groupId'), tag);
   }
 });
 
