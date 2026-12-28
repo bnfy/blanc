@@ -1,10 +1,7 @@
 import SwiftUI
 
-/// Turning on "Keep Spaces and groups in sync on this iPhone" (design §9,
-/// M16 §4.6): the phone's Spaces with their tab counts and the library's
-/// room. Every Space that fits is ticked; an oversized one is greyed with the
-/// reason; a dormant copy offers Rejoin or Add as a copy; This iPhone can be
-/// saved as a Space first.
+/// Review the local Spaces before enabling sync. Only copies take another
+/// slot in the library. A dormant Space can also rejoin its original.
 struct SharedSpacesSheet: View {
     let manager: TabsManager
     @Environment(\.dismiss) private var dismiss
@@ -17,42 +14,65 @@ struct SharedSpacesSheet: View {
     private var style: BrowserStyle { BrowserStyle(scheme: scheme, visualTheme: visualTheme) }
 
     private var engine: SyncEngine { manager.syncEngine }
-    private var copies: Int { chosen.values.filter { $0 == .copy }.count }
-    private var roomCount: Int { engine.libraryCount + copies }
+    private var limit: Int { SharedSpacesModel.limits.spaces }
+    private var roomCount: Int { engine.libraryCount + chosen.values.filter { $0 == .copy }.count }
+    private var roomLabel: String {
+        SyncCopy.text("sharedSpaces.count", ["count": "\(roomCount)", "limit": "\(limit)"])
+    }
+    private var localLimit: String { SyncCopy.text("ws.error.limit", ["limit": "\(TabSets.spaceLimit)"]) }
 
     var body: some View {
         NavigationStack {
             SettingsForm {
                 Section {
-                    Text(SyncCopy.text("sharedSpaces.explanation"))
-                    Text(SyncCopy.text("sharedSpaces.count", ["count": "\(roomCount)", "limit": "\(SharedSpacesModel.limits.spaces)"]))
-                        .foregroundStyle(roomCount > SharedSpacesModel.limits.spaces ? style.error : style.secondary)
-                        .accessibilityIdentifier("sharedSpaces.room")
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(SyncCopy.text("sharedSpaces.title"))
+                            .blancDisplay(26).accessibilityAddTraits(.isHeader)
+                        Text(SyncCopy.text("sharedSpaces.explanation"))
+                            .blancFont(15, relativeTo: .subheadline).foregroundStyle(style.secondary)
+                        Text(roomLabel)
+                            .blancFont(15, semibold: true, relativeTo: .subheadline)
+                            .foregroundStyle(roomCount > limit ? style.error : style.text)
+                            .padding(.top, 6)
+                            .accessibilityIdentifier("sharedSpaces.room")
+                        ProgressView(value: Double(min(roomCount, limit)), total: Double(limit))
+                            .tint(roomCount > limit ? style.error : style.accent)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(.vertical, 8)
                 }
-                if !savedIPhone {
-                    Section {
+                Section {
+                    ForEach(rows) { row in rowView(row) }
+                    if !savedIPhone {
                         Button {
-                            if (try? manager.saveIPhoneAsSpace()) != nil {
+                            do {
+                                try manager.saveIPhoneAsSpace()
                                 savedIPhone = true
                                 load()
+                            } catch {
+                                self.error = manager.canAddSpace ? SyncCopy.text("sharedSpaces.unavailable") : localLimit
                             }
                         } label: {
                             Label(SyncCopy.text("sharedSpaces.saveThisIPhone"), icon: ThisDevice.symbol)
+                                .blancFont(16, semibold: true).foregroundStyle(style.accent)
                                 .frame(minHeight: 44)
                         }
+                        .disabled(!manager.canAddSpace)
                         .accessibilityIdentifier("sharedSpaces.saveIPhone")
                     }
-                }
-                if !rows.isEmpty {
-                    Section {
-                        ForEach(rows) { row in rowView(row) }
-                    } footer: { Text(SyncCopy.text("sharedSpaces.accountLine")) }
+                } footer: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if !savedIPhone && !manager.canAddSpace { SettingsFooter(localLimit) }
+                        if !rows.isEmpty { SettingsFooter(SyncCopy.text("sharedSpaces.accountLine")) }
+                    }
                 }
                 if let error {
                     ErrorText(error).accessibilityIdentifier("sharedSpaces.error")
                 }
             }
-            .navigationTitle(SyncCopy.text("sharedSpaces.title"))
+            .listSectionSpacing(16)
+            .contentMargins(.top, 16, for: .scrollContent)
+            .settingsTitle(SyncCopy.text("spaces.menuLabel"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -60,8 +80,8 @@ struct SharedSpacesSheet: View {
                         .accessibilityIdentifier("sharedSpaces.cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(SyncCopy.text("sharedSpaces.confirm")) { confirm() }
-                        .disabled(roomCount > SharedSpacesModel.limits.spaces)
+                    Button(engine.spacesEnabled ? SettingsCopy.text("done") : SyncCopy.text("sharedSpaces.confirm")) { confirm() }
+                        .disabled(roomCount > limit)
                         .accessibilityIdentifier("sharedSpaces.confirm")
                 }
             }
@@ -79,21 +99,23 @@ struct SharedSpacesSheet: View {
                 chosen[row.id] = mode == nil ? (row.canRejoin ? .rejoin : .copy) : nil
             } label: {
                 HStack(spacing: 12) {
-                    SpaceTile(color: row.color, symbol: row.symbol, size: 30)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(row.name).lineLimit(1)
-                        Text(SyncCopy.text("sharedSpaces.tabs", ["count": "\(row.tabCount)"]))
-                            .blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary)
+                    SpaceTile(color: row.color, symbol: row.symbol, size: 40)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(row.name).blancFont(17, semibold: true).lineLimit(2)
+                        Text(SyncCopy.plural("newtab.groups.count", count: row.tabCount))
+                            .blancFont(14, relativeTo: .subheadline).foregroundStyle(style.secondary)
                     }
                     Spacer(minLength: 0)
                     if row.shared {
-                        Text(SyncCopy.text("sharedSpaces.shared")).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary)
+                        Text(SyncCopy.text("sharedSpaces.shared"))
+                            .blancFont(13, semibold: true, relativeTo: .footnote).foregroundStyle(style.secondary)
                     } else {
                         Image(icon: mode != nil ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 20)).foregroundStyle(blocked ? style.secondary.opacity(0.4) : style.text)
+                            .font(.system(size: 23)).foregroundStyle(mode == nil ? style.secondary : style.accent)
+                            .accessibilityHidden(true)
                     }
                 }
-                .frame(minHeight: 44)
+                .frame(minHeight: 48)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -101,7 +123,7 @@ struct SharedSpacesSheet: View {
             .accessibilityAddTraits(mode != nil ? .isSelected : [])
             .accessibilityIdentifier("sharedSpaces.row.\(row.name)")
             if blocked {
-                Text(SyncCopy.text("sharedSpaces.full")).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary)
+                SettingsFooter(SyncCopy.text("sharedSpaces.full"))
                     .accessibilityIdentifier("sharedSpaces.reason.\(row.name)")
             }
             if row.canRejoin, mode != nil {
@@ -116,11 +138,15 @@ struct SharedSpacesSheet: View {
     }
 
     private func load() {
+        // Default new rows only. Saving this device or retrying must not
+        // opt a previously unchecked Space back into sync.
+        let previous = Set(rows.map(\.id))
         rows = manager.sharingRows()
         var next: [String: SharedSpacesSharing.Mode] = [:]
         for row in rows where !row.shared {
+            if previous.contains(row.id) && chosen[row.id] == nil { continue }
             if row.canRejoin { next[row.id] = chosen[row.id] ?? .rejoin }
-            else if row.reason == nil { next[row.id] = chosen[row.id] ?? .copy }
+            else if row.reason == nil { next[row.id] = .copy }
         }
         chosen = next
     }
@@ -129,7 +155,7 @@ struct SharedSpacesSheet: View {
         let choices = rows.compactMap { row in chosen[row.id].map { (id: row.id, mode: $0) } }
         if let failure = manager.turnOnSharedSpaces(choices) {
             switch failure {
-            case .limit: error = SyncCopy.text("sharedSpaces.count", ["count": "\(roomCount)", "limit": "\(SharedSpacesModel.limits.spaces)"])
+            case .limit: error = roomLabel
             case .tooLarge: error = SyncCopy.text("sharedSpaces.full")
             case .notFound, .deleted: error = SyncCopy.text("sharedSpaces.unavailable")
             }
