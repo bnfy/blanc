@@ -5,6 +5,7 @@
 const { englishT } = require('../support/english-t');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
+const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
@@ -16,7 +17,7 @@ function load(t, { platform = 'darwin', env = {}, found = false, answer = 'none'
   const cached = IDS.map((id) => require.cache[id]);
   const host = Object.getOwnPropertyDescriptor(process, 'platform');
   const { setInterval } = global;
-  const names = ['BLANC_UPDATE_CHANNEL', 'BLANC_UPDATE_STAGING_URL', 'BLANC_UPDATE_STAGING_ALLOW_HTTP', 'BLANC_2_OFFER_URL'];
+  const names = ['BLANC_UPDATE_CHANNEL', 'BLANC_UPDATE_STAGING_URL', 'BLANC_UPDATE_STAGING_ALLOW_HTTP', 'BLANC_UPDATE_STAGING_AUTO_INSTALL', 'BLANC_UPDATE_STAGING_STATUS_FILE', 'BLANC_2_OFFER_URL'];
   const before = names.map((name) => process.env[name]);
   let autoUpdater = null;
   t.after(() => {
@@ -141,6 +142,22 @@ test('everyone reads the same address; only a staging copy may use another', asy
   await t.test('staging without one', (inner) => {
     assert.equal(load(inner, { env: staging }).state.deps, null, 'a staging copy never reads the public offer');
   });
+});
+
+test('the packaged smoke records each Blanc 2 question and presses its first button', async (t) => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-2-smoke-')), 'status.json');
+  t.after(() => fs.rmSync(path.dirname(file), { recursive: true, force: true }));
+  const { state } = load(t, { env: {
+    BLANC_UPDATE_CHANNEL: 'staging', BLANC_UPDATE_STAGING_URL: 'http://127.0.0.1:4810/feed/', BLANC_UPDATE_STAGING_ALLOW_HTTP: '1',
+    BLANC_2_OFFER_URL: 'http://127.0.0.1:4810/mac.json', BLANC_UPDATE_STAGING_AUTO_INSTALL: '1', BLANC_UPDATE_STAGING_STATUS_FILE: file,
+  } });
+  await tick();
+  assert.deepEqual(await state.deps.showDialog({ message: 'Blanc 2 is ready for you', buttons: ['Update to Blanc 2', 'Not Now'] }), { response: 0 });
+  const status = () => { const { phase, error } = JSON.parse(fs.readFileSync(file, 'utf8')); return { phase, error }; };
+  assert.deepEqual(status(), { phase: 'blanc2-asked', error: 'Blanc 2 is ready for you' });
+  await state.deps.showDialog({ message: 'Blanc 2 isn’t available right now' });
+  assert.deepEqual(status(), { phase: 'blanc2-told', error: 'Blanc 2 isn’t available right now' });
+  assert.equal(state.dialogs.length, 0);
 });
 
 test('Blanc 1\'s own update cannot install beside the move, and comes back if the move fails', async (t) => {

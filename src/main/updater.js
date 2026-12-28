@@ -176,6 +176,13 @@ function holdBlanc1Update() {
   };
 }
 
+// The packaged smoke (staging only) can't press a native dialog's button: its
+// status file gets the words, and the first button is the answer.
+async function answerForSmoke({ message, buttons }) {
+  noteStagingStatus(buttons ? 'blanc2-asked' : 'blanc2-told', { error: message });
+  return { response: 0 };
+}
+
 function setupBlanc2(createBlanc2Move) {
   const staging = activePolicy.mode === STAGING_CHANNEL;
   const url = staging ? activePolicy.blanc2OfferUrl : offerUrl(process.platform);
@@ -183,7 +190,7 @@ function setupBlanc2(createBlanc2Move) {
   blanc2Move = createBlanc2Move({
     offerUrl: url,
     fileOrigin: staging ? new URL(url).origin : null,
-    showDialog,
+    showDialog: activePolicy.autoInstall ? answerForSmoke : showDialog,
     logger: updaterLogger(),
     onProgress: setDownloadProgress,
     canStart: () => !updateDownloaded && !activeDownloadCancellation && !downloadVerificationInProgress,
