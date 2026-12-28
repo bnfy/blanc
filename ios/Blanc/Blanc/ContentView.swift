@@ -496,7 +496,6 @@ struct ContentView: View {
         return ZStack {
             WebView(tab: tab, onTouchDown: split != nil && !focused ? { manager.setActive(tab.id) } : nil,
                     cornerRadius: radius, islandInset: split == nil ? islandBand : 0, islandEdge: islandEdge,
-                    islandCover: split == nil ? islandBand + (islandAtTop ? safeArea.top : safeArea.bottom) : 0,
                     safeArea: split == nil ? safeArea : EdgeInsets())
                 .overlay {
                     // Until its first page commits, a web view is WebKit's
@@ -514,7 +513,8 @@ struct ContentView: View {
                 .opacity(tab.reader == nil ? 1 : 0)
                 .accessibilityHidden(tab.reader != nil)
             if let reader = tab.reader {
-                ReaderWebView(reader: reader, islandInset: split == nil ? islandBand : 0, islandEdge: islandEdge)
+                ReaderWebView(reader: reader, islandInset: split == nil ? islandBand : 0, islandEdge: islandEdge,
+                              safeArea: split == nil ? safeArea : EdgeInsets())
                     .id(ObjectIdentifier(reader))
             }
         }

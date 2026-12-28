@@ -973,6 +973,19 @@ From the desktop `DEFAULTS`:
   buttons offer the same actions. Scrolling the page leaves the card in place.
   Dismissing keeps both tabs open. Wide layouts add moving, resizing and
   **Keep as split**. Glance is unavailable over a split.
+- On iOS, the **Meet Blanc 2** event opens **Meet Glance** after the
+  welcome flow. The only accepted event link is `blanc-events://glance`.
+  The local page `blanc://glance/` opens in the same browsing mode.
+  Both the live card and the expanded tab are titled **Glance**.
+  Until January 19, 2027 at midnight in the device’s time zone, this
+  page shows the Kickturn teaser and launch date. At launch it reveals
+  the interactive introduction in place, including on return to a
+  background tab. On compact cards, start either swipe on the **Glance**
+  title at the top. Swipe up to open as a tab or down to go back.
+  Switching Day and Night changes just the sample scene. Opening as a tab
+  keeps that choice. Closing the card leaves the tab available for the next
+  visit. If a split is active, the pair stays intact and a Start Page hosts
+  the card.
 - **Acceptance:**
   [`acceptance/glance.feature`](./acceptance/glance.feature) opens a specific
   tab through the dedicated picker as a centered card over the whole main page

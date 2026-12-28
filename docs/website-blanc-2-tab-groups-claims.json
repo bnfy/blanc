@@ -7,9 +7,9 @@
       "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.34-claims.json"
     },
     "windows": {
-      "publicRelease": "chromium-beta-windows-161.0.8219.977",
-      "sourceSha": "00e16b9b68dfdc90d2a89e8a7af89a3d8d20c887",
-      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.977-claims.json"
+      "publicRelease": "chromium-beta-windows-161.0.8219.992",
+      "sourceSha": "5cbe83327ffcd9e431a6b9c669ded00effc812dd",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.992-claims.json"
     },
     "linux": {
       "publicRelease": "chromium-beta-linux-161.0.8219.982",
@@ -65,7 +65,7 @@
         "chromium/blanc/island/vertical-tabs.js",
         "chromium/tests/grouped-pin-lifecycle.mjs"
       ],
-      "qualification": "Grouped pins lead their own group in the panel and sidebar on all three builds. The closed Island uses the isTilePin filter on Mac 32 and Linux 982. Windows 977 still includes all pins in its leading set."
+      "qualification": "Grouped pins lead their own group in the panel and sidebar on all three builds. The closed Island uses the isTilePin filter on Mac 34, Windows 992 and Linux 982."
     },
     "keys": {
       "evidence": [
@@ -282,7 +282,7 @@
     {
       "id": "guide-15",
       "source": "site/src/pages/features/tab-groups.astro",
-      "exactWording": "With the Island closed, Mac beta 34 and Linux build 982 show grouped pins with their group. Windows build 977 still shows them alongside the other pins.",
+      "exactWording": "With the Island closed, grouped pins stay with their group.",
       "subject": "Blanc 2 desktop",
       "evidenceGroups": [
         "pins"

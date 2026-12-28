@@ -9,7 +9,7 @@ enum BlancPageResolver {
     /// Hosts that map to a bundled `<host>.html`. `auth` is intentionally
     /// excluded (basic-auth is native on iOS, M12).
     static let knownPages: Set<String> = [
-        "newtab", "bookmarks", "history", "downloads", "settings", "error", "shortcuts", "mahjong",
+        "newtab", "bookmarks", "history", "downloads", "settings", "error", "shortcuts", "mahjong", "glance",
     ]
 
     /// Interface languages with a complete catalog, in `src/main/i18n-locales.json`
@@ -65,8 +65,15 @@ enum BlancPageResolver {
         guard !basename.isEmpty else { return nil }
         let range = NSRange(basename.startIndex..., in: basename)
         guard filenamePattern.firstMatch(in: basename, range: range) != nil else { return nil }
+        if host == "glance", !glanceIntroScenes.contains(basename),
+           !["glance.html", "glance.css", "ios-glance.js", "strings.js", "i18n.js", "ios-pages.css",
+             "visual-themes.css", "allo-variable-latin.woff2"].contains(basename) { return nil }
         return basename
     }
+
+    // The Glance introduction shares the Start Page's two built-in scenes, never a
+    // personal wallpaper or the Start Page bridge.
+    static let glanceIntroScenes: Set<String> = ["start-page-kickturn.png", "start-page-kickturn-night.png"]
 
     /// The Start Page is the desktop fork's (`chromium/blanc/android/pages/start`,
     /// bundled as `start/`), as on Android. These files of the iPhone's sit
@@ -82,11 +89,13 @@ enum BlancPageResolver {
     /// iPhone's other pages import (`ios-pages.css`). It sits at the bundle's
     /// root, not in `pages`: that folder is also the shipping Electron app's.
     /// The Start Page has the fork's copy in `start/`.
-    static let pageRootFiles: Set<String> = ["visual-themes.css"]
+    static let pageRootFiles: Set<String> = ["visual-themes.css", "ios-library.css", "ios-library.js"]
 
     /// The bundle folder a resolved file comes from: `start` for the Start
     /// Page's own files, nil for the bundle's root, `pages` for every other page.
     static func subdirectory(host: String, filename: String) -> String? {
+        if host == "glance", glanceIntroScenes.contains(filename) { return "start" }
+        if host == "glance", filename == "ios-glance.js" { return nil }
         guard host == "newtab" else { return pageRootFiles.contains(filename) ? nil : "pages" }
         return startRootFiles.contains(filename) ? nil : "start"
     }
@@ -202,6 +211,29 @@ final class BlancSchemeHandler: NSObject, WKURLSchemeHandler {
                                         withExtension: (filename as NSString).pathExtension,
                                         subdirectory: BlancPageResolver.subdirectory(host: host, filename: filename)),
               let data = try? Data(contentsOf: url) else { return nil }
+        if host == "glance", filename == "glance.html", let html = String(data: data, encoding: .utf8) {
+            let page = html.replacingOccurrences(of: "</head>", with: #"<script src="ios-glance.js"></script></head>"#)
+            return Data(page.utf8)
+        }
+        #if DEBUG
+        if host == "glance", filename == "ios-glance.js", let clock = UITestSeed.glanceEventClock {
+            return Data(clock.utf8) + data
+        }
+        #endif
+        // Keep the desktop bundle intact. Only the two library documents get
+        // the mobile presentation, after the shared sheet styles.
+        if (host == "bookmarks" || host == "history"), filename == host + ".html",
+           let html = String(data: data, encoding: .utf8) {
+            let page = html
+                .replacingOccurrences(of: #"type="image/png" href="icon-sunrise.png""#,
+                                      with: #"type="image/svg+xml" href="player-blanc-2.svg""#)
+                .replacingOccurrences(of: "</head>", with: """
+                    <link rel="stylesheet" href="ios-library.css">
+                    <script defer src="ios-library.js"></script>
+                    </head>
+                    """)
+            return Data(page.utf8)
+        }
         // The fork's page loads only as the Start Page, with the phone layer first.
         if host == "newtab", filename.hasSuffix(".html") {
             guard filename == "newtab.html", let html = String(data: data, encoding: .utf8),

@@ -8,6 +8,19 @@ final class BlancSchemeHandlerTests: XCTestCase {
         XCTAssertEqual(BlancPageResolver.resolvedFilename(host: "settings", path: ""), "settings.html")
     }
 
+    func testGlanceIntroServesOnlyItsPageAndBundledAssets() throws {
+        XCTAssertEqual(BlancPageResolver.resolvedFilename(host: "glance", path: "/"), "glance.html")
+        for file in ["glance.html", "glance.css", "ios-glance.js", "i18n.js", "ios-pages.css", "allo-variable-latin.woff2",
+                     "visual-themes.css", "start-page-kickturn.png", "start-page-kickturn-night.png"] {
+            XCTAssertEqual(BlancPageResolver.resolvedFilename(host: "glance", path: "/" + file), file)
+            let folder = BlancPageResolver.subdirectory(host: "glance", filename: file)
+            XCTAssertNotNil(Bundle.main.url(forResource: file, withExtension: nil, subdirectory: folder), file)
+        }
+        for file in ["ios-wallpaper.jpg", "ios-start-state.js", "settings.html", "ios-start.js"] {
+            XCTAssertNil(BlancPageResolver.resolvedFilename(host: "glance", path: "/" + file))
+        }
+    }
+
     // Unknown host is rejected outright.
     func testUnknownHostRejected() {
         XCTAssertNil(BlancPageResolver.resolvedFilename(host: "evil", path: "/"))

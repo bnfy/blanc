@@ -410,6 +410,70 @@
     "message": "Pestaña privada",
     "source": "sha256:326c3c3c82150c829bded6df1cd2a31d3bf49ed4aead548e373dc32543075ac0"
   },
+  "ios.glanceIntro.brand": {
+    "message": "Blanc 2",
+    "source": "sha256:3596b1e2261f30f25f0145613d7116636afb7900f66aca5473118903f6ee00da"
+  },
+  "ios.glanceIntro.title": {
+    "message": "Glance",
+    "source": "sha256:d93589cff20f059a52126f9eb73c7c6b3f7e027e6f96941c0a6f77067b9a701e"
+  },
+  "ios.glanceIntro.day": {
+    "message": "Día",
+    "source": "sha256:7fe098be94901e1924a6a4101ff08f02143a4f58c1da5afc80d58f6416d0349e"
+  },
+  "ios.glanceIntro.night": {
+    "message": "Noche",
+    "source": "sha256:2d45c535dc820d563c9374d6780cfd2e8ef8692f937b2fd84b735ceb5ac45e91"
+  },
+  "ios.glanceIntro.heading": {
+    "message": "Descubre Glance",
+    "source": "sha256:58f14ac6f94f2a45f2c780026eaf01dee93a42650b0a55df5228ad1995b07c7c"
+  },
+  "ios.glanceIntro.coming": {
+    "message": "A partir del {date}",
+    "source": "sha256:9afef65ec5db8c37b841f62b914aa8ea37635ee0db8aee7063501c40a0d4ead5"
+  },
+  "ios.glanceIntro.teaser": {
+    "message": "Previsualiza enlaces sin salir de tu página. Vuelve aquí para probar Glance en Blanc 2.",
+    "source": "sha256:87eeac51c782c4ec5ca7ada9f3d307875d003e5c834333c0ec719c48ddc75c86"
+  },
+  "ios.glanceIntro.scene": {
+    "message": "Explora un enlace sin salir de tu página. Prueba a cambiar del día a la noche.",
+    "source": "sha256:793870b984f044ed5fc14c05d8c56fa85f8e07f02e0439f1db83b8a1f9ddd406"
+  },
+  "ios.glanceIntro.swipeStart": {
+    "message": "Empieza cada gesto sobre la palabra «Glance» en la parte superior de la tarjeta.",
+    "source": "sha256:2ff3bec9424d105a98eb610bb48ee0a5d4b30a8fb68a5c2e93a6b14bd3d051cd"
+  },
+  "ios.glanceIntro.up": {
+    "message": "Desliza hacia arriba para abrir en una pestaña",
+    "source": "sha256:97e39f4eec5755f5d58abfe5ec9b2cea85308c2130ead6aa0b368da4e15107a8"
+  },
+  "ios.glanceIntro.down": {
+    "message": "Desliza hacia abajo para volver",
+    "source": "sha256:e01f4e6c3525cc14853210740c30e4bd72ea721b3a8f691c17799c5eb560050a"
+  },
+  "ios.glanceIntro.expand": {
+    "message": "Se mantiene la escena que elegiste.",
+    "source": "sha256:cb238ec5dcce9d5eacdf8ecf106f124a9d4696c32793a523b0f41c53004b1a8b"
+  },
+  "ios.glanceIntro.dismiss": {
+    "message": "La pestaña de Glance sigue abierta.",
+    "source": "sha256:635d330d090a9be379da5648ab1bffc2d06d3e22c3ff61705d1f3ba6c7243c55"
+  },
+  "ios.glanceIntro.tabHeading": {
+    "message": "Ahora en una pestaña",
+    "source": "sha256:9b826999e29eb763c723ec3a042e6f7d3203504f5f1b71a69aec99cfcceca0eb"
+  },
+  "ios.glanceIntro.tabBody": {
+    "message": "Tu escena sigue aquí. Al abrir un enlace en una pestaña completa, Glance también recuerda dónde dejaste de leer.",
+    "source": "sha256:4cf7897df262dee9756f06672d8b9fd7b276853a67f21feef898c371be50beaf"
+  },
+  "ios.glanceIntro.tip": {
+    "message": "Mantén pulsado un enlace y elige «Abrir enlace en Glance».",
+    "source": "sha256:e1f52bf217bcfe26a0b7a64167902a44d363bc2b8a283b24c1ee5d26b48fc9df"
+  },
   "glance.eyebrow": {
     "message": "GLANCE",
     "source": "sha256:fcb19c0f9926b34ef991e7bebad4a2ea5e62f162474ce3ebd734ed7aa0a1fb61"

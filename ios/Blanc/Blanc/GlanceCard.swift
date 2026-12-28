@@ -41,6 +41,16 @@ struct GlanceCard: View {
 
     private var radius: CGFloat { compact ? 22 : GlanceGeometry.radius }
 
+    // The introduction already has the page title “Glance”.
+    @ViewBuilder private var eyebrow: some View {
+        if tab.currentURL != TabsManager.glanceIntroURL {
+            Text(SyncCopy.text("glance.eyebrow"))
+                .blancFont(11, semibold: true)
+                .tracking(0.6)
+                .foregroundStyle(style.secondary)
+        }
+    }
+
     private var compactTitle: String {
         if TabUIDelegate.glanceable(tab.currentURL), let site = tab.currentURL.host { return site }
         return TabTitle.display(tab)
@@ -50,10 +60,7 @@ struct GlanceCard: View {
         HStack(spacing: 4) {
             closeButton
             HStack(spacing: 8) {
-                Text(SyncCopy.text("glance.eyebrow"))
-                    .blancFont(11, semibold: true)
-                    .tracking(0.6)
-                    .foregroundStyle(style.secondary)
+                eyebrow
                 Text(compactTitle)
                     .blancFont(14, semibold: true)
                     .truncationMode(.middle)
@@ -111,7 +118,7 @@ struct GlanceCard: View {
 
     private var page: some View {
         let pageRadius = radius - GlanceGeometry.pageInset
-        return WebView(tab: tab, cornerRadius: pageRadius)
+        return WebView(tab: tab, cornerRadius: pageRadius, presentation: compact ? .compact : .wide)
             .overlay {
                 if let failure = tab.loadFailure {
                     LoadFailureView(tab: tab, failure: failure, style: style)
@@ -155,10 +162,7 @@ struct GlanceCard: View {
     private func header(base: CGRect, area: CGSize) -> some View {
         let title = TabTitle.display(tab)
         return HStack(spacing: 4) {
-            Text(SyncCopy.text("glance.eyebrow"))
-                .blancFont(11, semibold: true)
-                .tracking(0.6)
-                .foregroundStyle(style.secondary)
+            eyebrow
             Text(title).blancFont(14).lineLimit(1).truncationMode(.middle)
                 .padding(.leading, 6)
             Spacer(minLength: 8)
