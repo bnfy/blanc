@@ -76,7 +76,7 @@ test('Android launchers and themed icons use the same Sunrise 2 silhouette', asy
     const themed = sharp(res('drawable-' + density, 'themed_app_icon.png'));
     const alpha = image => image.clone().extractChannel('alpha').raw().toBuffer();
     assert.deepEqual(await alpha(themed), await alpha(icon), density);
-    const { sunriseMark } = require('../../scripts/mobile-sunrise');
+    const { sunriseMark } = require('../../scripts/sunrise-2');
     const { width } = await icon.metadata();
     const inset = width / 6;
     const expected = sharp(sunriseMark).resize(width - 2 * inset).extend({
