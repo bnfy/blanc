@@ -22,6 +22,8 @@ const config = JSON.parse(fs.readFileSync(configFile));
 assert.equal(fs.existsSync(out), false);
 fs.mkdirSync(out, {recursive: true});
 const f = new NativeFixture(), w = createWorld(f), result = {candidate: config.candidate, checks: [], contrast: {}};
+// Liquid Glass would draw the picture under the page, where its capture can't see it.
+if (process.platform === 'darwin') f.extraArgs = ['--disable-features=BlancMacLiquidGlass'];
 const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-menu-ink-'));
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
