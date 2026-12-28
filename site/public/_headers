@@ -123,3 +123,9 @@
 /updates/chromium-beta/*
   Content-Type: application/rss+xml; charset=utf-8
   Cache-Control: public, max-age=300, must-revalidate
+
+# Blanc 2, offered from inside Blanc 1 (scripts/blanc-2-offer.mjs): revalidated
+# within five minutes, so pausing the move reaches people quickly.
+/updates/blanc-2/*
+  Content-Type: application/json
+  Cache-Control: public, max-age=300, must-revalidate
