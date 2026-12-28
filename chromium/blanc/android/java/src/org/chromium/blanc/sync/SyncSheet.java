@@ -632,8 +632,14 @@ public final class SyncSheet {
 
     /** Keep the same row semantics, ripple and theme colors as the rest of the sheet. */
     private View primary(int label, View.OnClickListener click) {
-        TextView action = (TextView) LayoutInflater.from(mDialog.getContext())
-                .inflate(R.layout.blanc_sync_primary, card(), false);
+        TextView action = primaryButton(card(), label, click);
+        action.setEnabled(!mBusy);
+        return action;
+    }
+
+    static TextView primaryButton(LinearLayout parent, int label, View.OnClickListener click) {
+        TextView action = (TextView) LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.blanc_sync_primary, parent, false);
         action.setText(label);
         action.setOnClickListener(click);
         action.setAccessibilityDelegate(new View.AccessibilityDelegate() {
@@ -643,8 +649,7 @@ public final class SyncSheet {
                 info.setClassName(android.widget.Button.class.getName());
             }
         });
-        action.setEnabled(!mBusy);
-        card().addView(action);
+        parent.addView(action);
         return action;
     }
 
