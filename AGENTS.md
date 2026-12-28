@@ -15,6 +15,7 @@ Codex loads only about the first 32 KB of this file, so everything you must know
 | Website and Workers | `site/`, `test/site/`, `docs/website-*`, `cloudflare/` | `main` | PR with nothing else in it |
 
 - **One commit, one row.** Never put desktop fork files and phone or Electron files in the same commit or branch. Check with `git diff --stat` before every commit.
+- **One exception: generated copies.** Android serves copies of the desktop's Start Page files in `chromium/blanc/android/pages/start/`. When a desktop change alters one, `chromium/tools/android-pages.mjs` refreshes the copy, and it belongs in the same commit. Never edit those copies by hand.
 - **Shared files** (`tokens/`, `settings-schema/`, `copy/`, and `chromium/blanc/services/sync_runner/`, which the desktop and Android both use) feed more than one row. Change them on `main` in their own PR, then merge `main` into `chromium/next` for the desktop part. If that order doesn't work, stop and ask the owner.
 - **Why this rule exists:** on December 26, 2026 one commit on `chromium/next` (`8daecb547`, the shared Blanc colors) also changed 64 Android and 9 iPhone files. `main` then got its own Android version of the same colors, and merging the next Mac beta's source into `main` hit 18 conflicts.
 - `main` receives the desktop fork only after a beta is published, through one PR that merges that release's tag. Never copy or cherry-pick desktop work to `main` yourself.
