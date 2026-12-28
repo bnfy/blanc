@@ -2691,6 +2691,46 @@
     "message": "Update check failed",
     "note": "Dialog when checking for updates failed; the detail is the technical error."
   },
+  "move.ready.message": {
+    "message": "Blanc 2 is ready for you",
+    "note": "Title of the dialog that offers Blanc 2 once it has been downloaded, or on Linux before the person installs it."
+  },
+  "move.ready.detail": {
+    "message": "Your Favorites, open tabs, Spaces and sign-ins move with you. Blanc 1’s own data stays where it is.",
+    "note": "What moves to Blanc 2, where website sign-ins move too."
+  },
+  "move.ready.detailNoSignIns": {
+    "message": "Your Favorites, open tabs and Spaces move with you. Blanc 1’s own data stays where it is.",
+    "note": "What moves to Blanc 2, where website sign-ins don’t move."
+  },
+  "move.ready.player": {
+    "message": "Netflix, Spotify and other protected video or music open in Blanc Player, a separate free app. Blanc 2 offers to install it.",
+    "note": "Added to the Blanc 2 dialog on Mac and Windows. Blanc Player is an app’s name."
+  },
+  "move.ready.ublock": {
+    "message": "Blanc 2 blocks ads with Blanc’s own blocker. uBlock Origin and its settings don’t move.",
+    "note": "Added to the Blanc 2 dialog for people who use uBlock Origin."
+  },
+  "move.ready.passkeys": {
+    "message": "Passkeys you saved in Blanc with Touch ID don’t move to Blanc 2.",
+    "note": "Added to the Blanc 2 dialog on a Mac for people with passkeys saved in Blanc."
+  },
+  "move.update": {
+    "message": "Update to Blanc 2",
+    "note": "Button that closes Blanc and moves to Blanc 2, in the dialog and in Settings."
+  },
+  "move.later": {
+    "message": "Not Now",
+    "note": "Button that leaves Blanc as it is. Blanc asks again after a week."
+  },
+  "move.unavailable.message": {
+    "message": "Blanc 2 isn’t available right now",
+    "note": "Shown when Blanc 2 was paused after it was downloaded, or couldn’t be installed."
+  },
+  "move.unavailable.detail": {
+    "message": "Blanc keeps working as before.",
+    "note": "Under “Blanc 2 isn’t available right now”."
+  },
   "patron.error.empty": {
     "message": "Enter a license key.",
     "note": "Blanc Patron activation error in Settings when the key field is empty."

@@ -2622,6 +2622,46 @@
     "message": "Falha ao verificar atualizações",
     "source": "sha256:8011d99da7f12059ceabc86e667edd4b42a09ffb55a060c15e36209976cc03a1"
   },
+  "move.ready.message": {
+    "message": "O Blanc 2 está pronto para você",
+    "source": "sha256:92d7895235a2e33a64875bb6d8c028770625aaabfdcc54013b119ef2e1113b6d"
+  },
+  "move.ready.detail": {
+    "message": "Seus favoritos, abas abertas, Spaces e logins vão com você. Os dados do Blanc 1 ficam onde estão.",
+    "source": "sha256:2faeb9e40cbdb6966264895b646a8bc86f25b1157088fd353c42fd28551cfef1"
+  },
+  "move.ready.detailNoSignIns": {
+    "message": "Seus favoritos, abas abertas e Spaces vão com você. Os dados do Blanc 1 ficam onde estão.",
+    "source": "sha256:690d7e1bcb4f8015f9d35aabc34ebf4ae92169a441375d0b1d93f0a12f16b6f8"
+  },
+  "move.ready.player": {
+    "message": "Netflix, Spotify e outros vídeos ou músicas protegidos abrem no Blanc Player, um app gratuito separado. O Blanc 2 oferece a instalação.",
+    "source": "sha256:25b7549a9cd99321dc415ded1d908fd57a452d82fa1dda01e10bad7a25202dfb"
+  },
+  "move.ready.ublock": {
+    "message": "O Blanc 2 bloqueia anúncios com o bloqueador do próprio Blanc. O uBlock Origin e suas configurações não vão junto.",
+    "source": "sha256:48fd5514e1dc1f61fe8b03678093236c79cd6b36e9e038040ea6ad871348d992"
+  },
+  "move.ready.passkeys": {
+    "message": "As chaves de acesso que você salvou no Blanc com o Touch ID não vão para o Blanc 2.",
+    "source": "sha256:7abf8c86ee791142c1992881edc2ffe0edb9c2f4c62309bfcfd04b0a737943bc"
+  },
+  "move.update": {
+    "message": "Atualizar para o Blanc 2",
+    "source": "sha256:473d95c003075278dc852a23d534177f56d8014246f1b5db2c5b5ef8e3254aae"
+  },
+  "move.later": {
+    "message": "Agora não",
+    "source": "sha256:3c1975a4dbc65bc3aa7726cb2f5e48185794b8c9d173074c36a1880368fc6067"
+  },
+  "move.unavailable.message": {
+    "message": "O Blanc 2 não está disponível agora",
+    "source": "sha256:b03415831e655dbddcc0b40469515d28bcffe6c48708dfcc74f1200ebc13fb21"
+  },
+  "move.unavailable.detail": {
+    "message": "O Blanc continua funcionando como antes.",
+    "source": "sha256:cb39b1dc109fa41d40832f64ef70387e1434a11020f3799d0db6bc9a20a111a3"
+  },
   "patron.error.empty": {
     "message": "Digite uma chave de licença.",
     "source": "sha256:8726a0e8cbf8b5296d5ca147c5ba5f89db16a2f41e7a976accc5c1c429d57af5"

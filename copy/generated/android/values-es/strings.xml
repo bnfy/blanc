@@ -755,6 +755,16 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="update_downloading_message">Descargando Blanc %1$s</string>
     <string name="update_downloading_detail">La actualización se está descargando en segundo plano. Blanc te avisará en cuanto esté lista para reiniciar.</string>
     <string name="update_check_failed_message">No se pudo buscar actualizaciones</string>
+    <string name="move_ready_message">Blanc 2 está listo para ti</string>
+    <string name="move_ready_detail">Tus favoritos, pestañas abiertas, Spaces y sesiones iniciadas se trasladan contigo. Los datos de Blanc 1 se quedan donde están.</string>
+    <string name="move_ready_detail_no_sign_ins">Tus favoritos, pestañas abiertas y Spaces se trasladan contigo. Los datos de Blanc 1 se quedan donde están.</string>
+    <string name="move_ready_player">Netflix, Spotify y otros vídeos o música protegidos se abren en Blanc Player, una aplicación gratuita aparte. Blanc 2 te ofrece instalarla.</string>
+    <string name="move_ready_ublock">Blanc 2 bloquea los anuncios con el bloqueador propio de Blanc. uBlock Origin y su configuración no se trasladan.</string>
+    <string name="move_ready_passkeys">Las llaves de acceso que guardaste en Blanc con Touch ID no se trasladan a Blanc 2.</string>
+    <string name="move_update">Actualizar a Blanc 2</string>
+    <string name="move_later">Ahora no</string>
+    <string name="move_unavailable_message">Blanc 2 no está disponible ahora mismo</string>
+    <string name="move_unavailable_detail">Blanc sigue funcionando como antes.</string>
     <string name="patron_error_empty">Escribe una clave de licencia.</string>
     <string name="patron_error_too_long">Esa clave es demasiado larga.</string>
     <string name="patron_error_offline">No se pudo conectar con Polar. Comprueba tu conexión e inténtalo de nuevo.</string>

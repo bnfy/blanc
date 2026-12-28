@@ -733,6 +733,16 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="update_downloading_message">Downloading Blanc %1$s</string>
     <string name="update_downloading_detail">The update is downloading in the background. Blanc will prompt you as soon as it is ready to restart.</string>
     <string name="update_check_failed_message">Update check failed</string>
+    <string name="move_ready_message">Blanc 2 is ready for you</string>
+    <string name="move_ready_detail">Your Favorites, open tabs, Spaces and sign-ins move with you. Blanc 1’s own data stays where it is.</string>
+    <string name="move_ready_detail_no_sign_ins">Your Favorites, open tabs and Spaces move with you. Blanc 1’s own data stays where it is.</string>
+    <string name="move_ready_player">Netflix, Spotify and other protected video or music open in Blanc Player, a separate free app. Blanc 2 offers to install it.</string>
+    <string name="move_ready_ublock">Blanc 2 blocks ads with Blanc’s own blocker. uBlock Origin and its settings don’t move.</string>
+    <string name="move_ready_passkeys">Passkeys you saved in Blanc with Touch ID don’t move to Blanc 2.</string>
+    <string name="move_update">Update to Blanc 2</string>
+    <string name="move_later">Not Now</string>
+    <string name="move_unavailable_message">Blanc 2 isn’t available right now</string>
+    <string name="move_unavailable_detail">Blanc keeps working as before.</string>
     <string name="patron_error_empty">Enter a license key.</string>
     <string name="patron_error_too_long">That key is too long.</string>
     <string name="patron_error_offline">Could not reach Polar. Check your connection and try again.</string>

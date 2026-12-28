@@ -755,6 +755,16 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="update_downloading_message">Téléchargement de Blanc %1$s</string>
     <string name="update_downloading_detail">La mise à jour se télécharge en arrière-plan. Blanc vous préviendra dès qu’elle sera prête à redémarrer.</string>
     <string name="update_check_failed_message">Échec de la recherche de mises à jour</string>
+    <string name="move_ready_message">Blanc 2 est prêt pour vous</string>
+    <string name="move_ready_detail">Vos favoris, onglets ouverts, Spaces et connexions vous suivent. Les données de Blanc 1 restent à leur place.</string>
+    <string name="move_ready_detail_no_sign_ins">Vos favoris, onglets ouverts et Spaces vous suivent. Les données de Blanc 1 restent à leur place.</string>
+    <string name="move_ready_player">Netflix, Spotify et les autres vidéos ou musiques protégées s’ouvrent dans Blanc Player, une app gratuite distincte. Blanc 2 propose de l’installer.</string>
+    <string name="move_ready_ublock">Blanc 2 bloque les publicités avec le bloqueur de Blanc. uBlock Origin et ses réglages ne sont pas repris.</string>
+    <string name="move_ready_passkeys">Les clés d’accès enregistrées dans Blanc avec Touch ID ne sont pas transférées vers Blanc 2.</string>
+    <string name="move_update">Passer à Blanc 2</string>
+    <string name="move_later">Pas maintenant</string>
+    <string name="move_unavailable_message">Blanc 2 n’est pas disponible pour le moment</string>
+    <string name="move_unavailable_detail">Blanc continue de fonctionner comme avant.</string>
     <string name="patron_error_empty">Saisissez une clé de licence.</string>
     <string name="patron_error_too_long">Cette clé est trop longue.</string>
     <string name="patron_error_offline">Impossible de joindre Polar. Vérifiez votre connexion et réessayez.</string>
