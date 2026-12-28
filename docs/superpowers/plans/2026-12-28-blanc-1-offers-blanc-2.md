@@ -106,7 +106,7 @@ test('Not Now lasts a week, and a clock set back does not extend it', () => {
 
 **Files:** Create `scripts/blanc-2-offer.mjs`. Modify `site/public/_headers`. Test: `test/unit/blanc-2-offer-tool.test.js`, `test/site/header.test.mjs`.
 
-**Interfaces, consumes:** `parseOffer`. **Produces:** `node scripts/blanc-2-offer.mjs set <platform> --version X --file PATH --url URL [--no-sign-ins] [--no-passkeys]`, `share <platform> <0-100>`, `show`. Output: `site/public/updates/blanc-2/<platform>.json`.
+**Interfaces, consumes:** `parseOffer`. **Produces:** `node scripts/blanc-2-offer.mjs set <platform> --version X --file PATH --url URL --[no-]sign-ins --[no-]passkeys`, `share <platform> <0-100>`, `show`. Output: `site/public/updates/blanc-2/<platform>.json`.
 
 - [ ] **Step 1: Failing tests.** `set` starts at share 0 and records the real file's size and SHA-512; `share windows 10` changes only that number; a result `parseOffer` refuses is never written, and the old file stays; `share` on a missing offer fails.
 - [ ] **Step 2–4:** Fail, implement (write to a temporary file, then rename), pass.

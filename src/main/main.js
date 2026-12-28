@@ -3219,8 +3219,8 @@ function scheduleIntelNotice() {
 
 // Blanc 2 (blanc-2-move.js) on Linux, where it is a package beside this file.
 let blanc2Store = null;
-const ensureBlanc2Store = () => (blanc2Store ??= new JsonStore('blanc-2-move', { place: null, declinedAt: 0, installedAskedAt: 0 }));
-const blanc2Installed = () => fs.existsSync(blanc2Linux.INSTALL_FOLDER);
+const ensureBlanc2Store = () => (blanc2Store ??= new JsonStore('blanc-2-move', { place: null, declinedAt: 0, failed: null, installedAskedAt: 0 }));
+const blanc2Installed = () => blanc2Linux.isInstalled(fs.existsSync);
 function linuxPackageFamily() {
   for (const file of ['/etc/os-release', '/usr/lib/os-release']) {
     try { return blanc2Linux.packageFamily(fs.readFileSync(file, 'utf8')); } catch { /* the next one */ }

@@ -2,10 +2,13 @@
 // Writes the file that tells Blanc 1 about Blanc 2 (spec
 // docs/superpowers/specs/2026-12-28-blanc-1-to-blanc-2-upgrade-design.md).
 //
-//   set mac|windows --version 2.0.0 --file PATH --url URL [--no-sign-ins] [--no-passkeys]
-//   set linux --version 2.0.0 --deb COMMAND --rpm COMMAND [--no-sign-ins] [--no-passkeys]
+//   set mac|windows --version 2.0.0 --file PATH --url URL SIGN-INS PASSKEYS
+//   set linux --version 2.0.0 --deb COMMAND --rpm COMMAND SIGN-INS PASSKEYS
 //   share mac|windows|linux 0-100
 //   show
+//
+// SIGN-INS is --sign-ins or --no-sign-ins, and PASSKEYS is --passkeys or
+// --no-passkeys. Blanc 1 tells people so: say they move only where it's proven.
 //
 // `set` always starts paused: a share of 0 offers Blanc 2 to nobody, not even
 // to people who ask. The file is read back with the rules Blanc 1 uses, so one
@@ -55,10 +58,11 @@ async function describeFile(file, url) {
 async function main() {
   const { positionals: [command, name, share], values } = parseArgs({
     allowPositionals: true,
+    allowNegative: true,
     options: {
       version: { type: 'string' }, file: { type: 'string' }, url: { type: 'string' },
       deb: { type: 'string' }, rpm: { type: 'string' },
-      'no-sign-ins': { type: 'boolean' }, 'no-passkeys': { type: 'boolean' },
+      'sign-ins': { type: 'boolean' }, passkeys: { type: 'boolean' },
       dir: { type: 'string', default: DEFAULT_DIR },
     },
   });
@@ -78,12 +82,15 @@ async function main() {
     if (!/^\d{1,3}$/.test(share ?? '')) throw new Error('The share is a whole number from 0 to 100.');
     write(dir, name, { ...offer, share: Number(share) });
   } else {
+    if (values['sign-ins'] === undefined || values.passkeys === undefined) {
+      throw new Error('Say what moves: --sign-ins or --no-sign-ins, and --passkeys or --no-passkeys.');
+    }
     write(dir, name, {
       schema: 1,
       version: values.version,
       share: 0,
-      signIns: !values['no-sign-ins'],
-      passkeys: !values['no-passkeys'],
+      signIns: values['sign-ins'],
+      passkeys: values.passkeys,
       ...(name === 'linux'
         ? { commands: { deb: values.deb, rpm: values.rpm } }
         : { file: await describeFile(values.file, values.url) }),

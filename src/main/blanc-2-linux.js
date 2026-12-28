@@ -52,10 +52,14 @@ async function showInstalled({ appImage, t, showDialog, openBlanc2 }) {
   if (response === 0) openBlanc2();
 }
 
+// Both: a folder left behind by a removed package opens nothing, and the text
+// says the older Blanc can go.
+const isInstalled = (exists) => exists(INSTALL_FOLDER) && exists(LAUNCHER);
+
 function installedNoticeDue({ platform, appImage, installed, askedAt, now }) {
   if (platform !== 'linux' || !appImage || !installed) return false;
   const since = now - askedAt;
   return !(askedAt && since >= 0 && since < ASK_AGAIN_MS);
 }
 
-module.exports = { INSTALL_FOLDER, LAUNCHER, installedNoticeDue, packageFamily, showInstalled, showInstructions };
+module.exports = { LAUNCHER, installedNoticeDue, isInstalled, packageFamily, showInstalled, showInstructions };

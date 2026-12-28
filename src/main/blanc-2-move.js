@@ -10,6 +10,9 @@
 const crypto = require('node:crypto');
 const { decide, parseOffer } = require('./blanc-2-offer');
 
+// Automatic checks run every half hour, and the file is about 200 MB.
+const RETRY_MS = 24 * 60 * 60 * 1000;
+
 const sameFile = (a, b) => Boolean(a && b)
   && a.version === b.version && a.file.url === b.file.url && a.file.sha512 === b.file.sha512;
 
@@ -17,14 +20,15 @@ const sameFile = (a, b) => Boolean(a && b)
  * @param {object} options
  * @param {() => Promise<string|null>} options.readOffer null when there is no
  *   offer file; rejects when the server can't be reached
- * @param {{data: {place: ?number, declinedAt: number}, update: Function}} options.store
+ * @param {{data: {place: ?number, declinedAt: number, failed: ?{sha512: string, at: number}}, update: Function}} options.store
  * @param {() => {usesUblock: boolean, hasPasskeys: boolean}} options.context
  * @param {() => boolean} options.canStart false while Blanc 1 has its own update
+ * @param {() => Promise} options.tellOwnUpdate says what that update is doing
  * @param {(words: {offer, asked: boolean, intro: string, notes: string[]}) => Promise} options.instruct
  *   Linux: shows how to install the package (blanc-2-linux.js)
  */
 function createBlanc2Move({
-  readOffer, store, makeUpdater, showDialog, t, context, canStart, instruct,
+  readOffer, store, makeUpdater, showDialog, t, context, canStart, tellOwnUpdate, instruct,
   platform = process.platform, arch = process.arch, translated = false,
   fileOrigin = null, now = Date.now, logger = console,
 }) {
@@ -50,6 +54,13 @@ function createBlanc2Move({
   });
   // Whether this very file is still the one to install.
   const stillOffered = ({ offer }) => sameFile(latest, offer) && decision(latest, true).action === 'download';
+
+  // An automatic try of a file that just failed would only fetch it all again.
+  function failedLately({ file }) {
+    const { sha512, at } = store.data.failed ?? {};
+    const since = now() - at;
+    return sha512 === file.sha512 && since >= 0 && since < RETRY_MS;
+  }
 
   const sayUnavailable = () => showDialog({
     type: 'info', message: t('move.unavailable.message'), detail: t('move.unavailable.detail'),
@@ -83,6 +94,11 @@ function createBlanc2Move({
       await sayUnavailable();
       return;
     }
+    // It arrived while the question was open. The file stays for afterwards.
+    if (!canStart()) {
+      await tellOwnUpdate();
+      return;
+    }
     rest(); // should it fail, or a page keep Blanc open
     try {
       await current.updater.install();
@@ -114,16 +130,17 @@ function createBlanc2Move({
   }
 
   async function download(current, previous) {
-    if (sameFile(previous?.offer, current.offer)) current.updater = previous.updater;
-    else {
-      // Both would use the same folder.
-      await previous?.updater.discard();
-      current.updater = makeUpdater(current.offer);
-    }
     try {
+      if (previous?.updater && sameFile(previous.offer, current.offer)) current.updater = previous.updater;
+      else {
+        // Both would use the same folder.
+        await previous?.updater?.discard();
+        current.updater = makeUpdater(current.offer);
+      }
       await current.updater.download();
     } catch (error) {
       current.downloading = false;
+      store.update((data) => { data.failed = { sha512: current.offer.file.sha512, at: now() }; });
       logger.error(`[blanc 2] download failed: ${error?.stack ?? error}`);
       if (current.asked) {
         await showDialog({
@@ -135,7 +152,9 @@ function createBlanc2Move({
       return;
     }
     current.downloading = false;
-    if (stillOffered(current)) await ask(current);
+    if (store.data.failed) store.update((data) => { data.failed = null; });
+    // Blanc 1's own update goes first; the next check asks about this file.
+    if (stillOffered(current) && canStart()) await ask(current);
   }
 
   /** Reads the offer and does what it says. A download goes on after this returns. */
@@ -165,10 +184,11 @@ function createBlanc2Move({
       job.asked ||= asked;
       return 'downloading';
     }
-    if (job && sameFile(job.offer, offer) && job.updater.isReady()) {
+    if (job && sameFile(job.offer, offer) && job.updater?.isReady()) {
       await ask(job);
       return 'asked-person';
     }
+    if (!asked && failedLately(offer)) return 'none';
     const previous = job;
     job = { offer, updater: null, downloading: true, asked };
     download(job, previous).catch((error) => logger.error(`[blanc 2] ${error?.stack ?? error}`));

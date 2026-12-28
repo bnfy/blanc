@@ -5,7 +5,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { englishT: t } = require('../support/english-t');
-const { packageFamily, installedNoticeDue, showInstructions, showInstalled } = require('../../src/main/blanc-2-linux');
+const { isInstalled, packageFamily, installedNoticeDue, showInstructions, showInstalled } = require('../../src/main/blanc-2-linux');
 const { ASK_AGAIN_MS } = require('../../src/main/blanc-2-offer');
 
 test('the system says which kind of package it takes', () => {
@@ -21,6 +21,14 @@ test('the system says which kind of package it takes', () => {
     ['PRETTY_NAME="not debian"\nVARIANT_ID=debian\n', null],
     ['', null], [null, null],
   ]) assert.equal(packageFamily(text), family, String(text));
+});
+
+test('Blanc 2 is installed only when it can also be opened', () => {
+  const having = (...files) => isInstalled((file) => files.includes(file));
+  assert.equal(having('/opt/bnfy/blanc', '/usr/bin/blanc'), true);
+  assert.equal(having('/opt/bnfy/blanc'), false, 'a folder left behind is not Blanc 2');
+  assert.equal(having('/usr/bin/blanc'), false);
+  assert.equal(having(), false);
 });
 
 function dialogs(response) {

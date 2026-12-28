@@ -89,6 +89,17 @@ test('files come only from Blanc\'s own releases, in the kind the platform insta
   assert.equal(at(`${RELEASE}Blanc-2.0.0-mac-arm64.zip`, 'win32'), null, 'Windows takes no ZIP');
 });
 
+test('the file is the version the offer names, never an older Blanc under its name', () => {
+  const windows = (name, version = '2.0.0') => parseOffer(mac({ version, file: file({ url: `${RELEASE}${name}` }) }), { platform: 'win32' });
+  assert.ok(windows('Blanc-2-Move-2.0.0.exe'));
+  for (const name of ['Blanc-Setup-1.50.0.exe', 'Blanc-Setup-2.0.0.exe', 'Blanc-2-Move-2.0.1.exe', 'Blanc-2-Move-12.0.0.exe', 'Blanc-2-Move-2.0.0.1.exe', 'Blanc-2-Move-2x0x0.exe', 'Blanc-Beta-Setup-2.0.0.exe']) {
+    assert.equal(windows(name), null, name);
+  }
+  const onMac = (name) => parseMac({ file: file({ url: `${RELEASE}${name}` }) });
+  assert.ok(onMac('Blanc-2.0.0-mac-arm64.zip'));
+  for (const name of ['Blanc-1.50.0-arm64-mac.zip', 'Blanc-1.50.0-2.0.0-arm64.zip', 'Blanc-2.0.01-mac-arm64.zip', 'Blanc-2x0x0-mac-arm64.zip']) assert.equal(onMac(name), null, name);
+});
+
 test('a rehearsal may name one other origin, and only that one', () => {
   const at = (url, fileOrigin) => parseOffer(mac({ file: file({ url }) }), { platform: 'darwin', fileOrigin });
   assert.ok(at('http://127.0.0.1:4810/Blanc-2.0.0-mac-arm64.zip', 'http://127.0.0.1:4810'));

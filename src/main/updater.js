@@ -194,6 +194,7 @@ function setupBlanc2(createBlanc2Move) {
     logger: updaterLogger(),
     onProgress: setDownloadProgress,
     canStart: () => !updateDownloaded && !activeDownloadCancellation && !downloadVerificationInProgress,
+    tellOwnUpdate: checkForUpdatesManually,
     holdBlanc1: holdBlanc1Update,
     reopen: !activePolicy.autoInstall,
   });

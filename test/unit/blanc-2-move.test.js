@@ -21,7 +21,7 @@ const settle = async () => { for (let i = 0; i < 20; i += 1) await new Promise(s
 
 function setup({ serve = offer(), answer = NOT_NOW, data = {}, place = 50, context = {}, platform = 'darwin', ...options } = {}) {
   const state = {
-    serve, answer, now: NOW, dialogs: [], updaters: [], data: { place, declinedAt: 0, ...data }, installs: 0, discards: 0, canStart: true,
+    serve, answer, now: NOW, dialogs: [], updaters: [], data: { place, declinedAt: 0, ...data }, installs: 0, discards: 0, canStart: true, ownUpdates: 0,
   };
   const move = createBlanc2Move({
     readOffer: async () => {
@@ -44,6 +44,7 @@ function setup({ serve = offer(), answer = NOT_NOW, data = {}, place = 50, conte
     t: englishT,
     context: () => ({ usesUblock: false, hasPasskeys: false, ...context }),
     canStart: () => state.canStart,
+    tellOwnUpdate: async () => { state.ownUpdates += 1; },
     platform, arch: 'arm64', translated: false, now: () => state.now,
     logger: { info() {}, warn() {}, error() {} },
     ...options,
@@ -163,6 +164,34 @@ test('Blanc 1\'s own update goes first', async () => {
   assert.equal(state.updaters.length, 0);
 });
 
+test('Blanc 1\'s update that arrives during the download goes first, and the file is kept', async () => {
+  const { move, state } = setup({ place: 0, answer: UPDATE });
+  await move.check({ asked: true });
+  await settle();
+  state.canStart = false;
+  state.updaters[0].finish();
+  await settle();
+  assert.equal(state.dialogs.length, 0);
+  assert.equal(state.discards, 0);
+  state.canStart = true;
+  assert.equal(await move.check({ asked: false }), 'asked-person');
+  assert.equal(state.updaters[0].downloads, 1);
+  assert.equal(state.installs, 1);
+});
+
+test('a click while Blanc 1 has its own update shows that one instead', async () => {
+  const all = setup({ place: 0 });
+  all.state.answer = () => { all.state.canStart = false; return UPDATE; };
+  await all.move.check({ asked: false });
+  await settle();
+  all.state.updaters[0].finish();
+  await settle();
+  assert.equal(all.state.installs, 0);
+  assert.equal(all.state.ownUpdates, 1);
+  assert.equal(all.state.discards, 0);
+  assert.equal(all.state.data.declinedAt, 0, 'they said yes');
+});
+
 test('an unreachable server is a failed check, a missing file is no offer', async () => {
   assert.equal(await setup({ serve: new Error('offline') }).move.check({ asked: true }), 'failed');
   assert.equal(await setup({ serve: null }).move.check({ asked: true }), 'none');
@@ -188,6 +217,47 @@ test('a failed download is told only to someone who asked, and is tried again', 
   silent.state.updaters[0].finish(new Error('checksum'));
   await settle();
   assert.equal(silent.state.dialogs.length, 0);
+});
+
+test('after a failure the same file is left alone for a day, unless someone asks', async () => {
+  const day = 24 * 60 * 60 * 1000;
+  const { move, state } = setup({ place: 0 });
+  const attempt = async (asked, error) => {
+    const answer = await move.check({ asked });
+    await settle();
+    if (answer === 'downloading') state.updaters.at(-1).finish(error);
+    await settle();
+    return answer;
+  };
+  const broken = new Error('checksum');
+  assert.equal(await attempt(false, broken), 'downloading');
+  state.now += day - 1;
+  assert.equal(await attempt(false, broken), 'none');
+  assert.equal(await attempt(true, broken), 'downloading', 'asking tries at once');
+  assert.equal(await attempt(false, broken), 'none', 'and the day starts again');
+  state.serve = offer({ file: release('2.0.0', OTHER_SHA) });
+  assert.equal(await attempt(false, broken), 'downloading', 'a corrected file is tried at once');
+  state.now -= 1;
+  assert.equal(await attempt(false, broken), 'downloading', 'a clock set back does not stop it for good');
+  state.now += day;
+  assert.equal(await attempt(false), 'downloading');
+  assert.equal(state.dialogs.at(-1).message, 'Blanc 2 is ready for you');
+  assert.equal(state.data.failed, null);
+});
+
+test('a download that cannot even be set up is a failed download', async () => {
+  let broken = true;
+  const { move, state } = setup({ makeUpdater: () => {
+    if (broken) throw new Error('no folder');
+    return { download: async () => {}, isReady: () => true, install: async () => {}, discard: async () => {} };
+  } });
+  assert.equal(await move.check({ asked: true }), 'downloading');
+  await settle();
+  assert.equal(state.dialogs[0].message, 'Update download failed');
+  broken = false;
+  assert.equal(await move.check({ asked: true }), 'downloading');
+  await settle();
+  assert.equal(state.dialogs[1].message, 'Blanc 2 is ready for you');
 });
 
 test('asking while a quiet download runs still tells you when it fails', async () => {

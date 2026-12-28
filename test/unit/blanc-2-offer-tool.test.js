@@ -15,6 +15,7 @@ const TOOL = path.join(__dirname, '..', '..', 'scripts', 'blanc-2-offer.mjs');
 const RELEASE = 'https://github.com/bnfy/blanc/releases/download/v2.0.0/';
 const EXE = 'Blanc-2-Move-2.0.0.exe';
 const BYTES = Buffer.from('the installer');
+const CHOICES = ['--sign-ins', '--passkeys'];
 
 function setup(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-2-offer-'));
@@ -28,7 +29,7 @@ function setup(t) {
   };
   const file = (name) => path.join(dir, `${name}.json`);
   const read = (name) => fs.readFileSync(file(name), 'utf8');
-  const set = (...more) => run('set', 'windows', '--version', '2.0.0', '--file', exe, '--url', `${RELEASE}${EXE}`, ...more);
+  const set = (...more) => run('set', 'windows', '--version', '2.0.0', '--file', exe, '--url', `${RELEASE}${EXE}`, ...(more.length ? more : CHOICES));
   return { root, dir, exe, run, set, read, file };
 }
 
@@ -51,9 +52,19 @@ test('what does not come along can be said', (t) => {
   assert.equal(offer.passkeys, false);
 });
 
+test('nobody is promised that sign-ins or passkeys move by leaving a word out', (t) => {
+  const { set, file } = setup(t);
+  for (const some of [['--sign-ins'], ['--no-passkeys'], ['--share-nothing']]) {
+    const result = set(...some);
+    assert.equal(result.ok, false);
+    if (some[0] !== '--share-nothing') assert.match(result.err, /--no-sign-ins.*--no-passkeys/);
+  }
+  assert.equal(fs.existsSync(file('windows')), false);
+});
+
 test('changing the share changes only that number', (t) => {
   const { set, run, read } = setup(t);
-  set('--no-passkeys');
+  set('--sign-ins', '--no-passkeys');
   const before = JSON.parse(read('windows'));
   assert.ok(run('share', 'windows', '10').ok);
   assert.deepEqual(JSON.parse(read('windows')), { ...before, share: 10 });
@@ -72,11 +83,11 @@ test('an offer Blanc 1 would refuse is never written, and the old one stays', (t
   set();
   const before = read('windows');
   const refused = [
-    ['set', 'windows', '--version', '1.58.0', '--file', exe, '--url', `${RELEASE}${EXE}`],
-    ['set', 'windows', '--version', '2.0.0', '--file', exe, '--url', `https://example.com/${EXE}`],
-    ['set', 'windows', '--version', '2.0.0', '--file', exe, '--url', `${RELEASE}Blanc-2-Move-2.0.1.exe`],
-    ['set', 'windows', '--version', '2.0.0', '--file', `${exe}.missing`, '--url', `${RELEASE}${EXE}`],
-    ['set', 'windows', '--version', '2.0.0'],
+    ['set', 'windows', '--version', '1.58.0', '--file', exe, '--url', `${RELEASE}${EXE}`, ...CHOICES],
+    ['set', 'windows', '--version', '2.0.0', '--file', exe, '--url', `https://example.com/${EXE}`, ...CHOICES],
+    ['set', 'windows', '--version', '2.0.0', '--file', exe, '--url', `${RELEASE}Blanc-2-Move-2.0.1.exe`, ...CHOICES],
+    ['set', 'windows', '--version', '2.0.0', '--file', `${exe}.missing`, '--url', `${RELEASE}${EXE}`, ...CHOICES],
+    ['set', 'windows', '--version', '2.0.0', ...CHOICES],
     ['share', 'windows', '101'], ['share', 'windows', '-1'], ['share', 'windows', '10.5'], ['share', 'windows', ''], ['share', 'windows'],
     ['share', 'windows', '10', '--unknown'], ['frob', 'windows'], [],
   ];
@@ -98,7 +109,7 @@ test('there is no share to change without an offer, or for an unknown platform',
 
 test('Linux carries the commands instead of a file', (t) => {
   const { run, read } = setup(t);
-  assert.ok(run('set', 'linux', '--version', '2.0.0', '--deb', 'sudo apt install blanc', '--rpm', 'sudo dnf install blanc').ok);
+  assert.ok(run('set', 'linux', '--version', '2.0.0', '--deb', 'sudo apt install blanc', '--rpm', 'sudo dnf install blanc', ...CHOICES).ok);
   const offer = parseOffer(read('linux'), { platform: 'linux' });
   assert.deepEqual(offer.commands, { deb: 'sudo apt install blanc', rpm: 'sudo dnf install blanc' });
   assert.equal(offer.share, 0);

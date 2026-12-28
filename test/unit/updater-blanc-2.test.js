@@ -83,6 +83,8 @@ test('Blanc 1\'s own update goes first', async (t) => {
   assert.equal(all.state.deps.canStart(), false, 'it is downloading');
   await all.updater.checkForUpdatesManually();
   assert.deepEqual(messages(all), ['Downloading Blanc 1.58.0']);
+  await all.state.deps.tellOwnUpdate();
+  assert.deepEqual(messages(all), ['Downloading Blanc 1.58.0', 'Downloading Blanc 1.58.0']);
   all.autoUpdater.emit('update-downloaded', { version: '1.58.0' });
   await tick();
   assert.equal(all.state.deps.canStart(), false, 'it is waiting for a restart');

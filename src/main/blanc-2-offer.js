@@ -13,10 +13,12 @@ const MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024;
 const ASK_AGAIN_MS = 7 * 24 * 60 * 60 * 1000;
 
 const PLATFORM_NAMES = Object.freeze({ darwin: 'mac', win32: 'windows', linux: 'linux' });
-// The updater picks the Mac file by "arm64" in its name.
-const FILE_NAMES = Object.freeze({
-  darwin: /^Blanc-[\w.-]*arm64[\w.-]*\.zip$/,
-  win32: /^Blanc-[\w.-]+\.exe$/,
+// The name carries the offer's version, so an older Blanc, whose signature is
+// just as good, can't be sent out as this one. The updater picks the Mac file
+// by "arm64" in its name.
+const isFileName = Object.freeze({
+  darwin: (name, version) => name.startsWith(`Blanc-${version}-`) && /^[\w.-]*arm64[\w.-]*\.zip$/.test(name),
+  win32: (name, version) => name === `Blanc-2-Move-${version}.exe`,
 });
 
 function offerUrl(platform) {
@@ -26,7 +28,7 @@ function offerUrl(platform) {
 
 // `fileOrigin` is a rehearsal's own server (updater-policy.js); without it a
 // file is only ever one of Blanc's own GitHub releases.
-function parseFile(file, { platform, fileOrigin }) {
+function parseFile(file, { version, platform, fileOrigin }) {
   if (!file || typeof file !== 'object' || typeof file.url !== 'string') return null;
   if (!Number.isSafeInteger(file.size) || file.size <= 0 || file.size > MAX_FILE_BYTES) return null;
   if (typeof file.sha512 !== 'string' || !/^[A-Za-z0-9+/]{86}==$/.test(file.sha512)) return null;
@@ -35,7 +37,7 @@ function parseFile(file, { platform, fileOrigin }) {
   if (url.username || url.password || url.search || url.hash || url.href !== file.url) return null;
   const parts = url.pathname.split('/');
   const name = parts.at(-1);
-  if (!FILE_NAMES[platform]?.test(name)) return null;
+  if (!isFileName[platform]?.(name, version)) return null;
   if (fileOrigin) {
     if (url.origin !== fileOrigin) return null;
   } else if (url.origin !== 'https://github.com'
@@ -61,7 +63,7 @@ function parseOffer(text, { platform, fileOrigin = null } = {}) {
   if (!Number.isInteger(share) || share < 0 || share > 100) return null;
   if (typeof signIns !== 'boolean' || typeof passkeys !== 'boolean') return null;
   const linux = platform === 'linux';
-  const file = linux ? null : parseFile(data.file, { platform, fileOrigin });
+  const file = linux ? null : parseFile(data.file, { version, platform, fileOrigin });
   const commands = linux ? parseCommands(data.commands) : null;
   if (linux ? !commands : !file) return null;
   return { version, share, signIns, passkeys, file, commands };
