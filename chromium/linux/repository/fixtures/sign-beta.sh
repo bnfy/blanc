@@ -78,7 +78,15 @@ for declared in 2 true '"1"' 1.0 missing; do
   [[ ! -e "$work/bad" ]]
 done
 write_candidates
+export BLANC_TEST_OP_LOG="$work/op-calls"
 "$signer" beta "$work/SHA256SUMS" "$work" "$work/approved"
+# Five signatures (four RPMs and the record), one trip to 1Password for each
+# of the vault, the key and its passphrase.
+sort "$BLANC_TEST_OP_LOG" > "$work/op-sorted"
+printf '%s\n' 'document get' 'item get' 'vault get' | cmp - "$work/op-sorted" || {
+  echo 'Approval asked 1Password more than once for the same thing:' >&2; cat "$BLANC_TEST_OP_LOG" >&2; exit 1;
+}
+unset BLANC_TEST_OP_LOG
 manifest="$work/approved/approved-packages.json"
 gpg --batch --dearmor --output "$work/public.gpg" "$work/linux/keys/blanc-repository.asc"
 gpgv --keyring "$work/public.gpg" "$manifest.asc" "$manifest"

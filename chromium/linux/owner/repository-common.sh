@@ -66,6 +66,9 @@ open_repository_work() {
   trap 'exit 130' INT
   trap 'exit 143' TERM
   mkdir -m 700 "$GNUPGHOME"
+  # The agent remembers the passphrase from the first signature until cleanup stops it.
+  # An hour covers a slow step; nothing asks 1Password again.
+  printf '%s\n' 'default-cache-ttl 3600' 'max-cache-ttl 3600' > "$GNUPGHOME/gpg-agent.conf"
   gpg --batch --dearmor --output "$work/public.gpg" "$public"
 }
 
@@ -83,14 +86,21 @@ open_signing_key() {
   "$BLANC_OP" vault get Dev --account "$account" >/dev/null
   fingerprint=$(gpg --batch --with-colons --show-keys "$public" | awk -F: '$1=="fpr" {print $10}')
   [[ "$fingerprint" =~ ^[0-9A-F]{40}$ ]]
-  # The import and GnuPG signing use distinct file descriptors for the key and password.
   "$BLANC_OP" document get 'Blanc Linux Repository Signing' --account "$account" --vault Dev |
-    gpg --batch --pinentry-mode loopback --passphrase-fd 3 --import 3< <(password)
+    gpg --batch --import
+  # One signature with the passphrase leaves it with this directory's own agent,
+  # in memory, until cleanup stops it. Every later signature uses that, so
+  # 1Password (and Touch ID) is asked once per step, not once per signature.
+  # Without the agent, gpg refuses to sign.
+  password | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --digest-algo SHA256 --armor \
+    --local-user "$fingerprint!" --output "$work/unlocked.asc" --detach-sign "$public"
+  verify "$work/unlocked.asc" "$public"
+  rm -- "$work/unlocked.asc"
 }
 
 sign() {
-  password | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --digest-algo SHA256 --armor \
-    --local-user "$fingerprint!" --output "$2" "$3" "$1"
+  gpg --batch --pinentry-mode loopback --digest-algo SHA256 --armor \
+    --local-user "$fingerprint!" --output "$2" "$3" "$1" </dev/null
 }
 
 open_rpm_database() {

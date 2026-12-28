@@ -70,7 +70,7 @@ test('the repository artifact allowlist covers only indexes and the inventory', 
   ]);
 });
 
-test('both signing callers retrieve the concealed item field and leave RPM input intact', async t => {
+test('the passphrase comes from the concealed item field, and RPM signing leaves its input intact without asking for it', async t => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'blanc-passphrase-'));
   t.after(() => rmSync(dir, {recursive: true, force: true}));
   const owner = path.join(repository, '../owner');
@@ -83,14 +83,15 @@ shift 3
 echo '${JSON.stringify({value: fixturePassword})}'
 `, {mode: 0o755});
   await writeFile(path.join(dir, 'gpg'), `#!/bin/bash
-IFS= read -r password <&3 && [[ "$password" == '${fixturePassword}' ]] && cat
+[[ "$*" == '--batch --pinentry-mode loopback --detach-sign' ]] && cat
 `, {mode: 0o755});
   const options = {encoding: 'utf8', env: {...process.env, PATH: dir + ':' + process.env.PATH,
     BLANC_OP: path.join(dir, 'op'), BLANC_WORK_TMP: dir}, input: 'rpm payload'};
   const metadata = spawnSync('bash', ['-c', 'source "$1"; password', '_', path.join(owner, 'repository-common.sh')], options);
   assert.equal(metadata.status, 0, metadata.stderr);
   assert.equal(metadata.stdout, fixturePassword + '\n');
-  const rpm = spawnSync(path.join(owner, 'repository-rpm-gpg.sh'), [], options);
+  const noOp = {...options, env: {...options.env, BLANC_OP: '/usr/bin/false'}};
+  const rpm = spawnSync(path.join(owner, 'repository-rpm-gpg.sh'), ['--detach-sign'], noOp);
   assert.equal(rpm.status, 0, rpm.stderr);
   assert.equal(rpm.stdout, 'rpm payload');
 });
