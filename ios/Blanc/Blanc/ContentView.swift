@@ -1059,12 +1059,18 @@ struct ContentView: View {
                 // Worded by its state, like Save to Favorites: a checkmark on one row makes UIKit indent
                 // every row of the menu for a checkmark column (owner, December 13, 2026).
                 guard let tab, let site = AdblockExceptions.host(for: tab.currentURL) else { return nil }
-                return UIAction(title: SyncCopy.text(on ? "ios.island.allowAds" : "ios.island.blockAds", ["site": site]),
-                                image: UIImage.icon(on ? "shield.slash" : "shield")) { _ in
+                let toggle = UIAction(title: SyncCopy.text(on ? "ios.island.allowAds" : "ios.island.blockAds", ["site": site]),
+                                      image: UIImage.icon(on ? "shield" : "shield.slash")) { _ in
+                    guard manager.activeTab === tab, manager.settingsStore.adblockEnabled,
+                          AdblockExceptions.host(for: tab.currentURL) == site else { return }
                     manager.setSiteProtection(tab, on: !on)
                 }
+                let status = SettingsCopy.text("blocker") + " · " + SettingsCopy.text(on ? "on" : "off")
+                return UIMenu(title: status, options: .displayInline, children: [toggle])
             case .blockingSettings:
-                return action("shield.settings", "shield.slash") { manager.showSettings(.privacy) }
+                let settings = action("shield.settings", "shield.slash") { manager.showSettings(.privacy) }
+                return UIMenu(title: SyncCopy.text("shield.count.globalOff"), options: .displayInline,
+                              children: [settings])
             case .favorite(let saved):
                 guard let tab else { return nil }
                 return action(saved ? "tabMenu.removeFavorite" : "tabMenu.saveFavorite", saved ? "heart.fill" : "heart") {
