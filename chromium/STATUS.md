@@ -6485,6 +6485,17 @@ six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. 
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
 
+**Blanc Beta for Linux 161.0.8219.994 is public (December 28, 2026)**, published at 16:00 UTC from
+`5cbe83327`, the same source as Windows 992, with 993 as its proof-only N-1, from night
+`20261228-0400` (637 suite cases on x64 and on arm64). It brings the Blanc 2 look and default theme,
+the private Start Page, profile photos, Opera and packaged-browser imports, and the Sync changes of
+Mac beta.33 and beta.34 to Linux, which still doesn't offer Blanc Player. Update proof 52325333537 and
+repository lifecycle 52326019171 passed on all six legs; the VM hand check moved the public 982 to 994
+through Restart to update (`chromium/linux/hand-checks-l3.md`); verify-public 52331849724 passed on all
+six legs. `native-island-backdrop.mjs` failed on both architectures because it read the seam before the
+artwork had loaded (matched within 0.5 s); it now waits (`f229ebe79`). Production pkg.blanc.day is on
+generation 994; latest stayed v1.56.1. Website #2246. Ledger: `chromium/release/linux-ledger.json`.
+
 **Blanc Beta for Linux 161.0.8219.982 is public (December 24, 2026)**, published at 16:24 UTC from
 `f787ecbd5` with 981 as its proof-only N-1, from night `20261224-0400` (637 suite cases on x64 and on
 arm64, `newtab-layouts.feature:21` passing on arm64 only on its rerun). It brings the Kickturn Start Page
