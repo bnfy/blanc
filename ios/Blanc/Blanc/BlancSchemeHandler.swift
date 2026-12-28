@@ -82,7 +82,7 @@ enum BlancPageResolver {
     /// iPhone's other pages import (`ios-pages.css`). It sits at the bundle's
     /// root, not in `pages`: that folder is also the shipping Electron app's.
     /// The Start Page has the fork's copy in `start/`.
-    static let pageRootFiles: Set<String> = ["visual-themes.css"]
+    static let pageRootFiles: Set<String> = ["visual-themes.css", "ios-library.css", "ios-library.js"]
 
     /// The bundle folder a resolved file comes from: `start` for the Start
     /// Page's own files, nil for the bundle's root, `pages` for every other page.
@@ -202,6 +202,20 @@ final class BlancSchemeHandler: NSObject, WKURLSchemeHandler {
                                         withExtension: (filename as NSString).pathExtension,
                                         subdirectory: BlancPageResolver.subdirectory(host: host, filename: filename)),
               let data = try? Data(contentsOf: url) else { return nil }
+        // Keep the desktop bundle intact. Only the two library documents get
+        // the mobile presentation, after the shared sheet styles.
+        if (host == "bookmarks" || host == "history"), filename == host + ".html",
+           let html = String(data: data, encoding: .utf8) {
+            let page = html
+                .replacingOccurrences(of: #"type="image/png" href="icon-sunrise.png""#,
+                                      with: #"type="image/svg+xml" href="player-blanc-2.svg""#)
+                .replacingOccurrences(of: "</head>", with: """
+                    <link rel="stylesheet" href="ios-library.css">
+                    <script defer src="ios-library.js"></script>
+                    </head>
+                    """)
+            return Data(page.utf8)
+        }
         // The fork's page loads only as the Start Page, with the phone layer first.
         if host == "newtab", filename.hasSuffix(".html") {
             guard filename == "newtab.html", let html = String(data: data, encoding: .utf8),
