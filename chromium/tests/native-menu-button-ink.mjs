@@ -26,11 +26,18 @@ const f = new NativeFixture(), w = createWorld(f), result = {candidate: config.c
 if (process.platform === 'darwin') f.extraArgs = ['--disable-features=BlancMacLiquidGlass'];
 const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-menu-ink-'));
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const tree = path.join(parent, 'tree');
+const git = (...args) => execFileSync('git', ['-C', root, ...args], {stdio: ['ignore', 'ignore', 'inherit']});
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const strip = `document.getElementById('strip')`;
 try {
   config.assets = process.env.BLANC_MENU_INK_ASSETS || path.join(parent, 'assets');
-  if (!process.env.BLANC_MENU_INK_ASSETS) execFileSync(process.execPath, [path.join(root, 'chromium/tools/assets.mjs'), `--out=${config.assets}`], {cwd: root, stdio: 'ignore'});
+  if (!process.env.BLANC_MENU_INK_ASSETS) {
+    // assets.mjs hashes each file, and a Windows runner's default core.autocrlf
+    // hands it CRLF copies, so assemble from a checkout without that.
+    git('-c', 'core.autocrlf=false', 'worktree', 'add', '--detach', tree, 'HEAD');
+    execFileSync(process.execPath, [path.join(tree, 'chromium/tools/assets.mjs'), `--out=${config.assets}`], {cwd: tree, stdio: ['ignore', 'ignore', 'inherit']});
+  }
   await f.launch(config, path.join(parent, 'fixture'), {testHooks: true, diskAssets: true});
   await installDriver(f.host);
   await w.reset();
@@ -69,6 +76,7 @@ try {
   process.exitCode = 1;
 } finally {
   await f.close().catch(() => 0);
+  if (fs.existsSync(tree)) try { git('worktree', 'remove', '--force', tree); } catch { /* the folder goes below */ }
   fs.rmSync(parent, {recursive: true, force: true, maxRetries: 5, retryDelay: 200});
   fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
