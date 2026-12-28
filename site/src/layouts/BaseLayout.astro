@@ -1,4 +1,5 @@
 ---
+import BrowserIcons from '../components/BrowserIcons.astro';
 import '@fontsource-variable/inter';
 import '../styles/site.css';
 import '../styles/revamp.css';
@@ -77,18 +78,16 @@ const ogImageUrl = SITE + ogImage;
     {richImage && <meta name="twitter:image:alt" content={ogImageAlt}>}
   </>
 )}
-<!-- Icon links carry a version query: browsers cache favicons far past a page
-     reload, so a mark change needs a new URL to be seen. The file paths stay
-     stable; bump the query when the mark changes again. -->
-{isMail ? <link rel="icon" type="image/png" href="/mail/wordmark/icon.png?v=ping" /> : blanc2 && path !== '/blanc-1' ? <link rel="icon" type="image/svg+xml" href="/blanc-2/Paint-2.svg" /> : <>
-  <link rel="icon" href="/favicon.ico?v=sunrise-gold" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunrise-gold">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=sunrise-gold">
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=sunrise-gold">
+{isMail ? <>
+  <link rel="icon" type="image/png" href="/mail/wordmark/icon.png?v=ping" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/mail/wordmark/icon.png?v=ping" />
+</> : blanc2 && path !== '/blanc-1' ? <BrowserIcons /> : <>
+  <link rel="icon" href="/blanc-1/favicon.ico?v=sunrise-gold" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/blanc-1/favicon.svg?v=sunrise-gold" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/blanc-1/favicon-32x32.png?v=sunrise-gold" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/blanc-1/favicon-16x16.png?v=sunrise-gold" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/blanc-1/apple-touch-icon.png?v=sunrise-gold" />
 </>}
-{isMail
-  ? <link rel="apple-touch-icon" sizes="180x180" href="/mail/wordmark/icon.png?v=ping" />
-  : <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=sunrise-gold" />}
 <slot name="head" />
 </head>
 <body data-page={page ?? undefined}>

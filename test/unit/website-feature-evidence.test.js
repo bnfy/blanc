@@ -404,13 +404,9 @@ test('the Sync guide uses desktop setup labels and distinguishes the two sharing
       assert.ok(layout.includes('>' + label + '<') && guide.includes(label), publicRelease + ' ' + label);
     }
     assert.ok(setup.includes('good for ten minutes') && guide.includes('ten minutes'));
-    if (publicRelease === sync2Ledger.releases.mac.publicRelease) {
-      const recovery = source('patches/0160-blanc-sync-recovery-code.patch');
-      assert.ok(recovery.includes('sync.copyRecoveryCode') && recovery.includes('u"Copy recovery code"'));
-      assert.ok(guide.includes('Copy recovery code') && guide.includes('without a passphrase'));
-    } else {
-      assert.ok(layout.includes('blancSyncRecoveryUnavailable') && guide.includes('can’t export a recovery code'));
-    }
+    const recovery = source('patches/0160-blanc-sync-recovery-code.patch');
+    assert.ok(recovery.includes('sync.copyRecoveryCode') && recovery.includes('u"Copy recovery code"'));
+    assert.ok(guide.includes('Copy recovery code') && guide.includes('without a passphrase'));
     const island = source('blanc/island/overlay.js');
     assert.ok(island.includes("cmd: '/sync'") && island.includes('renderDevicesDrawer') && guide.includes('/sync'));
     assert.ok(island.includes("cmd: '/send'") && island.includes('sendActiveTabTo') && guide.includes('/send Laptop'));
@@ -627,12 +623,18 @@ test('Mouse gestures guide previews the defaults and names the actions in each p
   }
 });
 
-test('About uses the published Mac artwork and reviewed copy', () => {
-  const { icon, releases, retiredFrom, claims } = about2Ledger;
+test('About and the Media Kit use the approved Blanc 2 press artwork and reviewed copy', () => {
+  const { icon, retiredFrom, claims } = about2Ledger;
   const source = read(retiredFrom);
   assert.ok(source.includes('src="' + icon.asset.slice('site/public'.length) + '"'));
-  const published = execFileSync('git', ['show', releases.mac.publicRelease + ':' + icon.source], { cwd: root });
-  assert.ok(published.equals(fs.readFileSync(path.join(root, icon.asset))), 'Mac icon differs from the published build');
+  assert.equal(icon.asset, 'site/public/blanc-2/sunrise-2-light.png');
+  const kit = read('site/src/data/media-kit.mjs');
+  for (const [name, digest] of Object.entries(media2Ledger.pressIcons)) {
+    const file = '/blanc-2/' + name;
+    assert.ok(kit.includes(`png: '${file}'`), name);
+    const bytes = fs.readFileSync(path.join(root, 'site/public', file));
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), digest, name);
+  }
   const reviewed = new Set(claims.map(claim => claim.exactWording));
   for (const [, , html] of source.matchAll(/<(h[12]|p)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
     assert.ok(reviewed.has(normalize(html)), normalize(html));

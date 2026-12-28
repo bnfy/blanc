@@ -12,9 +12,9 @@
       "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.992-claims.json"
     },
     "linux": {
-      "publicRelease": "chromium-beta-linux-161.0.8219.982",
-      "sourceSha": "f787ecbd504d7a4eed8cc33170eb8fb2275e4067",
-      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.982-claims.json"
+      "publicRelease": "chromium-beta-linux-161.0.8219.994",
+      "sourceSha": "5cbe83327ffcd9e431a6b9c669ded00effc812dd",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.994-claims.json"
     }
   },
   "nextReview": {
@@ -29,7 +29,7 @@
       "chromium/patches/0160-blanc-sync-recovery-code.patch",
       "chromium/tests/native-sync-page-faults.mjs"
     ],
-    "qualification": "Mac beta 33 shipped the settings and Open tabs fixes, batched Favorites and recovery code copying, and Windows 992 includes them. Linux 982 still needs the warnings."
+    "qualification": "Mac beta 33 shipped the settings and Open tabs fixes, batched Favorites and recovery code copying, and Windows 992 and Linux 994 include them."
   },
   "evidenceGroups": {
     "desktop": {
@@ -92,7 +92,7 @@
         "chromium/patches/0044-blanc-sync-tabs.patch",
         "chromium/patches/0060-blanc-sync-layout.patch"
       ],
-      "qualification": "Linux 982 can apply defaults at first sync and show an incorrect Open tabs error. Mac beta 33 and Windows 992 fixed both. No claim of an immediate update or of all preferences syncing."
+      "qualification": "Older betas can apply defaults at first sync and show an incorrect Open tabs error. Mac beta 33, Windows 992 and Linux 994 fixed both. No claim of an immediate update or of all preferences syncing."
     },
     "privacy": {
       "evidence": [
@@ -215,7 +215,7 @@
     {
       "id": "guide-7",
       "source": "site/src/pages/features/sync.astro",
-      "exactWording": "Sync is off by default. Mac beta 34 and Windows build 992 keep your local settings when you first turn it on. Linux build 982 can reset your theme, search engine, blocker settings and bangs when you turn it on. Make a note of those choices first.",
+      "exactWording": "Sync is off by default. Mac beta 34, Windows build 992 and Linux build 994 keep your local settings when you first turn it on.",
       "subject": "Blanc 2 desktop",
       "evidenceGroups": [
         "desktop",
@@ -307,33 +307,22 @@
       "verdict": "qualified"
     },
     {
-      "id": "guide-16",
+      "id": "recovery-preview",
       "source": "site/src/pages/features/sync.astro",
-      "exactWording": "On Linux build 982, changing Open tabs can show “Could not check sync. Try again.” even when the change worked. Check the list on your other computer before trying again.",
-      "subject": "Blanc 2 desktop",
+      "exactWording": "On Mac beta 34, Windows build 992 or Linux build 994, open Settings → Sync and choose Copy recovery code if you set up Sync without a passphrase. Keep the code private.",
+      "subject": "Mac beta 34",
       "evidenceGroups": [
-        "tabs",
-        "limits"
+        "recoveryPreview"
       ],
       "verdict": "qualified"
     },
     {
       "id": "guide-17",
       "source": "site/src/pages/features/sync.astro",
-      "exactWording": "Linux build 982 can’t export a recovery code. To use a passphrase, choose Other ways → Start with a name and passphrase when you first set up Sync.",
+      "exactWording": "To use a passphrase instead, choose Other ways → Start with a name and passphrase when you first set up Sync.",
       "subject": "Blanc 2 desktop",
       "evidenceGroups": [
         "setup"
-      ],
-      "verdict": "qualified"
-    },
-    {
-      "id": "recovery-preview",
-      "source": "site/src/pages/features/sync.astro",
-      "exactWording": "On Mac beta 34 or Windows build 992, open Settings → Sync and choose Copy recovery code if you set up Sync without a passphrase. Keep the code private.",
-      "subject": "Mac beta 34",
-      "evidenceGroups": [
-        "recoveryPreview"
       ],
       "verdict": "qualified"
     },
