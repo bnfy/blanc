@@ -29,6 +29,8 @@
   ],
   "local": [
     "android-blanc.css",
+    "android-library.css",
+    "android-library.js",
     "bookmarks.html",
     "bookmarks.js",
     "favorites-icons.js",
