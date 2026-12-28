@@ -35,9 +35,11 @@ The design fixed the main text. These lines are new:
 
 - Passkeys (Mac, only if they turn out not to move): "Passkeys you saved in Blanc with Touch ID don't move to Blanc 2."
 - Linux title and detail: "Blanc 2 is ready for you" / "Blanc 2 comes as a package. Install it with this command, then open it from your apps menu." Buttons **Copy Command**, **Open Download Page**, **Not Now**.
+- The Linux commands: `wget -O blanc.deb <address> && sudo apt install ./blanc.deb`, and `sudo dnf install <address>`.
 - Linux, on a system the commands don't fit: "Blanc 2 comes as a package. Get it from the Download page, then open it from your apps menu."
 - Linux, once Blanc 2 is installed: "Blanc 2 is installed" / "You can delete this older Blanc file: {path}". Buttons **Open Blanc 2**, **Not Now**.
 - Paused after the download: "Blanc 2 isn't available right now" / "Blanc keeps working as before."
+- Settings → Help, under "Connections Blanc can make": "Blanc also asks blanc.day whether Blanc 2 is ready for you."
 
 ---
 
@@ -67,7 +69,7 @@ An offer file:
           "size": 180000000, "sha512": "<88 base64 characters>"}}
 ```
 
-Linux has `"commands": {"deb": "…", "rpm": "…"}` (one line each, at most 400 characters) in place of `file`.
+Linux has `"packages": {"deb": URL, "rpm": URL}` in place of `file`: two of Blanc's own GitHub release files, both of one build. Blanc writes the command itself, so the website can never put another command in front of people.
 
 - [ ] **Step 1: Failing tests.**
 

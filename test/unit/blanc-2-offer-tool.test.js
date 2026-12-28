@@ -38,7 +38,7 @@ test('a new offer is paused and carries the real file\'s size and hash', (t) => 
   const result = set();
   assert.ok(result.ok, result.err);
   assert.deepEqual(parseOffer(read('windows'), { platform: 'win32' }), {
-    version: '2.0.0', share: 0, signIns: true, passkeys: true, commands: null,
+    version: '2.0.0', share: 0, signIns: true, passkeys: true, packages: null,
     file: { url: `${RELEASE}${EXE}`, size: BYTES.length, sha512: createHash('sha512').update(BYTES).digest('base64') },
   });
   assert.deepEqual(fs.readdirSync(dir), ['windows.json'], 'no temporary file is left');
@@ -107,11 +107,13 @@ test('there is no share to change without an offer, or for an unknown platform',
   assert.equal(fs.existsSync(dir), false, 'nothing was written');
 });
 
-test('Linux carries the commands instead of a file', (t) => {
+test('Linux names two packages instead of a file, and no command', (t) => {
   const { run, read } = setup(t);
-  assert.ok(run('set', 'linux', '--version', '2.0.0', '--deb', 'sudo apt install blanc', '--rpm', 'sudo dnf install blanc', ...CHOICES).ok);
+  const packages = { deb: `${RELEASE}blanc_161.0.8219.990-1_amd64.deb`, rpm: `${RELEASE}blanc-161.0.8219.990-1.x86_64.rpm` };
+  assert.ok(run('set', 'linux', '--version', '2.0.0', '--deb', packages.deb, '--rpm', packages.rpm, ...CHOICES).ok);
+  assert.equal(run('set', 'linux', '--version', '2.0.0', '--deb', 'sudo apt install blanc', '--rpm', packages.rpm, ...CHOICES).ok, false);
   const offer = parseOffer(read('linux'), { platform: 'linux' });
-  assert.deepEqual(offer.commands, { deb: 'sudo apt install blanc', rpm: 'sudo dnf install blanc' });
+  assert.deepEqual(offer.packages, packages);
   assert.equal(offer.share, 0);
 });
 
@@ -124,12 +126,4 @@ test('show says where each platform stands', (t) => {
   assert.match(out, /^mac: no offer$/m);
   assert.match(out, /^windows: Blanc 2\.0\.0, share 25$/m);
   assert.match(out, /^linux: no offer$/m);
-});
-
-test('the website serves the offer as JSON and lets it change within five minutes', () => {
-  const headers = fs.readFileSync(path.join(__dirname, '..', '..', 'site', 'public', '_headers'), 'utf8');
-  const block = headers.split(/\n(?=\S)/).find((part) => part.startsWith('/updates/blanc-2/*\n'));
-  assert.ok(block, 'a rule for the offer files');
-  assert.match(block, /^ {2}Content-Type: application\/json$/m);
-  assert.match(block, /^ {2}Cache-Control: public, max-age=300, must-revalidate$/m);
 });

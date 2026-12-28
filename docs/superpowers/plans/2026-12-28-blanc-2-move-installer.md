@@ -23,7 +23,8 @@
 
 - Windows runs `Blanc-2-Move-<version>.exe --updated /S --force-run` from `%LOCALAPPDATA%\blanc-updater\blanc-2\pending`, then quits. The installer clears that folder when it is done, except for itself.
 - The Mac hands the ZIP to the same native updater Blanc 1's own updates use. Its name needs `arm64` in it.
-- Linux looks for `/opt/bnfy/blanc` and starts `/usr/bin/blanc`.
+- Blanc quits once Windows says the installer started. If a page keeps Blanc open and the person clicks again, a second installer starts: only one may work at a time, and the other exits quietly.
+- Linux counts Blanc 2 as installed when `/opt/bnfy/blanc/chrome` and `/usr/bin/blanc` can both run, and starts the second. The offer names a `blanc_<build>-1_amd64.deb` and a `blanc-<build>-1.x86_64.rpm` of one GitHub release.
 - `node scripts/blanc-2-offer.mjs` on `main` writes the offer. For a rehearsal, a staging copy reads `BLANC_2_OFFER_URL`.
 
 ## Review Focus

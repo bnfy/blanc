@@ -50,7 +50,7 @@ test('an unreachable server is a failure', async () => {
 test('Settings says that Blanc asks blanc.day about Blanc 2, in every language', () => {
   for (const locale of ['en', 'de', 'es', 'fr', 'it', 'pt-BR']) {
     const catalog = require(`../../copy/messages/${locale}.json`);
-    const { message } = (catalog.messages ?? catalog)['settings.help.blancConnectsToWebsites'];
-    assert.match(message, /GitHub.*blanc\.day.*Blanc 2/, locale);
+    const { message } = (catalog.messages ?? catalog)['settings.help.blancAsksAboutBlanc2'];
+    assert.match(message, /blanc\.day.*Blanc 2/, locale);
   }
 });

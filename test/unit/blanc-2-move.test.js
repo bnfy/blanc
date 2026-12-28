@@ -284,6 +284,55 @@ test('a newer Blanc 2 replaces one that is already here, or still coming', async
   await settle();
   assert.equal(state.dialogs.length, 1, 'nobody is offered a file that was replaced');
   assert.equal(state.installs, 0);
+  assert.equal(state.updaters[2]?.offer.version, '2.0.2', 'the new one follows by itself');
+  state.updaters[2].finish();
+  await settle();
+  assert.equal(state.dialogs.length, 2);
+});
+
+test('someone who asked is told when it is paused before the download ends', async () => {
+  for (const [asked, said] of [[true, ['Blanc 2 isn’t available right now']], [false, []]]) {
+    const { move, state } = setup({ place: 0 });
+    await move.check({ asked });
+    await settle();
+    state.serve = offer({ share: 0 });
+    await move.check({ asked: false });
+    state.updaters[0].finish();
+    await settle();
+    assert.deepEqual(state.dialogs.map(({ message }) => message), said);
+    assert.equal(state.installs, 0);
+  }
+});
+
+test('the question always has the newest facts about what moves', async () => {
+  const mac = { context: { hasPasskeys: true }, place: 0 };
+  const later = { signIns: false, passkeys: false };
+  const { move, state } = await downloaded(mac);
+  assert.match(state.dialogs[0].detail, /and sign-ins move/);
+  state.serve = offer(later);
+  await move.check({ asked: true });
+  assert.match(state.dialogs[1].detail, /open tabs and Spaces move/);
+  assert.match(state.dialogs[1].detail, /Passkeys you saved/);
+
+  // Changed while the question is open: a yes to the old words is not enough.
+  const open = setup(mac);
+  let answers = 0;
+  open.state.answer = () => { answers += 1; open.state.serve = offer(later); return UPDATE; };
+  await open.move.check({ asked: true });
+  await settle();
+  open.state.updaters[0].finish();
+  await settle();
+  assert.equal(answers, 2);
+  assert.match(open.state.dialogs[1].detail, /open tabs and Spaces move/);
+  assert.equal(open.state.installs, 1);
+});
+
+test('a corrected size is another file', async () => {
+  const { move, state } = await downloaded({ place: 0 });
+  state.serve = offer({ file: { ...release(), size: 10 } });
+  assert.equal(await move.check({ asked: true }), 'downloading');
+  await settle();
+  assert.equal(state.updaters.length, 2);
 });
 
 test('Settings shows the button whenever asking would work', async () => {
@@ -333,14 +382,15 @@ test('the text names only what concerns this person', async () => {
 
 test('Linux is shown how to install it, once a week unless asked', async () => {
   const shown = [];
-  const commands = { deb: 'sudo apt install blanc', rpm: 'sudo dnf install blanc' };
+  const at = 'https://github.com/bnfy/blanc/releases/download/v2.0.0/';
+  const packages = { deb: `${at}blanc_161.0.8219.990-1_amd64.deb`, rpm: `${at}blanc-161.0.8219.990-1.x86_64.rpm` };
   const { move, state } = setup({
     platform: 'linux', arch: 'x64', place: 0, context: { usesUblock: true, hasPasskeys: false },
-    serve: JSON.stringify({ schema: 1, version: '2.0.0', share: 10, signIns: false, passkeys: true, commands }),
+    serve: JSON.stringify({ schema: 1, version: '2.0.0', share: 10, signIns: false, passkeys: true, packages }),
     instruct: async (words) => { shown.push(words); },
   });
   assert.equal(await move.check({ asked: false }), 'instructions');
-  assert.deepEqual(shown[0].offer.commands, commands);
+  assert.deepEqual(shown[0].offer.packages, packages);
   assert.equal(shown[0].asked, false);
   assert.equal(shown[0].intro, 'Your Favorites, open tabs and Spaces move with you. Blanc 1’s own data stays where it is.');
   assert.deepEqual(shown[0].notes, [

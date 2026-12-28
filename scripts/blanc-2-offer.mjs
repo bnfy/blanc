@@ -3,7 +3,7 @@
 // docs/superpowers/specs/2026-12-28-blanc-1-to-blanc-2-upgrade-design.md).
 //
 //   set mac|windows --version 2.0.0 --file PATH --url URL SIGN-INS PASSKEYS
-//   set linux --version 2.0.0 --deb COMMAND --rpm COMMAND SIGN-INS PASSKEYS
+//   set linux --version 2.0.0 --deb URL --rpm URL SIGN-INS PASSKEYS
 //   share mac|windows|linux 0-100
 //   show
 //
@@ -92,7 +92,7 @@ async function main() {
       signIns: values['sign-ins'],
       passkeys: values.passkeys,
       ...(name === 'linux'
-        ? { commands: { deb: values.deb, rpm: values.rpm } }
+        ? { packages: { deb: values.deb, rpm: values.rpm } }
         : { file: await describeFile(values.file, values.url) }),
     });
   }

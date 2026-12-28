@@ -8,7 +8,6 @@
 // the same rules this reads it by.
 
 const MAX_OFFER_LENGTH = 16 * 1024;
-const MAX_COMMAND_LENGTH = 400;
 const MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024;
 const ASK_AGAIN_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -20,36 +19,55 @@ const isFileName = Object.freeze({
   darwin: (name, version) => name.startsWith(`Blanc-${version}-`) && /^[\w.-]*arm64[\w.-]*\.zip$/.test(name),
   win32: (name, version) => name === `Blanc-2-Move-${version}.exe`,
 });
+// The packages carry Chromium's number (chromium/release/linux-release.mjs on
+// chromium/next); Blanc 1 only ever ran on 64-bit Intel and AMD Linux.
+const PACKAGE_NAMES = Object.freeze({
+  deb: /^blanc_(\d+(?:\.\d+){3})-1_amd64\.deb$/,
+  rpm: /^blanc-(\d+(?:\.\d+){3})-1\.x86_64\.rpm$/,
+});
 
 function offerUrl(platform) {
   const name = PLATFORM_NAMES[platform];
   return name ? `https://blanc.day/updates/blanc-2/${name}.json` : null;
 }
 
-// `fileOrigin` is a rehearsal's own server (updater-policy.js); without it a
-// file is only ever one of Blanc's own GitHub releases.
-function parseFile(file, { version, platform, fileOrigin }) {
-  if (!file || typeof file !== 'object' || typeof file.url !== 'string') return null;
-  if (!Number.isSafeInteger(file.size) || file.size <= 0 || file.size > MAX_FILE_BYTES) return null;
-  if (typeof file.sha512 !== 'string' || !/^[A-Za-z0-9+/]{86}==$/.test(file.sha512)) return null;
+// A file of one of Blanc's own GitHub releases, or with `fileOrigin` of a
+// rehearsal's own server (updater-policy.js). Nothing in it means anything to a
+// shell, because Linux shows it inside a command.
+function parseAddress(value, fileOrigin) {
+  if (typeof value !== 'string' || !/^https?:\/\/[\w./:-]+$/.test(value)) return null;
   let url;
-  try { url = new URL(file.url); } catch { return null; }
-  if (url.username || url.password || url.search || url.hash || url.href !== file.url) return null;
+  try { url = new URL(value); } catch { return null; }
+  if (url.username || url.password || url.href !== value) return null;
   const parts = url.pathname.split('/');
-  const name = parts.at(-1);
-  if (!isFileName[platform]?.(name, version)) return null;
   if (fileOrigin) {
     if (url.origin !== fileOrigin) return null;
   } else if (url.origin !== 'https://github.com'
     || parts.length !== 7 || parts.slice(0, 5).join('/') !== '/bnfy/blanc/releases/download') return null;
-  return { url: url.href, size: file.size, sha512: file.sha512 };
+  return { url: url.href, name: parts.at(-1) };
 }
 
-function parseCommands(commands) {
-  const line = (value) => typeof value === 'string' && value.trim() !== ''
-    && value.length <= MAX_COMMAND_LENGTH && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value);
-  if (!line(commands?.deb) || !line(commands?.rpm)) return null;
-  return { deb: commands.deb, rpm: commands.rpm };
+function parseFile(file, { version, platform, fileOrigin }) {
+  if (!file || typeof file !== 'object') return null;
+  if (!Number.isSafeInteger(file.size) || file.size <= 0 || file.size > MAX_FILE_BYTES) return null;
+  if (typeof file.sha512 !== 'string' || !/^[A-Za-z0-9+/]{86}==$/.test(file.sha512)) return null;
+  const address = parseAddress(file.url, fileOrigin);
+  if (!address || !isFileName[platform]?.(address.name, version)) return null;
+  return { url: address.url, size: file.size, sha512: file.sha512 };
+}
+
+// Only addresses: blanc-2-linux.js writes the command, never the website.
+function parsePackages(packages, { fileOrigin }) {
+  const found = {};
+  const builds = new Set();
+  for (const [kind, name] of Object.entries(PACKAGE_NAMES)) {
+    const address = parseAddress(packages?.[kind], fileOrigin);
+    const [, build] = name.exec(address?.name ?? '') ?? [];
+    if (!build) return null;
+    found[kind] = address.url;
+    builds.add(build);
+  }
+  return builds.size === 1 ? found : null;
 }
 
 /** The offer in `text`, or null when it is missing or damaged in any way. */
@@ -64,9 +82,9 @@ function parseOffer(text, { platform, fileOrigin = null } = {}) {
   if (typeof signIns !== 'boolean' || typeof passkeys !== 'boolean') return null;
   const linux = platform === 'linux';
   const file = linux ? null : parseFile(data.file, { version, platform, fileOrigin });
-  const commands = linux ? parseCommands(data.commands) : null;
-  if (linux ? !commands : !file) return null;
-  return { version, share, signIns, passkeys, file, commands };
+  const packages = linux ? parsePackages(data.packages, { fileOrigin }) : null;
+  if (linux ? !packages : !file) return null;
+  return { version, share, signIns, passkeys, file, packages };
 }
 
 /**

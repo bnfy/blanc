@@ -3220,7 +3220,7 @@ function scheduleIntelNotice() {
 // Blanc 2 (blanc-2-move.js) on Linux, where it is a package beside this file.
 let blanc2Store = null;
 const ensureBlanc2Store = () => (blanc2Store ??= new JsonStore('blanc-2-move', { place: null, declinedAt: 0, failed: null, installedAskedAt: 0 }));
-const blanc2Installed = () => blanc2Linux.isInstalled(fs.existsSync);
+const blanc2Installed = () => blanc2Linux.isInstalled();
 function linuxPackageFamily() {
   for (const file of ['/etc/os-release', '/usr/lib/os-release']) {
     try { return blanc2Linux.packageFamily(fs.readFileSync(file, 'utf8')); } catch { /* the next one */ }
@@ -3230,10 +3230,7 @@ function linuxPackageFamily() {
 // This Blanc closes first, so Blanc 2 finds everything saved.
 const openBlanc2 = createAppRestarter({
   app, webContents, onCancelled: endCancelledRestart,
-  relaunch: () => {
-    spawn(blanc2Linux.LAUNCHER, [], { detached: true, stdio: 'ignore', env: cleanRelaunchEnvironment(process.env) })
-      .on('error', () => {}).unref();
-  },
+  relaunch: () => blanc2Linux.openLauncher({ spawn, env: cleanRelaunchEnvironment(process.env) }),
 });
 const tellBlanc2Installed = () => blanc2Linux.showInstalled({
   t: mainI18n.t, showDialog: askOnFrontWindow, appImage: process.env.APPIMAGE, openBlanc2,

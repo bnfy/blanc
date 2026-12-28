@@ -174,9 +174,17 @@
         } finally {
           for (const button of buttons) button.disabled = false;
         }
+        await followOffer();
+      };
+      // The offer can come or be paused while Settings stays open.
+      const followOffer = async () => {
+        try { moveToBlanc2.hidden = !(await window.bowserPages.settings.get()).blanc2Offered; } catch { /* the page is closing */ }
       };
       check.hidden = false;
       moveToBlanc2.hidden = !blanc2Offered;
+      new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) followOffer();
+      }).observe(check.parentElement);
       for (const button of buttons) button.addEventListener('click', checkNow);
     }
   }

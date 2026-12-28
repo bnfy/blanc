@@ -38,8 +38,7 @@ function createAppRestarter({ app, webContents, onCancelled = () => {}, beforeRe
       // Capture the stable outer path before ECS removes the old mount's
       // environment. Only irreversible quit may change that environment.
       beforeRelaunch();
-      if (relaunch) relaunch(); // another app opens in this one's place
-      else if (platform === 'linux' && app.isPackaged && typeof image === 'string'
+      if (relaunch?.()) { /* another app opened in this one's place */ } else if (platform === 'linux' && app.isPackaged && typeof image === 'string'
         && path.isAbsolute(image) && !image.includes('\0')) {
         app.relaunch({ execPath: image, args: ['--appimage-extract-and-run',
           ...argv.slice(1).filter(argument => argument !== '--appimage-extract-and-run')] });

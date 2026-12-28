@@ -14,7 +14,8 @@ const { decide, parseOffer } = require('./blanc-2-offer');
 const RETRY_MS = 24 * 60 * 60 * 1000;
 
 const sameFile = (a, b) => Boolean(a && b)
-  && a.version === b.version && a.file.url === b.file.url && a.file.sha512 === b.file.sha512;
+  && a.version === b.version && a.file.url === b.file.url && a.file.size === b.file.size && a.file.sha512 === b.file.sha512;
+const sameWords = (a, b) => a.signIns === b.signIns && a.passkeys === b.passkeys;
 
 /**
  * @param {object} options
@@ -82,23 +83,25 @@ function createBlanc2Move({
   // Automatic checks run every half hour: after an answer they wait a week.
   const rest = () => store.update((data) => { data.declinedAt = now(); });
 
+  /** False when the words changed since the person read them. */
   async function install(current) {
     try {
       await read();
     } catch (error) {
       await showDialog({ type: 'warning', message: t('update.checkFailed.message'), detail: error.message });
-      return;
+      return true;
     }
     if (!stillOffered(current)) {
       await current.updater.discard();
       await sayUnavailable();
-      return;
+      return true;
     }
     // It arrived while the question was open. The file stays for afterwards.
     if (!canStart()) {
       await tellOwnUpdate();
-      return;
+      return true;
     }
+    if (!sameWords(latest, current.offer)) return false;
     rest(); // should it fail, or a page keep Blanc open
     try {
       await current.updater.install();
@@ -106,24 +109,33 @@ function createBlanc2Move({
       logger.error(`[blanc 2] could not start the move: ${error?.stack ?? error}`);
       await sayUnavailable();
     }
+    return true;
   }
 
+  /** `latest` names the same file as `current`, perhaps with newer words. */
   async function ask(current) {
     if (asking) return;
     asking = true;
     try {
-      const { intro, notes } = words(current.offer);
-      const { response } = await showDialog({
-        type: 'info',
-        buttons: [t('move.update'), t('move.later')],
-        defaultId: 0,
-        noLink: true, // ordinary buttons on Windows
-        cancelId: 1, // Esc and closing mean Not Now; Electron's default is the first button
-        message: t('move.ready.message'),
-        detail: [intro, ...notes].join('\n\n'),
-      });
-      if (response === 0) await install(current);
-      else rest();
+      let answered = false;
+      while (!answered) {
+        current.offer = latest;
+        const { intro, notes } = words(current.offer);
+        const { response } = await showDialog({
+          type: 'info',
+          buttons: [t('move.update'), t('move.later')],
+          defaultId: 0,
+          noLink: true, // ordinary buttons on Windows
+          cancelId: 1, // Esc and closing mean Not Now; Electron's default is the first button
+          message: t('move.ready.message'),
+          detail: [intro, ...notes].join('\n\n'),
+        });
+        if (response !== 0) {
+          rest();
+          return;
+        }
+        answered = await install(current);
+      }
     } finally {
       asking = false;
     }
@@ -154,7 +166,13 @@ function createBlanc2Move({
     current.downloading = false;
     if (store.data.failed) store.update((data) => { data.failed = null; });
     // Blanc 1's own update goes first; the next check asks about this file.
-    if (stillOffered(current) && canStart()) await ask(current);
+    if (!canStart()) return;
+    if (stillOffered(current)) {
+      await ask(current);
+      return;
+    }
+    // Replaced or paused meanwhile. Whoever asked was told it was downloading.
+    if (await check({ asked: current.asked }) === 'none' && current.asked) await sayUnavailable();
   }
 
   /** Reads the offer and does what it says. A download goes on after this returns. */

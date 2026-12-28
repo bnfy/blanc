@@ -32,7 +32,7 @@ const native = Object.assign(new EventEmitter(), {
   feed: null, checks: 0, quits: 0,
   setFeedURL(options) { this.feed = options; },
   checkForUpdates() { this.checks += 1; },
-  quitAndInstall() { this.quits += 1; },
+  quitAndInstall() { this.quits += 1; this.emit('before-quit-for-update'); },
 });
 const app = Object.assign(new EventEmitter(), {
   isPackaged: true, quits: 0,
@@ -80,11 +80,11 @@ function make(t, { platform = 'darwin', bytes = BYTES, size = BYTES.length, hash
   };
   const observed = (Updater) => class extends Updater {
     constructor(...args) { super(...args); this.httpExecutor = executor; seen.updater = this; }
-    async spawnLog(file, args) { seen.spawned.push([path.basename(file), ...args]); return true; }
+    async spawnLog(file, args) { seen.spawned.push([path.basename(file), ...args]); if (seen.spawnError) throw seen.spawnError; return true; }
   };
   const name = platform === 'win32' ? 'Blanc-2-Move-2.0.0.exe' : 'Blanc-2.0.0-mac-arm64.zip';
   const offer = {
-    version: '2.0.0', share: 10, signIns: true, passkeys: true, commands: null,
+    version: '2.0.0', share: 10, signIns: true, passkeys: true, packages: null,
     file: { url: `https://github.com/bnfy/blanc/releases/download/v2.0.0/${name}`, size, sha512: hash },
   };
   const blanc2 = createBlanc2Updater({
@@ -202,6 +202,43 @@ test('Windows installs nothing when the file changed after it was checked', asyn
   assert.deepEqual(seen.spawned, []);
   assert.equal(app.quits, 0);
   assert.deepEqual(order, ['held', 'released']);
+});
+
+test('a Mac installs nothing when the file changed after it was checked', async (t) => {
+  for (const later of ['something else', Buffer.from(BYTES).fill(120)]) {
+    const order = [];
+    const { blanc2, file } = make(t, { holdBlanc1: () => { order.push('held'); return () => order.push('released'); } });
+    await blanc2.download();
+    fs.writeFileSync(file, later);
+    await assert.rejects(blanc2.install(), /changed/);
+    assert.equal(native.checks + native.quits, 0);
+    assert.equal(blanc2.isReady(), false, 'the next check downloads it again');
+    assert.equal(fs.existsSync(file), false);
+    assert.deepEqual(order, ['held', 'released']);
+  }
+});
+
+test('Windows goes on running when the installer does not start', async (t) => {
+  const order = [];
+  const { blanc2, seen } = make(t, { platform: 'win32', holdBlanc1: () => { order.push('held'); return () => order.push('released'); } });
+  await blanc2.download();
+  seen.spawnError = Object.assign(new Error('spawn EPERM'), { code: 'EPERM' });
+  await assert.rejects(blanc2.install(), /EPERM/);
+  await new Promise(setImmediate);
+  assert.equal(app.quits, 0);
+  assert.deepEqual(order, ['held', 'released']);
+  seen.spawnError = null;
+  await blanc2.install();
+  assert.equal(app.quits, 1, 'it can be tried again');
+});
+
+test('quitting for the move is announced, as for any update', async (t) => {
+  const { blanc2 } = make(t, { platform: 'win32' });
+  let announced = 0;
+  native.on('before-quit-for-update', () => { announced += 1; assert.equal(app.quits, 0); });
+  await blanc2.download();
+  await blanc2.install();
+  assert.equal(announced, 1);
 });
 
 test('a Mac installs Blanc 2 even when Blanc 1\'s own update landed after it', async (t) => {

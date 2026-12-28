@@ -4,8 +4,11 @@
 // is there, which older file can go. It runs nothing and deletes nothing.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { englishT: t } = require('../support/english-t');
-const { isInstalled, packageFamily, installedNoticeDue, showInstructions, showInstalled } = require('../../src/main/blanc-2-linux');
+const { PROGRAMS, isInstalled, openLauncher, packageFamily, installedNoticeDue, showInstructions, showInstalled } = require('../../src/main/blanc-2-linux');
 const { ASK_AGAIN_MS } = require('../../src/main/blanc-2-offer');
 
 test('the system says which kind of package it takes', () => {
@@ -23,12 +26,31 @@ test('the system says which kind of package it takes', () => {
   ]) assert.equal(packageFamily(text), family, String(text));
 });
 
-test('Blanc 2 is installed only when it can also be opened', () => {
-  const having = (...files) => isInstalled((file) => files.includes(file));
-  assert.equal(having('/opt/bnfy/blanc', '/usr/bin/blanc'), true);
-  assert.equal(having('/opt/bnfy/blanc'), false, 'a folder left behind is not Blanc 2');
-  assert.equal(having('/usr/bin/blanc'), false);
-  assert.equal(having(), false);
+test('Blanc 2 is installed only when both its launcher and its browser can run', { skip: process.platform === 'win32' }, (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-2-linux-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const make = (name, mode) => { const file = path.join(root, name); fs.writeFileSync(file, '#!/bin/sh\n', { mode }); return file; };
+  const good = make('good', 0o755);
+  const folder = path.join(root, 'folder');
+  const broken = path.join(root, 'broken');
+  fs.mkdirSync(folder);
+  fs.symlinkSync(path.join(root, 'gone'), broken);
+  assert.equal(isInstalled([good, good]), true);
+  for (const bad of [make('plain', 0o644), folder, broken, path.join(root, 'missing')]) {
+    assert.equal(isInstalled([good, bad]), false, bad);
+    assert.equal(isInstalled([bad, good]), false, bad);
+  }
+  assert.deepEqual(PROGRAMS, ['/opt/bnfy/blanc/chrome', '/usr/bin/blanc']);
+});
+
+test('opening Blanc 2 says at once whether it started', async () => {
+  const { spawn } = require('node:child_process');
+  assert.equal(openLauncher({ spawn, env: process.env, launcher: '/nowhere/blanc' }), false);
+  const calls = [];
+  const child = Object.assign(new (require('node:events').EventEmitter)(), { pid: 7, unref() { calls.push('unref'); } });
+  assert.equal(openLauncher({ spawn: (...args) => { calls.push(args); return child; }, env: { A: '1' } }), true);
+  assert.deepEqual(calls, [['/usr/bin/blanc', [], { detached: true, stdio: 'ignore', env: { A: '1' } }], 'unref']);
+  child.emit('error', new Error('late')); // nobody is left to tell
 });
 
 function dialogs(response) {
@@ -41,17 +63,23 @@ function dialogs(response) {
     },
   };
 }
-const offer = { commands: { deb: 'sudo apt install blanc', rpm: 'sudo dnf install blanc' } };
+const at = 'https://github.com/bnfy/blanc/releases/download/v2.0.0/';
+const offer = { packages: { deb: `${at}blanc_161.0.8219.990-1_amd64.deb`, rpm: `${at}blanc-161.0.8219.990-1.x86_64.rpm` } };
+const DNF = `sudo dnf install ${offer.packages.rpm}`;
 const words = { intro: 'Intro.', notes: ['Note one.', 'Note two.'] };
 
 test('it shows the command for this system, and copying it runs nothing', async () => {
   const { seen, options } = dialogs(0);
   await showInstructions({ ...options, ...words, offer, family: 'rpm' });
   assert.equal(seen.dialog.message, 'Blanc 2 is ready for you');
-  assert.equal(seen.dialog.detail, 'Intro.\n\nBlanc 2 comes as a package. Install it with this command, then open it from your apps menu.\n\nsudo dnf install blanc\n\nNote one.\n\nNote two.');
+  assert.equal(seen.dialog.detail, 'Intro.\n\nBlanc 2 comes as a package. Install it with this command, then open it from your apps menu.\n\n'
+    + `${DNF}\n\nNote one.\n\nNote two.`);
   assert.deepEqual(seen.dialog.buttons, ['Copy Command', 'Open Download Page', 'Not Now']);
   assert.equal(seen.dialog.cancelId, 2);
-  assert.deepEqual(seen.copied, ['sudo dnf install blanc']);
+  assert.deepEqual(seen.copied, [DNF]);
+  const debian = dialogs(0);
+  await showInstructions({ ...debian.options, ...words, offer, family: 'deb' });
+  assert.deepEqual(debian.seen.copied, [`wget -O blanc.deb ${offer.packages.deb} && sudo apt install ./blanc.deb`]);
   assert.equal(seen.downloads, 0);
 });
 

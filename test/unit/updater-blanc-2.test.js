@@ -35,7 +35,7 @@ function load(t, { platform = 'darwin', env = {}, found = false, answer = 'none'
   const app = Object.assign(new EventEmitter(), { isPackaged: true, getVersion: () => '1.57.0', getPath: () => path.join(os.tmpdir(), 'blanc-updater-blanc-2') });
   autoUpdater = Object.assign(new EventEmitter(), {
     setFeedURL() {}, quitAndInstall() {}, install() {}, addQuitHandler() {},
-    checkForUpdates: async () => (state.found
+    checkForUpdates: async () => ('result' in state ? state.result : state.found
       ? { isUpdateAvailable: true, updateInfo: { version: '1.58.0' }, cancellationToken: { cancel() {} } }
       : { isUpdateAvailable: false, updateInfo: { version: '1.57.0' } }),
   });
@@ -112,6 +112,16 @@ test('a check by hand says one true thing', async (t) => {
       assert.equal(all.state.deps.canStart(), true);
     });
   }
+});
+
+test('a copy that cannot update itself is not offered Blanc 2 by a check by hand', async (t) => {
+  const all = load(t);
+  await tick();
+  all.state.checks.length = 0;
+  all.state.result = null; // what the library answers when its updater is off
+  await all.updater.checkForUpdatesManually();
+  assert.deepEqual(all.state.checks, []);
+  assert.deepEqual(messages(all), ['You’re up to date']);
 });
 
 test('Blanc Player has no Blanc 2', async (t) => {

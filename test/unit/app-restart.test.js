@@ -27,13 +27,25 @@ test('another app can open in its place, and only once Blanc has quit', async ()
   const calls = [];
   app.quit = () => calls.push('quit');
   app.relaunch = () => calls.push('relaunch');
-  const restart = createAppRestarter({ app, webContents: { getAllWebContents: () => [] }, relaunch: () => calls.push('other app') });
+  const restart = createAppRestarter({ app, webContents: { getAllWebContents: () => [] }, relaunch: () => { calls.push('other app'); return true; } });
   const pending = restart();
   assert.deepEqual(calls, ['quit']);
   app.emit('quit');
   assert.equal(await pending, true);
   assert.deepEqual(calls, ['quit', 'other app']);
 });
+test('this Blanc comes back when the other app does not start', async () => {
+  const app = new EventEmitter();
+  const calls = [];
+  app.quit = () => {};
+  app.relaunch = () => calls.push('relaunch');
+  const restart = createAppRestarter({ app, webContents: { getAllWebContents: () => [] }, relaunch: () => { calls.push('other app'); return false; } });
+  const done = restart();
+  app.emit('quit');
+  await done;
+  assert.deepEqual(calls, ['other app', 'relaunch']);
+});
+
 test('Stay cancels restart and never relaunches on a later unrelated quit', async () => {
   const f = fixture((_app, page) => page.emit('will-prevent-unload', { defaultPrevented: false }));
   assert.equal(await f.restart(), false);

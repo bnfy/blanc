@@ -12,6 +12,7 @@
 // Nothing installs on quit. Only install() installs, and only what download()
 // checked.
 
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createDownloadStallWatchdog } = require('./updater-download');
@@ -68,7 +69,7 @@ function createBlanc2Updater({
     },
   };
 
-  let downloaded = false;
+  let downloaded = null; // the checked file
   let watchdog = null;
   const gate = windows ? createGate({ autoUpdater: updater, logger, installOnQuit: false }) : null;
   if (gate) {
@@ -82,17 +83,17 @@ function createBlanc2Updater({
     if (Number.isFinite(percent)) onProgress(percent / 100);
   });
 
-  const isReady = () => downloaded && (!gate || gate.isReady());
+  const isReady = () => downloaded !== null && (!gate || gate.isReady());
 
   async function discard() {
-    downloaded = false;
+    downloaded = null;
     gate?.invalidate();
     updater.closeServerIfExists?.();
     await updater.downloadedUpdateHelper?.clear();
   }
 
   async function download() {
-    downloaded = false;
+    downloaded = null;
     const found = await updater.checkForUpdates();
     if (found?.isUpdateAvailable !== true) throw new Error(`Blanc ${offer.version} can't be installed here`);
     let file;
@@ -111,7 +112,21 @@ function createBlanc2Updater({
     }
     const refused = gate ? await gate.acceptDownloaded({ downloadedFile: file }) : null;
     if (refused !== null) throw new Error(refused);
-    downloaded = true;
+    downloaded = file;
+  }
+
+  // The question can stay open for days, and the library only looks whether a
+  // file it downloaded is still there.
+  async function checkAgain() {
+    const hash = createHash('sha512');
+    try {
+      for await (const chunk of fs.createReadStream(downloaded)) hash.update(chunk);
+      if (hash.digest('base64') === offer.file.sha512) return;
+    } catch (error) {
+      logger.warn(`[blanc 2] ${error?.message ?? error}`);
+    }
+    await discard();
+    throw new Error(`Blanc ${offer.version} changed since it was downloaded`);
   }
 
   // The library's own quitAndInstall() on a Mac installs whatever the native
@@ -143,13 +158,13 @@ function createBlanc2Updater({
     else app.quit();
   }
 
-  function installOnWindows() {
-    let failure = null;
-    const failed = (error) => { failure ??= error; };
-    updater.once('error', failed);
-    updater.quitAndInstall(true, true); // silent, then open the new Blanc
-    updater.removeListener('error', failed);
-    if (failure) throw failure;
+  // The library's own quitAndInstall() quits before it knows whether the
+  // installer started. The arguments are the ones it passes.
+  async function installOnWindows() {
+    const { app, autoUpdater: native } = require('electron');
+    await updater.spawnLog(downloaded, ['--updated', '/S', '--force-run']);
+    native.emit('before-quit-for-update');
+    app.quit();
   }
 
   /** Resolves once Blanc has been asked to quit; rejects if it goes on running. */
@@ -157,6 +172,7 @@ function createBlanc2Updater({
     if (!isReady()) throw new Error(`Blanc ${offer.version} has not been downloaded`);
     const release = holdBlanc1();
     try {
+      await checkAgain();
       await (windows ? installOnWindows() : installOnMac());
     } catch (error) {
       release();

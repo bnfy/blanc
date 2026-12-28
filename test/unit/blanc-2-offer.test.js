@@ -19,7 +19,7 @@ const ask = (o = {}) => decide({
 });
 
 test('a good offer is read whole', () => {
-  assert.deepEqual(offer, { version: '2.0.0', share: 10, signIns: true, passkeys: true, file: file(), commands: null });
+  assert.deepEqual(offer, { version: '2.0.0', share: 10, signIns: true, passkeys: true, file: file(), packages: null });
 });
 
 test('asking gets Blanc 2 whatever the share; waiting takes your turn', () => {
@@ -51,16 +51,24 @@ test('Not Now lasts a week, and a clock set back does not extend it', () => {
   assert.equal(ask({ asked: true, declinedAt: NOW }).action, 'download');
 });
 
+const DEB = `${RELEASE}blanc_161.0.8219.990-1_amd64.deb`;
+const RPM = `${RELEASE}blanc-161.0.8219.990-1.x86_64.rpm`;
+
 test('Linux gets instructions, not a download', () => {
-  const linux = (commands) => parseOffer(JSON.stringify({ schema: 1, version: '2.0.0', share: 100, signIns: false, passkeys: true, commands }), { platform: 'linux' });
-  const good = linux({ deb: 'sudo apt install blanc', rpm: 'sudo dnf install blanc' });
+  const linux = (packages, more) => parseOffer(JSON.stringify({ schema: 1, version: '2.0.0', share: 100, signIns: false, passkeys: true, packages, ...more }), { platform: 'linux' });
+  const good = linux({ deb: DEB, rpm: RPM });
   assert.equal(good.file, null);
-  assert.deepEqual(good.commands, { deb: 'sudo apt install blanc', rpm: 'sudo dnf install blanc' });
+  assert.deepEqual(good.packages, { deb: DEB, rpm: RPM });
   assert.deepEqual(ask({ offer: good, platform: 'linux', arch: 'x64', asked: true }), { action: 'instructions' });
-  assert.equal(linux({ deb: 'a\nb', rpm: 'c' }), null, 'one line each');
-  assert.equal(linux({ deb: 'x'.repeat(401), rpm: 'c' }), null);
-  assert.equal(linux({ deb: 'a' }), null);
-  assert.equal(linux(undefined), null);
+  assert.equal('commands' in linux({ deb: DEB, rpm: RPM }, { commands: { deb: 'rm -rf ~', rpm: 'x' } }), false, 'the website names packages, never a command');
+  for (const packages of [
+    undefined, {}, { deb: DEB }, { rpm: RPM }, { deb: RPM, rpm: DEB },
+    { deb: DEB.replace('990', '991'), rpm: RPM }, // two different builds
+    { deb: DEB.replace('blanc_', 'blanc-beta_'), rpm: RPM },
+    { deb: DEB.replace('bnfy/blanc', 'someone/blanc'), rpm: RPM },
+    { deb: DEB.replace('v2.0.0', 'v2;id'), rpm: RPM }, { deb: DEB.replace('v2.0.0', '$(id)'), rpm: RPM }, { deb: DEB.replace('v2.0.0', "v'2"), rpm: RPM },
+    { deb: `${DEB} && id`, rpm: RPM }, { deb: DEB.replace('https', 'http'), rpm: RPM },
+  ]) assert.equal(linux(packages), null, JSON.stringify(packages));
 });
 
 test('a damaged offer is no offer', () => {

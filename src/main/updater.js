@@ -384,6 +384,14 @@ function setupAutoUpdater({ t: translate, notifyReady = null, createBlanc2Move =
   app.on('browser-window-focus', updateChecks.checkOnFocus);
 }
 
+function sayUpToDate() {
+  showDialog({
+    type: 'info',
+    message: t('update.current.message'),
+    detail: t('update.current.detail', { version: app.getVersion() }),
+  });
+}
+
 // The end of a check by hand: Blanc 1 has nothing newer. Blanc 2 asks for
 // itself; anything else gets one dialog here.
 async function checkForBlanc2() {
@@ -405,11 +413,7 @@ async function checkForBlanc2() {
     showDialog({ type: 'warning', message: t('update.checkFailed.message') });
     return;
   }
-  showDialog({
-    type: 'info',
-    message: t('update.current.message'),
-    detail: t('update.current.detail', { version: app.getVersion() }),
-  });
+  sayUpToDate();
 }
 
 const isBlanc2Offered = () => blanc2Move?.isOffered() ?? false;
@@ -457,7 +461,9 @@ async function checkForUpdatesManually() {
     // Not the version numbers: a newer version Blanc may not install (outside
     // its rollout, or another app's) is on the feed and nothing is downloading.
     if (result?.isUpdateAvailable !== true) {
-      await checkForBlanc2();
+      // Null: this copy doesn't update itself, so it isn't offered Blanc 2.
+      if (result) await checkForBlanc2();
+      else sayUpToDate();
       return;
     }
     // A newer version is available and autoDownload has started fetching it.

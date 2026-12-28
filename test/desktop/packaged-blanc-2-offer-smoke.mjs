@@ -26,10 +26,16 @@ if (!blanc1) throw new Error('BLANC_1_APP is required');
 // electron-builder leaves this out of a plain `--dir` build, and nothing updates without it.
 if (!fs.existsSync(path.join(blanc1, 'Contents', 'Resources', 'app-update.yml'))) throw new Error('BLANC_1_APP has no app-update.yml: use the app from a zip or dmg build');
 
-// macOS's installer keeps its state here whatever HOME says. A finished update
-// can leave the folder behind; one this smoke made is removed at the end.
+// macOS's installer keeps its state here whatever HOME says. It is removed at
+// the end only when it says it was ours, or is empty: an installed Blanc may be
+// putting its own update there meanwhile.
 const shipIt = path.join(os.userInfo().homedir, 'Library', 'Caches', 'me.bnfy.bowser.ShipIt');
-const hadShipIt = fs.existsSync(shipIt);
+function clearShipIt() {
+  let target = '';
+  try { target = execFileSync('/usr/bin/plutil', ['-extract', 'targetBundleURL', 'raw', path.join(shipIt, 'ShipItState.plist')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { /* no state */ }
+  if (target.includes(`/${path.basename(root)}/`)) fs.rmSync(shipIt, { recursive: true, force: true });
+  else try { fs.rmdirSync(shipIt); } catch { /* absent, or someone else's */ }
+}
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-2-offer-smoke-'));
 const FILE = 'Blanc-2.0.0-mac-arm64.zip';
 const plist = (app, key) => execFileSync('/usr/bin/plutil', ['-extract', key, 'raw', path.join(app, 'Contents', 'Info.plist')], { encoding: 'utf8' }).trim();
@@ -76,6 +82,8 @@ async function start({ place = 0, ...change }) {
   const profile = path.join(home, 'profile');
   const statusFile = path.join(home, 'status.json');
   fs.mkdirSync(profile, { recursive: true });
+  // The checks read English, whatever this Mac speaks.
+  fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ uiLanguage: 'en' }));
   fs.writeFileSync(path.join(profile, 'blanc-2-move.json'), JSON.stringify({ place, declinedAt: 0 }));
   execFileSync('/usr/bin/ditto', [blanc1, copy]);
   app = await launchPackagedOverCdp({
@@ -163,7 +171,6 @@ try {
     const zip = path.join(root, FILE);
     execFileSync('/usr/bin/ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', blanc2, zip]);
     await check('Blanc 2 replaces Blanc 1 in place, and its data stays', { bytes: fs.readFileSync(zip) }, async (run) => {
-      await until(() => fs.existsSync(path.join(run.profile, 'settings.json')) || run.status().startsWith('blanc2'), 'no profile was written');
       await until(() => app.process.exitCode !== null || app.process.signalCode !== null, 'Blanc 1 never closed', 90_000);
       const wanted = plist(blanc2, 'CFBundleShortVersionString');
       await until(() => { try { return plist(run.copy, 'CFBundleShortVersionString') === wanted; } catch { return false; } }, 'the app was not replaced', 90_000);
@@ -180,7 +187,7 @@ try {
   for (let i = 1; i <= count; i += 1) {
     try { execFileSync(lsregister, ['-u', path.join(root, String(i), 'Blanc.app')], { stdio: 'ignore' }); } catch { /* best effort */ }
   }
-  if (!hadShipIt) fs.rmSync(shipIt, { recursive: true, force: true });
+  clearShipIt();
   fs.rmSync(root, { recursive: true, force: true });
 }
 console.log('packaged Blanc 2 offer smoke OK');
