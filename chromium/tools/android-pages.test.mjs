@@ -68,10 +68,11 @@ test('the Start Page list holds every file the fork\'s page names', () => {
   // Named in comments or by desktop code paths Android never takes
   // (pages.css's Favorites manager rules name the desktop page's scripts).
   for (const unused of ['mahjong.css', 'pages-neutral.css', 'sheet.js', 'favorites-manager.js', 'bookmarks.js']) named.delete(unused);
-  // Phones ship their own Kickturn PNGs and leave the desktop thumbnails and Extras out.
+  // Phones ship their own Kickturn PNGs and omit desktop thumbnails, Extras and the Blancmail promo.
   for (const file of ['start-page-kickturn-thumb.webp', 'start-page-kickturn-night-thumb.webp',
     'start-page-kickturn-carve-thumb.webp', 'start-page-kickturn-carve-night-thumb.webp', 'extras-brush.svg',
-    'mahjong-exact-porcelain-dragonRed.png', 'icon-blanc-2-cream.png', 'icon-blanc-2.png', 'icon-ink.png']) named.delete(file);
+    'mahjong-exact-porcelain-dragonRed.png', 'icon-blanc-2-cream.png', 'icon-blanc-2.png', 'icon-ink.png',
+    'blancmail-ping-dark.png', 'blancmail-ping-light.png']) named.delete(file);
   assert.deepEqual([...named].filter(f => !start.files.includes(f)), []);
 });
 

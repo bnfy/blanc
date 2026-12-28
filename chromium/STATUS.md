@@ -21,6 +21,55 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-28 — The blocker starts again after a slow start, on desktop too; unreleased.** On a busy
+  Windows 11 on Arm VM, Blanc 2's first start left every page on "is blocked" (ERR_BLOCKED_BY_CLIENT)
+  until it was reopened. The engine had 30 seconds to start, and desktop builds gave up for good
+  after one miss, or whenever its process ended; only Android started it again. Reproduced by
+  freezing the engine's process as it starts, on the Linux prototype `linux-x64-b4ec95c9d52f3257`:
+  "unavailable" at 30.5 s, and still so, with all six open pages refused, after it could run again.
+  Now every platform starts it again, three times in ten minutes as Android did, and each start gets
+  30 seconds more than the last (30, 60, 90, 120), because a machine that busy would miss the same
+  limit again (`blanc/services/blocker/engine_restarts.h`). Requests wait through those starts
+  instead of being refused at 35 seconds, so pages load by themselves and nothing has to reload; none
+  loads unfiltered. Several requests running out together count as one failure (before, on Android,
+  they could use up all three restarts). After the last start fails, or a fourth quick end, pages
+  stop and "Blocking unavailable" shows, as before; an engine that hangs every time takes up to five
+  minutes to get there, not 30 seconds. An engine that ends in use now comes back for the next page.
+  `tests/native-blocker-slow-start.mjs` (macOS and Linux) fails on the prototype above and passes on
+  `linux-x64-43b885c54d94f783`, built from this change; `native-blocker-pages.mjs` passes on both.
+  The Windows, Android and Mac sources compile, but nothing ran there: not checked on Windows itself,
+  on Android (whose limits change too) or on a Mac. No patch changed.
+- **2026-12-28 — Moving a Windows PC from Blanc 1 to Blanc 2: the installer, and Blanc 2 knowing it took over; unreleased.**
+  Blanc 1.57 (bnfy/blanc#2238) downloads one file and runs it. That file is `windows/move`: it
+  closes Blanc 1, installs Blanc 2 with its updater and no network (`windows/offline-setup.ps1`,
+  Chromium's own offline setup), points Blanc 1's link type and shortcuts at Blanc 2, and only then
+  removes Blanc 1's program files. The profile stays for Blanc 2's import. Any failure before the
+  hand-over leaves Blanc 1 as it was. Windows remembers a default browser by its ProgID, so the
+  installer keeps Blanc 1's `BlancURL`; new patch 0175 makes the stable browser count it as its own
+  while it starts that install, and remove it on uninstall. The Mac's file is the finished app in a
+  ZIP (`release/mac-move-zip.mjs`). Patch totals: 166 desktop patches touching 528 files (893 file
+  diffs, 1,669 hunks), counted with `patches/baseline/`. Patch 0175 compiled alone with the flags of
+  the stable and beta Windows outputs, a planted error failing for the stable one only, then built
+  into `BlancWinRelease` at `47756a6bc`. Checked on hosted Windows runners: with the unsigned beta 922
+  the offline setup installed with the network blocked, where the online one could not, and the
+  browser it left then updated itself from blanc.day (run 52325555170); with the unsigned stable
+  build all ten cases of `windows-move.mjs` pass, uninstalling included (run 52336427983), and the
+  installer from before the review's fixes failed the three that cover them (run 52331018073).
+  In a Windows 11 on Arm VM, from Blanc 1.54 as the default browser and pinned to the taskbar: the
+  first try was refused, because the offline manifest named only x64; with `x64,arm64` it moved. The
+  pin opened Blanc 2 as one button before and after a restart, no icon was added, and the profile
+  import finished on the second launch (the first ran out of time on an overloaded Mac).
+  Windows then asked which app opens a web link, because the new browser was new to it, and Blanc 1's
+  download folder outlived the restart that should have removed it. Since then the installer enters
+  Blanc 2 in Windows' `ApplicationAssociationToasts` list where Blanc 1 was the chosen browser
+  (owner, 2026-12-28), and a hidden command removes the folder. In the same VM the first link opened
+  in Blanc 2 without a question, the folder was gone, and the move took 2,467 MB at its peak
+  (the installer asks for 3,000). All ten hosted cases
+  pass with it (run 52341577456).
+  Open: on that overloaded VM the blocker's first start took longer than its 30 seconds, and pages
+  stayed blocked until Blanc 2 was restarted. Not checked: the updater inside the moved browser
+  there (the VM was offline), signed builds, and Blanc 1.57 starting the move itself.
+
 - **2026-12-28 — Windows and Linux: the menu button can be seen on the Start Page's wallpaper in dark mode; unreleased.**
   The button sits on the wallpaper but took its ink from light or dark mode, so in dark
   mode it was 1.47:1 against the daytime Kickturn picture. The host now gives the strip the

@@ -133,13 +133,14 @@ test('the stable Windows installer registers the link type to start Blanc with t
   assert.match(shell, /std::wstring\(BLANC_WIN_TAB_HANDOFF_SCHEME\), html_prog_id\)\);\n#endif/, 'listed with the browser\'s other link types');
 });
 
-test('uninstalling removes the link type only while it still starts this install', () => {
+test('uninstalling removes the link types only while they still start this install', () => {
   const uninstall = staged('chrome/installer/setup/uninstall.cc');
-  const start = uninstall.indexOf('const std::wstring handoff_scheme = BLANC_WIN_TAB_HANDOFF_SCHEME;');
+  // The tab handoff link, and Blanc 1's own link type after a move from it.
+  const start = uninstall.indexOf('for (const wchar_t* link_type : {BLANC_WIN_TAB_HANDOFF_SCHEME, L"BlancURL"}) {');
   assert.ok(start > 0, 'missing the removal');
   const body = uninstall.slice(start, uninstall.indexOf('#endif', start));
   const same = body.indexOf('base::FilePath::CompareEqualIgnoreCase(\n            command, ShellUtil::GetChromeShellOpenCmd(chrome_exe))');
-  const remove = body.indexOf('DeleteSoftwareClassesSubkey(root, handoff_scheme);');
+  const remove = body.indexOf('DeleteSoftwareClassesSubkey(root, link_type);');
   assert.ok(same > 0 && remove > same, 'the key is deleted only inside the same-command check');
   assert.equal(body.split('DeleteSoftwareClassesSubkey(').length - 1, 1);
 });
