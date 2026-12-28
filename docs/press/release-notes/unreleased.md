@@ -10,6 +10,16 @@ since then are below as they're recorded.
   bookmarks file (HTML) that other browsers can import. Icons aren't
   included.
 
+- **Update to Blanc 2 from inside Blanc.** Once Blanc 2.0 is out, **Check for
+  Updates…** and Settings → About offer it. Blanc downloads it, asks, and moves
+  only when you click **Update to Blanc 2**. **Not Now** asks again in a week.
+  On Linux it shows the command that installs the package. Nothing is offered
+  until Blanc 2.0 is public.
+
+- **A notice on Intel Macs.** Blanc 2 needs Apple silicon, so this is the last
+  version for Intel Macs. Blanc says so once, and Settings → About keeps
+  saying it.
+
 ## Fixed
 
 - **Sync no longer uploads Favorites that didn't change.** With two devices
@@ -17,12 +27,20 @@ since then are below as they're recorded.
   every 15 seconds. That used up requests the rest of Sync was waiting for,
   so shared Spaces and settings took longer to arrive.
 
+- **Check for Updates… says "Downloading" only when something is.** It
+  compared version numbers, so an update Blanc wasn't allowed to install read
+  as a download.
+
 - **Reader Mode shows a readable date.** The line under an article's headline
   could read `2026-12-25T21:14:34.173Z`. It now reads December 25, 2026, in
   your own format.
 
 ## Still open
 
+- **Moving to Blanc 2** end to end. This release must not be public before the
+  rehearsal in `docs/superpowers/plans/2026-12-28-blanc-2-move-installer.md`
+  passes on Windows, a Mac, Ubuntu and Fedora, and the owner approves the new
+  wording listed in `2026-12-28-blanc-1-offers-blanc-2.md`.
 - **Importing the exported file into Chrome, Safari and Firefox** by hand,
   and the real save dialog on macOS, Windows and Linux. Tests read the file
   back with Blanc's own importer.

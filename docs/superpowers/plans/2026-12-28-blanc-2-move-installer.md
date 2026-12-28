@@ -19,6 +19,13 @@
 - Names come from `chromium/windows/identity.md`; the publisher is Bananify Creative.
 - The stable release commands (gate G6, due January 12) come first for Tasks 5 and 6.
 
+## What Blanc 1.57 does (built December 28, 2026)
+
+- Windows runs `Blanc-2-Move-<version>.exe --updated /S --force-run` from `%LOCALAPPDATA%\blanc-updater\blanc-2\pending`, then quits. The installer clears that folder when it is done, except for itself.
+- The Mac hands the ZIP to the same native updater Blanc 1's own updates use. Its name needs `arm64` in it.
+- Linux looks for `/opt/bnfy/blanc` and starts `/usr/bin/blanc`.
+- `node scripts/blanc-2-offer.mjs` on `main` writes the offer. For a rehearsal, a staging copy reads `BLANC_2_OFFER_URL`.
+
 ## Review Focus
 
 1. Blanc 1 still has a page asking "Leave site?" or is slow to close: the installer waits, then closes it as Blanc 1's own updates do, and never deletes a running app (Task 2).

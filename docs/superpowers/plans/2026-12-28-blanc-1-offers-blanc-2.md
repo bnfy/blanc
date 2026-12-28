@@ -35,6 +35,7 @@ The design fixed the main text. These lines are new:
 
 - Passkeys (Mac, only if they turn out not to move): "Passkeys you saved in Blanc with Touch ID don't move to Blanc 2."
 - Linux title and detail: "Blanc 2 is ready for you" / "Blanc 2 comes as a package. Install it with this command, then open it from your apps menu." Buttons **Copy Command**, **Open Download Page**, **Not Now**.
+- Linux, on a system the commands don't fit: "Blanc 2 comes as a package. Get it from the Download page, then open it from your apps menu."
 - Linux, once Blanc 2 is installed: "Blanc 2 is installed" / "You can delete this older Blanc file: {path}". Buttons **Open Blanc 2**, **Not Now**.
 - Paused after the download: "Blanc 2 isn't available right now" / "Blanc keeps working as before."
 
