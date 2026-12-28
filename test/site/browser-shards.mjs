@@ -11,6 +11,7 @@ const seconds = new Map([
   ['arc-switch', 8],
   ['bangs-page', 41],
   ['blanc-2', 20],
+  ['blanc-2-offer', 1],
   ['changelog-products', 12],
   ['compare', 5],
   ['crawl-hygiene', 1],
