@@ -13,21 +13,46 @@ struct SpacesCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // As tall as its rows, scrolling only once they pass 420 pt.
+            HStack(spacing: 8) {
+                Text(SyncCopy.text("spaces.menuLabel"))
+                    .blancDisplay(24, relativeTo: .title2)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                if !manager.spaces.isEmpty || !manager.recentlyDeleted.isEmpty {
+                    Button(SyncCopy.text(editing ? "ws.editor.done" : "spaces.menuEdit")) {
+                        withAnimation(.snappy) { editing.toggle() }
+                    }
+                    .blancFont(15, semibold: true)
+                    .padding(.horizontal, 14).frame(minHeight: 34)
+                    .background(style.text.opacity(0.08), in: Capsule())
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("spaces.edit")
+                }
+            }
+            .padding(.leading, 8)
+            .padding(.bottom, 4)
+            .layoutPriority(1)
+            // Shrink the list first on short screens, keeping both controls reachable.
             ScrollView {
                 rows.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .frame(height: min(rowsHeight, 420))
-            Divider().padding(.top, 4)
-            footer
+            .frame(maxHeight: min(rowsHeight, 420))
+            Button { editorTarget = .new() } label: {
+                Label(SyncCopy.text("ws.new"), icon: "plus")
+                    .blancFont(16, semibold: true)
+                    .frame(maxWidth: .infinity, minHeight: 46)
+                    .foregroundStyle(style.raised)
+                    .background(style.text, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .accessibilityIdentifier("spaces.new")
+            .padding(.top, 10)
+            .layoutPriority(1)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
+        .padding(12)
         .foregroundStyle(style.text)
-        .background(style.raised, in: RoundedRectangle(cornerRadius: 22))
-        .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(style.border.opacity(0.7), lineWidth: 0.5))
-        .shadow(color: .black.opacity(style.scheme == .dark ? 0.35 : 0.18), radius: 24, y: 8)
+        .islandSurface(style, in: RoundedRectangle(cornerRadius: 30))
         .offset(y: max(0, dragY))
         .gesture(DragGesture(minimumDistance: 12)
             .onChanged { dragY = $0.translation.height }
@@ -47,17 +72,16 @@ struct SpacesCard: View {
     }
 
     private var rows: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 4) {
             row(id: TabSets.iphoneId, name: TabSets.deviceSetName, identifier: "spaces.iphone") {
                 Image(icon: ThisDevice.symbol)
-                    .font(.system(size: 15))
-                    .frame(width: 30, height: 30)
-                    .background(style.surface, in: RoundedRectangle(cornerRadius: 9))
+                    .font(.system(size: 18))
+                    .frame(width: 38, height: 38)
+                    .background(style.text.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
             }
-            if !manager.spaces.isEmpty { Divider() }
             ForEach(manager.spaces) { space in
                 row(id: space.id, name: space.name, identifier: "spaces.row.\(space.name)", sync: syncMark(space)) {
-                    SpaceTile(color: space.color, symbol: space.symbol, size: 30)
+                    SpaceTile(color: space.color, symbol: space.symbol, size: 38)
                 }
                 // Said once: where a stale copy's tabs went (M16 §3.9).
                 if space.recoveredFrom != nil, !manager.recoveryNoted.contains(space.id) {
@@ -81,8 +105,8 @@ struct SpacesCard: View {
                         withAnimation(.snappy) { manager.requestBringSpace(remote) }
                     } label: {
                         HStack(spacing: 12) {
-                            SpaceTile(color: remote.color, symbol: remote.symbol, size: 30)
-                            Text(remote.name).blancFont(16, semibold: true).lineLimit(1)
+                            SpaceTile(color: remote.color, symbol: remote.symbol, size: 38)
+                            Text(remote.name).blancFont(16, semibold: true).lineLimit(2)
                             Spacer(minLength: 0)
                             Image(icon: "chevron.right").font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(style.secondary)
@@ -90,6 +114,7 @@ struct SpacesCard: View {
                         .frame(minHeight: 52)
                         .contentShape(Rectangle())
                     }
+                    .padding(.horizontal, 10)
                     .disabled(editing)
                     .accessibilityIdentifier("spaces.remote.\(remote.name)")
                 }
@@ -102,7 +127,7 @@ struct SpacesCard: View {
                     .padding(.top, 10)
                 ForEach(manager.recentlyDeleted, id: \.space.id) { entry in
                     HStack(spacing: 12) {
-                        SpaceTile(color: entry.space.color, symbol: entry.space.symbol, size: 30).opacity(0.6)
+                        SpaceTile(color: entry.space.color, symbol: entry.space.symbol, size: 38).opacity(0.6)
                         Text(entry.space.name).blancFont(16).lineLimit(1)
                         Spacer(minLength: 0)
                         Button(SyncCopy.text("ws.recovery.restore")) { withAnimation { _ = manager.restoreDeleted(entry.space.id) } }
@@ -111,30 +136,8 @@ struct SpacesCard: View {
                             .disabled(manager.spaces.filter { $0.recoveredFrom == nil }.count >= TabSets.spaceLimit)
                     }
                     .frame(minHeight: 52)
+                    .padding(.horizontal, 10)
                 }
-            }
-        }
-    }
-
-    private var footer: some View {
-        HStack {
-            Button {
-                editorTarget = .new()
-            } label: {
-                Label(SyncCopy.text("ws.new"), icon: "plus")
-                    .blancFont(15, semibold: true)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityIdentifier("spaces.new")
-            Spacer()
-            if !manager.spaces.isEmpty {
-                Button(SyncCopy.text(editing ? "ws.editor.done" : "spaces.menuEdit")) {
-                    withAnimation(.snappy) { editing.toggle() }
-                }
-                .blancFont(15, semibold: true)
-                .frame(minWidth: 44, minHeight: 44)
-                .accessibilityIdentifier("spaces.edit")
             }
         }
     }
@@ -174,28 +177,31 @@ struct SpacesCard: View {
                                  @ViewBuilder icon: () -> Icon) -> some View {
         let shown = manager.shownSetId == id
         let count = manager.tabCount(id)
-        return HStack(spacing: 12) {
+        return HStack(spacing: 4) {
             Button {
-                if !editing {
-                    manager.show(set: id)
-                    close()
-                }
+                manager.show(set: id)
+                close()
             } label: {
                 HStack(spacing: 12) {
                     icon()
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(name).blancFont(16, semibold: true).lineLimit(1)
+                        Text(name).blancFont(16, semibold: true).lineLimit(2)
                         Text(SyncCopy.plural("newtab.groups.count", count: count))
                             .blancFont(13).foregroundStyle(style.secondary)
                     }
                     Spacer(minLength: 0)
                     if shown && !editing {
-                        Image(icon: "checkmark").font(.system(size: 14, weight: .semibold))
+                        Image(icon: "checkmark").font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(style.raised)
+                            .frame(width: 24, height: 24)
+                            .background(style.text, in: Circle())
+                            .accessibilityHidden(true)
                     }
                 }
                 .frame(minHeight: 52)
                 .contentShape(Rectangle())
             }
+            .disabled(editing)
             .accessibilityAddTraits(shown ? .isSelected : [])
             .accessibilityIdentifier(identifier)
             if let sync {
@@ -211,6 +217,10 @@ struct SpacesCard: View {
                 editControls(id)
             }
         }
+        .padding(.leading, 10)
+        .padding(.trailing, editing ? 0 : 12)
+        .padding(.vertical, 4)
+        .background(style.text.opacity(shown ? 0.09 : 0), in: RoundedRectangle(cornerRadius: 17))
     }
 
     private func editControls(_ id: String) -> some View {

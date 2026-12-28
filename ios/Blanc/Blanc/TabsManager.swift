@@ -1532,7 +1532,9 @@ final class TabsManager {
     var isSpacesMenuPresented = false
     /// The palette's footer offers the Spaces card once a Space exists, never
     /// on a private tab (the resting Island carries no Space mark).
-    var offersSpacesButton: Bool { activeTab?.isPrivate != true && !spaces.isEmpty }
+    var offersSpacesButton: Bool {
+        activeTab?.isPrivate != true && (!spaces.isEmpty || !recentlyDeleted.isEmpty)
+    }
     /// Tabs in a set, for the Spaces menu's counts.
     func tabCount(_ id: String) -> Int {
         id == shownSetId ? tabs.filter { !$0.isPrivate }.count : (savedSet(id)?.tabs.count ?? 0)

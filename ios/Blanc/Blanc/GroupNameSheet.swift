@@ -6,6 +6,9 @@ struct GroupNameSheet: View {
     let title: String
     let confirm: String
     let initial: String
+    var color: String? = nil
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var theme
     /// Applies the name; returns the message to show when it's refused.
     let commit: (String) -> String?
     @Environment(\.dismiss) private var dismiss
@@ -17,11 +20,24 @@ struct GroupNameSheet: View {
     var body: some View {
         NavigationStack {
             SettingsForm {
-                TextField(SyncCopy.text("groupMenu.nameLabel"), text: $name)
-                    .focused($focused)
-                    .submitLabel(.done)
-                    .onSubmit(save)
-                    .accessibilityIdentifier("group.nameField")
+                HStack(spacing: 12) {
+                    let style = BrowserStyle(scheme: scheme, visualTheme: theme)
+                    let ink = color.flatMap { Color(blancHex: $0) } ?? style.text
+                    Image(icon: "rectangle.stack")
+                        .font(.system(size: 20))
+                        .foregroundStyle(color == nil ? style.text : .white)
+                        .frame(width: 44, height: 44)
+                        .background(ink.opacity(color == nil ? 0.08 : 1), in: RoundedRectangle(cornerRadius: 14))
+                        .accessibilityHidden(true)
+                    TextField(SyncCopy.text("groupMenu.nameLabel"), text: $name)
+                        .blancDisplay(21, relativeTo: .title3)
+                        .focused($focused)
+                        .submitLabel(.done)
+                        .onSubmit(save)
+                        .onChange(of: name) { error = nil }
+                        .accessibilityIdentifier("group.nameField")
+                }
+                .padding(.vertical, 4)
                 if let error {
                     ErrorText(error).blancFont(13)
                 }
