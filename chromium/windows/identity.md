@@ -17,6 +17,9 @@ id. Installed beside Electron Blanc it would show a second "Blanc", so the
 bridge release has to retire the old app's shortcut, uninstall entry and
 default-browser entry.
 
+That is the move installer, `chromium/windows/move`. Windows remembers a default
+browser by its ProgID, so it keeps Blanc 1's `BlancURL` and points it at Blanc 2.
+
 | Name | Preview (`Blanc Prototype`) | Beta (`Blanc Beta`) | Stable (`Blanc`) | Electron Blanc | Chromium |
 | --- | --- | --- | --- | --- | --- |
 | Data folder (`%LOCALAPPDATA%\…\User Data`) | `Blanc Chromium Preview` | `Blanc Beta` | `Blanc Browser` | `%APPDATA%\Blanc` (Electron) | `Chromium` |
@@ -31,6 +34,7 @@ default-browser entry.
 | PDF ProgID | `BlancPrvPDF` (+ suffix) | `BlancBetPDF` (+ suffix) | `BlancPDF` (+ suffix) | — | `ChromiumPDF` (+ suffix) |
 | Direct-launch URL scheme | `blanc-prototype` | `blanc-beta` | `blanc-browser` | — | `chromium` |
 | Tab handoff link type (`blanc-import:`, N20; `Software\Classes\blanc-import`) | — (decision D1) | — (decision D1) | registered to this install, and removed on uninstall only while it still names it (patch 0164) | registered by the app (`setAsDefaultProtocolClient`) | — |
+| Blanc 1's link type (`Software\Classes\BlancURL`), after a move from it | — | — | starts this install; counts as being the default browser, and is removed on uninstall only while it still names it (patch 0175) | written by its installer | — |
 | Toast activator CLSID | `{1BFC5BBC-FA48-49EE-BDC9-BA91E18C4B89}` | `{FE4C251B-AD54-4F2F-B2A1-16EB186147E7}` | `{4D5920B7-7ACF-4863-A978-3810A394813A}` | — | `{635EFA6F-08D6-4EC9-BD14-8A0FDE975159}` |
 | Active Setup GUID (system-level only) | `{FF7CE8A2-9361-41F3-B827-83DC0CB91795}` | `{0101E396-5BD3-487F-9265-8DE26B34795A}` | `{8AA7115D-E64E-4B49-8661-AE4224C66291}` | — | `{7D2B3E1D-D096-4594-9D8F-A6667F12E0AC}` |
 | Icon | Sunrise (`blanc/branding/win/blanc.ico`, the Electron app's bytes) | Sunrise (the same file) | Sunrise (the same file) | Sunrise | Chromium |

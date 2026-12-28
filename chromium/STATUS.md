@@ -21,6 +21,21 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-28 — Moving a Windows PC from Blanc 1 to Blanc 2: the installer, and Blanc 2 knowing it took over; unreleased.**
+  Blanc 1.57 (bnfy/blanc#2238) downloads one file and runs it. That file is `windows/move`: it
+  closes Blanc 1, installs Blanc 2 with its updater and no network (`windows/offline-setup.ps1`,
+  Chromium's own offline setup), points Blanc 1's link type and shortcuts at Blanc 2, and only then
+  removes Blanc 1's program files. The profile stays for Blanc 2's import. Any failure before the
+  hand-over leaves Blanc 1 as it was. Windows remembers a default browser by its ProgID, so the
+  installer keeps Blanc 1's `BlancURL`; new patch 0175 makes the stable browser count it as its own
+  while it starts that install, and remove it on uninstall. The Mac's file is the finished app in a
+  ZIP (`release/mac-move-zip.mjs`). Patch totals: 166 desktop patches touching 528 files (893 file
+  diffs, 1,669 hunks), counted with `patches/baseline/`. Patch 0175 compiled alone with the flags of
+  the stable and beta Windows outputs, a planted error failing for the stable one only; no stable
+  build has run with it yet. Checked on a hosted Windows runner with the unsigned beta 922: the
+  offline setup installed with the network blocked, where the online one could not, and the browser
+  it left then updated itself from blanc.day (run 52325555170).
+
 - **2026-12-28 — Windows and Linux: the menu button can be seen on the Start Page's wallpaper in dark mode; unreleased.**
   The button sits on the wallpaper but took its ink from light or dark mode, so in dark
   mode it was 1.47:1 against the daytime Kickturn picture. The host now gives the strip the

@@ -1,0 +1,75 @@
+diff --git a/chrome/installer/setup/uninstall.cc b/chrome/installer/setup/uninstall.cc
+index 775c983..969c8e3 100644
+--- a/chrome/installer/setup/uninstall.cc
++++ b/chrome/installer/setup/uninstall.cc
+@@ -649,11 +649,12 @@ bool DeleteChromeRegistrationKeys(const InstallerState& installer_state,
+   // Blanc: {root}\Software\Classes\blanc-import, the tab handoff link type
+   // (ShellUtil's GetBlancTabHandoffEntries), only while it still starts this
+   // install. Another Blanc may have taken the link type since: the Electron
+-  // app registers the same one.
+-  {
+-    const std::wstring handoff_scheme = BLANC_WIN_TAB_HANDOFF_SCHEME;
++  // app registers the same one. Likewise "BlancURL", that app's ProgID, which
++  // starts this browser after a move from it (chromium/windows/move in Blanc's
++  // repository): left behind, it would send links to a program that is gone.
++  for (const wchar_t* link_type : {BLANC_WIN_TAB_HANDOFF_SCHEME, L"BlancURL"}) {
+     const std::wstring command_key =
+-        base::StrCat({ShellUtil::kRegClasses, L"\\", handoff_scheme,
++        base::StrCat({ShellUtil::kRegClasses, L"\\", link_type,
+                       ShellUtil::kRegShellOpen});
+     base::win::RegKey key;
+     std::wstring command;
+@@ -663,7 +664,7 @@ bool DeleteChromeRegistrationKeys(const InstallerState& installer_state,
+         base::FilePath::CompareEqualIgnoreCase(
+             command, ShellUtil::GetChromeShellOpenCmd(chrome_exe))) {
+       key.Close();
+-      DeleteSoftwareClassesSubkey(root, handoff_scheme);
++      DeleteSoftwareClassesSubkey(root, link_type);
+     }
+   }
+ #endif
+diff --git a/chrome/installer/util/shell_util.cc b/chrome/installer/util/shell_util.cc
+index e903a8d..3eee465 100644
+--- a/chrome/installer/util/shell_util.cc
++++ b/chrome/installer/util/shell_util.cc
+@@ -965,6 +965,27 @@ base::win::ShortcutProperties TranslateShortcutProperties(
+   return shortcut_properties;
+ }
+ 
++#if defined(BLANC_WIN_TAB_HANDOFF_SCHEME)
++// Blanc: Windows remembers a default browser by its ProgID. Moving someone from
++// Blanc 1 (chromium/windows/move in Blanc's repository) keeps the one they
++// chose, "BlancURL", and makes it start this browser. True for that ProgID
++// while it does.
++bool IsBlanc1ProgIdOfThisBrowser(std::wstring_view prog_id,
++                                 const base::FilePath& chrome_exe) {
++  const std::wstring command_key =
++      base::StrCat({ShellUtil::kRegClasses, kFilePathSeparator, L"BlancURL",
++                    ShellUtil::kRegShellOpen});
++  base::win::RegKey key;
++  std::wstring command;
++  return prog_id == L"BlancURL" &&
++         key.Open(HKEY_CURRENT_USER, command_key.c_str(), KEY_QUERY_VALUE) ==
++             ERROR_SUCCESS &&
++         key.ReadValue(nullptr, &command) == ERROR_SUCCESS &&
++         base::FilePath::CompareEqualIgnoreCase(
++             command, ShellUtil::GetChromeShellOpenCmd(chrome_exe));
++}
++#endif
++
+ // Probes default handler registration (in a manner appropriate for the current
+ // version of Windows) to determine if Chrome is the default handler for
+ // `identifiers`. `identifiers` can be either protocols or file extensions, and
+@@ -1016,6 +1037,12 @@ ShellUtil::DefaultState ProbeCurrentDefaultHandlers(
+         (is_pdf && pdf_prog_id.compare(current_app) == 0)) {
+       continue;
+     }
++#if defined(BLANC_WIN_TAB_HANDOFF_SCHEME)
++    if (type == AT_URLPROTOCOL &&
++        IsBlanc1ProgIdOfThisBrowser(current_app.get(), chrome_exe)) {
++      continue;
++    }
++#endif
+ 
+     // See if another mode is the default handler for this identifier.
+     size_t current_app_len = std::char_traits<wchar_t>::length(current_app);

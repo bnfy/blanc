@@ -148,6 +148,7 @@ async function moved(before) {
       version: regValues(`${HKCU}\\${clientKey}`)?.pv === candidate.version,
       updater: updaterProgram(updater) !== null,
       links: regValues(LINK_COMMAND)?.['(Default)'] === `"${blanc2}" --single-argument %1`,
+      linksAsItsOwn: regValues(LINK_COMMAND)?.['(Default)'] === regValues(`${HKCU}\\Software\\Classes\\blanc-beta\\shell\\open\\command`)?.['(Default)'],
       shortcuts: Boolean(own?.app) && own.target.toLowerCase() === blanc2.toLowerCase() && Object.values(given).every(link => same(link, own)),
       oneBlancListed: same(listed(), [appName]),
       appRemoved: !fs.existsSync(path.join(before.where, 'Blanc.exe')) && (before.where === usualFolder ? !fs.existsSync(before.where) : true),
