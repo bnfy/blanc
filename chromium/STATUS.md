@@ -38,9 +38,11 @@ hardware stays pending.
   `tests/native-blocker-slow-start.mjs` (macOS and Linux) fails on the prototype above and passes on
   `linux-x64-43b885c54d94f783`, built from this change; `native-blocker-pages.mjs` passes on both.
   It passes on the Mac too (13 of 13), on Blanc Beta 36's prototype `macos-f98c750263c00c21` from
-  `dc96898d3`: the second start began at 31 s and was ready at 42.6 s. The Windows and Android
-  sources compile, but nothing ran there: not checked on Windows itself or on Android (whose limits
-  change too). No patch changed.
+  `dc96898d3`: the second start began at 31 s and was ready at 42.6 s. On Android, whose limits
+  change too, `tests/android/blocking.mjs` passes 14 of 14 on emulators, both before and after the
+  change (Chromium 160, `a2e93f4e6` alone and with it); it has no start slower than 30 seconds, so
+  that part ran only on Linux and the Mac. The Windows sources compile, but nothing ran there. No
+  patch changed.
 - **2026-12-28 — Moving a Windows PC from Blanc 1 to Blanc 2: the installer, and Blanc 2 knowing it took over; unreleased.**
   Blanc 1.57 (bnfy/blanc#2238) downloads one file and runs it. That file is `windows/move`: it
   closes Blanc 1, installs Blanc 2 with its updater and no network (`windows/offline-setup.ps1`,
