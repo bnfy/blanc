@@ -23,6 +23,7 @@ struct SpaceEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.blancVisualTheme) private var visualTheme
+    @State private var choiceWidth: CGFloat = 0
     @State private var name = ""
     @State private var color = SpaceIdentity.presets[0].hex
     @State private var symbol = SpaceIdentity.symbolIds[0]
@@ -38,48 +39,66 @@ struct SpaceEditor: View {
     var body: some View {
         NavigationStack {
             SettingsForm {
-                Section(settings: SyncCopy.text("ws.editor.name")) {
-                    TextField(SyncCopy.text("ws.editor.name"), text: $name)
-                        .focused($nameFocused)
-                        .submitLabel(.done)
-                        .onSubmit { if canSave { save() } }
-                        .accessibilityIdentifier("space.name")
-                    if let error {
-                        ErrorText(error).blancFont(13)
+                Section {
+                    HStack(spacing: 14) {
+                        SpaceTile(color: color, symbol: symbol, size: 54)
+                        TextField(SyncCopy.text("ws.editor.name"), text: $name)
+                            .blancDisplay(23, relativeTo: .title2)
+                            .focused($nameFocused)
+                            .submitLabel(.done)
+                            .onSubmit(save)
+                            .onChange(of: name) { error = nil }
+                            .accessibilityIdentifier("space.name")
                     }
+                    .padding(.vertical, 6)
+                    if let error { ErrorText(error).blancFont(13) }
                 }
-                Section(settings: SyncCopy.text("ws.editor.color")) {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 12) {
+                Section {
+                    choices {
                         ForEach(SpaceIdentity.presets, id: \.hex) { preset in
-                            Button { color = preset.hex } label: {
+                            let selected = color.lowercased() == preset.hex
+                            Button { nameFocused = false; color = preset.hex } label: {
                                 Circle().fill(Color(blancHex: preset.hex) ?? .gray)
                                     .overlay {
-                                        if SpaceIdentity.paint(preset.hex, theme: colorScheme == .dark ? "dark" : "light")?.edge == true {
+                                        if selected {
+                                            Image(icon: "checkmark")
+                                                .font(.system(size: 16, weight: .bold))
+                                                .foregroundStyle(.white)
+                                        } else if SpaceIdentity.paint(preset.hex, theme: colorScheme == .dark ? "dark" : "light")?.edge == true {
                                             Circle().strokeBorder(style.secondary.opacity(0.6), lineWidth: 1)
                                         }
                                     }
                                     .frame(width: 36, height: 36)
-                                    .overlay(Circle().strokeBorder(style.text, lineWidth: color == preset.hex ? 2.5 : 0).padding(-4))
+                                    .overlay(Circle().strokeBorder(style.text, lineWidth: selected ? 2 : 0).padding(-4))
                                     .frame(width: 48, height: 48)
+                                    .contentShape(Rectangle())
                             }
                             .accessibilityLabel(SyncCopy.text("spaces.color.\(preset.id)"))
-                            .accessibilityAddTraits(color == preset.hex ? .isSelected : [])
+                            .accessibilityIdentifier("space.color.\(preset.id)")
+                            .accessibilityAddTraits(selected ? .isSelected : [])
                         }
                     }
-                }
-                Section(settings: SyncCopy.text("ws.editor.symbol")) {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 12) {
+                } header: { SettingsHeader(SyncCopy.text("ws.editor.color")) }
+                Section {
+                    choices {
                         ForEach(SpaceIdentity.symbolIds, id: \.self) { id in
-                            Button { symbol = id } label: {
-                                SpaceTile(color: symbol == id ? color : "#576471", symbol: id, size: 40)
-                                    .opacity(symbol == id ? 1 : 0.55)
+                            Button { nameFocused = false; symbol = id } label: {
+                                SpaceTile(color: color, symbol: id, size: 38)
+                                    .overlay {
+                                        if symbol == id {
+                                            RoundedRectangle(cornerRadius: 15)
+                                                .strokeBorder(style.text, lineWidth: 2).padding(-4)
+                                        }
+                                    }
                                     .frame(width: 48, height: 48)
+                                    .contentShape(Rectangle())
                             }
                             .accessibilityLabel(SyncCopy.text("spaces.symbol.\(id)"))
+                            .accessibilityIdentifier("space.symbol.\(id)")
                             .accessibilityAddTraits(symbol == id ? .isSelected : [])
                         }
                     }
-                }
+                } header: { SettingsHeader(SyncCopy.text("ws.editor.symbol")) }
                 if let editing {
                     Section {
                         Button(SyncCopy.text("ws.delete.button"), role: .destructive) {
@@ -128,6 +147,15 @@ struct SpaceEditor: View {
             // A new Space starts by naming it, as a new group does.
             if editing == nil, name.isEmpty { nameFocused = true }
         }
+    }
+
+    private func choices<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        // A form sheet can have compact size class with room for eight full tap targets.
+        let count = choiceWidth >= 8 * 48 + 7 * 6 ? 8 : 4
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: count)
+        return LazyVGrid(columns: columns, spacing: 8, content: content)
+            .padding(.vertical, 4)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { choiceWidth = $0 }
     }
 
     /// A name to save: Create stays off until there's one, rather than refusing after the tap.

@@ -7,7 +7,7 @@
 // at these and sets the adaptive icons' layers (res_base/drawable/ic_launcher*).
 
 const sharp = require('sharp');
-const { sunriseMark, sunriseBackground } = require('./mobile-sunrise');
+const { sunriseMark, sunriseBackground } = require('./sunrise-2');
 
 const ANDROID_RES_DIR = 'chromium/blanc/android/res';
 // The Island's own resources (chromium/blanc/android/BUILD.gn: island_view_resources).

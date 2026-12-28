@@ -562,10 +562,11 @@ public final class PaletteSheet extends Dialog {
         return mSpace;
     }
 
-    /** Once a Space exists and never on a private tab, as the iPhone's mark. Tapping it opens the Spaces menu. */
+    /** Keep recovery reachable after deleting the last Space, except in private tabs. Tapping it opens the Spaces menu. */
     private void bindSpaceMark() {
         SpacesController spaces = SpacesController.current();
-        if (spaces == null || spaces.library().spaces.isEmpty() || mTabs.privateSelected()) {
+        if (spaces == null || mTabs.privateSelected()
+                || (spaces.library().spaces.isEmpty() && spaces.library().deleted.isEmpty())) {
             mSpace.setVisibility(View.GONE);
             return;
         }
@@ -732,25 +733,34 @@ public final class PaletteSheet extends Dialog {
     private void renderDevices() {
         List<OtherDevices.Device> devices = OtherDevices.devices();
         if (devices.isEmpty()) return;
-        TextView heading = new TextView(mActivity);
-        heading.setText(R.string.blanc_footer_devices);
-        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        heading.setTypeface(Typeface.DEFAULT_BOLD);
-        heading.setTextColor(mStyle.text);
-        heading.setAccessibilityHeading(true);
-        heading.setPadding(dp(22), dp(8), dp(22), dp(6));
-        mList.addView(heading);
+        heading(mActivity.getString(R.string.blanc_footer_devices), devices.size());
         for (OtherDevices.Device device : devices) {
-            boolean open = mOpenDevices.contains(device.name);
-            // A cloud marks a device's tabs as synced, not open here (#1470); the arrow sits under
-            // the caret and Copy Link.
-            View head = row(R.drawable.blanc_palette_cloud, device.name + " (" + device.tabs.size() + ")", "", false, v -> {
-                if (!mOpenDevices.remove(device.name)) mOpenDevices.add(device.name);
+            // Two devices can have the same display name. Expand just the one that was tapped.
+            boolean open = mOpenDevices.contains(device.id);
+            LinearLayout head = row(R.drawable.blanc_palette_cloud, device.name, "", false, v -> {
+                if (!mOpenDevices.remove(device.id)) mOpenDevices.add(device.id);
                 render();
             });
-            ((LinearLayout) head).addView(icon(open ? R.drawable.blanc_palette_chevron_down : R.drawable.blanc_palette_chevron_right,
-                    secondary()), new LinearLayout.LayoutParams(dp(24), dp(24)));
-            inset(head, 12, 0);
+            head.addView(TabAppearance.count(mActivity, device.tabs.size(), mStyle.text));
+            head.addView(icon(open ? R.drawable.blanc_palette_chevron_down : R.drawable.blanc_palette_chevron_right,
+                    secondary()), new LinearLayout.LayoutParams(dp(32), dp(24)));
+            head.setContentDescription(String.format(Locale.getDefault(), "%s (%d)", device.name, device.tabs.size()));
+            head.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.addAction(open ? AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE
+                            : AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND);
+                }
+
+                @Override
+                public boolean performAccessibilityAction(View host, int action, @Nullable Bundle args) {
+                    if (action == (open ? AccessibilityNodeInfo.ACTION_COLLAPSE : AccessibilityNodeInfo.ACTION_EXPAND)) {
+                        return host.performClick();
+                    }
+                    return super.performAccessibilityAction(host, action, args);
+                }
+            });
             if (!open) continue;
             // As tight as the open tabs above (#1467), one step in under the device.
             for (OtherDevices.Page tab : device.tabs) {
@@ -1149,24 +1159,39 @@ public final class PaletteSheet extends Dialog {
     }
 
     /** An icon, a title and a subtitle, at least 48 tall; added to the list. */
-    private View row(int icon, String title, String subtitle, boolean selected, View.OnClickListener click) {
+    private LinearLayout row(int icon, String title, String subtitle, boolean selected, View.OnClickListener click) {
         LinearLayout view = new LinearLayout(mActivity);
         view.setGravity(Gravity.CENTER_VERTICAL);
         view.setMinimumHeight(dp(48));
         view.setPadding(dp(10), 0, dp(10), 0);
-        ImageView symbol = icon(icon, selected ? mStyle.text : secondary());
-        symbol.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x0E), dp(10)));
+        boolean received = icon == R.drawable.blanc_palette_sent;
+        boolean device = icon == R.drawable.blanc_palette_cloud;
+        ImageView symbol = icon(icon, received ? mStyle.raised : (selected || device ? mStyle.text : secondary()));
+        symbol.setBackground(TabAppearance.surface(
+                received ? mStyle.text : TabAppearance.tint(mStyle.text, device ? 0x15 : 0x0E), dp(10)));
         symbol.setPadding(dp(5), dp(5), dp(5), dp(5));
         view.addView(symbol, new LinearLayout.LayoutParams(dp(32), dp(32)));
         LinearLayout words = new LinearLayout(mActivity);
         words.setOrientation(LinearLayout.VERTICAL);
         words.setPaddingRelative(dp(10), dp(6), 0, dp(6));
         TextView label = text(title, 15, mStyle.text);
-        if (selected) label.setTypeface(Typeface.DEFAULT_BOLD);
+        if (selected || received || device) label.setTypeface(Typeface.DEFAULT_BOLD);
         words.addView(label);
-        if (!subtitle.isEmpty() && !subtitle.equals(title)) words.addView(text(subtitle, 12, secondary()));
+        if (!subtitle.isEmpty() && !subtitle.equals(title)) {
+            TextView detail = text(subtitle, 12, secondary());
+            if (received) {
+                detail.setSingleLine(false);
+                detail.setMaxLines(2);
+            }
+            words.addView(detail);
+        }
         view.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        if (selected) {
+        if (received) {
+            view.setMinimumHeight(dp(54));
+            view.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x0F), dp(17)));
+            view.addView(icon(R.drawable.blanc_settings_open_elsewhere, secondary()),
+                    new LinearLayout.LayoutParams(dp(22), dp(18)));
+        } else if (selected) {
             GradientDrawable selection = TabAppearance.surface(mStyle.raised, dp(14));
             selection.setStroke(Math.max(1, dp(0.75f)), mStyle.border);
             view.setBackground(selection);

@@ -49,10 +49,16 @@ struct GroupHeader: View {
             Menu {
                 Button(SyncCopy.text("groupMenu.rename"), icon: "pencil", action: rename)
                 Menu(SyncCopy.text("groupMenu.colorLabel")) {
-                    Button(SyncCopy.text("groupMenu.colorNone")) { manager.setGroupColor(group.id, nil) }
-                    ForEach(SpaceIdentity.presets, id: \.hex) { preset in
-                        Button(SyncCopy.text("spaces.color.\(preset.id)")) { manager.setGroupColor(group.id, preset.hex) }
+                    Picker(SyncCopy.text("groupMenu.colorLabel"), selection: Binding(
+                        get: { group.color?.lowercased() },
+                        set: { manager.setGroupColor(group.id, $0) }
+                    )) {
+                        Text(SyncCopy.text("groupMenu.colorNone")).tag(nil as String?)
+                        ForEach(SpaceIdentity.presets, id: \.hex) { preset in
+                            Text(SyncCopy.text("spaces.color.\(preset.id)")).tag(Optional(preset.hex))
+                        }
                     }
+                    .pickerStyle(.inline)
                 }
                 Button(SyncCopy.text("groupMenu.newTab"), icon: "plus") { manager.newTab(inGroup: group.id) }
                 Button(SyncCopy.text("groupMenu.ungroup"), icon: "rectangle.stack.badge.minus") {

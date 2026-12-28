@@ -357,11 +357,17 @@ struct ContentView: View {
 
     @ViewBuilder private var islandNotices: some View {
         if let sendNotice = manager.sendNotice {
-            Text(sendNotice).blancFont(13)
-                .padding(.horizontal, 14).padding(.vertical, 8)
-                .islandSurface(islandStyle, in: Capsule(), shadow: false)
-                .accessibilityAddTraits(.updatesFrequently)
-                .accessibilityIdentifier("send.banner")
+            HStack(spacing: 8) {
+                if let icon = manager.noticeIcon {
+                    Image(icon: icon).font(.system(size: 17)).accessibilityHidden(true)
+                }
+                Text(sendNotice).blancFont(13, semibold: manager.noticeIcon != nil)
+                    .accessibilityAddTraits(.updatesFrequently)
+                    .accessibilityIdentifier("send.banner")
+            }
+            .foregroundStyle(islandStyle.text)
+            .padding(.horizontal, 14).padding(.vertical, 8)
+            .islandSurface(islandStyle, in: Capsule(), shadow: false)
         }
         // The overview owns Undo while it covers the page. Keeping an
         // invisible second button here exposes two actions to VoiceOver.
@@ -1059,12 +1065,18 @@ struct ContentView: View {
                 // Worded by its state, like Save to Favorites: a checkmark on one row makes UIKit indent
                 // every row of the menu for a checkmark column (owner, December 13, 2026).
                 guard let tab, let site = AdblockExceptions.host(for: tab.currentURL) else { return nil }
-                return UIAction(title: SyncCopy.text(on ? "ios.island.allowAds" : "ios.island.blockAds", ["site": site]),
-                                image: UIImage.icon(on ? "shield.slash" : "shield")) { _ in
+                let toggle = UIAction(title: SyncCopy.text(on ? "ios.island.allowAds" : "ios.island.blockAds", ["site": site]),
+                                      image: UIImage.icon(on ? "shield" : "shield.slash")) { _ in
+                    guard manager.activeTab === tab, manager.settingsStore.adblockEnabled,
+                          AdblockExceptions.host(for: tab.currentURL) == site else { return }
                     manager.setSiteProtection(tab, on: !on)
                 }
+                let status = SettingsCopy.text("blocker") + " · " + SettingsCopy.text(on ? "on" : "off")
+                return UIMenu(title: status, options: .displayInline, children: [toggle])
             case .blockingSettings:
-                return action("shield.settings", "shield.slash") { manager.showSettings(.privacy) }
+                let settings = action("shield.settings", "shield.slash") { manager.showSettings(.privacy) }
+                return UIMenu(title: SyncCopy.text("shield.count.globalOff"), options: .displayInline,
+                              children: [settings])
             case .favorite(let saved):
                 guard let tab else { return nil }
                 return action(saved ? "tabMenu.removeFavorite" : "tabMenu.saveFavorite", saved ? "heart.fill" : "heart") {
@@ -1077,7 +1089,11 @@ struct ContentView: View {
                 guard let tab else { return nil }
                 return UIMenu(title: SyncCopy.text("tabMenu.sendToDevice"), image: UIImage.icon("paperplane"),
                               children: manager.syncEngine.sendTargets.map { target in
-                                  UIAction(title: target.name) { _ in manager.send(tab, to: target) }
+                                  // A shared iOS platform tag cannot distinguish an iPad from an iPhone.
+                                  let desktop = ["darwin", "win32", "linux"].contains(target.platform)
+                                  return UIAction(title: target.name, image: UIImage.icon(desktop ? "desktopcomputer" : "cloud")) { _ in
+                                      manager.send(tab, to: target)
+                                  }
                               })
             case .share:
                 guard let tab else { return nil }

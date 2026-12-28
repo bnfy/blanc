@@ -162,6 +162,7 @@ android_library("settings_java") {
     ":settings_model_java",
     "//build/android:build_java",
     "//components/browser_ui/settings/android:java",
+    "//third_party/androidx:androidx_core_core_java",
     "//third_party/androidx:androidx_preference_preference_java",
   ]
 }
@@ -458,6 +459,7 @@ android_resources("island_view_resources") {
     "island/res/drawable-xhdpi/blanc_island_mark.png",
     "island/res/drawable-xxhdpi/blanc_island_mark.png",
     "island/res/drawable-xxxhdpi/blanc_island_mark.png",
+    "island/res/drawable-nodpi/blanc_blocker_shield.png",
     "island/res/drawable-nodpi/blanc_walkthrough_dancer.png",
     "island/res/drawable-nodpi/blanc_walkthrough_flight.png",
     "island/res/drawable-nodpi/blanc_walkthrough_logo.png",
@@ -493,6 +495,8 @@ android_resources("island_view_resources") {
     "island/res/drawable/blanc_walkthrough_primary.xml",
     "island/res/drawable/blanc_walkthrough_sheet.xml",
     "island/res/layout/blanc_island.xml",
+    "island/res/layout/blanc_settings_allowed.xml",
+    "island/res/layout/blanc_settings_allowed_site.xml",
     "island/res/layout/blanc_settings_footer.xml",
     "island/res/layout/blanc_settings_header.xml",
     "island/res/layout/blanc_settings_open_elsewhere.xml",
@@ -561,6 +565,7 @@ android_library("island_view_java") {
     "java/src/org/chromium/blanc/grid/GroupNameDialog.java",
     "java/src/org/chromium/blanc/grid/TabGrid.java",
     "java/src/org/chromium/blanc/palette/PaletteSheet.java",
+    "java/src/org/chromium/blanc/palette/SendTabDialog.java",
     "java/src/org/chromium/blanc/palette/PanelDrag.java",
     "java/src/org/chromium/blanc/palette/RowSwipe.java",
     "java/src/org/chromium/blanc/palette/SheetPlacement.java",
