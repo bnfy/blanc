@@ -50834,37 +50834,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blanc connects to websites you open and GitHub for app updates. Searches and enabled suggestions go to your selected search provider; DNS lookups use your system or selected DNS provider. Selecting Google sends searches and eligible suggestion prefixes to Google."
+            "value": "Blanc connects to websites you open, to GitHub for app updates and to blanc.day to learn when Blanc 2 is ready. Searches and enabled suggestions go to your selected search provider; DNS lookups use your system or selected DNS provider. Selecting Google sends searches and eligible suggestion prefixes to Google."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blanc verbindet sich mit Websites, die du öffnest, und mit GitHub für App-Updates. Suchen und aktivierte Vorschläge gehen an deinen gewählten Suchanbieter; DNS-Abfragen nutzen dein System oder den gewählten DNS-Anbieter. Wenn du Google wählst, gehen Suchen und geeignete Vorschlagsanfänge an Google."
+            "value": "Blanc verbindet sich mit Websites, die du öffnest, mit GitHub für App-Updates und mit blanc.day, um zu erfahren, wann Blanc 2 bereit ist. Suchen und aktivierte Vorschläge gehen an deinen gewählten Suchanbieter; DNS-Abfragen nutzen dein System oder den gewählten DNS-Anbieter. Wenn du Google wählst, gehen Suchen und geeignete Vorschlagsanfänge an Google."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blanc se conecta a los sitios web que abres y a GitHub para las actualizaciones de la app. Las búsquedas y las sugerencias activadas van al buscador elegido; las consultas DNS usan tu sistema o el proveedor de DNS elegido. Elegir Google envía a Google las búsquedas y los comienzos de sugerencias aptos."
+            "value": "Blanc se conecta a los sitios web que abres, a GitHub para las actualizaciones de la app y a blanc.day para saber cuándo está listo Blanc 2. Las búsquedas y las sugerencias activadas van al buscador elegido; las consultas DNS usan tu sistema o el proveedor de DNS elegido. Elegir Google envía a Google las búsquedas y los comienzos de sugerencias aptos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blanc se connecte aux sites web que vous ouvrez et à GitHub pour les mises à jour de l’app. Les recherches et les suggestions activées vont au moteur de recherche choisi ; les requêtes DNS utilisent votre système ou le fournisseur DNS choisi. Choisir Google envoie à Google les recherches et les débuts de suggestions éligibles."
+            "value": "Blanc se connecte aux sites web que vous ouvrez, à GitHub pour les mises à jour de l’app et à blanc.day pour savoir quand Blanc 2 est prêt. Les recherches et les suggestions activées vont au moteur de recherche choisi ; les requêtes DNS utilisent votre système ou le fournisseur DNS choisi. Choisir Google envoie à Google les recherches et les débuts de suggestions éligibles."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blanc si connette ai siti web che apri e a GitHub per gli aggiornamenti dell’app. Le ricerche e i suggerimenti attivati vanno al motore di ricerca scelto; le ricerche DNS usano il sistema o il provider DNS scelto. Se scegli Google, le ricerche e i prefissi idonei per i suggerimenti vengono inviati a Google."
+            "value": "Blanc si connette ai siti web che apri, a GitHub per gli aggiornamenti dell’app e a blanc.day per sapere quando Blanc 2 è pronto. Le ricerche e i suggerimenti attivati vanno al motore di ricerca scelto; le ricerche DNS usano il sistema o il provider DNS scelto. Se scegli Google, le ricerche e i prefissi idonei per i suggerimenti vengono inviati a Google."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Blanc se conecta aos sites que você abre e ao GitHub para atualizações do app. As pesquisas e as sugestões ativadas vão para o provedor de pesquisa escolhido; as consultas de DNS usam o sistema ou o provedor de DNS escolhido. Escolher o Google envia ao Google as pesquisas e os começos de sugestões elegíveis."
+            "value": "O Blanc se conecta aos sites que você abre, ao GitHub para atualizações do app e ao blanc.day para saber quando o Blanc 2 está pronto. As pesquisas e as sugestões ativadas vão para o provedor de pesquisa escolhido; as consultas de DNS usam o sistema ou o provedor de DNS escolhido. Escolher o Google envia ao Google as pesquisas e os começos de sugestões elegíveis."
           }
         }
       }

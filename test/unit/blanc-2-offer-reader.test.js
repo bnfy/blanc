@@ -46,3 +46,11 @@ test('a file that is too long, or never ends, is given up', async (t) => {
 test('an unreachable server is a failure', async () => {
   await assert.rejects(reader('http://127.0.0.1:1/mac.json')());
 });
+
+test('Settings says that Blanc asks blanc.day about Blanc 2, in every language', () => {
+  for (const locale of ['en', 'de', 'es', 'fr', 'it', 'pt-BR']) {
+    const catalog = require(`../../copy/messages/${locale}.json`);
+    const { message } = (catalog.messages ?? catalog)['settings.help.blancConnectsToWebsites'];
+    assert.match(message, /GitHub.*blanc\.day.*Blanc 2/, locale);
+  }
+});

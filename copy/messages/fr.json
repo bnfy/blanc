@@ -4568,8 +4568,8 @@
     "source": "sha256:59e3737387e9f89af587322f024968bef731f8f98e10ac86a87c8227fe1d862e"
   },
   "settings.help.blancConnectsToWebsites": {
-    "message": "Blanc se connecte aux sites web que vous ouvrez et à GitHub pour les mises à jour de l’app. Les recherches et les suggestions activées vont au moteur de recherche choisi ; les requêtes DNS utilisent votre système ou le fournisseur DNS choisi. Choisir Google envoie à Google les recherches et les débuts de suggestions éligibles.",
-    "source": "sha256:95664b26717f6704fbcdaafbe2c9e17f89639b8a5f25a89d53bf92ba3731447e"
+    "message": "Blanc se connecte aux sites web que vous ouvrez, à GitHub pour les mises à jour de l’app et à blanc.day pour savoir quand Blanc 2 est prêt. Les recherches et les suggestions activées vont au moteur de recherche choisi ; les requêtes DNS utilisent votre système ou le fournisseur DNS choisi. Choisir Google envoie à Google les recherches et les débuts de suggestions éligibles.",
+    "source": "sha256:ce4daebbb3cde19692e831efa168c557c952eaa03563af26008464b31ec0e6c9"
   },
   "settings.help.enabledUsageMeasurementGoes": {
     "message": "La mesure d’utilisation activée est envoyée à un collecteur Cloudflare appartenant à Blanc et, si configuré, à son miroir Google Analytics. Sync, Patron, 1Password et le transfert d’onglets établissent des connexions distinctes quand ils sont configurés ou sollicités. Ceci décrit le comportement ; ce n’est pas un moniteur réseau en direct.",

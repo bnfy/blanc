@@ -41,6 +41,10 @@ since then are below as they're recorded.
   rehearsal in `docs/superpowers/plans/2026-12-28-blanc-2-move-installer.md`
   passes on Windows, a Mac, Ubuntu and Fedora, and the owner approves the new
   wording listed in `2026-12-28-blanc-1-offers-blanc-2.md`.
+- **The website's privacy page** says "Blanc 1 checks GitHub for app updates".
+  On release day it must add that Blanc 1 also asks blanc.day whether Blanc 2
+  is ready, and that blanc.day sees ordinary request details such as the IP
+  address.
 - **Importing the exported file into Chrome, Safari and Firefox** by hand,
   and the real save dialog on macOS, Windows and Linux. Tests read the file
   back with Blanc's own importer.
