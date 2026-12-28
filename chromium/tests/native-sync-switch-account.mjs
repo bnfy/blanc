@@ -110,12 +110,14 @@ try{
  await studio.sync.resetRequestWindowForTest();
  const {code}=await studio.sync.beginPairing();assert.ok(code,'the other account shows a code');
  await act('type-switch-code',code);await macPass();await sleep(2000);
- assert.equal((await dom()).switchCodeLength,code.length,'the typed code survives a sync');
+ // The field groups a pairing code as ABCD-EFGH.
+ const grouped=`${code.slice(0,4)}-${code.slice(4)}`;
+ assert.equal((await dom()).switchCodeLength,grouped.length,'the typed code survives a sync');
  await act('switch-connect');
  const moved=await settled('the switch',s=>s?.handle==='Studio'&&!s.busy);
  assert.match(moved.connectedNote,/^Connected to “Studio”\./);
  assert.equal(moved.switchFormVisible,false);assert.equal(moved.switchCodeLength,0);
- assert.equal(moved.pageText.includes(code),false,'the page keeps no code');
+ assert.equal(moved.pageText.includes(code)||moved.pageText.includes(grouped),false,'the page keeps no code');
  result.checks.push('a code moves this computer to the other sync, and the page names it');
 
  // 4. The other account's Favorite arrives, this computer keeps its own and
