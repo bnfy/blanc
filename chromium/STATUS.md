@@ -21,6 +21,24 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-28 — The blocker starts again after a slow start, on desktop too; unreleased.** On a busy
+  Windows 11 on Arm VM, Blanc 2's first start left every page on "is blocked" (ERR_BLOCKED_BY_CLIENT)
+  until it was reopened. The engine had 30 seconds to start, and desktop builds gave up for good
+  after one miss, or whenever its process ended; only Android started it again. Reproduced by
+  freezing the engine's process as it starts, on the Linux prototype `linux-x64-b4ec95c9d52f3257`:
+  "unavailable" at 30.5 s, and still so, with all six open pages refused, after it could run again.
+  Now every platform starts it again, three times in ten minutes as Android did, and each start gets
+  30 seconds more than the last (30, 60, 90, 120), because a machine that busy would miss the same
+  limit again (`blanc/services/blocker/engine_restarts.h`). Requests wait through those starts
+  instead of being refused at 35 seconds, so pages load by themselves and nothing has to reload; none
+  loads unfiltered. Several requests running out together count as one failure (before, on Android,
+  they could use up all three restarts). After the last start fails, or a fourth quick end, pages
+  stop and "Blocking unavailable" shows, as before; an engine that hangs every time takes up to five
+  minutes to get there, not 30 seconds. An engine that ends in use now comes back for the next page.
+  `tests/native-blocker-slow-start.mjs` (macOS and Linux) fails on the prototype above and passes on
+  `linux-x64-43b885c54d94f783`, built from this change; `native-blocker-pages.mjs` passes on both.
+  The Windows, Android and Mac sources compile, but nothing ran there: not checked on Windows itself,
+  on Android (whose limits change too) or on a Mac. No patch changed.
 - **2026-12-28 — Moving a Windows PC from Blanc 1 to Blanc 2: the installer, and Blanc 2 knowing it took over; unreleased.**
   Blanc 1.57 (bnfy/blanc#2238) downloads one file and runs it. That file is `windows/move`: it
   closes Blanc 1, installs Blanc 2 with its updater and no network (`windows/offline-setup.ps1`,

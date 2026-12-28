@@ -3,6 +3,7 @@
 #include "blanc/common/mac_packaged.h"
 #include "blanc/common/packaged_build.h"
 #include "blanc/services/blocker/blocker_available.h"
+#include "blanc/services/blocker/engine_restarts.h"
 #include "blanc/services/blocker/shield_page_count.h"
 #include "blanc/content/public/common/blanc_research_build.h"
 #include "build/build_config.h"
@@ -49,8 +50,8 @@
 #include "components/sessions/content/session_tab_helper.h"
 #include "services/network/public/cpp/resource_request_body.h"
 #include <memory>
+#include <optional>
 #include "base/command_line.h"
-#include "base/containers/circular_deque.h"
 #include "base/time/time.h"
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
@@ -198,13 +199,11 @@ class Engine {
       base::BindOnce([](Engine* self, int generation, std::string url, std::string type, std::string referrer,
                        DecisionCallback cb, int result) {
         --self->inflight_;
-#if BUILDFLAG(IS_ANDROID)
         // Its process ended while deciding: asked again of the next one, not refused.
         if (result == -1 && generation != self->generation_ && !self->failed_) {
           self->Decide(std::move(url), std::move(type), std::move(referrer), std::move(cb));
           return;
         }
-#endif
         std::move(cb).Run(result);
       }, base::Unretained(this), generation_, url, type, referrer, std::move(callback)), -1));
   }
@@ -223,39 +222,44 @@ class Engine {
                        base::OnceCallback<void(bool, const std::string&)> cb,
                        bool ready, const std::string& output) {
         --self->inflight_;
-#if BUILDFLAG(IS_ANDROID)
         if (!ready && generation != self->generation_ && !self->failed_) {
           self->Cosmetics(std::move(input), std::move(cb));
           return;
         }
-#endif
         std::move(cb).Run(ready && !self->failed_, output);
       }, base::Unretained(this), generation_, input, std::move(callback)), false, std::string()));
   }
-  // The engine's process ended or stopped answering. Android ends background processes in normal
-  // use, so there the engine comes back when next needed, and requests it was deciding are asked
-  // again. Only an end soon after starting counts as a crash: three in ten minutes (shipping's
-  // limit for uBlock Origin) and pages stop until Retry. Desktop fails at once.
+  int generation() const { return generation_; }
+  // How long a request may wait for its decision: 35 seconds, and through
+  // every start the engine is allowed while it isn't ready. Those starts have
+  // their own limits, so the request is answered by then either way.
+  base::TimeDelta Patience() const {
+    return base::Seconds(35 + (ready_ ? 0 : EngineRestarts::kEveryStart));
+  }
+  // The engine's process ended, or took too long to start. It starts again
+  // while requests wait (or when one next comes), and those it was deciding
+  // are asked again. After too many failed starts or crashes (EngineRestarts)
+  // pages stop: until Retry on Android, until Blanc is reopened on desktop.
   void Recover() {
-#if BUILDFLAG(IS_ANDROID)
     const base::TimeTicks now = base::TimeTicks::Now();
-    const bool crash = !ready_ || now - ready_at_ < base::Seconds(10);
+    std::optional<double> ready_for;
+    if (ready_) ready_for = (now - ready_at_).InSecondsF();
     ++generation_;
-    ready_ = false; started_ = false; startup_.Stop(); service_.reset();
-    if (crash) {
-      while (!restarts_.empty() && now - restarts_.front() > base::Minutes(10)) restarts_.pop_front();
-      if (restarts_.size() >= 3) { Fail(); return; }
-      restarts_.push_back(now);
-    }
-    if (!waiting_.empty()) Start();
-#else
-    Fail();
-#endif
+    if (!restarts_.MayRestart(now.since_origin().InSecondsF(), ready_for)) { Fail(); return; }
+    ready_ = false; started_ = false; startup_.Stop();
+    // Requests it was deciding are asked again here, which may already start it.
+    service_.reset();
+    if (!waiting_.empty() && !started_) Start();
+  }
+  // A request got no decision from the engine of `generation` in time. Several
+  // can run out together; only the first is about the engine now running.
+  void Stalled(int generation) {
+    if (!failed_ && generation == generation_) Recover();
   }
   // After a failure: starts over. Requests already refused stay refused.
   void Restart() {
     if (!failed_) return;
-    failed_ = false; started_ = false; restarts_.clear(); ++generation_;
+    failed_ = false; started_ = false; restarts_.Clear(); ++generation_;
     Start();
   }
   void Fail() {
@@ -266,7 +270,7 @@ class Engine {
  private:
   void Start() {
     started_ = true;
-    startup_.Start(FROM_HERE, base::Seconds(30), base::BindOnce(&Engine::Recover, base::Unretained(this)));
+    startup_.Start(FROM_HERE, base::Seconds(restarts_.StartLimit()), base::BindOnce(&Engine::Recover, base::Unretained(this)));
     base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()},
       base::BindOnce(&ReadBundle), base::BindOnce(&Engine::Loaded, base::Unretained(this), generation_));
   }
@@ -291,7 +295,7 @@ class Engine {
   int inflight_ = 0, generation_ = 0;
   base::TimeTicks ready_at_;
   std::deque<base::OnceClosure> waiting_;
-  base::circular_deque<base::TimeTicks> restarts_;
+  EngineRestarts restarts_;
   mojo::Remote<mojom::Blocker> service_;
   base::OneShotTimer startup_;
 };
@@ -307,7 +311,7 @@ class ActivationGate : public content::CommitDeferringCondition {
   const char* TraceEventName() const override { return "BlancActivationGate"; }
   Result WillCommitNavigation(base::OnceClosure resume) override {
     resume_ = std::move(resume);
-    timer_.Start(FROM_HERE, base::Seconds(35), base::BindOnce(
+    timer_.Start(FROM_HERE, Engine::Get().Patience(), base::BindOnce(
         &ActivationGate::Complete, weak_.GetWeakPtr(), -1));
     // A disconnected engine may reply synchronously. Return kDefer first.
     base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE,
@@ -354,7 +358,7 @@ class NavigationResponseGate : public content::NavigationThrottle {
   const char* GetNameForLogging() override { return "BlancResponseGate"; }
   ThrottleCheckResult WillProcessResponse() override {
     if (!navigation_handle()->GetURL().SchemeIsHTTPOrHTTPS()) return PROCEED;
-    timer_.Start(FROM_HERE, base::Seconds(35), base::BindOnce(
+    timer_.Start(FROM_HERE, Engine::Get().Patience(), base::BindOnce(
         &NavigationResponseGate::Complete, weak_.GetWeakPtr(), -1));
     // Engine failure may reply synchronously; defer first, then ask it.
     base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE,
@@ -419,7 +423,7 @@ class SocketDecision {
     }
     client_.set_disconnect_handler(base::BindOnce(&SocketDecision::Abandon,
                                                  weak_.GetWeakPtr()));
-    timeout_.Start(FROM_HERE, base::Seconds(35),
+    timeout_.Start(FROM_HERE, Engine::Get().Patience(),
         base::BindOnce(&SocketDecision::TimedOut, weak_.GetWeakPtr()));
     // WebSocket has an initiator Origin rather than an HTTP referrer. Keep this
     // contract explicit; do not claim HTTP-referrer parity from this adapter.
@@ -498,7 +502,7 @@ class TransportDecision {
     }
     client_.set_disconnect_handler(base::BindOnce(&TransportDecision::Abandon,
                                                  weak_.GetWeakPtr()));
-    timeout_.Start(FROM_HERE, base::Seconds(35),
+    timeout_.Start(FROM_HERE, Engine::Get().Patience(),
         base::BindOnce(&TransportDecision::TimedOut, weak_.GetWeakPtr()));
     // WebTransport is classified as other, not WebSocket; its source is the
     // initiator origin, never an invented HTTP referrer.
@@ -857,7 +861,8 @@ class Request : public network::mojom::URLLoader, public network::mojom::URLLoad
     if (!ShouldFilter(context_.browser_context.get(), top)) {
       std::move(allowed).Run(); return;
     }
-    timeout_.Start(FROM_HERE, base::Seconds(35), base::BindOnce(&Request::TimedOut, weak_.GetWeakPtr()));
+    engine_generation_ = Engine::Get().generation();
+    timeout_.Start(FROM_HERE, Engine::Get().Patience(), base::BindOnce(&Request::TimedOut, weak_.GetWeakPtr()));
     Engine::Get().Decide(request_.url.spec(), Type(request_), request_.referrer.spec(),
       base::BindOnce(&Request::Decided, weak_.GetWeakPtr(), std::move(allowed)));
   }
@@ -895,7 +900,7 @@ class Request : public network::mojom::URLLoader, public network::mojom::URLLoad
   }
   void TimedOut() {
     TraceDecision(-1, true);
-    Log(-1); Complete(net::ERR_BLOCKED_BY_CLIENT); Engine::Get().Recover();
+    Log(-1); Complete(net::ERR_BLOCKED_BY_CLIENT); Engine::Get().Stalled(engine_generation_);
   }
   void Log(int result) {
     const auto elapsed = base::TimeTicks::Now() - start_;
@@ -987,6 +992,7 @@ class Request : public network::mojom::URLLoader, public network::mojom::URLLoad
   std::optional<net::RequestPriority> priority_;
   int32_t intra_ = 0; int redirect_index_ = 0; bool redirect_pending_ = false; bool completed_ = false;
   base::TimeTicks start_;
+  int engine_generation_ = 0;
   base::OneShotTimer timeout_;
   base::WeakPtrFactory<Request> weak_{this};
 };
