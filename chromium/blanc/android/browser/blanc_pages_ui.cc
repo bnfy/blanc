@@ -312,12 +312,12 @@ class PagesHandler : public content::WebUIMessageHandler {
     if (model && !bookmark_observation_.IsObserving()) bookmark_observation_.Observe(model);
   }
 
-  // Where the Island sits (Settings → Island position). It's read each time a Start Page or the
-  // Favorites page asks, and the Island reloads them when it moves (IslandCoordinator), as the
-  // iPhone does.
+  // Start Page, Favorites and History make room for the native Island.
+  // IslandCoordinator reloads those pages when its position changes.
   void OnIslandCall(const base::ListValue& message) {
     AllowJavascript();
-    if (!message.empty() || !(IsStartPage() || IsFavoritesPage())) return;
+    const std::string page = PageOf(web_ui()->GetWebContents()->GetLastCommittedURL());
+    if (!message.empty() || (page != "newtab" && page != "bookmarks" && page != "history")) return;
     CallJavascriptFunction("blancAndroidIsland", base::Value(::blanc::IslandAtTop() ? "top" : "bottom"));
   }
 
@@ -929,6 +929,15 @@ void ServePage(const std::string& file, bool start_page, content::WebUIDataSourc
   html.insert(head + 6, start_page ? "<base href=\"start/\"><script src=\"/android-start.js\"></script>"
                                      "<link rel=\"stylesheet\" href=\"/android-start.css\">"
                                    : "<script src=\"android-pages-adapter.js\"></script>");
+  // Keep the shared History document pinned while both tabs use Sunrise 2.
+  const bool library_page = file == "bookmarks.html" || file == "history.html";
+  if (library_page) {
+    constexpr std::string_view legacy = "type=\"image/png\" href=\"icon-sunrise.png\"";
+    const size_t favicon = html.find(legacy);
+    if (favicon != std::string::npos) {
+      html.replace(favicon, legacy.size(), "type=\"image/svg+xml\" href=\"/start/kickturn-sun.svg\"");
+    }
+  }
   // SettingsStore returns only generated IDs. Set the palette before the first stylesheet.
   const size_t root = html.find("<html");
   if (root != std::string::npos && root < head) {
@@ -940,6 +949,10 @@ void ServePage(const std::string& file, bool start_page, content::WebUIDataSourc
     if (!start_page)
       styles = "<link rel=\"stylesheet\" href=\"/start/visual-themes.css\">";
     styles += "<link rel=\"stylesheet\" href=\"/android-blanc.css\">";
+    if (library_page) {
+      styles += "<link rel=\"stylesheet\" href=\"/android-library.css\">"
+                "<script src=\"/android-library.js\"></script>";
+    }
     html.insert(end, styles);
   }
   std::move(callback).Run(base::MakeRefCounted<base::RefCountedString>(std::move(html)));
