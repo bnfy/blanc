@@ -5987,6 +5987,25 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Twentieth Windows beta public (2026-12-28):** Blanc Beta 161.0.8219.992, GitHub
+pre-release `chromium-beta-windows-161.0.8219.992` at `5cbe83327` (never latest;
+v1.56.1 stayed latest), published 13:49 UTC (8:49 a.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261228-0400` passed 636 suite cases with `sync.feature:13` passing only on its
+rerun, signing run 52304080445 (owner-approved), owner-signed package `0541a3c0…`,
+staging gate 52307414628, Sigstore-signed `SHA256SUMS`, verify-public 52308688764.
+Candidate `windows-x64-409cc8a52af6dea0`. Website #2228. It carries Mac beta.33 and
+beta.34's changes and the menu button's ink (`a195b8dd8`). Before publishing, the signed
+installer updated 977 in the Windows 11 VM (13 signed files valid, setup screen, Start
+Page and a website looked at). `sync.feature:13` failed on three nights because the test
+clicked **Other devices** before the opening panel grew into place, which moves the button
+33 px; `native-devices-click.mjs` opened the drawer on 40 of 40 clicks on Windows, and the
+step now waits for the panel to rest (`869ad1bec`, three of three on the first try).
+After publishing, the December 13 beta (160.0.8195.948; no 977 candidate was kept) found 992
+on blanc.day, updated itself and launched, with an installed Electron Blanc untouched
+(run 52311758540). Website: bnfy/blanc#2228, Production `bf2facae` (`61efddc30`), blanc-ping
+`ad7a7b79`.
+
 **Nineteenth Windows beta public (2026-12-24):** Blanc Beta 161.0.8219.977, GitHub
 pre-release `chromium-beta-windows-161.0.8219.977` at `00e16b9b6` (never latest;
 v1.56.1 stayed latest), published 07:17 UTC (2:17 a.m. EST) through
