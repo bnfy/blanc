@@ -26,7 +26,7 @@ test('the Start Page carries the card, its pill and their served assets', () => 
   // Everything it draws comes from the page's own origin.
   assert.match(html, /font-src 'self'; img-src 'self'/);
   const served = fs.readFileSync(path.join(chromium, 'blanc/island_resources/served.txt'), 'utf8').split('\n');
-  for (const file of ['allo-variable-latin.woff2', 'blancmail-wordmark-light.svg', 'blancmail-wordmark-dark.svg', 'blancmail-lettering-light.svg', 'blancmail-lettering-dark.svg']) {
+  for (const file of ['allo-variable-latin.woff2', 'blancmail-wordmark-light.svg', 'blancmail-wordmark-dark.svg', 'blancmail-lettering-light.svg', 'blancmail-lettering-dark.svg', 'blancmail-ping-dark.png', 'blancmail-ping-light.png']) {
     assert.ok(served.includes(`pages/${file}`), `${file} is served`);
     assert.ok(html.includes(file) || read('pages/pages.css').includes(file) || read('pages/typography.css').includes(file), `${file} is used`);
   }
@@ -117,11 +117,13 @@ test('the minimized card is a footer capsule after Mahjong: Ping, then the lette
   const html = read('pages/newtab.html');
   assert.match(html, /<span id="mahjongPill"[\s\S]*?<\/span>\s*<button id="blancmailPromoPill"[\s\S]*?<\/button>\s*<span id="whatsNew"/);
   const pill = /<button id="blancmailPromoPill"[\s\S]*?<\/button>/.exec(html)[0];
-  assert.deepEqual([...pill.matchAll(/<img [^>]*src="([^"]+)"/g)].map(m => m[1]), ['blancmail-wordmark-light.svg#ping', 'blancmail-lettering-light.svg']);
-  assert.match(pill, /srcset="blancmail-wordmark-dark\.svg#ping"/);
+  assert.deepEqual([...pill.matchAll(/<img [^>]*src="([^"]+)"/g)].map(m => m[1]), ['blancmail-ping-light.png', 'blancmail-lettering-light.svg']);
+  assert.match(pill, /srcset="blancmail-ping-dark\.png"/);
   for (const tone of ['light', 'dark']) {
     const wordmark = read(`pages/blancmail-wordmark-${tone}.svg`);
-    assert.match(wordmark, /<view id="ping" viewBox=/);
+    // Use Ping directly. The browser's resource path must not need a fragment.
+    const ping = fs.readFileSync(path.join(island, `pages/blancmail-ping-${tone}.png`));
+    assert.deepEqual([ping.readUInt32BE(16), ping.readUInt32BE(20)], [793, 561]);
     const lettering = read(`pages/blancmail-lettering-${tone}.svg`);
     assert.doesNotMatch(lettering, /<image/);
     assert.equal(/<g [\s\S]*<\/g>/.exec(lettering)[0], /<g [\s\S]*<\/g>/.exec(wordmark)[0]);

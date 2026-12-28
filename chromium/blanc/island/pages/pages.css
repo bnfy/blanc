@@ -6085,10 +6085,10 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 }
 /* Explicit wallpaper contrast can differ from the system picture source. */
 :root[data-theme="light"] .blancmail-promo-wordmark img { content: url("blancmail-wordmark-light.svg"); }
-:root[data-theme="light"] .blancmail-promo-pill-ping img { content: url("blancmail-wordmark-light.svg#ping"); }
+:root[data-theme="light"] .blancmail-promo-pill-ping img { content: url("blancmail-ping-light.png"); }
 :root[data-theme="light"] .blancmail-promo-pill-mark img { content: url("blancmail-lettering-light.svg"); }
 :root[data-theme="dark"] .blancmail-promo-wordmark img { content: url("blancmail-wordmark-dark.svg"); }
-:root[data-theme="dark"] .blancmail-promo-pill-ping img { content: url("blancmail-wordmark-dark.svg#ping"); }
+:root[data-theme="dark"] .blancmail-promo-pill-ping img { content: url("blancmail-ping-dark.png"); }
 :root[data-theme="dark"] .blancmail-promo-pill-mark img { content: url("blancmail-lettering-dark.svg"); }
 .blancmail-promo[hidden] { display: none; }
 @starting-style {

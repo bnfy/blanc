@@ -2366,10 +2366,17 @@ test('Extras keeps both real destinations and dismisses by keyboard and outside 
   }
   assert.equal(await page.locator('#startExtras #blancmailPromoPill').count(), 0);
   const ping = page.locator('#blancmailPromoPill .blancmail-promo-pill-ping img');
-  assert.equal(await ping.getAttribute('src'), 'blancmail-wordmark-light.svg#ping');
+  assert.equal(await ping.getAttribute('src'), 'blancmail-ping-light.png');
   for (const theme of ['dark', 'light']) {
     await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
-    assert.ok((await ping.evaluate(el => getComputedStyle(el).content)).includes(`blancmail-wordmark-${theme}.svg#ping`));
+    const src = await ping.evaluate(el => getComputedStyle(el).content);
+    assert.ok(src.endsWith(`/blancmail-ping-${theme}.png")`));
+    // A nonempty URL alone missed the broken icon in the minimized pill.
+    await ping.evaluate(async (el, src) => {
+      const image = new Image();
+      image.src = src.slice(5, -2);
+      await Promise.all([image.decode(), el.decode()]);
+    }, src);
   }
   await toggle.click();
   await page.waitForSelector('#paintLink .extra-detail');
