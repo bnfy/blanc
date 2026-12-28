@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <response protocol="3.0">
-  <systemrequirements platform="win" arch="x64" min_os_version="10.0"/>
+  <systemrequirements platform="win" arch="x64,arm64" min_os_version="10.0"/>
   <app appid="${APP_ID}" status="ok">
     <data index="move">{"distribution":{"do_not_create_desktop_shortcut":true,"do_not_create_quick_launch_shortcut":true,"do_not_create_taskbar_shortcut":true}}</data>
     <updatecheck status="ok">
