@@ -3,6 +3,7 @@
 package org.chromium.blanc.settings;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -21,6 +22,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
 import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.blanc.island.R;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +51,7 @@ public class AllowedSitesDialogTest implements AllowedSitesDialog.Backend {
     @Before
     public void setUp() {
         mActivity = Robolectric.buildActivity(Activity.class).setup().get();
-        mDialog = new AllowedSitesDialog(mActivity, this);
+        mDialog = new AllowedSitesDialog(mActivity, R.style.ThemeOverlay_Blanc_Settings_champagne, this);
         mDialog.show();
     }
 
@@ -92,6 +94,8 @@ public class AllowedSitesDialogTest implements AllowedSitesDialog.Backend {
         add("https://www.C.com/x");
         assertEquals(List.of("allow c.com"), mCalls);
         assertEquals(3, tagged("allowed.site").size());
+        TextView title = mDialog.root().findViewById(R.id.blanc_allowed_title);
+        assertEquals("Allowed sites · 3", title.getText().toString());
         assertEquals("", ((EditText) tagged("allowed.field").get(0)).getText().toString());
         assertEquals("", error());
     }
@@ -103,6 +107,22 @@ public class AllowedSitesDialogTest implements AllowedSitesDialog.Backend {
         add("www.a.com");
         assertEquals("This site is already allowed.", error());
         assertTrue(mCalls.isEmpty());
+    }
+
+    @Test
+    public void addButtonTracksInputAndAnEditClearsStaleErrors() {
+        EditText field = (EditText) tagged("allowed.field").get(0);
+        View button = tagged("allowed.add").get(0);
+        assertEquals("Add site", button.getContentDescription().toString());
+        assertFalse(button.isEnabled());
+        add("a.com");
+        assertEquals(View.VISIBLE, tagged("allowed.error").get(0).getVisibility());
+        field.setText("www.Example.net");
+        assertEquals(View.GONE, tagged("allowed.error").get(0).getVisibility());
+        assertTrue(button.isEnabled());
+        button.performClick();
+        assertEquals(List.of("allow example.net"), mCalls);
+        assertFalse(button.isEnabled());
     }
 
     @Test

@@ -4,21 +4,25 @@ package org.chromium.blanc.settings;
 
 import android.app.Activity;
 import android.app.Dialog;
-import android.text.InputType;
-import android.util.TypedValue;
-import android.view.Gravity;
+import android.content.res.Configuration;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
+import android.view.Window;
 import android.view.inputmethod.EditorInfo;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
+
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import org.chromium.blanc.island.R;
 import org.chromium.build.annotations.NullMarked;
 
+import java.text.NumberFormat;
 import java.util.List;
 
 /**
@@ -35,60 +39,65 @@ public final class AllowedSitesDialog {
         void setAllowed(String host, boolean allow);
     }
 
-    private final Activity mActivity;
+    private final LayoutInflater mInflater;
     private final Backend mBackend;
     private final Dialog mDialog;
     private final LinearLayout mList;
     private final LinearLayout mSites;
     private final EditText mField;
     private final TextView mError;
+    private final TextView mTitle;
 
-    public AllowedSitesDialog(Activity activity, Backend backend) {
-        mActivity = activity;
+    public AllowedSitesDialog(Activity activity, int overlay, Backend backend) {
         mBackend = backend;
         mDialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_DayNight);
-        mList = new LinearLayout(activity);
-        mList.setOrientation(LinearLayout.VERTICAL);
-        int pad = dimen(R.dimen.blanc_settings_dialog_padding);
-        mList.setPadding(pad, pad, pad, pad);
-        ScrollView scroll = new ScrollView(activity);
-        scroll.setFitsSystemWindows(true);
-        scroll.addView(mList);
-        mDialog.setContentView(scroll);
+        mDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        mDialog.getContext().getTheme().applyStyle(overlay, true);
+        mInflater = LayoutInflater.from(mDialog.getContext());
+        View screen = mInflater.inflate(R.layout.blanc_settings_allowed, null);
+        mList = screen.findViewById(R.id.blanc_allowed_list);
+        mSites = screen.findViewById(R.id.blanc_allowed_sites);
+        mField = screen.findViewById(R.id.blanc_allowed_field);
+        mError = screen.findViewById(R.id.blanc_allowed_error);
+        mTitle = screen.findViewById(R.id.blanc_allowed_title);
+        screen.findViewById(R.id.blanc_allowed_back).setOnClickListener(v -> mDialog.dismiss());
+        View addButton = screen.findViewById(R.id.blanc_allowed_add);
+        addButton.setOnClickListener(v -> add());
+        addButton.setEnabled(false);
+        addButton.setAlpha(0.45f);
+        mField.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
-        TextView title = text(activity.getString(R.string.blanc_ios_settings_exceptions), R.dimen.blanc_settings_dialog_title_size, true);
-        mList.addView(title);
-        mList.addView(text(activity.getString(R.string.blanc_ios_settings_exceptions_help), R.dimen.blanc_settings_dialog_body_size, false));
-        mSites = new LinearLayout(activity);
-        mSites.setOrientation(LinearLayout.VERTICAL);
-        mList.addView(mSites);
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
 
-        mField = new EditText(activity);
-        mField.setTag("allowed.field");
-        mField.setHint(R.string.blanc_ios_settings_site);
-        mField.setSingleLine(true);
-        mField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        mField.setImeOptions(EditorInfo.IME_ACTION_DONE);
+            @Override
+            public void afterTextChanged(Editable s) {
+                boolean ready = !s.toString().trim().isEmpty();
+                addButton.setEnabled(ready);
+                addButton.setAlpha(ready ? 1f : 0.45f);
+                clearError();
+            }
+        });
         mField.setOnEditorActionListener((v, actionId, event) -> {
+            if (event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) add();
+                return true;
+            }
+            if (actionId != EditorInfo.IME_ACTION_DONE) return false;
             add();
             return true;
         });
-        mList.addView(mField);
-        Button addButton = new Button(activity);
-        addButton.setTag("allowed.add");
-        addButton.setText(R.string.blanc_ios_settings_add_site);
-        addButton.setOnClickListener(v -> add());
-        mList.addView(addButton);
-        mError = text("", R.dimen.blanc_settings_dialog_body_size, false);
-        mError.setTag("allowed.error");
-        mError.setTextColor(mActivity.getColor(R.color.blanc_settings_error));
-        mError.setVisibility(View.GONE);
-        mList.addView(mError);
-        Button done = new Button(activity);
-        done.setText(R.string.blanc_ws_editor_done);
-        done.setOnClickListener(v -> mDialog.dismiss());
-        mList.addView(done);
-        render();
+        mDialog.setContentView(screen);
+        Window window = mDialog.getWindow();
+        if (window != null) {
+            int mode = screen.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            boolean light = mode != Configuration.UI_MODE_NIGHT_YES;
+            WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, window.getDecorView());
+            bars.setAppearanceLightStatusBars(light);
+            bars.setAppearanceLightNavigationBars(light);
+        }
     }
 
     public void show() {
@@ -113,7 +122,6 @@ public final class AllowedSitesDialog {
         // AllowedSites.add appends the new host last.
         mBackend.setAllowed(result.sites.get(result.sites.size() - 1), true);
         mField.setText("");
-        mError.setVisibility(View.GONE);
         render();
     }
 
@@ -122,42 +130,29 @@ public final class AllowedSitesDialog {
         mError.setVisibility(View.VISIBLE);
     }
 
+    private void clearError() {
+        mError.setVisibility(View.GONE);
+        mError.setText("");
+    }
+
     private void render() {
         mSites.removeAllViews();
-        for (String host : mBackend.sites()) {
-            LinearLayout row = new LinearLayout(mActivity);
-            row.setTag("allowed.site");
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            TextView name = text(host, R.dimen.blanc_settings_dialog_row_size, false);
-            row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            Button remove = new Button(mActivity);
-            remove.setTag("allowed.remove");
-            remove.setText("−");
-            remove.setMinWidth(dimen(R.dimen.blanc_settings_dialog_touch));
-            remove.setMinHeight(dimen(R.dimen.blanc_settings_dialog_touch));
+        List<String> sites = mBackend.sites();
+        mTitle.setText(mTitle.getContext().getString(R.string.blanc_ios_settings_exceptions)
+                + " · " + NumberFormat.getIntegerInstance().format(sites.size()));
+        for (String host : sites) {
+            View row = mInflater.inflate(R.layout.blanc_settings_allowed_site, mSites, false);
+            TextView name = row.findViewById(R.id.blanc_allowed_host);
+            name.setText(host);
+            View remove = row.findViewById(R.id.blanc_allowed_remove);
             remove.setContentDescription(
-                    mActivity.getString(R.string.blanc_ios_settings_remove_site) + ": " + host);
+                    row.getContext().getString(R.string.blanc_ios_settings_remove_site) + ": " + host);
             remove.setOnClickListener(v -> {
                 mBackend.setAllowed(host, false);
+                clearError();
                 render();
             });
-            row.addView(remove);
             mSites.addView(row);
         }
-    }
-
-    private TextView text(String value, int sizeRes, boolean bold) {
-        TextView view = new TextView(mActivity);
-        view.setText(value);
-        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, mActivity.getResources().getDimension(sizeRes));
-        if (bold) view.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        int gap = dimen(R.dimen.blanc_settings_dialog_gap);
-        view.setPadding(0, gap, 0, gap);
-        return view;
-    }
-
-    private int dimen(int res) {
-        return mActivity.getResources().getDimensionPixelSize(res);
     }
 }

@@ -3,6 +3,11 @@
 package org.chromium.blanc.island;
 
 import android.content.res.Resources;
+import android.graphics.Typeface;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.StyleSpan;
 import android.view.HapticFeedbackConstants;
 import android.view.Menu;
 import android.view.View;
@@ -81,6 +86,8 @@ public final class IslandMenuPopup {
                     IslandMenu.Kind.FIND, IslandMenu.Kind.READER, IslandMenu.Kind.PAGE_ZOOM, IslandMenu.Kind.DESKTOP_SITE,
                     IslandMenu.Kind.NEW_PRIVATE_TAB, IslandMenu.Kind.RELOAD, IslandMenu.Kind.SETTINGS);
 
+    private static final int PROTECTION_GROUP = 1;
+
     private IslandMenuPopup() {}
 
     /** Shows the menu for `context` under `anchor` and returns it. */
@@ -96,6 +103,7 @@ public final class IslandMenuPopup {
             if (islandOnly && island == null) continue;
             if (item.kind == IslandMenu.Kind.BLOCKING || item.kind == IslandMenu.Kind.BLOCKING_SETTINGS
                     || item.kind == IslandMenu.Kind.BLOCKING_UNAVAILABLE) {
+                menu.setGroupDividerEnabled(true);
                 order = addBlocking(menu, order, item, context, actions, anchor);
                 continue;
             }
@@ -183,16 +191,18 @@ public final class IslandMenuPopup {
             Actions actions, View anchor) {
         Resources res = anchor.getResources();
         if (item.kind == IslandMenu.Kind.BLOCKING_UNAVAILABLE) {
-            menu.add(Menu.NONE, order + 1, order, R.string.blanc_newtab_startup_failed).setEnabled(false);
+            menu.add(PROTECTION_GROUP, order + 1, order, R.string.blanc_newtab_startup_failed).setEnabled(false);
             order++;
-            menu.add(Menu.NONE, order + 1, order, R.string.blanc_newtab_startup_retry).setOnMenuItemClickListener(m -> {
+            menu.add(PROTECTION_GROUP, order + 1, order, R.string.blanc_newtab_startup_retry).setOnMenuItemClickListener(m -> {
                 actions.retryBlocking();
                 return true;
             });
             return order + 1;
         }
         boolean on = item.kind == IslandMenu.Kind.BLOCKING && item.on;
-        menu.add(Menu.NONE, order + 1, order, R.string.blanc_shield_ad_blocking).setCheckable(true).setChecked(on)
+        SpannableString label = new SpannableString(res.getString(R.string.blanc_shield_ad_blocking));
+        label.setSpan(new StyleSpan(Typeface.BOLD), 0, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        menu.add(PROTECTION_GROUP, order + 1, order, label).setCheckable(true).setChecked(on)
                 .setOnMenuItemClickListener(m -> {
                     if (item.kind == IslandMenu.Kind.BLOCKING) {
                         actions.setSiteProtected(!on);
@@ -212,7 +222,9 @@ public final class IslandMenuPopup {
         } else {
             status = res.getString(R.string.blanc_shield_count_none);
         }
-        menu.add(Menu.NONE, order + 1, order, status).setEnabled(false);
+        SpannableString detail = new SpannableString(status);
+        detail.setSpan(new RelativeSizeSpan(0.9f), 0, detail.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        menu.add(PROTECTION_GROUP, order + 1, order, detail).setEnabled(false);
         return order + 1;
     }
 }
