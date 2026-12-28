@@ -36,9 +36,11 @@ public class CardSwipeTest {
     }
 
     @Test
-    public void columnsAreTwoOnAPhoneAndThreeFromSixHundredDp() {
+    public void columnsFollowTheAvailableWindowWidth() {
         assertEquals(2, CardSwipe.columns(360));
         assertEquals(2, CardSwipe.columns(599));
         assertEquals(3, CardSwipe.columns(600));
+        assertEquals(3, CardSwipe.columns(899));
+        assertEquals(4, CardSwipe.columns(900));
     }
 }

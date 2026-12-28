@@ -279,6 +279,15 @@ public class PaletteSheetTest {
     }
 
     @Test
+    public void tappingAnotherCommandRunsThatRowInsteadOfTheFirstMatch() {
+        PaletteSheet sheet = withText("/");
+        row(sheet, "/new").view.performClick();
+        assertEquals(4, mStore.tabs(false).size());
+        assertTrue(mOpened.isEmpty());
+        assertFalse(sheet.isShowing());
+    }
+
+    @Test
     public void commandsRunThroughTheTabsAndCallbacks() {
         go(withText("/new"));
         assertEquals(4, mStore.tabs(false).size());

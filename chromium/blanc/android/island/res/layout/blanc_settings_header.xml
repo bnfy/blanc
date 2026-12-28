@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
-<!-- The Sunrise mark, the name and the version, at the top of Blanc's Settings. -->
+<!-- The Blanc 2 mark, the name and the version, at the top of Blanc's Settings. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

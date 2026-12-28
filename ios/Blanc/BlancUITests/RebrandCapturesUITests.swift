@@ -72,6 +72,29 @@ final class RebrandCapturesUITests: XCTestCase {
     }
   }
 
+  /// One session shows the same four tabs and their group in both switchers.
+  func testGroupedTabsAndSettings() throws {
+    launch(["-BlancUITestGroups", "-BlancUITestSettings"], waitFor: nil)
+    XCTAssertTrue(site.waitForExistence(timeout: 15))
+    app.openTabGrid()
+    XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 8))
+    try shoot("grid", settle: 2)
+    cards.firstMatch.tap()
+    XCTAssertTrue(site.waitForExistence(timeout: 8))
+    site.tap()
+    let input = app.textFields["island.address"]
+    XCTAssertTrue(input.waitForExistence(timeout: 8))
+    try shoot("island", settle: 1)
+    input.tap()
+    input.typeText("/")
+    try shoot("commands", settle: 1)
+    app.buttons["palette.settings"].tap()
+    XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+    try shoot("settings", settle: 1)
+    XCTAssertTrue(app.reveal(app.buttons["settings.visualTheme.muted-blues"], timeout: 10))
+    try shoot("appearance", settle: 1)
+  }
+
   func test01StartPage() throws {
     launch()
     run("/new")
@@ -155,10 +178,24 @@ final class RebrandCapturesUITests: XCTestCase {
     try shoot("06b-settings-about", settle: 2)
   }
 
+  func test07Pairing() throws {
+    launch(["-BlancUITestStartPage", "-BlancUITestWalkthrough"], waitFor: nil)
+    XCTAssertTrue(app.buttons["welcome.pair"].waitForExistence(timeout: 15))
+    app.buttons["welcome.pair"].tap()
+    XCTAssertTrue(app.buttons["settings.pairWithBlanc"].waitForExistence(timeout: 5))
+    try shoot("07a-pairing", settle: 1)
+  }
+
   func test07Walkthrough() throws {
     launch(["-BlancUITestStartPage", "-BlancUITestWalkthrough"], waitFor: nil)
     XCTAssertTrue(app.buttons["welcome.browse"].waitForExistence(timeout: 15), "the welcome card")
     try shoot("07-walkthrough", settle: 3)
+    app.buttons["welcome.browse"].tap()
+    XCTAssertTrue(app.switches["welcome.measureUsage"].waitForExistence(timeout: 5))
+    try shoot("07b-privacy", settle: 1)
+    app.buttons["welcome.continue"].tap()
+    XCTAssertTrue(app.buttons["welcome.openDefaultApps"].waitForExistence(timeout: 5))
+    try shoot("07c-default", settle: 1)
   }
 
   func test08History() throws {

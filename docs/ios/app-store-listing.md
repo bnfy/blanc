@@ -1,8 +1,8 @@
 # Blanc for iPhone and iPad · App Store listing
 
-The [1.2.1 screenshot sets](#screenshots) are the approved artwork for the
-default English (U.S.) product page. The listing copy and historical
-capture instructions below document earlier releases.
+The [2.0 screenshots](#screenshots) replace the earlier artwork for the
+default English (US) product page. The listing copy and capture instructions
+below document earlier releases.
 
 **Original 1.0 release boundary.** Every claim below
 is checked against TestFlight build **0.1.0 (202610292048)**, uploaded from
@@ -77,6 +77,10 @@ entitlement on 2026-11-04).
 
 **Marketing URL:** https://blanc.day
 
+**What's New in 2.0** (release notes approved by the owner)
+
+> Reader Mode now shows article dates in a format that matches your language.
+
 **What's New in 1.3** (release notes approved by the owner)
 
 > The Start Page has a new look with the Kickturn wallpaper, a bolder clock and compact shortcut tiles. The orange 2 now appears in the Island. You can still choose your own wallpaper and clock style.
@@ -136,6 +140,13 @@ the walkthrough, six languages, Background App Refresh and the share sheet
 comparison with another browser.
 
 ## Screenshots
+
+### Version 2.0
+
+Use eight screenshots each for the 6.9-inch iPhone, 6.3-inch iPhone and
+13-inch iPad. The iPhone Duo set starts with five open views followed by
+five closed views, bringing the total to 34. Keep the existing app preview.
+The files in `app-store/` below belong to the earlier design.
 
 ### Version 1.2.1
 
@@ -251,7 +262,7 @@ thumbnail.
 
 ## iPhone Duo screenshots
 
-See [version 1.2.1](#screenshots) for the current set. Earlier versions follow.
+See [version 2.0](#screenshots) for the new set. Earlier versions follow.
 
 Apple's `APP_IPHONE_DUO` set holds both Duo displays, ten shots at most:
 five unfolded (inner display, landscape, 2853 × 2007: the Start Page,
@@ -275,7 +286,7 @@ was removed from the listing on November 3, 2026, at the owner's request.
 
 ## iPad screenshots
 
-See [version 1.2.1](#screenshots) for the current set. Earlier versions follow.
+See [version 2.0](#screenshots) for the new set. Earlier versions follow.
 
 Seven 13" iPad screenshots (Apple's `APP_IPAD_PRO_3GEN_129` set, landscape
 2752 × 2064), for the first App Store version that supports iPad. App Store

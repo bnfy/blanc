@@ -16,39 +16,42 @@ final class IslandPanelUITests: XCTestCase {
         // setup changes what the panel holds or where it sits.
         app.launchArguments = ["-BlancUITestTwoTabs", "-BlancUITestSettings", "-BlancUITestSettingsReset"]
         app.launch()
-        XCTAssertTrue(site.waitForExistence(timeout: 15))
+        XCTAssertTrue(site.appears(within: 15))
         try XCTSkipUnless(app.windows.firstMatch.frame.width < 600, "the phone layout")
     }
 
     private func openPanel() {
         site.tap()
-        XCTAssertTrue(panel.waitForExistence(timeout: 5))
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(panel.appears(within: 5))
+        XCTAssertTrue(field.appears(within: 5))
     }
 
-    func testTappingTheSiteOpensThePanelWithSearchFocused() {
+    /// A tap opens it with search focused above the keyboard; a tap outside or
+    /// a drag back toward the Island closes it.
+    func testThePanelOpensFocusedAndCloses() {
         openPanel()
         let focus = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == YES"), object: field)
         XCTAssertEqual(XCTWaiter.wait(for: [focus], timeout: 5), .completed)
         let keyboard = app.keyboards.firstMatch
-        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
-        XCTAssertLessThanOrEqual(field.frame.maxY, keyboard.frame.minY)
-    }
-
-    /// Two tabs make a short panel: it hugs its rows instead of keeping its
-    /// full height with a gap above the search field.
-    func testThePanelHugsAShortList() {
-        openPanel()
-        let keyboard = app.keyboards.firstMatch
-        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+        XCTAssertTrue(keyboard.appears(within: 5))
         sleep(1)
+        XCTAssertLessThanOrEqual(field.frame.maxY, keyboard.frame.minY)
+        // Two tabs make a short panel: it hugs its rows instead of keeping its
+        // full height with a gap above the search field.
         let rows = app.buttons.matching(identifier: "palette.tab")
         XCTAssertEqual(rows.count, 2)
         let lastRow = rows.element(boundBy: 1).frame
         XCTAssertLessThan(field.frame.minY - lastRow.maxY, 80, "no gap between the rows and search: \(lastRow) \(field.frame)")
-        XCTAssertLessThanOrEqual(field.frame.maxY, keyboard.frame.minY)
-    }
 
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5), "a tap outside closes it")
+        XCTAssertTrue(site.isHittable)
+
+        openPanel()
+        let start = field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 150)))
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 5), "a drag toward the Island closes it")
+    }
 
     /// The page's whole address is a pill at the start of the search row
     /// (no search glass, no copy button): typing sets it aside, a tap puts it
@@ -56,7 +59,7 @@ final class IslandPanelUITests: XCTestCase {
     func testTheAddressPillSitsInTheSearchRow() {
         openPanel()
         let pill = app.buttons["palette.urlPill"]
-        XCTAssertTrue(pill.waitForExistence(timeout: 5))
+        XCTAssertTrue(pill.appears(within: 5))
         XCTAssertEqual(pill.value as? String, "https://example.com/")
         XCTAssertEqual(pill.frame.midY, field.frame.midY, accuracy: 4, "in the search row")
         XCTAssertLessThan(pill.frame.minX, field.frame.minX, "before the field")
@@ -64,14 +67,14 @@ final class IslandPanelUITests: XCTestCase {
         field.typeText("b")
         XCTAssertTrue(pill.waitForNonExistence(timeout: 3), "typing sets the address aside")
         field.typeText(XCUIKeyboardKey.delete.rawValue)
-        XCTAssertTrue(pill.waitForExistence(timeout: 3))
+        XCTAssertTrue(pill.appears(within: 3))
         pill.tap()
         let edited = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "https://example.com/"), object: field)
         XCTAssertEqual(XCTWaiter.wait(for: [edited], timeout: 3), .completed, "a tap puts the address in the field")
         XCTAssertFalse(pill.exists)
         // Clear should leave a focused, empty field until the panel closes.
         let clear = app.buttons["Clear search"]
-        XCTAssertTrue(clear.waitForExistence(timeout: 3))
+        XCTAssertTrue(clear.appears(within: 3))
         clear.tap()
         XCTAssertTrue(clear.waitForNonExistence(timeout: 3))
         XCTAssertFalse(pill.exists, "Clear must not put the old address back")
@@ -82,28 +85,14 @@ final class IslandPanelUITests: XCTestCase {
         app.buttons["Collapse Island"].tap()
         XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
         openPanel()
-        XCTAssertTrue(pill.waitForExistence(timeout: 3))
+        XCTAssertTrue(pill.appears(within: 3))
         XCTAssertEqual(pill.value as? String, "https://example.com/")
         pill.press(forDuration: 1.0)
         let copy = app.buttons["Copy Link"]
-        XCTAssertTrue(copy.waitForExistence(timeout: 3), "holding the pill offers Copy Link")
+        XCTAssertTrue(copy.appears(within: 3), "holding the pill offers Copy Link")
         copy.tap()
         XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(app.descendants(matching: .any)["send.banner"].waitForExistence(timeout: 3), "Link copied")
-    }
-
-    func testTappingOutsideCloses() {
-        openPanel()
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
-        XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(site.isHittable)
-    }
-
-    func testDraggingTowardTheIslandCloses() {
-        openPanel()
-        let start = field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 150)))
-        XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["send.banner"].appears(within: 3), "Link copied")
     }
 
     func testRotatingHandsThePanelToTheSheetWithTheText() {
@@ -112,10 +101,10 @@ final class IslandPanelUITests: XCTestCase {
         addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(panel.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.appears(within: 5))
         XCTAssertEqual(field.value as? String, "blanc")
         XCUIDevice.shared.orientation = .portrait
-        XCTAssertTrue(panel.waitForExistence(timeout: 5))
+        XCTAssertTrue(panel.appears(within: 5))
         XCTAssertEqual(panel.textFields["island.address"].value as? String, "blanc")
     }
 }

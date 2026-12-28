@@ -2,103 +2,210 @@ import SwiftUI
 
 /// Hardware-keyboard shortcuts (D7's iPad allowance): desktop's keys for what
 /// the app already does, in iPadOS's menu bar and its ⌘-hold list. Every one
-/// also has a touch path (the Island, its menu, a slash command). A focused
-/// page gets a shortcut first (`PageKeys`), except the ones Blanc keeps: ⌘L,
-/// ⌘T, ⌘N, ⌘W and their ⇧ forms, as desktop keeps them.
+/// also has a touch path (the Island, its menu, a slash command). One table
+/// holds each command's key and what it does, so a unit test can read both;
+/// `BrowserCommands` lays it out as menus.
+enum BrowserCommand: Hashable {
+    case newTab, newWindow, newPrivateTab, search, closeTab, reopenClosedTab
+    case settings, findInPage
+    case reload, back, forward, zoomIn, zoomOut, actualSize, showHistory, showFavorites
+    case nextTab, previousTab, tab(Int), lastTab
+    case focusNextPane, focusPreviousPane, toggleGlance, addFavorite
+
+    static let all: [BrowserCommand] = [
+        .newTab, .newWindow, .newPrivateTab, .search, .closeTab, .reopenClosedTab, .settings, .findInPage,
+        .reload, .back, .forward, .zoomIn, .zoomOut, .actualSize, .showHistory, .showFavorites, .nextTab, .previousTab,
+    ] + (1..<9).map(BrowserCommand.tab) + [.lastTab, .focusNextPane, .focusPreviousPane, .toggleGlance, .addFavorite]
+
+    struct Shortcut: Hashable {
+        let key: KeyEquivalent
+        var shift = false
+        var option = false
+        var modifiers: EventModifiers {
+            var all: EventModifiers = .command
+            if shift { all.insert(.shift) }
+            if option { all.insert(.option) }
+            return all
+        }
+        /// The key's name in a web page's keydown.
+        var pageKey: String {
+            switch key {
+            case .rightArrow: "ArrowRight"
+            case .leftArrow: "ArrowLeft"
+            default: String(key.character)
+            }
+        }
+    }
+
+    var shortcut: Shortcut {
+        switch self {
+        case .newTab: Shortcut(key: "t")
+        case .newWindow: Shortcut(key: "n")
+        case .newPrivateTab: Shortcut(key: "n", shift: true)
+        case .search: Shortcut(key: "l")
+        case .closeTab: Shortcut(key: "w")
+        case .reopenClosedTab: Shortcut(key: "t", shift: true)
+        case .settings: Shortcut(key: ",")
+        case .findInPage: Shortcut(key: "f")
+        case .reload: Shortcut(key: "r")
+        case .back: Shortcut(key: "[")
+        case .forward: Shortcut(key: "]")
+        case .zoomIn: Shortcut(key: "+")
+        case .zoomOut: Shortcut(key: "-")
+        case .actualSize: Shortcut(key: "0")
+        case .showHistory: Shortcut(key: "y")
+        case .showFavorites: Shortcut(key: "b", option: true)
+        // Safari's keys, not desktop's Ctrl+Tab: iPadOS keeps Tab for
+        // moving keyboard focus, and Ctrl+Tab never reaches the app.
+        case .nextTab: Shortcut(key: "]", shift: true)
+        case .previousTab: Shortcut(key: "[", shift: true)
+        case .tab(let number): Shortcut(key: KeyEquivalent(Character("\(number)")))
+        case .lastTab: Shortcut(key: "9")
+        case .focusNextPane: Shortcut(key: .rightArrow, option: true)
+        case .focusPreviousPane: Shortcut(key: .leftArrow, option: true)
+        case .toggleGlance: Shortcut(key: "g", shift: true)
+        case .addFavorite: Shortcut(key: "d")
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .newTab: SyncCopy.text("menu.newTab")
+        case .newWindow: SyncCopy.text("menu.newWindow")
+        case .newPrivateTab: SyncCopy.text("menu.newPrivateTab")
+        case .search: SyncCopy.text("menu.searchCommands")
+        case .closeTab: SyncCopy.text("menu.closeTab")
+        case .reopenClosedTab: SyncCopy.text("menu.reopenClosedTab")
+        case .settings: SyncCopy.text("menu.settings")
+        case .findInPage: SyncCopy.text("menu.findInPage")
+        case .reload: SyncCopy.text("menu.reload")
+        case .back: SyncCopy.text("pill.back")
+        case .forward: SyncCopy.text("pill.forward")
+        case .zoomIn: SyncCopy.text("menu.zoomIn")
+        case .zoomOut: SyncCopy.text("menu.zoomOut")
+        case .actualSize: SyncCopy.text("menu.actualSize")
+        case .showHistory: SyncCopy.text("menu.showHistory")
+        case .showFavorites: SyncCopy.text("menu.showFavorites")
+        case .nextTab: SyncCopy.text("menu.nextTab")
+        case .previousTab: SyncCopy.text("menu.previousTab")
+        case .tab(let number): SyncCopy.text("menu.tabOrGroup", ["number": "\(number)"])
+        case .lastTab: SyncCopy.text("menu.lastTabOrGroup")
+        case .focusNextPane: SyncCopy.text("menu.focusNextPane")
+        case .focusPreviousPane: SyncCopy.text("menu.focusPreviousPane")
+        case .toggleGlance: SyncCopy.text("menu.toggleGlance")
+        case .addFavorite: SyncCopy.text("menu.addFavorite")
+        }
+    }
+
+    /// A focused page gets a shortcut first (`PageKeys`), except the ones Blanc
+    /// keeps: ⌘L, ⌘T, ⌘N, ⌘W and their ⇧ forms, as desktop keeps them.
+    var pageFirst: Bool {
+        switch self {
+        case .newTab, .newWindow, .newPrivateTab, .search, .closeTab, .reopenClosedTab: false
+        default: true
+        }
+    }
+
+    @MainActor func isEnabled(_ manager: TabsManager?) -> Bool {
+        switch self {
+        case .closeTab, .findInPage, .reload: manager?.activeTab != nil
+        case .back: manager?.activeTab?.canGoBack == true
+        case .forward: manager?.activeTab?.canGoForward == true
+        case .focusNextPane, .focusPreviousPane: manager?.activeSplit != nil
+        case .toggleGlance: manager?.canToggleGlance == true
+        case .addFavorite: manager?.activeTab.map { !$0.isPrivate && TabsManager.canFavorite($0.currentURL) } == true
+        default: true
+        }
+    }
+
+    /// What the command does, once no page has kept the key.
+    @MainActor func run(_ manager: TabsManager) {
+        switch self {
+        case .newTab: manager.createTab()
+        case .newWindow: manager.services.openNewWindow()
+        case .newPrivateTab: manager.createTab(isPrivate: true)
+        case .search: manager.isPalettePresented = true
+        case .closeTab: if let id = manager.activeTabId { manager.closeTab(id) }
+        case .reopenClosedTab: manager.reopenLast()
+        case .settings: manager.showSettings()
+        case .findInPage: manager.presentFind()
+        case .reload: manager.activeTab?.reload()
+        case .back: manager.activeTab?.goBack()
+        case .forward: manager.activeTab?.goForward()
+        case .zoomIn: manager.zoomActive(step: 1)
+        case .zoomOut: manager.zoomActive(step: -1)
+        case .actualSize: manager.zoomActive(step: 0)
+        case .showHistory: manager.createTab(url: URL(string: "blanc://history/")!)
+        case .showFavorites: manager.createTab(url: URL(string: "blanc://bookmarks/")!)
+        case .nextTab: manager.cycleTab(by: 1)
+        case .previousTab: manager.cycleTab(by: -1)
+        case .tab(let number): manager.selectTab(number: number)
+        case .lastTab: manager.selectTab(number: 9)
+        case .focusNextPane: manager.focusPane(by: 1)
+        case .focusPreviousPane: manager.focusPane(by: -1)
+        case .toggleGlance: manager.toggleGlance()
+        case .addFavorite: if let tab = manager.activeTab { manager.toggleFavorite(tab) }
+        }
+    }
+}
+
 struct BrowserCommands: Commands {
     /// The focused window's tabs.
     @FocusedValue(\.tabsManager) private var manager: TabsManager?
 
-    private func t(_ key: String) -> String { SyncCopy.text(key) }
-    private var hasTab: Bool { manager?.activeTab != nil }
-
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button(t("menu.newTab")) { manager?.createTab() }
-                .keyboardShortcut("t")
-            if UIApplication.shared.supportsMultipleScenes {
-                Button(t("menu.newWindow")) { manager?.services.openNewWindow() }
-                    .keyboardShortcut("n")
-            }
-            Button(t("menu.newPrivateTab")) { manager?.createTab(isPrivate: true) }
-                .keyboardShortcut("n", modifiers: [.command, .shift])
-            Button(t("menu.searchCommands")) { manager?.isPalettePresented = true }
-                .keyboardShortcut("l")
+            item(.newTab)
+            if UIApplication.shared.supportsMultipleScenes { item(.newWindow) }
+            item(.newPrivateTab)
+            item(.search)
             Divider()
-            Button(t("menu.closeTab")) { if let id = manager?.activeTabId { manager?.closeTab(id) } }
-                .keyboardShortcut("w")
-                .disabled(!hasTab)
-            Button(t("menu.reopenClosedTab")) { manager?.reopenLast() }
-                .keyboardShortcut("t", modifiers: [.command, .shift])
+            item(.closeTab)
+            item(.reopenClosedTab)
         }
-        CommandGroup(replacing: .appSettings) {
-            Button(t("menu.settings")) { pageFirst(",") { $0.showSettings() } }
-                .keyboardShortcut(",")
-        }
+        CommandGroup(replacing: .appSettings) { item(.settings) }
         CommandGroup(after: .pasteboard) {
             Divider()
-            Button(t("menu.findInPage")) { pageFirst("f") { $0.presentFind() } }
-                .keyboardShortcut("f")
-                .disabled(!hasTab)
+            item(.findInPage)
         }
-        CommandMenu(t("menu.view")) {
-            Button(t("menu.reload")) { pageFirst("r") { $0.activeTab?.reload() } }
-                .keyboardShortcut("r")
-                .disabled(!hasTab)
-            Button(t("pill.back")) { pageFirst("[") { $0.activeTab?.goBack() } }
-                .keyboardShortcut("[")
-                .disabled(manager?.activeTab?.canGoBack != true)
-            Button(t("pill.forward")) { pageFirst("]") { $0.activeTab?.goForward() } }
-                .keyboardShortcut("]")
-                .disabled(manager?.activeTab?.canGoForward != true)
+        CommandMenu(SyncCopy.text("menu.view")) {
+            item(.reload)
+            item(.back)
+            item(.forward)
             Divider()
-            Button(t("menu.zoomIn")) { pageFirst("+") { $0.zoomActive(step: 1) } }
-                .keyboardShortcut("+")
-            Button(t("menu.zoomOut")) { pageFirst("-") { $0.zoomActive(step: -1) } }
-                .keyboardShortcut("-")
-            Button(t("menu.actualSize")) { pageFirst("0") { $0.zoomActive(step: 0) } }
-                .keyboardShortcut("0")
+            item(.zoomIn)
+            item(.zoomOut)
+            item(.actualSize)
             Divider()
-            Button(t("menu.showHistory")) { pageFirst("y") { $0.createTab(url: URL(string: "blanc://history/")!) } }
-                .keyboardShortcut("y")
-            Button(t("menu.showFavorites")) { pageFirst("b", option: true) { $0.createTab(url: URL(string: "blanc://bookmarks/")!) } }
-                .keyboardShortcut("b", modifiers: [.command, .option])
+            item(.showHistory)
+            item(.showFavorites)
         }
-        CommandMenu(t("menu.tabs")) {
-            // Safari's keys, not desktop's Ctrl+Tab: iPadOS keeps Tab for
-            // moving keyboard focus, and Ctrl+Tab never reaches the app.
-            Button(t("menu.nextTab")) { pageFirst("]", shift: true) { $0.cycleTab(by: 1) } }
-                .keyboardShortcut("]", modifiers: [.command, .shift])
-            Button(t("menu.previousTab")) { pageFirst("[", shift: true) { $0.cycleTab(by: -1) } }
-                .keyboardShortcut("[", modifiers: [.command, .shift])
+        CommandMenu(SyncCopy.text("menu.tabs")) {
+            item(.nextTab)
+            item(.previousTab)
             Divider()
-            ForEach(1..<9) { number in
-                Button(t("menu.tabOrGroup", ["number": "\(number)"])) { pageFirst("\(number)") { $0.selectTab(number: number) } }
-                    .keyboardShortcut(KeyEquivalent(Character("\(number)")))
-            }
-            Button(t("menu.lastTabOrGroup")) { pageFirst("9") { $0.selectTab(number: 9) } }
-                .keyboardShortcut("9")
+            ForEach(1..<9) { item(.tab($0)) }
+            item(.lastTab)
             Divider()
-            Button(t("menu.focusNextPane")) { pageFirst("ArrowRight", option: true) { $0.focusPane(by: 1) } }
-                .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
-                .disabled(manager?.activeSplit == nil)
-            Button(t("menu.focusPreviousPane")) { pageFirst("ArrowLeft", option: true) { $0.focusPane(by: -1) } }
-                .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
-                .disabled(manager?.activeSplit == nil)
-            Button(t("menu.toggleGlance")) { pageFirst("g", shift: true) { $0.toggleGlance() } }
-                .keyboardShortcut("g", modifiers: [.command, .shift])
-                .disabled(manager?.canToggleGlance != true)
+            item(.focusNextPane)
+            item(.focusPreviousPane)
+            item(.toggleGlance)
             Divider()
-            Button(t("menu.addFavorite")) { pageFirst("d") { m in m.activeTab.map { m.toggleFavorite($0) } } }
-                .keyboardShortcut("d")
-                .disabled(manager?.activeTab.map { !$0.isPrivate && TabsManager.canFavorite($0.currentURL) } != true)
+            item(.addFavorite)
         }
     }
 
-    private func t(_ key: String, _ params: [String: String]) -> String { SyncCopy.text(key, params) }
+    private func item(_ command: BrowserCommand) -> some View {
+        let shortcut = command.shortcut
+        return Button(command.title) { perform(command) }
+            .keyboardShortcut(shortcut.key, modifiers: shortcut.modifiers)
+            .disabled(!command.isEnabled(manager))
+    }
 
-    private func pageFirst(_ key: String, shift: Bool = false, option: Bool = false, run: @escaping (TabsManager) -> Void) {
+    private func perform(_ command: BrowserCommand) {
         guard let manager else { return }
-        PageKeys.offer(key, shift: shift, option: option, to: manager.activeTab) { run(manager) }
+        guard command.pageFirst else { return command.run(manager) }
+        let shortcut = command.shortcut
+        PageKeys.offer(shortcut.pageKey, shift: shortcut.shift, option: shortcut.option, to: manager.activeTab) { command.run(manager) }
     }
 }

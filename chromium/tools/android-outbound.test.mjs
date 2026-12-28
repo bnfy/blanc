@@ -4,6 +4,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {WALKTHROUGH_KEY, WELCOME_FINISHED} from '../tests/android/support/welcome.mjs';
 import {hostFrom, hostPattern, judge, netLogHosts, readNetLog, SESSION_PAGES} from '../tests/android/outbound-gate.mjs';
 
 const lists = name => JSON.parse(fs.readFileSync(new URL(`../tests/android/${name}`, import.meta.url)));
@@ -85,4 +90,66 @@ test('a NetLog cut short when the app stops is still read', () => {
   const whole = JSON.stringify(netlog());
   assert.equal(readNetLog(whole.slice(0, -2) + ',\n').events.length, SESSION_PAGES.length);
   assert.throws(() => readNetLog('{"constants": {'), /not readable/);
+});
+
+// Runs the whole gate against a stand-in for adb. As on a phone, the welcome card covers the Island
+// unless the preference was there when Blanc first started, and `pm clear` takes the preference away.
+function session({covered = false} = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'outbound-session-'));
+  try {
+    fs.writeFileSync(`${dir}/adb`, `#!/bin/sh
+echo "$*" >> "$DIR/trace"
+case "$*" in
+  devices) printf 'emulator-5554\tdevice\n';;
+  *'emu avd name') echo fixture;;
+  *'pm clear'*) rm -f "$DIR/prefs" "$DIR/started" "$DIR/island";;
+  *shared_prefs*) echo "$*" > "$DIR/prefs";;
+  *'am start'*) if [ ! -f "$DIR/started" ]; then touch "$DIR/started"; if [ -z "$COVERED" ] && grep -q ${WALKTHROUGH_KEY} "$DIR/prefs" 2>/dev/null; then touch "$DIR/island"; fi; fi;;
+  *'cat /sdcard/blanc-ui.xml') if [ -f "$DIR/island" ]; then echo '<node resource-id="me.bnfy.blanc:id/blanc_island_domain" bounds="[0,0][10,10]" />'; else echo '<node text="Browse without pairing" bounds="[0,0][10,10]" />'; fi;;
+  *blanc-netlog.json) cat "$DIR/netlog";;
+esac
+`, {mode: 0o755});
+    fs.writeFileSync(`${dir}/sleep`, '#!/bin/sh\nexit 0\n', {mode: 0o755});
+    fs.writeFileSync(`${dir}/netlog`, JSON.stringify(netlog()));
+    const run = spawnSync(process.execPath, [fileURLToPath(new URL('../tests/android/outbound-gate.mjs', import.meta.url)),
+      '--apk', `${dir}/fixture.apk`, '--avd', 'fixture', '--package', 'me.bnfy.blanc', '--evidence', `${dir}/evidence`],
+    {encoding: 'utf8', env: {...process.env, ANDROID_SERIAL: 'emulator-5554', PATH: `${dir}:${process.env.PATH}`, DIR: dir, COVERED: covered ? '1' : ''}});
+    return {status: run.status, stderr: run.stderr, trace: fs.readFileSync(`${dir}/trace`, 'utf8'),
+      report: JSON.parse(fs.readFileSync(`${dir}/evidence/outbound-android.json`, 'utf8'))};
+  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
+}
+const steps = report => report.session.map(step => step.name);
+
+test('a release build\'s welcome card is finished before Blanc first starts, so the session reaches Reader Mode', () => {
+  const {report, trace, stderr} = session();
+  assert.ok(steps(report).includes('open Reader Mode'), stderr);
+  assert.match(trace, /input text \/reader/);
+  // One launch from the reset to the end: a second would write its NetLog over the first one's.
+  const visited = trace.slice(trace.indexOf('pm clear'), trace.indexOf('KEYCODE_HOME'));
+  assert.doesNotMatch(visited, /force-stop|monkey/);
+  assert.ok(visited.indexOf(WALKTHROUGH_KEY) < visited.indexOf('am start'));
+});
+
+test('a command to open Reader Mode is not enough: without its page the session is still not-run', () => {
+  const {status, report} = session();
+  assert.ok(steps(report).includes('open Reader Mode'));
+  assert.ok(!steps(report).includes('try its fonts'));
+  assert.equal(report.verdict, 'not-run');
+  assert.equal(status, 1);
+});
+
+test('a session whose Island stays covered is not-run', () => {
+  const {status, report} = session({covered: true});
+  assert.ok(!steps(report).includes('open Reader Mode'));
+  assert.equal(report.verdict, 'not-run');
+  assert.equal(status, 1);
+});
+
+test('the welcome is finished under the name and type Blanc reads', () => {
+  const store = fs.readFileSync(new URL('../blanc/android/java/src/org/chromium/blanc/settings/SettingsStore.java', import.meta.url), 'utf8');
+  assert.ok(store.includes(`WALKTHROUGH_KEY = "${WALKTHROUGH_KEY}"`));
+  assert.ok(store.includes('getInt(WALKTHROUGH_KEY, 0)'));
+  const flow = fs.readFileSync(new URL('../blanc/android/java/src/org/chromium/blanc/firstrun/WalkthroughFlow.java', import.meta.url), 'utf8');
+  const [, value] = new RegExp(`^<int name="${WALKTHROUGH_KEY}" value="(\\d+)" />$`).exec(WELCOME_FINISHED);
+  assert.ok(Number(value) >= Number(/int VERSION = (\d+);/.exec(flow)[1]));
 });

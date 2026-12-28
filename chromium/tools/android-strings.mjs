@@ -40,7 +40,7 @@ export const ANDROID_KEYS = [
   'tabMenu.newGroup', 'tabMenu.pin', 'tabMenu.removeFromGroup', 'tabMenu.unmute', 'tabMenu.unpin', 'tabs.closedToast',
   'ws.editor.done',
   // Reader Mode and Find in page (A2 Task 6).
-  'reader.enter', 'reader.exit', 'reader.title', 'reader.unavailable', 'slash.reader.hint',
+  'reader.enter', 'reader.exit', 'reader.unavailable', 'slash.reader.hint',
   'find.next', 'find.placeholder', 'find.prev', 'menu.findInPage',
   // Blocking (A3 Task 5), the iPhone's and desktop's words.
   'newtab.startup.failed', 'newtab.startup.retry', 'shield.adBlocking', 'shield.count.globalOff', 'shield.count.none',
@@ -76,7 +76,7 @@ export const ANDROID_KEYS = [
   'sharedSpaces.unavailableState', 'sharedSpaces.accountLine', 'sharedSpaces.offLine', 'sharedSpaces.tombstones',
   'sharedSpaces.capacity', 'sharedSpaces.busy', 'sharedSpaces.recoveryNote', 'sharedSpaces.switch.android',
   'sharedSpaces.switch.line.android', 'sharedSpaces.saveThisPhone', 'sharedSpaces.recoveryName.android',
-  'sharedSpaces.deletedEverywhere.android', 'bringSpace.action.android', 'bringSpace.copyNote', 'spaces.onDevice',
+  'sharedSpaces.deletedEverywhere.android', 'bringSpace.action.android', 'bringSpace.copyNote', 'spaces.onDevice', 'rail.marker.pinned',
   'closed.header', 'closed.fold', 'closed.unfold', 'closed.clear', 'closed.clearAll', 'closed.forget', 'sharedSpaces.closedOn',
   'sync.error.off', 'sync.error.credentialsSave', 'sync.error.accountGone', 'slash.sync.hint',
   // Settings (A5a): the iPhone's Settings sheet keys, and Android's own.

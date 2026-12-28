@@ -137,7 +137,13 @@ struct ContentView: View {
             .ignoresSafeArea(edges: pageEdges)
             .offset(x: swipeOffset)
             .opacity(pageHidden ? 0 : 1)
-            .accessibilityHidden(showTabGrid)
+            .accessibilityHidden(showTabGrid || (!layout.showsSplitView && manager.glanceTab != nil))
+            // Keep the clock and its rays from peeking over a partial welcome sheet.
+            // Leave the page mounted and the Island above the material.
+            if manager.walkthrough.current != nil && isStartPage {
+                Rectangle().fill(.thinMaterial).ignoresSafeArea()
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
             // The grid takes the page's touches by covering it. `allowsHitTesting`
             // on the page would put a view around the web view that cuts it off
             // from the safe area, which moves the page and what its picture shows.
@@ -158,7 +164,16 @@ struct ContentView: View {
             // Glance (F34): a tab floating over the current page.
             ZStack {
                 if showsGlance, let glance = manager.glanceTab {
-                    GlanceCard(manager: manager, tab: glance, style: BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: glance.isPrivate))
+                    if !layout.showsSplitView {
+                        // Dim the full page, including the area behind the Island.
+                        (style.scheme == .dark ? style.background : style.text).opacity(0.28)
+                            .ignoresSafeArea(.container)
+                            .onTapGesture { manager.closeGlance() }
+                            .accessibilityHidden(true)
+                    }
+                    GlanceCard(manager: manager, tab: glance,
+                               style: BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: glance.isPrivate),
+                               compact: !layout.showsSplitView, reduceMotion: reduceMotion)
                         .id(glance.id)
                         // Clear of the floating Island, which stays put while it's open.
                         .padding(islandAtTop ? .top : .bottom, islandBand)
@@ -348,7 +363,9 @@ struct ContentView: View {
                 .accessibilityAddTraits(.updatesFrequently)
                 .accessibilityIdentifier("send.banner")
         }
-        UndoBanner(manager: manager, style: islandStyle)
+        // The overview owns Undo while it covers the page. Keeping an
+        // invisible second button here exposes two actions to VoiceOver.
+        if !showTabGrid { UndoBanner(manager: manager, style: islandStyle) }
     }
 
     private var islandPill: some View {
@@ -424,7 +441,7 @@ struct ContentView: View {
     /// and above the keyboard, over the page (not dimmed, as desktop's ⌘L
     /// panel). A tap outside, a drag toward the Island or Escape closes it.
     private var palettePanel: some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
         return ZStack(alignment: islandAtTop ? .top : .bottom) {
             Color.clear
                 .contentShape(Rectangle())
@@ -432,16 +449,22 @@ struct ContentView: View {
                 .onTapGesture { manager.isPalettePresented = false }
                 .accessibilityHidden(true)
             PaletteSheet(manager: manager, placement: .panel, islandAtTop: islandAtTop)
-                .environment(\.colorScheme, islandScheme)
                 .frame(maxWidth: 600)
                 // The shape goes on the panel itself, which hugs its rows,
                 // not on the 520 pt room it may grow into.
                 .clipShape(shape)
-                .overlay(shape.strokeBorder(islandStyle.border.opacity(0.7), lineWidth: 0.5))
-                .shadow(color: .black.opacity(islandScheme == .dark ? 0.25 : 0.10), radius: 10, y: 4)
-                .islandGeometry(in: islandSpace, isSource: isPalettePanelOpen, reduceMotion: reduceMotion)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("palette.panel")
+                // Only the interactive content should determine the panel's
+                // accessibility frame as results appear and disappear.
+                .background {
+                    Color.clear.islandSurface(islandStyle, in: shape)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                }
+                .environment(\.colorScheme, islandScheme)
+                .environment(\.islandGlassTint, isPrivate ? BrowserStyle.privateGlassTint(visualTheme) : nil)
+                .islandGeometry(in: islandSpace, isSource: isPalettePanelOpen, reduceMotion: reduceMotion)
                 .frame(maxHeight: 520, alignment: islandAtTop ? .top : .bottom)
                 .padding(.horizontal, 16)
                 .centeredOnScreen(safeArea)
@@ -682,7 +705,7 @@ struct ContentView: View {
     private var islandTakesTouches: Bool { !showTabGrid || isLifting || gridPage == .full }
 
     /// Glance stays through a lift, which may still settle back.
-    private var showsGlance: Bool { layout.showsSplitView && shownSplit == nil && (!showTabGrid || isLifting) }
+    private var showsGlance: Bool { shownSplit == nil && (!showTabGrid || isLifting) }
 
     /// Where the page area's panes sit: the whole of it for one page.
     private var paneFrames: [CGRect] {

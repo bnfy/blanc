@@ -18,7 +18,7 @@ enum SettingsDestination: String, Identifiable, Hashable {
 
 /// Shared catalog lookup: native controls use the same translations as pages.
 enum SettingsCopy {
-    private static let aliases: [String: String] = [
+    static let aliases: [String: String] = [
         "time-of-day": "ios.settings.timeOfDay",
         "title": "footer.settings",
         "done": "shield.done",
@@ -134,6 +134,10 @@ struct SettingsSheet: View {
                 DefaultBrowserRow()
             }
             Section {
+                IslandPlacementPreview(position: manager.settingsStore.islandPosition,
+                                       showsArrows: manager.settingsStore.islandBackForward, style: style)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 4, trailing: 8))
+                    .listRowSeparator(.hidden, edges: .bottom)
                 Picker(SettingsCopy.text("islandPosition"), selection: Binding(
                     get: { manager.settingsStore.islandPosition },
                     set: { manager.setIslandPosition($0) })) {
@@ -164,21 +168,35 @@ struct SettingsSheet: View {
             // The app's icon and the Start Page, after the theme they follow.
             Section {
                 NavigationLink { AppIconSettingsView(model: appIcons) } label: {
-                    summary("appIcon", value: appIcons.current.label)
+                    HStack(spacing: 10) {
+                        Image(appIcons.current.previewImageName)
+                            .resizable().frame(width: 32, height: 32).accessibilityHidden(true)
+                        summary("appIcon", value: appIcons.current.label)
+                    }
                 }.accessibilityIdentifier("settings.appIcon")
                 // Customize, on the Start Page itself, as on Android.
                 Button { manager.customizeStartPage() } label: {
-                    LabeledContent(SettingsCopy.text("startPage")) {
-                        Image(icon: "slider.horizontal.3").foregroundStyle(.secondary)
+                    HStack(spacing: 10) {
+                        Image(icon: "sun.horizon")
+                            .font(.system(size: 18)).frame(width: 32, height: 32)
+                            .foregroundStyle(style.accent)
+                            .background(style.selection, in: RoundedRectangle(cornerRadius: 9))
+                            .accessibilityHidden(true)
+                        LabeledContent(SettingsCopy.text("startPage")) {
+                            Image(icon: "slider.horizontal.3").foregroundStyle(style.secondary)
+                        }
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("settings.startPage")
             }
             Section(settings: SettingsCopy.text("privacySync")) {
                 NavigationLink(value: SettingsDestination.privacy) {
-                    summary("blocker", value: SettingsCopy.text(manager.settingsStore.adblockEnabled ? "on" : "off"))
+                    status("blocker", icon: "shield", active: manager.settingsStore.adblockEnabled,
+                           on: "on", off: "off")
                 }.accessibilityIdentifier("settings.privacy")
                 NavigationLink(value: SettingsDestination.sync) {
-                    summary("sync", value: SettingsCopy.text(manager.syncEngine.status["enabled"]?.bool == true ? "connected" : "notConnected"))
+                    status("sync", icon: "arrow.triangle.2.circlepath",
+                           active: manager.syncEngine.status["enabled"]?.bool == true,
+                           on: "connected", off: "notConnected")
                 }.accessibilityIdentifier("settings.sync")
             }
             Section {
@@ -214,12 +232,84 @@ struct SettingsSheet: View {
         .accessibilityAddTraits(.isLink)
     }
 
+    private func status(_ key: String, icon: String, active: Bool, on: String, off: String) -> some View {
+        LabeledContent {
+            Text(SettingsCopy.text(active ? on : off))
+                .blancFont(14, semibold: active, relativeTo: .subheadline)
+                .foregroundStyle(active ? style.accent : style.secondary)
+        } label: {
+            HStack(spacing: 10) {
+                Image(icon: icon).foregroundStyle(style.accent).frame(width: 22).accessibilityHidden(true)
+                Text(SettingsCopy.text(key))
+            }
+        }
+    }
+
     private func summary(_ key: String, value: String) -> some View {
         LabeledContent(SettingsCopy.text(key)) { Text(value).foregroundStyle(style.secondary) }
     }
     private var version: String {
         let info = Bundle.main.infoDictionary ?? [:]
         return "\(info["CFBundleShortVersionString"] as? String ?? "—") (\(info["CFBundleVersion"] as? String ?? "—"))"
+    }
+}
+
+/// A miniature of the Island using the bundled wallpaper. No personal sites
+/// or addresses are shown. The native controls below it own interaction.
+private struct IslandPlacementPreview: View {
+    let position: IslandPosition
+    let showsArrows: Bool
+    let style: BrowserStyle
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    // These live in the Start Page bundle folder, outside the asset catalog.
+    private static func wallpaper(_ name: String) -> UIImage? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "start")
+        else { return nil }
+        return UIImage(contentsOfFile: url.path)?.preparingThumbnail(of: CGSize(width: 1280, height: 720))
+    }
+    private static let day = wallpaper("start-page-kickturn")
+    private static let night = wallpaper("start-page-kickturn-night")
+
+    var body: some View {
+        ZStack(alignment: position == .top ? .top : .bottom) {
+            style.background
+                .overlay {
+                    if let image = style.scheme == .dark ? Self.night : Self.day {
+                        // Keep the rider in view when the Settings sheet is wide.
+                        GeometryReader { proxy in
+                            let overflow = proxy.size.width * image.size.height / image.size.width - proxy.size.height
+                            Image(uiImage: image).resizable().scaledToFill()
+                                .frame(width: proxy.size.width, height: proxy.size.height)
+                                .offset(y: -max(0, overflow) * 0.1)
+                        }
+                    }
+                }
+            HStack(spacing: 9) {
+                if showsArrows {
+                    Image(icon: "chevron.left")
+                    Image(icon: "chevron.right").opacity(0.55)
+                } else {
+                    Image(icon: "arrow.clockwise")
+                }
+                Image("BlancTwo").resizable().scaledToFit().frame(width: 15, height: 15)
+                Text(SyncCopy.text("app.title")).blancFont(12, semibold: true)
+                Image(icon: "plus")
+            }
+            .font(.system(size: 12))
+            .foregroundStyle(style.text)
+            .dynamicTypeSize(.large)
+            .padding(.horizontal, 14)
+            .frame(height: 34)
+            .islandSurface(style, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .padding(12)
+        }
+        .frame(height: 116)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: position)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: showsArrows)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 }
 
@@ -376,9 +466,7 @@ struct SettingsForm<Content: View>: View {
     }
 }
 
-/// A section's title: footnote size in the theme's secondary ink, so it reads as a label for
-/// the rows below rather than as one of them. The form's 17 pt row font had made titles and
-/// rows the same size.
+/// The same Allo heading and theme ink as the Island and tab overview.
 struct SettingsHeader: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.blancVisualTheme) private var visualTheme
@@ -386,10 +474,10 @@ struct SettingsHeader: View {
     init(_ text: String) { self.text = text }
     var body: some View {
         Text(text)
-            .blancFont(13, semibold: true, relativeTo: .footnote)
-            .tracking(0.2)
+            .blancDisplay(18, relativeTo: .headline)
+            .tracking(0)
             .textCase(nil)
-            .foregroundStyle(BrowserStyle(scheme: scheme, visualTheme: visualTheme).secondary)
+            .foregroundStyle(BrowserStyle(scheme: scheme, visualTheme: visualTheme).text)
             .accessibilityAddTraits(.isHeader)
     }
 }

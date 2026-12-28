@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<!-- Decorative only. The ListPreference remains the single accessible target. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/blanc_settings_phone"
+    android:layout_width="@dimen/blanc_settings_phone_width"
+    android:layout_height="@dimen/blanc_settings_phone_height"
+    android:layout_marginStart="@dimen/blanc_settings_scheme_gap"
+    android:importantForAccessibility="noHideDescendants"
+    android:padding="@dimen/blanc_settings_scheme_gap">
+
+    <ImageView
+        android:id="@+id/blanc_settings_island"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/blanc_settings_phone_bar"
+        android:contentDescription="@null"
+        android:src="@drawable/blanc_island_mark" />
+</FrameLayout>

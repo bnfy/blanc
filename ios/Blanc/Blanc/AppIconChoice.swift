@@ -2,7 +2,7 @@ import Combine
 import SwiftUI
 import UIKit
 
-/// iOS icons in picker order. AppIcon.icon holds the primary Blanc 2 mark; the
+/// iOS icons in picker order. AppIcon.icon holds the primary Sunrise 2 mark. The
 /// alternates use their Icon Composer package names.
 enum AppIconChoice: String, CaseIterable, Identifiable {
     case blancTwo = "blanc-2"
@@ -36,7 +36,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     /// settings schema, the iPhone-only ones are here.
     var label: String {
         switch self {
-        case .blancTwo: return "Blanc 2"
+        case .blancTwo: return "Sunrise 2"
         case .sunriseAmberGlass: return "Sunrise Amber Glass"
         case .sunriseDawn: return "Sunrise Dawn"
         case .sunriseBronze: return "Sunrise Bronze"

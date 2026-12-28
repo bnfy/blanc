@@ -29,7 +29,7 @@ enum IslandMenuItem: Equatable {
     case pageZoom
     /// Request Desktop Website, or Request Mobile Website once it was asked for.
     case desktopSite(on: Bool)
-    /// Glance (F34), in the wide layout: Open in Glance ▸ lists the other
+    /// Glance (F34): Open in Glance ▸ lists the other
     /// open tabs; Close Glance while a card is open.
     case glance
     case closeGlance
@@ -65,7 +65,7 @@ enum IslandMenu {
             else { items.append(.desktopSite(on: tab.wantsDesktopSite)) }
         }
         if manager.glanceTab != nil { items.append(.closeGlance) }
-        else if manager.canOpenGlance, !manager.glanceCandidates.isEmpty { items.append(.glance) }
+        else if !manager.glanceCandidates.isEmpty { items.append(.glance) }
         if tab?.isLoading == true { items.append(.newTab) }
         items.append(contentsOf: [.allTabs, .newPrivateTab, .settings])
         return items

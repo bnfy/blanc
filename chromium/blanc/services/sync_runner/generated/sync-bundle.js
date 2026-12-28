@@ -7470,6 +7470,27 @@ if (desktopVisualThemes) {
   };
 }
 
+// On main only Android has migrated to the new default.
+if (__host.platform === 'android') {
+  // Give only deliberate local edits a versioned tie breaker. Old peers
+  // already transport the opaque token beside the winning revision. A new
+  // Champagne choice must be clocked even if the old raw value was identical.
+  module.exports.setSettings = partial => {
+    if (!desktopVisualThemes.includes(partial.visualTheme)) return setSettings(partial);
+    const {visualTheme, ...other} = partial;
+    ensureStore().update(data => {
+      data.visualTheme = visualTheme;
+      data._syncMeta ??= {};
+      data._syncTieBreakers ??= {};
+      data._syncMeta.visualTheme = nextSyncWriteTimestamp(data._syncMeta.visualTheme, Date.now());
+      data._syncTieBreakers.visualTheme = 'v2:' + crypto.randomUUID();
+    });
+    if (Object.keys(other).length) return setSettings(other);
+    for (const fn of listeners) fn(getSettings());
+    return getSettings();
+  };
+}
+
 },{"./store":"src/main/store.js","electron":"shim:electron","crypto":"shim:crypto","fs":"shim:fs","path":"shim:path","./network-privacy":"src/main/network-privacy.js","./chrome-layout":"src/main/chrome-layout.js","./app-icon-assets":"src/main/app-icon-assets.js","./top-level-url-policy":"src/main/top-level-url-policy.js","./wallpaper-model":"src/main/wallpaper-model.js","./start-page-paint":"src/main/start-page-paint.js","./start-clock-style":"src/main/start-clock-style.js","./island-autohide":"src/main/island-autohide.js","./tab-switcher":"src/main/tab-switcher.js","./patron-model":"src/main/patron-model.js","./mouse-gestures":"src/main/mouse-gestures.js","./device-names":"src/main/device-names.js","./link-routes":"src/main/link-routes.js","./start-widgets":"src/main/start-widgets.js","./download-folder":"src/main/download-folder.js","./search-engine-template":"src/main/search-engine-template.js","../renderer/pages/bangs":"src/renderer/pages/bangs.js","./mini-window":"src/main/mini-window.js","./island-size":"src/main/island-size.js","./page-zoom":"src/main/page-zoom.js"}],
 "src/main/shared-spaces-adapter.js":[function(module,exports,require){
 'use strict';

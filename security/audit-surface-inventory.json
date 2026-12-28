@@ -66,7 +66,7 @@
     },
     {
       "file": "cloudflare/ping-worker/src/dl.js",
-      "sha256": "537e142d7d633f7a490aee78ea906839f6b07a1b502f056e99a99a80447ff068",
+      "sha256": "22a81d65dbe9cd5a83194f103e9af1e2ac5e0e3b8ea619fdf1030d8afd95cc9f",
       "literalChannels": [],
       "role": "privileged implementation or service"
     },
@@ -273,7 +273,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "6a17e49f226c454d3d1032f4ef8272e3e774d5386d05d98533936cd63811320c",
+      "sha256": "054db9b47c02efa7b16286ca76f5f269c202d364a8c3eb166c26fca3d5c8f2bc",
       "literalChannels": [
         "activate",
         "bang-icons:changed",

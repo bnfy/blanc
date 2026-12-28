@@ -73,7 +73,9 @@ function validatePublished(entry) {
     check(staged ? typeof item.fraction === 'number' && item.fraction > 0 && item.fraction < 1 : item.fraction === undefined,
       'ledger published fraction belongs only to a staged rollout (0 < fraction < 1)');
     check(typeof item.date === 'string' && !Number.isNaN(Date.parse(item.date)) && new Date(Date.parse(item.date)).toISOString() === item.date, 'ledger published date must be a canonical ISO timestamp');
-    check(typeof item.editId === 'string' && item.editId.length > 0, 'ledger published entry needs its Play edit ID');
+    // A change the owner makes by hand in Play Console has no edit ID, so its row says where it was made instead.
+    check(item.source === 'play-console' ? item.editId === undefined : item.source === undefined && typeof item.editId === 'string' && item.editId.length > 0,
+      'ledger published entry needs its Play edit ID, or "source": "play-console" for a change made there');
   }
 }
 

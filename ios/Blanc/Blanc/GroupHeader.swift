@@ -1,5 +1,20 @@
 import SwiftUI
 
+/// Shared count treatment for the Island, groups and tab overview.
+struct TabCountBadge: View {
+    let count: Int
+    let style: BrowserStyle
+    var body: some View {
+        Text("\(count)")
+            .blancNumeric(12, semibold: true, relativeTo: .caption)
+            .foregroundStyle(style.text)
+            .padding(.horizontal, 6)
+            .frame(minWidth: 22, minHeight: 22)
+            .background(style.text.opacity(0.08), in: Capsule())
+            .fixedSize()
+    }
+}
+
 /// A tab group's header in the tab grid (owner's pick, 2026-10-28): colour
 /// dot (a ring for no colour), name, count, fold, and the group's menu.
 struct GroupHeader: View {
@@ -18,10 +33,11 @@ struct GroupHeader: View {
                 HStack(spacing: 8) {
                     GroupDot(color: group.color, style: style)
                     Text(group.name).blancFont(17, semibold: true).lineLimit(1)
-                    Text("\(count)").blancNumeric(14).foregroundStyle(style.secondary)
                     Image(icon: group.collapsed ? "chevron.right" : "chevron.down")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(style.secondary)
+                    Spacer(minLength: 0)
+                    TabCountBadge(count: count, style: style)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
@@ -54,6 +70,10 @@ struct GroupHeader: View {
             .accessibilityLabel(SyncCopy.text("groupMenu.options"))
             .accessibilityIdentifier("group.menu")
         }
+        .padding(.leading, 14)
+        .padding(.trailing, 2)
+        .background((group.color.flatMap { Color(blancHex: $0) } ?? style.text)
+            .opacity(style.scheme == .dark ? 0.17 : 0.09), in: Capsule())
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("group.header.\(group.name)")
     }

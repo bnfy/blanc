@@ -43,11 +43,19 @@ extension XCUIApplication {
   @discardableResult
   func reveal(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
     func shown() -> Bool { element.exists && element.isHittable }
-    if element.waitForExistence(timeout: timeout), element.isHittable { return true }
+    if element.appears(within: timeout), element.isHittable { return true }
     let list = collectionViews.firstMatch
     guard list.exists else { return element.exists }
     for _ in 0..<4 where !shown() { list.swipeUp() }
     for _ in 0..<8 where !shown() { list.swipeDown() }
     return shown()
+  }
+}
+
+extension XCUIElement {
+  /// XCTest waits about a second before its first poll, even after a tap
+  /// has already settled. Give an absent element the full original timeout.
+  func appears(within timeout: TimeInterval) -> Bool {
+    exists || waitForExistence(timeout: timeout)
   }
 }

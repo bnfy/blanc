@@ -28,3 +28,24 @@ if (desktopVisualThemes) {
     return getSettings();
   };
 }
+
+// On main only Android has migrated to the new default.
+if (__host.platform === 'android') {
+  // Give only deliberate local edits a versioned tie breaker. Old peers
+  // already transport the opaque token beside the winning revision. A new
+  // Champagne choice must be clocked even if the old raw value was identical.
+  module.exports.setSettings = partial => {
+    if (!desktopVisualThemes.includes(partial.visualTheme)) return setSettings(partial);
+    const {visualTheme, ...other} = partial;
+    ensureStore().update(data => {
+      data.visualTheme = visualTheme;
+      data._syncMeta ??= {};
+      data._syncTieBreakers ??= {};
+      data._syncMeta.visualTheme = nextSyncWriteTimestamp(data._syncMeta.visualTheme, Date.now());
+      data._syncTieBreakers.visualTheme = 'v2:' + crypto.randomUUID();
+    });
+    if (Object.keys(other).length) return setSettings(other);
+    for (const fn of listeners) fn(getSettings());
+    return getSettings();
+  };
+}

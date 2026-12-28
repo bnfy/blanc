@@ -7,6 +7,7 @@
 // at these and sets the adaptive icons' layers (res_base/drawable/ic_launcher*).
 
 const sharp = require('sharp');
+const { sunriseMark, sunriseBackground } = require('./mobile-sunrise');
 
 const ANDROID_RES_DIR = 'chromium/blanc/android/res';
 // The Island's own resources (chromium/blanc/android/BUILD.gn: island_view_resources).
@@ -19,10 +20,8 @@ const SAFE_ZONE_DP = 66;
 const LEGACY_DP = 48;
 const BLANC_TWO = require.resolve('../chromium/blanc/island/icons/blanc-2.svg');
 const ISLAND_MARK_DP = 22;
-// Leave clearance around the diagonal brush strokes inside the circular mask.
-const MARK_DP = SAFE_ZONE_DP * 0.80;
+const VISIBLE_DP = 72;
 const LEGACY_CORNER_SHARE = 0.18;
-const FIELD = '#2F271F';
 const INK = { r: 14, g: 14, b: 14 };
 const PNG = { compressionLevel: 9, adaptiveFiltering: true };
 
@@ -30,8 +29,8 @@ const px = (dp, scale) => Math.round(dp * scale);
 
 // Rasterize at the target size so the rays stay sharp even at mdpi.
 async function foreground(size, tint) {
-  const w = Math.round(size * MARK_DP / ADAPTIVE_DP);
-  let layer = sharp(BLANC_TWO).resize(w, w);
+  const w = Math.round(size * VISIBLE_DP / ADAPTIVE_DP);
+  let layer = sharp(sunriseMark).resize(w, w);
   if (tint) {
     const alpha = await layer.ensureAlpha().extractChannel(3).png().toBuffer();
     layer = sharp({ create: { width: w, height: w, channels: 3, background: tint } }).joinChannel(alpha);
@@ -44,20 +43,20 @@ async function foreground(size, tint) {
 
 // The legacy icon: the adaptive composition's visible 72dp, rounded.
 async function legacy(size) {
-  const canvas = Math.round(size * (ADAPTIVE_DP / 72));
+  const canvas = Math.round(size * (ADAPTIVE_DP / VISIBLE_DP));
   const inset = Math.round((canvas - size) / 2);
   const layer = await foreground(canvas);
   const radius = Math.round(size * LEGACY_CORNER_SHARE);
   const shape = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${radius}" fill="#fff"/></svg>`);
   const visible = await sharp(layer).extract({ left: inset, top: inset, width: size, height: size }).png().toBuffer();
-  return sharp({ create: { width: size, height: size, channels: 4, background: FIELD } })
+  return sharp({ create: { width: size, height: size, channels: 4, background: sunriseBackground } })
     .composite([{ input: visible }, { input: shape, blend: 'dest-in' }])
     .png(PNG)
     .toBuffer();
 }
 
 // The adaptive background: the field, edge to edge.
-const background = (size) => sharp({ create: { width: size, height: size, channels: 3, background: FIELD } }).png(PNG).toBuffer();
+const background = (size) => sharp({ create: { width: size, height: size, channels: 3, background: sunriseBackground } }).png(PNG).toBuffer();
 
 // Rasterize the shared version mark at each Android density.
 async function islandMark(size) {

@@ -28,12 +28,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/ci-website-paths.sh
+            /scripts/ci-fork-only-push.sh
       - id: paths
         env:
           BEFORE: ${{ github.event.before }}
         run: bash scripts/ci-website-paths.sh --event >> "$GITHUB_OUTPUT"
 
   site:
+    permissions:
+      contents: read
+      actions: read
     needs: changes
     if: ${{ github.event_name == 'pull_request' && !cancelled() && needs.changes.outputs.website == 'true' }}
     uses: ./.github/workflows/site.yml
@@ -45,11 +52,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-15]
-    # The macOS leg runs on the owner's Mac Studio when MAC_RUNNER_LABELS is
-    # set (forks never). It went back to hosted on October 26, 2026, when the
-    # Mac's two VM slots made it wait a median 24 minutes; the Studio's direct
-    # runners have no such limit. docs/ci-self-hosted-macos-runner.md
-    runs-on: ${{ (matrix.os == 'macos-15' && vars.MAC_RUNNER_LABELS != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.MAC_RUNNER_LABELS) || matrix.os }}
+    # Keep the timing-sensitive desktop suite off the Studio while it boots
+    # iPhone Simulators. The iPhone job frees a hosted macOS slot on PRs.
+    runs-on: ${{ matrix.os }}
     # Windows usually finishes in about 6 minutes, but a slow runner hit 15
     # twice on October 30, 2026 (the sync-pairing tests ran a minute each).
     timeout-minutes: 25

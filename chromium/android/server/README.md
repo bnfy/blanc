@@ -68,6 +68,8 @@ A fresh emulator can start more than 20 seconds slow, and shows the welcome card
 Sync drop edits made on the phone as the older ones, so checks fail with the old data. Every check
 that uses `startFixtures()` sets the clock to the server's and keeps the card away first
 (`chromium/tests/android/support/prepare-emulator.mjs`), on emulators only, never on a phone.
+A release build ignores that file, so the acceptance steps and the outbound check mark the card finished
+in its preferences instead (`chromium/tests/android/support/welcome.mjs`).
 
 ### Splitting a gate across both
 

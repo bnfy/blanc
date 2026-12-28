@@ -14,10 +14,11 @@
 .dl-hero h1 img { width: 1.09em; height: auto; margin: -0.13em 0 -0.12em -0.15em; vertical-align: -0.09em; }
 .dl-lede { margin: 24px auto 0; font-size: clamp(18px, 1.6vw, 24px); text-wrap: balance; }
 .dl-chooser { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; }
-.dl-chooser :is(.dl-beta-row, .dl-panel, .dl-mobile) { display: none; }
+.dl-chooser :is(.dl-beta-row, .dl-panel, .dl-mobile, .dl-win-note) { display: none; }
 #dl-os-mac:checked ~ .dl-betas #beta,
 #dl-os-win:checked ~ .dl-betas #beta-windows,
 #dl-os-linux:checked ~ .dl-betas #beta-linux,
+#dl-os-win:checked ~ .dl-win-note,
 :is(#dl-os-iphone, #dl-os-android):checked ~ .dl-mobile { display: block; }
 :is(#dl-os-iphone, #dl-os-android):checked ~ :is(.dl-betas, .dl-legacy, .dl-desktop),
 :is(#dl-os-iphone, #dl-os-android):checked ~ h1 img { display: none; }
@@ -153,6 +154,7 @@
 .dl-linux-code { display: flex; align-items: flex-start; gap: 12px; padding: 14px 14px 14px 16px; border-radius: 12px; background: rgb(248 242 232 / 0.06); color: #F8F2E8; }
 .dl-linux-code pre { flex: 1; min-width: 0; margin: 0; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; white-space: pre; }
 
+.dl-win-note { max-width: 52ch; margin: 12px auto 0; color: var(--site-text-dim); font-size: 14px; line-height: 1.5; text-wrap: balance; }
 
 .dl-legacy { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--site-border); width: min(100%, 570px); }
 .dl-legacy summary img { margin-right: 4px; }

@@ -1,10 +1,7 @@
 'use strict';
 
-// Blanc Player's look (spec
-// docs/superpowers/specs/2026-11-30-blanc-player-reduced-role-design.md,
-// December 22, 2026 amendment): Blanc's own icon and colors, no branding of
-// its own, and an Island sized like the latest Blanc Beta's. December 23, 2026:
-// the Island is always dark, with fully round ends.
+// Blanc Player shares Blanc 2's Sunrise 2 icon and palette. The Island stays
+// dark and fully round beside a film, regardless of desktop appearance.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -23,29 +20,56 @@ const PLAYER = ':root[data-flavor="player"]';
 const app = read('src/renderer/styles.css');
 const beta = read('chromium/blanc/island/styles.css');
 
-test("Player ships Blanc's own icons", () => {
-  const blanc = require('../../package.json').build;
+const home = read('src/renderer/pages/player-home.css');
+const palette = rule(home, 'body.player-home');
+function color(name, dark) {
+  const pair = /^light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)$/i.exec(palette[name]);
+  assert.ok(pair, name);
+  return pair[dark ? 2 : 1];
+}
+
+test('Player ships the browser’s Sunrise 2 icon and leaves legacy Blanc alone', async () => {
   const player = require('../../build/player.config.cjs');
-  for (const os of ['mac', 'win', 'linux']) assert.equal(player[os].icon, blanc[os].icon, os);
+  assert.equal(player.win.icon, 'chromium/blanc/branding/win/blanc.ico');
+  assert.equal(player.linux.icon, 'chromium/blanc/branding/linux/product_logo_256.png');
+  for (const os of ['linux', 'win']) assert.ok(fs.statSync(path.join(__dirname, '../..', player[os].icon)).size);
+  assert.notEqual(player.mac.icon, require('../../package.json').build.mac.icon);
+  const icon = JSON.parse(read(player.mac.icon + '/icon.json'));
+  const layer = icon.groups[0].layers[0];
+  assert.equal(layer.glass, true);
+  assert.equal(icon.groups[0].specular, true);
+  assert.equal(icon.fill['automatic-gradient'], 'extended-srgb:1.00000,1.00000,1.00000,1.00000');
+  assert.equal(icon['fill-specializations'][0].appearance, 'dark');
+  const sharp = require('sharp');
+  const artwork = read('chromium/blanc/branding/ink.svg').replace(/<g id="tile">.*<\/g>/, '');
+  const painted = await sharp(path.join(__dirname, '../..', player.mac.icon, 'Assets', layer['image-name'])).raw().toBuffer();
+  const original = await sharp(Buffer.from(artwork)).raw().toBuffer();
+  assert.ok(original.equals(painted), 'the native tile uses the browser’s paint without the static backdrop');
+});
+
+test('the launch window uses the Player campaign artwork and the current Blanc mark locally', () => {
+  const asset = (file) => fs.readFileSync(path.join(__dirname, '../..', file));
+  assert.ok(asset('src/renderer/pages/player-popcorn.webp').equals(asset('site/public/blanc-2/popcorn.webp')));
+  assert.equal(read('src/renderer/pages/player-blanc-2.svg'), read('chromium/blanc/island/icons/blanc-2.svg'));
+  assert.doesNotMatch(home, /sunrise-|https?:/);
 });
 
 test('the Island carries no name or mark of its own', () => {
   assert.doesNotMatch(read('src/renderer/index.html'), /player-brand|pillPlayerBrand/);
 });
 
-test("the Island and its line are always dark, in dark mode's own colors", () => {
-  const dark = /@media \(prefers-color-scheme: dark\) \{\s*:root \{([\s\S]*?)\}/.exec(strip(app))[1];
-  const values = Object.fromEntries([...dark.matchAll(/(--[a-z-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]));
+test('the Island and notices always use the dark Blanc palette', () => {
   const own = rule(app, `${PLAYER} :is(#islandPill, .player-notice)`);
-  for (const name of ['--island-resting-surface', '--island-resting-edge', '--shadow-island-resting', '--surface',
-    '--surface-raised', '--border', '--text', '--text-dim', '--accent', '--accent-dim']) {
-    assert.ok(values[name], name);
-    assert.equal(own[name], values[name], name);
-  }
-  // The page's color is inherited already computed, so the Island sets its own.
+  const roles = {
+    '--surface': '--surface', '--surface-raised': '--muted-surface', '--border': '--separator',
+    '--text': '--ink', '--text-dim': '--secondary', '--accent': '--accent',
+    '--on-accent': '--on-accent', '--accent-dim': '--selected',
+  };
+  for (const [name, role] of Object.entries(roles)) assert.equal(own[name], color(role, true), role);
+  assert.equal(own['--island-resting-surface'], `rgba(${rgb(own['--surface']).join(', ')}, 0.94)`);
+  for (const name of ['--island-resting-edge', '--shadow-island-resting']) assert.ok(own[name], name);
   assert.equal(own.color, 'var(--text)');
   assert.equal(own['color-scheme'], 'dark');
-  // Its sizes and colors apply in both appearances: no light or dark variant.
   assert.doesNotMatch(strip(app), /prefers-color-scheme[^}]*data-flavor="player"/);
 });
 
@@ -75,13 +99,9 @@ test("the Island has the latest Blanc Beta's sizes", () => {
   assert.equal(rule(app, `${PLAYER} #pillNav .pill-btn[data-mode] svg`).width, reload.width);
 });
 
-function rgba(value) {
-  const hex = /^#([0-9a-f]{6})$/i.exec(value);
-  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)).concat(1);
-  const parts = /^rgba\(([^)]+)\)$/.exec(value)[1].split(',').map((part) => Number(part.trim()));
-  return parts;
+function rgb(value) {
+  return [1, 3, 5].map(i => Number.parseInt(value.slice(i, i + 2), 16));
 }
-const over = (top, bottom) => top.slice(0, 3).map((c, i) => c * top[3] + bottom[i] * (1 - top[3])).concat(1);
 const luminance = ([r, g, b]) => {
   const lin = (c) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
@@ -91,24 +111,18 @@ const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-test("Player's pages use Blanc's warm palette and read at 4.5:1 in light and dark", () => {
-  const scope = rule(read('src/renderer/pages/player-home.css'), 'body.player-home');
-  const pages = strip(read('src/renderer/pages/pages.css'));
-  const values = (name) => [...pages.matchAll(new RegExp(`${name}:\\s*([^;]+);`, 'g'))].map((match) => match[1].trim());
-  const palettes = [0, 1].map((index) => (token) => {
-    const source = /^var\((--sunrise-[a-z-]+)\)$/.exec(scope[token]);
-    assert.ok(source, `${token} comes from the Sunrise palette`);
-    return rgba(values(source[1])[index]);
-  });
-  for (const [index, color] of palettes.entries()) {
-    const theme = ['light', 'dark'][index];
-    for (const face of ['--bg', '--surface', '--surface-raised']) {
-      for (const text of ['--text', '--text-dim']) {
-        const ratio = contrast(color(text), color(face));
-        assert.ok(ratio >= 4.5, `${theme} ${text} on ${face}: ${ratio.toFixed(2)}`);
-      }
-      const button = contrast(color('--text'), over(color('--accent-dim'), color(face)));
-      assert.ok(button >= 4.5, `${theme} button on ${face}: ${button.toFixed(2)}`);
+test('Player uses Blanc at first paint and keeps 4.5:1 text contrast in both appearances', () => {
+  assert.equal(palette['--toggle-on'], '#F04A0A');
+  const main = read('src/main/main.js');
+  assert.ok(main.includes(`backgroundColor: nativeTheme.shouldUseDarkColors ? '${color('--canvas', true)}' : '${color('--canvas', false)}'`));
+  for (const dark of [false, true]) {
+    const check = (a, b) => {
+      const ratio = contrast(rgb(color(a, dark)), rgb(color(b, dark)));
+      assert.ok(ratio >= 4.5, `${dark ? 'dark' : 'light'} ${a} on ${b}: ${ratio.toFixed(2)}`);
+    };
+    for (const face of ['--canvas', '--surface', '--muted-surface', '--row-hover', '--selected']) {
+      for (const text of ['--ink', '--secondary']) check(text, face);
     }
+    check('--on-accent', '--accent');
   }
 });

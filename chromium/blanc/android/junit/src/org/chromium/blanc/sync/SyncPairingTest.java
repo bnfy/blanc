@@ -179,20 +179,20 @@ public class SyncPairingTest {
     }
 
     @Test
-    public void offGroupsStatusThenPairingThenTheOtherWays() {
+    public void offLeadsWithPairingAndKeepsPrivacyHelpBelowTheActions() {
         SyncSheetModel.State s = state();
         assertEquals(List.of(
-                List.of(Row.STATUS, Row.HELP),
-                List.of(Row.OFF_INTRO, Row.PAIR_WITH_BLANC, Row.OTHER_WAYS)),
+                List.of(Row.OFF_INTRO, Row.PAIR_WITH_BLANC, Row.OTHER_WAYS),
+                List.of(Row.HELP)),
                 SyncSheetModel.groups(s));
         s.otherWays = true;
         s.typeCodeHint = true;
         assertEquals(List.of(
-                List.of(Row.STATUS, Row.HELP),
                 List.of(Row.OFF_INTRO, Row.PAIR_WITH_BLANC, Row.OTHER_WAYS),
                 List.of(Row.CODE_HEADER, Row.CODE_FIELD, Row.CONNECT, Row.TYPE_CODE_HINT, Row.PAIRING_HELP),
                 List.of(Row.PASSPHRASE_HEADER, Row.HANDLE_FIELD, Row.PASSPHRASE_FIELD, Row.SIGN_IN,
-                        Row.DESKTOP_ACCOUNT)),
+                        Row.DESKTOP_ACCOUNT),
+                List.of(Row.HELP)),
                 SyncSheetModel.groups(s));
     }
 

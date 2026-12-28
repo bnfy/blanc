@@ -95,7 +95,7 @@ struct PairScannerSheet: View {
             VStack(spacing: 16) {
                 if route == .scanner {
                     PairScannerView(onPayload: handle)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .clipShape(RoundedRectangle(cornerRadius: 28))
                         .overlay(alignment: .bottom) {
                             if let text = connecting ? SyncCopy.text("ios.pair.connecting") : hint {
                                 Text(text).blancFont(16, semibold: true, relativeTo: .callout).padding(.horizontal, 14).padding(.vertical, 8)
@@ -108,13 +108,13 @@ struct PairScannerSheet: View {
                     Spacer()
                     Image(icon: "camera.fill").font(.system(size: 40)).opacity(0.6).accessibilityHidden(true)
                     Text(SyncCopy.text("ios.pair.cameraOff")).blancFont(17, semibold: true, relativeTo: .headline).multilineTextAlignment(.center)
-                    Button(SyncCopy.text("ios.pair.openSettings")) {
+                    SyncPrimaryButton(title: SyncCopy.text("ios.pair.openSettings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                    }.buttonStyle(.bordered).accessibilityIdentifier("pair.openSettings")
+                    }.accessibilityIdentifier("pair.openSettings")
                     Spacer()
                 }
                 Button(SyncCopy.text("ios.pair.typeInstead")) { dismiss(); onTypeInstead() }
-                    .frame(minHeight: 44)
+                    .blancFont(17, semibold: true).frame(minHeight: 44)
                     .accessibilityIdentifier("pair.typeInstead")
             }
             .padding()
@@ -232,9 +232,14 @@ struct PairLinkConfirmView: View {
                 Section {
                     ForEach(model.messageKeys, id: \.self) { key in Text(SyncCopy.text(key)) }
                     if let message = model.doneMessage {
-                        Text(message).accessibilityIdentifier("pair.linkConnected")
+                        Label(message, icon: "checkmark.circle.fill")
+                            .blancFont(17, semibold: true).accessibilityIdentifier("pair.linkConnected")
+                    } else if model.switching {
+                        Button(SyncCopy.text("ios.settings.switchAccount"), role: .destructive) {
+                            Task { await model.pair() }
+                        }.disabled(model.busy).accessibilityIdentifier("pair.linkPair")
                     } else {
-                        Button(SyncCopy.text(model.switching ? "ios.settings.switchAccount" : "ios.pair.pair"), role: model.switching ? .destructive : nil) {
+                        SyncPrimaryButton(title: SyncCopy.text("ios.pair.pair")) {
                             Task { await model.pair() }
                         }.disabled(model.busy).accessibilityIdentifier("pair.linkPair")
                     }

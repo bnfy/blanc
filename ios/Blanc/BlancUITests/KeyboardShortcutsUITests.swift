@@ -4,6 +4,9 @@ import XCTest
 /// them as a connected keyboard would. They pass on iOS 27.2 (iPhone Air and
 /// iPad Pro 11-inch); on CI's iOS 26 iPhone simulator no shortcut reached the
 /// app (run 41654884339), cause not established, so they skip below iOS 27.
+/// Both start with ⌘L, which shows that a real key press reaches Blanc; what
+/// each key does is `BrowserCommandTests`' to check, because presses of ⌘W,
+/// ⇧⌘T and the bracket keys got lost on a reused simulator.
 final class KeyboardShortcutsUITests: XCTestCase {
   private func launch() throws -> XCUIApplication {
     continueAfterFailure = false
@@ -16,43 +19,6 @@ final class KeyboardShortcutsUITests: XCTestCase {
     app.launch()
     XCTAssertTrue(app.buttons["pill.palette"].waitForExistence(timeout: 15))
     return app
-  }
-
-  private func tabCount(_ app: XCUIApplication, is count: Int) {
-    let label = count == 1 ? "1 tab" : "\(count) tabs"
-    let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", label), object: app.buttons["pill.palette"])
-    XCTAssertEqual(XCTWaiter().wait(for: [shown], timeout: 5), .completed, app.buttons["pill.palette"].value as? String ?? "")
-  }
-
-  func testNewCloseAndReopenTabs() throws {
-    let app = try launch()
-    app.typeKey("t", modifierFlags: .command)
-    tabCount(app, is: 3)
-    app.typeKey("w", modifierFlags: .command)
-    tabCount(app, is: 2)
-    app.typeKey("t", modifierFlags: [.command, .shift])
-    tabCount(app, is: 3)
-  }
-
-  func testCommandNumberAndShiftBracketsSwitchTabs() throws {
-    let app = try launch()
-    let site = app.buttons["pill.palette"]
-    func on(_ host: String) {
-      let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", host), object: site)
-      XCTAssertEqual(XCTWaiter().wait(for: [shown], timeout: 5), .completed, site.label)
-    }
-    app.typeKey("2", modifierFlags: .command)
-    on("example.org")
-    app.typeKey("]", modifierFlags: [.command, .shift])
-    on("example.com")
-    app.typeKey("[", modifierFlags: [.command, .shift])
-    on("example.org")
-  }
-
-  func testCommandLOpensThePalette() throws {
-    let app = try launch()
-    app.typeKey("l", modifierFlags: .command)
-    XCTAssertTrue(app.textFields["island.address"].waitForExistence(timeout: 5))
   }
 
   /// The first ↓ lands on the first row, the next on the second, and Return

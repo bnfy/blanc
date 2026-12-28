@@ -12,6 +12,13 @@ every two weeks ([`../chromium-upgrade-schedule.md`](../chromium-upgrade-schedul
 beta" below is kept for the record and isn't used; "The stable release, every two weeks" replaces
 the four-week cycle and its beta soak.
 
+## Blanc 2 launch
+
+Use `2.0.0` for Blanc 2 on Android to match iOS 2.0 and the desktop release.
+When cutting the release tag, take the next available code from the ledger with
+`nextRelease(ledger, '2.0.0')`. The tag supplies both the app version and the Android
+package version.
+
 ## The rules
 
 - **One app, several tracks.** `me.bnfy.blanc` is the only package. Betas go to a testing track
@@ -128,5 +135,7 @@ kill-criteria review (design §8.4). The issue closes itself when the pin reache
 
 Every upload, promotion and rollout change appends to the build's `published` list in
 `ledger.json`: `{track, status, fraction?, date, editId}`. The newest build whose last production
-entry isn't `halted` is what production users get. The tool refuses to send an older build to a
+entry isn't `halted` is what production users get. A change made by hand in Play Console has no
+edit ID, so add its entry yourself with `"source": "play-console"` in place of `editId`, using the
+time from Play Console's activity log. The tool refuses to send an older build to a
 testing track, because its testers would silently get production's higher code instead.

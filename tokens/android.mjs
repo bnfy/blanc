@@ -1,3 +1,10 @@
+// Keep the Android port of #2206 independent of the desktop and iOS rollout.
+// Retire the override when the shared default on main becomes Blanc.
+export function androidSpec({ visualThemes, androidBlanc }) {
+  const { golden, ...others } = visualThemes;
+  return { defaultVisualTheme: 'golden', visualThemes: { golden: androidBlanc ?? golden, ...others } };
+}
+
 // Native Chromium Android. The Kotlin output is used by a different client.
 export function androidThemes({ visualThemes, defaultVisualTheme }) {
   const schemes = Object.entries(visualThemes);

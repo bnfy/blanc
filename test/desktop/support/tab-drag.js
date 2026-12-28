@@ -53,10 +53,19 @@ const rowFor = (list, id) => list.locator(`[data-drag-tab][data-tab-id="${id}"]`
 const headerFor = (list, groupId) => list.locator(`[data-drag-header][data-group-id="${groupId}"]`);
 
 async function boxOf(locator, label) {
-  await locator.scrollIntoViewIfNeeded();
-  const box = await locator.boundingBox();
-  assert.ok(box, `${label} has a rendered box`);
-  return box;
+  // The island redraws its whole list on every tabs:updated, so the row found
+  // can be replaced mid-scroll. Look it up again; anything else still fails.
+  const deadline = Date.now() + 7000;
+  for (;;) {
+    try {
+      await locator.scrollIntoViewIfNeeded();
+      const box = await locator.boundingBox();
+      assert.ok(box, `${label} has a rendered box`);
+      return box;
+    } catch (error) {
+      if (!/not attached to the DOM/.test(error.message) || Date.now() > deadline) throw error;
+    }
+  }
 }
 
 /**

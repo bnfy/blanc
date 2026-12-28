@@ -26,7 +26,7 @@ enum UITestSeed {
   /// `-BlancUITestStartPage`: sync off, one tab on the Start Page.
   static var startPage: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestStartPage") }
   /// `-BlancUITestTwoTabs`: sync off, example.com (current) and example.org.
-  static var twoTabs: Bool { glance || formPage || ProcessInfo.processInfo.arguments.contains("-BlancUITestTwoTabs") }
+  static var twoTabs: Bool { glance || glanceLink || formPage || ProcessInfo.processInfo.arguments.contains("-BlancUITestTwoTabs") }
   /// `-BlancUITestFormPage`: two tabs, the first a local page with a text
   /// field, a count of its loads and its own ⌘Y (no network needed).
   static var formPage: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestFormPage") }
@@ -46,6 +46,41 @@ enum UITestSeed {
     """
   /// The second of two tabs in a Glance card over the first (F34).
   static var glance: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestGlance") }
+  static var glanceLink: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestGlanceLink") }
+  static let glanceSourceHTML = """
+    <title>Walking routes</title><meta name="viewport" content="width=device-width">
+    <body style="font:18px -apple-system;margin:24px;background:#e5ede9;color:#1b3a32">
+    <h1 style="font:600 28px -apple-system">Walking routes</h1><hr>
+    <p><a href="https://example.org/">Read the guide</a></p>
+    <script>
+    const loads = Number(sessionStorage.loads || 0) + 1;
+    sessionStorage.loads = loads;
+    document.body.insertAdjacentHTML('beforeend', '<p>Loaded ' + loads + '</p>');
+    </script>
+    """
+  /// A scrollable local document with a state change that would be lost
+  /// if moving the page from Glance into a full tab reloaded it.
+  static let glanceHTML = """
+    <title>Field notes</title><meta name="viewport" content="width=device-width">
+    <style>
+    body {margin:0; color:#243e38; background:#f6f4ec; font:19px/1.48 Georgia}
+    main {padding:30px 24px; max-width:32em; margin:auto}
+    small {font:600 12px -apple-system; letter-spacing:2px}
+    h1 {font:normal 40px/1.06 Georgia; margin:22px 0}
+    button {border:1px solid #426759; border-radius:24px; padding:10px 18px;
+            color:inherit; background:transparent; font:16px -apple-system}
+    </style>
+    <main><small>FIELD NOTES &nbsp; / &nbsp; 03</small>
+    <h1>A morning on the coast</h1>
+    <button onclick="this.textContent='Saved for later'">Save for later</button>
+    <p>The tide is still out when we reach the headland. A narrow trail winds between the pines,
+    then gives way to a ribbon of pale sand.</p>
+    <p>For the next mile the only tracks we see are a line of little forks where a sandpiper
+    has hurried along the water’s edge.</p>
+    <p>Beyond the point, there is a bench facing the sea. We stop here to watch the boats
+    set out from the harbor, one by one.</p>
+    <h2>The return trail</h2><p style="min-height:75vh">Follow the blue markers back to the village.</p></main>
+    """
   /// Two tabs side by side (F53), restored from the session as at a relaunch.
   static var split: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestSplit") }
   static let pageURL = URL(string: longHost

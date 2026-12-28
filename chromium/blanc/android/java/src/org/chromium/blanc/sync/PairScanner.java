@@ -20,12 +20,14 @@ import android.media.ImageReader;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.Surface;
 import android.view.TextureView;
 import android.widget.Button;
 import android.widget.FrameLayout;
 
 import org.chromium.base.Callback;
+import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
@@ -198,13 +200,19 @@ public final class PairScanner implements SyncSheet.Scanner {
             FrameLayout frame = new FrameLayout(activity);
             mPreview = new TextureView(activity);
             frame.addView(mPreview);
-            Button type = new Button(activity);
+            mDialog.getContext().getTheme().applyStyle(IslandTheme.overlay(), true);
+            Button type = (Button) LayoutInflater.from(mDialog.getContext())
+                    .inflate(R.layout.blanc_walkthrough_primary, frame, false);
             type.setText(R.string.blanc_ios_settings_enter_code);
             type.setAllCaps(false);
             type.setOnClickListener(v -> finish(null));
-            frame.addView(type, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-                    Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+                    Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            int gap = frame.getResources().getDimensionPixelSize(R.dimen.blanc_walkthrough_padding_horizontal);
+            params.setMargins(gap, gap, gap, gap);
+            frame.setFitsSystemWindows(true);
+            frame.addView(type, params);
             mDialog.setContentView(frame);
             mDialog.setOnCancelListener(d -> finish(null));
         }

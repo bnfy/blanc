@@ -19,7 +19,8 @@
         <ScrollView
             android:id="@+id/blanc_walkthrough_scroll"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
 
             <LinearLayout
                 android:id="@+id/blanc_walkthrough_content"

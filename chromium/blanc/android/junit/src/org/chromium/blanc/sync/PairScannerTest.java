@@ -7,6 +7,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import android.graphics.Bitmap;
+
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.WriterException;
 import com.google.zxing.common.BitMatrix;
@@ -25,6 +27,19 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Config(manifest = Config.NONE)
 public class PairScannerTest {
     private static final int SIZE = 400;
+
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void displayedQrRoundTripsThroughTheCameraDecoder() {
+        assertNull(PairLink.qr("blanc-sync:1:never-encode-this"));
+        Bitmap bitmap = PairLink.qr("K7MR-4PX2");
+        int size = bitmap.getWidth();
+        byte[] luma = new byte[size * size];
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) luma[y * size + x] = (byte) bitmap.getPixel(x, y);
+        }
+        assertEquals("K7MR4PX2", PairScanner.match(QrDecoder.decode(luma, size, size, size)));
+    }
 
     // A camera's brightness plane, padded past the width as cameras do.
     private static byte[] frame(String text, int stride) throws WriterException {
