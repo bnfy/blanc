@@ -601,6 +601,21 @@ public class PaletteSheetTest {
         assertEquals(null, loose.getBackground());
     }
 
+    @Test
+    public void aPrivateMatchKeepsItsLabelAndSwitchesToTheExistingTab() {
+        String id = mStore.create("https://private.example/", true, null, -1);
+        mStore.select(mC);
+        PaletteSheet sheet = show();
+        type(sheet, "private");
+        PaletteSheet.Row match = sheet.rows().get(0);
+        assertTrue(match.selected);
+        assertEquals("Private tab · private.example", match.subtitle);
+        assertTrue(match.view.getContentDescription().toString().contains("Private tab"));
+        match.view.performClick();
+        assertTrue(mTabs.privateSelected());
+        assertEquals(id, mTabs.activeId());
+    }
+
     // #1445: what Go does comes first: a strong match, or Search for "…" with the engine.
     @Test
     public void typedTextLeadsWithWhatGoDoes() {
@@ -611,14 +626,21 @@ public class PaletteSheetTest {
         assertEquals(PaletteSheet.RowKind.SEARCH, sheet.rows().get(0).kind);
         assertEquals("Search for \u201ckittencare\u201d", sheet.rows().get(0).title);
         assertEquals("DuckDuckGo", sheet.rows().get(0).subtitle);
+        assertTrue(sheet.rows().get(0).view.isSelected());
+        assertFalse(sheet.rows().get(1).selected);
+        assertEquals("Favorites · https://kittens.example/", sheet.rows().get(1).subtitle);
         assertEquals(List.of("Kitten care"), titles(sheet, PaletteSheet.RowKind.RESULT));
         type(sheet, "research");
         assertEquals(PaletteSheet.RowKind.RESULT, sheet.rows().get(0).kind);
         type(sheet, "example.com");
         assertFalse(titles(sheet, PaletteSheet.RowKind.SEARCH).size() > 0);
+        assertFalse(sheet.rows().get(0).view.isSelected());
+        assertEquals("Open tabs · example.com", sheet.rows().get(0).subtitle);
         // A run of the title's letters is strong: the match comes first and Go opens it.
         type(sheet, "kitten");
         assertEquals("Kitten care", sheet.rows().get(0).title);
+        assertTrue(sheet.rows().get(0).selected);
+        assertFalse(sheet.rows().get(1).view.isSelected());
         assertEquals(PaletteSheet.RowKind.SEARCH, sheet.rows().get(1).kind);
         type(sheet, "kittencare");
         sheet.rows().get(0).view.performClick();
