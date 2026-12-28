@@ -1,0 +1,227 @@
+/* iPhone and iPad. Keep the shared Reader controls, font choices and
+   typography scale. UIKit owns the Island, its glass and the safe area. */
+@font-face {
+  font-family: Allo;
+  src: url('allo.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --paper: #fffdf9;
+  --ink: #241e14;
+  --muted: #695f52;
+  --accent: #b0380b;
+  --orange: #f04a0a;
+  --ui: Allo, -apple-system, sans-serif;
+  --fill: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  --rule: color-mix(in srgb, var(--ink) 13%, transparent);
+  --swatch: linear-gradient(135deg, #fffdf9 50%, #27221b 50%);
+}
+:root[data-theme='light'] { --swatch: #fff; }
+:root[data-theme='sepia'] {
+  --accent: #9a340c;
+  --swatch: #e7c996;
+}
+:root[data-theme='dark'] {
+  --paper: #191714;
+  --ink: #faf4e8;
+  --muted: #c8bfae;
+  --accent: #ffa067;
+  --orange: #ff702f;
+  --swatch: #171513;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='sepia']) {
+    --paper: #191714;
+    --ink: #faf4e8;
+    --muted: #c8bfae;
+    --accent: #ffa067;
+    --orange: #ff702f;
+  }
+}
+
+@media screen {
+  .toolbar {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    padding: 8px max(16px, (100% - 880px) / 2);
+    gap: 8px;
+    border: 0;
+    background: transparent;
+  }
+  .toolbar::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: color-mix(in srgb, var(--paper) 90%, transparent);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  .toolbar > span {
+    display: block;
+    font: 730 17px/1.2 var(--ui);
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+}
+.toolbar, button, select, output {
+  font: 550 16px/1.25 var(--ui);
+  letter-spacing: normal;
+}
+button, select {
+  color: var(--ink);
+  background: var(--fill);
+  border: 0;
+  border-radius: 14px;
+}
+.toolbar > button {
+  display: grid;
+  grid-template-rows: 1fr 0;
+  grid-template-columns: 1fr;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 24px;
+  font-size: 0;
+}
+#exit::before, #exit::after {
+  content: '';
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+#exit::after { transform: rotate(-45deg); }
+#appearanceToggle::before {
+  content: 'Aa' / '';
+  font: 710 19px/1 var(--ui);
+  letter-spacing: -.03em;
+}
+#appearanceToggle[aria-expanded='true'], .toolbar > button:active {
+  color: var(--paper);
+  background: var(--ink);
+}
+#appearance {
+  inset-inline-end: max(12px, (100% - 880px) / 2);
+  top: calc(100% + 2px);
+  width: min(364px, calc(100vw - 24px));
+  padding: 8px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 26px;
+  box-shadow: 0 8px 36px #130f0826, 0 1px 4px #130f080d;
+}
+#appearance > :is(label, .appearance-row) {
+  gap: 8px;
+  margin: 0;
+  padding-block: 9px;
+  overflow-wrap: anywhere;
+}
+#appearance > * + * { border-top: 1px solid var(--rule); }
+select, .font-picker {
+  width: min(58%, 190px);
+  min-width: 0;
+  flex: none;
+}
+select { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; text-align: start; }
+#fontToggle, .font-option { white-space: normal; overflow-wrap: anywhere; }
+#theme { padding-inline-start: 42px; }
+label:has(#theme)::before {
+  content: '';
+  position: absolute;
+  inset-inline-end: calc(min(58%, 190px) - 32px);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px #0002, 0 0 0 1px #fff4;
+  pointer-events: none;
+}
+.font-options {
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px #130f082b;
+}
+.font-option { border-radius: 12px; }
+.font-option:has(:checked) { background: var(--fill); }
+.font-option input { width: 20px; height: 20px; margin: 0; }
+#size { flex: 1 1 96px; height: 44px; min-width: 60px; margin: 0 4px; }
+#sizeValue { min-width: 2ch; text-align: end; font-variant-numeric: tabular-nums; }
+@media (forced-colors: active) {
+  label:has(#theme)::before { display: none; }
+  #theme { padding-inline-start: 12px; }
+  button, select { border: 1px solid ButtonText; }
+}
+
+/* The publisher stays visible as a link. The three strokes echo the
+   hand-drawn sunrise on Blanc's Start Page. */
+main {
+  width: min(var(--width), calc(100% - 2 * clamp(20px, 6vw, 60px)));
+  margin: clamp(24px, 6vw, 68px) auto 0;
+  padding-bottom: 80px;
+  line-height: 1.62;
+  overflow-wrap: anywhere;
+}
+.source, .metadata {
+  margin: 0;
+  color: var(--muted);
+  font: 500 15px/1.45 var(--ui);
+  letter-spacing: normal;
+}
+.source a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 710;
+  text-decoration: none;
+}
+.source a::before {
+  content: '';
+  flex: none;
+  width: 25px;
+  height: 22px;
+  background: var(--orange);
+  clip-path: polygon(0 78%, 7% 15%, 11% 8%, 20% 6%, 26% 12%, 26% 20%, 5% 79%, 0 78%, 23% 80%, 56% 8%, 63% 2%, 71% 1%, 76% 8%, 74% 17%, 28% 82%, 23% 80%, 41% 94%, 85% 43%, 94% 42%, 100% 51%, 96% 61%, 45% 98%, 41% 94%, 23% 80%, 0 78%);
+}
+#title {
+  margin: .18em 0 .44em;
+  font: 825 clamp(1.65em, 9.4vw, 2.55em)/1.08 var(--ui);
+  letter-spacing: -.018em;
+  text-wrap: balance;
+}
+.metadata { text-wrap: pretty; }
+#article {
+  border-top: 1px solid var(--rule);
+  margin-top: 1.22em;
+  padding-top: 1.08em;
+}
+#article > :first-child { margin-top: 0; }
+article :is(h2, h3, h4, h5, h6) {
+  font-family: var(--ui);
+  font-weight: 780;
+  letter-spacing: -.018em;
+  line-height: 1.22;
+  text-wrap: balance;
+  margin: 1.65em 0 .55em;
+}
+article h2 { font-size: 1.35em; }
+article h3 { font-size: 1.16em; }
+a { text-underline-offset: .16em; }
+article img { border-radius: 16px; }
+figcaption { font: 480 14px/1.45 var(--ui); }
+blockquote {
+  margin: 1.65em 0;
+  padding-inline-start: 1em;
+  border-inline-start: 3px solid var(--orange);
+  font-size: 1.08em;
+  line-height: 1.48;
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
+pre { border-radius: 14px; background: var(--fill); }

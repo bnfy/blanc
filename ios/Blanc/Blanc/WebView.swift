@@ -13,11 +13,6 @@ struct WebView: UIViewRepresentable {
     /// beneath it and can still bring their first and last lines clear of it.
     var islandInset: CGFloat = 0
     var islandEdge: VerticalEdge = .bottom
-    /// How far the Island's band reaches in from the screen's edge, safe area
-    /// included. On iOS 26, WebKit lays a site's fixed bars and banners out
-    /// clear of it and fills the band with their color, as Safari does, so
-    /// the Island never sits over a site's own text.
-    var islandCover: CGFloat = 0
     /// The window's safe area. Once `obscuredContentInsets` is set, WebKit
     /// takes it instead of the safe area for where a page sits, so every edge
     /// the Island doesn't cover carries its safe area: the status bar under a
@@ -76,26 +71,29 @@ struct WebView: UIViewRepresentable {
         // its stylesheet reserves space for the controls. Websites keep their
         // normal safe-area adjustment, plus room for the Island.
         webView.scrollView.contentInsetAdjustmentBehavior = startPage ? .never : .automatic
-        WebView.reserveIsland(startPage ? 0 : islandInset, at: islandEdge, in: webView.scrollView)
-        if #available(iOS 26, *) {
-            let cover = startPage ? 0 : islandCover, safe = startPage ? EdgeInsets() : safeArea
-            let rtl = direction == .rightToLeft
-            let insets = UIEdgeInsets(top: islandEdge == .top ? cover : safe.top,
-                                      left: rtl ? safe.trailing : safe.leading,
-                                      bottom: islandEdge == .bottom ? cover : safe.bottom,
-                                      right: rtl ? safe.leading : safe.trailing)
-            if webView.obscuredContentInsets != insets { webView.obscuredContentInsets = insets }
-        }
+        WebView.reserveIsland(startPage ? 0 : islandInset, at: islandEdge, in: webView,
+                              safeArea: startPage ? EdgeInsets() : safeArea, direction: direction)
     }
 
-    /// Kept the same while the Island tucks away, so the page never jumps.
-    static func reserveIsland(_ inset: CGFloat, at edge: VerticalEdge, in scrollView: UIScrollView) {
+    /// Websites and Reader Mode both scroll beneath the Island. Keep their
+    /// sticky controls clear of the full band, even when the safe area alone
+    /// changes (rotation or a move into Split View).
+    static func reserveIsland(_ inset: CGFloat, at edge: VerticalEdge, in webView: WKWebView,
+                              safeArea safe: EdgeInsets, direction: LayoutDirection) {
+        let scrollView = webView.scrollView
         let top = edge == .top ? inset : 0, bottom = edge == .bottom ? inset : 0
-        guard scrollView.contentInset.top != top || scrollView.contentInset.bottom != bottom else { return }
-        scrollView.contentInset.top = top
-        scrollView.contentInset.bottom = bottom
-        scrollView.verticalScrollIndicatorInsets.top = top
-        scrollView.verticalScrollIndicatorInsets.bottom = bottom
+        if scrollView.contentInset.top != top || scrollView.contentInset.bottom != bottom {
+            scrollView.contentInset.top = top
+            scrollView.contentInset.bottom = bottom
+            scrollView.verticalScrollIndicatorInsets.top = top
+            scrollView.verticalScrollIndicatorInsets.bottom = bottom
+        }
+        if #available(iOS 26, *) {
+            let rtl = direction == .rightToLeft
+            let insets = UIEdgeInsets(top: safe.top + top, left: rtl ? safe.trailing : safe.leading,
+                                      bottom: safe.bottom + bottom, right: rtl ? safe.leading : safe.trailing)
+            if webView.obscuredContentInsets != insets { webView.obscuredContentInsets = insets }
+        }
     }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {

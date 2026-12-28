@@ -198,6 +198,7 @@ final class ReaderController: NSObject, WKURLSchemeHandler, WKScriptMessageHandl
         let name = url.path == "/" ? "reader.html" : String(url.path.dropFirst())
         let files = ["reader.html": "reader.html", "reader.js": "reader.js", "reader.css": "reader.css",
                      "reader-content.js": "reader-content.js", "purify.js": "reader-purify.generated.js",
+                     "allo.woff2": "allo-variable-latin.woff2",
                      "instrument.woff2": "instrument-sans-latin-wdth-normal.woff2", "serif.woff2": "source-serif-4-regular.woff2",
                      "inter.woff2": "inter-latin.woff2", "mono.woff2": "jetbrains-mono-latin.woff2",
                      "i18n.js": "i18n.js"]
@@ -214,6 +215,13 @@ final class ReaderController: NSObject, WKURLSchemeHandler, WKScriptMessageHandl
             }
         } else if let filename = files[name], let file = Bundle.main.resourceURL?.appendingPathComponent("pages/" + filename) {
             data = try? Data(contentsOf: file)
+            // Keep the shared reader and its security policy intact. The mobile
+            // rules travel with the app, outside the desktop pages directory.
+            if name == "reader.css",
+               let styles = Bundle.main.url(forResource: "ios-reader", withExtension: "css"),
+               let mobile = try? Data(contentsOf: styles) {
+                data?.append(mobile)
+            }
             mime = BlancPageResolver.mimeType(forFilename: filename)
         }
         guard let data else { urlSchemeTask.didFailWithError(URLError(.fileDoesNotExist)); return }
@@ -228,12 +236,14 @@ struct ReaderWebView: UIViewRepresentable {
     let reader: ReaderController
     var islandInset: CGFloat = 0
     var islandEdge: VerticalEdge = .bottom
+    var safeArea = EdgeInsets()
+
     func makeUIView(context: Context) -> WKWebView {
-        WebView.reserveIsland(islandInset, at: islandEdge, in: reader.webView.scrollView)
         return reader.webView
     }
     func updateUIView(_ view: WKWebView, context: Context) {
-        WebView.reserveIsland(islandInset, at: islandEdge, in: view.scrollView)
+        WebView.reserveIsland(islandInset, at: islandEdge, in: view,
+                              safeArea: safeArea, direction: context.environment.layoutDirection)
     }
 }
 

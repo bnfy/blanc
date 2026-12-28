@@ -1,10 +1,117 @@
 import XCTest
+import SwiftUI
 import WebKit
 import UIKit
 @testable import Blanc
 
 @MainActor
 final class ReaderModeTests: XCTestCase {
+    func testMobileReadingLayoutAndAppearance() async throws {
+        let article: [String: Any] = [
+            "title": "The city before it wakes", "byline": "Mika Reyes",
+            "publishedTime": "2026-06-08T09:00:00.000Z", "images": [String](),
+            "content": """
+                <p>At five in the morning, the only sound on the block is the soft clatter of a baker rolling a rack of bread to the door.</p>
+                <p>I’ve walked this street for years. Until today I’d never noticed the blue tiles above the windows, or the two small birds painted on the sign next door.</p>
+                <h2>A different pace</h2>
+                <p>There’s a short stretch of time when the traffic lights change for no one. That’s when I like to go out.</p>
+                <blockquote><p>To see a familiar place again, try arriving at a different hour.</p></blockquote>
+                <p>By six, the first bus is turning the corner. Someone waves to the driver. The bakery is open.</p>
+                """
+        ]
+        var saved = ReaderAppearance()
+        var exited = false
+        let reader = ReaderController(article: article, sourceURL: try XCTUnwrap(URL(string: "https://fieldnotes.example/city")),
+                                      appearance: saved, saveAppearance: { saved = $0 },
+                                      onExit: { exited = true }, openLink: { _, _ in })
+        let web = try XCTUnwrap(reader.webView)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let wide = scene.traitCollection.userInterfaceIdiom == .pad
+        window.frame = CGRect(x: 0, y: 0, width: wide ? 820 : 390, height: wide ? 1080 : 780)
+        let controller = UIViewController()
+        controller.view.addSubview(web)
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true; reader.dispose() }
+        controller.view.layoutIfNeeded()
+        web.frame = controller.view.safeAreaLayoutGuide.layoutFrame
+        let safe = EdgeInsets(top: 24, leading: 12, bottom: 20, trailing: 0)
+        for edge in [VerticalEdge.top, .bottom] {
+            WebView.reserveIsland(60, at: edge, in: web, safeArea: safe, direction: .leftToRight)
+            XCTAssertEqual(web.scrollView.contentInset.top, edge == .top ? 60 : 0)
+            XCTAssertEqual(web.scrollView.contentInset.bottom, edge == .bottom ? 60 : 0)
+            if #available(iOS 26.0, *) {
+                XCTAssertEqual(web.obscuredContentInsets.top, edge == .top ? 84 : 24)
+                XCTAssertEqual(web.obscuredContentInsets.bottom, edge == .bottom ? 80 : 20)
+                XCTAssertEqual(web.obscuredContentInsets.left, 12)
+            }
+        }
+        // Split panes already exclude the Island and the safe area.
+        WebView.reserveIsland(0, at: .bottom, in: web, safeArea: .init(), direction: .leftToRight)
+        if #available(iOS 26.0, *) { XCTAssertEqual(web.obscuredContentInsets, .zero) }
+
+        for _ in 0..<80 {
+            if (try? await web.evaluateJavaScript("!!document.getElementById('title')?.textContent")) as? Bool == true { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        func verify(_ expression: String, line: UInt = #line) async throws {
+            let ok = try await web.callAsyncJavaScript("""
+                await document.fonts.ready;
+                await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+                return \(expression);
+                """, arguments: [:], in: nil, contentWorld: .page)
+            XCTAssertEqual(ok as? Bool, true, expression, line: line)
+        }
+        func capture(_ name: String) async throws {
+            let shot = try await web.takeSnapshot(configuration: nil)
+            let attachment = XCTAttachment(image: shot)
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        try await verify("""
+            document.fonts.check('20px Allo') && getComputedStyle(document.getElementById('title')).fontFamily.includes('Allo') &&
+            document.documentElement.scrollWidth <= innerWidth &&
+            [...document.querySelectorAll('.toolbar > button')].every(b => b.offsetHeight >= 44 && b.offsetWidth >= 44)
+            """)
+        try await capture("article")
+        _ = try await web.evaluateJavaScript("document.getElementById('appearanceToggle').click()")
+        try await verify("""
+            !document.getElementById('appearance').hidden &&
+            document.getElementById('appearance').scrollWidth <= document.getElementById('appearance').clientWidth
+            """)
+        try await capture("settings")
+        try await verify("""
+            (() => {
+                const preview = document.getElementById('fontSelected');
+                const toggle = document.getElementById('fontToggle');
+                const original = preview.textContent;
+                preview.textContent = 'Avec empattements';
+                const fits = toggle.scrollWidth <= toggle.clientWidth && toggle.scrollHeight <= toggle.clientHeight;
+                preview.textContent = original;
+                return fits;
+            })()
+            """)
+        _ = try await web.evaluateJavaScript("""
+            document.getElementById('theme').value = 'sepia';
+            document.getElementById('size').value = '28';
+            document.getElementById('width').value = 'narrow';
+            document.getElementById('size').dispatchEvent(new Event('change'));
+            document.getElementById('appearanceToggle').click();
+            """)
+        try await verify("""
+            getComputedStyle(document.getElementById('reading')).fontSize === '28px' &&
+            document.getElementById('reading').offsetWidth <= 560 &&
+            document.documentElement.scrollWidth <= innerWidth
+            """)
+        XCTAssertEqual(saved, ReaderAppearance(["theme": "sepia", "size": 28, "width": "narrow"]))
+        try await capture("sepia")
+        _ = try await web.evaluateJavaScript("document.getElementById('exit').click()")
+        for _ in 0..<40 where !exited { try await Task.sleep(for: .milliseconds(25)) }
+        XCTAssertTrue(exited)
+    }
+
     func testAppearanceValidationAndPrivateWrites() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
