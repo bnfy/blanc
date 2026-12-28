@@ -105,6 +105,15 @@ import XCTest
         XCTAssertFalse(m.offersSpacesButton)
     }
 
+    func testRecentlyDeletedSpaceKeepsSwitcherAvailableOutsidePrivateTabs() throws {
+        let m = manager()
+        let work = try m.createSpace(name: "Work", color: "#426c4c", symbol: "briefcase")
+        m.deleteSpace(work)
+        XCTAssertTrue(m.offersSpacesButton, "Recently Deleted stays reachable after deleting the last Space")
+        m.createTab(isPrivate: true)
+        XCTAssertFalse(m.offersSpacesButton)
+    }
+
     func testSpacesButtonClosesThePaletteBeforeTheSpacesCardOpens() throws {
         let m = manager()
         _ = try m.createSpace(name: "Work", color: "#426c4c", symbol: "briefcase")

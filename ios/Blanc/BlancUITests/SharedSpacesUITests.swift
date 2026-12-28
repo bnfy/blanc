@@ -36,8 +36,7 @@ final class SharedSpacesUITests: XCTestCase {
     let app = launch("-BlancUITestSharedSpaces")
     openSync(app)
     let toggle = app.switches["sync.spaces"]
-    XCTAssertTrue(toggle.appears(within: 5))
-    app.collectionViews.firstMatch.swipeUp()
+    XCTAssertTrue(app.reveal(toggle))
     XCTAssertEqual(toggle.value as? String, "0", "off by default")
     XCTAssertTrue(element(app, "sync.spaces.waiting").appears(within: 10), "the library's Space is waiting")
     toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
@@ -70,8 +69,8 @@ final class SharedSpacesUITests: XCTestCase {
     let app = launch("-BlancUITestSharedSpaces")
     openSync(app)
     let toggle = app.switches["sync.spaces"]
-    XCTAssertTrue(toggle.appears(within: 5))
-    app.collectionViews.firstMatch.swipeUp()
+    XCTAssertTrue(app.reveal(toggle))
+    XCTAssertTrue(element(app, "sync.spaces.waiting").appears(within: 10))
     toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
     let reading = app.buttons["sharedSpaces.row.Reading"]
     XCTAssertTrue(reading.appears(within: 5))

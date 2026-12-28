@@ -11,6 +11,13 @@ final class SpacesUITests: XCTestCase {
     return app
   }
 
+  private func capture(_ name: String) {
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.name = name
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
   private func openGrid(_ app: XCUIApplication) {
     let start = app.buttons["pill.palette"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -250)))
@@ -43,6 +50,7 @@ final class SpacesUITests: XCTestCase {
     let field = app.textFields["group.nameField"]
     XCTAssertTrue(field.appears(within: 5))
     field.clearAndType("Reading")
+    capture("Group editor")
     app.buttons["group.nameSave"].tap()
     XCTAssertTrue(app.descendants(matching: .any)["group.header.Reading"].appears(within: 5))
 
@@ -111,6 +119,8 @@ final class SpacesUITests: XCTestCase {
     spaces.tap()
     let work = app.buttons["spaces.row.Work"]
     XCTAssertTrue(work.appears(within: 5))
+    XCTAssertTrue(app.buttons["spaces.new"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+    capture("Space switcher")
     work.tap()
     let site = app.buttons["pill.palette"]
     let edu = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "example.edu"), object: site)
@@ -140,6 +150,15 @@ final class SpacesUITests: XCTestCase {
     XCTAssertTrue(name.appears(within: 5))
     name.tap()
     name.typeText("Reading")
+    let sky = app.buttons["space.color.sky"]
+    let book = app.buttons["space.symbol.book"]
+    XCTAssertTrue(app.reveal(sky))
+    sky.tap()
+    XCTAssertTrue(sky.isSelected)
+    XCTAssertTrue(app.reveal(book))
+    book.tap()
+    XCTAssertTrue(book.isSelected)
+    capture("Space editor")
     app.buttons["space.save"].tap()
     XCTAssertTrue(name.waitForNonExistence(timeout: 5))
     let spaces = app.paletteSpacesButton()
