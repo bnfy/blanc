@@ -98,7 +98,9 @@ for (const [channel, host, debArch, rpmArch] of [
   });
 }
 
-test('seven Ink installer icons regenerate byte for byte', t => {
+test('all seven Sunrise 2 icons regenerate and the Linux installer takes them from Browser', t => {
+  const gn = fs.readFileSync(path.join(patchedInstaller(t), 'chrome/installer/linux/BUILD.gn'), 'utf8');
+  assert.ok(gn.includes('//blanc/branding/browser/product_logo_${size}.png'));
   const dest = temp(t);
   execFileSync(process.execPath, [path.join(chromium, 'linux/generate-icons.mjs'), '--output', dest]);
   for (const size of [16, 24, 32, 48, 64, 128, 256]) {
@@ -106,7 +108,7 @@ test('seven Ink installer icons regenerate byte for byte', t => {
     const image = fs.readFileSync(path.join(dest, name));
     assert.equal(image.readUInt32BE(16), size);
     assert.equal(image.readUInt32BE(20), size);
-    assert.deepEqual(image, fs.readFileSync(path.join(branding, name)));
+    assert.deepEqual(image, fs.readFileSync(path.join(chromium, 'blanc/branding/browser', name)));
   }
 });
 

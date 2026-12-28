@@ -1,8 +1,8 @@
 {
   "note": "Blanc Beta’s Dock images, rendered by render-dock-icons.mjs from the packages branding/release/icon-manifest.json pins. The bundle icon and catalog are branding/release’s.",
   "dock": {
-    "Ink-light.png": "f45625bca649b2a97c8627bfd2c86bbe009ef3c0da111e46d52758408a44550d",
-    "Ink-dark.png": "2b99ebf67aff0579de793dd22c2a09a7df04a647162911cc8257e26860bec33d",
+    "Ink-light.png": "c5526906e33eea21ef555cd6db38d070eb4df566a8ebf586bd48bed0cfe76028",
+    "Ink-dark.png": "12e1e4f126839a9b0dae8cf8fcc9577ea7016e39d26cd52f2f8d0be3e0dc8413",
     "Blanc2-light.png": "8410f6cf627aa5cfa9c35f4dd5cc2ca203c09a413cb49e77314657ec2400d17a",
     "Blanc2-dark.png": "d1119040a9acf942447dd6377efd9a7077f0ed36003ad65a5abb4af15f4f3809",
     "Blanc2Cream-light.png": "e3ac850076ff26da4b2407a60ff52ff682897f470ee65ba3406764b70791625e",
