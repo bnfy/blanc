@@ -525,6 +525,7 @@ final class TabsManager {
         }
         settingsStore.update(walkthroughCompletedVersion: WalkthroughFlow.version)
         settingsStore.flush()
+        if glanceIntroPending { openGlanceIntro() }
     }
 
     /// Only web pages can be Favorites; Blanc's own pages can't.
@@ -727,6 +728,7 @@ final class TabsManager {
     /// A link from another app (`IncomingLinks`): a new ordinary tab, never
     /// private, made current over whatever sheet was open.
     func openIncomingLink(_ url: URL, allowAppRedirect: Bool = true) {
+        glanceIntroPending = false
         isPalettePresented = false
         settingsDestination = nil
         let previous = activeTabId
@@ -1134,6 +1136,36 @@ final class TabsManager {
     }
 
     // MARK: Glance (F34)
+
+    static let glanceIntroURL = URL(string: "blanc://glance/")!
+    @ObservationIgnored private var glanceIntroPending = false
+
+    /// The App Store event uses a real, local Glance tab. Leave onboarding
+    /// and its privacy choices alone, then consume the request exactly once.
+    func openGlanceIntro() {
+        glanceIntroPending = walkthrough.current != nil
+        guard !glanceIntroPending else { return }
+
+        isPalettePresented = false
+        isSpacesMenuPresented = false
+        settingsDestination = nil
+        incomingLinkCount += 1
+
+        // A split cannot host a card. Keep both panes together and give the
+        // introduction a Start Page in the same browsing mode instead.
+        let isPrivate = activeTab?.isPrivate ?? false
+        if activeSplit != nil || activeTab == nil { createTab(isPrivate: isPrivate) }
+        if activeTab?.currentURL == Self.glanceIntroURL {
+            closeGlance()
+            return
+        }
+        guard glanceTab?.currentURL != Self.glanceIntroURL else { return }
+        let reference = glanceCandidates.first { $0.currentURL == Self.glanceIntroURL }
+        let id = reference?.id ?? createTab(url: Self.glanceIntroURL, title: SyncCopy.text("ios.glanceIntro.title"),
+                                           isPrivate: isPrivate, quiet: true)
+        showInGlance(id)
+        UIAccessibility.post(notification: .announcement, argument: SyncCopy.text("ios.glanceIntro.title"))
+    }
 
     /// The tab shown in the Glance card over the current page. It's an
     /// ordinary open tab: closing the card leaves it open, as on desktop.

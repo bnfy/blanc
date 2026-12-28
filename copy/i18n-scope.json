@@ -173,6 +173,10 @@
       "state": "guarded",
       "allow": []
     },
+    "src/renderer/pages/glance.html": {
+      "state": "guarded",
+      "allow": []
+    },
     "src/renderer/pages/shortcuts.html": {
       "state": "guarded",
       "allow": []

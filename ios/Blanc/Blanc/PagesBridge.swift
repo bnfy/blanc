@@ -239,7 +239,7 @@ final class PagesBridge: NSObject, WKScriptMessageHandler {
       // The utility pages open as ordinary tabs above the Island, not as
       // desktop's card over a scrim. Marked before any page script runs:
       // sheet.js and history.js read the mark, ios-pages.css draws the page.
-      if (typeof document !== 'undefined' && ['history', 'bookmarks', 'shortcuts', 'downloads'].indexOf(host) !== -1) {
+      if (typeof document !== 'undefined' && ['history', 'bookmarks', 'shortcuts', 'downloads', 'glance'].indexOf(host) !== -1) {
         const root = document.documentElement;
         root.dataset.platform = 'ios';
         const viewport = document.createElement('meta');
