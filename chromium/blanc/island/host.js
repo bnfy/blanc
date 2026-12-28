@@ -336,6 +336,13 @@
     const behind = hostRoot.dataset.nativeGlass === 'on' && !hostRoot.hasAttribute('data-strip-hidden');
     window.BlancBandBackdrop.paint(behind ? null : spec);
     syncBandColor();
+    // The menu button (Windows and Linux) sits on the wallpaper itself, which
+    // can be a daytime picture in dark mode or a night one in light mode.
+    const stripRoot = strip.contentDocument?.documentElement;
+    if (stripRoot) {
+      if (shown) stripRoot.dataset.bandTone = hostRoot.dataset.bandTone;
+      else delete stripRoot.dataset.bandTone;
+    }
   }
 
   // The band's color, for Chromium's infobars (owner, 2026-11-14: they are

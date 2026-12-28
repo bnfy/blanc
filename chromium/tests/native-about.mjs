@@ -22,7 +22,8 @@ const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-about-'));
 const visible=()=>assertRendering(e=>f.host.eval(e));
 // Chromium's own words that stay: its copyright holder and the project it credits.
-const KEPT=/The Chromium Authors|Chromium open source project/g;
+// The credits, and the trust receipt's Runtime row, which names the version on purpose.
+const KEPT=/The Chromium Authors|Chromium open source project|Runtime\s+Chromium [\d.]+/g;
 // The About page as a person reads it: its text through every shadow root,
 // and which of Blanc's rows it shows.
 const read=()=>inSettings(w,'help',async(a,d)=>{
@@ -44,7 +45,7 @@ try{
  const stray=about.text.replace(KEPT,'').match(/.{0,30}\bChromium\b.{0,30}/g)??[];
  result.stray=stray;
  assert.match(about.text,/\bBlanc\b/,'About names the browser Blanc');
- assert.deepEqual(stray,[],'About names Chromium only in its credits');
+ assert.deepEqual(stray,[],'About names Chromium only in its credits and the Runtime row');
  result.checks.push('About names the browser Blanc and keeps Chromium\'s credits');
 
  assert.equal(about.importRow,true,'the released app can be imported on this platform');
