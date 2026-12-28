@@ -41,6 +41,7 @@ Page instfiles
 Var blanc1 ; Blanc 1's folder, or empty when it is gone already
 Var blanc2 ; Blanc 2's program
 Var own    ; a shortcut to Blanc 2, to copy over Blanc 1's
+Var suffix ; what Chromium ends this person's names with: ".<code>", or empty
 
 !macro LANGUAGE NAME FILE INSTALLING FAILED
   LoadLanguageFile "${NSISDIR}\Contrib\Language files\${FILE}.nlf"
@@ -171,8 +172,15 @@ Function findOwn
   ${If} $4 == $blanc2
     Return
   ${EndIf}
-  ; Chromium ends the app id as it ends its browser entry: ".<this person's code>".
-  StrCpy $R3 "${APP_ID}"
+  StrCpy $own "$PLUGINSDIR\own.lnk"
+  CreateShortCut "$own" "$blanc2"
+  WinShell::SetLnkAUMI "$own" "${APP_ID}$suffix"
+FunctionEnd
+
+; Chromium ends its app id, its ProgID and its browser entry alike, so the
+; browser entry tells the rest.
+Function findSuffix
+  StrCpy $suffix ""
   StrLen $6 "${APP_NAME}."
   StrCpy $R2 0
   ${Do}
@@ -183,15 +191,25 @@ Function findOwn
     StrCpy $7 $5 $6
     ${If} $7 == "${APP_NAME}."
       StrCpy $5 $5 "" $6
-      StrCpy $R3 "${APP_ID}.$5"
+      StrCpy $suffix ".$5"
       ${ExitDo}
     ${EndIf}
     IntOp $R2 $R2 + 1
   ${Loop}
-  StrCpy $own "$PLUGINSDIR\own.lnk"
-  CreateShortCut "$own" "$blanc2"
-  WinShell::SetLnkAUMI "$own" "$R3"
 FunctionEnd
+
+; Windows asks which app opens a link once a new browser is installed, and the
+; link is lost if that question is closed. Someone whose links Blanc 1 opened
+; has answered it: Blanc 2 goes on the list of browsers Windows has asked about
+; (owner, 2026-12-28). The list isn't documented. If Windows stops reading it,
+; the question is back and nothing else changes.
+!macro MarkSeen SCHEME
+  ReadRegStr $0 HKCU "Software\Microsoft\Windows\Shell\Associations\UrlAssociations\${SCHEME}\UserChoice" "ProgId"
+  ${If} $0 == "BlancURL"
+    StrCpy $1 "_${SCHEME}" ; "$suffix_" would name another variable
+    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\ApplicationAssociationToasts" "${PROG_ID}$suffix$1" 0
+  ${EndIf}
+!macroend
 
 !macro GiveShortcut FILE
   StrCpy $3 "${FILE}"
@@ -283,6 +301,9 @@ Section
     WriteRegStr HKCU "${LINKS}\DefaultIcon" "" "$blanc2,0"
     WriteRegStr HKCU "${LINKS}\Application" "ApplicationIcon" "$blanc2,0"
   ${EndIf}
+  Call findSuffix
+  !insertmacro MarkSeen "http"
+  !insertmacro MarkSeen "https"
   Call findOwn
   !insertmacro GiveShortcut "$SMPROGRAMS\Blanc.lnk"
   !insertmacro GiveShortcut "$DESKTOP\Blanc.lnk"
@@ -325,10 +346,12 @@ Section
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0x1000, p 0, p 0)' ; SHCNE_ASSOCCHANGED, SHCNF_FLUSH
 
   ; Blanc 1's downloads. This program is in there and can't remove itself while
-  ; it runs, so Windows takes the rest away at the next sign-in.
+  ; it runs, so a hidden command does, trying for about a minute.
+  SetOutPath "$TEMP"
   RMDir /r "$LOCALAPPDATA\blanc-updater"
   ${If} ${FileExists} "$LOCALAPPDATA\blanc-updater\*.*"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\RunOnce" "Blanc 1 downloads" '"$SYSDIR\cmd.exe" /c rd /s /q "$LOCALAPPDATA\blanc-updater"'
+    System::Call 'kernel32::SetEnvironmentVariable(t "BLANC_1_DOWNLOADS", t "$LOCALAPPDATA\blanc-updater")'
+    ExecShell "" "$SYSDIR\cmd.exe" '/c for /l %i in (1,1,30) do if exist "%BLANC_1_DOWNLOADS%" (ping -n 3 127.0.0.1 >nul & rd /s /q "%BLANC_1_DOWNLOADS%")' SW_HIDE
   ${EndIf}
   ${Log} "Moved"
   SetErrorLevel 0

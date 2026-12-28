@@ -23,7 +23,7 @@ const out = path.resolve(resultsFolder);
 if (fs.existsSync(out)) throw Error('Refusing to overwrite earlier results');
 fs.mkdirSync(out, {recursive: true});
 const candidate = JSON.parse(fs.readFileSync(path.join(candidateFolder, 'candidate.json'), 'utf8'));
-const {folder, appName, appId, clientKey, names} = moveNames(candidate.channel);
+const {folder, appName, appId, progId, clientKey, names} = moveNames(candidate.channel);
 const ownLink = {beta: 'blanc-beta', release: 'blanc-browser'}[candidate.channel]; // windows/identity.md
 
 const {APPDATA, LOCALAPPDATA, USERPROFILE} = process.env;
@@ -38,6 +38,8 @@ const blanc2 = path.join(application, 'chrome.exe');
 const startMenu = path.join(APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs');
 const pins = path.join(APPDATA, 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar');
 const shortcuts = {start: path.join(startMenu, 'Blanc.lnk'), desktop: path.join(USERPROFILE, 'Desktop', 'Blanc.lnk'), pin: path.join(pins, 'Blanc.lnk')};
+const downloads = path.join(LOCALAPPDATA, 'blanc-updater');
+const TOASTS = `${HKCU}\\Software\\Microsoft\\Windows\\CurrentVersion\\ApplicationAssociationToasts`;
 const updater = updaterFolder(LOCALAPPDATA, names);
 const moveLog = path.join(os.tmpdir(), 'blanc-2-move.log');
 
@@ -110,8 +112,12 @@ const icons = () => [pins, path.dirname(shortcuts.desktop)].flatMap(tree).filter
 
 const start = (installer = moveInstaller) => {
   fs.rmSync(moveLog, {force: true});
-  // Exactly what Blanc 1.57 runs (src/main/blanc-2-updater.js on main).
-  const child = spawn(path.resolve(installer), ['--updated', '/S', '--force-run'], {stdio: 'ignore'});
+  // Exactly what Blanc 1.57 runs (src/main/blanc-2-updater.js on main), from
+  // its own download folder, which has to go too.
+  const downloaded = path.join(downloads, 'pending', 'Blanc-2-Move.exe');
+  fs.mkdirSync(path.dirname(downloaded), {recursive: true});
+  fs.copyFileSync(path.resolve(installer), downloaded);
+  const child = spawn(downloaded, ['--updated', '/S', '--force-run'], {stdio: 'ignore'});
   child.ended = new Promise(resolve => child.once('exit', resolve));
   return child;
 };
@@ -166,6 +172,9 @@ async function moved(before) {
       linksAsItsOwn: regValues(LINK_COMMAND)?.['(Default)'] === regValues(`${HKCU}\\Software\\Classes\\${ownLink}\\shell\\open\\command`)?.['(Default)'],
       shortcuts: Boolean(own?.app?.startsWith(`${appId}.`)) && own.target.toLowerCase() === blanc2.toLowerCase()
         && Object.entries(given).every(([name, link]) => link ? same(link, own) : !before.icons.includes(shortcuts[name])),
+      downloadsRemoved: await until(() => !fs.existsSync(downloads), 40),
+      // Nobody chose Blanc as their browser on this machine, so Windows' own question stays.
+      stillAsksAboutLinks: !Object.keys(regValues(TOASTS) ?? {}).some(name => name.startsWith(progId)),
       noNewIcons: same(icons(), before.icons),
       tabHandoff: (regValues(HANDOFF_COMMAND)?.['(Default)'] ?? null) === (candidate.channel === 'release' ? `"${blanc2}" --single-argument %1` : null),
       oneBlancListed: same(listed(), [appName]),

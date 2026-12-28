@@ -39,6 +39,8 @@ test('each channel is moved to under its own names', () => {
   assert.equal(release.clientKey, 'Software\\Bananify\\Update\\Clients\\{95fdeaa7-2e3d-49d0-ad8b-a7d06b44fdb1}');
   assert.equal(release.tag, 'appguid={95fdeaa7-2e3d-49d0-ad8b-a7d06b44fdb1}&appname=Blanc&needsadmin=false&installdataindex=move');
   assert.equal(release.appId, 'BlancBrowser');
+  assert.equal(release.progId, 'BlancHTM');
+  assert.equal(beta.progId, 'BlancBetHTM');
   assert.equal(beta.folder, 'Blanc Beta');
   assert.match(beta.tag, /^appguid=\{459fd3cf-[^}]+\}&appname=Blanc%20Beta&needsadmin=false&installdataindex=move$/);
 });

@@ -51,16 +51,17 @@ export function removalScript(entries) {
 // channelNames() knows only the channels with a candidate; release has none yet.
 const RELEASE = {product: 'Blanc Browser', appName: 'Blanc'};
 const APP_IDS = {preview: 'BlancPrototype', beta: 'BlancBeta', release: 'BlancBrowser'};
+const RELEASE_PROG_ID = 'BlancHTM';
 
 // Free space the move asks for before it starts: an estimate, from the sizes of
 // the setup, its unpacked copies and the installed browser. Not yet measured.
 const MEGABYTES_NEEDED = 2500;
 export function moveNames(channel) {
-  const {product, appName} = channel === 'release' ? RELEASE : channelNames(channel);
+  const {product, appName, progId = RELEASE_PROG_ID} = channel === 'release' ? RELEASE : channelNames(channel);
   const shared = fs.readFileSync(path.join(branding, 'win-beta/updater.gni'), 'utf8');
   const own = channel === 'release' ? fs.readFileSync(path.join(branding, 'win-release/updater.gni'), 'utf8') : '';
   const names = updaterNames(own + shared);
-  return {folder: product, appName, appId: APP_IDS[channel], names, clientKey: clientsKey(names).replace(/^HKEY_CURRENT_USER\\/, ''), tag: `${installTag(names, appName)}&installdataindex=move`}; // OfflineManifest.gup
+  return {folder: product, appName, appId: APP_IDS[channel], progId, names, clientKey: clientsKey(names).replace(/^HKEY_CURRENT_USER\\/, ''), tag: `${installTag(names, appName)}&installdataindex=move`}; // OfflineManifest.gup
 }
 
 async function main() {
@@ -72,7 +73,7 @@ async function main() {
   for (const name of ['channel', 'version', 'setup', 'blanc1', 'output']) if (!options[name]) throw new Error(`--${name} is required`);
   if (!/^\d+(\.\d+){3}$/.test(options.version)) throw new Error('--version is the browser\'s own four-part version');
   if (process.platform !== 'win32') throw new Error('The move installer is built on Windows');
-  const {folder, appName, appId, clientKey, tag} = moveNames(options.channel);
+  const {folder, appName, appId, progId, clientKey, tag} = moveNames(options.channel);
   const sevenZip = path.join(process.env.ProgramFiles, '7-Zip', '7z.exe');
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-2-move-'));
   try {
@@ -85,7 +86,7 @@ async function main() {
     const toolset = createRequire(import.meta.url)('app-builder-lib/out/toolsets/windows.js');
     const {path: makensis, env} = await toolset.getMakeNsisPath(null);
     const defines = {VERSION: options.version, OUTPUT: path.resolve(options.output), SETUP: path.resolve(options.setup),
-      ICON: path.join(branding, 'win/blanc.ico'), BLANC_1_FILES: files, FOLDER: folder, APP_NAME: appName, APP_ID: appId, CLIENT_KEY: clientKey, TAG: tag, MEGABYTES_NEEDED,
+      ICON: path.join(branding, 'win/blanc.ico'), BLANC_1_FILES: files, FOLDER: folder, APP_NAME: appName, APP_ID: appId, PROG_ID: progId, CLIENT_KEY: clientKey, TAG: tag, MEGABYTES_NEEDED,
       ...(options.channel === 'release' ? {TAKES_TAB_HANDOFF: 1} : {})};
     execFileSync(makensis, ['-V2', '-WX', '-INPUTCHARSET', 'UTF8', ...Object.entries(defines).map(([name, value]) => `-D${name}=${value}`),
       `-X!addplugindir /x86-unicode "${path.join(await toolset.getNsisPluginsPath(null), 'x86-unicode')}"`,
