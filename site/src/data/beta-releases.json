@@ -1,5 +1,84 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.36",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.36",
+    "name": "Blanc Beta 2.0.0-beta.36",
+    "publishedAt": "2026-12-28T20:29:48.000Z",
+    "humanDate": "December 28, 2026",
+    "machineDate": "2026-12-28",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.36",
+    "anchor": "beta-mac-2-0-0-beta-36",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Ping shows again in the small Blancmail button on the Start Page."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "If the ad blocker is slow to start, Blanc now tries again by itself instead of leaving every page blocked."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play in Blanc Beta. A notice offers to install Blanc Player, a small companion app, and opens the page there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.35",
     "product": "beta",
     "platform": "mac",
