@@ -272,6 +272,7 @@ main {
 #article > :first-child { margin-top: 0; }
 article :is(h2, h3, h4, h5, h6) {
   font-family: var(--ui);
+  font-size: 1em;
   font-weight: 780;
   letter-spacing: -.018em;
   line-height: 1.22;
