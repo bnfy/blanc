@@ -4620,8 +4620,12 @@
     "source": "sha256:59e3737387e9f89af587322f024968bef731f8f98e10ac86a87c8227fe1d862e"
   },
   "settings.help.blancConnectsToWebsites": {
-    "message": "O Blanc se conecta aos sites que você abre, ao GitHub para atualizações do app e ao blanc.day para saber quando o Blanc 2 está pronto. As pesquisas e as sugestões ativadas vão para o provedor de pesquisa escolhido; as consultas de DNS usam o sistema ou o provedor de DNS escolhido. Escolher o Google envia ao Google as pesquisas e os começos de sugestões elegíveis.",
-    "source": "sha256:ce4daebbb3cde19692e831efa168c557c952eaa03563af26008464b31ec0e6c9"
+    "message": "O Blanc se conecta aos sites que você abre e ao GitHub para atualizações do app. As pesquisas e as sugestões ativadas vão para o provedor de pesquisa escolhido; as consultas de DNS usam o sistema ou o provedor de DNS escolhido. Escolher o Google envia ao Google as pesquisas e os começos de sugestões elegíveis.",
+    "source": "sha256:95664b26717f6704fbcdaafbe2c9e17f89639b8a5f25a89d53bf92ba3731447e"
+  },
+  "settings.help.blancAsksAboutBlanc2": {
+    "message": "O Blanc também pergunta ao blanc.day se o Blanc 2 está pronto para você.",
+    "source": "sha256:d4b122dafd800184bdbb714b79e481a935dba88307d31c8618ffe02be0251528"
   },
   "settings.help.enabledUsageMeasurementGoes": {
     "message": "A medição de uso ativada vai para um coletor da Cloudflare do próprio Blanc e, quando configurado, para o espelho dele no Google Analytics. Sync, Patron, 1Password e a transferência de abas fazem conexões separadas quando configurados ou solicitados. Isto descreve o comportamento; não é um monitor de rede ao vivo.",
