@@ -60,6 +60,16 @@ test('the Player notice strings carry six languages and {site}', async () => {
   for (const lang of languages) assert.match(own['protectedMedia.player.always'][lang], /\{site\}/);
   assert.equal(own['protectedMedia.player.title'].en, "Blanc can't play this video");
   assert.equal(own['protectedMedia.player.body'].en, 'Protected video plays in Blanc Player, a small companion app.');
+  // Where only sound was blocked, the same notice speaks of a song.
+  assert.equal(own['protectedMedia.player.song.title'].en, "Blanc can't play this song");
+  assert.equal(own['protectedMedia.player.song.body'].en, 'Protected music plays in Blanc Player, a small companion app.');
+  for (const key of ['protectedMedia.title', 'protectedMedia.body', 'protectedMedia.player.title', 'protectedMedia.player.body', 'protectedMedia.player.privateBody']) {
+    const song = own[key.replace(/([^.]+)$/, 'song.$1')];
+    for (const lang of languages) {
+      assert.ok(song?.[lang], `${key} for a song, ${lang}`);
+      assert.doesNotMatch(song[lang], /vid[eéê]o/i);
+    }
+  }
   assert.equal(own['protectedMedia.player.always'].en, 'Always for {site}');
   assert.equal(own['protectedMedia.player.open'].en, 'Open in Blanc Player');
   assert.equal(own['protectedMedia.player.get'].en, 'Get Blanc Player');

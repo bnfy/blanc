@@ -29,6 +29,15 @@ export const LIMITATIONS = {
   'no-drm-handoff': 'Protected video, such as Netflix or Spotify.',
   'production-sync-real-device': 'Sync checked against the live Sync service.',
 };
+// The redesigned Download page describes the same limitations under “What to know”.
+// Recognize only the reviewed sentences. New wording still needs review.
+const DOWNLOAD_LIMITATIONS = {
+  'no-drm-handoff': 'Use a separate app for Netflix or Spotify.',
+  'production-sync-real-device': 'Sync is still in testing. Check your settings before pairing.',
+};
+function limitationFor(text) {
+  return Object.keys(LIMITATIONS).find(g => text === LIMITATIONS[g] || text === DOWNLOAD_LIMITATIONS[g]);
+}
 const STANDING_EVIDENCE = {
   'no-drm-handoff': "Listed under 'Not in this beta yet'. The beta ships without Widevine (enable_widevine = false); the no-drm-handoff gate is waived under the owner's standing decision of 2026-11-14 (release.json gateWaivers).",
   'production-sync-real-device': "Listed under 'Not in this beta yet'. production-sync-real-device is waived under the owner's standing decision of 2026-11-14 (release.json gateWaivers); the release notes keep the caution that Sync isn't checked end to end.",
@@ -84,7 +93,7 @@ export function siteFiles({ r, appcast, dmg, published, publishedAt, files, stan
   const prev = JSON.parse(files.prevLedger);
   equal(prev.release, before.version, 'the previous claims ledger is not the site\'s current beta');
   // The page lists exactly these limitations; a change in waivers changes its text.
-  const shown = Object.entries(LIMITATIONS).filter(([, text]) => prev.claims.some(c => c.text === text)).map(([g]) => g).sort();
+  const shown = prev.claims.map(c => limitationFor(c.text)).filter(Boolean).sort();
   const listed = listedLimits(standing, r.gateWaivers ?? {}).filter(g => LIMITATIONS[g]).sort();
   equal(listed, shown, 'the release\'s waivers differ from the limitations the page lists; the page text changes, so this PR needs the owner');
 
@@ -113,11 +122,13 @@ export function siteFiles({ r, appcast, dmg, published, publishedAt, files, stan
     claims: prev.claims.map(c => {
       if (c.field) { check(fresh[c.field], `the claims ledger has an unknown field ${c.field}`); return fresh[c.field]; }
       if (legacy && c.text.startsWith(LEGACY_REQUIREMENT)) return { text: `${LEGACY_REQUIREMENT}${r.version}`, evidence: fresh.requirement.evidence };
-      const gate = Object.keys(LIMITATIONS).find(g => LIMITATIONS[g] === c.text);
+      const gate = limitationFor(c.text);
       if (!gate) return c;
       const evidence = r.gateWaivers?.[gate] ? STANDING_EVIDENCE[gate] : PASSED_EVIDENCE[gate];
       check(evidence, `no evidence text for the limitation: ${gate}`);
-      return { text: c.text, evidence };
+      return { text: c.text, evidence: c.text === DOWNLOAD_LIMITATIONS[gate]
+        ? evidence.replace("Listed under 'Not in this beta yet'.", "Listed under 'What to know'.")
+        : evidence };
     }),
   };
   if (legacy) check(ledger.claims.some(c => c.text === `${LEGACY_REQUIREMENT}${r.version}`), 'the claims ledger has no requirement line');

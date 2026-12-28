@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import TabSections from '../blanc/island/tab-sections.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PAGES = path.join(ROOT, 'blanc/island/pages');
@@ -58,4 +59,12 @@ test('Canvas takes the visual theme instead of a palette of its own', () => {
     assert.doesNotMatch(value, /#[0-9a-f]{3,8}\b|light-dark\(|rgb\(/i, `--pt-${name} names a color of its own`);
     assert.match(value, /var\(--(canvas|surface|muted-surface|separator|ink|secondary)\)/, `--pt-${name} follows the theme`);
   }
+});
+
+test('Canvas shows its public address in the Island only for the internal editor', () => {
+  const url = 'chrome://blanc-prototype/pages/paint.html';
+  assert.equal(TabSections.locationLabel(url), 'blanc://canvas');
+  assert.equal(TabSections.locationLabel(url + '?private=1#paper', {stripWww: true}), 'blanc://canvas');
+  assert.equal(TabSections.locationLabel(url + '.other'), 'blanc-prototype');
+  assert.equal(TabSections.locationLabel('https://blanc-prototype/pages/paint.html'), 'blanc-prototype');
 });

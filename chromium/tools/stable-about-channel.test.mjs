@@ -22,6 +22,14 @@ test('patch 0152 follows 0151 in the desktop lane', () => {
   assert.equal(patches.indexOf(NAME), patches.indexOf('patches/0151-blanc-windows-linux-stable.patch') + 1);
 });
 
+test('the desktop version page uses the Blanc 2 lockup in the page ink', () => {
+  const html = added('components/webui/version/resources/about_version.html');
+  const mark = read('blanc/island/pages/blanc-2-wordmark-light.svg');
+  const shapes = svg => svg.slice(svg.indexOf('<g '), svg.indexOf('</svg>')).replace(/>\s+</g, '><').trim();
+  assert.equal(shapes(html), shapes(mark).replace('#24211F', 'currentColor'));
+  assert.match(html, /role="img" aria-label="\$i18n\{logo_alt_text\}"/);
+});
+
 test('only a release build carries a version of its own', () => {
   const gn = read('blanc/BUILD.gn');
   assert.match(gn, /source_set\("release_version"\) \{[^}]*_version = ""\n  if \(blanc_release_channel\) \{\n    _version = blanc_release_version\n  \}\n  defines = \[ "BLANC_RELEASE_VERSION=\\"\$_version\\"" \]\n\}/);

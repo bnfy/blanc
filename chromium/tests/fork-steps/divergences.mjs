@@ -584,8 +584,10 @@ export const DIVERGENCES = new Map([
     await historySheetShown(this);
     const palette = await this.waitFor(() => this.call('utilitySheetPalette'), Boolean, 'sheet palette', 5000);
     // Blanc 2 History uses reversed ink on the active tab. Check both colors.
+    // They are the default theme's light ink, canvas, accent and surface
+    // (tokens/tokens.json, shared with Blancmail since 2026-12-26).
     assert.deepStrictEqual(palette, {
-      text: 'rgb(35, 28, 17)', canvas: 'rgb(245, 239, 225)',
+      text: 'rgb(35, 28, 17)', canvas: 'rgb(252, 252, 251)',
       currentNav: 'rgb(255, 255, 255)', currentNavBackground: 'rgb(35, 28, 17)',
       card: 'rgb(255, 255, 255)', radius: '24px', titleSize: '28px', titleWeight: '800',
     });
@@ -705,5 +707,41 @@ export const DIVERGENCES = new Map([
     if (away) return assert.ok(!dots.directIds.includes(id), `it stays with its group, behind +N: ${JSON.stringify(dots)}`);
     assert.strictEqual(dots.directIds[0], id, JSON.stringify(dots));
     assert.strictEqual(dots.directIds.filter((tabId) => tabId === id).length, 1, JSON.stringify(dots));
+  }}],
+  // V42 (Blanc 2, 2026-12-26): Glance's Change picker opens at the card's
+  // Change button, above or below it, instead of at the window's right edge.
+  ['I choose Change and select the replacement tab', {divergence: 'V42', async run() {
+    await this.frame('glanceCardFrame').locator('#glanceChange').click();
+    await this.waitFor(() => this.call('overlayMode'), (mode) => mode === 'glance', 'change picker');
+    const page = this.frame('overlay');
+    await page.locator('#glancePicker:not([hidden])').waitFor();
+    assert.equal(await page.locator('body').getAttribute('data-glance-purpose'), 'change');
+    const {height} = await this.call('windowContentBounds');
+    await this.waitFor(() => this.hostEval(`(() => {
+      const box = (frame, id) => { const f = document.getElementById(frame), at = f.getBoundingClientRect();
+        const r = f.contentDocument.getElementById(id).getBoundingClientRect();
+        return {left: at.left + r.left, right: at.left + r.right, top: at.top + r.top, bottom: at.top + r.bottom}; };
+      return {button: box('glanceCardFrame', 'glanceChange'), picker: box('overlay', 'glancePicker'), width: innerWidth, height: innerHeight};
+    })()`), ({button, picker, width, height: view}) => {
+      const gap = picker.top >= button.bottom ? picker.top - button.bottom : button.top - picker.bottom;
+      const center = (button.left + button.right) / 2;
+      return Math.abs(gap - 10) <= 1 && picker.left <= center && center <= picker.right &&
+        picker.left >= 11 && picker.right <= width - 11 && picker.right - picker.left <= 433 &&
+        picker.top >= 0 && picker.bottom <= Math.min(view, height);
+    }, 'the change picker by its button, inside the window', 3000);
+    await page.fill('#glancePickerInput', 'replacement');
+    await page.locator('.glance-picker-option').first().waitFor();
+    assert.equal(await page.locator('.glance-picker-option').count(), 1);
+    await page.press('#glancePickerInput', 'Enter');
+    await this.waitForState((state) => state.glanceTabId === this.glanceReplacementId);
+  }}],
+  // V42: the group menu holds Move Group to Space from the start and shows it
+  // once a Space exists. Ask for the Spaces list as the menu does, so its
+  // answer is in before looking.
+  ['the group menu has no {string}', {divergence: 'V42', async run(label) {
+    await this.groupMenuPage.evaluate(() => window.browserAPI.listWorkspaces().then(() => true));
+    const shown = await this.groupMenuPage.locator('#groupMenu .group-menu-action', {hasText: label})
+      .all((actions) => actions.filter((action) => action.checkVisibility()).length);
+    assert.equal(shown, 0);
   }}],
 ]);

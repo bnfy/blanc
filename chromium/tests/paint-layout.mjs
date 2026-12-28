@@ -2,7 +2,7 @@
 // provided by the WebUI host. Run with node chromium/tests/paint-layout.mjs.
 // Set CANVAS_SCREENSHOTS to a directory for visual review.
 import { strict as assert } from 'node:assert';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -61,6 +61,7 @@ async function exercise(locale) {
     await page.mouse.move(0, 0);
     await page.screenshot({ path: path.join(out, [locale, name, Object.values(page.viewportSize()).join('x')].join('-') + '.png') });
   }
+  assert.equal(await item('BackLink').getAttribute('href'), 'blanc://newtab/' + (privateTab ? '?private=1' : ''));
   // The visible controls are reused on both sides of a breakpoint.
   await item('ToolShape').tap();
   await click('OptionsBtn');
@@ -74,6 +75,7 @@ async function exercise(locale) {
   await key('Escape');
   await click('More');
   await click('Zen');
+  assert.ok(await item('PaintModePill').isHidden());
   await click('ZenExit');
   for (const [button, panel] of [['ColorBtn', 'PaletteTray'], ['ToolStamp', 'StampPopover'],
     ['ColoringBtn', 'ColoringPopover'], ['Clear', 'WipesPopover'], ['GalleryBtn', 'GalleryModal']]) {
@@ -139,7 +141,7 @@ async function exercise(locale) {
       await studio(name);
       await check(name, '.pt-head button, .pt-head a, .pt-private-chip');
       if (name === 'Paint') {
-        await check(name, '.pt-rail-group button, #ptCanvasFrame, .pt-quick button, #ptQuickSize input');
+        await check(name, '.pt-rail-group button, #ptPaintModePill button, #ptCanvasFrame, .pt-quick button, #ptQuickSize input');
         assert.equal(await picture(), drawing);
       } else if (name === 'Flipbook') {
         await page.locator('[data-anim-frames="12"]').click();
@@ -178,24 +180,98 @@ async function exercise(locale) {
     await click('Switch');
     await shot('Studios');
     await key('Escape');
-    // Profile colors must not tint the workspace or change the drawing.
-    const surfaces = (theme, visualTheme) => page.evaluate(({ theme, visualTheme }) => {
-      Object.assign(document.documentElement.dataset, { theme, visualTheme });
-      return ['body', '.pt-head', '.pt-rail-btn.selected'].map(selector =>
-        getComputedStyle(document.querySelector(selector)).backgroundColor);
-    }, { theme, visualTheme });
-    const light = await surfaces('light', 'sage');
-    assert.deepEqual(await surfaces('light', 'terracotta'), light);
-    const dark = await surfaces('dark', 'terracotta');
-    assert.notDeepEqual(dark, light);
-    assert.deepEqual(await surfaces('dark', 'sage'), dark);
-    assert.equal(await picture(), drawing);
+    // The workspace follows the active palette. Pigments and paper belong
+    // to the document, including while changing themes with a drawing open.
+    for (const theme of ['light', 'dark']) {
+      for (const visualTheme of ['golden', 'monochrome', 'midnight', 'sage', 'terracotta', 'obsidian', 'muted-blues', 'champagne']) {
+        const {actual, expected} = await page.evaluate(({theme, visualTheme}) => {
+          Object.assign(document.documentElement.dataset, {theme, visualTheme});
+          const probe = document.createElement('span');
+          document.body.append(probe);
+          const expected = ['--canvas', '--surface', '--ink'].map(token => {
+            probe.style.backgroundColor = 'var(' + token + ')';
+            return getComputedStyle(probe).backgroundColor;
+          });
+          probe.remove();
+          const actual = ['body', '.pt-tool-rail', '.pt-rail-btn.selected'].map(selector =>
+            getComputedStyle(document.querySelector(selector)).backgroundColor);
+          return {actual, expected};
+        }, {theme, visualTheme});
+        assert.deepEqual(actual, expected, theme + ' ' + visualTheme);
+        assert.equal(await picture(), drawing);
+      }
+    }
+    // Preview changes must not paint on the page or enter the undo stack.
+    await page.setViewportSize({ width: 1230, height: 754 });
+    await tick();
+    const sample = () => item('StrokeSample').evaluate(el => el.toDataURL());
+    let previous = await sample();
+    for (const change of [
+      () => click('PatternSolid'),
+      () => page.locator('#ptSwatches button').nth(3).click(),
+      () => item('Size').press('ArrowRight'),
+      () => item('Opacity').press('ArrowLeft'),
+    ]) {
+      await change();
+      const next = await sample();
+      assert.ok(next !== previous, 'stroke sample changed');
+      previous = next;
+    }
+    await click('ToolStamp');
+    // Previews must have enough pixels for Retina even on a 1x test runner.
+    const sharp = el => el.width >= el.clientWidth * 2 && el.height >= el.clientHeight * 2;
+    const tiles = page.locator('#ptStampGrid canvas');
+    await tiles.first().waitFor();
+    for (const tile of await tiles.all()) assert.ok(await tile.evaluate(sharp));
+    await click('TabMaker');
+    assert.ok(await item('MakerPreview').evaluate(sharp));
+    await key('Escape');
+    assert.ok(await item('StrokeSample').evaluate(sharp));
+    assert.ok(await item('Size').isHidden());
+    assert.ok(await item('PatternAllBtn').isHidden());
+    await check('stamp controls', '#ptStampSize, #ptStampRot, #ptOpacity, #ptStrokeSample, #ptSound');
+    const stamp = await sample();
+    assert.ok(stamp !== previous);
+    await item('StampRot').press('ArrowRight');
+    assert.ok(await sample() !== stamp);
+    await click('ToolBrush');
+    assert.ok(await sample() === previous);
+    assert.ok(await item('Size').isVisible());
+    assert.ok(await picture() === drawing);
+    await click('Undo');
+    assert.ok(await picture() !== drawing);
+    await click('Redo');
+    assert.ok(await picture() === drawing);
+    await click('GalleryBtn');
+    await click('SaveToGallery');
+    await page.locator('.pt-gallery-thumb').waitFor();
+    const save = async id => {
+      const [download] = await Promise.all([page.waitForEvent('download'), click(id)]);
+      return readFile(await download.path());
+    };
+    const project = await save('ExportProject');
+    assert.ok(JSON.parse(project).image === drawing);
+    await key('Escape');
+    await click('Undo');
+    await click('GalleryBtn');
+    await page.locator('.pt-gallery-thumb').click();
+    await item('GalleryModal').waitFor({state: 'hidden'});
+    assert.ok(await picture() === drawing, 'restore from gallery');
+    await click('Undo');
+    await click('GalleryBtn');
+    await item('ImportProject').setInputFiles({name: 'test.blanccanvas.json', mimeType: 'application/json', buffer: project});
+    await item('GalleryModal').waitFor({state: 'hidden'});
+    assert.ok(await picture() === drawing, 'restore from file');
+    const png = await save('Export');
+    assert.equal(png.subarray(1, 4).toString(), 'PNG');
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 800]);
     await studio('Music');
     await shot('DarkMusic');
     await item('MusicCanvas').tap({ position: { x: 145, y: 80 } });
     assert.ok(await item('MusicUndo').isEnabled());
     await click('MusicUndo');
     await studio('Swat');
+    assert.match(await item('SwatLives').getAttribute('aria-label'), /4\/4$/);
     await click('SwatStartBtn');
     await studio('Paint');
     await studio('Swat');

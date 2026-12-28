@@ -98,3 +98,10 @@ test('a band color arriving restyles each bar directly, not through the widget',
   assert.match(handler, /infobar->OnThemeChanged\(\)/);
   assert.doesNotMatch(handler, /GetWidget\(\)->ThemeChanged\(\)/);
 });
+
+test('Extensions uses the same channel artwork as Profiles at both scales, including dark mode', () => {
+  const script = fs.readFileSync(file('blanc/browser/ui/blanc_extensions_branding.h'), 'utf8');
+  assert.match(script, /const logo = 'chrome:\/\/theme\/current-channel-logo';/);
+  assert.match(script, /el\.srcset = logo \+ '@2x 2x';\s+el\.src = logo;/);
+  assert.doesNotMatch(script, /data:image\/png|#product-logo\s*\{[^}]*filter:/);
+});

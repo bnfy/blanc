@@ -422,19 +422,19 @@ final class MobileStartPageTests: XCTestCase {
             }
             return value
         }
-        let champagne = ["champagne,#825E16", "champagne,#E5C57B"]
+        let golden = ["golden,#231C11", "golden,#FFBD56"]
         for (webView, host) in [(start, "newtab"), (history, "history")] {
-            let value = try await read(webView) { champagne.contains($0) }
-            XCTAssertTrue(champagne.contains(value ?? ""), "\(host) opens in the chosen theme: \(value ?? "nil")")
+            let value = try await read(webView) { golden.contains($0) }
+            XCTAssertTrue(golden.contains(value ?? ""), "\(host) opens in the chosen theme: \(value ?? "nil")")
             XCTAssertEqual(webView.url?.host, host)
             _ = try await webView.evaluateJavaScript("window.__sameDocument = true; true")
         }
 
-        services.applySettingsPatch(["visualTheme": "golden"])
-        let golden = ["golden,#805415", "golden,#E8B45A"]
+        services.applySettingsPatch(["visualTheme": "champagne"])
+        let champagne = ["champagne,#825E16", "champagne,#E5C57B"]
         for (webView, host) in [(start, "newtab"), (history, "history")] {
-            let value = try await read(webView) { golden.contains($0) }
-            XCTAssertTrue(golden.contains(value ?? ""), "\(host) repaints in Golden: \(value ?? "nil")")
+            let value = try await read(webView) { champagne.contains($0) }
+            XCTAssertTrue(champagne.contains(value ?? ""), "\(host) repaints in Champagne: \(value ?? "nil")")
             let sameDocument = try await webView.evaluateJavaScript("window.__sameDocument === true") as? Bool
             XCTAssertEqual(sameDocument, true, "\(host) is repainted, not reloaded")
         }
@@ -450,7 +450,7 @@ final class MobileStartPageTests: XCTestCase {
             if reloaded != nil { break }
             try await Task.sleep(nanoseconds: 100_000_000)
         }
-        XCTAssertTrue(golden.contains(reloaded ?? ""), "A new History page starts in Golden: \(reloaded ?? "nil")")
+        XCTAssertTrue(champagne.contains(reloaded ?? ""), "A new History page starts in Champagne: \(reloaded ?? "nil")")
     }
 }
 

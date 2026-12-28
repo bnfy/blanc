@@ -1,0 +1,778 @@
+diff --git a/chrome/browser/resources/default_browser/default_browser_modal/app.css b/chrome/browser/resources/default_browser/default_browser_modal/app.css
+index a86dbf2..3baab6f 100644
+--- a/chrome/browser/resources/default_browser/default_browser_modal/app.css
++++ b/chrome/browser/resources/default_browser/default_browser_modal/app.css
+@@ -9,151 +9,143 @@
+  * #include=cr-shared-style-lit
+  * #css_wrapper_metadata_end */
+ 
++/* Keep the product-wide logo untouched. Both modal layouts use the local
++ * Blanc 2 artwork and the profile's colors for all interactive elements. */
++:host {
++  --color-button-foreground: var(--color-sys-on-surface);
++  --color-button-border: var(--color-sys-divider);
++  --color-button-background-prominent: var(--color-sys-on-surface);
++  --color-button-foreground-prominent: var(--color-sys-base);
++  font-family: 'Allo', system-ui, sans-serif;
++  font-feature-settings: 'clig' 0, 'calt' 0;
++}
++
++#container {
++  background: var(--color-sys-base);
++  box-sizing: border-box;
++}
++
+ #top-section {
+-  --space-gap: 36px;
++  align-items: center;
+   display: flex;
+-  padding: var(--space-gap) 56px;
+   flex-direction: column;
+-  justify-content: center;
+-  align-items: center;
+-  gap: var(--space-gap);
++  gap: 18px;
++  padding: 32px 40px 0;
+ }
+ 
+ #text-content {
++  align-items: center;
+   display: flex;
+   flex-direction: column;
+-  gap: 8px;
+-  align-self: stretch;
+-  align-items: center;
+-}
+-
+-:host([use-settings-illustration]) #text-content {
+-  align-items: flex-start;
++  gap: 12px;
++  text-align: center;
+ }
+ 
+ #icon-container {
+-  display: grid;
+-  place-items: center;
+-  position: relative;
++  max-width: 100%;
+ }
+ 
+-/* Blanc: rings and a glow behind the Sunrise in the profile's theme. CSS
+- * rather than Chromium's art, which an image can't recolor. */
+ #header-background {
+-  --blanc-header-glow: var(--color-sys-base);
+-  --blanc-header-dot: color-mix(in srgb, var(--color-sys-primary) 55%,
+-                                transparent);
+-  grid-area: 1 / 1;
+-  width: 277px;
+-  height: 217px;
+-  content: linear-gradient(transparent, transparent);
+-  background:
+-      radial-gradient(circle at 224px 52px, var(--blanc-header-dot) 4.5px,
+-                      transparent 5px),
+-      radial-gradient(circle at 56px 164px, var(--blanc-header-dot) 3px,
+-                      transparent 3.5px),
+-      radial-gradient(circle at 236px 150px, var(--color-sys-divider) 2px,
+-                      transparent 2.5px),
+-      radial-gradient(circle at 138.5px 108.5px, transparent 64.5px,
+-                      var(--color-sys-divider) 65px 75px, transparent 75.5px
+-                      93px, var(--color-sys-divider) 93.5px 94.5px,
+-                      transparent 95px),
+-      radial-gradient(circle at 138.5px 108.5px, var(--blanc-header-glow),
+-                      transparent 104px);
+-}
+-
+-@media (prefers-color-scheme: dark) {
+-  #header-background {
+-    --blanc-header-glow: var(--color-sys-base-tonal-container);
+-  }
++  display: none;
+ }
+ 
+ #icon {
+-  --icon-size: 40px;
+-  height: var(--icon-size);
++  content: url('header_background.svg');
++  display: block;
++  height: 180px;
++  max-width: 100%;
+   object-fit: contain;
+-  width: var(--icon-size);
+-  z-index: 1;
+-}
+-
+-:host(:not([use-settings-illustration])) #icon {
+-  --icon-size: 74px;
+-  grid-area: 1/1;
++  width: 340px;
+ }
+ 
+ #title {
+-  color: var(--cr-primary-text-color);
+-  font-size: 24px;
+-  font-weight: 500;
+-  line-height: 32px;
+-  word-wrap: break-word;
++  color: var(--color-sys-on-surface);
++  font-size: 34px;
++  font-weight: 700;
++  line-height: 1.1;
++  max-width: 22ch;
++  overflow-wrap: anywhere;
++  text-wrap: balance;
+ }
+ 
+ #body-text {
+   color: var(--cr-secondary-text-color);
+   font-size: 16px;
+-  font-weight: 400;
+-  line-height: 24px;
++  line-height: 1.45;
++  max-width: 48ch;
++  overflow-wrap: anywhere;
++  text-wrap: pretty;
+ }
+ 
+-:host(:not([use-settings-illustration])) #title,
+-:host(:not([use-settings-illustration])) #body-text {
+-  text-align: center;
++/* Leave room for Windows' Default apps instructions and the retry state. */
++:host([use-settings-illustration]) #icon {
++  height: 76px;
++  width: 144px;
++}
++
++:host([use-settings-illustration]) #title {
++  font-size: 28px;
++  max-width: none;
+ }
+ 
+ #illustration {
+-  flex: 1;
+-  position: relative;
+-  display: flex;
+-  justify-content: center;
+-  align-items: center;
+-  overflow: hidden;
+-  /* Blanc: the theme's tonal surface, set below. */
+-  background-color: var(--blanc-illustration-background);
+-  border-radius: 8px;
++  background: var(--color-sys-base-tonal-container);
++  border-radius: 20px;
++  box-sizing: border-box;
++  max-width: 100%;
++  padding: 10px;
+ }
+ 
+ #illustration img {
+-  width: 100%;
+-  height: 100%;
+-  object-fit: contain;
+-  padding-top: 32px;
+-  padding-inline-end: 32px;
+-  box-shadow: 0 6px 10px 4px rgba(0, 0, 0, 0.15),
+-    0 2px 3px 0 rgba(0, 0, 0, 0.30);
++  display: block;
++  height: auto;
++  max-width: 100%;
++  width: 430px;
+ }
+ 
+ #bottom-section {
+-  --space-gap: 24px;
+-  display: flex;
+-  padding-block: 16px var(--space-gap);
+-  padding-inline: 56px var(--space-gap);
+-  flex-direction: column;
+-  align-items: center;
+-  gap: var(--space-gap);
+-  align-self: stretch;
++  padding: 26px 32px 32px;
+ }
+ 
+ #button-row {
++  align-items: center;
+   display: flex;
+-  justify-content: flex-end;
+-  align-items: flex-start;
+-  gap: 16px;
+-  align-self: stretch;
++  flex-wrap: wrap;
++  gap: 12px;
++  justify-content: center;
+ }
+ 
+ cr-button {
+-  font-weight: 500;
+-}
++  border-radius: 999px;
++  font-family: inherit;
++  font-size: 15px;
++  font-weight: 600;
++  height: auto;
++  max-width: 100%;
++  min-height: 42px;
++  padding: 10px 22px;
++  white-space: normal;
++}
++
++@media (max-height: 460px) {
++  #top-section {
++    gap: 12px;
++    padding-top: 16px;
++  }
+ 
+-/* Blanc: the profile's theme (the color mixer, patch 0135), in every theme
+- * and appearance, not Chromium's blue; Allo for the text. */
+-:host {
+-  --blanc-illustration-background: var(--color-sys-base-tonal-container);
+-  --color-button-foreground: var(--color-sys-on-surface);
+-  --color-button-border: var(--color-sys-divider);
+-  --color-button-background-prominent: var(--color-sys-primary);
+-  --color-button-foreground-prominent: var(--color-sys-on-primary);
+-  font-family: 'Allo', system-ui, sans-serif;
+-  font-feature-settings: 'clig' 0, 'calt' 0;
++  #icon {
++    height: 118px;
++  }
++
++  :host([use-settings-illustration]) #icon {
++    height: 52px;
++  }
++
++  #illustration img {
++    width: 320px;
++  }
++
++  #bottom-section {
++    padding-block: 18px;
++  }
+ }
+diff --git a/chrome/browser/resources/default_browser/default_browser_modal/default_browser_modal.css b/chrome/browser/resources/default_browser/default_browser_modal/default_browser_modal.css
+index add5da3..47962ff 100644
+--- a/chrome/browser/resources/default_browser/default_browser_modal/default_browser_modal.css
++++ b/chrome/browser/resources/default_browser/default_browser_modal/default_browser_modal.css
+@@ -8,7 +8,7 @@ body {
+   padding: 0;
+   width: 100%;
+   min-width: 615px;
+-  overflow: hidden;
++  overflow: auto;
+   user-select: none;
+ }
+ 
+diff --git a/chrome/browser/resources/default_browser/default_browser_modal/header_background.svg b/chrome/browser/resources/default_browser/default_browser_modal/header_background.svg
+index 0e70866..064529b 100644
+--- a/chrome/browser/resources/default_browser/default_browser_modal/header_background.svg
++++ b/chrome/browser/resources/default_browser/default_browser_modal/header_background.svg
+@@ -1 +1,28 @@
+-<svg xmlns="http://www.w3.org/2000/svg" width="277" height="217" fill="none" viewBox="0 0 277 217"><path stroke="#E9F1FF" stroke-linecap="round" stroke-width="12" d="M42.905 64.764c-20.486 40.276 6.153 94.97 59.501 122.162 53.348 27.193 113.202 16.587 133.689-23.689 20.486-40.276-6.153-94.97-59.501-122.163"/><path stroke="#E9F1FF" stroke-linecap="round" d="M182.95 28.601c-29.129-14.848-60.505-19.634-87.968-14.767C67.51 18.702 43.1 33.502 30.426 58.417m153.59 155.751c-27.463 4.866-58.839.08-87.968-14.768m3.82-157.996c20.923-3.708 46.149-.201 70.367 12.143 24.218 12.345 41.894 30.706 51.209 49.833m-163.89 21.242c9.316 19.126 26.991 37.487 51.209 49.832 9.53 4.858 19.217 8.347 28.736 10.566m86.116-28.131c-7.813 15.362-23.573 26.003-44.485 29.708-6.664 1.181-13.765 1.63-21.131 1.295"/><path stroke="#C4EED0" stroke-linecap="round" d="M246.618 91.118c12.223 25.095 14.627 53.554 1.955 78.466-8.816 17.333-23.315 29.771-40.573 37.375"/><path stroke="url(#a)" stroke-linecap="round" stroke-width="12" d="M176.594 41.074c-35.7-18.197-74.314-19.467-102.094-6.246"/><path fill="#7CACF8" d="M56.96 162.171c.151-.125.227-.188.296-.24a4.51 4.51 0 0 1 5.488 0c.07.052.145.115.296.24l.134.11a4.52 4.52 0 0 0 2.673.982c.042.002.085.002.172.003.195.003.293.004.38.008 2.032.104 3.75 1.56 4.204 3.565.019.085.037.182.073.375l.033.172a4.608 4.608 0 0 0 1.553 2.603c.148.129.222.193.285.252a4.63 4.63 0 0 1 .953 5.462 12.4 12.4 0 0 1-.182.335l-.084.153a4.637 4.637 0 0 0-.467 3.002c.031.195.047.292.058.379a4.602 4.602 0 0 1-2.744 4.802c-.08.034-.171.069-.354.139l-.161.062a4.564 4.564 0 0 0-2.179 1.847l-.089.15c-.1.17-.15.254-.196.328a4.525 4.525 0 0 1-5.158 1.896c-.082-.025-.174-.058-.358-.123l-.164-.057a4.506 4.506 0 0 0-2.844 0l-.164.057c-.184.065-.276.098-.358.123a4.525 4.525 0 0 1-5.158-1.896 11.391 11.391 0 0 1-.196-.328l-.09-.15a4.564 4.564 0 0 0-2.178-1.847l-.161-.062c-.183-.07-.274-.105-.354-.139a4.602 4.602 0 0 1-2.744-4.802c.01-.087.027-.184.058-.379l.027-.172a4.637 4.637 0 0 0-.494-2.83l-.084-.153a12.4 12.4 0 0 1-.182-.335 4.63 4.63 0 0 1 .953-5.462c.063-.059.137-.123.285-.252l.13-.114a4.608 4.608 0 0 0 1.456-2.661c.036-.193.054-.29.073-.375.454-2.005 2.172-3.461 4.205-3.565.086-.004.184-.005.379-.008.087-.001.13-.001.172-.003a4.52 4.52 0 0 0 2.673-.982l.134-.11Z"/><rect width="57" height="41" x="13.5" y="39.5" fill="#D3E3FD" stroke="url(#b)" stroke-width="3" rx="3.5"/><path fill="#7CACF8" d="M6 84h72a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4Z"/><path fill="url(#c)" d="M0 88h84v3H0v-3Z"/><path fill="#6DD58C" fill-rule="evenodd" d="M122.363 15.364c-.668.668-2.19.338-4.026-.721C117.787 16.69 116.944 18 116 18c-.945 0-1.787-1.31-2.337-3.357-1.837 1.059-3.359 1.389-4.026.721-.668-.668-.338-2.19.721-4.027C108.31 10.787 107 9.945 107 9c0-.945 1.31-1.787 3.357-2.337-1.059-1.837-1.39-3.359-.722-4.027.668-.668 2.191-.337 4.027.722C114.212 1.31 115.055 0 116 0c.945 0 1.787 1.31 2.337 3.358 1.837-1.06 3.359-1.39 4.027-.722.668.668.338 2.19-.721 4.027C123.69 7.213 125 8.055 125 9c0 .945-1.31 1.787-3.358 2.337 1.059 1.837 1.389 3.359.721 4.027Z" clip-rule="evenodd"/><circle cx="272.5" cy="89.5" r="4.5" fill="#6DD58C"/><rect width="54" height="38" fill="url(#d)" rx="2" transform="matrix(-1 0 0 1 69 41)"/><path fill="#FCC934" d="M235.303 70.296c6.035 1.548 10.845-5.095 7.491-10.345l-.554-.868a6.862 6.862 0 0 1-.864-5.401l.256-.998c1.547-6.034-5.096-10.845-10.346-7.491l-.868.554a6.865 6.865 0 0 1-5.401.864l-.998-.255c-6.034-1.548-10.844 5.095-7.491 10.345l.555.868a6.87 6.87 0 0 1 .864 5.401l-.256.998c-1.548 6.034 5.095 10.844 10.345 7.491l.868-.555a6.865 6.865 0 0 1 5.401-.864l.998.256Z"/><path fill="#D3E3FD" d="M67.352 41a2 2 0 0 1 2 2v1.527c-9.062 5.81-16.306 13.533-21.1 22.956A56.7 56.7 0 0 0 43.898 79h-12.33a68.85 68.85 0 0 1 5.99-16.957c4.168-8.193 9.79-15.214 16.51-21.043h13.285Z"/><path fill="url(#e)" stroke="url(#f)" stroke-width="3" d="M80 21.5a3.5 3.5 0 0 1 3.5 3.5v31a3.5 3.5 0 0 1-3.5 3.5H68a3.5 3.5 0 0 1-3.5-3.5V25a3.5 3.5 0 0 1 3.5-3.5h12Z"/><path fill="#D3E3FD" d="M82 38.112c-5.849 2.294-11.218 5.21-16 8.711V32.525c4.993-2.885 10.357-5.278 16-7.17v12.757Z"/><path stroke="url(#g)" stroke-linecap="round" stroke-width="12" d="M236.095 163.236c-20.487 40.276-80.341 50.883-133.689 23.69"/><path fill="#C4EED0" stroke="url(#h)" stroke-width="3" d="M240.179 123.732a.508.508 0 0 0-.408 0l-23.974 10.674a.5.5 0 0 0-.297.457v16.189c0 15.998 10.394 30.717 24.381 35.336a.384.384 0 0 0 .237 0c13.965-4.62 24.382-19.339 24.382-35.336v-16.188a.5.5 0 0 0-.297-.457l-24.024-10.675Z"/><path stroke="#6DD58C" stroke-linecap="round" d="M240 128v54M261 154h-42"/><circle cx="25" cy="137" r="3" fill="#A8C7FA"/><circle cx="29.5" cy="146.5" r="2.5" fill="#D3E3FD"/><circle cx="35" cy="154" r="2" fill="#D3E3FD"/><circle cx="201" cy="28" r="3" fill="#D3E3FD"/><circle cx="193.5" cy="23.5" r="2.5" fill="#D3E3FD"/><circle cx="185" cy="20" r="2" fill="#D3E3FD"/><defs><linearGradient id="a" x1="42.905" x2="176.594" y1="45.382" y2="45.382" gradientUnits="userSpaceOnUse"><stop stop-color="#D3E3FD"/><stop offset="1" stop-color="#A8C7FA"/></linearGradient><linearGradient id="b" x1="51.5" x2="21.5" y1="51.5" y2="76" gradientUnits="userSpaceOnUse"><stop offset=".354" stop-color="#A8C7FA"/><stop offset=".953" stop-color="#4C8DF6"/></linearGradient><linearGradient id="c" x1="83.452" x2="-.16" y1="86.999" y2="86.999" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".356" stop-color="#0B57D0"/><stop offset=".688" stop-color="#0B57D0"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="d" x1="24.5" x2="50" y1="13.5" y2="33.5" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#D3E3FD"/></linearGradient><linearGradient id="e" x1="80.5" x2="68.5" y1="36.5" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#D3E3FD"/></linearGradient><linearGradient id="f" x1="78.5" x2="64.5" y1="40" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#A8C7FA"/><stop offset=".953" stop-color="#4C8DF6"/></linearGradient><linearGradient id="g" x1="169.25" x2="169.25" y1="163.236" y2="202" gradientUnits="userSpaceOnUse"><stop stop-color="#C4EED0"/><stop offset="1" stop-color="#6DD58C"/></linearGradient><linearGradient id="h" x1="240" x2="240" y1="122" y2="188" gradientUnits="userSpaceOnUse"><stop stop-color="#C4EED0"/><stop offset="1" stop-color="#37BE5F"/></linearGradient></defs></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 180" width="340" height="180">
++  <path fill="#ffc159" d="M45 142C-26 75 290-9 289 58C288 97 118 172 45 142Z"/>
++  <path fill="#fff3d6" d="M32 119C70 43 289 4 301 40C315 84 100 163 43 145C99 152 302 68 288 43C270 16 65 66 32 119Z"/>
++  <g fill="#f04a0a">
++    <path d="M258 107C286 95 317 78 321 86C326 96 288 102 258 107ZM267 112C294 107 309 105 308 112C308 119 282 115 267 112ZM258 117C280 119 297 124 292 130C287 136 270 125 258 117Z"/>
++    <path d="M12 101C16 83 31 73 52 64C34 75 20 88 12 101ZM25 100C31 85 47 78 63 73C46 81 35 90 25 100Z"/>
++  </g>
++  <g transform="rotate(-9 170 90)">
++    <rect x="109" y="33" width="122" height="122" rx="33" fill="#231c11"/>
++    <rect x="109" y="27" width="122" height="122" rx="33" fill="#fff" stroke="#231c11" stroke-width="3.5"/>
++    <g transform="translate(121 39) scale(0.098)">
++<g stroke="#F04A0A" stroke-width="12" stroke-linejoin="round">
++<g transform="translate(508 500) scale(.965) rotate(-8.1) translate(-500 -492)" fill="#F04A0A">
++  <path d="M187 440 C171 417 182 389 212 355 C290 272 463 203 614 209 C724 218 775 270 753 353 C722 475 530 595 390 657 C560 629 748 595 887 620 C921 626 939 663 914 671 Q876 675 796 690 C628 718 409 764 193 797 C150 803 105 749 107 711 C108 702 115 691 132 681 C282 593 609 406 608 326 C541 308 407 378 314 452 Q268 492 243 483 Q205 470 187 440Z"/>
++  <path d="M259 827 Q551 764 767 744 Q805 748 766 761 Q551 814 292 866 Q265 864 259 827Z"/>
++  <path d="M316 890 Q547 831 654 829 Q677 839 653 846 Q495 882 361 922 Q334 928 316 890Z"/>
++  <path d="M416 939 Q460 920 564 899 Q585 910 559 923 Q520 942 443 968 Q425 965 416 939Z"/>
++  <path d="M209 319 Q137 299 79 265 Q54 250 84 217 Q114 194 223 300 Q235 313 209 319Z"/>
++  <path d="M294 263 Q240 224 185 139 Q174 110 225 109 Q246 115 310 249 Q310 267 294 263Z"/>
++  <path d="M396 208 Q334 95 345 52 Q359 24 401 54 L419 194 Q418 211 396 208Z"/>
++  <path d="M505 169 Q511 58 542 25 Q573 9 596 39 Q560 120 525 176 Q513 184 505 169Z"/>
++  <path d="M642 161 Q703 70 766 60 Q792 79 767 103 Q707 139 654 174 Q640 181 642 161Z"/>
++  <path d="M761 200 Q837 146 890 158 Q909 184 891 195 Q834 205 766 214 Q754 212 761 200Z"/>
++</g>
++</g>
++</g>
++  </g>
++</svg>
+diff --git a/chrome/browser/resources/default_browser/default_browser_modal/settings_illustration.svg b/chrome/browser/resources/default_browser/default_browser_modal/settings_illustration.svg
+index bc8e417..cc72dea 100644
+--- a/chrome/browser/resources/default_browser/default_browser_modal/settings_illustration.svg
++++ b/chrome/browser/resources/default_browser/default_browser_modal/settings_illustration.svg
+@@ -1,6 +1,6 @@
+ <svg width="478" height="178" viewBox="0 0 478 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+ <!-- Blanc: Windows Settings' Default apps page for Blanc Beta (drawn for Blanc). -->
+-<rect y="6" width="468" height="172" fill="#F3F3F3"/>
++<rect y="6" width="468" height="172" rx="10" fill="#F3F3F3"/>
+ <g stroke="#5C5C5C" stroke-width="1" fill="none">
+ <path d="M367 19.5h10"/>
+ <rect x="405.5" y="14.5" width="9" height="9" rx="1.5"/>
+@@ -8,7 +8,22 @@
+ </g>
+ <text x="24" y="66" font-family="'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif" font-size="24" font-weight="600" fill="#5C5C5C">Apps<tspan dx="12" font-size="18" fill="#9B9B9B">›</tspan><tspan dx="12">Default apps</tspan><tspan dx="12" font-size="18" fill="#9B9B9B">›</tspan><tspan dx="12" fill="#1F1F1F">Blanc Beta</tspan></text>
+ <rect x="16.5" y="92.5" width="436" height="56" rx="5.5" fill="#FBFBFB" stroke="#E5E5E5"/>
+-<image x="32" y="108" width="24" height="24" href="data:image/png;base64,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"/>
++<g transform="translate(32 108) scale(0.024)">
++<g stroke="#F04A0A" stroke-width="12" stroke-linejoin="round">
++<g transform="translate(508 500) scale(.965) rotate(-8.1) translate(-500 -492)" fill="#F04A0A">
++  <path d="M187 440 C171 417 182 389 212 355 C290 272 463 203 614 209 C724 218 775 270 753 353 C722 475 530 595 390 657 C560 629 748 595 887 620 C921 626 939 663 914 671 Q876 675 796 690 C628 718 409 764 193 797 C150 803 105 749 107 711 C108 702 115 691 132 681 C282 593 609 406 608 326 C541 308 407 378 314 452 Q268 492 243 483 Q205 470 187 440Z"/>
++  <path d="M259 827 Q551 764 767 744 Q805 748 766 761 Q551 814 292 866 Q265 864 259 827Z"/>
++  <path d="M316 890 Q547 831 654 829 Q677 839 653 846 Q495 882 361 922 Q334 928 316 890Z"/>
++  <path d="M416 939 Q460 920 564 899 Q585 910 559 923 Q520 942 443 968 Q425 965 416 939Z"/>
++  <path d="M209 319 Q137 299 79 265 Q54 250 84 217 Q114 194 223 300 Q235 313 209 319Z"/>
++  <path d="M294 263 Q240 224 185 139 Q174 110 225 109 Q246 115 310 249 Q310 267 294 263Z"/>
++  <path d="M396 208 Q334 95 345 52 Q359 24 401 54 L419 194 Q418 211 396 208Z"/>
++  <path d="M505 169 Q511 58 542 25 Q573 9 596 39 Q560 120 525 176 Q513 184 505 169Z"/>
++  <path d="M642 161 Q703 70 766 60 Q792 79 767 103 Q707 139 654 174 Q640 181 642 161Z"/>
++  <path d="M761 200 Q837 146 890 158 Q909 184 891 195 Q834 205 766 214 Q754 212 761 200Z"/>
++</g>
++</g>
++</g>
+ <text x="68" y="125" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif" font-size="14" fill="#1F1F1F">Make Blanc Beta your default browser</text>
+ <rect x="340.5" y="106.5" width="96" height="28" rx="4.5" fill="#FFFFFF" stroke="#D1D1D1"/>
+ <text x="388.5" y="125" text-anchor="middle" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif" font-size="14" fill="#1F1F1F">Set default</text>
+diff --git a/chrome/browser/resources/side_panel/read_anything/app/app.css b/chrome/browser/resources/side_panel/read_anything/app/app.css
+index 03dc9f8..c368780 100644
+--- a/chrome/browser/resources/side_panel/read_anything/app/app.css
++++ b/chrome/browser/resources/side_panel/read_anything/app/app.css
+@@ -15,10 +15,14 @@
+   flex-direction: column;
+   height: 100%;
+   --container-inline-start-padding: 20px;
+-  --immersive-menu-font: 'Google Sans Text', 'Google Sans', system-ui, sans-serif;
++  --immersive-menu-font: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+   --immersive-menu-font-size: 13px;
+   --immersive-menu-line-height: 20px;
+-  --immersive-menu-font-weight: 400;
++  --immersive-menu-font-weight: 550;
++  --blanc-reader-edge: color-mix(in srgb, var(--foreground-color) 14%,
++      transparent);
++  --blanc-reader-fill: color-mix(in srgb, var(--foreground-color) 7%,
++      var(--background-color));
+ }
+ 
+ /* Scope #lineFocus to the direct child of #appFlexParent so it cannot match
+@@ -72,7 +76,7 @@
+ 
+ #empty-state-container {
+   background: var(--background-color);
+-  border-radius: 12px;
++  border-radius: 22px;
+   height: 100%;
+   margin: 0 8px;
+   margin-bottom: var(--sp-card-block-padding);
+@@ -231,6 +235,25 @@
+   width: 100%; /* Wrap text to width even with horizontal scroll bar */
+ }
+ 
++/* Preserve the selected font, measure, spacing and speech ranges. */
++@media screen {
++  #appFlexParent #container :is(h1, h2, h3) {
++    font-weight: 750;
++    text-wrap: balance;
++  }
++
++  #appFlexParent #container blockquote {
++    border-inline-start: 3px solid var(--foreground-color);
++    margin-inline: 0;
++    padding-inline-start: 1em;
++  }
++
++  #appFlexParent #container a {
++    text-decoration-thickness: 0.075em;
++    text-underline-offset: 0.16em;
++  }
++}
++
+ #appFlexParent p {
+   margin-bottom: var(--paragraph-spacing);
+ }
+@@ -245,10 +268,10 @@
+ 
+ #appFlexParent sp-empty-state {
+   display: flex;
+-  margin: 0 auto 16px auto;
++  margin: clamp(0px, 6vh, 64px) auto 16px;
+   font-family: var(--font-family);
+   letter-spacing: var(--letter-spacing);
+-  --sp-empty-state-heading-font-size: calc(var(--font-size) * 1.2);
++  --sp-empty-state-heading-font-size: calc(var(--font-size) * 1.4);
+   --sp-empty-state-body-font-size: var(--font-size);
+ 
+   --sp-empty-state-heading-line-height: var(--line-height);
+diff --git a/chrome/browser/resources/side_panel/read_anything/app/read_anything_toolbar.css b/chrome/browser/resources/side_panel/read_anything/app/read_anything_toolbar.css
+index a2a5d54..a132d3f 100644
+--- a/chrome/browser/resources/side_panel/read_anything/app/read_anything_toolbar.css
++++ b/chrome/browser/resources/side_panel/read_anything/app/read_anything_toolbar.css
+@@ -13,7 +13,9 @@
+ 
+ #audio-controls #play-pause {
+   --cr-icon-button-icon-size: 20px;
+-  --cr-icon-button-fill-color: var(--play-pause-icon-color);
++  --cr-icon-button-fill-color: var(--background-color);
++  --cr-icon-button-hover-background-color: transparent;
++  background-color: var(--foreground-color);
+   --cr-icon-button-size: 28px;
+   color: var(--color-side-panel-entry-icon);
+ }
+@@ -26,8 +28,9 @@
+ }
+ 
+ #audio-controls {
+-  background: var(--audio-player-background-color);
++  background: var(--blanc-reader-fill);
+   border-radius: 100px;
++  box-shadow: inset 0 0 0 1px var(--blanc-reader-edge);
+   display: flex;
+   flex-direction: row;
+   align-items: center;
+@@ -49,7 +52,7 @@
+ 
+ #line-focus-off {
+   --cr-button-text-color: var(--text-button-text-color);
+-  background: var(--audio-player-background-color);
++  background: var(--blanc-reader-fill);
+   border: none;
+   margin-inline-end: auto;
+   position: relative;
+@@ -64,10 +67,10 @@
+ 
+ #toolbarContainer {
+   --cr-icon-button-fill-color-default: var(--toolbar-icon-color);
+-  --play-pause-icon-color: var(--audio-player-icon-color);
+-  --text-button-text-color: var(--audio-controls-icon-color);
+-  --audio-controls-icon-color-internal: var(--audio-controls-icon-color);
++  --text-button-text-color: var(--foreground-color);
++  --audio-controls-icon-color-internal: var(--foreground-color);
+   background-color: var(--background-color);
++  box-shadow: inset 0 -1px var(--blanc-reader-edge);
+   display: flex;
+   flex-direction: row;
+   align-items: center;
+@@ -93,12 +96,12 @@
+   --cr-button-text-color: var(--text-button-text-color);
+   background-color: transparent;
+   border: none;
+-  border-radius: 50%;
++  border-radius: 12px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-size: 12px;
+-  font-weight: 500;
++  font-weight: 650;
+   height: 28px;
+   margin: 4px 2px;
+   min-width: 0;
+@@ -132,6 +135,30 @@
+   border-radius: 12px;
+ }
+ 
++/* Use paint only for the brand. The toolbar measures its full width for
++ * arrow-key navigation. Leave that space free for the line focus control. */
++@media screen and (min-width: 520px) and (forced-colors: none) {
++  #toolbarContainer:not(:has(#line-focus-off)) {
++    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTAwMCAxMDAwIiB3aWR0aD0iMTAwMCIgaGVpZ2h0PSIxMDAwIj4KPHRpdGxlPkJsYW5jIDIg4oCUIGZhdmljb248L3RpdGxlPgo8ZyBzdHJva2U9IiNGMDRBMEEiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MDggNTAwKSBzY2FsZSguOTY1KSByb3RhdGUoLTguMSkgdHJhbnNsYXRlKC01MDAgLTQ5MikiIGZpbGw9IiNGMDRBMEEiPgogIDxwYXRoIGQ9Ik0xODcgNDQwIEMxNzEgNDE3IDE4MiAzODkgMjEyIDM1NSBDMjkwIDI3MiA0NjMgMjAzIDYxNCAyMDkgQzcyNCAyMTggNzc1IDI3MCA3NTMgMzUzIEM3MjIgNDc1IDUzMCA1OTUgMzkwIDY1NyBDNTYwIDYyOSA3NDggNTk1IDg4NyA2MjAgQzkyMSA2MjYgOTM5IDY2MyA5MTQgNjcxIFE4NzYgNjc1IDc5NiA2OTAgQzYyOCA3MTggNDA5IDc2NCAxOTMgNzk3IEMxNTAgODAzIDEwNSA3NDkgMTA3IDcxMSBDMTA4IDcwMiAxMTUgNjkxIDEzMiA2ODEgQzI4MiA1OTMgNjA5IDQwNiA2MDggMzI2IEM1NDEgMzA4IDQwNyAzNzggMzE0IDQ1MiBRMjY4IDQ5MiAyNDMgNDgzIFEyMDUgNDcwIDE4NyA0NDBaIi8+CiAgPHBhdGggZD0iTTI1OSA4MjcgUTU1MSA3NjQgNzY3IDc0NCBRODA1IDc0OCA3NjYgNzYxIFE1NTEgODE0IDI5MiA4NjYgUTI2NSA4NjQgMjU5IDgyN1oiLz4KICA8cGF0aCBkPSJNMzE2IDg5MCBRNTQ3IDgzMSA2NTQgODI5IFE2NzcgODM5IDY1MyA4NDYgUTQ5NSA4ODIgMzYxIDkyMiBRMzM0IDkyOCAzMTYgODkwWiIvPgogIDxwYXRoIGQ9Ik00MTYgOTM5IFE0NjAgOTIwIDU2NCA4OTkgUTU4NSA5MTAgNTU5IDkyMyBRNTIwIDk0MiA0NDMgOTY4IFE0MjUgOTY1IDQxNiA5MzlaIi8+CiAgPHBhdGggZD0iTTIwOSAzMTkgUTEzNyAyOTkgNzkgMjY1IFE1NCAyNTAgODQgMjE3IFExMTQgMTk0IDIyMyAzMDAgUTIzNSAzMTMgMjA5IDMxOVoiLz4KICA8cGF0aCBkPSJNMjk0IDI2MyBRMjQwIDIyNCAxODUgMTM5IFExNzQgMTEwIDIyNSAxMDkgUTI0NiAxMTUgMzEwIDI0OSBRMzEwIDI2NyAyOTQgMjYzWiIvPgogIDxwYXRoIGQ9Ik0zOTYgMjA4IFEzMzQgOTUgMzQ1IDUyIFEzNTkgMjQgNDAxIDU0IEw0MTkgMTk0IFE0MTggMjExIDM5NiAyMDhaIi8+CiAgPHBhdGggZD0iTTUwNSAxNjkgUTUxMSA1OCA1NDIgMjUgUTU3MyA5IDU5NiAzOSBRNTYwIDEyMCA1MjUgMTc2IFE1MTMgMTg0IDUwNSAxNjlaIi8+CiAgPHBhdGggZD0iTTY0MiAxNjEgUTcwMyA3MCA3NjYgNjAgUTc5MiA3OSA3NjcgMTAzIFE3MDcgMTM5IDY1NCAxNzQgUTY0MCAxODEgNjQyIDE2MVoiLz4KICA8cGF0aCBkPSJNNzYxIDIwMCBRODM3IDE0NiA4OTAgMTU4IFE5MDkgMTg0IDg5MSAxOTUgUTgzNCAyMDUgNzY2IDIxNCBRNzU0IDIxMiA3NjEgMjAwWiIvPgo8L2c+CjwvZz48L3N2Zz4K');
++    background-position: left 20px center;
++    background-repeat: no-repeat;
++    background-size: 30px;
++  }
++
++  :host-context([dir='rtl']) #toolbarContainer:not(:has(#line-focus-off)) {
++    background-position: right 20px center;
++  }
++}
++
++#font-size,
++#more {
++  border-radius: 10px;
++}
++
++#close {
++  background-color: var(--blanc-reader-fill);
++}
++
+ @media (forced-colors: active) {
+   cr-icon-button,
+   #audio-controls cr-icon-button,
+@@ -139,6 +166,11 @@
+     --cr-icon-button-fill-color: CanvasText;
+   }
+ 
++  #audio-controls,
++  #audio-controls #play-pause {
++    background: Canvas;
++  }
++
+   #rate {
+     --cr-button-text-color: CanvasText;
+   }
+diff --git a/chrome/browser/resources/side_panel/read_anything/images/empty_state.svg b/chrome/browser/resources/side_panel/read_anything/images/empty_state.svg
+index addafbb..e239ed6 100644
+--- a/chrome/browser/resources/side_panel/read_anything/images/empty_state.svg
++++ b/chrome/browser/resources/side_panel/read_anything/images/empty_state.svg
+@@ -1 +1,10 @@
+-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" fill="none" viewBox="0 0 240 160"><rect width="148" height="128" x="46" y="16" fill="#fff" stroke="#BDC1C6" stroke-width="2" rx="3"/><path stroke="#BDC1C6" stroke-width="2" d="M88.667 16H91a3 3 0 0 1 3 3v5h100"/><path fill="#BDC1C6" d="M94 16h99v8H94z"/><path fill="#4285F4" d="M60 86h72V74H60zm0-14h72V60H60z"/><rect width="42" height="104" x="145" y="31" fill="#8AB4F8" stroke="#4285F4" stroke-width="2" rx="1"/><path fill="#DADCE0" d="M128 90H64v4h64zm-64 24h46v-4H64zm50 0h14v-4h-14zm14-10H82v-4h46zm-50 0H64v-4h14zM64 82h36v-4H64zm40 0h24v-4h-24zM64 68h30v-4H64zm34 0h30v-4H98z"/><path fill="#fff" d="M152 70h28v4h-28zm0 10h28v4h-28zm0-30h28v4h-28zm0 10h28v4h-28zm0 30h28v4h-28z"/><path fill="#4285F4" d="M60 58h72V46H60z"/><path fill="#DADCE0" d="M64 54h20v-4H64zm24 0h40v-4H88z"/></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none">
++  <path d="M19 111C-20 42 202-4 221 60S58 180 19 111Z" fill="#ffc159"/>
++  <g stroke="#231c11" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-7 120 80)">
++    <path d="M47 44Q82 32 120 51Q158 32 193 44V124Q158 113 120 132Q82 113 47 124Z" fill="#f04a0a"/>
++    <path d="M54 36Q85 27 120 45Q155 27 186 36V115Q155 106 120 124Q85 106 54 115Z" fill="#fffdf5"/>
++    <path d="M120 45V124M68 56Q86 53 104 62M68 70Q86 67 104 76M68 84Q82 82 93 87"/>
++    <path d="M161 33V64L170 54L179 60V35" fill="#f04a0a" stroke-width="3"/>
++    <path d="M111 19L115 28M130 14L127 26M98 27L104 32" stroke="#f04a0a"/>
++  </g>
++</svg>
+diff --git a/chrome/browser/resources/side_panel/read_anything/menus/action_menu.css b/chrome/browser/resources/side_panel/read_anything/menus/action_menu.css
+index ab118d2..f092ae5 100644
+--- a/chrome/browser/resources/side_panel/read_anything/menus/action_menu.css
++++ b/chrome/browser/resources/side_panel/read_anything/menus/action_menu.css
+@@ -43,7 +43,8 @@
+ }
+ 
+ .header-style {
+-  font-size: 13px;
++  font-family: var(--immersive-menu-font);
++  font-size: 15px;
+   font-weight: 700;
+ }
+ 
+@@ -58,7 +59,8 @@
+ 
+ .dropdown-item {
+   align-items: center;
+-  font-size: 13px;
++  font-size: 14px;
++  min-height: 36px;
+   min-width: 180px;
+   padding-left: 20px;
+   padding-block: 4px;
+@@ -76,7 +78,9 @@ cr-icon {
+ }
+ 
+ cr-action-menu::part(dialog) {
++  border-radius: 20px;
+   color: var(--cr-primary-text-color);
++  font-family: var(--immersive-menu-font);
+   /* 90% of side panel height minus 36px toolbar height. */
+   max-height: calc(90% - 36px);
+   overscroll-behavior: contain;
+@@ -86,7 +90,7 @@ cr-action-menu::part(dialog) {
+ 
+ cr-action-menu[non-modal]::part(dialog),
+ :host(.immersive-top-level-menu) cr-action-menu::part(dialog) {
+-  border-radius: var(--cornerRadii-medium-small, 12px);
++  border-radius: 20px;
+ }
+ 
+ .toggle-row {
+@@ -118,7 +122,7 @@ cr-action-menu[non-modal]::part(dialog),
+ 
+ .toggle-row .label {
+   flex: 1;
+-  font-weight: 400;
++  font-weight: var(--immersive-menu-font-weight);
+ }
+ 
+ @media (forced-colors: active) {
+diff --git a/chrome/browser/resources/side_panel/read_anything/menus/font_size_menu.css b/chrome/browser/resources/side_panel/read_anything/menus/font_size_menu.css
+index f7fabcc..ce5cb4d 100644
+--- a/chrome/browser/resources/side_panel/read_anything/menus/font_size_menu.css
++++ b/chrome/browser/resources/side_panel/read_anything/menus/font_size_menu.css
+@@ -22,11 +22,14 @@
+ }
+ 
+ #font-size-reset {
++  border-radius: 999px;
++  font-family: var(--immersive-menu-font);
++  font-weight: 600;
+   margin-inline-end: 4px;
+ }
+ 
+ cr-action-menu::part(dialog) {
+-  border-radius: var(--cornerRadii-medium-small, 12px);
++  border-radius: 20px;
+   color: var(--cr-primary-text-color);
+ }
+ 
+diff --git a/chrome/browser/resources/side_panel/read_anything/menus/settings_menu.css b/chrome/browser/resources/side_panel/read_anything/menus/settings_menu.css
+index c0ac954..362812a 100644
+--- a/chrome/browser/resources/side_panel/read_anything/menus/settings_menu.css
++++ b/chrome/browser/resources/side_panel/read_anything/menus/settings_menu.css
+@@ -14,14 +14,17 @@
+   --iron-icon-width: 16px;
+   align-items: center;
+   background: none;
++  border-radius: 12px;
++  font-family: var(--immersive-menu-font);
+   border: none;
+   box-sizing: border-box;
+   cursor: pointer;
+   display: flex;
+   justify-content: space-between;
+   line-height: var(--immersive-menu-line-height);
+-  padding-block: 4px;
+-  padding-inline: 24px 20px;
++  min-height: 36px;
++  padding-block: 6px;
++  padding-inline: 14px 12px;
+   text-align: start;
+   width: 100%;
+ }
+@@ -57,7 +60,7 @@
+   display: flex;
+   flex: 1;
+   gap: 8px;
+-  font-weight: 400;
++  font-weight: var(--immersive-menu-font-weight);
+ }
+ 
+ new-badge {
+@@ -78,10 +81,10 @@ new-badge {
+ }
+ 
+ #settings-menu-dialog::part(dialog) {
+-  border-radius: var(--cornerRadii-medium-small, 12px);
++  border-radius: 20px;
+   color: var(--cr-primary-text-color);
+-  padding-bottom: 12px;
+-  padding-top: 12px;
++  box-sizing: border-box;
++  padding: 8px;
+   width: clamp(92px, 100%, 340px);
+   /* Ensure submenu z-index (9999) > parent to prevent hit-testing overlaps
+         and race conditions where the parent "shadows" the submenu. */
+@@ -90,7 +93,7 @@ new-badge {
+ 
+ .separator {
+   background-color: var(--color-side-panel-divider);
+-  border: 1px var(--color-side-panel-divider);
++  border: none;
+   height: 1px;
+   width: 100%;
+ }
+diff --git a/components/neterror/resources/neterror.css b/components/neterror/resources/neterror.css
+index 66d81fb..3e0a143 100644
+--- a/components/neterror/resources/neterror.css
++++ b/components/neterror/resources/neterror.css
+@@ -351,3 +351,105 @@ html[subframe] body {
+     display: none;
+   }
+ }
++
++/* Blanc 2. Only the main network error gets the illustrated treatment.
++ * Keep the platform's button ordering, compact details and subframe UI. */
++#main-frame-error h1 {
++  font-size: clamp(1.6em, 3.2vw, 2.35em);
++  letter-spacing: normal;
++  line-height: 1.1;
++  overflow-wrap: anywhere;
++  text-wrap: balance;
++}
++
++#main-frame-error .error-code {
++  background: var(--muted-surface);
++  border: 1px solid var(--blanc-separator);
++  border-radius: 10px;
++  font-size: .78em;
++  font-weight: 600;
++  display: block;
++  margin-top: 20px;
++  overflow-wrap: anywhere;
++  padding: 5px 10px;
++  width: fit-content;
++}
++
++#main-frame-error #reload-button {
++  background: var(--heading-color);
++  color: var(--surface);
++  min-height: 40px;
++  padding-inline: 22px;
++}
++
++#main-frame-error #reload-button:hover {
++  background: var(--primary-button-fill-color);
++  color: var(--primary-button-text-color);
++}
++
++#main-frame-error #details-button {
++  min-height: 40px;
++}
++
++@media (min-width: 421px) and (min-height: 561px) {
++  #main-frame-error {
++    background: var(--surface);
++    border: 1px solid var(--blanc-separator);
++    border-radius: 32px;
++    margin: clamp(24px, 12vh, 148px) auto 32px;
++    max-width: min(810px, 92vw);
++    padding: clamp(24px, 4vw, 44px);
++  }
++
++  #main-frame-error .nav-wrapper {
++    border-block-start: 1px solid var(--blanc-separator);
++    margin-top: 28px;
++    padding-top: 22px;
++  }
++
++  #main-frame-error .nav-wrapper:has(#control-buttons[hidden]):not(:has(button#details-button)) {
++    display: none;
++  }
++
++  #main-frame-error #details {
++    margin: 24px 0 0;
++  }
++}
++
++@media (min-width: 421px) and (min-height: 561px) and (forced-colors: none) {
++  #main-frame-error #main-content {
++    --art-width: 144px;
++    background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMjEwIj4KICA8cGF0aCBmaWxsPSIjZmZjMTU5IiBkPSJNMjEgMTY2Qy0zMyA4MyAxODIgMSAyMTYgNTNDMjcxIDE0MCA1OSAyMjMgMjEgMTY2WiIvPgogIDxwYXRoIGZpbGw9IiNmZmYzZDYiIGQ9Ik0xNCAxNTBDLTMgOTUgMjEwLTEgMjI3IDM3QzI1NiA5MCAxMTkgMjAwIDQgMTg3QzExOSAxNzUgMjM1IDc3IDIxNCA0NkMxOTIgMTMgMTQgMTA4IDE0IDE1MFoiLz4KICA8ZyBzdHJva2U9IiMyMzFjMTEiIHN0cm9rZS13aWR0aD0iNCIgdHJhbnNmb3JtPSJyb3RhdGUoLTcgMTIwIDEwNSkiPgogICAgPHJlY3QgeD0iNDgiIHk9IjU1IiB3aWR0aD0iMTQ0IiBoZWlnaHQ9IjExMyIgcng9IjIwIiBmaWxsPSIjMjMxYzExIi8+CiAgICA8cmVjdCB4PSI0OCIgeT0iNDkiIHdpZHRoPSIxNDQiIGhlaWdodD0iMTEzIiByeD0iMjAiIGZpbGw9IiNmZmZkZjYiLz4KICAgIDxwYXRoIGQ9Ik00OSA3N0gxOTEiLz4KICAgIDxwYXRoIGQ9Ik02NSA2M2guMW0xMSAwaC4xbTExIDBoLjEiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8cmVjdCB4PSI5OSIgeT0iNTYiIHdpZHRoPSI3NiIgaGVpZ2h0PSIxNCIgcng9IjciIHN0cm9rZT0ibm9uZSIgZmlsbD0iI2VlZTZkNSIvPgogIDwvZz4KICA8ZyBmaWxsPSIjZjA0YTBhIj4KICAgIDxwYXRoIGQ9Ik01MiA0OUMzNiA0MCAyNSA0MCAyNyAzNVM0MCAzNCA1MiA0OVpNNjAgNDNDNDQgMjQgNDIgMTggNDggMTdTNTYgMjQgNjAgNDNaTTY5IDQwQzcwIDE0IDc1IDggNzkgMTNTNzUgMjggNjkgNDBaIi8+CiAgPC9nPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE2MyAxMzMpIHJvdGF0ZSgxMCkiPgogICAgPHJlY3Qgd2lkdGg9IjQ3IiBoZWlnaHQ9IjQ3IiByeD0iMTMiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzIzMWMxMSIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1IDUpIHNjYWxlKDAuMDM3KSI+CjxnIHN0cm9rZT0iI0YwNEEwQSIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUwOCA1MDApIHNjYWxlKC45NjUpIHJvdGF0ZSgtOC4xKSB0cmFuc2xhdGUoLTUwMCAtNDkyKSIgZmlsbD0iI0YwNEEwQSI+CiAgPHBhdGggZD0iTTE4NyA0NDAgQzE3MSA0MTcgMTgyIDM4OSAyMTIgMzU1IEMyOTAgMjcyIDQ2MyAyMDMgNjE0IDIwOSBDNzI0IDIxOCA3NzUgMjcwIDc1MyAzNTMgQzcyMiA0NzUgNTMwIDU5NSAzOTAgNjU3IEM1NjAgNjI5IDc0OCA1OTUgODg3IDYyMCBDOTIxIDYyNiA5MzkgNjYzIDkxNCA2NzEgUTg3NiA2NzUgNzk2IDY5MCBDNjI4IDcxOCA0MDkgNzY0IDE5MyA3OTcgQzE1MCA4MDMgMTA1IDc0OSAxMDcgNzExIEMxMDggNzAyIDExNSA2OTEgMTMyIDY4MSBDMjgyIDU5MyA2MDkgNDA2IDYwOCAzMjYgQzU0MSAzMDggNDA3IDM3OCAzMTQgNDUyIFEyNjggNDkyIDI0MyA0ODMgUTIwNSA0NzAgMTg3IDQ0MFoiLz4KICA8cGF0aCBkPSJNMjU5IDgyNyBRNTUxIDc2NCA3NjcgNzQ0IFE4MDUgNzQ4IDc2NiA3NjEgUTU1MSA4MTQgMjkyIDg2NiBRMjY1IDg2NCAyNTkgODI3WiIvPgogIDxwYXRoIGQ9Ik0zMTYgODkwIFE1NDcgODMxIDY1NCA4MjkgUTY3NyA4MzkgNjUzIDg0NiBRNDk1IDg4MiAzNjEgOTIyIFEzMzQgOTI4IDMxNiA4OTBaIi8+CiAgPHBhdGggZD0iTTQxNiA5MzkgUTQ2MCA5MjAgNTY0IDg5OSBRNTg1IDkxMCA1NTkgOTIzIFE1MjAgOTQyIDQ0MyA5NjggUTQyNSA5NjUgNDE2IDkzOVoiLz4KICA8cGF0aCBkPSJNMjA5IDMxOSBRMTM3IDI5OSA3OSAyNjUgUTU0IDI1MCA4NCAyMTcgUTExNCAxOTQgMjIzIDMwMCBRMjM1IDMxMyAyMDkgMzE5WiIvPgogIDxwYXRoIGQ9Ik0yOTQgMjYzIFEyNDAgMjI0IDE4NSAxMzkgUTE3NCAxMTAgMjI1IDEwOSBRMjQ2IDExNSAzMTAgMjQ5IFEzMTAgMjY3IDI5NCAyNjNaIi8+CiAgPHBhdGggZD0iTTM5NiAyMDggUTMzNCA5NSAzNDUgNTIgUTM1OSAyNCA0MDEgNTQgTDQxOSAxOTQgUTQxOCAyMTEgMzk2IDIwOFoiLz4KICA8cGF0aCBkPSJNNTA1IDE2OSBRNTExIDU4IDU0MiAyNSBRNTczIDkgNTk2IDM5IFE1NjAgMTIwIDUyNSAxNzYgUTUxMyAxODQgNTA1IDE2OVoiLz4KICA8cGF0aCBkPSJNNjQyIDE2MSBRNzAzIDcwIDc2NiA2MCBRNzkyIDc5IDc2NyAxMDMgUTcwNyAxMzkgNjU0IDE3NCBRNjQwIDE4MSA2NDIgMTYxWiIvPgogIDxwYXRoIGQ9Ik03NjEgMjAwIFE4MzcgMTQ2IDg5MCAxNTggUTkwOSAxODQgODkxIDE5NSBRODM0IDIwNSA3NjYgMjE0IFE3NTQgMjEyIDc2MSAyMDBaIi8+CjwvZz4KPC9nPgo8L2c+CiAgPC9nPgo8L3N2Zz4=') top left / var(--art-width) auto no-repeat;
++    position: relative;
++    padding-top: 140px;
++  }
++
++  #main-frame-error .icon {
++    background-color: #231c11;
++    height: calc(var(--art-width) * .21);
++    left: calc(var(--art-width) * .403);
++    margin: 0;
++    position: absolute;
++    top: calc(var(--art-width) * .393);
++    transform: rotate(-7deg);
++    width: calc(var(--art-width) * .21);
++  }
++
++  [dir='rtl'] #main-frame-error #main-content {
++    background-position: top right;
++  }
++
++  [dir='rtl'] #main-frame-error .icon {
++    left: auto;
++    right: calc(var(--art-width) * .387);
++  }
++}
++
++@media (min-width: 720px) and (min-height: 561px) and (forced-colors: none) {
++  #main-frame-error #main-content {
++    --art-width: clamp(188px, 23vw, 232px);
++    min-height: calc(var(--art-width) * .875);
++    padding-inline-start: calc(var(--art-width) + 32px);
++    padding-top: 0;
++  }
++}
+diff --git a/components/neterror/resources/neterror.ts b/components/neterror/resources/neterror.ts
+index bb3d65e..26b1469 100644
+--- a/components/neterror/resources/neterror.ts
++++ b/components/neterror/resources/neterror.ts
+@@ -243,7 +243,7 @@ function getHtml(data: TemplateData, showingDetails: boolean) {
+           <h1>
+             <span .innerHTML="${data.heading.msg}"></span>
+           </h1>
+-          ${data.summary ? html`
++          ${data.summary && data.summary.msg !== data.heading.msg ? html`
+             <p .innerHTML="${data.summary.msg}"></p>
+           ` : ''}
+ 

@@ -3,7 +3,7 @@ const isPrivate = new URLSearchParams(location.search).has('private');
 const desktopStart = !['android', 'ios'].includes(document.documentElement.dataset.platform);
 const privateStart = desktopStart && isPrivate;
 if (privateStart) document.body.setAttribute('data-private-start', '');
-if (desktopStart) document.querySelector('link[rel=icon]').href = 'icon-ink.png';
+if (desktopStart) document.querySelector('link[rel=icon]').href = '../icons/blanc-2.svg';
 const isMac = navigator.platform.startsWith('Mac');
 const { t } = blancI18n;
 const TOP_SITES_HIDDEN_KEY = 'blanc.billboard.hidden-top-sites.v1';

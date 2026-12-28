@@ -4,11 +4,11 @@
 #   bash chromium/tools/windows-updater-art.sh
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-MARK=assets/sunrise-mark-4096.png
-WORDMARK=docs/design-system/wordmark/blanc-wordmark-stacked-light.svg
+MARK=chromium/blanc/island/icons/blanc-2.svg
+WORDMARK=chromium/blanc/island/pages/blanc-2-wordmark-light.svg
 ART=chromium/blanc/branding/win-beta/updater
 SERVED=cloudflare/update-worker/assets
-node chromium/tools/wordmarks.mjs
+node chromium/tools/install-art.mjs --check
 mkdir -p "$ART" "$SERVED"
 
 # bmp OUT ARGS…: render ARGS as a 24-bit BMP3 to OUT.
@@ -16,36 +16,41 @@ bmp() { local out="$1"; shift; magick "$@" -alpha off -type TrueColor "BMP3:$out
 
 for theme in light dark; do
   palette=$(node -e '
-    const champagne = require("./tokens/tokens.json").visualThemes.champagne;
-    const {canvas, secondary} = champagne[process.argv[1]];
-    console.log(canvas, secondary, champagne.dark.accent);
+    const {canvas, secondary} = require("./tokens/tokens.json").visualThemes.champagne[process.argv[1]];
+    console.log(canvas, secondary);
   ' "$theme")
-  read -r canvas secondary gold <<< "$palette"
+  read -r canvas secondary <<< "$palette"
   if [ "$theme" = light ]; then
-    opacity=0.55
     suffix=''
-    # splash_wnd.cc uses one logo for both themes. Render the complete S2
-    # master at 8x before reducing it to keep the rays and lettering crisp.
+    # splash_wnd.cc consumes a single bitmap. Keep the full lockup on
+    # Champagne even against a dark desktop.
     rsvg-convert -w 832 "$WORDMARK" |
       bmp "$ART/splash.bmp" png:- -resize 104x -gravity center -background "$canvas" -extent 120x120 -alpha remove
   else
-    opacity=0.12
     suffix=_dark
   fi
 
-  # Mirror a soft gold wash in the lower corners. The central 136px stay
-  # flat all the way down for progress_wnd.cc's opaque bitmap controls.
-  bmp "$ART/background_$theme.bmp" -size 248x282 -define gradient:center=0,281 \
-    -define gradient:radii=180,104 "radial-gradient:$gold-none" \
-    -channel A -evaluate Pow 1.5 -evaluate multiply "$opacity" +channel \
-    -background "$canvas" -alpha remove \( +clone -flop \) +append
+  # Preserve the opaque controls' entire upper area and center strip.
+  # The lower corners echo the two tracks on the Mac installer.
+  rsvg-convert <<SVG | bmp "$ART/background_$theme.bmp" png:-
+<svg xmlns="http://www.w3.org/2000/svg" width="496" height="282">
+  <rect width="496" height="282" fill="$canvas"/>
+  <path fill="#ffc159" d="M0 207Q41 267 163 282H0ZM496 184Q460 261 333 282H496Z"/>
+  <path fill="#f04a0a" d="M0 222Q36 270 128 282H81Q37 274 0 236ZM496 208Q463 266 370 282H422Q469 268 496 225Z"/>
+</svg>
+SVG
 
-  # Use a single-tone Sunrise for errors and the original gold for the
-  # downloaded logo. Both tiles include the same canvas as the window.
-  bmp "$ART/error$suffix.bmp" -size 100x60 "xc:$canvas" \
-    \( "$MARK" -resize 50x50 -fill "$secondary" -colorize 100 \) -gravity center -composite
-  bmp "$SERVED/logo_$theme.bmp" -size 48x48 "xc:$canvas" \
-    \( "$MARK" -resize 48x48 \) -gravity center -composite
+  rsvg-convert <<SVG | bmp "$ART/error$suffix.bmp" png:-
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60">
+  <rect width="100" height="60" fill="$canvas"/>
+  <path d="M43 13Q50 1 57 13L77 46Q81 54 70 54H30Q19 54 23 46Z" fill="none" stroke="$secondary" stroke-width="3.5"/>
+  <path fill="$secondary" d="M47 22Q50 18 53 22L52 36Q50 39 48 36Z"/>
+  <circle cx="50" cy="44" r="3" fill="$secondary"/>
+  <path fill="#f04a0a" d="M66 17Q71 2 75 6T66 17M70 21Q84 10 85 16T70 21M73 26Q89 23 86 29T73 26"/>
+</svg>
+SVG
+  rsvg-convert -w 336 "$MARK" |
+    bmp "$SERVED/logo_$theme.bmp" png:- -resize 42x42 -gravity center -background "$canvas" -extent 48x48 -alpha remove
 done
 
 node --input-type=module - "$MARK" "$WORDMARK" "$ART" "$SERVED" <<'JS'

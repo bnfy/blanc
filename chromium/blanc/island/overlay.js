@@ -68,6 +68,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   const switcherTiles = document.getElementById('switcherTiles');
   const switcherTitle = document.getElementById('switcherTitle');
   const switcherHost = document.getElementById('switcherHost');
+  const switcherCount = document.getElementById('switcherCount');
   const switcherStatus = document.getElementById('switcherStatus');
   /** The Ctrl+Tab card's last payload from main: `{ tabIds, pick }`. */
   let switcherModel = null;
@@ -89,6 +90,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   };
   const findInput = document.getElementById('findInput');
   const findCount = document.getElementById('findCount');
+  const findStatus = document.getElementById('findStatus');
   const findPrevBtn = document.getElementById('findPrevBtn');
   const findNextBtn = document.getElementById('findNextBtn');
   const findCloseBtn = document.getElementById('findCloseBtn');
@@ -229,6 +231,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // What Enter acts on — rebuilt on every list render.
   let visibleCommands = [];
   let selectedCommand = null;
+  let sendPicker = null;
   let visibleResults = [];
   // Result text for a command that deliberately leaves the panel open. A
   // generation prevents a late IPC result from repainting a newer query or a
@@ -400,6 +403,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     // glyph (the tab-layout toggle), whose divider sits off-centre.
     glance: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M6.24 2.25 L9.84 2.25 C13.69 2.25 14.25 2.95 14.25 7.22 L14.25 8.93 C14.25 12.98 13.69 13.75 9.84 13.75 L6.24 13.75 C2.38 13.75 1.75 12.98 1.75 8.93 L1.75 7.22 C1.75 2.95 2.38 2.25 6.24 2.25 Z"/><path d="M8.74 7.75 L11.26 7.75 A0.93 0.93 0 0 1 12.25 8.57 L12.25 9.92 A0.93 0.93 0 0 1 11.26 10.75 L8.74 10.75 A0.93 0.93 0 0 1 7.75 9.92 L7.75 8.57 A0.93 0.93 0 0 1 8.74 7.75 Z" fill="currentColor" stroke="none"/></svg>',
   };
+  glancePickerEl.querySelector('.glance-picker-mark').innerHTML = __blancMarkup.createHTML(ICONS.glance);
   reloadBtn.innerHTML = __blancMarkup.createHTML(ICONS.reload);
 
   function activeTab() {
@@ -468,6 +472,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     for (const tab of tabs.slice(0, 4)) {
       const favicon = document.createElement('span');
       setFavicon(favicon, tab);
+      if (favicon.classList.contains('has-icon')) window.checkFaviconContrast(favicon, tab);
       icons.append(favicon);
     }
     const title = document.createElement('span');
@@ -655,6 +660,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
 
       const favicon = document.createElement('span');
       setFavicon(favicon, tab);
+      if (favicon.classList.contains('has-icon')) window.checkFaviconContrast(favicon, tab);
       favicon.setAttribute('aria-hidden', 'true');
 
       const copy = document.createElement('span');
@@ -967,6 +973,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     elsewhere: blancI18n.t('result.tag.tab'),
     favorite: blancI18n.t('result.tag.favorite'),
     history: blancI18n.t('result.tag.history'),
+    archived: blancI18n.t('result.archived'),
     group: blancI18n.t('result.tag.group'),
     remote: blancI18n.t('result.tag.remote'),
     space: blancI18n.t('result.tag.space'),
@@ -1082,80 +1089,109 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return row;
   }
 
-  // --- Group menu (tab group colors spec §6) ---
-  // One menu per group: its name, its color and its actions. In the panel it
-  // floats in this document beside the header; from the side list main opens
-  // the 'group-menu' mode, a transparent layer over the window, and this
-  // document shows only the menu at the header main passed.
+  // Both the Island and the rail use this single editor. The rail's overlay
+  // starts at its trailing edge, so its x coordinates are already page-local.
   const groupMenuEl = document.getElementById('groupMenu');
-  /** @type {null | { groupId: string, host: 'panel' | 'mode', cancelled: boolean }} */
   let groupMenu = null;
-  const GROUP_MENU_GAP = 4;
   const GROUP_MENU_MARGIN = 8;
-  const GROUP_MENU_KEBAB = 30; // the ⋮ button and its inset
 
   function toggleGroupMenu(groupId, header) {
     if (groupMenu?.groupId === groupId && groupMenu.host === 'panel') { closeGroupMenu(); return; }
-    const r = header.getBoundingClientRect();
-    openGroupMenu(groupId, { right: r.right, top: r.top, bottom: r.bottom }, 'panel');
+    openGroupMenu(groupId, header.getBoundingClientRect(), 'panel');
   }
 
   function openGroupMenu(groupId, anchor, host) {
     const group = groupById(groupId);
     if (!group) return;
     if (groupMenu) closeGroupMenu();
-    groupMenu = { groupId, host, cancelled: false };
-    // Escape reaches this document while the menu is open in the panel.
+    groupMenu = { groupId, anchor, host, back: null };
     if (host === 'panel') window.browserAPI.setWorkspaceSwitcherOpen(true);
     buildGroupMenu(group);
     groupMenuEl.hidden = false;
-    placeGroupMenu(anchor, host);
+    groupMenuEl.scrollTop = 0;
+    placeGroupMenu();
     document.querySelector(`#islandList .island-ghead[data-group-id="${CSS.escape(groupId)}"]`)?.classList.add('menu-open');
     const input = groupMenuEl.querySelector('.group-menu-name');
-    input.focus();
+    input.focus({preventScroll: true});
     input.select();
   }
 
-  /** Below the header (above it when there is no room). In the panel its
-   * right edge meets the header's; from the side list it starts at the ⋮
-   * and opens toward the page, as Helium's does. */
-  function placeGroupMenu(anchor, host) {
-    const width = groupMenuEl.offsetWidth;
-    const height = groupMenuEl.offsetHeight;
-    const wanted = host === 'mode' ? anchor.right - GROUP_MENU_KEBAB : anchor.right - width;
-    const left = Math.max(GROUP_MENU_MARGIN, Math.min(wanted, window.innerWidth - width - GROUP_MENU_MARGIN));
-    const below = anchor.bottom + GROUP_MENU_GAP;
-    const top = below + height <= window.innerHeight - GROUP_MENU_MARGIN
-      ? below
-      : Math.max(GROUP_MENU_MARGIN, anchor.top - GROUP_MENU_GAP - height);
-    groupMenuEl.style.setProperty('--group-menu-left', `${Math.round(left)}px`);
-    groupMenuEl.style.setProperty('--group-menu-top', `${Math.round(top)}px`);
+  function placeGroupMenu() {
+    if (!groupMenu) return;
+    const {anchor, host, groupId} = groupMenu;
+    const rail = host === 'mode';
+    const row = !rail && document.querySelector(`#islandList .island-ghead[data-group-id="${CSS.escape(groupId)}"]`);
+    const rect = row ? row.getBoundingClientRect() : anchor;
+    const width = groupMenuEl.offsetWidth, height = groupMenuEl.offsetHeight;
+    const clamp = (value, max) => Math.round(Math.max(GROUP_MENU_MARGIN, Math.min(value, max - GROUP_MENU_MARGIN)));
+    const below = rect.bottom + 4, above = rect.top - 4 - height;
+    const useAbove = below + height > innerHeight - GROUP_MENU_MARGIN && above >= GROUP_MENU_MARGIN;
+    const top = rail ? rect.top : (useAbove ? above : below);
+    groupMenuEl.style.setProperty('--group-menu-left', clamp(rail ? 0 : rect.right - width, innerWidth - width) + 'px');
+    groupMenuEl.style.setProperty('--group-menu-top', clamp(top, innerHeight - height) + 'px');
+  }
+  new ResizeObserver(placeGroupMenu).observe(groupMenuEl);
+  window.addEventListener('resize', placeGroupMenu);
+
+  function islandGlyph(icon) {
+    return document.getElementById('tabMenuIcons').content.querySelector('[data-icon="' + icon + '"]').cloneNode(true);
+  }
+
+  function groupAction(icon, label, run) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'group-menu-action';
+    button.append(islandGlyph(icon), label);
+    button.addEventListener('click', run);
+    return button;
   }
 
   function buildGroupMenu(group) {
     groupMenuEl.replaceChildren();
     groupMenuEl.setAttribute('aria-label', blancI18n.t('groupMenu.options'));
+    const field = document.createElement('div');
+    field.className = 'group-menu-field';
     const name = document.createElement('input');
     name.type = 'text';
     name.className = 'group-menu-name';
     name.value = group.name;
     name.spellcheck = false;
     name.setAttribute('aria-label', blancI18n.t('groupMenu.nameLabel'));
-    name.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') {
+    const done = document.createElement('button');
+    done.type = 'button';
+    done.className = 'group-menu-done';
+    done.setAttribute('aria-label', blancI18n.t('ws.editor.done'));
+    done.append(islandGlyph('check'));
+    done.addEventListener('click', () => commitGroupName({ close: true }));
+    field.append(islandGlyph('folder'), name, done);
+    const notice = document.createElement('div');
+    notice.className = 'group-menu-notice';
+    notice.id = 'groupNameError';
+    notice.setAttribute('role', 'status');
+    notice.hidden = true;
+    name.setAttribute('aria-describedby', notice.id);
+    name.addEventListener('input', () => {
+      notice.hidden = true;
+      name.removeAttribute('aria-invalid');
+    });
+    name.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing) {
         event.preventDefault();
         commitGroupName({ close: true });
       }
     });
-    const notice = document.createElement('div');
-    notice.className = 'group-menu-notice';
-    notice.setAttribute('role', 'status');
-    notice.hidden = true;
 
     const colors = document.createElement('div');
     colors.className = 'group-menu-colors';
     colors.setAttribute('role', 'radiogroup');
     colors.setAttribute('aria-label', blancI18n.t('groupMenu.colorLabel'));
+    function selectColor(button) {
+      field.style.setProperty('--group-color', button.dataset.color || 'var(--glyph)');
+      for (const other of colors.children) {
+        other.setAttribute('aria-checked', String(other === button));
+        other.tabIndex = other === button ? 0 : -1;
+      }
+    }
     const swatch = (hex, label) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -1163,75 +1199,137 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       button.dataset.color = hex ?? '';
       button.setAttribute('role', 'radio');
       button.setAttribute('aria-label', label);
-      button.setAttribute('aria-checked', String((group.color ?? null) === hex));
-      if (hex) button.style.setProperty('--swatch', hex);
-      button.addEventListener('click', async () => {
-        for (const other of colors.children) other.setAttribute('aria-checked', String(other === button));
-        await window.browserAPI.setGroupColor(group.id, hex);
+      button.title = label;
+      if (hex) {
+        button.style.setProperty('--swatch', hex);
+        button.append(islandGlyph('check'));
+      }
+      button.addEventListener('click', () => {
+        selectColor(button);
+        window.browserAPI.setGroupColor(group.id, hex);
       });
       return button;
     };
     colors.append(swatch(null, blancI18n.t('groupMenu.colorNone')));
     for (const preset of SpaceIdentity.PRESETS) colors.append(swatch(preset.hex, blancI18n.t(`spaces.color.${preset.id}`)));
-    colors.addEventListener('keydown', (event) => {
+    selectColor([...colors.children].find(item => item.dataset.color === group.color) || colors.firstElementChild);
+    colors.addEventListener('keydown', event => {
       const items = [...colors.children];
       const at = items.indexOf(document.activeElement);
       const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1
         : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
       if (!step || at === -1) return;
       event.preventDefault();
-      items[(at + step + items.length) % items.length].focus();
+      const next = items[(at + step + items.length) % items.length];
+      next.focus();
+      next.click();
     });
 
-    const holdsEveryTab = state.tabs.length > 0 && state.tabs.every((tab) => tab.groupId === group.id);
-    const action = (label, run, { disabled = false } = {}) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'ws-cmd group-menu-action';
-      button.textContent = label;
-      button.disabled = disabled;
-      button.addEventListener('click', async () => {
-        // A refused name keeps the menu open with its notice; nothing runs.
-        if (!(await commitGroupName({ close: false }))) return;
-        const box = button.getBoundingClientRect();
-        closeGroupMenu({ commit: false, closeOverlay: true });
-        run(box);
-      });
-      return button;
+    const actions = document.createElement('div');
+    actions.className = 'group-menu-actions';
+    const action = (icon, key, run) => groupAction(icon, blancI18n.t(key), () => runGroupAction(run));
+    const moveWindow = action('app-window', 'groupMenu.moveToNewWindow', () => window.browserAPI.moveGroupToNewWindow(group.id));
+    moveWindow.disabled = state.tabs.every(tab => tab.groupId === group.id);
+    const moveSpace = groupAction('orbit', blancI18n.t('groupMenu.moveToSpace'), () => {
+      showGroupSpaces(group.id, moveSpace, spaces);
+    });
+    moveSpace.append(islandGlyph('chevron-right'));
+    // A rail menu can be the first surface opened, before the Island has
+    // populated its own Spaces list. Never show another profile's Spaces.
+    let spaces = wsWorkspaces;
+    moveSpace.hidden = !spaces.length;
+    window.browserAPI.listWorkspaces().then(payload => {
+      spaces = payload.items;
+      moveSpace.hidden = !spaces.length;
+    }).catch(() => { moveSpace.hidden = true; });
+    actions.append(
+      action('plus', 'groupMenu.newTab', () => window.browserAPI.newTabInGroup(group.id)),
+      moveWindow, moveSpace,
+      action('minus', 'groupMenu.ungroup', () => window.browserAPI.ungroupGroup(group.id)),
+      document.createElement('hr'),
+      action('x', 'groupMenu.close', () => window.browserAPI.closeGroup(group.id)),
+    );
+    groupMenuEl.append(field, notice, colors, actions);
+  }
+
+  // An invalid name keeps the editor open and must never allow a pending
+  // close, ungroup or move to run against the wrong group.
+  async function runGroupAction(run) {
+    groupMenu.back?.();
+    if (!(await commitGroupName({ close: false }))) return;
+    closeGroupMenu({ commit: false, closeOverlay: true });
+    await run();
+  }
+
+  function showGroupSpaces(groupId, trigger, spaces) {
+    const editor = [...groupMenuEl.children];
+    const scroll = groupMenuEl.scrollTop;
+    const back = groupAction('chevron-left', blancI18n.t('groupMenu.moveToSpace'), () => groupMenu.back());
+    back.setAttribute('aria-label', blancI18n.t('contextMenu.back'));
+    groupMenu.back = () => {
+      groupMenu.back = null;
+      groupMenuEl.replaceChildren(...editor);
+      groupMenuEl.scrollTop = scroll;
+      trigger.focus();
     };
     const actions = document.createElement('div');
     actions.className = 'group-menu-actions';
-    actions.append(
-      action(blancI18n.t('groupMenu.newTab'), () => window.browserAPI.newTabInGroup(group.id)),
-      action(blancI18n.t('groupMenu.moveToNewWindow'), () => window.browserAPI.moveGroupToNewWindow(group.id), { disabled: holdsEveryTab }),
-    );
-    // Move Group to Space ▸ (D8): shown once the profile has a space, like
-    // Move to Space ▸ in the tab menu. Main lists the spaces in a native menu.
-    if (wsWorkspaces.length) {
-      actions.append(action(blancI18n.t('groupMenu.moveToSpace'),
-        (box) => window.browserAPI.openGroupSpaceMenu(group.id, { x: box.left, y: box.bottom })));
+    for (const space of spaces) {
+      const button = groupAction('orbit', space.name, () => runGroupAction(() => window.browserAPI.moveGroupToSpace(groupId, space.id)));
+      button.dataset.i18nIgnore = '';
+      button.disabled = space.active;
+      if (space.active) button.append(islandGlyph('check'));
+      actions.append(button);
     }
-    actions.append(
-      action(blancI18n.t('groupMenu.ungroup'), () => window.browserAPI.ungroupGroup(group.id)),
-      action(blancI18n.t('groupMenu.close'), () => window.browserAPI.closeGroup(group.id)),
-    );
-    groupMenuEl.append(name, notice, colors, actions);
+    const create = groupAction('plus', blancI18n.t('tabMenu.newSpace'), () => runGroupAction(() => window.browserAPI.beginNewSpaceForGroup(groupId)));
+    create.disabled = spaces.length >= 25;
+    actions.append(document.createElement('hr'), create);
+    groupMenuEl.replaceChildren(back, actions);
+    groupMenuEl.scrollTop = 0;
+    (actions.querySelector('button:enabled') || back).focus({preventScroll: true});
   }
+
+  function escapeGroupMenu() {
+    if (!groupMenu) return false;
+    if (groupMenu.back) groupMenu.back();
+    else closeGroupMenu({commit: false, closeOverlay: true, reason: 'escape'});
+    return true;
+  }
+  groupMenuEl.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' && groupMenu?.back) {
+      event.preventDefault();
+      groupMenu.back();
+    } else if (event.key === 'Tab') {
+      const controls = [...groupMenuEl.querySelectorAll('input, button:enabled:not([hidden])')].filter(el => el.tabIndex >= 0);
+      const first = controls[0], last = controls.at(-1);
+      if (event.shiftKey && event.target === first) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && event.target === last) { event.preventDefault(); first.focus(); }
+    }
+  });
 
   /** Save the typed name if it changed. A name another group has keeps the
    * menu open with the refusal; resolves false then. */
   async function commitGroupName({ close }) {
-    if (!groupMenu) return true;
+    if (!groupMenu || groupMenu.saving) return false;
+    const editor = groupMenu;
     const group = groupById(groupMenu.groupId);
     const input = groupMenuEl.querySelector('.group-menu-name');
     const value = input?.value ?? '';
     if (group && value.trim() && value !== group.name) {
-      const result = await window.browserAPI.renameGroup(group.id, value);
+      editor.saving = true;
+      let result;
+      try {
+        result = await window.browserAPI.renameGroup(group.id, value);
+      } finally {
+        editor.saving = false;
+      }
+      if (editor !== groupMenu || input.value !== value) return false;
       if (result && result.ok === false && result.error === 'duplicate') {
         const notice = groupMenuEl.querySelector('.group-menu-notice');
         if (notice && groupMenu) {
           notice.textContent = blancI18n.t('groupMenu.duplicate', { name: value.trim() });
           notice.hidden = false;
+          input.setAttribute('aria-invalid', 'true');
           input.focus();
         }
         return false;
@@ -1246,6 +1344,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   function closeGroupMenu({ commit = true, closeOverlay = false, reason = null } = {}) {
     if (!groupMenu) return;
     const { host, groupId } = groupMenu;
+    if (commit && groupMenu.back) groupMenu.back();
     if (commit) commitGroupName({ close: false });
     groupMenu = null;
     groupMenuEl.hidden = true;
@@ -1346,20 +1445,21 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return rows;
   }
 
-  /** "MacBook Air · 5 · 2h ago": click folds/unfolds. */
   function remoteHeaderRow(device) {
     const row = document.createElement('div');
     row.className = 'island-ghead';
     const open = unfoldedDevices.has(device.deviceId);
     row.innerHTML = __blancMarkup.createHTML(`${CARET}<span class="ghead-name"></span><span class="ghead-n"></span><span class="ghead-n"></span>`);
     row.querySelector('.caret').classList.toggle('open', open);
-    row.querySelector('.ghead-name').textContent = device.name;
-    row.querySelector('.ghead-name').dataset.i18nIgnore = ''; // a device name
-    const ns = row.querySelectorAll('.ghead-n');
-    ns[0].textContent = String(device.tabs.length);
-    ns[1].textContent = timeAgo(device.updatedAt);
-    ns[1].classList.add('ghead-ago');
-    ns[1].dataset.i18nIgnore = ''; // Intl-formatted in the interface locale, not catalog text
+    const name = row.querySelector('.ghead-name');
+    name.before(blancDeviceTile(device));
+    name.textContent = device.name;
+    name.dataset.i18nIgnore = '';
+    const [ago, count] = row.querySelectorAll('.ghead-n');
+    ago.className = 'ghead-ago';
+    ago.textContent = timeAgo(device.updatedAt);
+    ago.dataset.i18nIgnore = '';
+    count.textContent = String(device.tabs.length);
     row.title = open ? blancI18n.t('device.fold') : blancI18n.t('device.unfold');
     row.dataset.deviceId = device.deviceId;
     row.tabIndex = 0;
@@ -1379,17 +1479,33 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return row;
   }
 
-  /** "Sent to this device · 2": the inbox heading, which doesn't fold. */
+  // Incoming pages and sending are independent. A paired device doesn't
+  // need to publish its tabs to receive a page.
   function sentHeaderRow(count) {
     const row = document.createElement('div');
     row.className = 'island-ghead static sent-head';
-    for (const name of ["ghead-name", "ghead-n"]) {
-      const span = document.createElement("span");
-      span.className = name;
-      row.append(span);
+    const label = document.createElement('span');
+    label.className = 'ghead-name';
+    label.textContent = blancI18n.t(count ? 'sends.section' : 'footer.devices');
+    row.append(label);
+    if (count) {
+      const badge = document.createElement('span');
+      badge.className = 'ghead-n';
+      badge.textContent = String(count);
+      row.append(badge);
     }
-    row.querySelector('.ghead-name').textContent = blancI18n.t('sends.section');
-    row.querySelector('.ghead-n').textContent = String(count);
+    if (canSendActiveTab()) {
+      const send = document.createElement('button');
+      send.type = 'button';
+      send.className = 'footer-new send-tab';
+      send.append(islandGlyph('send'), blancI18n.t('tabMenu.sendToDevice'));
+      send.addEventListener('click', () => {
+        commandResultGeneration += 1;
+        commandNotice = '';
+        promptCommand('/send ');
+      });
+      row.append(send);
+    }
     return row;
   }
 
@@ -1398,10 +1514,12 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   function sentItemRow(item) {
     const row = document.createElement('div');
     row.className = 'island-row sent-row';
-    row.setAttribute('role', 'button');
-    row.tabIndex = 0;
     row.dataset.sentId = item.id;
+    const primary = document.createElement('button');
+    primary.type = 'button';
+    primary.className = 'row-primary';
     const favicon = document.createElement('span');
+    favicon.setAttribute('aria-hidden', 'true');
     setFavicon(favicon, { url: item.url });
     const text = document.createElement('span');
     text.className = 'sent-text';
@@ -1424,30 +1542,30 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       event.stopPropagation();
       window.browserAPI.dismissSentItem(item.id);
     });
-    row.append(favicon, text, dismiss);
-    const open = () => {
+    primary.append(favicon, text);
+    primary.title = item.url;
+    primary.addEventListener('click', () => {
       window.browserAPI.closeOverlay();
       window.browserAPI.openSentItem(item.id);
-    };
-    row.addEventListener('click', open);
-    row.addEventListener('keydown', (event) => {
-      if (event.target !== row || (event.key !== 'Enter' && event.key !== ' ')) return;
-      event.preventDefault();
-      open();
     });
+    row.append(primary, dismiss);
     return row;
   }
 
   /** A remote tab row: opens the url as a plain new local tab (ungrouped —
    * no group reconstruction in v1, spec §2). */
   function remoteTabRow(tab, device) {
-    const row = document.createElement('div');
-    row.className = 'island-row tab-row';
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'island-row tab-row remote-row';
+    row.title = tab.url;
     const favicon = document.createElement('span');
+    favicon.setAttribute('aria-hidden', 'true');
     setFavicon(favicon, tab);
     const title = document.createElement('span');
     title.className = 'row-title';
     title.textContent = tab.title || tab.url;
+    title.dataset.i18nIgnore = '';
     if (tab.title) title.title = tab.title;
     row.append(favicon, title);
     if (tab.pinned) {
@@ -1461,6 +1579,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       const tag = document.createElement('span');
       tag.className = 'row-tag';
       tag.textContent = g.name;
+      tag.dataset.i18nIgnore = '';
       row.append(tag);
     }
     row.addEventListener('click', () => {
@@ -1563,18 +1682,18 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       const groupId = activeTab()?.groupId;
       if (groupId) window.browserAPI.closeGroup(groupId);
     } },
-    // Send to device (M7b): the argument names one of the account's other
-    // devices, matched without regard to case. Never offered in a private tab.
-    { cmd: '/send', hint: blancI18n.t('slash.send.hint'), keepOverlay: true,
-      get available() { return !activeTab()?.private; },
+    { cmd: '/send', hint: blancI18n.t('tabMenu.sendToDevice'), keepOverlay: true,
+      get available() { return canSendActiveTab(); },
       run: (input) => {
         const name = commandArgument(input);
-        if (!name) { promptCommand('/send '); return null; }
-        const tabId = state.activeTabId;
+        const picker = sendPicker;
+        if (!picker && !name) { promptCommand('/send '); return null; }
+        sendPicker = null;
+        const result = sendActiveTabTo(activeTab(), name, picker);
         // The notice shows on the resting list, so the typed command goes.
         addressInput.value = '';
         renderList();
-        return sendActiveTabTo(tabId, name);
+        return result;
       },
       resultNotice: (result) => sendNotice(result) },
     // Copy Link (⌘⇧C / Ctrl+Shift+C); "/copy clean" is Copy Clean Link, which
@@ -1609,14 +1728,112 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     { cmd: '/invite', hint: blancI18n.t('slash.invite.hint'), run: () => window.browserAPI.inviteFriend(), keepOverlay: true, clearInput: true, resultNotice: (result) => result === 'copied' ? blancI18n.t('slash.invite.copied') : '' },
   ];
 
-  async function sendActiveTabTo(tabId, name) {
-    const targets = await window.browserAPI.listSendTargets();
-    if (!targets.length) return { notice: 'none' };
-    const wanted = name.toLocaleLowerCase();
-    const target = targets.find((t) => t.name.toLocaleLowerCase() === wanted);
-    if (!target) return { notice: 'noMatch', name };
-    const { status } = await window.browserAPI.sendTabToDevice(tabId, target.id);
-    return { status, device: target.name };
+  function canSendActiveTab() {
+    const tab = activeTab();
+    return tab?.canSend === true && !tab.private;
+  }
+
+  function exitSendPicker() {
+    if (!sendPicker) return false;
+    // A pointer release can defer the list render by one frame. Discard the
+    // request immediately so a quick return always reloads the device list.
+    sendPicker = null;
+    promptCommand('');
+    return true;
+  }
+
+  function chooseSendTarget(id) {
+    if (!sendPicker || !sendPicker.matches.some(t => t.id === id)) return;
+    sendPicker.selected = id;
+    runCommand(COMMANDS.find(c => c.cmd === '/send'));
+  }
+
+  function renderSendPicker(value) {
+    const tab = activeTab();
+    if (!sendPicker || sendPicker.tabId !== tab.id || sendPicker.url !== tab.url) {
+      // Fetch once per visit, not once per keystroke. Only this picker owns
+      // the reply, including across a quick close and reopen.
+      const picker = {tabId: tab.id, url: tab.url, matches: [], selected: null,
+        request: window.browserAPI.listSendTargets().catch(() => null)};
+      sendPicker = picker;
+      picker.request.then(targets => {
+        if (sendPicker !== picker) return;
+        picker.targets = targets;
+        renderList();
+      });
+    }
+    const picker = sendPicker;
+    const previous = document.activeElement;
+    const focusedId = previous?.closest('.send-target')?.dataset.recipient;
+    const name = commandArgument(value);
+    const query = name.toLocaleLowerCase();
+    picker.matches = (picker.targets || []).filter(t => t.name.toLocaleLowerCase().includes(query));
+    const band = document.createElement('div');
+    band.className = 'island-group-band send-picker';
+    const header = document.createElement('div');
+    header.className = 'island-ghead static';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'send-back';
+    back.setAttribute('aria-label', blancI18n.t('pill.back'));
+    back.append(islandGlyph('chevron-left'));
+    back.addEventListener('click', exitSendPicker);
+    const site = document.createElement('span');
+    site.className = 'send-site';
+    site.dataset.i18nIgnore = '';
+    site.textContent = hostOfUrl(tab.url);
+    header.append(back, blancI18n.t('tabMenu.sendToDevice'), site);
+    band.append(header);
+    if (!picker.matches.length) {
+      const message = picker.targets === undefined ? blancI18n.t('tab.loading')
+        : !picker.targets ? blancI18n.t('sends.failed')
+        : !picker.targets.length ? blancI18n.t('sends.none')
+        : blancI18n.t('sends.noMatch', {name});
+      band.append(commandNoticeRow(message));
+    }
+    for (const target of picker.matches) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'island-row send-target';
+      row.dataset.recipient = target.id;
+      if (picker.selected === target.id) {
+        row.classList.add('active');
+        row.setAttribute('aria-current', 'true');
+      }
+      const title = document.createElement('span');
+      title.className = 'row-title';
+      title.dataset.i18nIgnore = '';
+      title.textContent = target.name;
+      row.append(blancDeviceTile(target), title, islandGlyph('send'));
+      row.addEventListener('click', () => chooseSendTarget(target.id));
+      band.append(row);
+    }
+    islandList.replaceChildren(band);
+    if (focusedId) band.querySelector(`[data-recipient="${CSS.escape(focusedId)}"]`)?.focus();
+    if (previous?.classList.contains('send-back')) back.focus();
+    band.querySelector('.active')?.scrollIntoView({block: 'nearest'});
+  }
+
+  async function sendActiveTabTo(tab, name, picker) {
+    const generation = commandResultGeneration;
+    try {
+      const targets = await (picker?.request ?? window.browserAPI.listSendTargets());
+      if (generation !== commandResultGeneration || !canSendActiveTab() ||
+          (picker && (picker.tabId !== tab.id || picker.url !== tab.url)) ||
+          tab.id !== state.activeTabId || tab.url !== activeTab().url) return {status: 'unavailable'};
+      if (!targets) return {status: 'failed'};
+      if (!targets.length) return {notice: 'none'};
+      // Never guess which device a partial or duplicate name meant.
+      const matches = targets.filter(t => picker?.selected ? t.id === picker.selected
+        : t.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+      if (!matches.length) return {notice: 'noMatch', name};
+      if (matches.length !== 1) return {status: 'failed'};
+      const [target] = matches;
+      const {status} = await window.browserAPI.sendTabToDevice(tab.id, target.id);
+      return {status, device: target.name};
+    } catch {
+      return {status: 'failed'};
+    }
   }
 
   function sendNotice(result) {
@@ -1727,6 +1944,11 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     toggle.className = 'ghead-toggle';
     toggle.innerHTML = __blancMarkup.createHTML(`${CARET}<span class="ghead-name"></span><span class="ghead-n"></span>`);
     toggle.querySelector('.ghead-name').textContent = blancI18n.t('closed.header');
+    const glyph = document.createElement('span');
+    glyph.className = 'closed-glyph';
+    glyph.setAttribute('aria-hidden', 'true');
+    glyph.innerHTML = __blancMarkup.createHTML(ICONS.reopen);
+    toggle.querySelector('.caret').after(glyph);
     toggle.querySelector('.caret').classList.toggle('open', closedSectionOpen);
     toggle.querySelector('.ghead-n').textContent = String(count);
     toggle.tabIndex = 0;
@@ -1763,58 +1985,70 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return row;
   }
 
-  /** One recently-closed entry: ↶ glyph, title (· N tabs for a group), and a
-   *  real Forget action. The live/snapshot recovery tier is deliberately
+  const closedTime = new Intl.DateTimeFormat(blancI18n.formatLocale(), {hour: 'numeric', minute: '2-digit'});
+  const closedDate = new Intl.DateTimeFormat(blancI18n.formatLocale(), {month: 'short', day: 'numeric'});
+
+  /** Reopen and Forget are sibling buttons. The live/snapshot recovery tier is
    *  private implementation detail. Click reopens THIS entry; main re-resolves
    *  either proposed id, so a stale renderer action is a no-op. */
   function closedRow(entry) {
     const row = document.createElement('div');
     row.className = 'island-row closed-row in-group';
-    row.setAttribute('role', 'button');
-    row.tabIndex = 0;
-    row.title = blancI18n.t('closed.reopen');
+    const primary = document.createElement('button');
+    primary.type = 'button';
+    primary.className = 'row-primary';
+    primary.dataset.tooltip = blancI18n.t('closed.reopen');
     const glyph = document.createElement('span');
-    glyph.className = 'closed-glyph';
-    glyph.innerHTML = __blancMarkup.createHTML(ICONS.reopen);
+    glyph.setAttribute('aria-hidden', 'true');
+    // Use just the local site initial. Recovering a page must never fetch its icon.
+    const multiple = entry.tabCount > 1;
+    if (entry.url && !multiple) {
+      setFavicon(glyph, { url: entry.url });
+    } else {
+      glyph.className = 'closed-glyph';
+      glyph.innerHTML = __blancMarkup.createHTML(ICONS.reopen);
+    }
     const title = document.createElement('span');
     title.className = 'row-title';
-    const counted = entry.tabCount > 1
-      ? blancI18n.t('closed.groupTitle', { title: entry.title, count: entry.tabCount })
-      : entry.title;
-    // A closed window is named after the page it showed. Its tab count stands
-    // apart, so a long title fading out never hides that it is a whole window.
-    const windowOfTabs = entry.window && entry.tabCount > 1;
-    title.textContent = windowOfTabs ? entry.title : counted;
-    if(entry.fromName)title.textContent+=' · '+blancI18n.t('sharedSpaces.closedOn',{device:entry.fromName});
+    title.textContent = entry.title || entry.url;
+    if (entry.fromName) title.textContent += ' · ' + blancI18n.t('sharedSpaces.closedOn', {device: entry.fromName});
     title.dataset.i18nIgnore = ''; // a closed page or group title is data
+    // Keep counts outside the fading title, including for groups and splits.
+    const counted = multiple
+      ? blancI18n.t('closed.groupTitle', { title: title.textContent, count: entry.tabCount })
+      : title.textContent;
+    primary.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: primary.dataset.tooltip, title: counted }));
+    primary.dataset.i18nIgnore = 'aria-label';
     const forget = document.createElement('button');
     forget.type = 'button';
     forget.className = 'row-close closed-forget';
     forget.dataset.tooltip = blancI18n.t('closed.forget');
-    forget.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: forget.dataset.tooltip, title: windowOfTabs ? counted : title.textContent }));
+    forget.setAttribute('aria-label', blancI18n.t('row.actionLabel', { action: forget.dataset.tooltip, title: counted }));
     forget.dataset.i18nIgnore = 'aria-label'; // carries the closed page title
     forget.innerHTML = __blancMarkup.createHTML(ICONS.close);
     forget.addEventListener('click', (event) => {
       event.stopPropagation();
       window.browserAPI.forgetClosedEntry(entry.id);
     });
-    row.append(glyph, title);
-    if (windowOfTabs) {
+    primary.append(glyph, title);
+    const date = new Date(entry.closedAt);
+    if (multiple) {
       const count = document.createElement('span');
       count.className = 'row-sub closed-count';
       count.textContent = blancI18n.t('result.groupCount', { count: entry.tabCount });
-      row.append(count);
+      primary.append(count);
+    } else if (entry.closedAt > 0 && Number.isFinite(date.getTime())) {
+      const when = document.createElement('span');
+      when.className = 'row-sub';
+      when.dataset.i18nIgnore = '';
+      when.textContent = (date.toDateString() === new Date().toDateString() ? closedTime : closedDate).format(date);
+      primary.setAttribute('aria-description', when.textContent);
+      primary.append(when);
     }
-    row.append(forget);
-    const reopen = () => {
+    row.append(primary, forget);
+    row.addEventListener('click', () => {
       window.browserAPI.closeOverlay();
       window.browserAPI.reopenClosedEntry(entry.id);
-    };
-    row.addEventListener('click', reopen);
-    row.addEventListener('keydown', (event) => {
-      if (event.target !== row || (event.key !== 'Enter' && event.key !== ' ')) return;
-      event.preventDefault();
-      reopen();
     });
     return row;
   }
@@ -1836,7 +2070,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     title.textContent = blancI18n.t('archive.notice.title', { count: notice.count });
     const view = document.createElement('button');
     view.type = 'button';
-    view.className = 'closed-clear archive-notice-view';
+    view.className = 'archive-notice-view';
     view.textContent = blancI18n.t('archive.notice.view');
     view.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -2017,7 +2251,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     if (!activePrivate) {
       for (const a of archivedEntries) {
         const s = matchScore(query, matchableText(a.title, a.url));
-        if (s) results.push({ kind: 'archived', title: a.title || a.url, sub: `${stripUrl(a.url)} · ${blancI18n.t('result.archived')}`, url: a.url, tab: { url: a.url, favicon: a.favicon }, entryId: a.id, score: s + 0.02 });
+        if (s) results.push({ kind: 'archived', title: a.title || a.url, sub: stripUrl(a.url), url: a.url, tab: { url: a.url, favicon: a.favicon }, entryId: a.id, score: s + 0.02 });
       }
     }
     for (const h of historyEntries) {
@@ -2460,9 +2694,13 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // menu key / VoiceOver open the row menu from the focused row).
   function focusedRowAnchor() {
     const el = document.activeElement;
-    // A synced device's header in the Other devices drawer.
-    const device = el?.closest?.('[data-device-id]');
-    if (device && islandDrawer.contains(device)) return { deviceId: device.dataset.deviceId };
+    if (islandDrawer.contains(el)) {
+      const device = el.closest('.device-band')?.querySelector('[data-device-id]');
+      if (device) return {deviceId: device.dataset.deviceId, url: el.closest('.remote-row')?.title};
+      const sent = el.closest('[data-sent-id]');
+      if (sent) return {sentId: sent.dataset.sentId, dismiss: el.classList.contains('sent-dismiss')};
+      if (el.closest('.send-tab')) return {send: true};
+    }
     const header = el?.closest?.('[data-drag-header]');
     if (header && islandList.contains(header)) return { groupId: header.dataset.groupId };
     const row = el && el.closest && el.closest('.island-row[data-tab-id]');
@@ -2472,7 +2710,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return { tabId: row.dataset.tabId, control };
   }
   function restoreRowFocus(anchor) {
-    if (!anchor) return;
+    if (!anchor || (!anchor.groupId && !anchor.tabId)) return;
     if (anchor.groupId) {
       const header = islandList.querySelector(`[data-drag-header][data-group-id="${CSS.escape(anchor.groupId)}"]`);
       // The Recently closed header's focus target is its inner toggle.
@@ -2668,6 +2906,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       : '';
     visibleCommands = [];
     visibleResults = [];
+    const picking = !siteInfoOpen && !namePrompt && inputTouched && /^\/send\s/.test(value) && canSendActiveTab();
+    if (!picking) sendPicker = null;
     const bang = !siteInfoOpen && inputTouched && !value.startsWith('/') ? bangResults(value) : null;
 
     // A name prompt owns the panel: one line saying what Enter does (or why
@@ -2715,6 +2955,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       // The uncapped picker can outgrow the panel; an arrowed row must be
       // where the person can see it, as the Glance picker already does.
       islandList.querySelector('.island-row.active')?.scrollIntoView({ block: 'nearest' });
+    } else if (picking) {
+      selectedResultIndex = -1;
+      renderSendPicker(value);
     } else if (inputTouched && value.startsWith('/')) {
       selectedResultIndex = -1;
       const slashWord = value.trim().split(/\s+/)[0];
@@ -2859,20 +3102,38 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     islandDrawer.hidden = !show;
     if (!show) {
       islandDrawer.replaceChildren();
+      if (anchor?.sentId || anchor?.deviceId || anchor?.send) addressInput.focus();
       return;
     }
     const rows = [];
-    if (sentItems.length) rows.push(sentHeaderRow(sentItems.length), ...sentItems.map(sentItemRow));
+    if (sentItems.length || canSendActiveTab()) {
+      const inbox = document.createElement('div');
+      inbox.className = 'island-group-band device-inbox';
+      inbox.append(sentHeaderRow(sentItems.length), ...sentItems.map(sentItemRow));
+      rows.push(inbox);
+    }
     for (const device of remoteDevices) {
-      rows.push(remoteHeaderRow(device));
+      const band = document.createElement('div');
+      band.className = 'island-group-band device-band';
+      band.append(remoteHeaderRow(device));
       if (unfoldedDevices.has(device.deviceId)) {
-        rows.push(...clusterRemoteTabs(device).map((t) => remoteTabRow(t, device)));
+        band.append(...clusterRemoteTabs(device).map((t) => remoteTabRow(t, device)));
       }
+      rows.push(band);
     }
     islandDrawer.replaceChildren(...rows);
-    // Unfolding a device, or any re-render while the drawer is open, keeps
-    // keyboard focus on the device header it was on.
-    if (anchor?.deviceId) islandDrawer.querySelector(`[data-device-id="${CSS.escape(anchor.deviceId)}"]`)?.focus();
+    // Live sync can replace the drawer while the keyboard is inside it.
+    if (anchor?.deviceId) {
+      const head = islandDrawer.querySelector(`[data-device-id="${CSS.escape(anchor.deviceId)}"]`);
+      const tab = anchor.url && [...(head?.parentElement.querySelectorAll('.remote-row') ?? [])]
+        .find(row => row.title === anchor.url);
+      (tab || head || footerDevices).focus();
+    } else if (anchor?.sentId) {
+      const sent = islandDrawer.querySelector(`[data-sent-id="${CSS.escape(anchor.sentId)}"]`);
+      (sent?.querySelector(anchor.dismiss ? '.sent-dismiss' : '.row-primary') ?? footerDevices).focus();
+    } else if (anchor?.send) {
+      (islandDrawer.querySelector('.send-tab') ?? footerDevices).focus();
+    }
   }
 
   function renderPanel() {
@@ -3059,6 +3320,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
         addressInputComposing = false;
         suppressProviderSuggestions = false;
         commandResultGeneration += 1;
+        sendPicker = null;
         commandNotice = '';
         pendingPostImportWorkspacePrompt = false;
       }
@@ -3195,38 +3457,56 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // The Ctrl+Tab card draws main's order and pick as they are; it keeps no
   // order of its own and never takes focus (main reads the keys). A click on a
   // tile is the one thing it sends back.
+  function switcherTile(tab, index) {
+    const li = document.createElement('li');
+    li.className = 'switcher-tile';
+    li.id = `switcher-tile-${index}`;
+    li.dataset.switcherId = tab.id;
+    li.setAttribute('role', 'option');
+    li.setAttribute('aria-selected', 'false');
+    li.setAttribute('aria-label', tab.title || blancI18n.t('tab.untitled'));
+    li.dataset.i18nIgnore = 'aria-label'; // a page title
+    const icon = document.createElement('span');
+    setFavicon(icon, tab);
+    if (icon.classList.contains('has-icon')) window.checkFaviconContrast(icon, tab);
+    icon.setAttribute('aria-hidden', 'true');
+    li.append(icon);
+    li.addEventListener('mousedown', (event) => {
+      event.preventDefault();
+      window.browserAPI.switcherPick(tab.id);
+    });
+    return li;
+  }
+
+  function revealSwitcherPick() {
+    switcherTiles.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  new ResizeObserver(revealSwitcherPick).observe(switcherTiles);
+
   function renderSwitcher({ announce = null, previousPick } = {}) {
     const model = switcherModel;
-    const entries = (model?.tabIds ?? [])
-      .map((id) => state.tabs.find((tab) => tab.id === id))
-      .filter(Boolean);
+    const byId = new Map(state.tabs.map(tab => [tab.id, tab]));
+    const entries = (model?.tabIds ?? []).map(id => byId.get(id)).filter(Boolean);
     const pickId = model?.tabIds[model.pick];
-    const tiles = entries.map((tab, index) => {
-      const li = document.createElement('li');
-      li.className = 'switcher-tile';
-      li.id = `switcher-tile-${index}`;
-      li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', String(tab.id === pickId));
-      li.setAttribute('aria-label', tab.title || blancI18n.t('tab.untitled'));
-      li.dataset.i18nIgnore = 'aria-label'; // a page title
-      const icon = document.createElement('span');
-      setFavicon(icon, tab);
-      li.append(icon);
-      li.addEventListener('mousedown', (event) => {
-        event.preventDefault();
-        window.browserAPI.switcherPick(tab.id);
-      });
-      return li;
-    });
-    switcherTiles.replaceChildren(...tiles);
-    const picked = entries.find((tab) => tab.id === pickId);
+    const picked = byId.get(pickId);
     const pickIndex = entries.indexOf(picked);
+    // A held shortcut should move the selection without remounting icons or
+    // losing the scroll position. Rebuild on a fresh snapshot or changed order.
+    const tiles = switcherTiles.children;
+    if (announce !== 'step' || tiles.length !== entries.length ||
+        entries.some((tab, i) => tiles[i].dataset.switcherId !== String(tab.id))) {
+      switcherTiles.replaceChildren(...entries.map(switcherTile));
+    }
+    switcherTiles.querySelector('[aria-selected="true"]')?.setAttribute('aria-selected', 'false');
     if (pickIndex >= 0) {
-      switcherTiles.setAttribute('aria-activedescendant', `switcher-tile-${pickIndex}`);
-      tiles[pickIndex].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const tile = tiles[pickIndex];
+      tile.setAttribute('aria-selected', 'true');
+      switcherTiles.setAttribute('aria-activedescendant', tile.id);
+      revealSwitcherPick();
     } else {
       switcherTiles.removeAttribute('aria-activedescendant');
     }
+    switcherCount.textContent = picked ? `${pickIndex + 1} / ${entries.length}` : '';
     switcherTitle.textContent = picked ? picked.title || blancI18n.t('tab.untitled') : '';
     switcherTitle.dataset.i18nIgnore = '';
     switcherHost.textContent = picked ? tabDomain(picked) : '';
@@ -3529,7 +3809,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
 
   function resetFind() {
     findInput.value = '';
-    findCount.textContent = '';
+    renderFindResult();
     if (findLastQuery && findTabId) window.browserAPI.stopFindInPage(findTabId);
     findLastQuery = null;
   }
@@ -3771,13 +4051,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // Main's overlay before-input owns Escape; when the workspace popover is
   // open it forwards here instead of hideOverlay so editors dismiss first.
   window.browserAPI.onOverlayEscape(() => {
+    if (exitSendPicker()) return;
+    if (escapeGroupMenu()) return;
     if (state.selectedTabIds?.length && ['panel', 'palette'].includes(mode)) { window.browserAPI.selectTab(null, 'clear'); return; }
-    if (groupMenu) {
-      const fromMode = groupMenu.host === 'mode';
-      closeGroupMenu({ commit: false });
-      if (fromMode) window.browserAPI.closeOverlay('escape');
-      return;
-    }
     if (mode === 'shield') {
       if (shieldChoosing) cancelShieldChoice();
       else window.browserAPI.closeOverlay('escape');
@@ -3880,6 +4156,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     inputTouched = false;
     siteInfoOpen = false;
     commandResultGeneration += 1;
+    sendPicker = null;
     commandNotice = '';
     addressInputComposing = false;
     suppressProviderSuggestions = false;
@@ -3922,7 +4199,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || e.isComposing) return;
+    if (exitSendPicker() || escapeGroupMenu()) { e.preventDefault(); e.stopPropagation(); return; }
     if (state.selectedTabIds?.length && ['panel', 'palette'].includes(mode)) { e.preventDefault(); e.stopPropagation(); window.browserAPI.selectTab(null, 'clear'); return; }
     // Prefer the IPC path (overlay:escape from main) — main's before-input
     // consumes Escape before this listener would see it. Kept as a fallback
@@ -4052,6 +4330,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     siteInfoOpen = false;
     inputTouched = true;
     commandResultGeneration += 1;
+    if (sendPicker) sendPicker.selected = null;
     commandNotice = '';
     selectedResultIndex = -1;
     // Editing the command away from /group abandons a menu-initiated
@@ -4113,6 +4392,27 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       return;
     }
     const unmodifiedArrow = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+    if (sendPicker && unmodifiedArrow && ['ArrowDown', 'ArrowUp'].includes(e.key) && sendPicker.matches.length) {
+      e.preventDefault();
+      const {matches, selected} = sendPicker;
+      const index = matches.findIndex(t => t.id === selected);
+      const next = e.key === 'ArrowDown' ? index + 1 : index <= 0 ? matches.length - 1 : index - 1;
+      const target = matches[next % matches.length];
+      sendPicker.selected = target.id;
+      announceIsland(target.name);
+      renderList();
+      return;
+    }
+    if (sendPicker && e.key === 'Enter') {
+      e.preventDefault();
+      const name = commandArgument(addressInput.value).toLocaleLowerCase();
+      const {matches, selected, targets} = sendPicker;
+      if (selected) chooseSendTarget(selected);
+      else if (name && (!targets || matches.filter(t => t.name.toLocaleLowerCase() === name).length === 1)) {
+        runCommand(COMMANDS.find(c => c.cmd === '/send'));
+      }
+      return;
+    }
     if (unmodifiedArrow && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && visibleCommands.length) {
       e.preventDefault();
       const delta = e.key === 'ArrowDown' ? 1 : -1;
@@ -4174,12 +4474,23 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
 
   // --- Find in page ---
 
+  function renderFindResult({ activeMatchOrdinal, matches, finalUpdate = false } = {}) {
+    // Chromium may report zero while other frames are still being searched.
+    // Keep the live region quiet until the final count arrives.
+    const empty = finalUpdate && matches === 0;
+    const found = matches > 0 && activeMatchOrdinal > 0;
+    const message = empty ? blancI18n.t('find.noMatches') : '';
+    findCount.toggleAttribute('data-no-matches', empty);
+    findCount.textContent = found ? `${activeMatchOrdinal}/${matches}` : message;
+    findStatus.textContent = found && finalUpdate
+      ? blancI18n.t('find.position', { current: activeMatchOrdinal, total: matches }) : message;
+    findPrevBtn.disabled = findNextBtn.disabled = !findInput.value || empty;
+  }
+
   function runFind(options) {
     const query = findInput.value;
-    if (!findTabId || !query) {
-      findCount.textContent = '';
-      return;
-    }
+    if (!findTabId || !query) return;
+    if (options.findNext) renderFindResult();
     window.browserAPI.findInPage(findTabId, query, options);
     findLastQuery = query;
   }
@@ -4189,25 +4500,27 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // arrow controls continue that session with false.
   // Search live as the user types; Enter/Shift+Enter step through matches.
   findInput.addEventListener('input', () => {
-    if (!findInput.value) {
-      findCount.textContent = '';
-      findLastQuery = null;
-      if (findTabId) window.browserAPI.stopFindInPage(findTabId);
-      return;
-    }
+    if (!findInput.value) return resetFind();
     runFind({ forward: true, findNext: true });
   });
   findInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !e.isComposing) {
       runFind({ forward: !e.shiftKey, findNext: findInput.value !== findLastQuery });
     }
   });
+  // Let a pointer step through results without moving the caret out of the
+  // query. Tab still moves focus to either button for keyboard activation.
+  for (const button of [findPrevBtn, findNextBtn]) {
+    button.addEventListener('mousedown', (event) => {
+      if (event.button === 0 && document.activeElement === findInput) event.preventDefault();
+    });
+  }
   findPrevBtn.addEventListener('click', () => runFind({ forward: false, findNext: false }));
   findNextBtn.addEventListener('click', () => runFind({ forward: true, findNext: false }));
   findCloseBtn.addEventListener('click', () => window.browserAPI.closeOverlay());
 
-  window.browserAPI.onFindResult(({ activeMatchOrdinal, matches }) => {
-    findCount.textContent = matches > 0 && findInput.value ? `${activeMatchOrdinal}/${matches}` : '';
+  window.browserAPI.onFindResult((result) => {
+    if (mode === 'find' && findInput.value) renderFindResult(result);
   });
 
   // --- State sync ---

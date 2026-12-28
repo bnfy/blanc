@@ -173,12 +173,78 @@ object BlancTokens {
     const val islandRestingHeight: String = "44px"
     const val islandRestingRadius: String = "20px"
     const val islandPanelRadius: String = "26px"
-    val defaultVisualTheme = "champagne"
+    val defaultVisualTheme = "golden"
     val visualThemeAliases = mapOf(
         "neutral" to "monochrome",
-        "sunrise" to "champagne"
+        "sunrise" to "golden"
     )
     val visualThemes = mapOf(
+        "golden" to mapOf(
+            BlancTheme.LIGHT to mapOf(
+                "canvas" to "#FCFCFB",
+                "paper" to "#FCFCFB",
+                "surface" to "#FFFFFF",
+                "mutedSurface" to "#ECEEF0",
+                "selected" to "#E0E3E7",
+                "rowHover" to "#E9EBEE",
+                "ink" to "#231C11",
+                "secondary" to "#605648",
+                "glyph" to "#433B30",
+                "accent" to "#231C11",
+                "onAccent" to "#FFFFFF",
+                "toggleOn" to "#F04A0A",
+                "separator" to "#D5D7DB",
+                "washBase" to "#605648",
+                "subtleFill" to "rgb(96 86 72 / 0.055)",
+                "hairline" to "rgb(96 86 72 / 0.14)",
+                "cardBorder" to "rgb(96 86 72 / 0.09)",
+                "raisedEdge" to "rgb(96 86 72 / 0.18)",
+                "cardShadow" to "0 4px 12px rgb(0 0 0 / 0.06)"
+            ),
+            BlancTheme.DARK to mapOf(
+                "canvas" to "#151411",
+                "paper" to "#151411",
+                "surface" to "#26241F",
+                "mutedSurface" to "#302D27",
+                "selected" to "#3A362F",
+                "rowHover" to "#2D2A24",
+                "ink" to "#F5EFE1",
+                "secondary" to "#C9BEAD",
+                "glyph" to "#E1D8C8",
+                "accent" to "#FFBD56",
+                "onAccent" to "#151411",
+                "toggleOn" to "#F04A0A",
+                "separator" to "#433F38",
+                "washBase" to "#C9BEAD",
+                "subtleFill" to "rgb(201 190 173 / 0.07)",
+                "hairline" to "rgb(201 190 173 / 0.14)",
+                "cardBorder" to "rgb(201 190 173 / 0.14)",
+                "raisedEdge" to "rgb(201 190 173 / 0.18)",
+                "cardShadow" to "0 4px 12px rgb(0 0 0 / 0.22)"
+            ),
+            BlancTheme.PRIVATE to mapOf(
+                "canvas" to "#0B0A08",
+                "paper" to "#0A0A0A",
+                "surface" to "#151412",
+                "mutedSurface" to "#1E1C19",
+                "selected" to "#3A362F",
+                "rowHover" to "#2D2A24",
+                "ink" to "#F5EFE1",
+                "secondary" to "#C9BEAD",
+                "glyph" to "#E1D8C8",
+                "accent" to "#FFBD56",
+                "onAccent" to "#151411",
+                "toggleOn" to "#F04A0A",
+                "separator" to "#433F38",
+                "washBase" to "#C9BEAD",
+                "subtleFill" to "rgb(201 190 173 / 0.07)",
+                "hairline" to "rgb(201 190 173 / 0.14)",
+                "cardBorder" to "rgb(201 190 173 / 0.14)",
+                "raisedEdge" to "rgb(201 190 173 / 0.18)",
+                "cardShadow" to "0 4px 12px rgb(0 0 0 / 0.22)",
+                "privateEdge" to "1px dashed rgb(201 190 173 / 0.18)"
+            )
+        ),
         "champagne" to mapOf(
             BlancTheme.LIGHT to mapOf(
                 "canvas" to "#F5EFE1",
@@ -243,72 +309,6 @@ object BlancTokens {
                 "raisedEdge" to "rgb(193 180 156 / 0.18)",
                 "cardShadow" to "0 4px 12px rgb(0 0 0 / 0.22)",
                 "privateEdge" to "1px dashed rgb(193 180 156 / 0.18)"
-            )
-        ),
-        "golden" to mapOf(
-            BlancTheme.LIGHT to mapOf(
-                "canvas" to "#F2ECE5",
-                "paper" to "#FCFCFC",
-                "surface" to "#FFFFFF",
-                "mutedSurface" to "#F7F3EE",
-                "selected" to "#F4EEE4",
-                "rowHover" to "#F8F5F0",
-                "ink" to "#211B14",
-                "secondary" to "#665A4C",
-                "glyph" to "#463D33",
-                "accent" to "#805415",
-                "onAccent" to "#FFFFFF",
-                "toggleOn" to "#805415",
-                "separator" to "#E4E4E4",
-                "washBase" to "#665A4C",
-                "subtleFill" to "rgb(102 90 76 / 0.055)",
-                "hairline" to "rgb(102 90 76 / 0.14)",
-                "cardBorder" to "rgb(102 90 76 / 0.09)",
-                "raisedEdge" to "rgb(102 90 76 / 0.18)",
-                "cardShadow" to "0 4px 12px rgb(0 0 0 / 0.06)"
-            ),
-            BlancTheme.DARK to mapOf(
-                "canvas" to "#141210",
-                "paper" to "#121212",
-                "surface" to "#1E1E1E",
-                "mutedSurface" to "#262626",
-                "selected" to "#272522",
-                "rowHover" to "#1C1B19",
-                "ink" to "#F5F5F5",
-                "secondary" to "#B5B5B5",
-                "glyph" to "#CACACA",
-                "accent" to "#E8B45A",
-                "onAccent" to "#141210",
-                "toggleOn" to "#B8862E",
-                "separator" to "#343434",
-                "washBase" to "#B5B5B5",
-                "subtleFill" to "rgb(181 181 181 / 0.07)",
-                "hairline" to "rgb(181 181 181 / 0.14)",
-                "cardBorder" to "rgb(181 181 181 / 0.14)",
-                "raisedEdge" to "rgb(181 181 181 / 0.18)",
-                "cardShadow" to "0 4px 12px rgb(0 0 0 / 0.22)"
-            ),
-            BlancTheme.PRIVATE to mapOf(
-                "canvas" to "#0B0A08",
-                "paper" to "#0A0A0A",
-                "surface" to "#151412",
-                "mutedSurface" to "#1E1C19",
-                "selected" to "#272522",
-                "rowHover" to "#1C1B19",
-                "ink" to "#F5F5F5",
-                "secondary" to "#B5B5B5",
-                "glyph" to "#CACACA",
-                "accent" to "#E8B45A",
-                "onAccent" to "#141210",
-                "toggleOn" to "#B8862E",
-                "separator" to "#343434",
-                "washBase" to "#B5B5B5",
-                "subtleFill" to "rgb(181 181 181 / 0.07)",
-                "hairline" to "rgb(181 181 181 / 0.14)",
-                "cardBorder" to "rgb(181 181 181 / 0.14)",
-                "raisedEdge" to "rgb(181 181 181 / 0.18)",
-                "cardShadow" to "0 4px 12px rgb(0 0 0 / 0.22)",
-                "privateEdge" to "1px dashed rgb(181 181 181 / 0.18)"
             )
         ),
         "monochrome" to mapOf(

@@ -177,6 +177,18 @@ static __weak BlancBetaUpdater* g_beta_updater;
   const auto& text =
       blanc::menu::ForLocale(Text(NSBundle.mainBundle.preferredLocalizations.firstObject));
   NSAlert* alert = [[NSAlert alloc] init];
+  // Keep the native sheet, focus order and buttons. Only its illustration
+  // changes. Fall back to AppKit's app icon if a bundle lacks the rendition.
+  NSAppearanceName appearance = [window.effectiveAppearance
+      bestMatchFromAppearancesWithNames:@[ NSAppearanceNameAqua, NSAppearanceNameDarkAqua ]];
+  NSString* mark = [appearance isEqualToString:NSAppearanceNameDarkAqua]
+      ? @"Blanc2Cream-dark" : @"Blanc2Cream-light";
+  NSString* path = [NSBundle.mainBundle pathForResource:mark ofType:@"png" inDirectory:@"dock"];
+  NSImage* image = path ? [[NSImage alloc] initWithContentsOfFile:path] : nil;
+  if (image) {
+    image.size = NSMakeSize(64, 64);
+    alert.icon = image;
+  }
   alert.messageText = [base::SysUTF16ToNSString(text.update_ready)
       stringByReplacingOccurrencesOfString:@"{version}" withString:self.ready.displayVersionString];
   alert.informativeText = base::SysUTF16ToNSString(text.update_ready_detail);

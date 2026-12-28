@@ -1,13 +1,13 @@
 {
-  "source": "65bea87624bb99b9af856db7d07397ed1d09eb3772cacc1ccb1783d0921e0e84",
-  "wordmark": "4d7d0f17c67713db04f223fa0e283455c7202c0f22e55e8a210e7f6361d3d75a",
+  "source": "1eaecb43d2265913eab563289c0ccfaa5abdeae8590dfc0b4d32675d7d2dd51d",
+  "wordmark": "5ae7c61254b9c01a38253e8d9c99662a180cbf2786283644fb28b8352f84780a",
   "files": {
-    "blanc/branding/win-beta/updater/background_light.bmp": "3b96bfbaf98cf85a3c8092f83218bdb98b082644e777c005d27cdc934d532065",
-    "blanc/branding/win-beta/updater/background_dark.bmp": "c48d60022af2dbd35b81b0dc11a1953bf46a867ca6bfabbcb9ee4035994cbef0",
-    "blanc/branding/win-beta/updater/error.bmp": "7b32fa01e91b49d3f54cf4e146a207ae1f8553c4dc9e401f2ef056b959ea4788",
-    "blanc/branding/win-beta/updater/error_dark.bmp": "502d4f727bc1b1c42d10bce2860198a42ca048a26dd66533b47768e894488c55",
-    "blanc/branding/win-beta/updater/splash.bmp": "129cc23f519d47574c91f6d99593a97ad30197f561d60c44957ad3cda9c17a75",
-    "../cloudflare/update-worker/assets/logo_light.bmp": "4f25d47c2642cca070650cfd14203bba729e6168bfad230ccdb92923b010cb07",
-    "../cloudflare/update-worker/assets/logo_dark.bmp": "f3980a412a0ed9b2441a829b70d18885edea8edd60903a5387a13060e18a31e8"
+    "blanc/branding/win-beta/updater/background_light.bmp": "b4817bb29d8ab826810526af0eb3c95167c7371d09417ab5904df80caab15370",
+    "blanc/branding/win-beta/updater/background_dark.bmp": "e496d546b504b97d6bf3b2489af369883380ea428f7f6f700780e8e637a5a4d0",
+    "blanc/branding/win-beta/updater/error.bmp": "e054af8d6029792d996c7d09f1a8681b4c73f6aef3d26f745b07063d257d089f",
+    "blanc/branding/win-beta/updater/error_dark.bmp": "64782a458e50bc539c8f6f5aeca54c1e5e6d6d049935054c9342e6331f264b34",
+    "blanc/branding/win-beta/updater/splash.bmp": "6c6b6722ef88d6ee04f4fd05817ec09d48400c2c2ad7a02fa30d9cc1cdc2ad2f",
+    "../cloudflare/update-worker/assets/logo_light.bmp": "962122f50bdff6b715983f9d5db9e12fb95987fb75f6b38f80f7d55296e84855",
+    "../cloudflare/update-worker/assets/logo_dark.bmp": "6c1ca1ac7cffda71bc96ebbe8c0cf0bc059ebe41d5c61657fb626d683113aa06"
   }
 }

@@ -229,12 +229,78 @@ public enum BlancTokens {
     public static let islandRestingHeight = "44px"
     public static let islandRestingRadius = "20px"
     public static let islandPanelRadius = "26px"
-    public static let defaultVisualTheme = "champagne"
+    public static let defaultVisualTheme = "golden"
     public static let visualThemeAliases = [
         "neutral": "monochrome",
-        "sunrise": "champagne"
+        "sunrise": "golden"
     ]
     public static let visualThemes: [String: [BlancTheme: [String: String]]] = [
+        "golden": [
+            .light: [
+                "canvas": "#FCFCFB",
+                "paper": "#FCFCFB",
+                "surface": "#FFFFFF",
+                "mutedSurface": "#ECEEF0",
+                "selected": "#E0E3E7",
+                "rowHover": "#E9EBEE",
+                "ink": "#231C11",
+                "secondary": "#605648",
+                "glyph": "#433B30",
+                "accent": "#231C11",
+                "onAccent": "#FFFFFF",
+                "toggleOn": "#F04A0A",
+                "separator": "#D5D7DB",
+                "washBase": "#605648",
+                "subtleFill": "rgb(96 86 72 / 0.055)",
+                "hairline": "rgb(96 86 72 / 0.14)",
+                "cardBorder": "rgb(96 86 72 / 0.09)",
+                "raisedEdge": "rgb(96 86 72 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.06)"
+            ],
+            .dark: [
+                "canvas": "#151411",
+                "paper": "#151411",
+                "surface": "#26241F",
+                "mutedSurface": "#302D27",
+                "selected": "#3A362F",
+                "rowHover": "#2D2A24",
+                "ink": "#F5EFE1",
+                "secondary": "#C9BEAD",
+                "glyph": "#E1D8C8",
+                "accent": "#FFBD56",
+                "onAccent": "#151411",
+                "toggleOn": "#F04A0A",
+                "separator": "#433F38",
+                "washBase": "#C9BEAD",
+                "subtleFill": "rgb(201 190 173 / 0.07)",
+                "hairline": "rgb(201 190 173 / 0.14)",
+                "cardBorder": "rgb(201 190 173 / 0.14)",
+                "raisedEdge": "rgb(201 190 173 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)"
+            ],
+            .privateBrowsing: [
+                "canvas": "#0B0A08",
+                "paper": "#0A0A0A",
+                "surface": "#151412",
+                "mutedSurface": "#1E1C19",
+                "selected": "#3A362F",
+                "rowHover": "#2D2A24",
+                "ink": "#F5EFE1",
+                "secondary": "#C9BEAD",
+                "glyph": "#E1D8C8",
+                "accent": "#FFBD56",
+                "onAccent": "#151411",
+                "toggleOn": "#F04A0A",
+                "separator": "#433F38",
+                "washBase": "#C9BEAD",
+                "subtleFill": "rgb(201 190 173 / 0.07)",
+                "hairline": "rgb(201 190 173 / 0.14)",
+                "cardBorder": "rgb(201 190 173 / 0.14)",
+                "raisedEdge": "rgb(201 190 173 / 0.18)",
+                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)",
+                "privateEdge": "1px dashed rgb(201 190 173 / 0.18)"
+            ]
+        ],
         "champagne": [
             .light: [
                 "canvas": "#F5EFE1",
@@ -299,72 +365,6 @@ public enum BlancTokens {
                 "raisedEdge": "rgb(193 180 156 / 0.18)",
                 "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)",
                 "privateEdge": "1px dashed rgb(193 180 156 / 0.18)"
-            ]
-        ],
-        "golden": [
-            .light: [
-                "canvas": "#F2ECE5",
-                "paper": "#FCFCFC",
-                "surface": "#FFFFFF",
-                "mutedSurface": "#F7F3EE",
-                "selected": "#F4EEE4",
-                "rowHover": "#F8F5F0",
-                "ink": "#211B14",
-                "secondary": "#665A4C",
-                "glyph": "#463D33",
-                "accent": "#805415",
-                "onAccent": "#FFFFFF",
-                "toggleOn": "#805415",
-                "separator": "#E4E4E4",
-                "washBase": "#665A4C",
-                "subtleFill": "rgb(102 90 76 / 0.055)",
-                "hairline": "rgb(102 90 76 / 0.14)",
-                "cardBorder": "rgb(102 90 76 / 0.09)",
-                "raisedEdge": "rgb(102 90 76 / 0.18)",
-                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.06)"
-            ],
-            .dark: [
-                "canvas": "#141210",
-                "paper": "#121212",
-                "surface": "#1E1E1E",
-                "mutedSurface": "#262626",
-                "selected": "#272522",
-                "rowHover": "#1C1B19",
-                "ink": "#F5F5F5",
-                "secondary": "#B5B5B5",
-                "glyph": "#CACACA",
-                "accent": "#E8B45A",
-                "onAccent": "#141210",
-                "toggleOn": "#B8862E",
-                "separator": "#343434",
-                "washBase": "#B5B5B5",
-                "subtleFill": "rgb(181 181 181 / 0.07)",
-                "hairline": "rgb(181 181 181 / 0.14)",
-                "cardBorder": "rgb(181 181 181 / 0.14)",
-                "raisedEdge": "rgb(181 181 181 / 0.18)",
-                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)"
-            ],
-            .privateBrowsing: [
-                "canvas": "#0B0A08",
-                "paper": "#0A0A0A",
-                "surface": "#151412",
-                "mutedSurface": "#1E1C19",
-                "selected": "#272522",
-                "rowHover": "#1C1B19",
-                "ink": "#F5F5F5",
-                "secondary": "#B5B5B5",
-                "glyph": "#CACACA",
-                "accent": "#E8B45A",
-                "onAccent": "#141210",
-                "toggleOn": "#B8862E",
-                "separator": "#343434",
-                "washBase": "#B5B5B5",
-                "subtleFill": "rgb(181 181 181 / 0.07)",
-                "hairline": "rgb(181 181 181 / 0.14)",
-                "cardBorder": "rgb(181 181 181 / 0.14)",
-                "raisedEdge": "rgb(181 181 181 / 0.18)",
-                "cardShadow": "0 4px 12px rgb(0 0 0 / 0.22)",
-                "privateEdge": "1px dashed rgb(181 181 181 / 0.18)"
             ]
         ],
         "monochrome": [
@@ -767,8 +767,8 @@ public enum BlancTokens {
 }
 
 public enum BlancVisualTheme: String, CaseIterable {
-    case champagne
     case golden
+    case champagne
     case monochrome
     case midnight
     case sage
@@ -776,7 +776,7 @@ public enum BlancVisualTheme: String, CaseIterable {
     case obsidian
     case mutedBlues = "muted-blues"
 
-    public static let defaultTheme: BlancVisualTheme = .champagne
+    public static let defaultTheme: BlancVisualTheme = .golden
 
     /// Canonical id or legacy alias, as stored in synced settings.
     public init?(syncValue: String) {
@@ -787,8 +787,8 @@ public enum BlancVisualTheme: String, CaseIterable {
     /// Untranslated theme name.
     public var name: String {
         switch self {
+        case .golden: return "Blanc"
         case .champagne: return "Champagne"
-        case .golden: return "Golden"
         case .monochrome: return "Monochrome"
         case .midnight: return "Midnight"
         case .sage: return "Sage"
@@ -818,6 +818,57 @@ public struct BlancPalette {
 extension BlancTokens {
     public static func palette(_ theme: BlancVisualTheme, _ plane: BlancTheme) -> BlancPalette {
         switch theme {
+        case .golden:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#231C11",
+                    canvas: "#FCFCFB",
+                    glyph: "#433B30",
+                    ink: "#231C11",
+                    mutedSurface: "#ECEEF0",
+                    onAccent: "#FFFFFF",
+                    paper: "#FCFCFB",
+                    rowHover: "#E9EBEE",
+                    secondary: "#605648",
+                    selected: "#E0E3E7",
+                    separator: "#D5D7DB",
+                    surface: "#FFFFFF",
+                    toggleOn: "#F04A0A"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#FFBD56",
+                    canvas: "#151411",
+                    glyph: "#E1D8C8",
+                    ink: "#F5EFE1",
+                    mutedSurface: "#302D27",
+                    onAccent: "#151411",
+                    paper: "#151411",
+                    rowHover: "#2D2A24",
+                    secondary: "#C9BEAD",
+                    selected: "#3A362F",
+                    separator: "#433F38",
+                    surface: "#26241F",
+                    toggleOn: "#F04A0A"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#FFBD56",
+                    canvas: "#0B0A08",
+                    glyph: "#E1D8C8",
+                    ink: "#F5EFE1",
+                    mutedSurface: "#1E1C19",
+                    onAccent: "#151411",
+                    paper: "#0A0A0A",
+                    rowHover: "#2D2A24",
+                    secondary: "#C9BEAD",
+                    selected: "#3A362F",
+                    separator: "#433F38",
+                    surface: "#151412",
+                    toggleOn: "#F04A0A"
+                )
+            }
         case .champagne:
             switch plane {
             case .light:
@@ -867,57 +918,6 @@ extension BlancTokens {
                     separator: "#3A2F1C",
                     surface: "#18130B",
                     toggleOn: "#B69140"
-                )
-            }
-        case .golden:
-            switch plane {
-            case .light:
-                return BlancPalette(
-                    accent: "#805415",
-                    canvas: "#F2ECE5",
-                    glyph: "#463D33",
-                    ink: "#211B14",
-                    mutedSurface: "#F7F3EE",
-                    onAccent: "#FFFFFF",
-                    paper: "#FCFCFC",
-                    rowHover: "#F8F5F0",
-                    secondary: "#665A4C",
-                    selected: "#F4EEE4",
-                    separator: "#E4E4E4",
-                    surface: "#FFFFFF",
-                    toggleOn: "#805415"
-                )
-            case .dark:
-                return BlancPalette(
-                    accent: "#E8B45A",
-                    canvas: "#141210",
-                    glyph: "#CACACA",
-                    ink: "#F5F5F5",
-                    mutedSurface: "#262626",
-                    onAccent: "#141210",
-                    paper: "#121212",
-                    rowHover: "#1C1B19",
-                    secondary: "#B5B5B5",
-                    selected: "#272522",
-                    separator: "#343434",
-                    surface: "#1E1E1E",
-                    toggleOn: "#B8862E"
-                )
-            case .privateBrowsing:
-                return BlancPalette(
-                    accent: "#E8B45A",
-                    canvas: "#0B0A08",
-                    glyph: "#CACACA",
-                    ink: "#F5F5F5",
-                    mutedSurface: "#1E1C19",
-                    onAccent: "#141210",
-                    paper: "#0A0A0A",
-                    rowHover: "#1C1B19",
-                    secondary: "#B5B5B5",
-                    selected: "#272522",
-                    separator: "#343434",
-                    surface: "#151412",
-                    toggleOn: "#B8862E"
                 )
             }
         case .monochrome:

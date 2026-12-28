@@ -870,6 +870,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     }
     shownGlanceTabId = tab.id;
     setFavicon(glanceFavicon, tab);
+    if (glanceFavicon.classList.contains('has-icon')) window.checkFaviconContrast(glanceFavicon, tab);
     glancePrivate.hidden = !tab.private;
     // Over a split (#1441) there's no split to make: splits hold two tabs,
     // and the panes already are one.
@@ -901,7 +902,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   const GLANCE_HOST_FLOOR = 64;
   let glanceHeaderFitKey = '';
   function fitGlanceHeader() {
-    const key = glanceHeader.hidden ? '' : [glanceTitle.textContent, glanceLayout?.card?.header.width ?? '', glanceKeepSplit.hidden].join('|');
+    const key = glanceHeader.hidden ? '' : [glanceTitle.textContent, glanceLayout?.card?.header.width ?? '', glanceKeepSplit.hidden, glancePrivate.hidden].join('|');
     if (key === glanceHeaderFitKey) return;
     glanceHeaderFitKey = key;
     glanceHeader.classList.remove(...GLANCE_HEADER_STEPS);

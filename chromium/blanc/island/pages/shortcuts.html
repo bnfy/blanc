@@ -8,11 +8,11 @@
   <script src="strings.js"></script>
   <script src="i18n.js"></script>
   <title data-i18n="shortcuts.title">Keyboard Shortcuts</title>
-  <link rel="icon" type="image/png" href="icon-sunrise.png" />
+  <link rel="icon" type="image/svg+xml" href="../icons/blanc-2.svg" />
   <link rel="stylesheet" href="pages.css" />
   <link rel="stylesheet" href="utility-sheets.css" />
 </head>
-<body class="sheet">
+<body class="sheet shortcuts-page">
   <div class="page">
     <nav class="page-nav">
       <a href="blanc://settings/" data-i18n="pagesNav.settings">Settings</a>
@@ -20,8 +20,22 @@
       <a href="blanc://history/" data-i18n="pagesNav.history">History</a>
       <a href="blanc://downloads/" data-i18n="pagesNav.downloads">Downloads</a>
     </nav>
-    <h1 data-i18n="shortcuts.title">Keyboard Shortcuts</h1>
-    <div id="sections"></div>
+    <div class="shortcut-head">
+      <h1 data-i18n="shortcuts.title">Keyboard Shortcuts</h1>
+      <div class="shortcut-search">
+        <input id="search" type="search" autocomplete="off" spellcheck="false"
+            placeholder="Search shortcuts and commands" aria-label="Search shortcuts and commands"
+            data-i18n-placeholder="shortcuts.search" data-i18n-aria-label="shortcuts.search"
+            aria-controls="sections" />
+        <button class="shortcut-clear" type="button" aria-label="Clear search"
+            data-i18n-aria-label="ios.palette.clear" hidden></button>
+      </div>
+    </div>
+    <div class="shortcut-browser">
+      <div class="shortcut-filters" role="group" aria-labelledby="sheetTitle"></div>
+      <div id="sections" role="region" tabindex="0" aria-labelledby="sheetTitle"></div>
+    </div>
+    <div class="shortcut-status" role="status"></div>
   </div>
   <script src="sheet.js"></script>
   <script src="shortcuts.js"></script>

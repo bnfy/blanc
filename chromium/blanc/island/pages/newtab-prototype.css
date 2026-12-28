@@ -464,8 +464,7 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
   color: #12100b !important;
   text-shadow: 0 0 1px rgb(255 255 255 / 0.3), 0 1px 8px rgb(255 255 255 / 0.4);
 }
-/* The Sunrise mark follows the date: over a dark image it becomes a cream,
-   one-color mark beside the cream date; over a light one it keeps its gold. */
+/* Match the light date over dark photos. Elsewhere keep Sunrise 2 in color. */
 .ledger-body[data-wallpaper-style] .start-brand:has(.start-brand-date[data-ink="light"]) .start-brand-mark {
   filter: brightness(0) invert(0.95) sepia(0.12) drop-shadow(0 1px 6px rgb(0 0 0 / 0.35));
 }
@@ -585,6 +584,54 @@ body.customize-clock-easing #bbBlocked { transition: transform 240ms var(--start
   background: transparent; color: var(--accent); font-size: 12px; font-weight: 500; line-height: 1.3; cursor: pointer;
 }
 .remote-device-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Desktop companion cards use the same inset groups and device tiles as
+   the Island. Leave the mobile layouts and native material alone. */
+:root:not([data-platform="android"], [data-platform="ios"]) {
+  & :is(#remoteSection, #sentSection) .ledger-label {
+    max-width: calc(100% - 24px);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: normal;
+    color: var(--text);
+  }
+  & #remoteList, & #sentList { gap: 6px; margin-top: 10px; }
+  & .remote-device, & .sent-item {
+    padding: 5px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--surface) 64%, transparent);
+  }
+  & .remote-device-head { padding: 4px 7px; font-size: 12.5px; font-weight: 650; letter-spacing: normal; }
+  & .remote-device-glyph {
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+    border-radius: 9px;
+    background: var(--surface-raised);
+    color: var(--kickturn-paint);
+  }
+  & .remote-device-count {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+  & .sent-item { box-sizing: border-box; width: 100%; padding: 8px 10px; }
+  & .sent-item .fav {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    flex: 1;
+    gap: 2px 10px;
+    border-radius: 8px;
+  }
+  & .sent-item .tile { grid-row: span 2; width: 28px; height: 28px; border-radius: 8px; }
+  & .sent-item .name { font-size: 14px; font-weight: 650; }
+  & .sent-item .host { overflow: hidden; text-overflow: ellipsis; }
+  & .sent-item .sent-dismiss { opacity: 1; pointer-events: auto; width: 24px; height: 24px; }
+  & .sent-item .fav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
 /* A touchscreen: rows and the more link grow to finger-sized targets, and
    the grips stay visible, since there is no hover to reveal them. A touch
    drag on a grip moves its card (the grip takes the finger: touch-action). */
@@ -751,11 +798,13 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
   --kickturn-paint: var(--accent);
   --extras-paper: var(--paper);
 }
-:root:not([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"]):not([data-store-theme]) {
+:root:not([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="golden"], [data-visual-theme="champagne"]):not([data-store-theme]) {
   --kickturn-paint: light-dark(#f04a0a, #ff641f);
+}
+:root[data-visual-theme="champagne"]:not([data-store-theme], [data-platform="android"], [data-platform="ios"]) {
   --extras-paper: light-dark(#fff9ee, #1d1814);
 }
-:root:is([data-store-theme], [data-visual-theme]:not([data-visual-theme="sunrise"], [data-visual-theme="champagne"])):not([data-platform="android"], [data-platform="ios"]) #bbFavorites {
+:root:is([data-store-theme], :not([data-visual-theme="champagne"])):not([data-platform="android"], [data-platform="ios"]) #bbFavorites {
   --shortcut-paper: var(--surface);
   --shortcut-edge: var(--card-border);
   --shortcut-ink: var(--ink);
@@ -1145,7 +1194,9 @@ html:is([data-platform="android"], [data-platform="ios"]) .ledger-body[data-kick
   #customizePopover:popover-open { position-area: none; justify-self: auto; }
   #kickturnOptions #bbBlocked { position: static; text-align: start; }
 }
-html:is([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="champagne"]) .ledger-body[data-kickturn] {
+html:is([data-platform="android"], [data-platform="ios"]):is(:not([data-visual-theme]), [data-visual-theme="sunrise"], [data-visual-theme="golden"], [data-visual-theme="champagne"]) .ledger-body[data-kickturn] {
   --kickturn-paint: light-dark(#f04a0a, #ff641f);
+}
+html:is([data-platform="android"], [data-platform="ios"])[data-visual-theme="champagne"] .ledger-body[data-kickturn] {
   --extras-paper: light-dark(#fff9ee, #2f2720);
 }

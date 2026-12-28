@@ -245,6 +245,7 @@ public final class BlancSettingsScreen {
                 row = new PositionPreference(context);
                 break;
             case "blanc_search_engine":
+            case "blanc_visual_theme":
             case "blanc_theme":
                 row = new ListPreference(context);
                 break;

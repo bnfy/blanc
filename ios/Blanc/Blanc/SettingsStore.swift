@@ -16,7 +16,7 @@ func resolvedTheme(preference: BlancThemePreference, systemScheme: ColorScheme, 
 @Observable
 final class SettingsStore {
     private(set) var theme: BlancThemePreference = BlancSettingsDefaults.theme
-    /// The Blanc 2.0 palette (Champagne, Golden, …), synced as `visualTheme`.
+    /// The Blanc 2.0 palette (Blanc, Champagne, …), synced as `visualTheme`.
     /// Separate from `theme`, which is Light, Dark or System.
     private(set) var visualTheme: BlancVisualTheme = BlancSettingsDefaults.visualTheme
     /// A stored theme id this build doesn't know (a newer app wrote it): kept
@@ -72,12 +72,18 @@ final class SettingsStore {
 
     /// The saved appearance, read without making a store (a store saves on
     /// backgrounding), for the launch frame before the window's manager exists.
+    private static func storedPalette(_ dict: [String: Any]) -> BlancVisualTheme? {
+        guard let raw = dict["visualTheme"] as? String else { return nil }
+        if raw == "champagne", dict["blancThemeMigrated"] as? Bool != true { return .golden }
+        return BlancVisualTheme(syncValue: raw)
+    }
+
     static func savedAppearance(directory: URL? = nil) -> (theme: BlancThemePreference, visualTheme: BlancVisualTheme) {
         let dir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let dict = (try? Data(contentsOf: dir.appendingPathComponent("settings.json")))
             .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
         return ((dict["theme"] as? String).flatMap(BlancThemePreference.init(rawValue:)) ?? BlancSettingsDefaults.theme,
-                (dict["visualTheme"] as? String).flatMap(BlancVisualTheme.init(syncValue:)) ?? BlancSettingsDefaults.visualTheme)
+                storedPalette(dict) ?? BlancSettingsDefaults.visualTheme)
     }
 
     init(directory: URL? = nil) {
@@ -153,7 +159,7 @@ final class SettingsStore {
             theme = v
         }
         if let raw = dict["visualTheme"] as? String {
-            if let v = BlancVisualTheme(syncValue: raw) { visualTheme = v } else { unrecognizedVisualTheme = raw }
+            if let v = Self.storedPalette(dict) { visualTheme = v } else { unrecognizedVisualTheme = raw }
         }
         if let raw = dict["searchEngine"] as? String, let v = BlancSearchEngine(rawValue: raw) {
             searchEngine = v
@@ -182,12 +188,21 @@ final class SettingsStore {
         // `islandHistoryButtons` (off by default) is retired for
         // `islandBackForward` (on by default), so a phone that never touched the
         // old switch gets the arrows; listing it here drops it at the next save.
-        let knownKeys: Set<String> = ["theme", "visualTheme", "searchEngine", "adblockEnabled", "adblockExceptions", "newtabLayout",
+        let knownKeys: Set<String> = ["theme", "visualTheme", "blancThemeMigrated", "searchEngine", "adblockEnabled", "adblockExceptions", "newtabLayout",
                                       "usagePing", "walkthroughCompletedVersion", "islandTucksOnScroll", "islandPosition",
                                       "searchSuggestions", "islandBackForward", "islandHistoryButtons", "mobileSites",
                                       "tabGridTipLaunches"]
         for (key, value) in dict where !knownKeys.contains(key) {
             unknownKeys[key] = value
+        }
+
+        // Commit just the migration, without a sync edit or normalizing other fields.
+        // If interrupted, the next launch safely resolves the original value again.
+        if dict["visualTheme"] as? String == "champagne", dict["blancThemeMigrated"] as? Bool != true {
+            var upgraded = dict
+            upgraded["visualTheme"] = visualTheme.rawValue
+            upgraded["blancThemeMigrated"] = true
+            write(upgraded)
         }
     }
 
@@ -221,6 +236,7 @@ final class SettingsStore {
         dict["newtabLayout"] = newtabLayout.rawValue
         dict["theme"] = theme.rawValue
         dict["visualTheme"] = unrecognizedVisualTheme ?? visualTheme.rawValue
+        dict["blancThemeMigrated"] = true
         dict["searchEngine"] = searchEngine.rawValue
         dict["adblockEnabled"] = adblockEnabled
         dict["adblockExceptions"] = adblockExceptions
@@ -233,6 +249,10 @@ final class SettingsStore {
         if let searchSuggestions { dict["searchSuggestions"] = searchSuggestions }
         dict["tabGridTipLaunches"] = tabGridTipLaunches
 
+        write(dict)
+    }
+
+    private func write(_ dict: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: dict, options: [.sortedKeys]) else { return }
         // `.atomic` writes to a sibling temp file and renames it into place —
         // creating settings.json on first run and replacing it thereafter.

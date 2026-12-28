@@ -11,11 +11,12 @@
 namespace blanc {
 
 inline constexpr char kVisualThemePref[] = "blanc.appearance.visual_theme";
+inline constexpr char kBlancThemeMigrated[] = "blanc.appearance.blanc_theme_migrated";
 inline constexpr char kSurfaceStylePref[] = "blanc.appearance.surface_style";
 
 enum class VisualTheme {
-  kChampagne,
   kGolden,
+  kChampagne,
   kMonochrome,
   kMidnight,
   kSage,
@@ -30,8 +31,8 @@ struct VisualThemeEntry {
 };
 
 inline constexpr std::array<VisualThemeEntry, 8> kVisualThemes = {{
-    {VisualTheme::kChampagne, "champagne"},
     {VisualTheme::kGolden, "golden"},
+    {VisualTheme::kChampagne, "champagne"},
     {VisualTheme::kMonochrome, "monochrome"},
     {VisualTheme::kMidnight, "midnight"},
     {VisualTheme::kSage, "sage"},
@@ -45,7 +46,7 @@ constexpr VisualTheme ParseVisualTheme(std::string_view id) {
     if (entry.id == id)
       return entry.theme;
   }
-  return VisualTheme::kChampagne;
+  return VisualTheme::kGolden;
 }
 
 constexpr std::string_view VisualThemeId(VisualTheme theme) {
@@ -53,36 +54,50 @@ constexpr std::string_view VisualThemeId(VisualTheme theme) {
     if (entry.theme == theme)
       return entry.id;
   }
-  return "champagne";
+  return "golden";
 }
 
 constexpr VisualTheme ThemeFromSurfaceStyle(std::string_view style) {
-  return style == "neutral" ? VisualTheme::kMonochrome : VisualTheme::kChampagne;
+  return style == "neutral" ? VisualTheme::kMonochrome : VisualTheme::kGolden;
 }
 
 constexpr const char* LegacySurfaceStyle(VisualTheme theme) {
   return theme == VisualTheme::kMonochrome ? "neutral" : "sunrise";
 }
 
+// The color provider can paint before the first window runs migration.
+inline VisualTheme EffectiveTheme(const PrefService* prefs, std::string_view id) {
+  if (prefs && prefs->FindPreference(kSurfaceStylePref) &&
+      prefs->FindPreference(kVisualThemePref) &&
+      !prefs->GetUserPrefValue(kVisualThemePref) &&
+      prefs->GetString(kSurfaceStylePref) == "neutral")
+    return VisualTheme::kMonochrome;
+  if (prefs && id == "champagne" && prefs->FindPreference(kBlancThemeMigrated) &&
+      !prefs->GetBoolean(kBlancThemeMigrated))
+    return VisualTheme::kGolden;
+  return ParseVisualTheme(id);
+}
+
 inline VisualTheme GetVisualTheme(PrefService* prefs) {
   if (!prefs)
-    return VisualTheme::kChampagne;
-  return ParseVisualTheme(prefs->GetString(kVisualThemePref));
+    return VisualTheme::kGolden;
+  return EffectiveTheme(prefs, prefs->GetString(kVisualThemePref));
 }
 
 // The theme id for pages Chromium draws outside WebUI, which name it in
-// data-visual-theme (patch 0143). Champagne when `prefs` is missing or has
+// data-visual-theme (patch 0143). Blanc when `prefs` is missing or has
 // no theme preference registered, as in some test profiles.
 inline std::string_view PageVisualThemeId(const PrefService* prefs) {
   const PrefService::Preference* pref =
       prefs ? prefs->FindPreference(kVisualThemePref) : nullptr;
   const base::Value* value = pref ? pref->GetValue() : nullptr;
-  return VisualThemeId(ParseVisualTheme(
-      value && value->is_string() ? std::string_view(value->GetString())
-                                  : std::string_view()));
+  return VisualThemeId(EffectiveTheme(
+      prefs, value && value->is_string() ? std::string_view(value->GetString())
+                                         : std::string_view()));
 }
 
 inline void SetVisualTheme(PrefService* prefs, VisualTheme theme) {
+  prefs->SetBoolean(kBlancThemeMigrated, true);
   prefs->SetString(kVisualThemePref, std::string(VisualThemeId(theme)));
   prefs->SetString(kSurfaceStylePref, LegacySurfaceStyle(theme));
 }
@@ -93,17 +108,22 @@ inline void MigrateVisualTheme(PrefService* prefs, std::string_view legacy) {
 }
 
 inline void MigrateVisualTheme(PrefService* prefs) {
-  // An explicit Champagne counts, even though it equals the default. When
-  // both are unset, use the registered default without preempting a legacy
-  // profile import that can finish after the first window has opened.
+  // Leave an unset profile unset so a late Neutral import can still win.
+  // Unknown values belong to newer versions and must survive an upgrade.
+  if (!prefs->GetBoolean(kBlancThemeMigrated)) {
+    const auto* value = prefs->GetUserPrefValue(kVisualThemePref);
+    if (value && value->is_string() && value->GetString() == "champagne")
+      prefs->SetString(kVisualThemePref, "golden");
+    prefs->SetBoolean(kBlancThemeMigrated, true);
+  }
   if (prefs->GetUserPrefValue(kSurfaceStylePref))
     MigrateVisualTheme(prefs, prefs->GetString(kSurfaceStylePref));
 }
 
-static_assert(ParseVisualTheme("neutral") == VisualTheme::kChampagne);
+static_assert(ParseVisualTheme("neutral") == VisualTheme::kGolden);
 static_assert(ThemeFromSurfaceStyle("neutral") == VisualTheme::kMonochrome);
-static_assert(ThemeFromSurfaceStyle("sunrise") == VisualTheme::kChampagne);
-static_assert(ThemeFromSurfaceStyle("") == VisualTheme::kChampagne);
+static_assert(ThemeFromSurfaceStyle("sunrise") == VisualTheme::kGolden);
+static_assert(ThemeFromSurfaceStyle("") == VisualTheme::kGolden);
 static_assert([] {
   for (const auto& [theme, id] : kVisualThemes) {
     if (ParseVisualTheme(id) != theme || VisualThemeId(theme) != id ||

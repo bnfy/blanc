@@ -62,6 +62,22 @@ test('a ledger from before the version figures keeps its one requirement line', 
   assert.ok(!ledger.claims.some(c => c.field));
 });
 
+test('the redesigned Download page keeps its approved limitations and still rejects a changed list', () => {
+  const before = JSON.parse(files.prevLedger);
+  const streaming = 'Use a separate app for Netflix or Spotify.';
+  const sync = 'Sync is still in testing. Check your settings before pairing.';
+  before.claims.find(c => c.text === LIMITATIONS['no-drm-handoff']).text = streaming;
+  const syncClaim = before.claims.find(c => c.text === LIMITATIONS['production-sync-real-device']);
+  syncClaim.text = sync;
+  const generate = () => siteFiles({ ...input, files: { ...files, prevLedger: JSON.stringify(before) } });
+  const ledger = JSON.parse(generate()['docs/website-blanc-beta-2.0.0-beta.4-claims.json']);
+  for (const text of [streaming, sync]) {
+    assert.match(ledger.claims.find(c => c.text === text).evidence, /What to know/);
+  }
+  syncClaim.text = 'Unreviewed Sync claim';
+  assert.throws(generate, /waivers differ from the limitations/);
+});
+
 test('a release whose waivers differ from the page\'s limitations is refused', () => {
   const one = structuredClone(r);
   delete one.gateWaivers['production-sync-real-device'];

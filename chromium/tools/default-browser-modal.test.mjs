@@ -1,7 +1,7 @@
 // Patch 0109 (owner, 2026-11-21: "rebrand it"): Chromium's "Set … as your
 // default browser" dialog (chrome://default-browser-modal) speaks for Blanc.
 // It showed Chromium's logo, a Google Chrome Settings picture, Google's blue
-// and a sync claim Blanc doesn't make. Now: the Sunrise logo (Chromium's
+// and a sync claim Blanc doesn't make. Now: the Sunrise 2 logo (Chromium's
 // product_logo.svg, used by every page that shows the product logo), a
 // Settings picture naming Blanc Beta, the Sunrise palette, and true text.
 import test from 'node:test';
@@ -26,9 +26,10 @@ test('patch 0109 follows 0108 in the desktop lane', () => {
   assert.equal(lane.indexOf(NAME), lane.indexOf('0108-blanc-no-environment-api-keys.patch') + 1);
 });
 
-test('the product logo is the Sunrise master, not Chromium\'s', () => {
+test('the product logo matches the transparent Sunrise 2 artwork', () => {
   const logo = added('chrome/app/theme/chromium/product_logo.svg');
-  assert.match(logo, /<image [^>]*href="data:image\/png;base64,[A-Za-z0-9+/=]+"/, 'the Sunrise raster, embedded');
+  assert.equal(logo, fs.readFileSync(file('blanc/island/pages/kickturn-sun.svg'), 'utf8').trim());
+  assert.doesNotMatch(logo, /<image|data:image|id="tile"/);
   assert.doesNotMatch(logo, /#(1A73E8|4285F4|DB4437|0F9D58|F4B400)/i, 'none of Chromium\'s colors');
 });
 

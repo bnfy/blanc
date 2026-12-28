@@ -109,6 +109,16 @@ export function admit(state, stage) {
     'this stage already ran and the release exists outside this Mac; never rerun it, fix forward with a new build');
   check(!(published && index < POINT_OF_NO_RETURN), 'the tag or draft exists; earlier stages cannot run again');
 }
+// Finder-only resources outside the stapled app. The volume name and the
+// two item names must match the layout in tools/installer-layout.py.
+export function stageInstallerWindow(root) {
+  const art = path.join(ROOT, 'chromium/blanc/branding/beta/installer');
+  fs.symlinkSync('/Applications', path.join(root, 'Applications'));
+  fs.mkdirSync(path.join(root, '.background'));
+  fs.copyFileSync(path.join(art, 'background.tiff'), path.join(root, '.background/background.tiff'));
+  fs.copyFileSync(path.join(art, 'finder-layout.bin'), path.join(root, '.DS_Store'));
+}
+
 const paths = (ctx, arch) => {
   const dir = path.join(ctx.work, 'signed', arch);
   return {dir, app: path.join(dir, 'Blanc Beta.app'), zip: path.join(dir, 'Blanc-Beta-notary.zip'),
@@ -175,7 +185,7 @@ export const RUN = {
       check(!fs.existsSync(p.dmg) && !fs.existsSync(p.root), 'a DMG or its folder already exists');
       fs.mkdirSync(p.root);
       must(io, '/usr/bin/ditto', [p.app, path.join(p.root, 'Blanc Beta.app')], 'could not copy the stapled app');
-      fs.symlinkSync('/Applications', path.join(p.root, 'Applications'));
+      stageInstallerWindow(p.root);
       must(io, '/usr/bin/hdiutil', ['create', '-fs', 'HFS+', '-format', 'UDZO', '-volname', 'Blanc Beta', '-srcfolder', p.root, p.dmg], 'could not make the DMG');
       must(io, '/usr/bin/codesign', ['--force', '--sign', CERT, '--timestamp', '--identifier', assetName(ctx.r, arch).replace(/\.dmg$/, ''), p.dmg], 'could not sign the DMG');
       must(io, '/usr/bin/codesign', ['--verify', '--strict', p.dmg], 'the DMG signature did not verify');

@@ -171,51 +171,55 @@ html { --stage-w: 100vw; }
 :root[data-platform="darwin"] { --window-controls-w: 0px; }
 :root:not([data-platform="darwin"]) { --window-controls-w: 114px; }
 
+/* Glance shares the Island palette. Keep the card aligned with its native
+   page at every size, including while dragging. */
+.glance-card, .glance-picker {
+  --glance-surface: color-mix(in srgb, var(--canvas) 76%, var(--surface));
+  --glance-mark: var(--accent);
+}
+:root:is([data-visual-theme="golden"], [data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme]) :is(.glance-card, .glance-picker) {
+  --glance-mark: light-dark(#f04a0a, #ff641f);
+}
 .glance-header {
-  position: fixed;
-  z-index: 4;
   min-width: 0;
-  padding: 0 12px 0 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: var(--surface-raised);
-  border-left: 1px solid var(--border);
-  border-bottom: 1px solid var(--hairline);
+  gap: 10px;
   color: var(--text-dim);
-  container-type: inline-size;
+  cursor: grab;
 }
-
-/* The header moves with its card: the floating Glance card fades in as a
-   whole (the glance surface block near the end of this file). */
 .glance-header[hidden] { display: none; }
-/* The reference holds keyboard focus, so ⌘R, ⌘W, ⌘F … act on it. Quieter
-   than an outline: the eyebrow and the bottom hairline brighten. (The title
-   is already --text.) */
-.glance-header.focused { border-bottom-color: var(--text-dim); }
-.glance-header.focused .glance-eyebrow { color: var(--text); }
+.glance-header:active { cursor: grabbing; }
 .glance-copy {
   min-width: 0;
   flex: 1 1 auto;
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+}
+.glance-brand {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+}
+.glance-brand svg, .glance-picker-mark svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
 }
 .glance-eyebrow {
-  height: 20px;
-  padding-right: 14px;
-  display: inline-flex;
-  align-items: center;
-  border-right: 1px solid var(--border);
-  font-family: var(--font-text);
-  font-size: 10px;
-  line-height: 1;
-  letter-spacing: 0.12em;
-  color: var(--text-dim);
-  flex: 0 0 auto;
+  font-size: 14px;
+  font-weight: 750;
+  text-transform: lowercase;
 }
+.glance-eyebrow::first-letter { text-transform: uppercase; }
+/* Only the name and mark brighten when the preview has keyboard focus. */
+.glance-header.focused { border-bottom-color: var(--text-dim); }
+.glance-header.focused .glance-eyebrow { color: var(--text); }
+.glance-header.focused .glance-brand svg, .glance-picker-mark { color: var(--glance-mark); }
 .glance-tab-identity {
   min-width: 0;
   display: flex;
@@ -228,7 +232,6 @@ html { --stage-w: 100vw; }
 }
 .glance-tab-identity.swapping { opacity: 0; transition: none; }
 .glance-tab-identity .favicon { flex: 0 0 auto; }
-.glance-tab-identity .row-private { margin-left: 6px; }
 /* The chip's own display rule would otherwise outrank the hidden attribute. */
 .glance-tab-identity .row-private[hidden] { display: none; }
 #glanceTitle {
@@ -240,32 +243,54 @@ html { --stage-w: 100vw; }
   font-size: 13px;
   font-weight: 600;
 }
-.glance-actions {
-  flex: 0 0 auto;
+.glance-actions, .glance-nav {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 3px;
+}
+.glance-nav {
+  gap: 0;
+  background: var(--subtle-fill);
+  border-radius: var(--radius-full);
 }
 .glance-header button {
   min-height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius);
-  color: var(--text-dim);
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  color: var(--glyph);
+  white-space: nowrap;
 }
-.glance-action { gap: 5px; padding: 0 8px; font-size: 11.5px; }
+.glance-action { gap: 5px; padding: 0 10px; font-size: 12px; }
 .glance-header button[hidden] { display: none; }
-.glance-action svg,
-.glance-move svg { width: 14px; height: 14px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.glance-close { width: 30px; padding: 0; }
+.glance-action svg, .glance-move svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+}
+.glance-header .glance-open-tab {
+  color: var(--surface);
+  background: var(--text);
+}
+.glance-header .glance-open-tab:is(:hover, :focus-visible) {
+  color: var(--surface);
+  background: color-mix(in srgb, var(--text) 86%, var(--surface));
+  outline-color: var(--surface);
+  outline-offset: -4px;
+}
+.glance-close { width: 30px; padding: 0; background: var(--surface); }
 /* The keyboard's Move or resize control; the pointer drags the whole header. */
 .glance-move {
   width: 30px;
   height: 30px;
   display: inline-grid;
   place-items: center;
-  border-radius: var(--radius);
+  border-radius: 50%;
   color: var(--text-dim);
   cursor: move;
 }
@@ -281,14 +306,8 @@ html { --stage-w: 100vw; }
    private chip never hide. */
 .glance-header.compact-actions .glance-action-label { display: none; }
 .glance-header.compact-actions .glance-action { width: 30px; padding: 0; }
-.glance-header.no-eyebrow #glanceEyebrow { display: none; }
+.glance-header.no-eyebrow .glance-brand { display: none; }
 .glance-header.no-host #glanceTitle { display: none; }
-.glance-nav {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
 .glance-header .glance-nav-btn { width: 30px; padding: 0; }
 /* The pill's glyph size and stroke, so the two read as one control family. */
 .glance-nav-btn svg { width: 14px; height: 14px; stroke-width: 1.4; }
@@ -307,46 +326,48 @@ html { --stage-w: 100vw; }
   background: var(--row-hover);
   color: var(--text);
 }
-#glanceChange { position: relative; }
-#glanceChange[aria-expanded="true"]::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -7px;
-  width: 0;
-  height: 0;
-  transform: translateX(-50%);
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-top: 7px solid var(--surface-raised);
-  filter: drop-shadow(0 1px 0 var(--border));
+#glanceChange[aria-expanded="true"] {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 
 /* The child page views deliberately leave this narrow gap uncovered, so the
    trusted BrowserWindow renderer below them owns pointer + keyboard resizing
    without another privileged WebContentsView. */
-/* Split View (F53): a split is one row in the ⌘L panel and the rail, its
-   tabs' favicons overlapped; the panel's disclosure lists them below it. */
-.split-row-icons,
-.vertical-split-icons { display: inline-flex; flex: 0 0 auto; }
-.split-row-icons > .favicon + .favicon,
-.vertical-split-icons > .favicon + .favicon { margin-left: -5px; box-shadow: 0 0 0 1.5px var(--surface-raised); }
+/* Each split reads as one item with two sites. Keep both icons whole,
+   including on a narrow rail and over the Island's native glass. */
+.split-row-icons, .vertical-split-icons {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: linear-gradient(var(--hairline) 0 0) center / 1px 14px no-repeat, var(--subtle-fill);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+:is(.split-row-icons, .vertical-split-icons) .favicon { width: 14px; height: 14px; }
+
 .split-row-disclosure {
-  flex: 0 0 auto;
+  flex: none;
   width: 26px;
-  height: 22px;
+  height: 26px;
   display: grid;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: var(--radius);
-  background: transparent;
+  border-radius: 50%;
+  background: var(--subtle-fill);
   color: var(--text-dim);
 }
-.split-row-disclosure svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform 140ms ease; }
+.split-row-disclosure svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform 140ms ease; }
 .split-row-disclosure.open svg { transform: rotate(90deg); }
-.split-row-disclosure:hover { background: var(--accent-dim); color: var(--text); }
-.island-row.tab-row.in-split { padding-left: 22px; }
+.split-row-disclosure:is(.open, :hover, :focus-visible) { background: var(--text); color: var(--surface); }
+.island-row.tab-row.in-split { padding-left: 28px; }
+@media (prefers-reduced-motion: reduce) {
+  .split-row-disclosure svg { transition: none; }
+}
 
 /* Split View (F53, spec D9): Chromium-style pane cards. Each page view sits
    inside its card's 1 px border; this document draws the borders and the
@@ -1560,6 +1581,12 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   flex: 0 0 auto;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
+:root[data-platform="linux"] #pillRestartToUpdate::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  background: url("icons/blanc-2.svg") center / contain no-repeat;
+}
 #pillMiniOpen svg,
 #pillMiniSpaces svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #pillMiniOpen:hover,
@@ -1930,12 +1957,6 @@ button.insecure-badge {
   background-position: center;
   background-repeat: no-repeat;
 }
-/* Internal-page rows use the monochrome Sunrise silhouette. */
-.favicon.internal {
-  background: var(--text);
-  -webkit-mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
-  mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
-}
 .favicon.loading {
   background: transparent;
   border: 1.5px solid var(--border);
@@ -1972,9 +1993,9 @@ button.insecure-badge {
 }
 .dot-icon:not(.loading) { border-radius: 3.5px; }
 .island-dot:is(:hover, :focus-visible) .dot-peek { scale: 1.2; }
-/* The Start Page uses the same artwork in the tab row and standalone slot.
-   Keep the rays and brush strokes clear of the rounded favicon crop. */
-.favicon.start-page {
+/* Every internal row uses the same uncropped mark, including pinned and vertical tabs. */
+.favicon.start-page,
+.favicon.internal {
   background: transparent url("icons/blanc-2.svg") center / contain no-repeat;
   border-radius: 0;
 }
@@ -1988,8 +2009,6 @@ button.insecure-badge {
   height: 10px;
   border-radius: 3px;
   background: var(--border);
-  -webkit-mask: none;
-  mask: none;
 }
 
 @keyframes favicon-spin {
@@ -2097,7 +2116,7 @@ body[data-mode="palette"] #backdrop {
 
 /* Paper and elevation are shared by individual controls only. The rail
    stays on solid canvas and the floating panel keeps its native material. */
-#islandPanel, .vertical-tabs-rail {
+#islandPanel, .vertical-tabs-rail, .switcher-card {
   --island-paper: light-dark(
     color-mix(in srgb, var(--surface-raised) 88%, var(--muted-surface)),
     color-mix(in srgb, var(--text) 8%, var(--surface-raised)));
@@ -2187,115 +2206,146 @@ body[data-mode=""] #backdrop, #backdrop[hidden] { animation: none; }
    #islandPanel: this surface filters only tabs in the current runtime and has
    no address, history, Favorite, command, remote-tab, or search path. */
 .glance-picker {
+  --picker-width: min(432px, 100vw - 24px);
+  --picker-offset: min(68px, 14vh);
   position: fixed;
   z-index: 2;
-  top: 54px;
+  top: var(--picker-offset);
   left: 50%;
-  width: min(420px, calc(100vw - 24px));
-  max-height: calc(100vh - 66px);
+  width: var(--picker-width);
+  max-height: calc(100vh - var(--picker-offset) - 12px);
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  padding: 16px;
-  background: var(--surface-raised);
+  padding: 12px;
+  background: var(--glance-surface);
   border: var(--panel-edge);
   border-radius: var(--island-panel-radius);
   box-shadow: var(--shadow-popover);
-  /* The Spaces menu's enter and exit, growing out of the top centre; the
-     Change picker grows out of the Change caret instead (below). While
-     closing (body[data-closing="glance"], main still holding the view) it
-     keeps its placement and shrinks back the same way. */
   transform-origin: 50% 0;
-  transition: opacity 140ms ease, transform 340ms cubic-bezier(.2, .9, .25, 1), display 340ms allow-discrete;
+  transition: opacity 120ms ease, transform 220ms cubic-bezier(.2, .9, .25, 1), display 220ms allow-discrete;
 }
-.glance-picker[hidden] { display: none; opacity: 0; transform: translateX(-50%) scale(.92) translateY(6px); pointer-events: none; }
+.glance-picker[hidden] { display: none; opacity: 0; transform: translateX(-50%) scale(.97); pointer-events: none; }
 @starting-style {
-  .glance-picker:not([hidden]) { opacity: 0; transform: translateX(-50%) scale(.92) translateY(6px); }
+  .glance-picker:not([hidden]) { opacity: 0; transform: translateX(-50%) scale(.97); }
 }
+/* The Change menu grows from its control, even on a moved card. */
 body[data-glance-purpose="change"] .glance-picker {
-  top: 54px;
-  right: 24px;
-  left: auto;
-  width: min(420px, calc(100vw - 48px));
+  --picker-left: clamp(12px, var(--change-x, 50vw) - var(--picker-width) / 2, 100vw - var(--picker-width) - 12px);
+  --picker-offset: var(--change-offset, 12px);
+  left: var(--picker-left);
   transform: none;
-  transform-origin: calc(100% - 44px) 0;
+  transform-origin: calc(var(--change-x, 50vw) - var(--picker-left)) 0;
 }
-body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92) translateY(6px); }
+body[data-glance-purpose="change"] .glance-picker.above {
+  top: auto;
+  bottom: var(--picker-offset);
+  transform-origin: calc(var(--change-x) - var(--picker-left)) 100%;
+}
+body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.97); }
 @starting-style {
-  body[data-glance-purpose="change"] .glance-picker:not([hidden]) { transform: scale(.92) translateY(6px); }
+  body[data-glance-purpose="change"] .glance-picker:not([hidden]) { transform: scale(.97); }
 }
 .glance-picker-head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 11px;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px 12px 5px;
 }
+.glance-picker-mark svg { width: 22px; height: 22px; }
 .glance-picker h2 {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.3;
-  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 700;
   color: var(--text);
 }
 .glance-picker-close {
-  width: 28px;
-  height: 28px;
-  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  flex: none;
   display: grid;
   place-items: center;
-  margin: -5px -5px 0 0;
+  margin-left: auto;
   padding: 0;
-  border-radius: var(--radius);
+  border-radius: 50%;
+  background: var(--subtle-fill);
   color: var(--text-dim);
 }
-.glance-picker-close:hover { background: var(--row-hover); color: var(--text); }
+.glance-picker-close:hover { background: var(--surface); color: var(--text); }
+.glance-picker-search { position: relative; }
+.glance-picker-search::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  background: var(--text-dim);
+  mask: url("icons/search.svg") center / contain no-repeat;
+  pointer-events: none;
+}
 .glance-picker-input {
   width: 100%;
-  height: 38px;
-  flex: 0 0 auto;
-  padding: 0 12px;
+  height: 40px;
+  padding: 0 14px 0 39px;
   font-family: var(--font-text);
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text);
-  background: var(--muted-surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--raised-edge);
+  border-radius: var(--radius-full);
 }
 .glance-picker-input::placeholder { color: var(--text-dim); }
 .glance-picker-input:focus {
-  outline: 1.5px solid var(--text-dim);
-  outline-offset: 1px;
+  outline: 1.5px solid var(--accent);
+  outline-offset: -1px;
 }
 .glance-picker-list {
   min-height: 0;
-  max-height: 322px;
+  max-height: 334px;
   margin-top: 8px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .glance-picker-option {
   width: 100%;
   min-height: 52px;
-  flex: 0 0 auto;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
+  gap: 13px;
+  padding: 6px 12px 6px 15px;
   text-align: left;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   color: var(--text);
 }
 .glance-picker-option .favicon {
   width: 20px;
   height: 20px;
 }
-.glance-picker-option[aria-selected="true"] { background: var(--selected); }
-.glance-picker-option[aria-selected="true"] .glance-picker-option-title { font-weight: 600; }
-.glance-picker-option.quiet { opacity: .5; transition: opacity 120ms ease; }
+.glance-picker-option .favicon.fallback { font-size: 12px; border-radius: 6px; }
+.glance-picker-option[aria-selected="true"] {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--card-border), 0 2px 4px rgb(0 0 0 / 5%);
+}
+.glance-picker-option[aria-selected="true"]:enabled::after {
+  content: "↵" / "";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 14px;
+}
+.glance-picker-option[aria-selected="true"] .glance-picker-option-title { font-weight: 650; }
+.glance-picker-option.quiet { opacity: .65; transition: opacity 120ms ease; }
 .glance-picker-option.quiet:hover,
 .glance-picker-option.quiet[aria-selected="true"] { opacity: 1; }
 .glance-picker-option:disabled { opacity: 0.55; cursor: wait; }
@@ -2319,35 +2369,38 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.glance-picker-option-title { min-width: 0; font-size: 13px; color: var(--text); }
+.glance-picker-option-title { min-width: 0; font-size: 14px; font-weight: 550; color: var(--text); }
 .glance-picker-option-sub {
-  font-family: var(--font-text);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
 }
 .glance-picker-state {
-  padding: 22px 10px 18px;
+  padding: 20px 10px;
+  overflow: auto;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-dim);
 }
 .glance-picker-state[hidden] { display: none; }
 .glance-picker-state.error { color: var(--danger); }
 .glance-picker-hint {
   display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 9px;
-  padding-top: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  margin: 8px 4px 0;
+  padding-top: 10px;
   border-top: 1px solid var(--hairline);
-  font-family: var(--font-text);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
 }
-@media (max-width: 560px) {
-  body[data-glance-purpose="change"] .glance-picker { right: 12px; width: min(420px, calc(100vw - 24px)); }
-  .glance-picker { padding: 12px; }
-  .glance-picker-hint { flex-wrap: wrap; }
+@media (max-height: 360px) {
+  .glance-picker { padding: 8px; }
+  .glance-picker-head { margin-bottom: 6px; }
+  .glance-picker-hint { display: none; }
+}
+@media (forced-colors: active) {
+  .glance-picker-option[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
 .panel-row {
@@ -2483,6 +2536,7 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
 /* The current tab is distinct from multi-selection and from hover. */
 .island-drag-section:not([data-tiles]) > .tab-row.active:not(.selected),
 .island-group-band > .tab-row.active:not(.selected),
+.island-row.split-row.active:not(.selected),
 .island-row:is([data-result-kind], .command-row).active {
   background: var(--island-paper);
   box-shadow: var(--island-lift);
@@ -2657,8 +2711,6 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
   text-align: center;
 }
 .island-group-band .ghead-kbd { font-weight: 500; font-size: 11px; }
-.closed-band .ghead-toggle { color: var(--text-dim); }
-.closed-band .island-ghead:hover .ghead-toggle { color: var(--text); }
 .island-furniture {
   margin-top: 6px;
 }
@@ -2914,47 +2966,93 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   stroke-linejoin: round;
 }
 
-/* Recently-closed section: quiet rows that brighten on hover. Recovery tiers
-   stay internal; each row exposes only Reopen and Forget. */
-.closed-row { opacity: 0.7; }
-.closed-row:hover { opacity: 1; }
+/* These are insets inside the Island. Leave its native glass surface clear. */
+.closed-band, .archive-notice { container: recovery / inline-size; }
+.closed-band .ghead-toggle { flex: 1; font-size: 13px; font-weight: 700; }
+.closed-band .ghead-n { margin-inline-start: auto; }
+.closed-band .island-ghead { min-height: 34px; padding-block: 4px; }
+.closed-band .island-ghead:hover .ghead-name { color: var(--accent); }
 .closed-glyph {
-  width: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.8;
-  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
 }
 .closed-glyph svg {
-  width: 13px;
-  height: 13px;
+  width: 16px;
+  height: 16px;
   stroke: currentColor;
-  stroke-width: 1.25;
+  stroke-width: 1.5;
   fill: none;
 }
-.closed-row .closed-count { flex: none; }
-.closed-clear {
-  color: var(--text-dim);
-  font-family: var(--font-text);
-  font-size: 11px;
-  opacity: 0.7;
-  padding: 2px 4px;
+:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme]) :is(.closed-glyph, .device-glyph, .devices.has-sent > svg:first-child) {
+  color: light-dark(#e44508, #ff7942);
+}
+.closed-row .favicon { width: 18px; height: 18px; }
+.closed-row .favicon.fallback {
+  background: var(--island-paper);
+  box-shadow: inset 0 0 0 1px var(--island-edge);
+  border-radius: 6px;
+  font-size: 10px;
+}
+.closed-row .row-primary { gap: 8px; min-height: 21px; border-radius: 6px; }
+.closed-row:is(:hover, :focus-within) { background: var(--island-paper); box-shadow: var(--island-lift); }
+.closed-row .row-sub { flex: none; font-variant-numeric: tabular-nums; }
+.closed-row .closed-count {
+  background: var(--island-edge);
+  color: var(--text);
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+}
+.closed-row .closed-forget, .archive-notice .row-close { opacity: 1; border-radius: var(--radius-full); }
+.closed-clear, .archive-notice-view {
+  background: var(--island-paper);
+  box-shadow: inset 0 0 0 1px var(--island-edge);
+  color: var(--text);
+  border-radius: var(--radius-full);
+  font: 600 12px/1.25 var(--font-text);
+  padding: 5px 11px;
   flex: 0 0 auto;
 }
-.closed-clear:hover,
-.closed-clear:focus-visible { color: var(--text); opacity: 1; }
+.closed-clear:hover, .archive-notice-view:hover { box-shadow: inset 0 0 0 1px currentColor; }
 
 /* F52 spec D6: the one-time "Blanc archived N tabs" band at the top of the
    resting list. Recently closed's band and glyph, but a notice reads at full
    strength and keeps its two actions visible without hover. */
-.archive-notice .island-row { cursor: default; }
+.archive-notice .island-row {
+  cursor: default;
+  padding: 6px 8px;
+  gap: 8px;
+}
 .archive-notice .island-row:hover { background: transparent; }
-.archive-notice .row-title { color: var(--text); }
-.archive-notice .archive-notice-view { margin-left: auto; color: var(--text); opacity: 1; }
-.archive-notice .archive-notice-view:hover,
-.archive-notice .archive-notice-view:focus-visible { text-decoration: underline; }
-.archive-notice .row-close { opacity: 1; }
+.archive-notice .closed-glyph {
+  width: 30px; height: 30px; border-radius: 10px;
+  background: var(--island-paper); box-shadow: var(--island-lift);
+}
+.archive-notice .row-title {
+  font-weight: 650; mask: none; white-space: normal; overflow-wrap: anywhere;
+}
+.archive-notice .archive-notice-view {
+  background: var(--text); color: var(--surface-raised); padding: 7px 13px;
+}
+/* The Mac traffic lights can reduce panel width independently of the window. */
+@container recovery (width < 350px) {
+  .closed-band .island-ghead { flex-wrap: wrap; gap: 4px; }
+  .closed-band .ghead-toggle { flex-basis: 100%; min-height: 26px; }
+  .closed-band .ghead-name { white-space: normal; }
+  .closed-band .closed-row { padding-left: 8px; }
+  .closed-row .row-primary { display: grid; grid-template-columns: 18px minmax(0, 1fr); row-gap: 3px; }
+  .closed-row .row-title { mask: none; text-overflow: ellipsis; }
+  .closed-row .row-sub { grid-column: 2; justify-self: start; }
+  .archive-notice .island-row {
+    display: grid; grid-template-columns: auto 1fr auto;
+  }
+  .archive-notice-view { grid-column: 2; justify-self: start; }
+  .archive-notice-dismiss { grid-area: 1 / 3; }
+}
 
 /* Group results size to their text (flex 0 0 auto), so the overflow fade
    above would wash out every name's tail — exempt them. */
@@ -3237,23 +3335,35 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 }
 .footer-new.private:hover { background: color-mix(in srgb, var(--text) 13%, transparent); }
 
-/* Other devices: a plain text toggle, not a pill — dim until hovered,
-   focused or open, never filled. Its chevron points up at the drawer it
-   opens and turns over while the drawer is open. */
+/* Match the launchers without adding width to the full-size footer. */
 .footer-new.devices {
-  margin-left: 4px;
-  padding: 0 6px;
-  border-radius: var(--radius-sm);
+  gap: 5px;
+  padding: 0 8px;
   background: none;
   color: var(--text-dim);
 }
 .footer-new.devices:hover,
 .footer-new.devices:focus-visible,
 .footer-new.devices[aria-expanded="true"] {
-  background: none;
+  background: var(--island-paper);
+  box-shadow: var(--island-lift);
   color: var(--text);
 }
-.footer-new.devices:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 0; }
+.footer-new.devices:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.footer-new.devices > svg:first-child { width: 16px; height: 16px; }
+.footer-new.devices .footer-kbd {
+  min-width: 17px;
+  line-height: 17px;
+  padding-inline: 4px;
+  border-radius: var(--radius-full);
+  font-variant-numeric: tabular-nums;
+  background: var(--row-hover);
+  opacity: 1;
+}
+.footer-new.devices.has-sent .footer-kbd {
+  background: var(--text);
+  color: var(--surface-raised);
+}
 .footer-new.devices .devices-caret {
   width: 10px;
   height: 10px;
@@ -3266,14 +3376,102 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
    at full strength. */
 .footer-new.devices.has-sent { color: var(--text); }
 
-/* A page sent here: title over "From {device} · {time}". */
+/* Only the inset groups are tinted. The native Island remains the material
+   behind the drawer, the picker and the space between groups. */
+.device-inbox { background: transparent; padding-block: 0; }
+.device-inbox:has(.sent-row) { background: var(--accent-dim); padding-block: 4px; }
+.device-inbox .sent-head { padding-block: 3px; flex-wrap: wrap; gap: 5px; }
+.device-inbox .ghead-name { font-weight: 700; }
+.device-inbox .send-tab {
+  margin-inline-start: auto;
+  height: 28px;
+  font-size: 12px;
+  padding-inline: 10px;
+}
+.device-inbox .sent-row { gap: 6px; }
+.device-inbox .sent-dismiss { opacity: 1; border-radius: 50%; }
+.device-inbox .row-primary { border-radius: 6px; }
 .island-row.sent-row .sent-text {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
 }
-.island-row.sent-row .sent-text .row-sub { flex: none; }
+.sent-text .row-title { font-weight: 650; }
+.sent-text .row-sub { flex: none; font-variant-numeric: tabular-nums; }
+.device-inbox .favicon.fallback,
+.device-band .favicon.fallback {
+  width: 19px;
+  height: 19px;
+  border-radius: 6px;
+  background: var(--island-paper);
+  box-shadow: inset 0 0 0 1px var(--island-edge);
+}
+.device-band .island-ghead {
+  padding-block: 3px;
+  border-radius: 11px;
+}
+.device-band .island-ghead:hover .ghead-name { color: var(--accent); }
+.device-band .ghead-ago, .send-site {
+  color: var(--text-dim);
+  font-weight: 500;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.device-glyph, .send-back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 26px;
+  width: 26px;
+  padding: 0;
+  border-radius: 9px;
+  color: var(--accent);
+  background: var(--island-paper);
+  box-shadow: inset 0 0 0 1px var(--island-edge);
+}
+.device-glyph svg, .send-target > svg, .send-back svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+}
+.prototype-tab-menu .device-glyph svg { color: inherit; }
+.prototype-tab-menu .device-glyph ~ svg { margin-inline-start: auto; }
+.prototype-tab-menu button:has(.device-glyph) { font-weight: 620; padding-inline: 7px 11px; }
+.remote-row, .send-target {
+  width: 100%;
+  text-align: start;
+  color: var(--text-dim);
+}
+.remote-row { padding-inline-start: 27px; }
+.remote-row:focus-visible, .send-target:focus-visible { outline-offset: -2px; }
+.device-band .remote-row .row-tag {
+  max-width: 32%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--row-hover);
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  opacity: 1;
+}
+.device-band .remote-row .row-remote-pin { opacity: 1; }
+.send-picker .island-ghead { font-size: 13px; }
+.send-back { border-radius: 50%; color: var(--text); }
+.send-back:hover { background: var(--row-hover); }
+.send-site { overflow: hidden; text-overflow: ellipsis; }
+.send-target .row-title { font-weight: 620; }
+.send-target > svg { flex: none; }
+.send-target:is(:hover, :focus-visible, .active),
+#islandDrawer .island-row:is(:hover, :focus-within) {
+  background: var(--island-paper);
+  box-shadow: var(--island-lift);
+}
+.send-target:is(:hover, :focus-visible, .active) > svg { color: var(--accent); }
+.send-picker .command-notice { overflow-wrap: anywhere; }
 
 /* The Other devices drawer, between the tab list and the footer. While the
    panel has room it grows, as unfolding a group does; at the panel's maximum
@@ -3281,18 +3479,30 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
    In a short window the cap shrinks with it (about 290px of panel chrome plus
    two list rows stay clear), never below two rows of its own. */
 #islandDrawer {
+  container: devices / inline-size;
   flex: 0 0 auto;
-  max-height: clamp(76px, calc(100vh - 290px), 204px);
+  max-height: clamp(76px, calc(100vh - 290px), 250px);
   overflow-y: auto;
   overscroll-behavior: contain;
   margin-top: 6px;
   margin-inline: -8px;
-  padding-top: 2px;
+  padding-top: 4px;
   /* The divider, drawn inside the gutters so it stays as wide as the
      footer's border-top (a border would run under the gutters). */
   background: linear-gradient(var(--border), var(--border)) top / 100% 1px no-repeat;
 }
 #islandDrawer[hidden] { display: none; }
+@container devices (width < 345px) {
+  .device-band .island-ghead {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+  .device-band :is(.caret, .device-glyph, .ghead-n) { grid-row: 1 / span 2; }
+  .device-band .ghead-n { grid-column: 4; }
+  .device-band .ghead-ago { grid-column: 3; margin-left: 0; }
+  .remote-row { padding-inline-start: 9px; gap: 6px; }
+}
 
 .footer-kbd {
   font-family: var(--font-ui);
@@ -3428,6 +3638,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 /* ---------- Find in page: floating capsule (overlay, tight bounds) ---------- */
 
 #findBar {
+  --find-mark: var(--accent);
   position: fixed;
   /* The find overlay view starts below the strip, and its bounds are kept
      tight so the page stays clickable — so the capsule's shadow has to fit
@@ -3439,42 +3650,109 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  width: 480px;
+  width: 448px;
   max-width: calc(100vw - 24px);
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 8px;
-  background: var(--surface-raised);
+  gap: 6px;
+  padding: 6px;
+  background: color-mix(in srgb, var(--canvas) 76%, var(--surface));
   border: var(--panel-edge);
   border-radius: 999px;
   box-shadow: var(--shadow-popover);
 }
 #findBar[hidden] { display: none; }
+:root[data-visual-theme="champagne"]:not([data-store-theme]) #findBar {
+  --find-mark: light-dark(#f04a0a, #ff641f);
+}
 
-#findInput {
-  flex: 1 1 auto;
+.find-field {
+  display: flex;
+  align-items: center;
+  cursor: text;
+  flex: 1;
   min-width: 0;
-  height: 28px;
-  padding: 0 12px;
+  height: 36px;
+  gap: 8px;
+  padding: 0 6px 0 12px;
   border-radius: 999px;
-  background: var(--muted-surface);
-  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--hairline), 0 1px 2px rgb(0 0 0 / 5%);
+}
+.find-field::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  mask: url("icons/search.svg") center / contain no-repeat;
+  background: var(--find-mark);
+}
+.find-field:focus-within {
+  outline: 1.5px solid color-mix(in srgb, var(--accent) 80%, var(--ink));
+  outline-offset: -1px;
+}
+#findInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
   color: var(--text);
-  font-family: var(--font-text);
-  font-size: 12.5px;
+  font: 500 14px var(--font-text);
 }
 #findInput::placeholder { color: var(--text-dim); }
-#findInput:focus { outline: none; border-color: var(--accent); }
-
+#findCount:empty { display: none; }
 #findCount {
-  min-width: 44px;
-  padding: 0 6px;
-  color: var(--text-dim);
-  font-size: 11px;
-  font-family: var(--font-ui);
-  font-variant-numeric: tabular-nums;
+  flex: none;
+  max-width: 62%;
+  min-width: 38px;
+  padding: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   text-align: center;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 24px;
+}
+#findCount[data-no-matches] {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: color-mix(in srgb, var(--danger) 38%, var(--ink));
+}
+.find-steps {
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: linear-gradient(var(--hairline) 0 0) center / 1px 14px no-repeat, var(--subtle-fill);
+}
+#findBar .act-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+#findBar .act-btn svg { width: 18px; height: 18px; }
+#findBar .act-btn:is(:enabled:hover, :focus-visible) {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+#findBar .act-btn:enabled:active { background: var(--ink); color: var(--surface); }
+@media (max-width: 360px) {
+  #findBar { gap: 3px; }
+  .find-field { gap: 5px; padding-left: 8px; }
+  #findBar .act-btn { width: 28px; height: 28px; }
+  #findCount { padding-inline: 6px; }
+}
+@media (forced-colors: active) {
+  #findBar, .find-field, #findCount { border: 1px solid CanvasText; }
+  .find-field:focus-within { outline-color: Highlight; }
+  .find-field::before { background: CanvasText; forced-color-adjust: none; }
 }
 
 /* ---------- Site-protection popover ('shield' overlay mode) ---------- */
@@ -3749,7 +4027,7 @@ body.permission-surface {
   background: var(--selected);
   color: var(--accent);
 }
-:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
+:root:is([data-visual-theme="golden"], [data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
   :is(#permissionGlyphs, .capture-pop-glyphs) {
   color: #231c11;
   background: #ffc159;
@@ -4036,7 +4314,7 @@ body.fill-status-surface { background: transparent; }
   transform-origin: var(--ws-origin, 85% 100%);
   transition: opacity 140ms ease, transform 340ms cubic-bezier(.2, .9, .25, 1), display 340ms allow-discrete;
 }
-:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
+:root:is([data-visual-theme="golden"], [data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
   #workspaceSwitcher.ws-switcher {
   --ws-active: #ffc159;
   --ws-ink: #231c11;
@@ -4387,54 +4665,102 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 :root[data-space-tint="island"] .space-mark[data-state="space"] .space-mark-name { display: none; }
 :root[data-space-tint="frame"] #strip { background-image: linear-gradient(180deg, var(--space-band-wash, transparent), transparent); }
 
-/* Group menu (tab group colors spec §6): the name, the color row and the
-   group actions, beside the header that opened it. The ⌘L panel hosts it in
-   place; from the side list it is the whole 'group-menu' overlay. */
+/* Group editor. The name and the palette stay together above the commands. */
 .group-menu {
-  position: fixed;
-  z-index: 6;
   left: var(--group-menu-left, 8px);
   top: var(--group-menu-top, 8px);
-  width: 260px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  font-family: var(--font-text);
-  color: var(--text);
-  background: var(--surface-raised);
-  border: var(--panel-edge);
-  border-radius: var(--island-panel-radius);
-  box-shadow: var(--shadow-popover);
   pointer-events: auto;
 }
-.group-menu[hidden] { display: none; }
-.group-menu-name {
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: var(--muted-surface);
-  color: var(--text);
-  font-size: 13.5px; font-weight: 400; line-height: 1;
+.group-menu[hidden],
+.group-menu-action[hidden] { display: none; }
+.group-menu-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 2px;
+  padding: 5px 6px 5px 11px;
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--card-border), 0 2px 3px rgb(0 0 0 / 4%);
 }
-.group-menu-name:focus { outline: none; border-color: var(--text-dim); }
-.group-menu-notice { padding: 0 2px; color: var(--text-dim); font-size: 11.5px; font-weight: 400; line-height: 1.4; }
-.group-menu-notice[hidden] { display: none; }
-.group-menu-colors { display: flex; justify-content: space-between; padding: 2px 4px; }
-.ws-swatch.none { background: var(--muted-surface); box-shadow: inset 0 0 0 1px var(--border); }
+.group-menu-field:focus-within {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--group-color) 62%, var(--surface));
+}
+.group-menu-field > svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  stroke: color-mix(in srgb, var(--group-color) 78%, var(--text));
+  fill: color-mix(in srgb, var(--group-color) 18%, transparent);
+}
+.group-menu-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 650 14px/1.35 var(--font-text);
+}
+.group-menu-name::selection { background: color-mix(in srgb, var(--group-color) 26%, var(--surface)); color: var(--text); }
+.group-menu-name:focus-visible { outline: none; }
+.group-menu-done {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--canvas);
+}
+.group-menu-done:hover { background: color-mix(in srgb, var(--text) 85%, var(--canvas)); }
+.group-menu-notice {
+  margin: 7px 10px;
+  color: color-mix(in srgb, var(--danger) 72%, var(--text));
+  font-size: 12px;
+  font-weight: 550;
+}
+.group-menu-colors {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 12px 8px 11px;
+}
+.group-menu-colors .ws-swatch {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: white;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 15%, transparent);
+}
+.group-menu-colors .ws-swatch[aria-checked="true"]::after { box-shadow: 0 0 0 1.5px var(--text); }
+.group-menu-colors .ws-swatch:not([aria-checked="true"]) svg { display: none; }
+.group-menu-colors .ws-swatch:hover { transform: scale(1.08); }
+.group-menu-colors .ws-swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.ws-swatch.none { background: var(--muted-surface); }
 .ws-swatch.none::before {
   content: '';
   position: absolute;
-  left: 50%;
-  top: 3px;
-  bottom: 3px;
   width: 1.5px;
+  height: 15px;
   background: var(--text-dim);
-  transform: translateX(-50%) rotate(45deg);
+  transform: rotate(45deg);
 }
-.group-menu-actions { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; border-top: 1px solid var(--border); }
-.group-menu-action:disabled { color: var(--text-dim); cursor: default; background: none; }
+.group-menu-actions::before,
+.group-menu-actions hr {
+  content: '';
+  display: block;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  margin: 5px 10px;
+}
+.group-menu > .group-menu-action { font-weight: 650; }
+.group-menu-action [data-icon="chevron-right"],
+.group-menu-action [data-icon="check"] { margin-inline-start: auto; }
 body[data-mode="group-menu"] { background: transparent; }
 
 /* The ⋮ on a group header shows on hover and keyboard focus, and while its
@@ -4467,6 +4793,13 @@ body[data-mode="group-menu"] { background: transparent; }
 .vertical-tabs-group-more:hover,
 .vertical-tabs-group-more:focus-visible { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); outline: none; }
 
+.island-ghead.menu-open .ghead-more,
+.vertical-tabs-group-row.menu-open .vertical-tabs-group-more {
+  color: var(--text);
+  background: var(--surface);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--card-border);
+}
 .island-ghead .ghead-more + .ghead-kbd { margin-left: 4px; }
 .vertical-tabs-group-row { position: relative; display: flex; align-items: center; gap: 2px; }
 .vertical-tabs-group-row:not(:is(:hover, :focus-within, .menu-open)) .vertical-tabs-group-more {
@@ -4574,7 +4907,7 @@ html[data-surface="glance"] .glance-card {
      the header, resize edges and page inset are measured inside it. */
   border: 1px solid transparent;
   border-radius: var(--glance-card-radius);
-  background: var(--surface-raised);
+  background: var(--glance-surface);
   /* Kept inside the ring: a view clips what it draws past its edge. */
   box-shadow: var(--shadow-glance-card);
   /* The card's chrome fades in at its full size: the Glance page is a view
@@ -4623,7 +4956,7 @@ html[data-surface="glance"] .glance-header {
   position: relative;
   z-index: 2;
   height: 39px;
-  padding: 0 8px 0 12px;
+  padding: 0 5px 0 11px;
   border-left: 0;
   border-bottom: 0;
   border-radius: calc(var(--glance-card-radius) - 1px) calc(var(--glance-card-radius) - 1px) 0 0;
@@ -4657,10 +4990,16 @@ html[data-surface="glance"] .glance-header {
   left: 24px;
   right: 24px;
   box-sizing: border-box;
-  padding: 12px 12px 10px;
+  /* Fit the row, with room for a four-tile caption even for two tabs.
+     The native glass surface follows this box, including its radius. */
+  width: fit-content;
+  min-width: min(272px, 100% - 48px);
+  max-width: calc(100% - 48px);
+  margin-inline: auto;
+  padding: 7px 8px 10px;
   background: var(--surface-raised);
   border: var(--panel-edge);
-  border-radius: 14px;
+  border-radius: 22px;
   box-shadow: var(--shadow-popover);
   color: var(--text);
   animation: switcher-in 120ms ease-out;
@@ -4669,61 +5008,96 @@ html[data-surface="glance"] .glance-header {
 .switcher-tiles {
   list-style: none;
   margin: 0;
-  padding: 4px 0;
+  padding: 5px 3px 6px;
   display: flex;
-  /* Fewer than eight tiles sit centred; more scroll from the start. */
   justify-content: safe center;
   gap: 8px;
   overflow: hidden;
+  scroll-padding-inline: 3px;
   scroll-behavior: auto;
 }
 .switcher-tile {
+  position: relative;
   flex: 0 0 56px;
   height: 56px;
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  background: var(--accent-dim);
+  border-radius: 14px;
+  background: var(--island-paper);
+  box-shadow: var(--island-lift);
   cursor: pointer;
-  transition: transform 120ms ease-out;
+  transition: transform 100ms ease-out;
+}
+.switcher-tile:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--island-paper));
 }
 .switcher-tile .favicon {
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
+  width: 26px;
+  height: 26px;
 }
-.switcher-tile .favicon.fallback { font-size: 12px; }
+.switcher-tile .favicon.has-icon { border-radius: 5px; }
+.switcher-tile .favicon.fallback {
+  background: transparent;
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 700;
+}
 .switcher-tile[aria-selected="true"] {
   transform: translateY(-2px);
-  background: var(--muted-surface);
-  outline: 2px solid var(--accent);
-  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px var(--accent), var(--island-lift);
+}
+.switcher-tile[aria-selected="true"]::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  width: 12px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--accent);
 }
 .switcher-caption {
+  /* The title never resizes the card as the user cycles through tabs. */
+  contain: inline-size;
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  margin: 4px 7px 0;
+}
+.switcher-copy {
+  flex: 1;
   min-width: 0;
-  margin-top: 8px;
-  font-size: 13px;
+}
+.switcher-title, .switcher-host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .switcher-title {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 650;
 }
 .switcher-host {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--text-dim);
   font-size: 12px;
+  line-height: 16px;
+}
+.switcher-count {
+  flex: none;
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: var(--muted-surface);
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.switcher-count:empty { display: none; }
+@media (forced-colors: active) {
+  .switcher-tile[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .switcher-card { animation: none; }

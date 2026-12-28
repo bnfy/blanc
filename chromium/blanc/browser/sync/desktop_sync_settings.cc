@@ -81,7 +81,10 @@ base::DictValue ReadDesktopSyncSettings(Profile* profile) {
   for (const auto& mapping : kDesktopSettings) {
     if (mapping.pref.empty() || mapping.key == "theme" || !Editable(prefs, mapping.pref)) continue;
     if (mapping.key == "visualTheme") {
-      out.Set(mapping.key, std::string(VisualThemeId(GetVisualTheme(prefs))));
+      // Do not publish a fallback over an unknown future palette.
+      const auto& raw = prefs->GetString(kVisualThemePref);
+      if (VisualThemeId(ParseVisualTheme(raw)) == raw)
+        out.Set(mapping.key, std::string(VisualThemeId(GetVisualTheme(prefs))));
       continue;
     }
     const auto* value = prefs->GetUserPrefValue(mapping.pref);

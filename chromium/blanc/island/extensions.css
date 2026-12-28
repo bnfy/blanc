@@ -13,7 +13,7 @@
   /* Above the floating Island and Glance, on the same layer as the address panel. */
   z-index: 5;
 }
-:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
+:root:is([data-visual-theme="golden"], [data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
   #extensionsPanel {
   --extension-poster: #ffc159;
   --extension-stroke: #fff3d6;

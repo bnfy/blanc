@@ -141,21 +141,21 @@ body.sheet .row .meta, body.sheet .day-heading, .shortcut-row kbd,
 
 /* Blanc 2 library. Favorites lives in a tab. History and Downloads share
    the utility sheet, leaving the strip and its native glass with the host. */
-body.fav-page, body.sheet:has(.history-views, #clearFinished) {
+body.fav-page, body.sheet:is(.shortcuts-page, :has(.history-views, #clearFinished)) {
   --radius-list-card: 24px;
   --library-highlight: color-mix(in srgb, var(--accent) 18%, var(--surface-raised));
   --library-on-highlight: var(--ink);
   --library-progress: var(--accent);
   --library-danger: color-mix(in srgb, var(--danger) 65%, var(--ink));
 }
-:root:is([data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
-  :is(body.fav-page, body.sheet:has(.history-views, #clearFinished)) {
+:root:is([data-visual-theme="golden"], [data-visual-theme="champagne"], [data-visual-theme="sunrise"], :not([data-visual-theme])):not([data-store-theme])
+  :is(body.fav-page, body.sheet:is(.shortcuts-page, :has(.history-views, #clearFinished))) {
   --library-highlight: #ffc159;
   --library-on-highlight: #231c11;
   --library-progress: #f04a0a;
 }
 body.fav-page .fav-top:not(.selecting) h1,
-body.sheet:has(.history-views, #clearFinished) .page h1 {
+body.sheet:is(.shortcuts-page, :has(.history-views, #clearFinished)) .page h1 {
   display: flex; align-items: center; gap: 8px; margin: 0;
   font: 800 28px/1.15 var(--font-text); letter-spacing: var(--text-tracking);
   &::before {
@@ -287,6 +287,60 @@ body.sheet .page:has(> .history-views) {
   }
 }
 
+/* The Archive is a recovery list. Keep Restore visible alongside the time
+   and Space, even when the pointer is over a different row. */
+body.sheet:has(#viewArchived[aria-pressed="true"]) {
+  #list { grid-template-columns: 32px minmax(0, 1fr) max-content max-content; }
+  .day-heading { display: flex; align-items: center; gap: 8px; }
+  .archive-count {
+    padding: 2px 6px; border-radius: var(--radius-full);
+    background: var(--library-highlight); color: var(--library-on-highlight);
+    font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .archive-hint { color: var(--secondary); font-size: 14px; font-weight: 500; }
+  .archived-row .row-icon {
+    width: 32px; height: 32px; border-radius: 10px; font-size: 13px;
+    background: var(--subtle-fill); box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+  #list .archived-row .meta {
+    display: flex; align-items: center; justify-content: end; gap: 10px;
+    visibility: visible; max-width: none; min-width: 0;
+    & > span { min-width: 8ch; }
+  }
+  .archive-space {
+    overflow: hidden; text-overflow: ellipsis; max-width: min(15vw, 140px);
+    padding: 3px 8px; border-radius: var(--radius-full);
+    background: var(--subtle-fill); color: var(--ink);
+  }
+  #list .archived-row .actions {
+    position: static; transform: none; opacity: 1; padding: 0; background: none;
+    align-items: center; gap: 4px;
+    .archived-restore:not(:hover, :focus-visible) {
+      background: transparent; color: var(--ink); border-color: var(--hairline);
+    }
+    .danger {
+      display: grid; place-content: center; width: 30px; padding: 0;
+      &:not(:hover) { color: var(--secondary); background: transparent; }
+      &::before, &::after {
+        content: ""; grid-area: 1 / 1; width: 13px; height: 1.5px; border-radius: 1px;
+        background: currentColor; transform: rotate(45deg);
+      }
+      &::after { transform: rotate(-45deg); }
+    }
+  }
+  @media (max-width: 790px) {
+    #list { grid-template-columns: 32px minmax(0, 1fr) max-content; }
+    .archived-row .row-icon, .archived-row .actions { grid-row: 1 / 3; }
+    .archived-row .actions { grid-column: 3; }
+    #list .archived-row .meta {
+      grid-area: 2 / 2; justify-content: start; text-align: left;
+      margin: 5px 0 0 12px; gap: 6px;
+      & > span { flex: none; min-width: 0; }
+    }
+    .archive-space { max-width: none; }
+  }
+}
+
 /* Downloads retain an aligned filename, size and action column, including
    while progress updates. At narrow widths the filename gets a full line. */
 body.sheet:has(#clearFinished) {
@@ -336,6 +390,128 @@ body.sheet:has(.history-views, #clearFinished):not(:has(#search:not(:placeholder
   content: ""; width: clamp(110px, 29vh, 200px); aspect-ratio: 1; border-radius: 16%;
   background: var(--library-art) center / contain no-repeat,
               var(--library-highlight) url("welcome-stroke.svg") center / cover no-repeat;
+}
+
+/* Keep the category rail and search in reach as the reference scrolls. */
+body.sheet.shortcuts-page {
+  .page {
+    display: flex; flex-direction: column; height: min(100%, 740px); padding-bottom: 20px;
+  }
+  .page-nav { flex: none; padding-top: 18px; margin-bottom: 18px; }
+  .page-nav .sheet-close { background: var(--subtle-fill); color: var(--ink); }
+  .shortcut-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 20px;
+  }
+  .shortcut-search {
+    display: flex; flex: 0 1 320px; align-items: center; min-width: 240px;
+    height: 40px; padding: 0 6px 0 14px; gap: 9px;
+    border: 1px solid var(--hairline); border-radius: var(--radius-full);
+    background: var(--surface-raised); color: var(--secondary);
+    &::before {
+      content: ''; flex: 0 0 16px; height: 16px; background: currentColor;
+      mask: url('../icons/search.svg') center / contain no-repeat;
+    }
+    &:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+  }
+  #search {
+    flex: 1; min-width: 0; padding: 0; height: 100%;
+    background: transparent; color: var(--ink); font: 500 14px var(--font-ui);
+    outline: none; box-shadow: none; border: 0;
+    &::placeholder { color: var(--secondary); }
+    &::-webkit-search-cancel-button { display: none; }
+  }
+  .shortcut-clear {
+    display: grid; place-items: center; flex: 0 0 26px; height: 26px;
+    padding: 0; color: var(--secondary); background: var(--muted-surface);
+    border: none; border-radius: 50%;
+    &::before {
+      content: ''; height: 13px; width: 13px; background: currentColor;
+      mask: url('close.svg') center / contain no-repeat;
+    }
+  }
+  .shortcut-browser {
+    display: grid; min-height: 0; flex: 1; grid-template-columns: 190px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr); gap: 22px;
+  }
+  .shortcut-filters, #sections {
+    scrollbar-width: thin; overscroll-behavior: contain; overflow-y: auto; padding: 3px;
+  }
+  .shortcut-filter {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; min-height: 38px; padding: 8px 12px; margin-bottom: 3px;
+    text-align: start; font: 550 14px/1.25 var(--font-ui); white-space: normal;
+    border: none; border-radius: 14px; background: transparent; color: var(--ink);
+    &:nth-child(2) { margin-bottom: 17px; position: relative; }
+    &:nth-child(2)::after {
+      content: ''; position: absolute; inset: auto 10px -9px;
+      height: 1px; background: var(--hairline);
+    }
+    &[aria-pressed='true'] {
+      background: var(--library-highlight); color: var(--library-on-highlight); font-weight: 750;
+    }
+  }
+  .shortcut-count {
+    font-size: 12px; font-variant-numeric: tabular-nums; opacity: .78; font-weight: 600;
+  }
+  :is(.shortcut-filter[aria-pressed='false'], .shortcut-clear, .sheet-close):hover {
+    background: var(--row-hover);
+  }
+  :is(button, #sections):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .shortcut-section { margin: 0 0 20px; }
+  .shortcut-section .section-title { margin: 0 0 10px 4px; letter-spacing: var(--text-tracking); }
+  .shortcut-row {
+    font-size: 14px; gap: 12px; min-height: 48px; overflow-wrap: anywhere;
+    &:nth-last-child(1 of :not([hidden])) { border-bottom: none; }
+  }
+  .shortcut-row kbd {
+    display: flex; flex-wrap: wrap; justify-content: end; align-items: center;
+    gap: 5px; border: 0; padding: 0; background: none;
+    font: 600 13px/1.2 var(--font-ui); color: var(--secondary);
+  }
+  .shortcut-keys { flex: none; max-width: 100%; }
+  .shortcut-chord { display: inline-flex; align-items: center; gap: 4px; }
+  .shortcut-key {
+    display: grid; place-items: center; padding-inline: 7px; min-width: 29px; height: 27px;
+    border: 1px solid var(--hairline); border-radius: 8px; color: var(--ink);
+    background: var(--subtle-fill); box-shadow: 0 2px var(--hairline);
+  }
+  .shortcut-command { flex-shrink: 0; max-width: 52%; }
+  .shortcut-token {
+    padding: 5px 10px; border-radius: 10px; background: var(--ink); color: var(--surface-raised);
+  }
+  .shortcut-arg { font-size: 12px; white-space: normal; }
+  .shortcut-hint { margin: 0 4px 18px; font-size: 13px; color: var(--secondary); }
+  .shortcut-empty { padding: 48px 12px; text-align: center; color: var(--secondary); }
+  .shortcut-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+
+  @media (max-width: 730px) {
+    .page { padding-inline: 14px; padding-bottom: 12px; }
+    .page h1 { font-size: 22px; }
+    .shortcut-head { flex-direction: column; align-items: stretch; margin-bottom: 10px; }
+    .shortcut-search { flex: none; min-width: 0; }
+    .shortcut-browser { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+    .shortcut-filters { display: flex; gap: 4px; overflow-x: auto; }
+    .shortcut-filter {
+      flex: none; width: auto; min-height: 34px; background: var(--subtle-fill);
+      &, &:nth-child(2) { margin: 0; }
+      &:nth-child(2)::after { display: none; }
+    }
+    .shortcut-row { flex-wrap: wrap; gap: 8px; }
+    .shortcut-row kbd { max-width: 100%; margin-inline-start: auto; }
+    .shortcut-list { padding-inline: 12px; }
+  }
+  @media (max-height: 550px), (max-width: 730px) {
+    .page-nav { padding-block: 9px; margin-bottom: 10px; }
+    .page-nav a { padding-inline: 8px; font-size: 12px; }
+  }
+  @media (max-height: 420px) {
+    .shortcut-browser { flex: none; height: 320px; }
+  }
+  @media (forced-colors: active) {
+    .shortcut-filter[aria-pressed='true'], .shortcut-token { border: 2px solid Highlight; }
+    .shortcut-search:focus-within { outline: 2px solid Highlight; }
+  }
 }
 
 /* Bring Your Tabs continues the desktop welcome tour. The page remains

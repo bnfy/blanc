@@ -965,13 +965,15 @@
     return moved.ok ? spaceResult({ workspaceId: id })
       : { ok: false, error: 'saved-not-moved', workspaceId: id, ...(await spacesPayload()) };
   }
-  async function moveTabsToSpace(ids, id) {
+  async function moveTabsToSpace(ids, id, groupId = null) {
     const list = await spaceList();
     if (!list.meta.items[id] || list.meta.deleted.includes(id)) return { ok: false, error: 'not-found', movedCount: 0 };
     const revision = selectionRevision, anchor = tabSelection.selectionAnchorId;
-    const result = await request('spaceMoveTabs', [ids.map(nativeId), id, false]);
+    // A group move carries its identity. Native checks full membership and
+    // order again before transferring anything. It is independent of selection.
+    const result = await request('spaceMoveTabs', [ids.map(nativeId), id, false, ...(groupId ? [groupId] : [])]);
     await refresh();
-    if (selectionRevision === revision) {
+    if (!groupId && selectionRevision === revision) {
       if (result.ok) clearSelection(); else retainSelection(ids, anchor);
     }
     await announceSpaces();
@@ -1133,29 +1135,102 @@
     else return;
     event.preventDefault(); resizeSplit(split.tabIds, ratio);
   });
+  // Hairline Icons (MIT, Copyright (c) 2026 Hairline UI), 16px outlines
+  // from tools/hairline.mjs. The host has no access to the overlay's ICONS.
+  const paneGlyphs = {
+    'globe': 'M1.6 8.25 A6.4 6.4 0 1 0 14.4 8.25 A6.4 6.4 0 1 0 1.6 8.25 Z M8 1.85 C5.26 4.36 5.26 12.13 8 14.65 C10.73 12.13 10.73 4.36 8 1.85 M1.6 8.25 L14.4 8.25',
+    'x': 'M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16',
+    'refresh': 'M14.25 7.98 A6.38 6.38 0 1 1 7.86 1.60 A6.93 6.93 0 0 1 12.65 3.65 L13.76 4.76 M14.25 1.60 L14.25 3.60 C14.25 4.51 13.51 5.25 12.60 5.25 L10.60 5.25',
+    'volume': 'M3.14 5.75 L4.27 5.75 A0.68 0.68 0 0 0 4.73 5.58 L6.39 4.15 A1.1 1.1 0 0 1 8.25 4.98 L8.25 11.01 A1.1 1.1 0 0 1 6.39 11.84 L4.73 10.42 A0.68 0.68 0 0 0 4.27 10.25 L3.14 10.25 A1.36 1.36 0 0 1 1.75 8.9 L1.75 7.1 A1.36 1.36 0 0 1 3.14 5.75 Z M10.75 5.52 A3.42 3.42 0 0 1 10.75 10.47 M12.76 3.51 A6.38 6.38 0 0 1 12.76 12.48',
+    'volume-x': 'M3.14 5.75 L4.27 5.75 A0.66 0.66 0 0 0 4.73 5.58 L6.39 4.20 A1.06 1.06 0 0 1 8.25 5.00 L8.25 10.99 A1.06 1.06 0 0 1 6.39 11.79 L4.73 10.41 A0.66 0.66 0 0 0 4.27 10.25 L3.14 10.25 A1.32 1.32 0 0 1 1.75 8.9 L1.75 7.1 A1.32 1.32 0 0 1 3.14 5.75 Z M10.89 5.97 L14.87 10.02 M14.87 5.97 L10.89 10.02',
+    'pin': 'M5.84 1.75 L10.16 1.75 A0.73 0.73 0 0 1 10.72 2.91 L9.89 3.91 A0.65 0.65 0 0 0 9.75 4.31 L9.75 5.84 C9.75 6.34 9.81 6.48 10.18 6.81 L12.09 8.54 C12.50 8.91 12.57 9.06 12.57 9.61 L12.57 9.61 A0.65 0.65 0 0 1 11.91 10.25 L4.08 10.25 A0.65 0.65 0 0 1 3.43 9.61 L3.43 9.61 C3.43 9.06 3.49 8.91 3.90 8.54 L5.81 6.81 C6.18 6.48 6.25 6.34 6.25 5.84 L6.25 4.31 A0.65 0.65 0 0 0 6.10 3.91 L5.27 2.91 A0.73 0.73 0 0 1 5.84 1.75 Z M8.25 10.25 L8.25 14.37',
+    'columns': 'M6.45 2.25 L9.91 2.25 C13.63 2.25 14.25 2.93 14.25 7.04 L14.25 8.95 C14.25 13.06 13.63 13.75 9.91 13.75 L6.45 13.75 C2.41 13.75 1.75 13.06 1.75 8.95 L1.75 7.04 C1.75 2.93 2.41 2.25 6.45 2.25 Z M8.25 2.25 L8.25 13.75',
+    'circle-x': 'M1.6 8 A6.4 6.4 0 1 0 14.4 8 A6.4 6.4 0 1 0 1.6 8 Z M5.79 5.79 L10.20 10.20 M10.20 5.79 L5.79 10.20',
+  };
+  function paneIcon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('data-hl', '16');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('d', paneGlyphs[name]);
+    svg.append(path);
+    return svg;
+  }
+
+  function splitSite(tab, element) {
+    const label = document.createElement('span');
+    let site = tab.title || tab.url || 'New Tab';
+    try {
+      const url = new URL(tab.url);
+      if (['http:', 'https:'].includes(url.protocol)) site = url.host;
+    } catch { /* title fallback */ }
+    label.textContent = site;
+    element.classList.add('split-site');
+    const internal = tab.url?.startsWith('blanc://');
+    if (internal || tab.favicon?.startsWith('data:image/')) {
+      const icon = document.createElement('img');
+      icon.alt = '';
+      icon.src = internal ? 'icons/blanc-2.svg' : tab.favicon;
+      if (!internal) window.checkFaviconContrast(icon, tab);
+      element.append(icon);
+    } else {
+      element.append(paneIcon('globe'));
+    }
+    element.append(label);
+    return site;
+  }
+
   async function dismissPaneMenu(returnFocus = false) {
     if (!paneMenu) return;
     const id = paneMenu.dataset.tabId; paneMenu.remove(); paneMenu = null;
     await restHeight(); reportGeometry();
     if (returnFocus) [...document.querySelectorAll(`[data-pane-menu="${id}"]`)].find(button => !button.hidden)?.focus();
   }
-  async function openPaneMenu(tab, anchor) {
+  function placePaneMenu(menu) {
+    // Leave the corner exposed. Never put Close Split under the pointer
+    // that opened the menu. Measure real text, including translated labels.
+    const corner = document.querySelector(`#splitHeaders [data-pane-menu="${menu.dataset.tabId}"]`)?.closest('.split-corner-tab');
+    if (!corner) { dismissPaneMenu(); return; }
+    const trigger = corner.getBoundingClientRect();
+    const above = trigger.top - stripH() - 16;
+    const below = innerHeight - trigger.bottom - 16;
+    menu.style.maxHeight = Math.max(0, above, below) + 'px';
+    const {width, height} = menu.getBoundingClientRect();
+    const y = above >= height ? trigger.top - height - 8 : trigger.bottom + 8;
+    menu.style.left = Math.max(8, Math.min(trigger.right - width, innerWidth - width - 8)) + 'px';
+    menu.style.top = y + 'px';
+  }
+
+  async function openPaneMenu(tab) {
     railDismiss('surface');
     const pair = [...(visibleSplit()?.tabIds ?? [])];
     await close(false);
-    await dismissPaneMenu();
     const menu = document.createElement('div'); menu.id = 'splitPaneMenu';
     menu.dataset.tabId = tab.id; menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', `Actions for ${tab.title || 'pane'}`);
-    const rect = anchor.getBoundingClientRect();
-    menu.style.left = `${Math.max(0, Math.min(innerWidth - 240, rect.right - 240))}px`;
+    const t = strip.contentWindow.blancI18n.t;
+    const site = document.createElement('div');
+    site.setAttribute('aria-hidden', 'true');
+    splitSite(tab, site);
+    menu.append(site);
     menu.dataset.private = String(tab.private);
-    menu.style.top = `${Math.max(stripH(), Math.min(rect.bottom, innerHeight - 220))}px`;
-    for (const [label, method] of [
-      ['Reload', 'reload'], [tab.muted ? 'Unmute tab' : 'Mute tab', 'toggleMuted'],
-      ['Pin tab', 'togglePinned'], ['Remove from Split View', 'removeFromSplit'], ['Close tab', 'closeTab'], ['Close Split View', 'closeSplit'],
+    for (const [label, method, icon] of [
+      ['menu.reload', 'reload', 'refresh'],
+      [tab.muted ? 'tabMenu.unmute' : 'tabMenu.mute', 'toggleMuted', tab.muted ? 'volume' : 'volume-x'],
+      [tab.pinned ? 'tabMenu.unpinSplit' : 'tabMenu.pinSplit', 'togglePinned', 'pin'],
+      ['tabMenu.removeFromSplit', 'removeFromSplit', 'columns'],
+      ['menu.closeTab', 'closeTab', 'x'],
+      ['tabMenu.closeSplit', 'closeSplit', 'circle-x'],
     ]) {
-      const button = document.createElement('button'); button.textContent = label; button.setAttribute('role', 'menuitem');
+      if (method === 'closeTab') {
+        const rule = document.createElement('div');
+        rule.setAttribute('role', 'separator');
+        menu.append(rule);
+      }
+      const button = document.createElement('button');
+      button.setAttribute('role', 'menuitem');
+      button.append(paneIcon(icon), t(label));
       button.addEventListener('click', async () => {
         // Recheck the original visible pair before dispatching a stale menu action.
         await refresh();
@@ -1175,7 +1250,13 @@
           (i + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length].focus();
       }
     });
-    paneMenu = menu; document.body.append(menu); await request('height', [Math.ceil(rect.bottom + 220)]); reportGeometry();
+    paneMenu = menu;
+    document.body.append(menu);
+    placePaneMenu(menu);
+    if (paneMenu !== menu) return;
+    await request('height', [Math.ceil(menu.getBoundingClientRect().bottom)]);
+    if (paneMenu !== menu) return;
+    reportGeometry();
     menu.querySelector('button').focus();
   }
   document.addEventListener('pointerdown', event => {
@@ -1239,37 +1320,18 @@
       box.append(frame);
       const pane = document.createElement('div'); pane.className = 'split-pane-header';
       Object.assign(pane.style, {left:r.x+'px',top:r.y+'px',width:r.width+'px',height:r.height+'px'});
-      pane.dataset.active = String(active);
       for (const edge of ['top', 'left']) {
         const fillet = document.createElement('span'); fillet.className = 'split-corner-fillet '+edge;
         fillet.setAttribute('aria-hidden', 'true'); pane.append(fillet);
       }
       const corner = document.createElement('div'); corner.className = 'split-corner-tab';
-      let site = tab.title || tab.url || 'New Tab';
-      try { const url = new URL(tab.url); if (['http:', 'https:'].includes(url.protocol)) site = url.host; } catch { /* title fallback */ }
       const focus = document.createElement('button'); focus.className = 'split-pane-title';
+      const site = splitSite(tab, focus);
       focus.setAttribute('aria-label', `Focus ${tab.title || site}; pane actions with Shift+F10`);
       focus.title = `${tab.title || site} — right-click for pane actions`;
-      let icon;
-      if (tab.favicon?.startsWith('data:image/')) {
-        icon = document.createElement('img'); icon.alt = ''; icon.src = tab.favicon;
-      } else {
-        icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        icon.setAttribute('viewBox', '0 0 16 16'); icon.setAttribute('data-hl', '16'); icon.setAttribute('aria-hidden', 'true');
-        // Hairline Icons (MIT License, Copyright (c) 2026 Hairline UI): globe.
-        for (const d of ['M1.6 8.25 A6.4 6.4 0 1 0 14.4 8.25 A6.4 6.4 0 1 0 1.6 8.25 Z', 'M8 1.85 C5.26 4.36 5.26 12.13 8 14.65 C10.73 12.13 10.73 4.36 8 1.85', 'M1.6 8.25 L14.4 8.25']) {
-          const path = document.createElementNS(icon.namespaceURI, 'path'); path.setAttribute('d', d); icon.append(path);
-        }
-      }
-      const label = document.createElement('span'); label.textContent = site;
-      focus.append(icon, label); focus.hidden = active;
       focus.addEventListener('click', () => request('switchTab', [nativeId(tab.id)]).then(refresh).catch(e => notice(e.message)));
       const closeButton = document.createElement('button'); closeButton.className = 'split-corner-close';
-      const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      closeIcon.setAttribute('viewBox', '0 0 16 16'); closeIcon.setAttribute('data-hl', '16'); closeIcon.setAttribute('aria-hidden', 'true');
-      const cross = document.createElementNS(closeIcon.namespaceURI, 'path');
-      cross.setAttribute('d', 'M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16');
-      closeIcon.append(cross); closeButton.append(closeIcon);
+      closeButton.append(paneIcon('x'));
       closeButton.setAttribute('aria-label', `Remove ${tab.title || site} from Split View`);
       closeButton.title = 'Remove from Split View';
       closeButton.addEventListener('click', () => request('removeFromSplit', [nativeId(tab.id)]).then(refresh).catch(e => notice(e.message)));
@@ -1280,17 +1342,22 @@
         button.setAttribute('aria-haspopup', 'menu');
         button.addEventListener('keydown', event => {
           if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
-            event.preventDefault(); openPaneMenu(tab, button).catch(e => notice(e.message));
+            event.preventDefault(); openPaneMenu(tab).catch(e => notice(e.message));
           }
         });
       }
       corner.addEventListener('contextmenu', event => {
-        event.preventDefault(); openPaneMenu(tab, active ? closeButton : focus).catch(e => notice(e.message));
+        event.preventDefault(); openPaneMenu(tab).catch(e => notice(e.message));
       });
+      // Report both site widths, including the focused one. Native layout
+      // fixes that corner at 37px until focus moves to the other page.
       pane.classList.add('measuring');
       splitCornerWidths[index] = Math.max(36, Math.min(240, Math.ceil(corner.getBoundingClientRect().width + 7)));
       pane.classList.remove('measuring');
+      pane.dataset.active = String(active);
+      focus.hidden = active;
     }
+    if (paneMenu) placePaneMenu(paneMenu);
   }
 
   function pageTint(nativeTabId, color) {
@@ -1602,8 +1669,29 @@
     return Math.max(12, hostPlatform === 'darwin' ? 92 - rail : 0);
   }
 
+  // Change belongs to the movable card. Measure both frames so the rail
+  // and the card's transparent resize ring don't offset the picker.
+  function positionGlancePicker() {
+    const picker = overlay.contentDocument?.getElementById('glancePicker');
+    const button = glanceCardFrame.contentDocument?.getElementById('glanceChange')?.getBoundingClientRect();
+    if (!picker || !button?.width) return;
+    const frame = glanceCardFrame.getBoundingClientRect();
+    const bounds = overlay.getBoundingClientRect();
+    const x = frame.left + button.left + button.width / 2 - bounds.left;
+    const top = frame.top + button.top - bounds.top;
+    const bottom = top + button.height;
+    const above = top > bounds.height - bottom;
+    // In a short window prefer a usable list to covering the filter or
+    // leaving only a sliver of the first result.
+    const offset = (above ? bounds.height - top : bottom) + 10;
+    picker.classList.toggle('above', above);
+    picker.style.setProperty('--change-x', Math.round(x) + 'px');
+    picker.style.setProperty('--change-offset', Math.max(12, Math.min(offset, bounds.height - 248)) + 'px');
+  }
+
   function positionOverlay() {
     positionShield();
+    if (opened && overlayMode === 'glance' && overlayPurpose === 'change') positionGlancePicker();
     if (extensionsOpened) {
       const panel = extensionsPanel.panel;
       // The entire strip (including a vertical rail) is hidden for this surface.
@@ -1639,7 +1727,8 @@
       : !opened && !sheet.page && prompts.size ? permissionFrame
       : !opened && !sheet.page && protectedKey ? protectedFrame
       : opened ? overlay.contentDocument?.getElementById(overlayMode === 'find' ? 'findBar' : overlayMode === 'shield' ? 'shieldPop' : overlayMode === 'capture' ? 'capturePop'
-        : overlayMode === 'group-menu' ? 'groupMenu' : overlayMode === 'spaces' ? 'workspaceSwitcher' : 'islandPanel')
+        : overlayMode === 'group-menu' ? 'groupMenu' : overlayMode === 'spaces' ? 'workspaceSwitcher'
+        : overlayMode === 'glance' ? 'glancePicker' : 'islandPanel')
       : strip.contentDocument?.getElementById('islandPill'));
     if (!slot || !panel) return;
     const pill = strip.contentDocument.getElementById('islandPill');
@@ -1652,7 +1741,10 @@
     // A row's or tile's menu (adapter.js) can hang past the panel's edge, and
     // the part outside it must take clicks and hover too (#1915).
     const tabMenu = opened ? overlay.contentDocument?.querySelector('body > .prototype-tab-menu') : null;
-    const menuBox = tabMenu?.getBoundingClientRect();
+    // Group actions can extend below a short Island too. Expand only the
+    // input region here, leaving the native glass tied to the Island panel.
+    const groupMenu = opened ? overlay.contentDocument?.getElementById('groupMenu') : null;
+    const menuBox = (tabMenu ?? groupMenu)?.getBoundingClientRect();
     const b = menuBox?.width ? (() => {
       const x = Math.min(surface.x, menuBox.x), y = Math.min(surface.y, menuBox.y);
       return { x, y, width: Math.max(surface.x + surface.width, menuBox.right) - x,
@@ -1759,7 +1851,7 @@
     await new Promise(resolve => requestAnimationFrame(() => {
       if (epoch !== findShowEpoch || !opened || overlayMode !== mode) { resolve(); return; }
       // The renderer measures its morph target synchronously in onOverlayShow.
-      if (windowButtons && (mode === 'panel' || mode === 'palette')) positionOverlay();
+      if (mode === 'glance' || (windowButtons && (mode === 'panel' || mode === 'palette'))) positionOverlay();
       // Search priority results (S1.7) is read where the panel opens, as
       // shipping's overlay:show carries it.
       emit('onOverlayShow', { mode, prefill, pillRect, ...(purpose ? { purpose } : {}),
@@ -2009,8 +2101,23 @@
         overlayMenuOpen = false;
       }, true);
     }
+    // Filtering changes the picker's native hit area, including its top
+    // edge when it opens upward. Measure again when the entry scale settles.
+    const picker = win.document.getElementById('glancePicker');
+    if (picker) {
+      const measurePicker = () => {
+        if (opened && overlayMode === 'glance') reportGeometry();
+      };
+      new win.ResizeObserver(measurePicker).observe(picker);
+      picker.addEventListener('transitionend', measurePicker);
+    }
     // The tab menu opening, closing, moving or changing its list re-reports
     // what the Island takes clicks on (reportGeometry adds the menu's area).
+    const groupMenu = win.document.getElementById('groupMenu');
+    if (groupMenu) {
+      new win.ResizeObserver(reportGeometry).observe(groupMenu);
+      new win.MutationObserver(reportGeometry).observe(groupMenu, {attributes: true, attributeFilter: ['style', 'hidden']});
+    }
     const menuChanges = new win.MutationObserver(() => reportGeometry());
     new win.MutationObserver(() => {
       menuChanges.disconnect();
@@ -2085,8 +2192,10 @@
     // Its height follows the card, which grows when the buttons wrap.
     const wide = snapshot?.protectedMedia?.mode === 'player';
     const width = Math.min(wide ? 476 : 416, Math.max(0, innerWidth - 24));
+    const top = stripH() + 4;
+    const height = Math.min(protectedHeight, innerHeight - top);
     Object.assign(protectedFrame.style, { left: `${Math.round((innerWidth - width) / 2)}px`,
-      top: `${stripH() + 4}px`, width: `${width}px`, height: `${protectedHeight}px` });
+      top: `${top}px`, width: `${width}px`, height: `${height}px` });
   }
   let protectedHeight = 142;
   // The notice document reports its height once laid out (protected-notice.js).
@@ -2095,7 +2204,8 @@
     const next = Math.max(96, Math.min(320, Math.ceil(height)));
     if (next === protectedHeight) return;
     protectedHeight = next;
-    placeProtected();
+    // Keep native hit testing aligned when the artwork or actions reflow.
+    reportGeometry();
   }
   function syncProtected() {
     const want = snapshot?.protectedMedia ?? null;
@@ -3101,6 +3211,11 @@
     createSpaceWithLink,
     createSpaceWithTab: (name, identity, tabId) => createSpaceWithTab(name, identity, tabId),
     createSpaceWithTabs: (name, identity, ids) => createSpaceWithTabs(name, identity, ids),
+    moveGroupToSpace: (groupId, spaceId) => {
+      if (!groupId || !snapshot?.groups.some(group => group.id === groupId) || snapshot.spaceName === spaceId) return false;
+      const ids = snapshot.tabs.filter(tab => tab.groupId === groupId).map(tab => tab.id);
+      return ids.length ? moveTabsToSpace(ids, spaceId, groupId) : false;
+    },
     beginNewSpaceForGroup: groupId => {
       const group = snapshot.groups.find(group => group.id === groupId);
       if (!group) return false;
@@ -3160,6 +3275,8 @@
       if (reason === 'escape' && overlayDragging) return false;
       if (overlayMode === 'capture' && reason === 'escape')
         return close(false, overlayPurpose?.display ? 'display' : 'capture');
+      if (overlayMode === 'group-menu' && (reason === 'escape' || reason === 'cancel'))
+        return close(false, 'group-menu');
       if (overlayMode === 'spaces' && (reason === 'escape' || reason === 'cancel'))
         return close(false, 'spaces');
       if (overlayMode === 'glance' && reason !== 'selected') {
@@ -3623,11 +3740,20 @@
       request('hoverCardBounds', [at.x, at.y, at.width, at.height].map(Math.round)).catch(error => notice(error.message));
       return;
     }
+    const besideList = target.inList && !railList.hidden;
+    const left = besideList ? railList.getBoundingClientRect().right : railRight;
+    // Leave the clickable list unobscured. In a very narrow window keep
+    // the list alone rather than watching a picture with no room to show.
+    const room = BlancRailHoverCard.roomBeside(left, innerWidth);
+    if (besideList && room < 160) {
+      hideRailCard('picture');
+      return;
+    }
+    railPicture.style.maxWidth = room >= 160 ? room + 'px' : '';
     const serial = ++railHover.serial;
     railHover.shown.picture = target;
     BlancRailHoverCard.render(railPicture, model, railT);
     railPicture.hidden = false;
-    const left = target.inList && !railList.hidden ? railList.getBoundingClientRect().right : railRight;
     placeRailCard(railPicture, anchor, left, 'center');
     revealRailCard(railPicture);
     for (const tab of model.panes ?? [model]) {
@@ -4288,7 +4414,12 @@
       await close();
       return true;
     },
-    escape: () => extensionsOpened ? extensionsPanel.escape() : !overlayDragging && opened ? close() : undefined,
+    escape: () => {
+      if (extensionsOpened) return extensionsPanel.escape();
+      if (overlayDragging || !opened) return;
+      if (overlay.contentDocument?.querySelector('#groupMenu:not([hidden])')) return emit('onOverlayEscape');
+      return close();
+    },
     // The utility sheet: its pages' bridge and links (pages/sheet-adapter.js),
     // native commands (History, Downloads, Favorites) and its state.
     sheetBridge, sheetLink, sheetEscape,
@@ -4301,7 +4432,8 @@
       return { visible: !protectedFrame.hidden, host: want?.host ?? null, mode: want?.mode ?? null,
         blancInstalled: want?.blancInstalled === true, playerInstalled: want?.playerInstalled === true,
         installOffered: want?.installOffered === true, install: want?.install ? { ...want.install } : null,
-        site: want?.site ?? null, alwaysOffered: want?.alwaysOffered === true, privateTab: want?.privateTab === true };
+        site: want?.site ?? null, alwaysOffered: want?.alwaysOffered === true, privateTab: want?.privateTab === true,
+        song: want?.song === true };
     },
     openSheet: (name, section) => showSheet(name, section),
     closeSheet: () => hideSheet(),

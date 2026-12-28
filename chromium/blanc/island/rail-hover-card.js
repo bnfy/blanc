@@ -23,6 +23,10 @@
     return split ? split.tabIds : [];
   }
 
+  function faviconFor(tab) {
+    return /^(blanc|chrome):/.test(tab.url ?? '') ? 'icons/blanc-2.svg' : tab.favicon ?? null;
+  }
+
   function tabModel(snapshot, tab, image) {
     const picture = root.BlancRailHover.pictureFor(tab,
       {activeTabId: snapshot.activeTabId, visibleTabIds: visibleTabIds(snapshot)});
@@ -31,7 +35,7 @@
     const title = tab.pageTitle && tab.pageTitle !== name ? `${name} — ${tab.pageTitle}` : name;
     return {tabId: tab.id, title, host: hostOf(tab.url), picture,
       image: (picture === 'live' || picture === 'quiet') && typeof image === 'string' ? image : null,
-      favicon: tab.favicon ?? null, private: !!tab.private, quiet: !!tab.asleep};
+      favicon: faviconFor(tab), private: !!tab.private, quiet: !!tab.asleep};
   }
 
   /** What a card shows for a rail target, or null when its tab or group is gone. */
@@ -54,9 +58,14 @@
       if (!group) return null;
       return {kind: 'list', name: String(group.name ?? ''), color: group.color ?? null,
         rows: tabs.filter(t => same(t.groupId, group.id))
-          .map(t => ({tabId: t.id, title: String(t.title || t.url || ''), favicon: t.favicon ?? null}))};
+          .map(t => ({tabId: t.id, title: String(t.title || t.url || ''), favicon: faviconFor(t),
+            host: hostOf(t.url), active: same(t.id, snapshot.activeTabId)}))};
     }
     return null;
+  }
+
+  function roomBeside(left, width) {
+    return Math.floor(width - left - GAP - MARGIN);
   }
 
   /** Beside `left` (the rail's or the list card's right edge), clamped inside the window. */
@@ -83,6 +92,9 @@
       img.src = src;
       root.checkFaviconContrast(img, item);
       icon.append(img);
+    } else {
+      // As in the rail, a missing site icon gets a domain initial.
+      icon.dataset.initial = Array.from((item.host || '').replace(/^www\./i, ''))[0]?.toUpperCase() || '•';
     }
     return icon;
   }
@@ -108,27 +120,48 @@
     node.dataset.private = String(!!model.private);
     if (model.kind === 'list') {
       const head = el(doc, 'div', 'rail-card-name');
+      node.style.removeProperty('--group-color');
       if (/^#[0-9a-f]{6}$/i.test(model.color ?? '')) {
         const dot = el(doc, 'span', 'rail-card-dot');
-        dot.style.setProperty('--group-color', model.color);
+        node.style.setProperty('--group-color', model.color);
         head.append(dot);
       }
-      head.append(el(doc, 'span', '', model.name));
+      const name = el(doc, 'span', 'rail-card-group-title', model.name);
+      name.dir = 'auto';
+      head.append(name, el(doc, 'span', 'rail-card-count', model.rows.length));
       const rows = el(doc, 'div', 'rail-card-rows');
       for (const row of model.rows) {
         const line = el(doc, 'div', 'rail-card-row');
         line.dataset.tabId = String(row.tabId);
-        line.append(favicon(doc, row, 'rail-card-favicon'), el(doc, 'span', 'rail-card-row-title', row.title));
+        if (row.active) line.classList.add('active');
+        const title = el(doc, 'span', 'rail-card-row-title', row.title);
+        title.dir = 'auto';
+        line.append(favicon(doc, row, 'rail-card-favicon'), title);
         rows.append(line);
       }
       node.append(head, rows);
       return;
     }
-    node.append(el(doc, 'div', 'rail-card-title', model.title));
+    const heading = el(doc, 'div', 'rail-card-heading');
+    const copy = el(doc, 'div', 'rail-card-copy');
+    const title = el(doc, 'div', 'rail-card-title', model.title);
+    title.dir = 'auto';
+    copy.append(title);
     // The private chip's own word, as the rail shows it; quiet as the rail's states say it.
     const state = model.private ? t('rail.private.marker') : model.quiet ? t('rail.state.quiet') : '';
-    const meta = [model.host, state].filter(Boolean).join(' · ');
-    if (meta) node.append(el(doc, 'div', 'rail-card-host', meta));
+    if (model.host || state) {
+      const meta = el(doc, 'div', 'rail-card-host');
+      if (model.host) meta.append(el(doc, 'bdi', '', model.host));
+      if (model.host && state) meta.append(' · ');
+      if (state) meta.append(el(doc, 'span', 'rail-card-state', state));
+      copy.append(meta);
+    }
+    heading.append(copy);
+    // Keep a fixed caption width when a live thumbnail replaces its placeholder.
+    if (!model.panes && model.picture !== 'page' && !model.private) {
+      heading.append(favicon(doc, model, 'rail-card-mark'));
+    }
+    node.append(heading);
     if (model.panes) {
       const panes = el(doc, 'div', 'rail-card-panes');
       for (const pane of model.panes) if (pane.picture !== 'private') panes.append(pictureArea(doc, pane));
@@ -156,5 +189,5 @@
     return strip(a) === strip(b);
   }
 
-  root.BlancRailHoverCard = Object.freeze({hostOf, cardModel, place, render, updateImage, sameCard});
+  root.BlancRailHoverCard = Object.freeze({hostOf, cardModel, place, roomBeside, render, updateImage, sameCard});
 })(typeof self !== 'undefined' ? self : globalThis);

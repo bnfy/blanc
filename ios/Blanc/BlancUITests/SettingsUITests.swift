@@ -226,7 +226,7 @@ final class SettingsAppearanceUITests: SettingsUITestCase {
 
         // Every theme has a tile named for it.
         let names: KeyValuePairs = [
-            "champagne": "Champagne", "golden": "Golden", "monochrome": "Monochrome", "midnight": "Midnight",
+            "champagne": "Champagne", "golden": "Blanc", "monochrome": "Monochrome", "midnight": "Midnight",
             "sage": "Sage", "terracotta": "Terracotta", "obsidian": "Obsidian", "muted-blues": "Muted Blues"]
         for (id, name) in names {
             let tile = app.buttons["settings.visualTheme.\(id)"]
