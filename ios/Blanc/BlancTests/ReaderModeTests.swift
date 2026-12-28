@@ -16,6 +16,7 @@ final class ReaderModeTests: XCTestCase {
                 <h2>A different pace</h2>
                 <p>There’s a short stretch of time when the traffic lights change for no one. That’s when I like to go out.</p>
                 <blockquote><p>To see a familiar place again, try arriving at a different hour.</p></blockquote>
+                <h6>Postscript</h6>
                 <p>By six, the first bus is turning the corner. Someone waves to the driver. The bakery is open.</p>
                 """
         ]
@@ -102,6 +103,7 @@ final class ReaderModeTests: XCTestCase {
             """)
         try await verify("""
             getComputedStyle(document.getElementById('reading')).fontSize === '28px' &&
+            getComputedStyle(document.querySelector('#article h6')).fontSize === '28px' &&
             document.getElementById('reading').offsetWidth <= 560 &&
             document.documentElement.scrollWidth <= innerWidth
             """)
