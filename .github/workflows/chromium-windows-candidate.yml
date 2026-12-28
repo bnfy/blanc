@@ -49,6 +49,11 @@ on:
         required: false
         default: ''
         type: string
+      offline_update:
+        description: "Check only the offline setup of a beta candidate: with the network off it installs the beta and its updater, then blanc.day must move it to this version"
+        required: false
+        default: ''
+        type: string
       repack:
         description: Also unpack and repack the installer, unsigned, and install the repacked one (W1 Part C dry run)
         required: false
@@ -124,6 +129,7 @@ jobs:
       SOURCE_COMMIT: ${{ inputs.source_commit }}
       NIGHTLY: ${{ inputs.nightly }}
       CASE_LIST_ASSET: ${{ inputs.case_list_asset }}
+      OFFLINE_UPDATE: ${{ inputs.offline_update }}
     steps:
       - name: Validate inputs
         run: |
@@ -135,6 +141,7 @@ jobs:
           if ($env:CASE_LIST_ASSET -and $env:CASE_LIST_ASSET -cne 'nightly-rerun.json') { throw 'case_list_asset can only be nightly-rerun.json.' }
           if ($env:HOLD_OWNER_SHA256 -and $env:HOLD_OWNER_SHA256 -cnotmatch '^[0-9a-f]{64}$') { throw 'hold_owner_sha256 must be 64 lowercase hex digits.' }
           if ($env:CASE_LIST_ASSET -and $env:ONLY) { throw 'Use only or case_list_asset, not both.' }
+          if ($env:OFFLINE_UPDATE -and $env:OFFLINE_UPDATE -notmatch '^\d+(\.\d+){3}$') { throw 'offline_update must be a version.' }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -300,7 +307,7 @@ jobs:
       # ref has neither.
       - name: Install check
         # Not in an update proof: the live update server would move the beta.
-        if: ${{ !cancelled() && inputs.update_expect == '' }}
+        if: ${{ !cancelled() && inputs.update_expect == '' && inputs.offline_update == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPACK: ${{ inputs.repack }}
@@ -338,11 +345,27 @@ jobs:
       - name: Updater check
         # W3 Task B2: the beta registers with Blanc's updater, never Google
         # Update, and the updater takes it into its records.
-        if: ${{ !cancelled() && env.CANDIDATE_CHANNEL == 'beta' && inputs.update_expect == '' }}
+        if: ${{ !cancelled() && env.CANDIDATE_CHANNEL == 'beta' && inputs.update_expect == '' && inputs.offline_update == '' }}
         run: |
           $ErrorActionPreference = 'Stop'
           if (-not (Test-Path chromium/tests/windows-updater.mjs) -or -not (Test-Path "$env:CANDIDATE_DIR\UpdaterSetup.exe")) { 'No updater check for this candidate or ref.'; exit 0 }
           node chromium/tests/windows-updater.mjs "$env:CANDIDATE_DIR" "$env:RESULTS\updater"
+      - name: Offline setup check
+        # The setup inside Blanc 1's move to Blanc 2: one program with the
+        # browser and its updater in it. It needs a runner with neither.
+        if: ${{ env.CANDIDATE_CHANNEL == 'beta' && inputs.offline_update != '' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = "$env:RUNNER_TEMP\pywin32-requirements.txt"
+          'pywin32==312 --hash=sha256:b457f6d628a47e8a7346ce22acb7e1a46a4a78b52e1d17e1af56871bd19a93bc' | Set-Content $pin
+          python -m pip install --quiet --only-binary=:all: --require-hashes -r $pin
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install pywin32.' }
+          $version = (Get-Content "$env:CANDIDATE_DIR\candidate.json" -Raw | ConvertFrom-Json).version
+          $app = [regex]::Match((Get-Content chromium/blanc/branding/win-beta/updater.gni -Raw), '(?m)^browser_appid = "([^"]+)"').Groups[1].Value
+          $setup = "$env:RUNNER_TEMP\Blanc-Offline-Setup.exe"
+          ./chromium/windows/offline-setup.ps1 -Setup "$env:CANDIDATE_DIR\UpdaterSetup.exe" -Installer "$env:CANDIDATE_DIR\mini_installer.exe" -AppId $app -Version $version -Output $setup
+          node chromium/tests/windows-offline-setup.mjs "$env:CANDIDATE_DIR" "$env:RESULTS\offline-setup" $setup "--update=$env:OFFLINE_UPDATE"
+          if ($LASTEXITCODE -ne 0) { throw 'The offline setup check failed.' }
       - name: Repack the updater setup (unsigned dry run)
         # W3 Task E1: the online installer's files come out and go back in
         # unchanged, as the signing job will do with them signed.
