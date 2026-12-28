@@ -430,25 +430,37 @@
     "message": "Entdecke Glance",
     "source": "sha256:58f14ac6f94f2a45f2c780026eaf01dee93a42650b0a55df5228ad1995b07c7c"
   },
+  "ios.glanceIntro.coming": {
+    "message": "Ab {date}",
+    "source": "sha256:9afef65ec5db8c37b841f62b914aa8ea37635ee0db8aee7063501c40a0d4ead5"
+  },
+  "ios.glanceIntro.teaser": {
+    "message": "Sieh dir Links an, ohne deine Seite zu verlassen. Komm dann zurück und probiere Glance in Blanc 2 aus.",
+    "source": "sha256:87eeac51c782c4ec5ca7ada9f3d307875d003e5c834333c0ec719c48ddc75c86"
+  },
   "ios.glanceIntro.scene": {
     "message": "Öffne einen Link als Vorschau, ohne deine Seite zu verlassen. Wechsle von Tag zu Nacht.",
     "source": "sha256:793870b984f044ed5fc14c05d8c56fa85f8e07f02e0439f1db83b8a1f9ddd406"
   },
+  "ios.glanceIntro.swipeStart": {
+    "message": "Beginne jede Wischgeste oben auf der Karte beim Wort „Glance“.",
+    "source": "sha256:2ff3bec9424d105a98eb610bb48ee0a5d4b30a8fb68a5c2e93a6b14bd3d051cd"
+  },
   "ios.glanceIntro.up": {
-    "message": "Am Griff nach oben wischen",
-    "source": "sha256:a6d599534ac2640265da0bab99d999b050a263d8bde51d949c47ff0d750717fc"
+    "message": "Nach oben wischen, um die Vorschau als Tab zu öffnen",
+    "source": "sha256:97e39f4eec5755f5d58abfe5ec9b2cea85308c2130ead6aa0b368da4e15107a8"
   },
   "ios.glanceIntro.down": {
-    "message": "Am Griff nach unten wischen",
-    "source": "sha256:6bded3567537dc63744e2633194caaa308b88c8570bfadeb8af140456ecbedf7"
+    "message": "Nach unten wischen, um zurückzukehren",
+    "source": "sha256:e01f4e6c3525cc14853210740c30e4bd72ea721b3a8f691c17799c5eb560050a"
   },
   "ios.glanceIntro.expand": {
-    "message": "Öffne den ganzen Tab. Deine Szene bleibt erhalten.",
-    "source": "sha256:dc15ec7318d90b902492e4fb4d20932c934ea75b825947e177e2c162fa4f8a86"
+    "message": "Deine Szene bleibt erhalten.",
+    "source": "sha256:cb238ec5dcce9d5eacdf8ecf106f124a9d4696c32793a523b0f41c53004b1a8b"
   },
   "ios.glanceIntro.dismiss": {
-    "message": "Kehre zu deiner Seite zurück. Der Glance-Tab bleibt geöffnet.",
-    "source": "sha256:b4eaa787cb3d14d1286045f204d85f0f5a0be35b91b821c1377a1cab98289762"
+    "message": "Der Glance-Tab bleibt geöffnet.",
+    "source": "sha256:635d330d090a9be379da5648ab1bffc2d06d3e22c3ff61705d1f3ba6c7243c55"
   },
   "ios.glanceIntro.tabHeading": {
     "message": "Jetzt im Tab",
