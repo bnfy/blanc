@@ -52,7 +52,7 @@ const hashes = root => Object.fromEntries(tree(root).map(file => [path.relative(
 const listed = () => json(`Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' | Where-Object DisplayName -like 'Blanc*' | ForEach-Object { $_.DisplayName }`);
 const readShortcut = file => fs.existsSync(file) ? json(`
   & { $folder = (New-Object -ComObject Shell.Application).NameSpace('${path.dirname(file)}')
-      @{target = (New-Object -ComObject WScript.Shell).CreateShortcut('${file}').TargetPath
+      [ordered]@{target = (New-Object -ComObject WScript.Shell).CreateShortcut('${file}').TargetPath
         app = $folder.ParseName('${path.basename(file)}').ExtendedProperty('System.AppUserModel.ID')} }`)[0] : null;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -81,6 +81,7 @@ async function clean() {
     'Microsoft\\Windows\\CurrentVersion\\Uninstall\\d1c6144d-fb14-5359-a6e8-f36e613cf0f4', clientKey.replace(/^Software\\/, '')]) {
     spawnSync('reg.exe', ['delete', `${HKCU}\\Software\\${key}`, '/f'], {stdio: 'ignore'});
   }
+  if (regValues(LINK_COMMAND)) throw Error('Blanc 1\'s link type is still there; the next case would not start clean');
   spawnSync('reg.exe', ['add', `${HKCU}\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`, '/f'], {stdio: 'ignore'});
 }
 
@@ -187,16 +188,21 @@ const cases = {
   },
   async 'links can not be handed over'() {
     const before = await blanc1();
-    const command = `HKCU:\\Software\\Classes\\BlancURL\\shell\\open\\command`;
-    const rule = `$rule = New-Object System.Security.AccessControl.RegistryAccessRule([System.Security.Principal.WindowsIdentity]::GetCurrent().Name, 'SetValue', 'Deny')`;
-    powershell(`${rule}; $acl = Get-Acl '${command}'; $acl.AddAccessRule($rule); Set-Acl '${command}' $acl`);
+    // Opened for its permissions alone: once writing is denied, Set-Acl can't
+    // open the key to allow it again.
+    const setWriting = change => powershell(`
+      $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\\Classes\\BlancURL\\shell\\open\\command', 'ReadWriteSubTree', 'ReadPermissions, ChangePermissions')
+      $acl = $key.GetAccessControl('Access')
+      $acl.${change}((New-Object System.Security.AccessControl.RegistryAccessRule([System.Security.Principal.WindowsIdentity]::GetCurrent().Name, 'SetValue', 'Deny')))${change === 'RemoveAccessRule' ? ' | Out-Null' : ''}
+      $key.SetAccessControl($acl)`);
+    setWriting('AddAccessRule');
     try {
       const run = await finish(start());
       return {run, checks: {exit: run.exit === 3, bothInstalled: fs.existsSync(blanc2) && tree(before.where).length === before.files,
         blanc1OpensLinks: same(registered(), before.registered), pinIsBlanc1s: readShortcut(shortcuts.pin).target.toLowerCase() === path.join(before.where, 'Blanc.exe').toLowerCase(),
         opened: await until(() => running(application).length > 0, 30)}};
     } finally {
-      powershell(`${rule}; $acl = Get-Acl '${command}'; [void]$acl.RemoveAccessRule($rule); Set-Acl '${command}' $acl`);
+      setWriting('RemoveAccessRule');
     }
   },
   // Blanc 1 that doesn't quit by itself, as when a page asks "Leave site?".
@@ -220,8 +226,9 @@ const cases = {
   async 'killed after the install'() {
     const before = await blanc1();
     const child = start();
-    await until(() => readLog().includes('Installed') || child.exitCode !== null, 300);
-    spawnSync('taskkill.exe', ['/F', '/PID', String(child.pid)], {stdio: 'ignore'});
+    // The rest takes about a second, so look often and stop it at once.
+    for (const end = Date.now() + 300000; Date.now() < end && !readLog().includes('Installed') && child.exitCode === null;) await pause(5);
+    child.kill('SIGKILL');
     const stoppedAt = readLog().at(-1);
     await child.ended;
     const run = await finish(start());
