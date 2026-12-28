@@ -33,7 +33,13 @@ export default function register(step){
  });
  step('I open the palette, open Other devices and unfold {string}',async function(name){
   await this.call('openPanel');const page=this.frame('overlay');
-  await page.locator('#footerDevices').click();
+  // The panel can hold still for a moment before it grows into place, which
+  // moves this button 33 px; a click aimed before that lands above it.
+  const button=page.locator('#footerDevices');await button.waitFor();
+  let last=null,since=Date.now();
+  await this.waitFor(async()=>{const box=JSON.stringify(await button.boundingBox());
+   if(box!==last){last=box;since=Date.now();}return Date.now()-since;},still=>still>=500,'the panel at rest');
+  await button.click();
   await page.locator('#islandDrawer [data-device-id]').filter({hasText:name}).click();
  });
  step('I choose its first remote tab',async function(){

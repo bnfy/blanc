@@ -21,6 +21,39 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-28 — Windows and Linux: the menu button can be seen on the Start Page's wallpaper in dark mode; unreleased.**
+  The button sits on the wallpaper but took its ink from light or dark mode, so in dark
+  mode it was 1.47:1 against the daytime Kickturn picture. The host now gives the strip the
+  band's tone (`data-band-tone`), which already colors the window's own buttons, and the button
+  is 8.72:1 on the day picture and 11.92:1 on the night one, in both modes. Found by looking at
+  build 992's Windows pictures. No patch changed. New checks: `native-menu-button-ink` (fails on
+  the Island before the change), `native-blanc-theme-move` (the one-time move from Champagne to
+  Blanc) and `native-profile-photo`; `native-about` allows the receipt's Runtime row. Measured on
+  the Mac Studio's prototype `macos-5e60333848129bff` with Liquid Glass off. In the side list the
+  button stands on the list's own surface and is unchanged.
+
+- **2026-12-27 — The Start Page cases wait for the page to be on show on Windows and Linux too; tests only.**
+  Night `20261227-0400` failed newtab-layouts:85 on Windows and both Linux architectures, not on
+  the Mac: the favorite was pinned and led the card, but focus wasn't on its pin. Since `27a972cb0`
+  the page is `visibility: hidden` until its first layout, and the case pressed the pin before
+  that (on Linux arm64 the rows were in place 0.1 s before the page showed). `4d9653079` made
+  Customize wait; `whenLaidOut` in `tests/adapters/pages.mjs` now does it for the pin and hide
+  buttons, and for the frame and blocked-count reads, which counted a hidden page's empty
+  Favorites hint as missing (newtab-layouts:188, passing on its rerun). Nothing in Blanc changed.
+
+- **2026-12-27 — A page that can't load no longer asks Google anything (owner, 2026-12-27); unreleased.**
+  Chromium's alternate error pages setting is on by default, and Blanc had never changed it. With
+  it, an address that couldn't be found made the browser look up google.com twice, once straight at
+  Google's own DNS servers (8.8.8.8), and a certificate error made it ask
+  connectivitycheck.gstatic.com whether a Wi-Fi sign-in page was in the way. Neither carried the
+  address typed. Patch 0174 turns the setting off for every profile (Android: patch 0135). What
+  changes on screen: the error page says the server's address could not be found instead of
+  suggesting a typo, and Blanc no longer notices Wi-Fi sign-in pages itself.
+  Patch totals: 165 desktop patches touching 527 files (890 file diffs, 1,664 hunks), counted with
+  `patches/baseline/`. Checked with the new `native-no-google-probe.mjs` on the build server's
+  Linux x64 prototype, launched without a sandbox: it passes, and both of its parts fail on the
+  December 26 nightly prototype. Not run on macOS or Windows yet.
+
 - **2026-12-27 — Split View's corner labels follow the focused pane again, and the suite follows Blanc 2 (V42); unreleased.**
   Night `20261227-0820` failed six cases after the evening's Blanc 2 refresh.
   *The bug* (split-view:76). The focused pane's corner holds only its × and the other
@@ -5954,6 +5987,25 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Twentieth Windows beta public (2026-12-28):** Blanc Beta 161.0.8219.992, GitHub
+pre-release `chromium-beta-windows-161.0.8219.992` at `5cbe83327` (never latest;
+v1.56.1 stayed latest), published 13:49 UTC (8:49 a.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261228-0400` passed 636 suite cases with `sync.feature:13` passing only on its
+rerun, signing run 52304080445 (owner-approved), owner-signed package `0541a3c0…`,
+staging gate 52307414628, Sigstore-signed `SHA256SUMS`, verify-public 52308688764.
+Candidate `windows-x64-409cc8a52af6dea0`. Website #2228. It carries Mac beta.33 and
+beta.34's changes and the menu button's ink (`a195b8dd8`). Before publishing, the signed
+installer updated 977 in the Windows 11 VM (13 signed files valid, setup screen, Start
+Page and a website looked at). `sync.feature:13` failed on three nights because the test
+clicked **Other devices** before the opening panel grew into place, which moves the button
+33 px; `native-devices-click.mjs` opened the drawer on 40 of 40 clicks on Windows, and the
+step now waits for the panel to rest (`869ad1bec`, three of three on the first try).
+After publishing, the December 13 beta (160.0.8195.948; no 977 candidate was kept) found 992
+on blanc.day, updated itself and launched, with an installed Electron Blanc untouched
+(run 52311758540). Website: bnfy/blanc#2228, Production `bf2facae` (`61efddc30`), blanc-ping
+`ad7a7b79`.
+
 **Nineteenth Windows beta public (2026-12-24):** Blanc Beta 161.0.8219.977, GitHub
 pre-release `chromium-beta-windows-161.0.8219.977` at `00e16b9b6` (never latest;
 v1.56.1 stayed latest), published 07:17 UTC (2:17 a.m. EST) through
@@ -6432,6 +6484,17 @@ Blanc's ink under GTK (`chromium/linux/hand-checks-l3.md`); verify-public 503133
 six legs. Production pkg.blanc.day is on generation 960; latest stayed v1.56.1. Website #2037.
 Ledger: `chromium/release/linux-ledger.json`. Linux 960 was the last desktop platform on
 161.0.8219.4, so the move's row in `chromium/rebase-ledger.json` is finished (73.3 hours).
+
+**Blanc Beta for Linux 161.0.8219.994 is public (December 28, 2026)**, published at 16:00 UTC from
+`5cbe83327`, the same source as Windows 992, with 993 as its proof-only N-1, from night
+`20261228-0400` (637 suite cases on x64 and on arm64). It brings the Blanc 2 look and default theme,
+the private Start Page, profile photos, Opera and packaged-browser imports, and the Sync changes of
+Mac beta.33 and beta.34 to Linux, which still doesn't offer Blanc Player. Update proof 52325333537 and
+repository lifecycle 52326019171 passed on all six legs; the VM hand check moved the public 982 to 994
+through Restart to update (`chromium/linux/hand-checks-l3.md`); verify-public 52331849724 passed on all
+six legs. `native-island-backdrop.mjs` failed on both architectures because it read the seam before the
+artwork had loaded (matched within 0.5 s); it now waits (`f229ebe79`). Production pkg.blanc.day is on
+generation 994; latest stayed v1.56.1. Website #2246. Ledger: `chromium/release/linux-ledger.json`.
 
 **Blanc Beta for Linux 161.0.8219.982 is public (December 24, 2026)**, published at 16:24 UTC from
 `f787ecbd5` with 981 as its proof-only N-1, from night `20261224-0400` (637 suite cases on x64 and on

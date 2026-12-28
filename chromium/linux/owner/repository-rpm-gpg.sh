@@ -1,7 +1,6 @@
 #!/bin/bash
-# rpmsign supplies GnuPG's package data and signature arguments. Keep stdin available to it.
+# rpmsign supplies GnuPG's package data on stdin and the signature arguments.
+# The agent already holds the passphrase (open_signing_key); never ask for it here.
 set +x
 set -euo pipefail
-source "$(dirname "$0")/repository-common.sh"
-exec gpg --batch --pinentry-mode loopback --passphrase-fd 3 "$@" 3< <(password)
-
+exec gpg --batch --pinentry-mode loopback "$@"

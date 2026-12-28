@@ -106,8 +106,8 @@ test('the identity table names the same values as the patch', () => {
     assert.ok(patch.toUpperCase().includes(id.split('-')[0]), id);
   }
 });
-test('the Windows icon packs all seven sizes of Ink for browser and installer', () => {
-  const ico = fs.readFileSync(new URL('../blanc/branding/win/blanc.ico', import.meta.url));
+test('the Windows icon packs all seven sizes of Sunrise 2 for browser and installer', () => {
+  const ico = fs.readFileSync(new URL('../blanc/branding/browser/blanc.ico', import.meta.url));
   assert.equal(ico.readUInt32LE(0), 0x10000);
   assert.equal(ico.readUInt16LE(4), 7);
   for (const [i, size] of [16, 24, 32, 48, 64, 128, 256].entries()) {
@@ -117,9 +117,9 @@ test('the Windows icon packs all seven sizes of Ink for browser and installer', 
     const png = ico.subarray(start, start + ico.readUInt32LE(entry + 8));
     assert.equal(png.readUInt32BE(16), size);
     assert.equal(png.readUInt32BE(20), size);
-    if (size === 256) assert.deepEqual(png, fs.readFileSync(new URL('../blanc/island/pages/icon-ink.png', import.meta.url)));
+    assert.deepEqual(png, fs.readFileSync(new URL(`../blanc/branding/browser/product_logo_${size}.png`, import.meta.url)));
   }
-  assert.equal((patch.match(/blanc\\+branding\\+win\\+blanc\.ico/g) ?? []).length, 2);
+  assert.equal((patch.match(/blanc\\+branding\\+browser\\+blanc\.ico/g) ?? []).length, 2);
 });
 test('the Windows preview\'s BRANDING names Bananify Creative and Blanc Prototype', () => {
   // chrome.exe, chrome.dll, setup.exe and mini_installer.exe take their

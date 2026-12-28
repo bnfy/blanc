@@ -231,7 +231,7 @@ index d7dd8ca..8d99b7c 100644
 +    sources = [ "//blanc/branding/win/BRANDING" ]  # Blanc Prototype
 +  }
 +  foreach(size, [ 16, 24, 32, 48, 64, 128, 256 ]) {
-+    sources += [ "//blanc/branding/linux/product_logo_${size}.png" ]
++    sources += [ "//blanc/branding/browser/product_logo_${size}.png" ]
    }
    outputs = [ "$root_out_dir/installer/theme/{{source_file_part}}" ]
  }

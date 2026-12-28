@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,6 +71,15 @@ test('every image handed to the Dock is given its real size first', () => {
   assert.match(body('void SetDockIcon'), /SizedForDock\(image\);\n  \}\n  NSApp\.applicationIconImage = image;/);
   assert.match(body('bool SetDockIconFromBundle'), /NSApp\.applicationIconImage = SizedForDock\(image\);/);
   assert.equal(source.match(/applicationIconImage = (?!nil)/g).length, 2);
+});
+
+// ictool renders Display P3. Read as sRGB, the approved orange turned dull.
+test('the Dock draws Sunrise 2 in its approved orange', async () => {
+  const at = {left: 512, top: 430, width: 1, height: 1};
+  for (const [file, orange] of [['Ink-light', [240, 74, 10]], ['Ink-dark', [255, 110, 48]]]) {
+    const pixel = await sharp(path.join(root, `blanc/branding/beta/dock/${file}.png`)).extract(at).raw().toBuffer();
+    orange.forEach((c, i) => assert.ok(Math.abs(pixel[i] - c) <= 4, `${file}: ${[...pixel]}`));
+  }
 });
 
 test('Sunrise 2 preserves the ink preference and retires three original Sunrise colors', () => {

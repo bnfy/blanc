@@ -1007,6 +1007,75 @@
       "checksumsSigstoreSha256": "0b62df28e986e673baa60949aa5f7cbf66f546c255df3b929d6c9f60031da811",
       "publishedAt": "2026-12-24T16:24:00Z",
       "note": "The Kickturn Start Page with the Extras menu, a pinned tab in a group staying with its group (V41, first on any platform), Favorites export, the Ink icon, launch counting (first Linux beta that has it) and 6d4d4e03a's blocker memory fix. No Performance modes (Mac only) and no Blanc Player offer. From night 20261224-0400 (637 suite cases on x64 and on arm64; newtab-layouts.feature:21 passed on arm64 only on its rerun). On the night's prototypes native-blocker-pages, native-favorites-manager, native-start-devices, native-recheck-f50 and native-appearance-captures passed (51596454210 x64, 51596458142 arm64; both runs count as failed for native-start-widgets, which still expected the old layout), and native-start-widgets passed once updated (51597502713, 51597506562). The first repository lifecycle run (51609907224) failed on Fedora x64 when a Fedora mirror timed out; the stage passed whole when run again. The VM hand check moved the public 976 to 982 through Restart to update and watched one launch report leave after setup. The first production upload stalled at 609 of 624 MB with Cloudflare Workers degraded; it was stopped, its publisher.lock deleted with the owner's yes, and the stage run again with the same signed tree."
+    },
+    {
+      "build": 993,
+      "version": "161.0.8219.993",
+      "date": "2026-12-28",
+      "sourceCommit": "5cbe83327ffcd9e431a6b9c669ded00effc812dd",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-079f7d4c6c3ed698",
+          "tarSha256": "3833fb114c1218a2826062343739e711dee98b31f922e8ca79fbc62a8b9657c0"
+        },
+        "arm64": {
+          "id": "linux-arm64-5790126b21c76590",
+          "tarSha256": "7537b553738a924bd9d53c5bad383ba372dc7858cfd18a2a2bc28ee78f1da9ca"
+        }
+      },
+      "packages": {
+        "blanc-beta-161.0.8219.993-1.aarch64.rpm": "4d71ffd00e4e768e48040cb04d31acd573935e5f39751b462281577f9a708b54",
+        "blanc-beta-161.0.8219.993-1.x86_64.rpm": "bea2b4fa55afede3cd79bc39763c97b45fcbb8903fbc8d90647982c942ac87fc",
+        "blanc-beta_161.0.8219.993-1_amd64.deb": "dc380af8759a753f6ae84ab72422d41a4a32e75237ee845a03d46472c13ecc24",
+        "blanc-beta_161.0.8219.993-1_arm64.deb": "b82b73dd8cb6ecda498241de033f5705c76fd4aac52af132bb87b7b20facc5ce"
+      },
+      "buildCheckRuns": {
+        "x64": 52311858845,
+        "arm64": 52312386245
+      },
+      "note": "Proof-only N-1 for 994's update proof; never published."
+    },
+    {
+      "build": 994,
+      "version": "161.0.8219.994",
+      "tag": "chromium-beta-linux-161.0.8219.994",
+      "date": "2026-12-28",
+      "sourceCommit": "5cbe83327ffcd9e431a6b9c669ded00effc812dd",
+      "chromiumVersion": "161.0.8219.4",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-5670643352fe9d97",
+          "tarSha256": "905960eed9295607c031db64709426631654ef1d5386be15c67ff7ecd7cd2b9d"
+        },
+        "arm64": {
+          "id": "linux-arm64-1bbb78c156020c80",
+          "tarSha256": "47d53e4f2b4ae2e5540c0ea5bc1a2df91afb9d62a3c8307cf9318a64dc7e90cc"
+        }
+      },
+      "packages": {
+        "blanc-beta-161.0.8219.994-1.aarch64.rpm": "dd78897c2dfa435e94cbb8a319ee097fa48980fe37ce36cb00f973235ceb32cd",
+        "blanc-beta-161.0.8219.994-1.x86_64.rpm": "c8f8b6fd8d70ce864b74dba8655c161a12a313d7ba2b937a77e0054228d8e406",
+        "blanc-beta_161.0.8219.994-1_amd64.deb": "26d8b495f060f54e24f03967a15a1ff79afc41a2a68cd61664210f05592ad20a",
+        "blanc-beta_161.0.8219.994-1_arm64.deb": "c6e985193d292854372ac8558486d1d7d0c8c872d3fd2e25234a5729fb6808b1"
+      },
+      "tarballs": {
+        "blanc-beta-161.0.8219.994-linux-x64.tar.gz": "6bb16c8698856ad09c66f05204760c01d3f3e237cb6bedcc5d1b1e9262c91923",
+        "blanc-beta-161.0.8219.994-linux-arm64.tar.gz": "1329cdf40f5a264e034edeb199b8d7302115a5a21e42f841c82e77c08b5c461a"
+      },
+      "buildCheckRuns": {
+        "x64": 52312928394,
+        "arm64": 52313575564
+      },
+      "repositoryGeneration": 994,
+      "repositoryDigest": "dac9459fe679cb3ebf4b4ef42e47a610de2bd09b3bd8d93390ba229d933518dc",
+      "updateProofRun": 52325333537,
+      "repoLifecycleRun": 52326019171,
+      "verifyPublicRun": 52331849724,
+      "checksumsSigstoreSha256": "e7a9eb7e3571254de145f0f4dc3716d139e28d1ebc1f680b1622d566008dccbb",
+      "publishedAt": "2026-12-28T16:00:22Z",
+      "note": "The Blanc 2 look across the browser with Blanc as the default theme, the private Start Page, profile photos, Opera and packaged-browser imports, the Sync settings, Favorites folders and recovery code changes, narrower protected-media notices and no Google lookup when a page fails; the same source as Windows 992. From night 20261228-0400 (637 suite cases on x64 and on arm64). Native checks on the night's prototypes, x64 then arm64: imports 52311802183 and 52311808286 (counted as failed only because native-import-installed needs real installed browsers), Sync 52311813372 and 52311818569, look and notices 52311823234 and 52311828861 (native-island-backdrop read the seam before the artwork had loaded; with the wait added in f229ebe79 it passed, 52314384242 and 52314389867). The VM hand check moved the public 982 to 994 through Restart to update."
     }
   ]
 }

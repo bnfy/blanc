@@ -2,12 +2,14 @@
 // (STATUS 2026-12-19). Each test holds the race open, so the old helper fails.
 import fs from 'node:fs';
 import test from 'node:test';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {createAppShim,Page} from './lib/page-shim.mjs';
 import {waitFor} from './lib/cdp.mjs';
 import {island} from './adapters/island.mjs';
 import {core} from './adapters/core.mjs';
 import {tabs} from './adapters/tabs.mjs';
+import {pages} from './adapters/pages.mjs';
 import {debugOnlyQuitStop} from './lib/quit-check.mjs';
 import {WORKSPACE_LIFECYCLE_STEPS} from './fork-steps/workspace-lifecycle.mjs';
 
@@ -128,4 +130,38 @@ test('every step that lets go of pages waits for it', () => {
   const source = fs.readFileSync(new URL(`./adapters/${file}.mjs`, import.meta.url), 'utf8');
   assert.equal([...source.matchAll(/(?<!await )w\.app\.releasePages\(/g)].length, 0, file);
  }
+});
+
+test('a Start Page button is pressed once the page is on show, when it can take focus', async () => {
+ // The page stays hidden until its first layout (onboarding.css). A press
+ // before then clicks the button but leaves focus where it was.
+ const startPage = () => {
+  let shown = false;
+  const presses = [], document = {activeElement: null, body: {classList: {contains: name => name === 'layout-ready' && shown}}};
+  const button = {focus() { if (shown) document.activeElement = button; }, click() { presses.push(document.activeElement === button); }};
+  const row = {dataset: {siteKey: 'cnet.com'}, querySelector: css => css === '.name' ? {textContent: 'Favorite 8'} : button};
+  Object.assign(document, {querySelectorAll: () => [row], getElementById: () => ({querySelectorAll: () => [row]})});
+  setTimeout(() => { shown = true; }, 80);
+  const page = {targetId: 'start', evalExpression: expression => vm.runInNewContext(expression, {document, setTimeout, Promise})};
+  const w = {snapshot: async () => ({activeTabId: '1', tabs: [{id: '1', url: 'blanc://newtab/', committedUrl: 'chrome://newtab/'}]}),
+   native: async () => ({1: 'start'}), app: {refresh: async () => {}, windows: () => [page]}};
+  return {w, presses};
+ };
+ for (const [helper, name] of [['toggleFavoritePin', 'Favorite 8'], ['toggleBillboardPin', 'cnet.com'], ['hideBillboardSite', 'cnet.com']]) {
+  const {w, presses} = startPage();
+  assert.equal(await pages[helper](w, name), true, helper);
+  assert.deepEqual(presses, [true], helper);
+ }
+});
+
+test('what the Start Page shows is read once the page is on show', async () => {
+ let shown = false;
+ setTimeout(() => { shown = true; }, 80);
+ const count = {hidden: false, getBoundingClientRect: () => ({width: 200, height: 20})};
+ const document = {body: {classList: {contains: () => shown}}, getElementById: () => count};
+ const page = {targetId: 'start', evalExpression: expression => vm.runInNewContext(expression, {document, setTimeout, Promise,
+  getComputedStyle: () => ({display: 'block', visibility: shown ? 'visible' : 'hidden'})})};
+ const w = {snapshot: async () => ({activeTabId: '1', tabs: [{id: '1', url: 'blanc://newtab/', committedUrl: 'chrome://newtab/'}]}),
+  native: async () => ({1: 'start'}), app: {refresh: async () => {}, windows: () => [page]}};
+ assert.equal(await pages.readStartBlockedCard(w), true);
 });

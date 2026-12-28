@@ -285,6 +285,21 @@
       "signingRun": 51528680345,
       "stagingGateRun": 51532851859,
       "note": "Nineteenth Windows Blanc Beta (Chromium 161.0.8219.4), from night 20261223-2320 (636 suite cases, none rerun), published 2026-12-24 07:17 UTC (2:17 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: the new Start Page and Extras menu, protected video opening in Blanc Player (the first Windows beta that offers it), redesigned Mouse gestures, reordered Appearance settings, Favorites export, the Ink icon, launch counting and the blocker's memory fix. Its staging gate installed it on a clean runner from the staging update server. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 51534462073 installed the public setup on a clean runner. After publishing, run 51536407539 updated a 160.0.8195.948 build to it from blanc.day."
+    },
+    {
+      "build": 992,
+      "version": "161.0.8219.992",
+      "tag": "chromium-beta-windows-161.0.8219.992",
+      "date": "2026-12-28",
+      "sourceCommit": "5cbe83327ffcd9e431a6b9c669ded00effc812dd",
+      "candidate": "windows-x64-409cc8a52af6dea0",
+      "candidateZipSha256": "d93b182b432d2ba770816592783dd7c5350a4d90b7b009ad389e099005014c84",
+      "setupSHA256": "bd4969b49701ea8d403bf46efc6352a475dfac5402868e42a589a863fc38519b",
+      "installerSHA256": "6ba7b6babcccf2f5f560b5f9fcabea9261a4eb09da566e6c74b321c7fd53fedb",
+      "packageSHA256": "0541a3c0340cc95cbfdd0c1716ef5abe7c95e1ed32d0cfca3fb1cb11e5873de7",
+      "signingRun": 52304080445,
+      "stagingGateRun": 52307414628,
+      "note": "Twentieth Windows Blanc Beta (Chromium 161.0.8219.4), from night 20261228-0400 (636 suite cases, sync.feature:13 passing only on its rerun), published 2026-12-28 13:49 UTC (8:49 a.m. EST) as its own GitHub pre-release (not latest) through windows-release.mjs: Blanc 2's new look and the Blanc theme, the private Start Page, shortcut search, a profile photo, imports from Opera and more browsers, easier Sync setup with Favorites folders, Sync fixes, and a menu button that can be seen on the daytime wallpaper in dark mode. Its staging gate installed it on a clean runner from the staging update server, and the signed installer updated 977 on Windows 11. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 52308688764 installed the public setup on a clean runner."
     }
   ]
 }

@@ -75,7 +75,14 @@ try{
  assert.equal(h.width,p.width,'the host lays the layers out at the page\'s width');
  assert.equal(h.height,p.height+h.band,'and over the page\'s height plus the band');
  assert.equal(h.stripClear,'rgba(0, 0, 0, 0)','the strip lets the band show through');
- let s=await seam(page,'sunriseSeam');
+ // The band draws the artwork a moment after the page reports it (its own
+ // copy has to load), so the seam is read until it matches, and how long
+ // that took is kept.
+ const opened=Date.now();result.seamSettling=[];
+ let s=await w.waitFor(async()=>{const now=await seam(page,'sunriseSeam');
+  const [,host]=await geometry(page);
+  result.seamSettling.push({ms:Date.now()-opened,mean:+now.mean.toFixed(1),images:host.images.map(i=>i.slice(-40))});return now;},
+  s=>s.mean<6||Date.now()-opened>6000,'the seam measured',10000);
  assert.ok(s.mean<6,`Sunrise continues across the seam (mean difference ${s.mean.toFixed(1)})`);
  result.checks.push('Sunrise: the page lays its wallpaper out under the band, the host paints the band\'s slice, and the seam matches');
 

@@ -328,3 +328,24 @@ Ubuntu's own updater was replacing libc during the first install attempt, which 
 anything, so that step was run again.
 
 Screens: `chromium/reports/l3-hand-check-982/`.
+
+## 994: the update from 982 (December 28, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-161.0.8219.994` (Chromium 161.0.8219.4, source `5cbe83327`). The hosted update
+proof moves its proof-only `B-1`, 993, to 994; this check started from the VM's public 982, launched
+with a fresh profile. Staging generation 994, digest
+`dac9459fe679cb3ebf4b4ef42e47a610de2bd09b3bd8d93390ba229d933518dc`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Offered over the public 982, staging source | Pass. apt verified staging's `InRelease` and offered `161.0.8219.994-1`; PackageKit offered `blanc-beta;161.0.8219.994-1;arm64`; AppStream listed `blanc-beta.desktop`. |
+| 2 | Restart to update | Pass. With 982 running on blanc.day, apt installed 994 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 994 (a new browser process running the installed 994 binary), the page restored, with no update button. |
+| 3 | The new look | Pass. The first setup screen, the open Island and the restored page drew correctly at 1024x768. Setup was not finished; launch reports were not watched this time. |
+| 4 | Commands by keyboard | Pass. Ctrl+L, `/` and two Down presses moved the highlight to the third command. |
+| 5 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 994 installed; the prototype's source put back; the VM suspended again. |
+
+`prlctl exec` answered `PrlJob_GetResult: Invalid argument` to the first restore without running it, so
+read the state back before suspending the VM.
+
+Screens: `chromium/reports/l3-hand-check-994/`.

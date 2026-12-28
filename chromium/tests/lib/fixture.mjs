@@ -21,7 +21,7 @@ function mintCertificate(dir,name,hosts=[name],file=name){
 // response state, TLS contexts and certificate exception decisions. The five
 // keys stay distinct; nothing is shared across runner processes or persisted.
 const certificateCache=new Map();
-function fixtureCertificate(name,hosts=[name],file=name){
+export function fixtureCertificate(name,hosts=[name],file=name){
  const key=JSON.stringify([name,hosts,file]);
  if(!certificateCache.has(key)){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-fixture-cert-'));

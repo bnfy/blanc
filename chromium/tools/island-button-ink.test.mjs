@@ -69,3 +69,16 @@ test('the Android look check reads Blanc\'s own controls, not the page', () => {
   assert.deepEqual(words(row, whole), {left: 5, top: 5, right: 8, bottom: 6});
   assert.ok(contrastIn(row, whole).contrast < 1.1);
 });
+
+test('over the Start Page\'s wallpaper the menu button takes its ink from the picture', () => {
+  const host = read('blanc/island/host.js');
+  assert.match(host, /if \(shown\) stripRoot\.dataset\.bandTone = hostRoot\.dataset\.bandTone;\n\s+else delete stripRoot\.dataset\.bandTone;/);
+  // The tone turns at a luminance of .30, so each ink must read at the edge of its range.
+  const edge = [149, 149, 149]; // luminance .30
+  for (const [tone, band] of [['light', edge], ['light', [255, 255, 255]], ['dark', edge], ['dark', [0, 0, 0]]]) {
+    const ink = new RegExp(`:root\\[data-band-tone="${tone}"\\] #strip > #mainMenuButton \\{ color: rgba\\((\\d+), (\\d+), (\\d+), ([\\d.]+)\\); \\}`).exec(css);
+    assert.ok(ink, tone);
+    const drawn = band.map((c, i) => Number(ink[i + 1]) * ink[4] + c * (1 - ink[4]));
+    assert.ok(contrast(drawn, band) >= 2, `${tone} on ${band}: ${contrast(drawn, band).toFixed(2)}`);
+  }
+});
