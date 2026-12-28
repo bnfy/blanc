@@ -53,9 +53,9 @@ const RELEASE = {product: 'Blanc Browser', appName: 'Blanc'};
 const APP_IDS = {preview: 'BlancPrototype', beta: 'BlancBeta', release: 'BlancBrowser'};
 const RELEASE_PROG_ID = 'BlancHTM';
 
-// Free space the move asks for before it starts: an estimate, from the sizes of
-// the setup, its unpacked copies and the installed browser. Not yet measured.
-const MEGABYTES_NEEDED = 2500;
+// Free space the move asks for before it starts. It took 2,467 MB at its peak on
+// Windows 11 (2026-12-28), the first start of Blanc 2 included.
+const MEGABYTES_NEEDED = 3000;
 export function moveNames(channel) {
   const {product, appName, progId = RELEASE_PROG_ID} = channel === 'release' ? RELEASE : channelNames(channel);
   const shared = fs.readFileSync(path.join(branding, 'win-beta/updater.gni'), 'utf8');

@@ -41,11 +41,16 @@ hardware stays pending.
   first try was refused, because the offline manifest named only x64; with `x64,arm64` it moved. The
   pin opened Blanc 2 as one button before and after a restart, no icon was added, and the profile
   import finished on the second launch (the first ran out of time on an overloaded Mac).
-  Open: Windows asks once which app opens a web link, because the new browser is new to it (its
-  `ApplicationAssociationToasts` list; with Blanc 2 entered there the link opened directly);
-  Blanc 1's download folder was still there minutes after the restart that should remove it; the
-  updater inside the moved browser was not checked there (the VM was offline). Not checked: signed
-  builds, and Blanc 1.57 starting the move itself.
+  Windows then asked which app opens a web link, because the new browser was new to it, and Blanc 1's
+  download folder outlived the restart that should have removed it. Since then the installer enters
+  Blanc 2 in Windows' `ApplicationAssociationToasts` list where Blanc 1 was the chosen browser
+  (owner, 2026-12-28), and a hidden command removes the folder. In the same VM the first link opened
+  in Blanc 2 without a question, the folder was gone, and the move took 2,467 MB at its peak
+  (the installer asks for 3,000). All ten hosted cases
+  pass with it (run 52341577456).
+  Open: on that overloaded VM the blocker's first start took longer than its 30 seconds, and pages
+  stayed blocked until Blanc 2 was restarted. Not checked: the updater inside the moved browser
+  there (the VM was offline), signed builds, and Blanc 1.57 starting the move itself.
 
 - **2026-12-28 — Windows and Linux: the menu button can be seen on the Start Page's wallpaper in dark mode; unreleased.**
   The button sits on the wallpaper but took its ink from light or dark mode, so in dark
