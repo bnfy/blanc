@@ -385,6 +385,14 @@
           "windows"
         ],
         "purpose": "release"
+      },
+      {
+        "build": 992,
+        "sourceCommit": "5cbe83327ffcd9e431a6b9c669ded00effc812dd",
+        "platforms": [
+          "windows"
+        ],
+        "purpose": "release"
       }
     ]
   }
