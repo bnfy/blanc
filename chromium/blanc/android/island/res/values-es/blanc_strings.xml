@@ -228,6 +228,7 @@
     <string name="blanc_bring_space_action_android">Traer a este teléfono</string>
     <string name="blanc_bring_space_copy_note">Esta copia no cambiará cuando el Space cambie en %1$s. Activa la sincronización de Spaces para mantenerlos iguales.</string>
     <string name="blanc_spaces_on_device">En %1$s</string>
+    <string name="blanc_rail_marker_pinned">Fijada</string>
     <string name="blanc_closed_header">Cerradas recientemente</string>
     <string name="blanc_closed_fold">Contraer las cerradas recientemente</string>
     <string name="blanc_closed_unfold">Expandir las cerradas recientemente</string>
