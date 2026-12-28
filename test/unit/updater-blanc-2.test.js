@@ -55,6 +55,7 @@ function load(t, { platform = 'darwin', env = {}, found = false, answer = 'none'
   const updater = require(IDS[3]);
   updater.setupAutoUpdater({
     t: englishT,
+    showIntelNotice: () => { state.dialogs.push({ message: 'the Intel notice' }); },
     createBlanc2Move: factory === undefined ? (deps) => {
       state.deps = deps;
       return { check: async (options) => { state.checks.push(options); return state.answer; }, isOffered: () => true };
@@ -96,6 +97,7 @@ test('a check by hand says one true thing', async (t) => {
     ['asked-person', []],
     ['instructions', []],
     ['failed', ['Update check failed']],
+    ['intel', ['the Intel notice']],
   ]) {
     await t.test(answer, async (inner) => {
       const all = load(inner, { answer });

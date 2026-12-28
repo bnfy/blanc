@@ -765,6 +765,11 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="move_later">Ahora no</string>
     <string name="move_unavailable_message">Blanc 2 no está disponible ahora mismo</string>
     <string name="move_unavailable_detail">Blanc sigue funcionando como antes.</string>
+    <string name="intel_title">Blanc deja de ser compatible con los Mac con Intel</string>
+    <string name="intel_last">Esta es la última versión de Blanc para los Mac con Intel.</string>
+    <string name="intel_detail">Seguirá funcionando, pero no recibirá más actualizaciones, tampoco correcciones de seguridad. Te recomendamos pasar a un navegador que siga siendo compatible con tu Mac.</string>
+    <string name="intel_favorites">Puedes exportar tus favoritos desde la página Favoritos para llevártelos.</string>
+    <string name="intel_export">Exportar favoritos…</string>
     <string name="patron_error_empty">Escribe una clave de licencia.</string>
     <string name="patron_error_too_long">Esa clave es demasiado larga.</string>
     <string name="patron_error_offline">No se pudo conectar con Polar. Comprueba tu conexión e inténtalo de nuevo.</string>

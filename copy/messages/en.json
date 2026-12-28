@@ -2731,6 +2731,26 @@
     "message": "Blanc keeps working as before.",
     "note": "Under “Blanc 2 isn’t available right now”."
   },
+  "intel.title": {
+    "message": "Blanc is ending support for Intel Macs",
+    "note": "Title of a notice on Intel Macs."
+  },
+  "intel.last": {
+    "message": "This is the last version of Blanc for Intel Macs.",
+    "note": "First sentence of the Intel notice; also shown on its own in Settings → About."
+  },
+  "intel.detail": {
+    "message": "It will keep working, but it won’t get any more updates, including security fixes. We recommend moving to a browser that still supports your Mac.",
+    "note": "Follows “This is the last version of Blanc for Intel Macs.” in the notice."
+  },
+  "intel.favorites": {
+    "message": "You can export your Favorites from the Favorites page to take them with you.",
+    "note": "Last line of the Intel notice."
+  },
+  "intel.export": {
+    "message": "Export Favorites…",
+    "note": "Button in the Intel notice: opens the Favorites page, which has the export."
+  },
   "patron.error.empty": {
     "message": "Enter a license key.",
     "note": "Blanc Patron activation error in Settings when the key field is empty."

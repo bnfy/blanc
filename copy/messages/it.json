@@ -2662,6 +2662,26 @@
     "message": "Blanc continua a funzionare come prima.",
     "source": "sha256:cb39b1dc109fa41d40832f64ef70387e1434a11020f3799d0db6bc9a20a111a3"
   },
+  "intel.title": {
+    "message": "Blanc termina il supporto per i Mac con Intel",
+    "source": "sha256:7d12b6f5294e0164fbd1b8340a5b9b6b94750be20b410a2c8a4f5a9456fae925"
+  },
+  "intel.last": {
+    "message": "Questa è l’ultima versione di Blanc per i Mac con Intel.",
+    "source": "sha256:e5f2991bee86543dab24e30c882f84c94b6dbee0ca4ba1a2edd4b9aa69f742aa"
+  },
+  "intel.detail": {
+    "message": "Continuerà a funzionare, ma non riceverà più aggiornamenti, nemmeno le correzioni di sicurezza. Ti consigliamo di passare a un browser che supporta ancora il tuo Mac.",
+    "source": "sha256:f2aecc4a7d96123e82481c1434b15624bed4ea73c1be6c154e5c68c11c41914a"
+  },
+  "intel.favorites": {
+    "message": "Puoi esportare i tuoi Preferiti dalla pagina Preferiti per portarli con te.",
+    "source": "sha256:8c23d3993108014390d294d117e06cc72384a317c46f258ebfdc558c65455747"
+  },
+  "intel.export": {
+    "message": "Esporta preferiti…",
+    "source": "sha256:ba50f964810c7df4546ea74409fa852b7d4acb48b3b845efb93f934a96e48f94"
+  },
   "patron.error.empty": {
     "message": "Inserisci una chiave di licenza.",
     "source": "sha256:8726a0e8cbf8b5296d5ca147c5ba5f89db16a2f41e7a976accc5c1c429d57af5"

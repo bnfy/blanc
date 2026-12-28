@@ -171,6 +171,7 @@ const { setupAutoUpdater, checkForUpdatesManually, isBlanc2Offered } = require('
 const { createBlanc2Move } = require('./blanc-2-move');
 const { createBlanc2Updater } = require('./blanc-2-updater');
 const { createOfferReader } = require('./blanc-2-offer-reader');
+const { isIntelMac, shouldShow: shouldShowIntelNotice, showIntelNotice } = require('./intel-notice');
 const {
   sendLaunchPing,
   sendMahjongPlay,
@@ -355,7 +356,7 @@ const {
   setWindowsAppUserModelId,
   windowsDevelopmentIconPath,
 } = require('./app-icon');
-const { shouldMigrateBowserData, isPlayer } = require('./flavor');
+const { FLAVOR, shouldMigrateBowserData, isPlayer } = require('./flavor');
 // What exists in Blanc Player; in Blanc every check allows everything
 // (spec 2026-11-30-blanc-player-reduced-role).
 const playerSurface = require('./player-surface');
@@ -3183,6 +3184,31 @@ function inviteFriendNow() {
     openExternal: (url) => (process.platform === 'linux' ? xdgOpen(url) : shell.openExternal(url)),
     writeClipboard: (text) => clipboard.writeText(text),
   });
+}
+
+// The last Blanc for Intel Macs says so once per version, once startup has
+// settled, and never over a new profile's setup. A check by hand says it again
+// when there is a Blanc 2 this Mac can't run.
+const thisComputer = () => ({
+  platform: process.platform, arch: process.arch, translated: app.runningUnderARM64Translation === true, flavor: FLAVOR,
+});
+function tellIntelMac() {
+  const win = (focusedRuntime ?? primaryRuntime)?.window;
+  return showIntelNotice({
+    t: mainI18n.t,
+    showDialog: (options) => (win && !win.isDestroyed() ? dialog.showMessageBox(win, options) : dialog.showMessageBox(options)),
+    openFavorites: () => withWindowRuntime(focusedRuntime ?? primaryRuntime, () => openInternalPage('blanc://bookmarks/')),
+  });
+}
+function scheduleIntelNotice() {
+  if (!app.isPackaged || !settings.isFirstRunComplete() || !isIntelMac(thisComputer())) return;
+  const store = new JsonStore('intel-notice', { version: '' });
+  if (!shouldShowIntelNotice({ ...thisComputer(), seen: store.data.version === app.getVersion() })) return;
+  setTimeout(() => {
+    if (isQuitting || !hasLiveWindow()) return;
+    store.update((data) => { data.version = app.getVersion(); });
+    tellIntelMac().catch(() => {});
+  }, REMINDER_DELAY_MS).unref?.();
 }
 
 // The menu has no palette to show /invite's notice in, so a copied invite
@@ -17002,6 +17028,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     // using the same manual updater flow as the native menu.
     checkForUpdates: checkForUpdatesManually,
     blanc2Offered: isBlanc2Offered,
+    lastIntelVersion: () => isIntelMac(thisComputer()),
     onDataChanged: refreshBookmarkFlags,
     restoreArchived: (id) => restoreArchivedEntry(id),
     // Start Page pins for the Start Page and the Favorites page. A private
@@ -18737,6 +18764,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     withWindowRuntime(focusedRuntime, flushTabHandoffs);
     maybeSendLaunchPing();
     scheduleDefaultBrowserReminder();
+    scheduleIntelNotice();
     maybeOpenWhatsNew().catch(() => {});
 
     // Patron subscription revalidation — off the critical path, after the
@@ -18811,6 +18839,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     t: mainI18n.t,
     // Blanc Player: Restart to Update under the front site window's Island.
     notifyReady: isPlayer() ? playerUpdateReady : null,
+    showIntelNotice: () => { tellIntelMac().catch(() => {}); },
     // Blanc Player stays Blanc Player: it never becomes Blanc 2.
     createBlanc2Move: isPlayer() ? null : ({ offerUrl, onProgress, holdBlanc1, ...deps }) => createBlanc2Move({
       ...deps,
@@ -18819,7 +18848,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
       readOffer: createOfferReader({ url: offerUrl, getSession: () => session.fromPartition('blanc-2-offer') }),
       store: new JsonStore('blanc-2-move', { place: null, declinedAt: 0 }),
       makeUpdater: (offer) => createBlanc2Updater({ offer, logger: deps.logger, onProgress, holdBlanc1 }),
-      translated: app.runningUnderARM64Translation === true,
+      translated: thisComputer().translated,
       context: () => ({
         usesUblock: settings.getSettings().adblockProvider === 'ublock-origin',
         // Electron can't say whether any passkey was saved, only that this Mac

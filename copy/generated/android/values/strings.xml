@@ -743,6 +743,11 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="move_later">Not Now</string>
     <string name="move_unavailable_message">Blanc 2 isn’t available right now</string>
     <string name="move_unavailable_detail">Blanc keeps working as before.</string>
+    <string name="intel_title">Blanc is ending support for Intel Macs</string>
+    <string name="intel_last">This is the last version of Blanc for Intel Macs.</string>
+    <string name="intel_detail">It will keep working, but it won’t get any more updates, including security fixes. We recommend moving to a browser that still supports your Mac.</string>
+    <string name="intel_favorites">You can export your Favorites from the Favorites page to take them with you.</string>
+    <string name="intel_export">Export Favorites…</string>
     <string name="patron_error_empty">Enter a license key.</string>
     <string name="patron_error_too_long">That key is too long.</string>
     <string name="patron_error_offline">Could not reach Polar. Check your connection and try again.</string>

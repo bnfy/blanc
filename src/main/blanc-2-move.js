@@ -91,6 +91,7 @@ function createBlanc2Move({
         type: 'info',
         buttons: [t('move.update'), t('move.later')],
         defaultId: 0,
+        noLink: true, // ordinary buttons on Windows
         cancelId: 1, // Esc and closing mean Not Now; Electron's default is the first button
         message: t('move.ready.message'),
         detail: await detail(current.offer),

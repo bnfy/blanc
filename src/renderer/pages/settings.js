@@ -5,6 +5,7 @@
     appIcons,
     appInfo,
     blanc2Offered,
+    lastIntelVersion,
     capabilities,
     onePasswordAvailable,
     recentTabOrderAvailable,
@@ -156,6 +157,7 @@
       if (value) element.dataset.i18nIgnore = '';
     }
     document.getElementById('appAboutCard').hidden = false;
+    document.getElementById('aboutLastIntel').hidden = !lastIntelVersion;
     const check = document.getElementById('checkForUpdates');
     // Asking for Blanc 2 is a check by hand: both buttons do the same.
     const moveToBlanc2 = document.getElementById('updateToBlanc2');

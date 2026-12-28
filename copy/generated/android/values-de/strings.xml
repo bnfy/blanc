@@ -743,6 +743,11 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="move_later">Nicht jetzt</string>
     <string name="move_unavailable_message">Blanc 2 ist gerade nicht verfügbar</string>
     <string name="move_unavailable_detail">Blanc funktioniert weiter wie bisher.</string>
+    <string name="intel_title">Blanc unterstützt Intel-Macs bald nicht mehr</string>
+    <string name="intel_last">Dies ist die letzte Version von Blanc für Intel-Macs.</string>
+    <string name="intel_detail">Sie funktioniert weiter, erhält aber keine Updates mehr, auch keine Sicherheitskorrekturen. Wir empfehlen, zu einem Browser zu wechseln, der deinen Mac noch unterstützt.</string>
+    <string name="intel_favorites">Du kannst deine Favoriten auf der Favoritenseite exportieren und mitnehmen.</string>
+    <string name="intel_export">Favoriten exportieren…</string>
     <string name="patron_error_empty">Gib einen Lizenzschlüssel ein.</string>
     <string name="patron_error_too_long">Dieser Schlüssel ist zu lang.</string>
     <string name="patron_error_offline">Polar ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>

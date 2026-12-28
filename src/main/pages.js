@@ -542,6 +542,7 @@ function setupPages(hooks = {}) {
     downloadFolder: settingsDownloadFolder(),
     // Shows Update to Blanc 2, which is the check by hand under another name.
     blanc2Offered: hooks.blanc2Offered?.() ?? false,
+    lastIntelVersion: hooks.lastIntelVersion?.() ?? false,
   }));
   // #1780: where downloads go. The page never sends a path: Change… opens
   // the folder dialog here, and Use Downloads stores '' (the system folder).

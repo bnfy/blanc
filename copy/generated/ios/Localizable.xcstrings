@@ -30001,6 +30001,216 @@
         }
       }
     },
+    "intel.title": {
+      "comment": "Title of a notice on Intel Macs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc is ending support for Intel Macs"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc unterstützt Intel-Macs bald nicht mehr"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc deja de ser compatible con los Mac con Intel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc met fin à la prise en charge des Mac Intel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc termina il supporto per i Mac con Intel"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc vai deixar de oferecer suporte a Macs com Intel"
+          }
+        }
+      }
+    },
+    "intel.last": {
+      "comment": "First sentence of the Intel notice; also shown on its own in Settings → About.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is the last version of Blanc for Intel Macs."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dies ist die letzte Version von Blanc für Intel-Macs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta es la última versión de Blanc para los Mac con Intel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceci est la dernière version de Blanc pour les Mac Intel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa è l’ultima versione di Blanc per i Mac con Intel."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta é a última versão do Blanc para Macs com Intel."
+          }
+        }
+      }
+    },
+    "intel.detail": {
+      "comment": "Follows “This is the last version of Blanc for Intel Macs.” in the notice.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It will keep working, but it won’t get any more updates, including security fixes. We recommend moving to a browser that still supports your Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie funktioniert weiter, erhält aber keine Updates mehr, auch keine Sicherheitskorrekturen. Wir empfehlen, zu einem Browser zu wechseln, der deinen Mac noch unterstützt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguirá funcionando, pero no recibirá más actualizaciones, tampoco correcciones de seguridad. Te recomendamos pasar a un navegador que siga siendo compatible con tu Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle continuera de fonctionner, mais ne recevra plus de mises à jour, y compris les correctifs de sécurité. Nous vous recommandons de passer à un navigateur qui prend encore en charge votre Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuerà a funzionare, ma non riceverà più aggiornamenti, nemmeno le correzioni di sicurezza. Ti consigliamo di passare a un browser che supporta ancora il tuo Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ela vai continuar funcionando, mas não vai receber mais atualizações, nem correções de segurança. Recomendamos mudar para um navegador que ainda ofereça suporte ao seu Mac."
+          }
+        }
+      }
+    },
+    "intel.favorites": {
+      "comment": "Last line of the Intel notice.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can export your Favorites from the Favorites page to take them with you."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst deine Favoriten auf der Favoritenseite exportieren und mitnehmen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes exportar tus favoritos desde la página Favoritos para llevártelos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez exporter vos favoris depuis la page Favoris pour les emporter avec vous."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi esportare i tuoi Preferiti dalla pagina Preferiti per portarli con te."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode exportar seus favoritos na página Favoritos para levá-los com você."
+          }
+        }
+      }
+    },
+    "intel.export": {
+      "comment": "Button in the Intel notice: opens the Favorites page, which has the export.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Favorites…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoriten exportieren…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar favoritos…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter les favoris…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esporta preferiti…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar favoritos…"
+          }
+        }
+      }
+    },
     "patron.error.empty": {
       "comment": "Blanc Patron activation error in Settings when the key field is empty.",
       "extractionState": "manual",

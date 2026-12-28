@@ -157,6 +157,7 @@ const updateChecks = createUpdateCheckCoordinator({
 // Blanc 2, offered once Blanc 1 has nothing newer of its own (blanc-2-move.js).
 // Null in Blanc Player and in copies that don't update themselves.
 let blanc2Move = null;
+let tellIntelMac = null;
 
 // Blanc 1's own update would otherwise install as Blanc quits for the move:
 // on Windows two installers at once. Returns the way back.
@@ -207,8 +208,9 @@ function promptRestart(info) {
   });
 }
 
-function setupAutoUpdater({ t: translate, notifyReady = null, createBlanc2Move = null }) {
+function setupAutoUpdater({ t: translate, notifyReady = null, createBlanc2Move = null, showIntelNotice = null }) {
   t = translate;
+  tellIntelMac = showIntelNotice;
   notifyUpdateReady = typeof notifyReady === 'function' ? notifyReady : null;
   if (!app.isPackaged) return; // dev builds have nothing to update against
 
@@ -384,6 +386,10 @@ async function checkForBlanc2() {
       message: t('update.downloading.message', { version: '2' }),
       detail: t('update.downloading.detail'),
     });
+    return;
+  }
+  if (answer === 'intel' && tellIntelMac) {
+    tellIntelMac();
     return;
   }
   if (answer === 'failed') {
