@@ -13,11 +13,6 @@ struct WebView: UIViewRepresentable {
     /// beneath it and can still bring their first and last lines clear of it.
     var islandInset: CGFloat = 0
     var islandEdge: VerticalEdge = .bottom
-    /// How far the Island's band reaches in from the screen's edge, safe area
-    /// included. On iOS 26, WebKit lays a site's fixed bars and banners out
-    /// clear of it and fills the band with their color, as Safari does, so
-    /// the Island never sits over a site's own text.
-    var islandCover: CGFloat = 0
     /// The window's safe area. Once `obscuredContentInsets` is set, WebKit
     /// takes it instead of the safe area for where a page sits, so every edge
     /// the Island doesn't cover carries its safe area: the status bar under a
@@ -26,14 +21,13 @@ struct WebView: UIViewRepresentable {
     /// ran under the Dynamic Island in landscape.
     var safeArea = EdgeInsets()
 
-    enum Presentation: String { case compact, wide, tab }
-    var presentation: Presentation = .tab
+    var presentation: TabNavigationDelegate.GlancePresentation = .tab
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
         configureInsets(tab.webView, context.environment.layoutDirection)
-        updateGlanceIntro(tab.webView, coordinator: context.coordinator)
+        tab.navigationDelegate.setGlancePresentation(presentation, in: tab.webView)
         context.coordinator.onTouchDown = onTouchDown
         tab.webView.addGestureRecognizer(context.coordinator.recognizer)
         return tab.webView
@@ -41,21 +35,8 @@ struct WebView: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         configureInsets(webView, context.environment.layoutDirection)
-        updateGlanceIntro(webView, coordinator: context.coordinator)
+        tab.navigationDelegate.setGlancePresentation(presentation, in: webView)
         context.coordinator.onTouchDown = onTouchDown
-    }
-
-    /// Change only the lesson when the same page moves into a tab or the
-    /// window changes size. Reloading would reset the person's chosen scene.
-    private func updateGlanceIntro(_ view: WKWebView, coordinator: Coordinator) {
-        guard tab.currentURL == TabsManager.glanceIntroURL, tab.hasCommitted, !tab.isLoading else {
-            coordinator.lesson = nil
-            return
-        }
-        guard coordinator.lesson != presentation else { return }
-        coordinator.lesson = presentation
-        let script = "document.documentElement.dataset.presentation = '\(presentation.rawValue)'"
-        view.evaluateJavaScript(PagesBridge.guardedScript(script, host: "glance"))
     }
 
     /// The web view outlives this view (a tab keeps it), so take back the
@@ -76,30 +57,32 @@ struct WebView: UIViewRepresentable {
         // its stylesheet reserves space for the controls. Websites keep their
         // normal safe-area adjustment, plus room for the Island.
         webView.scrollView.contentInsetAdjustmentBehavior = startPage ? .never : .automatic
-        WebView.reserveIsland(startPage ? 0 : islandInset, at: islandEdge, in: webView.scrollView)
+        WebView.reserveIsland(startPage ? 0 : islandInset, at: islandEdge, in: webView,
+                              safeArea: startPage ? EdgeInsets() : safeArea, direction: direction)
+    }
+
+    /// Websites and Reader Mode both scroll beneath the Island. Keep their
+    /// sticky controls clear of the full band, even when the safe area alone
+    /// changes (rotation or a move into Split View).
+    static func reserveIsland(_ inset: CGFloat, at edge: VerticalEdge, in webView: WKWebView,
+                              safeArea safe: EdgeInsets, direction: LayoutDirection) {
+        let scrollView = webView.scrollView
+        let top = edge == .top ? inset : 0, bottom = edge == .bottom ? inset : 0
+        if scrollView.contentInset.top != top || scrollView.contentInset.bottom != bottom {
+            scrollView.contentInset.top = top
+            scrollView.contentInset.bottom = bottom
+            scrollView.verticalScrollIndicatorInsets.top = top
+            scrollView.verticalScrollIndicatorInsets.bottom = bottom
+        }
         if #available(iOS 26, *) {
-            let cover = startPage ? 0 : islandCover, safe = startPage ? EdgeInsets() : safeArea
             let rtl = direction == .rightToLeft
-            let insets = UIEdgeInsets(top: islandEdge == .top ? cover : safe.top,
-                                      left: rtl ? safe.trailing : safe.leading,
-                                      bottom: islandEdge == .bottom ? cover : safe.bottom,
-                                      right: rtl ? safe.leading : safe.trailing)
+            let insets = UIEdgeInsets(top: safe.top + top, left: rtl ? safe.trailing : safe.leading,
+                                      bottom: safe.bottom + bottom, right: rtl ? safe.leading : safe.trailing)
             if webView.obscuredContentInsets != insets { webView.obscuredContentInsets = insets }
         }
     }
 
-    /// Kept the same while the Island tucks away, so the page never jumps.
-    static func reserveIsland(_ inset: CGFloat, at edge: VerticalEdge, in scrollView: UIScrollView) {
-        let top = edge == .top ? inset : 0, bottom = edge == .bottom ? inset : 0
-        guard scrollView.contentInset.top != top || scrollView.contentInset.bottom != bottom else { return }
-        scrollView.contentInset.top = top
-        scrollView.contentInset.bottom = bottom
-        scrollView.verticalScrollIndicatorInsets.top = top
-        scrollView.verticalScrollIndicatorInsets.bottom = bottom
-    }
-
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        var lesson: Presentation?
         var onTouchDown: (() -> Void)?
         lazy var recognizer: UILongPressGestureRecognizer = {
             let recognizer = UILongPressGestureRecognizer(target: self, action: #selector(touched(_:)))

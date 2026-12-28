@@ -21,6 +21,23 @@ final class TabNavigationDelegate: NSObject, WKNavigationDelegate {
     var onPageTitle: ((URL, String) -> Void)?
     /// A main-frame load finished (the tab's site icon is taken then).
     var onFinish: ((WKWebView) -> Void)?
+    enum GlancePresentation: String { case compact, wide, tab }
+    private var glancePresentation: GlancePresentation = .tab
+
+    /// Keep the layout with the tab. A fast reload can start and finish
+    /// between SwiftUI updates, replacing the document but not its view.
+    func setGlancePresentation(_ presentation: GlancePresentation, in view: WKWebView) {
+        guard presentation != glancePresentation else { return }
+        glancePresentation = presentation
+        applyGlancePresentation(in: view)
+    }
+
+    private func applyGlancePresentation(in view: WKWebView) {
+        guard view.url == TabsManager.glanceIntroURL else { return }
+        let script = "document.documentElement.dataset.presentation = '\(glancePresentation.rawValue)'"
+        view.evaluateJavaScript(PagesBridge.guardedScript(script, host: "glance"))
+    }
+
     /// The load that wakes a quiet tab (`wake`). It shows a page the tab had
     /// already visited, so, like desktop's `tab.waking`, it records no visit
     /// and renames none until it settles.
@@ -127,6 +144,7 @@ final class TabNavigationDelegate: NSObject, WKNavigationDelegate {
                  didFinish navigation: WKNavigation!) {
         sync(webView, finished: true)
         settled(navigation)
+        applyGlancePresentation(in: webView)
         onFinish?(webView)
         tab?.probeReader()
         Task { @MainActor [weak tab] in

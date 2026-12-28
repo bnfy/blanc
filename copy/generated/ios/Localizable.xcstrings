@@ -4741,6 +4741,90 @@
         }
       }
     },
+    "ios.glanceIntro.coming": {
+      "comment": "Heading before the Meet Glance event. {date} is the localized month and day, for example January 19.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coming %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partir del %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dès le %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dal %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partir de %1$@"
+          }
+        }
+      }
+    },
+    "ios.glanceIntro.teaser": {
+      "comment": "Invitation to revisit this App Store event when the interactive introduction opens. Keep Glance and Blanc 2 unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview links without leaving your page. Come back here to try Glance in Blanc 2."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieh dir Links an, ohne deine Seite zu verlassen. Komm dann zurück und probiere Glance in Blanc 2 aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsualiza enlaces sin salir de tu página. Vuelve aquí para probar Glance en Blanc 2."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévisualisez les liens sans quitter votre page. Revenez ici pour essayer Glance dans Blanc 2."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualizza un’anteprima dei link senza lasciare la pagina. Torna qui per provare Glance in Blanc 2."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualize links sem sair da página. Volte aqui para experimentar o Glance no Blanc 2."
+          }
+        }
+      }
+    },
     "ios.glanceIntro.scene": {
       "comment": "Invite the person to interact with the sample inside the live card.",
       "extractionState": "manual",
@@ -4783,86 +4867,128 @@
         }
       }
     },
-    "ios.glanceIntro.up": {
-      "comment": "Gesture on the Glance handle that expands the live page.",
+    "ios.glanceIntro.swipeStart": {
+      "comment": "Compact iOS card only. Glance is the visible title centered between the two buttons at the top.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Swipe up on the handle"
+            "value": "Start each swipe on “Glance” at the top of this card."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Am Griff nach oben wischen"
+            "value": "Beginne jede Wischgeste oben auf der Karte beim Wort „Glance“."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desliza el tirador hacia arriba"
+            "value": "Empieza cada gesto sobre la palabra «Glance» en la parte superior de la tarjeta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faites glisser la poignée vers le haut"
+            "value": "Posez le doigt sur « Glance » en haut de la carte avant chaque geste."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scorri verso l’alto sulla maniglia"
+            "value": "Inizia ogni gesto sulla parola “Glance” in alto nella scheda di anteprima."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deslize a alça para cima"
+            "value": "Comece cada gesto sobre a palavra “Glance” no topo do cartão."
+          }
+        }
+      }
+    },
+    "ios.glanceIntro.up": {
+      "comment": "Swipe up from the card title to turn the preview into a regular tab.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe up to open as a tab"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach oben wischen, um die Vorschau als Tab zu öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desliza hacia arriba para abrir en una pestaña"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balayez vers le haut pour ouvrir dans un onglet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorri verso l’alto per aprire in una scheda"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deslize para cima para abrir em uma aba"
           }
         }
       }
     },
     "ios.glanceIntro.down": {
-      "comment": "Gesture on the Glance handle that dismisses the card.",
+      "comment": "Swipe down from the card title to return to the original page.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Swipe down on the handle"
+            "value": "Swipe down to go back"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Am Griff nach unten wischen"
+            "value": "Nach unten wischen, um zurückzukehren"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desliza el tirador hacia abajo"
+            "value": "Desliza hacia abajo para volver"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faites glisser la poignée vers le bas"
+            "value": "Balayez vers le bas pour revenir"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scorri verso il basso sulla maniglia"
+            "value": "Scorri verso il basso per tornare indietro"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deslize a alça para baixo"
+            "value": "Deslize para baixo para voltar"
           }
         }
       }
@@ -4874,37 +5000,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open the full tab and keep your scene."
+            "value": "Your scene stays the same."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne den ganzen Tab. Deine Szene bleibt erhalten."
+            "value": "Deine Szene bleibt erhalten."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre la pestaña completa y conserva tu escena."
+            "value": "Se mantiene la escena que elegiste."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez un onglet en gardant votre scène."
+            "value": "Vous gardez la même scène."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri la scheda mantenendo la scena scelta."
+            "value": "La scena scelta resta la stessa."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abra a aba inteira e mantenha a cena escolhida."
+            "value": "A cena escolhida continua a mesma."
           }
         }
       }
@@ -4916,37 +5042,37 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Return to your page. The Glance tab stays open."
+            "value": "The Glance tab stays open."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kehre zu deiner Seite zurück. Der Glance-Tab bleibt geöffnet."
+            "value": "Der Glance-Tab bleibt geöffnet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vuelve a tu página. La pestaña de Glance sigue abierta."
+            "value": "La pestaña de Glance sigue abierta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revenez à votre page. L’onglet Glance reste ouvert."
+            "value": "L’onglet Glance reste ouvert."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Torna alla tua pagina. La scheda Glance resta aperta."
+            "value": "La scheda di Glance rimane aperta."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volte à sua página. A aba do Glance continua aberta."
+            "value": "A aba do Glance fica aberta."
           }
         }
       }
