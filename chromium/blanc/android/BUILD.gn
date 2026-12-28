@@ -488,6 +488,7 @@ android_resources("island_view_resources") {
     "island/res/drawable/blanc_sync_card.xml",
     "island/res/drawable/blanc_sync_divider.xml",
     "island/res/drawable/blanc_sync_entry.xml",
+    "island/res/drawable/blanc_sync_pin.xml",
     "island/res/drawable/blanc_walkthrough_close_circle.xml",
     "island/res/drawable/blanc_walkthrough_primary.xml",
     "island/res/drawable/blanc_walkthrough_sheet.xml",

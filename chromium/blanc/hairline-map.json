@@ -889,6 +889,12 @@
         "size": 24,
         "color": "#FFFFFFFF"
       },
+      "blanc_sync_pin": {
+        "what": "Pinned tab in a shared Space preview",
+        "icon": "pin",
+        "size": 20,
+        "color": "#FF000000"
+      },
       "blanc_sync_back": {
         "what": "The Sync screen's back arrow; tinted by its view",
         "icon": "arrow-left",
