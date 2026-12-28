@@ -46,7 +46,7 @@ final class GlanceIntroUITests: XCTestCase {
     let card = app.otherElements["glance.card"]
     XCTAssertTrue(card.waitForExistence(timeout: 15))
     let wide = app.buttons["glance.keepAsSplit"].exists
-    let action = wide ? "Open as tab" : "Swipe up on the handle"
+    let action = wide ? "Open as tab" : "Swipe up to open as a tab"
     XCTAssertTrue(card.webViews.staticTexts[action].firstMatch.waitForExistence(timeout: 10))
     XCTAssertTrue(card.webViews.staticTexts["Meet Glance"].firstMatch.exists)
     if !wide {
