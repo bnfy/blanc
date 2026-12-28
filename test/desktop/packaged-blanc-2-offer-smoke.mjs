@@ -23,7 +23,13 @@ if (process.platform !== 'darwin') throw new Error('this smoke needs a signed Ma
 const blanc1 = process.env.BLANC_1_APP;
 const blanc2 = process.env.BLANC_2_APP;
 if (!blanc1) throw new Error('BLANC_1_APP is required');
+// electron-builder leaves this out of a plain `--dir` build, and nothing updates without it.
+if (!fs.existsSync(path.join(blanc1, 'Contents', 'Resources', 'app-update.yml'))) throw new Error('BLANC_1_APP has no app-update.yml: use the app from a zip or dmg build');
 
+// macOS's installer keeps its state here whatever HOME says. A finished update
+// can leave the folder behind; one this smoke made is removed at the end.
+const shipIt = path.join(os.userInfo().homedir, 'Library', 'Caches', 'me.bnfy.bowser.ShipIt');
+const hadShipIt = fs.existsSync(shipIt);
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-2-offer-smoke-'));
 const FILE = 'Blanc-2.0.0-mac-arm64.zip';
 const plist = (app, key) => execFileSync('/usr/bin/plutil', ['-extract', key, 'raw', path.join(app, 'Contents', 'Info.plist')], { encoding: 'utf8' }).trim();
@@ -83,7 +89,6 @@ async function start({ place = 0, ...change }) {
   });
   const run = {
     copy, profile, home,
-    exited: new Promise((resolve) => { app.process.once('exit', resolve); }),
     asked: (name) => served.requests.filter((request) => request.name === name).length,
     status: () => { try { const { phase, error = '' } = JSON.parse(fs.readFileSync(statusFile, 'utf8')); return `${phase} ${error}`.trim(); } catch { return ''; } },
   };
@@ -131,7 +136,16 @@ try {
     await settings.locator('a[data-group="help"]').click();
     await button.waitFor({ state: 'visible' });
     assert.equal(await button.textContent(), 'Update to Blanc 2');
-    if (process.env.BLANC_SMOKE_PICTURES) await settings.screenshot({ path: path.join(process.env.BLANC_SMOKE_PICTURES, 'settings.png') });
+    if (process.env.BLANC_SMOKE_PICTURES) {
+      const picture = async (name) => {
+        await button.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await sleep(800); // the group link scrolls smoothly
+        await settings.screenshot({ path: path.join(process.env.BLANC_SMOKE_PICTURES, `${name}.png`) });
+      };
+      await picture('settings');
+      await settings.evaluate(() => { document.getElementById('aboutLastIntel').hidden = false; });
+      await picture('settings-intel');
+    }
     await button.click();
     await until(() => run.asked(FILE), 'the button got nothing');
   });
@@ -150,7 +164,7 @@ try {
     execFileSync('/usr/bin/ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', blanc2, zip]);
     await check('Blanc 2 replaces Blanc 1 in place, and its data stays', { bytes: fs.readFileSync(zip) }, async (run) => {
       await until(() => fs.existsSync(path.join(run.profile, 'settings.json')) || run.status().startsWith('blanc2'), 'no profile was written');
-      await Promise.race([run.exited, sleep(90_000).then(() => assert.fail(`Blanc 1 never closed: ${run.status()}`))]);
+      await until(() => app.process.exitCode !== null || app.process.signalCode !== null, 'Blanc 1 never closed', 90_000);
       const wanted = plist(blanc2, 'CFBundleShortVersionString');
       await until(() => { try { return plist(run.copy, 'CFBundleShortVersionString') === wanted; } catch { return false; } }, 'the app was not replaced', 90_000);
       execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', run.copy]);
@@ -166,6 +180,7 @@ try {
   for (let i = 1; i <= count; i += 1) {
     try { execFileSync(lsregister, ['-u', path.join(root, String(i), 'Blanc.app')], { stdio: 'ignore' }); } catch { /* best effort */ }
   }
+  if (!hadShipIt) fs.rmSync(shipIt, { recursive: true, force: true });
   fs.rmSync(root, { recursive: true, force: true });
 }
 console.log('packaged Blanc 2 offer smoke OK');
