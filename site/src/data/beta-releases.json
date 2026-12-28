@@ -1,5 +1,133 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.34",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.34",
+    "name": "Blanc Beta 2.0.0-beta.34",
+    "publishedAt": "2026-12-28T04:26:40.000Z",
+    "humanDate": "December 27, 2026",
+    "machineDate": "2026-12-27",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.34",
+    "anchor": "beta-mac-2-0-0-beta-34",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Blanc 2 look reaches more of the browser."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Glance, Split View, the Ctrl+Tab switcher, tab previews, Find in Page, right-click menus, the tab group editor, Recently closed, Tab Archive, Other devices, Reader Mode, PDFs, Print Preview and Mahjong now match the new Island. Blanc Canvas has floating tools."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new default theme, Blanc."
+                  },
+                  {
+                    "type": "text",
+                    "value": " It is white and orange, like Blancmail. If you used Champagne, this beta moves you to Blanc once, and Champagne is still there in Settings if you want it back."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Find a shortcut faster."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Keyboard Shortcuts has a search field for shortcuts and commands."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The notice about protected video no longer shows over videos and music that play, or on pages that only check what your browser supports. When only sound is blocked, it now says song instead of video."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Find in Page tells screen readers which match you are on and how many there are."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play in Blanc Beta. A notice offers to install Blanc Player, a small companion app, and opens the page there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.33",
     "product": "beta",
     "platform": "mac",
