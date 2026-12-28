@@ -4,7 +4,8 @@
 //   BLANC_1_APP=dist/one/mac-arm64/Blanc.app npm run test:packaged:blanc-2-offer
 //
 // With BLANC_2_APP, a build signed the same way with a higher version, the last
-// case really replaces a temporary copy of Blanc 1 with it.
+// case really replaces a temporary copy of Blanc 1 with it. It doesn't reopen:
+// macOS would open it with this account's own Blanc profile.
 //
 // Nothing here reads the public offer or touches an installed Blanc: the app is
 // a copy in a temporary folder, with its own profile and its own home folder.
@@ -139,9 +140,6 @@ try {
       await until(() => { try { return plist(run.copy, 'CFBundleShortVersionString') === wanted; } catch { return false; } }, 'the app was not replaced', 90_000);
       execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', run.copy]);
       assert.ok(fs.existsSync(path.join(run.profile, 'blanc-2-move.json')), 'Blanc 1\'s data is still there');
-      await sleep(3_000);
-      // The replacement reopens by itself; it is ours, by its path.
-      try { execFileSync('/usr/bin/pkill', ['-f', run.copy]); } catch { /* it didn't reopen */ }
     });
   }
 } finally {

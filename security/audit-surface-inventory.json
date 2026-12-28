@@ -273,7 +273,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "85cd56766b4750b61b33492bda0977a5f771f81245d74df07fd2560924254821",
+      "sha256": "c6d8528400b333c966710863d2d428ec92117e4afa103507fefeebe8fe5f1418",
       "literalChannels": [
         "activate",
         "bang-icons:changed",
@@ -1299,7 +1299,7 @@
     },
     {
       "file": "src/main/updater.js",
-      "sha256": "8865e44b5ccaab691a8914da57facb2eb610442bba53c351ae43d5f24f68ce53",
+      "sha256": "ca24cd58879bd1d60312b809fcdfab0e499b45f7aefab4f45bf6aa520207c302",
       "literalChannels": [
         "browser-window-focus",
         "checking-for-update",

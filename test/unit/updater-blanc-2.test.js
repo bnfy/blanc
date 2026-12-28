@@ -131,6 +131,7 @@ test('everyone reads the same address; only a staging copy may use another', asy
     const { state, updater } = load(inner, { env: { BLANC_2_OFFER_URL: 'http://127.0.0.1:4810/mac.json' } });
     assert.equal(state.deps.offerUrl, 'https://blanc.day/updates/blanc-2/mac.json');
     assert.equal(state.deps.fileOrigin, null);
+    assert.equal(state.deps.reopen, true);
     assert.equal(updater.isBlanc2Offered(), true);
   });
   const staging = { BLANC_UPDATE_CHANNEL: 'staging', BLANC_UPDATE_STAGING_URL: 'http://127.0.0.1:4810/feed/', BLANC_UPDATE_STAGING_ALLOW_HTTP: '1' };
@@ -158,6 +159,7 @@ test('the packaged smoke records each Blanc 2 question and presses its first but
   await state.deps.showDialog({ message: 'Blanc 2 isn’t available right now' });
   assert.deepEqual(status(), { phase: 'blanc2-told', error: 'Blanc 2 isn’t available right now' });
   assert.equal(state.dialogs.length, 0);
+  assert.equal(state.deps.reopen, false);
 });
 
 test('Blanc 1\'s own update cannot install beside the move, and comes back if the move fails', async (t) => {

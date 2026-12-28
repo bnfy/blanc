@@ -23,6 +23,8 @@ const { createWindowsUpdateTrustGate } = require('./windows-update-trust');
  * @param {(fraction: number) => void} options.onProgress 0 to 1, then -1 when it ends
  * @param {() => () => void} options.holdBlanc1 keeps Blanc 1's own update from
  *   installing as Blanc quits; returns the way back
+ * @param {boolean} options.reopen Mac: false in the packaged smoke, because the
+ *   new Blanc would open with the computer's own profile
  */
 function createBlanc2Updater({
   offer,
@@ -30,6 +32,7 @@ function createBlanc2Updater({
   logger = console,
   onProgress = () => {},
   holdBlanc1 = () => () => {},
+  reopen = true,
   library = require('electron-updater'),
   createGate = createWindowsUpdateTrustGate,
   createWatchdog = createDownloadStallWatchdog,
@@ -114,7 +117,7 @@ function createBlanc2Updater({
   // The library's own quitAndInstall() on a Mac installs whatever the native
   // updater holds, and leaves a listener behind when that fails.
   async function installOnMac() {
-    const { autoUpdater: native } = require('electron');
+    const { app, autoUpdater: native } = require('electron');
     await updater.downloadUpdate(); // already here: this only serves it again
     const served = `http://127.0.0.1:${updater.server.address().port}/`;
     await new Promise((resolve, reject) => {
@@ -136,7 +139,8 @@ function createBlanc2Updater({
       native.on('update-not-available', refused);
       native.checkForUpdates();
     });
-    native.quitAndInstall();
+    if (reopen) native.quitAndInstall();
+    else app.quit();
   }
 
   function installOnWindows() {

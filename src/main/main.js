@@ -18894,14 +18894,14 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     notifyReady: isPlayer() ? playerUpdateReady : null,
     showIntelNotice: () => { tellIntelMac().catch(() => {}); },
     // Blanc Player stays Blanc Player: it never becomes Blanc 2.
-    createBlanc2Move: isPlayer() ? null : ({ offerUrl, onProgress, holdBlanc1, ...deps }) => createBlanc2Move({
+    createBlanc2Move: isPlayer() ? null : ({ offerUrl, onProgress, holdBlanc1, reopen, ...deps }) => createBlanc2Move({
       ...deps,
       t: mainI18n.t,
       // Not a persist: partition, so it lives in memory only.
       readOffer: createOfferReader({ url: offerUrl, getSession: () => session.fromPartition('blanc-2-offer') }),
       store: ensureBlanc2Store(),
       instruct: instructBlanc2,
-      makeUpdater: (offer) => createBlanc2Updater({ offer, logger: deps.logger, onProgress, holdBlanc1 }),
+      makeUpdater: (offer) => createBlanc2Updater({ offer, logger: deps.logger, onProgress, holdBlanc1, reopen }),
       translated: thisComputer().translated,
       context: () => ({
         usesUblock: settings.getSettings().adblockProvider === 'ublock-origin',

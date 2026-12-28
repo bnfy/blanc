@@ -195,6 +195,7 @@ function setupBlanc2(createBlanc2Move) {
     onProgress: setDownloadProgress,
     canStart: () => !updateDownloaded && !activeDownloadCancellation && !downloadVerificationInProgress,
     holdBlanc1: holdBlanc1Update,
+    reopen: !activePolicy.autoInstall,
   });
 }
 

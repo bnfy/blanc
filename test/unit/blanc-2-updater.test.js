@@ -224,6 +224,17 @@ test('a Mac installs Blanc 2 even when Blanc 1\'s own update landed after it', a
   assert.equal(native.checks, 1);
 });
 
+test('the packaged smoke installs without reopening, which would use the real profile', async (t) => {
+  const { blanc2, seen } = make(t, { reopen: false });
+  await blanc2.download();
+  const installed = blanc2.install();
+  while (!native.checks) await new Promise(setImmediate);
+  native.emit('update-downloaded', {}, '', '2.0.0', null, `http://127.0.0.1:${seen.updater.server.address().port}/file.zip`);
+  await installed;
+  assert.equal(native.quits, 0);
+  assert.equal(app.quits, 1);
+});
+
 test('a Mac that cannot install it says so, gives Blanc 1 its updates back, and can try again', async (t) => {
   const order = [];
   const { blanc2, seen } = make(t, { holdBlanc1: () => { order.push('held'); return () => order.push('released'); } });
