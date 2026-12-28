@@ -14,7 +14,7 @@ import org.chromium.base.test.BaseRobolectricTestRunner;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The iPhone's Quick Switcher (QuickSwitcher.swift), without other devices and Spaces (A4). */
+/** The iPhone's Quick Switcher (QuickSwitcher.swift), including other devices and Spaces. */
 @RunWith(BaseRobolectricTestRunner.class)
 public class QuickSwitcherTest {
     private static final List<QuickSwitcher.Page> NONE = List.of();
@@ -103,5 +103,22 @@ public class QuickSwitcherTest {
                 NONE, NONE, List.of(), List.of(new QuickSwitcher.TabSet("s1", "Work", 3)));
         assertEquals("set:s1", results.get(0).id);
         assertEquals(3, results.get(0).count);
+    }
+
+    @Test
+    public void remoteMatchesKeepTheirDeviceAndTargetWithoutChangingRankOrDuplicatingFavorites() {
+        String url = "https://museum.example/exhibitions";
+        var remote = new QuickSwitcher.Page(url, "Museum exhibitions", url, "Studio Mac");
+        var saved = new QuickSwitcher.Page("f", "Museum map", "https://map.example/");
+        var copy = new QuickSwitcher.Page(saved.url, saved.title, saved.url, "Tablet");
+        var pages = List.of(saved, remote, copy);
+        var results = QuickSwitcher.search("museum", List.of(), pages, NONE, List.of());
+        assertEquals(List.of("favorite:f", "remote:" + url), ids(results));
+        assertEquals(QuickSwitcher.Source.FAVORITE, results.get(0).source);
+        assertEquals(QuickSwitcher.Source.REMOTE, results.get(1).source);
+        assertEquals("Studio Mac · " + url, results.get(1).subtitle);
+        assertEquals(url, results.get(1).url);
+        assertEquals(results.get(0).score, results.get(1).score, 0.0);
+        assertTrue(QuickSwitcher.search("studio", List.of(), pages, NONE, List.of()).isEmpty());
     }
 }
