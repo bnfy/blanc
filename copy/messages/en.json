@@ -2743,6 +2743,98 @@
     "message": "Update check failed",
     "note": "Dialog when checking for updates failed; the detail is the technical error."
   },
+  "move.ready.message": {
+    "message": "Blanc 2 is ready for you",
+    "note": "Title of the dialog that offers Blanc 2 once it has been downloaded, or on Linux before the person installs it."
+  },
+  "move.ready.detail": {
+    "message": "Your Favorites, open tabs, Spaces and sign-ins move with you. Blanc 1’s own data stays where it is.",
+    "note": "What moves to Blanc 2, where website sign-ins move too."
+  },
+  "move.ready.detailNoSignIns": {
+    "message": "Your Favorites, open tabs and Spaces move with you. Blanc 1’s own data stays where it is.",
+    "note": "What moves to Blanc 2, where website sign-ins don’t move."
+  },
+  "move.ready.player": {
+    "message": "Netflix, Spotify and other protected video or music open in Blanc Player, a separate free app. Blanc 2 offers to install it.",
+    "note": "Added to the Blanc 2 dialog on Mac and Windows. Blanc Player is an app’s name."
+  },
+  "move.ready.ublock": {
+    "message": "Blanc 2 blocks ads with Blanc’s own blocker. uBlock Origin and its settings don’t move.",
+    "note": "Added to the Blanc 2 dialog for people who use uBlock Origin."
+  },
+  "move.ready.passkeys": {
+    "message": "Passkeys you saved in Blanc with Touch ID don’t move to Blanc 2.",
+    "note": "Added to the Blanc 2 dialog on a Mac for people with passkeys saved in Blanc."
+  },
+  "move.update": {
+    "message": "Update to Blanc 2",
+    "note": "Button that closes Blanc and moves to Blanc 2, in the dialog and in Settings."
+  },
+  "move.later": {
+    "message": "Not Now",
+    "note": "Button that leaves Blanc as it is. Blanc asks again after a week."
+  },
+  "move.unavailable.message": {
+    "message": "Blanc 2 isn’t available right now",
+    "note": "Shown when Blanc 2 was paused after it was downloaded, or couldn’t be installed."
+  },
+  "move.unavailable.detail": {
+    "message": "Blanc keeps working as before.",
+    "note": "Under “Blanc 2 isn’t available right now”."
+  },
+  "move.linux.command": {
+    "message": "Blanc 2 comes as a package. Install it with this command, then open it from your apps menu.",
+    "note": "Linux: follows what moves to Blanc 2; the command is on the next line. “Apps menu” is the desktop’s list of apps."
+  },
+  "move.linux.download": {
+    "message": "Blanc 2 comes as a package. Get it from the Download page, then open it from your apps menu.",
+    "note": "Linux, for systems without a command. “Download page” is on blanc.day."
+  },
+  "move.linux.protected": {
+    "message": "Blanc 2 doesn’t play protected video or music, such as Netflix and Spotify.",
+    "note": "Linux: added to the Blanc 2 dialog."
+  },
+  "move.linux.copy": {
+    "message": "Copy Command",
+    "note": "Button: copies the install command."
+  },
+  "move.linux.openDownload": {
+    "message": "Open Download Page",
+    "note": "Button: opens blanc.day’s Download page."
+  },
+  "move.linux.installed.message": {
+    "message": "Blanc 2 is installed",
+    "note": "Linux: title once Blanc 2 is installed beside Blanc 1."
+  },
+  "move.linux.installed.detail": {
+    "message": "You can delete this older Blanc file: {path}",
+    "note": "{path} is where the older Blanc’s file is."
+  },
+  "move.linux.installed.open": {
+    "message": "Open Blanc 2",
+    "note": "Button: closes this Blanc and opens Blanc 2."
+  },
+  "intel.title": {
+    "message": "Blanc is ending support for Intel Macs",
+    "note": "Title of a notice on Intel Macs."
+  },
+  "intel.last": {
+    "message": "This is the last version of Blanc for Intel Macs.",
+    "note": "First sentence of the Intel notice; also shown on its own in Settings → About."
+  },
+  "intel.detail": {
+    "message": "It will keep working, but it won’t get any more updates, including security fixes. We recommend moving to a browser that still supports your Mac.",
+    "note": "Follows “This is the last version of Blanc for Intel Macs.” in the notice."
+  },
+  "intel.favorites": {
+    "message": "You can export your Favorites from the Favorites page to take them with you.",
+    "note": "Last line of the Intel notice."
+  },
+  "intel.export": {
+    "message": "Export Favorites…",
+    "note": "Button in the Intel notice: opens the Favorites page, which has the export."
+  },
   "patron.error.empty": {
     "message": "Enter a license key.",
     "note": "Blanc Patron activation error in Settings when the key field is empty."
@@ -4661,6 +4753,10 @@
   "settings.help.blancConnectsToWebsites": {
     "message": "Blanc connects to websites you open and GitHub for app updates. Searches and enabled suggestions go to your selected search provider; DNS lookups use your system or selected DNS provider. Selecting Google sends searches and eligible suggestion prefixes to Google.",
     "note": "Settings → Help → Connections Blanc can make: explanation under a setting."
+  },
+  "settings.help.blancAsksAboutBlanc2": {
+    "message": "Blanc also asks blanc.day whether Blanc 2 is ready for you.",
+    "note": "Settings → Help → Connections Blanc can make: a second line, about the check that offers Blanc 2."
   },
   "settings.help.enabledUsageMeasurementGoes": {
     "message": "Enabled usage measurement goes to a Blanc-owned Cloudflare collector and, when configured, its Google Analytics mirror. Sync, Patron, 1Password and tab handoff make separate connections when configured or requested. This describes behavior; it is not a live network monitor.",
