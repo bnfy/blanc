@@ -1,6 +1,6 @@
 # Moving from Blanc 1 to Blanc 2 inside the app
 
-December 28, 2026. **Draft for the owner's approval; nothing is built.**
+December 28, 2026. **Approved by the owner the same day.** Nothing is built yet.
 
 This is the last Blanc 1 release with new work in it, the "bridge release" of
 readiness gate G4 (`docs/chromium-replacement/2026-11-28-stable-readiness-plan.md`
