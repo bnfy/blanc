@@ -115,24 +115,31 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
     // Mail and the Blanc 1 archive must stay out of the Blanc 2 kit.
     const zip = page.locator('main a[href$=".zip"][download]');
     const archive = unzipSync(await (await context.request.get(new URL(await zip.getAttribute('href'), baseURL).href)).body());
-    assert.equal(Object.keys(archive).length, 23);
+    assert.equal(Object.keys(archive).length, 24);
+    assert.ok(archive['sunrise-2-light.png'] && archive['sunrise-2-dark.png']);
+    assert.ok(!archive['ink-dock.png'] && !archive['blanc-2-cream-dock.png']);
+    const sunrise = await (await context.request.get(baseURL + '/blanc-2/sunrise-2.svg')).text();
+    const artwork = sunrise.slice(sunrise.indexOf('<g '), sunrise.indexOf('</svg>'));
     for (const mode of ['light', 'dark']) {
       const panel = Buffer.from(archive[`blanc-2-island-open-${mode}.svg`]).toString();
       for (const label of ['Recently closed', 'Projects', 'Inspiration', 'New tab', 'Private', 'Other devices']) {
         assert.ok(panel.includes(`aria-label="${label}"`), label);
       }
+      assert.ok(panel.includes(artwork), 'the open Island embeds the approved artwork');
+      assert.equal(panel.match(/xlink:href="#icon-sunrise-2"/g)?.length, 2, 'pinned site and project tab');
       assert.doesNotMatch(panel, /<script|(?:href|src)="https?:/);
     }
     assert.ok(await page.locator('#assets-island').isVisible(), 'Island art leads the downloads');
     assert.ok(await page.locator('input[name="asset"][value="island"]').isChecked());
     const copy = Buffer.from(archive['Blanc 2.txt']).toString();
+    assert.match(copy, /Sunrise 2 is the default browser icon/);
     for (const button of await page.locator('.media-describe-card [data-copy]').all()) {
       assert.ok(copy.includes(await button.getAttribute('data-copy')));
     }
     const groups = [
       ['island', 8, ['3656x336', '3656x336', '3720x3696', '3720x3696']],
       ['posters', 5, ['1080x1350', '1080x1350', '1080x1350', '2160x2700', '1200x630']],
-      ['logos', 4, '3000x1200'], ['icons', 3, '1024x1024'],
+      ['logos', 4, '3000x1200'], ['icons', 4, '1024x1024'],
       ['screens', 2, '2740x1716'], ['mail', 4, '3000x759'],
     ];
     for (const [group, count, dimensions] of groups) {

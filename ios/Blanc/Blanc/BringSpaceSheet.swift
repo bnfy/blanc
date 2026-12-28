@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// Bring a Space (design §7, switch off): another device's Space reviewed —
-/// its name and mark, its groups with their tabs, the count — and copied onto
-/// this iPhone as a local Space. The Space's record is fetched for this sheet
-/// only, kept in memory while it is open, and never merged or uploaded.
+/// Review a one-time copy without joining sync. Keep the preview in memory
+/// only for the life of this sheet. No page or favicon requests during review.
 struct BringSpaceSheet: View {
     let manager: TabsManager
     let remote: TabsManager.RemoteSpace
@@ -12,48 +10,50 @@ struct BringSpaceSheet: View {
     @Environment(\.blancVisualTheme) private var visualTheme
     @State private var blob: JSONValue?
     @State private var loading = true
+    @State private var attempt = 0
     @State private var error: String?
     private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
-    private var set: SavedSet { SharedSpacesAdapter.project(blob) }
 
     var body: some View {
+        let set = SharedSpacesAdapter.project(blob)
         NavigationStack {
             SettingsForm {
                 Section {
-                    HStack(spacing: 12) {
-                        SpaceTile(color: remote.color, symbol: remote.symbol, size: 40)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(remote.name).blancFont(17, semibold: true).lineLimit(1)
+                    HStack(spacing: 16) {
+                        SpaceTile(color: remote.color, symbol: remote.symbol, size: 56)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(remote.name).blancDisplay(26).lineLimit(2).accessibilityAddTraits(.isHeader)
                             Text(SyncCopy.text("spaces.onDevice", ["device": remote.deviceName]))
-                                .blancFont(13).foregroundStyle(style.secondary)
+                                .blancFont(15, relativeTo: .subheadline).foregroundStyle(style.secondary)
                             if blob != nil {
                                 Text(SyncCopy.plural("newtab.groups.count", count: set.tabs.count))
-                                    .blancFont(13).foregroundStyle(style.secondary)
+                                    .blancFont(14, semibold: true, relativeTo: .subheadline).foregroundStyle(style.accent)
                                     .accessibilityIdentifier("bringSpace.count")
                             }
                         }
                     }
-                    .frame(minHeight: 52)
+                    .padding(.vertical, 6)
                 }
                 if loading {
                     ProgressView().frame(maxWidth: .infinity)
                 } else if blob == nil {
-                    Text(SyncCopy.text("sharedSpaces.unavailable")).foregroundStyle(style.secondary)
+                    Section {
+                        Text(SyncCopy.text("sharedSpaces.unavailable")).foregroundStyle(style.secondary)
+                        Button(SyncCopy.text("newtab.startup.retry")) { attempt += 1 }
+                            .accessibilityIdentifier("bringSpace.retry")
+                    }
                 } else {
-                    ForEach(sections, id: \.id) { section in
+                    ForEach(sections(set), id: \.id) { section in
                         Section {
                             ForEach(Array(section.tabs.enumerated()), id: \.offset) { _, tab in
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(tab.title.isEmpty ? tab.url : tab.title).lineLimit(1)
-                                    Text(URL(string: tab.url)?.host ?? tab.url).blancFont(12)
-                                        .foregroundStyle(style.secondary).lineLimit(1)
-                                }
+                                tabRow(tab)
                             }
                         } header: {
                             if let group = section.group {
-                                HStack(spacing: 6) {
+                                HStack(spacing: 8) {
                                     GroupDot(color: group.color, style: style)
-                                    Text(group.name)
+                                    SettingsHeader(group.name)
+                                    TabCountBadge(count: section.tabs.count, style: style)
                                 }
                                 .accessibilityElement(children: .combine)
                                 .accessibilityIdentifier("bringSpace.group.\(group.name)")
@@ -62,34 +62,32 @@ struct BringSpaceSheet: View {
                     }
                 }
                 Section {
-                    Button {
-                        bring()
-                    } label: {
-                        Text(SyncCopy.text("bringSpace.action")).blancFont(17, semibold: true)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .disabled(blob == nil || set.tabs.isEmpty || !manager.canAddSpace)
-                    .accessibilityIdentifier("bringSpace.bring")
-                    if !manager.canAddSpace {
-                        Text(SyncCopy.text("sharedSpaces.count", ["count": "\(TabSets.spaceLimit)", "limit": "\(TabSets.spaceLimit)"]))
-                            .foregroundStyle(style.secondary)
-                    }
-                    if let error { ErrorText(error) }
-                } footer: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(SyncCopy.text("bringSpace.copyNote", ["device": remote.deviceName]))
-                        Button(SyncCopy.text("sharedSpaces.switch.iphone")) {
-                            // Settings → Sync opens once this sheet has gone.
-                            manager.pendingSettingsDestination = .sync
-                            dismiss()
+                    VStack(alignment: .leading, spacing: 12) {
+                        SettingsFooter(SyncCopy.text("bringSpace.copyNote", ["device": remote.deviceName]))
+                        if !manager.canAddSpace {
+                            ErrorText(SyncCopy.text("ws.error.limit", ["limit": "\(TabSets.spaceLimit)"]))
+                        } else if let error {
+                            ErrorText(error)
                         }
-                        .blancFont(13, semibold: true)
-                        .frame(minHeight: 44)
-                        .accessibilityIdentifier("bringSpace.settings")
+                        SyncPrimaryButton(title: SyncCopy.text("bringSpace.action"), action: bring)
+                            .disabled(blob == nil || set.tabs.isEmpty || !manager.canAddSpace)
+                            .accessibilityIdentifier("bringSpace.bring")
                     }
+                    .padding(.vertical, 6)
+                } footer: {
+                    Button(SyncCopy.text("sharedSpaces.switch.iphone")) {
+                        manager.pendingSettingsDestination = .sync
+                        dismiss()
+                    }
+                    .blancFont(14, semibold: true, relativeTo: .subheadline)
+                    .foregroundStyle(style.accent).multilineTextAlignment(.leading)
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("bringSpace.settings")
                 }
             }
-            .navigationTitle(remote.name)
+            .listSectionSpacing(16)
+            .contentMargins(.top, 16, for: .scrollContent)
+            .settingsTitle(SyncCopy.text("spaces.menuLabel"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -99,16 +97,41 @@ struct BringSpaceSheet: View {
             }
         }
         .blancSheetStyle()
-        .task {
-            blob = await manager.syncEngine.previewSpace(id: remote.id)
+        .presentationSizing(.page)
+        .task(id: attempt) {
+            loading = true
+            let preview = await manager.syncEngine.previewSpace(id: remote.id)
+            guard !Task.isCancelled else { return }
+            blob = preview
             loading = false
         }
-        // The review copy goes with the sheet.
         .onDisappear { blob = nil }
     }
 
-    private var sections: [(id: String, group: TabGroup?, tabs: [SavedTab])] {
-        let set = self.set
+    private func tabRow(_ tab: SavedTab) -> some View {
+        let host = URL(string: tab.url)?.host ?? tab.url
+        return HStack(spacing: 12) {
+            Image(icon: tab.pinned ? "pin" : "globe")
+                .font(.system(size: 17))
+                .foregroundStyle(tab.pinned ? style.accent : style.secondary)
+                .frame(width: 32, height: 32)
+                .background(style.background, in: RoundedRectangle(cornerRadius: 10))
+                .accessibilityLabel(SyncCopy.text("rail.marker.pinned"))
+                .accessibilityHidden(!tab.pinned)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(tab.title.isEmpty ? tab.url : tab.title)
+                    .blancFont(16, semibold: true).lineLimit(2)
+                if host != tab.title && !(tab.title.isEmpty && host == tab.url) {
+                    Text(host).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary)
+                        .lineLimit(1).truncationMode(.middle)
+                }
+            }
+        }
+        .frame(minHeight: 40)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func sections(_ set: SavedSet) -> [(id: String, group: TabGroup?, tabs: [SavedTab])] {
         var out: [(id: String, group: TabGroup?, tabs: [SavedTab])] = []
         for group in set.groups {
             let tabs = set.tabs.filter { $0.groupId == group.id }
@@ -125,7 +148,7 @@ struct BringSpaceSheet: View {
             try manager.bringSpace(remote, blob: blob)
             dismiss()
         } catch {
-            self.error = SyncCopy.text("sharedSpaces.count", ["count": "\(TabSets.spaceLimit)", "limit": "\(TabSets.spaceLimit)"])
+            self.error = SyncCopy.text("sharedSpaces.unavailable")
         }
     }
 }

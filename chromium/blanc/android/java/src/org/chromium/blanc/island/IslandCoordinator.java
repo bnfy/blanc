@@ -699,8 +699,8 @@ public final class IslandCoordinator {
     }
 
     /**
-     * Open Start Pages and Favorites pages reload, so they make room for the Island where it now
-     * sits (android-start.js and bookmarks.js ask again), as on the iPhone. A tab not loaded yet
+     * Open Start Pages, Favorites and History reload, so they make room for the Island where it now
+     * sits (android-start.js and android-library.js ask again), as on the iPhone. A tab not loaded yet
      * asks when it loads.
      */
     private void reloadStartPages() {
@@ -709,13 +709,15 @@ public final class IslandCoordinator {
                 Tab tab = model.getTabAt(i);
                 if (tab == null || tab.getWebContents() == null) continue;
                 String spec = tab.getUrl().getSpec();
-                if (StartPageCustomize.onTab(spec) != null || spec.startsWith(FAVORITES_PAGE)) {
+                if (StartPageCustomize.onTab(spec) != null || spec.startsWith(FAVORITES_PAGE)
+                        || spec.startsWith(HISTORY_PAGE)) {
                     tab.reload();
                 }
             }
         }
     }
 
+    private static final String HISTORY_PAGE = "chrome://blanc/history.html";
     private static final String FAVORITES_PAGE = "chrome://blanc/bookmarks.html";
 
     private static IslandPosition position() {

@@ -66,7 +66,7 @@ test('Sync retains device lists, setup and limitations without scripts', async t
   await page.getByText('Can I send just one page?').click();
   assert.ok(await page.getByText('/send Laptop').isVisible());
   await page.getByText('Can I save a recovery code?').click();
-  assert.ok(await page.getByText(/can’t export a recovery code/).isVisible());
+  assert.ok(await page.getByText(/choose Copy recovery code/).isVisible());
   await page.getByText('How is sharing a Space different?').click();
   await page.locator('a[href="/features/spaces"]').click();
   await page.waitForURL(base + '/features/spaces');

@@ -404,13 +404,9 @@ test('the Sync guide uses desktop setup labels and distinguishes the two sharing
       assert.ok(layout.includes('>' + label + '<') && guide.includes(label), publicRelease + ' ' + label);
     }
     assert.ok(setup.includes('good for ten minutes') && guide.includes('ten minutes'));
-    if (publicRelease === sync2Ledger.releases.mac.publicRelease) {
-      const recovery = source('patches/0160-blanc-sync-recovery-code.patch');
-      assert.ok(recovery.includes('sync.copyRecoveryCode') && recovery.includes('u"Copy recovery code"'));
-      assert.ok(guide.includes('Copy recovery code') && guide.includes('without a passphrase'));
-    } else {
-      assert.ok(layout.includes('blancSyncRecoveryUnavailable') && guide.includes('can’t export a recovery code'));
-    }
+    const recovery = source('patches/0160-blanc-sync-recovery-code.patch');
+    assert.ok(recovery.includes('sync.copyRecoveryCode') && recovery.includes('u"Copy recovery code"'));
+    assert.ok(guide.includes('Copy recovery code') && guide.includes('without a passphrase'));
     const island = source('blanc/island/overlay.js');
     assert.ok(island.includes("cmd: '/sync'") && island.includes('renderDevicesDrawer') && guide.includes('/sync'));
     assert.ok(island.includes("cmd: '/send'") && island.includes('sendActiveTabTo') && guide.includes('/send Laptop'));
@@ -546,7 +542,7 @@ test('Vertical tabs controls, resize steps and preview limits match the publishe
 test('Tab groups menu labels, commands, color choices and pin placement match the published builds', () => {
   const source = read(groups2Ledger.retiredFrom);
   const guide = normalize(source);
-  for (const [platform, { publicRelease: tag }] of Object.entries(groups2Ledger.releases)) {
+  for (const { publicRelease: tag } of Object.values(groups2Ledger.releases)) {
     const island = file => execFileSync('git', ['show', tag + ':chromium/blanc/island/' + file], {cwd: root, encoding: 'utf8'});
     const overlay = island('overlay.js');
     const adapter = island('adapter.js');
@@ -561,11 +557,7 @@ test('Tab groups menu labels, commands, color choices and pin placement match th
     const palette = [...identity.matchAll(/id: '(\w+)', hex: '(#[a-f0-9]{6})'/g)];
     assert.equal(palette.length, 8, tag);
     for (const [, id, hex] of palette) assert.ok(source.toLowerCase().includes("['" + id + "', '" + hex + "']"), tag + ' ' + id);
-    if (platform === 'windows') {
-      assert.ok(renderer.includes('const pins = state.tabs.filter((t) => t.pinned)') && guide.includes('Windows build 977 still shows them alongside the other pins'));
-    } else {
-      assert.ok(renderer.includes('const pins = state.tabs.filter(isTilePin)') && renderer.includes('!!t.pinned && !t.groupId'));
-    }
+    assert.ok(renderer.includes('const pins = state.tabs.filter(isTilePin)') && renderer.includes('!!t.pinned && !t.groupId'), tag);
   }
 });
 
@@ -631,12 +623,18 @@ test('Mouse gestures guide previews the defaults and names the actions in each p
   }
 });
 
-test('About uses the published Mac artwork and reviewed copy', () => {
-  const { icon, releases, retiredFrom, claims } = about2Ledger;
+test('About and the Media Kit use the approved Blanc 2 press artwork and reviewed copy', () => {
+  const { icon, retiredFrom, claims } = about2Ledger;
   const source = read(retiredFrom);
   assert.ok(source.includes('src="' + icon.asset.slice('site/public'.length) + '"'));
-  const published = execFileSync('git', ['show', releases.mac.publicRelease + ':' + icon.source], { cwd: root });
-  assert.ok(published.equals(fs.readFileSync(path.join(root, icon.asset))), 'Mac icon differs from the published build');
+  assert.equal(icon.asset, 'site/public/blanc-2/sunrise-2-light.png');
+  const kit = read('site/src/data/media-kit.mjs');
+  for (const [name, digest] of Object.entries(media2Ledger.pressIcons)) {
+    const file = '/blanc-2/' + name;
+    assert.ok(kit.includes(`png: '${file}'`), name);
+    const bytes = fs.readFileSync(path.join(root, 'site/public', file));
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), digest, name);
+  }
   const reviewed = new Set(claims.map(claim => claim.exactWording));
   for (const [, , html] of source.matchAll(/<(h[12]|p)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
     assert.ok(reviewed.has(normalize(html)), normalize(html));

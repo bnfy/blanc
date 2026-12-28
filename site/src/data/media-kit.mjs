@@ -34,9 +34,10 @@ export const logos = [
   { name: 'Blanc 2 on dark', svg: '/blanc-2/Blanc-2-light.svg', png: '/press/blanc-2/blanc-2-cream.png', dark: true },
 ];
 export const icons = [
-  { name: 'Ink', png: '/blanc-2/ink-dock.png' },
+  { name: 'Sunrise 2 · Light', png: '/blanc-2/sunrise-2-light.png' },
+  { name: 'Sunrise 2 · Dark', png: '/blanc-2/sunrise-2-dark.png' },
   { name: 'Blanc 2', png: '/blanc-2/blanc-2-dock.png' },
-  { name: 'Blanc 2 Cream', png: '/blanc-2/blanc-2-cream-dock.png' },
+  { name: 'Blanc 2 White', png: '/blanc-2/blanc-2-white-dock.png' },
 ];
 export const captures = ['day', 'night'].map(mode => ({
   name: mode === 'day' ? 'Start Page by day' : 'Start Page at night',

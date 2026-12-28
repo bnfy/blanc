@@ -188,7 +188,7 @@
 .media-tabs label span { display: block; padding: .57em 1.13em; border-radius: 32px; text-align: center; }
 .media-tabs :checked + span, .media-formats a:hover { background: var(--ink); color: var(--paper); }
 .media-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5em; }
-#assets-icons { grid-template-columns: repeat(3,minmax(0,1fr)); }
+
 .media-kit:has([value="island"]:checked) .media-gallery:not(#assets-island),
 .media-kit:has([value="posters"]:checked) .media-gallery:not(#assets-posters),
 .media-kit:has([value="logos"]:checked) .media-gallery:not(#assets-logos),

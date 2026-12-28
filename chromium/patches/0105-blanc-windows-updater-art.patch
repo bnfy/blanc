@@ -20,7 +20,7 @@ index f4119d7..0b7d68a 100644
 +    defines = [ "BLANC_UPDATER_BRANDING" ]
 +    inputs = [
 +      "//blanc/branding/win-beta/updater/splash.bmp",
-+      "//blanc/branding/win/blanc.ico",
++      "//blanc/branding/browser/blanc.ico",
 +    ]
 +  }
  }
@@ -37,7 +37,7 @@ index bf95ec4..adff5ad 100644
 +// Blanc: the Windows beta's online installer shows Blanc's Sunrise
 +// (chromium/tools/windows-updater-art.sh), not Chromium's art.
 +#if defined(BLANC_UPDATER_BRANDING)
-+IDI_MINI_INSTALLER      ICON                "blanc/branding/win/blanc.ico"
++IDI_MINI_INSTALLER      ICON                "blanc/branding/browser/blanc.ico"
 +#else
  IDI_MINI_INSTALLER      ICON                "installer.ico"
 +#endif
@@ -107,7 +107,7 @@ index ba323eb..c533a3f 100644
 +      "//blanc/branding/win-beta/updater/background_light.bmp",
 +      "//blanc/branding/win-beta/updater/error.bmp",
 +      "//blanc/branding/win-beta/updater/error_dark.bmp",
-+      "//blanc/branding/win/blanc.ico",
++      "//blanc/branding/browser/blanc.ico",
 +    ]
 +  }
  }
@@ -124,7 +124,7 @@ index 1660075..3f92dd0 100644
 +// Blanc: the Windows beta's updater shows Blanc's Sunrise
 +// (chromium/tools/windows-updater-art.sh), not Chromium's art.
 +#if defined(BLANC_UPDATER_BRANDING)
-+IDI_APP   ICON    "blanc/branding/win/blanc.ico"
++IDI_APP   ICON    "blanc/branding/browser/blanc.ico"
 +
 +IDB_ERROR_ILLUSTRATION BITMAP  "blanc/branding/win-beta/updater/error.bmp"
 +IDB_ERROR_ILLUSTRATION_DARK BITMAP  "blanc/branding/win-beta/updater/error_dark.bmp"

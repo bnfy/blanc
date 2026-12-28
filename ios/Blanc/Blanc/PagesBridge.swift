@@ -194,9 +194,11 @@ final class PagesBridge: NSObject, WKScriptMessageHandler {
         ok ? p.resolve(payload) : p.reject(new Error(payload));
       };
       window.__blancEmit = function (name, payload) {
-        for (const fn of (listeners.get(name) || []).slice()) {
+        const handlers = listeners.get(name) || [];
+        for (const fn of handlers.slice()) {
           try { fn(payload); } catch (e) { console.error(e); }
         }
+        return handlers.length > 0;
       };
       function call(group, method, args) {
         return new Promise(function (resolve, reject) {
@@ -237,7 +239,7 @@ final class PagesBridge: NSObject, WKScriptMessageHandler {
       // The utility pages open as ordinary tabs above the Island, not as
       // desktop's card over a scrim. Marked before any page script runs:
       // sheet.js and history.js read the mark, ios-pages.css draws the page.
-      if (typeof document !== 'undefined' && ['history', 'bookmarks', 'shortcuts', 'downloads'].indexOf(host) !== -1) {
+      if (typeof document !== 'undefined' && ['history', 'bookmarks', 'shortcuts', 'downloads', 'glance'].indexOf(host) !== -1) {
         const root = document.documentElement;
         root.dataset.platform = 'ios';
         const viewport = document.createElement('meta');
@@ -397,11 +399,13 @@ final class PagesBridge: NSObject, WKScriptMessageHandler {
         })();
         """
     }
-    /// The Favorites page shows Favorites as they were when it loaded, so a
-    /// change reloads it. The Start Page hears of it instead (`refresh`).
+    /// Refresh the list in place so a save on another tab preserves search and
+    /// scroll. Fall back to a reload if the page has not registered its listener.
     static func favoritesRefreshScript(previous: JSONValue, current: JSONValue, host: String) -> String? {
         guard previous != current, host == "bookmarks" else { return nil }
-        return guardedScript("window.location.reload();", host: host)
+        return guardedScript("""
+            if (!window.__blancEmit?.('bookmarks.onChanged')) window.location.reload();
+            """, host: host)
     }
     private var lastFavoritesPayload: JSONValue = .array([])
     func emitSettingsChanges() {

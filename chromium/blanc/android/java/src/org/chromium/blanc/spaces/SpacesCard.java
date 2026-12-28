@@ -375,7 +375,7 @@ public final class SpacesCard {
                 mSpaces.show(id);
             });
         }
-        row.setContentDescription(name + ", " + tabs);
+        row.setContentDescription(name + ", " + detail.getText());
         mList.addView(row);
     }
 

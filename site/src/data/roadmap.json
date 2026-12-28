@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-28",
   "stages": [
     { "id": "now", "label": "Now", "summary": "Available in beta" },
     { "id": "next", "label": "Next", "summary": "In progress or planned" },
@@ -47,17 +47,17 @@
     },
     {
       "id": "sync-recovery",
-      "stage": "next",
+      "stage": "now",
       "product": "Blanc Browser",
       "title": "Sync recovery codes",
-      "line": "Mac beta 34 lets you copy a recovery code for Sync accounts without a passphrase. We’re testing this on Windows and Linux."
+      "line": "In Settings → Sync, copy a recovery code for a Sync account without a passphrase. Keep it private."
     },
     {
       "id": "browser-import",
-      "stage": "next",
+      "stage": "now",
       "product": "Blanc Browser",
       "title": "More browser imports",
-      "line": "Mac beta 34 can import tabs from Opera and more versions of Chrome, Edge and Brave. We’re testing these imports on Windows and Linux."
+      "line": "Bring your open tabs from Opera and more versions of Chrome, Edge and Brave."
     },
     {
       "id": "crash-reports",

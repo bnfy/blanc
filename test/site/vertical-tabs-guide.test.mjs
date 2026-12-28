@@ -36,7 +36,7 @@ for (const width of [320, 390, 820, 1440]) {
     };
     const pins = page.locator('.vt-pins img');
     assert.equal(await pins.count(), 4);
-    assert.equal(await pins.last().getAttribute('src'), '/blanc-2/Paint-2.svg');
+    assert.equal(await pins.last().getAttribute('src'), '/blanc-2/sunrise-2.svg');
     assert.ok(await pins.evaluateAll(images => images.every(img => img.naturalWidth > 0 && !img.src.endsWith('blanc.day.png'))));
     assert.equal(await page.locator('.vt-card').evaluate(el => getComputedStyle(el).animationName), 'none');
     await choose(page.getByRole('link', {name: 'Try it', exact: true}));

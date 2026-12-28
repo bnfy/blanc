@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-24",
+  "reviewed": "2026-12-28",
   "scope": "About Blanc. Product statements refer to the published Blanc 2 desktop betas. The studio and Patron terms carry forward the existing About disclosures.",
   "releases": {
     "mac": {
@@ -69,9 +69,8 @@
     }
   },
   "icon": {
-    "source": "chromium/blanc/branding/beta/dock/Blanc2-light.png",
-    "asset": "site/public/blanc-2/blanc-2-dock.png",
-    "qualification": "The optional Blanc 2 Mac icon, shown as an illustration. Ink remains the default."
+    "asset": "site/public/blanc-2/sunrise-2-light.png",
+    "qualification": "Approved Sunrise 2 press artwork, also used in the Media Kit. Published Mac release assets are verified separately."
   },
   "retiredFrom": "site/src/pages/about.astro",
   "retiredWording": [

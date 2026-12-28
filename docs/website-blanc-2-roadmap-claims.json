@@ -1,12 +1,12 @@
 {
-  "reviewed": "2026-12-27",
+  "reviewed": "2026-12-28",
   "source": "site/src/data/roadmap.json",
   "page": "site/src/pages/roadmap.astro",
   "scope": "Desktop source paths refer to the published tags below. Latest releases use the public changelog data, one per desktop beta platform and one per stable channel.",
   "desktopBetaTags": [
     "chromium-beta-2.0.0-beta.34",
-    "chromium-beta-windows-161.0.8219.977",
-    "chromium-beta-linux-161.0.8219.982"
+    "chromium-beta-windows-161.0.8219.992",
+    "chromium-beta-linux-161.0.8219.994"
   ],
   "claims": [
     {
@@ -85,11 +85,11 @@
     },
     {
       "id": "sync-recovery",
-      "stage": "next",
+      "stage": "now",
       "title": "Sync recovery codes",
-      "exactWording": "Mac beta 34 lets you copy a recovery code for Sync accounts without a passphrase. We’re testing this on Windows and Linux.",
+      "exactWording": "In Settings → Sync, copy a recovery code for a Sync account without a passphrase. Keep it private.",
       "verdict": "qualified",
-      "qualification": "Mac beta 34 includes recovery code copying. Windows 977 and Linux 982 lack it.",
+      "qualification": "Mac beta 34, Windows 992 and Linux 994 include recovery code copying.",
       "evidence": [
         "chromium/patches/0160-blanc-sync-recovery-code.patch",
         "chromium/tests/native-sync-page-faults.mjs"
@@ -97,11 +97,11 @@
     },
     {
       "id": "browser-import",
-      "stage": "next",
+      "stage": "now",
       "title": "More browser imports",
-      "exactWording": "Mac beta 34 can import tabs from Opera and more versions of Chrome, Edge and Brave. We’re testing these imports on Windows and Linux.",
+      "exactWording": "Bring your open tabs from Opera and more versions of Chrome, Edge and Brave.",
       "verdict": "qualified",
-      "qualification": "Mac beta 33 added these sources. Sources vary by platform. Opera GX side profiles are excluded.",
+      "qualification": "Mac beta 33, Windows 992 and Linux 994 added these sources. Sources vary by platform. Opera GX side profiles are excluded.",
       "evidence": [
         "chromium/blanc/browser/ui/first_run.inc",
         "chromium/blanc/services/sync_runner/shims/desktop-import.js",

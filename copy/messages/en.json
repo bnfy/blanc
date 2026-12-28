@@ -420,6 +420,70 @@
     "message": "Private tab",
     "note": "Glance header label for a private tab that has no title yet."
   },
+  "ios.glanceIntro.brand": {
+    "message": "Blanc 2",
+    "note": "Product name over the Glance introduction artwork. Keep unchanged."
+  },
+  "ios.glanceIntro.title": {
+    "message": "Glance",
+    "note": "Title of the iOS introduction card and its tab. Glance is the fixed feature name."
+  },
+  "ios.glanceIntro.day": {
+    "message": "Day",
+    "note": "Daytime version of the sample scene, paired with Night."
+  },
+  "ios.glanceIntro.night": {
+    "message": "Night",
+    "note": "Nighttime version of the sample scene, paired with Day."
+  },
+  "ios.glanceIntro.heading": {
+    "message": "Meet Glance",
+    "note": "Main heading of the interactive introduction on iOS. Glance is a product name."
+  },
+  "ios.glanceIntro.coming": {
+    "message": "Coming {date}",
+    "note": "Heading before the Meet Glance event. {date} is the localized month and day, for example January 19."
+  },
+  "ios.glanceIntro.teaser": {
+    "message": "Preview links without leaving your page. Come back here to try Glance in Blanc 2.",
+    "note": "Invitation to revisit this App Store event when the interactive introduction opens. Keep Glance and Blanc 2 unchanged."
+  },
+  "ios.glanceIntro.scene": {
+    "message": "Preview a link without leaving your page. Try switching from day to night.",
+    "note": "Invite the person to interact with the sample inside the live card."
+  },
+  "ios.glanceIntro.swipeStart": {
+    "message": "Start each swipe on “Glance” at the top of this card.",
+    "note": "Compact iOS card only. Glance is the visible title centered between the two buttons at the top."
+  },
+  "ios.glanceIntro.up": {
+    "message": "Swipe up to open as a tab",
+    "note": "Swipe up from the card title to turn the preview into a regular tab."
+  },
+  "ios.glanceIntro.down": {
+    "message": "Swipe down to go back",
+    "note": "Swipe down from the card title to return to the original page."
+  },
+  "ios.glanceIntro.expand": {
+    "message": "Your scene stays the same.",
+    "note": "Outcome of expanding the card with a gesture or the Open as tab button."
+  },
+  "ios.glanceIntro.dismiss": {
+    "message": "The Glance tab stays open.",
+    "note": "Closing Glance keeps its tab open."
+  },
+  "ios.glanceIntro.tabHeading": {
+    "message": "Now in a tab",
+    "note": "Heading after the card becomes a regular tab or a split pane."
+  },
+  "ios.glanceIntro.tabBody": {
+    "message": "Your scene came with you. Glance also remembers where you stopped reading when you open a link as a full tab.",
+    "note": "The live page keeps its state when expanded."
+  },
+  "ios.glanceIntro.tip": {
+    "message": "Press and hold a link, then choose “Open Link in Glance”.",
+    "note": "Explain how to start Glance again, using the exact contextMenu.openLinkInGlance label."
+  },
   "glance.eyebrow": {
     "message": "GLANCE",
     "note": "Uppercase eyebrow of the Glance reference-pane header. Glance is a fixed product name."

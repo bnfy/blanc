@@ -34,7 +34,7 @@ async function archive() {
     'Blanc 2 desktop beta · Bananify', shortDescription, longDescription,
     'The Island comes in light and dark, open and closed. Each includes an SVG and a transparent PNG. The open artwork shows a sample session with pinned sites, recently closed tabs, two tab groups and browser controls.',
     'The five launch posters include four portrait images and one landscape image. These are campaign illustrations.',
-    'The Mac screenshots show the Start Page in day and night modes. Ink is the default Mac beta icon.',
+    'The Mac screenshots show the Start Page in day and night modes. Sunrise 2 is the default browser icon. Light and dark Mac icons are included.',
     'For editorial use, keep the wordmark and the orange 2 together. See https://github.com/bnfy/blanc/blob/main/ASSET-LICENSE.md',
     'Press contact: support@blanc.day\nhttps://blanc.day/media',
   ].join('\n\n'));
