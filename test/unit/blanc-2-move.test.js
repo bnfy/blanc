@@ -69,7 +69,6 @@ test('someone who asks gets it whatever the share, and a click installs it', asy
   assert.deepEqual(dialog.buttons, ['Update to Blanc 2', 'Not Now']);
   assert.equal(dialog.cancelId, NOT_NOW, 'Esc is not a yes');
   assert.equal(state.installs, 1);
-  assert.equal(state.data.declinedAt, 0);
 });
 
 test('someone who does not ask waits for their turn', async () => {
@@ -260,4 +259,41 @@ test('the text names only what concerns this person', async () => {
   assert.equal(await detail({ context: { hasPasskeys: true }, serve: offer({ passkeys: false }) }), `${base}\n\n${player}\n\n${passkeys}`);
   assert.equal(await detail({ context: { hasPasskeys: true } }), `${base}\n\n${player}`);
   assert.equal(await detail({ serve: offer({ passkeys: false }) }), `${base}\n\n${player}`);
+});
+
+test('Linux is shown how to install it, once a week unless asked', async () => {
+  const shown = [];
+  const commands = { deb: 'sudo apt install blanc', rpm: 'sudo dnf install blanc' };
+  const { move, state } = setup({
+    platform: 'linux', arch: 'x64', place: 0, context: { usesUblock: true, hasPasskeys: false },
+    serve: JSON.stringify({ schema: 1, version: '2.0.0', share: 10, signIns: false, passkeys: true, commands }),
+    instruct: async (words) => { shown.push(words); },
+  });
+  assert.equal(await move.check({ asked: false }), 'instructions');
+  assert.deepEqual(shown[0].offer.commands, commands);
+  assert.equal(shown[0].asked, false);
+  assert.equal(shown[0].intro, 'Your Favorites, open tabs and Spaces move with you. Blanc 1’s own data stays where it is.');
+  assert.deepEqual(shown[0].notes, [
+    'Blanc 2 doesn’t play protected video or music, such as Netflix and Spotify.',
+    'Blanc 2 blocks ads with Blanc’s own blocker. uBlock Origin and its settings don’t move.',
+  ]);
+  assert.equal(await move.check({ asked: false }), 'none');
+  assert.equal(await move.check({ asked: true }), 'instructions');
+  assert.equal(shown[1].asked, true);
+  assert.equal(move.isOffered(), true);
+  state.now += ASK_AGAIN_MS;
+  assert.equal(await move.check({ asked: false }), 'instructions');
+  assert.equal(state.updaters.length, 0);
+});
+
+test('a move that keeps failing does not ask again every half hour', async () => {
+  const all = setup({ place: 0, answer: UPDATE });
+  all.state.installError = new Error('read-only disk');
+  await all.move.check({ asked: false });
+  await settle();
+  all.state.updaters[0].finish();
+  await settle();
+  const said = all.state.dialogs.length;
+  assert.equal(await all.move.check({ asked: false }), 'none');
+  assert.equal(all.state.dialogs.length, said);
 });

@@ -2662,6 +2662,38 @@
     "message": "Blanc continue de fonctionner comme avant.",
     "source": "sha256:cb39b1dc109fa41d40832f64ef70387e1434a11020f3799d0db6bc9a20a111a3"
   },
+  "move.linux.command": {
+    "message": "Blanc 2 est fourni sous forme de paquet. Installez-le avec cette commande, puis ouvrez-le depuis votre menu d’applications.",
+    "source": "sha256:817a0f20cf0107a4becfd68d187f4518d88a21556bca2211a727db614f14cf31"
+  },
+  "move.linux.download": {
+    "message": "Blanc 2 est fourni sous forme de paquet. Récupérez-le sur la page de téléchargement, puis ouvrez-le depuis votre menu d’applications.",
+    "source": "sha256:bc1fe7ab96916878db6ec921641ab7c12412963c8ce22af34f1951fa2e674ab5"
+  },
+  "move.linux.protected": {
+    "message": "Blanc 2 ne lit pas les vidéos ni la musique protégées, comme celles de Netflix et Spotify.",
+    "source": "sha256:165b2df85a83a2d08f9e62a38c6f2e43a74db06589da5e4b51b7cd148983feb7"
+  },
+  "move.linux.copy": {
+    "message": "Copier la commande",
+    "source": "sha256:ab62d6b1df85bbd15033f9efe7281e33ee6aea731eb571faa3c211c15d352caf"
+  },
+  "move.linux.openDownload": {
+    "message": "Ouvrir la page de téléchargement",
+    "source": "sha256:a7384a15a029d6ff540aca9659965c4add3894fbc3ebafa7da430df8b6f5be53"
+  },
+  "move.linux.installed.message": {
+    "message": "Blanc 2 est installé",
+    "source": "sha256:11ee3817c7e73e7a468593c9fe5125c127ca87fa2221eb6708497a9bd8ada401"
+  },
+  "move.linux.installed.detail": {
+    "message": "Vous pouvez supprimer cet ancien fichier Blanc : {path}",
+    "source": "sha256:28a32fe47db54d13a40f436972f31cb1657ec64f75a3db5e556961d48d913356"
+  },
+  "move.linux.installed.open": {
+    "message": "Ouvrir Blanc 2",
+    "source": "sha256:a4c26271241d0eed19d78f8d4d77875a577bb3d4b967f1bca09d04fcc28b65e8"
+  },
   "intel.title": {
     "message": "Blanc met fin à la prise en charge des Mac Intel",
     "source": "sha256:7d12b6f5294e0164fbd1b8340a5b9b6b94750be20b410a2c8a4f5a9456fae925"

@@ -30001,6 +30001,342 @@
         }
       }
     },
+    "move.linux.command": {
+      "comment": "Linux: follows what moves to Blanc 2; the command is on the next line. “Apps menu” is the desktop’s list of apps.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 comes as a package. Install it with this command, then open it from your apps menu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 gibt es als Paket. Installiere es mit diesem Befehl und öffne es dann über dein App-Menü."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 se instala como un paquete. Instálalo con este comando y ábrelo desde tu menú de aplicaciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 est fourni sous forme de paquet. Installez-le avec cette commande, puis ouvrez-le depuis votre menu d’applications."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 è un pacchetto. Installalo con questo comando, poi aprilo dal menu delle app."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc 2 vem como um pacote. Instale com este comando e depois abra pelo menu de apps."
+          }
+        }
+      }
+    },
+    "move.linux.download": {
+      "comment": "Linux, for systems without a command. “Download page” is on blanc.day.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 comes as a package. Get it from the Download page, then open it from your apps menu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 gibt es als Paket. Lade es von der Download-Seite und öffne es dann über dein App-Menü."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 se instala como un paquete. Consíguelo en la página de descargas y ábrelo desde tu menú de aplicaciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 est fourni sous forme de paquet. Récupérez-le sur la page de téléchargement, puis ouvrez-le depuis votre menu d’applications."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 è un pacchetto. Scaricalo dalla pagina Download, poi aprilo dal menu delle app."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc 2 vem como um pacote. Baixe na página de download e depois abra pelo menu de apps."
+          }
+        }
+      }
+    },
+    "move.linux.protected": {
+      "comment": "Linux: added to the Blanc 2 dialog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 doesn’t play protected video or music, such as Netflix and Spotify."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 spielt keine geschützten Videos oder Musik ab, etwa von Netflix und Spotify."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 no reproduce vídeos ni música protegidos, como los de Netflix y Spotify."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 ne lit pas les vidéos ni la musique protégées, comme celles de Netflix et Spotify."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 non riproduce video o musica protetti, come quelli di Netflix e Spotify."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc 2 não reproduz vídeos nem músicas protegidos, como os da Netflix e do Spotify."
+          }
+        }
+      }
+    },
+    "move.linux.copy": {
+      "comment": "Button: copies the install command.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Command"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehl kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar el comando"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier la commande"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia comando"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar comando"
+          }
+        }
+      }
+    },
+    "move.linux.openDownload": {
+      "comment": "Button: opens blanc.day’s Download page.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Download Page"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download-Seite öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la página de descargas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la page de téléchargement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri pagina Download"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir página de download"
+          }
+        }
+      }
+    },
+    "move.linux.installed.message": {
+      "comment": "Linux: title once Blanc 2 is installed beside Blanc 1.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 is installed"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 ist installiert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 está instalado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 est installé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 è installato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc 2 está instalado"
+          }
+        }
+      }
+    },
+    "move.linux.installed.detail": {
+      "comment": "{path} is where the older Blanc’s file is.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can delete this older Blanc file: %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst diese ältere Blanc-Datei löschen: %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes eliminar este archivo antiguo de Blanc: %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez supprimer cet ancien fichier Blanc : %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi eliminare questo vecchio file di Blanc: %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode apagar este arquivo antigo do Blanc: %1$@"
+          }
+        }
+      }
+    },
+    "move.linux.installed.open": {
+      "comment": "Button: closes this Blanc and opens Blanc 2.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Blanc 2"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Blanc 2"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Blanc 2"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Blanc 2"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir o Blanc 2"
+          }
+        }
+      }
+    },
     "intel.title": {
       "comment": "Title of a notice on Intel Macs.",
       "extractionState": "manual",

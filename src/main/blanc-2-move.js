@@ -20,9 +20,11 @@ const sameFile = (a, b) => Boolean(a && b)
  * @param {{data: {place: ?number, declinedAt: number}, update: Function}} options.store
  * @param {() => {usesUblock: boolean, hasPasskeys: boolean}} options.context
  * @param {() => boolean} options.canStart false while Blanc 1 has its own update
+ * @param {(words: {offer, asked: boolean, intro: string, notes: string[]}) => Promise} options.instruct
+ *   Linux: shows how to install the package (blanc-2-linux.js)
  */
 function createBlanc2Move({
-  readOffer, store, makeUpdater, showDialog, t, context, canStart,
+  readOffer, store, makeUpdater, showDialog, t, context, canStart, instruct,
   platform = process.platform, arch = process.arch, translated = false,
   fileOrigin = null, now = Date.now, logger = console,
 }) {
@@ -53,15 +55,21 @@ function createBlanc2Move({
     type: 'info', message: t('move.unavailable.message'), detail: t('move.unavailable.detail'),
   });
 
-  async function detail(offer) {
-    const { usesUblock, hasPasskeys } = await context();
-    return [
-      t(offer.signIns ? 'move.ready.detail' : 'move.ready.detailNoSignIns'),
-      t('move.ready.player'),
-      usesUblock && t('move.ready.ublock'),
-      hasPasskeys && !offer.passkeys && t('move.ready.passkeys'),
-    ].filter(Boolean).join('\n\n');
+  // Only what concerns this person.
+  function words(offer) {
+    const { usesUblock, hasPasskeys } = context();
+    return {
+      intro: t(offer.signIns ? 'move.ready.detail' : 'move.ready.detailNoSignIns'),
+      notes: [
+        t(platform === 'linux' ? 'move.linux.protected' : 'move.ready.player'),
+        usesUblock && t('move.ready.ublock'),
+        hasPasskeys && !offer.passkeys && t('move.ready.passkeys'),
+      ].filter(Boolean),
+    };
   }
+
+  // Automatic checks run every half hour: after an answer they wait a week.
+  const rest = () => store.update((data) => { data.declinedAt = now(); });
 
   async function install(current) {
     try {
@@ -75,6 +83,7 @@ function createBlanc2Move({
       await sayUnavailable();
       return;
     }
+    rest(); // should it fail, or a page keep Blanc open
     try {
       await current.updater.install();
     } catch (error) {
@@ -87,6 +96,7 @@ function createBlanc2Move({
     if (asking) return;
     asking = true;
     try {
+      const { intro, notes } = words(current.offer);
       const { response } = await showDialog({
         type: 'info',
         buttons: [t('move.update'), t('move.later')],
@@ -94,10 +104,10 @@ function createBlanc2Move({
         noLink: true, // ordinary buttons on Windows
         cancelId: 1, // Esc and closing mean Not Now; Electron's default is the first button
         message: t('move.ready.message'),
-        detail: await detail(current.offer),
+        detail: [intro, ...notes].join('\n\n'),
       });
       if (response === 0) await install(current);
-      else store.update((data) => { data.declinedAt = now(); });
+      else rest();
     } finally {
       asking = false;
     }
@@ -141,6 +151,16 @@ function createBlanc2Move({
     if (action === 'none') return reason === 'intel' ? 'intel' : 'none';
     if (asking) return 'asked-person';
     if (!canStart()) return 'none';
+    if (action === 'instructions') {
+      asking = true;
+      try {
+        await instruct({ offer, asked, ...words(offer) });
+      } finally {
+        asking = false;
+        rest();
+      }
+      return 'instructions';
+    }
     if (job?.downloading) {
       job.asked ||= asked;
       return 'downloading';

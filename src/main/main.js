@@ -171,6 +171,8 @@ const { setupAutoUpdater, checkForUpdatesManually, isBlanc2Offered } = require('
 const { createBlanc2Move } = require('./blanc-2-move');
 const { createBlanc2Updater } = require('./blanc-2-updater');
 const { createOfferReader } = require('./blanc-2-offer-reader');
+const blanc2Linux = require('./blanc-2-linux');
+const { cleanRelaunchEnvironment } = require('./drm-relaunch');
 const { isIntelMac, shouldShow: shouldShowIntelNotice, showIntelNotice } = require('./intel-notice');
 const {
   sendLaunchPing,
@@ -3192,12 +3194,16 @@ function inviteFriendNow() {
 const thisComputer = () => ({
   platform: process.platform, arch: process.arch, translated: app.runningUnderARM64Translation === true, flavor: FLAVOR,
 });
-function tellIntelMac() {
+const inFrontWindow = (work) => withWindowRuntime(focusedRuntime ?? primaryRuntime, work);
+function askOnFrontWindow(options) {
   const win = (focusedRuntime ?? primaryRuntime)?.window;
+  return win && !win.isDestroyed() ? dialog.showMessageBox(win, options) : dialog.showMessageBox(options);
+}
+function tellIntelMac() {
   return showIntelNotice({
     t: mainI18n.t,
-    showDialog: (options) => (win && !win.isDestroyed() ? dialog.showMessageBox(win, options) : dialog.showMessageBox(options)),
-    openFavorites: () => withWindowRuntime(focusedRuntime ?? primaryRuntime, () => openInternalPage('blanc://bookmarks/')),
+    showDialog: askOnFrontWindow,
+    openFavorites: () => inFrontWindow(() => openInternalPage('blanc://bookmarks/')),
   });
 }
 function scheduleIntelNotice() {
@@ -3208,6 +3214,51 @@ function scheduleIntelNotice() {
     if (isQuitting || !hasLiveWindow()) return;
     store.update((data) => { data.version = app.getVersion(); });
     tellIntelMac().catch(() => {});
+  }, REMINDER_DELAY_MS).unref?.();
+}
+
+// Blanc 2 (blanc-2-move.js) on Linux, where it is a package beside this file.
+let blanc2Store = null;
+const ensureBlanc2Store = () => (blanc2Store ??= new JsonStore('blanc-2-move', { place: null, declinedAt: 0, installedAskedAt: 0 }));
+const blanc2Installed = () => fs.existsSync(blanc2Linux.INSTALL_FOLDER);
+function linuxPackageFamily() {
+  for (const file of ['/etc/os-release', '/usr/lib/os-release']) {
+    try { return blanc2Linux.packageFamily(fs.readFileSync(file, 'utf8')); } catch { /* the next one */ }
+  }
+  return null;
+}
+// This Blanc closes first, so Blanc 2 finds everything saved.
+const openBlanc2 = createAppRestarter({
+  app, webContents, onCancelled: endCancelledRestart,
+  relaunch: () => {
+    spawn(blanc2Linux.LAUNCHER, [], { detached: true, stdio: 'ignore', env: cleanRelaunchEnvironment(process.env) })
+      .on('error', () => {}).unref();
+  },
+});
+const tellBlanc2Installed = () => blanc2Linux.showInstalled({
+  t: mainI18n.t, showDialog: askOnFrontWindow, appImage: process.env.APPIMAGE, openBlanc2,
+});
+async function instructBlanc2({ asked, ...words }) {
+  // At launch scheduleBlanc2InstalledNotice says it, whoever's turn it is.
+  if (blanc2Installed()) return asked ? tellBlanc2Installed() : undefined;
+  return blanc2Linux.showInstructions({
+    ...words,
+    family: linuxPackageFamily(),
+    t: mainI18n.t,
+    showDialog: askOnFrontWindow,
+    copy: (text) => clipboard.writeText(text),
+    openDownload: () => inFrontWindow(() => setActiveTab(createTab('https://blanc.day/download'), { focusContent: true })),
+  });
+}
+function scheduleBlanc2InstalledNotice() {
+  if (process.platform !== 'linux' || !app.isPackaged || isPlayer()) return;
+  setTimeout(() => {
+    const store = ensureBlanc2Store();
+    if (isQuitting || !hasLiveWindow() || !blanc2Linux.installedNoticeDue({
+      platform: process.platform, appImage: process.env.APPIMAGE, installed: blanc2Installed(), askedAt: store.data.installedAskedAt, now: Date.now(),
+    })) return;
+    store.update((data) => { data.installedAskedAt = Date.now(); });
+    tellBlanc2Installed().catch(() => {});
   }, REMINDER_DELAY_MS).unref?.();
 }
 
@@ -7054,12 +7105,13 @@ let isQuitting = false;
 // pages it lost. A new main window clears it: Blanc did not quit after all.
 let sessionHeldForQuit = false;
 let sessionPersistenceSuspended = false;
-const restartApp = createAppRestarter({ app, webContents, beforeRelaunch: drmSupport.beforeRelaunch, onCancelled: () => {
+function endCancelledRestart() {
   isQuitting = false;
   for (const runtime of windowRuntimes.all()) {
     if (runtime.window && !runtime.window.isDestroyed()) { runtime.closing = false; runtime.window.show(); }
   }
-} });
+}
+const restartApp = createAppRestarter({ app, webContents, beforeRelaunch: drmSupport.beforeRelaunch, onCancelled: endCancelledRestart });
 app.on('will-quit', () => {
   for (const snapshot of [...sleepSnapshots.values()]) {
     const wc = snapshot.view?.webContents;
@@ -18765,6 +18817,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     maybeSendLaunchPing();
     scheduleDefaultBrowserReminder();
     scheduleIntelNotice();
+    scheduleBlanc2InstalledNotice();
     maybeOpenWhatsNew().catch(() => {});
 
     // Patron subscription revalidation — off the critical path, after the
@@ -18846,7 +18899,8 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
       t: mainI18n.t,
       // Not a persist: partition, so it lives in memory only.
       readOffer: createOfferReader({ url: offerUrl, getSession: () => session.fromPartition('blanc-2-offer') }),
-      store: new JsonStore('blanc-2-move', { place: null, declinedAt: 0 }),
+      store: ensureBlanc2Store(),
+      instruct: instructBlanc2,
       makeUpdater: (offer) => createBlanc2Updater({ offer, logger: deps.logger, onProgress, holdBlanc1 }),
       translated: thisComputer().translated,
       context: () => ({

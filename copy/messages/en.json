@@ -2731,6 +2731,38 @@
     "message": "Blanc keeps working as before.",
     "note": "Under “Blanc 2 isn’t available right now”."
   },
+  "move.linux.command": {
+    "message": "Blanc 2 comes as a package. Install it with this command, then open it from your apps menu.",
+    "note": "Linux: follows what moves to Blanc 2; the command is on the next line. “Apps menu” is the desktop’s list of apps."
+  },
+  "move.linux.download": {
+    "message": "Blanc 2 comes as a package. Get it from the Download page, then open it from your apps menu.",
+    "note": "Linux, for systems without a command. “Download page” is on blanc.day."
+  },
+  "move.linux.protected": {
+    "message": "Blanc 2 doesn’t play protected video or music, such as Netflix and Spotify.",
+    "note": "Linux: added to the Blanc 2 dialog."
+  },
+  "move.linux.copy": {
+    "message": "Copy Command",
+    "note": "Button: copies the install command."
+  },
+  "move.linux.openDownload": {
+    "message": "Open Download Page",
+    "note": "Button: opens blanc.day’s Download page."
+  },
+  "move.linux.installed.message": {
+    "message": "Blanc 2 is installed",
+    "note": "Linux: title once Blanc 2 is installed beside Blanc 1."
+  },
+  "move.linux.installed.detail": {
+    "message": "You can delete this older Blanc file: {path}",
+    "note": "{path} is where the older Blanc’s file is."
+  },
+  "move.linux.installed.open": {
+    "message": "Open Blanc 2",
+    "note": "Button: closes this Blanc and opens Blanc 2."
+  },
   "intel.title": {
     "message": "Blanc is ending support for Intel Macs",
     "note": "Title of a notice on Intel Macs."

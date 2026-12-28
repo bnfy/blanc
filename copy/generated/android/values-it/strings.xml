@@ -765,6 +765,14 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="move_later">Non ora</string>
     <string name="move_unavailable_message">Blanc 2 al momento non è disponibile</string>
     <string name="move_unavailable_detail">Blanc continua a funzionare come prima.</string>
+    <string name="move_linux_command">Blanc 2 è un pacchetto. Installalo con questo comando, poi aprilo dal menu delle app.</string>
+    <string name="move_linux_download">Blanc 2 è un pacchetto. Scaricalo dalla pagina Download, poi aprilo dal menu delle app.</string>
+    <string name="move_linux_protected">Blanc 2 non riproduce video o musica protetti, come quelli di Netflix e Spotify.</string>
+    <string name="move_linux_copy">Copia comando</string>
+    <string name="move_linux_open_download">Apri pagina Download</string>
+    <string name="move_linux_installed_message">Blanc 2 è installato</string>
+    <string name="move_linux_installed_detail">Puoi eliminare questo vecchio file di Blanc: %1$s</string>
+    <string name="move_linux_installed_open">Apri Blanc 2</string>
     <string name="intel_title">Blanc termina il supporto per i Mac con Intel</string>
     <string name="intel_last">Questa è l’ultima versione di Blanc per i Mac con Intel.</string>
     <string name="intel_detail">Continuerà a funzionare, ma non riceverà più aggiornamenti, nemmeno le correzioni di sicurezza. Ti consigliamo di passare a un browser che supporta ancora il tuo Mac.</string>
