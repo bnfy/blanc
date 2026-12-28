@@ -3,16 +3,26 @@ import Foundation
 /// Links another app hands Blanc (M18 §6, the default-browser prerequisite):
 /// each http(s) link opens in a new, ordinary tab. On a cold launch a link can
 /// arrive before `BlancApp` has made its `TabsManager`, so it waits here and
-/// opens once the manager exists. Other schemes are ignored. The desktop's
+/// opens once the manager exists. The Glance introduction waits in the same queue. The desktop's
 /// pairing QR (`https://blanc.day/pair#CODE`, design 2026-10-28 §7.3) is never
 /// opened: its code waits for Blanc to ask the person first.
 struct IncomingLinks {
+    // Match the entire custom URL. No caller-supplied page, query or fragment
+    // may pass through to an internal document.
+    private static func isGlanceIntro(_ url: URL) -> Bool {
+        url.absoluteString.lowercased() == "blanc-events://glance"
+    }
+
     private struct Link {
         let url: URL
         let shared: Bool
 
         func open(in manager: TabsManager) {
-            manager.openIncomingLink(url, allowAppRedirect: !shared)
+            if isGlanceIntro(url) {
+                manager.openGlanceIntro()
+            } else {
+                manager.openIncomingLink(url, allowAppRedirect: !shared)
+            }
         }
     }
 
@@ -21,7 +31,7 @@ struct IncomingLinks {
     private(set) var pairCode: String?
 
     static func accepts(_ url: URL) -> Bool {
-        SharedLink.isWebURL(url)
+        SharedLink.isWebURL(url) || isGlanceIntro(url)
     }
 
     mutating func receive(_ url: URL, into manager: TabsManager?) {

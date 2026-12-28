@@ -9,7 +9,7 @@ enum BlancPageResolver {
     /// Hosts that map to a bundled `<host>.html`. `auth` is intentionally
     /// excluded (basic-auth is native on iOS, M12).
     static let knownPages: Set<String> = [
-        "newtab", "bookmarks", "history", "downloads", "settings", "error", "shortcuts", "mahjong",
+        "newtab", "bookmarks", "history", "downloads", "settings", "error", "shortcuts", "mahjong", "glance",
     ]
 
     /// Interface languages with a complete catalog, in `src/main/i18n-locales.json`
@@ -65,8 +65,15 @@ enum BlancPageResolver {
         guard !basename.isEmpty else { return nil }
         let range = NSRange(basename.startIndex..., in: basename)
         guard filenamePattern.firstMatch(in: basename, range: range) != nil else { return nil }
+        if host == "glance", !glanceIntroScenes.contains(basename),
+           !["glance.html", "glance.css", "strings.js", "i18n.js", "ios-pages.css",
+             "visual-themes.css", "allo-variable-latin.woff2"].contains(basename) { return nil }
         return basename
     }
+
+    // The Glance introduction shares the Start Page's two built-in scenes, never a
+    // personal wallpaper or the Start Page bridge.
+    static let glanceIntroScenes: Set<String> = ["start-page-kickturn.png", "start-page-kickturn-night.png"]
 
     /// The Start Page is the desktop fork's (`chromium/blanc/android/pages/start`,
     /// bundled as `start/`), as on Android. These files of the iPhone's sit
@@ -87,6 +94,7 @@ enum BlancPageResolver {
     /// The bundle folder a resolved file comes from: `start` for the Start
     /// Page's own files, nil for the bundle's root, `pages` for every other page.
     static func subdirectory(host: String, filename: String) -> String? {
+        if host == "glance", glanceIntroScenes.contains(filename) { return "start" }
         guard host == "newtab" else { return pageRootFiles.contains(filename) ? nil : "pages" }
         return startRootFiles.contains(filename) ? nil : "start"
     }
