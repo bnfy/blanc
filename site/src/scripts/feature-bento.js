@@ -179,7 +179,18 @@ if (dialog && typeof dialog.showModal === 'function') {
   // Chrome can close a modal dialog on Escape without a cancel event (no
   // user activation since it opened, e.g. after a deep link). Tidy up then.
   dialog.addEventListener('close', () => { if (index >= 0) { stop(); finish(); } });
-  dialog.addEventListener('keydown', event => {
+  // On a slow /features#<id> load, the browser jumps to the link's target after
+  // this script has opened its popover, which drops focus onto the page. Put it
+  // back a frame later, once the browser is done, and take arrow keys from the
+  // whole page so one pressed in between still works.
+  dialog.addEventListener('focusout', event => {
+    if (event.relatedTarget) return;
+    requestAnimationFrame(() => {
+      if (dialog.open && !closing && document.activeElement === document.body) dialog.querySelector('.pop-close').focus({ preventScroll: true });
+    });
+  });
+  document.addEventListener('keydown', event => {
+    if (!dialog.open) return;
     if (event.key === 'ArrowRight') { event.preventDefault(); go(1); }
     if (event.key === 'ArrowLeft') { event.preventDefault(); go(-1); }
   });
