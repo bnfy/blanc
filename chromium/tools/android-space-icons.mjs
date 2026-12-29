@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {loadIcons, loadMap, shapes} from './hairline.mjs';
+import {loadIcons, loadMap, optical, shapes} from './hairline.mjs';
 
 const chromium = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(chromium, 'blanc/android/island/res/drawable');
@@ -60,27 +60,7 @@ export function splitPath(d, max = MAX_PATH) {
   return pieces;
 }
 
-// A drawing the map scales about its box's center and moves, so it fills the
-// box like its neighbors (`optical` on an android drawable, with its reason).
-// The coordinates move, not the stroke, so the line keeps the map's weight.
-// Only absolute M, L, C, A and Z, as Hairline draws its paths.
-export function optical(d, {scale, dy = 0}, grid) {
-  const c = grid / 2, x = v => num(c + (v - c) * scale), y = v => num(c + (v - c) * scale + dy);
-  return [...d.matchAll(/([A-Za-z])([^A-Za-z]*)/g)].map(([, op, args]) => {
-    if (!'MLCAZ'.includes(op)) throw Error(`can't scale path data with ${op}: ${d.slice(0, 60)}…`);
-    const n = (args.match(/-?\d*\.?\d+/g) ?? []).map(Number);
-    if (op === 'Z') return 'Z';
-    if (op === 'A') {
-      const out = [];
-      for (let i = 0; i < n.length; i += 7)
-        out.push(num(n[i] * scale), num(n[i + 1] * scale), n[i + 2], n[i + 3], n[i + 4], x(n[i + 5]), y(n[i + 6]));
-      return `A${out.join(' ')}`;
-    }
-    const out = [];
-    for (let i = 0; i < n.length; i += 2) out.push(x(n[i]), y(n[i + 1]));
-    return `${op}${out.join(' ')}`;
-  }).join(' ');
-}
+export {optical};
 
 const GEOMETRY = new Set(['d', 'cx', 'cy', 'r', 'x', 'y', 'width', 'height', 'rx', 'x1', 'y1', 'x2', 'y2']);
 
