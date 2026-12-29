@@ -66,6 +66,10 @@ public final class BlancSettingsScreen {
 
         void setIslandPosition(String value);
 
+        boolean textWrap();
+
+        void setTextWrap(boolean on);
+
         boolean blockerEnabled();
 
         void setBlockerEnabled(boolean on);
@@ -251,11 +255,13 @@ public final class BlancSettingsScreen {
             case "blanc_blocker":
             case "blanc_platform_autofill":
             case "blanc_measure_usage":
+            case "blanc_text_wrap":
                 row = new SwitchPreferenceCompat(context);
                 break;
             case "blanc_autofill_footer":
             case "blanc_blocker_footer":
             case "blanc_measure_usage_footer":
+            case "blanc_text_wrap_footer":
                 // Chromium's explanatory text: no card, and it ends the card above it.
                 row = new TextMessagePreference(context, null);
                 row.setLayoutResource(R.layout.blanc_settings_footer);
@@ -372,6 +378,18 @@ public final class BlancSettingsScreen {
                     host.setUsagePing((Boolean) value);
                     return true;
                 });
+                break;
+            case "blanc_text_wrap":
+                SwitchPreferenceCompat wrap = (SwitchPreferenceCompat) row;
+                wrap.setTitle(R.string.blanc_android_settings_text_wrap);
+                wrap.setChecked(host.textWrap());
+                wrap.setOnPreferenceChangeListener((p, value) -> {
+                    host.setTextWrap((Boolean) value);
+                    return true;
+                });
+                break;
+            case "blanc_text_wrap_footer":
+                row.setSummary(R.string.blanc_android_settings_text_wrap_help);
                 break;
             case "blanc_language":
                 action(row, R.string.blanc_settings_language_label, 0, host::openLanguage);

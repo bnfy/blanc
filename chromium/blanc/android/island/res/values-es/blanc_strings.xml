@@ -246,6 +246,8 @@
     <string name="blanc_android_settings_island_position">Posición de la Island</string>
     <string name="blanc_android_settings_island_position_bottom">Abajo</string>
     <string name="blanc_android_settings_island_position_top">Arriba</string>
+    <string name="blanc_android_settings_text_wrap">Ajuste de texto</string>
+    <string name="blanc_android_settings_text_wrap_help">Al ampliar una página, su texto se ajusta al ancho de la pantalla para que no tengas que desplazarte hacia los lados al leer. Algunos sitios pueden verse distintos mientras están ampliados.</string>
     <string name="blanc_android_settings_more">Más</string>
     <string name="blanc_android_settings_open_source_licenses">Licencias de código abierto</string>
     <string name="blanc_ios_settings_about">Acerca de Blanc</string>

@@ -116,6 +116,15 @@ public class SettingsStoreTest {
     }
 
     @Test
+    public void textWrapIsOffUntilTurnedOn() {
+        assertFalse(mStore.textWrap());
+        mStore.setTextWrap(true);
+        assertTrue(new SettingsStore(mPrefs).textWrap());
+        mStore.setTextWrap(false);
+        assertFalse(mStore.textWrap());
+    }
+
+    @Test
     public void theWalkthroughsFinishedVersionStartsAtZero() {
         assertEquals(0, mStore.walkthroughCompletedVersion());
         mStore.setWalkthroughCompletedVersion(1);

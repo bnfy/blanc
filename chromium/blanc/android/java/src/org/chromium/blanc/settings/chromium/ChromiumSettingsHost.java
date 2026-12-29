@@ -165,6 +165,16 @@ final class ChromiumSettingsHost implements BlancSettingsScreen.Host {
     }
 
     @Override
+    public boolean textWrap() {
+        return mStore.textWrap();
+    }
+
+    @Override
+    public void setTextWrap(boolean on) {
+        mStore.setTextWrap(on);
+    }
+
+    @Override
     public boolean blockerEnabled() {
         return BlockerBridge.profileEnabled();
     }

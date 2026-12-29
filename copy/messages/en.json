@@ -10488,6 +10488,16 @@
     "message": "Bottom",
     "note": "Android Settings → Island position: the Island sits at the bottom of the screen."
   },
+  "android.settings.textWrap": {
+    "message": "Text wrap",
+    "note": "Android Settings → Appearance: switch. After someone zooms into a web page, its text wraps to the width of the screen.",
+    "androidOnly": true
+  },
+  "android.settings.textWrapHelp": {
+    "message": "When you zoom in on a page, its text wraps to fit the screen, so you don’t have to scroll sideways to read. Some sites may look different while you’re zoomed in.",
+    "note": "Android Settings: the explanation under the Text wrap switch.",
+    "androidOnly": true
+  },
   "android.settings.autofill.title": {
     "message": "Autofill passwords",
     "note": "Label for the switch that lets the Android password manager fill forms in Blanc.",

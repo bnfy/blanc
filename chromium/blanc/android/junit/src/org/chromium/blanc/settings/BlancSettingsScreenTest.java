@@ -55,6 +55,7 @@ public class BlancSettingsScreenTest {
     private boolean mAutofillRequested = true;
     private boolean mAutofillAllowed = true;
     private boolean mUsage;
+    private boolean mTextWrap;
 
     private final BlancSettingsScreen.Host mHost = new BlancSettingsScreen.Host() {
         @Override public Context context() { return mActivity; }
@@ -70,6 +71,8 @@ public class BlancSettingsScreenTest {
         @Override public void setSearchEngine(String id) { mEngine = id; mCalls.add("engine " + id); }
         @Override public String islandPosition() { return mPosition; }
         @Override public void setIslandPosition(String value) { mPosition = value; mCalls.add("position " + value); }
+        @Override public boolean textWrap() { return mTextWrap; }
+        @Override public void setTextWrap(boolean on) { mTextWrap = on; mCalls.add("text wrap " + on); }
         @Override public boolean blockerEnabled() { return mBlocker; }
         @Override public void setBlockerEnabled(boolean on) { mBlocker = on; mCalls.add("blocker " + on); }
         @Override public void openSync() { mCalls.add("sync"); }
@@ -129,6 +132,7 @@ public class BlancSettingsScreenTest {
                 "blanc_browsing_section", "blanc_search_engine", "blanc_default_browser",
                 "blanc_platform_autofill", "blanc_choose_password_manager", "blanc_autofill_footer",
                 "blanc_appearance_section", "blanc_theme", "blanc_visual_theme", "blanc_island_position", "blanc_start_page",
+                "blanc_text_wrap", "blanc_text_wrap_footer",
                 "blanc_privacy_section", "blanc_blocker", "blanc_blocker_footer", "blanc_allowed_sites",
                 "blanc_clear_site_data", "blanc_measure_usage", "blanc_measure_usage_footer",
                 "blanc_sync_section", "blanc_sync",
@@ -355,6 +359,19 @@ public class BlancSettingsScreenTest {
         assertNull(row("blanc_default_browser").getSummary());
         row("blanc_default_browser").performClick();
         assertEquals(List.of("default browser"), mCalls);
+    }
+
+    @Test
+    public void textWrapIsOffUntilTurnedOnAndSaysWhatItDoes() {
+        BlancSettingsScreen.apply(mScreen, mHost);
+        SwitchPreferenceCompat wrap = (SwitchPreferenceCompat) row("blanc_text_wrap");
+        assertEquals("Text wrap", wrap.getTitle().toString());
+        assertFalse(wrap.isChecked());
+        assertTrue(row("blanc_text_wrap_footer").getSummary().toString().contains("zoom in"));
+        assertTrue(wrap.callChangeListener(true));
+        assertEquals(List.of("text wrap true"), mCalls);
+        BlancSettingsScreen.apply(mScreen, mHost);
+        assertTrue(((SwitchPreferenceCompat) row("blanc_text_wrap")).isChecked());
     }
 
     @Test
