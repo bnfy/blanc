@@ -18,7 +18,7 @@ async function showIntelNotice({ t, showDialog, openFavorites }) {
     detail: [[t('intel.last'), t('intel.detail')].join(' '), t('intel.favorites')].join('\n\n'),
     buttons: [t('intel.export'), t('dialog.ok')],
     defaultId: 1,
-    cancelId: 1,
+    cancelId: -1, // no Esc: Electron would take Return, and the blue, from OK
   });
   if (response === 0) openFavorites();
 }

@@ -26,7 +26,9 @@ test('the approved words, and Export Favorites opens the Favorites page', async 
   assert.equal(dialog.detail, 'This is the last version of Blanc for Intel Macs. It will keep working, but it won’t get any more updates, including security fixes. We recommend moving to a browser that still supports your Mac.\n\nYou can export your Favorites from the Favorites page to take them with you.');
   assert.deepEqual(dialog.buttons, ['Export Favorites…', 'OK']);
   assert.equal(dialog.defaultId, 1);
-  assert.equal(dialog.cancelId, 1);
+  // On a Mac, Electron gives a button that is both default and cancel only Esc:
+  // Return does nothing, and it isn't blue.
+  assert.equal(dialog.cancelId, -1);
   await show(0);
   assert.equal(opened, 1);
 });
