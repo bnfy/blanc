@@ -23,6 +23,20 @@ enum UITestSeed {
   /// `-BlancUITestTapPage`: sync off, one local page titled "tapped" once tapped.
   static var tapPage: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestTapPage") }
   static let tapPageURL = URL(string: "data:text/html,%3Ctitle%3Eready%3C/title%3E%3Cbody%20style=%22height:100vh;margin:0%22%20onclick=%22document.title='tapped'%22%3E")!
+  /// Fail a local fixture after it settles so a cold content-blocker reload
+  /// can't clear the failure. No simulator network changes are needed.
+  static func loadError(for url: URL?) -> URLError? {
+    let args = ProcessInfo.processInfo.arguments
+    guard (tapPage && url == tapPageURL) || (glance && url?.host == "example.org") else { return nil }
+    let code: URLError.Code
+    if args.contains("-BlancUITestOffline") { code = .notConnectedToInternet }
+    else if args.contains("-BlancUITestTimeout") { code = .timedOut }
+    else { return nil }
+    let address = args.contains("-BlancUITestLocalRetry")
+      ? URL(string: "data:text/html,%3Ctitle%3ERecovered%3C/title%3E")!
+      : URL(string: "https://example.org/private?key=hidden")!
+    return URLError(code, userInfo: [NSURLErrorFailingURLErrorKey: address])
+  }
   /// `-BlancUITestStartPage`: sync off, one tab on the Start Page.
   static var startPage: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestStartPage") }
   /// `-BlancUITestTwoTabs`: sync off, example.com (current) and example.org.

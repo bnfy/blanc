@@ -146,6 +146,11 @@ final class TabNavigationDelegate: NSObject, WKNavigationDelegate {
         settled(navigation)
         applyGlancePresentation(in: webView)
         onFinish?(webView)
+        #if DEBUG
+        if let error = UITestSeed.loadError(for: webView.url) {
+            failedBeforeCommit(error, showing: TabsManager.newTabURL)
+        }
+        #endif
         tab?.probeReader()
         Task { @MainActor [weak tab] in
             await Task.yield()

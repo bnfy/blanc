@@ -528,8 +528,13 @@ struct ContentView: View {
                     // blank white: keep the theme's background instead, or
                     // say why no page came.
                     if let failure = tab.loadFailure {
-                        LoadFailureView(tab: tab, failure: failure,
-                                        style: BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: tab.isPrivate))
+                        let failureStyle = BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: tab.isPrivate)
+                        // A single tab extends under the Island. Keep Retry in
+                        // reach even when the message needs to scroll.
+                        LoadFailureView(tab: tab, failure: failure, style: failureStyle)
+                            .padding(split == nil ? safeArea : EdgeInsets())
+                            .padding(islandAtTop ? .top : .bottom, split == nil ? islandBand : 0)
+                            .background(failureStyle.background)
                     } else if !tab.hasCommitted {
                         style.background.allowsHitTesting(false)
                     }
