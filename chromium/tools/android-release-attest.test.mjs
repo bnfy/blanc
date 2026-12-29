@@ -163,6 +163,24 @@ test('Android SBOM rejects omitted known shipped provenance before signing', asy
   }
   assert.equal(w.calls.filter(c => c.command === 'cosign').length, 0);
 });
+test('Android records the native Allo font separately from its web font and checks the licence', async t => {
+  const mod = await api(), w = fixture(t, mod);
+  const file = 'blanc/android/island/res/font/blanc_allo_variable.ttf';
+  const font = w.inputs.additions.find(c => c.artifactFile === file);
+  assert.equal(font.artifactSha256, sha256(fs.readFileSync(path.join(repo, 'ios/Blanc/Blanc/Fonts/AlloVariable.ttf'))));
+  assert.equal(font.license, 'OFL-1.1');
+  assert.equal(font.version, '1.2.3');
+  assert.equal(font.licenseFiles[0].sha256, sha256(fs.readFileSync(path.join(repo, 'ios/Blanc/Blanc/Fonts/allo-OFL.txt'))));
+  const altered = (command, args, options) => command === 'git' && args.at(-1).endsWith(':chromium/' + file)
+    ? {status: 0, stdout: Buffer.from('other font')} : w.run(command, args, options);
+  assert.throws(() => mod.reviewTemplate(w.record, altered), /native Android Allo differs/);
+  font.licenseFiles = [];
+  w.saveInputs();
+  assert.throws(() => mod.attest(w.work, pins, w.run), /omits tagged licence/);
+  w.inputs.additions = w.inputs.additions.filter(c => c.artifactFile !== file);
+  w.saveInputs();
+  assert.throws(() => mod.attest(w.work, pins, w.run), /missing known Android inventory component/);
+});
 test('Android review refuses a Start Page font whose bytes have no reviewed provenance', async t => {
   const mod = await api(), w = fixture(t, mod);
   const replace = (target, stdout) => (command, args, options) =>

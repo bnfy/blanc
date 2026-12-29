@@ -4,7 +4,6 @@ package org.chromium.blanc.settings;
 
 import android.content.Context;
 import android.content.res.Configuration;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -185,7 +184,7 @@ public final class BlancSettingsScreen {
             super.onBindViewHolder(holder);
             if (holder.findViewById(android.R.id.title) instanceof TextView title) {
                 title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
-                title.setTypeface(Typeface.DEFAULT_BOLD);
+                title.setTextAppearance(R.style.BlancTextSection);
             }
         }
     }
@@ -208,6 +207,41 @@ public final class BlancSettingsScreen {
         }
     }
 
+    // Only preferences created by Blanc bind these appearances. Chromium owns
+    // the other rows on the same screen, including their native dialogs.
+    private static void styleRow(PreferenceViewHolder holder) {
+        if (holder.findViewById(android.R.id.title) instanceof TextView title) {
+            title.setTextAppearance(R.style.BlancTextLabel);
+        }
+        if (holder.findViewById(android.R.id.summary) instanceof TextView summary) {
+            summary.setTextAppearance(R.style.BlancTextBody);
+        }
+    }
+
+    private static final class PlainRow extends Preference {
+        PlainRow(Context context) {
+            super(context);
+        }
+
+        @Override
+        public void onBindViewHolder(PreferenceViewHolder holder) {
+            super.onBindViewHolder(holder);
+            styleRow(holder);
+        }
+    }
+
+    private static class ChoiceRow extends ListPreference {
+        ChoiceRow(Context context) {
+            super(context);
+        }
+
+        @Override
+        public void onBindViewHolder(PreferenceViewHolder holder) {
+            super.onBindViewHolder(holder);
+            styleRow(holder);
+        }
+    }
+
     private static final class SwitchRow extends SwitchPreferenceCompat {
         SwitchRow(Context context) {
             super(context);
@@ -216,12 +250,13 @@ public final class BlancSettingsScreen {
         @Override
         public void onBindViewHolder(PreferenceViewHolder holder) {
             super.onBindViewHolder(holder);
+            styleRow(holder);
             fitWidget(holder);
         }
     }
 
     /** The preview follows the saved preference. The native single-choice dialog owns edits. */
-    private static final class PositionPreference extends ListPreference {
+    private static final class PositionPreference extends ChoiceRow {
         private String mScheme = VisualThemes.DEFAULT;
 
         PositionPreference(Context context) {
@@ -283,7 +318,7 @@ public final class BlancSettingsScreen {
                 break;
             case "blanc_search_engine":
             case "blanc_theme":
-                row = new ListPreference(context);
+                row = new ChoiceRow(context);
                 break;
             case "blanc_blocker":
             case "blanc_platform_autofill":
@@ -300,7 +335,7 @@ public final class BlancSettingsScreen {
                 row.setLayoutResource(R.layout.blanc_settings_footer);
                 break;
             default:
-                row = new Preference(context);
+                row = key.equals("blanc_header") ? new Preference(context) : new PlainRow(context);
                 break;
         }
         row.setKey(key);

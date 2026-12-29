@@ -518,10 +518,13 @@ public class PaletteSheetTest {
     // than an ellipsis. A tap puts it in the field to edit; TalkBack (or a long press) offers Copy
     // Link; typing sets it aside and clearing the field brings it back.
     @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     public void theSearchRowStartsWithTheAddressPill() {
         PaletteSheet sheet = show();
         assertEquals(PaletteSheet.RowKind.HEADING, sheet.rows().get(0).kind);
         TextView pill = sheet.urlPill();
+        assertEquals("'clig' 0, 'calt' 0", pill.getFontFeatureSettings());
+        assertEquals(pill.getFontFeatureSettings(), sheet.field().getFontFeatureSettings());
         assertEquals(View.VISIBLE, pill.getVisibility());
         assertEquals("https://example.com/", pill.getText().toString());
         assertNull("a long address fades, not an ellipsis", pill.getEllipsize());

@@ -115,10 +115,16 @@ public class TabGridTest {
     }
 
     @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     public void theHeaderNamesTheOpenTabsAndDoneCloses() {
         TabGrid grid = show();
         assertEquals("Open tabs", grid.title().getText().toString());
         assertEquals("3", grid.count().getText().toString());
+        assertEquals("'clig' 0, 'calt' 0, 'ss01' 1, 'ss05' 1", grid.title().getFontFeatureSettings());
+        assertEquals("'clig' 0, 'calt' 0, 'tnum' 1", grid.count().getFontFeatureSettings());
+        var paint = grid.count().getPaint();
+        assertEquals(paint.measureText("11"), paint.measureText("88"), 0.01f);
+        assertTrue(paint.measureText("10") > paint.measureText("9"));
         grid.doneButton().performClick();
         assertFalse(grid.isShowing());
     }
