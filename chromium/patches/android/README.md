@@ -25,7 +25,8 @@ in the lane file in its place. Numbering starts at 0101.
   (`//blanc/android:blanc_android_junit_tests`) in the root build.
 - `0104-android-island.patch`: hides Chrome's toolbar behind one HIDDEN
   browser-controls delegate, keeps its view invisible from the start (the
-  delegate only moves it away once a page has drawn) and creates Blanc's Island
+  delegate only moves it away once a page has drawn), hides Chrome's loading bar
+  over the page (the Island has its own) and creates Blanc's Island
   (`//blanc/android:island_ui_java`) in `TabbedRootUiCoordinator`.
 - `0112-android-top-color.patch`: colors the status bar with what's drawn at the
   page's top, as Safari does: `ChromeTabbedActivity.getBaseStatusBarColor` asks

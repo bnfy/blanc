@@ -45,6 +45,7 @@ test("android never shows Chrome's own toolbar or bottom bar", () => {
   const island = read('patches/android/0104-android-island.patch');
   assert.match(island, /BrowserControlsState\.HIDDEN\)\);\n(?:\+ *\/\/.*\n)+\+ +browserControlsManager\.hideAndroidControlsAndClearOldToken\(/);
   assert.match(island, /\+ +if \(mControlContainer != null\) mControlContainer\.setVisibility\(View\.INVISIBLE\);/);
+  assert.match(island, /toolbar_progress_bar_container\);\n\+ +if \(progressBar != null\) progressBar\.setVisibility\(View\.INVISIBLE\);/);
   // Under the Island, the strip takes the page area's color; a page without one yet left it black.
   const strip = read('patches/android/0137-android-navigation-bar-color.patch');
   assert.equal(strip.match(/^\+ +return ThemeUtils\.getBackgroundColor\(mActiveTab\);$/gm)?.length, 2);

@@ -29,7 +29,7 @@ index 03c19b4..5ea3300 100644
              assumeNonNull(mSwipeRefreshLayout);
              attachSwipeRefreshLayoutIfNecessary();
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
-index e18d158..9a14f96 100644
+index e18d158..ff845cf 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 @@ -56,6 +56,7 @@ import org.chromium.base.version_info.VersionInfo;
@@ -85,7 +85,17 @@ index e18d158..9a14f96 100644
          if (OpenInAppUtils.isOpenInAppAvailable()) {
              assert mControlContainer != null;
  
-@@ -1322,9 +1347,495 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
+@@ -1168,6 +1193,9 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
+         }
+ 
+         super.initializeToolbar();
++        // Blanc (patch 0104): the Island shows a page's progress; Chrome's bar drew a line over it.
++        View progressBar = mActivity.findViewById(R.id.toolbar_progress_bar_container);
++        if (progressBar != null) progressBar.setVisibility(View.INVISIBLE);
+         if (mControlContainer != null) {
+             mControlContainer.setIsVerticalTabsActiveSupplier(mIsVerticalTabsActiveSupplier);
+             mControlContainer.setVerticalTabsContainerWidthSupplier(mVerticalTabsWidthSupplier);
+@@ -1322,9 +1350,495 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
          }
      }
  
@@ -581,7 +591,7 @@ index e18d158..9a14f96 100644
          assert mLayoutManager != null;
  
          if (ChromeFeatureList.isEnabled(ChromeFeatureList.IN_APP_UPDATE_FLOW)) {
-@@ -3113,9 +3624,8 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
+@@ -3113,9 +3627,8 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
                  new NotificationPermissionController(
                          mWindowAndroid, rationaleUIDelegateSupplier, profile);
          NotificationPermissionController.attach(mWindowAndroid, mNotificationPermissionController);
