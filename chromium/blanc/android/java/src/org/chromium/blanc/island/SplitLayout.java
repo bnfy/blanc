@@ -119,7 +119,32 @@ public final class SplitLayout extends FrameLayout {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
+    /**
+     * The left and right margins that keep the Island over the main page. A page too narrow for the
+     * Island gives it `min` from its own side of the window.
+     */
+    static int[] islandMargins(int left, int right, int width, int barLeft, int barRight, int min) {
+        int before = Math.max(barLeft, left);
+        int after = Math.max(barRight, width - right);
+        int missing = min - (width - before - after);
+        if (missing > 0) {
+            if (left <= width - right) after = Math.max(barRight, after - missing);
+            else before = Math.max(barLeft, before - missing);
+        }
+        return new int[] {before, after};
+    }
+
     float fraction() { return mFraction; }
+
+    /** The main page's place in the window while the pages are side by side, or null. */
+    @Nullable Rect besidePane() {
+        if (!mAcross || mActive.isEmpty()) return null;
+        int[] at = new int[2];
+        getLocationInWindow(at);
+        Rect pane = new Rect(mActive);
+        pane.offset(at[0], at[1]);
+        return pane;
+    }
 
     void resize(float fraction) {
         if (!Float.isFinite(fraction)) return;

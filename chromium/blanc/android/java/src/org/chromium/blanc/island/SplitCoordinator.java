@@ -23,6 +23,9 @@ import org.chromium.ui.base.ActivityWindowAndroid;
 import org.chromium.ui.base.IntentRequestTracker;
 import org.chromium.ui.base.WindowAndroid;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * One split per window. Chromium keeps ownership of both tabs. The selected tab always runs in
  * the ordinary compositor, with the usual input, permission prompts, history and Island. Its
@@ -30,16 +33,42 @@ import org.chromium.ui.base.WindowAndroid;
  */
 @NullMarked
 final class SplitCoordinator implements TabGrid.Splits {
+    // Dark mode and folding make Chromium rebuild the window and hand its tabs to the new one. The split
+    // waits here meanwhile, under its main tab's id.
+    private static final Map<Integer, Kept> sKept = new HashMap<>();
+    private static final int RETRY_MS = 100;
+    private static final int RETRIES = 30;
+
+    private record Kept(int active, int other, boolean first, float ratio) {}
+
     private final Activity mActivity;
     private final TabModelSelector mSelector;
     private final IslandCoordinator.Callbacks mCallbacks;
+    private final Runnable mPaneMoved;
+    private final Runnable mRestore = this::tryRestore;
     private @Nullable Pair mPair;
+    private @Nullable Kept mKept;
+    private boolean mStarted;
+    private int mTries;
     private int mGeneration;
 
-    SplitCoordinator(Activity activity, TabModelSelector selector, IslandCoordinator.Callbacks callbacks) {
+    /** @param paneMoved runs when {@link #mainPane} may have changed, possibly inside a layout pass. */
+    SplitCoordinator(Activity activity, TabModelSelector selector,
+            IslandCoordinator.Callbacks callbacks, Runnable paneMoved) {
         mActivity = activity;
         mSelector = selector;
         mCallbacks = callbacks;
+        mPaneMoved = paneMoved;
+    }
+
+    /** Where the main page is in the window while the pages are side by side, or null. */
+    @Nullable Rect mainPane() {
+        Pair pair = mPair;
+        return pair == null ? null : pair.layout.besidePane();
+    }
+
+    boolean showing() {
+        return mPair != null;
     }
 
     @Override
@@ -66,6 +95,7 @@ final class SplitCoordinator implements TabGrid.Splits {
             return;
         }
         if (first == null || second == null || !canPair(first, second)) return;
+        mKept = null;
         end();
         show(first, second, true, .5f);
     }
@@ -101,7 +131,7 @@ final class SplitCoordinator implements TabGrid.Splits {
         // The departing Reader view can disappear during selection. Post on the window and
         // resolve the ordinary page holder only once the selected tab has taken over.
         mActivity.getWindow().getDecorView().postOnAnimation(() -> {
-            if (generation != mGeneration || mActivity.isFinishing() || mActivity.isDestroyed()
+            if (generation != mGeneration || mPair != null || mActivity.isFinishing() || mActivity.isDestroyed()
                     || mSelector.getCurrentTab() != active || !canPair(active, other)
                     || active.isHidden() || !other.isHidden() || mCallbacks.readerPage(active) != null) return;
             View pages = mCallbacks.pageView();
@@ -125,6 +155,41 @@ final class SplitCoordinator implements TabGrid.Splits {
     void changed(@Nullable Tab current) {
         Pair pair = mPair;
         if (pair != null && (current != pair.active || mCallbacks.readerPage(current) != null)) end();
+        if (current == null) return;
+        if (!mStarted) {
+            mStarted = true;
+            mKept = sKept.remove(current.getId());
+        } else if (mKept != null && mKept.active() != current.getId()) {
+            mKept = null;
+        }
+        restore();
+    }
+
+    /** Brings back the split this window had before it was rebuilt, once its tabs are here and shown. */
+    void restore() {
+        if (mKept == null) return;
+        mTries = RETRIES;
+        tryRestore();
+    }
+
+    private void tryRestore() {
+        Kept kept = mKept;
+        View decor = mActivity.getWindow().getDecorView();
+        decor.removeCallbacks(mRestore);
+        if (mPair != null) mKept = null;
+        if (kept == null || mPair != null || mActivity.isFinishing() || mActivity.isDestroyed()) return;
+        Tab active = mSelector.getTabById(kept.active());
+        Tab other = mSelector.getTabById(kept.other());
+        if (active != null && other != null && mSelector.getCurrentTab() == active
+                && !active.isHidden() && other.isHidden()) {
+            show(active, other, kept.first(), kept.ratio());
+        }
+        if (mTries-- > 0) decor.postDelayed(mRestore, RETRY_MS);
+    }
+
+    void destroy() {
+        mKept = null;
+        end();
     }
 
     void appearanceChanged() {
@@ -139,7 +204,13 @@ final class SplitCoordinator implements TabGrid.Splits {
         mGeneration++;
         Pair pair = mPair;
         mPair = null;
-        if (pair != null) pair.detach();
+        if (pair == null) return;
+        if (mSelector.isReparentingInProgress()) {
+            sKept.put(pair.active.getId(), new Kept(pair.active.getId(), pair.other.getId(),
+                    pair.first, pair.layout.fraction()));
+        }
+        pair.detach();
+        mPaneMoved.run();
     }
 
     private final class Pair implements SplitLayout.Actions, TabObserver {
@@ -211,6 +282,7 @@ final class SplitCoordinator implements TabGrid.Splits {
             margins(saved.left + rect.left, saved.top + rect.top,
                     saved.right + layout.getWidth() - rect.right,
                     saved.bottom + layout.getHeight() - rect.bottom);
+            mPaneMoved.run();
         }
 
         private void fitOther() {
