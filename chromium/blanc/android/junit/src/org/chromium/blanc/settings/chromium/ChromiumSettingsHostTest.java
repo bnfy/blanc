@@ -11,6 +11,7 @@ import android.app.Activity;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.annotation.Config;
 
 import org.chromium.base.test.BaseRobolectricTestRunner;
@@ -24,7 +25,7 @@ public class ChromiumSettingsHostTest {
 
     @Test
     public void colorSchemeIsIndependentOfNightMode() {
-        Activity activity = mock(Activity.class);
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         ChromiumSettingsHost host = new ChromiumSettingsHost(activity, () -> null, () -> {}, false, () -> {});
         host.setTheme("dark");
         host.setVisualTheme("sage");

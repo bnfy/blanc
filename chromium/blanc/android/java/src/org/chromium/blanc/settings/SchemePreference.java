@@ -116,7 +116,8 @@ final class SchemePreference extends ListPreference {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            float w = getWidth(), h = getHeight();
+            float w = getWidth();
+            float h = getHeight();
             mPaint.setStyle(Paint.Style.FILL);
             window(canvas, mDay, w, h);
             canvas.save();
