@@ -6507,6 +6507,22 @@
     "message": "Seite konnte nicht geladen werden",
     "source": "sha256:4b60a201af2e3a025805c863b3b49a4717e7d841161c9dd1a19f02b81591df97"
   },
+  "error.offline.title": {
+    "message": "Du bist offline",
+    "source": "sha256:4428b49a4f5ae635084b7bd520207ac68f0a0b3b8bbb206d3ec493473f98bf94"
+  },
+  "error.offline.detail": {
+    "message": "Prüfe dein WLAN oder deine mobilen Daten und versuche es erneut.",
+    "source": "sha256:cd19594efeb11a9fda08d4b0f6d8c14f529c531fb642f9e04fa9ec834753e4c4"
+  },
+  "error.timeout.detail": {
+    "message": "Die Antwort der Website hat zu lange gedauert. Versuche es gleich noch einmal.",
+    "source": "sha256:f91ec7e0b76f9b98f474b8a19478c1e10e8c3aede88cb8654ff4906cdcded0a3"
+  },
+  "error.host.detail": {
+    "message": "Prüfe die Webadresse auf Tippfehler und versuche es erneut.",
+    "source": "sha256:8c3076c6e06c1630578a3a37092a656193484d912e8318acc00f3987ca114502"
+  },
   "error.title": {
     "message": "Diese Seite wurde nicht geladen",
     "source": "sha256:0bd93847c66ed088cda1e6e168c210fbc10b953afd0138c37b893bbfcedf97d3"

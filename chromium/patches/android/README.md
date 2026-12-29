@@ -227,6 +227,10 @@ in the lane file in its place. Numbering starts at 0101.
 - `0138-android-no-toolbar-layer.patch`: the page's layers hold a drawn copy of Chrome's toolbar and
   loading bar, which came into view when the "No internet connection" strip slid in. It's never drawn
   in a tab (`TopToolbarOverlayMediator`); a Custom Tab, opened by another app, keeps its toolbar.
+- `0139-android-error-pages.patch`: top-level network errors use Blanc illustrations and Material
+  buttons above the Island. Chromium still supplies the localized diagnosis, details, reload and
+  offline saving actions. Tap the disconnected plug to reveal the usual offline game. Embedded
+  frames, chrome://dino and security warnings keep their own layouts.
 
 A Chromium file dropped from the lane keeps its applied edits in an existing
 checkout: restore it with `git checkout` there. A Blanc file the source drops or
