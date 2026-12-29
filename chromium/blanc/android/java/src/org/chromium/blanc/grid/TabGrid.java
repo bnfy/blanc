@@ -10,7 +10,6 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
@@ -162,8 +161,7 @@ public final class TabGrid extends Dialog {
         mSpaceTile = new FrameLayout(activity);
         mSpaceTile.setPaddingRelative(0, 0, dp(10), 0);
         header.addView(mSpaceTile);
-        mTitle = text(activity.getString(R.string.blanc_ios_tabs_open_tabs), 24, mStyle.text);
-        mTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        mTitle = text(activity.getString(R.string.blanc_ios_tabs_open_tabs), 24, mStyle.text, R.style.BlancTextDisplay);
         mTitle.setMaxLines(1);
         mTitle.setAccessibilityHeading(true);
         mCount = TabAppearance.count(activity, 0, mStyle.text);
@@ -173,8 +171,7 @@ public final class TabGrid extends Dialog {
         countLp.setMarginStart(dp(8));
         countLp.setMarginEnd(dp(12));
         header.addView(mCount, countLp);
-        mDone = text(activity.getString(R.string.blanc_ws_editor_done), 16, mStyle.text);
-        mDone.setTypeface(Typeface.DEFAULT_BOLD);
+        mDone = text(activity.getString(R.string.blanc_ws_editor_done), 16, mStyle.text, R.style.BlancTextAction);
         mDone.setGravity(Gravity.CENTER);
         mDone.setMinWidth(dp(48));
         mDone.setMinHeight(dp(48));
@@ -198,8 +195,7 @@ public final class TabGrid extends Dialog {
         scroll.addView(mContent);
         root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
-        mNewTab = text(activity.getString(R.string.blanc_tab_new), 16, mStyle.text);
-        mNewTab.setTypeface(Typeface.DEFAULT_BOLD);
+        mNewTab = text(activity.getString(R.string.blanc_tab_new), 16, mStyle.text, R.style.BlancTextAction);
         mNewTab.setGravity(Gravity.CENTER);
         mNewTab.setPadding(dp(22), 0, dp(22), 0);
         mNewTab.setMinHeight(dp(52));
@@ -437,8 +433,7 @@ public final class TabGrid extends Dialog {
         if (!privateTabs.isEmpty()) {
             String heading = mActivity.getString(R.string.blanc_pill_private_chip);
             mHeadings.add(heading);
-            TextView view = text(heading, 15, mStyle.text);
-            view.setTypeface(Typeface.DEFAULT_BOLD);
+            TextView view = text(heading, 15, mStyle.text, R.style.BlancTextSection);
             view.setPadding(0, dp(12), 0, dp(12));
             mContent.addView(view);
             cards(privateTabs);
@@ -460,8 +455,7 @@ public final class TabGrid extends Dialog {
         LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(10), dp(10));
         dotLp.setMarginEnd(dp(10));
         header.addView(dot, dotLp);
-        TextView name = text(group.name, 15, mStyle.text);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView name = text(group.name, 15, mStyle.text, R.style.BlancTextSection);
         header.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         header.addView(TabAppearance.count(mActivity, count, mStyle.text));
         ImageView fold = icon(group.collapsed ? R.drawable.blanc_palette_chevron_right : R.drawable.blanc_palette_chevron_down);
@@ -599,8 +593,7 @@ public final class TabGrid extends Dialog {
             placeholder = symbol;
         } else {
             // Never fetch a site's icon just to show a sleeping tab.
-            TextView initial = text(title.substring(0, title.offsetByCodePoints(0, 1)), 26, mStyle.text);
-            initial.setTypeface(Typeface.DEFAULT_BOLD);
+            TextView initial = text(title.substring(0, title.offsetByCodePoints(0, 1)), 26, mStyle.text, R.style.BlancTextDisplay);
             initial.setGravity(Gravity.CENTER);
             initial.setBackground(TabAppearance.surface(TabAppearance.tint(mStyle.text, 0x0C), dp(16)));
             placeholder = initial;
@@ -638,8 +631,7 @@ public final class TabGrid extends Dialog {
         }
         column.addView(picture, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView name = text(title, 14, mStyle.text);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView name = text(title, 14, mStyle.text, R.style.BlancTextAction);
         name.setPadding(0, dp(8), 0, 0);
         if (tab.privateTab) {
             name.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.blanc_grid_private, 0, 0, 0);
@@ -881,7 +873,12 @@ public final class TabGrid extends Dialog {
     }
 
     private TextView text(String value, int sp, int color) {
+        return text(value, sp, color, R.style.BlancTextBody);
+    }
+
+    private TextView text(String value, int sp, int color, int appearance) {
         TextView view = new TextView(mActivity);
+        view.setTextAppearance(appearance);
         view.setText(value);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         view.setTextColor(color);

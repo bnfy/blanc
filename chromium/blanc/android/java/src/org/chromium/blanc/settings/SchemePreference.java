@@ -6,7 +6,6 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -56,7 +55,7 @@ final class SchemePreference extends ListPreference {
             boolean selected = VisualThemes.IDS.get(i).equals(getValue());
             RadioButton button = (RadioButton) tile.getChildAt(1);
             button.setChecked(selected);
-            button.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            button.setTextAppearance(selected ? R.style.BlancTextAction : R.style.BlancTextLabel);
             tile.getChildAt(0).setSelected(selected);
         }
     }

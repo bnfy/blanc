@@ -203,6 +203,7 @@ public final class SharedSpacesSheet {
         group.setOrientation(RadioGroup.HORIZONTAL);
         for (String mode : new String[] {"rejoin", "copy"}) {
             RadioButton button = new RadioButton(mView.context);
+            button.setTextAppearance(R.style.BlancTextAction);
             button.setId(View.generateViewId());
             button.setText("rejoin".equals(mode) ? R.string.blanc_shared_spaces_rejoin : R.string.blanc_shared_spaces_copy);
             button.setMinHeight(mView.dp(48));

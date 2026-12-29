@@ -6,7 +6,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -75,7 +74,7 @@ public final class SplitLayout extends FrameLayout {
         mSite = new TextView(context);
         mSite.setTextColor(style.text);
         mSite.setTextSize(14);
-        mSite.setTypeface(Typeface.DEFAULT_BOLD);
+        mSite.setTextAppearance(R.style.BlancTextAction);
         mSite.setSingleLine();
         mSite.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         mSite.setGravity(Gravity.CENTER_VERTICAL);

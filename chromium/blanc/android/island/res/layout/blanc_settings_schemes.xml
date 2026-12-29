@@ -8,6 +8,7 @@
     android:paddingVertical="@dimen/blanc_settings_scheme_gap">
 
     <TextView
+        style="@style/BlancTextLabel"
         android:id="@android:id/title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -5,7 +5,6 @@ package org.chromium.blanc.island;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Typeface;
 import android.os.Build;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -63,7 +62,7 @@ public final class IslandNotice extends LinearLayout {
         mMessage = new TextView(context);
         mMessage.setPaddingRelative(dp(10), 0, 0, 0);
         mMessage.setTextSize(14);
-        mMessage.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        mMessage.setTextAppearance(R.style.BlancTextLabel);
         mMessage.setMaxLines(3);
         mMessage.setEllipsize(TextUtils.TruncateAt.END);
         mMessage.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);

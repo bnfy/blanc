@@ -7,7 +7,6 @@ import android.app.Dialog;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
@@ -225,7 +224,12 @@ public final class SpacesCard {
     }
 
     private TextView text(String value, int sp) {
+        return text(value, sp, R.style.BlancTextBody);
+    }
+
+    private TextView text(String value, int sp, int appearance) {
         TextView view = new TextView(mActivity);
+        view.setTextAppearance(appearance);
         view.setText(value);
         view.setTextColor(mStyle.text);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
@@ -234,8 +238,7 @@ public final class SpacesCard {
     }
 
     private TextView action(String label, View.OnClickListener click) {
-        TextView view = text(label, 15);
-        view.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView view = text(label, 15, R.style.BlancTextAction);
         view.setGravity(Gravity.CENTER);
         view.setPadding(dp(14), dp(6), dp(14), dp(6));
         view.setMinHeight(dp(48));
@@ -253,8 +256,7 @@ public final class SpacesCard {
     }
 
     private TextView heading(int title, int size) {
-        TextView label = text(mActivity.getString(title), size);
-        label.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+        TextView label = text(mActivity.getString(title), size, R.style.BlancTextDisplay);
         label.setAccessibilityHeading(true);
         return label;
     }
@@ -360,8 +362,7 @@ public final class SpacesCard {
         LinearLayout labels = new LinearLayout(mActivity);
         labels.setOrientation(LinearLayout.VERTICAL);
         labels.setPaddingRelative(dp(12), 0, dp(mEditing ? 4 : 12), 0);
-        TextView label = text(name, 16);
-        label.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView label = text(name, 16, R.style.BlancTextAction);
         label.setMaxLines(1);
         label.setEllipsize(TextUtils.TruncateAt.END);
         label.setPadding(0, 0, 0, 0);
@@ -432,7 +433,7 @@ public final class SpacesCard {
         View tile = tile(mActivity, entry.space.color, entry.space.symbol, dp(30));
         tile.setAlpha(0.6f);
         row.addView(tile, new LinearLayout.LayoutParams(dp(30), dp(30)));
-        TextView label = text(entry.space.name, 16);
+        TextView label = text(entry.space.name, 16, R.style.BlancTextLabel);
         label.setPadding(dp(12), 0, dp(12), 0);
         label.setMaxLines(1);
         label.setEllipsize(TextUtils.TruncateAt.END);
@@ -481,8 +482,8 @@ public final class SpacesCard {
         if (sMarks != null) sMarks.addRemote(mActivity, mList, mDialog::dismiss);
         if (mEditing && !deleted.isEmpty()) {
             TextView heading = text(mActivity.getResources().getQuantityString(R.plurals.blanc_ws_list_recently_deleted,
-                    deleted.size(), deleted.size()), 13);
-            heading.setTypeface(Typeface.DEFAULT_BOLD);
+                    deleted.size(), deleted.size()), 13,
+                    R.style.BlancTextSection);
             heading.setTextColor(secondary());
             mList.addView(heading);
             for (Deleted entry : deleted) deletedRow(entry);
@@ -555,6 +556,7 @@ public final class SpacesCard {
         ImageView preview = tile(mActivity, color[0], symbol[0], dp(48));
         identity.addView(preview, new LinearLayout.LayoutParams(dp(48), dp(48)));
         EditText name = new EditText(mActivity);
+        name.setTextAppearance(R.style.BlancTextBody);
         name.setHint(R.string.blanc_ws_editor_name);
         name.setTextColor(mStyle.text);
         name.setHintTextColor(secondary());

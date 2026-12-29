@@ -2,6 +2,7 @@
 <!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
 <!-- A step's second action: plain text under the main one (Browse without pairing, Not now). -->
 <Button xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/BlancTextAction"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/blanc_walkthrough_line_gap"

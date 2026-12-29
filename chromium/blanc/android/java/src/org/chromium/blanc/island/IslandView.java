@@ -14,7 +14,6 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
@@ -193,7 +192,7 @@ public class IslandView extends LinearLayout {
         mDomain.setAlpha(state.startPage ? PLACEHOLDER_ALPHA : 1f);
         // #1472: the site in SemiBold, as Safari draws its address, so it holds up over busy pages;
         // the Start Page's placeholder stays regular.
-        mDomain.setTypeface(Typeface.create(Typeface.DEFAULT, siteWeight(state.startPage), false));
+        mDomain.setTextAppearance(siteAppearance(state.startPage));
         // No Reload on the Island (#1463): the page menu and pull to refresh reload. Stop takes New
         // tab's place while a page loads (#1682), so the Island never changes width for a load; New
         // tab is in the page menu meanwhile.
@@ -361,8 +360,8 @@ public class IslandView extends LinearLayout {
     }
 
     /** The site's weight: SemiBold, or regular for the Start Page's placeholder (#1472). */
-    static int siteWeight(boolean startPage) {
-        return startPage ? 400 : 600;
+    static int siteAppearance(boolean startPage) {
+        return startPage ? R.style.BlancTextBody : R.style.BlancTextAction;
     }
 
     /** The current page's load, for the line along the Island's outer edge (#1445). */

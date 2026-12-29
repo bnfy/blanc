@@ -24,7 +24,7 @@ export function blancResourceTargets(gn, prefix) {
     const body = gn.slice(match.index, end).split('\n').filter(line => !line.trim().startsWith('#')).join('\n');
     const sources = [...body.matchAll(/"([^"]+)"/g)].map(m => m[1])
       .filter(s => !s.includes(':'))
-      .map(s => s.startsWith('//blanc/android/') ? s.slice('//blanc/'.length) : prefix && !s.startsWith('/') && !s.startsWith(':') && /\.(xml|png|webp)$/.test(s) ? `${prefix}/${s}` : null)
+      .map(s => s.startsWith('//blanc/android/') ? s.slice('//blanc/'.length) : prefix && !s.startsWith('/') && !s.startsWith(':') && /\.(xml|png|webp|ttf)$/.test(s) ? `${prefix}/${s}` : null)
       .filter(Boolean);
     if (sources.length) targets.push({name: match[1], sources});
   }
@@ -51,11 +51,11 @@ export function unlisted(target, blancDir) {
 test('the finder reports a file in a listed folder that the target leaves out', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-res-fixture-'));
   try {
-    for (const f of ['android/res/values/a.xml', 'android/res/values-de/b.xml', 'android/res/values/deep/c.xml']) {
+    for (const f of ['android/res/values/a.xml', 'android/res/font/a.ttf', 'android/res/values-de/b.xml', 'android/res/values/deep/c.xml']) {
       fs.mkdirSync(path.dirname(path.join(dir, f)), {recursive: true}); fs.writeFileSync(path.join(dir, f), '');
     }
-    const [target] = blancResourceTargets('android_resources("t") {\n sources = [ "//blanc/android/res/values/a.xml" ]\n deps = [ "//blanc/android/res:other" ]\n}\n');
-    assert.deepEqual(target.sources, ['android/res/values/a.xml']);
+    const [target] = blancResourceTargets('android_resources("t") {\n sources = [ "//blanc/android/res/values/a.xml", "res/font/a.ttf" ]\n deps = [ "//blanc/android/res:other" ]\n}\n', 'android');
+    assert.deepEqual(target.sources, ['android/res/values/a.xml', 'android/res/font/a.ttf']);
     assert.deepEqual(unlisted(target, dir).sort(), ['t: android/res/values-de/b.xml', 't: android/res/values/deep/c.xml']);
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });

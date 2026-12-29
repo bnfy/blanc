@@ -2,6 +2,7 @@
 <!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
 <!-- The filled primary action uses the current Material theme. -->
 <Button xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/BlancTextAction"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/blanc_walkthrough_primary"
@@ -12,5 +13,4 @@
     android:gravity="center"
     android:minHeight="@dimen/blanc_walkthrough_primary_height"
     android:textColor="?attr/colorOnPrimary"
-    android:textSize="@dimen/blanc_walkthrough_button_size"
-    android:textStyle="bold" />
+    android:textSize="@dimen/blanc_walkthrough_button_size" />

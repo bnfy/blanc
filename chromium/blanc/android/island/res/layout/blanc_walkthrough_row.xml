@@ -11,6 +11,7 @@
     android:paddingVertical="@dimen/blanc_sync_row_padding_vertical">
 
     <TextView
+        style="@style/BlancTextLabel"
         android:id="@+id/blanc_walkthrough_label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -20,12 +21,12 @@
         android:textSize="@dimen/blanc_sync_row_title_size" />
 
     <TextView
+        style="@style/BlancTextCount"
         android:id="@+id/blanc_walkthrough_count"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textColor="?attr/colorOnSurface"
         android:textSize="@dimen/blanc_sync_row_title_size"
-        android:textStyle="bold"
         android:visibility="gone" />
 
     <Switch

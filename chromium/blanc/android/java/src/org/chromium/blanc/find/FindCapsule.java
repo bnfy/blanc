@@ -7,7 +7,6 @@ import android.app.Dialog;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
@@ -96,6 +95,7 @@ public final class FindCapsule extends Dialog {
         mField = new EditText(activity);
         mField.setSingleLine(true);
         mField.setInputType(InputType.TYPE_CLASS_TEXT);
+        mField.setTextAppearance(R.style.BlancTextBody);
         mField.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI
                 | EditorInfo.IME_FLAG_NO_FULLSCREEN
                 | (privateTab ? EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING : 0));
@@ -120,9 +120,8 @@ public final class FindCapsule extends Dialog {
         bar.addView(search, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         actions.setGravity(Gravity.CENTER_VERTICAL);
         mCount = new TextView(activity);
-        mCount.setTypeface(Typeface.DEFAULT_BOLD);
+        mCount.setTextAppearance(R.style.BlancTextCount);
         mCount.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        mCount.setFontFeatureSettings("tnum");
         mCount.setGravity(Gravity.CENTER);
         mCount.setMaxWidth(dp(144));
         mCount.setPadding(dp(10), dp(4), dp(10), dp(4));
@@ -141,7 +140,7 @@ public final class FindCapsule extends Dialog {
         mDone = new TextView(activity);
         mDone.setText(R.string.blanc_ws_editor_done);
         mDone.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        mDone.setTypeface(Typeface.DEFAULT_BOLD);
+        mDone.setTextAppearance(R.style.BlancTextAction);
         mDone.setGravity(Gravity.CENTER);
         mDone.setMinWidth(target);
         mDone.setMaxWidth(dp(128));

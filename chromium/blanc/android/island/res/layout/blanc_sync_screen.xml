@@ -24,13 +24,13 @@
             android:tint="?attr/colorOnSurface" />
 
         <TextView
+            style="@style/BlancTextSection"
             android:id="@+id/blanc_sync_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/blanc_settings_nav_sync"
             android:textColor="?attr/colorOnSurface"
-            android:fontFamily="sans-serif-black"
             android:textSize="@dimen/blanc_sync_bar_title_size" />
     </LinearLayout>
 

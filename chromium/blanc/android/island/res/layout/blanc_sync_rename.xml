@@ -8,6 +8,7 @@
     android:paddingEnd="@dimen/blanc_settings_dialog_padding">
 
     <EditText
+        style="@style/BlancTextBody"
         android:id="@+id/blanc_sync_rename_field"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
