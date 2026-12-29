@@ -221,7 +221,8 @@ final class SplitCoordinator implements TabGrid.Splits {
             if (mPair != this) return;
             float ratio = layout.fraction();
             end();
-            show(other, active, !first, ratio);
+            // The two pages trade places on purpose.
+            show(/* active= */ other, /* other= */ active, !first, ratio);
         }
 
         @Override

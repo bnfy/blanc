@@ -1,0 +1,17 @@
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarOverlayMediator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarOverlayMediator.java
+index a8e3ea7..886fe3d 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarOverlayMediator.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarOverlayMediator.java
+@@ -593,7 +593,11 @@ public class TopToolbarOverlayMediator implements ThemeColorObserver {
+     /** Update the visibility of the overlay. */
+     private void updateVisibility() {
+         Tab tab = mTabSupplier.get();
+-        if (mSuppressToolbarSceneLayerSupplier.get()
++        // Blanc (patch 0138): the Island replaces the toolbar, so its copy in the page's layers (drawn
++        // when the "No internet connection" strip slides in) shows only on a page another app opened.
++        if (tab == null
++                || !tab.isCustomTab()
++                || mSuppressToolbarSceneLayerSupplier.get()
+                 || (tab != null && tab.isNativePage() && tab.isDisplayingBackForwardAnimation())
+                 || (tab != null
+                         && tab.isTrustedWebActivity()
