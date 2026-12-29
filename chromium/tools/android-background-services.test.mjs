@@ -37,3 +37,15 @@ test("android turns off Chromium's own reader", () => {
   const switches = [...added.match(/BLANC_SWITCHES = \{([^}]*)\}/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
   assert.ok(switches.includes('disable-reader-mode-bottom-bar'));
 });
+
+// Chrome's own bars showed over the page until it had drawn, and stayed on a page that crashed.
+test("android never shows Chrome's own toolbar or bottom bar", () => {
+  const features = [...added.match(/BLANC_DISABLED_FEATURES = \{([^}]*)\}/)[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
+  assert.ok(features.includes('AndroidBottomBar'));
+  const island = read('patches/android/0104-android-island.patch');
+  assert.match(island, /BrowserControlsState\.HIDDEN\)\);\n(?:\+ *\/\/.*\n)+\+ +browserControlsManager\.hideAndroidControlsAndClearOldToken\(/);
+  assert.match(island, /\+ +if \(mControlContainer != null\) mControlContainer\.setVisibility\(View\.INVISIBLE\);/);
+  // Under the Island, the strip takes the page area's color; a page without one yet left it black.
+  const strip = read('patches/android/0137-android-navigation-bar-color.patch');
+  assert.equal(strip.match(/^\+ +return ThemeUtils\.getBackgroundColor\(mActiveTab\);$/gm)?.length, 2);
+});

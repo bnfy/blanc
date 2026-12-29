@@ -19,7 +19,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompat
  import java.util.function.Supplier;
  
  /**
-@@ -67,6 +71,28 @@
+@@ -67,6 +71,31 @@
      public static final String ON_DEMAND_SPLIT_NAME = "on_demand";
      private static final String TAG = "SplitCompatApp";
      private static final String COMMAND_LINE_FILE = "chrome-command-line";
@@ -44,11 +44,14 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompat
 +        "PredictionModelComponentDelivery",
 +        "PreconnectToSearch",
 +        "SearchEnginePreconnect2",
++        // Chrome's bottom bar (Home, Gemini, tabs, menu): off in Chromium, but on in the field trial
++        // testing config that builds compile in. It showed behind the Island while a page loaded.
++        "AndroidBottomBar",
 +    };
      private static final String ATTACH_BASE_CONTEXT_EVENT = "ChromeApplication.attachBaseContext";
      // Public to allow use in ChromeBackupAgent
      public static final String PRIVATE_DATA_DIRECTORY_SUFFIX = "chrome";
-@@ -224,6 +250,7 @@
+@@ -224,6 +253,7 @@
              // (see ChildProcessService.java).
              CommandLineInitUtil.initCommandLine(
                      COMMAND_LINE_FILE, SplitCompatApplication::shouldUseDebugFlags);
@@ -56,7 +59,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompat
              PathUtils.setPrivateDataDirectorySuffix(PRIVATE_DATA_DIRECTORY_SUFFIX);
              // Register for activity lifecycle callbacks. Must be done before any activities are
              // created and is needed only by processes that use the ApplicationStatus api (which
-@@ -385,5 +412,18 @@
+@@ -385,5 +415,18 @@
          if (ContextUtils.getApplicationContext().getAssets() == null) {
              throw new RuntimeException("App out of date, getResources() null, closing app.");
          }

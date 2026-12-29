@@ -24,7 +24,8 @@ in the lane file in its place. Numbering starts at 0101.
 - `0103-android-blanc-java.patch`: puts Blanc's own Java test binary
   (`//blanc/android:blanc_android_junit_tests`) in the root build.
 - `0104-android-island.patch`: hides Chrome's toolbar behind one HIDDEN
-  browser-controls delegate and creates Blanc's Island
+  browser-controls delegate, keeps its view invisible from the start (the
+  delegate only moves it away once a page has drawn) and creates Blanc's Island
   (`//blanc/android:island_ui_java`) in `TabbedRootUiCoordinator`.
 - `0112-android-top-color.patch`: colors the status bar with what's drawn at the
   page's top, as Safari does: `ChromeTabbedActivity.getBaseStatusBarColor` asks
@@ -215,3 +216,6 @@ in the lane file in its place. Numbering starts at 0101.
 A Chromium file dropped from the lane keeps its applied edits in an existing
 checkout: restore it with `git checkout` there. A Blanc file the source drops or
 moves is removed by `apply.py`, when its bytes are what the previous map placed.
+- `0137-android-navigation-bar-color.patch`: the strip behind the system's gesture bar takes the
+  page area's color (`ThemeUtils.getBackgroundColor`), as Chromium's own page area does. A page
+  that hasn't reported a color yet has none, and the strip showed black under the Island until it did.
