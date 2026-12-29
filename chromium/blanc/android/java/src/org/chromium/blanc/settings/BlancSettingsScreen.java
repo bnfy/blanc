@@ -202,7 +202,10 @@ public final class BlancSettingsScreen {
             frame.setLayoutParams(size);
         }
         // The row is the target, so the switch needs no touch height of its own.
-        if (frame.getChildAt(0) instanceof CompoundButton control) control.setMinHeight(0);
+        if (frame.getChildAt(0) instanceof CompoundButton control) {
+            control.setMinHeight(0);
+            control.setMinimumHeight(0);
+        }
     }
 
     private static final class SwitchRow extends SwitchPreferenceCompat {

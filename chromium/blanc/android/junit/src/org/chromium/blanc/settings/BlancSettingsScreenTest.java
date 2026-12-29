@@ -254,11 +254,13 @@ public class BlancSettingsScreenTest {
         frame.setId(android.R.id.widget_frame);
         Switch control = new Switch(mActivity);
         control.setMinHeight(500);
+        control.setMinimumHeight(500);
         frame.addView(control);
         row.addView(frame, new LinearLayout.LayoutParams(100, ViewGroup.LayoutParams.MATCH_PARENT));
         BlancSettingsScreen.fitWidget(PreferenceViewHolder.createInstanceForTests(row));
         assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, frame.getLayoutParams().height);
         assertEquals(0, control.getMinHeight());
+        assertEquals(0, control.getMinimumHeight());
         BlancSettingsScreen.fitWidget(PreferenceViewHolder.createInstanceForTests(new LinearLayout(mActivity)));
     }
 
