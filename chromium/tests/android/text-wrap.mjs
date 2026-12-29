@@ -86,7 +86,7 @@ async function main(argv) {
   fs.mkdirSync(evidence, {recursive: true});
   const tools = hostPort(9337), pages = hostPort(PORT);
   const server = http.createServer((request, response) => {
-    const html = PAGES[request.url];
+    const html = PAGES[request.url.split('?')[0]];
     response.writeHead(html ? 200 : 404, {'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'"});
     response.end(html ?? '');
   });
@@ -116,16 +116,21 @@ async function main(argv) {
     const evaluate = async expression => (await send('Runtime.evaluate', {expression, returnByValue: true, awaitPromise: true})).result?.value;
     // Real touches as far as Chromium goes: they pass through its gesture detector, as fingers do.
     const pinch = async scaleFactor => {
-      const at = await evaluate('({x: visualViewport.width * visualViewport.scale / 2, y: visualViewport.height * visualViewport.scale / 2})');
+      const at = await evaluate('({x: visualViewport.width / 2, y: visualViewport.height / 2})');
       await send('Input.synthesizePinchGesture', {x: at.x, y: at.y, scaleFactor, relativeSpeed: 600, gestureSourceType: 'touch'});
       await sleep(1200);
     };
     const doubleTap = async () => {
-      const at = await evaluate("(() => { const b = document.getElementById('p3').getBoundingClientRect(), v = visualViewport; return {x: (b.x + b.width / 3) * v.scale, y: (b.y + b.height / 2) * v.scale}; })()");
+      const at = await evaluate("(() => { const b = document.getElementById('p3').getBoundingClientRect(), v = visualViewport; return {x: b.x + b.width / 3 - v.offsetLeft, y: b.y + b.height / 2 - v.offsetTop}; })()");
       await send('Input.synthesizeTapGesture', {x: at.x, y: at.y, duration: 40, tapCount: 2, gestureSourceType: 'touch'});
       await sleep(1500);
     };
-    return {evaluate, pinch, doubleTap, look: () => evaluate(LOOK), close: () => ws.close()};
+    const tapField = async () => {
+      const at = await evaluate("(() => { const b = document.getElementById('field').getBoundingClientRect(), v = visualViewport; return {x: b.x + b.width / 2 - v.offsetLeft, y: b.y + b.height / 2 - v.offsetTop}; })()");
+      await send('Input.synthesizeTapGesture', {x: at.x, y: at.y, duration: 40, tapCount: 1, gestureSourceType: 'touch'});
+      await sleep(2500);
+    };
+    return {evaluate, pinch, doubleTap, tapField, look: () => evaluate(LOOK), close: () => ws.close()};
   };
   const open = async address => {
     adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', address, '-p', PACKAGE);
@@ -222,12 +227,64 @@ async function main(argv) {
       site.close();
     });
 
+    await check('a zoom the browser makes for a form field wraps nothing', async () => {
+      const site = await open(`${SITE}/desktop?field`);
+      await site.evaluate("document.getElementById('field').scrollIntoView({block: 'center'})");
+      const before = await site.look();
+      await site.tapField();
+      const look = await site.look();
+      console.log('    ', JSON.stringify({before, look}));
+      must(await site.evaluate("document.activeElement.id === 'field'"), "the tap didn't reach the field");
+      must(look.scale > before.scale * 1.05, `the browser didn't zoom to the field: ${JSON.stringify(look)}`);
+      must(look.marked === 0, `it wrapped: ${JSON.stringify(look)}`);
+      adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+      site.close();
+    });
+
+    await check('turning the phone wraps to the new width', async () => {
+      const site = await open(`${SITE}/phone?turn`);
+      await site.evaluate('scrollTo(0, 900)');
+      await site.pinch(2);
+      const upright = await site.look();
+      must(upright.marked > 0, 'nothing was wrapped to begin with');
+      try {
+        adb('shell', 'settings put system accelerometer_rotation 0; settings put system user_rotation 1');
+        await sleep(2500);
+        const turned = await site.look();
+        console.log('    ', JSON.stringify({upright, turned}));
+        shot('4-turned');
+        must(turned.width !== upright.width, "the page didn't turn");
+        must(turned.wide === 0 && turned.cut === 0, `lines are too wide or cut off: ${JSON.stringify(turned)}`);
+      } finally { adb('shell', 'settings put system user_rotation 0'); await sleep(1500); }
+      site.close();
+    });
+
     await check('turning it off puts the page back at once', async () => {
-      const site = await connect(`${SITE}/desktop`);
+      const site = await open(`${SITE}/desktop?off`);
       if (!(await site.look()).marked) await site.pinch(2.5);
       must((await site.look()).marked > 0, 'nothing was wrapped to begin with');
       await setting(false);
       const look = must(await until(async () => { const l = await site.look(); return l.marked === 0 && l; }, 4000), 'the page stayed wrapped');
+      must(look.sheets === 0, 'the stylesheet stayed');
+      site.close();
+    });
+
+    await check('going Back to a page wrapped before it was turned off unwraps it', async () => {
+      await setting(true);
+      let site = await open(`${SITE}/phone?back`);
+      await site.evaluate("addEventListener('pageshow', event => { window.kept = event.persisted; })");
+      await site.pinch(2);
+      must((await site.look()).marked > 0, 'nothing was wrapped to begin with');
+      await site.evaluate(`location.href = ${jsLiteral(`${SITE}/desktop?next`)}`);
+      site.close();
+      site = await connect(`${SITE}/desktop?next`);
+      site.close();
+      await setting(false);
+      adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+      site = await connect(`${SITE}/phone?back`);
+      const look = must(await until(async () => { const l = await site.look(); return l.marked === 0 && l; }, 5000), 'the page came back wrapped');
+      // A page loaded again would pass without the fix.
+      must(await site.evaluate('window.kept === true'), "the browser didn't keep the page, so this proves nothing");
       must(look.sheets === 0, 'the stylesheet stayed');
       site.close();
     });
@@ -237,7 +294,13 @@ async function main(argv) {
     for (const [i, address] of sites.entries()) await check(`real page: ${address}`, async () => {
       const site = await open(address);
       await sleep(4000);
-      await site.evaluate('scrollTo(0, document.documentElement.scrollHeight * 0.4)');
+      await site.evaluate(`(() => {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let longest = null;
+        for (let t = walker.nextNode(); t; t = walker.nextNode())
+          if (t.parentElement.closest('p,td,li,font,article') && t.parentElement.offsetHeight && t.length > (longest?.length ?? 0)) longest = t;
+        longest?.parentElement.scrollIntoView({block: 'start'});
+      })()`);
       await site.evaluate(WATCH);
       await sleep(500);
       shot(`site-${i}-1`);

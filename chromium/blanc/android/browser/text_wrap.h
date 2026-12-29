@@ -29,6 +29,8 @@ class TextWrap {
   void DoubleTapped();
   void ScaleChanged();
   void PageChanged();
+  // Back or Forward to a page kept in memory, perhaps wrapped before the setting was turned off.
+  void PageRestored();
 
  private:
   void WaitForRest();

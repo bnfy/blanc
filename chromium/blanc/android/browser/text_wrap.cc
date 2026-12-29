@@ -26,6 +26,8 @@ namespace {
 constexpr base::TimeDelta kRest = base::Milliseconds(250);
 
 bool g_enabled = false;
+// Whether any page since launch could have been wrapped.
+bool g_was_enabled = false;
 
 std::set<TextWrap*>& All() {
   static base::NoDestructor<std::set<TextWrap*>> all;
@@ -46,7 +48,10 @@ TextWrap::~TextWrap() {
 void TextWrap::SetEnabled(bool enabled) {
   if (g_enabled == enabled) return;
   g_enabled = enabled;
-  if (enabled) return;
+  if (enabled) {
+    g_was_enabled = true;
+    return;
+  }
   for (TextWrap* wrap : All()) {
     wrap->rest_.Stop();
     wrap->zooming_ = false;
@@ -78,6 +83,11 @@ void TextWrap::PageChanged() {
   rest_.Stop();
   zooming_ = false;
   ran_ = false;
+}
+
+void TextWrap::PageRestored() {
+  ran_ = g_was_enabled;
+  if (ran_ && !g_enabled) Run(false);
 }
 
 void TextWrap::WaitForRest() {

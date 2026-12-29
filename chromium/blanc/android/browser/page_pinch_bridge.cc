@@ -10,6 +10,7 @@
 #include "blanc/android/browser/text_wrap.h"
 #include "blanc/android/island_jni/PagePinchBridge_jni.h"
 #include "blanc/android/island_jni/TextWrapBridge_jni.h"
+#include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_widget_host.h"
 #include "content/public/browser/render_widget_host_observer.h"
@@ -41,6 +42,10 @@ class PagePinchWatcher : public content::WebContentsUserData<PagePinchWatcher>,
     if (new_host && new_host->IsInPrimaryMainFrame()) Attach(new_host->GetRenderWidgetHost());
   }
   void PrimaryPageChanged(content::Page& page) override { text_wrap_.PageChanged(); }
+  void DidFinishNavigation(content::NavigationHandle* navigation) override {
+    if (navigation->IsInPrimaryMainFrame() && navigation->HasCommitted() && navigation->IsServedFromBackForwardCache())
+      text_wrap_.PageRestored();
+  }
   void OnPageScaleFactorChanged(float page_scale_factor) override { text_wrap_.ScaleChanged(); }
 
   // content::RenderWidgetHost::InputEventObserver:
