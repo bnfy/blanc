@@ -38,3 +38,4 @@ runbook and `ledger.json`.
   - A scratch copy of public beta 32 updated to 33 through the live Sparkle feed. The updated app passed strict signature verification and its code hash matched the released disk image.
 - 2026-12-28 2.0.0-beta.34 (build 34) from `4d9653079`, candidate `macos-ac9391022e0e82df`, DMG `8bec09e8f9c9…`; checks run again: sparkle-N-to-N+1, desktop-sync, no-drm-handoff.
 - 2026-12-28 2.0.0-beta.35 (build 35) from `02d60a642`, candidate `macos-b58b1c49f856c0e6`, DMG `991f9d6902fc…`; checks run again: desktop-sync.
+- 2026-12-28 2.0.0-beta.36 (build 36) from `dc96898d3`, candidate `macos-b2871ab61834e734`, DMG `72562f828e77…`; checks run again: none.

@@ -3,7 +3,8 @@
 // On December 28, 2026 Blanc's first start on a busy Windows 11 on Arm machine
 // left every page "blocked" for good: the engine had not started within 30
 // seconds, and desktop builds then gave up until Blanc was reopened. Here the
-// engine's process is frozen (SIGSTOP) as it starts, which is what a machine
+// engine's process is frozen as it starts (SIGSTOP; on Windows, suspended by
+// lib/windows-freeze.mjs), which is what a machine
 // with no time to give it looks like, for longer than one 30-second start and
 // longer than a request's own 35-second limit. This checks that
 // - pages opened meanwhile wait: no part of them is fetched from the server;
@@ -11,7 +12,6 @@
 //   blocking is unavailable;
 // - an engine that ends while Blanc is in use comes back for the next page;
 // - one that keeps ending stops every page and says so.
-// macOS and Linux: Windows has no SIGSTOP.
 //   node chromium/tests/native-blocker-slow-start.mjs CONFIG OUT
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,9 +21,10 @@ import {NativeFixture} from './lib/fixture.mjs';
 import {connect,pause,waitFor} from './lib/cdp.mjs';
 import {listProcesses} from './lib/platform.mjs';
 import {assertNodeRuntime} from './lib/render-guard.mjs';
+import {freezeHelpers} from './lib/windows-freeze.mjs';
 
 const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
-assertNodeRuntime();assert.notEqual(process.platform,'win32','macOS or Linux');
+assertNodeRuntime();
 assert.equal(fs.existsSync(out),false,'expected a new output folder');fs.mkdirSync(out,{recursive:true});
 const f=new NativeFixture(),result={candidate:config.candidate,frozenSeconds:0,checks:[],failures:[],timeline:[]};
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-slow-start-'));
@@ -37,8 +38,26 @@ const note=text=>result.timeline.push(`${((Date.now()-began)/1000).toFixed(1)} s
 const AD='ad.doubleclick.net',SITE='animalfunfacts.net',FROZEN=40,PAGES=6;
 f.extraArgs=[`--host-resolver-rules=MAP ${AD} 127.0.0.1, MAP ${SITE} 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1`,
  `--proxy-bypass-list=127.0.0.1;localhost;${AD};${SITE}`];
-const engines=()=>listProcesses().filter(p=>p.command.includes('blanc.mojom.Blocker')&&p.command.includes(f.profile)).map(p=>p.pid);
+const ENGINE='blanc.mojom.Blocker';
+const engines=()=>listProcesses().filter(p=>p.command.includes(ENGINE)&&p.command.includes(f.profile)).map(p=>p.pid);
 const signal=(pid,name)=>{try{process.kill(pid,name);return true;}catch{return false;}};
+// Freezes each engine process as soon as it exists, until |thaw|.
+const freezeEngines=async()=>{
+ const frozen=new Set(),add=pid=>{if(!frozen.has(pid)){frozen.add(pid);note(`froze engine process ${pid}`);}};
+ let freezing=true,look,thaw;
+ if(process.platform==='win32'){
+  const freezer=await freezeHelpers({executable:config.executable,marker:ENGINE});
+  look=()=>{const {frozen:held,refused}=freezer.report();assert.deepEqual(refused,[],'Windows refused to suspend an engine process');held.forEach(add);};
+  thaw=()=>freezer.stop();
+ }else{
+  look=()=>{for(const pid of engines())if(!frozen.has(pid)&&signal(pid,'SIGSTOP'))add(pid);};
+  thaw=()=>{for(const pid of frozen)signal(pid,'SIGCONT');};
+ }
+ let failure=null;
+ const loop=(async()=>{while(freezing){try{look();}catch(error){failure??=error;}await pause(25);}})();
+ return {frozen,thaw:async()=>{if(!freezing)return;freezing=false;await loop;await thaw();if(failure)throw failure;}};
+};
+let freezer=null;
 const hits=[],adHits=[];
 const serve=()=>{
  f.server.removeAllListeners('request');
@@ -66,11 +85,9 @@ try{
  // The control: with the engine up, a page loads filtered.
  await check('control: a page loads filtered',async()=>{await loads(await open('control'),'the control page');});
 
- await f.stop();hits.length=0;began=Date.now();
- // Freeze each engine process as soon as it exists.
- const frozen=new Set();let freezing=true;
- const freezer=(async()=>{while(freezing){for(const pid of engines())if(!frozen.has(pid)&&signal(pid,'SIGSTOP')){frozen.add(pid);note(`froze engine process ${pid}`);}await pause(25);}})();
- await f.start(at('first'),{waitBlocker:false});
+ await f.stop();hits.length=0;
+ freezer=await freezeEngines();const {frozen}=freezer;
+ began=Date.now();await f.start(at('first'),{waitBlocker:false});
  const first=(await f.targets()).find(t=>t.url===at('first'))?.id;
  await waitFor(async()=>frozen.size,n=>n>0,'an engine process to freeze');
  const from=Date.now(),ids=[first];
@@ -79,7 +96,7 @@ try{
  while(Date.now()-from<FROZEN*1000){const now=await health();if(now!==last)note(`blocker ${last=now}`);await pause(250);}
  result.frozenSeconds=(Date.now()-from)/1000;result.enginesFrozen=frozen.size;
  const during={hits:[...hits],health:last};
- freezing=false;await freezer;for(const pid of frozen)signal(pid,'SIGCONT');note('let the engine run');
+ await freezer.thaw();note('let the engine run');
  await check('while the engine can\'t run, nothing is fetched',()=>assert.deepEqual(during.hits,[]));
  await check('a slow start isn\'t given up',async()=>{
   assert.notEqual(during.health,'unavailable',`"${during.health}" after ${result.frozenSeconds.toFixed(0)} s`);
@@ -104,7 +121,7 @@ try{
  result.pass=result.failures.length===0;
 }catch(error){result.pass=false;result.failures.push(error.stack);}
 finally{
- for(const pid of f.profile?engines():[])signal(pid,'SIGCONT');
+ try{await freezer?.thaw();}catch(error){result.failures.push('thaw: '+error.message);result.pass=false;}
  try{await f.close();}catch(error){result.failures.push('close: '+error.message);result.pass=false;}
  if(f.directory&&fs.existsSync(path.join(f.directory,'browser.log')))fs.copyFileSync(path.join(f.directory,'browser.log'),path.join(out,'browser.log'));
  fs.rmSync(parent,{recursive:true,force:true});
