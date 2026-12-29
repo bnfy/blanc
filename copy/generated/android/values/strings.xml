@@ -1773,6 +1773,10 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_finish">Start browsing</string>
     <string name="error_page_title">Page failed to load</string>
+    <string name="error_offline_title">You’re offline</string>
+    <string name="error_offline_detail">Check your Wi-Fi or mobile data, then try again.</string>
+    <string name="error_timeout_detail">The site took too long to respond. Try again in a moment.</string>
+    <string name="error_host_detail">Check the web address for a typo, then try again.</string>
     <string name="error_title">This page didn’t load</string>
     <string name="error_new_tab">New tab</string>
     <string name="error_retry">Try again</string>

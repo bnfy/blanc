@@ -1819,6 +1819,10 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="onboarding_continue">Continua</string>
     <string name="onboarding_finish">Inizia a navigare</string>
     <string name="error_page_title">Caricamento della pagina non riuscito</string>
+    <string name="error_offline_title">Sei offline</string>
+    <string name="error_offline_detail">Controlla il Wi-Fi o i dati mobili e riprova.</string>
+    <string name="error_timeout_detail">Il sito ha impiegato troppo tempo a rispondere. Riprova tra poco.</string>
+    <string name="error_host_detail">Controlla di aver scritto correttamente l’indirizzo web e riprova.</string>
     <string name="error_title">Impossibile caricare questa pagina</string>
     <string name="error_new_tab">Nuova scheda</string>
     <string name="error_retry">Riprova</string>
