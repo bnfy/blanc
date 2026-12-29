@@ -1,0 +1,48 @@
+diff -ruN a/chrome/browser/ui/android/ephemeraltab/BUILD.gn b/chrome/browser/ui/android/ephemeraltab/BUILD.gn
+--- a/chrome/browser/ui/android/ephemeraltab/BUILD.gn
++++ b/chrome/browser/ui/android/ephemeraltab/BUILD.gn
+@@ -16,6 +16,7 @@
+     ":java_resources",
+     "//base:base_java",
+     "//base/version_info/android:version_constants_java",
++    "//blanc/android:island_view_java",
+     "//chrome/browser/actor/android:java",
+     "//chrome/browser/android/content:java",
+     "//chrome/browser/feature_engagement:java",
+diff -ruN a/chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabCoordinator.java b/chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabCoordinator.java
+--- a/chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabCoordinator.java
++++ b/chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabCoordinator.java
+@@ -271,7 +271,11 @@
+                             this::close,
+                             getMaxViewHeight(),
+                             intentRequestTracker,
+-                            (toolbarView) -> mMediator.onToolbarCreated(toolbarView),
++                            (toolbarView) -> {
++                                org.chromium.blanc.island.PagePreviewStyle.apply(
++                                        toolbarView, profile.isOffTheRecord());
++                                mMediator.onToolbarCreated(toolbarView);
++                            },
+                             shouldHaveContextMenu ? mContextMenuPopulatorFactory : null);
+             mMediator.init(mWebContents, mContentView, mSheetContent, profile);
+             mLayoutView.addOnLayoutChangeListener(this);
+@@ -448,6 +452,7 @@
+          */
+         public void loadFavicon(final GURL url, Callback<Drawable> callback, Profile profile) {
+             assert profile != null;
++            boolean privateTab = profile.isOffTheRecord();
+             FaviconHelper.FaviconImageCallback imageCallback =
+                     (bitmap, iconUrl) -> {
+                         Drawable drawable;
+@@ -461,6 +466,12 @@
+                                             mContext,
+                                             R.drawable.ic_globe_24dp,
+                                             R.color.default_icon_color_tint_list);
++                            // A private preview stays dark even in light mode. Only tint the
++                            // fallback globe, never a site's actual favicon.
++                            if (privateTab) {
++                                int ink = org.chromium.blanc.island.IslandTheme.forTab(true, false).text;
++                                drawable.mutate().setTint(ink);
++                            }
+                         }
+ 
+                         callback.onResult(drawable);

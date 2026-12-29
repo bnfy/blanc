@@ -68,11 +68,14 @@ final class StartPageBridge: NSObject, WKScriptMessageHandler {
 
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
-        guard let webView = message.webView, Self.isStartPage(webView.url),
+        // The page on screen: `webView.url` is already the next address while that
+        // one is still connecting, and the Start Page keeps asking until it commits.
+        guard let webView = message.webView,
+              let shown = webView.backForwardList.currentItem?.url ?? webView.url, Self.isStartPage(shown),
               message.frameInfo.isMainFrame, Self.isStartPage(message.frameInfo.request.url),
               let body = message.body as? [String: Any], let manager else { return }
         let tab = manager.tabs.first { $0.existingWebView === webView }
-        let isPrivate = tab?.isPrivate ?? (webView.url?.query?.contains("private") == true)
+        let isPrivate = tab?.isPrivate ?? (shown.query?.contains("private") == true)
         if let clock = body["clock"] as? Int {
             let rendered = tab?.nativeClock.render(body["value"] as? [String: Any], in: webView) ?? false
             evaluate("window.__blancIosClockReply(\(clock), \(rendered));", in: webView)

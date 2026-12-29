@@ -211,11 +211,14 @@ in the lane file in its place. Numbering starts at 0101.
   0112 and 0114) to the reader for the Island, its menu, the panel and Find. `TabImpl` and its
   `createTabContextMenuPopulatorFactory` are public here, so a held link in an article gets the tab's
   own link menu. `tests/android/reader.mjs` checks it on an emulator.
-
+- `0135-android-page-preview.patch`: Style the Preview page toolbar with the
+  Island palette when Chromium creates a preview. The preview profile decides
+  private colors. The native sheet still controls dragging, URL and security
+  updates, loading, closing and the reveal of Open in new tab.
+- `0137-android-navigation-bar-color.patch`: the strip behind the system's gesture bar takes the
+  page area's color (`ThemeUtils.getBackgroundColor`), as Chromium's own page area does. A page
+  that hasn't reported a color yet has none, and the strip showed black under the Island until it did.
 
 A Chromium file dropped from the lane keeps its applied edits in an existing
 checkout: restore it with `git checkout` there. A Blanc file the source drops or
 moves is removed by `apply.py`, when its bytes are what the previous map placed.
-- `0137-android-navigation-bar-color.patch`: the strip behind the system's gesture bar takes the
-  page area's color (`ThemeUtils.getBackgroundColor`), as Chromium's own page area does. A page
-  that hasn't reported a color yet has none, and the strip showed black under the Island until it did.
