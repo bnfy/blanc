@@ -360,7 +360,6 @@ public final class IslandCoordinator {
                     public void didAddTab(
                             Tab tab, int type, int creationState, boolean markedForSelection) {
                         refresh();
-                        mSplit.restore();
                     }
 
                     @Override

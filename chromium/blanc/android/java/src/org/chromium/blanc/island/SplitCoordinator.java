@@ -24,6 +24,7 @@ import org.chromium.ui.base.IntentRequestTracker;
 import org.chromium.ui.base.WindowAndroid;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 /**
@@ -48,7 +49,6 @@ final class SplitCoordinator implements TabGrid.Splits {
     private final Runnable mRestore = this::tryRestore;
     private @Nullable Pair mPair;
     private @Nullable Kept mKept;
-    private boolean mSettled;
     private int mTries;
     private int mGeneration;
 
@@ -160,26 +160,25 @@ final class SplitCoordinator implements TabGrid.Splits {
         Pair pair = mPair;
         if (pair != null && (current != pair.active || mCallbacks.readerPage(current) != null)) end();
         // Tabs leave one by one for the next window, which selects others here.
-        if (current == null || mSelector.isReparentingInProgress()) return;
-        if (!mSettled) claim(current);
-        else if (mKept != null && mKept.active() != current.getId()) forgetKept();
-        restore();
+        if (mKept == null || current == null || mSelector.isReparentingInProgress()) return;
+        if (mKept.active() == current.getId()) restore();
+        else forgetKept();
     }
 
-    // A new window can select another tab before the one it had, so a waiting split is looked for with each
-    // selection until the tabs have loaded.
-    private void claim(Tab current) {
-        Kept kept = sKept.remove(current.getId());
-        if (kept != null) mKept = kept;
-    }
-
+    /**
+     * The tabs have loaded and the one the window had is selected again; before that, Chromium can pass
+     * through others. A split that waited for this window comes back now or not at all.
+     */
     private void settled() {
-        if (mSettled || mActivity.isDestroyed() || mSelector.isReparentingInProgress()) return;
-        mSettled = true;
+        if (mActivity.isDestroyed() || mSelector.isReparentingInProgress()) return;
         Tab current = mSelector.getCurrentTab();
-        if (current == null) return;
-        claim(current);
-        if (mKept != null && mKept.active() != current.getId()) forgetKept();
+        Iterator<Kept> waiting = sKept.values().iterator();
+        while (waiting.hasNext()) {
+            Kept kept = waiting.next();
+            if (mSelector.getTabById(kept.active()) == null) continue;
+            waiting.remove();
+            if (current != null && current.getId() == kept.active()) mKept = kept;
+        }
         restore();
     }
 
@@ -188,7 +187,7 @@ final class SplitCoordinator implements TabGrid.Splits {
         mActivity.getWindow().getDecorView().removeCallbacks(mRestore);
     }
 
-    /** Brings back the split this window had before it was rebuilt, once its tabs are here and shown. */
+    /** Brings back the split this window had before it was rebuilt, once its main tab is shown. */
     void restore() {
         if (mKept == null) return;
         mTries = RETRIES;
@@ -202,11 +201,16 @@ final class SplitCoordinator implements TabGrid.Splits {
         if (kept == null || mPair != null || mSelector.isReparentingInProgress() || mActivity.isFinishing() || mActivity.isDestroyed()) return;
         Tab active = mSelector.getTabById(kept.active());
         Tab other = mSelector.getTabById(kept.other());
-        if (active != null && other != null && mSelector.getCurrentTab() == active
-                && !active.isHidden() && other.isHidden()) {
+        // In the background the main tab is hidden; onShown tries again.
+        if (active != null && active.isHidden()) return;
+        if (active == null || other == null || mTries-- <= 0) {
+            forgetKept();
+            return;
+        }
+        if (mSelector.getCurrentTab() == active && other.isHidden()) {
             show(active, other, kept.first(), kept.ratio());
         }
-        if (mTries-- > 0) decor.postDelayed(mRestore, RETRY_MS);
+        decor.postDelayed(mRestore, RETRY_MS);
     }
 
     void destroy() {
