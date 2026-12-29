@@ -9,6 +9,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -188,6 +190,33 @@ public final class BlancSettingsScreen {
         }
     }
 
+    /**
+     * Lets a row be as tall as its switch or picture. Android gives those the height of the row's
+     * text, which cut the top and bottom off both in a row with one line.
+     */
+    static void fitWidget(PreferenceViewHolder holder) {
+        if (!(holder.findViewById(android.R.id.widget_frame) instanceof ViewGroup frame)) return;
+        ViewGroup.LayoutParams size = frame.getLayoutParams();
+        if (size.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+            size.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            frame.setLayoutParams(size);
+        }
+        // The row is the target, so the switch needs no touch height of its own.
+        if (frame.getChildAt(0) instanceof CompoundButton control) control.setMinHeight(0);
+    }
+
+    private static final class SwitchRow extends SwitchPreferenceCompat {
+        SwitchRow(Context context) {
+            super(context);
+        }
+
+        @Override
+        public void onBindViewHolder(PreferenceViewHolder holder) {
+            super.onBindViewHolder(holder);
+            fitWidget(holder);
+        }
+    }
+
     /** The preview follows the saved preference. The native single-choice dialog owns edits. */
     private static final class PositionPreference extends ListPreference {
         private String mScheme = VisualThemes.DEFAULT;
@@ -200,6 +229,7 @@ public final class BlancSettingsScreen {
         @Override
         public void onBindViewHolder(PreferenceViewHolder holder) {
             super.onBindViewHolder(holder);
+            fitWidget(holder);
             View phone = holder.findViewById(R.id.blanc_settings_phone);
             View island = holder.findViewById(R.id.blanc_settings_island);
             if (phone == null || island == null) return;
@@ -256,7 +286,7 @@ public final class BlancSettingsScreen {
             case "blanc_platform_autofill":
             case "blanc_measure_usage":
             case "blanc_text_wrap":
-                row = new SwitchPreferenceCompat(context);
+                row = new SwitchRow(context);
                 break;
             case "blanc_autofill_footer":
             case "blanc_blocker_footer":

@@ -12,6 +12,7 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_view_util.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/time/time.h"
 #include "blanc/android/pages_resources/pages_resources.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
 #include "content/public/browser/render_frame_host.h"
@@ -24,6 +25,9 @@ namespace {
 
 // The page's scale keeps changing for a moment after the fingers lift or a double tap lands.
 constexpr base::TimeDelta kRest = base::Milliseconds(250);
+// How long after a gesture a change of scale is still its doing. A double tap's zoom takes about a
+// quarter of a second on a phone, longer on a busy page, and only then is its scale reported.
+constexpr base::TimeDelta kGesture = base::Seconds(2);
 
 bool g_enabled = false;
 // Whether any page since launch could have been wrapped.
@@ -67,21 +71,26 @@ void TextWrap::PinchBegan() {
 
 void TextWrap::PinchEnded() {
   fingers_down_ = false;
+  gesture_ended_ = base::TimeTicks::Now();
   WaitForRest();
 }
 
 void TextWrap::DoubleTapped() {
+  gesture_ended_ = base::TimeTicks::Now();
   zooming_ = true;
   WaitForRest();
 }
 
 void TextWrap::ScaleChanged() {
+  // The rest can run out before a slow zoom has started: its scale still counts.
+  if (base::TimeTicks::Now() - gesture_ended_ < kGesture) zooming_ = true;
   WaitForRest();
 }
 
 void TextWrap::PageChanged() {
   rest_.Stop();
   zooming_ = false;
+  gesture_ended_ = base::TimeTicks();
   ran_ = false;
 }
 

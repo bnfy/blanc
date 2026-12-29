@@ -3,6 +3,7 @@
 #define BLANC_ANDROID_BROWSER_TEXT_WRAP_H_
 
 #include "base/memory/raw_ref.h"
+#include "base/time/time.h"
 #include "base/timer/timer.h"
 
 namespace content {
@@ -40,6 +41,8 @@ class TextWrap {
   // A zoom the person made, so not one Chromium makes itself to show a form field.
   bool zooming_ = false;
   bool fingers_down_ = false;
+  // When the last pinch or double tap ended.
+  base::TimeTicks gesture_ended_;
   // Whether this page has the script, so turning the setting off knows where to undo it.
   bool ran_ = false;
   base::OneShotTimer rest_;

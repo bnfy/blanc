@@ -215,8 +215,9 @@ async function main(argv) {
       site.close();
     });
 
-    await check('a double tap on a desktop page wraps too', async () => {
-      const site = await open(`${SITE}/desktop`);
+    // More than once: how soon the zoom starts after the taps varies, and a slow one was missed.
+    for (let turn = 1; turn <= 4; turn++) await check(`a double tap on a desktop page wraps too (${turn} of 4)`, async () => {
+      const site = await open(`${SITE}/desktop?tap${turn}`);
       const before = await site.look();
       await site.doubleTap();
       const look = await site.look();

@@ -10,11 +10,15 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.content.Context;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.Switch;
 
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.PreferenceViewHolder;
 import androidx.preference.SwitchPreferenceCompat;
 
 import org.junit.Before;
@@ -240,6 +244,22 @@ public class BlancSettingsScreenTest {
         assertEquals(4, SchemePreference.columns(1200, 2f, 1f));
         assertEquals(2, SchemePreference.columns(720, 2f, 1f));
         assertEquals(1, SchemePreference.columns(720, 2f, 1.6f));
+    }
+
+    /** Android's row layout gives the switch only the height of the text beside it. */
+    @Test
+    public void aRowIsAsTallAsItsSwitch() {
+        LinearLayout row = new LinearLayout(mActivity);
+        LinearLayout frame = new LinearLayout(mActivity);
+        frame.setId(android.R.id.widget_frame);
+        Switch control = new Switch(mActivity);
+        control.setMinHeight(500);
+        frame.addView(control);
+        row.addView(frame, new LinearLayout.LayoutParams(100, ViewGroup.LayoutParams.MATCH_PARENT));
+        BlancSettingsScreen.fitWidget(PreferenceViewHolder.createInstanceForTests(row));
+        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, frame.getLayoutParams().height);
+        assertEquals(0, control.getMinHeight());
+        BlancSettingsScreen.fitWidget(PreferenceViewHolder.createInstanceForTests(new LinearLayout(mActivity)));
     }
 
     @Test
