@@ -671,7 +671,9 @@ final class TabsManager {
         // The page still showing is on screen: say why its link or reload did
         // nothing. A background tab's page simply stays as it was.
         tab.navigationDelegate.onLoadFailure = { [weak self, weak tab] failure in
-            if let self, tab?.existingWebView?.window != nil { self.showNotice(failure.reason, kind: .issue) }
+            guard let self, tab?.existingWebView?.window != nil else { return }
+            let message = failure.kind == .offline ? SyncCopy.text("error.offline.title") : failure.detail
+            self.showNotice(message, kind: .issue)
         }
         tab.navigationDelegate.onDownload = { [weak self] download in
             guard let self else { return }

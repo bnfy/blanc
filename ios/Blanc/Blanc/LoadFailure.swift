@@ -12,6 +12,38 @@ nonisolated struct LoadFailure: Equatable, Sendable {
     /// behind a page that still shows isn't worth a notice.
     let isUnsupportedAddress: Bool
 
+    enum Kind: Sendable { case offline, timeout, host, certificate, page }
+    let kind: Kind
+
+    /// Keep the original URL only for Retry. A link may contain credentials,
+    /// a private search or an entire inline document.
+    var site: String? {
+        guard let url, let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else { return nil }
+        return url.host
+    }
+
+    @MainActor var detail: String {
+        switch kind {
+        case .offline: SyncCopy.text("error.offline.detail")
+        case .timeout: SyncCopy.text("error.timeout.detail")
+        case .host: SyncCopy.text("error.host.detail")
+        case .certificate, .page: reason
+        }
+    }
+
+    private static func kind(of error: NSError) -> Kind {
+        guard error.domain == NSURLErrorDomain else { return .page }
+        switch error.code {
+        case NSURLErrorNotConnectedToInternet: return .offline
+        case NSURLErrorTimedOut: return .timeout
+        case NSURLErrorCannotFindHost: return .host
+        case NSURLErrorServerCertificateHasBadDate, NSURLErrorServerCertificateUntrusted,
+             NSURLErrorServerCertificateHasUnknownRoot, NSURLErrorServerCertificateNotYetValid:
+            return .certificate
+        default: return .page
+        }
+    }
+
     private static let webKitDomain = "WebKitErrorDomain"
     /// WebKit's "frame load interrupted" (Blanc cancelled the load itself: a
     /// `mailto:` handed to iOS, a Settings link) and "plug-in handled load"
@@ -28,56 +60,89 @@ nonisolated struct LoadFailure: Equatable, Sendable {
             ?? (error.userInfo[NSURLErrorFailingURLStringErrorKey] as? String).flatMap { URL(string: $0) }
             ?? requested
         return LoadFailure(url: url, reason: error.localizedDescription,
-                           isUnsupportedAddress: error.domain == NSURLErrorDomain && error.code == NSURLErrorUnsupportedURL)
+                           isUnsupportedAddress: error.domain == NSURLErrorDomain && error.code == NSURLErrorUnsupportedURL,
+                           kind: kind(of: error))
     }
 }
 
-/// What a tab shows in place of a page that never loaded: what happened, the
-/// address, and Try again. Drawn over the tab's empty web view, in the same
-/// words as desktop's error page.
+/// Shared by the full tab and Glance. Keep the controls reachable even in a
+/// short split pane or at accessibility text sizes.
 struct LoadFailureView: View {
     let tab: TabModel
     let failure: LoadFailure
     let style: BrowserStyle
 
-    var body: some View {
-        VStack(spacing: 10) {
-            Text(SyncCopy.text("error.title"))
-                .blancFont(22, semibold: true, relativeTo: .title2)
-                .accessibilityAddTraits(.isHeader)
-            if let address = failure.url?.absoluteString {
-                Text(address)
-                    .blancFont(13, relativeTo: .footnote)
-                    .foregroundStyle(style.secondary)
-                    .lineLimit(2)
-                    .truncationMode(.middle)
-            }
-            Text(failure.reason)
-                .blancFont(15)
-                .foregroundStyle(style.secondary)
-            Button { tab.retryFailedLoad() } label: {
-                Text(SyncCopy.text("error.retry"))
-                    .blancFont(15, semibold: true)
-                    .padding(.horizontal, 20)
-                    .frame(minHeight: 44)
-                    .foregroundStyle(style.raised)
-                    .background(style.text, in: Capsule())
-                    .contentShape(Capsule())
-                    .pointerHighlight(cornerRadius: 22)
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 12)
-            .accessibilityIdentifier("page.retry")
+    private var heading: String {
+        switch failure.kind {
+        case .offline: SyncCopy.text("error.offline.title")
+        case .certificate: SyncCopy.text("error.certificate.title")
+        case .page, .timeout, .host: SyncCopy.text("error.title")
         }
-        .multilineTextAlignment(.center)
-        .tracking(0.15)
-        .foregroundStyle(style.text)
-        .padding(.horizontal, 32)
-        .frame(maxWidth: 440)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let compact = geometry.size.height < 430
+            let wide = compact && geometry.size.width >= 560
+            let layout = wide ? AnyLayout(HStackLayout(spacing: 24))
+                              : AnyLayout(VStackLayout(spacing: compact ? 8 : 20))
+            ScrollView {
+                layout {
+                    Image(failure.kind == .offline ? "OfflineCable" : "UnavailablePage")
+                        .resizable().scaledToFit()
+                        .frame(maxWidth: compact ? 148 : 216)
+                        .environment(\.colorScheme, style.scheme)
+                        .accessibilityHidden(true)
+                    VStack(spacing: compact ? 8 : 12) {
+                        if let site = failure.site, !site.isEmpty {
+                            Text(verbatim: site)
+                                .blancFont(14, semibold: true, relativeTo: .subheadline)
+                                .foregroundStyle(style.secondary)
+                                .lineLimit(2).truncationMode(.middle)
+                        }
+                        Text(heading)
+                            .blancDisplay(compact ? 25 : 31)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(failure.detail)
+                            .blancFont(16).foregroundStyle(style.secondary)
+                            .frame(maxWidth: 340)
+                        retry.padding(.top, compact ? 6 : 14)
+                    }
+                    .frame(maxWidth: 424)
+                }
+                .multilineTextAlignment(.center)
+                .foregroundStyle(style.text)
+                .padding(.horizontal, 24)
+                .padding(.vertical, compact ? 16 : 32)
+                .frame(maxWidth: .infinity, minHeight: geometry.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
         .background(style.background)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("page.loadFailure")
-        .onAppear { AccessibilityNotification.Announcement(SyncCopy.text("error.title")).post() }
+        .onAppear { AccessibilityNotification.Announcement(heading).post() }
+    }
+
+    private var retry: some View {
+        let button = Button { tab.retryFailedLoad() } label: {
+            HStack(spacing: 8) {
+                Image(icon: "arrow.clockwise").accessibilityHidden(true)
+                Text(SyncCopy.text("error.retry")).blancFont(17, semibold: true)
+            }
+            .foregroundStyle(style.background)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 24)
+        }
+        return Group {
+            if #available(iOS 26, *) {
+                button.buttonStyle(.glassProminent).controlSize(.large).tint(style.text)
+            } else {
+                button.buttonStyle(.plain).padding(12)
+                    .background(style.text, in: Capsule())
+            }
+        }
+        .pointerHighlight(cornerRadius: 24)
+        .accessibilityIdentifier("page.retry")
     }
 }
