@@ -218,16 +218,12 @@ public final class TabGrid extends Dialog {
 
         mBanner = new LinearLayout(activity);
         mBanner.setGravity(Gravity.CENTER_VERTICAL);
-        mBanner.setPadding(dp(16), dp(6), dp(6), dp(6));
-        mBanner.setBackground(rounded(mStyle.text, 22, 0, 0));
-        mBannerText = text("", 13, mStyle.raised);
+        mBannerText = new TextView(activity);
         mBanner.addView(mBannerText, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        mUndo = text(activity.getString(R.string.blanc_menu_undo), 13, mStyle.raised);
-        mUndo.setTypeface(Typeface.DEFAULT_BOLD);
-        mUndo.setGravity(Gravity.CENTER);
-        mUndo.setPadding(dp(14), 0, dp(14), 0);
-        mUndo.setMinHeight(dp(48));
+        mUndo = new TextView(activity);
+        mUndo.setText(R.string.blanc_menu_undo);
+        TabAppearance.styleUndo(mBanner, mBannerText, mUndo, mStyle, R.drawable.blanc_palette_history);
         mUndo.setOnClickListener(v -> {
             mHandler.removeCallbacks(mExpire);
             mTabs.undoClose();
@@ -249,9 +245,7 @@ public final class TabGrid extends Dialog {
             frame.setBackgroundColor(mStyle.canvas);
             mTitle.setTextColor(mStyle.text);
             applyControlColors();
-            mBanner.setBackground(rounded(mStyle.text, 22, 0, 0));
-            mBannerText.setTextColor(mStyle.raised);
-            mUndo.setTextColor(mStyle.raised);
+            TabAppearance.styleUndo(mBanner, mBannerText, mUndo, mStyle, R.drawable.blanc_palette_history);
             render();
         });
         Window window = getWindow();

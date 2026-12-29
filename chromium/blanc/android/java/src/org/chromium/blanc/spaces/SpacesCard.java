@@ -181,29 +181,16 @@ public final class SpacesCard {
         LinearLayout banner = new LinearLayout(activity);
         banner.setTag(UNDO_TAG);
         banner.setGravity(Gravity.CENTER_VERTICAL);
-        banner.setPadding(Math.round(16 * density), Math.round(6 * density), Math.round(6 * density), Math.round(6 * density));
-        GradientDrawable fill = new GradientDrawable();
-        fill.setColor(style.text);
-        fill.setCornerRadius(22 * density);
-        banner.setBackground(fill);
         TextView label = new TextView(activity);
         List<Deleted> deleted = spaces.library().deleted;
         boolean everywhere = !deleted.isEmpty() && "active".equals(deleted.get(0).space.sharedLink);
         label.setText(everywhere ? activity.getString(R.string.blanc_shared_spaces_deleted_everywhere_android)
                 : activity.getString(R.string.blanc_ws_undo_deleted, name));
-        label.setTextColor(style.raised);
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        label.setMaxLines(2);
-        label.setEllipsize(TextUtils.TruncateAt.END);
-        banner.addView(label);
+        banner.addView(label, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView undo = new TextView(activity);
         undo.setText(R.string.blanc_menu_undo);
-        undo.setTextColor(style.raised);
-        undo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        undo.setTypeface(Typeface.DEFAULT_BOLD);
-        undo.setGravity(Gravity.CENTER);
-        undo.setPadding(Math.round(14 * density), 0, Math.round(14 * density), 0);
-        undo.setMinHeight(Math.round(44 * density));
+        TabAppearance.styleUndo(banner, label, undo, style, R.drawable.blanc_spaces_glyph);
         undo.setOnClickListener(v -> {
             content.removeView(banner);
             spaces.undoDelete();
