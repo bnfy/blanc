@@ -57,8 +57,8 @@ Its read-only public-build and recovery-policy verifier is
 [`reopen-closed-tab-campaign-preflight.mjs`](reopen-closed-tab-campaign-preflight.mjs).
 The current Substack plan (October 13, 2026), covering all of Blanc rather
 than only the browser, is in [`substack/README.md`](substack/README.md), with
-its profile refresh and first drafts beside it. Nothing in it has been entered
-into Substack or published.
+its profile refresh and first drafts beside it. The profile refresh went live
+on October 13, 2026; the Notes and the release post were still drafts then.
 The earlier, superseded Substack privacy, power, consent, and business-model
 editorial lane is in
 [`substack-privacy-editorial-lane-2026-08-30.md`](substack-privacy-editorial-lane-2026-08-30.md).

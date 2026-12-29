@@ -75,7 +75,12 @@ copy that changes. Substack takes a 5:2 header; earlier art is in
   [`docs/website-mail-claims-2026-10-12.md`](../../../docs/website-mail-claims-2026-10-12.md),
   says plainly that Mail is coming soon, and follows Mail's own launch gates.
   Never call Blanc Mail open source; only Blanc Browser is.
-- **1Password fill on Windows and Linux stays unannounced.**
+- **1Password fill belongs to Blanc 1 only.** It was announced for Windows and
+  Linux on October 16, 2026; keep to the limits in
+  [`docs/1password-integration.md`](../../../docs/1password-integration.md).
+  Blanc 2, built on Chromium, has no 1Password built in: people add
+  1Password's own extension from the Chrome Web Store. Never describe it as
+  part of Blanc 2.
 - **Name the feature first.** Say what it is and what it does, then why it
   matters, then its limits. Assume the reader is new to Blanc.
 - **The studio, not a person.** Attribute to Bananify; no personal names or
