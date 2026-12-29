@@ -187,10 +187,9 @@ final class SplitCoordinator implements TabGrid.Splits {
         void attach(float ratio) {
             update();
             layout.resize(ratio);
+            other.startOffscreenRendering();
             contents.setTopLevelNativeWindow(window);
-            SplitLayerBridge.lend(contents);
             renderer.setCurrentWebContents(contents);
-            contents.updateWebContentsVisibility(Visibility.VISIBLE);
             parent.addView(layout, parent.indexOfChild(pages) + 1,
                     new ViewGroup.LayoutParams(params.width, params.height));
             if (layout.getLayoutParams() instanceof ViewGroup.MarginLayoutParams margins) {
@@ -225,9 +224,9 @@ final class SplitCoordinator implements TabGrid.Splits {
             if (params.leftMargin == left && params.topMargin == top
                     && params.rightMargin == right && params.bottomMargin == bottom) return;
             params.setMargins(left, top, right, bottom);
-            // SplitLayout places the pages from inside a layout pass, which drops a request made in it.
+            pages.requestLayout();
+            // SplitLayout places the pages from inside a layout pass, which can drop a request made in it.
             if (pages.isInLayout()) pages.post(pages::requestLayout);
-            else pages.requestLayout();
         }
 
         @Override
@@ -299,12 +298,13 @@ final class SplitCoordinator implements TabGrid.Splits {
             pages.removeOnLayoutChangeListener(pagesLaidOut);
             parent.removeView(layout);
             renderer.destroy();
-            if (!contents.isDestroyed()) SplitLayerBridge.takeBack(contents);
+            // Puts the page's layer back in its tab, which Chromium otherwise fills only once: without
+            // it the page is blank in the main window. Its window and visibility go back too.
+            if (!other.isDestroyed()) other.stopOffscreenRendering();
+            // A page its tab no longer holds.
             if (!contents.isDestroyed() && contents.getTopLevelNativeWindow() == window) {
-                if (other.isDestroyed() || other.isHidden()) {
-                    contents.updateWebContentsVisibility(Visibility.HIDDEN);
-                }
-                contents.setTopLevelNativeWindow(other.isDestroyed() ? null : other.getWindowAndroid());
+                contents.updateWebContentsVisibility(Visibility.HIDDEN);
+                contents.setTopLevelNativeWindow(null);
             }
             window.destroy();
             margins(saved.left, saved.top, saved.right, saved.bottom);

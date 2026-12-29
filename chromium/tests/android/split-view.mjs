@@ -1,12 +1,13 @@
 // Copyright 2026 Bananify Creative. MIT; see LICENSE.
-// Blanc for Android's Split View, on the emulator. Each test page reports its size and counts the frames
-// it draws, because a page that has stopped drawing can still take taps and looks fine in the tab list.
+// Blanc for Android's Split View, on the emulator. Each test page has its own color and reports its size
+// and the frames it draws. The color is read off the screen too: a blank page still takes taps and frames.
 //
 //   node chromium/tests/android/split-view.mjs --apk <ChromePublic.apk> --evidence <dir>
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {rawPixel} from './acceptance/support/parse.mjs';
 import {gridSwipe, nodeBounds} from './island-menu.mjs';
 import {hostPort} from './support/host-ports.mjs';
 import {prepareEmulator} from './support/prepare-emulator.mjs';
@@ -20,7 +21,8 @@ let frames = 0;
 setInterval(() => fetch('/report?' + new URLSearchParams({page: '${id}', width: innerWidth, height: innerHeight, frames, visible: Number(document.visibilityState === 'visible')})).catch(() => {}), 200);
 </script>`;
 // Built once, so nothing from a request reaches a page.
-const PAGES = new Map([['a', '#ffd7c2'], ['b', '#c9e4ff'], ['c', '#d3f0cc']].map(([id, color]) => [id, html(id, color)]));
+const COLORS = [['a', '#ffd7c2'], ['b', '#c9e4ff'], ['c', '#d3f0cc']];
+const PAGES = new Map(COLORS.map(([id, color]) => [id, html(id, color)]));
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const adb = (...args) => execFileSync('adb', args, {encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
@@ -65,6 +67,13 @@ async function main(argv) {
     must(now.frames - before.frames > 10, `page ${id} drew ${now.frames - before.frames} frames in a second`);
     return now;
   };
+  // The page's own color is on the screen inside `pane`, clear of its text, the Island and the buttons.
+  const painted = (id, pane) => {
+    const raw = execFileSync('adb', ['exec-out', 'screencap'], {maxBuffer: 64 * 1024 * 1024});
+    const [x, y] = [pane.left + ((pane.right - pane.left) >> 2), (pane.top + pane.bottom) >> 1];
+    const seen = rawPixel(raw, x, y), color = new Map(COLORS).get(id), wanted = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
+    must(seen.every((value, i) => Math.abs(value - wanted[i]) < 8), `page ${id} isn't on screen: rgb(${seen}) at ${x},${y}, not rgb(${wanted})`);
+  };
   // Both pages draw, and each one's size is its pane's.
   const both = async () => {
     const xml = all(), pane = must(labelled(xml, 'Web View'), 'no main page'), other = must(/content-desc="([abc])\.localhost, Split View pane"/.exec(xml), 'the split is gone')[1];
@@ -72,8 +81,9 @@ async function main(argv) {
     for (const [id, b] of [[main, pane], [other, second]]) {
       const page = await drawing(id), width = (b.right - b.left) / density, height = (b.bottom - b.top) / density;
       must(Math.abs(page.width - width) < 3 && Math.abs(page.height - height) < 3, `page ${id} is ${page.width}x${page.height} in a ${Math.round(width)}x${Math.round(height)} pane`);
+      painted(id, b);
     }
-    return {main, other};
+    return {main, other, panes: [pane, second]};
   };
   const split = async () => {
     adb('shell', 'pm', 'clear', PACKAGE);
@@ -84,6 +94,22 @@ async function main(argv) {
     adb('shell', 'input', 'swipe', ...at, ...at, '1500'); await sleep(1000);
     await tap(nodeBounds(all(), {text: 'Split with'}), 'the menu has no Split with');
     await tap(nodeBounds(all(), {text: 'Page A · a.localhost'}), 'no page A to split with', 2500);
+  };
+  // The panes are the same size across the split and share the screen along it, without overlapping.
+  const arranged = (panes, across) => {
+    const [from, to, near, far] = across ? ['left', 'right', 'top', 'bottom'] : ['top', 'bottom', 'left', 'right'];
+    const [one, two] = [...panes].sort((a, b) => a[from] - b[from]), where = JSON.stringify([one, two]);
+    must(one[to] <= two[from] && two[from] - one[to] < 16 * density, `the panes overlap or leave a gap: ${where}`);
+    must(Math.abs(one[near] - two[near]) < 4 && Math.abs(one[far] - two[far]) < 4, `the panes aren't ${across ? 'side by side' : 'stacked'}: ${where}`);
+    must(two[to] - one[from] > (across ? 1 : 0.8) * (one[far] - one[near]), `the panes don't fill the screen: ${where}`);
+  };
+  const turn = async sideways => {
+    for (let ask = 0; ask < 3; ask++) {
+      adb('shell', `settings put system user_rotation ${sideways ? 1 : 0}`); await sleep(2500);
+      const raw = execFileSync('adb', ['exec-out', 'screencap'], {maxBuffer: 64 * 1024 * 1024});
+      if (raw.readUInt32LE(0) > raw.readUInt32LE(4) === sideways) return;
+    }
+    throw Error(`the phone didn't turn ${sideways ? 'sideways' : 'upright'}`);
   };
   const focusOther = async () => {
     const pane = must(labelled(all(), 'a.localhost, Split View pane') ?? labelled(all(), 'c.localhost, Split View pane'), 'the split is gone');
@@ -129,9 +155,9 @@ async function main(argv) {
     });
     await check('turning the phone and back keeps both the right size', async () => {
       try {
-        adb('shell', 'settings put system user_rotation 1'); await sleep(2500); await both();
-      } finally { adb('shell', 'settings put system user_rotation 0'); await sleep(2500); }
-      await both();
+        await turn(true); arranged((await both()).panes, true);
+      } finally { await turn(false); }
+      arranged((await both()).panes, false);
       await focusOther(); await both();
     });
     await check('going home and back keeps both drawing', async () => {
@@ -145,6 +171,7 @@ async function main(argv) {
       await tap(labelled(all(), `Remove from Split, ${main}.`), 'no way to leave the split', 2000);
       must(!divider(), 'the split is still there');
       must((await drawing(other)).height > half * 1.5, 'the page kept its pane\'s height');
+      painted(other, must(labelled(all(), 'Web View'), 'no page'));
     });
     const crashes = adb('logcat', '-d').split('\n').filter(line => /F DEBUG|F chromium|FATAL EXCEPTION/.test(line));
     results.push({case: 'no crash', problems: crashes.slice(0, 5)});
