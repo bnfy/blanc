@@ -19,6 +19,12 @@ public final class SheetPlacement {
     /** The sheet's own corners, where the screen's can't be followed. */
     public static final float CORNER = 22;
 
+    /**
+     * The least height that holds the search row, the actions and one row of the list. A shorter sheet
+     * (a phone on its side with the keyboard up) leaves the actions out until there's room again.
+     */
+    public static final float ACTIONS_NEED = 190;
+
     /** The gap at each side. */
     public final float side;
 
@@ -58,6 +64,11 @@ public final class SheetPlacement {
         // Concentric with the screen: its corner less the gap.
         float corner = Math.max(CORNER, screenCorner - INSET);
         return new SheetPlacement(INSET, INSET, Math.max(0, navigation - INSET), corner);
+    }
+
+    /** Whether a sheet with `height` inside its padding shows its actions. */
+    public static boolean fitsActions(float height) {
+        return height >= ACTIONS_NEED;
     }
 
     /**

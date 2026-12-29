@@ -203,6 +203,9 @@ public final class PaletteSheet extends Dialog {
     /** The Island is at the top: the sheet hangs from there, its search and actions on top. */
     private final boolean mAtTop;
     private final LinearLayout mRoot;
+    /** The row along the Island's edge; left out of a sheet too short for it (SheetPlacement). */
+    private final LinearLayout mActions;
+    private final LinearLayout mAddressRow;
     private final PanelDrag.Tracker mDrag;
 
     private PaletteSheet(Activity activity, BlancTabs tabs, Callbacks callbacks) {
@@ -229,6 +232,14 @@ public final class PaletteSheet extends Dialog {
                 int limit = MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED ? cap : Math.min(size, cap);
                 // Size against the window, including in split screen.
                 int width = Math.min(dp(620), MeasureSpec.getSize(widthMeasureSpec));
+                boolean fits = SheetPlacement.fitsActions((limit - getPaddingTop() - getPaddingBottom()) / mDensity);
+                mActions.setVisibility(fits ? View.VISIBLE : View.GONE);
+                // The list has room where it meets the sheet's rounded edge, less beside the search
+                // row. What little height a short sheet has goes to the results instead.
+                int around = dp(fits ? 6 : 4);
+                mAddressRow.setPadding(dp(12), around, dp(8), around);
+                int edge = dp(fits ? 12 : 4);
+                mList.setPadding(0, mAtTop ? dp(4) : edge, 0, mAtTop ? edge : dp(4));
                 super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                         MeasureSpec.makeMeasureSpec(limit, MeasureSpec.AT_MOST));
             }
@@ -256,7 +267,7 @@ public final class PaletteSheet extends Dialog {
 
         LinearLayout addressRow = new LinearLayout(activity);
         addressRow.setGravity(Gravity.CENTER_VERTICAL);
-        addressRow.setPadding(dp(12), dp(6), dp(8), dp(6));
+        mAddressRow = addressRow;
         mPlaceholder = activity.getString(R.string.blanc_ios_palette_placeholder);
         mUrlPill = buildUrlPill();
         mField = new EditText(activity);
@@ -303,13 +314,12 @@ public final class PaletteSheet extends Dialog {
         ScrollView scroll = new ScrollView(activity);
         mList = new LinearLayout(activity);
         mList.setOrientation(LinearLayout.VERTICAL);
-        // Room where the list meets the sheet's rounded edge; none beside the search row.
-        mList.setPadding(0, mAtTop ? dp(4) : dp(12), 0, mAtTop ? dp(12) : dp(4));
         scroll.addView(mList);
 
         // The actions along the Island's edge (#1682): Back and New tab, then the Space's mark,
         // Favorites, History and Settings.
         LinearLayout actions = new LinearLayout(activity);
+        mActions = actions;
         actions.setGravity(Gravity.CENTER_VERTICAL);
         actions.setPaddingRelative(dp(6), dp(6), dp(10), dp(6));
         // Size the action targets together when Space and Reader are both visible.
@@ -525,6 +535,10 @@ public final class PaletteSheet extends Dialog {
 
     public View collapseButton() {
         return mCollapse;
+    }
+
+    public View root() {
+        return mRoot;
     }
 
     public View newTabButton() {
