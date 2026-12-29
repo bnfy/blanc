@@ -84,7 +84,7 @@ function assertReviewedDesktopFiles(desktop) {
   // never an arbitrary scripts/ or third-party source allowlist.
   const { createHash } = require('node:crypto');
   assert.equal(createHash('sha256').update(JSON.stringify(readJson('ublock/pinned.json'))).digest('hex'),
-    'ceaaeabacbe7eea2589dee3b84cda7f31a4eb3a2242c439e06fc89a3e725df91',
+    'a96f2536e198f136ade5b3afdbcbb8c45fab589e89d169819456c8c0675b4b86',
     'changed uBO payload requires VEX reachability re-review');
 }
 

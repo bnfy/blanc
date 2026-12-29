@@ -69,6 +69,22 @@ Running `check-ublock-package.cjs --write` preserves and verifies this inventory
 Availability of these preferred sources does not establish exact build
 reproduction or close the remaining distribution assessment.
 
+Two archives, named `-preferred`, leave out one upstream publisher script each,
+because antivirus engines flag them: HSLuv's `scripts/secrets.sh` (Avast and
+AVG), which encrypts the publisher's own keys, and uAssets'
+`tools/update-3rdparties.sh` (Kaspersky, which has since called its detection
+false), which fetches newer lists in the publisher's daily job. Neither is
+used to build, test or run what's bundled. Every other file is kept unchanged,
+and no filter or runtime file differs. `preferred-sources.json` records the
+upstream digest, the omitted file and its digest. To rebuild an archive from
+the upstream download at the component's `url`:
+
+```
+python3.13 scripts/prepare-ublock-source.py hsluv-0.1.0 upstream.tar.gz out.tar.gz
+```
+
+The script writes the archive only if it matches the pinned digest.
+
 
 The same inventory now pins uAssets main and production snapshots used by the
 1.75.0 release. All thirteen separately copied assets match those immutable
