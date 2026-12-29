@@ -30253,6 +30253,972 @@
         }
       }
     },
+    "move.ready.message": {
+      "comment": "Title of the dialog that offers Blanc 2 once it has been downloaded, or on Linux before the person installs it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 is ready for you"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 ist bereit für dich"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 está listo para ti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 est prêt pour vous"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 è pronto per te"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc 2 está pronto para você"
+          }
+        }
+      }
+    },
+    "move.ready.detail": {
+      "comment": "What moves to Blanc 2, where website sign-ins move too.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Favorites, open tabs, Spaces and sign-ins move with you. Blanc 1’s own data stays where it is."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Favoriten, offenen Tabs, Spaces und Anmeldungen ziehen mit um. Die Daten von Blanc 1 bleiben, wo sie sind."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus favoritos, pestañas abiertas, Spaces y sesiones iniciadas se trasladan contigo. Los datos de Blanc 1 se quedan donde están."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos favoris, onglets ouverts, Spaces et connexions vous suivent. Les données de Blanc 1 restent à leur place."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi Preferiti, le schede aperte, gli Spaces e gli accessi ti seguono. I dati di Blanc 1 restano dove sono."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus favoritos, abas abertas, Spaces e logins vão com você. Os dados do Blanc 1 ficam onde estão."
+          }
+        }
+      }
+    },
+    "move.ready.detailNoSignIns": {
+      "comment": "What moves to Blanc 2, where website sign-ins don’t move.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Favorites, open tabs and Spaces move with you. Blanc 1’s own data stays where it is."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Favoriten, offenen Tabs und Spaces ziehen mit um. Die Daten von Blanc 1 bleiben, wo sie sind."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus favoritos, pestañas abiertas y Spaces se trasladan contigo. Los datos de Blanc 1 se quedan donde están."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos favoris, onglets ouverts et Spaces vous suivent. Les données de Blanc 1 restent à leur place."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi Preferiti, le schede aperte e gli Spaces ti seguono. I dati di Blanc 1 restano dove sono."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus favoritos, abas abertas e Spaces vão com você. Os dados do Blanc 1 ficam onde estão."
+          }
+        }
+      }
+    },
+    "move.ready.player": {
+      "comment": "Added to the Blanc 2 dialog on Mac and Windows. Blanc Player is an app’s name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netflix, Spotify and other protected video or music open in Blanc Player, a separate free app. Blanc 2 offers to install it."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netflix, Spotify und andere geschützte Videos oder Musik öffnen sich in Blanc Player, einer eigenen kostenlosen App. Blanc 2 bietet an, sie zu installieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netflix, Spotify y otros vídeos o música protegidos se abren en Blanc Player, una aplicación gratuita aparte. Blanc 2 te ofrece instalarla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netflix, Spotify et les autres vidéos ou musiques protégées s’ouvrent dans Blanc Player, une app gratuite distincte. Blanc 2 propose de l’installer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netflix, Spotify e altri video o musica protetti si aprono in Blanc Player, un’app gratuita separata. Blanc 2 ti propone di installarla."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netflix, Spotify e outros vídeos ou músicas protegidos abrem no Blanc Player, um app gratuito separado. O Blanc 2 oferece a instalação."
+          }
+        }
+      }
+    },
+    "move.ready.ublock": {
+      "comment": "Added to the Blanc 2 dialog for people who use uBlock Origin.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 blocks ads with Blanc’s own blocker. uBlock Origin and its settings don’t move."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 blockiert Werbung mit Blancs eigenem Blocker. uBlock Origin und seine Einstellungen ziehen nicht mit um."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 bloquea los anuncios con el bloqueador propio de Blanc. uBlock Origin y su configuración no se trasladan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 bloque les publicités avec le bloqueur de Blanc. uBlock Origin et ses réglages ne sont pas repris."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 blocca gli annunci con il blocco integrato di Blanc. uBlock Origin e le sue impostazioni non vengono trasferiti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc 2 bloqueia anúncios com o bloqueador do próprio Blanc. O uBlock Origin e suas configurações não vão junto."
+          }
+        }
+      }
+    },
+    "move.ready.passkeys": {
+      "comment": "Added to the Blanc 2 dialog on a Mac for people with passkeys saved in Blanc.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passkeys you saved in Blanc with Touch ID don’t move to Blanc 2."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passkeys, die du in Blanc mit Touch ID gespeichert hast, ziehen nicht zu Blanc 2 um."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las llaves de acceso que guardaste en Blanc con Touch ID no se trasladan a Blanc 2."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les clés d’accès enregistrées dans Blanc avec Touch ID ne sont pas transférées vers Blanc 2."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le passkey salvate in Blanc con Touch ID non passano a Blanc 2."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As chaves de acesso que você salvou no Blanc com o Touch ID não vão para o Blanc 2."
+          }
+        }
+      }
+    },
+    "move.update": {
+      "comment": "Button that closes Blanc and moves to Blanc 2, in the dialog and in Settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update to Blanc 2"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Blanc 2 aktualisieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar a Blanc 2"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer à Blanc 2"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passa a Blanc 2"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar para o Blanc 2"
+          }
+        }
+      }
+    },
+    "move.later": {
+      "comment": "Button that leaves Blanc as it is. Blanc asks again after a week.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Now"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht jetzt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas maintenant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ora"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora não"
+          }
+        }
+      }
+    },
+    "move.unavailable.message": {
+      "comment": "Shown when Blanc 2 was paused after it was downloaded, or couldn’t be installed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 isn’t available right now"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 ist gerade nicht verfügbar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 no está disponible ahora mismo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 n’est pas disponible pour le moment"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 al momento non è disponibile"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc 2 não está disponível agora"
+          }
+        }
+      }
+    },
+    "move.unavailable.detail": {
+      "comment": "Under “Blanc 2 isn’t available right now”.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc keeps working as before."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc funktioniert weiter wie bisher."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc sigue funcionando como antes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc continue de fonctionner comme avant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc continua a funzionare come prima."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc continua funcionando como antes."
+          }
+        }
+      }
+    },
+    "move.linux.command": {
+      "comment": "Linux: follows what moves to Blanc 2; the command is on the next line. “Apps menu” is the desktop’s list of apps.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 comes as a package. Install it with this command, then open it from your apps menu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 gibt es als Paket. Installiere es mit diesem Befehl und öffne es dann über dein App-Menü."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 se instala como un paquete. Instálalo con este comando y ábrelo desde tu menú de aplicaciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 est fourni sous forme de paquet. Installez-le avec cette commande, puis ouvrez-le depuis votre menu d’applications."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 è un pacchetto. Installalo con questo comando, poi aprilo dal menu delle app."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc 2 vem como um pacote. Instale com este comando e depois abra pelo menu de apps."
+          }
+        }
+      }
+    },
+    "move.linux.download": {
+      "comment": "Linux, for systems without a command. “Download page” is on blanc.day.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 comes as a package. Get it from the Download page, then open it from your apps menu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 gibt es als Paket. Lade es von der Download-Seite und öffne es dann über dein App-Menü."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 se instala como un paquete. Consíguelo en la página de descargas y ábrelo desde tu menú de aplicaciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 est fourni sous forme de paquet. Récupérez-le sur la page de téléchargement, puis ouvrez-le depuis votre menu d’applications."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 è un pacchetto. Scaricalo dalla pagina Download, poi aprilo dal menu delle app."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc 2 vem como um pacote. Baixe na página de download e depois abra pelo menu de apps."
+          }
+        }
+      }
+    },
+    "move.linux.protected": {
+      "comment": "Linux: added to the Blanc 2 dialog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 doesn’t play protected video or music, such as Netflix and Spotify."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 spielt keine geschützten Videos oder Musik ab, etwa von Netflix und Spotify."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 no reproduce vídeos ni música protegidos, como los de Netflix y Spotify."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 ne lit pas les vidéos ni la musique protégées, comme celles de Netflix et Spotify."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 non riproduce video o musica protetti, come quelli di Netflix e Spotify."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc 2 não reproduz vídeos nem músicas protegidos, como os da Netflix e do Spotify."
+          }
+        }
+      }
+    },
+    "move.linux.copy": {
+      "comment": "Button: copies the install command.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Command"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehl kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar el comando"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier la commande"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia comando"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar comando"
+          }
+        }
+      }
+    },
+    "move.linux.openDownload": {
+      "comment": "Button: opens blanc.day’s Download page.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Download Page"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download-Seite öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la página de descargas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la page de téléchargement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri pagina Download"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir página de download"
+          }
+        }
+      }
+    },
+    "move.linux.installed.message": {
+      "comment": "Linux: title once Blanc 2 is installed beside Blanc 1.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 is installed"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 ist installiert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 está instalado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 est installé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 è installato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc 2 está instalado"
+          }
+        }
+      }
+    },
+    "move.linux.installed.detail": {
+      "comment": "{path} is where the older Blanc’s file is.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can delete this older Blanc file: %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst diese ältere Blanc-Datei löschen: %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes eliminar este archivo antiguo de Blanc: %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez supprimer cet ancien fichier Blanc : %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi eliminare questo vecchio file di Blanc: %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode apagar este arquivo antigo do Blanc: %1$@"
+          }
+        }
+      }
+    },
+    "move.linux.installed.open": {
+      "comment": "Button: closes this Blanc and opens Blanc 2.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Blanc 2"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc 2 öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Blanc 2"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Blanc 2"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Blanc 2"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir o Blanc 2"
+          }
+        }
+      }
+    },
+    "intel.title": {
+      "comment": "Title of a notice on Intel Macs.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc is ending support for Intel Macs"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc unterstützt Intel-Macs bald nicht mehr"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc deja de ser compatible con los Mac con Intel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc met fin à la prise en charge des Mac Intel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc termina il supporto per i Mac con Intel"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc vai deixar de oferecer suporte a Macs com Intel"
+          }
+        }
+      }
+    },
+    "intel.last": {
+      "comment": "First sentence of the Intel notice; also shown on its own in Settings → About.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is the last version of Blanc for Intel Macs."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dies ist die letzte Version von Blanc für Intel-Macs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta es la última versión de Blanc para los Mac con Intel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceci est la dernière version de Blanc pour les Mac Intel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa è l’ultima versione di Blanc per i Mac con Intel."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta é a última versão do Blanc para Macs com Intel."
+          }
+        }
+      }
+    },
+    "intel.detail": {
+      "comment": "Follows “This is the last version of Blanc for Intel Macs.” in the notice.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It will keep working, but it won’t get any more updates, including security fixes. We recommend moving to a browser that still supports your Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie funktioniert weiter, erhält aber keine Updates mehr, auch keine Sicherheitskorrekturen. Wir empfehlen, zu einem Browser zu wechseln, der deinen Mac noch unterstützt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguirá funcionando, pero no recibirá más actualizaciones, tampoco correcciones de seguridad. Te recomendamos pasar a un navegador que siga siendo compatible con tu Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle continuera de fonctionner, mais ne recevra plus de mises à jour, y compris les correctifs de sécurité. Nous vous recommandons de passer à un navigateur qui prend encore en charge votre Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuerà a funzionare, ma non riceverà più aggiornamenti, nemmeno le correzioni di sicurezza. Ti consigliamo di passare a un browser che supporta ancora il tuo Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ela vai continuar funcionando, mas não vai receber mais atualizações, nem correções de segurança. Recomendamos mudar para um navegador que ainda ofereça suporte ao seu Mac."
+          }
+        }
+      }
+    },
+    "intel.favorites": {
+      "comment": "Last line of the Intel notice.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can export your Favorites from the Favorites page to take them with you."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst deine Favoriten auf der Favoritenseite exportieren und mitnehmen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes exportar tus favoritos desde la página Favoritos para llevártelos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez exporter vos favoris depuis la page Favoris pour les emporter avec vous."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi esportare i tuoi Preferiti dalla pagina Preferiti per portarli con te."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode exportar seus favoritos na página Favoritos para levá-los com você."
+          }
+        }
+      }
+    },
+    "intel.export": {
+      "comment": "Button in the Intel notice: opens the Favorites page, which has the export.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Favorites…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoriten exportieren…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar favoritos…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter les favoris…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esporta preferiti…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar favoritos…"
+          }
+        }
+      }
+    },
     "patron.error.empty": {
       "comment": "Blanc Patron activation error in Settings when the key field is empty.",
       "extractionState": "manual",
@@ -50571,6 +51537,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "O Blanc se conecta aos sites que você abre e ao GitHub para atualizações do app. As pesquisas e as sugestões ativadas vão para o provedor de pesquisa escolhido; as consultas de DNS usam o sistema ou o provedor de DNS escolhido. Escolher o Google envia ao Google as pesquisas e os começos de sugestões elegíveis."
+          }
+        }
+      }
+    },
+    "settings.help.blancAsksAboutBlanc2": {
+      "comment": "Settings → Help → Connections Blanc can make: a second line, about the check that offers Blanc 2.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc also asks blanc.day whether Blanc 2 is ready for you."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc fragt außerdem bei blanc.day nach, ob Blanc 2 für dich bereit ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc también pregunta a blanc.day si Blanc 2 está listo para ti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc demande aussi à blanc.day si Blanc 2 est prêt pour vous."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc chiede anche a blanc.day se Blanc 2 è pronto per te."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc também pergunta ao blanc.day se o Blanc 2 está pronto para você."
           }
         }
       }

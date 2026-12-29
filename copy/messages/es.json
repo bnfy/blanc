@@ -2686,6 +2686,98 @@
     "message": "No se pudo buscar actualizaciones",
     "source": "sha256:8011d99da7f12059ceabc86e667edd4b42a09ffb55a060c15e36209976cc03a1"
   },
+  "move.ready.message": {
+    "message": "Blanc 2 está listo para ti",
+    "source": "sha256:92d7895235a2e33a64875bb6d8c028770625aaabfdcc54013b119ef2e1113b6d"
+  },
+  "move.ready.detail": {
+    "message": "Tus favoritos, pestañas abiertas, Spaces y sesiones iniciadas se trasladan contigo. Los datos de Blanc 1 se quedan donde están.",
+    "source": "sha256:2faeb9e40cbdb6966264895b646a8bc86f25b1157088fd353c42fd28551cfef1"
+  },
+  "move.ready.detailNoSignIns": {
+    "message": "Tus favoritos, pestañas abiertas y Spaces se trasladan contigo. Los datos de Blanc 1 se quedan donde están.",
+    "source": "sha256:690d7e1bcb4f8015f9d35aabc34ebf4ae92169a441375d0b1d93f0a12f16b6f8"
+  },
+  "move.ready.player": {
+    "message": "Netflix, Spotify y otros vídeos o música protegidos se abren en Blanc Player, una aplicación gratuita aparte. Blanc 2 te ofrece instalarla.",
+    "source": "sha256:25b7549a9cd99321dc415ded1d908fd57a452d82fa1dda01e10bad7a25202dfb"
+  },
+  "move.ready.ublock": {
+    "message": "Blanc 2 bloquea los anuncios con el bloqueador propio de Blanc. uBlock Origin y su configuración no se trasladan.",
+    "source": "sha256:48fd5514e1dc1f61fe8b03678093236c79cd6b36e9e038040ea6ad871348d992"
+  },
+  "move.ready.passkeys": {
+    "message": "Las llaves de acceso que guardaste en Blanc con Touch ID no se trasladan a Blanc 2.",
+    "source": "sha256:7abf8c86ee791142c1992881edc2ffe0edb9c2f4c62309bfcfd04b0a737943bc"
+  },
+  "move.update": {
+    "message": "Actualizar a Blanc 2",
+    "source": "sha256:473d95c003075278dc852a23d534177f56d8014246f1b5db2c5b5ef8e3254aae"
+  },
+  "move.later": {
+    "message": "Ahora no",
+    "source": "sha256:3c1975a4dbc65bc3aa7726cb2f5e48185794b8c9d173074c36a1880368fc6067"
+  },
+  "move.unavailable.message": {
+    "message": "Blanc 2 no está disponible ahora mismo",
+    "source": "sha256:b03415831e655dbddcc0b40469515d28bcffe6c48708dfcc74f1200ebc13fb21"
+  },
+  "move.unavailable.detail": {
+    "message": "Blanc sigue funcionando como antes.",
+    "source": "sha256:cb39b1dc109fa41d40832f64ef70387e1434a11020f3799d0db6bc9a20a111a3"
+  },
+  "move.linux.command": {
+    "message": "Blanc 2 se instala como un paquete. Instálalo con este comando y ábrelo desde tu menú de aplicaciones.",
+    "source": "sha256:817a0f20cf0107a4becfd68d187f4518d88a21556bca2211a727db614f14cf31"
+  },
+  "move.linux.download": {
+    "message": "Blanc 2 se instala como un paquete. Consíguelo en la página de descargas y ábrelo desde tu menú de aplicaciones.",
+    "source": "sha256:bc1fe7ab96916878db6ec921641ab7c12412963c8ce22af34f1951fa2e674ab5"
+  },
+  "move.linux.protected": {
+    "message": "Blanc 2 no reproduce vídeos ni música protegidos, como los de Netflix y Spotify.",
+    "source": "sha256:165b2df85a83a2d08f9e62a38c6f2e43a74db06589da5e4b51b7cd148983feb7"
+  },
+  "move.linux.copy": {
+    "message": "Copiar el comando",
+    "source": "sha256:ab62d6b1df85bbd15033f9efe7281e33ee6aea731eb571faa3c211c15d352caf"
+  },
+  "move.linux.openDownload": {
+    "message": "Abrir la página de descargas",
+    "source": "sha256:a7384a15a029d6ff540aca9659965c4add3894fbc3ebafa7da430df8b6f5be53"
+  },
+  "move.linux.installed.message": {
+    "message": "Blanc 2 está instalado",
+    "source": "sha256:11ee3817c7e73e7a468593c9fe5125c127ca87fa2221eb6708497a9bd8ada401"
+  },
+  "move.linux.installed.detail": {
+    "message": "Puedes eliminar este archivo antiguo de Blanc: {path}",
+    "source": "sha256:28a32fe47db54d13a40f436972f31cb1657ec64f75a3db5e556961d48d913356"
+  },
+  "move.linux.installed.open": {
+    "message": "Abrir Blanc 2",
+    "source": "sha256:a4c26271241d0eed19d78f8d4d77875a577bb3d4b967f1bca09d04fcc28b65e8"
+  },
+  "intel.title": {
+    "message": "Blanc deja de ser compatible con los Mac con Intel",
+    "source": "sha256:7d12b6f5294e0164fbd1b8340a5b9b6b94750be20b410a2c8a4f5a9456fae925"
+  },
+  "intel.last": {
+    "message": "Esta es la última versión de Blanc para los Mac con Intel.",
+    "source": "sha256:e5f2991bee86543dab24e30c882f84c94b6dbee0ca4ba1a2edd4b9aa69f742aa"
+  },
+  "intel.detail": {
+    "message": "Seguirá funcionando, pero no recibirá más actualizaciones, tampoco correcciones de seguridad. Te recomendamos pasar a un navegador que siga siendo compatible con tu Mac.",
+    "source": "sha256:f2aecc4a7d96123e82481c1434b15624bed4ea73c1be6c154e5c68c11c41914a"
+  },
+  "intel.favorites": {
+    "message": "Puedes exportar tus favoritos desde la página Favoritos para llevártelos.",
+    "source": "sha256:8c23d3993108014390d294d117e06cc72384a317c46f258ebfdc558c65455747"
+  },
+  "intel.export": {
+    "message": "Exportar favoritos…",
+    "source": "sha256:ba50f964810c7df4546ea74409fa852b7d4acb48b3b845efb93f934a96e48f94"
+  },
   "patron.error.empty": {
     "message": "Escribe una clave de licencia.",
     "source": "sha256:8726a0e8cbf8b5296d5ca147c5ba5f89db16a2f41e7a976accc5c1c429d57af5"
@@ -4542,6 +4634,10 @@
   "settings.help.blancConnectsToWebsites": {
     "message": "Blanc se conecta a los sitios web que abres y a GitHub para las actualizaciones de la app. Las búsquedas y las sugerencias activadas van al buscador elegido; las consultas DNS usan tu sistema o el proveedor de DNS elegido. Elegir Google envía a Google las búsquedas y los comienzos de sugerencias aptos.",
     "source": "sha256:95664b26717f6704fbcdaafbe2c9e17f89639b8a5f25a89d53bf92ba3731447e"
+  },
+  "settings.help.blancAsksAboutBlanc2": {
+    "message": "Blanc también pregunta a blanc.day si Blanc 2 está listo para ti.",
+    "source": "sha256:d4b122dafd800184bdbb714b79e481a935dba88307d31c8618ffe02be0251528"
   },
   "settings.help.enabledUsageMeasurementGoes": {
     "message": "La medición de uso activada va a un recopilador de Cloudflare propiedad de Blanc y, si está configurado, a su espejo de Google Analytics. Sync, Patron, 1Password y el traspaso de pestañas hacen conexiones aparte cuando se configuran o se solicitan. Esto describe el comportamiento; no es un monitor de red en directo.",
