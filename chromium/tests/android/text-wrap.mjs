@@ -107,7 +107,11 @@ async function main(argv) {
     await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
     const waiting = new Map();
     let id = 0;
-    ws.onmessage = event => { const m = JSON.parse(event.data); waiting.get(m.id)?.(m); waiting.delete(m.id); };
+    ws.onmessage = event => {
+      const m = JSON.parse(event.data), answer = waiting.get(m.id);
+      waiting.delete(m.id);
+      if (typeof answer === 'function') answer(m);
+    };
     const send = (method, params = {}) => new Promise((resolve, reject) => {
       const n = ++id;
       waiting.set(n, m => m.error ? reject(Error(m.error.message)) : resolve(m.result));
