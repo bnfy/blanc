@@ -27,7 +27,7 @@ require.cache[electronId] = {
   loaded: true,
   exports: {
     nativeImage: {},
-    net: { fetch: async (url, init) => { fetched.push(String(url)); if (!init?.method || init.method === 'GET') gets.push(String(url)); onFetch(); return { status: 404, ok: false, headers: new Map(), text: async () => '' }; } },
+    net: { fetch: async (url, init) => { fetched.push(String(url)); if (!init?.method || init.method === 'GET') gets.push(String(url)); await onFetch(String(url)); return { status: 404, ok: false, headers: new Map(), text: async () => '' }; } },
     safeStorage: {
       isEncryptionAvailable: () => true,
       getSelectedStorageBackend: () => 'test',
@@ -49,7 +49,8 @@ test.mock.method(scheduler, 'createScheduler', (options) => createScheduler({ ..
 test.mock.method(queue, 'createRequestQueue', (options) => createRequestQueue({ ...options, now: clock.now, setTimer: clock.setTimer, clearTimer: clock.clearTimer }));
 const sync = require('../../src/main/sync');
 
-const real = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const realTimeout = global.setTimeout;
+const real = (ms) => new Promise((resolve) => realTimeout(resolve, ms));
 
 /** Let a sync operation settle, advancing virtual time through its waits. */
 async function drive(promise) {
@@ -95,29 +96,49 @@ test('settleRequestsForTest runs the pass the setup scheduled and leaves the win
   assert.equal(fetched.length, after, 'no second full pass follows');
 });
 
-test('settleRequestsForTest drops the pass that the first pass\'s own changes schedule', async () => {
+test('settleRequestsForTest drops the pass that the first pass\'s own changes schedule, however slow the first is', async (t) => {
   const sharedSpaces = require('../../src/main/shared-spaces');
+  // A change to the shared Spaces state schedules a pass four seconds out on
+  // the real clock. A slow machine can take longer than that over one pass (a
+  // Windows runner did, December 29, 2026). Here the delay is 200 ms, and the
+  // pass stops for 500 ms once it has read the bookmarks, so the scheduled pass
+  // always comes due before the first ends. (Earlier, the two would share the
+  // read that is still waiting.)
+  const scheduled = [];
+  t.mock.method(global, 'setTimeout', (fn, ms, ...args) => {
+    if (ms === 4000) scheduled.push(ms);
+    return realTimeout(fn, ms === 4000 ? 200 : ms, ...args);
+  });
   // The listeners that schedule a pass on a local change are registered by
-  // init(), which also schedules the launch pass (two seconds out). A change
-  // to the shared Spaces state schedules a pass too (four seconds out); make
-  // the launch pass cause one, once, as a real pass does.
+  // init(), which also schedules the launch pass (two seconds out). Make the
+  // launch pass cause a change, once, as a real pass does.
   sync.init();
   let changes = 0;
-  onFetch = () => { if (changes++ === 0) sharedSpaces.setIndex({ v: 1, spaces: {} }, sync.sharedContext()); };
+  let stalled = false;
+  onFetch = async (url) => {
+    if (changes > 0 && !stalled) {
+      stalled = true;
+      await real(500);
+    } else if (changes === 0 && /\/bookmarks$/.test(url)) {
+      changes++;
+      sharedSpaces.setIndex({ v: 1, spaces: {} }, sync.sharedContext());
+    }
+  };
   const bookmarkGets = () => gets.filter((url) => /\/bookmarks$/.test(url)).length;
   try {
     const before = bookmarkGets();
     assert.equal(await sync.settleRequestsForTest(), true, 'nothing is left queued');
     assert.ok(changes > 0, 'the launch pass ran and changed the Spaces state');
+    assert.ok(scheduled.length > 0, 'the change scheduled another pass');
+    assert.ok(stalled, 'the pass was still running when that one came due');
     // Every full pass reads the bookmarks store once. Two passes in a row would
     // take the account past the Worker's 30 GETs a minute, so only one runs.
     assert.equal(bookmarkGets() - before, 1, 'one full pass ran inside the call');
   } finally {
     onFetch = () => {};
   }
-  // The dropped pass was scheduled four seconds out on the real clock.
   const after = fetched.length;
-  await real(4600);
+  await real(500);
   assert.equal(fetched.length, after, 'the pass the first one scheduled does not run later');
   // And nothing is left that a second settle would have to run.
   assert.equal(await sync.settleRequestsForTest(), true);
