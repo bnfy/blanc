@@ -17,6 +17,7 @@ public final class IslandStyle {
     public final int raised;
     public final int border;
     public final int text;
+    public final int accent;
     public final int divider;
 
     /** The shadow's black, 0–255 (10% light, 25% dark). */
@@ -28,6 +29,7 @@ public final class IslandStyle {
         raised = palette.surface;
         border = (palette.separator & 0x00FFFFFF) | 0xB3000000;
         text = palette.ink;
+        accent = palette.accent;
         divider = (text & 0x00FFFFFF) | 0x21000000;
         shadowAlpha = dark ? 64 : 26;
     }

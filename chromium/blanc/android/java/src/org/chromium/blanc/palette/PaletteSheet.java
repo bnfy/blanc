@@ -52,6 +52,7 @@ import org.chromium.base.ContextUtils;
 import org.chromium.blanc.address.AddressInput;
 import org.chromium.blanc.island.IslandPosition;
 import org.chromium.blanc.island.IslandNotice;
+import org.chromium.blanc.island.ActionMenu;
 import org.chromium.blanc.island.IslandStyle;
 import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
@@ -1195,8 +1196,9 @@ public final class PaletteSheet extends Dialog {
         view.setPadding(dp(10), 0, dp(10), 0);
         view.setOnClickListener(v -> editAddress());
         view.setOnLongClickListener(v -> {
-            PopupMenu menu = new PopupMenu(mActivity, v);
-            menu.getMenu().add(R.string.blanc_tab_menu_copy_link).setOnMenuItemClickListener(item -> {
+            PopupMenu menu = ActionMenu.create(v, mStyle);
+            ActionMenu.icon(menu.getMenu().add(R.string.blanc_tab_menu_copy_link),
+                    R.drawable.blanc_action_link, mStyle.text).setOnMenuItemClickListener(item -> {
                 copyLink();
                 return true;
             });

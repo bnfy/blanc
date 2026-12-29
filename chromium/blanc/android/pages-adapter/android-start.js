@@ -171,12 +171,14 @@
       entries.push([t(item.classList.contains('pinned') ? 'tabMenu.unpinStartPage' : 'tabMenu.pinStartPage'),
         () => pin.click(), 'pin']);
     }
-    if (hide) entries.push([t('newtab.billboard.hideTitle', {title}), () => hide.click(), 'hide']);
     entries.push([t('contextMenu.openLinkInNewTab'), () => window.open(link.href, '_blank', 'noopener'), 'open']);
+    if (hide) entries.push([t('newtab.billboard.hideTitle', {title}), () => hide.click(), 'hide']);
     const menu = shortcutMenu();
     const heading = document.createElement('div');
     heading.className = 'android-shortcut-menu-title';
+    heading.id = 'androidShortcutTitle';
     heading.textContent = title;
+    menu.setAttribute('aria-labelledby', heading.id);
     heading.dataset.i18nIgnore = '';
     const buttons = entries.map(([text, run, action]) => {
       const button = document.createElement('button');
@@ -184,11 +186,15 @@
       button.setAttribute('role', 'menuitem');
       button.dataset.action = action;
       button.textContent = text;
+      if (action === 'pin' || action === 'hide') {
+        button.append(window.blancStartPins.glyph(document, action === 'pin' ? 'pin' : 'close'));
+      }
       button.addEventListener('click', () => { menu.hidePopover(); run(); });
       return button;
     });
     const cancel = document.createElement('button');
     cancel.type = 'button';
+    cancel.setAttribute('role', 'menuitem');
     cancel.className = 'android-shortcut-menu-cancel';
     cancel.dataset.action = 'cancel';
     cancel.textContent = t('common.cancel');

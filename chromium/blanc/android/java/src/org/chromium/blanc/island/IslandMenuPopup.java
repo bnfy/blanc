@@ -2,10 +2,12 @@
 
 package org.chromium.blanc.island;
 
+import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Typeface;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.StyleSpan;
 import android.view.HapticFeedbackConstants;
@@ -21,12 +23,7 @@ import org.chromium.build.annotations.Nullable;
 import java.util.EnumSet;
 import java.util.Set;
 
-/**
- * The Sunrise mark's menu, anchored to the mark, in {@link IslandMenu}'s order with the iPhone's
- * labels (ContentView.islandMenuElements). Entries whose feature Android doesn't have yet are left
- * out, as the iPhone leaves out entries that don't apply: Customize Start Page waits for Settings
- * (A5), blocking for A3 and Send to Device for A4.
- */
+/** Native Page Actions. Keep the localized names and order in sync with IslandMenu. */
 @NullMarked
 public final class IslandMenuPopup {
     /** What the entries do; the browser supplies them. */
@@ -87,12 +84,18 @@ public final class IslandMenuPopup {
                     IslandMenu.Kind.NEW_PRIVATE_TAB, IslandMenu.Kind.RELOAD, IslandMenu.Kind.SETTINGS);
 
     private static final int PROTECTION_GROUP = 1;
+    private static final int LIBRARY_GROUP = 2;
+    private static final int PAGE_GROUP = 3;
+    private static final int READING_GROUP = 4;
+    private static final int BROWSER_GROUP = 5;
 
     private IslandMenuPopup() {}
 
     /** Shows the menu for `context` under `anchor` and returns it. */
     public static PopupMenu show(View anchor, IslandMenu.Context context, Actions actions) {
-        PopupMenu popup = new PopupMenu(anchor.getContext(), anchor);
+        int night = anchor.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        IslandStyle style = IslandTheme.forTab(context.privateTab, night == Configuration.UI_MODE_NIGHT_YES);
+        PopupMenu popup = ActionMenu.create(anchor, style);
         Menu menu = popup.getMenu();
         @Nullable IslandActions island =
                 anchor.getTag(R.id.blanc_island_menu_actions) instanceof IslandActions a ? a : null;
@@ -103,75 +106,107 @@ public final class IslandMenuPopup {
             if (islandOnly && island == null) continue;
             if (item.kind == IslandMenu.Kind.BLOCKING || item.kind == IslandMenu.Kind.BLOCKING_SETTINGS
                     || item.kind == IslandMenu.Kind.BLOCKING_UNAVAILABLE) {
-                menu.setGroupDividerEnabled(true);
-                order = addBlocking(menu, order, item, context, actions, anchor);
+                order = addBlocking(menu, order, item, context, actions, anchor, style);
                 continue;
             }
             final Runnable run;
             final int title;
+            final int group;
+            final int icon;
             switch (item.kind) {
                 case CLOSE_PRIVATE_TAB:
+                    group = Menu.NONE;
+                    icon = R.drawable.blanc_action_close;
                     title = R.string.blanc_ios_island_close_private_tab;
                     run = () -> {
                         if (island != null) island.closePrivateTab();
                     };
                     break;
                 case NEW_TAB:
+                    group = BROWSER_GROUP;
+                    icon = R.drawable.blanc_island_plus;
                     title = R.string.blanc_tab_new;
                     run = () -> {
                         if (island != null) island.newTab();
                     };
                     break;
                 case FAVORITE:
+                    group = LIBRARY_GROUP;
+                    icon = R.drawable.blanc_action_heart;
                     title = item.on ? R.string.blanc_tab_menu_remove_favorite : R.string.blanc_tab_menu_save_favorite;
                     run = actions::toggleFavorite;
                     break;
                 case SHARE:
+                    group = PAGE_GROUP;
+                    icon = R.drawable.blanc_action_share;
                     title = R.string.blanc_share_picker_share;
                     run = actions::share;
                     break;
                 case SEND:
+                    group = LIBRARY_GROUP;
+                    icon = R.drawable.blanc_palette_sent;
                     title = R.string.blanc_tab_menu_send_to_device;
                     run = actions::send;
                     break;
                 case COPY_LINK:
+                    group = PAGE_GROUP;
+                    icon = R.drawable.blanc_action_link;
                     title = R.string.blanc_tab_menu_copy_link;
                     run = actions::copyLink;
                     break;
                 case FIND:
+                    group = READING_GROUP;
+                    icon = R.drawable.blanc_palette_search;
                     title = R.string.blanc_menu_find_in_page;
                     run = actions::find;
                     break;
                 case READER:
+                    group = READING_GROUP;
+                    icon = R.drawable.blanc_palette_reader;
                     title = item.on ? R.string.blanc_reader_exit : R.string.blanc_reader_enter;
                     run = actions::toggleReader;
                     break;
                 case PAGE_ZOOM:
+                    group = READING_GROUP;
+                    icon = R.drawable.blanc_action_zoom;
                     title = R.string.blanc_ios_island_page_zoom;
                     run = actions::pageZoom;
                     break;
                 case DESKTOP_SITE:
+                    group = READING_GROUP;
+                    icon = item.on ? R.drawable.blanc_spaces_phone : R.drawable.blanc_action_desktop;
                     title = item.on ? R.string.blanc_ios_island_mobile_site : R.string.blanc_ios_island_desktop_site;
                     run = actions::toggleDesktopSite;
                     break;
                 case RELOAD:
+                    group = PAGE_GROUP;
+                    icon = context.loading ? R.drawable.blanc_island_stop : R.drawable.blanc_action_reload;
                     title = context.loading ? R.string.blanc_ios_island_stop : R.string.blanc_menu_reload;
                     run = actions::reload;
                     break;
                 case CUSTOMIZE_START_PAGE:
+                    group = PAGE_GROUP;
+                    icon = R.drawable.blanc_spaces_pencil;
                     title = R.string.blanc_newtab_customize_button;
                     run = actions::customizeStartPage;
                     break;
                 case SETTINGS:
+                    group = BROWSER_GROUP;
+                    icon = R.drawable.blanc_palette_settings;
                     title = R.string.blanc_menu_settings;
                     run = actions::openSettings;
                     break;
-                default:
+                case NEW_PRIVATE_TAB:
+                    group = BROWSER_GROUP;
+                    icon = R.drawable.blanc_grid_private;
                     title = R.string.blanc_menu_new_private_tab;
                     run = actions::newPrivateTab;
                     break;
+                default:
+                    throw new IllegalStateException("Unhandled page action: " + item.kind);
             }
-            menu.add(Menu.NONE, order + 1, order, title)
+            int tint = item.on ? style.accent : style.text;
+            ActionMenu.icon(menu.add(group, order + 1, order, title), icon, tint)
                     .setOnMenuItemClickListener(
                             menuItem -> {
                                 run.run();
@@ -188,12 +223,13 @@ public final class IslandMenuPopup {
 
     /** The iPhone's switch, then what the page's blocker is doing, as desktop's shield says it. */
     private static int addBlocking(Menu menu, int order, IslandMenu.Item item, IslandMenu.Context context,
-            Actions actions, View anchor) {
+            Actions actions, View anchor, IslandStyle style) {
         Resources res = anchor.getResources();
         if (item.kind == IslandMenu.Kind.BLOCKING_UNAVAILABLE) {
             menu.add(PROTECTION_GROUP, order + 1, order, R.string.blanc_newtab_startup_failed).setEnabled(false);
             order++;
-            menu.add(PROTECTION_GROUP, order + 1, order, R.string.blanc_newtab_startup_retry).setOnMenuItemClickListener(m -> {
+            ActionMenu.icon(menu.add(PROTECTION_GROUP, order + 1, order, R.string.blanc_newtab_startup_retry),
+                    R.drawable.blanc_action_reload, style.text).setOnMenuItemClickListener(m -> {
                 actions.retryBlocking();
                 return true;
             });
@@ -202,7 +238,9 @@ public final class IslandMenuPopup {
         boolean on = item.kind == IslandMenu.Kind.BLOCKING && item.on;
         SpannableString label = new SpannableString(res.getString(R.string.blanc_shield_ad_blocking));
         label.setSpan(new StyleSpan(Typeface.BOLD), 0, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        menu.add(PROTECTION_GROUP, order + 1, order, label).setCheckable(true).setChecked(on)
+        ActionMenu.icon(menu.add(PROTECTION_GROUP, order + 1, order, label),
+                on ? R.drawable.blanc_action_shield : R.drawable.blanc_action_shield_off,
+                on ? style.accent : style.text).setCheckable(true).setChecked(on)
                 .setOnMenuItemClickListener(m -> {
                     if (item.kind == IslandMenu.Kind.BLOCKING) {
                         actions.setSiteProtected(!on);
@@ -223,7 +261,10 @@ public final class IslandMenuPopup {
             status = res.getString(R.string.blanc_shield_count_none);
         }
         SpannableString detail = new SpannableString(status);
-        detail.setSpan(new RelativeSizeSpan(0.9f), 0, detail.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        // This is readable status text even though the row doesn't handle taps.
+        detail.setSpan(new ForegroundColorSpan(TabAppearance.tint(style.text, 0xBB)),
+                0, detail.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        detail.setSpan(new RelativeSizeSpan(0.875f), 0, detail.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         menu.add(PROTECTION_GROUP, order + 1, order, detail).setEnabled(false);
         return order + 1;
     }

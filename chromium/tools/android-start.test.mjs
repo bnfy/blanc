@@ -56,6 +56,7 @@ function load(page = {}, hash = '') {
   };
   class Observer { observe() {} }
   const window = {
+    blancStartPins: {glyph: (_, name) => name},
     document, screen: page.screen, get innerHeight() { return page.innerHeight; },
     location: {hash, pathname: '/newtab.html', search: '', assign: url => assigned.push(url)},
     history: {replaceState: (s, t, url) => replaced.push(url)},
@@ -261,13 +262,19 @@ test('a long press on a shortcut opens its menu, not Chromium\'s, and each entry
   const {prevented, menu, entries} = longPress(page, item);
   assert.ok(prevented, "Chromium's link menu would open too");
   assert.ok(menu.open);
-  assert.deepEqual(entries, ['pin', 'hide', 'open', 'cancel']);
+  assert.deepEqual(entries, ['pin', 'open', 'hide', 'cancel']);
   assert.equal(menu.children[0].textContent, 'C Example');
+  assert.equal(menu.attributes['aria-labelledby'], menu.children[0].id);
+  assert.deepEqual(menu.children[1].children, ['pin']);
+  assert.deepEqual(menu.children[3].children, ['close']);
+  assert.equal(menu.children[4].attributes.role, 'menuitem');
   menu.children.find(b => b.dataset.action === 'pin').click();
   assert.ok(!menu.open);
   assert.deepEqual(pressed, ['pin']);
   longPress(page, item).menu.children.find(b => b.dataset.action === 'open').click();
   assert.deepEqual(page.opened, ['_blank https://c.example/']);
+  longPress(page, item).menu.children.find(b => b.dataset.action === 'hide').click();
+  assert.deepEqual(pressed, ['pin', 'hide']);
 });
 
 test('a pinned shortcut\'s menu unpins and has no Hide', () => {
