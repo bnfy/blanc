@@ -53,7 +53,7 @@ struct RecentlyClosedSection: View {
                 HStack(spacing: 9) {
                     Image(icon: "clock.arrow.circlepath").font(.system(size: 17, weight: .medium))
                     Text(SyncCopy.text("closed.header"))
-                        .blancFont(14, semibold: true, relativeTo: .subheadline)
+                        .blancFont(14, role: .section, relativeTo: .subheadline)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     TabCountBadge(count: count, style: style)

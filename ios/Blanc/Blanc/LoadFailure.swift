@@ -43,7 +43,7 @@ struct LoadFailureView: View {
     var body: some View {
         VStack(spacing: 10) {
             Text(SyncCopy.text("error.title"))
-                .blancFont(22, semibold: true, relativeTo: .title2)
+                .blancFont(22, role: .section, relativeTo: .title2)
                 .accessibilityAddTraits(.isHeader)
             if let address = failure.url?.absoluteString {
                 Text(address)

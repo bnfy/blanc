@@ -6,6 +6,14 @@
   font-weight: 100 900;
   font-display: swap;
 }
+/* WebKit drops the shared unquoted family name at the numeric token.
+   Keep Serif on its bundled face when switching back from Sans-serif. */
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('serif.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
   --paper: #fffdf9;
   --ink: #241e14;
@@ -17,6 +25,8 @@
   --rule: color-mix(in srgb, var(--ink) 13%, transparent);
   --swatch: linear-gradient(135deg, #fffdf9 50%, #27221b 50%);
 }
+/* The stored choice stays 'sans'. The shared Reader supplies both previews. */
+:root[data-font='sans'], .font-preview[data-font='sans'] { --font: var(--ui); }
 :root[data-theme='light'] { --swatch: #fff; }
 :root[data-theme='sepia'] {
   --accent: #9a340c;
@@ -68,6 +78,8 @@
 }
 .toolbar, button, select, output {
   font: 550 16px/1.25 var(--ui);
+  font-variation-settings: "ROND" 50;
+  font-feature-settings: "clig" 0, "calt" 0;
   letter-spacing: normal;
 }
 button, select {
