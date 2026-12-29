@@ -16,6 +16,7 @@ import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.EditorInfo;
 import android.widget.GridLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.junit.Before;
@@ -28,6 +29,7 @@ import org.robolectric.shadows.ShadowLooper;
 import org.chromium.base.ContextUtils;
 import org.chromium.blanc.settings.SettingsDestination;
 import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.blanc.island.IslandNotice;
 import org.chromium.blanc.palette.PaletteSheet;
 import org.chromium.blanc.palette.SwipeToCloseRow;
 import org.chromium.blanc.spaces.BlancSpaces;
@@ -108,7 +110,7 @@ public class PaletteSheetTest {
                 }
 
                 @Override
-                public void notice(String text) {}
+                public void notice(String text, IslandNotice.Kind kind) {}
 
                 @Override
                 public void blockAds() {
@@ -571,6 +573,33 @@ public class PaletteSheetTest {
         assertTrue(sheet.newTabButton() instanceof android.widget.ImageButton);
         assertEquals("New tab", sheet.newTabButton().getContentDescription().toString());
         assertFalse(sheet.atTop());
+    }
+
+    // On its side with the keyboard up, a phone leaves the sheet about 142dp: the actions step aside so
+    // a row shows, and come back with the room.
+    @Test
+    public void aShortSheetShowsARowInsteadOfTheActions() {
+        PaletteSheet sheet = show();
+        type(sheet, "b");
+        View root = sheet.root();
+        float d = mActivity.getResources().getDisplayMetrics().density;
+        layOut(root, Math.round(142 * d));
+        assertFalse("the actions step aside", sheet.newTabButton().isShown());
+        View row = sheet.rows().get(0).view;
+        View scroll = row;
+        while (!(scroll instanceof ScrollView)) scroll = (View) scroll.getParent();
+        // A row's own least height (48dp): text here has no real font, so a row measures taller.
+        View list = ((ScrollView) scroll).getChildAt(0);
+        int room = scroll.getHeight() - list.getPaddingTop() - list.getPaddingBottom();
+        assertTrue("room for a row: " + room + " px", room >= Math.round(48 * d));
+        layOut(root, Math.round(400 * d));
+        assertTrue("and come back", sheet.newTabButton().isShown());
+    }
+
+    private static void layOut(View root, int height) {
+        root.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.AT_MOST));
+        root.layout(0, 0, root.getMeasuredWidth(), root.getMeasuredHeight());
     }
 
     // #1463/#1466: no × to miss; a swipe shows the trash, and TalkBack has Close Tab.

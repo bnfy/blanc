@@ -7,14 +7,14 @@
       "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.36-claims.json"
     },
     "windows": {
-      "publicRelease": "chromium-beta-windows-161.0.8219.992",
-      "sourceSha": "5cbe83327ffcd9e431a6b9c669ded00effc812dd",
-      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.992-claims.json"
+      "publicRelease": "chromium-beta-windows-161.0.8219.995",
+      "sourceSha": "b4a3a80229ee26ca1246a8122ee82b5b3a54afb1",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.995-claims.json"
     },
     "linux": {
-      "publicRelease": "chromium-beta-linux-161.0.8219.994",
-      "sourceSha": "5cbe83327ffcd9e431a6b9c669ded00effc812dd",
-      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.994-claims.json"
+      "publicRelease": "chromium-beta-linux-161.0.8219.997",
+      "sourceSha": "b4a3a80229ee26ca1246a8122ee82b5b3a54afb1",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.997-claims.json"
     }
   },
   "nextReview": {
@@ -215,7 +215,7 @@
     {
       "id": "guide-7",
       "source": "site/src/pages/features/sync.astro",
-      "exactWording": "Sync is off by default. Mac beta 36, Windows build 992 and Linux build 994 keep your local settings when you first turn it on.",
+      "exactWording": "Sync is off by default. Mac beta 36, Windows build 995 and Linux build 997 keep your local settings when you first turn it on.",
       "subject": "Blanc 2 desktop",
       "evidenceGroups": [
         "desktop",
@@ -309,7 +309,7 @@
     {
       "id": "recovery-preview",
       "source": "site/src/pages/features/sync.astro",
-      "exactWording": "On Mac beta 36, Windows build 992 or Linux build 994, open Settings → Sync and choose Copy recovery code if you set up Sync without a passphrase. Keep the code private.",
+      "exactWording": "On Mac beta 36, Windows build 995 or Linux build 997, open Settings → Sync and choose Copy recovery code if you set up Sync without a passphrase. Keep the code private.",
       "subject": "Mac beta 36",
       "evidenceGroups": [
         "recoveryPreview"

@@ -3,6 +3,8 @@
 package org.chromium.blanc.palette;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -54,5 +56,17 @@ public class SheetPlacementTest {
         assertEquals(8, p.top, 0);
         assertEquals(0, p.padding, 0);
         assertEquals(SheetPlacement.CORNER, p.corner, 0);
+    }
+
+    // A phone on its side with the keyboard up leaves the sheet about 142: with the actions there too,
+    // no tab or suggestion showed.
+    @Test
+    public void theActionsGiveWayWhenNoRowWouldFit() {
+        assertFalse(SheetPlacement.fitsActions(142));
+        assertFalse(SheetPlacement.fitsActions(SheetPlacement.ACTIONS_NEED - 1));
+        assertTrue(SheetPlacement.fitsActions(SheetPlacement.ACTIONS_NEED));
+        // A third of a phone's screen in split screen, keyboard down (upper) and up (lower).
+        assertTrue(SheetPlacement.fitsActions(215));
+        assertTrue(SheetPlacement.fitsActions(239));
     }
 }

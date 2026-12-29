@@ -20,12 +20,12 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
-import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -42,7 +42,7 @@ import org.chromium.build.annotations.Nullable;
  * it to the browser.
  */
 @NullMarked
-public class IslandView extends FrameLayout {
+public class IslandView extends LinearLayout {
     /** The iPhone's placeholder opacity on the Start Page, and its dimmed Back and Forward (#1463). */
     private static final float PLACEHOLDER_ALPHA = 0.55f;
 
@@ -104,6 +104,7 @@ public class IslandView extends FrameLayout {
     private @Nullable VelocityTracker mVelocity;
 
     private final LinearLayout mPill;
+    private final IslandNotice mNotice;
     private final ImageButton mMenu;
     private final TextView mDomain;
     private final ImageButton mStop;
@@ -124,6 +125,7 @@ public class IslandView extends FrameLayout {
     public IslandView(Context context) {
         super(context);
         org.chromium.blanc.sync.SharedSpacesUi.install(context);
+        setOrientation(VERTICAL);
         LayoutInflater.from(context).inflate(R.layout.blanc_island, this, true);
         Resources res = getResources();
         mDensity = res.getDisplayMetrics().density;
@@ -133,6 +135,11 @@ public class IslandView extends FrameLayout {
         setPadding(h, v, h, v);
         setClipToPadding(false);
         mPill = findViewById(R.id.blanc_island_pill);
+        mNotice = new IslandNotice(context);
+        LayoutParams params = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+        params.gravity = Gravity.CENTER_HORIZONTAL;
+        params.bottomMargin = Math.round(8 * mDensity);
+        addView(mNotice, 0, params);
         // The loading line is the pill's foreground; the capsule clips it to its round ends.
         mProgress = new IslandProgress(Math.round(2 * mDensity));
         mPill.setForeground(mProgress);
@@ -218,7 +225,16 @@ public class IslandView extends FrameLayout {
         applyStyle(IslandTheme.forTab(state.privateTab, systemDark));
     }
 
+    void showNotice(String message, IslandNotice.Kind kind) {
+        mNotice.show(message, kind);
+    }
+
+    boolean hasNotice() {
+        return mNotice.getVisibility() == VISIBLE;
+    }
+
     private void applyStyle(IslandStyle style) {
+        mNotice.applyStyle(style);
         GradientDrawable surface = new GradientDrawable();
         surface.setColor(style.raised);
         // 17 at any height, the desktop Island's resting corners (#1682), never a capsule.
@@ -331,6 +347,15 @@ public class IslandView extends FrameLayout {
 
     /** At the top, a swipe into the page goes down; at the bottom, up. */
     public void setAtTop(boolean atTop) {
+        if (mAtTop != atTop) {
+            // The pill keeps its position and hit area, including when the IME moves the band.
+            LayoutParams params = (LayoutParams) mNotice.getLayoutParams();
+            int gap = Math.round(8 * mDensity);
+            params.topMargin = atTop ? gap : 0;
+            params.bottomMargin = atTop ? 0 : gap;
+            mNotice.setLayoutParams(params);
+            bringChildToFront(atTop ? mNotice : mPill);
+        }
         mAtTop = atTop;
         mProgress.setAtTop(atTop);
     }

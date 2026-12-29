@@ -100,7 +100,8 @@ public final class PanelDrag {
 
         private boolean onHandle(float y) {
             for (View handle : mHandles) {
-                if (y >= handle.getTop() && y < handle.getBottom()) return true;
+                // A row left out of a short sheet keeps its old bounds.
+                if (handle.getVisibility() == View.VISIBLE && y >= handle.getTop() && y < handle.getBottom()) return true;
             }
             return false;
         }

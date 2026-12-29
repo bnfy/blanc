@@ -7,14 +7,14 @@
       "releaseEvidence": "docs/website-blanc-beta-2.0.0-beta.36-claims.json"
     },
     "windows": {
-      "publicRelease": "chromium-beta-windows-161.0.8219.992",
-      "sourceSha": "5cbe83327ffcd9e431a6b9c669ded00effc812dd",
-      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.992-claims.json"
+      "publicRelease": "chromium-beta-windows-161.0.8219.995",
+      "sourceSha": "b4a3a80229ee26ca1246a8122ee82b5b3a54afb1",
+      "releaseEvidence": "docs/website-blanc-beta-windows-161.0.8219.995-claims.json"
     },
     "linux": {
-      "publicRelease": "chromium-beta-linux-161.0.8219.994",
-      "sourceSha": "5cbe83327ffcd9e431a6b9c669ded00effc812dd",
-      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.994-claims.json"
+      "publicRelease": "chromium-beta-linux-161.0.8219.997",
+      "sourceSha": "b4a3a80229ee26ca1246a8122ee82b5b3a54afb1",
+      "releaseEvidence": "docs/website-blanc-beta-linux-161.0.8219.997-claims.json"
     }
   },
   "evidenceGroups": {
@@ -65,7 +65,7 @@
         "chromium/blanc/island/vertical-tabs.js",
         "chromium/tests/grouped-pin-lifecycle.mjs"
       ],
-      "qualification": "Grouped pins lead their own group in the panel and sidebar on all three builds. The closed Island uses the isTilePin filter on Mac 36, Windows 992 and Linux 994."
+      "qualification": "Grouped pins lead their own group in the panel and sidebar on all three builds. The closed Island uses the isTilePin filter on Mac 36, Windows 995 and Linux 997."
     },
     "keys": {
       "evidence": [
