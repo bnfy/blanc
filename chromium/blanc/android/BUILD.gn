@@ -470,6 +470,7 @@ android_resources("island_view_resources") {
     "island/res/drawable/blanc_action_color.xml",
     "island/res/drawable/blanc_action_desktop.xml",
     "island/res/drawable/blanc_action_duplicate.xml",
+    "island/res/drawable/blanc_action_split.xml",
     "island/res/drawable/blanc_action_group.xml",
     "island/res/drawable/blanc_action_heart.xml",
     "island/res/drawable/blanc_action_link.xml",
