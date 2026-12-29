@@ -51,6 +51,7 @@ import org.json.JSONObject;
 import org.chromium.base.ContextUtils;
 import org.chromium.blanc.address.AddressInput;
 import org.chromium.blanc.island.IslandPosition;
+import org.chromium.blanc.island.IslandNotice;
 import org.chromium.blanc.island.IslandStyle;
 import org.chromium.blanc.island.IslandTheme;
 import org.chromium.blanc.island.R;
@@ -98,7 +99,7 @@ public final class PaletteSheet extends Dialog {
     private boolean mClosedOpen;
     private boolean mRevealClosed;
 
-    public interface Callbacks {
+    public interface Callbacks extends IslandNotice.Listener {
         /** Opens an address or search in the current tab. */
         void load(String url);
 
@@ -126,9 +127,6 @@ public final class PaletteSheet extends Dialog {
 
         /** /settings, the footer's Settings button and blanc://settings: Settings, at `destination`. */
         void settings(SettingsDestination destination);
-
-        /** What a send said, shown briefly. */
-        void notice(String text);
 
         void blockAds();
 
@@ -950,16 +948,21 @@ public final class PaletteSheet extends Dialog {
         TabStore.Entry current = null;
         for (TabStore.Entry tab : mTabs.entries(false)) if (tab.id.equals(active)) current = tab;
         if (OtherDevices.targets().isEmpty()) {
-            mCallbacks.notice(mActivity.getString(R.string.blanc_sends_none));
+            mCallbacks.notice(mActivity.getString(R.string.blanc_sends_none), IslandNotice.Kind.SEND_ISSUE);
             return;
         }
         if (target == null) {
-            mCallbacks.notice(mActivity.getString(R.string.blanc_sends_no_match, name));
+            mCallbacks.notice(mActivity.getString(R.string.blanc_sends_no_match, name), IslandNotice.Kind.SEND_ISSUE);
             return;
         }
         if (current == null || mTabs.privateSelected()) return;
         OtherDevices.send(current.url, current.title, target,
-                status -> mCallbacks.notice(sendResult(mActivity, status, target.name)));
+                status -> reportSend(mActivity, status, target.name, mCallbacks));
+    }
+
+    static void reportSend(Activity activity, String status, String device, IslandNotice.Listener listener) {
+        listener.notice(sendResult(activity, status, device),
+                "sent".equals(status) ? IslandNotice.Kind.SENT : IslandNotice.Kind.SEND_ISSUE);
     }
 
     /** "Sent", never "delivered". */
@@ -1157,8 +1160,10 @@ public final class PaletteSheet extends Dialog {
         String address = currentAddress();
         if (address == null) return;
         ClipboardManager clipboard = mActivity.getSystemService(ClipboardManager.class);
-        if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText(address, address));
-        mCallbacks.notice(mActivity.getString(R.string.blanc_pill_notice_link_copied));
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText(address, address));
+            IslandNotice.copied(mActivity, mCallbacks);
+        }
         dismiss();
     }
 

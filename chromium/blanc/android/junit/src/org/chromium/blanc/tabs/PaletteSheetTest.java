@@ -29,6 +29,7 @@ import org.robolectric.shadows.ShadowLooper;
 import org.chromium.base.ContextUtils;
 import org.chromium.blanc.settings.SettingsDestination;
 import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.blanc.island.IslandNotice;
 import org.chromium.blanc.palette.PaletteSheet;
 import org.chromium.blanc.palette.SwipeToCloseRow;
 import org.chromium.blanc.spaces.BlancSpaces;
@@ -109,7 +110,7 @@ public class PaletteSheetTest {
                 }
 
                 @Override
-                public void notice(String text) {}
+                public void notice(String text, IslandNotice.Kind kind) {}
 
                 @Override
                 public void blockAds() {

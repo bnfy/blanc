@@ -3,6 +3,23 @@ import Foundation
 import WebKit
 import UIKit
 
+/// Each presentation gets its own five seconds, even for two identical confirmations.
+struct IslandNotice: Identifiable {
+    enum Kind: String {
+        case copied = "link"
+        case saved = "heart.fill"
+        case removed = "heart"
+        case sent = "paperplane"
+        case download = "arrow.down"
+        case swipe = "hand.draw"
+        case issue = "exclamationmark.triangle"
+    }
+
+    let id = UUID()
+    let message: String
+    let kind: Kind
+}
+
 @Observable
 final class TabsManager {
     private(set) var tabs: [TabModel] = []
@@ -471,7 +488,7 @@ final class TabsManager {
         Task { [weak self] in
             // After the page has settled, not over the launch.
             try? await Task.sleep(for: .seconds(2))
-            self?.showNotice(SyncCopy.text("ios.island.swipeTip"))
+            self?.showNotice(SyncCopy.text("ios.island.swipeTip"), kind: .swipe)
         }
     }
 
@@ -647,16 +664,16 @@ final class TabsManager {
         // The page still showing is on screen: say why its link or reload did
         // nothing. A background tab's page simply stays as it was.
         tab.navigationDelegate.onLoadFailure = { [weak self, weak tab] failure in
-            if let self, tab?.existingWebView?.window != nil { self.showNotice(failure.reason) }
+            if let self, tab?.existingWebView?.window != nil { self.showNotice(failure.reason, kind: .issue) }
         }
         tab.navigationDelegate.onDownload = { [weak self] download in
             guard let self else { return }
-            self.downloads.onNotice = { [weak self] in self?.showNotice($0) }
+            self.downloads.onNotice = { [weak self] in self?.showNotice($0, kind: $1) }
             self.downloads.begin(download)
         }
         tab.navigationDelegate.onAppLink = { [weak self, weak tab] url in
             guard let self, let view = tab?.existingWebView else { return }
-            AppLinks.ask(url, from: view) { [weak self] in self?.showNotice($0) }
+            AppLinks.ask(url, from: view) { [weak self] in self?.showNotice($0, kind: .issue) }
         }
         // A link menu can outlive its page. Recheck the source on selection
         // so a private link can never open in a newly active ordinary tab.
@@ -764,11 +781,7 @@ final class TabsManager {
         !tab.isPrivate && ["http", "https"].contains(tab.currentURL.scheme?.lowercased() ?? "")
     }
 
-    /// What the last send said, shown over the Island for five seconds; the
-    /// Sunrise menu's Send and `/send` share it, and so does a load that
-    /// failed behind a page that stays on screen.
-    private(set) var sendNotice: String?
-    private(set) var noticeIcon: String?
+    private(set) var islandNotice: IslandNotice?
 
     /// Sends `tab`'s page to `target` and shows the result.
     func send(_ tab: TabModel, to target: SendTarget) {
@@ -776,7 +789,7 @@ final class TabsManager {
         Task {
             let result = await syncEngine.send(url: url, title: title, to: target.id)
             showNotice(SyncCopy.sendResult(result, device: target.name),
-                       icon: result == .sent ? "checkmark.circle.fill" : "xmark.circle")
+                       kind: result == .sent ? .sent : .issue)
         }
     }
 
@@ -785,28 +798,32 @@ final class TabsManager {
     func sendActiveTab(toDeviceNamed name: String) {
         guard let tab = activeTab, !tab.isPrivate else { return }
         let targets = syncEngine.sendTargets
-        guard !targets.isEmpty else { return showNotice(SyncCopy.text("sends.none")) }
+        guard !targets.isEmpty else { return showNotice(SyncCopy.text("sends.none"), kind: .issue) }
         guard let target = SlashCommand.sendTarget(named: name, in: targets) else {
-            return showNotice(SyncCopy.text("sends.noMatch", ["name": name]))
+            return showNotice(SyncCopy.text("sends.noMatch", ["name": name]), kind: .issue)
         }
-        guard canSend(tab) else { return showNotice(SyncCopy.text("sends.unavailable")) }
+        guard canSend(tab) else { return showNotice(SyncCopy.text("sends.unavailable"), kind: .issue) }
         send(tab, to: target)
     }
 
-    func showNotice(_ message: String, icon: String? = nil) {
-        noticeIcon = icon
-        sendNotice = message
+    func showNotice(_ message: String, kind: IslandNotice.Kind) {
+        let notice = IslandNotice(message: message, kind: kind)
+        islandNotice = notice
         UIAccessibility.post(notification: .announcement, argument: message)
-        Task { [weak self] in
+        Task { [weak self, id = notice.id] in
             try? await Task.sleep(for: .seconds(5))
-            if self?.sendNotice == message { self?.sendNotice = nil }
+            self?.expireNotice(id)
         }
+    }
+
+    func expireNotice(_ id: UUID) {
+        if islandNotice?.id == id { islandNotice = nil }
     }
 
     /// Copy Link in the Sunrise menu and the palette: the page's whole address.
     func copyLink(_ tab: TabModel) {
         UIPasteboard.general.string = tab.currentURL.absoluteString
-        showNotice(SyncCopy.text("error.inert.copied"))
+        showNotice(SyncCopy.text("error.inert.copied"), kind: .copied)
     }
 
     /// Search suggestions for the palette's text, or none: only with the

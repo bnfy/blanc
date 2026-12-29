@@ -82,7 +82,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
          org.chromium.components.find_in_page.FindInPageBridge bridge =
                  new org.chromium.components.find_in_page.FindInPageBridge(contents);
          org.chromium.blanc.find.FindCapsule capsule =
-@@ -1596,6 +1623,110 @@
+@@ -1596,6 +1623,109 @@
                      tab.removeObserver(results);
                      bridge.destroy();
                  });
@@ -151,11 +151,10 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
 +                        new org.chromium.blanc.reader.ReaderCoordinator.Callbacks() {
 +                            @Override
 +                            public void notAnArticle() {
-+                                android.widget.Toast.makeText(
-+                                                mActivity,
-+                                                org.chromium.blanc.island.R.string.blanc_reader_unavailable,
-+                                                android.widget.Toast.LENGTH_LONG)
-+                                        .show();
++                                showBlancNotice(
++                                        mActivity.getString(
++                                                org.chromium.blanc.island.R.string.blanc_reader_unavailable),
++                                        org.chromium.blanc.island.IslandNotice.Kind.READER);
 +                            }
 +
 +                            @Override
@@ -193,7 +192,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
      }
  
      // The Sunrise menu (A1 Task 7): Favorites, Share and New Private Tab, as on the iPhone.
-@@ -1617,6 +1748,8 @@
+@@ -1617,6 +1747,8 @@
          context.canFavorite = bookmarks.isBookmarkModelLoaded();
          context.favorite = context.canFavorite && bookmarks.isBookmarked(url);
          context.loading = tab.isLoading();
@@ -202,7 +201,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
          org.chromium.content_public.browser.WebContents contents = tab.getWebContents();
          context.desktopSite =
                  contents != null && contents.getNavigationController().getUseDesktopUserAgent();
-@@ -1684,6 +1817,11 @@
+@@ -1684,6 +1816,11 @@
                      }
  
                      @Override
@@ -214,7 +213,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
                      public void send() {
                          blancSendActive();
                      }
-@@ -1858,9 +1996,30 @@
+@@ -1858,9 +1995,30 @@
  
                              @Override
                              public @Nullable View pageView() {
@@ -246,7 +245,7 @@ diff -ruN a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/Tabb
                              // Blanc (patch 0112): the color at the page's top changed.
                              @Override
                              public void onTopColorChanged() {
-@@ -1869,6 +2028,7 @@
+@@ -1869,6 +2027,7 @@
                                  }
                              }
                          });

@@ -8,7 +8,7 @@ import WebKit
 /// for now, no list of what was downloaded.
 final class PageDownloads: NSObject, WKDownloadDelegate {
     /// What a download is doing, for the notice over the Island.
-    var onNotice: ((String) -> Void)?
+    var onNotice: ((String, IslandNotice.Kind) -> Void)?
     /// Running downloads, kept alive here: WebKit holds its delegate weakly.
     private var downloads: [ObjectIdentifier: WKDownload] = [:]
     private var files: [ObjectIdentifier: URL] = [:]
@@ -67,7 +67,7 @@ final class PageDownloads: NSObject, WKDownloadDelegate {
         }
         let file = folder.appendingPathComponent(name)
         files[ObjectIdentifier(download)] = file
-        onNotice?(SyncCopy.text("downloads.progressLabel", ["file": name]))
+        onNotice?(SyncCopy.text("downloads.progressLabel", ["file": name]), .download)
         completionHandler(file)
     }
 
@@ -82,7 +82,7 @@ final class PageDownloads: NSObject, WKDownloadDelegate {
         Self.discard(file)
         let error = error as NSError
         if error.domain == NSURLErrorDomain, error.code == NSURLErrorCancelled { return }
-        onNotice?(SyncCopy.text("ios.downloads.failed", ["file": file.lastPathComponent]))
+        onNotice?(SyncCopy.text("ios.downloads.failed", ["file": file.lastPathComponent]), .issue)
     }
 
     @discardableResult

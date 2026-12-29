@@ -566,6 +566,7 @@ android_library("island_view_java") {
     "java/src/org/chromium/blanc/firstrun/LaunchPingSender.java",
     "java/src/org/chromium/blanc/firstrun/WalkthroughSheet.java",
     "java/src/org/chromium/blanc/island/IslandMenuPopup.java",
+    "java/src/org/chromium/blanc/island/IslandNotice.java",
     "java/src/org/chromium/blanc/island/IslandProgress.java",
     "java/src/org/chromium/blanc/island/IslandView.java",
     "java/src/org/chromium/blanc/island/IslandTheme.java",

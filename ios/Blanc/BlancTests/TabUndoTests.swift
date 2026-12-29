@@ -13,6 +13,25 @@ import XCTest
         return m.tabs.first { $0.id == id }!
     }
 
+    func testRepeatedIslandNoticeHasItsOwnExpiryAndLeavesUndoAvailable() throws {
+        let m = manager()
+        m.closeTab(open(m, "b.example").id)
+        m.showNotice("Link copied", kind: .copied)
+        let first = try XCTUnwrap(m.islandNotice)
+        m.showNotice(first.message, kind: .copied)
+        m.expireNotice(first.id)
+        let repeated = try XCTUnwrap(m.islandNotice)
+        XCTAssertNotEqual(first.id, repeated.id)
+        m.showNotice("Couldn’t send", kind: .issue)
+        m.expireNotice(repeated.id)
+        let latest = try XCTUnwrap(m.islandNotice)
+        XCTAssertEqual(latest.kind, .issue)
+        XCTAssertEqual(latest.message, "Couldn’t send")
+        m.expireNotice(latest.id)
+        XCTAssertNil(m.islandNotice)
+        XCTAssertNotNil(m.lastClosed)
+    }
+
     func testUndoRestoresTheSameTabAtItsPlace() {
         let m = manager()
         let b = open(m, "b.example"), _ = open(m, "c.example")

@@ -13,6 +13,25 @@ final class SunriseMenuUITests: XCTestCase {
     app.launch()
   }
 
+  func testIslandFeedbackFollowsTheLatestAction() {
+    for (action, result) in [("Save to Favorites", "Saved to Favorites"),
+                             ("Copy Link", "Link copied"),
+                             ("Remove from Favorites", "Removed from Favorites")] {
+      app.openIslandMenu()
+      let item = app.buttons[action]
+      XCTAssertTrue(item.waitForExistence(timeout: 5), action)
+      item.tap()
+      let notice = app.staticTexts.matching(identifier: "send.banner")
+        .matching(NSPredicate(format: "label == %@", result)).firstMatch
+      XCTAssertTrue(notice.waitForExistence(timeout: 3), result)
+      XCTAssertEqual(app.staticTexts.matching(identifier: "send.banner").count, 1)
+      let shot = XCTAttachment(screenshot: app.screenshot())
+      shot.name = result
+      shot.lifetime = .keepAlways
+      add(shot)
+    }
+  }
+
   func testRowsSayWhatTheyDoAndTheLastOpensSettings() {
     app.openIslandMenu()
     let allow = app.buttons["Allow Ads on example.com"]

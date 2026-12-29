@@ -18,8 +18,11 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowLooper;
 
 import org.chromium.base.test.BaseRobolectricTestRunner;
+
+import java.util.concurrent.TimeUnit;
 
 /** The Island's pill as the iPhone lays it out (ContentView.addressPill). */
 @RunWith(BaseRobolectricTestRunner.class)
@@ -41,6 +44,66 @@ public class IslandViewTest {
         s.tabCount = tabs;
         s.privateTab = privateTab;
         return s;
+    }
+
+    @Test
+    public void noticeStaysOnThePageSideAndLeavesThePillAndPageTouchable() {
+        mActivity.setContentView(mView);
+        float d = mActivity.getResources().getDisplayMetrics().density;
+        View pill = mView.findViewById(R.id.blanc_island_pill);
+        mView.bind(state("example.com", false, 2, false));
+        measure(320 * d);
+        int initialHeight = mView.getMeasuredHeight();
+        int initialWidth = pill.getMeasuredWidth();
+        mView.showNotice(mActivity.getString(R.string.blanc_sends_failed), IslandNotice.Kind.SEND_ISSUE);
+        for (boolean top : new boolean[] {false, true, false}) {
+            mView.setAtTop(top);
+            measure(320 * d);
+            mView.layout(0, 0, mView.getMeasuredWidth(), mView.getMeasuredHeight());
+            View notice = mView.getChildAt(top ? 1 : 0);
+            assertTrue(notice instanceof IslandNotice);
+            assertTrue(top ? notice.getTop() > pill.getBottom() : notice.getBottom() < pill.getTop());
+            assertEquals(initialWidth, pill.getWidth());
+            assertEquals(mView.getPaddingTop(), top ? pill.getTop() : mView.getHeight() - pill.getBottom());
+            assertTrue(notice.getWidth() <= mView.getWidth() - 2 * mView.getPaddingLeft());
+            assertFalse(mView.dispatchTouchEvent(down(notice.getX() + 10, notice.getY() + 10)));
+        }
+        mView.bind(state("example.com", false, 2, true));
+        TextView message = (TextView) ((IslandNotice) mView.getChildAt(0)).getChildAt(1);
+        assertEquals(IslandTheme.forTab(true, false).raised, message.getCurrentTextColor());
+        assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, message.getAccessibilityLiveRegion());
+        ShadowLooper.idleMainLooper(6, TimeUnit.SECONDS);
+        measure(320 * d);
+        assertEquals(initialHeight, mView.getMeasuredHeight());
+    }
+
+    @Test
+    public void repeatedFeedbackRestartsItsLifetimeAndDetachingDropsIt() {
+        mActivity.setContentView(mView);
+        mView.showNotice("Sent", IslandNotice.Kind.SENT);
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
+        mView.showNotice("Sent", IslandNotice.Kind.SENT);
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
+        assertTrue(mView.hasNotice());
+        mView.showNotice("Offline", IslandNotice.Kind.SEND_ISSUE);
+        assertEquals(2, mView.getChildCount());
+        assertEquals("Offline", ((TextView) ((IslandNotice) mView.getChildAt(0)).getChildAt(1)).getText());
+        ShadowLooper.idleMainLooper(6, TimeUnit.SECONDS);
+        assertFalse(mView.hasNotice());
+        mView.showNotice("Copied", IslandNotice.Kind.COPIED);
+        mActivity.setContentView(new View(mActivity));
+        assertFalse(mView.hasNotice());
+    }
+
+    @Test
+    public void clipboardConfirmationOnlyWhenTheSystemDoesNotProvideOne() {
+        java.util.List<IslandNotice.Kind> seen = new java.util.ArrayList<>();
+        IslandNotice.copied(mActivity, (message, kind) -> seen.add(kind));
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            assertTrue(seen.isEmpty());
+        } else {
+            assertEquals(java.util.List.of(IslandNotice.Kind.COPIED), seen);
+        }
     }
 
     @Test
