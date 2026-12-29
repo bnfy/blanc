@@ -254,6 +254,7 @@ jobs:
             -only-testing:BlancUITests/DuoUITests \
             -only-testing:BlancUITests/SplitViewUITests \
             -only-testing:BlancUITests/GlanceUITests/testKeepAsSplitPutsItBesideThePage \
+            -only-testing:BlancUITests/GlanceUITests/testNarrowFloatingCardKeepsActionsReachable \
             ${skip[@]+"${skip[@]}"} \
             CODE_SIGNING_ALLOWED=NO
       - name: Print app crash reports
