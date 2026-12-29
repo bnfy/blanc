@@ -214,6 +214,10 @@ in the lane file in its place. Numbering starts at 0101.
   Island palette when Chromium creates a preview. The preview profile decides
   private colors. The native sheet still controls dragging, URL and security
   updates, loading, closing and the reveal of Open in new tab.
+- `0136-android-split-view.patch`: Connect the tab grid to the window's Island
+  and link Chromium's ContentViewRenderView for the other tab in Split View.
+  The primary tab uses the normal page holder. Removing a pane keeps both
+  tabs open. No URLs or pair state are saved outside the tab model.
 
 
 A Chromium file dropped from the lane keeps its applied edits in an existing

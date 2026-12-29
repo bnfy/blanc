@@ -14,6 +14,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -103,6 +104,14 @@ public final class TabGrid extends Dialog {
     private static final int REMOVE_GROUP = 2;
     private static final int CLOSE_ACTION = R.id.blanc_grid_close_action;
 
+    /** The owning window supplies the live pair. A grid never stores another tab's page. */
+    public interface Splits {
+        void start(String first, String second);
+        boolean contains(String id);
+        void focus(String id);
+    }
+
+    private final @Nullable Splits mSplit;
     private final Activity mActivity;
     private final BlancTabs mTabs;
     private final Thumbnails mThumbnails;
@@ -128,11 +137,12 @@ public final class TabGrid extends Dialog {
     private final List<String> mTucked = new ArrayList<>();
     private final List<String> mHeadings = new ArrayList<>();
 
-    private TabGrid(Activity activity, BlancTabs tabs, Thumbnails thumbnails) {
+    private TabGrid(Activity activity, BlancTabs tabs, @Nullable Splits splits, Thumbnails thumbnails) {
         super(activity, android.R.style.Theme_DeviceDefault_NoActionBar);
         mActivity = activity;
         mTabs = tabs;
         mThumbnails = thumbnails;
+        mSplit = splits;
         Resources res = activity.getResources();
         mDensity = res.getDisplayMetrics().density;
         boolean dark = (res.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
@@ -270,7 +280,11 @@ public final class TabGrid extends Dialog {
     }
 
     public static TabGrid show(Activity activity, BlancTabs tabs, Thumbnails thumbnails) {
-        TabGrid grid = new TabGrid(activity, tabs, thumbnails);
+        return show(activity, tabs, null, thumbnails);
+    }
+
+    public static TabGrid show(Activity activity, BlancTabs tabs, @Nullable Splits splits, Thumbnails thumbnails) {
+        TabGrid grid = new TabGrid(activity, tabs, splits, thumbnails);
         grid.show();
         return grid;
     }
@@ -636,10 +650,25 @@ public final class TabGrid extends Dialog {
         String domain = host(tab.url);
         if (!blanc && !domain.equals(title)) column.addView(text(domain, 12, secondary()));
 
-        picture.setContentDescription(mActivity.getString(R.string.blanc_ios_tabs_switch_to, title));
+        String description = mActivity.getString(R.string.blanc_ios_tabs_switch_to, title);
+        if (mSplit != null && mSplit.contains(tab.id)) {
+            ImageView paired = icon(R.drawable.blanc_action_split);
+            paired.setBackground(TabAppearance.surface(mStyle.raised, dp(16)));
+            paired.setPadding(dp(9), dp(6), dp(9), dp(6));
+            paired.setElevation(dp(2));
+            paired.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            FrameLayout.LayoutParams badge = new FrameLayout.LayoutParams(
+                    dp(38), dp(32), Gravity.BOTTOM | Gravity.START);
+            badge.setMarginStart(dp(8));
+            badge.bottomMargin = dp(8);
+            picture.addView(paired, badge);
+            description = mActivity.getString(R.string.blanc_split_corner_label, description);
+        }
+        picture.setContentDescription(description);
         picture.setSelected(active);
         picture.setOnClickListener(v -> {
-            mTabs.select(tab.id);
+            if (mSplit != null && mSplit.contains(tab.id)) mSplit.focus(tab.id);
+            else mTabs.select(tab.id);
             dismiss();
         });
         picture.setOnLongClickListener(v -> {
@@ -666,6 +695,32 @@ public final class TabGrid extends Dialog {
         return column;
     }
 
+    private void addSplit(Menu menu, TabStore.Entry tab) {
+        Splits start = mSplit;
+        if (start == null || !webPage(tab)) return;
+        SubMenu partners = null;
+        for (TabStore.Entry other : mTabs.entries(tab.privateTab)) {
+            if (other.id.equals(tab.id) || other.privateTab != tab.privateTab || !webPage(other)) continue;
+            String domain = Uri.parse(other.url).getHost();
+            if (domain == null || domain.isEmpty()) continue;
+            if (partners == null) {
+                partners = menu.addSubMenu(R.string.blanc_tab_menu_split_with);
+                ActionMenu.icon(partners.getItem(), R.drawable.blanc_action_split, mStyle.text);
+            }
+            String label = other.title.isEmpty() || domain.equals(other.title)
+                    ? domain : other.title + " · " + domain;
+            partners.add(label).setOnMenuItemClickListener(item -> {
+                dismiss();
+                start.start(tab.id, other.id);
+                return true;
+            });
+        }
+    }
+
+    private static boolean webPage(TabStore.Entry entry) {
+        return entry.url.startsWith("https://") || entry.url.startsWith("http://");
+    }
+
     private void cardMenu(View anchor, TabStore.Entry tab) {
         PopupMenu popup = ActionMenu.create(anchor, mStyle);
         Menu menu = popup.getMenu();
@@ -684,6 +739,7 @@ public final class TabGrid extends Dialog {
             render();
             return true;
         });
+        addSplit(menu, tab);
         ActionMenu.icon(menu.add(R.string.blanc_tab_menu_duplicate), R.drawable.blanc_action_duplicate, mStyle.text)
                 .setOnMenuItemClickListener(item -> {
             mTabs.duplicate(tab.id);

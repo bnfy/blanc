@@ -9,6 +9,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.view.Menu;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -18,6 +19,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowPopupMenu;
 
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.blanc.grid.TabGrid;
@@ -54,6 +56,51 @@ public class TabGridTest {
         TabGrid grid = TabGrid.show(mActivity, mTabs, (id, width, done) -> done.onResult(null));
         ShadowLooper.idleMainLooper();
         return grid;
+    }
+
+    @Test
+    public void splitMenuListsOnlyOtherWebTabsInTheSameMode() {
+        mActivity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
+        mStore.create("https://private.example/", true, null, -1);
+        mStore.create(TabStore.START_PAGE, false, null, -1);
+        mStore.select(mC);
+        List<String> focused = new ArrayList<>();
+        TabGrid.Splits splits = new TabGrid.Splits() {
+            @Override
+            public void start(String first, String second) {
+                throw new AssertionError("Opening a menu must not start a split");
+            }
+
+            @Override
+            public boolean contains(String id) {
+                return id.equals(mA) || id.equals(mC);
+            }
+
+            @Override
+            public void focus(String id) {
+                focused.add(id);
+            }
+        };
+        TabGrid grid = TabGrid.show(mActivity, mTabs, splits, (id, width, done) -> done.onResult(null));
+        ShadowLooper.idleMainLooper();
+        View source = card(grid, "https://a.example/").view;
+        assertTrue(source.getContentDescription().toString().contains("Split View"));
+        assertTrue(source.performLongClick());
+        Menu menu = ShadowPopupMenu.getLatestPopupMenu().getMenu();
+        Menu partners = null;
+        for (int i = 0; i < menu.size(); i++) {
+            if ("Split with".contentEquals(menu.getItem(i).getTitle())) {
+                partners = menu.getItem(i).getSubMenu();
+            }
+        }
+        assertNotNull(partners);
+        assertEquals(2, partners.size());
+        assertTrue(partners.getItem(0).getTitle().toString().contains("b.example"));
+        assertTrue(partners.getItem(1).getTitle().toString().contains("c.example"));
+        ShadowPopupMenu.getLatestPopupMenu().dismiss();
+        source.performClick();
+        assertEquals(List.of(mA), focused);
+        assertFalse(grid.isShowing());
     }
 
     private static List<String> cards(TabGrid grid) {
