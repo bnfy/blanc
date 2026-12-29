@@ -800,6 +800,12 @@
         "size": 20,
         "color": "#FF000000"
       },
+      "blanc_action_split": {
+        "what": "Android action menus, tinted by the active theme",
+        "icon": "columns",
+        "size": 20,
+        "color": "#FF000000"
+      },
       "blanc_action_color": {
         "what": "Android action menus, tinted by the active theme",
         "icon": "palette",
