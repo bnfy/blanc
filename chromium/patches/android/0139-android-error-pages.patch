@@ -1,0 +1,384 @@
+diff --git a/components/neterror/resources/neterror.css b/components/neterror/resources/neterror.css
+--- a/components/neterror/resources/neterror.css
++++ b/components/neterror/resources/neterror.css
+@@ -701,3 +701,228 @@
+     display: none;
+   }
+ }
++
++/* Blanc: the same two drawings as the iOS tab and Glance. Use the default
++ * Blanc palette and the device typeface, with no font or network requests. */
++html.blanc-error body {
++  --blanc-paper: light-dark(#fcfcfb, #151411);
++  --blanc-ink: light-dark(#231c11, #f5efe1);
++  --blanc-secondary: light-dark(#63594d, #c9c0ae);
++  --blanc-line: light-dark(#ccc5b9, #5f594e);
++  --link-color: light-dark(#895009, #ffbd56);
++  background: var(--blanc-paper);
++  color: var(--blanc-ink);
++  margin: 0;
++}
++
++.blanc-error #main-frame-error {
++  align-items: center;
++  display: flex;
++  flex-direction: column;
++  font-size: 1.0667em;
++  justify-content: center;
++  line-height: 1.45;
++  margin: 0 auto;
++  max-width: 488px;
++  min-height: 100dvh;
++  overflow-wrap: anywhere;
++  padding: max(24px, env(safe-area-inset-top)) 24px
++      calc(24px + var(--blanc-island-room, 62px));
++  text-align: center;
++}
++
++.blanc-error #main-frame-error.showing-details #main-content {
++  display: block;
++}
++
++.blanc-error .showing-details #main-content .blanc-art,
++.blanc-error .showing-details #suggestions-list {
++  display: none;
++}
++
++.blanc-error #main-content {
++  flex: none;
++  padding: 0;
++  width: 100%;
++}
++
++.blanc-error #main-content .blanc-art {
++  background: none;
++  border: 0;
++  color: var(--blanc-ink);
++  display: block;
++  float: none;
++  height: auto;
++  margin: 0 auto 24px;
++  min-width: 0;
++  padding: 0;
++  width: min(216px, 70%, 34dvh);
++}
++
++.blanc-error .blanc-art svg {
++  display: block;
++  width: 100%;
++}
++
++.blanc-error h1 {
++  color: var(--blanc-ink);
++  font-size: 1.875em;
++  line-height: 1.16;
++  margin: 0 0 12px;
++  text-wrap: balance;
++}
++
++.blanc-error h1 span {
++  font-weight: 800;
++}
++
++.blanc-error #main-message > p,
++.blanc-error #suggestions-list,
++.blanc-error .suggestion-body {
++  color: var(--blanc-secondary);
++  font-size: 1em;
++  line-height: 1.45;
++  text-wrap: pretty;
++}
++
++.blanc-error #suggestions-list {
++  margin: 12px auto 0;
++  width: fit-content;
++}
++
++.blanc-error #suggestions-list p {
++  margin: 0;
++}
++
++.blanc-error #suggestions-list ul {
++  margin: 4px 0 0;
++}
++
++.blanc-error #suggestions-list:has(.single-suggestion) p,
++.blanc-error .single-suggestion,
++.blanc-error .single-suggestion li {
++  display: inline;
++}
++
++.blanc-error #suggestions-list ul:not(.single-suggestion) {
++  padding-inline-start: 1.2em;
++  text-align: start;
++}
++
++.blanc-error #suggestions-list li::marker {
++  color: light-dark(#c54000, #ff9756);
++}
++
++.blanc-error #suggestions-list a {
++  color: var(--link-color);
++  text-decoration: underline;
++}
++
++.blanc-error .error-code {
++  color: var(--blanc-secondary);
++  font-size: .75em;
++  margin: 16px 0 0;
++}
++
++.blanc-error #buttons {
++  align-items: center;
++  background: none;
++  box-shadow: none;
++  display: flex;
++  flex-wrap: wrap;
++  gap: 10px;
++  justify-content: center;
++  margin: 0;
++  padding: 0;
++  position: static;
++  width: 100%;
++}
++
++.blanc-error #buttons::after {
++  content: none;
++}
++
++.blanc-error #control-buttons {
++  max-width: 100%;
++}
++
++.blanc-error #save-page-for-later-button {
++  justify-content: center;
++}
++
++.blanc-error #buttons button,
++.blanc-error .link-button,
++.blanc-error #cancel-save-page-button {
++  background: var(--blanc-ink);
++  border: 0;
++  border-radius: 28px;
++  box-shadow: none;
++  box-sizing: border-box;
++  color: var(--blanc-paper);
++  float: none;
++  font: inherit;
++  font-weight: 500;
++  height: auto;
++  line-height: 1.35;
++  margin: 20px 0 0;
++  max-width: 100%;
++  min-height: 48px;
++  min-width: 0;
++  padding: 13px 24px;
++  text-align: center;
++  text-transform: none;
++  white-space: normal;
++  width: auto;
++}
++
++.blanc-error #buttons #details-button,
++.blanc-error #cancel-save-page-button {
++  background: transparent;
++  border: 1px solid var(--blanc-line);
++  color: var(--blanc-ink);
++}
++
++.blanc-error #download-button::before {
++  background: currentColor;
++  clip-path: polygon(45% 10%, 55% 10%, 55% 53%, 72% 36%, 80% 44%,
++      50% 74%, 20% 44%, 28% 36%, 45% 53%, 45% 10%, 0 85%, 100% 85%,
++      100% 95%, 0 95%, 0 85%);
++  height: 20px;
++  width: 20px;
++}
++
++.blanc-error #buttons button:disabled {
++  opacity: .55;
++}
++
++.blanc-error #cancel-save-page-button:active,
++.blanc-error #buttons button:enabled:active,
++.blanc-error .link-button:active {
++  opacity: .78;
++}
++
++.blanc-error #details {
++  border-top: 1px solid var(--blanc-line);
++  flex: none;
++  margin: 24px 0 0;
++  order: 2;
++  padding: 0;
++  text-align: start;
++  width: 100%;
++}
++
++.blanc-error .suggestion-header {
++  color: var(--blanc-ink);
++  font-weight: 600;
++}
++
++@media (max-height: 480px) {
++  .blanc-error #main-content .blanc-art {
++    margin-bottom: 12px;
++    width: 112px;
++  }
++
++  .blanc-error h1 {
++    font-size: 1.5em;
++  }
++}
+diff --git a/components/neterror/resources/neterror.ts b/components/neterror/resources/neterror.ts
+--- a/components/neterror/resources/neterror.ts
++++ b/components/neterror/resources/neterror.ts
+@@ -87,6 +87,71 @@
+ // happen in cases such as during testing
+ let dinoGameInitialized: boolean = false;
+ 
++// Blanc: a real network failure carries a summary. Subframes and the
++// standalone game keep their Chromium layout. The plug is still playable.
++let showGame = false;
++
++function isBlancError(data: TemplateData): boolean {
++  return !isSubFrame && !!data.summary && !showGame;
++}
++
++function playOfflineGame() {
++  assert(lastData);
++  showGame = true;
++  updateInitialInstruction(lastData);
++  onTemplateDataReceived(lastData);
++}
++
++function getErrorArt(data: TemplateData) {
++  // clang-format off
++  if (!isBlancError(data)) {
++    return html`<div class="icon ${getMainFrameErrorIconCssClass(data)}"></div>`;
++  }
++  if (!data.isOfflineError) {
++    return html`
++      <div class="blanc-art">
++        <svg aria-hidden="true" viewBox="0 0 240 144">
++          <g fill="none" stroke="#231e16" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
++            <g transform="rotate(-10 120 72)">
++              <rect x="82" y="28" width="83" height="100" rx="9" fill="#ffc059"/>
++              <path fill="#fff9eb" d="M83 17H129L157 45V107Q157 117 147 117H83Q73 117 73 107V27Q73 17 83 17Z"/>
++              <path fill="#fa5109" d="M129 17V37Q129 45 137 45H157Z"/>
++              <path d="M100 59V66M129 59V66" stroke-width="7"/>
++              <path d="M102 91Q115 76 128 91" stroke-width="5"/>
++            </g>
++            <path stroke="#fa5109" stroke-width="5" d="M50 49L32 46M51 38L28 23M59 26L52 10M184 76L201 65M189 87L213 86M188 98L201 104"/>
++          </g>
++        </svg>
++      </div>`;
++  }
++  return html`
++    <button class="blanc-art" aria-label="${data.dinoGameA11yAriaLabel}"
++        @click="${playOfflineGame}">
++      <svg aria-hidden="true" viewBox="0 0 240 144">
++        <g fill="none" stroke="#231e16" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
++          <path stroke="currentColor" stroke-width="6" d="M8 115C34 128 18 76 54 89M232 24C201 13 220 65 185 56"/>
++          <g transform="rotate(-13 74 85)">
++            <path fill="#fa5109" d="M56 75H43Q38 75 38 80V90Q38 95 43 95H57Z"/>
++            <rect x="86" y="70" width="30" height="10" rx="4" fill="#fff9eb"/>
++            <rect x="86" y="90" width="30" height="10" rx="4" fill="#fff9eb"/>
++            <path fill="#fa5109" d="M92 57H76C60 57 49 69 49 85S60 113 76 113H92Z"/>
++            <rect x="82" y="54" width="13" height="62" rx="5" fill="#fff9eb"/>
++            <path stroke="#fff9eb" stroke-width="4" d="M59 78Q63 68 74 67"/>
++          </g>
++          <g transform="rotate(-15 170 58)">
++            <path fill="#ffc059" d="M183 48H199Q204 48 204 53V63Q204 68 199 68H183Z"/>
++            <path fill="#ffc059" d="M148 30H168C184 30 195 42 195 58S184 86 168 86H148Z"/>
++            <ellipse cx="148" cy="58" rx="13" ry="29" fill="#fff9eb"/>
++            <path d="M148 44V52M148 64V72" stroke-width="5"/>
++            <path stroke="#fff9eb" stroke-width="4" d="M165 39Q177 38 182 47"/>
++          </g>
++          <path stroke="#fa5109" stroke-width="5" d="M97 36L82 26M108 29L103 11M120 28L125 16M130 109L125 122M142 108L146 130M154 103L167 113"/>
++        </g>
++      </svg>
++    </button>`;
++  // clang-format on
++}
++
+ function toggleHelpBox() {
+   showingDetails = !showingDetails;
+   assert(lastData);
+@@ -246,7 +311,7 @@
+   // in C++, such as net::ERR_INTERNET_DISCONNECTED) result in the dino game
+   // being shown. Other errors (e.g., 404, connection reset) do not have the
+   // dino game or the localized strings for it, so we skip this logic.
+-  if (!data.isOfflineError) {
++  if (!data.isOfflineError || isBlancError(data)) {
+     return;
+   }
+ 
+@@ -273,10 +338,16 @@
+ }
+ 
+ function onTemplateDataReceived(newData: TemplateData) {
++  if (!shouldShowDetailsButton(newData)) {
++    showingDetails = false;
++  }
++  document.documentElement.classList.toggle(
++      'blanc-error', isBlancError(newData));
+   lastData = newData;
+   render(getHtml(lastData, showingDetails), getRequiredElement('content'));
+ 
+-  if (!isSubFrame && newData.iconClass === 'icon-offline') {
++  if (!isSubFrame && !isBlancError(newData) &&
++      newData.iconClass === 'icon-offline') {
+     document.documentElement.classList.add('offline');
+ 
+     // Set loadTimeData.data because it is used by the dino code.
+@@ -293,12 +364,12 @@
+   return html`
+     <div id="main-frame-error" class="interstitial-wrapper ${getMainFrameErrorCssClass(showingDetails)}">
+       <div id="main-content">
+-        <div class="icon ${getMainFrameErrorIconCssClass(data)}"></div>
++        ${getErrorArt(data)}
+         <div id="main-message">
+           <h1>
+             <span .innerHTML="${data.heading.msg}"></span>
+           </h1>
+-          ${data.summary ? html`
++          ${data.summary && data.summary.msg !== data.heading.msg ? html`
+             <p .innerHTML="${data.summary.msg}"></p>
+           ` : ''}
+ 
+@@ -317,14 +388,14 @@
+ 
+           ${data.savePageLater ? html`
+             <div id="save-page-for-later-button">
+-              <a class="link-button" @click="${savePageLaterClick}">
++              <button class="link-button" @click="${savePageLaterClick}">
+                 ${data.savePageLater.savePageMsg}
+-              </a>
++              </button>
+             </div>
+-            <div id="cancel-save-page-button" class="hidden"
++            <button id="cancel-save-page-button" class="hidden"
+                 @click="${cancelSavePageClick}"
+                 .innerHTML="${data.savePageLater.cancelMsg}">
+-            </div>
++            </button>
+           ` : ''}
+         </div>
+       </div>
+@@ -350,6 +421,7 @@
+         ${shouldShowDetailsButton(data) ? html`
+           <button id="details-button" class="secondary-button text-button
+               small-link ${getDetailsButtonCssClass(data)}"
++              aria-expanded="${showingDetails}" aria-controls="details"
+               @click="${detailsButtonClick}">
+             ${getDetailsButtonText(data, showingDetails)}
+           </button>
+@@ -386,6 +458,7 @@
+ //
+ //  since those need to be available on the 'window' object.
+ Object.assign(window, {
++  setAutoFetchState,
+   diagnoseErrors,
+   portalSignin,
+   toggleHelpBox,
