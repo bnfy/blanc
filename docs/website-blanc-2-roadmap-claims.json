@@ -6,7 +6,7 @@
   "desktopBetaTags": [
     "chromium-beta-2.0.0-beta.36",
     "chromium-beta-windows-161.0.8219.995",
-    "chromium-beta-linux-161.0.8219.994"
+    "chromium-beta-linux-161.0.8219.997"
   ],
   "claims": [
     {
@@ -89,7 +89,7 @@
       "title": "Sync recovery codes",
       "exactWording": "In Settings → Sync, copy a recovery code for a Sync account without a passphrase. Keep it private.",
       "verdict": "qualified",
-      "qualification": "Mac beta 36, Windows 995 and Linux 994 include recovery code copying.",
+      "qualification": "Mac beta 36, Windows 995 and Linux 997 include recovery code copying.",
       "evidence": [
         "chromium/patches/0160-blanc-sync-recovery-code.patch",
         "chromium/tests/native-sync-page-faults.mjs"
