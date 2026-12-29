@@ -110,7 +110,7 @@ struct SettingsSheet: View {
                 }
         }
         .environment(\.dismissSettings, { dismiss() })
-        .blancFont(17)
+        .blancFont(17, role: .label)
         .tracking(0.17)
         .foregroundStyle(style.text)
         .tint(BrowserStyle.adaptiveText(visualTheme))
@@ -394,7 +394,7 @@ struct PrivacySettingsView: View {
                                 .accessibilityHidden(true)
                         }
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(SettingsCopy.text("blocker")).blancDisplay(20, relativeTo: .headline)
+                            Text(SettingsCopy.text("blocker")).blancFont(20, role: .section, relativeTo: .headline)
                             Text(SettingsCopy.text(enabled ? "on" : "off"))
                                 .blancFont(14, semibold: true, relativeTo: .subheadline)
                                 .foregroundStyle(enabled ? style.accent : style.secondary)
@@ -430,7 +430,7 @@ struct PrivacySettingsView: View {
                 HStack {
                     SettingsHeader(SettingsCopy.text("exceptions"))
                     Text(exceptions.count, format: .number)
-                        .blancFont(13, semibold: true, relativeTo: .footnote)
+                        .blancFont(13, role: .count, relativeTo: .footnote)
                         .foregroundStyle(style.secondary)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(style.selection, in: Capsule())
@@ -576,7 +576,7 @@ struct SettingsHeader: View {
     init(_ text: String) { self.text = text }
     var body: some View {
         Text(text)
-            .blancDisplay(18, relativeTo: .headline)
+            .blancFont(18, role: .section, relativeTo: .headline)
             .tracking(0)
             .textCase(nil)
             .foregroundStyle(BrowserStyle(scheme: scheme, visualTheme: visualTheme).text)

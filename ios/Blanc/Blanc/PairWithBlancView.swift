@@ -91,8 +91,7 @@ struct PairWithBlancSections: View {
                                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                                 .focused($editingCode)
                                 .multilineTextAlignment(.center)
-                                .blancFont(model.code.isEmpty || model.code.count > 9 ? 16 : 23,
-                                           semibold: !model.code.isEmpty)
+                                .blancFont(model.code.isEmpty || model.code.count > 9 ? 16 : 23, role: .code)
                                 .padding(.horizontal, 12).frame(minHeight: 54)
                                 .background(style.background, in: RoundedRectangle(cornerRadius: 16))
                                 .overlay {
