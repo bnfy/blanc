@@ -1819,6 +1819,10 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="onboarding_continue">Continuer</string>
     <string name="onboarding_finish">Commencer à naviguer</string>
     <string name="error_page_title">Échec du chargement de la page</string>
+    <string name="error_offline_title">Vous êtes hors ligne</string>
+    <string name="error_offline_detail">Vérifiez votre connexion Wi-Fi ou vos données mobiles, puis réessayez.</string>
+    <string name="error_timeout_detail">Le site a mis trop de temps à répondre. Réessayez dans un instant.</string>
+    <string name="error_host_detail">Vérifiez l’orthographe de l’adresse web, puis réessayez.</string>
     <string name="error_title">Cette page ne s’est pas chargée</string>
     <string name="error_new_tab">Nouvel onglet</string>
     <string name="error_retry">Réessayer</string>

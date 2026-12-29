@@ -1819,6 +1819,10 @@ Você pode tentar de novo com “%2$s” ou reinstalar a partir de blanc.day.</s
     <string name="onboarding_continue">Continuar</string>
     <string name="onboarding_finish">Começar a navegar</string>
     <string name="error_page_title">Falha ao carregar a página</string>
+    <string name="error_offline_title">Você está offline</string>
+    <string name="error_offline_detail">Verifique o Wi-Fi ou os dados móveis e tente novamente.</string>
+    <string name="error_timeout_detail">O site demorou muito para responder. Tente novamente em instantes.</string>
+    <string name="error_host_detail">Confira se o endereço do site está correto e tente novamente.</string>
     <string name="error_title">Esta página não carregou</string>
     <string name="error_new_tab">Nova aba</string>
     <string name="error_retry">Tentar de novo</string>
