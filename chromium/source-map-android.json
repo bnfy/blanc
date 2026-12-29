@@ -49,6 +49,8 @@
     "chrome/browser/ssl/chrome_security_blocking_page_factory.cc": "68b2a4472d82a039fc8f10f6583f72ecd7b601febd4960607aad26ba0d739e86",
     "chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/TabGroupSyncFeatures.java": "ebcf697895ca783e335755479e9e28f8007f080356c5eda44af80db40579a6ad",
     "chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/TabUndoBarController.java": "89fa106cc2a01c077e3432a35a9bb91198f92fbb4dd8adba2a06b03de1dea016",
+    "chrome/browser/ui/android/ephemeraltab/BUILD.gn": "76a6735ec3c69c105a0e738c0531d4e1557a3865adc8df27903b0e278d8e5781",
+    "chrome/browser/ui/android/ephemeraltab/java/src/org/chromium/chrome/browser/ephemeraltab/EphemeralTabCoordinator.java": "1ace2037198d13d78f500ef017ff81f12ac15e6b5d9286999e7a6920f9c43088",
     "chrome/browser/ui/autofill/autofill_client_provider.cc": "8aea3295b39421fa222a5e583df12990fc34e25912a63d6e42edc56b218f4bbc",
     "chrome/browser/ui/autofill/autofill_client_provider_unittest.cc": "3c9ef4d95b395c6c40d0ba3b9b573b787248d1cb6ce160a731c23a86c23afab4",
     "chrome/browser/ui/webui/BUILD.gn": "2ef9afa40293204d07825e625608e416ee959816c23fcaf1c65aecbec5bd9047",
