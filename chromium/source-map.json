@@ -456,7 +456,7 @@
     "blanc/android/junit/src/org/chromium/blanc/tabs/FakeTabStore.java": "baf3d96772b862fba29cb50fa12c523404c584e29e94694e68a8afe2bf2cddd3",
     "blanc/android/junit/src/org/chromium/blanc/tabs/GroupNamesFixtures.java": "08e6d510f1c7926e237b9b960ccaf06988ac691c84f9e797371112f885aa478c",
     "blanc/android/junit/src/org/chromium/blanc/tabs/GroupNamesTest.java": "0bd102f8b3e7fedc8731ca8efde120ec65c8bc41f93f0a6fdd6919ef447f0358",
-    "blanc/android/junit/src/org/chromium/blanc/tabs/PaletteSheetTest.java": "64d9c60716eb4cc7b40d8ecf517977ac915ec78d6a14e7cd630d3d49e500438c",
+    "blanc/android/junit/src/org/chromium/blanc/tabs/PaletteSheetTest.java": "8ae6aa8783a78edacf4d83b433e84b7445ad5d3e11f5e775eab998e8af9f0ed1",
     "blanc/android/junit/src/org/chromium/blanc/tabs/QuickSwitcherTest.java": "7110d12ecc71aad281cfa9331b79210051f629f85433fbe31d81f42e887d300c",
     "blanc/android/junit/src/org/chromium/blanc/tabs/QuietTabsTest.java": "fa7e0f2fc7d56664d7ddea1ea4d169a593f5293031ad87edfe9be4d55ab0ccbb",
     "blanc/android/junit/src/org/chromium/blanc/tabs/RecentlyClosedTest.java": "403cdddc04fed8b649ac7d704c6773b3dd81d656dac564b44b0a5845f5c26bd8",

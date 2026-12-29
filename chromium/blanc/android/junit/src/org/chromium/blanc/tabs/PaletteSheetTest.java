@@ -518,7 +518,6 @@ public class PaletteSheetTest {
     // than an ellipsis. A tap puts it in the field to edit; TalkBack (or a long press) offers Copy
     // Link; typing sets it aside and clearing the field brings it back.
     @Test
-    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     public void theSearchRowStartsWithTheAddressPill() {
         PaletteSheet sheet = show();
         assertEquals(PaletteSheet.RowKind.HEADING, sheet.rows().get(0).kind);
