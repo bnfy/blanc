@@ -6,7 +6,7 @@ struct TabCountBadge: View {
     let style: BrowserStyle
     var body: some View {
         Text("\(count)")
-            .blancNumeric(12, semibold: true, relativeTo: .caption)
+            .blancFont(12, role: .count, relativeTo: .caption)
             .foregroundStyle(style.text)
             .padding(.horizontal, 6)
             .frame(minWidth: 22, minHeight: 22)
@@ -32,7 +32,7 @@ struct GroupHeader: View {
             } label: {
                 HStack(spacing: 8) {
                     GroupDot(color: group.color, style: style)
-                    Text(group.name).blancFont(17, semibold: true).lineLimit(1)
+                    Text(group.name).blancFont(17, role: .section).lineLimit(1)
                     Image(icon: group.collapsed ? "chevron.right" : "chevron.down")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(style.secondary)

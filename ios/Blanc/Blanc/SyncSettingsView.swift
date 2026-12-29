@@ -87,7 +87,7 @@ struct SyncSettingsView: View {
             if status.enabled {
                 Section {
                     Label(SettingsCopy.text("connected"), icon: "checkmark.circle.fill")
-                        .blancDisplay(22, relativeTo: .headline)
+                        .blancFont(22, role: .section, relativeTo: .headline)
                     LabeledContent(SettingsCopy.text("account"), value: status.handle)
                     if let date = status.lastSynced {
                         LabeledContent(SettingsCopy.text("lastSynced")) { Text(date, format: .dateTime.month().day().hour().minute()) }
@@ -241,11 +241,11 @@ private struct PairDeviceSettingsView: View {
                                     .background(.white, in: RoundedRectangle(cornerRadius: 22))
                                     .accessibilityHidden(true)
                             }
-                            Text(SyncPairing.format(pairing.code)).blancDisplay(32)
+                            Text(SyncPairing.format(pairing.code)).blancFont(32, role: .code, relativeTo: .title)
                                 .lineLimit(1).minimumScaleFactor(0.55)
                                 .textSelection(.enabled).privacySensitive().accessibilityIdentifier("settings.pairCode")
                             Text(Date(timeIntervalSince1970: Double(pairing.expiresAt) / 1000), style: .timer)
-                                .monospacedDigit().foregroundStyle(.secondary)
+                                .blancFont(17, role: .count).foregroundStyle(.secondary)
                                 .accessibilityLabel(SettingsCopy.text("expires"))
                         }
                         .frame(maxWidth: .infinity).padding(.vertical, 10)
