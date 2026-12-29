@@ -100,7 +100,8 @@ async function main(argv) {
     const target = must(await until(async () => {
       const pid = adb('shell', `pidof ${PACKAGE} || true`).trim().split(' ')[0];
       adb('forward', `tcp:${tools}`, `localabstract:${devtoolsSocket(pid, adb('shell', 'cat', '/proc/net/unix'))}`);
-      return (await (await fetch(`http://127.0.0.1:${tools}/json`)).json()).find(t => t.type === 'page' && t.url.startsWith(start));
+      // A request made just as the app starts can go unanswered for good.
+      return (await (await fetch(`http://127.0.0.1:${tools}/json`, {signal: AbortSignal.timeout(3000)})).json()).find(t => t.type === 'page' && t.url.startsWith(start));
     }, 20000), `${start} never opened`);
     const ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
