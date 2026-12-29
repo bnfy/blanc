@@ -129,7 +129,21 @@ for (const width of [320, 390, 640, 641, 701, 761, 768, 820, 960, 1440]) {
     assert.ok(await visible('#blanc-mail a[href="/mail"]'));
     await page
       .locator('#post-name img')
-      .evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
+      .evaluateAll((images) =>
+        Promise.all(
+          images.map(async (img) => {
+            // Lazy images: decoding one that is still loading can be refused.
+            if (!img.complete)
+              await new Promise((done) => {
+                img.addEventListener('load', done, { once: true });
+                img.addEventListener('error', done, { once: true });
+              });
+            await img.decode().catch((error) => {
+              throw new Error(`${img.currentSrc} (${img.naturalWidth} wide): ${error.message}`);
+            });
+          }),
+        ),
+      );
     const [sun, letters] = await page
       .locator('#post-name img')
       .evaluateAll((images) => images.map((img) => img.getBoundingClientRect().toJSON()));
